@@ -211,6 +211,8 @@ def set_values_in_log(log_name: str, values: Dict[str, Any], commit: bool = Fals
 		query = query.set(key, value)
 	query.run()
 
+	print(query.get_sql())
+
 	if commit and not frappe.flags.in_test:
 		frappe.db.commit()  # nosemgrep
 

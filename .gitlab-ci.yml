@@ -30,9 +30,6 @@ unittests:
 
   stage: Unit Tests
 
-  variables:
-    BASE_BRANCH: "develop"
-
   rules:
     # Skip if the commit message contains "[skip-tests]"
     - if: $CI_COMMIT_MESSAGE =~ /\[skip-tests\]/
@@ -57,6 +54,7 @@ unittests:
       alias: redis_socketio
 
   variables:
+    BASE_BRANCH: "develop"
     MYSQL_DATABASE: "test_dodock"
     MYSQL_ROOT_PASSWORD: "test_dodock"
 
@@ -99,7 +97,8 @@ unittests:
     - su -c "cd /home/dokotest/dokos-bench && bench build --app erpnext" dokotest
 
   script:
-    - su -c "cd /home/dokotest/dokos-bench && bench --site test_site run-parallel-tests --app erpnext" dokotest
+    - su -c "cd /home/dokotest/dokos-bench && bench --site test_site run-tests --doctype 'BOM Update Log'" dokotest
+    # - su -c "cd /home/dokotest/dokos-bench && bench --site test_site run-parallel-tests --app erpnext" dokotest
 
 build_docker:
   stage: Docker Dokos

@@ -130,6 +130,7 @@ def process_boms_cost_level_wise(
 	values = {}
 
 	try:
+		print("process_boms_cost_level_wise", update_doc.name, update_doc.status)
 		if update_doc.status == "Queued":
 			# First level yet to process. On Submit.
 			current_level = 0
@@ -150,9 +151,13 @@ def process_boms_cost_level_wise(
 			current_boms = parent_boms.copy()
 			values = {"current_level": current_level}
 
+		print("->>", values)
 		set_values_in_log(update_doc.name, values, commit=True)
 		queue_bom_cost_jobs(current_boms, update_doc, current_level)
-	except Exception:
+		print("OK")
+	except Exception as e:
+		print(e)
+		print("EXCEPTION")
 		handle_exception(update_doc)
 
 
@@ -161,6 +166,8 @@ def queue_bom_cost_jobs(
 ) -> None:
 	"Queue batches of 20k BOMs of the same level to process parallelly"
 	batch_no = 0
+
+	print("queue_bom_cost_jobs", len(current_boms_list), current_level, update_doc.name)
 
 	while current_boms_list:
 		batch_no += 1
@@ -221,6 +228,7 @@ def resume_bom_cost_update_jobs():
 
 		# Unset processed BOMs (it is used for next level BOMs) & change status if log is complete
 		status = "Completed" if not parent_boms else "In Progress"
+		print("Set status", status)
 		processed_boms = json.dumps([] if not parent_boms else processed_boms)
 		set_values_in_log(
 			log.name,
