@@ -13,6 +13,7 @@ from frappe.utils import add_days, flt, get_datetime, get_time, get_url, nowtime
 
 from erpnext import get_default_company
 from erpnext.controllers.queries import get_filters_cond
+from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 from erpnext.setup.doctype.holiday_list.holiday_list import is_holiday
 
 
@@ -328,18 +329,32 @@ def get_timeline_data(doctype: str, name: str) -> dict[int, int]:
 def get_project_list(
 	doctype, txt, filters, limit_start, limit_page_length=20, order_by="modified"
 ):
-	from frappe.utils.user import is_website_user
-	from frappe.www.list import get_list
-
+	customers, suppliers = get_customers_suppliers("Project", frappe.session.user)
+	meta = frappe.get_meta(doctype)
 	if not filters:
 		filters = []
 
-	ignore_permissions = False
-	user = frappe.session.user
+	fields = "distinct *"
 
-	if is_website_user(user):
-		filters.append({"name": ("in", frappe.get_all("Project User", {"user": user}, pluck="parent"))})
-		ignore_permissions = user != "Guest"
+	or_filters = []
+	filters.append([doctype, "customer", "in", customers])
+
+	if txt:
+		if meta.search_fields:
+			for f in meta.get_search_fields():
+				if f == "name" or meta.get_field(f).fieldtype in (
+					"Data",
+					"Text",
+					"Small Text",
+					"Text Editor",
+					"select",
+				):
+					or_filters.append([doctype, f, "like", "%" + txt + "%"])
+		else:
+			if isinstance(filters, dict):
+				filters["name"] = ("like", "%" + txt + "%")
+			else:
+				filters.append([doctype, "name", "like", "%" + txt + "%"])
 
 	return get_list(
 		doctype,
