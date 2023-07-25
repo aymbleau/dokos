@@ -28,10 +28,7 @@ def get_context(context):
 	context.subscription_plans = get_subscription_plans(context.doc.customer)
 	context.payment_requests = get_open_payment_requests_for_subscription(frappe.form_dict.name)
 
-	if (
-		not cint(get_shopping_cart_settings().enabled)
-		or frappe.session.user == "Guest"
-	):
+	if not cint(get_shopping_cart_settings().enabled) or frappe.session.user == "Guest":
 		frappe.throw(_("You need to be logged in to access this page"), frappe.PermissionError)
 
 
@@ -43,7 +40,7 @@ def get_subscription_plans(customer):
 	plans = frappe.get_all(
 		"Subscription Plan",
 		filters={
-			"enable_on_portal": 1,
+			"show_on_portal": 1,
 			"customer_group": ("in", [customer_group, root_customer_group, None]),
 		},
 	)
@@ -139,7 +136,6 @@ def new_subscription(template, process=False):
 		frappe.flags.mute_messages = True
 		subscription.process()
 		frappe.flags.mute_messages = False
-
 
 	payment_key = frappe.db.get_value(
 		"Payment Request",

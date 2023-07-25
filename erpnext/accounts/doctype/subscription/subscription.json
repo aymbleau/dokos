@@ -38,8 +38,7 @@
   "email_template",
   "print_format",
   "column_break_18",
-  "billing_interval",
-  "billing_interval_count",
+  "recurrence_period",
   "days_until_due",
   "sb_4",
   "subscription_plan",
@@ -60,8 +59,6 @@
   "outstanding_amount",
   "terms_section",
   "terms_and_conditions",
-  "accounting_dimensions_section",
-  "dimension_col_break",
   "payment_gateways_section",
   "payment_gateway",
   "column_break_38",
@@ -238,16 +235,6 @@
    "options": "Terms and Conditions"
   },
   {
-   "collapsible": 1,
-   "fieldname": "accounting_dimensions_section",
-   "fieldtype": "Section Break",
-   "label": "Accounting Dimensions"
-  },
-  {
-   "fieldname": "dimension_col_break",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "settings_section",
    "fieldtype": "Section Break",
    "label": "Settings"
@@ -331,19 +318,6 @@
    "label": "Currency",
    "options": "Currency",
    "reqd": 1
-  },
-  {
-   "default": "Month",
-   "fieldname": "billing_interval",
-   "fieldtype": "Select",
-   "label": "Billing Interval",
-   "options": "Day\nWeek\nMonth\nYear"
-  },
-  {
-   "default": "1",
-   "fieldname": "billing_interval_count",
-   "fieldtype": "Int",
-   "label": "Billing Interval Count"
   },
   {
    "fieldname": "subscription_plan",
@@ -458,11 +432,17 @@
    "fieldtype": "Table",
    "label": "Automatic Allocation",
    "options": "Booking Credit Allocation Rules"
+  },
+  {
+   "fieldname": "recurrence_period",
+   "fieldtype": "Link",
+   "label": "Recurrence Period",
+   "options": "Recurrence Period"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-03-16 11:04:16.466896",
+ "modified": "2023-07-25 15:46:27.203136",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
