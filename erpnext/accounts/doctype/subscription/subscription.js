@@ -29,6 +29,13 @@ frappe.ui.form.on('Subscription', {
 				}
 			}
 		});
+
+		frm.set_query('item', 'plans', () => {
+			return {
+				query: "erpnext.controllers.queries.item_query",
+				filters: {'is_sales_item': 1}
+			}
+		})
 	},
 	refresh: function(frm) {
 		frm.page.clear_actions_menu();
