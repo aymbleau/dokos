@@ -211,8 +211,7 @@ class CashFlowBudget:
 				"name",
 				"customer",
 				"total",
-				"billing_interval",
-				"billing_interval_count",
+				"recurrence_period",
 				"current_invoice_start",
 				"current_invoice_end",
 			],
@@ -240,8 +239,7 @@ class CashFlowBudget:
 					next_invoicing_date = add_to_date(
 						next_invoicing_date,
 						**self.get_billing_cycle_data(
-							subscription.billing_interval,
-							subscription.billing_interval_count,
+							subscription.recurrence_period,
 						),
 					)
 
@@ -250,8 +248,18 @@ class CashFlowBudget:
 
 		self.append_details_to_results(details)
 
-	def get_billing_cycle_data(self, interval, interval_count):
+	def get_billing_cycle_data(self, recurrence_period):
 		data = {}
+		recurrence_period_doc = frappe.get_cached_value(
+			"Recurrence Period",
+			recurrence_period,
+			["billing_interval", "billing_interval_count"],
+			as_dict=True,
+		)
+		interval, interval_count = (
+			recurrence_period_doc.billing_interval,
+			recurrence_period_doc.billing_interval_count,
+		)
 		# if interval not in ["Day", "Daily", "Week", "Weekly"]:
 		# 	data["days"] = -1
 		if interval in ("Day", "Daily"):

@@ -31,7 +31,7 @@ class TestSubscription(FrappeTestCase):
 		subscription.company = "_Test Company"
 		subscription.currency = "INR"
 		subscription.start = current_date
-		subscription.billing_interval = "Day"
+		subscription.recurrence_period = "Daily"
 		subscription.trial_period_start = current_date
 		subscription.trial_period_end = add_days(current_date, 5)
 		subscription.generate_invoice_at_period_start = 1
@@ -54,7 +54,7 @@ class TestSubscription(FrappeTestCase):
 				self.assertEqual(subscription.current_invoice_end, getdate(add_days(current_date, i)))
 				self.assertEqual(subscription.status, "Payable")
 
-		subscription.billing_interval = "Month"
+		subscription.recurrence_period = "Monthly"
 		subscription.save()
 		invoicing_day = None
 		current_invoice_end = subscription.current_invoice_end
@@ -98,7 +98,7 @@ class TestSubscription(FrappeTestCase):
 		subscription.company = "_Test Company"
 		subscription.currency = "INR"
 		subscription.start = current_date
-		subscription.billing_interval = "Day"
+		subscription.recurrence_period = "Daily"
 		subscription.append("plans", PLANS[0])
 		subscription.save()
 		subscription.process()
@@ -110,7 +110,7 @@ class TestSubscription(FrappeTestCase):
 			self.assertEqual(subscription.current_invoice_end, getdate(add_days(current_date, i)))
 			self.assertEqual(subscription.status, "Payable")
 
-		subscription.billing_interval = "Month"
+		subscription.recurrence_period = "Monthly"
 		subscription.save()
 
 		expected_start = getdate(add_days(getdate(current_date), 11))
@@ -142,7 +142,7 @@ class TestSubscription(FrappeTestCase):
 		subscription.company = "_Test Company"
 		subscription.currency = "INR"
 		subscription.start = today()
-		subscription.billing_interval = "Day"
+		subscription.recurrence_period = "Daily"
 		subscription.append("plans", PLANS[0])
 		subscription.plans[0].fixed_rate = 0.0
 		subscription.submit_invoice = 1

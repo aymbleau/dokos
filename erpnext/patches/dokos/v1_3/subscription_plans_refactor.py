@@ -1,6 +1,7 @@
 import frappe
 
 
+# TODO: Delete patch for v4
 def execute():
 	frappe.reload_doctype("Subscription")
 	frappe.reload_doctype("Subscription Plan")

@@ -12,7 +12,7 @@
 		</div>
 		{% if doc.status != "Cancelled" %}
 		<div class="col-3">
-			<div>{{ _("Is renewed every") }} {{ _("{0} {1}", context="Subscription renewal in portal list").format(doc.billing_interval_count, _(doc.billing_interval)) }}</div>
+			<div>{{ _("{0}", context="Subscription renewal in portal list").format(_(doc.recurrence_period)) }}</div>
 		</div>
 		{% endif %}
 		<div class="col-3">

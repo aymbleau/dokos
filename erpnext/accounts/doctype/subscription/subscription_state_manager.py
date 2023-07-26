@@ -1,12 +1,18 @@
 from calendar import monthrange
 
 import frappe
-from frappe.utils.data import add_days, add_to_date, flt, get_last_day, getdate, nowdate, cint
+from frappe.utils.data import add_days, add_to_date, cint, flt, get_last_day, getdate, nowdate
 
 
 class SubscriptionPeriod:
 	def __init__(self, subscription, start=None, end=None):
 		self.subscription = subscription
+		self.recurrence_period = frappe.get_cached_value(
+			"Recurrence Period",
+			self.subscription.recurrence_period,
+			["billing_interval", "billing_interval_count"],
+			as_dict=True,
+		)
 		self.start = start or self.subscription.current_invoice_start or self.subscription.start
 		self.end = end or self.subscription.current_invoice_end
 
@@ -38,8 +44,8 @@ class SubscriptionPeriod:
 			)
 		elif (
 			self.subscription.get_doc_before_save()
-			and self.subscription.get_doc_before_save().billing_interval
-			!= self.subscription.billing_interval
+			and self.subscription.get_doc_before_save().recurrence_period
+			!= self.subscription.recurrence_period
 		):
 			self.subscription.load_doc_before_save()
 			return (
@@ -103,15 +109,18 @@ class SubscriptionPeriod:
 				add_to_date(self.subscription.current_invoice_start, **billing_cycle_data)
 			)
 
-			if (
-				self.subscription.billing_interval in ("Month", "Year")
-				and cint(self.subscription.invoicing_day) in [28, 29, 30, 31, 1]
-			):
+			if self.recurrence_period.billing_interval in ("Month", "Year") and cint(
+				self.subscription.invoicing_day
+			) in [28, 29, 30, 31, 1]:
 				month_max_no_of_days = monthrange(next_period_end.year, next_period_end.month)[1]
 				if self.subscription.invoicing_day == 1:
 					next_period_end = get_last_day(next_period_end)
 				else:
-					day = self.subscription.invoicing_day - 1 if month_max_no_of_days > self.subscription.invoicing_day else month_max_no_of_days - 1
+					day = (
+						self.subscription.invoicing_day - 1
+						if month_max_no_of_days > self.subscription.invoicing_day
+						else month_max_no_of_days - 1
+					)
 					next_period_end = next_period_end.replace(day=day)
 
 			return next_period_end
@@ -120,8 +129,8 @@ class SubscriptionPeriod:
 
 	def get_billing_cycle_data(self):
 		data = {}
-		interval = self.subscription.billing_interval
-		interval_count = self.subscription.billing_interval_count
+		interval = self.recurrence_period.billing_interval
+		interval_count = self.recurrence_period.billing_interval_count
 		if interval not in ["Day", "Week"]:
 			data["days"] = -1
 		if interval == "Day":

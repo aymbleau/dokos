@@ -35,7 +35,6 @@ class Subscription(Document):
 	def validate(self):
 		self.set_invoicing_day()
 		self.get_billing_contact()
-		self.validate_interval_count()
 		self.validate_trial_period()
 		SubscriptionPlansManager(self).set_plans_status()
 		SubscriptionPlansManager(self).set_plans_rates()
@@ -58,10 +57,6 @@ class Subscription(Document):
 				e.cancel()
 
 			frappe.delete_doc("Subscription Event", event.name, force=True)
-
-	def validate_interval_count(self):
-		if self.billing_interval_count < 1:
-			frappe.throw(_("Billing Interval Count cannot be less than 1"))
 
 	def validate_trial_period(self):
 		if self.trial_period_start and self.trial_period_end:
@@ -337,8 +332,8 @@ class Subscription(Document):
 			)
 
 		elif (self.get_doc_before_save() or {}).get(
-			"billing_interval"
-		) != self.billing_interval and self.current_invoice_end:
+			"recurrence_period"
+		) != self.recurrence_period and self.current_invoice_end:
 			self.invoicing_day = add_days(getdate(self.current_invoice_end), 1).day
 
 
@@ -553,8 +548,7 @@ def get_subscriptions_list(
 			"cancellation_date",
 			"current_invoice_start",
 			"current_invoice_end",
-			"billing_interval",
-			"billing_interval_count",
+			"recurrence_period",
 			"grand_total",
 		],
 		limit_start=limit_start,

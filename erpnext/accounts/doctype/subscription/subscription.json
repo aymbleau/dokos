@@ -437,12 +437,13 @@
    "fieldname": "recurrence_period",
    "fieldtype": "Link",
    "label": "Recurrence Period",
-   "options": "Recurrence Period"
+   "options": "Recurrence Period",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-25 15:47:27.203136",
+ "modified": "2023-07-26 10:46:13.668660",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
