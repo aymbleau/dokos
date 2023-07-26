@@ -20,7 +20,6 @@ from erpnext.accounts.doctype.subscription.subscription_transaction import (
 	SubscriptionInvoiceGenerator,
 	SubscriptionPaymentEntryGenerator,
 	SubscriptionPaymentRequestGenerator,
-	SubscriptionSalesOrderGenerator,
 )
 from erpnext.accounts.party import get_default_contact
 from erpnext.venue.doctype.booking_credit.booking_credit import automatic_booking_credit_allocation
@@ -89,26 +88,17 @@ class Subscription(Document):
 		if self.status in BILLING_STATUS:
 			self.process_active_subscription()
 			SubscriptionStateManager(self).set_status()
-		elif self.status == "To order":
-			self.generate_sales_order()
-			SubscriptionStateManager(self).set_status()
 
 		self.set_customer_status()
 		automatic_booking_credit_allocation(self)
 
 	def process_active_subscription(self):
 		try:
-			self.generate_sales_order()
 			invoice = self.generate_invoice()
 			SubscriptionStateManager(self).set_status()
 			SubscriptionPaymentRequestGenerator(self, invoice.name).make_payment_request()
 		except Exception:
 			frappe.log_error(_("Subscription update error for subscription {0}").format(self.name))
-
-	def generate_sales_order(self):
-		current_sales_orders = SubscriptionPeriod(self).get_current_documents("Sales Order")
-		if self.create_sales_order and not current_sales_orders:
-			return SubscriptionSalesOrderGenerator(self).create_new_sales_order()
 
 	def generate_invoice(self):
 		try:

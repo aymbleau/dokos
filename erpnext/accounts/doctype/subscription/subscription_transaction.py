@@ -301,27 +301,6 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 			frappe.log_error(title=_("Subscription Grand Total Simulation Error"))
 
 
-class SubscriptionSalesOrderGenerator(SubscriptionTransactionBase):
-	def create_new_sales_order(self):
-		sales_order = frappe.new_doc("Sales Order")
-		sales_order.flags.ignore_permissions = True
-		sales_order.transaction_date = self.start_date
-		sales_order.delivery_date = (
-			self.start_date if self.subscription.generate_invoice_at_period_start else self.end_date
-		)
-		sales_order = self.set_subscription_invoicing_details(sales_order)
-		sales_order.currency = self.subscription.currency
-		sales_order.order_type = "Sales"
-		sales_order.skip_delivery_note = self.subscription.skip_delivery_note
-
-		sales_order.flags.ignore_mandatory = True
-		sales_order.set_missing_values()
-		sales_order.save()
-		sales_order.submit()
-
-		return sales_order
-
-
 class SubscriptionPaymentEntryGenerator(SubscriptionTransactionBase):
 	def create_payment(self):
 		from erpnext.accounts.party import get_party_account

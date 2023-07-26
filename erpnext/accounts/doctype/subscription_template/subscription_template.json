@@ -11,8 +11,6 @@
   "currency",
   "days_until_due",
   "settings_section",
-  "create_sales_order",
-  "skip_delivery_note",
   "generate_invoice_at_period_start",
   "submit_invoice",
   "generate_payment_request",
@@ -65,12 +63,6 @@
    "fieldname": "settings_section",
    "fieldtype": "Section Break",
    "label": "Settings"
-  },
-  {
-   "default": "0",
-   "fieldname": "create_sales_order",
-   "fieldtype": "Check",
-   "label": "Generate a sales order at beginning Of period"
   },
   {
    "default": "0",
@@ -186,13 +178,6 @@
    "options": "Portal Payment Gateways"
   },
   {
-   "default": "0",
-   "depends_on": "eval:doc.create_sales_order",
-   "fieldname": "skip_delivery_note",
-   "fieldtype": "Check",
-   "label": "Skip delivery note"
-  },
-  {
    "depends_on": "eval:doc.generate_payment_request",
    "fieldname": "payment_gateways_template",
    "fieldtype": "Link",
@@ -241,7 +226,7 @@
  "image_field": "portal_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-26 10:34:46.733408",
+ "modified": "2023-07-26 10:55:25.034799",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription Template",
