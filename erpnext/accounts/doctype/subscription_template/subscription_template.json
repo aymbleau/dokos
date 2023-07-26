@@ -20,8 +20,7 @@
   "email_template",
   "print_format",
   "column_break_8",
-  "billing_interval",
-  "billing_interval_count",
+  "recurrence_period",
   "start_date",
   "ends_after_first_period",
   "plans_section",
@@ -88,19 +87,6 @@
   {
    "fieldname": "column_break_8",
    "fieldtype": "Column Break"
-  },
-  {
-   "default": "Month",
-   "fieldname": "billing_interval",
-   "fieldtype": "Select",
-   "label": "Billing Interval",
-   "options": "Day\nWeek\nMonth\nYear"
-  },
-  {
-   "default": "1",
-   "fieldname": "billing_interval_count",
-   "fieldtype": "Int",
-   "label": "Billing Interval Count"
   },
   {
    "fieldname": "plans_section",
@@ -243,12 +229,19 @@
    "fieldtype": "Table",
    "label": "Automatic Allocation",
    "options": "Booking Credit Allocation Rules"
+  },
+  {
+   "fieldname": "recurrence_period",
+   "fieldtype": "Link",
+   "label": "Recurrence Period",
+   "options": "Recurrence Period",
+   "reqd": 1
   }
  ],
  "image_field": "portal_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-03-20 14:45:07.732530",
+ "modified": "2023-07-26 10:34:46.733408",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription Template",

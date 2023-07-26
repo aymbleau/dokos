@@ -20,9 +20,11 @@
    "unique": 1
   },
   {
+   "default": "Month",
    "fieldname": "billing_interval",
    "fieldtype": "Select",
-   "label": "Billing Interval"
+   "label": "Billing Interval",
+   "options": "Day\nWeek\nMonth\nYear"
   },
   {
    "fieldname": "billing_interval_count",
@@ -32,7 +34,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-25 12:30:47.360722",
+ "modified": "2023-07-25 16:04:14.651269",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Recurrence Period",

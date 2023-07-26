@@ -6668,6 +6668,7 @@ Maintenance Visit {0} must be cancelled before cancelling this Sales Order,La Vi
 Maintenance Visit,Visite d'Entretien,
 Maintenance start date can not be before delivery date for Serial No {0},La date de début d'entretien ne peut pas être antérieure à la date de livraison pour le N° de série {0},
 Maintenance,Entretien,
+Maintenance,Service,Sales Order
 Major/Optional Subjects,Sujets Principaux / En Option,
 Make Accounting Entry For Every Stock Movement,Enregistrer une écriture comptable pour chaque mouvement du stock,
 Make Adjustment Entry,Veuillez faire une écriture d'ajustement,
