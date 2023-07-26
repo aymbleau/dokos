@@ -3,7 +3,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils.data import add_days, cint, date_diff, flt, getdate, nowdate
+from frappe.utils.data import cint, date_diff, flt, getdate, nowdate
 
 import erpnext
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
@@ -136,27 +136,6 @@ class SubscriptionTransactionBase:
 				rules.add(plan.price_determination)
 
 		return rules
-
-	def add_due_date(self, document):
-		document.append(
-			"payment_schedule", {"due_date": self.get_due_date(document), "invoice_portion": 100}
-		)
-
-	def get_due_date(self, document):
-		end_date = (
-			self.start_date
-			if self.subscription.generate_invoice_at_period_start
-			else self.previous_period.period_end
-		)
-		if document.doctype == "Sales Order":
-			end_date = self.end_date
-
-		return max(
-			getdate(
-				document.posting_date if document.doctype == "Sales Invoice" else document.transaction_date
-			),
-			getdate(add_days(end_date, cint(self.subscription.days_until_due))),
-		)
 
 	def add_subscription_dates(self, document):
 		start_date = (

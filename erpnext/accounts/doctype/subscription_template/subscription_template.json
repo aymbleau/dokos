@@ -9,7 +9,6 @@
  "field_order": [
   "template_name",
   "currency",
-  "days_until_due",
   "settings_section",
   "generate_invoice_at_period_start",
   "submit_invoice",
@@ -53,11 +52,6 @@
    "label": "Currency",
    "options": "Currency",
    "reqd": 1
-  },
-  {
-   "fieldname": "days_until_due",
-   "fieldtype": "Int",
-   "label": "Days Until Due"
   },
   {
    "fieldname": "settings_section",
@@ -226,7 +220,7 @@
  "image_field": "portal_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-26 10:55:25.034799",
+ "modified": "2023-07-26 12:42:34.445870",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription Template",
