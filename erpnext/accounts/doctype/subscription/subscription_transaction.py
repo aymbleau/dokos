@@ -75,8 +75,6 @@ class SubscriptionTransactionBase:
 			document.shipping_rule = self.subscription.shipping_rule
 			document.apply_shipping_rule()
 
-		self.add_due_date(document)
-
 		# Discounts
 		if self.subscription.additional_discount_percentage:
 			document.additional_discount_percentage = self.subscription.additional_discount_percentage
@@ -211,7 +209,6 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 			from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 
 			invoice = make_sales_invoice(current_sales_orders[0], ignore_permissions=True)
-			self.add_due_date(invoice)
 			self.add_subscription_dates(invoice)
 			invoice.skip_delivery_note = self.subscription.skip_delivery_note
 
