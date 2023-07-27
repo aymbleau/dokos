@@ -54,8 +54,9 @@
   "column_break_25",
   "grand_total",
   "outstanding_amount",
-  "terms_section",
+  "terms_and_conditions_tab",
   "terms_and_conditions",
+  "payment_tab",
   "payment_gateways_section",
   "payment_gateway",
   "column_break_38",
@@ -212,11 +213,6 @@
    "hidden": 1,
    "label": "Naming Series",
    "options": "ACC-SUB-.YYYY.-.#####"
-  },
-  {
-   "fieldname": "terms_section",
-   "fieldtype": "Section Break",
-   "label": "Terms and conditions"
   },
   {
    "fieldname": "terms_and_conditions",
@@ -391,7 +387,7 @@
   {
    "fieldname": "venue_management_tab",
    "fieldtype": "Tab Break",
-   "label": "Venue Management"
+   "label": "Booking Credits"
   },
   {
    "fieldname": "booking_credits_section",
@@ -415,11 +411,21 @@
    "fieldname": "select_subscription_plan",
    "fieldtype": "Button",
    "label": "Select a subscription plan"
+  },
+  {
+   "fieldname": "terms_and_conditions_tab",
+   "fieldtype": "Tab Break",
+   "label": "Terms and Conditions"
+  },
+  {
+   "fieldname": "payment_tab",
+   "fieldtype": "Tab Break",
+   "label": "Payment"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-27 12:59:18.085104",
+ "modified": "2023-07-27 13:18:46.312108",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
