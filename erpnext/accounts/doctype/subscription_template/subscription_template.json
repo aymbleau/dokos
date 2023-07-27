@@ -21,20 +21,21 @@
   "start_date",
   "ends_after_first_period",
   "plans_section",
-  "subscription_plan",
+  "subscription_plans",
   "discounts_section",
   "apply_additional_discount",
   "column_break_16",
   "additional_discount_percentage",
   "additional_discount_amount",
-  "terms_section",
+  "tab_break_duxv",
   "terms_and_conditions",
-  "portal_section",
+  "tab_break_hyiy",
+  "payment_gateways_section",
+  "payment_gateways",
+  "portal_tab",
   "enable_on_portal",
   "portal_image",
   "portal_description",
-  "payment_gateways_section",
-  "payment_gateways",
   "booking_credits_section",
   "booking_credits_allocation"
  ],
@@ -80,12 +81,6 @@
    "label": "Plans"
   },
   {
-   "fieldname": "subscription_plan",
-   "fieldtype": "Link",
-   "label": "Subscription Plan",
-   "options": "Subscription Plan"
-  },
-  {
    "default": "Creation date",
    "fieldname": "start_date",
    "fieldtype": "Select",
@@ -118,21 +113,10 @@
    "label": "Additional DIscount Amount"
   },
   {
-   "fieldname": "terms_section",
-   "fieldtype": "Section Break",
-   "label": "Terms and conditions"
-  },
-  {
    "fieldname": "terms_and_conditions",
    "fieldtype": "Link",
    "label": "Terms and conditions",
    "options": "Terms and Conditions"
-  },
-  {
-   "collapsible": 1,
-   "fieldname": "portal_section",
-   "fieldtype": "Section Break",
-   "label": "Portal"
   },
   {
    "default": "0",
@@ -157,7 +141,7 @@
    "default": "0",
    "fieldname": "generate_payment_request",
    "fieldtype": "Check",
-   "label": "Generate a payment request automatically"
+   "label": "Automatically process or request a payment"
   },
   {
    "depends_on": "eval:!doc.payment_gateways_template",
@@ -215,12 +199,34 @@
    "label": "Recurrence Period",
    "options": "Recurrence Period",
    "reqd": 1
+  },
+  {
+   "fieldname": "subscription_plans",
+   "fieldtype": "Table MultiSelect",
+   "label": "Subscription Plans",
+   "options": "Subscription Template Plans",
+   "reqd": 1
+  },
+  {
+   "fieldname": "portal_tab",
+   "fieldtype": "Tab Break",
+   "label": "Portal"
+  },
+  {
+   "fieldname": "tab_break_hyiy",
+   "fieldtype": "Tab Break",
+   "label": "Payment"
+  },
+  {
+   "fieldname": "tab_break_duxv",
+   "fieldtype": "Tab Break",
+   "label": "Terms and Conditions"
   }
  ],
  "image_field": "portal_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-26 12:42:34.445870",
+ "modified": "2023-07-27 13:12:29.083462",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription Template",

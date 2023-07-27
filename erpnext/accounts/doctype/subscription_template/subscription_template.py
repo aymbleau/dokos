@@ -10,8 +10,8 @@ from frappe.contacts.doctype.address.address import get_preferred_address
 from frappe.model.document import Document
 from frappe.utils import get_first_day, get_last_day, getdate, nowdate
 
-from erpnext.accounts.doctype.tax_rule.tax_rule import get_tax_template
 from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
+from erpnext.accounts.doctype.tax_rule.tax_rule import get_tax_template
 
 
 class SubscriptionTemplate(Document):
@@ -32,7 +32,8 @@ class SubscriptionTemplate(Document):
 		cancellation_date = self.get_cancellation_date(start_date)
 
 		# Cast `datetime` objects to `date` objects
-		from datetime import datetime, date
+		from datetime import date, datetime
+
 		if isinstance(start_date, datetime):
 			start_date = start_date.date()
 		elif not isinstance(start_date, (date, str)):
@@ -49,7 +50,7 @@ class SubscriptionTemplate(Document):
 					"start": start_date,
 					"plans": self.get_plans_from_template(),
 					"tax_template": self.get_tax_template(start_date, kwargs.customer, kwargs.company),
-					"cancellation_date": cancellation_date
+					"cancellation_date": cancellation_date,
 				},
 				**values
 			)
@@ -74,24 +75,21 @@ class SubscriptionTemplate(Document):
 			return getdate(start).replace(day=1)
 		elif self.start_date == "Last day of the month":
 			return get_last_day(start)
-		
 
 	def get_cancellation_date(self, start_date):
 		if self.ends_after_first_period:
 			return SubscriptionPeriod(self, start=start_date).get_current_invoice_end()
 
 	def get_plans_from_template(self):
-		if self.subscription_plan:
-			output = []
+		output = []
+		for plan in self.subscription_plans:
 			for plan_line in frappe.get_doc(
-				"Subscription Plan", self.subscription_plan
+				"Subscription Plan", plan.subscription_plan
 			).subscription_plans_template:
 				line = copy.deepcopy(plan_line)
 				output.append(dict(line.as_dict(), **{"name": None}))
-			return output
 
-		else:
-			frappe.throw(_("Please select a subscription plan"))
+		return output
 
 	def get_tax_template(self, start_date, customer, company):
 		filters = {"company": company}
