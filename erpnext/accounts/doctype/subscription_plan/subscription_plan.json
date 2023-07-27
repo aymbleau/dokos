@@ -7,15 +7,17 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "disabled",
   "plan_name",
+  "portal_image",
   "subscription_plans_template",
+  "section_break_blyp",
+  "column_break_ygxk",
+  "portal_description",
   "portal_tab",
   "show_on_portal",
-  "portal_image",
   "column_break_6",
-  "customer_group",
-  "section_break_8",
-  "portal_description"
+  "customer_group"
  ],
  "fields": [
   {
@@ -27,21 +29,22 @@
    "unique": 1
   },
   {
+   "depends_on": "eval:!doc.disabled",
    "fieldname": "subscription_plans_template",
    "fieldtype": "Table",
    "label": "Subscription Plans Template",
    "options": "Subscription Plan Detail"
   },
   {
-   "depends_on": "eval:doc.show_on_portal",
    "fieldname": "portal_image",
    "fieldtype": "Attach Image",
-   "label": "Portal Image"
+   "hidden": 1,
+   "label": "Image"
   },
   {
    "fieldname": "portal_description",
    "fieldtype": "Text Editor",
-   "label": "Portal Description",
+   "label": "Description",
    "translatable": 1
   },
   {
@@ -56,12 +59,7 @@
    "options": "Customer Group"
   },
   {
-   "depends_on": "eval:doc.show_on_portal",
-   "fieldname": "section_break_8",
-   "fieldtype": "Section Break",
-   "hide_border": 1
-  },
-  {
+   "depends_on": "eval:!doc.disabled",
    "fieldname": "portal_tab",
    "fieldtype": "Tab Break",
    "label": "Portal"
@@ -71,11 +69,27 @@
    "fieldname": "show_on_portal",
    "fieldtype": "Check",
    "label": "Show on portal"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "fieldname": "section_break_blyp",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:!doc.disabled",
+   "fieldname": "column_break_ygxk",
+   "fieldtype": "Column Break"
   }
  ],
  "image_field": "portal_image",
  "links": [],
- "modified": "2023-07-25 15:09:09.097477",
+ "modified": "2023-07-26 13:00:19.995184",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription Plan",

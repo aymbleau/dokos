@@ -38,7 +38,7 @@
   "column_break_18",
   "recurrence_period",
   "sb_4",
-  "subscription_plan",
+  "select_subscription_plan",
   "plans",
   "sb_1",
   "tax_template",
@@ -304,12 +304,6 @@
    "reqd": 1
   },
   {
-   "fieldname": "subscription_plan",
-   "fieldtype": "Link",
-   "label": "Subscription Plan",
-   "options": "Subscription Plan"
-  },
-  {
    "fieldname": "outstanding_amount",
    "fieldtype": "Currency",
    "label": "Outstanding Amount",
@@ -416,11 +410,16 @@
    "label": "Recurrence Period",
    "options": "Recurrence Period",
    "reqd": 1
+  },
+  {
+   "fieldname": "select_subscription_plan",
+   "fieldtype": "Button",
+   "label": "Select a subscription plan"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-26 12:42:23.989144",
+ "modified": "2023-07-27 11:30:27.405591",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",

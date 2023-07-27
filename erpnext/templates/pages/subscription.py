@@ -40,6 +40,7 @@ def get_subscription_plans(customer):
 	plans = frappe.get_all(
 		"Subscription Plan",
 		filters={
+			"disabled": 0,
 			"show_on_portal": 1,
 			"customer_group": ("in", [customer_group, root_customer_group, None]),
 		},

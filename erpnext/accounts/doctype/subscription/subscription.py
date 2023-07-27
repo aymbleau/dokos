@@ -6,6 +6,7 @@ import copy
 import frappe
 import numpy as np
 from frappe import _
+from frappe.model import default_fields, no_value_fields
 from frappe.model.document import Document
 from frappe.utils.data import add_days, flt, getdate, global_date_format, nowdate
 
@@ -385,11 +386,7 @@ def get_payment_request(name):
 def get_subscription_plan(plan):
 	plan = frappe.get_doc("Subscription Plan", plan)
 	meta = frappe.get_meta("Subscription Plan Detail")
-	fields = [
-		f.fieldname
-		for f in meta.fields
-		if f.fieldtype not in ("Section Break", "Column Break", "Button")
-	]
+	fields = [f.fieldname for f in meta.fields if f.fieldtype not in no_value_fields + default_fields]
 	return [{f: p.get(f) for f in fields} for p in plan.subscription_plans_template]
 
 
