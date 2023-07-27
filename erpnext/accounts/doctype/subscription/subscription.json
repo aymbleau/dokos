@@ -320,7 +320,7 @@
    "default": "0",
    "fieldname": "generate_payment_request",
    "fieldtype": "Check",
-   "label": "Generate a payment request automatically"
+   "label": "Automatically process or request a payment"
   },
   {
    "default": "0",
@@ -419,7 +419,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-27 11:30:27.405591",
+ "modified": "2023-07-27 12:59:18.085104",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
