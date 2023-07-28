@@ -29,6 +29,7 @@ class Quotation(SellingController):
 		self.validate_uom_is_integer("stock_uom", "qty")
 		self.validate_valid_till()
 		self.validate_shopping_cart_items()
+		self.validate_recurring_items()
 		self.set_customer_name()
 		if self.items:
 			self.with_items = 1

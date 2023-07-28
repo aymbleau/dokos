@@ -20,6 +20,7 @@
   "column_break_7",
   "transaction_date",
   "delivery_date",
+  "recurrence_period",
   "column_break1",
   "po_no",
   "po_date",
@@ -30,8 +31,6 @@
   "cost_center",
   "dimension_col_break",
   "project",
-  "column_break_77",
-  "custom_dimensions_section",
   "currency_and_price_list",
   "currency",
   "conversion_rate",
@@ -1657,13 +1656,19 @@
    "no_copy": 1,
    "print_hide": 1,
    "report_hide": 1
+  },
+  {
+   "fieldname": "recurrence_period",
+   "fieldtype": "Link",
+   "label": "Recurrence Period",
+   "options": "Recurrence Period"
   }
  ],
  "icon": "uil uil-file-alt",
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-06-03 16:16:23.411247",
+ "modified": "2023-07-28 16:46:05.909101",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",

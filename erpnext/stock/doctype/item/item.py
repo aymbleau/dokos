@@ -1006,7 +1006,7 @@ class Item(Document):
 		query = (
 			frappe.qb.from_(ip)
 			.select(ip.uom, ip.price_list, ip.price_list_rate)
-			.where((ip.item_code == self.name))
+			.where((ip.item_code == self.name) & (ip.selling == 1))
 			.where(
 				(IfNull(ip.valid_from, "2000-01-01") <= getdate())
 				& (IfNull(ip.valid_upto, "2500-12-31") >= getdate())

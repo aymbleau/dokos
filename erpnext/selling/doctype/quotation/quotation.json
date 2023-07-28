@@ -19,8 +19,9 @@
   "transaction_date",
   "valid_till",
   "column_break1",
-  "order_type",
   "company",
+  "order_type",
+  "recurrence_period",
   "amended_from",
   "currency_and_price_list",
   "currency",
@@ -1067,12 +1068,19 @@
    "fieldname": "named_place",
    "fieldtype": "Data",
    "label": "Named Place"
+  },
+  {
+   "fieldname": "recurrence_period",
+   "fieldtype": "Link",
+   "label": "Recurrence Period",
+   "options": "Recurrence Period"
   }
  ],
  "icon": "fa fa-shopping-cart",
  "idx": 82,
  "is_submittable": 1,
- "modified": "2023-06-03 16:21:04.980033",
+ "links": [],
+ "modified": "2023-07-28 16:57:43.666306",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation",
