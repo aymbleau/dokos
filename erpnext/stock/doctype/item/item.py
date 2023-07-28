@@ -10,7 +10,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder import Interval
-from frappe.query_builder.functions import Count, CurDate, UnixTimestamp
+from frappe.query_builder.functions import Count, CurDate, IfNull, UnixTimestamp
 from frappe.utils import (
 	cint,
 	cstr,
@@ -118,6 +118,7 @@ class Item(Document):
 		self.validate_auto_reorder_enabled_in_stock_settings()
 		self.cant_change()
 		self.validate_item_tax_net_rate_range()
+		self.validate_subscription_prices()
 
 		if not self.is_new():
 			self.old_item_group = frappe.db.get_value(self.doctype, self.name, "item_group")
@@ -992,6 +993,51 @@ class Item(Document):
 					title=_("Enable Auto Re-Order"),
 					indicator="orange",
 				)
+
+	def validate_subscription_prices(self):
+		if not self.is_recurring_item:
+			return
+
+		recurrences = [
+			frappe.get_cached_value("Recurrence Period", recurrence.recurrence_period, "billing_interval")
+			for recurrence in self.recurrence_periods
+		]
+		ip = frappe.qb.DocType("Item Price")
+		query = (
+			frappe.qb.from_(ip)
+			.select(ip.uom, ip.price_list, ip.price_list_rate)
+			.where((ip.item_code == self.name))
+			.where(
+				(IfNull(ip.valid_from, "2000-01-01") <= getdate())
+				& (IfNull(ip.valid_upto, "2500-12-31") >= getdate())
+			)
+			.orderby(ip.uom, order=frappe.qb.desc)
+		)
+
+		prices = query.run(as_dict=True)
+		price_uoms = [p.uom for p in prices]
+
+		missing_prices = set()
+		for recurrence in recurrences:
+			if recurrence not in price_uoms:
+				missing_prices.add(_(recurrence))
+
+		if missing_prices:
+			price_list_table = "<table class= 'table table-condensed'>"
+			price_list_table += f"<thead><td>{_('Unit of measure')}</td><td>{_('Price List')}</td><td>{_('Rate')}</td></thead><body>"
+			for price in prices:
+				price_list_table += (
+					f"<tr><td>{price.uom}</td><td>{price.price_list}</td><td>{price.price_list_rate}</td></tr>"
+				)
+			price_list_table += "</body></table>"
+
+			msg = (
+				_("Please add a price for the following billing intervals:") + " " + ", ".join(missing_prices)
+			)
+			msg += "<br>"
+			msg += _("Current price list is the following:")
+			msg += price_list_table
+			frappe.msgprint(msg)
 
 
 def convert_erpnext_to_barcodenumber(erpnext_number, barcode):
