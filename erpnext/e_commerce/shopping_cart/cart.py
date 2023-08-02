@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+from typing import Literal
 from urllib.parse import quote
 
 import frappe
@@ -135,13 +136,20 @@ def add_context_for_checkout(doc, context):
 		]
 
 
-def get_current_route():
+def get_current_route() -> Literal["cart", "checkout"]:
+	"""Custom logic to infer the current route from the request @dokos"""
 	route = ""
 	if hasattr(frappe.local, "request"):
 		route = frappe.local.request.path.strip("/ ")
+		if route == "login":
+			# frappe.call from the website
+			route = ""
 		if not route:
 			route = frappe.local.request.environ.get("HTTP_REFERER")
 			route = route.split("/")[-1] if route else None
+
+	if route != "cart" and route != "checkout":
+		route = "cart"
 	return route
 
 
@@ -327,7 +335,7 @@ def update_cart(item_code, qty, additional_notes=None, with_items=False, uom=Non
 	if cint(with_items):
 		return render_quotation(get_cart_quotation(quotation))
 	else:
-		return {"name": quotation.name}
+		return {"name": quotation.name} if quotation else {}
 
 
 def render_quotation(context=None):
