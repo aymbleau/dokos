@@ -33,6 +33,10 @@ def get_period_list(
 	Periodicity can be (Yearly, Quarterly, Monthly)"""
 
 	if filter_based_on == "Fiscal Year":
+		if not from_fiscal_year and not to_fiscal_year:
+			default_fiscal_year = (get_fiscal_year() or {}).get("name")
+			from_fiscal_year = to_fiscal_year = default_fiscal_year
+
 		fiscal_year = get_fiscal_year_data(from_fiscal_year, to_fiscal_year)
 		validate_fiscal_year(fiscal_year, from_fiscal_year, to_fiscal_year)
 		year_start_date = getdate(fiscal_year.year_start_date)
