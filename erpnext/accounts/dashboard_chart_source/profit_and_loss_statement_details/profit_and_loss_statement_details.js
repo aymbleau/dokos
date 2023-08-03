@@ -19,7 +19,7 @@ frappe.dashboards.chart_sources["Profit And Loss Statement Details"] = {
 			label: __("Fiscal Year"),
 			fieldtype: "Link",
 			options: "Fiscal Year",
-			default: frappe.defaults.get_user_default("Fiscal Year"),
+			default: erpnext.utils.get_fiscal_year(),
 			reqd: 1
 		},
 		{
