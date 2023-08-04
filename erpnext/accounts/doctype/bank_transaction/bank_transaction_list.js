@@ -46,7 +46,7 @@ frappe.listview_settings['Bank Transaction'] = {
 			return __("Categorize transaction", null, "Bank Transaction")
 		},
 		get_label: () => {
-			return __("Action", null, "Bank Transaction")
+			return frappe.utils.icon("tag", "md");
 		},
 		action: (doc) => {
 			const d = new frappe.ui.Dialog({
