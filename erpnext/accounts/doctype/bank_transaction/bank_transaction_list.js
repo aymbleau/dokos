@@ -43,14 +43,14 @@ frappe.listview_settings['Bank Transaction'] = {
 			return frappe.perm.has_perm("Bank Transaction", 0, 'write');
 		},
 		get_description: () => {
-			return __("Select a category")
+			return __("Categorize transaction", null, "Bank Transaction")
 		},
 		get_label: () => {
 			return __("Action", null, "Bank Transaction")
 		},
 		action: (doc) => {
 			const d = new frappe.ui.Dialog({
-				title: __("Select a category"),
+				title: __("Categorize transaction", null, "Bank Transaction"),
 				fields: [
 					{
 						label : __("Category"),
