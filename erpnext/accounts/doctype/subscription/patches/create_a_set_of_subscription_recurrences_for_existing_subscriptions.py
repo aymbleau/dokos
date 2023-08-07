@@ -5,6 +5,8 @@ from frappe import _
 def execute():
 	"""Creates a set of subscription periods for existing subscriptions"""
 
+	frappe.reload_doc("selling", "doctype", "Recurrence Period")
+
 	for dt in ["Subscription", "Subscription Template"]:
 
 		subscriptions = frappe.get_all(dt, fields=["billing_interval", "billing_interval_count", "name"])

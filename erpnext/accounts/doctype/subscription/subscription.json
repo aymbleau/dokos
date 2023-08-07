@@ -11,7 +11,6 @@
   "customer",
   "contact_person",
   "contact_email",
-  "subscription_template",
   "cb_1",
   "company",
   "currency",
@@ -54,14 +53,10 @@
   "terms_and_conditions_tab",
   "terms_and_conditions",
   "payment_tab",
-  "payment_gateways_template",
+  "authorized_modes_of_payment",
   "email_template",
   "print_format",
   "column_break_wwir",
-  "payment_gateways_section",
-  "payment_gateway",
-  "column_break_38",
-  "payment_gateway_reference",
   "venue_management_tab",
   "booking_credits_section",
   "booking_credits_allocation"
@@ -243,33 +238,10 @@
    "read_only": 1
   },
   {
-   "collapsible": 1,
-   "fieldname": "payment_gateways_section",
-   "fieldtype": "Section Break",
-   "label": "Payment Gateways"
-  },
-  {
-   "fieldname": "payment_gateway_reference",
-   "fieldtype": "Data",
-   "label": "Payment Gateway Reference",
-   "no_copy": 1
-  },
-  {
-   "fieldname": "column_break_38",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "total",
    "fieldtype": "Currency",
    "label": "Plans total",
    "read_only": 1
-  },
-  {
-   "fieldname": "payment_gateway",
-   "fieldtype": "Link",
-   "label": "Payment Gateway",
-   "no_copy": 1,
-   "options": "Payment Gateway"
   },
   {
    "fieldname": "company",
@@ -312,13 +284,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "subscription_template",
-   "fieldtype": "Link",
-   "label": "From Template",
-   "options": "Subscription Template",
-   "read_only": 1
-  },
-  {
    "default": "0",
    "fieldname": "generate_payment_request",
    "fieldtype": "Check",
@@ -338,13 +303,6 @@
    "fieldname": "modify_current_invoicing_end_date",
    "fieldtype": "Button",
    "label": "Modify Current Invoicing End Date"
-  },
-  {
-   "depends_on": "eval:doc.generate_payment_request&&!doc.subscription_template",
-   "fieldname": "payment_gateways_template",
-   "fieldtype": "Link",
-   "label": "Payment Gateways Template",
-   "options": "Portal Payment Gateways Template"
   },
   {
    "depends_on": "eval:doc.generate_payment_request",
@@ -427,11 +385,17 @@
   {
    "fieldname": "column_break_wwir",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "authorized_modes_of_payment",
+   "fieldtype": "Table MultiSelect",
+   "label": "Authorized Modes of Payment",
+   "options": "Modes of Payment"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-07 12:48:58.564762",
+ "modified": "2023-08-07 13:09:02.312803",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
