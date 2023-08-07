@@ -7,6 +7,7 @@ import copy
 import frappe
 from frappe import _
 from frappe.contacts.doctype.address.address import get_preferred_address
+from frappe.model import default_fields
 from frappe.model.document import Document
 from frappe.utils import get_first_day, get_last_day, getdate, nowdate
 
@@ -27,7 +28,7 @@ class SubscriptionTemplate(Document):
 		if not (kwargs.company and kwargs.customer):
 			frappe.throw(_("Please provide the company and the customer"))
 
-		values = {x: getattr(self, x) for x in self.as_dict() if x not in self.get_excluded_fields()}
+		values = {x: getattr(self, x) for x in self.as_dict() if x not in default_fields}
 		start_date = self.get_start_date(kwargs.start_date)
 		cancellation_date = self.get_cancellation_date(start_date)
 
@@ -58,10 +59,6 @@ class SubscriptionTemplate(Document):
 
 		subscription.insert(ignore_permissions=kwargs.ignore_permissions)
 		return subscription
-
-	@staticmethod
-	def get_excluded_fields():
-		return ["name", "owner", "creation", "modified", "modified_by", "doctype"]
 
 	def get_start_date(self, start=None):
 		if not start:
@@ -148,24 +145,33 @@ def make_subscription(template, company, customer, start_date, ignore_permission
 
 
 def make_subscription_from_sales_order_item(doc, method):
-	if doc.order_type != "Shopping Cart":
-		return
+	subscription_rows = []
 
-	for item in doc.get("items"):
-		subscription_template = frappe.get_cached_value(
-			"Item", item.get("item_code"), "subscription_template"
-		)
-		if subscription_template:
-			subscription = frappe.get_doc("Subscription Template", subscription_template).make_subscription(
-				**{
-					"company": doc.company,
-					"customer": doc.customer,
-					"sales_order_item": item.name,
-					"start_date": item.delivery_date,
-					"ignore_permissions": True,
-				}
-			)
+	for row in doc.get("items"):
+		if row.item_code and frappe.get_cached_value("Item", row.item_code, "is_recurring_item"):
+			subscription_rows.append(row)
 
-			doc.subscription = subscription.name
-			doc.add_subscription_event()
-			frappe.db.set_value(doc.doctype, doc.name, "subscription", subscription.name)
+	def get_subscription_items(rows):
+		subscription_items = []
+		for row in rows:
+			values = {x: getattr(row, x) for x in row.as_dict() if x not in default_fields}
+			values["sales_order"] = doc.name
+			values["sales_order_item"] = row.name
+			subscription_items.append(values)
+
+		return subscription_items
+
+	subscription = frappe.get_doc(
+		{
+			"doctype": "Subscription",
+			"company": doc.company,
+			"customer": doc.customer,
+			"start": doc.delivery_date,  # TODO: Check if always true
+			"plans": get_subscription_items(subscription_rows),
+			"tax_template": doc.taxes_and_charges,
+		}
+	).insert(ignore_permissions=True)
+
+	doc.subscription = subscription.name
+	doc.add_subscription_event()
+	frappe.db.set_value(doc.doctype, doc.name, "subscription", subscription.name)
