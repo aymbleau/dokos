@@ -10,7 +10,10 @@
  "field_order": [
   "title",
   "billing_interval",
-  "billing_interval_count"
+  "billing_interval_count",
+  "invoicing_tab",
+  "generate_invoice_at_period_start",
+  "submit_invoice"
  ],
  "fields": [
   {
@@ -30,11 +33,28 @@
    "fieldname": "billing_interval_count",
    "fieldtype": "Int",
    "label": "Billing Interval Count"
+  },
+  {
+   "fieldname": "invoicing_tab",
+   "fieldtype": "Tab Break",
+   "label": "Invoicing"
+  },
+  {
+   "default": "1",
+   "fieldname": "generate_invoice_at_period_start",
+   "fieldtype": "Check",
+   "label": "Generate the invoice at beginning of period"
+  },
+  {
+   "default": "0",
+   "fieldname": "submit_invoice",
+   "fieldtype": "Check",
+   "label": "Submit invoice automatically"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-26 10:50:05.683856",
+ "modified": "2023-08-07 12:46:49.241414",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Recurrence Period",

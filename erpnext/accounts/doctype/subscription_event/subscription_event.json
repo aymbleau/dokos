@@ -128,7 +128,7 @@
  ],
  "in_create": 1,
  "links": [],
- "modified": "2021-01-07 10:33:07.347351",
+ "modified": "2023-08-07 12:28:35.246179",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription Event",
@@ -148,8 +148,11 @@
   }
  ],
  "read_only": 1,
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "title_field": "event_type",
- "track_changes": 1
+ "track_changes": 1,
+ "translated_doctype": 1
 }

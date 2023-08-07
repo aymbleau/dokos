@@ -145,16 +145,26 @@ def make_subscription(template, company, customer, start_date, ignore_permission
 
 
 def make_subscription_from_sales_order_item(doc, method):
-	subscription_rows = []
+	if not doc.recurrence_period:
+		return
 
+	subscription_rows = []
 	for row in doc.get("items"):
-		if row.item_code and frappe.get_cached_value("Item", row.item_code, "is_recurring_item"):
+		if (
+			row.item_code
+			and frappe.get_cached_value("Item", row.item_code, "is_recurring_item")
+			and frappe.db.exists(
+				"Item Recurrence Periods",
+				dict(parent=row.item_code, parenttype="Item", recurrence_period=doc.recurrence_period),
+			)
+		):
 			subscription_rows.append(row)
 
 	def get_subscription_items(rows):
 		subscription_items = []
 		for row in rows:
 			values = {x: getattr(row, x) for x in row.as_dict() if x not in default_fields}
+			values["item"] = row.item_code  # TODO: Rename target field to item_code
 			values["sales_order"] = doc.name
 			values["sales_order_item"] = row.name
 			subscription_items.append(values)
@@ -166,6 +176,7 @@ def make_subscription_from_sales_order_item(doc, method):
 			"doctype": "Subscription",
 			"company": doc.company,
 			"customer": doc.customer,
+			"recurrence_period": doc.recurrence_period,
 			"start": doc.delivery_date,  # TODO: Check if always true
 			"plans": get_subscription_items(subscription_rows),
 			"tax_template": doc.taxes_and_charges,
@@ -175,3 +186,5 @@ def make_subscription_from_sales_order_item(doc, method):
 	doc.subscription = subscription.name
 	doc.add_subscription_event()
 	frappe.db.set_value(doc.doctype, doc.name, "subscription", subscription.name)
+
+	subscription.run_method("process")

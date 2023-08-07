@@ -144,13 +144,6 @@
   "loyalty_points",
   "column_break_116",
   "loyalty_amount",
-  "subscription_section",
-  "from_date",
-  "to_date",
-  "column_break_108",
-  "subscription",
-  "auto_repeat",
-  "update_auto_repeat_reference",
   "printing_details",
   "letter_head",
   "group_same_items",
@@ -166,6 +159,14 @@
   "campaign",
   "external_reference",
   "party_account_currency",
+  "subscription__auto_repeat_tab",
+  "subscription_section",
+  "from_date",
+  "to_date",
+  "column_break_108",
+  "subscription",
+  "auto_repeat",
+  "update_auto_repeat_reference",
   "connections_tab"
  ],
  "fields": [
@@ -1422,12 +1423,10 @@
   },
   {
    "allow_on_submit": 1,
-   "collapsible": 1,
    "fieldname": "subscription_section",
    "fieldtype": "Section Break",
    "hide_days": 1,
    "hide_seconds": 1,
-   "label": "Auto Repeat",
    "no_copy": 1,
    "print_hide": 1,
    "read_only": 1
@@ -1662,13 +1661,18 @@
    "fieldtype": "Link",
    "label": "Recurrence Period",
    "options": "Recurrence Period"
+  },
+  {
+   "fieldname": "subscription__auto_repeat_tab",
+   "fieldtype": "Tab Break",
+   "label": "Subscription / Auto Repeat"
   }
  ],
  "icon": "uil uil-file-alt",
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-07-28 16:46:05.909101",
+ "modified": "2023-08-07 12:20:02.174138",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",
