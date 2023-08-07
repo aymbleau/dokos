@@ -9,9 +9,7 @@ import frappe
 from babel import Locale
 from frappe import _, throw
 from frappe.model.document import Document
-from frappe.utils import formatdate, getdate, nowdate, today
-from holidays import country_holidays
-from holidays.utils import list_supported_countries
+from frappe.utils import formatdate, getdate, today
 
 
 class OverlapError(frappe.ValidationError):
@@ -40,6 +38,8 @@ class HolidayList(Document):
 
 	@frappe.whitelist()
 	def get_supported_countries(self):
+		from holidays.utils import list_supported_countries
+
 		subdivisions_by_country = list_supported_countries()
 		countries = [
 			{"value": country, "label": local_country_name(country)}
@@ -52,6 +52,8 @@ class HolidayList(Document):
 
 	@frappe.whitelist()
 	def get_local_holidays(self):
+		from holidays import country_holidays
+
 		if not self.country:
 			throw(_("Please select a country"))
 
