@@ -51,6 +51,7 @@ class Account(NestedSet):
 			return
 		self.title = get_title(self.account_name, self.account_number)
 		self.validate_parent()
+		self.validate_parent_child_account_type()
 		self.validate_root_details()
 		if not self.is_group:
 			validate_field_number("Account", self.name, self.account_number, self.company, "account_number")
@@ -61,6 +62,20 @@ class Account(NestedSet):
 		self.validate_balance_must_be_debit_or_credit()
 		self.validate_account_currency()
 		self.validate_root_company_and_sync_account_to_children()
+
+	def validate_parent_child_account_type(self):
+		if self.parent_account:
+			if self.account_type in [
+				"Direct Income",
+				"Indirect Income",
+				"Current Asset",
+				"Current Liability",
+				"Direct Expense",
+				"Indirect Expense",
+			]:
+				parent_account_type = frappe.db.get_value("Account", self.parent_account, ["account_type"])
+				if parent_account_type == self.account_type:
+					throw(_("Only Parent can be of type {0}").format(self.account_type))
 
 	def validate_parent(self):
 		"""Fetch Parent Details and validate parent account"""
