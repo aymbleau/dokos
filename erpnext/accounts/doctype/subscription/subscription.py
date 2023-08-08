@@ -524,7 +524,7 @@ def make_subscription_from_sales_order_item(doc, method):
 	for row in doc.get("items"):
 		if (
 			row.item_code
-			and frappe.get_cached_value("Item", row.item_code, "is_recurring_item")
+			and row.is_recurring_item
 			and frappe.db.exists(
 				"Item Recurrence Periods",
 				dict(parent=row.item_code, parenttype="Item", recurrence_period=doc.recurrence_period),
