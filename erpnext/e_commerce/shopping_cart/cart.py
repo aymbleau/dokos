@@ -272,7 +272,15 @@ def request_for_quotation():
 
 
 @frappe.whitelist()
-def update_cart(item_code, qty, additional_notes=None, with_items=False, uom=None, booking=None):
+def update_cart(
+	item_code,
+	qty,
+	additional_notes=None,
+	with_items=False,
+	uom=None,
+	booking=None,
+	recurrence_period=None,
+):
 	quotation = _get_cart_quotation()
 
 	empty_card = False
@@ -319,6 +327,9 @@ def update_cart(item_code, qty, additional_notes=None, with_items=False, uom=Non
 			quotation_items[0].additional_notes = additional_notes
 			if uom:
 				quotation_items[0].uom = uom
+
+		if recurrence_period:
+			quotation.recurrence_period = recurrence_period
 
 	apply_cart_settings(quotation=quotation)
 

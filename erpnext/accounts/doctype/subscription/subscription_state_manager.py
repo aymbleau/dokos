@@ -157,21 +157,7 @@ class SubscriptionPeriod:
 			pluck="document_name",
 		)
 
-		# Handle multiple subscriptions created with the sames sales order
-		if self.subscription.sales_order_item and len(events) == 1:
-			subscriptions = frappe.get_all(
-				"Subscription Event",
-				filters={
-					"document_type": doctype,
-					"document_name": events[0],
-					"period_start": self.start,
-					"period_end": self.end,
-					"event_type": f"{doctype.capitalize()} created",
-				},
-				pluck="subscription",
-			)
-		else:
-			subscriptions = [self.subscription.name]
+		subscriptions = [self.subscription.name]
 
 		transaction_date = "posting_date" if doctype == "Sales Invoice" else "transaction_date"
 		fields = ["name", "docstatus"]

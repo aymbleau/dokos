@@ -43,7 +43,6 @@ class Subscription(Document):
 		self.calculate_discounts()
 
 	def on_update(self):
-		self.update_payment_gateway_subscription()
 		self.set_customer_status()
 
 	def on_trash(self):
@@ -145,17 +144,6 @@ class Subscription(Document):
 						"prorate": True if self.prorate_last_invoice else False,
 					}
 				)
-
-	def update_payment_gateway_subscription(self):
-		if self.payment_gateway and self.payment_gateway_reference:
-			settings, controller = frappe.db.get_value(
-				"Payment Gateway", self.payment_gateway, ["gateway_settings", "gateway_controller"]
-			)
-			if settings and controller:
-				gateway_settings = frappe.get_doc(settings, controller)
-
-				if hasattr(gateway_settings, "on_subscription_update"):
-					gateway_settings.run_method("on_subscription_update", self)
 
 	def add_subscription_event(self, event_type, **kwargs):
 		if self.name:

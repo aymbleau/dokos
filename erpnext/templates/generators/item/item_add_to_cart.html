@@ -3,6 +3,9 @@
 {% set cart_settings = shopping_cart.cart_settings %}
 {% set product_info = shopping_cart.product_info %}
 
+{% set default_recurrence = doc.enabled_recurrence_periods[0].recurrence_period if doc.is_recurring_item else None %}
+{% set recurrence_info = product_info["price_per_recurrence"].get(default_recurrence, {}) if "price_per_recurrence" in product_info else None %}
+
 <div class="item-cart row mt-2" data-variant-item-code="{{ item_code }}">
 	<div class="col-md-12">
 		<!-- Price and Availability -->
@@ -32,8 +35,6 @@
 				</div>
 			</div>
 			{% elif doc.is_recurring_item and doc.enabled_recurrence_periods %}
-			{% set default_recurrence = doc.enabled_recurrence_periods[0].recurrence_period%}
-			{% set recurrence_info = product_info["price_per_recurrence"].get(default_recurrence, {}) %}
 			<div class="product-recurrence-price">
 				<div class="product-recurrence-info">{{ recurrence_info["formatted_price_sales_uom"] or 0.0 }} / {{ _(recurrence_info["uom"]) }}</div>
 			</div>
@@ -168,6 +169,9 @@
 					{% if not doc.enable_item_booking and not doc.no_add_to_cart %}
 					<button
 						data-item-code="{{item_code}}"
+						data-item-qty=1
+						data-item-uom="{{ recurrence_info["uom"] if doc.enabled_recurrence_periods else product_info.sales_uom }}"
+						{% if doc.is_recurring_item %} data-recurrence-period="{{ default_recurrence }}"{% endif %}
 						class="btn btn-primary btn-add-to-cart mr-2"
 					>
 						<span class="mr-2">
@@ -196,11 +200,14 @@
 			const $btn = $(e.currentTarget);
 			$btn.prop('disabled', true);
 			const item_code = $btn.data('item-code');
+			const item_qty = parseInt($btn.data('item-qty'));
+			const item_uom = $btn.data('item-uom');
 			const recurrence_period = $btn.data('recurrence-period');
 
 			erpnext.e_commerce.shopping_cart.update_cart({
 				item_code,
-				qty: 1,
+				qty: item_qty,
+				uom: item_uom,
 				recurrence_period: recurrence_period,
 				callback(r) {
 					$btn.prop('disabled', false);
@@ -244,7 +251,7 @@
 
 		});
 
-		// TODO: Refactor fully client side
+		{% if doc.enable_item_booking %}
 		$('.page_content').on('click', '.btn-change-uom', (e) => {
 			// Bind action on add to cart button
 			const $btn = $(e.currentTarget);
@@ -263,6 +270,7 @@
 
 			$('.page_content').find('.product-price-info').html(price_content)
 			$('.page_content').find('.uom-information').html(`${__("UOM")} : ${uom}`)
+			$('.page_content').find('.btn-add-to-cart').data('item-uom', uom)
 
 			$('.page_content').find(`.product-credits-info`).addClass("hidden")
 			if (Object.keys(uom_credits).length && uom_credits[uom] > 0) {
@@ -276,8 +284,10 @@
 			erpnext.booking_section_update.length && erpnext.booking_section_update.trigger("update_calendar", uom)
 
 		});
+		{% endif %}
 
 
+		{% if doc.is_recurring_item %}
 		$('.page_content').on('click', '.btn-change-recurrence-period', (e) => {
 			// Bind action on add to cart button
 			const $btn = $(e.currentTarget);
@@ -293,8 +303,13 @@
 				price_content = `${recurrence_prices[recurrence_period].formatted_price_sales_uom} / ${__(recurrence_prices[recurrence_period].uom)}`
 			}
 
+			const addToCartBtn = $('.page_content').find('.btn-add-to-cart')
+			addToCartBtn.data('item-uom', recurrence_prices[recurrence_period].uom)
+			addToCartBtn.data('item-qty', recurrence_prices[recurrence_period].qty)
+			addToCartBtn.data('recurrence-period', recurrence_period)
 			$('.page_content').find('.product-recurrence-info').html(price_content)
 		});
+		{% endif %}
 	});
 
 

@@ -119,6 +119,9 @@ def get_product_info_for_website(item_code, skip_quotation_creation=False, enabl
 				uom=recurrence_data.billing_interval,
 				qty=recurrence_data.billing_interval_count,
 			)
+			product_info["price_per_recurrence"][recurrence.recurrence_period][
+				"qty"
+			] = recurrence_data.billing_interval_count
 
 	if stock_status:
 		if stock_status.on_backorder:
