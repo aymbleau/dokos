@@ -9,7 +9,7 @@ import frappe
 from babel import Locale
 from frappe import _, throw
 from frappe.model.document import Document
-from frappe.utils import formatdate, getdate, today
+from frappe.utils import formatdate, getdate, nowdate, today
 
 
 class OverlapError(frappe.ValidationError):
@@ -173,7 +173,7 @@ def local_country_name(country_code: str) -> str:
 	"""Return the localized country name for the given country code."""
 	return Locale.parse(frappe.local.lang).territories.get(country_code, country_code)
 
-
+# @dokos
 def replace_expired_holiday_lists():
 	applicable_holiday_lists = {
 		x.replaces_holiday_list: x.name
