@@ -203,27 +203,27 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 		supplier.on_hold = 0
 		supplier.save()
 
-	# TODO: Refactor this test
-	# def test_purchase_invoice_for_blocked_supplier_payment_past_date(self):
-	# 	# this test is meant to fail only if something fails in the try block
-	# 	with self.assertRaises(Exception):
-	# 		try:
-	# 			supplier = frappe.get_doc("Supplier", "_Test Supplier")
-	# 			supplier.on_hold = 1
-	# 			supplier.hold_type = "Payments"
-	# 			supplier.release_date = "2018-03-01"
-	# 			supplier.save()
+	def test_purchase_invoice_for_blocked_supplier_payment_past_date(self):
+		self.skipTest("TODO: Refactor this test")
+		# this test is meant to fail only if something fails in the try block
+		with self.assertRaises(Exception):
+			try:
+				supplier = frappe.get_doc("Supplier", "_Test Supplier")
+				supplier.on_hold = 1
+				supplier.hold_type = "Payments"
+				supplier.release_date = "2018-03-01"
+				supplier.save()
 
-	# 			pi = make_purchase_invoice()
+				pi = make_purchase_invoice()
 
-	# 			get_payment_entry("Purchase Invoice", dn=pi.name, bank_account="_Test Bank - _TC")
+				get_payment_entry("Purchase Invoice", dn=pi.name, bank_account="_Test Bank - _TC")
 
-	# 			supplier.on_hold = 0
-	# 			supplier.save()
-	# 		except Exception:
-	# 			pass
-	# 		else:
-	# 			raise Exception
+				supplier.on_hold = 0
+				supplier.save()
+			except Exception:
+				pass
+			else:
+				raise Exception
 
 	def test_purchase_invoice_blocked_invoice_must_be_in_future(self):
 		pi = make_purchase_invoice(do_not_save=True)
@@ -566,14 +566,14 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 			existing_purchase_cost + 15500,
 		)
 
-		pi1.reload()
+		pi1.reload()  # @dokos
 		pi1.cancel()
 		self.assertEqual(
 			frappe.db.get_value("Project", project.name, "total_purchase_cost"),
 			existing_purchase_cost + 15000,
 		)
 
-		pi.reload()
+		pi.reload()  # @dokos
 		pi.cancel()
 		self.assertEqual(
 			frappe.db.get_value("Project", project.name, "total_purchase_cost"), existing_purchase_cost
@@ -681,7 +681,7 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 		self.assertGLEs(
 			return_pi,
 			[{"credit": 0, "debit": 100}],
-			gle_filters={"account": return_pi.get_company_default("default_expense_account")},
+			gle_filters={"account": "Cost of Goods Sold - TCP1"},
 		)
 
 	def test_multi_currency_gle(self):
@@ -738,7 +738,7 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 		self.assertRaises(InvalidCurrency, pi1.save)
 
 		# cancel
-		pi.reload()
+		pi.reload()  # @dokos
 		pi.cancel()
 
 		gle = frappe.db.sql(
@@ -1168,7 +1168,7 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 		item = create_item("_Test Item for Deferred Accounting", is_purchase_item=True)
 		item.enable_deferred_expense = 1
 		item.deferred_expense_account = deferred_account
-		item.deferred_revenue_account = None
+		item.deferred_revenue_account = None  # @dokos
 		item.save()
 
 		pi = make_purchase_invoice(item=item.name, qty=1, rate=100, do_not_save=True)
@@ -1465,7 +1465,7 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 		payment_entry.load_from_db()
 		self.assertEqual(payment_entry.taxes[0].allocated_amount, 3000)
 
-		purchase_invoice.reload()
+		purchase_invoice.reload()  # @dokos
 		purchase_invoice.cancel()
 
 		payment_entry.load_from_db()
@@ -1473,6 +1473,7 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 
 	def test_provisional_accounting_entry(self):
 		create_item("_Test Non Stock Item", is_stock_item=0)
+
 		provisional_account = create_account(
 			account_name="Provision Account",
 			parent_account="Current Liabilities - _TC",
@@ -1515,7 +1516,7 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 		check_gl_entries(self, pr.name, expected_gle_for_purchase_receipt, pr.posting_date)
 
 		# Cancel purchase invoice to check reverse provisional entry cancellation
-		pi.reload()
+		pi.reload()  # @dokos
 		pi.cancel()
 
 		expected_gle_for_purchase_receipt_post_pi_cancel = [
@@ -1670,7 +1671,7 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 		self.assertTrue(return_pi.docstatus == 1)
 
 	def test_advance_entries_as_asset(self):
-		self.skipTest("Reimplement the advance feature")
+		self.skipTest("TODO: Reimplement the advance feature")
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_entry
 
 		account = create_account(
@@ -1728,7 +1729,7 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 		set_advance_flag(company="_Test Company", flag=0, default_account="")
 
 	def test_gl_entries_for_standalone_debit_note(self):
-		self.skipTest("Reimplement the advance feature")
+		self.skipTest("TODO: Reimplement the advance feature")
 		make_purchase_invoice(qty=5, rate=500, update_stock=True)
 
 		returned_inv = make_purchase_invoice(qty=-5, rate=5, update_stock=True, is_return=True)
@@ -1742,6 +1743,52 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 
 		rate = flt(sle.stock_value_difference) / flt(sle.actual_qty)
 		self.assertAlmostEqual(returned_inv.items[0].rate, rate)
+
+	def test_payment_allocation_for_payment_terms(self):
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import (
+			create_pr_against_po,
+			create_purchase_order,
+		)
+		from erpnext.selling.doctype.sales_order.test_sales_order import (
+			automatically_fetch_payment_terms,
+		)
+		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
+			make_purchase_invoice as make_pi_from_pr,
+		)
+
+		automatically_fetch_payment_terms()
+		frappe.db.set_value(
+			"Payment Terms Template",
+			"_Test Payment Term Template",
+			"allocate_payment_based_on_payment_terms",
+			0,
+		)
+
+		po = create_purchase_order(do_not_save=1)
+		po.payment_terms_template = "_Test Payment Term Template"
+		po.save()
+		po.submit()
+
+		pr = create_pr_against_po(po.name, received_qty=4)
+		pi = make_pi_from_pr(pr.name)
+		self.assertEqual(pi.payment_schedule[0].payment_amount, 1000)
+
+		frappe.db.set_value(
+			"Payment Terms Template",
+			"_Test Payment Term Template",
+			"allocate_payment_based_on_payment_terms",
+			1,
+		)
+		pi = make_pi_from_pr(pr.name)
+		self.assertEqual(pi.payment_schedule[0].payment_amount, 2500)
+
+		automatically_fetch_payment_terms(enable=0)
+		frappe.db.set_value(
+			"Payment Terms Template",
+			"_Test Payment Term Template",
+			"allocate_payment_based_on_payment_terms",
+			0,
+		)
 
 	def test_offsetting_entries_for_accounting_dimensions(self):
 		from erpnext.accounts.doctype.account.test_account import create_account
