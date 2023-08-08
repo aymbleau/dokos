@@ -89,8 +89,13 @@ frappe.ui.form.on("Payment Request", {
 				frappe.call({
 					method: "set_as_paid",
 					doc: frm.doc,
-				}).then(() => {
-					frm.reload_doc()
+				}).then((r) => {
+					if (!r.exc) {
+						frm.set_value("Status", "Paid")
+						frm.reload_doc()
+					} else {
+						frappe.show_alert({message:__("An error occured during the payment flow. Please create the payment and the invoice manually."), indicator: 'red'});
+					}
 				});
 			}, __("Actions"));
 		}

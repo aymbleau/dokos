@@ -13,7 +13,9 @@
   "billing_interval_count",
   "invoicing_tab",
   "generate_invoice_at_period_start",
-  "submit_invoice"
+  "generate_invoice_before_payment",
+  "section_break_fjuc",
+  "start_date"
  ],
  "fields": [
   {
@@ -42,20 +44,33 @@
   },
   {
    "default": "1",
+   "description": "Otherwise it will be generated at the end of the period",
    "fieldname": "generate_invoice_at_period_start",
    "fieldtype": "Check",
    "label": "Generate the invoice at beginning of period"
   },
   {
+   "fieldname": "section_break_fjuc",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "Delivery date",
+   "fieldname": "start_date",
+   "fieldtype": "Select",
+   "label": "Subscription Start date",
+   "options": "Delivery date\n1st day of the month\n15th day of the month\nLast day of the month"
+  },
+  {
    "default": "0",
-   "fieldname": "submit_invoice",
+   "description": "By default, the invoice will be automatically generated when the payment is registered",
+   "fieldname": "generate_invoice_before_payment",
    "fieldtype": "Check",
-   "label": "Submit invoice automatically"
+   "label": "Generate  the invoice before receiving the payment"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-07 15:22:30.090686",
+ "modified": "2023-08-08 17:59:27.023681",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Recurrence Period",

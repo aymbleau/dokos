@@ -31,8 +31,7 @@
   "recurrence_period",
   "column_break_fhqv",
   "generate_invoice_at_period_start",
-  "submit_invoice",
-  "generate_payment_request",
+  "generate_invoice_before_payment",
   "sb_4",
   "select_subscription_plan",
   "plans",
@@ -137,14 +136,6 @@
    "label": "Generate the invoice at beginning of period",
    "read_only": 1,
    "set_only_once": 1
-  },
-  {
-   "default": "0",
-   "fetch_from": "recurrence_period.submit_invoice",
-   "fetch_if_empty": 1,
-   "fieldname": "submit_invoice",
-   "fieldtype": "Check",
-   "label": "Submit invoice automatically"
   },
   {
    "allow_on_submit": 1,
@@ -285,12 +276,6 @@
   },
   {
    "default": "0",
-   "fieldname": "generate_payment_request",
-   "fieldtype": "Check",
-   "label": "Automatically process or request a payment"
-  },
-  {
-   "default": "0",
    "depends_on": "eval:doc.prorate_invoice",
    "fieldname": "prorate_last_invoice",
    "fieldtype": "Check",
@@ -370,7 +355,6 @@
    "label": "Terms and Conditions"
   },
   {
-   "depends_on": "eval:doc.generate_payment_request",
    "fieldname": "payment_tab",
    "fieldtype": "Tab Break",
    "label": "Payment"
@@ -388,11 +372,19 @@
    "fieldtype": "Table MultiSelect",
    "label": "Authorized Modes of Payment",
    "options": "Modes of Payment"
+  },
+  {
+   "default": "0",
+   "fetch_from": "recurrence_period.generate_invoice_before_payment",
+   "fetch_if_empty": 1,
+   "fieldname": "generate_invoice_before_payment",
+   "fieldtype": "Check",
+   "label": "Generate  the invoice before receiving the payment"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-08 12:25:13.824655",
+ "modified": "2023-08-08 18:00:00.562504",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",

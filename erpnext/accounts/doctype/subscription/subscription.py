@@ -21,11 +21,12 @@ from erpnext.accounts.doctype.subscription.subscription_transaction import (
 	SubscriptionInvoiceGenerator,
 	SubscriptionPaymentEntryGenerator,
 	SubscriptionPaymentRequestGenerator,
+	SubscriptionSalesOrderGenerator,
 )
 from erpnext.accounts.party import get_default_contact
 from erpnext.venue.doctype.booking_credit.booking_credit import automatic_booking_credit_allocation
 
-BILLING_STATUS = ["Billable", "Billing failed", "Cancelled and billable"]
+BILLING_STATUS = ["Payable", "Billable", "Billing failed", "Cancelled and billable"]
 
 
 class Subscription(Document):
@@ -94,18 +95,31 @@ class Subscription(Document):
 
 	def process_active_subscription(self):
 		try:
-			invoice = self.generate_invoice()
+			sales_order = self.generate_sales_order()
+
+			if sales_order and flt(sales_order.per_billed) < 100.0 and self.generate_invoice_before_payment:
+				sales_invoice = self.generate_invoice(sales_order)
+				SubscriptionPaymentRequestGenerator(self, sales_invoice).make_payment_request()
+
+			elif not self.generate_invoice_before_payment:
+				SubscriptionPaymentRequestGenerator(self, sales_order).make_payment_request()
+
 			SubscriptionStateManager(self).set_status()
-			SubscriptionPaymentRequestGenerator(self, invoice.name).make_payment_request()
 		except Exception:
 			frappe.log_error(_("Subscription update error for subscription {0}").format(self.name))
 
-	def generate_invoice(self):
+	def generate_sales_order(self):
+		current_sales_orders = SubscriptionPeriod(self).get_current_documents("Sales Order")
+		if not current_sales_orders:
+			return SubscriptionSalesOrderGenerator(self).create_new_sales_order()
+
+		return frappe.get_doc("Sales Order", current_sales_orders[0])
+
+	def generate_invoice(self, sales_order):
 		try:
-			invoice = SubscriptionInvoiceGenerator(self).create_invoice()
+			invoice = SubscriptionInvoiceGenerator(self).create_invoice(sales_order)
 			invoice.save()
-			if self.submit_invoice:
-				invoice.submit()
+			invoice.submit()
 			return invoice
 		except Exception as e:
 			previous_status = self.status
@@ -517,6 +531,7 @@ def get_subscriptions_list(
 
 
 def make_subscription_from_sales_order_item(doc, method):
+	# TODO: Use get_mapped_doc to allow a mapping from sales orders
 	if not doc.recurrence_period:
 		return
 
@@ -543,15 +558,19 @@ def make_subscription_from_sales_order_item(doc, method):
 
 		return subscription_items
 
+	recurrence_period = frappe.get_cached_doc("Recurrence Period", doc.recurrence_period)
+	delivery_dates = [getdate(r.delivery_date) for r in subscription_rows if r.delivery_date]
+	scheduled_date = min(delivery_dates) if delivery_dates else getdate(doc.transaction_date)
+
 	subscription = frappe.get_doc(
 		{
 			"doctype": "Subscription",
 			"company": doc.company,
 			"customer": doc.customer,
 			"recurrence_period": doc.recurrence_period,
-			"start": doc.delivery_date,  # TODO: Check if always true
 			"plans": get_subscription_items(subscription_rows),
 			"tax_template": doc.taxes_and_charges,
+			"start": recurrence_period.get_start_date(scheduled_date),
 		}
 	).insert(ignore_permissions=True)
 

@@ -218,6 +218,7 @@ class WebhooksController:
 
 	def create_sales_invoice(self, period_start, period_end, reference=None):
 		invoice = None
+		# TODO: Fix implementation
 		if self.subscription:
 			invoice = SubscriptionInvoiceGenerator(
 				self.subscription,

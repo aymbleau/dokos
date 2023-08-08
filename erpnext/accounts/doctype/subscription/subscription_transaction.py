@@ -164,30 +164,18 @@ class SubscriptionTransactionBase:
 			rate = (
 				SubscriptionPlansManager(self.subscription).get_plan_rate(plan, getdate(date)) * prorata_factor
 			)
-			item = {
-				"item_code": plan.item,
-				"qty": plan.qty,
-				"uom": plan.uom,
-				"rate": rate,
-				"description": plan.description,
-				"discount_percentage": 100
-				if (plan.price_determination == "Fixed rate" and not rate)
-				else None,
-			}
-
-			if document.doctype == "Sales Invoice" and not frappe.db.get_value(
-				"Sales Invoice Item", dict(so_detail=self.subscription.sales_order_item)
-			):
-				item.update(
-					{
-						"sales_order": frappe.db.get_value(
-							"Sales Order Item", self.subscription.sales_order_item, "parent"
-						),
-						"so_detail": self.subscription.sales_order_item,
-					}
-				)
-
-			items.append(item)
+			items.append(
+				{
+					"item_code": plan.item,
+					"qty": plan.qty,
+					"uom": plan.uom,
+					"rate": rate,
+					"description": plan.description,
+					"discount_percentage": 100
+					if (plan.price_determination == "Fixed rate" and not rate)
+					else None,
+				}
+			)
 
 		return items
 
@@ -203,19 +191,18 @@ class SubscriptionTransactionBase:
 
 
 class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
-	def create_invoice(self, simulate=False):
-		current_sales_orders = SubscriptionPeriod(self.subscription).get_current_documents("Sales Order")
-		if current_sales_orders and not simulate:
-			from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
-
-			invoice = make_sales_invoice(current_sales_orders[0], ignore_permissions=True)
-			self.add_subscription_dates(invoice)
-			invoice.skip_delivery_note = self.subscription.skip_delivery_note
-
-		else:
+	def create_invoice(self, sales_order=None):
+		if not sales_order:
 			invoice = frappe.new_doc("Sales Invoice")
 			invoice.flags.ignore_permissions = True
 			invoice = self.set_subscription_invoicing_details(invoice)
+
+		else:
+			from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
+
+			invoice = make_sales_invoice(sales_order.name, ignore_permissions=True)
+			self.add_subscription_dates(invoice)
+			invoice.skip_delivery_note = self.subscription.skip_delivery_note
 
 		invoice.tax_id = frappe.db.get_value("Customer", invoice.customer, "tax_id")
 		invoice.currency = self.subscription.currency
@@ -227,41 +214,43 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 			if self.subscription.get(dimension):
 				invoice.update({dimension: self.subscription.get(dimension)})
 
-		self.add_advances(invoice)
+		# self.add_advances(invoice)
 		invoice.flags.ignore_mandatory = True
 		invoice.set_missing_values()
 		return invoice
 
 	def add_advances(self, invoice):
-		if self.subscription.payment_gateway:
-			reference = None
+		# TODO: Reimplement this function
+		# if self.subscription.payment_gateway:
+		# 	reference = None
 
-			payment_entry = frappe.db.get_value(
-				"Payment Entry",
-				dict(reference_no=reference),
-				["name", "remarks", "unallocated_amount"],
-				as_dict=True,
-			)
-			if payment_entry:
-				invoice.append(
-					"advances",
-					{
-						"doctype": "Sales Invoice Advance",
-						"reference_type": "Payment Entry",
-						"reference_name": payment_entry.get("name"),
-						"remarks": payment_entry.get("remarks"),
-						"advance_amount": flt(payment_entry.get("unallocated_amount")),
-						"allocated_amount": min(
-							flt(invoice.outstanding_amount), flt(payment_entry.get("unallocated_amount"))
-						),
-					},
-				)
+		# 	payment_entry = frappe.db.get_value(
+		# 		"Payment Entry",
+		# 		dict(reference_no=reference),
+		# 		["name", "remarks", "unallocated_amount"],
+		# 		as_dict=True,
+		# 	)
+		# 	if payment_entry:
+		# 		invoice.append(
+		# 			"advances",
+		# 			{
+		# 				"doctype": "Sales Invoice Advance",
+		# 				"reference_type": "Payment Entry",
+		# 				"reference_name": payment_entry.get("name"),
+		# 				"remarks": payment_entry.get("remarks"),
+		# 				"advance_amount": flt(payment_entry.get("unallocated_amount")),
+		# 				"allocated_amount": min(
+		# 					flt(invoice.outstanding_amount), flt(payment_entry.get("unallocated_amount"))
+		# 				),
+		# 			},
+		# 		)
 
-				return invoice
+		# 		return invoice
+		pass
 
 	def get_simulation(self):
 		try:
-			invoice = self.create_invoice(simulate=True)
+			invoice = self.create_invoice()
 			# Hack to avoid mandatory sales orders and delivery notes
 			invoice.so_dn_required = lambda: None
 			invoice.update_stock = True
@@ -275,6 +264,27 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 				self.subscription.cancel_subscription()
 		except Exception:
 			frappe.log_error(title=_("Subscription Grand Total Simulation Error"))
+
+
+class SubscriptionSalesOrderGenerator(SubscriptionTransactionBase):
+	def create_new_sales_order(self):
+		sales_order = frappe.new_doc("Sales Order")
+		sales_order.flags.ignore_permissions = True
+		sales_order.transaction_date = self.start_date
+		sales_order.delivery_date = (
+			self.start_date if self.subscription.generate_invoice_at_period_start else self.end_date
+		)
+		sales_order = self.set_subscription_invoicing_details(sales_order)
+		sales_order.currency = self.subscription.currency
+		sales_order.order_type = "Sales"
+		sales_order.skip_delivery_note = self.subscription.skip_delivery_note
+
+		sales_order.flags.ignore_mandatory = True
+		sales_order.set_missing_values()
+		sales_order.save()
+		sales_order.submit()
+
+		return sales_order
 
 
 class SubscriptionPaymentEntryGenerator(SubscriptionTransactionBase):
@@ -339,12 +349,12 @@ class SubscriptionPaymentEntryGenerator(SubscriptionTransactionBase):
 
 
 class SubscriptionPaymentRequestGenerator:
-	def __init__(self, subscription, invoice=None):
+	def __init__(self, subscription, order=None):
 		self.subscription = subscription
-		self.invoice = invoice
+		self.order = order
 
 	def make_payment_request(self):
-		if self.subscription.generate_payment_request and self.subscription.status == "Payable":
+		if self.subscription.status == "Payable" and not self.payment_request_exists_for_order():
 			if flt(self.subscription.grand_total) > 0:
 				payment_request = self.create_payment_request(submit=True)
 				payment_request_document = frappe.get_doc("Payment Request", payment_request.get("name"))
@@ -356,30 +366,27 @@ class SubscriptionPaymentRequestGenerator:
 				):
 					payment_request_document.run_method("process_payment_immediately")
 
+	def payment_request_exists_for_order(self):
+		return frappe.db.exists(
+			"Payment Request",
+			{
+				"reference_doctype": self.order.doctype,
+				"reference_name": self.order.name,
+				"docstatus": ("in", (1, 2)),
+			},
+		)
+
 	def create_payment_request(self, submit=False):
 		from erpnext.accounts.doctype.payment_request.payment_request import (
 			get_payment_gateway_account,
 			make_payment_request,
 		)
 
-		link_dt = "Sales Invoice"
-		link_dn = self.invoice
-		if not link_dn:
-			current_orders = SubscriptionPeriod(self.subscription).get_current_documents("Sales Order")
-			if current_orders:
-				link_dt = "Sales Order"
-				link_dn = current_orders[0].get("name")
-			else:
-				current_invoices = SubscriptionPeriod(self.subscription).get_current_documents("Sales Invoice")
-				if current_invoices:
-					link_dn = current_invoices[0].get("name")
-
 		pr = frappe.get_doc(
 			make_payment_request(
 				**{
-					"dt": link_dt,
-					"dn": link_dn,
-					"subscription": self.subscription.name,
+					"dt": self.order.doctype,
+					"dn": self.order.name,
 					"party_type": "Customer",
 					"party": self.subscription.customer,
 					"submit_doc": False,
@@ -387,6 +394,7 @@ class SubscriptionPaymentRequestGenerator:
 					"currency": self.subscription.currency,
 					"email_template": self.subscription.email_template,
 					"print_format": self.subscription.print_format,
+					"subscription": self.subscription.name,
 				}
 			)
 		)

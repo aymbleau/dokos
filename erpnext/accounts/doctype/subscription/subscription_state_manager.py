@@ -1,17 +1,13 @@
-from calendar import monthrange
-
 import frappe
-from frappe.utils.data import add_days, add_to_date, cint, flt, get_last_day, getdate, nowdate
+from frappe.utils.data import add_days, add_to_date, flt, getdate, nowdate
 
 
 class SubscriptionPeriod:
 	def __init__(self, subscription, start=None, end=None):
 		self.subscription = subscription
-		self.recurrence_period = frappe.get_cached_value(
+		self.recurrence_period = frappe.get_cached_doc(
 			"Recurrence Period",
 			self.subscription.recurrence_period,
-			["billing_interval", "billing_interval_count"],
-			as_dict=True,
 		)
 		self.start = start or self.subscription.current_invoice_start or self.subscription.start
 		self.end = end or self.subscription.current_invoice_end
@@ -104,45 +100,9 @@ class SubscriptionPeriod:
 			return add_days(self.get_next_period_end(), 1)
 
 	def get_next_period_end(self):
-		if billing_cycle_data := self.get_billing_cycle_data():
-			next_period_end = getdate(
-				add_to_date(self.subscription.current_invoice_start, **billing_cycle_data)
-			)
-
-			if self.recurrence_period.billing_interval in ("Month", "Year") and cint(
-				self.subscription.invoicing_day
-			) in [28, 29, 30, 31, 1]:
-				month_max_no_of_days = monthrange(next_period_end.year, next_period_end.month)[1]
-				if self.subscription.invoicing_day == 1:
-					next_period_end = get_last_day(next_period_end)
-				else:
-					day = (
-						self.subscription.invoicing_day - 1
-						if month_max_no_of_days > self.subscription.invoicing_day
-						else month_max_no_of_days - 1
-					)
-					next_period_end = next_period_end.replace(day=day)
-
-			return next_period_end
-
-		return get_last_day(self.subscription.current_invoice_start)
-
-	def get_billing_cycle_data(self):
-		data = {}
-		interval = self.recurrence_period.billing_interval
-		interval_count = self.recurrence_period.billing_interval_count
-		if interval not in ["Day", "Week"]:
-			data["days"] = -1
-		if interval == "Day":
-			data["days"] = interval_count - 1
-		elif interval == "Month":
-			data["months"] = interval_count
-		elif interval == "Year":
-			data["years"] = interval_count
-		elif interval == "Week":
-			data["days"] = interval_count * 7 - 1
-
-		return data
+		return self.recurrence_period.get_end_date(
+			self.subscription.current_invoice_start, self.subscription.invoicing_day
+		)
 
 	def get_current_documents(self, doctype):
 		events = frappe.get_all(
@@ -163,6 +123,11 @@ class SubscriptionPeriod:
 		fields = ["name", "docstatus"]
 		if doctype == "Sales Invoice":
 			fields.append("outstanding_amount")
+		if doctype == "Sales Order":
+			fields.append("advance_paid")
+			fields.append("grand_total")
+			fields.append("rounded_total")
+			fields.append("per_billed")
 
 		documents = frappe.get_all(
 			doctype,
@@ -239,10 +204,10 @@ class SubscriptionStateManager:
 		elif not self.is_cancelled() and self.is_trial():
 			status = "Trial"
 		elif not self.is_cancelled() and not self.is_trial():
-			if self.is_billable():
-				status = "Billable"
-			elif self.is_payable():
+			if self.is_payable():
 				status = "Payable"
+			elif self.is_billable():
+				status = "Billable"
 			elif self.is_draft():
 				status = "Draft invoices"
 			elif flt(self.subscription.outstanding_amount) > 0:
@@ -308,16 +273,31 @@ class SubscriptionStateManager:
 		return bool([x for x in current_sales_invoices if x.docstatus == 0])
 
 	def is_payable(self):
+		"""
+		A subscription is payable if one of the following condition is fulfilled:
+		1. Period Start Invoicing
+		- It is linked to an unpaid sales order for the current period
+		- It is linked to an unpaid sales invoice for the current period
+
+		2. Period End Invoicing
+		- It is linked to an unpaid sales order for the previous period
+		- It is linked to an unpaid sales invoice for the previous period
+		"""
 		if self.is_cancelled():
 			return False
 
 		current_sales_invoices = SubscriptionPeriod(self.subscription).get_current_documents(
 			"Sales Invoice"
 		)
+		current_sales_orders = SubscriptionPeriod(self.subscription).get_current_documents("Sales Order")
 		if (
-			self.subscription.generate_invoice_at_period_start
-			and getdate(nowdate()) >= getdate(self.subscription.current_invoice_start)
-		) or current_sales_invoices:
+			(
+				self.subscription.generate_invoice_at_period_start
+				and getdate(nowdate()) >= getdate(self.subscription.current_invoice_start)
+			)
+			or current_sales_orders
+			or current_sales_invoices
+		):
 			current_payment_requests = frappe.get_all(
 				"Subscription Event",
 				filters={
@@ -328,11 +308,17 @@ class SubscriptionStateManager:
 				},
 			)
 		else:
+			current_sales_invoices, current_sales_orders, current_payment_requests = [], [], []
 			previous_period = SubscriptionPeriod(self.subscription).get_previous_period()
 			if previous_period:
 				current_sales_invoices = SubscriptionPeriod(
 					self.subscription, start=previous_period[0].period_start, end=previous_period[0].period_end
 				).get_current_documents("Sales Invoice")
+
+				current_sales_orders = SubscriptionPeriod(
+					self.subscription, start=previous_period[0].period_start, end=previous_period[0].period_end
+				).get_current_documents("Sales Order")
+
 				current_payment_requests = frappe.get_all(
 					"Subscription Event",
 					filters={
@@ -342,14 +328,21 @@ class SubscriptionStateManager:
 						"subscription": self.subscription.name,
 					},
 				)
-			else:
-				current_sales_invoices = current_payment_requests = []
 
 		if (
-			current_sales_invoices
-			and sum([flt(x.outstanding_amount) for x in current_sales_invoices]) > 0.0
-			and not current_payment_requests
-		):
+			(
+				current_sales_orders
+				and sum(
+					flt(x.rounded_total or x.grand_total) - flt(x.advance_paid)
+					for x in current_sales_orders
+					if flt(x.per_billed) < 100.0
+				)
+				> 0.0
+			)
+			or (
+				current_sales_invoices and sum(flt(x.outstanding_amount) for x in current_sales_invoices) > 0.0
+			)
+		) and not current_payment_requests:
 			return True
 
 		return False

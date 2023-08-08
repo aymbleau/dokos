@@ -50,11 +50,6 @@ frappe.tour["Subscription"] = {
 // 		description: "If the box is checked, then the invoice will be automatically validated when it is edited.",
 // 	},
 // 	{
-// 		fieldname: "generate_payment_request",
-// 		title: "Generate a payment request automatically",
-// 		description: "If the box is checked, then a payment request will be generated automatically.",
-// 	},
-// 	{
 // 		fieldname: "billing_interval",
 // 		title: "Billing Interval",
 // 		description: "Set the billing interval for this subscription. Choose between billing by Day, Week, Month or Year.",

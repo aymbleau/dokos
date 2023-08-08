@@ -37,7 +37,6 @@
   "column_break_9",
   "email_to",
   "print_format",
-  "make_sales_invoice",
   "section_break_10",
   "email_template",
   "message",
@@ -147,15 +146,6 @@
    "read_only": 1
   },
   {
-   "default": "0",
-   "depends_on": "eval:doc.reference_doctype==\"Sales Order\"",
-   "fieldname": "make_sales_invoice",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Make Sales Invoice",
-   "read_only": 1
-  },
-  {
    "depends_on": "eval:!doc.__islocal",
    "fieldname": "section_break_10",
    "fieldtype": "Section Break"
@@ -167,7 +157,7 @@
    "label": "Message"
   },
   {
-   "default": "0",
+   "default": "1",
    "fieldname": "mute_email",
    "fieldtype": "Check",
    "label": "Mute Email",
@@ -301,7 +291,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-08-08 15:33:03.796264",
+ "modified": "2023-08-08 17:05:51.254410",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",

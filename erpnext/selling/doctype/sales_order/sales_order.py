@@ -75,6 +75,7 @@ class SalesOrder(SellingController):
 		self.validate_drop_ship()
 		self.validate_serial_no_based_delivery()
 		self.validate_recurring_items()
+		self.validate_subscription_dates()
 		validate_against_blanket_order(self)
 		validate_inter_company_party(
 			self.doctype, self.customer, self.company, self.inter_company_order_reference
@@ -735,6 +736,15 @@ class SalesOrder(SellingController):
 
 		if sre_count and notify:
 			frappe.msgprint(_("Stock Reservation Entries Created"), alert=True, indicator="green")
+
+	def validate_subscription_dates(self):
+		if self.recurrence_period:
+			recurrence_period = frappe.get_cached_doc("Recurrence Period", self.recurrence_period)
+
+			if not self.from_date:
+				self.from_date = recurrence_period.get_start_date(self.delivery_date or self.transaction_date)
+
+			self.to_date = recurrence_period.get_end_date(self.from_date)
 
 
 def get_unreserved_qty(item: object, reserved_qty_details: dict) -> float:
