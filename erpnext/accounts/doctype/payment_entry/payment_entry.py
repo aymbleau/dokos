@@ -116,6 +116,7 @@ class PaymentEntry(AccountsController):
 			"Repost Payment Ledger Items",
 		)
 		super(PaymentEntry, self).on_cancel()
+		delete_linked_subscription_events(self) # @dokos
 		self.make_gl_entries(cancel=1)
 		self.update_outstanding_amounts()
 		self.update_advance_paid()
@@ -124,7 +125,7 @@ class PaymentEntry(AccountsController):
 		self.set_status(update=True)
 
 	def on_trash(self):
-		delete_linked_subscription_events(self)
+		delete_linked_subscription_events(self) # @dokos
 
 	def update_outstanding_amounts(self):
 		self.set_missing_ref_details(force=True)
