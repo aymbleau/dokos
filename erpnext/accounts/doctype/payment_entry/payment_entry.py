@@ -109,6 +109,8 @@ class PaymentEntry(AccountsController):
 			"Archived Document",
 			"Repost Payment Ledger",
 			"Repost Payment Ledger Items",
+			"Repost Accounting Ledger",
+			"Repost Accounting Ledger Items",
 		)
 		delete_linked_subscription_events(self)
 		self.make_gl_entries(cancel=1)
