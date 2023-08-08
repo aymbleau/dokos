@@ -223,14 +223,19 @@ class PaymentRequest(Document):
 			}
 		)
 
-	def set_as_paid(self, reference_no=None):
-		if existing_pe := frappe.db.get_value(
-			"Payment Entry", filters={"docstatus": 1, "reference_no": reference_no}
+	@frappe.whitelist()
+	def set_as_paid(self, reference_no=None, mute_messages=False):
+		if reference_no and (
+			existing_pe := frappe.db.get_value(
+				"Payment Entry", filters={"docstatus": 1, "reference_no": reference_no}
+			)
 		):
 			return frappe.get_doc("Payment Entry", existing_pe)
 
-		frappe.flags.mute_messages = True
-		self.register_customer(reference_no)
+		frappe.flags.mute_messages = True if mute_messages else False
+		if reference_no:
+			self.register_customer(reference_no)
+
 		payment_entry = self.create_payment_entry(reference_no=reference_no)
 		self.make_invoice()
 		frappe.flags.mute_messages = False

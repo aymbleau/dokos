@@ -61,7 +61,7 @@ frappe.ui.form.on("Payment Request", {
 							}
 						}
 					});
-				});
+				}, __("Actions"));
 			}
 
 			// if (!frm.doc.transaction_reference && (frm.doc.payment_gateway || frm.doc.payment_gateways.length === 1)) {
@@ -83,7 +83,16 @@ frappe.ui.form.on("Payment Request", {
 				.then(r => {
 					frm.reload_doc()
 				})
-			})
+			}, __("Actions"))
+
+			frm.add_custom_button(__('Set as Paid'), function(){
+				frappe.call({
+					method: "set_as_paid",
+					doc: frm.doc,
+				}).then(() => {
+					frm.reload_doc()
+				});
+			}, __("Actions"));
 		}
 	},
 	process_payment_immediately(frm) {
