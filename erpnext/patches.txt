@@ -363,6 +363,10 @@ erpnext.patches.dokos.v3_0.fix_french_success_action_message_for_quotation_and_o
 erpnext.patches.dokos.v3_0.set_venue_settings_defaults
 erpnext.patches.dokos.v3_0.set_units_of_measure_in_venue_settings
 erpnext.accounts.doctype.subscription.patches.creates_a_set_of_subscription_recurrences_for_existing_subscriptions
+execute:frappe.delete_doc_if_exists("DocType", "Subscription Gateway Plans")
+execute:frappe.delete_doc_if_exists("DocType", "Subscription Template")
+execute:frappe.delete_doc_if_exists("DocType", "Portal Payment Gateways Template")
+execute:frappe.delete_doc_if_exists("DocType", "Portal Payment Gateways")
 
 # below migration patch should always run last
 erpnext.patches.v14_0.migrate_gl_to_payment_ledger

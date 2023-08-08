@@ -8,7 +8,7 @@
   "status",
   "transaction_date",
   "payment_key",
-  "no_payment_link",
+  "payment_url",
   "column_break_2",
   "naming_series",
   "reference_doctype",
@@ -21,13 +21,11 @@
   "fee_amount",
   "column_break_18",
   "currency",
-  "section_break_7",
-  "payment_gateways_template",
-  "payment_gateways",
   "section_break_15",
-  "payment_gateway",
+  "mode_of_payment",
   "transaction_reference",
   "column_break_17",
+  "payment_gateway",
   "payment_gateway_account",
   "accounting_dimensions_section",
   "cost_center",
@@ -43,7 +41,6 @@
   "section_break_10",
   "email_template",
   "message",
-  "payment_url",
   "amended_from"
  ],
  "fields": [
@@ -181,14 +178,9 @@
   {
    "fieldname": "payment_url",
    "fieldtype": "Small Text",
-   "label": "payment_url",
+   "label": "Payment URL",
+   "no_copy": 1,
    "read_only": 1
-  },
-  {
-   "depends_on": "eval:!doc.no_payment_link",
-   "fieldname": "section_break_7",
-   "fieldtype": "Section Break",
-   "label": "Payment Gateways"
   },
   {
    "fieldname": "amended_from",
@@ -200,12 +192,11 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:doc.docstatus==1",
    "fieldname": "payment_key",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Payment Key",
    "no_copy": 1,
-   "read_only": 1,
    "set_only_once": 1,
    "unique": 1
   },
@@ -217,19 +208,6 @@
    "options": "Email Template"
   },
   {
-   "fieldname": "payment_gateways",
-   "fieldtype": "Table MultiSelect",
-   "label": "Payment Gateways",
-   "mandatory_depends_on": "eval:!doc.no_payment_link",
-   "options": "Portal Payment Gateways"
-  },
-  {
-   "fieldname": "payment_gateways_template",
-   "fieldtype": "Link",
-   "label": "Payment Gateways Template",
-   "options": "Portal Payment Gateways Template"
-  },
-  {
    "fieldname": "payment_gateway",
    "fieldtype": "Link",
    "label": "Selected Payment Gateway",
@@ -239,7 +217,6 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:!doc.no_payment_link",
    "fieldname": "section_break_15",
    "fieldtype": "Section Break"
   },
@@ -257,7 +234,6 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:!doc.no_payment_link",
    "description": "Fees included in the total amount",
    "fieldname": "fee_amount",
    "fieldtype": "Currency",
@@ -279,12 +255,6 @@
    "read_only": 1
   },
   {
-   "default": "0",
-   "fieldname": "no_payment_link",
-   "fieldtype": "Check",
-   "label": "Do not create a payment link"
-  },
-  {
    "fieldname": "transaction_reference",
    "fieldtype": "Data",
    "label": "Transaction Reference",
@@ -296,37 +266,46 @@
    "label": "Subscription",
    "options": "Subscription",
    "read_only": 1
-},
-{
- "collapsible": 1,
- "fieldname": "accounting_dimensions_section",
- "fieldtype": "Section Break",
- "label": "Accounting Dimensions"
-},
-{
- "fieldname": "cost_center",
- "fieldtype": "Link",
- "label": "Cost Center",
- "options": "Cost Center"
-},
-{
- "fieldname": "dimension_col_break",
- "fieldtype": "Column Break"
-},
-{
- "fieldname": "project",
- "fieldtype": "Link",
- "label": "Project",
- "options": "Project"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "accounting_dimensions_section",
+   "fieldtype": "Section Break",
+   "label": "Accounting Dimensions"
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "dimension_col_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
+  },
+  {
+   "fieldname": "mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Selected Mode of Payment",
+   "no_copy": 1,
+   "options": "Mode of Payment",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2022-12-21 16:56:40.115737",
+ "modified": "2023-08-08 15:33:03.796264",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
@@ -358,5 +337,6 @@
   }
  ],
  "sort_field": "modified",
- "sort_order": "DESC"
+ "sort_order": "DESC",
+ "states": []
 }

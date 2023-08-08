@@ -305,9 +305,6 @@
    "label": "Modify Current Invoicing End Date"
   },
   {
-   "depends_on": "eval:doc.generate_payment_request",
-   "fetch_from": "payment_gateways_template.email_template",
-   "fetch_if_empty": 1,
    "fieldname": "email_template",
    "fieldtype": "Link",
    "label": "Email Template",
@@ -327,7 +324,6 @@
    "options": "Contact"
   },
   {
-   "depends_on": "eval:doc.generate_payment_request",
    "fieldname": "print_format",
    "fieldtype": "Link",
    "label": "Invoice Print Format",
@@ -374,6 +370,7 @@
    "label": "Terms and Conditions"
   },
   {
+   "depends_on": "eval:doc.generate_payment_request",
    "fieldname": "payment_tab",
    "fieldtype": "Tab Break",
    "label": "Payment"
@@ -395,7 +392,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-07 13:09:02.312803",
+ "modified": "2023-08-08 12:25:13.824655",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",

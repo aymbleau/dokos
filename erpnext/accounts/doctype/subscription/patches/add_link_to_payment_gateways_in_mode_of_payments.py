@@ -13,7 +13,7 @@ def execute():
 		frappe.db.set_value("Mode of Payment", pg.mode_of_payment, "fee_account", pg.fee_account)
 		frappe.db.set_value("Mode of Payment", pg.mode_of_payment, "tax_account", pg.tax_account)
 		frappe.db.set_value("Mode of Payment", pg.mode_of_payment, "cost_center", pg.cost_center)
-		frappe.db.set_value("Mode of Payment", pg.mode_of_payment, "portal_icon", pg.icon)
+		frappe.db.set_value("Mode of Payment", pg.mode_of_payment, "icon", pg.icon)
 
 	for cf in frappe.get_all(
 		"Custom Field",

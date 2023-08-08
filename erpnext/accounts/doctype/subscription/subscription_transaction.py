@@ -356,23 +356,6 @@ class SubscriptionPaymentRequestGenerator:
 				):
 					payment_request_document.run_method("process_payment_immediately")
 
-	def get_payment_gateways(self):
-		gateways = []
-		if self.subscription.payment_gateways_template:
-			gateways = [
-				{"payment_gateway": x.payment_gateway}
-				for x in frappe.get_doc(
-					"Portal Payment Gateways Template", self.subscription.payment_gateways_template
-				).payment_gateways
-			]
-
-		if not gateways:
-			gateways = [
-				{"payment_gateway": x.name} for x in frappe.get_all("Payment Gateway", filters={"disabled": 0})
-			]
-
-		return gateways
-
 	def create_payment_request(self, submit=False):
 		from erpnext.accounts.doctype.payment_request.payment_request import (
 			get_payment_gateway_account,
@@ -404,14 +387,9 @@ class SubscriptionPaymentRequestGenerator:
 					"currency": self.subscription.currency,
 					"email_template": self.subscription.email_template,
 					"print_format": self.subscription.print_format,
-					"payment_gateways_template": self.subscription.payment_gateways_template,
 				}
 			)
 		)
-
-		if not self.subscription.payment_gateway:
-			for gateway in self.get_payment_gateways():
-				pr.append("payment_gateways", gateway)
 
 		pr.payment_gateway = (
 			self.subscription.payment_gateway if self.subscription.payment_gateway else None

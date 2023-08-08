@@ -47,7 +47,7 @@ frappe.ui.form.on("Payment Request", {
 			}, __("Actions"));
 		}
 
-		if(frm.doc.status == "Initiated") {
+		if(["Initiated", "Pending"].includes(frm.doc.status)) {
 			if (!frm.doc.payment_gateway_account) {
 				frm.add_custom_button(__('Create Payment Entry'), function(){
 					frappe.call({
@@ -64,17 +64,17 @@ frappe.ui.form.on("Payment Request", {
 				});
 			}
 
-			if (!frm.doc.transaction_reference && (frm.doc.payment_gateway || frm.doc.payment_gateways.length === 1)) {
-				frappe.xcall("erpnext.accounts.doctype.payment_request.payment_request.check_if_immediate_payment_is_autorized",
-					{
-						payment_request: frm.doc.name,
-					}
-				).then(r => {
-					if (r) {
-						frm.trigger("process_payment_immediately");
-					}
-				})
-			}
+			// if (!frm.doc.transaction_reference && (frm.doc.payment_gateway || frm.doc.payment_gateways.length === 1)) {
+			// 	frappe.xcall("erpnext.accounts.doctype.payment_request.payment_request.check_if_immediate_payment_is_autorized",
+			// 		{
+			// 			payment_request: frm.doc.name,
+			// 		}
+			// 	).then(r => {
+			// 		if (r) {
+			// 			frm.trigger("process_payment_immediately");
+			// 		}
+			// 	})
+			// }
 		}
 
 		if (frm.doc.docstatus === 1 && ["Initiated", "Pending"].includes(frm.doc.status)) {
@@ -124,20 +124,6 @@ frappe.ui.form.on("Payment Request", {
 				frm.set_value("subject", r.subject);
 				frm.set_value("message", content);
 			})
-		}
-	},
-	payment_gateways_template(frm) {
-		if(frm.doc.payment_gateways_template) {
-			frappe.model.with_doc("Portal Payment Gateways Template", frm.doc.payment_gateways_template, function() {
-				frm.doc.payment_gateways = []
-				const template = frappe.get_doc("Portal Payment Gateways Template", frm.doc.payment_gateways_template)
-				template.payment_gateways.slice().forEach(child => {
-					frm.add_child('payment_gateways', {
-						payment_gateway: child.payment_gateway
-					});
-					frm.refresh_fields("payment_gateways");
-				})
-			});
 		}
 	},
 	get_reference_amount(frm) {

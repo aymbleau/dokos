@@ -5,9 +5,8 @@ import frappe
 from frappe.contacts.doctype.address.address import get_preferred_address
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
-from frappe.utils import nowdate
 
-from erpnext.accounts.doctype.subscription_template.subscription_template import make_subscription
+# from frappe.utils import nowdate
 
 
 class VenueRegistrationForm(Document):
@@ -133,16 +132,16 @@ class VenueRegistrationForm(Document):
 		if self.subscription:
 			return
 
-		if self.subscription_template:
-			subscription = make_subscription(
-				template=self.subscription_template,
-				company=self.get("Company") or frappe.db.get_default("Company"),
-				customer=self.customer,
-				start_date=nowdate(),
-				ignore_permissions=True,
-			)
+		# if self.subscription_template:
+		# 	subscription = make_subscription(
+		# 		template=self.subscription_template,
+		# 		company=self.get("Company") or frappe.db.get_default("Company"),
+		# 		customer=self.customer,
+		# 		start_date=nowdate(),
+		# 		ignore_permissions=True,
+		# 	)
 
-			self.db_set("subscription", subscription.name)
+		# 	self.db_set("subscription", subscription.name)
 
 	def set_as_completed_and_submit(self):
 		self.status = "Completed"
