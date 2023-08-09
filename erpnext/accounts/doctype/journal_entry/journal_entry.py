@@ -101,6 +101,9 @@ class JournalEntry(AccountsController):
 			"Repost Payment Ledger Items",
 			"Repost Accounting Ledger",
 			"Repost Accounting Ledger Items",
+			"Sepa Direct Debit Details",
+			"Archived Document",
+
 		)
 		self.make_gl_entries(1)
 		self.update_advance_paid()
