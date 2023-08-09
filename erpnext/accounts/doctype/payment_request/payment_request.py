@@ -48,6 +48,7 @@ class PaymentRequest(Document):
 		self.validate_reference_document()
 		self.validate_payment_request_amount()
 		self.set_payment_url()
+		self.set_payment_gateway_from_mode_of_payment()
 
 		if self.email_template and not self.message:
 			self.set_message_from_template()
@@ -110,6 +111,8 @@ class PaymentRequest(Document):
 		if send_mail:
 			communication = self.make_communication_entry()
 			self.send_email(communication)
+
+		self.update_subscription_mode_of_payment()
 
 	def on_cancel(self):
 		delete_linked_subscription_events(self)
@@ -511,6 +514,20 @@ class PaymentRequest(Document):
 		data = frappe._dict(get_message(self, self.email_template))
 		self.subject, self.message = data.subject, data.message
 
+	def set_payment_gateway_from_mode_of_payment(self):
+		if self.mode_of_payment:
+			if payment_gateway := frappe.get_cached_value(
+				"Mode of Payment", self.mode_of_payment, "payment_gateway"
+			):
+				self.payment_gateway = payment_gateway
+
+	def update_subscription_mode_of_payment(self):
+		if self.subscription and self.mode_of_payment:
+			if (
+				mode_of_payment := frappe.db.get_value("Subscription", self.subscription, "mode_of_payment")
+			) and mode_of_payment != self.mode_of_payment:
+				frappe.db.set_value("Subscription", self.subscription, "mode_of_payment", self.mode_of_payment)
+
 
 @frappe.whitelist(allow_guest=True)
 def make_payment_request(*args, **kwargs):
@@ -626,9 +643,6 @@ def get_amount(ref_doc):
 			grand_total = flt(ref_doc.outstanding_amount)
 		else:
 			grand_total = flt(ref_doc.outstanding_amount) / ref_doc.conversion_rate
-
-	elif dt == "Subscription":
-		grand_total = flt(ref_doc.grand_total)
 
 	if grand_total > 0:
 		return grand_total

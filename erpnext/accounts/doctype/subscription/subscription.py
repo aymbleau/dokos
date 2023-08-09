@@ -135,7 +135,6 @@ class Subscription(Document):
 		self.cancellation_date = kwargs.get("cancellation_date") or self.current_invoice_end
 		self.prorate_last_invoice = kwargs.get("prorate_last_invoice")
 		self.save(ignore_permissions=kwargs.get("ignore_permissions"))
-		self.cancel_gateway_subscription()
 
 	def restart_subscription(self):
 		self.status = "Active"
@@ -145,20 +144,6 @@ class Subscription(Document):
 		self.cancellation_date = None
 		self.prorate_last_invoice = 0
 		self.save()
-
-	def cancel_gateway_subscription(self):
-		if self.payment_gateway and self.payment_gateway_reference:
-			gateway_settings, gateway_controller = frappe.db.get_value(
-				"Payment Gateway", self.payment_gateway, ["gateway_settings", "gateway_controller"]
-			)
-			settings = frappe.get_doc(gateway_settings, gateway_controller)
-			if hasattr(settings, "cancel_subscription"):
-				settings.cancel_subscription(
-					**{
-						"subscription": self.payment_gateway_reference,
-						"prorate": True if self.prorate_last_invoice else False,
-					}
-				)
 
 	def add_subscription_event(self, event_type, **kwargs):
 		if self.name:
@@ -189,40 +174,6 @@ class Subscription(Document):
 		for plan_line in self.plans:
 			if plan_line.name == line:
 				plan_line.to_date = nowdate()
-
-	@frappe.whitelist()
-	def create_stripe_invoice_item(self, plan_details):
-		from payments.payment_gateways.doctype.stripe_settings.api import StripeInvoiceItem
-
-		plan = frappe.parse_json(plan_details)
-
-		if not plan.get("description") or not frappe.utils.strip_html_tags(plan.get("description")):
-			frappe.throw(_("Please enter a description before creating an invoice item."))
-
-		rate = round(flt(SubscriptionPlansManager(self).get_plan_rate(plan)) * plan.qty * 100)
-
-		if self.payment_gateway:
-			gateway_settings, gateway_controller = frappe.db.get_value(
-				"Payment Gateway", self.payment_gateway, ["gateway_settings", "gateway_controller"]
-			)
-			if gateway_settings == "Stripe Settings":
-				stripe_settings = frappe.get_doc("Stripe Settings", gateway_controller)
-				customer = frappe.db.get_value(
-					"Integration References", dict(customer=self.customer), "stripe_customer_id"
-				)
-				return StripeInvoiceItem(stripe_settings).create(
-					customer,
-					amount=rate,
-					currency=self.currency,
-					description=frappe.utils.strip_html_tags(plan.get("description")),
-					metadata={"reference_doctype": self.doctype, "reference_name": self.name},
-				)
-
-		frappe.msgprint(
-			_(
-				"The invoice item creation has failed. Check that this subscription is linked to a Stripe gateway."
-			)
-		)
 
 	def update_outstanding(self):
 		outstanding = sum(

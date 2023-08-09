@@ -64,17 +64,17 @@ frappe.ui.form.on("Payment Request", {
 				}, __("Actions"));
 			}
 
-			// if (!frm.doc.transaction_reference && (frm.doc.payment_gateway || frm.doc.payment_gateways.length === 1)) {
-			// 	frappe.xcall("erpnext.accounts.doctype.payment_request.payment_request.check_if_immediate_payment_is_autorized",
-			// 		{
-			// 			payment_request: frm.doc.name,
-			// 		}
-			// 	).then(r => {
-			// 		if (r) {
-			// 			frm.trigger("process_payment_immediately");
-			// 		}
-			// 	})
-			// }
+			if (!frm.doc.transaction_reference && frm.doc.payment_gateway) {
+				frappe.xcall("erpnext.accounts.doctype.payment_request.payment_request.check_if_immediate_payment_is_autorized",
+					{
+						payment_request: frm.doc.name,
+					}
+				).then(r => {
+					if (r) {
+						frm.trigger("process_payment_immediately");
+					}
+				})
+			}
 		}
 
 		if (frm.doc.docstatus === 1 && ["Initiated", "Pending"].includes(frm.doc.status)) {

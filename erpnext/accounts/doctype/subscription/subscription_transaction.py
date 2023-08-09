@@ -377,10 +377,7 @@ class SubscriptionPaymentRequestGenerator:
 		)
 
 	def create_payment_request(self, submit=False):
-		from erpnext.accounts.doctype.payment_request.payment_request import (
-			get_payment_gateway_account,
-			make_payment_request,
-		)
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
 
 		pr = frappe.get_doc(
 			make_payment_request(
@@ -395,19 +392,9 @@ class SubscriptionPaymentRequestGenerator:
 					"email_template": self.subscription.email_template,
 					"print_format": self.subscription.print_format,
 					"subscription": self.subscription.name,
+					"mode_of_payment": self.subscription.mode_of_payment,
 				}
 			)
-		)
-
-		pr.payment_gateway = (
-			self.subscription.payment_gateway if self.subscription.payment_gateway else None
-		)
-		pr.payment_gateway_account = (
-			get_payment_gateway_account(
-				{"currency": self.subscription.currency, "payment_gateway": self.subscription.payment_gateway}
-			).name
-			if self.subscription.payment_gateway
-			else None
 		)
 
 		if submit:

@@ -328,27 +328,5 @@ frappe.ui.form.on('Subscription Plan Detail', {
 			const uom = item.sales_uom ? item.sales_uom : item.stock_uom;
 			frappe.model.set_value(cdt, cdn, "uom", uom);
 		});
-	},
-	add_invoice_item(frm, cdt, cdn) {
-		const row = locals[cdt][cdn]
-		if (!row.stripe_invoice_item) {
-			frappe.call({
-				method: "create_stripe_invoice_item",
-				doc: frm.doc,
-				args: {
-					"plan_details": row
-				}
-			}).then(r => {
-				if (r && r.message) {
-					frappe.model.set_value(cdt, cdn, "stripe_invoice_item", r.message.id);
-					frappe.show_alert({
-						message: __("Invoice item created."),
-						color: "green"
-					})
-				}
-			})
-		} else {
-			frappe.throw(__("This plan is already linked to an invoice item."))
-		}
 	}
 })
