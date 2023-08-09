@@ -333,6 +333,10 @@ class TestAccountsController(FrappeTestCase):
 				self.assertEqual(exc_je_for_si, [])
 				self.assertEqual(exc_je_for_pe, [])
 
+	@change_settings(
+		"Accounts Settings",
+		{"unlink_payment_on_cancellation_of_invoice": 1},
+	)
 	def test_11_advance_against_sales_invoice(self):
 		# Advance Payment
 		adv = self.create_payment_entry(amount=1, source_exc_rate=85).save().submit()
@@ -380,6 +384,10 @@ class TestAccountsController(FrappeTestCase):
 				self.assertEqual(exc_je_for_si, [])
 				self.assertEqual(exc_je_for_adv, [])
 
+	@change_settings(
+		"Accounts Settings",
+		{"unlink_payment_on_cancellation_of_invoice": 1},
+	)
 	def test_12_partial_advance_and_payment_for_sales_invoice(self):
 		"""
 		Sales invoice with partial advance payment, and a normal payment reconciled
@@ -656,6 +664,10 @@ class TestAccountsController(FrappeTestCase):
 		self.assertEqual(exc_je_for_si, [])
 		self.assertEqual(exc_je_for_je, [])
 
+	@change_settings(
+		"Accounts Settings",
+		{"unlink_payment_on_cancellation_of_invoice": 1},
+	)
 	def test_21_advance_journal_against_sales_invoice(self):
 		# Advance Payment
 		adv_exc_rate = 80
