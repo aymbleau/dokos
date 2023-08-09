@@ -1,38 +1,70 @@
 import frappe
 from frappe import _
 
+from erpnext.setup.setup_wizard.operations.install_fixtures import create_recurrence_periods
+
 
 def execute():
 	"""Creates a set of subscription periods for existing subscriptions"""
 
 	frappe.reload_doc("selling", "doctype", "Recurrence Period")
 
-	for dt in ["Subscription", "Subscription Template"]:
+	for dt in ["Subscription Template", "Subscription"]:
 
-		subscriptions = frappe.get_all(dt, fields=["billing_interval", "billing_interval_count", "name"])
+		fields = [
+			"billing_interval",
+			"billing_interval_count",
+			"name",
+			"generate_invoice_at_period_start",
+		]
+		if dt == "Subscription Template":
+			fields.append("start_date")
+
+		subscriptions = frappe.get_all(dt, fields=fields)
 		subscription_recurrences = set(
-			list((s.billing_interval, s.billing_interval_count) for s in subscriptions)
+			list(
+				(
+					s.billing_interval,
+					s.billing_interval_count,
+					s.generate_invoice_at_period_start,
+					s.get("start_date") or "Delivery Date",
+				)
+				for s in subscriptions
+			)
 		)
 
 		for subscription_recurrence in subscription_recurrences:
+			title = f"{subscription_recurrence[1]} {_(subscription_recurrence[0])}"
+			if frappe.db.exists("Recurrence Period", title):
+				title += f" - {frappe.generate_hash()}"
+
 			frappe.get_doc(
 				{
 					"doctype": "Recurrence Period",
-					"title": f"{subscription_recurrence[1]} {_(subscription_recurrence[0])}",
+					"title": title,
 					"billing_interval": subscription_recurrence[0],
 					"billing_interval_count": subscription_recurrence[1],
+					"generate_invoice_at_period_start": subscription_recurrence[2],
+					"start_date": subscription_recurrence[3]
+					if subscription_recurrence[3] != "Creation date"
+					else "Delivery Date",
 				}
 			).insert(ignore_if_duplicate=True)
 
-		for subscription in subscriptions:
-			recurrence = frappe.db.get_value(
-				"Recurrence Period",
-				dict(
-					billing_interval=subscription.billing_interval,
-					billing_interval_count=subscription.billing_interval_count,
-				),
-			)
+		if dt == "Subscription":
+			for subscription in subscriptions:
+				recurrence = frappe.db.get_value(
+					"Recurrence Period",
+					dict(
+						billing_interval=subscription.billing_interval,
+						billing_interval_count=subscription.billing_interval_count,
+						generate_invoice_at_period_start=subscription.generate_invoice_at_period_start,
+					),
+				)
 
-			frappe.db.set_value(
-				dt, subscription.name, "recurrence_period", recurrence, update_modified=False
-			)
+				frappe.db.set_value(
+					dt, subscription.name, "recurrence_period", recurrence, update_modified=False
+				)
+
+	if not frappe.get_all("Recurrence Period"):
+		create_recurrence_periods()
