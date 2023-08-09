@@ -103,7 +103,6 @@ class JournalEntry(AccountsController):
 			"Repost Accounting Ledger Items",
 			"Sepa Direct Debit Details",
 			"Archived Document",
-
 		)
 		self.make_gl_entries(1)
 		self.update_advance_paid()
@@ -804,6 +803,9 @@ class JournalEntry(AccountsController):
 
 	def create_remarks(self):
 		r = []
+
+		if self.flags.skip_remarks_creation:
+			return
 
 		if self.user_remark:
 			r.append(_("Note: {0}").format(self.user_remark))
