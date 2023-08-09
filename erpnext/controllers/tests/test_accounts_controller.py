@@ -1,18 +1,13 @@
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-import unittest
-
 import frappe
 from frappe import qb
 from frappe.query_builder.functions import Sum
 from frappe.tests.utils import FrappeTestCase, change_settings
-from frappe.utils import add_days, flt, nowdate
+from frappe.utils import nowdate
 
-from erpnext import get_default_cost_center
-from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_entry
-from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.accounts.party import get_party_account
 from erpnext.stock.doctype.item.test_item import create_item
@@ -139,7 +134,7 @@ class TestAccountsController(FrappeTestCase):
 		qty=1,
 		rate=1,
 		conversion_rate=80,
-		posting_date=nowdate(),
+		posting_date=nowdate(),  # noqa
 		do_not_save=False,
 		do_not_submit=False,
 	):
@@ -171,7 +166,7 @@ class TestAccountsController(FrappeTestCase):
 		return sinv
 
 	def create_payment_entry(
-		self, amount=1, source_exc_rate=75, posting_date=nowdate(), customer=None
+		self, amount=1, source_exc_rate=75, posting_date=nowdate(), customer=None  # noqa
 	):
 		"""
 		Helper function to populate default values in payment entry
@@ -376,6 +371,7 @@ class TestAccountsController(FrappeTestCase):
 				self.assertEqual(exc_je_for_si, exc_je_for_adv)
 
 				# Cancel Invoice
+				si.reload()
 				si.cancel()
 
 				# Exchange Gain/Loss Journal should've been cancelled
@@ -711,6 +707,7 @@ class TestAccountsController(FrappeTestCase):
 				self.assertEqual(exc_je_for_si, exc_je_for_adv)
 
 				# Cancel Invoice
+				si.reload()
 				si.cancel()
 
 				# Exchange Gain/Loss Journal should've been cancelled
@@ -922,6 +919,10 @@ class TestAccountsController(FrappeTestCase):
 		self.assertEqual(exc_je_for_si, [])
 		self.assertEqual(exc_je_for_je, [])
 
+	@change_settings(
+		"Accounts Settings",
+		{"unlink_payment_on_cancellation_of_invoice": 1},
+	)
 	def test_30_cr_note_against_sales_invoice(self):
 		"""
 		Reconciling Cr Note against Sales Invoice, both having different exchange rates
