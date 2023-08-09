@@ -253,7 +253,7 @@ def place_order():
 			return_doc=1,
 		)
 
-		redirect_url = pr.get_payment_url(pr.payment_gateway)
+		redirect_url = pr.payment_url
 
 	return redirect_url
 

@@ -547,7 +547,7 @@ def make_subscription_from_sales_order_item(doc, method):
 		return
 
 	subscription = make_subscription(doc.name, ignore_permissions=True)
-	subscription.insert()
+	subscription.insert(ignore_permissions=True)
 
 	doc.subscription = subscription.name
 	doc.add_subscription_event()

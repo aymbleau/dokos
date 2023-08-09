@@ -174,7 +174,7 @@ erpnext.ProductGrid = class {
 			return `
 				<div id="${ item.name }" class="btn
 					btn-sm btn-primary btn-add-to-cart-list
-					w-100 mt-2 ${ item.in_cart || item.enable_item_booking ? 'hidden' : '' }"
+					w-100 mt-2 ${ item.in_cart || item.enable_item_booking || item.is_recurring_item ? 'hidden' : '' }"
 					data-item-code="${ item.item_code }">
 					<span class="mr-2">
 						<svg class="icon icon-md">
@@ -198,7 +198,7 @@ erpnext.ProductGrid = class {
 					<div id="${ item.name }" class="btn
 						btn-sm btn-primary
 						mb-0 mt-0 w-100
-						${ item.in_cart || !item.enable_item_booking ? 'hidden' : '' }"
+						${ item.in_cart || !item.enable_item_booking || item.is_recurring_item ? 'hidden' : '' }"
 						data-item-code="${ item.item_code }"
 						style="padding: 0.25rem 1rem; min-width: 135px;">
 						<span class="mr-2">

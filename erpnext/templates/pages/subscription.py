@@ -75,11 +75,7 @@ def get_open_payment_requests_for_subscription(subscription):
 			)
 			payment_request["from_date"] = order.from_date
 			payment_request["to_date"] = order.to_date
-			if (
-				not order.docstatus == 1
-				or order.per_billed < 100.0
-				or order.status not in ("Completed", "Closed")
-			):
+			if order.docstatus != 1 or order.per_billed >= 100.0 or order.status in ("Completed", "Closed"):
 				frappe.db.set_value("Payment Request", payment_request.name, "status", "Cancelled")
 				continue
 

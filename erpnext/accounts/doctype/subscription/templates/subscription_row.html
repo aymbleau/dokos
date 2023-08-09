@@ -18,7 +18,7 @@
 		<div class="col-3">
 			<div class="text-muted text-right"
 				title="{{ frappe.utils.format_date(doc.start, "medium") }}">
-				{{ _("Created") }} {{ frappe.utils.pretty_date(frappe.utils.get_datetime(doc.start)) }}
+				{{ _("Started on") }} {{ frappe.utils.global_date_format(doc.start) }}
 			</div>
 		</div>
 	</div>
