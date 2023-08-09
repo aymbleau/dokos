@@ -238,7 +238,7 @@ def place_order():
 
 	redirect_url = f"/orders/{quote(sales_order.name)}"
 	if (
-		cart_settings.payment_gateway_account
+		cart_settings.authorized_modes_of_payment
 		and not cart_settings.no_payment_gateway
 		and (flt(sales_order.rounded_total or sales_order.grand_total) - flt(sales_order.advance_paid))
 		> 0.0

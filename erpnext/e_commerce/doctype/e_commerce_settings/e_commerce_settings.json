@@ -43,6 +43,8 @@
   "save_quotations_as_draft",
   "payment_gateway_account",
   "payment_success_url",
+  "modes_of_payment_section",
+  "authorized_modes_of_payment",
   "advanced_settings_tab",
   "add_ons_section",
   "enable_wishlist",
@@ -261,6 +263,7 @@
    "depends_on": "eval:doc.enable_checkout && !doc.no_payment_gateway",
    "fieldname": "payment_gateway_account",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Payment Gateway Account",
    "mandatory_depends_on": "eval:doc.enable_checkout && !doc.no_payment_gateway",
    "options": "Payment Gateway Account"
@@ -409,12 +412,25 @@
    "fieldtype": "Table",
    "label": "Address Form",
    "options": "Web Form Field"
+  },
+  {
+   "depends_on": "eval:doc.enable_checkout && !doc.no_payment_gateway",
+   "fieldname": "modes_of_payment_section",
+   "fieldtype": "Section Break",
+   "label": "Modes of Payment"
+  },
+  {
+   "fieldname": "authorized_modes_of_payment",
+   "fieldtype": "Table MultiSelect",
+   "label": "Authorized Modes of Payment",
+   "mandatory_depends_on": "eval:doc.enable_checkout && !doc.no_payment_gateway",
+   "options": "Modes of Payment"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-06-01 21:47:19.747968",
+ "modified": "2023-08-09 17:14:48.729848",
  "modified_by": "Administrator",
  "module": "E-commerce",
  "name": "E Commerce Settings",

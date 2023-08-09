@@ -1,14 +1,20 @@
 // Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and contributors
 // For license information, please see license.txt
 
-{% include "frappe/public/js/frappe/utils/web_template.js" %}
-
 frappe.ui.form.on("E Commerce Settings", {
 	onload: function(frm) {
 		if(frm.doc.__onload && frm.doc.__onload.quotation_series) {
 			frm.fields_dict.quotation_series.df.options = frm.doc.__onload.quotation_series;
 			frm.refresh_field("quotation_series");
 		}
+
+		frm.set_query('authorized_modes_of_payment', function() {
+			return {
+				filters: {
+					'enabled': 1
+				}
+			};
+		});
 
 	},
 	refresh: function(frm) {
@@ -56,7 +62,7 @@ frappe.ui.form.on("Custom Cart Block", {
 	edit_values(frm, cdt, cdn) {
 		let row = frm.selected_doc;
 		let values = JSON.parse(row.web_template_values || "{}");
-		open_web_template_values_editor(row.web_template, values).then((new_values) => {
+		erpnext.website.open_web_template_values_editor(row.web_template, values).then((new_values) => {
 			frappe.model.set_value(cdt, cdn, "web_template_values", JSON.stringify(new_values));
 		});
 	},

@@ -21,7 +21,8 @@
   "cost_center",
   "portal_tab",
   "icon",
-  "column_break_xpos"
+  "section_break_rpgt",
+  "portal_description"
  ],
  "fields": [
   {
@@ -97,21 +98,28 @@
    "label": "Portal"
   },
   {
-   "fieldname": "column_break_xpos",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "Credit Card",
    "fieldname": "icon",
    "fieldtype": "Select",
    "label": "Portal Icon",
    "options": "Credit Card\nWire Transfer"
+  },
+  {
+   "fieldname": "section_break_rpgt",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:!doc.payment_gateway",
+   "description": "This description will be displayed if this mode of payment is not linked with a payment gateway",
+   "fieldname": "portal_description",
+   "fieldtype": "Markdown Editor",
+   "label": "Portal Description"
   }
  ],
  "icon": "fa fa-credit-card",
  "idx": 1,
  "links": [],
- "modified": "2023-08-07 13:42:28.490649",
+ "modified": "2023-08-09 17:36:59.548452",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Mode of Payment",
