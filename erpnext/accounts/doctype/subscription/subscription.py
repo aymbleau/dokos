@@ -317,6 +317,17 @@ class Subscription(Document):
 		if self.customer and not self.contact_person:
 			self.contact_person = get_default_contact("Customer", self.customer)
 
+	def get_customer_details(self, ignore_permissions=False):
+		from erpnext.accounts.party import _get_party_details
+
+		return _get_party_details(
+			self.customer,
+			ignore_permissions=ignore_permissions,
+			doctype="Sales Order",
+			company=self.company,
+			posting_date=nowdate(),
+		)
+
 	def set_invoicing_day(self):
 		if not self.invoicing_day or getdate(self.trial_period_end) > getdate(nowdate()):
 			self.invoicing_day = (

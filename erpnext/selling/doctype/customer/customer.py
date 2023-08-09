@@ -6,7 +6,7 @@ import json
 
 import frappe
 import frappe.defaults
-from frappe import _, msgprint, qb
+from frappe import _, msgprint
 from frappe.contacts.address_and_contact import (
 	delete_contact_and_address,
 	load_address_and_contact,
@@ -765,21 +765,4 @@ def get_customer_primary_contact(doctype, txt, searchfield, start, page_len, fil
 			and `tabContact`.name like %(txt)s
 		""",
 		{"customer": customer, "txt": "%%%s%%" % txt},
-	)
-
-
-# TODO: Refactor since it has been removed from ERPNext
-def get_customer_primary_address(doctype, txt, searchfield, start, page_len, filters):
-	customer = filters.get("customer")
-
-	con = qb.DocType("Contact")
-	dlink = qb.DocType("Dynamic Link")
-
-	return (
-		qb.from_(con)
-		.join(dlink)
-		.on(con.name == dlink.parent)
-		.select(con.name, con.email_id)
-		.where((dlink.link_name == customer) & (con.name.like(f"%{txt}%")))
-		.run()
 	)
