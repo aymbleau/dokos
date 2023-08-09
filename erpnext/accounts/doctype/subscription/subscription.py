@@ -532,7 +532,6 @@ def get_subscriptions_list(
 
 
 def make_subscription_from_sales_order_item(doc, method):
-	# TODO: Use get_mapped_doc to allow a mapping from sales orders
 	if not doc.recurrence_period:
 		return
 
