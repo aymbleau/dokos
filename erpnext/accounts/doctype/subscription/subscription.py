@@ -8,6 +8,7 @@ import numpy as np
 from frappe import _
 from frappe.model import default_fields, no_value_fields
 from frappe.model.document import Document
+from frappe.model.mapper import get_mapped_doc
 from frappe.utils.data import add_days, flt, getdate, global_date_format, nowdate
 
 from erpnext.accounts.doctype.subscription.subscription_plans_manager import (
@@ -171,7 +172,7 @@ class Subscription(Document):
 						"period_start": self.current_invoice_start,
 						"period_end": self.current_invoice_end,
 					},
-					**kwargs
+					**kwargs,
 				)
 			)
 			doc.flags.ignore_permissions = True
@@ -535,47 +536,55 @@ def make_subscription_from_sales_order_item(doc, method):
 	if not doc.recurrence_period:
 		return
 
-	subscription_rows = []
-	for row in doc.get("items"):
-		if (
-			row.item_code
-			and row.is_recurring_item
-			and frappe.db.exists(
-				"Item Recurrence Periods",
-				dict(parent=row.item_code, parenttype="Item", recurrence_period=doc.recurrence_period),
-			)
-		):
-			subscription_rows.append(row)
-
-	def get_subscription_items(rows):
-		subscription_items = []
-		for row in rows:
-			values = {x: getattr(row, x) for x in row.as_dict() if x not in default_fields}
-			values["item"] = row.item_code  # TODO: Rename target field to item_code
-			values["sales_order"] = doc.name
-			values["sales_order_item"] = row.name
-			subscription_items.append(values)
-
-		return subscription_items
-
-	recurrence_period = frappe.get_cached_doc("Recurrence Period", doc.recurrence_period)
-	delivery_dates = [getdate(r.delivery_date) for r in subscription_rows if r.delivery_date]
-	scheduled_date = min(delivery_dates) if delivery_dates else getdate(doc.transaction_date)
-
-	subscription = frappe.get_doc(
-		{
-			"doctype": "Subscription",
-			"company": doc.company,
-			"customer": doc.customer,
-			"recurrence_period": doc.recurrence_period,
-			"plans": get_subscription_items(subscription_rows),
-			"tax_template": doc.taxes_and_charges,
-			"start": recurrence_period.get_start_date(scheduled_date),
-		}
-	).insert(ignore_permissions=True)
+	subscription = make_subscription(doc.name, ignore_permissions=True)
+	subscription.insert()
 
 	doc.subscription = subscription.name
 	doc.add_subscription_event()
 	frappe.db.set_value(doc.doctype, doc.name, "subscription", subscription.name)
 
 	subscription.run_method("process")
+
+
+def make_subscription(source_name, target_doc=None, ignore_permissions=False):
+	def postprocess(source, target_doc):
+		plans_linked_to_recurrence = []
+		for plan in target_doc.plans:
+			if frappe.db.exists(
+				"Item Recurrence Periods",
+				dict(parent=plan.item, parenttype="Item", recurrence_period=target_doc.recurrence_period),
+			):
+				plans_linked_to_recurrence.append(plan)
+		target_doc.plans = plans_linked_to_recurrence
+
+	doclist = get_mapped_doc(
+		"Sales Order",
+		source_name,
+		{
+			"Sales Order": {
+				"doctype": "Subscription",
+				"validation": {"docstatus": ["=", 1]},
+				"field_map": [
+					["from_date", "start"],
+					["taxes_and_charges", "tax_template"],
+					["name", "sales_order_item"],
+				],
+			},
+			"Sales Order Item": {
+				"doctype": "Subscription Plan Detail",
+				"field_map": [["item_code", "item"], ["parent", "sales_order"], ["name", "sales_order_item"]],
+				"postprocess": update_item,
+				"condition": lambda doc: doc.item_code and doc.is_recurring_item,
+			},
+		},
+		target_doc,
+		postprocess,
+		ignore_permissions=ignore_permissions,
+	)
+
+	return doclist
+
+
+def update_item(obj, target, source_parent):
+	if booked_item := frappe.db.get_value("Item", obj.get("item_code"), "booked_item"):
+		target.booked_item = booked_item
