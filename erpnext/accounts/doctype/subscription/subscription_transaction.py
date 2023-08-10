@@ -202,7 +202,6 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 
 			invoice = make_sales_invoice(sales_order.name, ignore_permissions=True)
 			self.add_subscription_dates(invoice)
-			invoice.skip_delivery_note = self.subscription.skip_delivery_note
 
 		invoice.tax_id = frappe.db.get_value("Customer", invoice.customer, "tax_id")
 		invoice.currency = self.subscription.currency
@@ -277,7 +276,7 @@ class SubscriptionSalesOrderGenerator(SubscriptionTransactionBase):
 		sales_order = self.set_subscription_invoicing_details(sales_order)
 		sales_order.currency = self.subscription.currency
 		sales_order.order_type = "Sales"
-		sales_order.skip_delivery_note = self.subscription.skip_delivery_note
+		sales_order.skip_delivery_note = 1
 
 		sales_order.flags.ignore_mandatory = True
 		sales_order.set_missing_values()

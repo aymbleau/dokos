@@ -143,6 +143,7 @@ class TestSubscription(FrappeTestCase):
 		subscription.currency = "INR"
 		subscription.start = today()
 		subscription.recurrence_period = "Daily"
+		subscription.generate_invoice_before_payment = 1
 		subscription.append("plans", PLANS[0])
 		subscription.plans[0].fixed_rate = 0.0
 		subscription.submit_invoice = 1
