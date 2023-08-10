@@ -115,7 +115,7 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 	def setUpClass(cls) -> None:
 		super().setUpClass()
 
-		cls.SUBSCRIPTION_TEMPLATE_1 = cls.createSubscriptionTemplateForItem(
+		cls.createSubscriptionTemplateForItem(
 			"_Test Subscription Template for Item Booking with Subscription",
 			item_name=cls.ITEM_SUB_1.name,
 			qty=1,  # You buy 1 monthly subscription.
@@ -126,32 +126,27 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 	def createSubscriptionTemplateForItem(
 		cls, template_name: str, item_name: str, qty: int, booked_item: str
 	):
-		plan = frappe.get_doc(
-			{
-				"doctype": "Subscription Plan",
-				"plan_name": template_name + "_PLAN",
-				"subscription_plans_template": [
-					{
-						"item": item_name,
-						"qty": qty,
-						"booked_item": booked_item,
-						# TODO: Add checkbox for autoreserve
-					}
-				],
-			}
-		)
-		plan.insert()
+		# plan = frappe.get_doc(
+		# 	{
+		# 		"doctype": "Subscription Plan",
+		# 		"plan_name": template_name + "_PLAN",
+		# 		"subscription_plans_template": [
+		# 			{
+		# 				"item": item_name,
+		# 				"qty": qty,
+		# 				"booked_item": booked_item,
+		# 				# TODO: Add checkbox for autoreserve
+		# 			}
+		# 		],
+		# 	}
+		# )
+		# plan.insert()
 
-		template = frappe.get_doc(
-			{
-				"doctype": "Subscription Template",
-				"template_name": template_name,
-				"subscription_plan": plan.name,
-			}
-		)
-		template.insert()
-
-		return template
+		item = frappe.get_doc("Item", item_name)
+		item.is_recurring_item = 1
+		item.append("recurrence_periods", {"recurrence_period": "Monthly"})
+		item.booked_item = booked_item
+		item.save()
 
 	@classmethod
 	def makeSubscription(
@@ -159,7 +154,7 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 		start_date,
 		*,
 		customer: str = TEST_CUSTOMER,
-		template: dict = None,
+		item: dict = None,
 		company: str = get_default_company()  # noqa: B008
 	):
 		if isinstance(start_date, date):
@@ -172,8 +167,23 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 				+ repr(type(start_date))
 			)
 
-		template = template or self.SUBSCRIPTION_TEMPLATE_1
-		return template.make_subscription(customer=customer, company=company, start_date=start_date)
+		subscription = frappe.get_doc(
+			doctype="Subscription",
+			company=company,
+			customer=customer,
+			start=start_date,
+			recurrence_period="Monthly",
+			plans=[
+				{
+					"item": item,
+					"qty": 1,
+					"uom": "Month",
+					"booked_item": frappe.get_cached_value("Item", item, "booked_item"),
+				}
+			],
+		)
+		subscription.insert(ignore_permissions=True)
+		return subscription
 
 
 class TestItemBooking(BaseTestWithBookableItem):
@@ -346,7 +356,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
 	def test_subscription_decreases_availability1(self):
 		dt_sub_start = add_to_date(getdate(), days=2)
-		subscription = self.makeSubscription(start_date=dt_sub_start)
+		subscription = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name)
 		self.addCleanup(subscription.delete)
 
 		dt_start = add_to_date(getdate(), days=4, hours=7)
@@ -360,8 +370,8 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
 	def test_subscription_decreases_availability2(self):
 		dt_sub_start = add_to_date(getdate(), days=2)
-		subscription1 = self.makeSubscription(start_date=dt_sub_start)
-		subscription2 = self.makeSubscription(start_date=dt_sub_start)
+		subscription1 = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name)
+		subscription2 = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name)
 		self.addCleanup(subscription1.delete)
 		self.addCleanup(subscription2.delete)
 
@@ -386,7 +396,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		dt_mid = add_to_date(dt_start, days=1)
 		dt_end = add_to_date(dt_start, days=2)
 
-		subscription = self.makeSubscription(start_date=dt_mid)
+		subscription = self.makeSubscription(start_date=dt_mid, item=self.ITEM_SUB_1.name)
 		self.addCleanup(subscription.delete)
 
 		availabilities1 = get_availabilities(
@@ -415,7 +425,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
 
-		subscription = self.makeSubscription(start_date=dt_start)
+		subscription = self.makeSubscription(start_date=dt_start, item=self.ITEM_SUB_1.name)
 		self.addCleanup(subscription.delete)
 
 		availabilities1 = get_availabilities(
@@ -461,7 +471,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		)
 		self.assertEqual(len(availabilities1), n_slots1)  # subscription does not even exist
 
-		subscription = self.makeSubscription(start_date=dt_sub_start)
+		subscription = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name)
 		self.addCleanup(subscription.delete)
 		subscription.cancel_subscription(cancellation_date=dt_sub_end.date())
 
@@ -493,14 +503,14 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		)
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
-		sub_template = self.createSubscriptionTemplateForItem(
+		self.createSubscriptionTemplateForItem(
 			"_Test Subscription Template 2 for Not Bookable",
 			item_name=self.ITEM_SUB_1.name,
 			qty=1,
 			booked_item=None,  # This subscription should not have an impact on bookings
 		)
-		self.addCleanup(sub_template.delete)
-		subscription = self.makeSubscription(start_date=dt_sub_start, template=sub_template)
+
+		subscription = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name)
 		self.addCleanup(subscription.delete)
 
 		availabilities = get_availabilities(
