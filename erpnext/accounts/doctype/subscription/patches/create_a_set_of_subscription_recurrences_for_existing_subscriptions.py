@@ -20,7 +20,7 @@ def execute():
 		if dt == "Subscription Template":
 			fields.append("start_date")
 
-		subscriptions = frappe.get_all(dt, fields=fields)
+		subscriptions = frappe.get_all(dt, filters={"billing_interval": ("is", "set")}, fields=fields)
 		subscription_recurrences = set(
 			list(
 				(
@@ -38,12 +38,17 @@ def execute():
 			if frappe.db.exists("Recurrence Period", title):
 				title += f" - {frappe.generate_hash()}"
 
+			if not frappe.db.exists("UOM", subscription_recurrence[0]):
+				new_uom = frappe.new_doc("UOM")
+				new_uom.uom_name = subscription_recurrence[0]
+				new_uom.insert()
+
 			frappe.get_doc(
 				{
 					"doctype": "Recurrence Period",
 					"title": title,
 					"billing_interval": subscription_recurrence[0],
-					"billing_interval_count": subscription_recurrence[1],
+					"billing_interval_count": subscription_recurrence[1] or 1,
 					"generate_invoice_at_period_start": subscription_recurrence[2],
 					"start_date": subscription_recurrence[3]
 					if subscription_recurrence[3] != "Creation date"
@@ -67,4 +72,10 @@ def execute():
 				)
 
 	if not frappe.get_all("Recurrence Period"):
+		for uom in ["Day", "Month", "Year"]:
+			if not frappe.db.exists("UOM", uom):
+				new_uom = frappe.new_doc("UOM")
+				new_uom.uom_name = uom
+				new_uom.insert()
+
 		create_recurrence_periods()

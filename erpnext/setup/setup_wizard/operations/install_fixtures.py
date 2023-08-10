@@ -380,7 +380,14 @@ def create_recurrence_periods():
 	records = []
 	for recurrence in [{"Daily": "Day"}, {"Monthly": "Month"}, {"Yearly": "Year"}]:
 		for key, value in recurrence.items():
-			records.append({"title": key, "billing_interval": value, "billing_interval_count": 1})
+			records.append(
+				{
+					"doctype": "Recurrence Period",
+					"title": key,
+					"billing_interval": value,
+					"billing_interval_count": 1,
+				}
+			)
 
 	make_records(records)
 
