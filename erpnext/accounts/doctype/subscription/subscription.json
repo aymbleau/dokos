@@ -76,12 +76,13 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "Pending",
    "fieldname": "status",
    "fieldtype": "Select",
    "hidden": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "\nTrial\nActive\nCancelled\nUnpaid\nPaid\nBillable\nBilling failed\nPayable\nDraft invoices\nCancelled and billable\nTo order"
+   "options": "\nTrial\nActive\nCancelled\nUnpaid\nPaid\nBillable\nBilling failed\nPayable\nDraft invoices\nCancelled and billable\nPending"
   },
   {
    "fieldname": "subscription_period",
@@ -384,7 +385,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-09 18:13:45.821294",
+ "modified": "2023-08-10 12:34:10.843809",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",

@@ -243,6 +243,8 @@ class PaymentRequest(Document):
 		self.make_invoice()
 		frappe.flags.mute_messages = False
 
+		self.db_set("status", "Paid", commit=True)
+
 		return payment_entry
 
 	def register_customer(self, reference_no):
@@ -473,7 +475,6 @@ class PaymentRequest(Document):
 		is_not_draft = not self.docstatus.is_draft()
 
 		if next_status in PAID_STATUSES:
-			self.db_set("status", "Paid", commit=True)
 			self.run_method("set_as_paid", reference_no)
 		elif (curr_status == "Initiated") and (next_status == "Pending") and is_not_draft:
 			self.db_set("status", "Pending", commit=True)

@@ -97,8 +97,12 @@ class Subscription(Document):
 	def process_active_subscription(self):
 		try:
 			sales_order = self.generate_sales_order()
+			SubscriptionStateManager(self).set_status()
+
 			if sales_order and flt(sales_order.per_billed) < 100.0 and self.generate_invoice_before_payment:
 				sales_invoice = self.generate_invoice(sales_order)
+				SubscriptionStateManager(self).set_status()
+
 				SubscriptionPaymentRequestGenerator(self, sales_invoice).make_payment_request()
 
 			elif not self.generate_invoice_before_payment:

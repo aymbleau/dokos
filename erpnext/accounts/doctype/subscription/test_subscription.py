@@ -20,6 +20,15 @@ PLANS = [
 
 
 class TestSubscription(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls) -> None:
+		item = frappe.get_doc("Item", "_Test Non Stock Item")
+		item.is_recurring_item = True
+
+		for period in ["Daily", "Monthly"]:
+			item.append("recurrence_periods", {"recurrence_period": period})
+		item.save()
+
 	def tearDown(self) -> None:
 		frappe.flags.current_date = today()
 
@@ -146,7 +155,6 @@ class TestSubscription(FrappeTestCase):
 		subscription.generate_invoice_before_payment = 1
 		subscription.append("plans", PLANS[0])
 		subscription.plans[0].fixed_rate = 0.0
-		subscription.submit_invoice = 1
 		subscription.save()
 		subscription.process()
 
@@ -176,3 +184,92 @@ class TestSubscription(FrappeTestCase):
 
 			self.assertEqual(len(invoices), 1)
 			self.assertEqual(len(events), 1)
+
+	def test_sales_order_generation(self):
+		subscription = frappe.new_doc("Subscription")
+		subscription.customer = "_Test Customer"
+		subscription.company = "_Test Company"
+		subscription.currency = "INR"
+		subscription.start = today()
+		subscription.recurrence_period = "Monthly"
+		subscription.generate_invoice_before_payment = 0
+		subscription.append("plans", PLANS[0])
+		subscription.plans[0].fixed_rate = 50
+		subscription.insert()
+		self.assertEqual(subscription.status, "Pending")
+		subscription.process()
+		self.assertEqual(subscription.status, "Payable")
+
+		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_orders), 1)
+
+		sales_invoice = frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_invoice), 0)
+
+	def test_generate_subscription_from_sales_order(self):
+		sales_order = frappe.new_doc("Sales Order")
+		sales_order.customer = "_Test Customer"
+		sales_order.company = "_Test Company"
+		sales_order.currency = "INR"
+		sales_order.recurrence_period = "Monthly"
+		sales_order.delivery_date = add_days(nowdate(), 10)
+		sales_order.append(
+			"items",
+			{
+				"item_code": "_Test Non Stock Item",
+				"qty": 1,
+				"uom": "Unit",
+				"description": "Test Item",
+			},
+		)
+		sales_order.insert()
+		sales_order.submit()
+
+		sales_order.reload()
+		self.assertTrue(sales_order.subscription)
+
+	def test_payment_on_sales_order(self):
+		subscription = frappe.new_doc("Subscription")
+		subscription.customer = "_Test Customer"
+		subscription.company = "_Test Company"
+		subscription.currency = "INR"
+		subscription.start = today()
+		subscription.recurrence_period = "Monthly"
+		subscription.generate_invoice_before_payment = 0
+		subscription.append("plans", PLANS[0])
+		subscription.plans[0].fixed_rate = 50
+		subscription.insert()
+		subscription.process()
+
+		def check_sales_documents_unicity():
+			sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+			self.assertEqual(len(sales_orders), 1)
+
+			payment_requests = frappe.get_all(
+				"Payment Request", filters={"subscription": subscription.name}
+			)
+			self.assertEqual(len(payment_requests), 1)
+
+		def check_si_creation(number=0):
+			sales_invoices = frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})
+			self.assertEqual(len(sales_invoices), number)
+
+		check_sales_documents_unicity()
+		subscription.process()
+
+		check_sales_documents_unicity()
+		check_si_creation(0)
+
+		payment_request = frappe.get_doc("Payment Request", dict(subscription=subscription.name))
+
+		payment_request.run_method("set_as_paid")
+		payment_request.reload()
+		self.assertEqual(payment_request.status, "Paid")
+
+		check_si_creation(1)
+
+		si_status = frappe.db.get_value("Sales Invoice", dict(subscription=subscription.name), "status")
+		self.assertEqual(si_status, "Paid")
+
+		so_status = frappe.db.get_value("Sales Order", dict(subscription=subscription.name), "status")
+		self.assertEqual(so_status, "Completed")

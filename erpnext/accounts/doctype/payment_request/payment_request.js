@@ -91,7 +91,6 @@ frappe.ui.form.on("Payment Request", {
 					doc: frm.doc,
 				}).then((r) => {
 					if (!r.exc) {
-						frm.set_value("status", "Paid")
 						frm.reload_doc()
 					} else {
 						frappe.show_alert({message:__("An error occured during the payment flow. Please create the payment and the invoice manually."), indicator: 'red'});
