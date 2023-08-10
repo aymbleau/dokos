@@ -14,7 +14,7 @@
  "idx": 0,
  "is_complete": 0,
  "language": "en",
- "modified": "2023-01-19 21:42:18.006565",
+ "modified": "2023-08-10 16:05:00.701087",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounts",
@@ -27,19 +27,19 @@
    "step": "Setup Taxes"
   },
   {
-    "step": "Accounts Settings"
+   "step": "Accounts Settings"
   },
   {
-    "step": "Cost Centers for Report and Budgeting"
+   "step": "Cost Centers for Report and Budgeting"
   },
   {
    "step": "Create Your First Purchase Invoice"
   },
   {
-    "step": "Updating Opening Balances"
+   "step": "Updating Opening Balances"
   },
   {
-    "step": "Financial Statements"
+   "step": "Financial Statements"
   }
  ],
  "subtitle": "Accounts, invoices and taxes.",

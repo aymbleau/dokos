@@ -17,7 +17,7 @@
  "idx": 0,
  "is_complete": 0,
  "language": "en",
- "modified": "2023-01-19 21:42:18.006565",
+ "modified": "2023-08-10 16:05:00.951077",
  "modified_by": "Administrator",
  "module": "CRM",
  "name": "CRM",
@@ -34,13 +34,12 @@
   },
   {
    "step": "Create and Send Quotation"
-},
-{
- "step": "CRM Settings"
+  },
+  {
+   "step": "CRM Settings"
   }
  ],
  "subtitle": "Lead, Opportunity, Customer and more.",
  "success_message": "The CRM Module is set up!",
- "title": "Let's set up your CRM.",
- "user_can_dismiss": 1
+ "title": "Let's set up your CRM."
 }

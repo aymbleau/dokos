@@ -1,6 +1,6 @@
 {
  "action": "Show Form Tour",
- "action_label": "Let\u2019s create your first Purchase Invoice",
+ "action_label": "Let’s create your first Purchase Invoice",
  "creation": "2020-05-14 22:10:07.049704",
  "description": "# Create your first Purchase Invoice\n\nA Purchase Invoice is a bill received from a Supplier for a product(s) or service(s) delivery to your company. You can track payables through Purchase Invoice and process Payment Entries against it.\n\nPurchase Invoices can also be created against a Purchase Order or Purchase Receipt.",
  "docstatus": 0,
@@ -9,7 +9,8 @@
  "is_complete": 0,
  "is_single": 0,
  "is_skipped": 0,
- "modified": "2021-08-13 11:56:11.677253",
+ "language": "en",
+ "modified": "2023-08-10 16:03:55.601723",
  "modified_by": "Administrator",
  "name": "Create Your First Purchase Invoice",
  "owner": "Administrator",

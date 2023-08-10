@@ -1,6 +1,6 @@
 {
  "action": "Create Entry",
- "action_label": "Let\u2019s create a Workstation",
+ "action_label": "Let’s create a Workstation",
  "creation": "2020-05-12 16:14:14.930214",
  "description": "# Create Workstations\n\nA Workstation stores information regarding the place where the workstation operations are performed. As an example, if you have ten sewing machines doing stitching jobs, each machine will be added as a workstation.",
  "docstatus": 0,
@@ -9,7 +9,8 @@
  "is_complete": 0,
  "is_single": 0,
  "is_skipped": 0,
- "modified": "2021-08-13 15:59:59.634802",
+ "language": "en",
+ "modified": "2023-08-10 16:03:55.675842",
  "modified_by": "Administrator",
  "name": "Workstation",
  "owner": "Administrator",
