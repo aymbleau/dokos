@@ -42,6 +42,7 @@ class TestRepostAccountingLedger(AccountsTestMixin, FrappeTestCase):
 				payment_request_type="Inward",
 				party_type="Customer",
 				party=si.customer,
+				no_payment_link=1
 			)
 		)
 		preq.save().submit()
@@ -117,7 +118,6 @@ class TestRepostAccountingLedger(AccountsTestMixin, FrappeTestCase):
 		ral.append("vouchers", {"voucher_type": si.doctype, "voucher_no": si.name})
 		self.assertRaises(frappe.ValidationError, ral.save)
 
-	@change_settings("Accounts Settings", {"delete_linked_ledger_entries": 1})
 	def test_04_pcv_validation(self):
 		# Clear old GL entries so PCV can be submitted.
 		gl = frappe.qb.DocType("GL Entry")
