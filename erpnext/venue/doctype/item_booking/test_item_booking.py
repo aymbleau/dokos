@@ -48,6 +48,9 @@ class BaseTestWithBookableItem(FrappeTestCase):
 				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
 				"is_stock_item": 0,
 				"sales_uom": "Unit",
+				"booked_item": cls.ITEM_BOOKABLE_1.name,
+				"is_recurring_item": 1,
+				"recurrence_periods": [{"recurrence_period": "Monthly"}],
 			}
 		)
 		cls.ITEM_SUB_1.insert()
@@ -112,50 +115,14 @@ class BaseTestWithBookableItem(FrappeTestCase):
 
 class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 	@classmethod
-	def setUpClass(cls) -> None:
-		super().setUpClass()
-
-		cls.createSubscriptionTemplateForItem(
-			"_Test Subscription Template for Item Booking with Subscription",
-			item_name=cls.ITEM_SUB_1.name,
-			qty=1,  # You buy 1 monthly subscription.
-			booked_item=cls.ITEM_BOOKABLE_1.name,  # And it subtracts 1 available slot for every period (hour) for the booked_item.
-		)
-
-	@classmethod
-	def createSubscriptionTemplateForItem(
-		cls, template_name: str, item_name: str, qty: int, booked_item: str
-	):
-		# plan = frappe.get_doc(
-		# 	{
-		# 		"doctype": "Subscription Plan",
-		# 		"plan_name": template_name + "_PLAN",
-		# 		"subscription_plans_template": [
-		# 			{
-		# 				"item": item_name,
-		# 				"qty": qty,
-		# 				"booked_item": booked_item,
-		# 				# TODO: Add checkbox for autoreserve
-		# 			}
-		# 		],
-		# 	}
-		# )
-		# plan.insert()
-
-		item = frappe.get_doc("Item", item_name)
-		item.is_recurring_item = 1
-		item.append("recurrence_periods", {"recurrence_period": "Monthly"})
-		item.booked_item = booked_item
-		item.save()
-
-	@classmethod
 	def makeSubscription(
 		self,
 		start_date,
 		*,
 		customer: str = TEST_CUSTOMER,
 		item: dict = None,
-		company: str = get_default_company()  # noqa: B008
+		company: str = get_default_company(),  # noqa: B008
+		item_booking: bool = True
 	):
 		if isinstance(start_date, date):
 			pass  # ok
@@ -171,14 +138,14 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 			doctype="Subscription",
 			company=company,
 			customer=customer,
-			start=start_date,
+			start=getdate(start_date),
 			recurrence_period="Monthly",
 			plans=[
 				{
 					"item": item,
 					"qty": 1,
 					"uom": "Month",
-					"booked_item": frappe.get_cached_value("Item", item, "booked_item"),
+					"booked_item": self.ITEM_BOOKABLE_1.name if item_booking else None,
 				}
 			],
 		)
@@ -503,14 +470,9 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		)
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
-		self.createSubscriptionTemplateForItem(
-			"_Test Subscription Template 2 for Not Bookable",
-			item_name=self.ITEM_SUB_1.name,
-			qty=1,
-			booked_item=None,  # This subscription should not have an impact on bookings
+		subscription = self.makeSubscription(
+			start_date=dt_sub_start, item=self.ITEM_SUB_1.name, item_booking=False
 		)
-
-		subscription = self.makeSubscription(start_date=dt_sub_start, item=self.ITEM_SUB_1.name)
 		self.addCleanup(subscription.delete)
 
 		availabilities = get_availabilities(
