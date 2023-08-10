@@ -114,6 +114,8 @@ class PaymentEntry(AccountsController):
 			"Archived Document",
 			"Repost Payment Ledger",
 			"Repost Payment Ledger Items",
+			"Repost Accounting Ledger",
+			"Repost Accounting Ledger Items",
 		)
 		super(PaymentEntry, self).on_cancel()
 		delete_linked_subscription_events(self) # @dokos
