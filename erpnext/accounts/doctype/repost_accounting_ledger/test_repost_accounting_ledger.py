@@ -153,7 +153,6 @@ class TestRepostAccountingLedger(AccountsTestMixin, FrappeTestCase):
 
 		pcv.reload()
 		pcv.cancel()
-		pcv.delete()
 
 	def test_03_deletion_flag_and_preview_function(self):
 		si = create_sales_invoice(
