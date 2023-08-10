@@ -331,7 +331,9 @@ execute:frappe.delete_doc_if_exists("Report", "Tax Detail")
 erpnext.patches.v14_0.create_accounting_dimensions_for_closing_balance
 erpnext.patches.v14_0.update_closing_balances #14-07-2023
 execute:frappe.db.set_single_value("Accounts Settings", "merge_similar_account_heads", 0)
-
+erpnext.patches.v14_0.update_reference_type_in_journal_entry_accounts
+ 
+# @dokos
 erpnext.patches.dokos.v3_0.add_expiration_date_to_booking_legder
 erpnext.patches.dokos.v3_0.setup_item_wise_tax_info_for_france #2023-05-02
 execute:frappe.delete_doc('Report', 'GoCardless Payments', ignore_missing=True)
@@ -344,7 +346,7 @@ erpnext.patches.dokos.v3_0.fix_french_success_action_message_for_quotation_and_o
 erpnext.patches.dokos.v3_0.set_venue_settings_defaults
 erpnext.patches.dokos.v3_0.set_units_of_measure_in_venue_settings
 
-# below migration patch should always run last
+# below migration patches should always run last
 erpnext.patches.v14_0.migrate_gl_to_payment_ledger
 erpnext.patches.v14_0.update_company_in_ldc
 erpnext.patches.v14_0.set_packed_qty_in_draft_delivery_notes
