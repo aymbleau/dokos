@@ -13,11 +13,7 @@
   "subscription_plans_template",
   "section_break_blyp",
   "column_break_ygxk",
-  "portal_description",
-  "portal_tab",
-  "show_on_portal",
-  "column_break_6",
-  "customer_group"
+  "portal_description"
  ],
  "fields": [
   {
@@ -48,29 +44,6 @@
    "translatable": 1
   },
   {
-   "fieldname": "column_break_6",
-   "fieldtype": "Column Break"
-  },
-  {
-   "depends_on": "eval:doc.show_on_portal",
-   "fieldname": "customer_group",
-   "fieldtype": "Link",
-   "label": "Limit to Customer Group",
-   "options": "Customer Group"
-  },
-  {
-   "depends_on": "eval:!doc.disabled",
-   "fieldname": "portal_tab",
-   "fieldtype": "Tab Break",
-   "label": "Portal"
-  },
-  {
-   "default": "0",
-   "fieldname": "show_on_portal",
-   "fieldtype": "Check",
-   "label": "Show on portal"
-  },
-  {
    "default": "0",
    "depends_on": "eval:!doc.__islocal",
    "fieldname": "disabled",
@@ -89,7 +62,7 @@
  ],
  "image_field": "portal_image",
  "links": [],
- "modified": "2023-07-26 13:00:19.995184",
+ "modified": "2023-08-11 12:02:15.826914",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription Plan",
