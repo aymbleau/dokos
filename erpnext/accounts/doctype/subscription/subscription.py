@@ -31,6 +31,67 @@ BILLING_STATUS = ["Payable", "Billable", "Billing failed", "Cancelled and billab
 
 
 class Subscription(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.accounts.doctype.subscription_plan_detail.subscription_plan_detail import (
+			SubscriptionPlanDetail,
+		)
+		from erpnext.venue.doctype.booking_credit_allocation_rules.booking_credit_allocation_rules import (
+			BookingCreditAllocationRules,
+		)
+
+		additional_discount_amount: DF.Currency
+		additional_discount_percentage: DF.Percent
+		apply_additional_discount: DF.Literal["", "Grand Total", "Net Total"]
+		booking_credits_allocation: DF.Table[BookingCreditAllocationRules]
+		cancellation_date: DF.Date | None
+		company: DF.Link
+		contact_email: DF.Data | None
+		contact_person: DF.Link | None
+		currency: DF.Link
+		current_invoice_end: DF.Date | None
+		current_invoice_start: DF.Date | None
+		customer: DF.Link
+		email_template: DF.Link | None
+		generate_invoice_at_period_start: DF.Check
+		generate_invoice_before_payment: DF.Check
+		grand_total: DF.Currency
+		invoicing_day: DF.Int
+		mode_of_payment: DF.Link | None
+		naming_series: DF.Literal["ACC-SUB-.YYYY.-.#####"]
+		outstanding_amount: DF.Currency
+		plans: DF.Table[SubscriptionPlanDetail]
+		print_format: DF.Link | None
+		prorate_last_invoice: DF.Check
+		recurrence_period: DF.Link
+		shipping_rule: DF.Link | None
+		start: DF.Date
+		status: DF.Literal[
+			"",
+			"Trial",
+			"Active",
+			"Cancelled",
+			"Unpaid",
+			"Paid",
+			"Billable",
+			"Billing failed",
+			"Payable",
+			"Draft invoices",
+			"Cancelled and billable",
+			"Pending",
+		]
+		tax_template: DF.Link | None
+		terms_and_conditions: DF.Link | None
+		total: DF.Currency
+		trial_period_end: DF.Date | None
+		trial_period_start: DF.Date | None
+	# end: auto-generated types
 	def onload(self):
 		SubscriptionPlansManager(self).set_plans_rates()
 

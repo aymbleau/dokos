@@ -739,3 +739,5 @@ jinja = {
 		"frappe.contacts.doctype.address.address.get_condensed_address",
 	],
 }
+
+export_python_type_annotations = True
