@@ -414,8 +414,8 @@ class calculate_taxes_and_totals(object):
 					)
 
 				reference_row = self.doc.get("taxes")[cint(tax.row_id) - 1]
-				if _is_row_an_item_tax(reference_row):
-					continue
+				# if _is_row_an_item_tax(reference_row):
+				# 	continue
 
 				tax_rate = tax.rate
 				amount = 0.0
@@ -492,12 +492,12 @@ class calculate_taxes_and_totals(object):
 		elif tax.charge_type == "On Net Total":
 			current_tax_amount = (tax_rate / 100.0) * item.net_amount
 		elif tax.charge_type == "On Previous Row Amount":
-			if not _is_row_an_item_tax(reference_row):
-				tax_rate = 0.0
+			# if not _is_row_an_item_tax(reference_row):
+			# 	tax_rate = 0.0
 			current_tax_amount = (tax_rate / 100.0) * reference_row.tax_amount_for_current_item
 		elif tax.charge_type == "On Previous Row Total":
-			if not _is_row_an_item_tax(reference_row):
-				tax_rate = 0.0
+			# if not _is_row_an_item_tax(reference_row):
+			# 	tax_rate = 0.0
 			current_tax_amount = (tax_rate / 100.0) * reference_row.grand_total_for_current_item
 		elif tax.charge_type == "On Item Quantity":
 			current_tax_amount = tax_rate * item.qty
