@@ -386,7 +386,7 @@ class SubscriptionPaymentRequestGenerator:
 					"party_type": "Customer",
 					"party": self.subscription.customer,
 					"submit_doc": False,
-					"mute_email": self.subscription.email_template,
+					"mute_email": self.subscription.mute_emails or self.subscription.email_template,
 					"currency": self.subscription.currency,
 					"email_template": self.subscription.email_template,
 					"print_format": self.subscription.print_format,

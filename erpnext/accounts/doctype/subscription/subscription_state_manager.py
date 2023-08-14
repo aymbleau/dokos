@@ -120,7 +120,7 @@ class SubscriptionPeriod:
 		subscriptions = [self.subscription.name]
 
 		transaction_date = "posting_date" if doctype == "Sales Invoice" else "transaction_date"
-		fields = ["name", "docstatus"]
+		fields = ["name", "docstatus", "status"]
 		if doctype == "Sales Invoice":
 			fields.append("outstanding_amount")
 		if doctype == "Sales Order":
