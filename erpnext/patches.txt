@@ -332,22 +332,9 @@ erpnext.patches.v14_0.create_accounting_dimensions_for_closing_balance
 erpnext.patches.v14_0.update_closing_balances #14-07-2023
 execute:frappe.db.set_single_value("Accounts Settings", "merge_similar_account_heads", 0)
 erpnext.patches.v14_0.update_reference_type_in_journal_entry_accounts
- 
-# @dokos
-erpnext.patches.dokos.v3_0.add_expiration_date_to_booking_legder
-erpnext.patches.dokos.v3_0.setup_item_wise_tax_info_for_france #2023-05-02
-execute:frappe.delete_doc('Report', 'GoCardless Payments', ignore_missing=True)
-erpnext.patches.dokos.v3_0.update_custom_fields_for_france #2022-12-16
-erpnext.accounts.doctype.subscription.patches.set_an_invoicing_day_on_existing_subscriptions
-erpnext.patches.dokos.v3_0.retry_gocardless_payout_webhooks
-erpnext.patches.dokos.v3_0.gocardless_payments_corrections
-erpnext.patches.dokos.v3_0.migrate_to_new_booking_credit_system
-erpnext.patches.dokos.v3_0.fix_french_success_action_message_for_quotation_and_others
-erpnext.patches.dokos.v3_0.set_venue_settings_defaults
-erpnext.patches.dokos.v3_0.set_units_of_measure_in_venue_settings
-
-# below migration patches should always run last
-erpnext.patches.v14_0.migrate_gl_to_payment_ledger
+erpnext.patches.v14_0.update_subscription_details
+execute:frappe.delete_doc_if_exists("Report", "Tax Detail")
+erpnext.patches.v15_0.enable_all_leads
 erpnext.patches.v14_0.update_company_in_ldc
 erpnext.patches.v14_0.set_packed_qty_in_draft_delivery_notes
 execute:frappe.delete_doc('DocType', 'Cash Flow Mapping Template Details', ignore_missing=True)
@@ -362,3 +349,6 @@ erpnext.buying.doctype.supplier.patches.migrate_supplier_portal_users
 execute:frappe.defaults.clear_default("fiscal_year")
 erpnext.patches.v15_0.remove_exotel_integration
 erpnext.patches.v14_0.single_to_multi_dunning
+execute:frappe.db.set_single_value('Selling Settings', 'allow_negative_rates_for_items', 0)
+# below migration patch should always run last
+erpnext.patches.v14_0.migrate_gl_to_payment_ledger
