@@ -500,8 +500,11 @@ class TestTaxWithholdingCategory(unittest.TestCase):
 		pi3.submit()
 		self.assertEqual(pi3.taxes[0].tax_amount, 3500)
 
+		pi1.reload()
 		pi1.cancel()
+		pi2.reload()
 		pi2.cancel()
+		pi3.reload()
 		pi3.cancel()
 
 
