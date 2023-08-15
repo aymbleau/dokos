@@ -120,7 +120,7 @@ class Subscription(Document):
 			frappe.delete_doc("Subscription Event", event.name, force=True)
 
 	def validate_trial_period(self):
-		if self.trial_period_end and getdate(self.trial_period_end) <= nowdate():
+		if self.trial_period_end and getdate(self.trial_period_end) <= getdate(nowdate()):
 			frappe.throw(
 				_("Trial end date is in the past and cannot be changed. Please create a new subscription.")
 			)
