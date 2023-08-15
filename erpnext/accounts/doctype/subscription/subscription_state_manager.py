@@ -117,9 +117,6 @@ class SubscriptionPeriod:
 			pluck="document_name",
 		)
 
-		subscriptions = [self.subscription.name]
-
-		transaction_date = "posting_date" if doctype == "Sales Invoice" else "transaction_date"
 		fields = ["name", "docstatus", "status"]
 		if doctype == "Sales Invoice":
 			fields.append("outstanding_amount")
@@ -129,13 +126,19 @@ class SubscriptionPeriod:
 			fields.append("rounded_total")
 			fields.append("per_billed")
 
+		if not self.subscription.generate_invoice_at_period_start:
+			if previous_periods := self.get_previous_period():
+				self.start = previous_periods[0].get("period_start")
+				self.end = previous_periods[0].get("period_end")
+			else:
+				return []
+
 		documents = frappe.get_all(
 			doctype,
-			filters={"subscription": ("in", subscriptions), "docstatus": ["!=", 2]},
-			or_filters={transaction_date: ["between", [self.start, self.end]], "name": ["in", events]},
+			filters={"subscription": self.subscription.name, "docstatus": ["!=", 2]},
+			or_filters={"from_date": self.start, "to_date": self.end, "name": ["in", events]},
 			fields=fields,
 		)
-
 		return documents
 
 	def get_previous_period(self):
@@ -290,11 +293,8 @@ class SubscriptionStateManager:
 			"Sales Invoice"
 		)
 		current_sales_orders = SubscriptionPeriod(self.subscription).get_current_documents("Sales Order")
-		if (
-			(
-				self.subscription.generate_invoice_at_period_start
-				and getdate(nowdate()) >= getdate(self.subscription.current_invoice_start)
-			)
+		if self.subscription.generate_invoice_at_period_start and (
+			getdate(nowdate()) >= getdate(self.subscription.current_invoice_start)
 			or current_sales_orders
 			or current_sales_invoices
 		):

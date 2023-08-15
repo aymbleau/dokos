@@ -26,14 +26,20 @@ class SubscriptionTransactionBase:
 			start_date or self.subscription.current_invoice_start or self.subscription.start
 		)
 		self.end_date = end_date or self.subscription.current_invoice_end
+
 		previous_period = SubscriptionPeriod(
 			self.subscription, start=self.start_date, end=self.end_date
 		).get_previous_period()
+
 		self.previous_period = (
 			previous_period[0]
 			if previous_period
 			else frappe._dict(period_start=self.subscription.start, period_end=self.subscription.start)
 		)
+
+		if not self.subscription.generate_invoice_at_period_start and self.previous_period:
+			self.start_date = self.previous_period.period_start
+			self.end_date = self.previous_period.period_end
 
 	def set_subscription_invoicing_details(self, document):
 		document.company = self.subscription.company
@@ -213,39 +219,9 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 			if self.subscription.get(dimension):
 				invoice.update({dimension: self.subscription.get(dimension)})
 
-		# self.add_advances(invoice)
 		invoice.flags.ignore_mandatory = True
 		invoice.set_missing_values()
 		return invoice
-
-	def add_advances(self, invoice):
-		# TODO: Reimplement this function
-		# if self.subscription.payment_gateway:
-		# 	reference = None
-
-		# 	payment_entry = frappe.db.get_value(
-		# 		"Payment Entry",
-		# 		dict(reference_no=reference),
-		# 		["name", "remarks", "unallocated_amount"],
-		# 		as_dict=True,
-		# 	)
-		# 	if payment_entry:
-		# 		invoice.append(
-		# 			"advances",
-		# 			{
-		# 				"doctype": "Sales Invoice Advance",
-		# 				"reference_type": "Payment Entry",
-		# 				"reference_name": payment_entry.get("name"),
-		# 				"remarks": payment_entry.get("remarks"),
-		# 				"advance_amount": flt(payment_entry.get("unallocated_amount")),
-		# 				"allocated_amount": min(
-		# 					flt(invoice.outstanding_amount), flt(payment_entry.get("unallocated_amount"))
-		# 				),
-		# 			},
-		# 		)
-
-		# 		return invoice
-		pass
 
 	def get_simulation(self):
 		try:
@@ -269,7 +245,7 @@ class SubscriptionSalesOrderGenerator(SubscriptionTransactionBase):
 	def create_new_sales_order(self):
 		sales_order = frappe.new_doc("Sales Order")
 		sales_order.flags.ignore_permissions = True
-		sales_order.transaction_date = self.start_date
+		sales_order.transaction_date = nowdate()
 		sales_order.delivery_date = (
 			self.start_date if self.subscription.generate_invoice_at_period_start else self.end_date
 		)
@@ -386,7 +362,7 @@ class SubscriptionPaymentRequestGenerator:
 					"party_type": "Customer",
 					"party": self.subscription.customer,
 					"submit_doc": False,
-					"mute_email": self.subscription.mute_emails or self.subscription.email_template,
+					"mute_email": self.subscription.flags.mute_emails or self.subscription.email_template,
 					"currency": self.subscription.currency,
 					"email_template": self.subscription.email_template,
 					"print_format": self.subscription.print_format,

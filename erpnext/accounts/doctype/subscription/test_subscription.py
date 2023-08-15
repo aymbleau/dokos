@@ -29,23 +29,32 @@ class TestSubscription(FrappeTestCase):
 			item.append("recurrence_periods", {"recurrence_period": period})
 		item.save()
 
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Monthly EOP",
+				"billing_interval": "Month",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 0,
+			}
+		).insert(ignore_if_duplicate=True)
+
 	def tearDown(self) -> None:
 		frappe.flags.current_date = today()
 
 	def test_period_update_with_trial(self):
 		current_date = today()
 		frappe.flags.current_date = today()
-		subscription = frappe.new_doc("Subscription")
-		subscription.customer = "_Test Customer"
-		subscription.company = "_Test Company"
-		subscription.currency = "INR"
-		subscription.start = current_date
-		subscription.recurrence_period = "Daily"
-		subscription.trial_period_start = current_date
-		subscription.trial_period_end = add_days(current_date, 5)
-		subscription.generate_invoice_at_period_start = 1
-		subscription.append("plans", PLANS[0])
-		subscription.save()
+
+		subscription = create_subscription(
+			**{
+				"start": current_date,
+				"recurrence_period": "Daily",
+				"trial_period_start": current_date,
+				"trial_period_end": add_days(current_date, 5),
+				"generate_invoice_at_period_start": 1,
+			}
+		)
 		subscription.process()
 
 		for i in range(1, 10):
@@ -102,14 +111,10 @@ class TestSubscription(FrappeTestCase):
 	def test_period_update_without_trial(self):
 		current_date = today()
 		frappe.flags.current_date = today()
-		subscription = frappe.new_doc("Subscription")
-		subscription.customer = "_Test Customer"
-		subscription.company = "_Test Company"
-		subscription.currency = "INR"
-		subscription.start = current_date
-		subscription.recurrence_period = "Daily"
-		subscription.append("plans", PLANS[0])
-		subscription.save()
+
+		subscription = create_subscription(
+			**{"start": current_date, "recurrence_period": "Daily", "generate_invoice_at_period_start": 1}
+		)
 		subscription.process()
 
 		for i in range(1, 11):
@@ -146,16 +151,14 @@ class TestSubscription(FrappeTestCase):
 			self.assertEqual(subscription.status, "Payable")
 
 	def test_invoice_generation(self):
-		subscription = frappe.new_doc("Subscription")
-		subscription.customer = "_Test Customer"
-		subscription.company = "_Test Company"
-		subscription.currency = "INR"
-		subscription.start = today()
-		subscription.recurrence_period = "Daily"
-		subscription.generate_invoice_before_payment = 1
-		subscription.append("plans", PLANS[0])
-		subscription.plans[0].fixed_rate = 0.0
-		subscription.save()
+		subscription = create_subscription(
+			**{
+				"start": today(),
+				"recurrence_period": "Daily",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+			}
+		)
 		subscription.process()
 
 		for i in range(1, 5):
@@ -186,16 +189,14 @@ class TestSubscription(FrappeTestCase):
 			self.assertEqual(len(events), 1)
 
 	def test_sales_order_generation(self):
-		subscription = frappe.new_doc("Subscription")
-		subscription.customer = "_Test Customer"
-		subscription.company = "_Test Company"
-		subscription.currency = "INR"
-		subscription.start = today()
-		subscription.recurrence_period = "Monthly"
-		subscription.generate_invoice_before_payment = 0
-		subscription.append("plans", PLANS[0])
-		subscription.plans[0].fixed_rate = 50
-		subscription.insert()
+		subscription = create_subscription(
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+
 		self.assertEqual(subscription.status, "Pending")
 		subscription.process()
 		self.assertEqual(subscription.status, "Payable")
@@ -212,6 +213,7 @@ class TestSubscription(FrappeTestCase):
 		sales_order.company = "_Test Company"
 		sales_order.currency = "INR"
 		sales_order.recurrence_period = "Monthly"
+		sales_order.transaction_date = nowdate()
 		sales_order.delivery_date = add_days(nowdate(), 10)
 		sales_order.append(
 			"items",
@@ -229,16 +231,13 @@ class TestSubscription(FrappeTestCase):
 		self.assertTrue(sales_order.subscription)
 
 	def test_payment_on_sales_order(self):
-		subscription = frappe.new_doc("Subscription")
-		subscription.customer = "_Test Customer"
-		subscription.company = "_Test Company"
-		subscription.currency = "INR"
-		subscription.start = today()
-		subscription.recurrence_period = "Monthly"
-		subscription.generate_invoice_before_payment = 0
-		subscription.append("plans", PLANS[0])
-		subscription.plans[0].fixed_rate = 50
-		subscription.insert()
+		subscription = create_subscription(
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+			}
+		)
 		subscription.process()
 
 		def check_sales_documents_unicity():
@@ -273,3 +272,58 @@ class TestSubscription(FrappeTestCase):
 
 		so_status = frappe.db.get_value("Sales Order", dict(subscription=subscription.name), "status")
 		self.assertEqual(so_status, "Completed")
+
+	def test_end_of_period_invoicing(self):
+		"""
+		When invoicing occurs at the end of the period, the sales order should be generated at the beginning of the next period.
+		"""
+		subscription = create_subscription(**{"start": today(), "recurrence_period": "Monthly EOP"})
+		subscription.process()
+		from_date = subscription.current_invoice_start
+		to_date = subscription.current_invoice_end
+
+		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_orders), 0)
+
+		frappe.flags.current_date = add_days(subscription.current_invoice_end, 1)
+		subscription.process()
+
+		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_orders), 1)
+		sales_order = frappe.get_doc("Sales Order", sales_orders[0].name)
+		self.assertEqual(sales_order.transaction_date, frappe.flags.current_date)
+		self.assertEqual(sales_order.from_date, from_date)
+		self.assertEqual(sales_order.to_date, to_date)
+
+
+def create_subscription(*args, **kwargs):
+	subscription = frappe.new_doc("Subscription")
+	subscription.customer = "_Test Customer"
+	subscription.company = "_Test Company"
+	subscription.currency = "INR"
+
+	subscription.start = kwargs.get("start") or today()
+
+	subscription.trial_period_start = kwargs.get("trial_period_start")
+	subscription.trial_period_end = kwargs.get("trial_period_end")
+
+	subscription.recurrence_period = kwargs.get("recurrence_period") or "Monthly"
+
+	subscription.generate_invoice_before_payment = kwargs.get("generate_invoice_before_payment")
+	subscription.generate_invoice_at_period_start = kwargs.get("generate_invoice_at_period_start")
+
+	subscription.append(
+		"plans",
+		{
+			"item": "_Test Non Stock Item",
+			"qty": 1,
+			"uom": "Unit",
+			"fixed_rate": 150,
+			"description": "Test Item",
+			"price_determination": "Fixed rate",
+		},
+	)
+
+	subscription.insert()
+
+	return subscription
