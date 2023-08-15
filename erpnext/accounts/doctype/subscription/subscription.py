@@ -146,13 +146,13 @@ class Subscription(Document):
 		SubscriptionStateManager(self).set_status()
 
 		if self.status in BILLING_STATUS:
-			self.process_active_subscription()
+			self.process_order_and_payment()
 			SubscriptionStateManager(self).set_status()
 
 		self.set_customer_status()
 		automatic_booking_credit_allocation(self)
 
-	def process_active_subscription(self):
+	def process_order_and_payment(self):
 		try:
 			sales_order = self.generate_sales_order()
 			SubscriptionStateManager(self).set_status()

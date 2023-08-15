@@ -142,23 +142,8 @@ class SubscriptionTransactionBase:
 		return rules
 
 	def add_subscription_dates(self, document):
-		start_date = (
-			self.start_date
-			if self.subscription.generate_invoice_at_period_start
-			else self.previous_period.period_start
-		)
-		end_date = (
-			self.end_date
-			if self.subscription.generate_invoice_at_period_start
-			else self.previous_period.period_end
-		)
-
-		if document.doctype == "Sales Order":
-			start_date = self.start_date
-			end_date = self.end_date
-
-		document.from_date = start_date
-		document.to_date = end_date
+		document.from_date = self.start_date
+		document.to_date = self.end_date
 
 	def get_items_from_plans(self, plans, document):
 		prorata_factor = self.get_prorata_factor()
