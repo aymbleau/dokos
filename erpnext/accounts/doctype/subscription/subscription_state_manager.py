@@ -227,11 +227,9 @@ class SubscriptionStateManager:
 			)
 
 	def is_trial(self):
-		return (
-			getdate(self.subscription.trial_period_end) >= getdate(nowdate())
-			if self.subscription.trial_period_start
-			else False
-		)
+		return self.subscription.trial_period_end and getdate(
+			self.subscription.trial_period_end
+		) >= getdate(nowdate())
 
 	def is_cancelled(self):
 		return (

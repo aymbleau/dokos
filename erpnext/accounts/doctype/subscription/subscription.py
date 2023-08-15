@@ -90,7 +90,6 @@ class Subscription(Document):
 		terms_and_conditions: DF.Link | None
 		total: DF.Currency
 		trial_period_end: DF.Date | None
-		trial_period_start: DF.Date | None
 	# end: auto-generated types
 	def onload(self):
 		SubscriptionPlansManager(self).set_plans_rates()
@@ -121,12 +120,10 @@ class Subscription(Document):
 			frappe.delete_doc("Subscription Event", event.name, force=True)
 
 	def validate_trial_period(self):
-		if self.trial_period_start and self.trial_period_end:
-			if getdate(self.trial_period_end) < getdate(self.trial_period_start):
-				frappe.throw(_("Trial Period End Date Cannot be before Trial Period Start Date"))
-
-		elif self.trial_period_start and not self.trial_period_end:
-			frappe.throw(_("Both Trial Period Start Date and Trial Period End Date must be set"))
+		if self.trial_period_end and getdate(self.trial_period_end) <= nowdate():
+			frappe.throw(
+				_("Trial end date is in the past and cannot be changed. Please create a new subscription.")
+			)
 
 	def calculate_total(self):
 		self.total = SubscriptionPlansManager(self).get_plans_total()

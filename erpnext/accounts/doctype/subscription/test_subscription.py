@@ -50,7 +50,6 @@ class TestSubscription(FrappeTestCase):
 			**{
 				"start": current_date,
 				"recurrence_period": "Daily",
-				"trial_period_start": current_date,
 				"trial_period_end": add_days(current_date, 5),
 				"generate_invoice_at_period_start": 1,
 			}
@@ -60,7 +59,6 @@ class TestSubscription(FrappeTestCase):
 		for i in range(1, 10):
 			frappe.flags.current_date = add_days(nowdate(), 1)
 			subscription.process()
-			self.assertEqual(getdate(subscription.trial_period_start), getdate(current_date))
 			self.assertEqual(getdate(subscription.trial_period_end), getdate(add_days(current_date, 5)))
 
 			if i in range(1, 6):
@@ -89,7 +87,6 @@ class TestSubscription(FrappeTestCase):
 					invoicing_day = month_max_no_of_days - 1
 				current_invoice_end = subscription.current_invoice_end
 
-			self.assertEqual(subscription.trial_period_start, getdate(current_date))
 			self.assertEqual(subscription.trial_period_end, getdate(add_days(current_date, 5)))
 			if getdate(frappe.flags.current_date) <= subscription.trial_period_end:
 				self.assertEqual(subscription.current_invoice_start, None)
@@ -304,7 +301,6 @@ def create_subscription(*args, **kwargs):
 
 	subscription.start = kwargs.get("start") or today()
 
-	subscription.trial_period_start = kwargs.get("trial_period_start")
 	subscription.trial_period_end = kwargs.get("trial_period_end")
 
 	subscription.recurrence_period = kwargs.get("recurrence_period") or "Monthly"
