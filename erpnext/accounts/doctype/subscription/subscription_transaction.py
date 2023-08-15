@@ -12,7 +12,6 @@ from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 from erpnext.accounts.doctype.subscription.subscription_plans_manager import (
 	SubscriptionPlansManager,
 )
-from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
 from erpnext.controllers.accounts_controller import add_taxes_from_tax_template
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import (
 	get_terms_and_conditions,
@@ -27,19 +26,12 @@ class SubscriptionTransactionBase:
 		)
 		self.end_date = end_date or self.subscription.current_invoice_end
 
-		previous_period = SubscriptionPeriod(
-			self.subscription, start=self.start_date, end=self.end_date
-		).get_previous_period()
+		self.previous_period_start = self.subscription.get_state_value("previous_period_start")
+		self.previous_period_end = self.subscription.get_state_value("previous_period_end")
 
-		self.previous_period = (
-			previous_period[0]
-			if previous_period
-			else frappe._dict(period_start=self.subscription.start, period_end=self.subscription.start)
-		)
-
-		if not self.subscription.generate_invoice_at_period_start and self.previous_period:
-			self.start_date = self.previous_period.period_start
-			self.end_date = self.previous_period.period_end
+		if not self.subscription.generate_invoice_at_period_start and self.previous_period_start:
+			self.start_date = self.previous_period_start
+			self.end_date = self.previous_period_end
 
 	def set_subscription_invoicing_details(self, document):
 		document.company = self.subscription.company
@@ -227,7 +219,7 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 
 
 class SubscriptionSalesOrderGenerator(SubscriptionTransactionBase):
-	def create_new_sales_order(self):
+	def create_sales_order(self):
 		sales_order = frappe.new_doc("Sales Order")
 		sales_order.flags.ignore_permissions = True
 		sales_order.transaction_date = nowdate()
@@ -243,6 +235,8 @@ class SubscriptionSalesOrderGenerator(SubscriptionTransactionBase):
 		sales_order.set_missing_values()
 		sales_order.save()
 		sales_order.submit()
+
+		self.subscription.set_state("sales_order", sales_order.name)
 
 		return sales_order
 
@@ -274,7 +268,7 @@ class SubscriptionPaymentEntryGenerator(SubscriptionTransactionBase):
 		payment_entry.reference_date = (
 			self.start_date
 			if self.subscription.generate_invoice_at_period_start
-			else self.previous_period.period_end
+			else self.previous_period_end
 		)
 
 		payment_entry.payment_type = "Receive"
@@ -309,32 +303,28 @@ class SubscriptionPaymentEntryGenerator(SubscriptionTransactionBase):
 
 
 class SubscriptionPaymentRequestGenerator:
-	def __init__(self, subscription, order=None):
+	def __init__(self, subscription):
 		self.subscription = subscription
-		self.order = order
+		self.sales_order = self.subscription.get_state_value("sales_order")
+		self.sales_invoice = self.subscription.get_state_value("sales_invoice")
 
 	def make_payment_request(self):
-		if self.subscription.status == "Payable" and not self.payment_request_exists_for_order():
-			if flt(self.subscription.grand_total) > 0:
-				payment_request = self.create_payment_request(submit=True)
-				payment_request_document = frappe.get_doc("Payment Request", payment_request.get("name"))
+		if not self.sales_invoice and not self.sales_order:
+			return
 
-				if (
-					not frappe.conf.mute_payment_gateways
-					and float(payment_request.get("grand_total")) > 0
-					and payment_request_document.check_if_immediate_payment_is_autorized()
-				):
-					payment_request_document.run_method("process_payment_immediately")
+		if (
+			not self.subscription.get_state_value("payment_request")
+			and flt(self.subscription.grand_total) > 0
+		):
+			payment_request = self.create_payment_request(submit=True)
+			payment_request_document = frappe.get_doc("Payment Request", payment_request.get("name"))
 
-	def payment_request_exists_for_order(self):
-		return frappe.db.exists(
-			"Payment Request",
-			{
-				"reference_doctype": self.order.doctype,
-				"reference_name": self.order.name,
-				"docstatus": ("in", (1, 2)),
-			},
-		)
+			if (
+				not frappe.conf.mute_payment_gateways
+				and float(payment_request.get("grand_total")) > 0
+				and payment_request_document.check_if_immediate_payment_is_autorized()
+			):
+				payment_request_document.run_method("process_payment_immediately")
 
 	def create_payment_request(self, submit=False):
 		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
@@ -342,8 +332,8 @@ class SubscriptionPaymentRequestGenerator:
 		pr = frappe.get_doc(
 			make_payment_request(
 				**{
-					"dt": self.order.doctype,
-					"dn": self.order.name,
+					"dt": "Sales Invoice" if self.sales_invoice else "Sales Order",
+					"dn": self.sales_invoice if self.sales_invoice else self.sales_order,
 					"party_type": "Customer",
 					"party": self.subscription.customer,
 					"submit_doc": False,
@@ -359,6 +349,7 @@ class SubscriptionPaymentRequestGenerator:
 
 		if submit:
 			pr.insert(ignore_permissions=True)
+			self.subscription.set_state("payment_request", pr.name)
 			pr.submit()
 
 		return pr.as_dict()

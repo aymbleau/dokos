@@ -18,9 +18,6 @@ from erpnext.accounts.doctype.payment_entry.payment_entry import (
 	get_company_defaults,
 	get_payment_entry,
 )
-from erpnext.accounts.doctype.subscription_event.subscription_event import (
-	delete_linked_subscription_events,
-)
 from erpnext.accounts.party import get_party_account
 from erpnext.accounts.utils import get_account_currency
 from erpnext.e_commerce.shopping_cart.cart import get_shopping_cart_settings
@@ -115,12 +112,8 @@ class PaymentRequest(Document):
 		self.update_subscription_mode_of_payment()
 
 	def on_cancel(self):
-		delete_linked_subscription_events(self)
 		self.check_if_payment_entry_exists()
 		self.set_as_cancelled()
-
-	def on_trash(self):
-		delete_linked_subscription_events(self)
 
 	def make_invoice(self):
 		if self.reference_doctype == "Sales Order":

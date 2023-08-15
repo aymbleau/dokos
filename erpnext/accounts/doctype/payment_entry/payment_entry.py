@@ -18,9 +18,6 @@ from erpnext.accounts.doctype.invoice_discounting.invoice_discounting import (
 	get_party_account_based_on_invoice_discounting,
 )
 from erpnext.accounts.doctype.journal_entry.journal_entry import get_default_bank_cash_account
-from erpnext.accounts.doctype.subscription_event.subscription_event import (
-	delete_linked_subscription_events,
-)
 from erpnext.accounts.doctype.tax_withholding_category.tax_withholding_category import (
 	get_party_tax_withholding_details,
 )
@@ -93,9 +90,6 @@ class PaymentEntry(AccountsController):
 		self.update_unreconciled_amount()
 		self.set_status()
 
-	def on_update(self):
-		self.add_subscription_event()
-
 	def on_submit(self):
 		if self.difference_amount:
 			frappe.throw(_("Difference Amount must be zero"))
@@ -118,16 +112,12 @@ class PaymentEntry(AccountsController):
 			"Repost Accounting Ledger Items",
 		)
 		super(PaymentEntry, self).on_cancel()
-		delete_linked_subscription_events(self)  # @dokos
 		self.make_gl_entries(cancel=1)
 		self.update_outstanding_amounts()
 		self.update_advance_paid()
 		self.delink_advance_entry_references()
 		self.update_payment_schedule(cancel=1)
 		self.set_status(update=True)
-
-	def on_trash(self):
-		delete_linked_subscription_events(self)  # @dokos
 
 	def update_outstanding_amounts(self):
 		self.set_missing_ref_details(force=True)

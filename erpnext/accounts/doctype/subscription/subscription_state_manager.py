@@ -15,16 +15,18 @@ class SubscriptionPeriod:
 	def validate(self):
 		current_invoice_start = self.get_current_invoice_start()
 		if self.subscription.current_invoice_start != current_invoice_start:
+			self.subscription.set_state("previous_period_start", self.subscription.current_invoice_start)
 			self.subscription.current_invoice_start = current_invoice_start
 			self.subscription.db_set("current_invoice_start", current_invoice_start, update_modified=False)
 
 		current_invoice_end = self.get_current_invoice_end()
 		if self.subscription.current_invoice_end != current_invoice_end:
+			self.subscription.set_state("previous_period_end", self.subscription.current_invoice_end)
 			self.subscription.current_invoice_end = current_invoice_end
 			self.subscription.db_set("current_invoice_end", current_invoice_end, update_modified=False)
 
 			if not self.subscription.is_new():
-				self.subscription.add_subscription_event("New period")
+				self.subscription.set_new_period_state()
 
 	def get_current_invoice_start(self):
 		if SubscriptionStateManager(self.subscription).is_trial() or (
@@ -104,43 +106,6 @@ class SubscriptionPeriod:
 			self.subscription.current_invoice_start, self.subscription.invoicing_day
 		)
 
-	def get_current_documents(self, doctype):
-		events = frappe.get_all(
-			"Subscription Event",
-			filters={
-				"subscription": self.subscription.name,
-				"document_type": doctype,
-				"period_start": self.start,
-				"period_end": self.end,
-				"event_type": f"{doctype.capitalize()} created",
-			},
-			pluck="document_name",
-		)
-
-		fields = ["name", "docstatus", "status"]
-		if doctype == "Sales Invoice":
-			fields.append("outstanding_amount")
-		if doctype == "Sales Order":
-			fields.append("advance_paid")
-			fields.append("grand_total")
-			fields.append("rounded_total")
-			fields.append("per_billed")
-
-		if not self.subscription.generate_invoice_at_period_start:
-			if previous_periods := self.get_previous_period():
-				self.start = previous_periods[0].get("period_start")
-				self.end = previous_periods[0].get("period_end")
-			else:
-				return []
-
-		documents = frappe.get_all(
-			doctype,
-			filters={"subscription": self.subscription.name, "docstatus": ["!=", 2]},
-			or_filters={"from_date": self.start, "to_date": self.end, "name": ["in", events]},
-			fields=fields,
-		)
-		return documents
-
 	def get_previous_period(self):
 		if self.start:
 			return frappe.get_all(
@@ -182,7 +147,7 @@ class SubscriptionPeriod:
 		elif not (self.subscription.generate_invoice_at_period_start):
 			return add_days(self.subscription.current_invoice_end, 1)
 		elif self.subscription.current_invoice_start:
-			if self.get_current_documents("Sales Invoice"):
+			if self.subscription.get_state_value("current_sales_invoice"):
 				return add_days(self.subscription.current_invoice_end, 1)
 			else:
 				return self.subscription.current_invoice_start
@@ -191,6 +156,20 @@ class SubscriptionPeriod:
 class SubscriptionStateManager:
 	def __init__(self, subscription=None):
 		self.subscription = subscription
+
+		self.subscription_state = self.subscription.get_state()
+
+		self.sales_order = (
+			frappe.get_cached_doc("Sales Order", self.subscription_state.get("sales_order"))
+			if self.subscription_state.get("sales_order")
+			else None
+		)
+
+		self.sales_invoice = (
+			frappe.get_cached_doc("Sales Invoice", self.subscription_state.get("sales_invoice"))
+			if self.subscription_state.get("sales_invoice")
+			else None
+		)
 
 	def set_status(self):
 		status = "Active"
@@ -219,12 +198,9 @@ class SubscriptionStateManager:
 				status = "Paid"
 
 		if status != self.subscription.status:
-			previous_status = self.subscription.status
+			self.subscription.set_state("previous_status", self.subscription.status)
 			self.subscription.db_set("status", status)
 			self.subscription.reload()
-			self.subscription.add_subscription_event(
-				"Status updated", **{"previous_status": previous_status, "new_status": status}
-			)
 
 	def is_trial(self):
 		return self.subscription.trial_period_end and getdate(
@@ -243,35 +219,14 @@ class SubscriptionStateManager:
 			self.subscription.cancellation_date
 		) < getdate(nowdate()):
 			return False
-		elif self.subscription.generate_invoice_at_period_start and getdate(nowdate()) >= getdate(
-			self.subscription.current_invoice_start
-		):
-			return not (SubscriptionPeriod(self.subscription).get_current_documents("Sales Invoice"))
-		else:
-			previous_period = SubscriptionPeriod(self.subscription).get_previous_period()
-			return (
-				not (
-					SubscriptionPeriod(
-						self.subscription, start=previous_period[0].period_start, end=previous_period[0].period_end
-					).get_current_documents("Sales Invoice")
-				)
-				if previous_period
-				else False
-			)
+
+		return not self.subscription_state.sales_order
 
 	def is_draft(self):
-		current_sales_invoices = []
-		if self.subscription.generate_invoice_at_period_start:
-			current_sales_invoices = SubscriptionPeriod(self.subscription).get_current_documents(
-				"Sales Invoice"
-			)
-		else:
-			previous_period = SubscriptionPeriod(self.subscription).get_previous_period()
-			if previous_period:
-				current_sales_invoices = SubscriptionPeriod(
-					self.subscription, start=previous_period[0].period_start, end=previous_period[0].period_end
-				).get_current_documents("Sales Invoice")
-		return bool([x for x in current_sales_invoices if x.docstatus == 0])
+		if self.sales_invoice:
+			return self.sales_invoice.docstatus == 0
+		elif self.sales_order:
+			return self.sales_order.docstatus == 0
 
 	def is_payable(self):
 		"""
@@ -284,67 +239,19 @@ class SubscriptionStateManager:
 		- It is linked to an unpaid sales order for the previous period
 		- It is linked to an unpaid sales invoice for the previous period
 		"""
-		if self.is_cancelled():
+		if self.is_cancelled() or (not self.sales_order and not self.sales_invoice):
 			return False
 
-		current_sales_invoices = SubscriptionPeriod(self.subscription).get_current_documents(
-			"Sales Invoice"
-		)
-		current_sales_orders = SubscriptionPeriod(self.subscription).get_current_documents("Sales Order")
-		if self.subscription.generate_invoice_at_period_start and (
-			getdate(nowdate()) >= getdate(self.subscription.current_invoice_start)
-			or current_sales_orders
-			or current_sales_invoices
-		):
-			current_payment_requests = frappe.get_all(
-				"Subscription Event",
-				filters={
-					"event_type": "Payment request created",
-					"period_start": self.subscription.current_invoice_start,
-					"period_end": self.subscription.current_invoice_end,
-					"subscription": self.subscription.name,
-				},
-			)
-		else:
-			current_sales_invoices, current_sales_orders, current_payment_requests = [], [], []
-			previous_period = SubscriptionPeriod(self.subscription).get_previous_period()
-			if previous_period:
-				current_sales_invoices = SubscriptionPeriod(
-					self.subscription, start=previous_period[0].period_start, end=previous_period[0].period_end
-				).get_current_documents("Sales Invoice")
-
-				current_sales_orders = SubscriptionPeriod(
-					self.subscription, start=previous_period[0].period_start, end=previous_period[0].period_end
-				).get_current_documents("Sales Order")
-
-				current_payment_requests = frappe.get_all(
-					"Subscription Event",
-					filters={
-						"event_type": "Payment request created",
-						"period_start": previous_period[0].period_start,
-						"period_end": previous_period[0].period_end,
-						"subscription": self.subscription.name,
-					},
-				)
-
-		if (
-			(
-				current_sales_orders
-				and sum(
-					flt(x.rounded_total or x.grand_total) - flt(x.advance_paid)
-					for x in current_sales_orders
-					if flt(x.per_billed) < 100.0
-				)
+		if flt(self.sales_order.per_billed) < 100.0:
+			if (
+				flt(self.sales_order.rounded_total or self.sales_order.grand_total)
+				- flt(self.sales_order.advance_paid)
 				> 0.0
-			)
-			or (
-				current_sales_invoices and sum(flt(x.outstanding_amount) for x in current_sales_invoices) > 0.0
-			)
-		) and not current_payment_requests:
+			):
+				return True
+		elif flt(self.sales_invoice.outstanding_amount) > 0.0:
 			return True
 
-		return False
-
 	def is_paid(self):
-		if SubscriptionPeriod(self.subscription).get_current_documents("Sales Invoice"):
+		if flt(self.sales_invoice.outstanding_amount) <= 0.0:
 			return True

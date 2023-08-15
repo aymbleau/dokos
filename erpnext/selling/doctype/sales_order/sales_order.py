@@ -20,9 +20,6 @@ from erpnext.accounts.doctype.sales_invoice.sales_invoice import (
 	update_linked_doc,
 	validate_inter_company_party,
 )
-from erpnext.accounts.doctype.subscription_event.subscription_event import (
-	delete_linked_subscription_events,
-)
 from erpnext.accounts.party import get_party_account
 from erpnext.controllers.selling_controller import SellingController
 from erpnext.manufacturing.doctype.blanket_order.blanket_order import (
@@ -312,8 +309,6 @@ class SalesOrder(SellingController):
 
 			update_coupon_code_count(self.coupon_code, "cancelled")
 
-		delete_linked_subscription_events(self)
-
 	def update_project(self):
 		if (
 			frappe.db.get_single_value("Selling Settings", "sales_update_frequency") != "Each Transaction"
@@ -390,9 +385,6 @@ class SalesOrder(SellingController):
 
 		for item_code, warehouse in item_wh_list:
 			update_bin_qty(item_code, warehouse, {"reserved_qty": get_reserved_qty(item_code, warehouse)})
-
-	def on_update(self):
-		self.add_subscription_event()
 
 	def set_total_advance_paid(self):
 		super(SalesOrder, self).set_total_advance_paid()

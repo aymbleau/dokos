@@ -192,36 +192,6 @@ class TransactionBase(StatusUpdater):
 		if len(child_table_values) > 1:
 			self.set(default_field, None)
 
-	def add_subscription_event(self):
-		if getattr(self, "subscription", None) and self.doctype in (
-			"Sales Order",
-			"Sales Invoice",
-			"Payment Entry",
-		):
-			subscription = frappe.get_doc("Subscription", self.subscription)
-			existing_event = frappe.db.get_value(
-				"Subscription Event",
-				{"subscription": subscription.name, "document_type": self.doctype, "document_name": self.name},
-			)
-			start = (
-				getattr(self, "from_date", None) or subscription.current_invoice_start or subscription.start
-			)
-			end = getattr(self, "to_date", None) or subscription.current_invoice_end
-
-			if existing_event:
-				for key, value in (("period_start", start), ("period_end", end)):
-					frappe.db.set_value("Subscription Event", existing_event, key, value)
-			else:
-				subscription.add_subscription_event(
-					f"{self.doctype.capitalize()} created",
-					**{
-						"document_type": self.doctype,
-						"document_name": self.name,
-						"period_start": start,
-						"period_end": end,
-					},
-				)
-
 	def render_remarks(self):
 		self.db_set(
 			"remarks", frappe.render_template(self.remarks, {"doc": self}), update_modified=False

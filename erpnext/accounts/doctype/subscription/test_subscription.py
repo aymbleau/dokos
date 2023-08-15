@@ -68,7 +68,7 @@ class TestSubscription(FrappeTestCase):
 			else:
 				self.assertEqual(subscription.current_invoice_start, getdate(add_days(current_date, i)))
 				self.assertEqual(subscription.current_invoice_end, getdate(add_days(current_date, i)))
-				self.assertEqual(subscription.status, "Payable")
+				self.assertEqual(subscription.status, "Billable")
 
 		subscription.recurrence_period = "Monthly"
 		subscription.save()
@@ -100,10 +100,10 @@ class TestSubscription(FrappeTestCase):
 					subscription.current_invoice_end,
 					add_days(add_months(subscription.current_invoice_start, 1), -1),
 				)
-				self.assertEqual(subscription.status, "Payable")
+				self.assertEqual(subscription.status, "Billable")
 			else:
 				self.assertEqual(subscription.current_invoice_start.day, invoicing_day + 1)
-				self.assertEqual(subscription.status, "Payable")
+				self.assertEqual(subscription.status, "Billable")
 
 	def test_period_update_without_trial(self):
 		current_date = today()
@@ -119,7 +119,7 @@ class TestSubscription(FrappeTestCase):
 			subscription.process()
 			self.assertEqual(subscription.current_invoice_start, getdate(add_days(current_date, i)))
 			self.assertEqual(subscription.current_invoice_end, getdate(add_days(current_date, i)))
-			self.assertEqual(subscription.status, "Payable")
+			self.assertEqual(subscription.status, "Billable")
 
 		subscription.recurrence_period = "Monthly"
 		subscription.save()
@@ -145,7 +145,7 @@ class TestSubscription(FrappeTestCase):
 				self.assertEqual(subscription.current_invoice_end, add_days(add_months(expected_start, 1), -1))
 			elif getdate(frappe.flags.current_date) < add_months(expected_start, 2):
 				self.assertEqual(subscription.current_invoice_start.day, invoicing_day + 1)
-			self.assertEqual(subscription.status, "Payable")
+			self.assertEqual(subscription.status, "Billable")
 
 	def test_invoice_generation(self):
 		subscription = create_subscription(
@@ -171,19 +171,7 @@ class TestSubscription(FrappeTestCase):
 				},
 			)
 
-			events = frappe.get_all(
-				"Subscription Event",
-				filters={
-					"period_start": add_days(subscription.current_invoice_start, -1),
-					"period_end": add_days(subscription.current_invoice_end, -1),
-					"subscription": subscription.name,
-					"event_type": "Sales invoice created",
-				},
-				fields=["event_type", "document_name"],
-			)
-
 			self.assertEqual(len(invoices), 1)
-			self.assertEqual(len(events), 1)
 
 	def test_sales_order_generation(self):
 		subscription = create_subscription(
@@ -196,7 +184,7 @@ class TestSubscription(FrappeTestCase):
 
 		self.assertEqual(subscription.status, "Pending")
 		subscription.process()
-		self.assertEqual(subscription.status, "Payable")
+		self.assertEqual(subscription.status, "Billable")
 
 		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
 		self.assertEqual(len(sales_orders), 1)

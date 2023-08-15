@@ -367,6 +367,7 @@ execute:frappe.delete_doc_if_exists("DocType", "Subscription Gateway Plans")
 execute:frappe.delete_doc_if_exists("DocType", "Subscription Template")
 execute:frappe.delete_doc_if_exists("DocType", "Portal Payment Gateways Template")
 execute:frappe.delete_doc_if_exists("DocType", "Portal Payment Gateways")
+execute:frappe.delete_doc_if_exists("DocType", "Subscription Event")
 
 # below migration patch should always run last
 erpnext.patches.v14_0.migrate_gl_to_payment_ledger
