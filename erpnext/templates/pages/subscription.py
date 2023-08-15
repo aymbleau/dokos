@@ -3,12 +3,10 @@
 
 import frappe
 from frappe import _
-from frappe.utils import cint, get_url, nowdate, sbool
+from frappe.utils import cint
 
 from erpnext.accounts.doctype.payment_request.payment_request import get_payment_link
-from erpnext.accounts.doctype.subscription_template.subscription_template import make_subscription
-from erpnext.controllers.website_list_for_contact import get_customers_suppliers
-from erpnext.e_commerce.shopping_cart.cart import get_party, get_shopping_cart_settings
+from erpnext.e_commerce.shopping_cart.cart import get_shopping_cart_settings
 
 
 def get_context(context):
@@ -113,45 +111,6 @@ def remove_subscription_line(subscription, line):
 	subscription = frappe.get_doc("Subscription", subscription)
 	subscription.remove_plan(line)
 	return subscription.save(ignore_permissions=True)
-
-
-@frappe.whitelist()
-def new_subscription(template, process=False):
-	process = sbool(process)
-
-	customer = None
-	customers, suppliers = get_customers_suppliers("Integration References", frappe.session.user)
-	customer = customers[0] if customers else get_party().name
-
-	company = get_shopping_cart_settings().company
-
-	subscription = make_subscription(
-		template=template,
-		company=company,
-		customer=customer,
-		start_date=nowdate(),
-		ignore_permissions=True,
-	)
-
-	if process:
-		frappe.flags.mute_messages = True
-		subscription.process()
-		frappe.flags.mute_messages = False
-
-	payment_key = frappe.db.get_value(
-		"Payment Request",
-		{
-			"reference_doctype": "Subscription",
-			"reference_name": subscription.name,
-			"status": "Initiated",
-		},
-		"payment_key",
-	)
-
-	return {
-		"subscription": subscription,
-		"payment_link": get_url("/payments?link={0}".format(payment_key)) if payment_key else None,
-	}
 
 
 @frappe.whitelist()

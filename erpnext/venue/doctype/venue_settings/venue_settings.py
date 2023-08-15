@@ -343,7 +343,6 @@ def create_role_profile_fields():
 	for dt, insert_after in {
 		"Customer": "customer_primary_contact",
 		"Subscription": "contact_person",
-		"Subscription Template": "portal_description",
 	}.items():
 		df = dict(
 			doctype=dt,

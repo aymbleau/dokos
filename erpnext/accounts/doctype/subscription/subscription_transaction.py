@@ -366,10 +366,6 @@ class SubscriptionPaymentRequestGenerator:
 				).payment_gateways
 			]
 
-		elif self.subscription.subscription_template:
-			template = frappe.get_doc("Subscription Template", self.subscription.subscription_template)
-			gateways = [{"payment_gateway": x.payment_gateway} for x in template.payment_gateways]
-
 		if not gateways:
 			gateways = [
 				{"payment_gateway": x.name} for x in frappe.get_all("Payment Gateway", filters={"disabled": 0})

@@ -585,16 +585,6 @@ class SalesOrder(SellingController):
 
 	def set_skip_delivery_note(self):
 		if self.order_type == "Shopping Cart" and not self.skip_delivery_note:
-			for d in self.get("items"):
-				if not d.get("item_booking") and not frappe.get_cached_value(
-					"Item", d.item_code, "enable_item_booking"
-				):
-					template = frappe.get_cached_value("Item", d.item_code, "subscription_template")
-					if not template or not frappe.get_cached_value(
-						"Subscription Template", template, "skip_delivery_note"
-					):
-						return
-
 			self.skip_delivery_note = 1
 
 	def has_unreserved_stock(self) -> bool:

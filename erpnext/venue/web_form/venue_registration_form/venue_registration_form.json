@@ -127,19 +127,6 @@
   },
   {
    "allow_read_on_all_link_options": 0,
-   "fieldname": "subscription_template",
-   "fieldtype": "Link",
-   "hidden": 1,
-   "label": "Subscription Template",
-   "max_length": 0,
-   "max_value": 0,
-   "options": "Subscription Template",
-   "read_only": 0,
-   "reqd": 0,
-   "show_in_filter": 0
-  },
-  {
-   "allow_read_on_all_link_options": 0,
    "fieldname": "subscription_templates",
    "fieldtype": "HTML",
    "hidden": 0,

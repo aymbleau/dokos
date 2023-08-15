@@ -17,6 +17,15 @@ frappe.ui.form.on('Website Item', {
 				query: "erpnext.e_commerce.doctype.website_item.website_item.get_booking_uoms",
 			};
 		});
+
+		frm.set_query("enabled_recurrence_periods", () => {
+			return {
+				query: "erpnext.e_commerce.doctype.website_item.website_item.get_recurring_uoms",
+				filters: {
+					"item": frm.doc.item_code
+				}
+			}
+		})
 	},
 
 	refresh: (frm) => {

@@ -42,7 +42,10 @@ def get_product_info_for_website(item_code, skip_quotation_creation=False, enabl
 	)
 
 	item_info = frappe.db.get_value(
-		"Item", item_code, ("stock_uom", "sales_uom", "enable_item_booking"), as_dict=True
+		"Item",
+		item_code,
+		("stock_uom", "sales_uom", "enable_item_booking", "is_recurring_item"),
+		as_dict=True,
 	)
 
 	price = {}
@@ -97,6 +100,25 @@ def get_product_info_for_website(item_code, skip_quotation_creation=False, enabl
 		"price_per_uom": price_per_uom,
 		"credits_per_uom": credits_per_uom,
 	}
+
+	if item_info.is_recurring_item:
+		website_item = frappe.get_cached_doc("Website Item", {"item_code": item_code})
+		product_info["price_per_recurrence"] = {}
+		for recurrence in website_item.enabled_recurrence_periods:
+			recurrence_data = frappe.get_cached_value(
+				"Recurrence Period",
+				recurrence.recurrence_period,
+				["billing_interval", "billing_interval_count"],
+				as_dict=True,
+			)
+			product_info["price_per_recurrence"][recurrence.recurrence_period] = get_price(
+				item_code,
+				selling_price_list,
+				cart_settings.default_customer_group,
+				cart_settings.company,
+				uom=recurrence_data.billing_interval,
+				qty=recurrence_data.billing_interval_count,
+			)
 
 	if stock_status:
 		if stock_status.on_backorder:

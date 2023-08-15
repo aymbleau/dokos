@@ -493,3 +493,20 @@ def get_booking_uoms(*args):
 		[uom]
 		for uom in frappe.get_all("UOM Conversion Factor", filters={"to_uom": minute}, pluck="from_uom")
 	]
+
+
+@frappe.whitelist()
+def get_recurring_uoms(doctype, txt, searchfield, start, page_len, filters):
+	item_recurrence_periods = frappe.qb.DocType("Item Recurrence Periods")
+	parsed_filters = frappe.parse_json(filters)
+
+	if not (item_code := parsed_filters.get("item")):
+		return []
+
+	billing_intervals = (
+		frappe.qb.from_(item_recurrence_periods)
+		.where(item_recurrence_periods.parent == item_code)
+		.select(item_recurrence_periods.recurrence_period)
+	).run(as_list=True)
+
+	return billing_intervals

@@ -171,12 +171,6 @@
    "label": "Subscription"
   },
   {
-   "fieldname": "subscription_template",
-   "fieldtype": "Link",
-   "label": "Subscription Template",
-   "options": "Subscription Template"
-  },
-  {
    "fieldname": "subscription_templates",
    "fieldtype": "Small Text",
    "hidden": 1,
