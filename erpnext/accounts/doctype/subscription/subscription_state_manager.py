@@ -220,13 +220,20 @@ class SubscriptionStateManager:
 		) < getdate(nowdate()):
 			return False
 
-		return not self.subscription_state.sales_order
+		if self.subscription_state.sales_order:
+			return False
+
+		if self.subscription.generate_invoice_at_period_start:
+			return True
+
+		elif self.subscription_state.previous_period_end and getdate(nowdate()) >= getdate(
+			self.subscription_state.previous_period_end
+		):
+			return True
 
 	def is_draft(self):
 		if self.sales_invoice:
 			return self.sales_invoice.docstatus == 0
-		elif self.sales_order:
-			return self.sales_order.docstatus == 0
 
 	def is_payable(self):
 		"""
@@ -249,9 +256,16 @@ class SubscriptionStateManager:
 				> 0.0
 			):
 				return True
-		elif flt(self.sales_invoice.outstanding_amount) > 0.0:
+		elif self.sales_invoice and flt(self.sales_invoice.outstanding_amount) > 0.0:
 			return True
 
 	def is_paid(self):
-		if flt(self.sales_invoice.outstanding_amount) <= 0.0:
+		if not self.sales_order and not self.sales_invoice:
+			return
+
+		if (
+			flt(self.sales_order.rounded_total or self.sales_order.grand_total)
+			- flt(self.sales_order.advance_paid)
+			== 0.0
+		) or (self.sales_invoice and flt(self.sales_invoice.outstanding_amount) <= 0.0):
 			return True

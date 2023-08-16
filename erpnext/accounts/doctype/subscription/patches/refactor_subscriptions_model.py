@@ -9,6 +9,9 @@ from erpnext.setup.setup_wizard.operations.install_fixtures import create_recurr
 def execute():
 	"""Migrates existing subscriptions and items to the new model"""
 
+	if not frappe.db.has_table("Subscription Template"):
+		return
+
 	frappe.reload_doc("selling", "doctype", "Recurrence Period")
 
 	for dt in ["Subscription Template", "Subscription"]:

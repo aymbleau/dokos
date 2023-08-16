@@ -13,6 +13,7 @@ from erpnext.accounts.doctype.subscription.subscription_plans_manager import (
 	SubscriptionPlansManager,
 )
 from erpnext.controllers.accounts_controller import add_taxes_from_tax_template
+from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import (
 	get_terms_and_conditions,
 )
@@ -181,8 +182,6 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 			invoice = self.set_subscription_invoicing_details(invoice)
 
 		else:
-			from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
-
 			invoice = make_sales_invoice(sales_order.name, ignore_permissions=True)
 			self.add_subscription_dates(invoice)
 

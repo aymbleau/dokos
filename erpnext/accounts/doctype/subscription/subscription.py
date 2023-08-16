@@ -179,6 +179,9 @@ class Subscription(Document):
 		return frappe.get_doc("Sales Order", sales_order)
 
 	def generate_invoice(self, sales_order):
+		if sales_invoice := self.get_state_value("sales_invoice"):
+			return sales_invoice
+
 		try:
 			invoice = SubscriptionInvoiceGenerator(self).create_invoice(sales_order)
 			self.set_state("sales_invoice", invoice.name)
@@ -186,7 +189,7 @@ class Subscription(Document):
 			invoice.submit()
 			return invoice
 		except Exception as e:
-			self.set_state("previous_status", self.status, commit=True)
+			self.set_state("previous_status", self.status)
 			self.db_set("status", "Billing failed")
 			self.reload()
 			frappe.throw(_("Invoicing error for subscription {0}: {1}").format(self.name, e))
@@ -282,7 +285,7 @@ class Subscription(Document):
 		) != self.recurrence_period and self.current_invoice_end:
 			self.invoicing_day = add_days(getdate(self.current_invoice_end), 1).day
 
-	def set_state(self, key=None, value=None, commit=False):
+	def set_state(self, key=None, value=None):
 		"""
 		State values:
 		{
@@ -297,16 +300,15 @@ class Subscription(Document):
 		if not self.subscription_state:
 			self.subscription_state = "{}"
 
-		if key and value:
+		if key:
 			state = frappe.parse_json(self.subscription_state)
 			state[key] = value
 			self.subscription_state = frappe.as_json(state)
 
-		if commit:
-			self.db_set("subscription_state", self.subscription_state)
+		self.db_set("subscription_state", self.subscription_state)
 
 	def get_state_value(self, key):
-		state = frappe.parse_json(self.subscription_state or "{}")
+		state = self.get_state()
 		return state.get(key)
 
 	def get_state(self):
@@ -314,7 +316,7 @@ class Subscription(Document):
 
 	def set_new_period_state(self):
 		for key in ["sales_order", "sales_invoice", "payment_request"]:
-			self.set_state(key, "", commit=True)
+			self.set_state(key, "")
 
 
 def update_grand_total():
