@@ -1065,7 +1065,7 @@ class AccountsController(TransactionBase):
 							)
 							frappe.msgprint(
 								_("Exchange Gain/Loss amount has been booked through {0}").format(
-									get_link_to_form("Journal Entry", je)
+									get_link_to_form("Journal Entry", je, _("Journal Entry"))
 								)
 							)
 
