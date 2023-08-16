@@ -252,7 +252,7 @@ class StatusUpdater(Document):
 							).format(
 								frappe.bold(d.item_code),
 								frappe.bold(_("`Allow Negative rates for Items`")),
-								get_link_to_form("Selling Settings", "Selling Settings"),
+								get_link_to_form("Selling Settings", "Selling Settings", _("Selling Settings")),
 							),
 						)
 

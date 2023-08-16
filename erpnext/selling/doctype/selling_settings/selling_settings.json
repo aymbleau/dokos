@@ -31,6 +31,7 @@
   "allow_against_multiple_purchase_orders",
   "allow_sales_order_creation_for_expired_quotation",
   "dont_reserve_sales_order_qty_on_sales_return",
+  "create_tasks_from_sales_order",
   "hide_tax_id",
   "enable_discount_accounting"
  ],
@@ -169,6 +170,12 @@
    "fieldname": "editable_bundle_item_rates",
    "fieldtype": "Check",
    "label": "Calculate Product Bundle Price based on Child Items' Rates"
+},
+{
+ "default": "1",
+ "fieldname": "create_tasks_from_sales_order",
+ "fieldtype": "Check",
+ "label": "Create a new task for each item line in a sales order"
   },
   {
    "default": "0",
