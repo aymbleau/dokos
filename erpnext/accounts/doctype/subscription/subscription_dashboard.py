@@ -10,6 +10,5 @@ def get_data():
 		"transactions": [
 			{"label": _("Sales"), "items": ["Sales Order", "Sales Invoice"]},
 			{"label": _("Payments"), "items": ["Payment Request", "Payment Entry"]},
-			{"label": _("Events"), "items": ["Subscription Event"]},
 		],
 	}

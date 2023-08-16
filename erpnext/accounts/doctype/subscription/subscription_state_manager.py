@@ -106,29 +106,6 @@ class SubscriptionPeriod:
 			self.subscription.current_invoice_start, self.subscription.invoicing_day
 		)
 
-	def get_previous_period(self):
-		if self.start:
-			return frappe.get_all(
-				"Subscription Event",
-				filters={
-					"subscription": self.subscription.name,
-					"period_end": getdate(add_days(self.start, -1)),
-					"event_type": "New period",
-				},
-				fields=["period_start", "period_end"],
-			)
-		else:
-			return frappe.get_all(
-				"Subscription Event",
-				filters={
-					"subscription": self.subscription.name,
-					"period_end": ["<=", getdate(self.subscription.cancellation_date)],
-					"event_type": "New period",
-				},
-				fields=["period_start", "period_end"],
-				order_by="period_end DESC",
-			)
-
 	def get_next_invoice_date(self):
 		if (
 			self.subscription.generate_invoice_at_period_start

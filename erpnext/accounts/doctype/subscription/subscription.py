@@ -108,18 +108,6 @@ class Subscription(Document):
 	def on_update(self):
 		self.set_customer_status()
 
-	def on_trash(self):
-		events = frappe.get_all(
-			"Subscription Event", filters={"subscription": self.name}, fields=["name", "docstatus"]
-		)
-		for event in events:
-			if event.docstatus == 1:
-				e = frappe.get_doc("Subscription Event", event.name)
-				e.flags.ignore_permissions = True
-				e.cancel()
-
-			frappe.delete_doc("Subscription Event", event.name, force=True)
-
 	def validate_trial_period(self):
 		if (
 			self.trial_period_end
