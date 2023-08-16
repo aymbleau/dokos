@@ -10,7 +10,6 @@
  "field_order": [
   "company",
   "column_break_vpup",
-  "delete_cancelled_entries",
   "section_break_metl",
   "vouchers",
   "amended_from"
@@ -44,18 +43,12 @@
   {
    "fieldname": "section_break_metl",
    "fieldtype": "Section Break"
-  },
-  {
-   "default": "0",
-   "fieldname": "delete_cancelled_entries",
-   "fieldtype": "Check",
-   "label": "Delete Cancelled Ledger Entries"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-07-27 15:47:58.975034",
+ "modified": "2023-08-16 15:47:58.975034",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Repost Accounting Ledger",

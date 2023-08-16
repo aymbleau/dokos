@@ -4,7 +4,7 @@
 import frappe
 from frappe import qb
 from frappe.query_builder.functions import Sum
-from frappe.tests.utils import FrappeTestCase, change_settings
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate, today
 
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
@@ -42,7 +42,7 @@ class TestRepostAccountingLedger(AccountsTestMixin, FrappeTestCase):
 				payment_request_type="Inward",
 				party_type="Customer",
 				party=si.customer,
-				no_payment_link=1
+				no_payment_link=1,
 			)
 		)
 		preq.save().submit()
@@ -50,7 +50,6 @@ class TestRepostAccountingLedger(AccountsTestMixin, FrappeTestCase):
 		# Test Validation Error
 		ral = frappe.new_doc("Repost Accounting Ledger")
 		ral.company = self.company
-		ral.delete_cancelled_entries = True
 		ral.append("vouchers", {"voucher_type": si.doctype, "voucher_no": si.name})
 		ral.append(
 			"vouchers", {"voucher_type": preq.doctype, "voucher_no": preq.name}
@@ -171,7 +170,6 @@ class TestRepostAccountingLedger(AccountsTestMixin, FrappeTestCase):
 		# without deletion flag set
 		ral = frappe.new_doc("Repost Accounting Ledger")
 		ral.company = self.company
-		ral.delete_cancelled_entries = False
 		ral.append("vouchers", {"voucher_type": si.doctype, "voucher_no": si.name})
 		ral.append("vouchers", {"voucher_type": pe.doctype, "voucher_no": pe.name})
 		ral.save()
@@ -191,11 +189,8 @@ class TestRepostAccountingLedger(AccountsTestMixin, FrappeTestCase):
 		# with deletion flag set
 		ral = frappe.new_doc("Repost Accounting Ledger")
 		ral.company = self.company
-		ral.delete_cancelled_entries = True
 		ral.append("vouchers", {"voucher_type": si.doctype, "voucher_no": si.name})
 		ral.append("vouchers", {"voucher_type": pe.doctype, "voucher_no": pe.name})
 		ral.save().submit()
 
 		start_repost(ral.name)
-		self.assertIsNone(frappe.db.exists("GL Entry", {"voucher_no": si.name, "is_cancelled": 1}))
-		self.assertIsNone(frappe.db.exists("GL Entry", {"voucher_no": pe.name, "is_cancelled": 1}))
