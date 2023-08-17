@@ -18,9 +18,6 @@ from erpnext.accounts.doctype.loyalty_program.loyalty_program import (
 	get_loyalty_program_details_with_points,
 	validate_loyalty_points,
 )
-from erpnext.accounts.doctype.subscription_event.subscription_event import (
-	delete_linked_subscription_events,
-)
 from erpnext.accounts.doctype.tax_withholding_category.tax_withholding_category import (
 	get_party_tax_withholding_details,
 )
@@ -403,7 +400,6 @@ class SalesInvoice(SellingController):
 			against_si_doc.make_loyalty_point_entry()
 
 		unlink_inter_company_doc(self.doctype, self.name, self.inter_company_invoice_reference)
-		delete_linked_subscription_events(self)
 
 		self.unlink_sales_invoice_from_timesheets()
 		self.ignore_linked_doctypes = (
@@ -418,9 +414,6 @@ class SalesInvoice(SellingController):
 			"Archived Document",
 			"Serial and Batch Bundle",
 		)
-
-	def on_trash(self):
-		delete_linked_subscription_events(self)
 
 	def update_status_updater_args(self):
 		if cint(self.update_stock):
@@ -543,7 +536,6 @@ class SalesInvoice(SellingController):
 
 	def on_update(self):
 		self.set_paid_amount()
-		self.add_subscription_event()
 
 	def on_update_after_submit(self):
 		if hasattr(self, "repost_required"):

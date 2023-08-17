@@ -29,6 +29,13 @@ frappe.ui.form.on('Subscription', {
 				}
 			}
 		});
+
+		frm.set_query('item', 'plans', () => {
+			return {
+				query: "erpnext.controllers.queries.item_query",
+				filters: {'is_sales_item': 1}
+			}
+		})
 	},
 	refresh: function(frm) {
 		frm.page.clear_actions_menu();
@@ -78,6 +85,14 @@ frappe.ui.form.on('Subscription', {
 				frm.set_value("print_format", frappe.get_meta("Sales Invoice").default_print_format)
 			});
 		}
+
+		frappe.db.get_list("Subscription Plan", {
+			filters: {"disabled": 0},
+		}).then((sub_plans) => {
+			if (!sub_plans.length) {
+				frm.toggle_display("select_subscription_plan", 0);
+			}
+		})
 	},
 
 	customer: function(frm) {
@@ -242,25 +257,6 @@ frappe.ui.form.on('Subscription', {
 			frappe.set_route("Form", doclist[0].doctype, doclist[0].name);
 		});
 	},
-	subscription_plan(frm) {
-		if (frm.doc.subscription_plan) {
-			frappe.xcall("erpnext.accounts.doctype.subscription.subscription.get_subscription_plan", {
-				plan: frm.doc.subscription_plan
-			}).then(r => {
-				if (frm.is_new() && frm.doc.plans.length) {
-					frm.doc.plans = frm.doc.plans.map(f => f.item).filter(f => f != undefined)
-				}
-
-				r.forEach(values => {
-					const row = frappe.model.add_child(frm.doc, "Subscription Plan Detail", "plans");
-					Object.keys(values).forEach(v => {
-						frappe.model.set_value(row.doctype, row.name, v, values[v])
-					})
-				})
-				frm.refresh_field("plans");
-			})
-		}
-	},
 	modify_current_invoicing_end_date(frm) {
 		frappe.prompt({
 			fieldtype: 'Date',
@@ -276,6 +272,50 @@ frappe.ui.form.on('Subscription', {
 					frm.reload_doc();
 				})
 		}, __("Set a new date"), __("Submit"));
+	},
+	async select_subscription_plan(frm) {
+
+		const subscription_plans = await frappe.db.get_list("Subscription Plan", {
+			filters: {"disabled": 0}, fields: ["plan_name", "portal_image", "portal_description"]
+		})
+		const dialog = new frappe.ui.Dialog({
+			title: __("Select a plan"),
+			size: "large",
+			fields: [{
+				fieldname: "plan_html",
+				fieldtype: "HTML"
+			}],
+		});
+
+		const cards = subscription_plans.map(sub => {
+			return {
+				title: sub.plan_name,
+				description: sub.portal_description,
+				image: sub.portal_image,
+				image_alt: sub.plan_name,
+				primary_button_label: __("Select"),
+				primary_button_action: () => {
+					frappe.xcall("erpnext.accounts.doctype.subscription.subscription.get_subscription_plan", {
+						plan: sub.plan_name
+					}).then(plans => {
+						if (frm.is_new() && frm.doc.plans.length) {
+							frm.doc.plans = frm.doc.plans.filter(f => f.item != undefined)
+						}
+
+						plans.forEach(values => {
+							frm.add_child("plans", values);
+						})
+
+						frm.refresh_field("plans");
+						dialog.hide()
+					})
+				}
+			}
+		})
+
+		new frappe.ui.CardGroup({wrapper: dialog.fields_dict.plan_html.wrapper, cards: cards})
+
+		dialog.show();
 	}
 });
 
@@ -288,27 +328,5 @@ frappe.ui.form.on('Subscription Plan Detail', {
 			const uom = item.sales_uom ? item.sales_uom : item.stock_uom;
 			frappe.model.set_value(cdt, cdn, "uom", uom);
 		});
-	},
-	add_invoice_item(frm, cdt, cdn) {
-		const row = locals[cdt][cdn]
-		if (!row.stripe_invoice_item) {
-			frappe.call({
-				method: "create_stripe_invoice_item",
-				doc: frm.doc,
-				args: {
-					"plan_details": row
-				}
-			}).then(r => {
-				if (r && r.message) {
-					frappe.model.set_value(cdt, cdn, "stripe_invoice_item", r.message.id);
-					frappe.show_alert({
-						message: __("Invoice item created."),
-						color: "green"
-					})
-				}
-			})
-		} else {
-			frappe.throw(__("This plan is already linked to an invoice item."))
-		}
 	}
 })

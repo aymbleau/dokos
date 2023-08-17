@@ -5,9 +5,9 @@ import frappe
 from frappe.utils import flt
 
 from erpnext.e_commerce.doctype.item_review.item_review import get_customer
+from erpnext.e_commerce.shopping_cart.cart import get_shopping_cart_settings
 from erpnext.e_commerce.shopping_cart.product_info import get_product_info_for_website
 from erpnext.utilities.product import get_non_stock_item_status
-from erpnext.e_commerce.shopping_cart.cart import get_shopping_cart_settings
 
 
 class ProductQuery:
@@ -43,7 +43,8 @@ class ProductQuery:
 			"ranking",
 			"on_backorder",
 			"enable_item_booking",
-			"no_add_to_cart"
+			"no_add_to_cart",
+			"is_recurring_item",
 		]
 
 	def query(self, attributes=None, fields=None, search_term=None, start=0, item_group=None):

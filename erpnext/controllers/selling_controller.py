@@ -670,6 +670,20 @@ class SellingController(StockController):
 
 		validate_item_type(self, "is_sales_item", _("sales"))
 
+	def validate_recurring_items(self):
+		if self.recurrence_period:
+			for item in self.items:
+				if frappe.get_cached_value("Item", item.item_code, "is_recurring_item"):
+					item_doc = frappe.get_cached_doc("Item", item.item_code)
+					if self.recurrence_period not in [
+						rec.recurrence_period for rec in item_doc.recurrence_periods
+					]:
+						frappe.throw(
+							_("Item {0} is not compatible with recurrence period {1}").format(
+								item_doc.item_code, self.recurrence_period
+							)
+						)
+
 
 def set_default_income_account_for_item(obj):
 	for d in obj.get("items"):

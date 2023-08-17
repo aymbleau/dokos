@@ -496,6 +496,14 @@ $.extend(erpnext.item, {
 			};
 		});
 
+		frm.set_query('booked_item', function() {
+			return {
+				filters: {
+					"enable_item_booking": 1
+				}
+			};
+		});
+
 	},
 
 	make_dashboard: function(frm) {

@@ -303,6 +303,7 @@ def install(country=None):
 	update_selling_defaults()
 	update_buying_defaults()
 	add_uom_data()
+	create_recurrence_periods()
 	update_item_variant_settings()
 	update_global_search_doctypes()
 
@@ -373,6 +374,22 @@ def add_uom_data():
 					"value": d.get("value"),
 				}
 			).db_insert()
+
+
+def create_recurrence_periods():
+	records = []
+	for recurrence in [{"Daily": "Day"}, {"Monthly": "Month"}, {"Yearly": "Year"}]:
+		for key, value in recurrence.items():
+			records.append(
+				{
+					"doctype": "Recurrence Period",
+					"title": key,
+					"billing_interval": value,
+					"billing_interval_count": 1,
+				}
+			)
+
+	make_records(records)
 
 
 def add_market_segments():

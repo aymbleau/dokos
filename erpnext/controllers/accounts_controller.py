@@ -972,7 +972,7 @@ class AccountsController(TransactionBase):
 					frappe.msgprint(
 						_(
 							"Payment Entry {0} is linked against {1} {2}, check if it should be pulled as advance in this invoice."
-						).format(d.reference_name, _(d.against_order_type), d.against_order)
+						).format(d.reference_name, _(d.against_order_type or ""), d.against_order)
 					)
 
 	def set_advance_gain_or_loss(self):

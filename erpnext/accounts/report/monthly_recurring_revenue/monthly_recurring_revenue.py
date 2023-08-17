@@ -62,8 +62,7 @@ def get_data(filters, period_list):
 			"name",
 			"customer",
 			"total",
-			"billing_interval",
-			"billing_interval_count",
+			"recurrence_period",
 			"current_invoice_start",
 			"current_invoice_end",
 		],
@@ -150,18 +149,24 @@ def monthdelta(d1, d2):
 def get_subscription_mrr(subscriptions, period):
 	month_total = 0
 	for subscription in subscriptions:
-		subscription_total = flt(subscription.total) / flt(subscription.billing_interval_count)
+		recurrence_period = frappe.get_cached_value(
+			"Recurrence Period",
+			subscription.recurrence_period,
+			["billing_interval", "billing_interval_count"],
+			as_dict=True,
+		)
+		subscription_total = flt(subscription.total) / flt(recurrence_period.billing_interval_count)
 
-		if subscription.billing_interval == "Month":
+		if recurrence_period.billing_interval == "Month":
 			month_total += subscription_total
 
-		elif subscription.billing_interval == "Year":
+		elif recurrence_period.billing_interval == "Year":
 			month_total += subscription_total / 12
 
-		elif subscription.billing_interval == "Day":
+		elif recurrence_period.billing_interval == "Day":
 			month_total += subscription_total * date_diff(period.to_date, period.from_date)
 
-		elif subscription.billing_interval == "Week":
+		elif recurrence_period.billing_interval == "Week":
 			month_total += subscription_total * date_diff(period.to_date, period.from_date) / 7
 
 	return month_total * month_diff(period.to_date, period.from_date)

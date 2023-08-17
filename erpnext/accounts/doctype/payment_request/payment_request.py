@@ -18,12 +18,6 @@ from erpnext.accounts.doctype.payment_entry.payment_entry import (
 	get_company_defaults,
 	get_payment_entry,
 )
-from erpnext.accounts.doctype.subscription.subscription_transaction import (
-	SubscriptionPaymentEntryGenerator,
-)
-from erpnext.accounts.doctype.subscription_event.subscription_event import (
-	delete_linked_subscription_events,
-)
 from erpnext.accounts.party import get_party_account
 from erpnext.accounts.utils import get_account_currency
 from erpnext.e_commerce.shopping_cart.cart import get_shopping_cart_settings
@@ -42,7 +36,7 @@ def _get_payment_gateway_controller(*args, **kwargs):
 
 class PaymentRequest(Document):
 	def before_insert(self):
-		if not self.no_payment_link and not self.payment_key:
+		if not self.payment_key:
 			self.generate_payment_key()
 
 	def validate(self):
@@ -50,11 +44,8 @@ class PaymentRequest(Document):
 			self.status = "Draft"
 		self.validate_reference_document()
 		self.validate_payment_request_amount()
-
-		if not self.no_payment_link:
-			self.validate_payment_gateways()
-			self.validate_existing_gateway()
-			self.validate_currency()
+		self.set_payment_url()
+		self.set_payment_gateway_from_mode_of_payment()
 
 		if self.email_template and not self.message:
 			self.set_message_from_template()
@@ -78,36 +69,6 @@ class PaymentRequest(Document):
 						self.reference_doctype
 					)
 				)
-
-	def validate_currency(self):
-		if frappe.get_meta(self.reference_doctype).has_field("currency"):
-			currency = frappe.db.get_value(self.reference_doctype, self.reference_name, "currency")
-			for gateway in self.payment_gateways:
-				if not frappe.db.exists(
-					"Payment Gateway Account",
-					dict(payment_gateway=gateway.get("payment_gateway"), currency=currency),
-				):
-					frappe.msgprint(
-						_(
-							"No payment gateway account found for payment gateway {0} and currency {1}.".format(
-								gateway.get("payment_gateway"), currency
-							)
-						)
-					)
-
-	def validate_payment_gateways(self):
-		if self.payment_gateways_template and not self.payment_gateways:
-			template = frappe.get_doc("Portal Payment Gateways Template", self.payment_gateways_template)
-
-			for x in template.payment_gateways:
-				self.append("payment_gateways", {"payment_gateway": x.payment_gateway})
-
-		if len(self.payment_gateways) == 1:
-			self.payment_gateway = self.payment_gateways[0].get("payment_gateway")
-
-	def validate_existing_gateway(self):
-		if not self.payment_gateways and not self.payment_gateway:
-			frappe.throw(_("Please add at least one payment gateway"))
 
 	def set_gateway_account(self):
 		accounts = frappe.get_all(
@@ -148,13 +109,11 @@ class PaymentRequest(Document):
 			communication = self.make_communication_entry()
 			self.send_email(communication)
 
+		self.update_subscription_mode_of_payment()
+
 	def on_cancel(self):
-		delete_linked_subscription_events(self)
 		self.check_if_payment_entry_exists()
 		self.set_as_cancelled()
-
-	def on_trash(self):
-		delete_linked_subscription_events(self)
 
 	def make_invoice(self):
 		if self.reference_doctype == "Sales Order":
@@ -211,7 +170,9 @@ class PaymentRequest(Document):
 
 	def generate_payment_key(self):
 		self.payment_key = frappe.generate_hash(self.as_json())
-		self.db_set("payment_key", self.payment_key)
+
+	def set_payment_url(self):
+		self.payment_url = get_url("/payments?link={0}".format(self.payment_key))
 
 	def get_customer(self):
 		if frappe.db.has_column(self.reference_doctype, "customer"):
@@ -258,17 +219,24 @@ class PaymentRequest(Document):
 			}
 		)
 
+	@frappe.whitelist()
 	def set_as_paid(self, reference_no=None):
-		if existing_pe := frappe.db.get_value(
-			"Payment Entry", filters={"docstatus": 1, "reference_no": reference_no}
+		if reference_no and (
+			existing_pe := frappe.db.get_value(
+				"Payment Entry", filters={"docstatus": 1, "reference_no": reference_no}
+			)
 		):
 			return frappe.get_doc("Payment Entry", existing_pe)
 
 		frappe.flags.mute_messages = True
-		self.register_customer(reference_no)
+		if reference_no:
+			self.register_customer(reference_no)
+
 		payment_entry = self.create_payment_entry(reference_no=reference_no)
 		self.make_invoice()
 		frappe.flags.mute_messages = False
+
+		self.db_set("status", "Paid", commit=True)
 
 		return payment_entry
 
@@ -303,42 +271,39 @@ class PaymentRequest(Document):
 			"company_currency", frappe.db.get_value("Company", ref_doc.company, "default_currency")
 		)
 
-		gateway_defaults = (
+		mode_of_payment_defaults = (
 			frappe.db.get_value(
-				"Payment Gateway",
-				self.payment_gateway,
+				"Mode of Payment",
+				self.mode_of_payment,
 				["fee_account", "tax_account", "cost_center", "mode_of_payment"],
 				as_dict=1,
 			)
-			or dict()
+			if self.mode_of_payment
+			else dict()
 		)
 
-		if self.reference_doctype == "Subscription":
-			payment_entry = SubscriptionPaymentEntryGenerator(ref_doc).create_payment()
-			payment_entry.bank_account = self.get_payment_account()
+		if self.reference_doctype == "Sales Invoice":
+			party_account = ref_doc.debit_to
 		else:
-			if self.reference_doctype == "Sales Invoice":
-				party_account = ref_doc.debit_to
-			else:
-				party_account = get_party_account("Customer", ref_doc.get("customer"), ref_doc.company)
+			party_account = get_party_account("Customer", ref_doc.get("customer"), ref_doc.company)
 
-			party_account_currency = ref_doc.get("party_account_currency") or get_account_currency(
-				party_account
-			)
+		party_account_currency = ref_doc.get("party_account_currency") or get_account_currency(
+			party_account
+		)
 
-			bank_amount = self.grand_total
-			if party_account_currency == company_currency and party_account_currency != self.currency:
-				party_amount = ref_doc.base_grand_total
-			else:
-				party_amount = self.grand_total
+		bank_amount = self.grand_total
+		if party_account_currency == company_currency and party_account_currency != self.currency:
+			party_amount = ref_doc.base_grand_total
+		else:
+			party_amount = self.grand_total
 
-			payment_entry = get_payment_entry(
-				self.reference_doctype,
-				self.reference_name,
-				party_amount=party_amount,
-				bank_account=self.get_payment_account(),
-				bank_amount=bank_amount,
-			)
+		payment_entry = get_payment_entry(
+			self.reference_doctype,
+			self.reference_name,
+			party_amount=party_amount,
+			bank_account=self.get_payment_account(),
+			bank_amount=bank_amount,
+		)
 
 		payment_entry.setup_party_account_field()
 		payment_entry.set_missing_values()
@@ -348,7 +313,7 @@ class PaymentRequest(Document):
 			{
 				"reference_no": reference_no if reference_no else self.name,
 				"reference_date": nowdate(),
-				"mode_of_payment": gateway_defaults.get("mode_of_payment"),
+				"mode_of_payment": self.mode_of_payment,
 				"remarks": _("Payment Entry against {0} {1} via Payment Request {2}").format(
 					self.reference_doctype, self.reference_name, self.name
 				),
@@ -361,16 +326,16 @@ class PaymentRequest(Document):
 		for value in ["fee", "tax"]:
 			if (
 				self.get(f"{value}_amount")
-				and gateway_defaults.get(f"{value}_account")
-				and gateway_defaults.get("cost_center")
+				and mode_of_payment_defaults.get(f"{value}_account")
+				and mode_of_payment_defaults.get("cost_center")
 			):
 				total_fee_amount += flt(self.get(f"{value}_amount")) * flt(self.get("target_exchange_rate", 1))
 
 				payment_entry.append(
 					"deductions",
 					{
-						"account": gateway_defaults.get(f"{value}_account"),
-						"cost_center": gateway_defaults.get("cost_center"),
+						"account": mode_of_payment_defaults.get(f"{value}_account"),
+						"cost_center": mode_of_payment_defaults.get("cost_center"),
 						"amount": self.get(f"{value}_amount"),
 					},
 				)
@@ -503,7 +468,6 @@ class PaymentRequest(Document):
 		is_not_draft = not self.docstatus.is_draft()
 
 		if next_status in PAID_STATUSES:
-			self.db_set("status", "Paid", commit=True)
 			self.run_method("set_as_paid", reference_no)
 		elif (curr_status == "Initiated") and (next_status == "Pending") and is_not_draft:
 			self.db_set("status", "Pending", commit=True)
@@ -543,6 +507,20 @@ class PaymentRequest(Document):
 	def set_message_from_template(self):
 		data = frappe._dict(get_message(self, self.email_template))
 		self.subject, self.message = data.subject, data.message
+
+	def set_payment_gateway_from_mode_of_payment(self):
+		if self.mode_of_payment:
+			if payment_gateway := frappe.get_cached_value(
+				"Mode of Payment", self.mode_of_payment, "payment_gateway"
+			):
+				self.payment_gateway = payment_gateway
+
+	def update_subscription_mode_of_payment(self):
+		if self.subscription and self.mode_of_payment:
+			if (
+				mode_of_payment := frappe.db.get_value("Subscription", self.subscription, "mode_of_payment")
+			) and mode_of_payment != self.mode_of_payment:
+				frappe.db.set_value("Subscription", self.subscription, "mode_of_payment", self.mode_of_payment)
 
 
 @frappe.whitelist(allow_guest=True)
@@ -592,13 +570,11 @@ def make_payment_request(*args, **kwargs):
 		pr.update(
 			{
 				"currency": args.currency or ref_doc.currency,
-				"no_payment_link": args.no_payment_link,
 				"grand_total": grand_total,
 				"email_to": email_to,
 				"subject": _("Payment Request for {0}").format(args.dn),
 				"reference_doctype": args.dt,
 				"reference_name": args.dn,
-				"payment_gateways_template": args.payment_gateways_template,
 				"email_template": args.email_template,
 				"print_format": args.print_format,
 				"subscription": args.subscription,
@@ -633,9 +609,10 @@ def make_payment_request(*args, **kwargs):
 			pr.submit()
 
 	if args.order_type == "Shopping Cart" and not args.return_doc:
+		pr.set_payment_url()
 		frappe.db.commit()
 		frappe.local.response["type"] = "redirect"
-		frappe.local.response["location"] = pr.get_payment_url(pr.payment_gateway)
+		frappe.local.response["location"] = pr.payment_url
 
 	if args.return_doc:
 		return pr
@@ -660,9 +637,6 @@ def get_amount(ref_doc):
 			grand_total = flt(ref_doc.outstanding_amount)
 		else:
 			grand_total = flt(ref_doc.outstanding_amount) / ref_doc.conversion_rate
-
-	elif dt == "Subscription":
-		grand_total = flt(ref_doc.grand_total)
 
 	if grand_total > 0:
 		return grand_total
@@ -777,7 +751,7 @@ def get_message(doc, template):
 		**{
 			"doc": doc,
 			"reference": frappe.get_doc(doc.get("reference_doctype"), doc.get("reference_name")),
-			"payment_link": get_payment_link(doc.get("payment_key")),
+			"payment_link": doc.get("payment_url"),
 			"payment_can_be_processed_immediately": bool(payment_can_be_processed_immediately),
 		},
 	)
@@ -788,10 +762,6 @@ def get_message(doc, template):
 		"subject": frappe.render_template(email_template.subject, context),
 		"message": frappe.render_template(email_template.response, context),
 	}
-
-
-def get_payment_link(payment_key):
-	return get_url("/payments?link={0}".format(payment_key))
 
 
 @frappe.whitelist()

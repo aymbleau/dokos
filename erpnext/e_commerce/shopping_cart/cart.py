@@ -238,7 +238,7 @@ def place_order():
 
 	redirect_url = f"/orders/{quote(sales_order.name)}"
 	if (
-		cart_settings.payment_gateway_account
+		cart_settings.authorized_modes_of_payment
 		and not cart_settings.no_payment_gateway
 		and (flt(sales_order.rounded_total or sales_order.grand_total) - flt(sales_order.advance_paid))
 		> 0.0
@@ -253,7 +253,7 @@ def place_order():
 			return_doc=1,
 		)
 
-		redirect_url = pr.get_payment_url(pr.payment_gateway)
+		redirect_url = pr.payment_url
 
 	return redirect_url
 
@@ -272,7 +272,15 @@ def request_for_quotation():
 
 
 @frappe.whitelist()
-def update_cart(item_code, qty, additional_notes=None, with_items=False, uom=None, booking=None):
+def update_cart(
+	item_code,
+	qty,
+	additional_notes=None,
+	with_items=False,
+	uom=None,
+	booking=None,
+	recurrence_period=None,
+):
 	quotation = _get_cart_quotation()
 
 	empty_card = False
@@ -319,6 +327,9 @@ def update_cart(item_code, qty, additional_notes=None, with_items=False, uom=Non
 			quotation_items[0].additional_notes = additional_notes
 			if uom:
 				quotation_items[0].uom = uom
+
+		if recurrence_period:
+			quotation.recurrence_period = recurrence_period
 
 	apply_cart_settings(quotation=quotation)
 

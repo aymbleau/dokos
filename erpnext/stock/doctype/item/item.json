@@ -101,7 +101,6 @@
   "grant_commission",
   "is_sales_item",
   "column_break3",
-  "subscription_template",
   "max_discount",
   "deferred_revenue",
   "enable_deferred_revenue",
@@ -128,7 +127,15 @@
   "calendar_section",
   "google_calendar",
   "column_break_127",
-  "calendar_color"
+  "calendar_color",
+  "subscription_tab",
+  "is_recurring_item",
+  "column_break_tnep",
+  "section_break_mqlq",
+  "column_break_jsfc",
+  "recurrence_periods",
+  "venue_management_section",
+  "booked_item"
  ],
  "fields": [
   {
@@ -905,13 +912,7 @@
    "depends_on": "eval:doc.enable_item_booking",
    "fieldname": "calendar_section",
    "fieldtype": "Tab Break",
-   "label": "Calendar Section"
-  },
-  {
-   "fieldname": "subscription_template",
-   "fieldtype": "Link",
-   "label": "Create a subscription based on",
-   "options": "Subscription Template"
+   "label": "Calendar"
   },
   {
    "default": "1",
@@ -973,6 +974,50 @@
    "label": "General Settings",
    "oldfieldtype": "Section Break",
    "options": "fa fa-flag"
+  },
+  {
+   "depends_on": "eval:doc.is_sales_item&&!doc.is_stock_item",
+   "fieldname": "subscription_tab",
+   "fieldtype": "Tab Break",
+   "label": "Subscriptions"
+  },
+  {
+   "fieldname": "column_break_jsfc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_recurring_item",
+   "fieldtype": "Check",
+   "label": "Is Recurring Item"
+  },
+  {
+   "fieldname": "column_break_tnep",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.is_recurring_item",
+   "fieldname": "section_break_mqlq",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "recurrence_periods",
+   "fieldtype": "Table MultiSelect",
+   "label": "Recurrence Periods for this Item",
+   "options": "Item Recurrence Periods"
+  },
+  {
+   "depends_on": "eval:doc.is_recurring_item",
+   "fieldname": "venue_management_section",
+   "fieldtype": "Section Break",
+   "label": "Venue Management"
+  },
+  {
+   "description": "Select a bookable item to book for the duration of the subscription",
+   "fieldname": "booked_item",
+   "fieldtype": "Link",
+   "label": "Booked Item",
+   "options": "Item"
   }
  ],
  "icon": "fa fa-tag",
@@ -981,7 +1026,7 @@
  "index_web_pages_for_search": 1,
  "links": [],
  "make_attachments_public": 1,
- "modified": "2023-07-14 17:18:18.658942",
+ "modified": "2023-08-10 09:56:59.863947",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Item",

@@ -8,7 +8,9 @@ SETTINGS_DOCTYPE = "Exotel Settings"
 
 
 def execute():
-	if "exotel_integration" in frappe.get_installed_apps():
+	if "exotel_integration" in frappe.get_installed_apps() or not frappe.db.has_table(
+		SETTINGS_DOCTYPE
+	):
 		return
 
 	try:

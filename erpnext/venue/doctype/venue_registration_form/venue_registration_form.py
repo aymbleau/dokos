@@ -5,9 +5,8 @@ import frappe
 from frappe.contacts.doctype.address.address import get_preferred_address
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
-from frappe.utils import nowdate
 
-from erpnext.accounts.doctype.subscription_template.subscription_template import make_subscription
+# from frappe.utils import nowdate
 
 
 class VenueRegistrationForm(Document):
@@ -133,16 +132,33 @@ class VenueRegistrationForm(Document):
 		if self.subscription:
 			return
 
-		if self.subscription_template:
-			subscription = make_subscription(
-				template=self.subscription_template,
-				company=self.get("Company") or frappe.db.get_default("Company"),
-				customer=self.customer,
-				start_date=nowdate(),
-				ignore_permissions=True,
-			)
+		if self.website_item:
+			item = frappe.get_cached_value("Website Item", self.website_item, "item_code")
+			if recurrence := frappe.db.get_value(
+				"Item Recurrence Periods",
+				{"parent": self.website_item, "parenttype": "Website Item"},
+				"recurrence_period",
+			):
+				recurrence_doc = frappe.get_cached_doc("Recurrence Period", recurrence)
+				subscription = frappe.get_doc(
+					doctype="Subscription",
+					company=self.get("Company") or frappe.db.get_default("Company"),
+					customer=self.customer,
+					start=recurrence_doc.get_start_date(),
+					recurrence_period=recurrence,
+					plans=[
+						{
+							"item": item,
+							"qty": recurrence_doc.billing_interval_count,
+							"uom": recurrence_doc.billing_interval,
+							"booked_item": frappe.get_cached_value("Item", item, "booked_item"),
+						}
+					],
+				)
+				subscription.insert(ignore_permissions=True)
+				subscription.run_method("process")
 
-			self.db_set("subscription", subscription.name)
+				self.db_set("subscription", subscription.name)
 
 	def set_as_completed_and_submit(self):
 		self.status = "Completed"
@@ -191,3 +207,12 @@ def get_webform_context(context):
 	for field in meta.fields:
 		if field.fieldname in existing_values:
 			context.reference_doc[field.fieldname] = existing_values[field.fieldname]
+
+
+@frappe.whitelist(allow_guest=True)
+def get_recurring_website_items():
+	return frappe.get_all(
+		"Website Item",
+		filters={"published": 1, "is_recurring_item": 1},
+		fields=["name", "short_description", "website_image", "web_item_name"],
+	)

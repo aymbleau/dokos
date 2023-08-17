@@ -6,7 +6,9 @@ import copy
 import frappe
 import numpy as np
 from frappe import _
+from frappe.model import default_fields, no_value_fields
 from frappe.model.document import Document
+from frappe.model.mapper import get_mapped_doc
 from frappe.utils.data import add_days, flt, getdate, global_date_format, nowdate
 
 from erpnext.accounts.doctype.subscription.subscription_plans_manager import (
@@ -29,13 +31,73 @@ BILLING_STATUS = ["Billable", "Billing failed", "Cancelled and billable"]
 
 
 class Subscription(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.accounts.doctype.subscription_plan_detail.subscription_plan_detail import (
+			SubscriptionPlanDetail,
+		)
+		from erpnext.venue.doctype.booking_credit_allocation_rules.booking_credit_allocation_rules import (
+			BookingCreditAllocationRules,
+		)
+
+		additional_discount_amount: DF.Currency
+		additional_discount_percentage: DF.Percent
+		apply_additional_discount: DF.Literal["", "Grand Total", "Net Total"]
+		booking_credits_allocation: DF.Table[BookingCreditAllocationRules]
+		cancellation_date: DF.Date | None
+		company: DF.Link
+		contact_email: DF.Data | None
+		contact_person: DF.Link | None
+		currency: DF.Link
+		current_invoice_end: DF.Date | None
+		current_invoice_start: DF.Date | None
+		customer: DF.Link
+		email_template: DF.Link | None
+		generate_invoice_at_period_start: DF.Check
+		generate_invoice_before_payment: DF.Check
+		grand_total: DF.Currency
+		invoicing_day: DF.Int
+		mode_of_payment: DF.Link | None
+		naming_series: DF.Literal["ACC-SUB-.YYYY.-.#####"]
+		outstanding_amount: DF.Currency
+		plans: DF.Table[SubscriptionPlanDetail]
+		print_format: DF.Link | None
+		prorate_last_invoice: DF.Check
+		recurrence_period: DF.Link
+		shipping_rule: DF.Link | None
+		start: DF.Date
+		status: DF.Literal[
+			"",
+			"Trial",
+			"Active",
+			"Cancelled",
+			"Unpaid",
+			"Paid",
+			"Billable",
+			"Billing failed",
+			"Payable",
+			"Draft invoices",
+			"Cancelled and billable",
+			"Pending",
+		]
+		subscription_state: DF.JSON | None
+		tax_template: DF.Link | None
+		terms_and_conditions: DF.Link | None
+		total: DF.Currency
+		trial_period_end: DF.Date | None
+	# end: auto-generated types
 	def onload(self):
 		SubscriptionPlansManager(self).set_plans_rates()
 
 	def validate(self):
 		self.set_invoicing_day()
 		self.get_billing_contact()
-		self.validate_interval_count()
 		self.validate_trial_period()
 		SubscriptionPlansManager(self).set_plans_status()
 		SubscriptionPlansManager(self).set_plans_rates()
@@ -44,32 +106,15 @@ class Subscription(Document):
 		self.calculate_discounts()
 
 	def on_update(self):
-		self.update_payment_gateway_subscription()
 		self.set_customer_status()
 
-	def on_trash(self):
-		events = frappe.get_all(
-			"Subscription Event", filters={"subscription": self.name}, fields=["name", "docstatus"]
-		)
-		for event in events:
-			if event.docstatus == 1:
-				e = frappe.get_doc("Subscription Event", event.name)
-				e.flags.ignore_permissions = True
-				e.cancel()
-
-			frappe.delete_doc("Subscription Event", event.name, force=True)
-
-	def validate_interval_count(self):
-		if self.billing_interval_count < 1:
-			frappe.throw(_("Billing Interval Count cannot be less than 1"))
-
 	def validate_trial_period(self):
-		if self.trial_period_start and self.trial_period_end:
-			if getdate(self.trial_period_end) < getdate(self.trial_period_start):
-				frappe.throw(_("Trial Period End Date Cannot be before Trial Period Start Date"))
-
-		elif self.trial_period_start and not self.trial_period_end:
-			frappe.throw(_("Both Trial Period Start Date and Trial Period End Date must be set"))
+		if (
+			self.trial_period_end
+			and self.current_invoice_start
+			and getdate(self.trial_period_end) >= getdate(self.current_invoice_start)
+		):
+			frappe.throw(_("Trial end date cannot be after the current invoice start date."))
 
 	def calculate_total(self):
 		self.total = SubscriptionPlansManager(self).get_plans_total()
@@ -91,43 +136,49 @@ class Subscription(Document):
 		SubscriptionPlansManager(self).set_plans_rates()
 		SubscriptionStateManager(self).set_status()
 
-		if self.status in BILLING_STATUS:
-			self.process_active_subscription()
-			SubscriptionStateManager(self).set_status()
-		elif self.status == "To order":
-			self.generate_sales_order()
-			SubscriptionStateManager(self).set_status()
+		self.process_order_and_payment()
 
 		self.set_customer_status()
 		automatic_booking_credit_allocation(self)
 
-	def process_active_subscription(self):
+	def process_order_and_payment(self):
 		try:
-			self.generate_sales_order()
-			invoice = self.generate_invoice()
+			if self.status in BILLING_STATUS:
+				sales_order = self.generate_sales_order()
+				SubscriptionStateManager(self).set_status()
+
+				if (
+					sales_order and flt(sales_order.per_billed) < 100.0 and self.generate_invoice_before_payment
+				):
+					self.generate_invoice(sales_order)
+					SubscriptionStateManager(self).set_status()
+
+			if self.status == "Payable":
+				SubscriptionPaymentRequestGenerator(self).make_payment_request()
+
 			SubscriptionStateManager(self).set_status()
-			SubscriptionPaymentRequestGenerator(self, invoice.name).make_payment_request()
 		except Exception:
 			frappe.log_error(_("Subscription update error for subscription {0}").format(self.name))
 
 	def generate_sales_order(self):
-		current_sales_orders = SubscriptionPeriod(self).get_current_documents("Sales Order")
-		if self.create_sales_order and not current_sales_orders:
-			return SubscriptionSalesOrderGenerator(self).create_new_sales_order()
+		if not (sales_order := self.get_state_value("sales_order")):
+			return SubscriptionSalesOrderGenerator(self).create_sales_order()
 
-	def generate_invoice(self):
+		return frappe.get_doc("Sales Order", sales_order)
+
+	def generate_invoice(self, sales_order):
+		if sales_invoice := self.get_state_value("sales_invoice"):
+			return sales_invoice
+
 		try:
-			invoice = SubscriptionInvoiceGenerator(self).create_invoice()
+			invoice = SubscriptionInvoiceGenerator(self).create_invoice(sales_order)
+			self.set_state("sales_invoice", invoice.name)
 			invoice.save()
-			if self.submit_invoice:
-				invoice.submit()
+			invoice.submit()
 			return invoice
 		except Exception as e:
-			previous_status = self.status
+			self.set_state("previous_status", self.status)
 			self.db_set("status", "Billing failed")
-			self.add_subscription_event(
-				"Status updated", **{"previous_status": previous_status, "new_status": "Billing failed"}
-			)
 			self.reload()
 			frappe.throw(_("Invoicing error for subscription {0}: {1}").format(self.name, e))
 
@@ -135,7 +186,6 @@ class Subscription(Document):
 		self.cancellation_date = kwargs.get("cancellation_date") or self.current_invoice_end
 		self.prorate_last_invoice = kwargs.get("prorate_last_invoice")
 		self.save(ignore_permissions=kwargs.get("ignore_permissions"))
-		self.cancel_gateway_subscription()
 
 	def restart_subscription(self):
 		self.status = "Active"
@@ -145,50 +195,6 @@ class Subscription(Document):
 		self.cancellation_date = None
 		self.prorate_last_invoice = 0
 		self.save()
-
-	def cancel_gateway_subscription(self):
-		if self.payment_gateway and self.payment_gateway_reference:
-			gateway_settings, gateway_controller = frappe.db.get_value(
-				"Payment Gateway", self.payment_gateway, ["gateway_settings", "gateway_controller"]
-			)
-			settings = frappe.get_doc(gateway_settings, gateway_controller)
-			if hasattr(settings, "cancel_subscription"):
-				settings.cancel_subscription(
-					**{
-						"subscription": self.payment_gateway_reference,
-						"prorate": True if self.prorate_last_invoice else False,
-					}
-				)
-
-	def update_payment_gateway_subscription(self):
-		if self.payment_gateway and self.payment_gateway_reference:
-			settings, controller = frappe.db.get_value(
-				"Payment Gateway", self.payment_gateway, ["gateway_settings", "gateway_controller"]
-			)
-			if settings and controller:
-				gateway_settings = frappe.get_doc(settings, controller)
-
-				if hasattr(gateway_settings, "on_subscription_update"):
-					gateway_settings.run_method("on_subscription_update", self)
-
-	def add_subscription_event(self, event_type, **kwargs):
-		if self.name:
-			doc = frappe.get_doc(
-				dict(
-					{
-						"doctype": "Subscription Event",
-						"subscription": self.name,
-						"date": nowdate(),
-						"event_type": event_type,
-						"period_start": self.current_invoice_start,
-						"period_end": self.current_invoice_end,
-					},
-					**kwargs
-				)
-			)
-			doc.flags.ignore_permissions = True
-			doc.insert()
-			doc.submit()
 
 	def add_plan(self, plan):
 		plan_doc = frappe.get_doc("Subscription Plan", plan)
@@ -200,40 +206,6 @@ class Subscription(Document):
 		for plan_line in self.plans:
 			if plan_line.name == line:
 				plan_line.to_date = nowdate()
-
-	@frappe.whitelist()
-	def create_stripe_invoice_item(self, plan_details):
-		from payments.payment_gateways.doctype.stripe_settings.api import StripeInvoiceItem
-
-		plan = frappe.parse_json(plan_details)
-
-		if not plan.get("description") or not frappe.utils.strip_html_tags(plan.get("description")):
-			frappe.throw(_("Please enter a description before creating an invoice item."))
-
-		rate = round(flt(SubscriptionPlansManager(self).get_plan_rate(plan)) * plan.qty * 100)
-
-		if self.payment_gateway:
-			gateway_settings, gateway_controller = frappe.db.get_value(
-				"Payment Gateway", self.payment_gateway, ["gateway_settings", "gateway_controller"]
-			)
-			if gateway_settings == "Stripe Settings":
-				stripe_settings = frappe.get_doc("Stripe Settings", gateway_controller)
-				customer = frappe.db.get_value(
-					"Integration References", dict(customer=self.customer), "stripe_customer_id"
-				)
-				return StripeInvoiceItem(stripe_settings).create(
-					customer,
-					amount=rate,
-					currency=self.currency,
-					description=frappe.utils.strip_html_tags(plan.get("description")),
-					metadata={"reference_doctype": self.doctype, "reference_name": self.name},
-				)
-
-		frappe.msgprint(
-			_(
-				"The invoice item creation has failed. Check that this subscription is linked to a Stripe gateway."
-			)
-		)
 
 	def update_outstanding(self):
 		outstanding = sum(
@@ -248,57 +220,6 @@ class Subscription(Document):
 		)
 		self.db_set("outstanding_amount", outstanding)
 		SubscriptionStateManager(self).set_status()
-
-	def get_references_for_payment_request(self, payment_request):
-		payment_request_period = frappe.db.get_value(
-			"Subscription Event",
-			dict(
-				event_type="Payment request created",
-				subscription=self.name,
-				document_type="Payment Request",
-				document_name=payment_request,
-			),
-			["period_start", "period_end"],
-			as_dict=True,
-		)
-
-		if payment_request_period:
-			return [
-				{
-					"reference_doctype": "Sales Invoice",
-					"reference_name": x.name,
-					"outstanding_amount": x.outstanding_amount,
-				}
-				for x in SubscriptionPeriod(
-					self, start=payment_request_period.period_start, end=payment_request_period.period_end
-				).get_current_documents("Sales Invoice")
-				if x.docstatus == 1 and x.outstanding_amount > 0
-			]
-
-		return []
-
-	def get_payment_request_for_period(self, start, end):
-		return frappe.db.get_value(
-			"Subscription Event",
-			dict(
-				event_type="Payment request created",
-				subscription=self.name,
-				document_type="Payment Request",
-				period_start=start,
-				period_end=end,
-			),
-			"document_name",
-		) or frappe.db.get_value(
-			"Subscription Event",
-			dict(
-				event_type="Payment request created",
-				subscription=self.name,
-				document_type="Payment Request",
-				period_start=("<=", start),
-				period_end=(">=", end),
-			),
-			"document_name",
-		)
 
 	def get_next_invoice_date(self):
 		return SubscriptionPeriod(self).get_next_invoice_date()
@@ -328,6 +249,17 @@ class Subscription(Document):
 		if self.customer and not self.contact_person:
 			self.contact_person = get_default_contact("Customer", self.customer)
 
+	def get_customer_details(self, ignore_permissions=False):
+		from erpnext.accounts.party import _get_party_details
+
+		return _get_party_details(
+			self.customer,
+			ignore_permissions=ignore_permissions,
+			doctype="Sales Order",
+			company=self.company,
+			posting_date=nowdate(),
+		)
+
 	def set_invoicing_day(self):
 		if not self.invoicing_day or getdate(self.trial_period_end) > getdate(nowdate()):
 			self.invoicing_day = (
@@ -337,9 +269,42 @@ class Subscription(Document):
 			)
 
 		elif (self.get_doc_before_save() or {}).get(
-			"billing_interval"
-		) != self.billing_interval and self.current_invoice_end:
+			"recurrence_period"
+		) != self.recurrence_period and self.current_invoice_end:
 			self.invoicing_day = add_days(getdate(self.current_invoice_end), 1).day
+
+	def set_state(self, key=None, value=None):
+		"""
+		State values:
+		{
+		        "previous_status"
+		        "sales_order"
+		        "sales_invoice"
+		        "payment_request"
+		        "previous_period_start"
+		        "previous_period_end"
+		}
+		"""
+		if not self.subscription_state:
+			self.subscription_state = "{}"
+
+		if key:
+			state = frappe.parse_json(self.subscription_state)
+			state[key] = value
+			self.subscription_state = frappe.as_json(state)
+
+		self.db_set("subscription_state", self.subscription_state)
+
+	def get_state_value(self, key):
+		state = self.get_state()
+		return state.get(key)
+
+	def get_state(self):
+		return frappe._dict(frappe.parse_json(self.subscription_state or "{}"))
+
+	def set_new_period_state(self):
+		for key in ["sales_order", "sales_invoice", "payment_request"]:
+			self.set_state(key, "")
 
 
 def update_grand_total():
@@ -400,11 +365,7 @@ def get_payment_request(name):
 def get_subscription_plan(plan):
 	plan = frappe.get_doc("Subscription Plan", plan)
 	meta = frappe.get_meta("Subscription Plan Detail")
-	fields = [
-		f.fieldname
-		for f in meta.fields
-		if f.fieldtype not in ("Section Break", "Column Break", "Button")
-	]
+	fields = [f.fieldname for f in meta.fields if f.fieldtype not in no_value_fields + default_fields]
 	return [{f: p.get(f) for f in fields} for p in plan.subscription_plans_template]
 
 
@@ -489,12 +450,10 @@ def new_invoice_end(subscription, end_date):
 
 	doc.current_invoice_end = new_date
 	doc.invoicing_date = add_days(new_date, 1).day
-	doc.add_subscription_event("New period")
 	doc.save()
 
 
 def get_list_context(context=None):
-	templates = get_published_subscription_templates()
 	context.update(
 		{
 			"show_sidebar": True,
@@ -504,24 +463,8 @@ def get_list_context(context=None):
 			"get_list": get_subscriptions_list,
 			"row_template": "accounts/doctype/subscription/templates/subscription_row.html",
 			"list_template": "accounts/doctype/subscription/templates/subscription_list.html",
-			"subscription_templates": templates,
-			"header_action": frappe.render_template(
-				"templates/includes/subscriptions/subscription_list_header.html",
-				{"subscription_templates": templates},
-			)
-			if templates
-			else None,
 			"base_scripts": ["dialog.bundle.js", "controls.bundle.js"],
 		}
-	)
-
-
-@frappe.whitelist(allow_guest=True)
-def get_published_subscription_templates():
-	return frappe.get_all(
-		"Subscription Template",
-		filters={"enable_on_portal": 1},
-		fields=["name", "portal_description", "portal_image"],
 	)
 
 
@@ -553,8 +496,7 @@ def get_subscriptions_list(
 			"cancellation_date",
 			"current_invoice_start",
 			"current_invoice_end",
-			"billing_interval",
-			"billing_interval_count",
+			"recurrence_period",
 			"grand_total",
 		],
 		limit_start=limit_start,
@@ -562,3 +504,60 @@ def get_subscriptions_list(
 		ignore_permissions=ignore_permissions,
 		order_by="modified desc",
 	)
+
+
+def make_subscription_from_sales_order_item(doc, method):
+	if not doc.recurrence_period:
+		return
+
+	subscription = make_subscription(doc.name, ignore_permissions=True)
+	subscription.insert(ignore_permissions=True)
+
+	doc.subscription = subscription.name
+	frappe.db.set_value(doc.doctype, doc.name, "subscription", subscription.name)
+
+	subscription.run_method("process")
+
+
+def make_subscription(source_name, target_doc=None, ignore_permissions=False):
+	def postprocess(source, target_doc):
+		plans_linked_to_recurrence = []
+		for plan in target_doc.plans:
+			if frappe.db.exists(
+				"Item Recurrence Periods",
+				dict(parent=plan.item, parenttype="Item", recurrence_period=target_doc.recurrence_period),
+			):
+				plans_linked_to_recurrence.append(plan)
+		target_doc.plans = plans_linked_to_recurrence
+
+	doclist = get_mapped_doc(
+		"Sales Order",
+		source_name,
+		{
+			"Sales Order": {
+				"doctype": "Subscription",
+				"validation": {"docstatus": ["=", 1]},
+				"field_map": [
+					["from_date", "start"],
+					["taxes_and_charges", "tax_template"],
+					["name", "sales_order_item"],
+				],
+			},
+			"Sales Order Item": {
+				"doctype": "Subscription Plan Detail",
+				"field_map": [["item_code", "item"], ["parent", "sales_order"], ["name", "sales_order_item"]],
+				"postprocess": update_item,
+				"condition": lambda doc: doc.item_code and doc.is_recurring_item,
+			},
+		},
+		target_doc,
+		postprocess,
+		ignore_permissions=ignore_permissions,
+	)
+
+	return doclist
+
+
+def update_item(obj, target, source_parent):
+	if booked_item := frappe.db.get_value("Item", obj.get("item_code"), "booked_item"):
+		target.booked_item = booked_item

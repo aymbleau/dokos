@@ -12,13 +12,13 @@
 		</div>
 		{% if doc.status != "Cancelled" %}
 		<div class="col-3">
-			<div>{{ _("Is renewed every") }} {{ _("{0} {1}", context="Subscription renewal in portal list").format(doc.billing_interval_count, _(doc.billing_interval)) }}</div>
+			<div>{{ _("{0}", context="Subscription renewal in portal list").format(_(doc.recurrence_period)) }}</div>
 		</div>
 		{% endif %}
 		<div class="col-3">
 			<div class="text-muted text-right"
 				title="{{ frappe.utils.format_date(doc.start, "medium") }}">
-				{{ _("Created") }} {{ frappe.utils.pretty_date(frappe.utils.get_datetime(doc.start)) }}
+				{{ _("Started on") }} {{ frappe.utils.global_date_format(doc.start) }}
 			</div>
 		</div>
 	</div>

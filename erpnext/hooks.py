@@ -443,7 +443,7 @@ doc_events = {
 		],
 	},
 	"Sales Order": {
-		"on_submit": "erpnext.accounts.doctype.subscription_template.subscription_template.make_subscription_from_sales_order_item"
+		"on_submit": "erpnext.accounts.doctype.subscription.subscription.make_subscription_from_sales_order_item"
 	},
 }
 
@@ -739,3 +739,5 @@ jinja = {
 		"frappe.contacts.doctype.address.address.get_condensed_address",
 	],
 }
+
+export_python_type_annotations = True

@@ -24,7 +24,7 @@
   "city",
   "country",
   "subscription_tab",
-  "subscription_template",
+  "website_item",
   "subscription_templates",
   "created_documents_tab",
   "user",
@@ -171,12 +171,6 @@
    "label": "Subscription"
   },
   {
-   "fieldname": "subscription_template",
-   "fieldtype": "Link",
-   "label": "Subscription Template",
-   "options": "Subscription Template"
-  },
-  {
    "fieldname": "subscription_templates",
    "fieldtype": "Small Text",
    "hidden": 1,
@@ -212,12 +206,19 @@
    "fieldtype": "Data",
    "label": "Payment Reference",
    "read_only": 1
+  },
+  {
+   "fieldname": "website_item",
+   "fieldtype": "Link",
+   "label": "Selected Website Item",
+   "options": "Website Item",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-02-21 12:00:21.523777",
+ "modified": "2023-08-10 09:54:00.309007",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Venue Registration Form",

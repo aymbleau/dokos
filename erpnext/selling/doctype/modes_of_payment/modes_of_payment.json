@@ -1,31 +1,33 @@
 {
+ "actions": [],
  "allow_rename": 1,
- "creation": "2019-08-19 19:18:13.401268",
+ "creation": "2023-08-07 13:07:16.510177",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "payment_gateway"
+  "mode_of_payment"
  ],
  "fields": [
   {
-   "fieldname": "payment_gateway",
+   "fieldname": "mode_of_payment",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Payment Gateway",
-   "options": "Payment Gateway",
+   "label": "Mode of Payment",
+   "options": "Mode of Payment",
    "reqd": 1
   }
  ],
+ "index_web_pages_for_search": 1,
  "istable": 1,
- "modified": "2019-08-21 11:33:33.385485",
+ "links": [],
+ "modified": "2023-08-07 13:07:16.510177",
  "modified_by": "Administrator",
- "module": "Accounts",
- "name": "Portal Payment Gateways",
+ "module": "Selling",
+ "name": "Modes of Payment",
  "owner": "Administrator",
  "permissions": [],
- "quick_entry": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
- "track_changes": 1
+ "states": []
 }

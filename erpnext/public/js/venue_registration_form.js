@@ -6,15 +6,15 @@ frappe.ready(() => {
 			}
 
 			frappe.call({
-				method: "erpnext.accounts.doctype.subscription.subscription.get_published_subscription_templates"
+				method: "erpnext.venue.doctype.venue_registration_form.venue_registration_form.get_recurring_website_items"
 			}).then(r => {
 				if (r.message && r.message.length) {
-					const template_cards = r.message.map(template => {
-						const buttonId = `${frappe.scrub(template.name).replace('"', '\\"')}_subscription`
+					const template_cards = r.message.map(item => {
+						const buttonId = `${frappe.scrub(item.name).replace('"', '\\"')}_subscription`
 						const template_card = `
 							<div class="card-body">
-								<h5 class="card-title">${template.name}</h5>
-								<div class="card-text">${template.portal_description || ""}</div>
+								<h5 class="card-title">${item.web_item_name}</h5>
+								<div class="card-text">${item.short_description || ""}</div>
 							</div>
 							<div class="card-footer">
 								<div class="text-right">
@@ -23,11 +23,11 @@ frappe.ready(() => {
 							</div>
 						`
 						let template_image = ''
-						if (template.portal_image) {
-							template_image = `<img class="card-img-top" src="${template.portal_image}" alt="${frappe.utils.escape_html(template.name)}">`
+						if (item.website_image) {
+							template_image = `<img class="card-img-top" src="${item.website_image}" alt="${frappe.utils.escape_html(item.web_item_name)}">`
 						}
 
-						return `<div class="card subscription-template-card" data-subscription="${frappe.utils.escape_html(template.name)}">
+						return `<div class="card subscription-template-card" data-subscription="${frappe.utils.escape_html(item.name)}">
 							${template_image}
 							${template_card}
 							</div>`
@@ -52,8 +52,8 @@ frappe.ready(() => {
 						const card = e.target.closest(".subscription-template-card");
 						if (!card) { return; }
 
-						const templateName = card.getAttribute("data-subscription")
-						if (!templateName) { return; }
+						const itemName = card.getAttribute("data-subscription")
+						if (!itemName) { return; }
 
 						const button = card.querySelector("button");
 						if (!button) { return; }
@@ -70,7 +70,7 @@ frappe.ready(() => {
 						button.innerText = __("Selected");
 
 						prevButton = button;
-						frappe.web_form.set_value("subscription_template", templateName);
+						frappe.web_form.set_value("website_item", itemName);
 					})
 				}
 			})

@@ -3,12 +3,9 @@
 
 import frappe
 from frappe import _
-from frappe.utils import cint, get_url, nowdate, sbool
+from frappe.utils import cint, get_url
 
-from erpnext.accounts.doctype.payment_request.payment_request import get_payment_link
-from erpnext.accounts.doctype.subscription_template.subscription_template import make_subscription
-from erpnext.controllers.website_list_for_contact import get_customers_suppliers
-from erpnext.e_commerce.shopping_cart.cart import get_party, get_shopping_cart_settings
+from erpnext.e_commerce.shopping_cart.cart import get_shopping_cart_settings
 
 
 def get_context(context):
@@ -16,8 +13,12 @@ def get_context(context):
 	context.show_sidebar = True
 	context.breadcrumbs = True
 
+	if not cint(get_shopping_cart_settings().enabled) or frappe.session.user == "Guest":
+		frappe.throw(_("You need to be logged in to access this page"), frappe.PermissionError)
+
 	try:
 		context.doc = frappe.get_doc(frappe.form_dict.doctype, frappe.form_dict.name)
+		context.title = _("Subscription {0}").format(frappe.form_dict.name)
 	except Exception:
 		frappe.local.flags.redirect_location = "/subscriptions"
 		raise frappe.Redirect
@@ -25,30 +26,13 @@ def get_context(context):
 	context.next_invoice_date = (
 		context.doc.get_next_invoice_date() if hasattr(context.doc, "get_next_invoice_date") else None
 	)
-	context.subscription_plans = get_subscription_plans(context.doc.customer)
+
 	context.payment_requests = get_open_payment_requests_for_subscription(frappe.form_dict.name)
-
-	if (
-		not cint(get_shopping_cart_settings().enabled)
-		or frappe.session.user == "Guest"
-	):
-		frappe.throw(_("You need to be logged in to access this page"), frappe.PermissionError)
-
-
-def get_subscription_plans(customer):
-	from frappe.utils.nestedset import get_root_of
-
-	customer_group = frappe.db.get_value("Customer", customer, "customer_group")
-	root_customer_group = get_root_of("Customer Group")
-	plans = frappe.get_all(
-		"Subscription Plan",
-		filters={
-			"enable_on_portal": 1,
-			"customer_group": ("in", [customer_group, root_customer_group, None]),
-		},
-	)
-
-	return [frappe.get_doc("Subscription Plan", plan.name) for plan in plans]
+	context.customer = context.doc.get_customer_details(ignore_permissions=True)
+	context.billing_contact = {
+		"name": " ".join(frappe.db.get_value("Contact", context.doc, ["first_name", "last_name"])),
+		"email": context.doc.contact_email,
+	}
 
 
 def get_open_payment_requests_for_subscription(subscription):
@@ -65,17 +49,19 @@ def get_open_payment_requests_for_subscription(subscription):
 		},
 		fields=["name", "payment_key", "grand_total", "reference_doctype", "reference_name", "currency"],
 		order_by="transaction_date desc",
+		distinct=True,
 	)
 
-	references = []
 	for payment_request in payment_requests:
 		if payment_request.reference_doctype == "Sales Invoice":
 			invoice = frappe.db.get_value(
 				payment_request.reference_doctype,
 				payment_request.reference_name,
-				("outstanding_amount", "docstatus"),
+				("outstanding_amount", "docstatus", "from_date", "to_date"),
 				as_dict=True,
 			)
+			payment_request["from_date"] = invoice.from_date
+			payment_request["to_date"] = invoice.to_date
 			if invoice.docstatus != 1 or not invoice.outstanding_amount:
 				frappe.db.set_value("Payment Request", payment_request.name, "status", "Cancelled")
 				continue
@@ -84,21 +70,19 @@ def get_open_payment_requests_for_subscription(subscription):
 			order = frappe.db.get_value(
 				payment_request.reference_doctype,
 				payment_request.reference_name,
-				("advance_paid", "docstatus", "status"),
+				("per_billed", "docstatus", "status", "from_date", "to_date"),
 				as_dict=True,
 			)
-			if (
-				not order.docstatus == 1
-				or order.outstanding_amount
-				or order.status not in ("Completed", "Closed")
-			):
+			payment_request["from_date"] = order.from_date
+			payment_request["to_date"] = order.to_date
+			if order.docstatus != 1 or order.per_billed >= 100.0 or order.status in ("Completed", "Closed"):
 				frappe.db.set_value("Payment Request", payment_request.name, "status", "Cancelled")
 				continue
 
-		if (payment_request.reference_doctype, payment_request.reference_name) not in references:
-			payment_request["payment_link"] = get_payment_link(payment_request.payment_key)
-			output.append(payment_request)
-			references.append((payment_request.reference_doctype, payment_request.reference_name))
+		payment_request["payment_link"] = get_url(
+			"/payments?link={0}".format(payment_request.payment_key)
+		)
+		output.append(payment_request)
 
 	return output
 
@@ -115,46 +99,6 @@ def remove_subscription_line(subscription, line):
 	subscription = frappe.get_doc("Subscription", subscription)
 	subscription.remove_plan(line)
 	return subscription.save(ignore_permissions=True)
-
-
-@frappe.whitelist()
-def new_subscription(template, process=False):
-	process = sbool(process)
-
-	customer = None
-	customers, suppliers = get_customers_suppliers("Integration References", frappe.session.user)
-	customer = customers[0] if customers else get_party().name
-
-	company = get_shopping_cart_settings().company
-
-	subscription = make_subscription(
-		template=template,
-		company=company,
-		customer=customer,
-		start_date=nowdate(),
-		ignore_permissions=True,
-	)
-
-	if process:
-		frappe.flags.mute_messages = True
-		subscription.process()
-		frappe.flags.mute_messages = False
-
-
-	payment_key = frappe.db.get_value(
-		"Payment Request",
-		{
-			"reference_doctype": "Subscription",
-			"reference_name": subscription.name,
-			"status": "Initiated",
-		},
-		"payment_key",
-	)
-
-	return {
-		"subscription": subscription,
-		"payment_link": get_url("/payments?link={0}".format(payment_key)) if payment_key else None,
-	}
 
 
 @frappe.whitelist()
