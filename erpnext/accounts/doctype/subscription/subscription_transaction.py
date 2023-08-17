@@ -342,6 +342,7 @@ class SubscriptionPaymentRequestGenerator:
 					"print_format": self.subscription.print_format,
 					"subscription": self.subscription.name,
 					"mode_of_payment": self.subscription.mode_of_payment,
+					"recipient_id": self.subscription.contact_email,
 				}
 			)
 		)
