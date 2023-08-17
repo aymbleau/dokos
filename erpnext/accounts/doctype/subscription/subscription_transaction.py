@@ -207,14 +207,14 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 			invoice.update_stock = True
 			invoice._action = "save"
 			invoice.run_method("validate")
-
 			return invoice.grand_total
 		except erpnext.exceptions.PartyDisabled:
 			if not self.is_cancelled():
 				self.subscription.reload()
 				self.subscription.cancel_subscription()
 		except Exception:
-			frappe.log_error(title=_("Subscription Grand Total Simulation Error"))
+			if not frappe.flags.in_migrate:
+				frappe.log_error(title=_("Subscription Grand Total Simulation Error"))
 
 
 class SubscriptionSalesOrderGenerator(SubscriptionTransactionBase):

@@ -34,7 +34,9 @@ def execute():
 				s.billing_interval,
 				s.billing_interval_count,
 				s.generate_invoice_at_period_start,
-				s.get("start_date") if dt == "Subscription Template" else "Delivery date",
+				(s.get("start_date") if s.get("start_date") != "Creation date" else "Delivery date")
+				if dt == "Subscription Template"
+				else "Delivery date",
 			)
 			for s in subscriptions
 		)
@@ -54,11 +56,9 @@ def execute():
 					"doctype": "Recurrence Period",
 					"title": title,
 					"billing_interval": subscription_recurrence[0],
-					"billing_interval_count": subscription_recurrence[1] or 1,
+					"billing_interval_count": subscription_recurrence[1],
 					"generate_invoice_at_period_start": subscription_recurrence[2],
-					"start_date": subscription_recurrence[3]
-					if subscription_recurrence[3] != "Creation date"
-					else "Delivery date",
+					"start_date": subscription_recurrence[3],
 				}
 			).insert(ignore_if_duplicate=True)
 
