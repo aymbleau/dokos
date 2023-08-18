@@ -18,7 +18,7 @@
 			:allow_multiple="false"
 			:method="method"
 		/>
-		<vue-good-table
+		<!-- <vue-good-table
 			v-show="showData && columns.length && !submitted"
 			:columns="columns"
 			:rows="rows"
@@ -35,7 +35,7 @@
 				rowsPerPageLabel: __('Rows per page'),
 				ofLabel: __('of')
 			}"
-		/>
+		/> -->
 		<div v-show="submitted" class="flex flex-wrap info-section justify-center align-center">
 			<div class="text-muted">
 				<div v-show="show_spinner" class="text-center"><i class="fas fa-spinner fa-spin fa-2x"></i></div>
@@ -46,14 +46,12 @@
 </template>
 
 <script>
-import { VueGoodTable } from 'vue-good-table';
 import FileUploader from '../../../../../../frappe/frappe/public/js/frappe/file_uploader/FileUploader.vue';
 import BankAccountPreview from './BankAccountPreview.vue';
 
 export default {
 	name: 'BankTransactionImporter',
 	components: {
-		VueGoodTable,
 		FileUploader,
 		BankAccountPreview
 	},
@@ -173,7 +171,6 @@ export default {
 </script>
 
 <style lang='scss'>
-@import 'node_modules/vue-good-table/dist/vue-good-table';
 @import 'frappe/public/scss/good-grid.scss';
 
 .account-preview {

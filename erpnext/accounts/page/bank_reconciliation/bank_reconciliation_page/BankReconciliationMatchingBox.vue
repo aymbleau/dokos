@@ -19,7 +19,7 @@
 			</div>
 		</div>
 		<div class="documents-table">
-			<vue-good-table
+			<!-- <vue-good-table
 				v-show="matching_documents[document_type].length"
 				:columns="columns"
 				:rows="rows"
@@ -58,7 +58,7 @@
 						{{props.formattedRow[props.column.field]}}
 					</span>
 				</template>
-			</vue-good-table>
+			</vue-good-table> -->
 		</div>
 		<div v-show="!transactions.length && !matching_documents[document_type].length" class="flex flex-wrap justify-center align-center border rounded no-data">
 			{{ __("Select a bank transaction to find matching transactions") }}
@@ -76,12 +76,9 @@
 </template>
 
 <script>
-import { VueGoodTable } from 'vue-good-table';
-
 export default {
 	name: 'BankReconciliationMatchingBox',
 	components: {
-		VueGoodTable
 	},
 	props: {
 		transactions: {
@@ -170,7 +167,6 @@ export default {
 </script>
 
 <style lang='scss'>
-@import 'node_modules/vue-good-table/dist/vue-good-table';
 @import 'frappe/public/scss/good-grid.scss';
 
 .matching-box {

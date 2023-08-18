@@ -19,7 +19,7 @@
 			</div>
 		</div>
 		<div class="transactions-table">
-			<vue-good-table
+			<!-- <vue-good-table
 				v-show="transactions.length"
 				:columns="columns"
 				:rows="mapped_transactions"
@@ -58,7 +58,7 @@
 						{{props.formattedRow[props.column.field]}}
 					</span>
 				</template>
-			</vue-good-table>
+			</vue-good-table> -->
 			<div v-show="!transactions.length" class="flex flex-wrap justify-center align-center border rounded no-data">
 				{{ __("No data available for this period")}}
 			</div>
@@ -72,11 +72,9 @@
 </template>
 
 <script>
-import { VueGoodTable } from 'vue-good-table';
 export default {
 	name: 'BankReconciliationTransactionList',
 	components: {
-		VueGoodTable
 	},
 	props: {
 		bank_account: {
@@ -192,7 +190,6 @@ export default {
 </script>
 
 <style lang='scss'>
-@import 'node_modules/vue-good-table/dist/vue-good-table';
 @import 'frappe/public/scss/good-grid.scss';
 
 .transactions-table {
