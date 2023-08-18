@@ -124,7 +124,7 @@ class SubscriptionPeriod:
 		elif not (self.subscription.generate_invoice_at_period_start):
 			return add_days(self.subscription.current_invoice_end, 1)
 		elif self.subscription.current_invoice_start:
-			if self.subscription.get_state_value("current_sales_invoice"):
+			if self.subscription.get_state_value("sales_invoice"):
 				return add_days(self.subscription.current_invoice_end, 1)
 			else:
 				return self.subscription.current_invoice_start

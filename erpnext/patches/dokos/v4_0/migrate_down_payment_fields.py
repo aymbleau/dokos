@@ -3,7 +3,7 @@ from frappe.model.utils.rename_field import rename_field
 
 
 def execute():
-	frappe.reload_doc("accounts", "doctype", "Company")
+	frappe.reload_doc("setup", "doctype", "Company")
 
 	try:
 		rename_field(
