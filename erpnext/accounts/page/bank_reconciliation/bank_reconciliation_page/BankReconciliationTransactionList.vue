@@ -190,8 +190,6 @@ export default {
 </script>
 
 <style lang='scss'>
-@import 'frappe/public/scss/good-grid.scss';
-
 .transactions-table {
 	margin-bottom: 50px;
 	.section-title {

@@ -167,8 +167,6 @@ export default {
 </script>
 
 <style lang='scss'>
-@import 'frappe/public/scss/good-grid.scss';
-
 .matching-box {
 	.section-title {
 		border-bottom: 1px solid #d1d8dd;

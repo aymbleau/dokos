@@ -171,8 +171,6 @@ export default {
 </script>
 
 <style lang='scss'>
-@import 'frappe/public/scss/good-grid.scss';
-
 .account-preview {
 	margin-bottom: 20px;
 }
