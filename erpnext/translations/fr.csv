@@ -318,64 +318,6 @@ INV-.####<br>
 <h4>Variables</h4>
 
 <p>Les variables sont compilées grâce au language de modelisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
-"<h4>Contract Template Example</h4>
-
-<pre>Contract for Customer {{ party_name }}
-
--Valid From : {{ start_date }}
--Valid To : {{ end_date }}
-</pre>
-
-<h4>How to get fieldnames</h4>
-
-<p>The field names you can use in your Contract Template are the fields in the Contract for which you are creating the template. You can find out the fields of any documents via Setup &gt; Customize Form View and selecting the document type (e.g. Contract)</p>
-
-<h4>Templating</h4>
-
-<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">read this documentation.</a></p>","<h4>Exemple de modèle de contrat</h4>
-
-<pre>Contrat pour le client {{ party_name }}
-
--Valide à partir du : {{ start_date }}
--Valide jusqu'au : {{ end_date }}
-</pre>
-
-<h4>Comment obtenir les noms de champs</h4>
-
-<p>Les noms de champs que vous pouvez utiliser dans vos modèles de contrats sont les noms des champs dans le type de document pour lequel vous créez ce modèle. Vous pouvez trouver les champs de n'importe quel type de document via Personnalisations &gt; Personnalisation de formulaire et en sélectionnant le type de document (ex. Contrat)</p>
-
-<h4>Modèles</h4>
-
-<p>Les modèles sont compilés grâce au language Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
-"<h4>Standard Terms and Conditions Example</h4>
-
-<pre>Delivery Terms for Order number {{ name }}
-
--Order Date : {{ transaction_date }}
--Expected Delivery Date : {{ delivery_date }}
-</pre>
-
-<h4>How to get fieldnames</h4>
-
-<p>The fieldnames you can use in your email template are the fields in the document from which you are sending the email. You can find out the fields of any documents via Setup &gt; Customize Form View and selecting the document type (e.g. Sales Invoice)</p>
-
-<h4>Templating</h4>
-
-<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">read this documentation.</a></p>","<h4>Exemple de termes et conditions standard</h4>
-
-<pre>Conditions de livraison pour la commande {{ name }}
-
--Date de commande : {{ transaction_date }}
--Date de livraison prévue : {{ delivery_date }}
-</pre>
-
-<h4>Comment récupérer les noms de champs</h4>
-
-<p>Les champs de nom utilisables dans vos modèles d'email sont les champs du document depuis lequel vous envoyez l'email. Vous pouvez trouvez les champs de tous les documents via Personnalisations > Personnaliser un formulaire et en sélectionnant le type de document concerné (ex. Facture de vente)</p>
-
-<h4>Modèles</h4>
-
-<p>Les modèles sont compilés grâce au language Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
 "<h4>Standard Terms and Conditions Example</h4>
 
 <pre>Delivery Terms for Order number {{ name }}
@@ -1041,17 +983,6 @@ Note: BOM = Bill of Materials","Agréger un groupe de **Items** dans un autre **
 |Par exemple : Si vous vendez des ordinateurs portables et des sacs à dos séparément et que vous avez un prix spécial si le client achète les deux, alors l'ordinateur portable + le sac à dos seront un nouvel article groupé de produits.
 |
 |Note: BOM = Nomenclature",
-"Aggregate group of **Items** into another **Item**. This is useful if you are bundling a certain **Items** into a package and you maintain stock of the packed **Items** and not the aggregate **Item**.
-
-The package **Item** will have ""Is Stock Item"" as ""No"" and ""Is Sales Item"" as ""Yes"".
-
-For Example: If you are selling Laptops and Backpacks separately and have a special price if the customer buys both, then the Laptop + Backpack will be a new Product Bundle Item.
-
-Note: BOM = Bill of Materials","Agrège un groupe d'**Articles** en un autre **Article**. Cela peut être utile si vous associez certains **articles** ensemble et que vous suivez le stock des **articles** composant l'ensemble et non celui de l'**article** agrégé.
-
-L'**article** agrégé aura ""Est un article en stock"" égal à ""Non"" et ""Est un article à vendre"" égal à ""Oui"".
-
-Par exemple: Si vous vendez des ordinateurs et des sacs à dos séparément et avez un prix spécial si vos clients achètent les deux, alors vous composerez un nouvel ensemble de produits composé d'un ordinateur + un sac à dos.",
 Agreement Details,Détails de l'accord,
 Agriculture,Agriculture,
 Airline,Compagnie Aérienne,
