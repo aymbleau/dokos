@@ -63,7 +63,7 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 			onchange: function() {
 				if (this.value) {
 					me.bank_account = this.value;
-					erpnext.bank_reconciliation.trigger("filter_change", {name: 'bankAccount', value: me.bank_account})
+					erpnext.bank_reconciliation.trigger("filter_change", {name: 'BANK_ACCOUNT', value: me.bank_account})
 				} else {
 					me.bank_account = null;
 				}
@@ -79,7 +79,7 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 			onchange: function() {
 				if (this.value) {
 					me.date_range = this.value;
-					erpnext.bank_reconciliation.trigger("filter_change", {name: 'dateRange', value: me.date_range})
+					erpnext.bank_reconciliation.trigger("filter_change", {name: 'DATE_RANGE', value: me.date_range})
 				} else {
 					me.date_range = null;
 				}
