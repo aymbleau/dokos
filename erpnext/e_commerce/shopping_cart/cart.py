@@ -378,9 +378,9 @@ def render_quotation(context=None):
 
 @frappe.whitelist()
 def add_new_address(doc):
-	doc = frappe.parse_json(doc)
-	doc.update({"doctype": "Address"})
-	address = frappe.get_doc(doc)
+	address = frappe.new_doc("Address")
+	address.update(frappe.parse_json(doc))
+	address.link_address()
 	address.save(ignore_permissions=True)
 
 	return address
