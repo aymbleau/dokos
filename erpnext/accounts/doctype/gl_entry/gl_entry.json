@@ -276,7 +276,21 @@
    "fieldtype": "Currency",
    "label": "Credit Amount in Transaction Currency",
    "options": "transaction_currency"
-  }
+  },
+  {
+    "fieldname": "accounting_journal",
+    "fieldtype": "Link",
+    "label": "Accounting Journal",
+    "options": "Accounting Journal"
+   },
+   {
+    "fieldname": "accounting_entry_number",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "in_standard_filter": 1,
+    "label": "Accounting Entry Number",
+    "read_only": 1
+   }
  ],
  "icon": "fa fa-list",
  "idx": 1,
