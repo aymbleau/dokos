@@ -1,25 +1,26 @@
 <template>
-	<div v-show="bankAccount && start_date && end_date">
-		<bank-reconciliation-chart
-			:bank_account="bankAccount"
+	<div v-show="bank_account && start_date && end_date">
+		<BankReconciliationChart
+			ref="reconciliationChart"
+			:bank_account="bank_account"
 			:start_date="start_date"
 			:end_date="end_date"
 		/>
-		<bank-reconciliation-info
-			:bank_account="bankAccount"
+		<BankReconciliationInfo
+			:bank_account="bank_account"
 			:start_date="start_date"
 			:end_date="end_date"
 		/>
-		<bank-reconciliation-actions
+		<BankReconciliationActions
 			:selected_transactions="selectedTransactions"
 			:selected_documents="selectedDocuments"
 			@resetList="reset_list"
 		/>
 		<div class="row reconciliation-dashboard">
 			<div class="col-md-6">
-				<bank-reconciliation-transaction-list
+				<BankReconciliationTransactionList
 					ref="transactionsList"
-					:bank_account="bankAccount"
+					:bank_account="bank_account"
 					:start_date="start_date"
 					:end_date="end_date"
 					:selected_transactions="selectedTransactions"
@@ -27,7 +28,7 @@
 				/>
 			</div>
 			 <div class="col-md-6">
-				<bank-reconciliation-matching-box
+				<BankReconciliationMatchingBox
 					:transactions="selectedTransactions"
 					@documentsChange="documents_change"
 				/>
@@ -36,76 +37,75 @@
 	</div>
 </template>
 
-<script>
+<script setup>
+import { ref, computed} from 'vue'
+
 import BankReconciliationChart from './BankReconciliationChart.vue';
 import BankReconciliationTransactionList from './BankReconciliationTransactionList.vue';
 import BankReconciliationInfo from './BankReconciliationInfo.vue';
 import BankReconciliationMatchingBox from './BankReconciliationMatchingBox.vue';
 import BankReconciliationActions from './BankReconciliationActions.vue';
 
-export default {
-	name: 'BankReconciliation',
-	components: {
-		BankReconciliationChart,
-		BankReconciliationTransactionList,
-		BankReconciliationInfo,
-		BankReconciliationMatchingBox,
-		BankReconciliationActions
+const props = defineProps({
+	bank_account: {
+		type: String,
+		default: null
 	},
-	props: {
-		bank_account: {
-			type: String,
-			default: null
-		},
-		date_range: {
-			type: Array,
-			default: []
-		}
-	},
-	data() {
-		return {
-			bankAccount: this.bank_account,
-			dateRange: this.date_range,
-			selectedTransactions: [],
-			selectedDocuments: []
-		}
-	},
-	computed: {
-		start_date: function() {
-			return this.dateRange[0]
-		},
-		end_date: function() {
-			return this.dateRange[1]
-		}
-	},
-	created() {
-		erpnext.bank_reconciliation.on('filter_change', data => {
-			this[data.name] = data.value;
-		})
-
-		erpnext.bank_reconciliation.on('refresh', () => {
-			this.reset_list()
-		})
-	},
-	methods: {
-		transactions_change: function(selection) {
-			this.selectedTransactions = selection;
-			this.check_selected_rows()
-		},
-		documents_change: function(selection) {
-			this.selectedDocuments = selection;
-			this.check_selected_rows()
-		},
-		check_selected_rows: function(selection) {
-			if (this.selectedTransactions.length > 1 && this.selectedDocuments.length > 1) {
-				frappe.msgprint(__("Please select only one bank transaction and multiple documents or multiple bank transactions and only one document."))
-			}
-		},
-		reset_list: function() {
-			this.$refs.transactionsList.get_transaction_list(true);
-		}
+	date_range: {
+		type: Array,
+		default: () => []
 	}
+})
 
+const bank_account = ref(props.bank_account)
+const date_range = ref(props.date_range)
+const transactionsList = ref(null)
+const reconciliationChart = ref(null)
+const selectedTransactions = ref([])
+const selectedDocuments = ref([])
+
+const start_date = computed(() => {
+	return date_range.value[0]
+})
+
+const end_date = computed(() => {
+	return date_range.value[1]
+})
+
+erpnext.bank_reconciliation.on('filter_change', data => {
+	switch (data.name) {
+		case 'BANK_ACCOUNT':
+			bank_account.value = data.value;
+			break;
+		case 'DATE_RANGE':
+			date_range.value = data.value;
+			break;
+	}
+})
+
+erpnext.bank_reconciliation.on('refresh', () => {
+	reset_list()
+})
+
+function transactions_change(selection) {
+	selectedTransactions.value = selection;
+	check_selected_rows()
+}
+
+function documents_change(selection) {
+	selectedDocuments.value = selection;
+	check_selected_rows()
+}
+
+function check_selected_rows() {
+	if (selectedTransactions.length > 1 && selectedDocuments.length > 1) {
+		frappe.msgprint(__("Please select only one bank transaction and multiple documents or multiple bank transactions and only one document."))
+	}
+}
+
+function reset_list() {
+	transactionsList.value.get_transaction_list();
+	reconciliationChart.value.getChartData();
 }
 </script>
 

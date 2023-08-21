@@ -1,5 +1,5 @@
 <template>
-	<div v-if="transactions" class="matching-box">
+	<div v-show="props.transactions.length" class="matching-box">
 		<div class="text-center">
 			<div class="section-title">
 					<h4>{{ __("Documents") }}</h4>
@@ -19,54 +19,9 @@
 			</div>
 		</div>
 		<div class="documents-table">
-			<!-- <vue-good-table
-				v-show="matching_documents[document_type].length"
-				:columns="columns"
-				:rows="rows"
-				:fixed-header="false"
-				styleClass="vgt-table striped"
-				:pagination-options="{
-					enabled: true,
-					mode: 'records',
-					perPage: 10,
-					dropdownAllowAll: false,
-					nextLabel: __('next'),
-					prevLabel: __('prev'),
-					rowsPerPageLabel: __('Rows per page'),
-					ofLabel: __('of')
-				}"
-				:selectOptions="{
-					enabled: true,
-					selectOnCheckboxOnly: false,
-					selectionText: __('rows selected'),
-					clearSelectionText: __('clear'),
-				}"
-				:search-options="{
-					enabled: true,
-					placeholder: __('Search for a specific document'),
-				}"
-				@on-selected-rows-change="onSelectedRowsChange"
-			>
-				<template slot="table-row" slot-scope="props">
-					<span v-if="props.column.field == 'link'">
-						<a :href="props.row.link" target="_blank"><i class='uil uil-external-link-alt'></i></a>
-					</span>
-					<span v-else-if="props.column.field == 'amount' && props.row.amount == 0">
-						{{ __(props.row.status) }}
-					</span>
-					<span v-else>
-						{{props.formattedRow[props.column.field]}}
-					</span>
-				</template>
-			</vue-good-table> -->
+			<div ref="matchingbox"></div>
 		</div>
-		<div v-show="!transactions.length && !matching_documents[document_type].length" class="flex flex-wrap justify-center align-center border rounded no-data">
-			{{ __("Select a bank transaction to find matching transactions") }}
-		</div>
-		<div v-show="transactions.length && !matching_documents[document_type].length" class="flex flex-wrap justify-center align-center border rounded no-data">
-			{{ __("No matching document found for your selection") }}
-		</div>
-		<div v-show="matching_documents[document_type].length || (transactions.length && !matching_documents[document_type].length)" class="text-center document-options">
+		<div v-show="tableData.length || (props.transactions.length && !tableData.length)" class="text-center document-options">
 			<div class="btn-group" role="group" aria-label="Document Options">
 				<button type="button" class="btn btn-default" @click="get_linked_docs(false)">{{ __("Show the full list") }}</button>
 				<button type="button" class="btn btn-primary" @click="create_new_document">{{ __("Create a new {0}", [__(document_type)]) }}</button>
@@ -75,95 +30,142 @@
 	</div>
 </template>
 
-<script>
-export default {
-	name: 'BankReconciliationMatchingBox',
-	components: {
-	},
-	props: {
-		transactions: {
-			type: Array,
-			default: () => []
-		}
-	},
-	data() {
-		return {
-			document_type: 'Payment Entry',
-			columns: [
-				{field: 'name', hidden: true},
-				{label:__('Date'), field:'date', type: "date", dateInputFormat: 'yyyy-MM-dd', dateOutputFormat: frappe.datetime.get_user_date_fmt().replace(/m/g, 'M')},
-				{label:__('Party'), field:'party', width: "20%"},
-				{label:__('Amount'), field:'amount', type: 'decimal', formatFn: this.formatAmount, width: "30%"},
-				{label:__('Reference'), field:'reference_string', width: "30%", html: true},
-				{label:__('Reference Date'), field:'reference_date', type: "date", dateInputFormat: 'yyyy-MM-dd', dateOutputFormat: frappe.datetime.get_user_date_fmt().replace(/m/g, 'M')},
-				{field:'link'}
-			]
-		}
-	},
-	computed: {
-		rows: function() {
-			return this.matching_documents[this.document_type].map(document => ({...document,
-				date: document.posting_date,
-				doctype: this.document_type,
-				link: `/app/Form/${this.document_type}/${document.name}`
-			}))
-		},
-		matching_documents: function() {
-			let documents = {
-				'Payment Entry': [],
-				'Journal Entry': [],
-				'Sales Invoice': [],
-				'Purchase Invoice': []
+<script setup>
+import {ref, onMounted, watch} from 'vue'
+import { TabulatorFull as Tabulator } from 'tabulator-tables';
+
+const props = defineProps({
+	transactions: {
+		type: Array,
+		default: () => []
+	}
+})
+
+const matchingbox = ref(null);
+const tabulator = ref(null);
+const tableData = ref([]);
+
+const document_type = ref("Payment Entry");
+
+const columns = [
+	{
+		title: __('Date'), field: 'date', formatter: function (cell, formatterParams, onRendered) {
+			const cellValue = cell.getValue();
+
+			if (!cellValue) {
+				return null;
 			}
-			// Todo: extend this with a hook
-			if (Object.keys(frappe.boot.module_app).filter(f => f == "hr").length) {
-				documents['Expense Claim'] = []
-			}
-			return documents
+
+			return frappe.datetime.str_to_user(cellValue)
 		},
 	},
-	watch: {
-		transactions: function() {
-			this.get_linked_docs(true)
-		}
-	},
-	methods: {
-		change_doctype: function(dt) {
-			this.document_type = dt;
-			this.get_linked_docs(true);
-		},
-		get_linked_docs: function(match) {
-			frappe.xcall('erpnext.accounts.page.bank_reconciliation.bank_transaction_match.get_linked_payments',
-				{bank_transactions: this.transactions, document_type: this.document_type, match: match}
-			).then((result) => {
-				this.matching_documents[this.document_type] = result;
-				// Force refresh because matching_documents is an object
-				const dt = this.document_type;
-				this.document_type = "";
-				this.document_type = dt;
-			})
-		},
-		formatAmount(value) {
-			return format_currency(value, this.transactions.length && this.transactions[0].currency)
-		},
-		create_new_document() {
-			if (this.document_type == "Payment Entry") {
-				frappe.xcall('erpnext.accounts.doctype.bank_transaction.bank_transaction.make_new_document',{
-					document_type: this.document_type,
-					transactions: this.transactions
-				}).then(r => {
-					const doclist = frappe.model.sync(r);
-					frappe.set_route("Form", doclist[0].doctype, doclist[0].name);
-				})
-			} else {
-				frappe.new_doc(this.document_type)
+	{ title: __('Party'), field: 'party', width: "20%" },
+	{
+		title: __('Amount'), field: 'amount', width: "20%", formatter: function (cell, formatterParams, onRendered) {
+			const cellValue = cell.getValue();
+			const row = cell.getRow();
+			const cellRowData = row.getData();
+
+			if (!cellValue) {
+				return null;
 			}
+
+			return format_currency(cellValue, cellRowData.currency)
 		},
-		onSelectedRowsChange: function(params) {
-			this.$emit('documentsChange', params.selectedRows)
+	},
+	{ title: __('Reference'), field: 'reference_string', width: "30%" },
+	{ title: __('Reference Date'), field: 'reference_date' },
+	{
+		title: __("Link"), field: 'link', formatter: function (cell, formatterParams, onRendered) {
+			const cellValue = cell.getValue();
+
+			if (!cellValue) {
+				return null;
+			}
+
+			return `<a :href="${cellValue}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`
 		}
 	}
+]
+
+const matching_documents = {
+	'Payment Entry': [],
+	'Journal Entry': [],
+	'Sales Invoice': [],
+	'Purchase Invoice': []
 }
+// Todo: extend this with a hook
+if (Object.keys(frappe.boot.module_app).filter(f => f == "hr").length) {
+	Object.assign(matching_documents, {"Expense Claim": []})
+}
+
+const emit = defineEmits(['documentsChange'])
+function onSelectedRowsChange () {
+	var selectedData = tabulator.value.getSelectedData();
+	emit('documentsChange', selectedData)
+}
+
+function change_doctype (dt) {
+	document_type.value = dt;
+	get_linked_docs(true);
+}
+
+function get_linked_docs (match) {
+	frappe.xcall('erpnext.accounts.page.bank_reconciliation.bank_transaction_match.get_linked_payments',
+		{
+			bank_transactions: props.transactions,
+			document_type: document_type.value,
+			match: match
+		}
+	).then((result) => {
+		const mapped_result = result.map(document => ({...document,
+			date: document.posting_date,
+			doctype: document_type.value,
+			link: `/app/Form/${document_type.value}/${document.name}`
+		}))
+
+		Object.assign(matching_documents, {[document_type.value]: mapped_result});
+		tableData.value = mapped_result
+	})
+}
+
+function create_new_document() {
+	if (document_type.value == "Payment Entry") {
+		frappe.xcall('erpnext.accounts.doctype.bank_transaction.bank_transaction.make_new_document',{
+			document_type: document_type.value,
+			transactions: props.transactions
+		}).then(r => {
+			const doclist = frappe.model.sync(r);
+			frappe.set_route("Form", doclist[0].doctype, doclist[0].name);
+		})
+	} else {
+		frappe.new_doc(document_type.value)
+	}
+}
+
+onMounted(() => {
+	tabulator.value = new Tabulator(matchingbox.value, {
+		data: tableData.value,
+		columns: columns,
+		selectable: true,
+		placeholder: function() {
+			return !props.transactions.length ? __("Select a bank transaction to find matching transactions") : __("No matching document found for your selection")
+		}
+	});
+
+	tabulator.value.on("rowSelectionChanged", function(data, rows, selected, deselected) {
+		onSelectedRowsChange()
+	});
+})
+
+watch(() => props.transactions, () => {
+	get_linked_docs(true)
+});
+
+watch(tableData, (newData, oldData) => {
+	tabulator.value.replaceData(newData);
+})
+
 </script>
 
 <style lang='scss'>
