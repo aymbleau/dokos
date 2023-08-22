@@ -302,7 +302,7 @@ class Subscription(Document):
 	def get_state(self):
 		return frappe._dict(frappe.parse_json(self.subscription_state or "{}"))
 
-	def set_new_period_state(self):
+	def clear_period_state(self):
 		for key in ["sales_order", "sales_invoice", "payment_request"]:
 			self.set_state(key, "")
 
@@ -510,16 +510,29 @@ def make_subscription_from_sales_order_item(doc, method):
 	if not doc.recurrence_period:
 		return
 
+	if doc.doctype != "Sales Order":
+		frappe.throw("This function can only be called for a Sales Order")
+
+	if doc.get("subscription"):
+		frappe.throw("This Sales Order is already linked to a Subscription")
+
+	# Make a subscription from the Sales Order
 	subscription = make_subscription(doc.name, ignore_permissions=True)
+	subscription.set_state("sales_order", doc.name)
 	subscription.insert(ignore_permissions=True)
 
+	# Link the Sales Order to the Subscription
 	doc.subscription = subscription.name
 	frappe.db.set_value(doc.doctype, doc.name, "subscription", subscription.name)
 
+	# NOTE: Because the process method will reset the subscription state,
+	# which means it will lose track the Sales Order, that was just made,
+	# we have to add this flag to avoid the creation of a duplicate Order
+	subscription.flags.is_new_subscription = True
 	subscription.run_method("process")
 
 
-def make_subscription(source_name, target_doc=None, ignore_permissions=False):
+def make_subscription(source_name, target_doc=None, ignore_permissions=False) -> Subscription:
 	def postprocess(source, target_doc):
 		plans_linked_to_recurrence = []
 		for plan in target_doc.plans:

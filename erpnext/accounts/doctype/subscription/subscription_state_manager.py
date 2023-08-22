@@ -1,9 +1,14 @@
+from typing import TYPE_CHECKING
+
 import frappe
 from frappe.utils.data import add_days, add_to_date, flt, getdate, nowdate
 
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.subscription.subscription import Subscription
+
 
 class SubscriptionPeriod:
-	def __init__(self, subscription, start=None, end=None):
+	def __init__(self, subscription: "Subscription", start=None, end=None):
 		self.subscription = subscription
 		self.recurrence_period = frappe.get_cached_doc(
 			"Recurrence Period",
@@ -25,8 +30,9 @@ class SubscriptionPeriod:
 			self.subscription.current_invoice_end = current_invoice_end
 			self.subscription.db_set("current_invoice_end", current_invoice_end, update_modified=False)
 
-			if not self.subscription.is_new():
-				self.subscription.set_new_period_state()
+			is_new = self.subscription.is_new() or self.subscription.flags.is_new_subscription
+			if not is_new:
+				self.subscription.clear_period_state()
 
 	def get_current_invoice_start(self):
 		if SubscriptionStateManager(self.subscription).is_trial() or (
