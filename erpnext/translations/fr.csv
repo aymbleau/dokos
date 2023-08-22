@@ -976,11 +976,11 @@ The package **Item** will have ""Is Stock Item"" as ""No"" and ""Is Sales Item""
 
 For Example: If you are selling Laptops and Backpacks separately and have a special price if the customer buys both, then the Laptop + Backpack will be a new Product Bundle Item.
 
-Note: BOM = Bill of Materials","Agréger un groupe de **Items** dans un autre **Item**. C'est utile si vous regroupez certains **Items** dans un paquet et que vous gardez en stock les **Items** emballés et non le **Item** agrégé.
-|
-|Le paquet **Item** aura pour ""Est un article en stock"" la valeur ""Non"" et pour ""Autoriser la vente"" la valeur ""Oui"".
-|
-|Par exemple : Si vous vendez des ordinateurs portables et des sacs à dos séparément et que vous avez un prix spécial si le client achète les deux, alors l'ordinateur portable + le sac à dos seront un nouvel article groupé de produits.
+Note: BOM = Bill of Materials","Agrège un groupe d'**Articles** en un autre **Article**. Cela peut être utile si vous associez certains **articles** ensemble et que vous suivez le stock des **articles** composant l'ensemble et non celui de l'**article** agrégé.
+
+L'**article** agrégé aura ""Est un article en stock"" égal à ""Non"" et ""Est un article à vendre"" égal à ""Oui"".
+
+Par exemple: Si vous vendez des ordinateurs et des sacs à dos séparément et avez un prix spécial si vos clients achètent les deux ensemble, alors vous composerez un nouvel ensemble de produits composé d'un ordinateur + un sac à dos.
 |
 |Note: BOM = Nomenclature",
 Agreement Details,Détails de l'accord,
