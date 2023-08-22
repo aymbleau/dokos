@@ -3,8 +3,15 @@
 {% set cart_settings = shopping_cart.cart_settings %}
 {% set product_info = shopping_cart.product_info %}
 
-{% set default_recurrence = doc.enabled_recurrence_periods[0].recurrence_period if doc.is_recurring_item else None %}
-{% set recurrence_info = product_info["price_per_recurrence"].get(default_recurrence, {}) if "price_per_recurrence" in product_info else None %}
+{%- if doc.is_recurring_item and ("price_per_recurrence" in product_info) -%}
+	{%- if doc.enabled_recurrence_periods -%}
+		{%- set default_recurrence = doc.enabled_recurrence_periods[0].recurrence_period -%}
+	{%- else -%}
+		{%- set default_recurrence = product_info["price_per_recurrence"].keys() | first -%}
+	{%- endif -%}
+	{%- set default_recurrence = default_recurrence or None -%}{# cast Jinja errors to None #}
+	{%- set recurrence_info = product_info["price_per_recurrence"].get(default_recurrence, None) if default_recurrence else None -%}
+{%- endif -%}
 
 <div class="item-cart row mt-2" data-variant-item-code="{{ item_code }}">
 	<div class="col-md-12">
@@ -34,7 +41,7 @@
 					{% endfor %}
 				</div>
 			</div>
-			{% elif doc.is_recurring_item and doc.enabled_recurrence_periods %}
+			{% elif recurrence_info %}
 			<div class="product-recurrence-price">
 				<div class="product-recurrence-info">{{ recurrence_info["formatted_price_sales_uom"] or 0.0 }} / {{ _(recurrence_info["uom"]) }}</div>
 			</div>
@@ -170,7 +177,7 @@
 					<button
 						data-item-code="{{item_code}}"
 						data-item-qty=1
-						data-item-uom="{{ recurrence_info["uom"] if doc.enabled_recurrence_periods else product_info.sales_uom }}"
+						data-item-uom="{{ recurrence_info["uom"] if recurrence_info else product_info.sales_uom }}"
 						{% if doc.is_recurring_item %} data-recurrence-period="{{ default_recurrence }}"{% endif %}
 						class="btn btn-primary btn-add-to-cart mr-2"
 					>
