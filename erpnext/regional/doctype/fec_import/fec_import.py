@@ -301,9 +301,9 @@ class FECImportDocumentCreator:
 			):
 				continue
 
-			self.grouped_data[d["EcritureDate"]][f'{d["JournalCode"]} | {d["EcritureNum"]}'].append(
-				frappe._dict(d)
-			)
+			self.grouped_data[d["EcritureDate"]][
+				f'{d["JournalCode"]} | {d["EcritureNum"] or d["PieceRef"]}'
+			].append(frappe._dict(d))
 
 	@staticmethod
 	def parse_credit_debit(d):

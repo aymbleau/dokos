@@ -22,13 +22,13 @@ class FECImportSettings(Document):
 		company: DF.Link
 		create_purchase_invoices: DF.Check
 		create_sales_invoices: DF.Check
-		customer_group: DF.Link | None
+		customer_group: DF.Link
 		purchase_item: DF.Link | None
 		sales_item: DF.Link | None
 		submit_journal_entries: DF.Check
 		submit_purchase_invoices: DF.Check
 		submit_sales_invoices: DF.Check
-		supplier_group: DF.Link | None
-		territory: DF.Link | None
+		supplier_group: DF.Link
+		territory: DF.Link
 	# end: auto-generated types
 	pass
