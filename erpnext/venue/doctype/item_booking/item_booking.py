@@ -407,6 +407,29 @@ class ItemBooking(Document):
 			)
 		)
 
+	def cancel_appointment(self, ignore_links=False):
+		if ignore_links:
+			self.flags.ignore_links = True
+
+		# Check that the user is allowed to cancel the appointment
+		allow_event_cancellation = frappe.db.get_single_value(
+			"Venue Settings", "allow_event_cancellation"
+		)
+		if not allow_event_cancellation:
+			return frappe.throw("Item Booking cancellation is not allowed")
+
+		if self.status == "Cancelled":
+			return frappe.throw("Item Booking already cancelled")
+
+		# Cancellation delay is in minutes
+		cancellation_delay = (
+			cint(frappe.db.get_single_value("Venue Settings", "cancellation_delay")) / 60
+		)
+		if time_diff_in_minutes(self.starts_on, now_datetime()) < cancellation_delay:
+			return frappe.throw("Item Booking cannot be cancelled")
+
+		self.set_status("Cancelled")
+
 
 def get_list_context(context=None):
 	allow_event_cancellation = frappe.db.get_single_value(
@@ -523,19 +546,9 @@ def get_transactions_items(transaction_type, transactions):
 
 
 @frappe.whitelist()
-def cancel_appointments(ids, force=False):
-	ids = frappe.parse_json(ids)
-	for id in ids:
-		cancel_appointment(id, force)
-
-
-@frappe.whitelist()
 def cancel_appointment(id, force=False):
-	booking = frappe.get_doc("Item Booking", id)
-	if force:
-		booking.flags.ignore_links = True
-	booking.set_status("Cancelled")
-	return booking
+	booking: ItemBooking = frappe.get_doc("Item Booking", id)  # type: ignore
+	booking.cancel_appointment(ignore_links=force)
 
 
 @frappe.whitelist(allow_guest=True)

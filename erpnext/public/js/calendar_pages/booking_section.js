@@ -19,7 +19,14 @@ erpnext.booking_section = class BookingDialog {
 		this.read_only = frappe.session.user === "Guest";
 		this.wrapper = document.getElementsByClassName(this.parentId)[0];
 
+		/** @type {BookingCalendar?} */ this.booking_calendar = null;
 		this.build_calendar();
+	}
+
+	get_can_cancel_before() {
+		if (!this.can_cancel) return null;
+		const delay_minutes = this.cancellation_delay / 60;
+		return frappe.datetime.add_minutes(frappe.datetime.nowdate(), delay_minutes);
 	}
 
 	build_calendar() {
@@ -43,6 +50,7 @@ erpnext.booking_section = class BookingDialog {
 class BookingCalendar extends frappe.ui.BaseWebCalendar {
 	init() {
 		this.slots = [];
+		/** @type {erpnext.booking_section?} */
 		this.booking_dialog = this.options.booking_dialog;
 	}
 
@@ -237,6 +245,8 @@ class BookingCalendar extends frappe.ui.BaseWebCalendar {
 
 class BookingSelector {
 	constructor(opts) {
+		/** @type {erpnext.booking_section} */ this.booking_dialog = null;
+		/** @type {BookingCalendar} */ this.booking_calendar = null;
 		Object.assign(this, opts);
 		this.credits = 0.0;
 		this.make()
@@ -352,7 +362,21 @@ class BookingSelector {
 		if (slot.status == "selected") {
 			this.remove_booked_slot(slot.id)
 		} else if (slot.status == "confirmed") {
-			window.location = "/bookings"
+			const max_cancel_date = this.booking_dialog.get_can_cancel_before();
+			const slot_start = frappe.datetime.add_minutes(slot.start, 0);
+			if (!max_cancel_date || slot_start < max_cancel_date) {
+				// window.location = "/bookings"
+				return;
+			}
+
+			frappe.confirm(__("Do you want to cancel this booking ?"), () => {
+				frappe.call({
+					method: "erpnext.venue.doctype.item_booking.item_booking.cancel_appointment",
+					args: { id: slot.id }
+				}).then(() => {
+					this.booking.refetchEvents();
+				})
+			});
 		} else {
 			if (this.credits > 0) {
 				this.showUseYourCreditsDialog(slot);
