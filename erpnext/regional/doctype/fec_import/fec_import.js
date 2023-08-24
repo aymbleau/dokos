@@ -41,6 +41,10 @@ frappe.ui.form.on('FEC Import', {
 			});
 
 			frm.add_custom_button(__("Create Accounts"), function() {
+				frappe.show_alert({
+					message: __("Accounts creation started"),
+					indicator: "orange"
+				})
 				frappe.call({
 					method: "create_accounts",
 					doc: frm.doc,
@@ -53,6 +57,10 @@ frappe.ui.form.on('FEC Import', {
 			}, __("Actions"));
 
 			frm.add_custom_button(__("Create Journals"), function() {
+				frappe.show_alert({
+					message: __("Journals creation started"),
+					indicator: "orange"
+				})
 				frappe.call({
 					method: "create_journals",
 					doc: frm.doc,
@@ -72,6 +80,30 @@ frappe.ui.form.on('FEC Import', {
 				frappe.set_route("List", "Accounting Journal")
 			}, __("View"));
 		}
+
+		frappe.model.with_doctype("FEC Import Document", () => {
+			frappe.db.get_list("FEC Import Document", {
+				filters: {
+					fec_import: frm.doc.name,
+				}
+			}).then(r => {
+				frm.add_custom_button(__("Auto reconcile open entries"), function() {
+					frappe.show_alert({
+						message: __("Reconciliation started"),
+						indicator: "orange"
+					})
+					frappe.call({
+						method: "auto_reconcile_entries",
+						doc: frm.doc,
+					}).then(r => {
+						frappe.show_alert({
+							message: __("Reconciliation completed."),
+							indicator: "green"
+						})
+					})
+				}, __("Actions"));
+			})
+		})
 	},
 
 	fec_file(frm) {

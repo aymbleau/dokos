@@ -9294,7 +9294,7 @@ Row {0}: Packed Qty must be equal to {1} Qty.,Ligne {0}: La qté emballée doit 
 Row {0}: Packing Slip is already created for Item {1}.,Ligne {0}: le bordereau de colis est déjà créé pour l'article {1},
 Row {0}: Paid amount {1} is greater than pending accrued amount {2} against loan {3},Ligne {0}: Le montant payé {1} est supérieur au au montant accumulé restant {2} pour le prêt {3},
 Row {0}: Paid amount {1} is greater than pending accrued amount {2}against loan {3},Ligne {0}: Le montant payé {1} est supérieur au montant accumulé en attente {2} pour le prêt {3},
-Row {0}: Party / Account does not match with {1} / {2} in {3} {4},Ligne {0} : Tiers / Compte ne correspond pas à {1} / {2} en {3} {4},
+Row {0}: Party / Account does not match with {1} / {2} in {3} {4},Ligne {0} : Le tiers / compte ne correspond pas à {1} / {2} pour le·la {3} {4},
 Row {0}: Party Type and Party is required for Receivable / Payable account {1},Ligne {0} : Le Type de tiers et le Tiers sont requis pour le compte Débiteur / Créditeur {1},
 Row {0}: Payment against Sales/Purchase Order should always be marked as advance,Ligne {0} : Les paiements contre des commandes client / fournisseur doivent toujours être marqués comme des avances,
 Row {0}: Please check 'Is Advance' against Account {1} if this is an advance entry.,Ligne {0} : Veuillez vérifier 'Est Avance' sur le compte {1} si c'est une avance.,

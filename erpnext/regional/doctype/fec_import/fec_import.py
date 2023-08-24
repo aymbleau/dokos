@@ -30,6 +30,7 @@ class FECImport(Document):
 		naming_series: DF.Literal["FEC-.YYYY.-.#####"]
 		to_date: DF.Date | None
 	# end: auto-generated types
+
 	@frappe.whitelist()
 	def get_company(self):
 		company = None
@@ -223,6 +224,51 @@ class FECImport(Document):
 		elif cint(account_number[:2]) == 10:
 			return "Equity"
 
+	@frappe.whitelist()
+	def auto_reconcile_entries(self):
+		from erpnext.accounts.report.accounts_receivable.accounts_receivable import (
+			ReceivablePayableReport,
+		)
+
+		for party_type in ["Customer", "Supplier"]:
+			args = {
+				"account_type": "Payable" if party_type == "Supplier" else "Receivable",
+				"naming_by": ["Buying Settings", "supp_master_name"]
+				if party_type == "Supplier"
+				else ["Selling Settings", "cust_master_name"],
+			}
+
+			filters = {
+				"company": self.company,
+				"ageing_based_on": "Due Date",
+				"range1": 30,
+				"range2": 60,
+				"range3": 90,
+				"range4": 120,
+			}
+
+			result = ReceivablePayableReport(filters).run(args)
+			parties = set(
+				(d.get("party"), d.get("party_account")) for d in result[1] if d.get("party") != "Total"
+			)
+
+			for data in parties:
+				pr = self.create_payment_reconciliation(party_type, data[0], data[1])
+				pr.get_unreconciled_entries()
+				invoices = [x.as_dict() for x in pr.get("invoices")]
+				payments = [x.as_dict() for x in pr.get("payments")]
+				if invoices and payments:
+					pr.allocate_entries(frappe._dict({"invoices": invoices, "payments": payments}))
+					pr.reconcile()
+
+	def create_payment_reconciliation(self, party_type, party, party_account):
+		pr = frappe.new_doc("Payment Reconciliation")
+		pr.company = self.company
+		pr.party_type = party_type
+		pr.party = party
+		pr.receivable_payable_account = party_account
+		return pr
+
 
 class FECImportDocumentCreator:
 	def __init__(self, settings, data):
@@ -255,7 +301,9 @@ class FECImportDocumentCreator:
 			):
 				continue
 
-			self.grouped_data[d["EcritureDate"]][d["PieceRef"]].append(frappe._dict(d))
+			self.grouped_data[d["EcritureDate"]][f'{d["JournalCode"]} | {d["EcritureNum"]}'].append(
+				frappe._dict(d)
+			)
 
 	@staticmethod
 	def parse_credit_debit(d):

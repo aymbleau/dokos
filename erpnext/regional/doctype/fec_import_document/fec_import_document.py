@@ -17,9 +17,34 @@ def value_is_true(value):
 
 
 class FECImportDocument(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.regional.doctype.fec_import_line.fec_import_line import FECImportLine
+
+		company: DF.Link
+		error: DF.SmallText | None
+		fec_import: DF.Link
+		gl_entries: DF.Table[FECImportLine]
+		gl_entries_date: DF.Date | None
+		gl_entry_reference: DF.Data | None
+		import_type: DF.Literal["Miscellaneous", "Transaction", "Payment"]
+		linked_document: DF.DynamicLink | None
+		linked_document_type: DF.Link | None
+		pieceref: DF.Data | None
+		settings: DF.Link
+		status: DF.Literal["Pending", "Completed", "Error"]
+	# end: auto-generated types
+
 	def validate(self):
 		if self.status != "Completed":
 			for row in self.gl_entries:
+				self.set_pieceref()
 				self.get_accounting_journal(row)
 				self.get_gl_account(row)
 				self.get_party(row)
@@ -52,6 +77,11 @@ class FECImportDocument(Document):
 				}
 			)
 			doc.insert(ignore_if_duplicate=True)
+
+	def set_pieceref(self):
+		references = set(line.pieceref for line in self.gl_entries if line.pieceref)
+		if len(references) == 1:
+			self.pieceref = list(references)[0]
 
 	def get_accounting_journal(self, row):
 		if row.accounting_journal:
@@ -226,7 +256,7 @@ class FECImportDocument(Document):
 				"doctype": "Journal Entry",
 				"company": self.company,
 				"posting_date": self.gl_entries_date,
-				"cheque_no": self.gl_entry_reference or "N/A",
+				"cheque_no": self.pieceref or "N/A",
 				"cheque_date": self.gl_entries_date,
 			}
 		)
@@ -255,8 +285,8 @@ class FECImportDocument(Document):
 			frappe.throw(_("Payment references could not be found"))
 
 		if journal_entry.accounts:
-			if self.gl_entry_reference:
-				journal_entry.name = self.gl_entry_reference
+			if self.pieceref:
+				journal_entry.name = self.pieceref
 				journal_entry.flags.draft_name_set = True
 
 			journal_entry.insert()
@@ -269,7 +299,7 @@ class FECImportDocument(Document):
 			self.db_set("status", "Completed")
 
 	def is_payment_entry(self):
-		return [line.ecriturelet for line in self.gl_entries if line.ecriturelet] and [
+		return [
 			l.account
 			for l in self.gl_entries
 			if frappe.get_cached_value("Account", l.account, "account_type") in ["Bank", "Cash"]
@@ -290,19 +320,27 @@ class FECImportDocument(Document):
 				comptenum=line.comptenum,
 				compauxnum=line.compauxnum,
 				datelet=line.datelet,
+				validdate=line.validdate,
 			)
 
 			if flt(line.credit) > 0.0:
-				filters["debit"] = (">", 0.0)
+				filters["debit"] = line.credit
 			else:
-				filters["credit"] = (">", 0.0)
+				filters["credit"] = line.debit
 
-			for doc in frappe.get_all("FEC Import Line", filters=filters, pluck="parent"):
-				reference_type, reference_name = frappe.db.get_value(
-					"FEC Import Document", doc, ["linked_document_type", "linked_document"]
+			for doc in frappe.get_all("FEC Import Line", filters=filters, fields=["parent"]):
+				linked_document_type, linked_document = frappe.db.get_value(
+					"FEC Import Document", doc.parent, ["linked_document_type", "linked_document"]
 				)
 
-			# TODO: Handle manual reconciliation
+				if not (linked_document_type and linked_document):
+					continue
+
+				meta = frappe.get_meta(linked_document_type)
+				if meta.has_field("outstanding_amount"):
+					outstanding = frappe.db.get_value(linked_document_type, linked_document, "outstanding_amount")
+					if outstanding >= abs(line.debit - line.credit):
+						reference_type, reference_name = linked_document_type, linked_document
 
 		return reference_type, reference_name
 
@@ -331,13 +369,13 @@ class FECImportDocument(Document):
 		if sales_invoice.customer and sales_invoice.items:
 			# self.sales_invoices.append(sales_invoice)
 			try:
-				if self.gl_entry_reference:
-					sales_invoice.name = self.gl_entry_reference
+				if self.pieceref:
+					sales_invoice.name = self.pieceref
 					sales_invoice.flags.draft_name_set = True
 				sales_invoice.insert()
 
 				if frappe.db.get_value("FEC Import Settings", self.settings, "submit_sales_invoices"):
-					if self.gl_entry_reference:
+					if self.pieceref:
 						sales_invoice.flags.name_set = True
 
 					sales_invoice.flags.ignore_version = True
@@ -379,13 +417,13 @@ class FECImportDocument(Document):
 		if purchase_invoice.supplier and purchase_invoice.items:
 			# self.purchase_invoices.append(purchase_invoice)
 			try:
-				if self.gl_entry_reference:
-					purchase_invoice.name = self.gl_entry_reference
+				if self.pieceref:
+					purchase_invoice.name = self.pieceref
 					purchase_invoice.flags.draft_name_set = True
 				purchase_invoice.insert()
 
 				if frappe.db.get_value("FEC Import Settings", self.settings, "submit_sales_invoices"):
-					if self.gl_entry_reference:
+					if self.pieceref:
 						purchase_invoice.flags.name_set = True
 
 					purchase_invoice.flags.ignore_version = True
