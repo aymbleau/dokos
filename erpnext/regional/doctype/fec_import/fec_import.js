@@ -2,6 +2,15 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('FEC Import', {
+	setup(frm) {
+		frm.set_query("import_settings", function(doc) {
+			return {
+				filters: {
+					"company": doc.company
+				}
+			}
+		})
+	},
 	refresh(frm) {
 		frm.get_field("fec_file").df.options = {
 			restrictions: {
@@ -16,12 +25,16 @@ frappe.ui.form.on('FEC Import', {
 	add_actions(frm) {
 		if (frm.doc.fec_file) {
 			frm.page.set_primary_action(__("Import FEC"), function() {
+				frappe.show_alert({
+					message: __("Import started"),
+					indicator: "orange"
+				})
 				frappe.call({
 					method: "upload_fec",
 					doc: frm.doc,
 				}).then(r => {
 					frappe.show_alert({
-						message: __("Import in progress"),
+						message: __("Import finished. Please check the imported documents."),
 						indicator: "green"
 					})
 				})

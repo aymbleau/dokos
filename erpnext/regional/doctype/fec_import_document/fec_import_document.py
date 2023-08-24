@@ -213,6 +213,7 @@ class FECImportDocument(Document):
 			else:
 				self.create_journal_entry()
 		except Exception:
+			frappe.db.rollback()
 			self.db_set("status", "Error")
 			self.db_set("error", frappe.get_traceback())
 
@@ -246,6 +247,7 @@ class FECImportDocument(Document):
 					"reference_name": reference_name,
 					"party_type": line.party_type,
 					"party": line.party,
+					"cost_center": frappe.get_cached_value("Company", self.company, "cost_center"),
 				},
 			)
 
@@ -256,6 +258,7 @@ class FECImportDocument(Document):
 			if self.gl_entry_reference:
 				journal_entry.name = self.gl_entry_reference
 				journal_entry.flags.draft_name_set = True
+
 			journal_entry.insert()
 
 			if frappe.db.get_value("FEC Import Settings", self.settings, "submit_journal_entries"):

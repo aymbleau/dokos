@@ -14,6 +14,8 @@
   "fec_file",
   "section_break_3",
   "company",
+  "column_break_lduy",
+  "import_settings",
   "filters_section",
   "from_date",
   "column_break_7",
@@ -87,6 +89,17 @@
    "fieldname": "description",
    "fieldtype": "HTML",
    "label": "Description"
+  },
+  {
+   "fieldname": "column_break_lduy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "import_settings",
+   "fieldtype": "Link",
+   "label": "Import Setttings",
+   "options": "FEC Import Settings",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
@@ -97,7 +110,7 @@
    "link_fieldname": "fec_import"
   }
  ],
- "modified": "2023-06-21 16:48:13.545416",
+ "modified": "2023-08-24 09:38:33.331065",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "FEC Import",

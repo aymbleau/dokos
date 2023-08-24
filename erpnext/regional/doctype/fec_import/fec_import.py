@@ -14,6 +14,22 @@ from frappe.utils.csvutils import read_csv_content
 
 
 class FECImport(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		company: DF.Link
+		fec_file: DF.Attach | None
+		from_date: DF.Date | None
+		import_journal: DF.Link | None
+		import_settings: DF.Link
+		naming_series: DF.Literal["FEC-.YYYY.-.#####"]
+		to_date: DF.Date | None
+	# end: auto-generated types
 	@frappe.whitelist()
 	def get_company(self):
 		company = None
@@ -118,6 +134,7 @@ class FECImport(Document):
 				journal_type = "Purchase"
 
 			doc = frappe.new_doc("Accounting Journal")
+			doc.company = self.company
 			doc.journal_code = journal
 			doc.journal_name = journals[journal]
 			doc.type = journal_type
@@ -149,6 +166,7 @@ class FECImport(Document):
 		for account in accounts:
 			if not frappe.db.exists("Account", dict(account_number=account)):
 				doc = frappe.new_doc("Account")
+				doc.company = self.company
 				doc.account_name = accounts[account]
 				doc.account_number = account
 				doc.parent_account = self.get_parent_account(account_groups_with_numbers, account)
@@ -209,10 +227,7 @@ class FECImport(Document):
 class FECImportDocumentCreator:
 	def __init__(self, settings, data):
 		self.settings = settings
-		self.company_settings = frappe.db.get_value(
-			"FEC Import Settings", dict(company=self.settings.company)
-		)
-		if not self.company_settings:
+		if not self.settings.import_settings:
 			frappe.throw(
 				_("Please configure a FEC Import Settings document for company {0}").format(
 					self.settings.company
@@ -254,7 +269,7 @@ class FECImportDocumentCreator:
 				iter_next = False
 				doc = frappe.new_doc("FEC Import Document")
 				doc.fec_import = self.settings.name
-				doc.settings = self.company_settings
+				doc.settings = self.settings.import_settings
 				doc.gl_entries_date = datetime.datetime.strptime(date, "%Y%m%d").strftime("%Y-%m-%d")
 				doc.gl_entry_reference = piece
 
@@ -309,7 +324,7 @@ class FECImportDocumentCreator:
 			)
 		}
 
-		company_settings = frappe.get_doc("FEC Import Settings", self.company_settings)
+		company_settings = frappe.get_doc("FEC Import Settings", self.settings.import_settings)
 
 		journals = {}
 		mapped_journals = dokos_journals
