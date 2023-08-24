@@ -5,6 +5,7 @@ import calendar
 import datetime
 import json
 from datetime import timedelta
+from functools import cache, cached_property
 from typing import TYPE_CHECKING
 
 import frappe
@@ -472,18 +473,33 @@ def get_bookings_list(doctype, txt, filters, limit_start, limit_page_length=20, 
 def get_bookings_list_for_map(start, end):
 	bookings_list = _get_events(getdate(start), getdate(end), item=None, user=frappe.session.user)
 
+	def get_title(x):
+		return x.get("title", x.get("item_name", x.name))
+
+	def is_all_day(x):
+		return x.get("all_day", x.get("allDay", False))
+
+	def get_color(x):
+		if x.ends_on < frappe.utils.now_datetime():
+			return "darkgray"
+		if x.status == "Cancelled":
+			return "#ff4d4d"
+		elif x.status == "Confirmed":
+			return "#6195ff"
+		elif x.status == "In cart":
+			return "#b67890"
+		return "#ff7846"
+
 	return [
 		dict(
 			start=x.starts_on,
 			end=x.ends_on,
-			title=x.item_name,
+			title=get_title(x),
 			status=x.status,
 			id=x.name,
-			backgroundColor="darkgray"
-			if x.ends_on < frappe.utils.now_datetime()
-			else (
-				"#ff4d4d" if x.status == "Cancelled" else ("#6195ff" if x.status == "Confirmed" else "#ff7846")
-			),
+			allDay=is_all_day(x),
+			item_name=x.get("item_name"),
+			backgroundColor=get_color(x),
 			borderColor="darkgray",
 		)
 		for x in bookings_list
@@ -818,14 +834,16 @@ class ItemBookingAvailabilities:
 
 		return available_slots
 
+	@cached_property
+	def simultaneous_booking_allowed(self):
+		return frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking")
+
 	def _find_available_slot(self, line, scheduled_items):
 		slots = []
 		output = []
 		user_scheduled_items = [x for x in scheduled_items if x.get("user") == self.user]
 
-		simultaneous_booking_allowed = frappe.get_cached_value(
-			"Venue Settings", None, "enable_simultaneous_booking"
-		)
+		simultaneous_booking_allowed = self.simultaneous_booking_allowed
 		if simultaneous_booking_allowed:
 			scheduled_items = self.check_simultaneaous_bookings(scheduled_items)
 
@@ -1090,7 +1108,7 @@ def _get_subscriptions_as_events(start, end, item=None, user=None, fields=None, 
 					# "repeat_this_event": 1,
 					# "rrule": "RRULE:FREQ=HOURLY",
 					# "user": sub["_customers"][0] if sub["_customers"] and len(sub["_customers"]) > 0,
-					# "status": "Active",
+					"status": "Confirmed",
 					"all_day": 1,
 					"startEditable": False,
 					"durationEditable": False,
@@ -1187,8 +1205,8 @@ def _get_booking_subscriptions_between(
 	for s in subscriptions:
 		if abs(round(s["qty"]) - s["qty"]) > 1e-6:
 			raise ValueError("Non integer quantity of booked slots.")
-		s["start"] = get_datetime(s["start"]).date()
-		s["end"] = get_datetime(s["end"]).date()
+		s["start"] = getdate(s["start"])
+		s["end"] = getdate(s["end"])
 		s["qty"] = int(s["qty"])
 		s["color"] = s.get("color", "#77bbff")
 
@@ -1196,8 +1214,9 @@ def _get_booking_subscriptions_between(
 
 
 @frappe.whitelist(allow_guest=True)
+@cache
 def get_item_calendar(item=None, uom=None):
-	if not uom:
+	if item and not uom:
 		uom = frappe.get_cached_value("Item", item, "sales_uom")
 
 	calendars = frappe.get_all("Item Booking Calendar", fields=["name", "item", "uom"])

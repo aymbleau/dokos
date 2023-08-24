@@ -95,8 +95,8 @@
 		<div class="d-flex">
 			{% if d.item_booking %}
 			<a
+				class="modify-booking-btn column-sm-view d-flex"
 				{{ dataAttributes }}
-				class="modify-booking-btn d-flex mb-4"
 				href="{{ d.route }}?date={{ frappe.utils.getdate(item_booking_doc.starts_on) }}"
 			>
 				{{ _("Modify") }}
