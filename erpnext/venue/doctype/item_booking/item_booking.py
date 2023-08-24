@@ -863,24 +863,30 @@ class ItemBookingAvailabilities:
 
 		for scheduled_item in user_scheduled_items:
 			added = False
+
+			if scheduled_item.get("status") == "In cart":
+				status = "selected"
+			elif scheduled_item.get("status") == "Confirmed":
+				status = "confirmed"
+			else:
+				status = "blocked"
+
 			for out in output:
 				if (
 					out.get("start") == scheduled_item.get("starts_on").isoformat()
 					and out.get("end") == scheduled_item.get("ends_on").isoformat()
 				):
 					out.id = scheduled_item.get("name")
-					out.status = "selected"
+					out.status = status
 					out.number += 1
 					added = True
 
-				elif getdate(out.get("start")) == getdate(scheduled_item.get("starts_on")) or getdate(
-					out.get("end")
-				) == getdate(scheduled_item.get("ends_on")):
-					out.color = "var(--primary-color)"
+				# if getdate(out.get("start")) == getdate(scheduled_item.get("starts_on")) or getdate(out.get("end")) == getdate(scheduled_item.get("ends_on")):
+				# 	out.color = "red"
 
 			if not added:
-				out = self.get_available_dict(scheduled_item, "selected")
-				out.color = "var(--primary-color)"
+				out = self.get_available_dict(scheduled_item, status)
+				# out.color = "green"
 				out.number += 1
 				output.append(out)
 

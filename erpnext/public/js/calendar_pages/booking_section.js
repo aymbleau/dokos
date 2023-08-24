@@ -285,16 +285,34 @@ class BookingSelector {
 			return momentjs(date).locale(locale).format(fmt)
 		}
 
-		const slots_div = slots.length ? slots.sort((a,b) => new Date(a.start) - new Date(b.start)).map(s => {
-			const number_indicator = s.number > 0 ? `<div class="cart-indicator list-indicator ml-0">${s.number}</div>` : ""
+		const title_map = {
+			"available": __("Available"),
+			"selected": __("In Cart"),
+			"confirmed": __("Confirmed"),
+		};
 
-			return `<div class="timeslot-options mb-4 px-4" data-slot-id="${s.id}">
+		const slots_div = slots.length ? slots.sort((a,b) => new Date(a.start) - new Date(b.start)).map(s => {
+			let left = "";
+			let right = "";
+			if (s.status === "confirmed" || s.status === "selected") {
+				const icon_name = s.status === "confirmed" ? "check" : "assets";
+				const icon = frappe.utils.icon(icon_name, "md");
+				left += `<div aria-hidden="true" class="position-absolute" style="left:0;--icon-stroke:white;">${icon}</div>`
+			}
+			if (s.status === "selected" && s.number > 0) {
+				right += `<div aria-hidden="true" style="right:0;height:1.5em;width:1.5em;" class="position-absolute bg-light text-primary rounded-circle shadow-sm">${s.number}</div>`;
+			}
+
+			const title = title_map[s.status] ?? "";
+
+			return `<div class="timeslot-options mb-4 px-4" data-slot-id="${s.id}" title="${title}">
 				<button class="btn btn-outline-secondary ${s.status}" type="button">
-					<div class="d-flex justify-content-center">
+					<div class="d-flex justify-content-center position-relative">
+						${left}
 						<div class="mx-auto">
 							${format_date(s.start, 'LT')} - ${format_date(s.end, 'LT')}
 						</div>
-						${number_indicator}
+						${right}
 					</div>
 				</button>
 			</div>`
@@ -334,7 +352,7 @@ class BookingSelector {
 		if (slot.status == "selected") {
 			this.remove_booked_slot(slot.id)
 		} else if (slot.status == "confirmed") {
-			return;
+			window.location = "/bookings"
 		} else {
 			if (this.credits > 0) {
 				this.showUseYourCreditsDialog(slot);
