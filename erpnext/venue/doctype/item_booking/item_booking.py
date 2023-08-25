@@ -407,6 +407,29 @@ class ItemBooking(Document):
 			)
 		)
 
+	def cancel_appointment(self, ignore_links=False):
+		if ignore_links:
+			self.flags.ignore_links = True
+
+		# Check that the user is allowed to cancel the appointment
+		allow_event_cancellation = frappe.db.get_single_value(
+			"Venue Settings", "allow_event_cancellation"
+		)
+		if not allow_event_cancellation:
+			return frappe.throw("Item Booking cancellation is not allowed")
+
+		if self.status == "Cancelled":
+			return frappe.throw("Item Booking already cancelled")
+
+		# Cancellation delay is in minutes
+		cancellation_delay = (
+			cint(frappe.db.get_single_value("Venue Settings", "cancellation_delay")) / 60
+		)
+		if time_diff_in_minutes(self.starts_on, now_datetime()) < cancellation_delay:
+			return frappe.throw("Item Booking cannot be cancelled")
+
+		self.set_status("Cancelled")
+
 
 def get_list_context(context=None):
 	allow_event_cancellation = frappe.db.get_single_value(
@@ -523,19 +546,9 @@ def get_transactions_items(transaction_type, transactions):
 
 
 @frappe.whitelist()
-def cancel_appointments(ids, force=False):
-	ids = frappe.parse_json(ids)
-	for id in ids:
-		cancel_appointment(id, force)
-
-
-@frappe.whitelist()
 def cancel_appointment(id, force=False):
-	booking = frappe.get_doc("Item Booking", id)
-	if force:
-		booking.flags.ignore_links = True
-	booking.set_status("Cancelled")
-	return booking
+	booking: ItemBooking = frappe.get_doc("Item Booking", id)  # type: ignore
+	booking.cancel_appointment(ignore_links=force)
 
 
 @frappe.whitelist(allow_guest=True)
@@ -863,24 +876,30 @@ class ItemBookingAvailabilities:
 
 		for scheduled_item in user_scheduled_items:
 			added = False
+
+			if scheduled_item.get("status") == "In cart":
+				status = "selected"
+			elif scheduled_item.get("status") == "Confirmed":
+				status = "confirmed"
+			else:
+				status = "blocked"
+
 			for out in output:
 				if (
 					out.get("start") == scheduled_item.get("starts_on").isoformat()
 					and out.get("end") == scheduled_item.get("ends_on").isoformat()
 				):
 					out.id = scheduled_item.get("name")
-					out.status = "selected"
+					out.status = status
 					out.number += 1
 					added = True
 
-				elif getdate(out.get("start")) == getdate(scheduled_item.get("starts_on")) or getdate(
-					out.get("end")
-				) == getdate(scheduled_item.get("ends_on")):
-					out.color = "var(--primary-color)"
+				# if getdate(out.get("start")) == getdate(scheduled_item.get("starts_on")) or getdate(out.get("end")) == getdate(scheduled_item.get("ends_on")):
+				# 	out.color = "red"
 
 			if not added:
-				out = self.get_available_dict(scheduled_item, "selected")
-				out.color = "var(--primary-color)"
+				out = self.get_available_dict(scheduled_item, status)
+				# out.color = "green"
 				out.number += 1
 				output.append(out)
 

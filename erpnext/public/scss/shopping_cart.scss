@@ -606,9 +606,9 @@ body.product-page {
 			.btn {
 				width: 100%;
 				font-size: 1.2rem;
+				font-weight: 500;
 
 				&.selected {
-					font-weight: 500;
 					background-color: var(--primary);
 					color: white;
 					border: none;
@@ -618,8 +618,6 @@ body.product-page {
 					background-color: var(--success);
 					color: white;
 					border: none;
-					cursor: not-allowed;
-					pointer-events: none;
 				}
 			}
 		}

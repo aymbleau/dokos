@@ -95,6 +95,7 @@ class BaseTestWithBookableItem(FrappeTestCase):
 		user: str = None,
 		all_day=False,
 		uom="Hour",
+		status="Confirmed",
 	):
 		booking = frappe.get_doc(
 			{
@@ -103,7 +104,7 @@ class BaseTestWithBookableItem(FrappeTestCase):
 				"starts_on": start,
 				"ends_on": end,
 				"user": user,
-				"status": "Confirmed",
+				"status": status,
 				"all_day": all_day,
 				"uom": uom,
 				"sync_with_google_calendar": False,
@@ -481,6 +482,49 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
 	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 0})
+	def test_availability_in_cart(self):
+		dt_start = add_to_date(getdate(), days=4, hours=7)
+		dt_book_start = add_to_date(dt_start, hours=5)  # 7 + 5 = 12
+		dt_book_end = add_to_date(dt_book_start, hours=1)
+		dt_end = add_to_date(dt_start, days=1)
+
+		availabilities = get_availabilities(
+			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
+		)
+		numbers = list(map(itemgetter("number"), availabilities))
+		self.assertEqual(numbers, [0] * 10)
+
+		booking = self.makeBookingWithAutocleanup(
+			self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1, status="In cart"
+		)
+
+		availabilities = get_availabilities(
+			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
+		)
+		numbers = list(map(itemgetter("number"), availabilities))
+		self.assertEqual(numbers, [0] * 9 + [1])
+
+		for avail in availabilities:
+			start = frappe.utils.get_datetime(avail["start"])
+			end = frappe.utils.get_datetime(avail["end"])
+			if start == dt_book_start and end == dt_book_end:
+				self.assertEqual(avail["status"], "selected")
+				self.assertEqual(avail["number"], 1)
+			else:
+				self.assertEqual(avail["status"], "available")
+				self.assertEqual(avail["number"], 0)
+
+		availabilities = get_availabilities(
+			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_2
+		)
+		numbers = list(map(itemgetter("number"), availabilities))
+		self.assertEqual(numbers, [0] * 9)  # a spot is taken by TEST_USER_1
+
+		for avail in availabilities:
+			self.assertEqual(avail["status"], "available")
+			self.assertEqual(avail["number"], 0)
+
+	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 0})
 	def test_availability_for_specific_user(self):
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_book_start = add_to_date(dt_start, hours=5)  # 7 + 5 = 12
@@ -507,7 +551,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 			start = frappe.utils.get_datetime(avail["start"])
 			end = frappe.utils.get_datetime(avail["end"])
 			if start == dt_book_start and end == dt_book_end:
-				self.assertEqual(avail["status"], "selected")
+				self.assertEqual(avail["status"], "confirmed")
 				self.assertEqual(avail["number"], 1)
 			else:
 				self.assertEqual(avail["status"], "available")
@@ -553,7 +597,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 			start = frappe.utils.get_datetime(avail["start"])
 			end = frappe.utils.get_datetime(avail["end"])
 			if start == dt_book_start and end == dt_book_end:
-				self.assertEqual(avail["status"], "selected")
+				self.assertEqual(avail["status"], "confirmed")
 				self.assertEqual(avail["number"], 1)
 			else:
 				self.assertEqual(avail["status"], "available")
@@ -599,7 +643,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 			start = frappe.utils.get_datetime(avail["start"])
 			end = frappe.utils.get_datetime(avail["end"])
 			if start == dt_book_start and end == dt_book_end:
-				self.assertEqual(avail["status"], "selected")
+				self.assertEqual(avail["status"], "confirmed")
 				self.assertEqual(avail["number"], 1)
 			else:
 				self.assertEqual(avail["status"], "available")
@@ -630,7 +674,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 			start = frappe.utils.get_datetime(avail["start"])
 			end = frappe.utils.get_datetime(avail["end"])
 			if start == dt_book_start and end == dt_book_end:
-				self.assertEqual(avail["status"], "selected")
+				self.assertEqual(avail["status"], "confirmed")
 				self.assertEqual(avail["number"], 2)
 			else:
 				self.assertEqual(avail["status"], "available")
