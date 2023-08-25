@@ -176,7 +176,7 @@ def get_filtered_addresses(
 			addresses.append(selected_address)
 
 	for a in addresses:
-		if a == selected_address or (a.address_type == address_type):
+		if a == selected_address or (not a.disabled and a.address_type == address_type):
 			yield {"name": a.name, "title": a.address_title, "display": a.display}
 
 
