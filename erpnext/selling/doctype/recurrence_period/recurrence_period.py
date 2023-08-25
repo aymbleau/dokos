@@ -10,6 +10,24 @@ from frappe.utils import add_to_date, cint, get_first_day, get_last_day, getdate
 
 
 class RecurrencePeriod(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		billing_interval: DF.Link | None
+		billing_interval_count: DF.Int
+		generate_invoice_at_period_start: DF.Check
+		generate_invoice_before_payment: DF.Check
+		periodicity: DF.Literal["Day", "Week", "Month", "Year"]
+		start_date: DF.Literal[
+			"Delivery date", "1st day of the month", "15th day of the month", "Last day of the month"
+		]
+		title: DF.Data | None
+	# end: auto-generated types
 	def validate(self):
 		self.validate_interval_count()
 
@@ -39,7 +57,7 @@ class RecurrencePeriod(Document):
 		if billing_cycle_data := self.get_billing_cycle_data():
 			period_end = getdate(add_to_date(start, **billing_cycle_data))
 
-			if self.billing_interval in ("Month", "Year") and cint(invoicing_day) in [28, 29, 30, 31, 1]:
+			if self.periodicity in ("Month", "Year") and cint(invoicing_day) in [28, 29, 30, 31, 1]:
 				month_max_no_of_days = monthrange(period_end.year, period_end.month)[1]
 				if invoicing_day == 1:
 					period_end = get_last_day(period_end)
@@ -53,7 +71,7 @@ class RecurrencePeriod(Document):
 
 	def get_billing_cycle_data(self):
 		data = {}
-		interval = self.billing_interval
+		interval = self.periodicity
 		interval_count = self.billing_interval_count
 		if interval not in ["Day", "Week"]:
 			data["days"] = -1

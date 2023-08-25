@@ -56,6 +56,7 @@ def execute():
 					"doctype": "Recurrence Period",
 					"title": title,
 					"billing_interval": subscription_recurrence[0],
+					"periodicity": subscription_recurrence[0],
 					"billing_interval_count": subscription_recurrence[1],
 					"generate_invoice_at_period_start": subscription_recurrence[2],
 					"start_date": subscription_recurrence[3],
