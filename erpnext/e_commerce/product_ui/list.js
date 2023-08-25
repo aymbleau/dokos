@@ -118,6 +118,10 @@ erpnext.ProductList = class {
 			`;
 		}
 
+		if (item.uom) {
+			details += `<small class=text-muted>/ ${item.uom}</small>`;
+		}
+
 		details += this.get_stock_availability(item, settings);
 		details += `</div>`;
 
