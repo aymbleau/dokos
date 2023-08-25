@@ -384,7 +384,8 @@ def create_recurrence_periods():
 				{
 					"doctype": "Recurrence Period",
 					"title": key,
-					"billing_interval": value,
+					"billing_interval": _(value),
+					"periodicity": value,
 					"billing_interval_count": 1,
 				}
 			)
