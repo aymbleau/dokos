@@ -1,0 +1,20 @@
+{
+ "action": "Go to Page",
+ "creation": "2023-08-25 15:27:37.371593",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2023-08-25 15:27:37.371593",
+ "modified_by": "Administrator",
+ "name": "Configurer des types d'activit\u00e9",
+ "owner": "Administrator",
+ "path": "http://127.0.0.1:8002/app/activity-type",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Configurer des types d'activit\u00e9",
+ "validate_action": 1
+}
