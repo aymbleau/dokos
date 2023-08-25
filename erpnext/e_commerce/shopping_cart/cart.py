@@ -280,6 +280,7 @@ def update_cart(
 	uom=None,
 	booking=None,
 	recurrence_period=None,
+	custom_rate=None,  # TODO: add field in UI
 ):
 	quotation = _get_cart_quotation()
 
@@ -333,6 +334,30 @@ def update_cart(
 
 		if recurrence_period:
 			quotation.recurrence_period = recurrence_period
+
+		custom_rate = flt(additional_notes)  # TODO: add field in UI
+		if custom_rate:
+			# TODO: Check that the item allows custom rates
+			# web_item = frappe.get_doc("Website Item", {"item_code": item_code})
+			# if not web_item.get("allow_custom_rate"):
+			# 	frappe.throw(("Item {0} does not allow custom rates").format(item_code))
+			item_row = quotation_items[0]
+			item_price_filters = {
+				"item_code": item_row.item_code,
+				"uom": item_row.uom,
+				"price_list": quotation.selling_price_list,
+				"currency": quotation.currency,
+				"customer": quotation.party_name,
+			}
+			item_price = frappe.db.exists("Item Price", item_price_filters)
+			if item_price and isinstance(item_price, str):
+				item_price = frappe.get_doc("Item Price", item_price)
+			else:
+				item_price = frappe.new_doc("Item Price")
+				item_price.update(item_price_filters)
+			item_price.valid_from = ""
+			item_price.price_list_rate = custom_rate
+			item_price.save(ignore_permissions=True)
 
 	apply_cart_settings(quotation=quotation)
 
