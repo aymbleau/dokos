@@ -330,16 +330,43 @@ def get_project_list(
 ):
 	from frappe.utils.user import is_website_user
 	from frappe.www.list import get_list
+	from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 
-	if not filters:
-		filters = []
+	user = frappe.session.user
+	customers, suppliers = get_customers_suppliers("Project", frappe.session.user)
 
 	ignore_permissions = False
-	user = frappe.session.user
+	if is_website_user():
+		if not filters:
+			filters = []
 
-	if is_website_user(user):
-		filters.append({"name": ("in", frappe.get_all("Project User", {"user": user}, pluck="parent"))})
-		ignore_permissions = user != "Guest"
+		if customers:
+			filters.append([doctype, "customer", "in", customers])
+
+		ignore_permissions = True
+
+	meta = frappe.get_meta(doctype)
+
+	fields = "distinct *"
+
+	or_filters = []
+
+	if txt:
+		if meta.search_fields:
+			for f in meta.get_search_fields():
+				if f == "name" or meta.get_field(f).fieldtype in (
+					"Data",
+					"Text",
+					"Small Text",
+					"Text Editor",
+					"select",
+				):
+					or_filters.append([doctype, f, "like", "%" + txt + "%"])
+		else:
+			if isinstance(filters, dict):
+				filters["name"] = ("like", "%" + txt + "%")
+			else:
+				filters.append([doctype, "name", "like", "%" + txt + "%"])
 
 	return get_list(
 		doctype,
@@ -353,14 +380,21 @@ def get_project_list(
 
 
 def get_list_context(context=None):
-	return {
-		"show_sidebar": True,
-		"show_search": True,
-		"no_breadcrumbs": True,
-		"title": _("Projects"),
-		"get_list": get_project_list,
-		"row_template": "templates/includes/projects/project_row.html",
-	}
+	from erpnext.controllers.website_list_for_contact import get_list_context
+
+	list_context = get_list_context(context)
+	list_context.update(
+		{
+			"show_sidebar": True,
+			"show_search": True,
+			"no_breadcrumbs": True,
+			"title": _("Projects"),
+			"get_list": get_project_list,
+			"row_template": "templates/includes/projects/project_row.html",
+		}
+	)
+
+	return list_context
 
 
 @frappe.whitelist()

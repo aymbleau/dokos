@@ -225,9 +225,10 @@ erpnext.patches.v15_0.saudi_depreciation_warning
 erpnext.patches.v15_0.delete_saudi_doctypes
 erpnext.patches.v14_0.show_loan_management_deprecation_warning
 execute:frappe.rename_doc("Report", "TDS Payable Monthly", "Tax Withholding Details", force=True)
+erpnext.patches.v14_0.delete_education_module_portal_menu_items
 
 
-# Dokos
+# @dokos
 erpnext.patches.dokos.v1_0.remove_hospitality_domain
 erpnext.patches.dokos.v1_0.remove_healthcare_domain
 erpnext.patches.dokos.v1_0.remove_education_domain #2020-05
