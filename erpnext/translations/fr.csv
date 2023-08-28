@@ -9,7 +9,10 @@
  Item,Article,
  Name,Nom,
  Purchase Value,Valeur d'achat,
+ Qty,Quantité,
  Rate,Prix unitaire,
+ Raw Material,Matière première,
+ Sub Assembly,Sous-ensemble,
  Summary,Récapitulatif,
  To Discuss : {0},Sujets à aborder: {0},
  days.,jours.,
@@ -319,6 +322,35 @@ INV-.####<br>
 <h4>Variables</h4>
 
 <p>Les variables sont compilées grâce au language de modelisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
+"<h4>Contract Template Example</h4>
+
+<pre>Contract for Customer {{ party_name }}
+
+-Valid From : {{ start_date }} 
+-Valid To : {{ end_date }}
+</pre>
+
+<h4>How to get fieldnames</h4>
+
+<p>The field names you can use in your Contract Template are the fields in the Contract for which you are creating the template. You can find out the fields of any documents via Setup &gt; Customize Form View and selecting the document type (e.g. Contract)</p>
+
+<h4>Templating</h4>
+
+<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">read this documentation.</a></p>","<h4>Exemple de modèle de contrat</h4>
+
+<pre>Contrat pour le client {{ party_name }}
+
+-Valide du : {{ start_date }} 
+-Valide jusqu'au : {{ end_date }}
+</pre>
+
+<h4>Comment obtenir les noms de champs</h4>
+
+<p>Les noms de champs que vous pouvez utiliser dans votre modèle de contrat sont les champs du document pour lesquels vous créez le modèle. Vous pouvez découvrir les champs de n'importe quel document via Configuration &gt; Personnaliser la vue du formulaire et en sélectionnant le type de document (par ex. Contrat)</p>
+
+<h4>Modélisation</h4>
+
+<p>Les modèles sont compilés en utilisant le langage de modélisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
 "<h4>Standard Terms and Conditions Example</h4>
 
 <pre>Delivery Terms for Order number {{ name }}
@@ -348,6 +380,35 @@ INV-.####<br>
 <h4>Modèles</h4>
 
 <p>Les modèles sont compilés grâce au language Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
+"<h4>Standard Terms and Conditions Example</h4>
+
+<pre>Delivery Terms for Order number {{ name }}
+
+-Order Date : {{ transaction_date }} 
+-Expected Delivery Date : {{ delivery_date }}
+</pre>
+
+<h4>How to get fieldnames</h4>
+
+<p>The fieldnames you can use in your email template are the fields in the document from which you are sending the email. You can find out the fields of any documents via Setup &gt; Customize Form View and selecting the document type (e.g. Sales Invoice)</p>
+
+<h4>Templating</h4>
+
+<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">read this documentation.</a></p>","<h4>Exemple de Clauses et Conditions Standard</h4>
+
+<pre>Termes de livraison pour le numéro de commande {{ name }}
+
+-Date de commande : {{ transaction_date }} 
+-Date de livraison prévue : {{ delivery_date }}
+</pre>
+
+<h4>Comment obtenir les noms de champs</h4>
+
+<p>Les noms de champs que vous pouvez utiliser dans votre modèle d'e-mail sont les champs du document à partir duquel vous envoyez l'e-mail. Vous pouvez découvrir les champs de n'importe quel document via Configuration &gt; Personnaliser la vue du formulaire et en sélectionnant le type de document (par ex. Facture de vente)</p>
+
+<h4>Modélisation</h4>
+
+<p>Les modèles sont compilés en utilisant le langage de modélisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
 "<label class=""control-label"" style=""margin-bottom: 0px;"">Account Number Settings</label>","<label class=""control-label"" style=""margin-bottom: 0px;"">Paramètres du numéro de compte</label>",
 "<label class=""control-label"" style=""margin-bottom: 0px;"">Amount In Words</label>","<label class=""control-label"" style=""margin-bottom: 0px;"">Montant en lettres</label>",
 "<label class=""control-label"" style=""margin-bottom: 0px;"">Date Settings</label>","<label class=""control-label"" style=""margin-bottom: 0px;"">Paramètres de date</label>",
@@ -450,6 +511,70 @@ INV-.####<br>
         </td>
          <td>
                    <p><b>Exemple: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>
+          </td>
+</tr>
+
+</tbody>
+</table>",
+"<table class=""table table-bordered table-condensed"">
+<thead>
+  <tr>
+         <th class=""table-sr"" style=""width: 50%;"">Child Document</th>
+         <th class=""table-sr"" style=""width: 50%;"">Non Child Document</th>
+   </tr>
+</thead>
+<tbody>
+<tr>
+         <td>
+                  <p> To access parent document field use parent.fieldname and to access child table document field use doc.fieldname </p>
+
+         </td>
+         <td>
+                    <p>To access document field use doc.fieldname </p>
+         </td>
+</tr>
+<tr>
+        <td>
+                   <p><b>Example: </b> parent.doctype == ""Stock Entry"" and doc.item_code == ""Test"" </p>
+
+        </td>
+         <td>
+                   <p><b>Example: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>    
+          </td>
+</tr>
+
+</tbody>
+</table>
+
+
+
+
+
+
+","<table class=""table table-bordered table-condensed"">
+<thead>
+  <tr>
+         <th class=""table-sr"" style=""width: 50%;"">Document enfant</th>
+         <th class=""table-sr"" style=""width: 50%;"">Document non enfant</th>
+   </tr>
+</thead>
+<tbody>
+<tr>
+         <td>
+                  <p> Pour accéder au champ du document parent, utilisez parent.fieldname et pour accéder au champ du document de table enfant, utilisez doc.fieldname </p>
+
+         </td>
+         <td>
+                    <p>Pour accéder au champ du document, utilisez doc.fieldname </p>
+         </td>
+</tr>
+<tr>
+        <td>
+                   <p><b>Exemple : </b> parent.doctype == ""Stock Entry"" and doc.item_code == ""Test"" </p>
+
+        </td>
+         <td>
+                   <p><b>Exemple : </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>    
           </td>
 </tr>
 
