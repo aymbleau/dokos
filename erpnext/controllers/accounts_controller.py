@@ -202,7 +202,6 @@ class AccountsController(TransactionBase):
 
 		with temporary_flag("company", self.company):
 			validate_regional(self)
-			validate_einvoice_fields(self)
 
 		if self.doctype != "Material Request" and not self.ignore_pricing_rule:
 			apply_pricing_rule_on_transaction(self)
