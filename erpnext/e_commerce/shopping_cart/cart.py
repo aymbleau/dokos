@@ -153,42 +153,41 @@ def get_current_route() -> Literal["cart", "checkout"]:
 	return route
 
 
-@frappe.whitelist()
-def get_shipping_addresses(party=None, doc=None):
+def get_filtered_addresses(
+	address_type: "Literal['Shipping', 'Billing']",
+	address_key: "Literal['shipping_address_name', 'customer_address']",
+	party=None,
+	doc=None,
+):
+
+	# Retrieve the addresses for the given party
 	if not party:
 		party = get_party()
 	addresses = get_address_docs(party=party)
 
-	if doc and doc.shipping_address_name:
-		if not next((x for x in addresses if x.name == doc.shipping_address_name), None):
-			a = frappe.get_doc("Address", doc.shipping_address_name)
-			a.display = get_address_display(a.as_dict())
-			addresses.append(a)
+	# Append the selected address if it's not in the list already
+	selected_address = None
+	selected_address_name = doc.get(address_key) if doc else None
+	if selected_address_name:
+		selected_address = next((x for x in addresses if x.name == selected_address_name), None)
+		if not selected_address:
+			selected_address = frappe.get_doc("Address", selected_address_name)
+			selected_address.display = get_address_display(selected_address.as_dict())
+			addresses.append(selected_address)
 
-	return [
-		{"name": address.name, "title": address.address_title, "display": address.display}
-		for address in addresses
-		if address.address_type == "Shipping" or (doc and address.name == doc.shipping_address_name)
-	]
+	for a in addresses:
+		if a == selected_address or (not a.disabled and a.address_type == address_type):
+			yield {"name": a.name, "title": a.address_title, "display": a.display}
+
+
+@frappe.whitelist()
+def get_shipping_addresses(party=None, doc=None):
+	return list(get_filtered_addresses("Shipping", "shipping_address_name", party, doc))
 
 
 @frappe.whitelist()
 def get_billing_addresses(party=None, doc=None):
-	if not party:
-		party = get_party()
-	addresses = get_address_docs(party=party)
-
-	if doc and doc.customer_address:
-		if not next((x for x in addresses if x.name == doc.customer_address), None):
-			a = frappe.get_doc("Address", doc.customer_address)
-			a.display = get_address_display(a.as_dict())
-			addresses.append(a)
-
-	return [
-		{"name": address.name, "title": address.address_title, "display": address.display}
-		for address in addresses
-		if address.address_type == "Billing" or (doc and address.name == doc.customer_address)
-	]
+	return list(get_filtered_addresses("Billing", "customer_address", party, doc))
 
 
 @frappe.whitelist()
@@ -378,9 +377,9 @@ def render_quotation(context=None):
 
 @frappe.whitelist()
 def add_new_address(doc):
-	doc = frappe.parse_json(doc)
-	doc.update({"doctype": "Address"})
-	address = frappe.get_doc(doc)
+	address = frappe.new_doc("Address")
+	address.update(frappe.parse_json(doc))
+	address.link_address()
 	address.save(ignore_permissions=True)
 
 	return address
