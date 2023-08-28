@@ -9,7 +9,7 @@ from collections import defaultdict
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, flt, getdate
+from frappe.utils import cint, flt, get_year_start, getdate
 from frappe.utils.csvutils import read_csv_content
 
 
@@ -22,18 +22,38 @@ class FECImport(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		company: DF.Link
+		company: DF.Link | None
 		fec_file: DF.Attach | None
 		from_date: DF.Date | None
 		import_journal: DF.Link | None
-		import_settings: DF.Link
+		import_settings: DF.Link | None
 		naming_series: DF.Literal["FEC-.YYYY.-.#####"]
 		to_date: DF.Date | None
 	# end: auto-generated types
 
+	def validate(self):
+		company_and_dates = self.get_company_and_dates()
+		if not self.company:
+			self.company = company_and_dates.company
+
+		if not self.from_date:
+			self.from_date = company_and_dates.from_date
+
+		if not self.to_date:
+			self.to_date = company_and_dates.to_date
+
+		if self.company and not self.import_settings:
+			if (
+				settings := frappe.get_all(
+					"FEC Import Settings", filters={"company": self.company}, pluck="name"
+				)
+			) and len(settings) == 1:
+				self.import_settings = settings[0]
+
 	@frappe.whitelist()
-	def get_company(self):
-		company = None
+	def get_company_and_dates(self):
+		company_and_dates = frappe._dict(company=None, from_date=None, to_date=None)
+
 		if self.fec_file:
 			file_name = frappe.db.get_value(
 				"File",
@@ -45,15 +65,28 @@ class FECImport(Document):
 				"file_name",
 			)
 			try:
-				if siren := file_name.split("FEC")[0]:
-					return frappe.db.get_value("Company", dict(siren_number=siren))
-			except Exception:
-				return company
+				if closing_date := file_name.split("FEC")[1]:
+					closing_date = closing_date.split(".txt")[0]
+					company_and_dates["to_date"] = datetime.datetime.strptime(closing_date, "%Y%m%d").strftime(
+						"%Y-%m-%d"
+					)
+					company_and_dates["from_date"] = get_year_start(closing_date, as_str=True)
 
-		return company
+				if siren := file_name.split("FEC")[0]:
+					company_and_dates["company"] = frappe.db.get_value("Company", dict(siren_number=siren))
+			except Exception:
+				company_and_dates
+
+		return company_and_dates
 
 	@frappe.whitelist()
 	def upload_fec(self):
+		if not self.company:
+			frappe.throw(_("Please select a company"))
+
+		if not self.import_settings:
+			frappe.throw(_("Please select an import settings document"))
+
 		data = self.get_data()
 
 		try:
@@ -105,7 +138,16 @@ class FECImport(Document):
 			{l["JournalCode"] for l in self.get_data() if l["CompteNum"].startswith("6")}
 		)
 
-		for journal in journals:
+		for index, journal in enumerate(journals):
+			frappe.publish_realtime(
+				"fec_doc_update",
+				{
+					"fec_import": self.name,
+					"current": index + 1,
+					"total": len(journals),
+					"type": _("accounting journals created"),
+				},
+			)
 			journal_type = "Miscellaneous"
 			account = None
 
@@ -164,7 +206,16 @@ class FECImport(Document):
 				account_groups_with_numbers.update({group.account_number[:-1]: group.parent_account})
 			account_groups_with_numbers.update({group.account_number: group.name})
 
-		for account in accounts:
+		for index, account in enumerate(accounts):
+			frappe.publish_realtime(
+				"fec_doc_update",
+				{
+					"fec_import": self.name,
+					"current": index + 1,
+					"total": len(accounts),
+					"type": _("accounts created"),
+				},
+			)
 			if not frappe.db.exists("Account", dict(account_number=account)):
 				doc = frappe.new_doc("Account")
 				doc.company = self.company
@@ -252,7 +303,16 @@ class FECImport(Document):
 				(d.get("party"), d.get("party_account")) for d in result[1] if d.get("party") != "Total"
 			)
 
-			for data in parties:
+			for index, data in enumerate(parties):
+				frappe.publish_realtime(
+					"fec_doc_update",
+					{
+						"fec_import": self.name,
+						"current": index + 1,
+						"total": len(parties),
+						"type": _("parties reconciled"),
+					},
+				)
 				pr = self.create_payment_reconciliation(party_type, data[0], data[1])
 				pr.get_unreconciled_entries()
 				invoices = [x.as_dict() for x in pr.get("invoices")]
@@ -291,7 +351,16 @@ class FECImportDocumentCreator:
 		self.grouped_data = defaultdict(lambda: defaultdict(list))
 		accounting_journals = self.get_accounting_journals_mapping()
 
-		for d in self.data:
+		for index, d in enumerate(self.data):
+			frappe.publish_realtime(
+				"fec_doc_update",
+				{
+					"fec_import": self.settings.name,
+					"current": index + 1,
+					"total": len(self.data),
+					"type": _("line processed"),
+				},
+			)
 			if not self.is_within_date_range(d):
 				continue
 
@@ -312,8 +381,20 @@ class FECImportDocumentCreator:
 		d["Montantdevise"] = flt(d["Montantdevise"].replace(",", "."))
 
 	def create_fec_import_documents(self):
+		current_index = 0
+		total_elements = sum(len(self.grouped_data[date]) for date in self.grouped_data)
 		for date in self.grouped_data:
 			for piece in self.grouped_data[date]:
+				current_index += 1
+				frappe.publish_realtime(
+					"fec_doc_update",
+					{
+						"fec_import": self.settings.name,
+						"current": current_index,
+						"total": total_elements,
+						"type": _("voucher creation initiated"),
+					},
+				)
 				iter_next = False
 				doc = frappe.new_doc("FEC Import Document")
 				doc.fec_import = self.settings.name

@@ -10,6 +10,14 @@ frappe.ui.form.on('FEC Import', {
 				}
 			}
 		})
+
+		frappe.realtime.on('fec_doc_update', data => {
+			if (data.fec_import !== frm.doc.name) return;
+			const message = __('{0} of {1} {2}', [data.current, data.total, data.type]);
+			const percent = Math.floor((data.current * 100) / data.total);
+			const title = __("{0} creation", [data.type])
+			frm.dashboard.show_progress(title, percent, message);
+		})
 	},
 	refresh(frm) {
 		frm.get_field("fec_file").df.options = {
@@ -104,17 +112,6 @@ frappe.ui.form.on('FEC Import', {
 				}, __("Actions"));
 			})
 		})
-	},
-
-	fec_file(frm) {
-		if (frm.doc.fec_file) {
-			frm.call({
-				method: "get_company",
-				doc: frm.doc,
-			}).then(r => {
-				frm.set_value("company", r.message)
-			})
-		}
 	},
 
 	add_description(frm) {

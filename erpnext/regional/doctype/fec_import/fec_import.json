@@ -49,8 +49,7 @@
    "fieldname": "company",
    "fieldtype": "Link",
    "label": "Company",
-   "options": "Company",
-   "reqd": 1
+   "options": "Company"
   },
   {
    "depends_on": "eval:doc.fec_file && doc.company",
@@ -98,8 +97,7 @@
    "fieldname": "import_settings",
    "fieldtype": "Link",
    "label": "Import Setttings",
-   "options": "FEC Import Settings",
-   "reqd": 1
+   "options": "FEC Import Settings"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -110,7 +108,7 @@
    "link_fieldname": "fec_import"
   }
  ],
- "modified": "2023-08-24 14:42:00.643554",
+ "modified": "2023-08-28 14:27:25.146981",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "FEC Import",
