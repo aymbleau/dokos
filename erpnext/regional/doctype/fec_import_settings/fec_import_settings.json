@@ -1,0 +1,214 @@
+{
+ "actions": [],
+ "autoname": "field:company",
+ "beta": 1,
+ "creation": "2023-06-08 18:04:51.693692",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "links_tab",
+  "section_break_2",
+  "company",
+  "accounting_journal_mapping",
+  "journal_entries_tab",
+  "submit_journal_entries",
+  "sales_invoices_tab",
+  "create_sales_invoices",
+  "submit_sales_invoices",
+  "sales_item",
+  "purchase_invoices_tab",
+  "create_purchase_invoices",
+  "submit_purchase_invoices",
+  "purchase_item",
+  "parties_tab",
+  "suppliers_section",
+  "supplier_group",
+  "section_break_nquh",
+  "customers_column",
+  "customer_group",
+  "territory"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Tab Break",
+   "label": "Accounting Journal"
+  },
+  {
+   "fieldname": "accounting_journal_mapping",
+   "fieldtype": "Table",
+   "label": "Accounting Journal Mapping",
+   "options": "FEC Accounting Journal Mapping"
+  },
+  {
+   "fieldname": "sales_invoices_tab",
+   "fieldtype": "Tab Break",
+   "label": "Sales Invoices"
+  },
+  {
+   "depends_on": "eval:doc.create_sales_invoices",
+   "fieldname": "sales_item",
+   "fieldtype": "Link",
+   "label": "Sales Item",
+   "mandatory_depends_on": "eval:doc.create_sales_invoices",
+   "options": "Item"
+  },
+  {
+   "fieldname": "purchase_invoices_tab",
+   "fieldtype": "Tab Break",
+   "label": "Purchase Invoices"
+  },
+  {
+   "depends_on": "eval:doc.create_purchase_invoices",
+   "fieldname": "purchase_item",
+   "fieldtype": "Link",
+   "label": "Purchase Item",
+   "mandatory_depends_on": "eval:doc.create_purchase_invoices",
+   "options": "Item"
+  },
+  {
+   "default": "0",
+   "fieldname": "create_sales_invoices",
+   "fieldtype": "Check",
+   "label": "Create Sales Invoices"
+  },
+  {
+   "default": "0",
+   "fieldname": "create_purchase_invoices",
+   "fieldtype": "Check",
+   "label": "Create Purchase Invoices"
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Default Customer Group",
+   "options": "Customer Group",
+   "reqd": 1
+  },
+  {
+   "fieldname": "supplier_group",
+   "fieldtype": "Link",
+   "label": "Default Supplier Group",
+   "options": "Supplier Group",
+   "reqd": 1
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "label": "Default Territory",
+   "options": "Territory",
+   "reqd": 1
+  },
+  {
+   "fieldname": "links_tab",
+   "fieldtype": "Tab Break",
+   "label": "Links",
+   "show_dashboard": 1
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.create_sales_invoices",
+   "fieldname": "submit_sales_invoices",
+   "fieldtype": "Check",
+   "label": "Automatically Submit Sales Invoices"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.create_purchase_invoices",
+   "fieldname": "submit_purchase_invoices",
+   "fieldtype": "Check",
+   "label": "Automatically Submit Purchase Invoices"
+  },
+  {
+   "fieldname": "journal_entries_tab",
+   "fieldtype": "Tab Break",
+   "label": "Journal Entries"
+  },
+  {
+   "default": "1",
+   "fieldname": "submit_journal_entries",
+   "fieldtype": "Check",
+   "label": "Automatically Submit Journal Entries"
+  },
+  {
+   "fieldname": "parties_tab",
+   "fieldtype": "Tab Break",
+   "label": "Parties"
+  },
+  {
+   "fieldname": "suppliers_section",
+   "fieldtype": "Section Break",
+   "label": "Suppliers"
+  },
+  {
+   "fieldname": "section_break_nquh",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "customers_column",
+   "fieldtype": "Column Break",
+   "label": "Customers"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [
+  {
+   "group": "Import Configuration",
+   "link_doctype": "FEC Import",
+   "link_fieldname": "import_settings"
+  },
+  {
+   "group": "Imported Documents",
+   "link_doctype": "FEC Import Document",
+   "link_fieldname": "settings"
+  }
+ ],
+ "modified": "2023-08-24 15:03:46.413291",
+ "modified_by": "Administrator",
+ "module": "Regional",
+ "name": "FEC Import Settings",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
