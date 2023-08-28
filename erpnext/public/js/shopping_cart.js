@@ -227,7 +227,11 @@ $.extend(shopping_cart, {
 		}
 
 		if (restoreFocusTo) {
-			document.querySelector(restoreFocusTo)?.focus();
+			try {
+				document.querySelector(restoreFocusTo)?.focus();
+			} catch (e) {
+				console.error(e);
+			}
 		}
 
 		$(document).trigger("cart-update");
@@ -245,7 +249,7 @@ $.extend(shopping_cart, {
 
 			path = path ? " > " + path : "";
 			if (element.id) {
-				return "#" + element.id + path;
+				return `[id=${JSON.stringify(element.id)}]${path}`
 			} else {
 				let selector = tag + classes;
 				// const idx = Array.from(element.parentElement?.children ?? [])?.indexOf(element) ?? -1;

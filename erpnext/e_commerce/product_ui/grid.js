@@ -137,6 +137,10 @@ erpnext.ProductGrid = class {
 				</small>
 			`;
 		}
+
+		if (item.uom) {
+			price_html += `<small class=text-muted>/ ${item.uom}</small>`;
+		}
 		price_html += `</div>`;
 		return price_html;
 	}

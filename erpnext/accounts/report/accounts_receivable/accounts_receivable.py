@@ -732,7 +732,6 @@ class ReceivablePayableReport(object):
 				ple.remarks,
 			)
 			.where(ple.delinked == 0)
-			.where(ple.is_advance == 0)
 			.where(Criterion.all(self.qb_selection_filter))
 			.where(Criterion.any(self.or_filters))
 		)
