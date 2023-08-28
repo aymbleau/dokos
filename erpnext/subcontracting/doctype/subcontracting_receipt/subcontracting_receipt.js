@@ -22,7 +22,7 @@ frappe.ui.form.on('Subcontracting Receipt', {
 						to_date: moment(frm.doc.modified).format('YYYY-MM-DD'),
 						company: frm.doc.company,
 						show_cancelled_entries: frm.doc.docstatus === 2
-					};
+					}
 					frappe.set_route('query-report', 'Stock Ledger');
 				}, __('View'));
 
@@ -34,7 +34,7 @@ frappe.ui.form.on('Subcontracting Receipt', {
 						company: frm.doc.company,
 						group_by: 'Group by Voucher (Consolidated)',
 						show_cancelled_entries: frm.doc.docstatus === 2
-					};
+					}
 					frappe.set_route('query-report', 'General Ledger');
 				}, __('View'));
 		}
@@ -94,7 +94,7 @@ frappe.ui.form.on('Subcontracting Receipt', {
 					company: frm.doc.company,
 					is_group: 0
 				}
-			};
+			}
 		});
 
 		frm.set_query('rejected_warehouse', () => {
@@ -103,7 +103,7 @@ frappe.ui.form.on('Subcontracting Receipt', {
 					company: frm.doc.company,
 					is_group: 0
 				}
-			};
+			}
 		});
 
 		frm.set_query('supplier_warehouse', () => {
@@ -112,7 +112,7 @@ frappe.ui.form.on('Subcontracting Receipt', {
 					company: frm.doc.company,
 					is_group: 0
 				}
-			};
+			}
 		});
 
 		frm.set_query('warehouse', 'items', () => ({
@@ -133,7 +133,8 @@ frappe.ui.form.on('Subcontracting Receipt', {
 			return {
 				query: 'erpnext.controllers.queries.get_expense_account',
 				filters: { 'company': frm.doc.company }
-			}));
+			}
+		});
 
 		frm.set_query('batch_no', 'items', (doc, cdt, cdn) => {
 			var row = locals[cdt][cdn];
@@ -141,7 +142,7 @@ frappe.ui.form.on('Subcontracting Receipt', {
 				filters: {
 					item: row.item_code
 				}
-			};
+			}
 		});
 
 		frm.set_query('batch_no', 'supplied_items', (doc, cdt, cdn) => {
@@ -150,7 +151,7 @@ frappe.ui.form.on('Subcontracting Receipt', {
 				filters: {
 					item: row.rm_item_code
 				}
-			};
+			}
 		});
 
 		frm.set_query('serial_and_batch_bundle', 'supplied_items', (doc, cdt, cdn) => {
@@ -172,7 +173,7 @@ frappe.ui.form.on('Subcontracting Receipt', {
 					'item_code': row.doc.rm_item_code,
 					'voucher_type': frm.doc.doctype,
 				}
-			};
+			}
 		}
 
 		let batch_no_field = frm.get_docfield('items', 'batch_no');
@@ -181,7 +182,7 @@ frappe.ui.form.on('Subcontracting Receipt', {
 				return {
 					'item': row.doc.item_code
 				}
-			};
+			}
 		}
 	},
 
@@ -249,14 +250,6 @@ frappe.ui.form.on('Subcontracting Receipt', {
 		}
 	},
 
-	set_warehouse: (frm) => {
-		set_warehouse_in_children(frm.doc.items, 'warehouse', frm.doc.set_warehouse);
-	},
-
-	rejected_warehouse: (frm) => {
-		set_warehouse_in_children(frm.doc.items, 'rejected_warehouse', frm.doc.rejected_warehouse);
-	},
-
 	get_scrap_items: (frm) => {
 		frappe.call({
 			doc: frm.doc,
@@ -311,7 +304,7 @@ frappe.ui.form.on('Subcontracting Receipt Item', {
 
 	items_remove: (frm) => {
 		set_missing_values(frm);
-	}
+	},
 });
 
 frappe.ui.form.on('Subcontracting Receipt Supplied Item', {
@@ -323,7 +316,7 @@ frappe.ui.form.on('Subcontracting Receipt Supplied Item', {
 let set_warehouse_in_children = (child_table, warehouse_field, warehouse) => {
 	let transaction_controller = new erpnext.TransactionController();
 	transaction_controller.autofill_warehouse(child_table, warehouse_field, warehouse);
-};
+}
 
 let set_missing_values = (frm) => {
 	frappe.call({
@@ -333,4 +326,4 @@ let set_missing_values = (frm) => {
 			if (!r.exc) frm.refresh();
 		},
 	});
-};
+}
