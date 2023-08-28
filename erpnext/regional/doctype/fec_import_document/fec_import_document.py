@@ -285,10 +285,6 @@ class FECImportDocument(Document):
 			frappe.throw(_("Payment references could not be found"))
 
 		if journal_entry.accounts:
-			if self.pieceref:
-				journal_entry.name = self.pieceref
-				journal_entry.flags.draft_name_set = True
-
 			journal_entry.insert()
 
 			if frappe.db.get_value("FEC Import Settings", self.settings, "submit_journal_entries"):
