@@ -11,12 +11,12 @@
  "idx": 0,
  "is_complete": 0,
  "language": "fr",
- "modified": "2023-08-25 15:34:12.231560",
+ "modified": "2023-08-28 14:08:02.010415",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Projet",
  "owner": "Administrator",
- "reference_module_onboarding": "Let's Set Up the Project Module",
+ "reference_module_onboarding": "Project",
  "steps": [
   {
    "step": "Cr\u00e9ez votre premier projet"
@@ -26,9 +26,6 @@
   },
   {
    "step": "Cr\u00e9ez votre premi\u00e8re t\u00e2che"
-  },
-  {
-   "step": "Cr\u00e9ez une vue kanban"
   },
   {
    "step": "Cr\u00e9ez votre premi\u00e8re feuille de temps"

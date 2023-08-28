@@ -1,0 +1,20 @@
+{
+ "action": "Go to Page",
+ "creation": "2023-08-28 14:06:05.561314",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "en",
+ "modified": "2023-08-28 14:06:05.561314",
+ "modified_by": "Administrator",
+ "name": "Setup your activity types",
+ "owner": "Administrator",
+ "path": "app/activity-type",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Setup your activity types",
+ "validate_action": 1
+}
