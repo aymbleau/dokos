@@ -366,7 +366,7 @@
    "fetch_if_empty": 1,
    "fieldname": "generate_invoice_before_payment",
    "fieldtype": "Check",
-   "label": "Generate  the invoice before receiving the payment"
+   "label": "Generate the invoice before receiving the payment"
   },
   {
    "fieldname": "mode_of_payment",
@@ -383,7 +383,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-15 11:13:19.037406",
+ "modified": "2023-08-26 11:13:19.037406",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
