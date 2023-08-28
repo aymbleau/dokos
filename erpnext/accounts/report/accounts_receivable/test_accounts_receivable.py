@@ -114,7 +114,11 @@ class TestAccountsReceivable(AccountsTestMixin, FrappeTestCase):
 
 		report = execute(filters)
 
-		expected_data = [[100, 30, "No Remarks"], [100, 50, "No Remarks"], [100, 20, "No Remarks"]]
+		expected_data = [
+			[100, 30, f"Sales Invoice: {si.name} / Customer: {si.customer}"],
+			[100, 50, f"Sales Invoice: {si.name} / Customer: {si.customer}"],
+			[100, 20, f"Sales Invoice: {si.name} / Customer: {si.customer}"],
+		]
 
 		for i in range(3):
 			row = report[1][i - 1]
@@ -497,22 +501,18 @@ class TestAccountsReceivable(AccountsTestMixin, FrappeTestCase):
 
 	def test_party_account_filter(self):
 		si1 = self.create_sales_invoice()
-		self.customer2 = (
-			frappe.get_doc(
-				{
-					"doctype": "Customer",
-					"customer_name": "Jane Doe",
-					"type": "Individual",
-					"default_currency": "USD",
-				}
-			)
-			.insert()
-			.submit()
-		)
+		self.customer2 = frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_name": "Jane Doe",
+				"type": "Individual",
+				"default_currency": "USD",
+			}
+		).insert()
 
 		si2 = self.create_sales_invoice(do_not_submit=True)
 		si2.posting_date = add_days(today(), -1)
-		si2.customer = self.customer2
+		si2.customer = self.customer2.name
 		si2.currency = "USD"
 		si2.conversion_rate = 80
 		si2.debit_to = self.debtors_usd
