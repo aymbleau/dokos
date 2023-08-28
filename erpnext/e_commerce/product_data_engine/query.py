@@ -256,7 +256,7 @@ class ProductQuery:
 
 	def get_price_discount_info(self, item, price_object, discount_list):
 		"""Modify item object and add price details."""
-		fields = ["formatted_mrp", "formatted_price", "price_list_rate"]
+		fields = ["formatted_mrp", "formatted_price", "price_list_rate", "uom"]
 		for field in fields:
 			item[field] = price_object.get(field)
 
@@ -268,6 +268,8 @@ class ProductQuery:
 			item.discount = price_object.get("formatted_discount_percent") or price_object.get(
 				"formatted_discount_rate"
 			)
+
+		item.uom = frappe._(item.uom, None, "UOM")
 
 	def get_stock_availability(self, item):
 		"""Modify item object and add stock details."""
