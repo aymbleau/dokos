@@ -228,7 +228,7 @@ execute:frappe.rename_doc("Report", "TDS Payable Monthly", "Tax Withholding Deta
 erpnext.patches.v14_0.delete_education_module_portal_menu_items
 
 
-# Dokos
+# @dokos
 erpnext.patches.dokos.v1_0.remove_hospitality_domain
 erpnext.patches.dokos.v1_0.remove_healthcare_domain
 erpnext.patches.dokos.v1_0.remove_education_domain #2020-05
