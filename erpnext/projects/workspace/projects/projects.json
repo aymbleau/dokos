@@ -6,7 +6,7 @@
   }
  ],
  "color": "#BF90D4",
- "content": "[{\"id\":\"zUqltoH7hW\",\"type\":\"onboarding\",\"data\":{\"onboarding_name\":\"Project\",\"col\":12}},{\"id\":\"Nrajnfqie9\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Open Projects\",\"col\":12}},{\"id\":\"Co0OaExIcx\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"7GeDqyVvPZ\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Vos Raccourcis</b></span>\",\"col\":12}},{\"id\":\"gfQrPiCTtw\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Task\",\"col\":3}},{\"id\":\"cxmPxe-2nq\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Project\",\"col\":3}},{\"id\":\"rx0LXZeDAX\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Timesheet\",\"col\":3}},{\"id\":\"kgWnqcvHTT\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Project Billing Summary\",\"col\":3}},{\"id\":\"6ajYRRBgXj\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Dashboard\",\"col\":3}},{\"id\":\"-wOBK0hpHl\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"a18vPkB3LS\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Données de base &amp; Rapports</b></span>\",\"col\":12}},{\"id\":\"KjiLX2Lj45\",\"type\":\"card\",\"data\":{\"card_name\":\"Projects\",\"col\":4}},{\"id\":\"FGSxNXRL0R\",\"type\":\"card\",\"data\":{\"card_name\":\"Time Tracking\",\"col\":4}},{\"id\":\"uV_gkbUvtF\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}},{\"id\":\"jyc2iwSpKi\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
+ "content": "[{\"id\":\"Atl96qeRFf\",\"type\":\"onboarding\",\"data\":{\"onboarding_name\":\"Project\",\"col\":12}},{\"id\":\"4-tLrACVRs\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Open Projects\",\"col\":12}},{\"id\":\"WTXoc0qKrw\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"BFu5EIxkxy\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"UbDfC2dGyj\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Task\",\"col\":3}},{\"id\":\"D8TUgkjZwe\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Project\",\"col\":3}},{\"id\":\"DLxhpQhsaH\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Timesheet\",\"col\":3}},{\"id\":\"t8vIJHxMlH\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Project Billing Summary\",\"col\":3}},{\"id\":\"ipbcscbYR3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Dashboard\",\"col\":3}},{\"id\":\"kmPr9uItTn\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"IvwIPWswXK\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Reports &amp; Masters</b></span>\",\"col\":12}},{\"id\":\"bHGS2vjAkO\",\"type\":\"card\",\"data\":{\"card_name\":\"Projects\",\"col\":4}},{\"id\":\"iSO9IQGcyU\",\"type\":\"card\",\"data\":{\"card_name\":\"Time Tracking\",\"col\":4}},{\"id\":\"pdLyRxx8sl\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}},{\"id\":\"05LrQHxEOG\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
  "creation": "2020-03-02 15:46:04.874669",
  "custom_blocks": [],
  "docstatus": 0,
@@ -210,7 +210,7 @@
    "type": "Link"
   }
  ],
- "modified": "2023-08-28 15:08:36.976421",
+ "modified": "2023-08-28 15:16:53.265178",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Projects",
