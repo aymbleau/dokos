@@ -77,7 +77,14 @@ def get_item_details(filters):
 	item = frappe.qb.DocType("Item")
 	query = (
 		frappe.qb.from_(item)
-		.select(item.name, item.item_group, item.item_name, item.description, item.brand, item.stock_uom)
+		.select(
+			item.name,
+			item.item_group,
+			item.item_name,
+			item.description,
+			item.brand,
+			item.stock_uom,
+		)
 		.orderby(item.item_code, item.item_group)
 	)
 
@@ -85,6 +92,9 @@ def get_item_details(filters):
 		query = query.where(item.disabled == 0)
 	elif filters.get("items") == "Disabled Items only":
 		query = query.where(item.disabled == 1)
+
+	if filters.get("stock_items") == 1:
+		query = query.where(item.is_stock_item == 1)
 
 	for i in query.run(as_dict=True):
 		item_map.setdefault(i.name, i)
@@ -152,7 +162,11 @@ def get_last_purchase_rate():
 			(
 				frappe.qb.from_(po)
 				.from_(po_item)
-				.select(po_item.item_code, po.transaction_date.as_("posting_date"), po_item.base_rate)
+				.select(
+					po_item.item_code,
+					po.transaction_date.as_("posting_date"),
+					po_item.base_rate,
+				)
 				.where((po.name == po_item.parent) & (po.docstatus == 1))
 			)
 			+ (
@@ -205,7 +219,8 @@ def get_valuation_rate():
 	bin_data = (
 		frappe.qb.from_(bin)
 		.select(
-			bin.item_code, Sum(bin.actual_qty * bin.valuation_rate) / Sum(bin.actual_qty).as_("val_rate")
+			bin.item_code,
+			Sum(bin.actual_qty * bin.valuation_rate) / Sum(bin.actual_qty).as_("val_rate"),
 		)
 		.where(bin.actual_qty > 0)
 		.groupby(bin.item_code)

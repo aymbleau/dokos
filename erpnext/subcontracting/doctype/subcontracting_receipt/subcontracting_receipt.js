@@ -71,7 +71,7 @@ frappe.ui.form.on('Subcontracting Receipt', {
 							company: frm.doc.company
 						}
 					});
-				}, __('Get Items From'));
+				}, __('Get items from'));
 
 			frm.fields_dict.supplied_items.grid.update_docfield_property('consumed_qty', 'read_only', frm.doc.__onload && frm.doc.__onload.backflush_based_on === 'BOM');
 		}

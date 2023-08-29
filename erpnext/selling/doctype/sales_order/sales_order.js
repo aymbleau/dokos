@@ -129,7 +129,7 @@ frappe.ui.form.on("Sales Order", {
 					status: ['!=', 'Completed']
 				}
 			});
-		}, __('Get Items From'));
+		}, __('Get items from'));
 	},
 	onload: function(frm) {
 		if (!frm.doc.transaction_date){

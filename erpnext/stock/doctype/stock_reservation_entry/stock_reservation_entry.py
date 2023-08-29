@@ -116,7 +116,9 @@ def validate_stock_reservation_settings(voucher: object) -> None:
 
 	if voucher.doctype not in allowed_voucher_types:
 		frappe.throw(
-			_("Stock Reservation can only be created against {0}.").format(", ".join(allowed_voucher_types))
+			_("Stock Reservation can only be created against {0}.").format(
+				", ".join([_(v) for v in allowed_voucher_types])
+			)
 		)
 
 

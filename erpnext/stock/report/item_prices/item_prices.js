@@ -10,7 +10,15 @@ frappe.query_reports["Item Prices"] = {
 			"options": "Enabled Items only\nDisabled Items only\nAll Items",
 			"default": "Enabled Items only",
 			"on_change": function(query_report) {
-				query_report.trigger_refresh();
+				query_report.refresh();
+			}
+		},
+		{
+			"fieldname": "stock_items",
+			"label": __("Stock Items Only"),
+			"fieldtype": "Check",
+			"on_change": function(query_report) {
+				query_report.refresh();
 			}
 		}
 	]

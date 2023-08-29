@@ -1,0 +1,22 @@
+{
+ "color": "#04838F",
+ "creation": "2023-08-29 14:43:21.892380",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Item",
+ "filters_json": "[[\"Item\",\"disabled\",\"=\",0,false],[\"Item\",\"is_stock_item\",\"=\",1,false]]",
+ "function": "Count",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Total Active Stock Items",
+ "modified": "2023-08-29 14:43:21.892380",
+ "modified_by": "Administrator",
+ "module": "Stock",
+ "name": "Total Active Stock Items",
+ "owner": "Administrator",
+ "report_function": "Sum",
+ "show_percentage_stats": 1,
+ "stats_time_interval": "Monthly",
+ "type": "Document Type"
+}

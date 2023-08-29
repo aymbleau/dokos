@@ -263,7 +263,7 @@ erpnext.buying = {
 				var me = this;
 				this.frm.add_custom_button(__("Product Bundle"), function() {
 					erpnext.buying.get_items_from_product_bundle(me.frm);
-				}, __("Get Items From"));
+				}, __("Get items from"));
 			}
 
 			shipping_address(){
