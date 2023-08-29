@@ -84,9 +84,12 @@ class TestDownPayment(FrappeTestCase):
 		self.assertTrue(flt(dp_invoice_2.outstanding_amount) == 0)
 
 		return_invoice = self.make(is_return=True, return_against=dp_invoice_2.name)
-		self.assertTrue(flt(return_invoice.outstanding_amount) == 0)
+		return_invoice.reload()
+		self.assertTrue(flt(return_invoice.outstanding_amount) == -500.0)
 		dp_invoice_2.reload()
-		self.assertTrue(flt(dp_invoice_2.outstanding_amount) == -500)
+		self.assertTrue(
+			flt(dp_invoice_2.outstanding_amount) == 0
+		)  # 2023-08-29: Credit Note don't change the outstanding amount of the source invoice anymore
 
 	def test_outstanding_amount_for_payment_entries(self):
 		dp_invoice = self.make()
@@ -123,25 +126,28 @@ class TestDownPayment(FrappeTestCase):
 		self.assertTrue(flt(dp_invoice.outstanding_amount) == 0)
 
 		return_invoice = self.make(is_return=True, return_against=dp_invoice.name)
-		self.assertTrue(flt(return_invoice.outstanding_amount) == 0)
+		return_invoice.reload()
+		self.assertTrue(flt(return_invoice.outstanding_amount) == -500.0)
 
 		dp_invoice.reload()
-		self.assertTrue(flt(dp_invoice.outstanding_amount) == -500)
+		self.assertTrue(
+			flt(dp_invoice.outstanding_amount) == 0
+		)  # 2023-08-29: Credit Note don't change the outstanding amount of the source invoice anymore
 
-		pe = get_payment_entry("Sales Invoice", dp_invoice.name, bank_account="_Test Bank - _TC")
+		pe = get_payment_entry("Sales Invoice", return_invoice.name, bank_account="_Test Bank - _TC")
 		pe.reference_no = "1"
 		pe.reference_date = nowdate()
-		pe.paid_from_account_currency = dp_invoice.currency
-		pe.paid_to_account_currency = dp_invoice.currency
+		pe.paid_from_account_currency = return_invoice.currency
+		pe.paid_to_account_currency = return_invoice.currency
 		pe.source_exchange_rate = 1
 		pe.target_exchange_rate = 1
-		pe.paid_amount = abs(dp_invoice.outstanding_amount)
-		pe.received_amount = abs(dp_invoice.outstanding_amount)
+		pe.paid_amount = abs(return_invoice.outstanding_amount)
+		pe.received_amount = abs(return_invoice.outstanding_amount)
 		pe.insert()
 		pe.submit()
 
-		dp_invoice.reload()
-		self.assertTrue(flt(dp_invoice.outstanding_amount) == 0)
+		return_invoice.reload()
+		self.assertTrue(flt(return_invoice.outstanding_amount) == 0)
 
 	def test_gl_entries_for_final_invoice(self):
 		dp_invoice = self.make()
