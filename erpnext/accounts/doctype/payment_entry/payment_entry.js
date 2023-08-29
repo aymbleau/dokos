@@ -150,29 +150,7 @@ frappe.ui.form.on('Payment Entry', {
 		frm.events.set_dynamic_labels(frm);
 		frm.events.show_general_ledger(frm);
 		erpnext.accounts.ledger_preview.show_accounting_ledger_preview(frm);
-
-		if (frm.doc.docstatus === 1) {
-			frm.add_custom_button(__('Accounting Journal Adjustment'), () => {
-				frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
-					new erpnext.journalAdjustment({doctype: frm.doctype, docnames: [frm.docname]})
-				});
-			}, __('Make'), true);
-
-			if (frm.doc.unreconciled_amount > 0) {
-				frm.add_custom_button(__('Set as reconciled'), () => {
-					frappe.xcall("erpnext.accounts.doctype.payment_entry.payment_entry.set_payment_entry_as_reconciled", {payment_entry: frm.doc.name})
-					.then(() => {
-						frm.reload_doc()
-						frappe.show_alert({
-							message: __("Entry set as reconciled"),
-							indicator: "green"
-						})
-					})
-				}, __('Make'), true);
-			}
-		}
-
-		erpnext.set_accounting_journal(frm)
+		erpnext.accounts.unreconcile_payments.add_unreconcile_btn(frm);
 	},
 
 	validate_company: (frm) => {
