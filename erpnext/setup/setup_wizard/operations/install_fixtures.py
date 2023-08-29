@@ -380,6 +380,11 @@ def create_recurrence_periods():
 	records = []
 	for recurrence in [{"Daily": "Day"}, {"Monthly": "Month"}, {"Yearly": "Year"}]:
 		for key, value in recurrence.items():
+			if not frappe.db.exists("UOM", _(value)):
+				new_uom = frappe.new_doc("UOM")
+				new_uom.uom_name = _(value)
+				new_uom.insert()
+
 			records.append(
 				{
 					"doctype": "Recurrence Period",
