@@ -46,3 +46,15 @@ class ModeofPayment(Document):
 					"POS Profile {} contains Mode of Payment {}. Please remove them to disable this mode."
 				).format(frappe.bold(", ".join(pos_profiles)), frappe.bold(str(self.name)))
 				frappe.throw(message, title=_("Not Allowed"))
+
+
+def get_authorized_modes_of_payment():
+	e_commerce_settings = frappe.get_cached_doc("E Commerce Settings")
+	enabled_modes_of_payment = [
+		mop.mode_of_payment for mop in e_commerce_settings.authorized_modes_of_payment
+	]
+	return frappe.get_all(
+		"Mode of Payment",
+		filters={"enabled": 1, "name": ("in", enabled_modes_of_payment)},
+		fields=["name", "icon", "payment_gateway"],
+	)
