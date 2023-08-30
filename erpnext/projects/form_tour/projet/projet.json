@@ -3,12 +3,12 @@
  "docstatus": 0,
  "doctype": "Form Tour",
  "first_document": 0,
- "idx": 0,
+ "idx": 2,
  "include_name_field": 1,
  "is_standard": 1,
  "language": "fr",
  "list_name": "List",
- "modified": "2023-08-29 15:54:32.148081",
+ "modified": "2023-08-30 15:15:34.613945",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Projet",
@@ -19,7 +19,7 @@
  "save_on_complete": 1,
  "steps": [
   {
-   "description": "D\u00e9finit l'identifiant de vos projets sur le syst\u00e8me. <br>\nLa s\u00e9rie par d\u00e9faut \"PROJ-.####\" signifie que vos projets seront identifi\u00e9s :\n<ul>\n    <li>PROJ-0001</li>\n    <li>PROJ-0002</li>\n    <li>etc.</li>\n</ul>\nLa nomenclature par d\u00e9faut peut \u00eatre remplac\u00e9e en cr\u00e9eant une <b>R\u00e8gle de nommage des documents</b>.\n<br>\n<br>\n<i>Remarque : Il s'agit ici de l'identifiant unique de dokos. Les projets ont \u00e9galement un nom usuel pour les identifier.</i>\n\n",
+   "description": "D\u00e9finit l'identifiant de vos projets sur le syst\u00e8me. <br>\nLa s\u00e9rie par d\u00e9faut \"PROJ-.####\" signifie que vos projets seront identifi\u00e9s :\n<ul>\n    <li>PROJ-0001</li>\n    <li>PROJ-0002</li>\n    <li>etc.</li>\n</ul>\nVous pouvez le modifier dans les <a href='../document-naming-settings'><b>Param\u00e8tres de nommage des documents</b></a>.\n<br>\n<br>\n<i>Remarque : Il s'agit ici de l'identifiant unique de dokos. Les projets ont \u00e9galement un nom usuel pour les identifier.</i>\n\n",
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "has_next_condition": 0,
