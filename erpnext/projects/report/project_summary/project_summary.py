@@ -32,7 +32,7 @@ def execute(filters=None):
 		project["overdue_tasks"] = frappe.db.count(
 			"Task", filters={"project": project.name, "status": "Overdue"}
 		)
-
+		project["remaining_tasks"] = project["total_tasks"] - project["completed_tasks"] - project["overdue_tasks"]
 	chart = get_chart_data(data)
 	report_summary = get_report_summary(data)
 
@@ -80,12 +80,14 @@ def get_chart_data(data):
 	total = []
 	completed = []
 	overdue = []
+	remaining = []
 
 	for project in data:
 		labels.append(project.name)
 		total.append(project.total_tasks)
 		completed.append(project.completed_tasks)
 		overdue.append(project.overdue_tasks)
+		remaining.append(project.remaining_tasks)
 
 	return {
 		"data": {
@@ -93,7 +95,7 @@ def get_chart_data(data):
 			"datasets": [
 				{"name": _("Overdue"), "values": overdue[:30]},
 				{"name": _("Completed"), "values": completed[:30]},
-				{"name": _("Total Tasks"), "values": total[:30]},
+				{"name": _("Other Remaining Tasks"), "values": remaining[:30]},
 			],
 		},
 		"type": "bar",
