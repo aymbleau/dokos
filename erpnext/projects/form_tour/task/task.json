@@ -9,7 +9,7 @@
  "is_standard": 1,
  "language": "fr",
  "list_name": "",
- "modified": "2023-08-31 10:54:19.625123",
+ "modified": "2023-08-31 12:34:01.571821",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Task",
@@ -138,6 +138,23 @@
    "popover_element": 0,
    "position": "Bottom",
    "title": "Poids",
+   "ui_tour": 0
+  },
+  {
+   "description": "Cochez cette case afin que cette t\u00e2che puisse avoir des t\u00e1ches d\u00e9pendantes",
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "has_next_condition": 0,
+   "hide_buttons": 0,
+   "is_table_field": 0,
+   "label": "Is Group",
+   "modal_trigger": 0,
+   "next_on_click": 0,
+   "offset_x": 0,
+   "offset_y": 0,
+   "popover_element": 0,
+   "position": "Bottom",
+   "title": "Est un groupe",
    "ui_tour": 0
   },
   {
