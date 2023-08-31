@@ -4,12 +4,12 @@
  "docstatus": 0,
  "doctype": "Form Tour",
  "first_document": 0,
- "idx": 0,
+ "idx": 2,
  "include_name_field": 0,
  "is_standard": 1,
  "language": "fr",
  "list_name": "",
- "modified": "2023-08-30 12:54:15.637841",
+ "modified": "2023-08-31 10:54:19.625123",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Task",
@@ -56,7 +56,7 @@
    "ui_tour": 0
   },
   {
-   "description": "A quelle projet cette t\u00e2che est-elle associ\u00e9e ?\n<br>\n<i>Remarque : vous devez avoir cr\u00e9e un projet auparavant</i>",
+   "description": "A quelle projet cette t\u00e2che est-elle associ\u00e9e ?\n<br>\n<i>Remarque : vous devez avoir cr\u00e9\u00e9 un projet auparavant</i>",
    "fieldname": "project",
    "fieldtype": "Link",
    "has_next_condition": 0,
@@ -107,7 +107,7 @@
    "ui_tour": 0
   },
   {
-   "description": "Votre t\u00e2ches peuvent \u00eatre regroup\u00e9es par type d'activit\u00e9. Le type d'activit\u00e9 permet de sp\u00e9cifier un taux horaire de facturation et de revient par d\u00e9faut. <br>\n<br>\nVous pourrez retrouver le temps pass\u00e9 par type d'activit\u00e9 dans le projet.",
+   "description": "Vos t\u00e2ches peuvent \u00eatre regroup\u00e9es par type d'activit\u00e9. Le type d'activit\u00e9 permet de sp\u00e9cifier un taux horaire de facturation et de revient par d\u00e9faut. <br>\n<br>\nVous pourrez retrouver une synth\u00e8se du temps pass\u00e9 par type d'activit\u00e9 dans le projet.",
    "fieldname": "type",
    "fieldtype": "Link",
    "has_next_condition": 0,
@@ -124,7 +124,7 @@
    "ui_tour": 0
   },
   {
-   "description": "Le \"Poids\" est une valeur arbitraire qui permet de diff\u00e9rencier des t\u00e2ches demandant plus de temps que d'autres. Attribuer un poids \u00e0 vos t\u00e2ches vous permet calculer l'avancement de votre projet avec une pond\u00e9ration.<br>\n<br>\nPar exemple si vous avez une t\u00e2che compl\u00e9t\u00e9e \u00e0 50% de pond\u00e9ration 1 et une t\u00e2che compl\u00e9t\u00e9e \u00e0 100% de pond\u00e9ration 10, l'avancement pond\u00e9r\u00e9 de votre projet est 95.5%.",
+   "description": "Le \"Poids\" est une valeur arbitraire qui permet de diff\u00e9rencier des t\u00e2ches demandant plus de temps que d'autres. Attribuer un poids \u00e0 vos t\u00e2ches vous permet de calculer l'avancement de votre projet avec une pond\u00e9ration.<br>\n<br>\nPar exemple si vous avez une t\u00e2che compl\u00e9t\u00e9e \u00e0 50% de pond\u00e9ration 1 et une t\u00e2che compl\u00e9t\u00e9e \u00e0 100% de pond\u00e9ration 10, l'avancement pond\u00e9r\u00e9 de votre projet est 95.5%.",
    "fieldname": "task_weight",
    "fieldtype": "Float",
    "has_next_condition": 0,

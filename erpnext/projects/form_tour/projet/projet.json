@@ -3,12 +3,12 @@
  "docstatus": 0,
  "doctype": "Form Tour",
  "first_document": 0,
- "idx": 2,
+ "idx": 3,
  "include_name_field": 1,
  "is_standard": 1,
  "language": "fr",
  "list_name": "List",
- "modified": "2023-08-30 15:15:34.613945",
+ "modified": "2023-08-31 10:51:19.317762",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Projet",
@@ -104,7 +104,7 @@
    "ui_tour": 0
   },
   {
-   "description": "Le tiers utilis\u00e9 pour la facturation.<br>\nUn client doit d'abord \u00eatre saisi sur le syst\u00e8me.",
+   "description": "Le tiers \u00e0 qui le projet sera factur\u00e9.<br>\nUn client doit d'abord \u00eatre saisi sur le syst\u00e8me.",
    "fieldname": "customer",
    "fieldtype": "Link",
    "has_next_condition": 0,
@@ -138,7 +138,7 @@
    "ui_tour": 0
   },
   {
-   "description": "Listez ici les utilisateurs qui ont acc\u00e8s au projet. <br>\nCela permet \u00e0 des utilisateurs n'ayant pas acc\u00e8s au bureau (l'interface d'administration) d'acc\u00e9der au suivi du projet sur le site web dans leur portail utilisateur. <br>\nVous pouvez par exemple lister ici le client si vous souhaitez qu'il puisse suivre l'avancement ou encore des ind\u00e9pendants \u00e0 qui vous sous-traitez une partie du projet. \n<br><i>Remarque : un utilisateur est quelqu'un ayant un compte sur dokos</i>",
+   "description": "Listez ici les utilisateurs qui ont acc\u00e8s au projet. <br>\nCela permet \u00e0 des utilisateurs n'ayant pas acc\u00e8s au bureau (l'interface d'administration de dokos) d'acc\u00e9der au suivi du projet sur le site web dans leur portail utilisateur. <br>\nVous pouvez par exemple lister ici le client si vous souhaitez qu'il puisse suivre l'avancement ou encore des ind\u00e9pendants \u00e0 qui vous sous-traitez une partie du projet. \n<br><i>Remarque : un utilisateur est quelqu'un ayant un compte sur dokos</i>",
    "fieldname": "users_section",
    "fieldtype": "Section Break",
    "has_next_condition": 0,
@@ -185,7 +185,7 @@
    "offset_y": 0,
    "popover_element": 0,
    "position": "Top",
-   "title": "Centre de co\u00fbt",
+   "title": "Centre de co\u00fbts",
    "ui_tour": 0
   },
   {
