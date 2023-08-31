@@ -59,7 +59,9 @@ class SubscriptionPlansManager:
 
 		return total
 
-	def get_plan_rate(self, plan, date=nowdate()):
+	def get_plan_rate(self, plan, date=None):
+		date = date or nowdate()
+
 		if plan.price_determination == "Fixed rate":
 			return plan.fixed_rate
 

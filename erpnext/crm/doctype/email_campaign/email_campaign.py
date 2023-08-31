@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.core.doctype.communication.email import make
 from frappe.model.document import Document
-from frappe.utils import add_days, cstr, getdate, nowdate, today
+from frappe.utils import add_days, getdate, today
 
 
 class EmailCampaign(Document):
@@ -81,6 +81,7 @@ def send_email_to_leads_or_contacts():
 			if scheduled_date == getdate(today()):
 				send_mail(entry, email_campaign)
 
+
 def send_email_to_leads_or_contacts_hourly():
 	"""This function is called every hour through a hook.
 
@@ -93,13 +94,13 @@ def send_email_to_leads_or_contacts_hourly():
 	triggers this function late (at most 60 minutes after 9:00), assuming
 	cron triggers it every hour.
 
-	/!\ If any DST or timezone changes happen around the moment an e-mail is
+	If any DST or timezone changes happen around the moment an e-mail is
 	scheduled, this e-mail can be sent twice or never.
 	"""
 
 	import datetime
 
-	def should_send_email_now(dt_base, dt_now=frappe.utils.now_datetime(), precision=3600):
+	def should_send_email_now(dt_base, dt_now=None, precision=3600):
 		"""Check that dt_now is between dt_base and dt_base+precision
 
 		NOTE: A necessary condition for the function to return True
@@ -127,16 +128,16 @@ def send_email_to_leads_or_contacts_hourly():
 		| 13:35 | 12:30 | +65mn | False |
 		+-------------------------------+
 		"""
+		dt_now = dt_now or frappe.utils.now_datetime()
 		seconds = (dt_now - dt_base).total_seconds()
-		_debug(seconds=seconds)
 		return 0 <= seconds < precision
 
 	# First, we retrieve all the email campaigns that are In Progress,
 	# this includes all the Email Campaigns that must be sent today.
 
-	email_campaigns = frappe.get_all("Email Campaign", filters={
-		'status': ('not in', ['Unsubscribed', 'Completed', 'Scheduled'])
-	})
+	email_campaigns = frappe.get_all(
+		"Email Campaign", filters={"status": ("not in", ["Unsubscribed", "Completed", "Scheduled"])}
+	)
 
 	HOUR = 3600  # seconds
 	now = frappe.utils.now_datetime()
@@ -146,18 +147,19 @@ def send_email_to_leads_or_contacts_hourly():
 		campaign = frappe.get_cached_doc("Campaign", email_campaign.campaign_name)
 
 		# Get start_date as a datetime object, time is set to 00:00:00
-		d = email_campaign.get('start_date')
+		d = email_campaign.get("start_date")
 		start_date = datetime.datetime(d.year, d.month, d.day)
 
 		for entry in campaign.get("campaign_schedules"):
 			# Get the target datetime to send the mail
 			# by adding the offsets (days, time) to start_date
-			offset_days = entry.get('send_after_days') or 0  # int
-			offset_time = entry.get('send_at_time') or datetime.timedelta() # timedelta
+			offset_days = entry.get("send_after_days") or 0  # int
+			offset_time = entry.get("send_at_time") or datetime.timedelta()  # timedelta
 			scheduled_date = add_days(start_date, offset_days) + offset_time
 
 			if should_send_email_now(scheduled_date, now, precision=HOUR):
 				send_mail(entry, email_campaign)
+
 
 def send_mail(entry, email_campaign):
 	recipient_list = []
