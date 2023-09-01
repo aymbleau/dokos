@@ -295,9 +295,7 @@ class AssetDepreciationSchedule(Document):
 				and (has_pro_rata or has_wdv_or_dd_non_yearly_pro_rata)
 				and not self.opening_accumulated_depreciation
 			):
-				from_date = add_days(
-					asset_doc.available_for_use_date, -1
-				)  # needed to calc depr amount for available_for_use_date too
+				from_date = asset_doc.available_for_use_date  # @dokos
 				depreciation_amount, days, months = _get_pro_rata_amt(
 					row,
 					depreciation_amount,
@@ -487,6 +485,9 @@ def _check_is_pro_rata(asset_doc, row, wdv_or_dd_non_yearly=False):
 
 	if days < total_days:
 		has_pro_rata = True
+
+	if row.depreciation_start_date == from_date:
+		has_pro_rata = False  # @dokos
 
 	return has_pro_rata
 
