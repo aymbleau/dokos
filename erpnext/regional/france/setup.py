@@ -87,6 +87,30 @@ def make_custom_fields(update=True):
 		"Purchase Order Item": invoice_item_fields,
 		"Purchase Receipt Item": invoice_item_fields,
 		"Supplier Quotation Item": invoice_item_fields,
+		"Customer": [
+			dict(fieldname="customer_info_section", fieldtype="Section Break", insert_after="image"),
+			dict(
+				fieldname="siren_number",
+				label="SIREN Number",
+				fieldtype="Data",
+				insert_after="customer_info_section",
+			),
+			dict(
+				fieldname="siret_number", label="SIRET Number", fieldtype="Data", insert_after="siren_number"
+			),
+		],
+		"Supplier": [
+			dict(fieldname="supplier_info_section", fieldtype="Section Break", insert_after="image"),
+			dict(
+				fieldname="siren_number",
+				label="SIREN Number",
+				fieldtype="Data",
+				insert_after="supplier_info_section",
+			),
+			dict(
+				fieldname="siret_number", label="SIRET Number", fieldtype="Data", insert_after="siren_number"
+			),
+		],
 	}
 
 	create_custom_fields(custom_fields, ignore_validate=frappe.flags.in_patch, update=update)
