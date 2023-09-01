@@ -331,7 +331,7 @@ INV-.####<br>
 
 <pre>Contract for Customer {{ party_name }}
 
--Valid From : {{ start_date }} 
+-Valid From : {{ start_date }}
 -Valid To : {{ end_date }}
 </pre>
 
@@ -345,7 +345,7 @@ INV-.####<br>
 
 <pre>Contrat pour le client {{ party_name }}
 
--Valide du : {{ start_date }} 
+-Valide du : {{ start_date }}
 -Valide jusqu'au : {{ end_date }}
 </pre>
 
@@ -389,7 +389,7 @@ INV-.####<br>
 
 <pre>Delivery Terms for Order number {{ name }}
 
--Order Date : {{ transaction_date }} 
+-Order Date : {{ transaction_date }}
 -Expected Delivery Date : {{ delivery_date }}
 </pre>
 
@@ -403,7 +403,7 @@ INV-.####<br>
 
 <pre>Termes de livraison pour le numéro de commande {{ name }}
 
--Date de commande : {{ transaction_date }} 
+-Date de commande : {{ transaction_date }}
 -Date de livraison prévue : {{ delivery_date }}
 </pre>
 
@@ -544,7 +544,7 @@ INV-.####<br>
 
         </td>
          <td>
-                   <p><b>Example: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>    
+                   <p><b>Example: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>
           </td>
 </tr>
 
@@ -579,7 +579,7 @@ INV-.####<br>
 
         </td>
          <td>
-                   <p><b>Exemple : </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>    
+                   <p><b>Exemple : </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>
           </td>
 </tr>
 
@@ -1123,7 +1123,7 @@ L'**article** agrégé aura ""Est un article en stock"" égal à ""Non"" et ""Es
 Par exemple: Si vous vendez des ordinateurs et des sacs à dos séparément et avez un prix spécial si vos clients achètent les deux ensemble, alors vous composerez un nouvel ensemble de produits composé d'un ordinateur + un sac à dos.
 |
 |Note: BOM = Nomenclature",
-"Aggregate group of **Items** into another **Item**. This is useful if you are bundling a certain **Items** into a package and you maintain stock of the packed **Items** and not the aggregate **Item**. 
+"Aggregate group of **Items** into another **Item**. This is useful if you are bundling a certain **Items** into a package and you maintain stock of the packed **Items** and not the aggregate **Item**.
 
 The package **Item** will have ""Is Stock Item"" as ""No"" and ""Is Sales Item"" as ""Yes"".
 
@@ -13360,3 +13360,4 @@ you must select Capital Work in Progress Account in accounts table,Vous devez s�
 {},{},}
 {},{},
 ← Back to upload files,← Retour au téléchargement de fichiers,
+Other Remaining Tasks,Autres Tâches Restantes
