@@ -1,0 +1,22 @@
+{
+ "action": "Create Entry",
+ "action_label": "Cr\u00e9\u00e9r votre premier projet",
+ "creation": "2023-08-28 14:04:40.702702",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "intro_video_url": "",
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "en",
+ "modified": "2023-08-28 14:06:36.032501",
+ "modified_by": "Administrator",
+ "name": "Create your first project",
+ "owner": "Administrator",
+ "reference_document": "Project",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Create your first project",
+ "validate_action": 1
+}

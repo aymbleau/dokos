@@ -1,0 +1,21 @@
+{
+ "action": "Go to Page",
+ "creation": "2023-08-25 15:27:37.371593",
+ "description": "# Jetons un coup d'oeil sur les types d'activit\u00e9\n\nLes types d'activit\u00e9 permettent de regrouper vos t\u00e2ches.\nA chaque type d'activit\u00e9 est associ\u00e9 par d\u00e9faut un co\u00fbt de revient et de facturation.\n\nNous avons d\u00e9j\u00e0 ajout\u00e9 quelques type d'activit\u00e9 par d\u00e9faut mais vous \u00eates libre de les supprimer et de mettre quelque chose de plus pertinent pour votre activit\u00e9. Fa\u00eetes comme chez vous!",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 13,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2023-08-30 12:39:03.788425",
+ "modified_by": "Administrator",
+ "name": "Configurer des types d'activit\u00e9",
+ "owner": "Administrator",
+ "path": "app/activity-type",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Configurer des types d'activit\u00e9",
+ "validate_action": 1
+}
