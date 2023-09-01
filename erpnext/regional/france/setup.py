@@ -95,9 +95,6 @@ def make_custom_fields(update=True):
 				fieldtype="Data",
 				insert_after="customer_info_section",
 			),
-			dict(
-				fieldname="siret_number", label="SIRET Number", fieldtype="Data", insert_after="siren_number"
-			),
 		],
 		"Supplier": [
 			dict(fieldname="supplier_info_section", fieldtype="Section Break", insert_after="image"),
@@ -107,8 +104,10 @@ def make_custom_fields(update=True):
 				fieldtype="Data",
 				insert_after="supplier_info_section",
 			),
+		],
+		"Address": [
 			dict(
-				fieldname="siret_number", label="SIRET Number", fieldtype="Data", insert_after="siren_number"
+				fieldname="siret_number", label="SIRET Number", fieldtype="Data", insert_after="tax_category"
 			),
 		],
 	}

@@ -444,6 +444,9 @@ doc_events = {
 	"Sales Order": {
 		"on_submit": "erpnext.accounts.doctype.subscription.subscription.make_subscription_from_sales_order_item"
 	},
+	"Supplier": {"validate": "erpnext.regional.france.extensions.supplier.validate"},
+	"Customer": {"validate": "erpnext.regional.france.extensions.customer.validate"},
+	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
 }
 
 # function should expect the variable and doc as arguments

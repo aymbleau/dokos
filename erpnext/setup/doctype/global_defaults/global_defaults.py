@@ -31,7 +31,6 @@ class GlobalDefaults(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		api_key: DF.Password | None
 		country: DF.Link | None
 		default_company: DF.Link | None
 		default_currency: DF.Link
@@ -39,6 +38,8 @@ class GlobalDefaults(Document):
 		disable_in_words: DF.Check
 		disable_rounded_total: DF.Check
 		hide_currency_symbol: DF.Literal["", "No", "Yes"]
+		pappers_api_key: DF.Password | None
+		pappers_update_delay: DF.Int
 	# end: auto-generated types
 
 	def on_update(self):

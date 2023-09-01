@@ -15,7 +15,8 @@
   "disable_in_words",
   "pappers_tab",
   "pappers_help",
-  "api_key"
+  "pappers_api_key",
+  "pappers_update_delay"
  ],
  "fields": [
   {
@@ -87,9 +88,15 @@
    "label": "Pappers Help"
   },
   {
-   "fieldname": "api_key",
+   "fieldname": "pappers_api_key",
    "fieldtype": "Password",
    "label": "API Key"
+  },
+  {
+   "default": "90",
+   "fieldname": "pappers_update_delay",
+   "fieldtype": "Int",
+   "label": "Update data every (Days)"
   }
  ],
  "icon": "fa fa-cog",
@@ -97,7 +104,7 @@
  "in_create": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-09-01 15:19:58.543759",
+ "modified": "2023-09-01 16:42:42.943877",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Global Defaults",
