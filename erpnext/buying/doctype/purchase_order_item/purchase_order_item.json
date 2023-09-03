@@ -7,13 +7,13 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "fg_item",
+  "fg_item_qty",
   "item_code",
   "supplier_part_no",
   "item_name",
   "brand",
   "product_bundle",
-  "fg_item",
-  "fg_item_qty",
   "column_break_4",
   "schedule_date",
   "expected_delivery_date",
@@ -615,7 +615,7 @@
    "width": "100px"
   },
   {
-    "depends_on": "received_qty",
+   "depends_on": "received_qty",
    "fieldname": "received_qty",
    "fieldtype": "Float",
    "label": "Received Qty",
@@ -639,7 +639,7 @@
    "fieldtype": "Column Break"
   },
   {
-    "depends_on": "billed_amt",
+   "depends_on": "billed_amt",
    "fieldname": "billed_amt",
    "fieldtype": "Currency",
    "label": "Billed Amount",
@@ -661,7 +661,7 @@
    "report_hide": 1
   },
   {
-    "collapsible": 1,
+   "collapsible": 1,
    "fieldname": "accounting_details",
    "fieldtype": "Section Break",
    "label": "Accounting Details"
@@ -748,9 +748,9 @@
    "read_only": 1
   },
   {
-    "fieldname": "more_info_section_break",
-    "fieldtype": "Section Break",
-    "label": "More Information"
+   "fieldname": "more_info_section_break",
+   "fieldtype": "Section Break",
+   "label": "More Information"
   },
   {
    "depends_on": "eval: doc.uom != doc.stock_uom",
@@ -762,21 +762,21 @@
    "read_only": 1
   },
   {
-    "allow_on_submit": 1,
-    "fieldname": "actual_qty",
-    "fieldtype": "Float",
-    "label": "Available Qty at Target Warehouse",
-    "print_hide": 1,
-    "read_only": 1
-   },
-   {
-    "allow_on_submit": 1,
-    "fieldname": "company_total_stock",
-    "fieldtype": "Float",
-    "label": "Available Qty at Company",
-    "no_copy": 1,
-    "read_only": 1
-   },
+   "allow_on_submit": 1,
+   "fieldname": "actual_qty",
+   "fieldtype": "Float",
+   "label": "Available Qty at Target Warehouse",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "company_total_stock",
+   "fieldtype": "Float",
+   "label": "Available Qty at Company",
+   "no_copy": 1,
+   "read_only": 1
+  },
   {
    "collapsible": 1,
    "collapsible_depends_on": "eval: doc.margin_type || doc.discount_amount",
@@ -862,7 +862,7 @@
    "depends_on": "eval:parent.is_subcontracted && !parent.is_old_subcontracting_flow",
    "fieldname": "fg_item",
    "fieldtype": "Link",
-   "label": "Finished Good Item",
+   "label": "Finished Good",
    "mandatory_depends_on": "eval:parent.is_subcontracted && !parent.is_old_subcontracting_flow",
    "options": "Item"
   },
@@ -871,7 +871,7 @@
    "depends_on": "eval:parent.is_subcontracted && !parent.is_old_subcontracting_flow",
    "fieldname": "fg_item_qty",
    "fieldtype": "Float",
-   "label": "Finished Good Item Qty",
+   "label": "Finished Good Qty",
    "mandatory_depends_on": "eval:parent.is_subcontracted && !parent.is_old_subcontracting_flow"
   },
   {
@@ -902,7 +902,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2022-11-29 16:47:41.364387",
+ "modified": "2023-08-17 10:17:40.893393",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Purchase Order Item",
