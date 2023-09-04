@@ -88,7 +88,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-24 09:45:47.093005",
+ "modified": "2023-09-04 17:26:22.589642",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Cash Flow Forecast Entry",
@@ -109,6 +109,7 @@
   }
  ],
  "quick_entry": 1,
+ "read_only": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

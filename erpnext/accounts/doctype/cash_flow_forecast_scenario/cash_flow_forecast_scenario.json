@@ -23,7 +23,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-24 09:46:28.039925",
+ "modified": "2023-09-04 17:26:28.309346",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Cash Flow Forecast Scenario",
@@ -45,6 +45,7 @@
   }
  ],
  "quick_entry": 1,
+ "read_only": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []
