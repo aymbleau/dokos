@@ -438,6 +438,25 @@ frappe.ui.form.on("Sales Order", {
 			voucher_no: frm.doc.name,
 		}
 		frappe.set_route("query-report", "Reserved Stock");
+	},
+
+	add_header_for_recurring_sales(frm) {
+		// @dokos
+		if (!frm.__islocal && frm.doc.items.filter(f => f.is_recurring_item).length) {
+			if (frm.doc.docstatus == 0) {
+				frm.dashboard.clear_headline()
+				frm.dashboard.set_headline_alert(
+					__("This order contains some recurring items.<br> A subscription will be automatically generated on submission."),
+					"orange"
+				)
+			} else if (frm.doc.subscription) {
+				frm.dashboard.clear_headline()
+				frm.dashboard.set_headline_alert(
+					__("This order contains some recurring items and is linked to subscription {0}", [frm.doc.subscription]),
+					"green"
+				)
+			}
+		}
 	}
 });
 

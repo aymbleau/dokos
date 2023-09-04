@@ -1031,6 +1031,7 @@
    "length": 240,
    "oldfieldname": "in_words_export",
    "oldfieldtype": "Data",
+   "print_hide": 1,
    "read_only": 1,
    "width": "200px"
   },
