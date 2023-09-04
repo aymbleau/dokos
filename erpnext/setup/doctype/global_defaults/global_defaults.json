@@ -16,7 +16,7 @@
   "pappers_tab",
   "pappers_help",
   "pappers_api_key",
-  "pappers_update_delay"
+  "pappers_update_interval"
  ],
  "fields": [
   {
@@ -94,7 +94,7 @@
   },
   {
    "default": "90",
-   "fieldname": "pappers_update_delay",
+   "fieldname": "pappers_update_interval",
    "fieldtype": "Int",
    "label": "Update data every (Days)"
   }
@@ -104,7 +104,7 @@
  "in_create": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-09-01 16:42:42.943877",
+ "modified": "2023-09-02 16:42:42.943877",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Global Defaults",

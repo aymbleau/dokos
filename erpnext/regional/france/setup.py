@@ -57,7 +57,13 @@ def make_custom_fields(update=True):
 
 	custom_fields = {
 		"Company": [
-			dict(fieldname="siren_number", label="SIREN Number", fieldtype="Data", insert_after="website")
+			dict(
+				fieldname="siren_number",
+				label="SIREN Number",
+				fieldtype="Data",
+				insert_after="website",
+				translatable=0,
+			)
 		],
 		"Account": [
 			dict(
@@ -94,6 +100,8 @@ def make_custom_fields(update=True):
 				label="SIREN Number",
 				fieldtype="Data",
 				insert_after="customer_info_section",
+				translatable=0,
+				allow_in_quick_entry=1,
 			),
 		],
 		"Supplier": [
@@ -103,11 +111,17 @@ def make_custom_fields(update=True):
 				label="SIREN Number",
 				fieldtype="Data",
 				insert_after="supplier_info_section",
+				translatable=0,
+				allow_in_quick_entry=1,
 			),
 		],
 		"Address": [
 			dict(
-				fieldname="siret_number", label="SIRET Number", fieldtype="Data", insert_after="tax_category"
+				fieldname="siret_number",
+				label="SIRET Number",
+				fieldtype="Data",
+				insert_after="tax_category",
+				translatable=0,
 			),
 		],
 	}

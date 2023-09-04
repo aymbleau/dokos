@@ -7,7 +7,32 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 	}
 
 	render_dialog() {
+		const me = this;
 		this.mandatory = this.mandatory.concat(this.get_variant_fields());
+
+		// @dokos
+		this.mandatory.map(m => {
+			if (m.fieldname == "company_search") {
+				m.get_query = function() {
+					return {
+						query: "erpnext.buying.doctype.supplier.supplier.company_query"
+					};
+				}
+
+				m.onchange = function() {
+					const selection = this._data.filter(f => f.value == me.dialog.get_value("company_search"))
+
+					if (selection.length){
+						const selected_company = selection[0]
+						me.dialog.set_values({
+							customer_name: selected_company.label,
+							siren_number: selected_company.value
+						})
+					}
+				}
+			}
+		})
+
 		super.render_dialog();
 	}
 

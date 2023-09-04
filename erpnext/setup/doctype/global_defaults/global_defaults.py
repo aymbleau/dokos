@@ -39,7 +39,7 @@ class GlobalDefaults(Document):
 		disable_rounded_total: DF.Check
 		hide_currency_symbol: DF.Literal["", "No", "Yes"]
 		pappers_api_key: DF.Password | None
-		pappers_update_delay: DF.Int
+		pappers_update_interval: DF.Int
 	# end: auto-generated types
 
 	def on_update(self):

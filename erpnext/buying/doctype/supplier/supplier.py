@@ -11,6 +11,7 @@ from frappe.contacts.address_and_contact import (
 )
 from frappe.model.naming import set_name_by_naming_series, set_name_from_naming_options
 
+import erpnext
 from erpnext.accounts.party import (  # noqa
 	get_dashboard_info,
 	get_timeline_data,
@@ -175,3 +176,9 @@ def get_supplier_primary_contact(doctype, txt, searchfield, start, page_len, fil
 		""",
 		{"supplier": supplier, "txt": "%%%s%%" % txt},
 	)
+
+
+@frappe.whitelist()
+@erpnext.allow_regional
+def company_query(txt):
+	return txt

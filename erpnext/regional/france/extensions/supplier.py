@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from frappe.utils import date_diff, nowdate
+from frappe.utils import cint, date_diff, nowdate
 
 from erpnext.regional.france.pappers.entreprise import PappersEntreprise
 from erpnext.regional.france.pappers.recherche import PappersRecherche
@@ -21,7 +21,7 @@ def get_info_from_pappers(doc):
 	if not global_defauts.pappers_api_key:
 		return
 
-	if date_diff(nowdate(), doc.last_pappers_update) > global_defauts.pappers_update_delay:
+	if date_diff(nowdate(), doc.last_pappers_update) > cint(global_defauts.pappers_update_interval):
 		return
 
 	data = PappersEntreprise().get({"siren": doc.siren_number})
@@ -52,13 +52,19 @@ def update_tax_id(doc, vat_number):
 @frappe.whitelist()
 def company_query(txt):
 	if txt:
-		res = PappersRecherche().get({"q": txt, "cibles": "nom_entreprise,siren,siret", "longueur": 100})
+		res = PappersRecherche().get(
+			{"q": txt, "cibles": "nom_entreprise,siren,siret", "longueur": 100, "api_token": None}
+		)
+
+		if res.get("statusCode") == 401:
+			# TODO: Handle when all tokens have been used
+			return []
 
 		if res:
 			return list(
 				{
 					"label": r.get("nom_entreprise"),
-					"value": r.get("nom_entreprise"),
+					"value": r.get("siren"),
 					"description": f"SIREN: {r.get('siren_formate')}<br>{r.get('siege', {}).get('adresse_ligne_1', '')} {r.get('siege', {}).get('code_postal', '')} {r.get('siege', {}).get('ville', '')}",
 				}
 				for r in res.get("resultats_nom_entreprise", [])

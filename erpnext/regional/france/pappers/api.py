@@ -1,7 +1,6 @@
 import frappe
 import requests
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
-from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
 
 class PappersAPI:
@@ -25,7 +24,6 @@ class PappersAPI:
 def setup_pappers(doc, method):
 	if doc.pappers_api_key:
 		setup_custom_fields()
-		setup_properties()
 
 
 def setup_custom_fields():
@@ -250,6 +248,14 @@ def setup_custom_fields():
 			insert_after="prochaine_date_cloture_exercice",
 			hidden=True,
 		),
+		dict(
+			fieldname="company_search",
+			label="Company Search",
+			fieldtype="Autocomplete",
+			insert_after="naming_series",
+			description="The search tool uses Pappers API.<br>You are limited to 100 searches per day.",
+			allow_in_quick_entry=True,
+		),
 	]
 
 	custom_fields = {
@@ -258,23 +264,3 @@ def setup_custom_fields():
 	}
 
 	create_custom_fields(custom_fields, ignore_validate=frappe.flags.in_patch, update=True)
-
-
-def setup_properties():
-	make_property_setter(
-		"Supplier",
-		"supplier_name",
-		"fieldtype",
-		"Autocomplete",
-		"Autocomplete",
-		validate_fields_for_doctype=False,
-	)
-
-	make_property_setter(
-		"Customer",
-		"customer_name",
-		"fieldtype",
-		"Autocomplete",
-		"Autocomplete",
-		validate_fields_for_doctype=False,
-	)
