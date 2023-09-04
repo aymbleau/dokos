@@ -118,7 +118,6 @@ frappe.ui.form.on("Sales Order", {
 		if (frm.doc.docstatus > 0) {
 			frm.set_df_property("reserve_stock", "description", null);
 		}
-	},
 
 		frm.trigger("add_header_for_recurring_sales");
 	},
