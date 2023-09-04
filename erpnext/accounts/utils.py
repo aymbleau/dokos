@@ -1776,6 +1776,7 @@ class QueryPaymentLedger(object):
 				ple.due_date,
 				ple.account_currency.as_("currency"),
 				ple.cost_center.as_("cost_center"),
+				ple.is_advance, # @dokos
 				Sum(ple.amount).as_("amount"),
 				Sum(ple.amount_in_account_currency).as_("amount_in_account_currency"),
 			)
@@ -1839,6 +1840,7 @@ class QueryPaymentLedger(object):
 				Table("vouchers").due_date,
 				Table("vouchers").currency,
 				Table("vouchers").cost_center.as_("cost_center"),
+				Table("vouchers").is_advance, # @dokos
 			)
 			.where(Criterion.all(filter_on_outstanding_amount))
 		)
