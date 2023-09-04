@@ -998,6 +998,7 @@ class TestAccountsController(FrappeTestCase):
 		self.assertEqual(len(exc_je_for_si2), 1)
 		self.assertEqual(len(exc_je_for_je), 2)
 
+		si1.reload()
 		si1.cancel()
 		# Gain/Loss JE of si1 should've been cancelled
 		exc_je_for_si1 = [x for x in self.get_journals_for(si1.doctype, si1.name) if x.parent != je.name]
