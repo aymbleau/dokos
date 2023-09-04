@@ -1776,7 +1776,7 @@ class QueryPaymentLedger(object):
 				ple.due_date,
 				ple.account_currency.as_("currency"),
 				ple.cost_center.as_("cost_center"),
-				ple.is_advance, # @dokos
+				ple.is_advance,  # @dokos
 				Sum(ple.amount).as_("amount"),
 				Sum(ple.amount_in_account_currency).as_("amount_in_account_currency"),
 			)
@@ -1840,7 +1840,7 @@ class QueryPaymentLedger(object):
 				Table("vouchers").due_date,
 				Table("vouchers").currency,
 				Table("vouchers").cost_center.as_("cost_center"),
-				Table("vouchers").is_advance, # @dokos
+				Table("vouchers").is_advance,  # @dokos
 			)
 			.where(Criterion.all(filter_on_outstanding_amount))
 		)
@@ -1910,6 +1910,7 @@ class QueryPaymentLedger(object):
 
 def create_gain_loss_journal(
 	company,
+	posting_date,
 	party_type,
 	party,
 	party_account,
@@ -1928,7 +1929,7 @@ def create_gain_loss_journal(
 	journal_entry = frappe.new_doc("Journal Entry")
 	journal_entry.voucher_type = "Exchange Gain Or Loss"
 	journal_entry.company = company
-	journal_entry.posting_date = nowdate()
+	journal_entry.posting_date = posting_date or nowdate()
 	journal_entry.multi_currency = 1
 	journal_entry.is_system_generated = True
 
