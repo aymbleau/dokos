@@ -7,12 +7,14 @@ from erpnext.regional.france.pappers.recherche import PappersRecherche
 
 
 def validate(doc, method):
-	get_siren_from_tax_id(doc)
-	get_info_from_pappers(doc)
+	meta = frappe.get_meta(doc.doctype)
+	if meta.has_field("siren_number"):
+		get_siren_from_tax_id(doc)
+		get_info_from_pappers(doc)
 
 
 def get_siren_from_tax_id(doc):
-	if doc.tax_id and not doc.siren_number:
+	if doc.tax_id and not doc.get("siren_number"):
 		doc.siren_number = doc.tax_id[4:]
 
 
