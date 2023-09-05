@@ -47,7 +47,13 @@ def format_report_data(filters: Filters, item_details: Dict, to_date: str) -> Li
 		latest_age = date_diff(to_date, fifo_queue[-1][1])
 		range1, range2, range3, above_range3 = get_range_age(filters, fifo_queue, to_date, item_dict)
 
-		row = [details.name, details.item_name, details.description, details.item_group, details.brand]
+		row = [
+			details.name,
+			details.item_name,
+			details.description,
+			details.item_group,
+			details.brand,
+		]
 
 		if filters.get("show_warehouse_wise_stock"):
 			row.append(details.warehouse)
@@ -87,7 +93,6 @@ def get_average_age(fifo_queue: List, to_date: str) -> float:
 
 
 def get_range_age(filters: Filters, fifo_queue: List, to_date: str, item_dict: Dict) -> Tuple:
-
 	precision = cint(frappe.db.get_single_value("System Settings", "float_precision", cache=True))
 
 	range1 = range2 = range3 = above_range3 = 0.0
@@ -119,8 +124,18 @@ def get_columns(filters: Filters) -> List[Dict]:
 			"options": "Item",
 			"width": 100,
 		},
-		{"label": _("Item Name"), "fieldname": "item_name", "fieldtype": "Data", "width": 100},
-		{"label": _("Description"), "fieldname": "description", "fieldtype": "Data", "width": 200},
+		{
+			"label": _("Item Name"),
+			"fieldname": "item_name",
+			"fieldtype": "Data",
+			"width": 100,
+		},
+		{
+			"label": _("Description"),
+			"fieldname": "description",
+			"fieldtype": "Data",
+			"width": 200,
+		},
 		{
 			"label": _("Item Group"),
 			"fieldname": "item_group",
@@ -150,16 +165,42 @@ def get_columns(filters: Filters) -> List[Dict]:
 
 	columns.extend(
 		[
-			{"label": _("Available Qty"), "fieldname": "qty", "fieldtype": "Float", "width": 100},
-			{"label": _("Average Age"), "fieldname": "average_age", "fieldtype": "Float", "width": 100},
+			{
+				"label": _("Available Qty"),
+				"fieldname": "qty",
+				"fieldtype": "Float",
+				"width": 100,
+			},
+			{
+				"label": _("Average Age"),
+				"fieldname": "average_age",
+				"fieldtype": "Float",
+				"width": 100,
+			},
 		]
 	)
 	columns.extend(range_columns)
 	columns.extend(
 		[
-			{"label": _("Earliest"), "fieldname": "earliest", "fieldtype": "Int", "width": 80},
-			{"label": _("Latest"), "fieldname": "latest", "fieldtype": "Int", "width": 80},
-			{"label": _("UOM"), "fieldname": "uom", "fieldtype": "Link", "options": "UOM", "width": 100},
+			{
+				"label": _("Earliest"),
+				"fieldname": "earliest",
+				"fieldtype": "Int",
+				"width": 80,
+			},
+			{
+				"label": _("Latest"),
+				"fieldname": "latest",
+				"fieldtype": "Int",
+				"width": 80,
+			},
+			{
+				"label": _("UOM"),
+				"fieldname": "uom",
+				"fieldtype": "Link",
+				"options": "UOM",
+				"width": 100,
+			},
 		]
 	)
 
@@ -180,12 +221,28 @@ def get_chart_data(data: List, filters: Filters) -> Dict:
 	if len(data) > 10:
 		data = data[:10]
 
+	total_qty = 0.0
+	total_age = 0.0
 	for row in data:
-		labels.append(row[0])
+		labels.append(f"{row[1]} ({row[0]})" if row[0] != row[1] else row[0])
 		datapoints.append(row[6])
+		total_qty += flt(row[5])
+		total_age += flt(row[5]) * flt(row[6])
+
+	mean_value = total_age / total_qty
 
 	return {
-		"data": {"labels": labels, "datasets": [{"name": _("Average Age"), "values": datapoints}]},
+		"data": {
+			"labels": labels,
+			"datasets": [{"name": _("Average Age"), "values": datapoints}],
+			"yMarkers": [
+				{
+					"label": _("Average Stock Age: {0} days".format(flt(mean_value, 2))),
+					"value": mean_value,
+					"options": {"labelPos": "left"},
+				}
+			],
+		},
 		"type": "bar",
 	}
 
@@ -203,7 +260,11 @@ def setup_ageing_columns(filters: Filters, range_columns: List):
 
 
 def add_column(
-	range_columns: List, label: str, fieldname: str, fieldtype: str = "Float", width: int = 140
+	range_columns: List,
+	label: str,
+	fieldname: str,
+	fieldtype: str = "Float",
+	width: int = 140,
 ):
 	range_columns.append(dict(label=label, fieldname=fieldname, fieldtype=fieldtype, width=width))
 
@@ -223,9 +284,9 @@ class FIFOSlots:
 		Returns dict of the foll.g structure:
 		Key = Item A / (Item A, Warehouse A)
 		Key: {
-		        'details' -> Dict: ** item details **,
-		        'fifo_queue' -> List: ** list of lists containing entries/slots for existing stock,
-		                consumed/updated and maintained via FIFO. **
+		                'details' -> Dict: ** item details **,
+		                'fifo_queue' -> List: ** list of lists containing entries/slots for existing stock,
+		                                consumed/updated and maintained via FIFO. **
 		}
 		"""
 		if self.sle is None:
@@ -289,7 +350,12 @@ class FIFOSlots:
 
 			for serial_no in serial_nos:
 				if self.serial_no_batch_purchase_details.get(serial_no):
-					fifo_queue.append([serial_no, self.serial_no_batch_purchase_details.get(serial_no)])
+					fifo_queue.append(
+						[
+							serial_no,
+							self.serial_no_batch_purchase_details.get(serial_no),
+						]
+					)
 				else:
 					self.serial_no_batch_purchase_details.setdefault(serial_no, row.posting_date)
 					fifo_queue.append([serial_no, row.posting_date])
@@ -367,7 +433,12 @@ class FIFOSlots:
 			if not item_aggregated_data.get(item):
 				item_aggregated_data.setdefault(
 					item,
-					{"details": frappe._dict(), "fifo_queue": [], "qty_after_transaction": 0.0, "total_qty": 0.0},
+					{
+						"details": frappe._dict(),
+						"fifo_queue": [],
+						"qty_after_transaction": 0.0,
+						"total_qty": 0.0,
+					},
 				)
 			item_row = item_aggregated_data.get(item)
 			item_row["details"].update(row["details"])
@@ -421,7 +492,13 @@ class FIFOSlots:
 		item_table = frappe.qb.DocType("Item")
 
 		item = frappe.qb.from_("Item").select(
-			"name", "item_name", "description", "stock_uom", "brand", "item_group", "has_serial_no"
+			"name",
+			"item_name",
+			"description",
+			"stock_uom",
+			"brand",
+			"item_group",
+			"has_serial_no",
 		)
 
 		if self.filters.get("item_code"):
