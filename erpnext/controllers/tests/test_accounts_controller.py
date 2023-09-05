@@ -953,6 +953,7 @@ class TestAccountsController(FrappeTestCase):
 		self.assertEqual(exc_je_for_si, [])
 		self.assertEqual(exc_je_for_je, [])
 
+	@change_settings("Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1})
 	def test_24_journal_against_multiple_invoices(self):
 		si1 = self.create_sales_invoice(qty=1, conversion_rate=80, rate=1)
 		si2 = self.create_sales_invoice(qty=1, conversion_rate=80, rate=1)
@@ -998,7 +999,6 @@ class TestAccountsController(FrappeTestCase):
 		self.assertEqual(len(exc_je_for_si2), 1)
 		self.assertEqual(len(exc_je_for_je), 2)
 
-		si1.reload()
 		si1.cancel()
 		# Gain/Loss JE of si1 should've been cancelled
 		exc_je_for_si1 = [x for x in self.get_journals_for(si1.doctype, si1.name) if x.parent != je.name]
@@ -1008,6 +1008,7 @@ class TestAccountsController(FrappeTestCase):
 		self.assertEqual(len(exc_je_for_si2), 1)
 		self.assertEqual(len(exc_je_for_je), 1)
 
+	@change_settings("Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1})
 	def test_30_cr_note_against_sales_invoice(self):
 		"""
 		Reconciling Cr Note against Sales Invoice, both having different exchange rates
