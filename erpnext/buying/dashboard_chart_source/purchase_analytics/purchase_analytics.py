@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.utils import add_months, get_year_start, nowdate
+from frappe.utils import add_months, get_first_day, get_year_start, nowdate
 from frappe.utils.dashboard import cache_source
 
 from erpnext import get_default_company
@@ -25,7 +25,7 @@ def get(
 	filters = frappe.parse_json(filters)
 	limit = filters.get("limit")
 
-	start_date = from_date or add_months(nowdate(), -3)
+	start_date = from_date or get_first_day(add_months(nowdate(), -3))
 	if filters.get("range"):
 		if filters.get("range") == "Quarterly":
 			start_date = get_year_start(nowdate())
