@@ -12,7 +12,11 @@
   "default_currency",
   "hide_currency_symbol",
   "disable_rounded_total",
-  "disable_in_words"
+  "disable_in_words",
+  "pappers_tab",
+  "pappers_help",
+  "pappers_api_key",
+  "pappers_update_interval"
  ],
  "fields": [
   {
@@ -71,6 +75,28 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Disable In Words"
+  },
+  {
+   "depends_on": "eval:doc.country == \"France\"",
+   "fieldname": "pappers_tab",
+   "fieldtype": "Tab Break",
+   "label": "Pappers"
+  },
+  {
+   "fieldname": "pappers_help",
+   "fieldtype": "HTML",
+   "label": "Pappers Help"
+  },
+  {
+   "fieldname": "pappers_api_key",
+   "fieldtype": "Password",
+   "label": "API Key"
+  },
+  {
+   "default": "90",
+   "fieldname": "pappers_update_interval",
+   "fieldtype": "Int",
+   "label": "Update data every (Days)"
   }
  ],
  "icon": "fa fa-cog",
@@ -78,7 +104,7 @@
  "in_create": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-07-01 19:45:00.323953",
+ "modified": "2023-09-02 16:42:42.943877",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Global Defaults",
