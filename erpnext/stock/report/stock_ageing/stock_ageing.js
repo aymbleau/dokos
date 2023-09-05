@@ -71,5 +71,11 @@ frappe.query_reports["Stock Ageing"] = {
 			"fieldtype": "Check",
 			"default": 0
 		}
-	]
+	],
+	update_chart_data: (options) => {
+		options.tooltipOptions = {
+			formatTooltipY: d => d + " " + __("days"),
+		}
+		return options
+	}
 }

@@ -1,5 +1,6 @@
 {
  "charts": [],
+ "color": "#c2831c",
  "content": "[{\"id\":\"csBCiDglCE\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"YHCQG3wAGv\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"BOM Creator\",\"col\":3}},{\"id\":\"xit0dg7KvY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"BOM\",\"col\":3}},{\"id\":\"LRhGV9GAov\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Production Plan\",\"col\":3}},{\"id\":\"69KKosI6Hg\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Work Order\",\"col\":3}},{\"id\":\"PwndxuIpB3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Job Card\",\"col\":3}},{\"id\":\"OaiDqTT03Y\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Forecasting\",\"col\":3}},{\"id\":\"OtMcArFRa5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"BOM Stock Report\",\"col\":3}},{\"id\":\"76yYsI5imF\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Production Planning Report\",\"col\":3}},{\"id\":\"PIQJYZOMnD\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Learn Manufacturing\",\"col\":3}},{\"id\":\"bN_6tHS-Ct\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"yVEFZMqVwd\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Reports &amp; Masters</b></span>\",\"col\":12}},{\"id\":\"rwrmsTI58-\",\"type\":\"card\",\"data\":{\"card_name\":\"Production\",\"col\":4}},{\"id\":\"6dnsyX-siZ\",\"type\":\"card\",\"data\":{\"card_name\":\"Bill of Materials\",\"col\":4}},{\"id\":\"CIq-v5f5KC\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}},{\"id\":\"8RRiQeYr0G\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}},{\"id\":\"Pu8z7-82rT\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
  "creation": "2020-03-02 17:11:37.032604",
  "custom_blocks": [],
@@ -10,9 +11,11 @@
  "icon": "organization",
  "idx": 0,
  "is_hidden": 0,
+ "is_standard": 1,
  "label": "Manufacturing",
  "links": [
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Production",
@@ -21,6 +24,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "dependencies": "Item, BOM",
    "hidden": 0,
    "is_query_report": 0,
@@ -32,6 +36,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "Item, BOM",
    "hidden": 0,
    "is_query_report": 0,
@@ -43,6 +48,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "Item",
    "hidden": 0,
    "is_query_report": 0,
@@ -54,6 +60,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -65,6 +72,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -76,6 +84,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Tools",
@@ -84,6 +93,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -95,6 +105,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -106,6 +117,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Settings",
@@ -114,6 +126,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -125,6 +138,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Reports",
@@ -133,6 +147,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "dependencies": "Work Order",
    "hidden": 0,
    "is_query_report": 1,
@@ -144,6 +159,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "Work Order",
    "hidden": 0,
    "is_query_report": 1,
@@ -155,6 +171,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "Quality Inspection",
    "hidden": 0,
    "is_query_report": 1,
@@ -166,6 +183,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "Downtime Entry",
    "hidden": 0,
    "is_query_report": 1,
@@ -177,6 +195,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "Job Card",
    "hidden": 0,
    "is_query_report": 1,
@@ -188,6 +207,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "BOM",
    "hidden": 0,
    "is_query_report": 1,
@@ -199,6 +219,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "BOM",
    "hidden": 0,
    "is_query_report": 1,
@@ -210,6 +231,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "Work Order",
    "hidden": 0,
    "is_query_report": 1,
@@ -221,6 +243,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "BOM",
    "hidden": 0,
    "is_query_report": 1,
@@ -232,6 +255,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Work Order Consumed Materials",
@@ -242,6 +266,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Bill of Materials",
@@ -250,6 +275,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -261,6 +287,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "Item",
    "hidden": 0,
    "is_query_report": 0,
@@ -272,6 +299,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -283,6 +311,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -294,6 +323,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -305,6 +335,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "Work Order",
    "hidden": 0,
    "is_query_report": 1,
@@ -316,7 +347,7 @@
    "type": "Link"
   }
  ],
- "modified": "2023-08-08 22:28:39.633891",
+ "modified": "2023-09-05 18:50:45.719511",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Manufacturing",
@@ -331,6 +362,7 @@
  "shortcuts": [
   {
    "color": "Grey",
+   "columns": 0,
    "doc_view": "List",
    "label": "Learn Manufacturing",
    "type": "URL",
@@ -338,6 +370,7 @@
   },
   {
    "color": "Grey",
+   "columns": 0,
    "doc_view": "List",
    "label": "BOM Creator",
    "link_to": "BOM Creator",
@@ -345,6 +378,7 @@
   },
   {
    "color": "Grey",
+   "columns": 0,
    "doc_view": "List",
    "label": "BOM",
    "link_to": "BOM",
@@ -353,6 +387,7 @@
   },
   {
    "color": "Grey",
+   "columns": 0,
    "doc_view": "List",
    "label": "Production Plan",
    "link_to": "Production Plan",
@@ -361,6 +396,7 @@
   },
   {
    "color": "Grey",
+   "columns": 0,
    "doc_view": "List",
    "label": "Work Order",
    "link_to": "Work Order",
@@ -369,6 +405,7 @@
   },
   {
    "color": "Grey",
+   "columns": 0,
    "doc_view": "List",
    "label": "Job Card",
    "link_to": "Job Card",
@@ -376,16 +413,19 @@
    "type": "DocType"
   },
   {
+   "columns": 0,
    "label": "Forecasting",
    "link_to": "Exponential Smoothing Forecasting",
    "type": "Report"
   },
   {
+   "columns": 0,
    "label": "BOM Stock Report",
    "link_to": "BOM Stock Report",
    "type": "Report"
   },
   {
+   "columns": 0,
    "label": "Production Planning Report",
    "link_to": "Production Planning Report",
    "type": "Report"
