@@ -414,7 +414,7 @@ def get_party_account(
 			account = get_party_gle_account(party_type, party, company)
 
 	if (include_advance or cint(down_payment)) and party_type in ["Customer", "Supplier", "Student"]: #TODO: create a hook for this function
-		if advance_account := get_party_advance_account(party_type, party, company)
+		if advance_account := get_party_advance_account(party_type, party, company):
 			return [advance_account] if include_advance else advance_account
 
 	return account
