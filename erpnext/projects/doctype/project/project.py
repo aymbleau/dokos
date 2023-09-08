@@ -121,6 +121,7 @@ class Project(Document):
 				child_task_subject = frappe.db.get_value("Task", child_task.task, "subject")
 				corresponding_project_task = [x for x in project_tasks if x.subject == child_task_subject]
 				if len(corresponding_project_task):
+					project_task.reload()  # reload, as it might have been updated in the previous iteration
 					project_task.append("depends_on", {"task": corresponding_project_task[0].name})
 					project_task.save()
 
