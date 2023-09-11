@@ -463,72 +463,8 @@ INV-.####<br>
 
 </tbody>
 </table>",
-"<table class=""table table-bordered table-condensed"">
-<thead>
-  <tr>
-         <th class=""table-sr"" style=""width: 50%;"">Child Document</th>
-         <th class=""table-sr"" style=""width: 50%;"">Non Child Document</th>
-   </tr>
-</thead>
-<tbody>
-<tr>
-         <td>
-                  <p> To access parent document field use parent.fieldname and to access child table document field use doc.fieldname </p>
-
-         </td>
-         <td>
-                    <p>To access document field use doc.fieldname </p>
-         </td>
-</tr>
-<tr>
-        <td>
-                   <p><b>Example: </b> parent.doctype == ""Stock Entry"" and doc.item_code == ""Test"" </p>
-
-        </td>
-         <td>
-                   <p><b>Example: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>    
-          </td>
-</tr>
-
-</tbody>
-</table>
-
-
-
-
-
-
-","<table class=""table table-bordered table-condensed"">
-<thead>
-  <tr>
-         <th class=""table-sr"" style=""width: 50%;"">Document Enfant</th>
-         <th class=""table-sr"" style=""width: 50%;"">Document Parent</th>
-   </tr>
-</thead>
-<tbody>
-<tr>
-         <td>
-                  <p> Pour accéder au document parent, utilisez parent.[nom du champ] et pour accéder aux champs du document enfant utilisez doc.[nom du champ] </p>
-         </td>
-         <td>
-                    <p>Pour accéder aux champs du document utilisez doc.[nom du champ] </p>
-         </td>
-</tr>
-<tr>
-        <td>
-                   <p><b>Exemple: </b> parent.doctype == ""Stock Entry"" and doc.item_code == ""Test"" </p>
-        </td>
-         <td>
-                   <p><b>Exemple: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>
-          </td>
-</tr>
-</tbody>,
-Aggregate group of **Items** into another **Item**. This is useful if you are bundling a certain **Items** into a package and you maintain stock of the packed **Items** and not the aggregate **Item**.",
 A - B,A - B,
 A - C,A - C,
-"A BOM with name {0} already exists for item {1}.
-					<br> Did you rename the item? Please contact Administrator / Tech support
-				",Une nomenclature avec le nom {0} existe déjà pour l'article {1}. Avez vous renommé l'article ? Veuillez contacter votre administrateur / support technique.,
 A BOM with name {0} already exists for item {1}.,Une nomenclature avec le nom {0} existe déjà pour l'article {1},
 A Customer Group exists with same name please change the Customer name or rename the Customer Group,"Un groupe de clients existe avec le même nom, veuillez changer le nom du client ou renommer le Groupe de clients",
 A Default Service Level Agreement already exists.,Un accord de niveau de service par défaut existe déjà.,
@@ -868,7 +804,6 @@ Add Parcel from Template,Ajouter un colis à partir du modèle,
 Add Participants,Ajouter des participants,
 Add Quote,Ajouter une citation,
 Add Required Fields,Ajouter les champs obligatoires,
-Add Row,Ajouter une ligne,
 Add Sales Partners,Ajouter des partenaires commerciaux,
 Add Section with Tabs,Ajouter une section avec onglets,
 Add Serial / Batch No (Rejected Qty),Ajouter un numéro de série / lot (Quantité rejetée),
@@ -1853,7 +1788,6 @@ Basic Rate (Company Currency),Prix de base (Devise de la Société ),
 Basic Rate (as per Stock UOM),Prix de base (par unité de mesure du stock),
 Basic Rate,Prix de base,
 Basic,Salaire de base,Salary Component
-Basic,Basique,
 Batch Booking,Prélèvement en lot (batch booking),
 Batch Description,Description du Lot,
 Batch Details,Détails du lot,
@@ -2403,7 +2337,6 @@ Check this field and configure the repeat options if your event is a recurring e
 Check this field if this company is a parent company to one or several subsidiaries created in this system.,Cochez cette case si la société est la société-mère d'une ou plusieurs filiales créées dans ce système.,
 Check this field if you want to synchronize your event with Google Calendar. Make sure your Google Calendar integration is setup and you have created at least one calendar.,Cochez cette case si vous souhaitez synchroniser vos événements avec Google Agenda. Assurez-vous que votre intégration Google Agenda est configurée et que vous avez créé au moins un calendrier de synchronisation.,
 Check this field if your event is an all day event.,Cochez cette case si votre événement dure toute la journée,
-Check this if you want to force the user to select a series before saving. There will be no default if you check this.,Cochez cette case si vous voulez forcer l'utilisateur à sélectionner une série avant de l'enregistrer. Il n'y aura pas de série par défaut si vous cochez cette case.,
 Check this if you want to show in website,Cochez cette case si vous souhaitez afficher sur le site,
 Check this option if this type of leaves is earned based on a working period.,Cochez cette option si ce type de congés est accumulé sur la base du nombre de jours travaillés.,
 "Check this option if you wish to count holidays within leaves as a ‘leave'. For example, if an Employee has applied for leave on Friday and Monday, and Saturday and Sunday are weekly offs, if this option is checked, the system will consider Saturday as Sunday as leaves too. Such holidays will be deducted from the total number of leaves.","Cochez cette option si vous souhaitez compter les jours fériés tombant pendant des congés comme des congés. Par exemple, si un employé a demandé des congés un vendredi et un lundi, et que samedi et dimanche sont des jours fériés, si cette option est cochée, le système considèrera samedi et dimanche également comme des congés. Ces jours fériés seront ajoutés au nombre total de congés pris.",
@@ -2696,7 +2629,6 @@ Consumer Secret,Secret de consommateur,
 Consumption Rate,Taux de consommation,
 Contact & Address,Contacts & Adresses,
 Contact Desc,Desc. du Contact,
-Contact Details,Coordonnées,
 Contact Email,Email du Contact,
 Contact HTML,HTML du Contact,
 Contact Info,Information du contact,
@@ -2829,7 +2761,6 @@ Country in which this company is registered.,Pays d'enregistrement de la sociét
 Country of Origin,Pays d'Origine,
 Country wise default Address Templates,Modèles d'Adresse par défaut en fonction du pays,
 Country,Pays,
-County,Etat,
 Coupon Code Based,Sur la base d'un code promotionnel,
 Coupon Code,Code promotionnel,
 Coupon Description,Description de la promotion,
@@ -3050,7 +2981,6 @@ Criteria Setup,Configuration du Critère,
 Criteria Weight,Pondération du Critère,
 Criteria weights must add up to 100%,Le total des pondérations des critères doit être égal à 100%,
 Criteria,Critère,
-Crop,Rogner,
 Cross Listing of Item in multiple groups,Liste Croisée d'Articles dans plusieurs groupes,
 Cumulative Transaction Threshold,Seuil de transaction cumulatif,
 Currency Exchange Settings Details,Détails des paramètres de change,
@@ -3193,7 +3123,6 @@ Customers not selected.,Clients non sélectionnés,
 Customers,Clients,
 Customerwise Discount,Remise en fonction du Client,
 Customize Homepage Sections,Personnaliser les sections de la page d'accueil,
-Customize,Personnaliser,
 Customs Tariff Number,Code Douanier Applicable,
 Customs Tariff Numbers,Numéros de tarif douanier,
 D - E,D - E,
@@ -4020,7 +3949,6 @@ Enable simultaneous booking,Autoriser les réservations d'article simultanées,
 "Enable stock management, serial numbers, etc. for this item.","Active la gestion d'inventaire/stock, numéros de série, etc. pour cet article.",
 Enable to apply SLA on every {0},Permet d'appliquer un SLA à chaque {0}.,
 Enable/disable this journal,Activer/Désactiver ce journal,
-Enable,Activer,
 Enabled Recurrence Periods,Périodes de récurrence autorisées,
 Enabled,Activé,
 "Enabling 'Use for Shopping Cart', as Shopping Cart is enabled and there should be at least one Tax Rule for Shopping Cart","Activation de 'Utiliser pour Panier', comme le Panier est activé et qu'il devrait y avoir au moins une Règle de Taxes pour le Panier",
@@ -4965,7 +4893,6 @@ Held On,Tenu le,
 "Hello,","Bonjour,",
 Hello,Bonjour,
 Help Article,Article d'aide,
-Help HTML,Aide HTML,
 Help Results for,Aide Résultats pour,
 Help Section,Section d'aide,
 Help Text,Texte d'aide,
@@ -5312,7 +5239,6 @@ Initial balance,Solde initial,
 Initial date for the period.,Date de début de la période,
 Initiated,Initié,
 Inquiry about,Demande concernant,
-Insert,Insérer,
 Inspected By,Inspecté Par,
 Inspection Criteria,Critères d'Inspection,
 Inspection Rejected,Inspection rejetée,
@@ -6061,11 +5987,9 @@ Liability,Passif,
 License Details,Détails de la licence,
 License Number,Numéro de licence,
 License Plate,Plaque d'Immatriculation,
-License,Licence,
 Limit Crossed,Limite Dépassée,
 Limit timeslot for Stock Reposting,Limite de temps pour le transfert d'actions,
 Limit to Customer Group,Limiter au groupe de client,
-Limit,Limite,
 Limited to 12 characters,Limité à 12 caractères,
 Limits don't apply on,Les limites ne s'appliquent pas sur,
 Line removed from your subscription,Ligne supprimée de votre abonnement,
@@ -6193,7 +6117,6 @@ Location,Lieu,
 Lock,Bloqué,
 Log Date,Date du journal,
 Log Type,Type de journal,
-Log,Journal,
 Logger Data,Données de l'enregistreur,
 Logging In...,Connexion...,
 Login to select,Connectez-vous pour choisir,
@@ -6491,7 +6414,6 @@ Maximum sample quantity that can be retained,Quantité maximale d'échantillon p
 May,Mai,
 Medical,Médical,
 Medium,Moyen,
-Meeting,Réunion,
 Member,Membre,
 Mention Valuation Rate in the Item master.,Indiquez le taux de valorisation dans les données de base de l'article,
 Mention if a non-standard receivable account,Renseigner s'il s'agit d'un compte client non-standard,
@@ -6661,7 +6583,6 @@ Must be Whole Number,Doit être un nombre entier,
 Must be a whole number,Doit être un nombre entier,
 Must have exactly one row,Doit avoir une seule ligne,
 Mute Email,Ne pas envoyer d'email,
-My Account,Mon compte,
 My Addresses,Mes Adresses,
 My Device,Mon appareil,
 My Issues,Mes Tickets,
@@ -6772,7 +6693,6 @@ New release date should be in the future,La nouvelle date de fin de mise en atte
 New task,Nouvelle tâche,
 New {0} pricing rules are created,{0} nouvelles règles de tarification créées,
 New,Nouveau,
-Newsletter,Newsletter,
 Newspaper Publishers,Éditeurs de Journaux,
 Next Contact By cannot be same as the Lead Email Address,Prochain Contact Par ne peut être identique à l'Adresse Email du Prospect,
 Next Contact By,Contact Suivant Par,
@@ -7505,7 +7425,6 @@ Party,Tiers,
 Passed,Validé,
 Passport Details,Passeport,
 Passport Number,Numéro de Passeport,
-Password,Mot de passe,
 Past Due Date,Date d'échéance dépassée,
 Past Orders,Commandes passées,
 Past Quotes,Devis passés,
@@ -8103,7 +8022,6 @@ Please select month and year,Veuillez sélectionner le mois et l'année,
 Please select only one bank transaction and multiple documents or multiple bank transactions and only one document.,Veuillez sélectionner une seule transaction bancaire et plusieurs documents ou plusieurs transactions bancaires et un seul document.,
 Please select plans with the same currency,Veuillez sélectionner des plans dans la même devise,
 Please select plans with the same price determination rule,Veuillez sélectionner des plans avec la même règle de détermination du prix,
-Please select prefix first,Veuillez d'abord sélectionner un préfixe,
 Please select quantity on row ,Veuillez sélectionner la quantité sur la ligne,
 Please select quantity on row {0},Veuillez sélectionner une quantité à la ligne {0},
 Please select rows to create Reposting Entries,Veuillez sélectionner des lignes pour créer des écritures de recomptabilisation,
@@ -8185,7 +8103,6 @@ Please set the Item Code first,Veuillez définir le Code d'Article en premier,
 Please set the Payment Schedule,Veuillez définir des termes de paiement,
 Please set the cost center field in {0} or setup a default Cost Center for the Company.,Veuillez définir le champ du centre de coût dans {0} ou configurer un centre de coût par défaut pour la société.,
 Please set the relieving date for employee {0},Veuillez définir la date de relève de l'employé {0}.,
-Please set the series to be used.,Veuillez définir la série à utiliser.,
 Please set up the Campaign Schedule in the Campaign {0},Veuillez configurer un planning de campagne pour la campagne {0},
 Please set valid GSTIN No. in Company Address for company {0},Veuillez définir un N° GSTIN valide dans l'adresse de la société pour la société {0},
 Please set valid GSTIN No. in Company Address {} for company {},Veuillez définir un numéro GSTIN valide dans l'adresse de l'entreprise {} pour l'entreprise {}.,
@@ -8242,7 +8159,6 @@ Portal Users,Utilisateurs du portail,
 Portal description,Description du portail,
 Portal image,image du portail,
 Portal,Portail,
-Position,Position,
 Possible Supplier,Fournisseur Potentiel,
 Post Description Key,Clé de description du message,
 Post Graduate,Post-Diplômé,
@@ -8277,7 +8193,6 @@ Pre-configured formula for certain types of leaves. Usually country dependent.,F
 Prefered Contact Email,Email de Contact Préféré,
 Prefered Email,Email Préféré,
 Preference,Préférence,
-Prefix,Préfixe,
 Prev Page,Page préc.,
 Prev,Précédent,
 Prevdoc DocType,DocPréc DocType,
@@ -8368,7 +8283,6 @@ Printed On,Imprimé sur,
 Printing Details,Détails d'impression,
 Printing Setting,Paramètres d'impression,
 Printing Settings,Paramètres d'impression,
-Printing,Imprimer,
 Priorities,Priorités,
 Priority cannot be lesser than 1.,La priorité ne peut pas être inférieure à 1.,
 Priority has been changed to {0}.,La priorité a été changée à {0}.,
@@ -8966,7 +8880,6 @@ Reference Date for Early Payment Discount,Date de référence pour les remises p
 Reference Date,Date de référence,
 Reference Detail No,N° de référence détaillé,
 Reference Detail,Détail de la référence,
-Reference DocType,Type de document de référence,
 Reference Doctype must be one of {0},Les types de document du tableau de références doivent être l'un des suivants: {0},
 Reference Doctype,Type de document de référence,
 Reference Document Name,Nom du document de référence,
@@ -9001,7 +8914,6 @@ Referrer Name,Nom du recommandé,
 Refresh Plaid Link,Rafraîchir Plaid,
 Refresh Token,Jeton de rafraîchissement,
 Refresh,Actualiser,
-Refreshing,Actualisation,
 Refund Account,Compte de remboursement,
 Refund Amount,Montant du remboursement,
 Refund Details,Détails du remboursement,
@@ -9015,7 +8927,6 @@ Regards,Bien cordialement,
 Regenerate Closing Stock Balance,Re-générer le solde du stock de clôture,
 Regim,Régime,
 Region Code,Code région,
-Region,Région,
 Regional,Régional,
 Register the paid amount,Entrez le montant à payer,
 Register,S'inscrire,
@@ -9156,7 +9067,6 @@ Reqd By Date,Date de livraison prévue,
 Reqd Qty,Qté obligatoire,
 Reqd by Date,Date de livraison,
 Reqd by date,Date de livraison,
-Request Data,Données de la requête,
 Request For Quotation,Appel d'offre,
 Request Loan Closure,Demander la clôture du prêt,
 Request Parameters,Paramètres de la demande,
@@ -9951,7 +9861,6 @@ See your addresses,Voir vos adresses,
 Select  Leave Approver for an employee. The user one who will look after his/her Leave application,Sélectionnez l'approbateur de congé pour un employé. L'utilisateur qui s'occupera de sa demande de congé.,
 Select Accounting Dimension.,Sélectionnez une dimension comptable,
 Select Address,Sélectionnez une addresse,
-Select All,Tout sélectionner,
 Select Alternate Item,Sélectionnez un autre élément,
 Select Alternative Items for Sales Order,Sélectionnez un article alternatif pour la commande client,
 Select Attribute Values,Sélectionner les valeurs d'attribut,
@@ -9997,7 +9906,6 @@ Select Shipping Address,Sélectionner l'adresse de livraison,
 Select Supplier Address,Sélectionner l'adresse du fournisseur,
 Select Target Warehouse,Sélectionner l'entrepôt cible,
 Select Time,Veuillez sélectionner un créneau,
-Select Transaction,Sélectionner une transaction,
 Select Warehouse...,Sélectionner l'entrepôt ...,
 Select Warehouses to get Stock for Materials Planning,Sélectionnez les entrepôts pour obtenir le stock pour la planification des matériaux.,
 Select a Company this Employee belongs to. Other HR features like Payroll. Expense Claims and Leaves for this Employee will be created for a given company only.,"Sélectionnez une entreprise à laquelle appartient cet employé. D'autres fonctions RH comme la Paie. Les autres fonctions RH comme la paie, les notes de frais et les congés pour cet employé seront créées pour une entreprise donnée uniquement.",
@@ -10223,7 +10131,6 @@ Series Updated Successfully,Mise à jour des Séries Réussie,
 Series Updated,Série Mise à Jour,
 Series for Asset Depreciation Entry (Journal Entry),Série pour les amortissements d'actifs (Ecriture de journal),
 Series is mandatory,Série est obligatoire,
-Series {0} already used in {1},Série {0} déjà utilisée dans le type de document {1},
 Series,Série,
 Server Error,Erreur de serveur,
 Service Address,Adresse du Service,
@@ -10318,7 +10225,6 @@ Set a sales goal you'd like to achieve for your company.,Définissez l'objectif 
 Set an annual allocation for each leave type in this policy.,Permet de définir une allocation annuelle pour chaque type de congés dans cette politique.,
 Set as Closed,Définir comme Fermé,
 Set as Completed,Marquer comme 'Terminé',
-Set as Default,Définir par défaut,
 Set as Lost,Considérer comme perdu,
 Set as Open,Définir comme Ouvert,
 Set as Paid,Marquer comme payé,
@@ -10347,7 +10253,6 @@ Set up your warehouses,Configurez vos entrepôts,
 Set {0} in asset category {1} for company {2},Définir {0} dans la catégorie d'actifs {1} pour la société {2},
 Set {0} in asset category {1} or company {2},Définissez {0} dans la catégorie d'actifs {1} ou la société {2},
 Set {0} in company {1},Définir {0} dans la société {1},
-Set,Définir,
 Sets 'Accepted Warehouse' in each row of the Items table.,Défini l'Entrepôt de réception dans toutes les lignes du tableau d'articles.,
 Sets 'Accepted Warehouse' in each row of the items table.,Rempli le champ 'Entrepôt de réception' dans chaque ligne de la table d'articles,
 Sets 'For Warehouse' in each row of the Items table.,Rempli le champ 'Entrepôt de destination' dans chaque ligne de la table d'articles,
@@ -10768,7 +10673,6 @@ Le taux de taxe que vous définissez ici sera le taux de taxe standard pour tous
 8. Ligne de référence: Si le type est ""Total d'une ligne précédente"" vous pouvez sélectionner le numéro de ligne servant de base au calcul (par défaut ce sera la ligne précédente).
 9. Cette taxe est-elle incluse dans le total net ?: Si vous cochez cette case, la taxe ne sera pas ajoutée sous le tableau des articles, mais inclus dans le montant unitaire du tableau des articles. Utile si vous souhaitez proposer des prix TTC à vos clients.",
 Standard with Numbers,Standard avec numéros,
-Standard,Standard,
 Standing Name,Nom du Classement,
 Start / Resume,Démarrer / Reprendre,
 Start Date cannot be before the current date,La date de début ne peut pas être avant la date du jour,
@@ -11560,7 +11464,6 @@ There is no batch found against the {0}: {1},Aucun lot n'a été trouvé pour {0
 There is no outstanding amount for this reference,Il n'y a aucun montant restant dû pour ce document de référence,
 There is not enough leave balance for Leave Type {0},Il n'y a pas assez de solde de congés pour les Congés de Type {0},
 There is nothing to edit.,Il n'y a rien à modifier.,
-There is some problem with the file url: {0},Il y a un problème avec le fichier: {0},
 There isn't any item variant for the selected item,Il n'y a pas de variante d'article pour l'article sélectionné,
 There must be atleast 1 Finished Good in this Stock Entry,Il doit y avoir au moins 1 produit fini dans cette entrée.,
 There was an error creating Bank Account while linking with Plaid.,Une erreur s'est produite dans la création du compte bancaire lors de la liaison avec Plaid.,
@@ -11637,7 +11540,6 @@ This is the code of the journal. It will be displayed in the general ledger.,Cod
 "This is the default UOM used for items and Sales orders. The fallback UOM is ""Nos"".","Unité de mesure utilisée pour les articles et commandes client. L'unité de mesure par défaut est ""N°"".",
 This is the default offset (days) for the Delivery Date in Sales Orders. The fallback offset is 7 days from the order placement date.,Jours de décalage pour la date de livraison dans les commandes client. Le décalage par défaut est de 7 jours par rapport à la date de commande.,
 This is the label of this journal. It should be more explicit than the journal code.,Libellé du journal. Il peut être plus explicite que le code du journal.,
-This is the number of the last created transaction with this prefix,Numéro de la dernière transaction créée avec ce préfixe,
 This item booking is overlapping with another item booking for the same item,Cette réservation d'article est en conflit avec une autre réservation d'articles pour le même article,
 This item cannot be added to this shopping cart. Please select another company.,Cet article ne peut pas être ajouté à ce panier. Veuillez sélectionner une autre société.,
 This item filter has already been applied for the {0},Ce filtre d'élément a déjà été appliqué pour le {0}.,
@@ -12042,7 +11944,6 @@ Total:,Total:,
 Total,Total,
 Totals,Totaux,
 Traceability,Traçabilité,
-Traceback,Traces d'erreur,
 Track Leads by Lead Source.,Suivre les prospects par sources,
 Track Material Request,Suivi de la demande de matériel,
 Track Service Level Agreement,Suivre l'accord de niveau de service,
@@ -12169,7 +12070,6 @@ US,NOUS,
 UTF-16 encoding error for File Name:,Error d'encodage en UTF-16 pour le nom de fichier:,
 UTGST Account,Compte UTGST,
 Unable to create Puchase Invoice,Impossible de créer une facture d'achat.,
-Unable to find DocType {0},Impossible de trouver le DocType {0},
 Unable to find exchange rate for {0} to {1} for key date {2}. Please create a Currency Exchange record manually,Impossible de trouver le taux de change pour {0} à {1} pour la date clé {2}. Veuillez créer une entrée de taux de change manuellement,
 Unable to find score starting at {0}. You need to have standing scores covering 0 to 100,Impossible de trouver un score démarrant à {0}. Vous devez avoir des scores couvrant 0 à 100,
 Unable to find the time slot in the next {0} days for the operation {1}.,Impossible de trouver un créneau disponible dans les {0} prochains jours pour l'opération {1}.,
@@ -12283,7 +12183,6 @@ Update Price from Shopify To ERPNext Price List,Mettre à jour le prix depuis Sh
 Update Print Format,Mettre à Jour le Format d'Impression,
 Update Rate and Availability,Mettre à Jour le Prix et la Disponibilité,
 Update Rate as per Last Purchase,Mettre à jour le prix unitaire sur la base du dernier prix d'achat,
-Update Series Number,Mettre à Jour la Série,
 Update Series,Mettre à Jour les Séries,
 Update Stock Opening Balance,Mise à jour du solde d'ouverture des stocks,
 Update Stock,Mettre à jour le stock,
@@ -12349,7 +12248,6 @@ User Resolution Time,Durée de résolution pour l'utilisateur,
 User has not applied rule on the invoice {0},L'utilisateur n'a pas appliqué de règle de prix sur la facture {0},
 User is already registered for this event.,Cet utilisateur est déjà enregistré pour cet événement,
 User linked with this booking.,Utilisateur lié avec cette réservation.,
-User must always select,L'utilisateur doit toujours sélectionner,
 User {0} does not exist,Utilisateur {0} n'existe pas,
 User {0} doesn't have any default POS Profile. Check Default at Row {1} for this User.,L'utilisateur {0} n'a aucun profil POS par défaut. Vérifiez par défaut à la ligne {1} pour cet utilisateur.,
 User {0} is already assigned to Employee {1},Utilisateur {0} est déjà attribué à l'Employé {1},
@@ -12873,7 +12771,6 @@ You must generate IRN before submitting the document.,Vous devez générer l'IRN
 You must select a customer before adding an item.,Vous devez sélectionner un client avant d'ajouter un article.,
 You must select at least one company in the cart settings overrides,Vous devez sélectionner au moins une société dans les sociétés autorisées,
 You must {} your {} in order to have document id of {} length 16.,Vous devez {} votre {} afin d'obtenir un identifiant de document d'une longueur {} de 16.,
-You need to be logged in to access this page,Vous devez être connecté pour avoir accès à cette page,
 You need to cancel POS Closing Entry {} to be able to cancel this document.,Vous devez annuler l'écriture de clôture de point de vente {} afin de pouvoir annuler ce document.,
 You need to enable Shopping Cart,Vous devez activer le Panier,
 "You were not logged in when you registered, so we are sending you this message to remind you of the details of the event you wish to attend. For your next registration, create an account on <a href='{0}'>our website</a> to manage your registrations more easily.","Vous n'étiez pas connecté·e lors de votre inscription, nous vous envoyons donc ce message pour vous rappeler les détails de l'événement auquel vous souhaitez participer. Pour votre prochaine inscription, optez pour un compte sur <a href='{0}'>notre site web</a> afin de pouvoir gérer vos inscriptions plus simplement.",
@@ -13149,7 +13046,6 @@ you must select Capital Work in Progress Account in accounts table,Vous devez s�
 {0} Invoice created successfully.,{0} Facture créée avec succès.,
 {0} Invoices created successfully.,{0} Factures créées avec succès.,
 {0} Missing,{0} manquant,
-{0} Name,Nom {0},
 {0} Not in Stock,{0} Pas en stock,
 {0} Number {1} already used in account {2},{0} numéro {1} déjà utilisé dans le compte {2},
 {0} Number {1} is already used in {2} {3},Le numéro de {0} {1} est déjà utilisé par {2} {3},
