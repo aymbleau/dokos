@@ -463,72 +463,8 @@ INV-.####<br>
 
 </tbody>
 </table>",
-"<table class=""table table-bordered table-condensed"">
-<thead>
-  <tr>
-         <th class=""table-sr"" style=""width: 50%;"">Child Document</th>
-         <th class=""table-sr"" style=""width: 50%;"">Non Child Document</th>
-   </tr>
-</thead>
-<tbody>
-<tr>
-         <td>
-                  <p> To access parent document field use parent.fieldname and to access child table document field use doc.fieldname </p>
-
-         </td>
-         <td>
-                    <p>To access document field use doc.fieldname </p>
-         </td>
-</tr>
-<tr>
-        <td>
-                   <p><b>Example: </b> parent.doctype == ""Stock Entry"" and doc.item_code == ""Test"" </p>
-
-        </td>
-         <td>
-                   <p><b>Example: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>    
-          </td>
-</tr>
-
-</tbody>
-</table>
-
-
-
-
-
-
-","<table class=""table table-bordered table-condensed"">
-<thead>
-  <tr>
-         <th class=""table-sr"" style=""width: 50%;"">Document Enfant</th>
-         <th class=""table-sr"" style=""width: 50%;"">Document Parent</th>
-   </tr>
-</thead>
-<tbody>
-<tr>
-         <td>
-                  <p> Pour accéder au document parent, utilisez parent.[nom du champ] et pour accéder aux champs du document enfant utilisez doc.[nom du champ] </p>
-         </td>
-         <td>
-                    <p>Pour accéder aux champs du document utilisez doc.[nom du champ] </p>
-         </td>
-</tr>
-<tr>
-        <td>
-                   <p><b>Exemple: </b> parent.doctype == ""Stock Entry"" and doc.item_code == ""Test"" </p>
-        </td>
-         <td>
-                   <p><b>Exemple: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>
-          </td>
-</tr>
-</tbody>,
-Aggregate group of **Items** into another **Item**. This is useful if you are bundling a certain **Items** into a package and you maintain stock of the packed **Items** and not the aggregate **Item**.",
 A - B,A - B,
 A - C,A - C,
-"A BOM with name {0} already exists for item {1}.
-					<br> Did you rename the item? Please contact Administrator / Tech support
-				",Une nomenclature avec le nom {0} existe déjà pour l'article {1}. Avez vous renommé l'article ? Veuillez contacter votre administrateur / support technique.,
 A BOM with name {0} already exists for item {1}.,Une nomenclature avec le nom {0} existe déjà pour l'article {1},
 A Customer Group exists with same name please change the Customer name or rename the Customer Group,"Un groupe de clients existe avec le même nom, veuillez changer le nom du client ou renommer le Groupe de clients",
 A Default Service Level Agreement already exists.,Un accord de niveau de service par défaut existe déjà.,
