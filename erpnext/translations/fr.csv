@@ -463,6 +463,67 @@ INV-.####<br>
 
 </tbody>
 </table>",
+"<table class=""table table-bordered table-condensed"">
+<thead>
+  <tr>
+         <th class=""table-sr"" style=""width: 50%;"">Child Document</th>
+         <th class=""table-sr"" style=""width: 50%;"">Non Child Document</th>
+   </tr>
+</thead>
+<tbody>
+<tr>
+         <td>
+                  <p> To access parent document field use parent.fieldname and to access child table document field use doc.fieldname </p>
+
+         </td>
+         <td>
+                    <p>To access document field use doc.fieldname </p>
+         </td>
+</tr>
+<tr>
+        <td>
+                   <p><b>Example: </b> parent.doctype == ""Stock Entry"" and doc.item_code == ""Test"" </p>
+
+        </td>
+         <td>
+                   <p><b>Example: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>    
+          </td>
+</tr>
+
+</tbody>
+</table>
+
+
+
+
+
+
+","<table class=""table table-bordered table-condensed"">
+<thead>
+  <tr>
+         <th class=""table-sr"" style=""width: 50%;"">Document Enfant</th>
+         <th class=""table-sr"" style=""width: 50%;"">Document Parent</th>
+   </tr>
+</thead>
+<tbody>
+<tr>
+         <td>
+                  <p> Pour accéder au document parent, utilisez parent.[nom du champ] et pour accéder aux champs du document enfant utilisez doc.[nom du champ] </p>
+         </td>
+         <td>
+                    <p>Pour accéder aux champs du document utilisez doc.[nom du champ] </p>
+         </td>
+</tr>
+<tr>
+        <td>
+                   <p><b>Exemple: </b> parent.doctype == ""Stock Entry"" and doc.item_code == ""Test"" </p>
+        </td>
+         <td>
+                   <p><b>Exemple: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>
+          </td>
+</tr>
+</tbody>,
+Aggregate group of **Items** into another **Item**. This is useful if you are bundling a certain **Items** into a package and you maintain stock of the packed **Items** and not the aggregate **Item**.",
 A - B,A - B,
 A - C,A - C,
 "A BOM with name {0} already exists for item {1}.
@@ -6897,6 +6958,10 @@ Not in stock,Plus en stock,
 Not permitted for {0},Non autorisé pour {0},
 Not permitted,Non autorisé,
 Note: Automatic log deletion only applies to logs of type <i>Update Cost</i>,Note: La suppression automatique des journaux ne s'applique qu'aux journaux de type <i>Mise à jour des coûts</i>,
+"Note: BOM = Bill of Materials""","Agrège un groupe d'**Articles** en un autre **Article**. Cela peut être utile si vous associez certains **articles** ensemble et que vous suivez le stock des **articles** composant l'ensemble et non celui de l'**article** agrégé.
+L'**article** agrégé aura ""Est un article en stock"" égal à ""Non"" et ""Est un article à vendre"" égal à ""Oui"".
+Par exemple: Si vous vendez des ordinateurs et des sacs à dos séparément et avez un prix spécial si vos clients achètent les deux ensemble, alors vous composerez un nouvel ensemble de produits composé d'un ordinateur + un sac à dos.
+Note: BOM = Nomenclature",
 Note: Due / Reference Date exceeds allowed customer credit days by {0} day(s),Remarque : Date de Référence / d'Échéance dépasse le nombre de jours de crédit client autorisé de {0} jour(s),
 Note: Email will not be sent to disabled users,Remarque : email ne sera pas envoyé aux utilisateurs désactivés,
 Note: Item {0} added multiple times,Note: Article {0} ajouté plusieurs fois,
