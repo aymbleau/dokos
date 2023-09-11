@@ -316,35 +316,6 @@ INV-.####<br>
 
 <pre>Contrat pour le client {{ party_name }}
 
--Valide à partir du : {{ start_date }}
--Valid jusqu'au : {{ end_date }}
-</pre>
-
-<h4>Comment obtenir les noms de champs</h4>
-
-<p>Les noms de champs vous pouvez utiliser dans vos modèles de contrat sont les champs du contrat pour lesquels vous créez le modèle. Vous pouvez trouver les champs de n'importe quel type de document via Personnalisations > Personnaliser un formulaire et en sélectionnant un type de document (ex. Contrat)</p>
-
-<h4>Variables</h4>
-
-<p>Les variables sont compilées grâce au language de modelisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
-"<h4>Contract Template Example</h4>
-
-<pre>Contract for Customer {{ party_name }}
-
--Valid From : {{ start_date }}
--Valid To : {{ end_date }}
-</pre>
-
-<h4>How to get fieldnames</h4>
-
-<p>The field names you can use in your Contract Template are the fields in the Contract for which you are creating the template. You can find out the fields of any documents via Setup &gt; Customize Form View and selecting the document type (e.g. Contract)</p>
-
-<h4>Templating</h4>
-
-<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">read this documentation.</a></p>","<h4>Exemple de modèle de contrat</h4>
-
-<pre>Contrat pour le client {{ party_name }}
-
 -Valide du : {{ start_date }}
 -Valide jusqu'au : {{ end_date }}
 </pre>
@@ -356,35 +327,6 @@ INV-.####<br>
 <h4>Modélisation</h4>
 
 <p>Les modèles sont compilés en utilisant le langage de modélisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
-"<h4>Standard Terms and Conditions Example</h4>
-
-<pre>Delivery Terms for Order number {{ name }}
-
--Order Date : {{ transaction_date }}
--Expected Delivery Date : {{ delivery_date }}
-</pre>
-
-<h4>How to get fieldnames</h4>
-
-<p>The fieldnames you can use in your email template are the fields in the document from which you are sending the email. You can find out the fields of any documents via Setup &gt; Customize Form View and selecting the document type (e.g. Sales Invoice)</p>
-
-<h4>Templating</h4>
-
-<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">read this documentation.</a></p>","<h4>Exemple de termes et conditions standards</h4>
-
-<pre>Informations de livraison pour la commande n° {{ name }}
-
--Date de commande : {{ transaction_date }}
--Date de livraison prévue : {{ delivery_date }}
-</pre>
-
-<h4>Comment obtenir les noms de champs</h4>
-
-<p>Les noms de champs que vous pouvez utiliser dans vos modèles d'email sont les champs du type de document depuis lequel vous enverrez votre email. Vous pouvez trouver les champs de n'importe quel type de document via Personnalisations &gt; Personnalisation de formulaire et en sélectionnant le type de document (ex. Facture de vente)</p>
-
-<h4>Modèles</h4>
-
-<p>Les modèles sont compilés grâce au language Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
 "<h4>Standard Terms and Conditions Example</h4>
 
 <pre>Delivery Terms for Order number {{ name }}
@@ -457,70 +399,6 @@ INV-.####<br>
     </ul>
 <p></p>
 <p>En plus de ces variables, vous pouvez accéder à toutes les valeurs présentes dans ce document, comme <code>{{ message_for_supplier }}</code> ou <code>{{ terms }}</code>.</p>",
-"<table class=""table table-bordered table-condensed"">
-<thead>
-  <tr>
-         <th class=""table-sr"" style=""width: 50%;"">Child Document</th>
-         <th class=""table-sr"" style=""width: 50%;"">Non Child Document</th>
-   </tr>
-</thead>
-<tbody>
-<tr>
-         <td>
-                  <p> To access parent document field use parent.fieldname and to access child table document field use doc.fieldname </p>
-
-         </td>
-         <td>
-                    <p>To access document field use doc.fieldname </p>
-         </td>
-</tr>
-<tr>
-        <td>
-                   <p><b>Example: </b> parent.doctype == ""Stock Entry"" and doc.item_code == ""Test"" </p>
-
-        </td>
-         <td>
-                   <p><b>Example: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>
-          </td>
-</tr>
-
-</tbody>
-</table>
-
-
-
-
-
-
-","<table class=""table table-bordered table-condensed"">
-<thead>
-  <tr>
-         <th class=""table-sr"" style=""width: 50%;"">Document Enfant</th>
-         <th class=""table-sr"" style=""width: 50%;"">Document Parent</th>
-   </tr>
-</thead>
-<tbody>
-<tr>
-         <td>
-                  <p> Pour accéder au document parent, utilisez parent.[nom du champ] et pour accéder aux champs du document enfant utilisez doc.[nom du champ] </p>
-
-         </td>
-         <td>
-                    <p>Pour accéder aux champs du document utilisez doc.[nom du champ] </p>
-         </td>
-</tr>
-<tr>
-        <td>
-                   <p><b>Exemple: </b> parent.doctype == ""Stock Entry"" and doc.item_code == ""Test"" </p>
-
-        </td>
-         <td>
-                   <p><b>Exemple: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>
-          </td>
-</tr>
-
-</tbody>
-</table>",
 "<table class=""table table-bordered table-condensed"">
 <thead>
   <tr>
@@ -844,6 +722,7 @@ Action if Same Rate is Not Maintained Throughout Sales Cycle,Action si le prix u
 Action,Action,
 Actions performed,Actions réalisées,
 Actions,Actions,
+Activate the Pappers API to automatically fetch information about your customers and suppliers.,Activez l'API Pappers pour récupérer automatiquement des informations concernant vos clients et fournisseurs.,
 Activates the possibility to set a number of allowed simultaneous bookings for each item in the item master data.,Active la possibilité de définir un nombre de réservations simultanées pour chaque article dans ses données de base.,
 Active Customers,Clients actifs,
 Active Leads / Customers,Prospects / Clients Actifs,
@@ -1084,6 +963,8 @@ Against Loan ,Pour le prêt,
 Against Loan: {0},Pour le prêt: {0},
 Against Loan:,Pour le prêt:,
 Against Loan,Pour le prêt,
+Against Pick List Item,Article de la liste de sélection,
+Against Pick List,Liste de sélection,
 Against Sales Invoice Item,Pour l'Article de la Facture de vente,
 Against Sales Invoice,Pour la Facture de vente,
 Against Sales Order Item,Pour l'Article de la Commande Client,
@@ -1110,19 +991,6 @@ Agent Group,Groupe de l'agent,
 Agent Unavailable Message,Message quand l'agent est indisponible,
 Agents,Agents,
 Age,Âge,
-"Aggregate group of **Items** into another **Item**. This is useful if you are bundling a certain **Items** into a package and you maintain stock of the packed **Items** and not the aggregate **Item**.
-
-The package **Item** will have ""Is Stock Item"" as ""No"" and ""Is Sales Item"" as ""Yes"".
-
-For Example: If you are selling Laptops and Backpacks separately and have a special price if the customer buys both, then the Laptop + Backpack will be a new Product Bundle Item.
-
-Note: BOM = Bill of Materials","Agrège un groupe d'**Articles** en un autre **Article**. Cela peut être utile si vous associez certains **articles** ensemble et que vous suivez le stock des **articles** composant l'ensemble et non celui de l'**article** agrégé.
-
-L'**article** agrégé aura ""Est un article en stock"" égal à ""Non"" et ""Est un article à vendre"" égal à ""Oui"".
-
-Par exemple: Si vous vendez des ordinateurs et des sacs à dos séparément et avez un prix spécial si vos clients achètent les deux ensemble, alors vous composerez un nouvel ensemble de produits composé d'un ordinateur + un sac à dos.
-|
-|Note: BOM = Nomenclature",
 "Aggregate group of **Items** into another **Item**. This is useful if you are bundling a certain **Items** into a package and you maintain stock of the packed **Items** and not the aggregate **Item**.
 
 The package **Item** will have ""Is Stock Item"" as ""No"" and ""Is Sales Item"" as ""Yes"".
@@ -1266,6 +1134,7 @@ Allowed companies,Sociétés autorisées,
 Allowed primary roles are 'Customer' and 'Supplier'. Please select one of these roles only.,Les rôles primaires autorisés sont 'Client' et 'Fournisseur'. Veuillez sélectionner un seul de ces rôles.,
 Allows allocating more leaves than the number of days in the allocation period.,Permet d'allouer plus de congés que le nombre de jours de la période d'allocation.,
 Allows for the registration of multiple people (e.g. family) using a single user account/email address.,Permet l'inscription de plusieurs personnes (par ex. une famille) à partir d'un seul compte utilisateur/adresse email.,
+Allows to keep aside a specific quantity of inventory for a particular order.,Permet de mettre une quantité en stock de côté pour une commande particulière.,
 Allows you to link this item booking with a customer or a lead. Used to select the appropriate party.,Vous permet de lier cette réservation d'articles à un client ou un prospect. Permet de sélectionner le tiers approprié.,
 Already Picked,Déjà sélectionné,
 Already Published,Déjà publié,
@@ -1578,6 +1447,7 @@ Assign to Name,Attribué à,
 Assign,Attribuer,
 Assignment Based On,Attribution basée sur,
 Assignment Condition,Condition d'affectation,
+Assignment Conditions,Conditions d'attribution,
 Assignment based on,Attribution basée sur,
 Associate,Associé,
 Associated Document Type,Type de document associé,
@@ -1640,6 +1510,8 @@ Auto Reconciliation of Payments has been disabled. Enable it through {0},La réc
 Auto Repeat Detail,Détail de la Répétition Automatique,
 Auto Repeat Section,Répétition Automatique,
 Auto Repeat,Répétition,
+Auto Reserve Serial and Batch Nos,Réserver des n° de série et de lot,
+Auto Reserve Stock for Sales Order,Réserver automatiquement du stock pour chaque commande,
 Auto Write Off Amount ,Passer le montant en perte automatiquement,
 Auto Write Off Amount,Passer les montant automatiquement en perte,
 Auto close Issue after 7 days,Fermer automatiquement le ticket après 7 jours,
@@ -1715,6 +1587,7 @@ Average Rate,Prix moyen,
 Average Rating,Cote moyenne,
 Average Response Time,Durée de réponse moyenne,
 Average Share Rate,Prix moyen d'une action,
+Average Stock Age: {0} days,Age moyen du stock: {0} jours,
 Average balance,Solde moyen,
 Average invoicing,Facturation moyenne,
 Average time taken by the supplier to deliver,Délai moyen de livraison par le fournisseur,
@@ -1943,6 +1816,7 @@ Batch no is required for batched item {0},Un numéro de lot est obligatoire pour
 Batch not created for item {} since it does not have a batch series.,Le lot n'a pas été créé pour l'article {} car il n'a pas de série de lots.,
 Batch number is mandatory for Item {0},Un numéro de lot est obligatoire pour l'article {0},
 Batch {0} already selected.,Lot {0} déjà sélectionné.,
+Batch {0} and Warehouse,Lot {0} et entrepôt,
 Batch {0} of Item {1} has expired.,Lot {0} de l'Article {1} a expiré.,
 Batch {0} of Item {1} is disabled.,Le lot {0} de l'élément {1} est désactivé.,
 Batch-Wise Balance History,Solde par lots,
@@ -2268,6 +2142,7 @@ Cannot Relieve Employee,Impossible de laisser partir l'employé,
 Cannot Resubmit Ledger entries for vouchers in Closed fiscal year.,Impossible de soumettre à nouveau des écritures de grand livre pour des documents enregistrée dans un exercice fiscal fermé.,
 "Cannot Submit, Employees left to mark attendance","Certains employés n'ont pas pas validé leurs feuilles de présence, les fiches de paie ne peuvent pas être créées",
 Cannot allocate more than {0} against payment term {1},Il n'est pas possible d'allouer plus de {0} aux termes de paiements {1},
+"Cannot amend {0} {1}, please create a new one instead.","Impossible de modifier le·la {0} {1}, veuillez en créer un·e nouveau·elle",
 Cannot apply TDS against multiple parties in one entry,On ne peut pas appliquer le TDS à plusieurs parties dans une seule entrée.,
 Cannot be a fixed asset item as Stock Ledger is created.,Ne peut pas être un article immobilisé car un Journal de Stock a été créé.,
 Cannot cancel as processing of cancelled documents is  pending.,Impossible d'annuler car le traitement des documents annulés est en cours.,
@@ -2302,6 +2177,7 @@ Cannot create Salary Slip for Employee joining after Payroll Period,Impossible d
 Cannot create Salary Slip for Employee who has left before Payroll Period,Impossible de créer des fiches de paie pour un employé qui a quitté l'entreprise avant la période de paie,
 Cannot create Stock Entry against a closed Subcontracting Order {0}.,Impossible de créer une écriture de stock liée à la commande de sous-traitance fermée {0}.,
 Cannot create a Delivery Trip from Draft documents.,Il n'est pas possible de créer une tournée de livraison à partir de documents non soumis,
+Cannot create a pick list for Sales Order {0} because it has reserved stock. Please unreserve the stock in order to create a pick list.,Impossible de créer une liste de sélection pour la commande client {0} car il y a du stock réservé. Veuillez ré-réserver du stock pour créer une liste de sélection.,
 Cannot create accounting entries against disabled accounts: {0},Impossible de créer des écritures comptables sur des comptes désactivés : {0},
 Cannot create loan until application is approved,Il n'est pas possible de créer le prêt tant que la demande n'est pas approuvée,
 Cannot deactivate or cancel BOM as it is linked with other BOMs,Désactivation ou annulation de la nomenclature impossible car elle est liée avec d'autres nomenclatures,
@@ -3034,6 +2910,7 @@ Created,Créé,
 Creates a subscription,Génère un abonnement,
 Creating Accounts...,Création des comptes...,
 Creating Company and Importing Chart of Accounts,Création de la société et import du plan comptable,
+Creating Delivery Note ...,Création d'un bon de livraison...,
 Creating Dimensions...,Création des dimensions,
 Creating Packing Slip ...,Créer des bordereaux de colis...,
 Creating Purchase Order ...,Création de la commande fournisseur...,
@@ -3795,6 +3672,7 @@ Document ID Too Long,ID du document trop long,
 Document Name,Nom du document,
 Document Type already used as a dimension,Type de document déjà utilisé en tant que dimension,
 Document Type,Type de document,
+Document Unavailable,Le document n'est pas disponible,
 "Document name should only contain alphanumeric values, dash(-) and slash(/) characters as per GST rules. Please change the naming series.","Le nom du document ne peut contenir que des valeurs alphanumériques, des tirets (-) et des slash(/) d'après les règles GST. Veuillez changer le nom de la série.",
 Document {0} successfully uncleared,Rapprochement du document {0} annulé avec succès,
 Document,Document,
@@ -3876,6 +3754,7 @@ Duplicate Attendance,Présence en double,
 Duplicate Closing Stock Balance,Solde de solde de clôture en double,
 Duplicate Customer Group,Groupe de clients en double,
 Duplicate Entry. Please check Authorization Rule {0},Écriture en double. Merci de vérifier la Règle d'Autorisation {0},
+Duplicate Finance Book,Livre comptable en double,
 Duplicate Item Group,Dupliquer le groupe d'articles,
 Duplicate POS Invoices found,Factures de point de vente en double détectées,
 Duplicate Project with Tasks,Dupliquer le projet avec les tâches,
@@ -4037,6 +3916,7 @@ Employment Period,Période d'embauche,
 Employment Type,Type d'emploi,
 Empty,Vide,
 Enable / disable currencies.,Activer / Désactiver les devises,
+Enable Allow Partial Reservation in the Stock Settings to reserve partial stock.,Autorisez la réservation dans les paramètres de stock pour réserver partiellement du stock.,
 Enable Amazon,Activer Amazon,
 Enable Appointment Scheduling,Autoriser la prise de rendez-vous,
 Enable Attribute Filters,Autoriser les filtres d'attributs,
@@ -4457,6 +4337,7 @@ Financial Year,Exercice Financier,
 Financial reports will be generated using GL Entry doctypes (should be enabled if Period Closing Voucher is not posted for all years sequentially or missing) ,Les rapports financiers seront générés à l'aide des types de documents d'entrées au grand livre (Ecritures GL) (cette option doit être activée si des journaux de clôture périodique n'ont pas été enregistrés pour toutes les exercices),
 Finding linked payments,Recherche de paiements liés,
 Finish,Terminer,
+Finished Good BOM,Nomenclature du produit fini,
 Finished Good Item Code,Code de l'article du produit fini,
 Finished Good Item Qty,Qté d'article de produit fini,
 Finished Good Item Quantity,Quantité d'article de produit fini,
@@ -4464,7 +4345,13 @@ Finished Good Item is not specified for service item {0},Aucun produit fini n'a 
 Finished Good Item {0} Qty can not be zero,La qté de produit fini {0} ne peut être égale à zéro,
 Finished Good Item {0} must be a sub-contracted item,Le produit fini {0} doit être un article sous-traité,
 Finished Good Item,Article de produit fini,
+Finished Good Qty,Qté du produit fini,
 Finished Good Quantity,Quantité de produits finis,
+Finished Good UOM,Unité de mesure du produit fini,
+Finished Good {0} does not have a default BOM.,Le produit fini {0} n'a pas de nomenclature par défaut,
+Finished Good {0} is disabled.,Le produit fini {0} est désactivé,
+Finished Good {0} must be a stock item.,Le produit fini {0} doit être un article en stock.,
+Finished Good {0} must be a sub-contracted item.,Le produit fini {0} doit être un article sous-traité.,
 Finished Good,Produit fini,
 Finished Goods Warehouse,Entrepôt de produits finis,
 Finished Goods,Produits finis,
@@ -4816,6 +4703,9 @@ Get Timesheets,Obtenir des feuilles de temps,
 Get Unreconciled Entries,Obtenir les écritures non rapprochées,
 Get Updates,S'abonner,
 Get WooCommerce products,Obtenir les produits WooCommerce,
+Get an INPI extract,Obtenir un extrait INPI,
+Get an INSEE extract,Obtenir un extrait INSEE,
+Get an RCS extract,Obtenir un extrait RCS,
 Get current stock,Obtenir le stock actuel,
 Get customers from,Obtenir les clients de,
 Get documents,Obtenir des documents,
@@ -6037,6 +5927,7 @@ Learn about  Navigation options,En savoir plus sur les options de navigation,
 "Learn about <a href=""https://docs.erpnext.com/docs/v13/user/manual/en/accounts/articles/common_party_accounting#:~:text=Common%20Party%20Accounting%20in%20ERPNext,Invoice%20against%20a%20primary%20Supplier."">Common Party</a>","En savoir plus <a href=""https://docs.erpnext.com/docs/v13/user/manual/en/accounts/articles/common_party_accounting#:~:text=Common%20Party%20Accounting%20in%20ERPNext,Invoice%20against%20a%20primary%20Supplier."">Tiers communs</a>",
 Learn how to update opening balances,Apprendre à mettre à jour les soldes d'ouverture,
 Learn more about Chart of Accounts,En savoir plus sur le plan comptable,
+Learn more about Pappers on Pappers' website:,En apprendre plus sur Pappers sur leur site web:,
 Learn more about Production Planning,En savoir plus sur la planification de la production,
 Learn more about data migration,En savoir plus sur la migration des données,
 Leave <b>From</b> and <b>To</b> 0 for no upper and lower limit.,Laissez <b>Du</b> et <b>Au</b> à 0 pour ne mettre aucune limite haute ou basse.,
@@ -6428,6 +6319,7 @@ Manufacturing,Production,
 Map Custom Field to DocType,Mapper le champ personnalisé au type de document,
 Map Shopify Taxes / Shipping Charges to Dokos Account,Correspondance entre les taxes / frais de livraison de Shopify et les comptes dans Dokos,
 Mapping Subcontracting Order ...,Mapping de la commande de sous-traitance ...,
+Mapping {0} ...,Création d'une correspondance avec {0}...,
 Mapping,Mapping,
 March,Mars,
 Margin Money,Couverture,
@@ -6613,6 +6505,7 @@ Missing Cost Center,Centre de coût manquant,
 Missing Currency Exchange Rates for {0},Taux de change manquant pour {0},
 Missing Currency,Devise manquante,
 Missing Field,Champ manquant,
+Missing Finance Book,Livre comptable manquant,
 Missing Finished Good,Produit fini manquant,
 Missing Formula,Formule manquante,
 Missing IRN,IRN manquant,
@@ -7298,6 +7191,7 @@ Other Details,Autres Détails,
 Other Incomes,Autres revenus,
 Other Info,Autres informations,
 Other Information,Autres informations,
+Other Remaining Tasks,Autres Tâches Restantes,
 Other Reports,Autres rapports,
 Other Settings,Autres paramètres,
 Other charges,Autres frais,
@@ -7362,6 +7256,7 @@ Owner,Responsable,
 PAN No,N° PAN,
 PAN Number,Numéro PAN,
 PAN,Numéro de compte permanent (PAN),
+PDF Name,Nom du PDF,
 PE-,PE-,
 PIN,PIN,
 PINV-,PINV-,
@@ -7462,6 +7357,8 @@ Paid,Payée,Event Registration
 Paid,Payé,
 Pair,Paire,
 Pallets,Palettes,
+Pappers Help,Aide Pappers,
+Pappers,Pappers,
 Parameter Group Name,Nom du groupe de paramètres,
 Parameter Group,Groupe de paramètres,
 Parameter Name,Nom du Paramètre,
@@ -7498,6 +7395,7 @@ Parent Territory,Territoire Parent,
 Parent Warehouse,Entrepôt parent,
 Parenttype,Type Parent,
 Partial Material Transferred,Matériaux transférés partiellement,
+Partial Stock Reservation,Réservation de stock partielle,
 Partially Completed,Partiellement Complété,
 Partially Delivered,Partiellement livré,
 Partially Depreciated,Partiellement déprécié,
@@ -8133,6 +8031,8 @@ Please select documents linked to the same {0},Veuillez sélectionner des docume
 Please select either the Item or Warehouse filter to generate the report.,Veuillez sélectionner un article ou un entrepôt pour générer le rapport,
 Please select employee first,Veuillez d'abord sélectionner un employé,
 Please select item code,Veuillez sélectionner un code d'article,
+Please select items to reserve.,Veuille sélectionner des articles pour réserver.,
+Please select items to unreserve.,Veuillez sélectionner des articles pour dé-réserver.,
 Please select month and year.,Veuillez sélectionner le mois et l'année.,
 Please select month and year,Veuillez sélectionner le mois et l'année,
 Please select only one bank transaction and multiple documents or multiple bank transactions and only one document.,Veuillez sélectionner une seule transaction bancaire et plusieurs documents ou plusieurs transactions bancaires et un seul document.,
@@ -8230,12 +8130,14 @@ Please set {0} and {1} in {2}.,Veuillez définir {0} et {1} dans {2}.,
 Please set {0} for address {1},Veuillez remplir le champ {0} pour l'adresse {1},
 Please set {0} for the Employee or for Department: {1},Veuillez définir {0} pour l'employé ou pour le département: {1},
 Please set {0} for the Employee: {1},Veuillez définir {0} pour l'employé: {1},
+Please set {0} in BOM Creator {1},Veuillez définir {0} dans l'éditeur de nomenclature {1},
 Please set {0}.,Veuillez définir {0}.,
 Please set {0},Veuillez définir {0},customer
 Please set {0},Veuillez sélectionner {0},supplier
 Please set {0},Veuillez définir {0},
 Please setup a <a href='{0}'>header mapping for this bank</a> before uploading a csv/xlsx file.,Veuillez configurer un <a href='{0}'>mapping d'en-tête pour cette banque</a> avant de téléverser un fichier csv/xlsx.,
 Please setup a default bank account for company {0},Veuillez définir un compte bancaire par défaut pour la société {0},
+Please share this email with your support team so that they can find and fix the issue.,Veuillez partager cet email avec votre équipe support pour qu'ils puissent résoudre le problème.,
 Please specify Company to proceed,Veuillez spécifier la Société pour continuer,
 Please specify Company,Veuillez spécifier la Société,
 Please specify a valid 'From Case No.',Veuillez spécifier un ‘Depuis le Cas N°.' valide,
@@ -9242,6 +9144,7 @@ Researcher,Chercheur,
 "Reselect, if the chosen address is edited after save","Re-sélectionner, si l'adresse choisie est éditée après l'enregistrement",
 "Reselect, if the chosen contact is edited after save","Re-sélectionner, si le contact choisi est édité après l'enregistrement",
 Resend Payment Email,Renvoyer un email de demande de paiement,
+Reservation Based On,Réservation basée sur,
 Reserve Stock on Sales Order Submission,Réserver le stock à la validation de la commande client,
 Reserve Stock,Réserver le stock,
 Reserve Warehouse,Entrepôt de réserve,
@@ -9251,6 +9154,7 @@ Reserved Qty for Production: Raw materials quantity to make manufacturing items.
 Reserved Qty for Production,Qté Réservée pour la Production,
 Reserved Qty for Subcontract: Raw materials quantity to make subcontracted items.,Qté réservée pour la sous-traitance: Quantité de matières premières nécessaire à la sous-traitance d'articles.,
 Reserved Qty for sub contract,Qté réservée pour le sous-contrat,
+Reserved Qty should be greater than Delivered Qty.,La quantité réservée doit être supérieure à la quantité livrée.,
 "Reserved Qty: Quantity ordered for sale, but not delivered.","Qté réservée: Quantité vendue, mais non livrée",
 Reserved Qty,Qté Réservées,
 Reserved Quantity for Production,Quantité réservée pour la production,
@@ -9298,6 +9202,7 @@ Response Time for {0} at index {1} can't be greater than Resolution Time.,Le tem
 Response Time for {0} priority in row {1} can't be greater than Resolution Time.,Le temps de réponse pour la priorité {0} à la ligne {1} ne peut être supérieur au temps de résolution.,
 Response Time,Temps de réponse,
 Response and Resolution Time,Temps de réponse et résolution,
+Response and Resolution,Réponse et résolution,
 Response and Resoution Time,Temps de réponse et résolution,
 Response,Réponse,
 Responsible,Responsable,
@@ -9344,6 +9249,7 @@ Return Against Subcontracting Receipt,Retour en contrepartie de la réception de
 Return Against,Retour contre,
 Return Components,Renvoyer les composants,
 Return Issued,Retour émis,
+Return Qty from Rejected Warehouse,Enregistrer un retour pour les quantités de l'entrepôt de rejet,
 Return Qty,Qté retournée,
 Return amount cannot be greater unclaimed amount,Le montant remboursé ne peut pas être supérieur au montant non réclamé.,
 Return of Components,Retour des composants,
@@ -9453,6 +9359,7 @@ Row #{0}: Asset {1} does not linked to Item {2},Ligne #{0} : L'Actif {1} n'est p
 Row #{0}: Asset {1} is already {2},Ligne #{0} : L'Actif {1} est déjà {2},
 Row #{0}: Asset {1} must be submitted,Ligne #{0} : L'Article {1} doit être soumis,
 Row #{0}: BOM is not specified for subcontracting item {0},Ligne #{0}: La nomenclature n'est pas indiquée pour l'article de sous-traitance {0},
+Row #{0}: Batch No {1} is already selected.,Ligne #{0}: Le numéro de lot {1} est déjà sélectionné.,
 Row #{0}: Cannot allocate more than {1} against payment term {2},Ligne #{0} : Impossible d'allouer plus de {1} aux conditions de paiement {2}.,
 Row #{0}: Cannot delete item {1} which has already been billed.,Ligne #{0}: Impossible de supprimer l'article {1} déjà facturé.,
 Row #{0}: Cannot delete item {1} which has already been delivered,Ligne #{0}: Impossible de supprimer l'article {1} déjà livré.,
@@ -9721,6 +9628,7 @@ SMS Center,Centre des SMS,
 SMS Log,Journal des SMS,
 SO Qty,SO Qté,
 SO-,SO-,
+SRE,SRE,
 STATEMENTS OF ACCOUNTS,Situations de compte,
 STO-BOOK-.YYYY.-,STO-BOOK-.YYYY.-,
 STO-ITEM-.YYYY.-,STO-ITEM-.YYYY.-,
@@ -9888,9 +9796,12 @@ Schedule Date,Date du Calendrier,
 Schedule,Calendrier,
 Scheduled Date,Date Prévue,
 Scheduled On,Planifié le,
+Scheduled Time Logs,Journaux de temps planifiés,
 Scheduled Time must be a future time.,L'heure programmée doit être une heure future.,
 Scheduled Time,Heure programmée,
 Scheduled,Prévu,
+Scheduler is Inactive. Can't trigger job now.,Le planificateur est inactif. Impossible de déclencher une tâche immédiatement.,
+Scheduler is Inactive. Can't trigger jobs now.,Le planificateur est inactif. Impossible de déclencher des tâches immédiatement.,
 Scheduler is inactive. Cannot enqueue job.,Le planificateur de tâches de fond est inactif. Impossible de mettre la tâche en file d'attente.,
 Scheduler is inactive. Cannot merge accounts.,Le planificateur est inactif. Impossible de fusionner les comptes.,
 Schedules,Horaires,
@@ -9998,6 +9909,7 @@ Select Difference Account,Sélectionnez un compte d'écart,
 Select Dimension,Sélectionnez Dimension,
 Select DocType,Sélectionnez un type de document,
 Select Employees,Sélectionner les employés,
+Select Finished Good,Sélectionner un produit fini,
 Select Fiscal Year...,Sélectionner un exercice ...,
 Select Interview Round First,Sélectionnez Première série d'entretiens,
 Select Interview first,Sélectionnez Interview first,
@@ -10257,6 +10169,10 @@ Service End Date,Date de fin du service,
 Service Expense Total Amount,Montant total de la dépense de service,
 Service Expense,Frais de Service,
 Service Expenses,Frais de service,
+Service Item Qty,Qté de l'article de service,
+Service Item UOM,Unité de mesure de l'article de service,
+Service Item {0} is disabled.,L'article de service {0} est désactivé.,
+Service Item {0} must be a non-stock item.,L'article de service {0} doit être un article non-stocké.,
 "Service Item,Type,frequency and expense amount are required","Un Article de Service, le Type, la fréquence et le montant des frais sont exigés",
 Service Item,Poste de Service,
 Service Items,Articles de service,
@@ -10327,6 +10243,7 @@ Set Status,Changer le statut,
 Set Target Warehouse,Définir l'entrepôt cible,
 Set Tax Rule for shopping cart,Définir la Règle d'Impôt pour le panier,
 Set Up a Company,Configurer une société,
+Set Valuation Rate Based on Source Warehouse,Définir le taux de valorisation sur la base de l'entrepôt source,
 Set Warehouse,Définir l'entrepôt,
 Set a Default Warehouse for Inventory Transactions. This will be fetched into the Default Warehouse in the Item master.,Définissez un entrepôt par défaut pour les transactions de stock. Il sera récupéré automatiquement dans les valeurs par défaut des données base d'articles.,
 Set a Target,Définissez une cible,
@@ -10577,6 +10494,7 @@ Signee (Company),Signataire (Société),
 Signee Details,Détails du signataire,
 Signee,Signataire,
 "Similar to the previous option, this unlinks any advance payments made against Purchase/Sales Orders.","Similaire à l'option précédente, cela enlèvera le lien entre les avances payées et les commandes client/fournisseur",
+"Simple Python Expression, Example: doc.status == 'Open' and doc.issue_type == 'Bug'",Expression Python simple. Exemple: doc.status == 'Open' et doc.issue_type == 'Bug',
 "Simple Python Expression, Example: territory != 'All Territories'","Expression python simple, Exemple: territory != 'All Territories'",
 "Simple Python formula applied on Reading fields.<br> Numeric eg. 1: <b>reading_1 &gt; 0.2 and reading_1 &lt; 0.5</b><br>
 Numeric eg. 2: <b>mean &gt; 3.5</b> (mean of populated fields)<br>
@@ -10659,7 +10577,7 @@ Split Early Payment Discount Loss into Income and Tax Loss,Diviser la perte lié
 Split From,Diviser depuis,
 Split Issue,Diviser le ticket,
 Split Qty,Qté à diviser,
-Split qty cannot be greater than or equal to asset qty,La qté à diviser ne peut pas être supérieure ou égale à la quantité de l'actif,
+Split qty cannot be greater than or equal to asset qty,La qté à séparer ne peut pas être supérieure ou égale à la quantité de l'actif,
 Split,Fractionner,
 Spliting {} {} into {} row(s) as per Payment Terms,Fractionnement de {} {} en {} ligne(s) selon les conditions de paiement,
 Spliting {} {} into {} rows as per payment terms,Séparation de {} {} en {} lignes pour respecter les termes de paiement,
@@ -10905,6 +10823,7 @@ Stock Transactions for Item {0} cannot be posted before this time.,Les transacti
 Stock Transactions for Item {0} under warehouse {1} cannot be posted before this time.,Les transactions de stock pour l'article {0} dans l'entrepôt {1} ne peuvent pas être comptabilisées avant cette date.,
 Stock Transactions,Transactions du Stock,
 Stock UOM,Unité de mesure du stock,
+Stock Unreservation,Dé-réservation de stock,
 Stock Uom,Unité de mesure du stock,
 Stock User,Chargé des stocks,
 Stock Validations,Validation des stocks,
@@ -10986,6 +10905,7 @@ Subcontract,Sous-traiter,
 Subcontracted Item To Be Received,Articles sous-traités à recevoir,
 Subcontracted Item,Article sous-traité,
 Subcontracted Raw Materials To Be Transferred,Matières premières sous-traitées à transférer,
+Subcontracting BOM,Nomenclature de sous-traitance,
 Subcontracting Order Item,Article de commande de sous-traitance,
 Subcontracting Order Service Item,Article de service de commande de sous-traitance,
 Subcontracting Order Supplied Item,Article fourni de commande de sous-traitance,
@@ -11847,6 +11767,7 @@ Total (Company Currency),Total (Devise société),
 Total (Credit),Total (Crédit),
 Total Achieved,Total obtenu,
 Total Active Items,Total des articles actifs,
+Total Active Stock Items,Total des articles actifs en stock,
 Total Actual,Total Réel,
 Total Additional Costs,Total des coûts additionnels,
 Total Advance,Acompte/avance total,
@@ -11969,6 +11890,7 @@ Total Principal Paid,Principal total payé,
 Total Produced Qty,Quantité totale produite,
 Total Profit This Year,Revenus totaux cette année,
 Total Projected Qty,Qté Totale Prévue,
+Total Projected Quantity in Stock,Quantité projetée totale en stock,
 Total Purchase Amount,Montant total des achats,
 Total Purchase Cost (via Purchase Invoice),Coût d'Achat Total (via les factures d'achat),
 Total Purchases Last Month,Total Achats du mois dernier,
@@ -11977,6 +11899,7 @@ Total Purchases This Year,Total Achats cette année,
 Total Qty Purchased,Qté total achetée,
 Total Qty Sold,Qté totale vendue,
 Total Qty,Qté Totale,
+Total Quantity in Stock,Quantité totale en stock,
 Total Quantity,Quantité totale,
 Total Receivable Amount,Montant total à recevoir,
 Total Received Amount,Montant reçu total,
@@ -12068,6 +11991,7 @@ Tracking,Suivi,
 Transaction Currency,Devise de la Transaction,
 Transaction Date,Date de la transaction,
 Transaction Details,Détails de la transaction,
+Transaction Exchange Rate,Taux de change de la transaction,
 Transaction ID,Identifiant de Transaction,
 Transaction Name,Nom de la transaction,
 Transaction Reference,Référence de transaction,
@@ -12245,6 +12169,7 @@ Unreconciled Payments,Paiements non réconciliés,
 Unreconciled,Non rapproché,Bank Transaction
 Unreconciled,Non rapproché,Payment Entry
 Unreconciled,Non réconcilié,
+Unreserve Stock,Dé-réserver le stock,
 Unreserve,Libérer,
 Unreserving Stock...,Libération du stock...,
 Unresolve,Non résolu,
@@ -12300,6 +12225,7 @@ Update Stock,Mettre à jour le stock,
 Update Taxes for Items,Mettre à jour les taxes pour les articles,
 Update Woocommerce products from Dokos items,Mettre à jour les produits WooCommerce à partir des articles Dokos,
 Update bank payment dates with journals.,Mettre à jour les dates de paiement bancaires avec les journaux.,
+Update data every (Days),Mettre à jour tous les (Jours),
 Update in progress. It might take a while.,Mise à jour en cours. Ça peut prendre un moment.,
 Update latest price in all BOMs,Mettre à jour le prix le plus récent dans toutes les nomenclatures,
 Update rate as per last purchase,Mettre à jour les prix selon le dernier prix achat,
@@ -12421,6 +12347,7 @@ Validity and Usage,Validité et utilisation,
 Validity in Days,Validité en Jours,
 Validity period of this quotation has ended.,La période de validité de ce devis a pris fin.,
 Validity,Validité,
+Valuation Field Type,Type de valorisation de champ,
 Valuation Method,Méthode de valorisation,
 Valuation Rate (In / Out),Taux de valorisation (entrée / sortie),
 Valuation Rate Missing,Taux de valorisation manquant,
@@ -13360,4 +13287,3 @@ you must select Capital Work in Progress Account in accounts table,Vous devez s�
 {},{},}
 {},{},
 ← Back to upload files,← Retour au téléchargement de fichiers,
-Other Remaining Tasks,Autres Tâches Restantes
