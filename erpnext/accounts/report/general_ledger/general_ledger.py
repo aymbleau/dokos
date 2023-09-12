@@ -220,9 +220,7 @@ def get_gl_entries(filters, accounting_dimensions):
 
 	transaction_currency_fields = ""
 	if filters.get("add_values_in_transaction_currency"):
-		transaction_currency_fields = (
-			"`tabGL Entry`.debit_in_transaction_currency, `tabGL Entry`.credit_in_transaction_currency, `tabGL Entry`.transaction_currency,"
-		)
+		transaction_currency_fields = "`tabGL Entry`.debit_in_transaction_currency, `tabGL Entry`.credit_in_transaction_currency, `tabGL Entry`.transaction_currency,"
 
 	gl_entries = frappe.db.sql(
 		"""
@@ -326,11 +324,11 @@ def get_conditions(filters):
 	if match_conditions:
 		conditions.append(match_conditions)
 
-	if filters.get("include_dimensions"):
-		accounting_dimensions = get_accounting_dimensions(as_list=False)
+	accounting_dimensions = get_accounting_dimensions(as_list=False)
 
-		if accounting_dimensions:
-			for dimension in accounting_dimensions:
+	if accounting_dimensions:
+		for dimension in accounting_dimensions:
+			if not dimension.disabled:
 				if filters.get(dimension.fieldname):
 					if frappe.get_cached_value("DocType", dimension.document_type, "is_tree"):
 						filters[dimension.fieldname] = get_dimension_with_children(
