@@ -1032,6 +1032,8 @@ class PaymentEntry(AccountsController):
 		else:
 			self.make_exchange_gain_loss_journal()
 
+		self.make_advance_gl_entries(cancel=cancel)
+
 	def add_party_gl_entries(self, gl_entries):
 		if self.party_account:
 			if self.payment_type == "Receive":
@@ -1135,6 +1137,9 @@ class PaymentEntry(AccountsController):
 		posting_date = frappe.db.get_value(
 			invoice.reference_doctype, invoice.reference_name, "posting_date"
 		)
+
+		if getdate(posting_date) < getdate(self.posting_date):
+			posting_date = self.posting_date
 
 		dr_or_cr = "credit" if invoice.reference_doctype == "Sales Invoice" else "debit"
 		args_dict["account"] = invoice.account
