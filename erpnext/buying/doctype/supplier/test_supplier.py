@@ -203,22 +203,14 @@ def create_supplier(**args):
 			{
 				"doctype": "Supplier",
 				"supplier_name": args.supplier_name,
+				"default_currency": args.default_currency,
 				"supplier_group": args.supplier_group or "Services",
 				"supplier_type": args.supplier_type or "Company",
 				"tax_withholding_category": args.tax_withholding_category,
 			}
 		).insert()
 
-	doc = frappe.get_doc(
-		{
-			"doctype": "Supplier",
-			"supplier_name": args.supplier_name,
-			"default_currency": args.default_currency,
-			"supplier_group": args.supplier_group or "Services",
-			"supplier_type": args.supplier_type or "Company",
-			"tax_withholding_category": args.tax_withholding_category,
-		}
-	).insert()
+		return doc
 
 	except frappe.DuplicateEntryError:
 		return frappe.get_doc("Supplier", args.supplier_name)
