@@ -220,7 +220,9 @@ def get_gl_entries(filters, accounting_dimensions):
 
 	transaction_currency_fields = ""
 	if filters.get("add_values_in_transaction_currency"):
-		transaction_currency_fields = "`tabGL Entry`.debit_in_transaction_currency, `tabGL Entry`.credit_in_transaction_currency, `tabGL Entry`.transaction_currency,"
+		transaction_currency_fields = (
+			"`tabGL Entry`.debit_in_transaction_currency, `tabGL Entry`.credit_in_transaction_currency, `tabGL Entry`.transaction_currency,"
+		)
 
 	gl_entries = frappe.db.sql(
 		"""
