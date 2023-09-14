@@ -1032,7 +1032,6 @@ class PaymentEntry(AccountsController):
 		else:
 			self.make_exchange_gain_loss_journal()
 
-
 	def add_party_gl_entries(self, gl_entries):
 		if self.party_account:
 			if self.payment_type == "Receive":
@@ -1092,60 +1091,6 @@ class PaymentEntry(AccountsController):
 				)
 
 				gl_entries.append(gle)
-
-
-	def make_invoice_liability_entry(self, gl_entries, invoice):
-		args_dict = {
-			"party_type": self.party_type,
-			"party": self.party,
-			"account_currency": self.party_account_currency,
-			"cost_center": self.cost_center,
-			"voucher_type": "Payment Entry",
-			"voucher_no": self.name,
-			"voucher_detail_no": invoice.name,
-		}
-
-		posting_date = frappe.db.get_value(
-			invoice.reference_doctype, invoice.reference_name, "posting_date"
-		)
-
-		if getdate(posting_date) < getdate(self.posting_date):
-			posting_date = self.posting_date
-
-		dr_or_cr = "credit" if invoice.reference_doctype == "Sales Invoice" else "debit"
-		args_dict["account"] = invoice.account
-		args_dict[dr_or_cr] = invoice.allocated_amount
-		args_dict[dr_or_cr + "_in_account_currency"] = invoice.allocated_amount
-		args_dict.update(
-			{
-				"against_voucher_type": invoice.reference_doctype,
-				"against_voucher": invoice.reference_name,
-				"posting_date": posting_date,
-			}
-		)
-		gle = self.get_gl_dict(
-			args_dict,
-			item=self,
-		)
-		gl_entries.append(gle)
-
-		args_dict[dr_or_cr] = 0
-		args_dict[dr_or_cr + "_in_account_currency"] = 0
-		dr_or_cr = "debit" if dr_or_cr == "credit" else "credit"
-		args_dict["account"] = self.party_account
-		args_dict[dr_or_cr] = invoice.allocated_amount
-		args_dict[dr_or_cr + "_in_account_currency"] = invoice.allocated_amount
-		args_dict.update(
-			{
-				"against_voucher_type": "Payment Entry",
-				"against_voucher": self.name,
-			}
-		)
-		gle = self.get_gl_dict(
-			args_dict,
-			item=self,
-		)
-		gl_entries.append(gle)
 
 	def add_bank_gl_entries(self, gl_entries):
 		if self.payment_type in ("Pay", "Internal Transfer"):
