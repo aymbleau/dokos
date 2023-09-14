@@ -206,9 +206,6 @@ class AccountsController(TransactionBase):
 		if self.doctype != "Material Request" and not self.ignore_pricing_rule:
 			apply_pricing_rule_on_transaction(self)
 
-	def before_cancel(self):
-		validate_einvoice_fields(self)
-
 	def _remove_references_in_unreconcile(self):
 		upe = frappe.qb.DocType("Unreconcile Payment Entries")
 		rows = (
