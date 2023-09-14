@@ -485,7 +485,6 @@ scheduler_events = {
 	},
 	"all": [
 		"erpnext.venue.doctype.item_booking.item_booking.clear_draft_bookings",
-		"erpnext.crm.doctype.social_media_post.social_media_post.process_scheduled_social_media_posts",
 	],
 	"hourly": [
 		"erpnext.erpnext_integrations.doctype.plaid_settings.plaid_settings.automatic_synchronization",
