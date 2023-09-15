@@ -143,6 +143,41 @@ class ExceptionTooManyBookings(ExceptionBookingOverlap):
 
 
 class ItemBooking(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		all_day: DF.Check
+		amended_from: DF.Link | None
+		color: DF.Color | None
+		deduct_booking_credits: DF.Check
+		ends_on: DF.Datetime
+		event: DF.Link | None
+		google_calendar: DF.Link | None
+		google_calendar_event_id: DF.SmallText | None
+		google_calendar_id: DF.Data | None
+		item: DF.Link
+		item_name: DF.Data | None
+		naming_series: DF.Literal["STO-BOOK-.YYYY.-"]
+		notes: DF.SmallText | None
+		parent_item_booking: DF.Link | None
+		party_name: DF.DynamicLink | None
+		party_type: DF.Link | None
+		repeat_this_event: DF.Check
+		repeat_till: DF.Date | None
+		rrule: DF.SmallText | None
+		starts_on: DF.Datetime
+		status: DF.Literal["In cart", "Not confirmed", "Confirmed", "Cancelled"]
+		sync_with_google_calendar: DF.Check
+		title: DF.Data | None
+		uom: DF.Link | None
+		user: DF.Link | None
+	# end: auto-generated types
+
 	def before_insert(self):
 		if self.parent_item_booking:
 			self.google_calendar = self.google_calendar_id = None
