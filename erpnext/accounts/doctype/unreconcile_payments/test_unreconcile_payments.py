@@ -21,7 +21,7 @@ class TestUnreconcilePayments(AccountsTestMixin, FrappeTestCase):
 	def tearDown(self):
 		frappe.db.rollback()
 
-	def create_sales_invoice(self, do_not_submit=False):
+	def create_sales_invoice(self, do_not_submit=False, do_not_save=False):
 		si = create_sales_invoice(
 			item=self.item,
 			company=self.company,
@@ -33,6 +33,7 @@ class TestUnreconcilePayments(AccountsTestMixin, FrappeTestCase):
 			rate=100,
 			price_list_rate=100,
 			do_not_submit=do_not_submit,
+			do_not_save=do_not_save,
 		)
 		return si
 
@@ -165,13 +166,13 @@ class TestUnreconcilePayments(AccountsTestMixin, FrappeTestCase):
 
 	def test_03_unreconciliation_on_multi_currency_invoice(self):
 		self.create_customer("_Test MC Customer USD", "USD")
-		si1 = self.create_sales_invoice(do_not_submit=True)
+		si1 = self.create_sales_invoice(do_not_save=True)
 		si1.currency = "USD"
 		si1.debit_to = self.debtors_usd
 		si1.conversion_rate = 80
 		si1.save().submit()
 
-		si2 = self.create_sales_invoice(do_not_submit=True)
+		si2 = self.create_sales_invoice(do_not_save=True)
 		si2.currency = "USD"
 		si2.debit_to = self.debtors_usd
 		si2.conversion_rate = 80
@@ -233,13 +234,13 @@ class TestUnreconcilePayments(AccountsTestMixin, FrappeTestCase):
 		2 payments split against 2 foreign currency invoices
 		"""
 		self.create_customer("_Test MC Customer USD", "USD")
-		si1 = self.create_sales_invoice(do_not_submit=True)
+		si1 = self.create_sales_invoice(do_not_save=True)
 		si1.currency = "USD"
 		si1.debit_to = self.debtors_usd
 		si1.conversion_rate = 80
 		si1.save().submit()
 
-		si2 = self.create_sales_invoice(do_not_submit=True)
+		si2 = self.create_sales_invoice(do_not_save=True)
 		si2.currency = "USD"
 		si2.debit_to = self.debtors_usd
 		si2.conversion_rate = 80
