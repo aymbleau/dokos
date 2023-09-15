@@ -156,6 +156,7 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 
 		this.frm.set_df_property("tax_withholding_category", "hidden", doc.apply_tds ? 0 : 1);
 
+		// @dokos
 		if (this.frm.doc.docstatus === 1) {
 			this.frm.add_custom_button(__('Accounting Journal Adjustment'), () => {
 				frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
@@ -163,6 +164,9 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 				});
 			}, __('Create'), true);
 		}
+		// @dokos
+
+		erpnext.accounts.unreconcile_payments.add_unreconcile_btn(me.frm);
 	}
 
 	unblock_invoice() {
