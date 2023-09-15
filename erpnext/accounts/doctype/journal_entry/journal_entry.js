@@ -71,6 +71,8 @@ frappe.ui.form.on("Journal Entry", {
 				});
 			}, __('Make'), true);
 		}
+
+		erpnext.accounts.unreconcile_payments.add_unreconcile_btn(frm);
 	},
 
 	make_inter_company_journal_entry: function(frm) {
