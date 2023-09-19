@@ -185,13 +185,13 @@
    "fieldname": "booking_credit_ledger_allocation",
    "fieldtype": "Table",
    "label": "Booking Credit Ledger Allocation",
+   "no_copy": 1,
    "options": "Booking Credit Ledger Allocation",
    "read_only": 1
   },
   {
    "fieldname": "allocation_section",
    "fieldtype": "Section Break",
-   "hidden": 1,
    "label": "Allocation Section"
   }
  ],
@@ -203,7 +203,7 @@
    "link_fieldname": "booking_credit"
   }
  ],
- "modified": "2023-03-20 19:02:18.243537",
+ "modified": "2023-09-19 19:17:33.541209",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Booking Credit",

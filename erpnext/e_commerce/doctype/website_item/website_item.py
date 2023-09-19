@@ -236,11 +236,11 @@ class WebsiteItem(WebsiteGenerator):
 			frappe.db.get_single_value("Venue Settings", "role_allowed_to_skip_cart") in frappe.get_roles()
 		)
 		if context.booking_enabled:
-			context.booking_can_cancel = frappe.db.get_single_value(
-				"Venue Settings", "allow_event_cancellation"
+			context.booking_can_cancel = (
+				frappe.db.get_single_value("Venue Settings", "allow_event_cancellation") or 0
 			)
-			context.booking_cancellation_delay = frappe.db.get_single_value(
-				"Venue Settings", "cancellation_delay"
+			context.booking_cancellation_delay = (
+				frappe.db.get_single_value("Venue Settings", "cancellation_delay") or 0
 			)
 
 		self.set_metatags(context)

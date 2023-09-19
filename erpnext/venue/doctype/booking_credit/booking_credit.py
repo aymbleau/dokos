@@ -12,6 +12,37 @@ from erpnext.venue.utils import get_customer
 
 
 class BookingCredit(StatusUpdater):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.venue.doctype.booking_credit_ledger_allocation.booking_credit_ledger_allocation import (
+			BookingCreditLedgerAllocation,
+		)
+
+		amended_from: DF.Link | None
+		balance: DF.Int
+		booking_credit_ledger_allocation: DF.Table[BookingCreditLedgerAllocation]
+		booking_credit_type: DF.Link
+		customer: DF.Link | None
+		customer_name: DF.Data | None
+		date: DF.Date
+		expiration_date: DF.Date | None
+		is_expired: DF.Check
+		item: DF.Link | None
+		naming_series: DF.Literal["BOOK-CREDIT-"]
+		quantity: DF.Int
+		sales_invoice: DF.Link | None
+		status: DF.Literal["Draft", "Active", "Expired", "Cancelled", "Consumed"]
+		subscription: DF.Link | None
+		uom: DF.Link | None
+		user: DF.Link | None
+	# end: auto-generated types
+
 	def validate(self):
 		if not self.customer:
 			self.customer = get_customer(self.user)
