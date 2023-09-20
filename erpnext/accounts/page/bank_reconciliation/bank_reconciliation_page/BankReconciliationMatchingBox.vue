@@ -49,6 +49,11 @@ const document_type = ref("Payment Entry");
 
 const columns = [
 	{
+		formatter: "rowSelection", titleFormatter: "rowSelection", titleFormatterParams: {
+			rowRange: "active"
+		}, hozAlign: "center", headerSort: false
+	},
+	{
 		title: __('Date'), field: 'date', formatter: function (cell, formatterParams, onRendered) {
 			const cellValue = cell.getValue();
 
@@ -83,7 +88,7 @@ const columns = [
 				return null;
 			}
 
-			return `<a :href="${cellValue}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`
+			return `<a href="${cellValue}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`
 		}
 	}
 ]

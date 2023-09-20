@@ -28,7 +28,7 @@
 </template>
 
 <script setup>
-import {ref, onMounted, watch} from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { TabulatorFull as Tabulator } from 'tabulator-tables';
 
 const props = defineProps({
@@ -88,12 +88,12 @@ function get_transaction_list() {
 	}
 }
 
-function change_filter (filter) {
+function change_filter(filter) {
 	list_filter.value = filter.value;
 	get_transaction_list()
 }
 
-function auto_reconciliation () {
+function auto_reconciliation() {
 	frappe.show_alert({ message: __(`Automatic reconciliation in progress`), indicator: "green" })
 	frappe.xcall('erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation.auto_bank_reconciliation',
 		{ bank_transactions: tableData.value }
@@ -103,12 +103,17 @@ function auto_reconciliation () {
 }
 
 const emit = defineEmits(['transactionsChange'])
-function onSelectedRowsChange () {
+function onSelectedRowsChange() {
 	var selectedData = tabulator.value.getSelectedData();
 	emit('transactionsChange', selectedData)
 }
 
 const columns = [
+	{
+		formatter: "rowSelection", titleFormatter: "rowSelection", titleFormatterParams: {
+			rowRange: "active"
+		}, hozAlign: "center", headerSort: false
+	},
 	{
 		title: __("Date"), field: "date", formatter: function (cell, formatterParams, onRendered) {
 			const cellValue = cell.getValue();
@@ -120,7 +125,7 @@ const columns = [
 			return frappe.datetime.str_to_user(cellValue)
 		},
 	},
-	{ title: __("Description"), field: "description", width: "60px", formatter: "html" },
+	{ title: __("Description"), field: "description", width: "60px", formatter: "html", headerFilter:"input" },
 	{
 		title: __("Amount"), field: "amount", formatter: function (cell, formatterParams, onRendered) {
 			const cellValue = cell.getValue();
@@ -142,7 +147,7 @@ const columns = [
 				return null;
 			}
 
-			return `<a :href="${cellValue}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`
+			return `<a href="${cellValue}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`
 		}
 	}
 ]
@@ -151,16 +156,15 @@ onMounted(() => {
 	tabulator.value = new Tabulator(transactionslist.value, {
 		data: tableData.value,
 		columns: columns,
-		layout:"fitColumns",
 		selectable: true,
 		pagination: true,
 		paginationSize: 20,
 		paginationSizeSelector: [10, 20, 50, 100, true],
 		placeholder: __("No data available for this period"),
 		locale: true,
-		langs:{
-			"default":{
-				"pagination":{
+		langs: {
+			"default": {
+				"pagination": {
 					"page_size": __("Page Size"),
 					"page_title": __("Show Page"),
 					"first": __("First"),
@@ -172,7 +176,7 @@ onMounted(() => {
 					"next": __("Next"),
 					"next_title": __("Next Page"),
 					"all": __("All"),
-					"counter":{
+					"counter": {
 						"showing": __("Showing"),
 						"of": __("of"),
 						"rows": __("rows"),
@@ -183,7 +187,7 @@ onMounted(() => {
 		},
 	});
 
-	tabulator.value.on("rowSelectionChanged", function(data, rows, selected, deselected) {
+	tabulator.value.on("rowSelectionChanged", function (data, rows, selected, deselected) {
 		onSelectedRowsChange()
 	});
 
