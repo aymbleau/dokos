@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"sR77Ojqb70\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Stock Data</span>\",\"col\":12}},{\"id\":\"cOexiveJTk\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Active Stock Items\",\"col\":4}},{\"id\":\"67tgMPKMJ4\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Warehouses\",\"col\":4}},{\"id\":\"4z35bCYICu\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"mvObS1woKS\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Stock Settings\",\"col\":3}},{\"id\":\"QuJWWFUQ5b\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"beNxrOGHGF\",\"type\":\"card\",\"data\":{\"card_name\":\"Warehouses\",\"col\":4}},{\"id\":\"uRyM3GF4kX\",\"type\":\"card\",\"data\":{\"card_name\":\"Items\",\"col\":4}},{\"id\":\"Gfzm7rwWGA\",\"type\":\"card\",\"data\":{\"card_name\":\"Item Variants\",\"col\":4}},{\"id\":\"SCDpge2aKC\",\"type\":\"card\",\"data\":{\"card_name\":\"Units of Measure\",\"col\":4}},{\"id\":\"Yfg0YBfhaC\",\"type\":\"card\",\"data\":{\"card_name\":\"Serial and Batch N°\",\"col\":4}},{\"id\":\"XOSpWOZ_Op\",\"type\":\"card\",\"data\":{\"card_name\":\"Manufacturers\",\"col\":4}},{\"id\":\"hCTTR0YRg_\",\"type\":\"card\",\"data\":{\"card_name\":\"Tariffs\",\"col\":4}}]",
+ "content": "[{\"id\":\"sR77Ojqb70\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Stock Data</span>\",\"col\":12}},{\"id\":\"cOexiveJTk\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Active Stock Items\",\"col\":4}},{\"id\":\"67tgMPKMJ4\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Warehouses\",\"col\":4}},{\"id\":\"4z35bCYICu\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"DF4O3sPFFt\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Active Serial No\",\"col\":4}},{\"id\":\"W-HY_czrn6\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Active Batches\",\"col\":4}},{\"id\":\"5C_1TcTZEt\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Active Serial and Batch Bundles\",\"col\":4}},{\"id\":\"XSemexzA-5\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"mvObS1woKS\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Stock Settings\",\"col\":3}},{\"id\":\"QuJWWFUQ5b\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"beNxrOGHGF\",\"type\":\"card\",\"data\":{\"card_name\":\"Warehouses\",\"col\":4}},{\"id\":\"uRyM3GF4kX\",\"type\":\"card\",\"data\":{\"card_name\":\"Items\",\"col\":4}},{\"id\":\"Gfzm7rwWGA\",\"type\":\"card\",\"data\":{\"card_name\":\"Item Variants\",\"col\":4}},{\"id\":\"SCDpge2aKC\",\"type\":\"card\",\"data\":{\"card_name\":\"Units of Measure\",\"col\":4}},{\"id\":\"Yfg0YBfhaC\",\"type\":\"card\",\"data\":{\"card_name\":\"Serial and Batch N°\",\"col\":4}},{\"id\":\"XOSpWOZ_Op\",\"type\":\"card\",\"data\":{\"card_name\":\"Manufacturers\",\"col\":4}},{\"id\":\"hCTTR0YRg_\",\"type\":\"card\",\"data\":{\"card_name\":\"Tariffs\",\"col\":4}}]",
  "creation": "2023-08-29 11:40:16.326639",
  "custom_blocks": [],
  "docstatus": 0,
@@ -242,7 +242,7 @@
    "type": "Link"
   }
  ],
- "modified": "2023-08-29 15:01:17.966709",
+ "modified": "2023-09-19 09:37:20.772736",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Stock Data",
@@ -259,7 +259,23 @@
  "owner": "Administrator",
  "parent_page": "Stock",
  "public": 1,
- "quick_lists": [],
+ "quick_lists": [
+  {
+   "document_type": "Serial and Batch Bundle",
+   "label": "Active Serial and Batch Bundles",
+   "quick_list_filter": "{\"is_cancelled\":[\"=\",0]}"
+  },
+  {
+   "document_type": "Serial No",
+   "label": "Active Serial No",
+   "quick_list_filter": "{\"status\":[\"=\",\"Active\"]}"
+  },
+  {
+   "document_type": "Batch",
+   "label": "Active Batches",
+   "quick_list_filter": "{\"disabled\":[\"=\",0]}"
+  }
+ ],
  "roles": [],
  "sequence_id": 49.0,
  "shortcuts": [
