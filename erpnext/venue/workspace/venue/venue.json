@@ -6,7 +6,7 @@
   }
  ],
  "color": "#eeb867",
- "content": "[{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Item Booking Rate\",\"col\":12}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"jfNc7b275D\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Your Shortcuts</span>\",\"col\":12}},{\"id\":\"-KuGbODpbY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Subscription\",\"col\":4}},{\"id\":\"_ef_aRfubi\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Event\",\"col\":4}},{\"id\":\"4ipGXlhskZ\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Booking\",\"col\":4}},{\"id\":\"rH2qY8VqwD\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"_vvYEOukig\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Reports &amp; Masters</span>\",\"col\":12}},{\"id\":\"Hel9VfYoT-\",\"type\":\"card\",\"data\":{\"card_name\":\"Subscription\",\"col\":4}},{\"id\":\"XJWKRVCViy\",\"type\":\"card\",\"data\":{\"card_name\":\"Bookings and events\",\"col\":4}},{\"id\":\"-hy0yIunfH\",\"type\":\"card\",\"data\":{\"card_name\":\"Booking Credits\",\"col\":4}},{\"id\":\"1usAgmr9Y3\",\"type\":\"card\",\"data\":{\"card_name\":\"Website and Portal\",\"col\":4}},{\"id\":\"3PaUGbdwcl\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}},{\"id\":\"02X_BknbLC\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}}]",
+ "content": "[{\"id\":\"q7tZVseqiW\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Item Booking Rate\",\"col\":12}},{\"id\":\"-o4Q7XqDIY\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"jfNc7b275D\",\"type\":\"header\",\"data\":{\"text\":\"🏃 <span class=\\\"h4\\\">Your Shortcuts</span>\",\"col\":12}},{\"id\":\"-KuGbODpbY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Subscription\",\"col\":4}},{\"id\":\"_ef_aRfubi\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Event\",\"col\":4}},{\"id\":\"4ipGXlhskZ\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Booking\",\"col\":4}},{\"id\":\"rH2qY8VqwD\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"_vvYEOukig\",\"type\":\"header\",\"data\":{\"text\":\"🗃️ <span class=\\\"h4\\\">Reports &amp; Masters</span>\",\"col\":12}},{\"id\":\"Hel9VfYoT-\",\"type\":\"card\",\"data\":{\"card_name\":\"Subscription\",\"col\":4}},{\"id\":\"XJWKRVCViy\",\"type\":\"card\",\"data\":{\"card_name\":\"Bookings and events\",\"col\":4}},{\"id\":\"-hy0yIunfH\",\"type\":\"card\",\"data\":{\"card_name\":\"Booking Credits\",\"col\":4}},{\"id\":\"1usAgmr9Y3\",\"type\":\"card\",\"data\":{\"card_name\":\"Website and Portal\",\"col\":4}},{\"id\":\"3PaUGbdwcl\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}},{\"id\":\"02X_BknbLC\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}}]",
  "creation": "2021-02-02 11:00:01.290986",
  "custom_blocks": [],
  "docstatus": 0,
@@ -319,7 +319,7 @@
    "type": "Link"
   }
  ],
- "modified": "2023-08-07 14:49:32.130348",
+ "modified": "2023-09-20 09:15:24.387991",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Venue",

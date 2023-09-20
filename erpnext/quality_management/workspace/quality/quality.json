@@ -1,226 +1,232 @@
 {
-  "charts": [],
-  "color": "#1abc9c",
-  "content": "[{\"type\": \"header\", \"data\": {\"text\": \"Your Shortcuts\", \"level\": 4, \"col\": 12}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Quality Goal\", \"col\": 4}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Quality Procedure\", \"col\": 4}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Quality Inspection\", \"col\": 4}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Quality Review\", \"col\": 4}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Quality Action\", \"col\": 4}}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Non Conformance\", \"col\": 4}}, {\"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"type\": \"header\", \"data\": {\"text\": \"Reports &amp; Masters\", \"level\": 4, \"col\": 12}}, {\"type\": \"card\", \"data\": {\"card_name\": \"Goal and Procedure\", \"col\": 4}}, {\"type\": \"card\", \"data\": {\"card_name\": \"Feedback\", \"col\": 4}}, {\"type\": \"card\", \"data\": {\"card_name\": \"Meeting\", \"col\": 4}}, {\"type\": \"card\", \"data\": {\"card_name\": \"Review and Action\", \"col\": 4}}]",
-  "creation": "2020-03-02 15:49:28.632014",
-  "docstatus": 0,
-  "doctype": "Workspace",
-  "hide_custom": 0,
-  "icon": "quality",
-  "idx": 0,
-  "is_hidden": 0,
-  "is_standard": 1,
-  "label": "Quality",
-  "links": [
-    {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Goal and Procedure",
-      "link_count": 0,
-      "onboard": 0,
-      "type": "Card Break"
-    },
-    {
-      "columns": 0,
-      "dependencies": "",
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Quality Goal",
-      "link_count": 0,
-      "link_to": "Quality Goal",
-      "link_type": "DocType",
-      "onboard": 1,
-      "type": "Link"
-    },
-    {
-      "columns": 0,
-      "dependencies": "",
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Quality Procedure",
-      "link_count": 0,
-      "link_to": "Quality Procedure",
-      "link_type": "DocType",
-      "onboard": 1,
-      "type": "Link"
-    },
-    {
-      "columns": 0,
-      "dependencies": "",
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Tree of Procedures",
-      "link_count": 0,
-      "link_to": "Quality Procedure",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-    },
-    {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Feedback",
-      "link_count": 0,
-      "onboard": 0,
-      "type": "Card Break"
-    },
-    {
-      "columns": 0,
-      "dependencies": "",
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Quality Feedback",
-      "link_count": 0,
-      "link_to": "Quality Feedback",
-      "link_type": "DocType",
-      "onboard": 1,
-      "type": "Link"
-    },
-    {
-      "columns": 0,
-      "dependencies": "",
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Quality Feedback Template",
-      "link_count": 0,
-      "link_to": "Quality Feedback Template",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-    },
-    {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Meeting",
-      "link_count": 0,
-      "onboard": 0,
-      "type": "Card Break"
-    },
-    {
-      "columns": 0,
-      "dependencies": "",
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Quality Meeting",
-      "link_count": 0,
-      "link_to": "Quality Meeting",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-    },
-    {
-      "columns": 0,
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Review and Action",
-      "link_count": 0,
-      "onboard": 0,
-      "type": "Card Break"
-    },
-    {
-      "columns": 0,
-      "dependencies": "",
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Non Conformance",
-      "link_count": 0,
-      "link_to": "Non Conformance",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-    },
-    {
-      "columns": 0,
-      "dependencies": "",
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Quality Review",
-      "link_count": 0,
-      "link_to": "Quality Review",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-    },
-    {
-      "columns": 0,
-      "dependencies": "",
-      "hidden": 0,
-      "is_query_report": 0,
-      "label": "Quality Action",
-      "link_count": 0,
-      "link_to": "Quality Action",
-      "link_type": "DocType",
-      "onboard": 0,
-      "type": "Link"
-    }
-  ],
-  "modified": "2023-05-31 09:04:06.403756",
-  "modified_by": "Administrator",
-  "module": "Quality Management",
-  "name": "Quality",
-  "number_cards": [],
-  "owner": "Administrator",
-  "parent_page": "",
-  "public": 1,
-  "quick_lists": [],
-  "roles": [],
-  "sequence_id": 26.0,
-  "shortcuts": [
-    {
-      "color": "Grey",
-      "columns": 0,
-      "label": "Quality Goal",
-      "link_to": "Quality Goal",
-      "type": "DocType"
-    },
-    {
-      "color": "Grey",
-      "columns": 0,
-      "doc_view": "Tree",
-      "label": "Quality Procedure",
-      "link_to": "Quality Procedure",
-      "type": "DocType"
-    },
-    {
-      "color": "Grey",
-      "columns": 0,
-      "label": "Quality Inspection",
-      "link_to": "Quality Inspection",
-      "type": "DocType"
-    },
-    {
-      "color": "Grey",
-      "columns": 0,
-      "doc_view": "",
-      "format": "{} Open",
-      "label": "Quality Review",
-      "link_to": "Quality Review",
-      "stats_filter": "{\"status\": \"Open\"}",
-      "type": "DocType"
-    },
-    {
-      "color": "Grey",
-      "columns": 0,
-      "doc_view": "",
-      "format": "{} Open",
-      "label": "Quality Action",
-      "link_to": "Quality Action",
-      "stats_filter": "{\"status\": \"Open\"}",
-      "type": "DocType"
-    },
-    {
-      "color": "Grey",
-      "columns": 0,
-      "doc_view": "",
-      "format": "{} Open",
-      "label": "Non Conformance",
-      "link_to": "Non Conformance",
-      "stats_filter": "{\"status\": \"Open\"}",
-      "type": "DocType"
-    }
-  ],
-  "title": "Quality"
+ "charts": [
+  {
+   "chart_name": "Quality Inspection Analysis",
+   "label": "Quality Inspection Analysis"
+  }
+ ],
+ "color": "#1abc9c",
+ "content": "[{\"id\":\"rusxcK7oTO\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Quality Inspection Analysis\",\"col\":12}},{\"id\":\"UmF8qqmQ_y\",\"type\":\"header\",\"data\":{\"text\":\"🏃<span class=\\\"h4\\\">Your Shortcuts</span>\",\"col\":12}},{\"id\":\"oLAaWx2oBI\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Goal\",\"col\":4}},{\"id\":\"pk8crC7EKh\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Procedure\",\"col\":4}},{\"id\":\"OOKNh_7JGR\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Inspection\",\"col\":4}},{\"id\":\"UKnUO1mRyl\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Review\",\"col\":4}},{\"id\":\"4WxUelcR1-\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Action\",\"col\":4}},{\"id\":\"_x70Y5nnr2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Non Conformance\",\"col\":4}},{\"id\":\"Z3XzxdZtzO\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"ml-GFM6yyu\",\"type\":\"header\",\"data\":{\"text\":\"🗃️ <span class=\\\"h4\\\">Reports &amp; Masters</span>\",\"col\":12}},{\"id\":\"OBDMGo-Bip\",\"type\":\"card\",\"data\":{\"card_name\":\"Goal and Procedure\",\"col\":4}},{\"id\":\"yMPtJxg63i\",\"type\":\"card\",\"data\":{\"card_name\":\"Feedback\",\"col\":4}},{\"id\":\"DZxmu87HAl\",\"type\":\"card\",\"data\":{\"card_name\":\"Meeting\",\"col\":4}},{\"id\":\"5nsBogLXLB\",\"type\":\"card\",\"data\":{\"card_name\":\"Review and Action\",\"col\":4}}]",
+ "creation": "2020-03-02 15:49:28.632014",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "quality",
+ "idx": 0,
+ "is_hidden": 0,
+ "is_standard": 1,
+ "label": "Quality",
+ "links": [
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Goal and Procedure",
+   "link_count": 0,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 0,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quality Goal",
+   "link_count": 0,
+   "link_to": "Quality Goal",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quality Procedure",
+   "link_count": 0,
+   "link_to": "Quality Procedure",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tree of Procedures",
+   "link_count": 0,
+   "link_to": "Quality Procedure",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Feedback",
+   "link_count": 0,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 0,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quality Feedback",
+   "link_count": 0,
+   "link_to": "Quality Feedback",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quality Feedback Template",
+   "link_count": 0,
+   "link_to": "Quality Feedback Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Meeting",
+   "link_count": 0,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 0,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quality Meeting",
+   "link_count": 0,
+   "link_to": "Quality Meeting",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Review and Action",
+   "link_count": 0,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 0,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Non Conformance",
+   "link_count": 0,
+   "link_to": "Non Conformance",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quality Review",
+   "link_count": 0,
+   "link_to": "Quality Review",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quality Action",
+   "link_count": 0,
+   "link_to": "Quality Action",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2023-09-20 09:16:26.124671",
+ "modified_by": "Administrator",
+ "module": "Quality Management",
+ "name": "Quality",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 26.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "columns": 0,
+   "label": "Quality Goal",
+   "link_to": "Quality Goal",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "columns": 0,
+   "doc_view": "Tree",
+   "label": "Quality Procedure",
+   "link_to": "Quality Procedure",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "columns": 0,
+   "label": "Quality Inspection",
+   "link_to": "Quality Inspection",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "columns": 0,
+   "doc_view": "",
+   "format": "{} Open",
+   "label": "Quality Review",
+   "link_to": "Quality Review",
+   "stats_filter": "{\"status\": \"Open\"}",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "columns": 0,
+   "doc_view": "",
+   "format": "{} Open",
+   "label": "Quality Action",
+   "link_to": "Quality Action",
+   "stats_filter": "{\"status\": \"Open\"}",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "columns": 0,
+   "doc_view": "",
+   "format": "{} Open",
+   "label": "Non Conformance",
+   "link_to": "Non Conformance",
+   "stats_filter": "{\"status\": \"Open\"}",
+   "type": "DocType"
+  }
+ ],
+ "title": "Quality"
 }
