@@ -6,12 +6,6 @@ frappe.ui.form.on('Website Item', {
 		// should never check Private
 		frm.fields_dict["website_image"].df.is_private = 0;
 
-		frm.set_query("website_warehouse", () => {
-			return {
-				filters: {"is_group": 0}
-			};
-		});
-
 		frm.set_query("enabled_booking_uom", () => {
 			return {
 				query: "erpnext.e_commerce.doctype.website_item.website_item.get_booking_uoms",
