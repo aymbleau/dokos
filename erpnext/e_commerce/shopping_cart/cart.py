@@ -304,11 +304,17 @@ def update_cart(
 			empty_card = True
 
 	else:
+		filters = {}
+		_keys = {"item_code": item_code, "uom": uom, "item_booking": booking}
+		for key in _keys:
+			if _keys[key]:
+				filters.update({key: _keys[key]})
+
 		warehouse = frappe.get_cached_value(
 			"Website Item", {"item_code": item_code}, "website_warehouse"
 		)
 
-		quotation_items = quotation.get("items", {"item_code": item_code})
+		quotation_items = quotation.get("items", filters)
 		if not quotation_items:
 			quotation.append(
 				"items",
@@ -317,6 +323,8 @@ def update_cart(
 					"item_code": item_code,
 					"qty": qty,
 					"additional_notes": additional_notes,
+					"uom": uom,
+					"item_booking": booking,
 					"warehouse": warehouse,
 				},
 			)
@@ -324,6 +332,11 @@ def update_cart(
 			quotation_items[0].qty = qty
 			quotation_items[0].additional_notes = additional_notes
 			quotation_items[0].warehouse = warehouse
+			if uom:
+				quotation_items[0].uom = uom
+
+		if recurrence_period:
+			quotation.recurrence_period = recurrence_period
 
 	apply_cart_settings(quotation=quotation)
 
