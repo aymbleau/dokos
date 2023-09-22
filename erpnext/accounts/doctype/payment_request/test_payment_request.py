@@ -88,7 +88,8 @@ class TestPaymentRequest(unittest.TestCase):
 
 		so_inr = frappe.get_doc("Sales Order", so_inr.name)
 
-		self.assertEqual(so_inr.advance_paid, 1000)
+		# Sales order advance is reset because of the SI creation: https://gitlab.com/dokos/dokos/-/merge_requests/530
+		self.assertEqual(so_inr.advance_paid, 0)
 
 		si_usd = create_sales_invoice(
 			customer="_Test Customer USD",
