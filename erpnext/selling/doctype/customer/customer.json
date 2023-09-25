@@ -49,12 +49,13 @@
   "column_break1",
   "contact_html",
   "primary_address_and_contact_detail",
+  "column_break_26",
+  "customer_primary_address",
+  "primary_address",
+  "column_break_nwor",
   "customer_primary_contact",
   "mobile_no",
   "email_id",
-  "column_break_26",
-  "primary_address",
-  "customer_primary_address",
   "tax_tab",
   "taxation_section",
   "tax_id",
@@ -583,6 +584,10 @@
    "fieldtype": "Table",
    "label": "Customer Portal Users",
    "options": "Portal User"
+  },
+  {
+   "fieldname": "column_break_nwor",
+   "fieldtype": "Column Break"
   }
  ],
  "icon": "fa fa-user",
@@ -596,7 +601,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2023-06-05 13:48:46.152659",
+ "modified": "2023-09-21 12:23:20.706020",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",
