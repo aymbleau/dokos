@@ -13,6 +13,7 @@
   "account_type",
   "account_subtype",
   "column_break_7",
+  "disabled",
   "is_default",
   "is_company_account",
   "company",
@@ -211,17 +212,16 @@
    "fieldtype": "Data",
    "in_global_search": 1,
    "label": "Branch Code"
-  }
- ],
- "index_web_pages_for_search": 1,
- "links": [
+  },
   {
-   "group": "Transactions",
-   "link_doctype": "Bank Transaction",
-   "link_fieldname": "bank_account"
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
   }
  ],
- "modified": "2022-03-18 11:38:44.880387",
+ "links": [],
+ "modified": "2023-09-22 21:31:34.763977",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Account",
