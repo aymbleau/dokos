@@ -220,7 +220,13 @@
    "label": "Disabled"
   }
  ],
- "links": [],
+ "links": [
+  {
+   "group": "Transactions",
+   "link_doctype": "Bank Transaction",
+   "link_fieldname": "bank_account"
+  }
+ ],
  "modified": "2023-09-22 21:31:34.763977",
  "modified_by": "Administrator",
  "module": "Accounts",
