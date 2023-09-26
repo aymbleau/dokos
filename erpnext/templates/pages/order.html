@@ -128,6 +128,13 @@
 			<div class="">
 				{% include "erpnext/templates/includes/order/order_taxes.html" %}
 			</div>
+
+			{% if doc.terms %}
+				<div class="terms-and-condition text-muted small">
+					<hr>
+					<p>{{ doc.terms }}</p>
+				</div>
+			{% endif %}
 		</div>
 	</div>
 
@@ -183,13 +190,6 @@
 					{% endfor %}
 				</div>
 			</div>
-		</div>
-	{% endif %}
-
-	{% if doc.terms %}
-		<div class="terms-and-condition text-muted small">
-			<hr>
-			<p>{{ doc.terms }}</p>
 		</div>
 	{% endif %}
 {% endblock %}

@@ -9,15 +9,15 @@
  "docstatus": 0,
  "doctype": "Website Theme",
  "font_properties": "wght@300;400;500;600;700;800",
- "google_font": "Varela Round",
+ "google_font": "Inter",
  "idx": 0,
  "ignored_apps": [],
- "modified": "2023-09-04 11:30:59.252260",
+ "modified": "2023-09-26 15:27:14.813648",
  "modified_by": "Administrator",
  "module": "Portal",
  "name": "Dokos",
  "owner": "Administrator",
  "theme": "Dokos",
- "theme_scss": "\n@import url(\"https://fonts.googleapis.com/css2?family=Varela+Round:wght@300;400;500;600;700;800&display=swap\");\n$font-family-sans-serif: \"Varela Round\", -apple-system, BlinkMacSystemFont,\n\t\"Segoe UI\", \"Roboto\", \"Oxygen\", \"Ubuntu\", \"Cantarell\", \"Fira Sans\",\n\t\"Droid Sans\", \"Helvetica Neue\", sans-serif;\n$enable-shadows: false;\n$enable-gradients: false;\n$enable-rounded: true;\n\n// Bootstrap Variable Overrides\n\n\n// Import themes from installed apps\n@import \"frappe/public/scss/website.bundle\";\n@import \"erpnext/public/scss/website\";\n\n\n\n// Custom Theme\n\n\n:root {\n\t}",
+ "theme_scss": "\n@import url(\"https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap\");\n$font-family-sans-serif: \"Inter\", -apple-system, BlinkMacSystemFont,\n\t\"Segoe UI\", \"Roboto\", \"Oxygen\", \"Ubuntu\", \"Cantarell\", \"Fira Sans\",\n\t\"Droid Sans\", \"Helvetica Neue\", sans-serif;\n$enable-shadows: false;\n$enable-gradients: false;\n$enable-rounded: true;\n\n// Bootstrap Variable Overrides\n\n\n// Import themes from installed apps\n@import \"frappe/public/scss/website.bundle\";\n@import \"erpnext/public/scss/website\";\n\n\n\n// Custom Theme\n\n\n:root {\n\t--web-sidebar-bg: #{$sidebar-bg};\n\t--web-sidebar-bg-alpha: 1;\n\t}",
  "theme_url": "/files/website_theme/dokos_style.css"
 }
