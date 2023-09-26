@@ -3342,10 +3342,5 @@ def validate_regional(doc):
 
 
 @erpnext.allow_regional
-def validate_regional(doc):
-	pass
-
-
-@erpnext.allow_regional
 def update_gl_dict_with_regional_fields(doc, gl_dict):
 	pass
