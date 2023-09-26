@@ -1,12 +1,6 @@
 <!-- sitemap -->
 {% extends "templates/web.html" %}
 
-{% block header %}
-{% if show_close_button%}
-	<button class="btn btn-secondary close-btn">{{ _("Back") }}</button>
-{% endif %}
-{% endblock %}
-
 {% block header_actions %}
 {% endblock %}
 
@@ -119,7 +113,6 @@
 				}
 				ul.event__tags li {
 					border-radius: 99px;
-					background: var(--primary-light);
 					padding: 1px 8px;
 					font-size: 0.8em;
 					font-weight: bold;
