@@ -167,8 +167,10 @@
   },
   {
    "fieldname": "payment_url",
-   "fieldtype": "Small Text",
+   "fieldtype": "Data",
    "label": "Payment URL",
+   "length": 500,
+   "options": "URL",
    "no_copy": 1,
    "read_only": 1
   },
@@ -291,7 +293,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-08-08 17:05:51.254410",
+ "modified": "2023-09-27 09:51:42.277638",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",
