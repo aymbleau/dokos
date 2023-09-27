@@ -1006,7 +1006,7 @@
    "print_hide": 1
   },
   {
-   "allow_on_submit": 1,
+   "description": "Deprecated: Kept for compatibility only but will be removed in the future",
    "fieldname": "cash_bank_account",
    "fieldtype": "Link",
    "hidden": 1,
@@ -1627,6 +1627,13 @@
    "label": "Repost Required",
    "options": "Account",
    "read_only": 1
+  },
+  {
+   "fieldname": "accounting_journal",
+   "fieldtype": "Link",
+   "label": "Accounting Journal",
+   "options": "Accounting Journal",
+   "read_only": 1
   }
  ],
  "icon": "uil uil-file-alt",
@@ -1634,7 +1641,7 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-09-21 12:22:04.545106",
+ "modified": "2023-09-22 12:22:04.545106",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
