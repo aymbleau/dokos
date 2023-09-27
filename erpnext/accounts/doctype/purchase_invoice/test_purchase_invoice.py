@@ -1906,6 +1906,7 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 			price_list_rate=1000,
 			qty=1,
 		)
+		pi.reload()
 		expected_gle = [
 			["_Test Account Cost for Goods Sold - _TC", 1000, 0.0, nowdate()],
 			["Creditors - _TC", 0.0, 1000, nowdate()],
