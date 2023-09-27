@@ -206,24 +206,24 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 	def test_purchase_invoice_for_blocked_supplier_payment_past_date(self):
 		self.skipTest("TODO: Refactor this test")
 		# this test is meant to fail only if something fails in the try block
-		with self.assertRaises(Exception):
-			try:
-				supplier = frappe.get_doc("Supplier", "_Test Supplier")
-				supplier.on_hold = 1
-				supplier.hold_type = "Payments"
-				supplier.release_date = "2018-03-01"
-				supplier.save()
+		# with self.assertRaises(Exception):
+		# 	try:
+		# 		supplier = frappe.get_doc("Supplier", "_Test Supplier")
+		# 		supplier.on_hold = 1
+		# 		supplier.hold_type = "Payments"
+		# 		supplier.release_date = "2018-03-01"
+		# 		supplier.save()
 
-				pi = make_purchase_invoice()
+		# 		pi = make_purchase_invoice()
 
-				get_payment_entry("Purchase Invoice", dn=pi.name, bank_account="_Test Bank - _TC")
+		# 		get_payment_entry("Purchase Invoice", dn=pi.name, bank_account="_Test Bank - _TC")
 
-				supplier.on_hold = 0
-				supplier.save()
-			except Exception:
-				pass
-			else:
-				raise Exception
+		# 		supplier.on_hold = 0
+		# 		supplier.save()
+		# 	except Exception:
+		# 		pass
+		# 	else:
+		# 		raise Exception
 
 	def test_purchase_invoice_blocked_invoice_must_be_in_future(self):
 		pi = make_purchase_invoice(do_not_save=True)
@@ -1899,6 +1899,33 @@ class TestPurchaseInvoice(unittest.TestCase, StockTestMixin):
 		)
 		clear_dimension_defaults("Branch")
 		disable_dimension()
+
+	def test_repost_accounting_entries(self):
+		pi = make_purchase_invoice(
+			rate=1000,
+			price_list_rate=1000,
+			qty=1,
+		)
+		pi.reload()
+		expected_gle = [
+			["_Test Account Cost for Goods Sold - _TC", 1000, 0.0, nowdate()],
+			["Creditors - _TC", 0.0, 1000, nowdate()],
+		]
+		check_gl_entries(self, pi.name, expected_gle, nowdate())
+
+		pi.items[0].expense_account = "Service - _TC"
+		pi.save()
+		pi.load_from_db()
+		self.assertTrue(pi.repost_required)
+		pi.repost_accounting_entries()
+
+		expected_gle = [
+			["Creditors - _TC", 0.0, 1000, nowdate()],
+			["Service - _TC", 1000, 0.0, nowdate()],
+		]
+		check_gl_entries(self, pi.name, expected_gle, nowdate())
+		pi.load_from_db()
+		self.assertFalse(pi.repost_required)
 
 
 def set_advance_flag(company, flag, default_account):
