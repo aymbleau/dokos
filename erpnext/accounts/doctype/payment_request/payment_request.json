@@ -122,7 +122,8 @@
    "fieldname": "email_to",
    "fieldtype": "Data",
    "in_global_search": 1,
-   "label": "To"
+   "label": "To",
+   "options": "Email"
   },
   {
    "fieldname": "subject",
@@ -167,9 +168,9 @@
   {
    "fieldname": "payment_url",
    "fieldtype": "Data",
-   "hidden": 1,
    "length": 500,
    "options": "URL",
+   "no_copy": 1,
    "read_only": 1
   },
   {
