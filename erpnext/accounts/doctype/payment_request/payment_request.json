@@ -168,6 +168,7 @@
   {
    "fieldname": "payment_url",
    "fieldtype": "Data",
+   "label": "Payment URL",
    "length": 500,
    "options": "URL",
    "no_copy": 1,
