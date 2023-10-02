@@ -138,6 +138,7 @@ def _get_party_details(
 		party_address,
 		company_address,
 		shipping_address,
+		ignore_permissions=ignore_permissions,
 	)
 	set_contact_details(party_details, party, party_type)
 	set_other_values(party_details, party, party_type)
@@ -195,6 +196,7 @@ def set_address_details(
 	party_address=None,
 	company_address=None,
 	shipping_address=None,
+	ignore_permissions=False,
 ):
 	billing_address_field = (
 		"customer_address" if party_type == "Lead" else party_type.lower() + "_address"
@@ -207,13 +209,17 @@ def set_address_details(
 			get_fetch_values(doctype, billing_address_field, party_details[billing_address_field])
 		)
 	# address display
-	party_details.address_display = get_address_display(party_details[billing_address_field])
+	party_details.address_display = get_address_display(
+		party_details[billing_address_field], ignore_permissions=ignore_permissions
+	)
 	# shipping address
 	if party_type in ["Customer", "Lead"]:
 		party_details.shipping_address_name = shipping_address or get_party_shipping_address(
 			party_type, party.name
 		)
-		party_details.shipping_address = get_address_display(party_details["shipping_address_name"])
+		party_details.shipping_address = get_address_display(
+			party_details["shipping_address_name"], ignore_permissions=ignore_permissions
+		)
 		if doctype:
 			party_details.update(
 				get_fetch_values(doctype, "shipping_address_name", party_details.shipping_address_name)
@@ -231,7 +237,9 @@ def set_address_details(
 		if shipping_address:
 			party_details.update(
 				shipping_address=shipping_address,
-				shipping_address_display=get_address_display(shipping_address),
+				shipping_address_display=get_address_display(
+					shipping_address, ignore_permissions=ignore_permissions
+				),
 				**get_fetch_values(doctype, "shipping_address", shipping_address),
 			)
 
@@ -240,7 +248,8 @@ def set_address_details(
 			party_details.update(
 				billing_address=party_details.company_address,
 				billing_address_display=(
-					party_details.company_address_display or get_address_display(party_details.company_address)
+					party_details.company_address_display
+					or get_address_display(party_details.company_address, ignore_permissions=ignore_permissions)
 				),
 				**get_fetch_values(doctype, "billing_address", party_details.company_address),
 			)
@@ -413,7 +422,11 @@ def get_party_account(
 		if (account and account_currency != existing_gle_currency) or not account:
 			account = get_party_gle_account(party_type, party, company)
 
-	if (include_advance or cint(down_payment)) and party_type in ["Customer", "Supplier", "Student"]: #TODO: create a hook for this function
+	if (include_advance or cint(down_payment)) and party_type in [
+		"Customer",
+		"Supplier",
+		"Student",
+	]:  # TODO: create a hook for this function
 		if advance_account := get_party_advance_account(party_type, party, company):
 			return [advance_account] if include_advance else advance_account
 
