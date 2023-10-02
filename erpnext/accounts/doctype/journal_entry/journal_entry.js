@@ -31,6 +31,15 @@ frappe.ui.form.on("Journal Entry", {
 		});
 	},
 
+	onload: function(frm) {
+		// For compatibility with older versions with debit_in_account_currency/credit_in_account_currency
+		frm.doc.accounts.forEach(account => {
+			if (!(account.debit || account.credit)) {
+				erpnext.journal_entry.set_exchange_rate(frm, account.doctype, account.name);
+			}
+		})
+	},
+
 	refresh: function(frm) {
 		erpnext.toggle_naming_series();
 
@@ -52,7 +61,7 @@ frappe.ui.form.on("Journal Entry", {
 		if(frm.doc.docstatus==1) {
 			frm.add_custom_button(__('Reverse Journal Entry'), function() {
 				return erpnext.journal_entry.reverse_journal_entry(frm);
-			}, __('Make'));
+			}, __('Actions'));
 
 			if (frm.doc.unreconciled_amount > 0) {
 				frm.add_custom_button(__('Set as reconciled'), () => {
@@ -64,7 +73,7 @@ frappe.ui.form.on("Journal Entry", {
 							indicator: "green"
 						})
 					})
-				}, __('Make'), true);
+				}, __('Actions'), true);
 			}
 		}
 
@@ -81,7 +90,7 @@ frappe.ui.form.on("Journal Entry", {
 			frm.add_custom_button(__("Create Inter Company Journal Entry"),
 				function() {
 					frm.trigger("make_inter_company_journal_entry");
-				}, __('Make'));
+				}, __('Actions'));
 		}
 
 		if (frm.doc.docstatus === 1) {
@@ -89,7 +98,7 @@ frappe.ui.form.on("Journal Entry", {
 				frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
 					new erpnext.journalAdjustment({doctype: frm.doctype, docnames: [frm.docname]})
 				});
-			}, __('Make'), true);
+			}, __('Actions'), true);
 		}
 
 		erpnext.accounts.unreconcile_payments.add_unreconcile_btn(frm);
@@ -598,7 +607,6 @@ $.extend(erpnext.journal_entry, {
 		});
 
 		dialog.set_primary_action(__("Save"), function() {
-			var btn = this;
 			var values = dialog.get_values();
 
 			frm.set_value("posting_date", values.posting_date);
