@@ -52,6 +52,9 @@ class TestSalesInvoice(FrappeTestCase):
 		create_internal_parties()
 		setup_accounts()
 
+	def tearDown(self):
+		frappe.db.rollback()
+
 	def make(self):
 		w = frappe.copy_doc(test_records[0])
 		w.is_pos = 0
