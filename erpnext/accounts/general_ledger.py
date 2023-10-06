@@ -632,6 +632,7 @@ def make_reverse_gl_entries(
 	voucher_no=None,
 	adv_adj=False,
 	update_outstanding="Yes",
+	cancel_payment_ledger_entries=True,  # @dokos
 ):
 	"""
 	Get original gl entries of the voucher
@@ -650,12 +651,13 @@ def make_reverse_gl_entries(
 		).run(as_dict=1)
 
 	if gl_entries:
-		create_payment_ledger_entry(
-			gl_entries,
-			cancel=1,
-			adv_adj=adv_adj,
-			update_outstanding=update_outstanding,
-		)
+		if cancel_payment_ledger_entries:  # @dokos
+			create_payment_ledger_entry(
+				gl_entries,
+				cancel=1,
+				adv_adj=adv_adj,
+				update_outstanding=update_outstanding,
+			)
 		validate_accounting_period(gl_entries)
 		check_freezing_date(gl_entries[0]["posting_date"], adv_adj)
 
