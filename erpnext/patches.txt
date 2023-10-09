@@ -356,7 +356,7 @@ erpnext.patches.v14_0.migrate_deferred_accounts_to_item_defaults
 erpnext.patches.dokos.v3_0.add_expiration_date_to_booking_legder
 erpnext.patches.dokos.v3_0.setup_item_wise_tax_info_for_france #2023-05-02
 execute:frappe.delete_doc('Report', 'GoCardless Payments', ignore_missing=True)
-erpnext.patches.dokos.v3_0.update_custom_fields_for_france #2023-09-01
+erpnext.patches.dokos.v3_0.update_custom_fields_for_france #2023-10-06
 erpnext.accounts.doctype.subscription.patches.set_an_invoicing_day_on_existing_subscriptions
 erpnext.patches.dokos.v3_0.retry_gocardless_payout_webhooks
 erpnext.patches.dokos.v3_0.gocardless_payments_corrections

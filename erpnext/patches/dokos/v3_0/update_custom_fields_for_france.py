@@ -1,6 +1,6 @@
 import frappe
 
-from erpnext.regional.france.setup import setup
+from erpnext.regional.france.setup import setup_company_independent_fixtures
 
 
 def execute():
@@ -8,4 +8,4 @@ def execute():
 	if not company:
 		return
 
-	setup()
+	setup_company_independent_fixtures()
