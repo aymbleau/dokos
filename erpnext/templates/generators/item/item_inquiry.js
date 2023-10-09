@@ -74,7 +74,7 @@ frappe.ready(() => {
 	$('.btn-inquiry').click((e) => {
 		const $btn = $(e.target);
 		const item_code = $btn.data('item-code');
-		d.set_value('item', item_code);
+		d.set_value('item_code', item_code);
 		d.set_value('subject', __('Inquiry about') + " " + item_code);
 		if (!['Administrator', 'Guest'].includes(frappe.session.user)) {
 			d.set_value('email_id', frappe.session.user);
