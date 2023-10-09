@@ -21,17 +21,10 @@ def setup_company_independent_fixtures():
 def make_custom_fields(update=True):
 	invoice_item_fields = [
 		dict(
-			fieldname="tax_details_section",
-			label="Tax Details",
-			fieldtype="Section Break",
-			insert_after="cost_center",
-			print_hide=1,
-		),
-		dict(
 			fieldname="tax_rate",
 			label="Tax Rate",
 			fieldtype="Float",
-			insert_after="tax_details_section",
+			insert_after="item_tax_template",
 			print_hide=1,
 			read_only=1,
 		),
