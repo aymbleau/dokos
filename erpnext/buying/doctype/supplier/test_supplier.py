@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+
 import frappe
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 from frappe.test_runner import make_test_records
@@ -198,22 +199,24 @@ def create_supplier(**args):
 	if not args.supplier_name:
 		args.supplier_name = frappe.generate_hash()
 
-	try:
-		doc = frappe.get_doc(
-			{
-				"doctype": "Supplier",
-				"supplier_name": args.supplier_name,
-				"default_currency": args.default_currency,
-				"supplier_group": args.supplier_group or "Services",
-				"supplier_type": args.supplier_type or "Company",
-				"tax_withholding_category": args.tax_withholding_category,
-			}
-		).insert()
-
-		return doc
-
-	except frappe.DuplicateEntryError:
+	if frappe.db.exists("Supplier", args.supplier_name):
 		return frappe.get_doc("Supplier", args.supplier_name)
+
+	doc = frappe.get_doc(
+		{
+			"doctype": "Supplier",
+			"supplier_name": args.supplier_name,
+			"default_currency": args.default_currency,
+			"supplier_type": args.supplier_type or "Company",
+			"tax_withholding_category": args.tax_withholding_category,
+		}
+	)
+	if not args.without_supplier_group:
+		doc.supplier_group = args.supplier_group or "Services"
+
+	doc.insert()
+
+	return doc
 
 
 class TestSupplierPortal(FrappeTestCase):
