@@ -342,44 +342,9 @@ execute:frappe.db.set_single_value('Selling Settings', 'allow_negative_rates_for
 erpnext.patches.v15_0.correct_asset_value_if_je_with_workflow
 erpnext.patches.v15_0.delete_woocommerce_settings_doctype
 erpnext.patches.v14_0.migrate_deferred_accounts_to_item_defaults
-erpnext.patches.v15_0.migrate_payment_request_status
-erpnext.patches.v15_0.delete_payment_gateway_doctypes
-erpnext.patches.v14_0.create_accounting_dimensions_in_sales_order_item
-erpnext.patches.v15_0.update_sre_from_voucher_details
-erpnext.patches.v14_0.rename_over_order_allowance_field
-erpnext.patches.v14_0.migrate_delivery_stop_lock_field
-erpnext.patches.v14_0.add_default_for_repost_settings
-erpnext.patches.v15_0.set_reserved_stock_in_bin
-erpnext.patches.v14_0.create_accounting_dimensions_in_supplier_quotation
-erpnext.patches.v14_0.update_zero_asset_quantity_field
-execute:frappe.db.set_single_value("Buying Settings", "project_update_frequency", "Each Transaction")
-execute:frappe.db.set_default("date_format", frappe.db.get_single_value("System Settings", "date_format"))
-erpnext.patches.v14_0.update_total_asset_cost_field
-
-# @dokos
-erpnext.patches.dokos.v3_0.add_expiration_date_to_booking_legder
-erpnext.patches.dokos.v3_0.setup_item_wise_tax_info_for_france #2023-05-02
-execute:frappe.delete_doc('Report', 'GoCardless Payments', ignore_missing=True)
-erpnext.patches.dokos.v3_0.update_custom_fields_for_france #2023-10-06
-erpnext.accounts.doctype.subscription.patches.set_an_invoicing_day_on_existing_subscriptions
-erpnext.patches.dokos.v3_0.retry_gocardless_payout_webhooks
-erpnext.patches.dokos.v3_0.gocardless_payments_corrections
-erpnext.patches.dokos.v3_0.migrate_to_new_booking_credit_system
-erpnext.patches.dokos.v3_0.fix_french_success_action_message_for_quotation_and_others
-erpnext.patches.dokos.v3_0.set_venue_settings_defaults
-erpnext.patches.dokos.v3_0.set_units_of_measure_in_venue_settings
-erpnext.accounts.doctype.mode_of_payment.patches.update_mode_of_payment_data_from_payment_gateway
-execute:frappe.delete_doc_if_exists("DocType", "Subscription Gateway Plans")
-execute:frappe.delete_doc_if_exists("DocType", "Subscription Template")
-execute:frappe.delete_doc_if_exists("DocType", "Portal Payment Gateways Template")
-execute:frappe.delete_doc_if_exists("DocType", "Portal Payment Gateways")
-execute:frappe.delete_doc_if_exists("DocType", "Subscription Event")
-erpnext.patches.dokos.v4_0.set_mode_of_payment_in_payment_requests
-erpnext.patches.dokos.v4_0.add_customer_to_payment_request
-erpnext.accounts.doctype.mode_of_payment.patches.migrate_fees_and_cost_center_to_account_table
-# @dokos
-
-
+erpnext.patches.v14_0.update_invoicing_period_in_subscription
+execute:frappe.delete_doc("Page", "welcome-to-erpnext")
+erpnext.patches.v15_0.create_advance_payment_status
 # below migration patch should always run last
 erpnext.patches.v14_0.migrate_gl_to_payment_ledger
 erpnext.stock.doctype.delivery_note.patches.drop_unused_return_against_index # 2023-12-20
