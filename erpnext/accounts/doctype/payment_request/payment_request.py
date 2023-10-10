@@ -168,25 +168,13 @@ class PaymentRequest(Document):
 			self.status = "Requested"
 
 		if self.payment_request_type == "Inward":
-			send_mail = self.payment_gateway_validation()
-			ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
-
-			if not self.message:  # @dokos
-				self.mute_email = True
-
-			if (
-				(hasattr(ref_doc, "order_type") and ref_doc.order_type == "Shopping Cart")
-				or self.flags.mute_email
-				or self.mute_email
-			):
-				send_mail = False
-
-			if send_mail and self.get("payment_channel") != "Phone":  # @dokos
-				self.send_email()
-				self.make_communication_entry()
-
-			elif self.get("payment_channel") == "Phone":  # @dokos
+			if self.payment_channel == "Phone":
 				self.request_phone_payment()
+			else:
+				self.set_payment_request_url()
+				if not (self.mute_email or self.flags.mute_email):
+					self.send_email()
+					self.make_communication_entry()
 
 	def request_phone_payment(self):
 		controller = _get_payment_gateway_controller(self.payment_gateway)
@@ -335,8 +323,8 @@ class PaymentRequest(Document):
 			return False
 
 	def set_payment_request_url(self):
-		if self.payment_channel != "Phone":
-			self.payment_url = self.get_payment_request_base_url()
+		if self.payment_account and self.payment_gateway and self.payment_gateway_validation():
+			self.payment_url = self.get_payment_url()
 
 		if self.payment_url:
 			self.db_set("payment_url", self.payment_url)
