@@ -38,8 +38,8 @@
   "col_break3",
   "is_advance",
   "user_remark",
-  "against_account",
-  "unreconciled_amount"
+  "against_type",
+  "against_account"
  ],
  "fields": [
   {
@@ -253,12 +253,13 @@
   },
   {
    "fieldname": "against_account",
-   "fieldtype": "Text",
+   "fieldtype": "Dynamic Link",
    "hidden": 1,
    "label": "Against Account",
    "no_copy": 1,
    "oldfieldname": "against_account",
    "oldfieldtype": "Text",
+   "options": "against_type",
    "print_hide": 1
   },
   {
@@ -296,15 +297,22 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "Reference Detail No",
-   "no_copy": 1,
-   "search_index": 1
+   "no_copy": 1
+  },
+  {
+   "fieldname": "against_type",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Against Type",
+   "options": "DocType",
+   "print_hide": 1
   }
  ],
  "idx": 1,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-11-23 11:44:25.841187",
+ "modified": "2023-10-11 13:05:21.489496",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Journal Entry Account",
