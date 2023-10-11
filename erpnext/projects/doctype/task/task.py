@@ -8,7 +8,7 @@ import frappe
 from frappe import _, throw
 from frappe.desk.form.assign_to import clear, close_all_assignments
 from frappe.model.mapper import get_mapped_doc
-from frappe.utils import add_days, cstr, date_diff, flt, get_link_to_form, getdate, today
+from frappe.utils import cstr, date_diff, flt, get_link_to_form, getdate, today
 from frappe.utils.data import format_date
 from frappe.utils.nestedset import NestedSet
 
@@ -183,7 +183,7 @@ class Task(NestedSet):
 					break
 
 	def reschedule_dependent_tasks(self):
-		end_date = self.exp_end_date or self.act_end_date
+		end_date = self.act_end_date or self.exp_end_date
 		if end_date:
 			task_dt = frappe.qb.DocType("Task")
 			task_depends_on_dt = frappe.qb.DocType("Task Depends On")
@@ -211,9 +211,8 @@ class Task(NestedSet):
 					and task.exp_start_date < getdate(end_date)
 					and task.status == "Open"
 				):
-					task_duration = date_diff(task.exp_end_date, task.exp_start_date)
-					task.exp_start_date = add_days(end_date, 1)
-					task.exp_end_date = add_days(task.exp_start_date, task_duration)
+					task.exp_start_date = min(self.act_start_date or self.exp_start_date, task.exp_start_date)
+					task.exp_end_date = max(self.act_end_date or self.exp_end_date, task.exp_end_date)
 					task.flags.ignore_recursion_check = True
 					task.save()
 
