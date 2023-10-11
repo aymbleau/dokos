@@ -40,14 +40,14 @@
    "_user_tags": null,
    "amend": 0,
    "cancel": 0,
-   "create": 0,
+   "create": 1,
    "creation": "2023-10-09 21:00:54.689839",
    "delete": 0,
    "docstatus": 0,
    "email": 0,
    "export": 0,
    "idx": 2,
-   "if_owner": 0,
+   "if_owner": 1,
    "import": 0,
    "modified": "2023-10-09 21:00:54.689839",
    "modified_by": "Administrator",
@@ -63,7 +63,7 @@
    "set_user_permissions": 0,
    "share": 0,
    "submit": 0,
-   "write": 0
+   "write": 1
   },
   {
    "_assign": null,
