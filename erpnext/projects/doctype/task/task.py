@@ -185,17 +185,25 @@ class Task(NestedSet):
 	def reschedule_dependent_tasks(self):
 		end_date = self.exp_end_date or self.act_end_date
 		if end_date:
-			for task_name in frappe.db.sql(
-				"""
-				select name from `tabTask` as parent
-				where parent.project = %(project)s
-					and parent.name in (
-						select parent from `tabTask Depends On` as child
-						where child.task = %(task)s and child.project = %(project)s)
-			""",
-				{"project": self.project, "task": self.name},
-				as_dict=1,
-			):
+			task_dt = frappe.qb.DocType("Task")
+			task_depends_on_dt = frappe.qb.DocType("Task Depends On")
+
+			query = (
+				frappe.qb.from_(task_dt)
+				.select(task_dt.name)
+				.as_("parent")
+				.where(task_dt.project == self.project)
+				.where(
+					task_dt.name.isin(
+						frappe.qb.from_(task_depends_on_dt)
+						.select(task_depends_on_dt.parent)
+						.where((task_depends_on_dt.task == self.name) & (task_depends_on_dt.project == self.project))
+					)
+				)
+			)
+			parent_tasks = query.run(as_dict=True)
+
+			for task_name in parent_tasks:
 				task = frappe.get_doc("Task", task_name.name)
 				if (
 					task.exp_start_date
@@ -203,9 +211,10 @@ class Task(NestedSet):
 					and task.exp_start_date < getdate(end_date)
 					and task.status == "Open"
 				):
-					task_duration = date_diff(task.exp_end_date, task.exp_start_date)
+					if not task.duration:
+						task.duration = date_diff(task.exp_end_date, task.exp_start_date)
 					task.exp_start_date = add_days(end_date, 1)
-					task.exp_end_date = add_days(task.exp_start_date, task_duration)
+					task.exp_end_date = add_days(getdate(task.exp_start_date), task.duration)
 					task.flags.ignore_recursion_check = True
 					task.save()
 
