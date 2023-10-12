@@ -143,7 +143,6 @@ class JournalEntry(AccountsController):
 		self.set_print_format_fields()
 		self.validate_credit_debit_note()
 		self.validate_empty_accounts_table()
-		self.set_account_and_party_balance()
 		self.validate_inter_company_accounts()
 		self.validate_accounting_journals()
 		self.validate_depr_entry_voucher_type()
@@ -1165,56 +1164,6 @@ class JournalEntry(AccountsController):
 		if not self.get("accounts"):
 			frappe.throw(_("Accounts table cannot be blank."))
 
-	def set_account_and_party_balance(self):
-		account_balance = {}
-		party_balance = {}
-		for d in self.get("accounts"):
-			if d.account not in account_balance:
-				account_balance[d.account] = get_balance_on(account=d.account, date=self.posting_date)
-
-			if (d.party_type, d.party) not in party_balance:
-				party_balance[(d.party_type, d.party)] = get_balance_on(
-					party_type=d.party_type, party=d.party, date=self.posting_date, company=self.company
-				)
-
-			d.account_balance = account_balance[d.account]
-			d.party_balance = party_balance[(d.party_type, d.party)]
-
-	def update_unreconciled_amount(self):
-		amount = 0
-		cash_bank_accounts = [
-			x.get("name") for x in frappe.get_all("Account", {"account_type": ["in", ["Bank", "Cash"]]})
-		]
-		for line in self.accounts:
-			if line.account in cash_bank_accounts:
-				amount += abs(flt(line.debit_in_account_currency) - flt(line.credit_in_account_currency))
-				frappe.db.set_value(
-					"Journal Entry Account",
-					line.name,
-					"unreconciled_amount",
-					abs(flt(line.debit_in_account_currency) - flt(line.credit_in_account_currency)),
-					update_modified=False,
-				)
-
-		self.db_set("unreconciled_amount", abs(amount), update_modified=False)
-
-	def validate_accounting_journals(self):
-		raise_exception = frappe.db.get_single_value(
-			"Accounts Settings", "force_unique_journal_in_transaction"
-		)
-		accounting_journals = set(account.accounting_journal for account in self.accounts)
-		if len(accounting_journals) > 1:
-			frappe.msgprint(
-				_("Your entries are linked to different journals. Please make sure it is correct."),
-				raise_exception=raise_exception,
-			)
-
-	def set_advance_for_down_payment_entries(self):
-		for account in self.accounts:
-			if account.reference_type == "Sales Invoice":
-				if frappe.db.get_value("Sales Invoice", account.reference_name, "is_down_payment_invoice"):
-					account.is_advance = "Yes"
-
 
 @frappe.whitelist()
 def get_default_bank_cash_account(
@@ -1382,8 +1331,6 @@ def get_payment_entry(ref_doc, args):
 			"account_type": frappe.get_cached_value("Account", args.get("party_account"), "account_type"),
 			"account_currency": args.get("party_account_currency")
 			or get_account_currency(args.get("party_account")),
-			"balance": get_balance_on(args.get("party_account")),
-			"party_balance": get_balance_on(party=args.get("party"), party_type=args.get("party_type")),
 			"exchange_rate": exchange_rate,
 			args.get("amount_field_party"): args.get("amount"),
 			"is_advance": args.get("is_advance"),
@@ -1547,7 +1494,7 @@ def get_party_account_and_currency(company, party_type, party):
 def get_account_details_and_party_type(
 	account, date, company, debit=None, credit=None, exchange_rate=None
 ):
-	"""Returns dict of account balance and party type to be set in Journal Entry on selection of account."""
+	"""Returns dict of account details and party type to be set in Journal Entry on selection of account."""
 	if not frappe.has_permission("Account"):
 		frappe.msgprint(_("No Permission"), raise_exception=1)
 
