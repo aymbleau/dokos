@@ -6,6 +6,7 @@ import frappe
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.desk.page.setup_wizard.setup_wizard import add_all_roles_to
+from frappe.modules.utils import sync_customizations_for_doctype
 from frappe.utils import cint
 
 import erpnext
@@ -31,6 +32,7 @@ def after_install():
 	add_standard_navbar_items()
 	add_app_name()
 	setup_log_settings()
+	setup_address_and_contact_permissions()
 	frappe.db.commit()
 
 
@@ -239,3 +241,12 @@ def create_role_profile(module):
 	role_profile.append("roles", {"role": module + " User"})
 	role_profile.append("roles", {"role": module + " Manager"})
 	role_profile.insert()
+
+
+def setup_address_and_contact_permissions():
+	folder = frappe.get_app_path("erpnext", "setup", "custom")
+	for filename in ["address.json", "contact.json"]:
+		with open(frappe.get_app_path("erpnext", "setup", "custom", filename)) as f:
+			data = frappe.parse_json(f.read())
+
+		sync_customizations_for_doctype(data, folder, filename)
