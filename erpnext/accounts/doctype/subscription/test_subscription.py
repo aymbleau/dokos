@@ -5,76 +5,46 @@ from calendar import monthrange
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils.data import (
-	add_days,
-	add_months,
-	add_to_date,
-	cint,
-	date_diff,
-	flt,
-	get_date_str,
-	getdate,
-	nowdate,
-)
+from frappe.utils import add_days, add_months, date_diff, getdate, nowdate, today
 
-from erpnext.accounts.doctype.subscription.subscription import get_prorata_factor
-
-test_dependencies = ("UOM", "Item Group", "Item")
+PLANS = [
+	{
+		"item": "_Test Non Stock Item",
+		"qty": 1,
+		"uom": "Unit",
+		"fixed_rate": 150,
+		"description": "Test Item",
+		"price_determination": "Fixed rate",
+	}
+]
 
 
 class TestSubscription(FrappeTestCase):
-	def setUp(self):
-		make_plans()
-		create_parties()
-		reset_settings()
-		frappe.db.set_single_value("Accounts Settings", "acc_frozen_upto", None)
+	@classmethod
+	def setUpClass(cls) -> None:
+		item = frappe.get_doc("Item", "_Test Non Stock Item")
+		item.is_recurring_item = True
 
-	def tearDown(self):
-		frappe.db.rollback()
+		for period in ["Daily", "Monthly"]:
+			item.append("recurrence_periods", {"recurrence_period": period})
+		item.save()
 
-	def test_create_subscription_with_trial_with_correct_period(self):
-		subscription = create_subscription(
-			trial_period_start=nowdate(), trial_period_end=add_months(nowdate(), 1)
-		)
-		self.assertEqual(subscription.trial_period_start, nowdate())
-		self.assertEqual(subscription.trial_period_end, add_months(nowdate(), 1))
-		self.assertEqual(
-			add_days(subscription.trial_period_end, 1), get_date_str(subscription.current_invoice_start)
-		)
-		self.assertEqual(
-			add_to_date(subscription.current_invoice_start, months=1, days=-1),
-			get_date_str(subscription.current_invoice_end),
-		)
-		self.assertEqual(subscription.invoices, [])
-		self.assertEqual(subscription.status, "Trialling")
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Monthly EOP",
+				"billing_interval": "Month",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 0,
+			}
+		).insert(ignore_if_duplicate=True)
 
-	def test_create_subscription_without_trial_with_correct_period(self):
-		subscription = create_subscription()
-		self.assertEqual(subscription.trial_period_start, None)
-		self.assertEqual(subscription.trial_period_end, None)
-		self.assertEqual(subscription.current_invoice_start, nowdate())
-		self.assertEqual(subscription.current_invoice_end, add_to_date(nowdate(), months=1, days=-1))
-		# No invoice is created
-		self.assertEqual(len(subscription.invoices), 0)
-		self.assertEqual(subscription.status, "Active")
+	def tearDown(self) -> None:
+		frappe.flags.current_date = today()
 
-	def test_create_subscription_trial_with_wrong_dates(self):
-		subscription = create_subscription(
-			trial_period_start=add_days(nowdate(), 30), trial_period_end=nowdate(), do_not_save=True
-		)
-		self.assertRaises(frappe.ValidationError, subscription.save)
-
-	def test_invoice_is_generated_at_end_of_billing_period(self):
-		subscription = create_subscription(start_date="2018-01-01")
-		self.assertEqual(subscription.status, "Active")
-		self.assertEqual(subscription.current_invoice_start, "2018-01-01")
-		self.assertEqual(subscription.current_invoice_end, "2018-01-31")
-
-		subscription.process(posting_date="2018-01-31")
-		self.assertEqual(len(subscription.invoices), 1)
-		self.assertEqual(subscription.current_invoice_start, "2018-02-01")
-		self.assertEqual(subscription.current_invoice_end, "2018-02-28")
-		self.assertEqual(subscription.status, "Unpaid")
+	def test_period_update_with_trial(self):
+		current_date = today()
+		frappe.flags.current_date = today()
 
 		subscription = create_subscription(
 			**{
