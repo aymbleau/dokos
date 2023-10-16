@@ -237,6 +237,12 @@ def update_roles():
 		frappe.db.set_value("Role", role, "desk_access", 0)
 
 
+def update_roles():
+	website_user_roles = ("Customer", "Supplier")
+	for role in website_user_roles:
+		frappe.db.set_value("Role", role, "desk_access", 0)
+
+
 def create_default_role_profiles():
 	for module in ["Accounts", "Stock", "Manufacturing"]:
 		create_role_profile(module)
