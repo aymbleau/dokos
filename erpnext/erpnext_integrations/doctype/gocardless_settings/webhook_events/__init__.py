@@ -1,1 +1,0 @@
-from .gocardless import GoCardlessWebhookHandler

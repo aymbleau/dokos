@@ -20,6 +20,10 @@ from erpnext.accounts.doctype.payment_entry.payment_entry import (
 )
 from erpnext.accounts.party import get_party_account
 from erpnext.accounts.utils import get_account_currency
+from erpnext.e_commerce.shopping_cart.cart import get_shopping_cart_settings
+from erpnext.erpnext_integrations.doctype.integration_references.integration_references import (
+	can_make_immediate_payment,
+)
 from erpnext.utilities import payment_app_import_guard
 
 
@@ -476,12 +480,9 @@ class PaymentRequest(Document):
 
 		return self.get_redirection()
 
-	def create_subscription(self, payment_provider, gateway_controller, data):
-		if payment_provider == "stripe":
-			with payment_app_import_guard():
-				from payments.payment_gateways.stripe_integration import create_stripe_subscription
-
-			return create_stripe_subscription(gateway_controller, data)
+	def set_payment_method_registered(self):
+		"""Called when payment method is registered for off-session payments"""
+		self.process_payment_immediately()
 
 	def get_redirection(self):
 		redirect_to = "no-redirection"
