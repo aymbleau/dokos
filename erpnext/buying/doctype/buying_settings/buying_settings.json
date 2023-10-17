@@ -140,6 +140,13 @@
    "fieldtype": "Column Break"
   },
   {
+    "default": "0",
+    "description": "If enabled, additional ledger entries will be made for discounts in a separate Discount Account",
+    "fieldname": "enable_discount_accounting",
+    "fieldtype": "Check",
+    "label": "Enable Discount Accounting for Buying"
+  },
+  {
    "default": "0",
    "fieldname": "disable_last_purchase_rate",
    "fieldtype": "Check",
