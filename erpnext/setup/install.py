@@ -32,7 +32,7 @@ def after_install():
 	add_standard_navbar_items()
 	add_app_name()
 	setup_log_settings()
-	hide_workspaces()
+	setup_address_and_contact_permissions()
 	update_roles()
 	frappe.db.commit()
 
@@ -229,12 +229,6 @@ def set_venue_settings_defaults():
 			venue_settings.db_set("minute_uom", "Minute")
 	except Exception:
 		frappe.log_error()
-
-
-def update_roles():
-	website_user_roles = ("Customer", "Supplier")
-	for role in website_user_roles:
-		frappe.db.set_value("Role", role, "desk_access", 0)
 
 
 def update_roles():
