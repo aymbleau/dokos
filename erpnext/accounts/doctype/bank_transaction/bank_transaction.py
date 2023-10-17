@@ -11,6 +11,40 @@ from erpnext.controllers.status_updater import StatusUpdater
 
 
 class BankTransaction(StatusUpdater):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.accounts.doctype.bank_transaction_payments.bank_transaction_payments import (
+			BankTransactionPayments,
+		)
+
+		allocated_amount: DF.Currency
+		amended_from: DF.Link | None
+		bank: DF.Link | None
+		bank_account: DF.Link
+		bank_account_head: DF.Link | None
+		category: DF.Link | None
+		company: DF.Link
+		credit: DF.Currency
+		currency: DF.Link
+		date: DF.Date
+		debit: DF.Currency
+		description: DF.SmallText | None
+		naming_series: DF.Literal["ACC-BTN-.YYYY.-"]
+		payment_entries: DF.Table[BankTransactionPayments]
+		reference_number: DF.Data | None
+		status: DF.Literal["", "Pending", "Settled", "Unreconciled", "Reconciled", "Cancelled", "Closed"]
+		total_credit: DF.Currency
+		total_debit: DF.Currency
+		transaction_type: DF.Data | None
+		unallocated_amount: DF.Currency
+	# end: auto-generated types
+
 	def after_insert(self):
 		self.unallocated_amount = flt(self.credit) - flt(self.debit)
 
