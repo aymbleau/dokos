@@ -100,7 +100,6 @@
   "section_break_44",
   "apply_discount_on",
   "base_discount_amount",
-  "additional_discount_account",
   "column_break_46",
   "additional_discount_percentage",
   "discount_amount",
@@ -1446,12 +1445,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "additional_discount_account",
-   "fieldtype": "Link",
-   "label": "Additional Discount Account",
-   "options": "Account"
-  },
-  {
    "collapsible": 1,
    "fieldname": "accounting_details_section",
    "fieldtype": "Section Break",
@@ -1625,11 +1618,11 @@
    "read_only": 1
   },
   {
-    "fieldname": "accounting_journal",
-    "fieldtype": "Link",
-    "label": "Accounting Journal",
-    "options": "Accounting Journal",
-    "read_only": 1
+   "fieldname": "accounting_journal",
+   "fieldtype": "Link",
+   "label": "Accounting Journal",
+   "options": "Accounting Journal",
+   "read_only": 1
   },
   {
    "default": "0",
@@ -1644,7 +1637,7 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-10-16 16:24:51.886231",
+ "modified": "2023-10-16 17:24:51.886231",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
