@@ -278,11 +278,6 @@ class StockLedgerEntry(Document):
 		msg += "<br>" + _("Please cancel related transaction.")
 		frappe.throw(msg)
 
-	def validate_future_posting(self):
-		if date_diff(self.posting_date, getdate()) > 0:
-			msg = _("Posting future stock transactions are not allowed due to Immutable Ledger")
-			frappe.throw(msg, title=_("Future Posting Not Allowed"))
-
 
 def on_doctype_update():
 	frappe.db.add_index(
