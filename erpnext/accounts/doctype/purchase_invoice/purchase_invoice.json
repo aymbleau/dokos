@@ -1625,6 +1625,13 @@
    "read_only": 1
   },
   {
+    "fieldname": "accounting_journal",
+    "fieldtype": "Link",
+    "label": "Accounting Journal",
+    "options": "Accounting Journal",
+    "read_only": 1
+  },
+  {
    "default": "0",
    "fieldname": "use_transaction_date_exchange_rate",
    "fieldtype": "Check",

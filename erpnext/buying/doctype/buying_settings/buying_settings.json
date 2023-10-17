@@ -23,7 +23,6 @@
   "allow_multiple_items",
   "bill_for_rejected_quantity_in_purchase_invoice",
   "disable_last_purchase_rate",
-  "show_pay_button",
   "use_transaction_date_exchange_rate",
   "subcontract",
   "backflush_raw_materials_of_subcontract_based_on",
@@ -138,13 +137,6 @@
   {
    "fieldname": "column_break_12",
    "fieldtype": "Column Break"
-  },
-  {
-    "default": "0",
-    "description": "If enabled, additional ledger entries will be made for discounts in a separate Discount Account",
-    "fieldname": "enable_discount_accounting",
-    "fieldtype": "Check",
-    "label": "Enable Discount Accounting for Buying"
   },
   {
    "default": "0",
