@@ -503,48 +503,46 @@ class POSInvoice(SalesInvoice):
 
 				return pay_req
 
+	def get_new_payment_request(self, mop):
+		payment_gateway_account = frappe.db.get_value(
+			"Payment Gateway Account",
+			{
+				"payment_account": mop.account,
+			},
+			["name"],
+		)
 
-def get_new_payment_request(self, mop):
-	payment_gateway_account = frappe.db.get_value(
-		"Payment Gateway Account",
-		{
-			"payment_account": mop.account,
-		},
-		["name"],
-	)
+		args = {
+			"dt": "POS Invoice",
+			"dn": self.name,
+			"recipient_id": self.contact_mobile,
+			"mode_of_payment": mop.mode_of_payment,
+			"payment_gateway_account": payment_gateway_account,
+			"payment_request_type": "Inward",
+			"party_type": "Customer",
+			"party": self.customer,
+			"return_doc": True,
+		}
+		return make_payment_request(**args)
 
-	args = {
-		"dt": "POS Invoice",
-		"dn": self.name,
-		"recipient_id": self.contact_mobile,
-		"mode_of_payment": mop.mode_of_payment,
-		"payment_gateway_account": payment_gateway_account,
-		"payment_request_type": "Inward",
-		"party_type": "Customer",
-		"party": self.customer,
-		"return_doc": True,
-	}
-	return make_payment_request(**args)
+	def get_existing_payment_request(self, pay):
+		payment_gateway_account = frappe.db.get_value(
+			"Payment Gateway Account",
+			{
+				"payment_account": pay.account,
+			},
+			["name"],
+		)
 
-
-def get_existing_payment_request(self, pay):
-	payment_gateway_account = frappe.db.get_value(
-		"Payment Gateway Account",
-		{
-			"payment_account": pay.account,
-		},
-		["name"],
-	)
-
-	filters = {
-		"reference_doctype": "POS Invoice",
-		"reference_name": self.name,
-		"payment_gateway_account": payment_gateway_account,
-		"email_to": self.contact_mobile,
-	}
-	pr = frappe.db.get_value("Payment Request", filters=filters)
-	if pr:
-		return frappe.get_doc("Payment Request", pr[0][0])
+		filters = {
+			"reference_doctype": "POS Invoice",
+			"reference_name": self.name,
+			"payment_gateway_account": payment_gateway_account,
+			"email_to": self.contact_mobile,
+		}
+		pr = frappe.db.get_value("Payment Request", filters=filters)
+		if pr:
+			return frappe.get_doc("Payment Request", pr[0][0])
 
 
 @frappe.whitelist()
