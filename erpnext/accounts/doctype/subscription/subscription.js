@@ -36,6 +36,15 @@ frappe.ui.form.on('Subscription', {
 				filters: {'is_sales_item': 1}
 			}
 		})
+
+		frm.set_query('tax_template', function () {
+			return {
+				filters: {
+					company: frm.doc.company
+				}
+			};
+		});
+
 	},
 	refresh: function(frm) {
 		frm.page.clear_actions_menu();
@@ -56,24 +65,43 @@ frappe.ui.form.on('Subscription', {
 						() => frm.events.abort_cancel_this_subscription(frm)
 					);
 				}
-			};
-		});
+				frm.add_custom_button(
+					__('Fetch Subscription Updates'),
+					() => frm.events.get_subscription_updates(frm)
+				);
 
-		frm.set_query('sales_tax_template', function () {
-			return {
-				filters: {
-					company: frm.doc.company
-				}
-			};
-		});
+			}
+			else if(frm.doc.status === 'Cancelled'){
+				frm.page.add_action_item(
+					__('Restart Subscription'),
+					() => frm.events.renew_this_subscription(frm)
+				);
+			}
 
-		frm.set_query('sales_tax_template', function () {
-			return {
-				filters: {
-					company: frm.doc.company
-				}
-			};
-		});
+			frappe.xcall("erpnext.accounts.doctype.subscription.subscription.subscription_headline", {
+				'name': frm.doc.name
+			})
+			.then(r => {
+				frm.dashboard.clear_headline();
+				frm.dashboard.set_headline_alert(r);
+			})
+		}
+		frm.set_value("company", frappe.defaults.get_user_default("Company"));
+		frm.trigger("show_stripe_section");
+
+		if (frm.is_new() && !frm.doc.print_format) {
+			frappe.model.with_doctype("Sales Invoice", function() {
+				frm.set_value("print_format", frappe.get_meta("Sales Invoice").default_print_format)
+			});
+		}
+
+		frappe.db.get_list("Subscription Plan", {
+			filters: {"disabled": 0},
+		}).then((sub_plans) => {
+			if (!sub_plans.length) {
+				frm.toggle_display("select_subscription_plan", 0);
+			}
+		})
 	},
 
 	customer: function(frm) {
