@@ -271,7 +271,6 @@ execute:frappe.delete_doc_if_exists("Report", "Cadrage TVA base par taux")
 execute:frappe.db.set_value('Website Settings', 'Website Settings', 'app_name', 'Dokos')
 erpnext.patches.dokos.v3_0.merge_straight_line_depreciation_methods
 erpnext.patches.dokos.v3_0.delete_woocommerce_related_doctypes
-erpnext.patches.dokos.v3_0.migrate_ecommerce_settings
 execute:frappe.delete_doc_if_exists("Report", "Eway Bill")
 erpnext.patches.dokos.v3_0.set_all_leads_as_draft
 erpnext.patches.dokos.v3_0.update_remarks
