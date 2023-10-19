@@ -36,6 +36,15 @@ frappe.ui.form.on('Subscription', {
 				filters: {'is_sales_item': 1}
 			}
 		})
+
+		frm.set_query('tax_template', function () {
+			return {
+				filters: {
+					company: frm.doc.company
+				}
+			};
+		});
+
 	},
 	refresh: function(frm) {
 		frm.page.clear_actions_menu();
