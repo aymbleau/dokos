@@ -8,6 +8,30 @@ from frappe.model.document import Document
 
 
 class ModeofPayment(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.accounts.doctype.mode_of_payment_account.mode_of_payment_account import (
+			ModeofPaymentAccount,
+		)
+
+		accounts: DF.Table[ModeofPaymentAccount]
+		cost_center: DF.Link | None
+		enabled: DF.Check
+		fee_account: DF.Link | None
+		icon: DF.Literal["Credit Card", "Wire Transfer", "Bank Draft", "Cash", "Cheque", "Other"]
+		mode_of_payment: DF.Data
+		payment_gateway: DF.Link | None
+		portal_description: DF.MarkdownEditor | None
+		tax_account: DF.Link | None
+		type: DF.Literal["Cash", "Bank"]
+	# end: auto-generated types
+
 	def validate(self):
 		self.validate_accounts()
 		self.validate_repeating_companies()
