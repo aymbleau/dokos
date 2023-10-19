@@ -1150,7 +1150,7 @@ def get_account_balances(accounts, company):
 	return accounts
 
 
-def create_payment_gateway_account(gateway):
+def create_payment_gateway_account(gateway, payment_channel="Email"):
 	from erpnext.setup.setup_wizard.operations.install_fixtures import create_bank_account
 
 	company = frappe.get_cached_value("Global Defaults", "Global Defaults", "default_company")
@@ -1199,6 +1199,7 @@ def create_payment_gateway_account(gateway):
 				"payment_gateway": gateway,
 				"payment_account": bank_account.name,
 				"currency": bank_account.account_currency,
+				"payment_channel": payment_channel,
 			}
 		).insert(ignore_permissions=True, ignore_if_duplicate=True)
 
