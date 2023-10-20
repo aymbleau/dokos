@@ -461,7 +461,7 @@ def create_merge_logs(invoice_by_customer, closing_entry=None):
 			closing_entry.set_status(update=True, status="Failed")
 			if type(error_message) == list:
 				error_message = frappe.json.dumps(error_message)
-			closing_entry.db_set("error_message", error_message)
+			closing_entry.db_set("error_message", str(error_message))
 		raise
 
 	finally:
