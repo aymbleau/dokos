@@ -110,12 +110,13 @@
   "dimension_col_break",
   "cost_center",
   "section_break_82",
-  "page_break"
+  "page_break",
+  "rejected_qty"
  ],
  "fields": [
   {
    "bold": 1,
-   "columns": 3,
+   "columns": 4,
    "fieldname": "item_code",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -184,7 +185,7 @@
   },
   {
    "bold": 1,
-   "columns": 2,
+   "columns": 1,
    "fieldname": "qty",
    "fieldtype": "Float",
    "in_list_view": 1,
@@ -212,8 +213,10 @@
    "fieldtype": "Column Break"
   },
   {
+   "columns": 1,
    "fieldname": "uom",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "UOM",
    "options": "UOM",
    "print_hide": 1,
@@ -280,7 +283,7 @@
   },
   {
    "bold": 1,
-   "columns": 3,
+   "columns": 2,
    "fieldname": "rate",
    "fieldtype": "Currency",
    "in_list_view": 1,
@@ -589,9 +592,9 @@
    "fieldname": "item_group",
    "fieldtype": "Link",
    "label": "Item Group",
+   "options": "Item Group",
    "print_hide": 1,
-   "read_only": 1,
-   "options": "Item Group"
+   "read_only": 1
   },
   {
    "description": "Tax detail table fetched from item master as a string and stored in this field.\nUsed for Taxes and Charges",
@@ -916,7 +919,7 @@
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-10-04 21:01:01.824892",
+ "modified": "2023-10-20 15:05:17.101869",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice Item",
