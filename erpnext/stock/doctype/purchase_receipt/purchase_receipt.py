@@ -831,8 +831,6 @@ class PurchaseReceipt(BuyingController):
 		for pr in set(updated_pr):
 			pr_doc = self if (pr == self.name) else frappe.get_doc("Purchase Receipt", pr)
 
-			update_billing_percentage(pr_doc, update_modified=update_modified)
-
 
 def update_billed_amount_based_on_po(po_details, update_modified=True, pr_doc=None):
 	po_billed_amt_details = get_billed_amount_against_po(po_details)
