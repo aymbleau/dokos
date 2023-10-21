@@ -164,7 +164,7 @@ class TestItem(FrappeTestCase):
 			{
 				"item_code": "_Test Item With Item Tax Template",
 				"tax_category": "_Test Tax Category 2",
-				"item_tax_template": None,
+				"item_tax_template": "",
 			},
 			{
 				"item_code": "_Test Item Inherit Group Item Tax Template 1",
@@ -179,7 +179,7 @@ class TestItem(FrappeTestCase):
 			{
 				"item_code": "_Test Item Inherit Group Item Tax Template 1",
 				"tax_category": "_Test Tax Category 2",
-				"item_tax_template": None,
+				"item_tax_template": "",
 			},
 			{
 				"item_code": "_Test Item Inherit Group Item Tax Template 2",
@@ -194,7 +194,7 @@ class TestItem(FrappeTestCase):
 			{
 				"item_code": "_Test Item Inherit Group Item Tax Template 2",
 				"tax_category": "_Test Tax Category 2",
-				"item_tax_template": None,
+				"item_tax_template": "",
 			},
 			{
 				"item_code": "_Test Item Override Group Item Tax Template",
@@ -209,29 +209,21 @@ class TestItem(FrappeTestCase):
 			{
 				"item_code": "_Test Item Override Group Item Tax Template",
 				"tax_category": "_Test Tax Category 2",
-				"item_tax_template": None,
+				"item_tax_template": "",
 			},
 		]
 
 		expected_item_tax_map = {
-			None: [],
-			"_Test Account Excise Duty @ 10 - _TC": [
-				{"account": "_Test Account Excise Duty - _TC", "rate": 10.0, "description": None}
-			],
-			"_Test Account Excise Duty @ 12 - _TC": [
-				{"account": "_Test Account Excise Duty - _TC", "rate": 12.0, "description": None}
-			],
-			"_Test Account Excise Duty @ 15 - _TC": [
-				{"account": "_Test Account Excise Duty - _TC", "rate": 15.0, "description": None}
-			],
-			"_Test Account Excise Duty @ 20 - _TC": [
-				{"account": "_Test Account Excise Duty - _TC", "rate": 20.0, "description": None}
-			],
-			"_Test Item Tax Template 1 - _TC": [
-				{"account": "_Test Account Excise Duty - _TC", "rate": 5.0, "description": None},
-				{"account": "_Test Account Education Cess - _TC", "rate": 10.0, "description": None},
-				{"account": "_Test Account S&H Education Cess - _TC", "rate": 15.0, "description": None},
-			],
+			"": {},
+			"_Test Account Excise Duty @ 10 - _TC": {"_Test Account Excise Duty - _TC": 10},
+			"_Test Account Excise Duty @ 12 - _TC": {"_Test Account Excise Duty - _TC": 12},
+			"_Test Account Excise Duty @ 15 - _TC": {"_Test Account Excise Duty - _TC": 15},
+			"_Test Account Excise Duty @ 20 - _TC": {"_Test Account Excise Duty - _TC": 20},
+			"_Test Item Tax Template 1 - _TC": {
+				"_Test Account Excise Duty - _TC": 5,
+				"_Test Account Education Cess - _TC": 10,
+				"_Test Account S&H Education Cess - _TC": 15,
+			},
 		}
 
 		for data in expected_item_tax_template:
