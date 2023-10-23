@@ -16,8 +16,8 @@ frappe.listview_settings['Delivery Note'] = {
 	},
 	onload: function (doclist) {
 		const action = () => {
-			const selected_docs = listview.get_checked_items();
-			const docnames = listview.get_checked_items(true);
+			const selected_docs = doclist.get_checked_items();
+			const docnames = doclist.get_checked_items(true);
 
 			if (selected_docs.length > 0) {
 				for (let doc of selected_docs) {

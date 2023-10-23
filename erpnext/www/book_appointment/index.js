@@ -237,7 +237,7 @@ async function submit() {
 				window.location.href = redirect_url;},5000)
 		},
 		error: (err)=>{
-			frappe.show_alert(_("Something went wrong please try again"));
+			frappe.show_alert(__("Something went wrong please try again"));
 			button.disabled = false;
 		}
 	});

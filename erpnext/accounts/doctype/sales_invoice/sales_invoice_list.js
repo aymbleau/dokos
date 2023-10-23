@@ -28,7 +28,7 @@ frappe.listview_settings['Sales Invoice'] = {
 			listview.page.add_actions_menu_item(
 				__("Accounting Journal Adjustment"),
 				() => {
-					const docnames = list_view.get_checked_items(true);
+					const docnames = listview.get_checked_items(true);
 					new erpnext.journalAdjustment({doctype: listview.doctype, docnames: docnames})
 				},
 				true

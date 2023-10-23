@@ -79,6 +79,7 @@ frappe.ui.form.on('Delivery Trip', {
 		}, () => {
 			frm.reload_doc();
 		});
+	},
 
 	driver: function (frm) {
 		if (frm.doc.driver) {
@@ -203,7 +204,7 @@ frappe.ui.form.on('Delivery Stop', {
 					frm.set_value("driver_email", data.message.email);
 				}
 			});
-		};
+		}
 	},
 
 	contact: function (frm, cdt, cdn) {

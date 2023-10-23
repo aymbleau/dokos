@@ -38,7 +38,6 @@ frappe.query_reports["Purchase Order Analysis"] = {
 		},
 		{
 			"fieldname": "name",
-			"fieldname": "purchase_order",
 			"label": __("Purchase Order"),
 			"fieldtype": "Link",
 			"width": "80",
