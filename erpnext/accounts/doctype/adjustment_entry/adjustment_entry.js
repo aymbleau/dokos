@@ -32,7 +32,7 @@ frappe.ui.form.on('Adjustment Entry', {
 			frm.refresh_field("details");
 
 			frm.set_value("total_debit", r.message.total_debit);
-			frm.refresh_field("total_debit");;
+			frm.refresh_field("total_debit");
 			frm.set_value("total_credit", r.message.total_credit);
 			frm.refresh_field("total_credit");
 			frm.set_value("total_posting_amount", r.message.total_posting_amount);

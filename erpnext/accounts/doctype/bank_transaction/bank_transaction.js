@@ -1,3 +1,4 @@
+
 // Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and contributors
 // For license information, please see license.txt
 
@@ -113,8 +114,8 @@ frappe.ui.form.on('Bank Transaction Payments', {
 							r&&r.party_name&&frappe.model.set_value(cdt, cdn, "party", r.party_name);
 							r&&r.posting_date&&frappe.model.set_value(cdt, cdn, "date", r.posting_date);
 						});
-						break;
 					}
+					break;
 				case "Journal Entry":
 					if (frm.doc.bank_account_head) {
 						frappe.db.get_value("Journal Entry Account", {parent: row.payment_entry, account: frm.doc.bank_account_head}, "debit_in_account_currency", (value) => {

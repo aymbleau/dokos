@@ -247,7 +247,7 @@ def make_project(args):
 	)
 
 	if args.project_template_name:
-		template = make_project_template(args.project_template_name)
+		template = make_project_template(args.project_template_name, [])
 		project.project_template = template.name
 
 	project.insert()

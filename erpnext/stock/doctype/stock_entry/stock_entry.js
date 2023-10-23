@@ -1082,7 +1082,7 @@ erpnext.stock.StockEntry = class StockEntry extends erpnext.stock.StockControlle
 	items_on_form_rendered(doc, grid_row) {
 		if (doc.purpose !== 'Material Receipt') {
 			erpnext.setup_serial_or_batch_no();
-		};
+		}
 	}
 
 	toggle_related_fields(doc) {

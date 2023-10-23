@@ -145,4 +145,4 @@ export default class ResourceGrid {
 			return ``;
 		}
 	}
-};
+}

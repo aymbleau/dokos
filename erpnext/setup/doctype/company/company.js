@@ -60,7 +60,7 @@ frappe.ui.form.on("Company", {
 		var bool = frm.doc.parent_company ? true : false;
 		frm.set_value('create_chart_of_accounts_based_on', bool ? "Existing Company" : "");
 		frm.set_value('existing_company', bool ? frm.doc.parent_company : "");
-		disbale_coa_fields(frm, bool);
+		disable_coa_fields(frm, bool);
 	},
 
 	date_of_commencement: function(frm) {
