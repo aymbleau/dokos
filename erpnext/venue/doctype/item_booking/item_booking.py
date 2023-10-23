@@ -131,7 +131,10 @@ class ExceptionBookingOverlap(BookingException):
 class ExceptionTooManyBookings(ExceptionBookingOverlap):
 	@classmethod
 	def throw_website(cls, doc: "ItemBooking", overlaps: list):
-		cls.throw_desk(doc, overlaps)
+		frappe.throw(
+			_("The maximum number of simultaneous bookings allowed for this item has been reached."),
+			exc=cls,
+		)
 
 	@classmethod
 	def throw_desk(cls, doc: "ItemBooking", overlaps: list):
@@ -392,6 +395,16 @@ class ItemBooking(Document):
 
 	def on_update(self):
 		self.synchronize_child_bookings()
+
+		if self.status == "Cancelled":
+			for bcu in frappe.get_all(
+				"Booking Credit Usage",
+				filters={"item_booking": self.name},
+				pluck="name",
+			):
+				bcu_doc = frappe.get_doc("Booking Credit Usage", bcu)
+				bcu_doc.flags.ignore_permissions = True
+				bcu_doc.cancel()
 
 	def synchronize_child_bookings(self):
 		def update_child(item, childname=None):
