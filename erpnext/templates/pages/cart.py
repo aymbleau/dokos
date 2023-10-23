@@ -18,3 +18,15 @@ def get_context(context):
 @frappe.whitelist(allow_guest=True)
 def get_availabilities_for_cart(item, start, end, uom=None):
 	return get_availabilities(item, start, end, uom)
+
+	quotation = get_cart_quotation()
+
+	booked_items = [item.item_booking for item in quotation.get("doc", {}).get("items")]
+	availabilities = get_availabilities(item, start, end, uom)
+
+	output = []
+	for availability in availabilities:
+		# if not availability.get("number") or availability.get("id") in booked_items:
+		output.append(availability)
+
+	return output
