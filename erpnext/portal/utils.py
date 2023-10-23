@@ -157,8 +157,8 @@ def update_role_for_users(doctype, docname, role_profile):
 
 		if not role_profile:
 			user_doc.add_default_roles()
-		else:
-			user_doc.save()
+
+		user_doc.save()
 
 
 def update_contact_user_roles(doc, method=None):
