@@ -33,7 +33,6 @@ from frappe.utils import (
 )
 from frappe.utils.user import is_system_user, is_website_user
 from googleapiclient.errors import HttpError
-from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
 
 from erpnext.accounts.party import get_party_account_currency
 from erpnext.setup.utils import get_exchange_rate
@@ -639,44 +638,6 @@ def remove_booked_slot(name):
 	except frappe.TimestampMismatchError:
 		frappe.get_doc("Item Booking", name).reload()
 		remove_booked_slot(name)
-
-
-@frappe.whitelist(allow_guest=True)
-def get_available_item(item, start, end):
-	alternative_items = frappe.get_all(
-		"Item",
-		filters={"show_in_website": 1, "enable_item_booking": 1, "item_code": ["!=", item]},
-		fields=[
-			"name",
-			"item_name",
-			"route",
-			"website_image",
-			"image",
-			"description",
-			"website_content",
-		],
-	)
-
-	available_items = []
-	for alternative_item in alternative_items:
-		availabilities = get_availabilities(alternative_item.name, start, end) or []
-		if len(availabilities):
-			available_items.append(alternative_item)
-
-	result = []
-	for available_item in available_items:
-		product_info = get_product_info_for_website(available_item.name)
-		if (
-			product_info.product_info
-			and product_info.product_info.get("price")
-			and (
-				product_info.cart_settings.get("allow_items_not_in_stock")
-				or product_info.product_info.get("in_stock")
-			)
-		):
-			result.append(available_item)
-
-	return result
 
 
 # TODO: refactor with a class and add an option to get monthly availabilities
