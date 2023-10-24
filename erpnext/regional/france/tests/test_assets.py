@@ -2,7 +2,11 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import cstr, flt
 
-from erpnext.assets.doctype.asset.test_asset import create_asset
+from erpnext.assets.doctype.asset.test_asset import (
+	create_asset,
+	create_asset_category,
+	create_fixed_asset_item,
+)
 from erpnext.assets.doctype.asset_depreciation_schedule.asset_depreciation_schedule import (
 	get_depr_schedule,
 )
@@ -16,10 +20,17 @@ class TestAssetForFrance(FrappeTestCase):
 		create_company(**dict(company_name=company, country="France", currency="EUR"))
 		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
 		set_depreciation_settings_in_company(company)
+
+		if not frappe.db.exists("Asset Category", "Computers"):
+			create_asset_category()
+		if not frappe.db.exists("Item", "Macbook Pro"):
+			create_fixed_asset_item()
+
 		make_purchase_receipt(
 			item_code="Macbook Pro",
 			qty=1,
 			rate=100000.0,
+			currency="EUR",
 			location="Test Location",
 			company=company,
 			warehouse="Finished Goods - _FC",
