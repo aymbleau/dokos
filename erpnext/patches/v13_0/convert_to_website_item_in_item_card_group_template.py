@@ -2,8 +2,7 @@ import json
 from typing import List, Union
 
 import frappe
-
-from erpnext.e_commerce.doctype.website_item.website_item import make_website_item
+from webshop.webshop.doctype.website_item.website_item import make_website_item
 
 
 def execute():
@@ -11,7 +10,7 @@ def execute():
 	Convert all Item links to Website Item link values in
 	exisitng 'Item Card Group' Web Page Block data.
 	"""
-	frappe.reload_doc("e_commerce", "web_template", "item_card_group")
+	frappe.reload_doc("webshop", "web_template", "item_card_group")
 
 	blocks = frappe.db.get_all(
 		"Web Page Block",

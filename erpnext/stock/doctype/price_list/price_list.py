@@ -40,13 +40,11 @@ class PriceList(Document):
 
 	def check_impact_on_shopping_cart(self):
 		"Check if Price List currency change impacts E Commerce Cart."
-		from erpnext.e_commerce.doctype.e_commerce_settings.e_commerce_settings import (
-			validate_cart_settings,
-		)
+		from webshop.webshop.doctype.webshop_settings.webshop_settings import validate_cart_settings
 
 		doc_before_save = self.get_doc_before_save()
 		currency_changed = self.currency != doc_before_save.currency
-		affects_cart = self.name == frappe.db.get_single_value("E Commerce Settings", "price_list")
+		affects_cart = self.name == frappe.db.get_single_value("Webshop Settings", "price_list")
 
 		if currency_changed and affects_cart:
 			validate_cart_settings()

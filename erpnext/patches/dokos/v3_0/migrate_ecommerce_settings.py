@@ -2,7 +2,7 @@ import frappe
 
 
 def execute():
-	if frappe.db.has_table("E Commerce Settings"):
+	if frappe.db.has_table("Webshop Settings"):
 		return
 
 	frappe.reload_doc("e-commerce", "doctype", "e commerce settings")
@@ -28,7 +28,7 @@ def execute():
 		}
 	)
 
-	ecommerce = frappe.get_single("E Commerce Settings")
+	ecommerce = frappe.get_single("Webshop Settings")
 
 	ecommerce.update(
 		{

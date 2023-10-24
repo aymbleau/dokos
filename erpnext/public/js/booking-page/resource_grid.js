@@ -1,7 +1,7 @@
 export default class ResourceGrid {
 	/* Options:
 		- items: Items
-		- settings: E Commerce Settings
+		- settings: Webshop Settings
 		- products_section: Products Wrapper
 	*/
 	constructor(options) {

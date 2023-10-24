@@ -19,7 +19,7 @@ from erpnext.venue.doctype.venue_settings.setup_custom_fields import (
 class VenueSettings(Document):
 	# Support for multiple companies/venues with distinct items
 	def onload(self):
-		# see: e_commerce_settings.py
+		# see: webshop_settings.py
 		self.get("__onload").quotation_series = frappe.get_meta("Quotation").get_options("naming_series")
 
 	## Hooks
@@ -251,7 +251,7 @@ def update_website_context(context):
 
 		excluded_routes = set()
 		for res in query.run(as_dict=True):
-			# assert res["route"], "Expected `route` to be non-empty, in results of query in e_commerce.shopping_cart.utils.update_website_context"
+			# assert res["route"], "Expected `route` to be non-empty, in results of query in webshop.shopping_cart.utils.update_website_context"
 			if not res["allowed"] and res["route"]:  # note: avoid to exclude "/" by mistake
 				route = res["route"]
 				if not route.startswith("/"):
@@ -269,9 +269,9 @@ def update_website_context(context):
 		context["top_bar_items"] = fixed_top_bar_items
 
 
-def override_e_commerce_settings(e_commerce_settings):
+def override_webshop_settings(webshop_settings):
 	"""
-	Hook that returns a new E Commerce Settings-like object with overrides for
+	Hook that returns a new Webshop Settings-like object with overrides for
 	the current company (stored in cookies) when the multicompany feature is enabled.
 	"""
 	return get_shopping_cart_overrides()  # NOTE: might return None, which means no override
@@ -302,7 +302,7 @@ from functools import lru_cache
 def _get_shopping_cart_overrides_cached(company):
 	assert company, "invalid arguments: do not use this function directly"
 	venue_settings = frappe.get_single("Venue Settings")
-	cart_settings = frappe.get_single("E Commerce Settings")
+	cart_settings = frappe.get_single("Webshop Settings")
 
 	# Find the overrides for the company
 	overrides = None
@@ -319,7 +319,7 @@ def _get_shopping_cart_overrides_cached(company):
 	# Fetch the names of the fields to override
 	# fields = {"company", "price_list", "default_customer_group", "quotation_series"}
 	fields: set[str] = {df.fieldname for df in frappe.get_meta("Venue Cart Settings").fields}
-	# NOTE: Could also do an intersection with the fields of the E Commerce Settings
+	# NOTE: Could also do an intersection with the fields of the Webshop Settings
 
 	# Remove the _label field as should only be used to display the choice of company
 	fields.difference_update({"_label"})

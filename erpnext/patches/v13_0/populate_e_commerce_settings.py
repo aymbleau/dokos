@@ -3,8 +3,8 @@ from frappe.utils import cint
 
 
 def execute():
-	frappe.reload_doc("e_commerce", "doctype", "custom_cart_block")
-	frappe.reload_doc("e_commerce", "doctype", "e_commerce_settings")
+	frappe.reload_doc("webshop", "doctype", "custom_cart_block")
+	frappe.reload_doc("webshop", "doctype", "webshop_settings")
 	frappe.reload_doc("portal", "doctype", "website_filter_field")
 	frappe.reload_doc("portal", "doctype", "website_attribute")
 
@@ -35,9 +35,9 @@ def execute():
 		"save_quotations_as_draft",
 	]
 
-	settings = frappe.get_doc("E Commerce Settings")
+	settings = frappe.get_doc("Webshop Settings")
 
-	def map_into_e_commerce_settings(doctype, fields):
+	def map_into_webshop_settings(doctype, fields):
 		singles = frappe.qb.DocType("Singles")
 		query = (
 			frappe.qb.from_(singles)
@@ -55,15 +55,15 @@ def execute():
 
 		settings.save()
 
-	# shift data to E Commerce Settings
-	map_into_e_commerce_settings("Products Settings", products_settings_fields)
-	map_into_e_commerce_settings("E Commerce Settings", shopping_cart_settings_fields)
+	# shift data to Webshop Settings
+	map_into_webshop_settings("Products Settings", products_settings_fields)
+	map_into_webshop_settings("Webshop Settings", shopping_cart_settings_fields)
 
-	# move filters and attributes tables to E Commerce Settings from Products Settings
+	# move filters and attributes tables to Webshop Settings from Products Settings
 	for doctype in ("Website Filter Field", "Website Attribute"):
 		frappe.db.set_value(
 			doctype,
 			{"parent": "Products Settings"},
-			{"parenttype": "E Commerce Settings", "parent": "E Commerce Settings"},
+			{"parenttype": "Webshop Settings", "parent": "Webshop Settings"},
 			update_modified=False,
 		)

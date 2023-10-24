@@ -86,7 +86,7 @@ def qty_from_all_warehouses(batch_info):
 
 
 def get_price(item_code, price_list, customer_group, company, qty=1, uom=None):
-	from erpnext.e_commerce.shopping_cart.cart import get_party
+	from webshop.webshop.shopping_cart.cart import get_party
 
 	template_item_code, stock_uom = frappe.db.get_value(
 		"Item", item_code, ["variant_of", "stock_uom"]

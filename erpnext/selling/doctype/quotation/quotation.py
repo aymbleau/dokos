@@ -5,9 +5,9 @@ import frappe
 from frappe import _
 from frappe.model.mapper import get_mapped_doc
 from frappe.utils import flt, getdate, nowdate
+from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
 
 from erpnext.controllers.selling_controller import SellingController
-from erpnext.e_commerce.shopping_cart.cart import get_shopping_cart_settings
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 

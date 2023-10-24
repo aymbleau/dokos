@@ -2,14 +2,14 @@ from contextlib import contextmanager
 
 import frappe
 from frappe.tests.utils import FrappeTestCase, change_settings
-
-from erpnext.e_commerce.doctype.website_item.website_item import make_website_item
-from erpnext.e_commerce.shopping_cart.cart import (
+from webshop.webshop.doctype.website_item.website_item import make_website_item
+from webshop.webshop.shopping_cart.cart import (
 	_get_cart_quotation,
 	get_debtors_account,
 	get_shopping_cart_settings,
 	update_cart,
 )
+
 from erpnext.venue.doctype.venue_settings.venue_settings import (
 	MULTICOMPANY_COOKIE_NAME,
 	MULTICOMPANY_FLAG_NAME,
@@ -82,8 +82,8 @@ class BaseTestVenueCartSettings(FrappeTestCase):
 		super().setUpClass()  # note: call super first for rollback to work
 		frappe.set_user("Administrator")
 
-		e_commerce_settings = frappe.get_single("E Commerce Settings")
-		e_commerce_settings.update(
+		webshop_settings = frappe.get_single("Webshop Settings")
+		webshop_settings.update(
 			{
 				"enabled": 1,
 				"company": DEFAULT_COMPANY,
@@ -93,7 +93,7 @@ class BaseTestVenueCartSettings(FrappeTestCase):
 				"no_payment_gateway": 1,
 			}
 		)
-		e_commerce_settings.save()
+		webshop_settings.save()
 
 		venue = frappe.get_single("Venue Settings")
 		venue.enable_multi_companies = True
@@ -302,7 +302,7 @@ class TestMulticompanyShoppingCartQuotation(BaseTestVenueCartSettings):
 		self.assertEqual(quotation.selling_price_list, DEFAULT_PRICE_LIST)  # tested elsewhere
 		self.assertQuotationItems(quotation, {self.item_all_companies: 1, self.item1: 1, self.item2: 1})
 
-	@change_settings("E Commerce Settings", {"company": ALT_COMPANY_1})
+	@change_settings("Webshop Settings", {"company": ALT_COMPANY_1})
 	@with_cookies({MULTICOMPANY_COOKIE_NAME: ALT_COMPANY_2})
 	@with_user(TEST_USER)
 	def test_cart_exclude_unavailable_items_from_cart_even_if_it_means_making_it_empty(self):
@@ -330,7 +330,7 @@ class TestMulticompanyShoppingCartQuotation(BaseTestVenueCartSettings):
 		else:
 			self.fail("Failed to retrieve the company from cookies.")
 
-	@change_settings("E Commerce Settings", {"company": ALT_COMPANY_2})
+	@change_settings("Webshop Settings", {"company": ALT_COMPANY_2})
 	@with_cookies({MULTICOMPANY_COOKIE_NAME: ALT_COMPANY_1})
 	@with_user(TEST_USER)
 	def test_cart_company_must_be_the_same_as_cookie(self):

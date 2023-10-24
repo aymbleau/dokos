@@ -151,9 +151,7 @@ class EventRegistration(Document):
 
 	def set_company_from_cart_settings(self):
 		if self.meta.has_field("company"):
-			from erpnext.e_commerce.doctype.e_commerce_settings.e_commerce_settings import (
-				get_shopping_cart_settings,
-			)
+			from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 
 			self.company = get_shopping_cart_settings().company
 
@@ -326,10 +324,8 @@ class EventRegistration(Document):
 			# Get company from Registration, useful for multi-company mode
 			company = self.get("company", None)
 		if not company:
-			# Else, get it from E Commerce Settings as a last resort
-			from erpnext.e_commerce.doctype.e_commerce_settings.e_commerce_settings import (
-				get_shopping_cart_settings,
-			)
+			# Else, get it from Webshop Settings as a last resort
+			from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
 
 			company = get_shopping_cart_settings().company
 

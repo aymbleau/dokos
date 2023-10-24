@@ -5,11 +5,9 @@ from collections import defaultdict
 import frappe
 from frappe import _
 from frappe.utils import add_days, getdate, now_datetime
+from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
+from webshop.webshop.product_data_engine.query import ProductQuery
 
-from erpnext.e_commerce.doctype.e_commerce_settings.e_commerce_settings import (
-	get_shopping_cart_settings,
-)
-from erpnext.e_commerce.product_data_engine.query import ProductQuery
 from erpnext.venue.doctype.item_booking.item_booking import get_availabilities
 
 

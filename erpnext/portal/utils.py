@@ -1,7 +1,6 @@
 import frappe
 from frappe.utils.nestedset import get_root_of
-
-from erpnext.e_commerce.shopping_cart.cart import get_debtors_account, get_shopping_cart_settings
+from webshop.webshop.shopping_cart.cart import get_debtors_account, get_shopping_cart_settings
 
 
 def set_default_role(doc, method):
@@ -105,11 +104,13 @@ def create_party_contact(doctype, fullname, user, party_name):
 	else:
 		contact = frappe.new_doc("Contact")
 		first_name, last_name = frappe.db.get_value("User", user, ["first_name", "last_name"])
-		contact.update({
-			"first_name": first_name,
-			"last_name": last_name,
-			"email_id": user,
-		})
+		contact.update(
+			{
+				"first_name": first_name,
+				"last_name": last_name,
+				"email_id": user,
+			}
+		)
 		contact.append("links", dict(link_doctype=doctype, link_name=party_name))
 		contact.append("email_ids", dict(email_id=user, is_primary=True))
 		contact.flags.ignore_mandatory = True

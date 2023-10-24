@@ -10,6 +10,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt, get_url, nowdate
 from frappe.utils.background_jobs import enqueue
+from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
 
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
@@ -20,7 +21,6 @@ from erpnext.accounts.doctype.payment_entry.payment_entry import (
 )
 from erpnext.accounts.party import get_party_account
 from erpnext.accounts.utils import get_account_currency
-from erpnext.e_commerce.shopping_cart.cart import get_shopping_cart_settings
 from erpnext.erpnext_integrations.doctype.integration_references.integration_references import (
 	can_make_immediate_payment,
 )

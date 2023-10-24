@@ -10,10 +10,9 @@ from frappe.utils import cint
 from frappe.utils.nestedset import NestedSet
 from frappe.website.utils import clear_cache
 from frappe.website.website_generator import WebsiteGenerator
-
-from erpnext.e_commerce.doctype.e_commerce_settings.e_commerce_settings import ECommerceSettings
-from erpnext.e_commerce.product_data_engine.filters import ProductFiltersBuilder
-from erpnext.e_commerce.shopping_cart.cart import get_shopping_cart_settings
+from webshop.webshop.doctype.webshop_settings.webshop_settings import ECommerceSettings
+from webshop.webshop.product_data_engine.filters import ProductFiltersBuilder
+from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
 
 
 class ItemGroup(NestedSet, WebsiteGenerator):
@@ -160,7 +159,7 @@ def get_item_for_list_in_html(context):
 
 
 def get_parent_item_groups(item_group_name, from_item=False):
-	settings = frappe.get_cached_doc("E Commerce Settings")
+	settings = frappe.get_cached_doc("Webshop Settings")
 
 	if settings.enable_field_filters:
 		base_nav_page = {"name": _("Shop by Category"), "route": "/shop-by-category"}

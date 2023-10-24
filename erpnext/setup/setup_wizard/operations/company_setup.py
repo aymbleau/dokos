@@ -38,7 +38,7 @@ def enable_shopping_cart(args):  # nosemgrep
 	# Needs price_lists
 	frappe.get_doc(
 		{
-			"doctype": "E Commerce Settings",
+			"doctype": "Webshop Settings",
 			"enabled": 1,
 			"company": args.get("company_name"),
 			"price_list": frappe.db.get_value("Price List", {"selling": 1}),

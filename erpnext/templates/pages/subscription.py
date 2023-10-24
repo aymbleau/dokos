@@ -4,8 +4,7 @@
 import frappe
 from frappe import _
 from frappe.utils import cint, get_url
-
-from erpnext.e_commerce.shopping_cart.cart import get_shopping_cart_settings
+from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
 
 
 def get_context(context):

@@ -582,7 +582,7 @@ def create_bank_account(args):
 
 
 def update_shopping_cart_settings(args):  # nosemgrep
-	shopping_cart = frappe.get_doc("E Commerce Settings")
+	shopping_cart = frappe.get_doc("Webshop Settings")
 	shopping_cart.update(
 		{
 			"enabled": 1,
