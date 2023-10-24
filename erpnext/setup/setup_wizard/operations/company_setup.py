@@ -34,20 +34,6 @@ def create_fiscal_year_and_company(args):
 		).insert()
 
 
-def enable_shopping_cart(args):  # nosemgrep
-	# Needs price_lists
-	frappe.get_doc(
-		{
-			"doctype": "Webshop Settings",
-			"enabled": 1,
-			"company": args.get("company_name"),
-			"price_list": frappe.db.get_value("Price List", {"selling": 1}),
-			"default_customer_group": _("Individual"),
-			"quotation_series": "QTN-",
-		}
-	).insert()
-
-
 def create_bank_and_bank_account(company_name, bank_account_name, account):
 	bank = frappe.get_doc({"doctype": "Bank", "bank_name": bank_account_name})
 

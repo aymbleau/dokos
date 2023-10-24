@@ -113,7 +113,7 @@ gcalendar_integrations = {
 }
 
 
-website_generators = ["Item Group", "Website Item", "BOM", "Sales Partner"]
+website_generators = ["BOM", "Sales Partner"]
 
 website_context = {
 	"favicon": "/assets/erpnext/images/favicon.ico",
