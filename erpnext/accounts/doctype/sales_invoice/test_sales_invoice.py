@@ -551,8 +551,8 @@ class TestSalesInvoice(FrappeTestCase):
 				"taxes",
 				{
 					"charge_type": "On Net Total",
-					"account_head": tax,
-					"rate": tax_map[tax],
+					"account_head": tax["account"],  # @dokos
+					"rate": tax["rate"],  # @dokos
 					"description": "Test",
 					"cost_center": "_Test Cost Center - _TC",
 				},
