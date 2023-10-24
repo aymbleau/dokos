@@ -4,7 +4,15 @@
 import frappe
 from frappe import _
 from frappe.utils import cint, get_url
-from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
+
+from erpnext.utilities import webshop_app_import_guard
+
+
+def _get_shopping_cart_settings():
+	with webshop_app_import_guard():
+		from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
+
+	return get_shopping_cart_settings()
 
 
 def get_context(context):
@@ -12,7 +20,7 @@ def get_context(context):
 	context.show_sidebar = True
 	context.breadcrumbs = True
 
-	if not cint(get_shopping_cart_settings().enabled) or frappe.session.user == "Guest":
+	if not cint(_get_shopping_cart_settings().enabled) or frappe.session.user == "Guest":
 		frappe.throw(_("You need to be logged in to access this page"), frappe.PermissionError)
 
 	try:

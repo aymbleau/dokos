@@ -7,6 +7,15 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from erpnext.utilities import webshop_app_import_guard
+
+
+def _get_shopping_cart_settings():
+	with webshop_app_import_guard():
+		from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
+
+	return get_shopping_cart_settings()
+
 
 def is_desk() -> bool:
 	try:
@@ -151,9 +160,7 @@ class EventRegistration(Document):
 
 	def set_company_from_cart_settings(self):
 		if self.meta.has_field("company"):
-			from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
-
-			self.company = get_shopping_cart_settings().company
+			self.company = _get_shopping_cart_settings().company
 
 	def create_or_link_with_contact(self):
 		contact = self.contact
@@ -325,9 +332,7 @@ class EventRegistration(Document):
 			company = self.get("company", None)
 		if not company:
 			# Else, get it from Webshop Settings as a last resort
-			from webshop.webshop.doctype.webshop_settings.webshop_settings import get_shopping_cart_settings
-
-			company = get_shopping_cart_settings().company
+			company = _get_shopping_cart_settings().company
 
 		currency = frappe.get_cached_value("Company", company, "default_currency")
 		return frappe._dict(

@@ -10,7 +10,6 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt, get_url, nowdate
 from frappe.utils.background_jobs import enqueue
-from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
 
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
@@ -24,7 +23,7 @@ from erpnext.accounts.utils import get_account_currency
 from erpnext.erpnext_integrations.doctype.integration_references.integration_references import (
 	can_make_immediate_payment,
 )
-from erpnext.utilities import payment_app_import_guard
+from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
 
 
 def _get_payment_gateway_controller(*args, **kwargs):
@@ -32,6 +31,13 @@ def _get_payment_gateway_controller(*args, **kwargs):
 		from payments.utils import get_payment_gateway_controller
 
 	return get_payment_gateway_controller(*args, **kwargs)
+
+
+def _get_shopping_cart_settings():
+	with webshop_app_import_guard():
+		from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
+
+	return get_shopping_cart_settings()
 
 
 class PaymentRequest(Document):
@@ -488,7 +494,7 @@ class PaymentRequest(Document):
 		redirect_to = "no-redirection"
 
 		# if shopping cart enabled and in session
-		shopping_cart_settings = get_shopping_cart_settings()
+		shopping_cart_settings = _get_shopping_cart_settings()
 
 		if (
 			shopping_cart_settings.get("enabled")
@@ -686,7 +692,7 @@ def get_gateway_details(args):  # nosemgrep
 		return get_payment_gateway_account(filters)
 
 	if args.order_type == "Shopping Cart":
-		payment_gateway_account = get_shopping_cart_settings().payment_gateway_account
+		payment_gateway_account = _get_shopping_cart_settings().payment_gateway_account
 		return get_payment_gateway_account(payment_gateway_account)
 
 	filters.update({"is_default": 1})

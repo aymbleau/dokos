@@ -43,9 +43,17 @@ def get_site_info(site_info):
 @contextmanager
 def payment_app_import_guard():
 	gitlab_link = '<a href="https://gitlab.com/dokos/payments/">Gitlab</a>'
-	msg = _("payments app is not installed. Please install it from {}").format(
-		gitlab_link
-	)
+	msg = _("payments app is not installed. Please install it from {}").format(gitlab_link)
+	try:
+		yield
+	except ImportError:
+		frappe.throw(msg, title=_("Missing Payments App"))
+
+
+@contextmanager
+def webshop_app_import_guard():
+	gitlab_link = '<a href="https://gitlab.com/dokos/webshop/">Gitlab</a>'
+	msg = _("Webshop app is not installed. Please install it from {}").format(gitlab_link)
 	try:
 		yield
 	except ImportError:
