@@ -729,11 +729,6 @@ extend_bootinfo = [
 ]
 
 
-override_webshop_settings = [
-	"erpnext.venue.doctype.venue_settings.venue_settings.override_webshop_settings"
-]
-
-
 jinja = {
 	"filters": [
 		"frappe.contacts.doctype.address.address.get_condensed_address",
