@@ -26,9 +26,6 @@ from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 class TestPurchaseReceipt(FrappeTestCase):
 	def setUp(self):
 		frappe.db.set_single_value("Buying Settings", "allow_multiple_items", 1)
-		frappe.db.delete("GL Entry")
-		frappe.db.delete("Stock Ledger Entry")
-		frappe.db.delete("Bin")
 
 	def test_purchase_receipt_received_qty(self):
 		"""
@@ -999,6 +996,10 @@ class TestPurchaseReceipt(FrappeTestCase):
 	def test_stock_transfer_from_purchase_receipt_with_valuation(self):
 		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
+
+		frappe.db.delete("GL Entry")
+		frappe.db.delete("Stock Ledger Entry")
+		frappe.db.delete("Bin")
 
 		prepare_data_for_internal_transfer()
 
