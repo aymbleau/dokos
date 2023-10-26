@@ -37,5 +37,36 @@ frappe.listview_settings['Bank Transaction'] = {
 	},
 	on_update: function(list_view) {
 		list_view.refresh()
+	},
+	button: {
+		show: () => {
+			return frappe.perm.has_perm("Bank Transaction", 0, 'write');
+		},
+		get_description: () => {
+			return __("Categorize transaction", null, "Bank Transaction")
+		},
+		get_label: () => {
+			return frappe.utils.icon("tag", "md");
+		},
+		action: (doc) => {
+			const d = new frappe.ui.Dialog({
+				title: __("Categorize transaction", null, "Bank Transaction"),
+				fields: [
+					{
+						label : __("Category"),
+						fieldname: "category",
+						fieldtype: "Link",
+						reqd: 1,
+						options: "Bank Transaction Category",
+						default: doc.category
+					},
+				],
+				primary_action: () => {
+					frappe.db.set_value("Bank Transaction", doc.name, "category", d.get_value("category"));
+					d.hide();
+				}
+			});
+			d.show();
+		}
 	}
 };
