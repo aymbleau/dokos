@@ -63,8 +63,7 @@
    "fieldname": "scenario",
    "fieldtype": "Link",
    "label": "Scenario",
-   "options": "Cash Flow Forecast Scenario",
-   "reqd": 1
+   "options": "Cash Flow Forecast Scenario"
   },
   {
    "allow_in_quick_entry": 1,
@@ -88,7 +87,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-09-04 17:26:22.589642",
+ "modified": "2023-10-26 19:17:29.440322",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Cash Flow Forecast Entry",

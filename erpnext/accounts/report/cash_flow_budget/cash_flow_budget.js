@@ -105,7 +105,7 @@ frappe.query_reports["Cash Flow Budget"] = {
 						let new_doc = frappe.model.get_new_doc(target_dt);
 						new_doc.category = category[1]
 
-						const after_insert = (a) => {
+						const after_insert = () => {
 							frappe.set_route("query-report", "Cash Flow Budget")
 							frappe.query_report.refresh();
 						}
