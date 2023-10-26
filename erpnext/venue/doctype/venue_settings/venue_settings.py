@@ -81,3 +81,12 @@ def get_duration_for_uom(uom, minute_uom):
 @frappe.whitelist()
 def simultaneous_booking_enabled():
 	return bool(frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking"))
+
+
+@frappe.whitelist()
+def get_booking_uoms(*args):
+	minute = frappe.db.get_single_value("Venue Settings", "minute_uom")
+	return [
+		[uom]
+		for uom in frappe.get_all("UOM Conversion Factor", filters={"to_uom": minute}, pluck="from_uom")
+	]
