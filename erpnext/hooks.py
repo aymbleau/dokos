@@ -85,10 +85,6 @@ jinja = {
 	],
 }
 
-# website
-update_website_context = [
-	"erpnext.venue.doctype.venue_settings.venue_settings.update_website_context",
-]
 webform_list_context = "erpnext.controllers.website_list_for_contact.get_webform_list_context"
 
 calendars = [
