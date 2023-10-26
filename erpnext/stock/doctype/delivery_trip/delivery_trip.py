@@ -16,11 +16,13 @@ class DeliveryTrip(Document):
 		super(DeliveryTrip, self).__init__(*args, **kwargs)
 
 		# Google Maps returns distances in meters by default
-		self.default_distance_uom = (
-			frappe.db.get_single_value("Global Defaults", "default_distance_unit") or frappe._("Meter")
-		)
+		self.default_distance_uom = frappe.db.get_single_value(
+			"Global Defaults", "default_distance_unit"
+		) or frappe._("Meter")
 		self.uom_conversion_factor = frappe.db.get_value(
-			"UOM Conversion Factor", {"from_uom": frappe._("Meter"), "to_uom": self.default_distance_uom}, "value"
+			"UOM Conversion Factor",
+			{"from_uom": frappe._("Meter"), "to_uom": self.default_distance_uom},
+			"value",
 		)
 
 	def validate(self):
@@ -170,7 +172,7 @@ class DeliveryTrip(Document):
 		for stop in self.delivery_stops:
 			leg.append(stop.customer_address)
 
-			if optimize and stop.lock:
+			if optimize and stop.locked:
 				route_list.append(leg)
 				leg = [stop.customer_address]
 
