@@ -1235,7 +1235,7 @@ class TestDeliveryNote(FrappeTestCase):
 
 		dn = create_delivery_note(do_not_submit=True)
 		warehouse = create_warehouse("Internal Transfer Warehouse", company=dn.company)
-		dn.items[0].db_set("target_warehouse", "warehouse")
+		dn.items[0].db_set("target_warehouse", warehouse)
 
 		dn.reload()
 
