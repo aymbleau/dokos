@@ -85,54 +85,29 @@ class BankTransaction(StatusUpdater):
 	def on_cancel(self):
 		self.set_status(update=True)
 
-	def add_payment_entries(self, vouchers):
-		"Add the vouchers with zero allocation. Save() will perform the allocations and clearance"
-		if 0.0 >= self.unallocated_amount:
-			frappe.throw(frappe._("Bank Transaction {0} is already fully reconciled").format(self.name))
+	def check_similar_entries(self):
+		if self.flags.import_statement and self.reference_number:
+			filters = {"reference_number": self.reference_number}
+		else:
+			filters = {
+				"date": self.date,
+				"credit": self.credit,
+				"debit": self.debit,
+				"currency": self.currency,
+				"bank_account": self.bank_account,
+				"docstatus": 1,
+				"description": self.description,
+			}
+		similar_entries = frappe.get_all("Bank Transaction", filters=filters)
 
-		added = False
-		for voucher in vouchers:
-			# Can't add same voucher twice
-			found = False
-			for pe in self.payment_entries:
-				if (
-					pe.payment_document == voucher["payment_doctype"]
-					and pe.payment_entry == voucher["payment_name"]
-				):
-					found = True
-
-			if not found:
-				pe = {
-					"payment_document": voucher["payment_doctype"],
-					"payment_entry": voucher["payment_name"],
-					"allocated_amount": 0.0,  # Temporary
-				}
-				child = self.append("payment_entries", pe)
-				added = True
-
-		# runs on_update_after_submit
-		if added:
-			self.save()
-
-	def allocate_payment_entries(self):
-		"""Refactored from bank reconciliation tool.
-		Non-zero allocations must be amended/cleared manually
-		Get the bank transaction amount (b) and remove as we allocate
-		For each payment_entry if allocated_amount == 0:
-		- get the amount already allocated against all transactions (t), need latest date
-		- get the voucher amount (from gl) (v)
-		- allocate (a = v - t)
-		    - a = 0: should already be cleared, so clear & remove payment_entry
-		    - 0 < a <= u: allocate a & clear
-		    - 0 < a, a > u: allocate u
-		    - 0 > a: Error: already over-allocated
-		- clear means: set the latest transaction date as clearance date
-		"""
-		remaining_amount = self.unallocated_amount
-		for payment_entry in self.payment_entries:
-			if payment_entry.allocated_amount == 0.0:
-				unallocated_amount, should_clear, latest_transaction = get_clearance_details(
-					self, payment_entry
+		if similar_entries:
+			if self.flags.import_statement:
+				raise frappe.DuplicateEntryError
+			else:
+				frappe.msgprint(
+					_(
+						"The following entries exist already with the same date, debit, credit and currency:<br>{0}"
+					).format(", ".join([x.get("name") for x in similar_entries]))
 				)
 
 	def check_transaction_references(self):
