@@ -239,3 +239,5 @@ class TestSupplierPortal(FrappeTestCase):
 		_, suppliers = get_customers_suppliers("Purchase Order", user)
 
 		self.assertIn(supplier.name, suppliers)
+
+		frappe.set_user("Administrator")  # Added to avoid errors when running tests locally
