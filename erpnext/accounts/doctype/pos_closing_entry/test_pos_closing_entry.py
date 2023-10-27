@@ -4,7 +4,6 @@
 import unittest
 
 import frappe
-from frappe.utils import nowdate
 
 from erpnext.accounts.doctype.accounting_dimension.test_accounting_dimension import (
 	create_dimension,
@@ -85,15 +84,21 @@ class TestPOSClosingEntry(unittest.TestCase):
 
 		pos_inv1 = create_pos_invoice(rate=3500, do_not_submit=1)
 		pos_inv1.append("payments", {"mode_of_payment": "Cash", "account": "Cash - _TC", "amount": 3500})
+		pos_inv1.taxes_and_charges = None
+		pos_inv1.taxes = []
 		pos_inv1.submit()
 
 		pos_inv2 = create_pos_invoice(rate=3200, do_not_submit=1)
 		pos_inv2.append("payments", {"mode_of_payment": "Cash", "account": "Cash - _TC", "amount": 3200})
+		pos_inv2.taxes_and_charges = None
+		pos_inv2.taxes = []
 		pos_inv2.submit()
 
 		# make return entry of pos_inv2
 		pos_return = make_sales_return(pos_inv2.name)
 		pos_return.paid_amount = pos_return.grand_total
+		pos_return.taxes_and_charges = None
+		pos_return.taxes = []
 		pos_return.save()
 		pos_return.submit()
 
