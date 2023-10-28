@@ -1,14 +1,6 @@
 frappe.ui.form.on("Issue", {
 	onload: function(frm) {
 		frm.email_field = "raised_by";
-		frm.set_query("customer", function () {
-			return {
-				filters: {
-					"disabled": 0
-				}
-			};
-		});
-	},
 
 	refresh: function(frm) {
 		frappe.db.get_value("Support Settings", {name: "Support Settings"},
