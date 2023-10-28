@@ -73,9 +73,9 @@ class ModeofPayment(Document):
 
 
 def get_authorized_modes_of_payment():
-	e_commerce_settings = frappe.get_cached_doc("E Commerce Settings")
+	webshop_settings = frappe.get_cached_doc("Webshop Settings")
 	enabled_modes_of_payment = [
-		mop.mode_of_payment for mop in e_commerce_settings.authorized_modes_of_payment
+		mop.mode_of_payment for mop in webshop_settings.authorized_modes_of_payment
 	]
 	return frappe.get_all(
 		"Mode of Payment",

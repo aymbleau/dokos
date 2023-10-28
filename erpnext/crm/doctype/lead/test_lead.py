@@ -17,6 +17,12 @@ class TestLead(FrappeTestCase):
 	def setUpClass(cls):
 		make_test_records_for_doctype("Lead", force=True)
 
+	def setUp(self):
+		leads = frappe.get_all("Lead", filters={"lead_name": "Rahul Tripathi"}, pluck="name")
+		frappe.db.delete("Lead", filters={"name": ("in", leads)})
+		frappe.db.delete("Opportunity", filters={"party_name": ("in", leads)})
+		frappe.db.delete("Prospect", filters={"name": "Prospect Company"})
+
 	def test_make_customer(self):
 		from erpnext.crm.doctype.lead.lead import make_customer
 
@@ -92,9 +98,6 @@ class TestLead(FrappeTestCase):
 		self.assertEqual(len(address_1.get("links")), 1)
 
 	def test_prospect_creation_from_lead(self):
-		frappe.db.sql("delete from `tabLead` where lead_name='Rahul Tripathi'")
-		frappe.db.sql("delete from `tabProspect` where name='Prospect Company'")
-
 		lead = make_lead(
 			first_name="Rahul",
 			last_name="Tripathi",
@@ -114,9 +117,6 @@ class TestLead(FrappeTestCase):
 		self.assertEqual(event.event_references[1].reference_docname, prospect)
 
 	def test_opportunity_from_lead(self):
-		frappe.db.sql("delete from `tabLead` where lead_name='Rahul Tripathi'")
-		frappe.db.sql("delete from `tabOpportunity` where party_name='Rahul Tripathi'")
-
 		lead = make_lead(
 			first_name="Rahul",
 			last_name="Tripathi",
@@ -145,9 +145,6 @@ class TestLead(FrappeTestCase):
 		)
 
 	def test_copy_events_from_lead_to_prospect(self):
-		frappe.db.sql("delete from `tabLead` where lead_name='Rahul Tripathi'")
-		frappe.db.sql("delete from `tabProspect` where name='Prospect Company'")
-
 		lead = make_lead(
 			first_name="Rahul",
 			last_name="Tripathi",

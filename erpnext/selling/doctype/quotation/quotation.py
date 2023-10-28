@@ -7,7 +7,6 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import flt, getdate, nowdate
 
 from erpnext.controllers.selling_controller import SellingController
-from erpnext.e_commerce.shopping_cart.cart import get_shopping_cart_settings
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 
@@ -22,13 +21,11 @@ class Quotation(SellingController):
 			self.indicator_title = "Expired"
 
 	def validate(self):
-		self.validate_multicompany_items()
 		self.update_item_bookings()
 		super(Quotation, self).validate()
 		self.set_status()
 		self.validate_uom_is_integer("stock_uom", "qty")
 		self.validate_valid_till()
-		self.validate_shopping_cart_items()
 		self.validate_recurring_items()
 		self.set_customer_name()
 		if self.items:
@@ -41,67 +38,9 @@ class Quotation(SellingController):
 	def before_submit(self):
 		self.set_has_alternative_item()
 
-	def validate_multicompany_items(self):
-		if self.order_type != "Shopping Cart":
-			return
-
-		venue_settings = frappe.get_cached_doc("Venue Settings")
-		if venue_settings.enable_multi_companies:
-			if filter_mc := venue_settings.multicompany_get_item_filter_for_company(self.company):
-				kept_items, deleted_items = [], []
-				for item in self.items:
-					has_compatible_web_item = frappe.get_all(
-						"Website Item",
-						limit=1,
-						filters=[
-							["item_code", "=", item.item_code],
-							filter_mc,
-						],
-					)
-					if has_compatible_web_item:
-						kept_items.append(item)
-					else:
-						if item.item_booking:
-							item.delete(ignore_permissions=True)  # delete the row first to avoid a foreign key error
-							frappe.delete_doc("Item Booking", item.item_booking, ignore_permissions=True)
-						deleted_items.append(item)
-
-				self.items = kept_items
-				if not kept_items:
-					frappe.throw(
-						_(
-							"The shopping cart has been emptied because none of the items are available in the selected company."
-						),
-						frappe.MandatoryError,
-					)
-				if deleted_items:
-					frappe.msgprint(
-						_("This item cannot be added to this shopping cart. Please select another company.")
-					)
-
 	def validate_valid_till(self):
 		if self.valid_till and getdate(self.valid_till) < getdate(self.transaction_date):
 			frappe.throw(_("Valid till date cannot be before transaction date"))
-
-	def validate_shopping_cart_items(self):
-		if self.order_type != "Shopping Cart":
-			return
-
-		for item in self.items:
-			has_web_item = frappe.db.exists("Website Item", {"item_code": item.item_code})
-
-			# If variant is unpublished but template is published: valid
-			template = frappe.get_cached_value("Item", item.item_code, "variant_of")
-			if template and not has_web_item:
-				has_web_item = frappe.db.exists("Website Item", {"item_code": template})
-
-			if not has_web_item:
-				frappe.throw(
-					_("Row #{0}: Item {1} must have a Website Item for Shopping Cart Quotations").format(
-						item.idx, frappe.bold(item.item_code)
-					),
-					title=_("Unpublished Item"),
-				)
 
 	def set_has_alternative_item(self):
 		"""Mark 'Has Alternative Item' for rows."""
@@ -354,8 +293,8 @@ def make_sales_order(source_name: str, target_doc=None):
 	return _make_sales_order(source_name, target_doc)
 
 
-def _make_sales_order(source_name, target_doc=None, ignore_permissions=False):
-	customer = _make_customer(source_name, ignore_permissions)
+def _make_sales_order(source_name, target_doc=None, customer_group=None, ignore_permissions=False):
+	customer = _make_customer(source_name, ignore_permissions, customer_group)
 	ordered_items = frappe._dict(
 		frappe.db.get_all(
 			"Sales Order Item",
@@ -493,7 +432,7 @@ def _make_sales_invoice(source_name, target_doc=None, ignore_permissions=False):
 	return doclist
 
 
-def _make_customer(source_name, ignore_permissions=False):
+def _make_customer(source_name, ignore_permissions=False, customer_group=None):
 	quotation = frappe.db.get_value(
 		"Quotation", source_name, ["order_type", "party_name", "customer_name"], as_dict=1
 	)
@@ -510,8 +449,7 @@ def _make_customer(source_name, ignore_permissions=False):
 				customer_doclist = _make_customer(lead_name, ignore_permissions=ignore_permissions)
 				customer = frappe.get_doc(customer_doclist)
 				customer.flags.ignore_permissions = ignore_permissions
-				if quotation.get("party_name") == "Shopping Cart":
-					customer.customer_group = get_shopping_cart_settings().default_customer_group
+				customer.customer_group = customer_group
 
 				try:
 					customer.insert()

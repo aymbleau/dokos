@@ -23,7 +23,6 @@ from frappe.utils import (
 	cint,
 	date_diff,
 	flt,
-	fmt_money,
 	get_datetime,
 	get_time,
 	getdate,
@@ -36,14 +35,7 @@ from frappe.utils.user import is_system_user, is_website_user
 from googleapiclient.errors import HttpError
 
 from erpnext.accounts.party import get_party_account_currency
-from erpnext.e_commerce.shopping_cart.cart import (
-	get_cart_quotation,
-	get_party,
-	get_shopping_cart_settings,
-)
-from erpnext.e_commerce.shopping_cart.product_info import get_product_info_for_website
 from erpnext.setup.utils import get_exchange_rate
-from erpnext.utilities.product import get_price
 from erpnext.venue.doctype.booking_credit.booking_credit import get_booking_credit_types_for_item
 from erpnext.venue.utils import get_linked_customers
 
@@ -600,41 +592,6 @@ def get_item_uoms(item_code):
 	}
 
 
-@frappe.whitelist(allow_guest=True)
-def get_item_price(item_code, uom):
-	cart_settings = get_shopping_cart_settings()
-
-	if not cart_settings.enabled:
-		return frappe._dict()
-
-	contact = frappe.db.get_value("Contact", {"user": frappe.session.user})
-
-	cart_quotation = None
-	if contact:
-		dummy, quotation = get_cart_quotation()
-		if quotation:
-			cart_quotation = frappe.db.get_value(
-				"Quotation", quotation[0].name, ["selling_price_list", "grand_total", "currency"], as_dict=True
-			)
-
-	price = get_price(
-		item_code=item_code,
-		price_list=cart_quotation.selling_price_list if cart_quotation else cart_settings.price_list,
-		customer_group=cart_settings.default_customer_group,
-		company=cart_settings.company,
-		uom=uom,
-	)
-
-	return {
-		"item_name": frappe.db.get_value("Item", item_code, "item_name"),
-		"price": price,
-		"total": fmt_money(
-			(cart_quotation.grand_total or 0) if cart_quotation else 0,
-			currency=cart_quotation.currency if cart_quotation else price.get("currency"),
-		),
-	}
-
-
 @frappe.whitelist()
 def book_new_slot(**kwargs):
 	try:
@@ -681,80 +638,6 @@ def remove_booked_slot(name):
 	except frappe.TimestampMismatchError:
 		frappe.get_doc("Item Booking", name).reload()
 		remove_booked_slot(name)
-
-
-@frappe.whitelist()
-def get_booked_slots(quotation=None, uom=None, item_code=None):
-	if not quotation and not frappe.session.user == "Guest":
-		dummy, quotation = _get_cart_quotation()
-
-	if not quotation:
-		return []
-
-	filters = dict(parenttype="Quotation", parent=quotation[0].name)
-	if uom:
-		filters["uom"] = uom
-
-	if item_code:
-		filters["item_code"] = item_code
-
-	return frappe.get_all("Quotation Item", filters=filters, fields=["item_booking as name"])
-
-
-@frappe.whitelist(allow_guest=True)
-def get_detailed_booked_slots(quotation=None, uom=None, item_code=None):
-	slots = [x.name for x in get_booked_slots(quotation, uom, item_code) if x.name]
-
-	return frappe.get_all(
-		"Item Booking", filters={"name": ("in", slots)}, fields=["name", "starts_on", "ends_on"]
-	)
-
-
-@frappe.whitelist()
-def reset_all_booked_slots():
-	slots = get_booked_slots()
-	for slot in slots:
-		remove_booked_slot(slot.get("name"))
-
-	return slots
-
-
-@frappe.whitelist(allow_guest=True)
-def get_available_item(item, start, end):
-	alternative_items = frappe.get_all(
-		"Item",
-		filters={"show_in_website": 1, "enable_item_booking": 1, "item_code": ["!=", item]},
-		fields=[
-			"name",
-			"item_name",
-			"route",
-			"website_image",
-			"image",
-			"description",
-			"website_content",
-		],
-	)
-
-	available_items = []
-	for alternative_item in alternative_items:
-		availabilities = get_availabilities(alternative_item.name, start, end) or []
-		if len(availabilities):
-			available_items.append(alternative_item)
-
-	result = []
-	for available_item in available_items:
-		product_info = get_product_info_for_website(available_item.name)
-		if (
-			product_info.product_info
-			and product_info.product_info.get("price")
-			and (
-				product_info.cart_settings.get("allow_items_not_in_stock")
-				or product_info.product_info.get("in_stock")
-			)
-		):
-			result.append(available_item)
-
-	return result
 
 
 # TODO: refactor with a class and add an option to get monthly availabilities
@@ -1842,20 +1725,3 @@ def get_simultaneaous_bookings(scheduled_items, timeslot, simultaneous_bookings=
 			count = max(count, group_count)
 
 	return count
-
-
-def _get_cart_quotation():
-	party = get_party()
-
-	return frappe.get_all(
-		"Quotation",
-		fields=["name"],
-		filters={
-			"party_name": party.name,
-			"contact_email": frappe.session.user,
-			"order_type": "Shopping Cart",
-			"docstatus": 0,
-		},
-		order_by="modified desc",
-		limit_page_length=1,
-	)

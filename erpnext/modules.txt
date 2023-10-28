@@ -18,5 +18,4 @@ Communication
 Venue
 Telephony
 Bulk Transaction
-E-commerce
 Subcontracting

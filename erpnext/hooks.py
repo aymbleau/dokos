@@ -64,9 +64,7 @@ additional_print_settings = "erpnext.controllers.print_settings.get_print_settin
 
 on_session_creation = [
 	"erpnext.portal.utils.create_customer_or_supplier",
-	"erpnext.e_commerce.shopping_cart.utils.set_cart_count",
 ]
-on_logout = "erpnext.e_commerce.shopping_cart.utils.clear_cart_count"
 
 treeviews = [
 	"Account",
@@ -87,12 +85,6 @@ jinja = {
 	],
 }
 
-# website
-update_website_context = [
-	"erpnext.e_commerce.shopping_cart.utils.update_website_context",
-	"erpnext.venue.doctype.venue_settings.venue_settings.update_website_context",
-]
-my_account_context = "erpnext.e_commerce.shopping_cart.utils.update_my_account_context"
 webform_list_context = "erpnext.controllers.website_list_for_contact.get_webform_list_context"
 
 calendars = [
@@ -117,7 +109,7 @@ gcalendar_integrations = {
 }
 
 
-website_generators = ["Item Group", "Website Item", "BOM", "Sales Partner"]
+website_generators = ["BOM", "Sales Partner"]
 
 website_context = {
 	"favicon": "/assets/erpnext/images/favicon.ico",
@@ -389,9 +381,6 @@ doc_events = {
 	"Event": {
 		"after_insert": "erpnext.crm.utils.link_events_with_prospect",
 		"on_update": "erpnext.venue.doctype.item_booking.item_booking.move_booking_with_event",
-	},
-	"Sales Taxes and Charges Template": {
-		"on_update": "erpnext.e_commerce.doctype.e_commerce_settings.e_commerce_settings.validate_cart_settings"
 	},
 	"Sales Invoice": {
 		"on_submit": [
@@ -733,11 +722,6 @@ additional_timeline_content = {
 
 extend_bootinfo = [
 	"erpnext.support.doctype.service_level_agreement.service_level_agreement.add_sla_doctypes",
-]
-
-
-override_e_commerce_settings = [
-	"erpnext.venue.doctype.venue_settings.venue_settings.override_e_commerce_settings"
 ]
 
 
