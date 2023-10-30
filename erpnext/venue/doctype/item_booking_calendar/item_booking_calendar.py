@@ -39,7 +39,10 @@ class ItemBookingCalendar(Document):
 		item: DF.Link | None
 		uom: DF.Link | None
 	# end: auto-generated types
-	pass
+
+	def clear_cache(self):
+		super().clear_cache()
+		frappe.cache.hdel("item_booking_exceptions", self.name)
 
 
 class ItemBookingExceptionEngine:
@@ -136,6 +139,10 @@ class ItemBookingExceptionEngine:
 		if not self.cal_name:
 			return []
 
+		from_cache = frappe.cache.hget("item_booking_exceptions", self.cal_name)
+		if from_cache:
+			return from_cache
+
 		if not self.cal.get("exceptions"):
 			return []
 
@@ -156,6 +163,7 @@ class ItemBookingExceptionEngine:
 				mapper = partial(self.convert_tup_to_parsed_ex, op)
 				out.extend(map(mapper, items))
 
+		frappe.cache.hset("item_booking_exceptions", self.cal_name, out)
 		return out
 
 	def filter_from_op(self, op: ParsedEx, slots: list):
