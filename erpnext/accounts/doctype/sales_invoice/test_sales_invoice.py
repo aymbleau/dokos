@@ -1727,7 +1727,7 @@ class TestSalesInvoice(FrappeTestCase):
 		self.assertRaises(InvalidCurrency, si2.save)
 
 		# Transaction currency only allowed in USD
-		si3 = create_sales_invoice(
+		create_sales_invoice(
 			customer="_Test Customer USD",
 			debit_to="_Test Receivable USD - _TC",
 			currency="USD",
@@ -1747,8 +1747,6 @@ class TestSalesInvoice(FrappeTestCase):
 
 		# Party Account currency must be in USD, force customer currency as there is no GLE
 
-		si3.reload()
-		si3.cancel()
 		si5 = create_sales_invoice(
 			customer="_Test Customer USD",
 			debit_to="Debtors - _TC",
