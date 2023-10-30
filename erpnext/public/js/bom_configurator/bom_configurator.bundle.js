@@ -105,7 +105,7 @@ class BOMConfigurator {
 			},
 			toolbar: this.frm?.doc.docstatus === 0 ? [
 				{
-					label:__(frappe.utils.icon('edit', 'sm') + " Qty"),
+					label:__(frappe.utils.icon('edit', 'sm') + " " + __("Qty")),
 					click: function(node) {
 						let view = frappe.views.trees["BOM Configurator"];
 						view.events.edit_qty(node, view);
@@ -113,7 +113,7 @@ class BOMConfigurator {
 					btnClass: "hidden-xs"
 				},
 				{
-					label:__(frappe.utils.icon('add', 'sm') + " Raw Material"),
+					label:__(frappe.utils.icon('add', 'sm') + " " + __("Raw Material")),
 					click: function(node) {
 						let view = frappe.views.trees["BOM Configurator"];
 						view.events.add_item(node, view);
@@ -124,7 +124,7 @@ class BOMConfigurator {
 					btnClass: "hidden-xs"
 				},
 				{
-					label:__(frappe.utils.icon('add', 'sm') + " Sub Assembly"),
+					label:__(frappe.utils.icon('add', 'sm') + " " + __("Sub Assembly")),
 					click: function(node) {
 						let view = frappe.views.trees["BOM Configurator"];
 						view.events.add_sub_assembly(node, view);
@@ -142,10 +142,10 @@ class BOMConfigurator {
 						if (!node.expanded) {
 							view.tree.load_children(node, true);
 							$(node.parent[0]).find(".tree-children").show();
-							node.$toolbar.find(".expand-all-btn").html("Collapse All");
+							node.$toolbar.find(".expand-all-btn").html(__("Collapse All"));
 						} else {
 							node.$tree_link.trigger("click");
-							node.$toolbar.find(".expand-all-btn").html("Expand All");
+							node.$toolbar.find(".expand-all-btn").html(__("Expand All"));
 						}
 					},
 					condition: function(node) {
@@ -154,7 +154,7 @@ class BOMConfigurator {
 					btnClass: "hidden-xs expand-all-btn"
 				},
 				{
-					label:__(frappe.utils.icon('move', 'sm') + " Sub Assembly"),
+					label:__(frappe.utils.icon('move', 'sm') + " " +  __("Sub Assembly")),
 					click: function(node) {
 						let view = frappe.views.trees["BOM Configurator"];
 						view.events.convert_to_sub_assembly(node, view);
@@ -183,10 +183,10 @@ class BOMConfigurator {
 					if (!node.expanded) {
 						view.tree.load_children(node, true);
 						$(node.parent[0]).find(".tree-children").show();
-						node.$toolbar.find(".expand-all-btn").html("Collapse All");
+						node.$toolbar.find(".expand-all-btn").html(__("Collapse All"));
 					} else {
 						node.$tree_link.trigger("click");
-						node.$toolbar.find(".expand-all-btn").html("Expand All");
+						node.$toolbar.find(".expand-all-btn").html(__("Expand All"));
 					}
 				},
 				condition: function(node) {
