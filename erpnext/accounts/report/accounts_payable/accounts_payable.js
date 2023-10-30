@@ -145,8 +145,8 @@ frappe.query_reports["Accounts Payable"] = {
 			"fieldtype": "Check",
 		},
 		{
-			"fieldname": "ignore_accounts",
-			"label": __("Group by Voucher"),
+			"fieldname": "in_party_currency",
+			"label": __("In Party Currency"),
 			"fieldtype": "Check",
 		}
 
