@@ -37,6 +37,9 @@ from googleapiclient.errors import HttpError
 from erpnext.accounts.party import get_party_account_currency
 from erpnext.setup.utils import get_exchange_rate
 from erpnext.venue.doctype.booking_credit.booking_credit import get_booking_credit_types_for_item
+from erpnext.venue.doctype.item_booking_calendar.item_booking_calendar import (
+	ItemBookingExceptionEngine,
+)
 from erpnext.venue.utils import get_linked_customers
 
 if TYPE_CHECKING:
@@ -693,14 +696,31 @@ class ItemBookingAvailabilities:
 	def get_available_slots(self):
 		if not self.item_doc.enable_item_booking or not self.duration:
 			return []
+		if not self.init or not self.finish:
+			return []
 
 		output = []
+
 		for dt in daterange_including_start(self.init, self.finish):
 			# For each day, get the available slots
 			calendar_availability = self._check_availability(dt)
 			if calendar_availability:
 				output.extend(calendar_availability)
 
+		# filter out exclusions
+		if cal_name := self.item_calendar.get("name"):
+			eng = ItemBookingExceptionEngine(cal_name)
+
+			for op in eng.get_operations():
+				if op.dt_start > self.finish or op.dt_end < self.init:
+					continue
+				if op.type == "+":
+					sch = {"start": op.dt_start, "end": op.dt_end}
+					slots = self._get_availability_from_schedule([sch])
+					slots = eng.filter_keep_in_range(self.init, self.finish, slots)
+					output.extend(slots)
+				elif op.type == "-":
+					output = eng.filter_from_op(op, output)
 		return output
 
 	@cached_property
