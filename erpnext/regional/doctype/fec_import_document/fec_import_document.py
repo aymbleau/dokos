@@ -210,7 +210,7 @@ class FECImportDocument(Document):
 					frappe.throw(
 						_(
 							"Row #{0}: Data for field {1} could not be found automatically. Please select it manually"
-						).format(line.idx, frappe.unscrub(field))
+						).format(line.idx, _(frappe.unscrub(field)))
 					)
 
 		return self.create_references()
