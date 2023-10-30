@@ -693,17 +693,22 @@ class ItemBookingAvailabilities:
 
 		return output
 
+	@cached_property
+	def item_calendar(self):
+		return get_item_calendar(self.item, self.uom)
+
 	def _check_availability(self, date):
 		date = getdate(date)
-		day = calendar.day_name[date.weekday()]
+		if not date:
+			return []
 
-		item_calendar = get_item_calendar(self.item, self.uom)
+		day = calendar.day_name[date.weekday()]
 
 		availability = []
 		schedules = []
 		dt_now = get_datetime(now())
-		if item_calendar.get("calendar"):
-			schedule_for_the_day = filter(lambda x: x.day == day, item_calendar.get("calendar"))
+		if cal := self.item_calendar.get("calendar"):
+			schedule_for_the_day = filter(lambda x: x.day == day, cal)
 			for line in schedule_for_the_day:
 				day_start = datetime.datetime.combine(date, get_time(line.start_time))
 				day_end = datetime.datetime.combine(date, get_time(line.end_time))
