@@ -56,7 +56,7 @@ def update_itemised_tax_data(doc):
 			tax_rate = sum(
 				[
 					tax.get("tax_rate", 0) * (-1 if tax.get("add_deduct_tax") == "Deduct" else 1)
-					for d, tax in (item_specific_rates or valid_itemised_tax.get(row.item_code).items())
+					for d, tax in (item_specific_rates or valid_itemised_tax.get(row.item_code, {}).items())
 				]
 			)
 
@@ -75,7 +75,7 @@ def update_itemised_tax_data(doc):
 					"taxable_amount": row.get("base_net_amount"),
 					"tax_amount": row.get("tax_amount"),
 				}
-				for d, tax in (item_specific_rates or valid_itemised_tax.get(row.item_code).items())
+				for d, tax in (item_specific_rates or valid_itemised_tax.get(row.item_code, {}).items())
 			]
 		)
 
