@@ -918,9 +918,9 @@ class ItemBookingAvailabilities:
 				"status": status or "available",
 				"number": 0,
 				"total_available": self.item_doc.get("simultaneous_bookings_allowed"),
-				"display": "background",
-				"color": None,
-				"allDay": 1,
+				# "display": "background",
+				# "color": None,
+				# "allDay": 1,
 			}
 		)
 
