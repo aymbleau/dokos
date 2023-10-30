@@ -14,7 +14,9 @@
   "item",
   "booking_calendar_section",
   "booking_calendar_setup_button",
-  "booking_calendar"
+  "booking_calendar",
+  "exceptions_section",
+  "exceptions"
  ],
  "fields": [
   {
@@ -62,14 +64,27 @@
    "fieldname": "booking_calendar_setup_button",
    "fieldtype": "Button",
    "label": "Setup Calendar"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "exceptions_section",
+   "fieldtype": "Section Break",
+   "label": "Exceptions"
+  },
+  {
+   "fieldname": "exceptions",
+   "fieldtype": "Table",
+   "label": "Exceptions",
+   "options": "Item Booking Calendar Exception"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-03-29 18:57:14.380796",
+ "modified": "2023-10-29 20:33:53.012533",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Item Booking Calendar",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -99,5 +114,6 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }
