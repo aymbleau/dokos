@@ -1150,7 +1150,6 @@ def _get_booking_subscriptions_between(
 	return subscriptions
 
 
-@frappe.whitelist(allow_guest=True)
 @cache
 def get_item_calendar(item=None, uom=None):
 	if item and not uom:
