@@ -175,7 +175,7 @@ class AssetCapitalization(StockController):
 
 			if target_asset.status in ("Scrapped", "Sold", "Capitalized", "Decapitalized"):
 				frappe.throw(
-					_("Target Asset {0} cannot be {1}").format(target_asset.name, target_asset.status)
+					_("Target Asset {0} cannot be {1}").format(target_asset.name, _(target_asset.status))
 				)
 
 			if target_asset.docstatus == 1:
@@ -215,7 +215,7 @@ class AssetCapitalization(StockController):
 
 				if asset.status in ("Draft", "Scrapped", "Sold", "Capitalized", "Decapitalized"):
 					frappe.throw(
-						_("Row #{0}: Consumed Asset {1} cannot be {2}").format(d.idx, asset.name, asset.status)
+						_("Row #{0}: Consumed Asset {1} cannot be {2}").format(d.idx, asset.name, _(asset.status))
 					)
 
 				if asset.docstatus == 0:
