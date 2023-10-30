@@ -99,6 +99,7 @@ class Subscription(Document):
 		self.set_invoicing_day()
 		self.get_billing_contact()
 		self.validate_trial_period()
+		self.validate_end_date()
 		SubscriptionPlansManager(self).set_plans_status()
 		SubscriptionPlansManager(self).set_plans_rates()
 		self.calculate_total()
@@ -115,6 +116,14 @@ class Subscription(Document):
 			and getdate(self.trial_period_end) >= getdate(self.current_invoice_start)
 		):
 			frappe.throw(_("Trial end date cannot be after the current invoice start date."))
+
+	def validate_end_date(self):
+		if (
+			self.current_invoice_end
+			and self.current_invoice_start
+			and getdate(self.current_invoice_end) < getdate(self.current_invoice_start)
+		):
+			frappe.throw(_("End date cannot be before start date"))
 
 	def calculate_total(self):
 		self.total = SubscriptionPlansManager(self).get_plans_total()
