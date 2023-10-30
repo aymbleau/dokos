@@ -549,10 +549,6 @@ get_site_info = "erpnext.utilities.get_site_info"
 
 payment_gateway_enabled = "erpnext.accounts.utils.create_payment_gateway_account"
 
-authorized_modes_of_payment = (
-	"erpnext.accounts.doctype.mode_of_payment.mode_of_payment.get_authorized_modes_of_payment"
-)
-
 communication_doctypes = ["Customer", "Supplier"]
 
 advance_payment_doctypes = ["Sales Order", "Purchase Order"]
