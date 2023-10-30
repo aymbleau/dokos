@@ -6,7 +6,7 @@ import datetime
 import json
 from datetime import timedelta
 from functools import cache, cached_property
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypedDict
 
 import frappe
 from frappe import _
@@ -41,6 +41,16 @@ from erpnext.venue.utils import get_linked_customers
 
 if TYPE_CHECKING:
 	from typing import Callable, TypeVar
+
+	class schedule_line_t(TypedDict):
+		start_time: str
+		end_time: str
+		day: str
+
+	class item_calendar_t(TypedDict):
+		type: str
+		calendar: list[schedule_line_t]
+		name: str | None
 
 	T = TypeVar("T")
 
@@ -642,7 +652,7 @@ def remove_booked_slot(name):
 
 # TODO: refactor with a class and add an option to get monthly availabilities
 @frappe.whitelist(allow_guest=True)
-def get_availabilities(item: str, start, end, uom: str = None, user: str = None):
+def get_availabilities(item: str, start, end, uom: str | None = None, user: str | None = None):
 	return ItemBookingAvailabilities(
 		item=item, start=start, end=end, uom=uom, user=user
 	).get_available_slots()
@@ -729,7 +739,10 @@ class ItemBookingAvailabilities:
 		return availability
 
 	def _round_datetime_in_slot(
-		self, dt: datetime.datetime, slot_start: datetime.datetime, interval_in_minutes: int = None
+		self,
+		dt: datetime.datetime,
+		slot_start: datetime.datetime,
+		interval_in_minutes: int | None = None,
 	):
 		from math import ceil
 
@@ -1063,8 +1076,8 @@ def _get_subscriptions_as_events(start, end, item=None, user=None, fields=None, 
 def _get_booking_subscriptions_between(
 	after_date,
 	before_date,
-	item=None,
-	user=None,
+	item: str | None = None,
+	user: str | None = None,
 	fields: list | None = None,
 	filters: list | dict | None = None,
 ):
@@ -1156,7 +1169,7 @@ def _get_booking_subscriptions_between(
 
 
 @cache
-def get_item_calendar(item=None, uom=None):
+def get_item_calendar(item: str | None = None, uom: str | None = None) -> "item_calendar_t":
 	if item and not uom:
 		uom = frappe.get_cached_value("Item", item, "sales_uom")
 
