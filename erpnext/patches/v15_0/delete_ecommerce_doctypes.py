@@ -24,7 +24,7 @@ def execute():
 		frappe.delete_doc("DocType", doctype, ignore_missing=True)
 
 	click.secho(
-		"ECommerce is renamed and moved to a separate app"
-		"Please install the app for ECommerce features: https://gitlab.com/dokos/webshop",
+		"E-commerce features were moved to a separate app.\n"
+		"Please install the Webshop app to continue using e-commerce features: https://gitlab.com/dokos/webshop",
 		fg="yellow",
 	)
