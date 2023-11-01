@@ -167,7 +167,6 @@ def default_accounts_mapping(accounts, company):
 		"default_provisional_account": 4081,
 		"accumulated_depreciation_account": 281,
 		"depreciation_expense_account": 681,
-		"expenses_included_in_asset_valuation": 608,
 		"disposal_account": 675,
 		"capital_work_in_progress_account": 231,
 		"asset_received_but_not_billed": 722,
