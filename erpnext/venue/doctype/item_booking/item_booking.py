@@ -6,7 +6,7 @@ import datetime
 import json
 from datetime import timedelta
 from functools import cache, cached_property
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypedDict
 
 import frappe
 from frappe import _
@@ -37,10 +37,23 @@ from googleapiclient.errors import HttpError
 from erpnext.accounts.party import get_party_account_currency
 from erpnext.setup.utils import get_exchange_rate
 from erpnext.venue.doctype.booking_credit.booking_credit import get_booking_credit_types_for_item
+from erpnext.venue.doctype.item_booking_calendar.item_booking_calendar import (
+	ItemBookingExceptionEngine,
+)
 from erpnext.venue.utils import get_linked_customers
 
 if TYPE_CHECKING:
 	from typing import Callable, TypeVar
+
+	class schedule_line_t(TypedDict):
+		start_time: str
+		end_time: str
+		day: str
+
+	class item_calendar_t(TypedDict):
+		type: str
+		calendar: list[schedule_line_t]
+		name: str | None
 
 	T = TypeVar("T")
 
@@ -642,7 +655,7 @@ def remove_booked_slot(name):
 
 # TODO: refactor with a class and add an option to get monthly availabilities
 @frappe.whitelist(allow_guest=True)
-def get_availabilities(item: str, start, end, uom: str = None, user: str = None):
+def get_availabilities(item: str, start, end, uom: str | None = None, user: str | None = None):
 	return ItemBookingAvailabilities(
 		item=item, start=start, end=end, uom=uom, user=user
 	).get_available_slots()
@@ -683,27 +696,49 @@ class ItemBookingAvailabilities:
 	def get_available_slots(self):
 		if not self.item_doc.enable_item_booking or not self.duration:
 			return []
+		if not self.init or not self.finish:
+			return []
 
 		output = []
+
 		for dt in daterange_including_start(self.init, self.finish):
 			# For each day, get the available slots
 			calendar_availability = self._check_availability(dt)
 			if calendar_availability:
 				output.extend(calendar_availability)
 
+		# filter out exclusions
+		if cal_name := self.item_calendar.get("name"):
+			eng = ItemBookingExceptionEngine(cal_name)
+
+			for op in eng.get_operations():
+				if op.dt_start > self.finish or op.dt_end < self.init:
+					continue
+				if op.type == "+":
+					sch = {"start": op.dt_start, "end": op.dt_end}
+					slots = self._get_availability_from_schedule([sch])
+					slots = eng.filter_keep_in_range(self.init, self.finish, slots)
+					output.extend(slots)
+				elif op.type == "-":
+					output = eng.filter_from_op(op, output)
 		return output
+
+	@cached_property
+	def item_calendar(self):
+		return get_item_calendar(self.item, self.uom)
 
 	def _check_availability(self, date):
 		date = getdate(date)
-		day = calendar.day_name[date.weekday()]
+		if not date:
+			return []
 
-		item_calendar = get_item_calendar(self.item, self.uom)
+		day = calendar.day_name[date.weekday()]
 
 		availability = []
 		schedules = []
 		dt_now = get_datetime(now())
-		if item_calendar.get("calendar"):
-			schedule_for_the_day = filter(lambda x: x.day == day, item_calendar.get("calendar"))
+		if cal := self.item_calendar.get("calendar"):
+			schedule_for_the_day = filter(lambda x: x.day == day, cal)
 			for line in schedule_for_the_day:
 				day_start = datetime.datetime.combine(date, get_time(line.start_time))
 				day_end = datetime.datetime.combine(date, get_time(line.end_time))
@@ -724,7 +759,10 @@ class ItemBookingAvailabilities:
 		return availability
 
 	def _round_datetime_in_slot(
-		self, dt: datetime.datetime, slot_start: datetime.datetime, interval_in_minutes: int = None
+		self,
+		dt: datetime.datetime,
+		slot_start: datetime.datetime,
+		interval_in_minutes: int | None = None,
 	):
 		from math import ceil
 
@@ -900,9 +938,9 @@ class ItemBookingAvailabilities:
 				"status": status or "available",
 				"number": 0,
 				"total_available": self.item_doc.get("simultaneous_bookings_allowed"),
-				"display": "background",
-				"color": None,
-				"allDay": 1,
+				# "display": "background",
+				# "color": None,
+				# "allDay": 1,
 			}
 		)
 
@@ -1058,8 +1096,8 @@ def _get_subscriptions_as_events(start, end, item=None, user=None, fields=None, 
 def _get_booking_subscriptions_between(
 	after_date,
 	before_date,
-	item=None,
-	user=None,
+	item: str | None = None,
+	user: str | None = None,
 	fields: list | None = None,
 	filters: list | dict | None = None,
 ):
@@ -1150,9 +1188,8 @@ def _get_booking_subscriptions_between(
 	return subscriptions
 
 
-@frappe.whitelist(allow_guest=True)
 @cache
-def get_item_calendar(item=None, uom=None):
+def get_item_calendar(item: str | None = None, uom: str | None = None) -> "item_calendar_t":
 	if item and not uom:
 		uom = frappe.get_cached_value("Item", item, "sales_uom")
 

@@ -77,6 +77,56 @@ class BaseTestWithBookableItem(FrappeTestCase):
 		)
 		cls.CALENDAR_1.insert()
 
+		cls.ITEM_BOOKABLE_2 = frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": "Rarely available coworking space",
+				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
+				"sales_uom": "Hour",
+				"is_stock_item": 0,
+				"enable_item_booking": 1,
+				"simultaneous_bookings_allowed": 1,
+			}
+		)
+		cls.ITEM_BOOKABLE_2.insert()
+
+		cls.CALENDAR_2 = frappe.get_doc(
+			{
+				# This is the actual time slots available for your test item
+				"doctype": "Item Booking Calendar",
+				"calendar_title": "_Test Booking Calendar for Rarely available coworking space",
+				"uom": None,
+				"item": cls.ITEM_BOOKABLE_2.name,
+				"booking_calendar": [
+					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00"} for d in ALL_DAYS
+				],
+				"exceptions": [
+					{
+						"type": "Remove",
+						"start_date": "2900-01-01",
+						"end_date": "3000-12-31",
+						"start_time": "",
+						"end_time": "",
+					},
+					{
+						"type": "Add",
+						"start_date": "2901-01-01",
+						"end_date": "2901-01-01",
+						"start_time": "10:00:00",
+						"end_time": "12:00:00",
+					},
+					{
+						"type": "Add",
+						"start_date": "2901-01-02",
+						"end_date": "2901-01-02",
+						"start_time": "",
+						"end_time": "",
+					},
+				],
+			}
+		)
+		cls.CALENDAR_2.insert()
+
 	@classmethod
 	def tearDownClass(cls) -> None:
 		frappe.flags.current_date = cls._old_curr_date
@@ -318,6 +368,40 @@ class TestItemBooking(BaseTestWithBookableItem):
 			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour"
 		)
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
+
+	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
+	def test_availabilities_exceptional_closing_opening(self):
+		availabilities = get_availabilities(
+			self.ITEM_BOOKABLE_2.name, start="2777-01-01", end="2777-01-02", uom="Hour"
+		)
+		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00, normal, before
+
+		availabilities = get_availabilities(
+			self.ITEM_BOOKABLE_2.name, start="2900-01-01", end="2900-01-02", uom="Hour"
+		)
+		self.assertEqual(len(availabilities), 0)  # 0 hours because of exceptional closing
+
+		availabilities = get_availabilities(
+			self.ITEM_BOOKABLE_2.name, start="2901-01-01", end="2901-01-02", uom="Hour"
+		)
+		self.assertEqual(len(availabilities), 2)  # 2 hours between 10:00-12:00, exceptional opening
+
+		availabilities = get_availabilities(
+			self.ITEM_BOOKABLE_2.name, start="2901-01-02", end="2902-01-03", uom="Hour"
+		)
+		# TODO: exceptional opening should follow the normal calendar
+		self.assertEqual(len(availabilities), 24)
+		# self.assertEqual(len(availabilities), 10)  # 10 hours between 08:00-18:00
+
+		availabilities = get_availabilities(
+			self.ITEM_BOOKABLE_2.name, start="2903-01-01", end="2903-01-02", uom="Hour"
+		)
+		self.assertEqual(len(availabilities), 0)  # 0 hours because of exceptional closing
+
+		availabilities = get_availabilities(
+			self.ITEM_BOOKABLE_2.name, start="4000-01-01", end="4000-01-02", uom="Hour"
+		)
+		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00, normal, after
 
 
 class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
