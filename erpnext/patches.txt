@@ -351,6 +351,7 @@ erpnext.patches.v14_0.rename_over_order_allowance_field
 erpnext.patches.v14_0.migrate_delivery_stop_lock_field
 execute:frappe.db.set_single_value("Payment Reconciliation", "invoice_limit", 50)
 execute:frappe.db.set_single_value("Payment Reconciliation", "payment_limit", 50)
+erpnext.patches.v15_0.set_reserved_stock_in_bin
 
 # @dokos
 erpnext.patches.dokos.v3_0.add_expiration_date_to_booking_legder
