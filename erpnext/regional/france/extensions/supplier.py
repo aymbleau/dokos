@@ -46,7 +46,9 @@ def update_tax_id(doc, vat_number):
 	elif doc.tax_id != vat_number:
 		frappe.msgprint(
 			_(
-				"The VAT number registered in this document doesn't match the VAT number available publicly for this company."
+				"The VAT number registered in this document doesn't match the VAT number available publicly for this company: {0}".format(
+					vat_number
+				)
 			)
 		)
 
