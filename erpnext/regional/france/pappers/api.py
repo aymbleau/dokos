@@ -198,8 +198,7 @@ def setup_custom_fields():
 		dict(
 			fieldname="devise_capital",
 			label="Devise du capital",
-			fieldtype="Link",
-			options="Currency",
+			fieldtype="Data",
 			insert_after="capital",
 			hidden=True,
 		),
