@@ -28,6 +28,7 @@
   "is_return",
   "return_against",
   "update_billed_amount_in_sales_order",
+  "update_billed_amount_in_delivery_note",
   "is_debit_note",
   "amended_from",
   "down_payment_section",
@@ -1866,6 +1867,13 @@
    "label": "Use Company default Cost Center for Round off"
   },
   {
+   "default": "0",
+   "depends_on": "eval: doc.is_return",
+   "fieldname": "update_billed_amount_in_delivery_note",
+   "fieldtype": "Check",
+   "label": "Update Billed Amount in Delivery Note"
+  },
+  {
    "fieldname": "accounting_journal",
    "fieldtype": "Link",
    "label": "Accounting Journal",
@@ -1893,7 +1901,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2023-09-01 14:27:47.681160",
+ "modified": "2023-11-03 14:39:38.012346",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
