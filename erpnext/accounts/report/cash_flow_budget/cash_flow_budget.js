@@ -77,11 +77,6 @@ frappe.query_reports["Cash Flow Budget"] = {
 		})
 	},
 	after_datatable_render(datatable) {
-
-		if (!frappe.sys_defaults.use_tabulator) {
-			return
-		}
-
 		var withIcon = function(cell, formatterParams, onRendered){
 			const value = cell.getValue()
 			const data = cell.getData()
