@@ -136,6 +136,8 @@ def get_item_details(args, doc=None, for_validate=False, overwrite_warehouse=Tru
 		out.bom = args.get("bom") or get_default_bom(args.item_code)
 
 	get_gross_profit(out)
+	get_supplier_cost(out)
+
 	if args.doctype == "Material Request":
 		out.rate = args.rate or out.price_list_rate
 		out.amount = flt(args.qty) * flt(out.rate)
@@ -1413,3 +1415,33 @@ def get_blanket_order_details(args):
 		blanket_order_details = blanket_order_details[0] if blanket_order_details else ""
 
 	return blanket_order_details
+
+
+@frappe.whitelist()
+def get_supplier_cost(out):
+	if isinstance(out, str):
+		out = frappe.parse_json(out)
+
+	price_list_args = out.copy()
+	price_list_args["customer"] = None
+
+	if out.get("supplier"):
+		if not (
+			buying_price_list := frappe.get_cached_value("Supplier", out["supplier"], "default_price_list")
+		):
+			buying_price_list = frappe.db.get_single_value("Buying Settings", "buying_price_list")
+
+	price_list_args["price_list"] = buying_price_list
+
+	if not (
+		unit_cost_price := get_price_list_rate_for(price_list_args, price_list_args.get("item_code"))
+	):
+		price_list_args["supplier"] = None
+		unit_cost_price = get_price_list_rate_for(price_list_args, price_list_args.get("item_code"))
+
+	if unit_cost_price:
+		out.update(
+			{"unit_cost_price": unit_cost_price, "cost_price": flt(unit_cost_price) * flt(out["qty"])}
+		)
+
+	return out
