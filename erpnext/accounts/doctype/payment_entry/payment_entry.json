@@ -610,32 +610,8 @@
    "fieldtype": "Select",
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "\nDraft\nCancelled\nUnreconciled\nReconciled\nPending",
-   "read_only": 1
-  },
-  {
-   "fieldname": "unreconciled_from_amount",
-   "fieldtype": "Currency",
-   "label": "Unreconciled Amount",
    "no_copy": 1,
-   "print_hide": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "unreconciled_to_amount",
-   "fieldtype": "Currency",
-   "label": "Unreconciled Amount",
-   "no_copy": 1,
-   "print_hide": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "unreconciled_amount",
-   "fieldtype": "Currency",
-   "hidden": 1,
-   "label": "Unreconciled Amount",
-   "no_copy": 1,
-   "print_hide": 1,
+   "options": "\nDraft\nSubmitted\nCancelled",
    "read_only": 1
   },
   {
@@ -808,14 +784,8 @@
  "index_web_pages_for_search": 1,
  "is_sealed": 1,
  "is_submittable": 1,
- "links": [
-  {
-   "group": "Integration Request",
-   "link_doctype": "Integration Request",
-   "link_fieldname": "reference_docname"
-  }
- ],
- "modified": "2023-06-19 11:38:04.387219",
+ "links": [],
+ "modified": "2023-11-08 21:51:03.482709",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Entry",
