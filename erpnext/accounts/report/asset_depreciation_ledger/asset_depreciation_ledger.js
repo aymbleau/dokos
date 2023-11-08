@@ -51,7 +51,7 @@ frappe.query_reports["Asset Depreciation Ledger"] = {
 		},
 		{
 			"fieldname": "include_default_book_assets",
-			"label": __("Include Default FB Assets"),
+			"label": __("Include Default Book Assets"),
 			"fieldtype": "Check",
 			"default": 1
 		},

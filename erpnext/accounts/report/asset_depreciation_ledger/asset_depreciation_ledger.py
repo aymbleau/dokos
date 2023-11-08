@@ -44,7 +44,7 @@ def get_data(filters):
 
 	if filters.get("include_default_book_assets") and company_fb:
 		if filters.get("finance_book") and cstr(filters.get("finance_book")) != cstr(company_fb):
-			frappe.throw(_("To use a different finance book, please uncheck 'Include Default FB Assets'"))
+			frappe.throw(_("To use a different finance book, please uncheck 'Include Default Book Assets'"))
 		else:
 			finance_book = company_fb
 	elif filters.get("finance_book"):
