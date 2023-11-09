@@ -96,7 +96,7 @@ class PaymentRequest(Document):
 			)
 
 	def on_submit(self):
-		self.db_set("status", "Initiated")
+		self.db_set("status", "Requested")
 		send_mail = True
 		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 
@@ -477,9 +477,9 @@ class PaymentRequest(Document):
 
 		if next_status in PAID_STATUSES:
 			self.run_method("set_as_paid", reference_no)
-		elif (curr_status == "Initiated") and (next_status == "Pending") and is_not_draft:
+		elif (curr_status == "Requested") and (next_status == "Pending") and is_not_draft:
 			self.db_set("status", "Pending", commit=True)
-		elif (curr_status in ("Pending", "Initiated")) and (next_status == "Payment Method Registered"):
+		elif (curr_status in ("Pending", "Requested")) and (next_status == "Payment Method Registered"):
 			self.run_method("set_payment_method_registered")
 
 		self.db_set("transaction_reference", reference_no, commit=True)
