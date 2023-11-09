@@ -611,7 +611,32 @@
    "in_standard_filter": 1,
    "label": "Status",
    "no_copy": 1,
-   "options": "\nDraft\nSubmitted\nCancelled",
+   "options": "\nDraft\nCancelled\nUnreconciled\nReconciled\nPending",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unreconciled_from_amount",
+   "fieldtype": "Currency",
+   "label": "Unreconciled Amount",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "unreconciled_to_amount",
+   "fieldtype": "Currency",
+   "label": "Unreconciled Amount",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "unreconciled_amount",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Unreconciled Amount",
+   "no_copy": 1,
+   "print_hide": 1,
    "read_only": 1
   },
   {
