@@ -1431,7 +1431,7 @@ def get_supplier_cost(out):
 		):
 			buying_price_list = frappe.db.get_single_value("Buying Settings", "buying_price_list")
 
-	price_list_args["price_list"] = buying_price_list
+		price_list_args["price_list"] = buying_price_list
 
 	if not (
 		unit_cost_price := get_price_list_rate_for(price_list_args, price_list_args.get("item_code"))
