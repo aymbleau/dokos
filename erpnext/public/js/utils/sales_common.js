@@ -393,7 +393,7 @@ erpnext.sales_common = {
 					}).then(r => {
 						if(!r.exc) {
 							frappe.model.set_value(cdt, cdn, "unit_cost_price", r.message?.unit_cost_price || 0.0);
-							frappe.model.set_value(cdt, cdn, "cost_price", r.message?.unit_cost || 0.0);
+							frappe.model.set_value(cdt, cdn, "cost_price", r.message?.cost_price || 0.0);
 						}
 					});
 				} else {
