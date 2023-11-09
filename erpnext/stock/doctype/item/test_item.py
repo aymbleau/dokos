@@ -216,7 +216,7 @@ class TestItem(FrappeTestCase):
 		]
 
 		expected_item_tax_map = {
-			"": [],
+			None: [],
 			"_Test Account Excise Duty @ 10 - _TC": [
 				{"account": "_Test Account Excise Duty - _TC", "rate": 10.0, "description": None}
 			],
