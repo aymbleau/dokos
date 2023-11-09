@@ -10,6 +10,4 @@ def execute():
 
 	if frappe.reload_doc("accounts", "doctype", "Payment Request"):
 		so = frappe.qb.DocType("Payment Request")
-		frappe.qb.update(so).set(so.status, "Requested").where(
-			so.payment_request_type == "Inward"
-		).where(so.status == "Initiated").run()
+		frappe.qb.update(so).set(so.status, "Requested").where(so.status == "Initiated").run()
