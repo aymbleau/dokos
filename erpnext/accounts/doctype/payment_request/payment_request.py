@@ -142,30 +142,14 @@ class PaymentRequest(Document):
 		controller = _get_payment_gateway_controller(self.payment_gateway)
 		return can_make_immediate_payment(self, controller)
 
-	@frappe.whitelist()
-	def process_payment_immediately(self):
-		if (
-			frappe.conf.mute_payment_gateways
-			or not self.get("payment_gateway")
-			or not self.check_immediate_payment_for_gateway()
-		):
-			return
-
-		return self.get_immediate_payment_for_gateway(self.payment_gateway)
-
-	def get_immediate_payment_for_gateway(self, gateway):
-		controller = _get_payment_gateway_controller(gateway)
-		if hasattr(controller, "immediate_payment_processing"):
-			result = controller.immediate_payment_processing(
-				reference=self.name,
-				customer=self.get_customer(),
-				amount=flt(self.grand_total, self.precision("grand_total")),
-				currency=self.currency,
-				description=self.subject,
-				metadata={
-					"reference_doctype": self.doctype,
-					"reference_name": self.name,
-				},
+	def get_payment_url(self):
+		if self.reference_doctype != "Fees":
+			data = frappe.db.get_value(
+				self.reference_doctype, self.reference_name, ["company", "customer_name"], as_dict=1
+			)
+		else:
+			data = frappe.db.get_value(
+				self.reference_doctype, self.reference_name, ["student_name"], as_dict=1
 			)
 			if result:
 				self.db_set("transaction_reference", result, commit=True)
