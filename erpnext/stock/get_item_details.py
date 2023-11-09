@@ -1443,5 +1443,5 @@ def get_supplier_cost(out):
 		out.update(
 			{"unit_cost_price": unit_cost_price, "cost_price": flt(unit_cost_price) * flt(out["qty"])}
 		)
-	print(out)
+
 	return out
