@@ -809,7 +809,13 @@
  "index_web_pages_for_search": 1,
  "is_sealed": 1,
  "is_submittable": 1,
- "links": [],
+ "links": [
+  {
+   "group": "Integration Request",
+   "link_doctype": "Integration Request",
+   "link_fieldname": "reference_docname"
+  }
+ ],
  "modified": "2023-11-08 21:51:03.482709",
  "modified_by": "Administrator",
  "module": "Accounts",
