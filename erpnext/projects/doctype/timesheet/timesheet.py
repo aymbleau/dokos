@@ -506,3 +506,94 @@ def get_list_context(context=None):
 		"get_list": get_timesheets_list,
 		"row_template": "templates/includes/timesheet/timesheet_row.html",
 	}
+
+
+@frappe.whitelist()
+def add_time_log(values: str | dict):
+	values = frappe.parse_json(values)
+
+	if (
+		values.doctype == "Timesheet Details"
+		and values.name
+		and frappe.db.exists("Timesheet Detail", values.name)
+	):
+		return update_time_log(values)
+
+	# Find a suitable timesheet
+	ts_filters = {
+		"employee": ["=", values.employee],
+		"parent_project": ["is", "not set"],
+		"docstatus": ["=", 0],
+	}
+
+	ts: Timesheet
+	matches = frappe.get_list("Timesheet", filters=ts_filters, fields=["name"], limit=1)
+	if matches:
+		ts = frappe.get_doc("Timesheet", matches[0].name)  # type: ignore
+	else:
+		ts = frappe.new_doc("Timesheet")  # type: ignore
+		ts.update(
+			{
+				"employee": values.employee,
+				"parent_project": None,
+			}
+		)
+
+	# Insert timelog
+	ts.append("time_logs", values)
+
+	# Save timesheet
+	ts.save()
+
+	return ts.name
+
+
+@frappe.whitelist()
+def update_time_log(values: str | dict, delete=False):
+	values = frappe.parse_json(values)
+
+	tl = frappe.get_doc("Timesheet Detail", values.name)
+	if tl.parenttype != "Timesheet":
+		return
+	ts: Timesheet = frappe.get_doc("Timesheet", tl.parent)  # type: ignore
+
+	# Update timelog
+	if rows := ts.get("time_logs", {"name": values.name}):
+		row = rows[0]
+		if delete:
+			ts.remove(row)
+		else:
+			row.update(values)
+		ts.save()
+		return ts.name
+
+
+@frappe.whitelist()
+def delete_time_log(values: str | dict):
+	update_time_log(values, delete=True)
+
+
+@frappe.whitelist()
+def get_time_logs(start, end, filters=None):
+	filters = json.loads(filters) if filters else []
+
+	start_date = "ifnull(%s, '0001-01-01 00:00:00')" % "from_time"
+	end_date = "ifnull(%s, '2999-12-31 00:00:00')" % "to_time"
+	filters += [
+		["Timesheet Detail", start_date, "<=", end],
+		["Timesheet Detail", end_date, ">=", start],
+	]
+
+	fields = [
+		"time_logs.parent",
+		"time_logs.name",
+		"time_logs.from_time",
+		"time_logs.to_time",
+		"time_logs.hours",
+		"time_logs.activity_type",
+		"time_logs.project",
+		"time_logs.task",
+	]
+	events = frappe.get_list("Timesheet", fields=fields, filters=filters)
+
+	return events
