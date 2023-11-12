@@ -331,13 +331,15 @@ class Customer(TransactionBase):
 
 def create_contact(contact, party_type, party, email):
 	"""Create contact based on given contact name"""
-	contact = contact.split(" ")
+	names = contact.split(" ")
 
 	contact = frappe.get_doc(
 		{
 			"doctype": "Contact",
-			"first_name": contact[0],
-			"last_name": len(contact) > 1 and contact[1] or "",
+			"first_name": names[0],
+			"middle_name": len(names) > 2 and " ".join(names[1:-1]) or "",
+			"last_name": len(names) > 1 and names[-1] or "",
+			"is_primary_contact": 1,
 		}
 	)
 	contact.append("email_ids", dict(email_id=email, is_primary=1))
@@ -682,33 +684,27 @@ def get_credit_limit(customer, company):
 
 
 def make_contact(args, is_primary_contact=1):
-	names = (args.get("customer_name") or args.get("supplier_name")).strip().split(" ")
-	if len(names) > 1:
-		first_name, last_name = names[0], " ".join(names[1:])
-	else:
-		first_name, last_name = args.get("customer_name"), None
-
-	parent = None
-	if args.get("email_id"):
-		parent = frappe.db.get_value("Contact Email", {"email_id": args.get("email_id")}, "parent")
-
-	if not parent and args.get("mobile_no"):
-		parent = frappe.db.get_value("Contact Phone", {"phone": args.get("mobile_no")}, "parent")
-
-	if parent:
-		contact = frappe.get_doc("Contact", parent)
-	else:
-		contact = frappe.get_doc(
+	values = {
+		"doctype": "Contact",
+		"is_primary_contact": is_primary_contact,
+		"links": [{"link_doctype": args.get("doctype"), "link_name": args.get("name")}],
+	}
+	if args.customer_type == "Individual":
+		names = args.get("customer_name").split(" ")
+		values.update(
 			{
-				"doctype": "Contact",
-				"first_name": first_name,
-				"last_name": last_name,
-				"is_primary_contact": is_primary_contact,
+				"first_name": names[0],
+				"middle_name": len(names) > 2 and " ".join(names[1:-1]) or "",
+				"last_name": len(names) > 1 and names[-1] or "",
 			}
 		)
-
-	if not contact.has_link(args.get("doctype"), args.get("name")):
-		contact.append("links", {"link_doctype": args.get("doctype"), "link_name": args.get("name")})
+	else:
+		values.update(
+			{
+				"company_name": args.get("customer_name"),
+			}
+		)
+	contact = frappe.get_doc(values)
 
 	if args.get("email_id"):
 		contact.add_email(args.get("email_id"), is_primary=True)
