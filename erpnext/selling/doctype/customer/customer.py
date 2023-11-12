@@ -346,26 +346,6 @@ def create_contact(contact, party_type, party, email):
 	return doc.insert()
 
 
-def make_customer_from_contact(contact_doc, ignore_permissions=False):
-	customer_name = " ".join(
-		str(contact_doc.get(k, ""))
-		for k in ("first_name", "middle_name", "last_name")
-		if contact_doc.get(k, "")
-	)
-	customer = frappe.get_doc(
-		{
-			"doctype": "Customer",
-			"customer_name": customer_name,
-			"salutation": contact_doc.get("salutation"),
-			"gender": contact_doc.get("gender"),
-			"name": contact_doc.get("customer_primary_contact"),
-			"customer_type": "Individual",
-		}
-	)
-	customer.insert(ignore_permissions=ignore_permissions)
-	return customer
-
-
 @frappe.whitelist()
 def make_quotation(source_name, target_doc=None):
 	def set_missing_values(source, target):
@@ -773,6 +753,15 @@ def get_customer_primary_contact(doctype, txt, searchfield, start, page_len, fil
 			and `tabContact`.name like %(txt)s
 		""",
 		{"customer": customer, "txt": "%%%s%%" % txt},
+	)
+
+	return (
+		qb.from_(con)
+		.join(dlink)
+		.on(con.name == dlink.parent)
+		.select(con.name, con.email_id)
+		.where((dlink.link_name == customer) & (con.name.like(f"%{txt}%")))
+		.run()
 	)
 
 
