@@ -333,24 +333,6 @@ class Customer(TransactionBase):
 		)
 
 
-def create_contact(contact, party_type, party, email):
-	"""Create contact based on given contact name"""
-	names = contact.split(" ")
-
-	contact = frappe.get_doc(
-		{
-			"doctype": "Contact",
-			"first_name": names[0],
-			"middle_name": len(names) > 2 and " ".join(names[1:-1]) or "",
-			"last_name": len(names) > 1 and names[-1] or "",
-			"is_primary_contact": 1,
-		}
-	)
-	contact.append("email_ids", dict(email_id=email, is_primary=1))
-	contact.append("links", dict(link_doctype=party_type, link_name=party))
-	contact.insert()
-
-
 def make_customer_from_contact(contact_doc, ignore_permissions=False):
 	customer_name = " ".join(
 		str(contact_doc.get(k, ""))
