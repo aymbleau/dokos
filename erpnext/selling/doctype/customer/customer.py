@@ -667,6 +667,7 @@ def get_credit_limit(customer, company):
 	return flt(credit_limit)
 
 
+
 def make_contact(args, is_primary_contact=1):
 	values = {
 		"doctype": "Contact",
@@ -680,26 +681,6 @@ def make_contact(args, is_primary_contact=1):
 				"first_name": first,
 				"middle_name": middle,
 				"last_name": last,
-			}
-		)
-	else:
-		first_name, last_name = args.get("customer_name"), None
-
-	parent = None
-	if args.get("email_id"):
-		parent = frappe.db.get_value("Contact Email", {"email_id": args.get("email_id")}, "parent")
-
-	if not parent and args.get("mobile_no"):
-		parent = frappe.db.get_value("Contact Phone", {"phone": args.get("mobile_no")}, "parent")
-
-	if parent:
-		contact = frappe.get_doc("Contact", parent)
-	else:
-		contact = frappe.get_doc(
-			{
-				"first_name": names[0],
-				"middle_name": len(names) > 2 and " ".join(names[1:-1]) or "",
-				"last_name": len(names) > 1 and names[-1] or "",
 			}
 		)
 	else:
