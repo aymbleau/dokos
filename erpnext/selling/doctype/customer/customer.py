@@ -333,21 +333,24 @@ class Customer(TransactionBase):
 		)
 
 
-def create_contact(contact, party_type, party, email):
-	"""Create contact based on given contact name"""
-	first, middle, last = parse_full_name(contact)
-	doc = frappe.get_doc(
+def make_customer_from_contact(contact_doc, ignore_permissions=False):
+	customer_name = " ".join(
+		str(contact_doc.get(k, ""))
+		for k in ("first_name", "middle_name", "last_name")
+		if contact_doc.get(k, "")
+	)
+	customer = frappe.get_doc(
 		{
-			"doctype": "Contact",
-			"first_name": first,
-			"middle_name": middle,
-			"last_name": last,
-			"is_primary_contact": 1,
+			"doctype": "Customer",
+			"customer_name": customer_name,
+			"salutation": contact_doc.get("salutation"),
+			"gender": contact_doc.get("gender"),
+			"name": contact_doc.get("customer_primary_contact"),
+			"customer_type": "Individual",
 		}
 	)
-	doc.append("email_ids", dict(email_id=email, is_primary=1))
-	doc.append("links", dict(link_doctype=party_type, link_name=party))
-	return doc.insert()
+	customer.insert(ignore_permissions=ignore_permissions)
+	return customer
 
 
 @frappe.whitelist()
