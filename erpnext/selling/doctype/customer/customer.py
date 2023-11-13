@@ -682,44 +682,28 @@ def get_credit_limit(customer, company):
 
 
 def make_contact(args, is_primary_contact=1):
-	names = (args.get("customer_name") or args.get("supplier_name")).strip().split(" ")
-	if len(names) > 1:
-		first_name, last_name = names[0], " ".join(names[1:])
-	else:
-		first_name, last_name = args.get("customer_name"), None
-
-	parent = None
-	if args.get("email_id"):
-		parent = frappe.db.get_value("Contact Email", {"email_id": args.get("email_id")}, "parent")
-
-	if not parent and args.get("mobile_no"):
-		parent = frappe.db.get_value("Contact Phone", {"phone": args.get("mobile_no")}, "parent")
-
-	if parent:
-		contact = frappe.get_doc("Contact", parent)
-	else:
-		contact = frappe.get_doc(
-			{
-				"doctype": "Contact",
-				"first_name": first_name,
-				"last_name": last_name,
-				"is_primary_contact": is_primary_contact,
-			}
-		)
-
-	if not contact.has_link(args.get("doctype"), args.get("name")):
-		contact.append("links", {"link_doctype": args.get("doctype"), "link_name": args.get("name")})
-
+	contact = frappe.get_doc(
+		{
+			"doctype": "Contact",
+			"first_name": args.get("customer_name"),
+			"is_primary_contact": is_primary_contact,
+			"links": [{"link_doctype": args.get("doctype"), "link_name": args.get("name")}],
+		}
+	)
 	if args.get("email_id"):
 		contact.add_email(args.get("email_id"), is_primary=True)
 	if args.get("mobile_no"):
 		contact.add_phone(args.get("mobile_no"), is_primary_mobile_no=True)
-	contact.save()
+
+	if flags := args.get("flags"):
+		contact.insert(ignore_permissions=flags.get("ignore_permissions"))
+	else:
+		contact.insert()
 
 	return contact
 
 
-def make_address(args, is_primary_address=1):
+def make_address(args, is_primary_address=1, is_shipping_address=1):
 	reqd_fields = []
 	for field in ["city", "country"]:
 		if not args.get(field):
@@ -735,16 +719,23 @@ def make_address(args, is_primary_address=1):
 	address = frappe.get_doc(
 		{
 			"doctype": "Address",
-			"address_title": args.get("name"),
+			"address_title": args.get("customer_name"),
 			"address_line1": args.get("address_line1"),
 			"address_line2": args.get("address_line2"),
 			"city": args.get("city"),
 			"state": args.get("state"),
 			"pincode": args.get("pincode"),
 			"country": args.get("country"),
+			"is_primary_address": is_primary_address,
+			"is_shipping_address": is_shipping_address,
 			"links": [{"link_doctype": args.get("doctype"), "link_name": args.get("name")}],
 		}
-	).insert()
+	)
+
+	if flags := args.get("flags"):
+		address.insert(ignore_permissions=flags.get("ignore_permissions"))
+	else:
+		address.insert()
 
 	return address
 
