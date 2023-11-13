@@ -670,6 +670,7 @@ def get_credit_limit(customer, company):
 	return flt(credit_limit)
 
 
+
 def make_contact(args, is_primary_contact=1):
 	values = {
 		"doctype": "Contact",
@@ -677,12 +678,12 @@ def make_contact(args, is_primary_contact=1):
 		"links": [{"link_doctype": args.get("doctype"), "link_name": args.get("name")}],
 	}
 	if args.customer_type == "Individual":
-		names = args.get("customer_name").split(" ")
+		first, middle, last = parse_full_name(args.get("customer_name"))
 		values.update(
 			{
-				"first_name": names[0],
-				"middle_name": len(names) > 2 and " ".join(names[1:-1]) or "",
-				"last_name": len(names) > 1 and names[-1] or "",
+				"first_name": first,
+				"middle_name": middle,
+				"last_name": last,
 			}
 		)
 	else:
@@ -756,3 +757,22 @@ def get_customer_primary_contact(doctype, txt, searchfield, start, page_len, fil
 		""",
 		{"customer": customer, "txt": "%%%s%%" % txt},
 	)
+
+	return (
+		qb.from_(con)
+		.join(dlink)
+		.on(con.name == dlink.parent)
+		.select(con.name, con.email_id)
+		.where((dlink.link_name == customer) & (con.name.like(f"%{txt}%")))
+		.run()
+	)
+
+
+def parse_full_name(full_name: str) -> tuple[str, str | None, str | None]:
+	"""Parse full name into first name, middle name and last name"""
+	names = full_name.split()
+	first_name = names[0]
+	middle_name = " ".join(names[1:-1]) if len(names) > 2 else None
+	last_name = names[-1] if len(names) > 1 else None
+
+	return first_name, middle_name, last_name
