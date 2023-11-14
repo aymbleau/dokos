@@ -169,6 +169,7 @@
    "width": "300px"
   },
   {
+   "fetch_from": "item_code.image",
    "fieldname": "image",
    "fieldtype": "Attach",
    "hidden": 1,
@@ -897,7 +898,7 @@
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-10-20 15:02:51.777051",
+ "modified": "2023-11-14 18:37:38.638144",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Delivery Note Item",
