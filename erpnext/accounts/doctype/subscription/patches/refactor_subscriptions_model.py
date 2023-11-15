@@ -145,6 +145,19 @@ def fix_new_orders_status():
 			):
 				doc.set_state("payment_request", pr)
 
+		# Set mode of payment from latest paid payment request
+		if prs := frappe.get_all(
+			"Payment Request",
+			filters=dict(subscription=doc.name, status="Paid"),
+			fields=["name", "payment_gateway"],
+			order_by="transaction_date DESC",
+		):
+			mop = frappe.db.get_value("Mode of Payment", dict(payment_gateway=prs[0].payment_gateway))
+			print(prs, mop)
+			if mop:
+				doc.payment_gateway = mop
+				doc.db_set("payment_gateway", mop)
+
 		doc.flags.mute_emails = True
 		doc.run_method("process")
 
