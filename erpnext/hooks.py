@@ -112,7 +112,7 @@ gcalendar_integrations = {
 website_generators = ["BOM", "Sales Partner"]
 
 website_context = {
-	"favicon": "/assets/erpnext/images/favicon.ico",
+	"favicon": "/assets/erpnext/images/favicon.png",
 	"splash_image": "/assets/erpnext/images/dokos_logo.svg",
 }
 
