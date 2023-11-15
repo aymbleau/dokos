@@ -139,6 +139,12 @@ def fix_new_orders_status():
 		):
 			doc.set_state("sales_invoice", si)
 
+			if pr := frappe.db.get_value(
+				"Payment Request",
+				dict(reference_doctype="Sales Invoice", reference_name=si),
+			):
+				doc.set_state("payment_request", pr)
+
 		doc.flags.mute_emails = True
 		doc.run_method("process")
 
