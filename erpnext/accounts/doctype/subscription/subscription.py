@@ -92,6 +92,7 @@ class Subscription(Document):
 		total: DF.Currency
 		trial_period_end: DF.Date | None
 	# end: auto-generated types
+
 	def onload(self):
 		SubscriptionPlansManager(self).set_plans_rates()
 

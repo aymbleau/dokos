@@ -130,6 +130,15 @@ def migrate_recurring_items(subscriptions):
 def fix_new_orders_status():
 	for subscription in frappe.get_all("Subscription", filters={"status": ["!=", "Cancelled"]}):
 		doc = frappe.get_doc("Subscription", subscription.name)
+
+		if si := frappe.db.get_value(
+			"Sales Invoice",
+			dict(
+				subscription=doc.name, from_date=doc.current_invoice_start, to_date=doc.current_invoice_end
+			),
+		):
+			doc.set_state("sales_invoice", si)
+
 		doc.flags.mute_emails = True
 		doc.run_method("process")
 
@@ -141,4 +150,4 @@ def fix_new_orders_status():
 			and frappe.db.get_value("Sales Order", sales_order, "per_billed") == 0.0
 			and sales_invoice
 		):
-			frappe.db.set_value("Sales Order", sales_order[0].name, "status", "Closed")
+			frappe.db.set_value("Sales Order", sales_order, "status", "Closed")
