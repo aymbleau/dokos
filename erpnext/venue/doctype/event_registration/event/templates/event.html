@@ -27,16 +27,20 @@
 			</div>
 
 			<div class="event__timing" title="{{ frappe.utils.format_datetime(doc.starts_on, 'medium') }}">
-				{% set on_multiple_days = frappe.utils.getdate(doc.starts_on) != frappe.utils.getdate(doc.ends_on) %}
+				{% set on_multiple_days = doc.ends_on and frappe.utils.getdate(doc.starts_on) != frappe.utils.getdate(doc.ends_on) %}
 
 				{% if on_multiple_days %}
-					{{ frappe.utils.global_date_format(doc.starts_on) }} &ndash; {{ frappe.utils.global_date_format(doc.ends_on) }}
+					{{ frappe.utils.global_date_format(doc.starts_on) }}
+					&ndash;
+					{{ frappe.utils.global_date_format(doc.ends_on) }}
 				{% else %}
 					{{ frappe.utils.global_date_format(doc.starts_on) }}
 					&middot;
 					{{ frappe.utils.get_time(doc.starts_on).strftime("%H:%M") }}
-					&ndash;
-					{{ frappe.utils.get_time(doc.ends_on).strftime("%H:%M") }}
+					{% if doc.ends_on %}
+						&ndash;
+						{{ frappe.utils.get_time(doc.ends_on).strftime("%H:%M") }}
+					{% endif %}
 				{% endif %}
 
 				<br />
