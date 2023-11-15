@@ -152,9 +152,7 @@ def fix_new_orders_status():
 			fields=["name", "payment_gateway"],
 			order_by="transaction_date DESC",
 		):
-			mop = frappe.db.get_value("Mode of Payment", dict(payment_gateway=prs[0].payment_gateway))
-			print(prs, mop)
-			if mop:
+			if mop := frappe.db.get_value("Mode of Payment", dict(payment_gateway=prs[0].payment_gateway)):
 				doc.payment_gateway = mop
 				doc.db_set("payment_gateway", mop)
 
