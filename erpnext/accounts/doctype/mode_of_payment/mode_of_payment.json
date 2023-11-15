@@ -21,6 +21,7 @@
   "cost_center",
   "portal_tab",
   "icon",
+  "portal_title",
   "section_break_rpgt",
   "portal_description"
  ],
@@ -114,12 +115,17 @@
    "fieldname": "portal_description",
    "fieldtype": "Markdown Editor",
    "label": "Portal Description"
+  },
+  {
+   "fieldname": "portal_title",
+   "fieldtype": "Data",
+   "label": "Portal Title"
   }
  ],
  "icon": "fa fa-credit-card",
  "idx": 1,
  "links": [],
- "modified": "2023-10-17 17:36:59.548452",
+ "modified": "2023-11-15 18:59:37.796372",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Mode of Payment",
