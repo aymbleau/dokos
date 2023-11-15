@@ -50,7 +50,7 @@ def get_open_payment_requests_for_subscription(subscription):
 		"Payment Request",
 		filters={
 			"docstatus": 1,
-			"status": "Initiated",
+			"status": "Requested",
 			"reference_doctype": ("in", ("Sales Order", "Sales Invoice")),
 			"reference_name": ("in", orders + invoices),
 		},

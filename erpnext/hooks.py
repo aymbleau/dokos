@@ -620,6 +620,10 @@ get_entries_for_bank_clearance_summary = "erpnext.accounts.report.bank_clearance
 
 get_entries_for_bank_reconciliation_statement = "erpnext.accounts.report.bank_reconciliation_statement.bank_reconciliation_statement.get_entries_for_bank_reconciliation_statement"
 
+authorized_modes_of_payment = (
+	"erpnext.accounts.doctype.mode_of_payment.mode_of_payment.get_authorized_modes_of_payment"
+)
+
 regional_overrides = {
 	"France": {
 		"erpnext.tests.test_regional.test_method": "erpnext.regional.france.utils.test_method",

@@ -24,12 +24,15 @@ class ModeofPayment(Document):
 		cost_center: DF.Link | None
 		enabled: DF.Check
 		fee_account: DF.Link | None
-		icon: DF.Literal["Credit Card", "Wire Transfer", "Bank Draft", "Cash", "Cheque", "Other"]
+		icon: DF.Literal[
+			"Credit Card", "Wire Transfer", "Bank Draft", "Cash", "Cheque", "Phone", "Other"
+		]
 		mode_of_payment: DF.Data
 		payment_gateway: DF.Link | None
 		portal_description: DF.MarkdownEditor | None
+		portal_title: DF.Data | None
 		tax_account: DF.Link | None
-		type: DF.Literal["Cash", "Bank"]
+		type: DF.Literal["Cash", "Bank", "Phone"]
 	# end: auto-generated types
 
 	def validate(self):
@@ -70,3 +73,15 @@ class ModeofPayment(Document):
 					"POS Profile {} contains Mode of Payment {}. Please remove them to disable this mode."
 				).format(frappe.bold(", ".join(pos_profiles)), frappe.bold(str(self.name)))
 				frappe.throw(message, title=_("Not Allowed"))
+
+
+def get_authorized_modes_of_payment():
+	enabled_payment_gateways = frappe.get_all(
+		"Payment Gateway", filters={"disabled": 0}, pluck="name"
+	)
+
+	return frappe.get_all(
+		"Mode of Payment",
+		filters={"enabled": 1, "payment_gateway": ("in", enabled_payment_gateways)},
+		fields=["icon", "payment_gateway", "portal_title as name"],
+	)

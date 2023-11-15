@@ -47,7 +47,7 @@ frappe.ui.form.on("Payment Request", {
 			}, __("Actions"));
 		}
 
-		if(["Initiated", "Pending"].includes(frm.doc.status)) {
+		if(["Requested", "Pending"].includes(frm.doc.status)) {
 			if (!frm.doc.payment_gateway_account) {
 				frm.add_custom_button(__('Create Payment Entry'), function(){
 					frappe.call({
@@ -77,7 +77,7 @@ frappe.ui.form.on("Payment Request", {
 			}
 		}
 
-		if (frm.doc.docstatus === 1 && ["Initiated", "Pending"].includes(frm.doc.status)) {
+		if (frm.doc.docstatus === 1 && ["Requested", "Pending"].includes(frm.doc.status)) {
 			frm.add_custom_button(__('Set as completed'), function(){
 				frappe.xcall("erpnext.accounts.doctype.payment_request.payment_request.make_status_as_completed", {name: frm.doc.name})
 				.then(r => {

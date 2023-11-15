@@ -130,6 +130,34 @@ def migrate_recurring_items(subscriptions):
 def fix_new_orders_status():
 	for subscription in frappe.get_all("Subscription", filters={"status": ["!=", "Cancelled"]}):
 		doc = frappe.get_doc("Subscription", subscription.name)
+
+		if si := frappe.db.get_value(
+			"Sales Invoice",
+			dict(
+				subscription=doc.name, from_date=doc.current_invoice_start, to_date=doc.current_invoice_end
+			),
+		):
+			doc.set_state("sales_invoice", si)
+
+			if pr := frappe.db.get_value(
+				"Payment Request",
+				dict(reference_doctype="Sales Invoice", reference_name=si),
+			):
+				doc.set_state("payment_request", pr)
+
+		# Set mode of payment from latest paid payment request
+		if prs := frappe.get_all(
+			"Payment Request",
+			filters=dict(subscription=doc.name, status="Paid"),
+			fields=["name", "payment_gateway"],
+			order_by="transaction_date DESC",
+		):
+			mop = frappe.db.get_value("Mode of Payment", dict(payment_gateway=prs[0].payment_gateway))
+			print(prs, mop)
+			if mop:
+				doc.payment_gateway = mop
+				doc.db_set("payment_gateway", mop)
+
 		doc.flags.mute_emails = True
 		doc.run_method("process")
 
@@ -141,4 +169,4 @@ def fix_new_orders_status():
 			and frappe.db.get_value("Sales Order", sales_order, "per_billed") == 0.0
 			and sales_invoice
 		):
-			frappe.db.set_value("Sales Order", sales_order[0].name, "status", "Closed")
+			frappe.db.set_value("Sales Order", sales_order, "status", "Closed")
