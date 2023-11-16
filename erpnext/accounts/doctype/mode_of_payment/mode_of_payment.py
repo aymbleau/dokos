@@ -83,5 +83,5 @@ def get_authorized_modes_of_payment():
 	return frappe.get_all(
 		"Mode of Payment",
 		filters={"enabled": 1, "payment_gateway": ("in", enabled_payment_gateways)},
-		fields=["icon", "payment_gateway", "portal_title as name"],
+		fields=["icon", "payment_gateway", "portal_title as title", "name"],
 	)

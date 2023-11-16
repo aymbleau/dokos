@@ -298,9 +298,7 @@ class PaymentRequest(Document):
 		)
 
 		bank_amount = self.grand_total
-		if (
-			party_account_currency == ref_doc.company_currency and party_account_currency != self.currency
-		):
+		if party_account_currency == company_currency and party_account_currency != self.currency:
 			party_amount = ref_doc.get("base_rounded_total") or ref_doc.get("base_grand_total")
 		else:
 			party_amount = self.grand_total
@@ -319,7 +317,7 @@ class PaymentRequest(Document):
 
 		payment_entry.update(
 			{
-				"reference_no": reference_no if reference_no else self.name,
+				"reference_no": reference_no if reference_no else (self.transaction_reference or self.name),
 				"reference_date": nowdate(),
 				"mode_of_payment": self.mode_of_payment,
 				"remarks": _("Payment Entry against {0} {1} via Payment Request {2}").format(
@@ -493,22 +491,29 @@ class PaymentRequest(Document):
 	def get_redirection(self):
 		redirect_to = "no-redirection"
 
-		# if shopping cart enabled and in session
-		shopping_cart_settings = _get_shopping_cart_settings()
+		try:
+			# if shopping cart enabled and in session
+			shopping_cart_settings = _get_shopping_cart_settings()
 
-		if (
-			shopping_cart_settings.get("enabled")
-			and hasattr(frappe.local, "session")
-			and frappe.local.session.user != "Guest"
-		):
+			if (
+				shopping_cart_settings.get("enabled")
+				and hasattr(frappe.local, "session")
+				and frappe.local.session.user != "Guest"
+			):
 
-			success_url = shopping_cart_settings.get("payment_success_url")
-			if success_url:
-				redirect_to = ({"Orders": "/orders", "Invoices": "/invoices", "My Account": "/me"}).get(
-					success_url, "/me"
-				)
-			else:
-				redirect_to = get_url("/orders/{0}".format(self.reference_name))
+				success_url = shopping_cart_settings.get("payment_success_url")
+				if success_url:
+					redirect_to = ({"Orders": "/orders", "Invoices": "/invoices", "My Account": "/me"}).get(
+						success_url, "/me"
+					)
+				else:
+					redirect_to = get_url("/orders/{0}".format(self.reference_name))
+		except Exception:
+			frappe.clear_messages()
+			redirect_to = "payment-success"
+			controller = _get_payment_gateway_controller(self.payment_gateway)
+			if controller.doctype == "Stripe Settings" and controller.redirect_url:
+				redirect_to = controller.redirect_url
 
 		return redirect_to
 
@@ -728,7 +733,7 @@ def resend_payment_email(docname):
 @frappe.whitelist()
 def make_payment_entry(docname):
 	doc = frappe.get_doc("Payment Request", docname)
-	return doc.create_payment_entry(submit=False).as_dict()
+	return doc.create_payment_entry(submit=False, reference_no=doc.transaction_reference).as_dict()
 
 
 def make_status_as_paid(doc, method):
