@@ -123,7 +123,7 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 
 	async getArgs(params) {
 		const args = await super.getArgs(params);
-		// args.filters.push(["Timesheet", "employee", "=", this.getCurrentEmployee()]);
+		args.filters.push(["Timesheet", "employee", "=", await this.getCurrentEmployee()]);
 		return args;
 	}
 
