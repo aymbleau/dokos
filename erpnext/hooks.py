@@ -667,10 +667,6 @@ user_privacy_documents = [
 	},
 ]
 
-webhooks_handler = {
-	"GoCardless": "erpnext.erpnext_integrations.doctype.gocardless_settings.gocardless_settings.handle_webhooks",
-}
-
 # ERPNext doctypes for Global Search
 global_search_doctypes = {
 	"Default": [
