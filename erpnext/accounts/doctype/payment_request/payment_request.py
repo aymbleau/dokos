@@ -298,9 +298,7 @@ class PaymentRequest(Document):
 		)
 
 		bank_amount = self.grand_total
-		if (
-			party_account_currency == ref_doc.company_currency and party_account_currency != self.currency
-		):
+		if party_account_currency == company_currency and party_account_currency != self.currency:
 			party_amount = ref_doc.get("base_rounded_total") or ref_doc.get("base_grand_total")
 		else:
 			party_amount = self.grand_total
@@ -319,7 +317,7 @@ class PaymentRequest(Document):
 
 		payment_entry.update(
 			{
-				"reference_no": reference_no if reference_no else self.name,
+				"reference_no": reference_no if reference_no else (self.transaction_reference or self.name),
 				"reference_date": nowdate(),
 				"mode_of_payment": self.mode_of_payment,
 				"remarks": _("Payment Entry against {0} {1} via Payment Request {2}").format(
@@ -735,7 +733,7 @@ def resend_payment_email(docname):
 @frappe.whitelist()
 def make_payment_entry(docname):
 	doc = frappe.get_doc("Payment Request", docname)
-	return doc.create_payment_entry(submit=False).as_dict()
+	return doc.create_payment_entry(submit=False, reference_no=doc.transaction_reference).as_dict()
 
 
 def make_status_as_paid(doc, method):
