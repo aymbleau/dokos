@@ -167,4 +167,5 @@ def fix_new_orders_status():
 			and frappe.db.get_value("Sales Order", sales_order, "per_billed") == 0.0
 			and sales_invoice
 		):
+			frappe.db.set_value("Sales Order", sales_order, "per_billed", 100.0)
 			frappe.db.set_value("Sales Order", sales_order, "status", "Closed")
