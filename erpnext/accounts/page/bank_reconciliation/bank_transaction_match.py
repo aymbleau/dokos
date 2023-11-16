@@ -286,9 +286,13 @@ class BankTransactionMatch:
 					"amount": x.get("unreconciled_amount"),
 					"posting_date": parent_map.get(x.get("parent"), {}).get("posting_date"),
 					"reference_date": parent_map.get(x.get("parent"), {}).get("cheque_date"),
-					"reference_string": parent_map.get(x.get("parent"), {}).get("cheque_no")
-					or parent_map.get(x.get("parent"), {}).get("remark")
-					or parent_map.get(x.get("parent"), {}).get("user_remark"),
+					"reference_string": f'{x.get("parent")}: {parent_map.get(x.get("parent"), {}).get("cheque_no")}'
+					if parent_map.get(x.get("parent"), {}).get("cheque_no")
+					else (
+						f'{x.get("parent")}: {parent_map.get(x.get("parent"), {}).get("remark")}'
+						if parent_map.get(x.get("parent"), {}).get("remark")
+						else f'{x.get("parent")}: {parent_map.get(x.get("parent"), {}).get("user_remark")}'
+					),
 					"unreconciled_amount": x.get("unreconciled_amount"),
 				},
 			)
