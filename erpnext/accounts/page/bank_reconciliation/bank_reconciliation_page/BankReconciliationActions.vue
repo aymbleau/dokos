@@ -119,8 +119,4 @@ function call_reconciliation() {
 	padding: 15px;
 	width: 50%;
 }
-
-.btn-success,
-.btn-success:hover {
-	color: #fff;
-}</style>
+</style>
