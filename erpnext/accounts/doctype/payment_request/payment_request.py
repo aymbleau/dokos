@@ -493,22 +493,29 @@ class PaymentRequest(Document):
 	def get_redirection(self):
 		redirect_to = "no-redirection"
 
-		# if shopping cart enabled and in session
-		shopping_cart_settings = _get_shopping_cart_settings()
+		try:
+			# if shopping cart enabled and in session
+			shopping_cart_settings = _get_shopping_cart_settings()
 
-		if (
-			shopping_cart_settings.get("enabled")
-			and hasattr(frappe.local, "session")
-			and frappe.local.session.user != "Guest"
-		):
+			if (
+				shopping_cart_settings.get("enabled")
+				and hasattr(frappe.local, "session")
+				and frappe.local.session.user != "Guest"
+			):
 
-			success_url = shopping_cart_settings.get("payment_success_url")
-			if success_url:
-				redirect_to = ({"Orders": "/orders", "Invoices": "/invoices", "My Account": "/me"}).get(
-					success_url, "/me"
-				)
-			else:
-				redirect_to = get_url("/orders/{0}".format(self.reference_name))
+				success_url = shopping_cart_settings.get("payment_success_url")
+				if success_url:
+					redirect_to = ({"Orders": "/orders", "Invoices": "/invoices", "My Account": "/me"}).get(
+						success_url, "/me"
+					)
+				else:
+					redirect_to = get_url("/orders/{0}".format(self.reference_name))
+		except Exception:
+			frappe.clear_messages()
+			redirect_to = "payment-success"
+			controller = _get_payment_gateway_controller(self.payment_gateway)
+			if controller.doctype == "Stripe Settings" and controller.redirect_url:
+				redirect_to = controller.redirect_url
 
 		return redirect_to
 
