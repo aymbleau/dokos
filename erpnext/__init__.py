@@ -3,7 +3,7 @@ import inspect
 
 import frappe
 
-__version__ = "3.36.5"
+__version__ = "3.36.6"
 
 
 def get_default_company(user=None):
