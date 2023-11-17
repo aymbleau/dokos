@@ -125,7 +125,8 @@ class SubscriptionPeriod:
 			and getdate(self.subscription.trial_period_end) >= getdate(nowdate())
 		):
 			return add_to_date(
-				add_days(self.subscription.trial_period_end, 1), **self.get_billing_cycle_data()
+				add_days(self.subscription.trial_period_end, 1),
+				**self.recurrence_period.get_billing_cycle_data()
 			)
 		elif not (self.subscription.generate_invoice_at_period_start):
 			return add_days(self.subscription.current_invoice_end, 1)
