@@ -219,7 +219,7 @@ def get_result(company, fiscal_year):
 		else:
 			EcritureLib = d.get("voucher_type")
 
-		EcritureLib = " ".join(EcritureLib.splitlines())
+		EcritureLib = " ".join(EcritureLib.splitlines()) if EcritureLib else ""
 
 		PieceDate = format_datetime(d.get("GlPostDate"), "yyyyMMdd")
 

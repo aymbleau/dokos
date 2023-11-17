@@ -4,7 +4,7 @@
 from collections import defaultdict
 
 import frappe
-from frappe.utils import add_months, flt, format_date, get_year_start, nowdate
+from frappe.utils import add_days, add_months, flt, format_date, get_year_start, nowdate
 from frappe.utils.dashboard import cache_source
 
 from erpnext import get_default_company
@@ -75,7 +75,7 @@ def get(
 			"values": [],
 		}
 
-		initial_balance = get_bank_transaction_balance_on(bank_account, dates[0])
+		initial_balance = get_bank_transaction_balance_on(bank_account, add_days(dates[0], -1))
 		balance = initial_balance.get("balance")
 		for label in dates:
 			balance += flt(data[bank_account].get(label, 0.0))
