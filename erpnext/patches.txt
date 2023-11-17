@@ -374,6 +374,7 @@ execute:frappe.delete_doc_if_exists("DocType", "Portal Payment Gateways Template
 execute:frappe.delete_doc_if_exists("DocType", "Portal Payment Gateways")
 execute:frappe.delete_doc_if_exists("DocType", "Subscription Event")
 erpnext.patches.dokos.v4_0.set_mode_of_payment_in_payment_requests
+erpnext.patches.dokos.v4_0.add_customer_to_payment_request
 # @dokos
 
 

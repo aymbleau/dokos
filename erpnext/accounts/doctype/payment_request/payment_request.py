@@ -41,6 +41,45 @@ def _get_shopping_cart_settings():
 
 
 class PaymentRequest(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		amended_from: DF.Link | None
+		base_amount: DF.Currency
+		cost_center: DF.Link | None
+		currency: DF.Link | None
+		customer: DF.Link | None
+		email_template: DF.Link | None
+		email_to: DF.Data | None
+		exchange_rate: DF.Float
+		fee_amount: DF.Currency
+		grand_total: DF.Currency
+		message: DF.TextEditor | None
+		mode_of_payment: DF.Link | None
+		mute_email: DF.Check
+		naming_series: DF.Literal["ACC-PRQ-.YYYY.-.MM.-.DD.-"]
+		payment_gateway: DF.Link | None
+		payment_gateway_account: DF.Link | None
+		payment_key: DF.Data | None
+		payment_url: DF.Data | None
+		print_format: DF.Literal
+		project: DF.Link | None
+		reference_doctype: DF.Link | None
+		reference_name: DF.DynamicLink | None
+		status: DF.Literal[
+			"", "Draft", "Requested", "Initiated", "Pending", "Paid", "Failed", "Cancelled", "Completed"
+		]
+		subject: DF.Data | None
+		subscription: DF.Link | None
+		transaction_date: DF.Date | None
+		transaction_reference: DF.Data | None
+	# end: auto-generated types
+
 	def before_insert(self):
 		if not self.payment_key:
 			self.generate_payment_key()
@@ -48,6 +87,7 @@ class PaymentRequest(Document):
 	def validate(self):
 		if self.get("__islocal"):
 			self.status = "Draft"
+		self.set_customer()
 		self.validate_reference_document()
 		self.validate_payment_request_amount()
 		self.set_payment_url()
@@ -180,13 +220,13 @@ class PaymentRequest(Document):
 	def set_payment_url(self):
 		self.payment_url = get_url("/payments?link={0}".format(self.payment_key))
 
+	def set_customer(self):
+		if customer := self.get_customer():
+			self.customer = customer
+
 	def get_customer(self):
 		if frappe.db.has_column(self.reference_doctype, "customer"):
 			return frappe.db.get_value(self.reference_doctype, self.reference_name, "customer")
-
-	@property
-	def customer(self):
-		return self.get_customer()
 
 	@property
 	def reference_document(self):

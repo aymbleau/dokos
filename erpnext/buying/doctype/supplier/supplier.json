@@ -53,6 +53,7 @@
   "mobile_no",
   "email_id",
   "accounting_tab",
+  "mode_of_payment",
   "payment_terms",
   "accounts",
   "settings_tab",
@@ -467,6 +468,12 @@
   {
    "fieldname": "column_break_mglr",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Default Mode of Payment",
+   "options": "Mode of Payment"
   }
  ],
  "icon": "fa fa-user",
@@ -479,7 +486,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2023-10-19 16:55:15.148325",
+ "modified": "2023-11-17 09:41:48.149567",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier",
