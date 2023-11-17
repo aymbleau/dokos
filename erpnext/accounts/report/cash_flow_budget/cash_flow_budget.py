@@ -248,11 +248,11 @@ class CashFlowBudget:
 					recurrence_period_doc = frappe.get_cached_value(
 						"Recurrence Period",
 						subscription.recurrence_period,
-						["billing_interval", "billing_interval_count"],
+						["periodicity", "billing_interval_count"],
 						as_dict=True,
 					)
 					interval, interval_count = (
-						recurrence_period_doc.billing_interval,
+						recurrence_period_doc.periodicity,
 						recurrence_period_doc.billing_interval_count,
 					)
 					next_invoicing_date = add_to_date(
