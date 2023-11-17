@@ -325,6 +325,13 @@ class PaymentEntry(AccountsController):
 				self.set(self.party_account_field, party_account)
 				self.party_account = party_account
 
+			# @dokos
+			if not self.mode_of_payment and (
+				party_mode_of_payment := get_party_mode_of_payment(self.party_type, self.party)
+			):
+				self.set("mode_of_payment", party_mode_of_payment)
+			# @dokos
+
 		if self.paid_from and not (self.paid_from_account_currency or self.paid_from_account_balance):
 			acc = get_account_details(self.paid_from, self.posting_date, self.cost_center)
 			self.paid_from_account_currency = acc.account_currency
@@ -1903,6 +1910,7 @@ def get_party_details(company, party_type, party, date, cost_center=None, down_p
 		"party_balance": party_balance,
 		"account_balance": account_balance,
 		"bank_account": bank_account,
+		"mode_of_payment": get_party_mode_of_payment(party_type, party),
 	}
 
 
@@ -2585,3 +2593,9 @@ def set_payment_entry_as_reconciled(payment_entry):
 	for field in ["unreconciled_from_amount", "unreconciled_to_amount", "unreconciled_amount"]:
 		frappe.db.set_value("Payment Entry", payment_entry, field, 0)
 	frappe.get_doc("Payment Entry", payment_entry).set_status(update=True)
+
+
+# @dokos
+def get_party_mode_of_payment(party_type, party):
+	if frappe.db.has_column(party_type, "mode_of_payment"):
+		return frappe.db.get_value(party_type, party, "mode_of_payment")
