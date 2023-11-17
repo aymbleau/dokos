@@ -3,7 +3,7 @@ frappe.ui.form.on("Payment Request", {
 		frm.set_query("reference_doctype", function() {
 			return {
 				filters: {
-					"name": ["in", ["Sales Order", "Sales Invoice", "Subscription"]]
+					"name": ["in", ["Sales Order", "Sales Invoice", "Subscription", "Purchase Invoice"]]
 				}
 			};
 		});

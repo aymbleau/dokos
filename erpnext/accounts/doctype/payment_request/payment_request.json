@@ -9,12 +9,14 @@
   "transaction_date",
   "payment_key",
   "payment_url",
+  "payment_request_type",
   "column_break_2",
   "naming_series",
   "reference_doctype",
   "reference_name",
   "subscription",
   "customer",
+  "supplier",
   "transaction_details",
   "grand_total",
   "base_amount",
@@ -107,7 +109,7 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:!doc.__islocal",
+   "depends_on": "eval:!doc.__islocal&&doc.payment_request_type==\"Inward\"",
    "fieldname": "recipient_and_message",
    "fieldtype": "Section Break",
    "label": "Recipient Message And Payment Details"
@@ -152,7 +154,7 @@
    "fieldtype": "Section Break"
   },
   {
-   "depends_on": "eval:!doc.mute_email",
+   "depends_on": "eval:!doc.mute_email&&doc.payment_request_type==\"Inward\"",
    "fieldname": "message",
    "fieldtype": "Text Editor",
    "label": "Message"
@@ -194,7 +196,7 @@
    "unique": 1
   },
   {
-   "depends_on": "eval:!doc.mute_email",
+   "depends_on": "eval:!doc.mute_email&&doc.payment_request_type==\"Inward\"",
    "fieldname": "email_template",
    "fieldtype": "Link",
    "label": "Message Template",
@@ -296,12 +298,28 @@
    "label": "Customer",
    "options": "Customer",
    "read_only": 1
+  },
+  {
+   "default": "Inward",
+   "fieldname": "payment_request_type",
+   "fieldtype": "Select",
+   "label": "Payment Request Type",
+   "options": "Outward\nInward",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-11-17 10:23:21.998143",
+ "modified": "2023-11-17 20:18:34.243355",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",

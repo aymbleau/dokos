@@ -66,6 +66,7 @@ class PaymentRequest(Document):
 		payment_gateway: DF.Link | None
 		payment_gateway_account: DF.Link | None
 		payment_key: DF.Data | None
+		payment_request_type: DF.Literal["Outward", "Inward"]
 		payment_url: DF.Data | None
 		print_format: DF.Literal
 		project: DF.Link | None
@@ -87,14 +88,25 @@ class PaymentRequest(Document):
 	def validate(self):
 		if self.get("__islocal"):
 			self.status = "Draft"
-		self.set_customer()
+		self.set_payment_request_type()
 		self.validate_reference_document()
 		self.validate_payment_request_amount()
-		self.set_payment_url()
-		self.set_payment_gateway_from_mode_of_payment()
+		if self.payment_request_type == "Inward":
+			self.set_customer()
+			self.set_payment_url()
+			self.set_payment_gateway_from_mode_of_payment()
+
+		if self.payment_request_type == "Inward":
+			self.set_supplier()
 
 		if self.email_template and not self.message:
 			self.set_message_from_template()
+
+	def set_payment_request_type(self):
+		self.payment_request_type = "Inward"
+		if self.reference_doctype == "Purchase Invoice":
+			self.payment_request_type = "Outward"
+			self.mute_email = True
 
 	def validate_reference_document(self):
 		if not self.reference_doctype or not self.reference_name:
@@ -136,26 +148,29 @@ class PaymentRequest(Document):
 			)
 
 	def on_submit(self):
-		self.db_set("status", "Requested")
-		send_mail = True
-		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+		if self.payment_request_type == "Inward":
+			self.db_set("status", "Requested")
+			send_mail = True
+			ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 
-		if (
-			(hasattr(ref_doc, "order_type") and getattr(ref_doc, "order_type") == "Shopping Cart")
-			or self.flags.mute_email
-			or self.mute_email
-		):
-			send_mail = False
+			if (
+				(hasattr(ref_doc, "order_type") and getattr(ref_doc, "order_type") == "Shopping Cart")
+				or self.flags.mute_email
+				or self.mute_email
+			):
+				send_mail = False
 
-		if not self.message:
-			self.mute_email = True
-			send_mail = False
+			if not self.message:
+				self.mute_email = True
+				send_mail = False
 
-		if send_mail:
-			communication = self.make_communication_entry()
-			self.send_email(communication)
+			if send_mail:
+				communication = self.make_communication_entry()
+				self.send_email(communication)
 
-		self.update_subscription_mode_of_payment()
+			self.update_subscription_mode_of_payment()
+		else:
+			self.db_set("status", "Initiated")
 
 	def on_cancel(self):
 		self.check_if_payment_entry_exists()
@@ -224,9 +239,17 @@ class PaymentRequest(Document):
 		if customer := self.get_customer():
 			self.customer = customer
 
+	def set_supplier(self):
+		if supplier := self.get_supplier():
+			self.supplier = supplier
+
 	def get_customer(self):
 		if frappe.db.has_column(self.reference_doctype, "customer"):
 			return frappe.db.get_value(self.reference_doctype, self.reference_name, "customer")
+
+	def get_supplier(self):
+		if frappe.db.has_column(self.reference_doctype, "supplier"):
+			return frappe.db.get_value(self.reference_doctype, self.reference_name, "supplier")
 
 	@property
 	def reference_document(self):
@@ -834,3 +857,38 @@ def check_if_immediate_payment_is_autorized(payment_request):
 	return frappe.get_doc(
 		"Payment Request", payment_request
 	).check_if_immediate_payment_is_autorized()
+
+
+@frappe.whitelist()
+def make_payment_order(source_name, target_doc=None):
+	from frappe.model.mapper import get_mapped_doc
+
+	def set_missing_values(source, target):
+		target.payment_order_type = "Payment Request"
+		target.append(
+			"references",
+			{
+				"reference_doctype": source.reference_doctype,
+				"reference_name": source.reference_name,
+				"amount": source.grand_total,
+				"supplier": source.party,
+				"payment_request": source_name,
+				"mode_of_payment": source.mode_of_payment,
+				"bank_account": source.bank_account,
+				"account": source.account,
+			},
+		)
+
+	doclist = get_mapped_doc(
+		"Payment Request",
+		source_name,
+		{
+			"Payment Request": {
+				"doctype": "Payment Order",
+			}
+		},
+		target_doc,
+		set_missing_values,
+	)
+
+	return doclist
