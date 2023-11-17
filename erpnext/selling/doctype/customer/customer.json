@@ -64,6 +64,7 @@
   "tax_withholding_category",
   "accounting_tab",
   "credit_limit_section",
+  "mode_of_payment",
   "payment_terms",
   "credit_limits",
   "default_receivable_accounts",
@@ -586,6 +587,12 @@
   {
    "fieldname": "column_break_nwor",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Default Mode of Payment",
+   "options": "Mode of Payment"
   }
  ],
  "icon": "fa fa-user",
@@ -599,7 +606,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2023-10-19 16:56:27.327035",
+ "modified": "2023-11-17 09:39:18.645577",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",

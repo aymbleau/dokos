@@ -14,6 +14,7 @@
   "reference_doctype",
   "reference_name",
   "subscription",
+  "customer",
   "transaction_details",
   "grand_total",
   "base_amount",
@@ -170,8 +171,8 @@
    "fieldtype": "Data",
    "label": "Payment URL",
    "length": 500,
-   "options": "URL",
    "no_copy": 1,
+   "options": "URL",
    "read_only": 1
   },
   {
@@ -288,12 +289,19 @@
    "no_copy": 1,
    "options": "Mode of Payment",
    "read_only": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-10-27 09:51:42.277638",
+ "modified": "2023-11-17 10:23:21.998143",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",

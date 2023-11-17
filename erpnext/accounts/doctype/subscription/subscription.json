@@ -369,6 +369,8 @@
    "label": "Generate the invoice before receiving the payment"
   },
   {
+   "fetch_from": "customer.mode_of_payment",
+   "fetch_if_empty": 1,
    "fieldname": "mode_of_payment",
    "fieldtype": "Link",
    "label": "Mode of Payment",
@@ -383,7 +385,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-26 11:13:19.037406",
+ "modified": "2023-11-17 09:39:50.875718",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
