@@ -220,9 +220,7 @@ def get_gl_entries(filters, accounting_dimensions):
 
 	transaction_currency_fields = ""
 	if filters.get("add_values_in_transaction_currency"):
-		transaction_currency_fields = (
-			"`tabGL Entry`.debit_in_transaction_currency, `tabGL Entry`.credit_in_transaction_currency, `tabGL Entry`.transaction_currency,"
-		)
+		transaction_currency_fields = "`tabGL Entry`.debit_in_transaction_currency, `tabGL Entry`.credit_in_transaction_currency, `tabGL Entry`.transaction_currency,"
 
 	gl_entries = frappe.db.sql(
 		"""
@@ -488,7 +486,6 @@ def get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map):
 
 	for gle in gl_entries:
 		group_by_value = gle.get(group_by)
-		gle.voucher_type = _(gle.voucher_type)
 
 		if gle.posting_date < from_date or (cstr(gle.is_opening) == "Yes" and not show_opening_entries):
 			if not group_by_voucher_consolidated:
