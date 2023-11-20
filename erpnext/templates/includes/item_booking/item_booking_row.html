@@ -1,7 +1,7 @@
 <div class="web-list-item transaction-list-item" id="{{ doc.name }}">
 	<div class="row">
 		<div class="col-5" style='margin-top: -3px;'>
-			{% set indicator = "darkgray" if doc.ends_on < frappe.utils.now_datetime() else ("red" if doc.status=="Cancelled" else ("blue" if doc.status=="Confirmed" else "orange")) %}
+			{% set indicator = "darkgrey" if doc.ends_on < frappe.utils.now_datetime() else ("red" if doc.status=="Cancelled" else ("blue" if doc.status=="Confirmed" else "orange")) %}
 			<div class="small">{{ doc.item_name }}</div>
 			<span class="indicator-pill small status-field {{ indicator }}">
 				{{ _(doc.status) }}
@@ -38,7 +38,7 @@ frappe.ready(function() {
 			}
 		}).then(r => {
 			$(".website-list #{{ doc.name }} .cancel-confirmation").hide()
-			const classes = ['darkgray', 'blue', 'red']
+			const classes = ['darkgrey', 'blue', 'red']
 			classes.forEach(value => {
 				$(".website-list #{{ doc.name }} .indicator-pill").removeClass(value)
 			})

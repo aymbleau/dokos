@@ -7,7 +7,7 @@ frappe.listview_settings['Project'] = {
 		} else if (doc.status=="Open") {
 			return [__(doc.status), "green", "status,=," + doc.status];
 		} else if (doc.status=="Completed") {
-			return [__(doc.status), "darkgray", "status,=," + doc.status];
+			return [__(doc.status), "darkgrey", "status,=," + doc.status];
 		} else if (doc.status=="Cancelled") {
 			return [__(doc.status), "gray", "status,=," + doc.status];
 		} else {

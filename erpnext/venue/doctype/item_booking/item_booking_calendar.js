@@ -15,7 +15,7 @@ frappe.views.calendar["Item Booking"] = {
 	},
 	status_color: {
 		"In cart": "orange",
-		"Not confirmed": "darkgray",
+		"Not confirmed": "darkgrey",
 		"Confirmed": "green",
 		"Cancelled": "red"
 	},
