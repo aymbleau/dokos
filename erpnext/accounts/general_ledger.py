@@ -669,6 +669,7 @@ def make_reverse_gl_entries(
 		for entry in gl_entries:
 			new_gle = copy.deepcopy(entry)
 			new_gle["name"] = None
+			new_gle["posting_date"] = getdate()
 			new_gle["accounting_entry_number"] = accounting_number
 			debit = new_gle.get("debit", 0)
 			credit = new_gle.get("credit", 0)
