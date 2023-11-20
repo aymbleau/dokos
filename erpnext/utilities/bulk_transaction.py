@@ -50,7 +50,7 @@ def retry(date: str | None = None):
 			)
 			frappe.msgprint(
 				_("Job: {0} has been triggered for processing failed transactions").format(
-					get_link_to_form("RQ Job", job.id)
+					get_link_to_form("RQ Job", job.id, label=_("RQ Job"))
 				)
 			)
 
