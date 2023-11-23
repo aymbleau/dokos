@@ -1,4 +1,5 @@
 frappe.ready(async () => {
+	momentjs.locale(frappe.boot.lang);
 	initialise_select_date();
 })
 
@@ -8,6 +9,7 @@ async function initialise_select_date() {
 	setup_date_picker();
 	setup_timezone_selector();
 	hide_next_button();
+	on_date_or_timezone_select();
 }
 
 async function get_global_variables() {
@@ -38,7 +40,7 @@ function setup_date_picker() {
 	let date_picker = document.getElementById('appointment-date');
 	let today = new Date();
 	date_picker.min = today.toISOString().substr(0, 10);
-	date_picker.value = date_picker.min
+	date_picker.value = date_picker.min;
 	today.setDate(today.getDate() + window.appointment_settings.advance_booking_days);
 	date_picker.max = today.toISOString().substr(0, 10);
 }
@@ -123,10 +125,12 @@ function clear_time_slots() {
 function get_slot_layout(time) {
 	let timezone = document.getElementById("appointment-timezone").value;
 	time = new Date(time);
-	let start_time_string = moment(time).tz(timezone).locale(frappe.boot.lang).format("LT");
-	let end_time = moment(time).tz(timezone).add(window.appointment_settings.appointment_duration, 'minutes');
-	let end_time_string = end_time.locale(frappe.boot.lang).format("LT");
-	return `<span style="font-size: 1.2em;">${start_time_string}</span><br><span class="text-muted small">${__("to")} ${end_time_string}</span>`;
+	let dt = moment(time).tz(timezone)
+	let start_time_string = momentjs(dt).locale(frappe.boot.lang).format("LT");
+	let end_time = dt.add(window.appointment_settings.appointment_duration, 'minutes');
+	let end_time_string = momentjs(end_time).locale(frappe.boot.lang).format("LT");
+	const to = __("to", null, "Appointment Booking");
+	return `<span style="font-size: 1.2em;">${start_time_string}</span><br><span class="text-muted small">${to} ${end_time_string}</span>`;
 }
 
 function select_time() {
@@ -180,8 +184,8 @@ function setup_details_page() {
 	let date_container = document.getElementsByClassName('date-span')[0];
 	let time_container = document.getElementsByClassName('time-span')[0];
 	setup_search_params();
-	date_container.innerHTML = moment(window.selected_date).locale(frappe.boot.lang).format("LL");
-	time_container.innerHTML = moment(window.selected_time, "HH:mm:ss").locale(frappe.boot.lang).format("LT");
+	date_container.innerHTML = momentjs(window.selected_date).format("LL");
+	time_container.innerHTML = momentjs(window.selected_time, "HH:mm:ss").format("LT");
 }
 
 function setup_search_params() {
@@ -244,8 +248,8 @@ async function submit() {
 }
 
 function get_form_data() {
-    let contact = {};
-    let inputs = ['name', 'skype', 'number', 'notes', 'email'];
-    inputs.forEach((id) => contact[id] = document.getElementById(`customer_${id}`).value)
-    return contact
+	let contact = {};
+	let inputs = ['name', 'skype', 'number', 'notes', 'email'];
+	inputs.forEach((id) => contact[id] = document.getElementById(`customer_${id}`).value)
+	return contact
 }
