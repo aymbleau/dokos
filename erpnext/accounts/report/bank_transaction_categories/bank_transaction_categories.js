@@ -37,7 +37,7 @@ frappe.query_reports["Bank Transaction Categories"] = {
 					"value": "credit"
 				},
 				{
-					"label": __("Expense"),
+					"label": __("Expense", null, "Accounting"),
 					"value": "debit"
 				}
 			],

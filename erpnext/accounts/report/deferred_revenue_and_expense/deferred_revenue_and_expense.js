@@ -78,7 +78,7 @@ function get_filters() {
 			"fieldtype": "Select",
 			"options": [
 				{ "value": "Revenue", "label": __("Revenue") },
-				{ "value": "Expense", "label": __("Expense") }
+				{ "value": "Expense", "label": __("Expense", null, "Accounting") }
 			],
 			"default": "Revenue",
 			"reqd": 1

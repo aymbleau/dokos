@@ -128,11 +128,7 @@ class Company(NestedSet):
 
 	def on_update(self):
 		NestedSet.on_update(self)
-		if not frappe.db.sql(
-			"""select name from tabAccount
-				where company=%s and docstatus<2 limit 1""",
-			self.name,
-		):
+		if not frappe.get_all("Account", filters={"company": self.name, "docstatus": ("<", 2)}, limit=1):
 			if not frappe.local.flags.ignore_chart_of_accounts:
 				frappe.flags.country_change = True
 				self.create_default_accounts()

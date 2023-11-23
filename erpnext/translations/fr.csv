@@ -4194,7 +4194,7 @@ Expense Head,Compte de Charges,
 Expense account is mandatory for item {0},Compte de charge est obligatoire pour l'article {0},
 Expense or Difference account is mandatory for Item {0} as it impacts overall stock value,Compte de Charge et d'Écarts est obligatoire pour objet {0} car il impacte la valeur globale des actions,
 Expense,charges,Account Validation
-Expense,Charges,
+Expense,Charges,Accounting
 Expenses Included In Asset Valuation,Dépenses incluses dans la valorisation de l'actif,
 Expenses Included In Valuation,Dépenses incluses dans la valorisation,
 Expenses,Charges,

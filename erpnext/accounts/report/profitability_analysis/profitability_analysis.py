@@ -186,7 +186,7 @@ def get_columns(filters):
 		},
 		{
 			"fieldname": "expense",
-			"label": _("Expense"),
+			"label": _("Expense", context="Accounting"),
 			"fieldtype": "Currency",
 			"options": "currency",
 			"width": 305,

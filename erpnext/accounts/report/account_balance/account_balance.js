@@ -26,7 +26,7 @@ frappe.query_reports["Account Balance"] = {
 				{ "value": "Asset", "label": __("Asset") },
 				{ "value": "Liability", "label": __("Liability") },
 				{ "value": "Income", "label": __("Income") },
-				{ "value": "Expense", "label": __("Expense") },
+				{ "value": "Expense", "label": __("Expense", null, "Accounting") },
 				{ "value": "Equity", "label": __("Equity") }
 			],
 		},
