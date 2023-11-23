@@ -810,6 +810,11 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [
+    {
+    "group": "Integration Request",
+    "link_doctype": "Integration Request",
+    "link_fieldname": "reference_docname"
+  },
   {
    "is_child_table": 1,
    "link_doctype": "Bank Transaction Payments",
