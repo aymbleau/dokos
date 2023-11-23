@@ -232,3 +232,8 @@ def get_supplier_primary_contact(doctype, txt, searchfield, start, page_len, fil
 			& (contact.name.like("%{0}%".format(txt)))
 		)
 	).run(as_dict=False)
+
+@frappe.whitelist()
+@erpnext.allow_regional
+def company_query(txt):
+	return txt
