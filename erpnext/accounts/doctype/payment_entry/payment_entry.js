@@ -9,7 +9,7 @@ erpnext.accounts.taxes.setup_tax_filters("Advance Taxes and Charges");
 
 frappe.ui.form.on('Payment Entry', {
 	onload: function(frm) {
-		frm.ignore_doctypes_on_cancel_all = ['Sales Invoice', 'Purchase Invoice', 'Journal Entry', 'Repost Payment Ledger','Repost Accounting Ledger', 'Unreconcile Payment', 'Unreconcile Payment Entries'];
+		frm.ignore_doctypes_on_cancel_all = ['Sales Invoice', 'Purchase Invoice', 'Journal Entry', 'Repost Payment Ledger','Repost Accounting Ledger', 'Unreconcile Payment', 'Unreconcile Payment Entries', 'Archived Document'];
 
 		if(frm.doc.__islocal) {
 			if (!frm.doc.paid_from) frm.set_value("paid_from_account_currency", null);
@@ -157,6 +157,31 @@ frappe.ui.form.on('Payment Entry', {
 
 		}
 		erpnext.accounts.unreconcile_payment.add_unreconcile_btn(frm);
+
+		// @dokos
+		if (frm.doc.docstatus === 1) {
+			frm.add_custom_button(__('Accounting Journal Adjustment'), () => {
+				frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
+					new erpnext.journalAdjustment({doctype: frm.doctype, docnames: [frm.docname]})
+				});
+			}, __('Make'), true);
+
+			if (frm.doc.unreconciled_amount > 0) {
+				frm.add_custom_button(__('Set as reconciled'), () => {
+					frappe.xcall("erpnext.accounts.doctype.payment_entry.payment_entry.set_payment_entry_as_reconciled", {payment_entry: frm.doc.name})
+					.then(() => {
+						frm.reload_doc()
+						frappe.show_alert({
+							message: __("Entry set as reconciled"),
+							indicator: "green"
+						})
+					})
+				}, __('Make'), true);
+			}
+		}
+
+		erpnext.set_accounting_journal(frm)
+		// @dokos
 	},
 
 	validate_company: (frm) => {
