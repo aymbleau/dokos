@@ -158,6 +158,37 @@ You can use <a href=""https://jinja.palletsprojects.com/en/2.11.x/"" target=""_b
 <h4> Examples</h4>
 <!-- {% raw %} -->
 <ul>
+    <li><b>Subject</b>:<br><br><pre><code>Statement Of Accounts for {{ customer.customer_name }}</code></pre><br></li>
+    <li><b>Body</b>: <br><br>
+<pre><code>Hello {{ customer.customer_name }},<br>PFA your Statement Of Accounts from {{ doc.from_date }} to {{ doc.to_date }}.</code> </pre></li>
+</ul>
+<!-- {% endraw %} -->","<br>
+<h4>Note</h4>
+<ul>
+<li>
+Vous pouvez utiliser les <a href=""https://jinja.palletsprojects.com/en/2.11.x/"" target=""_blank"">tags Jinja</a> dans les champs <b>Sujet</b> et <b>Message</b> pour utiliser des valeurs dynamiques.
+</li><li>
+    Tous les champs de ce type de document sont disponibles via l\'objet <b>doc</b> et tous les champs pour le client à qui cet email va être envoyé sont disponibles via l\'objet <b>customer</b>.
+</li></ul>
+<h4> Exemples</h4>
+<!-- {% raw %} -->
+<ul>
+    <li><b>Sujet</b>:<br><br><pre><code>Relevé de comptes de {{ customer.name }}</code></pre><br></li>
+    <li><b>Message</b>: <br><br>
+<pre><code>Bonjour {{ customer.name }},<br>Veuillez trouver ci-joint votre relevé de situation du {{ doc.from_date }} au {{ doc.to_date }}.</code> </pre></li>
+</ul>
+<!-- {% endraw %} -->",
+"<br>
+<h4>Note</h4>
+<ul>
+<li>
+You can use <a href=""https://jinja.palletsprojects.com/en/2.11.x/"" target=""_blank"">Jinja tags</a> in <b>Subject</b> and <b>Body</b> fields for dynamic values.
+</li><li>
+    All fields in this doctype are available under the <b>doc</b> object and all fields for the customer to whom the mail will go to is available under the  <b>customer</b> object.
+</li></ul>
+<h4> Examples</h4>
+<!-- {% raw %} -->
+<ul>
     <li><b>Subject</b>:<br><br><pre><code>Statement Of Accounts for {{ customer.name }}</code></pre><br></li>
     <li><b>Body</b>: <br><br>
 <pre><code>Hello {{ customer.name }},<br>PFA your Statement Of Accounts from {{ doc.from_date }} to {{ doc.to_date }}.</code> </pre></li>
@@ -335,6 +366,35 @@ INV-.####<br>
 <h4>Modélisation</h4>
 
 <p>Les modèles sont compilés en utilisant le langage de modélisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
+"<h4>Contract Template Example</h4>
+
+<pre>Contract for Customer {{ party_name }}
+
+-Valid From : {{ start_date }} 
+-Valid To : {{ end_date }}
+</pre>
+
+<h4>How to get fieldnames</h4>
+
+<p>The field names you can use in your Contract Template are the fields in the Contract for which you are creating the template. You can find out the fields of any documents via Setup &gt; Customize Form View and selecting the document type (e.g. Contract)</p>
+
+<h4>Templating</h4>
+
+<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">read this documentation.</a></p>","<h4>Exemple de modèle de contrat</h4>
+
+<pre>Contrat pour le client {{ party_name }}
+
+-Valide du : {{ start_date }}
+-Valide jusqu\'au : {{ end_date }}
+</pre>
+
+<h4>Comment obtenir les noms de champs</h4>
+
+<p>Les noms de champs que vous pouvez utiliser dans votre modèle de contrat sont les champs du document pour lesquels vous créez le modèle. Vous pouvez découvrir les champs de n\'importe quel document via Configuration &gt; Personnaliser la vue du formulaire et en sélectionnant le type de document (par ex. Contrat)</p>
+
+<h4>Modélisation</h4>
+
+<p>Les modèles sont compilés en utilisant le langage de modélisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
 "<h4>Standard Terms and Conditions Example</h4>
 
 <pre>Delivery Terms for Order number {{ name }}
@@ -360,6 +420,35 @@ INV-.####<br>
 <h4>Comment obtenir les noms de champs</h4>
 
 <p>Les noms de champs que vous pouvez utiliser dans votre modèle d'e-mail sont les champs du document à partir duquel vous envoyez l'e-mail. Vous pouvez découvrir les champs de n'importe quel document via Configuration &gt; Personnaliser la vue du formulaire et en sélectionnant le type de document (par ex. Facture de vente)</p>
+
+<h4>Modélisation</h4>
+
+<p>Les modèles sont compilés en utilisant le langage de modélisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
+"<h4>Standard Terms and Conditions Example</h4>
+
+<pre>Delivery Terms for Order number {{ name }}
+
+-Order Date : {{ transaction_date }} 
+-Expected Delivery Date : {{ delivery_date }}
+</pre>
+
+<h4>How to get fieldnames</h4>
+
+<p>The fieldnames you can use in your email template are the fields in the document from which you are sending the email. You can find out the fields of any documents via Setup &gt; Customize Form View and selecting the document type (e.g. Sales Invoice)</p>
+
+<h4>Templating</h4>
+
+<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">read this documentation.</a></p>","<h4>Exemple de Clauses et Conditions Standard</h4>
+
+<pre>Termes de livraison pour le numéro de commande {{ name }}
+
+-Date de commande : {{ transaction_date }}
+-Date de livraison prévue : {{ delivery_date }}
+</pre>
+
+<h4>Comment obtenir les noms de champs</h4>
+
+<p>Les noms de champs que vous pouvez utiliser dans votre modèle d\'e-mail sont les champs du document à partir duquel vous envoyez l\'e-mail. Vous pouvez découvrir les champs de n\'importe quel document via Configuration &gt; Personnaliser la vue du formulaire et en sélectionnant le type de document (par ex. Facture de vente)</p>
 
 <h4>Modélisation</h4>
 
@@ -431,6 +520,70 @@ INV-.####<br>
         </td>
          <td>
                    <p><b>Example: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>
+          </td>
+</tr>
+
+</tbody>
+</table>
+
+
+
+
+
+
+","<table class=""table table-bordered table-condensed"">
+<thead>
+  <tr>
+         <th class=""table-sr"" style=""width: 50%;"">Document enfant</th>
+         <th class=""table-sr"" style=""width: 50%;"">Document non enfant</th>
+   </tr>
+</thead>
+<tbody>
+<tr>
+         <td>
+                  <p> Pour accéder au champ du document parent, utilisez parent.fieldname et pour accéder au champ du document de table enfant, utilisez doc.fieldname </p>
+
+         </td>
+         <td>
+                    <p>Pour accéder au champ du document, utilisez doc.fieldname </p>
+         </td>
+</tr>
+<tr>
+        <td>
+                   <p><b>Exemple : </b> parent.doctype == ""Stock Entry"" and doc.item_code == ""Test"" </p>
+
+        </td>
+         <td>
+                   <p><b>Exemple : </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>
+          </td>
+</tr>
+
+</tbody>
+</table>",
+"<table class=""table table-bordered table-condensed"">
+<thead>
+  <tr>
+         <th class=""table-sr"" style=""width: 50%;"">Child Document</th>
+         <th class=""table-sr"" style=""width: 50%;"">Non Child Document</th>
+   </tr>
+</thead>
+<tbody>
+<tr>
+         <td>
+                  <p> To access parent document field use parent.fieldname and to access child table document field use doc.fieldname </p>
+
+         </td>
+         <td>
+                    <p>To access document field use doc.fieldname </p>
+         </td>
+</tr>
+<tr>
+        <td>
+                   <p><b>Example: </b> parent.doctype == ""Stock Entry"" and doc.item_code == ""Test"" </p>
+
+        </td>
+         <td>
+                   <p><b>Example: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>    
           </td>
 </tr>
 
@@ -1015,6 +1168,17 @@ Note: BOM = Bill of Materials","Regroupe un ensemble d'articles en un autre arti
 L'ensemble de produits aura l'option ""Est un article en stock"" égale à ""Non"" et l'option ""Est un article en vente"" égale à ""Oui"".
 
 Par exemple : Si vous vendez des ordinateurs portables et des sacs à dos séparément et que vous proposez un prix spécial si le client achète les deux, alors l'ordinateur portable + le sac à dos formeront un nouvel article sous forme d'un ensemble de produits.",
+"Aggregate group of **Items** into another **Item**. This is useful if you are bundling a certain **Items** into a package and you maintain stock of the packed **Items** and not the aggregate **Item**. 
+
+The package **Item** will have ""Is Stock Item"" as ""No"" and ""Is Sales Item"" as ""Yes"".
+
+For Example: If you are selling Laptops and Backpacks separately and have a special price if the customer buys both, then the Laptop + Backpack will be a new Product Bundle Item.
+
+Note: BOM = Bill of Materials","Regroupe un ensemble d\'articles en un autre article. C\'est utile si vous conditionnez certains articles dans un ensemble et que vous gérez le stock des articles conditionnés et non de l\'article agrégé.
+
+L\'ensemble de produits aura l\'option ""Est un article en stock"" égale à ""Non"" et l\'option ""Est un article en vente"" égale à ""Oui"".
+
+Par exemple : Si vous vendez des ordinateurs portables et des sacs à dos séparément et que vous proposez un prix spécial si le client achète les deux, alors l\'ordinateur portable + le sac à dos formeront un nouvel article sous forme d\'un ensemble de produits.",
 Agreement Details,Détails de l'accord,
 Agriculture,Agriculture,
 Airline,Compagnie Aérienne,
@@ -11447,6 +11611,7 @@ The Loyalty Program isn't valid for the selected company,Le programme de fidéli
 The Payment Term at row {0} is possibly a duplicate.,Le délai de paiement à la ligne {0} est probablement un doublon.,
 The Payroll Module is all set up!,Le module de paie est configuré !,
 The Payroll is all set up!,Le module de paie est configurée!,
+The Process Loss Qty has reset as per job cards Process Loss Qty,La quantité de perte de process a été réinitialisée sur la base de la qté de perte de process des cartes de travail.,
 The Request for Quotation can be accessed by clicking on the following button,Accédez à l'appel d'offre en cliquant sur le bouton suivant,
 The Selling Module is all set up!,Le module de ventes est configuré!,
 "The Stock Entry of type 'Manufacture' is known as backflush. Raw materials being consumed to manufacture finished goods is known as backflushing. <br><br> When creating Manufacture Entry, raw-material items are backflushed based on BOM of production item. If you want raw-material items to be backflushed based on Material Transfer entry made against that Work Order instead, then you can set it under this field.","Les écritures de stock de type 'Production' sont appelées de la post-déduction. Les matières premières consommées pour créer des produits finis sont post-déduites. <br><br> Lors de création d'écritures de production, les matières premières sont post-déduites sur la base de la nomenclature de l'article produit. Si vous préférez que vos matières premières soient post-déduites sur la base des écritures de transfer de matériaux liées à l'ordre de travail, alors vous pouvez le définir grâce à ce ce champ.",
@@ -11471,6 +11636,7 @@ The coupon code validity has expired,La période de validité de ce code promoti
 The coupon code validity has not started,La période de validité de ce code promotionnel n'a pas encore commencé.,
 The coupon code's validity has expired,La période de validité de ce code de réduction a expiré,
 The coupon code's validity has not started,La période de validité de ce code de réduction n'a pas démarrée,
+The currency of invoice {} ({}) is different from the currency of this dunning ({}).,La devise de la facture {} ({}) est différente de la devise de cette relance ({}).,
 The days between {0} to {1} are not valid holidays.,Les jours entre {0} et {1} ne sont pas des jours fériés valides.,
 The default BOM for that item will be fetched by the system. You can also change the BOM.,La nomenclature par défaut pour cet élément sera récupérée par le système. Vous pouvez également modifier la nomenclature.,
 The difference between from time and To Time must be a multiple of Appointment,La différence entre la date de début et la date fin doit être un multiple de la durée standard d'un rendez-vous,
@@ -11492,6 +11658,7 @@ The first Leave Approver in the list will be set as the default Leave Approver.,
 The folio numbers are not matching,Les numéros de folio ne correspondent pas,
 "The following Items, having Putaway Rules, could not be accomodated:","Les articles suivants, ayant des règles d'inventaire, n'ont pu être gérés:",
 The following Work Orders were created:,Les ordres de travail suivants ont été créés:,
+The following assets have failed to automatically post depreciation entries: {0},La comptabilisation automatique des écritures d'amortissement des actifs suivants a échoué: {0},
 The following deleted attributes exist in Variants but not in the Template. You can either delete the Variants or keep the attribute(s) in template.,Les attributs supprimés suivants existent dans des variantes mais pas dans le modèle. Vous devez supprimer les variantes ou conserver les attributs dans le modèle.,
 The following employees are currently still reporting to {0}:,Les employés suivants rapportent encore à {0}:,
 "The following entries exist already with the same date, debit, credit and currency:<br>{0}","Les écritures suivantes existent déjà avec la même date, débit, crédit et devise:<br>{0}",
@@ -11862,6 +12029,7 @@ To submit the invoice without purchase order please set {0} as {1} in {2},"Pour 
 To submit the invoice without purchase order please set {} ,"Pour valider la facture sans bon de commande fournisseur, veuillez cocher {}",
 To submit the invoice without purchase receipt please set {0} as {1} in {2},"Pour soumettre la facture sans reçu d'achat, veuillez définir {0} comme {1} dans {2}.",
 To submit the invoice without purchase receipt please set {} ,"Pour valider la facture sans reçu d'achat, veuillez cocher {}",
+"To use a different finance book, please uncheck 'Include Default Book Assets'","Pour utiliser un livre comptable différent, veuillez décocher 'Include les actifs du livre par défaut'",
 To view logs of Loyalty Points assigned to a Customer.,Pour afficher les journaux des points de fidélité attribués à un client.,
 To {0} | {1} {2},À {0} | {1} {2},
 To {0},À {0},
@@ -13177,6 +13345,7 @@ temporary name,nom temporaire,
 title,titre,
 to unallocate the amount of this Return Invoice before cancelling it.,pour désaffecter le montant de cette facture de retour avant de l'annuler.,
 to {0},à {0},
+to,à,Appointment Booking
 to,à,o
 to_date,to_date,
 to_time,to_time,
@@ -13267,6 +13436,7 @@ you must select Capital Work in Progress Account in accounts table,Vous devez s�
 {0} in row {1},{0} dans la ligne {1},
 "{0} indicates that {1} will not provide a quotation, but all items \
 					have been quoted. Updating the RFQ quote status.","{0} indique que {1} ne fournira pas de devis, mais tous les articles \ ont été évalués. Mise à jour du statut de devis RFQ.",
+{0} is a mandatory Accounting Dimension. <br>Please set a value for {0} in Accounting Dimensions section.,{0} est une dimension comptable obligatoire. <br>Veuillez définir une valeur pour {0} dans la section Dimensions Comptables.,
 {0} is blocked so this transaction cannot proceed,{0} est bloqué donc cette transaction ne peut pas continuer,
 {0} is mandatory for Item {1},{0} est obligatoire pour l'Article {1},
 {0} is mandatory for account {1},{0} est obligatoire pour le compte {1},
@@ -13313,6 +13483,7 @@ you must select Capital Work in Progress Account in accounts table,Vous devez s�
 {0} units of Item {1} is picked in another Pick List.,{0} unités de l'article {1} sont déjà sélectionnés dans une autre liste de sélection.,
 {0} units of [{1}](#Form/Item/{1}) found in [{2}](#Form/Warehouse/{2}),{0} unités de [{1}] (#Formulaire/Article/{1}) trouvées dans [{2}] (#Formulaire/Entrepôt/{2}),
 {0} units of [{1}](/app/Form/Item/{1}) found in [{2}](/app/Form/Warehouse/{2}),{0} unités de [{1}](/app/Form/Item/{1}) trouvées dans [{2}](/app/Form/Warehouse/{2}),
+"{0} units of {1} are required in {2}{3}, on {4} {5} for {6} to complete the transaction.","{0} unités de {1} sont requises dans l'entrepôt {2}{3}, le {4} {5} pour {6} pour compléter cette transaction.",
 {0} units of {1} is not available.,{0} unités sur {1} non disponibles,
 {0} units of {1} needed in {2} on {3} {4} for {5} to complete this transaction.,{0} unités de {1} nécessaires dans {2} sur {3} {4} pour {5} pour compléter cette transaction.,
 {0} units of {1} needed in {2} on {3} {4} to complete this transaction.,{0} unités de {1} sont nécessaires dans l'entrepôt {2} le {3} {4} pour compléter cette transaction.,
@@ -13350,6 +13521,7 @@ you must select Capital Work in Progress Account in accounts table,Vous devez s�
 {0} {1} is on hold,{0} {1} est en attente,
 {0} {1} is {2},{0} {1} est {2},
 {0} {1} must be submitted,{0} {1} doit être soumis,
+{0} {1} not allowed to be reposted. Modify {2} to enable reposting.,{0} {1} n'est pas autorisé à être retraité. Modifiez {2} pour autoriser le retraitement.,
 {0} {1} not in any active Fiscal Year.,{0} {1} dans aucun exercice actif.,
 {0} {1} status is {2},Le Statut de {0} {1} est {2},
 {0} {1} via CSV File,{0} {1} via un fichier CSV,
