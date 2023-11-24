@@ -74,6 +74,8 @@ frappe.ui.form.on("Project", {
 
 			frm.trigger("set_project_status_button");
 
+			frm.trigger("set_project_status_button");
+
 			if (frappe.model.can_read("Task")) {
 				frm.add_custom_button(__("Gantt Chart"), function () {
 					frappe.route_options = {
@@ -91,6 +93,22 @@ frappe.ui.form.on("Project", {
 				}, __("View"));
 			}
 		}
+	},
+
+	update_total_purchase_cost: function(frm) {
+		frappe.call({
+			method: "erpnext.projects.doctype.project.project.recalculate_project_total_purchase_cost",
+			args: {project: frm.doc.name},
+			freeze: true,
+			freeze_message: __('Recalculating Purchase Cost against this Project...'),
+			callback: function(r) {
+				if (r && !r.exc) {
+					frappe.msgprint(__('Total Purchase Cost has been updated'));
+					frm.refresh();
+				}
+			}
+
+		});
 	},
 
 	update_total_purchase_cost: function(frm) {
