@@ -191,7 +191,9 @@ def validate_docs_for_voucher_types(doc_voucher_types):
 				message,
 				frappe.bold(
 					frappe.utils.get_link_to_form(
-						"Repost Accounting Ledger Settings", "Repost Accounting Ledger Settings"
+						"Repost Accounting Ledger Settings",
+						"Repost Accounting Ledger Settings",
+						_("Repost Accounting Ledger Settings"),
 					)
 				),
 			)
