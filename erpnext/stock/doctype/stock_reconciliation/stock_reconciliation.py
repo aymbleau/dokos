@@ -67,7 +67,7 @@ class StockReconciliation(StockController):
 					frappe.throw(
 						_(
 							"Row #{0}: You cannot use the inventory dimension '{1}' in Stock Reconciliation to modify the quantity or valuation rate. Stock reconciliation with inventory dimensions is intended solely for performing opening entries."
-						).format(row.idx, bold(dimension.get("doctype")))
+						).format(row.idx, bold(_(dimension.get("doctype"))))
 					)
 
 	def on_submit(self):
