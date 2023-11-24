@@ -111,22 +111,6 @@ frappe.ui.form.on("Project", {
 		});
 	},
 
-	update_total_purchase_cost: function(frm) {
-		frappe.call({
-			method: "erpnext.projects.doctype.project.project.recalculate_project_total_purchase_cost",
-			args: {project: frm.doc.name},
-			freeze: true,
-			freeze_message: __('Recalculating Purchase Cost against this Project...'),
-			callback: function(r) {
-				if (r && !r.exc) {
-					frappe.msgprint(__('Total Purchase Cost has been updated'));
-					frm.refresh();
-				}
-			}
-
-		});
-	},
-
 	set_project_status_button: function(frm) {
 		frm.add_custom_button(__('Set Project Status'), () => {
 			let d = new frappe.ui.Dialog({
