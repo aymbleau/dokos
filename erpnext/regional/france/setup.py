@@ -182,3 +182,7 @@ def default_accounts_mapping(accounts, company):
 
 def set_accounting_journal_as_mandatory():
 	frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 1)
+
+
+def update_regional_tax_settings(country, company):
+	pass
