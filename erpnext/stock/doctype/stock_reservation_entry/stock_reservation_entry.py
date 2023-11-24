@@ -379,7 +379,7 @@ class StockReservationEntry(Document):
 		if self.status in ("Partially Delivered", "Delivered"):
 			msg = _(
 				"{0} {1} cannot be updated. If you need to make changes, we recommend canceling the existing entry and creating a new one."
-			).format(self.status, self.doctype)
+			).format(_(self.status), _(self.doctype))
 			frappe.throw(msg)
 
 		if self.from_voucher_type == "Pick List":
