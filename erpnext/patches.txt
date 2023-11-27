@@ -273,6 +273,7 @@ erpnext.patches.dokos.v3_0.delete_woocommerce_related_doctypes
 execute:frappe.delete_doc_if_exists("Report", "Eway Bill")
 erpnext.patches.dokos.v3_0.set_all_leads_as_draft
 erpnext.patches.dokos.v3_0.update_remarks
+erpnext.patches.dokos.v3_0.single_accounting_journal_for_bank_transactions
 erpnext.patches.dokos.v4_0.migrate_down_payment_fields
 erpnext.accounts.doctype.subscription.patches.refactor_subscriptions_model
 erpnext.accounts.doctype.subscription.patches.add_link_to_payment_gateways_in_mode_of_payments
