@@ -17,9 +17,9 @@ frappe.ui.form.on('Sepa Direct Debit', {
 	company: function(frm) {
 		if (frm.doc.company) {
 			frm.set_value("currency", erpnext.get_currency(frm.doc.company));
-			frappe.db.get_value("Sepa Direct Debit Settings", frm.doc.company, "mode_of_payment", r => {
+			frappe.db.get_value("Sepa Direct Debit Settings", {company: frm.doc.company}, "name", r => {
 				if (r) {
-					frm.set_value("mode_of_payment", r.mode_of_payment);
+					frm.set_value("settings", r.name);
 				} else {
 					frappe.msgprint(__("Please create <a href='/app/List/Sepa Direct Debit Settings/List'>Sepa Direct Debit Settings</a> for company {0}", [frm.doc.company]))
 				}
@@ -43,7 +43,7 @@ frappe.ui.form.on('Sepa Direct Debit', {
 		});
 	},
 	generate_xml_file: function(frm) {
-		if (frm.doc.direct_debit_type) {
+		if (frm.doc.schema == "pain.001.001.03" || frm.doc.direct_debit_type) {
 			frm.save()
 			return frappe.call({
 				method: "generate_xml_file",
@@ -66,15 +66,15 @@ frappe.ui.form.on('Sepa Direct Debit', {
 		}
 	},
 	add_payment_btn(frm) {
+		if (frm.doc.payment_order) {
+			return
+		}
+
 		frm.add_custom_button(__("Generate SEPA Payments"), function(){
 			frappe.confirm(__("Automatically generate payment entries for all unpaid sales invoice with a due date between {0} and {1} for customers with a valid Sepa mandate ?", [frappe.datetime.obj_to_user(frm.doc.from_date), frappe.datetime.obj_to_user(frm.doc.to_date)]), () => {
 				frappe.call({
-					method: "erpnext.accounts.doctype.sepa_direct_debit.sepa_direct_debit.create_sepa_payment_entries",
-					args: {
-						"from_date": frm.doc.from_date,
-						"to_date": frm.doc.to_date,
-						"mode_of_payment": frm.doc.mode_of_payment
-					}
+					method: "create_sepa_payment_entries",
+					doc: frm.doc,
 				}).then(r => {
 					if (r == "Success") {
 						frappe.show_alert({message:__("All missing SEPA payment entries have been generated"), indicator: 'green'});

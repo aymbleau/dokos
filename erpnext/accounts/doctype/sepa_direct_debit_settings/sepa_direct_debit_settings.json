@@ -1,15 +1,15 @@
 {
  "actions": [],
- "autoname": "field:company",
+ "autoname": "format:{company}-{schema}",
  "creation": "2019-10-11 09:17:33.294941",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "creditor_identifier",
+  "schema",
   "mode_of_payment",
   "instrument",
-  "schema",
+  "creditor_identifier",
   "column_break_3",
   "company",
   "company_name",
@@ -19,11 +19,12 @@
  ],
  "fields": [
   {
+   "depends_on": "eval:doc.schema == \"pain.008.001.02\"",
    "fieldname": "creditor_identifier",
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Creditor Identifier",
-   "reqd": 1
+   "mandatory_depends_on": "eval:doc.schema == \"pain.008.001.02\""
   },
   {
    "fieldname": "mode_of_payment",
@@ -48,7 +49,7 @@
    "fieldtype": "Section Break"
   },
   {
-   "description": "The reference will be like \"{prefix}-{sales invoice n\u00b0}\"",
+   "description": "The reference will be like \"{prefix}-{sales invoice n°}\"",
    "fieldname": "reference_prefix",
    "fieldtype": "Data",
    "label": "Reference Prefix",
@@ -64,18 +65,19 @@
   },
   {
    "default": "CORE",
+   "depends_on": "eval:doc.schema == \"pain.008.001.02\"",
    "fieldname": "instrument",
    "fieldtype": "Select",
    "label": "Instrument",
-   "options": "CORE\nB2B",
-   "reqd": 1
+   "mandatory_depends_on": "eval:doc.schema == \"pain.008.001.02\"",
+   "options": "CORE\nB2B"
   },
   {
-   "default": "pain.008.002.02",
+   "default": "pain.008.001.02",
    "fieldname": "schema",
    "fieldtype": "Select",
    "label": "Schema",
-   "options": "pain.008.001.02\npain.008.002.02\npain.008.003.02",
+   "options": "pain.008.001.02\npain.001.001.03",
    "reqd": 1
   },
   {
@@ -88,10 +90,11 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2022-03-15 09:35:18.273928",
+ "modified": "2023-11-27 12:17:08.876108",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sepa Direct Debit Settings",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
@@ -126,5 +129,6 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }
