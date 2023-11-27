@@ -28,9 +28,37 @@ frappe.ui.form.on('Payment Order', {
 
 		// payment Entry
 		if (frm.doc.docstatus===1 && frm.doc.payment_order_type==='Payment Request') {
-			frm.add_custom_button(__('Create Payment Entries'), function() {
+			frm.add_custom_button(__('Journal entries for one supplier'), function() {
 				frm.trigger("make_payment_records");
-			});
+			}, __("Create"));
+
+			frm.add_custom_button(__('Payment entries in batch'), function() {
+				return frappe.call({
+					method: "make_payments_in_batch",
+					doc: frm.doc,
+					freeze: true,
+				}).then(r => {
+					frappe.show_alert({
+						indicator: "green",
+						message: __("Payments created")
+					})
+					frm.reload_doc()
+				})
+			}, __("Create"));
+
+			frm.add_custom_button(__('Sepa Credit Transfer'), function() {
+				return frappe.call({
+					method: "make_sepa_credit_transfer",
+					doc: frm.doc,
+					freeze: true,
+				}).then(r => {
+					frappe.show_alert({
+						indicator: "green",
+						message: __("SEPA credit transfer created in draft")
+					})
+					frm.reload_doc()
+				})
+			}, __("Create"));
 		}
 	},
 
@@ -83,7 +111,8 @@ frappe.ui.form.on('Payment Order', {
 			source_doctype: "Payment Request",
 			target: frm,
 			setters: {
-				supplier: frm.doc.supplier || ""
+				supplier: frm.doc.supplier || "",
+				grand_total: frm.doc.amount || 0.0
 			},
 			get_query_filters: {
 				bank: frm.doc.bank,

@@ -346,8 +346,17 @@
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
- "links": [],
- "modified": "2023-11-27 11:42:51.205325",
+ "links": [
+  {
+   "group": "Payment Order",
+   "is_child_table": 1,
+   "link_doctype": "Payment Order Reference",
+   "link_fieldname": "reference_name",
+   "parent_doctype": "Payment Order",
+   "table_fieldname": "references"
+  }
+ ],
+ "modified": "2023-11-27 17:48:31.449475",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",

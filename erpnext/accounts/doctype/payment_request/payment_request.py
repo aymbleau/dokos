@@ -866,6 +866,9 @@ def make_payment_order(source_name, target_doc=None):
 
 	def set_missing_values(source, target):
 		target.payment_order_type = "Payment Request"
+		bank_account = source.bank_account or frappe.db.get_value(
+			"Supplier", source.supplier, "default_bank_account"
+		)
 		target.append(
 			"references",
 			{
@@ -875,7 +878,7 @@ def make_payment_order(source_name, target_doc=None):
 				"supplier": source.supplier,
 				"payment_request": source_name,
 				"mode_of_payment": source.mode_of_payment,
-				"bank_account": source.bank_account,
+				"bank_account": bank_account,
 				"account": source.account,
 			},
 		)

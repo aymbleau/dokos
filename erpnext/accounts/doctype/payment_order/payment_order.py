@@ -1,16 +1,41 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
+from itertools import groupby
 
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import nowdate
+from frappe.utils import get_url_to_form, nowdate
 
 from erpnext.accounts.party import get_party_account
 
 
 class PaymentOrder(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.accounts.doctype.payment_order_reference.payment_order_reference import (
+			PaymentOrderReference,
+		)
+
+		account: DF.Data | None
+		amended_from: DF.Link | None
+		company: DF.Link
+		company_bank: DF.Link | None
+		company_bank_account: DF.Link
+		naming_series: DF.Literal["PMO-"]
+		party: DF.Link | None
+		payment_order_type: DF.Literal["", "Payment Request", "Payment Entry"]
+		posting_date: DF.Date | None
+		references: DF.Table[PaymentOrderReference]
+	# end: auto-generated types
+
 	def on_submit(self):
 		self.update_payment_status()
 
@@ -31,6 +56,66 @@ class PaymentOrder(Document):
 
 		for d in self.references:
 			frappe.db.set_value(self.payment_order_type, d.get(ref_doc_field), ref_field, status)
+
+	@frappe.whitelist()
+	def make_payments_in_batch(self):
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+
+		sorted_payment_rows = sorted(self.references, key=lambda x: x.supplier)
+		for supplier, group in groupby(sorted_payment_rows, lambda x: x.supplier):
+			entries = list(group)
+			supplier_doc = frappe.get_doc("Supplier", supplier)
+			payment_entry = get_payment_entry("Purchase Invoice", entries[0].reference_name)
+			payment_entry.mode_of_payment = supplier_doc.mode_of_payment
+
+			for entry in entries[1:]:
+				payment_entry.append(
+					"references",
+					{
+						"reference_doctype": entry.reference_doctype,
+						"reference_name": entry.reference_name,
+						"allocated_amount": entry.amount,
+					},
+				)
+
+			payment_entry.reference_no = supplier[:10] + "/" + self.name  # Must be limited to 35 characters
+			payment_entry.reference_date = self.posting_date
+			payment_entry.payment_order = self.name
+			payment_entry.insert()
+			payment_entry.submit()
+
+	@frappe.whitelist()
+	def make_sepa_credit_transfer(self):
+		settings = frappe.db.get_value(
+			"Sepa Direct Debit Settings", {"company": self.company, "schema": "pain.001.001.03"}
+		)
+		if not settings:
+			frappe.throw(
+				_("Please create a {0} document to configure the generation of your XML file").format(
+					get_url_to_form(
+						"Sepa Direct Debit Settings", "Sepa Direct Debit Settings", _("Sepa Direct Debit Settings")
+					)
+				)
+			)
+
+		sepa_file = frappe.new_doc("Sepa Direct Debit")
+		sepa_file.payment_order = self.name
+		sepa_file.company = self.company
+		sepa_file.settings = settings
+		sepa_file.currency = frappe.db.get_value("Account", self.account, "account_currency")
+
+		for reference in self.references:
+			sepa_file.append(
+				"payment_entries",
+				{
+					"payment_document": reference.reference_doctype,
+					"payment_entry": reference.reference_name,
+					"against_account": reference.supplier,
+					"amount": reference.amount,
+				},
+			)
+
+		sepa_file.insert()
 
 
 @frappe.whitelist()

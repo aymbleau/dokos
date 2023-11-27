@@ -11,10 +11,13 @@
   "naming_series",
   "from_date",
   "to_date",
+  "payment_order",
   "column_break_4",
   "company",
-  "currency",
+  "settings",
+  "schema",
   "mode_of_payment",
+  "currency",
   "section_break_6",
   "get_payment_entries",
   "include_generated_entries",
@@ -38,18 +41,20 @@
    "reqd": 1
   },
   {
+   "depends_on": "eval:!doc.payment_order",
    "fieldname": "from_date",
    "fieldtype": "Date",
    "in_list_view": 1,
    "label": "From Date",
-   "reqd": 1
+   "mandatory_depends_on": "eval:!doc.payment_order"
   },
   {
+   "depends_on": "eval:!doc.payment_order",
    "fieldname": "to_date",
    "fieldtype": "Date",
    "in_list_view": 1,
    "label": "To Date",
-   "reqd": 1
+   "mandatory_depends_on": "eval:!doc.payment_order"
   },
   {
    "fieldname": "column_break_4",
@@ -63,6 +68,7 @@
    "reqd": 1
   },
   {
+   "fetch_from": ".",
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
@@ -74,13 +80,14 @@
    "fieldtype": "Section Break"
   },
   {
-   "depends_on": "eval:doc.docstatus==0",
+   "depends_on": "eval:doc.docstatus==0&&!doc.payment_order",
    "fieldname": "get_payment_entries",
    "fieldtype": "Button",
    "label": "Get Payment Entries"
   },
   {
    "default": "0",
+   "depends_on": "eval:!doc.payment_order",
    "fieldname": "include_generated_entries",
    "fieldtype": "Check",
    "label": "Include entries already included in a generated XML file"
@@ -104,11 +111,12 @@
    "label": "Options"
   },
   {
+   "depends_on": "eval:doc.schema == \"pain.008.001.02\"",
    "fieldname": "direct_debit_type",
    "fieldtype": "Select",
    "label": "Direct Debit Type",
-   "options": "\nOne-off\nFirst\nRecurrent\nFinal",
-   "reqd": 1
+   "mandatory_depends_on": "eval:doc.schema == \"pain.008.001.02\"",
+   "options": "\nOne-off\nFirst\nRecurrent\nFinal"
   },
   {
    "default": "1",
@@ -138,20 +146,43 @@
    "read_only": 1
   },
   {
+   "fetch_from": "settings.mode_of_payment",
    "fieldname": "mode_of_payment",
    "fieldtype": "Link",
    "label": "Mode of payment",
    "options": "Mode of Payment",
+   "read_only": 1,
    "reqd": 1
+  },
+  {
+   "fetch_from": "settings.schema",
+   "fieldname": "schema",
+   "fieldtype": "Data",
+   "label": "Schema",
+   "read_only": 1
+  },
+  {
+   "fieldname": "settings",
+   "fieldtype": "Link",
+   "label": "Settings",
+   "options": "Sepa Direct Debit Settings",
+   "reqd": 1
+  },
+  {
+   "fieldname": "payment_order",
+   "fieldtype": "Link",
+   "label": "From payment order",
+   "options": "Payment Order"
   }
  ],
  "icon": "fa fa-check",
  "is_submittable": 1,
  "links": [],
- "modified": "2020-07-20 12:15:00.253721",
+ "modified": "2023-11-27 17:24:10.724417",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sepa Direct Debit",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
@@ -192,5 +223,6 @@
  ],
  "sort_field": "modified",
  "sort_order": "ASC",
+ "states": [],
  "track_changes": 1
 }
