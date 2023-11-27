@@ -112,6 +112,11 @@ frappe.ui.form.on("Payment Request", {
 	},
 	reference_doctype(frm) {
 		frm.trigger('get_reference_amount');
+		if (frm.doc.reference_doctype == "Purchase Invoice") {
+			frm.set_value("payment_request_type", "Outward")
+		} else {
+			frm.set_value("payment_request_type", "Inward")
+		}
 	},
 	reference_name(frm) {
 		frm.trigger('get_reference_amount');

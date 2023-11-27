@@ -82,7 +82,7 @@ class PaymentRequest(Document):
 	# end: auto-generated types
 
 	def before_insert(self):
-		if not self.payment_key:
+		if self.payment_request_type == "Inward" and not self.payment_key:
 			self.generate_payment_key()
 
 	def validate(self):
@@ -96,7 +96,7 @@ class PaymentRequest(Document):
 			self.set_payment_url()
 			self.set_payment_gateway_from_mode_of_payment()
 
-		if self.payment_request_type == "Inward":
+		if self.payment_request_type == "Outward":
 			self.set_supplier()
 
 		if self.email_template and not self.message:
@@ -654,6 +654,7 @@ def make_payment_request(*args, **kwargs):
 				"email_template": args.email_template,
 				"print_format": args.print_format,
 				"subscription": args.subscription,
+				"payment_request_type": "Outward" if ref_doc.doctype == "Purchase Invoice" else "Inward",
 			}
 		)
 
@@ -871,7 +872,7 @@ def make_payment_order(source_name, target_doc=None):
 				"reference_doctype": source.reference_doctype,
 				"reference_name": source.reference_name,
 				"amount": source.grand_total,
-				"supplier": source.party,
+				"supplier": source.supplier,
 				"payment_request": source_name,
 				"mode_of_payment": source.mode_of_payment,
 				"bank_account": source.bank_account,

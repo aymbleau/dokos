@@ -30,6 +30,10 @@
   "column_break_17",
   "payment_gateway",
   "payment_gateway_account",
+  "bank_account_section",
+  "bank_account",
+  "column_break_cbwc",
+  "account",
   "accounting_dimensions_section",
   "cost_center",
   "dimension_col_break",
@@ -314,12 +318,36 @@
    "label": "Supplier",
    "options": "Supplier",
    "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.payment_request_type == \"Outward\"",
+   "fieldname": "bank_account_section",
+   "fieldtype": "Section Break",
+   "label": "Bank Account"
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Bank Account",
+   "options": "Bank Account"
+  },
+  {
+   "fieldname": "column_break_cbwc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "bank_account.account",
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "label": "Account",
+   "options": "Account",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-11-17 20:18:34.243355",
+ "modified": "2023-11-27 11:42:51.205325",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",
