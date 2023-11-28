@@ -6,7 +6,7 @@ from itertools import groupby
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import get_url_to_form, nowdate
+from frappe.utils import flt, get_url_to_form, nowdate
 
 from erpnext.accounts.party import get_party_account
 
@@ -65,7 +65,12 @@ class PaymentOrder(Document):
 		for supplier, group in groupby(sorted_payment_rows, lambda x: x.supplier):
 			entries = list(group)
 			supplier_doc = frappe.get_doc("Supplier", supplier)
-			payment_entry = get_payment_entry("Purchase Invoice", entries[0].reference_name)
+			payment_entry = get_payment_entry(
+				"Purchase Invoice",
+				entries[0].reference_name,
+				party_amount=sum(flt(entry.amount) for entry in entries),
+				reference_date=self.posting_date,
+			)
 			payment_entry.mode_of_payment = supplier_doc.mode_of_payment
 
 			for entry in entries[1:]:
