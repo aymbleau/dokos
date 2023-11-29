@@ -585,6 +585,9 @@ def update_time_log(values: str | dict, delete=False):
 		row = rows[0]
 		if delete:
 			ts.remove(row)
+			if not ts.time_logs:
+				ts.delete()
+				return None
 		else:
 			row.update(values)
 		ts.save()
