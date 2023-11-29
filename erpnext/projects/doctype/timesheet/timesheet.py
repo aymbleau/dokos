@@ -633,6 +633,7 @@ def get_time_logs(start, end, filters=None):
 		"time_logs.activity_type",
 		"time_logs.project",
 		"time_logs.task",
+		"employee",
 	]
 	events = frappe.get_list("Timesheet", fields=fields, filters=filters)
 

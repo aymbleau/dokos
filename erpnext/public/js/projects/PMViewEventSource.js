@@ -125,7 +125,7 @@ export class PMViewEventSource {
 			doctype: this.doctype,
 			start: format_ymd(start),
 			end: format_ymd(frappe.datetime.add_days(end, -1)),
-			filters: this.getFilters(),
+			filters: await this.getFilters(),
 			field_map: this.field_map,
 			fields: Object.values(this.field_map),
 		};

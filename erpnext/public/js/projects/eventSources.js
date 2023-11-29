@@ -1,6 +1,14 @@
 import { PMTimeLogDialog } from "./PMTimeLogDialog";
 import { PMViewEventSource } from "./PMViewEventSource";
 
+let _currentEmployee = "";
+async function getCurrentEmployee() {
+	if (!_currentEmployee) {
+		const res = await frappe.db.get_value("Employee", { user_id: frappe.session.user }, "name");
+		_currentEmployee = res?.message?.name;
+	}
+	return _currentEmployee;
+}
 
 const withHoursDiplay = (/** @type {PMViewEventSource} */ C) => {
 	/** @type {PMViewEventSource} */
@@ -49,6 +57,20 @@ export class PMSource_TaskAssigmentsLog extends PMSource_TaskAssigments {
 		container.append(this.makeLegendItem(__("Assigned"), { color: "orange", doctype: "Task Assignment" }));
 	}
 
+	/** @protected */ async getFilters() {
+		const filters = await super.getFilters();
+		filters.push(["Task Assignment Row", "employee", "=", await getCurrentEmployee()]);
+		return filters;
+	}
+
+	async getArgs(params) {
+		const args = await super.getArgs(params);
+		const fm = { ...this.field_map, employee: "assigned_to.employee as employee" };
+		args.field_map = fm;
+		args.fields = Object.values(fm);
+		return args;
+	}
+
 	async prepareEvent(event) {
 		event = await super.prepareEvent(event);
 		event.editable = false;
@@ -95,15 +117,6 @@ export class PMSource_TaskAssigmentsLog extends PMSource_TaskAssigments {
 }
 
 export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
-	_currentEmployee = "";
-	async getCurrentEmployee() {
-		if (this._currentEmployee) {
-			return this._currentEmployee;
-		}
-		const res = await frappe.db.get_value("Employee", { user_id: frappe.session.user }, "name");
-		this._currentEmployee = res?.message?.name;
-	}
-
 	setupLegend(/** @type {HTMLElement} */ container) {
 		container.append(this.makeLegendItem(__("Saved"), { color: "blue", doctype: "Timesheet Detail" }));
 	}
@@ -121,10 +134,10 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 		activity_type: "activity_type",
 	};
 
-	async getArgs(params) {
-		const args = await super.getArgs(params);
-		args.filters.push(["Timesheet", "employee", "=", await this.getCurrentEmployee()]);
-		return args;
+	/** @protected */ async getFilters() {
+		const filters = await super.getFilters();
+		filters.push(["Timesheet", "employee", "=", await getCurrentEmployee()]);
+		return filters;
 	}
 
 	grabEventStyle() {
