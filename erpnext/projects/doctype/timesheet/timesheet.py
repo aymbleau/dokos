@@ -624,7 +624,7 @@ def get_time_logs(start, end, filters=None):
 		["Timesheet Detail", end_date, ">=", start],
 	]
 
-	fields = [
+	fields = {
 		"time_logs.parent",
 		"time_logs.name",
 		"time_logs.from_time",
@@ -633,8 +633,17 @@ def get_time_logs(start, end, filters=None):
 		"time_logs.activity_type",
 		"time_logs.project",
 		"time_logs.task",
+		"time_logs.description",
 		"employee",
-	]
+	}
+
+	meta = frappe.get_meta("Timesheet Detail")
+	extra_dfs = []
+	extra_dfs += meta.get("fields", {"reqd": ("=", 1)})
+	extra_dfs += meta.get("fields", {"in_list_view": ("=", 1)})
+	for df in extra_dfs:
+		fields.add("time_logs." + df.fieldname)
+
 	events = frappe.get_list("Timesheet", fields=fields, filters=filters)
 
 	return events
