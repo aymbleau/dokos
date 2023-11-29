@@ -105,6 +105,7 @@ export class PMTimeLogDialog {
 
 		const res = await frappe.db.get_value("Employee", { user_id: frappe.session.user }, "name");
 		const currentEmployee = res?.message?.name;
+		const NO_DEPENDS_ON = { depends_on: "", read_only_depends_on: "", mandatory_depends_on: "" };
 
 		return [
 			{
@@ -131,8 +132,8 @@ export class PMTimeLogDialog {
 				reqd: 1,
 			},
 			{ fieldtype: "Section Break", label: "Details", hide_border: 1, collapsible: 1 },
-			field("project", { depends_on: "", read_only_depends_on: "", mandatory_depends_on: "" }),
-			field("activity_type", { depends_on: "", read_only_depends_on: "", mandatory_depends_on: "" }),
+			field("project", NO_DEPENDS_ON),
+			field("activity_type", NO_DEPENDS_ON),
 			// {
 			// 	fieldtype: "Link",
 			// 	fieldname: "user",
@@ -160,7 +161,8 @@ export class PMTimeLogDialog {
 				default: currentEmployee,
 				// depends_on: "eval:!doc.employee",
 			},
-			{ fieldtype: "Section Break" },
+			{ fieldtype: "Section Break", label: __("Description"), hide_border: 1, collapsible: 1 },
+			field("description", NO_DEPENDS_ON),
 		];
 	}
 }

@@ -37,7 +37,7 @@ const extractTime = (x) => {
 
 export class PMSource_TaskAssigments extends withHoursDiplay(PMViewEventSource) {
 	doctype = "Task Assignment";
-	mainKeys = ["task", "project", "employee", "_hours"];
+	mainKeys = ["project", "task", "employee", "_hours"];
 	field_map = {
 		name: "name",
 		start: "start_date",
@@ -123,7 +123,7 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 
 	doctype = "Timesheet Detail";
 	method = "erpnext.projects.doctype.timesheet.timesheet.get_time_logs";
-	mainKeys = ["task", "project", "activity_type", "_hours"];
+	mainKeys = ["project", "task", "activity_type", "_hours"];
 	field_map = {
 		name: "name",
 		start: "from_time",
@@ -132,6 +132,7 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 		task: "task",
 		project: "project",
 		activity_type: "activity_type",
+		description: "description",
 	};
 
 	/** @protected */ async getFilters() {
