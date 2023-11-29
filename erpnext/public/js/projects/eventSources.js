@@ -1,14 +1,6 @@
 import { PMTimeLogDialog } from "./PMTimeLogDialog";
+import { getCurrentEmployee } from "./PMUtils";
 import { PMViewEventSource } from "./PMViewEventSource";
-
-let _currentEmployee = "";
-async function getCurrentEmployee() {
-	if (!_currentEmployee) {
-		const res = await frappe.db.get_value("Employee", { user_id: frappe.session.user }, "name");
-		_currentEmployee = res?.message?.name;
-	}
-	return _currentEmployee;
-}
 
 const withHoursDiplay = (/** @type {PMViewEventSource} */ C) => {
 	/** @type {PMViewEventSource} */

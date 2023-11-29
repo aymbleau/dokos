@@ -114,8 +114,7 @@ export class PMTimeLogDialog {
 			...overrides,
 		});
 
-		const res = await frappe.db.get_value("Employee", { user_id: frappe.session.user }, "name");
-		const currentEmployee = res?.message?.name;
+		const currentEmployee = await getCurrentEmployee();
 		const NO_DEPENDS_ON = { depends_on: "", read_only_depends_on: "", mandatory_depends_on: "" };
 
 		return [
