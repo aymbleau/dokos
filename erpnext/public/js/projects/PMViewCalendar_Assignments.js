@@ -91,12 +91,12 @@ export class PMViewCalendar_Assignments extends PMViewBaseCalendar {
 		};
 	}
 
-	make() {
+	async make() {
 		// add links to other calendars
 		this.page.clear_user_actions();
 		$(this.parent).on("show", this.refresh.bind(this));
 
-		super.make();
+		await super.make();
 
 		this.footnote_area = frappe.utils.set_footnote(
 			this.footnote_area,

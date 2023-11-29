@@ -1,6 +1,6 @@
 import { PMTimeLogDialog } from "./PMTimeLogDialog";
+import { getCurrentEmployee } from "./PMUtils";
 import { PMViewEventSource } from "./PMViewEventSource";
-
 
 const withHoursDiplay = (/** @type {PMViewEventSource} */ C) => {
 	/** @type {PMViewEventSource} */
@@ -29,7 +29,7 @@ const extractTime = (x) => {
 
 export class PMSource_TaskAssigments extends withHoursDiplay(PMViewEventSource) {
 	doctype = "Task Assignment";
-	mainKeys = ["task", "project", "employee", "_hours"];
+	mainKeys = ["project", "task", "employee", "_hours"];
 	field_map = {
 		name: "name",
 		start: "start_date",
@@ -47,6 +47,20 @@ export class PMSource_TaskAssigmentsLog extends PMSource_TaskAssigments {
 
 	setupLegend(/** @type {HTMLElement} */ container) {
 		container.append(this.makeLegendItem(__("Assigned"), { color: "orange", doctype: "Task Assignment" }));
+	}
+
+	/** @protected */ async getFilters() {
+		const filters = await super.getFilters();
+		filters.push(["Task Assignment Row", "employee", "=", await getCurrentEmployee()]);
+		return filters;
+	}
+
+	async getArgs(params) {
+		const args = await super.getArgs(params);
+		const fm = { ...this.field_map, employee: "assigned_to.employee as employee" };
+		args.field_map = fm;
+		args.fields = Object.values(fm);
+		return args;
 	}
 
 	async prepareEvent(event) {
@@ -95,22 +109,13 @@ export class PMSource_TaskAssigmentsLog extends PMSource_TaskAssigments {
 }
 
 export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
-	_currentEmployee = "";
-	async getCurrentEmployee() {
-		if (this._currentEmployee) {
-			return this._currentEmployee;
-		}
-		const res = await frappe.db.get_value("Employee", { user_id: frappe.session.user }, "name");
-		this._currentEmployee = res?.message?.name;
-	}
-
 	setupLegend(/** @type {HTMLElement} */ container) {
 		container.append(this.makeLegendItem(__("Saved"), { color: "blue", doctype: "Timesheet Detail" }));
 	}
 
 	doctype = "Timesheet Detail";
 	method = "erpnext.projects.doctype.timesheet.timesheet.get_time_logs";
-	mainKeys = ["task", "project", "activity_type", "_hours"];
+	mainKeys = ["project", "task", "activity_type", "_hours"];
 	field_map = {
 		name: "name",
 		start: "from_time",
@@ -119,12 +124,13 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 		task: "task",
 		project: "project",
 		activity_type: "activity_type",
+		description: "description",
 	};
 
-	async getArgs(params) {
-		const args = await super.getArgs(params);
-		// args.filters.push(["Timesheet", "employee", "=", this.getCurrentEmployee()]);
-		return args;
+	/** @protected */ async getFilters() {
+		const filters = await super.getFilters();
+		filters.push(["Timesheet", "employee", "=", await getCurrentEmployee()]);
+		return filters;
 	}
 
 	grabEventStyle() {
@@ -137,7 +143,7 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 
 	exportEventTime(targetDocument, info) {
 		const time = extractTime(info.event.extendedProps.sourceData.from_time);
-		targetDocument.from_time = info.startStr + " " + time;
+		targetDocument.from_time = info.event.startStr + " " + time;
 		targetDocument.to_time = null;
 		targetDocument.hours = info.event.extendedProps.sourceData.hours;
 		return targetDocument;
@@ -185,6 +191,23 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 		if (evt?.extendedProps?.doctype === "Timesheet Detail") {
 			return evt.extendedProps;
 		}
+		// if (evt?.extendedProps?.doctype === "Timesheet Detail") {
+		// 	return new Promise((resolve, reject) => {
+		// 		frappe.call({
+		// 			method: "frappe.client.get",
+		// 			type: "GET",
+		// 			args: {
+		// 				doctype: "Timesheet Detail",
+		// 				name: evt?.extendedProps?.name,
+		// 				parent: "Timesheet",
+		// 			},
+		// 			callback: (r) => {
+		// 				frappe.model.sync(r.message);
+		// 				resolve(r.message);
+		// 			},
+		// 		}).fail(reject);
+		// 	})
+		// }
 	}
 
 	doGuiCreateDocument(info) {
@@ -197,10 +220,13 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 
 	async show_dialog_for_event(info) {
 		const event = info?.event;
-		const [ta, tl] = await Promise.all([
-			this.get_task_assignment_for_event(event),
-			this.get_time_log_for_event(event),
-		]);
+
+		let tl = await this.get_time_log_for_event(event);
+		let ta = null;
+		if (!tl) {
+			ta = await this.get_task_assignment_for_event(event);
+		}
+
 		let duration = (tl?.["hours"] * 3600) || (ta?.["duration"]) || 0;
 		duration = Math.round(duration / 60) * 60;
 		const start_time = extractTime(tl?.start_time ?? tl?.start_time);
