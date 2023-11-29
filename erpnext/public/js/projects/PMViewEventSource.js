@@ -116,7 +116,8 @@ export class PMViewEventSource {
 	}
 
 	async fetch({ start, end }) {
-		const events = await frappe.xcall(this.method, await this.getArgs({ start, end }));
+		const args = await this.getArgs({ start, end });
+		const events = await frappe.xcall(this.method, args);
 		return await this.prepareEvents(events);
 	}
 
@@ -477,14 +478,12 @@ export class PMViewEventSource {
 		}
 
 		const getValue = (k) => String(info.extendedProps?.[k] ?? "");
-		const key = this.mainKeys.slice(0, 2).map(getValue).join("");
-		const hash1 = stringHash32(key) % 360;
-		// const startStr = String(String(info.startStr ?? info.start));
-		// const hash2 = 5 * (Number(startStr.replace(/[^0-9]/g, "")) % 7) || 0;
+		const key1 = getValue(this.mainKeys[0]);
+		const hash1 = stringHash32(key1) % 360;
+		// const key2 = getValue(this.mainKeys[1]);
+		// const hash2 = stringHash32(key2) % 60;
 
-		let hue = hash1;
-		hue = Math.round((hue + 360) % 360);
-
+		const hue = Math.round((hash1) % 360);
 		const saturation = 50;
 		const adjust = 20 + .5 * hue - (6.2e-2 * hue)**2 + (1.895e-2 * hue)**3;
 		const lightness = 60 - adjust / 2;

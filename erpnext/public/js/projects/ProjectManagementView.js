@@ -72,6 +72,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 
 	async rebuildCalendar() {
 		this.calendar?.destroy?.();
+		this.legendContainer.innerHTML = "";
 
 		// Always hide filters
 		this.page.hide_form();
@@ -94,10 +95,8 @@ export class ProjectManagementView extends frappe.views.ListView {
 			view: this,
 			parent: this.$result,
 		});
-		this.calendar.make();
-
-		this.legendContainer.innerHTML = "";
 		this.calendar.setupLegend?.(this.legendContainer);
+		await this.calendar.make();
 	}
 
 	pm_setup_sidebar() {
