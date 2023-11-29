@@ -567,10 +567,17 @@ def add_time_log(values: str | dict):
 @frappe.whitelist()
 def update_time_log(values: str | dict, delete=False):
 	values = frappe.parse_json(values)
+	try:
+		tl = frappe.get_doc("Timesheet Detail", values.name)
+		if tl.parenttype != "Timesheet":
+			return
+	except frappe.DoesNotExistError:
+		if delete:
+			return  # The timelog is already deleted, silently ignore
+		else:
+			values.name = None
+			return add_time_log(values)
 
-	tl = frappe.get_doc("Timesheet Detail", values.name)
-	if tl.parenttype != "Timesheet":
-		return
 	ts: Timesheet = frappe.get_doc("Timesheet", tl.parent)  # type: ignore
 
 	# Update timelog
