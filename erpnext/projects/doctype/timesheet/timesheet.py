@@ -514,29 +514,39 @@ def get_list_context(context=None):
 	}
 
 
+def find_ts_for_time_log(values: dict) -> Timesheet | None:
+	if values.get("parent"):
+		return frappe.get_doc("Timesheet", values.parent)  # type: ignore
+
+	ts_filters = {
+		"employee": ["=", values.get("employee")],
+		"docstatus": ["=", 0],
+		"parent_project": ["=", values.get("project")],
+	}
+
+	if m := frappe.get_list("Timesheet", filters=ts_filters, fields=["name"], limit=1):
+		return frappe.get_doc("Timesheet", m[0].name)  # type: ignore
+
+	ts_filters["parent_project"] = ["is", "not set"]
+	if m := frappe.get_list("Timesheet", filters=ts_filters, fields=["name"], limit=1):
+		return frappe.get_doc("Timesheet", m[0].name)  # type: ignore
+
+
 @frappe.whitelist()
 def add_time_log(values: str | dict):
-	values = frappe.parse_json(values)
+	values: dict = frappe.parse_json(values)  # type: ignore
 
 	if (
-		values.doctype == "Timesheet Details"
+		values.doctype == "Timesheet Detail"
 		and values.name
 		and frappe.db.exists("Timesheet Detail", values.name)
 	):
 		return update_time_log(values)
 
 	# Find a suitable timesheet
-	ts_filters = {
-		"employee": ["=", values.employee],
-		"parent_project": ["is", "not set"],
-		"docstatus": ["=", 0],
-	}
+	ts = find_ts_for_time_log(values)
 
-	ts: Timesheet
-	matches = frappe.get_list("Timesheet", filters=ts_filters, fields=["name"], limit=1)
-	if matches:
-		ts = frappe.get_doc("Timesheet", matches[0].name)  # type: ignore
-	else:
+	if not ts:
 		ts = frappe.new_doc("Timesheet")  # type: ignore
 		ts.update(
 			{
