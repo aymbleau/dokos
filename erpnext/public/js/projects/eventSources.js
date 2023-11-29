@@ -191,6 +191,23 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 		if (evt?.extendedProps?.doctype === "Timesheet Detail") {
 			return evt.extendedProps;
 		}
+		// if (evt?.extendedProps?.doctype === "Timesheet Detail") {
+		// 	return new Promise((resolve, reject) => {
+		// 		frappe.call({
+		// 			method: "frappe.client.get",
+		// 			type: "GET",
+		// 			args: {
+		// 				doctype: "Timesheet Detail",
+		// 				name: evt?.extendedProps?.name,
+		// 				parent: "Timesheet",
+		// 			},
+		// 			callback: (r) => {
+		// 				frappe.model.sync(r.message);
+		// 				resolve(r.message);
+		// 			},
+		// 		}).fail(reject);
+		// 	})
+		// }
 	}
 
 	doGuiCreateDocument(info) {
@@ -203,10 +220,13 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 
 	async show_dialog_for_event(info) {
 		const event = info?.event;
-		const [ta, tl] = await Promise.all([
-			this.get_task_assignment_for_event(event),
-			this.get_time_log_for_event(event),
-		]);
+
+		let tl = await this.get_time_log_for_event(event);
+		let ta = null;
+		if (!tl) {
+			ta = await this.get_task_assignment_for_event(event);
+		}
+
 		let duration = (tl?.["hours"] * 3600) || (ta?.["duration"]) || 0;
 		duration = Math.round(duration / 60) * 60;
 		const start_time = extractTime(tl?.start_time ?? tl?.start_time);
