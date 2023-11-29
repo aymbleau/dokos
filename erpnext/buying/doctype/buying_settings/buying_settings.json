@@ -192,6 +192,14 @@
    "fieldname": "auto_create_purchase_receipt",
    "fieldtype": "Check",
    "label": "Auto Create Purchase Receipt"
+  },
+  {
+   "default": "Each Transaction",
+   "description": "How often should Project be updated of Total Purchase Cost ?",
+   "fieldname": "project_update_frequency",
+   "fieldtype": "Select",
+   "label": "Update frequency of Project",
+   "options": "Each Transaction\nManual"
   }
  ],
  "icon": "fa fa-cog",
