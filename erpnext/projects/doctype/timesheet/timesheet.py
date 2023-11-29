@@ -580,6 +580,20 @@ def update_time_log(values: str | dict, delete=False):
 
 	ts: Timesheet = frappe.get_doc("Timesheet", tl.parent)  # type: ignore
 
+	if not delete and not ts.is_new():
+		# Check that the existing time log is compatible with the new values.
+		# More precisely, check that the time log is still compatible with its parent.
+		must_be_moved = False
+		if values.project and ts.parent_project and (values.project != ts.parent_project):
+			must_be_moved = True
+		if values.employee and ts.employee and (values.employee != ts.employee):
+			must_be_moved = True
+
+		if must_be_moved:
+			update_time_log(values, delete=True)
+			values.name = None
+			return add_time_log(values)
+
 	# Update timelog
 	if rows := ts.get("time_logs", {"name": values.name}):
 		row = rows[0]
