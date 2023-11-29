@@ -151,7 +151,7 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 
 	exportEventTime(targetDocument, info) {
 		const time = extractTime(info.event.extendedProps.sourceData.from_time);
-		targetDocument.from_time = info.startStr + " " + time;
+		targetDocument.from_time = info.event.startStr + " " + time;
 		targetDocument.to_time = null;
 		targetDocument.hours = info.event.extendedProps.sourceData.hours;
 		return targetDocument;
