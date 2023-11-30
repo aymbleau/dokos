@@ -436,6 +436,7 @@ doc_events = {
 	"Supplier": {"validate": "erpnext.regional.france.extensions.supplier.validate"},
 	"Customer": {"validate": "erpnext.regional.france.extensions.customer.validate"},
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
+	"Period Closing Voucher": {"before_submit": "erpnext.regional.france.utils.generate_fec_report"},
 }
 
 # function should expect the variable and doc as arguments
