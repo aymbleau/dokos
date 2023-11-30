@@ -57,21 +57,13 @@ const FULLCALENDAR_EVENT_KEYS = [
  * Ref.: http://isthe.com/chongo/tech/comp/fnv/
  *
  * @param {string} str the input value
- * @param {boolean} [asString=false] set to true to return the hash value as
- *     8-digit hex string instead of an integer
- * @param {integer} [seed] optionally pass the hash of the previous chunk
- * @returns {integer | string}
+ * @param {number} [hval] optionally pass a seed
+ * @returns {number}
  */
-function stringHash32(str, asString, seed) {
-	let i, l, hval = (seed === undefined) ? 0x811c9dc5 : seed;
-
-	for (i = 0, l = str.length; i < l; i++) {
+function stringHash32(str, hval = 0x811c9dc5) {
+	for (let i = 0, l = str.length; i < l; ++i){
 		hval ^= str.charCodeAt(i);
 		hval += (hval << 1) + (hval << 4) + (hval << 7) + (hval << 8) + (hval << 24);
-	}
-	if( asString ){
-		// Convert to 8 digit hex string
-		return ("0000000" + (hval >>> 0).toString(16)).substring(-8);
 	}
 	return hval >>> 0;
 }
@@ -479,9 +471,7 @@ export class PMViewEventSource {
 
 		const getValue = (k) => String(info.extendedProps?.[k] ?? "");
 		const key1 = getValue(this.mainKeys[0]);
-		const hash1 = stringHash32(key1) % 360;
-		// const key2 = getValue(this.mainKeys[1]);
-		// const hash2 = stringHash32(key2) % 60;
+		const hash1 = (stringHash32(key1) >>> 16) % 360;
 
 		const hue = Math.round((hash1) % 360);
 		const saturation = 50;
