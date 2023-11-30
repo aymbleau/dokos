@@ -15,17 +15,18 @@ def test_method():
 
 
 def generate_fec_report(doc, method):
-	filters = {"company": doc.company, "fiscal_year": doc.fiscal_year}
-	fec_file, title = export_report(filters, return_file=True)
+	if frappe.db.get_value("Company", doc.company, "country") == "France":
+		filters = {"company": doc.company, "fiscal_year": doc.fiscal_year}
+		fec_file, title = export_report(filters, return_file=True)
 
-	_file = frappe.get_doc(
-		{
-			"doctype": "File",
-			"file_name": f"{title}.txt",
-			"is_private": True,
-			"content": fec_file,
-			"attached_to_name": doc.name,
-			"attached_to_doctype": doc.doctype,
-		}
-	)
-	return _file.insert(ignore_if_duplicate=True)
+		_file = frappe.get_doc(
+			{
+				"doctype": "File",
+				"file_name": f"{title}.txt",
+				"is_private": True,
+				"content": fec_file,
+				"attached_to_name": doc.name,
+				"attached_to_doctype": doc.doctype,
+			}
+		)
+		return _file.insert(ignore_if_duplicate=True)
