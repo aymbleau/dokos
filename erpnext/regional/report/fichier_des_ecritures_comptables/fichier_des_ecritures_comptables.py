@@ -319,7 +319,7 @@ def get_date_let(d, data):
 
 
 @frappe.whitelist()
-def export_report(filters, with_files=False):
+def export_report(filters, with_files=False, return_file=False):
 	from frappe.utils.csvutils import to_csv
 
 	filters = frappe._dict(frappe.parse_json(filters))
@@ -352,9 +352,12 @@ def export_report(filters, with_files=False):
 	)
 
 	if not with_files:
-		frappe.response["result"] = fec_csv_file
-		frappe.response["doctype"] = title
-		frappe.response["type"] = "txt"
+		if return_file:
+			return fec_csv_file, title
+		else:
+			frappe.response["result"] = fec_csv_file
+			frappe.response["doctype"] = title
+			frappe.response["type"] = "txt"
 
 	else:
 		frappe.enqueue(
@@ -393,16 +396,21 @@ def schedule_fec_export(title, fec_csv_file, report, user):
 			)
 
 			if not attached_files and line.get("PieceRefType") == "Sales Invoice":
-				attached_file = frappe.attach_print(
-					line.get("PieceRefType"),
-					line.get("PieceRef"),
-					print_format=sales_invoice_default_print_format,
-				)
 				try:
+					attached_file = frappe.attach_print(
+						line.get("PieceRefType"),
+						line.get("PieceRef"),
+						print_format=sales_invoice_default_print_format,
+					)
 					content = io.BytesIO(attached_file["fcontent"])
 					merger.append(PdfReader(content))
 				except Exception as e:
-					continue
+					frappe.log_error(
+						"FEC attachments generation for {0}: {1}".format(
+							line.get("PieceRefType"), line.get("PieceRef")
+						),
+						str(e),
+					)
 
 			for attached_file in attached_files:
 				if attached_file.file_name.endswith(".pdf"):

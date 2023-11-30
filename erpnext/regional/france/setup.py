@@ -123,7 +123,7 @@ def make_custom_fields(update=True):
 
 
 def add_custom_roles_for_reports():
-	report_name = "Fichier des Ecritures Comptables [FEC]"
+	report_name = "Fichier des Ecritures Comptables"
 
 	if not frappe.db.get_value("Custom Role", dict(report=report_name)):
 		frappe.get_doc(

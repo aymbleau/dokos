@@ -1,7 +1,7 @@
 // Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and contributors
 // For license information, please see license.txt
 
-frappe.query_reports["Fichier des Ecritures Comptables [FEC]"] = {
+frappe.query_reports["Fichier des Ecritures Comptables"] = {
 	"filters": [
 		{
 			"fieldname": "company",
@@ -71,7 +71,7 @@ const fec_export = function(query_report, with_files=false) {
 
 	if (with_files) {
 		frappe.call({
-			method: "erpnext.regional.report.fichier_des_ecritures_comptables_[fec].fichier_des_ecritures_comptables_[fec].export_report",
+			method: "erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables.export_report",
 			args: {
 				filters: query_report.get_values(),
 				with_files: with_files
@@ -86,7 +86,7 @@ const fec_export = function(query_report, with_files=false) {
 		})
 	} else {
 		open_url_post(frappe.request.url, {
-			cmd: "erpnext.regional.report.fichier_des_ecritures_comptables_[fec].fichier_des_ecritures_comptables_[fec].export_report",
+			cmd: "erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables.export_report",
 			filters: query_report.get_values()
 		})
 	}
