@@ -31,8 +31,8 @@ def after_install():
 	add_company_to_session_defaults()
 	add_standard_navbar_items()
 	add_app_name()
-	setup_log_settings()
 	setup_address_and_contact_permissions()
+	hide_workspaces()
 	update_roles()
 	frappe.db.commit()
 
@@ -215,11 +215,11 @@ def add_app_name():
 	frappe.db.set_single_value("Website Settings", "app_name", "Dokos")
 
 
-def setup_log_settings():
-	log_settings = frappe.get_single("Log Settings")
-	log_settings.append("logs_to_clear", {"ref_doctype": "Repost Item Valuation", "days": 60})
-
-	log_settings.save(ignore_permissions=True)
+def hide_workspaces():
+	# @dokos
+	# for ws in ["Integration", "Settings"]:
+	# 	frappe.db.set_value("Workspace", ws, "public", 0)
+	pass
 
 
 def set_venue_settings_defaults():
