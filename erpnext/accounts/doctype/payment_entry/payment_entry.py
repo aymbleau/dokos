@@ -281,6 +281,9 @@ class PaymentEntry(AccountsController):
 				doc.delink_advance_entries(self.name)
 
 	def check_if_down_payment(self):
+		if self.down_payment and self.payment_type == "Pay":
+			self.paid_to = get_party_account(self.party_type, self.party, self.company, down_payment=True)
+
 		is_down_payment = False
 		for d in self.get("references"):
 			if d.reference_doctype == "Sales Invoice":
