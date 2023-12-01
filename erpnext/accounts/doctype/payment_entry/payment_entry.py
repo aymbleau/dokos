@@ -281,13 +281,9 @@ class PaymentEntry(AccountsController):
 				doc.delink_advance_entries(self.name)
 
 	def check_if_down_payment(self):
-		if self.down_payment and self.payment_type == "Pay":
-			self.paid_to = get_party_account(self.party_type, self.party, self.company, down_payment=True)
-			return
-
 		is_down_payment = False
 		for d in self.get("references"):
-			if d.reference_doctype == "Sales Invoice":
+			if d.reference_doctype in ("Sales Invoice", "Purchase Invoice"):
 				is_dp_invoice = frappe.db.get_value(
 					d.reference_doctype, d.reference_name, "is_down_payment_invoice"
 				)
