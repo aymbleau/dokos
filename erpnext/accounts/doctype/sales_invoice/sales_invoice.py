@@ -203,15 +203,6 @@ class SalesInvoice(SellingController):
 							)
 						)
 
-	def validate_down_payment_advances(self):
-		for advance in self.get("advances"):
-			if (
-				flt(advance.allocated_amount) <= flt(advance.advance_amount)
-				and advance.reference_type == "Payment Entry"
-				and cint(advance.is_down_payment)
-			):
-				advance.allocated_amount = advance.advance_amount
-
 	def validate_item_cost_centers(self):
 		for item in self.items:
 			cost_center_company = frappe.get_cached_value("Cost Center", item.cost_center, "company")

@@ -1352,7 +1352,7 @@ class AccountsController(TransactionBase):
 			if flt(d.allocated_amount) > 0:
 				down_payment = (
 					cint(frappe.db.get_value(d.reference_type, d.reference_name, "down_payment"))
-					if d.reference_type == "Payment Entry"
+					if d.reference_type == "Payment Entry" and d.doctype == "Sales Invoice"
 					else 0
 				)
 				args = frappe._dict(
@@ -1385,6 +1385,7 @@ class AccountsController(TransactionBase):
 						"exchange_gain_loss": flt(d.get("exchange_gain_loss")),
 					}
 				)
+
 				if not down_payment:
 					lst.append(args)
 
@@ -2349,6 +2350,15 @@ class AccountsController(TransactionBase):
 			self.db_set("repost_required", 0)
 		else:
 			frappe.throw(_("No updates pending for reposting"))
+
+	def validate_down_payment_advances(self):
+		for advance in self.get("advances"):
+			if (
+				flt(advance.allocated_amount) <= flt(advance.advance_amount)
+				and advance.reference_type == "Payment Entry"
+				and cint(advance.is_down_payment)
+			):
+				advance.allocated_amount = advance.advance_amount
 
 
 @frappe.whitelist()

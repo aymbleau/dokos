@@ -14,7 +14,7 @@ erpnext.accounts.ledger_preview = {
 						"docname": frm.doc.name
 					},
 					"callback": function(response) {
-						me.make_dialog("Accounting Ledger Preview", "accounting_ledger_preview_html", response.message.gl_columns, response.message.gl_data);
+						me.make_dialog(__("Accounting Ledger Preview"), "accounting_ledger_preview_html", response.message.gl_columns, response.message.gl_data);
 					}
 				})
 			}, __("Preview"));
