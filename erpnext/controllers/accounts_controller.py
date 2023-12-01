@@ -1019,11 +1019,10 @@ class AccountsController(TransactionBase):
 		)
 
 		res = journal_entries + payment_entries
-
 		if self.doctype in ("Sales Invoice", "Purchase Invoice") and order_list:
 			party_type = "Customer" if self.doctype == "Sales Invoice" else "Supplier"
 			party = self.customer if self.doctype == "Sales Invoice" else self.supplier
-			party_account = (get_party_account(party_type, party, self.company, down_payment=True),)
+			party_account = (get_party_account(party_type, party, self.company),)
 			amount_field = (
 				"credit_in_account_currency"
 				if self.doctype == "Sales Invoice"
