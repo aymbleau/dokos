@@ -63,8 +63,14 @@ class Timesheet(Document):
 
 	def update_billing_hours(self, args):
 		if args.is_billable:
-			if flt(args.billing_hours) == 0.0 or flt(args.billing_hours) > flt(args.hours):
+			if flt(args.billing_hours) == 0.0:
 				args.billing_hours = args.hours
+			elif flt(args.billing_hours) > flt(args.hours):
+				frappe.msgprint(
+					_("Warning - Row {0}: Billing Hours are more than Actual Hours").format(args.idx),
+					indicator="orange",
+					alert=True,
+				)
 		else:
 			args.billing_hours = 0
 
@@ -508,29 +514,39 @@ def get_list_context(context=None):
 	}
 
 
+def find_ts_for_time_log(values: dict) -> Timesheet | None:
+	if values.get("parent"):
+		return frappe.get_doc("Timesheet", values.parent)  # type: ignore
+
+	ts_filters = {
+		"employee": ["=", values.get("employee")],
+		"docstatus": ["=", 0],
+		"parent_project": ["=", values.get("project")],
+	}
+
+	if m := frappe.get_list("Timesheet", filters=ts_filters, fields=["name"], limit=1):
+		return frappe.get_doc("Timesheet", m[0].name)  # type: ignore
+
+	ts_filters["parent_project"] = ["is", "not set"]
+	if m := frappe.get_list("Timesheet", filters=ts_filters, fields=["name"], limit=1):
+		return frappe.get_doc("Timesheet", m[0].name)  # type: ignore
+
+
 @frappe.whitelist()
 def add_time_log(values: str | dict):
-	values = frappe.parse_json(values)
+	values: dict = frappe.parse_json(values)  # type: ignore
 
 	if (
-		values.doctype == "Timesheet Details"
+		values.doctype == "Timesheet Detail"
 		and values.name
 		and frappe.db.exists("Timesheet Detail", values.name)
 	):
 		return update_time_log(values)
 
 	# Find a suitable timesheet
-	ts_filters = {
-		"employee": ["=", values.employee],
-		"parent_project": ["is", "not set"],
-		"docstatus": ["=", 0],
-	}
+	ts = find_ts_for_time_log(values)
 
-	ts: Timesheet
-	matches = frappe.get_list("Timesheet", filters=ts_filters, fields=["name"], limit=1)
-	if matches:
-		ts = frappe.get_doc("Timesheet", matches[0].name)  # type: ignore
-	else:
+	if not ts:
 		ts = frappe.new_doc("Timesheet")  # type: ignore
 		ts.update(
 			{
@@ -551,17 +567,41 @@ def add_time_log(values: str | dict):
 @frappe.whitelist()
 def update_time_log(values: str | dict, delete=False):
 	values = frappe.parse_json(values)
+	try:
+		tl = frappe.get_doc("Timesheet Detail", values.name)
+		if tl.parenttype != "Timesheet":
+			return
+	except frappe.DoesNotExistError:
+		if delete:
+			return  # The timelog is already deleted, silently ignore
+		else:
+			values.name = None
+			return add_time_log(values)
 
-	tl = frappe.get_doc("Timesheet Detail", values.name)
-	if tl.parenttype != "Timesheet":
-		return
 	ts: Timesheet = frappe.get_doc("Timesheet", tl.parent)  # type: ignore
+
+	if not delete and not ts.is_new():
+		# Check that the existing time log is compatible with the new values.
+		# More precisely, check that the time log is still compatible with its parent.
+		must_be_moved = False
+		if values.project and ts.parent_project and (values.project != ts.parent_project):
+			must_be_moved = True
+		if values.employee and ts.employee and (values.employee != ts.employee):
+			must_be_moved = True
+
+		if must_be_moved:
+			update_time_log(values, delete=True)
+			values.name = None
+			return add_time_log(values)
 
 	# Update timelog
 	if rows := ts.get("time_logs", {"name": values.name}):
 		row = rows[0]
 		if delete:
 			ts.remove(row)
+			if not ts.time_logs:
+				ts.delete()
+				return None
 		else:
 			row.update(values)
 		ts.save()
@@ -584,7 +624,7 @@ def get_time_logs(start, end, filters=None):
 		["Timesheet Detail", end_date, ">=", start],
 	]
 
-	fields = [
+	fields = {
 		"time_logs.parent",
 		"time_logs.name",
 		"time_logs.from_time",
@@ -593,7 +633,17 @@ def get_time_logs(start, end, filters=None):
 		"time_logs.activity_type",
 		"time_logs.project",
 		"time_logs.task",
-	]
+		"time_logs.description",
+		"employee",
+	}
+
+	meta = frappe.get_meta("Timesheet Detail")
+	extra_dfs = []
+	extra_dfs += meta.get("fields", {"reqd": ("=", 1)})
+	extra_dfs += meta.get("fields", {"in_list_view": ("=", 1)})
+	for df in extra_dfs:
+		fields.add("time_logs." + df.fieldname)
+
 	events = frappe.get_list("Timesheet", fields=fields, filters=filters)
 
 	return events

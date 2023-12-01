@@ -4,12 +4,43 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.query_builder.custom import ConstantColumn
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate
+from pypika.terms import ExistsCriterion
 
 exclude_from_linked_with = True
 
 
 class SepaDirectDebit(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.accounts.doctype.sepa_direct_debit_details.sepa_direct_debit_details import (
+			SepaDirectDebitDetails,
+		)
+
+		amended_from: DF.Link | None
+		batch_booking: DF.Check
+		company: DF.Link
+		currency: DF.Link
+		direct_debit_type: DF.Literal["", "One-off", "First", "Recurrent", "Final"]
+		from_date: DF.Date | None
+		include_generated_entries: DF.Check
+		mode_of_payment: DF.Link
+		naming_series: DF.Literal["ACC-SEPA-.YYYY.-"]
+		payment_entries: DF.Table[SepaDirectDebitDetails]
+		payment_order: DF.Link | None
+		schema: DF.Data | None
+		settings: DF.Link
+		to_date: DF.Date | None
+		total_amount: DF.Currency
+	# end: auto-generated types
+
 	def validate(self):
 		self.total_amount = 0
 		for entry in self.payment_entries:
@@ -20,39 +51,43 @@ class SepaDirectDebit(Document):
 
 	@frappe.whitelist()
 	def get_payment_entries(self):
-		if not (self.from_date and self.to_date):
-			frappe.throw(_("From Date and To Date are Mandatory"))
+		if not (self.from_date and self.to_date) and not self.payment_order:
+			frappe.throw(
+				_(
+					"If your SEPA file is not generated from a payement order, From Date and To Date are mandatory"
+				)
+			)
 
-		condition = ""
-		if not self.include_generated_entries:
-			condition = 'and not exists (select 1 from `tabSepa Direct Debit Details` as sddd where sddd.payment_document = "Payment Entry" and sddd.payment_entry = pe.name)'
-
-		payment_entries = frappe.db.sql(
-			"""
-			select
-				"Payment Entry" as payment_document, pe.name as payment_entry,
-				pe.reference_no as cheque_number, pe.reference_date,
-				pe.paid_amount as credit,
-				pe.posting_date, pe.party as against_account, pe.clearance_date
-			from `tabPayment Entry` as pe
-			where
-				pe.mode_of_payment=%(mop)s and pe.docstatus=1
-				and pe.paid_from_account_currency=%(currency)s
-				and pe.reference_date >= %(from)s and pe.reference_date <= %(to)s
-				{0}
-			order by
-				pe.reference_date ASC, pe.name DESC
-		""".format(
-				condition
-			),
-			{
-				"mop": self.mode_of_payment,
-				"from": self.from_date,
-				"to": self.to_date,
-				"currency": self.currency,
-			},
-			as_dict=1,
+		payment_entry = frappe.qb.DocType("Payment Entry")
+		query = (
+			frappe.qb.from_(payment_entry)
+			.where(payment_entry.mode_of_payment == self.mode_of_payment)
+			.where(payment_entry.docstatus == 1)
+			.where(payment_entry.paid_from_account_currency == self.currency)
+			.where(payment_entry.reference_date >= self.from_date)
+			.where(payment_entry.reference_date <= self.to_date)
+			.select(
+				ConstantColumn("Payment Entry").as_("payment_document"),
+				payment_entry.name.as_("payment_entry"),
+				payment_entry.reference_no.as_("cheque_number"),
+				payment_entry.reference_date,
+				payment_entry.paid_amount.as_("credit"),
+				payment_entry.posting_date,
+				payment_entry.party.as_("against_account"),
+				payment_entry.clearance_date,
+			)
 		)
+
+		if not self.include_generated_entries:
+			sepa_direct_debit_details = frappe.qb.DocType("Sepa Direct Debit Details")
+			subquery = (
+				frappe.qb.from_(sepa_direct_debit_details)
+				.where(sepa_direct_debit_details.payment_document == "Payment Entry")
+				.where(sepa_direct_debit_details.payment_entry == payment_entry.name)
+			)
+			query = query.where(ExistsCriterion(subquery).negate())
+
+		payment_entries = query.run(as_dict=True)
 
 		entries = sorted(list(payment_entries), key=lambda k: k["reference_date"] or getdate(nowdate()))
 		self.set("payment_entries", [])
@@ -67,9 +102,9 @@ class SepaDirectDebit(Document):
 
 	@frappe.whitelist()
 	def generate_xml_file(self):
-		from sepaxml import SepaDD
+		from sepaxml import SepaDD, SepaTransfer
 
-		sepa_settings = frappe.get_doc("Sepa Direct Debit Settings", self.company)
+		sepa_settings = frappe.get_doc("Sepa Direct Debit Settings", self.settings)
 		company_iban, company_bic = frappe.db.get_value(
 			"Bank Account", sepa_settings.bank_account, ["iban", "swift_number"]
 		)
@@ -79,12 +114,21 @@ class SepaDirectDebit(Document):
 			"IBAN": company_iban,
 			"BIC": company_bic,
 			"batch": self.batch_booking,
-			"creditor_id": sepa_settings.creditor_identifier,  # supplied by your bank or financial authority
 			"currency": self.currency,  # ISO 4217
-			"instrument": sepa_settings.instrument,  # - default is CORE (B2C)
 		}
-		sepa = SepaDD(config, schema=sepa_settings.schema or "pain.008.001.02", clean=True)
 
+		if sepa_settings.schema.startswith("pain.008"):
+			config["creditor_id"] = (
+				sepa_settings.creditor_identifier,
+			)  # supplied by your bank or financial authority
+			config["instrument"] = (sepa_settings.instrument,)  # - default is CORE (B2C)
+			sepa = SepaDD(config, schema=sepa_settings.schema or "pain.008.001.02", clean=True)
+			self.add_dd_payments(sepa, sepa_settings)
+		elif sepa_settings.schema.startswith("pain.001"):
+			sepa = SepaTransfer(config, schema=sepa_settings.schema or "pain.001.001.03", clean=True)
+			self.add_credit_transfer_payments(sepa, sepa_settings)
+
+	def add_dd_payments(self, sepa, sepa_settings):
 		for payment_entry in self.payment_entries:
 			payment_types = {"One-off": "OOFF", "First": "FRST", "Recurrent": "RCUR", "Final": "FNAL"}
 			payment_type = self.direct_debit_type
@@ -141,7 +185,7 @@ class SepaDirectDebit(Document):
 					)
 				)
 
-			pe = frappe.get_doc("Payment Entry", payment_entry.payment_entry)
+			pe = frappe.get_doc(payment_entry.payment_document, payment_entry.payment_entry)
 			sales_invoices = ""
 
 			for ref in pe.references:
@@ -170,6 +214,39 @@ class SepaDirectDebit(Document):
 
 		return sepa_export
 
+	def add_credit_transfer_payments(self, sepa, sepa_settings):
+		payment_order_date = frappe.db.get_value("Payment Order", self.payment_order, "posting_date")
+		for payment_entry in self.payment_entries:
+			pe = frappe.get_doc(payment_entry.payment_document, payment_entry.payment_entry)
+			if not (
+				supplier_bank_account := frappe.db.get_value("Supplier", pe.supplier, "default_bank_account")
+			):
+				frappe.throw(_("Please add a bank account to supplier {0}").format(pe.supplier))
+
+			bank_account = frappe.get_doc("Bank Account", supplier_bank_account)
+			if not bank_account.iban:
+				frappe.throw(_("Please add an IBAN to bank account {0}").format(supplier_bank_account))
+
+			payment_amount = cint(payment_entry.amount * 100)
+
+			payment = {
+				"name": payment_entry.against_account,
+				"IBAN": bank_account.iban,
+				"BIC": bank_account.swift_number,
+				"amount": payment_amount,  # in cents
+				"execution_date": getdate(payment_order_date or payment_entry.reference_date),
+				"description": sepa_settings.reference_prefix + " / " + (pe.bill_no or pe.name),
+				"endtoend_id": pe.name,  # autogenerated if obmitted
+			}
+			sepa.add_payment(payment)
+		try:
+			sepa_export = sepa.export(validate=False)  # TODO: correct false positive upon validation
+		except Exception as e:
+			frappe.throw(str(e))
+		self.save_sepa_export(sepa_export)
+
+		return sepa_export
+
 	def save_sepa_export(self, sepa_export, replace=False):
 		_file = frappe.get_doc(
 			{
@@ -183,37 +260,78 @@ class SepaDirectDebit(Document):
 		)
 		_file.save()
 
+	@frappe.whitelist()
+	def create_sepa_payment_entries(self):
+		if self.schema.startswith("pain.008"):
+			self.create_sepa_direct_debit_payments()
+		elif self.schema.startswith("pain.001") and self.payment_order:
+			self.create_sepa_credit_transfer_payments_from_payment_order()
+		elif self.schema.startswith("pain.001"):
+			self.create_sepa_credit_transfer_payments()
 
-@frappe.whitelist()
-def create_sepa_payment_entries(from_date, to_date, mode_of_payment):
-	from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+	def create_sepa_direct_debit_payments(self):
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 
-	try:
-		open_invoices = frappe.get_all(
-			"Sales Invoice",
-			filters={
-				"status": ["in", ("Unpaid", "Overdue")],
-				"due_date": ["between", (from_date, to_date)],
-			},
-			fields=["name", "customer", "due_date"],
-		)
-		for open_invoice in open_invoices:
-			if frappe.db.exists(
-				"Sepa Mandate",
-				dict(customer=open_invoice.customer, status="Active", registered_on_gocardless=0),
-			):
+		try:
+			open_invoices = frappe.get_all(
+				"Sales Invoice",
+				filters={
+					"status": ["in", ("Unpaid", "Overdue")],
+					"due_date": ["between", (self.from_date, self.to_date)],
+				},
+				fields=["name", "customer", "due_date"],
+			)
+			for open_invoice in open_invoices:
+				if frappe.db.exists(
+					"Sepa Mandate",
+					dict(customer=open_invoice.customer, status="Active", registered_on_gocardless=0),
+				):
 
-				payment_entry = get_payment_entry("Sales Invoice", open_invoice.name)
-				payment_entry.mode_of_payment = mode_of_payment
-				payment_entry.reference_no = (
-					open_invoice.customer[:10] + "/" + open_invoice.name
-				)  # Must be limited to 35 characters
-				payment_entry.reference_date = open_invoice.due_date
-				payment_entry.insert()
-				payment_entry.submit()
-				frappe.db.commit()
+					payment_entry = get_payment_entry("Sales Invoice", open_invoice.name)
+					payment_entry.mode_of_payment = self.mode_of_payment
+					payment_entry.reference_no = (
+						open_invoice.customer[:10] + "/" + open_invoice.name
+					)  # Must be limited to 35 characters
+					payment_entry.reference_date = open_invoice.due_date
+					payment_entry.insert()
+					payment_entry.submit()
+					frappe.db.commit()
 
+			return "Success"
+		except Exception:
+			payment_entry.log_error(_("SEPA payments generation error"))
+			return "Error"
+
+	def create_sepa_credit_transfer_payments_from_payment_order(self):
+		payment_order = frappe.get_doc("Payment Order")
+		payment_order.run_method("make_payments_in_batch")
 		return "Success"
-	except Exception:
-		payment_entry.log_error(_("SEPA payments generation error"))
-		return "Error"
+
+	def create_sepa_credit_transfer_payments(self):
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+
+		try:
+			open_invoices = frappe.get_all(
+				"Purchase Invoice",
+				filters={
+					"status": ["in", ("Unpaid", "Overdue")],
+					"due_date": ["between", (self.from_date, self.to_date)],
+				},
+				fields=["name", "supplier", "due_date"],
+			)
+			for open_invoice in open_invoices:
+				if frappe.get_doc("Supplier").default_payment_method == self.mode_of_payment:
+					payment_entry = get_payment_entry("Purchase Invoice", open_invoice.name)
+					payment_entry.mode_of_payment = self.mode_of_payment
+					payment_entry.reference_no = (
+						open_invoice.supplier[:10] + "/" + open_invoice.name
+					)  # Must be limited to 35 characters
+					payment_entry.reference_date = open_invoice.due_date
+					payment_entry.insert()
+					payment_entry.submit()
+					frappe.db.commit()
+
+			return "Success"
+		except Exception:
+			payment_entry.log_error(_("SEPA payments generation error"))
+			return "Error"

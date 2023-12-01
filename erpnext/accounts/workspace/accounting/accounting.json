@@ -292,9 +292,9 @@
    "columns": 0,
    "hidden": 0,
    "is_query_report": 1,
-   "label": "Fichier des Ecritures Comptables [FEC]",
+   "label": "Fichier des Ecritures Comptables",
    "link_count": 0,
-   "link_to": "Fichier des Ecritures Comptables [FEC]",
+   "link_to": "Fichier des Ecritures Comptables",
    "link_type": "Report",
    "onboard": 0,
    "only_for": "France",
@@ -733,7 +733,7 @@
    "type": "Link"
   }
  ],
- "modified": "2023-09-19 09:33:32.606327",
+ "modified": "2023-10-19 09:33:32.606327",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounting",

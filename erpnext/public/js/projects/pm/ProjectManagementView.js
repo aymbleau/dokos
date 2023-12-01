@@ -7,13 +7,41 @@ import { PMViewCalendar_Timelog } from "./PMViewCalendar_Timelog";
 
 /** @typedef {"schedule" | "assign" | "log"} pm_mode_t */
 export class ProjectManagementView extends frappe.views.ListView {
-	/** @type {pm_mode_t} */ _mode = "assign"
+	/** @type {pm_mode_t} */ _mode = "log"
 	get mode() {
-		return this._mode
+		return this._mode;
 	}
 	set mode(/** @type {pm_mode_t} */ v) {
-		this._mode = v;
+		this._mode = v || "log";
 		this.setActiveCalendar();
+	}
+
+	/** @type {string} */ _date = ""
+	get date() {
+		const dateObj = this.calendar?.fullcalendar?.getDate() // in UTC, which might be the previous day
+		const dateStr = dateObj && frappe.datetime.get_datetime_as_string(dateObj);
+		return dateStr?.slice(0,10) ?? this._date;
+	}
+	set date(v) {
+		this._date = v;
+		this.calendar?.fullcalendar?.gotoDate(v);
+	}
+
+	get_search_params() {
+		const params = super.get_search_params()
+		params.append("view", this.mode);
+		params.append("date", this.date);
+		return params;
+	}
+
+	parse_filters_from_route_options() {
+		if (frappe.route_options) {
+			const { view, date, ...rest } = frappe.route_options;
+			frappe.route_options = rest;
+			this.mode = view ?? "";
+			this.date = date ?? "";
+		}
+		return super.parse_filters_from_route_options();
 	}
 
 	static load_last_view() {}
@@ -35,8 +63,9 @@ export class ProjectManagementView extends frappe.views.ListView {
 		this.pm_setup_sidebar();
 	}
 
-	refresh() {
-		this.render()
+	async refresh() {
+		await this.render();
+		this.update_url_with_filters();
 	}
 
 	process_document_refreshes() {
@@ -71,7 +100,9 @@ export class ProjectManagementView extends frappe.views.ListView {
 	}
 
 	async rebuildCalendar() {
+		this.update_url_with_filters();
 		this.calendar?.destroy?.();
+		this.legendContainer.innerHTML = "";
 
 		// Always hide filters
 		this.page.hide_form();
@@ -94,10 +125,16 @@ export class ProjectManagementView extends frappe.views.ListView {
 			view: this,
 			parent: this.$result,
 		});
-		this.calendar.make();
-
-		this.legendContainer.innerHTML = "";
 		this.calendar.setupLegend?.(this.legendContainer);
+		await this.calendar.make();
+
+		if (this._date) {
+			this.calendar.fullcalendar.gotoDate(this._date);
+			this.calendar.fullcalendar.on("datesSet", (info) => {
+				this._date = info.startStr.slice(0,10);
+				this.update_url_with_filters();
+			});
+		}
 	}
 
 	pm_setup_sidebar() {

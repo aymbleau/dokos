@@ -7,15 +7,19 @@ import zipfile
 
 import frappe
 from frappe import _
-from frappe.utils import cstr, format_date, format_datetime, get_datetime, sbool
+from frappe.utils import cstr, format_date, format_datetime, get_datetime, getdate, sbool
+
+from erpnext.accounts.utils import get_fiscal_year
 
 
 def execute(filters=None):
 	validate_filters(filters)
-	columns = get_columns(filters)
+	columns = get_columns()
 	data = get_result(
 		company=filters["company"],
 		fiscal_year=filters["fiscal_year"],
+		from_date=filters.get("from_date"),
+		to_date=filters.get("to_date"),
 	)
 
 	return columns, data
@@ -28,8 +32,18 @@ def validate_filters(filters):
 	if not filters.get("fiscal_year"):
 		frappe.throw(_("{0} is mandatory").format(_("Fiscal Year")))
 
+	if getdate(filters.get("to_date")) < getdate(filters.get("from_date")):
+		frappe.throw(_("From date must be before To date"))
 
-def get_columns(filters):
+	fiscal_year = get_fiscal_year(filters.get("fiscal_year"))
+	if not (fiscal_year[1] <= getdate(filters.get("from_date")) <= fiscal_year[2]):
+		frappe.throw(_("From date must be within fiscal year {0}").format(fiscal_year[0]))
+
+	if not (fiscal_year[1] <= getdate(filters.get("to_date")) <= fiscal_year[2]):
+		frappe.throw(_("To date must be within fiscal year {0}").format(fiscal_year[0]))
+
+
+def get_columns():
 	columns = [
 		{"label": "JournalCode", "fieldname": "JournalCode", "width": 90},
 		{"label": "JournalLib", "fieldname": "JournalLib", "width": 150},
@@ -61,7 +75,7 @@ def get_columns(filters):
 	return columns
 
 
-def get_gl_entries(company, fiscal_year):
+def get_gl_entries(company, fiscal_year, from_date, to_date):
 	gle = frappe.qb.DocType("GL Entry")
 	sales_invoice = frappe.qb.DocType("Sales Invoice")
 	purchase_invoice = frappe.qb.DocType("Purchase Invoice")
@@ -140,11 +154,17 @@ def get_gl_entries(company, fiscal_year):
 		.orderby(gle.posting_date, gle.voucher_no, gle.accounting_entry_number)
 	)
 
+	if from_date:
+		query = query.where(gle.posting_date >= from_date)
+
+	if to_date:
+		query = query.where(gle.posting_date <= to_date)
+
 	return query.run(as_dict=True)
 
 
-def get_result(company, fiscal_year):
-	data = get_gl_entries(company, fiscal_year)
+def get_result(company, fiscal_year, from_date, to_date):
+	data = get_gl_entries(company, fiscal_year, from_date, to_date)
 
 	result = []
 
@@ -299,9 +319,8 @@ def get_date_let(d, data):
 
 
 @frappe.whitelist()
-def export_report(filters, with_files=False):
+def export_report(filters, with_files=False, return_file=False):
 	from frappe.utils.csvutils import to_csv
-	from PyPDF2 import PdfMerger, PdfReader
 
 	filters = frappe._dict(frappe.parse_json(filters))
 	with_files = sbool(with_files)
@@ -333,56 +352,117 @@ def export_report(filters, with_files=False):
 	)
 
 	if not with_files:
-		frappe.response["result"] = fec_csv_file
-		frappe.response["doctype"] = title
-		frappe.response["type"] = "txt"
+		if return_file:
+			return fec_csv_file, title
+		else:
+			frappe.response["result"] = fec_csv_file
+			frappe.response["doctype"] = title
+			frappe.response["type"] = "txt"
 
 	else:
-		files = [{"file_name": f"{title}.txt", "content": fec_csv_file}]
+		frappe.enqueue(
+			schedule_fec_export,
+			title=title,
+			fec_csv_file=fec_csv_file,
+			report=report,
+			user=frappe.session.user,
+			queue="long",
+			timeout=3000,
+		)
 
-		references_added = []
-		for line in report[1]:
-			if (
-				line.get("PieceRef")
-				and line.get("PieceRef") not in references_added
-				and line.get("PieceRef") != "Sans Reference"
-				and line.get("PieceRefType") in ["Sales Invoice", "Purchase Invoice", "Expense Claim"]
-			):
-				attached_files = frappe.get_all(
-					"File",
-					filters={
-						"attached_to_doctype": line.get("PieceRefType"),
-						"attached_to_name": line.get("PieceRef"),
-					},
-					fields=["name", "file_name", "file_url"],
-				)
 
-				merger = PdfMerger()
-				for attached_file in attached_files:
-					# if attached_file.file_name == "Facture_FR45923584.pdf":
-					# 	print(line.get("PieceRef"), attached_file)
-					if attached_file.file_name.endswith(".pdf"):
-						filedoc = frappe.get_doc("File", attached_file.name)
-						try:
-							content = io.BytesIO(filedoc.get_content())
-							merger.append(PdfReader(content))
-						except Exception:
-							continue
+def schedule_fec_export(title, fec_csv_file, report, user):
+	from PyPDF2 import PdfMerger, PdfReader
 
-				if merger.pages:
-					merged_pdf = io.BytesIO()
-					merger.write(merged_pdf)
+	files = [{"file_name": f"{title}.txt", "content": fec_csv_file}]
 
-					merger.close()
-					merged_pdf.seek(0)
+	sales_invoice_default_print_format = frappe.get_meta("Sales Invoice").default_print_format
+	references_added = []
+	for line in report[1]:
+		merger = PdfMerger()
+		if (
+			line.get("PieceRef")
+			and line.get("PieceRef") not in references_added
+			and line.get("PieceRef") != "Sans Reference"
+			and line.get("PieceRefType") in ["Sales Invoice", "Purchase Invoice", "Expense Claim"]
+		):
+			attached_files = frappe.get_all(
+				"File",
+				filters={
+					"attached_to_doctype": line.get("PieceRefType"),
+					"attached_to_name": line.get("PieceRef"),
+				},
+				fields=["name", "file_name", "file_url"],
+			)
 
-					files.append({"file_name": f'{line.get("PieceRef")}.pdf', "content": merged_pdf.read()})
+			if not attached_files and line.get("PieceRefType") == "Sales Invoice":
+				try:
+					attached_file = frappe.attach_print(
+						line.get("PieceRefType"),
+						line.get("PieceRef"),
+						print_format=sales_invoice_default_print_format,
+					)
+					content = io.BytesIO(attached_file["fcontent"])
+					merger.append(PdfReader(content))
+				except Exception as e:
+					frappe.log_error(
+						"FEC attachments generation for {0}: {1}".format(
+							line.get("PieceRefType"), line.get("PieceRef")
+						),
+						str(e),
+					)
 
-				references_added.append(line.get("PieceRef"))
+			for attached_file in attached_files:
+				if attached_file.file_name.endswith(".pdf"):
+					filedoc = frappe.get_doc("File", attached_file.name)
+					try:
+						content = io.BytesIO(filedoc.get_content())
+						merger.append(PdfReader(content))
+					except Exception:
+						continue
 
-		frappe.response["filename"] = f'FEC+Pieces_{get_datetime().strftime("%Y%m%d_%H%M%S")}.zip'
-		frappe.response["filecontent"] = zip_files(files)
-		frappe.response["type"] = "download"
+			if merger.pages:
+				merged_pdf = io.BytesIO()
+				merger.write(merged_pdf)
+
+				merger.close()
+				merged_pdf.seek(0)
+
+				files.append({"file_name": f'{line.get("PieceRef")}.pdf', "content": merged_pdf.read()})
+
+			references_added.append(line.get("PieceRef"))
+
+	filename = f'FEC+Pieces_{get_datetime().strftime("%Y%m%d_%H%M%S")}.zip'
+	zip_file = zip_files(files)
+	file = save_fec_file(filename, zip_file)
+	send_email(file, user)
+
+
+def save_fec_file(filename, content):
+	_file = frappe.get_doc(
+		{
+			"doctype": "File",
+			"file_name": filename,
+			"is_private": True,
+			"content": content,
+		}
+	)
+	return _file.insert(ignore_if_duplicate=True)
+
+
+def send_email(file, user):
+	"""
+	Sends the link to the FEC file
+	"""
+	msg = f"<p>{_('Hello')}</p>"
+	msg += "<br>"
+	msg = f"<p>{_('Your FEC is ready to be downloaded.')}</p>"
+	msg += "<br>"
+	msg += f"{_('[Download your file]({0})').format(file.get_full_path())}"
+
+	subject = _("Your FEC is ready - {0}").format(file.file_name)
+
+	frappe.sendmail(recipients=[user], message=msg, subject=subject)
 
 
 def zip_files(files):

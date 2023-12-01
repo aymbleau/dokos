@@ -23,11 +23,20 @@
  ],
  "icon": "fa fa-flag",
  "idx": 1,
- "links": [],
- "modified": "2022-08-03 15:51:09.481751",
+ "links": [
+  {
+   "is_child_table": 1,
+   "link_doctype": "Quotation Lost Reason Detail",
+   "link_fieldname": "lost_reason",
+   "parent_doctype": "Quotation",
+   "table_fieldname": "lost_reasons"
+  }
+ ],
+ "modified": "2023-11-23 19:31:02.743353",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Quotation Lost Reason",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {

@@ -1,3 +1,8 @@
+import { getCurrentEmployee } from "./PMUtils";
+
+// These fields are computed from the dialog values, we don't want to show them in the dialog.
+const COMPUTED_FIELDS = ["hours", "from_time", "to_time"];
+
 export class PMTimeLogDialog {
 	constructor(values, callback) {
 		this._values = Object.assign({}, values || {});
@@ -85,11 +90,17 @@ export class PMTimeLogDialog {
 		if (this._all_fields) {
 			return this._all_fields;
 		}
-		const isFieldAlreadySpecified = (fieldname) => base_fields.some(df => df.fieldname === fieldname);
-		const required_fields = this.meta.fields.filter((df) => df.reqd);
+		const isFieldAlreadySpecified = (fieldname) => {
+			return base_fields.some(df => df.fieldname === fieldname) || COMPUTED_FIELDS.includes(fieldname);
+		}
+		const required_fields = this.meta.fields.filter((df) => df.reqd || df.in_list_view);
 		const base_fields = await this._get_custom_fields();
 		const missing_fields = required_fields.filter((df) => !isFieldAlreadySpecified(df.fieldname));
-		this._all_fields = [...base_fields, ...missing_fields];
+		this._all_fields = [...base_fields];
+		if (missing_fields.length) {
+			this._all_fields.push({ fieldtype: "Section Break", label: __("More Information"), hide_border: 1, collapsible: 1 });
+			this._all_fields.push(...missing_fields);
+		}
 		return this._all_fields;
 	}
 
@@ -103,8 +114,8 @@ export class PMTimeLogDialog {
 			...overrides,
 		});
 
-		const res = await frappe.db.get_value("Employee", { user_id: frappe.session.user }, "name");
-		const currentEmployee = res?.message?.name;
+		const currentEmployee = await getCurrentEmployee();
+		const NO_DEPENDS_ON = { depends_on: "", read_only_depends_on: "", mandatory_depends_on: "" };
 
 		return [
 			{
@@ -131,8 +142,8 @@ export class PMTimeLogDialog {
 				reqd: 1,
 			},
 			{ fieldtype: "Section Break", label: "Details", hide_border: 1, collapsible: 1 },
-			field("project", { depends_on: "", read_only_depends_on: "", mandatory_depends_on: "" }),
-			field("activity_type", { depends_on: "", read_only_depends_on: "", mandatory_depends_on: "" }),
+			field("project", NO_DEPENDS_ON),
+			field("activity_type", NO_DEPENDS_ON),
 			// {
 			// 	fieldtype: "Link",
 			// 	fieldname: "user",
@@ -160,7 +171,8 @@ export class PMTimeLogDialog {
 				default: currentEmployee,
 				// depends_on: "eval:!doc.employee",
 			},
-			{ fieldtype: "Section Break" },
+			{ fieldtype: "Section Break", label: __("Description"), hide_border: 1, collapsible: 1 },
+			field("description", NO_DEPENDS_ON),
 		];
 	}
 }

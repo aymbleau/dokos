@@ -57,21 +57,13 @@ const FULLCALENDAR_EVENT_KEYS = [
  * Ref.: http://isthe.com/chongo/tech/comp/fnv/
  *
  * @param {string} str the input value
- * @param {boolean} [asString=false] set to true to return the hash value as
- *     8-digit hex string instead of an integer
- * @param {integer} [seed] optionally pass the hash of the previous chunk
- * @returns {integer | string}
+ * @param {number} [hval] optionally pass a seed
+ * @returns {number}
  */
-function stringHash32(str, asString, seed) {
-	let i, l, hval = (seed === undefined) ? 0x811c9dc5 : seed;
-
-	for (i = 0, l = str.length; i < l; i++) {
+function stringHash32(str, hval = 0x811c9dc5) {
+	for (let i = 0, l = str.length; i < l; ++i){
 		hval ^= str.charCodeAt(i);
 		hval += (hval << 1) + (hval << 4) + (hval << 7) + (hval << 8) + (hval << 24);
-	}
-	if( asString ){
-		// Convert to 8 digit hex string
-		return ("0000000" + (hval >>> 0).toString(16)).substring(-8);
 	}
 	return hval >>> 0;
 }
@@ -116,7 +108,8 @@ export class PMViewEventSource {
 	}
 
 	async fetch({ start, end }) {
-		const events = await frappe.xcall(this.method, await this.getArgs({ start, end }));
+		const args = await this.getArgs({ start, end });
+		const events = await frappe.xcall(this.method, args);
 		return await this.prepareEvents(events);
 	}
 
@@ -124,8 +117,8 @@ export class PMViewEventSource {
 		return {
 			doctype: this.doctype,
 			start: format_ymd(start),
-			end: format_ymd(frappe.datetime.add_days(end, -1)),
-			filters: this.getFilters(),
+			end: format_ymd(end),
+			filters: await this.getFilters(),
 			field_map: this.field_map,
 			fields: Object.values(this.field_map),
 		};
@@ -477,14 +470,10 @@ export class PMViewEventSource {
 		}
 
 		const getValue = (k) => String(info.extendedProps?.[k] ?? "");
-		const key = this.mainKeys.slice(0, 2).map(getValue).join("");
-		const hash1 = stringHash32(key) % 360;
-		// const startStr = String(String(info.startStr ?? info.start));
-		// const hash2 = 5 * (Number(startStr.replace(/[^0-9]/g, "")) % 7) || 0;
+		const key1 = getValue(this.mainKeys[0]);
+		const hash1 = (stringHash32(key1) >>> 16) % 360;
 
-		let hue = hash1;
-		hue = Math.round((hue + 360) % 360);
-
+		const hue = Math.round((hash1) % 360);
 		const saturation = 50;
 		const adjust = 20 + .5 * hue - (6.2e-2 * hue)**2 + (1.895e-2 * hue)**3;
 		const lightness = 60 - adjust / 2;

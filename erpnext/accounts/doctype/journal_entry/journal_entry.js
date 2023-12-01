@@ -101,7 +101,7 @@ frappe.ui.form.on("Journal Entry", {
 			}, __('Actions'), true);
 		}
 
-		erpnext.accounts.unreconcile_payments.add_unreconcile_btn(frm);
+		erpnext.accounts.unreconcile_payment.add_unreconcile_btn(frm);
 	},
 	before_save: function(frm) {
 		if ((frm.doc.docstatus == 0) && (!frm.doc.is_system_generated)) {
@@ -553,6 +553,10 @@ $.extend(erpnext.journal_entry, {
 	},
 
 	set_exchange_rate: function(frm, cdt, cdn) {
+		if (!(frm.fields_dict["accounts"].grid && frm.fields_dict["accounts"].grid.grid_rows_by_docname)) {
+			return
+		}
+
 		var company_currency = frappe.get_doc(":Company", frm.doc.company).default_currency;
 		var row = locals[cdt][cdn];
 
@@ -583,6 +587,7 @@ $.extend(erpnext.journal_entry, {
 		} else {
 			erpnext.journal_entry.set_debit_credit_in_company_currency(frm, cdt, cdn);
 		}
+
 		refresh_field("exchange_rate", cdn, "accounts");
 	},
 

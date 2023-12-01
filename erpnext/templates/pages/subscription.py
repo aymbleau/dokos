@@ -37,7 +37,9 @@ def get_context(context):
 	context.payment_requests = get_open_payment_requests_for_subscription(frappe.form_dict.name)
 	context.customer = context.doc.get_customer_details(ignore_permissions=True)
 	context.billing_contact = {
-		"name": " ".join(frappe.db.get_value("Contact", context.doc, ["first_name", "last_name"])),
+		"name": " ".join(
+			frappe.db.get_value("Contact", context.doc, ["first_name", "last_name"]) or [""]
+		),
 		"email": context.doc.contact_email,
 	}
 

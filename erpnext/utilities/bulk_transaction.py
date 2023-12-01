@@ -31,7 +31,10 @@ def transaction_processing(data, from_doctype, to_doctype):
 
 
 @frappe.whitelist()
-def retry(date: str | None):
+def retry(date: str | None = None):
+	if not date:
+		date = today()
+
 	if date:
 		failed_docs = frappe.db.get_all(
 			"Bulk Transaction Log Detail",
@@ -47,7 +50,7 @@ def retry(date: str | None):
 			)
 			frappe.msgprint(
 				_("Job: {0} has been triggered for processing failed transactions").format(
-					get_link_to_form("RQ Job", job.id)
+					get_link_to_form("RQ Job", job.id, label=_("RQ Job"))
 				)
 			)
 

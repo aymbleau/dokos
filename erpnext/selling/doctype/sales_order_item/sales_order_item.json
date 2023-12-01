@@ -205,6 +205,7 @@
    "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Quantity",
+   "non_negative": 1,
    "oldfieldname": "qty",
    "oldfieldtype": "Currency",
    "print_width": "100px",
@@ -906,17 +907,17 @@
    "label": "Production Plan Qty",
    "no_copy": 1,
    "read_only": 1
- },
- {
-  "default": "0",
-  "depends_on": "eval:doc.is_recurring_item",
-  "fetch_from": "item_code.is_recurring_item",
-  "fieldname": "is_recurring_item",
-  "fieldtype": "Check",
-  "label": "Is Recurring Item",
-  "read_only": 1
- },
- {
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.is_recurring_item",
+   "fetch_from": "item_code.is_recurring_item",
+   "fieldname": "is_recurring_item",
+   "fieldtype": "Check",
+   "label": "Is Recurring Item",
+   "read_only": 1
+  },
+  {
    "collapsible": 1,
    "fieldname": "accounting_dimensions_section",
    "fieldtype": "Section Break",
@@ -926,7 +927,7 @@
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-11-14 18:37:12.787893",
+ "modified": "2023-11-24 13:24:55.756320",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order Item",

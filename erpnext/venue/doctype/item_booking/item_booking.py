@@ -544,7 +544,7 @@ def get_bookings_list_for_map(start, end):
 
 	def get_color(x):
 		if x.ends_on < frappe.utils.now_datetime():
-			return "darkgray"
+			return "darkgrey"
 		if x.status == "Cancelled":
 			return "#ff4d4d"
 		elif x.status == "Confirmed":
@@ -563,7 +563,7 @@ def get_bookings_list_for_map(start, end):
 			allDay=is_all_day(x),
 			item_name=x.get("item_name"),
 			backgroundColor=get_color(x),
-			borderColor="darkgray",
+			borderColor="darkgrey",
 		)
 		for x in bookings_list
 	]

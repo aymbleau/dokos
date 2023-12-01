@@ -367,11 +367,9 @@ def save_entries(gl_map, adv_adj, update_outstanding, from_repost=False):
 
 	accounting_number = get_accounting_number(gl_map[0])
 	for entry in gl_map:
+		entry["accounting_entry_number"] = accounting_number
 		if not entry.get("accounting_journal"):
 			get_accounting_journal(entry)
-
-		if not entry.get("accounting_entry_number"):
-			entry["accounting_entry_number"] = accounting_number
 
 		make_entry(entry, adv_adj, update_outstanding, from_repost)
 
@@ -433,6 +431,13 @@ def get_accounting_journal(entry):
 		rule for rule in applicable_rules if not rule.condition
 	]:
 		entry["accounting_journal"] = [rule for rule in applicable_rules if not rule.condition][0].name
+
+	if not entry.get("accounting_journal"):
+		entry["accounting_journal"] = frappe.db.get_value(
+			"GL Entry",
+			dict(accounting_entry_number=entry.get("accounting_entry_number")),
+			"accounting_journal",
+		)
 
 	if not entry.get("accounting_journal") and cint(
 		frappe.db.get_single_value("Accounts Settings", "mandatory_accounting_journal")
@@ -669,6 +674,7 @@ def make_reverse_gl_entries(
 		for entry in gl_entries:
 			new_gle = copy.deepcopy(entry)
 			new_gle["name"] = None
+			new_gle["posting_date"] = getdate()
 			new_gle["accounting_entry_number"] = accounting_number
 			debit = new_gle.get("debit", 0)
 			credit = new_gle.get("credit", 0)

@@ -436,6 +436,7 @@ doc_events = {
 	"Supplier": {"validate": "erpnext.regional.france.extensions.supplier.validate"},
 	"Customer": {"validate": "erpnext.regional.france.extensions.customer.validate"},
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
+	"Period Closing Voucher": {"before_submit": "erpnext.regional.france.utils.generate_fec_report"},
 }
 
 # function should expect the variable and doc as arguments
@@ -486,7 +487,7 @@ scheduler_events = {
 	"hourly_long": [
 		"erpnext.accounts.doctype.subscription.subscription.process_all",
 		"erpnext.stock.doctype.repost_item_valuation.repost_item_valuation.repost_entries",
-		"erpnext.bulk_transaction.doctype.bulk_transaction_log.bulk_transaction_log.retry_failing_transaction",
+		"erpnext.utilities.bulk_transaction.retry",
 	],
 	"daily": [
 		"erpnext.support.doctype.issue.issue.auto_close_tickets",
