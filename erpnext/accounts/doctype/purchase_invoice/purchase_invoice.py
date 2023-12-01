@@ -543,6 +543,17 @@ class PurchaseInvoice(BuyingController):
 						title=_("Missing Account"),
 					)
 				item.expense_account = asset_category_account
+			elif self.is_down_payment_invoice and item.is_down_payment_item:
+				credit_to = get_party_account(
+					"Supplier", self.supplier, self.company, self.is_down_payment_invoice
+				)
+
+				if isinstance(credit_to, list):
+					credit_to = credit_to[-1]
+
+				for d in self.get("items"):
+					d.expense_account = credit_to
+
 			elif not item.expense_account and for_validate:
 				throw(_("Expense account is mandatory for item {0}").format(item.item_code or item.item_name))
 
@@ -1053,22 +1064,25 @@ class PurchaseInvoice(BuyingController):
 								)
 
 					if not self.is_internal_transfer():
-						gl_entries.append(
-							self.get_gl_dict(
-								{
-									"account": expense_account,
-									"against": self.supplier,
-									"debit": amount,
-									"cost_center": item.cost_center,
-									"project": item.project or self.project,
-									"remarks": item.get("remarks")
-									or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
-									"accounting_journal": self.accounting_journal,
-								},
-								account_currency,
-								item=item,
-							)
+						gl_dict = self.get_gl_dict(
+							{
+								"account": expense_account,
+								"against": self.supplier,
+								"debit": amount,
+								"cost_center": item.cost_center,
+								"project": item.project or self.project,
+								"remarks": item.get("remarks")
+								or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
+								"accounting_journal": self.accounting_journal,
+							},
+							account_currency,
+							item=item,
 						)
+
+						if item.get("is_down_payment_item"):
+							gl_dict.update({"party_type": "Supplier", "party": self.supplier})
+
+						gl_entries.append(gl_dict)
 
 						# check if the exchange rate has changed
 						if item.get("purchase_receipt"):

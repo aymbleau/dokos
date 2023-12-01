@@ -1029,9 +1029,9 @@ class AccountsController(TransactionBase):
 				if self.doctype == "Sales Invoice"
 				else "debit_in_account_currency"
 			)
-			order_doctype = "Sales Invoice" if self.doctype == "Sales Invoice" else "Purchase Order"
+			order_doctype = self.doctype
 
-			invoice_list = order_list
+			invoice_list = []
 			if self.doctype == "Sales Invoice":
 				invoice_list = list(
 					set(
@@ -1043,6 +1043,23 @@ class AccountsController(TransactionBase):
 					ON sii.parent = si.name
 					WHERE si.is_down_payment_invoice = 1
 					AND sii.sales_order in ({0})
+					""".format(
+								",".join([f'"{ol}"' for ol in order_list])
+							)
+						)
+					)
+				)
+			elif self.doctype == "Purchase Invoice":
+				invoice_list = list(
+					set(
+						frappe.db.sql_list(
+							"""
+					SELECT pi.name
+					FROM `tabPurchase Invoice` pi
+					LEFT JOIN `tabPurchase Invoice Item` pii
+					ON pii.parent = pi.name
+					WHERE pi.is_down_payment_invoice = 1
+					AND pii.purchase_order in ({0})
 					""".format(
 								",".join([f'"{ol}"' for ol in order_list])
 							)
@@ -1352,7 +1369,7 @@ class AccountsController(TransactionBase):
 			if flt(d.allocated_amount) > 0:
 				down_payment = (
 					cint(frappe.db.get_value(d.reference_type, d.reference_name, "down_payment"))
-					if d.reference_type == "Payment Entry" and d.doctype == "Sales Invoice"
+					if d.reference_type == "Payment Entry"
 					else 0
 				)
 				args = frappe._dict(

@@ -9,6 +9,8 @@
  "field_order": [
   "item_code",
   "product_bundle",
+  "is_down_payment_item",
+  "down_payment_rate",
   "col_break1",
   "item_name",
   "description_section",
@@ -918,12 +920,25 @@
    "fieldtype": "Link",
    "label": "WIP Composite Asset",
    "options": "Asset"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_down_payment_item",
+   "fieldtype": "Check",
+   "label": "Is Down Payment Item",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.is_down_payment_item",
+   "fieldname": "down_payment_rate",
+   "fieldtype": "Percent",
+   "label": "Down Payment Rate"
   }
  ],
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-11-30 16:26:05.629780",
+ "modified": "2023-12-01 12:47:14.774060",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice Item",
