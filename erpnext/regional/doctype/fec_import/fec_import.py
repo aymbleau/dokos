@@ -371,7 +371,7 @@ class FECImportDocumentCreator:
 				continue
 
 			self.grouped_data[d["EcritureDate"]][
-				f'{d["JournalCode"]} | {d["EcritureNum"] or d["PieceRef"]}'
+				f'{d["JournalCode"]} | {d.get("EcritureNum") or d.get("PieceRef") or 1}'
 			].append(frappe._dict(d))
 
 	@staticmethod
