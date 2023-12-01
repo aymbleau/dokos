@@ -133,6 +133,7 @@ class PurchaseInvoice(BuyingController):
 		in_words: DF.Data | None
 		incoterm: DF.Link | None
 		inter_company_invoice_reference: DF.Link | None
+		is_down_payment_invoice: DF.Check
 		is_internal_supplier: DF.Check
 		is_old_subcontracting_flow: DF.Check
 		is_opening: DF.Literal["No", "Yes"]
@@ -222,6 +223,7 @@ class PurchaseInvoice(BuyingController):
 		write_off_amount: DF.Currency
 		write_off_cost_center: DF.Link | None
 	# end: auto-generated types
+
 	def __init__(self, *args, **kwargs):
 		super(PurchaseInvoice, self).__init__(*args, **kwargs)
 		self.status_updater = [
