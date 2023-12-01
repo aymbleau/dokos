@@ -21,7 +21,11 @@
   "column_break_7",
   "to_date",
   "section_break_9",
-  "import_journal"
+  "import_journal",
+  "additional_settings_section",
+  "field_delimiter",
+  "column_break_lbqk",
+  "date_format"
  ],
  "fields": [
   {
@@ -98,6 +102,29 @@
    "fieldtype": "Link",
    "label": "Import Setttings",
    "options": "FEC Import Settings"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "additional_settings_section",
+   "fieldtype": "Section Break",
+   "label": "Additional Settings"
+  },
+  {
+   "default": "Tab",
+   "fieldname": "field_delimiter",
+   "fieldtype": "Select",
+   "label": "Field Delimiter",
+   "options": "Tab\nComma\nSemicolon\nSpace"
+  },
+  {
+   "fieldname": "column_break_lbqk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Leave empty for default format",
+   "fieldname": "date_format",
+   "fieldtype": "Data",
+   "label": "Date Format"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -108,7 +135,7 @@
    "link_fieldname": "fec_import"
   }
  ],
- "modified": "2023-08-28 14:27:25.146981",
+ "modified": "2023-12-01 09:44:01.197446",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "FEC Import",

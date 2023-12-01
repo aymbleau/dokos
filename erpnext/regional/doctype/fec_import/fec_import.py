@@ -23,7 +23,9 @@ class FECImport(Document):
 		from frappe.types import DF
 
 		company: DF.Link | None
+		date_format: DF.Data | None
 		fec_file: DF.Attach | None
+		field_delimiter: DF.Literal["Tab", "Comma", "Semicolon", "Space"]
 		from_date: DF.Date | None
 		import_journal: DF.Link | None
 		import_settings: DF.Link | None
