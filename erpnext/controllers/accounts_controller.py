@@ -1020,29 +1020,35 @@ class AccountsController(TransactionBase):
 
 		res = journal_entries + payment_entries
 
-		if self.doctype == "Sales Invoice" and order_list:
-			party_type = "Customer"
-			party = self.customer
-			party_account = (get_party_account(party_type, party, self.company),)
-			amount_field = "credit_in_account_currency"
-			order_doctype = "Sales Invoice"
+		if self.doctype in ("Sales Invoice", "Purchase Invoice") and order_list:
+			party_type = "Customer" if self.doctype == "Sales Invoice" else "Supplier"
+			party = self.customer if self.doctype == "Sales Invoice" else self.supplier
+			party_account = (get_party_account(party_type, party, self.company, down_payment=True),)
+			amount_field = (
+				"credit_in_account_currency"
+				if self.doctype == "Sales Invoice"
+				else "debit_in_account_currency"
+			)
+			order_doctype = "Sales Invoice" if self.doctype == "Sales Invoice" else "Purchase Order"
 
-			invoice_list = list(
-				set(
-					frappe.db.sql_list(
-						"""
-				SELECT si.name
-				FROM `tabSales Invoice` si
-				LEFT JOIN `tabSales Invoice Item` sii
-				ON sii.parent = si.name
-				WHERE si.is_down_payment_invoice = 1
-				AND sii.sales_order in ({0})
-				""".format(
-							",".join([f'"{ol}"' for ol in order_list])
+			invoice_list = order_list
+			if self.doctype == "Sales Invoice":
+				invoice_list = list(
+					set(
+						frappe.db.sql_list(
+							"""
+					SELECT si.name
+					FROM `tabSales Invoice` si
+					LEFT JOIN `tabSales Invoice Item` sii
+					ON sii.parent = si.name
+					WHERE si.is_down_payment_invoice = 1
+					AND sii.sales_order in ({0})
+					""".format(
+								",".join([f'"{ol}"' for ol in order_list])
+							)
 						)
 					)
 				)
-			)
 
 			down_payments_je = get_advance_journal_entries(
 				party_type,
