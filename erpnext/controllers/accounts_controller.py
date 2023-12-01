@@ -2410,7 +2410,9 @@ class AccountsController(TransactionBase):
 					)
 
 				down_payment_accounts = [
-					entry["against"] for entry in down_payment_entries if entry["account"] == self.debit_to
+					entry["against"]
+					for entry in down_payment_entries
+					if (entry["account"] == self.debit_to if self.doctype == "Sales Invoice" else self.credit_to)
 				]
 				for down_payment_entry in down_payment_entries:
 					if down_payment_entry["account"] in down_payment_accounts and not [
@@ -2446,6 +2448,8 @@ class AccountsController(TransactionBase):
 							else:
 								gl_entry["debit"] += down_payment_entry["credit"]
 								gl_entry["debit_in_account_currency"] += down_payment_entry["credit_in_account_currency"]
+								gl_entry["credit"] += down_payment_entry["debit"]
+								gl_entry["credit_in_account_currency"] += down_payment_entry["debit_in_account_currency"]
 
 
 @frappe.whitelist()
