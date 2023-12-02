@@ -121,7 +121,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Leave empty for default format",
+   "description": "Leave empty for default format.<br>For available formats please read the <a href=\"https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes\" target=\"_blank\">Python documentation</a>",
    "fieldname": "date_format",
    "fieldtype": "Data",
    "label": "Date Format"
@@ -135,7 +135,7 @@
    "link_fieldname": "fec_import"
   }
  ],
- "modified": "2023-12-01 09:44:01.197446",
+ "modified": "2023-12-02 22:18:33.685975",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "FEC Import",
