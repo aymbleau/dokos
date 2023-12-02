@@ -41,10 +41,18 @@ frappe.ui.form.on('FEC Import', {
 					method: "upload_fec",
 					doc: frm.doc,
 				}).then(r => {
-					frappe.show_alert({
-						message: __("Import finished. Please check the imported documents."),
-						indicator: "green"
-					})
+					frm.reload_doc()
+					if (frm.doc.error) {
+						frappe.show_alert({
+							message: __("An error occured while importing your FEC."),
+							indicator: "red"
+						})
+					} else {
+						frappe.show_alert({
+							message: __("Import finished. Please check the imported documents."),
+							indicator: "green"
+						})
+					}
 				})
 			});
 
