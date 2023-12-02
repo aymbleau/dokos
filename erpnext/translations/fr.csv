@@ -13601,3 +13601,4 @@ you must select Capital Work in Progress Account in accounts table,Vous devez s�
 🗃️ CRM Data &amp; Transactions,🗃️ Données CRM &amp; Transactions,
 🗃️ Manufacturing Data &amp; Transactions,🗃️ Données de production &amp; Transactions,
 🗃️ Projects Data,🗃️ Données des projets,
+Leave empty for default format.<br>For available formats please read the <a href="https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes" target="_blank">Python documentation</a>,Laissez vide pour le format par défaut.<br>Pour connaître les formats disponibles veuillez lire <a href="https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes" target="_blank">la documentation Python</a>,
