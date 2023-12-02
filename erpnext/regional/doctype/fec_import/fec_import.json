@@ -12,6 +12,8 @@
   "naming_series",
   "description",
   "fec_file",
+  "section_break_rdza",
+  "error",
   "section_break_3",
   "company",
   "column_break_lduy",
@@ -125,6 +127,17 @@
    "fieldname": "date_format",
    "fieldtype": "Data",
    "label": "Date Format"
+  },
+  {
+   "fieldname": "section_break_rdza",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.error",
+   "fieldname": "error",
+   "fieldtype": "Small Text",
+   "label": "Error",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
@@ -135,7 +148,7 @@
    "link_fieldname": "fec_import"
   }
  ],
- "modified": "2023-12-02 22:18:33.685975",
+ "modified": "2023-12-02 22:20:22.136460",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "FEC Import",

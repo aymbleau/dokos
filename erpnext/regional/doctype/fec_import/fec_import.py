@@ -26,6 +26,7 @@ class FECImport(Document):
 
 		company: DF.Link | None
 		date_format: DF.Data | None
+		error: DF.SmallText | None
 		fec_file: DF.Attach | None
 		field_delimiter: DF.Literal["Tab", "Comma", "Semicolon", "Space"]
 		from_date: DF.Date | None
@@ -91,13 +92,14 @@ class FECImport(Document):
 		if not self.import_settings:
 			frappe.throw(_("Please select an import settings document"))
 
+		self.db_set("error", "")
 		data = self.get_data()
 
 		try:
 			import_in_progress = FECImportDocumentCreator(settings=self, data=data)
 			import_in_progress.import_data()
 		except Exception:
-			print(frappe.get_traceback())
+			self.db_set("error", frappe.get_traceback())
 
 	def get_data(self):
 		fileid = frappe.db.get_value(
