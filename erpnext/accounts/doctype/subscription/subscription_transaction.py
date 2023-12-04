@@ -347,6 +347,13 @@ class SubscriptionPaymentRequestGenerator:
 			)
 		)
 
+		if self.subscription.mode_of_payment and (
+			pg := frappe.db.get_value(
+				"Mode of Payment", self.subscription.mode_of_payment, "payment_gateway"
+			)
+		):
+			pr.payment_gateway = pg
+
 		if submit:
 			pr.insert(ignore_permissions=True)
 			self.subscription.set_state("payment_request", pr.name)
