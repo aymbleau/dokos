@@ -655,6 +655,7 @@ def make_payment_request(*args, **kwargs):
 				"print_format": args.print_format,
 				"subscription": args.subscription,
 				"payment_request_type": "Outward" if ref_doc.doctype == "Purchase Invoice" else "Inward",
+				"mode_of_payment": args.get("mode_of_payment"),
 			}
 		)
 
@@ -672,7 +673,9 @@ def make_payment_request(*args, **kwargs):
 		if args.order_type == "Shopping Cart" or args.mute_email:
 			pr.flags.mute_email = True
 
-		if args.get("payment_gateway") or args.order_type == "Shopping Cart":
+		if (
+			args.get("payment_gateway") or args.get("mode_of_payment") or args.order_type == "Shopping Cart"
+		):
 			gateway_account = get_gateway_details(args) or frappe._dict()
 			pr.update(
 				{
@@ -758,6 +761,14 @@ def get_gateway_details(args):  # nosemgrep
 
 	if args.get("payment_gateway"):
 		filters.update({"payment_gateway": args.get("payment_gateway")})
+		return get_payment_gateway_account(filters)
+
+	if args.get("mode_of_payment") and (
+		payment_gateway := frappe.db.get_value(
+			"Mode of Payment", args.get("mode_of_payment"), "payment_gateway"
+		)
+	):
+		filters.update({"payment_gateway": payment_gateway})
 		return get_payment_gateway_account(filters)
 
 	if args.order_type == "Shopping Cart":
