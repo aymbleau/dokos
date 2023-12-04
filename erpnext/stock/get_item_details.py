@@ -32,6 +32,12 @@ purchase_doctypes = [
 	"Purchase Invoice",
 ]
 
+GROSS_PROFIT_CALCULATION_RULES = {
+	"Valuation Rate": "valuation_rate",
+	"Last Purchase Rate": "last_purchase_rate",
+	"Supplier Cost Price": "cost_price",
+}
+
 
 @frappe.whitelist()
 def get_item_details(args, doc=None, for_validate=False, overwrite_warehouse=True):
@@ -370,7 +376,7 @@ def get_basic_details(args, item, overwrite_warehouse=True):
 			else 0,
 			"is_fixed_asset": item.is_fixed_asset,
 			"last_purchase_rate": item.last_purchase_rate
-			if args.get("doctype") in ["Purchase Order"]
+			if args.get("doctype") in ["Purchase Order", "Quotation"]
 			else 0,
 			"transaction_date": args.get("transaction_date"),
 			"against_blanket_order": args.get("against_blanket_order"),
@@ -380,6 +386,7 @@ def get_basic_details(args, item, overwrite_warehouse=True):
 			"grant_commission": item.get("grant_commission"),
 			"is_down_payment_item": item.get("is_down_payment_item"),
 			"down_payment_rate": item.get("down_payment_percentage"),
+			"gross_profit_calculation_rule": item.get("gross_profit_calculation_rule"),
 		}
 	)
 
@@ -1361,8 +1368,12 @@ def get_valuation_rate(item_code, company, warehouse=None):
 
 
 def get_gross_profit(out):
-	if out.valuation_rate:
-		out.update({"gross_profit": ((out.base_rate - out.valuation_rate) * out.stock_qty)})
+	gross_profit_calculation_rule = out.get("gross_profit_calculation_rule")
+	gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(gross_profit_calculation_rule)
+	if out.get(gross_profit_calculation_field):
+		out.update(
+			{"gross_profit": ((out.base_rate - out.get(gross_profit_calculation_field)) * out.stock_qty)}
+		)
 
 	return out
 

@@ -376,7 +376,7 @@ erpnext.sales_common = {
 			}
 
 			supplier(doc, cdt, cdn) {
-				const item = frappe.get_doc(cdt, cdn);
+				const item = locals[cdt][cdn];
 
 				if (item.supplier) {
 					frappe.call({
@@ -400,6 +400,11 @@ erpnext.sales_common = {
 					frappe.model.set_value(cdt, cdn, "unit_cost_price", 0.0);
 					frappe.model.set_value(cdt, cdn, "cost_price", 0.0);
 				}
+			}
+
+			cost_price(doc, cdt, cdn) {
+				console.log("cost_price", doc, cdt, cdn)
+				this.gross_profit_calculation_rule(doc, cdt, cdn);
 			}
 		};
 	}
