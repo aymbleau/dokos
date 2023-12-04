@@ -714,7 +714,7 @@
   {
    "fieldname": "unit_cost_price",
    "fieldtype": "Currency",
-   "label": "Unit Cost Price",
+   "label": "Supplier Unit Price",
    "read_only": 1
   },
   {
@@ -727,7 +727,7 @@
   {
    "fieldname": "cost_price",
    "fieldtype": "Currency",
-   "label": "Cost Price",
+   "label": "Supplier Price",
    "read_only": 1
   },
   {
@@ -746,7 +746,7 @@
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-12-04 12:00:42.254013",
+ "modified": "2023-12-04 16:54:40.291026",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation Item",
