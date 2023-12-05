@@ -89,7 +89,6 @@
 (K) Valuation = Value (D) ÷ Qty (A),(K) Valorisation = Valeur (D) ÷ Qté (A),
 (Serial No: {0}) cannot be consumed as it's reserverd to fullfill Sales Order {1}.,(N° de série: {0}) ne peut pas être consommé car il est réservé pour la commande client {1},
 (including),(compris),
-) and this invoice (,) et cette facture (,
 ) for {0},) pour {0},
 * Will be calculated in the transaction.,* Sera calculé lors de la transaction.,
 **Fiscal Year** represents a Financial Year. All accounting entries and other major transactions are tracked against **Fiscal Year**.,**Exercice** représente un Exercice Financier. Toutes les écritures comptables et autres transactions majeures sont suivis en **Exercice**.,
