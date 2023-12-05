@@ -54,8 +54,16 @@
   "has_alternative_item",
   "section_break_43",
   "valuation_rate",
+  "last_purchase_rate",
   "column_break_45",
+  "gross_profit_calculation_rule",
+  "gross_profit_percentage",
   "gross_profit",
+  "supplier_price_section",
+  "supplier",
+  "column_break_uapk",
+  "unit_cost_price",
+  "cost_price",
   "item_weight_details",
   "weight_per_unit",
   "total_weight",
@@ -139,7 +147,6 @@
    "width": "300px"
   },
   {
-   "fetch_from": "item_code.image",
    "fieldname": "image",
    "fieldtype": "Attach",
    "hidden": 1,
@@ -687,12 +694,59 @@
    "fieldtype": "Check",
    "label": "Is Recurring Item",
    "read_only": 1
+  },
+  {
+   "fieldname": "last_purchase_rate",
+   "fieldtype": "Currency",
+   "label": "Last Purchase Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_uapk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "unit_cost_price",
+   "fieldtype": "Currency",
+   "label": "Supplier Unit Price",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.gross_profit_calculation_rule == \"Supplier Cost Price\"",
+   "fieldname": "supplier_price_section",
+   "fieldtype": "Section Break",
+   "label": "Supplier Price"
+  },
+  {
+   "fieldname": "cost_price",
+   "fieldtype": "Currency",
+   "label": "Supplier Price",
+   "read_only": 1
+  },
+  {
+   "default": "Valuation Rate",
+   "fieldname": "gross_profit_calculation_rule",
+   "fieldtype": "Select",
+   "label": "Gross Profit Based On",
+   "options": "Valuation Rate\nLast Purchase Rate\nSupplier Cost Price"
+  },
+  {
+   "fieldname": "gross_profit_percentage",
+   "fieldtype": "Percent",
+   "label": "Gross Profit Percentage"
   }
  ],
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-11-14 18:24:24.619832",
+ "modified": "2023-12-04 16:54:40.291026",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation Item",

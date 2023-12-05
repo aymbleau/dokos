@@ -32,6 +32,12 @@ purchase_doctypes = [
 	"Purchase Invoice",
 ]
 
+GROSS_PROFIT_CALCULATION_RULES = {
+	"Valuation Rate": "valuation_rate",
+	"Last Purchase Rate": "last_purchase_rate",
+	"Supplier Cost Price": "cost_price",
+}
+
 
 @frappe.whitelist()
 def get_item_details(args, doc=None, for_validate=False, overwrite_warehouse=True):
@@ -136,6 +142,8 @@ def get_item_details(args, doc=None, for_validate=False, overwrite_warehouse=Tru
 		out.bom = args.get("bom") or get_default_bom(args.item_code)
 
 	get_gross_profit(out)
+	get_supplier_cost(out)
+
 	if args.doctype == "Material Request":
 		out.rate = args.rate or out.price_list_rate
 		out.amount = flt(args.qty) * flt(out.rate)
@@ -368,7 +376,7 @@ def get_basic_details(args, item, overwrite_warehouse=True):
 			else 0,
 			"is_fixed_asset": item.is_fixed_asset,
 			"last_purchase_rate": item.last_purchase_rate
-			if args.get("doctype") in ["Purchase Order"]
+			if args.get("doctype") in ["Purchase Order", "Quotation"]
 			else 0,
 			"transaction_date": args.get("transaction_date"),
 			"against_blanket_order": args.get("against_blanket_order"),
@@ -378,6 +386,7 @@ def get_basic_details(args, item, overwrite_warehouse=True):
 			"grant_commission": item.get("grant_commission"),
 			"is_down_payment_item": item.get("is_down_payment_item"),
 			"down_payment_rate": item.get("down_payment_percentage"),
+			"gross_profit_calculation_rule": item.get("gross_profit_calculation_rule"),
 		}
 	)
 
@@ -1359,8 +1368,12 @@ def get_valuation_rate(item_code, company, warehouse=None):
 
 
 def get_gross_profit(out):
-	if out.valuation_rate:
-		out.update({"gross_profit": ((out.base_rate - out.valuation_rate) * out.stock_qty)})
+	gross_profit_calculation_rule = out.get("gross_profit_calculation_rule") or "Valuation Rate"
+	gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(gross_profit_calculation_rule)
+	if out.get(gross_profit_calculation_field):
+		out.update(
+			{"gross_profit": ((out.base_rate - out.get(gross_profit_calculation_field)) * out.stock_qty)}
+		)
 
 	return out
 
@@ -1413,3 +1426,33 @@ def get_blanket_order_details(args):
 		blanket_order_details = blanket_order_details[0] if blanket_order_details else ""
 
 	return blanket_order_details
+
+
+@frappe.whitelist()
+def get_supplier_cost(out):
+	if isinstance(out, str):
+		out = frappe.parse_json(out)
+
+	price_list_args = out.copy()
+	price_list_args["customer"] = None
+
+	if out.get("supplier"):
+		if not (
+			buying_price_list := frappe.get_cached_value("Supplier", out["supplier"], "default_price_list")
+		):
+			buying_price_list = frappe.db.get_single_value("Buying Settings", "buying_price_list")
+
+		price_list_args["price_list"] = buying_price_list
+
+	if not (
+		unit_cost_price := get_price_list_rate_for(price_list_args, price_list_args.get("item_code"))
+	):
+		price_list_args["supplier"] = None
+		unit_cost_price = get_price_list_rate_for(price_list_args, price_list_args.get("item_code"))
+
+	if unit_cost_price:
+		out.update(
+			{"unit_cost_price": unit_cost_price, "cost_price": flt(unit_cost_price) * flt(out["qty"])}
+		)
+
+	return out

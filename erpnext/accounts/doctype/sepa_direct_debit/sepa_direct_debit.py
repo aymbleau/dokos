@@ -54,7 +54,7 @@ class SepaDirectDebit(Document):
 		if not (self.from_date and self.to_date) and not self.payment_order:
 			frappe.throw(
 				_(
-					"If your SEPA file is not generated from a payement order, From Date and To Date are mandatory"
+					"If your SEPA file is not generated from a payment order, From Date and To Date are mandatory"
 				)
 			)
 

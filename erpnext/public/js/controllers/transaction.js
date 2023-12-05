@@ -1,6 +1,12 @@
 // Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 // License: GNU General Public License v3. See license.txt
 
+const gross_profit_calculation_rules = {
+	"Valuation Rate": "valuation_rate",
+	"Last Purchase Rate": "last_purchase_rate",
+	"Supplier Cost Price": "cost_price"
+}
+
 erpnext.TransactionController = class TransactionController extends erpnext.taxes_and_totals {
 	setup() {
 		super.setup()
@@ -1951,9 +1957,35 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 	}
 
 	set_gross_profit(item) {
-		if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype) && item.valuation_rate) {
-			var rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
-			item.gross_profit = flt(((rate - item.valuation_rate) * item.stock_qty), precision("amount", item));
+		if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
+			const gross_profit_basis_field = gross_profit_calculation_rules[item.gross_profit_calculation_rule || "valuation_rate"]
+			const gross_profit_basis = item[gross_profit_basis_field]
+
+			if (gross_profit_basis) {
+				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
+				item.gross_profit = flt(((rate - gross_profit_basis) * item.stock_qty), precision("amount", item));
+			}
+		}
+	}
+
+	gross_profit_percentage(doc, cdt, cdn) {
+		if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
+			const item = locals[cdt][cdn];
+			console.log(item.gross_profit_percentage, item.gross_profit_calculation_rule)
+			if (item.gross_profit_percentage && item.gross_profit_calculation_rule) {
+				const gross_profit_basis_field = gross_profit_calculation_rules[item.gross_profit_calculation_rule]
+				const rate = item[gross_profit_basis_field] * (1 + (item.gross_profit_percentage / 100))
+				frappe.model.set_value(cdt, cdn, "rate", rate);
+			}
+		}
+	}
+
+	gross_profit_calculation_rule(doc, cdt, cdn) {
+		const item = frappe.get_doc(cdt, cdn);
+		if (item.gross_profit_percentage) {
+			this.gross_profit_percentage(doc, cdt, cdn)
+		} else {
+			this.set_gross_profit(item);
 		}
 	}
 

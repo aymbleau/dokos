@@ -374,6 +374,38 @@ erpnext.sales_common = {
 				this.frm.set_value("discount_amount", 0);
 				this.frm.set_value("additional_discount_percentage", 0);
 			}
+
+			supplier(doc, cdt, cdn) {
+				const item = locals[cdt][cdn];
+
+				if (item.supplier) {
+					frappe.call({
+						method: "erpnext.stock.get_item_details.get_supplier_cost",
+						args: {
+							out: {
+								item_code: item.item_code,
+								uom: item.uom,
+								supplier: item.supplier,
+								transaction_date: doc.transaction_date,
+								qty: item.qty
+							}
+						}
+					}).then(r => {
+						if(!r.exc) {
+							frappe.model.set_value(cdt, cdn, "unit_cost_price", r.message?.unit_cost_price || 0.0);
+							frappe.model.set_value(cdt, cdn, "cost_price", r.message?.cost_price || 0.0);
+						}
+					});
+				} else {
+					frappe.model.set_value(cdt, cdn, "unit_cost_price", 0.0);
+					frappe.model.set_value(cdt, cdn, "cost_price", 0.0);
+				}
+			}
+
+			cost_price(doc, cdt, cdn) {
+				console.log("cost_price", doc, cdt, cdn)
+				this.gross_profit_calculation_rule(doc, cdt, cdn);
+			}
 		};
 	}
 }
