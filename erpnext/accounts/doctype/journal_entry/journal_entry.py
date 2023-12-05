@@ -175,6 +175,8 @@ class JournalEntry(AccountsController):
 			"Repost Payment Ledger Items",
 			"Repost Accounting Ledger",
 			"Repost Accounting Ledger Items",
+			"Sepa Direct Debit Details",
+			"Archived Document",
 			"Unreconcile Payment",
 			"Unreconcile Payment Entries",
 		)
