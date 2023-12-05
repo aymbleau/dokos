@@ -8,36 +8,7 @@ frappe.provide("erpnext.journal_entry");
 frappe.ui.form.on("Journal Entry", {
 	setup: function(frm) {
 		frm.add_fetch("bank_account", "account", "account");
-		frm.ignore_doctypes_on_cancel_all = ['Sales Invoice', 'Purchase Invoice', 'Journal Entry', "Repost Payment Ledger", 'Asset', 'Asset Movement', 'Asset Depreciation Schedule', "Repost Accounting Ledger"];
-
-		if (frm.doc.company && !frm.doc.journal_entry) {
-			erpnext.set_accounting_journal(frm);
-		}
-
-		frm.set_query("accounting_journal", () => {
-			return {
-				filters: {
-					company: frm.doc.company,
-				},
-			};
-		});
-
-		frm.set_query("accounting_journal", "accounts", () => {
-			return {
-				filters: {
-					company: frm.doc.company,
-				},
-			};
-		});
-	},
-
-	onload: function(frm) {
-		// For compatibility with older versions with debit_in_account_currency/credit_in_account_currency
-		frm.doc.accounts.forEach(account => {
-			if (!(account.debit || account.credit)) {
-				erpnext.journal_entry.set_exchange_rate(frm, account.doctype, account.name);
-			}
-		})
+		frm.ignore_doctypes_on_cancel_all = ['Sales Invoice', 'Purchase Invoice', 'Journal Entry', "Repost Payment Ledger", 'Asset', 'Asset Movement', 'Asset Depreciation Schedule', "Repost Accounting Ledger", "Unreconcile Payment", "Unreconcile Payment Entries"];
 	},
 
 	refresh: function(frm) {
