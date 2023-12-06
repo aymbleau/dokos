@@ -1958,8 +1958,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 	set_gross_profit(item) {
 		if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
-			const gross_profit_basis_field = gross_profit_calculation_rules[item.gross_profit_calculation_rule || "valuation_rate"]
-			const gross_profit_basis = item[gross_profit_basis_field]
+			const gross_profit_basis_field = gross_profit_calculation_rules[item.gross_profit_calculation_rule] || "valuation_rate";
+			const gross_profit_basis = item[gross_profit_basis_field];
 
 			if (gross_profit_basis) {
 				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
@@ -1971,7 +1971,6 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 	gross_profit_percentage(doc, cdt, cdn) {
 		if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
 			const item = locals[cdt][cdn];
-			console.log(item.gross_profit_percentage, item.gross_profit_calculation_rule)
 			if (item.gross_profit_percentage && item.gross_profit_calculation_rule) {
 				const gross_profit_basis_field = gross_profit_calculation_rules[item.gross_profit_calculation_rule]
 				const rate = item[gross_profit_basis_field] * (1 + (item.gross_profit_percentage / 100))
