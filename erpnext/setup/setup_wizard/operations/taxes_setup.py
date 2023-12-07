@@ -1,10 +1,10 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+import os
 
 import frappe
 import copy
-import os
 import json
 from frappe.utils import flt
 from erpnext.accounts.doctype.account.account import RootNotEditable
@@ -89,6 +89,7 @@ def make_sales_and_purchase_tax_templates(company, tax_data, template_name=None)
 				}
 			)
 			sales_tax_template["taxes"].append(tax_details)
+
 
 	if not sales_tax_template.get("taxes"):
 		return
@@ -181,7 +182,8 @@ def update_regional_tax_settings(country, company):
 				frappe.scrub(country)
 			)
 			frappe.get_attr(module_name)(country, company)
+		except (ImportError, AttributeError):
+			pass
 		except Exception:
 			# Log error and ignore if failed to setup regional tax settings
 			frappe.log_error("Unable to setup regional tax settings")
-			pass
