@@ -1100,6 +1100,9 @@ class AccountsController(TransactionBase):
 		return cint(frappe.db.get_single_value("Accounts Settings", "show_taxes_as_table_in_print"))
 
 	def validate_advance_entries(self):
+		if self.get("is_down_payment_invoice"):
+			return
+
 		order_field = "sales_order" if self.doctype == "Sales Invoice" else "purchase_order"
 		order_list = list(set(d.get(order_field) for d in self.get("items") if d.get(order_field)))
 
