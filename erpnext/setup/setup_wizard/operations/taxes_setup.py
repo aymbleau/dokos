@@ -2,12 +2,11 @@
 # License: GNU General Public License v3. See license.txt
 
 
-import frappe
-import copy
-import os
 import json
-from frappe.utils import flt
-from erpnext.accounts.doctype.account.account import RootNotEditable
+import os
+
+import frappe
+from frappe import _
 
 
 def create_sales_tax(args):
@@ -88,7 +87,13 @@ def make_sales_and_purchase_tax_templates(company, tax_data, template_name=None)
 					"description": tax_details.get("description") or tax_details.get("account_name"),
 				}
 			)
-			sales_tax_template["taxes"].append(tax_details)
+			frappe.get_attr(module_name)(country, company)
+		except (ImportError, AttributeError):
+			pass
+		except Exception:
+			# Log error and ignore if failed to setup regional tax settings
+			frappe.log_error("Unable to setup regional tax settings")
+
 
 	if not sales_tax_template.get("taxes"):
 		return
