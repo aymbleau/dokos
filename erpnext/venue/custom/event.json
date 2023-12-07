@@ -13,9 +13,21 @@
 		{
 			"depends_on": "eval:doc.published",
 			"dt": "Event",
+			"fieldname": "published_address",
+			"fieldtype": "Link",
+			"insert_after": "role",
+			"is_system_generated": 1,
+			"label": "Address",
+			"options": "Address",
+			"module": "Venue",
+			"name": "Event-published_address"
+		},
+		{
+			"depends_on": "eval:doc.published",
+			"dt": "Event",
 			"fieldname": "registrations_section",
 			"fieldtype": "Section Break",
-			"insert_after": "role",
+			"insert_after": "published_address",
 			"is_system_generated": 1,
 			"label": "Registrations",
 			"module": "Venue",
