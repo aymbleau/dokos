@@ -24,7 +24,7 @@ frappe.ui.form.on('Subscription', {
 		frm.set_query('print_format', function() {
 			return {
 				filters: {
-					"doc_type": "Sales Invoice",
+					"doc_type": frm.doc.generate_invoice_before_payment ? "Sales Invoice" : "Sales Order",
 					"disabled": 0
 				}
 			}
