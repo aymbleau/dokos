@@ -13,7 +13,7 @@
    "label": "Description"
   }
  ],
- "modified": "2019-05-27 18:35:33.354571",
+ "modified": "2023-12-08 16:03:01.935070",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Warehouse Type",
@@ -103,6 +103,6 @@
  ],
  "quick_entry": 1,
  "sort_field": "modified",
- "sort_order": "ASC",
+ "sort_order": "DESC",
  "track_changes": 1
 }

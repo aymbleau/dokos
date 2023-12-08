@@ -427,7 +427,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-10-19 12:35:30.068799",
+ "modified": "2023-12-08 16:03:01.935070",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Stock Settings",
@@ -449,7 +449,7 @@
  ],
  "quick_entry": 1,
  "sort_field": "modified",
- "sort_order": "ASC",
+ "sort_order": "DESC",
  "states": [],
  "track_changes": 1
 }

@@ -55,14 +55,14 @@
    "read_only": 1
   },
   {
-    "default": "0",
-    "fieldname": "is_default",
-    "fieldtype": "Check",
-    "in_list_view": 1,
-    "label": "Is Default"
+   "default": "0",
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Default"
   }
  ],
- "modified": "2020-04-16 19:07:31.175919",
+ "modified": "2023-12-08 16:03:01.935070",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Item Manufacturer",
@@ -107,7 +107,7 @@
  ],
  "quick_entry": 1,
  "sort_field": "modified",
- "sort_order": "ASC",
+ "sort_order": "DESC",
  "title_field": "item_code",
  "track_changes": 1
 }

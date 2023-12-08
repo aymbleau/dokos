@@ -150,7 +150,7 @@
  "icon": "uil uil-wrench",
  "idx": 1,
  "links": [],
- "modified": "2023-02-24 16:58:10.000588",
+ "modified": "2023-12-08 16:03:01.935070",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Workstation",
@@ -173,7 +173,7 @@
  "show_name_in_global_search": 1,
  "show_preview_popup": 1,
  "sort_field": "modified",
- "sort_order": "ASC",
+ "sort_order": "DESC",
  "states": [],
  "track_changes": 1
 }
