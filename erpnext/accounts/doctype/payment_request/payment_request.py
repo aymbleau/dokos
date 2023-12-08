@@ -238,10 +238,18 @@ class PaymentRequest(Document):
 	def set_customer(self):
 		if customer := self.get_customer():
 			self.customer = customer
+			self.set_mode_of_payment("Customer", self.customer)
 
 	def set_supplier(self):
 		if supplier := self.get_supplier():
 			self.supplier = supplier
+			self.set_mode_of_payment("Supplier", self.supplier)
+
+	def set_mode_of_payment(self, party_type, party):
+		if not self.mode_of_payment and (
+			mop := frappe.db.get_value(party_type, party, "mode_of_payment")
+		):
+			self.mode_of_payment = mop
 
 	def get_customer(self):
 		if frappe.db.has_column(self.reference_doctype, "customer"):
