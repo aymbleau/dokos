@@ -725,6 +725,10 @@ extend_bootinfo = [
 ]
 
 
+default_log_clearing_doctypes = {
+	"Repost Item Valuation": 60,
+}
+
 jinja = {
 	"filters": [
 		"frappe.contacts.doctype.address.address.get_condensed_address",
