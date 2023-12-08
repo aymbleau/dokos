@@ -283,7 +283,7 @@ class PaymentEntry(AccountsController):
 	def check_if_down_payment(self):
 		is_down_payment = False
 		for d in self.get("references"):
-			if d.reference_doctype == "Sales Invoice":
+			if d.reference_doctype in ("Sales Invoice", "Purchase Invoice"):
 				is_dp_invoice = frappe.db.get_value(
 					d.reference_doctype, d.reference_name, "is_down_payment_invoice"
 				)

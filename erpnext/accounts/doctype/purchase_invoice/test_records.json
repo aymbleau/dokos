@@ -23,7 +23,7 @@
     "qty": 10,
     "rate": 50,
     "uom": "_Test UOM",
-	"warehouse": "_Test Warehouse - _TC"
+    "warehouse": "_Test Warehouse - _TC"
    },
    {
     "amount": 750,
@@ -39,7 +39,7 @@
     "qty": 5,
     "rate": 150,
     "uom": "_Test UOM",
-	"warehouse": "_Test Warehouse - _TC"
+    "warehouse": "_Test Warehouse - _TC"
    }
   ],
   "grand_total": 0,
@@ -141,9 +141,6 @@
   "supplier": "_Test Supplier",
   "supplier_name": "_Test Supplier"
  },
- 
- 
- 
  {
   "bill_no": "NA",
   "buying_price_list": "_Test Price List",
@@ -205,5 +202,38 @@
   ],
   "supplier": "_Test Supplier",
   "supplier_name": "_Test Supplier"
+ },
+ {
+  "company": "_Test Company",
+  "conversion_rate": 1.0,
+  "currency": "INR",
+  "cost_center": "_Test Cost Center - _TC",
+  "supplier": "_Test Supplier",
+  "supplier_name": "_Test Supplier",
+  "doctype": "Purchase Invoice",
+  "debit_to": "_Test Payable - _TC",
+  "items": [
+   {
+    "conversion_factor": 1.0,
+    "cost_center": "_Test Cost Center - _TC",
+    "doctype": "Purchase Invoice Item",
+    "expense_account": "_Test Account Cost for Goods Sold - _TC",
+    "item_code": "999-Down Payment",
+    "item_name": "999-Down Payment",
+    "is_down_payment_item": 1,
+    "parentfield": "items",
+    "qty": 1,
+    "rate": 500.0,
+    "uom": "_Test UOM"
+   }
+  ],
+  "base_grand_total": 561.8,
+  "grand_total": 561.8,
+  "is_pos": 0,
+  "base_net_total": 500.0,
+  "plc_conversion_rate": 1.0,
+  "price_list_currency": "INR",
+  "buying_price_list": "_Test Price List",
+  "title": "Down Payment Invoice"
  }
 ]

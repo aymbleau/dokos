@@ -14,6 +14,7 @@
   "supplier_name",
   "tax_id",
   "company",
+  "is_down_payment_invoice",
   "column_break_6",
   "posting_date",
   "posting_time",
@@ -1640,14 +1641,27 @@
    "fieldtype": "Link",
    "label": "Supplier Group",
    "options": "Supplier Group"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:!doc.is_return",
+   "fieldname": "is_down_payment_invoice",
+   "fieldtype": "Check",
+   "label": "Is Down Payment Invoice"
   }
  ],
  "icon": "uil uil-file-alt",
  "idx": 204,
  "is_sealed": 1,
  "is_submittable": 1,
- "links": [],
- "modified": "2023-11-29 15:35:44.697496",
+ "links": [
+  {
+   "group": "Payment Request",
+   "link_doctype": "Payment Request",
+   "link_fieldname": "reference_name"
+  }
+ ],
+ "modified": "2023-12-01 12:30:32.635607",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",

@@ -672,5 +672,48 @@ frappe.ui.form.on("Purchase Invoice", {
 				},
 			});
 		}
-	}
+	},
+
+	is_down_payment_invoice: function(frm) {
+		if (frm.doc.is_down_payment_invoice) {
+			const so = [...new Set(frm.doc.items.map(line => {
+				return line.purchase_order
+			}))]
+			frm.set_value("items", [])
+			so.map(value => {
+				const d = frm.add_child("items");
+				d.purchase_order = value;
+			})
+			frm.refresh_field("items");
+
+			frappe.db.get_list("Item", {filters: {is_down_payment_item: 1}})
+			.then(r => {
+				if (r.length == 1) {
+					frm.doc.items.forEach(line => {
+						frappe.model.set_value(line.doctype, line.name, "item_code", r[0].name)
+					})
+				}
+			})
+		}
+	},
 })
+
+
+frappe.ui.form.on('Purchase Invoice Item', {
+	is_down_payment_item: function(frm, cdt, cdn) {
+		calculate_down_payment(locals[cdt][cdn])
+	},
+	down_payment_rate: function(frm, cdt, cdn) {
+		calculate_down_payment(locals[cdt][cdn])
+	},
+})
+
+const calculate_down_payment = line => {
+	if (line.purchase_order && line.is_down_payment_item) {
+		frappe.db.get_value("Purchase Order", line.purchase_order, ["base_total", "total"], r => {
+			frappe.model.set_value(line.doctype, line.name, "price_list_rate", flt(line.down_payment_rate) / 100.0 * flt(r.total))
+			frappe.model.set_value(line.doctype, line.name, "base_rate", flt(line.down_payment_rate) / 100.0 * flt(r.base_total))
+			frappe.model.set_value(line.doctype, line.name, "rate", flt(line.down_payment_rate) / 100.0 * flt(r.total))
+		})
+	}
+}

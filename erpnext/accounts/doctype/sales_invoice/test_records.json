@@ -417,6 +417,7 @@
     "doctype": "Sales Invoice Item",
     "income_account": "Sales - _TC",
     "expense_account": "_Test Account Cost for Goods Sold - _TC",
+    "is_down_payment_item": 1,
     "item_code": "999-Down Payment",
     "item_name": "999-Down Payment",
     "parentfield": "items",
