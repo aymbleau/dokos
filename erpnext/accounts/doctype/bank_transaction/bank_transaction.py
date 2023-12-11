@@ -123,7 +123,7 @@ class BankTransaction(StatusUpdater):
 		self.payment_entries = []
 
 	def on_cancel(self):
-		self.remove_payment_entries()
+		self.remove_payment_entries(cancel=True)
 		self.set_status(update=True)
 
 	def check_similar_entries(self):
