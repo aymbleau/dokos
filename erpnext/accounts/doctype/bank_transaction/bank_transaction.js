@@ -42,12 +42,6 @@ frappe.ui.form.on('Bank Transaction', {
 				}
 			}
 		});
-
-		frm.set_query('party_type', function() {
-			return {
-				query: "erpnext.setup.doctype.party_type.party_type.get_party_type"
-			};
-		});
 	},
 	refresh(frm) {
 		frm.page.clear_actions_menu();
@@ -60,19 +54,12 @@ frappe.ui.form.on('Bank Transaction', {
 		if (frm.doc.status === "Unreconciled" && frm.doc.docstatus === 1) {
 			frm.add_custom_button(__('Set status as Closed'), function () {
 				frm.trigger("close_bank_transaction");
-			}, __("Actions"));
-		}
-
-		if (frm.doc.docstatus == 1) {
-			frm.add_custom_button(__('Bank reconciliation'), function () {
-				frappe.set_route("bank-reconciliation");
 			});
-
-			frm.add_custom_button(__('Unreconcile Transaction'), () => {
-				frm.call('remove_payment_entries')
-				.then( () => frm.refresh() );
-			}, __("Actions"));
 		}
+
+		frm.add_custom_button(__('Bank reconciliation dashboard'), function () {
+			frappe.set_route("bank-reconciliation");
+		});
 	},
 	close_bank_transaction(frm) {
 		return frappe.call({

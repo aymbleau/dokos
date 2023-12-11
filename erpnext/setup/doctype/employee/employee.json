@@ -81,9 +81,7 @@
   "mode_of_payment",
   "bank_details_section",
   "bank_name",
-  "column_break_heye",
   "bank_ac_no",
-  "iban",
   "personal_details",
   "marital_status",
   "family_background",
@@ -811,16 +809,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "column_break_heye",
-   "fieldtype": "Column Break"
-  },
-  {
-   "depends_on": "eval:doc.salary_mode == 'Bank'",
-   "fieldname": "iban",
-   "fieldtype": "Data",
-   "label": "IBAN"
-  },
-  {
    "fieldname": "column_break_deui",
    "fieldtype": "Column Break"
   },
@@ -835,7 +823,7 @@
  "idx": 24,
  "image_field": "image",
  "links": [],
- "modified": "2023-12-11 10:29:00.809067",
+ "modified": "2023-11-17 09:47:27.355960",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Employee",
