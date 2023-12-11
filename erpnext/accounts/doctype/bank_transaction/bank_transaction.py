@@ -28,14 +28,20 @@ class BankTransaction(StatusUpdater):
 		bank: DF.Link | None
 		bank_account: DF.Link
 		bank_account_head: DF.Link | None
+		bank_party_account_number: DF.Data | None
+		bank_party_iban: DF.Data | None
+		bank_party_name: DF.Data | None
 		category: DF.Link | None
 		company: DF.Link
 		credit: DF.Currency
 		currency: DF.Link
 		date: DF.Date
 		debit: DF.Currency
+		deposit: DF.Currency
 		description: DF.SmallText | None
 		naming_series: DF.Literal["ACC-BTN-.YYYY.-"]
+		party: DF.DynamicLink | None
+		party_type: DF.Link | None
 		payment_entries: DF.Table[BankTransactionPayments]
 		reference_number: DF.Data | None
 		status: DF.Literal["", "Pending", "Settled", "Unreconciled", "Reconciled", "Cancelled", "Closed"]
@@ -43,14 +49,42 @@ class BankTransaction(StatusUpdater):
 		total_debit: DF.Currency
 		transaction_type: DF.Data | None
 		unallocated_amount: DF.Currency
+		withdrawal: DF.Currency
 	# end: auto-generated types
 
-	def after_insert(self):
-		self.unallocated_amount = flt(self.credit) - flt(self.debit)
+	def before_validate(self):
+		self.set_allocation_in_bank_transaction()
 
 	def before_insert(self):
 		self.check_similar_entries()
 		self.check_transaction_references()
+
+	def validate(self):
+		# Keep for backward compatibility
+		if not (self.debit or self.credit) and (self.deposit or self.withdrawals):
+			self.credit = self.deposit
+			self.debit = self.withdrawals
+		else:
+			self.deposit = self.credit
+			self.withdrawals = self.debit
+
+		self.validate_duplicate_references()
+
+	def validate_duplicate_references(self):
+		"""Make sure the same voucher is not allocated twice within the same Bank Transaction"""
+		if not self.payment_entries:
+			return
+
+		pe = []
+		for row in self.payment_entries:
+			reference = (row.payment_document, row.payment_entry)
+			if reference in pe:
+				frappe.throw(
+					_("{0} {1} is allocated twice in this Bank Transaction").format(
+						row.payment_document, row.payment_entry
+					)
+				)
+			pe.append(reference)
 
 	def before_save(self):
 		self.check_bank_account_head()
@@ -58,22 +92,28 @@ class BankTransaction(StatusUpdater):
 		self.calculate_totals()
 		self.check_reconciliation_amounts()
 
-	def on_submit(self):
-		self.check_reconciliation_amounts()
+	def before_submit(self):
 		self.set_allocation_in_linked_docs()
+		self.check_reconciliation_amounts()
 		self.set_allocation_in_bank_transaction()
+
+	def on_submit(self):
 		self.set_payment_entries_clearance_date()
 		self.set_status()
+
+		if frappe.db.get_single_value("Accounts Settings", "enable_party_matching"):
+			self.auto_set_party()
 
 	def before_update_after_submit(self):
 		self.check_bank_account_head()
 		self.check_payment_types()
 		self.calculate_totals()
 
-	def on_update_after_submit(self):
-		self.check_reconciliation_amounts()
 		self.set_allocation_in_linked_docs()
+		self.check_reconciliation_amounts()
 		self.set_allocation_in_bank_transaction()
+
+	def on_update_after_submit(self):
 		self.set_payment_entries_clearance_date()
 		self.set_status(update=True)
 
@@ -83,6 +123,7 @@ class BankTransaction(StatusUpdater):
 		self.payment_entries = []
 
 	def on_cancel(self):
+		self.remove_payment_entries()
 		self.set_status(update=True)
 
 	def check_similar_entries(self):
@@ -220,16 +261,13 @@ class BankTransaction(StatusUpdater):
 
 		transaction_amount = flt(self.credit) - flt(self.debit)
 
-		self.db_set("allocated_amount", flt(allocated_amount) if allocated_amount else 0)
-		self.db_set(
-			"unallocated_amount",
-			(transaction_amount - flt(allocated_amount)) if allocated_amount else transaction_amount,
+		self.allocated_amount = flt(allocated_amount) if allocated_amount else 0
+		self.unallocated_amount = (
+			(transaction_amount - flt(allocated_amount)) if allocated_amount else transaction_amount
 		)
 
 		if transaction_amount == self.allocated_amount:
-			self.db_set("status", "Reconciled")
-
-		self.reload()
+			self.status = "Reconciled"
 
 	def check_reconciliation_amounts(self):
 		for payment_entry in self.payment_entries:
@@ -329,6 +367,36 @@ class BankTransaction(StatusUpdater):
 	def on_recurring(self, reference_doc, auto_repeat_doc):
 		self.date = auto_repeat_doc.next_schedule_date
 		self.reference_number = f"""{formatdate(self.date, "YYYYMMDD")}-{frappe.generate_hash("", 10)}"""
+
+	@frappe.whitelist()
+	def remove_payment_entries(self, cancel=False):
+		for payment_entry in self.payment_entries:
+			self.remove(payment_entry)
+
+		if cancel:
+			self.run_method("before_update_after_submit")
+			self.run_method("on_update_after_submit")
+		else:
+			self.save()
+
+	def auto_set_party(self):
+		from erpnext.accounts.doctype.bank_transaction.auto_match_party import AutoMatchParty
+
+		if self.party_type and self.party:
+			return
+
+		result = AutoMatchParty(
+			bank_party_account_number=self.bank_party_account_number,
+			bank_party_iban=self.bank_party_iban,
+			bank_party_name=self.bank_party_name,
+			description=self.description,
+			deposit=self.deposit,
+		).match()
+
+		if not result:
+			return
+
+		self.party_type, self.party = result
 
 
 def get_unreconciled_amount(payment_entry):
