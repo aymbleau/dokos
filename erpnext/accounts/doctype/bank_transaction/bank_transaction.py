@@ -97,12 +97,12 @@ class BankTransaction(StatusUpdater):
 		self.check_reconciliation_amounts()
 		self.set_allocation_in_bank_transaction()
 
+		if frappe.db.get_single_value("Accounts Settings", "enable_party_matching"):
+			self.auto_set_party()
+
 	def on_submit(self):
 		self.set_payment_entries_clearance_date()
 		self.set_status()
-
-		if frappe.db.get_single_value("Accounts Settings", "enable_party_matching"):
-			self.auto_set_party()
 
 	def before_update_after_submit(self):
 		self.check_bank_account_head()
