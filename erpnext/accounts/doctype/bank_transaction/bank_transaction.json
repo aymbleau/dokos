@@ -21,8 +21,10 @@
   "currency",
   "section_break_4",
   "debit",
+  "deposit",
   "column_break_7",
   "credit",
+  "withdrawal",
   "section_break_10",
   "description",
   "section_break_14",
@@ -35,7 +37,14 @@
   "allocated_amount",
   "amended_from",
   "column_break_17",
-  "unallocated_amount"
+  "unallocated_amount",
+  "party_section",
+  "party_type",
+  "party",
+  "column_break_3czf",
+  "bank_party_name",
+  "bank_party_account_number",
+  "bank_party_iban"
  ],
  "fields": [
   {
@@ -62,6 +71,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "allow_on_submit": 1,
    "default": "Unreconciled",
    "fieldname": "status",
    "fieldtype": "Select",
@@ -97,13 +107,13 @@
    "fieldname": "debit",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Debit"
+   "label": "Deposit"
   },
   {
    "fieldname": "credit",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Credit"
+   "label": "Withdrawal"
   },
   {
    "fieldname": "column_break_7",
@@ -187,7 +197,7 @@
    "allow_on_submit": 1,
    "fieldname": "total_debit",
    "fieldtype": "Currency",
-   "label": "Total Debit",
+   "label": "Total Allocated Debit",
    "read_only": 1
   },
   {
@@ -198,7 +208,7 @@
    "allow_on_submit": 1,
    "fieldname": "total_credit",
    "fieldtype": "Currency",
-   "label": "Total Credit",
+   "label": "Total Allocated Credit",
    "read_only": 1
   },
   {
@@ -231,11 +241,65 @@
    "hidden": 1,
    "label": "Bank",
    "options": "Bank"
+  },
+  {
+   "fieldname": "party_section",
+   "fieldtype": "Section Break",
+   "label": "Payment From / To"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "party_type",
+   "fieldtype": "Link",
+   "label": "Party Type",
+   "options": "DocType"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "party",
+   "fieldtype": "Dynamic Link",
+   "label": "Party",
+   "options": "party_type"
+  },
+  {
+   "fieldname": "column_break_3czf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "bank_party_name",
+   "fieldtype": "Data",
+   "label": "Party Name/Account Holder (Bank Statement)"
+  },
+  {
+   "fieldname": "bank_party_iban",
+   "fieldtype": "Data",
+   "label": "Party IBAN (Bank Statement)"
+  },
+  {
+   "fieldname": "bank_party_account_number",
+   "fieldtype": "Data",
+   "label": "Party Account No. (Bank Statement)"
+  },
+  {
+   "fieldname": "deposit",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Deposit",
+   "oldfieldname": "debit",
+   "options": "currency"
+  },
+  {
+   "fieldname": "withdrawal",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Withdrawal",
+   "oldfieldname": "credit",
+   "options": "currency"
   }
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2023-10-16 11:44:31.419057",
+ "modified": "2023-12-11 10:20:42.555879",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Transaction",
