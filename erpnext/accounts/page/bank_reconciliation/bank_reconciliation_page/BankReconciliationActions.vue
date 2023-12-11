@@ -1,23 +1,24 @@
 <template>
-	<div class="flex flex-wrap justify-center">
-		<div class="actions-wrapper border rounded">
-			<div class="flex flex-wrap justify-center align-center">
-				<div class="amount-recap">
-					<h4>{{ __("Bank Transactions") }}</h4>
-					<p class="strong">{{ transactions_formatted_amount }}</p>
-				</div>
-				<div class="amount-recap">
-					<h4>{{ __("Documents") }}</h4>
-					<p class="strong">{{ documents_formatted_amount }}</p>
-				</div>
+	<div class="actions-wrapper border rounded">
+		<div class="flex flex-wrap justify-center align-center">
+			<div class="amount-recap">
+				<h4>{{ __("Bank Transactions") }}</h4>
+				<p class="strong">{{ transactions_formatted_amount }}</p>
 			</div>
-			<div class="flex flex-wrap justify-center align-center">
-				<a type="button"
-					:class='(is_reconciliation_disabled || btn_clicked) ? "btn btn-success disabled" : "btn btn-success"'
-					:disabled="is_reconciliation_disabled || btn_clicked" @click="reconcile_entries"><span>{{ btn_clicked ?
-						__("In progress...") : __("Reconcile", null, "Bank Transaction") }}</span><i v-show="!btn_clicked"
-						class='uil uil-check'></i></a>
+			<div class="amount-recap">
+				<h4>{{ __("Documents") }}</h4>
+				<p class="strong">{{ documents_formatted_amount }}</p>
 			</div>
+		</div>
+		<div class="flex flex-wrap justify-center align-center">
+			<button
+				type="submit"
+				:class='(is_reconciliation_disabled || btn_clicked) ? "btn btn-success disabled" : "btn btn-success"'
+				@click="reconcile_entries"
+			>
+				<span>{{ btn_clicked ? __("In progress...") : __("Reconcile", null, "Bank Transaction") }}</span>
+				<i v-show="!btn_clicked" class='uil uil-check'></i>
+			</button>
 		</div>
 	</div>
 </template>
@@ -73,6 +74,9 @@ const documents_formatted_amount = computed(() => {
 })
 
 function reconcile_entries() {
+	if (is_reconciliation_disabled.value || btn_clicked.value) {
+		return;
+	}
 	btn_clicked.value = true;
 	if ((props.selected_transactions.length == 1 && props.selected_documents.length >= 1)
 		|| (props.selected_transactions.length >= 1 && props.selected_documents.length == 1)) {
@@ -118,5 +122,11 @@ function call_reconciliation() {
 .actions-wrapper {
 	padding: 15px;
 	width: 50%;
+	margin: 0 auto;
+
+	background-color: var(--fg-color);
+	// position: sticky;
+	// top: var(--navbar-height);
+	// z-index: 99;
 }
 </style>

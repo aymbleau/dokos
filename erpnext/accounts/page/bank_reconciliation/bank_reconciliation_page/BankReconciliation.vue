@@ -109,12 +109,41 @@ function reset_list() {
 }
 </script>
 
-<style lang='scss' scoped>
+<style lang="scss">
 .reconciliation-dashboard {
 	margin-top: 30px;
 }
 
 .reconciliation-btn {
 	margin: 20px 0;
+}
+
+.reconciliation-dashboard {
+	.tabulator-col-content:has(.tabulator-header-filter) {
+		padding: 1px !important;
+	}
+	.tabulator-header-filter {
+		input {
+			appearance: none;
+			border-radius: 99px;
+			border: 1px solid var(--border-color);
+			font-weight: var(--weight-bold);
+			padding: 1px 8px !important;
+			text-align: initial;
+		}
+		&:not(:focus-within,:hover)::after {
+			display: block;
+			background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500"><g transform="translate(-4 -560)"><path d="M233 615A154 154 0 0 0 79 769a154 154 0 0 0 154 154 154 154 0 0 0 154-154 154 154 0 0 0-154-154Zm0 27a130 127 0 0 1 130 127 130 127 0 0 1-130 127 130 127 0 0 1-130-127 130 127 0 0 1 130-127Z"/><rect width="173" height="36.2" x="795" y="320" rx="33.2" ry="18.1" transform="rotate(49) skewX(12)"/></g></svg>');
+			background-repeat: no-repeat;
+			background-position: right center;
+			width: 1em;
+			position: absolute;
+			content: "";
+			top: 0;
+			bottom: 0;
+			right: 6px;
+			pointer-events: none;
+		}
+	}
 }
 </style>
