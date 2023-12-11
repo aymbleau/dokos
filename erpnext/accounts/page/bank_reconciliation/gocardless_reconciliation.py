@@ -14,7 +14,7 @@ def reconcile_gocardless_payouts(bank_transactions):
 	gocardless_transactions = [
 		transaction
 		for transaction in bank_transactions
-		if "gocardless" in transaction.get("description").lower()
+		if "gocardless" in (transaction.get("description") or "").lower()
 	]
 	if not gocardless_transactions:
 		return

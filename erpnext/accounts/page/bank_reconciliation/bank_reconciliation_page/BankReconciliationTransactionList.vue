@@ -7,9 +7,17 @@
 			<div>
 				<div class="btn-group" role="group" aria-label="...">
 					<button
-						v-for="(filter, i) in [{ value: 'All', label: __('All') }, { value: 'Unreconciled', label: __('Unreconciled') }, { value: 'Reconciled', label: __('Reconciled') }]"
-						:key="i" type="button" class="btn btn-default" :class="list_filter == filter.value ? 'active' : ''"
-						@click="change_filter(filter)">
+						v-for="(filter, i) in [
+							{ value: 'All', label: __('All') },
+							{ value: 'Unreconciled', label: __('Unreconciled') },
+							{ value: 'Reconciled', label: __('Reconciled') },
+						]"
+						:key="i"
+						type="button"
+						class="btn"
+						:class="list_filter == filter.value ? 'btn-secondary-dark' : 'btn-default'"
+						@click="change_filter(filter)"
+					>
 						{{ filter.label }}
 					</button>
 				</div>
@@ -20,8 +28,9 @@
 		</div>
 		<div class="text-center document-options">
 			<div class="btn-group" role="group" aria-label="Bank Transactions Options">
-				<button type="button" class="btn btn-default" @click="auto_reconciliation">{{ __("Automatic reconciliation")
-				}}</button>
+				<button type="button" class="btn btn-default" @click="auto_reconciliation">
+					{{ __("Automatic reconciliation") }}
+				</button>
 			</div>
 		</div>
 	</div>
@@ -80,7 +89,7 @@ function get_transaction_list() {
 			const mapped_transactions = r.map(transaction => ({
 				...transaction,
 				amount: transaction.unallocated_amount,
-				link: `/app/Form/Bank Transaction/${transaction.name}`
+				link: frappe.utils.get_form_link("Bank Transaction", transaction.name)
 			}))
 
 			tableData.value = mapped_transactions;
@@ -110,12 +119,20 @@ function onSelectedRowsChange() {
 
 const columns = [
 	{
-		formatter: "rowSelection", titleFormatter: "rowSelection", titleFormatterParams: {
+		formatter: "rowSelection",
+		titleFormatter: "rowSelection",
+		cssClass: "text-center",
+		titleFormatterParams: {
 			rowRange: "active"
-		}, hozAlign: "center", headerSort: false
+		},
+		hozAlign: "center",
+		headerSort: false,
 	},
 	{
-		title: __("Date"), field: "date", formatter: function (cell, formatterParams, onRendered) {
+		widthGrow: 2,
+		title: __("Date"),
+		field: "date",
+		formatter(cell, formatterParams, onRendered) {
 			const cellValue = cell.getValue();
 
 			if (!cellValue) {
@@ -125,9 +142,21 @@ const columns = [
 			return frappe.datetime.str_to_user(cellValue)
 		},
 	},
-	{ title: __("Description"), field: "description", width: "60px", formatter: "html", headerFilter:"input" },
 	{
-		title: __("Amount"), field: "amount", formatter: function (cell, formatterParams, onRendered) {
+		widthGrow: 6,
+		title: __("Description"),
+		field: "description",
+		formatter: "html",
+		headerFilter: "input",
+		headerSort: false,
+		headerFilterPlaceholder: __("Description"),
+		titleFormatter: () => "",
+	},
+	{
+		widthGrow: 2,
+		title: __("Amount"),
+		field: "amount",
+		formatter(cell, formatterParams, onRendered) {
 			const cellValue = cell.getValue();
 			const row = cell.getRow();
 			const cellRowData = row.getData();
@@ -140,7 +169,10 @@ const columns = [
 		},
 	},
 	{
-		title: __("Link"), field: 'link', formatter: function (cell, formatterParams, onRendered) {
+		title: __("Link"),
+		field: 'link',
+		headerSort: false,
+		formatter(cell, formatterParams, onRendered) {
 			const cellValue = cell.getValue();
 
 			if (!cellValue) {
@@ -153,7 +185,7 @@ const columns = [
 ]
 
 onMounted(() => {
-	tabulator.value = new Tabulator(transactionslist.value, {
+	const tabulatorInstance = new Tabulator(transactionslist.value, {
 		data: tableData.value,
 		columns: columns,
 		selectable: true,
@@ -162,6 +194,7 @@ onMounted(() => {
 		paginationSizeSelector: [10, 20, 50, 100, true],
 		placeholder: __("No data available for this period"),
 		locale: true,
+		layout: "fitColumns",
 		langs: {
 			"default": {
 				"pagination": {
@@ -187,7 +220,9 @@ onMounted(() => {
 		},
 	});
 
-	tabulator.value.on("rowSelectionChanged", function (data, rows, selected, deselected) {
+	tabulator.value = tabulatorInstance;
+
+	tabulatorInstance.on("rowSelectionChanged", function (data, rows, selected, deselected) {
 		onSelectedRowsChange()
 	});
 
