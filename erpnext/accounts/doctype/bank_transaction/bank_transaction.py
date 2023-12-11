@@ -61,12 +61,12 @@ class BankTransaction(StatusUpdater):
 
 	def validate(self):
 		# Keep for backward compatibility
-		if not (self.debit or self.credit) and (self.deposit or self.withdrawals):
+		if not (self.debit or self.credit) and (self.deposit or self.withdrawal):
 			self.credit = self.deposit
-			self.debit = self.withdrawals
+			self.debit = self.withdrawal
 		else:
 			self.deposit = self.credit
-			self.withdrawals = self.debit
+			self.withdrawal = self.debit
 
 		self.validate_duplicate_references()
 
@@ -81,7 +81,7 @@ class BankTransaction(StatusUpdater):
 			if reference in pe:
 				frappe.throw(
 					_("{0} {1} is allocated twice in this Bank Transaction").format(
-						row.payment_document, row.payment_entry
+						_(row.payment_document), row.payment_entry
 					)
 				)
 			pe.append(reference)
