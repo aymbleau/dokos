@@ -12,9 +12,19 @@ frappe.ui.form.on('Bank Account', {
 				}
 			};
 		});
+
 		frm.set_query("party_type", function() {
 			return {
 				query: "erpnext.setup.doctype.party_type.party_type.get_party_type",
+			};
+		});
+
+		frm.set_query("linked_account", function() {
+			return {
+				filters: {
+					'bank': frm.doc.bank,
+					'disabled': 0,
+				}
 			};
 		});
 	},

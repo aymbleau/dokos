@@ -66,7 +66,6 @@ erpnext.accounts.bankTransactionUpload = class bankTransactionUpload {
 
 		erpnext.bank_transaction.on('close_dialog', () => {
 			this.dialog.hide();
-			frappe.views.ListView.trigger_list_update({doctype: 'Bank Transaction'});
 		})
 	}
 

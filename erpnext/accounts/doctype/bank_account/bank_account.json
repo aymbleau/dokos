@@ -17,6 +17,8 @@
   "is_default",
   "is_company_account",
   "company",
+  "is_card",
+  "linked_account",
   "section_break_11",
   "party_type",
   "column_break_14",
@@ -218,6 +220,21 @@
    "fieldname": "disabled",
    "fieldtype": "Check",
    "label": "Disabled"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_card",
+   "fieldtype": "Check",
+   "label": "Is a debit/credit card"
+  },
+  {
+   "depends_on": "eval:doc.is_card",
+   "fieldname": "linked_account",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "label": "Linked Account",
+   "mandatory_depends_on": "eval:doc.is_card",
+   "options": "Bank Account"
   }
  ],
  "links": [
@@ -227,7 +244,7 @@
    "link_fieldname": "bank_account"
   }
  ],
- "modified": "2023-09-22 21:31:34.763977",
+ "modified": "2023-12-13 18:10:11.200837",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Account",
@@ -264,5 +281,6 @@
  "search_fields": "bank,account",
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }
