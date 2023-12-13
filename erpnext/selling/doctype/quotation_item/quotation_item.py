@@ -16,6 +16,8 @@ class QuotationItem(Document):
 		from frappe.types import DF
 
 		actual_qty: DF.Float
+		additional_costs_amount: DF.Currency
+		additional_costs_percentage: DF.Percent
 		additional_notes: DF.Text | None
 		against_blanket_order: DF.Check
 		amount: DF.Currency
