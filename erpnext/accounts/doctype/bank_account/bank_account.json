@@ -231,6 +231,7 @@
    "depends_on": "eval:doc.is_card",
    "fieldname": "linked_account",
    "fieldtype": "Link",
+   "ignore_user_permissions": 1,
    "label": "Linked Account",
    "mandatory_depends_on": "eval:doc.is_card",
    "options": "Bank Account"
@@ -243,7 +244,7 @@
    "link_fieldname": "bank_account"
   }
  ],
- "modified": "2023-12-13 17:11:35.859773",
+ "modified": "2023-12-13 18:10:11.200837",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Account",
