@@ -77,7 +77,7 @@ def get_item_group_defaults(item, company, tax_category=None):
 
 	# @dokos
 	if tax_category:
-		for d in item.taxes:
+		for d in item_group.taxes:
 			if d.company == company and d.tax_category == tax_category:
 				if d.income_account:
 					out["income_account"] = d.income_account
