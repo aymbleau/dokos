@@ -1182,7 +1182,7 @@ def check_stock_uom_with_bin(item, stock_uom):
 	frappe.db.sql("""update `tabBin` set stock_uom=%s where item_code=%s""", (stock_uom, item))
 
 
-def get_item_defaults(item_code, company):
+def get_item_defaults(item_code, company, tax_category=None):
 	item = frappe.get_cached_doc("Item", item_code)
 
 	out = item.as_dict()
@@ -1192,6 +1192,16 @@ def get_item_defaults(item_code, company):
 			row = copy.deepcopy(d.as_dict())
 			row.pop("name")
 			out.update(row)
+
+	# @dokos
+	if tax_category:
+		for d in item.taxes:
+			if d.company == company and d.tax_category == tax_category:
+				if d.income_account:
+					out["income_account"] = d.income_account
+				if d.expense_account:
+					out["expense_account"] = d.expense_account
+
 	return out
 
 

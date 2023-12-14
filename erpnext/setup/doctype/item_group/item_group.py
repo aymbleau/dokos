@@ -63,14 +63,25 @@ def get_child_item_groups(item_group_name):
 	return child_item_groups or {}
 
 
-def get_item_group_defaults(item, company):
+def get_item_group_defaults(item, company, tax_category=None):
 	item = frappe.get_cached_doc("Item", item)
 	item_group = frappe.get_cached_doc("Item Group", item.item_group)
+	out = frappe._dict()
 
 	for d in item_group.item_group_defaults or []:
 		if d.company == company:
 			row = copy.deepcopy(d.as_dict())
 			row.pop("name")
-			return row
+			out = row
+			break
 
-	return frappe._dict()
+	# @dokos
+	if tax_category:
+		for d in item.taxes:
+			if d.company == company and d.tax_category == tax_category:
+				if d.income_account:
+					out["income_account"] = d.income_account
+				if d.expense_account:
+					out["expense_account"] = d.expense_account
+
+	return out

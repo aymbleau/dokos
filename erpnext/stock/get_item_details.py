@@ -281,8 +281,10 @@ def get_basic_details(args, item, overwrite_warehouse=True):
 	if item.variant_of and not item.taxes:
 		item.update_template_tables()
 
-	item_defaults = get_item_defaults(item.name, args.company)
-	item_group_defaults = get_item_group_defaults(item.name, args.company)
+	item_defaults = get_item_defaults(item.name, args.company, args.get("tax_category"))  # @dokos
+	item_group_defaults = get_item_group_defaults(
+		item.name, args.company, args.get("tax_category")
+	)  # @dokos
 	brand_defaults = get_brand_defaults(item.name, args.company)
 
 	defaults = frappe._dict(
