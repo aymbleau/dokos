@@ -493,7 +493,9 @@ class SalesInvoice(SellingController):
 		pos = self.set_pos_fields(for_validate)
 
 		if not self.debit_to:
-			self.debit_to = get_party_account("Customer", self.customer, self.company)
+			self.debit_to = get_party_account(
+				"Customer", self.customer, self.company, tax_category=self.get("tax_category")
+			)  # @dokos
 			self.party_account_currency = frappe.db.get_value(
 				"Account", self.debit_to, "account_currency", cache=True
 			)
@@ -679,7 +681,9 @@ class SalesInvoice(SellingController):
 
 	def validate_debit_to_acc(self):
 		if not self.debit_to:
-			self.debit_to = get_party_account("Customer", self.customer, self.company)
+			self.debit_to = get_party_account(
+				"Customer", self.customer, self.company, tax_category=self.get("tax_category")
+			)  # @dokos
 			if not self.debit_to:
 				self.raise_missing_debit_credit_account_error("Customer", self.customer)
 
@@ -959,7 +963,11 @@ class SalesInvoice(SellingController):
 	def set_income_account_for_down_payments(self):
 		if self.is_down_payment_invoice:
 			debit_to = get_party_account(
-				"Customer", self.customer, self.company, self.is_down_payment_invoice
+				"Customer",
+				self.customer,
+				self.company,
+				self.is_down_payment_invoice,
+				tax_category=self.get("tax_category"),  # @dokos
 			)
 
 			if isinstance(debit_to, list):

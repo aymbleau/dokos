@@ -1,77 +1,98 @@
 {
-	"actions": [],
-	"allow_rename": 1,
-	"autoname": "field:title",
-	"creation": "2018-11-22 23:38:39.668804",
-	"doctype": "DocType",
-	"editable_grid": 1,
-	"engine": "InnoDB",
-	"field_order": [
-	 "title",
-	 "disabled"
-	],
-	"fields": [
-	 {
-	  "allow_in_quick_entry": 1,
-	  "fieldname": "title",
-	  "fieldtype": "Data",
-	  "in_list_view": 1,
-	  "label": "Title",
-	  "reqd": 1,
-	  "unique": 1
-	},
-	{
-	 "default": "0",
-	 "fieldname": "disabled",
-	 "fieldtype": "Check",
-	 "label": "Disabled"
-	 }
-	],
-	"index_web_pages_for_search": 1,
-	"links": [],
-	"modified": "2022-01-18 21:13:41.161017",
-	"modified_by": "Administrator",
-	"module": "Accounts",
-	"name": "Tax Category",
-	"naming_rule": "By fieldname",
-	"owner": "Administrator",
-	"permissions": [
-	 {
-	  "create": 1,
-	  "delete": 1,
-	  "email": 1,
-	  "export": 1,
-	  "print": 1,
-	  "read": 1,
-	  "report": 1,
-	  "role": "System Manager",
-	  "share": 1,
-	  "write": 1
-	 },
-	 {
-	  "create": 1,
-	  "delete": 1,
-	  "email": 1,
-	  "export": 1,
-	  "print": 1,
-	  "read": 1,
-	  "report": 1,
-	  "role": "Accounts Manager",
-	  "share": 1,
-	  "write": 1
-	 },
-	 {
-	  "email": 1,
-	  "export": 1,
-	  "print": 1,
-	  "read": 1,
-	  "report": 1,
-	  "role": "Accounts User",
-	  "share": 1
-	 }
-	],
-	"quick_entry": 1,
-	"sort_field": "modified",
-	"sort_order": "DESC",
-	"track_changes": 1
-   }
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:title",
+ "creation": "2018-11-22 23:38:39.668804",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "disabled",
+  "accounting_determination_section",
+  "receivable_accounts",
+  "payable_accounts"
+ ],
+ "fields": [
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "fieldname": "accounting_determination_section",
+   "fieldtype": "Section Break",
+   "label": "Accounting Determination"
+  },
+  {
+   "fieldname": "receivable_accounts",
+   "fieldtype": "Table",
+   "label": "Receivable Accounts",
+   "options": "Party Account"
+  },
+  {
+   "fieldname": "payable_accounts",
+   "fieldtype": "Table",
+   "label": "Payable Accounts",
+   "options": "Party Account"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2023-12-14 15:43:54.125203",
+ "modified_by": "Administrator",
+ "module": "Accounts",
+ "name": "Tax Category",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1
+  }
+ ],
+ "quick_entry": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

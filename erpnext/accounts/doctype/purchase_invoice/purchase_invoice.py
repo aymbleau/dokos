@@ -328,7 +328,9 @@ class PurchaseInvoice(BuyingController):
 
 	def set_missing_values(self, for_validate=False):
 		if not self.credit_to:
-			self.credit_to = get_party_account("Supplier", self.supplier, self.company)
+			self.credit_to = get_party_account(
+				"Supplier", self.supplier, self.company, tax_category=self.get("tax_category")
+			)  # @dokos
 			self.party_account_currency = frappe.get_cached_value(
 				"Account", self.credit_to, "account_currency"
 			)
@@ -347,7 +349,9 @@ class PurchaseInvoice(BuyingController):
 
 	def validate_credit_to_acc(self):
 		if not self.credit_to:
-			self.credit_to = get_party_account("Supplier", self.supplier, self.company)
+			self.credit_to = get_party_account(
+				"Supplier", self.supplier, self.company, tax_category=self.get("tax_category")
+			)  # @dokos
 			if not self.credit_to:
 				self.raise_missing_debit_credit_account_error("Supplier", self.supplier)
 
@@ -545,7 +549,11 @@ class PurchaseInvoice(BuyingController):
 				item.expense_account = asset_category_account
 			elif self.is_down_payment_invoice and item.is_down_payment_item:
 				credit_to = get_party_account(
-					"Supplier", self.supplier, self.company, self.is_down_payment_invoice
+					"Supplier",
+					self.supplier,
+					self.company,
+					self.is_down_payment_invoice,
+					tax_category=self.get("tax_category"),  # @dokos
 				)
 
 				if isinstance(credit_to, list):

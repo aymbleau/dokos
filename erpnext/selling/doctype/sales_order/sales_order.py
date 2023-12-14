@@ -972,7 +972,9 @@ def make_sales_invoice(source_name, target_doc=None, ignore_permissions=False):
 		if source.loyalty_points and source.order_type == "Shopping Cart":
 			target.redeem_loyalty_points = 1
 
-		target.debit_to = get_party_account("Customer", source.customer, source.company)
+		target.debit_to = get_party_account(
+			"Customer", source.customer, source.company, tax_category=source.get("tax_category")
+		)  # @dokos
 
 	def update_item(source, target, source_parent):
 		target.amount = flt(source.amount) - flt(source.billed_amt)

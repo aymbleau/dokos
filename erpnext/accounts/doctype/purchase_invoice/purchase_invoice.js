@@ -320,7 +320,8 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 				party_type: "Supplier",
 				account: this.frm.doc.credit_to,
 				price_list: this.frm.doc.buying_price_list,
-				fetch_payment_terms_template: cint(!this.frm.doc.ignore_default_payment_terms_template)
+				fetch_payment_terms_template: cint(!this.frm.doc.ignore_default_payment_terms_template),
+				tax_category: this.frm.doc.tax_category // @dokos
 			}, function() {
 				me.apply_pricing_rule();
 				me.frm.doc.apply_tds = me.frm.supplier_tds ? 1 : 0;
@@ -665,7 +666,8 @@ frappe.ui.form.on("Purchase Invoice", {
 				args: {
 					party_type: 'Supplier',
 					party: frm.doc.supplier,
-					company: frm.doc.company
+					company: frm.doc.company,
+					tax_category: frm.doc.tax_category
 				},
 				callback: (response) => {
 					if (response) frm.set_value("credit_to", response.message);

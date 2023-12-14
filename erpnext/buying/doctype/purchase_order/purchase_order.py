@@ -621,7 +621,9 @@ def get_mapped_purchase_invoice(source_name, target_doc=None, ignore_permissions
 			target.set_advances()
 
 		target.set_payment_schedule()
-		target.credit_to = get_party_account("Supplier", source.supplier, source.company)
+		target.credit_to = get_party_account(
+			"Supplier", source.supplier, source.company, tax_category=source.get("tax_category")
+		)  # @dokos
 
 	def update_item(obj, target, source_parent):
 		target.amount = flt(obj.amount) - flt(obj.billed_amt)
