@@ -32,6 +32,11 @@
   "lead_time_days",
   "column_break_18",
   "valid_upto",
+  "additional_costs_tab",
+  "additional_costs_percentage",
+  "column_break_tmpu",
+  "additional_costs_amount",
+  "note_tab",
   "section_break_24",
   "note",
   "reference"
@@ -181,11 +186,11 @@
   },
   {
    "default": "0",
+   "description": "Deprecated field. Will be removed in a future version.",
    "fieldname": "lead_time_days",
    "fieldtype": "Int",
-   "label": "Lead Time in days",
    "hidden": 1,
-   "description": "Deprecated field. Will be removed in a future version."
+   "label": "Lead Time in days"
   },
   {
    "fieldname": "column_break_18",
@@ -217,13 +222,38 @@
    "fieldtype": "Link",
    "label": "Batch No",
    "options": "Batch"
+  },
+  {
+   "fieldname": "note_tab",
+   "fieldtype": "Tab Break",
+   "label": "Note"
+  },
+  {
+   "depends_on": "eval:doc.buying",
+   "fieldname": "additional_costs_tab",
+   "fieldtype": "Tab Break",
+   "label": "Additional Costs"
+  },
+  {
+   "fieldname": "additional_costs_percentage",
+   "fieldtype": "Percent",
+   "label": "Additional Costs Percentage"
+  },
+  {
+   "fieldname": "column_break_tmpu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "additional_costs_amount",
+   "fieldtype": "Currency",
+   "label": "Additional Costs Amount"
   }
  ],
  "icon": "fa fa-flag",
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-12-08 16:03:01.935070",
+ "modified": "2023-12-12 11:57:18.562754",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Item Price",
@@ -259,7 +289,7 @@
  ],
  "quick_entry": 1,
  "sort_field": "modified",
- "sort_order": "DESC",
+ "sort_order": "ASC",
  "states": [],
  "title_field": "item_name",
  "track_changes": 1

@@ -913,6 +913,7 @@ def get_item_price(args, item_code, ignore_party=False):
 	query = (
 		frappe.qb.from_(ip)
 		.select(ip.name, ip.price_list_rate, ip.uom)
+		.select(ip.additional_costs_percentage, ip.additional_costs_amount)
 		.where(
 			(ip.item_code == item_code)
 			& (ip.price_list == args.get("price_list"))
@@ -941,7 +942,7 @@ def get_item_price(args, item_code, ignore_party=False):
 	return query.run()
 
 
-def get_price_list_rate_for(args, item_code):
+def get_price_list_rate_for(args, item_code, with_additional_costs=False):
 	"""
 	:param customer: link to Customer DocType
 	:param supplier: link to Supplier DocType
@@ -962,6 +963,7 @@ def get_price_list_rate_for(args, item_code):
 
 	item_price_data = 0
 	price_list_rate = get_item_price(item_price_args, item_code)
+
 	if price_list_rate:
 		desired_qty = args.get("qty")
 		if desired_qty and check_packing_list(price_list_rate[0][0], desired_qty, item_code):
@@ -985,11 +987,16 @@ def get_price_list_rate_for(args, item_code):
 
 	if item_price_data:
 		if item_price_data[0][2] == args.get("uom"):
-			return item_price_data[0][1]
+			price = item_price_data[0][1]
 		elif not args.get("price_list_uom_dependant"):
-			return flt(item_price_data[0][1] * flt(args.get("conversion_factor", 1)))
+			price = flt(item_price_data[0][1] * flt(args.get("conversion_factor", 1)))
 		else:
-			return item_price_data[0][1]
+			price = item_price_data[0][1]
+
+		if with_additional_costs and len(item_price_data[0]) > 4:
+			return price, item_price_data[0][3], item_price_data[0][4]
+
+		return price
 
 
 def check_packing_list(price_list_rate_name, desired_qty, item_code):
@@ -1449,15 +1456,23 @@ def get_supplier_cost(out):
 
 		price_list_args["price_list"] = buying_price_list
 
-	if not (
-		unit_cost_price := get_price_list_rate_for(price_list_args, price_list_args.get("item_code"))
-	):
+	unit_cost_price = get_price_list_rate_for(
+		price_list_args, price_list_args.get("item_code"), with_additional_costs=True
+	)
+
+	if not unit_cost_price:
 		price_list_args["supplier"] = None
-		unit_cost_price = get_price_list_rate_for(price_list_args, price_list_args.get("item_code"))
+		unit_cost_price = get_price_list_rate_for(
+			price_list_args, price_list_args.get("item_code"), with_additional_costs=True
+		)
 
 	if unit_cost_price:
 		out.update(
-			{"unit_cost_price": unit_cost_price, "cost_price": flt(unit_cost_price) * flt(out["qty"])}
+			{
+				"unit_cost_price": unit_cost_price[0],
+				"additional_costs_percentage": unit_cost_price[1],
+				"additional_costs_amount": unit_cost_price[2],
+			}
 		)
 
 	return out

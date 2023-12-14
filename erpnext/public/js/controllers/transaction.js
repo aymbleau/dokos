@@ -495,6 +495,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				item.pricing_rules = ''
 				return this.frm.call({
 					method: "erpnext.stock.get_item_details.get_item_details",
+					child: item,
 					args: {
 						doc: me.frm.doc,
 						args: {
@@ -544,19 +545,6 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 					callback: function(r) {
 						if(!r.exc) {
 							frappe.run_serially([
-								() => {
-									var child = locals[cdt][cdn];
-									var std_field_list = ["doctype"]
-										.concat(frappe.model.std_fields_list)
-										.concat(frappe.model.child_table_field_list);
-
-									for (var key in r.message) {
-										if (std_field_list.indexOf(key) === -1) {
-											if (key === "qty" && child[key]) continue;
-											child[key] = r.message[key];
-										}
-									}
-								},
 								() => {
 									var d = locals[cdt][cdn];
 									me.add_taxes_from_item_tax_template(d.item_tax_rate);
@@ -2003,10 +1991,9 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			const gross_profit_basis_field = gross_profit_calculation_rules[item.gross_profit_calculation_rule] || "valuation_rate";
 			const gross_profit_basis = item[gross_profit_basis_field];
 
-			if (gross_profit_basis) {
-				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
-				item.gross_profit = flt(((rate - gross_profit_basis) * item.stock_qty), precision("amount", item));
-			}
+			const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
+			const gross_profit = flt(((rate - gross_profit_basis) * item.stock_qty), precision("amount", item));
+			frappe.model.set_value(item.doctype, item.name, "gross_profit", gross_profit);
 		}
 	}
 
@@ -2016,7 +2003,10 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			if (item.gross_profit_percentage && item.gross_profit_calculation_rule) {
 				const gross_profit_basis_field = gross_profit_calculation_rules[item.gross_profit_calculation_rule]
 				const rate = item[gross_profit_basis_field] * (1 + (item.gross_profit_percentage / 100))
-				frappe.model.set_value(cdt, cdn, "rate", rate);
+
+				if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
+					frappe.model.set_value(cdt, cdn, "rate", flt(rate));
+				}
 			}
 		}
 	}
