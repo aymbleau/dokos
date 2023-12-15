@@ -279,16 +279,21 @@ erpnext.PointOfSale.ItemCart = class {
 	}
 
 	toggle_item_highlight(item) {
+		// @dokos
 		const $cart_item = $(item);
-		const item_is_highlighted = $cart_item.attr("style") == "background-color:var(--gray-50);";
-
+		const item_is_highlighted = !this.$numpad_section.is(":visible");
+		this.$cart_container.find(".cart-item-wrapper").css({
+			"background-color": "",
+			"box-shadow": "",
+		});
 		if (!item || item_is_highlighted) {
 			this.item_is_selected = false;
-			this.$cart_container.find('.cart-item-wrapper').css("background-color", "");
 		} else {
-			$cart_item.css("background-color", "var(--control-bg)");
 			this.item_is_selected = true;
-			this.$cart_container.find('.cart-item-wrapper').not(item).css("background-color", "");
+			$cart_item.css({
+				"background-color": "var(--alert-bg-info)",
+				"box-shadow": "inset 0px 0px 0px 2px var(--alert-text-info)",
+			});
 		}
 	}
 
@@ -803,6 +808,7 @@ erpnext.PointOfSale.ItemCart = class {
 		} else {
 			this.$totals_section.css('display', 'flex');
 			this.$numpad_section.css('display', 'none');
+			this.toggle_item_highlight();
 		}
 		this.reset_numpad();
 	}
