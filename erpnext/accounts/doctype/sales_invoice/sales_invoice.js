@@ -329,7 +329,8 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends e
 				account: this.frm.doc.debit_to,
 				price_list: this.frm.doc.selling_price_list,
 				pos_profile: pos_profile,
-				down_payment: this.frm.doc.is_down_payment_invoice
+				down_payment: this.frm.doc.is_down_payment_invoice,
+				tax_category: this.frm.doc.tax_category // @dokos
 			}, function() {
 				me.apply_pricing_rule();
 			});

@@ -452,7 +452,9 @@ class POSInvoice(SalesInvoice):
 		profile = self.set_pos_fields(for_validate)
 
 		if not self.debit_to:
-			self.debit_to = get_party_account("Customer", self.customer, self.company)
+			self.debit_to = get_party_account(
+				"Customer", self.customer, self.company, tax_category=self.get("tax_category")
+			)  # @dokos
 			self.party_account_currency = frappe.get_cached_value(
 				"Account", self.debit_to, "account_currency"
 			)
