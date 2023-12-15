@@ -621,7 +621,9 @@ def get_mapped_purchase_invoice(source_name, target_doc=None, ignore_permissions
 			target.set_advances()
 
 		target.set_payment_schedule()
-		target.credit_to = get_party_account("Supplier", source.supplier, source.company)
+		target.credit_to = get_party_account(
+			"Supplier", source.supplier, source.company, tax_category=source.get("tax_category")
+		)  # @dokos
 
 	def update_item(obj, target, source_parent):
 		target.amount = flt(obj.amount) - flt(obj.billed_amt)
@@ -630,8 +632,12 @@ def get_mapped_purchase_invoice(source_name, target_doc=None, ignore_permissions
 			target.amount / flt(obj.rate) if (flt(obj.rate) and flt(obj.billed_amt)) else flt(obj.qty)
 		)
 
-		item = get_item_defaults(target.item_code, source_parent.company)
-		item_group = get_item_group_defaults(target.item_code, source_parent.company)
+		item = get_item_defaults(
+			target.item_code, source_parent.company, source_parent.get("tax_category")
+		)  # @dokos
+		item_group = get_item_group_defaults(
+			target.item_code, source_parent.company, source_parent.get("tax_category")
+		)  # @dokos
 		target.cost_center = (
 			obj.cost_center
 			or frappe.db.get_value("Project", obj.project, "cost_center")

@@ -1016,7 +1016,9 @@ class AccountsController(TransactionBase):
 			order_field = "purchase_order"
 			order_doctype = "Purchase Order"
 
-		party_account = get_party_account(party_type, party=party, company=self.company)
+		party_account = get_party_account(
+			party_type, party=party, company=self.company, tax_category=self.get("tax_category")
+		)  # @dokos
 
 		order_list = list(set(d.get(order_field) for d in self.get("items") if d.get(order_field)))
 
@@ -1032,7 +1034,9 @@ class AccountsController(TransactionBase):
 		if self.doctype in ("Sales Invoice", "Purchase Invoice") and order_list:
 			party_type = "Customer" if self.doctype == "Sales Invoice" else "Supplier"
 			party = self.customer if self.doctype == "Sales Invoice" else self.supplier
-			party_account = (get_party_account(party_type, party, self.company),)
+			party_account = (
+				get_party_account(party_type, party, self.company, tax_category=self.get("tax_category")),
+			)  # @dokos
 			amount_field = (
 				"credit_in_account_currency"
 				if self.doctype == "Sales Invoice"
@@ -2278,8 +2282,12 @@ class AccountsController(TransactionBase):
 		secondary_party_type, secondary_party = self.get_party()
 		primary_party_type, primary_party = party_link.primary_role, party_link.primary_party
 
-		primary_account = get_party_account(primary_party_type, primary_party, self.company)
-		secondary_account = get_party_account(secondary_party_type, secondary_party, self.company)
+		primary_account = get_party_account(
+			primary_party_type, primary_party, self.company, tax_category=self.get("tax_category")
+		)  # @dokos
+		secondary_account = get_party_account(
+			secondary_party_type, secondary_party, self.company, tax_category=self.get("tax_category")
+		)  # @dokos
 
 		jv = frappe.new_doc("Journal Entry")
 		jv.voucher_type = "Journal Entry"

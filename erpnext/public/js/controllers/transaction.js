@@ -840,7 +840,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 						args: {
 							company: me.frm.doc.company,
 							party_type: party_type,
-							party: party
+							party: party,
+							tax_category: me.frm.doc.tax_category // @dokos
 						},
 						callback: function(r) {
 							if(!r.exc && r.message) {
@@ -1842,6 +1843,34 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		if(me.frm.updating_party_details) return;
 
 		frappe.run_serially([
+			() => {
+				// @dokos
+				if (in_list(["Sales Invoice", "Purchase Invoice"], me.frm.doc.doctype)) {
+					if(me.frm.doc.doctype=="Sales Invoice") {
+						var party_type = "Customer";
+						var party_account_field = 'debit_to';
+					} else {
+						var party_type = "Supplier";
+						var party_account_field = 'credit_to';
+					}
+					const party = me.frm.doc[frappe.model.scrub(party_type)];
+					if(party && me.frm.doc.company) {
+						frappe.call({
+							method: "erpnext.accounts.party.get_party_account",
+							args: {
+								company: me.frm.doc.company,
+								party_type: party_type,
+								party: party,
+								tax_category: me.frm.doc.tax_category,
+							}
+						}).then(r => {
+							if(!r.exc && r.message) {
+								me.frm.set_value(party_account_field, r.message);
+							}
+						})
+					};
+				}
+			},
 			() => this.update_item_tax_map(),
 			() => erpnext.utils.set_taxes(this.frm, "tax_category"),
 		]);

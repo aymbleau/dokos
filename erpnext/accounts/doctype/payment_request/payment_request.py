@@ -362,7 +362,9 @@ class PaymentRequest(Document):
 		if self.reference_doctype == "Sales Invoice":
 			party_account = ref_doc.debit_to
 		else:
-			party_account = get_party_account("Customer", ref_doc.get("customer"), ref_doc.company)
+			party_account = get_party_account(
+				"Customer", ref_doc.get("customer"), ref_doc.company, tax_category=ref_doc.get("tax_category")
+			)  # @dokos
 
 		party_account_currency = ref_doc.get("party_account_currency") or get_account_currency(
 			party_account
