@@ -82,7 +82,8 @@ class PaymentRequest(Document):
 	# end: auto-generated types
 
 	def before_insert(self):
-		if self.payment_request_type == "Inward" and not self.payment_key:
+		self.payment_key = None
+		if self.payment_request_type == "Inward":
 			self.generate_payment_key()
 
 	def validate(self):
