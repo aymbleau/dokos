@@ -52,6 +52,7 @@ erpnext.PointOfSale.ItemSelector = class {
 	}
 
 	get_items({start = 0, page_length = 40, search_term=''}) {
+		if (this.page_length) { page_length = this.page_length; }
 		const doc = this.events.get_frm().doc;
 		const price_list = (doc && doc.selling_price_list) || this.price_list;
 		let { item_group, pos_profile } = this;
@@ -65,14 +66,28 @@ erpnext.PointOfSale.ItemSelector = class {
 		});
 	}
 
-
-	render_item_list(items) {
-		this.$items_container.html('');
+	render_item_list(items, append = false) {
+		if (!append) {
+			this.$items_container.html('');
+		}
 
 		items?.forEach(item => {
 			const item_html = this.get_item_html(item);
 			this.$items_container.append(item_html);
 		});
+
+		if (items?.length >= (this.page_length || 40)) {
+			// @dokos
+			const $load_more_btn = $('<button class="load-more-btn btn btn-primary-light btn-lg" style="grid-column: span 4;">');
+			$load_more_btn.text(__("Load More"));
+			this.$items_container.append($load_more_btn);
+			$load_more_btn.on("click", async () => {
+				$load_more_btn.remove();
+				const item_count = this.$items_container.find(".item-wrapper").length;
+				const res = await this.get_items({ start: item_count });
+				this.render_item_list(res?.message?.items, true);
+			});
+		}
 	}
 
 	get_item_html(item) {
