@@ -12,6 +12,7 @@
   "column_break_4",
   "auto_creation_of_contact",
   "opportunity_section",
+  "allow_prospect_creation",
   "close_opportunity_after_days",
   "column_break_9",
   "quotation_section",
@@ -73,25 +74,31 @@
    "fieldname": "quotation_section",
    "fieldtype": "Section Break",
    "label": "Quotation"
-},
-{
- "fieldname": "section_break_13",
- "fieldtype": "Section Break",
- "label": "Other Settings"
-},
-{
- "default": "0",
- "description": "All the Comments and Emails will be copied from one document to another newly created document(Lead -> Opportunity -> Quotation) throughout the CRM documents.",
- "fieldname": "carry_forward_communication_and_comments",
- "fieldtype": "Check",
- "label": "Carry Forward Communication and Comments"
+  },
+  {
+   "fieldname": "section_break_13",
+   "fieldtype": "Section Break",
+   "label": "Other Settings"
+  },
+  {
+   "default": "0",
+   "description": "All the Comments and Emails will be copied from one document to another newly created document(Lead -> Opportunity -> Quotation) throughout the CRM documents.",
+   "fieldname": "carry_forward_communication_and_comments",
+   "fieldtype": "Check",
+   "label": "Carry Forward Communication and Comments"
+  },
+  {
+   "default": "1",
+   "fieldname": "allow_prospect_creation",
+   "fieldtype": "Check",
+   "label": "Propose to create a prospect when creating an opportunity from a lead"
   }
  ],
  "icon": "fa fa-cog",
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2022-06-06 11:22:08.464253",
+ "modified": "2023-12-15 14:38:14.944780",
  "modified_by": "Administrator",
  "module": "CRM",
  "name": "CRM Settings",
@@ -105,26 +112,26 @@
    "role": "System Manager",
    "share": 1,
    "write": 1
-},
-{
- "create": 1,
- "delete": 1,
- "email": 1,
- "print": 1,
- "read": 1,
- "role": "Sales Manager",
- "share": 1,
- "write": 1
-},
-{
- "create": 1,
- "delete": 1,
- "email": 1,
- "print": 1,
- "read": 1,
- "role": "Sales Master Manager",
- "share": 1,
- "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Sales Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Sales Master Manager",
+   "share": 1,
+   "write": 1
   }
  ],
  "sort_field": "modified",
