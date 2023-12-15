@@ -424,7 +424,7 @@ erpnext.sales_common = {
 				const base_amount_field = base_amount_field_for_cost_price[item.gross_profit_calculation_rule]
 				const amount = flt(item[base_amount_field]) * flt(item.additional_costs_percentage) / 100.0
 
-				if (flt(item.additional_costs_percentage) != 0 && (flt(amount) != flt(item.additional_costs_amount))) {
+				if (flt(amount) != flt(item.additional_costs_amount)) {
 					frappe.model.set_value(cdt, cdn, "additional_costs_amount", amount);
 				}
 			}
