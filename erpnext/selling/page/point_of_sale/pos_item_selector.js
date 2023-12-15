@@ -147,6 +147,7 @@ erpnext.PointOfSale.ItemSelector = class {
 		this.$component.find('.item-group-field').html('');
 
 		this.search_field = frappe.ui.form.make_control({
+			only_input: true,
 			df: {
 				label: __('Search'),
 				fieldtype: 'Data',
@@ -156,12 +157,16 @@ erpnext.PointOfSale.ItemSelector = class {
 			render_input: true,
 		});
 		this.item_group_field = frappe.ui.form.make_control({
+			only_input: true,
+			no_icon: true,
 			df: {
 				label: __('Item Group'),
 				fieldtype: 'Link',
 				options: 'Item Group',
 				placeholder: __('Select item group'),
 				onchange: function() {
+					this.$input?.blur?.();
+					if (me.item_group === this.value) { return; }
 					me.item_group = this.value;
 					!me.item_group && (me.item_group = me.parent_item_group);
 					me.filter_items();
@@ -182,6 +187,7 @@ erpnext.PointOfSale.ItemSelector = class {
 		this.item_group_field.toggle_label(false);
 
 		this.attach_clear_btn();
+		this.bind_clear_group_on_focus();
 	}
 
 	attach_clear_btn() {
@@ -198,6 +204,13 @@ erpnext.PointOfSale.ItemSelector = class {
 		this.$clear_search_btn.on('click', 'a', () => {
 			this.set_search_value('');
 			this.search_field.set_focus();
+		});
+	}
+
+	bind_clear_group_on_focus() {
+		// @dokos
+		this.item_group_field.$wrapper.on("focusin", () => {
+			this.item_group_field.$input?.val?.("")?.trigger?.("input");
 		});
 	}
 
