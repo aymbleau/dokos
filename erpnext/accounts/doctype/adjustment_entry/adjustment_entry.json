@@ -12,6 +12,7 @@
   "naming_series",
   "entry_type",
   "status",
+  "error",
   "column_break_4",
   "posting_date",
   "company",
@@ -111,6 +112,7 @@
    "label": "Additional Information"
   },
   {
+   "depends_on": "eval:doc.docstatus==0",
    "fieldname": "get_documents",
    "fieldtype": "Button",
    "label": "Get documents"
@@ -167,17 +169,24 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Draft\nSubmitted\nReversed\nCancelled",
+   "options": "Draft\nSubmitted\nReversed\nCancelled\nError",
    "read_only": 1
+  },
+  {
+   "fieldname": "error",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "Error"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2022-03-15 09:39:41.487617",
+ "modified": "2023-12-15 13:51:26.563844",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Adjustment Entry",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
@@ -217,6 +226,7 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "title_field": "title",
  "track_changes": 1
 }
