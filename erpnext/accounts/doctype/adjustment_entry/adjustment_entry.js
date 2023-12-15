@@ -15,6 +15,10 @@ frappe.ui.form.on('Adjustment Entry', {
 				frappe.set_route("query-report", "General Ledger");
 			}, "fas fa-table");
 		}
+
+		if (frm.doc.error) {
+			frm.dashboard.set_headline(frm.doc.error, "red")
+		}
 	},
 	get_documents(frm) {
 		frappe.call({
