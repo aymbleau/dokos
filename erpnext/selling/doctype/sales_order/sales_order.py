@@ -871,7 +871,6 @@ def make_delivery_note(source_name, target_doc=None, kwargs=None):
 		item_group = get_item_group_defaults(
 			target.item_code,
 			source_parent.company,
-			source_parent.company,
 			source_parent.get("tax_category"),
 		)  # @dokos
 
