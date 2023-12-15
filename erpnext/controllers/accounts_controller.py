@@ -234,9 +234,6 @@ class AccountsController(TransactionBase):
 					if hasattr(item, field):
 						item.set(field, 0)
 
-	def before_cancel(self):
-		validate_einvoice_fields(self)
-
 	def _remove_references_in_unreconcile(self):
 		upe = frappe.qb.DocType("Unreconcile Payment Entries")
 		rows = (
