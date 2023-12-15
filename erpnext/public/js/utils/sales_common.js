@@ -422,9 +422,9 @@ erpnext.sales_common = {
 			additional_costs_percentage(doc, cdt, cdn) {
 				const item = frappe.get_doc(cdt, cdn)
 				const base_amount_field = base_amount_field_for_cost_price[item.gross_profit_calculation_rule]
-				const amount = item[base_amount_field] * item.additional_costs_percentage / 100.0
+				const amount = flt(item[base_amount_field]) * flt(item.additional_costs_percentage) / 100.0
 
-				if (flt(amount) != flt(item.additional_costs_amount)) {
+				if (flt(item.additional_costs_percentage) != 0 && (flt(amount) != flt(item.additional_costs_amount))) {
 					frappe.model.set_value(cdt, cdn, "additional_costs_amount", amount);
 				}
 			}
@@ -433,12 +433,15 @@ erpnext.sales_common = {
 				calculate_cost_price(doc, cdt, cdn)
 				const item = frappe.get_doc(cdt, cdn)
 				const base_amount_field = base_amount_field_for_cost_price[item.gross_profit_calculation_rule]
-				const percentage = item.additional_costs_amount / item[base_amount_field] * 100.0
+				let percentage = 0.0
+
+				if (item[base_amount_field]) {
+					percentage = item.additional_costs_amount / item[base_amount_field] * 100.0
+				}
 
 				if (flt(percentage) != flt(item.additional_costs_percentage)) {
 					frappe.model.set_value(cdt, cdn, "additional_costs_percentage", percentage);
 				}
-
 			}
 
 			valuation_rate(doc, cdt, cdn) {
