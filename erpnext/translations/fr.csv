@@ -11922,7 +11922,7 @@ This operation will not erase your existing accounting journals.,Cette opératio
 This operation will not erase your existing accounts. Dokos will try to append them to their corresponding parents in the tree.,Cette opération n'écrasera pas vos comptes existants. Dokos essaiera de les associer avec les groupes correspondant dans l'arbre.,
 This option can be checked to edit the 'Posting Date' and 'Posting Time' fields.,Cette option peut être cochée pour modifier les champs 'Date de comptabilisation' et 'Heure de comptabilisation'.,
 This order contains some recurring items and is linked to subscription {0},Cette commande contient des articles récurrents et est liée à l'abonnement {0},
-This order contains some recurring items.<br> A subscription will be automatically generated on submission.,Cette commande contient des articles récurrents.<br> Un abonnement sera automatiquement généré à la validation.,
+This order contains some recurring items.<br> A subscription will be automatically generated on submission if a recurring period is set.,Cette commande contient des articles récurrents.<br> Un abonnement sera automatiquement généré à la validation si une période de récurrence est définie.,
 This payment has already been done.<br>Please contact us if you have any question.,Ce paiement a déjà été fait.<br>Veuillez nous contacter si vous avez des questions.,
 This payment has not been paid out yet,Ce paiement n'a pas été encore été versé,
 "This payment request is linked to subscription <a href=""/desk#Form/Subscription/{0}"">{0}</a>","Cette demande de paiement est liée à l'abonnement <a href=""/desk#Form/Subscription/{0}"">{0}</a>",

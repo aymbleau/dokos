@@ -434,7 +434,7 @@ frappe.ui.form.on("Sales Order", {
 			if (frm.doc.docstatus == 0) {
 				frm.dashboard.clear_headline()
 				frm.dashboard.set_headline_alert(
-					__("This order contains some recurring items.<br> A subscription will be automatically generated on submission."),
+					__("This order contains some recurring items.<br> A subscription will be automatically generated on submission if a recurring period is set."),
 					"orange"
 				)
 			} else if (frm.doc.subscription) {
