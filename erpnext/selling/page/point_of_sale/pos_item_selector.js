@@ -69,7 +69,7 @@ erpnext.PointOfSale.ItemSelector = class {
 	render_item_list(items) {
 		this.$items_container.html('');
 
-		items.forEach(item => {
+		items?.forEach(item => {
 			const item_html = this.get_item_html(item);
 			this.$items_container.append(item_html);
 		});
