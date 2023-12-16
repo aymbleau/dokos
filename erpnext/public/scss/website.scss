@@ -52,10 +52,6 @@
 	border-bottom: 1px solid var(--border-color);
 	position: relative;
 
-	&:only-child, &:last-child {
-		border: 0;
-	}
-
 	a.transaction-item-link {
 		position: absolute;
 		top: 0;
