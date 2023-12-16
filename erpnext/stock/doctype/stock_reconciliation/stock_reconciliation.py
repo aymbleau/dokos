@@ -418,7 +418,7 @@ class StockReconciliation(StockController):
 			if len(data) == 1:
 				msg = _(
 					"{0} units are reserved for Item {1} in Warehouse {2}, please un-reserve the same to {3} the Stock Reconciliation."
-				).format(bold(data[0][2]), bold(data[0][0]), bold(data[0][1]), self._action)
+				).format(bold(data[0][2]), bold(data[0][0]), bold(data[0][1]), _(self._action))
 			else:
 				items_html = ""
 				for d in data:
@@ -428,7 +428,7 @@ class StockReconciliation(StockController):
 
 				msg = _(
 					"The stock has been reserved for the following Items and Warehouses, un-reserve the same to {0} the Stock Reconciliation: <br /><br /> {1}"
-				).format(self._action, items_html)
+				).format(_(self._action), items_html)
 
 			frappe.throw(
 				msg,
