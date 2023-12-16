@@ -32,6 +32,10 @@ def boot_session(bootinfo):
 			frappe.db.get_single_value("CRM Settings", "default_valid_till")
 		)
 
+		bootinfo.sysdefaults.allow_prospect_creation = cint(
+			frappe.db.get_single_value("CRM Settings", "allow_prospect_creation")
+		)
+
 		bootinfo.sysdefaults.allow_sales_order_creation_for_expired_quotation = cint(
 			frappe.db.get_single_value(
 				"Selling Settings", "allow_sales_order_creation_for_expired_quotation"
@@ -74,3 +78,11 @@ def update_page_info(bootinfo):
 			"Sales Person Tree": {"title": _("Sales Person Tree"), "route": "Tree/Sales Person"},
 		}
 	)
+
+
+def bootinfo(bootinfo):
+	if bootinfo.get("user") and bootinfo["user"].get("name"):
+		bootinfo["user"]["employee"] = ""
+		employee = frappe.db.get_value("Employee", {"user_id": bootinfo["user"]["name"]}, "name")
+		if employee:
+			bootinfo["user"]["employee"] = employee

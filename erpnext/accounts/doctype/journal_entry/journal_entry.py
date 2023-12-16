@@ -177,6 +177,8 @@ class JournalEntry(AccountsController):
 			"Repost Accounting Ledger Items",
 			"Sepa Direct Debit Details",
 			"Archived Document",
+			"Unreconcile Payment",
+			"Unreconcile Payment Entries",
 		)
 		self.make_gl_entries(1)
 		self.update_advance_paid()

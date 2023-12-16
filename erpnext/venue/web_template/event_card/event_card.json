@@ -1,0 +1,28 @@
+{
+ "creation": "2023-12-07 17:29:26.161880",
+ "docstatus": 0,
+ "doctype": "Web Template",
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 0
+  },
+  {
+   "default": "16",
+   "fieldname": "limit",
+   "fieldtype": "Int",
+   "label": "Limit",
+   "reqd": 0
+  }
+ ],
+ "modified": "2023-12-07 17:29:26.161880",
+ "modified_by": "Administrator",
+ "module": "Venue",
+ "name": "Event Card",
+ "owner": "Administrator",
+ "standard": 1,
+ "template": "",
+ "type": "Section"
+}

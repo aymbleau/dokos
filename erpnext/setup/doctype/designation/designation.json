@@ -31,7 +31,7 @@
  "icon": "fa fa-bookmark",
  "idx": 1,
  "links": [],
- "modified": "2023-02-10 01:53:41.319386",
+ "modified": "2023-12-08 16:03:01.935070",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Designation",
@@ -57,7 +57,7 @@
  "quick_entry": 1,
  "show_name_in_global_search": 1,
  "sort_field": "modified",
- "sort_order": "ASC",
+ "sort_order": "DESC",
  "states": [],
  "translated_doctype": 1
 }

@@ -35,7 +35,7 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 		super.onload();
 
 		// Ignore linked advances
-		this.frm.ignore_doctypes_on_cancel_all = ['Journal Entry', 'Payment Entry', 'Purchase Invoice', "Repost Payment Ledger", "Repost Accounting Ledger", "Archived Document"];
+		this.frm.ignore_doctypes_on_cancel_all = ['Journal Entry', 'Payment Entry', 'Purchase Invoice', "Repost Payment Ledger", "Repost Accounting Ledger", "Archived Document", "Unreconcile Payment", "Unreconcile Payment Entries"];
 
 		if(!this.frm.doc.__islocal) {
 			// show credit_to in print format
@@ -320,7 +320,8 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 				party_type: "Supplier",
 				account: this.frm.doc.credit_to,
 				price_list: this.frm.doc.buying_price_list,
-				fetch_payment_terms_template: cint(!this.frm.doc.ignore_default_payment_terms_template)
+				fetch_payment_terms_template: cint(!this.frm.doc.ignore_default_payment_terms_template),
+				tax_category: this.frm.doc.tax_category // @dokos
 			}, function() {
 				me.apply_pricing_rule();
 				me.frm.doc.apply_tds = me.frm.supplier_tds ? 1 : 0;
@@ -665,12 +666,56 @@ frappe.ui.form.on("Purchase Invoice", {
 				args: {
 					party_type: 'Supplier',
 					party: frm.doc.supplier,
-					company: frm.doc.company
+					company: frm.doc.company,
+					tax_category: frm.doc.tax_category
 				},
 				callback: (response) => {
 					if (response) frm.set_value("credit_to", response.message);
 				},
 			});
 		}
-	}
+	},
+
+	is_down_payment_invoice: function(frm) {
+		if (frm.doc.is_down_payment_invoice) {
+			const so = [...new Set(frm.doc.items.map(line => {
+				return line.purchase_order
+			}))]
+			frm.set_value("items", [])
+			so.map(value => {
+				const d = frm.add_child("items");
+				d.purchase_order = value;
+			})
+			frm.refresh_field("items");
+
+			frappe.db.get_list("Item", {filters: {is_down_payment_item: 1}})
+			.then(r => {
+				if (r.length == 1) {
+					frm.doc.items.forEach(line => {
+						frappe.model.set_value(line.doctype, line.name, "item_code", r[0].name)
+					})
+				}
+			})
+		}
+	},
 })
+
+
+frappe.ui.form.on('Purchase Invoice Item', {
+	is_down_payment_item: function(frm, cdt, cdn) {
+		calculate_down_payment(locals[cdt][cdn])
+	},
+	down_payment_rate: function(frm, cdt, cdn) {
+		calculate_down_payment(locals[cdt][cdn])
+	},
+})
+
+const calculate_down_payment = line => {
+	if (line.purchase_order && line.is_down_payment_item) {
+		frappe.db.get_value("Purchase Order", line.purchase_order, ["base_total", "total"], r => {
+			frappe.model.set_value(line.doctype, line.name, "price_list_rate", flt(line.down_payment_rate) / 100.0 * flt(r.total))
+			frappe.model.set_value(line.doctype, line.name, "base_rate", flt(line.down_payment_rate) / 100.0 * flt(r.base_total))
+			frappe.model.set_value(line.doctype, line.name, "rate", flt(line.down_payment_rate) / 100.0 * flt(r.total))
+		})
+	}
+}

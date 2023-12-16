@@ -810,10 +810,10 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [
-    {
-    "group": "Integration Request",
-    "link_doctype": "Integration Request",
-    "link_fieldname": "reference_docname"
+  {
+   "group": "Integration Request",
+   "link_doctype": "Integration Request",
+   "link_fieldname": "reference_docname"
   },
   {
    "is_child_table": 1,
@@ -823,7 +823,7 @@
    "table_fieldname": "payment_entries"
   }
  ],
- "modified": "2023-11-23 12:07:20.887885",
+ "modified": "2023-12-01 12:39:56.533991",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Entry",

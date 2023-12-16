@@ -82,7 +82,8 @@ class PaymentRequest(Document):
 	# end: auto-generated types
 
 	def before_insert(self):
-		if self.payment_request_type == "Inward" and not self.payment_key:
+		self.payment_key = None
+		if self.payment_request_type == "Inward":
 			self.generate_payment_key()
 
 	def validate(self):
@@ -238,10 +239,18 @@ class PaymentRequest(Document):
 	def set_customer(self):
 		if customer := self.get_customer():
 			self.customer = customer
+			self.set_mode_of_payment("Customer", self.customer)
 
 	def set_supplier(self):
 		if supplier := self.get_supplier():
 			self.supplier = supplier
+			self.set_mode_of_payment("Supplier", self.supplier)
+
+	def set_mode_of_payment(self, party_type, party):
+		if not self.mode_of_payment and (
+			mop := frappe.db.get_value(party_type, party, "mode_of_payment")
+		):
+			self.mode_of_payment = mop
 
 	def get_customer(self):
 		if frappe.db.has_column(self.reference_doctype, "customer"):
@@ -354,7 +363,9 @@ class PaymentRequest(Document):
 		if self.reference_doctype == "Sales Invoice":
 			party_account = ref_doc.debit_to
 		else:
-			party_account = get_party_account("Customer", ref_doc.get("customer"), ref_doc.company)
+			party_account = get_party_account(
+				"Customer", ref_doc.get("customer"), ref_doc.company, tax_category=ref_doc.get("tax_category")
+			)  # @dokos
 
 		party_account_currency = ref_doc.get("party_account_currency") or get_account_currency(
 			party_account
@@ -655,6 +666,7 @@ def make_payment_request(*args, **kwargs):
 				"print_format": args.print_format,
 				"subscription": args.subscription,
 				"payment_request_type": "Outward" if ref_doc.doctype == "Purchase Invoice" else "Inward",
+				"mode_of_payment": args.get("mode_of_payment"),
 			}
 		)
 
@@ -672,7 +684,9 @@ def make_payment_request(*args, **kwargs):
 		if args.order_type == "Shopping Cart" or args.mute_email:
 			pr.flags.mute_email = True
 
-		if args.get("payment_gateway") or args.order_type == "Shopping Cart":
+		if (
+			args.get("payment_gateway") or args.get("mode_of_payment") or args.order_type == "Shopping Cart"
+		):
 			gateway_account = get_gateway_details(args) or frappe._dict()
 			pr.update(
 				{
@@ -758,6 +772,14 @@ def get_gateway_details(args):  # nosemgrep
 
 	if args.get("payment_gateway"):
 		filters.update({"payment_gateway": args.get("payment_gateway")})
+		return get_payment_gateway_account(filters)
+
+	if args.get("mode_of_payment") and (
+		payment_gateway := frappe.db.get_value(
+			"Mode of Payment", args.get("mode_of_payment"), "payment_gateway"
+		)
+	):
+		filters.update({"payment_gateway": payment_gateway})
 		return get_payment_gateway_account(filters)
 
 	if args.order_type == "Shopping Cart":

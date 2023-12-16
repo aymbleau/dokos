@@ -12,6 +12,7 @@ from frappe.utils import add_days, date_diff, flt, format_date, getdate, month_d
 from erpnext.accounts.general_ledger import (
 	check_freezing_date,
 	get_accounting_journal,
+	get_accounting_number,
 	make_entry,
 	make_reverse_gl_entries,
 	validate_accounting_period,
@@ -24,6 +25,36 @@ ACCOUNTTYPE = {"Purchase Invoice": "expense_account", "Sales Invoice": "income_a
 
 
 class AdjustmentEntry(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.accounts.doctype.adjustment_entry_detail.adjustment_entry_detail import (
+			AdjustmentEntryDetail,
+		)
+
+		accounting_journal: DF.Link | None
+		adjustment_account: DF.Link
+		amended_from: DF.Link | None
+		auto_repeat: DF.Link | None
+		company: DF.Link
+		details: DF.Table[AdjustmentEntryDetail]
+		entry_type: DF.Literal["Deferred charges", "Deferred income"]
+		error: DF.SmallText | None
+		naming_series: DF.Literal["ACC-ADJ-.YYYY.-"]
+		posting_date: DF.Date
+		reversal_date: DF.Date
+		status: DF.Literal["Draft", "Submitted", "Reversed", "Cancelled", "Error"]
+		title: DF.Data | None
+		total_credit: DF.Currency
+		total_debit: DF.Currency
+		total_posting_amount: DF.Currency
+	# end: auto-generated types
+
 	def on_submit(self):
 		self._make_gl_entries()
 		self.set_status()
@@ -54,6 +85,17 @@ class AdjustmentEntry(Document):
 		if gl_entries:
 			validate_accounting_period(gl_entries)
 			check_freezing_date(gl_entries[0]["posting_date"], False)
+			new_fiscal_year = get_fiscal_years(date, company=self.company)
+
+			if not new_fiscal_year:
+				self.db_set("status", "Error")
+				error_msg = _("No fiscal year could be found to reverse this entry")
+				self.db_set("error", error_msg)
+				frappe.throw(error_msg)
+
+			self.db_set("error", "")
+			fiscal_year = new_fiscal_year[0][0]
+			accounting_number = get_accounting_number(gl_entries[0])
 
 			for entry in gl_entries:
 				name = entry["name"]
@@ -71,6 +113,8 @@ class AdjustmentEntry(Document):
 				entry["debit_in_account_currency"] = credit_in_account_currency
 				entry["credit_in_account_currency"] = debit_in_account_currency
 				entry["against"] = name
+				entry["accounting_entry_number"] = accounting_number
+				entry["fiscal_year"] = fiscal_year
 
 				if not entry.get("accounting_journal"):
 					get_accounting_journal(entry)

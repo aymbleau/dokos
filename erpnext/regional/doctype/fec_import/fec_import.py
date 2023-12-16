@@ -12,6 +12,8 @@ from frappe.model.document import Document
 from frappe.utils import cint, flt, get_year_start, getdate
 from frappe.utils.csvutils import read_csv_content
 
+FIELD_DELIMITERS = {"Semicolon": ";", "Comma": ",", "Tab": "\t", "Space": " "}
+
 
 class FECImport(Document):
 	# begin: auto-generated types
@@ -23,7 +25,10 @@ class FECImport(Document):
 		from frappe.types import DF
 
 		company: DF.Link | None
+		date_format: DF.Data | None
+		error: DF.SmallText | None
 		fec_file: DF.Attach | None
+		field_delimiter: DF.Literal["Tab", "Comma", "Semicolon", "Space"]
 		from_date: DF.Date | None
 		import_journal: DF.Link | None
 		import_settings: DF.Link | None
@@ -67,9 +72,9 @@ class FECImport(Document):
 			try:
 				if closing_date := file_name.split("FEC")[1]:
 					closing_date = closing_date.split(".txt")[0]
-					company_and_dates["to_date"] = datetime.datetime.strptime(closing_date, "%Y%m%d").strftime(
-						"%Y-%m-%d"
-					)
+					company_and_dates["to_date"] = datetime.datetime.strptime(
+						closing_date, self.date_format or "%Y%m%d"
+					).strftime("%Y-%m-%d")
 					company_and_dates["from_date"] = get_year_start(closing_date, as_str=True)
 
 				if siren := file_name.split("FEC")[0]:
@@ -87,13 +92,14 @@ class FECImport(Document):
 		if not self.import_settings:
 			frappe.throw(_("Please select an import settings document"))
 
+		self.db_set("error", "")
 		data = self.get_data()
 
 		try:
 			import_in_progress = FECImportDocumentCreator(settings=self, data=data)
 			import_in_progress.import_data()
 		except Exception:
-			print(frappe.get_traceback())
+			self.db_set("error", frappe.get_traceback())
 
 	def get_data(self):
 		fileid = frappe.db.get_value(
@@ -103,7 +109,7 @@ class FECImport(Document):
 
 		_file = frappe.get_doc("File", fileid)
 		fcontent = _file.get_content()
-		rows = read_csv_content(fcontent, delimiter="\t")
+		rows = read_csv_content(fcontent, delimiter=FIELD_DELIMITERS.get(self.field_delimiter) or "\t")
 
 		header = rows[0]
 		data = rows[1:]
@@ -399,7 +405,9 @@ class FECImportDocumentCreator:
 				doc = frappe.new_doc("FEC Import Document")
 				doc.fec_import = self.settings.name
 				doc.settings = self.settings.import_settings
-				doc.gl_entries_date = datetime.datetime.strptime(date, "%Y%m%d").strftime("%Y-%m-%d")
+				doc.gl_entries_date = datetime.datetime.strptime(
+					date, self.settings.date_format or "%Y%m%d"
+				).strftime("%Y-%m-%d")
 				doc.gl_entry_reference = piece
 
 				for line in self.grouped_data[date][piece]:
@@ -435,7 +443,9 @@ class FECImportDocumentCreator:
 				frappe.get_doc("FEC Import Document", d).run_method("process_document_in_background")
 
 	def is_within_date_range(self, line):
-		posting_date = datetime.datetime.strptime(line.EcritureDate, "%Y%m%d").strftime("%Y-%m-%d")
+		posting_date = datetime.datetime.strptime(
+			line.EcritureDate, self.settings.date_format or "%Y%m%d"
+		).strftime("%Y-%m-%d")
 
 		if self.settings.from_date and getdate(posting_date) < getdate(self.settings.from_date):
 			return False

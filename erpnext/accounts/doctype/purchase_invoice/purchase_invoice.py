@@ -133,6 +133,7 @@ class PurchaseInvoice(BuyingController):
 		in_words: DF.Data | None
 		incoterm: DF.Link | None
 		inter_company_invoice_reference: DF.Link | None
+		is_down_payment_invoice: DF.Check
 		is_internal_supplier: DF.Check
 		is_old_subcontracting_flow: DF.Check
 		is_opening: DF.Literal["No", "Yes"]
@@ -222,6 +223,7 @@ class PurchaseInvoice(BuyingController):
 		write_off_amount: DF.Currency
 		write_off_cost_center: DF.Link | None
 	# end: auto-generated types
+
 	def __init__(self, *args, **kwargs):
 		super(PurchaseInvoice, self).__init__(*args, **kwargs)
 		self.status_updater = [
@@ -288,6 +290,7 @@ class PurchaseInvoice(BuyingController):
 		self.validate_write_off_account()
 		self.validate_multiple_billing("Purchase Receipt", "pr_detail", "amount")
 		self.create_remarks()
+		self.validate_down_payment_advances()
 		self.set_status()
 		self.validate_purchase_receipt_if_update_stock()
 		validate_inter_company_party(
@@ -325,7 +328,9 @@ class PurchaseInvoice(BuyingController):
 
 	def set_missing_values(self, for_validate=False):
 		if not self.credit_to:
-			self.credit_to = get_party_account("Supplier", self.supplier, self.company)
+			self.credit_to = get_party_account(
+				"Supplier", self.supplier, self.company, tax_category=self.get("tax_category")
+			)  # @dokos
 			self.party_account_currency = frappe.get_cached_value(
 				"Account", self.credit_to, "account_currency"
 			)
@@ -344,7 +349,9 @@ class PurchaseInvoice(BuyingController):
 
 	def validate_credit_to_acc(self):
 		if not self.credit_to:
-			self.credit_to = get_party_account("Supplier", self.supplier, self.company)
+			self.credit_to = get_party_account(
+				"Supplier", self.supplier, self.company, tax_category=self.get("tax_category")
+			)  # @dokos
 			if not self.credit_to:
 				self.raise_missing_debit_credit_account_error("Supplier", self.supplier)
 
@@ -374,7 +381,7 @@ class PurchaseInvoice(BuyingController):
 		check_list = []
 
 		for d in self.get("items"):
-			if d.purchase_order and not d.purchase_order in check_list and not d.purchase_receipt:
+			if d.purchase_order and d.purchase_order not in check_list and not d.purchase_receipt:
 				check_list.append(d.purchase_order)
 				check_on_hold_or_closed_status("Purchase Order", d.purchase_order)
 
@@ -540,6 +547,21 @@ class PurchaseInvoice(BuyingController):
 						title=_("Missing Account"),
 					)
 				item.expense_account = asset_category_account
+			elif self.is_down_payment_invoice and item.is_down_payment_item:
+				credit_to = get_party_account(
+					"Supplier",
+					self.supplier,
+					self.company,
+					self.is_down_payment_invoice,
+					tax_category=self.get("tax_category"),  # @dokos
+				)
+
+				if isinstance(credit_to, list):
+					credit_to = credit_to[-1]
+
+				for d in self.get("items"):
+					d.expense_account = credit_to
+
 			elif not item.expense_account and for_validate:
 				throw(_("Expense account is mandatory for item {0}").format(item.item_code or item.item_name))
 
@@ -781,6 +803,8 @@ class PurchaseInvoice(BuyingController):
 
 		self.make_tax_gl_entries(gl_entries)
 		self.make_internal_transfer_gl_entries(gl_entries)
+
+		self.make_down_payment_final_invoice_entries(gl_entries)
 
 		gl_entries = make_regional_gl_entries(gl_entries, self)
 
@@ -1050,22 +1074,25 @@ class PurchaseInvoice(BuyingController):
 								)
 
 					if not self.is_internal_transfer():
-						gl_entries.append(
-							self.get_gl_dict(
-								{
-									"account": expense_account,
-									"against": self.supplier,
-									"debit": amount,
-									"cost_center": item.cost_center,
-									"project": item.project or self.project,
-									"remarks": item.get("remarks")
-									or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
-									"accounting_journal": self.accounting_journal,
-								},
-								account_currency,
-								item=item,
-							)
+						gl_dict = self.get_gl_dict(
+							{
+								"account": expense_account,
+								"against": self.supplier,
+								"debit": amount,
+								"cost_center": item.cost_center,
+								"project": item.project or self.project,
+								"remarks": item.get("remarks")
+								or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
+								"accounting_journal": self.accounting_journal,
+							},
+							account_currency,
+							item=item,
 						)
+
+						if item.get("is_down_payment_item"):
+							gl_dict.update({"party_type": "Supplier", "party": self.supplier})
+
+						gl_entries.append(gl_dict)
 
 						# check if the exchange rate has changed
 						if item.get("purchase_receipt"):
@@ -1490,6 +1517,8 @@ class PurchaseInvoice(BuyingController):
 			"Repost Payment Ledger Items",
 			"Repost Accounting Ledger",
 			"Repost Accounting Ledger Items",
+			"Unreconcile Payment",
+			"Unreconcile Payment Entries",
 			"Payment Ledger Entry",
 			"Archived Document",
 			"Tax Withheld Vouchers",
@@ -1900,7 +1929,5 @@ def make_purchase_receipt(source_name, target_doc=None):
 		},
 		target_doc,
 	)
-
-	doc.set_onload("ignore_price_list", True)
 
 	return doc

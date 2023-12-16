@@ -194,10 +194,17 @@ class FECImportDocument(Document):
 		return supplier.name
 
 	def parse_dates(self, row):
-		row.posting_date = parse_date(row.ecrituredate)
-		row.transaction_date = parse_date(row.piecedate)
-		row.validation_date = parse_date(row.validdate)
-		row.reconciliation_date = parse_date(row.datelet)
+		row.posting_date = self.parse_date(row.ecrituredate)
+		row.transaction_date = self.parse_date(row.piecedate)
+		row.validation_date = self.parse_date(row.validdate)
+		row.reconciliation_date = self.parse_date(row.datelet)
+
+	def parse_date(self, date):
+		if not date:
+			return
+
+		date_format = frappe.get_cached_value("FEC Import", self.fec_import, "date_format")
+		return datetime.datetime.strptime(date, date_format or "%Y%m%d").strftime("%Y-%m-%d")
 
 	@frappe.whitelist()
 	def create_linked_document(self):
@@ -516,13 +523,6 @@ class FECImportDocument(Document):
 	def check_account_is_not_a_group(self, account):
 		if frappe.db.get_value("Account", account, "is_group"):
 			frappe.db.set_value("Account", account, "is_group", 0)
-
-
-def parse_date(date):
-	if not date:
-		return
-
-	return datetime.datetime.strptime(date, "%Y%m%d").strftime("%Y-%m-%d")
 
 
 @frappe.whitelist()

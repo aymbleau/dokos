@@ -12,6 +12,8 @@
   "naming_series",
   "description",
   "fec_file",
+  "section_break_rdza",
+  "error",
   "section_break_3",
   "company",
   "column_break_lduy",
@@ -21,7 +23,11 @@
   "column_break_7",
   "to_date",
   "section_break_9",
-  "import_journal"
+  "import_journal",
+  "additional_settings_section",
+  "field_delimiter",
+  "column_break_lbqk",
+  "date_format"
  ],
  "fields": [
   {
@@ -98,6 +104,40 @@
    "fieldtype": "Link",
    "label": "Import Setttings",
    "options": "FEC Import Settings"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "additional_settings_section",
+   "fieldtype": "Section Break",
+   "label": "Additional Settings"
+  },
+  {
+   "default": "Tab",
+   "fieldname": "field_delimiter",
+   "fieldtype": "Select",
+   "label": "Field Delimiter",
+   "options": "Tab\nComma\nSemicolon\nSpace"
+  },
+  {
+   "fieldname": "column_break_lbqk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Leave empty for default format.<br>For available formats please read the <a href=\"https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes\" target=\"_blank\">Python documentation</a>",
+   "fieldname": "date_format",
+   "fieldtype": "Data",
+   "label": "Date Format"
+  },
+  {
+   "fieldname": "section_break_rdza",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.error",
+   "fieldname": "error",
+   "fieldtype": "Small Text",
+   "label": "Error",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
@@ -108,7 +148,7 @@
    "link_fieldname": "fec_import"
   }
  ],
- "modified": "2023-08-28 14:27:25.146981",
+ "modified": "2023-12-02 22:20:22.136460",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "FEC Import",

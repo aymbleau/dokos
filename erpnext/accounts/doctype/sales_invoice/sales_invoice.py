@@ -203,15 +203,6 @@ class SalesInvoice(SellingController):
 							)
 						)
 
-	def validate_down_payment_advances(self):
-		for advance in self.get("advances"):
-			if (
-				flt(advance.allocated_amount) <= flt(advance.advance_amount)
-				and advance.reference_type == "Payment Entry"
-				and cint(advance.is_down_payment)
-			):
-				advance.allocated_amount = advance.advance_amount
-
 	def validate_item_cost_centers(self):
 		for item in self.items:
 			cost_center_company = frappe.get_cached_value("Cost Center", item.cost_center, "company")
@@ -297,7 +288,7 @@ class SalesInvoice(SellingController):
 			self.update_billing_status_for_zero_amount_refdoc("Sales Order")
 			self.check_credit_limit()
 
-		if not cint(self.is_pos) == 1 and not self.is_return:
+		if cint(self.is_pos) != 1 and not self.is_return:
 			self.update_against_document_in_jv()
 
 		self.update_time_sheet(self.name)
@@ -502,7 +493,9 @@ class SalesInvoice(SellingController):
 		pos = self.set_pos_fields(for_validate)
 
 		if not self.debit_to:
-			self.debit_to = get_party_account("Customer", self.customer, self.company)
+			self.debit_to = get_party_account(
+				"Customer", self.customer, self.company, tax_category=self.get("tax_category")
+			)  # @dokos
 			self.party_account_currency = frappe.db.get_value(
 				"Account", self.debit_to, "account_currency", cache=True
 			)
@@ -688,7 +681,9 @@ class SalesInvoice(SellingController):
 
 	def validate_debit_to_acc(self):
 		if not self.debit_to:
-			self.debit_to = get_party_account("Customer", self.customer, self.company)
+			self.debit_to = get_party_account(
+				"Customer", self.customer, self.company, tax_category=self.get("tax_category")
+			)  # @dokos
 			if not self.debit_to:
 				self.raise_missing_debit_credit_account_error("Customer", self.customer)
 
@@ -968,7 +963,11 @@ class SalesInvoice(SellingController):
 	def set_income_account_for_down_payments(self):
 		if self.is_down_payment_invoice:
 			debit_to = get_party_account(
-				"Customer", self.customer, self.company, self.is_down_payment_invoice
+				"Customer",
+				self.customer,
+				self.company,
+				self.is_down_payment_invoice,
+				tax_category=self.get("tax_category"),  # @dokos
 			)
 
 			if isinstance(debit_to, list):
@@ -1093,77 +1092,6 @@ class SalesInvoice(SellingController):
 					item=self,
 				)
 			)
-
-	def make_down_payment_final_invoice_entries(self, gl_entries):
-		# In the case of a down payment with multiple payments, associated entries of
-		# the gl_entries list would be credited/debited multiple times if we didn't make
-		# sure that the pair of GL Entry was not already processed.
-		handled_down_payment_entries: set[str] = set()
-
-		for d in self.get("advances"):
-			if (
-				flt(d.allocated_amount) > 0 and d.reference_type == "Payment Entry" and cint(d.is_down_payment)
-			):
-				payment_entry = frappe.get_doc(d.reference_type, d.reference_name)
-				down_payment_entries = []
-				gl_entry = frappe.qb.DocType("GL Entry")
-				for ref in payment_entry.references:
-					down_payment_entries.extend(
-						(
-							frappe.qb.from_(gl_entry)
-							.select(
-								"name",
-								"account",
-								"against",
-								"debit",
-								"debit_in_account_currency",
-								"credit",
-								"credit_in_account_currency",
-							)
-							.where(gl_entry.voucher_type == ref.reference_doctype)
-							.where(gl_entry.voucher_no == ref.reference_name)
-							.where(gl_entry.is_cancelled == 0)
-							.for_update()
-						).run(as_dict=1)
-					)
-
-				down_payment_accounts = [
-					entry["against"] for entry in down_payment_entries if entry["account"] == self.debit_to
-				]
-				for down_payment_entry in down_payment_entries:
-					if down_payment_entry["account"] in down_payment_accounts and not [
-						x for x in gl_entries if x["account"] == down_payment_entry["account"]
-					]:
-						gl_entries.append(
-							self.get_gl_dict(
-								{
-									"account": down_payment_entry["account"],
-									"against": down_payment_entry["account"],
-									"party_type": "Customer",
-									"party": self.customer,
-									"accounting_journal": self.accounting_journal,
-								},
-								self.currency,
-							)
-						)
-
-				for down_payment_entry in down_payment_entries:
-					if down_payment_entry["name"] in handled_down_payment_entries:
-						# Skip this down payment entry if it has already been handled,
-						# possibly for a previous payment entry.
-						continue
-					handled_down_payment_entries.add(down_payment_entry["name"])
-
-					for gl_entry in gl_entries:
-						if gl_entry["account"] == down_payment_entry["account"]:
-							if gl_entry["account"] not in down_payment_accounts:
-								gl_entry["debit"] -= down_payment_entry["debit"]
-								gl_entry["debit_in_account_currency"] -= down_payment_entry["debit_in_account_currency"]
-								gl_entry["credit"] -= down_payment_entry["credit"]
-								gl_entry["credit_in_account_currency"] -= down_payment_entry["credit_in_account_currency"]
-							else:
-								gl_entry["debit"] += down_payment_entry["credit"]
-								gl_entry["debit_in_account_currency"] += down_payment_entry["credit_in_account_currency"]
 
 	def make_tax_gl_entries(self, gl_entries):
 		enable_discount_accounting = cint(
@@ -1900,9 +1828,9 @@ def validate_inter_company_party(doctype, party, company, inter_company_referenc
 	if inter_company_reference:
 		doc = frappe.get_doc(ref_doc, inter_company_reference)
 		ref_party = doc.supplier if doctype in ["Sales Invoice", "Sales Order"] else doc.customer
-		if not frappe.db.get_value(partytype, {"represents_company": doc.company}, "name") == party:
+		if frappe.db.get_value(partytype, {"represents_company": doc.company}, "name") != party:
 			frappe.throw(_("Invalid {0} for Inter Company Transaction.").format(_(partytype)))
-		if not frappe.get_cached_value(ref_partytype, ref_party, "represents_company") == company:
+		if frappe.get_cached_value(ref_partytype, ref_party, "represents_company") != company:
 			frappe.throw(_("Invalid Company for Inter Company Transaction."))
 
 	elif frappe.db.get_value(partytype, {"name": party, internal: 1}, "name") == party:
@@ -1912,7 +1840,7 @@ def validate_inter_company_party(doctype, party, company, inter_company_referenc
 			filters={"parenttype": partytype, "parent": party},
 		)
 		companies = [d.company for d in companies]
-		if not company in companies:
+		if company not in companies:
 			frappe.throw(
 				_("{0} not allowed to transact with {1}. Please change the Company.").format(
 					_(partytype), company
@@ -2035,7 +1963,6 @@ def make_delivery_note(source_name, target_doc=None):
 		set_missing_values,
 	)
 
-	doclist.set_onload("ignore_price_list", True)
 	return doclist
 
 

@@ -13,7 +13,11 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 		this.page = this.parent.page;
 
 		this.company = frappe.defaults.get_user_default("Company");
-		this.bank_account = frappe.boot.sysdefaults.default_bank_account_name;
+		const default_bank_account = frappe.boot.sysdefaults.default_bank_account_name
+		this.user_bank_account = frappe.defaults.get_user_default("Bank Account") || (
+			frappe.perm.has_perm(default_bank_account, 0, 'read') ? default_bank_account : ""
+		)
+		this.bank_account = this.user_bank_account;
 		this.date_range = [frappe.datetime.add_months(frappe.datetime.get_today(),-1), frappe.datetime.get_today()];
 		frappe.utils.make_event_emitter(erpnext.bank_reconciliation);
 		this.make();
@@ -46,7 +50,7 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 			label: __('Bank Account'),
 			fieldname: 'bank_account',
 			options: "Bank Account",
-			default: frappe.boot.sysdefaults.default_bank_account_name,
+			default: this.user_bank_account,
 			reqd: 1,
 			get_query: function() {
 				if(!me.company) {

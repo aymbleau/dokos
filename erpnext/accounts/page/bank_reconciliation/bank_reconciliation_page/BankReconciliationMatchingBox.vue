@@ -10,10 +10,11 @@
 						v-for="(dt, i) in Object.keys(matching_documents)"
 						:key="i"
 						type="button"
-						class="btn btn-default"
-						:class="document_type==dt ? 'active': ''"
-						@click="change_doctype(dt)">
-							{{ __(dt)}}
+						class="btn btn-xs px-2 py-1"
+						:class="document_type == dt ? 'btn-secondary-dark': 'btn-default'"
+						@click="change_doctype(dt)"
+					>
+						{{ __(dt)}}
 					</button>
 				</div>
 			</div>
@@ -64,7 +65,15 @@ const columns = [
 			return frappe.datetime.str_to_user(cellValue)
 		},
 	},
-	{ title: __('Party'), field: 'party', width: "20%" },
+	{
+		title: __('Party'),
+		field: 'party',
+		width: 200,
+		headerFilter: "input",
+		headerSort: false,
+		headerFilterPlaceholder: __("Party"),
+		titleFormatter: () => "",
+	},
 	{
 		title: __('Amount'), field: 'amount', width: "20%", formatter: function (cell, formatterParams, onRendered) {
 			const cellValue = cell.getValue();
@@ -78,10 +87,20 @@ const columns = [
 			return format_currency(cellValue, cellRowData.currency)
 		},
 	},
-	{ title: __('Reference'), field: 'reference_string', width: "30%" },
+	{
+		title: __('Reference'),
+		field: 'reference_string',
+		width: 300,
+		headerFilter: "input",
+		headerSort: false,
+		headerFilterPlaceholder: __("Reference"),
+		titleFormatter: () => "",
+	},
 	{ title: __('Reference Date'), field: 'reference_date' },
 	{
-		title: __("Link"), field: 'link', formatter: function (cell, formatterParams, onRendered) {
+		title: __("Link"),
+		field: 'link',
+		formatter: function (cell, formatterParams, onRendered) {
 			const cellValue = cell.getValue();
 
 			if (!cellValue) {
@@ -123,10 +142,11 @@ function get_linked_docs (match) {
 			match: match
 		}
 	).then((result) => {
-		const mapped_result = result.map(document => ({...document,
+		const mapped_result = result.map(document => ({
+			...document,
 			date: document.posting_date,
 			doctype: document_type.value,
-			link: `/app/Form/${document_type.value}/${document.name}`
+			link: frappe.utils.get_form_link(document_type.value, document.name),
 		}))
 
 		Object.assign(matching_documents, {[document_type.value]: mapped_result});

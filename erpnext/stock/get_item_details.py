@@ -32,6 +32,12 @@ purchase_doctypes = [
 	"Purchase Invoice",
 ]
 
+GROSS_PROFIT_CALCULATION_RULES = {
+	"Valuation Rate": "valuation_rate",
+	"Last Purchase Rate": "last_purchase_rate",
+	"Supplier Cost Price": "cost_price",
+}
+
 
 @frappe.whitelist()
 def get_item_details(args, doc=None, for_validate=False, overwrite_warehouse=True):
@@ -136,6 +142,8 @@ def get_item_details(args, doc=None, for_validate=False, overwrite_warehouse=Tru
 		out.bom = args.get("bom") or get_default_bom(args.item_code)
 
 	get_gross_profit(out)
+	get_supplier_cost(out)
+
 	if args.doctype == "Material Request":
 		out.rate = args.rate or out.price_list_rate
 		out.amount = flt(args.qty) * flt(out.rate)
@@ -273,8 +281,10 @@ def get_basic_details(args, item, overwrite_warehouse=True):
 	if item.variant_of and not item.taxes:
 		item.update_template_tables()
 
-	item_defaults = get_item_defaults(item.name, args.company)
-	item_group_defaults = get_item_group_defaults(item.name, args.company)
+	item_defaults = get_item_defaults(item.name, args.company, args.get("tax_category"))  # @dokos
+	item_group_defaults = get_item_group_defaults(
+		item.name, args.company, args.get("tax_category")
+	)  # @dokos
 	brand_defaults = get_brand_defaults(item.name, args.company)
 
 	defaults = frappe._dict(
@@ -359,7 +369,6 @@ def get_basic_details(args, item, overwrite_warehouse=True):
 			"net_amount": 0.0,
 			"discount_percentage": 0.0,
 			"discount_amount": flt(args.discount_amount) or 0.0,
-			"supplier": get_default_supplier(args, item_defaults, item_group_defaults, brand_defaults),
 			"update_stock": args.get("update_stock")
 			if args.get("doctype") in ["Sales Invoice", "Purchase Invoice"]
 			else 0,
@@ -368,7 +377,7 @@ def get_basic_details(args, item, overwrite_warehouse=True):
 			else 0,
 			"is_fixed_asset": item.is_fixed_asset,
 			"last_purchase_rate": item.last_purchase_rate
-			if args.get("doctype") in ["Purchase Order"]
+			if args.get("doctype") in ["Purchase Order", "Quotation"]
 			else 0,
 			"transaction_date": args.get("transaction_date"),
 			"against_blanket_order": args.get("against_blanket_order"),
@@ -378,8 +387,13 @@ def get_basic_details(args, item, overwrite_warehouse=True):
 			"grant_commission": item.get("grant_commission"),
 			"is_down_payment_item": item.get("is_down_payment_item"),
 			"down_payment_rate": item.get("down_payment_percentage"),
+			"gross_profit_calculation_rule": item.get("gross_profit_calculation_rule"),
 		}
 	)
+
+	default_supplier = get_default_supplier(args, item_defaults, item_group_defaults, brand_defaults)
+	if default_supplier:
+		out.supplier = default_supplier
 
 	if item.get("enable_deferred_revenue") or item.get("enable_deferred_expense"):
 		out.update(calculate_service_end_date(args, item))
@@ -570,8 +584,8 @@ def get_item_tax_template(args, item, out):
 			item_tax_template = _get_item_tax_template(args, item_group_doc.taxes, out)
 			item_group = item_group_doc.parent_item_group
 
-	if args.child_doctype and item_tax_template:
-		out.update(get_fetch_values(args.child_doctype, "item_tax_template", item_tax_template))
+	if args.get("child_doctype") and item_tax_template:
+		out.update(get_fetch_values(args.get("child_doctype"), "item_tax_template", item_tax_template))
 
 
 def _get_item_tax_template(args, taxes, out=None, for_validate=False):
@@ -899,6 +913,7 @@ def get_item_price(args, item_code, ignore_party=False):
 	query = (
 		frappe.qb.from_(ip)
 		.select(ip.name, ip.price_list_rate, ip.uom)
+		.select(ip.additional_costs_percentage, ip.additional_costs_amount)
 		.where(
 			(ip.item_code == item_code)
 			& (ip.price_list == args.get("price_list"))
@@ -927,7 +942,7 @@ def get_item_price(args, item_code, ignore_party=False):
 	return query.run()
 
 
-def get_price_list_rate_for(args, item_code):
+def get_price_list_rate_for(args, item_code, with_additional_costs=False):
 	"""
 	:param customer: link to Customer DocType
 	:param supplier: link to Supplier DocType
@@ -948,6 +963,7 @@ def get_price_list_rate_for(args, item_code):
 
 	item_price_data = 0
 	price_list_rate = get_item_price(item_price_args, item_code)
+
 	if price_list_rate:
 		desired_qty = args.get("qty")
 		if desired_qty and check_packing_list(price_list_rate[0][0], desired_qty, item_code):
@@ -971,11 +987,16 @@ def get_price_list_rate_for(args, item_code):
 
 	if item_price_data:
 		if item_price_data[0][2] == args.get("uom"):
-			return item_price_data[0][1]
+			price = item_price_data[0][1]
 		elif not args.get("price_list_uom_dependant"):
-			return flt(item_price_data[0][1] * flt(args.get("conversion_factor", 1)))
+			price = flt(item_price_data[0][1] * flt(args.get("conversion_factor", 1)))
 		else:
-			return item_price_data[0][1]
+			price = item_price_data[0][1]
+
+		if with_additional_costs and len(item_price_data[0]) > 4:
+			return price, item_price_data[0][3], item_price_data[0][4]
+
+		return price
 
 
 def check_packing_list(price_list_rate_name, desired_qty, item_code):
@@ -1359,8 +1380,12 @@ def get_valuation_rate(item_code, company, warehouse=None):
 
 
 def get_gross_profit(out):
-	if out.valuation_rate:
-		out.update({"gross_profit": ((out.base_rate - out.valuation_rate) * out.stock_qty)})
+	gross_profit_calculation_rule = out.get("gross_profit_calculation_rule") or "Valuation Rate"
+	gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(gross_profit_calculation_rule)
+	if out.get(gross_profit_calculation_field):
+		out.update(
+			{"gross_profit": ((out.base_rate - out.get(gross_profit_calculation_field)) * out.stock_qty)}
+		)
 
 	return out
 
@@ -1413,3 +1438,41 @@ def get_blanket_order_details(args):
 		blanket_order_details = blanket_order_details[0] if blanket_order_details else ""
 
 	return blanket_order_details
+
+
+@frappe.whitelist()
+def get_supplier_cost(out):
+	if isinstance(out, str):
+		out = frappe.parse_json(out)
+
+	price_list_args = out.copy()
+	price_list_args["customer"] = None
+
+	if out.get("supplier"):
+		if not (
+			buying_price_list := frappe.get_cached_value("Supplier", out["supplier"], "default_price_list")
+		):
+			buying_price_list = frappe.db.get_single_value("Buying Settings", "buying_price_list")
+
+		price_list_args["price_list"] = buying_price_list
+
+	unit_cost_price = get_price_list_rate_for(
+		price_list_args, price_list_args.get("item_code"), with_additional_costs=True
+	)
+
+	if not unit_cost_price:
+		price_list_args["supplier"] = None
+		unit_cost_price = get_price_list_rate_for(
+			price_list_args, price_list_args.get("item_code"), with_additional_costs=True
+		)
+
+	if unit_cost_price:
+		out.update(
+			{
+				"unit_cost_price": unit_cost_price[0],
+				"additional_costs_percentage": unit_cost_price[1],
+				"additional_costs_amount": unit_cost_price[2],
+			}
+		)
+
+	return out
