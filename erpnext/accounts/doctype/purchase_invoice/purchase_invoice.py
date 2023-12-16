@@ -1192,7 +1192,7 @@ class PurchaseInvoice(BuyingController):
 						gl_entries.append(
 							self.get_gl_dict(
 								{
-									"account": self.stock_received_but_not_billed,
+									"account": stock_rbnb,
 									"against_type": "Supplier",
 									"against": self.supplier,
 									"against_link": self.supplier,
