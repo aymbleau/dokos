@@ -270,6 +270,13 @@
    "options": "against_type"
   },
   {
+   "fieldname": "against_account_link",
+   "fieldtype": "Dynamic Link",
+   "label": "Against Account",
+   "no_copy": 1,
+   "options": "against_type"
+  },
+  {
    "collapsible": 1,
    "fieldname": "accounting_dimensions_section",
    "fieldtype": "Section Break",
