@@ -33,6 +33,10 @@ frappe.listview_settings['Bank Transaction'] = {
 			list_view.page.add_menu_item(__("Upload a csv/xlsx statement"), function() {
 				new erpnext.accounts.bankTransactionUpload('csv');
 			});
+
+			list_view.page.add_button(__("Bank Reconciliation"), function() {
+				frappe.set_route("bank-reconciliation");
+			});
 		});
 	},
 	on_update: function(list_view) {
