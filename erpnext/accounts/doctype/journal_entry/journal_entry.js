@@ -688,7 +688,7 @@ $.extend(erpnext.journal_entry, {
 		}
 	},
 
-	reverse_journal_entry: function() {
+	reverse_journal_entry: function(frm) {
 		frappe.model.open_mapped_doc({
 			method: "erpnext.accounts.doctype.journal_entry.journal_entry.make_reverse_journal_entry",
 			frm: frm
