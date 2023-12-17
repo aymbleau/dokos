@@ -1198,6 +1198,7 @@ class SalesInvoice(SellingController):
 						gle["against_type"] = "Customer"
 						gle["against"] = self.customer
 						gle["against_link"] = self.customer
+						gle["accounting_journal"] = self.accounting_journal
 						gl_entries.append(self.get_gl_dict(gle, item=item))
 
 					self.set_asset_status(asset)
@@ -1212,25 +1213,27 @@ class SalesInvoice(SellingController):
 						amount, base_amount = self.get_amount_and_base_amount(item, enable_discount_accounting)
 
 						account_currency = get_account_currency(income_account)
-						gl_entries.append(
-							self.get_gl_dict(
-								{
-									"account": income_account,
-									"against_type": "Customer",
-									"against": self.customer,
-									"against_link": self.customer,
-									"credit": flt(base_amount, item.precision("base_net_amount")),
-									"credit_in_account_currency": (
-										flt(base_amount, item.precision("base_net_amount"))
-										if account_currency == self.company_currency
-										else flt(amount, item.precision("net_amount"))
-									),
-									"cost_center": item.cost_center,
-									"project": item.project or self.project,
-								},
-								account_currency,
-								item=item,
-							)
+
+						gl_dict = self.get_gl_dict(
+							{
+								"account": income_account,
+								"against_type": "Customer",
+								"against": self.customer,
+								"against_link": self.customer,
+								"credit": flt(base_amount, item.precision("base_net_amount")),
+								"credit_in_account_currency": (
+									flt(base_amount, item.precision("base_net_amount"))
+									if account_currency == self.company_currency
+									else flt(amount, item.precision("net_amount"))
+								),
+								"cost_center": item.cost_center,
+								"project": item.project or self.project,
+								"remarks": item.get("remarks")
+								or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Customer")}: {self.customer}',
+								"accounting_journal": self.accounting_journal,
+							},
+							account_currency,
+							item=item,
 						)
 
 						if self.is_down_payment_invoice:

@@ -1072,6 +1072,8 @@ class JournalEntry(AccountsController):
 						"cost_center": d.cost_center,
 						"project": d.project,
 						"finance_book": self.finance_book,
+						"accounting_journal": d.accounting_journal,
+						"accounting_entry_number": self.flags.accounting_entry_number,
 					},
 					item=d,
 				)
@@ -1781,3 +1783,14 @@ def get_against_type(doctype, txt, searchfield, start, page_len, filters):
 	against_types = frappe.db.get_list("Party Type", pluck="name") + ["Account"]
 	doctype = frappe.qb.DocType("DocType")
 	return frappe.qb.from_(doctype).select(doctype.name).where(doctype.name.isin(against_types)).run()
+
+
+@frappe.whitelist()
+def set_journal_entry_as_reconciled(journal_entry):
+	je = frappe.get_doc("Journal Entry", journal_entry)
+
+	for line in je.accounts:
+		if flt(line.unreconciled_amount) > 0:
+			frappe.db.set_value("Journal Entry Account", line.name, "unreconciled_amount", 0)
+
+	frappe.db.set_value("Journal Entry", journal_entry, "unreconciled_amount", 0)
