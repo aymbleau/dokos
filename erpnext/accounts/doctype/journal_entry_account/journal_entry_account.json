@@ -40,7 +40,8 @@
   "user_remark",
   "against_type",
   "against_account",
-  "against_account_link"
+  "against_account_link",
+  "unreconciled_amount"
  ],
  "fields": [
   {
