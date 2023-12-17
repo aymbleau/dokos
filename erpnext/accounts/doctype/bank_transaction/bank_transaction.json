@@ -107,13 +107,13 @@
    "fieldname": "debit",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Deposit"
+   "label": "Withdrawal"
   },
   {
    "fieldname": "credit",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Withdrawal"
+   "label": "Deposit"
   },
   {
    "fieldname": "column_break_7",
@@ -299,7 +299,7 @@
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2023-12-11 10:20:42.555879",
+ "modified": "2023-12-12 10:20:42.555879",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Transaction",
