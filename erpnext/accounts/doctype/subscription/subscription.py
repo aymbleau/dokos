@@ -495,25 +495,28 @@ def get_subscriptions_list(
 
 	filters.extend([("customer", "in", customers)])
 
-	return get_list(
-		doctype,
-		txt,
-		filters=filters,
-		fields=[
-			"name",
-			"status",
-			"start",
-			"cancellation_date",
-			"current_invoice_start",
-			"current_invoice_end",
-			"recurrence_period",
-			"grand_total",
-		],
-		limit_start=limit_start,
-		limit_page_length=limit_page_length,
-		ignore_permissions=ignore_permissions,
-		order_by="modified desc",
-	)
+	try:
+		return get_list(
+			doctype,
+			txt,
+			filters=filters,
+			fields=[
+				"name",
+				"status",
+				"start",
+				"cancellation_date",
+				"current_invoice_start",
+				"current_invoice_end",
+				"recurrence_period",
+				"grand_total",
+			],
+			limit_start=limit_start,
+			limit_page_length=limit_page_length,
+			ignore_permissions=ignore_permissions,
+			order_by="modified desc",
+		)
+	except frappe.PermissionError:
+		return []
 
 
 def make_subscription_from_sales_order_item(doc, method):
