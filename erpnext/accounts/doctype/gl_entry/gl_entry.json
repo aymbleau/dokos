@@ -19,7 +19,9 @@
   "account_currency",
   "debit_in_account_currency",
   "credit_in_account_currency",
+  "against_type",
   "against",
+  "against_link",
   "against_voucher_type",
   "against_voucher",
   "voucher_type",
@@ -129,12 +131,26 @@
    "options": "account_currency"
   },
   {
+   "fieldname": "against_type",
+   "fieldtype": "Link",
+   "in_filter": 1,
+   "label": "Against Type",
+   "options": "DocType"
+  },
+  {
    "fieldname": "against",
    "fieldtype": "Text",
    "in_filter": 1,
    "label": "Against",
    "oldfieldname": "against",
    "oldfieldtype": "Text"
+  },
+  {
+   "fieldname": "against_link",
+   "fieldtype": "Dynamic Link",
+   "in_filter": 1,
+   "label": "Against",
+   "options": "against_type"
   },
   {
    "fieldname": "against_voucher_type",
@@ -278,25 +294,25 @@
    "options": "transaction_currency"
   },
   {
-    "fieldname": "accounting_journal",
-    "fieldtype": "Link",
-    "label": "Accounting Journal",
-    "options": "Accounting Journal"
-   },
-   {
-    "fieldname": "accounting_entry_number",
-    "fieldtype": "Data",
-    "in_list_view": 1,
-    "in_standard_filter": 1,
-    "label": "Accounting Entry Number",
-    "read_only": 1
-   }
+   "fieldname": "accounting_journal",
+   "fieldtype": "Link",
+   "label": "Accounting Journal",
+   "options": "Accounting Journal"
+  },
+  {
+   "fieldname": "accounting_entry_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Accounting Entry Number",
+   "read_only": 1
+  }
  ],
  "icon": "fa fa-list",
  "idx": 1,
  "in_create": 1,
  "links": [],
- "modified": "2023-08-16 21:38:44.072267",
+ "modified": "2023-11-08 12:20:23.031733",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "GL Entry",
