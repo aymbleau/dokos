@@ -106,6 +106,7 @@ class TestAccountsReceivable(AccountsTestMixin, FrappeTestCase):
 
 		row = report[1][-1]
 		self.assertEqual(expected_data[0], [row.invoiced, row.paid, row.credit_note])
+		pos_inv.reload()
 		pos_inv.cancel()
 
 	def test_accounts_receivable(self):
