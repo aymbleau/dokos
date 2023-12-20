@@ -27,6 +27,7 @@ class QuotationItem(Document):
 		base_price_list_rate: DF.Currency
 		base_rate: DF.Currency
 		base_rate_with_margin: DF.Currency
+		base_unit_cost_price: DF.Currency
 		blanket_order: DF.Link | None
 		blanket_order_rate: DF.Currency
 		brand: DF.Link | None
@@ -75,7 +76,6 @@ class QuotationItem(Document):
 		supplier: DF.Link | None
 		supplier_unit_cost_price: DF.Currency
 		total_weight: DF.Float
-		unit_cost_price: DF.Currency
 		uom: DF.Link
 		valuation_rate: DF.Currency
 		warehouse: DF.Link | None

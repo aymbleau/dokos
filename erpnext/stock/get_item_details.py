@@ -1386,7 +1386,7 @@ def get_gross_profit(out):
 		out.update(
 			{
 				"gross_profit": ((out.base_rate - out.get(gross_profit_calculation_field)) * out.stock_qty),
-				"unit_cost_price": out.get(gross_profit_calculation_field),
+				"base_unit_cost_price": out.get(gross_profit_calculation_field),
 				"cost_price": (
 					out.get(gross_profit_calculation_field) + flt(out.get("additional_costs_amount"))
 				),

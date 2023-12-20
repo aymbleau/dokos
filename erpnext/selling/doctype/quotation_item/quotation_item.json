@@ -64,7 +64,7 @@
   "gross_profit_percentage",
   "gross_profit",
   "column_break_zhff",
-  "unit_cost_price",
+  "base_unit_cost_price",
   "additional_costs_percentage",
   "additional_costs_amount",
   "cost_price",
@@ -708,11 +708,6 @@
    "options": "Supplier"
   },
   {
-   "fieldname": "unit_cost_price",
-   "fieldtype": "Currency",
-   "label": "Unit Cost Price"
-  },
-  {
    "fieldname": "cost_price",
    "fieldtype": "Currency",
    "label": "Cost Price",
@@ -765,12 +760,17 @@
   {
    "fieldname": "column_break_zhff",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "base_unit_cost_price",
+   "fieldtype": "Currency",
+   "label": "Base Unit Cost Price"
   }
  ],
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-12-20 09:24:56.357498",
+ "modified": "2023-12-20 10:34:40.687160",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation Item",
