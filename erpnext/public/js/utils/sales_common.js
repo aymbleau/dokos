@@ -415,7 +415,7 @@ erpnext.sales_common = {
 
 			additional_costs_percentage(doc, cdt, cdn) {
 				const item = frappe.get_doc(cdt, cdn)
-				const amount = flt(item.unit_cost_price) * flt(item.additional_costs_percentage) / 100.0
+				const amount = flt(item.base_unit_cost_price) * flt(item.additional_costs_percentage) / 100.0
 
 				if (flt(amount) != flt(item.additional_costs_amount)) {
 					frappe.model.set_value(cdt, cdn, "additional_costs_amount", amount);
@@ -427,8 +427,8 @@ erpnext.sales_common = {
 				const item = frappe.get_doc(cdt, cdn)
 				let percentage = 0.0
 
-				if (item.unit_cost_price) {
-					percentage = item.additional_costs_amount / item.unit_cost_price * 100.0
+				if (item.base_unit_cost_price) {
+					percentage = item.additional_costs_amount / item.base_unit_cost_price * 100.0
 				}
 
 				if (flt(percentage) != flt(item.additional_costs_percentage)) {
@@ -437,11 +437,11 @@ erpnext.sales_common = {
 			}
 
 			valuation_rate(doc, cdt, cdn) {
-				this.set_unit_cost_price(doc, cdt, cdn)
+				this.set_base_unit_cost_price(doc, cdt, cdn)
 			}
 
 			last_purchase_rate(doc, cdt, cdn) {
-				this.set_unit_cost_price(doc, cdt, cdn)
+				this.set_base_unit_cost_price(doc, cdt, cdn)
 			}
 
 			gross_profit(doc, cdt, cdn) {
@@ -472,7 +472,7 @@ erpnext.sales_common = {
 				this.set_unit_cost_price(doc, cdt, cdn)
 			}
 
-			set_unit_cost_price(doc, cdt, cdn) {
+			set_base_unit_cost_price(doc, cdt, cdn) {
 				const item = frappe.get_doc(cdt, cdn)
 				const base_amount_field_for_cost_price = {
 					"Valuation Rate": "valuation_rate",
@@ -481,16 +481,16 @@ erpnext.sales_common = {
 				}
 
 				const calculation_field = base_amount_field_for_cost_price[item.gross_profit_calculation_rule];
-				frappe.model.set_value(cdt, cdn, "unit_cost_price", item[calculation_field]);
+				frappe.model.set_value(cdt, cdn, "base_unit_cost_price", item[calculation_field]);
 			}
 
-			unit_cost_price(doc, cdt, cdn) {
+			base_unit_cost_price(doc, cdt, cdn) {
 				this.calculate_cost_price(doc, cdt, cdn)
 			}
 
 			calculate_cost_price(doc, cdt, cdn) {
 				const item = frappe.get_doc(cdt, cdn)
-				frappe.model.set_value(cdt, cdn, "cost_price", item.unit_cost_price + item.additional_costs_amount);
+				frappe.model.set_value(cdt, cdn, "cost_price", item.base_unit_cost_price + item.additional_costs_amount);
 			}
 		};
 	}
