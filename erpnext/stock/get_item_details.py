@@ -35,7 +35,7 @@ purchase_doctypes = [
 GROSS_PROFIT_CALCULATION_RULES = {
 	"Valuation Rate": "valuation_rate",
 	"Last Purchase Rate": "last_purchase_rate",
-	"Supplier Cost Price": "cost_price",
+	"Supplier Cost Price": "supplier_unit_cost_price",
 }
 
 
@@ -1387,7 +1387,7 @@ def get_gross_profit(out):
 			{
 				"gross_profit": ((out.base_rate - out.get(gross_profit_calculation_field)) * out.stock_qty),
 				"base_unit_cost_price": out.get(gross_profit_calculation_field),
-				"cost_price": (
+				"unit_cost_price": (
 					out.get(gross_profit_calculation_field) + flt(out.get("additional_costs_amount"))
 				),
 			}

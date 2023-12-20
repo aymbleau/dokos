@@ -404,7 +404,7 @@ erpnext.sales_common = {
 				});
 			}
 
-			cost_price(doc, cdt, cdn) {
+			unit_cost_price(doc, cdt, cdn) {
 				const item = frappe.get_doc(cdt, cdn);
 				this.set_gross_profit(item);
 			}
@@ -449,14 +449,14 @@ erpnext.sales_common = {
 				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
 
 				erpnext.selling.do_not_update_rate = true
-				frappe.model.set_value(item.doctype, item.name, "gross_profit_percentage", item.cost_price ? ((rate / item.cost_price) - 1) * 100.0 : 0.0);
+				frappe.model.set_value(item.doctype, item.name, "gross_profit_percentage", item.unit_cost_price ? ((rate / item.unit_cost_price) - 1) * 100.0 : 0.0);
 			}
 
 			gross_profit_percentage(doc, cdt, cdn) {
 				if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
 					const item = locals[cdt][cdn];
 					if (item.gross_profit_percentage && item.gross_profit_calculation_rule && !erpnext.selling.do_not_update_rate) {
-						const rate = item.cost_price * (1 + (item.gross_profit_percentage / 100))
+						const rate = item.unit_cost_price * (1 + (item.gross_profit_percentage / 100))
 
 						if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
 							erpnext.selling.do_not_update_rate = true
@@ -490,7 +490,7 @@ erpnext.sales_common = {
 
 			calculate_cost_price(doc, cdt, cdn) {
 				const item = frappe.get_doc(cdt, cdn)
-				frappe.model.set_value(cdt, cdn, "cost_price", item.base_unit_cost_price + item.additional_costs_amount);
+				frappe.model.set_value(cdt, cdn, "unit_cost_price", item.base_unit_cost_price + item.additional_costs_amount);
 			}
 		};
 	}

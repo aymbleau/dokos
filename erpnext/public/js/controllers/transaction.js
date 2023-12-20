@@ -1982,7 +1982,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 	set_gross_profit(item) {
 		if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
-			const gross_profit_basis = item.cost_price || item.valuation_rate;
+			const gross_profit_basis = item.unit_cost_price || item.valuation_rate;
 
 			const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
 			const gross_profit = flt(((rate - gross_profit_basis) * item.stock_qty), precision("amount", item));

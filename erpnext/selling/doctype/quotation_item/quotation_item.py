@@ -32,7 +32,6 @@ class QuotationItem(Document):
 		blanket_order_rate: DF.Currency
 		brand: DF.Link | None
 		conversion_factor: DF.Float
-		cost_price: DF.Currency
 		customer_item_code: DF.Data | None
 		description: DF.TextEditor | None
 		discount_amount: DF.Currency
@@ -76,6 +75,7 @@ class QuotationItem(Document):
 		supplier: DF.Link | None
 		supplier_unit_cost_price: DF.Currency
 		total_weight: DF.Float
+		unit_cost_price: DF.Currency
 		uom: DF.Link
 		valuation_rate: DF.Currency
 		warehouse: DF.Link | None

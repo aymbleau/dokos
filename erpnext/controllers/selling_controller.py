@@ -594,8 +594,8 @@ class SellingController(StockController):
 	def set_gross_profit(self):
 		if self.doctype in ["Sales Order", "Quotation"]:
 			for item in self.items:
-				if item.get("cost_price"):
-					item.valuation_rate = item.cost_price
+				if item.get("unit_cost_price"):
+					item.valuation_rate = item.unit_cost_price
 
 				item.gross_profit = flt(
 					((item.base_rate - item.valuation_rate) * item.stock_qty), self.precision("amount", item)
