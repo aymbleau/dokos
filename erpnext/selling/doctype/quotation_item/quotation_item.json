@@ -706,6 +706,7 @@
    "options": "Supplier"
   },
   {
+   "description": "Best supplier price if no supplier is set",
    "fieldname": "unit_cost_price",
    "fieldtype": "Currency",
    "label": "Supplier Unit Price",
@@ -758,7 +759,7 @@
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-12-13 09:57:16.215710",
+ "modified": "2023-12-19 18:17:07.479980",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation Item",
