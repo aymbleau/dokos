@@ -8,7 +8,7 @@ from frappe import _, throw
 from frappe.model import child_table_fields, default_fields
 from frappe.model.meta import get_field_precision
 from frappe.model.utils import get_fetch_values
-from frappe.query_builder.functions import IfNull, Sum
+from frappe.query_builder.functions import IfNull, Min, Sum
 from frappe.utils import add_days, add_months, cint, cstr, flt, getdate
 
 from erpnext import get_company_currency
@@ -35,7 +35,7 @@ purchase_doctypes = [
 GROSS_PROFIT_CALCULATION_RULES = {
 	"Valuation Rate": "valuation_rate",
 	"Last Purchase Rate": "last_purchase_rate",
-	"Supplier Cost Price": "cost_price",
+	"Supplier Cost Price": "supplier_unit_cost_price",
 }
 
 
@@ -141,8 +141,8 @@ def get_item_details(args, doc=None, for_validate=False, overwrite_warehouse=Tru
 	if args.get("is_subcontracted"):
 		out.bom = args.get("bom") or get_default_bom(args.item_code)
 
-	get_gross_profit(out)
 	get_supplier_cost(out)
+	get_gross_profit(out)
 
 	if args.doctype == "Material Request":
 		out.rate = args.rate or out.price_list_rate
@@ -1384,7 +1384,13 @@ def get_gross_profit(out):
 	gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(gross_profit_calculation_rule)
 	if out.get(gross_profit_calculation_field):
 		out.update(
-			{"gross_profit": ((out.base_rate - out.get(gross_profit_calculation_field)) * out.stock_qty)}
+			{
+				"gross_profit": ((out.base_rate - out.get(gross_profit_calculation_field)) * out.stock_qty),
+				"base_unit_cost_price": out.get(gross_profit_calculation_field),
+				"unit_cost_price": (
+					out.get(gross_profit_calculation_field) + flt(out.get("additional_costs_amount"))
+				),
+			}
 		)
 
 	return out
@@ -1456,23 +1462,73 @@ def get_supplier_cost(out):
 
 		price_list_args["price_list"] = buying_price_list
 
-	unit_cost_price = get_price_list_rate_for(
+	supplier_unit_cost_price = get_price_list_rate_for(
 		price_list_args, price_list_args.get("item_code"), with_additional_costs=True
 	)
 
-	if not unit_cost_price:
+	if not supplier_unit_cost_price:
 		price_list_args["supplier"] = None
-		unit_cost_price = get_price_list_rate_for(
+		supplier_unit_cost_price = get_price_list_rate_for(
 			price_list_args, price_list_args.get("item_code"), with_additional_costs=True
 		)
 
-	if unit_cost_price:
+	if supplier_unit_cost_price:
 		out.update(
 			{
-				"unit_cost_price": unit_cost_price[0],
-				"additional_costs_percentage": unit_cost_price[1],
-				"additional_costs_amount": unit_cost_price[2],
+				"supplier_unit_cost_price": supplier_unit_cost_price[0],
+				"additional_costs_percentage": supplier_unit_cost_price[1],
+				"additional_costs_amount": supplier_unit_cost_price[2],
+			}
+		)
+
+	elif best_buying_price := get_best_buying_price(
+		price_list_args, price_list_args.get("item_code")
+	):
+		out.update(
+			{
+				"supplier_unit_cost_price": best_buying_price[0].price_list_rate,
+				"additional_costs_percentage": best_buying_price[0].additional_costs_percentage,
+				"additional_costs_amount": best_buying_price[0].additional_costs_amount,
+				"supplier": best_buying_price[0].supplier,
 			}
 		)
 
 	return out
+
+
+def get_best_buying_price(args, item_code):
+	"""
+	Get name, price_list_rate from Item Price based on conditions
+	        Check if the desired qty is within the increment of the packing list.
+	:param args: dict (or frappe._dict) with mandatory fields price_list, uom
+	        optional fields transaction_date, customer, supplier
+	:param item_code: str, Item Doctype field item_code
+	"""
+
+	ip = frappe.qb.DocType("Item Price")
+	query = (
+		frappe.qb.from_(ip)
+		.select(Min(ip.price_list_rate).as_("price_list_rate"))
+		.select(ip.name, ip.uom, ip.supplier)
+		.select(ip.additional_costs_percentage, ip.additional_costs_amount)
+		.where(
+			(ip.item_code == item_code)
+			& (IfNull(ip.uom, "").isin(["", args.get("uom")]))
+			& (IfNull(ip.batch_no, "").isin(["", args.get("batch_no")]))
+			& (ip.buying == True)
+		)
+		.orderby(ip.valid_from, order=frappe.qb.desc)
+		.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
+		.orderby(ip.uom, order=frappe.qb.desc)
+	)
+
+	if args.get("price_list"):
+		query = query.where(ip.price_list == args.get("price_list"))
+
+	if args.get("transaction_date"):
+		query = query.where(
+			(IfNull(ip.valid_from, "2000-01-01") <= args["transaction_date"])
+			& (IfNull(ip.valid_upto, "2500-12-31") >= args["transaction_date"])
+		)
+
+	return query.run(as_dict=True)
