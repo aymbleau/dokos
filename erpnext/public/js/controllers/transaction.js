@@ -1982,8 +1982,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 	set_gross_profit(item) {
 		if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
-			const gross_profit_basis_field = this.gross_profit_calculation_rules()[item.gross_profit_calculation_rule] || "valuation_rate";
-			const gross_profit_basis = item[gross_profit_basis_field];
+			const gross_profit_basis = item.cost_price || item.valuation_rate;
 
 			const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
 			const gross_profit = flt(((rate - gross_profit_basis) * item.stock_qty), precision("amount", item));
@@ -2391,14 +2390,6 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				() => this.frm.trigger('apply_pricing_rule'),
 				() => this.frm._last_coupon_code = this.frm.doc.coupon_code
 			]);
-		}
-	}
-
-	gross_profit_calculation_rules() {
-		return {
-			"Valuation Rate": "valuation_rate",
-			"Last Purchase Rate": "last_purchase_rate",
-			"Supplier Cost Price": "cost_price"
 		}
 	}
 };

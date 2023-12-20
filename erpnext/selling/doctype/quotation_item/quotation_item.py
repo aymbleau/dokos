@@ -73,6 +73,7 @@ class QuotationItem(Document):
 		stock_uom: DF.Link | None
 		stock_uom_rate: DF.Currency
 		supplier: DF.Link | None
+		supplier_unit_cost_price: DF.Currency
 		total_weight: DF.Float
 		unit_cost_price: DF.Currency
 		uom: DF.Link

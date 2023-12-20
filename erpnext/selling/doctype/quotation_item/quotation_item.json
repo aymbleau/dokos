@@ -56,16 +56,18 @@
   "valuation_rate",
   "last_purchase_rate",
   "column_break_45",
-  "gross_profit",
-  "section_break_nqjy",
   "supplier",
+  "supplier_unit_cost_price",
+  "section_break_nqjy",
+  "column_break_kcol",
+  "gross_profit_calculation_rule",
+  "gross_profit_percentage",
+  "gross_profit",
+  "column_break_zhff",
   "unit_cost_price",
   "additional_costs_percentage",
   "additional_costs_amount",
   "cost_price",
-  "column_break_kcol",
-  "gross_profit_calculation_rule",
-  "gross_profit_percentage",
   "item_weight_details",
   "weight_per_unit",
   "total_weight",
@@ -706,11 +708,9 @@
    "options": "Supplier"
   },
   {
-   "description": "Best supplier price if no supplier is set",
    "fieldname": "unit_cost_price",
    "fieldtype": "Currency",
-   "label": "Supplier Unit Price",
-   "read_only": 1
+   "label": "Unit Cost Price"
   },
   {
    "fieldname": "cost_price",
@@ -754,12 +754,23 @@
   {
    "fieldname": "column_break_kcol",
    "fieldtype": "Column Break"
+  },
+  {
+   "description": "Best supplier price if no supplier is set",
+   "fieldname": "supplier_unit_cost_price",
+   "fieldtype": "Currency",
+   "label": "Supplier Unit Price",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_zhff",
+   "fieldtype": "Column Break"
   }
  ],
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-12-19 18:17:07.479980",
+ "modified": "2023-12-20 09:24:56.357498",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation Item",

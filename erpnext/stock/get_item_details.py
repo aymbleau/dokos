@@ -1386,8 +1386,10 @@ def get_gross_profit(out):
 		out.update(
 			{
 				"gross_profit": ((out.base_rate - out.get(gross_profit_calculation_field)) * out.stock_qty),
-				"cost_price": (out.get(gross_profit_calculation_field) + out.get("additional_costs_amount"))
-				* out.stock_qty,
+				"unit_cost_price": out.get(gross_profit_calculation_field),
+				"cost_price": (
+					out.get(gross_profit_calculation_field) + flt(out.get("additional_costs_amount"))
+				),
 			}
 		)
 
@@ -1460,22 +1462,22 @@ def get_supplier_cost(out):
 
 		price_list_args["price_list"] = buying_price_list
 
-	unit_cost_price = get_price_list_rate_for(
+	supplier_unit_cost_price = get_price_list_rate_for(
 		price_list_args, price_list_args.get("item_code"), with_additional_costs=True
 	)
 
-	if not unit_cost_price:
+	if not supplier_unit_cost_price:
 		price_list_args["supplier"] = None
-		unit_cost_price = get_price_list_rate_for(
+		supplier_unit_cost_price = get_price_list_rate_for(
 			price_list_args, price_list_args.get("item_code"), with_additional_costs=True
 		)
 
-	if unit_cost_price:
+	if supplier_unit_cost_price:
 		out.update(
 			{
-				"unit_cost_price": unit_cost_price[0],
-				"additional_costs_percentage": unit_cost_price[1],
-				"additional_costs_amount": unit_cost_price[2],
+				"supplier_unit_cost_price": supplier_unit_cost_price[0],
+				"additional_costs_percentage": supplier_unit_cost_price[1],
+				"additional_costs_amount": supplier_unit_cost_price[2],
 			}
 		)
 
@@ -1484,7 +1486,7 @@ def get_supplier_cost(out):
 	):
 		out.update(
 			{
-				"unit_cost_price": best_buying_price[0].price_list_rate,
+				"supplier_unit_cost_price": best_buying_price[0].price_list_rate,
 				"additional_costs_percentage": best_buying_price[0].additional_costs_percentage,
 				"additional_costs_amount": best_buying_price[0].additional_costs_amount,
 				"supplier": best_buying_price[0].supplier,

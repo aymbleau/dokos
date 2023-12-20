@@ -3,12 +3,6 @@
 
 frappe.provide("erpnext.selling");
 
-const base_amount_field_for_cost_price = {
-	"Valuation Rate": "valuation_rate",
-	"Last Purchase Rate": "last_purchase_rate",
-	"Supplier Cost Price": "unit_cost_price"
-}
-
 erpnext.sales_common = {
 	setup_selling_controller:function() {
 		erpnext.selling.SellingController = class SellingController extends erpnext.TransactionController {
@@ -388,7 +382,7 @@ erpnext.sales_common = {
 
 			supplier(doc, cdt, cdn) {
 				const item = locals[cdt][cdn];
-				const fields_to_update = ["unit_cost_price", "additional_costs_percentage", "additional_costs_amount"]
+				const fields_to_update = ["supplier_unit_cost_price", "additional_costs_percentage", "additional_costs_amount"]
 
 				frappe.call({
 					method: "erpnext.stock.get_item_details.get_supplier_cost",
@@ -411,17 +405,17 @@ erpnext.sales_common = {
 			}
 
 			cost_price(doc, cdt, cdn) {
-				this.gross_profit_calculation_rule(doc, cdt, cdn);
+				const item = frappe.get_doc(cdt, cdn);
+				this.set_gross_profit(item);
 			}
 
-			unit_cost_price(doc, cdt, cdn) {
-				this.calculate_cost_price(doc, cdt, cdn)
+			supplier_unit_cost_price(doc, cdt, cdn) {
+				this.set_unit_cost_price(doc, cdt, cdn)
 			}
 
 			additional_costs_percentage(doc, cdt, cdn) {
 				const item = frappe.get_doc(cdt, cdn)
-				const base_amount_field = base_amount_field_for_cost_price[item.gross_profit_calculation_rule]
-				const amount = flt(item[base_amount_field]) * flt(item.additional_costs_percentage) / 100.0
+				const amount = flt(item.unit_cost_price) * flt(item.additional_costs_percentage) / 100.0
 
 				if (flt(amount) != flt(item.additional_costs_amount)) {
 					frappe.model.set_value(cdt, cdn, "additional_costs_amount", amount);
@@ -431,11 +425,10 @@ erpnext.sales_common = {
 			additional_costs_amount(doc, cdt, cdn) {
 				this.calculate_cost_price(doc, cdt, cdn)
 				const item = frappe.get_doc(cdt, cdn)
-				const base_amount_field = base_amount_field_for_cost_price[item.gross_profit_calculation_rule]
 				let percentage = 0.0
 
-				if (item[base_amount_field]) {
-					percentage = item.additional_costs_amount / item[base_amount_field] * 100.0
+				if (item.unit_cost_price) {
+					percentage = item.additional_costs_amount / item.unit_cost_price * 100.0
 				}
 
 				if (flt(percentage) != flt(item.additional_costs_percentage)) {
@@ -444,17 +437,18 @@ erpnext.sales_common = {
 			}
 
 			valuation_rate(doc, cdt, cdn) {
-				this.calculate_cost_price(doc, cdt, cdn)
+				this.set_unit_cost_price(doc, cdt, cdn)
 			}
 
 			last_purchase_rate(doc, cdt, cdn) {
-				this.calculate_cost_price(doc, cdt, cdn)
+				this.set_unit_cost_price(doc, cdt, cdn)
 			}
 
 			gross_profit(doc, cdt, cdn) {
 				const item = locals[cdt][cdn];
 				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
 
+				erpnext.selling.do_not_update_rate = true
 				frappe.model.set_value(item.doctype, item.name, "gross_profit_percentage", item.cost_price ? ((rate / item.cost_price) - 1) * 100.0 : 0.0);
 			}
 
@@ -462,8 +456,7 @@ erpnext.sales_common = {
 				if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
 					const item = locals[cdt][cdn];
 					if (item.gross_profit_percentage && item.gross_profit_calculation_rule && !erpnext.selling.do_not_update_rate) {
-						const gross_profit_basis_field = this.gross_profit_calculation_rules()[item.gross_profit_calculation_rule]
-						const rate = item[gross_profit_basis_field] * (1 + (item.gross_profit_percentage / 100))
+						const rate = item.cost_price * (1 + (item.gross_profit_percentage / 100))
 
 						if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
 							erpnext.selling.do_not_update_rate = true
@@ -476,15 +469,28 @@ erpnext.sales_common = {
 			}
 
 			gross_profit_calculation_rule(doc, cdt, cdn) {
-				const item = frappe.get_doc(cdt, cdn);
-				this.set_gross_profit(item);
+				this.set_unit_cost_price(doc, cdt, cdn)
+			}
+
+			set_unit_cost_price(doc, cdt, cdn) {
+				const item = frappe.get_doc(cdt, cdn)
+				const base_amount_field_for_cost_price = {
+					"Valuation Rate": "valuation_rate",
+					"Last Purchase Rate": "last_purchase_rate",
+					"Supplier Cost Price": "supplier_unit_cost_price"
+				}
+
+				const calculation_field = base_amount_field_for_cost_price[item.gross_profit_calculation_rule];
+				frappe.model.set_value(cdt, cdn, "unit_cost_price", item[calculation_field]);
+			}
+
+			unit_cost_price(doc, cdt, cdn) {
 				this.calculate_cost_price(doc, cdt, cdn)
 			}
 
 			calculate_cost_price(doc, cdt, cdn) {
 				const item = frappe.get_doc(cdt, cdn)
-				const calculation_field = base_amount_field_for_cost_price[item.gross_profit_calculation_rule];
-				frappe.model.set_value(cdt, cdn, "cost_price", item.qty * (item[calculation_field] + item.additional_costs_amount));
+				frappe.model.set_value(cdt, cdn, "cost_price", item.unit_cost_price + item.additional_costs_amount);
 			}
 		};
 	}
