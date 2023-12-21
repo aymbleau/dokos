@@ -64,7 +64,10 @@ class StripeReconciliation:
 		self.payouts = [dict(x, **{"transactions": []}) for x in self.payouts]
 
 		for payout in self.payouts:
-			self.list_stripe_charges(payout)
+			if payout.get("balance_transaction"):
+				self.get_stripe_balance_transaction(payout)
+			else:
+				self.list_stripe_charges(payout)
 
 	def list_stripe_payouts(self):
 		has_more = True
@@ -95,6 +98,10 @@ class StripeReconciliation:
 				has_more = False
 			else:
 				starting_after = result.data[-1].id
+
+	def get_stripe_balance_transaction(self, payout):
+		balance = self.stripe_settings.stripe.BalanceTransaction.retrieve(payout["balance_transaction"])
+		payout["transactions"].append(balance)
 
 	def match_transactions_with_payouts(self):
 		for payout in self.payouts:
