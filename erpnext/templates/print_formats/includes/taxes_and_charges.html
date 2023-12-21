@@ -11,12 +11,12 @@
 
 {%- macro render_discount_amount(doc) -%}
 	{%- if doc.discount_amount -%}
-	{{ render_row(_(doc.meta.get_label('discount_amount')), '- ' + doc.get_formatted("discount_amount", doc)) }}
+	{{ render_row(_(doc.meta.get_label('discount_amount')) + " " + doc.get("additional_discount_percentage")|string + "%", '- ' + doc.get_formatted("discount_amount", doc)) }}
 	{%- endif -%}
 {%- endmacro -%}
 
 <div class="row">
-    <div class="col"></div>
+	<div class="col"></div>
 	<div class="col">
 		{%- if doc.apply_discount_on == "Net Total" -%}
 			{{ render_discount_amount(doc) }}
