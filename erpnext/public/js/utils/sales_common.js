@@ -410,7 +410,7 @@ erpnext.sales_common = {
 			}
 
 			supplier_unit_cost_price(doc, cdt, cdn) {
-				this.set_unit_cost_price(doc, cdt, cdn)
+				this.set_base_unit_cost_price(doc, cdt, cdn)
 			}
 
 			additional_costs_percentage(doc, cdt, cdn) {
@@ -469,7 +469,7 @@ erpnext.sales_common = {
 			}
 
 			gross_profit_calculation_rule(doc, cdt, cdn) {
-				this.set_unit_cost_price(doc, cdt, cdn)
+				this.set_base_unit_cost_price(doc, cdt, cdn)
 			}
 
 			set_base_unit_cost_price(doc, cdt, cdn) {
