@@ -28,6 +28,7 @@ def set_print_templates_for_taxes(doc, settings):
 	doc.print_templates.update(
 		{
 			"total": "templates/print_formats/includes/total.html",
+			"grand_total": "templates/print_formats/includes/grand_total.html",
 		}
 	)
 
