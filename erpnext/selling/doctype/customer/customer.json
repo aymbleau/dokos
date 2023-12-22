@@ -316,7 +316,8 @@
    "fetch_from": "customer_primary_contact.email_id",
    "fieldname": "email_id",
    "fieldtype": "Read Only",
-   "label": "Email Id"
+   "label": "Email Id",
+   "options": "Email"
   },
   {
    "fieldname": "column_break_26",
@@ -606,7 +607,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2023-11-17 09:39:18.645577",
+ "modified": "2023-12-22 09:09:48.052264",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",
