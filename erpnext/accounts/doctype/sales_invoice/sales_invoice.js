@@ -188,6 +188,17 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends e
 					new erpnext.journalAdjustment({doctype: me.frm.doctype, docnames: [me.frm.docname]})
 				});
 			}, __('Create'), true);
+
+			if (doc.is_return && doc.status == "Return" && doc.return_against) {
+				frappe.db.get_value("Sales Invoice", doc.return_against, "status", (r) => {
+					if (r.status !== "Credit Note Issued") {
+						frappe.route_options = {"party_type": "Customer", "party": doc.customer}
+						const pr_dashboard = frappe.utils.get_form_link("Payment Reconciliation", "Payment Reconciliation", true, __("Payment Reconciliation"))
+						const msg = __("To reconcile this credit note with sales invoice {0}, use the {1} dashboard", [doc.return_against, pr_dashboard])
+						me.frm.dashboard.set_headline(msg, "blue")
+					}
+				})
+			}
 		}
 		// @dokos
 
