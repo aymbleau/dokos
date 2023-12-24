@@ -233,11 +233,11 @@ def get_gl_entries(filters, accounting_dimensions):
 	gl_entries = frappe.db.sql(
 		"""
 		select
-			`tabGL Entry`.name as gl_entry, `tabGL Entry`.posting_date, `tabGL Entry`.account, `tabGL Entry`.party_type, `tabGL Entry`.party,
-			`tabGL Entry`.voucher_type, `tabGL Entry`.voucher_no, {dimension_fields} `tabGL Entry`.cost_center, `tabGL Entry`.project,
-			`tabGL Entry`.accounting_journal, {transaction_currency_fields}
-			`tabGL Entry`.against_voucher_type, `tabGL Entry`.against_voucher, `tabGL Entry`.account_currency, acc.account_number,
-			`tabGL Entry`.remarks, `tabGL Entry`.against_link, `tabGL Entry`.is_opening, `tabGL Entry`.creation {select_fields}
+			name as gl_entry, posting_date, account, party_type, party,
+			voucher_type, voucher_subtype, voucher_no, {dimension_fields}
+			cost_center, project, {transaction_currency_fields}
+			against_voucher_type, against_voucher, account_currency,
+			against_link, against, is_opening, creation {select_fields}
 		from `tabGL Entry`
 		left join `tabAccount` as acc
 		on `tabGL Entry`.account = acc.name
@@ -665,6 +665,12 @@ def get_columns(filters):
 
 	columns += [
 		{"label": _("Voucher Type"), "fieldname": "voucher_type", "width": 120},
+		{
+			"label": _("Voucher Subtype"),
+			"fieldname": "voucher_subtype",
+			"fieldtype": "Data",
+			"width": 180,
+		},
 		{
 			"label": _("Voucher No"),
 			"fieldname": "voucher_no",
