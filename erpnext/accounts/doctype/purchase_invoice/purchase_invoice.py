@@ -1097,6 +1097,9 @@ class PurchaseInvoice(BuyingController):
 								"debit": amount,
 								"cost_center": item.cost_center,
 								"project": item.project or self.project,
+								"remarks": item.get("remarks")
+								or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
+								"accounting_journal": self.accounting_journal,
 							},
 							account_currency,
 							item=item,
