@@ -25,6 +25,7 @@
   "against_voucher_type",
   "against_voucher",
   "voucher_type",
+  "voucher_subtype",
   "voucher_no",
   "voucher_detail_no",
   "project",
@@ -304,13 +305,18 @@
    "in_standard_filter": 1,
    "label": "Accounting Entry Number",
    "read_only": 1
+  },
+  {
+   "fieldname": "voucher_subtype",
+   "fieldtype": "Small Text",
+   "label": "Voucher Subtype"
   }
  ],
  "icon": "fa fa-list",
  "idx": 1,
  "in_create": 1,
  "links": [],
- "modified": "2023-11-08 12:20:23.031733",
+ "modified": "2023-12-26 02:10:11.291699",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "GL Entry",
