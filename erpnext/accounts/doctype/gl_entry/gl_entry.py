@@ -38,6 +38,8 @@ class GLEntry(Document):
 
 		account: DF.Link | None
 		account_currency: DF.Link | None
+		accounting_entry_number: DF.Data | None
+		accounting_journal: DF.Link | None
 		against: DF.Text | None
 		against_link: DF.DynamicLink | None
 		against_type: DF.Link | None
@@ -62,7 +64,6 @@ class GLEntry(Document):
 		posting_date: DF.Date | None
 		project: DF.Link | None
 		remarks: DF.Text | None
-		to_rename: DF.Check
 		transaction_currency: DF.Link | None
 		transaction_date: DF.Date | None
 		transaction_exchange_rate: DF.Float
