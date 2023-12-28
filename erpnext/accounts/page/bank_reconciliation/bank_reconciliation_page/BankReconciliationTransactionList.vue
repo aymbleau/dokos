@@ -31,6 +31,9 @@
 				<button type="button" class="btn btn-default" @click="auto_reconciliation">
 					{{ __("Automatic reconciliation") }}
 				</button>
+				<button v-if="selected_transactions.length" type="button" class="btn btn-primary" @click="make_journal_entry">
+					{{ __("Match with a new journal entry") }}
+				</button>
 			</div>
 		</div>
 	</div>
@@ -109,6 +112,168 @@ function auto_reconciliation() {
 	).then(() => {
 		get_transaction_list()
 	})
+}
+
+async function make_journal_entry() {
+	let data = [];
+	const bank_account_gl = await frappe.db.get_value("Bank Account", props.bank_account, "account");
+	const dialog = new frappe.ui.Dialog({
+		size: "large",
+		fields: [
+			{
+				fieldname: "journal_entry_template",
+				fieldtype: "Link",
+				options: "Journal Entry Template",
+				label: __("Journal Entry Template"),
+				reqd: 1,
+				onchange: () => {
+					const values = dialog.get_values()
+					update_preview_table(values)
+				},
+				get_query: () => ({
+					query: "erpnext.accounts.doctype.journal_entry_template.journal_entry_template.get_bank_journal_entry_template",
+					filters: {
+						bank_account: bank_account_gl.message.account
+					}
+				})
+			},
+			{
+				fieldname: "journal_entry_preview",
+				fieldtype: "Table",
+				label: __("Journal Entry"),
+				get_data: () => {
+					return data;
+				},
+				in_place_edit: true,
+				cannot_add_rows: true,
+				fields: [
+					{
+						fieldname: "account",
+						fieldtype: "Link",
+						options: "Account",
+						label: __("Account"),
+						in_list_view: 1
+					},
+					{
+						fieldname: "debit",
+						fieldtype: "Currency",
+						label: __("Debit"),
+						in_list_view: 1,
+						change: function() {
+							set_totals()
+						}
+					},
+					{
+						fieldname: "credit",
+						fieldtype: "Currency",
+						label: __("Credit"),
+						in_list_view: 1,
+						change: () => {
+							set_totals()
+						}
+					},
+				]
+			},
+			{
+				fieldname: "section_break",
+				fieldtype: "Section Break",
+			},
+			{
+				fieldname: "debit",
+				fieldtype: "Currency",
+				label: __("Total Debit"),
+				read_only: 1
+			},
+			{
+				fieldname: "column_break",
+				fieldtype: "Column Break",
+			},
+			{
+				fieldname: "credit",
+				fieldtype: "Currency",
+				label: __("Total Credit"),
+				read_only: 1
+			},
+		],
+		title: __("Make a new entry and reconcile it"),
+		primary_action_label: __("Create and reconcile"),
+		primary_action: () => {
+			set_totals();
+			const values = dialog.get_values()
+			if (values.debit != values.credit) {
+				frappe.show_alert(
+					{
+						message: __(`Total debit should be equal to total credit`),
+						indicator: "green"
+					}
+				)
+				return
+			}
+
+
+			frappe.call({
+				method: "erpnext.accounts.page.bank_reconciliation.bank_reconciliation.make_journal_entry_and_reconcile",
+				args: {
+					template: dialog.get_values(),
+					bank_account: props.bank_account,
+					transactions: props.selected_transactions
+				}
+			}).then(() => {
+				frappe.show_alert(
+					{
+						message: __(`Voucher created and automatically reconciled`),
+						indicator: "green"
+					}
+				)
+				get_transaction_list()
+			})
+			dialog.hide();
+		}
+	});
+	dialog.show();
+
+	const update_preview_table = async(values) => {
+		data = []
+		if (!values.journal_entry_template) {
+			dialog.fields_dict.journal_entry_preview.grid.refresh();
+			return
+		}
+
+		await frappe.model.with_doctype("Journal Entry Template");
+		await frappe.model.with_doc("Journal Entry Template", values.journal_entry_template);
+		const doc = frappe.get_doc("Journal Entry Template", values.journal_entry_template);
+
+		let total_allocated = false
+		const total_amount = props.selected_transactions.reduce((prev, curr) => prev + curr.amount, 0.0)
+
+		doc.accounts.forEach(row => {
+			if (bank_account_gl.message.account == row.account) {
+				data.push({
+					account: row.account,
+					debit: total_amount > 0 ? Math.abs(total_amount) : 0.0,
+					credit: total_amount < 0 ? Math.abs(total_amount) : 0.0
+				})
+			} else {
+				data.push({
+					account: row.account,
+					debit: total_amount < 0 && !total_allocated ? Math.abs(total_amount) : 0.0,
+					credit: total_amount > 0 && !total_allocated ? Math.abs(total_amount) : 0.0
+				})
+				if (!total_allocated) {
+					total_allocated = true
+				}
+			}
+		})
+		set_totals();
+		dialog.fields_dict.journal_entry_preview.grid.refresh();
+	}
+
+
+	const set_totals = () => {
+		const values = dialog.get_values()
+		dialog.set_value("debit", values.journal_entry_preview.reduce((prev, curr) => prev + curr.debit, 0.0))
+		dialog.set_value("credit", values.journal_entry_preview.reduce((prev, curr) => prev + curr.credit, 0.0))
+	}
 }
 
 const emit = defineEmits(['transactionsChange'])
