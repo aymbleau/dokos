@@ -4,7 +4,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import flt, getdate
+from frappe.utils import cint, flt, getdate
 from frappe.utils.dateutils import parse_date
 
 from erpnext.accounts.doctype.bank_account.bank_account import get_party_bank_account
@@ -321,3 +321,42 @@ class BankReconciliation:
 			pe.set_exchange_rate()
 			pe.set_amounts()
 		return pe
+
+
+@frappe.whitelist()
+def make_journal_entry_and_reconcile(template, bank_account, transactions):
+	if not transactions:
+		return
+
+	template_data = frappe.parse_json(template)
+	transactions = frappe.parse_json(transactions)
+
+	bank_account = frappe.db.get_value(
+		"Bank Account", bank_account, ["company", "is_card"], as_dict=True
+	)
+
+	posting_date = min(transaction.get("date") for transaction in transactions)
+	journal_entry = frappe.new_doc("Journal Entry")
+	journal_entry.voucher_type = "Credit Card Entry" if cint(bank_account.is_card) else "Bank Entry"
+	journal_entry.company = bank_account.company
+	journal_entry.posting_date = posting_date
+	journal_entry.cheque_no = " | ".join([transaction.get("name") for transaction in transactions])[
+		:140
+	]
+	journal_entry.cheque_date = posting_date
+	journal_entry.user_remark = transactions[0].get("description")
+
+	for row in template_data.get("journal_entry_preview", []):
+		journal_entry.append(
+			"accounts",
+			{
+				"account": row.get("account"),
+				"debit_in_account_currency": row.get("debit"),
+				"credit_in_account_currency": row.get("credit"),
+			},
+		)
+
+	journal_entry.insert()
+	journal_entry.submit()
+
+	return reconcile(transactions, [journal_entry.as_dict()])
