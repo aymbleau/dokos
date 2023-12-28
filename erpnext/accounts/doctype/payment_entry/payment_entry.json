@@ -816,6 +816,7 @@
    "link_fieldname": "reference_docname"
   },
   {
+   "group": "Bank Statement",
    "is_child_table": 1,
    "link_doctype": "Bank Transaction Payments",
    "link_fieldname": "payment_entry",
@@ -823,7 +824,7 @@
    "table_fieldname": "payment_entries"
   }
  ],
- "modified": "2023-12-01 12:39:56.533991",
+ "modified": "2023-12-28 17:19:23.833867",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Entry",
