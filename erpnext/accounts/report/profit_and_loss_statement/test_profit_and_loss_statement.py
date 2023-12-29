@@ -3,7 +3,7 @@
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, getdate, today
+from frappe.utils import getdate, today
 
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.accounts.report.financial_statements import get_period_list
@@ -13,6 +13,7 @@ from erpnext.accounts.test.accounts_mixin import AccountsTestMixin
 
 class TestProfitAndLossStatement(AccountsTestMixin, FrappeTestCase):
 	def setUp(self):
+		frappe.db.delete("GL Entry")
 		self.create_company()
 		self.create_customer()
 		self.create_item()
@@ -61,7 +62,7 @@ class TestProfitAndLossStatement(AccountsTestMixin, FrappeTestCase):
 		)
 
 	def test_profit_and_loss_output_and_summary(self):
-		si = self.create_sales_invoice(qty=1, rate=150)
+		self.create_sales_invoice(qty=1, rate=150)
 
 		filters = self.get_report_filters()
 		period_list = get_period_list(
