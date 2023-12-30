@@ -157,6 +157,7 @@ class JournalEntry(AccountsController):
 	def on_submit(self):
 		self.validate_cheque_info()
 		self.check_credit_limit()
+		self.validate_against_accounts()
 		self.make_gl_entries()
 		self.update_advance_paid()
 		self.update_asset_value()
@@ -759,6 +760,18 @@ class JournalEntry(AccountsController):
 						)
 					)
 
+	def validate_against_accounts(self):
+		if rows_without_against_account := [
+			str(d.idx)
+			for d in self.get("accounts")
+			if not (d.get("against_type") and d.get("against_account_link"))
+		]:
+			frappe.throw(
+				_("Please check that an against account is set in rows {0}").format(
+					", ".join(rows_without_against_account)
+				)
+			)
+
 	def set_against_account(self):
 		if self.voucher_type in ("Deferred Revenue", "Deferred Expense"):
 			for d in self.get("accounts"):
@@ -1041,7 +1054,6 @@ class JournalEntry(AccountsController):
 		self.total_amount_in_words = money_in_words(amt, currency)
 
 	def build_gl_map(self):
-
 		gl_map = []
 		conversion_rate_map = self.get_conversion_rate_map()
 		transaction_currency_map = self.get_transaction_currency_map()
@@ -1166,6 +1178,9 @@ class JournalEntry(AccountsController):
 			)
 			if cancel:
 				cancel_exchange_gain_loss_journal(frappe._dict(doctype=self.doctype, name=self.name))
+
+		elif not cancel:
+			frappe.throw("This journal entry cannot be submitted as it will generate no GL Entry")
 
 	@frappe.whitelist()
 	def get_balance(self, difference_account=None):

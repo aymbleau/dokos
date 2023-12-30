@@ -48,7 +48,7 @@ frappe.ui.form.on("Journal Entry", {
 				frappe.route_options = {
 					"voucher_no": frm.doc.name,
 					"from_date": frm.doc.posting_date,
-					"to_date": moment(frm.doc.modified).format('YYYY-MM-DD'),
+					"to_date": frm.doc.posting_date > frm.doc.modified ? frm.doc.posting_date : moment(frm.doc.modified).format('YYYY-MM-DD'),
 					"company": frm.doc.company,
 					"finance_book": frm.doc.finance_book,
 					"group_by": '',
