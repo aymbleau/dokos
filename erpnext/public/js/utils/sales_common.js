@@ -3,12 +3,6 @@
 
 frappe.provide("erpnext.selling");
 
-const base_amount_field_for_cost_price = {
-	"Valuation Rate": "valuation_rate",
-	"Last Purchase Rate": "last_purchase_rate",
-	"Supplier Cost Price": "unit_cost_price"
-}
-
 erpnext.sales_common = {
 	setup_selling_controller:function() {
 		erpnext.selling.SellingController = class SellingController extends erpnext.TransactionController {
@@ -188,6 +182,12 @@ erpnext.sales_common = {
 				var row = frappe.get_doc(cdt, cdn);
 				this.calculate_incentive(row);
 				refresh_field("incentives",row.name,row.parentfield);
+			}
+
+			warehouse(doc, cdt, cdn) {
+				if (doc.docstatus === 0 && doc.is_return && !doc.return_against) {
+					frappe.model.set_value(cdt, cdn, "incoming_rate", 0.0);
+				}
 			}
 
 			toggle_editable_price_list_rate() {
@@ -388,46 +388,40 @@ erpnext.sales_common = {
 
 			supplier(doc, cdt, cdn) {
 				const item = locals[cdt][cdn];
-				const fields_to_update = ["unit_cost_price", "additional_costs_percentage", "additional_costs_amount"]
+				const fields_to_update = ["supplier_unit_cost_price", "additional_costs_percentage", "additional_costs_amount"]
 
-				if (item.supplier) {
-					frappe.call({
-						method: "erpnext.stock.get_item_details.get_supplier_cost",
-						args: {
-							out: {
-								item_code: item.item_code,
-								uom: item.uom,
-								supplier: item.supplier,
-								transaction_date: doc.transaction_date,
-								qty: item.qty
-							}
+				frappe.call({
+					method: "erpnext.stock.get_item_details.get_supplier_cost",
+					args: {
+						out: {
+							item_code: item.item_code,
+							uom: item.uom,
+							supplier: item.supplier,
+							transaction_date: doc.transaction_date,
+							qty: item.qty
 						}
-					}).then(r => {
-						if(!r.exc) {
-							fields_to_update.map(field => {
-								frappe.model.set_value(cdt, cdn, field, r.message[field] || 0.0);
-							})
-						}
-					});
-				} else {
-					fields_to_update.map(field => {
-						frappe.model.set_value(cdt, cdn, field, 0.0);
-					})
-				}
-			}
-
-			cost_price(doc, cdt, cdn) {
-				this.gross_profit_calculation_rule(doc, cdt, cdn);
+					}
+				}).then(r => {
+					if(!r.exc) {
+						fields_to_update.map(field => {
+							frappe.model.set_value(cdt, cdn, field, r.message[field] || 0.0);
+						})
+					}
+				});
 			}
 
 			unit_cost_price(doc, cdt, cdn) {
-				calculate_cost_price(doc, cdt, cdn)
+				const item = frappe.get_doc(cdt, cdn);
+				this.set_gross_profit(item);
+			}
+
+			supplier_unit_cost_price(doc, cdt, cdn) {
+				this.set_base_unit_cost_price(doc, cdt, cdn)
 			}
 
 			additional_costs_percentage(doc, cdt, cdn) {
 				const item = frappe.get_doc(cdt, cdn)
-				const base_amount_field = base_amount_field_for_cost_price[item.gross_profit_calculation_rule]
-				const amount = flt(item[base_amount_field]) * flt(item.additional_costs_percentage) / 100.0
+				const amount = flt(item.base_unit_cost_price) * flt(item.additional_costs_percentage) / 100.0
 
 				if (flt(amount) != flt(item.additional_costs_amount)) {
 					frappe.model.set_value(cdt, cdn, "additional_costs_amount", amount);
@@ -435,13 +429,12 @@ erpnext.sales_common = {
 			}
 
 			additional_costs_amount(doc, cdt, cdn) {
-				calculate_cost_price(doc, cdt, cdn)
+				this.calculate_cost_price(doc, cdt, cdn)
 				const item = frappe.get_doc(cdt, cdn)
-				const base_amount_field = base_amount_field_for_cost_price[item.gross_profit_calculation_rule]
 				let percentage = 0.0
 
-				if (item[base_amount_field]) {
-					percentage = item.additional_costs_amount / item[base_amount_field] * 100.0
+				if (item.base_unit_cost_price) {
+					percentage = item.additional_costs_amount / item.base_unit_cost_price * 100.0
 				}
 
 				if (flt(percentage) != flt(item.additional_costs_percentage)) {
@@ -450,20 +443,63 @@ erpnext.sales_common = {
 			}
 
 			valuation_rate(doc, cdt, cdn) {
-				calculate_cost_price(doc, cdt, cdn)
+				this.set_base_unit_cost_price(doc, cdt, cdn)
 			}
 
 			last_purchase_rate(doc, cdt, cdn) {
-				calculate_cost_price(doc, cdt, cdn)
+				this.set_base_unit_cost_price(doc, cdt, cdn)
+			}
+
+			gross_profit(doc, cdt, cdn) {
+				const item = locals[cdt][cdn];
+				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
+
+				erpnext.selling.do_not_update_rate = true
+				frappe.model.set_value(item.doctype, item.name, "gross_profit_percentage", item.unit_cost_price ? ((rate / item.unit_cost_price) - 1) * 100.0 : 0.0);
+			}
+
+			gross_profit_percentage(doc, cdt, cdn) {
+				if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
+					const item = locals[cdt][cdn];
+					if (item.gross_profit_percentage && item.gross_profit_calculation_rule && !erpnext.selling.do_not_update_rate) {
+						const rate = item.unit_cost_price * (1 + (item.gross_profit_percentage / 100))
+
+						if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
+							erpnext.selling.do_not_update_rate = true
+							frappe.model.set_value(cdt, cdn, "rate", flt(rate));
+						}
+					} else {
+						erpnext.selling.do_not_update_rate = false;
+					}
+				}
+			}
+
+			gross_profit_calculation_rule(doc, cdt, cdn) {
+				this.set_base_unit_cost_price(doc, cdt, cdn)
+			}
+
+			set_base_unit_cost_price(doc, cdt, cdn) {
+				const item = frappe.get_doc(cdt, cdn)
+				const base_amount_field_for_cost_price = {
+					"Valuation Rate": "valuation_rate",
+					"Last Purchase Rate": "last_purchase_rate",
+					"Supplier Cost Price": "supplier_unit_cost_price"
+				}
+
+				const calculation_field = base_amount_field_for_cost_price[item.gross_profit_calculation_rule];
+				frappe.model.set_value(cdt, cdn, "base_unit_cost_price", item[calculation_field]);
+			}
+
+			base_unit_cost_price(doc, cdt, cdn) {
+				this.calculate_cost_price(doc, cdt, cdn)
+			}
+
+			calculate_cost_price(doc, cdt, cdn) {
+				const item = frappe.get_doc(cdt, cdn)
+				frappe.model.set_value(cdt, cdn, "unit_cost_price", item.base_unit_cost_price + item.additional_costs_amount);
 			}
 		};
 	}
-}
-
-const calculate_cost_price = (doc, cdt, cdn) => {
-	const item = frappe.get_doc(cdt, cdn)
-	const calculation_field = base_amount_field_for_cost_price[item.gross_profit_calculation_rule];
-	frappe.model.set_value(cdt, cdn, "cost_price", item.qty * (item[calculation_field] + item.additional_costs_amount));
 }
 
 erpnext.pre_sales = {

@@ -316,7 +316,8 @@
    "fetch_from": "customer_primary_contact.email_id",
    "fieldname": "email_id",
    "fieldtype": "Read Only",
-   "label": "Email Id"
+   "label": "Email Id",
+   "options": "Email"
   },
   {
    "fieldname": "column_break_26",
@@ -451,7 +452,6 @@
    "report_hide": 1
   },
   {
-   "default": "0",
    "fieldname": "credit_limits",
    "fieldtype": "Table",
    "label": "Credit Limit",
@@ -606,7 +606,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2023-11-17 09:39:18.645577",
+ "modified": "2023-12-28 13:15:36.298369",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",
