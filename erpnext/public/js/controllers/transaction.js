@@ -1,12 +1,6 @@
 // Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 // License: GNU General Public License v3. See license.txt
 
-const gross_profit_calculation_rules = {
-	"Valuation Rate": "valuation_rate",
-	"Last Purchase Rate": "last_purchase_rate",
-	"Supplier Cost Price": "cost_price"
-}
-
 erpnext.TransactionController = class TransactionController extends erpnext.taxes_and_totals {
 	setup() {
 		super.setup()
@@ -726,6 +720,11 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 	}
 
 	on_submit() {
+		if (in_list(["Purchase Invoice", "Sales Invoice"], this.frm.doc.doctype)
+			&& !this.frm.doc.update_stock) {
+			return;
+		}
+
 		this.refresh_serial_batch_bundle_field();
 	}
 
@@ -1988,35 +1987,11 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 	set_gross_profit(item) {
 		if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
-			const gross_profit_basis_field = gross_profit_calculation_rules[item.gross_profit_calculation_rule] || "valuation_rate";
-			const gross_profit_basis = item[gross_profit_basis_field];
+			const gross_profit_basis = item.unit_cost_price || item.valuation_rate;
 
 			const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
 			const gross_profit = flt(((rate - gross_profit_basis) * item.stock_qty), precision("amount", item));
 			frappe.model.set_value(item.doctype, item.name, "gross_profit", gross_profit);
-		}
-	}
-
-	gross_profit_percentage(doc, cdt, cdn) {
-		if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
-			const item = locals[cdt][cdn];
-			if (item.gross_profit_percentage && item.gross_profit_calculation_rule) {
-				const gross_profit_basis_field = gross_profit_calculation_rules[item.gross_profit_calculation_rule]
-				const rate = item[gross_profit_basis_field] * (1 + (item.gross_profit_percentage / 100))
-
-				if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
-					frappe.model.set_value(cdt, cdn, "rate", flt(rate));
-				}
-			}
-		}
-	}
-
-	gross_profit_calculation_rule(doc, cdt, cdn) {
-		const item = frappe.get_doc(cdt, cdn);
-		if (item.gross_profit_percentage) {
-			this.gross_profit_percentage(doc, cdt, cdn)
-		} else {
-			this.set_gross_profit(item);
 		}
 	}
 

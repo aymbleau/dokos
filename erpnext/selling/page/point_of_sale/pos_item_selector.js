@@ -52,6 +52,7 @@ erpnext.PointOfSale.ItemSelector = class {
 	}
 
 	get_items({start = 0, page_length = 40, search_term=''}) {
+		if (this.page_length) { page_length = this.page_length; }
 		const doc = this.events.get_frm().doc;
 		const price_list = (doc && doc.selling_price_list) || this.price_list;
 		let { item_group, pos_profile } = this;
@@ -65,14 +66,28 @@ erpnext.PointOfSale.ItemSelector = class {
 		});
 	}
 
+	render_item_list(items, append = false) {
+		if (!append) {
+			this.$items_container.html('');
+		}
 
-	render_item_list(items) {
-		this.$items_container.html('');
-
-		items.forEach(item => {
+		items?.forEach(item => {
 			const item_html = this.get_item_html(item);
 			this.$items_container.append(item_html);
 		});
+
+		if (items?.length >= (this.page_length || 40)) {
+			// @dokos
+			const $load_more_btn = $('<button class="load-more-btn btn btn-primary-light btn-lg" style="grid-column: span 4;">');
+			$load_more_btn.text(__("Load More"));
+			this.$items_container.append($load_more_btn);
+			$load_more_btn.on("click", async () => {
+				$load_more_btn.remove();
+				const item_count = this.$items_container.find(".item-wrapper").length;
+				const res = await this.get_items({ start: item_count });
+				this.render_item_list(res?.message?.items, true);
+			});
+		}
 	}
 
 	get_item_html(item) {
@@ -147,6 +162,7 @@ erpnext.PointOfSale.ItemSelector = class {
 		this.$component.find('.item-group-field').html('');
 
 		this.search_field = frappe.ui.form.make_control({
+			only_input: true,
 			df: {
 				label: __('Search'),
 				fieldtype: 'Data',
@@ -156,12 +172,16 @@ erpnext.PointOfSale.ItemSelector = class {
 			render_input: true,
 		});
 		this.item_group_field = frappe.ui.form.make_control({
+			only_input: true,
+			no_icon: true,
 			df: {
 				label: __('Item Group'),
 				fieldtype: 'Link',
 				options: 'Item Group',
 				placeholder: __('Select item group'),
 				onchange: function() {
+					this.$input?.blur?.();
+					if (me.item_group === this.value) { return; }
 					me.item_group = this.value;
 					!me.item_group && (me.item_group = me.parent_item_group);
 					me.filter_items();
@@ -182,6 +202,7 @@ erpnext.PointOfSale.ItemSelector = class {
 		this.item_group_field.toggle_label(false);
 
 		this.attach_clear_btn();
+		this.bind_clear_group_on_focus();
 	}
 
 	attach_clear_btn() {
@@ -198,6 +219,13 @@ erpnext.PointOfSale.ItemSelector = class {
 		this.$clear_search_btn.on('click', 'a', () => {
 			this.set_search_value('');
 			this.search_field.set_focus();
+		});
+	}
+
+	bind_clear_group_on_focus() {
+		// @dokos
+		this.item_group_field.$wrapper.on("focusin", () => {
+			this.item_group_field.$input?.val?.("")?.trigger?.("input");
 		});
 	}
 
