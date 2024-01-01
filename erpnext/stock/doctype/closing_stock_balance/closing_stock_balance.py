@@ -128,4 +128,4 @@ def prepare_closing_stock_balance(name):
 		doc.db_set("status", "Completed")
 	except Exception as e:
 		doc.db_set("status", "Failed")
-		doc.log_error(title="Closing Stock Balance Failed")
+		doc.log_error(title=_("Closing Stock Balance Failed"))
