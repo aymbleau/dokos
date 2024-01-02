@@ -141,6 +141,8 @@ def get_data(filters):
 	for record in sales_order_records:
 		customer_record = customer_details.get(record.customer)
 		item_record = item_details.get(record.item_code)
+		if not item_record:
+			continue
 		row = {
 			"item_code": record.get("item_code"),
 			"item_name": item_record.get("item_name"),
