@@ -218,9 +218,9 @@ class SellingController(StockController):
 					idx,
 					bold(item_name),
 					bold(ref_rate_field),
-					bold("net rate"),
+					bold(_("net rate")),
 					bold(rate),
-					get_link_to_form("Selling Settings", "Selling Settings"),
+					get_link_to_form("Selling Settings", "Selling Settings", _("Selling Settings")),
 				),
 				title=_("Invalid Selling Price"),
 			)
