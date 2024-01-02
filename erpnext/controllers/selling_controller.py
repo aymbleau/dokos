@@ -606,12 +606,13 @@ class SellingController(StockController):
 	def set_profit_margins(self):
 		if self.doctype == "Quotation":
 			for item in self.items:
-				if item.base_unit_cost_price:
+				if item.unit_cost_price:
 					item.gross_profit_percentage = flt(
 						item.gross_profit / (item.unit_cost_price * item.stock_qty) * 100.0,
 						self.precision("amount", item),
 					)
 
+				if item.base_rate:
 					item.markup_percentage = flt(
 						(item.base_rate - item.unit_cost_price) / item.base_rate * 100.0,
 						self.precision("amount", item),
