@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 
 field_map = {
 	"Contact": ["first_name", "last_name", "phone", "mobile_no", "email_id", "is_primary_contact"],
@@ -25,31 +26,35 @@ def execute(filters=None):
 def get_columns(filters):
 	party_type = filters.get("party_type")
 	party_type_value = get_party_group(party_type)
+	# @dokos
 	columns = [
-		"{party_type}:Link/{party_type}".format(party_type=party_type),
-		"{party_value_type}::150".format(party_value_type=frappe.unscrub(str(party_type_value))),
-		"Address Line 1",
-		"Address Line 2",
-		"City",
-		"State",
-		"Postal Code",
-		"Country",
-		"Is Primary Address:Check",
-		"First Name",
-		"Last Name",
-		"Phone",
-		"Mobile No",
-		"Email Id",
-		"Is Primary Contact:Check",
+		"{party_type_label}:Link/{party_type}".format(
+			party_type_label=_(party_type), party_type=party_type
+		),
+		"{party_value_type}::150".format(party_value_type=_(frappe.unscrub(str(party_type_value)))),
+		_("Address Line 1"),
+		_("Address Line 2"),
+		_("City"),
+		_("State"),
+		_("Postal Code"),
+		_("Country"),
+		"{0}:Check".format(_("Is Primary Address")),
+		_("First Name"),
+		_("Last Name"),
+		_("Phone"),
+		_("Mobile No"),
+		_("Email Id"),
+		_("{0}:Check").format(_("Is Primary Contact")),
 	]
+	# @dokos
 	if filters.get("party_type") == "Supplier" and frappe.db.get_single_value(
 		"Buying Settings", "supp_master_name"
-	) == ["Naming Series", "Auto Name"]:
-		columns.insert(1, "Supplier Name:Data:150")
+	) in ["Naming Series", "Auto Name"]:
+		columns.insert(1, "{0}:Data:150".format(_("Supplier Name")))
 	if filters.get("party_type") == "Customer" and frappe.db.get_single_value(
 		"Selling Settings", "cust_master_name"
-	) == ["Naming Series", "Auto Name"]:
-		columns.insert(1, "Customer Name:Data:150")
+	) in ["Naming Series", "Auto Name"]:
+		columns.insert(1, "{0}:Data:150".format(_("Customer Name")))
 	return columns
 
 
@@ -98,7 +103,7 @@ def get_party_addresses_and_contact(party_type, party, party_group, filters):
 		if not any([addresses, contacts]):
 			result = [party]
 			result.append(party_groups[party])
-			if filters.get("party_type") in ["Customer", "Supplier"]:
+			if get_party_name_condition(filters):
 				result.append(party_name_map[party])
 			result.extend(add_blank_columns_for("Contact"))
 			result.extend(add_blank_columns_for("Address"))
@@ -111,7 +116,7 @@ def get_party_addresses_and_contact(party_type, party, party_group, filters):
 			for idx in range(0, max_length):
 				result = [party]
 				result.append(party_groups[party])
-				if filters.get("party_type") in ["Customer", "Supplier"]:
+				if get_party_name_condition(filters):
 					result.append(party_name_map[party])
 				address = addresses[idx] if idx < len(addresses) else add_blank_columns_for("Address")
 				contact = contacts[idx] if idx < len(contacts) else add_blank_columns_for("Contact")
@@ -119,6 +124,18 @@ def get_party_addresses_and_contact(party_type, party, party_group, filters):
 				result.extend(contact)
 				data.append(result)
 	return data
+
+
+def get_party_name_condition(filters):
+	if filters.get("party_type") == "Customer" and frappe.db.get_single_value(
+		"Selling Settings", "cust_master_name"
+	) in ["Naming Series", "Auto Name"]:
+		return True
+
+	if filters.get("party_type") == "Supplier" and frappe.db.get_single_value(
+		"Buying Settings", "supp_master_name"
+	) in ["Naming Series", "Auto Name"]:
+		return True
 
 
 def get_party_details(party_type, party_list, doctype, party_details):
@@ -130,7 +147,7 @@ def get_party_details(party_type, party_list, doctype, party_details):
 
 	records = frappe.get_list(doctype, filters=filters, fields=fields, as_list=True)
 	for d in records:
-		details = party_details.get(d[0])
+		details = party_details.get(d[0], {})
 		details.setdefault(frappe.scrub(doctype), []).append(d[1:])
 	return party_details
 
