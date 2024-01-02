@@ -12164,6 +12164,7 @@ To make Customer based incentive schemes.,Faire des programmes d'incitation bas�
 "To not apply Pricing Rule in a particular transaction, all applicable Pricing Rules should be disabled.","Pour ne pas appliquer la règle de prix dans une transaction particulière, toutes les règles de tarification applicables doivent être désactivées en cochant la case 'Ignorer les règles de prix'.",
 To order,A commander,
 "To overrule this, enable '{0}' in company {1}","Pour contourner cela, activez '{0}' dans la société {1}",
+"To reconcile this credit note with sales invoice {0}, use the {1} dashboard","Pour rapprocher cette note de crédit avec la facture {0}, utilisez le tableau de bord de {1}",
 To refund,A rembourser,Event Registration
 To refund,À rembourser,
 "To set this Fiscal Year as Default, click on 'Set as Default'","Pour définir cet Exercice Fiscal par défaut, cliquez sur ""Définir par défaut""",
