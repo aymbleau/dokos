@@ -33,6 +33,7 @@ class SellingController(StockController):
 		self.set_qty_as_per_stock_uom()
 		self.set_po_nos(for_validate=True)
 		self.set_gross_profit()
+		self.set_profit_margins()
 		set_default_income_account_for_item(self)
 		self.set_customer_address()
 		self.validate_for_duplicate_items()
@@ -601,6 +602,20 @@ class SellingController(StockController):
 				item.gross_profit = flt(
 					((item.base_rate - item.valuation_rate) * item.stock_qty), self.precision("amount", item)
 				)
+
+	def set_profit_margins(self):
+		if self.doctype == "Quotation":
+			for item in self.items:
+				if item.base_unit_cost_price:
+					item.gross_profit_percentage = flt(
+						item.gross_profit / (item.unit_cost_price * item.stock_qty) * 100.0,
+						self.precision("amount", item),
+					)
+
+					item.markup_percentage = flt(
+						(item.base_rate - item.unit_cost_price) / item.base_rate * 100.0,
+						self.precision("amount", item),
+					)
 
 	def set_customer_address(self):
 		address_dict = {
