@@ -55,6 +55,7 @@ class QuotationItem(Document):
 		last_purchase_rate: DF.Currency
 		margin_rate_or_amount: DF.Float
 		margin_type: DF.Literal["", "Percentage", "Amount"]
+		markup_percentage: DF.Percent
 		net_amount: DF.Currency
 		net_rate: DF.Currency
 		page_break: DF.Check
