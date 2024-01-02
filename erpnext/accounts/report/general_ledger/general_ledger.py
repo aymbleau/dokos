@@ -237,7 +237,7 @@ def get_gl_entries(filters, accounting_dimensions):
 			`tabGL Entry`.voucher_type, `tabGL Entry`.voucher_subtype, `tabGL Entry`.voucher_no, {dimension_fields} `tabGL Entry`.cost_center, `tabGL Entry`.project,
 			`tabGL Entry`.accounting_journal, {transaction_currency_fields}
 			`tabGL Entry`.against_voucher_type, `tabGL Entry`.against_voucher, `tabGL Entry`.account_currency, acc.account_number,
-			`tabGL Entry`.remarks, `tabGL Entry`.against, `tabGL Entry`.is_opening, `tabGL Entry`.creation {select_fields}
+			`tabGL Entry`.remarks, `tabGL Entry`.against_link, `tabGL Entry`.is_opening, `tabGL Entry`.creation {select_fields}
 		from `tabGL Entry`
 		left join `tabAccount` as acc
 		on `tabGL Entry`.account = acc.name
@@ -445,6 +445,7 @@ def initialize_gle_map(gl_entries, filters):
 	group_by = group_by_field(filters.get("group_by"))
 
 	for gle in gl_entries:
+		gle.against = gle.get("against_link") or gle.get("against")
 		gle_map.setdefault(gle.get(group_by), _dict(totals=get_totals_dict(), entries=[]))
 
 	return gle_map
