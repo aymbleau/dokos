@@ -456,13 +456,38 @@ erpnext.sales_common = {
 
 				erpnext.selling.do_not_update_rate = true
 				frappe.model.set_value(item.doctype, item.name, "gross_profit_percentage", item.unit_cost_price ? ((rate / item.unit_cost_price) - 1) * 100.0 : 0.0);
+				frappe.model.set_value(item.doctype, item.name, "markup_percentage", rate ? ((rate - item.unit_cost_price) / rate) * 100.0 : 0.0);
 			}
 
 			gross_profit_percentage(doc, cdt, cdn) {
+				if (this.frm.fields_dict["items"].grid.fields_map["gross_profit_percentage"].read_only) {
+					return
+				}
+
 				if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
 					const item = locals[cdt][cdn];
 					if (item.gross_profit_percentage && item.gross_profit_calculation_rule && !erpnext.selling.do_not_update_rate) {
 						const rate = item.unit_cost_price * (1 + (item.gross_profit_percentage / 100))
+
+						if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
+							erpnext.selling.do_not_update_rate = true
+							frappe.model.set_value(cdt, cdn, "rate", flt(rate));
+						}
+					} else {
+						erpnext.selling.do_not_update_rate = false;
+					}
+				}
+			}
+
+			markup_percentage(doc, cdt, cdn) {
+				if (this.frm.fields_dict["items"].grid.fields_map["markup_percentage"].read_only) {
+					return
+				}
+
+				if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
+					const item = locals[cdt][cdn];
+					if (item.markup_percentage && item.gross_profit_calculation_rule && !erpnext.selling.do_not_update_rate) {
+						const rate = item.unit_cost_price / (100 - item.markup_percentage) * 100
 
 						if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
 							erpnext.selling.do_not_update_rate = true
