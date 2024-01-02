@@ -15,6 +15,7 @@
   "selling_price_list",
   "maintain_same_rate_action",
   "role_to_override_stop_action",
+  "calculate_item_price_based_on",
   "column_break_15",
   "maintain_same_sales_rate",
   "editable_price_list_rate",
@@ -207,6 +208,14 @@
    "fieldname": "blanket_order_allowance",
    "fieldtype": "Float",
    "label": "Blanket Order Allowance (%)"
+  },
+  {
+   "default": "Mark-up Percentage",
+   "description": "This option is available in Quotations",
+   "fieldname": "calculate_item_price_based_on",
+   "fieldtype": "Select",
+   "label": "Calculate item price based on",
+   "options": "Mark-up Percentage\nMargin Percentage"
   }
  ],
  "icon": "fa fa-cog",
@@ -214,7 +223,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2023-12-04 12:03:59.034319",
+ "modified": "2024-01-02 14:43:05.390595",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Selling Settings",
