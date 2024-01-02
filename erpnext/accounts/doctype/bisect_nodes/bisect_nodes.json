@@ -39,7 +39,7 @@
   {
    "fieldname": "period_from_date",
    "fieldtype": "Datetime",
-   "label": "Period_from_date"
+   "label": "Period From Date"
   },
   {
    "fieldname": "period_to_date",
