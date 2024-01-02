@@ -32,7 +32,6 @@ def after_install():
 	add_standard_navbar_items()
 	add_app_name()
 	setup_address_and_contact_permissions()
-	hide_workspaces()
 	update_roles()
 	frappe.db.commit()
 
@@ -211,13 +210,6 @@ def add_standard_navbar_items():
 
 def add_app_name():
 	frappe.db.set_single_value("Website Settings", "app_name", "Dokos")
-
-
-def hide_workspaces():
-	# @dokos
-	# for ws in ["Integration", "Settings"]:
-	# 	frappe.db.set_value("Workspace", ws, "public", 0)
-	pass
 
 
 def set_venue_settings_defaults():
