@@ -147,6 +147,7 @@
   "loyalty_amount",
   "column_break_77",
   "loyalty_program",
+  "dont_create_loyalty_points",
   "loyalty_redemption_account",
   "loyalty_redemption_cost_center",
   "contact_and_address_tab",
@@ -888,8 +889,7 @@
    "label": "Loyalty Program",
    "no_copy": 1,
    "options": "Loyalty Program",
-   "print_hide": 1,
-   "read_only": 1
+   "print_hide": 1
   },
   {
    "depends_on": "redeem_loyalty_points",
@@ -1875,19 +1875,12 @@
    "label": "Update Billed Amount in Delivery Note"
   },
   {
-   "fieldname": "accounting_journal",
-   "fieldtype": "Link",
-   "label": "Accounting Journal",
-   "options": "Accounting Journal",
-   "read_only": 1
-  },
-  {
-   "fieldname": "clearance_date",
-   "fieldtype": "Date",
-   "hidden": 1,
-   "label": "Clearance Date",
-   "no_copy": 1,
-   "print_hide": 1
+   "default": "0",
+   "depends_on": "loyalty_program",
+   "fieldname": "dont_create_loyalty_points",
+   "fieldtype": "Check",
+   "label": "Don't Create Loyalty Points",
+   "no_copy": 1
   }
  ],
  "icon": "uil uil-file-alt",
@@ -1902,7 +1895,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2023-11-23 16:56:29.679499",
+ "modified": "2024-01-02 17:25:46.027523",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
