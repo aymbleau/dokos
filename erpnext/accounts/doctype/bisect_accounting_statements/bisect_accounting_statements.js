@@ -90,7 +90,7 @@ frappe.ui.form.on("Bisect Accounting Statements", {
 		frm.call({
 			doc: frm.doc,
 			freeze: true,
-			freeze_message: __("Rebuilding BTree for period ..."),
+			freeze_message: __("Rebuilding Tree for period ..."),
 			method: 'build_tree',
 			callback: (r) => {
 				frm.trigger("render_heatmap");
