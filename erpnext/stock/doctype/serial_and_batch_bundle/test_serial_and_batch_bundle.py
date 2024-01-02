@@ -435,7 +435,7 @@ class TestSerialandBatchBundle(FrappeTestCase):
 		).name
 
 		pr = make_purchase_receipt(
-			item_code=item.item_code,
+			item_code=item,
 			warehouse="_Test Warehouse - _TC",
 			qty=3,
 			rate=500,
@@ -451,7 +451,7 @@ class TestSerialandBatchBundle(FrappeTestCase):
 					{
 						"doctype": "Serial No",
 						"serial_no": serial_no,
-						"item_code": item.item_code,
+						"item_code": item,
 					}
 				).insert(ignore_permissions=True)
 
