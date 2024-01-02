@@ -6,7 +6,10 @@
 
 import frappe
 import frappe.defaults
-from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+from frappe.custom.doctype.property_setter.property_setter import (
+	delete_property_setter,
+	make_property_setter,
+)
 from frappe.model.document import Document
 from frappe.utils import cint
 
@@ -25,6 +28,7 @@ class SellingSettings(Document):
 		allow_negative_rates_for_items: DF.Check
 		allow_sales_order_creation_for_expired_quotation: DF.Check
 		blanket_order_allowance: DF.Float
+		calculate_item_price_based_on: DF.Literal["Mark-up Percentage", "Margin Percentage"]
 		create_tasks_from_sales_order: DF.Check
 		cust_master_name: DF.Literal["Customer Name", "Naming Series", "Auto Name"]
 		customer_group: DF.Link | None
@@ -48,6 +52,7 @@ class SellingSettings(Document):
 		self.toggle_hide_tax_id()
 		self.toggle_editable_rate_for_bundle_items()
 		self.toggle_discount_accounting_fields()
+		self.toggle_item_price_calculation_rule()
 
 	def validate(self):
 		for key in [
@@ -149,3 +154,21 @@ class SellingSettings(Document):
 				"Code",
 				validate_fields_for_doctype=False,
 			)
+
+	def toggle_item_price_calculation_rule(self):
+		read_only_field = "gross_profit_percentage"
+		displayed_field = "markup_percentage"
+		if self.calculate_item_price_based_on == "Margin Percentage":
+			read_only_field = "markup_percentage"
+			displayed_field = "gross_profit_percentage"
+
+		delete_property_setter("Quotation Item", "read_only", displayed_field)
+
+		make_property_setter(
+			"Quotation Item",
+			read_only_field,
+			"read_only",
+			1,
+			"Check",
+			validate_fields_for_doctype=False,
+		)
