@@ -163,6 +163,7 @@ class SIGCalculator:
 			return 0.0
 
 		entries = self.get_accounting_entries(accounts)
+
 		return sum(entry.credit - entry.debit for entry in entries)
 
 	def calcul_marge_commerciale(self):
@@ -244,7 +245,7 @@ class SIGCalculator:
 		self.data[_("Subventions d'exploitation")][self.period_key] = subsidies
 
 		# 4.2 Charges de personnel
-		employees_accounts = self.get_accounts("expense", "64")
+		employees_accounts = self.get_accounts("expense", ("63", "64"))
 		employees_expenses = self.get_accounts_balance(employees_accounts)
 		self.data[_("Charges de personnel")][self.period_key] = employees_expenses
 
