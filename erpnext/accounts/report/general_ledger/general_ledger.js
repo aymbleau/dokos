@@ -59,12 +59,9 @@ frappe.query_reports["General Ledger"] = {
 			}
 		},
 		{
-			"fieldname":"against_voucher",
+			"fieldname":"against_voucher_no",
 			"label": __("Against Voucher No"),
 			"fieldtype": "Data",
-			on_change: function() {
-				frappe.query_report.set_filter_value('group_by', "Group by Against Voucher");
-			}
 		},
 		{
 			"fieldtype": "Break",
