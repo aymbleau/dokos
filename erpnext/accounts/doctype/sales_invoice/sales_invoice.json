@@ -1881,7 +1881,22 @@
    "fieldtype": "Check",
    "label": "Don't Create Loyalty Points",
    "no_copy": 1
-  }
+  },
+  {
+    "fieldname": "accounting_journal",
+    "fieldtype": "Link",
+    "label": "Accounting Journal",
+    "options": "Accounting Journal",
+    "read_only": 1
+   },
+   {
+    "fieldname": "clearance_date",
+    "fieldtype": "Date",
+    "hidden": 1,
+    "label": "Clearance Date",
+    "no_copy": 1,
+    "print_hide": 1
+   }
  ],
  "icon": "uil uil-file-alt",
  "idx": 181,
