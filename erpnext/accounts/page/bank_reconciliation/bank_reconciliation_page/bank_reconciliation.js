@@ -4,11 +4,6 @@ frappe.provide("erpnext.bank_reconciliation")
 
 erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 	constructor(wrapper) {
-		this.page = frappe.ui.make_app_page({
-			parent: wrapper,
-			title: __("Bank Reconciliation"),
-			single_column: true
-		});
 		this.parent = wrapper;
 		this.page = this.parent.page;
 
@@ -19,8 +14,16 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 		)
 		this.bank_account = this.user_bank_account;
 		this.date_range = [frappe.datetime.add_months(frappe.datetime.get_today(),-1), frappe.datetime.get_today()];
-		frappe.utils.make_event_emitter(erpnext.bank_reconciliation);
+
+		this.emit_initial_events()
+
 		this.make();
+	}
+
+	emit_initial_events() {
+		if (this.user_bank_account) {
+			erpnext.bank_reconciliation.trigger("filter_change", {name: 'BANK_ACCOUNT', value: this.user_bank_account})
+		}
 	}
 
 	make() {
