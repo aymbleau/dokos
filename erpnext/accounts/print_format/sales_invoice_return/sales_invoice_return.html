@@ -17,7 +17,7 @@
 
 {%- macro render_taxes(df, doc) -%}
 	{%- set data = doc.get(df.fieldname)[df.start:df.end] -%}
-	<div class="row">
+	<div class="row tax-print-section" style="margin-top: 0px !important;">
 		<div class="col-xs-6"></div>
 		<div class="col-xs-6">
 			{%- for charge in data -%}
