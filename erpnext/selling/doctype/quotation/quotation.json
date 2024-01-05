@@ -639,8 +639,7 @@
    "fieldname": "discount_amount",
    "fieldtype": "Currency",
    "label": "Additional Discount Amount",
-   "options": "currency",
-   "print_hide": 1
+   "options": "currency"
   },
   {
    "fieldname": "totals",
@@ -1080,7 +1079,7 @@
  "idx": 82,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-07-28 16:57:43.666306",
+ "modified": "2024-01-05 15:56:54.965566",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation",
