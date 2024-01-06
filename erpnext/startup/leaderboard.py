@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 from frappe.utils.deprecations import deprecated
 
 
@@ -62,9 +63,6 @@ def get_leaderboards():
 			"icon": "customer",
 		},
 	}
-
-	leaderboard_file = frappe.get_pymodule_path("erpnext.startup", "leaderboard.py")
-	send_translations(get_dict("pyfile", leaderboard_file))
 
 	return leaderboards
 
