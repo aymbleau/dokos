@@ -23,6 +23,7 @@ frappe.ui.form.on('Item Booking Calendar', {
 					fieldtype: "MultiCheck",
 					fieldname: "days",
 					label: __("Days"),
+					sort_options: false,
 					options: all_days.map(day => ({
 						label: __(day),
 						value: day,
