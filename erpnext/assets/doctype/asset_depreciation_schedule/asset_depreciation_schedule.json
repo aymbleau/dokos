@@ -9,6 +9,7 @@
  "field_order": [
   "asset",
   "naming_series",
+  "company",
   "column_break_2",
   "gross_purchase_amount",
   "opening_accumulated_depreciation",
@@ -150,36 +151,52 @@
    "read_only": 1
   },
   {
-    "fieldname": "opening_accumulated_depreciation",
-    "fieldtype": "Currency",
-    "hidden": 1,
-    "label": "Opening Accumulated Depreciation",
-    "options": "Company:company:default_currency",
-    "print_hide": 1,
-    "read_only": 1
-   },
-   {
-    "fieldname": "gross_purchase_amount",
-    "fieldtype": "Currency",
-    "hidden": 1,
-    "label": "Gross Purchase Amount",
-    "options": "Company:company:default_currency",
-    "print_hide": 1,
-    "read_only": 1
-   },
-   {
-    "fieldname": "number_of_depreciations_booked",
-    "fieldtype": "Int",
-    "hidden": 1,
-    "label": "Number of Depreciations Booked",
-    "print_hide": 1,
+   "fieldname": "opening_accumulated_depreciation",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Opening Accumulated Depreciation",
+   "options": "Company:company:default_currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "gross_purchase_amount",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Gross Purchase Amount",
+   "options": "Company:company:default_currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "number_of_depreciations_booked",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Number of Depreciations Booked",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fetch_from": "asset.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "asset.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
    "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-02-26 16:37:23.734806",
+ "modified": "2024-01-08 16:31:04.533928",
  "modified_by": "Administrator",
  "module": "Assets",
  "name": "Asset Depreciation Schedule",
