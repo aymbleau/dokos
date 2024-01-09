@@ -74,6 +74,11 @@ class ModeofPayment(Document):
 				).format(frappe.bold(", ".join(pos_profiles)), frappe.bold(str(self.name)))
 				frappe.throw(message, title=_("Not Allowed"))
 
+	def get_company_default_account(self, company):
+		for account in self.accounts:
+			if account.company == company:
+				return account.default_account
+
 
 def get_authorized_modes_of_payment():
 	enabled_payment_gateways = frappe.get_all(
