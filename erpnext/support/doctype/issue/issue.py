@@ -171,7 +171,13 @@ def get_issue_list(doctype, txt, filters, limit_start, limit_page_length=20, ord
 		ignore_permissions = True
 
 	return get_list(
-		doctype, txt, filters, limit_start, limit_page_length, ignore_permissions=ignore_permissions, order_by=order_by
+		doctype,
+		txt,
+		filters,
+		limit_start,
+		limit_page_length,
+		ignore_permissions=ignore_permissions,
+		order_by=order_by,
 	)
 
 
@@ -190,7 +196,7 @@ def set_status(name, status):
 def auto_close_tickets():
 	"""Auto-close replied support tickets after 7 days"""
 	auto_close_after_days = (
-		frappe.db.get_value("Support Settings", "Support Settings", "close_issue_after_days") or 7
+		frappe.db.get_single_value("Support Settings", "close_issue_after_days") or 7
 	)
 
 	table = frappe.qb.DocType("Issue")
