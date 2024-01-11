@@ -280,6 +280,7 @@ class AssetDepreciationSchedule(Document):
 				prev_depreciation_amount = 0
 
 			depreciation_amount = get_depreciation_amount(
+				self,
 				asset_doc,
 				value_after_depreciation,
 				row,
