@@ -574,6 +574,7 @@ def date_difference(to_date, from_date):
 
 @erpnext.allow_regional
 def get_depreciation_amount(
+	asset_depr_schedule,
 	asset,
 	depreciable_value,
 	fb_row,
@@ -624,27 +625,6 @@ def get_straight_line_or_manual_depr_amount(
 			- flt(asset.opening_accumulated_depreciation)
 			- flt(row.expected_value_after_useful_life)
 		) / flt(row.total_number_of_depreciations - asset.number_of_depreciations_booked)
-
-
-@erpnext.allow_regional
-def get_wdv_or_dd_depr_amount(
-	asset,
-	fb_row,
-	depreciable_value,
-	schedule_idx,
-	prev_depreciation_amount,
-	has_wdv_or_dd_non_yearly_pro_rata,
-	asset_depr_schedule,
-):
-	return get_default_wdv_or_dd_depr_amount(
-		asset,
-		fb_row,
-		depreciable_value,
-		schedule_idx,
-		prev_depreciation_amount,
-		has_wdv_or_dd_non_yearly_pro_rata,
-		asset_depr_schedule,
-	)
 
 
 @erpnext.allow_regional
