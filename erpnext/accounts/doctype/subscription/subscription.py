@@ -587,3 +587,14 @@ def make_subscription(source_name, target_doc=None, ignore_permissions=False) ->
 def update_item(obj, target, source_parent):
 	if booked_item := frappe.db.get_value("Item", obj.get("item_code"), "booked_item"):
 		target.booked_item = booked_item
+
+
+def update_subscription_state(doc, method=None):
+	if doc.subscription:
+		subscription = frappe.get_doc("Subscription", doc.subscription)
+		if (
+			doc.docstatus == 1
+			and doc.from_date == subscription.current_invoice_start
+			and doc.to_date == subscription.current_invoice_end
+		):
+			subscription.set_state("invoice", doc.name)
