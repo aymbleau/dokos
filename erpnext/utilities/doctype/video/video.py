@@ -56,11 +56,15 @@ def get_frequency(value):
 
 def update_youtube_data():
 	# Called every 30 minutes via hooks
-	video_settings = frappe.get_cached_doc("Video Settings")
-	if not video_settings.enable_youtube_tracking:
+	settings = frappe.db.get_value(
+		"Video Settings", "Video Settings", ["enable_youtube_tracking", "frequency"]
+	)
+	enable_youtube_tracking, frequency = settings[0], settings[1]
+
+	if not cint(enable_youtube_tracking):
 		return
 
-	frequency = get_frequency(video_settings.frequency)
+	frequency = get_frequency(frequency)
 	time = datetime.now()
 	timezone = pytz.timezone(frappe.utils.get_time_zone())
 	site_time = time.astimezone(timezone)
