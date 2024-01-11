@@ -72,15 +72,17 @@ frappe.ui.form.TaskAssignmentQuickEntryForm = class TaskAssignmentQuickEntryForm
 	}
 
 	_get_field(fieldname) {
-		return this.meta.fields.find(df => df.fieldname === fieldname)
+		return frappe.meta.get_docfield(this.doctype, fieldname, this.doc.name);
 	}
 
 	_get_all_fields() {
-		const field = (fieldname, overrides = {}) => ({
-			...this._get_field(fieldname),
-			...overrides,
-		})
+		const field = (fieldname, overrides = {}) => {
+			const df = this._get_field(fieldname);
+			Object.assign(df, overrides);
+			return df;
+		}
 		const defaultMode = this.doc?.end_time ? "Time" : "Duration";
+		const NO_DEPENDS_ON = { depends_on: "", read_only_depends_on: "", mandatory_depends_on: "" };
 		return [
 			{
 				fieldtype: "Select",
@@ -98,11 +100,16 @@ frappe.ui.form.TaskAssignmentQuickEntryForm = class TaskAssignmentQuickEntryForm
 			field("start_date"),
 			field("end_date"),
 			{ fieldtype: "Section Break" },
-			field("project", { depends_on: "", read_only_depends_on: "", mandatory_depends_on: "" }),
+			field("project", {
+				...NO_DEPENDS_ON,
+				get_query: () => ({
+					filters: {
+						status: "Open",
+					},
+				}),
+			}),
 			field("task", {
-				depends_on: "",
-				read_only_depends_on: "",
-				mandatory_depends_on: "",
+				...NO_DEPENDS_ON,
 				get_query: () => ({
 					filters: {
 						project: this.dialog.get_value("project"),
