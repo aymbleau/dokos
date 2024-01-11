@@ -142,7 +142,14 @@ export class PMTimeLogDialog {
 				reqd: 1,
 			},
 			{ fieldtype: "Section Break", label: "Details", hide_border: 1, collapsible: 1 },
-			field("project", NO_DEPENDS_ON),
+			field("project", {
+				...NO_DEPENDS_ON,
+				get_query: () => ({
+					filters: {
+						status: "Open",
+					},
+				}),
+			}),
 			field("activity_type", NO_DEPENDS_ON),
 			// {
 			// 	fieldtype: "Link",
