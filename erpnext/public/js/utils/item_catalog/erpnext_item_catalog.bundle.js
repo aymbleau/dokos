@@ -14,6 +14,20 @@ erpnext.ItemCatalogRender = class ItemCatalogRender {
 			this.item_query = erpnext.queries.item().query;
 		}
 
+		this.search_filters = [["Item", "has_variants", "=", false]]
+		const buying_doctypes = ["Purchase Order", "Purchase Invoice", "Purchase Receipt"]
+		const selling_doctypes = ["Sales Order", "Sales Invoice", "Sales Receipt"]
+
+		if (selling_doctypes.includes(frm.doc.doctype)) {
+			this.search_filters.push([
+				"Item", "is_sales_item", "=", true
+			])
+		} else if (buying_doctypes.includes(frm.doc.doctype)) {
+			this.search_filters.push([
+				"Item", "is_purchase_item", "=", true
+			])
+		}
+
 		this.grid = this.frm.get_field("items").grid;
 		this.setup();
 	}
@@ -61,6 +75,7 @@ erpnext.ItemCatalogRender = class ItemCatalogRender {
 					{ component: CatalogItemContents },
 				],
 				item_footer: [],
+				search_filters: this.search_filters
 			},
 		});
 	}
