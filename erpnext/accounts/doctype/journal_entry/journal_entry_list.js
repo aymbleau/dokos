@@ -15,4 +15,16 @@ frappe.listview_settings["Journal Entry"] = {
 			];
 		}
 	},
+	onload: function(list_view) {
+		frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
+			list_view.page.add_actions_menu_item(
+				__("Accounting Journal Adjustment"),
+				() => {
+					const docnames = list_view.get_checked_items(true);
+					new erpnext.journalAdjustment({doctype: list_view.doctype, docnames: docnames})
+				},
+				true
+			);
+		});
+	}
 };
