@@ -1041,7 +1041,6 @@ class JournalEntry(AccountsController):
 		self.total_amount_in_words = money_in_words(amt, currency)
 
 	def build_gl_map(self):
-
 		gl_map = []
 		self.get_against_accounts()
 		for d in self.get("accounts"):
