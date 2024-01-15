@@ -1,33 +1,7 @@
-workflow:
-  rules:
-    # Exclude commits with a title containing "[no-ci]"
-    - if: $CI_COMMIT_TITLE =~ /\[no-ci\]/
-      when: never
-
-    # Don't run for the source branch if there is an open merge request (to avoid duplicate builds)
-    # https://docs.gitlab.com/ee/ci/yaml/workflow.html#switch-between-branch-pipelines-and-merge-request-pipelines
-    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
-      when: never
-
-    # Don't run for forks, unless either triggered by a maintainer, or the MR is approved
-    - if: ($CI_MERGE_REQUEST_SOURCE_PROJECT_ID && $CI_MERGE_REQUEST_SOURCE_PROJECT_ID != $CI_PROJECT_ID) && ($GITLAB_USER_EMAIL !~ /@dokos\.io$/ && $CI_MERGE_REQUEST_APPROVED != "true")
-      when: never
-
-    # Don't run when MR is tagged "Skip CI"
-    - if: $CI_MERGE_REQUEST_LABELS =~ /Skip CI/
-      when: never
-
-    # Run for merge requests, or...
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-
-    # or run if the branch is the v3.x.x, v3.x.x-hotfix, master or develop branch
-    - if: $CI_COMMIT_REF_NAME =~ /(\.x\.x|master|develop)/
-
-    # or run if there is a tag
-    - if: $CI_COMMIT_TAG != null
-
-    # or if branch name starts with "ci-"
-    - if: $CI_COMMIT_REF_NAME =~ /^ci-/
+include:
+  - project: "dokos/docli"
+    ref: develop
+    file: "/.gitlab-ci.base.yml"
 
 stages:
   - Unit Tests
@@ -40,19 +14,6 @@ unittests:
   image: $DOCLI_IMAGE
   stage: Unit Tests
 
-  rules:
-    # Skip if the commit message contains "[skip-tests]"
-    - if: $CI_COMMIT_MESSAGE =~ /\[skip-tests\]/
-      when: never
-    - if: $CI_COMMIT_REF_NAME =~ /(\.x\.x|master|develop)/
-      variables:
-        BASE_BRANCH: "${CI_COMMIT_REF_NAME}"
-    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /(\.x\.x|master|develop)/
-      variables:
-        BASE_BRANCH: "${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}"
-    - if: $CI_COMMIT_MESSAGE =~ /\[dodock-branch=(.*)\]/
-    - if: $CI_COMMIT_TAG == null
-
   services:
     - name: mariadb:10.6
       command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci', '--character-set-client-handshake=FALSE', '--innodb_read_only_compressed=OFF']
@@ -64,18 +25,15 @@ unittests:
       alias: redis_socketio
 
   variables:
-    BASE_BRANCH: "develop"
     MYSQL_DATABASE: "test_dodock"
     MYSQL_ROOT_PASSWORD: "test_dodock"
 
   before_script:
-    # Fetch base branch from commit message if it contains "[dodock-branch=<branch>]"
-    - export BRANCH_FROM_COMMIT_MESSAGE=$(echo "$CI_COMMIT_MESSAGE" | sed -n 's/.*\[dodock-branch=\(.*\)\].*/\1/p')
-    - if [ -n "$BRANCH_FROM_COMMIT_MESSAGE" ]; then export BASE_BRANCH="$BRANCH_FROM_COMMIT_MESSAGE"; fi
-
-    - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-branch $BASE_BRANCH
-    - bench get-app https://gitlab.com/dokos/payments.git --branch develop
-    - bench get-app https://gitlab.com/dokos/webshop.git --branch develop
+    - set -e
+    - export APPS_BRANCH="$(/ci-utils/get-branch.sh)"
+    - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-branch $APPS_BRANCH
+    - bench get-app https://gitlab.com/dokos/payments.git --branch $APPS_BRANCH
+    - bench get-app https://gitlab.com/dokos/webshop.git --branch $APPS_BRANCH
     - bench get-app /builds/dokos/dokos/
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
@@ -101,33 +59,10 @@ build_docker:
   image: docker:git
   services:
     - docker:dind
-  variables:
-    DOKOS_BRANCH: "${CI_COMMIT_REF_NAME}"
-    DODOCK_BRANCH: "v3.x.x-hotfix"
   script:
-    # Set image tag
-    - IMAGE_TAG=$CI_COMMIT_TAG
-    - if [ -z "$IMAGE_TAG" ]; then
-        IMAGE_TAG=$CI_COMMIT_SHORT_SHA;
-      fi
-
-    # Override image tag from commit message if it contains "[docker-tag=<branch>]"
-    - TAG_FROM_COMMIT_MESSAGE=$(echo "$CI_COMMIT_MESSAGE" | sed -n 's/.*\[docker-tag=\(.*\)\].*/\1/p')
-    - if [ -n "$TAG_FROM_COMMIT_MESSAGE" ]; then IMAGE_TAG="$TAG_FROM_COMMIT_MESSAGE"; fi
-
-    # Set image name
-    - IMAGE_NAME="$CI_REGISTRY_IMAGE:$IMAGE_TAG"
-
-    # Set dodock branch
-    - if echo "$CI_COMMIT_REF_NAME" | grep -Eq '(\.x\.x|main|master|develop)'; then
-        DODOCK_BRANCH="$CI_COMMIT_REF_NAME";
-      fi
-
-    # Override dodock branch from commit message if it contains "[dodock-branch=<branch>]"
-    - BRANCH_FROM_COMMIT_MESSAGE=$(echo "$CI_COMMIT_MESSAGE" | sed -n 's/.*\[dodock-branch=\(.*\)\].*/\1/p')
-    - if [ -n "$BRANCH_FROM_COMMIT_MESSAGE" ]; then
-        DODOCK_BRANCH="$BRANCH_FROM_COMMIT_MESSAGE";
-      fi
+    - set -e
+    - export APPS_BRANCH="$(/ci-utils/get-branch.sh)"
+    - export IMAGE_NAME="$(/ci-utils/build.sh get-image-name)"
 
     - echo "Building image $IMAGE_NAME"
     - git clone https://github.com/frappe/frappe_docker.git
@@ -135,18 +70,9 @@ build_docker:
     - |-
       export APPS_JSON=$(cat <<-EOF
       [
-        {
-          "url": "https://gitlab.com/dokos/payments",
-          "branch": "develop"
-        },
-        {
-          "url": "https://gitlab.com/dokos/hrms",
-          "branch": "develop"
-        },
-        {
-          "url": "https://gitlab.com/dokos/dokos",
-          "branch": "$DOKOS_BRANCH"
-        }
+        { "url": "https://gitlab.com/dokos/payments", "branch": "$APPS_BRANCH" },
+        { "url": "https://gitlab.com/dokos/hrms", "branch": "$APPS_BRANCH" },
+        { "url": "https://gitlab.com/dokos/dokos", "branch": "$CI_COMMIT_REF_NAME" }
       ]
       EOF
       )
@@ -156,7 +82,7 @@ build_docker:
     - >
       docker build \
         --build-arg=FRAPPE_PATH=https://gitlab.com/dokos/dodock \
-        --build-arg=FRAPPE_BRANCH=$DODOCK_BRANCH \
+        --build-arg=FRAPPE_BRANCH=$APPS_BRANCH \
         --build-arg=PYTHON_VERSION=3.10.6 \
         --build-arg=NODE_VERSION=18.16.1 \
         --build-arg=APPS_JSON_BASE64="$APPS_JSON_BASE64" \
@@ -164,28 +90,19 @@ build_docker:
         --file=images/custom/Containerfile .
 
     - echo "Logging in to registry $CI_REGISTRY"
-    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
+    - /ci-utils/build.sh login
 
     - echo "Pushing image $IMAGE_NAME"
     - docker push $IMAGE_NAME
 
-    # Push latest tag if the commit is tagged
-    - if [ -n "$CI_COMMIT_TAG" ]; then
-        N="$CI_REGISTRY_IMAGE:latest";
-        echo "Pushing image $N";
-        docker tag $IMAGE_NAME $N; docker push $N;
-      fi
-
-    # Push hotfix tag if the commit is on the hotfix branch
-    - if [ "$CI_COMMIT_REF_NAME" = "v3.x.x-hotfix" ]; then
-        N="$CI_REGISTRY_IMAGE:hotfix";
-        echo "Pushing image $N";
-        docker tag $IMAGE_NAME $N; docker push $N;
+    # Push latest tag if the commit is tagged and is the latest release (across all major versions)
+    - if [ "$(/ci-utils/build.sh is-latest-release $CI_COMMIT_TAG)" ]; then
+        N=$(/ci-utils/build.sh get-image-name latest);
+        echo "Pushing image $N"; docker tag $IMAGE_NAME $N; docker push $N;
       fi
 
     # Push develop tag if the commit is on the develop branch
     - if [ "$CI_COMMIT_REF_NAME" = "develop" ]; then
-        N="$CI_REGISTRY_IMAGE:develop";
-        echo "Pushing image $N";
-        docker tag $IMAGE_NAME $N; docker push $N;
+        N=$(/ci-utils/build.sh get-image-name develop);
+        echo "Pushing image $N"; docker tag $IMAGE_NAME $N; docker push $N;
       fi
