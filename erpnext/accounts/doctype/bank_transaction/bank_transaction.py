@@ -60,6 +60,14 @@ class BankTransaction(StatusUpdater):
 		self.check_transaction_references()
 
 	def validate(self):
+		# @dokos: Keep for backward compatibility
+		if not (self.debit or self.credit) and (self.deposit or self.withdrawal):
+			self.credit = self.deposit
+			self.debit = self.withdrawal
+		else:
+			self.deposit = self.credit
+			self.withdrawal = self.debit
+
 		self.validate_duplicate_references()
 		self.validate_currency()
 
@@ -79,8 +87,6 @@ class BankTransaction(StatusUpdater):
 						frappe.bold(self.currency), frappe.bold(self.bank_account), frappe.bold(account_currency)
 					)
 				)
-
-		self.validate_duplicate_references()
 
 	def validate_duplicate_references(self):
 		"""Make sure the same voucher is not allocated twice within the same Bank Transaction"""
