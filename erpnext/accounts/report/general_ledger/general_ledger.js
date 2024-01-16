@@ -215,7 +215,7 @@ frappe.query_reports["General Ledger"] = {
 		}
 	],
 	"formatter": function (value, row, column, data, default_formatter) {
-		if (["voucher_type", "party_type", "against_voucher_type"].includes(column.fieldname)) {
+		if (["voucher_type", "party_type", "against_voucher_type", "voucher_subtype"].includes(column.fieldname)) {
 			value = __(value);
 		}
 
