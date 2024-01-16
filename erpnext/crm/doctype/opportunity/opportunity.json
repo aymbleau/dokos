@@ -619,8 +619,14 @@
  ],
  "icon": "uil uil-user-exclamation",
  "idx": 195,
- "links": [],
- "modified": "2023-02-24 16:58:02.031257",
+ "links": [
+  {
+   "group": "Customers",
+   "link_doctype": "Customer",
+   "link_fieldname": "opportunity_name"
+  }
+ ],
+ "modified": "2024-01-16 17:48:56.815641",
  "modified_by": "Administrator",
  "module": "CRM",
  "name": "Opportunity",
