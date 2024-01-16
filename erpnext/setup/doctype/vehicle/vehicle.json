@@ -47,7 +47,7 @@
   {
    "fieldname": "make",
    "fieldtype": "Data",
-   "label": "Make",
+   "label": "Manufacturer",
    "reqd": 1
   },
   {
