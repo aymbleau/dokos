@@ -5,6 +5,7 @@ from itertools import zip_longest
 
 import frappe
 from frappe import _
+from frappe.model.docstatus import DocStatus
 from frappe.utils import flt, fmt_money, formatdate, getdate
 
 from erpnext.controllers.status_updater import StatusUpdater
@@ -482,3 +483,29 @@ def make_payment_entry(transactions=None):
 def get_doctypes_for_bank_reconciliation():
 	"""Get Bank Reconciliation doctypes from all the apps"""
 	return frappe.get_hooks("bank_reconciliation_doctypes")
+
+
+def get_reconciled_bank_transactions(doctype, docname):
+	return frappe.get_all(
+		"Bank Transaction Payments",
+		filters={"payment_document": doctype, "payment_entry": docname},
+		pluck="parent",
+	)
+
+
+def remove_from_bank_transaction(doctype, docname):
+	"""Remove a (cancelled) voucher from all Bank Transactions."""
+	for bt_name in get_reconciled_bank_transactions(doctype, docname):
+		bt = frappe.get_doc("Bank Transaction", bt_name)
+		if bt.docstatus == DocStatus.cancelled():
+			continue
+
+		modified = False
+
+		for pe in bt.payment_entries:
+			if pe.payment_document == doctype and pe.payment_entry == docname:
+				bt.remove(pe)
+				modified = True
+
+		if modified:
+			bt.save()
