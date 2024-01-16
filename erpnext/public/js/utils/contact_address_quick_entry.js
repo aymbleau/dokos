@@ -26,7 +26,7 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 				m.onchange = () => {
 					const selection = this._data.filter(f => f.value == this.dialog.get_value("company_search"))
 
-					if (selection.length){
+					if (selection.length) {
 						const selected_company = selection[0]
 						this.dialog.set_values({
 							customer_name: selected_company.label,
@@ -47,8 +47,9 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 				const original_df = frappe.meta.get_docfield(dt, fieldname);
 				if (original_df) {
 					const default_value = frappe.defaults.get_default(fieldname);
-					Object.assign(m, original_df, {
-						"depends_on": "",
+					Object.assign(m, {
+						"reqd": original_df.reqd,
+						"hidden": m.hidden ? 1 : original_df.hidden,
 						"default": default_value,
 					});
 				}
