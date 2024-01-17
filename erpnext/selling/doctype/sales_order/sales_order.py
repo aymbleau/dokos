@@ -70,6 +70,7 @@ class SalesOrder(SellingController):
 		self.validate_for_items()
 		self.validate_warehouse()
 		self.validate_drop_ship()
+		self.validate_reserved_stock()
 		self.validate_serial_no_based_delivery()
 		self.validate_recurring_items()
 		self.validate_subscription_dates()
@@ -580,6 +581,17 @@ class SalesOrder(SellingController):
 	def set_skip_delivery_note(self):
 		if self.order_type == "Shopping Cart" and not self.skip_delivery_note:
 			self.skip_delivery_note = 1
+
+	def validate_reserved_stock(self):
+		"""Clean reserved stock flag for non-stock Item"""
+
+		enable_stock_reservation = frappe.db.get_single_value(
+			"Stock Settings", "enable_stock_reservation"
+		)
+
+		for item in self.items:
+			if item.reserve_stock and (not enable_stock_reservation or not cint(item.is_stock_item)):
+				item.reserve_stock = 0
 
 	def has_unreserved_stock(self) -> bool:
 		"""Returns True if there is any unreserved item in the Sales Order."""
