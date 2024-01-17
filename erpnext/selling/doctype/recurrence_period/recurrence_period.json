@@ -15,6 +15,7 @@
   "invoicing_tab",
   "generate_invoice_at_period_start",
   "generate_invoice_before_payment",
+  "order_generation_days_before_period",
   "section_break_fjuc",
   "start_date"
  ],
@@ -75,11 +76,16 @@
    "label": "Periodicity",
    "options": "Day\nWeek\nMonth\nYear",
    "reqd": 1
+  },
+  {
+   "fieldname": "order_generation_days_before_period",
+   "fieldtype": "Int",
+   "label": "Generate the order x days before the posting date"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-08-26 12:16:28.789790",
+ "modified": "2024-01-17 17:13:28.931671",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Recurrence Period",

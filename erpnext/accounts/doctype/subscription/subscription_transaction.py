@@ -12,6 +12,7 @@ from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 from erpnext.accounts.doctype.subscription.subscription_plans_manager import (
 	SubscriptionPlansManager,
 )
+from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
 from erpnext.controllers.accounts_controller import add_taxes_from_tax_template
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import (
@@ -20,12 +21,10 @@ from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import (
 
 
 class SubscriptionTransactionBase:
-	def __init__(self, subscription, start_date=None, end_date=None):
+	def __init__(self, subscription):
 		self.subscription = subscription
-		self.start_date = (
-			start_date or self.subscription.current_invoice_start or self.subscription.start
-		)
-		self.end_date = end_date or self.subscription.current_invoice_end
+		self.start_date = self.get_start_date()
+		self.end_date = self.get_end_date()
 
 		self.previous_period_start = self.subscription.get_state_value("previous_period_start")
 		self.previous_period_end = self.subscription.get_state_value("previous_period_end")
@@ -33,6 +32,20 @@ class SubscriptionTransactionBase:
 		if not self.subscription.generate_invoice_at_period_start and self.previous_period_start:
 			self.start_date = self.previous_period_start
 			self.end_date = self.previous_period_end
+
+	def get_start_date(self):
+		if self.subscription.order_generation_days_before_period:
+			if start := SubscriptionPeriod(self.subscription).get_next_period_start():
+				return start
+
+		return self.subscription.current_invoice_start or self.subscription.start
+
+	def get_end_date(self):
+		if self.subscription.order_generation_days_before_period:
+			if end := SubscriptionPeriod(self.subscription).get_next_period_end():
+				return end
+
+		return self.subscription.current_invoice_end
 
 	def set_subscription_invoicing_details(self, document):
 		document.company = self.subscription.company
@@ -225,6 +238,7 @@ class SubscriptionSalesOrderGenerator(SubscriptionTransactionBase):
 		sales_order.delivery_date = (
 			self.start_date if self.subscription.generate_invoice_at_period_start else self.end_date
 		)
+		print(sales_order.delivery_date)
 		sales_order = self.set_subscription_invoicing_details(sales_order)
 		sales_order.currency = self.subscription.currency
 		sales_order.order_type = "Sales"

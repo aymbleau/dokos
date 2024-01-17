@@ -34,8 +34,21 @@ class TestSubscription(FrappeTestCase):
 				"doctype": "Recurrence Period",
 				"title": "Monthly EOP",
 				"billing_interval": "Month",
+				"periodicity": "Month",
 				"billing_interval_count": 1,
 				"generate_invoice_at_period_start": 0,
+			}
+		).insert(ignore_if_duplicate=True)
+
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Monthly Generate 10 Days Before",
+				"billing_interval": "Month",
+				"periodicity": "Month",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 1,
+				"order_generation_days_before_period": 10,
 			}
 		).insert(ignore_if_duplicate=True)
 
@@ -278,6 +291,45 @@ class TestSubscription(FrappeTestCase):
 		self.assertEqual(sales_order.transaction_date, frappe.flags.current_date)
 		self.assertEqual(sales_order.from_date, from_date)
 		self.assertEqual(sales_order.to_date, to_date)
+
+	def test_generate_order_x_days_before_period(self):
+		subscription = create_subscription(
+			**{"start": today(), "recurrence_period": "Monthly Generate 10 Days Before"}
+		)
+
+		for i in range(1, 5):
+			subscription.process()
+
+			sales_orders = frappe.get_all(
+				"Sales Order",
+				filters={"subscription": subscription.name, "status": ("!=", "Closed")},
+				fields=["delivery_date", "transaction_date", "name"],
+			)
+			self.assertEqual(len(sales_orders), 1)
+			self.assertEqual(
+				sales_orders[0].transaction_date,
+				getdate(today()) if i == 1 else add_days(subscription.current_invoice_end, -10),
+			)
+			self.assertEqual(sales_orders[0].delivery_date, subscription.current_invoice_start)
+			frappe.db.set_value("Sales Order", sales_orders[0].name, "status", "Closed")
+
+			frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
+			subscription.process()
+
+			sales_orders = frappe.get_all(
+				"Sales Order", filters={"subscription": subscription.name, "status": ("!=", "Closed")}
+			)
+			frappe.db.set_value("Sales Order", sales_orders[0].name, "status", "Closed")
+
+			frappe.flags.current_date = add_days(subscription.current_invoice_end, 1)
+			subscription.process()
+
+			sales_orders = frappe.get_all(
+				"Sales Order", filters={"subscription": subscription.name, "status": ("!=", "Closed")}
+			)
+
+			self.assertEqual(len(sales_orders), 0)
+			frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
 
 
 def create_subscription(*args, **kwargs):
