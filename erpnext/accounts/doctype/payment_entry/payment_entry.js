@@ -378,7 +378,6 @@ frappe.ui.form.on('Payment Entry', {
 				},
 				callback: function(r, rt) {
 					if(r.message) {
-						console.log(r.message)
 						frappe.run_serially([
 							() => {
 								if(frm.doc.payment_type == "Receive") {
