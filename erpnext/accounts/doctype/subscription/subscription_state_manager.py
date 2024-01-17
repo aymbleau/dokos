@@ -212,9 +212,7 @@ class SubscriptionStateManager:
 			return False
 
 		if self.subscription_state.sales_order:
-			print("A")
 			if self.order_can_be_generated_before_period_start():
-				print("AA")
 				return True
 			return False
 
