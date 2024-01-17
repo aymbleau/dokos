@@ -238,7 +238,6 @@ class SubscriptionSalesOrderGenerator(SubscriptionTransactionBase):
 		sales_order.delivery_date = (
 			self.start_date if self.subscription.generate_invoice_at_period_start else self.end_date
 		)
-		print(sales_order.delivery_date)
 		sales_order = self.set_subscription_invoicing_details(sales_order)
 		sales_order.currency = self.subscription.currency
 		sales_order.order_type = "Sales"
