@@ -21,9 +21,7 @@ class ModeofPayment(Document):
 		)
 
 		accounts: DF.Table[ModeofPaymentAccount]
-		cost_center: DF.Link | None
 		enabled: DF.Check
-		fee_account: DF.Link | None
 		icon: DF.Literal[
 			"Credit Card", "Wire Transfer", "Bank Draft", "Cash", "Cheque", "Phone", "Other"
 		]
@@ -31,7 +29,6 @@ class ModeofPayment(Document):
 		payment_gateway: DF.Link | None
 		portal_description: DF.MarkdownEditor | None
 		portal_title: DF.Data | None
-		tax_account: DF.Link | None
 		type: DF.Literal["Cash", "Bank", "Phone"]
 	# end: auto-generated types
 

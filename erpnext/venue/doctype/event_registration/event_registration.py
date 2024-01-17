@@ -449,8 +449,14 @@ class EventRegistration(Document):
 			write_off_account, default_cost_center = frappe.get_cached_value(
 				"Company", details.company, ["write_off_account", "cost_center"]
 			)
-			fee_account = payment_gateway.fee_account or write_off_account
-			fee_cost_center = payment_gateway.cost_center or default_cost_center
+			mop_details = frappe.db.get_value(
+				"Mode of Payment Account",
+				dict(parent=mode_of_payment, company=details.company),
+				["fee_account", "cost_center"],
+				as_dict=True,
+			)
+			fee_account = mop_details.fee_account or write_off_account
+			fee_cost_center = mop_details.cost_center or default_cost_center
 			if fee_account and fee_cost_center:
 				pe.append(
 					"deductions",
@@ -467,14 +473,15 @@ class EventRegistration(Document):
 		self.add_comment_about_document(pe)
 
 		if fee_amount > 0.0 and not (payment_gateway.fee_account and payment_gateway.cost_center):
-			# Add warning about fees not going into the right account/cost center.
-			pe.add_comment(
-				"Comment",
-				_(
-					"Payment Gateway '{0}' must have a Fee Account and Cost Center for the fees ({1}) to be correctly assigned."
-				).format(payment_gateway.name, fee_amount),
-				comment_email="Administrator",
-			)
+			if not mop_details.fee_account and mop_details.cost_center:
+				# Add warning about fees not going into the right account/cost center.
+				pe.add_comment(
+					"Comment",
+					_(
+						"Mode of Payment '{0}' must have a Fee Account and Cost Center for the fees ({1}) to be correctly assigned."
+					).format(mode_of_payment, fee_amount),
+					comment_email="Administrator",
+				)
 
 		return pe
 
