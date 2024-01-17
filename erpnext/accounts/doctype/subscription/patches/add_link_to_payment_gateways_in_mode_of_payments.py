@@ -10,10 +10,16 @@ def execute():
 		"Payment Gateway", filters={"mode_of_payment": ("is", "set")}, fields=fields
 	):
 		frappe.db.set_value("Mode of Payment", pg.mode_of_payment, "payment_gateway", pg.name)
-		frappe.db.set_value("Mode of Payment", pg.mode_of_payment, "fee_account", pg.fee_account)
-		frappe.db.set_value("Mode of Payment", pg.mode_of_payment, "tax_account", pg.tax_account)
-		frappe.db.set_value("Mode of Payment", pg.mode_of_payment, "cost_center", pg.cost_center)
 		frappe.db.set_value("Mode of Payment", pg.mode_of_payment, "icon", pg.icon)
+
+		company = frappe.db.get_value("Account", pg.fee_account, "company")
+		mop_account = frappe.db.get_value(
+			"Mode of Payment Account", dict(parent=pg.mode_of_payment, company=company)
+		)
+
+		frappe.db.set_value("Mode of Payment Account", mop_account, "fee_account", pg.fee_account)
+		frappe.db.set_value("Mode of Payment Account", mop_account, "tax_account", pg.tax_account)
+		frappe.db.set_value("Mode of Payment Account", mop_account, "cost_center", pg.cost_center)
 
 	for cf in frappe.get_all(
 		"Custom Field",
