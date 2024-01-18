@@ -381,6 +381,7 @@ doc_events = {
 		"on_submit": [
 			"erpnext.regional.italy.utils.sales_invoice_on_submit",
 			"erpnext.venue.doctype.booking_credit.booking_credit.add_booking_credits",
+			"erpnext.accounts.doctype.subscription.subscription.update_subscription_state",
 		],
 		"on_cancel": ["erpnext.regional.italy.utils.sales_invoice_on_cancel"],
 	},
