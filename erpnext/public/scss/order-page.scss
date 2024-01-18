@@ -30,7 +30,8 @@
 .order-items {
 	padding: 1.5rem 0;
 	border-bottom: 1px solid var(--border-color);
-	color: var(--gray-700);
+	margin-left: 0px;
+	margin-right: 0px;
 
 	@media screen and (max-width: 567px) {
 		align-items: flex-start !important;
