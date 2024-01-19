@@ -628,8 +628,12 @@ class SellingController(StockController):
 						self.precision("amount", item),
 					)
 
-			self.gross_profit_percentage = total_gross_profit / total_cost * 100.0
-			self.markup_percentage = (total_selling_amount - total_cost) / total_selling_amount * 100.0
+			self.gross_profit_percentage = total_gross_profit / total_cost * 100.0 if total_cost else 0.0
+			self.markup_percentage = (
+				(total_selling_amount - total_cost) / total_selling_amount * 100.0
+				if total_selling_amount
+				else 0.0
+			)
 
 	def set_customer_address(self):
 		address_dict = {
