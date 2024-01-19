@@ -603,12 +603,19 @@ class SellingController(StockController):
 		if self.doctype in ["Sales Order", "Quotation"]:
 			for item in self.items:
 				item.gross_profit = flt(
-					((item.base_rate - item.valuation_rate) * item.stock_qty), self.precision("amount", item)
+					((item.base_rate - (item.get("unit_cost_price") or item.valuation_rate)) * item.stock_qty),
+					self.precision("amount", item),
 				)
 
 	def set_profit_margins(self):
 		if self.doctype == "Quotation":
+			total_gross_profit = 0.0
+			total_cost = 0.0
+			total_selling_amount = 0.0
 			for item in self.items:
+				total_gross_profit += item.gross_profit
+				total_cost += item.unit_cost_price * item.stock_qty
+				total_selling_amount += item.base_amount
 				if item.unit_cost_price:
 					item.gross_profit_percentage = flt(
 						item.gross_profit / (item.unit_cost_price * item.stock_qty) * 100.0,
@@ -620,6 +627,9 @@ class SellingController(StockController):
 						(item.base_rate - item.unit_cost_price) / item.base_rate * 100.0,
 						self.precision("amount", item),
 					)
+
+			self.gross_profit_percentage = total_gross_profit / total_cost * 100.0
+			self.markup_percentage = (total_selling_amount - total_cost) / total_selling_amount * 100.0
 
 	def set_customer_address(self):
 		address_dict = {
