@@ -131,6 +131,10 @@
   "opportunity",
   "supplier_quotation",
   "enq_det",
+  "margin_section",
+  "markup_percentage",
+  "column_break_htdb",
+  "gross_profit_percentage",
   "connections_tab"
  ],
  "fields": [
@@ -1073,13 +1077,34 @@
    "fieldtype": "Link",
    "label": "Recurrence Period",
    "options": "Recurrence Period"
+  },
+  {
+   "fieldname": "markup_percentage",
+   "fieldtype": "Percent",
+   "label": "Markup Percentage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gross_profit_percentage",
+   "fieldtype": "Percent",
+   "label": "Gross Profit Percentage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "margin_section",
+   "fieldtype": "Section Break",
+   "label": "Margin / Markup"
+  },
+  {
+   "fieldname": "column_break_htdb",
+   "fieldtype": "Column Break"
   }
  ],
  "icon": "fa fa-shopping-cart",
  "idx": 82,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-01-05 15:56:54.965566",
+ "modified": "2024-01-19 21:04:30.248635",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation",
