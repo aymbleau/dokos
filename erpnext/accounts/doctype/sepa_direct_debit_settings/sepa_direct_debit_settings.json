@@ -61,8 +61,7 @@
    "fieldtype": "Link",
    "label": "Company",
    "options": "Company",
-   "reqd": 1,
-   "unique": 1
+   "reqd": 1
   },
   {
    "default": "CORE",
@@ -97,7 +96,7 @@
    "link_fieldname": "settings"
   }
  ],
- "modified": "2024-01-22 10:45:29.501604",
+ "modified": "2024-01-22 11:08:42.574496",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sepa Direct Debit Settings",
