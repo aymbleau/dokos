@@ -1245,6 +1245,23 @@ def _get_booking_subscriptions_between(
 
 @cache
 def get_item_calendar(item: str | None = None, uom: str | None = None) -> "item_calendar_t":
+	# Override the calendar with a custom one
+	for hook in frappe.get_hooks("get_item_booking_calendar"):
+		calendar = frappe.call(hook, item=item, uom=uom)
+		if not calendar:
+			continue
+		if isinstance(calendar, str):
+			calendar = frappe.get_doc("Item Booking Calendar", calendar)
+		if calendar:
+			lines = calendar.get("booking_calendar")
+			lines = list(map(lambda x: x.as_dict(), lines))
+			return {
+				"type": str(calendar.get("type")),
+				"calendar": lines,  # type: ignore
+				"name": str(calendar.name),
+				"minimum_duration_in_seconds": calendar.get("minimum_duration_in_seconds"),
+			}
+
 	if item and not uom:
 		uom = frappe.get_cached_value("Item", item, "sales_uom")
 
