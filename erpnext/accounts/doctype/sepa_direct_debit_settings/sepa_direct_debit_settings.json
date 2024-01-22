@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_rename": 1,
  "autoname": "format:{company}-{schema}",
  "creation": "2019-10-11 09:17:33.294941",
  "doctype": "DocType",
@@ -89,8 +90,14 @@
   }
  ],
  "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2023-11-27 12:17:08.876108",
+ "links": [
+  {
+   "group": "Sepa Direct Debit",
+   "link_doctype": "Sepa Direct Debit",
+   "link_fieldname": "settings"
+  }
+ ],
+ "modified": "2024-01-22 10:45:29.501604",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sepa Direct Debit Settings",
