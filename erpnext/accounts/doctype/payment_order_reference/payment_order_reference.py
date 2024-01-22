@@ -28,4 +28,5 @@ class PaymentOrderReference(Document):
 		reference_name: DF.DynamicLink
 		supplier: DF.Link | None
 	# end: auto-generated types
+
 	pass
