@@ -82,6 +82,7 @@ class SepaDirectDebit(Document):
 			sepa_direct_debit_details = frappe.qb.DocType("Sepa Direct Debit Details")
 			subquery = (
 				frappe.qb.from_(sepa_direct_debit_details)
+				.select(sepa_direct_debit_details.name)
 				.where(sepa_direct_debit_details.payment_document == "Payment Entry")
 				.where(sepa_direct_debit_details.payment_entry == payment_entry.name)
 			)
