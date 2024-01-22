@@ -736,12 +736,11 @@ class ItemBookingAvailabilities:
 
 		availability = []
 		schedules = []
-		dt_now = get_datetime(now())
-		if cal := self.item_calendar.get("calendar"):
+		dt_now = now_datetime()
+		if cal := self.item_calendar["calendar"]:
 			schedule_for_the_day = filter(lambda x: x.day == day, cal)
 			for line in schedule_for_the_day:
-				day_start = datetime.datetime.combine(date, get_time(line.start_time))
-				day_end = datetime.datetime.combine(date, get_time(line.end_time))
+				day_start, day_end = self.get_schedule_line_as_datetime_tuple(date, line)
 
 				if dt_now >= day_end:
 					continue  # The day already ended, no slot can be booked
@@ -757,6 +756,11 @@ class ItemBookingAvailabilities:
 				availability.extend(self._get_availability_from_schedule(schedules))
 
 		return availability
+
+	def get_schedule_line_as_datetime_tuple(self, date: datetime.date, line):
+		day_start = datetime.datetime.combine(date, get_time(line.start_time))
+		day_end = datetime.datetime.combine(date, get_time(line.end_time))
+		return (day_start, day_end)
 
 	def _round_datetime_in_slot(
 		self,
