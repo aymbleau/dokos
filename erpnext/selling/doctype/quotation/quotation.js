@@ -121,6 +121,7 @@ erpnext.selling.QuotationController = class QuotationController extends erpnext.
 						() => this.make_sales_order(),
 						__("Create")
 					);
+					this.frm.page.set_inner_btn_group_as_primary(__('Create'));
 				}
 
 			if(doc.status!=="Ordered") {
@@ -128,8 +129,6 @@ erpnext.selling.QuotationController = class QuotationController extends erpnext.
 					this.frm.trigger('set_as_lost_dialog');
 				});
 			}
-
-			cur_frm.page.set_inner_btn_group_as_primary(__('Create'));
 		}
 
 		if (this.frm.doc.docstatus===0) {
