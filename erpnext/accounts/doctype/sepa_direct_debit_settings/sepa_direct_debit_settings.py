@@ -24,6 +24,7 @@ class SepaDirectDebitSettings(Document):
 		reference_prefix: DF.Data
 		schema: DF.Literal["pain.008.001.02", "pain.001.001.03"]
 	# end: auto-generated types
+
 	def validate(self):
 		if self.bank_account:
 			iban, swift_number = frappe.db.get_value(
