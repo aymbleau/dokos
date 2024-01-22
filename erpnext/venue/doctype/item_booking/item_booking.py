@@ -774,6 +774,9 @@ class ItemBookingAvailabilities:
 
 	def get_schedule_line_as_datetime_tuple(self, date: datetime.date, line):
 		day_start = datetime.datetime.combine(date, get_time(line.start_time))
+		if line.end_time <= line.start_time:
+			# When the end time is before the start time, it means that the schedule ends the next day.
+			date = add_days(date, 1)  # type: ignore
 		day_end = datetime.datetime.combine(date, get_time(line.end_time))
 		return (day_start, day_end)
 
