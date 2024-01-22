@@ -8,7 +8,6 @@ import numpy as np
 from frappe import _
 from frappe.model import default_fields, no_value_fields
 from frappe.model.document import Document
-from frappe.model.mapper import get_mapped_doc
 from frappe.utils.data import add_days, flt, getdate, global_date_format, nowdate
 
 from erpnext.accounts.doctype.subscription.subscription_plans_manager import (
@@ -517,76 +516,6 @@ def get_subscriptions_list(
 		)
 	except frappe.PermissionError:
 		return []
-
-
-def make_subscription_from_sales_order_item(doc, method):
-	if not doc.recurrence_period:
-		return
-
-	if doc.doctype != "Sales Order":
-		frappe.throw("This function can only be called for a Sales Order")
-
-	if doc.get("subscription"):
-		frappe.throw("This Sales Order is already linked to a Subscription")
-
-	# Make a subscription from the Sales Order
-	subscription = make_subscription(doc.name, ignore_permissions=True)
-	subscription.set_state("sales_order", doc.name)
-	subscription.insert(ignore_permissions=True)
-
-	# Link the Sales Order to the Subscription
-	doc.subscription = subscription.name
-	frappe.db.set_value(doc.doctype, doc.name, "subscription", subscription.name)
-
-	# NOTE: Because the process method will reset the subscription state,
-	# which means it will lose track the Sales Order, that was just made,
-	# we have to add this flag to avoid the creation of a duplicate Order
-	subscription.flags.is_new_subscription = True
-	subscription.run_method("process")
-
-
-def make_subscription(source_name, target_doc=None, ignore_permissions=False) -> Subscription:
-	def postprocess(source, target_doc):
-		plans_linked_to_recurrence = []
-		for plan in target_doc.plans:
-			if frappe.db.exists(
-				"Item Recurrence Periods",
-				dict(parent=plan.item, parenttype="Item", recurrence_period=target_doc.recurrence_period),
-			):
-				plans_linked_to_recurrence.append(plan)
-		target_doc.plans = plans_linked_to_recurrence
-
-	doclist = get_mapped_doc(
-		"Sales Order",
-		source_name,
-		{
-			"Sales Order": {
-				"doctype": "Subscription",
-				"validation": {"docstatus": ["=", 1]},
-				"field_map": [
-					["from_date", "start"],
-					["taxes_and_charges", "tax_template"],
-					["name", "sales_order_item"],
-				],
-			},
-			"Sales Order Item": {
-				"doctype": "Subscription Plan Detail",
-				"field_map": [["item_code", "item"], ["parent", "sales_order"], ["name", "sales_order_item"]],
-				"postprocess": update_item,
-				"condition": lambda doc: doc.item_code and doc.is_recurring_item,
-			},
-		},
-		target_doc,
-		postprocess,
-		ignore_permissions=ignore_permissions,
-	)
-
-	return doclist
-
-
-def update_item(obj, target, source_parent):
-	if booked_item := frappe.db.get_value("Item", obj.get("item_code"), "booked_item"):
-		target.booked_item = booked_item
 
 
 def update_subscription_state(doc, method=None):
