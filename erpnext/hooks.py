@@ -426,9 +426,6 @@ doc_events = {
 			"erpnext.venue.doctype.booking_credit_usage.booking_credit_usage.cancel_booking_credit_usage",
 		],
 	},
-	"Sales Order": {
-		"on_submit": "erpnext.accounts.doctype.subscription.subscription.make_subscription_from_sales_order_item"
-	},
 	"Supplier": {"validate": "erpnext.regional.france.extensions.supplier.validate"},
 	"Customer": {"validate": "erpnext.regional.france.extensions.customer.validate"},
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
