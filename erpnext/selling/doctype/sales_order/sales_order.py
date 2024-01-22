@@ -659,6 +659,8 @@ class SalesOrder(SellingController):
 		if self.get("subscription"):
 			return frappe.msgprint("This Sales Order is already linked to a Subscription")
 
+		self.run_method("validate_subscription_creation")
+
 		# Make a subscription from the Sales Order
 		subscription = make_subscription(self.name, ignore_permissions=True)
 		subscription.set_state("sales_order", self.name)

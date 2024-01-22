@@ -14,7 +14,6 @@ from erpnext.accounts.doctype.subscription.subscription_plans_manager import (
 )
 from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
 from erpnext.controllers.accounts_controller import add_taxes_from_tax_template
-from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import (
 	get_terms_and_conditions,
 )
@@ -189,6 +188,8 @@ class SubscriptionTransactionBase:
 
 class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 	def create_invoice(self, sales_order=None):
+		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
+
 		if not sales_order:
 			invoice = frappe.new_doc("Sales Invoice")
 			invoice.flags.ignore_permissions = True
