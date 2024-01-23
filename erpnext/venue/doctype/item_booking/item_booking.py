@@ -312,6 +312,9 @@ class ItemBooking(Document):
 		from pypika import Criterion
 		from pypika import functions as fn
 
+		if not self.item:
+			return []
+
 		IB = frappe.qb.DocType("Item Booking")
 		# https://stackoverflow.com/questions/13390333/two-rectangles-intersection
 		item_name = self.item if isinstance(self.item, str) else self.item.name
@@ -345,6 +348,9 @@ class ItemBooking(Document):
 	def get_overlapping_subscriptions(self):
 		from pypika import Criterion
 		from pypika import functions as fn
+
+		if not self.item:
+			return []
 
 		Subscription = frappe.qb.DocType("Subscription")
 		SubscriptionPlanDetail = frappe.qb.DocType("Subscription Plan Detail")
