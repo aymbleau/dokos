@@ -663,9 +663,11 @@ def remove_booked_slot(name):
 
 # TODO: refactor with a class and add an option to get monthly availabilities
 @frappe.whitelist(allow_guest=True)
-def get_availabilities(item: str, start, end, uom: str | None = None, user: str | None = None):
+def get_availabilities(
+	item: str, start, end, uom: str | None = None, user: str | None = None, limit=0
+):
 	return ItemBookingAvailabilities(
-		item=item, start=start, end=end, uom=uom, user=user
+		item=item, start=start, end=end, uom=uom, user=user, limit=limit
 	).get_available_slots()
 
 
@@ -678,11 +680,13 @@ class ItemBookingAvailabilities:
 		end: str | datetime.datetime | None,
 		uom: str | None = None,
 		user: str | None = None,
+		limit: int = 0,  # does NOT work well with exceptions
 		**kwargs,
 	):
 		self.item = item
 		self.start = start
 		self.end = end
+		self.limit = int(limit)
 		self.init = (
 			datetime.datetime.strptime(self.start, "%Y-%m-%d")
 			if isinstance(self.start, str)
@@ -730,6 +734,8 @@ class ItemBookingAvailabilities:
 					# Deduplicate events that span multiple days
 					seen.add(slot_id)
 					output.append(slot)
+				if self.limit and len(output) >= self.limit:
+					break
 
 		# filter out exclusions
 		if cal_name := self.item_calendar.get("name"):
@@ -745,6 +751,9 @@ class ItemBookingAvailabilities:
 					output.extend(slots)
 				elif op.type == "-":
 					output = eng.filter_from_op(op, output)
+
+		if self.limit:
+			output = output[: self.limit]
 		return output
 
 	@property
