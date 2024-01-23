@@ -1789,41 +1789,44 @@ def move_booking_with_event(doc, method):
 
 @frappe.whitelist()
 def get_booking_count(item=None, starts_on=None, ends_on=None):
-	if not (item and starts_on and ends_on):
+	if not item:
 		return
+
+	if not starts_on:
+		starts_on = now_datetime()
+	if not ends_on:
+		ends_on = starts_on
+
+	starts_on, ends_on = get_datetime(starts_on), get_datetime(ends_on)
 
 	simultaneous_bookings_enabled = frappe.db.get_single_value(
 		"Venue Settings", "enable_simultaneous_booking"
 	)
+	item_doc = frappe.get_doc("Item", item)
+
 	if simultaneous_bookings_enabled:
-		item_doc = frappe.get_doc("Item", item)
-		events = _get_events(starts_on, ends_on, item=item_doc)
-		max_allowed = cint(item_doc.get("simultaneous_bookings_allowed"))  # type: ignore
-		timeslot = (get_datetime(starts_on), get_datetime(ends_on))
-		simul = get_simultaneaous_bookings(events, timeslot, max_allowed)
-		return max_allowed - simul - 1
+		capacity = cint(item_doc.get("simultaneous_bookings_allowed"))  # type: ignore
 	else:
-		return 0
+		capacity = 1
+
+	events = _get_events(starts_on, ends_on, item=item_doc)
+	current = len(events)
+
+	return {"capacity": capacity, "current": current, "remaining": capacity - current}
 
 
-	return slots_left
-
-
-def get_simultaneaous_bookings(scheduled_items, timeslot, simultaneous_bookings=None):
-	import itertools
-	from operator import itemgetter
-
-	count = 0
-	if cint(simultaneous_bookings) > 1:
-		sorted_schedule = sorted(scheduled_items, key=itemgetter("starts_on"))
-		for key, group in itertools.groupby(sorted_schedule, key=lambda x: x["starts_on"]):
-			group_count = 0
-			for slot in group:
-				if get_datetime(timeslot[1]) > slot.get("starts_on") and get_datetime(timeslot[0]) < slot.get(
-					"ends_on"
-				):
-					group_count += 1
-
-			count = max(count, group_count)
-
-	return count
+# def get_simultaneous_bookings(scheduled_items, timeslot, simultaneous_bookings=None):
+# 	import itertools
+# 	from operator import itemgetter
+# 	count = 0
+# 	if cint(simultaneous_bookings) > 1:
+# 		sorted_schedule = sorted(scheduled_items, key=itemgetter("starts_on"))
+# 		for key, group in itertools.groupby(sorted_schedule, key=lambda x: x["starts_on"]):
+# 			group_count = 0
+# 			for slot in group:
+# 				if get_datetime(timeslot[1]) > slot.get("starts_on") and get_datetime(timeslot[0]) < slot.get(
+# 					"ends_on"
+# 				):
+# 					group_count += 1
+# 			count = max(count, group_count)
+# 	return count
