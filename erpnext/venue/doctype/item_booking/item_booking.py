@@ -1779,17 +1779,16 @@ def get_booking_count(item=None, starts_on=None, ends_on=None):
 	simultaneous_bookings_enabled = frappe.db.get_single_value(
 		"Venue Settings", "enable_simultaneous_booking"
 	)
-	slots_left = 0
-
 	if simultaneous_bookings_enabled:
 		item_doc = frappe.get_doc("Item", item)
-		events = _get_events(getdate(starts_on), getdate(ends_on), item=item_doc)
+		events = _get_events(starts_on, ends_on, item=item_doc)
+		max_allowed = cint(item_doc.get("simultaneous_bookings_allowed"))  # type: ignore
 		timeslot = (get_datetime(starts_on), get_datetime(ends_on))
-		slots_left = (
-			cint(item_doc.get("simultaneous_bookings_allowed"))
-			- get_simultaneaous_bookings(events, timeslot, item_doc.get("simultaneous_bookings_allowed"))
-			- 1
-		)
+		simul = get_simultaneaous_bookings(events, timeslot, max_allowed)
+		return max_allowed - simul - 1
+	else:
+		return 0
+
 
 	return slots_left
 
