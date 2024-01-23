@@ -670,21 +670,30 @@ def get_availabilities(item: str, start, end, uom: str | None = None, user: str 
 
 
 class ItemBookingAvailabilities:
-	def __init__(self, *args, **kwargs):
-		self.item = kwargs.get("item")
-		self.start = kwargs.get("start")
-		self.end = kwargs.get("end")
+	def __init__(
+		self,
+		*,
+		item: str,
+		start: str | datetime.datetime | None,
+		end: str | datetime.datetime | None,
+		uom: str | None = None,
+		user: str | None = None,
+		**kwargs,
+	):
+		self.item = item
+		self.start = start
+		self.end = end
 		self.init = (
 			datetime.datetime.strptime(self.start, "%Y-%m-%d")
-			if type(self.start) == str
+			if isinstance(self.start, str)
 			else get_datetime(self.start)
 		)
 		self.finish = (
 			datetime.datetime.strptime(self.end, "%Y-%m-%d")
-			if type(self.end) == str
+			if isinstance(self.end, str)
 			else get_datetime(self.end)
 		)
-		self.user = kwargs.get("user") or frappe.session.user
+		self.user = user or frappe.session.user
 
 		self.item_doc = frappe.db.get_value(
 			"Item",
@@ -693,7 +702,7 @@ class ItemBookingAvailabilities:
 			as_dict=True,
 		)
 
-		self.uom = kwargs.get("uom") or self.item_doc.sales_uom
+		self.uom = uom or self.item_doc.sales_uom
 		self.duration = get_uom_in_minutes(self.uom)
 
 		if self.item_doc.enable_item_booking and self.duration == 0:
