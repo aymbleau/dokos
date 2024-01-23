@@ -695,6 +695,9 @@ class ItemBookingAvailabilities:
 		)
 		self.user = user or frappe.session.user
 
+		if user == "*" and not frappe.has_permission("Item Booking", "read"):
+			user = frappe.session.user
+
 		self.item_doc = frappe.db.get_value(
 			"Item",
 			self.item,
@@ -833,7 +836,11 @@ class ItemBookingAvailabilities:
 	def _find_available_slot(self, line: "prepared_schedule_line_t", scheduled_items):
 		slots = []
 		output = []
-		user_scheduled_items = [x for x in scheduled_items if x.get("user") == self.user]
+
+		if self.user == "*":
+			user_scheduled_items = scheduled_items
+		else:
+			user_scheduled_items = (x for x in scheduled_items if x.get("user") == self.user)
 
 		simultaneous_booking_allowed = self.simultaneous_booking_allowed
 		if simultaneous_booking_allowed:
