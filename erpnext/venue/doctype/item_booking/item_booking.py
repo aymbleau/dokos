@@ -312,6 +312,9 @@ class ItemBooking(Document):
 		from pypika import Criterion
 		from pypika import functions as fn
 
+		if not self.item:
+			return []
+
 		IB = frappe.qb.DocType("Item Booking")
 		# https://stackoverflow.com/questions/13390333/two-rectangles-intersection
 		item_name = self.item if isinstance(self.item, str) else self.item.name
@@ -345,6 +348,9 @@ class ItemBooking(Document):
 	def get_overlapping_subscriptions(self):
 		from pypika import Criterion
 		from pypika import functions as fn
+
+		if not self.item:
+			return []
 
 		Subscription = frappe.qb.DocType("Subscription")
 		SubscriptionPlanDetail = frappe.qb.DocType("Subscription Plan Detail")
@@ -663,28 +669,44 @@ def remove_booked_slot(name):
 
 # TODO: refactor with a class and add an option to get monthly availabilities
 @frappe.whitelist(allow_guest=True)
-def get_availabilities(item: str, start, end, uom: str | None = None, user: str | None = None):
+def get_availabilities(
+	item: str, start, end, uom: str | None = None, user: str | None = None, limit=0
+):
 	return ItemBookingAvailabilities(
-		item=item, start=start, end=end, uom=uom, user=user
+		item=item, start=start, end=end, uom=uom, user=user, limit=limit
 	).get_available_slots()
 
 
 class ItemBookingAvailabilities:
-	def __init__(self, *args, **kwargs):
-		self.item = kwargs.get("item")
-		self.start = kwargs.get("start")
-		self.end = kwargs.get("end")
+	def __init__(
+		self,
+		*,
+		item: str,
+		start: str | datetime.datetime | None,
+		end: str | datetime.datetime | None,
+		uom: str | None = None,
+		user: str | None = None,
+		limit: int = 0,  # does NOT work well with exceptions
+		**kwargs,
+	):
+		self.item = item
+		self.start = start
+		self.end = end
+		self.limit = int(limit)
 		self.init = (
 			datetime.datetime.strptime(self.start, "%Y-%m-%d")
-			if type(self.start) == str
+			if isinstance(self.start, str)
 			else get_datetime(self.start)
 		)
 		self.finish = (
 			datetime.datetime.strptime(self.end, "%Y-%m-%d")
-			if type(self.end) == str
+			if isinstance(self.end, str)
 			else get_datetime(self.end)
 		)
-		self.user = kwargs.get("user") or frappe.session.user
+		self.user = user or frappe.session.user
+
+		if user == "*" and not frappe.has_permission("Item Booking", "read"):
+			user = frappe.session.user
 
 		self.item_doc = frappe.db.get_value(
 			"Item",
@@ -693,7 +715,7 @@ class ItemBookingAvailabilities:
 			as_dict=True,
 		)
 
-		self.uom = kwargs.get("uom") or self.item_doc.sales_uom
+		self.uom = uom or self.item_doc.sales_uom
 		self.duration = get_uom_in_minutes(self.uom)
 
 		if self.item_doc.enable_item_booking and self.duration == 0:
@@ -718,6 +740,8 @@ class ItemBookingAvailabilities:
 					# Deduplicate events that span multiple days
 					seen.add(slot_id)
 					output.append(slot)
+				if self.limit and len(output) >= self.limit:
+					break
 
 		# filter out exclusions
 		if cal_name := self.item_calendar.get("name"):
@@ -733,6 +757,9 @@ class ItemBookingAvailabilities:
 					output.extend(slots)
 				elif op.type == "-":
 					output = eng.filter_from_op(op, output)
+
+		if self.limit:
+			output = output[: self.limit]
 		return output
 
 	@property
@@ -824,7 +851,11 @@ class ItemBookingAvailabilities:
 	def _find_available_slot(self, line: "prepared_schedule_line_t", scheduled_items):
 		slots = []
 		output = []
-		user_scheduled_items = [x for x in scheduled_items if x.get("user") == self.user]
+
+		if self.user == "*":
+			user_scheduled_items = scheduled_items
+		else:
+			user_scheduled_items = (x for x in scheduled_items if x.get("user") == self.user)
 
 		simultaneous_booking_allowed = self.simultaneous_booking_allowed
 		if simultaneous_booking_allowed:
@@ -1764,42 +1795,44 @@ def move_booking_with_event(doc, method):
 
 @frappe.whitelist()
 def get_booking_count(item=None, starts_on=None, ends_on=None):
-	if not (item and starts_on and ends_on):
+	if not item:
 		return
+
+	if not starts_on:
+		starts_on = now_datetime()
+	if not ends_on:
+		ends_on = starts_on
+
+	starts_on, ends_on = get_datetime(starts_on), get_datetime(ends_on)
 
 	simultaneous_bookings_enabled = frappe.db.get_single_value(
 		"Venue Settings", "enable_simultaneous_booking"
 	)
-	slots_left = 0
+	item_doc = frappe.get_doc("Item", item)
 
 	if simultaneous_bookings_enabled:
-		item_doc = frappe.get_doc("Item", item)
-		events = _get_events(getdate(starts_on), getdate(ends_on), item=item_doc)
-		timeslot = (get_datetime(starts_on), get_datetime(ends_on))
-		slots_left = (
-			cint(item_doc.get("simultaneous_bookings_allowed"))
-			- get_simultaneaous_bookings(events, timeslot, item_doc.get("simultaneous_bookings_allowed"))
-			- 1
-		)
+		capacity = cint(item_doc.get("simultaneous_bookings_allowed"))  # type: ignore
+	else:
+		capacity = 1
 
-	return slots_left
+	events = _get_events(starts_on, ends_on, item=item_doc)
+	current = len(events)
+
+	return {"capacity": capacity, "current": current, "remaining": capacity - current}
 
 
-def get_simultaneaous_bookings(scheduled_items, timeslot, simultaneous_bookings=None):
-	import itertools
-	from operator import itemgetter
-
-	count = 0
-	if cint(simultaneous_bookings) > 1:
-		sorted_schedule = sorted(scheduled_items, key=itemgetter("starts_on"))
-		for key, group in itertools.groupby(sorted_schedule, key=lambda x: x["starts_on"]):
-			group_count = 0
-			for slot in group:
-				if get_datetime(timeslot[1]) > slot.get("starts_on") and get_datetime(timeslot[0]) < slot.get(
-					"ends_on"
-				):
-					group_count += 1
-
-			count = max(count, group_count)
-
-	return count
+# def get_simultaneous_bookings(scheduled_items, timeslot, simultaneous_bookings=None):
+# 	import itertools
+# 	from operator import itemgetter
+# 	count = 0
+# 	if cint(simultaneous_bookings) > 1:
+# 		sorted_schedule = sorted(scheduled_items, key=itemgetter("starts_on"))
+# 		for key, group in itertools.groupby(sorted_schedule, key=lambda x: x["starts_on"]):
+# 			group_count = 0
+# 			for slot in group:
+# 				if get_datetime(timeslot[1]) > slot.get("starts_on") and get_datetime(timeslot[0]) < slot.get(
+# 					"ends_on"
+# 				):
+# 					group_count += 1
+# 			count = max(count, group_count)
+# 	return count

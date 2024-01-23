@@ -170,12 +170,19 @@ frappe.ui.form.on('Item Booking', {
 			ends_on: frm.doc.ends_on,
 		}).then(r => {
 			if (r) {
-				let message = __("{0} slots are still available for this item and this time slot.", [r])
-				if (r < 2) {
-					message = __("{0} slot still available for this item and this time slot.", [r])
+				const count = r.remaining;
+				let message, color;
+				if (count >= 2) {
+					message = __("{0} slots are still available for this item and this time slot.", [count]);
+					color = "green";
+				} else if (count >= 0) {
+					message = __("{0} slot still available for this item and this time slot.", [count]);
+				} else {
+					message = __("{0} of {1}", [r.current, r.capacity]);
+					color = "red";
 				}
-				frm.set_intro()
-				frm.set_intro(message)
+				frm.set_intro();
+				frm.set_intro(message, color);
 			}
 		});
 	},
