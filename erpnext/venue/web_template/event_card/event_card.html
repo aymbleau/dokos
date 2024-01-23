@@ -47,14 +47,12 @@
 		{% set address = frappe.get_doc("Address", event.published_address) %}
 	{% endif %}
 
-	<div class="card-body w-100 pt-4 d-flex flex-column">
-		<div class="product-title" style="margin-bottom: auto;">
-			<h5>
-				{{ title or '' }}
-			</h5>
-		</div>
+	<article class="card-body text-center">
+		<header class="product-title">
+			{{ title or '' }}
+		</header>
 
-		<div class="label d-flex align-baseline" style="color: var(--primary); gap: 0.5ch;">
+		<div class="label d-flex justify-center align-baseline" style="color: var(--primary); gap: 0.5ch; margin: var(--margin-sm) 0;">
 			{% if event.repeat_this_event %}
 			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-repeat"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
 			{% endif %}
@@ -102,7 +100,7 @@
 			} %}
 			{{ jsonld | safe }}
 		</script> #}
-	</div>
+	</article>
 {%- endmacro -%}
 
 
@@ -110,10 +108,10 @@
 {% set primary_action_label = _("View List") %}
 
 <div class="section-with-cards item-card-group-section">
-	<div class="item-group-header d-flex justify-content-between">
+	<div class="item-group-header d-flex justify-content-between mb-4">
 		<div class="title-section">
 			{%- if title -%}
-			<h2 class="section-title">
+			<h2 class="section-title m-0">
 				{{ title }}
 			</h2>
 			{%- endif -%}
@@ -123,7 +121,7 @@
 			</p>
 			{%- endif -%}
 		</div>
-		<div class="primary-action-section">
+		<div class="primary-action-section" style="margin-top: auto;">
 			{%- if primary_action -%}
 			<a href="{{ primary_action }}" class="btn btn-primary pull-right">
 				{{ primary_action_label }}
