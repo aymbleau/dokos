@@ -1,4 +1,5 @@
 {
+ "actions": [],
  "creation": "2019-08-30 09:19:12.196103",
  "doctype": "DocType",
  "editable_grid": 1,
@@ -6,7 +7,8 @@
  "field_order": [
   "day",
   "start_time",
-  "end_time"
+  "end_time",
+  "whole"
  ],
  "fields": [
   {
@@ -30,10 +32,19 @@
    "in_list_view": 1,
    "label": "End Time",
    "reqd": 1
+  },
+  {
+   "default": "0",
+   "description": "Generate one booking slot covering the entire duration of this time slot, instead of filling it with booking slots of a duration determined by UOM conversion factors.",
+   "fieldname": "whole",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Whole"
   }
  ],
  "istable": 1,
- "modified": "2020-07-30 09:23:43.626184",
+ "links": [],
+ "modified": "2024-01-23 10:08:22.687594",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Item Booking Calendars",
@@ -42,5 +53,6 @@
  "quick_entry": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }
