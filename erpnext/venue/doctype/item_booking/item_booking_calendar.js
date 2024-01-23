@@ -23,6 +23,13 @@ frappe.views.calendar["Item Booking"] = {
 	get_events_method: "erpnext.venue.doctype.item_booking.item_booking.get_events_for_calendar",
 	default_resource: "item",
 	resourceView: {
+		eventDidMount: (view, info) => {
+			const doctype = info.event.extendedProps.doctype ?? "Item Booking";
+			const docname = info.event.extendedProps.name;
+			info.el.dataset.doctype = doctype;
+			info.el.dataset.name = docname;
+			return true;
+		},
 		resourceCellContent: (view, arg) => {
 			if (view.resource !== "item") return;
 
