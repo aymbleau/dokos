@@ -127,6 +127,33 @@ class BaseTestWithBookableItem(FrappeTestCase):
 		)
 		cls.CALENDAR_2.insert()
 
+		cls.ITEM_BOOKABLE_3 = frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": "Coworking space with whole slots",
+				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
+				"sales_uom": "Hour",
+				"is_stock_item": 0,
+				"enable_item_booking": 1,
+				"simultaneous_bookings_allowed": 1,
+			}
+		)
+		cls.ITEM_BOOKABLE_3.insert()
+
+		cls.CALENDAR_3 = frappe.get_doc(
+			{
+				# This is the actual time slots available for your test item
+				"doctype": "Item Booking Calendar",
+				"calendar_title": "_Test Booking Calendar for Item Booking with Whole Slots",
+				"uom": None,
+				"item": cls.ITEM_BOOKABLE_3.name,
+				"booking_calendar": [
+					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00", "whole": True} for d in ALL_DAYS
+				],
+			}
+		)
+		cls.CALENDAR_3.insert()
+
 	@classmethod
 	def tearDownClass(cls) -> None:
 		frappe.flags.current_date = cls._old_curr_date
@@ -142,7 +169,7 @@ class BaseTestWithBookableItem(FrappeTestCase):
 		booked_item: str,
 		start: datetime,
 		end: datetime,
-		user: str = None,
+		user: str | None = None,
 		all_day=False,
 		uom="Hour",
 		status="Confirmed",
@@ -368,6 +395,16 @@ class TestItemBooking(BaseTestWithBookableItem):
 			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour"
 		)
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
+
+	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
+	def test_availability_for_whole_slots(self):
+		dt_start = add_to_date(getdate(), days=4, hours=7)
+		dt_end = add_to_date(dt_start, days=7)
+
+		availabilities = get_availabilities(
+			self.ITEM_BOOKABLE_3.name, start=dt_start, end=dt_end, uom="Hour"
+		)
+		self.assertEqual(len(availabilities), 7)  # 7 slots in the week
 
 	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
 	def test_availabilities_exceptional_closing_opening(self):
