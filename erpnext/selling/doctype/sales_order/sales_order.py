@@ -21,6 +21,7 @@ from erpnext.accounts.doctype.sales_invoice.sales_invoice import (
 	update_linked_doc,
 	validate_inter_company_party,
 )
+from erpnext.accounts.doctype.subscription.subscription import Subscription
 from erpnext.accounts.party import get_party_account
 from erpnext.controllers.selling_controller import SellingController
 from erpnext.manufacturing.doctype.blanket_order.blanket_order import (
@@ -293,6 +294,8 @@ class SalesOrder(SellingController):
 
 		if self.base_grand_total == 0.0 and not frappe.flags.in_test:
 			self.update_status("Closed")
+
+		self.make_subscription()
 
 	def on_cancel(self):
 		self.ignore_linked_doctypes = ("GL Entry", "Stock Ledger Entry", "Payment Ledger Entry")
@@ -648,6 +651,30 @@ class SalesOrder(SellingController):
 				self.from_date = recurrence_period.get_start_date(self.delivery_date or self.transaction_date)
 
 			self.to_date = recurrence_period.get_end_date(self.from_date)
+
+	def make_subscription(self):
+		if not self.recurrence_period:
+			return
+
+		if self.get("subscription"):
+			return frappe.msgprint("This Sales Order is already linked to a Subscription")
+
+		self.run_method("validate_subscription_creation")
+
+		# Make a subscription from the Sales Order
+		subscription = make_subscription(self.name, ignore_permissions=True)
+		subscription.set_state("sales_order", self.name)
+		subscription.insert(ignore_permissions=True)
+
+		# Link the Sales Order to the Subscription
+		self.subscription = subscription.name
+		frappe.db.set_value(self.doctype, self.name, "subscription", subscription.name)
+
+		# NOTE: Because the process method will reset the subscription state,
+		# which means it will lose track the Sales Order, that was just made,
+		# we have to add this flag to avoid the creation of a duplicate Order
+		subscription.flags.is_new_subscription = True
+		subscription.run_method("process")
 
 
 def get_unreserved_qty(item: object, reserved_qty_details: dict) -> float:
@@ -1093,6 +1120,50 @@ def make_maintenance_visit(source_name, target_doc=None):
 		)
 
 		return doclist
+
+
+def make_subscription(source_name, target_doc=None, ignore_permissions=False) -> Subscription:
+	def postprocess(source, target_doc):
+		plans_linked_to_recurrence = []
+		for plan in target_doc.plans:
+			if frappe.db.exists(
+				"Item Recurrence Periods",
+				dict(parent=plan.item, parenttype="Item", recurrence_period=target_doc.recurrence_period),
+			):
+				plans_linked_to_recurrence.append(plan)
+		target_doc.plans = plans_linked_to_recurrence
+
+	doclist = get_mapped_doc(
+		"Sales Order",
+		source_name,
+		{
+			"Sales Order": {
+				"doctype": "Subscription",
+				"validation": {"docstatus": ["=", 1]},
+				"field_map": [
+					["from_date", "start"],
+					["taxes_and_charges", "tax_template"],
+					["name", "sales_order_item"],
+				],
+			},
+			"Sales Order Item": {
+				"doctype": "Subscription Plan Detail",
+				"field_map": [["item_code", "item"], ["parent", "sales_order"], ["name", "sales_order_item"]],
+				"postprocess": update_item,
+				"condition": lambda doc: doc.item_code and doc.is_recurring_item,
+			},
+		},
+		target_doc,
+		postprocess,
+		ignore_permissions=ignore_permissions,
+	)
+
+	return doclist
+
+
+def update_item(obj, target, source_parent):
+	if booked_item := frappe.db.get_value("Item", obj.get("item_code"), "booked_item"):
+		target.booked_item = booked_item
 
 
 @frappe.whitelist()
