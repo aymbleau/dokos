@@ -1608,7 +1608,7 @@ Asset updated after being split into Asset {0},Actif mis à jour après avoir é
 Asset updated after cancellation of Asset Repair {0},Actif mis à jour après annulation de la réparation d'actif {0},
 Asset updated after completion of Asset Repair {0},Actif mis à jour après la réalisation de la réparation d'actif {0},
 "Asset {0} cannot be received at a location and \
-							given to employee in a single movement",L'actif {0] ne peut pas être reçu dans un lieu et donné à un employé via un seul mouvement d'actif,
+							given to employee in a single movement",L'actif {0} ne peut pas être reçu dans un lieu et donné à un employé via un seul mouvement d'actif,
 Asset {0} cannot be received at a location and given to an employee in a single movement,L'actif {0} ne peut pas être reçu à un emplacement et associé à un employé en un seul mouvement,
 Asset {0} cannot be received at a location and given to employee in a single movement,L'actif {0} ne peut pas être reçu sur un site et remis à un employé en un seul mouvement.,
 "Asset {0} cannot be scrapped, as it is already {1}","L'actif {0} ne peut pas être mis au rebut, car il est déjà {1}",
