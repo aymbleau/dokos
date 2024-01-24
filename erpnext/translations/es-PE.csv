@@ -361,7 +361,7 @@ Please mention Round Off Account in Company,"Por favor, indique la cuenta que ut
 Serial No {0} does not belong to Delivery Note {1},Número de orden {0} no pertenece a la nota de entrega {1}
 Target Qty,Cantidad Objetivo,
 "Weight is mentioned,\nPlease mention ""Weight UOM"" too","Se menciona Peso, \n ¡Por favor indique ""Peso Unidad de Medida"" también"
-You can not change rate if BOM mentioned agianst any item,No se puede cambiar la tasa si hay una Solicitud de Materiales contra cualquier artículo,
+You can not change rate if BOM mentioned against any item,No se puede cambiar la tasa si hay una Solicitud de Materiales contra cualquier artículo,
 Accounts,Contabilidad,
 per hour,por horas,
 Set as Closed,Establecer como Cerrada,

@@ -335,7 +335,7 @@ Television,電視
 Updated via 'Time Log',經由“時間日誌”更新
 Select the customer or supplier.,選擇客戶或供應商。
 Advance amount cannot be greater than {0} {1},提前量不能大於{0} {1}
-"Time slot skiped, the slot {0} to {1} overlap exisiting slot {2} to {3}",時隙滑動，時隙{0}到{1}與現有時隙{2}重疊到{3}
+"Time slot skiped, the slot {0} to {1} overlap existing slot {2} to {3}",時隙滑動，時隙{0}到{1}與現有時隙{2}重疊到{3}
 Enable Perpetual Inventory,啟用永久庫存
 Charges Incurred,收費發生
 Default Payroll Payable Account,默認情況下，應付職工薪酬帳戶
@@ -604,7 +604,7 @@ Please set default payable account for the company {0},請為公司{0}設置預�
 Transaction not allowed against stopped Work Order {0},不允許對停止的工單{0}進行交易
 Min Doc Count,最小文件計數
 Global settings for all manufacturing processes.,所有製造過程中的全域設定。
-Accounts Frozen Upto,科目被凍結到
+Accounts Frozen Up To,科目被凍結到
 Sent On,發送於
 Attribute {0} selected multiple times in Attributes Table,屬性{0}多次選擇在屬性表
 Employee record is created using selected field. ,使用所選欄位創建員工記錄。
@@ -1325,7 +1325,7 @@ Lab testing datetime cannot be before collection datetime,實驗室測試日期�
 Don't send Employee Birthday Reminders,不要送員工生日提醒
 Estimated Arrival,預計抵達時間
 Inspection Criteria,檢驗標準
-Transfered,轉移
+Transferred,轉移
 BOM Website Item,BOM網站項目
 Upload your letter head and logo. (you can edit them later).,上傳你的信頭和標誌。 （您可以在以後對其進行編輯）。
 Bill,法案
@@ -1800,7 +1800,7 @@ Planned Quantity,計劃數量
 Item Tax Amount,項目稅額
 Water Analysis Criteria,水分析標準
 Maintain Stock,維護庫存資料
-Prefered Email,首選電子郵件
+Preferred Email,首選電子郵件
 Eligibility and Details,資格和細節
 Net Change in Fixed Asset,在固定資產淨變動
 Reqd Qty,需要數量
@@ -2677,7 +2677,7 @@ Default Billing Rate,默認計費率
 Total Billing Amount,總結算金額
 Program in the Fee Structure and Student Group {0} are different.,費用結構和學生組{0}中的課程是不同的。
 Receivable Account,應收帳款
-Valid From Date must be lesser than Valid Upto Date.,有效起始日期必須小於有效起始日期。
+Valid From Date must be lesser than Valid Up To Date.,有效起始日期必須小於有效起始日期。
 Row #{0}: Asset {1} is already {2},行＃{0}：資產{1}已經是{2}
 Stock Balance,庫存餘額
 Sales Order to Payment,銷售訂單到付款
@@ -2711,7 +2711,7 @@ Prices will not be shown if Price List is not set,價格將不會顯示如果沒
 Total Incoming Value,總收入值
 Debit To is required,借方是必填項
 Inpatient Record,住院病歷
-"Timesheets help keep track of time, cost and billing for activites done by your team",時間表幫助追踪的時間，費用和結算由你的團隊做activites,
+"Timesheets help keep track of time, cost and billing for activities done by your team",時間表幫助追踪的時間，費用和結算由你的團隊做activites,
 Purchase Price List,採購價格表
 Templates of supplier scorecard variables.,供應商記分卡變數模板。
 Quality Manager,質量經理
@@ -2927,7 +2927,7 @@ Fulfilment Status,履行狀態
 Lab Test Sample,實驗室測試樣品
 Allow Rename Attribute Value,允許重命名屬性值
 Quick Journal Entry,快速日記帳分錄
-You can not change rate if BOM mentioned agianst any item,你不能改變速度，如果BOM中提到反對的任何項目
+You can not change rate if BOM mentioned against any item,你不能改變速度，如果BOM中提到反對的任何項目
 Invoice Series Prefix,發票系列前綴
 Previous Work Experience,以前的工作經驗
 Update Account Number / Name,更新帳號/名稱
@@ -3370,7 +3370,7 @@ Value {0} for Attribute {1} does not exist in the list of valid Item Attribute V
 Select Serial Numbers,選擇序列號
 Scrap %,廢鋼％
 "Charges will be distributed proportionately based on item qty or amount, as per your selection",費用將被分配比例根據項目數量或金額，按您的選擇
-Atleast one item should be entered with negative quantity in return document,ATLEAST一個項目應該負數量回報文檔中輸入
+At least one item should be entered with negative quantity in return document,ATLEAST一個項目應該負數量回報文檔中輸入
 "Operation {0} longer than any available working hours in workstation {1}, break down the operation into multiple operations",操作{0}比任何可用的工作時間更長工作站{1}，分解成運行多個操作
 Membership Status,成員身份
 No Remarks,暫無產品說明
@@ -3576,7 +3576,7 @@ One customer can be part of only single Loyalty Program.,一個客戶只能參�
 Mark Half Day,馬克半天
 Sales Team,銷售團隊
 Duplicate entry,重複的條目
-Enter the name of the Beneficiary before submittting.,在提交之前輸入受益人的姓名。
+Enter the name of the Beneficiary before submitting.,在提交之前輸入受益人的姓名。
 Get Students,讓學生
 Under Warranty,在保修期
 [Error],[錯誤]
@@ -3827,7 +3827,7 @@ Payment Failed. Please check your GoCardless Account for more details,支付失�
 Not allowed to update stock transactions older than {0},不允許更新比{0}舊的庫存交易
 Inspection Required,需要檢驗
 PR Detail,詳細新聞稿
-Enter the Bank Guarantee Number before submittting.,在提交之前輸入銀行保證號碼。
+Enter the Bank Guarantee Number before submitting.,在提交之前輸入銀行保證號碼。
 Class,類
 Fully Billed,完全開票
 Work Order cannot be raised against a Item Template,工作訂單不能針對項目模板產生
@@ -3952,7 +3952,7 @@ Gross Purchase Amount is mandatory,總消費金額是強制性
 Company name not same,公司名稱不一樣
 Party is mandatory,黨是強制性
 Topic Name,主題名稱
-Atleast one of the Selling or Buying must be selected,至少需選擇銷售或購買
+At least one of the Selling or Buying must be selected,至少需選擇銷售或購買
 Please select a valid Date,請選擇一個有效的日期
 Select the nature of your business.,選擇您的業務的性質。
 "Single for results which require only a single input, result UOM and normal value 
@@ -4126,7 +4126,7 @@ To Employee,給員工
 New Company,新公司
 Transactions can only be deleted by the creator of the Company,交易只能由公司的創建者被刪除
 Incorrect number of General Ledger Entries found. You might have selected a wrong Account in the transaction.,不正確的數字總帳條目中找到。你可能會在交易中選擇了錯誤的科目。
-Prefered Contact Email,首選聯繫郵箱
+Preferred Contact Email,首選聯繫郵箱
 Cheque Width,支票寬度
 Validate Selling Price for Item against Purchase Rate or Valuation Rate,驗證售價反對預訂價或估價RATE項目
 Fee Schedule,收費表
@@ -4229,7 +4229,7 @@ Grant,格蘭特
 No Student Groups created.,沒有學生團體創建的。
 Serial No,序列號
 Monthly Repayment Amount cannot be greater than Loan Amount,每月還款額不能超過貸款金額較大
-Please enter Maintaince Details first,請先輸入維護細節
+Please enter Maintenance Details first,請先輸入維護細節
 Row #{0}: Expected Delivery Date cannot be before Purchase Order Date,行＃{0}：預計交貨日期不能在採購訂單日期之前
 Print Language,打印語言
 Total Working Hours,總的工作時間
@@ -4697,7 +4697,7 @@ Payment Schedule,付款時間表
 Abbreviation,縮寫
 Payment Entry already exists,付款項目已存在
 Trial Period End Date,試用期結束日期
-Not authroized since {0} exceeds limits,不允許因為{0}超出範圍
+Not authorized since {0} exceeds limits,不允許因為{0}超出範圍
 Asset Status,資產狀態
 Over Dimensional Cargo (ODC),超尺寸貨物（ODC）
 Hotel Manager,酒店經理
@@ -4781,7 +4781,7 @@ POS Profile required to make POS Entry,所需的POS資料，使POS進入
 "Loyalty Points will be calculated from the spent done (via the Sales Invoice), based on collection factor mentioned.",忠誠度積分將根據所花費的完成量（通過銷售發票）計算得出。
 HRA Settings,HRA設置
 Standard Selling,標準銷售
-Atleast one warehouse is mandatory,至少要有一間倉庫
+At least one warehouse is mandatory,至少要有一間倉庫
 "Configure Item Fields like UOM, Item Group, Description and No of Hours.",配置項目字段，如UOM，項目組，描述和小時數。
 Certification Status,認證狀態
 Subscriber Name,訂戶名稱
@@ -5123,7 +5123,7 @@ Update latest price in all BOMs,更新所有BOM的最新價格
 Medical Record,醫療記錄
 Vehicle,車輛
 In Words,大寫
-Enter the name of the bank or lending institution before submittting.,在提交之前輸入銀行或貸款機構的名稱。
+Enter the name of the bank or lending institution before submitting.,在提交之前輸入銀行或貸款機構的名稱。
 Item Groups,項目組
 For Production,對於生產
 payment_url,payment_url,
@@ -5442,7 +5442,7 @@ Sales Invoice Message,銷售發票訊息
 Closing Account {0} must be of type Liability / Equity,關閉科目{0}的類型必須是負債/權益
 Ordered Qty,訂購數量
 Item {0} is disabled,項目{0}無效
-Stock Frozen Upto,存貨凍結到...為止
+Stock Frozen Up To,存貨凍結到...為止
 BOM does not contain any stock item,BOM不包含任何庫存項目
 Chapter Head,章主管
 Month(s) after the end of the invoice month,發票月份結束後的月份
