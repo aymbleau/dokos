@@ -373,7 +373,7 @@ INV-.####<br>
 
 <pre>Contract for Customer {{ party_name }}
 
--Valid From : {{ start_date }} 
+-Valid From : {{ start_date }}
 -Valid To : {{ end_date }}
 </pre>
 
@@ -431,7 +431,7 @@ INV-.####<br>
 
 <pre>Delivery Terms for Order number {{ name }}
 
--Order Date : {{ transaction_date }} 
+-Order Date : {{ transaction_date }}
 -Expected Delivery Date : {{ delivery_date }}
 </pre>
 
@@ -586,7 +586,7 @@ INV-.####<br>
 
         </td>
          <td>
-                   <p><b>Example: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>    
+                   <p><b>Example: </b> doc.doctype == ""Stock Entry"" and doc.purpose == ""Manufacture""</p>
           </td>
 </tr>
 
@@ -840,7 +840,7 @@ Accounting journals created.<br>Please setup a correct journal type for each.,Le
 Accounting,Comptabilité,
 Accounts Closing,Clôture,
 Accounts Frozen Till Date,Les comptes sont gelés jusqu'au,
-Accounts Frozen Upto,Comptes gelés jusqu'au,
+Accounts Frozen Up To,Comptes gelés jusqu'au,
 Accounts Manager,Responsable comptable,
 Accounts Missing Error,Erreur de compte manquant,
 Accounts Payable Ageing,Balance agée fournisseurs,
@@ -1180,7 +1180,7 @@ Note: BOM = Bill of Materials","Regroupe un ensemble d'articles en un autre arti
 L'ensemble de produits aura l'option ""Est un article en stock"" égale à ""Non"" et l'option ""Est un article en vente"" égale à ""Oui"".
 
 Par exemple : Si vous vendez des ordinateurs portables et des sacs à dos séparément et que vous proposez un prix spécial si le client achète les deux, alors l'ordinateur portable + le sac à dos formeront un nouvel article sous forme d'un ensemble de produits.",
-"Aggregate group of **Items** into another **Item**. This is useful if you are bundling a certain **Items** into a package and you maintain stock of the packed **Items** and not the aggregate **Item**. 
+"Aggregate group of **Items** into another **Item**. This is useful if you are bundling a certain **Items** into a package and you maintain stock of the packed **Items** and not the aggregate **Item**.
 
 The package **Item** will have ""Is Stock Item"" as ""No"" and ""Is Sales Item"" as ""Yes"".
 
@@ -1653,12 +1653,12 @@ At least one of the Applicable Modules should be selected,Sélectionnez au moins
 At row #{0}: the sequence id {1} cannot be less than previous row sequence id {2},A la ligne #{0}: le numéro de séquence {1} ne peut pas être inférieur au numéro de séquence de la ligne précédente {2},
 At row {0}: Batch No is mandatory for Item {1},A la ligne {0}: Le numéro de lot est obligatoire pour l'article {1},
 At row {0}: Serial No is mandatory for Item {1},A la ligne {0}: Le numéro de série est obligatoire pour l'article {1},
-Atleast one asset has to be selected.,Au moins un actif doit être sélectionné,
+At least one asset has to be selected.,Au moins un actif doit être sélectionné,
 Atleast one interview has to be selected.,Au moins un entretien doit être sélectionné.,
-Atleast one invoice has to be selected.,Au moins une facture doit être sélectionnée,
-Atleast one item should be entered with negative quantity in return document,Au moins un article doit être saisi avec quantité négative dans le document de retour,
-Atleast one of the Selling or Buying must be selected,Au moins Vente ou Achat doit être sélectionné,
-Atleast one warehouse is mandatory,Au moins un entrepôt est obligatoire,
+At least one invoice has to be selected.,Au moins une facture doit être sélectionnée,
+At least one item should be entered with negative quantity in return document,Au moins un article doit être saisi avec quantité négative dans le document de retour,
+At least one of the Selling or Buying must be selected,Au moins Vente ou Achat doit être sélectionné,
+At least one warehouse is mandatory,Au moins un entrepôt est obligatoire,
 "Attach .csv file with two columns, one for the old name and one for the new name","Attacher un fichier .csv avec deux colonnes, une pour l'ancien nom et une pour le nouveau nom",
 Attach CSV File,Attacher un fichier CSV,
 Attach Logo,Joindre un logo,
@@ -3729,7 +3729,7 @@ Deposit,Dépôt,
 Deprecated field. Will be removed in a future version.,Champ déprécié. Sera supprimé dans une future version.,
 Deprecated: Kept for compatibility only but will be removed in the future,"Obsolète: Gardé uniquement pour compatibilité, mais sera supprimé à l'avenir",
 Depreciated Amount,Montant amorti,
-Depreciatied Amount,Montant déprécié,
+Depreciated Amount,Montant déprécié,
 Depreciation Amount during the period,Montant amorti au cours de la période,
 Depreciation Amount,Montant amorti,
 Depreciation Date,Date d'Amortissement,
@@ -4266,7 +4266,7 @@ Enter depreciation details,Veuillez entrer les détails de l'amortissement,
 Enter discount percentage.,Entrez le pourcentage de réduction,
 Enter name of campaign if source of enquiry is campaign,Entrez le nom de la campagne si la source de l'enquête est une campagne,
 Enter retirement age in years,Entrez l'âge de la retraite en années,
-Enter the Bank Guarantee Number before submittting.,Entrez le numéro de garantie bancaire avant de valider.,
+Enter the Bank Guarantee Number before submitting.,Entrez le numéro de garantie bancaire avant de valider.,
 "Enter the Operation, the table will fetch the Operation details like Hourly Rate, Workstation automatically.
 
  After that, set the Operation Time in minutes and the table will calculate the Operation Costs based on the Hourly Rate and Operation Time.","Entrez l'opération, la table va récupérer ses détails comme le taux horaire et la station de travail automatiquement.
@@ -4277,8 +4277,8 @@ Enter the Standard Working Hours for a normal work day. These hours will be used
 Enter the email of the person registering for the event.,Entrez l'email de la personne a enregitrer pour l'évènement.,
 Enter the exact paid amount.,Veuillez entrer le montant payé exact.,
 Enter the mobile number of the person registering for the event.,Entrez le numéro de mobile de la personne a enregitrer pour l'évènement.,
-Enter the name of the Beneficiary before submittting.,Entrez le nom du bénéficiaire avant de valider.,
-Enter the name of the bank or lending institution before submittting.,Entrez le nom de la banque ou de l'institution de prêt avant de valider.,
+Enter the name of the Beneficiary before submitting.,Entrez le nom du bénéficiaire avant de valider.,
+Enter the name of the bank or lending institution before submitting.,Entrez le nom de la banque ou de l'institution de prêt avant de valider.,
 Enter the number of leaves you want to allocate for the period.,Saisissez le nombre de congés que vous souhaitez allouer pour la période.,
 Enter the opening stock units.,Entrez les unités de stock d'ouverture.,
 Enter the quantity of the Item that will be manufactured from this Bill of Materials.,Entrez la quantité de l'article qui sera fabriqué à partir de cette nomenclature.,
@@ -4295,7 +4295,7 @@ Equity Management,Gestion des actions,
 Equity/Liability Account,Compte de capitaux propres / passif,
 Equity,Capitaux propres,
 Error Description,Erreur de description,
-Error Occured,Une erreur a eu lieu,
+Error Occurred,Une erreur a eu lieu,
 Error While Uploading Image,Erreur lors de l'import de l'image,
 Error during caller information update,Erreur pendant la mise à jour des information de l'appelant,
 Error evaluating the criteria formula,Erreur lors de l'évaluation de la formule du critère,
@@ -4304,7 +4304,7 @@ Error in formula or condition: {0} in Income Tax Slab,Erreur dans la formule ou 
 Error in formula or condition: {0},Erreur dans la formule ou dans la condition : {0},
 Error in input data. Please check for any special characters near following input: <br> {},Erreur dans les données entrées. Veuillez vérifier qu'il n'y a pas de caractères spéciaux près de l'élément suivant: <br> {},
 Error in some rows,Erreur dans certaines lignes,
-Error occured while parsing Chart of Accounts: Please make sure that no two accounts have the same name,Erreur lors de l'analyse du plan comptable: Veuillez vous assurer que deux comptes n'ont pas le même nom,
+Error occurred while parsing Chart of Accounts: Please make sure that no two accounts have the same name,Erreur lors de l'analyse du plan comptable: Veuillez vous assurer que deux comptes n'ont pas le même nom,
 Error while POSTING {0},Erreur lors de la comptabilisation de {0},
 Error while creating Opening Invoice,Erreur lors de la création de la facture d'ouverture,
 Error while posting depreciation entries,Erreur lors de la comptabilisation des écritures de dépréciation,
@@ -4695,7 +4695,7 @@ For individual supplier,Pour un fournisseur individuel,
 "For item {0}, rate must be a positive number. To Allow negative rates, enable {1} in {2}","Le prix de l'article {0} doit être un nombre positif. Pour permettre les prix négatifs, activez {1} dans les {2}",
 "For job card {0}, you can only make the 'Material Transfer for Manufacture' type stock entry","Pour la carte de travail {0}, vous ne pouvez faire qu'une écriture de stock de type 'Transfert de matériel pour la production'.",
 For operation {0}: Quantity ({1}) can not be greater than pending quantity({2}),Pour l'opération {0}: La quantité ({1}) ne peut pas être supérieure à la quantité restante ({2}),
-For operation {0}: Quantity ({1}) can not be greter than pending quantity({2}),Pour l'opération {0} : La quantité ({1}) ne peut être supérieure à la quantité en attente ({2}).,
+For operation {0}: Quantity ({1}) can not be greater than pending quantity({2}),Pour l'opération {0} : La quantité ({1}) ne peut être supérieure à la quantité en attente ({2}).,
 For quantity {0} should not be grater than work order quantity {1},La quantité {0} ne doit pas être supérieure à la quantité de l'ordre de travail {1},
 For quantity {0} should not be greater than allowed quantity {1},La quantité {0} ne devrait pas être supérieure à la quantité autorisée {1},
 For quantity {0} should not be greater than work order quantity {1},La quantité {0} ne doit pas être supérieure à la quantité de l'ordre de travail {1},
@@ -7200,7 +7200,7 @@ Not allow to set alternative item for the item {0},Ne permet pas de définir un 
 Not allowed to create accounting dimension for {0},Création d'une dimension comptable pour {0} non autorisée,
 Not allowed to update stock transactions older than {0},Non autorisé à mettre à jour les transactions du stock antérieures à {0},
 Not authorized to edit frozen Account {0},Vous n'êtes pas autorisé à modifier le compte gelé {0},
-Not authroized since {0} exceeds limits,Non autorisé car {0} dépasse les limites,
+Not authorized since {0} exceeds limits,Non autorisé car {0} dépasse les limites,
 Not available,Non disponible,
 Not confirmed,Non confirmé,
 Not in Stock,En Rupture de Stock,
@@ -8184,7 +8184,7 @@ Please enter Item Code to get Batch Number,Veuillez entrer le Code d'Article pou
 Please enter Item Code to get batch no,Veuillez entrer le Code d'Article pour obtenir n° de lot,
 Please enter Item Code to get item taxes,Veuille entrer un code d'article pour obtenir les taxes de l'article,
 Please enter Item first,Veuillez d'abord entrer l'Article,
-Please enter Maintaince Details first,Veuillez d'abord entrer les Détails de Maintenance,
+Please enter Maintenance Details first,Veuillez d'abord entrer les Détails de Maintenance,
 Please enter Material Requests in the above table,Veuillez entrer les Demandes de Matériel dans le tableau ci-dessus,
 Please enter Planned Qty for Item {0} at row {1},Veuillez entrer la Qté Planifiée pour l'Article {0} à la ligne {1},
 Please enter Preferred Contact Email,Veuillez entrer l'Email de Contact Préférré,
@@ -8541,8 +8541,8 @@ Potential opportunities for selling.,Opportunités potentielles de vente.,
 Powered by Dokos,Propulsé par Dokos,
 Pre Sales,Prévente,
 Pre-configured formula for certain types of leaves. Usually country dependent.,Formules pré-configurée pour certains types de congés. Dépend généralement du pays.,
-Prefered Contact Email,Email de Contact Préféré,
-Prefered Email,Email Préféré,
+Preferred Contact Email,Email de Contact Préféré,
+Preferred Email,Email Préféré,
 Preference,Préférence,
 Prev Page,Page préc.,
 Prev,Précédent,
@@ -8582,6 +8582,7 @@ Price Not Available,Prix non dispnible,
 Price Not UOM Dependent,Prix indépendant d'une unité de mesure,
 Price Per Unit ({0}),Prix par unité ({0}),
 Price Valid Upto,Prix valide jusqu'au,
+Price Valid Up To,Prix valide jusqu'au,
 Price is not set for the item.,Aucun prix n'a été défini pour cet article.,
 Price not available,Prix non disponible,
 Price not found for item {0} in price list {1},Aucun prix trouvé pour l'article {0} dans la liste de prix {1},
@@ -11102,7 +11103,7 @@ The tax rate you define here will be the standard tax rate for all **Items**. If
 
 #### Description of Columns
 
-1. Calculation Type: 
+1. Calculation Type:
     - This can be on **Net Total** (that is the sum of basic amount).
     - **On Previous Row Total / Amount** (for cumulative taxes or charges). If you select this option, the tax will be applied as a percentage of the previous row (in the tax table) amount or total.
     - **Actual** (as mentioned).
@@ -11121,7 +11122,7 @@ Le taux de taxe défini ici sera le taux de taxe standard pour tous les **Articl
 
 #### Description des colonnes
 
-1. Mode de calcul (Basé sur): 
+1. Mode de calcul (Basé sur):
     - Peut être le **Total Net** (la somme du montant de base).
     - **Sur le total/montant de la ligne précédente** (pour les frais ou taxes cumulatifs). En sélectionnant cette option, la taxe sera calculée comme un pourcentage du montant ou du total de la ligne précédente.
     - **Réel**: Le montant saisi.
@@ -11212,7 +11213,7 @@ Stock Entry {0} created,Écriture de stock {0} créée,
 Stock Entry {0} is not submitted,Écriture de stock {0} n'est pas soumise,
 Stock Entry,Écriture de stock,
 Stock Expenses,Charges de Stock,
-Stock Frozen Upto,Stock Gelé Jusqu'au,
+Stock Frozen Up To,Stock Gelé Jusqu'au,
 Stock In Hand,Stock Existant,
 Stock Information,Information de stock,
 Stock Items Only,Uniquement les articles stockés,
@@ -11930,14 +11931,14 @@ The type of party this transaction is made with. Mostly customers or suppliers.,
 "The user that will be used to create Customers, Items and Sales Orders. This user should have the relevant permissions.","L'utilisateur utilisé pour créer les clients, articles et commandes client. Cet utilisateur doit avoir les autorisations appropriées.",
 "The users with this Role are allowed to create/modify a stock transaction, even though the transaction is frozen.","Les utilisateurs avec ce rôle sont autorisés à créer/modifier une transaction de stock, même si cette transaction est gelée.",
 The value of {0} differs between Items {1} and {2},La valeur de {0} diffère entre les articles {1} et {2},
-The value {0} is already assigned to an exisiting Item {1}.,La valeur {0} est déjà affectée à l'article existant {1},
+The value {0} is already assigned to an existing Item {1}.,La valeur {0} est déjà affectée à l'article existant {1},
 The value {0} is already assigned to an existing Item {1}.,La valeur {0} est déjà attribuée à l'article existant {1},
 The warehouse where you store finished Items before they are shipped.,L'entrepôt où vous stockez les articles finis avant qu'ils ne soient expédiés.,
 "The warehouse where you store your raw materials. Each required item can have a separate source warehouse. Group warehouse also can be selected as source warehouse. On submission of the Work Order, the raw materials will be reserved in these warehouses for production usage.","L'entrepôt où vous stockez vos matières premières. Chaque article requis peut avoir un entrepôt source distinct. L'entrepôt de groupe peut également être sélectionné comme entrepôt source. Lors de la soumission de l'ordre de travail, les matières premières seront réservées dans ces entrepôts pour la production.",
 The warehouse where your Items will be transferred when you begin production. Group Warehouse can also be selected as a Work in Progress warehouse.,L'entrepôt où vos articles seront transférés lorsque vous commencerez la production. L'entrepôt de groupe peut également être sélectionné comme entrepôt de travail en cours.,
 The wrong report is referenced.,Le rapport référencé n'est pas le bon.,
 The {0} ({1}) must be equal to {2} ({3}),Le {0} ({1}) doit être égal à {2} ({3}),
-The {0} {1} created sucessfully,{0} {1} a été créé avec succès,
+The {0} {1} created successfully,{0} {1} a été créé avec succès,
 The {0} {1} is used to calculate the valuation cost for the finished good {2}.,La {0} {1} est utilisé pour calculer le coût de valorisation du produit fini {2}.,
 "Then Pricing Rules are filtered out based on Customer, Customer Group, Territory, Supplier, Supplier Type, Campaign, Sales Partner etc.","Les règles de tarification sont ensuite filtrées en fonction des clients, des groupes de clients, des régions, des fournisseurs, des groupes de Fournisseurs, des campagnes, des partenaires commerciaux, etc.",
 There are active maintenance or repairs against the asset. You must complete all of them before cancelling the asset.,Il y a des opérations de maintenance ou de réparation en cours pour cet actif. Vous devez toutes les compléter avec d'annuler l'actif.,
@@ -12128,7 +12129,7 @@ Timesheet Detail,Détails de la Feuille de Temps,
 Timesheet for tasks.,Feuille de Temps pour les tâches.,
 Timesheet {0} is already completed or cancelled,La Feuille de Temps {0} est déjà terminée ou annulée,
 Timesheet,Feuille de temps,
-"Timesheets help keep track of time, cost and billing for activites done by your team","Les Feuilles de Temps aident au suivi du temps, coût et facturation des activités effectuées par votre équipe",
+"Timesheets help keep track of time, cost and billing for activities done by your team","Les Feuilles de Temps aident au suivi du temps, coût et facturation des activités effectuées par votre équipe",
 Timesheets,Feuilles de Temps,
 Timeslots,Créneaux horaires,
 Timespan,Période,
@@ -12500,7 +12501,7 @@ Transfer Status,Statut du transfert,
 Transfer Type,Type de transfert,
 Transfer an asset from one warehouse to another,Transfert d'un actif d'un entrepôt à un autre,
 Transfer,Transfert,
-Transfered,Transféré,
+Transferred,Transféré,
 Transferred Qty,Quantité transférée,
 Transferred Quantity,Quantité transférée,
 Transferred,Transféré,
@@ -12814,7 +12815,7 @@ VAT on Expenses and All Other Inputs,TVA sur les charges et autres entrées,
 VAT on Sales and All Other Outputs,TVA sur les produits et autres sorties,
 VENUE-REG-.YYYY.-,VENUE-REG-.YYYY.-,
 Vacancies fulfilled,Postes vacants remplis,
-Valid From Date must be lesser than Valid Upto Date.,La date de début de validité doit être inférieure à la date de mise en service valide.,
+Valid From Date must be lesser than Valid Up To Date.,La date de début de validité doit être inférieure à la date de mise en service valide.,
 Valid From ,Valide à partir du,
 Valid From date not in Fiscal Year {0},La date de début de validité n'est pas dans l'exercice fiscal {0},
 Valid From must be after {0} as last GL Entry against the cost center {1} posted on this date,"La date de début de validité doit être postérieure à {0}, car la dernière entrée du GL dans le centre de coût {1} a été enregistrée à cette date.",
@@ -12822,7 +12823,7 @@ Valid From,Valide à partir du,
 Valid Till,Valable jusqu'au,
 Valid Upto ,Valide jusqu'au,
 Valid Upto date cannot be before Valid From date,La date de fin de validité ne peut pas être avant la date de début de validité,
-Valid Upto date not in Fiscal Year {0},La date de fin de validité n'est pas dans l'exercice fiscal {0},
+Valid Up To date not in Fiscal Year {0},La date de fin de validité n'est pas dans l'exercice fiscal {0},
 Valid Upto,Valide jusqu'au,
 Valid for Countries,Valable pour les Pays,
 Valid from and valid upto fields are mandatory for the cumulative,Les champs 'Valide à partir de' et 'Valide jusqu'au' sont obligatoire pour l'option 'Est cumulatif',
