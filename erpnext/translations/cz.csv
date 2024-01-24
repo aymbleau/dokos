@@ -411,7 +411,7 @@ Old Parent,Staré nadřazent,
 Customize the introductory text that goes as a part of that email. Each transaction has a separate introductory text.,"Přizpůsobte si úvodní text, který jede jako součást tohoto e-mailu. Každá transakce je samostatný úvodní text."
 Sales Master Manager,Sales manažer ve skupině Master,
 Global settings for all manufacturing processes.,Globální nastavení pro všechny výrobní procesy.
-Accounts Frozen Upto,Účty Frozen aa,
+Accounts Frozen Up To,Účty Frozen aa,
 Sent On,Poslán na,
 Not Applicable,Nehodí se,
 Holiday master.,Holiday master.
@@ -1955,7 +1955,7 @@ Total Payment Amount,Celková Částka platby,
 Shipping Rule Label,Přepravní Pravidlo Label,
 Raw Materials cannot be blank.,Suroviny nemůže být prázdný.
 Test,Test,
-You can not change rate if BOM mentioned agianst any item,"Nemůžete změnit sazbu, kdyby BOM zmínil agianst libovolné položky"
+You can not change rate if BOM mentioned against any item,"Nemůžete změnit sazbu, kdyby BOM zmínil against libovolné položky"
 Previous Work Experience,Předchozí pracovní zkušenosti,
 For Quantity,Pro Množstvi,
 Please enter Planned Qty for Item {0} at row {1},"Prosím, zadejte Plánované Množství k bodu {0} na řádku {1}"
@@ -2602,7 +2602,7 @@ Clearance Date,Výprodej Datum,
 Newsletter List,Newsletter Seznam,
 Check if you want to send salary slip in mail to each employee while submitting salary slip,"Zkontrolujte, zda chcete poslat výplatní pásku za poštou na každého zaměstnance při předkládání výplatní pásku"
 Address Desc,Popis adresy,
-Atleast one of the Selling or Buying must be selected,Aspoň jeden z prodeje nebo koupě musí být zvolena,
+At least one of the Selling or Buying must be selected,Aspoň jeden z prodeje nebo koupě musí být zvolena,
 "Difference Account must be a 'Liability' type account, since this Stock Reconciliation is an Opening Entry","Rozdíl účet musí být ""Odpovědnost"" typ účtu, protože tento Reklamní Usmíření je Entry Otevření"
 "Variants can not be created manually, add item attributes in the template item","Varianty nelze vytvořit ručně, přidejte atributy položku v položce šablony"
 Where manufacturing operations are carried.,"Tam, kde jsou výrobní operace prováděny."
@@ -2776,7 +2776,7 @@ For Warehouse,Pro Sklad,
 Offer Date,Nabídka Date,
 Access Token,Přístupový Token,
 Serial No,Výrobní číslo,
-Please enter Maintaince Details first,"Prosím, zadejte první maintaince Podrobnosti"
+Please enter Maintenance Details first,"Prosím, zadejte první maintaince Podrobnosti"
 Is Fixed Asset Item,Je dlouhodobého majetku Item,
 Including items for sub assemblies,Včetně položek pro podsestav,
 "If you have long print formats, this feature can be used to split the page to be printed on multiple pages with all headers and footers on each page","Máte-li dlouhé formáty tisku, tato funkce může být použita k rozdělení stránku se bude tisknout na více stránek se všemi záhlaví a zápatí na každé straně"
@@ -3046,7 +3046,7 @@ If you follow Quality Inspection. Enables Item QA Required and QA No in Purchase
 Party Type,Typ Party,
 Raw material cannot be same as main Item,Surovina nemůže být stejný jako hlavní bod,
 Abbreviation,Zkratka,
-Not authroized since {0} exceeds limits,Není authroized od {0} překročí limity,
+Not authorized since {0} exceeds limits,Není authroized od {0} překročí limity,
 Rotational molding,Rotační tvářeny,
 Salary template master.,Plat master šablona.
 Max Days Leave Allowed,Max Days Leave povolena,
@@ -3101,7 +3101,7 @@ Select Fiscal Year...,Vyberte fiskálního roku ...
 Name Token,Jméno Token,
 Planing,Hoblovánn,
 Standard Selling,Standardní prodejnn,
-Atleast one warehouse is mandatory,Alespoň jeden sklad je povinnn,
+At least one warehouse is mandatory,Alespoň jeden sklad je povinnn,
 Out of Warranty,Out of záruky,
 Replace,Vyměnit,
 {0} against Sales Invoice {1},{0} na Prodejní Faktuře {1}
@@ -3567,7 +3567,7 @@ Sales Invoice Message,Prodejní faktury Message,
 Income Booked,Rezervováno příjmt,
 Based On,Založeno na,
 Ordered Qty,Objednáno Množstvt,
-Stock Frozen Upto,Reklamní Frozen at,
+Stock Frozen Up To,Reklamní Frozen at,
 Project activity / task.,Projektová činnost / úkol.
 Generate Salary Slips,Generování výplatních páskách,
 {0} is not a valid email id,{0} není platné id emailu,
