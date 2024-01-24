@@ -1851,7 +1851,7 @@ BOM Updation is queued and may take a few minutes. Check {0} for progress.,La mi
 BOM Variance Report,Variance des listes de matériaux,
 BOM Website Item,Article de nomenclature du Site Internet,
 BOM Website Operation,Opération de nomenclature du site internet,
-BOM and Manufacturing Quantity are required,nomenclature et quantité de production sont nécessaires,
+BOM and Manufacturing Quantity are required,Une nomenclature et une quantité de production sont nécessaires,
 BOM does not contain any stock item,nomenclature ne contient aucun article en stock,
 BOM is not specified for subcontracting item {0} at row {1},La nomenclature n'est pas spécifiée pour l'article sous-traité {0} sur la ligne {1},
 BOM recursion: {0} cannot be child of {1},Récursion de nomenclature: {0} ne peut pas être un enfant de {1},
