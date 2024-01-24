@@ -490,7 +490,7 @@ Work-in-Progress Warehouse is required before Submit,Se requiere un Almacen de T
 Workflow,Flujo de Trabajo,
 Workstation is closed on the following dates as per Holiday List: {0},La estación de trabajo estará cerrada en las siguientes fechas según la lista de vacaciones: {0},
 You are not authorized to set Frozen value,Usted no está autorizado para fijar el valor congelado,
-You can not change rate if BOM mentioned agianst any item,No se puede cambiar la tasa si hay una Solicitud de Materiales contra cualquier artículo,
+You can not change rate if BOM mentioned against any item,No se puede cambiar la tasa si hay una Solicitud de Materiales contra cualquier artículo,
 You need to enable Shopping Cart,Necesita habilitar Carito de Compras,
 `Freeze Stocks Older Than` should be smaller than %d days.,`Congelar Inventarios Anteriores a` debe ser menor que %d días .,
 cannot be greater than 100,No puede ser mayor que 100,

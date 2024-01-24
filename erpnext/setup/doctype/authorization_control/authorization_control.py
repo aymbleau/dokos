@@ -44,7 +44,7 @@ class AuthorizationControl(TransactionBase):
 			if not has_common(appr_roles, frappe.get_roles()) and not has_common(
 				appr_users, [session["user"]]
 			):
-				frappe.msgprint(_("Not authroized since {0} exceeds limits").format(_(based_on)))
+				frappe.msgprint(_("Not authorized since {0} exceeds limits").format(_(based_on)))
 				roles = appr_roles + appr_users
 				frappe.throw(_("Can be approved by {0}").format(comma_or([_(x) for x in roles])))
 
