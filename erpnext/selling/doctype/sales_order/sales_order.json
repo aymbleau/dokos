@@ -1667,7 +1667,18 @@
    "no_copy": 1,
    "options": "Not Requested\nRequested\nPartially Paid\nFully Paid",
    "print_hide": 1
-  }
+  },
+  {
+    "fieldname": "recurrence_period",
+    "fieldtype": "Link",
+    "label": "Recurrence Period",
+    "options": "Recurrence Period"
+   },
+   {
+    "fieldname": "subscription__auto_repeat_tab",
+    "fieldtype": "Tab Break",
+    "label": "Subscription / Auto Repeat"
+   }
  ],
  "icon": "uil uil-file-alt",
  "idx": 105,
