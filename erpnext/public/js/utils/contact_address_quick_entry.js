@@ -16,6 +16,7 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 	}
 
 	async render_dialog() {
+		const me = this;
 		this.mandatory = this.mandatory.concat(this.get_variant_fields());
 
 		for (const m of this.mandatory) {
@@ -27,12 +28,12 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 					};
 				}
 
-				m.onchange = () => {
-					const selection = this._data.filter(f => f.value == this.dialog.get_value("company_search"))
+				m.onchange = function() {
+					const selection = this._data.filter(f => f.value == me.dialog.get_value("company_search"))
 
 					if (selection.length) {
 						const selected_company = selection[0]
-						this.dialog.set_values({
+						me.dialog.set_values({
 							customer_name: selected_company.label,
 							siren_number: selected_company.value
 						})
