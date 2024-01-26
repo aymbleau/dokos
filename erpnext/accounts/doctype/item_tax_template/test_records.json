@@ -75,5 +75,19 @@
     "tax_type": "_Test Account S&H Education Cess - _TC"
    }
   ]
+ },
+ {
+  "doctype": "Item Tax Template",
+  "title": "_Test Item Tax Template 2",
+  "company": "_Test Company",
+  "taxes": [
+   {
+    "doctype": "Item Tax Template Detail",
+    "parentfield": "taxes",
+    "tax_rate": 20,
+    "tax_type": "_Test Account Excise Duty - _TC",
+    "description": "@dokos"
+   }
+  ]
  }
 ]
