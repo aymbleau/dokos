@@ -74,7 +74,8 @@ frappe.ui.form.on('Quotation', {
 	},
 
 	set_label: function(frm) {
-		frm.fields_dict.customer_address.set_label(__(frm.doc.quotation_to + " Address"));
+		const txt = frm.doc.quotation_to + " Address"; // __("Customer Address") or __("Lead Address") or __("Prospect Address")
+		frm.fields_dict.customer_address.set_label(__(txt));
 	}
 });
 
