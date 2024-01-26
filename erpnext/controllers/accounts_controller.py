@@ -1827,7 +1827,7 @@ class AccountsController(TransactionBase):
 			party = self.customer
 		if self.doctype in frappe.get_hooks("advance_payment_supplier_doctypes"):
 			party = self.supplier
-		advance = (
+		advance_query = (
 			frappe.qb.from_(ple)
 			.select(ple.account_currency, Abs(Sum(ple.amount_in_account_currency)).as_("amount"))
 			.where((ple.party == party) & (ple.docstatus == 1) & (ple.company == self.company))
@@ -1856,6 +1856,8 @@ class AccountsController(TransactionBase):
 		advance_query = advance_query.where(
 			(ple.against_voucher_type == self.doctype) & (ple.against_voucher_no == self.name)
 		)
+
+		advance = advance_query.run(as_dict=True)
 
 		advance_paid, order_total = None, None
 
