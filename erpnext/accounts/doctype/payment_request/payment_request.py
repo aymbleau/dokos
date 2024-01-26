@@ -149,6 +149,9 @@ class PaymentRequest(Document):
 			)
 
 	def on_submit(self):
+		if self.payment_request_type == "Outward":
+			self.db_set("status", "Initiated")
+			return
 		if self.payment_request_type == "Inward":
 			self.db_set("status", "Requested")
 			send_mail = True
@@ -170,12 +173,25 @@ class PaymentRequest(Document):
 				self.send_email(communication)
 
 			self.update_subscription_mode_of_payment()
-		else:
-			self.db_set("status", "Initiated")
+
+			advance_payment_doctypes = frappe.get_hooks(
+				"advance_payment_customer_doctypes"
+			) + frappe.get_hooks("advance_payment_supplier_doctypes")
+			if self.reference_doctype in advance_payment_doctypes:
+				# set advance payment status
+				ref_doc.set_total_advance_paid()
 
 	def on_cancel(self):
 		self.check_if_payment_entry_exists()
 		self.set_as_cancelled()
+
+		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+		advance_payment_doctypes = frappe.get_hooks(
+			"advance_payment_customer_doctypes"
+		) + frappe.get_hooks("advance_payment_supplier_doctypes")
+		if self.reference_doctype in advance_payment_doctypes:
+			# set advance payment status
+			ref_doc.set_total_advance_paid()
 
 	def make_invoice(self):
 		if self.reference_doctype == "Sales Order":
