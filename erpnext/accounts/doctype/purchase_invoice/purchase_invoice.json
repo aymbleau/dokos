@@ -1279,7 +1279,8 @@
    "in_standard_filter": 1,
    "label": "Status",
    "no_copy": 1,
-   "options": "\nDraft\nReturn\nDebit Note Issued\nSubmitted\nPaid\nPartly Paid\nUnpaid\nOverdue\nCancelled\nInternal Transfer"
+   "options": "\nDraft\nReturn\nDebit Note Issued\nSubmitted\nPaid\nPartly Paid\nUnpaid\nOverdue\nCancelled\nInternal Transfer",
+   "print_hide": 1
   },
   {
    "fieldname": "inter_company_invoice_reference",
@@ -1655,13 +1656,13 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [
-  {
-   "group": "Payment Request",
-   "link_doctype": "Payment Request",
-   "link_fieldname": "reference_name"
-  }
- ],
- "modified": "2023-12-01 12:30:32.635607",
+    {
+     "group": "Payment Request",
+     "link_doctype": "Payment Request",
+     "link_fieldname": "reference_name"
+    }
+ ],  
+ "modified": "2024-01-26 10:46:00.469053",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
