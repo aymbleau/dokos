@@ -1502,6 +1502,9 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 	remove_pricing_rule_for_item(item) {
 		let me = this;
+		if (!item.pricing_rules) {
+			return
+		}
 		return this.frm.call({
 			method: "erpnext.accounts.doctype.pricing_rule.pricing_rule.remove_pricing_rule_for_item",
 			args: {
