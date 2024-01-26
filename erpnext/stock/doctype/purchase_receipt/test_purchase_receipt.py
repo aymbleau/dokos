@@ -1003,10 +1003,6 @@ class TestPurchaseReceipt(FrappeTestCase):
 		from erpnext.stock.get_item_details import get_valuation_rate
 		from erpnext.stock.utils import get_stock_balance
 
-		frappe.db.delete("GL Entry")
-		frappe.db.delete("Stock Ledger Entry")
-		frappe.db.delete("Bin")
-
 		prepare_data_for_internal_transfer()
 
 		create_warehouse(
