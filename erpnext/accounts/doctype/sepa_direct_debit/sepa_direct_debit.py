@@ -82,6 +82,7 @@ class SepaDirectDebit(Document):
 			sepa_direct_debit_details = frappe.qb.DocType("Sepa Direct Debit Details")
 			subquery = (
 				frappe.qb.from_(sepa_direct_debit_details)
+				.select(sepa_direct_debit_details.name)
 				.where(sepa_direct_debit_details.payment_document == "Payment Entry")
 				.where(sepa_direct_debit_details.payment_entry == payment_entry.name)
 			)
@@ -118,10 +119,8 @@ class SepaDirectDebit(Document):
 		}
 
 		if sepa_settings.schema.startswith("pain.008"):
-			config["creditor_id"] = (
-				sepa_settings.creditor_identifier,
-			)  # supplied by your bank or financial authority
-			config["instrument"] = (sepa_settings.instrument,)  # - default is CORE (B2C)
+			config["creditor_id"] = sepa_settings.creditor_identifier  # supplied by your bank or financial authority
+			config["instrument"] = sepa_settings.instrument  # - default is CORE (B2C)
 			sepa = SepaDD(config, schema=sepa_settings.schema or "pain.008.001.02", clean=True)
 			self.add_dd_payments(sepa, sepa_settings)
 		elif sepa_settings.schema.startswith("pain.001"):
