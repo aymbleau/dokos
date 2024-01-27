@@ -78,7 +78,7 @@
    "fieldname": "istable",
    "fieldtype": "Check",
    "hidden": 1,
-   "label": " Is Child Table",
+   "label": "Is Child Table",
    "read_only": 1
   },
   {
