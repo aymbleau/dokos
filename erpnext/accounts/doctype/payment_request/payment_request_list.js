@@ -5,7 +5,10 @@ frappe.listview_settings['Payment Request'] = {
 			return [__("Draft"), "darkgrey", "status,=,Draft"];
 		}
 		else if(doc.status == "Initiated") {
-			return [__("Initiated"), "orange", "status,=,Initiated"];
+			return [__("Initiated"), "blue", "status,=,Initiated"];
+		}
+		else if(doc.status == "Requested") {
+			return [__("Requested"), "blue", "status,=,Requested"];
 		}
 		else if(doc.status == "Paid") {
 			return [__("Paid"), "green", "status,=,Paid"];
@@ -20,7 +23,7 @@ frappe.listview_settings['Payment Request'] = {
 			return [__("Failed"), "red", "status,=,Failed"];
 		}
 		else if(doc.status == "Completed") {
-			return [__("Completed"), "blue", "status,=,Completed"];
+			return [__("Completed"), "green", "status,=,Completed"];
 		}
 	}
 }
