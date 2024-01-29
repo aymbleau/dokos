@@ -149,6 +149,10 @@ class PaymentRequest(Document):
 			)
 
 	def on_submit(self):
+		if self.payment_request_type == "Outward":
+			self.db_set("status", "Initiated")
+			return
+
 		if self.payment_request_type == "Inward":
 			self.db_set("status", "Requested")
 			send_mail = True
@@ -170,8 +174,30 @@ class PaymentRequest(Document):
 				self.send_email(communication)
 
 			self.update_subscription_mode_of_payment()
-		else:
-			self.db_set("status", "Initiated")
+
+			advance_payment_doctypes = frappe.get_hooks(
+				"advance_payment_receivable_doctypes"
+			) + frappe.get_hooks("advance_payment_payable_doctypes")
+			if self.reference_doctype in advance_payment_doctypes:
+				# set advance payment status
+				ref_doc.set_total_advance_paid()
+
+	def request_phone_payment(self):
+		controller = _get_payment_gateway_controller(self.payment_gateway)
+		request_amount = self.get_request_amount()
+
+		payment_record = dict(
+			reference_doctype="Payment Request",
+			reference_docname=self.name,
+			payment_reference=self.reference_name,
+			request_amount=request_amount,
+			sender=self.email_to,
+			currency=self.currency,
+			payment_gateway=self.payment_gateway,
+		)
+
+		controller.validate_transaction_currency(self.currency)
+		controller.request_for_payment(**payment_record)
 
 	def on_cancel(self):
 		self.check_if_payment_entry_exists()
@@ -259,6 +285,11 @@ class PaymentRequest(Document):
 	def get_supplier(self):
 		if frappe.db.has_column(self.reference_doctype, "supplier"):
 			return frappe.db.get_value(self.reference_doctype, self.reference_name, "supplier")
+
+	def register_default_payment_method(self):
+		for dt in ["Customer", "Supplier", "Subscription"]:
+			if self.get(dt.lower()):
+				frappe.db.set_value(dt, self.get(dt.lower()), "mode_of_payment", self.mode_of_payment)
 
 	@property
 	def reference_document(self):
@@ -552,9 +583,14 @@ class PaymentRequest(Document):
 		elif (curr_status == "Requested") and (next_status == "Pending") and is_not_draft:
 			self.db_set("status", "Pending", commit=True)
 		elif (curr_status in ("Pending", "Requested")) and (next_status == "Payment Method Registered"):
+			if curr_status == "Requested":
+				self.db_set("status", "Pending", commit=True)
 			self.run_method("set_payment_method_registered")
 
 		self.db_set("transaction_reference", reference_no, commit=True)
+
+		if curr_status in ("Pending", "Paid"):
+			self.register_default_payment_method()
 
 		return self.get_redirection()
 
