@@ -60,6 +60,7 @@ def execute():
 					"billing_interval_count": subscription_recurrence[1],
 					"generate_invoice_at_period_start": subscription_recurrence[2],
 					"start_date": subscription_recurrence[3],
+					"generate_invoice_before_payment": 1,
 				}
 			).insert(ignore_if_duplicate=True)
 
