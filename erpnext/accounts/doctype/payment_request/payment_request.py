@@ -203,12 +203,12 @@ class PaymentRequest(Document):
 		self.check_if_payment_entry_exists()
 		self.set_as_cancelled()
 
-		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 		advance_payment_doctypes = frappe.get_hooks(
 			"advance_payment_receivable_doctypes"
 		) + frappe.get_hooks("advance_payment_payable_doctypes")
 		if self.reference_doctype in advance_payment_doctypes:
 			# set advance payment status
+			ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 			ref_doc.set_total_advance_paid()
 
 	def make_invoice(self):
@@ -599,6 +599,18 @@ class PaymentRequest(Document):
 
 		if curr_status in ("Pending", "Paid"):
 			self.register_default_payment_method()
+
+		advance_payment_doctypes = frappe.get_hooks(
+			"advance_payment_receivable_doctypes"
+		) + frappe.get_hooks("advance_payment_payable_doctypes")
+		if self.reference_doctype in advance_payment_doctypes:
+			# set advance payment status
+			self.reload()
+			ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+			ref_doc.set_advance_payment_status(
+				advance_paid=self.grand_total if self.status == "Paid" else 0.0,
+				order_total=ref_doc.get("grand_total"),
+			)
 
 		return self.get_redirection()
 
