@@ -1902,7 +1902,7 @@ class AccountsController(TransactionBase):
 			new_status = "Partially Paid" if advance_paid < order_total else "Fully Paid"
 
 		if not new_status:
-			if prs := frappe.get_all(
+			prs = frappe.get_all(
 				"Payment Request",
 				{
 					"reference_doctype": self.doctype,
@@ -1911,17 +1911,17 @@ class AccountsController(TransactionBase):
 					"status": ("not in", ["Paid", "Completed"]),
 				},
 				pluck="status",
-			):
+			)
 
-				if self.doctype in frappe.get_hooks("advance_payment_receivable_doctypes"):
-					new_status = (
-						prs[0] if prs and prs[0] in ("Requested", "Pending", "Failed") else "Not Requested"
-					)
+			if self.doctype in frappe.get_hooks("advance_payment_receivable_doctypes"):
+				new_status = (
+					prs[0] if prs and prs[0] in ("Requested", "Pending", "Failed") else "Not Requested"
+				)
 
-				if self.doctype in frappe.get_hooks("advance_payment_payable_doctypes"):
-					new_status = (
-						prs[0] if prs and prs[0] in ("Initiated", "Pending", "Failed") else "Not Initiated"
-					)
+			if self.doctype in frappe.get_hooks("advance_payment_payable_doctypes"):
+				new_status = (
+					prs[0] if prs and prs[0] in ("Initiated", "Pending", "Failed") else "Not Initiated"
+				)
 
 		if (self.advance_payment_status and not new_status) or (
 			new_status == self.advance_payment_status
