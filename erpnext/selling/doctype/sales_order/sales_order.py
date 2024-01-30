@@ -585,7 +585,11 @@ class SalesOrder(SellingController):
 
 	def set_skip_delivery_note(self):
 		if self.order_type == "Shopping Cart" and not self.skip_delivery_note:
-			self.skip_delivery_note = 1
+			if all(
+				d.item_booking or frappe.get_cached_value("Item", d.item_code, "enable_item_booking")
+				for d in self.items
+			):
+				self.skip_delivery_note = 1
 
 	def validate_reserved_stock(self):
 		"""Clean reserved stock flag for non-stock Item"""
