@@ -2,7 +2,7 @@
  "actions": [],
  "autoname": "field:distribution_id",
  "creation": "2013-01-10 16:34:05",
- "description": "**Monthly Distribution** helps you distribute the Budget/Target across months if you have seasonality in your business.",
+ "description": "Helps you distribute the Budget/Target across months if you have seasonality in your business.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -43,14 +43,14 @@
    "options": "Monthly Distribution Percentage"
   }
  ],
- "icon": "fa fa-chart-bar",
+ "icon": "fa fa-bar-chart",
  "idx": 1,
  "links": [],
- "modified": "2022-08-03 15:51:08.194280",
+ "modified": "2024-01-30 13:57:55.802744",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Monthly Distribution",
- "name_case": "Title Case",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
