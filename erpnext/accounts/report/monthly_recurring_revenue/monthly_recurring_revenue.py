@@ -7,11 +7,14 @@ from frappe.utils import date_diff, flt, getdate, month_diff, nowdate
 
 from erpnext.accounts.report.financial_statements import get_columns, get_period_list
 from erpnext.accounts.utils import get_currency_precision
+from erpnext.accounts.utils import get_fiscal_year
 
 PERIOD_MAP = {"Month": "Monthly", "Year": "Yearly"}
 
 
 def execute(filters=None):
+	validate_filters(filters)
+
 	period_list = get_period_list(
 		filters.from_fiscal_year,
 		filters.to_fiscal_year,
@@ -42,6 +45,14 @@ def execute(filters=None):
 		},
 	)
 	return columns, data, [], get_chart_data(columns, data)
+
+
+def validate_filters(filters):
+	if not filters.period_start_date and filters.from_fiscal_year:
+		filters.period_start_date = get_fiscal_year(fiscal_year=filters.from_fiscal_year)[1]
+
+	if not filters.period_end_date and filters.to_fiscal_year:
+		filters.period_end_date = get_fiscal_year(fiscal_year=filters.to_fiscal_year)[2]
 
 
 def get_data(filters, period_list):
