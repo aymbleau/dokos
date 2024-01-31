@@ -14,11 +14,6 @@
   "accounts",
   "payment_gateway_tab",
   "payment_gateway",
-  "fees_section",
-  "fee_account",
-  "tax_account",
-  "column_break_cujl",
-  "cost_center",
   "portal_tab",
   "icon",
   "portal_title",
@@ -67,33 +62,6 @@
    "options": "Payment Gateway"
   },
   {
-   "fieldname": "fees_section",
-   "fieldtype": "Section Break",
-   "label": "Fees"
-  },
-  {
-   "fieldname": "fee_account",
-   "fieldtype": "Link",
-   "label": "Fee Account",
-   "options": "Account"
-  },
-  {
-   "fieldname": "tax_account",
-   "fieldtype": "Link",
-   "label": "Tax Account",
-   "options": "Account"
-  },
-  {
-   "fieldname": "column_break_cujl",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "cost_center",
-   "fieldtype": "Link",
-   "label": "Cost Center",
-   "options": "Cost Center"
-  },
-  {
    "fieldname": "portal_tab",
    "fieldtype": "Tab Break",
    "label": "Portal"
@@ -125,7 +93,7 @@
  "icon": "fa fa-credit-card",
  "idx": 1,
  "links": [],
- "modified": "2023-12-08 16:03:01.935070",
+ "modified": "2024-01-17 21:34:55.627796",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Mode of Payment",
