@@ -25,6 +25,9 @@ dependencies = [
 
 	 # Not used directly - required by PyQRCode for PNG generation
 	"pypng~=0.20220715.0",
+
+	# @dokos: Export de F.E.C.
+	"PyPDF2~=2.1.1",
 ]
 
 [build-system]
