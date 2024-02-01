@@ -212,16 +212,20 @@ frappe.query_reports["General Ledger"] = {
 			"fieldname": "add_values_in_transaction_currency",
 			"label": __("Add Columns in Transaction Currency"),
 			"fieldtype": "Check"
-		}
-	],
-	"formatter": function (value, row, column, data, default_formatter) {
-		if (["voucher_type", "party_type", "against_voucher_type", "voucher_subtype"].includes(column.fieldname)) {
-			value = __(value);
+		},
+		{
+			"fieldname": "show_remarks",
+			"label": __("Show Remarks"),
+			"fieldtype": "Check"
+		},
+		{
+			"fieldname": "ignore_err",
+			"label": __("Ignore Exchange Rate Revaluation Journals"),
+			"fieldtype": "Check"
 		}
 
-		value = default_formatter(value, row, column, data);
-		return value;
-	}
+
+	]
 }
 
 erpnext.utils.add_dimensions('General Ledger', 15)
