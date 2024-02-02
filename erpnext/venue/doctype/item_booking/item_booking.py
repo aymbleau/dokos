@@ -6,7 +6,7 @@ import datetime
 import json
 from collections.abc import Iterable
 from datetime import timedelta
-from functools import cache, cached_property
+from functools import cached_property
 from typing import TYPE_CHECKING, TypedDict
 
 import frappe
@@ -762,7 +762,7 @@ class ItemBookingAvailabilities:
 			output = output[: self.limit]
 		return output
 
-	@property
+	@cached_property
 	def item_calendar(self):
 		return get_item_calendar(self.item, self.uom)
 
@@ -1243,7 +1243,6 @@ def _get_booking_subscriptions_between(
 	return subscriptions
 
 
-@cache
 def get_item_calendar(item: str | None = None, uom: str | None = None) -> "item_calendar_t":
 	# Override the calendar with a custom one
 	for hook in frappe.get_hooks("get_item_booking_calendar"):
