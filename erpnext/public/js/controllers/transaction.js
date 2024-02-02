@@ -381,7 +381,6 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			frappe.after_ajax(() => this.calculate_taxes_and_totals());
 		}
 		if(frappe.meta.get_docfield(this.frm.doc.doctype + " Item", "item_code")) {
-			this.setup_item_selector();
 			this.frm.get_field("items").grid.set_multiple_add("item_code", "qty");
 		}
 	}
@@ -393,6 +392,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		this.setup_sms();
 		this.setup_quality_inspection();
 		this.validate_has_items();
+		this.setup_item_catalog();
 		erpnext.set_accounting_journal(this.frm);
 		erpnext.utils.view_serial_batch_nos(this.frm);
 	}
@@ -1958,7 +1958,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 								me.frm.set_value(party_account_field, r.message);
 							}
 						})
-					};
+					}
 				}
 			},
 			() => this.update_item_tax_map(),
@@ -2086,9 +2086,16 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		}
 	}
 
-	setup_item_selector() {
-		if (!this.item_selector) {
-			this.item_selector = new erpnext.ItemCatalog({ frm: this.frm });
+	setup_item_catalog() {
+		const has_items_field = frappe.meta.get_docfield(this.frm.doc.doctype + " Item", "item_code");
+		const read_only = this.frm.read_only || this.frm.doc.docstatus > 0;
+		if (has_items_field && !read_only) {
+			if (!this.item_catalog) {
+				this.item_catalog = new erpnext.ItemCatalog({ frm: this.frm });
+			}
+			this.item_catalog.show_button();
+		} else {
+			this.item_catalog?.hide_button();
 		}
 	}
 
