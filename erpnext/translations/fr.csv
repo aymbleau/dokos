@@ -9815,7 +9815,7 @@ Row #{0}: The batch {1} has already expired.,Ligne #{0}: Le lot {1} a déjà dé
 Row #{0}: The following Serial Nos are not present in Delivery Note {1}:,Rangée #{0} : Les numéros de série suivants ne sont pas présents dans le bon de livraison {1} :,
 Row #{0}: Timings conflicts with row {1},Ligne #{0}: Minutage en conflit avec la ligne {1},
 Row #{0}: You cannot use the inventory dimension '{1}' in Stock Reconciliation to modify the quantity or valuation rate. Stock reconciliation with inventory dimensions is intended solely for performing opening entries.,Ligne #{0}: Vous ne pouvez pas utiliser la dimension d'inventaire '{1}' dans la réconciliation de stock pour modifier la quantité ou le taux de valorisation. La réconciliation de stock avec dimensions d'inventaire est prévue uniquement pour les écritures d'à-nouveaux.,
-Row #{0}: You must select an Asset for Item {1}.,Row #{0} : Vous devez sélectionner un bien pour l'article {1}.,
+Row #{0}: You must select an Asset for Item {1}.,Row #{0} : Vous devez sélectionner un actif immobilisé pour l'article {1}.,
 Row #{0}: {1} Serial numbers required for Item {2}. You have provided {3}.,Rangée #{0} : {1} Numéros de série requis pour l'article {2}. Vous avez fourni {3}.,
 Row #{0}: {1} can not be negative for item {2},Ligne #{0} : {1} ne peut pas être négatif pour l'article {2},
 Row #{0}: {1} does not have any available serial numbers in {2},Ligne #{0}: {1} n'a pas de numéro de série disponible dans {2},
