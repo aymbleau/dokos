@@ -5,7 +5,7 @@ import calendar
 import datetime
 import json
 from datetime import timedelta
-from functools import cache, cached_property
+from functools import cached_property
 from typing import TYPE_CHECKING, TypedDict
 
 import frappe
@@ -1188,7 +1188,6 @@ def _get_booking_subscriptions_between(
 	return subscriptions
 
 
-@cache
 def get_item_calendar(item: str | None = None, uom: str | None = None) -> "item_calendar_t":
 	if item and not uom:
 		uom = frappe.get_cached_value("Item", item, "sales_uom")
