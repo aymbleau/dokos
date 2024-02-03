@@ -6,45 +6,33 @@ import CatalogItemContents from "./CatalogItemContents.vue";
 erpnext.ItemCatalogRender = class ItemCatalogRender {
 	constructor({ frm }) {
 		this.frm = frm;
-		if (!this.item_field) {
-			this.item_field = "item_code";
-		}
-
-		if (!this.item_query) {
-			this.item_query = erpnext.queries.item().query;
-		}
-
-		this.search_filters = [["Item", "has_variants", "=", false]]
-		const buying_doctypes = ["Purchase Order", "Purchase Invoice", "Purchase Receipt"]
-		const selling_doctypes = ["Sales Order", "Sales Invoice", "Sales Receipt"]
-
-		if (selling_doctypes.includes(frm.doc.doctype)) {
-			this.search_filters.push([
-				"Item", "is_sales_item", "=", true
-			])
-		} else if (buying_doctypes.includes(frm.doc.doctype)) {
-			this.search_filters.push([
-				"Item", "is_purchase_item", "=", true
-			])
-		}
-
-		this.grid = this.frm.get_field("items").grid;
-		this.setup();
 	}
 
-	setup() {
-		if (!this.grid.catalog_button) {
-			const callback = () => {
-				if (this.dialog) {
-					this.link_catalog?.refresh();
-				} else {
-					this.make_dialog();
-				}
+	get_search_filters() {
+		const search_filters = [];
+		search_filters.push(["Item", "has_variants", "=", false]);
+		search_filters.push(["Item", "disabled", "=", false]);
 
-				this.dialog.show();
-			};
-			this.grid.catalog_button = this.grid.add_custom_button(__("Catalog"), callback, "top");
+		const buying_doctypes = ["Purchase Order", "Purchase Invoice", "Purchase Receipt"];
+		const selling_doctypes = ["Sales Order", "Sales Invoice", "Sales Receipt"];
+
+		if (selling_doctypes.includes(this.frm.doc.doctype)) {
+			search_filters.push(["Item", "is_sales_item", "=", true]);
+		} else if (buying_doctypes.includes(this.frm.doc.doctype)) {
+			search_filters.push(["Item", "is_purchase_item", "=", true]);
 		}
+
+		return search_filters;
+	}
+
+	show() {
+		if (this.dialog) {
+			this.link_catalog?.refresh();
+		} else {
+			this.make_dialog();
+		}
+
+		this.dialog.show();
 	}
 
 	make_dialog() {
@@ -58,6 +46,7 @@ erpnext.ItemCatalogRender = class ItemCatalogRender {
 	}
 
 	render(wrapper) {
+		const get_search_filters = this.get_search_filters.bind(this);
 		this.link_catalog = new LinkCatalog({
 			wrapper,
 			frm: this.frm,
@@ -75,7 +64,9 @@ erpnext.ItemCatalogRender = class ItemCatalogRender {
 					{ component: CatalogItemContents },
 				],
 				item_footer: [],
-				search_filters: this.search_filters
+				get search_filters() {
+					return get_search_filters();
+				},
 			},
 		});
 	}
