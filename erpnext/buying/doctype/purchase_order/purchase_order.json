@@ -1280,7 +1280,7 @@
    "no_copy": 1,
    "oldfieldname": "status",
    "oldfieldtype": "Select",
-   "options": "Not Initiated\nInitiated\nPartially Paid\nFully Paid",
+   "options": "Not Initiated\nInitiated\nPartially Paid\nFully Paid\nPending\nFailed",
    "print_hide": 1
   }
  ],
@@ -1288,7 +1288,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-10-10 13:37:40.158761",
+ "modified": "2024-01-10 13:37:40.158761",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Purchase Order",

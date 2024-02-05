@@ -1665,26 +1665,26 @@
    "in_standard_filter": 1,
    "label": "Advance Payment Status",
    "no_copy": 1,
-   "options": "Not Requested\nRequested\nPartially Paid\nFully Paid",
+   "options": "Not Requested\nRequested\nPartially Paid\nFully Paid\nPending\nFailed",
    "print_hide": 1
   },
   {
-    "fieldname": "recurrence_period",
-    "fieldtype": "Link",
-    "label": "Recurrence Period",
-    "options": "Recurrence Period"
-   },
-   {
-    "fieldname": "subscription__auto_repeat_tab",
-    "fieldtype": "Tab Break",
-    "label": "Subscription / Auto Repeat"
-   }
+   "fieldname": "recurrence_period",
+   "fieldtype": "Link",
+   "label": "Recurrence Period",
+   "options": "Recurrence Period"
+  },
+  {
+   "fieldname": "subscription__auto_repeat_tab",
+   "fieldtype": "Tab Break",
+   "label": "Subscription / Auto Repeat"
+  }
  ],
  "icon": "uil uil-file-alt",
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-10-10 13:36:07.526793",
+ "modified": "2024-01-10 13:36:07.526793",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",

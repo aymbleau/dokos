@@ -105,7 +105,7 @@ class PaymentRequest(Document):
 
 	def set_payment_request_type(self):
 		self.payment_request_type = "Inward"
-		if self.reference_doctype == "Purchase Invoice":
+		if self.reference_doctype in frappe.get_hooks("advance_payment_payable_doctypes"):
 			self.payment_request_type = "Outward"
 			self.mute_email = True
 
@@ -149,14 +149,23 @@ class PaymentRequest(Document):
 			)
 
 	def on_submit(self):
+		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+
 		if self.payment_request_type == "Outward":
 			self.db_set("status", "Initiated")
+
+			advance_payment_doctypes = frappe.get_hooks(
+				"advance_payment_payable_doctypes"
+			) + frappe.get_hooks("advance_payment_payable_doctypes")
+			if self.reference_doctype in advance_payment_doctypes:
+				# set advance payment status
+				ref_doc.set_total_advance_paid()
+
 			return
 
-		if self.payment_request_type == "Inward":
+		elif self.payment_request_type == "Inward":
 			self.db_set("status", "Requested")
 			send_mail = True
-			ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 
 			if (
 				(hasattr(ref_doc, "order_type") and getattr(ref_doc, "order_type") == "Shopping Cart")
@@ -203,12 +212,12 @@ class PaymentRequest(Document):
 		self.check_if_payment_entry_exists()
 		self.set_as_cancelled()
 
-		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 		advance_payment_doctypes = frappe.get_hooks(
 			"advance_payment_receivable_doctypes"
 		) + frappe.get_hooks("advance_payment_payable_doctypes")
 		if self.reference_doctype in advance_payment_doctypes:
 			# set advance payment status
+			ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 			ref_doc.set_total_advance_paid()
 
 	def make_invoice(self):
@@ -600,6 +609,18 @@ class PaymentRequest(Document):
 		if curr_status in ("Pending", "Paid"):
 			self.register_default_payment_method()
 
+		advance_payment_doctypes = frappe.get_hooks(
+			"advance_payment_receivable_doctypes"
+		) + frappe.get_hooks("advance_payment_payable_doctypes")
+		if self.reference_doctype in advance_payment_doctypes:
+			# set advance payment status
+			self.reload()
+			ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+			ref_doc.set_advance_payment_status(
+				advance_paid=self.grand_total if self.status == "Paid" else 0.0,
+				order_total=ref_doc.get("grand_total"),
+			)
+
 		return self.get_redirection()
 
 	def set_payment_method_registered(self):
@@ -709,7 +730,9 @@ def make_payment_request(*args, **kwargs):
 				"email_template": args.email_template,
 				"print_format": args.print_format,
 				"subscription": args.subscription,
-				"payment_request_type": "Outward" if ref_doc.doctype == "Purchase Invoice" else "Inward",
+				"payment_request_type": "Outward"
+				if ref_doc.doctype in frappe.get_hooks("advance_payment_payable_doctypes")
+				else "Inward",
 				"mode_of_payment": args.get("mode_of_payment"),
 			}
 		)
