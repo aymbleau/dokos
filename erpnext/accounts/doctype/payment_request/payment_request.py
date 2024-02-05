@@ -751,9 +751,7 @@ def make_payment_request(*args, **kwargs):
 		if args.order_type == "Shopping Cart" or args.mute_email:
 			pr.flags.mute_email = True
 
-		if (
-			args.get("payment_gateway") or args.get("mode_of_payment") or args.order_type == "Shopping Cart"
-		):
+		if args.get("payment_gateway") or args.get("mode_of_payment"):
 			gateway_account = get_gateway_details(args) or frappe._dict()
 			pr.update(
 				{
