@@ -497,6 +497,12 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 		item.barcode = null;
 
+		if (show_batch_dialog && item.use_serial_batch_fields === 1) {
+			show_batch_dialog = 0;
+		}
+
+		item.barcode = null;
+
 		if(item.item_code || item.serial_no) {
 			if(!this.validate_company_and_party()) {
 				this.frm.fields_dict["items"].grid.grid_rows[item.idx - 1].remove();
