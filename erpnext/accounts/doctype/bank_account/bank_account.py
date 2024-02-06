@@ -57,6 +57,7 @@ class BankAccount(Document):
 	def validate(self):
 		self.validate_company()
 		self.validate_iban()
+		self.get_iban_details()
 		self.validate_account()
 
 	def validate_account(self):
