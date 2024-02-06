@@ -40,6 +40,19 @@ def create_bank_account(bank_name="Citi Bank", account_name="_Test Bank - _TC"):
 	except frappe.DuplicateEntryError:
 		pass
 
+def create_gl_account(gl_account_name="_Test Bank - _TC"):
+	gl_account = frappe.get_doc(
+		{
+			"doctype": "Account",
+			"company": "_Test Company",
+			"parent_account": "Current Assets - _TC",
+			"account_type": "Bank",
+			"is_group": 0,
+			"account_name": gl_account_name,
+		}
+	).insert()
+	return gl_account.name
+
 
 def add_transactions():
 	create_bank_account()
