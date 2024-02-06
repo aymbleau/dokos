@@ -372,6 +372,10 @@ def save_entries(gl_map, adv_adj, update_outstanding, from_repost=False):
 
 	accounting_number = get_accounting_number(gl_map[0])
 	for entry in gl_map:
+		entry["accounting_entry_number"] = accounting_number
+		if not entry.get("accounting_journal"):
+			get_accounting_journal(entry)
+
 		validate_allowed_dimensions(entry, dimension_filter_map)
 		make_entry(entry, adv_adj, update_outstanding, from_repost)
 
