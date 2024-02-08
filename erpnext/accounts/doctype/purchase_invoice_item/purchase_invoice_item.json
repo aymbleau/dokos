@@ -939,19 +939,6 @@
   {
    "fieldname": "column_break_vbbb",
    "fieldtype": "Column Break"
-  },
-  {
-   "default": "0",
-   "fieldname": "is_down_payment_item",
-   "fieldtype": "Check",
-   "label": "Is Down Payment Item",
-   "read_only": 1
-  },
-  {
-   "depends_on": "eval:doc.is_down_payment_item",
-   "fieldname": "down_payment_rate",
-   "fieldtype": "Percent",
-   "label": "Down Payment Rate"
   }
  ],
  "idx": 1,
