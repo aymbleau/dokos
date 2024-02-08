@@ -373,13 +373,6 @@ def save_entries(gl_map, adv_adj, update_outstanding, from_repost=False):
 	accounting_number = get_accounting_number(gl_map[0])
 
 	for entry in gl_map:
-		# @dokos: Make sure that every entry has successive numbers
-		entry["accounting_entry_number"] = accounting_number
-
-		# @dokos: Add an accounting journal to the entry
-		if not entry.get("accounting_journal"):
-			get_accounting_journal(entry)
-
 		validate_allowed_dimensions(entry, dimension_filter_map)
 		make_entry(entry, adv_adj, update_outstanding, from_repost)
 
