@@ -611,7 +611,7 @@ class SellingController(StockController):
 			total_selling_amount = 0.0
 			for item in self.items:
 				total_gross_profit += item.gross_profit or 0.0
-				total_cost += (item.unit_cost_price or 0.0) * (item.stock_qty * 0.0)
+				total_cost += (item.unit_cost_price or 0.0) * (item.stock_qty or 0.0)
 				total_selling_amount += item.base_amount or 0.0
 				if item.unit_cost_price:
 					item.gross_profit_percentage = flt(
