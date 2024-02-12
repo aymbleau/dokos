@@ -66,7 +66,9 @@ frappe.ui.form.on('Venue Units of Measure', {
 					minute_uom: frm.doc.minute_uom
 				}
 			}).then(r => {
-				frappe.model.set_value(cdt, cdn, "duration", r.message);
+				if (r.message) {
+					frappe.model.set_value(cdt, cdn, "duration", r.message);
+				}
 			})
 		}
 	}
