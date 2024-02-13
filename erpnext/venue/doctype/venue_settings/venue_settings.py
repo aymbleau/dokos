@@ -73,9 +73,9 @@ def create_role_profile_fields():
 
 @frappe.whitelist()
 def get_duration_for_uom(uom, minute_uom):
-	return (
-		frappe.db.get_value("UOM Conversion Factor", dict(from_uom=uom, to_uom=minute_uom), "value") * 60
-	)
+	from erpnext.venue.doctype.item_booking.item_booking import get_uom_in_minutes
+
+	return get_uom_in_minutes(uom, minute_uom) * 60
 
 
 @frappe.whitelist()
