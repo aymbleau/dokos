@@ -39,7 +39,8 @@
 	border-radius: var(--border-radius-md);
 
 	@media screen and (max-width: 567px) {
-		margin-left: -2rem;
+		margin-left: -1rem;
+		margin-right: -1rem;
 	}
 
 	&.result {
