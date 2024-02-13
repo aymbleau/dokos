@@ -32,7 +32,6 @@ from frappe.utils import (
 	sbool,
 	time_diff_in_minutes,
 )
-from frappe.utils.user import is_system_user, is_website_user
 from googleapiclient.errors import HttpError
 
 from erpnext.accounts.party import get_party_account_currency
@@ -502,6 +501,12 @@ class ItemBooking(Document):
 				)
 			)
 
+	def has_website_permission(self, ptype, user, verbose=False):
+		if ptype == "read":
+			# Read-only, user has to use the website to cancel the bookings.
+			return has_booking_permission(self, ptype=ptype, user=user, raise_exception=False)
+		return False
+
 
 def get_list_context(context=None):
 	allow_event_cancellation = frappe.db.get_single_value(
@@ -538,19 +543,25 @@ def get_bookings_list(doctype, txt, filters, limit_start, limit_page_length=20, 
 	from frappe.www.list import get_list
 
 	user = frappe.session.user
-	contact = frappe.db.get_value("Contact", {"user": user}, "name")
-	customer = None
+
+	if user == "Guest":
+		return []
+
+	customers = set()
 	or_filters = []
 
+	contact = frappe.db.get_value("Contact", {"user": user}, "name")
 	if contact:
 		contact_doc = frappe.get_doc("Contact", contact)
-		customer = contact_doc.get_link_for("Customer")
+		if customer := contact_doc.get_link_for("Customer"):
+			customers.add(customer)
 
-	if is_website_user() or is_system_user(user):
-		if not filters:
-			filters = []
+	all_customers, _ = get_customers_suppliers("Customer", user)
+	customers.update(all_customers or [])
 
-		or_filters.append({"user": user, "party_name": customer})
+	or_filters.append(["user", "=", user])
+	if customers:
+		or_filters.append(["party_name", "in", customers])
 
 	return get_list(
 		doctype,
@@ -558,13 +569,13 @@ def get_bookings_list(doctype, txt, filters, limit_start, limit_page_length=20, 
 		filters,
 		limit_start,
 		limit_page_length,
-		ignore_permissions=False,
+		ignore_permissions=True,
 		or_filters=or_filters,
 		order_by="starts_on desc",
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def get_bookings_list_for_map(start, end):
 	bookings_list = _get_events(getdate(start), getdate(end), item=None, user=frappe.session.user)
 
@@ -603,11 +614,13 @@ def get_bookings_list_for_map(start, end):
 
 @frappe.whitelist()
 def update_linked_transaction(transaction_type, line_item, item_booking):
+	has_booking_permission(item_booking, raise_exception=True)
 	return frappe.db.set_value(f"{transaction_type} Item", line_item, "item_booking", item_booking)
 
 
 @frappe.whitelist()
 def get_transactions_items(transaction_type, transactions):
+	frappe.has_permission(transaction_type, "read", throw=True)
 	transactions = frappe.parse_json(transactions)
 	output = []
 	for transaction in transactions:
@@ -617,10 +630,58 @@ def get_transactions_items(transaction_type, transactions):
 	return output
 
 
+def has_booking_permission(doc: ItemBooking | str, ptype="write", user="", raise_exception=False):
+	from frappe.permissions import has_permission
+
+	if raise_exception:
+		if not has_booking_permission(doc, ptype, user, raise_exception=False):
+			frappe.throw("Not allowed", frappe.PermissionError)
+
+	user = user or frappe.session.user
+	if isinstance(doc, str):
+		doc: ItemBooking = frappe.get_doc("Item Booking", str)  # type: ignore
+
+	if has_permission(doc.doctype, ptype, doc=doc, print_logs=False, user=user):
+		return True
+
+	if doc.user == user:
+		return True
+
+	customers, _ = get_customers_suppliers("Customer", user)
+	if customers:
+		for c in customers:
+			if doc.party_name == c:
+				return True
+
+	return False
+
+
 @frappe.whitelist()
-def cancel_appointment(id, force=False):
+def cancel_appointment(id, force=False, render_row=False):
 	booking: ItemBooking = frappe.get_doc("Item Booking", id)  # type: ignore
+	has_booking_permission(booking, raise_exception=True)
+	booking.flags.ignore_permissions = True
 	booking.cancel_appointment(ignore_links=force)
+	booking.save()
+	if render_row:
+		return do_render_row(booking)
+
+
+@frappe.whitelist()
+def end_booking_now(id, render_row=False):
+	booking: ItemBooking = frappe.get_doc("Item Booking", id)  # type: ignore
+	has_booking_permission(booking, raise_exception=True)
+	booking.flags.ignore_permissions = True
+	booking.end_now()
+	booking.save()
+	if render_row:
+		return do_render_row(booking)
+
+
+def do_render_row(doc: ItemBooking):
+	ctx = {"doc": doc}
+	get_list_context(ctx)
+	return frappe.render_template(ctx["row_template"], ctx)
 
 
 @frappe.whitelist(allow_guest=True)
@@ -665,6 +726,7 @@ def book_new_slot(**kwargs):
 
 @frappe.whitelist()
 def remove_booked_slot(name):
+	has_booking_permission(name, raise_exception=True)
 	try:
 		for dt in ["Quotation", "Sales Order"]:
 			linked_docs = frappe.get_all(
@@ -1061,6 +1123,9 @@ def _get_events(
 	from pypika import Criterion
 	from pypika import functions as fn
 
+	if user == "Guest":
+		return []
+
 	assert (not fields) or isinstance(
 		fields, (list, tuple, set)
 	), "`fields` parameters must be a list, tuple, set, or None"
@@ -1093,7 +1158,11 @@ def _get_events(
 		item_name = item if isinstance(item, str) else item.name
 		extra_conditions.append(IB.item == item_name)
 	if user:
-		extra_conditions.append(IB.user == user)
+		customers, _ = get_customers_suppliers("Customer", user)
+		cond = IB.user == user
+		if customers:
+			cond |= IB.party_name.isin(customers)
+		extra_conditions.append(cond)
 
 	query = (
 		frappe.qb.get_query("Item Booking", filters=filters)
@@ -1807,6 +1876,7 @@ def move_booking_with_event(doc, method):
 			doc = frappe.get_doc("Item Booking", booking.name)
 			doc.starts_on = add_days(booking.starts_on, days)
 			doc.ends_on = add_days(booking.ends_on, days)
+			doc.flags.ignore_permissions = True
 			doc.save()
 
 
