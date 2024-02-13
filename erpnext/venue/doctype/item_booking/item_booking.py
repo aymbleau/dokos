@@ -35,6 +35,7 @@ from frappe.utils import (
 from googleapiclient.errors import HttpError
 
 from erpnext.accounts.party import get_party_account_currency
+from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 from erpnext.setup.utils import get_exchange_rate
 from erpnext.venue.doctype.booking_credit.booking_credit import get_booking_credit_types_for_item
 from erpnext.venue.doctype.item_booking_calendar.item_booking_calendar import (
@@ -1275,23 +1276,12 @@ def _get_booking_subscriptions_between(
 	else:
 		all_filters.append(item_field.isnotnull())  # Must be a booking subscription
 
-	# if user:
-	# 	Contact = frappe.qb.DocType("Contact")
-	# 	DynamicLink = frappe.qb.DocType("Dynamic Link")
-	# 	query_for_customers = (
-	# 		frappe.qb.select(DynamicLink.link_name)
-	# 		.from_(Contact)
-	# 		.join(DynamicLink)
-	# 		.on(
-	# 			(Contact.name == DynamicLink.parent)
-	# 			(DynamicLink.parenttype == "Contact")
-	# 			& (DynamicLink.link_doctype == "Customer")
-	# 			& (Contact.user == user)
-	# 		)
-	# 	)
-	# 	all_customers: set = { res[0] for res in query_for_customers.run() }
-	# 	customer_field: Field = Subscription.customer
-	# 	all_filters.append(customer_field.isin(all_customers))
+	if user:
+		customers, _ = get_customers_suppliers("Customer", user)
+		if customers:
+			all_filters.append(Subscription.customer.isin(customers))
+		else:
+			return []
 
 	all_fields.extend(
 		(
