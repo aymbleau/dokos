@@ -1,64 +1,52 @@
-<div class="web-list-item transaction-list-item" id="{{ doc.name }}">
+<div class="web-list-item transaction-list-item item-booking-list-item" id="{{ doc.name |e }}">
+	{% set now = frappe.utils.now_datetime() %}
+	{% set indicator = "grey" %}
+	{% if doc.ends_on >= now %}
+		{% if doc.status == "Cancelled" %}
+			{% set indicator = "red" %}
+		{% elif doc.status == "Confirmed" %}
+			{% set indicator = "green" %}
+		{% else %}
+			{% set indicator = "orange" %}
+		{% endif %}
+	{% else %}
+		{% if doc.status == "Cancelled" %}
+			{% set indicator = "darkgrey" %}
+		{% endif %}
+	{% endif %}
 	<div class="row">
-		<div class="col-5" style='margin-top: -3px;'>
-			{% set indicator = "darkgrey" if doc.ends_on < frappe.utils.now_datetime() else ("red" if doc.status=="Cancelled" else ("blue" if doc.status=="Confirmed" else "orange")) %}
-			<div class="small">{{ doc.item_name }}</div>
+		<div class="col-6 col-md-5">
+			<div class="small">{{ doc.item_name |e }}</div>
 			<span class="indicator-pill small status-field {{ indicator }}">
-				{{ _(doc.status) }}
+				{{ _(doc.status) |e }}
 			</span>
 		</div>
-		<div class="col-5 text-muted">
-			<div class="small text-muted transaction-time"
-				title="{{ frappe.utils.format_datetime(doc.starts_on, "medium") }}">
+		<div class="col-6 col-md-5 text-muted" title="{{ frappe.utils.format_datetime(doc.starts_on, "medium") }}">
+			<div class="small text-muted transaction-time">
 				{{ frappe.utils.global_date_format(doc.starts_on) }}
 			</div>
 			<div class="small text-muted transaction-time">
-				{{ frappe.utils.get_time(doc.starts_on).strftime("%H:%M") }}-{{  frappe.utils.get_time(doc.ends_on).strftime("%H:%M") }}
+				{{ frappe.utils.get_time(doc.starts_on).strftime("%H:%M") }}&mdash;{{ frappe.utils.get_time(doc.ends_on).strftime("%H:%M") }}
 			</div>
 			{% if doc.repeat_this_event %}
 			<div class="small text-muted transaction-time">
-				<i class="uil uil-process">{{ _("Repeated event") }}</i>
+				{{ _("Repeated event") }}
+				<svg class="icon icon-sm"><use href="#icon-refresh"></use></svg>
 			</div>
 			{% endif %}
 		</div>
-		<div class="col-2">
-			{% if doc.status != "Cancelled" and doc.starts_on > frappe.utils.add_to_date(frappe.utils.now_datetime(), minutes=cancellation_delay) and can_cancel %}<button class="btn btn-default cancel-booking">{{ _("Cancel") }}</button>{% endif %}
+		{% if doc.status != "In cart" %}
+		<div class="col-12 col-md-2 pt-2">
+			{% if doc.status != "Cancelled" and doc.starts_on <= now <= doc.ends_on %}
+			<button class="btn btn-default close-booking">
+				{{ _("Set as completed") }}
+			</button>
+			{% elif doc.status != "Cancelled" and doc.starts_on > frappe.utils.add_to_date(now, minutes=cancellation_delay) and can_cancel %}
+			<button class="btn btn-default cancel-booking">
+				{{ _("Cancel") }}
+			</button>
+			{% endif %}
 		</div>
+		{% endif %}
 	</div>
 </div>
-
-<script>
-frappe.ready(function() {
-	const cancel_appointment = () => {
-		frappe.call({
-			method: "erpnext.venue.doctype.item_booking.item_booking.cancel_appointment",
-			args: {
-				id: "{{ doc.name }}",
-				force: 1
-			}
-		}).then(r => {
-			$(".website-list #{{ doc.name }} .cancel-confirmation").hide()
-			const classes = ['darkgrey', 'blue', 'red']
-			classes.forEach(value => {
-				$(".website-list #{{ doc.name }} .indicator-pill").removeClass(value)
-			})
-			$(".website-list #{{ doc.name }} .indicator-pill").addClass('red')
-			$(".website-list #{{ doc.name }} .status-field").text(__("Cancelled"))
-		})
-	}
-
-	$(".website-list #{{ doc.name }} .cancel-booking").on("click", function(e) {
-		e.preventDefault();
-		$(".website-list #{{ doc.name }} .cancel-booking").addClass("btn-primary")
-		$(".website-list #{{ doc.name }} .cancel-booking").addClass("cancel-confirmation")
-		$(".website-list #{{ doc.name }} .cancel-booking").removeClass("btn-default")
-		$(".website-list #{{ doc.name }} .cancel-booking").text(__("Confirm cancellation ?"))
-		$(".website-list #{{ doc.name }} .cancel-booking").removeClass("cancel-booking")
-
-		$(".website-list #{{ doc.name }} .cancel-confirmation").on("click", function(e) {
-			e.preventDefault();
-			cancel_appointment();
-		});
-	});
-});
-</script>
