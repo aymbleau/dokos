@@ -10,13 +10,13 @@
 	{%- set image = event.image -%}
 	{%- set description = event.short_description-%}
 
-	<a href="/{{ event.route or '#' }}" class="card event-card" style="overflow: hidden;">
+	<a href="/{{ event.route or '#' }}" class="card event-card align-items-stretch" style="overflow: hidden;">
 		{% if image %}
 			<div class="card-img-container">
-				<img class="card-img" src="{{ image }}" alt="{{ title }}">
+				<img class="card-img" src="{{ image }}" alt="">
 			</div>
 		{% else %}
-			<div class="card-img-top no-image">
+			<div class="card-img-top no-image" aria-hidden="true">
 				{{ frappe.utils.get_abbr(title) }}
 			</div>
 		{% endif %}
@@ -47,32 +47,37 @@
 		{% set address = frappe.get_doc("Address", event.published_address) %}
 	{% endif %}
 
-	<article class="card-body text-center">
+	<article class="card-body">
+		{% if title %}
 		<header class="product-title">
-			{{ title or '' }}
+			<div role="heading" aria-level="1" class="font-size-lg">
+				{{ title }}
+			</div>
 		</header>
+		{% endif %}
 
-		<div class="label d-flex justify-center align-baseline" style="color: var(--primary); gap: 0.5ch; margin: var(--margin-sm) 0;">
+		<div class="small d-flex align-center" style="color: var(--primary); gap: 0.5ch; margin: var(--margin-sm) 0;">
 			{% if event.repeat_this_event %}
-			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-repeat"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+			<svg aria-label="{{ _('Repeated event') |e }}" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-repeat"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
 			{% endif %}
-			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
 
-			<span class="font-size-sm font-weight-bold">
+			<svg aria-label="{{ _('Starts On') |e }}" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+
+			<time class="font-weight-bold" datetime="{{ event.starts_on }}">
 				{{ event_card_date(event.starts_on) }}
-			</span>
+			</time>
 		</div>
 
 		{% if address %}
-		<div class="label">
-			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-map-pin"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+		<div class="small">
+			<svg aria-label="{{ _('Address') |e }}" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-map-pin"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
 			{{ address | get_condensed_address }}
 		</div>
 		{% endif %}
 
-		<div class="label">
+		<div class="small">
 			{% if event.registration_amount %}
-				<svg class="icon icon-sm"><use href="#icon-income"></use></svg>
+				<svg aria-label="{{ _('Price') |e }}" class="icon icon-sm"><use href="#icon-income"></use></svg>
 				{{ frappe.format(event.registration_amount, df=event.meta.get("fields", {"fieldname": "registration_amount"})[0]) }}
 			{% else %}
 				{{ _("Free") }}
