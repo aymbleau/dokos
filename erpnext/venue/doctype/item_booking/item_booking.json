@@ -50,6 +50,7 @@
    "fieldname": "item",
    "fieldtype": "Link",
    "in_list_view": 1,
+   "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Item",
    "options": "Item",
@@ -63,12 +64,14 @@
    "fieldname": "starts_on",
    "fieldtype": "Datetime",
    "in_list_view": 1,
+   "in_preview": 1,
    "label": "Starts On",
    "reqd": 1
   },
   {
    "fieldname": "ends_on",
    "fieldtype": "Datetime",
+   "in_preview": 1,
    "label": "Ends on",
    "reqd": 1
   },
@@ -110,6 +113,7 @@
    "fieldname": "party_name",
    "fieldtype": "Dynamic Link",
    "in_list_view": 1,
+   "in_preview": 1,
    "label": "Party",
    "options": "party_type"
   },
@@ -219,6 +223,7 @@
    "default": "Not confirmed",
    "fieldname": "status",
    "fieldtype": "Select",
+   "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Status",
    "options": "In cart\nNot confirmed\nConfirmed\nCancelled"
@@ -286,7 +291,7 @@
    "link_fieldname": "item_booking"
   }
  ],
- "modified": "2023-09-14 18:24:43.188217",
+ "modified": "2024-01-23 17:40:02.178550",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Item Booking",
