@@ -1220,8 +1220,8 @@ def get_item_calendar(item: str | None = None, uom: str | None = None) -> "item_
 	return {"type": "Daily", "calendar": [], "name": None}
 
 
-def get_uom_in_minutes(uom=None):
-	minute_uom = frappe.db.get_single_value("Venue Settings", "minute_uom")
+def get_uom_in_minutes(uom=None, minute_uom=None):
+	minute_uom = minute_uom or frappe.db.get_single_value("Venue Settings", "minute_uom")
 	if uom == minute_uom:
 		return 1
 
