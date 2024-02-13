@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
 import frappe
-from frappe.utils.data import add_days, add_to_date, flt, getdate, nowdate
+from frappe.utils.data import add_days, add_to_date, cint, flt, getdate, nowdate
 
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.subscription.subscription import Subscription
@@ -31,7 +31,7 @@ class SubscriptionPeriod:
 			self.subscription.db_set("current_invoice_end", current_invoice_end, update_modified=False)
 
 			is_new = self.subscription.is_new() or self.subscription.flags.is_new_subscription
-			if not is_new:
+			if not is_new and not self.subscription.order_generation_days_before_period:
 				self.subscription.clear_period_state()
 
 	def get_current_invoice_start(self):
@@ -184,6 +184,13 @@ class SubscriptionStateManager:
 		if status != self.subscription.status:
 			self.subscription.set_state("previous_status", self.subscription.status)
 			self.subscription.db_set("status", status)
+
+			if status == "Billable" and (
+				self.order_can_be_generated_before_period_start()
+				or self.order_can_be_generated_before_period_end()
+			):
+				self.subscription.clear_period_state()
+
 			self.subscription.reload()
 
 	def is_trial(self):
@@ -205,15 +212,44 @@ class SubscriptionStateManager:
 			return False
 
 		if self.subscription_state.sales_order:
+			if self.order_can_be_generated_before_period_start():
+				return True
 			return False
 
 		if self.subscription.generate_invoice_at_period_start:
+			return True
+
+		elif self.order_can_be_generated_before_period_end():
 			return True
 
 		elif self.subscription_state.previous_period_end and getdate(nowdate()) >= getdate(
 			self.subscription_state.previous_period_end
 		):
 			return True
+
+	def order_can_be_generated_before_period_start(self):
+		if (
+			self.subscription.order_generation_days_before_period
+			and self.subscription.generate_invoice_at_period_start
+		):
+			return self.subscription.current_invoice_end and getdate(nowdate()) >= getdate(
+				add_days(
+					self.subscription.current_invoice_end,
+					cint(self.subscription.order_generation_days_before_period) * -1,
+				)
+			)
+
+	def order_can_be_generated_before_period_end(self):
+		if (
+			self.subscription.order_generation_days_before_period
+			and not self.subscription.generate_invoice_at_period_start
+		):
+			return self.subscription_state.previous_period_end and getdate(nowdate()) >= getdate(
+				add_days(
+					self.subscription_state.previous_period_end,
+					cint(self.subscription.order_generation_days_before_period) * -1,
+				)
+			)
 
 	def is_draft(self):
 		if self.sales_invoice:
@@ -234,12 +270,16 @@ class SubscriptionStateManager:
 			return False
 
 		if flt(self.sales_order.per_billed) < 100.0:
+			if self.sales_order.status == "Closed":
+				return False
+
 			if (
 				flt(self.sales_order.rounded_total or self.sales_order.grand_total)
 				- flt(self.sales_order.advance_paid)
 				> 0.0
 			):
 				return True
+
 		elif self.sales_invoice and flt(self.sales_invoice.outstanding_amount) > 0.0:
 			return True
 

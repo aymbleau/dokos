@@ -22,12 +22,14 @@ class RecurrencePeriod(Document):
 		billing_interval_count: DF.Int
 		generate_invoice_at_period_start: DF.Check
 		generate_invoice_before_payment: DF.Check
+		order_generation_days_before_period: DF.Int
 		periodicity: DF.Literal["Day", "Week", "Month", "Year"]
 		start_date: DF.Literal[
 			"Delivery date", "1st day of the month", "15th day of the month", "Last day of the month"
 		]
 		title: DF.Data | None
 	# end: auto-generated types
+
 	def validate(self):
 		self.validate_interval_count()
 
