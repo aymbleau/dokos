@@ -1,4 +1,5 @@
 frappe.listview_settings['Item Booking'] = {
+	hide_name_column: true,
 	get_indicator: function(doc) {
 		if (doc.status == "Confirmed") {
 			return [__("Confirmed"), "green", "status,=,Confirmed"];
