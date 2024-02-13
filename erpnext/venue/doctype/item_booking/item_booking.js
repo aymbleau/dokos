@@ -86,6 +86,8 @@ frappe.ui.form.on('Item Booking', {
 		}
 
 		frm.trigger('add_repeat_text');
+
+		frm.trigger('add_end_booking_button');
 	},
 	set_cart_countdown(frm) {
 		frappe.db.get_single_value("Venue Settings", "clear_item_booking_draft_duration")
@@ -192,6 +194,21 @@ frappe.ui.form.on('Item Booking', {
 	ends_on: function(frm) {
 		frm.trigger('get_booking_count')
 	},
+	add_end_booking_button: function(frm) {
+		if (frm.doc.status === "Cancelled" || !frm.has_perm("write")) {
+			return
+		}
+		if (frappe.datetime.get_minute_diff(frm.doc.starts_on) > 0) {
+			return // Not yet started
+		}
+		if (frappe.datetime.get_minute_diff(frm.doc.ends_on) < 1) {
+			return // Already ended
+		}
+		frm.page.add_action_item(__("Set as completed"), async () => {
+			await frm.call("end_now");
+			frm.save();
+		})
+	}
 });
 
 const add_to_transaction = (frm, transaction_type) => {
