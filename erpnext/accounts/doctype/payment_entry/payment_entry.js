@@ -890,8 +890,8 @@ frappe.ui.form.on('Payment Entry', {
 			if(paid_amount > total_negative_outstanding) {
 				if(total_negative_outstanding == 0) {
 					frappe.msgprint(
-						__("Cannot {0} {1} {2} without any negative outstanding invoice", [frm.doc.payment_type,
-							(frm.doc.party_type=="Customer" ? "to" : "from"), frm.doc.party_type])
+						__("Cannot {0} {1} {2} without any negative outstanding invoice", [__(frm.doc.payment_type),
+							(frm.doc.party_type=="Customer" ? __("to") : __("from")), __(frm.doc.party_type)])
 					);
 					return false
 				} else {
