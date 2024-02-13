@@ -291,7 +291,7 @@
    "link_fieldname": "item_booking"
   }
  ],
- "modified": "2024-01-23 17:40:02.178550",
+ "modified": "2024-02-13 17:59:38.754883",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Item Booking",
@@ -344,21 +344,6 @@
    "report": 1,
    "role": "Sales User",
    "share": 1,
-   "write": 1
-  },
-  {
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "All",
-   "share": 1
-  },
-  {
-   "create": 1,
-   "read": 1,
-   "role": "Customer",
    "write": 1
   }
  ],
