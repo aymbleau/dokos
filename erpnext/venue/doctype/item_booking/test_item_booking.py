@@ -2,12 +2,13 @@
 # See license.txt
 
 from collections import Counter
+from contextlib import contextmanager
 from datetime import date, datetime
 from operator import itemgetter
 
 import frappe
 from frappe.tests.utils import FrappeTestCase, change_settings
-from frappe.utils import add_to_date, getdate
+from frappe.utils import add_to_date, get_datetime, getdate
 
 from erpnext import get_default_company
 from erpnext.venue.doctype.item_booking.item_booking import get_availabilities
@@ -439,6 +440,108 @@ class TestItemBooking(BaseTestWithBookableItem):
 			self.ITEM_BOOKABLE_2.name, start="4000-01-01", end="4000-01-02", uom="Hour"
 		)
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00, normal, after
+
+	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
+	def test_booking_cancellation(self):
+		from erpnext.venue.doctype.item_booking.item_booking import cancel_appointment, end_booking_now
+
+		@contextmanager
+		def rollbacker():
+			frappe.db.savepoint("TestItemBooking_test_booking_cancellation")
+			frappe.set_user("test@example.com")
+			yield
+			frappe.set_user("Administrator")
+			frappe.db.rollback(save_point="TestItemBooking_test_booking_cancellation")
+
+		past1 = add_to_date(getdate(), days=-4, hours=7)
+		past2 = add_to_date(past1, hours=5)
+		present1 = add_to_date(get_datetime(), hours=-3)
+		present2 = add_to_date(get_datetime(), hours=3)
+		future1 = add_to_date(getdate(), days=4, hours=7)
+		future2 = add_to_date(future1, hours=5)
+
+		frappe.set_user("Administrator")
+		past = self.makeBookingWithAutocleanup(
+			self.ITEM_BOOKABLE_1.name, past1, past2, user="test@example.com"
+		)
+		present = self.makeBookingWithAutocleanup(
+			self.ITEM_BOOKABLE_1.name, present1, present2, user="test@example.com"
+		)
+		future = self.makeBookingWithAutocleanup(
+			self.ITEM_BOOKABLE_1.name, future1, future2, user="test@example.com"
+		)
+
+		with rollbacker():
+			self.assertRaises(frappe.ValidationError, end_booking_now, past.name)
+			end_booking_now(present.name)
+			self.assertRaises(frappe.ValidationError, end_booking_now, future.name)
+
+		with rollbacker():
+			frappe.set_user("test2@example.com")
+			self.assertRaises(frappe.PermissionError, end_booking_now, present.name)
+
+		with change_settings("Venue Settings", {"allow_event_cancellation": 0, "cancellation_delay": 0}):
+			with rollbacker():
+				self.assertRaises(frappe.ValidationError, cancel_appointment, past.name)
+				self.assertRaises(frappe.ValidationError, cancel_appointment, present.name)
+				self.assertRaises(frappe.ValidationError, cancel_appointment, future.name)
+
+		with change_settings("Venue Settings", {"allow_event_cancellation": 1, "cancellation_delay": 0}):
+			with rollbacker():
+				self.assertRaises(frappe.ValidationError, cancel_appointment, past.name)
+				self.assertRaises(frappe.ValidationError, cancel_appointment, present.name)
+				cancel_appointment(future.name)
+			with rollbacker():
+				frappe.set_user("test2@example.com")
+				self.assertRaises(frappe.PermissionError, cancel_appointment, future.name)
+
+		with change_settings(
+			"Venue Settings", {"allow_event_cancellation": 1, "cancellation_delay": 9999999999999}
+		):
+			with rollbacker():
+				self.assertRaises(frappe.ValidationError, cancel_appointment, past.name)
+				self.assertRaises(frappe.ValidationError, cancel_appointment, present.name)
+				self.assertRaises(frappe.ValidationError, cancel_appointment, future.name)
+
+		frappe.set_user("Administrator")
+
+	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
+	def test_booking_web_list(self):
+		from erpnext.venue.doctype.item_booking.item_booking import (
+			get_bookings_list,
+			get_bookings_list_for_map,
+		)
+
+		def check_results(user: str, n1: int, n2: int):
+			frappe.set_user(user)
+			res1 = get_bookings_list(
+				"Item Booking", "", {}, limit_start=0, limit_page_length=20, order_by=None
+			)
+			self.assertEqual(len(res1), n1)
+			res2 = get_bookings_list_for_map(getdate(), add_to_date(getdate(), days=7))
+			self.assertEqual(len(res2), n2)
+
+		frappe.db.delete("Item Booking", {})  # Clear all bookings
+		check_results("Administrator", 0, 0)
+		check_results("test@example.com", 0, 0)
+
+		frappe.set_user("Administrator")
+		dt_start = add_to_date(getdate(), days=4, hours=7)
+		dt_end = add_to_date(dt_start, hours=5)
+		# Can be seen in the web list, only by test@example.com
+		booking1 = self.makeBookingWithAutocleanup(
+			self.ITEM_BOOKABLE_1.name, dt_start, dt_end, user="test@example.com"
+		)
+		# Cannot be seen in the web list
+		booking2 = self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end)
+
+		check_results("Administrator", 0, 0)  # Even Administrator cannot see these results
+		check_results("Guest", 0, 0)
+		check_results("test@example.com", 1, 1)
+		check_results("test2@example.com", 0, 0)
+
+		frappe.set_user("Administrator")
+		frappe.db.rollback()
 
 
 class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
