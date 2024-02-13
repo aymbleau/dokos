@@ -484,6 +484,24 @@ class ItemBooking(Document):
 
 		self.set_status("Cancelled")
 
+	@frappe.whitelist()
+	def end_now(self):
+		new_end = now_datetime()
+		old_start = get_datetime(self.starts_on)
+		old_end = get_datetime(self.ends_on)
+		assert old_start and old_end  # for typechecking
+
+		if old_start <= new_end <= old_end:
+			self.ends_on = new_end
+			return
+		else:
+			frappe.throw(
+				_("Date must be between {0} and {1}").format(
+					self.get_formatted("starts_on"),
+					self.get_formatted("ends_on"),
+				)
+			)
+
 
 def get_list_context(context=None):
 	allow_event_cancellation = frappe.db.get_single_value(
