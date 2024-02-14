@@ -4,6 +4,7 @@
 import calendar
 import datetime
 import json
+from collections.abc import Iterable
 from datetime import timedelta
 from functools import cached_property
 from typing import TYPE_CHECKING, TypedDict
@@ -49,11 +50,18 @@ if TYPE_CHECKING:
 		start_time: str
 		end_time: str
 		day: str
+		whole: bool | None  # Ignore the duration of the UOM and fill the full schedule line with a single slot.
 
 	class item_calendar_t(TypedDict):
 		type: str
 		calendar: list[schedule_line_t]
 		name: str | None
+		minimum_duration_in_seconds: int | None  # Minimal duration of a slot in seconds.
+
+	class prepared_schedule_line_t(TypedDict):
+		start: datetime.datetime
+		end: datetime.datetime
+		whole: bool | None
 
 	T = TypeVar("T")
 
@@ -743,7 +751,7 @@ class ItemBookingAvailabilities:
 				if op.dt_start > self.finish or op.dt_end < self.init:
 					continue
 				if op.type == "+":
-					sch = {"start": op.dt_start, "end": op.dt_end}
+					sch: prepared_schedule_line_t = {"start": op.dt_start, "end": op.dt_end, "whole": False}
 					slots = self._get_availability_from_schedule([sch])
 					slots = eng.filter_keep_in_range(self.init, self.finish, slots)
 					output.extend(slots)
@@ -754,7 +762,7 @@ class ItemBookingAvailabilities:
 			output = output[: self.limit]
 		return output
 
-	@cached_property
+	@property
 	def item_calendar(self):
 		return get_item_calendar(self.item, self.uom)
 
@@ -763,31 +771,41 @@ class ItemBookingAvailabilities:
 		if not date:
 			return []
 
+		schedules = self.generate_schedules_for_date(date)
+		yield from self._get_availability_from_schedule(schedules)
+
+	def generate_schedules_for_date(self, date: datetime.date):
 		day = calendar.day_name[date.weekday()]
 
-		availability = []
-		schedules = []
-		dt_now = get_datetime(now())
-		if cal := self.item_calendar.get("calendar"):
-			schedule_for_the_day = filter(lambda x: x.day == day, cal)
+		dt_now = now_datetime()
+		if cal := self.item_calendar["calendar"]:
+			schedule_for_the_day = filter(lambda x: x.get("day") == day, cal)
 			for line in schedule_for_the_day:
-				day_start = datetime.datetime.combine(date, get_time(line.start_time))
-				day_end = datetime.datetime.combine(date, get_time(line.end_time))
+				line_start, line_end = self.get_schedule_line_as_datetime_tuple(date, line)
 
-				if dt_now >= day_end:
-					continue  # The day already ended, no slot can be booked
+				if dt_now >= line_end:
+					continue  # The line already ended, no slot can be booked
 
-				start = day_start
-				if dt_now > day_start:
-					# The day already started, some slots need to be skipped
-					start = self._round_datetime_in_slot(dt_now, day_start)
+				start = line_start
+				if dt_now > line_start:
+					# The line already started, some slots need to be skipped
+					start = self._round_datetime_in_slot(dt_now, line_start)
 
-				schedules.append({"start": start, "end": day_end})
+				whole = line.get("whole", None)
+				if mini := self.item_calendar.get("minimum_duration_in_seconds"):
+					if (line_end - start).total_seconds() < mini:
+						continue
 
-			if schedules:
-				availability.extend(self._get_availability_from_schedule(schedules))
+				sch: "prepared_schedule_line_t" = {"start": start, "end": line_end, "whole": whole}
+				yield sch
 
-		return availability
+	def get_schedule_line_as_datetime_tuple(self, date: datetime.date, line):
+		day_start = datetime.datetime.combine(date, get_time(line.start_time))
+		if line.end_time <= line.start_time:
+			# When the end time is before the start time, it means that the schedule ends the next day.
+			date = add_days(date, 1)  # type: ignore
+		day_end = datetime.datetime.combine(date, get_time(line.end_time))
+		return (day_start, day_end)
 
 	def _round_datetime_in_slot(
 		self,
@@ -806,39 +824,31 @@ class ItemBookingAvailabilities:
 		if not interval_in_minutes:
 			return dt
 
-		offset = dt - slot_start
+		offset = dt - slot_start  # How far into the slot is the current time?
 		offset_in_minutes = offset.total_seconds() / 60
+		# Round the offset to the nearest interval
 		rounded_offset_in_minutes = interval_in_minutes * ceil(offset_in_minutes / interval_in_minutes)
 		new_dt = slot_start + datetime.timedelta(minutes=rounded_offset_in_minutes)
 		return new_dt
 
-	def _get_availability_from_schedule(self, schedules):
-		available_slots = []
+	def _get_availability_from_schedule(self, schedules: "Iterable[prepared_schedule_line_t]"):
 		for line in schedules:
-			line = frappe._dict(line)
 			booked_items = _get_events(line.get("start"), line.get("end"), item=self.item_doc)
 			scheduled_items = []
 			for event in booked_items:
+				e_start = get_datetime(event.get("starts_on"))
+				e_end = get_datetime(event.get("ends_on"))
 				# Only keep booked events that overlap the schedule slot
-				if get_datetime(event.get("starts_on")) < line.get("end") and get_datetime(
-					event.get("ends_on")
-				) > line.get("start"):
+				if e_start and e_end and (e_start < line.get("end")) and (e_end > line.get("start")):
 					scheduled_items.append(event)
 
-			slots = self._find_available_slot(line, scheduled_items)
-			available_slots_ids = [s.get("id") for s in available_slots]
-
-			for slot in slots:
-				if slot.get("id") not in available_slots_ids:
-					available_slots.append(slot)
-
-		return available_slots
+			yield from self._find_available_slot(line, scheduled_items)
 
 	@cached_property
 	def simultaneous_booking_allowed(self):
 		return frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking")
 
-	def _find_available_slot(self, line, scheduled_items):
+	def _find_available_slot(self, line: "prepared_schedule_line_t", scheduled_items):
 		slots = []
 		output = []
 
@@ -912,11 +922,20 @@ class ItemBookingAvailabilities:
 
 		return scheduled_items
 
-	def _get_all_slots(self, line, simultaneous_booking_allowed, scheduled_items=None):
-		line_start = get_datetime(line.get("start"))
-		line_end = get_datetime(line.get("end"))
+	def _get_all_slots(
+		self, line: "prepared_schedule_line_t", simultaneous_booking_allowed, scheduled_items=None
+	):
+		line_start = line.get("start")
+		line_end = line.get("end")
 
-		interval = int(datetime.timedelta(minutes=cint(self.duration)).total_seconds() / 60)
+		assert isinstance(line_start, datetime.datetime)
+		assert isinstance(line_end, datetime.datetime)
+
+		if line.get("whole"):
+			return [{"starts_on": line_start, "ends_on": line_end}]
+
+		interval = datetime.timedelta(minutes=cint(self.duration))
+
 		slots = sorted([(line_start, line_start)] + [(line_end, line_end)])
 		if not scheduled_items:
 			scheduled_items = []
@@ -924,14 +943,15 @@ class ItemBookingAvailabilities:
 		if simultaneous_booking_allowed:
 			vanilla_start_times = []
 			for start, end in ((slots[i][0], slots[i + 1][0]) for i in range(len(slots) - 1)):
-				while start + timedelta(minutes=interval) <= end:
+				while start + interval <= end:
 					vanilla_start_times.append(start)
-					start += timedelta(minutes=interval)
+					start += interval
 
 		current_schedule = []
 		for scheduled_item in scheduled_items:
 			sch_start = get_datetime(scheduled_item.get("starts_on"))
 			sch_end = get_datetime(scheduled_item.get("ends_on"))
+			assert sch_start and sch_end
 			try:
 				if sch_start < line_start:
 					# Ok, but the scheduled item begins before the current slot, then trim it.
@@ -948,14 +968,14 @@ class ItemBookingAvailabilities:
 
 		free_slots = []
 		for start, end in ((slots[i][1], slots[i + 1][0]) for i in range(len(slots) - 1)):
-			while start + timedelta(minutes=interval) <= end:
+			while start + interval <= end:
 				if simultaneous_booking_allowed:
 					if start not in vanilla_start_times:
-						vanilla_start = [x for x in vanilla_start_times if start + timedelta(minutes=interval) <= x]
+						vanilla_start = [x for x in vanilla_start_times if start + interval <= x]
 						if vanilla_start:
 							start = vanilla_start[0]
-				free_slots.append({"starts_on": start, "ends_on": start + timedelta(minutes=interval)})
-				start += timedelta(minutes=interval)
+				free_slots.append({"starts_on": start, "ends_on": start + interval})
+				start += interval
 
 		return free_slots
 
@@ -1224,6 +1244,23 @@ def _get_booking_subscriptions_between(
 
 
 def get_item_calendar(item: str | None = None, uom: str | None = None) -> "item_calendar_t":
+	# Override the calendar with a custom one
+	for hook in frappe.get_hooks("get_item_booking_calendar"):
+		calendar = frappe.call(hook, item=item, uom=uom)
+		if not calendar:
+			continue
+		if isinstance(calendar, str):
+			calendar = frappe.get_doc("Item Booking Calendar", calendar)
+		if calendar:
+			lines = calendar.get("booking_calendar")
+			lines = list(map(lambda x: x.as_dict(), lines))
+			return {
+				"type": str(calendar.get("type")),
+				"calendar": lines,  # type: ignore
+				"name": str(calendar.name),
+				"minimum_duration_in_seconds": calendar.get("minimum_duration_in_seconds"),
+			}
+
 	if item and not uom:
 		uom = frappe.get_cached_value("Item", item, "sales_uom")
 
@@ -1246,7 +1283,7 @@ def get_item_calendar(item: str | None = None, uom: str | None = None) -> "item_
 				"calendar": frappe.get_all(
 					"Item Booking Calendars",
 					filters={"parent": filtered_calendars[0].name, "parenttype": "Item Booking Calendar"},
-					fields=["start_time", "end_time", "day"],
+					fields=["start_time", "end_time", "day", "whole"],
 				),
 				"name": filtered_calendars[0].name,
 			}
