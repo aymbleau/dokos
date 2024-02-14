@@ -72,6 +72,7 @@ build_docker:
       [
         { "url": "https://gitlab.com/dokos/payments", "branch": "$APPS_BRANCH" },
         { "url": "https://gitlab.com/dokos/hrms", "branch": "$APPS_BRANCH" },
+        { "url": "https://gitlab.com/dokos/webshop", "branch": "$APPS_BRANCH" },
         { "url": "https://gitlab.com/dokos/dokos", "branch": "$CI_COMMIT_REF_NAME" }
       ]
       EOF
