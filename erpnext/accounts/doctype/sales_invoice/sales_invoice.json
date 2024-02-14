@@ -13,7 +13,6 @@
   "customer",
   "customer_name",
   "tax_id",
-  "is_down_payment_invoice",
   "company",
   "company_tax_id",
   "column_break1",
@@ -27,6 +26,7 @@
   "is_consolidated",
   "is_return",
   "return_against",
+  "is_down_payment_invoice",
   "update_billed_amount_in_sales_order",
   "update_billed_amount_in_delivery_note",
   "is_debit_note",
@@ -1917,7 +1917,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2024-02-14 08:58:22.844580",
+ "modified": "2024-02-14 09:03:16.049314",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
