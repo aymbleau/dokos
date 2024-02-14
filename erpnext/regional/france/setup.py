@@ -128,6 +128,17 @@ def make_custom_fields(update=True):
 				fetch_from="customer.siren_number",
 			)
 		],
+		"Purchase Invoice": [
+			dict(
+				fieldname="siren_number",
+				label="SIREN Number",
+				fieldtype="Data",
+				insert_after="tax_id",
+				translatable=0,
+				read_only=1,
+				fetch_from="supplier.siren_number",
+			)
+		],
 	}
 
 	create_custom_fields(custom_fields, ignore_validate=frappe.flags.in_patch, update=update)
