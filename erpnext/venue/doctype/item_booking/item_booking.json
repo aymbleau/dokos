@@ -54,7 +54,8 @@
    "in_standard_filter": 1,
    "label": "Item",
    "options": "Item",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "column_break_2",
@@ -261,7 +262,8 @@
    "fieldname": "parent_item_booking",
    "fieldtype": "Link",
    "label": "Parent Item Booking",
-   "options": "Item Booking"
+   "options": "Item Booking",
+   "search_index": 1
   },
   {
    "fieldname": "google_calendar_tab",
@@ -291,7 +293,7 @@
    "link_fieldname": "item_booking"
   }
  ],
- "modified": "2024-01-23 17:40:02.178550",
+ "modified": "2024-02-13 18:35:54.430371",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Item Booking",
@@ -344,21 +346,6 @@
    "report": 1,
    "role": "Sales User",
    "share": 1,
-   "write": 1
-  },
-  {
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "All",
-   "share": 1
-  },
-  {
-   "create": 1,
-   "read": 1,
-   "role": "Customer",
    "write": 1
   }
  ],
