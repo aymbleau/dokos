@@ -1020,6 +1020,9 @@ def make_sales_invoice(source_name, target_doc=None, ignore_permissions=False):
 			else source.qty - source.returned_qty
 		)
 
+		if source_parent.project:
+			target.project = source_parent.project
+
 		if source_parent.cost_center:
 			target.cost_center = source_parent.cost_center
 
