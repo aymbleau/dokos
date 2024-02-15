@@ -1032,6 +1032,7 @@ def make_sales_invoice(source_name, target_doc=None, ignore_permissions=False):
 			if cost_center:
 				target.cost_center = cost_center
 
+		project_cost_center = None
 		if source_parent.project:
 			target.project = source_parent.project
 			project_cost_center = frappe.db.get_value("Project", target.project, "cost_center")
