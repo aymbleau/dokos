@@ -985,7 +985,6 @@ def make_delivery_note(source_name, target_doc=None, kwargs=None):
 @frappe.whitelist()
 def make_sales_invoice(source_name, target_doc=None, ignore_permissions=False):
 	def postprocess(source, target):
-		print("postprocess")
 		set_missing_values(source, target)
 		# Get the advance paid Journal Entries in Sales Invoice Advance
 		if target.get("allocate_advances_automatically"):
