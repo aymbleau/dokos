@@ -1,4 +1,4 @@
-<div class="d-flex pull-right">
+<div class="d-flex pull-right flex-wrap mb-2">
 	<a class="btn btn-primary btn-sm mr-2" href="/book-resources">
 		{{ _("Book Resources") }}
 	</a>
@@ -11,6 +11,7 @@
 	frappe.ready(function() {
 		const content = document.querySelector(".page_content")
 		const listview = content.querySelector(".website-list")
+		if (!listview) return;
 		const calendar = document.createElement("div")
 		listview.parentNode.insertBefore(calendar, listview.nextSibling);
 		const viewSwitcher = document.querySelector(".view-switcher");
