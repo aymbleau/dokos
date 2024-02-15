@@ -31,12 +31,11 @@ def _reconcile_transactions(bank_transactions):
 		if not bank_transaction.get("amount"):
 			continue
 
-		if frappe.get_hooks("auto_reconciliation_methods"):
-			for hook in frappe.get_hooks("auto_reconciliation_methods"):
-				frappe.get_attr(hook)(bank_transaction)
-		else:
-			bank_reconciliation = AutoBankReconciliation(bank_transaction)
-			bank_reconciliation.reconcile()
+		for hook in frappe.get_hooks("auto_reconciliation_methods"):
+			frappe.get_attr(hook)(bank_transaction)
+
+		bank_reconciliation = AutoBankReconciliation(bank_transaction)
+		bank_reconciliation.reconcile()
 
 	reconcile_stripe_payouts(bank_transactions)
 	reconcile_gocardless_payouts(bank_transactions)
