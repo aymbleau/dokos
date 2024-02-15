@@ -104,7 +104,7 @@ const book_items = (frm, values) => {
 }
 
 const new_booking = (frm, value) => {
-	return frappe.xcall('erpnext.venue.doctype.item_booking.item_booking.book_new_slot', {
+	return frappe.xcall('erpnext.venue.doctype.item_booking.item_booking.book_new_slot_from_event', {
 		item: value,
 		start: frm.doc.starts_on,
 		end: frm.doc.ends_on,
