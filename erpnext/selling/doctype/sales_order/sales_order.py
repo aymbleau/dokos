@@ -983,6 +983,7 @@ def make_delivery_note(source_name, target_doc=None, kwargs=None):
 @frappe.whitelist()
 def make_sales_invoice(source_name, target_doc=None, ignore_permissions=False):
 	def postprocess(source, target):
+		print("postprocess")
 		set_missing_values(source, target)
 		# Get the advance paid Journal Entries in Sales Invoice Advance
 		if target.get("allocate_advances_automatically"):
@@ -1020,8 +1021,9 @@ def make_sales_invoice(source_name, target_doc=None, ignore_permissions=False):
 			else source.qty - source.returned_qty
 		)
 
-		if source_parent.project:
-			target.cost_center = frappe.db.get_value("Project", source_parent.project, "cost_center")
+		if source_parent.cost_center:
+			target.cost_center = source_parent.cost_center
+
 		if target.item_code:
 			item = get_item_defaults(
 				target.item_code, source_parent.company, source_parent.get("tax_category")
@@ -1033,6 +1035,9 @@ def make_sales_invoice(source_name, target_doc=None, ignore_permissions=False):
 
 			if cost_center:
 				target.cost_center = cost_center
+
+		if target.project:
+			target.cost_center = frappe.db.get_value("Project", target.project, "cost_center")
 
 	doclist = get_mapped_doc(
 		"Sales Order",
