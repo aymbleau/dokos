@@ -1,5 +1,3 @@
-from frappe import _
-
 app_name = "erpnext"
 app_title = "Dokos"
 app_publisher = "Dokos SAS"
@@ -523,9 +521,9 @@ scheduler_events = {
 
 email_brand_image = "assets/erpnext/images/dokos_logo.svg"
 
-default_mail_footer = f"""
+default_mail_footer = """
 	<span>
-		{_("Sent via")}
+		Sent via
 		<a class="text-muted" href="https://dokos.io?source=via_email_footer" target="_blank">
 			Dokos
 		</a>
