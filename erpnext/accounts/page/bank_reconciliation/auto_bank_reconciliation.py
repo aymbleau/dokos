@@ -31,7 +31,7 @@ def _reconcile_transactions(bank_transactions):
 		if not bank_transaction.get("amount"):
 			continue
 
-		for hook in frappe.get_hooks("auto_reconciliation_methods") or []:
+		for hook in frappe.get_hooks("auto_reconciliation_methods"):
 			frappe.get_attr(hook)(bank_transaction)
 
 		bank_reconciliation = AutoBankReconciliation(bank_transaction)

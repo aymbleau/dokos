@@ -112,8 +112,8 @@ class BankTransaction(StatusUpdater):
 		self.check_reconciliation_amounts()
 
 	def before_submit(self):
-		self.set_allocation_in_linked_docs()
 		self.check_reconciliation_amounts()
+		self.set_allocation_in_linked_docs()
 		self.set_allocation_in_bank_transaction()
 
 		if frappe.db.get_single_value("Accounts Settings", "enable_party_matching"):
@@ -128,8 +128,8 @@ class BankTransaction(StatusUpdater):
 		self.check_payment_types()
 		self.calculate_totals()
 
-		self.set_allocation_in_linked_docs()
 		self.check_reconciliation_amounts()
+		self.set_allocation_in_linked_docs()
 		self.set_allocation_in_bank_transaction()
 
 	def on_update_after_submit(self):
