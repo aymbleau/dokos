@@ -371,13 +371,36 @@ def save_entries(gl_map, adv_adj, update_outstanding, from_repost=False):
 			validate_against_pcv(is_opening, gl_map[0]["posting_date"], gl_map[0]["company"])
 
 	accounting_number = get_accounting_number(gl_map[0])
+
 	for entry in gl_map:
+		# @dokos: Make sure that every entry has successive numbers
 		entry["accounting_entry_number"] = accounting_number
+
+		# @dokos: Add an accounting journal to the entry
 		if not entry.get("accounting_journal"):
 			get_accounting_journal(entry)
 
 		validate_allowed_dimensions(entry, dimension_filter_map)
 		make_entry(entry, adv_adj, update_outstanding, from_repost)
+
+	# @dokos: Check if there are multiple accounting journals in the same transaction
+	validate_unique_accounting_journal(gl_map)
+
+
+def validate_unique_accounting_journal(gl_map):
+	if not frappe.db.get_single_value("Accounts Settings", "force_unique_journal_in_transaction"):
+		return
+
+	accounting_journals = set()
+	for entry in gl_map:
+		accounting_journals.add(entry.get("accounting_journal") or "")
+
+	if len(accounting_journals) > 1:
+		frappe.throw(
+			_("Multiple accounting journals found in the same transaction: {0}").format(
+				", ".join(sorted(accounting_journals))
+			)
+		)
 
 
 def get_accounting_number(doc: dict) -> str:
@@ -398,11 +421,10 @@ def make_entry(args, adv_adj, update_outstanding, from_repost=False):
 		validate_expense_against_budget(args)
 
 
-def get_accounting_journal(entry):
-	applicable_rules = []
-	rules = frappe.get_all(
+def get_accounting_journal_rules(company: str):
+	return frappe.get_all(
 		"Accounting Journal",
-		filters={"company": entry.get("company"), "disabled": 0},
+		filters={"company": company, "disabled": 0},
 		fields=[
 			"name",
 			"type",
@@ -411,6 +433,11 @@ def get_accounting_journal(entry):
 			"`tabAccounting Journal Rule`.condition",
 		],
 	)
+
+
+def get_accounting_journal(entry):
+	applicable_rules = []
+	rules = get_accounting_journal_rules(entry.get("company"))
 
 	applicable_rules = [
 		rule for rule in rules if (rule.account in (entry.account, entry.against, None))
