@@ -10,7 +10,7 @@ def setup(company=None, patch=True):
 	setup_company_independent_fixtures()
 	if not patch:
 		make_fixtures(company)
-		set_accounting_journal_as_mandatory()
+		setup_accounts_settings()
 
 
 def setup_company_independent_fixtures():
@@ -202,8 +202,9 @@ def default_accounts_mapping(accounts, company):
 	}
 
 
-def set_accounting_journal_as_mandatory():
+def setup_accounts_settings():
 	frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 1)
+	frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 1)
 
 
 def update_regional_tax_settings(country, company):
