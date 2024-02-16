@@ -8,6 +8,7 @@
  "field_order": [
   "invoice_and_billing_tab",
   "mandatory_accounting_journal",
+  "force_unique_journal_in_transaction",
   "validate_posting_date_chronology_in_sales_invoices",
   "column_break_3",
   "enable_features_section",
@@ -474,6 +475,12 @@
    "fieldname": "remarks_section",
    "fieldtype": "Section Break",
    "label": "Remarks Column Length"
+  },
+  {
+   "default": "0",
+   "fieldname": "force_unique_journal_in_transaction",
+   "fieldtype": "Check",
+   "label": "Prevent using multiple journals in a single transaction"
   }
  ],
  "icon": "uil uil-setting",
@@ -481,7 +488,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-01-30 14:04:26.553554",
+ "modified": "2024-02-16 12:01:51.905532",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounts Settings",
