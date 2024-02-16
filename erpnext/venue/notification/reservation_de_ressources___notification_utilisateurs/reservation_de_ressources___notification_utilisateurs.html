@@ -1,8 +1,8 @@
 <p>{{ _("Hello") }},</p>
 
-<p>Your request to book the following resources has been registered.</p>
+<p>{{ _("Your request to book the following resources has been registered.") }}</p>
 
-<p>Please find the details below.</p>
+<p>{{ _("Please find the details below.") }}</p>
 <div>
     {% for item in doc.items %}
         {% if item.item_booking %}
