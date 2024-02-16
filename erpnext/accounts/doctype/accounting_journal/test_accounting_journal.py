@@ -2,10 +2,13 @@
 # See license.txt
 
 
+from unittest.mock import patch
+
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests.utils import FrappeTestCase, change_settings
 from frappe.utils import nowdate
 
+import erpnext.accounts.doctype.journal_entry.journal_entry
 from erpnext.accounts.doctype.accounting_journal.accounting_journal import (
 	accounting_journal_adjustment,
 )
@@ -85,3 +88,45 @@ class TestAccountingJournal(FrappeTestCase):
 
 		si_status = frappe.db.get_value("Sales Invoice", sales_invoice.name, "status")
 		self.assertEqual(si_status, "Paid")
+
+	def make_journal_entry_multi_journals(self):
+		return frappe.get_doc(
+			{
+				"doctype": "Journal Entry",
+				"company": "_Test Company",
+				"posting_date": nowdate(),
+				"multi_currency": 1,  # to avoid validation error
+				"accounts": [
+					{
+						"account": "_Test Bank - _TC",
+						"debit_in_account_currency": 100,
+						"accounting_journal": "BQ",
+					},
+					{
+						"account": "_Test Bank - _TC",
+						"credit_in_account_currency": 100,
+						"accounting_journal": "MD",
+					},
+				],
+			}
+		)
+
+	@change_settings("Accounts Settings", {"force_unique_journal_in_transaction": 1})
+	def test_force_unique_journal_in_journal_entry(self):
+		with self.assertRaisesRegex(
+			frappe.ValidationError,
+			"Your entries are linked to different journals. Please make sure it is correct.",
+		):
+			self.make_journal_entry_multi_journals().insert()
+
+	@change_settings("Accounts Settings", {"force_unique_journal_in_transaction": 1})
+	@patch.object(
+		erpnext.accounts.doctype.journal_entry.journal_entry.JournalEntry,
+		"validate_accounting_journals",
+		lambda *args, **kwargs: None,
+	)
+	def test_force_unique_journal_in_transaction(self):
+		with self.assertRaisesRegex(
+			frappe.ValidationError, "Multiple accounting journals found in the same transaction: BQ, MD"
+		):
+			self.make_journal_entry_multi_journals().submit()

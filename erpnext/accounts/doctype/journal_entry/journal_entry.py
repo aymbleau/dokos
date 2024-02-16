@@ -1199,10 +1199,14 @@ class JournalEntry(AccountsController):
 		self.db_set("unreconciled_amount", abs(amount), update_modified=False)
 
 	def validate_accounting_journals(self):
+		raise_exception = frappe.db.get_single_value(
+			"Accounts Settings", "force_unique_journal_in_transaction"
+		)
 		accounting_journals = set(account.accounting_journal for account in self.accounts)
 		if len(accounting_journals) > 1:
 			frappe.msgprint(
-				_("Your entries are linked to different journals. Please make sure it is correct.")
+				_("Your entries are linked to different journals. Please make sure it is correct."),
+				raise_exception=raise_exception,
 			)
 
 	def set_advance_for_down_payment_entries(self):
