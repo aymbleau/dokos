@@ -926,7 +926,7 @@ def get_uoms(doctype, txt, searchfield, start, page_len, filters):
 		[
 			(v[0], v[1] and _("Must be a whole number"))
 			for v in list(uom_list)
-			if re.search(re.escape(txt) + ".*", _(v[0]), re.IGNORECASE)
+			if v[0] is not None and re.search(re.escape(txt) + ".*", _(v[0]), re.IGNORECASE)
 		]
 	)
 
