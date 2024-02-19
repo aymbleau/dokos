@@ -1,7 +1,7 @@
 <p>{{ _("Hello") }},</p>
 
 {% set user = frappe.get_doc("User", doc.owner) %}
-<p>The following resources have been booked by {{ user.full_name }} {% if doc.customer != user.full_name%}({{ doc.customer_name }}){% endif %}:</p>
+<p>{{ _("The following resources have been booked by") }} {{ user.full_name }} {% if doc.customer != user.full_name%}({{ doc.customer_name }}){% endif %}:</p>
 
 <div>
     {% for item in doc.items %}
