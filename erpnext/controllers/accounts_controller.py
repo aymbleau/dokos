@@ -21,6 +21,7 @@ from frappe.utils import (
 	get_link_to_form,
 	getdate,
 	nowdate,
+	parse_json,
 	today,
 )
 
@@ -818,7 +819,10 @@ class AccountsController(TransactionBase):
 						tax_master_doctype, {"is_default": 1, "company": self.company}
 					)
 
+			self.apply_shipping_rule()
 			self.append_taxes_from_master(tax_master_doctype)
+			if not self.get("taxes_and_charges"):
+				self.append_taxes_from_item_tax_template()
 
 	def is_pos_profile_changed(self):
 		if (
@@ -834,6 +838,36 @@ class AccountsController(TransactionBase):
 				tax_master_doctype = self.meta.get_field("taxes_and_charges").options
 
 			self.extend("taxes", get_taxes_and_charges(tax_master_doctype, self.get("taxes_and_charges")))
+
+	def append_taxes_from_item_tax_template(self):
+		if not frappe.db.get_single_value("Accounts Settings", "add_taxes_from_item_tax_template"):
+			return
+
+		for item in self.get("items", []):
+			item_tax_rate = item.get("item_tax_rate")
+			if not item_tax_rate:
+				item_tax_rate = get_item_tax_map(self.company, item.get("item_tax_template"), as_json=True)
+			if isinstance(item_tax_rate, str):
+				item_tax_rate = parse_json(item_tax_rate)
+
+			for row in item_tax_rate:
+				account_head = row.get("account")
+				self.append(
+					"taxes",
+					{
+						"charge_type": row.get("charge_type") or "On Net Total",
+						"account_head": account_head,
+						# Rate is zero by convention when applied from item tax template
+						"rate": 0,
+						"description": row.get("description") or account_head,
+						"included_in_print_rate": row.get("included_in_print_rate", 0),
+					},
+				)
+
+	def get_tax_row(self, account_head):
+		for row in self.taxes:
+			if row.account_head == account_head:
+				return row
 
 	def set_other_charges(self):
 		self.set("taxes", [])
@@ -3158,6 +3192,7 @@ def add_taxes_from_tax_template(child_item, parent_doc, db_insert=True):
 						"charge_type": "On Net Total",
 						"account_head": tax_type["account"],
 						"rate": tax_rate,
+						"included_in_print_rate": tax_type.get("included_in_print_rate", 0),
 					}
 				)
 				if parent_doc.doctype == "Purchase Order":
