@@ -7,7 +7,7 @@
  "docstatus": 0,
  "doctype": "Notification",
  "document_type": "Sales Order",
- "enabled": 0,
+ "enabled": 1,
  "event": "Submit",
  "idx": 0,
  "is_standard": 1,
