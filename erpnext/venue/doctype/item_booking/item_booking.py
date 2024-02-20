@@ -636,7 +636,7 @@ def has_booking_permission(doc: ItemBooking | str, ptype="write", user="", raise
 	from frappe.permissions import has_permission
 
 	if raise_exception:
-		if not has_booking_permission(doc, ptype, user, print_logs=False):
+		if not has_booking_permission(doc, ptype, user, raise_exception=False):
 			frappe.throw("Not allowed", frappe.PermissionError)
 
 	user = user or frappe.session.user
