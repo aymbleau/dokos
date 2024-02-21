@@ -201,6 +201,17 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 					new erpnext.journalAdjustment({doctype: this.frm.doctype, docnames: [this.frm.docname]})
 				});
 			}, __('Create'), true);
+
+			if (doc.is_return && doc.status == "Return" && doc.return_against) {
+				frappe.db.get_value("Purchase Invoice", doc.return_against, "status", (r) => {
+					if (r.status !== "Debit Note Issued") {
+						frappe.route_options = {"party_type": "Supplier", "party": doc.supplier}
+						const pr_dashboard = frappe.utils.get_form_link("Payment Reconciliation", "Payment Reconciliation", true, __("Payment Reconciliation"))
+						const msg = __("To reconcile this debit note with purchase invoice {0}, use the {1} dashboard", [doc.return_against, pr_dashboard])
+						me.frm.dashboard.set_headline(msg, "blue")
+					}
+				})
+			}
 		}
 		// @dokos
 
