@@ -22,9 +22,6 @@ frappe.listview_settings['Payment Request'] = {
 		else if(doc.status == "Pending") {
 			return [__("Pending"), "orange", "status,=,Pending"];
 		}
-		else if(doc.status == "Failed") {
-			return [__("Failed"), "red", "status,=,Failed"];
-		}
 		else if(doc.status == "Completed") {
 			return [__("Completed"), "green", "status,=,Completed"];
 		}
