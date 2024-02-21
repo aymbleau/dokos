@@ -31,6 +31,10 @@ frappe.ui.form.on("Payment Request", {
 			frm.add_web_link(`/payments?link=${frm.doc.payment_key}`, __("See payment link"));
 		}
 
+		if(frm.doc.status == 'Failed'){
+			frm.set_intro(__("Failure: {0}", [frm.doc.failed_reason]), "red");
+		}
+
 		if(frm.doc.status !== "Paid" && frm.doc.docstatus==1 && frm.doc.message && !frm.doc.mute_email && frm.doc.email_to){
 			frm.add_custom_button(__('Resend Payment Email'), function(){
 				frappe.call({

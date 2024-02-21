@@ -10,6 +10,7 @@
   "payment_key",
   "payment_url",
   "payment_request_type",
+  "failed_reason",
   "column_break_2",
   "naming_series",
   "reference_doctype",
@@ -342,6 +343,15 @@
    "label": "Account",
    "options": "Account",
    "read_only": 1
+  },
+  {
+   "fieldname": "failed_reason",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Reason for Failure",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
@@ -356,7 +366,7 @@
    "table_fieldname": "references"
   }
  ],
- "modified": "2023-11-27 17:48:31.449475",
+ "modified": "2024-01-20 00:37:06.988919",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",
