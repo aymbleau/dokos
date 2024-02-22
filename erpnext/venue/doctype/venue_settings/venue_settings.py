@@ -86,7 +86,10 @@ def simultaneous_booking_enabled():
 @frappe.whitelist()
 def get_booking_uoms(*args):
 	minute = frappe.db.get_single_value("Venue Settings", "minute_uom")
-	return [
+	month = frappe.db.get_single_value("Venue Settings", "month_uom")
+
+	uoms = [[month]] if month else []
+	return uoms + [
 		[uom]
 		for uom in frappe.get_all("UOM Conversion Factor", filters={"to_uom": minute}, pluck="from_uom")
 	]
