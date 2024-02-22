@@ -2403,7 +2403,7 @@ class TestPurchaseReceipt(FrappeTestCase):
 			self.assertEqual(d.qty_after_transaction, 11 + index)
 
 	def test_auto_set_batch_based_on_bundle(self):
-		item_code = make_item(
+		item = make_item(
 			"_Test Auto Set Batch Based on Bundle",
 			properties={
 				"has_batch_no": 1,
