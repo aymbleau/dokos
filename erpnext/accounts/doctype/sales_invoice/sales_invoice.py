@@ -275,7 +275,7 @@ class SalesInvoice(SellingController):
 		self.validate_auto_set_posting_time()
 		self.validate_posting_datetime_chronology()
 
-		if not self.is_pos:
+		if not (self.is_pos or self.is_debit_note):
 			self.so_dn_required()
 
 		if cint(self.is_down_payment_invoice) and len([x.sales_order for x in self.get("items")]) > 1:
