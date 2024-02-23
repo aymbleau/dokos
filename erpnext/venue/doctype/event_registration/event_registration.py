@@ -6,6 +6,7 @@ from functools import cached_property
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import is_desk
 
 from erpnext.utilities import webshop_app_import_guard
 
@@ -15,16 +16,6 @@ def _get_shopping_cart_settings():
 		from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
 
 	return get_shopping_cart_settings()
-
-
-def is_desk() -> bool:
-	try:
-		path = frappe.request.path
-		if path.startswith("/app/") or path.startswith("/api/"):
-			return True
-	except Exception:
-		pass
-	return False
 
 
 class DuplicateRegistration(frappe.ValidationError):
