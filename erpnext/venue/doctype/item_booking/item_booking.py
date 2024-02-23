@@ -31,6 +31,7 @@ from frappe.utils import (
 	now_datetime,
 	sbool,
 	time_diff_in_minutes,
+	is_desk,
 )
 from frappe.utils.deprecations import deprecated
 from googleapiclient.errors import HttpError
@@ -82,14 +83,6 @@ def util_split_list(
 	for item in items:
 		(items_yes if condition(item) else items_no).append(item)
 	return items_no, items_yes
-
-
-def is_desk() -> bool:
-	try:
-		return bool(frappe.request.path.startswith("/app/") or frappe.request.path.startswith("/api/"))
-	except Exception:
-		pass
-	return False
 
 
 class BookingException(frappe.ValidationError):
@@ -145,7 +138,7 @@ class ExceptionBookingOverlap(BookingException):
 class ExceptionTooManyBookings(ExceptionBookingOverlap):
 	@classmethod
 	def throw_website(cls, doc: "ItemBooking", overlaps: list):
-		cls.throw_desk(doc, overlaps)
+		frappe.throw(_("This slot is no longer bookable."), exc=cls)
 
 	@classmethod
 	def throw_desk(cls, doc: "ItemBooking", overlaps: list):
