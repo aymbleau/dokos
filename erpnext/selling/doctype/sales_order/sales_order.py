@@ -402,6 +402,9 @@ class SalesOrder(SellingController):
 		super(SalesOrder, self).set_total_advance_paid()
 		self.update_item_bookings()
 
+	def on_update_after_submit(self):
+		self.check_credit_limit()
+
 	def before_update_after_submit(self):
 		self.validate_po()
 		self.validate_drop_ship()
