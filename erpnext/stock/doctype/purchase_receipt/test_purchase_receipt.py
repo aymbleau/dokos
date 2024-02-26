@@ -2387,6 +2387,9 @@ class TestPurchaseReceipt(FrappeTestCase):
 			"Stock Settings", "do_not_update_serial_batch_on_creation_of_auto_bundle", 0
 		)
 
+		posting_date = today()
+		posting_time = nowtime()
+
 		# Step 1: Create Purchase Receipt
 		pr = make_purchase_receipt(
 			item_code=item,
