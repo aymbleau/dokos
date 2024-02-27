@@ -946,8 +946,23 @@
 							"account_type": "Expense Account"
 						},
 						"Déplacements, missions et réceptions": {
-							"account_number": "625",
-							"account_type": "Expense Account"
+							"Voyages et déplacements": {
+								"account_number": "6251",
+								"account_type": "Expense Account"
+							},
+							"Frais de déménagement": {
+								"account_number": "6255",
+								"account_type": "Expense Account"
+							},
+							"Missions": {
+								"account_number": "6256",
+								"account_type": "Expense Account"
+							},
+							"Réceptions": {
+								"account_number": "6257",
+								"account_type": "Expense Account"
+							},
+							"account_number": "625"
 						},
 						"Frais postaux et télécommunications": {
 							"account_number": "626",
