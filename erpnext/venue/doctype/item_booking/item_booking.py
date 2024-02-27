@@ -27,6 +27,7 @@ from frappe.utils import (
 	get_datetime,
 	get_time,
 	getdate,
+	is_desk,
 	now,
 	now_datetime,
 	sbool,
@@ -84,14 +85,6 @@ def util_split_list(
 	return items_no, items_yes
 
 
-def is_desk() -> bool:
-	try:
-		return bool(frappe.request.path.startswith("/app/") or frappe.request.path.startswith("/api/"))
-	except Exception:
-		pass
-	return False
-
-
 class BookingException(frappe.ValidationError):
 	@classmethod
 	def throw(cls, *args, **kwargs):
@@ -145,7 +138,7 @@ class ExceptionBookingOverlap(BookingException):
 class ExceptionTooManyBookings(ExceptionBookingOverlap):
 	@classmethod
 	def throw_website(cls, doc: "ItemBooking", overlaps: list):
-		cls.throw_desk(doc, overlaps)
+		frappe.throw(_("This slot is no longer bookable."), exc=cls)
 
 	@classmethod
 	def throw_desk(cls, doc: "ItemBooking", overlaps: list):
@@ -704,7 +697,9 @@ def get_item_uoms(item_code):
 @frappe.whitelist()
 @deprecated
 def book_new_slot(**kwargs):
-	frappe.log_error("book_new_slot is deprecated: use webshop.webshop.shopping_cart.booking.book_new_slot instead")
+	frappe.log_error(
+		"book_new_slot is deprecated: use webshop.webshop.shopping_cart.booking.book_new_slot instead"
+	)
 	try:
 		doc = frappe.get_doc(
 			{
@@ -733,19 +728,21 @@ def book_new_slot(**kwargs):
 def book_new_slot_from_event(**kwargs):
 	frappe.only_for("Desk User")
 	doc = frappe.new_doc("Item Booking")
-	doc.update({
-		"item": kwargs.get("item"),
-		"starts_on": kwargs.get("start"),
-		"ends_on": kwargs.get("end"),
-		"user": kwargs.get("user"),
-		"status": kwargs.get("status") or "In cart",
-		"event": kwargs.get("event"),
-		"all_day": kwargs.get("all_day") or 0,
-		"uom": kwargs.get("uom"),
-		"sync_with_google_calendar": kwargs.get("sync_with_google_calendar")
-		or frappe.db.get_single_value("Venue Settings", "sync_with_google_calendar"),
-		"deduct_booking_credits": sbool(kwargs.get("with_credits")),
-	})
+	doc.update(
+		{
+			"item": kwargs.get("item"),
+			"starts_on": kwargs.get("start"),
+			"ends_on": kwargs.get("end"),
+			"user": kwargs.get("user"),
+			"status": kwargs.get("status") or "In cart",
+			"event": kwargs.get("event"),
+			"all_day": kwargs.get("all_day") or 0,
+			"uom": kwargs.get("uom"),
+			"sync_with_google_calendar": kwargs.get("sync_with_google_calendar")
+			or frappe.db.get_single_value("Venue Settings", "sync_with_google_calendar"),
+			"deduct_booking_credits": sbool(kwargs.get("with_credits")),
+		}
+	)
 	doc.insert(ignore_permissions=True)
 	return doc
 
