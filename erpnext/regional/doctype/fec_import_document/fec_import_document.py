@@ -241,7 +241,7 @@ class FECImportDocument(Document):
 				if not self.is_payment_entry():
 					if company_settings.create_sales_invoices and party_type[0] == "Customer":
 						self.create_sales_invoice()
-					elif company_settings.create_sales_invoices and party_type[0] == "Supplier":
+					elif company_settings.create_purchase_invoices and party_type[0] == "Supplier":
 						self.create_purchase_invoice()
 					else:
 						self.create_journal_entry()
@@ -267,6 +267,8 @@ class FECImportDocument(Document):
 				"cheque_date": self.gl_entries_date,
 			}
 		)
+
+		self.payment_references = []
 		for line in self.gl_entries:
 			self.check_account_is_not_a_group(line.account)
 			reference_type, reference_name = self.get_payment_references(line)
@@ -336,7 +338,10 @@ class FECImportDocument(Document):
 					"FEC Import Document", doc.parent, ["linked_document_type", "linked_document"]
 				)
 
-				if not (linked_document_type and linked_document):
+				if (
+					not (linked_document_type and linked_document)
+					or (linked_document_type, linked_document) in self.payment_references
+				):
 					continue
 
 				meta = frappe.get_meta(linked_document_type)
@@ -345,6 +350,7 @@ class FECImportDocument(Document):
 					if outstanding >= abs(line.debit - line.credit):
 						reference_type, reference_name = linked_document_type, linked_document
 
+		self.payment_references.append((reference_type, reference_name))
 		return reference_type, reference_name
 
 	def create_sales_invoice(self):
@@ -368,6 +374,7 @@ class FECImportDocument(Document):
 		self.add_items(sales_invoice)
 		self.add_taxes(sales_invoice)
 		sales_invoice.set_missing_values()
+		sales_invoice.calculate_taxes_and_totals()
 
 		if sales_invoice.customer and sales_invoice.items:
 			# self.sales_invoices.append(sales_invoice)
@@ -416,6 +423,7 @@ class FECImportDocument(Document):
 		self.add_items(purchase_invoice)
 		self.add_taxes(purchase_invoice)
 		purchase_invoice.set_missing_values()
+		purchase_invoice.calculate_taxes_and_totals()
 
 		if purchase_invoice.supplier and purchase_invoice.items:
 			# self.purchase_invoices.append(purchase_invoice)
