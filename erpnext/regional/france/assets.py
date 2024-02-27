@@ -1,7 +1,9 @@
 from frappe.utils import add_months, cint, date_diff, flt, get_last_day, getdate
 
 
-def get_depreciation_amount(asset_depr_schedule, asset, depreciable_value, row, *args, **kwargs):
+def get_depreciation_amount(
+	asset_depr_schedule, asset, depreciable_value, yearly_opening_wdv, row, *args, **kwargs
+):
 	if row.depreciation_method in ("Straight Line", "Manual"):
 		# if the Depreciation Schedule is being prepared for the first time
 		if not asset.flags.increase_in_asset_life:
