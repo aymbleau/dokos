@@ -272,6 +272,11 @@ class FECImportDocument(Document):
 		for line in self.gl_entries:
 			self.check_account_is_not_a_group(line.account)
 			reference_type, reference_name = self.get_payment_references(line)
+			account_type = frappe.get_cached_value("Account", line.account, "account_type")
+
+			if account_type == "Depreciation":
+				journal_entry.voucher_type = "Depreciation Entry"
+
 			journal_entry.append(
 				"accounts",
 				{
@@ -484,7 +489,9 @@ class FECImportDocument(Document):
 							"purchase_item" if transaction.doctype == "Purchase Invoice" else "sales_item",
 						),
 						"qty": 1,
-						"rate": line.credit if transaction.doctype == "Sales Invoice" else line.debit,
+						"rate": (line.credit or line.debit * -1)
+						if transaction.doctype == "Sales Invoice"
+						else (line.debit or line.credit * -1),
 						"income_account": line.account if transaction.doctype == "Sales Invoice" else None,
 						"expense_account": line.account if transaction.doctype == "Purchase Invoice" else None,
 						"remarks": line.ecriturelib,
