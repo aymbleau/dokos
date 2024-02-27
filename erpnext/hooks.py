@@ -81,6 +81,9 @@ jinja = {
 	"methods": [
 		"erpnext.stock.serial_batch_bundle.get_serial_or_batch_nos",
 	],
+	"filters": [
+		"frappe.contacts.doctype.address.address.get_condensed_address",
+	],
 }
 
 webform_list_context = "erpnext.controllers.website_list_for_contact.get_webform_list_context"
@@ -722,12 +725,6 @@ extend_bootinfo = [
 
 default_log_clearing_doctypes = {
 	"Repost Item Valuation": 60,
-}
-
-jinja = {
-	"filters": [
-		"frappe.contacts.doctype.address.address.get_condensed_address",
-	],
 }
 
 export_python_type_annotations = True
