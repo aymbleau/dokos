@@ -2539,6 +2539,7 @@ class TestPurchaseReceipt(FrappeTestCase):
 			("Expenses Included In Valuation - _TC", 0, 2000, "Main - _TC"),
 		)
 		self.assertSequenceEqual(expected_gle, gl_entries)
+		frappe.db.rollback()
 
 	def test_manufacturing_and_expiry_date_for_batch(self):
 		item = make_item(
