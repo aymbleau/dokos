@@ -149,7 +149,9 @@ class BankReconciliation:
 					{
 						"payment_document": document.get("doctype"),
 						"payment_entry": document.get("name"),
-						"allocated_amount": abs(document.get("unreconciled_amount")),
+						"allocated_amount": min(
+							max(abs(bank_transaction.unallocated_amount), 0), abs(document.get("unreconciled_amount"))
+						),
 						"party": document.get(PARTY_FIELD.get(document.get("doctype"))),
 						"date": getdate(date_value),
 					},
