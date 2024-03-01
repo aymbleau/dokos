@@ -713,12 +713,10 @@ frappe.ui.form.on("Purchase Invoice", {
 			})
 			frm.refresh_field("items");
 
-			frappe.db.get_list("Item", {filters: {is_down_payment_item: 1}})
+			frappe.db.get_list("Item", {filters: {is_down_payment_item: 1}, order_by: "down_payment_percentage DESC"})
 			.then(r => {
-				if (r.length == 1) {
-					frm.doc.items.forEach(line => {
-						frappe.model.set_value(line.doctype, line.name, "item_code", r[0].name)
-					})
+				if (!r.exc && r.length) {
+					frappe.model.set_value(frm.doc.items[0].doctype, frm.doc.items[0].name, "item_code", r[0].name)
 				}
 			})
 		}
