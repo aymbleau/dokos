@@ -817,7 +817,7 @@ class ItemBookingAvailabilities:
 			as_dict=True,
 		)
 
-		self.uom = uom or self.item_doc.sales_uom
+		self.uom = uom or self.item_doc.sales_uom or self.item_doc.stock_uom
 		self.duration = get_uom_in_minutes(self.uom)
 
 		if self.item_doc.enable_item_booking and self.duration == 0:
