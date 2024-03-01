@@ -61,9 +61,9 @@ const is_reconciliation_disabled = computed(() => {
 	return get_transactions_amount() == 0 || get_documents_amount() == 0;
 })
 
-const is_pos = computed(() => {
+const is_pos = () => {
 	return props.selected_documents.filter(f => (f.is_pos == 1 || f.is_paid == 1));
-})
+}
 
 const transactions_formatted_amount = computed(() => {
 	return format_currency(get_transactions_amount(), get_currency())
@@ -77,14 +77,16 @@ function reconcile_entries() {
 	if (is_reconciliation_disabled.value || btn_clicked.value) {
 		return;
 	}
-	btn_clicked.value = true;
+
 	if ((props.selected_transactions.length == 1 && props.selected_documents.length >= 1)
 		|| (props.selected_transactions.length >= 1 && props.selected_documents.length == 1)) {
-		if (["Sales Invoice", "Purchase Invoice", "Expense Claim"].includes(props.selected_documents[0]["doctype"]) && !is_pos.length) {
+		if (["Sales Invoice", "Purchase Invoice", "Expense Claim"].includes(props.selected_documents[0]["doctype"]) && !is_pos().length) {
 			frappe.confirm(__("This action will create a new payment entry. Do you confirm ?"), () => {
+				btn_clicked.value = true;
 				call_reconciliation()
 			});
 		} else {
+			btn_clicked.value = true;
 			call_reconciliation()
 		}
 	} else {
@@ -97,7 +99,7 @@ function call_reconciliation() {
 	frappe.xcall('erpnext.accounts.page.bank_reconciliation.bank_reconciliation.reconcile',
 		{
 			bank_transactions: props.selected_transactions,
-			documents: !is_pos.length ? props.selected_documents : is_pos
+			documents: !is_pos().length ? props.selected_documents : is_pos()
 		}
 	).then(() => {
 		emit('resetList')
