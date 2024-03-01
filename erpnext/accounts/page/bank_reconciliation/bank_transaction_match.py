@@ -216,7 +216,8 @@ class BankTransactionMatch:
 				dict(
 					x,
 					**{
-						"amount": x.get("total_amount_reimbursed", 0) - x.get("total_sanctioned_amount", 0),
+						"amount": x.get("unreconciled_amount")
+						or (x.get("total_amount_reimbursed", 0) - x.get("total_sanctioned_amount", 0)),
 						"party": x.get(party_field),
 						"reference_date": x.get(date_field),
 						"reference_string": f'{x.get("name")}: {x.get(reference_field)}',
