@@ -21,11 +21,17 @@
   "enable_multi_companies",
   "cart_settings_overrides",
   "unit_of_measure_tab",
+  "short_bookings_section",
   "minute_uom",
-  "column_break_8",
-  "month_uom",
+  "venue_units_of_measure",
   "section_break_20",
-  "venue_units_of_measure"
+  "month_uom",
+  "column_break_uuvm",
+  "week_uom",
+  "column_break_jmrs",
+  "day_uom",
+  "section_break_lnrr",
+  "venue_long_uoms"
  ],
  "fields": [
   {
@@ -38,6 +44,7 @@
    "fieldname": "minute_uom",
    "fieldtype": "Link",
    "label": "Minute UOM",
+   "mandatory_depends_on": "eval:doc.venue_units_of_measure?.length",
    "options": "UOM"
   },
   {
@@ -69,10 +76,6 @@
    "fieldtype": "Link",
    "label": "Month UOM",
    "options": "UOM"
-  },
-  {
-   "fieldname": "column_break_8",
-   "fieldtype": "Column Break"
   },
   {
    "default": "0",
@@ -144,19 +147,58 @@
    "label": "Units of Measure"
   },
   {
+   "description": "Example: For the unit Half-Day set a duration of 4 hours.",
    "fieldname": "venue_units_of_measure",
    "fieldtype": "Table",
-   "label": "Venue Units of Measure",
+   "label": "Conversion Table",
    "options": "Venue Units of Measure"
   },
   {
    "fieldname": "section_break_20",
+   "fieldtype": "Section Break",
+   "hide_border": 1,
+   "label": "Long Bookings"
+  },
+  {
+   "fieldname": "short_bookings_section",
+   "fieldtype": "Section Break",
+   "label": "Short Bookings"
+  },
+  {
+   "fieldname": "week_uom",
+   "fieldtype": "Link",
+   "label": "Week UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "column_break_uuvm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_lnrr",
    "fieldtype": "Section Break"
+  },
+  {
+   "description": "Example: For the unit '3 month' set a quantity of 3 and a target unit of Month.",
+   "fieldname": "venue_long_uoms",
+   "fieldtype": "Table",
+   "label": "Conversion Table",
+   "options": "Venue UOM Conversion"
+  },
+  {
+   "fieldname": "column_break_jmrs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "day_uom",
+   "fieldtype": "Link",
+   "label": "Day UOM",
+   "options": "UOM"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2023-06-08 15:08:57.220809",
+ "modified": "2024-02-28 15:25:05.173966",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Venue Settings",
