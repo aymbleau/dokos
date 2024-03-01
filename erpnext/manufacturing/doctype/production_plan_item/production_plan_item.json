@@ -36,6 +36,7 @@
    "default": "1",
    "fieldname": "include_exploded_items",
    "fieldtype": "Check",
+   "in_list_view": 1,
    "label": "Include Exploded Items"
   },
   {
@@ -79,6 +80,13 @@
   {
    "fieldname": "column_break_6",
    "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "If enabled, system will create the work order for the exploded items against which BOM is available.",
+   "fieldname": "make_work_order_for_sub_assembly_items",
+   "fieldtype": "Check",
+   "label": "Make Work Order for Sub Assembly Items"
   },
   {
    "columns": 2,

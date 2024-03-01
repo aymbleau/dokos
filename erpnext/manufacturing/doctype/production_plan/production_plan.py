@@ -1549,6 +1549,7 @@ def get_items_for_material_requests(doc, warehouses=None, get_parent_warehouse_d
 						1,
 						planned_qty=planned_qty,
 					)
+
 		elif data.get("item_code"):
 			item_master = frappe.get_doc("Item", data["item_code"]).as_dict()
 			purchase_uom = item_master.purchase_uom or item_master.stock_uom
