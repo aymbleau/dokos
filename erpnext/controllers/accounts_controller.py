@@ -1137,7 +1137,13 @@ class AccountsController(TransactionBase):
 			party_account.append(self.credit_to)
 
 		party_account.extend(
-			get_party_account(party_type, party=party, company=self.company, include_advance=True)
+			get_party_account(
+				party_type,
+				party=party,
+				company=self.company,
+				include_advance=True,
+				tax_category=self.get("tax_category"),
+			)  # @dokos
 		)
 
 		order_list = list(set(d.get(order_field) for d in self.get("items") if d.get(order_field)))
@@ -1155,7 +1161,9 @@ class AccountsController(TransactionBase):
 			party_type = "Customer" if self.doctype == "Sales Invoice" else "Supplier"
 			party = self.customer if self.doctype == "Sales Invoice" else self.supplier
 			party_account = (
-				get_party_account(party_type, party, self.company, tax_category=self.get("tax_category")),
+				get_party_account(
+					party_type, party, self.company, tax_category=self.get("tax_category"), include_advance=True
+				),
 			)  # @dokos
 			amount_field = (
 				"credit_in_account_currency"
@@ -2884,7 +2892,7 @@ def get_advance_journal_entries(
 			(journal_acc.exchange_rate),
 		)
 		.where(
-			(journal_acc.account == party_account)
+			(journal_acc.account.isin(party_account))
 			& (journal_acc.party_type == party_type)
 			& (journal_acc.party == party)
 			& (journal_acc.is_advance == "Yes")
