@@ -1160,11 +1160,10 @@ class AccountsController(TransactionBase):
 		if self.doctype in ("Sales Invoice", "Purchase Invoice") and order_list:
 			party_type = "Customer" if self.doctype == "Sales Invoice" else "Supplier"
 			party = self.customer if self.doctype == "Sales Invoice" else self.supplier
-			party_account = (
-				get_party_account(
-					party_type, party, self.company, tax_category=self.get("tax_category"), include_advance=True
-				),
+			party_account = get_party_account(
+				party_type, party, self.company, tax_category=self.get("tax_category"), include_advance=True
 			)  # @dokos
+
 			amount_field = (
 				"credit_in_account_currency"
 				if self.doctype == "Sales Invoice"
@@ -2892,7 +2891,7 @@ def get_advance_journal_entries(
 			(journal_acc.exchange_rate),
 		)
 		.where(
-			(journal_acc.account.isin(party_account))
+			journal_acc.account.isin(party_account)
 			& (journal_acc.party_type == party_type)
 			& (journal_acc.party == party)
 			& (journal_acc.is_advance == "Yes")
@@ -3007,11 +3006,11 @@ def get_common_query(
 	if payment_type == "Receive":
 		q = q.select((payment_entry.paid_from_account_currency).as_("currency"))
 		q = q.select(payment_entry.paid_from)
-		q = q.where(payment_entry.paid_from == party_account)
+		q = q.where(payment_entry.paid_from.isin(party_account))
 	else:
 		q = q.select((payment_entry.paid_to_account_currency).as_("currency"))
 		q = q.select(payment_entry.paid_to)
-		q = q.where(payment_entry.paid_to == party_account)
+		q = q.where(payment_entry.paid_to.isin(party_account))
 
 	if payment_type == "Receive":
 		q = q.select((payment_entry.source_exchange_rate).as_("exchange_rate"))
