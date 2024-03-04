@@ -205,6 +205,14 @@
    "label": "Allow Negative rates for Items"
   },
   {
+   "default": "Mark-up Percentage",
+   "description": "This option is available in Quotations",
+   "fieldname": "calculate_item_price_based_on",
+   "fieldtype": "Select",
+   "label": "Calculate item price based on",
+   "options": "Mark-up Percentage\nMargin Percentage"
+  },
+  {
    "description": "Percentage you are allowed to sell beyond the Blanket Order quantity.",
    "fieldname": "blanket_order_allowance",
    "fieldtype": "Float",
