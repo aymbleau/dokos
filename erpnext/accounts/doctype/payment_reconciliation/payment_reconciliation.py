@@ -626,7 +626,7 @@ class PaymentReconciliation(Document):
 				self.ple_posting_date_filter.append(ple.posting_date.lte(self.to_payment_date))
 
 	def get_conditions(self, get_payments=False):
-		condition = " and company = '{0}' ".format(self.company)
+		condition = " and company = {0} ".format(frappe.db.escape(self.company))
 
 		if self.get("cost_center") and get_payments:
 			condition = " and cost_center = '{0}' ".format(self.cost_center)
