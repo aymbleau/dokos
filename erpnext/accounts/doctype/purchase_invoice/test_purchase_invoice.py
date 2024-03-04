@@ -1621,6 +1621,7 @@ class TestPurchaseInvoice(FrappeTestCase, StockTestMixin):
 		check_gl_entries(self, pr.name, expected_gle_for_purchase_receipt, pr.posting_date)
 
 		# Cancel purchase invoice to check reverse provisional entry cancellation
+		pi.reload()  # @dokos
 		pi.cancel()
 
 		expected_gle_for_purchase_receipt_post_pi_cancel = [
