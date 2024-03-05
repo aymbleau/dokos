@@ -1530,7 +1530,13 @@ def make_quotation(source_name, target_doc=None):
 	doclist = get_mapped_doc(
 		"Item Booking",
 		source_name,
-		{"Item Booking": {"doctype": "Quotation", "field_map": {"party_type": "quotation_to"}}},
+		{
+			"Item Booking": {
+				"doctype": "Quotation",
+				"field_map": {"party_type": "quotation_to"},
+				"field_no_map": ["status"],
+			}
+		},
 		target_doc,
 		set_missing_values,
 	)

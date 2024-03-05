@@ -99,6 +99,8 @@ erpnext.sales_common = {
 					(this.frm.doc.customer_name && this.frm.doc.customer_name!==this.frm.doc.customer));
 
 				this.toggle_editable_price_list_rate();
+
+				this.display_booking_details();
 			}
 
 			customer() {
@@ -535,6 +537,19 @@ erpnext.sales_common = {
 			calculate_cost_price(doc, cdt, cdn) {
 				const item = frappe.get_doc(cdt, cdn)
 				frappe.model.set_value(cdt, cdn, "unit_cost_price", item.base_unit_cost_price + item.additional_costs_amount);
+			}
+
+			display_booking_details() {
+				this.frm.doc.items.map(item => {
+					if (item.item_booking) {
+						frappe.model.with_doc("Item Booking", item.item_booking, () => {
+							const doc = frappe.get_doc("Item Booking", item.item_booking)
+							this.frm.add_custom_button(__('{0} {1} ({2})', [doc.item_name, frappe.datetime.obj_to_user(doc.starts_on), doc.name]), () => {
+								frappe.set_route("Form", "Item Booking", doc.name)
+							}, __("Linked Bookings"))
+						})
+					}
+				})
 			}
 		};
 	}
