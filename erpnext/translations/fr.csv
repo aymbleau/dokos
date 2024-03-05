@@ -13014,7 +13014,7 @@ Where manufacturing operations are carried.,Là où les opérations de productio
 "While creating account for Child Company {0}, parent account {1} not found. Please create the parent account in corresponding COA",Erreur lors de la création d'un compte pour la filiale {0}: le compte parent {1} n'a pas pu être trouvé. Veuillez créer le compte parent dans le plan comptable correspondant.,
 "While creating account for child Company {0}, parent account {1} not found. Please create the parent account in corresponding COA",Compte parent {1} introuvable lors de la création du compte pour la filiale {0}. Veuillez créer le compte parent dans le plan de compte correspondant.,
 White,Blanc,
-Whole,Toute la journée,
+Whole,Remplir (ignorer la conversion d'unité de mesure),Item Booking Calendar
 Why is this Candidate Qualified for this Position?,Pour quelles raisons est-ce que ce candidat est qualifié pour ce poste ?,
 Widowed,Veuf,
 Width (cm),Largeur (cm),
