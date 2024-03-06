@@ -21,6 +21,14 @@
   },
   {
    "__unsaved": 1,
+   "default": "0",
+   "dynamic_template": 0,
+   "fieldname": "display_past_event",
+   "fieldtype": "Check",
+   "label": "Display Past Event",
+   "reqd": 0
+  },
+  {
    "default": "starts_on asc",
    "dynamic_template": 0,
    "fieldname": "sort_field",
@@ -29,7 +37,6 @@
    "reqd": 1
   },
   {
-   "__unsaved": 1,
    "dynamic_template": 0,
    "fieldname": "filters",
    "fieldtype": "Table Break",
@@ -37,8 +44,6 @@
    "reqd": 0
   },
   {
-   "__islocal": 1,
-   "__unsaved": 1,
    "dynamic_template": 0,
    "fieldname": "fieldname",
    "fieldtype": "Data",
@@ -46,8 +51,6 @@
    "reqd": 0
   },
   {
-   "__islocal": 1,
-   "__unsaved": 1,
    "dynamic_template": 0,
    "fieldname": "value",
    "fieldtype": "Data",
@@ -56,7 +59,7 @@
   }
  ],
  "idx": 0,
- "modified": "2024-03-06 12:13:28.110840",
+ "modified": "2024-03-06 12:43:33.640955",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Event Card",
