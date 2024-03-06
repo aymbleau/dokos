@@ -2592,12 +2592,38 @@ def prepare_data_for_internal_transfer():
 
 	company = "_Test Company with perpetual inventory"
 
+	# @dokos: Internal customer might already exist with another name
+	frappe.db.set_value(
+		"Customer",
+		{
+			"is_internal_customer": 1,
+			"represents_company": company,
+			"name": ("!=", "_Test Internal Customer 2"),
+		},
+		{
+			"is_internal_customer": 0,
+			"represents_company": "",
+		},
+	)
 	create_internal_customer(
 		"_Test Internal Customer 2",
 		company,
 		company,
 	)
 
+	# @dokos: Internal supplier might already exist with another name
+	frappe.db.set_value(
+		"Supplier",
+		{
+			"is_internal_supplier": 1,
+			"represents_company": company,
+			"name": ("!=", "_Test Internal Supplier 2"),
+		},
+		{
+			"is_internal_supplier": 0,
+			"represents_company": "",
+		},
+	)
 	create_internal_supplier(
 		"_Test Internal Supplier 2",
 		company,
