@@ -1,3 +1,32 @@
+{%- set sort_field = sort_field -%}
+{%- set filters = filters or [] -%}
+
+{# Prepare filters #}
+{%- set ns = namespace(query_filters=[], method=frappe.get_list) -%}
+{% set filt = ["Event", "published", "=", "1"] -%}
+{% set ns.query_filters = ns.query_filters + [filt] -%}
+{% set ns.method = frappe.get_all -%}
+{% set date = frappe.utils.get_datetime() %}
+
+{%- for filt in filters -%}
+	{%- if filt.fieldname and filt.value -%}
+	{%- set filt = ["Event", filt.fieldname, "=", filt.value] -%}
+		{%- set ns.query_filters = ns.query_filters + [filt] -%}
+	{%- endif -%}
+{%- endfor -%}
+
+{% if not display_past_event %}
+	{% set ns.query_filters = ns.query_filters + [["Event", "starts_on", ">=", frappe.utils.today()]] %}
+{% endif %}
+
+{%- set event_list = ns.method(
+	"Event",
+	filters=ns.query_filters,
+	order_by=sort_field,
+	limit=limit,
+	pluck="name",
+) -%}
+
 {%- macro event_card(event, is_full_width=False, align="Left") -%}
 	{# {%- set align_events_class = resolve_class({
 		'align-events-end': align == 'Right',
@@ -116,12 +145,6 @@
 	</div>
 
 	<div style="display: flex; flex-wrap: wrap; gap: 1em; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); grid-template-rows: 1fr; align-items: stretch; justify-items: stretch;">
-		{%- set event_list = frappe.get_all(
-			'Event',
-			{'published': 1, 'event_type': 'Public'},
-			order_by='starts_on asc',
-			limit=limit if limit else 24,
-		) -%}
 		{%- for event in event_list: -%}
 			{%- set event = frappe.get_doc('Event', event) -%}
 			{{ event_card(event, is_full_width=True, align='Center') }}
