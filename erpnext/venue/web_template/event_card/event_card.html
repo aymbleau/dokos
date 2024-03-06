@@ -3,7 +3,7 @@
 
 {# Prepare filters #}
 {%- set ns = namespace(query_filters=[], method=frappe.get_list) -%}
-{% set filt = ['Event', published_field, "=", "1"] -%}
+{% set filt = ['Event', "published", "=", "1"] -%}
 {% set ns.query_filters = ns.query_filters + [filt] -%}
 {% set ns.method = frappe.get_all -%}
 
