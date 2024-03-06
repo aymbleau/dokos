@@ -2,6 +2,7 @@
 *.py~
 .DS_Store
 conf.py
+main.pot
 latest_updates.json
 .wnf-lang-status
 *.egg-info
