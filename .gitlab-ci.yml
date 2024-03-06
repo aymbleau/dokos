@@ -4,13 +4,14 @@ include:
     file: "/.gitlab-ci.base.yml"
 
 stages:
-  - Unit Tests
+  # - Unit Tests
+  - Test
   - Docker Dokos
 
 variables:
   DOCLI_IMAGE: "registry.gitlab.com/dokos/docli:ci-develop"
 
-unittests:
+.unittests:
   image: $DOCLI_IMAGE
   stage: Unit Tests
 
@@ -50,6 +51,21 @@ unittests:
 
   script:
     - bench --site test_site run-parallel-tests --app erpnext
+
+tests:
+  stage: Test
+  extends: .unittests
+  parallel: 2
+  rules:
+    - if: $PARALLEL_TESTS == "true"
+  script:
+    - bench --site test_site run-parallel-tests --app erpnext --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL
+
+test:
+  stage: Test
+  extends: .unittests
+  rules:
+    - if: $PARALLEL_TESTS != "true"
 
 build_docker:
   stage: Docker Dokos
