@@ -3,10 +3,10 @@
 
 {# Prepare filters #}
 {%- set ns = namespace(query_filters=[], method=frappe.get_list) -%}
-{% set filt = ['Event', "published", "=", "1"] -%}
+{% set filt = ["Event", "published", "=", "1"] -%}
 {% set ns.query_filters = ns.query_filters + [filt] -%}
 {% set ns.method = frappe.get_all -%}
-
+{% set date = frappe.utils.get_datetime() %}
 
 {%- for filt in filters -%}
 	{%- if filt.fieldname and filt.value -%}
@@ -14,6 +14,10 @@
 		{%- set ns.query_filters = ns.query_filters + [filt] -%}
 	{%- endif -%}
 {%- endfor -%}
+
+{% if not display_past_event %}
+	{% set ns.query_filters = ns.query_filters + [["Event", "starts_on", ">=", frappe.utils.today()]] %}
+{% endif %}
 
 {%- set event_list = ns.method(
 	"Event",
