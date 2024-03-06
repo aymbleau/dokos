@@ -1,9 +1,11 @@
 {
+ "__unsaved": 1,
  "creation": "2023-12-07 17:29:26.161880",
  "docstatus": 0,
  "doctype": "Web Template",
  "fields": [
   {
+   "dynamic_template": 0,
    "fieldname": "title",
    "fieldtype": "Data",
    "label": "Title",
@@ -11,13 +13,50 @@
   },
   {
    "default": "16",
+   "dynamic_template": 0,
    "fieldname": "limit",
    "fieldtype": "Int",
    "label": "Limit",
    "reqd": 0
+  },
+  {
+   "__unsaved": 1,
+   "default": "starts_on asc",
+   "dynamic_template": 0,
+   "fieldname": "sort_field",
+   "fieldtype": "Data",
+   "label": "Sort Field",
+   "reqd": 1
+  },
+  {
+   "__unsaved": 1,
+   "dynamic_template": 0,
+   "fieldname": "filters",
+   "fieldtype": "Table Break",
+   "label": "Filters",
+   "reqd": 0
+  },
+  {
+   "__islocal": 1,
+   "__unsaved": 1,
+   "dynamic_template": 0,
+   "fieldname": "fieldname",
+   "fieldtype": "Data",
+   "label": "Fieldname",
+   "reqd": 0
+  },
+  {
+   "__islocal": 1,
+   "__unsaved": 1,
+   "dynamic_template": 0,
+   "fieldname": "value",
+   "fieldtype": "Data",
+   "label": "Value",
+   "reqd": 0
   }
  ],
- "modified": "2023-12-07 17:29:26.161880",
+ "idx": 0,
+ "modified": "2024-03-06 12:13:28.110840",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Event Card",
