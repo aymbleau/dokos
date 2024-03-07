@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+
 from typing import TYPE_CHECKING, Optional, overload
 
 import frappe

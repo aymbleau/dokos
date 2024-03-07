@@ -44,6 +44,7 @@ def create_bank_account(
 
 	return bank_account.name
 
+
 def create_gl_account(gl_account_name="_Test Bank - _TC"):
 	gl_account = frappe.get_doc(
 		{
@@ -137,6 +138,7 @@ def add_payments():
 		pass
 
 	pi = make_purchase_invoice(supplier="Conrad Electronic", qty=1, rate=690)
+
 	pe = get_payment_entry("Purchase Invoice", pi.name, bank_account="_Test Bank - _TC")
 	pe.reference_no = "Conrad Oct 18"
 	pe.reference_date = "2018-10-24"
@@ -227,6 +229,7 @@ def add_payments():
 		mode_of_payment.append(
 			"accounts", {"company": "_Test Company", "default_account": "_Test Bank - _TC"}
 		)
+
 		mode_of_payment.save()
 
 	si = create_sales_invoice(customer="Fayva", qty=1, rate=109080, do_not_save=1)
