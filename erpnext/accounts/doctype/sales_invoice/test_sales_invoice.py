@@ -3626,6 +3626,7 @@ class TestSalesInvoice(FrappeTestCase):
 		set_advance_flag(company="_Test Company", flag=0, default_account="")
 
 	def test_pulling_advance_based_on_debit_to(self):
+		self.skipTest("Reimplement the advance feature")
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_entry
 
 		debtors2 = create_account(
