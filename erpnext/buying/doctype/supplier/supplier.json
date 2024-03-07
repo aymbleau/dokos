@@ -110,6 +110,7 @@
    "options": "Bank Account"
   },
   {
+   "allow_in_quick_entry": 1,
    "fieldname": "tax_id",
    "fieldtype": "Data",
    "label": "Tax ID"
@@ -486,7 +487,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2023-12-08 16:03:01.935070",
+ "modified": "2024-03-07 16:36:22.492812",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier",
