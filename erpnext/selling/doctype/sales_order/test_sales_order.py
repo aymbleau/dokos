@@ -2007,7 +2007,7 @@ class TestSalesOrder(FrappeTestCase):
 		rejected_warehouse = "_Test Dummy Rejected Warehouse - _TC"
 
 		if not frappe.db.exists("Warehouse", rejected_warehouse):
-			frappe.get_doc(
+			wh = frappe.get_doc(
 				{
 					"doctype": "Warehouse",
 					"warehouse_name": rejected_warehouse,
@@ -2016,6 +2016,7 @@ class TestSalesOrder(FrappeTestCase):
 					"is_rejected_warehouse": 1,
 				}
 			).insert()
+			rejected_warehouse = wh.name
 
 		se = make_stock_entry(item_code=normal_item, qty=1, to_warehouse=warehouse, do_not_submit=True)
 		for item in [serial_and_batch_item, serial_item, batch_item]:
