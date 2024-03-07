@@ -59,7 +59,14 @@ tests:
   rules:
     - if: $PARALLEL_TESTS == "true"
   script:
-    - bench --site test_site run-parallel-tests --app erpnext --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL
+    # - bench --site test_site run-parallel-tests --app erpnext --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL;
+    - if [ "$CI_NODE_INDEX" = "1" ]; then
+        bench --site test_site run-parallel-tests --app erpnext --build-number 1 --total-builds 4;
+      elif [ "$CI_NODE_INDEX" = "2" ]; then
+        bench --site test_site run-parallel-tests --app erpnext --build-number 2 --total-builds 4;
+        bench --site test_site run-parallel-tests --app erpnext --build-number 3 --total-builds 4;
+        bench --site test_site run-parallel-tests --app erpnext --build-number 4 --total-builds 4;
+      fi
 
 test:
   stage: Test
