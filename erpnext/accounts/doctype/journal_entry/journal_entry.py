@@ -1179,6 +1179,41 @@ class JournalEntry(AccountsController):
 		if not self.get("accounts"):
 			frappe.throw(_("Accounts table cannot be blank."))
 
+	def update_unreconciled_amount(self):
+		amount = 0
+		cash_bank_accounts = [
+			x.get("name") for x in frappe.get_all("Account", {"account_type": ["in", ["Bank", "Cash"]]})
+		]
+		for line in self.accounts:
+			if line.account in cash_bank_accounts:
+				amount += abs(flt(line.debit_in_account_currency) - flt(line.credit_in_account_currency))
+				frappe.db.set_value(
+					"Journal Entry Account",
+					line.name,
+					"unreconciled_amount",
+					abs(flt(line.debit_in_account_currency) - flt(line.credit_in_account_currency)),
+					update_modified=False,
+				)
+
+		self.db_set("unreconciled_amount", abs(amount), update_modified=False)
+
+	def validate_accounting_journals(self):
+		raise_exception = frappe.db.get_single_value(
+			"Accounts Settings", "force_unique_journal_in_transaction"
+		)
+		accounting_journals = set(account.accounting_journal for account in self.accounts)
+		if len(accounting_journals) > 1:
+			frappe.msgprint(
+				_("Your entries are linked to different journals. Please make sure it is correct."),
+				raise_exception=raise_exception,
+			)
+
+	def set_advance_for_down_payment_entries(self):
+		for account in self.accounts:
+			if account.reference_type == "Sales Invoice":
+				if frappe.db.get_value("Sales Invoice", account.reference_name, "is_down_payment_invoice"):
+					account.is_advance = "Yes"
+
 
 @frappe.whitelist()
 def get_default_bank_cash_account(
