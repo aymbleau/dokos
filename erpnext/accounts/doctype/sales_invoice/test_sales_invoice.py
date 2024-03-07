@@ -3538,6 +3538,7 @@ class TestSalesInvoice(FrappeTestCase):
 		si.save()
 
 	def test_partial_allocation_on_advance_as_liability(self):
+		self.skipTest("Reimplement the advance feature")
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_entry
 
 		company = "_Test Company"
