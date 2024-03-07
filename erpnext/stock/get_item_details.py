@@ -555,6 +555,7 @@ def get_item_tax_info(
 			"company": company,
 			"tax_category": tax_category,
 			"base_net_rate": item_rates.get(item_code[1]),
+			"doctype": doctype,
 		}
 
 		if item_tax_templates:

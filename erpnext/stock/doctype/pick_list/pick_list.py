@@ -112,7 +112,7 @@ class PickList(Document):
 				continue
 
 			if not row.use_serial_batch_fields and (row.serial_no or row.batch_no):
-				frappe.throw(_("Please enable Use Old Serial / Batch Fields to make_bundle"))
+				frappe.throw(_("Please enable Use Old Serial / Batch Fields to make bundle"))
 
 			if row.use_serial_batch_fields and (not row.serial_and_batch_bundle):
 				sn_doc = SerialBatchCreation(
