@@ -1519,11 +1519,7 @@ def make_quotation(source_name, target_doc=None):
 		)
 
 		quotation.run_method("set_missing_values")
-
-		quotation.set("taxes", [])
-		quotation.append_taxes_from_master()
-		quotation.append_taxes_from_item_tax_template()
-
+		quotation.run_method("set_other_charges")
 		quotation.run_method("calculate_taxes_and_totals")
 
 	doclist = get_mapped_doc(
