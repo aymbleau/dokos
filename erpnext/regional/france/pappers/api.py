@@ -29,7 +29,12 @@ def setup_pappers(doc, method):
 def setup_custom_fields():
 
 	pappers_fields = [
-		dict(fieldname="public_information_tab", label="Public Information", fieldtype="Tab Break"),
+		dict(
+			fieldname="public_information_tab",
+			label="Public Information",
+			fieldtype="Tab Break",
+			insert_after="portal_users",
+		),
 		dict(
 			fieldname="general_info_section",
 			label="Company Type",

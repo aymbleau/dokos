@@ -198,6 +198,7 @@
    "print_hide": 1
   },
   {
+   "allow_in_quick_entry": 1,
    "fieldname": "tax_id",
    "fieldtype": "Data",
    "label": "Tax ID"
@@ -606,7 +607,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2023-12-28 13:15:36.298369",
+ "modified": "2024-03-07 16:37:31.272633",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",
