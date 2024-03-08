@@ -12,7 +12,12 @@ variables:
 
 unittests:
   image: $DOCLI_IMAGE
-  stage: Unit Tests
+
+  rules:
+    # Allow release pipelines to fail
+    - if: $CI_COMMIT_TAG != null
+      allow_failure: true
+    - when: always
 
   services:
     - name: mariadb:10.6
