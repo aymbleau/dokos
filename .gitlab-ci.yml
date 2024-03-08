@@ -4,14 +4,15 @@ include:
     file: "/.gitlab-ci.base.yml"
 
 stages:
-  - Unit Tests
-  - Docker Dokos
+  - Test
+  - Build
 
 variables:
   DOCLI_IMAGE: "registry.gitlab.com/dokos/docli:ci-develop"
 
-unittests:
+tests:
   image: $DOCLI_IMAGE
+  stage: Test
 
   rules:
     # Allow release pipelines to fail
@@ -56,8 +57,8 @@ unittests:
   script:
     - bench --site test_site run-parallel-tests --app erpnext
 
-build_docker:
-  stage: Docker Dokos
+docker:
+  stage: Build
   rules:  # Run if the commit is tagged or if its message contains "[build-docker]"
     - if: $CI_COMMIT_TAG != null
     - if: $CI_COMMIT_MESSAGE =~ /\[build-docker\]/
