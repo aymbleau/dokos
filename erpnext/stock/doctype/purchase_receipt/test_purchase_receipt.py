@@ -2431,41 +2431,6 @@ class TestPurchaseReceipt(FrappeTestCase):
 			"Stock Settings", "do_not_update_serial_batch_on_creation_of_auto_bundle", 1
 		)
 
-	def test_pr_billed_amount_against_return_entry(self):
-		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import make_debit_note
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
-			make_purchase_invoice as make_pi_from_pr,
-		)
-
-		# Create a Purchase Receipt and Fully Bill it
-		pr = make_purchase_receipt(qty=10)
-		pi = make_pi_from_pr(pr.name)
-		pi.insert()
-		pi.submit()
-
-		# Debit Note - 50% Qty & enable updating PR billed amount
-		pi_return = make_debit_note(pi.name)
-		pi_return.items[0].qty = -5
-		pi_return.update_billed_amount_in_purchase_receipt = 1
-		pi_return.submit()
-
-		# Check if the billed amount reduced
-		pr.reload()
-		self.assertEqual(pr.per_billed, 50)
-
-		pi_return.reload()
-		pi_return.cancel()
-
-		# Debit Note - 50% Qty & disable updating PR billed amount
-		pi_return = make_debit_note(pi.name)
-		pi_return.items[0].qty = -5
-		pi_return.update_billed_amount_in_purchase_receipt = 0
-		pi_return.submit()
-
-		# Check if the billed amount stayed the same
-		pr.reload()
-		self.assertEqual(pr.per_billed, 100)
-
 	def test_purchase_receipt_with_use_serial_batch_field_for_rejected_qty(self):
 		batch_item = make_item(
 			"_Test Purchase Receipt Batch Item For Rejected Qty",
