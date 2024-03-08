@@ -141,6 +141,29 @@ class VenueSettings(Document):
 					from_uom=uom,
 					to_uom=uom,
 				)
+		if minute_uom := self.minute_uom:
+			uom_infos[minute_uom] = venue_uom_info_t(
+				selector="short",
+				target_type="Minute",
+				value=1,
+				from_uom=minute_uom,
+				to_uom=minute_uom,
+			)
+			# conversions = frappe.get_all(
+			# 	"UOM Conversion Factor",
+			# 	filters={"to_uom": minute_uom},
+			# 	fields=["from_uom", "to_uom", "value"],
+			# 	order_by="modified desc",
+			# )
+			# for conv in conversions:
+			# 	if conv.from_uom not in uom_infos:
+			# 		uom_infos[conv.from_uom] = venue_uom_info_t(
+			# 			selector="short",
+			# 			target_type="Minute",
+			# 			value=conv.value,
+			# 			from_uom=conv.from_uom,
+			# 			to_uom=minute_uom,
+			# 		)
 		return uom_infos
 
 
