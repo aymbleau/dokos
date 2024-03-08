@@ -132,10 +132,10 @@ class VenueSettings(Document):
 				from_uom=long_uom.from_uom,
 				to_uom=base_uom,
 			)
-		for target_type in ("Month", "Week", "Day", "Minute", "Year"):
+		for target_type in ("Month", "Week", "Day", "Year"):
 			if uom := getattr(self, f"{target_type.lower()}_uom", None):
 				uom_infos[uom] = venue_uom_info_t(
-					selector="short",
+					selector="long",
 					target_type=target_type,
 					value=1,
 					from_uom=uom,
