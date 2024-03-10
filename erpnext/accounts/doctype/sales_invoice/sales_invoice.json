@@ -687,6 +687,7 @@
    "fieldname": "timesheets",
    "fieldtype": "Table",
    "label": "Time Sheets",
+   "no_copy": 1,
    "options": "Sales Invoice Timesheet",
    "print_hide": 1
   },
@@ -1917,7 +1918,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2024-02-14 09:03:16.049314",
+ "modified": "2024-03-01 09:21:54.201289",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
