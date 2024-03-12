@@ -220,9 +220,15 @@ frappe.query_reports["General Ledger"] = {
 			"label": __("Ignore Exchange Rate Revaluation Journals"),
 			"fieldtype": "Check"
 		}
+	],
+	"formatter": function (value, row, column, data, default_formatter) {
+		if (["voucher_type", "party_type", "against_voucher_type", "voucher_subtype"].includes(column.fieldname)) {
+			value = __(value);
+		}
 
-
-	]
+		value = default_formatter(value, row, column, data);
+		return value;
+	}
 }
 
 erpnext.utils.add_dimensions('General Ledger', 15)
