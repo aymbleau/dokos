@@ -1558,6 +1558,7 @@ class SalesInvoice(SellingController):
 					"against_voucher_type": self.doctype,
 					"cost_center": self.cost_center,
 					"project": self.project,
+					"accounting_journal": self.accounting_journal,
 				},
 				self.party_account_currency,
 				item=self,
