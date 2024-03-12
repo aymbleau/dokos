@@ -7,6 +7,8 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, add_months, date_diff, getdate, nowdate, today
 
+from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
 PLANS = [
 	{
 		"item": "_Test Non Stock Item",
@@ -205,12 +207,8 @@ class TestSubscription(FrappeTestCase):
 		self.assertEqual(len(sales_invoice), 0)
 
 	def test_generate_subscription_from_sales_order(self):
-		sales_order = frappe.new_doc("Sales Order")
-		sales_order.customer = "_Test Customer"
-		sales_order.company = "_Test Company"
-		sales_order.currency = "INR"
+		sales_order = make_sales_order(do_not_save=True)
 		sales_order.recurrence_period = "Monthly"
-		sales_order.transaction_date = nowdate()
 		sales_order.delivery_date = add_days(nowdate(), 10)
 		sales_order.append(
 			"items",
@@ -330,6 +328,36 @@ class TestSubscription(FrappeTestCase):
 
 			self.assertEqual(len(sales_orders), 0)
 			frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
+
+	def test_create_past_subscription(self):
+		subscription = create_subscription(
+			**{"start": add_months(nowdate(), -4), "generate_invoice_at_period_start": 1}
+		)
+
+		for i in range(1, 5):
+			subscription.process()
+			generated_orders = frappe.get_all(
+				"Sales Order",
+				filters={"subscription": subscription.name},
+				fields=["name", "transaction_date", "from_date", "to_date"],
+			)
+			self.assertTrue(generated_orders[0].from_date <= getdate(nowdate()))
+
+	def test_payment_sales_order_generation_for_unpaid_subscription(self):
+		subscription = create_subscription(
+			**{"start": add_months(nowdate(), -4), "generate_invoice_at_period_start": 1}
+		)
+
+		for i in range(1, 5):
+			subscription.process()
+			subscription.reload()
+			generated_orders = frappe.get_all(
+				"Sales Order",
+				filters={"subscription": subscription.name},
+				fields=["name", "transaction_date", "from_date", "to_date"],
+			)
+			self.assertEqual(subscription.status, "Payable")
+			self.assertEqual(len(generated_orders), i)
 
 
 def create_subscription(*args, **kwargs):
