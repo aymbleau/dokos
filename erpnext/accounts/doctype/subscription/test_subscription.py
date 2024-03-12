@@ -330,24 +330,34 @@ class TestSubscription(FrappeTestCase):
 			frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
 
 	def test_create_past_subscription(self):
-		sales_order = make_sales_order(
-			item="_Test Non Stock Item", transaction_date=add_months(nowdate(), -4), do_not_save=True
+		subscription = create_subscription(
+			**{"start": add_months(nowdate(), -4), "generate_invoice_at_period_start": 1}
 		)
-		sales_order.recurrence_period = "Monthly"
-		sales_order.insert()
-		sales_order.submit()
 
-		sales_order.reload()
-
-		subscription = frappe.get_doc("Subscription", sales_order.subscription)
 		for i in range(1, 5):
 			subscription.process()
 			generated_orders = frappe.get_all(
 				"Sales Order",
-				filters={"subscription": sales_order.subscription},
+				filters={"subscription": subscription.name},
 				fields=["name", "transaction_date", "from_date", "to_date"],
 			)
 			self.assertTrue(generated_orders[0].from_date <= getdate(nowdate()))
+
+	def test_payment_sales_order_generation_for_unpaid_subscription(self):
+		subscription = create_subscription(
+			**{"start": add_months(nowdate(), -4), "generate_invoice_at_period_start": 1}
+		)
+
+		for i in range(1, 5):
+			subscription.process()
+			subscription.reload()
+			generated_orders = frappe.get_all(
+				"Sales Order",
+				filters={"subscription": subscription.name},
+				fields=["name", "transaction_date", "from_date", "to_date"],
+			)
+			self.assertEqual(subscription.status, "Payable")
+			self.assertEqual(len(generated_orders), i)
 
 
 def create_subscription(*args, **kwargs):
