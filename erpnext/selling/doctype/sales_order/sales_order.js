@@ -987,7 +987,7 @@ erpnext.selling.SalesOrderController = class SalesOrderController extends erpnex
 	make_purchase_order(){
 		let pending_items = this.frm.doc.items.some((item) =>{
 			let pending_qty = flt(item.stock_qty) - flt(item.ordered_qty);
-			return item.item_code && pending_qty > 0;
+			return item.item_code && pending_qty > 0; // @dokos
 		})
 		if(!pending_items){
 			frappe.throw({message: __("Purchase Order already created for all Sales Order items"), title: __("Note")});
@@ -1097,7 +1097,7 @@ erpnext.selling.SalesOrderController = class SalesOrderController extends erpnex
 			} else {
 				let po_items = [];
 				me.frm.doc.items.forEach(d => {
-					if (!d.item_code) {
+					if (!d.item_code) { // @dokos
 						return
 					}
 					let ordered_qty = me.get_ordered_qty(d, me.frm.doc);
