@@ -894,7 +894,7 @@ def make_delivery_note(source_name, target_doc=None, kwargs=None):
 		if not doc.item_code:
 			return
 
-		if doc.name in sre_details:
+		if doc.name in sre_details:  # @dokos
 			del sre_details[doc.name]
 			return False
 
