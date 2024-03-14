@@ -890,6 +890,9 @@ def make_delivery_note(source_name, target_doc=None, kwargs=None):
 		make_packing_list(target)
 
 	def condition(doc):
+		if not doc.item_code:
+			return
+
 		if doc.name in sre_details:
 			del sre_details[doc.name]
 			return False
@@ -1624,7 +1627,7 @@ def create_pick_list(source_name, target_doc=None):
 	def update_packed_item_qty(source, target, source_parent) -> None:
 		qty = flt(source.qty)
 		for item in source_parent.items:
-			if source.parent_detail_docname == item.name:
+			if item.item_code and source.parent_detail_docname == item.name:
 				picked_qty = flt(item.picked_qty) / (flt(item.conversion_factor) or 1)
 				pending_percent = (item.qty - max(picked_qty, item.delivered_qty)) / item.qty
 				target.qty = target.stock_qty = qty * pending_percent
@@ -1632,7 +1635,8 @@ def create_pick_list(source_name, target_doc=None):
 
 	def should_pick_order_item(item) -> bool:
 		return (
-			abs(item.delivered_qty) < abs(item.qty)
+			item.item_code
+			and abs(item.delivered_qty) < abs(item.qty)
 			and item.delivered_by_supplier != 1
 			and not is_product_bundle(item.item_code)
 		)
