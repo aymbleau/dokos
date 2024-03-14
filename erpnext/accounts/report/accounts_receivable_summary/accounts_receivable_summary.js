@@ -146,6 +146,19 @@ frappe.query_reports["Accounts Receivable Summary"] = {
 		}
 	],
 
+	"formatter": function(value, row, column, data, default_formatter) {
+		if (["voucher_type", "party_type", "against_voucher_type", "voucher_subtype"].includes(column.fieldname)) {
+			value = __(value);
+		}
+
+		value = default_formatter(value, row, column, data);
+		if (data && data.bold) {
+			value = value.bold();
+
+		}
+		return value;
+	},
+
 	onload: function(report) {
 		report.page.add_inner_button(__("Accounts Receivable"), function() {
 			var filters = report.get_values();
