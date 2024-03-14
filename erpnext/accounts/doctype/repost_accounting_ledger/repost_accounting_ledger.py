@@ -184,7 +184,7 @@ def validate_docs_for_voucher_types(doc_voucher_types):
 	# Validate voucher types
 	voucher_types = set(doc_voucher_types)
 	if disallowed_types := voucher_types.difference(allowed_types):
-		message = "are" if len(disallowed_types) > 1 else "is"
+		message = _("are") if len(disallowed_types) > 1 else _("is")
 		frappe.throw(
 			_("{0} {1} not allowed to be reposted. Modify {2} to enable reposting.").format(
 				frappe.bold(comma_and(list(disallowed_types))),
