@@ -891,10 +891,10 @@ def make_delivery_note(source_name, target_doc=None, kwargs=None):
 		make_packing_list(target)
 
 	def condition(doc):
-		if not doc.item_code:
+		if not doc.item_code:  # @dokos
 			return
 
-		if doc.name in sre_details:  # @dokos
+		if doc.name in sre_details:
 			del sre_details[doc.name]
 			return False
 
