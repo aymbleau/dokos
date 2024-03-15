@@ -20,6 +20,7 @@ function emitFilter(name) {
 async function getTree() {
 	const groups = await frappe.db.get_list("Item Group", {
 		fields: ["parent_item_group", "name"],
+		limit: 9999,
 	});
 	const id_field = "name";
 	const parent_field = "parent_item_group";
@@ -65,7 +66,7 @@ watch(
 		if (props.node) {
 			tree.value = props.node;
 		} else {
-			tree.value = await getTree();
+			tree.value = await getTree() || false;
 		}
 	},
 	{ immediate: true }
@@ -73,8 +74,9 @@ watch(
 </script>
 
 <template>
-	<div v-if="!tree">
-		Loading...
+	<div v-if="tree == false"></div>
+	<div v-else-if="!tree">
+		<div class="text-muted">{{ __("Loading...") }}</div>
 	</div>
 	<details v-else-if="tree.name && sortedChildren?.length" open>
 		<summary>
