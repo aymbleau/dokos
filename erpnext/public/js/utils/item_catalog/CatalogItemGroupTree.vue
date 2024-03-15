@@ -7,6 +7,10 @@ const props = defineProps({
 		type: Object,
 		default: null,
 	},
+	depth: {
+		type: Number,
+		default: 0,
+	},
 });
 
 const bus = inject("bus");
@@ -78,7 +82,7 @@ watch(
 	<div v-else-if="!tree">
 		<div class="text-muted">{{ __("Loading...") }}</div>
 	</div>
-	<details v-else-if="tree.name && sortedChildren?.length" open>
+	<details v-else-if="tree.name && sortedChildren?.length" :open="depth < 2">
 		<summary>
 			<button class="btn btn-xs btn-link text-left p-0" @click="emitFilter(tree.name)">
 				<!-- <span v-html="frappe.utils.icon('filter', 'sm')" style="margin-right: 2px" /> -->
@@ -102,6 +106,6 @@ watch(
 		</button>
 	</div>
 	<template v-else>
-		<CatalogItemGroupTree :node="child" v-for="child in sortedChildren" :key="child.name" />
+		<CatalogItemGroupTree :depth="depth + 1" :node="child" v-for="child in sortedChildren" :key="child.name" />
 	</template>
 </template>
