@@ -7,6 +7,10 @@ const props = defineProps({
 		type: Object,
 		default: null,
 	},
+	depth: {
+		type: Number,
+		default: 0,
+	},
 });
 
 const bus = inject("bus");
@@ -20,6 +24,7 @@ function emitFilter(name) {
 async function getTree() {
 	const groups = await frappe.db.get_list("Item Group", {
 		fields: ["parent_item_group", "name"],
+		limit: 9999,
 	});
 	const id_field = "name";
 	const parent_field = "parent_item_group";
@@ -65,7 +70,7 @@ watch(
 		if (props.node) {
 			tree.value = props.node;
 		} else {
-			tree.value = await getTree();
+			tree.value = await getTree() || false;
 		}
 	},
 	{ immediate: true }
@@ -73,33 +78,34 @@ watch(
 </script>
 
 <template>
-	<div v-if="!tree">
-		Loading...
+	<div v-if="tree == false"></div>
+	<div v-else-if="!tree">
+		<div class="text-muted">{{ __("Loading...") }}</div>
 	</div>
-	<details v-else-if="tree.name && sortedChildren?.length" open>
+	<details v-else-if="tree.name && sortedChildren?.length" :open="depth < 2">
 		<summary>
-			<button class="btn btn-xs btn-text-default" @click="emitFilter(tree.name)">
-				<span v-html="frappe.utils.icon('filter', 'sm')" style="margin-right: 2px" />
+			<button class="btn btn-xs btn-link text-left p-0" @click="emitFilter(tree.name)">
+				<!-- <span v-html="frappe.utils.icon('filter', 'sm')" style="margin-right: 2px" /> -->
 				<span>{{ tree.title || tree.name }}</span>
 			</button>
 		</summary>
 		<div
 			style="
 				padding-inline-start: 6px;
-				margin-inline-start: 6px;
-				border-inline-start: 1px solid white;
+				margin-inline-start: 4px;
+				border-inline-start: 1px solid var(--border-color);
 			"
 		>
-			<CatalogItemGroupTree :node="child" v-for="child in sortedChildren" :key="child.name" />
+			<CatalogItemGroupTree :depth="depth + 1" :node="child" v-for="child in sortedChildren" :key="child.name" />
 		</div>
 	</details>
 	<div v-else-if="tree.name">
-		<button class="btn btn-xs btn-text-default" @click="emitFilter(tree.name)">
-			<span v-html="frappe.utils.icon('filter', 'sm')" style="margin-right: 2px" />
+		<button class="btn btn-xs btn-link text-left p-0" @click="emitFilter(tree.name)">
+			<!-- <span v-html="frappe.utils.icon('filter', 'sm')" style="margin-right: 2px" /> -->
 			<span>{{ tree.title || tree.name }}</span>
 		</button>
 	</div>
 	<template v-else>
-		<CatalogItemGroupTree :node="child" v-for="child in sortedChildren" :key="child.name" />
+		<CatalogItemGroupTree :depth="depth + 1" :node="child" v-for="child in sortedChildren" :key="child.name" />
 	</template>
 </template>
