@@ -607,7 +607,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2024-03-07 16:37:31.272633",
+ "modified": "2024-03-16 19:41:47.971815",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",
@@ -685,7 +685,7 @@
   }
  ],
  "quick_entry": 1,
- "search_fields": "customer_name,customer_group,territory, mobile_no,primary_address",
+ "search_fields": "customer_group,territory, mobile_no,primary_address",
  "show_name_in_global_search": 1,
  "show_preview_popup": 1,
  "sort_field": "modified",

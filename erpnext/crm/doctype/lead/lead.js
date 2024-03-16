@@ -16,11 +16,7 @@ erpnext.LeadController = class LeadController extends frappe.ui.form.Controller 
 		this.frm.set_df_property('first_name', 'reqd', true);
 	}
 
-	onload () {
-		this.frm.set_query("customer", function (doc, cdt, cdn) {
-			return { query: "erpnext.controllers.queries.customer_query" }
-		});
-
+	onload() {
 		this.frm.set_query("lead_owner", function (doc, cdt, cdn) {
 			return { query: "frappe.core.doctype.user.user.user_query" }
 		});
