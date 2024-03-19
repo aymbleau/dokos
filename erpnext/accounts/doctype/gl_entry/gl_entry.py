@@ -34,8 +34,6 @@ class GLEntry(Document):
 		accounting_entry_number: DF.Data | None
 		accounting_journal: DF.Link | None
 		against: DF.Text | None
-		against_link: DF.DynamicLink | None
-		against_type: DF.Link | None
 		against_voucher: DF.DynamicLink | None
 		against_voucher_type: DF.Link | None
 		company: DF.Link | None
