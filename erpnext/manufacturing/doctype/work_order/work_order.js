@@ -184,10 +184,10 @@ frappe.ui.form.on("Work Order", {
 		frm.trigger("add_custom_button_to_return_components");
 	},
 
-	add_custom_button_to_return_components: function(frm) {
-		if (frm.doc.docstatus === 1 && in_list(["Closed", "Completed"], frm.doc.status)) {
-			let non_consumed_items = frm.doc.required_items.filter(d =>{
-				return flt(d.consumed_qty) < flt(d.transferred_qty - d.returned_qty)
+	add_custom_button_to_return_components: function (frm) {
+		if (frm.doc.docstatus === 1 && ["Closed", "Completed"].includes(frm.doc.status)) {
+			let non_consumed_items = frm.doc.required_items.filter((d) => {
+				return flt(d.consumed_qty) < flt(d.transferred_qty - d.returned_qty);
 			});
 
 			if (non_consumed_items && non_consumed_items.length) {
@@ -565,15 +565,23 @@ erpnext.work_order = {
 			}, __("Status"));
 		}
 
-		if (doc.docstatus === 1 && !in_list(["Closed", "Completed"], doc.status)) {
-			if (doc.status != 'Stopped' && doc.status != 'Completed') {
-				frm.add_custom_button(__('Stop'), function() {
-					erpnext.work_order.change_work_order_status(frm, "Stopped");
-				}, __("Status"));
-			} else if (doc.status == 'Stopped') {
-				frm.add_custom_button(__('Re-open'), function() {
-					erpnext.work_order.change_work_order_status(frm, "Resumed");
-				}, __("Status"));
+		if (doc.docstatus === 1 && !["Closed", "Completed"].includes(doc.status)) {
+			if (doc.status != "Stopped" && doc.status != "Completed") {
+				frm.add_custom_button(
+					__("Stop"),
+					function () {
+						erpnext.work_order.change_work_order_status(frm, "Stopped");
+					},
+					__("Status")
+				);
+			} else if (doc.status == "Stopped") {
+				frm.add_custom_button(
+					__("Re-open"),
+					function () {
+						erpnext.work_order.change_work_order_status(frm, "Resumed");
+					},
+					__("Status")
+				);
 			}
 
 			const show_start_btn = (frm.doc.skip_transfer
