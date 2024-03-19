@@ -81,6 +81,8 @@ class TestAccountingDimension(unittest.TestCase):
 	@classmethod
 	def tearDownClass(cls):
 		disable_dimension()
+		frappe.flags.accounting_dimensions_details = None
+		frappe.flags.dimension_filter_map = None
 
 
 def create_dimension():
