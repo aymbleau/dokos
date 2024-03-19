@@ -276,11 +276,17 @@ frappe.ui.form.on('Payment Entry', {
 		frm.set_currency_labels(["total_amount", "outstanding_amount", "allocated_amount"],
 			party_account_currency, "references");
 
-		cur_frm.set_df_property("source_exchange_rate", "description",
-			("1 " + frm.doc.paid_from_account_currency + " = [?] " + company_currency));
+		frm.set_df_property(
+			"source_exchange_rate",
+			"description",
+			"1 " + frm.doc.paid_from_account_currency + " = [?] " + company_currency
+		);
 
-		cur_frm.set_df_property("target_exchange_rate", "description",
-			("1 " + frm.doc.paid_to_account_currency + " = [?] " + company_currency));
+		frm.set_df_property(
+			"target_exchange_rate",
+			"description",
+			"1 " + frm.doc.paid_to_account_currency + " = [?] " + company_currency
+		);
 
 		frm.refresh_fields();
 	},
