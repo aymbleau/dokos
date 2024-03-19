@@ -47,22 +47,27 @@ frappe.ui.form.on("Payment Request", {
 			}, __("Actions"));
 		}
 
-	if (
-		frm.doc.payment_request_type == "Inward" &&
-		frm.doc.payment_channel !== "Phone" &&
-		!["Initiated", "Paid"].includes(frm.doc.status) &&
-		!frm.doc.__islocal &&
-		frm.doc.docstatus == 1
-	) {
-		frm.add_custom_button(__("Resend Payment Email"), function () {
-			frappe.call({
-				method: "erpnext.accounts.doctype.payment_request.payment_request.resend_payment_email",
-				args: { docname: frm.doc.name },
-				freeze: true,
-				freeze_message: __("Sending"),
-				callback: function (r) {
-					if (!r.exc) {
-						frappe.msgprint(__("Message Sent"));
+		if(["Requested", "Pending"].includes(frm.doc.status)) {
+			if (!frm.doc.payment_gateway_account) {
+				frm.add_custom_button(__('Create Payment Entry'), function(){
+					frappe.call({
+						method: "erpnext.accounts.doctype.payment_request.payment_request.make_payment_entry",
+						args: {"docname": frm.doc.name},
+						freeze: true,
+						callback: function(r){
+							if(!r.exc) {
+								const doc = frappe.model.sync(r.message);
+								frappe.set_route("Form", doc[0].doctype, doc[0].name);
+							}
+						}
+					});
+				}, __("Actions"));
+			}
+
+			if (!frm.doc.transaction_reference && frm.doc.payment_gateway) {
+				frappe.xcall("erpnext.accounts.doctype.payment_request.payment_request.check_if_immediate_payment_is_autorized",
+					{
+						payment_request: frm.doc.name,
 					}
 				).then(r => {
 					if (r) {
