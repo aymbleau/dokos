@@ -769,7 +769,7 @@
   },
   {
    "fieldname": "other_charges_calculation",
-   "fieldtype": "Text",
+   "fieldtype": "Text Editor",
    "label": "Taxes and Charges Calculation",
    "no_copy": 1,
    "oldfieldtype": "HTML",
@@ -1671,14 +1671,8 @@
  "idx": 204,
  "is_sealed": 1,
  "is_submittable": 1,
- "links": [
-  {
-   "group": "Payment Request",
-   "link_doctype": "Payment Request",
-   "link_fieldname": "reference_name"
-  }
- ],
- "modified": "2024-02-25 11:20:28.366808",
+ "links": [],
+ "modified": "2024-03-20 15:57:00.736868",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
