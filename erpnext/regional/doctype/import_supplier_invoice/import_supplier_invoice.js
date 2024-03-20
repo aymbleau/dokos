@@ -33,8 +33,8 @@ frappe.ui.form.on('Import Supplier Invoice', {
 		frm.trigger("toggle_read_only_fields");
 	},
 
-	toggle_read_only_fields: function(frm) {
-		if (in_list(["File Import Completed", "Processing File Data"], frm.doc.status)) {
+	toggle_read_only_fields: function (frm) {
+		if (["File Import Completed", "Processing File Data"].includes(frm.doc.status)) {
 			cur_frm.set_read_only();
 			cur_frm.refresh_fields();
 			frm.set_df_property("import_invoices", "hidden", 1);
