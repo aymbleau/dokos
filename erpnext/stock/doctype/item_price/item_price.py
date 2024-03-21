@@ -55,7 +55,7 @@ class ItemPrice(Document):
 
 	def validate_item(self):
 		if not frappe.db.exists("Item", self.item_code):
-			frappe.throw(_("Item {0} not found").format(self.item_code))
+			frappe.throw(_("Item {0} not found.").format(self.item_code))
 
 	def update_price_list_details(self):
 		if self.price_list:
