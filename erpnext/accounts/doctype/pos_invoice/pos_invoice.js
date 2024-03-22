@@ -177,8 +177,8 @@ erpnext.selling.POSInvoiceController = class POSInvoiceController extends erpnex
 	make_sales_return() {
 		frappe.model.open_mapped_doc({
 			method: "erpnext.accounts.doctype.pos_invoice.pos_invoice.make_sales_return",
-			frm: cur_frm
-		})
+			frm: this.frm,
+		});
 	}
 };
 
@@ -257,24 +257,30 @@ frappe.ui.form.on('POS Invoice', {
 				.then(({ message }) => {
 					const payment_request_name = message.name;
 					setTimeout(() => {
-						frappe.db.get_value('Payment Request', payment_request_name, ['status', 'grand_total']).then(({ message }) => {
-							if (message.status != 'Paid') {
-								frappe.dom.unfreeze();
-								frappe.msgprint({
-									message: __('Payment Request took too long to respond. Please try requesting for payment again.'),
-									title: __('Request Timeout')
-								});
-							} else if (frappe.dom.freeze_count != 0) {
-								frappe.dom.unfreeze();
-								cur_frm.reload_doc();
-								cur_pos.payment.events.submit_invoice();
+						frappe.db
+							.get_value("Payment Request", payment_request_name, ["status", "grand_total"])
+							.then(({ message }) => {
+								if (message.status != "Paid") {
+									frappe.dom.unfreeze();
+									frappe.msgprint({
+										message: __(
+											"Payment Request took too long to respond. Please try requesting for payment again."
+										),
+										title: __("Request Timeout"),
+									});
+								} else if (frappe.dom.freeze_count != 0) {
+									frappe.dom.unfreeze();
+									frm.reload_doc();
+									cur_pos.payment.events.submit_invoice();
 
-								frappe.show_alert({
-									message: __("Payment of {0} received successfully.", [format_currency(message.grand_total, frm.doc.currency, 0)]),
-									indicator: 'green'
-								});
-							}
-						});
+									frappe.show_alert({
+										message: __("Payment of {0} received successfully.", [
+											format_currency(message.grand_total, frm.doc.currency, 0),
+										]),
+										indicator: "green",
+									});
+								}
+							});
 					}, 60000);
 				});
 		});
