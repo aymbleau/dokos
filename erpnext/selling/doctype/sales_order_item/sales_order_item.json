@@ -849,7 +849,8 @@
    "label": "Purchase Order",
    "options": "Purchase Order",
    "print_hide": 1,
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "column_break_89",
@@ -921,25 +922,25 @@
    "report_hide": 1
   },
   {
-    "default": "0",
-    "depends_on": "eval:doc.is_recurring_item",
-    "fetch_from": "item_code.is_recurring_item",
-    "fieldname": "is_recurring_item",
-    "fieldtype": "Check",
-    "label": "Is Recurring Item",
-    "read_only": 1
-   },
-   {
-    "collapsible": 1,
-    "fieldname": "accounting_dimensions_section",
-    "fieldtype": "Section Break",
-    "label": "Accounting Dimensions"
-   }
+   "default": "0",
+   "depends_on": "eval:doc.is_recurring_item",
+   "fetch_from": "item_code.is_recurring_item",
+   "fieldname": "is_recurring_item",
+   "fieldtype": "Check",
+   "label": "Is Recurring Item",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "accounting_dimensions_section",
+   "fieldtype": "Section Break",
+   "label": "Accounting Dimensions"
+  }
  ],
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-11-24 13:24:55.756320",
+ "modified": "2024-03-21 18:15:56.625005",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order Item",
