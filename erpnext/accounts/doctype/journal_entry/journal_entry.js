@@ -248,7 +248,8 @@ frappe.ui.form.on("Journal Entry", {
 						"voucher_type": doc.voucher_type,
 						"naming_series": doc.naming_series,
 						"is_opening": doc.is_opening,
-						"multi_currency": doc.multi_currency
+						"multi_currency": doc.multi_currency,
+						"accounting_journal": doc.accounting_journal,
 					})
 					update_jv_details(frm.doc, doc.accounts);
 				});
