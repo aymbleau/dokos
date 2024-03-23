@@ -17,6 +17,15 @@ frappe.ui.form.on("Journal Entry Template", {
 			});
 		}
 	},
+	setup: function(frm) {
+		frm.set_query("accounting_journal", function(){
+			return {
+				filters: {
+					"company": frm.doc.company
+				}
+			}
+		});
+	},
 	refresh: function(frm) {
 		frappe.model.set_default_values(frm.doc);
 

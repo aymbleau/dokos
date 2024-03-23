@@ -10,6 +10,7 @@
   "section_break_1",
   "template_title",
   "voucher_type",
+  "accounting_journal",
   "naming_series",
   "column_break_3",
   "company",
@@ -83,13 +84,20 @@
    "fieldname": "multi_currency",
    "fieldtype": "Check",
    "label": "Multi Currency"
+  },
+  {
+   "fieldname": "accounting_journal",
+   "fieldtype": "Link",
+   "label": "Accounting Journal",
+   "options": "Accounting Journal"
   }
  ],
  "links": [],
- "modified": "2020-05-01 18:32:01.420488",
+ "modified": "2024-03-23 14:18:06.010774",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Journal Entry Template",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -129,6 +137,7 @@
  "search_fields": "voucher_type, company",
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "title_field": "template_title",
  "track_changes": 1
 }
