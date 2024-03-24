@@ -967,11 +967,16 @@ erpnext.stock.StockEntry = class StockEntry extends erpnext.stock.StockControlle
 	}
 
 	set_fields_onload_for_line_item() {
-		if (this.frm.is_new() && this.frm.doc?.items
-			&& cint(frappe.user_defaults?.use_serial_batch_fields) === 1) {
-			this.frm.doc.items.forEach(item => {
-				frappe.model.set_value(item.doctype, item.name, "use_serial_batch_fields", 1);
-			})
+		if (
+			this.frm.is_new() &&
+			this.frm.doc?.items &&
+			cint(frappe.user_defaults?.use_serial_batch_fields) === 1
+		) {
+			this.frm.doc.items.forEach((item) => {
+				if (!item.serial_and_batch_bundle) {
+					frappe.model.set_value(item.doctype, item.name, "use_serial_batch_fields", 1);
+				}
+			});
 		}
 	}
 
