@@ -1654,7 +1654,13 @@
  "idx": 204,
  "is_sealed": 1,
  "is_submittable": 1,
- "links": [],
+ "links": [
+    {
+     "group": "Payment Request",
+     "link_doctype": "Payment Request",
+     "link_fieldname": "reference_name"
+    }
+ ],
  "modified": "2024-03-22 16:15:09.099187",
  "modified_by": "Administrator",
  "module": "Accounts",
