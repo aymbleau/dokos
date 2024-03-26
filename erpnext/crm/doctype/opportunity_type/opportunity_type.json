@@ -19,11 +19,11 @@
   }
  ],
  "links": [],
- "modified": "2022-08-03 15:51:06.740538",
+ "modified": "2024-03-13 09:09:24.754423",
  "modified_by": "Administrator",
  "module": "CRM",
  "name": "Opportunity Type",
- "name_case": "Title Case",
+ "naming_rule": "Set by user",
  "owner": "Administrator",
  "permissions": [
   {
@@ -64,5 +64,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1
+ "track_changes": 1,
+ "translated_doctype": 1
 }
