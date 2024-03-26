@@ -20,7 +20,8 @@ erpnext.accounts.dimensions = {
 				me.accounting_dimensions = me.accounting_dimensions.filter(x=>{return x.document_type != "Project"});
 				me.default_dimensions = r.message[1];
 				me.setup_filters(frm, doctype);
-			}
+				me.update_dimension(frm, doctype);
+			},
 		});
 	},
 
