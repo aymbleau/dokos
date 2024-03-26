@@ -598,7 +598,9 @@ def cancel_registration(event):
 	if not event.allow_cancellations:
 		raise frappe.exceptions.ValidationError()
 
-	docname = frappe.get_value("Event Registration", dict(user=user, event=event, docstatus=1))
+	docname = frappe.db.get_value(
+		"Event Registration", dict(user=user, event=event.name, docstatus=1)
+	)
 	if docname:
 		doc = frappe.get_doc("Event Registration", docname)
 		doc.flags.ignore_permissions = True
