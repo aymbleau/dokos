@@ -14,8 +14,8 @@ from frappe.utils.user import is_website_user
 
 from erpnext import get_default_company
 from erpnext.controllers.queries import get_filters_cond
-from erpnext.setup.doctype.holiday_list.holiday_list import is_holiday
 from erpnext.controllers.website_list_for_contact import get_customers_suppliers
+from erpnext.setup.doctype.holiday_list.holiday_list import is_holiday
 
 
 class Project(Document):
@@ -145,7 +145,7 @@ class Project(Document):
 				is_group=task_details.is_group,
 				color=task_details.color,
 				template_task=task_details.name,
-				duration=task_details.duration,
+				priority=task_details.priority,
 			)
 		).insert()
 
