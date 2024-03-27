@@ -535,7 +535,14 @@ frappe.ui.form.on("Sales Order Item", {
 		if(!frm.doc.delivery_date) {
 			erpnext.utils.copy_value_in_all_rows(frm.doc, cdt, cdn, "items", "delivery_date");
 		}
-	}
+	},
+	items_add: function(frm, cdt, cdn) {
+		// @dokos
+		const row = frappe.get_doc(cdt, cdn);
+		if(frm.doc.delivery_date && !row.delivery_date) {
+			frappe.model.set_value(row.doctype, row.name, "delivery_date", frm.doc.delivery_date);
+		}
+	},
 });
 
 erpnext.selling.SalesOrderController = class SalesOrderController extends erpnext.selling.SellingController {
