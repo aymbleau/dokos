@@ -527,4 +527,4 @@ def update_subscription_state(doc, method=None):
 			and doc.from_date == subscription.current_invoice_start
 			and doc.to_date == subscription.current_invoice_end
 		):
-			subscription.set_state("invoice", doc.name)
+			subscription.set_state("sales_invoice", doc.name)
