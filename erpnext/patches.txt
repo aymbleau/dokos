@@ -381,6 +381,7 @@ execute:frappe.delete_doc_if_exists("DocType", "Subscription Event")
 erpnext.patches.dokos.v4_0.set_mode_of_payment_in_payment_requests
 erpnext.patches.dokos.v4_0.add_customer_to_payment_request
 erpnext.accounts.doctype.mode_of_payment.patches.migrate_fees_and_cost_center_to_account_table
+erpnext.accounts.doctype.subscription.patches.use_the_correct_state_key_for_sales_invoices
 # @dokos
 
 
@@ -388,3 +389,4 @@ erpnext.accounts.doctype.mode_of_payment.patches.migrate_fees_and_cost_center_to
 erpnext.patches.v14_0.migrate_gl_to_payment_ledger
 erpnext.stock.doctype.delivery_note.patches.drop_unused_return_against_index # 2023-12-20
 erpnext.patches.v14_0.set_maintain_stock_for_bom_item
+erpnext.patches.v15_0.remove_cancelled_asset_capitalization_from_asset
