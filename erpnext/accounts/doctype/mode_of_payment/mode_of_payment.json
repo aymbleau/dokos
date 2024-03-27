@@ -93,7 +93,7 @@
  "icon": "fa fa-credit-card",
  "idx": 1,
  "links": [],
- "modified": "2024-01-17 21:34:55.627796",
+ "modified": "2024-03-27 13:10:05.597711",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Mode of Payment",
@@ -154,8 +154,7 @@
  ],
  "quick_entry": 1,
  "show_name_in_global_search": 1,
- "show_preview_popup": 1,
- "sort_field": "modified",
- "sort_order": "DESC",
+ "sort_field": "creation",
+ "sort_order": "ASC",
  "states": []
 }

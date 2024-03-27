@@ -22,10 +22,10 @@
    "unique": 1
   }
  ],
- "icon": "fa fa-code-branch",
+ "icon": "fa fa-code-fork",
  "idx": 1,
  "links": [],
- "modified": "2022-08-03 15:51:09.073350",
+ "modified": "2024-03-27 13:06:42.370664",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Branch",
@@ -55,7 +55,7 @@
   }
  ],
  "quick_entry": 1,
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": []
 }

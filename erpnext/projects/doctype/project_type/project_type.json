@@ -8,7 +8,6 @@
  "engine": "InnoDB",
  "field_order": [
   "project_type",
-  "is_default",
   "description"
  ],
  "fields": [
@@ -24,16 +23,10 @@
    "fieldname": "description",
    "fieldtype": "Text",
    "label": "Description"
-  },
-  {
-   "default": "0",
-   "fieldname": "is_default",
-   "fieldtype": "Check",
-   "label": "Is Default"
   }
  ],
  "links": [],
- "modified": "2021-10-27 16:31:10.707267",
+ "modified": "2024-03-27 13:10:21.571554",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project Type",
@@ -74,7 +67,8 @@
   }
  ],
  "quick_entry": 1,
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }

@@ -50,34 +50,34 @@
    "in_list_view": 1,
    "label": "Amount",
    "reqd": 1
-},
-{
- "default": "0",
- "fetch_from": "pos_invoice.is_return",
- "fieldname": "is_return",
- "fieldtype": "Check",
- "label": "Is Return",
- "read_only": 1
-},
-{
- "fetch_from": "pos_invoice.return_against",
- "fieldname": "return_against",
- "fieldtype": "Link",
- "label": "Return Against",
- "options": "POS Invoice",
- "read_only": 1
+  },
+  {
+   "default": "0",
+   "fetch_from": "pos_invoice.is_return",
+   "fieldname": "is_return",
+   "fieldtype": "Check",
+   "label": "Is Return",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "pos_invoice.return_against",
+   "fieldname": "return_against",
+   "fieldtype": "Link",
+   "label": "Return Against",
+   "options": "POS Invoice",
+   "read_only": 1
   }
  ],
  "istable": 1,
  "links": [],
- "modified": "2022-03-24 13:32:02.366257",
+ "modified": "2024-03-27 13:10:15.790122",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "POS Invoice Reference",
  "owner": "Administrator",
  "permissions": [],
  "quick_entry": 1,
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
  "track_changes": 1
