@@ -258,6 +258,8 @@ class Subscription(Document):
 	def get_billing_contact(self):
 		if self.customer and not self.contact_person:
 			self.contact_person = get_default_contact("Customer", self.customer)
+			if self.contact_person:
+				self.contact_email = frappe.db.get_value("Contact", self.contact_person, "email_id")
 
 	def get_customer_details(self, ignore_permissions=False):
 		from erpnext.accounts.party import _get_party_details
