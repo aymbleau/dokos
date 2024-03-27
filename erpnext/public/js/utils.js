@@ -399,18 +399,24 @@ $.extend(erpnext.utils, {
 								"qty": Math.abs(r.total_qty)
 							}
 
-							if (!warehouse_field) {
-								warehouse_field = "warehouse";
-							}
+			new erpnext.SerialBatchPackageSelector(frm, item_row, (r) => {
+				if (r) {
+					let update_values = {
+						serial_and_batch_bundle: r.name,
+						qty: Math.abs(r.total_qty),
+					};
 
-							if (r.warehouse) {
-								update_values[warehouse_field] = r.warehouse;
-							}
+					if (!warehouse_field) {
+						warehouse_field = "warehouse";
+					}
 
-							frappe.model.set_value(item_row.doctype, item_row.name, update_values);
-						}
-					});
-				});
+					if (r.warehouse) {
+						update_values[warehouse_field] = r.warehouse;
+					}
+
+					frappe.model.set_value(item_row.doctype, item_row.name, update_values);
+				}
+			});
 		});
 	},
 
