@@ -1487,7 +1487,7 @@ def get_supplier_cost(out):
 			price_list_args, price_list_args.get("item_code"), with_additional_costs=True
 		)
 
-	if supplier_unit_cost_price:
+	if isinstance(supplier_unit_cost_price, list | tuple):
 		out.update(
 			{
 				"supplier_unit_cost_price": supplier_unit_cost_price[0],
