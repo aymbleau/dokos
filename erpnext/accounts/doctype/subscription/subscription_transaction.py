@@ -12,7 +12,10 @@ from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 from erpnext.accounts.doctype.subscription.subscription_plans_manager import (
 	SubscriptionPlansManager,
 )
-from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
+from erpnext.accounts.doctype.subscription.subscription_state_manager import (
+	SubscriptionPeriod,
+	SubscriptionStateManager,
+)
 from erpnext.controllers.accounts_controller import add_taxes_from_tax_template
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import (
 	get_terms_and_conditions,
@@ -223,7 +226,7 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 			invoice.run_method("validate")
 			return invoice.grand_total
 		except erpnext.exceptions.PartyDisabled:
-			if not self.is_cancelled():
+			if not SubscriptionStateManager(self.subscription).is_cancelled():
 				self.subscription.reload()
 				self.subscription.cancel_subscription()
 		except Exception:
