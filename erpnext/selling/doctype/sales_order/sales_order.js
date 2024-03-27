@@ -184,6 +184,15 @@ frappe.ui.form.on("Sales Order", {
 			if(!d.delivery_date) d.delivery_date = frm.doc.delivery_date;
 		});
 		refresh_field("items");
+
+		if (frm.doc.items?.length) {
+			// @dokos
+			frappe.confirm(__("Update delivery date for all items?"), () => {
+				for (const d of (frm.doc.items || [])) {
+					frappe.model.set_value(d.doctype, d.name, "delivery_date", frm.doc.delivery_date);
+				}
+			}, null, { title: __("Delivery Date") });
+		}
 	},
 
 	create_stock_reservation_entries(frm) {
