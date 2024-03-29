@@ -51,7 +51,7 @@
    "dt": "Event",
    "fieldname": "allow_multiple_registrations",
    "fieldtype": "Check",
-   "hidden": 1,
+   "hidden": 0,
    "insert_after": "allow_registrations",
    "is_system_generated": 1,
    "label": "Allow users to register multiple times",
