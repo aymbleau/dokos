@@ -59,20 +59,40 @@ class CannotDeletePaidRegistration(frappe.ValidationError):
 
 
 class EventRegistration(Document):
-	name: str
-	event: str | None
-	contact: str | None
-	amount: float
-	payment_status: str
-	email: str | None
-	first_name: str | None
-	last_name: str | None
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		amended_from: DF.Link | None
+		amount: DF.Currency
+		company: DF.Link | None
+		contact: DF.Link | None
+		customer: DF.Link | None
+		email: DF.Data
+		event: DF.Link
+		first_name: DF.Data
+		last_name: DF.Data
+		mobile_number: DF.Data | None
+		payment_gateway: DF.Link | None
+		payment_status: DF.Literal[
+			"", "Unpaid", "Pending", "Paid", "Refunded", "To refund", "Failed", "Cancelled"
+		]
+		qty: DF.Int
+		user: DF.Link | None
+	# end: auto-generated types
 
 	@cached_property
 	def event_doc(self):
 		return frappe.get_doc("Event", self.event)
 
 	def validate(self):
+		if self.qty < 1:
+			self.qty = 1
+
 		self.validate_duplicates()
 		self.validate_available_capacity_of_event()
 
@@ -190,7 +210,7 @@ class EventRegistration(Document):
 		event.remove_participant(self.contact)
 		event.save(ignore_permissions=True)
 
-	def on_payment_authorized(self, status: str, reference_no: str = None):
+	def on_payment_authorized(self, status: str, reference_no: str | None = None):
 		# Draft, Initiated, Pending, Paid, Failed, Cancelled, Completed
 		new_status = status
 		curr_status = self.payment_status or "Unpaid"  # Probably created from the desk
@@ -326,17 +346,20 @@ class EventRegistration(Document):
 			company = _get_shopping_cart_settings().company
 
 		currency = frappe.get_cached_value("Company", company, "default_currency")
+		rate = self.get_payment_amount()
 		return frappe._dict(
 			company=company,
 			currency=currency,
-			rate=self.get_payment_amount(),
+			rate=rate,
 			customer=self.get_or_make_customer(),
 			item_code=self.get_item_code(),
+			qty=self.qty,
+			amount=self.qty * rate,
 		)
 
 	def _set_fields_in_invoice(self, si: Document):
 		details = self.get_invoicing_details()
-		if details.rate <= 0:
+		if details.amount <= 0:
 			frappe.throw(_("Registration amount is zero but an invoice was requested."))
 		si.update(
 			{
@@ -350,7 +373,7 @@ class EventRegistration(Document):
 			"items",
 			{
 				"item_code": details.item_code,
-				"qty": 1,
+				"qty": details.qty,
 				"rate": details.rate,
 				"event_registration": self.name,
 			},
@@ -388,7 +411,7 @@ class EventRegistration(Document):
 
 		# Invoicing and Payment data
 		details = self.get_invoicing_details()
-		base_amount = details.rate
+		base_amount = details.amount
 		fee_amount = 0.0
 		# exchange_rate = 1.0  # TODO
 
@@ -486,7 +509,8 @@ class EventRegistration(Document):
 		query = (
 			frappe.qb.from_(SII)
 			# Select the name(s) of the Sales Invoice(s)
-			.select(SII.parent).distinct()
+			.select(SII.parent)
+			.distinct()
 			# Use the row's creation time as a proxy for the invoice's creation time
 			.orderby(SII.creation)
 			# Is linked to this Event Registration
@@ -536,15 +560,28 @@ def mark_as_refunded(name: str):
 
 
 @frappe.whitelist()
-def get_user_info():
+def get_user_info(event: str = ""):
 	user = frappe.session.user
 
 	if user == "Guest":
 		return {}
 
-	return frappe.db.get_value(
+	values: dict = frappe.db.get_value(
 		"User", user, ["first_name", "last_name", "email", "mobile_no"], as_dict=True
-	)
+	)  # type: ignore
+
+	if event:
+		values["allow_multiple_registrations"] = frappe.db.get_value(
+			"Event",
+			{
+				"name": event,
+				"allow_registrations": True,
+			},
+			"allow_multiple_registrations",
+		)
+		values["qty"] = 1
+
+	return values
 
 
 @frappe.whitelist(allow_guest=True)
@@ -598,9 +635,7 @@ def cancel_registration(event):
 	if not event.allow_cancellations:
 		raise frappe.exceptions.ValidationError()
 
-	docname = frappe.db.get_value(
-		"Event Registration", dict(user=user, event=event.name, docstatus=1)
-	)
+	docname = frappe.db.get_value("Event Registration", dict(user=user, event=event.name, docstatus=1))
 	if docname:
 		doc = frappe.get_doc("Event Registration", docname)
 		doc.flags.ignore_permissions = True

@@ -77,9 +77,7 @@ class DokosEvent(Event):
 
 		context.allow_cancellations = self.allow_cancellations
 		context.accept_payment = False
-		context.event_capacity_info = get_capacity_info(self) or {
-			"error": "could not compute capacity info"
-		}
+		context.event_capacity_info = get_capacity_info(self) or {"error": "could not compute capacity info"}
 
 		from frappe.utils import format_datetime, format_duration, formatdate
 
@@ -120,9 +118,13 @@ class DokosEvent(Event):
 
 			fields = []
 			for field in frappe.get_meta("Event Registration").fields:
-				if not (field.fieldname == "amended_from" or field.permlevel > 0):
-					field.label = _(field.label)
-					fields.append(field)
+				if field.permlevel > 0 or field.fieldname == "amended_from":
+					continue
+				if field.fieldname == "qty" and not self.allow_multiple_registrations:
+					continue
+
+				field.label = _(field.label)
+				fields.append(field)
 
 			context.registration_form = frappe.as_json(fields)
 
@@ -164,12 +166,13 @@ def get_capacity_info(event: DokosEvent | str) -> CapacityInfo | None:
 
 	ER = frappe.qb.DocType("Event Registration")
 	query = (
-		frappe.qb.select(fn.Count(ER.star))
+		frappe.qb.select(fn.Sum(ER.qty))
 		.from_(ER)
 		.where(ER.event == event_info["name"])
 		.where(ER.docstatus == 1)
 	)
-	count = int(query.run()[0][0])
+	count = query.run()[0][0]
+	count = int(count) if count else 0
 	infinity = "Infinity"
 
 	if max_number_of_registrations == 0:  # no limit
