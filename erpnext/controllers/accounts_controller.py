@@ -6,6 +6,7 @@ import json
 import frappe
 from frappe import _, bold, qb, throw
 from frappe.model.workflow import get_workflow_name, is_transition_condition_satisfied
+from frappe.query_builder import Criterion
 from frappe.query_builder.custom import ConstantColumn
 from frappe.query_builder.functions import Abs, Sum
 from frappe.utils import (
@@ -2842,20 +2843,19 @@ def get_advance_journal_entries(
 	else:
 		q = q.where(journal_acc.debit_in_account_currency > 0)
 
-	order_list_query = (journal_acc.reference_type == order_doctype) & (
-		(journal_acc.reference_name).isin(order_list)
-	)
-	if include_unallocated:
-		include_unallocated_query = (journal_acc.reference_name.isnull()) | (
-			journal_acc.reference_name == ""
-		)
-		if order_list:
-			q = q.where(include_unallocated_query | order_list_query)
-		else:
-			q = q.where(include_unallocated_query)
+	reference_or_condition = []
 
-	elif order_list:
-		q = q.where(order_list_query)
+	if include_unallocated:
+		reference_or_condition.append(journal_acc.reference_name.isnull())
+		reference_or_condition.append(journal_acc.reference_name == "")
+
+	if order_list:
+		reference_or_condition.append(
+			(journal_acc.reference_type == order_doctype) & ((journal_acc.reference_name).isin(order_list))
+		)
+
+	if reference_or_condition:
+		q = q.where(Criterion.any(reference_or_condition))
 
 	q = q.orderby(journal_entry.posting_date)
 
