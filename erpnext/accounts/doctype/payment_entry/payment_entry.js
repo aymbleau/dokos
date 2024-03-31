@@ -403,12 +403,9 @@ frappe.ui.form.on('Payment Entry', {
 							() => frm.events.set_dynamic_labels(frm),
 							() => {
 								frm.set_party_account_based_on_party = false;
-								// @dokos
-								if (r.message.mode_of_payment) {
-									frm.set_value("mode_of_payment", r.message.mode_of_payment);
+								if (r.message.party_bank_account) {
+									frm.set_value("party_bank_account", r.message.party_bank_account);
 								}
-								// @dokos
-
 								if (r.message.bank_account) {
 									frm.set_value("bank_account", r.message.bank_account);
 								}
