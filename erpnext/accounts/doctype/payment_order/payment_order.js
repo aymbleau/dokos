@@ -91,7 +91,8 @@ frappe.ui.form.on('Payment Order', {
 			target: frm,
 			date_field: "posting_date",
 			setters: {
-				party: frm.doc.supplier || ""
+				party_type: "Supplier",
+				party: frm.doc.supplier || "",
 			},
 			get_query_filters: {
 				bank: frm.doc.bank,
@@ -111,8 +112,8 @@ frappe.ui.form.on('Payment Order', {
 			source_doctype: "Payment Request",
 			target: frm,
 			setters: {
-				supplier: frm.doc.supplier || "",
-				grand_total: frm.doc.amount || 0.0
+				party_type: "Supplier",
+				party: frm.doc.supplier || "",
 			},
 			get_query_filters: {
 				bank: frm.doc.bank,
