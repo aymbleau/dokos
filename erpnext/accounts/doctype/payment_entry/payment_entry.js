@@ -406,6 +406,13 @@ frappe.ui.form.on('Payment Entry', {
 								if (r.message.party_bank_account) {
 									frm.set_value("party_bank_account", r.message.party_bank_account);
 								}
+
+								// @dokos
+								if (r.message.mode_of_payment) {
+									frm.set_value("mode_of_payment", r.message.mode_of_payment);
+								}
+								// @dokos
+
 								if (r.message.bank_account) {
 									frm.set_value("bank_account", r.message.bank_account);
 								}
