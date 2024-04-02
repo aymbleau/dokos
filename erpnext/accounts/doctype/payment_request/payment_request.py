@@ -161,14 +161,11 @@ class PaymentRequest(Document):
 			# set advance payment status
 			ref_doc.set_advance_payment_status()
 
-	def on_submit(self):
-		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
-
+	def before_submit(self):
 		if self.payment_request_type == "Outward":
-			self.db_set("status", "Initiated")
+			self.status = "Initiated"
 		elif self.payment_request_type == "Inward":
-			self.db_set("status", "Requested")
-			send_mail = True
+			self.status = "Requested"
 
 		if self.payment_request_type == "Inward":
 			send_mail = self.payment_gateway_validation()
@@ -341,11 +338,16 @@ class PaymentRequest(Document):
 		if self.payment_channel != "Phone":
 			self.payment_url = self.get_payment_request_base_url()
 
-		if self.payment_url:
-			self.db_set("payment_url", self.payment_url)
-
-	def get_payment_request_base_url(self):
-		return get_url(f"/payments?link={self.payment_key}")
+	def get_payment_url(self):
+		if self.reference_doctype != "Fees":
+			data = frappe.db.get_value(
+				self.reference_doctype, self.reference_name, ["company", "customer_name"], as_dict=1
+			)
+		else:
+			data = frappe.db.get_value(
+				self.reference_doctype, self.reference_name, ["student_name"], as_dict=1
+			)
+			data.update({"company": frappe.defaults.get_defaults().company})
 
 	def get_payment_url(self, payment_gateway):
 		self.set_gateway_account()
@@ -567,9 +569,23 @@ class PaymentRequest(Document):
 					file_name=self.reference_name,
 					print_format=self.print_format,
 				)
-			]
-			if self.print_format
-			else [],
+			],
+		}
+		enqueue(
+			method=frappe.sendmail,
+			queue="short",
+			timeout=300,
+			is_async=True,
+			enqueue_after_commit=True,
+			**email_args,
+		)
+
+	def get_message(self):
+		"""return message with payment gateway link"""
+
+		context = {
+			"doc": frappe.get_doc(self.reference_doctype, self.reference_name),
+			"payment_url": self.payment_url,
 		}
 
 		enqueue(method=frappe.sendmail, queue="short", timeout=300, is_async=True, **email_args)
