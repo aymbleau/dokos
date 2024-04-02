@@ -238,13 +238,12 @@ class PaymentRequest(Document):
 			ref_doc.set_total_advance_paid()
 
 	def make_invoice(self):
-		if self.reference_doctype == "Sales Order":
-			from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
+		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 
-			si = make_sales_invoice(self.reference_name, ignore_permissions=True)
-			si.allocate_advances_automatically = True
-			si.insert(ignore_permissions=True)
-			si.submit()
+		si = make_sales_invoice(self.reference_name, ignore_permissions=True)
+		si.allocate_advances_automatically = True
+		si = si.insert(ignore_permissions=True)
+		si.submit()
 
 	@frappe.whitelist()
 	def check_if_immediate_payment_is_autorized(self):
@@ -390,15 +389,10 @@ class PaymentRequest(Document):
 		):
 			return frappe.get_doc("Payment Entry", existing_pe)
 
-		frappe.flags.mute_messages = True
-		if reference_no:
-			self.register_customer(reference_no)
-
-		payment_entry = self.create_payment_entry(reference_no=reference_no)
-		self.make_invoice()
-		frappe.flags.mute_messages = False
-
-		self.db_set("status", "Paid", commit=True)
+		else:
+			payment_entry = self.create_payment_entry()
+			if self.make_sales_invoice:
+				self.make_invoice()
 
 		return payment_entry
 
@@ -611,12 +605,10 @@ class PaymentRequest(Document):
 		except Exception:
 			comm.log_error(_("Payment request communication creation error"))
 
-	def get_payment_success_url(self):
-		return self.payment_success_url
-
-	def on_payment_authorized(self, status=None, reference_no=None):
-		if not status:
-			return
+	def create_subscription(self, payment_provider, gateway_controller, data):
+		if payment_provider == "stripe":
+			with payment_app_import_guard():
+				from payments.payment_gateways.stripe_integration import create_stripe_subscription
 
 		PAID_STATUSES = ("Authorized", "Completed", "Paid")
 		curr_status, next_status = self.status, status
@@ -759,6 +751,10 @@ def make_payment_request(*args, **kwargs):
 				"party_type": args.get("party_type") or "Customer",
 				"party": args.get("party") or ref_doc.get("customer"),
 				"bank_account": bank_account,
+				"make_sales_invoice": args.order_type == "Shopping Cart",
+				"mute_email": args.mute_email
+				or args.order_type == "Shopping Cart"
+				or gateway_account.get("payment_channel", "Email") != "Email",
 			}
 		)
 
@@ -856,34 +852,11 @@ def get_existing_payment_request_amount(ref_dt, ref_dn):
 
 
 def get_gateway_details(args):  # nosemgrep
-	"""return gateway and payment account of default payment gateway"""
-	filters = {}
-	if args.get("currency"):
-		filters.update({"currency": args.get("currency")})
-
-	if gateway_account := args.get("payment_gateway_account"):
-		return get_payment_gateway_account(gateway_account)
-
-	if args.get("payment_gateway"):
-		filters.update({"payment_gateway": args.get("payment_gateway")})
-		return get_payment_gateway_account(filters)
-
-	if args.get("mode_of_payment") and (
-		payment_gateway := frappe.db.get_value(
-			"Mode of Payment", args.get("mode_of_payment"), "payment_gateway"
-		)
-	):
-		filters.update({"payment_gateway": payment_gateway})
-		return get_payment_gateway_account(filters)
-
-	if args.order_type == "Shopping Cart":
-		payment_gateway_account = _get_shopping_cart_settings().payment_gateway_account
-		return get_payment_gateway_account(payment_gateway_account)
-
-	filters.update({"is_default": 1})
-	gateway_account = get_payment_gateway_account(filters)
-
-	return gateway_account
+	"""
+	Return gateway and payment account of default payment gateway
+	"""
+	gateway_account = args.get("payment_gateway_account", {"is_default": 1})
+	return get_payment_gateway_account(gateway_account)
 
 
 def get_payment_gateway_account(args):
