@@ -370,26 +370,25 @@ class FranceTaxDeclarationPreparation(Document):
 			t.name: t.tax_rate for t in self.get_creditors_accounts() if t.account_number.startswith("4458")
 		}
 
-	@staticmethod
-	def get_vat_accounts():
+	def get_vat_accounts(self):
 		return frappe.get_all(
 			"Account",
-			filters={"account_type": "Tax", "disabled": 0},
+			filters={"account_type": "Tax", "disabled": 0, "company": self.company},
 			fields=["name", "account_number", "tax_rate"],
 		)
 
-	@staticmethod
-	def get_creditors_accounts():
+	def get_creditors_accounts(self):
 		return frappe.get_all(
 			"Account",
-			filters={"account_type": "Payable", "disabled": 0},
+			filters={"account_type": "Payable", "disabled": 0, "company": self.company},
 			fields=["name", "account_number", "tax_rate"],
 		)
 
-	@staticmethod
-	def get_accounts(account_type):
+	def get_accounts(self, account_type):
 		return frappe.get_all(
-			"Account", filters={"account_type": account_type, "disabled": 0}, pluck="name"
+			"Account",
+			filters={"account_type": account_type, "disabled": 0, "company": self.company},
+			pluck="name",
 		)
 
 	@frappe.whitelist()
