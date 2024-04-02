@@ -88,13 +88,13 @@ class SubscriptionPeriod:
 			and self.subscription.get_doc_before_save().current_invoice_start
 			!= self.subscription.current_invoice_start
 		):
-			return min(self.get_next_period_end(), self.subscription.cancellation_date)
+			return min(self.get_next_period_end(), self.subscription.cancellation_date) if self.subscription.cancellation_date else self.get_next_period_end()
 		elif getdate(self.subscription.current_invoice_end) < getdate(
 			self.subscription.current_invoice_start
 		):
-			return min(self.get_next_period_end(), self.subscription.cancellation_date)
+			return min(self.get_next_period_end(), self.subscription.cancellation_date) if self.subscription.cancellation_date else self.get_next_period_end()
 		else:
-			return min(self.subscription.current_invoice_end, self.subscription.cancellation_date)
+			return min(self.subscription.current_invoice_end, self.subscription.cancellation_date) if self.subscription.cancellation_date else self.subscription.current_invoice_end
 
 	def get_next_period_start(self):
 		if not self.subscription.current_invoice_start:
