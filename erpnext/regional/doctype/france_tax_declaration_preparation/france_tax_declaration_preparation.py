@@ -12,6 +12,37 @@ from erpnext.accounts.utils import get_balance_on
 
 
 class FranceTaxDeclarationPreparation(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.regional.doctype.france_tax_declaration_preparation_details.france_tax_declaration_preparation_details import (
+			FranceTaxDeclarationPreparationDetails,
+		)
+
+		amended_from: DF.Link | None
+		collected_details: DF.TextEditor | None
+		collected_tax_adjustments: DF.Table[FranceTaxDeclarationPreparationDetails]
+		collected_tax_amount: DF.Currency
+		collected_tax_details: DF.JSON | None
+		collected_taxable_amount: DF.Currency
+		collected_vat: DF.Table[FranceTaxDeclarationPreparationDetails]
+		company: DF.Link
+		date: DF.Date
+		deductible_details: DF.TextEditor | None
+		deductible_tax_adjustments: DF.Table[FranceTaxDeclarationPreparationDetails]
+		deductible_tax_amount: DF.Currency
+		deductible_tax_details: DF.JSON | None
+		deductible_taxable_amount: DF.Currency
+		deductible_vat: DF.Table[FranceTaxDeclarationPreparationDetails]
+		naming_series: DF.Literal["TVA-.YYYY.-.MM.-"]
+		title: DF.Data
+	# end: auto-generated types
+
 	def before_insert(self):
 		self.get_deductible_vat()
 		self.get_collected_vat()
