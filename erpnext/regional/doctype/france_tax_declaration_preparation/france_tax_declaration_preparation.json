@@ -135,7 +135,7 @@
   },
   {
    "fieldname": "deductible_details",
-   "fieldtype": "Small Text",
+   "fieldtype": "Text Editor",
    "label": "Details",
    "read_only": 1
   },
@@ -201,7 +201,7 @@
   },
   {
    "fieldname": "collected_details",
-   "fieldtype": "Small Text",
+   "fieldtype": "Text Editor",
    "label": "Details",
    "read_only": 1
   },
@@ -233,7 +233,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-03-09 10:34:26.598653",
+ "modified": "2024-04-02 12:21:17.111671",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Declaration Preparation",

@@ -145,6 +145,13 @@
 .frappe-control[data-fieldname="source_address_display"] .ql-editor,
 .frappe-control[data-fieldname="target_address_display"] .ql-editor,
 .frappe-control[data-fieldname="billing_address_display"] .ql-editor,
-.frappe-control[data-fieldname="company_address_display"] .ql-editor {
+.frappe-control[data-fieldname="company_address_display"] .ql-editor,
+.frappe-control[data-fieldname="deductible_details"] .ql-editor,
+.frappe-control[data-fieldname="collected_details"] .ql-editor {
 	white-space: normal;
+}
+
+.frappe-control[data-fieldname="deductible_details"] .like-disabled-input,
+.frappe-control[data-fieldname="collected_details"] .like-disabled-input {
+	background-color: transparent;
 }
