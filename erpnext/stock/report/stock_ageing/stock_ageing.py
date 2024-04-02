@@ -308,24 +308,22 @@ class FIFOSlots:
 
 			serial_nos = get_serial_nos(d.serial_no) if d.serial_no else []
 
-				if d.voucher_type == "Stock Reconciliation":
-					# get difference in qty shift as actual qty
-					prev_balance_qty = self.item_details[key].get("qty_after_transaction", 0)
-					d.actual_qty = flt(d.qty_after_transaction) - flt(prev_balance_qty)
+			if d.voucher_type == "Stock Reconciliation":
+				# get difference in qty shift as actual qty
+				prev_balance_qty = self.item_details[key].get("qty_after_transaction", 0)
+				d.actual_qty = flt(d.qty_after_transaction) - flt(prev_balance_qty)
 
-				serial_nos = get_serial_nos(d.serial_no) if d.serial_no else []
-				if d.serial_and_batch_bundle and d.has_serial_no:
-					if bundle_wise_serial_nos:
-						serial_nos = bundle_wise_serial_nos.get(d.serial_and_batch_bundle) or []
-					else:
-						serial_nos = get_serial_nos_from_bundle(d.serial_and_batch_bundle) or []
-
-				if d.actual_qty > 0:
-					self.__compute_incoming_stock(d, fifo_queue, transferred_item_key, serial_nos)
+			serial_nos = get_serial_nos(d.serial_no) if d.serial_no else []
+			if d.serial_and_batch_bundle and d.has_serial_no:
+				if bundle_wise_serial_nos:
+					serial_nos = bundle_wise_serial_nos.get(d.serial_and_batch_bundle) or []
 				else:
-					self.__compute_outgoing_stock(d, fifo_queue, transferred_item_key, serial_nos)
+					serial_nos = get_serial_nos_from_bundle(d.serial_and_batch_bundle) or []
 
-				self.__update_balances(d, key)
+			if d.actual_qty > 0:
+				self.__compute_incoming_stock(d, fifo_queue, transferred_item_key, serial_nos)
+			else:
+				self.__compute_outgoing_stock(d, fifo_queue, transferred_item_key, serial_nos)
 
 			self.__update_balances(d, key)
 
