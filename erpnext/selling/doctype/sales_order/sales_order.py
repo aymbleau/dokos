@@ -1294,6 +1294,7 @@ def make_subscription(source_name, target_doc=None, ignore_permissions=False) ->
 	def postprocess(source, target_doc):
 		plans_linked_to_recurrence = []
 		for plan in target_doc.plans:
+			plan.price_determination = "Fixed rate"
 			if frappe.db.exists(
 				"Item Recurrence Periods",
 				dict(parent=plan.item, parenttype="Item", recurrence_period=target_doc.recurrence_period),
@@ -1316,7 +1317,12 @@ def make_subscription(source_name, target_doc=None, ignore_permissions=False) ->
 			},
 			"Sales Order Item": {
 				"doctype": "Subscription Plan Detail",
-				"field_map": [["item_code", "item"], ["parent", "sales_order"], ["name", "sales_order_item"]],
+				"field_map": [
+					["item_code", "item"],
+					["parent", "sales_order"],
+					["name", "sales_order_item"],
+					["rate", "fixed_rate"],
+				],
 				"postprocess": update_item,
 				"condition": lambda doc: doc.item_code and doc.is_recurring_item,
 			},
