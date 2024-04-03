@@ -81,8 +81,6 @@ class SubscriptionPeriod:
 	def get_current_invoice_end(self):
 		if SubscriptionStateManager(self.subscription).is_trial():
 			return None
-		elif self.subscription.cancellation_date:
-			return self.subscription.cancellation_date
 		elif self.subscription.is_new():
 			return self.get_next_period_end()
 		elif (
@@ -90,13 +88,13 @@ class SubscriptionPeriod:
 			and self.subscription.get_doc_before_save().current_invoice_start
 			!= self.subscription.current_invoice_start
 		):
-			return self.get_next_period_end()
+			return min(self.get_next_period_end(), self.subscription.cancellation_date) if self.subscription.cancellation_date else self.get_next_period_end()
 		elif getdate(self.subscription.current_invoice_end) < getdate(
 			self.subscription.current_invoice_start
 		):
-			return self.get_next_period_end()
+			return min(self.get_next_period_end(), self.subscription.cancellation_date) if self.subscription.cancellation_date else self.get_next_period_end()
 		else:
-			return self.subscription.current_invoice_end
+			return min(self.subscription.current_invoice_end, self.subscription.cancellation_date) if self.subscription.cancellation_date else self.subscription.current_invoice_end
 
 	def get_next_period_start(self):
 		if not self.subscription.current_invoice_start:
