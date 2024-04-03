@@ -2032,9 +2032,7 @@ class AccountsController(TransactionBase):
 			elif "Paid" in stati:
 				new_status = "Fully Paid"
 
-		if (self.advance_payment_status and not new_status) or (
-			new_status == self.advance_payment_status
-		):
+		if new_status == self.advance_payment_status:
 			return
 
 		self.db_set("advance_payment_status", new_status, update_modified=False)

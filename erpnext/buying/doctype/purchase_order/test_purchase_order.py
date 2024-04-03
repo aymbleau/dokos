@@ -1060,6 +1060,10 @@ class TestPurchaseOrder(FrappeTestCase):
 			dt=po.doctype, dn=po.name, submit_doc=True, return_doc=True, payment_request_type="Outward"
 		)
 
+		pr = make_payment_request(
+			dt=po.doctype, dn=po.name, submit_doc=True, return_doc=True, payment_request_type="Outward"
+		)
+
 		po.reload()
 		self.assertEqual(frappe.db.get_value(po.doctype, po.name, "advance_payment_status"), "Initiated")
 
