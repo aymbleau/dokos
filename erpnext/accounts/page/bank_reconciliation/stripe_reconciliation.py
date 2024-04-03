@@ -1,8 +1,10 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-import arrow
+import datetime
+
 import frappe
+import pytz
 from frappe.utils import getdate
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
@@ -72,9 +74,12 @@ class StripeReconciliation:
 	def list_stripe_payouts(self):
 		has_more = True
 		starting_after = None
+		day_start = datetime.datetime.combine(getdate(self.date), datetime.datetime.min.time())
+		day_start = int(day_start.replace(tzinfo=pytz.utc).timestamp())  # timestamp of midnight UTC
 		while has_more:
 			result = self.stripe_settings.stripe.Payout.list(
-				arrival_date=arrow.get(getdate(self.date)).timestamp, starting_after=starting_after
+				arrival_date={"gte": day_start},
+				starting_after=starting_after,
 			)
 			if hasattr(result, "data"):
 				self.payouts.extend(result.data)
