@@ -153,6 +153,7 @@ class PurchaseInvoice(BuyingController):
 		outstanding_amount: DF.Currency
 		paid_amount: DF.Currency
 		party_account_currency: DF.Link | None
+		payment_order_status: DF.Data | None
 		payment_schedule: DF.Table[PaymentSchedule]
 		payment_terms_template: DF.Link | None
 		per_received: DF.Percent
@@ -1953,3 +1954,36 @@ def make_purchase_receipt(source_name, target_doc=None):
 	)
 
 	return doc
+
+
+@frappe.whitelist()
+def make_payment_order(source_name, target_doc=None):
+	from frappe.model.mapper import get_mapped_doc
+
+	def set_missing_values(source, target):
+		target.payment_order_type = "Purchase Invoice"
+		bank_account = frappe.db.get_value("Supplier", source.supplier, "default_bank_account")
+		target.append(
+			"references",
+			{
+				"reference_doctype": source.doctype,
+				"reference_name": source.name,
+				"amount": source.outstanding_amount,
+				"supplier": source.supplier,
+				"bank_account": bank_account,
+			},
+		)
+
+	doclist = get_mapped_doc(
+		"Purchase Invoice",
+		source_name,
+		{
+			"Purchase Invoice": {
+				"doctype": "Payment Order",
+			}
+		},
+		target_doc,
+		set_missing_values,
+	)
+
+	return doclist

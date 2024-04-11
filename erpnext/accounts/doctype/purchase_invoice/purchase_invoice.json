@@ -193,6 +193,7 @@
   "is_internal_supplier",
   "represents_company",
   "supplier_group",
+  "payment_order_status",
   "column_break_147",
   "inter_company_invoice_reference",
   "is_old_subcontracting_flow",
@@ -1648,6 +1649,12 @@
    "fieldname": "is_down_payment_invoice",
    "fieldtype": "Check",
    "label": "Is Down Payment Invoice"
+  },
+  {
+   "fieldname": "payment_order_status",
+   "fieldtype": "Data",
+   "label": "Payment Order Status",
+   "read_only": 1
   }
  ],
  "icon": "uil uil-file-alt",
@@ -1655,13 +1662,13 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [
-    {
-     "group": "Payment Request",
-     "link_doctype": "Payment Request",
-     "link_fieldname": "reference_name"
-    }
+  {
+   "group": "Payment Request",
+   "link_doctype": "Payment Request",
+   "link_fieldname": "reference_name"
+  }
  ],
- "modified": "2024-03-22 16:15:09.099187",
+ "modified": "2024-04-11 16:50:59.350520",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
