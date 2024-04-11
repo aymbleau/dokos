@@ -107,6 +107,21 @@ class BankAccount(Document):
 		if to_check % 97 != 1:
 			frappe.throw(_("IBAN is not valid"))
 
+	def get_iban_details(self):
+		if not self.iban:
+			return
+
+		try:
+			iban = IBAN(self.iban)
+			if iban.bic:
+				self.swift_number = iban.bic
+			if iban.bank_code:
+				self.branch_code = iban.bank_code
+			if iban.account_code:
+				self.bank_account_no = iban.account_code
+		except Exception:
+			pass
+
 	def update_default_bank_account(self):
 		if self.is_default and not self.disabled:
 			frappe.db.set_value(
