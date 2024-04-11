@@ -11,6 +11,16 @@ frappe.ui.form.on('Payment Order', {
 			}
 		});
 
+		frm.set_query("bank_account", "references", function(doc, cdt, cdn) {
+			const row = locals[cdt][cdn]
+			return {
+				filters: {
+					"party_type": "Supplier",
+					"party": row.supplier
+				}
+			}
+		});
+
 		frm.set_df_property('references', 'cannot_add_rows', true);
 	},
 	refresh: function(frm) {
@@ -23,11 +33,15 @@ frappe.ui.form.on('Payment Order', {
 				frm.trigger("get_from_payment_entry");
 			}, __("Get Payments from"));
 
+			frm.add_custom_button(__('Purchase Invoice'), function() {
+				frm.trigger("get_from_purchase_invoice");
+			}, __("Get Payments from"));
+
 			frm.trigger('remove_button');
 		}
 
 		// payment Entry
-		if (frm.doc.docstatus===1 && frm.doc.payment_order_type==='Payment Request') {
+		if (frm.doc.docstatus===1 && ["Payment Request", "Purchase Invoice"].includes(frm.doc.payment_order_type)) {
 			frm.add_custom_button(__('Journal entries for one supplier'), function() {
 				frm.trigger("make_payment_records");
 			}, __("Create"));
@@ -119,6 +133,28 @@ frappe.ui.form.on('Payment Order', {
 				bank: frm.doc.bank,
 				docstatus: 1,
 				status: ["=", "Initiated"],
+			}
+		});
+	},
+
+	get_from_purchase_invoice: function(frm) {
+		frm.trigger("remove_row_if_empty");
+		erpnext.utils.map_current_doc({
+			method: "erpnext.accounts.doctype.purchase_invoice.purchase_invoice.make_payment_order",
+			source_doctype: "Purchase Invoice",
+			target: frm,
+			date_field: "due_date",
+			setters: {
+				supplier: frm.doc.supplier || "",
+				posting_date: null,
+				due_date: null,
+				company: frm.doc.company,
+				status: "Overdue",
+				outstanding_amount: null,
+			},
+			get_query_filters: {
+				docstatus: 1,
+				outstanding_amount: (">", 0.0)
 			}
 		});
 	},

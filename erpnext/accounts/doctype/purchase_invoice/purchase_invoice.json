@@ -24,9 +24,6 @@
   "is_paid",
   "is_return",
   "return_against",
-  "update_outstanding_for_self",
-  "update_billed_amount_in_purchase_order",
-  "update_billed_amount_in_purchase_receipt",
   "apply_tds",
   "tax_withholding_category",
   "amended_from",
@@ -196,6 +193,7 @@
   "is_internal_supplier",
   "represents_company",
   "supplier_group",
+  "payment_order_status",
   "column_break_147",
   "inter_company_invoice_reference",
   "is_old_subcontracting_flow",
@@ -423,20 +421,6 @@
    "print_hide": 1,
    "read_only": 1,
    "search_index": 1
-  },
-  {
-   "default": "0",
-   "depends_on": "eval: doc.is_return",
-   "fieldname": "update_billed_amount_in_purchase_order",
-   "fieldtype": "Check",
-   "label": "Update Billed Amount in Purchase Order"
-  },
-  {
-   "default": "1",
-   "depends_on": "eval: doc.is_return",
-   "fieldname": "update_billed_amount_in_purchase_receipt",
-   "fieldtype": "Check",
-   "label": "Update Billed Amount in Purchase Receipt"
   },
   {
    "fieldname": "section_addresses",
@@ -1296,8 +1280,7 @@
    "in_standard_filter": 1,
    "label": "Status",
    "no_copy": 1,
-   "options": "\nDraft\nReturn\nDebit Note Issued\nSubmitted\nPaid\nPartly Paid\nUnpaid\nOverdue\nCancelled\nInternal Transfer",
-   "print_hide": 1
+   "options": "\nDraft\nReturn\nDebit Note Issued\nSubmitted\nPaid\nPartly Paid\nUnpaid\nOverdue\nCancelled\nInternal Transfer"
   },
   {
    "fieldname": "inter_company_invoice_reference",
@@ -1661,19 +1644,17 @@
    "options": "Supplier Group"
   },
   {
-    "default": "0",
-    "depends_on": "eval:!doc.is_return",
-    "fieldname": "is_down_payment_invoice",
-    "fieldtype": "Check",
-    "label": "Is Down Payment Invoice"
-   },
-  {
-   "default": "1",
-   "depends_on": "eval: doc.is_return && doc.return_against",
-   "description": "Debit Note will update it's own outstanding amount, even if \"Return Against\" is specified.",
-   "fieldname": "update_outstanding_for_self",
+   "default": "0",
+   "depends_on": "eval:!doc.is_return",
+   "fieldname": "is_down_payment_invoice",
    "fieldtype": "Check",
-   "label": "Update Outstanding for Self"
+   "label": "Is Down Payment Invoice"
+  },
+  {
+   "fieldname": "payment_order_status",
+   "fieldtype": "Data",
+   "label": "Payment Order Status",
+   "read_only": 1
   }
  ],
  "icon": "uil uil-file-alt",
@@ -1681,13 +1662,13 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [
-    {
-     "group": "Payment Request",
-     "link_doctype": "Payment Request",
-     "link_fieldname": "reference_name"
-    }
+  {
+   "group": "Payment Request",
+   "link_doctype": "Payment Request",
+   "link_fieldname": "reference_name"
+  }
  ],
- "modified": "2024-03-22 16:15:09.099187",
+ "modified": "2024-04-11 16:50:59.350520",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",

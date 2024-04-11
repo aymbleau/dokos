@@ -79,7 +79,7 @@
    "fieldname": "payment_order_type",
    "fieldtype": "Select",
    "label": "Payment Order Type",
-   "options": "\nPayment Request\nPayment Entry",
+   "options": "\nPayment Request\nPayment Entry\nPurchase Invoice",
    "read_only": 1,
    "reqd": 1
   },
@@ -115,7 +115,7 @@
    "link_fieldname": "payment_order"
   }
  ],
- "modified": "2023-11-27 17:19:23.959658",
+ "modified": "2024-04-11 16:51:34.723794",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Order",
