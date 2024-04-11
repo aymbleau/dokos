@@ -153,7 +153,7 @@ class PurchaseInvoice(BuyingController):
 		outstanding_amount: DF.Currency
 		paid_amount: DF.Currency
 		party_account_currency: DF.Link | None
-		payment_order_status: DF.Data | None
+		payment_order_status: DF.Literal["Initiated", "Payment Ordered"]
 		payment_schedule: DF.Table[PaymentSchedule]
 		payment_terms_template: DF.Link | None
 		per_received: DF.Percent
