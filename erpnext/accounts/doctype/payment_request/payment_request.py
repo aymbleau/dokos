@@ -677,6 +677,10 @@ class PaymentRequest(Document):
 			) and mode_of_payment != self.mode_of_payment:
 				frappe.db.set_value("Subscription", self.subscription, "mode_of_payment", self.mode_of_payment)
 
+	def get_payment_status(self):
+		if self.status == "Paid":
+			self.grand_total = 0.0
+
 
 @frappe.whitelist(allow_guest=True)
 def make_payment_request(*args, **kwargs):

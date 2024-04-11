@@ -1,4 +1,5 @@
 {
+ "actions": [],
  "allow_rename": 1,
  "creation": "2019-08-21 17:10:07.246025",
  "doctype": "DocType",
@@ -15,7 +16,11 @@
   "gocardless_section",
   "gocardless_customer_id",
   "column_break_8",
-  "gocardless_settings"
+  "gocardless_settings",
+  "stancer_section",
+  "stancer_customer_id",
+  "column_break_zwjj",
+  "stancer_settings"
  ],
  "fields": [
   {
@@ -77,9 +82,30 @@
    "fieldtype": "Link",
    "label": "Stripe Settings",
    "options": "Stripe Settings"
+  },
+  {
+   "fieldname": "stancer_section",
+   "fieldtype": "Section Break",
+   "label": "Stancer"
+  },
+  {
+   "fieldname": "stancer_customer_id",
+   "fieldtype": "Data",
+   "label": "Customer ID"
+  },
+  {
+   "fieldname": "column_break_zwjj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "stancer_settings",
+   "fieldtype": "Link",
+   "label": "Stancer Settings",
+   "options": "Stancer Settings"
   }
  ],
- "modified": "2019-08-22 19:30:55.564180",
+ "links": [],
+ "modified": "2024-04-11 09:11:36.967251",
  "modified_by": "Administrator",
  "module": "ERPNext Integrations",
  "name": "Integration References",
@@ -101,6 +127,7 @@
  "quick_entry": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "title_field": "customer_name",
  "track_changes": 1
 }
