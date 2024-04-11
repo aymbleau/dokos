@@ -52,7 +52,12 @@ frappe.ui.form.on('Accounting Dimension', {
 		}
 	},
 
-	document_type: function(frm) {
+	label: function (frm) {
+		frm.set_value("fieldname", frappe.model.scrub(frm.doc.label));
+	},
+
+	document_type: function (frm) {
+		frm.set_value("label", frm.doc.document_type);
 
 		frm.set_value('label', frm.doc.document_type);
 		frm.set_value('fieldname', frappe.model.scrub(frm.doc.document_type));
