@@ -1678,8 +1678,9 @@
   },
   {
    "fieldname": "payment_order_status",
-   "fieldtype": "Data",
+   "fieldtype": "Select",
    "label": "Payment Order Status",
+   "options": "Initiated\nPayment Ordered",
    "read_only": 1
   }
  ],
@@ -1694,7 +1695,7 @@
    "link_fieldname": "reference_name"
   }
  ],
- "modified": "2024-04-11 16:50:59.350520",
+ "modified": "2024-04-11 17:13:37.934789",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
