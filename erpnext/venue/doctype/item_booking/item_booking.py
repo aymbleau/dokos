@@ -1366,19 +1366,21 @@ def get_item_calendar(item: str | None = None, uom: str | None = None) -> "item_
 	if item and not uom:
 		uom = frappe.get_cached_value("Item", item, "sales_uom")
 
-	calendars = frappe.get_all("Item Booking Calendar", fields=["name", "item", "uom"])
+	item = item or ""
+	uom = uom or ""
+
 	for filters in [
 		dict(item=item, uom=uom),
-		dict(item=item, uom=None),
-		dict(item=None, uom=uom),
-		dict(item=None, uom=None),
+		dict(item=item, uom=""),
+		dict(item="", uom=uom),
+		dict(item="", uom=""),
 	]:
-		filtered_calendars = [
-			x
-			for x in calendars
-			if (x.get("item") == filters.get("item") or x.get("item") == "")
-			and (x.get("uom") == filters.get("uom") or x.get("uom") == "")
-		]
+		filtered_calendars = frappe.get_all(
+			"Item Booking Calendar",
+			fields=["name", "item", "uom"],
+			filters=filters,
+			limit=1,
+		)
 		if filtered_calendars:
 			return {
 				"type": "Daily",
