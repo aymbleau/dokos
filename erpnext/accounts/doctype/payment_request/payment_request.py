@@ -90,22 +90,8 @@ class PaymentRequest(Document):
 		self.set_payment_request_type()
 		self.validate_reference_document()
 		self.validate_payment_request_amount()
-		if self.payment_request_type == "Inward":
-			self.set_customer()
-			self.set_payment_url()
-			self.set_payment_gateway_from_mode_of_payment()
-
-		if self.payment_request_type == "Outward":
-			self.set_supplier()
-
-		if self.email_template and not self.message:
-			self.set_message_from_template()
-
-	def set_payment_request_type(self):
-		self.payment_request_type = "Inward"
-		if self.reference_doctype in frappe.get_hooks("advance_payment_payable_doctypes"):
-			self.payment_request_type = "Outward"
-			self.mute_email = True
+		# self.validate_currency()
+		self.validate_subscription_details()
 
 	def validate_reference_document(self):
 		if not self.reference_doctype or not self.reference_name:
@@ -493,8 +479,15 @@ class PaymentRequest(Document):
 			}
 		)
 
-		payment_entry.received_amount = payment_entry.base_paid_amount
-		payment_entry.get("references")[0].allocated_amount = payment_entry.base_paid_amount
+		if (
+			party_account_currency == ref_doc.company_currency and party_account_currency != self.currency
+		):
+			amount = payment_entry.base_paid_amount
+		else:
+			amount = self.grand_total
+
+		payment_entry.received_amount = amount
+		payment_entry.get("references")[0].allocated_amount = amount
 
 		for dimension in get_accounting_dimensions():
 			payment_entry.update({dimension: self.get(dimension)})
