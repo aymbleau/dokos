@@ -201,7 +201,7 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 		customer: str = TEST_CUSTOMER,
 		item: dict = None,
 		company: str = get_default_company(),  # noqa: B008
-		item_booking: bool = True
+		item_booking: bool = True,
 	):
 		if isinstance(start_date, date):
 			pass  # ok
@@ -913,3 +913,111 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		for avail in availabilities:
 			self.assertEqual(avail["status"], "available")
 			self.assertEqual(avail["number"], 0)
+
+
+class TestItemBookingCalendar(FrappeTestCase):
+	def setUp(self) -> None:
+		for name in frappe.get_all("Item Booking Calendar", pluck="name"):
+			frappe.get_doc("Item Booking Calendar", name).delete()
+
+		self.itm = frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": "TestItemBookingCalendar",
+				"item_group": frappe.get_value("Item Group", [("parent_item_group", "=", "")]),
+				"sales_uom": "Hour",
+				"is_stock_item": 0,
+				"enable_item_booking": 1,
+				"simultaneous_bookings_allowed": MAX_SIMULTANEOUS_BOOKINGS_1,
+			}
+		).save()
+
+		self.cal1 = frappe.get_doc(
+			{
+				"doctype": "Item Booking Calendar",
+				"calendar_title": "cal1",
+				"uom": self.itm.sales_uom,
+				"item": self.itm.name,
+				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
+			}
+		).save()
+
+		self.cal2 = frappe.get_doc(
+			{
+				"doctype": "Item Booking Calendar",
+				"calendar_title": "cal2",
+				"uom": "",
+				"item": self.itm.name,
+				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
+			}
+		).save()
+
+		self.cal3 = frappe.get_doc(
+			{
+				"doctype": "Item Booking Calendar",
+				"calendar_title": "cal3",
+				"uom": self.itm.sales_uom,
+				"item": "",
+				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
+			}
+		).save()
+
+		self.cal4 = frappe.get_doc(
+			{
+				"doctype": "Item Booking Calendar",
+				"calendar_title": "cal4",
+				"uom": "",
+				"item": "",
+				"booking_calendar": [{"day": "Monday", "start_time": "08:00:00", "end_time": "18:00:00"}],
+			}
+		).save()
+
+		return super().setUp()
+
+	def test_item_calendar_order(self):
+		from erpnext.venue.doctype.item_booking.item_booking import get_item_calendar
+
+		current_run = None
+
+		def check(expected, item, uom):
+			actual = get_item_calendar(item, uom)["name"]
+			try:
+				self.assertEqual(actual, expected)
+			except AssertionError:
+				print(f"({item=}, {uom=}) -> {actual} ({expected=})")
+				print("current_run =", list(map(lambda x: x.name, current_run)))
+				raise
+
+		def check_run(run):
+			nonlocal current_run
+			current_run = run
+			for doc in run:
+				doc.save()  # update modified timestamp
+
+			check("cal1", self.itm.name, self.itm.sales_uom)  # perfect match
+			check("cal2", self.itm.name, "Ipsum")  # fallback to cal2 (item)
+			check("cal1", self.itm.name, "")  # defaults to sales_uom, perfect match
+
+			# Weird cases
+			check("cal3", "Lorem", self.itm.sales_uom)  # fallback to cal3 (uom)
+			check("cal4", "Lorem", "Ipsum")  # catch-all
+			check("cal4", "Lorem", "")  # catch-all
+
+			# Not relevant
+			check("cal3", "", self.itm.sales_uom)  # weird case
+			check("cal4", "", "Ipsum")  # catch-all
+			check("cal4", "", "")
+
+		runs = [
+			(self.cal1, self.cal2, self.cal3, self.cal4),
+			(self.cal2, self.cal3, self.cal4, self.cal1),
+			(self.cal3, self.cal4, self.cal1, self.cal2),
+			(self.cal4, self.cal1, self.cal2, self.cal3),
+			(self.cal4, self.cal3, self.cal2, self.cal1),
+			(self.cal1, self.cal4, self.cal3, self.cal2),
+			(self.cal2, self.cal1, self.cal4, self.cal3),
+			(self.cal3, self.cal2, self.cal1, self.cal4),
+		]
+
+		for run in runs:
+			check_run(run)
