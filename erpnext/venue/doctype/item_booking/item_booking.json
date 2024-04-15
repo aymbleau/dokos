@@ -146,6 +146,7 @@
   {
    "fieldname": "notes",
    "fieldtype": "Small Text",
+   "in_preview": 1,
    "label": "Notes"
   },
   {
@@ -293,7 +294,7 @@
    "link_fieldname": "item_booking"
   }
  ],
- "modified": "2024-02-13 18:35:54.430371",
+ "modified": "2024-04-15 12:29:10.702975",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Item Booking",
