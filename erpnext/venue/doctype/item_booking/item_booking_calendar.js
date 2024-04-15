@@ -11,7 +11,9 @@ frappe.views.calendar["Item Booking"] = {
 		"rrule": "rrule",
 		"color": "color",
 		"status": "status",
-		"doctype": "doctype"
+		"doctype": "doctype",
+		"item": "item",
+		"notes": "notes"
 	},
 	status_color: {
 		"In cart": "orange",
