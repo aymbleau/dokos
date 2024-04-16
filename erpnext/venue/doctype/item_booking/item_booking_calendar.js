@@ -24,10 +24,10 @@ frappe.views.calendar["Item Booking"] = {
 	filters: [["Item Booking", "status", "!=", "Cancelled"]],
 	get_events_method: "erpnext.venue.doctype.item_booking.item_booking.get_events_for_calendar",
 	calendar_print_config: {
-		no_title: true,
+		no_title: false,
 		shown_filter: "item",
 		Planning: {
-			no_title: true,
+			no_title: false,
 			shown_filter: null,
 		},
 	},
