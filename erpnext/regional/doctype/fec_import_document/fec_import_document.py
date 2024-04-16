@@ -118,7 +118,7 @@ class FECImportDocument(Document):
 			x.account_number.strip(): x.name
 			for x in frappe.get_all(
 				"Account",
-				filters={"disabled": 0, "account_number": ("is", "set")},
+				filters={"disabled": 0, "account_number": ("is", "set"), "company": self.company},
 				fields=["name", "account_number"],
 			)
 		}
