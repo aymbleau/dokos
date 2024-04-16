@@ -19,7 +19,6 @@ class CustomerGroup(NestedSet):
 	def on_update(self):
 		super().on_update()
 		self.validate_one_root()
-		self.update_user_role()
 
 
 def get_parent_customer_groups(customer_group):
