@@ -195,7 +195,7 @@ frappe.ui.form.on("Sales Order", {
 		});
 		refresh_field("items");
 
-		if (frm.doc.items?.length) {
+		if (frm.doc.items?.length && frm.doc.delivery_date) {
 			// @dokos
 			frappe.confirm(__("Update delivery date for all items?"), () => {
 				for (const d of (frm.doc.items || [])) {
