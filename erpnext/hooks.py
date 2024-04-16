@@ -602,6 +602,9 @@ accounting_dimension_doctypes = [
 	"Account Closing Balance",
 	"Supplier Quotation",
 	"Supplier Quotation Item",
+	"Payment Reconciliation",
+	"Payment Reconciliation Allocation",
+	"Payment Request",
 ]
 
 # get matching queries for Bank Reconciliation
