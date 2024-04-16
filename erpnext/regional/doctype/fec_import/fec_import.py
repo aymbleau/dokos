@@ -166,7 +166,9 @@ class FECImport(Document):
 						if l["JournalCode"] == journal and l["CompteNum"].startswith("512")
 					}
 				)[0]
-				account = frappe.get_value("Account", dict(account_number=account_number))
+				account = frappe.get_value(
+					"Account", dict(account_number=account_number, company=self.company)
+				)
 			elif journal in cash_journals:
 				journal_type = "Cash"
 				account_number = list(
@@ -176,7 +178,9 @@ class FECImport(Document):
 						if l["JournalCode"] == journal and l["CompteNum"].startswith("53")
 					}
 				)[0]
-				account = frappe.get_value("Account", dict(account_number=account_number))
+				account = frappe.get_value(
+					"Account", dict(account_number=account_number, company=self.company)
+				)
 			elif journal in sales_journals:
 				journal_type = "Sales"
 			elif journal in purchase_journals:
@@ -222,7 +226,7 @@ class FECImport(Document):
 					"type": _("accounts created"),
 				},
 			)
-			if not frappe.db.exists("Account", dict(account_number=account)):
+			if not frappe.db.exists("Account", dict(account_number=account, company=self.company)):
 				doc = frappe.new_doc("Account")
 				doc.company = self.company
 				doc.account_name = accounts[account]
