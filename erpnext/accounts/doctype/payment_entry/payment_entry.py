@@ -9,8 +9,7 @@ import frappe
 from frappe import ValidationError, _, qb, scrub, throw
 from frappe.utils import cint, comma_or, flt, getdate, nowdate
 from frappe.utils.data import comma_and, fmt_money
-from pypika import Case
-from pypika.functions import Coalesce, Sum
+from pypika.functions import Sum
 
 import erpnext
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
@@ -1235,99 +1234,6 @@ class PaymentEntry(AccountsController):
 
 					gl_entries.append(gle)
 
-	def make_advance_gl_entries(
-		self, entry: object | dict = None, cancel: bool = 0, update_outstanding: str = "Yes"
-	):
-		gl_entries = []
-		self.add_advance_gl_entries(gl_entries, entry)
-
-		if cancel:
-			make_reverse_gl_entries(gl_entries, partial_cancel=True)
-		else:
-			make_gl_entries(gl_entries, update_outstanding=update_outstanding)
-
-	def add_advance_gl_entries(self, gl_entries: list, entry: object | dict | None):
-		"""
-		If 'entry' is passed, GL enties only for that reference is added.
-		"""
-		if self.book_advance_payments_in_separate_party_account:
-			references = [x for x in self.get("references")]
-			if entry:
-				references = [x for x in self.get("references") if x.name == entry.name]
-
-			for ref in references:
-				if ref.reference_doctype in (
-					"Sales Invoice",
-					"Purchase Invoice",
-					"Journal Entry",
-					"Sales Order",
-					"Purchase Order",
-					"Payment Entry",
-				):
-					self.add_advance_gl_for_reference(gl_entries, ref)
-
-	def add_advance_gl_for_reference(self, gl_entries, invoice):
-		args_dict = {
-			"party_type": self.party_type,
-			"party": self.party,
-			"account_currency": self.party_account_currency,
-			"cost_center": self.cost_center,
-			"voucher_type": "Payment Entry",
-			"voucher_no": self.name,
-			"voucher_detail_no": invoice.name,
-		}
-
-		date_field = "posting_date"
-		if invoice.reference_doctype in ["Sales Order", "Purchase Order"]:
-			date_field = "transaction_date"
-		posting_date = frappe.db.get_value(invoice.reference_doctype, invoice.reference_name, date_field)
-
-				gle = party_gl_dict.copy()
-				gle.update(
-					{
-						dr_or_cr + "_in_account_currency": self.unallocated_amount,
-						dr_or_cr: base_unallocated_amount,
-						"is_advance": "Yes",
-					}
-				)
-
-		dr_or_cr = (
-			"credit" if invoice.reference_doctype in ["Sales Invoice", "Payment Entry"] else "debit"
-		)
-		args_dict["account"] = invoice.account
-		args_dict[dr_or_cr] = invoice.allocated_amount
-		args_dict[dr_or_cr + "_in_account_currency"] = invoice.allocated_amount
-		args_dict.update(
-			{
-				"against_voucher_type": invoice.reference_doctype,
-				"against_voucher": invoice.reference_name,
-				"posting_date": posting_date,
-			}
-		)
-		gle = self.get_gl_dict(
-			args_dict,
-			item=self,
-		)
-		gl_entries.append(gle)
-
-		args_dict[dr_or_cr] = 0
-		args_dict[dr_or_cr + "_in_account_currency"] = 0
-		dr_or_cr = "debit" if dr_or_cr == "credit" else "credit"
-		args_dict["account"] = self.party_account
-		args_dict[dr_or_cr] = invoice.allocated_amount
-		args_dict[dr_or_cr + "_in_account_currency"] = invoice.allocated_amount
-		args_dict.update(
-			{
-				"against_voucher_type": "Payment Entry",
-				"against_voucher": self.name,
-			}
-		)
-		gle = self.get_gl_dict(
-			args_dict,
-			item=self,
-		)
-		gl_entries.append(gle)
-
 	def add_bank_gl_entries(self, gl_entries):
 		if self.payment_type in ("Pay", "Internal Transfer"):
 			gl_entries.append(
@@ -1822,7 +1728,7 @@ def get_outstanding_reference_documents(args, validate=False):
 		outstanding_invoices = get_outstanding_invoices(
 			args.get("party_type"),
 			args.get("party"),
-			[party_account],
+			[args.get("party_account")],
 			common_filter=common_filter,
 			posting_date=posting_and_due_date,
 			min_outstanding=args.get("outstanding_amt_greater_than"),
