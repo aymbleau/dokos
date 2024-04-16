@@ -19,6 +19,22 @@ class CustomerGroup(NestedSet):
 	def on_update(self):
 		super().on_update()
 		self.validate_one_root()
+		self.update_user_role()
+
+	def update_user_role(self):
+		customer_has_role_profile = frappe.get_meta("Supplier").has_field("role_profile_name")
+		fields = ["name", "role_profile_name"] if customer_has_role_profile else ["name"]
+		for customer in frappe.get_all(
+			"Customer", filters={"disabled": 0, "customer_group": self.name}, fields=fields
+		):
+			frappe.enqueue(
+				update_role_for_users,
+				doctype="Customer",
+				docname=customer.name,
+				role_profile=customer.role_profile_name
+				if customer_has_role_profile
+				else self.role_profile_name,
+			)
 
 
 def get_parent_customer_groups(customer_group):
