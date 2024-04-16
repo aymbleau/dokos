@@ -17,14 +17,9 @@ class CustomerGroup(NestedSet):
 			self.parent_customer_group = get_root_of("Customer Group")
 
 	def on_update(self):
-		self.validate_name_with_customer()
-		super(CustomerGroup, self).on_update()
+		super().on_update()
 		self.validate_one_root()
 		self.update_user_role()
-
-	def validate_name_with_customer(self):
-		if frappe.db.exists("Customer", self.name):
-			frappe.msgprint(_("A customer with the same name already exists"), raise_exception=1)
 
 	def update_user_role(self):
 		customer_has_role_profile = frappe.get_meta("Supplier").has_field("role_profile_name")
