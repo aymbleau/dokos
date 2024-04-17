@@ -74,7 +74,7 @@ class TestAccountingJournal(FrappeTestCase):
 			fields=["name", "accounting_journal"],
 		)
 		accounting_journal = list(set(gl.accounting_journal for gl in pe_gl_entries))[0]
-		self.assertEqual(accounting_journal, "BQ")
+		self.assertEqual(accounting_journal, "BQ - _TC")
 
 		accounting_journal_adjustment("Payment Entry", [pe.name], "MD")
 
@@ -84,7 +84,7 @@ class TestAccountingJournal(FrappeTestCase):
 			fields=["name", "accounting_journal"],
 		)
 		accounting_journal = list(set(gl.accounting_journal for gl in pe_gl_entries))[0]
-		self.assertEqual(accounting_journal, "MD")
+		self.assertEqual(accounting_journal, "MD - _TC")
 
 		si_status = frappe.db.get_value("Sales Invoice", sales_invoice.name, "status")
 		self.assertEqual(si_status, "Paid")
@@ -100,12 +100,12 @@ class TestAccountingJournal(FrappeTestCase):
 					{
 						"account": "_Test Bank - _TC",
 						"debit_in_account_currency": 100,
-						"accounting_journal": "BQ",
+						"accounting_journal": "BQ - _TC",
 					},
 					{
 						"account": "_Test Bank - _TC",
 						"credit_in_account_currency": 100,
-						"accounting_journal": "MD",
+						"accounting_journal": "MD - _TC",
 					},
 				],
 			}
