@@ -220,7 +220,12 @@ class FECImportDocument(Document):
 
 	def process_document_in_background(self, defer_payments=False):
 		frappe.enqueue_doc(
-			self.doctype, self.name, "create_references", defer_payments=defer_payments, timeout=1000
+			self.doctype,
+			self.name,
+			"create_references",
+			defer_payments=defer_payments,
+			timeout=1000,
+			enqueue_after_commit=True,
 		)
 
 	@retry(stop=stop_after_attempt(5), retry=retry_if_result(value_is_true))
