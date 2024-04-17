@@ -1384,12 +1384,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "project",
-   "fieldtype": "Link",
-   "label": "Project",
-   "options": "Project"
-  },
-  {
    "fieldname": "tax_withholding_category",
    "fieldtype": "Link",
    "hidden": 1,
@@ -1696,7 +1690,13 @@
  "idx": 204,
  "is_sealed": 1,
  "is_submittable": 1,
- "links": [],
+ "links": [
+  {
+   "group": "Payment Request",
+   "link_doctype": "Payment Request",
+   "link_fieldname": "reference_name"
+  }
+ ],
  "modified": "2024-04-11 11:28:42.802211",
  "modified_by": "Administrator",
  "module": "Accounts",
