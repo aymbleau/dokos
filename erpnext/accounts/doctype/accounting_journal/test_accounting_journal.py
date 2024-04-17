@@ -76,7 +76,7 @@ class TestAccountingJournal(FrappeTestCase):
 		accounting_journal = list(set(gl.accounting_journal for gl in pe_gl_entries))[0]
 		self.assertEqual(accounting_journal, "BQ - _TC")
 
-		accounting_journal_adjustment("Payment Entry", [pe.name], "MD")
+		accounting_journal_adjustment("Payment Entry", [pe.name], "MD - _TC")
 
 		pe_gl_entries = frappe.get_all(
 			"GL Entry",
@@ -127,6 +127,7 @@ class TestAccountingJournal(FrappeTestCase):
 	)
 	def test_force_unique_journal_in_transaction(self):
 		with self.assertRaisesRegex(
-			frappe.ValidationError, "Multiple accounting journals found in the same transaction: BQ, MD"
+			frappe.ValidationError,
+			"Multiple accounting journals found in the same transaction: BQ - _TC, MD - _TC",
 		):
 			self.make_journal_entry_multi_journals().submit()
