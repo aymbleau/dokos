@@ -10,6 +10,33 @@ from erpnext.accounts.general_ledger import make_entry, make_reverse_gl_entries
 
 
 class AccountingJournal(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.accounts.doctype.accounting_journal_rule.accounting_journal_rule import (
+			AccountingJournalRule,
+		)
+
+		account: DF.Link | None
+		company: DF.Link
+		conditions: DF.Table[AccountingJournalRule]
+		disabled: DF.Check
+		journal_code: DF.Data
+		journal_name: DF.Data
+		type: DF.Literal["Sales", "Purchase", "Cash", "Bank", "Miscellaneous"]
+	# end: auto-generated types
+
+	def autoname(self):
+		company_abbr = frappe.get_cached_value("Company", self.company, "abbr")
+		parts = [self.journal_code.strip()[:100], company_abbr]
+
+		self.name = " - ".join(parts)
+
 	def validate(self):
 		if self.conditions:
 			self.validate_conditions()

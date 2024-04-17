@@ -1,7 +1,6 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:journal_code",
  "creation": "2019-03-15 16:01:34.431959",
  "doctype": "DocType",
  "editable_grid": 1,
@@ -47,8 +46,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Journal Code",
-   "reqd": 1,
-   "unique": 1
+   "reqd": 1
   },
   {
    "fieldname": "column_break_3",
@@ -78,11 +76,10 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-06-14 12:35:23.944466",
+ "modified": "2024-04-17 11:03:25.242452",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounting Journal",
- "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -117,6 +114,7 @@
    "select": 1
   }
  ],
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
