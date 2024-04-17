@@ -405,6 +405,8 @@ class FECImportDocumentCreator:
 						"type": _("voucher creation initiated"),
 					},
 				)
+				print(f"{current_index}/{total_elements}")
+
 				iter_next = False
 				doc = frappe.new_doc("FEC Import Document")
 				doc.fec_import = self.settings.name
@@ -429,7 +431,6 @@ class FECImportDocumentCreator:
 				if iter_next:
 					continue
 
-				print(f"{current_index}/{total_elements}")
 				doc.insert()
 
 	def process_fec_import_documents(self):
