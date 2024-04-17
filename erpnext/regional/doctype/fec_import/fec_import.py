@@ -93,9 +93,9 @@ class FECImport(Document):
 			frappe.throw(_("Please select an import settings document"))
 
 		self.db_set("error", "")
-		data = self.get_data()
-
 		try:
+			data = self.get_data()
+
 			import_in_progress = FECImportDocumentCreator(settings=self, data=data)
 			import_in_progress.import_data()
 		except Exception:
@@ -166,7 +166,9 @@ class FECImport(Document):
 						if l["JournalCode"] == journal and l["CompteNum"].startswith("512")
 					}
 				)[0]
-				account = frappe.get_value("Account", dict(account_number=account_number))
+				account = frappe.get_value(
+					"Account", dict(account_number=account_number, company=self.company)
+				)
 			elif journal in cash_journals:
 				journal_type = "Cash"
 				account_number = list(
@@ -176,7 +178,9 @@ class FECImport(Document):
 						if l["JournalCode"] == journal and l["CompteNum"].startswith("53")
 					}
 				)[0]
-				account = frappe.get_value("Account", dict(account_number=account_number))
+				account = frappe.get_value(
+					"Account", dict(account_number=account_number, company=self.company)
+				)
 			elif journal in sales_journals:
 				journal_type = "Sales"
 			elif journal in purchase_journals:
@@ -222,7 +226,7 @@ class FECImport(Document):
 					"type": _("accounts created"),
 				},
 			)
-			if not frappe.db.exists("Account", dict(account_number=account)):
+			if not frappe.db.exists("Account", dict(account_number=account, company=self.company)):
 				doc = frappe.new_doc("Account")
 				doc.company = self.company
 				doc.account_name = accounts[account]
@@ -425,6 +429,7 @@ class FECImportDocumentCreator:
 				if iter_next:
 					continue
 
+				print(f"{current_index}/{total_elements}")
 				doc.insert()
 
 	def process_fec_import_documents(self):
@@ -459,25 +464,21 @@ class FECImportDocumentCreator:
 		dokos_journals = {
 			x.journal_code: x.name
 			for x in frappe.get_all(
-				"Accounting Journal", filters={"disabled": 0}, fields=["journal_code", "name"]
+				"Accounting Journal",
+				filters={"disabled": 0, "company": self.settings.company},
+				fields=["journal_code", "name"],
 			)
 		}
 
 		company_settings = frappe.get_doc("FEC Import Settings", self.settings.import_settings)
 
-		journals = {}
-		mapped_journals = dokos_journals
-		for mapping in company_settings.get("accounting_journal_mapping", []):
-			for j in mapped_journals:
-				if j == mapping.accounting_journal_in_dokos:
-					journals[mapping.accounting_journal_in_fec] = mapped_journals[j]
-					continue
+		if custom_journals := {
+			m.accounting_journal_in_fec: m.accounting_journal_in_dokos
+			for m in company_settings.get("accounting_journal_mapping", [])
+		}:
+			dokos_journals = dict(dokos_journals, **custom_journals)
 
-				journals[j] = mapped_journals[j]
-
-			mapped_journals = journals
-
-		return journals or dokos_journals
+		return dokos_journals
 
 
 def hash_line(data):
