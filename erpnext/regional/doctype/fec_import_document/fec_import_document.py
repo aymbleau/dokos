@@ -144,10 +144,10 @@ class FECImportDocument(Document):
 		if account_type in ["Receivable", "Payable"] and not (compte_aux and compte_aux_type):
 			if account_type == "Receivable":
 				compte_aux_type = "Customer"
-				compte_aux = self.create_customer(compte_aux, row.compauxlib)
+				compte_aux = self.create_customer(row.compauxnum, row.compauxlib)
 			else:
 				compte_aux_type = "Supplier"
-				compte_aux = self.create_supplier(compte_aux, row.compauxlib)
+				compte_aux = self.create_supplier(row.compauxnum, row.compauxlib)
 
 		row.party_type = compte_aux_type
 		row.party = compte_aux
@@ -220,7 +220,12 @@ class FECImportDocument(Document):
 
 	def process_document_in_background(self, defer_payments=False):
 		frappe.enqueue_doc(
-			self.doctype, self.name, "create_references", defer_payments=defer_payments, timeout=1000
+			self.doctype,
+			self.name,
+			"create_references",
+			defer_payments=defer_payments,
+			timeout=1000,
+			enqueue_after_commit=True,
 		)
 
 	@retry(stop=stop_after_attempt(5), retry=retry_if_result(value_is_true))
@@ -429,15 +434,10 @@ class FECImportDocument(Document):
 		if purchase_invoice.supplier and purchase_invoice.items:
 			# self.purchase_invoices.append(purchase_invoice)
 			try:
-				if self.pieceref:
-					purchase_invoice.name = self.pieceref
-					purchase_invoice.flags.draft_name_set = True
+				purchase_invoice.bill_no = self.pieceref
 				purchase_invoice.insert()
 
 				if frappe.db.get_value("FEC Import Settings", self.settings, "submit_sales_invoices"):
-					if self.pieceref:
-						purchase_invoice.flags.name_set = True
-
 					purchase_invoice.flags.ignore_version = True
 					purchase_invoice.submit()
 
