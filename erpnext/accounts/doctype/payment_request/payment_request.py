@@ -1,7 +1,6 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-
 import json
 import warnings
 
@@ -277,7 +276,7 @@ class PaymentRequest(Document):
 				frappe.throw(_("Payment cannot be processed immediately for this payment request."))
 
 	def generate_payment_key(self):
-		self.payment_key = frappe.generate_hash(self.as_json())
+		self.payment_key = frappe.generate_hash(length=70)
 
 	def set_payment_url(self):
 		self.payment_url = get_url("/payments?link={0}".format(self.payment_key))
@@ -892,6 +891,27 @@ def make_payment_entry(docname):
 
 def make_status_as_paid(doc, method):
 	warnings.warn("make_status_as_paid will be deprecated since it is error prone.", FutureWarning)
+	for ref in doc.references:
+		payment_request_name = frappe.db.get_value(
+			"Payment Request",
+			{
+				"reference_doctype": ref.reference_doctype,
+				"reference_name": ref.reference_name,
+				"docstatus": 1,
+			},
+		)
+
+		if payment_request_name:
+			doc = frappe.get_doc("Payment Request", payment_request_name)
+			if doc.status != "Paid":
+				doc.db_set("status", "Paid")
+				frappe.db.commit()
+
+
+def update_payment_req_status(doc, method):
+	# TODO: Link with payment entry
+	from erpnext.accounts.doctype.payment_entry.payment_entry import get_reference_details
+
 	for ref in doc.references:
 		payment_request_name = frappe.db.get_value(
 			"Payment Request",
