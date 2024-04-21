@@ -323,9 +323,13 @@ class SubscriptionPaymentRequestGenerator:
 		self.subscription = subscription
 		self.sales_order = self.subscription.get_state_value("sales_order")
 		self.sales_invoice = self.subscription.get_state_value("sales_invoice")
+		self.payment_request = self.subscription.get_state_value("payment_request")
 
 	def make_payment_request(self):
 		if not self.sales_invoice and not self.sales_order:
+			return
+
+		if self.payment_request:
 			return
 
 		if (
