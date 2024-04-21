@@ -163,7 +163,7 @@ class Subscription(Document):
 					self.generate_invoice(sales_order)
 					SubscriptionStateManager(self).set_status()
 
-			if self.status == "Payable":
+			if self.status in ["Unpaid", "Payable"]:
 				SubscriptionPaymentRequestGenerator(self).make_payment_request()
 
 			SubscriptionStateManager(self).set_status()
@@ -182,9 +182,9 @@ class Subscription(Document):
 
 		try:
 			invoice = SubscriptionInvoiceGenerator(self).create_invoice(sales_order)
-			self.set_state("sales_invoice", invoice.name)
 			invoice.save()
 			invoice.submit()
+			self.set_state("sales_invoice", invoice.name)
 			return invoice
 		except Exception as e:
 			self.set_state("previous_status", self.status)
@@ -525,7 +525,8 @@ def update_subscription_state(doc, method=None):
 	if doc.subscription:
 		subscription = frappe.get_doc("Subscription", doc.subscription)
 		if (
-			doc.docstatus == 1
+			doc.name
+			and doc.docstatus == 1
 			and doc.from_date == subscription.current_invoice_start
 			and doc.to_date == subscription.current_invoice_end
 		):

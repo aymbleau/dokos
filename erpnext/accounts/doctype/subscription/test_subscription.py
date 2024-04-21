@@ -2,6 +2,7 @@
 # See license.txt
 
 from calendar import monthrange
+from collections import defaultdict
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -358,6 +359,70 @@ class TestSubscription(FrappeTestCase):
 			)
 			self.assertEqual(subscription.status, "Payable")
 			self.assertEqual(len(generated_orders), i)
+
+	def test_payment_request_generation(self):
+		current_date = today()
+		frappe.flags.current_date = current_date
+		subscription1 = create_subscription(
+			**{
+				"start": current_date,
+				"generate_invoice_before_payment": 1,
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+
+		combinations = defaultdict(list)
+
+		for i in range(1, 10):
+			subscription1.process()
+			subscription1.process()
+			subscription1.reload()
+			generated_payment_requests = frappe.get_all(
+				"Payment Request",
+				filters={"subscription": subscription1.name},
+				fields=["name", "reference_name", "reference_doctype"],
+				order_by="creation desc",
+			)
+			combinations[subscription1.get_state_value("sales_invoice")].append(
+				generated_payment_requests[0].name
+			)
+			self.assertEqual(
+				generated_payment_requests[0].name, subscription1.get_state_value("payment_request")
+			)
+			self.assertEqual(generated_payment_requests[0].reference_doctype, "Sales Invoice")
+
+			frappe.flags.current_date = add_days(nowdate(), 15)
+
+		subscription2 = create_subscription(
+			**{
+				"start": current_date,
+				"generate_invoice_before_payment": 0,
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+
+		frappe.flags.current_date = current_date
+		for i in range(1, 5):
+			subscription2.process()
+			subscription2.reload()
+			generated_payment_requests = frappe.get_all(
+				"Payment Request",
+				filters={"subscription": subscription2.name},
+				fields=["name", "reference_name", "reference_doctype"],
+				order_by="creation desc",
+			)
+			combinations[subscription2.get_state_value("sales_order")].append(
+				generated_payment_requests[0].name
+			)
+			self.assertEqual(
+				generated_payment_requests[0].name, subscription2.get_state_value("payment_request")
+			)
+			self.assertEqual(generated_payment_requests[0].reference_doctype, "Sales Order")
+
+			frappe.flags.current_date = add_days(nowdate(), 15)
+
+		for _, value in combinations.items():
+			self.assertEqual(len(set(value)), 1)
 
 
 def create_subscription(*args, **kwargs):
