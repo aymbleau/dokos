@@ -138,6 +138,8 @@ def prepare_data(data, filters):
 				for field in fields:
 					po_row[field] = flt(row[field]) + flt(po_row[field])
 
+		row["status"] = _(row["status"])
+
 	chart_data = prepare_chart_data(pending, completed)
 
 	if filters.get("group_by_po"):
@@ -150,7 +152,7 @@ def prepare_data(data, filters):
 
 
 def prepare_chart_data(pending, completed):
-	labels = ["Amount to Bill", "Billed Amount"]
+	labels = [_("Amount to Bill"), _("Billed Amount")]
 
 	return {
 		"data": {"labels": labels, "datasets": [{"values": [pending, completed]}]},
