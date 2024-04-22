@@ -191,6 +191,8 @@ def prepare_data(data, so_elapsed_time, filters):
 				for field in fields:
 					so_row[field] = flt(row[field]) + flt(so_row[field])
 
+		row["status"] = _(row["status"])
+
 	chart_data = prepare_chart_data(pending, completed)
 
 	if filters.get("group_by_so"):
@@ -203,7 +205,7 @@ def prepare_data(data, so_elapsed_time, filters):
 
 
 def prepare_chart_data(pending, completed):
-	labels = ["Amount to Bill", "Billed Amount"]
+	labels = [_("Amount to Bill"), _("Billed Amount")]
 
 	return {
 		"data": {"labels": labels, "datasets": [{"values": [pending, completed]}]},
