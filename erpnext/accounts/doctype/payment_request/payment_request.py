@@ -10,6 +10,7 @@ from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
 from frappe.utils import flt, get_url, nowdate
 from frappe.utils.background_jobs import enqueue
+from payments.utils.utils import can_make_immediate_payment
 
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
@@ -20,9 +21,6 @@ from erpnext.accounts.doctype.payment_entry.payment_entry import (
 )
 from erpnext.accounts.party import get_party_account
 from erpnext.accounts.utils import get_account_currency
-from erpnext.erpnext_integrations.doctype.integration_references.integration_references import (
-	can_make_immediate_payment,
-)
 from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
 
 
@@ -373,7 +371,7 @@ class PaymentRequest(Document):
 			return
 
 		controller = _get_payment_gateway_controller(self.payment_gateway)
-		if customer_id := controller.get_customer_id(reference_no):
+		if customer_id := controller.run_method("get_customer_id", reference_no):
 			customer = frappe.get_cached_doc("Customer", self.customer)
 			customer.append(
 				"payment_gateways_references",

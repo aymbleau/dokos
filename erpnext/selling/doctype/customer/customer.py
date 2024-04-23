@@ -258,7 +258,7 @@ class Customer(TransactionBase):
 				self.db_set("mobile_no", self.mobile_no)
 				self.db_set("email_id", self.email_id)
 		elif self.customer_primary_contact:
-			frappe.set_value("Contact", self.customer_primary_contact, "is_primary_contact", 1)  # ensure
+			frappe.db.set_value("Contact", self.customer_primary_contact, "is_primary_contact", 1)  # ensure
 
 	def validate_primary_contact(self):
 		primary_contacts = frappe.get_all(
