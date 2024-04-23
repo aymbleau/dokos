@@ -38,6 +38,9 @@ class Customer(TransactionBase):
 		from erpnext.selling.doctype.customer_credit_limit.customer_credit_limit import (
 			CustomerCreditLimit,
 		)
+		from erpnext.selling.doctype.payment_gateways_references.payment_gateways_references import (
+			PaymentGatewaysReferences,
+		)
 		from erpnext.selling.doctype.sales_team.sales_team import SalesTeam
 		from erpnext.utilities.doctype.portal_user.portal_user import PortalUser
 
@@ -74,6 +77,7 @@ class Customer(TransactionBase):
 		mode_of_payment: DF.Link | None
 		naming_series: DF.Literal["CUST-.YYYY.-"]
 		opportunity_name: DF.Link | None
+		payment_gateways_references: DF.Table[PaymentGatewaysReferences]
 		payment_terms: DF.Link | None
 		portal_users: DF.Table[PortalUser]
 		primary_address: DF.Text | None
@@ -254,7 +258,7 @@ class Customer(TransactionBase):
 				self.db_set("mobile_no", self.mobile_no)
 				self.db_set("email_id", self.email_id)
 		elif self.customer_primary_contact:
-			frappe.set_value("Contact", self.customer_primary_contact, "is_primary_contact", 1)  # ensure
+			frappe.db.set_value("Contact", self.customer_primary_contact, "is_primary_contact", 1)  # ensure
 
 	def validate_primary_contact(self):
 		primary_contacts = frappe.get_all(
@@ -853,3 +857,11 @@ def parse_full_name(full_name: str) -> tuple[str, str | None, str | None]:
 	last_name = names[-1] if len(names) > 1 else None
 
 	return first_name, middle_name, last_name
+
+
+def get_customer_from_integration_id(payment_gateway, customer_id):
+	return frappe.db.get_value(
+		"Payment Gateways References",
+		dict(parenttype="Customer", payment_gateway=payment_gateway, customer_id=customer_id),
+		"parent",
+	)
