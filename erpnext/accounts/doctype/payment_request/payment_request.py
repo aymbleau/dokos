@@ -373,19 +373,13 @@ class PaymentRequest(Document):
 			return
 
 		controller = _get_payment_gateway_controller(self.payment_gateway)
-		if frappe.db.exists("Integration References", dict(customer=self.customer)):
-			doc = frappe.get_doc("Integration References", dict(customer=self.customer))
-		else:
-			doc = frappe.new_doc("Integration References")
-
-		if controller.doctype == "Stripe Settings":
-			doc.stripe_customer_id = controller.get_customer_id(reference_no)
-			if not doc.stripe_customer_id:
-				return
-			doc.stripe_settings = controller.name
-
-		doc.customer = self.customer
-		doc.save(ignore_permissions=True)
+		if customer_id := controller.get_customer_id(reference_no):
+			customer = frappe.get_cached_doc("Customer", self.customer)
+			customer.append(
+				"payment_gateways_references",
+				{"payment_gateway": self.payment_gateway, "customer_id": customer_id},
+			)
+			customer.save()
 
 	def create_payment_entry(self, submit=True, reference_no=None):
 		"""create entry"""
