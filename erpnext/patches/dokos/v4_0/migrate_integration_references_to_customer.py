@@ -1,0 +1,41 @@
+import frappe
+
+
+def execute():
+	for ir in frappe.get_all("Integration References"):
+		doc = frappe.get_doc("Integration References", ir.name)
+		customer = frappe.get_doc("Customer", doc.customer)
+
+		if not doc.stripe_customer_id and not doc.gocardless_customer_id:
+			return
+
+		if doc.stripe_customer_id:
+			customer.append(
+				"payment_gateways_references",
+				{
+					"payment_gateway": frappe.db.get_value(
+						"Payment Gateway",
+						dict(gateway_settings="Stripe Settings", gateway_controller=doc.stripe_settings, disabled=0),
+					),
+					"customer_id": doc.stripe_customer_id,
+				},
+			)
+
+		if doc.gocardless_customer_id:
+			customer.append(
+				"payment_gateways_references",
+				{
+					"payment_gateway": frappe.db.get_value(
+						"Payment Gateway",
+						dict(
+							gateway_settings="GoCardless Settings",
+							gateway_controller=doc.gocardless_settings,
+							disabled=0,
+						),
+					),
+					"customer_id": doc.gocardless_customer_id,
+				},
+			)
+
+		customer.flags.ignore_mandatory = True
+		customer.save()
