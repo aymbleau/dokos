@@ -44,7 +44,10 @@ frappe.query_reports["Sales Pipeline Analytics"] = {
 			fieldname: "based_on",
 			label: __("Based On"),
 			fieldtype: "Select",
-			options: "Number\nAmount",
+			options: [
+				{label: __("Number", null, "Sales Pipeline Analytics"), value: "Number"},
+				{label: __("Amount"), value: "Amount"},
+			],
 			default: "Number"
 		},
 		{
