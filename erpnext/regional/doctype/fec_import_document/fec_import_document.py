@@ -126,7 +126,7 @@ class FECImportDocument(Document):
 		row.account = accounts.get(row.comptenum)
 
 	def get_party(self, row):
-		if row.party_type and row.party:
+		if not row.compauxnum or (row.party_type and row.party):
 			return
 
 		journal_type = frappe.get_cached_value("Accounting Journal", row.accounting_journal, "type")
@@ -135,31 +135,11 @@ class FECImportDocument(Document):
 		compte_aux = None
 		compte_aux_type = None
 		if journal_type in ("Sales", "Bank") or account_type == "Receivable":
-			if compte_aux := (
-				frappe.db.exists("Customer", row.compauxnum)
-				or frappe.db.get_value(
-					"Party Account",
-					dict(company=self.company, account=row.account, parenttype="Customer"),
-					"parent",
-				)
-			):
+			if compte_aux := frappe.db.exists("Customer", row.compauxnum):
 				compte_aux_type = "Customer"
-
-		if (journal_type == "Purchase" or account_type == "Payable") or (
-			not compte_aux and journal_type == "Bank"
-		):
-			if compte_aux := (
-				frappe.db.exists("Supplier", row.compauxnum)
-				or frappe.db.get_value(
-					"Party Account",
-					dict(company=self.company, account=row.account, parenttype="Supplier"),
-					"parent",
-				)
-			):
+		elif journal_type in ("Purchase", "Bank") or account_type == "Payable":
+			if compte_aux := frappe.db.exists("Supplier", row.compauxnum):
 				compte_aux_type = "Supplier"
-
-		if not row.compauxnum and not (compte_aux and compte_aux_type):
-			return
 
 		if account_type in ["Receivable", "Payable"] and not (compte_aux and compte_aux_type):
 			if account_type == "Receivable":
@@ -479,7 +459,7 @@ class FECImportDocument(Document):
 		party_remark = None
 		for line in self.gl_entries:
 			if line.comptenum.startswith("40") or line.comptenum.startswith("41"):
-				if line.compauxnum:
+				if line.compauxnum or (line.party_type and line.party):
 					party_name = line.party
 
 				party_account = line.account
