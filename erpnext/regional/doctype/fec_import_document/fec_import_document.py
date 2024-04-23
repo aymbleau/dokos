@@ -479,7 +479,7 @@ class FECImportDocument(Document):
 		party_remark = None
 		for line in self.gl_entries:
 			if line.comptenum.startswith("40") or line.comptenum.startswith("41"):
-				if line.compauxnum:
+				if line.compauxnum or (line.party_type and line.party):
 					party_name = line.party
 
 				party_account = line.account
