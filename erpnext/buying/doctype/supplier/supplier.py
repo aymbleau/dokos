@@ -12,11 +12,7 @@ from frappe.contacts.address_and_contact import (
 from frappe.model.naming import set_name_by_naming_series, set_name_from_naming_options
 
 import erpnext
-from erpnext.accounts.party import (  # noqa
-	get_dashboard_info,
-	get_timeline_data,
-	validate_party_accounts,
-)
+from erpnext.accounts.party import get_dashboard_info, validate_party_accounts
 from erpnext.controllers.website_list_for_contact import add_role_for_portal_user
 from erpnext.utilities.transaction_base import TransactionBase
 
