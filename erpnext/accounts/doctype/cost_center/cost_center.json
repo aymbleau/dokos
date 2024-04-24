@@ -121,7 +121,7 @@
    "label": "Disabled"
   }
  ],
- "icon": "fa fa-money",
+ "icon": "uil uil-money-bill",
  "idx": 1,
  "is_tree": 1,
  "links": [],
