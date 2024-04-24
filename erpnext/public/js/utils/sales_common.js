@@ -27,7 +27,8 @@ erpnext.sales_common = {
 					return {
 						query: "erpnext.controllers.queries.get_project_name",
 						filters: {
-							'customer': doc.customer
+							'customer': doc.customer,
+							'company': doc.company
 						}
 					}
 				});

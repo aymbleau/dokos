@@ -273,6 +273,11 @@ def get_project_name(doctype, txt, searchfield, start, page_len, filters):
 			(proj.customer == filters.get("customer")) | proj.customer.isnull() | proj.customer == ""
 		)
 
+	if filters and filters.get("company"):
+		qb_filter_and_conditions.append(
+			(proj.company == filters.get("company")) | proj.company.isnull() | proj.company == ""
+		)
+
 	qb_filter_and_conditions.append(proj.status.notin(["Completed", "Cancelled"]))
 
 	q = qb.from_(proj)
