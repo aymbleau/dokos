@@ -385,6 +385,7 @@ erpnext.patches.dokos.v4_0.add_customer_to_payment_request
 erpnext.accounts.doctype.mode_of_payment.patches.migrate_fees_and_cost_center_to_account_table
 erpnext.patches.dokos.v4_0.migrate_integration_references_to_customer
 execute:frappe.delete_doc_if_exists("DocType", "Integration References")
+execute:frappe.delete_doc_if_exists("DocType", "Social Media Post")
 # @dokos
 
 
