@@ -2,8 +2,11 @@ import frappe
 
 
 def execute():
+	frappe.reload_doc("selling", "doctype", "customer")
+	frappe.reload_doc("selling", "doctype", "payment_gateways_references")
+
 	for ir in frappe.get_all("Integration References"):
-		doc = frappe.get_doc("Integration References", ir.name)
+		doc = frappe.db.get_value("Integration References", ir.name, "*", as_dict=True)
 		customer = frappe.get_doc("Customer", doc.customer)
 
 		if not doc.stripe_customer_id and not doc.gocardless_customer_id:
