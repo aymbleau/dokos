@@ -1199,20 +1199,14 @@ class TestDeliveryNote(FrappeTestCase):
 		for entry in reposting_entries:
 			doc = frappe.get_doc("Repost Item Valuation", entry.name)
 			doc.cancel()
-			doc.delete()
 
-		frappe.db.set_single_value("Accounts Settings", "delete_linked_ledger_entries", 1)
-
-		dn.reload()
-		dn.delete()
-
-		bundle = frappe.db.get_value(
-			"Serial and Batch Bundle", {"voucher_detail_no": packed_name}, "name"
+		# @dokos: Delivery notes cannot be deleted if they are linked to ledger entries
+		bundle_status = frappe.db.get_value(
+			"Serial and Batch Bundle", {"voucher_detail_no": packed_name}, "is_cancelled"
 		)
-		self.assertFalse(bundle)
+		self.assertEqual(bundle_status, 1)
 
 		frappe.db.set_single_value("Stock Settings", "use_serial_batch_fields", 1)
-		frappe.db.set_single_value("Accounts Settings", "delete_linked_ledger_entries", 0)
 
 	def test_payment_terms_are_fetched_when_creating_sales_invoice(self):
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import (
