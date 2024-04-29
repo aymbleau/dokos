@@ -1189,7 +1189,22 @@ class TestDeliveryNote(FrappeTestCase):
 		dn.load_from_db()
 
 		batch_no = get_batch_from_bundle(dn.packed_items[0].serial_and_batch_bundle)
+		packed_name = dn.packed_items[0].name
 		self.assertTrue(batch_no)
+
+		dn.cancel()
+
+		# Cancel the reposting entry
+		reposting_entries = frappe.get_all("Repost Item Valuation", filters={"docstatus": 1})
+		for entry in reposting_entries:
+			doc = frappe.get_doc("Repost Item Valuation", entry.name)
+			doc.cancel()
+
+		# @dokos: Delivery notes cannot be deleted if they are linked to ledger entries
+		bundle_status = frappe.db.get_value(
+			"Serial and Batch Bundle", {"voucher_detail_no": packed_name}, "is_cancelled"
+		)
+		self.assertEqual(bundle_status, 1)
 
 		frappe.db.set_single_value("Stock Settings", "use_serial_batch_fields", 1)
 
