@@ -96,11 +96,9 @@ class PaymentOrder(Document):
 		)
 		if not settings:
 			frappe.throw(
-				_("Please create a {0} document to configure the generation of your XML file").format(
-					get_url_to_form(
-						"Sepa Direct Debit Settings", "Sepa Direct Debit Settings", _("Sepa Direct Debit Settings")
-					)
-				)
+				_(
+					"Please create a <a href='{0}'>Sepa Direct Debit Settings</a> document to configure the generation of your XML file"
+				).format(get_url_to_form("Sepa Direct Debit Settings"))
 			)
 
 		sepa_file = frappe.new_doc("Sepa Direct Debit")
