@@ -298,8 +298,9 @@ class PaymentReconciliation(Document):
 
 		accounts = [self.receivable_payable_account]
 
-		if self.default_advance_account:
-			accounts.append(self.default_advance_account)
+		# @dokos
+		# if self.default_advance_account:
+		# 	accounts.append(self.default_advance_account)
 
 		non_reconciled_invoices = get_outstanding_invoices(
 			self.party_type,
