@@ -6,14 +6,24 @@ frappe.tour["Subscription"] = {
 			next_step_tab: "venue_management_tab"
 		},
 		{
-			previous_step_tab: "__details",
+			fieldname: "recurrence_period",
+			description: "Choisir une période de récurrence prédéfinie ou en créer une nouvelle.<br>Le lien → permet d’accéder aux détails de la facturation."
+		},
+		{
+			fieldname: "generate_invoice_at_period_start",
+			description: `- Case cochée : Génère une facture au début de la période: Paiement à échoir<br>
+				- Case décochée : Génère une facture à la fin de la période: Paiement à terme échu.<br>
+				- Cette case est cochée par défaut, il faut se rendre sur le lien → période de récurrence pour faire cette modification`
+		},
+		{
+			fieldname: "terms_and_conditions",
+			description: "Vous pouvez créer un modèle de termes et conditions et le modifier en fonction des spécificités de la transaction."
+		},
+		{
 			fieldname: "booking_credits_allocation",
-			description: `Permet de définir des règles d'allocation de crédits de réservation.<br>
-				- Sélectionnez un type de crédit de réservation.<br>
-				- Indiquez la quantité à allouer.<br>
-				- Indiquez une règle de récurrence. Les crédits seront alloués selon cette règle.<br>
-				- Indiquez une durée avant expiration
-			`
+			description: `Vous pouvez définir des règles d'allocation de crédits.<br>
+				Indiquez le type de crédits, la quantité, la récurrence et l'expiration de ceux-ci, ce qui veut dire que s'il ne sont pas consommés avant cette date, ils seront perdus.<br>
+				En laissant cette case vide, ils n'auront pas de date d'expiration.`
 		}
 	]
 }
