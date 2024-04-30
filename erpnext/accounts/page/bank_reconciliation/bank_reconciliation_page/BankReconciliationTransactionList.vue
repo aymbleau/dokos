@@ -200,7 +200,8 @@ async function make_journal_entry() {
 		primary_action: () => {
 			set_totals();
 			const values = dialog.get_values()
-			if (values.debit != values.credit) {
+			const precision = cint(frappe.boot.sysdefaults && frappe.boot.sysdefaults.float_precision) || 2
+			if (flt(values.debit, precision) != flt(values.credit, precision)) {
 				frappe.show_alert(
 					{
 						message: __(`Total debit should be equal to total credit`),
