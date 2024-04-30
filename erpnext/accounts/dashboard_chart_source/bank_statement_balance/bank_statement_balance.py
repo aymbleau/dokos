@@ -28,9 +28,6 @@ def get(
 ):
 	filters = frappe.parse_json(filters)
 
-	if not filters.get("bank_account"):
-		return {}
-
 	start_date = from_date or add_months(nowdate(), -3)
 	if filters.get("range"):
 		if filters.get("range") == "Quarterly":
@@ -52,8 +49,10 @@ def get(
 	query_filters = {
 		"date": ("between", [filters.get("from_date"), filters.get("to_date")]),
 		"docstatus": 1,
-		"bank_account": filters.get("bank_account"),
 	}
+
+	if filters.get("bank_account"):
+		query_filters["bank_account"] = filters.get("bank_account")
 
 	bank_transactions = frappe.get_all(
 		"Bank Transaction", filters=query_filters, fields=["date", "debit", "credit", "bank_account"]
