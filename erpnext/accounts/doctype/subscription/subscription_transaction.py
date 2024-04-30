@@ -341,6 +341,7 @@ class SubscriptionPaymentRequestGenerator:
 
 			if (
 				not frappe.conf.mute_payment_gateways
+				and not self.subscription.no_automatic_payment
 				and float(payment_request.get("grand_total")) > 0
 				and payment_request_document.check_if_immediate_payment_is_autorized()
 			):
