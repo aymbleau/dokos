@@ -128,7 +128,7 @@ class BankReconciliation:
 							"payment_document": self.reconciliation_doctype,
 							"payment_entry": self.documents[0]["name"],
 							"allocated_amount": allocated_amount,
-							"party": self.documents[0][PARTY_FIELD.get(self.reconciliation_doctype)],
+							"party": self.documents[0].get(PARTY_FIELD.get(self.reconciliation_doctype)),
 							"date": getdate(date_value),
 						},
 					)
