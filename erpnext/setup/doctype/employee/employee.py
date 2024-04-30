@@ -285,9 +285,7 @@ def get_holiday_list_for_employee(employee, raise_exception=True):
 		holiday_list = frappe.get_cached_value("Company", company, "default_holiday_list")
 
 	if not holiday_list and raise_exception:
-		frappe.throw(
-			_("Please set a default Holiday List for Employee {0} or Company {1}").format(employee, company)
-		)
+		frappe.throw(_("Please set a default Holiday List for Company {0}").format(company))
 
 	return holiday_list
 
