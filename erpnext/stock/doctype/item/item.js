@@ -15,7 +15,10 @@ frappe.ui.form.on("Item", {
 		frm.add_fetch('tax_type', 'tax_rate', 'tax_rate');
 
 		frm.make_methods = {
-			'Sales Order': () => {
+			Quotation: () => {
+				open_form(frm, "Quotation", "Quotation Item", "items");
+			},
+			"Sales Order": () => {
 				open_form(frm, "Sales Order", "Sales Order Item", "items");
 			},
 			'Delivery Note': () => {
