@@ -275,6 +275,7 @@ erpnext.patches.dokos.v3_0.update_remarks
 erpnext.patches.dokos.v3_0.single_accounting_journal_for_bank_transactions
 execute:frappe.rename_doc("Report", "Fichier des Ecritures Comptables [FEC]", "Fichier des Ecritures Comptables", force=True)
 erpnext.patches.dokos.v4_0.remove_payment_gateway_custom_fields
+erpnext.patches.dokos.v4_0.migrate_integration_references_to_customer
 
 
 [post_model_sync]
@@ -381,9 +382,7 @@ execute:frappe.delete_doc_if_exists("DocType", "Subscription Event")
 erpnext.patches.dokos.v4_0.set_mode_of_payment_in_payment_requests
 erpnext.patches.dokos.v4_0.add_customer_to_payment_request
 erpnext.accounts.doctype.mode_of_payment.patches.migrate_fees_and_cost_center_to_account_table
-erpnext.accounts.doctype.subscription.patches.use_the_correct_state_key_for_sales_invoices
 execute:frappe.delete_doc_if_exists("DocType", "Integration References")
-execute:frappe.delete_doc_if_exists("DocType", "Social Media Post")
 # @dokos
 
 
