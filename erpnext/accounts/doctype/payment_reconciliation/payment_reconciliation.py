@@ -287,7 +287,7 @@ class PaymentReconciliation(Document):
 	def add_payment_entries(self, non_reconciled_payments):
 		self.set("payments", [])
 
-		for payment in non_reconciled_payments:
+		for payment in sorted(non_reconciled_payments, key=lambda e: e.get("posting_date")):
 			row = self.append("payments", {})
 			row.update(payment)
 
@@ -327,7 +327,7 @@ class PaymentReconciliation(Document):
 		# Populate 'invoices' with JVs and Invoices to reconcile against
 		self.set("invoices", [])
 
-		for entry in non_reconciled_invoices:
+		for entry in sorted(non_reconciled_invoices, key=lambda e: e.get("posting_date")):
 			inv = self.append("invoices", {})
 			inv.invoice_type = entry.get("voucher_type")
 			inv.invoice_number = entry.get("voucher_no")
