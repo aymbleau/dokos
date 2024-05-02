@@ -323,13 +323,51 @@ class FECImport(Document):
 						"type": _("parties reconciled"),
 					},
 				)
+
 				pr = self.create_payment_reconciliation(party_type, data[0], data[1])
 				pr.get_unreconciled_entries()
 				invoices = [x.as_dict() for x in pr.get("invoices")]
 				payments = [x.as_dict() for x in pr.get("payments")]
-				if invoices and payments:
-					pr.allocate_entries(frappe._dict({"invoices": invoices, "payments": payments}))
-					pr.reconcile()
+
+				invoices_by_let = defaultdict(list)
+				for invoice in invoices:
+					if fec_import_doc := frappe.db.get_value(
+						"FEC Import Document",
+						dict(
+							linked_document_type=invoice.invoice_type,
+							linked_document=invoice.invoice_number,
+							fec_import=self.name,
+						),
+					):
+						import_document = frappe.get_doc("FEC Import Document", fec_import_doc)
+						for gl_entry in import_document.gl_entries:
+							if gl_entry.party_type and gl_entry.ecriturelet:
+								invoices_by_let[gl_entry.ecriturelet].append(invoice)
+
+				payments_by_let = defaultdict(list)
+				for payment in payments:
+					if fec_import_doc := frappe.db.get_value(
+						"FEC Import Document",
+						dict(
+							linked_document_type=payment.reference_type,
+							linked_document=payment.reference_name,
+							fec_import=self.name,
+						),
+					):
+						import_document = frappe.get_doc("FEC Import Document", fec_import_doc)
+						for gl_entry in import_document.gl_entries:
+							if gl_entry.party_type and gl_entry.ecriturelet:
+								payments_by_let[gl_entry.ecriturelet].append(payment)
+
+				for ref in invoices_by_let:
+					if invoices_by_let.get(ref) and payments_by_let.get(ref):
+						pr.allocate_entries(
+							frappe._dict({"invoices": invoices_by_let.get(ref), "payments": payments_by_let.get(ref)})
+						)
+						try:
+							pr.reconcile()
+						except Exception:
+							frappe.log_error(_("FEC reconciliation error"))
 
 	def create_payment_reconciliation(self, party_type, party, party_account):
 		pr = frappe.new_doc("Payment Reconciliation")
