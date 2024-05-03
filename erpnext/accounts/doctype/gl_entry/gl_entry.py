@@ -45,6 +45,7 @@ class GLEntry(Document):
 		debit_in_account_currency: DF.Currency
 		debit_in_transaction_currency: DF.Currency
 		due_date: DF.Date | None
+		ecriturenum: DF.Int
 		finance_book: DF.Link | None
 		fiscal_year: DF.Link | None
 		is_advance: DF.Literal["No", "Yes"]

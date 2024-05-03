@@ -28,7 +28,7 @@
    "fieldname": "type",
    "fieldtype": "Select",
    "label": "Type",
-   "options": "Sales\nPurchase\nCash\nBank\nMiscellaneous"
+   "options": "Sales\nPurchase\nCash\nBank\nOpening\nMiscellaneous"
   },
   {
    "fieldname": "conditions_section",
@@ -76,7 +76,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-04-17 11:03:25.242452",
+ "modified": "2024-05-03 14:52:20.933209",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounting Journal",
