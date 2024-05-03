@@ -28,7 +28,7 @@ class AccountingJournal(Document):
 		disabled: DF.Check
 		journal_code: DF.Data
 		journal_name: DF.Data
-		type: DF.Literal["Sales", "Purchase", "Cash", "Bank", "Miscellaneous"]
+		type: DF.Literal["Sales", "Purchase", "Cash", "Bank", "Opening", "Miscellaneous"]
 	# end: auto-generated types
 
 	def autoname(self):
