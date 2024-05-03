@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.model.meta import get_field_precision
 from frappe.model.naming import make_autoname
-from frappe.utils import cint, flt, formatdate, getdate, now
+from frappe.utils import cint, cstr, flt, formatdate, getdate, now
 
 import erpnext
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
