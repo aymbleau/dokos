@@ -12,6 +12,7 @@ frappe.dashboards.chart_sources["Bank Statement Balance"] = {
 			label: __("Company"),
 			fieldtype: "Link",
 			options: "Company",
+			reqd: 1,
 			default: frappe.defaults.get_user_default("Company"),
 		},
 		{
@@ -19,6 +20,15 @@ frappe.dashboards.chart_sources["Bank Statement Balance"] = {
 			label: __("Bank Account"),
 			fieldtype: "Link",
 			options: "Bank Account",
+			reqd: 1,
+			get_query: function() {
+				return {
+					filters: {
+						'company': this.dialog.get_value("company"),
+						'is_company_account': 1
+					}
+				}
+			}
 		},
 		{
 			fieldname: "range",

@@ -50,6 +50,7 @@ def get(
 		"date": ("between", [filters.get("from_date"), filters.get("to_date")]),
 		"docstatus": 1,
 	}
+
 	if filters.get("bank_account"):
 		query_filters["bank_account"] = filters.get("bank_account")
 
