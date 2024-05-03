@@ -44,6 +44,9 @@ def _reconcile_transactions(bank_transactions):
 class AutoBankReconciliation:
 	def __init__(self, bank_transaction):
 		self.bank_transaction = bank_transaction
+		self.bank_account = frappe.get_cached_value(
+			"Bank Account", self.bank_transaction.get("bank_account"), "account"
+		)
 		self.documents = []
 
 	def reconcile(self):
@@ -124,7 +127,11 @@ class AutoBankReconciliation:
 	def get_corresponding_payment_entries(self, matching_name):
 		if frappe.db.exists("Payment Entry", matching_name):
 			doc = frappe.get_doc("Payment Entry", matching_name)
-			if doc.docstatus == 1 and doc.status == "Unreconciled":
+			if (
+				doc.docstatus == 1
+				and doc.status == "Unreconciled"
+				and self.bank_account in [doc.paid_from, doc.paid_to]
+			):
 				return doc
 
 
