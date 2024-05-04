@@ -2,7 +2,6 @@
 # For license information, please see license.txt
 
 import io
-import re
 import zipfile
 
 import frappe
@@ -120,6 +119,7 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 			debit_currency,
 			credit_currency,
 			gle.accounting_entry_number,
+			gle.ecriturenum,
 			gle.voucher_type,
 			gle.voucher_no,
 			gle.against_voucher_type,
@@ -130,6 +130,7 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 			gle.party,
 			gle.accounting_journal,
 			gle.remarks,
+			gle.is_opening,
 			sales_invoice.name.as_("InvName"),
 			sales_invoice.title.as_("InvTitle"),
 			sales_invoice.posting_date.as_("InvPostDate"),
@@ -149,9 +150,13 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 			employee.employee_name,
 			employee.name.as_("empName"),
 		)
-		.where((gle.company == company) & (gle.fiscal_year == fiscal_year))
-		.groupby(gle.voucher_type, gle.voucher_no, gle.account, gle.name, gle.accounting_entry_number)
-		.orderby(gle.posting_date, gle.voucher_no, gle.accounting_entry_number)
+		.where(
+			(gle.company == company)
+			& (gle.fiscal_year == fiscal_year)
+			& (gle.voucher_type != "Period Closing Voucher")
+		)
+		.groupby(gle.voucher_type, gle.voucher_no, gle.account, gle.name, gle.ecriturenum)
+		.orderby(gle.accounting_journal, gle.ecriturenum, gle.posting_date)
 	)
 
 	if from_date:
@@ -165,6 +170,7 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 
 def get_result(company, fiscal_year, from_date, to_date):
 	data = get_gl_entries(company, fiscal_year, from_date, to_date)
+	data = order_data(data)
 
 	result = []
 
@@ -174,6 +180,11 @@ def get_result(company, fiscal_year, from_date, to_date):
 		filters={"Company": company},
 		fields=["name", "account_number", "account_name"],
 	)
+	journal_codes = {
+		j.name: j.journal_code
+		for j in frappe.get_all("Accounting Journal", fields=["journal_code", "name"])
+	}
+
 	journals = {
 		j.journal_code: j.journal_name
 		for j in frappe.get_all("Accounting Journal", fields=["journal_code", "journal_name"])
@@ -182,8 +193,10 @@ def get_result(company, fiscal_year, from_date, to_date):
 	party_data = [x for x in data if x.get("against_voucher")]
 
 	for d in data:
-		JournalCode = d.get("accounting_journal") or re.split("-|/|[0-9]", d.get("voucher_no"))[0]
-		EcritureNum = d.get("accounting_entry_number")
+		JournalCode = journal_codes.get(
+			d.get("accounting_journal")
+		)  # or re.split("-|/|[0-9]", d.get("voucher_no"))[0]
+		EcritureNum = d.get("ecriturenum") or d.get("accounting_entry_number")
 
 		EcritureDate = format_datetime(d.get("GlPostDate"), "yyyyMMdd")
 
@@ -316,6 +329,27 @@ def get_date_let(d, data):
 			return format_datetime(max([x.get("posting_date") for x in let_vouchers]), "yyyyMMdd")
 
 	return format_datetime(max(let_dates), "yyyyMMdd") if len(let_dates) > 1 else None
+
+
+def order_data(data):
+	ano_data = []
+	other_data = []
+
+	ano_journal = frappe.db.get_value("Accounting Journal", filters={"type": "Opening"})
+
+	for d in data:
+		if ano_journal:
+			if d.accounting_journal == ano_journal:
+				ano_data.append(d)
+			else:
+				other_data.append(d)
+		else:
+			if d.is_opening:
+				ano_data.append(d)
+			else:
+				other_data.append(d)
+
+	return ano_data + other_data
 
 
 @frappe.whitelist()
