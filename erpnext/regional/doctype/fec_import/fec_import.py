@@ -361,10 +361,10 @@ class FECImport(Document):
 
 				for ref in invoices_by_let:
 					if invoices_by_let.get(ref) and payments_by_let.get(ref):
-						pr.allocate_entries(
-							frappe._dict({"invoices": invoices_by_let.get(ref), "payments": payments_by_let.get(ref)})
-						)
 						try:
+							pr.allocate_entries(
+								frappe._dict({"invoices": invoices_by_let.get(ref), "payments": payments_by_let.get(ref)})
+							)
 							pr.reconcile()
 						except Exception:
 							frappe.log_error(_("FEC reconciliation error"))
