@@ -336,7 +336,6 @@ class FECImport(Document):
 						dict(
 							linked_document_type=invoice.invoice_type,
 							linked_document=invoice.invoice_number,
-							fec_import=self.name,
 						),
 					):
 						import_document = frappe.get_doc("FEC Import Document", fec_import_doc)
@@ -351,7 +350,6 @@ class FECImport(Document):
 						dict(
 							linked_document_type=payment.reference_type,
 							linked_document=payment.reference_name,
-							fec_import=self.name,
 						),
 					):
 						import_document = frappe.get_doc("FEC Import Document", fec_import_doc)
@@ -361,10 +359,10 @@ class FECImport(Document):
 
 				for ref in invoices_by_let:
 					if invoices_by_let.get(ref) and payments_by_let.get(ref):
-						pr.allocate_entries(
-							frappe._dict({"invoices": invoices_by_let.get(ref), "payments": payments_by_let.get(ref)})
-						)
 						try:
+							pr.allocate_entries(
+								frappe._dict({"invoices": invoices_by_let.get(ref), "payments": payments_by_let.get(ref)})
+							)
 							pr.reconcile()
 						except Exception:
 							frappe.log_error(_("FEC reconciliation error"))
