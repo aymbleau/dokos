@@ -45,3 +45,8 @@ force_grid_wrap = 0
 use_parentheses = true
 ensure_newline_before_comments = true
 indent = "\t"
+
+[project.urls]
+Homepage = "https://dokos.io/"
+Repository = "https://gitlab.com/dokos/dokos.git"
+"Bug Reports" = "https://gitlab.com/dokos/dokos/-/issues"
