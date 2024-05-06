@@ -336,7 +336,6 @@ class FECImport(Document):
 						dict(
 							linked_document_type=invoice.invoice_type,
 							linked_document=invoice.invoice_number,
-							fec_import=self.name,
 						),
 					):
 						import_document = frappe.get_doc("FEC Import Document", fec_import_doc)
@@ -351,7 +350,6 @@ class FECImport(Document):
 						dict(
 							linked_document_type=payment.reference_type,
 							linked_document=payment.reference_name,
-							fec_import=self.name,
 						),
 					):
 						import_document = frappe.get_doc("FEC Import Document", fec_import_doc)
