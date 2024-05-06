@@ -5,7 +5,7 @@ def execute():
 	frappe.reload_doc("selling", "doctype", "customer")
 	frappe.reload_doc("selling", "doctype", "payment_gateways_references")
 
-	for ir in frappe.get_all("Integration References"):
+	for ir in frappe.db.sql("select name from `tabIntegration References`", as_dict=True):
 		doc = frappe.db.get_value("Integration References", ir.name, "*", as_dict=True)
 		customer = frappe.get_doc("Customer", doc.customer)
 
