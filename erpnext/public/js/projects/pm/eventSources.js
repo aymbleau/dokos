@@ -11,21 +11,21 @@ const withHoursDiplay = (/** @type {PMViewEventSource} */ C) => {
 				return {
 					fieldname: "Duration",
 					title: frappe.format(Math.round(hours * 60) * 60, { fieldtype: "Duration" }),
-				}
+				};
 			}
 			return super.buildEventTextPart(fieldname, info);
 		}
-	}
+	};
 	WithHoursDiplay.name = C.name + "_WithHoursDiplay";
 	return WithHoursDiplay;
-}
+};
 
 const extractTime = (x) => {
 	if (typeof x !== "string") return x;
 	const re = /\d\d:\d\d:\d\d/g;
 	const match = x.match(re);
 	return match?.[0] ?? x;
-}
+};
 
 export class PMSource_TaskAssigments extends withHoursDiplay(PMViewEventSource) {
 	doctype = "Task Assignment";
@@ -46,7 +46,9 @@ export class PMSource_TaskAssigmentsLog extends PMSource_TaskAssigments {
 	}
 
 	setupLegend(/** @type {HTMLElement} */ container) {
-		container.append(this.makeLegendItem(__("Assigned"), { color: "orange", doctype: "Task Assignment" }));
+		container.append(
+			this.makeLegendItem(__("Assigned"), { color: "orange", doctype: "Task Assignment" })
+		);
 	}
 
 	/** @protected */ async getFilters() {
@@ -161,14 +163,18 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 
 	/** @private */ isDocWritableFromEvent(info) {
 		const { doctype, name } = this.grabEventDocinfo(info);
-		if (!doctype || !name) { return false; }
-		if (doctype !== "Timesheet Detail" && doctype !== "Task Assignment") { return false; }
+		if (!doctype || !name) {
+			return false;
+		}
+		if (doctype !== "Timesheet Detail" && doctype !== "Task Assignment") {
+			return false;
+		}
 
 		let permDt = doctype;
 		if (permDt === "Timesheet Detail") {
 			permDt = "Timesheet";
 		}
-		return frappe.model.can_write(permDt)
+		return frappe.model.can_write(permDt);
 	}
 
 	/** @override */
@@ -227,7 +233,7 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 			ta = await this.get_task_assignment_for_event(event);
 		}
 
-		let duration = (tl?.["hours"] * 3600) || (ta?.["duration"]) || 0;
+		let duration = tl?.["hours"] * 3600 || ta?.["duration"] || 0;
 		duration = Math.round(duration / 60) * 60;
 		const start_time = extractTime(tl?.start_time ?? tl?.start_time);
 		const values = {
@@ -259,7 +265,7 @@ export class PMSource_TaskAssigmentsAssign extends PMSource_TaskAssigments {
 		project: "project",
 		task: "task",
 		employee: "employee",
-	}
+	};
 
 	async getArgs(params) {
 		const args = await super.getArgs(params);
@@ -284,8 +290,8 @@ export class PMSource_TaskAssigmentsAssign extends PMSource_TaskAssigments {
 			doc.assigned_to = [
 				{
 					employee: resourceId,
-				}
-			]
+				},
+			];
 		}
 
 		return doc;

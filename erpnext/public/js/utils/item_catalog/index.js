@@ -17,7 +17,7 @@ erpnext.ItemCatalog = class ItemCatalog {
 			this.render_promise = this.render();
 		}
 		await this.render_promise;
-		this.catalog?.show()
+		this.catalog?.show();
 	}
 
 	async show_button() {
@@ -40,4 +40,4 @@ erpnext.ItemCatalog = class ItemCatalog {
 		const cb = () => this.show_catalog();
 		this.$btn = grid.add_custom_button(__("Catalog"), cb, "top");
 	}
-}
+};

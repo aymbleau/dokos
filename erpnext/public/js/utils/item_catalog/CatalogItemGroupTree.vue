@@ -70,7 +70,7 @@ watch(
 		if (props.node) {
 			tree.value = props.node;
 		} else {
-			tree.value = await getTree() || false;
+			tree.value = (await getTree()) || false;
 		}
 	},
 	{ immediate: true }
@@ -96,7 +96,12 @@ watch(
 				border-inline-start: 1px solid var(--border-color);
 			"
 		>
-			<CatalogItemGroupTree :depth="depth + 1" :node="child" v-for="child in sortedChildren" :key="child.name" />
+			<CatalogItemGroupTree
+				:depth="depth + 1"
+				:node="child"
+				v-for="child in sortedChildren"
+				:key="child.name"
+			/>
 		</div>
 	</details>
 	<div v-else-if="tree.name">
@@ -106,6 +111,11 @@ watch(
 		</button>
 	</div>
 	<template v-else>
-		<CatalogItemGroupTree :depth="depth + 1" :node="child" v-for="child in sortedChildren" :key="child.name" />
+		<CatalogItemGroupTree
+			:depth="depth + 1"
+			:node="child"
+			v-for="child in sortedChildren"
+			:key="child.name"
+		/>
 	</template>
 </template>

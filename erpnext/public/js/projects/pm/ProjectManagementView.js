@@ -7,7 +7,7 @@ import { PMViewCalendar_Timelog } from "./PMViewCalendar_Timelog";
 
 /** @typedef {"schedule" | "assign" | "log"} pm_mode_t */
 export class ProjectManagementView extends frappe.views.ListView {
-	/** @type {pm_mode_t} */ _mode = "log"
+	/** @type {pm_mode_t} */ _mode = "log";
 	get mode() {
 		return this._mode;
 	}
@@ -16,11 +16,11 @@ export class ProjectManagementView extends frappe.views.ListView {
 		this.setActiveCalendar();
 	}
 
-	/** @type {string} */ _date = ""
+	/** @type {string} */ _date = "";
 	get date() {
-		const dateObj = this.calendar?.fullcalendar?.getDate() // in UTC, which might be the previous day
+		const dateObj = this.calendar?.fullcalendar?.getDate(); // in UTC, which might be the previous day
 		const dateStr = dateObj && frappe.datetime.get_datetime_as_string(dateObj);
-		return dateStr?.slice(0,10) ?? this._date;
+		return dateStr?.slice(0, 10) ?? this._date;
 	}
 	set date(v) {
 		this._date = v;
@@ -28,7 +28,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 	}
 
 	get_search_params() {
-		const params = super.get_search_params()
+		const params = super.get_search_params();
 		params.append("view", this.mode);
 		params.append("date", this.date);
 		return params;
@@ -131,7 +131,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 		if (this._date) {
 			this.calendar.fullcalendar.gotoDate(this._date);
 			this.calendar.fullcalendar.on("datesSet", (info) => {
-				this._date = info.startStr.slice(0,10);
+				this._date = info.startStr.slice(0, 10);
 				this.update_url_with_filters();
 			});
 		}
@@ -149,7 +149,9 @@ export class ProjectManagementView extends frappe.views.ListView {
 	}
 
 	pm_setup_buttons() {
-		const buttonsContainer = $('<div class="flex flex-column" style="gap:var(--margin-md);"></div>').get(0);
+		const buttonsContainer = $('<div class="flex flex-column" style="gap:var(--margin-md);"></div>').get(
+			0
+		);
 		this.pmSidebar.appendChild(buttonsContainer);
 
 		const makeButton = (mode, label, icon) => {
@@ -190,21 +192,29 @@ export class ProjectManagementView extends frappe.views.ListView {
 
 	pm_setup_legend() {
 		/** @type {HTMLElement} */
-		this.legendContainer = $('<div class="flex flex-column py-4" style="gap: var(--margin-sm);"></div>').get(0);
+		this.legendContainer = $(
+			'<div class="flex flex-column py-4" style="gap: var(--margin-sm);"></div>'
+		).get(0);
 		this.legendContainer.classList.add("fc--project-management-view");
 		this.pmSidebar.appendChild(this.legendContainer);
 	}
 
 	getFilters() {
-		return this.filter_area?.get() || []
+		return this.filter_area?.get() || [];
 	}
 }
 
-frappe.views.registerCustomListView?.("Project Management", "pm", "es-line-time", ProjectManagementView, (listViewSelect) => {
-	return {
-		label: "Project Management",
-		condition: ["Project", "Task", "Task Assignment", "Timesheet"].includes(listViewSelect.doctype),
-		action: () => listViewSelect.set_route("pm"),
-		current_view_handler: () => {},
-	};
-});
+frappe.views.registerCustomListView?.(
+	"Project Management",
+	"pm",
+	"es-line-time",
+	ProjectManagementView,
+	(listViewSelect) => {
+		return {
+			label: "Project Management",
+			condition: ["Project", "Task", "Task Assignment", "Timesheet"].includes(listViewSelect.doctype),
+			action: () => listViewSelect.set_route("pm"),
+			current_view_handler: () => {},
+		};
+	}
+);

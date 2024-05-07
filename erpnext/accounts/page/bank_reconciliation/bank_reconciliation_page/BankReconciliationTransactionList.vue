@@ -31,7 +31,12 @@
 				<button type="button" class="btn btn-default" @click="auto_reconciliation">
 					{{ __("Automatic reconciliation") }}
 				</button>
-				<button v-if="selected_transactions.length" type="button" class="btn btn-primary" @click="make_journal_entry">
+				<button
+					v-if="selected_transactions.length"
+					type="button"
+					class="btn btn-primary"
+					@click="make_journal_entry"
+				>
 					{{ __("Match with a new journal entry") }}
 				</button>
 			</div>
@@ -40,78 +45,93 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
-import { TabulatorFull as Tabulator } from 'tabulator-tables';
+import { ref, onMounted, watch } from "vue";
+import { TabulatorFull as Tabulator } from "tabulator-tables";
 
 const props = defineProps({
 	bank_account: {
 		type: String,
-		default: null
+		default: null,
 	},
 	start_date: {
 		type: String,
-		default: null
+		default: null,
 	},
 	end_date: {
 		type: String,
-		default: null
+		default: null,
 	},
 	selected_transactions: {
 		type: Array,
-		default: () => []
-	}
-})
+		default: () => [],
+	},
+});
 
 const transactionslist = ref(null);
 const tabulator = ref(null);
 const tableData = ref([]);
-const list_filter = ref("Unreconciled")
+const list_filter = ref("Unreconciled");
 
 function get_transaction_list() {
 	if (props.bank_account && props.start_date && props.end_date) {
 		const query_filters = [
 			["Bank Transaction", "bank_account", "=", props.bank_account],
 			["Bank Transaction", "date", "between", [props.start_date, props.end_date]],
-			["Bank Transaction", "docstatus", "=", 1]
-		]
+			["Bank Transaction", "docstatus", "=", 1],
+		];
 
 		if (list_filter.value == "Unreconciled") {
-			query_filters.push(["Bank Transaction", "unallocated_amount", "!=", 0])
+			query_filters.push(["Bank Transaction", "unallocated_amount", "!=", 0]);
 		} else if (list_filter.value == "Reconciled") {
-			query_filters.push(["Bank Transaction", "unallocated_amount", "=", 0])
+			query_filters.push(["Bank Transaction", "unallocated_amount", "=", 0]);
 		}
 
-		return frappe.xcall('frappe.client.get_list', {
-			doctype: "Bank Transaction",
-			order_by: "date DESC",
-			fields: ["name", "date", "currency", "debit", "credit", "description", "allocated_amount", "unallocated_amount", "bank_account"],
-			filters: query_filters,
-			limit_page_length: 500,
-			limit_start: 0
-		}).then(r => {
-			const mapped_transactions = r.map(transaction => ({
-				...transaction,
-				amount: transaction.unallocated_amount,
-				link: frappe.utils.get_form_link("Bank Transaction", transaction.name)
-			}))
+		return frappe
+			.xcall("frappe.client.get_list", {
+				doctype: "Bank Transaction",
+				order_by: "date DESC",
+				fields: [
+					"name",
+					"date",
+					"currency",
+					"debit",
+					"credit",
+					"description",
+					"allocated_amount",
+					"unallocated_amount",
+					"bank_account",
+				],
+				filters: query_filters,
+				limit_page_length: 500,
+				limit_start: 0,
+			})
+			.then((r) => {
+				const mapped_transactions = r.map((transaction) => ({
+					...transaction,
+					amount: transaction.unallocated_amount,
+					link: frappe.utils.get_form_link("Bank Transaction", transaction.name),
+				}));
 
-			tableData.value = mapped_transactions;
-		})
+				tableData.value = mapped_transactions;
+			});
 	}
 }
 
 function change_filter(filter) {
 	list_filter.value = filter.value;
-	get_transaction_list()
+	get_transaction_list();
 }
 
 function auto_reconciliation() {
-	frappe.show_alert({ message: __(`Automatic reconciliation in progress`), indicator: "green" })
-	frappe.xcall('erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation.auto_bank_reconciliation',
-		{ bank_transactions: tableData.value }
-	).then(() => {
-		get_transaction_list()
-	})
+	frappe.show_alert({ message: __(`Automatic reconciliation in progress`), indicator: "green" });
+	frappe
+		.xcall(
+			"erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation.auto_bank_reconciliation",
+			{ bank_transactions: tableData.value }
+		)
+		.then(() => {
+			get_transaction_list();
+		});
 }
 
 async function make_journal_entry() {
@@ -127,15 +147,15 @@ async function make_journal_entry() {
 				label: __("Journal Entry Template"),
 				reqd: 1,
 				onchange: () => {
-					const values = dialog.get_values()
-					update_preview_table(values)
+					const values = dialog.get_values();
+					update_preview_table(values);
 				},
 				get_query: () => ({
 					query: "erpnext.accounts.doctype.journal_entry_template.journal_entry_template.get_bank_journal_entry_template",
 					filters: {
-						bank_account: bank_account_gl.message.account
-					}
-				})
+						bank_account: bank_account_gl.message.account,
+					},
+				}),
 			},
 			{
 				fieldname: "journal_entry_preview",
@@ -152,16 +172,16 @@ async function make_journal_entry() {
 						fieldtype: "Link",
 						options: "Account",
 						label: __("Account"),
-						in_list_view: 1
+						in_list_view: 1,
 					},
 					{
 						fieldname: "debit",
 						fieldtype: "Currency",
 						label: __("Debit"),
 						in_list_view: 1,
-						change: function() {
-							set_totals()
-						}
+						change: function () {
+							set_totals();
+						},
 					},
 					{
 						fieldname: "credit",
@@ -169,10 +189,10 @@ async function make_journal_entry() {
 						label: __("Credit"),
 						in_list_view: 1,
 						change: () => {
-							set_totals()
-						}
+							set_totals();
+						},
 					},
-				]
+				],
 			},
 			{
 				fieldname: "section_break",
@@ -182,7 +202,7 @@ async function make_journal_entry() {
 				fieldname: "debit",
 				fieldtype: "Currency",
 				label: __("Total Debit"),
-				read_only: 1
+				read_only: 1,
 			},
 			{
 				fieldname: "column_break",
@@ -192,95 +212,97 @@ async function make_journal_entry() {
 				fieldname: "credit",
 				fieldtype: "Currency",
 				label: __("Total Credit"),
-				read_only: 1
+				read_only: 1,
 			},
 		],
 		title: __("Make a new entry and reconcile it"),
 		primary_action_label: __("Create and reconcile"),
 		primary_action: () => {
 			set_totals();
-			const values = dialog.get_values()
-			const precision = cint(frappe.boot.sysdefaults && frappe.boot.sysdefaults.float_precision) || 2
+			const values = dialog.get_values();
+			const precision = cint(frappe.boot.sysdefaults && frappe.boot.sysdefaults.float_precision) || 2;
 			if (flt(values.debit, precision) != flt(values.credit, precision)) {
-				frappe.show_alert(
-					{
-						message: __(`Total debit should be equal to total credit`),
-						indicator: "green"
-					}
-				)
-				return
+				frappe.show_alert({
+					message: __(`Total debit should be equal to total credit`),
+					indicator: "green",
+				});
+				return;
 			}
 
-
-			frappe.call({
-				method: "erpnext.accounts.page.bank_reconciliation.bank_reconciliation.make_journal_entry_and_reconcile",
-				args: {
-					template: dialog.get_values(),
-					bank_account: props.bank_account,
-					transactions: props.selected_transactions
-				}
-			}).then(() => {
-				frappe.show_alert(
-					{
+			frappe
+				.call({
+					method: "erpnext.accounts.page.bank_reconciliation.bank_reconciliation.make_journal_entry_and_reconcile",
+					args: {
+						template: dialog.get_values(),
+						bank_account: props.bank_account,
+						transactions: props.selected_transactions,
+					},
+				})
+				.then(() => {
+					frappe.show_alert({
 						message: __(`Voucher created and automatically reconciled`),
-						indicator: "green"
-					}
-				)
-				get_transaction_list()
-			})
+						indicator: "green",
+					});
+					get_transaction_list();
+				});
 			dialog.hide();
-		}
+		},
 	});
 	dialog.show();
 
-	const update_preview_table = async(values) => {
-		data = []
+	const update_preview_table = async (values) => {
+		data = [];
 		if (!values.journal_entry_template) {
 			dialog.fields_dict.journal_entry_preview.grid.refresh();
-			return
+			return;
 		}
 
 		await frappe.model.with_doctype("Journal Entry Template");
 		await frappe.model.with_doc("Journal Entry Template", values.journal_entry_template);
 		const doc = frappe.get_doc("Journal Entry Template", values.journal_entry_template);
 
-		let total_allocated = false
-		const total_amount = props.selected_transactions.reduce((prev, curr) => prev + curr.amount, 0.0)
+		let total_allocated = false;
+		const total_amount = props.selected_transactions.reduce((prev, curr) => prev + curr.amount, 0.0);
 
-		doc.accounts.forEach(row => {
+		doc.accounts.forEach((row) => {
 			if (bank_account_gl.message.account == row.account) {
 				data.push({
 					account: row.account,
 					debit: total_amount > 0 ? Math.abs(total_amount) : 0.0,
-					credit: total_amount < 0 ? Math.abs(total_amount) : 0.0
-				})
+					credit: total_amount < 0 ? Math.abs(total_amount) : 0.0,
+				});
 			} else {
 				data.push({
 					account: row.account,
 					debit: total_amount < 0 && !total_allocated ? Math.abs(total_amount) : 0.0,
-					credit: total_amount > 0 && !total_allocated ? Math.abs(total_amount) : 0.0
-				})
+					credit: total_amount > 0 && !total_allocated ? Math.abs(total_amount) : 0.0,
+				});
 				if (!total_allocated) {
-					total_allocated = true
+					total_allocated = true;
 				}
 			}
-		})
+		});
 		set_totals();
 		dialog.fields_dict.journal_entry_preview.grid.refresh();
-	}
-
+	};
 
 	const set_totals = () => {
-		const values = dialog.get_values()
-		dialog.set_value("debit", values.journal_entry_preview.reduce((prev, curr) => prev + curr.debit, 0.0))
-		dialog.set_value("credit", values.journal_entry_preview.reduce((prev, curr) => prev + curr.credit, 0.0))
-	}
+		const values = dialog.get_values();
+		dialog.set_value(
+			"debit",
+			values.journal_entry_preview.reduce((prev, curr) => prev + curr.debit, 0.0)
+		);
+		dialog.set_value(
+			"credit",
+			values.journal_entry_preview.reduce((prev, curr) => prev + curr.credit, 0.0)
+		);
+	};
 }
 
-const emit = defineEmits(['transactionsChange'])
+const emit = defineEmits(["transactionsChange"]);
 function onSelectedRowsChange() {
 	var selectedData = tabulator.value.getSelectedData();
-	emit('transactionsChange', selectedData)
+	emit("transactionsChange", selectedData);
 }
 
 const columns = [
@@ -289,7 +311,7 @@ const columns = [
 		titleFormatter: "rowSelection",
 		cssClass: "text-center",
 		titleFormatterParams: {
-			rowRange: "active"
+			rowRange: "active",
 		},
 		hozAlign: "center",
 		headerSort: false,
@@ -305,7 +327,7 @@ const columns = [
 				return null;
 			}
 
-			return frappe.datetime.str_to_user(cellValue)
+			return frappe.datetime.str_to_user(cellValue);
 		},
 	},
 	{
@@ -331,12 +353,12 @@ const columns = [
 				return null;
 			}
 
-			return format_currency(cellValue, cellRowData.currency)
+			return format_currency(cellValue, cellRowData.currency);
 		},
 	},
 	{
 		title: __("Link"),
-		field: 'link',
+		field: "link",
 		headerSort: false,
 		formatter(cell, formatterParams, onRendered) {
 			const cellValue = cell.getValue();
@@ -345,10 +367,10 @@ const columns = [
 				return null;
 			}
 
-			return `<a href="${cellValue}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`
-		}
-	}
-]
+			return `<a href="${cellValue}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`;
+		},
+	},
+];
 
 onMounted(() => {
 	const tabulatorInstance = new Tabulator(transactionslist.value, {
@@ -362,54 +384,56 @@ onMounted(() => {
 		locale: true,
 		layout: "fitColumns",
 		langs: {
-			"default": {
-				"pagination": {
-					"page_size": __("Page Size"),
-					"page_title": __("Show Page"),
-					"first": __("First"),
-					"first_title": __("First Page"),
-					"last": __("Last"),
-					"last_title": __("Last Page"),
-					"prev": __("Prev"),
-					"prev_title": __("Prev Page"),
-					"next": __("Next"),
-					"next_title": __("Next Page"),
-					"all": __("All"),
-					"counter": {
-						"showing": __("Showing"),
-						"of": __("of"),
-						"rows": __("rows"),
-						"pages": __("pages"),
-					}
+			default: {
+				pagination: {
+					page_size: __("Page Size"),
+					page_title: __("Show Page"),
+					first: __("First"),
+					first_title: __("First Page"),
+					last: __("Last"),
+					last_title: __("Last Page"),
+					prev: __("Prev"),
+					prev_title: __("Prev Page"),
+					next: __("Next"),
+					next_title: __("Next Page"),
+					all: __("All"),
+					counter: {
+						showing: __("Showing"),
+						of: __("of"),
+						rows: __("rows"),
+						pages: __("pages"),
+					},
 				},
-			}
+			},
 		},
 	});
 
 	tabulator.value = tabulatorInstance;
 
 	tabulatorInstance.on("rowSelectionChanged", function (data, rows, selected, deselected) {
-		onSelectedRowsChange()
+		onSelectedRowsChange();
 	});
 
-	get_transaction_list()
-})
-
-watch(() => [props.bank_account, props.start_date, props.end_date], () => {
-	get_transaction_list()
+	get_transaction_list();
 });
+
+watch(
+	() => [props.bank_account, props.start_date, props.end_date],
+	() => {
+		get_transaction_list();
+	}
+);
 
 watch(tableData, (newData, oldData) => {
 	tabulator.value.replaceData(newData);
-})
+});
 
 defineExpose({
-	get_transaction_list
-})
-
+	get_transaction_list,
+});
 </script>
 
-<style lang='scss'>
+<style lang="scss">
 .transactions-table {
 	margin-bottom: 50px;
 	margin-top: 1rem;

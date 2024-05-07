@@ -1,6 +1,6 @@
-frappe.listview_settings['Item Booking'] = {
+frappe.listview_settings["Item Booking"] = {
 	hide_name_column: true,
-	get_indicator: function(doc) {
+	get_indicator: function (doc) {
 		if (doc.status == "Confirmed") {
 			return [__("Confirmed"), "green", "status,=,Confirmed"];
 		} else if (doc.status == "Cancelled") {
@@ -11,13 +11,13 @@ frappe.listview_settings['Item Booking'] = {
 			return [__("Not confirmed"), "grey", "status,=,Not confirmed"];
 		}
 	},
-	onload: function(list_view) {
+	onload: function (list_view) {
 		if (list_view.page.fields_dict.user) {
-			list_view.page.fields_dict.user.get_query = function() {
+			list_view.page.fields_dict.user.get_query = function () {
 				return {
 					query: "frappe.core.doctype.user.user.user_query",
-					filters: {ignore_user_type: 1}
-				}
+					filters: { ignore_user_type: 1 },
+				};
 			};
 		}
 
@@ -32,17 +32,16 @@ frappe.listview_settings['Item Booking'] = {
 					}
 				}
 
-			frappe.new_doc("Quotation")
-				.then(() => {
+				frappe.new_doc("Quotation").then(() => {
 					cur_frm.set_value("items", []);
 
 					frappe.call({
 						type: "POST",
 						method: "frappe.model.mapper.map_docs",
 						args: {
-							"method": "erpnext.venue.doctype.item_booking.item_booking.make_quotation",
-							"source_names": docnames,
-							"target_doc": cur_frm.doc
+							method: "erpnext.venue.doctype.item_booking.item_booking.make_quotation",
+							source_names: docnames,
+							target_doc: cur_frm.doc,
 						},
 						callback: function (r) {
 							if (!r.exc) {
@@ -50,12 +49,12 @@ frappe.listview_settings['Item Booking'] = {
 								cur_frm.dirty();
 								cur_frm.refresh();
 							}
-						}
+						},
 					});
-				})
+				});
 			}
 		};
 
 		list_view.page.add_action_item(__("Make a quotation"), create_quotation, false);
-	}
+	},
 };

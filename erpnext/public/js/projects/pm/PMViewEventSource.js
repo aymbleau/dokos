@@ -49,7 +49,7 @@ const FULLCALENDAR_EVENT_KEYS = [
 	"classNames",
 	"extendedProps",
 	"resourceId",
-]
+];
 
 /**
  * Calculate a 32 bit FNV-1a hash
@@ -61,7 +61,7 @@ const FULLCALENDAR_EVENT_KEYS = [
  * @returns {number}
  */
 function stringHash32(str, hval = 0x811c9dc5) {
-	for (let i = 0, l = str.length; i < l; ++i){
+	for (let i = 0, l = str.length; i < l; ++i) {
 		hval ^= str.charCodeAt(i);
 		hval += (hval << 1) + (hval << 4) + (hval << 7) + (hval << 8) + (hval << 24);
 	}
@@ -72,7 +72,6 @@ function stringHash32(str, hval = 0x811c9dc5) {
 function format_ymd(date) {
 	return moment(date).format("YYYY-MM-DD");
 }
-
 
 export class PMViewEventSource {
 	/** @type {Calendar?} */ calendar = null;
@@ -182,9 +181,15 @@ export class PMViewEventSource {
 
 	/** @private */ isDocWritableFromEvent(event) {
 		const { doctype, name } = this.grabEventDocinfo(event);
-		if (!doctype || !name) { return false; }
-		if (doctype !== this.doctype) { return false; }
-		if (!frappe.model.can_write(doctype)) { return false; }
+		if (!doctype || !name) {
+			return false;
+		}
+		if (doctype !== this.doctype) {
+			return false;
+		}
+		if (!frappe.model.can_write(doctype)) {
+			return false;
+		}
 		return true;
 	}
 
@@ -253,7 +258,10 @@ export class PMViewEventSource {
 	/** @protected */ mountEventWeight({ el, event }) {
 		let h = Number(event.extendedProps.weight) || 1;
 		h = Math.max(0.25, Math.min(h, 24));
-		h = `calc(${h} * var(--pm-event-base-height, 16px) + ${Math.max(0, h - 1)} * var(--pm-event-gap, 0px))`;
+		h = `calc(${h} * var(--pm-event-base-height, 16px) + ${Math.max(
+			0,
+			h - 1
+		)} * var(--pm-event-gap, 0px))`;
 		el.style.setProperty("--pm-event-height", h);
 	}
 
@@ -337,7 +345,7 @@ export class PMViewEventSource {
 		const name = info?.[fieldname] ?? info?.extendedProps?.[fieldname] ?? null;
 		if (!name) return null;
 		const doctype = map_field_to_doctype(fieldname);
-		const title = await getDocumentTitle(doctype, name) || name
+		const title = (await getDocumentTitle(doctype, name)) || name;
 		return { doctype, name, fieldname, title };
 	}
 
@@ -473,9 +481,9 @@ export class PMViewEventSource {
 		const key1 = getValue(this.mainKeys[0]);
 		const hash1 = (stringHash32(key1) >>> 16) % 360;
 
-		const hue = Math.round((hash1) % 360);
+		const hue = Math.round(hash1 % 360);
 		const saturation = 50;
-		const adjust = 20 + .5 * hue - (6.2e-2 * hue)**2 + (1.895e-2 * hue)**3;
+		const adjust = 20 + 0.5 * hue - (6.2e-2 * hue) ** 2 + (1.895e-2 * hue) ** 3;
 		const lightness = 60 - adjust / 2;
 		color = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 		color = frappe.ui.color.parse_color(color);

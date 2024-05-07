@@ -1,5 +1,5 @@
-frappe.listview_settings['Sepa Mandate'] = {
-	get_indicator: function(doc) {
+frappe.listview_settings["Sepa Mandate"] = {
+	get_indicator: function (doc) {
 		if (doc.status == "Pending customer approval") {
 			return [__("Pending customer approval"), "orange", "status,=,Pending customer approval"];
 		} else if (doc.status == "Expired") {
@@ -19,13 +19,13 @@ frappe.listview_settings['Sepa Mandate'] = {
 		}
 	},
 
-	onload: function(listview) {
-		listview.page.add_action_item(__("Purchase Order"), ()=>{
+	onload: function (listview) {
+		listview.page.add_action_item(__("Purchase Order"), () => {
 			erpnext.bulk_transaction_processing.create(listview, "Supplier Quotation", "Purchase Order");
 		});
 
-		listview.page.add_action_item(__("Purchase Invoice"), ()=>{
+		listview.page.add_action_item(__("Purchase Invoice"), () => {
 			erpnext.bulk_transaction_processing.create(listview, "Supplier Quotation", "Purchase Invoice");
 		});
-	}
+	},
 };

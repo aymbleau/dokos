@@ -2,10 +2,7 @@ import { PMViewBaseCalendar } from "./PMViewBaseCalendar";
 import { PMSource_TaskAssigmentsLog, PMSource_TimeLogs } from "./eventSources";
 
 export class PMViewCalendar_Timelog extends PMViewBaseCalendar {
-	eventSources = [
-		new PMSource_TimeLogs(),
-		new PMSource_TaskAssigmentsLog(),
-	]
+	eventSources = [new PMSource_TimeLogs(), new PMSource_TaskAssigmentsLog()];
 
 	async postProcessEvents(events) {
 		const extractDate = (s) => {
@@ -13,7 +10,7 @@ export class PMViewCalendar_Timelog extends PMViewBaseCalendar {
 			const re = /\d\d\d\d-\d\d-\d\d/g;
 			const match = s.match(re);
 			return match?.[0] ?? s;
-		}
+		};
 
 		for (const e of events) {
 			e.start = extractDate(e.start);
@@ -26,7 +23,9 @@ export class PMViewCalendar_Timelog extends PMViewBaseCalendar {
 				event.extendedProps.project,
 				event.extendedProps.task,
 				event.extendedProps.employee,
-			].map(x => String(x || "")).join("/");
+			]
+				.map((x) => String(x || ""))
+				.join("/");
 		});
 
 		// Try to match a "Timesheet Detail" event with a "Task Assignment" event.

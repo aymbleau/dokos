@@ -51,12 +51,7 @@ export class PMViewBaseCalendar {
 			// timeZone: "UTC",
 			firstDay: frappe.datetime.get_first_day_of_the_week_index(),
 			// schedulerLicenseKey: frappe.boot.fullcalendar_scheduler_licence_key,
-			plugins: [
-				timeGridPlugin,
-				listPlugin,
-				interactionPlugin,
-				dayGridPlugin,
-			],
+			plugins: [timeGridPlugin, listPlugin, interactionPlugin, dayGridPlugin],
 
 			// Translations
 			allDayContent: __("All Day"),
@@ -103,7 +98,7 @@ export class PMViewBaseCalendar {
 	}
 
 	async fetchEvents(parameters, callback) {
-		const promises = this.eventSources.map((s) => (s).fetch(parameters))
+		const promises = this.eventSources.map((s) => s.fetch(parameters));
 		const all = await Promise.all(promises);
 		const events = await this.postProcessEvents(all.flat(), all);
 		if (!events) throw new Error("Please return events from postProcessEvents");
@@ -117,7 +112,7 @@ export class PMViewBaseCalendar {
 	forwardToEventSources(method, ...args) {
 		try {
 			this.eventSources.forEach((s) => s[method]?.(...args));
-		} catch(e) {
+		} catch (e) {
 			console.error(e);
 		}
 	}

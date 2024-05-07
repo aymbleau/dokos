@@ -21,79 +21,83 @@
 
 <script>
 export default {
-	name: 'BankReconciliationInfo',
+	name: "BankReconciliationInfo",
 	props: {
 		bank_account: {
 			type: String,
-			default: null
+			default: null,
 		},
-		 start_date: {
+		start_date: {
 			type: String,
-			default: null
+			default: null,
 		},
-		 end_date: {
+		end_date: {
 			type: String,
-			default: null
-		}
+			default: null,
+		},
 	},
 	data() {
 		return {
 			transaction_initial_balance: 0,
-			transaction_final_balance: 0
-		}
+			transaction_final_balance: 0,
+		};
 	},
 	mounted() {
-		this.get_initial_balance()
-		this.get_final_balance()
+		this.get_initial_balance();
+		this.get_final_balance();
 	},
 	watch: {
-		bank_account: function() {
-			this.get_initial_balance()
-			this.get_final_balance()
+		bank_account: function () {
+			this.get_initial_balance();
+			this.get_final_balance();
 		},
-		start_date: function() {
-			this.get_initial_balance()
+		start_date: function () {
+			this.get_initial_balance();
 		},
-		end_date: function() {
-			this.get_final_balance()
-		}
+		end_date: function () {
+			this.get_final_balance();
+		},
 	},
 	methods: {
-		get_initial_balance: function() {
+		get_initial_balance: function () {
 			if (this.bank_account && this.start_date) {
-				frappe.xcall('erpnext.accounts.page.bank_reconciliation.bank_transaction_match.get_initial_balance',
-					{
-						account: this.bank_account,
-						start_date: this.start_date
-					}
-				).then(r => {
-					if (r) {
-						this.transaction_initial_balance = r.formatted_balance;
-					}
-				})
+				frappe
+					.xcall(
+						"erpnext.accounts.page.bank_reconciliation.bank_transaction_match.get_initial_balance",
+						{
+							account: this.bank_account,
+							start_date: this.start_date,
+						}
+					)
+					.then((r) => {
+						if (r) {
+							this.transaction_initial_balance = r.formatted_balance;
+						}
+					});
 			}
 		},
-		get_final_balance: function() {
+		get_final_balance: function () {
 			if (this.bank_account && this.end_date) {
-				frappe.xcall('erpnext.accounts.page.bank_reconciliation.bank_transaction_match.get_final_balance',
-					{
-						account: this.bank_account,
-						end_date: this.end_date
-					}
-				).then(r => {
-					if (r) {
-						this.transaction_final_balance = r.formatted_balance;
-					}
-				})
+				frappe
+					.xcall(
+						"erpnext.accounts.page.bank_reconciliation.bank_transaction_match.get_final_balance",
+						{
+							account: this.bank_account,
+							end_date: this.end_date,
+						}
+					)
+					.then((r) => {
+						if (r) {
+							this.transaction_final_balance = r.formatted_balance;
+						}
+					});
 			}
 		},
-
-	}
-
-}
+	},
+};
 </script>
 
-<style lang='scss' scoped>
+<style lang="scss" scoped>
 .balance-info-card {
 	width: 25%;
 	padding-right: 15px;
@@ -108,7 +112,7 @@ export default {
 	}
 
 	.w-shadow {
-		box-shadow: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -2px rgba(0,0,0,.05);
+		box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 	}
 }
 </style>

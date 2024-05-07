@@ -38,7 +38,7 @@ erpnext.ItemCatalogRender = class ItemCatalogRender {
 	make_dialog() {
 		this.dialog = new frappe.ui.Dialog({
 			size: "extra-large",
-			fields: [ { fieldtype: "HTML", fieldname: "catalog" } ],
+			fields: [{ fieldtype: "HTML", fieldname: "catalog" }],
 		});
 		const wrapper = this.dialog.body;
 		// const wrapper = $(dialog.fields_dict.catalog.$wrapper).get(0);
@@ -57,12 +57,8 @@ erpnext.ItemCatalogRender = class ItemCatalogRender {
 				link_fieldname: "item_code",
 				quantity_fieldname: "qty",
 				table_fieldname: "items",
-				sidebar_contents: [
-					{ component: CatalogItemGroupTree },
-				],
-				item_contents: [
-					{ component: CatalogItemContents },
-				],
+				sidebar_contents: [{ component: CatalogItemGroupTree }],
+				item_contents: [{ component: CatalogItemContents }],
 				item_footer: [],
 				get search_filters() {
 					return get_search_filters();

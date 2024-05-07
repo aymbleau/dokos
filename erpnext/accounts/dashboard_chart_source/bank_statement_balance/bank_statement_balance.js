@@ -2,7 +2,7 @@
 // For license information, please see license.txt
 /* eslint-disable */
 
-frappe.provide('frappe.dashboards.chart_sources');
+frappe.provide("frappe.dashboards.chart_sources");
 
 frappe.dashboards.chart_sources["Bank Statement Balance"] = {
 	method: "erpnext.accounts.dashboard_chart_source.bank_statement_balance.bank_statement_balance.get",
@@ -21,27 +21,27 @@ frappe.dashboards.chart_sources["Bank Statement Balance"] = {
 			fieldtype: "Link",
 			options: "Bank Account",
 			reqd: 1,
-			get_query: function() {
+			get_query: function () {
 				return {
 					filters: {
-						'company': this.dialog.get_value("company"),
-						'is_company_account': 1
-					}
-				}
-			}
+						company: this.dialog.get_value("company"),
+						is_company_account: 1,
+					},
+				};
+			},
 		},
 		{
 			fieldname: "range",
 			label: __("Range"),
 			fieldtype: "Select",
 			options: [
-				{ "value": "Weekly", "label": __("Weekly") },
-				{ "value": "Monthly", "label": __("Monthly") },
-				{ "value": "Quarterly", "label": __("Quarterly") },
-				{ "value": "Yearly", "label": __("Yearly") }
+				{ value: "Weekly", label: __("Weekly") },
+				{ value: "Monthly", label: __("Monthly") },
+				{ value: "Quarterly", label: __("Quarterly") },
+				{ value: "Yearly", label: __("Yearly") },
 			],
 			default: "Monthly",
-			reqd: 1
+			reqd: 1,
 		},
-	]
+	],
 };

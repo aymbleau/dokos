@@ -30,7 +30,7 @@ export class PMTimeLogDialog {
 			secondary_action_label: __("Cancel"),
 		});
 		if (!this.is_new) {
-			this.dialog.add_custom_action(__("Delete"), this.delete_action.bind(this), "btn-danger")
+			this.dialog.add_custom_action(__("Delete"), this.delete_action.bind(this), "btn-danger");
 		}
 		this.dialog.set_values(this._values);
 		this.dialog.show();
@@ -79,11 +79,11 @@ export class PMTimeLogDialog {
 	}
 
 	_get_field(fieldname) {
-		return this.meta.fields.find(df => df.fieldname === fieldname)
+		return this.meta.fields.find((df) => df.fieldname === fieldname);
 	}
 
 	_get_parent_field(fieldname) {
-		return this.parent_meta.fields.find(df => df.fieldname === fieldname)
+		return this.parent_meta.fields.find((df) => df.fieldname === fieldname);
 	}
 
 	async get_all_fields() {
@@ -91,14 +91,21 @@ export class PMTimeLogDialog {
 			return this._all_fields;
 		}
 		const isFieldAlreadySpecified = (fieldname) => {
-			return base_fields.some(df => df.fieldname === fieldname) || COMPUTED_FIELDS.includes(fieldname);
-		}
+			return (
+				base_fields.some((df) => df.fieldname === fieldname) || COMPUTED_FIELDS.includes(fieldname)
+			);
+		};
 		const required_fields = this.meta.fields.filter((df) => df.reqd || df.in_list_view);
 		const base_fields = await this._get_custom_fields();
 		const missing_fields = required_fields.filter((df) => !isFieldAlreadySpecified(df.fieldname));
 		this._all_fields = [...base_fields];
 		if (missing_fields.length) {
-			this._all_fields.push({ fieldtype: "Section Break", label: __("More Information"), hide_border: 1, collapsible: 1 });
+			this._all_fields.push({
+				fieldtype: "Section Break",
+				label: __("More Information"),
+				hide_border: 1,
+				collapsible: 1,
+			});
 			this._all_fields.push(...missing_fields);
 		}
 		return this._all_fields;

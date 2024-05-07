@@ -1,12 +1,14 @@
 frappe.tour["Supplier"] = {
-	"fr": [
+	fr: [
 		{
 			fieldname: "supplier_name",
-			description: "Ce champ permet d'enregistrer le nom usuel du fournisseur, qui peut être différent du nom du document qui est son identifiant de tiers de facturation",
+			description:
+				"Ce champ permet d'enregistrer le nom usuel du fournisseur, qui peut être différent du nom du document qui est son identifiant de tiers de facturation",
 		},
 		{
 			fieldname: "country",
-			description: "Pays d'immatriculation du fournisseur. Vous pouvez enregistrer les différentes adresses du fournisseur dans la section Adresses & Contacts",
+			description:
+				"Pays d'immatriculation du fournisseur. Vous pouvez enregistrer les différentes adresses du fournisseur dans la section Adresses & Contacts",
 		},
 		{
 			fieldname: "supplier_group",
@@ -26,7 +28,8 @@ frappe.tour["Supplier"] = {
 		},
 		{
 			fieldname: "is_transporter",
-			description: "Information utilisée pour filtrer les fournisseurs de type *Transporteurs* dans les fiches **Chauffeur** et dans les **bons de livraison**",
+			description:
+				"Information utilisée pour filtrer les fournisseurs de type *Transporteurs* dans les fiches **Chauffeur** et dans les **bons de livraison**",
 		},
 		{
 			fieldname: "default_currency",
@@ -59,17 +62,20 @@ frappe.tour["Supplier"] = {
 		},
 		{
 			fieldname: "language",
-			description: "Langue utilisée par défaut pour l'impression et l'envoi de document au fournisseur (Appel d'offre, Commande fournisseur, etc...)",
-			next_step_tab: "tax_tab"
+			description:
+				"Langue utilisée par défaut pour l'impression et l'envoi de document au fournisseur (Appel d'offre, Commande fournisseur, etc...)",
+			next_step_tab: "tax_tab",
 		},
 		{
 			fieldname: "tax_id",
-			description: "Numéro de TVA intra-communautaire du fournisseur. Peut-être utilisé pour enregistrer un autre numéro fiscal pour les fournisseurs hors UE.",
-			previous_step_tab: "details_tab"
+			description:
+				"Numéro de TVA intra-communautaire du fournisseur. Peut-être utilisé pour enregistrer un autre numéro fiscal pour les fournisseurs hors UE.",
+			previous_step_tab: "details_tab",
 		},
 		{
 			fieldname: "tax_category",
-			description: "Catégorie de taxe à laquelle ce fournisseur est associé.<br> Les catégories de taxe permette de créer des règles de détermination de TVA.",
+			description:
+				"Catégorie de taxe à laquelle ce fournisseur est associé.<br> Les catégories de taxe permette de créer des règles de détermination de TVA.",
 		},
 		{
 			fieldname: "tax_withholding_category",
@@ -109,24 +115,29 @@ frappe.tour["Supplier"] = {
 		},
 		{
 			fieldname: "allow_purchase_invoice_creation_without_purchase_order",
-			description: "Paramètre permettant de redéfinir la règle défini dans les paramètres d'achats pour ce fournisseur.",
+			description:
+				"Paramètre permettant de redéfinir la règle défini dans les paramètres d'achats pour ce fournisseur.",
 			previous_step_tab: "accounting_tab",
 		},
 		{
 			fieldname: "allow_purchase_invoice_creation_without_purchase_receipt",
-			description: "Paramètre permettant de redéfinir la règle défini dans les paramètres d'achats pour ce fournisseur.",
+			description:
+				"Paramètre permettant de redéfinir la règle défini dans les paramètres d'achats pour ce fournisseur.",
 		},
 		{
 			fieldname: "is_frozen",
-			description: "Si le tiers est gelé, il ne sera plus possible d'enregistrer d'écriture comptables qui lui sont associées.",
+			description:
+				"Si le tiers est gelé, il ne sera plus possible d'enregistrer d'écriture comptables qui lui sont associées.",
 		},
 		{
 			fieldname: "disabled",
-			description: "Si le fournisseur est désactivé, il ne sera plus proposé dans les outils de recherche et il ne sera plus possible d'enregistrer de transactions qui lui sont associées.",
+			description:
+				"Si le fournisseur est désactivé, il ne sera plus proposé dans les outils de recherche et il ne sera plus possible d'enregistrer de transactions qui lui sont associées.",
 		},
 		{
 			fieldname: "on_hold",
-			description: "Si le fournisseur est bloqué, il ne sera plus possible d'enregistrer certaines transactions jusqu'à la date indiquée.",
+			description:
+				"Si le fournisseur est bloqué, il ne sera plus possible d'enregistrer certaines transactions jusqu'à la date indiquée.",
 		},
-	]
-}
+	],
+};
