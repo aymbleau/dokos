@@ -74,7 +74,7 @@ class PaymentLedger(object):
 						total_in_account_currency += x.amount_in_account_currency
 
 				entry = frappe._dict(
-					against_voucher_no="Outstanding:",
+					against_voucher_no=_("Outstanding:", context="Payment Ledger"),
 					amount=total,
 					currency=voucher_data[0].currency,
 				)
