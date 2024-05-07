@@ -1,5 +1,5 @@
-frappe.listview_settings['Booking Credit'] = {
-	get_indicator: function(doc) {
+frappe.listview_settings["Booking Credit"] = {
+	get_indicator: function (doc) {
 		if (doc.status == "Draft") {
 			return [__("Draft"), "red", "status,=,Draft"];
 		} else if (doc.status == "Active") {
@@ -9,5 +9,5 @@ frappe.listview_settings['Booking Credit'] = {
 		} else if (doc.status == "Consumed") {
 			return [__("Consumed"), "gray", "status,=,Consumed"];
 		}
-	}
+	},
 };

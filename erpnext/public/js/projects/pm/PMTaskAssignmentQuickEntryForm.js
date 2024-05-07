@@ -1,6 +1,8 @@
 frappe.provide("frappe.ui.form");
 
-frappe.ui.form.TaskAssignmentQuickEntryForm = class TaskAssignmentQuickEntryForm extends frappe.ui.form.QuickEntryForm {
+frappe.ui.form.TaskAssignmentQuickEntryForm = class TaskAssignmentQuickEntryForm extends (
+	frappe.ui.form.QuickEntryForm
+) {
 	constructor(doctype, after_insert, init_callback, doc, force) {
 		super(doctype, after_insert, init_callback, doc, force);
 		this.skip_redirect_on_error = true;
@@ -10,7 +12,9 @@ frappe.ui.form.TaskAssignmentQuickEntryForm = class TaskAssignmentQuickEntryForm
 		super.set_meta_and_mandatory_fields();
 
 		const fields = this._get_all_fields();
-		const missing_fields = this.mandatory.filter(m => fields.every(df => df.fieldname !== m.fieldname));
+		const missing_fields = this.mandatory.filter((m) =>
+			fields.every((df) => df.fieldname !== m.fieldname)
+		);
 		this.mandatory = fields.concat(missing_fields);
 	}
 
@@ -36,11 +40,15 @@ frappe.ui.form.TaskAssignmentQuickEntryForm = class TaskAssignmentQuickEntryForm
 		});
 
 		if (!is_new) {
-			this.dialog.add_custom_action(__("Delete"), async () => {
-				await frappe.db.delete_doc(this.doctype, this.doc.name);
-				this.dialog.hide();
-				this.after_insert(null);
-			}, "btn-danger");
+			this.dialog.add_custom_action(
+				__("Delete"),
+				async () => {
+					await frappe.db.delete_doc(this.doctype, this.doc.name);
+					this.dialog.hide();
+					this.after_insert(null);
+				},
+				"btn-danger"
+			);
 		}
 
 		this.register_primary_action();
@@ -80,7 +88,7 @@ frappe.ui.form.TaskAssignmentQuickEntryForm = class TaskAssignmentQuickEntryForm
 			const df = this._get_field(fieldname);
 			Object.assign(df, overrides);
 			return df;
-		}
+		};
 		const defaultMode = this.doc?.end_time ? "Time" : "Duration";
 		const NO_DEPENDS_ON = { depends_on: "", read_only_depends_on: "", mandatory_depends_on: "" };
 		return [
@@ -144,4 +152,4 @@ frappe.ui.form.TaskAssignmentQuickEntryForm = class TaskAssignmentQuickEntryForm
 		}
 		return super.insert();
 	}
-}
+};

@@ -36,7 +36,7 @@
 	}
 
 	// match(/gridmonth|list/)
-	.fc-view:not(:is([class*=gridmonth i], [class*=list i])) {
+	.fc-view:not(:is([class*="gridmonth" i], [class*="list" i])) {
 		.fc-event {
 			height: var(--pm-event-height) !important;
 		}
@@ -74,11 +74,7 @@
 	.pm-style--striped {
 		border: 0px;
 		--fc-event-border-color: transparent;
-		text-shadow:
-			0px 0px 4px white,
-			0px 0px 4px white,
-			1px 0px 4px white,
-			0px 1px 4px white;
+		text-shadow: 0px 0px 4px white, 0px 0px 4px white, 1px 0px 4px white, 0px 1px 4px white;
 		color: black; // strong black even in dark mode
 
 		--smoothing: 1px;

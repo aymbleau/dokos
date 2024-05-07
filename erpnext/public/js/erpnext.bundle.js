@@ -31,7 +31,7 @@ import "./bulk_transaction_processing";
 import "./utils/crm_activities";
 import "./templates/crm_activities.html";
 import "./templates/crm_notes.html";
-import "./controllers/accounts.js"
+import "./controllers/accounts.js";
 import "./utils/landed_taxes_and_charges_common.js";
 import "./utils/sales_common.js";
 import "./controllers/buying.js";
@@ -41,4 +41,3 @@ import "./sales_trends_filters.js";
 import "./purchase_trends_filters.js";
 
 // import { sum } from 'frappe/public/utils/util.js'
-

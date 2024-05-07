@@ -3,24 +3,24 @@
 /* eslint-disable */
 
 frappe.query_reports["Booking Credits Balance"] = {
-	"filters": [
+	filters: [
 		{
-			"fieldname": "customer",
-			"fieldtype": "Link",
-			"label": __("Customer"),
-			"options": "Customer"
+			fieldname: "customer",
+			fieldtype: "Link",
+			label: __("Customer"),
+			options: "Customer",
 		},
 		{
-			"fieldname": "customer_group",
-			"fieldtype": "Link",
-			"label": __("Customer Group"),
-			"options": "Customer Group"
+			fieldname: "customer_group",
+			fieldtype: "Link",
+			label: __("Customer Group"),
+			options: "Customer Group",
 		},
 		{
-			"fieldname": "booking_credit_type",
-			"fieldtype": "Link",
-			"label": __("Booking Credit Type"),
-			"options": "Booking Credit Type"
-		}
-	]
+			fieldname: "booking_credit_type",
+			fieldtype: "Link",
+			label: __("Booking Credit Type"),
+			options: "Booking Credit Type",
+		},
+	],
 };

@@ -9,9 +9,7 @@ import { PMSource_TaskAssigmentsAssign } from "./eventSources";
 import { getDocumentTitle } from "./PMViewEventSource";
 
 export class PMViewCalendar_Assignments extends PMViewBaseCalendar {
-	eventSources = [
-		new PMSource_TaskAssigmentsAssign(),
-	];
+	eventSources = [new PMSource_TaskAssigmentsAssign()];
 
 	/**
 	 * @param {Object} opts
@@ -115,7 +113,7 @@ export class PMViewCalendar_Assignments extends PMViewBaseCalendar {
 	resourceColumnHeaderDidMount(info) {
 		// Because of the multiple "overflow: hidden" present in the parents of the resource column header,
 		// we have to have a button + popover solution instead of a simple input.
-		const main = info.el.querySelector(".fc-datagrid-cell-main")
+		const main = info.el.querySelector(".fc-datagrid-cell-main");
 		main.innerHTML = "";
 
 		const button = document.createElement("button");
@@ -133,7 +131,7 @@ export class PMViewCalendar_Assignments extends PMViewBaseCalendar {
 				get_query: () => {
 					return {
 						filters: {
-							"name": ["not in", this.fullcalendar.getResources().map((r) => r.id)],
+							name: ["not in", this.fullcalendar.getResources().map((r) => r.id)],
 						},
 					};
 				},
@@ -164,7 +162,7 @@ export class PMViewCalendar_Assignments extends PMViewBaseCalendar {
 		});
 
 		const isShown = () => {
-			const tip = $(button).data("bs.popover")?.tip
+			const tip = $(button).data("bs.popover")?.tip;
 			return tip?.classList.contains("show") && tip?.isConnected;
 		};
 
@@ -173,7 +171,7 @@ export class PMViewCalendar_Assignments extends PMViewBaseCalendar {
 				$(button).popover("hide");
 				button.focus();
 			}
-		}
+		};
 
 		button.addEventListener("click", () => {
 			if (!isShown()) {

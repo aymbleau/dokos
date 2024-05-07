@@ -3,10 +3,10 @@
 
 frappe.views.calendar["Event Slot"] = {
 	field_map: {
-		"start": "starts_on",
-		"end": "ends_on",
-        "id": "name",
-        "title": "slot_title"
-    },
-    no_all_day: true
+		start: "starts_on",
+		end: "ends_on",
+		id: "name",
+		title: "slot_title",
+	},
+	no_all_day: true,
 };

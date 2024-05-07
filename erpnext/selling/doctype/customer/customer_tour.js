@@ -1,12 +1,13 @@
 frappe.tour["Customer"] = {
-	"fr": [
+	fr: [
 		{
 			fieldname: "salutation",
 			description: "Civilité pour une personne physique",
 		},
 		{
 			fieldname: "customer_name",
-			description: "Ce champ permet d'enregistrer le nom usuel du client, qui peut être différent du nom du document qui est son identifiant de tiers de facturation",
+			description:
+				"Ce champ permet d'enregistrer le nom usuel du client, qui peut être différent du nom du document qui est son identifiant de tiers de facturation",
 		},
 		{
 			fieldname: "customer_type",
@@ -28,15 +29,18 @@ frappe.tour["Customer"] = {
 		},
 		{
 			fieldname: "territory",
-			description: "Critère de classification du client.<br>Permet notamment de créer des catégories géographiques pour l'analyse des ventes.",
+			description:
+				"Critère de classification du client.<br>Permet notamment de créer des catégories géographiques pour l'analyse des ventes.",
 		},
 		{
 			fieldname: "lead_name",
-			description: "Lien vers la fiche **Piste** à partir de laquelle ce client a été créé, le cas échéant.",
+			description:
+				"Lien vers la fiche **Piste** à partir de laquelle ce client a été créé, le cas échéant.",
 		},
 		{
 			fieldname: "opportunity_name",
-			description: "Lien vers la fiche **Opportunité** à partir de laquelle ce client a été créé, le cas échéant.",
+			description:
+				"Lien vers la fiche **Opportunité** à partir de laquelle ce client a été créé, le cas échéant.",
 		},
 		{
 			fieldname: "account_manager",
@@ -55,7 +59,8 @@ frappe.tour["Customer"] = {
 		},
 		{
 			fieldname: "default_bank_account",
-			description: "Compte bancaire de la société utilisé par ce client, si votre société possède plusieurs comptes bancaires.",
+			description:
+				"Compte bancaire de la société utilisé par ce client, si votre société possède plusieurs comptes bancaires.",
 		},
 		{
 			fieldname: "is_internal_customer",
@@ -77,7 +82,8 @@ frappe.tour["Customer"] = {
 		},
 		{
 			fieldname: "language",
-			description: "Langue par défaut du client.<br> Utilisée dans les transactions pour l'impression des documents.",
+			description:
+				"Langue par défaut du client.<br> Utilisée dans les transactions pour l'impression des documents.",
 		},
 		{
 			fieldname: "customer_details",
@@ -107,16 +113,19 @@ frappe.tour["Customer"] = {
 		},
 		{
 			fieldname: "tax_id",
-			description: "Numéro de TVA intra-communautaire du client. Peut-être utilisé pour enregistrer un autre numéro fiscal pour les clients hors UE.",
+			description:
+				"Numéro de TVA intra-communautaire du client. Peut-être utilisé pour enregistrer un autre numéro fiscal pour les clients hors UE.",
 			previous_step_tab: "contact_and_address_tab",
 		},
 		{
 			fieldname: "tax_category",
-			description: "Catégorie de taxe à laquelle ce client est associé.<br> Les catégories de taxe permette de créer des règles de détermination de TVA.",
+			description:
+				"Catégorie de taxe à laquelle ce client est associé.<br> Les catégories de taxe permette de créer des règles de détermination de TVA.",
 		},
 		{
 			fieldname: "tax_category",
-			description: "Catégorie de taxe à laquelle ce client est associé.<br> Les catégories de taxe permette de créer des règles de détermination de TVA.",
+			description:
+				"Catégorie de taxe à laquelle ce client est associé.<br> Les catégories de taxe permette de créer des règles de détermination de TVA.",
 		},
 		{
 			fieldname: "tax_withholding_category",
@@ -147,7 +156,8 @@ frappe.tour["Customer"] = {
 		},
 		{
 			fieldname: "sales_team",
-			description: "Equipe des ventes affectée à ce client et pourcentages à utiliser pour le calcul des commissions.",
+			description:
+				"Equipe des ventes affectée à ce client et pourcentages à utiliser pour le calcul des commissions.",
 			previous_step_tab: "accounting_tab",
 		},
 		{
@@ -161,20 +171,24 @@ frappe.tour["Customer"] = {
 		},
 		{
 			fieldname: "so_required",
-			description: "Paramètre permettant de redéfinir la règle défini dans les paramètres des ventes pour ce client.",
+			description:
+				"Paramètre permettant de redéfinir la règle défini dans les paramètres des ventes pour ce client.",
 			previous_step_tab: "sales_team_tab",
 		},
 		{
 			fieldname: "dn_required",
-			description: "Paramètre permettant de redéfinir la règle défini dans les paramètres des ventes pour ce client.",
+			description:
+				"Paramètre permettant de redéfinir la règle défini dans les paramètres des ventes pour ce client.",
 		},
 		{
 			fieldname: "is_frozen",
-			description: "Si le tiers est gelé, il ne sera plus possible d'enregistrer d'écriture comptables qui lui sont associées.",
+			description:
+				"Si le tiers est gelé, il ne sera plus possible d'enregistrer d'écriture comptables qui lui sont associées.",
 		},
 		{
 			fieldname: "disabled",
-			description: "Si le client est désactivé, il ne sera plus proposé dans les outils de recherche et il ne sera plus possible d'enregistrer de transactions qui lui sont associées.",
+			description:
+				"Si le client est désactivé, il ne sera plus proposé dans les outils de recherche et il ne sera plus possible d'enregistrer de transactions qui lui sont associées.",
 		},
-	]
-}
+	],
+};

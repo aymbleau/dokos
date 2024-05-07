@@ -28,15 +28,15 @@ export function fetchItemDetails(item_code, frm, callback) {
 				name: frm.doc.name,
 				project: frm.doc.project,
 				qty: 1,
-				pos_profile: cint(frm.doc.is_pos) ? frm.doc.pos_profile : '',
+				pos_profile: cint(frm.doc.is_pos) ? frm.doc.pos_profile : "",
 				is_old_subcontracting_flow: frm.doc.is_old_subcontracting_flow,
-			}
+			},
 		},
 		callback(r) {
 			if (r.message) {
 				itemDetailsCache[item_code] = r.message;
 				callback(r.message);
 			}
-		}
+		},
 	});
 }

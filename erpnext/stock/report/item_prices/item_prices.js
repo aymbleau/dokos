@@ -2,7 +2,7 @@
 // For license information, please see license.txt
 
 frappe.query_reports["Item Prices"] = {
-	"filters": [
+	filters: [
 		{
 			fieldname: "items",
 			label: __("Items Filter"),
@@ -11,12 +11,12 @@ frappe.query_reports["Item Prices"] = {
 			default: "Enabled Items only",
 		},
 		{
-			"fieldname": "stock_items",
-			"label": __("Stock Items Only"),
-			"fieldtype": "Check",
-			"on_change": function(query_report) {
+			fieldname: "stock_items",
+			label: __("Stock Items Only"),
+			fieldtype: "Check",
+			on_change: function (query_report) {
 				query_report.refresh();
-			}
-		}
-	]
-}
+			},
+		},
+	],
+};

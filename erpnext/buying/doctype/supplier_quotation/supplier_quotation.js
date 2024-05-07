@@ -2,12 +2,14 @@
 // License: GNU General Public License v3. See license.txt
 
 erpnext.buying.setup_buying_controller();
-erpnext.buying.SupplierQuotationController = class SupplierQuotationController extends erpnext.buying.BuyingController {
+erpnext.buying.SupplierQuotationController = class SupplierQuotationController extends (
+	erpnext.buying.BuyingController
+) {
 	setup() {
 		this.frm.custom_make_buttons = {
-			'Purchase Order': 'Purchase Order',
-			'Quotation': 'Quotation'
-		}
+			"Purchase Order": "Purchase Order",
+			Quotation: "Quotation",
+		};
 		super.setup();
 	}
 
@@ -16,7 +18,7 @@ erpnext.buying.SupplierQuotationController = class SupplierQuotationController e
 		super.refresh();
 
 		if (this.frm.doc.__islocal && !this.frm.doc.valid_till) {
-			this.frm.set_value('valid_till', frappe.datetime.add_months(this.frm.doc.transaction_date, 1));
+			this.frm.set_value("valid_till", frappe.datetime.add_months(this.frm.doc.transaction_date, 1));
 		}
 		if (this.frm.doc.docstatus === 1) {
 			this.frm.add_custom_button(
@@ -36,28 +38,34 @@ erpnext.buying.SupplierQuotationController = class SupplierQuotationController e
 						target: me.frm,
 						setters: {
 							schedule_date: undefined,
-							status: undefined
+							status: undefined,
 						},
 						get_query_filters: {
 							material_request_type: "Purchase",
 							docstatus: 1,
 							status: ["!=", "Stopped"],
 							per_ordered: ["<", 100],
-							company: me.frm.doc.company
-						}
-					})
-				}, __("Get items from"));
+							company: me.frm.doc.company,
+						},
+					});
+				},
+				__("Get items from")
+			);
 
 			// Link Material Requests
-			this.frm.add_custom_button(__('Link to Material Requests'),
-				function() {
+			this.frm.add_custom_button(
+				__("Link to Material Requests"),
+				function () {
 					erpnext.buying.link_to_mrs(me.frm);
-				}, __("Tools"));
+				},
+				__("Tools")
+			);
 
-			this.frm.add_custom_button(__("Request for Quotation"),
-				function() {
+			this.frm.add_custom_button(
+				__("Request for Quotation"),
+				function () {
 					if (!me.frm.doc.supplier) {
-						frappe.throw({message:__("Please select a Supplier"), title:__("Mandatory")})
+						frappe.throw({ message: __("Please select a Supplier"), title: __("Mandatory") });
 					}
 					erpnext.utils.map_current_doc({
 						method: "erpnext.buying.doctype.request_for_quotation.request_for_quotation.make_supplier_quotation_from_rfq",
@@ -65,16 +73,18 @@ erpnext.buying.SupplierQuotationController = class SupplierQuotationController e
 						target: me.frm,
 						setters: {
 							company: me.frm.doc.company,
-							transaction_date: null
+							transaction_date: null,
 						},
 						get_query_filters: {
 							supplier: me.frm.doc.supplier,
-							company: me.frm.doc.company
+							company: me.frm.doc.company,
 						},
-						get_query_method: "erpnext.buying.doctype.request_for_quotation.request_for_quotation.get_rfq_containing_supplier"
-
-					})
-				}, __("Get items from"));
+						get_query_method:
+							"erpnext.buying.doctype.request_for_quotation.request_for_quotation.get_rfq_containing_supplier",
+					});
+				},
+				__("Get items from")
+			);
 		}
 	}
 
@@ -94,13 +104,10 @@ erpnext.buying.SupplierQuotationController = class SupplierQuotationController e
 };
 
 // for backward compatibility: combine new and previous states
-extend_cscript(cur_frm.cscript, new erpnext.buying.SupplierQuotationController({frm: cur_frm}));
+extend_cscript(cur_frm.cscript, new erpnext.buying.SupplierQuotationController({ frm: cur_frm }));
 
-cur_frm.fields_dict['items'].grid.get_field('project').get_query =
-	function(doc, cdt, cdn) {
-		return{
-			filters:[
-				['Project', 'status', 'not in', 'Completed, Cancelled']
-			]
-		}
-	}
+cur_frm.fields_dict["items"].grid.get_field("project").get_query = function (doc, cdt, cdn) {
+	return {
+		filters: [["Project", "status", "not in", "Completed, Cancelled"]],
+	};
+};

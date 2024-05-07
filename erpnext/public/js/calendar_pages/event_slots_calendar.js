@@ -10,20 +10,20 @@ erpnext.eventSlotsBookings = class EventSlotsBookings {
 		Object.assign(this, opts);
 		this.calendar = {};
 		this.wrapper = document.getElementById(this.parentId);
-		this.show()
+		this.show();
 	}
 
 	show() {
-		this.build_calendar()
+		this.build_calendar();
 	}
 
 	build_calendar() {
 		this.calendar = new EventSlotsCalendar({
 			wrapper: this.wrapper,
 			parent: this,
-		})
+		});
 	}
-}
+};
 
 class EventSlotsCalendar extends frappe.ui.BaseWebCalendar {
 	init(opts) {
@@ -41,7 +41,7 @@ class EventSlotsCalendar extends frappe.ui.BaseWebCalendar {
 				right: frappe.is_mobile() ? "prev,title,next" : "today",
 			},
 			eventContent(info) {
-				return { html: `${info.event.extendedProps.description}`};
+				return { html: `${info.event.extendedProps.description}` };
 			},
 		});
 	}
@@ -51,12 +51,14 @@ class EventSlotsCalendar extends frappe.ui.BaseWebCalendar {
 	}
 
 	getAvailableSlots(parameters) {
-		return frappe.call("erpnext.venue.doctype.event_slot.event_slot.get_available_slots", {
-			start: moment(parameters.start).format("YYYY-MM-DD"),
-			end: moment(parameters.end).format("YYYY-MM-DD")
-		}).then(result => {
-			return result.message || []
-		});
+		return frappe
+			.call("erpnext.venue.doctype.event_slot.event_slot.get_available_slots", {
+				start: moment(parameters.start).format("YYYY-MM-DD"),
+				end: moment(parameters.end).format("YYYY-MM-DD"),
+			})
+			.then((result) => {
+				return result.message || [];
+			});
 	}
 
 	onEventClick(event) {
@@ -66,43 +68,56 @@ class EventSlotsCalendar extends frappe.ui.BaseWebCalendar {
 			title: __(event.event.title),
 			fields: [
 				{
-					"fieldtype": "HTML",
-					"fieldname": "event_description"
-				}
+					fieldtype: "HTML",
+					fieldname: "event_description",
+				},
 			],
 			primary_action_label: __("Register"),
 			primary_action() {
 				frappe.confirm(__("Do you want to register yourself for this slot ?"), () => {
-					frappe.call("erpnext.venue.doctype.event_slot_booking.event_slot_booking.register_for_slot", {
-						slot: event.event.id
-					})
-					.then(() => {
-						dialog.hide()
-						me.refetchEvents();
-					})
+					frappe
+						.call(
+							"erpnext.venue.doctype.event_slot_booking.event_slot_booking.register_for_slot",
+							{
+								slot: event.event.id,
+							}
+						)
+						.then(() => {
+							dialog.hide();
+							me.refetchEvents();
+						});
 				});
-			}
+			},
 		});
-		const description = event.event.extendedProps.content ? event.event.extendedProps.content : `<div>${__("No description")}</div>`
+		const description = event.event.extendedProps.content
+			? event.event.extendedProps.content
+			: `<div>${__("No description")}</div>`;
 		dialog.fields_dict.event_description.$wrapper.html(description);
 		$(dialog.footer).prepend(`
 			<span class="mr-2">
 				${event.event.extendedProps.booked_by_user ? __("You are already registered") + "<br/>" : ""}
-				${(event.event.extendedProps.available_slots - event.event.extendedProps.booked_slots) + " " + __("slots available")}
-			</span>`
-		)
+				${
+					event.event.extendedProps.available_slots -
+					event.event.extendedProps.booked_slots +
+					" " +
+					__("slots available")
+				}
+			</span>`);
 
-		if (event.event.extendedProps.booked_slots >= event.event.extendedProps.available_slots || event.event.extendedProps.booked_by_user) {
+		if (
+			event.event.extendedProps.booked_slots >= event.event.extendedProps.available_slots ||
+			event.event.extendedProps.booked_by_user
+		) {
 			dialog.disable_primary_action();
 		}
-		dialog.show()
+		dialog.show();
 	}
 
 	getSelectAllow(selectInfo) {
-		return moment().diff(selectInfo.start) <= 0
+		return moment().diff(selectInfo.start) <= 0;
 	}
 
 	getValidRange() {
-		return { start: moment().format("YYYY-MM-DD") }
+		return { start: moment().format("YYYY-MM-DD") };
 	}
 }

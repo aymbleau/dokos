@@ -1,10 +1,12 @@
 // Copyright (c) 2019, Dokos SAS and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on('Item Booking Calendar', {
+frappe.ui.form.on("Item Booking Calendar", {
 	refresh(frm) {
 		const $btn = frm.fields_dict.booking_calendar_setup_button.$input;
-		$btn.removeClass("btn-default btn-primary").addClass(frm.doc.__islocal ? "btn-primary" : "btn-default");
+		$btn.removeClass("btn-default btn-primary").addClass(
+			frm.doc.__islocal ? "btn-primary" : "btn-default"
+		);
 	},
 	booking_calendar_setup_button(frm) {
 		const all_days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -24,7 +26,7 @@ frappe.ui.form.on('Item Booking Calendar', {
 					fieldname: "days",
 					label: __("Days"),
 					sort_options: false,
-					options: all_days.map(day => ({
+					options: all_days.map((day) => ({
 						label: __(day),
 						value: day,
 						checked: defaults.days.includes(day),
@@ -57,17 +59,17 @@ frappe.ui.form.on('Item Booking Calendar', {
 			],
 			primary_action() {
 				const values = dialog.get_values();
-				const slots = values.days.flatMap(day => {
-					return values.slots.map(slot => ({
+				const slots = values.days.flatMap((day) => {
+					return values.slots.map((slot) => ({
 						day: day,
 						start_time: slot.start_time,
 						end_time: slot.end_time,
 					}));
 				});
-				frm.set_value("booking_calendar", slots)
+				frm.set_value("booking_calendar", slots);
 				dialog.hide();
-			}
+			},
 		});
 		dialog.show();
-	}
+	},
 });

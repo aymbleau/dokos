@@ -1,7 +1,6 @@
 #page-order {
 	.main-column {
 		.page-content-wrapper {
-
 			.breadcrumb-container {
 				@media screen and (min-width: 567px) {
 					padding-left: var(--padding-sm);
@@ -52,7 +51,6 @@
 	.btn:hover {
 		background-color: var(--control-bg);
 	}
-
 
 	.col-6 {
 		@media screen and (max-width: 567px) {

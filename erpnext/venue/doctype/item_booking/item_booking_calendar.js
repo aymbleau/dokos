@@ -3,23 +3,23 @@
 
 frappe.views.calendar["Item Booking"] = {
 	field_map: {
-		"start": "starts_on",
-		"end": "ends_on",
-		"id": "name",
-		"title": "title",
-		"allDay": "all_day",
-		"rrule": "rrule",
-		"color": "color",
-		"status": "status",
-		"doctype": "doctype",
-		"item": "item",
-		"notes": "notes"
+		start: "starts_on",
+		end: "ends_on",
+		id: "name",
+		title: "title",
+		allDay: "all_day",
+		rrule: "rrule",
+		color: "color",
+		status: "status",
+		doctype: "doctype",
+		item: "item",
+		notes: "notes",
 	},
 	status_color: {
 		"In cart": "orange",
 		"Not confirmed": "darkgrey",
-		"Confirmed": "green",
-		"Cancelled": "red"
+		Confirmed: "green",
+		Cancelled: "red",
 	},
 	filters: [["Item Booking", "status", "!=", "Cancelled"]],
 	get_events_method: "erpnext.venue.doctype.item_booking.item_booking.get_events_for_calendar",
@@ -56,7 +56,7 @@ frappe.views.calendar["Item Booking"] = {
 			const clear = () => {
 				capa.innerHTML = "";
 				nextAvail.innerHTML = "";
-			}
+			};
 
 			const load = async () => {
 				const item_code = arg.resource.id;
@@ -65,26 +65,34 @@ frappe.views.calendar["Item Booking"] = {
 				}
 				// const doc = await frappe.model.with_doc("Item", item_code);
 				const now = frappe.datetime.now_date();
-				const avails = await frappe.call("erpnext.venue.doctype.item_booking.item_booking.get_availabilities", {
-					start: now,
-					end: frappe.datetime.add_days(now, 7),
-					item: item_code,
-					uom: "",
-					user: "*",
-					limit: 24,
-				});
+				const avails = await frappe.call(
+					"erpnext.venue.doctype.item_booking.item_booking.get_availabilities",
+					{
+						start: now,
+						end: frappe.datetime.add_days(now, 7),
+						item: item_code,
+						uom: "",
+						user: "*",
+						limit: 24,
+					}
+				);
 
-				const current = await frappe.xcall("erpnext.venue.doctype.item_booking.item_booking.get_booking_count", { item: item_code });
+				const current = await frappe.xcall(
+					"erpnext.venue.doctype.item_booking.item_booking.get_booking_count",
+					{ item: item_code }
+				);
 
 				clear();
 
 				avails?.message?.sort((a, b) => {
 					return String(a.start || a.starts_on).localeCompare(b.start || b.starts_on);
 				});
-				const availability = avails?.message?.find(a => a.status === "available");
+				const availability = avails?.message?.find((a) => a.status === "available");
 				let formatted = "";
 				if (availability) {
-					const start = frappe.datetime.convert_to_system_tz(availability.start || availability.starts_on);
+					const start = frappe.datetime.convert_to_system_tz(
+						availability.start || availability.starts_on
+					);
 					const formattedDate = frappe.format(start, { fieldtype: "Datetime" });
 					formatted = formattedDate;
 				} else {
@@ -105,18 +113,18 @@ frappe.views.calendar["Item Booking"] = {
 						${current.current} / ${current.capacity}
 					</div>`;
 				}
-			}
+			};
 
 			load();
 			return { domNodes: [title, capa, nextAvail] };
-		}
-	}
+		},
+	},
 };
 
 frappe.realtime.off("booking_overlap");
 frappe.realtime.on("booking_overlap", () => {
 	frappe.show_alert({
 		message: __("This item booking is overlapping with another item booking for the same item"),
-		indicator: "orange"
-	})
+		indicator: "orange",
+	});
 });

@@ -1,14 +1,18 @@
 <template>
 	<div class="account-preview">
-		<div class="text-center border rounded" :class="selectedAccount == account.name ? 'active' : ''" @click="selectAccount(account.name)">
+		<div
+			class="text-center border rounded"
+			:class="selectedAccount == account.name ? 'active' : ''"
+			@click="selectAccount(account.name)"
+		>
 			<img
 				v-if="account.logo"
 				:src="account.logo"
 				:alt="account.name"
-				style="object-fit: cover; height: 100%; max-height: 100px;"
-			>
-			<div class="flex align-center justify-center" style="height: 100%;" v-else>
-				<i class="uil uil-university text-extra-muted" style="font-size: 4rem;"></i>
+				style="object-fit: cover; height: 100%; max-height: 100px"
+			/>
+			<div class="flex align-center justify-center" style="height: 100%" v-else>
+				<i class="uil uil-university text-extra-muted" style="font-size: 4rem"></i>
 			</div>
 
 			<div class="account-info">
@@ -21,27 +25,25 @@
 </template>
 
 <script setup>
-
 const props = defineProps({
 	account: {
 		type: Object,
-		default: {}
+		default: {},
 	},
 	selectedAccount: {
 		type: String,
-		default: null
-	}
-})
+		default: null,
+	},
+});
 
-const emit = defineEmits(['accountSelected'])
+const emit = defineEmits(["accountSelected"]);
 
 function selectAccount(account) {
-	emit('accountSelected', account)
+	emit("accountSelected", account);
 }
 </script>
 
-<style lang='scss' scoped>
-
+<style lang="scss" scoped>
 .account-preview {
 	width: 25%;
 	padding-right: 15px;
@@ -50,8 +52,8 @@ function selectAccount(account) {
 	cursor: pointer;
 
 	.active {
-		border-color: #6195FF !important;
-		box-shadow: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -2px rgba(0,0,0,.05);
+		border-color: #6195ff !important;
+		box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 	}
 
 	.account-info {
@@ -60,5 +62,4 @@ function selectAccount(account) {
 		}
 	}
 }
-
 </style>

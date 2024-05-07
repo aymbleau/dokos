@@ -2,7 +2,7 @@
 // For license information, please see license.txt
 /* eslint-disable */
 
-frappe.provide('frappe.dashboards.chart_sources');
+frappe.provide("frappe.dashboards.chart_sources");
 
 frappe.dashboards.chart_sources["Profit And Loss Statement Details"] = {
 	method: "erpnext.accounts.dashboard_chart_source.profit_and_loss_statement_details.profit_and_loss_statement_details.get",
@@ -20,19 +20,19 @@ frappe.dashboards.chart_sources["Profit And Loss Statement Details"] = {
 			fieldtype: "Link",
 			options: "Fiscal Year",
 			default: erpnext.utils.get_fiscal_year(),
-			reqd: 1
+			reqd: 1,
 		},
 		{
 			fieldname: "income_or_expenses",
 			label: __("Income or Expenses"),
 			fieldtype: "Select",
 			options: ["Income", "Expense"],
-			reqd: 1
+			reqd: 1,
 		},
 		{
 			fieldname: "limit",
 			label: __("Number of accounts"),
-			fieldtype: "Int"
-		}
-	]
+			fieldtype: "Int",
+		},
+	],
 };
