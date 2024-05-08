@@ -7,8 +7,10 @@
  "field_order": [
   "payment_document",
   "payment_entry",
-  "allocated_amount",
-  "clearance_date"
+  "payment_type",
+  "date",
+  "party",
+  "allocated_amount"
  ],
  "fields": [
   {
@@ -28,6 +30,7 @@
    "reqd": 1
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "allocated_amount",
    "fieldtype": "Currency",
    "in_list_view": 1,

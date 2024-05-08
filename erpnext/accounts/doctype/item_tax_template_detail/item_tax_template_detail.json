@@ -6,7 +6,9 @@
  "engine": "InnoDB",
  "field_order": [
   "tax_type",
-  "tax_rate"
+  "tax_rate",
+  "included_in_print_rate",
+  "description"
  ],
  "fields": [
   {
@@ -22,6 +24,21 @@
    "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Tax Rate"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Text Editor",
+   "in_list_view": 1,
+   "label": "Description"
+  },
+  {
+   "default": "0",
+   "description": "If checked, the tax amount will be considered as already included in the Print Rate / Print Amount",
+   "fieldname": "included_in_print_rate",
+   "fieldtype": "Check",
+   "label": "Is this Tax included in Basic Rate?",
+   "print_hide": 1,
+   "report_hide": 1
   }
  ],
  "istable": 1,

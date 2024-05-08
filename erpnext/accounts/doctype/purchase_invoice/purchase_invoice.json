@@ -1754,6 +1754,7 @@
   }
  ],
  "search_fields": "posting_date, supplier, bill_no, base_grand_total, outstanding_amount",
+ "show_preview_popup": 1,
  "show_name_in_global_search": 1,
  "sort_field": "creation",
  "sort_order": "DESC",

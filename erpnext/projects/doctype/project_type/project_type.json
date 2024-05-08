@@ -8,6 +8,7 @@
  "engine": "InnoDB",
  "field_order": [
   "project_type",
+  "is_default",
   "description"
  ],
  "fields": [
@@ -23,6 +24,12 @@
    "fieldname": "description",
    "fieldtype": "Text",
    "label": "Description"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "label": "Is Default"
   }
  ],
  "links": [],

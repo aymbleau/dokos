@@ -95,7 +95,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Your Company set in ERPNext",
+   "description": "Your Company set in Dokos",
    "fieldname": "erpnext_company",
    "fieldtype": "Data",
    "label": "ERPNext Company",

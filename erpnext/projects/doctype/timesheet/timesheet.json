@@ -384,6 +384,20 @@
    "read": 1,
    "role": "Accounts User",
    "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "HR Manager",
+   "select": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Projects Manager",
+   "select": 1,
+   "write": 1
   }
  ],
  "sort_field": "creation",
