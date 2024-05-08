@@ -87,7 +87,11 @@ def get_help_article_list(logged_in):
 		if not logged_in:
 			filters.update({"login_required": 0})
 		help_articles = frappe.get_all(
-			"Help Article", fields="*", filters=filters, order_by="modified desc", limit=5
+			"Help Article",
+			fields="*",
+			filters={"category": category.name, "published": 1},
+			order_by="creation desc",
+			limit=5,
 		)
 		if help_articles:
 			help_aricles_per_caetgory = {
