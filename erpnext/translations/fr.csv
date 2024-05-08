@@ -305,7 +305,7 @@ INV-.####<br>
 
 <h4>Templating</h4>
 
-<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">read this documentation.</a></p>","<h4>Example de corps de texte</h4>
+<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""https://jinja.palletsprojects.com/en/3.1.x/templates/"">read this documentation.</a></p>","<h4>Example de corps de texte</h4>
 
 <div>Votre facture {{sales_invoice}} présente un montant impayé de {{outstanding_amount}} {{frappe.db.get_value(""Currency"", currency, ""symbol"")}}. Cette facture est arrivée à échéance le {{due_date}}. Pouvez-vous procéder à son règlement au plus vite s'il vous plaît ?</div>
 
@@ -315,7 +315,7 @@ INV-.####<br>
 
 <h4>Modèle</h4>
 
-<p>Les modèles sont générés en utilisant le language Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
+<p>Les modèles sont générés en utilisant le language Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""https://jinja.palletsprojects.com/en/3.1.x/templates/"">lisez cette documentation.</a></p>",
 "<h4>Condition Examples</h4>
 <ol>
 <li>Applying tax if employee born between 31-12-1937 and 01-01-1958 (Employees aged 60 to 80)<br>
@@ -343,7 +343,7 @@ INV-.####<br>
 
 <h4>Templating</h4>
 
-<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">read this documentation.</a></p>","<h4>Exemple de modèle de contrat</h4>
+<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""https://jinja.palletsprojects.com/en/3.1.x/templates/"">read this documentation.</a></p>","<h4>Exemple de modèle de contrat</h4>
 
 <pre>Contrat pour le client {{ party_name }}
 
@@ -357,7 +357,7 @@ INV-.####<br>
 
 <h4>Modélisation</h4>
 
-<p>Les modèles sont compilés en utilisant le langage de modélisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
+<p>Les modèles sont compilés en utilisant le langage de modélisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""https://jinja.palletsprojects.com/en/3.1.x/templates/"">lisez cette documentation.</a></p>",
 "<h4>Standard Terms and Conditions Example</h4>
 
 <pre>Delivery Terms for Order number {{ name }}
@@ -372,7 +372,7 @@ INV-.####<br>
 
 <h4>Templating</h4>
 
-<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">read this documentation.</a></p>","<h4>Exemple de Clauses et Conditions Standard</h4>
+<p>Templates are compiled using the Jinja Templating Language. To learn more about Jinja, <a class=""strong"" href=""https://jinja.palletsprojects.com/en/3.1.x/templates/"">read this documentation.</a></p>","<h4>Exemple de Clauses et Conditions Standard</h4>
 
 <pre>Termes de livraison pour le numéro de commande {{ name }}
 
@@ -386,7 +386,7 @@ INV-.####<br>
 
 <h4>Modélisation</h4>
 
-<p>Les modèles sont compilés en utilisant le langage de modélisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""http://jinja.pocoo.org/docs/dev/templates/"">lisez cette documentation.</a></p>",
+<p>Les modèles sont compilés en utilisant le langage de modélisation Jinja. Pour en savoir plus sur Jinja, <a class=""strong"" href=""https://jinja.palletsprojects.com/en/3.1.x/templates/"">lisez cette documentation.</a></p>",
 "<label class=""control-label"" style=""margin-bottom: 0px;"">Account Number Settings</label>","<label class=""control-label"" style=""margin-bottom: 0px;"">Paramètres du numéro de compte</label>",
 "<label class=""control-label"" style=""margin-bottom: 0px;"">Amount In Words</label>","<label class=""control-label"" style=""margin-bottom: 0px;"">Montant en lettres</label>",
 "<label class=""control-label"" style=""margin-bottom: 0px;"">Date Settings</label>","<label class=""control-label"" style=""margin-bottom: 0px;"">Paramètres de date</label>",
