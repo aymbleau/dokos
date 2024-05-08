@@ -93,7 +93,7 @@
   }
  ],
  "links": [],
- "modified": "2024-03-23 14:18:06.010774",
+ "modified": "2024-03-27 13:09:58.814734",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Journal Entry Template",
@@ -135,7 +135,7 @@
   }
  ],
  "search_fields": "voucher_type, company",
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
  "title_field": "template_title",

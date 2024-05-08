@@ -100,13 +100,13 @@
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-12-14 13:57:37.932925",
+ "modified": "2024-03-27 13:09:55.445934",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Item Tax",
  "owner": "Administrator",
  "permissions": [],
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": []
 }

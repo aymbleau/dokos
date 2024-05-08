@@ -2,6 +2,7 @@
  "creation": "2015-12-23 21:31:52.699821",
  "doctype": "DocType",
  "editable_grid": 1,
+ "engine": "InnoDB",
  "field_order": [
   "payment_gateway",
   "is_default",
@@ -43,7 +44,9 @@
    "label": "Currency"
   }
  ],
- "modified": "2019-10-29 11:43:52.181515",
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-03-27 13:10:09.836254",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Gateway Account",
@@ -62,6 +65,7 @@
    "write": 1
   }
  ],
- "sort_field": "modified",
- "sort_order": "DESC"
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
 }

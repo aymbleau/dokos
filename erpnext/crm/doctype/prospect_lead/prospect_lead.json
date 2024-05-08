@@ -55,13 +55,13 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2021-08-25 12:58:24.638054",
+ "modified": "2024-03-27 13:10:22.993745",
  "modified_by": "Administrator",
  "module": "CRM",
  "name": "Prospect Lead",
  "owner": "Administrator",
  "permissions": [],
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "track_changes": 1
 }

@@ -590,7 +590,7 @@
    "table_fieldname": "payment_entries"
   }
  ],
- "modified": "2023-10-12 12:32:34.234167",
+ "modified": "2024-03-27 13:09:58.366953",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Journal Entry",
@@ -637,7 +637,7 @@
  ],
  "search_fields": "voucher_type,posting_date, due_date, cheque_no",
  "show_preview_popup": 1,
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
  "title_field": "title",

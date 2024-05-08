@@ -21,7 +21,7 @@
   }
  ],
  "links": [],
- "modified": "2023-12-08 16:03:01.935070",
+ "modified": "2024-03-27 13:10:51.823692",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Task Type",
@@ -63,8 +63,8 @@
   }
  ],
  "quick_entry": 1,
- "sort_field": "modified",
- "sort_order": "DESC",
+ "sort_field": "creation",
+ "sort_order": "ASC",
  "states": [],
  "track_changes": 1
 }

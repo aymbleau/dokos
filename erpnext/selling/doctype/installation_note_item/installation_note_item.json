@@ -112,15 +112,15 @@
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-12-08 16:03:01.935070",
+ "modified": "2024-03-27 13:09:51.390239",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Installation Note Item",
  "naming_rule": "Random",
  "owner": "Administrator",
  "permissions": [],
- "sort_field": "modified",
- "sort_order": "DESC",
+ "sort_field": "creation",
+ "sort_order": "ASC",
  "states": [],
  "track_changes": 1
 }

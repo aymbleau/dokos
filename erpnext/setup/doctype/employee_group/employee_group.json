@@ -32,7 +32,7 @@
   }
  ],
  "links": [],
- "modified": "2022-08-03 15:50:58.691414",
+ "modified": "2024-03-27 13:09:39.303885",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Employee Group",
@@ -52,7 +52,7 @@
   }
  ],
  "quick_entry": 1,
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
  "track_changes": 1

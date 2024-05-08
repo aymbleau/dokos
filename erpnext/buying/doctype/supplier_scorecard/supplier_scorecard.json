@@ -172,7 +172,7 @@
   }
  ],
  "links": [],
- "modified": "2022-08-03 15:48:36.022302",
+ "modified": "2024-03-27 13:10:49.727302",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier Scorecard",
@@ -191,7 +191,7 @@
    "write": 1
   }
  ],
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": []
 }

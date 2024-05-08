@@ -294,7 +294,7 @@
  ],
  "links": [],
  "max_attachments": 1,
- "modified": "2022-08-03 15:51:09.708646",
+ "modified": "2024-03-27 13:06:44.654989",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Cheque Print Template",
@@ -337,7 +337,7 @@
    "write": 1
   }
  ],
- "sort_field": "modified",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": []
 }
