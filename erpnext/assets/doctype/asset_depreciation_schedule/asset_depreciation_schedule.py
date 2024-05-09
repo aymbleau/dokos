@@ -564,7 +564,7 @@ def _get_pro_rata_amt(
 	has_wdv_or_dd_non_yearly_pro_rata=False,
 	original_schedule_date=None,
 ):
-	days = date_diff(to_date, from_date)
+	days = date_difference(to_date, from_date)  # @dokos
 	months = month_diff(to_date, from_date)
 	if has_wdv_or_dd_non_yearly_pro_rata:
 		total_days = get_total_days(original_schedule_date or to_date, 12)
@@ -578,7 +578,12 @@ def get_total_days(date, frequency):
 	period_start_date = add_months(date, cint(frequency) * -1)
 	if is_last_day_of_the_month(date):
 		period_start_date = get_last_day(period_start_date)
-	return date_diff(date, period_start_date)
+	return date_difference(date, period_start_date)
+
+
+@erpnext.allow_regional
+def date_difference(to_date, from_date):
+	return date_diff(to_date, from_date)
 
 
 @erpnext.allow_regional
@@ -626,7 +631,7 @@ def get_straight_line_or_manual_depr_amount(
 		)
 	# if the Depreciation Schedule is being modified after Asset Value Adjustment due to decrease in asset value
 	elif asset.flags.decrease_in_asset_value_due_to_value_adjustment:
-		if row.daily_prorata_based:
+		if row.get("daily_prorata_based"):
 			daily_depr_amount = (
 				flt(row.value_after_depreciation) - flt(row.expected_value_after_useful_life)
 			) / date_diff(
@@ -671,7 +676,7 @@ def get_straight_line_or_manual_depr_amount(
 			) / number_of_pending_depreciations
 	# if the Depreciation Schedule is being prepared for the first time
 	else:
-		if row.daily_prorata_based:
+		if row.get("daily_prorata_based"):
 			amount = (
 				flt(asset.gross_purchase_amount)
 				- flt(asset.opening_accumulated_depreciation)

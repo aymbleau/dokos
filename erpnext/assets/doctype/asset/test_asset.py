@@ -709,6 +709,7 @@ class TestDepreciationMethods(AssetSetup):
 
 		self.assertEqual(schedules, expected_schedules)
 
+	@unittest.skip("Daily prorata is not implemented in Dokos")
 	def test_schedule_for_straight_line_method_with_daily_prorata_based(
 		self,
 	):
