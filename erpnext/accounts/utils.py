@@ -237,7 +237,6 @@ def get_balance_on(
 				select 1 from `tabCost Center` cc where cc.name = gle.cost_center
 				and cc.lft >= {cc.lft} and cc.rgt <= {cc.rgt}
 			)"""
-				% (cc.lft, cc.rgt)
 			)
 
 		else:
@@ -254,7 +253,6 @@ def get_balance_on(
 				select name from `tabAccount` ac where ac.name = gle.account
 				and ac.lft >= {acc.lft} and ac.rgt <= {acc.rgt}
 			)"""
-				% (acc.lft, acc.rgt)
 			)
 
 			# If group and currency same as company,
