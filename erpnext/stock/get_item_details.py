@@ -1508,7 +1508,7 @@ def get_best_buying_price(args, item_code):
 			(ip.item_code == item_code)
 			& (IfNull(ip.uom, "").isin(["", args.get("uom")]))
 			& (IfNull(ip.batch_no, "").isin(["", args.get("batch_no")]))
-			& (ip.buying == 1)
+			& (ip.buying.eq(True))
 		)
 		.orderby(ip.valid_from, order=frappe.qb.desc)
 		.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
