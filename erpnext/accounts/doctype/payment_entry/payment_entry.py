@@ -2150,10 +2150,6 @@ def get_reference_details(
 	ref_doc = frappe.get_doc(reference_doctype, reference_name)
 	company_currency = ref_doc.get("company_currency") or erpnext.get_company_currency(ref_doc.company)
 
-	# Only applies for Reverse Payment Entries
-	account_type = None
-	payment_type = None
-
 	if reference_doctype == "Dunning":
 		total_amount = outstanding_amount = ref_doc.get("dunning_amount")
 		exchange_rate = 1
@@ -2166,18 +2162,6 @@ def get_reference_details(
 			outstanding_amount, total_amount = get_outstanding_on_journal_entry(
 				reference_name, party_type, party
 			)
-
-	elif reference_doctype == "Payment Entry":
-		if reverse_payment_details := frappe.db.get_all(
-			"Payment Entry",
-			filters={"name": reference_name},
-			fields=["payment_type", "party_type"],
-		)[0]:
-			payment_type = reverse_payment_details.payment_type
-			account_type = frappe.db.get_value(
-				"Party Type", reverse_payment_details.party_type, "account_type"
-			)
-		exchange_rate = 1
 
 	elif reference_doctype != "Journal Entry":
 		if not total_amount:
@@ -2216,8 +2200,6 @@ def get_reference_details(
 			"outstanding_amount": flt(outstanding_amount),
 			"exchange_rate": flt(exchange_rate),
 			"bill_no": ref_doc.get("bill_no"),
-			"account_type": account_type,
-			"payment_type": payment_type,
 		}
 	)
 	if account:

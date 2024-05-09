@@ -855,7 +855,7 @@ class TestStockEntry(FrappeTestCase):
 			if d.item_code != "_Test FG Item 2":
 				rm_cost += flt(d.amount)
 		fg_cost = next(
-			list(filter(lambda x: x.item_code == "_Test FG Item 2", stock_entry.get("items")))
+			iter(filter(lambda x: x.item_code == "_Test FG Item 2", stock_entry.get("items")))
 		).amount
 		self.assertEqual(fg_cost, flt(rm_cost + bom_operation_cost + work_order.additional_operating_cost, 2))
 
