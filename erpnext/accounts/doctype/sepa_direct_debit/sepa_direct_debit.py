@@ -119,7 +119,9 @@ class SepaDirectDebit(Document):
 		}
 
 		if sepa_settings.schema.startswith("pain.008"):
-			config["creditor_id"] = sepa_settings.creditor_identifier  # supplied by your bank or financial authority
+			config[
+				"creditor_id"
+			] = sepa_settings.creditor_identifier  # supplied by your bank or financial authority
 			config["instrument"] = sepa_settings.instrument  # - default is CORE (B2C)
 			sepa = SepaDD(config, schema=sepa_settings.schema or "pain.008.001.02", clean=True)
 			self.add_dd_payments(sepa, sepa_settings)
@@ -136,7 +138,7 @@ class SepaDirectDebit(Document):
 			if not frappe.db.exists(
 				"Sepa Mandate", dict(customer=customer, registered_on_gocardless=0, status="Active")
 			):
-				frappe.throw(_("Please create or activate a SEPA Mandate for customer {0}".format(customer)))
+				frappe.throw(_(f"Please create or activate a SEPA Mandate for customer {customer}"))
 
 			if (
 				len(
@@ -148,9 +150,7 @@ class SepaDirectDebit(Document):
 			):
 				frappe.throw(
 					_(
-						"Customer {0} has several active mandates. Please keep only one active mandate.".format(
-							customer
-						)
+						f"Customer {customer} has several active mandates. Please keep only one active mandate."
 					)
 				)
 
@@ -159,7 +159,7 @@ class SepaDirectDebit(Document):
 			)
 			if not mandate.bank_account:
 				frappe.throw(
-					_("Please add a bank account in mandate {0} for customer {1}".format(mandate.name, customer))
+					_(f"Please add a bank account in mandate {mandate.name} for customer {customer}")
 				)
 
 			customer_iban, customer_bic = frappe.db.get_value(
@@ -168,17 +168,13 @@ class SepaDirectDebit(Document):
 
 			if not customer_iban:
 				frappe.throw(
-					_(
-						"Please add an IBAN in bank account {0} for customer {1}".format(
-							mandate.bank_account, customer
-						)
-					)
+					_(f"Please add an IBAN in bank account {mandate.bank_account} for customer {customer}")
 				)
 
 			if not customer_bic:
 				frappe.throw(
 					_(
-						"Please add a Swift Number in bank account {0} for customer {1}".format(
+						"Please add a Swift Number in bank account {} for customer {}".format(
 							mandate.bank_account, customer
 						)
 					)
@@ -285,7 +281,6 @@ class SepaDirectDebit(Document):
 					"Sepa Mandate",
 					dict(customer=open_invoice.customer, status="Active", registered_on_gocardless=0),
 				):
-
 					payment_entry = get_payment_entry("Sales Invoice", open_invoice.name)
 					payment_entry.mode_of_payment = self.mode_of_payment
 					payment_entry.reference_no = (

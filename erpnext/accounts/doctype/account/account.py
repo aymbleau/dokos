@@ -29,19 +29,15 @@ class Account(NestedSet):
 		if frappe.local.flags.ignore_update_nsm:
 			return
 		else:
-			super(Account, self).on_update()
+			super().on_update()
 
 	def onload(self):
-		frozen_accounts_modifier = frappe.db.get_single_value(
-			"Accounts Settings", "frozen_accounts_modifier"
-		)
+		frozen_accounts_modifier = frappe.db.get_single_value("Accounts Settings", "frozen_accounts_modifier")
 		if not frozen_accounts_modifier or frozen_accounts_modifier in frappe.get_roles():
 			self.set_onload("can_freeze_account", True)
 
 	def autoname(self):
-		self.name = get_account_autoname(
-			self.account_number, self.account_name, self.company, self.root_type
-		)
+		self.name = get_account_autoname(self.account_number, self.account_name, self.company, self.root_type)
 		# from erpnext.accounts.utils import get_autoname_with_number
 		# suffix = None
 		# if self.account_number and frappe.db.exists("Account", {"account_number": self.account_number, "company": self.company}):
@@ -166,9 +162,7 @@ class Account(NestedSet):
 
 	def validate_root_company_and_sync_account_to_children(self):
 		# ignore validation while creating new company or while syncing to child companies
-		if (
-			frappe.local.flags.ignore_root_company_validation or self.flags.ignore_root_company_validation
-		):
+		if frappe.local.flags.ignore_root_company_validation or self.flags.ignore_root_company_validation:
 			return
 		ancestors = get_root_company(self.company)
 		if ancestors:
@@ -395,7 +389,7 @@ class Account(NestedSet):
 		if self.check_gle_exists():
 			throw(_("Account with existing transaction can not be deleted"))
 
-		super(Account, self).on_trash(True)
+		super().on_trash(True)
 
 
 @frappe.whitelist()
@@ -403,9 +397,8 @@ class Account(NestedSet):
 def get_parent_account(doctype, txt, searchfield, start, page_len, filters):
 	return frappe.db.sql(
 		"""select name from tabAccount
-		where is_group = 1 and docstatus != 2 and company = %s
-		and %s like %s order by name limit %s offset %s"""
-		% ("%s", searchfield, "%s", "%s", "%s"),
+		where is_group = 1 and docstatus != 2 and company = {}
+		and {} like {} order by name limit {} offset {}""".format("%s", searchfield, "%s", "%s", "%s"),
 		(filters["company"], "%%%s%%" % txt, page_len, start),
 		as_list=1,
 	)
@@ -552,9 +545,7 @@ def update_account_number(
 		frappe.db.set_value("Account", name, "account_number", "")
 
 	frappe.db.set_value("Account", name, "account_name", account_name.strip())
-	frappe.db.set_value(
-		"Account", name, "do_not_show_account_number", do_not_show_account_number_in_reports
-	)
+	frappe.db.set_value("Account", name, "do_not_show_account_number", do_not_show_account_number_in_reports)
 	frappe.db.set_value("Account", name, "title", get_title(account_name, account_number))
 
 	if not from_descendant:

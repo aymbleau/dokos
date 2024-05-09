@@ -128,7 +128,9 @@ def add_bank_accounts(response, bank, company):
 
 			except frappe.UniqueValidationError:
 				frappe.msgprint(
-					_("Bank account {0} already exists and could not be created again").format(account["name"])
+					_("Bank account {0} already exists and could not be created again").format(
+						account["name"]
+					)
 				)
 			except Exception:
 				frappe.log_error(_("Plaid Link Error"))
@@ -230,9 +232,7 @@ def get_transactions(bank, bank_account=None, start_date=None, end_date=None):
 
 	plaid = PlaidConnector(access_token)
 	try:
-		transactions = plaid.get_transactions(
-			start_date=start_date, end_date=end_date, account_id=account_id
-		)
+		transactions = plaid.get_transactions(start_date=start_date, end_date=end_date, account_id=account_id)
 	except ItemError as e:
 		if e.code == "ITEM_LOGIN_REQUIRED":
 			msg = _("There was an error syncing transactions.") + " "
@@ -290,7 +290,7 @@ def new_bank_transaction(transaction):
 
 			result.append(new_transaction.name)
 
-		except Exception as e:
+		except Exception:
 			frappe.throw(_("Bank transaction creation error"))
 
 	return result

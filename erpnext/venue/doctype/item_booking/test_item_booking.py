@@ -149,7 +149,8 @@ class BaseTestWithBookableItem(FrappeTestCase):
 				"uom": None,
 				"item": cls.ITEM_BOOKABLE_3.name,
 				"booking_calendar": [
-					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00", "whole": True} for d in ALL_DAYS
+					{"day": d, "start_time": "08:00:00", "end_time": "18:00:00", "whole": True}
+					for d in ALL_DAYS
 				],
 			}
 		)
@@ -199,8 +200,8 @@ class BaseTestWithSubscriptionForBookableItem(BaseTestWithBookableItem):
 		start_date,
 		*,
 		customer: str = TEST_CUSTOMER,
-		item: dict = None,
-		company: str = get_default_company(),  # noqa: B008
+		item: dict | None = None,
+		company: str = get_default_company(),
 		item_booking: bool = True,
 	):
 		if isinstance(start_date, date):
@@ -273,11 +274,11 @@ class TestItemBooking(BaseTestWithBookableItem):
 		dt_start1 = add_to_date(dt_start2, hours=1)  # 9:00
 		dt_end1 = add_to_date(dt_start1, hours=1)  # 10:00
 		dt_end2 = add_to_date(dt_end1, hours=1)  # 11:00
-		booking_1 = self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start1, dt_end1)
+		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start1, dt_end1)
 
 		with self.assertRaises(frappe.ValidationError):
 			# Here we try to book "around" the existing booking.
-			booking_2 = self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start2, dt_end2)
+			self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start2, dt_end2)
 
 	@change_settings(
 		"Venue Settings",
@@ -288,8 +289,8 @@ class TestItemBooking(BaseTestWithBookableItem):
 		dt_end1 = add_to_date(dt_start1, hours=1)  # 9:00
 		dt_start2 = dt_end1  # 9:00
 		dt_end2 = add_to_date(dt_start2, hours=1)  # 10:00
-		booking_1 = self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start1, dt_end1)
-		booking_2 = self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start2, dt_end2)
+		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start1, dt_end1)
+		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start2, dt_end2)
 
 	@change_settings(
 		"Venue Settings",
@@ -300,10 +301,8 @@ class TestItemBooking(BaseTestWithBookableItem):
 		dt_end1 = add_to_date(dt_start1, hours=1)  # 9:00
 		dt_start2 = dt_end1  # 9:00
 		dt_end2 = add_to_date(dt_start2, hours=1)  # 10:00
-		booking_2 = self.makeBookingWithAutocleanup(
-			self.ITEM_BOOKABLE_1.name, dt_start2, dt_end2
-		)  # order is reversed
-		booking_1 = self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start1, dt_end1)
+		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start2, dt_end2)  # order is reversed
+		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start1, dt_end1)
 
 	@change_settings(
 		"Venue Settings",
@@ -354,7 +353,7 @@ class TestItemBooking(BaseTestWithBookableItem):
 
 		for start, end, op, expected in cases:
 			try:
-				with make(t(start), t(end)) as b:
+				with make(t(start), t(end)):
 					availabilities = get_availabilities(
 						self.ITEM_BOOKABLE_1.name, start=dt_now, end=add_to_date(dt_now, days=1), uom="Hour"
 					)
@@ -392,9 +391,7 @@ class TestItemBooking(BaseTestWithBookableItem):
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
 
-		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour"
-		)
+		availabilities = get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
 	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
@@ -402,9 +399,7 @@ class TestItemBooking(BaseTestWithBookableItem):
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=7)
 
-		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_3.name, start=dt_start, end=dt_end, uom="Hour"
-		)
+		availabilities = get_availabilities(self.ITEM_BOOKABLE_3.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 7)  # 7 slots in the week
 
 	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
@@ -529,11 +524,9 @@ class TestItemBooking(BaseTestWithBookableItem):
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, hours=5)
 		# Can be seen in the web list, only by test@example.com
-		booking1 = self.makeBookingWithAutocleanup(
-			self.ITEM_BOOKABLE_1.name, dt_start, dt_end, user="test@example.com"
-		)
+		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end, user="test@example.com")
 		# Cannot be seen in the web list
-		booking2 = self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end)
+		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_start, dt_end)
 
 		check_results("Administrator", 0, 0)  # Even Administrator cannot see these results
 		check_results("Guest", 0, 0)
@@ -554,9 +547,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
 
-		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour"
-		)
+		availabilities = get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
 	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 1})
@@ -570,9 +561,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
 
-		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour"
-		)
+		availabilities = get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 0)
 
 	@change_settings(
@@ -596,9 +585,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		)
 		self.assertEqual(len(availabilities1), 10)  # 10 hours between 8:00-18:00
 
-		availabilities2 = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_mid, end=dt_end, uom="Hour"
-		)
+		availabilities2 = get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_mid, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities2), 0)  # subscription started
 
 		availabilities_full = get_availabilities(
@@ -649,12 +636,8 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 			return (end - start).days * 10  # 10 slots per day
 
 		assert count_slots(dt_base, dt_end) == 30, "invariant failed: date difference is not correct"
-		assert (
-			count_slots(dt_base, dt_sub_start) == 10
-		), "invariant failed: date difference is not correct"
-		assert (
-			count_slots(dt_sub_start, dt_sub_end) == 10
-		), "invariant failed: date difference is not correct"
+		assert count_slots(dt_base, dt_sub_start) == 10, "invariant failed: date difference is not correct"
+		assert count_slots(dt_sub_start, dt_sub_end) == 10, "invariant failed: date difference is not correct"
 		assert count_slots(dt_sub_end, dt_end) == 10, "invariant failed: date difference is not correct"
 
 		n_slots1 = count_slots(dt_base, dt_sub_start)
@@ -690,9 +673,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		dt_start = add_to_date(dt_sub_start, days=4, hours=7)
 		dt_end = add_to_date(dt_start, days=1)
 
-		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour"
-		)
+		availabilities = get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
 		subscription = self.makeSubscription(
@@ -700,9 +681,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		)
 		self.addCleanup(subscription.delete)
 
-		availabilities = get_availabilities(
-			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour"
-		)
+		availabilities = get_availabilities(self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour")
 		self.assertEqual(len(availabilities), 10)  # 10 hours between 8:00-18:00
 
 	@change_settings("Venue Settings", {"minute_uom": "Minute", "enable_simultaneous_booking": 0})
@@ -718,7 +697,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 10)
 
-		booking = self.makeBookingWithAutocleanup(
+		self.makeBookingWithAutocleanup(
 			self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1, status="In cart"
 		)
 
@@ -761,9 +740,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 10)
 
-		booking = self.makeBookingWithAutocleanup(
-			self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1
-		)
+		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1)
 
 		availabilities = get_availabilities(
 			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
@@ -807,9 +784,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 10)
 
-		booking = self.makeBookingWithAutocleanup(
-			self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1
-		)
+		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1)
 
 		availabilities = get_availabilities(
 			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
@@ -853,9 +828,7 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 		numbers = list(map(itemgetter("number"), availabilities))
 		self.assertEqual(numbers, [0] * 10)
 
-		booking1 = self.makeBookingWithAutocleanup(
-			self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1
-		)
+		self.makeBookingWithAutocleanup(self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1)
 
 		availabilities = get_availabilities(
 			self.ITEM_BOOKABLE_1.name, start=dt_start, end=dt_end, uom="Hour", user=TEST_USER_1
@@ -883,8 +856,8 @@ class TestItemBookingWithSubscription(BaseTestWithSubscriptionForBookableItem):
 			self.assertEqual(avail["status"], "available")
 			self.assertEqual(avail["number"], 0)
 
-		for i in range(MAX_SIMULTANEOUS_BOOKINGS_1 - 1):
-			bookingN = self.makeBookingWithAutocleanup(
+		for _i in range(MAX_SIMULTANEOUS_BOOKINGS_1 - 1):
+			self.makeBookingWithAutocleanup(
 				self.ITEM_BOOKABLE_1.name, dt_book_start, dt_book_end, TEST_USER_1
 			)
 

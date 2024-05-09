@@ -131,15 +131,9 @@ class FECImport(Document):
 	@frappe.whitelist()
 	def create_journals(self):
 		journals = {l["JournalCode"]: l["JournalLib"] for l in self.get_data()}
-		bank_journals = list(
-			{l["JournalCode"] for l in self.get_data() if l["CompteNum"].startswith("512")}
-		)
-		cash_journals = list(
-			{l["JournalCode"] for l in self.get_data() if l["CompteNum"].startswith("53")}
-		)
-		sales_journals = list(
-			{l["JournalCode"] for l in self.get_data() if l["CompteNum"].startswith("7")}
-		)
+		bank_journals = list({l["JournalCode"] for l in self.get_data() if l["CompteNum"].startswith("512")})
+		cash_journals = list({l["JournalCode"] for l in self.get_data() if l["CompteNum"].startswith("53")})
+		sales_journals = list({l["JournalCode"] for l in self.get_data() if l["CompteNum"].startswith("7")})
 		purchase_journals = list(
 			{l["JournalCode"] for l in self.get_data() if l["CompteNum"].startswith("6")}
 		)
@@ -159,25 +153,29 @@ class FECImport(Document):
 
 			if journal in bank_journals:
 				journal_type = "Bank"
-				account_number = list(
-					{
-						l["CompteNum"]
-						for l in self.get_data()
-						if l["JournalCode"] == journal and l["CompteNum"].startswith("512")
-					}
-				)[0]
+				account_number = next(
+					list(
+						{
+							l["CompteNum"]
+							for l in self.get_data()
+							if l["JournalCode"] == journal and l["CompteNum"].startswith("512")
+						}
+					)
+				)
 				account = frappe.get_value(
 					"Account", dict(account_number=account_number, company=self.company)
 				)
 			elif journal in cash_journals:
 				journal_type = "Cash"
-				account_number = list(
-					{
-						l["CompteNum"]
-						for l in self.get_data()
-						if l["JournalCode"] == journal and l["CompteNum"].startswith("53")
-					}
-				)[0]
+				account_number = next(
+					list(
+						{
+							l["CompteNum"]
+							for l in self.get_data()
+							if l["JournalCode"] == journal and l["CompteNum"].startswith("53")
+						}
+					)
+				)
 				account = frappe.get_value(
 					"Account", dict(account_number=account_number, company=self.company)
 				)
@@ -212,7 +210,7 @@ class FECImport(Document):
 
 		account_groups_with_numbers = {}
 		for group in account_groups:
-			if not group.parent_account in accounts_with_number_list:
+			if group.parent_account not in accounts_with_number_list:
 				account_groups_with_numbers.update({group.account_number[:-1]: group.parent_account})
 			account_groups_with_numbers.update({group.account_number: group.name})
 
@@ -242,7 +240,7 @@ class FECImport(Document):
 			return account_groups.get(account[:-1])
 
 		account_numbers = [key for key, value in account_groups.items()]
-		for idx, acc in enumerate(account):
+		for idx, _acc in enumerate(account):
 			sub_number = account[:idx]
 			if sub_number in account_numbers:
 				continue
@@ -361,7 +359,12 @@ class FECImport(Document):
 					if invoices_by_let.get(ref) and payments_by_let.get(ref):
 						try:
 							pr.allocate_entries(
-								frappe._dict({"invoices": invoices_by_let.get(ref), "payments": payments_by_let.get(ref)})
+								frappe._dict(
+									{
+										"invoices": invoices_by_let.get(ref),
+										"payments": payments_by_let.get(ref),
+									}
+								)
 							)
 							pr.reconcile()
 						except Exception:

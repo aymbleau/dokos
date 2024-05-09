@@ -125,9 +125,9 @@ class Task(NestedSet):
 			for d in self.depends_on:
 				if frappe.db.get_value("Task", d.task, "status") not in ("Completed", "Cancelled"):
 					frappe.throw(
-						_("Cannot complete task {0} as its dependant task {1} is not completed / cancelled.").format(
-							frappe.bold(self.name), frappe.bold(d.task)
-						)
+						_(
+							"Cannot complete task {0} as its dependant task {1} is not completed / cancelled."
+						).format(frappe.bold(self.name), frappe.bold(d.task))
 					)
 
 			close_all_assignments(self.doctype, self.name)
@@ -147,14 +147,14 @@ class Task(NestedSet):
 	def validate_parent_template_task(self):
 		if self.parent_task:
 			if not frappe.db.get_value("Task", self.parent_task, "is_template"):
-				parent_task_format = """<a href="apps/task/{0}">{0}</a>""".format(self.parent_task)
+				parent_task_format = f"""<a href="apps/task/{self.parent_task}">{self.parent_task}</a>"""
 				frappe.throw(_("Parent Task {0} is not a Template Task").format(parent_task_format))
 
 	def validate_depends_on_tasks(self):
 		if self.depends_on:
 			for task in self.depends_on:
 				if not frappe.db.get_value("Task", task.task, "is_template"):
-					dependent_task_format = """<a href="/app/task/{0}">{0}</a>""".format(task.task)
+					dependent_task_format = f"""<a href="/app/task/{task.task}">{task.task}</a>"""
 					frappe.throw(_("Dependent Task {0} is not a Template Task").format(dependent_task_format))
 
 	def validate_completed_on(self):
@@ -213,7 +213,7 @@ class Task(NestedSet):
 			task_list, count = [self.name], 0
 			while len(task_list) > count:
 				tasks = frappe.db.sql(
-					" select %s from `tabTask Depends On` where %s = %s " % (d[0], d[1], "%s"),
+					" select {} from `tabTask Depends On` where {} = {} ".format(d[0], d[1], "%s"),
 					cstr(task_list[count]),
 				)
 				count = count + 1
@@ -241,7 +241,10 @@ class Task(NestedSet):
 					task_dt.name.isin(
 						frappe.qb.from_(task_depends_on_dt)
 						.select(task_depends_on_dt.parent)
-						.where((task_depends_on_dt.task == self.name) & (task_depends_on_dt.project == self.project))
+						.where(
+							(task_depends_on_dt.task == self.name)
+							& (task_depends_on_dt.project == self.project)
+						)
 					)
 				)
 			)
@@ -314,14 +317,12 @@ def get_project(doctype, txt, searchfield, start, page_len, filters):
 	search_cond = " or " + " or ".join(field + " like %(txt)s" for field in searchfields)
 
 	return frappe.db.sql(
-		""" select name {search_columns} from `tabProject`
+		f""" select name {search_columns} from `tabProject`
 		where %(key)s like %(txt)s
 			%(mcond)s
-			{search_condition}
+			{search_cond}
 		order by name
-		limit %(page_len)s offset %(start)s""".format(
-			search_columns=search_columns, search_condition=search_cond
-		),
+		limit %(page_len)s offset %(start)s""",
 		{
 			"key": searchfield,
 			"txt": "%" + txt + "%",
@@ -382,7 +383,6 @@ def make_timesheet(source_name, target_doc=None, ignore_permissions=False):
 
 @frappe.whitelist()
 def get_children(doctype, parent, task=None, project=None, is_root=False):
-
 	filters = [["docstatus", "<", "2"]]
 
 	if task:

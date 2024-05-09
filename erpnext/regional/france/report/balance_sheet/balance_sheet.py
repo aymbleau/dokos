@@ -139,7 +139,6 @@ def get_data(
 	ignore_accumulated_values_for_fy=False,
 	total=True,
 ):
-
 	root_type_query = (
 		f"root_type='{root_type}'"
 		if root_type not in ("Asset", "Liability")
@@ -156,13 +155,10 @@ def get_data(
 
 	gl_entries_by_account = {}
 	for root in frappe.db.sql(
-		"""select lft, rgt from tabAccount
-			where {0} and ifnull(parent_account, '') = ''""".format(
-			root_type_query
-		),
+		f"""select lft, rgt from tabAccount
+			where {root_type_query} and ifnull(parent_account, '') = ''""",
 		as_dict=1,
 	):
-
 		set_gl_entries_by_account(
 			company,
 			period_list[-1]["year_start_date"] if only_current_fiscal_year else None,
@@ -236,7 +232,8 @@ def filter_accounts_by_root_type(
 						flt(accounts_by_name.get(account.balance_sheet_alternative_category).get("lft")) + 1.0
 					)
 					account["indent"] = (
-						flt(accounts_by_name.get(account.balance_sheet_alternative_category).get("indent")) + 1.0
+						flt(accounts_by_name.get(account.balance_sheet_alternative_category).get("indent"))
+						+ 1.0
 					)
 				else:
 					account[period.key] = 0
@@ -247,14 +244,12 @@ def filter_accounts_by_root_type(
 
 def get_accounts(company, root_type):
 	return frappe.db.sql(
-		"""
+		f"""
 		select name, account_number, parent_account, lft, rgt, root_type, report_type,
 		account_name, include_in_gross, account_type, is_group, lft, rgt, do_not_show_account_number,
 		negative_in_balance_sheet, balance_sheet_alternative_category
 		from `tabAccount`
-		where company=%s and {0} order by lft""".format(
-			root_type
-		),
+		where company=%s and {root_type} order by lft""",
 		company,
 		as_dict=True,
 	)
@@ -272,7 +267,7 @@ def filter_accounts(accounts, depth=10):
 	def add_to_list(parent, level):
 		if level < depth:
 			children = parent_children_map.get(parent) or []
-			sort_accounts(children, is_root=True if parent == None else False)
+			sort_accounts(children, is_root=True if parent is None else False)
 
 			for child in children:
 				child.indent = level
@@ -311,7 +306,8 @@ def calculate_values(
 
 				if entry.posting_date <= period.to_date:
 					if (accumulated_values or entry.posting_date >= period.from_date) and (
-						not ignore_accumulated_values_for_fy or entry.fiscal_year == period.to_date_fiscal_year
+						not ignore_accumulated_values_for_fy
+						or entry.fiscal_year == period.to_date_fiscal_year
 					):
 						d[period.key] = d.get(period.key, 0.0) + flt(entry.debit) - flt(entry.credit)
 
@@ -342,7 +338,7 @@ def prepare_data(accounts, balance_must_be, period_list, company_currency):
 				"is_group": d.is_group,
 				"opening_balance": d.get("opening_balance", 0.0) * (1 if balance_must_be == "Debit" else -1),
 				"account_name": (
-					"%s - %s" % (_(d.account_number), _(d.account_name))
+					f"{_(d.account_number)} - {_(d.account_name)}"
 					if d.account_number and not d.do_not_show_account_number
 					else _(d.account_name)
 				),
@@ -431,7 +427,6 @@ def get_report_summary(
 	filters,
 	consolidated=False,
 ):
-
 	net_asset, net_liability, net_equity, net_provisional_profit_loss = 0.0, 0.0, 0.0, 0.0
 
 	if filters.get("accumulated_values"):
@@ -555,8 +550,6 @@ def get_columns(periodicity, period_list, accumulated_values=1, company=None):
 		)
 	if periodicity != "Yearly":
 		if not accumulated_values:
-			columns.append(
-				{"fieldname": "total", "label": _("Total"), "fieldtype": "Currency", "width": 150}
-			)
+			columns.append({"fieldname": "total", "label": _("Total"), "fieldtype": "Currency", "width": 150})
 
 	return columns

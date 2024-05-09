@@ -1,12 +1,13 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+import copy
+import json
 import os
 
 import frappe
-import copy
-import json
 from frappe.utils import flt
+
 from erpnext.accounts.doctype.account.account import RootNotEditable
 
 
@@ -58,9 +59,9 @@ def make_tax_account(company, account_name, tax_rate, account_number=None):
 				frappe.message_log.pop()
 			abbr = frappe.get_cached_value("Company", company, "abbr")
 			account = (
-				"{0} - {1}".format(account_name, abbr)
+				f"{account_name} - {abbr}"
 				if not account_number
-				else "{0} - {1} - {2}".format(account_number, account_name, abbr)
+				else f"{account_number} - {account_name} - {abbr}"
 			)
 			return frappe.get_doc("Account", account)
 
@@ -89,7 +90,6 @@ def make_sales_and_purchase_tax_templates(company, tax_data, template_name=None)
 				}
 			)
 			sales_tax_template["taxes"].append(tax_details)
-
 
 	if not sales_tax_template.get("taxes"):
 		return
@@ -178,9 +178,7 @@ def update_regional_tax_settings(country, company):
 	path = frappe.get_app_path("erpnext", "regional", frappe.scrub(country))
 	if os.path.exists(path.encode("utf-8")):
 		try:
-			module_name = "erpnext.regional.{0}.setup.update_regional_tax_settings".format(
-				frappe.scrub(country)
-			)
+			module_name = f"erpnext.regional.{frappe.scrub(country)}.setup.update_regional_tax_settings"
 			frappe.get_attr(module_name)(country, company)
 		except (ImportError, AttributeError):
 			pass

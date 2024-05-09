@@ -37,9 +37,7 @@ def get_context(context):
 	context.payment_requests = get_open_payment_requests_for_subscription(frappe.form_dict.name)
 	context.customer = context.doc.get_customer_details(ignore_permissions=True)
 	context.billing_contact = {
-		"name": " ".join(
-			frappe.db.get_value("Contact", context.doc, ["first_name", "last_name"]) or [""]
-		),
+		"name": " ".join(frappe.db.get_value("Contact", context.doc, ["first_name", "last_name"]) or [""]),
 		"email": context.doc.contact_email,
 	}
 
@@ -88,9 +86,7 @@ def get_open_payment_requests_for_subscription(subscription):
 				frappe.db.set_value("Payment Request", payment_request.name, "status", "Cancelled")
 				continue
 
-		payment_request["payment_link"] = get_url(
-			"/payments?link={0}".format(payment_request.payment_key)
-		)
+		payment_request["payment_link"] = get_url(f"/payments?link={payment_request.payment_key}")
 		output.append(payment_request)
 
 	return output

@@ -120,7 +120,7 @@ def update_role_for_users(doctype, docname, role_profile):
 			& (dynamic_link.link_name == docname)
 		)
 		.join(user)
-		.on((contact.email_id == user.name))
+		.on(contact.email_id == user.name)
 		.where(
 			(user.enabled == 1)
 			& (user.name.notin(frappe.STANDARD_USERS))

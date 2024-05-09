@@ -12,7 +12,7 @@ from frappe.contacts.address_and_contact import (
 from frappe.model.naming import set_name_by_naming_series, set_name_from_naming_options
 
 import erpnext
-from erpnext.accounts.party import (  # noqa
+from erpnext.accounts.party import (
 	get_dashboard_info,
 	get_timeline_data,
 	validate_party_accounts,
@@ -129,9 +129,7 @@ class Supplier(TransactionBase):
 			return
 
 		user_doc.add_roles("Supplier")
-		frappe.msgprint(
-			_("Added Supplier Role to User {0}.").format(frappe.bold(user_doc.name)), alert=True
-		)
+		frappe.msgprint(_("Added Supplier Role to User {0}.").format(frappe.bold(user_doc.name)), alert=True)
 
 	def validate(self):
 		self.flags.is_new_doc = self.is_new()
@@ -229,7 +227,7 @@ def get_supplier_primary_contact(doctype, txt, searchfield, start, page_len, fil
 		.where(
 			(dynamic_link.link_name == supplier)
 			& (dynamic_link.link_doctype == "Supplier")
-			& (contact.name.like("%{0}%".format(txt)))
+			& (contact.name.like(f"%{txt}%"))
 		)
 	).run(as_dict=False)
 

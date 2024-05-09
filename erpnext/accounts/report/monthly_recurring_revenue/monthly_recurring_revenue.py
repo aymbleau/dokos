@@ -6,8 +6,7 @@ from frappe import _
 from frappe.utils import date_diff, flt, getdate, month_diff, nowdate
 
 from erpnext.accounts.report.financial_statements import get_columns, get_period_list
-from erpnext.accounts.utils import get_currency_precision
-from erpnext.accounts.utils import get_fiscal_year
+from erpnext.accounts.utils import get_currency_precision, get_fiscal_year
 
 PERIOD_MAP = {"Month": "Monthly", "Year": "Yearly"}
 
@@ -83,9 +82,7 @@ def get_data(filters, period_list):
 	for subscription in subscriptions:
 		filtered_invoices.extend([x for x in invoices if x.subscription == subscription.name])
 
-	customers = list(
-		set([x.customer for x in filtered_invoices] + [x.customer for x in subscriptions])
-	)
+	customers = list(set([x.customer for x in filtered_invoices] + [x.customer for x in subscriptions]))
 
 	result = []
 	precision = get_currency_precision() or 2
@@ -98,7 +95,7 @@ def get_data(filters, period_list):
 			"customer": customer,
 			"currency": frappe.get_cached_value("Company", filters.company, "default_currency"),
 		}
-		for index, period in enumerate(period_list):
+		for _index, period in enumerate(period_list):
 			total = get_invoices_mrr([x for x in filtered_invoices if x.customer == customer], period)
 			customer_subscriptions = [x for x in subscriptions if x.customer == customer]
 			if not total and period.to_date >= getdate(nowdate()):

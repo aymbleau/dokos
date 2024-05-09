@@ -127,9 +127,7 @@ def get_price_list():
 	).run(as_dict=True)
 
 	for d in price_list:
-		d.update(
-			{"price": "{0} {1} - {2}".format(d.currency, round(d.price_list_rate, 2), d.price_list)}
-		)
+		d.update({"price": f"{d.currency} {round(d.price_list_rate, 2)} - {d.price_list}"})
 
 		if d.price:
 			rate[d.item_code]["Buying" if d.buying else "Selling"].append(d.price)

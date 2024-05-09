@@ -7,7 +7,7 @@ def execute():
 	from erpnext.setup.default_success_action import doctype_list
 
 	for doctype in doctype_list:
-		old_msg = "{0} a été envoyé avec succès".format(frappe._(doctype))
+		old_msg = f"{frappe._(doctype)} a été envoyé avec succès"
 
 		filters = {
 			"ref_doctype": doctype,
@@ -15,8 +15,8 @@ def execute():
 			"message": old_msg,
 		}
 		for doc in frappe.get_all("Success Action", filters=filters):
-			print("Updating Success Action for {0}: {1}".format(doctype, doc.name))
-			new_msg = "{0} a été validé avec succès".format(frappe._(doctype))
+			print(f"Updating Success Action for {doctype}: {doc.name}")
+			new_msg = f"{frappe._(doctype)} a été validé avec succès"
 			doc = frappe.get_doc("Success Action", doc.name)
 			doc.first_success_message = new_msg
 			doc.message = new_msg

@@ -5,6 +5,7 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.permissions import add_permission, update_permission_property
+
 from erpnext.setup.setup_wizard.operations.taxes_setup import create_sales_tax
 
 

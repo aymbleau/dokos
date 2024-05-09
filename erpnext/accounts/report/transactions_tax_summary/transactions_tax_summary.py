@@ -56,7 +56,10 @@ class TaxSummary:
 				self.transaction,
 				filters={
 					"company": self.filters.company,
-					"posting_date": ("between", (self.filters.period_start_date, self.filters.period_end_date)),
+					"posting_date": (
+						"between",
+						(self.filters.period_start_date, self.filters.period_end_date),
+					),
 					"docstatus": 1,
 				},
 				fields=["name", "posting_date", "base_grand_total"],
@@ -98,21 +101,24 @@ class TaxSummary:
 					"base_net_amount": flt(base_net_amount),
 				}
 
-				total_amount = 0
 				if itemised_tax:
 					for tax in itemised_tax.get(item.item_code):
 						if itemised_tax[item.item_code][tax].get("tax_account") not in self.tax_accounts:
 							tax_rate = -99.0
 						else:
 							tax_rate = flt(itemised_tax[item.item_code][tax].get("tax_rate")) * flt(
-								-1.0 if itemised_tax[item.item_code][tax].get("add_deduct_tax") == "Deduct" else 1.0
+								-1.0
+								if itemised_tax[item.item_code][tax].get("add_deduct_tax") == "Deduct"
+								else 1.0
 							)
 
 						if tax_rate not in self.tax_rates:
 							self.tax_rates.append(tax_rate)
 
 						tax_amount = flt(itemised_tax[item.item_code][tax].get("tax_amount")) * flt(
-							-1.0 if itemised_tax[item.item_code][tax].get("add_deduct_tax") == "Deduct" else 1.0
+							-1.0
+							if itemised_tax[item.item_code][tax].get("add_deduct_tax") == "Deduct"
+							else 1.0
 						)
 						row.update({tax_rate: tax_amount})
 						self.parents[self.transaction][item.parent][tax_rate] += tax_amount
@@ -209,7 +215,7 @@ class TaxSummary:
 			self.columns.append(
 				{
 					"fieldname": str(rate),
-					"label": f"{str(rate)} %" if rate != -99.0 else _("Other charges"),
+					"label": f"{rate!s} %" if rate != -99.0 else _("Other charges"),
 					"fieldtype": "Currency",
 					"width": 180,
 				}

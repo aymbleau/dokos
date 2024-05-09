@@ -102,9 +102,7 @@ def validate_party(filters):
 
 def set_account_currency(filters):
 	if filters.get("account") or (filters.get("party") and len(filters.party) == 1):
-		filters["company_currency"] = frappe.get_cached_value(
-			"Company", filters.company, "default_currency"
-		)
+		filters["company_currency"] = frappe.get_cached_value("Company", filters.company, "default_currency")
 		account_currency = None
 
 		if filters.get("account"):
@@ -172,9 +170,7 @@ def cleanup_against_voucher_field(gl_entries):
 	)
 	against_vouchers_by_type = defaultdict(lambda: defaultdict(int))
 	for document in against_documents:
-		against_vouchers_by_type[document.against_voucher_type][
-			document.against_voucher
-		] = document.count
+		against_vouchers_by_type[document.against_voucher_type][document.against_voucher] = document.count
 
 	for gl_entry in gl_entries:
 		if gl_entry["against_voucher_type"] and gl_entry["against_voucher"]:
@@ -196,9 +192,7 @@ def get_gl_entries(filters, accounting_dimensions):
 		credit_in_account_currency """
 
 	if filters.get("show_remarks"):
-		if remarks_length := frappe.db.get_single_value(
-			"Accounts Settings", "general_ledger_remarks_length"
-		):
+		if remarks_length := frappe.db.get_single_value("Accounts Settings", "general_ledger_remarks_length"):
 			select_fields += f",substr(remarks, 1, {remarks_length}) as 'remarks'"
 		else:
 			select_fields += """,remarks"""
@@ -231,7 +225,7 @@ def get_gl_entries(filters, accounting_dimensions):
 		transaction_currency_fields = "`tabGL Entry`.debit_in_transaction_currency, `tabGL Entry`.credit_in_transaction_currency, `tabGL Entry`.transaction_currency,"
 
 	gl_entries = frappe.db.sql(
-		"""
+		f"""
 		select
 						`tabGL Entry`.name as gl_entry, `tabGL Entry`.posting_date, `tabGL Entry`.account, `tabGL Entry`.party_type, `tabGL Entry`.party,
 			`tabGL Entry`.voucher_type, `tabGL Entry`.voucher_subtype, `tabGL Entry`.voucher_no, {dimension_fields} `tabGL Entry`.cost_center, `tabGL Entry`.project,
@@ -243,15 +237,9 @@ def get_gl_entries(filters, accounting_dimensions):
 		on `tabGL Entry`.account = acc.name
 		where `tabGL Entry`.company=%(company)s
 		and `tabGL Entry`.posting_date<=%(to_date)s
-		{conditions}
+		{get_conditions(filters)}
 		{order_by_statement}
-		""".format(
-			dimension_fields=dimension_fields,
-			transaction_currency_fields=transaction_currency_fields,
-			select_fields=select_fields,
-			conditions=get_conditions(filters),
-			order_by_statement=order_by_statement,
-		),
+		""",
 		filters,
 		as_dict=1,
 	)
@@ -307,8 +295,7 @@ def get_conditions(filters):
 	if not (
 		filters.get("account")
 		or filters.get("party")
-		or filters.get("group_by")
-		in ["Group by Account", "Group by Party", "Group by Against Voucher Type"]
+		or filters.get("group_by") in ["Group by Account", "Group by Party", "Group by Against Voucher Type"]
 	):
 		conditions.append("(posting_date >=%(from_date)s or is_opening = 'Yes')")
 
@@ -359,9 +346,9 @@ def get_conditions(filters):
 						filters[dimension.fieldname] = get_dimension_with_children(
 							dimension.document_type, filters.get(dimension.fieldname)
 						)
-						conditions.append("{0} in %({0})s".format(dimension.fieldname))
+						conditions.append(f"{dimension.fieldname} in %({dimension.fieldname})s")
 					else:
-						conditions.append("{0} in %({0})s".format(dimension.fieldname))
+						conditions.append(f"{dimension.fieldname} in %({dimension.fieldname})s")
 
 	return "and {}".format(" and ".join(conditions)) if conditions else ""
 
@@ -397,7 +384,7 @@ def get_data_with_opening_closing(filters, account_details, accounting_dimension
 		gle_map = OrderedDict(sorted(gle_map.items()))
 
 	if filters.get("group_by") != "Group by Voucher (Consolidated)":
-		for acc, acc_dict in gle_map.items():
+		for _acc, acc_dict in gle_map.items():
 			# acc
 			if acc_dict.entries:
 				# opening
@@ -430,7 +417,7 @@ def get_data_with_opening_closing(filters, account_details, accounting_dimension
 def get_totals_dict():
 	def _get_debit_credit_dict(label):
 		return _dict(
-			account="'{0}'".format(label),
+			account=f"'{label}'",
 			debit=0.0,
 			credit=0.0,
 			debit_in_account_currency=0.0,
@@ -494,9 +481,7 @@ def get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map):
 			data[key].debit_in_transaction_currency += gle.debit_in_transaction_currency
 			data[key].credit_in_transaction_currency += gle.credit_in_transaction_currency
 
-		if filters.get("show_net_values_in_party_account") and account_type_map.get(
-			data[key].account
-		) in (
+		if filters.get("show_net_values_in_party_account") and account_type_map.get(data[key].account) in (
 			"Receivable",
 			"Payable",
 		):
@@ -561,7 +546,7 @@ def get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map):
 				else:
 					update_value_in_dict(consolidated_gle, key, gle)
 
-	for key, value in consolidated_gle.items():
+	for _key, value in consolidated_gle.items():
 		update_value_in_dict(totals, "total", value)
 		update_value_in_dict(totals, "closing", value)
 		entries.append(value)
@@ -571,21 +556,19 @@ def get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map):
 
 def get_account_type_map(company):
 	account_type_map = frappe._dict(
-		frappe.get_all(
-			"Account", fields=["name", "account_type"], filters={"company": company}, as_list=1
-		)
+		frappe.get_all("Account", fields=["name", "account_type"], filters={"company": company}, as_list=1)
 	)
 
 	return account_type_map
 
 
 def get_result_as_list(data, filters):
-	balance, balance_in_account_currency = 0, 0
+	balance = 0
 	inv_details = get_supplier_invoice_details()
 
 	for d in data:
 		if not d.get("posting_date"):
-			balance, balance_in_account_currency = 0, 0
+			balance = 0
 
 		balance = get_balance(d, balance, "debit", "credit")
 		d["balance"] = balance
@@ -748,7 +731,6 @@ def get_columns(filters):
 		columns.append(
 			{
 				"label": _("Project"),
-				"options": "Project",
 				"fieldname": "project",
 				"fieldtype": "Link",
 				"options": "Project",
@@ -764,7 +746,6 @@ def get_columns(filters):
 		columns.append(
 			{
 				"label": _("Cost Center"),
-				"options": "Cost Center",
 				"fieldname": "cost_center",
 				"fieldtype": "Link",
 				"options": "Cost Center",
