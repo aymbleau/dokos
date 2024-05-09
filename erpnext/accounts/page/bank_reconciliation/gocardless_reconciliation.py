@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
@@ -75,8 +74,8 @@ class GoCardlessReconciliation:
 
 	def get_payment_references(self):
 		for payout in self.payouts:
-			links = getattr(payout, "links") or {}
-			payment = getattr(links, "payment")
+			links = payout.links or {}
+			payment = links.payment
 
 			payment_entry = frappe.db.get_value(
 				"Payment Entry", dict(reference_no=payment, docstatus=1, status=("=", "Unreconciled"))

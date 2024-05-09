@@ -13,17 +13,17 @@ from ofxtools.Parser import OFXTree
 
 @frappe.whitelist()
 def upload_csv_bank_statement():
-	if frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith("csv".encode("utf-8")):
+	if frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith(b"csv"):
 		from frappe.utils.csvutils import read_csv_content
 
 		rows = read_csv_content(frappe.local.uploaded_file)
 
-	elif frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith("xlsx".encode("utf-8")):
+	elif frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith(b"xlsx"):
 		from frappe.utils.xlsxutils import read_xlsx_file_from_attached_file
 
 		rows = read_xlsx_file_from_attached_file(fcontent=frappe.local.uploaded_file)
 
-	elif frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith("xls".encode("utf-8")):
+	elif frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith(b"xls"):
 		from frappe.utils.xlsxutils import read_xls_file_from_attached_file
 
 		rows = read_xls_file_from_attached_file(frappe.local.uploaded_file)
@@ -36,7 +36,7 @@ def upload_csv_bank_statement():
 	rows.pop(0)
 	data = []
 	for row in rows:
-		data.append(dict(zip(column_row, row)))
+		data.append(dict(zip(column_row, row, strict=False)))
 
 	return {"columns": columns, "data": data}
 
@@ -116,7 +116,7 @@ def create_bank_entries(columns, data, bank_account, upload_type=None):
 		if all(item is None for item in d) is True:
 			continue
 		fields = {}
-		for key, dummy in header_map.items():
+		for key, _value in header_map.items():
 			fields.update({header_map.get(key): d.get(key)})
 
 		try:

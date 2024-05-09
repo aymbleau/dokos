@@ -46,7 +46,8 @@ from erpnext.venue.doctype.item_booking_calendar.item_booking_calendar import (
 from erpnext.venue.utils import get_linked_customers
 
 if TYPE_CHECKING:
-	from typing import Callable, TypeVar
+	from collections.abc import Callable
+	from typing import TypeVar
 
 	from erpnext.selling.doctype.quotation.quotation import Quotation
 
@@ -70,15 +71,13 @@ if TYPE_CHECKING:
 	T = TypeVar("T")
 
 
-def util_split_list(
-	items: "list[T]", condition: "Callable[[T], bool]"
-) -> "tuple[list[T], list[T]]":
+def util_split_list(items: "list[T]", condition: "Callable[[T], bool]") -> "tuple[list[T], list[T]]":
 	"""
 	Splits a list into two lists based on a condition.
 	Similar to:
 	```py
-	left  = [item for item in items if not condition(item)]
-	right = [item for item in items if     condition(item)]
+	left = [item for item in items if not condition(item)]
+	right = [item for item in items if condition(item)]
 	```
 	"""
 	items_no, items_yes = [], []
@@ -351,9 +350,7 @@ class ItemBooking(Document):
 		Subscription = frappe.qb.DocType("Subscription")
 		SubscriptionPlanDetail = frappe.qb.DocType("Subscription Plan Detail")
 		start_field = fn.Coalesce(SubscriptionPlanDetail.from_date, Subscription.start, "0000-00-00")
-		end_field = fn.Coalesce(
-			SubscriptionPlanDetail.to_date, Subscription.cancellation_date, "9999-01-01"
-		)
+		end_field = fn.Coalesce(SubscriptionPlanDetail.to_date, Subscription.cancellation_date, "9999-01-01")
 		item_name = self.item if isinstance(self.item, str) else self.item.name
 		query = (
 			frappe.qb.select(Subscription.name)
@@ -410,9 +407,7 @@ class ItemBooking(Document):
 
 	def synchronize_child_bookings(self):
 		def update_child(item, childname=None):
-			child = (
-				frappe.get_doc("Item Booking", childname) if childname else frappe.new_doc("Item Booking")
-			)
+			child = frappe.get_doc("Item Booking", childname) if childname else frappe.new_doc("Item Booking")
 			child.update(
 				{
 					key: value
@@ -434,7 +429,7 @@ class ItemBooking(Document):
 					update_child(item.item_code, childname)
 
 				if not childnames:
-					for dummy in range(int(item.qty)):
+					for _value in range(int(item.qty)):
 						update_child(item.item_code)
 
 		elif frappe.db.exists("Item Booking", dict(parent_item_booking=self.name)):
@@ -462,9 +457,7 @@ class ItemBooking(Document):
 			self.flags.ignore_links = True
 
 		# Check that the user is allowed to cancel the appointment
-		allow_event_cancellation = frappe.db.get_single_value(
-			"Venue Settings", "allow_event_cancellation"
-		)
+		allow_event_cancellation = frappe.db.get_single_value("Venue Settings", "allow_event_cancellation")
 		if not allow_event_cancellation:
 			return frappe.throw("Item Booking cancellation is not allowed")
 
@@ -472,9 +465,7 @@ class ItemBooking(Document):
 			return frappe.throw("Item Booking already cancelled")
 
 		# Cancellation delay is in minutes
-		cancellation_delay = (
-			cint(frappe.db.get_single_value("Venue Settings", "cancellation_delay")) / 60
-		)
+		cancellation_delay = cint(frappe.db.get_single_value("Venue Settings", "cancellation_delay")) / 60
 		if time_diff_in_minutes(self.starts_on, now_datetime()) < cancellation_delay:
 			return frappe.throw("Item Booking cannot be cancelled")
 
@@ -506,9 +497,7 @@ class ItemBooking(Document):
 
 
 def get_list_context(context=None):
-	allow_event_cancellation = frappe.db.get_single_value(
-		"Venue Settings", "allow_event_cancellation"
-	)
+	allow_event_cancellation = frappe.db.get_single_value("Venue Settings", "allow_event_cancellation")
 
 	cancellation_delay = (
 		cint(frappe.db.get_single_value("Venue Settings", "cancellation_delay")) / 60
@@ -773,9 +762,7 @@ def remove_booked_slot(name):
 
 # TODO: refactor with a class and add an option to get monthly availabilities
 @frappe.whitelist(allow_guest=True)
-def get_availabilities(
-	item: str, start, end, uom: str | None = None, user: str | None = None, limit=0
-):
+def get_availabilities(item: str, start, end, uom: str | None = None, user: str | None = None, limit=0):
 	return ItemBookingAvailabilities(
 		item=item, start=start, end=end, uom=uom, user=user, limit=limit
 	).get_available_slots()
@@ -1018,7 +1005,7 @@ class ItemBookingAvailabilities:
 		simultaneous_bookings = self.item_doc.get("simultaneous_bookings_allowed")
 		if simultaneous_bookings > 1:
 			sorted_schedule = sorted(scheduled_items, key=itemgetter("starts_on"))
-			for dummy, group in itertools.groupby(sorted_schedule, key=lambda x: x["starts_on"]):
+			for _key, group in itertools.groupby(sorted_schedule, key=lambda x: x["starts_on"]):
 				grouped_sch = [x.get("name") for x in list(group)]
 				if len(grouped_sch) == simultaneous_bookings:
 					scheduled_items = [x for x in scheduled_items if x.get("name") not in grouped_sch[:-1]]
@@ -1041,7 +1028,7 @@ class ItemBookingAvailabilities:
 
 		interval = datetime.timedelta(minutes=cint(self.duration))
 
-		slots = sorted([(line_start, line_start)] + [(line_end, line_end)])
+		slots = sorted([(line_start, line_start), (line_end, line_end)])
 		if not scheduled_items:
 			scheduled_items = []
 
@@ -1069,7 +1056,7 @@ class ItemBookingAvailabilities:
 
 		if current_schedule:
 			sorted_schedule = list(reduced(sorted(current_schedule, key=lambda x: x[0])))
-			slots = sorted([(line_start, line_start)] + sorted_schedule + [(line_end, line_end)])
+			slots = sorted([(line_start, line_start), *sorted_schedule, (line_end, line_end)])
 
 		free_slots = []
 		for start, end in ((slots[i][1], slots[i + 1][0]) for i in range(len(slots) - 1)):
@@ -1152,7 +1139,7 @@ def _get_events(
 		return []
 
 	assert (not fields) or isinstance(
-		fields, (list, tuple, set)
+		fields, (list | tuple | set)
 	), "`fields` parameters must be a list, tuple, set, or None"
 	filters = filters or []
 
@@ -1285,9 +1272,7 @@ def _get_booking_subscriptions_between(
 			break
 
 	start_field = fn.Coalesce(SubscriptionPlanDetail.from_date, Subscription.start, "0000-00-00")
-	end_field = fn.Coalesce(
-		SubscriptionPlanDetail.to_date, Subscription.cancellation_date, "9999-01-01"
-	)
+	end_field = fn.Coalesce(SubscriptionPlanDetail.to_date, Subscription.cancellation_date, "9999-01-01")
 
 	item_field: Field = SubscriptionPlanDetail.booked_item
 
@@ -1400,9 +1385,7 @@ def get_uom_in_minutes(uom=None, minute_uom=None):
 	if uom == minute_uom:
 		return 1
 
-	return (
-		frappe.db.get_value("UOM Conversion Factor", dict(from_uom=uom, to_uom=minute_uom), "value") or 0
-	)
+	return frappe.db.get_value("UOM Conversion Factor", dict(from_uom=uom, to_uom=minute_uom), "value") or 0
 
 
 def get_sales_qty(item, start, end):
@@ -1416,9 +1399,7 @@ def get_sales_qty(item, start, end):
 		return duration
 
 	conversion_factor = (
-		frappe.db.get_value(
-			"UOM Conversion Factor", dict(from_uom=sales_uom, to_uom=minute_uom), "value"
-		)
+		frappe.db.get_value("UOM Conversion Factor", dict(from_uom=sales_uom, to_uom=minute_uom), "value")
 		or 1
 	)
 
@@ -1468,12 +1449,8 @@ def confirm_linked_item_bookings(doc, method):
 
 
 def clear_draft_bookings():
-	drafts = frappe.get_all(
-		"Item Booking", filters={"status": "In cart"}, fields=["name", "modified"]
-	)
-	clearing_duration = frappe.db.get_value(
-		"Venue Settings", None, "clear_item_booking_draft_duration"
-	)
+	drafts = frappe.get_all("Item Booking", filters={"status": "In cart"}, fields=["name", "modified"])
+	clearing_duration = frappe.db.get_value("Venue Settings", None, "clear_item_booking_draft_duration")
 
 	if cint(clearing_duration) <= 0:
 		return
@@ -1576,9 +1553,7 @@ def make_sales_order(source_name, target_doc=None):
 		)
 
 		# get default taxes
-		taxes = get_default_taxes_and_charges(
-			"Sales Taxes and Charges Template", company=sales_order.company
-		)
+		taxes = get_default_taxes_and_charges("Sales Taxes and Charges Template", company=sales_order.company)
 		if taxes.get("taxes"):
 			sales_order.update(taxes)
 
@@ -1641,9 +1616,7 @@ def insert_event_to_calendar(account, event, recurrence=None):
 		"starts_on": get_datetime(start.get("date"))
 		if start.get("date")
 		else get_timezone_naive_datetime(start),
-		"ends_on": get_datetime(end.get("date"))
-		if end.get("date")
-		else get_timezone_naive_datetime(end),
+		"ends_on": get_datetime(end.get("date")) if end.get("date") else get_timezone_naive_datetime(end),
 		"all_day": 1 if start.get("date") else 0,
 		"repeat_this_event": 1 if recurrence else 0,
 		"status": "Confirmed",
@@ -1670,9 +1643,7 @@ def update_event_in_calendar(account, event, recurrence=None):
 		"starts_on": get_datetime(start.get("date"))
 		if start.get("date")
 		else get_timezone_naive_datetime(start),
-		"ends_on": get_datetime(end.get("date"))
-		if end.get("date")
-		else get_timezone_naive_datetime(end),
+		"ends_on": get_datetime(end.get("date")) if end.get("date") else get_timezone_naive_datetime(end),
 		"all_day": 1 if start.get("date") else 0,
 		"repeat_this_event": 1 if recurrence else 0,
 		"status": "Confirmed",
@@ -1723,7 +1694,7 @@ def cancel_event_in_calendar(account, event):
 				"comment_type": "Info",
 				"reference_doctype": "Item Booking",
 				"reference_name": booking.get("name"),
-				"content": " {0}".format(_("- Event deleted from Google Calendar.")),
+				"content": " {}".format(_("- Event deleted from Google Calendar.")),
 			}
 		).insert(ignore_permissions=True)
 

@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+
 from erpnext.setup.utils import insert_record
 
 

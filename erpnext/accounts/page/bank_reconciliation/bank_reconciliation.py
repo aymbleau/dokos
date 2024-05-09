@@ -150,7 +150,8 @@ class BankReconciliation:
 						"payment_document": document.get("doctype"),
 						"payment_entry": document.get("name"),
 						"allocated_amount": min(
-							max(abs(bank_transaction.unallocated_amount), 0), abs(document.get("unreconciled_amount"))
+							max(abs(bank_transaction.unallocated_amount), 0),
+							abs(document.get("unreconciled_amount")),
 						),
 						"party": document.get(PARTY_FIELD.get(document.get("doctype"))),
 						"date": getdate(date_value),
@@ -160,7 +161,7 @@ class BankReconciliation:
 				bank_transaction.save()
 
 	def reconcile_created_payments(self):
-		for transaction, payment in zip(self.bank_transactions, self.payment_entries):
+		for transaction, payment in zip(self.bank_transactions, self.payment_entries, strict=False):
 			bank_transaction = frappe.get_doc("Bank Transaction", transaction.get("name"))
 			date_value = payment.get("reference_date")
 			if isinstance(date_value, str):
@@ -252,9 +253,7 @@ class BankReconciliation:
 		pe.paid_from_account_currency = (
 			party_account_currency if payment_type == "Receive" else account_currency
 		)
-		pe.paid_to_account_currency = (
-			party_account_currency if payment_type == "Pay" else account_currency
-		)
+		pe.paid_to_account_currency = party_account_currency if payment_type == "Pay" else account_currency
 		pe.paid_amount = paid_amount
 		pe.received_amount = received_amount
 		letter_heads = [x.get("letter_head") for x in self.documents]
@@ -274,7 +273,7 @@ class BankReconciliation:
 			if doc.get("doctype") == "Purchase Invoice":
 				pi = frappe.get_doc("Purchase Invoice", doc.get("name"))
 				if pi.invoice_is_blocked():
-					frappe.throw(_("{0} is on hold till {1}".format(pi.name, pi.release_date)))
+					frappe.throw(_(f"{pi.name} is on hold till {pi.release_date}"))
 
 			# amounts
 			grand_total = outstanding_amount = 0
@@ -333,18 +332,14 @@ def make_journal_entry_and_reconcile(template, bank_account, transactions):
 	template_data = frappe.parse_json(template)
 	transactions = frappe.parse_json(transactions)
 
-	bank_account = frappe.db.get_value(
-		"Bank Account", bank_account, ["company", "is_card"], as_dict=True
-	)
+	bank_account = frappe.db.get_value("Bank Account", bank_account, ["company", "is_card"], as_dict=True)
 
 	posting_date = min(transaction.get("date") for transaction in transactions)
 	journal_entry = frappe.new_doc("Journal Entry")
 	journal_entry.voucher_type = "Credit Card Entry" if cint(bank_account.is_card) else "Bank Entry"
 	journal_entry.company = bank_account.company
 	journal_entry.posting_date = posting_date
-	journal_entry.cheque_no = " | ".join([transaction.get("name") for transaction in transactions])[
-		:140
-	]
+	journal_entry.cheque_no = " | ".join([transaction.get("name") for transaction in transactions])[:140]
 	journal_entry.cheque_date = posting_date
 	journal_entry.user_remark = transactions[0].get("description")
 

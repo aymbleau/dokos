@@ -117,7 +117,7 @@ class PaymentRequest(Document):
 		)
 
 		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
-		if not hasattr(ref_doc, "order_type") or getattr(ref_doc, "order_type") != "Shopping Cart":
+		if not hasattr(ref_doc, "order_type") or ref_doc.order_type != "Shopping Cart":
 			ref_amount = get_amount(ref_doc)
 			if not ref_amount:
 				frappe.throw(_("Payment Entry is already created"))
@@ -168,7 +168,7 @@ class PaymentRequest(Document):
 			send_mail = True
 
 			if (
-				(hasattr(ref_doc, "order_type") and getattr(ref_doc, "order_type") == "Shopping Cart")
+				(hasattr(ref_doc, "order_type") and ref_doc.order_type == "Shopping Cart")
 				or self.flags.mute_email
 				or self.mute_email
 			):
@@ -212,9 +212,9 @@ class PaymentRequest(Document):
 		self.check_if_payment_entry_exists()
 		self.set_as_cancelled()
 
-		advance_payment_doctypes = frappe.get_hooks(
-			"advance_payment_receivable_doctypes"
-		) + frappe.get_hooks("advance_payment_payable_doctypes")
+		advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
+			"advance_payment_payable_doctypes"
+		)
 		if self.reference_doctype in advance_payment_doctypes:
 			# set advance payment status
 			ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
@@ -277,7 +277,7 @@ class PaymentRequest(Document):
 		self.payment_key = frappe.generate_hash(length=70)
 
 	def set_payment_url(self):
-		self.payment_url = get_url("/payments?link={0}".format(self.payment_key))
+		self.payment_url = get_url(f"/payments?link={self.payment_key}")
 
 	def set_customer(self):
 		if customer := self.get_customer():
@@ -290,9 +290,7 @@ class PaymentRequest(Document):
 			self.set_mode_of_payment("Supplier", self.supplier)
 
 	def set_mode_of_payment(self, party_type, party):
-		if not self.mode_of_payment and (
-			mop := frappe.db.get_value(party_type, party, "mode_of_payment")
-		):
+		if not self.mode_of_payment and (mop := frappe.db.get_value(party_type, party, "mode_of_payment")):
 			self.mode_of_payment = mop
 
 	def get_customer(self):
@@ -409,9 +407,7 @@ class PaymentRequest(Document):
 				"Customer", ref_doc.get("customer"), ref_doc.company, tax_category=ref_doc.get("tax_category")
 			)  # @dokos
 
-		party_account_currency = ref_doc.get("party_account_currency") or get_account_currency(
-			party_account
-		)
+		party_account_currency = ref_doc.get("party_account_currency") or get_account_currency(party_account)
 
 		bank_amount = self.grand_total
 		if party_account_currency == company_currency and party_account_currency != self.currency:
@@ -451,7 +447,9 @@ class PaymentRequest(Document):
 				and mode_of_payment_defaults.get(f"{value}_account")
 				and mode_of_payment_defaults.get("cost_center")
 			):
-				total_fee_amount += flt(self.get(f"{value}_amount")) * flt(self.get("target_exchange_rate", 1))
+				total_fee_amount += flt(self.get(f"{value}_amount")) * flt(
+					self.get("target_exchange_rate", 1)
+				)
 
 				payment_entry.append(
 					"deductions",
@@ -520,9 +518,7 @@ class PaymentRequest(Document):
 		"""send email with payment link"""
 		email_args = {
 			"recipients": self.email_to,
-			"sender": frappe.session.user
-			if frappe.session.user not in ("Administrator", "Guest")
-			else None,
+			"sender": frappe.session.user if frappe.session.user not in ("Administrator", "Guest") else None,
 			"subject": self.subject,
 			"message": self.message,
 			"now": True,
@@ -603,9 +599,9 @@ class PaymentRequest(Document):
 		if curr_status in ("Pending", "Paid"):
 			self.register_default_payment_method()
 
-		advance_payment_doctypes = frappe.get_hooks(
-			"advance_payment_receivable_doctypes"
-		) + frappe.get_hooks("advance_payment_payable_doctypes")
+		advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
+			"advance_payment_payable_doctypes"
+		)
 		if self.reference_doctype in advance_payment_doctypes:
 			# set advance payment status
 			self.reload()
@@ -633,14 +629,13 @@ class PaymentRequest(Document):
 				and hasattr(frappe.local, "session")
 				and frappe.local.session.user != "Guest"
 			):
-
 				success_url = shopping_cart_settings.get("payment_success_url")
 				if success_url:
 					redirect_to = ({"Orders": "/orders", "Invoices": "/invoices", "My Account": "/me"}).get(
 						success_url, "/me"
 					)
 				else:
-					redirect_to = get_url("/orders/{0}".format(self.reference_name))
+					redirect_to = get_url(f"/orders/{self.reference_name}")
 		except Exception:
 			frappe.clear_messages()
 			redirect_to = "payment-success"
@@ -666,7 +661,9 @@ class PaymentRequest(Document):
 			if (
 				mode_of_payment := frappe.db.get_value("Subscription", self.subscription, "mode_of_payment")
 			) and mode_of_payment != self.mode_of_payment:
-				frappe.db.set_value("Subscription", self.subscription, "mode_of_payment", self.mode_of_payment)
+				frappe.db.set_value(
+					"Subscription", self.subscription, "mode_of_payment", self.mode_of_payment
+				)
 
 
 @frappe.whitelist(allow_guest=True)
@@ -683,9 +680,7 @@ def make_payment_request(*args, **kwargs):
 		frappe.db.set_value(
 			"Sales Order", args.dn, "loyalty_points", int(args.loyalty_points), update_modified=False
 		)
-		frappe.db.set_value(
-			"Sales Order", args.dn, "loyalty_amount", loyalty_amount, update_modified=False
-		)
+		frappe.db.set_value("Sales Order", args.dn, "loyalty_amount", loyalty_amount, update_modified=False)
 		grand_total = grand_total - loyalty_amount
 
 	existing_payment_request = None
@@ -852,9 +847,7 @@ def get_gateway_details(args):  # nosemgrep
 
 
 def get_payment_gateway_account(args):
-	return frappe.db.get_value(
-		"Payment Gateway Account", args, ["name", "payment_gateway"], as_dict=1
-	)
+	return frappe.db.get_value("Payment Gateway Account", args, ["name", "payment_gateway"], as_dict=1)
 
 
 @frappe.whitelist()
@@ -882,7 +875,9 @@ def make_payment_entry(docname):
 
 
 def make_status_as_paid(doc, method):
-	warnings.warn("make_status_as_paid will be deprecated since it is error prone.", FutureWarning)
+	warnings.warn(
+		"make_status_as_paid will be deprecated since it is error prone.", FutureWarning, stacklevel=2
+	)
 	for ref in doc.references:
 		payment_request_name = frappe.db.get_value(
 			"Payment Request",
@@ -974,9 +969,7 @@ def get_message(doc, template):
 
 @frappe.whitelist()
 def check_if_immediate_payment_is_autorized(payment_request):
-	return frappe.get_doc(
-		"Payment Request", payment_request
-	).check_if_immediate_payment_is_autorized()
+	return frappe.get_doc("Payment Request", payment_request).check_if_immediate_payment_is_autorized()
 
 
 @frappe.whitelist()
@@ -1047,7 +1040,10 @@ def get_paid_amount_against_order(dt, dn):
 			& (
 				(pe_ref.reference_name == dn)
 				| pe_ref.reference_name.isin(
-					frappe.qb.from_(inv_item).select(inv_item.parent).where(inv_item[inv_field] == dn).distinct()
+					frappe.qb.from_(inv_item)
+					.select(inv_item.parent)
+					.where(inv_item[inv_field] == dn)
+					.distinct()
 				)
 			)
 		)

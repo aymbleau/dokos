@@ -1,9 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
-
 import json
-from typing import Dict, Optional
 
 import frappe
 from frappe.utils import cint, nowdate, validate_email_address
@@ -203,16 +201,14 @@ def get_items(start, page_length, price_list, item_group, pos_profile, search_te
 
 
 @frappe.whitelist()
-def search_for_serial_or_batch_or_barcode_number(search_value: str) -> Dict[str, Optional[str]]:
+def search_for_serial_or_batch_or_barcode_number(search_value: str) -> dict[str, str | None]:
 	return scan_barcode(search_value)
 
 
 def get_conditions(search_term):
 	condition = "("
 	condition += """item.name like {search_term}
-		or item.item_name like {search_term}""".format(
-		search_term=frappe.db.escape("%" + search_term + "%")
-	)
+		or item.item_name like {search_term}""".format(search_term=frappe.db.escape("%" + search_term + "%"))
 	condition += add_search_fields_condition(search_term)
 	condition += ")"
 
@@ -224,7 +220,7 @@ def add_search_fields_condition(search_term):
 	search_fields = frappe.get_all("POS Search Fields", fields=["fieldname"])
 	if search_fields:
 		for field in search_fields:
-			condition += " or item.`{0}` like {1}".format(
+			condition += " or item.`{}` like {}".format(
 				field["fieldname"], frappe.db.escape("%" + search_term + "%")
 			)
 	return condition
@@ -254,10 +250,8 @@ def item_group_query(doctype, txt, searchfield, start, page_len, filters):
 			cond = cond % tuple(item_groups)
 
 	return frappe.db.sql(
-		""" select distinct name from `tabItem Group`
-			where {condition} and (name like %(txt)s) limit {page_len} offset {start}""".format(
-			condition=cond, start=start, page_len=page_len
-		),
+		f""" select distinct name from `tabItem Group`
+			where {cond} and (name like %(txt)s) limit {page_len} offset {start}""",
 		{"txt": "%%%s%%" % txt},
 	)
 
@@ -303,7 +297,7 @@ def get_past_order_list(search_term, status, limit=20):
 		invoices_by_customer = frappe.db.get_all(
 			"POS Invoice",
 			filters={
-				"customer": ["like", "%{}%".format(search_term)],
+				"customer": ["like", f"%{search_term}%"],
 				"status": status,
 				"docstatus": ("!=", 2),
 			},
@@ -313,7 +307,7 @@ def get_past_order_list(search_term, status, limit=20):
 		invoices_by_name = frappe.db.get_all(
 			"POS Invoice",
 			filters={
-				"name": ["like", "%{}%".format(search_term)],
+				"name": ["like", f"%{search_term}%"],
 				"status": status,
 				"docstatus": ("!=", 2),
 			},

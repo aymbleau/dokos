@@ -94,7 +94,7 @@ class AutoBankReconciliation:
 			]:
 				if reference:
 					# TODO: get multiple references separated by a comma or a space
-					search_regex = r"{0}[^ ]*".format(prefix)
+					search_regex = rf"{prefix}[^ ]*"
 					match = re.findall(search_regex, reference)
 					if match:
 						for m in match:
@@ -116,7 +116,9 @@ class AutoBankReconciliation:
 								filters={"reference_doctype": doc.doctype, "reference_name": doc.name},
 								pluck="parent",
 							):
-								corresponding_payment_entry = self.get_corresponding_payment_entries(payment_entry)
+								corresponding_payment_entry = self.get_corresponding_payment_entries(
+									payment_entry
+								)
 								if corresponding_payment_entry:
 									self.documents.append(corresponding_payment_entry.as_dict())
 									break

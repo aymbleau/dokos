@@ -7,16 +7,28 @@ def get_leaderboards():
 	leaderboards = {
 		"Customer": {
 			"fields": [
-				{"fieldname": "total_sales_amount", "fieldtype": "Currency", "label": _("Total Sales Amount")},
+				{
+					"fieldname": "total_sales_amount",
+					"fieldtype": "Currency",
+					"label": _("Total Sales Amount"),
+				},
 				{"fieldname": "total_qty_sold", "label": _("Total Qty Sold")},
-				{"fieldname": "outstanding_amount", "fieldtype": "Currency", "label": _("Outstanding Amount")},
+				{
+					"fieldname": "outstanding_amount",
+					"fieldtype": "Currency",
+					"label": _("Outstanding Amount"),
+				},
 			],
 			"method": "erpnext.startup.leaderboard.get_all_customers",
 			"icon": "customer",
 		},
 		"Item": {
 			"fields": [
-				{"fieldname": "total_sales_amount", "fieldtype": "Currency", "label": _("Total Sales Amount")},
+				{
+					"fieldname": "total_sales_amount",
+					"fieldtype": "Currency",
+					"label": _("Total Sales Amount"),
+				},
 				{"fieldname": "total_qty_sold", "label": _("Total Qty Sold")},
 				{
 					"fieldname": "total_purchase_amount",
@@ -42,14 +54,22 @@ def get_leaderboards():
 					"label": _("Total Purchase Amount"),
 				},
 				{"fieldname": "total_qty_purchased", "label": _("Total Qty Purchased")},
-				{"fieldname": "outstanding_amount", "fieldtype": "Currency", "label": _("Outstanding Amount")},
+				{
+					"fieldname": "outstanding_amount",
+					"fieldtype": "Currency",
+					"label": _("Outstanding Amount"),
+				},
 			],
 			"method": "erpnext.startup.leaderboard.get_all_suppliers",
 			"icon": "buying",
 		},
 		"Sales Partner": {
 			"fields": [
-				{"fieldname": "total_sales_amount", "fieldtype": "Currency", "label": _("Total Sales Amount")},
+				{
+					"fieldname": "total_sales_amount",
+					"fieldtype": "Currency",
+					"label": _("Total Sales Amount"),
+				},
 				{"fieldname": "total_commission", "fieldtype": "Currency", "label": _("Total Commission")},
 			],
 			"method": "erpnext.startup.leaderboard.get_all_sales_partner",
@@ -108,7 +128,7 @@ def get_all_items(date_range, company, field, limit=None):
 		select_field = "sum(actual_qty)" if field == "available_stock_qty" else "sum(stock_value)"
 		results = frappe.db.get_all(
 			"Bin",
-			fields=["item_code as name", "{0} as value".format(select_field)],
+			fields=["item_code as name", f"{select_field} as value"],
 			group_by="item_code",
 			order_by="value desc",
 			limit=limit,
@@ -239,9 +259,7 @@ def get_date_condition(date_range, field):
 	if date_range:
 		date_range = frappe.parse_json(date_range)
 		from_date, to_date = date_range
-		date_condition = "and {0} between {1} and {2}".format(
-			field, frappe.db.escape(from_date), frappe.db.escape(to_date)
-		)
+		date_condition = f"and {field} between {frappe.db.escape(from_date)} and {frappe.db.escape(to_date)}"
 	return date_condition
 
 

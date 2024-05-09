@@ -38,7 +38,7 @@ def get_context(context):
 def get_favorite_articles_by_page_view(logged_in):
 	condition = "" if logged_in else " and t1.login_required=0"
 	return frappe.db.sql(
-		"""
+		f"""
 			SELECT
 				t1.name as name,
 				t1.title as title,
@@ -55,9 +55,7 @@ def get_favorite_articles_by_page_view(logged_in):
 			GROUP BY route
 			ORDER BY count DESC
 			LIMIT 6;
-			""".format(
-			condition=condition
-		),
+			""",
 		as_dict=True,
 	)
 

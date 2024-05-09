@@ -55,7 +55,7 @@ def _get_slots(start, end):
 			"available_bookings",
 			"description",
 		)
-		.where(((EventSlot.starts_on < end) & (EventSlot.ends_on > start)))
+		.where((EventSlot.starts_on < end) & (EventSlot.ends_on > start))
 	)
 	return query.run(as_dict=True)
 

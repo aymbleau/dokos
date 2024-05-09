@@ -23,9 +23,9 @@ def execute(filters=None):
 	for transfer in transfers:
 		if transfer.transfer_type == "Transfer":
 			if transfer.from_shareholder == filters.get("shareholder"):
-				transfer.transfer_type += " to {}".format(transfer.to_shareholder)
+				transfer.transfer_type += f" to {transfer.to_shareholder}"
 			else:
-				transfer.transfer_type += " from {}".format(transfer.from_shareholder)
+				transfer.transfer_type += f" from {transfer.from_shareholder}"
 		row = [
 			filters.get("shareholder") or transfer.from_shareholder or transfer.to_shareholder,
 			transfer.date,
@@ -59,7 +59,6 @@ def get_columns():
 
 
 def get_all_transfers(date, shareholder=None):
-
 	share_transfer = frappe.qb.DocType("Share Transfer")
 
 	query = (
@@ -71,8 +70,7 @@ def get_all_transfers(date, shareholder=None):
 
 	if shareholder:
 		query.where(
-			(share_transfer.from_shareholder == shareholder)
-			| (share_transfer.to_shareholder == shareholder)
+			(share_transfer.from_shareholder == shareholder) | (share_transfer.to_shareholder == shareholder)
 		)
 
 	return query.run(as_dict=True)
