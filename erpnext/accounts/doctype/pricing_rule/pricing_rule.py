@@ -354,6 +354,7 @@ def get_pricing_rule_for_item(args, doc=None, for_validate=False):
 
 			if (
 				pricing_rule.coupon_code_based == 1
+				and doc
 				and frappe.db.get_value("Coupon Code", doc.get("coupon_code"), "pricing_rule")
 				!= pricing_rule.name
 			):
