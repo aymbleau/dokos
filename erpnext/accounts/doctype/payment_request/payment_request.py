@@ -167,8 +167,11 @@ class PaymentRequest(Document):
 			send_mail = True
 
 		if self.payment_request_type == "Inward":
-			send_mail = self.payment_gateway_validation() if self.payment_gateway else None
+			send_mail = self.payment_gateway_validation()
 			ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+
+			if not self.message:
+				self.mute_email = True
 
 			if (
 				(hasattr(ref_doc, "order_type") and ref_doc.order_type == "Shopping Cart")
@@ -302,6 +305,16 @@ class PaymentRequest(Document):
 	@property
 	def reference_document(self):
 		return frappe.get_doc(self.reference_doctype, self.reference_name)
+
+	def payment_gateway_validation(self):
+		try:
+			controller = _get_payment_gateway_controller(self.payment_gateway)
+			if hasattr(controller, "on_payment_request_submission"):
+				return controller.on_payment_request_submission(self)
+			else:
+				return True
+		except Exception:
+			return False
 
 	def set_payment_request_url(self):
 		# @dokos

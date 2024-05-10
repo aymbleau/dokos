@@ -501,8 +501,11 @@ class PaymentEntry(AccountsController):
 				self.party_account = party_account
 
 		# @dokos
-		if not self.mode_of_payment and (
-			party_mode_of_payment := get_party_mode_of_payment(self.party_type, self.party)
+		if (
+			not self.mode_of_payment
+			and self.party_type
+			and self.party
+			and (party_mode_of_payment := get_party_mode_of_payment(self.party_type, self.party))
 		):
 			self.set("mode_of_payment", party_mode_of_payment)
 		# @dokos

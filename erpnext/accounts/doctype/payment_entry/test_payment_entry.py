@@ -1604,6 +1604,7 @@ class TestPaymentEntry(FrappeTestCase):
 		self.assertEqual(len(pr.invoices), 0)
 		self.assertEqual(len(pr.payments), 0)
 
+	@unittest.skip("Not implemented in Dokos")
 	def test_advance_reverse_payment_reconciliation(self):
 		company = "_Test Company"
 		customer = create_customer(frappe.generate_hash(length=10), "INR")

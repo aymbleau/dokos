@@ -1,6 +1,8 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+import unittest
+
 import frappe
 from frappe import qb
 from frappe.tests.utils import FrappeTestCase, change_settings
@@ -1398,6 +1400,7 @@ class TestPaymentReconciliation(FrappeTestCase):
 		# There should be no Exchange Gain/Loss created
 		self.assertEqual(journals, [])
 
+	@unittest.skip("Not implemented in Dokos")
 	def test_advance_reverse_payment_against_payment_for_supplier(self):
 		"""
 		Reconcile an Advance payment against reverse payment, for a supplier.
