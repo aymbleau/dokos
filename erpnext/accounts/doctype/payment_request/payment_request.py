@@ -15,10 +15,7 @@ from payments.utils.utils import can_make_immediate_payment
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
 )
-from erpnext.accounts.doctype.payment_entry.payment_entry import (
-	get_company_defaults,
-	get_payment_entry,
-)
+from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.accounts.party import get_party_account
 from erpnext.accounts.utils import get_account_currency
 from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
@@ -90,8 +87,22 @@ class PaymentRequest(Document):
 		self.set_payment_request_type()
 		self.validate_reference_document()
 		self.validate_payment_request_amount()
-		# self.validate_currency()
-		self.validate_subscription_details()
+		if self.payment_request_type == "Inward":
+			self.set_customer()
+			self.set_payment_url()
+			self.set_payment_gateway_from_mode_of_payment()
+
+		if self.payment_request_type == "Outward":
+			self.set_supplier()
+
+		if self.email_template and not self.message:
+			self.set_message_from_template()
+
+	def set_payment_request_type(self):
+		self.payment_request_type = "Inward"
+		if self.reference_doctype in frappe.get_hooks("advance_payment_payable_doctypes"):
+			self.payment_request_type = "Outward"
+			self.mute_email = True
 
 	def validate_reference_document(self):
 		if not self.reference_doctype or not self.reference_name:
@@ -488,6 +499,8 @@ class PaymentRequest(Document):
 
 		payment_entry.received_amount = amount
 		payment_entry.get("references")[0].allocated_amount = amount
+
+		payment_entry.payment_request = self.name
 
 		for dimension in get_accounting_dimensions():
 			payment_entry.update({dimension: self.get(dimension)})
@@ -914,6 +927,8 @@ def update_payment_req_status(doc, method):
 		)
 
 		if payment_request_name:
+			from erpnext.accounts.doctype.payment_entry.payment_entry import get_reference_details
+
 			ref_details = get_reference_details(
 				ref.reference_doctype,
 				ref.reference_name,
