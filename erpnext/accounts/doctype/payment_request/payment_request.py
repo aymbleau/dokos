@@ -490,9 +490,7 @@ class PaymentRequest(Document):
 			}
 		)
 
-		if (
-			party_account_currency == ref_doc.company_currency and party_account_currency != self.currency
-		):
+		if party_account_currency == ref_doc.company_currency and party_account_currency != self.currency:
 			amount = payment_entry.base_paid_amount
 		else:
 			amount = self.grand_total
@@ -927,8 +925,6 @@ def update_payment_req_status(doc, method):
 		)
 
 		if payment_request_name:
-			from erpnext.accounts.doctype.payment_entry.payment_entry import get_reference_details
-
 			ref_details = get_reference_details(
 				ref.reference_doctype,
 				ref.reference_name,
