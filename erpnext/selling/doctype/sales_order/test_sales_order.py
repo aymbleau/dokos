@@ -2054,13 +2054,15 @@ class TestSalesOrder(FrappeTestCase):
 		normal_item = make_item("_Test Normal Item for Rejected Materials").name
 
 		warehouse = "_Test Warehouse - _TC"
-		rejected_warehouse = "_Test Dummy Rejected Warehouse - _TC"
+		rejected_warehouse_name = "_Test Dummy Rejected Warehouse"
 
-		if not frappe.db.exists("Warehouse", rejected_warehouse):
+		if not (
+			rejected_warehouse := frappe.db.exists("Warehouse", {"warehouse_name": rejected_warehouse_name})
+		):
 			wh = frappe.get_doc(
 				{
 					"doctype": "Warehouse",
-					"warehouse_name": rejected_warehouse,
+					"warehouse_name": rejected_warehouse_name,
 					"company": "_Test Company",
 					"warehouse_group": "_Test Warehouse Group",
 					"is_rejected_warehouse": 1,
