@@ -1613,7 +1613,11 @@ class PaymentEntry(AccountsController):
 				if d.allocated_amount and d.reference_doctype == "Sales Invoice":  # @dokos
 					for so in frappe.get_all(
 						"Sales Invoice Item",
-						filters={"parenttype": "Sales Invoice", "parent": d.reference_name},
+						filters={
+							"parenttype": "Sales Invoice",
+							"parent": d.reference_name,
+							"sales_order": ("is", "set"),
+						},
 						pluck="sales_order",
 					):
 						frappe.get_doc("Sales Order", so, for_update=True).set_total_advance_paid()
