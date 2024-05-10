@@ -400,7 +400,7 @@ class BOM(WebsiteGenerator):
 		)
 		args.update(item)
 
-		rate = self.get_rm_rate(args) if self.rm_cost_as_per != "Manual" else (args.get("rate") or 0.0)
+		rate = self.get_rm_rate(args)
 		ret_item = {
 			"item_name": item and args["item_name"] or "",
 			"description": item and args["description"] or "",
@@ -798,7 +798,7 @@ class BOM(WebsiteGenerator):
 
 	def calculate_exploded_cost(self):
 		"Set exploded row cost from it's parent BOM."
-		rm_rate_map = self.get_rm_rate_map() if self.rm_cost_as_per != "Manual" else {}
+		rm_rate_map = self.get_rm_rate_map()
 
 		for row in self.get("exploded_items"):
 			old_rate = flt(row.rate)
