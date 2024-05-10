@@ -177,11 +177,11 @@ class PaymentRequest(Document):
 			):
 				send_mail = False
 
-			if send_mail and self.payment_channel != "Phone":
+			if send_mail and self.get("payment_channel") != "Phone":  # @dokos
 				self.send_email()
 				self.make_communication_entry()
 
-			elif self.payment_channel == "Phone":
+			elif self.get("payment_channel") == "Phone":  # @dokos
 				self.request_phone_payment()
 
 	def request_phone_payment(self):
