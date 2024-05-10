@@ -1130,7 +1130,6 @@ class AccountsController(TransactionBase):
 	@frappe.whitelist()
 	def set_advances(self):
 		"""Returns list of advances against Account, Party, Reference"""
-
 		res = self.get_advance_entries(
 			include_unallocated=not cint(self.get("only_include_allocated_payments"))
 		)
@@ -1202,6 +1201,9 @@ class AccountsController(TransactionBase):
 		)
 
 		res = journal_entries + payment_entries
+
+		# @dokos
+		included_references = [(r.get("reference_type"), r.get("reference_name")) for r in res]
 		if self.doctype in ("Sales Invoice", "Purchase Invoice") and order_list:
 			party_type = "Customer" if self.doctype == "Sales Invoice" else "Supplier"
 			party = self.customer if self.doctype == "Sales Invoice" else self.supplier
@@ -1216,39 +1218,27 @@ class AccountsController(TransactionBase):
 			)
 			order_doctype = self.doctype
 
-			invoice_list = []
-			if self.doctype == "Sales Invoice":
-				invoice_list = list(
-					set(
-						frappe.db.sql_list(
-							"""
-					SELECT si.name
-					FROM `tabSales Invoice` si
-					LEFT JOIN `tabSales Invoice Item` sii
-					ON sii.parent = si.name
-					WHERE si.is_down_payment_invoice = 1
-					AND sii.sales_order in ({})
-					""".format(",".join([f'"{ol}"' for ol in order_list]))
-						)
-					)
-				)
-			elif self.doctype == "Purchase Invoice":
-				invoice_list = list(
-					set(
-						frappe.db.sql_list(
-							"""
-					SELECT pi.name
-					FROM `tabPurchase Invoice` pi
-					LEFT JOIN `tabPurchase Invoice Item` pii
-					ON pii.parent = pi.name
-					WHERE pi.is_down_payment_invoice = 1
-					AND pii.purchase_order in ({})
-					""".format(",".join([f'"{ol}"' for ol in order_list]))
-						)
-					)
+			def get_invoice_list(orders, field):
+				doc_type = frappe.qb.DocType(self.doctype)
+				doc_type_item = frappe.qb.DocType(f"{self.doctype} Item")
+				query = (
+					frappe.qb.from_(doc_type)
+					.left_join(doc_type_item)
+					.on(doc_type.name == doc_type_item.parent)
+					.select(doc_type.name)
+					.where((doc_type.is_down_payment_invoice == 1) & (doc_type_item[field].isin(orders)))
+					.distinct()
 				)
 
-			down_payments_je = get_advance_journal_entries(
+				return query.run(as_list=True)
+
+			comparaison_field = "purchase_order" if self.doctype == "Purchase Invoice" else "sales_order"
+			invoice_list = (
+				get_invoice_list(order_list, comparaison_field)
+				if self.doctype in ("Purchase Invoice", "Sales Invoice")
+				else []
+			)
+			for down_payments_je in get_advance_journal_entries(
 				party_type,
 				party,
 				party_account,
@@ -1256,13 +1246,22 @@ class AccountsController(TransactionBase):
 				order_doctype,
 				invoice_list,
 				include_unallocated,
-			)
+			):
+				if (
+					down_payments_je.get("reference_type"),
+					down_payments_je.get("reference_name"),
+				) not in included_references:
+					res.append(down_payments_je)
 
-			down_payments_pe = get_advance_payment_entries(
+			for down_payments_pe in get_advance_payment_entries(
 				party_type, party, party_account, order_doctype, invoice_list, include_unallocated
-			)
-
-			res += down_payments_je + down_payments_pe
+			):
+				if (
+					down_payments_pe.get("reference_type"),
+					down_payments_pe.get("reference_name"),
+				) not in included_references:
+					res.append(down_payments_pe)
+		# @dokos
 
 		return res
 

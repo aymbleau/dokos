@@ -669,6 +669,7 @@ def make_reverse_gl_entries(
 	adv_adj=False,
 	update_outstanding="Yes",
 	cancel_payment_ledger_entries=True,  # @dokos
+	partial_cancel=False,
 ):
 	"""
 	Get original gl entries of the voucher
@@ -699,7 +700,8 @@ def make_reverse_gl_entries(
 
 		is_opening = any(d.get("is_opening") == "Yes" for d in gl_entries)
 		validate_against_pcv(is_opening, gl_entries[0]["posting_date"], gl_entries[0]["company"])
-		set_as_cancel(gl_entries[0]["voucher_type"], gl_entries[0]["voucher_no"])
+		if not partial_cancel:
+			set_as_cancel(gl_entries[0]["voucher_type"], gl_entries[0]["voucher_no"])
 
 		accounting_number = get_accounting_number(gl_entries[0])
 		for entry in gl_entries:
