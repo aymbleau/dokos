@@ -1230,7 +1230,7 @@ class AccountsController(TransactionBase):
 					.distinct()
 				)
 
-				return query.run(as_list=True)
+				return query.run(pluck="name")
 
 			comparaison_field = "purchase_order" if self.doctype == "Purchase Invoice" else "sales_order"
 			invoice_list = (
@@ -1238,6 +1238,7 @@ class AccountsController(TransactionBase):
 				if self.doctype in ("Purchase Invoice", "Sales Invoice")
 				else []
 			)
+
 			for down_payments_je in get_advance_journal_entries(
 				party_type,
 				party,
