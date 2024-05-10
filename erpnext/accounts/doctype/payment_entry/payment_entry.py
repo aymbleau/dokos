@@ -1229,6 +1229,7 @@ class PaymentEntry(AccountsController):
 						{
 							dr_or_cr + "_in_account_currency": self.unallocated_amount,
 							dr_or_cr: base_unallocated_amount,
+							"is_advance": "Yes",
 						}
 					)
 
