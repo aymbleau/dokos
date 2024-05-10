@@ -80,8 +80,7 @@
   "currency": "USD",
   "company": "_Test Company",
   "item": "_Test FG Item",
-  "quantity": 1.0,
-  "rm_cost_as_per": "Manual"
+  "quantity": 1.0
  },
  {
   "operations": [
