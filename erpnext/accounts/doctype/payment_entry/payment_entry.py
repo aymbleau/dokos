@@ -1299,6 +1299,7 @@ class PaymentEntry(AccountsController):
 						"against_voucher_type": d.reference_doctype,
 						"against_voucher": d.reference_name,
 						"cost_center": cost_center,
+						"is_advance": "No",  # @dokos
 					}
 				)
 				gl_entries.append(gle)
@@ -1313,6 +1314,7 @@ class PaymentEntry(AccountsController):
 					{
 						dr_or_cr + "_in_account_currency": self.unallocated_amount,
 						dr_or_cr: base_unallocated_amount,
+						"is_advance": "Yes",  # @dokos
 					}
 				)
 
