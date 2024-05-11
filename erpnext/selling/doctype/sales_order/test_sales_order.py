@@ -39,7 +39,7 @@ class TestSalesOrder(FrappeTestCase):
 		cls.unlink_setting = int(
 			frappe.db.get_single_value("Accounts Settings", "unlink_advance_payment_on_cancelation_of_order")
 		)
-
+		frappe.conf.mute_notifications = 1  # @dokos
 		frappe.db.delete("Tax Rule")
 
 	@classmethod
@@ -50,7 +50,7 @@ class TestSalesOrder(FrappeTestCase):
 			"unlink_advance_payment_on_cancelation_of_order",
 			cls.unlink_setting,
 		)
-
+		frappe.conf.mute_notifications = 0
 		super().tearDownClass()
 
 	def tearDown(self):
