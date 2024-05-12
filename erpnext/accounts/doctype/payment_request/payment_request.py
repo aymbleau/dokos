@@ -15,7 +15,7 @@ from payments.utils.utils import can_make_immediate_payment
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
 )
-from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+from erpnext.accounts.doctype.payment_entry.payment_entry import get_company_defaults, get_payment_entry
 from erpnext.accounts.party import get_party_account
 from erpnext.accounts.utils import get_account_currency
 from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
@@ -497,6 +497,18 @@ class PaymentRequest(Document):
 
 		payment_entry.received_amount = amount
 		payment_entry.get("references")[0].allocated_amount = amount
+
+		if payment_entry.difference_amount:
+			company_details = get_company_defaults(ref_doc.company)
+
+			payment_entry.append(
+				"deductions",
+				{
+					"account": company_details.exchange_gain_loss_account,
+					"cost_center": company_details.cost_center,
+					"amount": payment_entry.difference_amount,
+				},
+			)
 
 		payment_entry.payment_request = self.name
 
