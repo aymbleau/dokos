@@ -244,14 +244,21 @@ def merge_similar_entries(gl_map, precision=None):
 			same_head.debit_in_account_currency = flt(same_head.debit_in_account_currency) + flt(
 				entry.debit_in_account_currency
 			)
+			same_head.debit_in_transaction_currency = flt(same_head.debit_in_transaction_currency) + flt(
+				entry.debit_in_transaction_currency
+			)
 			same_head.credit = flt(same_head.credit) + flt(entry.credit)
 			same_head.credit_in_account_currency = flt(same_head.credit_in_account_currency) + flt(
 				entry.credit_in_account_currency
+			)
+			same_head.credit_in_transaction_currency = flt(same_head.credit_in_transaction_currency) + flt(
+				entry.credit_in_transaction_currency
 			)
 			if not same_head.remarks:
 				same_head.remarks = entry.remarks
 			else:
 				same_head.remarks += f"\n{entry.remarks}"
+
 		else:
 			merged_gl_map.append(entry)
 
@@ -707,7 +714,7 @@ def make_reverse_gl_entries(
 		for entry in gl_entries:
 			new_gle = copy.deepcopy(entry)
 			new_gle["name"] = None
-			new_gle["posting_date"] = getdate()
+			# new_gle["posting_date"] = getdate()
 			new_gle["accounting_entry_number"] = accounting_number
 			debit = new_gle.get("debit", 0)
 			credit = new_gle.get("credit", 0)

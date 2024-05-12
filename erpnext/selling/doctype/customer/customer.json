@@ -87,7 +87,9 @@
   "disabled",
   "status",
   "portal_users_tab",
-  "portal_users"
+  "portal_users",
+  "payments_tab",
+  "payment_gateways_references"
  ],
  "fields": [
   {
@@ -487,7 +489,7 @@
   {
    "fieldname": "contact_and_address_tab",
    "fieldtype": "Tab Break",
-   "label": "Contact & Address"
+   "label": "Address & Contact"
   },
   {
    "fieldname": "defaults_tab",
@@ -594,6 +596,17 @@
    "fieldtype": "Link",
    "label": "Default Mode of Payment",
    "options": "Mode of Payment"
+  },
+  {
+   "fieldname": "payments_tab",
+   "fieldtype": "Tab Break",
+   "label": "Payments"
+  },
+  {
+   "fieldname": "payment_gateways_references",
+   "fieldtype": "Table",
+   "label": "Payment Gateways References",
+   "options": "Payment Gateways References"
   }
  ],
  "icon": "fa fa-user",
@@ -607,7 +620,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2024-03-07 16:37:31.272633",
+ "modified": "2024-05-08 18:03:20.716169",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",

@@ -45,6 +45,9 @@ class StripeReconciliation:
 	def __init__(self, stripe_settings, bank_transaction):
 		self.stripe_settings = stripe_settings
 		self.bank_transaction = bank_transaction
+		self.bank_account = frappe.get_cached_value(
+			"Bank Account", self.bank_transaction.get("bank_account"), "account"
+		)
 		self.date = self.bank_transaction.get("date")
 		self.payouts = []
 		self.filtered_payout = {}
@@ -130,16 +133,24 @@ class StripeReconciliation:
 
 				for doctype in ["Payment Entry", "Sales Invoice", "Purchase Invoice", "Expense Claim"]:
 					reference_field = self.get_reference_field(doctype)
+					filters = {"unreconciled_amount": ("!=", 0), "docstatus": 1, reference_field: ("is", "set")}
+					if doctype == "Payment Entry":
+						filters["paid_to"] = self.bank_account
+
+					or_filters = [
+						{reference_field: ("like", transaction.get("charge", {}).get("id"))},
+						{reference_field: ("like", transaction.get("charge", {}).get("payment_intent"))},
+					]
+
+					if transaction.get("charge", {}).get("invoice"):
+						or_filters.append({reference_field: ("like", transaction.get("charge", {}).get("invoice"))})
+
 					documents = [
 						dict(x, **{"doctype": doctype})
 						for x in frappe.get_all(
 							doctype,
-							filters={"unreconciled_amount": ("!=", 0), "docstatus": 1},
-							or_filters=[
-								{reference_field: ("like", transaction.get("charge", {}).get("id"))},
-								{reference_field: ("like", transaction.get("charge", {}).get("invoice"))},
-								{reference_field: ("like", transaction.get("charge", {}).get("payment_intent"))},
-							],
+							filters=filters,
+							or_filters=or_filters,
 							fields=["*"],
 						)
 					]

@@ -60,11 +60,12 @@ class Subscription(Document):
 		email_template: DF.Link | None
 		generate_invoice_at_period_start: DF.Check
 		generate_invoice_before_payment: DF.Check
-		order_generation_days_before_period: DF.Int
 		grand_total: DF.Currency
 		invoicing_day: DF.Int
 		mode_of_payment: DF.Link | None
 		naming_series: DF.Literal["ACC-SUB-.YYYY.-.#####"]
+		no_automatic_payment: DF.Check
+		order_generation_days_before_period: DF.Int
 		outstanding_amount: DF.Currency
 		plans: DF.Table[SubscriptionPlanDetail]
 		print_format: DF.Link | None
