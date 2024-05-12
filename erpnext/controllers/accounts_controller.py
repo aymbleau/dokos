@@ -1130,7 +1130,6 @@ class AccountsController(TransactionBase):
 	@frappe.whitelist()
 	def set_advances(self):
 		"""Returns list of advances against Account, Party, Reference"""
-
 		res = self.get_advance_entries(
 			include_unallocated=not cint(self.get("only_include_allocated_payments"))
 		)
@@ -1202,6 +1201,9 @@ class AccountsController(TransactionBase):
 		)
 
 		res = journal_entries + payment_entries
+
+		# @dokos
+		included_references = [(r.get("reference_type"), r.get("reference_name")) for r in res]
 		if self.doctype in ("Sales Invoice", "Purchase Invoice") and order_list:
 			party_type = "Customer" if self.doctype == "Sales Invoice" else "Supplier"
 			party = self.customer if self.doctype == "Sales Invoice" else self.supplier
@@ -1216,39 +1218,28 @@ class AccountsController(TransactionBase):
 			)
 			order_doctype = self.doctype
 
-			invoice_list = []
-			if self.doctype == "Sales Invoice":
-				invoice_list = list(
-					set(
-						frappe.db.sql_list(
-							"""
-					SELECT si.name
-					FROM `tabSales Invoice` si
-					LEFT JOIN `tabSales Invoice Item` sii
-					ON sii.parent = si.name
-					WHERE si.is_down_payment_invoice = 1
-					AND sii.sales_order in ({})
-					""".format(",".join([f'"{ol}"' for ol in order_list]))
-						)
-					)
-				)
-			elif self.doctype == "Purchase Invoice":
-				invoice_list = list(
-					set(
-						frappe.db.sql_list(
-							"""
-					SELECT pi.name
-					FROM `tabPurchase Invoice` pi
-					LEFT JOIN `tabPurchase Invoice Item` pii
-					ON pii.parent = pi.name
-					WHERE pi.is_down_payment_invoice = 1
-					AND pii.purchase_order in ({})
-					""".format(",".join([f'"{ol}"' for ol in order_list]))
-						)
-					)
+			def get_invoice_list(orders, field):
+				doc_type = frappe.qb.DocType(self.doctype)
+				doc_type_item = frappe.qb.DocType(f"{self.doctype} Item")
+				query = (
+					frappe.qb.from_(doc_type)
+					.left_join(doc_type_item)
+					.on(doc_type.name == doc_type_item.parent)
+					.select(doc_type.name)
+					.where((doc_type.is_down_payment_invoice == 1) & (doc_type_item[field].isin(orders)))
+					.distinct()
 				)
 
-			down_payments_je = get_advance_journal_entries(
+				return query.run(pluck="name")
+
+			comparaison_field = "purchase_order" if self.doctype == "Purchase Invoice" else "sales_order"
+			invoice_list = (
+				get_invoice_list(order_list, comparaison_field)
+				if self.doctype in ("Purchase Invoice", "Sales Invoice")
+				else []
+			)
+
+			for down_payments_je in get_advance_journal_entries(
 				party_type,
 				party,
 				party_account,
@@ -1256,13 +1247,22 @@ class AccountsController(TransactionBase):
 				order_doctype,
 				invoice_list,
 				include_unallocated,
-			)
+			):
+				if (
+					down_payments_je.get("reference_type"),
+					down_payments_je.get("reference_name"),
+				) not in included_references:
+					res.append(down_payments_je)
 
-			down_payments_pe = get_advance_payment_entries(
+			for down_payments_pe in get_advance_payment_entries(
 				party_type, party, party_account, order_doctype, invoice_list, include_unallocated
-			)
-
-			res += down_payments_je + down_payments_pe
+			):
+				if (
+					down_payments_pe.get("reference_type"),
+					down_payments_pe.get("reference_name"),
+				) not in included_references:
+					res.append(down_payments_pe)
+		# @dokos
 
 		return res
 
@@ -2015,40 +2015,43 @@ class AccountsController(TransactionBase):
 
 			self.db_set("advance_paid", advance_paid)
 
-		self.set_advance_payment_status(advance_paid, order_total)
+		self.set_advance_payment_status()
 
-	def set_advance_payment_status(self, advance_paid: float | None = None, order_total: float | None = None):
+	def set_advance_payment_status(self):
 		new_status = None
-		# if money is paid set the paid states
-		if advance_paid:
-			new_status = "Partially Paid" if advance_paid < order_total else "Fully Paid"
 
-		if not new_status:
-			prs = frappe.get_all(
-				"Payment Request",
-				{
-					"reference_doctype": self.doctype,
-					"reference_name": self.name,
-					"docstatus": 1,
-					"status": ("not in", ["Paid", "Completed"]),
-				},
-				pluck="status",
-			)
+		stati = frappe.get_list(
+			"Payment Request",
+			{
+				"reference_doctype": self.doctype,
+				"reference_name": self.name,
+				"docstatus": 1,
+			},
+			pluck="status",
+		)
+		if self.doctype in frappe.get_hooks("advance_payment_receivable_doctypes"):
+			if not stati:
+				new_status = "Not Requested"
+			elif "Requested" in stati or "Failed" in stati:
+				new_status = "Requested"
+			elif "Partially Paid" in stati:
+				new_status = "Partially Paid"
+			elif "Paid" in stati:
+				new_status = "Fully Paid"
+		if self.doctype in frappe.get_hooks("advance_payment_payable_doctypes"):
+			if not stati:
+				new_status = "Not Initiated"
+			elif "Initiated" in stati or "Failed" in stati or "Payment Ordered" in stati:
+				new_status = "Initiated"
+			elif "Partially Paid" in stati:
+				new_status = "Partially Paid"
+			elif "Paid" in stati:
+				new_status = "Fully Paid"
 
-			if self.doctype in frappe.get_hooks("advance_payment_receivable_doctypes"):
-				new_status = (
-					prs[0] if prs and prs[0] in ("Requested", "Pending", "Failed") else "Not Requested"
-				)
-
-			if self.doctype in frappe.get_hooks("advance_payment_payable_doctypes"):
-				new_status = (
-					prs[0] if prs and prs[0] in ("Initiated", "Pending", "Failed") else "Not Initiated"
-				)
-
-		if (self.advance_payment_status and not new_status) or (new_status == self.advance_payment_status):
+		if new_status == self.advance_payment_status:
 			return
 
-		self.db_set("advance_payment_status", new_status)
+		self.db_set("advance_payment_status", new_status, update_modified=False)
 		self.set_status(update=True)
 		self.notify_update()
 

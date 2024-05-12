@@ -26,7 +26,11 @@ from erpnext.accounts.doctype.journal_entry.journal_entry import get_default_ban
 from erpnext.accounts.doctype.tax_withholding_category.tax_withholding_category import (
 	get_party_tax_withholding_details,
 )
-from erpnext.accounts.general_ledger import make_gl_entries, process_gl_map
+from erpnext.accounts.general_ledger import (
+	make_gl_entries,
+	make_reverse_gl_entries,
+	process_gl_map,
+)
 from erpnext.accounts.party import complete_contact_details, get_party_account, set_contact_details
 from erpnext.accounts.utils import (
 	cancel_exchange_gain_loss_journal,
@@ -154,7 +158,9 @@ class PaymentEntry(AccountsController):
 		self.check_if_down_payment()
 		self.setup_party_account_field()
 		self.set_missing_values()
-		self.set_missing_ref_details()
+		self.set_liability_account()
+		self.validate_advance_account_currency()
+		self.set_missing_ref_details(force=True)
 		self.validate_payment_type()
 		self.validate_party_details()
 		self.set_exchange_rate()
@@ -185,15 +191,85 @@ class PaymentEntry(AccountsController):
 		self.update_outstanding_amounts()
 		self.update_advance_paid()
 		self.update_payment_schedule()
+		self.set_payment_req_status()
 		self.set_status()
+
+	def set_liability_account(self):
+		# Auto setting liability account should only be done during 'draft' status
+		if self.docstatus > 0 or self.payment_type == "Internal Transfer":
+			return
+
+		self.book_advance_payments_in_separate_party_account = False
+		if self.party_type not in ("Customer", "Supplier"):
+			return
+
+		# @dokos
+		return
+
+		if not frappe.db.get_value(
+			"Company", self.company, "book_advance_payments_in_separate_party_account"
+		):
+			return
+
+		# Important to set this flag for the gl building logic to work properly
+		self.book_advance_payments_in_separate_party_account = True
+		account_type = frappe.get_value(
+			"Account", {"name": self.party_account, "company": self.company}, "account_type"
+		)
+
+		if (account_type == "Payable" and self.party_type == "Customer") or (
+			account_type == "Receivable" and self.party_type == "Supplier"
+		):
+			return
+
+		if self.references:
+			allowed_types = frozenset(["Sales Order", "Purchase Order"])
+			reference_types = set([x.reference_doctype for x in self.references])
+
+			# If there are referencers other than `allowed_types`, treat this as a normal payment entry
+			if reference_types - allowed_types:
+				self.book_advance_payments_in_separate_party_account = False
+				return
+
+		liability_account = get_party_account(
+			self.party_type, self.party, self.company, include_advance=True
+		)[1]
+
+		self.set(self.party_account_field, liability_account)
+
+		frappe.msgprint(
+			_(
+				"Book Advance Payments as Liability option is chosen. Paid From account changed from {0} to {1}."
+			).format(
+				frappe.bold(self.party_account),
+				frappe.bold(liability_account),
+			),
+			alert=True,
+		)
+
+	def validate_advance_account_currency(self):
+		if self.get("book_advance_payments_in_separate_party_account") is True:  # @dokos
+			company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
+			if self.payment_type == "Receive" and self.paid_from_account_currency != company_currency:
+				frappe.throw(
+					_("Booking advances in foreign currency account: {0} ({1}) is not yet supported.").format(
+						frappe.bold(self.paid_from), frappe.bold(self.paid_from_account_currency)
+					)
+				)
+			if self.payment_type == "Pay" and self.paid_to_account_currency != company_currency:
+				frappe.throw(
+					_("Booking advances in foreign currency account: {0} ({1}) is not yet supported.").format(
+						frappe.bold(self.paid_to), frappe.bold(self.paid_to_account_currency)
+					)
+				)
 
 	def on_cancel(self):
 		self.ignore_linked_doctypes = (
 			"GL Entry",
 			"Stock Ledger Entry",
 			"Payment Ledger Entry",
-			"Sepa Direct Debit Details",
 			"Archived Document",
+			"Sepa Direct Debit Details",
 			"Repost Payment Ledger",
 			"Repost Payment Ledger Items",
 			"Repost Accounting Ledger",
@@ -207,7 +283,13 @@ class PaymentEntry(AccountsController):
 		self.update_advance_paid()
 		self.delink_advance_entry_references()
 		self.update_payment_schedule(cancel=1)
-		self.set_status(update=True)
+		self.set_payment_req_status()
+		self.set_status()
+
+	def set_payment_req_status(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import update_payment_req_status
+
+		update_payment_req_status(self, None)
 
 	def update_outstanding_amounts(self):
 		self.set_missing_ref_details(force=True)
@@ -288,6 +370,9 @@ class PaymentEntry(AccountsController):
 					"get_outstanding_invoices": True,
 					"get_orders_to_be_billed": True,
 					"vouchers": vouchers,
+					"book_advance_payments_in_separate_party_account": self.get(
+						"book_advance_payments_in_separate_party_account"
+					),  # @dokos
 				},
 				validate=True,
 			)
@@ -365,17 +450,13 @@ class PaymentEntry(AccountsController):
 				doc = frappe.get_doc(reference.reference_doctype, reference.reference_name)
 				doc.delink_advance_entries(self.name)
 
-	def check_if_down_payment(self):
-		is_down_payment = False
+	def check_if_down_payment(self):  # @dokos
 		for d in self.get("references"):
 			if d.reference_doctype in ("Sales Invoice", "Purchase Invoice"):
-				is_dp_invoice = frappe.db.get_value(
-					d.reference_doctype, d.reference_name, "is_down_payment_invoice"
-				)
-				if cint(is_dp_invoice):
-					is_down_payment = True
-
-		self.down_payment = is_down_payment
+				if cint(
+					frappe.db.get_value(d.reference_doctype, d.reference_name, "is_down_payment_invoice")
+				):
+					self.down_payment = True
 
 	def set_missing_values(self):
 		if self.payment_type == "Internal Transfer":
@@ -419,12 +500,15 @@ class PaymentEntry(AccountsController):
 				self.set(self.party_account_field, party_account)
 				self.party_account = party_account
 
-			# @dokos
-			if not self.mode_of_payment and (
-				party_mode_of_payment := get_party_mode_of_payment(self.party_type, self.party)
-			):
-				self.set("mode_of_payment", party_mode_of_payment)
-			# @dokos
+		# @dokos
+		if (
+			not self.mode_of_payment
+			and self.party_type
+			and self.party
+			and (party_mode_of_payment := get_party_mode_of_payment(self.party_type, self.party))
+		):
+			self.set("mode_of_payment", party_mode_of_payment)
+		# @dokos
 
 		if self.paid_from and not self.paid_from_account_currency and not self.paid_from_account_balance:
 			acc = get_account_details(self.paid_from, self.posting_date, self.cost_center)
@@ -542,7 +626,7 @@ class PaymentEntry(AccountsController):
 			if d.reference_doctype not in valid_reference_doctypes:
 				frappe.throw(
 					_("Reference Doctype must be one of {0}").format(
-						comma_or([_(d) for d in valid_reference_doctypes])
+						comma_or(_(d) for d in valid_reference_doctypes)
 					)
 				)
 
@@ -556,7 +640,7 @@ class PaymentEntry(AccountsController):
 						if self.party != ref_doc.get(scrub(self.party_type)):
 							frappe.throw(
 								_("{0} {1} is not associated with {2} {3}").format(
-									_(d.reference_doctype), d.reference_name, self.party_type, self.party
+									_(d.reference_doctype), d.reference_name, _(self.party_type), self.party
 								)
 							)
 					else:
@@ -576,7 +660,10 @@ class PaymentEntry(AccountsController):
 							# Unknown party type, skip validation
 							ref_party_account = None
 
-						if ref_party_account and ref_party_account != self.party_account:
+						if (
+							ref_party_account != self.party_account
+							and not self.get("book_advance_payments_in_separate_party_account")  # @dokos
+						):
 							frappe.throw(
 								_("{0} {1} is associated with {2}, but Party Account is {3}").format(
 									_(d.reference_doctype),
@@ -589,19 +676,19 @@ class PaymentEntry(AccountsController):
 						if ref_doc.doctype == "Purchase Invoice" and ref_doc.get("on_hold"):
 							frappe.throw(
 								_("{0} {1} is on hold").format(_(d.reference_doctype), d.reference_name),
-								title=_("Invalid Invoice"),
+								title=_("Invalid Purchase Invoice"),
 							)
 
-					if ref_doc.doctype != "Subscription" and ref_doc.docstatus != 1:
+					if ref_doc.docstatus != 1:
 						frappe.throw(
-							_("{0} {1} must be submitted").format(d.reference_doctype, d.reference_name)
+							_("{0} {1} must be submitted").format(_(d.reference_doctype), d.reference_name)
 						)
 
 	def get_valid_reference_doctypes(self):
 		if self.party_type == "Customer":
-			return ("Sales Order", "Sales Invoice", "Journal Entry", "Dunning")
+			return ("Sales Order", "Sales Invoice", "Journal Entry", "Dunning", "Payment Entry")
 		elif self.party_type == "Supplier":
-			return ("Purchase Order", "Purchase Invoice", "Journal Entry")
+			return ("Purchase Order", "Purchase Invoice", "Journal Entry", "Payment Entry")
 		elif self.party_type == "Shareholder":
 			return ("Journal Entry",)
 		elif self.party_type == "Employee":
@@ -770,20 +857,17 @@ class PaymentEntry(AccountsController):
 
 		return allocated_amount
 
-	def set_status(self, update=False):
+	def set_status(self):
 		if self.docstatus == 2:
-			status = "Cancelled"
+			self.status = "Cancelled"
 		elif self.docstatus == 1:
-			status = "Reconciled" if self.unreconciled_amount <= 0 else "Unreconciled"
+			self.status = "Reconciled" if self.unreconciled_amount <= 0 else "Unreconciled"
 		elif self.payment_request:
-			status = "Pending"
+			self.status = "Pending"
 		else:
-			status = "Draft"
+			self.status = "Draft"
 
-		if update:
-			self.db_set("status", status)
-
-		self.status = status
+		self.db_set("status", self.status, update_modified=True)
 
 	def set_total_in_words(self):
 		from frappe.utils import money_in_words
@@ -1145,13 +1229,14 @@ class PaymentEntry(AccountsController):
 
 	def make_gl_entries(self, cancel=0, adv_adj=0):
 		gl_entries = self.build_gl_map()
-
 		gl_entries = process_gl_map(gl_entries)
 		make_gl_entries(gl_entries, cancel=cancel, adv_adj=adv_adj)
 		if cancel:
 			cancel_exchange_gain_loss_journal(frappe._dict(doctype=self.doctype, name=self.name))
 		else:
 			self.make_exchange_gain_loss_journal()
+
+		self.make_advance_gl_entries(cancel=cancel)
 
 	def add_party_gl_entries(self, gl_entries):
 		if self.party_account:
@@ -1173,6 +1258,8 @@ class PaymentEntry(AccountsController):
 				item=self,
 			)
 
+			dr_or_cr = "credit" if self.payment_type == "Receive" else "debit"
+
 			for d in self.get("references"):
 				# re-defining dr_or_cr for every reference in order to avoid the last value affecting calculation of reverse
 				dr_or_cr = "credit" if self.payment_type == "Receive" else "debit"
@@ -1183,11 +1270,8 @@ class PaymentEntry(AccountsController):
 				gle = party_gl_dict.copy()
 
 				allocated_amount_in_company_currency = self.calculate_base_allocated_amount_for_reference(d)
-
-				against_voucher_type = d.reference_doctype
-				against_voucher = d.reference_name
-
 				reverse_dr_or_cr = 0
+
 				if d.reference_doctype in ["Sales Invoice", "Purchase Invoice"]:
 					is_return = frappe.db.get_value(d.reference_doctype, d.reference_name, "is_return")
 					payable_party_types = get_party_types_from_account_type("Payable")
@@ -1212,16 +1296,16 @@ class PaymentEntry(AccountsController):
 					{
 						dr_or_cr: abs(allocated_amount_in_company_currency),
 						dr_or_cr + "_in_account_currency": abs(d.allocated_amount),
-						"against_voucher_type": against_voucher_type,
-						"against_voucher": against_voucher,
+						"against_voucher_type": d.reference_doctype,
+						"against_voucher": d.reference_name,
 						"cost_center": cost_center,
-						"is_advance": "No",
+						"is_advance": "No",  # @dokos
 					}
 				)
 				gl_entries.append(gle)
 
-			dr_or_cr = "credit" if self.payment_type == "Receive" else "debit"
 			if self.unallocated_amount:
+				dr_or_cr = "credit" if self.payment_type == "Receive" else "debit"
 				exchange_rate = self.get_exchange_rate()
 				base_unallocated_amount = self.unallocated_amount * exchange_rate
 
@@ -1230,11 +1314,113 @@ class PaymentEntry(AccountsController):
 					{
 						dr_or_cr + "_in_account_currency": self.unallocated_amount,
 						dr_or_cr: base_unallocated_amount,
-						"is_advance": "Yes",
+						"is_advance": "Yes",  # @dokos
 					}
 				)
 
+				if self.get("book_advance_payments_in_separate_party_account"):  # @dokos
+					gle.update(
+						{
+							"against_voucher_type": "Payment Entry",
+							"against_voucher": self.name,
+						}
+					)
 				gl_entries.append(gle)
+
+	def make_advance_gl_entries(
+		self, entry: object | dict = None, cancel: bool = 0, update_outstanding: str = "Yes"
+	):
+		gl_entries = []
+		self.add_advance_gl_entries(gl_entries, entry)
+
+		if cancel:
+			make_reverse_gl_entries(gl_entries, partial_cancel=True)
+		else:
+			make_gl_entries(gl_entries, update_outstanding=update_outstanding)
+
+	def add_advance_gl_entries(self, gl_entries: list, entry: object | dict | None):
+		"""
+		If 'entry' is passed, GL entries only for that reference is added.
+		"""
+		if self.get("book_advance_payments_in_separate_party_account"):  # @dokos
+			references = [x for x in self.get("references")]
+			if entry:
+				references = [x for x in self.get("references") if x.name == entry.name]
+
+			for ref in references:
+				if ref.reference_doctype in (
+					"Sales Invoice",
+					"Purchase Invoice",
+					"Journal Entry",
+					"Payment Entry",
+				):
+					self.add_advance_gl_for_reference(gl_entries, ref)
+
+	def get_dr_and_account_for_advances(self, reference):
+		if reference.reference_doctype == "Sales Invoice":
+			return "credit", reference.account
+
+		if reference.reference_doctype == "Payment Entry":
+			if reference.account_type == "Receivable" and reference.payment_type == "Pay":
+				return "credit", self.party_account
+			else:
+				return "debit", self.party_account
+
+		return "debit", reference.account
+
+	def add_advance_gl_for_reference(self, gl_entries, invoice):
+		args_dict = {
+			"party_type": self.party_type,
+			"party": self.party,
+			"account_currency": self.party_account_currency,
+			"cost_center": self.cost_center,
+			"voucher_type": "Payment Entry",
+			"voucher_no": self.name,
+			"voucher_detail_no": invoice.name,
+		}
+
+		date_field = "posting_date"
+		if invoice.reference_doctype in ["Sales Order", "Purchase Order"]:
+			date_field = "transaction_date"
+		posting_date = frappe.db.get_value(invoice.reference_doctype, invoice.reference_name, date_field)
+
+		if getdate(posting_date) < getdate(self.posting_date):
+			posting_date = self.posting_date
+
+		dr_or_cr, account = self.get_dr_and_account_for_advances(invoice)
+		args_dict["account"] = account
+		args_dict[dr_or_cr] = invoice.allocated_amount
+		args_dict[dr_or_cr + "_in_account_currency"] = invoice.allocated_amount
+		args_dict.update(
+			{
+				"against_voucher_type": invoice.reference_doctype,
+				"against_voucher": invoice.reference_name,
+				"posting_date": posting_date,
+			}
+		)
+		gle = self.get_gl_dict(
+			args_dict,
+			item=self,
+		)
+		gl_entries.append(gle)
+
+		args_dict[dr_or_cr] = 0
+		args_dict[dr_or_cr + "_in_account_currency"] = 0
+		dr_or_cr = "debit" if dr_or_cr == "credit" else "credit"
+		args_dict["account"] = self.party_account
+		args_dict[dr_or_cr] = invoice.allocated_amount
+		args_dict[dr_or_cr + "_in_account_currency"] = invoice.allocated_amount
+		args_dict.update(
+			{
+				"against_voucher_type": "Payment Entry",
+				"against_voucher": self.name,
+			}
+		)
+		gle = self.get_gl_dict(
+			args_dict,
+			item=self,
+		)
+		gl_entries.append(gle)
 
 	def add_bank_gl_entries(self, gl_entries):
 		if self.payment_type in ("Pay", "Internal Transfer"):
@@ -1253,7 +1439,6 @@ class PaymentEntry(AccountsController):
 					item=self,
 				)
 			)
-
 		if self.payment_type in ("Receive", "Internal Transfer"):
 			gl_entries.append(
 				self.get_gl_dict(
@@ -1271,10 +1456,9 @@ class PaymentEntry(AccountsController):
 			)
 
 		if self.payment_type == "Internal Transfer":
-			inter_banks_transfer_account = frappe.get_cached_value(
+			if inter_banks_transfer_account := frappe.get_cached_value(
 				"Company", self.company, "inter_banks_transfer_account"
-			)
-			if inter_banks_transfer_account:
+			):
 				gl_entries.append(
 					self.get_gl_dict(
 						{
@@ -1296,8 +1480,8 @@ class PaymentEntry(AccountsController):
 							"account": inter_banks_transfer_account,
 							"account_currency": self.paid_to_account_currency,
 							"against": self.paid_to,
-							"credit_in_account_currency": self.paid_amount,
-							"credit": self.base_paid_amount,
+							"debit_in_account_currency": self.paid_amount,
+							"debit": self.base_paid_amount,
 							"cost_center": self.cost_center,
 							"accounting_journal": self.accounting_journal,
 						},
@@ -1390,7 +1574,7 @@ class PaymentEntry(AccountsController):
 					)
 				)
 
-	def get_cash_flow_journal(self, account):
+	def get_cash_flow_journal(self, account):  # @dokos
 		rules = frappe.get_all(
 			"Accounting Journal",
 			filters={"company": self.company, "disabled": 0},
@@ -1431,13 +1615,16 @@ class PaymentEntry(AccountsController):
 						d.reference_doctype, d.reference_name, for_update=True
 					).set_total_advance_paid()
 
-				if d.allocated_amount and d.reference_doctype == "Sales Invoice":
-					so = frappe.db.get_value(
+				if d.allocated_amount and d.reference_doctype == "Sales Invoice":  # @dokos
+					for so in frappe.get_all(
 						"Sales Invoice Item",
-						{"parenttype": "Sales Invoice", "parent": d.reference_name},
-						"sales_order",
-					)
-					if so:
+						filters={
+							"parenttype": "Sales Invoice",
+							"parent": d.reference_name,
+							"sales_order": ("is", "set"),
+						},
+						pluck="sales_order",
+					):
 						frappe.get_doc("Sales Order", so, for_update=True).set_total_advance_paid()
 
 	def on_recurring(self, reference_doc, auto_repeat_doc):
@@ -1651,8 +1838,8 @@ def get_outstanding_reference_documents(args, validate=False):
 	if isinstance(args, str):
 		args = json.loads(args)
 
-	if not args.get("get_outstanding_invoices") and not args.get("get_orders_to_be_billed"):
-		args["get_outstanding_invoices"] = True
+	if args.get("party_type") == "Member":
+		return
 
 	if not args.get("get_outstanding_invoices") and not args.get("get_orders_to_be_billed"):
 		args["get_outstanding_invoices"] = True
@@ -1726,12 +1913,16 @@ def get_outstanding_reference_documents(args, validate=False):
 	outstanding_invoices = []
 	negative_outstanding_invoices = []
 
+	if args.get("book_advance_payments_in_separate_party_account"):
+		party_account = get_party_account(args.get("party_type"), args.get("party"), args.get("company"))
+	else:
+		party_account = args.get("party_account")
+
 	if args.get("get_outstanding_invoices"):
 		outstanding_invoices = get_outstanding_invoices(
 			args.get("party_type"),
 			args.get("party"),
-			args.get("party_account")
-			or get_party_account(args.get("party_type"), args.get("party"), args.get("company")),
+			[party_account],
 			common_filter=common_filter,
 			posting_date=posting_and_due_date,
 			min_outstanding=args.get("outstanding_amt_greater_than"),
@@ -2150,6 +2341,10 @@ def get_reference_details(
 	ref_doc = frappe.get_doc(reference_doctype, reference_name)
 	company_currency = ref_doc.get("company_currency") or erpnext.get_company_currency(ref_doc.company)
 
+	# Only applies for Reverse Payment Entries
+	account_type = None
+	payment_type = None
+
 	if reference_doctype == "Dunning":
 		total_amount = outstanding_amount = ref_doc.get("dunning_amount")
 		exchange_rate = 1
@@ -2162,6 +2357,18 @@ def get_reference_details(
 			outstanding_amount, total_amount = get_outstanding_on_journal_entry(
 				reference_name, party_type, party
 			)
+
+	elif reference_doctype == "Payment Entry":
+		if reverse_payment_details := frappe.db.get_all(
+			"Payment Entry",
+			filters={"name": reference_name},
+			fields=["payment_type", "party_type"],
+		)[0]:
+			payment_type = reverse_payment_details.payment_type
+			account_type = frappe.db.get_value(
+				"Party Type", reverse_payment_details.party_type, "account_type"
+			)
+		exchange_rate = 1
 
 	elif reference_doctype != "Journal Entry":
 		if not total_amount:
@@ -2182,6 +2389,7 @@ def get_reference_details(
 			exchange_rate = ref_doc.get("conversion_rate") or get_exchange_rate(
 				party_account_currency, company_currency, ref_doc.posting_date
 			)
+
 		if reference_doctype in ("Sales Invoice", "Purchase Invoice"):
 			outstanding_amount = ref_doc.get("outstanding_amount")
 			account = (
@@ -2189,6 +2397,12 @@ def get_reference_details(
 			)
 		else:
 			outstanding_amount = flt(total_amount) - flt(ref_doc.get("advance_paid"))
+
+		if reference_doctype in ["Sales Order", "Purchase Order"]:
+			party_type = "Customer" if reference_doctype == "Sales Order" else "Supplier"
+			party_field = "customer" if reference_doctype == "Sales Order" else "supplier"
+			party = ref_doc.get(party_field)
+			account = get_party_account(party_type, party, ref_doc.company)
 	else:
 		# Get the exchange rate based on the posting date of the ref doc.
 		exchange_rate = get_exchange_rate(party_account_currency, company_currency, ref_doc.posting_date)
@@ -2200,6 +2414,8 @@ def get_reference_details(
 			"outstanding_amount": flt(outstanding_amount),
 			"exchange_rate": flt(exchange_rate),
 			"bill_no": ref_doc.get("bill_no"),
+			"account_type": account_type,
+			"payment_type": payment_type,
 		}
 	)
 	if account:
@@ -2268,7 +2484,7 @@ def get_payment_entry(
 	pe.contact_person = doc.get("contact_person")
 	complete_contact_details(pe)
 	pe.ensure_supplier_is_not_blocked()
-	pe.down_payment = getattr(doc, "is_down_payment_invoice", 0)
+	pe.down_payment = getattr(doc, "is_down_payment_invoice", 0)  # @dokos
 
 	pe.paid_from = party_account if payment_type == "Receive" else bank.account
 	pe.paid_to = party_account if payment_type == "Pay" else bank.account
@@ -2728,7 +2944,6 @@ def make_payment_order(source_name, target_doc=None):
 
 	def set_missing_values(source, target):
 		target.payment_order_type = "Payment Entry"
-
 		target.append(
 			"references",
 			dict(
@@ -2764,13 +2979,12 @@ def add_regional_gl_entries(gl_entries, doc):
 
 
 @frappe.whitelist()
-def set_payment_entry_as_reconciled(payment_entry):
+def set_payment_entry_as_reconciled(payment_entry):  # @dokos
 	for field in ["unreconciled_from_amount", "unreconciled_to_amount", "unreconciled_amount"]:
 		frappe.db.set_value("Payment Entry", payment_entry, field, 0)
 	frappe.get_doc("Payment Entry", payment_entry).set_status(update=True)
 
 
-# @dokos
-def get_party_mode_of_payment(party_type, party):
+def get_party_mode_of_payment(party_type, party):  # @dokos
 	if frappe.db.has_column(party_type, "mode_of_payment"):
 		return frappe.db.get_value(party_type, party, "mode_of_payment")

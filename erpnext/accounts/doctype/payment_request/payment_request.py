@@ -148,24 +148,30 @@ class PaymentRequest(Document):
 				"Payment Gateway Account", self.payment_gateway_account, "payment_account"
 			)
 
+	def on_change(self):
+		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+		advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
+			"advance_payment_payable_doctypes"
+		)
+		if self.reference_doctype in advance_payment_doctypes:
+			# set advance payment status
+			ref_doc.set_advance_payment_status()
+
 	def on_submit(self):
 		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 
 		if self.payment_request_type == "Outward":
 			self.db_set("status", "Initiated")
-
-			advance_payment_doctypes = frappe.get_hooks(
-				"advance_payment_payable_doctypes"
-			) + frappe.get_hooks("advance_payment_payable_doctypes")
-			if self.reference_doctype in advance_payment_doctypes:
-				# set advance payment status
-				ref_doc.set_total_advance_paid()
-
-			return
-
 		elif self.payment_request_type == "Inward":
 			self.db_set("status", "Requested")
 			send_mail = True
+
+		if self.payment_request_type == "Inward":
+			send_mail = self.payment_gateway_validation()
+			ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+
+			if not self.message:
+				self.mute_email = True
 
 			if (
 				(hasattr(ref_doc, "order_type") and ref_doc.order_type == "Shopping Cart")
@@ -174,22 +180,12 @@ class PaymentRequest(Document):
 			):
 				send_mail = False
 
-			if not self.message:
-				self.mute_email = True
-				send_mail = False
+			if send_mail and self.get("payment_channel") != "Phone":  # @dokos
+				self.send_email()
+				self.make_communication_entry()
 
-			if send_mail:
-				communication = self.make_communication_entry()
-				self.send_email(communication)
-
-			self.update_subscription_mode_of_payment()
-
-			advance_payment_doctypes = frappe.get_hooks(
-				"advance_payment_receivable_doctypes"
-			) + frappe.get_hooks("advance_payment_payable_doctypes")
-			if self.reference_doctype in advance_payment_doctypes:
-				# set advance payment status
-				ref_doc.set_total_advance_paid()
+			elif self.get("payment_channel") == "Phone":  # @dokos
+				self.request_phone_payment()
 
 	def request_phone_payment(self):
 		controller = _get_payment_gateway_controller(self.payment_gateway)
@@ -309,6 +305,26 @@ class PaymentRequest(Document):
 	@property
 	def reference_document(self):
 		return frappe.get_doc(self.reference_doctype, self.reference_name)
+
+	def payment_gateway_validation(self):
+		try:
+			controller = _get_payment_gateway_controller(self.payment_gateway)
+			if hasattr(controller, "on_payment_request_submission"):
+				return controller.on_payment_request_submission(self)
+			else:
+				return True
+		except Exception:
+			return False
+
+	def set_payment_request_url(self):
+		# @dokos
+		return
+
+		if self.payment_account and self.payment_channel != "Phone":
+			self.payment_url = self.get_payment_url()
+
+		if self.payment_url:
+			self.db_set("payment_url", self.payment_url)
 
 	def get_payment_url(self, payment_gateway):
 		self.set_gateway_account()
