@@ -1317,81 +1317,6 @@ class PaymentEntry(AccountsController):
 					}
 				)
 
-				if self.book_advance_payments_in_separate_party_account:
-					gle.update(
-						{
-							"against_voucher_type": "Payment Entry",
-							"against_voucher": self.name,
-						}
-					)
-				gl_entries.append(gle)
-
-	def make_advance_gl_entries(
-		self, entry: object | dict = None, cancel: bool = 0, update_outstanding: str = "Yes"
-	):
-		gl_entries = []
-		self.add_advance_gl_entries(gl_entries, entry)
-
-		if cancel:
-			make_reverse_gl_entries(gl_entries, partial_cancel=True)
-		else:
-			make_gl_entries(gl_entries, update_outstanding=update_outstanding)
-
-	def add_advance_gl_entries(self, gl_entries: list, entry: object | dict | None):
-		"""
-		If 'entry' is passed, GL entries only for that reference is added.
-		"""
-		if self.book_advance_payments_in_separate_party_account:
-			references = [x for x in self.get("references")]
-			if entry:
-				references = [x for x in self.get("references") if x.name == entry.name]
-
-			for ref in references:
-				if ref.reference_doctype in (
-					"Sales Invoice",
-					"Purchase Invoice",
-					"Journal Entry",
-					"Payment Entry",
-				):
-					self.add_advance_gl_for_reference(gl_entries, ref)
-
-	def get_dr_and_account_for_advances(self, reference):
-		if reference.reference_doctype == "Sales Invoice":
-			return "credit", reference.account
-
-		if reference.reference_doctype == "Payment Entry":
-			if reference.account_type == "Receivable" and reference.payment_type == "Pay":
-				return "credit", self.party_account
-			else:
-				return "debit", self.party_account
-
-		return "debit", reference.account
-
-	def add_advance_gl_for_reference(self, gl_entries, invoice):
-		args_dict = {
-			"party_type": self.party_type,
-			"party": self.party,
-			"account_currency": self.party_account_currency,
-			"cost_center": self.cost_center,
-			"voucher_type": "Payment Entry",
-			"voucher_no": self.name,
-			"voucher_detail_no": invoice.name,
-		}
-
-			if self.unallocated_amount:
-				dr_or_cr = "credit" if self.payment_type == "Receive" else "debit"
-				exchange_rate = self.get_exchange_rate()
-				base_unallocated_amount = self.unallocated_amount * exchange_rate
-
-				gle = party_gl_dict.copy()
-				gle.update(
-					{
-						dr_or_cr + "_in_account_currency": self.unallocated_amount,
-						dr_or_cr: base_unallocated_amount,
-						"is_advance": "Yes",  # @dokos
-					}
-				)
-
 				if self.get("book_advance_payments_in_separate_party_account"):  # @dokos
 					gle.update(
 						{
@@ -1429,18 +1354,6 @@ class PaymentEntry(AccountsController):
 					"Payment Entry",
 				):
 					self.add_advance_gl_for_reference(gl_entries, ref)
-
-	def get_dr_and_account_for_advances(self, reference):
-		if reference.reference_doctype == "Sales Invoice":
-			return "credit", reference.account
-
-		if reference.reference_doctype == "Payment Entry":
-			if reference.account_type == "Receivable" and reference.payment_type == "Pay":
-				return "credit", self.party_account
-			else:
-				return "debit", self.party_account
-
-		return "debit", reference.account
 
 	def add_advance_gl_for_reference(self, gl_entries, invoice):
 		args_dict = {
@@ -1495,6 +1408,18 @@ class PaymentEntry(AccountsController):
 			item=self,
 		)
 		gl_entries.append(gle)
+
+	def get_dr_and_account_for_advances(self, reference):
+		if reference.reference_doctype == "Sales Invoice":
+			return "credit", reference.account
+
+		if reference.reference_doctype == "Payment Entry":
+			if reference.account_type == "Receivable" and reference.payment_type == "Pay":
+				return "credit", self.party_account
+			else:
+				return "debit", self.party_account
+
+		return "debit", reference.account
 
 	def add_bank_gl_entries(self, gl_entries):
 		if self.payment_type in ("Pay", "Internal Transfer"):
