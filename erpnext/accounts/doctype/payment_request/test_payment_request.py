@@ -7,6 +7,7 @@ import unittest
 import frappe
 
 from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.setup.utils import get_exchange_rate
@@ -198,7 +199,7 @@ class TestPaymentRequest(unittest.TestCase):
 
 		self.assertTrue(gl_entries)
 
-		for i, gle in enumerate(gl_entries):
+		for _i, gle in enumerate(gl_entries):
 			self.assertEqual(expected_gle[gle.account][0], gle.account)
 			self.assertEqual(expected_gle[gle.account][1], gle.debit)
 			self.assertEqual(expected_gle[gle.account][2], gle.credit)
@@ -209,17 +210,13 @@ class TestPaymentRequest(unittest.TestCase):
 		so = make_sales_order()
 
 		# Payment Request amount = 200
-		pr1 = make_payment_request(
-			dt="Sales Order", dn=so.name, recipient_id="hello@dokos.io", return_doc=1
-		)
+		pr1 = make_payment_request(dt="Sales Order", dn=so.name, recipient_id="hello@dokos.io", return_doc=1)
 		pr1.payment_gateway = "_Test Gateway"
 		pr1.grand_total = 200
 		pr1.submit()
 
 		# Make a 2nd Payment Request
-		pr2 = make_payment_request(
-			dt="Sales Order", dn=so.name, recipient_id="hello@dokos.io", return_doc=1
-		)
+		pr2 = make_payment_request(dt="Sales Order", dn=so.name, recipient_id="hello@dokos.io", return_doc=1)
 
 		self.assertEqual(pr2.grand_total, 800)
 
