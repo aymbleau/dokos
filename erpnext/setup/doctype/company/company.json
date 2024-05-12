@@ -718,7 +718,8 @@
    "label": "Default Advance Received Account",
    "mandatory_depends_on": "book_advance_payments_as_liability",
    "no_copy": 1,
-   "options": "Account"
+   "options": "Account",
+   "hidden": 1
   },
   {
    "depends_on": "eval:doc.book_advance_payments_in_separate_party_account",
@@ -728,7 +729,8 @@
    "fieldtype": "Link",
    "label": "Default Advance Paid Account",
    "mandatory_depends_on": "book_advance_payments_as_liability",
-   "options": "Account"
+   "options": "Account",
+   "hidden": 1
   },
   {
    "fieldname": "column_break_fwcf",

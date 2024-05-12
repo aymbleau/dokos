@@ -201,7 +201,8 @@
    "fieldtype": "Link",
    "label": "Default Advance Account",
    "mandatory_depends_on": "doc.party_type",
-   "options": "Account"
+   "options": "Account",
+   "hidden": 1
   },
   {
    "fieldname": "invoice_name",
