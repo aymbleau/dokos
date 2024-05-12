@@ -22,6 +22,10 @@ from erpnext.stock.utils import PendingRepostingError
 
 
 class TestRepostItemValuation(FrappeTestCase, StockTestMixin):
+	def setUp(self):
+		# @dokos: Clear future sle cache
+		frappe.local.future_sle = {}
+
 	def tearDown(self):
 		frappe.flags.dont_execute_stock_reposts = False
 
