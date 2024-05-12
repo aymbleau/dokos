@@ -63,7 +63,7 @@ class BankAccount(Document):
 		self.update_default_bank_account()
 
 	def validate_account(self):
-		if self.account:
+		if self.account and not self.is_card:
 			if accounts := frappe.db.get_all(
 				"Bank Account", filters={"account": self.account, "name": ["!=", self.name]}, as_list=1
 			):
