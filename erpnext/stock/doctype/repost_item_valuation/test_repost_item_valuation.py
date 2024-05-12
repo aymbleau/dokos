@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, call
 
 import frappe
 from frappe.tests.utils import FrappeTestCase, change_settings
-from frappe.utils import add_days, add_to_date, now, nowdate, today
+from frappe.utils import add_days, add_to_date, now, nowdate, nowtime, today
 
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.accounts.utils import repost_gle_for_stock_vouchers
@@ -22,6 +22,10 @@ from erpnext.stock.utils import PendingRepostingError
 
 
 class TestRepostItemValuation(FrappeTestCase, StockTestMixin):
+	def setUp(self):
+		# @dokos: Clear future sle cache
+		frappe.local.future_sle = {}
+
 	def tearDown(self):
 		frappe.flags.dont_execute_stock_reposts = False
 
@@ -208,7 +212,6 @@ class TestRepostItemValuation(FrappeTestCase, StockTestMixin):
 		riv3.set_status("Skipped")
 
 	def test_stock_freeze_validation(self):
-
 		today = nowdate()
 
 		riv = frappe.get_doc(
@@ -413,6 +416,7 @@ class TestRepostItemValuation(FrappeTestCase, StockTestMixin):
 			company="_Test Company with perpetual inventory",
 			warehouse="Stores - TCP1",
 			get_multiple_items=True,
+			posting_time=nowtime(),  # @dokos
 		)
 
 		self.assertTrue(pr.docstatus == 1)
