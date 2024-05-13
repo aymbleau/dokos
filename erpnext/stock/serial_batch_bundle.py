@@ -570,8 +570,8 @@ class BatchNoValuation(DeprecatedBatchNoValuation):
 			self.calculate_avg_rate_for_non_batchwise_valuation()
 			self.set_stock_value_difference()
 
-	def get_batch_no_ledgers(self) -> List[dict]:
-		if not self.batchwise_valuation_batches:
+	def get_batch_no_ledgers(self) -> list[dict]:
+		if not self.batches:
 			return []
 
 		parent = frappe.qb.DocType("Serial and Batch Bundle")
@@ -593,7 +593,7 @@ class BatchNoValuation(DeprecatedBatchNoValuation):
 				Sum(child.qty).as_("qty"),
 			)
 			.where(
-				(child.batch_no.isin(self.batchwise_valuation_batches))
+				(child.batch_no.isin(self.batches))
 				& (parent.warehouse == self.sle.warehouse)
 				& (parent.item_code == self.sle.item_code)
 				& (parent.docstatus == 1)
