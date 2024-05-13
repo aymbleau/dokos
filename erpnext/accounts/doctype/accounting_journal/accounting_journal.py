@@ -82,9 +82,7 @@ def accounting_journal_adjustment(doctype, docnames, accounting_journal):
 			filters={"voucher_type": doctype, "voucher_no": docname, "is_cancelled": 0},
 		)
 
-		make_reverse_gl_entries(
-			voucher_type=doctype, voucher_no=docname, cancel_payment_ledger_entries=False
-		)
+		make_reverse_gl_entries(voucher_type=doctype, voucher_no=docname, cancel_payment_ledger_entries=False)
 
 		for gl_entry in original_entries:
 			gl_entry["name"] = None
@@ -129,6 +127,6 @@ def get_accounting_journal(doc):
 			return condition.name
 
 	if [rule for rule in applicable_rules if not rule.condition]:
-		return [rule for rule in applicable_rules if not rule.condition][0].name
+		return next(rule for rule in applicable_rules if not rule.condition).name
 
 	return None
