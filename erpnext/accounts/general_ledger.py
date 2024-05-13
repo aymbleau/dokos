@@ -755,6 +755,9 @@ def make_reverse_gl_entries(
 
 			new_gle["is_cancelled"] = 1
 
+			if not new_gle.get("accounting_journal"):
+				get_accounting_journal(new_gle)
+
 			if immutable_ledger_enabled:
 				new_gle["is_cancelled"] = 0
 				new_gle["posting_date"] = frappe.form_dict.get("posting_date") or getdate()
@@ -854,4 +857,4 @@ def validate_allowed_dimensions(gl_entry, dimension_filter_map):
 
 
 def is_immutable_ledger_enabled():
-	return frappe.db.get_single_value("Accounts Settings", "enable_immutable_ledger")
+	return False  # @dokos

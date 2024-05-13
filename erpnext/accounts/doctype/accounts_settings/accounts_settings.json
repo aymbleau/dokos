@@ -15,8 +15,6 @@
   "unlink_payment_on_cancellation_of_invoice",
   "unlink_advance_payment_on_cancelation_of_order",
   "column_break_13",
-  "delete_linked_ledger_entries",
-  "enable_immutable_ledger",
   "invoicing_features_section",
   "check_supplier_invoice_uniqueness",
   "automatically_fetch_payment_terms",
@@ -480,10 +478,9 @@
   },
   {
    "default": "0",
-   "description": "On enabling this cancellation entries will be posted on the actual cancellation date and reports will consider cancelled entries as well",
-   "fieldname": "enable_immutable_ledger",
+   "fieldname": "force_unique_journal_in_transaction",
    "fieldtype": "Check",
-   "label": "Enable Immutable Ledger"
+   "label": "Prevent using multiple journals in a single transaction"
   }
  ],
  "icon": "uil uil-setting",
