@@ -200,6 +200,8 @@ class TestAssetRepair(unittest.TestCase):
 
 	def test_gl_entries_with_periodical_inventory(self):
 		frappe.db.set_value("Company", "_Test Company", "default_expense_account", "Cost of Goods Sold - _TC")
+		frappe.db.set_value("Company", "_Test Company", "stock_adjustment_account", None)  # @dokos
+
 		asset_repair = create_asset_repair(
 			capitalize_repair_cost=1,
 			stock_consumption=1,
