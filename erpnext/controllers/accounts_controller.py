@@ -2716,7 +2716,6 @@ class AccountsController(TransactionBase):
 	def set_accounting_journal(self):
 		if self.meta.has_field("accounting_journal") and not self.accounting_journal:
 			self.accounting_journal = get_accounting_journal(self)
-			print("set_accounting_journal", self.accounting_journal)
 
 
 @frappe.whitelist()

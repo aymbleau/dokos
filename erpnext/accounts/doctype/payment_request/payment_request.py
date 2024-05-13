@@ -845,8 +845,7 @@ def get_gateway_details(args):  # nosemgrep
 	if args.get("currency"):
 		filters.update({"currency": args.get("currency")})
 
-	gateway_account = args.get("payment_gateway_account", {"is_default": 1})
-	if gateway_account:
+	if gateway_account := args.get("payment_gateway_account"):
 		return get_payment_gateway_account(gateway_account)
 
 	if args.get("payment_gateway"):

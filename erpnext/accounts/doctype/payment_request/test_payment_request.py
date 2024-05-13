@@ -178,7 +178,6 @@ class TestPaymentRequest(unittest.TestCase):
 			submit_doc=1,
 			return_doc=1,
 		)
-
 		pe = pr.set_as_paid()
 
 		expected_gle = dict(
