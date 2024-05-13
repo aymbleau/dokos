@@ -16,7 +16,7 @@ from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
 )
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_company_defaults, get_payment_entry
-from erpnext.accounts.party import get_party_account
+from erpnext.accounts.party import get_party_account, get_party_bank_account
 from erpnext.accounts.utils import get_account_currency
 from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
 
@@ -402,17 +402,6 @@ class PaymentRequest(Document):
 			"company_currency", frappe.db.get_value("Company", ref_doc.company, "default_currency")
 		)
 
-		mode_of_payment_defaults = (
-			frappe.db.get_value(
-				"Mode of Payment Account",
-				dict(parent=self.mode_of_payment, company=ref_doc.company),
-				["fee_account", "tax_account", "cost_center"],
-				as_dict=1,
-			)
-			if self.mode_of_payment
-			else dict()
-		)
-
 		if self.reference_doctype == "Sales Invoice":
 			party_account = ref_doc.debit_to
 		else:
@@ -421,7 +410,6 @@ class PaymentRequest(Document):
 			)  # @dokos
 
 		party_account_currency = ref_doc.get("party_account_currency") or get_account_currency(party_account)
-
 		bank_amount = self.grand_total
 		if party_account_currency == company_currency and party_account_currency != self.currency:
 			party_amount = ref_doc.get("base_rounded_total") or ref_doc.get("base_grand_total")
@@ -448,10 +436,23 @@ class PaymentRequest(Document):
 				"remarks": _("Payment Entry against {0} {1} via Payment Request {2}").format(
 					self.reference_doctype, self.reference_name, self.name
 				),
+				"cost_center": self.get("cost_center"),
+				"project": self.get("project"),
 			}
 		)
 
+		# @dokos
 		self.get_payment_gateway_fees(reference_no)
+		mode_of_payment_defaults = (
+			frappe.db.get_value(
+				"Mode of Payment Account",
+				dict(parent=self.mode_of_payment, company=ref_doc.company),
+				["fee_account", "tax_account", "cost_center"],
+				as_dict=1,
+			)
+			if self.mode_of_payment
+			else dict()
+		)
 
 		total_fee_amount = 0.0
 		for value in ["fee", "tax"]:
@@ -472,32 +473,21 @@ class PaymentRequest(Document):
 						"amount": self.get(f"{value}_amount"),
 					},
 				)
+		# @dokos
 
-		payment_entry.update(
-			{
-				"paid_amount": flt(self.base_amount or self.grand_total) - total_fee_amount,
-				"received_amount": flt(self.grand_total) - total_fee_amount,
-			}
-		)
-
-		payment_entry.set_amounts()
-
-		# Update dimensions
-		payment_entry.update(
-			{
-				"cost_center": self.get("cost_center"),
-				"project": self.get("project"),
-			}
-		)
+		payment_entry.paid_amount = flt(self.base_amount or self.grand_total) - total_fee_amount
 
 		if party_account_currency == ref_doc.company_currency and party_account_currency != self.currency:
-			amount = payment_entry.base_paid_amount
+			amount = payment_entry.base_paid_amount - total_fee_amount
 		else:
-			amount = self.grand_total
+			amount = self.grand_total - total_fee_amount
 
 		payment_entry.received_amount = amount
 		payment_entry.get("references")[0].allocated_amount = amount
 
+		payment_entry.set_amounts()
+
+		# @dokos
 		if payment_entry.difference_amount:
 			company_details = get_company_defaults(ref_doc.company)
 
@@ -511,6 +501,7 @@ class PaymentRequest(Document):
 			)
 
 		payment_entry.payment_request = self.name
+		# @dokos
 
 		for dimension in get_accounting_dimensions():
 			payment_entry.update({dimension: self.get(dimension)})
@@ -704,26 +695,26 @@ def make_payment_request(*args, **kwargs):
 		frappe.db.set_value("Sales Order", args.dn, "loyalty_amount", loyalty_amount, update_modified=False)
 		grand_total = grand_total - loyalty_amount
 
-	existing_payment_request = None
-	if args.order_type == "Shopping Cart":
-		existing_payment_request = frappe.db.get_value(
-			"Payment Request",
-			{"reference_doctype": args.dt, "reference_name": args.dn, "docstatus": ("!=", 2)},
-		)
+	bank_account = (
+		get_party_bank_account(args.get("party_type"), args.get("party")) if args.get("party_type") else ""
+	)
 
-	if existing_payment_request:
+	draft_payment_request = frappe.db.get_value(
+		"Payment Request",
+		{"reference_doctype": args.dt, "reference_name": args.dn, "docstatus": 0},
+	)
+
+	existing_payment_request_amount = get_existing_payment_request_amount(args.dt, args.dn)
+
+	if existing_payment_request_amount:
+		grand_total -= existing_payment_request_amount
+
+	if draft_payment_request:
 		frappe.db.set_value(
-			"Payment Request", existing_payment_request, "grand_total", grand_total, update_modified=False
+			"Payment Request", draft_payment_request, "grand_total", grand_total, update_modified=False
 		)
-		pr = frappe.get_doc("Payment Request", existing_payment_request)
-
+		pr = frappe.get_doc("Payment Request", draft_payment_request)
 	else:
-		if args.order_type != "Shopping Cart" and args.dt != "Subscription":
-			existing_payment_request_amount = get_existing_payment_request_amount(args.dt, args.dn)
-
-			if existing_payment_request_amount:
-				grand_total -= existing_payment_request_amount
-
 		email_to = args.recipient_id or ref_doc.get("contact_email") or ref_doc.owner
 		if email_to in ["Administrator", "Guest"]:
 			email_to = None
@@ -750,6 +741,9 @@ def make_payment_request(*args, **kwargs):
 				if ref_doc.doctype in frappe.get_hooks("advance_payment_payable_doctypes")
 				else "Inward",
 				"mode_of_payment": args.get("mode_of_payment"),
+				"party_type": args.get("party_type") or "Customer",
+				"party": args.get("party") or ref_doc.get("customer"),
+				"bank_account": bank_account,
 			}
 		)
 
@@ -767,7 +761,7 @@ def make_payment_request(*args, **kwargs):
 		if args.order_type == "Shopping Cart" or args.mute_email:
 			pr.flags.mute_email = True
 
-		if args.get("payment_gateway") or args.get("mode_of_payment"):
+		if args.get("payment_gateway") or args.get("mode_of_payment") or args.get("payment_gateway_account"):
 			gateway_account = get_gateway_details(args) or frappe._dict()
 			pr.update(
 				{
@@ -850,6 +844,10 @@ def get_gateway_details(args):  # nosemgrep
 	filters = {}
 	if args.get("currency"):
 		filters.update({"currency": args.get("currency")})
+
+	gateway_account = args.get("payment_gateway_account", {"is_default": 1})
+	if gateway_account:
+		return get_payment_gateway_account(gateway_account)
 
 	if args.get("payment_gateway"):
 		filters.update({"payment_gateway": args.get("payment_gateway")})

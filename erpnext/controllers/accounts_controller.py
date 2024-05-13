@@ -31,6 +31,7 @@ from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
 	get_dimensions,
 )
+from erpnext.accounts.doctype.accounting_journal.accounting_journal import get_accounting_journal
 from erpnext.accounts.doctype.pricing_rule.utils import (
 	apply_pricing_rule_for_free_items,
 	apply_pricing_rule_on_transaction,
@@ -2711,6 +2712,11 @@ class AccountsController(TransactionBase):
 								gl_entry["credit_in_account_currency"] += down_payment_entry[
 									"debit_in_account_currency"
 								]
+
+	def set_accounting_journal(self):
+		if self.meta.has_field("accounting_journal") and not self.accounting_journal:
+			self.accounting_journal = get_accounting_journal(self)
+			print("set_accounting_journal", self.accounting_journal)
 
 
 @frappe.whitelist()

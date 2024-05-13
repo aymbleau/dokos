@@ -183,6 +183,7 @@ class PaymentEntry(AccountsController):
 		self.update_unreconciled_amount()
 		self.set_status()
 		self.set_total_in_words()
+		self.set_accounting_journal()  #  @dokos
 
 	def on_submit(self):
 		if self.difference_amount:
