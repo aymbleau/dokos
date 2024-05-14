@@ -29,10 +29,10 @@
   "docstatus": 1,
   "doctype": "BOM",
   "currency": "USD",
-  "company": "_Test Company",
   "is_active": 1,
   "is_default": 1,
   "item": "_Test Item Home Desktop Manufactured",
+  "company": "_Test Company",
   "quantity": 1.0
  },
  {
@@ -78,7 +78,6 @@
   "is_active": 1,
   "is_default": 1,
   "currency": "USD",
-  "company": "_Test Company",
   "item": "_Test FG Item",
   "quantity": 1.0
  },
@@ -160,7 +159,6 @@
   "is_active": 1,
   "is_default": 1,
   "currency": "USD",
-  "company": "_Test Company",
   "item": "_Test Variant Item",
   "quantity": 1.0,
   "with_operations": 1

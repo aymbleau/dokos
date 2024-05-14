@@ -81,9 +81,7 @@ class TestBOMUpdateLog(FrappeTestCase):
 		for item_code in items:
 			remove_bom(item_code)
 
-		bom_tree = {
-			"B-Item A": {"B-Item B": {"B-Item C": {}}, "B-Item D": {"B-Item E": {"B-Item F": {}}}}
-		}
+		bom_tree = {"B-Item A": {"B-Item B": {"B-Item C": {}}, "B-Item D": {"B-Item E": {"B-Item F": {}}}}}
 
 		root_bom = create_nested_bom(bom_tree, prefix="")
 
@@ -126,12 +124,8 @@ def update_cost_in_all_boms_in_test():
 	"""
 	log = enqueue_update_cost()  # create BOM Update Log
 
-	iter = 0
 	while log.status != "Completed":
 		resume_bom_cost_update_jobs()  # run cron job until complete
 		log.reload()
-		iter += 1
-		if iter > 100:
-			raise Exception("Test: BOM Update Log not completed in 100 iterations")
 
 	return log

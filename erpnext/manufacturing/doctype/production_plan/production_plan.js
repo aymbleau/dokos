@@ -273,7 +273,6 @@ frappe.ui.form.on("Production Plan", {
 			},
 		});
 	},
-
 	combine_items(frm) {
 		frm.clear_table("prod_plan_references");
 
@@ -375,7 +374,7 @@ frappe.ui.form.on("Production Plan", {
 		}
 	},
 
-	get_items_for_material_requests: function (frm, warehouses) {
+	get_items_for_material_requests(frm, warehouses) {
 		frappe.call({
 			method: "erpnext.manufacturing.doctype.production_plan.production_plan.get_items_for_material_requests",
 			freeze: true,
@@ -562,7 +561,7 @@ frappe.ui.form.on("Production Plan Sub Assembly Item", {
 frappe.tour["Production Plan"] = [
 	{
 		fieldname: "get_items_from",
-		title: "Get items from",
+		title: "Get Items From",
 		description: __(
 			"Select whether to get items from a Sales Order or a Material Request. For now select <b>Sales Order</b>.\n A Production Plan can also be created manually where you can select the Items to manufacture."
 		),

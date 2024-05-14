@@ -1,3 +1,4 @@
+# Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
 import copy
@@ -172,6 +173,7 @@ def _generate_dependence_map() -> defaultdict:
 	Generate maps such as: { BOM-1: [Dependant-BOM-1, Dependant-BOM-2, ..] }.
 	Here BOM-1 is the leaf/lower level node/dependency.
 	The list contains one level higher nodes/dependants that depend on BOM-1.
+
 	Generate and return the reverse as well.
 	"""
 
