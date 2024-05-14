@@ -83,9 +83,7 @@ def get_transaction_list(
 	if (
 		user != "Guest" and (is_website_user() or is_system_user(user))
 	) or doctype == "Request for Quotation":
-		parties_doctype = (
-			"Request for Quotation Supplier" if doctype == "Request for Quotation" else doctype
-		)
+		parties_doctype = "Request for Quotation Supplier" if doctype == "Request for Quotation" else doctype
 		# find party for this contact
 		customers, suppliers = get_customers_suppliers(parties_doctype, user)
 
@@ -103,7 +101,7 @@ def get_transaction_list(
 			else:
 				filters["supplier"] = ["in", suppliers]
 		elif not custom:
-			return []
+			filters["owner"] = user
 
 		if doctype == "Request for Quotation":
 			parties = customers or suppliers
@@ -274,7 +272,7 @@ def has_website_permission(doc, ptype, user, verbose=False):
 	elif not is_website_user():
 		return frappe.has_permission(doctype=doctype, ptype=ptype or "read", doc=doc, user=user)
 	else:
-		return False
+		return doc.owner == user
 
 
 def get_customer_filter(doc, customers):
@@ -314,6 +312,4 @@ def add_role_for_portal_user(portal_user, role):
 		return
 
 	user_doc.add_roles(role)
-	frappe.msgprint(
-		_("Added {1} Role to User {0}.").format(frappe.bold(user_doc.name), role), alert=True
-	)
+	frappe.msgprint(_("Added {1} Role to User {0}.").format(frappe.bold(user_doc.name), role), alert=True)
