@@ -23,12 +23,15 @@ def get_info_from_pappers(doc):
 	if not global_defauts.pappers_api_key:
 		return
 
+	if not doc.siren_number:
+		return
+
 	if date_diff(nowdate(), doc.last_pappers_update) > cint(global_defauts.pappers_update_interval):
 		return
 
 	data = PappersEntreprise().get({"siren": doc.siren_number})
 
-	if data:
+	if data and not data.get("statusCode"):
 		update_tax_id(doc, data.get("numero_tva_intracommunautaire"))
 
 		meta = frappe.get_meta(doc.doctype)
@@ -46,7 +49,7 @@ def update_tax_id(doc, vat_number):
 	elif doc.tax_id != vat_number:
 		frappe.msgprint(
 			_(
-				"The VAT number registered in this document doesn't match the VAT number available publicly for this company: {0}".format(
+				"The VAT number registered in this document doesn't match the VAT number available publicly for this company: {}".format(
 					vat_number
 				)
 			)
