@@ -248,7 +248,7 @@
    "label": "Workstation Dashboard"
   }
  ],
- "icon": "uil uil-wrench",
+ "icon": "icon-wrench",
  "idx": 1,
  "image_field": "on_status_image",
  "links": [],
@@ -273,7 +273,6 @@
  ],
  "quick_entry": 1,
  "show_name_in_global_search": 1,
- "show_preview_popup": 1,
  "sort_field": "creation",
  "sort_order": "ASC",
  "states": [],

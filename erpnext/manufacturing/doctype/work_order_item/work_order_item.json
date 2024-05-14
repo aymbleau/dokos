@@ -75,7 +75,6 @@
    "label": "Required Qty"
   },
   {
-   "columns": 1,
    "depends_on": "eval:!parent.skip_transfer",
    "fieldname": "transferred_qty",
    "fieldtype": "Float",
@@ -100,6 +99,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "columns": 1,
    "depends_on": "eval:!parent.skip_transfer",
    "fieldname": "consumed_qty",
    "fieldtype": "Float",

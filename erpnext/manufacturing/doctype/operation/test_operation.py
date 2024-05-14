@@ -1,7 +1,6 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
-
 import unittest
 
 import frappe
@@ -24,9 +23,7 @@ def make_operation(*args, **kwargs):
 		doc = frappe.get_doc(
 			{"doctype": "Operation", "name": args.operation, "workstation": args.workstation}
 		)
-
 		doc.insert()
-
 		return doc
 
 	return frappe.get_doc("Operation", args.operation)
