@@ -404,10 +404,15 @@ def update_args_for_pricing_rule(args):
 			if args.quotation_to and args.quotation_to != "Customer":
 				customer = frappe._dict()
 			else:
-				customer = frappe.get_cached_value("Customer", args.customer, ["customer_group", "territory"])
+				customer = frappe.get_cached_value(
+					"Customer", args.customer, ["customer_group", "territory"], as_dict=True
+				)
 
-			if customer:
-				args.customer_group, args.territory = customer
+			if customer and not args.customer_group:
+				args.customer_group = customer.customer_group
+
+			if customer and not args.territory:
+				args.territory = customer.territory
 
 		args.supplier = args.supplier_group = None
 
