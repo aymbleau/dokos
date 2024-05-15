@@ -49,11 +49,12 @@ class AssetSetup(unittest.TestCase):
 		enable_cwip_accounting("Computers")
 		make_purchase_receipt(item_code="Macbook Pro", qty=1, rate=100000.0, location="Test Location")
 		frappe.db.sql("delete from `tabTax Rule`")
-		set_system_and_company_settings()  # @dokos
+		set_system_settings(3)  # @dokos
 
 	@classmethod
 	def tearDownClass(cls):
 		frappe.db.rollback()
+		set_system_settings()  # @dokos
 
 
 class TestAsset(AssetSetup):
@@ -1653,11 +1654,11 @@ class TestDepreciationBasics(AssetSetup):
 		self.assertTrue(get_gl_entries("Purchase Receipt", pr.name))
 
 
-def set_system_and_company_settings():
+def set_system_settings(float_precision=2, currency_precision=2):
 	# @dokos set number and currency precision to match tests calculation results
 	system_settings = frappe.get_doc("System Settings")
-	system_settings.float_precision = 3
-	system_settings.currency_precision = 2
+	system_settings.float_precision = float_precision
+	system_settings.currency_precision = currency_precision
 	system_settings.rounding_method = "Banker's Rounding"
 	system_settings.save()
 
