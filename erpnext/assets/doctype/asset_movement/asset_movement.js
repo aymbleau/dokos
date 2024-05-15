@@ -54,7 +54,7 @@ frappe.ui.form.on("Asset Movement", {
 		if (frm.doc.purpose === "Transfer") {
 			fieldnames_to_be_altered = {
 				target_location: { read_only: 0, reqd: 1 },
-				source_location: { read_only: 1, reqd: 0 },
+				source_location: { read_only: 1, reqd: 1 },
 				from_employee: { read_only: 1, reqd: 0 },
 				to_employee: { read_only: 1, reqd: 0 },
 			};
@@ -68,7 +68,7 @@ frappe.ui.form.on("Asset Movement", {
 		} else if (frm.doc.purpose === "Issue") {
 			fieldnames_to_be_altered = {
 				target_location: { read_only: 1, reqd: 0 },
-				source_location: { read_only: 1, reqd: 1 },
+				source_location: { read_only: 1, reqd: 0 },
 				from_employee: { read_only: 1, reqd: 0 },
 				to_employee: { read_only: 0, reqd: 1 },
 			};
