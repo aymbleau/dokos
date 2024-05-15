@@ -164,9 +164,7 @@ class JournalEntry(AccountsController):
 		advance_accounts.add(
 			frappe.get_cached_value("Company", self.company, "default_advance_received_account")
 		)
-		advance_accounts.add(
-			frappe.get_cached_value("Company", self.company, "default_advance_paid_account")
-		)
+		advance_accounts.add(frappe.get_cached_value("Company", self.company, "default_advance_paid_account"))
 		if advance_accounts_used := journal_accounts & advance_accounts:
 			frappe.msgprint(
 				_(
@@ -466,7 +464,7 @@ class JournalEntry(AccountsController):
 				self.voucher_type == "Depreciation Entry"
 				and d.reference_type == "Asset"
 				and d.reference_name
-				and d.account_type == "Depreciation"
+				and frappe.get_cached_value("Account", d.account, "root_type") == "Expense"
 				and d.debit
 			):
 				asset = frappe.get_doc("Asset", d.reference_name)
