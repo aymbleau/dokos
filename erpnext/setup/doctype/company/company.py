@@ -83,6 +83,7 @@ class Company(NestedSet):
 		parent_company: DF.Link | None
 		payment_terms: DF.Link | None
 		phone_no: DF.Data | None
+		reconcile_on_advance_payment_date: DF.Check
 		registration_details: DF.Code | None
 		rgt: DF.Int
 		round_off_account: DF.Link | None
@@ -193,9 +194,7 @@ class Company(NestedSet):
 	def validate_advance_account_currency(self):
 		if (
 			self.default_advance_received_account
-			and frappe.get_cached_value(
-				"Account", self.default_advance_received_account, "account_currency"
-			)
+			and frappe.get_cached_value("Account", self.default_advance_received_account, "account_currency")
 			!= self.default_currency
 		):
 			frappe.throw(
