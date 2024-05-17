@@ -6,7 +6,7 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 class PappersAPI:
 	def __init__(self):
 		global_settings = frappe.get_single("Global Defaults")
-		self.token = global_settings.get_password("pappers_api_key")
+		self.token = global_settings.get_password("pappers_api_key", raise_exception=False)
 
 		self.headers = {"Content-Type": "application/json"}
 		self.base_url = "https://api.pappers.fr/v2/"
@@ -27,7 +27,6 @@ def setup_pappers(doc, method):
 
 
 def setup_custom_fields():
-
 	pappers_fields = [
 		dict(
 			fieldname="public_information_tab",
@@ -129,9 +128,7 @@ def setup_custom_fields():
 			insert_after="rcs_info_section",
 			read_only=True,
 		),
-		dict(
-			fieldname="greffe", label="Greffe", fieldtype="Data", insert_after="statut_rcs", read_only=True
-		),
+		dict(fieldname="greffe", label="Greffe", fieldtype="Data", insert_after="statut_rcs", read_only=True),
 		dict(fieldname="rcs_info_section_col_break", fieldtype="Column Break", insert_after="greffe"),
 		dict(
 			fieldname="numero_rcs",

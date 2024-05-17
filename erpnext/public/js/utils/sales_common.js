@@ -111,6 +111,10 @@ erpnext.sales_common = {
 				});
 			}
 
+			territory() {
+				this.apply_price_list();
+			}
+
 			customer_address() {
 				erpnext.utils.get_address_display(this.frm, "customer_address");
 				erpnext.utils.set_taxes_from_address(this.frm, "customer_address", "customer_address", "shipping_address_name");
