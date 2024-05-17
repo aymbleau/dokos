@@ -571,7 +571,8 @@ class PaymentRequest(Document):
 				self.db_set("status", "Pending", commit=True)
 			self.run_method("set_payment_method_registered")
 
-		self.db_set("transaction_reference", reference_no, commit=True)
+		if not reference_no:
+			self.db_set("transaction_reference", reference_no, commit=True)
 
 		if curr_status in ("Pending", "Paid"):
 			self.register_default_payment_method()
