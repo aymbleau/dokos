@@ -208,11 +208,21 @@ erpnext.SerialBatchPackageSelector = class SerialNoBatchBundleUpdate {
 					depends_on: 'eval:doc.import_using_csv_file === 0',
 				},
 				{
-					fieldtype: 'Small Text',
-					label: __('Enter Serial Nos'),
-					fieldname: 'upload_serial_nos',
-					depends_on: 'eval:doc.import_using_csv_file === 0',
-					description: __('Enter each serial no in a new line'),
+					fieldtype: "Data",
+					label: __("Enter Serial No Range"),
+					fieldname: "serial_no_range",
+					depends_on: "eval:doc.import_using_csv_file === 0",
+					description: __('Enter "ABC-001::100" for serial nos "ABC-001" to "ABC-100".'),
+					onchange: () => {
+						this.set_serial_nos_from_range();
+					},
+				},
+				{
+					fieldtype: "Small Text",
+					label: __("Enter Serial Nos"),
+					fieldname: "upload_serial_nos",
+					depends_on: "eval:doc.import_using_csv_file === 0",
+					description: __("Enter each serial no in a new line"),
 				},
 				{
 					fieldtype: 'Column Break',
@@ -253,6 +263,20 @@ erpnext.SerialBatchPackageSelector = class SerialNoBatchBundleUpdate {
 		];
 
 		return fields;
+	}
+
+	set_serial_nos_from_range() {
+		const serial_no_range = this.dialog.get_value("serial_no_range");
+
+		if (!serial_no_range) {
+			return;
+		}
+
+		const serial_nos = erpnext.stock.utils.get_serial_range(serial_no_range, "::");
+
+		if (serial_nos) {
+			this.dialog.set_value("upload_serial_nos", serial_nos.join("\n"));
+		}
 	}
 
 	create_serial_nos() {
