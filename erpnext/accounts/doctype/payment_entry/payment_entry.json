@@ -20,8 +20,7 @@
   "party_type",
   "party",
   "party_name",
-  "book_advance_payments_in_separate_party_account",
-  "reconcile_on_advance_payment_date",
+  "party_balance",
   "column_break_11",
   "bank_account",
   "party_bank_account",
@@ -806,14 +805,11 @@
    "label": "Get Outstanding Orders"
   },
   {
-   "default": "0",
-   "fetch_from": "company.book_advance_payments_in_separate_party_account",
-   "fieldname": "book_advance_payments_in_separate_party_account",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Book Advance Payments in Separate Party Account",
-   "no_copy": 1,
-   "read_only": 1
+    "fieldname": "accounting_journal",
+    "fieldtype": "Link",
+    "label": "Accounting Journal",
+    "options": "Accounting Journal",
+    "read_only": 1
   },
   {
    "fieldname": "base_in_words",
@@ -827,16 +823,6 @@
    "fieldtype": "Small Text",
    "label": "In Words",
    "print_hide": 1,
-   "read_only": 1
-  },
-  {
-   "default": "0",
-   "fetch_from": "company.reconcile_on_advance_payment_date",
-   "fieldname": "reconcile_on_advance_payment_date",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Reconcile on Advance Payment Date",
-   "no_copy": 1,
    "read_only": 1
   }
  ],
