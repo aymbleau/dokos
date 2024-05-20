@@ -83,6 +83,10 @@
   "total_weight",
   "column_break_21",
   "weight_uom",
+  "accounting_dimensions_section",
+  "project",
+  "column_break_geoo",
+  "cost_center",
   "warehouse_and_reference",
   "warehouse",
   "target_warehouse",
@@ -1010,12 +1014,33 @@
    "fieldtype": "Currency",
    "label": "Last Purchase Rate",
    "read_only": 1
+  },
+  {
+   "fieldname": "accounting_dimensions_section",
+   "fieldtype": "Section Break",
+   "label": "Accounting Dimensions"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
+  },
+  {
+   "fieldname": "column_break_geoo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
   }
  ],
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-05-20 14:33:40.109058",
+ "modified": "2024-05-20 14:42:24.670935",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order Item",
