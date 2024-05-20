@@ -193,9 +193,7 @@ class Company(NestedSet):
 	def validate_advance_account_currency(self):
 		if (
 			self.default_advance_received_account
-			and frappe.get_cached_value(
-				"Account", self.default_advance_received_account, "account_currency"
-			)
+			and frappe.get_cached_value("Account", self.default_advance_received_account, "account_currency")
 			!= self.default_currency
 		):
 			frappe.throw(

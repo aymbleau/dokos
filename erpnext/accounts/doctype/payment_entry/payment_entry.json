@@ -805,11 +805,11 @@
    "label": "Get Outstanding Orders"
   },
   {
-   "fieldname": "accounting_journal",
-   "fieldtype": "Link",
-   "label": "Accounting Journal",
-   "options": "Accounting Journal",
-   "read_only": 1
+    "fieldname": "accounting_journal",
+    "fieldtype": "Link",
+    "label": "Accounting Journal",
+    "options": "Accounting Journal",
+    "read_only": 1
   },
   {
    "fieldname": "base_in_words",
@@ -844,7 +844,7 @@
    "table_fieldname": "payment_entries"
   }
  ],
- "modified": "2024-04-11 11:25:07.366347",
+ "modified": "2024-05-17 10:21:11.199445",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Entry",
