@@ -163,13 +163,14 @@ class SellingSettings(Document):
 			read_only_field = "markup_percentage"
 			displayed_field = "gross_profit_percentage"
 
-		delete_property_setter("Quotation Item", "read_only", displayed_field)
+		for dt in ("Quotation Item", "Sales Order Item"):
+			delete_property_setter(dt, "read_only", displayed_field)
 
-		make_property_setter(
-			"Quotation Item",
-			read_only_field,
-			"read_only",
-			1,
-			"Check",
-			validate_fields_for_doctype=False,
-		)
+			make_property_setter(
+				dt,
+				read_only_field,
+				"read_only",
+				1,
+				"Check",
+				validate_fields_for_doctype=False,
+			)
