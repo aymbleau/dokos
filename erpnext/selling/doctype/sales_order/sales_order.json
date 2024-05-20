@@ -159,6 +159,10 @@
   "campaign",
   "external_reference",
   "party_account_currency",
+  "margin_section",
+  "markup_percentage",
+  "column_break_zpzm",
+  "gross_profit_percentage",
   "subscription__auto_repeat_tab",
   "subscription_section",
   "from_date",
@@ -1666,13 +1670,34 @@
    "fieldname": "subscription__auto_repeat_tab",
    "fieldtype": "Tab Break",
    "label": "Subscription / Auto Repeat"
+  },
+  {
+   "fieldname": "margin_section",
+   "fieldtype": "Section Break",
+   "label": "Margin / Markup"
+  },
+  {
+   "fieldname": "markup_percentage",
+   "fieldtype": "Percent",
+   "label": "Markup Percentage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_zpzm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gross_profit_percentage",
+   "fieldtype": "Percent",
+   "label": "Gross Profit Percentage",
+   "read_only": 1
   }
  ],
  "icon": "uil uil-file-alt",
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-03-29 16:27:41.539613",
+ "modified": "2024-05-20 14:21:12.427725",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",
