@@ -1530,6 +1530,7 @@ class TestPaymentReconciliation(FrappeTestCase):
 		]
 		self.assertEqual(pl_entries, expected_ple)
 
+	@unittest.skip("Not implemented in Dokos")
 	def test_advance_payment_reconciliation_date(self):
 		frappe.db.set_value(
 			"Company",
