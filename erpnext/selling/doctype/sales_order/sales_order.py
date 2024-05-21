@@ -68,7 +68,9 @@ class SalesOrder(SellingController):
 		additional_discount_percentage: DF.Float
 		address_display: DF.TextEditor | None
 		advance_paid: DF.Currency
-		advance_payment_status: DF.Literal["Not Requested", "Requested", "Partially Paid", "Fully Paid"]
+		advance_payment_status: DF.Literal[
+			"Not Requested", "Requested", "Partially Paid", "Fully Paid", "Pending", "Failed"
+		]
 		amended_from: DF.Link | None
 		amount_eligible_for_commission: DF.Currency
 		apply_discount_on: DF.Literal["", "Grand Total", "Net Total"]
@@ -108,8 +110,10 @@ class SalesOrder(SellingController):
 		discount_amount: DF.Currency
 		dispatch_address: DF.TextEditor | None
 		dispatch_address_name: DF.Link | None
+		external_reference: DF.Data | None
 		from_date: DF.Date | None
 		grand_total: DF.Currency
+		gross_profit_percentage: DF.Percent
 		group_same_items: DF.Check
 		ignore_pricing_rule: DF.Check
 		in_words: DF.Data | None
@@ -121,6 +125,7 @@ class SalesOrder(SellingController):
 		letter_head: DF.Link | None
 		loyalty_amount: DF.Currency
 		loyalty_points: DF.Int
+		markup_percentage: DF.Percent
 		named_place: DF.Data | None
 		naming_series: DF.Literal["SAL-ORD-.YYYY.-"]
 		net_total: DF.Currency
@@ -139,6 +144,7 @@ class SalesOrder(SellingController):
 		price_list_currency: DF.Link
 		pricing_rules: DF.Table[PricingRuleDetail]
 		project: DF.Link | None
+		recurrence_period: DF.Link | None
 		represents_company: DF.Link | None
 		reserve_stock: DF.Check
 		rounded_total: DF.Currency
@@ -166,6 +172,7 @@ class SalesOrder(SellingController):
 			"Cancelled",
 			"Closed",
 		]
+		subscription: DF.Link | None
 		tax_category: DF.Link | None
 		tax_id: DF.Data | None
 		taxes: DF.Table[SalesTaxesandCharges]
