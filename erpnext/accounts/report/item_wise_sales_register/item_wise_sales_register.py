@@ -411,6 +411,7 @@ def get_items(filters, additional_query_columns, additional_conditions=None):
 		frappe.qb.from_(si)
 		.join(sii)
 		.on(si.name == sii.parent)
+		# added left join
 		.left_join(Item)
 		.on(sii.item_code == Item.name)
 		.select(
