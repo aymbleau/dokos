@@ -710,27 +710,19 @@
    "label": "Advance Payments"
   },
   {
-   "depends_on": "eval:doc.book_advance_payments_in_separate_party_account",
    "description": "Only 'Payment Entries' made against this advance account are supported.",
-   "documentation_url": "https://docs.erpnext.com/docs/user/manual/en/advance-in-separate-party-account",
    "fieldname": "default_advance_received_account",
    "fieldtype": "Link",
    "label": "Default Advance Received Account",
-   "mandatory_depends_on": "book_advance_payments_as_liability",
    "no_copy": 1,
-   "options": "Account",
-   "hidden": 1
+   "options": "Account"
   },
   {
-   "depends_on": "eval:doc.book_advance_payments_in_separate_party_account",
    "description": "Only 'Payment Entries' made against this advance account are supported.",
-   "documentation_url": "https://docs.erpnext.com/docs/user/manual/en/advance-in-separate-party-account",
    "fieldname": "default_advance_paid_account",
    "fieldtype": "Link",
    "label": "Default Advance Paid Account",
-   "mandatory_depends_on": "book_advance_payments_as_liability",
-   "options": "Account",
-   "hidden": 1
+   "options": "Account"
   },
   {
    "fieldname": "column_break_fwcf",
@@ -786,7 +778,7 @@
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2024-05-16 12:39:54.694232",
+ "modified": "2024-05-23 12:39:54.694232",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",
