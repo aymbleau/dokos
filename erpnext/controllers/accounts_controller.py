@@ -1916,6 +1916,11 @@ class AccountsController(TransactionBase):
 			.where((ple.party == party) & (ple.docstatus == 1) & (ple.company == self.company))
 		)
 
+		# @dokos
+		advance_query_condition = (ple.against_voucher_type == self.doctype) & (
+			ple.against_voucher_no == self.name
+		)
+
 		if self.doctype == "Sales Order":
 			si = frappe.qb.DocType("Sales Invoice")
 			sii = frappe.qb.DocType("Sales Invoice Item")
@@ -1927,18 +1932,17 @@ class AccountsController(TransactionBase):
 				.where((si.is_down_payment_invoice == 1) & (sii.sales_order == self.name))
 				.run(as_list=True)
 			)
+
 			if down_payment_invoices and down_payment_invoices[0]:
-				advance_query = advance_query.where(
-					((ple.against_voucher_type == self.doctype) & (ple.against_voucher_no == self.name))
-					| (
-						(ple.against_voucher_type == "Sales Invoice")
-						& (ple.against_voucher_no.isin(down_payment_invoices[0]))
-					)
+				advance_query_condition = (
+					(ple.against_voucher_type == self.doctype) & (ple.against_voucher_no == self.name)
+				) | (
+					(ple.against_voucher_type == "Sales Invoice")
+					& (ple.against_voucher_no.isin(down_payment_invoices[0]))
 				)
 
-		advance_query = advance_query.where(
-			(ple.against_voucher_type == self.doctype) & (ple.against_voucher_no == self.name)
-		)
+		advance_query = advance_query.where(advance_query_condition)
+		# @dokos
 
 		advance = advance_query.run(as_dict=True)
 
