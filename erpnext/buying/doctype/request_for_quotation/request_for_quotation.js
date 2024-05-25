@@ -478,8 +478,8 @@ erpnext.buying.RequestforQuotationController = class RequestforQuotationControll
 						type: "GET",
 						method: "frappe.desk.doctype.tag.tag.get_tagged_docs",
 						args: {
-							"doctype": "Supplier",
-							"tag": args.tag
+							doctype: "Supplier",
+							tag: "%" + args.tag + "%",
 						},
 						callback: load_suppliers
 					});
