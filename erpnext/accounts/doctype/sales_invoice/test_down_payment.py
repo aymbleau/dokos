@@ -278,9 +278,7 @@ class TestDownPaymentMultiplePayments(FrappeTestCase):
 			}
 		)
 
-	def create_down_payment_sales_invoice(
-		self, sales_order: "frappe.Document", percentage: float = 0.3
-	):
+	def create_down_payment_sales_invoice(self, sales_order: "frappe.Document", percentage: float = 0.3):
 		return frappe.get_doc(
 			{
 				"doctype": "Sales Invoice",
@@ -366,6 +364,10 @@ class TestDownPaymentMultiplePayments(FrappeTestCase):
 			pe = self.create_payment_entry(voucher=dp_si, amount=v)
 			pe.submit().reload()
 			advances.append(pe)
+
+		# Check if advance has been correctly updated in Sales order
+		advance_paid = frappe.db.get_value("Sales Order", so.name, "advance_paid")
+		self.assertEqual(advance_paid, 3000)
 
 		# Create a draft Sales Invoice against the Sales Order, and add the payments as advances
 		si = self.create_sales_invoice(sales_order=so)
