@@ -710,18 +710,18 @@
    "label": "Advance Payments"
   },
   {
+   "description": "Only 'Payment Entries' made against this advance account are supported.",
    "fieldname": "default_advance_received_account",
    "fieldtype": "Link",
    "label": "Default Advance Received Account",
-   "mandatory_depends_on": "book_advance_payments_as_liability",
    "no_copy": 1,
    "options": "Account"
   },
   {
+   "description": "Only 'Payment Entries' made against this advance account are supported.",
    "fieldname": "default_advance_paid_account",
    "fieldtype": "Link",
    "label": "Default Advance Paid Account",
-   "mandatory_depends_on": "book_advance_payments_as_liability",
    "options": "Account"
   },
   {
@@ -778,7 +778,7 @@
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2023-12-08 16:03:01.935070",
+ "modified": "2024-05-23 12:39:54.694232",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",
