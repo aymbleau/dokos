@@ -39,14 +39,14 @@ def get(
 	if not account and chart_name:
 		frappe.throw(
 			_("Account is not set for the dashboard chart {0}").format(
-				get_link_to_form("Dashboard Chart", chart_name)
+				get_link_to_form("Dashboard Chart", chart_name, _(chart_name))
 			)
 		)
 
 	if not frappe.db.exists("Account", account) and chart_name:
 		frappe.throw(
 			_("Account {0} does not exists in the dashboard chart {1}").format(
-				account, get_link_to_form("Dashboard Chart", chart_name)
+				account, get_link_to_form("Dashboard Chart", chart_name, _(chart_name))
 			)
 		)
 
