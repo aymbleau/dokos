@@ -1938,6 +1938,7 @@ class AccountsController(TransactionBase):
 					(ple.against_voucher_type == self.doctype) & (ple.against_voucher_no == self.name)
 				) | (
 					(ple.against_voucher_type == "Sales Invoice")
+					& (ple.voucher_type != "Sales Invoice")
 					& (ple.against_voucher_no.isin(down_payment_invoices[0]))
 				)
 
