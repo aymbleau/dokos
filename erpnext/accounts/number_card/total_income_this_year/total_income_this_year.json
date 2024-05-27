@@ -11,7 +11,7 @@
  "is_standard": 1,
  "label": "Total Income This Year",
  "method": "erpnext.accounts.report.financial_statements.get_profit_and_loss_summary",
- "modified": "2023-06-08 19:00:07.713562",
+ "modified": "2024-05-26 19:00:07.713562",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Total Income This Year",
