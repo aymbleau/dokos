@@ -729,23 +729,28 @@ def get_or_make_payment_request(*args, **kwargs):
 				"Payment Request", existing_payment_request, "grand_total", grand_total, update_modified=False
 			)
 
-			pr.set_payment_url()
-			frappe.db.commit()
-			frappe.local.response["type"] = "redirect"
-			frappe.local.response["location"] = pr.payment_url
-			return
+	args = frappe._dict(args)
+	ref_doc = args.ref_doc or frappe.get_doc(args.dt, args.dn)
 
-	return make_payment_request(*args, **kwargs)
+	if ref_doc.doctype not in [
+		"Sales Order",
+		"Purchase Order",
+		"Sales Invoice",
+		"Purchase Invoice",
+		"POS Invoice",
+		"Fees",
+	]:
+		frappe.throw(
+			_("Payment Requests cannot be created against: {0}").format(frappe.bold(ref_doc.doctype))
+		)
 
+	gateway_account = get_gateway_details(args) or frappe._dict()
 
-@frappe.whitelist(allow_guest=True)
-def make_payment_request(*args, **kwargs):
-	"""Make payment request"""
-	args = frappe._dict(kwargs)
-	ref_doc = frappe.get_doc(args.dt, args.dn)
-	grand_total = flt(args.grand_total) or get_amount(ref_doc)
+	grand_total = get_amount(ref_doc, gateway_account.get("payment_account"))
+	if not grand_total:
+		frappe.throw(_("Payment Entry is already created"))
 
-	if args.loyalty_points and args.dt == "Sales Order":
+	if args.loyalty_points and ref_doc.doctype == "Sales Order":
 		from erpnext.accounts.doctype.loyalty_program.loyalty_program import validate_loyalty_points
 
 		loyalty_amount = validate_loyalty_points(ref_doc, int(args.loyalty_points))  # sets fields on ref_doc
@@ -760,10 +765,10 @@ def make_payment_request(*args, **kwargs):
 
 	draft_payment_request = frappe.db.get_value(
 		"Payment Request",
-		{"reference_doctype": args.dt, "reference_name": args.dn, "docstatus": 0},
+		{"reference_doctype": ref_doc.doctype, "reference_name": ref_doc.name, "docstatus": 0},
 	)
 
-	existing_payment_request_amount = get_existing_payment_request_amount(args.dt, args.dn)
+	existing_payment_request_amount = get_existing_payment_request_amount(ref_doc.doctype, ref_doc.name)
 
 	if existing_payment_request_amount:
 		grand_total -= existing_payment_request_amount
@@ -795,8 +800,9 @@ def make_payment_request(*args, **kwargs):
 				"grand_total": grand_total,
 				"email_to": email_to,
 				"subject": _("Payment Request for {0}").format(args.dn),
-				"reference_doctype": args.dt,
-				"reference_name": args.dn,
+				"message": gateway_account.get("message") or get_dummy_message(ref_doc),
+				"reference_doctype": ref_doc.doctype,
+				"reference_name": ref_doc.name,
 				"company": ref_doc.get("company"),
 				"email_template": args.email_template,
 				"message": args.message,
