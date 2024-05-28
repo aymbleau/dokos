@@ -1164,9 +1164,7 @@ class AccountsController(TransactionBase):
 		if self.doctype in ("Sales Invoice", "Purchase Invoice") and order_list:
 			party_type = "Customer" if self.doctype == "Sales Invoice" else "Supplier"
 			party = self.customer if self.doctype == "Sales Invoice" else self.supplier
-			party_account = (
-				get_party_account(party_type, party, self.company, tax_category=self.get("tax_category")),
-			)  # @dokos
+
 			amount_field = (
 				"credit_in_account_currency"
 				if self.doctype == "Sales Invoice"
@@ -1938,6 +1936,7 @@ class AccountsController(TransactionBase):
 					(ple.against_voucher_type == self.doctype) & (ple.against_voucher_no == self.name)
 				) | (
 					(ple.against_voucher_type == "Sales Invoice")
+					& (ple.voucher_type != "Sales Invoice")
 					& (ple.against_voucher_no.isin(down_payment_invoices[0]))
 				)
 
