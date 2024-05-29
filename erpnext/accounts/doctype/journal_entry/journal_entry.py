@@ -198,6 +198,7 @@ class JournalEntry(AccountsController):
 		self.update_asset_value()
 		self.update_inter_company_jv()
 		self.update_invoice_discounting()
+		self.update_unreconciled_amount() # @dokos
 		self.update_booked_depreciation()
 
 	def on_update_after_submit(self):
