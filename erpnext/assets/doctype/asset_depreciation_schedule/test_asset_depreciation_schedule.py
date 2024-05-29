@@ -3,6 +3,7 @@
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from frappe.utils import cstr
 
 from erpnext.assets.doctype.asset.depreciation import (
 	post_depreciation_entries,
