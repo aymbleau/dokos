@@ -407,7 +407,7 @@ class TestPutawayRule(FrappeTestCase):
 			riv_doc.cancel()
 			riv_doc.delete()
 
-		frappe.db.set_single_value("Accounts Settings", "delete_linked_ledger_entries", 1)
+		frappe.db.delete("Stock Ledger Entry", dict(voucher_type="Stock Entry", voucher_no=stock_entry.name))
 
 		stock_entry.delete()
 		pr.cancel()
