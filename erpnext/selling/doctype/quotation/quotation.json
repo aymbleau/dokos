@@ -1082,13 +1082,15 @@
    "fieldname": "markup_percentage",
    "fieldtype": "Percent",
    "label": "Markup Percentage",
-   "read_only": 1
+   "read_only": 1,
+   "print_hide": 1
   },
   {
    "fieldname": "gross_profit_percentage",
    "fieldtype": "Percent",
    "label": "Gross Profit Percentage",
-   "read_only": 1
+   "read_only": 1,
+   "print_hide": 1
   },
   {
    "fieldname": "margin_section",
@@ -1104,7 +1106,7 @@
  "idx": 82,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-03-22 16:15:10.488656",
+ "modified": "2024-05-30 09:49:33.187574",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation",
