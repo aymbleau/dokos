@@ -229,7 +229,7 @@ class SerialBatchBundle:
 			not self.sle.is_cancelled
 			and not self.sle.serial_and_batch_bundle
 			and self.item_details.has_batch_no == 1
-			and self.item_details.create_new_batch
+			and (self.item_details.create_new_batch if self.sle.actual_qty > 0 else True)
 		):
 			self.make_serial_batch_no_bundle()
 		elif not self.sle.is_cancelled:
