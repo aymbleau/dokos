@@ -10,6 +10,29 @@ from frappe.utils import add_days, add_months, add_years, getdate, nowdate
 
 
 class AssetMaintenance(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.assets.doctype.asset_maintenance_task.asset_maintenance_task import (
+			AssetMaintenanceTask,
+		)
+
+		asset_category: DF.ReadOnly | None
+		asset_maintenance_tasks: DF.Table[AssetMaintenanceTask]
+		asset_name: DF.Link
+		company: DF.Link
+		item_code: DF.ReadOnly | None
+		item_name: DF.ReadOnly | None
+		maintenance_manager: DF.Data | None
+		maintenance_manager_name: DF.ReadOnly | None
+		maintenance_team: DF.Link
+	# end: auto-generated types
+
 	def validate(self):
 		for task in self.get("asset_maintenance_tasks"):
 			if task.end_date and (getdate(task.start_date) >= getdate(task.end_date)):
@@ -69,9 +92,7 @@ def calculate_next_due_date(
 	if not start_date and not last_completion_date:
 		start_date = frappe.utils.now()
 
-	if last_completion_date and (
-		(start_date and last_completion_date > start_date) or not start_date
-	):
+	if last_completion_date and ((start_date and last_completion_date > start_date) or not start_date):
 		start_date = last_completion_date
 	if periodicity == "Daily":
 		next_due_date = add_days(start_date, 1)
@@ -149,9 +170,9 @@ def get_team_members(doctype, txt, searchfield, start, page_len, filters):
 def get_maintenance_log(asset_name):
 	return frappe.db.sql(
 		"""
-		select maintenance_status, count(asset_name) as count, asset_name
-		from `tabAsset Maintenance Log`
-		where asset_name=%s group by maintenance_status""",
+        select maintenance_status, count(asset_name) as count, asset_name
+        from `tabAsset Maintenance Log`
+        where asset_name=%s group by maintenance_status""",
 		(asset_name),
 		as_dict=1,
 	)

@@ -1,25 +1,34 @@
 from frappe.utils import add_months, cint, date_diff, flt, get_last_day, getdate
 
+from erpnext.assets.doctype.asset_depreciation_schedule.asset_depreciation_schedule import (
+	get_straight_line_or_manual_depr_amount,
+)
+
 
 def get_depreciation_amount(
-	asset_depr_schedule, asset, depreciable_value, yearly_opening_wdv, row, *args, **kwargs
+	asset_depr_schedule,
+	asset,
+	depreciable_value,
+	yearly_opening_wdv,
+	fb_row,
+	schedule_idx=0,
+	prev_depreciation_amount=0,
+	has_wdv_or_dd_non_yearly_pro_rata=False,
+	number_of_pending_depreciations=0,
+	prev_per_day_depr=0,
 ):
-	if row.depreciation_method in ("Straight Line", "Manual"):
+	if fb_row.depreciation_method in ("Straight Line", "Manual"):
 		# if the Depreciation Schedule is being prepared for the first time
 		if not asset.flags.increase_in_asset_life:
 			depreciation_amount = (
-				flt(asset.gross_purchase_amount) - flt(row.expected_value_after_useful_life)
-			) / flt(row.total_number_of_depreciations)
+				flt(asset.gross_purchase_amount) - flt(fb_row.expected_value_after_useful_life)
+			) / flt(fb_row.total_number_of_depreciations)
 
-		# if the Depreciation Schedule is being modified after Asset Repair
-		else:
-			depreciation_amount = (
-				flt(row.value_after_depreciation) - flt(row.expected_value_after_useful_life)
-			) / (date_diff(asset.to_date, asset.available_for_use_date) / 365)
-	else:
-		depreciation_amount = flt(depreciable_value * (flt(row.rate_of_depreciation) / 100))
+			return depreciation_amount, None
 
-	return depreciation_amount
+	return get_straight_line_or_manual_depr_amount(
+		asset_depr_schedule, asset, fb_row, schedule_idx, number_of_pending_depreciations
+	), None
 
 
 def get_total_days(date, frequency):
