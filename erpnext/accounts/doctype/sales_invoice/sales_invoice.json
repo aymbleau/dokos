@@ -1901,6 +1901,12 @@
    "no_copy": 1
   },
   {
+   "fieldname": "coupon_code",
+   "fieldtype": "Link",
+   "label": "Coupon Code",
+   "options": "Coupon Code"
+  },
+  {
    "fieldname": "accounting_journal",
    "fieldtype": "Link",
    "label": "Accounting Journal",
