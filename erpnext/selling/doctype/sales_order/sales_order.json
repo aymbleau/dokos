@@ -1694,7 +1694,8 @@
    "fieldname": "markup_percentage",
    "fieldtype": "Percent",
    "label": "Markup Percentage",
-   "read_only": 1
+   "read_only": 1,
+   "print_hide": 1
   },
   {
    "fieldname": "column_break_zpzm",
@@ -1704,14 +1705,15 @@
    "fieldname": "gross_profit_percentage",
    "fieldtype": "Percent",
    "label": "Gross Profit Percentage",
-   "read_only": 1
+   "read_only": 1,
+   "print_hide": 1
   }
  ],
  "icon": "uil uil-file-alt",
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-05-23 16:35:54.905804",
+ "modified": "2024-05-30 09:49:20.581198",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",
