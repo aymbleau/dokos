@@ -10,7 +10,7 @@ from frappe.utils import cint
 
 
 @dataclass
-class venue_uom_info_t:
+class venue_uom_info_t(frappe._dict):
 	selector: Literal["long", "short"]
 	target_type: Literal["Minute", "Day", "Week", "Month", "Year"]
 	value: int | float
@@ -60,7 +60,9 @@ class VenueSettings(Document):
 	def configure_uom_conversions(self):
 		if self.minute_uom:
 			for row in self.venue_units_of_measure:
-				self.venue_upsert_uom_conversion(row.unit_of_measure, self.minute_uom, cint(row.duration) / 60)
+				self.venue_upsert_uom_conversion(
+					row.unit_of_measure, self.minute_uom, cint(row.duration) / 60
+				)
 
 		self.venue_configure_long_uom_conversions()
 
