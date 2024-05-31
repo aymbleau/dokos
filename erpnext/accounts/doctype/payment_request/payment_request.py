@@ -44,7 +44,9 @@ class PaymentRequest(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		account: DF.Link | None
 		amended_from: DF.Link | None
+		bank_account: DF.Link | None
 		base_amount: DF.Currency
 		cost_center: DF.Link | None
 		currency: DF.Link | None
@@ -52,18 +54,20 @@ class PaymentRequest(Document):
 		email_template: DF.Link | None
 		email_to: DF.Data | None
 		exchange_rate: DF.Float
+		failed_reason: DF.Data | None
 		fee_amount: DF.Currency
 		grand_total: DF.Currency
 		message: DF.TextEditor | None
 		mode_of_payment: DF.Link | None
 		mute_email: DF.Check
 		naming_series: DF.Literal["ACC-PRQ-.YYYY.-.MM.-.DD.-"]
+		payment_channel: DF.Literal["Email", "Phone"]
 		payment_gateway: DF.Link | None
 		payment_gateway_account: DF.Link | None
 		payment_key: DF.Data | None
 		payment_request_type: DF.Literal["Outward", "Inward"]
 		payment_url: DF.Data | None
-		print_format: DF.Literal
+		print_format: DF.Literal[None]
 		project: DF.Link | None
 		reference_doctype: DF.Link | None
 		reference_name: DF.DynamicLink | None
@@ -72,6 +76,7 @@ class PaymentRequest(Document):
 		]
 		subject: DF.Data | None
 		subscription: DF.Link | None
+		supplier: DF.Link | None
 		transaction_date: DF.Date | None
 		transaction_reference: DF.Data | None
 	# end: auto-generated types

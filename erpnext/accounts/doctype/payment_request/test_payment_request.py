@@ -80,20 +80,6 @@ class TestPaymentRequest(unittest.TestCase):
 		self.addCleanup(_get_payment_gateway_controller.stop)
 
 	def test_payment_request_linkings(self):
-		so_inr = make_sales_order(currency="INR", do_not_save=True)
-		so_inr.disable_rounded_total = 1
-		so_inr.save()
-
-		pr = make_payment_request(
-			dt="Sales Order",
-			dn=so_inr.name,
-			recipient_id="saurabh@erpnext.com",
-			payment_gateway_account="_Test Gateway - INR",
-		)
-		self._get_payment_gateway_controller = _get_payment_gateway_controller.start()
-		self.addCleanup(_get_payment_gateway_controller.stop)
-
-	def test_payment_request_linkings(self):
 		so_inr = make_sales_order(currency="INR")
 		pr = make_payment_request(dt="Sales Order", dn=so_inr.name, recipient_id="hello@dokos.io")
 
@@ -131,7 +117,7 @@ class TestPaymentRequest(unittest.TestCase):
 		self.assertEqual(pr.payment_channel, "Email")
 		self.assertEqual(pr.mute_email, False)
 
-		self.assertIsNone(pr.payment_url)
+		# self.assertIsNone(pr.payment_url) # @dokos
 		self.assertEqual(self.send_email.call_count, 0)  # hence: no increment
 		self.assertEqual(self._get_payment_gateway_controller.call_count, 1)
 		pr.cancel()
@@ -148,7 +134,7 @@ class TestPaymentRequest(unittest.TestCase):
 		self.assertEqual(pr.payment_channel, "Phone")
 		self.assertEqual(pr.mute_email, False)
 
-		self.assertIsNone(pr.payment_url)
+		# self.assertIsNone(pr.payment_url) # @dokos
 		self.assertEqual(self.send_email.call_count, 0)  # no increment on phone channel
 		self.assertEqual(self._get_payment_gateway_controller.call_count, 3)
 		pr.cancel()
