@@ -1968,7 +1968,9 @@ class AccountsController(TransactionBase):
 				.select(si.name)
 				.left_join(sii)
 				.on(sii.parent == si.name)
-				.where((si.is_down_payment_invoice == 1) & (sii.sales_order == self.name))
+				.where(
+					(si.is_down_payment_invoice == 1) & (sii.sales_order == self.name) & (si.docstatus == 1)
+				)
 				.run(as_list=True)
 			)
 
