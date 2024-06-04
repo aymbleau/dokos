@@ -162,42 +162,50 @@ erpnext.company.set_chart_of_accounts_options = function(doc) {
 			}
 		})
 	}
-}
+};
 
-erpnext.company.setup_queries = function(frm) {
-	$.each([
-		["default_bank_account", {"account_type": "Bank"}],
-		["default_cash_account", {"account_type": "Cash"}],
-		["default_receivable_account", { "root_type": "Asset", "account_type": "Receivable" }],
-		["default_payable_account", { "root_type": "Liability", "account_type": "Payable" }],
-		["default_expense_account", {"root_type": "Expense"}],
-		["default_income_account", {"root_type": "Income"}],
-		["round_off_account", {"root_type": "Expense"}],
-		["write_off_account", {"root_type": "Expense"}],
-		["default_deferred_expense_account", {}],
-		["default_deferred_revenue_account", {}],
-		["default_discount_account", {}],
-		["discount_allowed_account", {"root_type": "Expense"}],
-		["discount_received_account", {"root_type": "Income"}],
-		["exchange_gain_loss_account", {"root_type": ["in", ["Expense", "Income"]]}],
-		["unrealized_exchange_gain_loss_account", {"root_type": ["in", ["Expense", "Income"]]}],
-		["accumulated_depreciation_account",
-			{"root_type": "Asset", "account_type": "Accumulated Depreciation"}],
-		["depreciation_expense_account", {"root_type": "Expense", "account_type": "Depreciation"}],
-		["disposal_account", {"report_type": "Profit and Loss"}],
-		["default_inventory_account", {"account_type": "Stock"}],
-		["cost_center", {}],
-		["round_off_cost_center", {}],
-		["depreciation_cost_center", {}],
-		["capital_work_in_progress_account", {"account_type": "Capital Work in Progress"}],
-		["asset_received_but_not_billed", {"account_type": "Asset Received But Not Billed"}],
-		["unrealized_profit_loss_account", {"root_type": ["in", ["Liability", "Asset"]]}],
-		["default_provisional_account", {"root_type": ["in", ["Liability", "Asset"]]}],
-		["default_advance_received_account", {"root_type": "Liability", "account_type": "Receivable"}],
-		["default_advance_paid_account", {"root_type": "Asset", "account_type": "Payable"}],
-	], function(i, v) {
-		erpnext.company.set_custom_query(frm, v);
-	});
+erpnext.company.setup_queries = function (frm) {
+	$.each(
+		[
+			["default_bank_account", { account_type: "Bank" }],
+			["default_cash_account", { account_type: "Cash" }],
+			["default_receivable_account", { root_type: "Asset", account_type: "Receivable" }],
+			["default_payable_account", { root_type: "Liability", account_type: "Payable" }],
+			["default_expense_account", { root_type: "Expense" }],
+			["default_income_account", { root_type: "Income" }],
+			["round_off_account", { root_type: "Expense" }],
+			["write_off_account", { root_type: "Expense" }],
+			["default_deferred_expense_account", {}],
+			["default_deferred_revenue_account", {}],
+			["default_discount_account", {}],
+			["discount_allowed_account", { root_type: "Expense" }],
+			["discount_received_account", { root_type: "Income" }],
+			["exchange_gain_loss_account", { root_type: ["in", ["Expense", "Income"]] }],
+			[
+				"unrealized_exchange_gain_loss_account",
+				{ root_type: ["in", ["Expense", "Income", "Equity", "Liability"]] },
+			],
+			[
+				"accumulated_depreciation_account",
+				{ root_type: "Asset", account_type: "Accumulated Depreciation" },
+			],
+			["depreciation_expense_account", { root_type: "Expense", account_type: "Depreciation" }],
+			["disposal_account", { report_type: "Profit and Loss" }],
+			["default_inventory_account", { account_type: "Stock" }],
+			["cost_center", {}],
+			["round_off_cost_center", {}],
+			["depreciation_cost_center", {}],
+			["capital_work_in_progress_account", { account_type: "Capital Work in Progress" }],
+			["asset_received_but_not_billed", { account_type: "Asset Received But Not Billed" }],
+			["unrealized_profit_loss_account", { root_type: ["in", ["Liability", "Asset"]] }],
+			["default_provisional_account", { root_type: ["in", ["Liability", "Asset"]] }],
+			["default_advance_received_account", { root_type: "Liability", account_type: "Receivable" }],
+			["default_advance_paid_account", { root_type: "Asset", account_type: "Payable" }],
+		],
+		function (i, v) {
+			erpnext.company.set_custom_query(frm, v);
+		}
+	);
 
 	if (frm.doc.enable_perpetual_inventory) {
 		$.each([
