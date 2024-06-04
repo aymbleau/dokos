@@ -552,6 +552,7 @@ def check_if_advance_entry_modified(args):
 				& (
 					(journal_acc.reference_type.isnull())
 					| (journal_acc.reference_type.isin(["", "Sales Order", "Purchase Order"]))
+					| ((journal_acc.reference_type == "Sales Invoice") & (journal_acc.is_advance == "Yes"))
 				)
 				& (journal_entry.name == args.get("voucher_no"))
 				& (journal_acc.name == args.get("voucher_detail_no"))
