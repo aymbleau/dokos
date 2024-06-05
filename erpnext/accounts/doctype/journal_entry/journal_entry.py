@@ -198,7 +198,7 @@ class JournalEntry(AccountsController):
 		self.update_asset_value()
 		self.update_inter_company_jv()
 		self.update_invoice_discounting()
-		self.update_unreconciled_amount() # @dokos
+		self.update_unreconciled_amount()  # @dokos
 		self.update_booked_depreciation()
 
 	def on_update_after_submit(self):
@@ -247,6 +247,20 @@ class JournalEntry(AccountsController):
 			if d.is_advance:
 				if d.reference_type in advance_payment_doctypes:
 					advance_paid.setdefault(d.reference_type, []).append(d.reference_name)
+
+				# @dokos
+				if d.reference_name and d.reference_type == "Sales Invoice":  # @dokos
+					for so in frappe.get_all(
+						"Sales Invoice Item",
+						filters={
+							"parenttype": "Sales Invoice",
+							"parent": d.reference_name,
+							"sales_order": ("is", "set"),
+						},
+						pluck="sales_order",
+					):
+						frappe.get_doc("Sales Order", so, for_update=True).set_total_advance_paid()
+				# @dokos
 
 		for voucher_type, order_list in advance_paid.items():
 			for voucher_no in list(set(order_list)):
@@ -1067,6 +1081,17 @@ class JournalEntry(AccountsController):
 
 	def build_gl_map(self):
 		gl_map = []
+
+		company_currency = erpnext.get_company_currency(self.company)
+		if self.multi_currency:
+			for row in self.get("accounts"):
+				if row.account_currency != company_currency:
+					self.currency = row.account_currency
+					self.conversion_rate = row.exchange_rate
+					break
+		else:
+			self.currency = company_currency
+
 		for d in self.get("accounts"):
 			if d.debit or d.credit or (self.voucher_type == "Exchange Gain Or Loss"):
 				r = [d.user_remark, self.remark]
@@ -1099,6 +1124,7 @@ class JournalEntry(AccountsController):
 							"finance_book": self.finance_book,
 							"accounting_journal": d.accounting_journal,
 							"accounting_entry_number": self.flags.accounting_entry_number,
+							"is_advance": d.is_advance,
 						},
 						item=d,
 					)
