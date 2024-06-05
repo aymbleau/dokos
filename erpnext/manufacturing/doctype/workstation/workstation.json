@@ -9,6 +9,7 @@
  "engine": "InnoDB",
  "field_order": [
   "dashboard_tab",
+  "section_break_mqqv",
   "workstation_dashboard",
   "details_tab",
   "workstation_name",
@@ -246,13 +247,18 @@
    "fieldname": "workstation_dashboard",
    "fieldtype": "HTML",
    "label": "Workstation Dashboard"
+  },
+  {
+   "fieldname": "section_break_mqqv",
+   "fieldtype": "Section Break",
+   "hide_border": 1
   }
  ],
  "icon": "uil uil-wrench",
  "idx": 1,
  "image_field": "on_status_image",
  "links": [],
- "modified": "2023-11-30 12:43:35.808845",
+ "modified": "2024-06-01 14:48:47.341354",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Workstation",
