@@ -16,11 +16,10 @@
  "creation": "2020-05-05 16:37:08.238935",
  "docstatus": 0,
  "doctype": "Module Onboarding",
- "documentation_url": "https://doc.dokos.io/dokos/manufacturing/",
+ "documentation_url": "https://docs.erpnext.com/docs/user/manual/en/manufacturing",
  "idx": 0,
  "is_complete": 0,
- "language": "en",
- "modified": "2023-08-10 16:05:01.060295",
+ "modified": "2021-08-13 16:04:34.333812",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Manufacturing",
@@ -51,7 +50,7 @@
    "step": "Work Order"
   }
  ],
- "subtitle": "Products, raw materials, BOM, work order and more.",
- "success_message": "Manufacturing module is set up !",
- "title": "Setup the manufacturing module"
+ "subtitle": "Products, Raw Materials, BOM, Work Order, and more.",
+ "success_message": "Manufacturing module is all set up!",
+ "title": "Let's Set Up the Manufacturing Module."
 }
