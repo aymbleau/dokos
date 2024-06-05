@@ -59,6 +59,7 @@ erpnext.BOMComparisonTool = class BOMComparisonTool {
 			body: this.page.body
 		});
 		this.form.make();
+		this.form.wrapper[0].classList.add("frappe-card");
 	}
 
 	fetch_and_render() {
