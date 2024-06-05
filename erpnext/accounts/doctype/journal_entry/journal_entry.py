@@ -244,6 +244,20 @@ class JournalEntry(AccountsController):
 				if d.reference_type in frappe.get_hooks("advance_payment_doctypes"):
 					advance_paid.setdefault(d.reference_type, []).append(d.reference_name)
 
+				# @dokos
+				if d.reference_name and d.reference_type == "Sales Invoice":  # @dokos
+					for so in frappe.get_all(
+						"Sales Invoice Item",
+						filters={
+							"parenttype": "Sales Invoice",
+							"parent": d.reference_name,
+							"sales_order": ("is", "set"),
+						},
+						pluck="sales_order",
+					):
+						frappe.get_doc("Sales Order", so, for_update=True).set_total_advance_paid()
+				# @dokos
+
 		for voucher_type, order_list in advance_paid.items():
 			for voucher_no in list(set(order_list)):
 				frappe.get_doc(voucher_type, voucher_no).set_total_advance_paid()
@@ -1090,6 +1104,7 @@ class JournalEntry(AccountsController):
 							"finance_book": self.finance_book,
 							"accounting_journal": d.accounting_journal,
 							"accounting_entry_number": self.flags.accounting_entry_number,
+							"is_advance": d.is_advance,
 						},
 						item=d,
 					)
