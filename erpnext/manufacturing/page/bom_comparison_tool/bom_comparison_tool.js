@@ -148,8 +148,8 @@ erpnext.BOMComparisonTool = class BOMComparisonTool {
 				}).join('');
 			}).join('');
 
-			return `
-				<h4 class="margin-top">${__('Changes in {0}', [__(df.label)])}</h4>
+				return `
+				<h4 class="margin-top">${__("Changes in {0}", [__(df.label)])}</h4>
 				<table class="table table-bordered">
 					<tr>
 						<th width="25%">${__('Item Code')}</th>

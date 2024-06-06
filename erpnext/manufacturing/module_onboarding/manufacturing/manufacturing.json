@@ -16,7 +16,6 @@
  "creation": "2020-05-05 16:37:08.238935",
  "docstatus": 0,
  "doctype": "Module Onboarding",
- "documentation_url": "https://doc.dokos.io/dokos/manufacturing/",
  "idx": 0,
  "is_complete": 0,
  "language": "en",
@@ -51,7 +50,7 @@
    "step": "Work Order"
   }
  ],
- "subtitle": "Products, raw materials, BOM, work order and more.",
- "success_message": "Manufacturing module is set up !",
- "title": "Setup the manufacturing module"
+ "subtitle": "Products, Raw Materials, BOM, Work Order, and more.",
+ "success_message": "Manufacturing module is all set up!",
+ "title": "Let's Set Up the Manufacturing Module."
 }

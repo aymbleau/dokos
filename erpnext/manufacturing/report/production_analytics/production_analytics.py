@@ -115,7 +115,7 @@ def get_data(filters, columns):
 	for label in labels:
 		work = {}
 		work["Status"] = _(label)
-		for dummy, end_date in ranges:
+		for _dummy, end_date in ranges:
 			period = get_period(end_date, filters)
 			if periodic_data.get(label).get(period):
 				work[scrub(period)] = periodic_data.get(label).get(period)
