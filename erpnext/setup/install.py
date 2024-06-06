@@ -36,6 +36,7 @@ def after_install():
 	setup_address_and_contact_permissions()
 	hide_workspaces()
 	update_roles()
+	make_default_operations()
 	frappe.db.commit()
 
 
@@ -62,6 +63,14 @@ def check_frappe_version():
 	)
 
 	raise SystemExit(1)
+
+
+def make_default_operations():
+	for operation in ["Assembly"]:
+		if not frappe.db.exists("Operation", operation):
+			doc = frappe.get_doc({"doctype": "Operation", "name": operation})
+			doc.flags.ignore_mandatory = True
+			doc.insert(ignore_permissions=True)
 
 
 def set_single_defaults():
@@ -145,7 +154,6 @@ def create_default_success_action():
 
 
 def create_default_energy_point_rules():
-
 	for rule in get_default_energy_point_rules():
 		# check if any rule for ref. doctype exists
 		rule_exists = frappe.db.exists(
