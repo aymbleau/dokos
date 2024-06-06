@@ -485,13 +485,16 @@ class StatusUpdater(Document):
 		self._update_modified(args, update_modified)
 
 		if args.get("target_parent_field"):
+			if not args.get("target_dt_condition"):  # @dokos
+				args["target_dt_condition"] = ""
+
 			frappe.db.sql(
 				"""update `tab{target_parent_dt}`
 				set {target_parent_field} = round(
 					ifnull((select
 						ifnull(sum(case when abs({target_ref_field}) > abs({target_field}) then abs({target_field}) else abs({target_ref_field}) end), 0)
 						/ sum(abs({target_ref_field})) * 100
-					from `tab{target_dt}` where parent='{name}' and parenttype='{target_parent_dt}' having sum(abs({target_ref_field})) > 0), 0), 6)
+					from `tab{target_dt}` where parent='{name}' and parenttype='{target_parent_dt}' {target_dt_condition} having sum(abs({target_ref_field})) > 0), 0), 6)
 					{update_modified}
 				where name='{name}'""".format(**args)
 			)
