@@ -383,17 +383,23 @@ def get_provisional_profit_loss(
 
 		for period in period_list:
 			key = period if consolidated else period.key
-			effective_liability = 0.0
-			if liability:
-				effective_liability += flt(liability[0].get(key))
-			if equity:
-				effective_liability += flt(equity[0].get(key))
+			total_assets = flt(asset[0].get(key))
 
-			calculated_profit_loss = flt(asset[0].get(key)) - effective_liability
-			provisional_profit_loss[key] = calculated_profit_loss if period.type == "net" else 0.0
-			total_row[key] = (
-				effective_liability + calculated_profit_loss if period.type != "depreciation" else 0.0
-			)
+			if liability or equity:
+				effective_liability = 0.0
+				if liability:
+					effective_liability += flt(liability[0].get(key))
+				if equity:
+					effective_liability += flt(equity[0].get(key))
+
+				calculated_profit_loss = total_assets - effective_liability
+				provisional_profit_loss[key] = calculated_profit_loss if period.type == "net" else 0.0
+				total_row[key] = (
+					effective_liability + calculated_profit_loss if period.type != "depreciation" else 0.0
+				)
+			else:
+				provisional_profit_loss[key] = total_assets
+				total_row[key] = provisional_profit_loss[key]
 
 			if calculated_profit_loss:
 				has_value = True
