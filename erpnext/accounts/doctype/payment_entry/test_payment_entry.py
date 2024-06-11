@@ -1743,7 +1743,6 @@ class TestPaymentEntry(FrappeTestCase):
 			"Company",
 			company,
 			{
-				"book_advance_payments_in_separate_party_account": 1,
 				"default_advance_received_account": advance_account,
 			},
 		)
@@ -1770,7 +1769,6 @@ class TestPaymentEntry(FrappeTestCase):
 			"Company",
 			company,
 			{
-				"book_advance_payments_in_separate_party_account": 0,
 				"default_advance_received_account": None,
 			},
 		)
