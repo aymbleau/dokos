@@ -169,7 +169,7 @@ def get_open_events(ref_doctype, ref_docname):
 		.where(
 			(event_link.reference_doctype == ref_doctype)
 			& (event_link.reference_docname == ref_docname)
-			& (event.status.notin("Closed", "Cancelled", "Completed"))
+			& (event.status.notin(("Closed", "Cancelled", "Completed")))
 		)
 	)
 	data = query.run(as_dict=True)
