@@ -29,13 +29,7 @@ erpnext.LeadController = class LeadController extends frappe.ui.form.Controller 
 
 		if (!this.frm.is_new() && doc.__onload && !doc.__onload.is_customer) {
 			this.frm.add_custom_button(__("Customer"), this.make_customer, __("Create"));
-			this.frm.add_custom_button(
-				__("Opportunity"),
-				function () {
-					me.make_opportunity(me.frm);
-				},
-				__("Create")
-			);
+			this.frm.add_custom_button(__("Opportunity"), this.make_opportunity, __("Create"));
 			this.frm.add_custom_button(__("Quotation"), this.make_quotation, __("Create"));
 			if (!doc.__onload.linked_prospects.length) {
 				this.frm.add_custom_button(__("Prospect"), this.make_prospect, __("Create"));
@@ -100,6 +94,91 @@ erpnext.LeadController = class LeadController extends frappe.ui.form.Controller 
 		});
 	}
 
+	async make_opportunity() {
+		let existing_prospect = (
+			await frappe.db.get_value(
+				"Prospect Lead",
+				{
+					lead: this.frm.doc.name,
+				},
+				"name",
+				null,
+				"Prospect"
+			)
+		).message.name;
+
+		if (!existing_prospect) {
+			var fields = [
+				{
+					label: __("Create Prospect"),
+					fieldname: "create_prospect",
+					fieldtype: "Check",
+					default: frappe.boot.sysdefaults.allow_prospect_creation,
+				},
+				{
+					label: __("Prospect Name"),
+					fieldname: "prospect_name",
+					fieldtype: "Data",
+					default: this.frm.doc.company_name,
+					depends_on: "create_prospect",
+				},
+			];
+		}
+		let existing_contact = (
+			await frappe.db.get_value(
+				"Contact",
+				{
+					first_name: this.frm.doc.first_name || this.frm.doc.lead_name,
+					last_name: this.frm.doc.last_name,
+				},
+				"name"
+			)
+		).message.name;
+
+		if (!existing_contact) {
+			fields.push({
+				label: __("Create Contact"),
+				fieldname: "create_contact",
+				fieldtype: "Check",
+				default: "1",
+			});
+		}
+
+		if (fields) {
+			var d = new frappe.ui.Dialog({
+				title: __("Create Opportunity"),
+				fields: fields,
+				primary_action: function () {
+					var data = d.get_values();
+					frappe.call({
+						method: "create_prospect_and_contact",
+						doc: this.frm.doc,
+						args: {
+							data: data,
+						},
+						freeze: true,
+						callback: function (r) {
+							if (!r.exc) {
+								frappe.model.open_mapped_doc({
+									method: "erpnext.crm.doctype.lead.lead.make_opportunity",
+									frm: this.frm,
+								});
+							}
+							d.hide();
+						},
+					});
+				},
+				primary_action_label: __("Create"),
+			});
+			d.show();
+		} else {
+			frappe.model.open_mapped_doc({
+				method: "erpnext.crm.doctype.lead.lead.make_opportunity",
+				frm: this.frm,
+			});
+		}
+	}
+
 	make_prospect() {
 		const me = this;
 		frappe.model.with_doctype("Prospect", function () {
@@ -128,6 +207,8 @@ erpnext.LeadController = class LeadController extends frappe.ui.form.Controller 
 	}
 
 	show_notes() {
+		if (this.frm.doc.docstatus == 1) return;
+
 		const crm_notes = new erpnext.utils.CRMNotes({
 			frm: this.frm,
 			notes_wrapper: $(this.frm.fields_dict.notes_html.wrapper),
@@ -136,6 +217,8 @@ erpnext.LeadController = class LeadController extends frappe.ui.form.Controller 
 	}
 
 	show_activities() {
+		if (this.frm.doc.docstatus == 1) return;
+
 		const crm_activities = new erpnext.utils.CRMActivities({
 			frm: this.frm,
 			open_activities_wrapper: $(this.frm.fields_dict.open_activities_html.wrapper),
@@ -143,91 +226,6 @@ erpnext.LeadController = class LeadController extends frappe.ui.form.Controller 
 			form_wrapper: $(this.frm.wrapper),
 		});
 		crm_activities.refresh();
-	}
-
-	async make_opportunity(frm) {
-		let existing_prospect = (
-			await frappe.db.get_value(
-				"Prospect Lead",
-				{
-					lead: frm.doc.name,
-				},
-				"name",
-				null,
-				"Prospect"
-			)
-		).message.name;
-
-		if (!existing_prospect) {
-			var fields = [
-				{
-					label: __("Create Prospect"),
-					fieldname: "create_prospect",
-					fieldtype: "Check",
-					default: frappe.boot.sysdefaults.allow_prospect_creation,
-				},
-				{
-					label: __("Prospect Name"),
-					fieldname: "prospect_name",
-					fieldtype: "Data",
-					default: frm.doc.company_name,
-					depends_on: "create_prospect",
-				},
-			];
-		}
-		let existing_contact = (
-			await frappe.db.get_value(
-				"Contact",
-				{
-					first_name: frm.doc.first_name || frm.doc.lead_name,
-					last_name: frm.doc.last_name,
-				},
-				"name"
-			)
-		).message.name;
-
-		if (!existing_contact) {
-			fields.push({
-				label: __("Create Contact"),
-				fieldname: "create_contact",
-				fieldtype: "Check",
-				default: "1",
-			});
-		}
-
-		if (fields) {
-			var d = new frappe.ui.Dialog({
-				title: __("Create Opportunity"),
-				fields: fields,
-				primary_action: function () {
-					var data = d.get_values();
-					frappe.call({
-						method: "create_prospect_and_contact",
-						doc: frm.doc,
-						args: {
-							data: data,
-						},
-						freeze: true,
-						callback: function (r) {
-							if (!r.exc) {
-								frappe.model.open_mapped_doc({
-									method: "erpnext.crm.doctype.lead.lead.make_opportunity",
-									frm: frm,
-								});
-							}
-							d.hide();
-						},
-					});
-				},
-				primary_action_label: __("Create"),
-			});
-			d.show();
-		} else {
-			frappe.model.open_mapped_doc({
-				method: "erpnext.crm.doctype.lead.lead.make_opportunity",
-				frm: frm,
-			});
-		}
 	}
 };
 
