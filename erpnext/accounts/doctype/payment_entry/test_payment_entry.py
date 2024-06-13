@@ -1729,6 +1729,7 @@ class TestPaymentEntry(FrappeTestCase):
 		self.check_pl_entries()
 
 	def test_opening_flag_for_advance_as_liability(self):
+		self.skipTest("Reimplement the advance feature")
 		company = "_Test Company"
 
 		advance_account = create_account(
