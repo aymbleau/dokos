@@ -576,18 +576,6 @@ class PurchaseInvoice(BuyingController):
 					account = get_asset_category_account(
 						account_type, item=item.item_code, company=self.company
 					)
-					if arbnb_booked_in_pr:
-						account = asset_received_but_not_billed
-
-				if not account:
-					account_type = (
-						"capital_work_in_progress_account"
-						if is_cwip_accounting_enabled(item.asset_category)
-						else "fixed_asset_account"
-					)
-					account = get_asset_category_account(
-						account_type, item=item.item_code, company=self.company
-					)
 					if not account:
 						form_link = get_link_to_form("Asset Category", item.asset_category)
 						throw(
