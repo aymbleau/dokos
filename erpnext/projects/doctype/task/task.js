@@ -12,12 +12,6 @@ frappe.ui.form.on("Task", {
 					frm: frm,
 				}),
 		};
-
-		frm.fields_dict.project.get_query = function () {
-			return {
-				query: "erpnext.projects.doctype.task.task.get_project",
-			};
-		};
 	},
 	onload: function (frm) {
 		frm.set_query("task", "depends_on", function () {
@@ -40,6 +34,13 @@ frappe.ui.form.on("Task", {
 				filters: filters,
 			};
 		});
+
+		// @dokos
+		frm.fields_dict.project.get_query = function () {
+			return {
+				query: "erpnext.projects.doctype.task.task.get_project",
+			};
+		};
 	},
 
 	is_group: function (frm) {
