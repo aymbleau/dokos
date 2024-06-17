@@ -106,6 +106,8 @@
   "purchase_receipt",
   "pr_detail",
   "sales_invoice_item",
+  "material_request",
+  "material_request_item",
   "item_weight_details",
   "weight_per_unit",
   "total_weight",
@@ -942,23 +944,45 @@
    "fieldtype": "Column Break"
   },
   {
-   "default": "0",
-   "fieldname": "is_down_payment_item",
-   "fieldtype": "Check",
-   "label": "Is Down Payment Item",
-   "read_only": 1
+   "fieldname": "material_request",
+   "fieldtype": "Link",
+   "label": "Material Request",
+   "no_copy": 1,
+   "options": "Material Request",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
   },
   {
-   "depends_on": "eval:doc.is_down_payment_item",
-   "fieldname": "down_payment_rate",
-   "fieldtype": "Percent",
-   "label": "Down Payment Rate"
-  }
+   "fieldname": "material_request_item",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Material Request Item",
+   "no_copy": 1,
+   "oldfieldname": "pr_detail",
+   "oldfieldtype": "Data",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+    "default": "0",
+    "fieldname": "is_down_payment_item",
+    "fieldtype": "Check",
+    "label": "Is Down Payment Item",
+    "read_only": 1
+   },
+   {
+    "depends_on": "eval:doc.is_down_payment_item",
+    "fieldname": "down_payment_rate",
+    "fieldtype": "Percent",
+    "label": "Down Payment Rate"
+   }
  ],
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-03-27 13:10:24.204495",
+ "modified": "2024-06-14 11:57:07.171700",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice Item",
