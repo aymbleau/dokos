@@ -5,7 +5,6 @@
 import difflib
 
 import frappe
-import numpy as np
 from frappe import _
 from frappe.utils import add_days, flt, getdate
 from frappe.utils.dateutils import parse_date
@@ -487,30 +486,25 @@ def get_statement_chart(account, start_date, end_date):
 	)
 
 	dates = [add_days(getdate(start_date), -1)]
-	daily_balance = [balance_before.get("balance")]
-	unallocated_amount = [
-		previous_unallocation[0]["unallocated_amount"] if previous_unallocation else 0
-	]
+	unallocated_amount = [previous_unallocation[0]["unallocated_amount"] if previous_unallocation else 0]
+
+	current_balance = balance_before.get("balance")
+	daily_balance = [current_balance]
 
 	for transaction in transactions:
 		dates.append(transaction.date)
-		daily_balance.append(transaction.amount)
+		current_balance = current_balance + transaction.amount
+		daily_balance.append(flt(current_balance, 2))
 		unallocated_amount.append(transaction.unallocated_amount)
-
-	bank_balance = np.round(np.cumsum(daily_balance), decimals=2)
-	mean_value = np.mean(bank_balance)
 
 	data = {
 		"title": _("Bank Balance") + " (" + symbol + ")",
 		"data": {
 			"datasets": [
-				{"name": _("Bank Balance"), "values": bank_balance},
+				{"name": _("Bank Balance"), "values": daily_balance},
 				{"name": _("Unallocated Amount"), "chartType": "bar", "values": unallocated_amount},
 			],
 			"labels": dates,
-			"yMarkers": [
-				{"label": _("Average balance"), "value": mean_value, "options": {"labelPos": "left"}}
-			],
 		},
 		"type": "line",
 		"colors": ["blue", "green"],

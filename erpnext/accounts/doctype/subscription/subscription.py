@@ -4,7 +4,6 @@
 import copy
 
 import frappe
-import numpy as np
 from frappe import _
 from frappe.model import default_fields, no_value_fields
 from frappe.model.document import Document
