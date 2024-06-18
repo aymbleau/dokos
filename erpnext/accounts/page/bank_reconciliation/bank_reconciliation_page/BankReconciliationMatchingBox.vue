@@ -91,6 +91,10 @@ const columns = [
 		title: __("Amount"),
 		field: "amount",
 		width: "20%",
+		headerFilter: "input",
+		headerSort: false,
+		headerFilterPlaceholder: __("Amount"),
+		titleFormatter: () => "",
 		formatter: function (cell, formatterParams, onRendered) {
 			const cellValue = cell.getValue();
 			const row = cell.getRow();
@@ -195,6 +199,33 @@ onMounted(() => {
 			return !props.transactions.length
 				? __("Select a bank transaction to find matching transactions")
 				: __("No matching document found for your selection");
+		},
+		pagination: true,
+		paginationSize: 20,
+		paginationSizeSelector: [20, 50, 100, true],
+		locale: true,
+		langs: {
+			default: {
+				pagination: {
+					page_size: __("Page Size"),
+					page_title: __("Show Page"),
+					first: __("First"),
+					first_title: __("First Page"),
+					last: __("Last"),
+					last_title: __("Last Page"),
+					prev: __("Prev"),
+					prev_title: __("Prev Page"),
+					next: __("Next"),
+					next_title: __("Next Page"),
+					all: __("All"),
+					counter: {
+						showing: __("Showing"),
+						of: __("of"),
+						rows: __("rows"),
+						pages: __("pages"),
+					},
+				},
+			},
 		},
 	});
 
