@@ -158,7 +158,9 @@ class TestSubscription(FrappeTestCase):
 
 			if getdate(frappe.flags.current_date) < add_months(expected_start, 1):
 				self.assertEqual(subscription.current_invoice_start, expected_start)
-				self.assertEqual(subscription.current_invoice_end, add_days(add_months(expected_start, 1), -1))
+				self.assertEqual(
+					subscription.current_invoice_end, add_days(add_months(expected_start, 1), -1)
+				)
 			elif getdate(frappe.flags.current_date) < add_months(expected_start, 2):
 				self.assertEqual(subscription.current_invoice_start.day, invoicing_day + 1)
 			self.assertEqual(subscription.status, "Payable")
@@ -240,9 +242,7 @@ class TestSubscription(FrappeTestCase):
 			sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
 			self.assertEqual(len(sales_orders), 1)
 
-			payment_requests = frappe.get_all(
-				"Payment Request", filters={"subscription": subscription.name}
-			)
+			payment_requests = frappe.get_all("Payment Request", filters={"subscription": subscription.name})
 			self.assertEqual(len(payment_requests), 1)
 
 		def check_si_creation(number=0):
@@ -452,6 +452,55 @@ def create_subscription(*args, **kwargs):
 		},
 	)
 
-	subscription.insert()
+
+def create_parties():
+	if not frappe.db.exists("Supplier", "_Test Supplier"):
+		supplier = frappe.new_doc("Supplier")
+		supplier.supplier_name = "_Test Supplier"
+		supplier.supplier_group = "All Supplier Groups"
+		supplier.insert()
+
+	if not frappe.db.exists("Customer", "_Test Subscription Customer"):
+		customer = frappe.new_doc("Customer")
+		customer.customer_name = "_Test Subscription Customer"
+		customer.default_currency = "USD"
+		customer.append("accounts", {"company": "_Test Company", "account": "_Test Receivable USD - _TC"})
+		customer.insert()
+
+
+def reset_settings():
+	settings = frappe.get_single("Subscription Settings")
+	settings.grace_period = 0
+	settings.cancel_after_grace = 0
+	settings.save()
+
+
+def create_subscription(**kwargs):
+	subscription = frappe.new_doc("Subscription")
+	subscription.party_type = (kwargs.get("party_type") or "Customer",)
+	subscription.company = kwargs.get("company") or "_Test Company"
+	subscription.party = kwargs.get("party") or "_Test Customer"
+	subscription.trial_period_start = kwargs.get("trial_period_start")
+	subscription.trial_period_end = kwargs.get("trial_period_end")
+	subscription.start_date = kwargs.get("start_date")
+	subscription.generate_invoice_at = kwargs.get("generate_invoice_at")
+	subscription.additional_discount_percentage = kwargs.get("additional_discount_percentage")
+	subscription.additional_discount_amount = kwargs.get("additional_discount_amount")
+	subscription.follow_calendar_months = kwargs.get("follow_calendar_months")
+	subscription.generate_new_invoices_past_due_date = kwargs.get("generate_new_invoices_past_due_date")
+	subscription.submit_invoice = kwargs.get("submit_invoice")
+	subscription.days_until_due = kwargs.get("days_until_due")
+	subscription.number_of_days = kwargs.get("number_of_days")
+
+	if not kwargs.get("plans"):
+		subscription.append("plans", {"plan": "_Test Plan Name", "qty": 1})
+	else:
+		for plan in kwargs.get("plans"):
+			subscription.append("plans", plan)
+
+	if kwargs.get("do_not_save"):
+		return subscription
+
+	subscription.save()
 
 	return subscription
