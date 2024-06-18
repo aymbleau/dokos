@@ -137,9 +137,13 @@ class Subscription(Document):
 		if self.apply_additional_discount:
 			total = self.total if self.apply_additional_discount == "Net Total" else self.grand_total
 			if self.additional_discount_percentage:
-				self.additional_discount_amount = flt(total) * flt(self.additional_discount_percentage) / 100.0
+				self.additional_discount_amount = (
+					flt(total) * flt(self.additional_discount_percentage) / 100.0
+				)
 			elif self.additional_discount_amount:
-				self.additional_discount_percentage = flt(self.additional_discount_amount) / flt(total) * 100.0
+				self.additional_discount_percentage = (
+					flt(self.additional_discount_amount) / flt(total) * 100.0
+				)
 
 	def process(self):
 		SubscriptionPeriod(self).validate()
@@ -159,7 +163,9 @@ class Subscription(Document):
 				SubscriptionStateManager(self).set_status()
 
 				if (
-					sales_order and flt(sales_order.per_billed) < 100.0 and self.generate_invoice_before_payment
+					sales_order
+					and flt(sales_order.per_billed) < 100.0
+					and self.generate_invoice_before_payment
 				):
 					self.generate_invoice(sales_order)
 					SubscriptionStateManager(self).set_status()
@@ -384,6 +390,8 @@ def get_subscription_plan(plan):
 
 @frappe.whitelist()
 def get_chart_data(title, doctype, docname):
+	from statistics import fmean
+
 	invoices = frappe.get_all(
 		"Sales Invoice",
 		filters={"subscription": docname, "docstatus": 1},
@@ -396,8 +404,7 @@ def get_chart_data(title, doctype, docname):
 		return {}
 
 	symbol = (
-		frappe.db.get_value("Currency", invoices[0].currency, "symbol", cache=True)
-		or invoices[0].currency
+		frappe.db.get_value("Currency", invoices[0].currency, "symbol", cache=True) or invoices[0].currency
 	)
 
 	dates = []
@@ -408,7 +415,7 @@ def get_chart_data(title, doctype, docname):
 		total.insert(0, invoice.grand_total)
 		outstanding.insert(0, invoice.outstanding_amount)
 
-	mean_value = np.mean(np.array([x.grand_total for x in invoices]))
+	mean_value = fmean([x.grand_total for x in invoices])
 
 	data = {
 		"title": title + " (" + symbol + ")",
@@ -433,9 +440,7 @@ def get_chart_data(title, doctype, docname):
 def subscription_headline(name):
 	subscription = frappe.get_doc("Subscription", name)
 
-	if subscription.cancellation_date and getdate(subscription.cancellation_date) > getdate(
-		nowdate()
-	):
+	if subscription.cancellation_date and getdate(subscription.cancellation_date) > getdate(nowdate()):
 		return _("This subscription will be cancelled on {0}").format(
 			global_date_format(subscription.cancellation_date)
 		)
