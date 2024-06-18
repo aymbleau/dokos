@@ -85,7 +85,9 @@ class BankTransaction(StatusUpdater):
 						_(
 							"Transaction currency: {0} cannot be different from Bank Account({1}) currency: {2}"
 						).format(
-							frappe.bold(self.currency), frappe.bold(self.bank_account), frappe.bold(account_currency)
+							frappe.bold(self.currency),
+							frappe.bold(self.bank_account),
+							frappe.bold(account_currency),
 						)
 					)
 
@@ -264,7 +266,7 @@ class BankTransaction(StatusUpdater):
 		if not clear:
 			self.set_payment_entries_clearance_date(True)
 
-		frappe.get_doc(payment.payment_document, payment.payment_entry).set_status(update=True)
+		frappe.get_doc(payment.payment_document, payment.payment_entry).set_status()
 
 	def set_allocation_in_bank_transaction(self):
 		allocated_amount = sum(
@@ -286,9 +288,7 @@ class BankTransaction(StatusUpdater):
 		for payment_entry in self.payment_entries:
 			unreconciled_amount = get_unreconciled_amount(payment_entry)
 
-			if (
-				unreconciled_amount and payment_entry.allocated_amount and hasattr(payment_entry, "__unsaved")
-			):
+			if unreconciled_amount and payment_entry.allocated_amount and hasattr(payment_entry, "__unsaved"):
 				if flt(payment_entry.allocated_amount) > flt(unreconciled_amount):
 					frappe.throw(
 						_(
