@@ -8,21 +8,22 @@ msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
 "POT-Creation-Date: 2024-05-19 09:35+0000\n"
-"PO-Revision-Date: 2024-06-17 18:03+0009\n"
+"PO-Revision-Date: 2024-06-18 20:42+0200\n"
 "Last-Translator: hello@dokos.io\n"
-"Language: fr\n"
 "Language-Team: hello@dokos.io\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Generated-By: Babel 2.13.1\n"
+"X-Generator: Poedit 3.0.1\n"
 
 #. Label of a Column Break field in DocType 'Email Digest'
 #: setup/doctype/email_digest/email_digest.json
 msgctxt "Email Digest"
 msgid "  "
-msgstr ""
+msgstr "  "
 
 msgid " - Net"
 msgstr "- Net"
@@ -109927,4 +109928,3 @@ msgstr "🗃️ Données des projets"
 
 msgid "🗃️ Reports &amp; Masters"
 msgstr "🗃️ Rapports &amp; Données de base"
-

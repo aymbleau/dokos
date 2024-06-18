@@ -18,3 +18,7 @@ __pycache__
 node_modules/
 erpnext/public/node_modules
 .backportrc.json
+
+# Translations
+*.mo
+*.pot
