@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
 "POT-Creation-Date: 2024-05-19 09:35+0000\n"
-"PO-Revision-Date: 2024-06-18 20:42+0200\n"
+"PO-Revision-Date: 2024-06-18 21:33+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
 "Language: fr\n"
@@ -2300,14 +2300,12 @@ msgstr "Formula de critère d'acceptance"
 
 #. Label of a Data field in DocType 'Item Quality Inspection Parameter'
 #: stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json
-#, fuzzy
 msgctxt "Item Quality Inspection Parameter"
 msgid "Acceptance Criteria Value"
 msgstr "Valeur du critère d'acceptance"
 
 #. Label of a Data field in DocType 'Quality Inspection Reading'
 #: stock/doctype/quality_inspection_reading/quality_inspection_reading.json
-#, fuzzy
 msgctxt "Quality Inspection Reading"
 msgid "Acceptance Criteria Value"
 msgstr "Valeur du critère d'acceptance"
@@ -2342,14 +2340,12 @@ msgstr "Quantité acceptée d'après l'unité de mesure du stock"
 
 #. Label of a Float field in DocType 'Purchase Invoice Item'
 #: accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
-#, fuzzy
 msgctxt "Purchase Invoice Item"
 msgid "Accepted Qty in Stock UOM"
 msgstr "Unité de mesure de quantité acceptée en stock"
 
 #. Label of a Float field in DocType 'Purchase Receipt Item'
 #: stock/doctype/purchase_receipt_item/purchase_receipt_item.json
-#, fuzzy
 msgctxt "Purchase Receipt Item"
 msgid "Accepted Qty in Stock UOM"
 msgstr "Unité de mesure de quantité acceptée en stock"
@@ -7838,10 +7834,9 @@ msgstr "Autoriser la réinitialisation de l'accord de niveau de service depuis l
 
 #. Label of a Check field in DocType 'Item'
 #: stock/doctype/item/item.json
-#, fuzzy
 msgctxt "Item"
 msgid "Allow Sales"
-msgstr "Ventes annuelles"
+msgstr "Autoriser les ventes"
 
 #. Label of a Check field in DocType 'Customer'
 #: selling/doctype/customer/customer.json
@@ -10185,10 +10180,9 @@ msgstr "Le Rôle Approbateur ne peut pas être identique au rôle dont la règle
 
 #. Label of a Link field in DocType 'Authorization Rule'
 #: setup/doctype/authorization_rule/authorization_rule.json
-#, fuzzy
 msgctxt "Authorization Rule"
 msgid "Approving User  (above authorized value)"
-msgstr "Utilisateur Approbateur (valeurs autorisées ci-dessus)"
+msgstr "Approbateur (valeurs autorisées ci-dessus)"
 
 #: setup/doctype/authorization_rule/authorization_rule.py:77
 msgid "Approving User cannot be same as user the rule is Applicable To"
@@ -10262,7 +10256,6 @@ msgstr "Région"
 
 #. Label of a Link field in DocType 'Location'
 #: assets/doctype/location/location.json
-#, fuzzy
 msgctxt "Location"
 msgid "Area UOM"
 msgstr "Unité de mesure de la surface"
@@ -10969,7 +10962,6 @@ msgstr "Valeur de l'actif"
 
 #. Label of a Currency field in DocType 'Asset Capitalization Asset Item'
 #: assets/doctype/asset_capitalization_asset_item/asset_capitalization_asset_item.json
-#, fuzzy
 msgctxt "Asset Capitalization Asset Item"
 msgid "Asset Value"
 msgstr "Valeur de l'actif"
@@ -11442,17 +11434,15 @@ msgstr "Nom de l'Attribut"
 
 #. Label of a Data field in DocType 'Item Attribute Value'
 #: stock/doctype/item_attribute_value/item_attribute_value.json
-#, fuzzy
 msgctxt "Item Attribute Value"
 msgid "Attribute Value"
-msgstr "Valeur de l'Attribut"
+msgstr "Valeur de l'attribut"
 
 #. Label of a Data field in DocType 'Item Variant Attribute'
 #: stock/doctype/item_variant_attribute/item_variant_attribute.json
-#, fuzzy
 msgctxt "Item Variant Attribute"
 msgid "Attribute Value"
-msgstr "Valeur de l'Attribut"
+msgstr "Valeur de l'attribut"
 
 #: stock/doctype/item/item.py:917
 msgid "Attribute table is mandatory"
@@ -11526,7 +11516,6 @@ msgstr "Paramètres d'autorisation"
 
 #. Label of a Data field in DocType 'QuickBooks Migrator'
 #: erpnext_integrations/doctype/quickbooks_migrator/quickbooks_migrator.json
-#, fuzzy
 msgctxt "QuickBooks Migrator"
 msgid "Authorization URL"
 msgstr "URL d'autorisation"
@@ -11540,10 +11529,9 @@ msgstr "Signataire Autorisé"
 
 #. Label of a Float field in DocType 'Authorization Rule'
 #: setup/doctype/authorization_rule/authorization_rule.json
-#, fuzzy
 msgctxt "Authorization Rule"
 msgid "Authorized Value"
-msgstr "Valeur Autorisée"
+msgstr "Valeur autorisée"
 
 #. Label of a Check field in DocType 'Item'
 #: stock/doctype/item/item.json
@@ -12197,7 +12185,6 @@ msgstr "Moy Quotidienne Sortante"
 
 #. Label of a Float field in DocType 'Serial and Batch Bundle'
 #: stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
-#, fuzzy
 msgctxt "Serial and Batch Bundle"
 msgid "Avg Rate"
 msgstr "Valorisation moyenne"
@@ -13688,7 +13675,6 @@ msgstr "Montant total des coûts"
 
 #. Label of a Data field in DocType 'Support Search Source'
 #: support/doctype/support_search_source/support_search_source.json
-#, fuzzy
 msgctxt "Support Search Source"
 msgid "Base URL"
 msgstr "URL de base"
@@ -14122,7 +14108,6 @@ msgstr "Taille du lot"
 
 #. Label of a Link field in DocType 'Batch'
 #: stock/doctype/batch/batch.json
-#, fuzzy
 msgctxt "Batch"
 msgid "Batch UOM"
 msgstr "Unité de mesure du lot"
@@ -14489,7 +14474,6 @@ msgstr "Montant à facturer"
 
 #. Label of a Data field in DocType 'Tax Rule'
 #: accounts/doctype/tax_rule/tax_rule.json
-#, fuzzy
 msgctxt "Tax Rule"
 msgid "Billing City"
 msgstr "Ville de facturation"
@@ -17853,7 +17837,6 @@ msgstr "Vérifiez la Qté projetée du stock"
 
 #. Label of a Check field in DocType 'Accounts Settings'
 #: accounts/doctype/accounts_settings/accounts_settings.json
-#, fuzzy
 msgctxt "Accounts Settings"
 msgid "Check Supplier Invoice Number Uniqueness"
 msgstr "Vérifiez l'unicité du numéro de facture du fournisseur"
@@ -17871,14 +17854,12 @@ msgstr "Vérifier l'aide à la configuration du routage"
 
 #. Description of the 'Maintenance Required' (Check) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json
-#, fuzzy
 msgctxt "Asset"
 msgid "Check if Asset requires Preventive Maintenance or Calibration"
 msgstr "Vérifier si l'actif nécessite une maintenance préventive ou un étalonnage"
 
 #. Description of the 'Is Container' (Check) field in DocType 'Location'
 #: assets/doctype/location/location.json
-#, fuzzy
 msgctxt "Location"
 msgid "Check if it is a hydroponic unit"
 msgstr "Vérifiez s'il s'agit d'une unité hydroponique"
@@ -17886,7 +17867,6 @@ msgstr "Vérifiez s'il s'agit d'une unité hydroponique"
 #. Description of the 'Skip Material Transfer to WIP Warehouse' (Check) field
 #. in DocType 'Work Order'
 #: manufacturing/doctype/work_order/work_order.json
-#, fuzzy
 msgctxt "Work Order"
 msgid "Check if material transfer entry is not required"
 msgstr "Vérifiez si une un transfert de matériel n'est pas requis"
@@ -18109,21 +18089,18 @@ msgstr "Ville"
 
 #. Label of a Data field in DocType 'Lead'
 #: crm/doctype/lead/lead.json
-#, fuzzy
 msgctxt "Lead"
 msgid "City"
 msgstr "Ville"
 
 #. Label of a Data field in DocType 'Opportunity'
 #: crm/doctype/opportunity/opportunity.json
-#, fuzzy
 msgctxt "Opportunity"
 msgid "City"
 msgstr "Ville"
 
 #. Label of a Data field in DocType 'Warehouse'
 #: stock/doctype/warehouse/warehouse.json
-#, fuzzy
 msgctxt "Warehouse"
 msgid "City"
 msgstr "Ville"
@@ -21352,7 +21329,6 @@ msgstr "Des articles immobilisables consommés sont obligatoirs pour la décapit
 
 #. Label of a Currency field in DocType 'Asset Capitalization'
 #: assets/doctype/asset_capitalization/asset_capitalization.json
-#, fuzzy
 msgctxt "Asset Capitalization"
 msgid "Consumed Asset Total Value"
 msgstr "Valeur totale des actifs consommés"
@@ -21433,7 +21409,6 @@ msgstr "Des articles stockables ou immobilisables consommés sont obligatoires p
 
 #. Label of a Currency field in DocType 'Asset Capitalization'
 #: assets/doctype/asset_capitalization/asset_capitalization.json
-#, fuzzy
 msgctxt "Asset Capitalization"
 msgid "Consumed Stock Total Value"
 msgstr "Valeur totale du stock consommé"
@@ -25160,14 +25135,12 @@ msgstr "Actif courant"
 
 #. Label of a Currency field in DocType 'Asset Capitalization Asset Item'
 #: assets/doctype/asset_capitalization_asset_item/asset_capitalization_asset_item.json
-#, fuzzy
 msgctxt "Asset Capitalization Asset Item"
 msgid "Current Asset Value"
 msgstr "Valeur actuelle de l'actif"
 
 #. Label of a Currency field in DocType 'Asset Value Adjustment'
 #: assets/doctype/asset_value_adjustment/asset_value_adjustment.json
-#, fuzzy
 msgctxt "Asset Value Adjustment"
 msgid "Current Asset Value"
 msgstr "Valeur actuelle de l'actif"
@@ -25962,7 +25935,6 @@ msgstr "Base de donnée clients"
 
 #. Label of a Section Break field in DocType 'Selling Settings'
 #: selling/doctype/selling_settings/selling_settings.json
-#, fuzzy
 msgctxt "Selling Settings"
 msgid "Customer Defaults"
 msgstr "Valeurs par défaut des clients"
@@ -26462,7 +26434,6 @@ msgstr "ID de point de vente du client"
 
 #. Label of a Table field in DocType 'Customer'
 #: selling/doctype/customer/customer.json
-#, fuzzy
 msgctxt "Customer"
 msgid "Customer Portal Users"
 msgstr "Utilisateurs du portail client"
@@ -28078,7 +28049,6 @@ msgstr "Compte d'escompte par défaut"
 
 #. Label of a Link field in DocType 'Global Defaults'
 #: setup/doctype/global_defaults/global_defaults.json
-#, fuzzy
 msgctxt "Global Defaults"
 msgid "Default Distance Unit"
 msgstr "Unité de distance par défaut"
@@ -28348,10 +28318,9 @@ msgstr "Compte provisoire par défaut"
 
 #. Label of a Link field in DocType 'Item'
 #: stock/doctype/item/item.json
-#, fuzzy
 msgctxt "Item"
 msgid "Default Purchase Unit of Measure"
-msgstr "Unité de Mesure par défaut à l'achat"
+msgstr "Unité de mesure par défaut à l'achat"
 
 #. Label of a Data field in DocType 'CRM Settings'
 #: crm/doctype/crm_settings/crm_settings.json
@@ -28379,10 +28348,9 @@ msgstr "Compte d'arrondi par défaut"
 
 #. Label of a Link field in DocType 'Item'
 #: stock/doctype/item/item.json
-#, fuzzy
 msgctxt "Item"
 msgid "Default Sales Unit of Measure"
-msgstr "Unité de Mesure par défaut à la Vente"
+msgstr "Unité de mesure par défaut à la Vente"
 
 #. Label of a Link field in DocType 'Manufacturing Settings'
 #: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
@@ -28442,10 +28410,9 @@ msgstr "Entrepôt source par défaut"
 
 #. Label of a Link field in DocType 'Stock Settings'
 #: stock/doctype/stock_settings/stock_settings.json
-#, fuzzy
 msgctxt "Stock Settings"
 msgid "Default Stock UOM"
-msgstr "Unité de mesure par défaut des articles"
+msgstr "Unité de mesure par défaut du stock"
 
 #. Label of a Link field in DocType 'Item Default'
 #: stock/doctype/item_default/item_default.json
@@ -28483,14 +28450,12 @@ msgstr "Région par défaut"
 
 #. Label of a Link field in DocType 'Tally Migration'
 #: erpnext_integrations/doctype/tally_migration/tally_migration.json
-#, fuzzy
 msgctxt "Tally Migration"
 msgid "Default UOM"
 msgstr "Unité de mesure par défaut"
 
 #. Label of a Link field in DocType 'Item'
 #: stock/doctype/item/item.json
-#, fuzzy
 msgctxt "Item"
 msgid "Default Unit of Measure"
 msgstr "Unité de mesure par défaut"
@@ -28516,7 +28481,6 @@ msgstr "Méthode de Valorisation par Défaut"
 
 #. Label of a Data field in DocType 'POS Field'
 #: accounts/doctype/pos_field/pos_field.json
-#, fuzzy
 msgctxt "POS Field"
 msgid "Default Value"
 msgstr "Valeur par défaut"
@@ -28721,35 +28685,30 @@ msgstr "Par défaut: 10 mins"
 
 #. Label of a Section Break field in DocType 'Brand'
 #: setup/doctype/brand/brand.json
-#, fuzzy
 msgctxt "Brand"
 msgid "Defaults"
 msgstr "Valeurs par défaut"
 
 #. Label of a Section Break field in DocType 'Customer'
 #: selling/doctype/customer/customer.json
-#, fuzzy
 msgctxt "Customer"
 msgid "Defaults"
 msgstr "Valeurs par défaut"
 
 #. Label of a Section Break field in DocType 'Item Group'
 #: setup/doctype/item_group/item_group.json
-#, fuzzy
 msgctxt "Item Group"
 msgid "Defaults"
 msgstr "Valeurs par défaut"
 
 #. Label of a Tab Break field in DocType 'Stock Settings'
 #: stock/doctype/stock_settings/stock_settings.json
-#, fuzzy
 msgctxt "Stock Settings"
 msgid "Defaults"
 msgstr "Valeurs par défaut"
 
 #. Label of a Section Break field in DocType 'Supplier'
 #: buying/doctype/supplier/supplier.json
-#, fuzzy
 msgctxt "Supplier"
 msgid "Defaults"
 msgstr "Valeurs par défaut"
@@ -28769,7 +28728,6 @@ msgstr "Comptabilité différée"
 
 #. Label of a Section Break field in DocType 'Item Default'
 #: stock/doctype/item_default/item_default.json
-#, fuzzy
 msgctxt "Item Default"
 msgid "Deferred Accounting Defaults"
 msgstr "Valeurs par défaut pour la comptabilité différée"
@@ -29883,10 +29841,9 @@ msgstr "Calendrier d'Amortissement"
 
 #. Label of a HTML field in DocType 'Asset'
 #: assets/doctype/asset/asset.json
-#, fuzzy
 msgctxt "Asset"
 msgid "Depreciation Schedule View"
-msgstr "Vue planification de l'amortissement"
+msgstr "Vue de calendrier d'amortissement"
 
 msgid "Depreciation Schedules"
 msgstr "Calendriers d'Amortissement"
@@ -31607,28 +31564,24 @@ msgstr "Type de remise"
 
 #. Label of a Int field in DocType 'Payment Term'
 #: accounts/doctype/payment_term/payment_term.json
-#, fuzzy
 msgctxt "Payment Term"
 msgid "Discount Validity"
 msgstr "Validité de la remise"
 
 #. Label of a Int field in DocType 'Payment Terms Template Detail'
 #: accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json
-#, fuzzy
 msgctxt "Payment Terms Template Detail"
 msgid "Discount Validity"
 msgstr "Validité de la remise"
 
 #. Label of a Select field in DocType 'Payment Term'
 #: accounts/doctype/payment_term/payment_term.json
-#, fuzzy
 msgctxt "Payment Term"
 msgid "Discount Validity Based On"
 msgstr "Validité de la remise basée sur"
 
 #. Label of a Select field in DocType 'Payment Terms Template Detail'
 #: accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json
-#, fuzzy
 msgctxt "Payment Terms Template Detail"
 msgid "Discount Validity Based On"
 msgstr "Validité de la remise basée sur"
@@ -32115,9 +32068,8 @@ msgid "Do you want to cancel this booking ?"
 msgstr "Voulez-vous annuler cette réservation ?"
 
 #: public/js/controllers/transaction.js:982
-#, fuzzy
 msgid "Do you want to clear the selected {0}?"
-msgstr "Voulez-vous vraiment mettre cet actif au rebut ?"
+msgstr "Voulez-vous effacer les {0} sélectionnés ?"
 
 msgid "Do you want to delete this payment method ?"
 msgstr "Voulez-vous supprimer cette méthode de paiement ?"
@@ -35924,17 +35876,15 @@ msgstr "Temps requis prévisionnel (Minutes)"
 
 #. Label of a Currency field in DocType 'Asset Depreciation Schedule'
 #: assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.json
-#, fuzzy
 msgctxt "Asset Depreciation Schedule"
 msgid "Expected Value After Useful Life"
-msgstr "Valeur Attendue Après Utilisation Complète"
+msgstr "Valeur attendue après utilisation complète"
 
 #. Label of a Currency field in DocType 'Asset Finance Book'
 #: assets/doctype/asset_finance_book/asset_finance_book.json
-#, fuzzy
 msgctxt "Asset Finance Book"
 msgid "Expected Value After Useful Life"
-msgstr "Valeur Attendue Après Utilisation Complète"
+msgstr "Valeur attendue après utilisation complète"
 
 #: accounts/report/account_balance/account_balance.js:28
 #: accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.js:89
@@ -36736,15 +36686,13 @@ msgstr "Antécédents Familiaux"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
-#, fuzzy
 msgid "Faraday"
-msgstr "Vendredi"
+msgstr "Faraday"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
-#, fuzzy
 msgid "Fathom"
-msgstr "Unité de mesure du lot"
+msgstr "Fathom"
 
 #. Label of a Data field in DocType 'Company'
 #: setup/doctype/company/company.json
@@ -37030,10 +36978,9 @@ msgstr "Le filtre basé sur le Centre de coûts est uniquement applicable si \"C
 
 #. Label of a Check field in DocType 'Bank Reconciliation Tool'
 #: accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json
-#, fuzzy
 msgctxt "Bank Reconciliation Tool"
 msgid "Filter by Reference Date"
-msgstr "Veuillez entrer la date de Référence"
+msgstr "Filtrer par date de référence"
 
 #: selling/page/point_of_sale/pos_past_order_list.js:63
 msgid "Filter by invoice status"
@@ -37435,7 +37382,6 @@ msgstr "Quantité de produits finis"
 
 #. Label of a Link field in DocType 'Subcontracting BOM'
 #: subcontracting/doctype/subcontracting_bom/subcontracting_bom.json
-#, fuzzy
 msgctxt "Subcontracting BOM"
 msgid "Finished Good UOM"
 msgstr "Unité de mesure du produit fini"
@@ -37727,10 +37673,9 @@ msgstr "Compte d'actif immobilisé"
 
 #. Label of a Section Break field in DocType 'Company'
 #: setup/doctype/company/company.json
-#, fuzzy
 msgctxt "Company"
 msgid "Fixed Asset Defaults"
-msgstr "Valeurs par défaut des actifs fixes"
+msgstr "Valeurs par défaut des actifs immobilisés"
 
 msgid "Fixed Asset Depreciation Settings"
 msgstr "Paramètres d'Amortissement des Immobilisations"
@@ -38177,7 +38122,6 @@ msgstr "Messages du forum"
 
 #. Label of a Data field in DocType 'Support Settings'
 #: support/doctype/support_settings/support_settings.json
-#, fuzzy
 msgctxt "Support Settings"
 msgid "Forum URL"
 msgstr "URL du forum"
@@ -38316,7 +38260,6 @@ msgstr "Articles populaires"
 #. Option for the 'Day Of Week' (Select) field in DocType 'Appointment Booking
 #. Slots'
 #: crm/doctype/appointment_booking_slots/appointment_booking_slots.json
-#, fuzzy
 msgctxt "Appointment Booking Slots"
 msgid "Friday"
 msgstr "Vendredi"
@@ -38324,7 +38267,6 @@ msgstr "Vendredi"
 #. Option for the 'Day Of Week' (Select) field in DocType 'Availability Of
 #. Slots'
 #: crm/doctype/availability_of_slots/availability_of_slots.json
-#, fuzzy
 msgctxt "Availability Of Slots"
 msgid "Friday"
 msgstr "Vendredi"
@@ -38332,14 +38274,12 @@ msgstr "Vendredi"
 #. Option for the 'Day of Week' (Select) field in DocType 'Communication Medium
 #. Timeslot'
 #: communication/doctype/communication_medium_timeslot/communication_medium_timeslot.json
-#, fuzzy
 msgctxt "Communication Medium Timeslot"
 msgid "Friday"
 msgstr "Vendredi"
 
 #. Option for the 'Weekly Off' (Select) field in DocType 'Holiday List'
 #: setup/doctype/holiday_list/holiday_list.json
-#, fuzzy
 msgctxt "Holiday List"
 msgid "Friday"
 msgstr "Vendredi"
@@ -38347,28 +38287,24 @@ msgstr "Vendredi"
 #. Option for the 'Day Of Week' (Select) field in DocType 'Incoming Call
 #. Handling Schedule'
 #: telephony/doctype/incoming_call_handling_schedule/incoming_call_handling_schedule.json
-#, fuzzy
 msgctxt "Incoming Call Handling Schedule"
 msgid "Friday"
 msgstr "Vendredi"
 
 #. Option for the 'Day to Send' (Select) field in DocType 'Project'
 #: projects/doctype/project/project.json
-#, fuzzy
 msgctxt "Project"
 msgid "Friday"
 msgstr "Vendredi"
 
 #. Option for the 'Weekday' (Select) field in DocType 'Quality Goal'
 #: quality_management/doctype/quality_goal/quality_goal.json
-#, fuzzy
 msgctxt "Quality Goal"
 msgid "Friday"
 msgstr "Vendredi"
 
 #. Option for the 'Workday' (Select) field in DocType 'Service Day'
 #: support/doctype/service_day/service_day.json
-#, fuzzy
 msgctxt "Service Day"
 msgid "Friday"
 msgstr "Vendredi"
@@ -38376,7 +38312,6 @@ msgstr "Vendredi"
 #. Option for the 'Limits don't apply on' (Select) field in DocType 'Stock
 #. Reposting Settings'
 #: stock/doctype/stock_reposting_settings/stock_reposting_settings.json
-#, fuzzy
 msgctxt "Stock Reposting Settings"
 msgid "Friday"
 msgstr "Vendredi"
@@ -39112,10 +39047,9 @@ msgstr "Type de Carburant"
 
 #. Label of a Link field in DocType 'Vehicle'
 #: setup/doctype/vehicle/vehicle.json
-#, fuzzy
 msgctxt "Vehicle"
 msgid "Fuel UOM"
-msgstr "Unité de mesure Carburant"
+msgstr "Unité de mesure du carburant"
 
 #. Option for the 'Fulfilment Status' (Select) field in DocType 'Contract'
 #: crm/doctype/contract/contract.json
@@ -39549,9 +39483,8 @@ msgstr "Plans de paiement des passerelles de paiement"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
-#, fuzzy
 msgid "Gauss"
-msgstr "Usage"
+msgstr "Gauss"
 
 #. Label of a Link field in DocType 'Customer'
 #: selling/doctype/customer/customer.json
@@ -40143,10 +40076,9 @@ msgstr "Valeurs par Défaut Globales"
 #. Label of a Link in the Settings Workspace
 #. Label of a shortcut in the Settings Workspace
 #: setup/workspace/settings/settings.json
-#, fuzzy
 msgctxt "Global Defaults"
 msgid "Global Defaults"
-msgstr "Valeurs par Défaut Globales"
+msgstr "Valeurs par défaut globales"
 
 msgid "Global difference"
 msgstr "Différence globale"
@@ -40727,7 +40659,6 @@ msgstr "Vert"
 #. Option for the 'Color' (Select) field in DocType 'Supplier Scorecard Scoring
 #. Standing'
 #: buying/doctype/supplier_scorecard_scoring_standing/supplier_scorecard_scoring_standing.json
-#, fuzzy
 msgctxt "Supplier Scorecard Scoring Standing"
 msgid "Green"
 msgstr "Vert"
@@ -40735,7 +40666,6 @@ msgstr "Vert"
 #. Option for the 'Color' (Select) field in DocType 'Supplier Scorecard
 #. Standing'
 #: buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.json
-#, fuzzy
 msgctxt "Supplier Scorecard Standing"
 msgid "Green"
 msgstr "Vert"
@@ -40890,7 +40820,6 @@ msgstr "Poids brut"
 
 #. Label of a Link field in DocType 'Packing Slip'
 #: stock/doctype/packing_slip/packing_slip.json
-#, fuzzy
 msgctxt "Packing Slip"
 msgid "Gross Weight UOM"
 msgstr "Unité de mesure du poids brut"
@@ -41105,9 +41034,8 @@ msgstr "Groupes"
 
 #: accounts/report/balance_sheet/balance_sheet.js:14
 #: accounts/report/profit_and_loss_statement/profit_and_loss_statement.js:14
-#, fuzzy
 msgid "Growth View"
-msgstr "Vue en liste"
+msgstr "Vue de croissance"
 
 msgid "Guest"
 msgstr "Invité"
@@ -41420,7 +41348,6 @@ msgstr "Hash des données"
 
 #. Label of a Check field in DocType 'Stock Settings'
 #: stock/doctype/stock_settings/stock_settings.json
-#, fuzzy
 msgctxt "Stock Settings"
 msgid "Have Default Naming Series for Batch ID?"
 msgstr "Vous avez une série de noms par défaut pour l'ID du lot ?"
@@ -41968,7 +41895,6 @@ msgstr "Poids (kg)"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
-#, fuzzy
 msgid "Hundredweight (US)"
 msgstr "Unité de mesure poids net"
 
@@ -43046,119 +42972,102 @@ msgstr "Description de l'image"
 
 #. Label of a Image field in DocType 'BOM Explosion Item'
 #: manufacturing/doctype/bom_explosion_item/bom_explosion_item.json
-#, fuzzy
 msgctxt "BOM Explosion Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'BOM Item'
 #: manufacturing/doctype/bom_item/bom_item.json
-#, fuzzy
 msgctxt "BOM Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Delivery Note Item'
 #: stock/doctype/delivery_note_item/delivery_note_item.json
-#, fuzzy
 msgctxt "Delivery Note Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Opportunity Item'
 #: crm/doctype/opportunity_item/opportunity_item.json
-#, fuzzy
 msgctxt "Opportunity Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'POS Invoice Item'
 #: accounts/doctype/pos_invoice_item/pos_invoice_item.json
-#, fuzzy
 msgctxt "POS Invoice Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Purchase Invoice Item'
 #: accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
-#, fuzzy
 msgctxt "Purchase Invoice Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Purchase Order Item'
 #: buying/doctype/purchase_order_item/purchase_order_item.json
-#, fuzzy
 msgctxt "Purchase Order Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Purchase Receipt Item'
 #: stock/doctype/purchase_receipt_item/purchase_receipt_item.json
-#, fuzzy
 msgctxt "Purchase Receipt Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Quick Stock Balance'
 #: stock/doctype/quick_stock_balance/quick_stock_balance.json
-#, fuzzy
 msgctxt "Quick Stock Balance"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Quotation Item'
 #: selling/doctype/quotation_item/quotation_item.json
-#, fuzzy
 msgctxt "Quotation Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Request for Quotation Item'
 #: buying/doctype/request_for_quotation_item/request_for_quotation_item.json
-#, fuzzy
 msgctxt "Request for Quotation Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Sales Invoice Item'
 #: accounts/doctype/sales_invoice_item/sales_invoice_item.json
-#, fuzzy
 msgctxt "Sales Invoice Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Sales Order Item'
 #: selling/doctype/sales_order_item/sales_order_item.json
-#, fuzzy
 msgctxt "Sales Order Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Stock Entry Detail'
 #: stock/doctype/stock_entry_detail/stock_entry_detail.json
-#, fuzzy
 msgctxt "Stock Entry Detail"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Subcontracting Order Item'
 #: subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json
-#, fuzzy
 msgctxt "Subcontracting Order Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Subcontracting Receipt Item'
 #: subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
-#, fuzzy
 msgctxt "Subcontracting Receipt Item"
 msgid "Image View"
 msgstr "Vue image"
 
 #. Label of a Image field in DocType 'Supplier Quotation Item'
 #: buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#, fuzzy
 msgctxt "Supplier Quotation Item"
 msgid "Image View"
 msgstr "Vue image"
@@ -43908,9 +43817,8 @@ msgstr "Inspection"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
-#, fuzzy
 msgid "Inches Of Mercury"
-msgstr "Unités de Mesure"
+msgstr "Pouces de mercure"
 
 #: accounts/report/payment_ledger/payment_ledger.js:76
 msgid "Include Account Currency"
@@ -44892,7 +44800,6 @@ msgstr "Détails de l'assurance"
 
 #. Label of a Data field in DocType 'Asset'
 #: assets/doctype/asset/asset.json
-#, fuzzy
 msgctxt "Asset"
 msgid "Insured value"
 msgstr "Valeur assurée"
@@ -47485,17 +47392,15 @@ msgstr "Valeur de l'Attribut de l'Article"
 
 #. Label of a Data field in DocType 'Item Variant'
 #: stock/doctype/item_variant/item_variant.json
-#, fuzzy
 msgctxt "Item Variant"
 msgid "Item Attribute Value"
-msgstr "Valeur de l'Attribut de l'Article"
+msgstr "Valeur de l'attribut de l'article"
 
 #. Label of a Table field in DocType 'Item Attribute'
 #: stock/doctype/item_attribute/item_attribute.json
-#, fuzzy
 msgctxt "Item Attribute"
 msgid "Item Attribute Values"
-msgstr "Valeurs de l'Attribut de l'Article"
+msgstr "Valeurs de l'attribut de l'article"
 
 #. Name of a report
 #: stock/report/item_balance/item_balance.json
@@ -49298,10 +49203,9 @@ msgstr "Article à produire"
 
 #. Label of a Link field in DocType 'BOM'
 #: manufacturing/doctype/bom/bom.json
-#, fuzzy
 msgctxt "BOM"
 msgid "Item UOM"
-msgstr "Unité de mesure de l'Article"
+msgstr "Unité de mesure de l'article"
 
 #: accounts/doctype/pos_invoice/pos_invoice.py:343
 #: accounts/doctype/pos_invoice/pos_invoice.py:350
@@ -50565,7 +50469,6 @@ msgid "Kindly cancel the Manufacturing Entries first against the work order {0}.
 msgstr "Veuillez d'abord annuler les écritures de production liées à l'ordre de travail {0}"
 
 #: public/js/utils/party.js:264
-#, fuzzy
 msgid "Kindly select the company first"
 msgstr "Veuillez d'abord sélectionner la société"
 
@@ -52309,7 +52212,6 @@ msgstr "Bloqué"
 
 #. Label of a Check field in DocType 'Delivery Stop'
 #: stock/doctype/delivery_stop/delivery_stop.json
-#, fuzzy
 msgctxt "Delivery Stop"
 msgid "Locked"
 msgstr "Verrouilé"
@@ -52494,9 +52396,8 @@ msgid "Lost Value"
 msgstr "Valeur perdue"
 
 #: selling/report/lost_quotations/lost_quotations.py:49
-#, fuzzy
 msgid "Lost Value %"
-msgstr "Valeur perdue"
+msgstr "Valeur perdue %"
 
 msgid "Lost Value &#37;"
 msgstr "&#37; de valeur perdue"
@@ -52619,14 +52520,12 @@ msgstr "Points de fidélité"
 
 #. Label of a Section Break field in DocType 'POS Invoice'
 #: accounts/doctype/pos_invoice/pos_invoice.json
-#, fuzzy
 msgctxt "POS Invoice"
 msgid "Loyalty Points Redemption"
 msgstr "Utilisation des points de fidélité"
 
 #. Label of a Section Break field in DocType 'Sales Invoice'
 #: accounts/doctype/sales_invoice/sales_invoice.json
-#, fuzzy
 msgctxt "Sales Invoice"
 msgid "Loyalty Points Redemption"
 msgstr "Utilisation des points de fidélité"
@@ -53159,19 +53058,17 @@ msgstr "Visite d'Entretien"
 
 #. Linked DocType in Maintenance Schedule's connections
 #: maintenance/doctype/maintenance_schedule/maintenance_schedule.json
-#, fuzzy
 msgctxt "Maintenance Schedule"
 msgid "Maintenance Visit"
-msgstr "Visite d'Entretien"
+msgstr "Visite d'entretien"
 
 #. Label of a Link in the CRM Workspace
 #. Label of a Link in the Support Workspace
 #. Label of a shortcut in the Support Workspace
 #: crm/workspace/crm/crm.json support/workspace/support/support.json
-#, fuzzy
 msgctxt "Maintenance Visit"
 msgid "Maintenance Visit"
-msgstr "Visite d'Entretien"
+msgstr "Visite d'entretien"
 
 #. Name of a DocType
 #: maintenance/doctype/maintenance_visit_purpose/maintenance_visit_purpose.json
@@ -54975,14 +54872,12 @@ msgstr "Nombre maximum d'utilisations"
 
 #. Label of a Float field in DocType 'Item Quality Inspection Parameter'
 #: stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json
-#, fuzzy
 msgctxt "Item Quality Inspection Parameter"
 msgid "Maximum Value"
 msgstr "Valeur maximum"
 
 #. Label of a Float field in DocType 'Quality Inspection Reading'
 #: stock/doctype/quality_inspection_reading/quality_inspection_reading.json
-#, fuzzy
 msgctxt "Quality Inspection Reading"
 msgid "Maximum Value"
 msgstr "Valeur maximum"
@@ -55110,7 +55005,6 @@ msgstr "Renseigner si le compte débiteur n'est pas standard"
 
 #. Description of the 'Accounts' (Table) field in DocType 'Supplier'
 #: buying/doctype/supplier/supplier.json
-#, fuzzy
 msgctxt "Supplier"
 msgid "Mention if non-standard payable account"
 msgstr "Veuillez mentionner s'il s'agit d'un compte créditeur non standard"
@@ -55582,14 +55476,12 @@ msgstr "Total minimal dépensé"
 
 #. Label of a Float field in DocType 'Item Quality Inspection Parameter'
 #: stock/doctype/item_quality_inspection_parameter/item_quality_inspection_parameter.json
-#, fuzzy
 msgctxt "Item Quality Inspection Parameter"
 msgid "Minimum Value"
 msgstr "Valeur minimum"
 
 #. Label of a Float field in DocType 'Quality Inspection Reading'
 #: stock/doctype/quality_inspection_reading/quality_inspection_reading.json
-#, fuzzy
 msgctxt "Quality Inspection Reading"
 msgid "Minimum Value"
 msgstr "Valeur minimum"
@@ -57703,7 +57595,6 @@ msgstr "Poids net"
 
 #. Label of a Link field in DocType 'Packing Slip'
 #: stock/doctype/packing_slip/packing_slip.json
-#, fuzzy
 msgctxt "Packing Slip"
 msgid "Net Weight UOM"
 msgstr "Unité de mesure poids net"
@@ -59376,17 +59267,15 @@ msgstr "Inspection numérique"
 
 #. Label of a Check field in DocType 'Item Attribute'
 #: stock/doctype/item_attribute/item_attribute.json
-#, fuzzy
 msgctxt "Item Attribute"
 msgid "Numeric Values"
-msgstr "Valeurs Numériques"
+msgstr "Valeurs numériques"
 
 #. Label of a Check field in DocType 'Item Variant Attribute'
 #: stock/doctype/item_variant_attribute/item_variant_attribute.json
-#, fuzzy
 msgctxt "Item Variant Attribute"
 msgid "Numeric Values"
-msgstr "Valeurs Numériques"
+msgstr "Valeurs numériques"
 
 #: regional/doctype/import_supplier_invoice/import_supplier_invoice.py:89
 msgid "Numero has not set in the XML file"
@@ -59457,10 +59346,9 @@ msgstr "Valeur du compteur kilométrique"
 
 #. Label of a Int field in DocType 'Vehicle'
 #: setup/doctype/vehicle/vehicle.json
-#, fuzzy
 msgctxt "Vehicle"
 msgid "Odometer Value (Last)"
-msgstr "Valeur Compteur Kilométrique (Dernier)"
+msgstr "Compteur kilométrique (Dernière valeur)"
 
 msgid "Of the supplies shown in 3.1 (a) above, details of inter-State supplies made to unregisterd persons, composition taxable persons and UIN holders"
 msgstr "Détails des achats inter-états auprès de personnes, personnes de composition taxable et détenteurs d'UIN liés aux articles affichés en 3.1 (a) ci-dessus"
@@ -59775,7 +59663,6 @@ msgstr "A la création de: {0}"
 
 #. Option for the 'Stop Reason' (Select) field in DocType 'Downtime Entry'
 #: manufacturing/doctype/downtime_entry/downtime_entry.json
-#, fuzzy
 msgctxt "Downtime Entry"
 msgid "On-machine press checks"
 msgstr "Vérifications sur la machine"
@@ -59788,7 +59675,6 @@ msgstr "L'onboarding commence le"
 
 #. Description of the 'Release Date' (Date) field in DocType 'Purchase Invoice'
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
-#, fuzzy
 msgctxt "Purchase Invoice"
 msgid "Once set, this invoice will be on hold till the set date"
 msgstr "Une fois définie, cette facture sera mise en attente jusqu'à la date fixée"
@@ -60949,7 +60835,6 @@ msgstr "Type d'Opportunité"
 
 #. Label of a Section Break field in DocType 'Opportunity'
 #: crm/doctype/opportunity/opportunity.json
-#, fuzzy
 msgctxt "Opportunity"
 msgid "Opportunity Value"
 msgstr "Valeur de l'opportunité"
@@ -61379,9 +61264,8 @@ msgstr "Sinon il sera généré à la fin de la période"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
-#, fuzzy
 msgid "Ounce"
-msgstr "Une seule fois"
+msgstr "Once"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
@@ -62433,7 +62317,6 @@ msgstr "Bordereaux d'expédition"
 
 #. Label of a Int field in DocType 'Item Price'
 #: stock/doctype/item_price/item_price.json
-#, fuzzy
 msgctxt "Item Price"
 msgid "Packing Unit"
 msgstr "Unité d'emballage"
@@ -63762,7 +63645,6 @@ msgstr "Type de tiers Obligatoire"
 
 #. Label of a Link field in DocType 'Contract'
 #: crm/doctype/contract/contract.json
-#, fuzzy
 msgctxt "Contract"
 msgid "Party User"
 msgstr "Utilisateur chez le tiers"
@@ -63780,20 +63662,17 @@ msgstr "Le Tiers est obligatoire"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
-#, fuzzy
 msgid "Pascal"
-msgstr "VEN"
+msgstr "Pascal"
 
 #. Option for the 'Status' (Select) field in DocType 'Quality Review'
 #: quality_management/doctype/quality_review/quality_review.json
-#, fuzzy
 msgctxt "Quality Review"
 msgid "Passed"
 msgstr "Validé"
 
 #. Option for the 'Status' (Select) field in DocType 'Quality Review Objective'
 #: quality_management/doctype/quality_review_objective/quality_review_objective.json
-#, fuzzy
 msgctxt "Quality Review Objective"
 msgid "Passed"
 msgstr "Validé"
@@ -66345,9 +66224,8 @@ msgid "Please Select a Supplier"
 msgstr "Veuillez sélectionner un fournisseur"
 
 #: accounts/doctype/pricing_rule/pricing_rule.py:159
-#, fuzzy
 msgid "Please Set Priority"
-msgstr "Veuillez définir le type de racine"
+msgstr "Veuillez définir la priorité"
 
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:154
 msgid "Please Set Supplier Group in Buying Settings."
@@ -66412,9 +66290,8 @@ msgid "Please add some booking credits before making a deduction"
 msgstr "Veuillez ajouter des crédits de réservation avant de faire une déduction"
 
 #: accounts/doctype/bank_statement_import/bank_statement_import.py:76
-#, fuzzy
 msgid "Please add the Bank Account column"
-msgstr "Veuillez associer un IBAN au compte bancaire {0}"
+msgstr "Veuillez ajouter la colonne du compte bancaire"
 
 msgid "Please add the account to root level Company - "
 msgstr "Veuillez ajouter le compte à la société racine -"
@@ -66647,7 +66524,6 @@ msgid "Please enable Applicable on Purchase Order and Applicable on Booking Actu
 msgstr "Veuillez activer les options : Applicable sur la base des bons de commande d'achat et Applicable sur la base des bons de commande d'achat"
 
 #: stock/doctype/pick_list/pick_list.py:149
-#, fuzzy
 msgid "Please enable Use Old Serial / Batch Fields to make_bundle"
 msgstr "Veuillez activer Utiliser les anciens champs Numéro de série / Numéro de lot pour faire un ensemble"
 
@@ -66874,9 +66750,8 @@ msgid "Please enter message before sending"
 msgstr "Veuillez entrer le message avant d'envoyer"
 
 #: accounts/doctype/pos_invoice/pos_invoice.js:266
-#, fuzzy
 msgid "Please enter mobile number first."
-msgstr "Veuillez d'abord entrer un numéro de téléphone"
+msgstr "Veuillez d'abord entrer un numéro de téléphone."
 
 #: accounts/doctype/cost_center/cost_center.py:45
 msgid "Please enter parent cost center"
@@ -66907,7 +66782,6 @@ msgid "Please enter serial numbers for serialized item {0}"
 msgstr "Veuillez entrer un numéro de série pour l'article sérialisé {0}"
 
 #: setup/doctype/company/company.js:183
-#, fuzzy
 msgid "Please enter the company name to confirm"
 msgstr "Veuillez saisir à nouveau le nom de la société pour confirmer"
 
@@ -67259,7 +67133,6 @@ msgid "Please select a Supplier"
 msgstr "Veuillez sélectionner un fournisseur"
 
 #: public/js/utils/serial_no_batch_selector.js:570
-#, fuzzy
 msgid "Please select a Warehouse"
 msgstr "Veuillez sélectionner un entrepôt"
 
@@ -67420,9 +67293,8 @@ msgid "Please select documents linked to the same {0}"
 msgstr "Veuillez sélectionner des documents liés au·à la même {0}"
 
 #: stock/report/batch_wise_balance_history/batch_wise_balance_history.py:40
-#, fuzzy
 msgid "Please select either the Item or Warehouse or Warehouse Type filter to generate the report."
-msgstr "Veuillez sélectionner un article ou un entrepôt pour générer le rapport"
+msgstr "Veuillez sélectionner un article, un entrepôt ou un type d'entrepôt pour générer le rapport."
 
 msgid "Please select employee first"
 msgstr "Veuillez d'abord sélectionner un employé"
@@ -67539,7 +67411,6 @@ msgid "Please set Account"
 msgstr "Veuillez définir le compte"
 
 #: accounts/doctype/sales_invoice/sales_invoice.py:1531
-#, fuzzy
 msgid "Please set Account for Change Amount"
 msgstr "Veuillez entrez un compte pour enregistrer le montant de monnaie rendue"
 
@@ -67589,14 +67460,14 @@ msgid "Please set Email/Phone for the contact"
 msgstr "Veuillez définir l'email/numéro de téléphone du contact"
 
 #: regional/italy/utils.py:277
-#, fuzzy, python-format
+#, python-format
 msgid "Please set Fiscal Code for the customer '%s'"
-msgstr "Veuillez définir un numéro d'identification fiscal pour le client '&#37;s"
+msgstr "Veuillez définir un numéro d'identification fiscal pour le client '%s'"
 
 #: regional/italy/utils.py:285
-#, fuzzy, python-format
+#, python-format
 msgid "Please set Fiscal Code for the public administration '%s'"
-msgstr "Veuillez définir un numéro d'identification fiscal pour l'administration publique '&#37;s"
+msgstr "Veuillez définir un numéro d'identification fiscal pour l'administration publique '%s'"
 
 #: accounts/doctype/purchase_invoice/purchase_invoice.py:551
 msgid "Please set Fixed Asset Account in {} against {}."
@@ -67613,9 +67484,8 @@ msgid "Please set Number of Depreciations Booked"
 msgstr "Veuillez définir le Nombre d'Amortissements Comptabilisés"
 
 #: manufacturing/doctype/bom_creator/bom_creator.py:240
-#, fuzzy
 msgid "Please set Parent Row No for item {0}"
-msgstr "Veuillez indiquer la quantité pour l'article {0}"
+msgstr "Veuillez indiquer la ligne parente pour l'article {0}"
 
 msgid "Please set Payroll based on in HR settings"
 msgstr "Veuillez définir la base pour la paie dans les paramètres RH"
@@ -67629,9 +67499,9 @@ msgid "Please set Root Type"
 msgstr "Veuillez définir le type de racine"
 
 #: regional/italy/utils.py:292
-#, fuzzy, python-format
+#, python-format
 msgid "Please set Tax ID for the customer '%s'"
-msgstr "Veuillez définir un numéro d'identification de TVA pour l"
+msgstr "Veuillez définir un numéro d'identification de TVA pour le client  '%s'"
 
 #: accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py:324
 msgid "Please set Unrealized Exchange Gain/Loss Account in Company {0}"
@@ -67641,9 +67511,8 @@ msgid "Please set User ID field in an Employee record to set Employee Role"
 msgstr "Veuillez définir le champ ID de l'Utilisateur dans un dossier Employé pour définir le Rôle de l'Employés"
 
 #: regional/report/vat_audit_report/vat_audit_report.py:54
-#, fuzzy
 msgid "Please set VAT Accounts in {0}"
-msgstr "Veuillez définir un compte dans l'entrepôt {0}"
+msgstr "Veuillez définir des comptes de TVA dans {0}"
 
 #: regional/united_arab_emirates/utils.py:61
 msgid "Please set Vat Accounts for Company: \"{0}\" in UAE VAT Settings"
@@ -67689,9 +67558,9 @@ msgid "Please set account in Warehouse {0}"
 msgstr "Veuillez définir un compte dans l'entrepôt {0}"
 
 #: regional/italy/utils.py:246
-#, fuzzy, python-format
+#, python-format
 msgid "Please set an Address on the Company '%s'"
-msgstr "Veuillez définir une adresse pour la société '&#37;s"
+msgstr "Veuillez définir une adresse pour la société '%s'"
 
 #: controllers/stock_controller.py:532
 msgid "Please set an Expense Account in the Items table"
@@ -67751,9 +67620,9 @@ msgid "Please set default {0} in Company {1}"
 msgstr "Veuillez définir {0} par défaut dans la Société {1}"
 
 #: regional/italy/utils.py:266
-#, fuzzy, python-format
+#, python-format
 msgid "Please set either the Tax ID or Fiscal Code on Company '%s'"
-msgstr "Veuillez ajouter un numéro de TVA ou un numéro d'identification fiscal pour la société '&#37;s'"
+msgstr "Veuillez ajouter un numéro de TVA ou un numéro d'identification fiscal pour la société '%s'"
 
 #: stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:111
 msgid "Please set filter based on Item or Warehouse"
@@ -67763,9 +67632,8 @@ msgid "Please set filter based on Item or Warehouse due to a large amount of ent
 msgstr "Veuillez définir un filtre par article ou entrepôt à cause du très grand nombre d'entrées"
 
 #: stock/report/reserved_stock/reserved_stock.py:22
-#, fuzzy
 msgid "Please set filters"
-msgstr "Veuillez sauvegarder d'abord"
+msgstr "Veuillez définir des filtres"
 
 msgid "Please set leave policy for employee {0} in Employee / Grade record"
 msgstr "Veuillez définir la politique de congés pour l'employé {0} dans le dossier Employé / Grade"
@@ -67861,9 +67729,8 @@ msgid "Please setup a default bank account for company {0}"
 msgstr "Veuillez définir un compte bancaire par défaut pour la société {0}"
 
 #: erpnext_integrations/doctype/plaid_settings/plaid_settings.py:97
-#, fuzzy
 msgid "Please setup and enable a group account with the Account Type - {0} for the company {1}"
-msgstr "Veuillez définir le compte créditeur par défaut pour la société {0}"
+msgstr "Veuillez définir et activer un groupe de compte associé au type de compte - {0} pour la société {1}"
 
 #: assets/doctype/asset/depreciation.py:415
 msgid "Please share this email with your support team so that they can find and fix the issue."
@@ -68021,14 +67888,12 @@ msgstr "Utilisateur du portail"
 
 #. Label of a Tab Break field in DocType 'Customer'
 #: selling/doctype/customer/customer.json
-#, fuzzy
 msgctxt "Customer"
 msgid "Portal Users"
 msgstr "Utilisateurs du portail"
 
 #. Label of a Tab Break field in DocType 'Supplier'
 #: buying/doctype/supplier/supplier.json
-#, fuzzy
 msgctxt "Supplier"
 msgid "Portal Users"
 msgstr "Utilisateurs du portail"
@@ -72120,7 +71985,6 @@ msgstr "Date d'achat"
 
 #. Label of a Section Break field in DocType 'Item Default'
 #: stock/doctype/item_default/item_default.json
-#, fuzzy
 msgctxt "Item Default"
 msgid "Purchase Defaults"
 msgstr "Valeurs par défaut pour les achats"
@@ -73039,7 +72903,6 @@ msgstr "Rapports Achats"
 #. Option for the 'Color' (Select) field in DocType 'Supplier Scorecard Scoring
 #. Standing'
 #: buying/doctype/supplier_scorecard_scoring_standing/supplier_scorecard_scoring_standing.json
-#, fuzzy
 msgctxt "Supplier Scorecard Scoring Standing"
 msgid "Purple"
 msgstr "Violet"
@@ -73047,7 +72910,6 @@ msgstr "Violet"
 #. Option for the 'Color' (Select) field in DocType 'Supplier Scorecard
 #. Standing'
 #: buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.json
-#, fuzzy
 msgctxt "Supplier Scorecard Standing"
 msgid "Purple"
 msgstr "Violet"
@@ -75979,10 +75841,9 @@ msgstr "Lecture des fichiers téléchargés"
 
 #. Label of a Data field in DocType 'Quality Inspection Reading'
 #: stock/doctype/quality_inspection_reading/quality_inspection_reading.json
-#, fuzzy
 msgctxt "Quality Inspection Reading"
 msgid "Reading Value"
-msgstr "Valeur à lire"
+msgstr "Valeur de lecture"
 
 #. Label of a Table field in DocType 'Quality Inspection'
 #: stock/doctype/quality_inspection/quality_inspection.json
@@ -76544,7 +76405,6 @@ msgstr "HTML de l'enregistrement"
 
 #. Label of a Data field in DocType 'Call Log'
 #: telephony/doctype/call_log/call_log.json
-#, fuzzy
 msgctxt "Call Log"
 msgid "Recording URL"
 msgstr "URL de l'enregistrement"
@@ -76692,7 +76552,6 @@ msgstr "Date de l'échange"
 
 #. Label of a Data field in DocType 'QuickBooks Migrator'
 #: erpnext_integrations/doctype/quickbooks_migrator/quickbooks_migrator.json
-#, fuzzy
 msgctxt "QuickBooks Migrator"
 msgid "Redirect URL"
 msgstr "URL de redirection"
@@ -79228,10 +79087,9 @@ msgstr "Réinitialiser"
 
 #. Label of a Check field in DocType 'Transaction Deletion Record'
 #: setup/doctype/transaction_deletion_record/transaction_deletion_record.json
-#, fuzzy
 msgctxt "Transaction Deletion Record"
 msgid "Reset Company Default Values"
-msgstr "Valeurs Par Défaut"
+msgstr "Réinitialiser les valeurs par défaut de la société"
 
 #: erpnext_integrations/doctype/plaid_settings/plaid_settings.js:19
 msgid "Reset Plaid Link"
@@ -82048,39 +81906,34 @@ msgstr "Ventes"
 
 #. Label of a Tab Break field in DocType 'Item'
 #: stock/doctype/item/item.json
-#, fuzzy
 msgctxt "Item"
 msgid "Sales"
-msgstr "vente"
+msgstr "Ventes"
 
 #. Option for the 'Invoice Type' (Select) field in DocType 'Opening Invoice
 #. Creation Tool'
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.json
-#, fuzzy
 msgctxt "Opening Invoice Creation Tool"
 msgid "Sales"
-msgstr "vente"
+msgstr "Ventes"
 
 #. Option for the 'Order Type' (Select) field in DocType 'Quotation'
 #: selling/doctype/quotation/quotation.json
-#, fuzzy
 msgctxt "Quotation"
 msgid "Sales"
-msgstr "vente"
+msgstr "Ventes"
 
 #. Option for the 'Order Type' (Select) field in DocType 'Sales Order'
 #: selling/doctype/sales_order/sales_order.json
-#, fuzzy
 msgctxt "Sales Order"
 msgid "Sales"
-msgstr "vente"
+msgstr "Ventes"
 
 #. Option for the 'Tax Type' (Select) field in DocType 'Tax Rule'
 #: accounts/doctype/tax_rule/tax_rule.json
-#, fuzzy
 msgctxt "Tax Rule"
 msgid "Sales"
-msgstr "vente"
+msgstr "Ventes"
 
 #: setup/doctype/company/company.py:507
 msgid "Sales Account"
@@ -82105,7 +81958,6 @@ msgstr "Contributions et incitations aux ventes"
 
 #. Label of a Section Break field in DocType 'Item Default'
 #: stock/doctype/item_default/item_default.json
-#, fuzzy
 msgctxt "Item Default"
 msgid "Sales Defaults"
 msgstr "Valeurs par défaut pour la vente"
@@ -82955,21 +82807,18 @@ msgstr "Vendeur"
 
 #. Label of a Link field in DocType 'Maintenance Schedule Detail'
 #: maintenance/doctype/maintenance_schedule_detail/maintenance_schedule_detail.json
-#, fuzzy
 msgctxt "Maintenance Schedule Detail"
 msgid "Sales Person"
 msgstr "Vendeur"
 
 #. Label of a Link field in DocType 'Maintenance Schedule Item'
 #: maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json
-#, fuzzy
 msgctxt "Maintenance Schedule Item"
 msgid "Sales Person"
 msgstr "Vendeur"
 
 #. Label of a Link field in DocType 'Maintenance Visit Purpose'
 #: maintenance/doctype/maintenance_visit_purpose/maintenance_visit_purpose.json
-#, fuzzy
 msgctxt "Maintenance Visit Purpose"
 msgid "Sales Person"
 msgstr "Vendeur"
@@ -82978,7 +82827,6 @@ msgstr "Vendeur"
 #. Statement Of Accounts'
 #. Label of a Link field in DocType 'Process Statement Of Accounts'
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
-#, fuzzy
 msgctxt "Process Statement Of Accounts"
 msgid "Sales Person"
 msgstr "Vendeur"
@@ -82986,14 +82834,12 @@ msgstr "Vendeur"
 #. Label of a Link in the CRM Workspace
 #. Label of a Link in the Selling Workspace
 #: crm/workspace/crm/crm.json selling/workspace/selling/selling.json
-#, fuzzy
 msgctxt "Sales Person"
 msgid "Sales Person"
 msgstr "Vendeur"
 
 #. Label of a Link field in DocType 'Sales Team'
 #: selling/doctype/sales_team/sales_team.json
-#, fuzzy
 msgctxt "Sales Team"
 msgid "Sales Person"
 msgstr "Vendeur"
@@ -84800,42 +84646,36 @@ msgstr "Vente"
 
 #. Option for the 'Order Type' (Select) field in DocType 'Blanket Order'
 #: manufacturing/doctype/blanket_order/blanket_order.json
-#, fuzzy
 msgctxt "Blanket Order"
 msgid "Selling"
 msgstr "Vente"
 
 #. Group in Incoterm's connections
 #: setup/doctype/incoterm/incoterm.json
-#, fuzzy
 msgctxt "Incoterm"
 msgid "Selling"
 msgstr "Vente"
 
 #. Label of a Check field in DocType 'Item Price'
 #: stock/doctype/item_price/item_price.json
-#, fuzzy
 msgctxt "Item Price"
 msgid "Selling"
 msgstr "Vente"
 
 #. Label of a Check field in DocType 'Price List'
 #: stock/doctype/price_list/price_list.json
-#, fuzzy
 msgctxt "Price List"
 msgid "Selling"
 msgstr "Vente"
 
 #. Label of a Check field in DocType 'Pricing Rule'
 #: accounts/doctype/pricing_rule/pricing_rule.json
-#, fuzzy
 msgctxt "Pricing Rule"
 msgid "Selling"
 msgstr "Vente"
 
 #. Label of a Check field in DocType 'Promotional Scheme'
 #: accounts/doctype/promotional_scheme/promotional_scheme.json
-#, fuzzy
 msgctxt "Promotional Scheme"
 msgid "Selling"
 msgstr "Vente"
@@ -84843,21 +84683,18 @@ msgstr "Vente"
 #. Option for the 'Shipping Rule Type' (Select) field in DocType 'Shipping
 #. Rule'
 #: accounts/doctype/shipping_rule/shipping_rule.json
-#, fuzzy
 msgctxt "Shipping Rule"
 msgid "Selling"
 msgstr "Vente"
 
 #. Group in Subscription's connections
 #: accounts/doctype/subscription/subscription.json
-#, fuzzy
 msgctxt "Subscription"
 msgid "Selling"
 msgstr "Vente"
 
 #. Label of a Check field in DocType 'Terms and Conditions'
 #: setup/doctype/terms_and_conditions/terms_and_conditions.json
-#, fuzzy
 msgctxt "Terms and Conditions"
 msgid "Selling"
 msgstr "Vente"
@@ -86285,7 +86122,6 @@ msgstr "Qté de service / Qté de produit fini"
 
 #. Label of a Link field in DocType 'Subcontracting BOM'
 #: subcontracting/doctype/subcontracting_bom/subcontracting_bom.json
-#, fuzzy
 msgctxt "Subcontracting BOM"
 msgid "Service Item UOM"
 msgstr "Unité de mesure de l'article de service"
@@ -87560,10 +87396,9 @@ msgstr "Montant de la Livraison"
 
 #. Label of a Data field in DocType 'Tax Rule'
 #: accounts/doctype/tax_rule/tax_rule.json
-#, fuzzy
 msgctxt "Tax Rule"
 msgid "Shipping City"
-msgstr "Ville de Livraison"
+msgstr "Ville de livraison"
 
 #. Label of a Link field in DocType 'Tax Rule'
 #: accounts/doctype/tax_rule/tax_rule.json
@@ -88299,7 +88134,6 @@ msgstr "Puisqu'il y a une perte de processus de {0} unités pour l'article fini 
 
 #. Option for the 'Marital Status' (Select) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
-#, fuzzy
 msgctxt "Employee"
 msgid "Single"
 msgstr "Unique"
@@ -88448,15 +88282,13 @@ msgstr "Vendu"
 
 #. Option for the 'Status' (Select) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json
-#, fuzzy
 msgctxt "Asset"
 msgid "Sold"
 msgstr "Vendu"
 
 #: selling/page/point_of_sale/pos_past_order_summary.js:80
-#, fuzzy
 msgid "Sold by"
-msgstr "Vendu par:"
+msgstr "Vendu par"
 
 msgid "Solde"
 msgstr "Solde"
@@ -88487,9 +88319,8 @@ msgid "Sorry, something went wrong. Please refresh."
 msgstr "Désolé, quelque chose s'est mal passé. Veuillez rafraîchir la page."
 
 #: accounts/doctype/pricing_rule/utils.py:737
-#, fuzzy
 msgid "Sorry, this coupon code is no longer valid"
-msgstr "Votre code promotionnel n'est pas valide."
+msgstr "Votre code promotionnel n'est pas valide"
 
 #: accounts/doctype/pricing_rule/utils.py:735
 #, fuzzy
@@ -90724,196 +90555,168 @@ msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Asset Capitalization'
 #: assets/doctype/asset_capitalization/asset_capitalization.json
-#, fuzzy
 msgctxt "Asset Capitalization"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Asset Capitalization Stock Item'
 #: assets/doctype/asset_capitalization_stock_item/asset_capitalization_stock_item.json
-#, fuzzy
 msgctxt "Asset Capitalization Stock Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'BOM Creator Item'
 #: manufacturing/doctype/bom_creator_item/bom_creator_item.json
-#, fuzzy
 msgctxt "BOM Creator Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'BOM Explosion Item'
 #: manufacturing/doctype/bom_explosion_item/bom_explosion_item.json
-#, fuzzy
 msgctxt "BOM Explosion Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'BOM Item'
 #: manufacturing/doctype/bom_item/bom_item.json
-#, fuzzy
 msgctxt "BOM Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'BOM Scrap Item'
 #: manufacturing/doctype/bom_scrap_item/bom_scrap_item.json
-#, fuzzy
 msgctxt "BOM Scrap Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Delivery Note Item'
 #: stock/doctype/delivery_note_item/delivery_note_item.json
-#, fuzzy
 msgctxt "Delivery Note Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Job Card Item'
 #: manufacturing/doctype/job_card_item/job_card_item.json
-#, fuzzy
 msgctxt "Job Card Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Job Card Scrap Item'
 #: manufacturing/doctype/job_card_scrap_item/job_card_scrap_item.json
-#, fuzzy
 msgctxt "Job Card Scrap Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Material Request Item'
 #: stock/doctype/material_request_item/material_request_item.json
-#, fuzzy
 msgctxt "Material Request Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'POS Invoice Item'
 #: accounts/doctype/pos_invoice_item/pos_invoice_item.json
-#, fuzzy
 msgctxt "POS Invoice Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Pick List Item'
 #: stock/doctype/pick_list_item/pick_list_item.json
-#, fuzzy
 msgctxt "Pick List Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Production Plan Sub Assembly Item'
 #: manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
-#, fuzzy
 msgctxt "Production Plan Sub Assembly Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Purchase Invoice Item'
 #: accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
-#, fuzzy
 msgctxt "Purchase Invoice Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Purchase Order Item'
 #: buying/doctype/purchase_order_item/purchase_order_item.json
-#, fuzzy
 msgctxt "Purchase Order Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Purchase Receipt Item'
 #: stock/doctype/purchase_receipt_item/purchase_receipt_item.json
-#, fuzzy
 msgctxt "Purchase Receipt Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Putaway Rule'
 #: stock/doctype/putaway_rule/putaway_rule.json
-#, fuzzy
 msgctxt "Putaway Rule"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Quotation Item'
 #: selling/doctype/quotation_item/quotation_item.json
-#, fuzzy
 msgctxt "Quotation Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Request for Quotation Item'
 #: buying/doctype/request_for_quotation_item/request_for_quotation_item.json
-#, fuzzy
 msgctxt "Request for Quotation Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Sales Invoice Item'
 #: accounts/doctype/sales_invoice_item/sales_invoice_item.json
-#, fuzzy
 msgctxt "Sales Invoice Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Sales Order Item'
 #: selling/doctype/sales_order_item/sales_order_item.json
-#, fuzzy
 msgctxt "Sales Order Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Stock Entry Detail'
 #: stock/doctype/stock_entry_detail/stock_entry_detail.json
-#, fuzzy
 msgctxt "Stock Entry Detail"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Stock Ledger Entry'
 #: stock/doctype/stock_ledger_entry/stock_ledger_entry.json
-#, fuzzy
 msgctxt "Stock Ledger Entry"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Stock Reservation Entry'
 #: stock/doctype/stock_reservation_entry/stock_reservation_entry.json
-#, fuzzy
 msgctxt "Stock Reservation Entry"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Subcontracting Order Item'
 #: subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json
-#, fuzzy
 msgctxt "Subcontracting Order Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Subcontracting Receipt Item'
 #: subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
-#, fuzzy
 msgctxt "Subcontracting Receipt Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Supplier Quotation Item'
 #: buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#, fuzzy
 msgctxt "Supplier Quotation Item"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Work Order'
 #: manufacturing/doctype/work_order/work_order.json
-#, fuzzy
 msgctxt "Work Order"
 msgid "Stock UOM"
 msgstr "Unité de mesure du stock"
@@ -90931,28 +90734,24 @@ msgstr "Dé-réservation de stock"
 
 #. Label of a Link field in DocType 'Purchase Order Item Supplied'
 #: buying/doctype/purchase_order_item_supplied/purchase_order_item_supplied.json
-#, fuzzy
 msgctxt "Purchase Order Item Supplied"
 msgid "Stock Uom"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Purchase Receipt Item Supplied'
 #: buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json
-#, fuzzy
 msgctxt "Purchase Receipt Item Supplied"
 msgid "Stock Uom"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Subcontracting Order Supplied Item'
 #: subcontracting/doctype/subcontracting_order_supplied_item/subcontracting_order_supplied_item.json
-#, fuzzy
 msgctxt "Subcontracting Order Supplied Item"
 msgid "Stock Uom"
 msgstr "Unité de mesure du stock"
 
 #. Label of a Link field in DocType 'Subcontracting Receipt Supplied Item'
 #: subcontracting/doctype/subcontracting_receipt_supplied_item/subcontracting_receipt_supplied_item.json
-#, fuzzy
 msgctxt "Subcontracting Receipt Supplied Item"
 msgid "Stock Uom"
 msgstr "Unité de mesure du stock"
@@ -91006,7 +90805,6 @@ msgstr "Chargé des stocks"
 
 #. Label of a Tab Break field in DocType 'Stock Settings'
 #: stock/doctype/stock_settings/stock_settings.json
-#, fuzzy
 msgctxt "Stock Settings"
 msgid "Stock Validations"
 msgstr "Validation des stocks"
@@ -91019,14 +90817,12 @@ msgstr "Valeur du stock"
 
 #. Label of a Float field in DocType 'Bin'
 #: stock/doctype/bin/bin.json
-#, fuzzy
 msgctxt "Bin"
 msgid "Stock Value"
 msgstr "Valeur du stock"
 
 #. Label of a Currency field in DocType 'Quick Stock Balance'
 #: stock/doctype/quick_stock_balance/quick_stock_balance.json
-#, fuzzy
 msgctxt "Quick Stock Balance"
 msgid "Stock Value"
 msgstr "Valeur du stock"
@@ -91704,7 +91500,6 @@ msgstr "Démarrer l'import"
 
 #. Label of a Check field in DocType 'Company'
 #: setup/doctype/company/company.json
-#, fuzzy
 msgctxt "Company"
 msgid "Submit ERR Journals?"
 msgstr "Valider l'écriture de journal d'ajustement de taux de change ?"
@@ -91714,14 +91509,12 @@ msgstr "Soumettre un commentaire"
 
 #. Label of a Check field in DocType 'Subscription'
 #: accounts/doctype/subscription/subscription.json
-#, fuzzy
 msgctxt "Subscription"
 msgid "Submit Generated Invoices"
-msgstr "Valider et créer une facture en brouillon"
+msgstr "Valider les factures générées"
 
 #. Label of a Check field in DocType 'Accounts Settings'
 #: accounts/doctype/accounts_settings/accounts_settings.json
-#, fuzzy
 msgctxt "Accounts Settings"
 msgid "Submit Journal Entries"
 msgstr "Valider les écritures de journal"
@@ -91752,129 +91545,111 @@ msgstr "Soumis"
 
 #. Option for the 'Status' (Select) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json
-#, fuzzy
 msgctxt "Asset"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validé"
 
 #. Option for the 'Status' (Select) field in DocType 'BOM Creator'
 #: manufacturing/doctype/bom_creator/bom_creator.json
-#, fuzzy
 msgctxt "BOM Creator"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validé"
 
 #. Option for the 'Status' (Select) field in DocType 'Installation Note'
 #: selling/doctype/installation_note/installation_note.json
-#, fuzzy
 msgctxt "Installation Note"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validée"
 
 #. Option for the 'Status' (Select) field in DocType 'Job Card'
 #: manufacturing/doctype/job_card/job_card.json
-#, fuzzy
 msgctxt "Job Card"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validée"
 
 #. Option for the 'Status' (Select) field in DocType 'Maintenance Schedule'
 #: maintenance/doctype/maintenance_schedule/maintenance_schedule.json
-#, fuzzy
 msgctxt "Maintenance Schedule"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validée"
 
 #. Option for the 'Status' (Select) field in DocType 'Maintenance Visit'
 #: maintenance/doctype/maintenance_visit/maintenance_visit.json
-#, fuzzy
 msgctxt "Maintenance Visit"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validée"
 
 #. Option for the 'Status' (Select) field in DocType 'Material Request'
 #: stock/doctype/material_request/material_request.json
-#, fuzzy
 msgctxt "Material Request"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validée"
 
 #. Option for the 'Status' (Select) field in DocType 'POS Closing Entry'
 #: accounts/doctype/pos_closing_entry/pos_closing_entry.json
-#, fuzzy
 msgctxt "POS Closing Entry"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validée"
 
 #. Option for the 'Status' (Select) field in DocType 'POS Invoice'
 #: accounts/doctype/pos_invoice/pos_invoice.json
-#, fuzzy
 msgctxt "POS Invoice"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validée"
 
 #. Option for the 'Status' (Select) field in DocType 'Payment Entry'
 #: accounts/doctype/payment_entry/payment_entry.json
-#, fuzzy
 msgctxt "Payment Entry"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validée"
 
 #. Option for the 'Status' (Select) field in DocType 'Production Plan'
 #: manufacturing/doctype/production_plan/production_plan.json
-#, fuzzy
 msgctxt "Production Plan"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validé"
 
 #. Option for the 'Status' (Select) field in DocType 'Purchase Invoice'
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
-#, fuzzy
 msgctxt "Purchase Invoice"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validée"
 
 #. Option for the 'Status' (Select) field in DocType 'Request for Quotation'
 #: buying/doctype/request_for_quotation/request_for_quotation.json
-#, fuzzy
 msgctxt "Request for Quotation"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validé"
 
 #. Option for the 'Status' (Select) field in DocType 'Sales Invoice'
 #: accounts/doctype/sales_invoice/sales_invoice.json
-#, fuzzy
 msgctxt "Sales Invoice"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validée"
 
 #. Option for the 'Status' (Select) field in DocType 'Shipment'
 #: stock/doctype/shipment/shipment.json
-#, fuzzy
 msgctxt "Shipment"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validée"
 
 #. Option for the 'Status' (Select) field in DocType 'Supplier Quotation'
 #: buying/doctype/supplier_quotation/supplier_quotation.json
-#, fuzzy
 msgctxt "Supplier Quotation"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validé"
 
 #. Option for the 'Status' (Select) field in DocType 'Timesheet'
 #: projects/doctype/timesheet/timesheet.json
-#, fuzzy
 msgctxt "Timesheet"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validée"
 
 #. Option for the 'Status' (Select) field in DocType 'Work Order'
 #: manufacturing/doctype/work_order/work_order.json
-#, fuzzy
 msgctxt "Work Order"
 msgid "Submitted"
-msgstr "validée"
+msgstr "Validé"
 
 msgid "Submitting Review ..."
 msgstr "Soumettre une révision ..."
@@ -92154,7 +91929,6 @@ msgstr "URL de redirection en cas de succès"
 
 #. Label of a Data field in DocType 'Appointment Booking Settings'
 #: crm/doctype/appointment_booking_settings/appointment_booking_settings.json
-#, fuzzy
 msgctxt "Appointment Booking Settings"
 msgid "Success Redirect URL"
 msgstr "URL de redirection en cas de succès"
@@ -93102,7 +92876,6 @@ msgstr "Numéro de Pièce du Fournisseur"
 
 #. Label of a Table field in DocType 'Supplier'
 #: buying/doctype/supplier/supplier.json
-#, fuzzy
 msgctxt "Supplier"
 msgid "Supplier Portal Users"
 msgstr "Utilisateurs du portail fournisseur"
@@ -93276,10 +93049,9 @@ msgstr "Variable de la Fiche d'Évaluation Fournisseur"
 
 #. Label of a Link in the Buying Workspace
 #: buying/workspace/buying/buying.json
-#, fuzzy
 msgctxt "Supplier Scorecard Variable"
 msgid "Supplier Scorecard Variable"
-msgstr "Variable de la Fiche d'Évaluation Fournisseur"
+msgstr "Variable de la fiche d'évaluation fournisseur"
 
 msgid "Supplier Scorecards"
 msgstr "Evaluation des fournisseurs"
@@ -93486,10 +93258,9 @@ msgstr "Changer de mode de paiement"
 
 #. Label of a Data field in DocType 'UOM'
 #: setup/doctype/uom/uom.json
-#, fuzzy
 msgctxt "UOM"
 msgid "Symbol"
-msgstr "Vendu"
+msgstr "Symbole"
 
 msgid "Sync Based On"
 msgstr "Synchronisation basée sur"
@@ -97346,14 +97117,12 @@ msgstr "Seuil de suggestion (en pourcentage)"
 
 #. Label of a Data field in DocType 'BOM'
 #: manufacturing/doctype/bom/bom.json
-#, fuzzy
 msgctxt "BOM"
 msgid "Thumbnail"
 msgstr "Vignette"
 
 #. Label of a Data field in DocType 'BOM Website Operation'
 #: manufacturing/doctype/bom_website_operation/bom_website_operation.json
-#, fuzzy
 msgctxt "BOM Website Operation"
 msgid "Thumbnail"
 msgstr "Vignette"
@@ -98280,10 +98049,9 @@ msgstr "À Livrer et Facturer"
 
 #. Label of a Date field in DocType 'Production Plan'
 #: manufacturing/doctype/production_plan/production_plan.json
-#, fuzzy
 msgctxt "Production Plan"
 msgid "To Delivery Date"
-msgstr "Vers la date de livraison"
+msgstr "A la date de livraison"
 
 msgid "To Discuss"
 msgstr "À Discuter"
@@ -99595,10 +99363,9 @@ msgstr "Valeur Entrante Totale"
 
 #. Label of a Currency field in DocType 'Stock Entry'
 #: stock/doctype/stock_entry/stock_entry.json
-#, fuzzy
 msgctxt "Stock Entry"
 msgid "Total Incoming Value (Receipt)"
-msgstr "Valeur totale d'entrée (reçu)"
+msgstr "Valeur entrante totale (reçu)"
 
 #. Label of a Currency field in DocType 'Dunning'
 #: accounts/doctype/dunning/dunning.json
@@ -99797,10 +99564,9 @@ msgstr "Valeur Sortante Totale"
 
 #. Label of a Currency field in DocType 'Stock Entry'
 #: stock/doctype/stock_entry/stock_entry.json
-#, fuzzy
 msgctxt "Stock Entry"
 msgid "Total Outgoing Value (Consumption)"
-msgstr "Valeur totale sortante (consommation)"
+msgstr "Valeur sortante totale (consommation)"
 
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool_dashboard.html:9
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:97
@@ -100298,14 +100064,12 @@ msgstr "Total des impayés: {0}"
 
 #. Label of a Currency field in DocType 'Asset Capitalization'
 #: assets/doctype/asset_capitalization/asset_capitalization.json
-#, fuzzy
 msgctxt "Asset Capitalization"
 msgid "Total Value"
 msgstr "Valeur totale"
 
 #. Label of a Currency field in DocType 'Asset Repair Consumed Item'
 #: assets/doctype/asset_repair_consumed_item/asset_repair_consumed_item.json
-#, fuzzy
 msgctxt "Asset Repair Consumed Item"
 msgid "Total Value"
 msgstr "Valeur totale"
@@ -100653,7 +100417,6 @@ msgstr "Information de statut de suivi"
 
 #. Label of a Small Text field in DocType 'Shipment'
 #: stock/doctype/shipment/shipment.json
-#, fuzzy
 msgctxt "Shipment"
 msgid "Tracking URL"
 msgstr "URL de suivi"
@@ -101537,269 +101300,231 @@ msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Asset Capitalization Service Item'
 #: assets/doctype/asset_capitalization_service_item/asset_capitalization_service_item.json
-#, fuzzy
 msgctxt "Asset Capitalization Service Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'BOM Creator'
 #: manufacturing/doctype/bom_creator/bom_creator.json
-#, fuzzy
 msgctxt "BOM Creator"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'BOM Creator Item'
 #: manufacturing/doctype/bom_creator_item/bom_creator_item.json
-#, fuzzy
 msgctxt "BOM Creator Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'BOM Item'
 #: manufacturing/doctype/bom_item/bom_item.json
-#, fuzzy
 msgctxt "BOM Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Bin'
 #: stock/doctype/bin/bin.json
-#, fuzzy
 msgctxt "Bin"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Delivery Note Item'
 #: stock/doctype/delivery_note_item/delivery_note_item.json
-#, fuzzy
 msgctxt "Delivery Note Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Delivery Stop'
 #: stock/doctype/delivery_stop/delivery_stop.json
-#, fuzzy
 msgctxt "Delivery Stop"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Item Barcode'
 #: stock/doctype/item_barcode/item_barcode.json
-#, fuzzy
 msgctxt "Item Barcode"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Item Price'
 #: stock/doctype/item_price/item_price.json
-#, fuzzy
 msgctxt "Item Price"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Job Card Item'
 #: manufacturing/doctype/job_card_item/job_card_item.json
-#, fuzzy
 msgctxt "Job Card Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Material Request Item'
 #: stock/doctype/material_request_item/material_request_item.json
-#, fuzzy
 msgctxt "Material Request Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Material Request Plan Item'
 #: manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
-#, fuzzy
 msgctxt "Material Request Plan Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Opportunity Item'
 #: crm/doctype/opportunity_item/opportunity_item.json
-#, fuzzy
 msgctxt "Opportunity Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'POS Invoice Item'
 #: accounts/doctype/pos_invoice_item/pos_invoice_item.json
-#, fuzzy
 msgctxt "POS Invoice Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Packed Item'
 #: stock/doctype/packed_item/packed_item.json
-#, fuzzy
 msgctxt "Packed Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Packing Slip Item'
 #: stock/doctype/packing_slip_item/packing_slip_item.json
-#, fuzzy
 msgctxt "Packing Slip Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Pick List Item'
 #: stock/doctype/pick_list_item/pick_list_item.json
-#, fuzzy
 msgctxt "Pick List Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Pricing Rule'
 #: accounts/doctype/pricing_rule/pricing_rule.json
-#, fuzzy
 msgctxt "Pricing Rule"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Pricing Rule Brand'
 #: accounts/doctype/pricing_rule_brand/pricing_rule_brand.json
-#, fuzzy
 msgctxt "Pricing Rule Brand"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Pricing Rule Item Code'
 #: accounts/doctype/pricing_rule_item_code/pricing_rule_item_code.json
-#, fuzzy
 msgctxt "Pricing Rule Item Code"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Pricing Rule Item Group'
 #: accounts/doctype/pricing_rule_item_group/pricing_rule_item_group.json
-#, fuzzy
 msgctxt "Pricing Rule Item Group"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Product Bundle Item'
 #: selling/doctype/product_bundle_item/product_bundle_item.json
-#, fuzzy
 msgctxt "Product Bundle Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Production Plan Item'
 #: manufacturing/doctype/production_plan_item/production_plan_item.json
-#, fuzzy
 msgctxt "Production Plan Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Production Plan Sub Assembly Item'
 #: manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
-#, fuzzy
 msgctxt "Production Plan Sub Assembly Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Promotional Scheme Product Discount'
 #: accounts/doctype/promotional_scheme_product_discount/promotional_scheme_product_discount.json
-#, fuzzy
 msgctxt "Promotional Scheme Product Discount"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Purchase Invoice Item'
 #: accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
-#, fuzzy
 msgctxt "Purchase Invoice Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Purchase Order Item'
 #: buying/doctype/purchase_order_item/purchase_order_item.json
-#, fuzzy
 msgctxt "Purchase Order Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Purchase Receipt Item'
 #: stock/doctype/purchase_receipt_item/purchase_receipt_item.json
-#, fuzzy
 msgctxt "Purchase Receipt Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Putaway Rule'
 #: stock/doctype/putaway_rule/putaway_rule.json
-#, fuzzy
 msgctxt "Putaway Rule"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Quality Goal Objective'
 #: quality_management/doctype/quality_goal_objective/quality_goal_objective.json
-#, fuzzy
 msgctxt "Quality Goal Objective"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Quality Review Objective'
 #: quality_management/doctype/quality_review_objective/quality_review_objective.json
-#, fuzzy
 msgctxt "Quality Review Objective"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Quotation Item'
 #: selling/doctype/quotation_item/quotation_item.json
-#, fuzzy
 msgctxt "Quotation Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Request for Quotation Item'
 #: buying/doctype/request_for_quotation_item/request_for_quotation_item.json
-#, fuzzy
 msgctxt "Request for Quotation Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Sales Invoice Item'
 #: accounts/doctype/sales_invoice_item/sales_invoice_item.json
-#, fuzzy
 msgctxt "Sales Invoice Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Sales Order Item'
 #: selling/doctype/sales_order_item/sales_order_item.json
-#, fuzzy
 msgctxt "Sales Order Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Stock Entry Detail'
 #: stock/doctype/stock_entry_detail/stock_entry_detail.json
-#, fuzzy
 msgctxt "Stock Entry Detail"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'Supplier Quotation Item'
 #: buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#, fuzzy
 msgctxt "Supplier Quotation Item"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 #. Label of a Link field in DocType 'UOM Conversion Detail'
 #: stock/doctype/uom_conversion_detail/uom_conversion_detail.json
-#, fuzzy
 msgctxt "UOM Conversion Detail"
 msgid "UOM"
-msgstr "uom"
+msgstr "Unité de mesure"
 
 msgid "UOM Categories"
 msgstr "Catégories d'unités de mesure"
@@ -101927,7 +101652,6 @@ msgstr "Un facteur de conversion est requis pour l'unité de mesure : {0} dans l
 
 #. Description of the 'Default UOM' (Link) field in DocType 'Tally Migration'
 #: erpnext_integrations/doctype/tally_migration/tally_migration.json
-#, fuzzy
 msgctxt "Tally Migration"
 msgid "UOM in case unspecified in imported data"
 msgstr "Unité de mesure si non spécifiée dans les données importées"
@@ -101945,38 +101669,33 @@ msgstr "{0} introuvable pour l'article {1}"
 
 #. Label of a Table field in DocType 'Item'
 #: stock/doctype/item/item.json
-#, fuzzy
 msgctxt "Item"
 msgid "UOMs"
 msgstr "Unités de mesure"
 
 #. Label of a Attach field in DocType 'Tally Migration'
 #: erpnext_integrations/doctype/tally_migration/tally_migration.json
-#, fuzzy
 msgctxt "Tally Migration"
 msgid "UOMs"
 msgstr "Unités de mesure"
 
 #. Option for the 'Barcode Type' (Select) field in DocType 'Item Barcode'
 #: stock/doctype/item_barcode/item_barcode.json
-#, fuzzy
 msgctxt "Item Barcode"
 msgid "UPC"
 msgstr "UPC"
 
 #. Option for the 'Barcode Type' (Select) field in DocType 'Item Barcode'
 #: stock/doctype/item_barcode/item_barcode.json
-#, fuzzy
 msgctxt "Item Barcode"
 msgid "UPC-A"
 msgstr "UPC-A"
 
 #. Label of a Data field in DocType 'Video'
 #: utilities/doctype/video/video.json
-#, fuzzy
 msgctxt "Video"
 msgid "URL"
-msgstr "Violet"
+msgstr "URL"
 
 #: utilities/doctype/video/video.py:113
 msgid "URL can only be a string"
@@ -102154,7 +101873,6 @@ msgstr "Unité de mesure"
 #. Label of a Link in the Home Workspace
 #. Label of a Link in the Stock Workspace
 #: setup/workspace/home/home.json stock/workspace/stock/stock.json
-#, fuzzy
 msgctxt "UOM"
 msgid "Unit of Measure (UOM)"
 msgstr "Unité de mesure"
@@ -102177,10 +101895,9 @@ msgstr "Unité de mesure correspondant à une minute"
 
 #. Label of a Section Break field in DocType 'Item'
 #: stock/doctype/item/item.json
-#, fuzzy
 msgctxt "Item"
 msgid "Units of Measure"
-msgstr "Unités de Mesure"
+msgstr "Unités de mesure"
 
 #: buying/doctype/supplier_scorecard/supplier_scorecard_list.js:10
 #: projects/doctype/project/project_dashboard.html:7
@@ -102966,7 +102683,6 @@ msgstr "Tranche supérieure"
 
 #. Option for the 'Priority' (Select) field in DocType 'Task'
 #: projects/doctype/task/task.json
-#, fuzzy
 msgctxt "Task"
 msgid "Urgent"
 msgstr "Urgent"
@@ -102977,21 +102693,18 @@ msgstr "Utilisez le bouton 'Repost en tâche de fond' pour lancer la tâche de f
 
 #. Label of a Check field in DocType 'Batch'
 #: stock/doctype/batch/batch.json
-#, fuzzy
 msgctxt "Batch"
 msgid "Use Batch-wise Valuation"
 msgstr "Utilisation de la valorisation par lot"
 
 #. Label of a Check field in DocType 'Purchase Invoice'
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
-#, fuzzy
 msgctxt "Purchase Invoice"
 msgid "Use Company Default Round Off Cost Center"
 msgstr "Utiliser le centre de coût d'arrondi par défaut de la société"
 
 #. Label of a Check field in DocType 'Sales Invoice'
 #: accounts/doctype/sales_invoice/sales_invoice.json
-#, fuzzy
 msgctxt "Sales Invoice"
 msgid "Use Company default Cost Center for Round off"
 msgstr "Utiliser le centre de coût par défaut de la société pour les arrondis"
@@ -103002,7 +102715,6 @@ msgstr "Utiliser le format de flux de trésorerie personnalisé"
 #. Description of the 'Calculate Estimated Arrival Times' (Button) field in
 #. DocType 'Delivery Trip'
 #: stock/doctype/delivery_trip/delivery_trip.json
-#, fuzzy
 msgctxt "Delivery Trip"
 msgid "Use Google Maps Direction API to calculate estimated arrival times"
 msgstr "Utiliser l'API Google Maps Direction pour calculer l'arrivée estimée"
@@ -103010,7 +102722,6 @@ msgstr "Utiliser l'API Google Maps Direction pour calculer l'arrivée estimée"
 #. Description of the 'Optimize Route' (Button) field in DocType 'Delivery
 #. Trip'
 #: stock/doctype/delivery_trip/delivery_trip.json
-#, fuzzy
 msgctxt "Delivery Trip"
 msgid "Use Google Maps Direction API to optimize route"
 msgstr "Utiliser l'API Google Maps Direction pour optimiser l'itinéraire"
@@ -103023,21 +102734,18 @@ msgstr ""
 
 #. Label of a Check field in DocType 'Stock Reposting Settings'
 #: stock/doctype/stock_reposting_settings/stock_reposting_settings.json
-#, fuzzy
 msgctxt "Stock Reposting Settings"
 msgid "Use Item based reposting"
-msgstr "Utilisation du transfert basé sur les articles"
+msgstr "Utilisation le reposting baser sur les articles"
 
 #. Label of a Check field in DocType 'Stock Entry'
 #: stock/doctype/stock_entry/stock_entry.json
-#, fuzzy
 msgctxt "Stock Entry"
 msgid "Use Multi-Level BOM"
 msgstr "Utiliser une nomenclature à plusieurs niveaux"
 
 #. Label of a Check field in DocType 'Work Order'
 #: manufacturing/doctype/work_order/work_order.json
-#, fuzzy
 msgctxt "Work Order"
 msgid "Use Multi-Level BOM"
 msgstr "Utiliser une nomenclature à plusieurs niveaux"
@@ -103053,105 +102761,90 @@ msgstr "Utiliser la sandbox"
 
 #. Label of a Check field in DocType 'Stock Settings'
 #: stock/doctype/stock_settings/stock_settings.json
-#, fuzzy
 msgctxt "Stock Settings"
 msgid "Use Serial / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'Asset Capitalization Stock Item'
 #: assets/doctype/asset_capitalization_stock_item/asset_capitalization_stock_item.json
-#, fuzzy
 msgctxt "Asset Capitalization Stock Item"
 msgid "Use Serial No / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'Delivery Note Item'
 #: stock/doctype/delivery_note_item/delivery_note_item.json
-#, fuzzy
 msgctxt "Delivery Note Item"
 msgid "Use Serial No / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'POS Invoice Item'
 #: accounts/doctype/pos_invoice_item/pos_invoice_item.json
-#, fuzzy
 msgctxt "POS Invoice Item"
 msgid "Use Serial No / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'Packed Item'
 #: stock/doctype/packed_item/packed_item.json
-#, fuzzy
 msgctxt "Packed Item"
 msgid "Use Serial No / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'Pick List Item'
 #: stock/doctype/pick_list_item/pick_list_item.json
-#, fuzzy
 msgctxt "Pick List Item"
 msgid "Use Serial No / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'Purchase Invoice Item'
 #: accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
-#, fuzzy
 msgctxt "Purchase Invoice Item"
 msgid "Use Serial No / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'Purchase Receipt Item'
 #: stock/doctype/purchase_receipt_item/purchase_receipt_item.json
-#, fuzzy
 msgctxt "Purchase Receipt Item"
 msgid "Use Serial No / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'Sales Invoice Item'
 #: accounts/doctype/sales_invoice_item/sales_invoice_item.json
-#, fuzzy
 msgctxt "Sales Invoice Item"
 msgid "Use Serial No / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'Stock Entry Detail'
 #: stock/doctype/stock_entry_detail/stock_entry_detail.json
-#, fuzzy
 msgctxt "Stock Entry Detail"
 msgid "Use Serial No / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'Stock Reconciliation Item'
 #: stock/doctype/stock_reconciliation_item/stock_reconciliation_item.json
-#, fuzzy
 msgctxt "Stock Reconciliation Item"
 msgid "Use Serial No / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'Subcontracting Receipt Item'
 #: subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
-#, fuzzy
 msgctxt "Subcontracting Receipt Item"
 msgid "Use Serial No / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'Subcontracting Receipt Supplied Item'
 #: subcontracting/doctype/subcontracting_receipt_supplied_item/subcontracting_receipt_supplied_item.json
-#, fuzzy
 msgctxt "Subcontracting Receipt Supplied Item"
 msgid "Use Serial No / Batch Fields"
 msgstr "Utiliser le champs N° de série / Lot"
 
 #. Label of a Check field in DocType 'Buying Settings'
 #: buying/doctype/buying_settings/buying_settings.json
-#, fuzzy
 msgctxt "Buying Settings"
 msgid "Use Transaction Date Exchange Rate"
 msgstr "Utiliser le taux de change de la date de transaction"
 
 #. Label of a Check field in DocType 'Purchase Invoice'
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
-#, fuzzy
 msgctxt "Purchase Invoice"
 msgid "Use Transaction Date Exchange Rate"
 msgstr "Utiliser le taux de change de la date de transaction"
@@ -103168,7 +102861,6 @@ msgstr "Utilisez un nom différent du nom du précédent projet"
 
 #. Label of a Check field in DocType 'Tax Rule'
 #: accounts/doctype/tax_rule/tax_rule.json
-#, fuzzy
 msgctxt "Tax Rule"
 msgid "Use for Shopping Cart"
 msgstr "Utiliser pour le panier"
@@ -103187,7 +102879,6 @@ msgstr "Utilisez vos crédits"
 
 #. Label of a Int field in DocType 'Coupon Code'
 #: accounts/doctype/coupon_code/coupon_code.json
-#, fuzzy
 msgctxt "Coupon Code"
 msgid "Used"
 msgstr "Utilisations"
@@ -103195,10 +102886,9 @@ msgstr "Utilisations"
 #. Description of the 'Sales Order Date' (Date) field in DocType 'Sales Order
 #. Item'
 #: selling/doctype/sales_order_item/sales_order_item.json
-#, fuzzy
 msgctxt "Sales Order Item"
 msgid "Used for Production Plan"
-msgstr "Utilisé pour Plan de Production"
+msgstr "Utilisé pour plan de production"
 
 msgid "Used for item bookings synchronization with Google Calendar"
 msgstr "Utilisé pour la synchronisation des réservations d'articles avec Google Agenda"
@@ -103213,56 +102903,48 @@ msgstr "Utilisateur"
 
 #. Label of a Link field in DocType 'Asset Activity'
 #: assets/doctype/asset_activity/asset_activity.json
-#, fuzzy
 msgctxt "Asset Activity"
 msgid "User"
 msgstr "Utilisateur"
 
 #. Label of a Link field in DocType 'Cashier Closing'
 #: accounts/doctype/cashier_closing/cashier_closing.json
-#, fuzzy
 msgctxt "Cashier Closing"
 msgid "User"
 msgstr "Utilisateur"
 
 #. Label of a Link field in DocType 'POS Profile User'
 #: accounts/doctype/pos_profile_user/pos_profile_user.json
-#, fuzzy
 msgctxt "POS Profile User"
 msgid "User"
 msgstr "Utilisateur"
 
 #. Label of a Link field in DocType 'Portal User'
 #: utilities/doctype/portal_user/portal_user.json
-#, fuzzy
 msgctxt "Portal User"
 msgid "User"
 msgstr "Utilisateur"
 
 #. Label of a Link field in DocType 'Project User'
 #: projects/doctype/project_user/project_user.json
-#, fuzzy
 msgctxt "Project User"
 msgid "User"
 msgstr "Utilisateur"
 
 #. Option for the 'Type' (Select) field in DocType 'Quality Feedback'
 #: quality_management/doctype/quality_feedback/quality_feedback.json
-#, fuzzy
 msgctxt "Quality Feedback"
 msgid "User"
 msgstr "Utilisateur"
 
 #. Label of a Link field in DocType 'Timesheet'
 #: projects/doctype/timesheet/timesheet.json
-#, fuzzy
 msgctxt "Timesheet"
 msgid "User"
 msgstr "Utilisateur"
 
 #. Label of a Link field in DocType 'Voice Call Settings'
 #: telephony/doctype/voice_call_settings/voice_call_settings.json
-#, fuzzy
 msgctxt "Voice Call Settings"
 msgid "User"
 msgstr "Utilisateur"
@@ -103365,14 +103047,12 @@ msgstr "L'utilisateur {} est désactivé. Veuillez sélectionner un utilisateur/
 #. Label of a Section Break field in DocType 'Project'
 #. Label of a Table field in DocType 'Project'
 #: projects/doctype/project/project.json
-#, fuzzy
 msgctxt "Project"
 msgid "Users"
 msgstr "Utilisateurs"
 
 #. Label of a Table field in DocType 'Project Update'
 #: projects/doctype/project_update/project_update.json
-#, fuzzy
 msgctxt "Project Update"
 msgid "Users"
 msgstr "Utilisateurs"
@@ -103494,56 +103174,48 @@ msgstr "Valide à partir du"
 
 #. Label of a Date field in DocType 'Cost Center Allocation'
 #: accounts/doctype/cost_center_allocation/cost_center_allocation.json
-#, fuzzy
 msgctxt "Cost Center Allocation"
 msgid "Valid From"
 msgstr "Valide à partir du"
 
 #. Label of a Date field in DocType 'Coupon Code'
 #: accounts/doctype/coupon_code/coupon_code.json
-#, fuzzy
 msgctxt "Coupon Code"
 msgid "Valid From"
 msgstr "Valide à partir du"
 
 #. Label of a Date field in DocType 'Item Price'
 #: stock/doctype/item_price/item_price.json
-#, fuzzy
 msgctxt "Item Price"
 msgid "Valid From"
 msgstr "Valide à partir du"
 
 #. Label of a Date field in DocType 'Item Tax'
 #: stock/doctype/item_tax/item_tax.json
-#, fuzzy
 msgctxt "Item Tax"
 msgid "Valid From"
 msgstr "Valide à partir du"
 
 #. Label of a Date field in DocType 'Lower Deduction Certificate'
 #: regional/doctype/lower_deduction_certificate/lower_deduction_certificate.json
-#, fuzzy
 msgctxt "Lower Deduction Certificate"
 msgid "Valid From"
 msgstr "Valide à partir du"
 
 #. Label of a Date field in DocType 'Pricing Rule'
 #: accounts/doctype/pricing_rule/pricing_rule.json
-#, fuzzy
 msgctxt "Pricing Rule"
 msgid "Valid From"
 msgstr "Valide à partir du"
 
 #. Label of a Date field in DocType 'Promotional Scheme'
 #: accounts/doctype/promotional_scheme/promotional_scheme.json
-#, fuzzy
 msgctxt "Promotional Scheme"
 msgid "Valid From"
 msgstr "Valide à partir du"
 
 #. Label of a Section Break field in DocType 'Service Level Agreement'
 #: support/doctype/service_level_agreement/service_level_agreement.json
-#, fuzzy
 msgctxt "Service Level Agreement"
 msgid "Valid From"
 msgstr "Valide à partir du"
@@ -103566,56 +103238,48 @@ msgstr "Valable jusqu'au"
 
 #. Label of a Date field in DocType 'Quotation'
 #: selling/doctype/quotation/quotation.json
-#, fuzzy
 msgctxt "Quotation"
 msgid "Valid Till"
 msgstr "Valable jusqu'au"
 
 #. Label of a Date field in DocType 'Supplier Quotation'
 #: buying/doctype/supplier_quotation/supplier_quotation.json
-#, fuzzy
 msgctxt "Supplier Quotation"
 msgid "Valid Till"
 msgstr "Valable jusqu'au"
 
 #. Label of a Date field in DocType 'Coupon Code'
 #: accounts/doctype/coupon_code/coupon_code.json
-#, fuzzy
 msgctxt "Coupon Code"
 msgid "Valid Up To"
 msgstr "Valide jusqu'au"
 
 #. Label of a Date field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
-#, fuzzy
 msgctxt "Employee"
 msgid "Valid Up To"
 msgstr "Valide jusqu'au"
 
 #. Label of a Date field in DocType 'Item Price'
 #: stock/doctype/item_price/item_price.json
-#, fuzzy
 msgctxt "Item Price"
 msgid "Valid Up To"
 msgstr "Valide jusqu'au"
 
 #. Label of a Date field in DocType 'Lower Deduction Certificate'
 #: regional/doctype/lower_deduction_certificate/lower_deduction_certificate.json
-#, fuzzy
 msgctxt "Lower Deduction Certificate"
 msgid "Valid Up To"
 msgstr "Valide jusqu'au"
 
 #. Label of a Date field in DocType 'Pricing Rule'
 #: accounts/doctype/pricing_rule/pricing_rule.json
-#, fuzzy
 msgctxt "Pricing Rule"
 msgid "Valid Up To"
 msgstr "Valide jusqu'au"
 
 #. Label of a Date field in DocType 'Promotional Scheme'
 #: accounts/doctype/promotional_scheme/promotional_scheme.json
-#, fuzzy
 msgctxt "Promotional Scheme"
 msgid "Valid Up To"
 msgstr "Valide jusqu'au"
@@ -103637,10 +103301,9 @@ msgstr "Valide jusqu'au"
 
 #. Label of a Table field in DocType 'Shipping Rule'
 #: accounts/doctype/shipping_rule/shipping_rule.json
-#, fuzzy
 msgctxt "Shipping Rule"
 msgid "Valid for Countries"
-msgstr "Valable pour les Pays"
+msgstr "Valable pour les pays"
 
 #: accounts/doctype/pricing_rule/pricing_rule.py:299
 msgid "Valid from and valid upto fields are mandatory for the cumulative"
@@ -103665,42 +103328,36 @@ msgstr "Valider"
 
 #. Label of a Check field in DocType 'Pricing Rule'
 #: accounts/doctype/pricing_rule/pricing_rule.json
-#, fuzzy
 msgctxt "Pricing Rule"
 msgid "Validate Applied Rule"
 msgstr "Valider la règle appliquée"
 
 #. Label of a Check field in DocType 'Promotional Scheme Price Discount'
 #: accounts/doctype/promotional_scheme_price_discount/promotional_scheme_price_discount.json
-#, fuzzy
 msgctxt "Promotional Scheme Price Discount"
 msgid "Validate Applied Rule"
 msgstr "Valider la règle appliquée"
 
 #. Label of a Check field in DocType 'Inventory Dimension'
 #: stock/doctype/inventory_dimension/inventory_dimension.json
-#, fuzzy
 msgctxt "Inventory Dimension"
 msgid "Validate Negative Stock"
 msgstr "Valider le stock négatif"
 
 #. Label of a Section Break field in DocType 'Pricing Rule'
 #: accounts/doctype/pricing_rule/pricing_rule.json
-#, fuzzy
 msgctxt "Pricing Rule"
 msgid "Validate Pricing Rule"
-msgstr "Valider la règle appliquée"
+msgstr "Valider la règle de prix"
 
 #. Label of a Check field in DocType 'Selling Settings'
 #: selling/doctype/selling_settings/selling_settings.json
-#, fuzzy
 msgctxt "Selling Settings"
 msgid "Validate Selling Price for Item Against Purchase Rate or Valuation Rate"
 msgstr "Valider le prix de vente de l'article par rapport à son prix d'achat ou son taux de valorisation"
 
 #. Label of a Check field in DocType 'POS Profile'
 #: accounts/doctype/pos_profile/pos_profile.json
-#, fuzzy
 msgctxt "POS Profile"
 msgid "Validate Stock on Save"
 msgstr "Valider le stock à la sauvegarde"
@@ -103716,7 +103373,6 @@ msgstr "Date de validation"
 
 #. Label of a Section Break field in DocType 'Tax Rule'
 #: accounts/doctype/tax_rule/tax_rule.json
-#, fuzzy
 msgctxt "Tax Rule"
 msgid "Validity"
 msgstr "Validité"
@@ -103733,17 +103389,15 @@ msgstr "Date de début de validité"
 
 #. Label of a Section Break field in DocType 'Coupon Code'
 #: accounts/doctype/coupon_code/coupon_code.json
-#, fuzzy
 msgctxt "Coupon Code"
 msgid "Validity and Usage"
 msgstr "Validité et utilisation"
 
 #. Label of a Int field in DocType 'Bank Guarantee'
 #: accounts/doctype/bank_guarantee/bank_guarantee.json
-#, fuzzy
 msgctxt "Bank Guarantee"
 msgid "Validity in Days"
-msgstr "Validité en Jours"
+msgstr "Validité en jours"
 
 #: selling/doctype/quotation/quotation.py:345
 msgid "Validity period of this quotation has ended."
@@ -103752,7 +103406,6 @@ msgstr "La période de validité de ce devis a pris fin."
 #. Option for the 'Consider Tax or Charge for' (Select) field in DocType
 #. 'Purchase Taxes and Charges'
 #: accounts/doctype/purchase_taxes_and_charges/purchase_taxes_and_charges.json
-#, fuzzy
 msgctxt "Purchase Taxes and Charges"
 msgid "Valuation"
 msgstr "Valorisation"
@@ -103906,7 +103559,6 @@ msgstr "Valorisation vs Prix d'achat pour les articles stockés"
 #. Option for the 'Consider Tax or Charge for' (Select) field in DocType
 #. 'Purchase Taxes and Charges'
 #: accounts/doctype/purchase_taxes_and_charges/purchase_taxes_and_charges.json
-#, fuzzy
 msgctxt "Purchase Taxes and Charges"
 msgid "Valuation and Total"
 msgstr "Valorisation et total"
@@ -103937,42 +103589,36 @@ msgstr "Valeur"
 
 #. Group in Asset's connections
 #: assets/doctype/asset/asset.json
-#, fuzzy
 msgctxt "Asset"
 msgid "Value"
 msgstr "Valeur"
 
 #. Label of a Section Break field in DocType 'Asset Capitalization Asset Item'
 #: assets/doctype/asset_capitalization_asset_item/asset_capitalization_asset_item.json
-#, fuzzy
 msgctxt "Asset Capitalization Asset Item"
 msgid "Value"
 msgstr "Valeur"
 
 #. Label of a Data field in DocType 'Currency Exchange Settings Details'
 #: accounts/doctype/currency_exchange_settings_details/currency_exchange_settings_details.json
-#, fuzzy
 msgctxt "Currency Exchange Settings Details"
 msgid "Value"
 msgstr "Valeur"
 
 #. Label of a Currency field in DocType 'Shipment Delivery Note'
 #: stock/doctype/shipment_delivery_note/shipment_delivery_note.json
-#, fuzzy
 msgctxt "Shipment Delivery Note"
 msgid "Value"
 msgstr "Valeur"
 
 #. Label of a Float field in DocType 'Supplier Scorecard Scoring Variable'
 #: buying/doctype/supplier_scorecard_scoring_variable/supplier_scorecard_scoring_variable.json
-#, fuzzy
 msgctxt "Supplier Scorecard Scoring Variable"
 msgid "Value"
 msgstr "Valeur"
 
 #. Label of a Float field in DocType 'UOM Conversion Factor'
 #: setup/doctype/uom_conversion_factor/uom_conversion_factor.json
-#, fuzzy
 msgctxt "UOM Conversion Factor"
 msgid "Value"
 msgstr "Valeur"
@@ -103983,17 +103629,15 @@ msgstr "Valeur Après Amortissement"
 
 #. Label of a Currency field in DocType 'Asset'
 #: assets/doctype/asset/asset.json
-#, fuzzy
 msgctxt "Asset"
 msgid "Value After Depreciation"
-msgstr "Valeur Après Amortissement"
+msgstr "Valeur après amortissement"
 
 #. Label of a Currency field in DocType 'Asset Finance Book'
 #: assets/doctype/asset_finance_book/asset_finance_book.json
-#, fuzzy
 msgctxt "Asset Finance Book"
 msgid "Value After Depreciation"
-msgstr "Valeur Après Amortissement"
+msgstr "Valeur après amortissement"
 
 #. Label of a Section Break field in DocType 'Quality Inspection Reading'
 #: stock/doctype/quality_inspection_reading/quality_inspection_reading.json
@@ -104003,7 +103647,6 @@ msgid "Value Based Inspection"
 msgstr "Inspection basée sur des valeurs"
 
 #: stock/report/stock_ledger/stock_ledger.py:292
-#, fuzzy
 msgid "Value Change"
 msgstr "Valeurs modifiées"
 
@@ -104033,7 +103676,6 @@ msgstr "La valeur doit être entre {0} et {1}"
 
 #. Label of a Currency field in DocType 'Shipment'
 #: stock/doctype/shipment/shipment.json
-#, fuzzy
 msgctxt "Shipment"
 msgid "Value of Goods"
 msgstr "Valeur des biens"
@@ -104081,7 +103723,6 @@ msgstr "Nom de la Variable"
 
 #. Label of a Table field in DocType 'Supplier Scorecard Period'
 #: buying/doctype/supplier_scorecard_period/supplier_scorecard_period.json
-#, fuzzy
 msgctxt "Supplier Scorecard Period"
 msgid "Variables"
 msgstr "Variables"
@@ -104124,10 +103765,9 @@ msgstr "Nomenclature variante"
 
 #. Label of a Select field in DocType 'Item'
 #: stock/doctype/item/item.json
-#, fuzzy
 msgctxt "Item"
 msgid "Variant Based On"
-msgstr "Variante Basée Sur"
+msgstr "Variante basée Sur"
 
 #: stock/doctype/item/item.py:883
 msgid "Variant Based On cannot be changed"
@@ -104155,14 +103795,12 @@ msgstr "Variante De"
 
 #. Label of a Link field in DocType 'Item'
 #: stock/doctype/item/item.json
-#, fuzzy
 msgctxt "Item"
 msgid "Variant Of"
 msgstr "Variante de"
 
 #. Label of a Link field in DocType 'Item Variant Attribute'
 #: stock/doctype/item_variant_attribute/item_variant_attribute.json
-#, fuzzy
 msgctxt "Item Variant Attribute"
 msgid "Variant Of"
 msgstr "Variante de"
@@ -104173,7 +103811,6 @@ msgstr "La création de variantes a été placée en file d'attente."
 
 #. Label of a Tab Break field in DocType 'Item'
 #: stock/doctype/item/item.json
-#, fuzzy
 msgctxt "Item"
 msgid "Variants"
 msgstr "Variantes"
@@ -104191,7 +103828,6 @@ msgstr "Véhicule"
 
 #. Label of a Link field in DocType 'Delivery Trip'
 #: stock/doctype/delivery_trip/delivery_trip.json
-#, fuzzy
 msgctxt "Delivery Trip"
 msgid "Vehicle"
 msgstr "Véhicule"
@@ -104242,10 +103878,9 @@ msgstr "Le type de véhicule est obligatoire si le mode de transport est la rout
 
 #. Label of a Currency field in DocType 'Vehicle'
 #: setup/doctype/vehicle/vehicle.json
-#, fuzzy
 msgctxt "Vehicle"
 msgid "Vehicle Value"
-msgstr "Valeur du Véhicule"
+msgstr "Valeur du véhicule"
 
 #: assets/report/fixed_asset_register/fixed_asset_register.py:473
 msgid "Vendor Name"
@@ -104290,10 +103925,9 @@ msgstr "La vérification a échoué. Veuillez vérifier votre lien."
 
 #. Label of a Data field in DocType 'Quality Inspection'
 #: stock/doctype/quality_inspection/quality_inspection.json
-#, fuzzy
 msgctxt "Quality Inspection"
 msgid "Verified By"
-msgstr "Vérifié Par"
+msgstr "Vérifié par"
 
 #: templates/emails/confirm_appointment.html:6
 #: www/book_appointment/verify/index.html:4
@@ -104308,23 +103942,20 @@ msgstr "Chevauchement"
 
 #. Label of a Check field in DocType 'Issue'
 #: support/doctype/issue/issue.json
-#, fuzzy
 msgctxt "Issue"
 msgid "Via Customer Portal"
 msgstr "Via le portail client"
 
 #. Label of a Check field in DocType 'Repost Item Valuation'
 #: stock/doctype/repost_item_valuation/repost_item_valuation.json
-#, fuzzy
 msgctxt "Repost Item Valuation"
 msgid "Via Landed Cost Voucher"
 msgstr "Via des réintégrations de frais à l'arrivée"
 
 #. Name of a DocType
 #: utilities/doctype/video/video.json
-#, fuzzy
 msgid "Video"
-msgstr "Voir"
+msgstr "Vidéo"
 
 #. Name of a DocType
 #: utilities/doctype/video/video_list.js:3
@@ -104438,7 +104069,6 @@ msgstr "Voir tous les commentaires"
 
 #. Label of a Check field in DocType 'Project User'
 #: projects/doctype/project_user/project_user.json
-#, fuzzy
 msgctxt "Project User"
 msgid "View attachments"
 msgstr "Voir les pièces jointes"
@@ -104457,23 +104087,20 @@ msgid "View invoices"
 msgstr "Voir les factures"
 
 #: utilities/report/youtube_interactions/youtube_interactions.py:25
-#, fuzzy
 msgid "Views"
-msgstr "Voir"
+msgstr "Vues"
 
 #. Label of a Float field in DocType 'Video'
 #: utilities/doctype/video/video.json
-#, fuzzy
 msgctxt "Video"
 msgid "Views"
-msgstr "Voir"
+msgstr "Vues"
 
 #. Option for the 'Provider' (Select) field in DocType 'Video'
 #: utilities/doctype/video/video.json
-#, fuzzy
 msgctxt "Video"
 msgid "Vimeo"
-msgstr "Voir"
+msgstr "Vimeo"
 
 msgid "Visit report for maintenance call."
 msgstr "Rapport de visite pour appel de maintenance"
@@ -104484,14 +104111,12 @@ msgstr "Visitez les forums"
 
 #. Label of a Check field in DocType 'Delivery Stop'
 #: stock/doctype/delivery_stop/delivery_stop.json
-#, fuzzy
 msgctxt "Delivery Stop"
 msgid "Visited"
 msgstr "Visite effectuée"
 
 #. Group in Maintenance Schedule's connections
 #: maintenance/doctype/maintenance_schedule/maintenance_schedule.json
-#, fuzzy
 msgctxt "Maintenance Schedule"
 msgid "Visits"
 msgstr "Visites"
@@ -104502,7 +104127,6 @@ msgstr "Atelier d'usine visuel"
 #. Option for the 'Communication Medium Type' (Select) field in DocType
 #. 'Communication Medium'
 #: communication/doctype/communication_medium/communication_medium.json
-#, fuzzy
 msgctxt "Communication Medium"
 msgid "Voice"
 msgstr "Voix"
@@ -106241,77 +105865,66 @@ msgstr "Poids par unité"
 
 #. Label of a Link field in DocType 'Delivery Note Item'
 #: stock/doctype/delivery_note_item/delivery_note_item.json
-#, fuzzy
 msgctxt "Delivery Note Item"
 msgid "Weight UOM"
 msgstr "Unité de mesure de poids"
 
 #. Label of a Link field in DocType 'Item'
 #: stock/doctype/item/item.json
-#, fuzzy
 msgctxt "Item"
 msgid "Weight UOM"
 msgstr "Unité de mesure de poids"
 
 #. Label of a Link field in DocType 'POS Invoice Item'
 #: accounts/doctype/pos_invoice_item/pos_invoice_item.json
-#, fuzzy
 msgctxt "POS Invoice Item"
 msgid "Weight UOM"
 msgstr "Unité de mesure de poids"
 
 #. Label of a Link field in DocType 'Packing Slip Item'
 #: stock/doctype/packing_slip_item/packing_slip_item.json
-#, fuzzy
 msgctxt "Packing Slip Item"
 msgid "Weight UOM"
 msgstr "Unité de mesure de poids"
 
 #. Label of a Link field in DocType 'Purchase Invoice Item'
 #: accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
-#, fuzzy
 msgctxt "Purchase Invoice Item"
 msgid "Weight UOM"
 msgstr "Unité de mesure de poids"
 
 #. Label of a Link field in DocType 'Purchase Order Item'
 #: buying/doctype/purchase_order_item/purchase_order_item.json
-#, fuzzy
 msgctxt "Purchase Order Item"
 msgid "Weight UOM"
 msgstr "Unité de mesure de poids"
 
 #. Label of a Link field in DocType 'Purchase Receipt Item'
 #: stock/doctype/purchase_receipt_item/purchase_receipt_item.json
-#, fuzzy
 msgctxt "Purchase Receipt Item"
 msgid "Weight UOM"
 msgstr "Unité de mesure de poids"
 
 #. Label of a Link field in DocType 'Quotation Item'
 #: selling/doctype/quotation_item/quotation_item.json
-#, fuzzy
 msgctxt "Quotation Item"
 msgid "Weight UOM"
 msgstr "Unité de mesure de poids"
 
 #. Label of a Link field in DocType 'Sales Invoice Item'
 #: accounts/doctype/sales_invoice_item/sales_invoice_item.json
-#, fuzzy
 msgctxt "Sales Invoice Item"
 msgid "Weight UOM"
 msgstr "Unité de mesure de poids"
 
 #. Label of a Link field in DocType 'Sales Order Item'
 #: selling/doctype/sales_order_item/sales_order_item.json
-#, fuzzy
 msgctxt "Sales Order Item"
 msgid "Weight UOM"
 msgstr "Unité de mesure de poids"
 
 #. Label of a Link field in DocType 'Supplier Quotation Item'
 #: buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#, fuzzy
 msgctxt "Supplier Quotation Item"
 msgid "Weight UOM"
 msgstr "Unité de mesure de poids"
@@ -106352,17 +105965,15 @@ msgstr "Description de l'activité"
 
 #. Label of a Data field in DocType 'Lead'
 #: crm/doctype/lead/lead.json
-#, fuzzy
 msgctxt "Lead"
 msgid "WhatsApp"
-msgstr "WhatsApp Non."
+msgstr "WhatsApp"
 
 #. Label of a Data field in DocType 'Opportunity'
 #: crm/doctype/opportunity/opportunity.json
-#, fuzzy
 msgctxt "Opportunity"
 msgid "WhatsApp"
-msgstr "WhatsApp Non."
+msgstr "WhatsApp"
 
 #. Label of a Int field in DocType 'Vehicle'
 #: setup/doctype/vehicle/vehicle.json
@@ -106419,10 +106030,9 @@ msgstr "Pour quelles raisons est-ce que ce candidat est qualifié pour ce poste 
 
 #. Option for the 'Marital Status' (Select) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
-#, fuzzy
 msgctxt "Employee"
 msgid "Widowed"
-msgstr "Veuf"
+msgstr "Veuf·ve"
 
 #. Label of a Int field in DocType 'Shipment Parcel'
 #: stock/doctype/shipment_parcel/shipment_parcel.json
@@ -107293,7 +106903,6 @@ msgstr "Perte"
 #. Option for the 'Depreciation Method' (Select) field in DocType 'Asset
 #. Depreciation Schedule'
 #: assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.json
-#, fuzzy
 msgctxt "Asset Depreciation Schedule"
 msgid "Written Down Value"
 msgstr "Valeur comptable nette"
@@ -107301,7 +106910,6 @@ msgstr "Valeur comptable nette"
 #. Option for the 'Depreciation Method' (Select) field in DocType 'Asset
 #. Finance Book'
 #: assets/doctype/asset_finance_book/asset_finance_book.json
-#, fuzzy
 msgctxt "Asset Finance Book"
 msgid "Written Down Value"
 msgstr "Valeur comptable nette"
@@ -107329,9 +106937,8 @@ msgstr "Fichiers XML analysés"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
-#, fuzzy
 msgid "Yard"
-msgstr "year"
+msgstr "Yard"
 
 #: selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py:60
 msgid "Year"
@@ -107340,10 +106947,9 @@ msgstr "Année"
 #. Option for the 'Billing Interval' (Select) field in DocType 'Subscription
 #. Plan'
 #: accounts/doctype/subscription_plan/subscription_plan.json
-#, fuzzy
 msgctxt "Subscription Plan"
 msgid "Year"
-msgstr "year"
+msgstr "Année"
 
 #. Label of a Date field in DocType 'Fiscal Year'
 #: accounts/doctype/fiscal_year/fiscal_year.json
@@ -107883,7 +107489,6 @@ msgstr "Interactions Youtube"
 #. Description of the 'ERPNext Company' (Data) field in DocType 'Tally
 #. Migration'
 #: erpnext_integrations/doctype/tally_migration/tally_migration.json
-#, fuzzy
 msgctxt "Tally Migration"
 msgid "Your Company set in ERPNext"
 msgstr "Votre société dans Dokos"
@@ -108181,9 +107786,8 @@ msgid "disabled user"
 msgstr "Utilisateur Désactivé"
 
 #: selling/page/point_of_sale/pos_item_cart.js:433
-#, fuzzy
 msgid "discount applied"
-msgstr "Validité de la remise"
+msgstr "Remise appliquée"
 
 msgid "dn"
 msgstr "dn"
@@ -108911,10 +108515,9 @@ msgstr "transaction_date"
 
 #. Description of the 'Coupon Code' (Data) field in DocType 'Coupon Code'
 #: accounts/doctype/coupon_code/coupon_code.json
-#, fuzzy
 msgctxt "Coupon Code"
 msgid "unique e.g. SAVE20  To be used to get discount"
-msgstr "Unique. Ex. NOEL19"
+msgstr "unique. Ex. NOEL19"
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:87
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:338
@@ -109644,9 +109247,9 @@ msgid "{0}% Delivered"
 msgstr "{0}&#37; Livré"
 
 #: accounts/doctype/payment_term/payment_term.js:15
-#, fuzzy, python-format
+#, python-format
 msgid "{0}% of total invoice value will be given as discount."
-msgstr "Une remise de {0}&#37; du montant total de la facture sera appliquée."
+msgstr "Une remise de {0}% du montant total de la facture sera appliquée."
 
 msgid "{0}&#37;"
 msgstr "{0}&#37;"
