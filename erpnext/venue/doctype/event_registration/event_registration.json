@@ -15,6 +15,7 @@
   "section_break_6",
   "event",
   "amended_from",
+  "qty",
   "column_break_9",
   "user",
   "contact",
@@ -63,7 +64,8 @@
    "label": "Event",
    "options": "Event",
    "permlevel": 1,
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "amended_from",
@@ -100,7 +102,8 @@
    "fieldtype": "Link",
    "label": "Contact",
    "options": "Contact",
-   "permlevel": 1
+   "permlevel": 1,
+   "search_index": 1
   },
   {
    "depends_on": "eval:(doc.event&&doc.amount)||doc.payment_gateway||doc.payment_status",
@@ -110,7 +113,6 @@
    "permlevel": 1
   },
   {
-   "depends_on": "eval:doc.event",
    "fetch_from": "event.registration_amount",
    "fieldname": "amount",
    "fieldtype": "Currency",
@@ -127,6 +129,7 @@
    "permlevel": 1
   },
   {
+   "allow_on_submit": 1,
    "depends_on": "eval:doc.amount",
    "fieldname": "payment_status",
    "fieldtype": "Select",
@@ -155,11 +158,20 @@
    "label": "Customer",
    "options": "Customer",
    "permlevel": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "qty",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Number of slots booked",
+   "non_negative": 1
   }
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2023-03-31 17:52:10.335090",
+ "modified": "2024-05-31 18:32:22.515160",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Event Registration",
