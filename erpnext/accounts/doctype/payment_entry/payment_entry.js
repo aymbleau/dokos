@@ -198,7 +198,7 @@ frappe.ui.form.on("Payment Entry", {
 						new erpnext.journalAdjustment({ doctype: frm.doctype, docnames: [frm.docname] });
 					});
 				},
-				__("Make"),
+				__("Actions"),
 				true
 			);
 
@@ -219,7 +219,7 @@ frappe.ui.form.on("Payment Entry", {
 								});
 							});
 					},
-					__("Make"),
+					__("Actions"),
 					true
 				);
 			}
