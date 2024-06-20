@@ -2990,7 +2990,7 @@ def add_regional_gl_entries(gl_entries, doc):
 def set_payment_entry_as_reconciled(payment_entry):  # @dokos
 	for field in ["unreconciled_from_amount", "unreconciled_to_amount", "unreconciled_amount"]:
 		frappe.db.set_value("Payment Entry", payment_entry, field, 0)
-	frappe.get_doc("Payment Entry", payment_entry).set_status(update=True)
+	frappe.get_doc("Payment Entry", payment_entry).set_status()
 
 
 def get_party_mode_of_payment(party_type, party):  # @dokos
