@@ -892,6 +892,7 @@ frappe.ui.form.on("Stock Entry", {
 							item.valuation_rate = item.valuation_rate || 0;
 							item.conversion_factor = 1;
 							item.uom = item.stock_uom;
+							item.transfer_qty = item.qty || 0;
 						});
 						frm.refresh_field("items");
 						frm.set_value(
