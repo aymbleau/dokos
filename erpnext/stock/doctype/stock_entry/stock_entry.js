@@ -778,15 +778,22 @@ frappe.ui.form.on('Stock Entry', {
 				r.message.forEach((row) => {
 					let item = frm.add_child("items", row);
 
-					item.qty = item.qty || 0;
-					item.valuation_rate = item.valuation_rate || 0;
-					item.conversion_factor = 1;
-					item.uom = item.stock_uom;
-				});
-				frm.refresh_field("items");
-				frm.set_value(frm.doc.purpose=='Material Receipt' ? "to_warehouse" : "from_warehouse", data.warehouse)
-			});
-		}, __("Get Items"), __("Update"));
+							item.qty = item.qty || 0;
+							item.valuation_rate = item.valuation_rate || 0;
+							item.conversion_factor = 1;
+							item.uom = item.stock_uom;
+							item.transfer_qty = item.qty || 0;
+						});
+						frm.refresh_field("items");
+						frm.set_value(
+							frm.doc.purpose == "Material Receipt" ? "to_warehouse" : "from_warehouse",
+							data.warehouse
+						);
+					});
+			},
+			__("Get Items"),
+			__("Update")
+		);
 	},
 });
 
