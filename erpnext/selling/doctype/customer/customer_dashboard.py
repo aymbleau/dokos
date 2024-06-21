@@ -16,10 +16,8 @@ def get_data():
 			"Bank Account": "party",
 		},
 		"dynamic_links": {
-			"party_name": {
-				"Quotation": ["Customer", "quotation_to"],
-				"Opportunity": ["Customer", "opportunity_from"],
-			}
+			"party_name": ["Customer", "quotation_to"],
+			"party": ["Customer", "party_type"],
 		},
 		"transactions": [
 			{"label": _("Pre Sales"), "items": ["Opportunity", "Quotation", "Contract"]},
