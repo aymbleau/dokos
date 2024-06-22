@@ -346,7 +346,10 @@ class TestSubscription(FrappeTestCase):
 
 	def test_payment_sales_order_generation_for_unpaid_subscription(self):
 		subscription = create_subscription(
-			**{"start": add_months(nowdate(), -4), "generate_invoice_at_period_start": 1}
+			start_date="2021-01-01",
+			submit_invoice=0,
+			generate_new_invoices_past_due_date=1,
+			party="_Test Subscription Customer John Doe",
 		)
 
 		for i in range(1, 5):
@@ -465,6 +468,12 @@ def create_parties():
 		customer.customer_name = "_Test Subscription Customer"
 		customer.default_currency = "USD"
 		customer.append("accounts", {"company": "_Test Company", "account": "_Test Receivable USD - _TC"})
+		customer.insert()
+
+	if not frappe.db.exists("Customer", "_Test Subscription Customer John Doe"):
+		customer = frappe.new_doc("Customer")
+		customer.customer_name = "_Test Subscription Customer John Doe"
+		customer.append("accounts", {"company": "_Test Company", "account": "_Test Receivable - _TC"})
 		customer.insert()
 
 
