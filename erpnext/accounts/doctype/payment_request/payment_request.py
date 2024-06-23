@@ -601,10 +601,6 @@ class PaymentRequest(Document):
 			)
 			comm.insert(ignore_permissions=True)
 
-			return comm
-		except Exception:
-			comm.log_error(_("Payment request communication creation error"))
-
 	def create_subscription(self, payment_provider, gateway_controller, data):
 		if payment_provider == "stripe":
 			with payment_app_import_guard():
