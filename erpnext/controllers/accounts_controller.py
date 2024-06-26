@@ -245,7 +245,11 @@ class AccountsController(TransactionBase):
 		with temporary_flag("company", self.company):
 			validate_regional(self)
 
-		if self.doctype != "Material Request" and not self.ignore_pricing_rule:
+		if (
+			self.doctype != "Material Request"
+			and not self.ignore_pricing_rule
+			and not self.flags.ignore_pricing_rule
+		):
 			apply_pricing_rule_on_transaction(self)
 
 		self.set_total_in_words()
@@ -688,7 +692,13 @@ class AccountsController(TransactionBase):
 					args["child_docname"] = item.name
 					args["ignore_pricing_rule"] = (
 						self.ignore_pricing_rule if hasattr(self, "ignore_pricing_rule") else 0
-					)
+					) or self.flags.ignore_pricing_rule
+
+					if not args["ignore_pricing_rule"]:
+						args["ignore_pricing_rule"] = item.get("ignore_pricing_rule", 0)
+
+					if args["ignore_pricing_rule"]:
+						args["pricing_rules"] = ""
 
 					if not args.get("transaction_date"):
 						args["transaction_date"] = args.get("posting_date")
