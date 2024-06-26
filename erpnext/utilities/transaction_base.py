@@ -193,6 +193,20 @@ class TransactionBase(StatusUpdater):
 		if len(child_table_values) > 1:
 			self.set(default_field, None)
 
+	def render_remarks(self):  # @dokos
+		self.db_set("remarks", frappe.render_template(self.remarks, {"doc": self}), update_modified=False)
+
+	def update_user_role(self):  # @dokos
+		if self.doctype in ("Customer", "Supplier"):
+			from erpnext.portal.utils import update_role_for_users
+
+			role_profile = self.get("role_profile_name") or frappe.get_cached_value(
+				f"{self.doctype} Group", self.get(f"{self.doctype.lower()}_group"), "role_profile_name"
+			)
+			frappe.enqueue(
+				update_role_for_users, doctype=self.doctype, docname=self.name, role_profile=role_profile
+			)
+
 	def validate_currency_for_receivable_payable_and_advance_account(self):
 		if self.doctype in ["Customer", "Supplier"]:
 			account_type = "Receivable" if self.doctype == "Customer" else "Payable"
