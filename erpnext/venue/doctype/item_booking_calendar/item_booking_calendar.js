@@ -71,3 +71,12 @@ frappe.ui.form.on('Item Booking Calendar', {
 		dialog.show();
 	}
 });
+
+frappe.ui.form.on("Item Booking Calendar Exception", {
+	exceptions_add(frm, cdt, cdn) {
+		// https://discuss.frappe.io/t/91101
+		const row = locals[cdt][cdn];
+		row.start_time = "";
+		row.end_time = "";
+	},
+});
