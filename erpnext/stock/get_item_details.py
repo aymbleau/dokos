@@ -370,7 +370,7 @@ def get_basic_details(args, item, overwrite_warehouse=True):
 			"base_amount": 0.0,
 			"net_rate": 0.0,
 			"net_amount": 0.0,
-			"discount_percentage": 0.0,
+			"discount_percentage": flt(args.discount_percentage) or 0.0,
 			"discount_amount": flt(args.discount_amount) or 0.0,
 			"update_stock": args.get("update_stock")
 			if args.get("doctype") in ["Sales Invoice", "Purchase Invoice"]
