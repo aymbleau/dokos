@@ -915,7 +915,11 @@ class calculate_taxes_and_totals:
 		rate_with_margin = 0.0
 		base_rate_with_margin = 0.0
 		if item.price_list_rate:
-			if item.pricing_rules and not self.doc.ignore_pricing_rule:
+			if (
+				item.pricing_rules
+				and not self.doc.ignore_pricing_rule
+				and not self.doc.flags.ignore_pricing_rule
+			):
 				has_margin = False
 				for d in get_applied_pricing_rules(item.pricing_rules):
 					pricing_rule = frappe.get_cached_doc("Pricing Rule", d)
