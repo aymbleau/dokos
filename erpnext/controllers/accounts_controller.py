@@ -697,7 +697,7 @@ class AccountsController(TransactionBase):
 					if not args["ignore_pricing_rule"]:
 						args["ignore_pricing_rule"] = item.get("ignore_pricing_rule", 0)
 
-					if args["ignore_pricing_rule"]:
+					if args["ignore_pricing_rule"] and self.flags.ignore_pricing_rule:
 						args["pricing_rules"] = ""
 
 					if not args.get("transaction_date"):
