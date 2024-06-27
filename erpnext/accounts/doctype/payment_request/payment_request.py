@@ -389,10 +389,16 @@ class PaymentRequest(Document):
 		):
 			return frappe.get_doc("Payment Entry", existing_pe)
 
-		else:
-			payment_entry = self.create_payment_entry()
-			if self.make_sales_invoice:
-				self.make_invoice()
+		frappe.flags.mute_messages = True
+		if reference_no:
+			self.register_customer(reference_no)
+
+		payment_entry = self.create_payment_entry(reference_no=reference_no)
+		if self.make_sales_invoice:
+			self.make_invoice()
+		frappe.flags.mute_messages = False
+
+		self.db_set("status", "Paid", commit=True)
 
 		return payment_entry
 
@@ -600,11 +606,16 @@ class PaymentRequest(Document):
 				}
 			)
 			comm.insert(ignore_permissions=True)
+			return comm
+		except Exception:
+			comm.log_error(_("Payment request communication creation error"))
 
-	def create_subscription(self, payment_provider, gateway_controller, data):
-		if payment_provider == "stripe":
-			with payment_app_import_guard():
-				from payments.payment_gateways.stripe_integration import create_stripe_subscription
+	def get_payment_success_url(self):
+		return self.payment_success_url
+
+	def on_payment_authorized(self, status=None, reference_no=None):
+		if not status:
+			return
 
 		PAID_STATUSES = ("Authorized", "Completed", "Paid")
 		curr_status, next_status = self.status, status
@@ -701,6 +712,8 @@ def make_payment_request(*args, **kwargs):
 		get_party_bank_account(args.get("party_type"), args.get("party")) if args.get("party_type") else ""
 	)
 
+	gateway_account = get_gateway_details(args) or frappe._dict()
+
 	draft_payment_request = frappe.db.get_value(
 		"Payment Request",
 		{"reference_doctype": args.dt, "reference_name": args.dn, "docstatus": 0},
@@ -751,6 +764,9 @@ def make_payment_request(*args, **kwargs):
 				"mute_email": args.mute_email
 				or args.order_type == "Shopping Cart"
 				or gateway_account.get("payment_channel", "Email") != "Email",
+				"payment_gateway_account": gateway_account.get("name"),
+				"payment_gateway": gateway_account.get("payment_gateway"),
+				"payment_channel": gateway_account.get("payment_channel"),
 			}
 		)
 
@@ -767,16 +783,6 @@ def make_payment_request(*args, **kwargs):
 
 		if args.order_type == "Shopping Cart" or args.mute_email:
 			pr.flags.mute_email = True
-
-		if args.get("payment_gateway") or args.get("mode_of_payment") or args.get("payment_gateway_account"):
-			gateway_account = get_gateway_details(args) or frappe._dict()
-			pr.update(
-				{
-					"payment_gateway_account": gateway_account.get("name"),
-					"payment_gateway": gateway_account.get("payment_gateway"),
-					"payment_channel": gateway_account.get("payment_channel"),
-				}
-			)
 
 		if args.submit_doc:
 			pr.insert(ignore_permissions=True)
@@ -848,11 +854,34 @@ def get_existing_payment_request_amount(ref_dt, ref_dn):
 
 
 def get_gateway_details(args):  # nosemgrep
-	"""
-	Return gateway and payment account of default payment gateway
-	"""
-	gateway_account = args.get("payment_gateway_account", {"is_default": 1})
-	return get_payment_gateway_account(gateway_account)
+	"""return gateway and payment account of default payment gateway"""
+	filters = {}
+	if args.get("currency"):
+		filters.update({"currency": args.get("currency")})
+
+	if gateway_account := args.get("payment_gateway_account"):
+		return get_payment_gateway_account(gateway_account)
+
+	if args.get("payment_gateway"):
+		filters.update({"payment_gateway": args.get("payment_gateway")})
+		return get_payment_gateway_account(filters)
+
+	if args.get("mode_of_payment") and (
+		payment_gateway := frappe.db.get_value(
+			"Mode of Payment", args.get("mode_of_payment"), "payment_gateway"
+		)
+	):
+		filters.update({"payment_gateway": payment_gateway})
+		return get_payment_gateway_account(filters)
+
+	if args.order_type == "Shopping Cart":
+		payment_gateway_account = _get_shopping_cart_settings().payment_gateway_account
+		return get_payment_gateway_account(payment_gateway_account)
+
+	filters.update({"is_default": 1})
+	gateway_account = get_payment_gateway_account(filters)
+
+	return gateway_account
 
 
 def get_payment_gateway_account(args):
