@@ -874,10 +874,6 @@ def get_gateway_details(args):  # nosemgrep
 		filters.update({"payment_gateway": payment_gateway})
 		return get_payment_gateway_account(filters)
 
-	if args.order_type == "Shopping Cart":
-		payment_gateway_account = _get_shopping_cart_settings().payment_gateway_account
-		return get_payment_gateway_account(payment_gateway_account)
-
 	filters.update({"is_default": 1})
 	gateway_account = get_payment_gateway_account(filters)
 
