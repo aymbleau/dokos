@@ -135,14 +135,16 @@ class PaymentRequest(Document):
 		accounts = frappe.get_all(
 			"Payment Gateway Account",
 			filters={"payment_gateway": self.payment_gateway, "currency": self.currency},
-			fields=["name", "is_default"],
+			fields=["name", "is_default", "payment_channel"],
 		)
 
-		default_accounts = [x["name"] for x in accounts if x["is_default"]]
+		default_accounts = [x for x in accounts if x["is_default"]]
 		if default_accounts:
-			self.db_set("payment_gateway_account", default_accounts[0])
+			self.db_set("payment_gateway_account", default_accounts[0]["name"])
+			self.db_set("payment_channel", default_accounts[0]["payment_channel"])
 		elif accounts:
 			self.db_set("payment_gateway_account", accounts[0]["name"])
+			self.db_set("payment_channel", accounts[0]["payment_channel"])
 
 	def get_payment_account(self):
 		if self.payment_gateway_account:
@@ -172,7 +174,7 @@ class PaymentRequest(Document):
 			send_mail = self.payment_gateway_validation()
 			ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 
-			if not self.message:
+			if not self.message:  # @dokos
 				self.mute_email = True
 
 			if (
@@ -205,6 +207,23 @@ class PaymentRequest(Document):
 
 		controller.validate_transaction_currency(self.currency)
 		controller.request_for_payment(**payment_record)
+
+	def get_request_amount(self):
+		data_of_completed_requests = frappe.get_all(
+			"Integration Request",
+			filters={
+				"reference_doctype": self.doctype,
+				"reference_docname": self.name,
+				"status": "Completed",
+			},
+			pluck="data",
+		)
+
+		if not data_of_completed_requests:
+			return self.grand_total
+
+		request_amounts = sum(json.loads(d).get("request_amount") for d in data_of_completed_requests)
+		return request_amounts
 
 	def on_cancel(self):
 		self.check_if_payment_entry_exists()
@@ -275,7 +294,8 @@ class PaymentRequest(Document):
 		self.payment_key = frappe.generate_hash(length=70)
 
 	def set_payment_url(self):
-		self.payment_url = get_url(f"/payments?link={self.payment_key}")
+		# Keep for compatibility
+		self.set_payment_request_url()
 
 	def set_customer(self):
 		if customer := self.get_customer():
@@ -319,14 +339,14 @@ class PaymentRequest(Document):
 			return False
 
 	def set_payment_request_url(self):
-		# @dokos
-		return
-
-		if self.payment_account and self.payment_channel != "Phone":
-			self.payment_url = self.get_payment_url()
+		if self.payment_channel != "Phone":
+			self.payment_url = self.get_payment_request_base_url()
 
 		if self.payment_url:
 			self.db_set("payment_url", self.payment_url)
+
+	def get_payment_request_base_url(self):
+		return get_url(f"/payments?link={self.payment_key}")
 
 	def get_payment_url(self, payment_gateway):
 		self.set_gateway_account()
@@ -729,6 +749,7 @@ def make_payment_request(*args, **kwargs):
 				"reference_doctype": args.dt,
 				"reference_name": args.dn,
 				"email_template": args.email_template,
+				"message": args.message,
 				"print_format": args.print_format,
 				"subscription": args.subscription,
 				"payment_request_type": "Outward"
@@ -761,6 +782,7 @@ def make_payment_request(*args, **kwargs):
 				{
 					"payment_gateway_account": gateway_account.get("name"),
 					"payment_gateway": gateway_account.get("payment_gateway"),
+					"payment_channel": gateway_account.get("payment_channel"),
 				}
 			)
 
@@ -865,7 +887,9 @@ def get_gateway_details(args):  # nosemgrep
 
 
 def get_payment_gateway_account(args):
-	return frappe.db.get_value("Payment Gateway Account", args, ["name", "payment_gateway"], as_dict=1)
+	return frappe.db.get_value(
+		"Payment Gateway Account", args, ["name", "payment_gateway", "payment_channel"], as_dict=1
+	)
 
 
 @frappe.whitelist()

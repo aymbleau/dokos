@@ -15,7 +15,9 @@ from erpnext.setup.utils import get_exchange_rate
 
 test_dependencies = ["Currency Exchange", "Journal Entry", "Contact", "Address"]
 
-PAYMENT_URL = "https://example.com/payment"
+PAYMENT_URL = (
+	"https://example.com/payments?link=bd09cace3f926b11146cffff619751c60a76b8298981e71215bf341ca2ff6f78bd3a21"
+)
 
 payment_gateways = [
 	{"doctype": "Payment Gateway", "gateway": "_Test Gateway"},
@@ -66,13 +68,13 @@ class TestPaymentRequest(unittest.TestCase):
 		)
 		self.send_email = send_email.start()
 		self.addCleanup(send_email.stop)
-		get_payment_url = patch(
+		get_payment_request_base_url = patch(  # @dokos
 			# this also shadows one (1) call to _get_payment_gateway_controller
-			"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.get_payment_url",
+			"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.get_payment_request_base_url",
 			return_value=PAYMENT_URL,
 		)
-		self.get_payment_url = get_payment_url.start()
-		self.addCleanup(get_payment_url.stop)
+		self.get_payment_request_base_url = get_payment_request_base_url.start()  # @dokos
+		self.addCleanup(get_payment_request_base_url.stop)  # @dokos
 		_get_payment_gateway_controller = patch(
 			"erpnext.accounts.doctype.payment_request.payment_request._get_payment_gateway_controller",
 		)
@@ -107,6 +109,7 @@ class TestPaymentRequest(unittest.TestCase):
 		pr = make_payment_request(
 			dt="Sales Order",
 			dn=so.name,
+			message="Lorem Ipsum",
 			payment_gateway_account="_Test Gateway - USD",  # email channel
 			submit_doc=False,
 			return_doc=True,
@@ -142,6 +145,7 @@ class TestPaymentRequest(unittest.TestCase):
 		pr = make_payment_request(
 			dt="Sales Order",
 			dn=so.name,
+			message="Lorem Ipsum",
 			payment_gateway_account="_Test Gateway - USD",  # email channel
 			submit_doc=True,
 			return_doc=True,
@@ -163,6 +167,7 @@ class TestPaymentRequest(unittest.TestCase):
 		pr = make_payment_request(
 			dt="Sales Order",
 			dn=so.name,
+			message="Lorem Ipsum",
 			payment_gateway_account="_Test Gateway - USD",  # email channel
 			order_type="Shopping Cart",
 			submit_doc=True,
@@ -173,7 +178,7 @@ class TestPaymentRequest(unittest.TestCase):
 		self.assertEqual(pr.payment_channel, "Email")
 		self.assertEqual(pr.mute_email, False)
 
-		self.assertIsNone(pr.payment_url)
+		# self.assertIsNone(pr.payment_url) # @dokos
 		self.assertEqual(self.send_email.call_count, 1)  # no increment on shopping cart
 		self.assertEqual(self._get_payment_gateway_controller.call_count, 5)
 		pr.cancel()
