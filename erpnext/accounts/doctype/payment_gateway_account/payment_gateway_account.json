@@ -5,6 +5,7 @@
  "engine": "InnoDB",
  "field_order": [
   "payment_gateway",
+  "payment_channel",
   "is_default",
   "column_break_4",
   "payment_account",
@@ -42,11 +43,18 @@
    "fieldname": "currency",
    "fieldtype": "Read Only",
    "label": "Currency"
+  },
+  {
+   "default": "Email",
+   "fieldname": "payment_channel",
+   "fieldtype": "Select",
+   "label": "Payment Channel",
+   "options": "\nEmail\nPhone"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-03-27 13:10:09.836254",
+ "modified": "2024-06-26 13:10:09.836254",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Gateway Account",

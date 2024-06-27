@@ -31,6 +31,7 @@
   "column_break_17",
   "payment_gateway",
   "payment_gateway_account",
+  "payment_channel",
   "bank_account_section",
   "bank_account",
   "column_break_cbwc",
@@ -165,7 +166,7 @@
    "label": "Message"
   },
   {
-   "default": "1",
+   "default": "0",
    "fieldname": "mute_email",
    "fieldtype": "Check",
    "label": "Mute Email",
@@ -352,6 +353,14 @@
    "no_copy": 1,
    "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "default": "Email",
+   "fieldname": "payment_channel",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Payment Channel",
+   "options": "Email\nPhone"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -366,7 +375,7 @@
    "table_fieldname": "references"
   }
  ],
- "modified": "2024-01-21 00:37:06.988919",
+ "modified": "2024-05-31 01:52:22.001617",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",
