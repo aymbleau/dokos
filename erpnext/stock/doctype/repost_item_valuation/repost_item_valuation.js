@@ -116,11 +116,9 @@ frappe.ui.form.on('Repost Item Valuation', {
 		frappe.call({
 			method: "restart_reposting",
 			doc: frm.doc,
-			callback: function(r) {
-				if (!r.exc) {
-					frm.refresh();
-				}
-			}
+			callback: function (r) {
+				frm.reload_doc();
+			},
 		});
 	}
 });
