@@ -1364,6 +1364,8 @@ class TestPricingRule(unittest.TestCase):
 		quotation.save()
 		self.assertEqual(quotation.items[1].rate, 90.0)
 
+		frappe.delete_doc("Item Price", item_price, force=True)
+
 
 test_dependencies = ["Campaign"]
 
