@@ -741,6 +741,10 @@ def make_payment_request(*args, **kwargs):
 				"Outward" if args.get("dt") in ["Purchase Order", "Purchase Invoice"] else "Inward"
 			)
 
+		make_sales_invoice = args.get("make_sales_invoice", True)  # @dokos
+		if args.dt == "Sales Invoice":  # @dokos
+			make_sales_invoice = False  # @dokos
+
 		pr.update(
 			{
 				"currency": args.currency or ref_doc.currency,
@@ -760,7 +764,7 @@ def make_payment_request(*args, **kwargs):
 				"party_type": args.get("party_type") or "Customer",
 				"party": args.get("party") or ref_doc.get("customer"),
 				"bank_account": bank_account,
-				"make_sales_invoice": args.get("make_sales_invoice", 1),
+				"make_sales_invoice": make_sales_invoice,  # @dokos
 				"mute_email": args.mute_email
 				or args.order_type == "Shopping Cart"
 				or gateway_account.get("payment_channel", "Email") != "Email",
