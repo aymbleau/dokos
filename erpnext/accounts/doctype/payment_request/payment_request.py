@@ -338,16 +338,11 @@ class PaymentRequest(Document):
 		if self.payment_channel != "Phone":
 			self.payment_url = self.get_payment_request_base_url()
 
-	def get_payment_url(self):
-		if self.reference_doctype != "Fees":
-			data = frappe.db.get_value(
-				self.reference_doctype, self.reference_name, ["company", "customer_name"], as_dict=1
-			)
-		else:
-			data = frappe.db.get_value(
-				self.reference_doctype, self.reference_name, ["student_name"], as_dict=1
-			)
-			data.update({"company": frappe.defaults.get_defaults().company})
+		if self.payment_url:
+			self.db_set("payment_url", self.payment_url)
+
+	def get_payment_request_base_url(self):
+		return get_url(f"/payments?link={self.payment_key}")
 
 	def get_payment_url(self, payment_gateway):
 		self.set_gateway_account()
@@ -569,7 +564,9 @@ class PaymentRequest(Document):
 					file_name=self.reference_name,
 					print_format=self.print_format,
 				)
-			],
+			]
+			if self.print_format
+			else [],  # @dokos
 		}
 		enqueue(
 			method=frappe.sendmail,
@@ -580,15 +577,9 @@ class PaymentRequest(Document):
 			**email_args,
 		)
 
-	def get_message(self):
+	def get_message(self):  # @dokos
 		"""return message with payment gateway link"""
-
-		context = {
-			"doc": frappe.get_doc(self.reference_doctype, self.reference_name),
-			"payment_url": self.payment_url,
-		}
-
-		enqueue(method=frappe.sendmail, queue="short", timeout=300, is_async=True, **email_args)
+		return get_message(self, self.template)
 
 	def set_failed(self):
 		self.db_set("status", "Failed")
