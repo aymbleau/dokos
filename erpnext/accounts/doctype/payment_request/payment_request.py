@@ -161,14 +161,11 @@ class PaymentRequest(Document):
 			# set advance payment status
 			ref_doc.set_advance_payment_status()
 
-	def on_submit(self):
-		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
-
+	def before_submit(self):
 		if self.payment_request_type == "Outward":
-			self.db_set("status", "Initiated")
+			self.status = "Initiated"
 		elif self.payment_request_type == "Inward":
-			self.db_set("status", "Requested")
-			send_mail = True
+			self.status = "Requested"
 
 		if self.payment_request_type == "Inward":
 			send_mail = self.payment_gateway_validation()
@@ -569,10 +566,20 @@ class PaymentRequest(Document):
 				)
 			]
 			if self.print_format
-			else [],
+			else [],  # @dokos
 		}
+		enqueue(
+			method=frappe.sendmail,
+			queue="short",
+			timeout=300,
+			is_async=True,
+			enqueue_after_commit=True,
+			**email_args,
+		)
 
-		enqueue(method=frappe.sendmail, queue="short", timeout=300, is_async=True, **email_args)
+	def get_message(self):  # @dokos
+		"""return message with payment gateway link"""
+		return get_message(self, self.template)
 
 	def set_failed(self):
 		self.db_set("status", "Failed")
