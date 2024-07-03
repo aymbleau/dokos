@@ -135,7 +135,7 @@ class TestPaymentRequest(unittest.TestCase):
 		pr.reload()
 
 		self.assertEqual(pr.payment_channel, "Phone")
-		self.assertEqual(pr.mute_email, False)
+		self.assertEqual(pr.mute_email, True)  # @dokos
 
 		# self.assertIsNone(pr.payment_url) # @dokos
 		self.assertEqual(self.send_email.call_count, 0)  # no increment on phone channel
@@ -164,6 +164,7 @@ class TestPaymentRequest(unittest.TestCase):
 		# no-op; for optical consistency with how a webshop SO would look like
 		so.order_type = "Shopping Cart"
 		so.save()
+
 		pr = make_payment_request(
 			dt="Sales Order",
 			dn=so.name,
@@ -176,7 +177,7 @@ class TestPaymentRequest(unittest.TestCase):
 		pr.reload()
 
 		self.assertEqual(pr.payment_channel, "Email")
-		self.assertEqual(pr.mute_email, False)
+		self.assertEqual(pr.mute_email, True)  # @dokos
 
 		# self.assertIsNone(pr.payment_url) # @dokos
 		self.assertEqual(self.send_email.call_count, 1)  # no increment on shopping cart
@@ -274,8 +275,8 @@ class TestPaymentRequest(unittest.TestCase):
 
 		so_inr = frappe.get_doc("Sales Order", so_inr.name)
 
-		# Sales order advance is reset because of the SI creation: https://gitlab.com/dokos/dokos/-/merge_requests/530
-		self.assertEqual(so_inr.advance_paid, 0)
+		# Sales order advance is reset because of the SI creation: https://gitlab.com/dokos/dokos/-/merge_requests/530 @dokos: This rule is not applied
+		self.assertEqual(so_inr.advance_paid, 1000.0)  # @dokos
 
 		si_usd = create_sales_invoice(
 			customer="_Test Customer USD",
