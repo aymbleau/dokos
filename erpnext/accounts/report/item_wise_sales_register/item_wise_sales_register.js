@@ -67,10 +67,10 @@ frappe.query_reports["Item-wise Sales Register"] = {
 			options: "Item Group",
 		},
 		{
-			"label": __("Group By"),
-			"fieldname": "group_by",
-			"fieldtype": "Select",
-			"options": ["Customer Group", "Customer", "Item Group", "Item", "Territory", "Invoice"]
+			label: __("Group By"),
+			fieldname: "group_by",
+			fieldtype: "Select",
+			options: ["", "Customer Group", "Customer", "Item Group", "Item", "Territory", "Invoice"],
 		},
 		{
 			"fieldname": "income_account",
