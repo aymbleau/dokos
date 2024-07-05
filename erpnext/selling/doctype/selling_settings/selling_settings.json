@@ -35,7 +35,8 @@
   "create_tasks_from_sales_order",
   "hide_tax_id",
   "enable_discount_accounting",
-  "enable_cutoff_date_on_bulk_delivery_note_creation"
+  "enable_cutoff_date_on_bulk_delivery_note_creation",
+  "identical_project_in_so_si"
  ],
  "fields": [
   {
@@ -223,6 +224,12 @@
    "fieldname": "enable_cutoff_date_on_bulk_delivery_note_creation",
    "fieldtype": "Check",
    "label": "Enable Cut-Off Date on Bulk Delivery Note Creation"
+  },
+  {
+   "default": "1",
+   "fieldname": "identical_project_in_so_si",
+   "fieldtype": "Check",
+   "label": "Force identical project in sales orders and sales invoices header and line items"
   }
  ],
  "icon": "fa fa-cog",
@@ -230,7 +237,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-03-27 13:10:38.633352",
+ "modified": "2024-07-05 18:39:50.173353",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Selling Settings",
