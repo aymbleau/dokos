@@ -2551,15 +2551,6 @@ class AccountsController(TransactionBase):
 		else:
 			frappe.throw(_("No updates pending for reposting"))
 
-	def validate_down_payment_advances(self):
-		for advance in self.get("advances"):
-			if (
-				flt(advance.allocated_amount) <= flt(advance.advance_amount)
-				and advance.reference_type == "Payment Entry"
-				and cint(advance.is_down_payment)
-			):
-				advance.allocated_amount = advance.advance_amount
-
 	def make_down_payment_final_invoice_entries(self, gl_entries):
 		# In the case of a down payment with multiple payments, associated entries of
 		# the gl_entries list would be credited/debited multiple times if we didn't make
