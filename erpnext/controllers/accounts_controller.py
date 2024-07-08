@@ -1488,7 +1488,7 @@ class AccountsController(TransactionBase):
 					if d.exchange_gain_loss and (
 						(d.reference_doctype, d.reference_name, str(d.idx)) not in booked
 					):
-						if self.book_advance_payments_in_separate_party_account:
+						if self.get("book_advance_payments_in_separate_party_account"):  # @dokos
 							party_account = d.account
 						else:
 							if self.payment_type == "Receive":

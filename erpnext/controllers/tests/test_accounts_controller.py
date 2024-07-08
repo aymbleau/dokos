@@ -525,7 +525,7 @@ class TestAccountsController(FrappeTestCase):
 		adv.reload()
 
 		# sales invoice with advance(partial amount)
-		rate = 80
+		# rate = 80
 		rate_in_account_currency = 1
 		si = self.create_sales_invoice(
 			qty=2, conversion_rate=80, rate=rate_in_account_currency, do_not_submit=True
@@ -1526,7 +1526,7 @@ class TestAccountsController(FrappeTestCase):
 	def test_92_dimension_inhertiance_exc_gain_loss(self):
 		# Sales Invoice in Foreign Currency
 		self.setup_dimensions()
-		rate = 80
+		# rate = 80
 		rate_in_account_currency = 1
 		dpt = "Research & Development"
 
@@ -1814,6 +1814,7 @@ class TestAccountsController(FrappeTestCase):
 		"""
 		Customer advance booked under Liability
 		"""
+		self.skipTest("No implemented in Dokos")
 		self.setup_advance_accounts_in_party_master()
 
 		adv = self.create_payment_entry(amount=1, source_exc_rate=83)
@@ -1865,6 +1866,7 @@ class TestAccountsController(FrappeTestCase):
 		"""
 		Supplier advance booked under Asset
 		"""
+		self.skipTest("Not implemented in Dokos")
 		self.setup_advance_accounts_in_party_master()
 
 		usd_amount = 1
