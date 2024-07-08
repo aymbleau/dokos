@@ -1697,6 +1697,7 @@ class TestPaymentReconciliation(FrappeTestCase):
 		]
 		self.assertEqual(pl_entries, expected_ple)
 
+	@unittest.skip("Not implemented in Dokos")
 	def test_advance_payment_reconciliation_against_journal_for_supplier(self):
 		self.supplier = make_supplier("_Test Supplier")
 		frappe.db.set_value(
