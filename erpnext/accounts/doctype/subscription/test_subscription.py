@@ -91,7 +91,7 @@ class TestSubscription(FrappeTestCase):
 		invoicing_day = None
 		current_invoice_end = subscription.current_invoice_end
 
-		for i in range(1, date_diff(add_months(getdate(current_date), 2), current_date)):
+		for _i in range(1, date_diff(add_months(getdate(current_date), 2), current_date)):
 			frappe.flags.current_date = add_days(nowdate(), 1)
 			subscription.process()
 
@@ -144,7 +144,7 @@ class TestSubscription(FrappeTestCase):
 		invoicing_day = None
 		current_invoice_end = subscription.current_invoice_end
 
-		for i in range(1, date_diff(add_months(getdate(current_date), 3), current_date)):
+		for _i in range(1, date_diff(add_months(getdate(current_date), 3), current_date)):
 			frappe.flags.current_date = add_days(nowdate(), 1)
 			subscription.process()
 
@@ -158,7 +158,9 @@ class TestSubscription(FrappeTestCase):
 
 			if getdate(frappe.flags.current_date) < add_months(expected_start, 1):
 				self.assertEqual(subscription.current_invoice_start, expected_start)
-				self.assertEqual(subscription.current_invoice_end, add_days(add_months(expected_start, 1), -1))
+				self.assertEqual(
+					subscription.current_invoice_end, add_days(add_months(expected_start, 1), -1)
+				)
 			elif getdate(frappe.flags.current_date) < add_months(expected_start, 2):
 				self.assertEqual(subscription.current_invoice_start.day, invoicing_day + 1)
 			self.assertEqual(subscription.status, "Payable")
@@ -240,9 +242,7 @@ class TestSubscription(FrappeTestCase):
 			sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
 			self.assertEqual(len(sales_orders), 1)
 
-			payment_requests = frappe.get_all(
-				"Payment Request", filters={"subscription": subscription.name}
-			)
+			payment_requests = frappe.get_all("Payment Request", filters={"subscription": subscription.name})
 			self.assertEqual(len(payment_requests), 1)
 
 		def check_si_creation(number=0):
@@ -335,7 +335,7 @@ class TestSubscription(FrappeTestCase):
 			**{"start": add_months(nowdate(), -4), "generate_invoice_at_period_start": 1}
 		)
 
-		for i in range(1, 5):
+		for _i in range(1, 5):
 			subscription.process()
 			generated_orders = frappe.get_all(
 				"Sales Order",
@@ -373,7 +373,7 @@ class TestSubscription(FrappeTestCase):
 
 		combinations = defaultdict(list)
 
-		for i in range(1, 10):
+		for _i in range(1, 10):
 			subscription1.process()
 			subscription1.process()
 			subscription1.reload()
@@ -402,7 +402,7 @@ class TestSubscription(FrappeTestCase):
 		)
 
 		frappe.flags.current_date = current_date
-		for i in range(1, 5):
+		for _i in range(1, 5):
 			subscription2.process()
 			subscription2.reload()
 			generated_payment_requests = frappe.get_all(

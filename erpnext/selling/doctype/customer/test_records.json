@@ -42,22 +42,25 @@
   "territory": "_Test Territory"
  },
  {
-    "customer_group": "_Test Customer Group",
-    "customer_name": "_Test Customer 4",
-    "customer_type": "Individual",
-    "doctype": "Customer",
-    "territory": "_Test Territory"
-   },
+  "customer_group": "_Test Customer Group",
+  "customer_name": "_Test Customer 4",
+  "customer_type": "Individual",
+  "doctype": "Customer",
+  "territory": "_Test Territory"
+ },
  {
   "customer_group": "_Test Customer Group",
   "customer_name": "_Test Customer USD",
   "customer_type": "Individual",
   "doctype": "Customer",
   "territory": "_Test Territory",
-  "accounts": [{
-	  "company": "_Test Company",
-	  "account": "_Test Receivable USD - _TC"
-  }]
+  "default_currency": "USD",
+  "accounts": [
+   {
+    "company": "_Test Company",
+    "account": "_Test Receivable USD - _TC"
+   }
+  ]
  },
  {
   "customer_group": "_Test Customer Group",
