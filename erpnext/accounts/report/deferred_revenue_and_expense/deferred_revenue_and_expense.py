@@ -98,10 +98,11 @@ class Deferred_Item(object):
 			base_amount = self.base_net_amount - already_booked_amount
 
 		if get_first_day(start_date) != start_date or get_last_day(end_date) != end_date:
-			partial_month = flt(date_diff(end_date, start_date)) / flt(
+			partial_month = (flt(date_diff(end_date, start_date)) + 1) / flt(  # @dokos
 				date_diff(get_last_day(end_date), get_first_day(start_date))
 			)
-			base_amount *= rounded(partial_month, 1)
+			precision = frappe.get_system_settings("float_precision") or 2  # @dokos
+			base_amount = rounded(partial_month, precision) * base_amount  # @dokos
 
 		return base_amount
 
