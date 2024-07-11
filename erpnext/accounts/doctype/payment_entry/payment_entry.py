@@ -179,6 +179,7 @@ class PaymentEntry(AccountsController):
 		self.validate_paid_invoices()
 		self.ensure_supplier_is_not_blocked()
 		self.set_tax_withholding()
+		self.update_unreconciled_amount()  # @dokos
 		self.set_status()
 		self.set_total_in_words()
 		self.set_accounting_journal()  #  @dokos
