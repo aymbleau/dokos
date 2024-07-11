@@ -39,6 +39,7 @@ class SellingSettings(Document):
 		enable_cutoff_date_on_bulk_delivery_note_creation: DF.Check
 		enable_discount_accounting: DF.Check
 		hide_tax_id: DF.Check
+		validate_project_in_so_si: DF.Check
 		maintain_same_rate_action: DF.Literal["Stop", "Warn"]
 		maintain_same_sales_rate: DF.Check
 		role_to_override_stop_action: DF.Link | None
