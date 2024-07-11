@@ -910,7 +910,7 @@ class TestSalesInvoice(FrappeTestCase):
 			]
 		)
 
-		for i, gle in enumerate(gl_entries):
+		for _i, gle in enumerate(gl_entries):
 			self.assertEqual(expected_values[gle.account][0], gle.account)
 			self.assertEqual(expected_values[gle.account][1], gle.debit)
 			self.assertEqual(expected_values[gle.account][2], gle.credit)
@@ -1281,7 +1281,7 @@ class TestSalesInvoice(FrappeTestCase):
 		expected_values = dict(
 			(d[0], d) for d in [["Debtors - TCP1", 100.0, 0.0], ["Sales - TCP1", 0.0, 100.0]]
 		)
-		for i, gle in enumerate(gl_entries):
+		for _i, gle in enumerate(gl_entries):
 			self.assertEqual(expected_values[gle.account][0], gle.account)
 			self.assertEqual(expected_values[gle.account][1], gle.debit)
 			self.assertEqual(expected_values[gle.account][2], gle.credit)
@@ -1305,7 +1305,7 @@ class TestSalesInvoice(FrappeTestCase):
 				[test_records[1]["items"][0]["income_account"], 0.0, 100.0],
 			]
 		)
-		for i, gle in enumerate(gl_entries):
+		for _i, gle in enumerate(gl_entries):
 			self.assertEqual(expected_values[gle.account][0], gle.account)
 			self.assertEqual(expected_values[gle.account][1], gle.debit)
 			self.assertEqual(expected_values[gle.account][2], gle.credit)
@@ -1719,7 +1719,7 @@ class TestSalesInvoice(FrappeTestCase):
 			"credit",
 			"credit_in_account_currency",
 		):
-			for i, gle in enumerate(gl_entries):
+			for _i, gle in enumerate(gl_entries):
 				self.assertEqual(expected_values[gle.account][field], gle[field])
 
 		# cancel
@@ -2864,7 +2864,7 @@ class TestSalesInvoice(FrappeTestCase):
 			company="_Test Company",
 		)
 
-		tds_payable_account = create_account(
+		create_account(
 			account_name="TDS Payable",
 			account_type="Tax",
 			parent_account="Duties and Taxes - _TC",
@@ -3379,7 +3379,7 @@ class TestSalesInvoice(FrappeTestCase):
 		self.assertEqual(len(journals), 1)
 		je_type = frappe.get_cached_value("Journal Entry", journals[0], "voucher_type")
 		self.assertEqual(je_type, "Exchange Gain Or Loss")
-		ledger_outstanding = frappe.db.get_all(
+		frappe.db.get_all(
 			"Payment Ledger Entry",
 			filters={"against_voucher_no": si.name, "delinked": 0},
 			fields=["sum(amount), sum(amount_in_account_currency)"],
@@ -3730,6 +3730,53 @@ class TestSalesInvoice(FrappeTestCase):
 			for x in si.taxes
 		]
 		self.assertEqual(expected, actual)
+
+	@change_settings("Selling Settings", {"validate_project_in_so_si": 1})
+	def test_project_validation_in_so_si(self):
+		from erpnext.projects.doctype.project.test_project import make_project
+		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		project = make_project(
+			{
+				"project_name": "Sales Order	 Project",
+				"project_template_name": "Test Project Template",
+				"start_date": "2024-01-01",
+			}
+		)
+
+		sales_order = make_sales_order(
+			item_code="138-CMS Shoe", qty=1, price_list_rate=500, do_not_submit=True
+		)
+		sales_order.items[0].project = project.name
+		sales_order.submit()
+
+		sales_invoice = make_sales_invoice(sales_order.name)
+		sales_invoice.submit()
+
+		self.assertEqual(sales_invoice.items[0].project, project.name)
+
+		si_project = make_project(
+			{
+				"project_name": "Sales Invoice Project",
+				"project_template_name": "Test Project Template",
+				"start_date": "2024-01-01",
+			}
+		)
+
+		sales_order = make_sales_order(
+			item_code="138-CMS Shoe", qty=1, price_list_rate=500, do_not_submit=True
+		)
+		sales_order.items[0].project = project.name
+		sales_order.submit()
+
+		sales_invoice = make_sales_invoice(sales_order.name)
+		sales_invoice.items[0].project = si_project.name
+
+		self.assertRaises(frappe.exceptions.ValidationError, sales_invoice.submit)
+
+		with change_settings("Selling Settings", {"validate_project_in_so_si": 0}):
+			sales_invoice.submit()
 
 
 def set_advance_flag(company, default_account):

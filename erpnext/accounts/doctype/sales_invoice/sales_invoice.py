@@ -935,40 +935,46 @@ class SalesInvoice(SellingController):
 		)
 
 	def validate_with_previous_doc(self):
-		super().validate_with_previous_doc(
-			{
-				"Sales Order": {
-					"ref_dn_field": "sales_order",
-					"compare_fields": [
-						["customer", "="],
-						["company", "="],
-						["project", "="],
-						["currency", "="],
-					],
-				},
-				"Sales Order Item": {
-					"ref_dn_field": "so_detail",
-					"compare_fields": [["item_code", "="], ["uom", "="], ["conversion_factor", "="]],
-					"is_child_table": True,
-					"allow_duplicate_prev_row_id": True,
-				},
-				"Delivery Note": {
-					"ref_dn_field": "delivery_note",
-					"compare_fields": [
-						["customer", "="],
-						["company", "="],
-						["project", "="],
-						["currency", "="],
-					],
-				},
-				"Delivery Note Item": {
-					"ref_dn_field": "dn_detail",
-					"compare_fields": [["item_code", "="], ["uom", "="], ["conversion_factor", "="]],
-					"is_child_table": True,
-					"allow_duplicate_prev_row_id": True,
-				},
-			}
-		)
+		# @dokos
+		validation_conditions = {
+			"Sales Order": {
+				"ref_dn_field": "sales_order",
+				"compare_fields": [
+					["customer", "="],
+					["company", "="],
+					["currency", "="],
+				],
+			},
+			"Sales Order Item": {
+				"ref_dn_field": "so_detail",
+				"compare_fields": [["item_code", "="], ["uom", "="], ["conversion_factor", "="]],
+				"is_child_table": True,
+				"allow_duplicate_prev_row_id": True,
+			},
+			"Delivery Note": {
+				"ref_dn_field": "delivery_note",
+				"compare_fields": [
+					["customer", "="],
+					["company", "="],
+					["currency", "="],
+				],
+			},
+			"Delivery Note Item": {
+				"ref_dn_field": "dn_detail",
+				"compare_fields": [["item_code", "="], ["uom", "="], ["conversion_factor", "="]],
+				"is_child_table": True,
+				"allow_duplicate_prev_row_id": True,
+			},
+		}
+
+		if frappe.db.get_single_value("Selling Settings", "validate_project_in_so_si"):
+			validation_conditions["Sales Order"]["compare_fields"].append(["project", "="])
+			validation_conditions["Sales Order Item"]["compare_fields"].append(["project", "="])
+			validation_conditions["Delivery Note"]["compare_fields"].append(["project", "="])
+			validation_conditions["Delivery Note Item"]["compare_fields"].append(["project", "="])
+
+		super().validate_with_previous_doc(validation_conditions)
+		# @dokos
 
 		if (
 			cint(frappe.db.get_single_value("Selling Settings", "maintain_same_sales_rate"))
