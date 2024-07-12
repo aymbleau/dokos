@@ -2482,6 +2482,14 @@ class TestPurchaseReceipt(FrappeTestCase):
 			"Stock Received But Not Billed - _TC",
 		)
 
+		# @dokos: missing account
+		frappe.db.set_value(
+			"Company",
+			"_Test Company",
+			"default_inventory_account",
+			"Stock In Hand - _TC",
+		)
+
 		pr = make_purchase_receipt(qty=10, rate=1000, do_not_submit=1)
 		pr.append(
 			"taxes",
