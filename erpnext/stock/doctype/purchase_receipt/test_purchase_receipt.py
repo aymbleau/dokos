@@ -3075,6 +3075,9 @@ class TestPurchaseReceipt(FrappeTestCase):
 		)
 		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice
 
+		# @dokos: avoid conflict with other tests
+		frappe.db.delete("Stock Ledger Entry")
+
 		stock_rbnb = "Stock Received But Not Billed - _TC"
 		stock_in_hand = "Stock In Hand - _TC"
 		test_cc = "_Test Cost Center - _TC"
