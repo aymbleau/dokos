@@ -3235,7 +3235,7 @@ def set_order_defaults(
 		child_item.base_amount = 1
 	if child_doctype == "Sales Order Item":
 		child_item.warehouse = get_item_warehouse(item, p_doc, overwrite_warehouse=True)
-		if not child_item.warehouse:
+		if not child_item.warehouse and item.get("is_stock_item"):
 			frappe.throw(
 				_("Cannot find {} for item {}. Please set the same in Item Master or Stock Settings.").format(
 					frappe.bold("default warehouse"), frappe.bold(item.item_code)
