@@ -482,7 +482,7 @@
    "default": "0",
    "fieldname": "force_unique_journal_in_transaction",
    "fieldtype": "Check",
-   "label": "Enable Immutable Ledger"
+   "label": "Prevent using multiple journals in a single transaction"
   },
   {
    "fieldname": "column_break_gjcc",
