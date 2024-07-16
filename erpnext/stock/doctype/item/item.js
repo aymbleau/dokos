@@ -616,25 +616,37 @@ $.extend(erpnext.item, {
 			me.multiple_variant_dialog = new frappe.ui.Dialog({
 				title: __("Select Attribute Values"),
 				fields: [
+					frm.doc.image
+						? {
+								fieldtype: "Check",
+								label: __("Create a variant with the template image."),
+								fieldname: "use_template_image",
+								default: 0,
+						  }
+						: null,
 					{
 						fieldtype: "HTML",
 						fieldname: "help",
 						options: `<label class="control-label">
 							${__("Select at least one value from each of the attributes.")}
 						</label>`,
-					}
-				].concat(fields)
+					},
+				]
+					.concat(fields)
+					.filter(Boolean),
 			});
 
 			me.multiple_variant_dialog.set_primary_action(__('Create Variants'), () => {
 				let selected_attributes = get_selected_attributes();
+				let use_template_image = me.multiple_variant_dialog.get_value("use_template_image");
 
 				me.multiple_variant_dialog.hide();
 				frappe.call({
 					method: "erpnext.controllers.item_variant.enqueue_multiple_variant_creation",
 					args: {
-						"item": frm.doc.name,
-						"args": selected_attributes
+						item: frm.doc.name,
+						args: selected_attributes,
+						use_template_image: use_template_image,
 					},
 					callback: function(r) {
 						if (r.message==='queued') {
@@ -741,6 +753,15 @@ $.extend(erpnext.item, {
 			})
 		}
 
+		if (frm.doc.image) {
+			fields.push({
+				fieldtype: "Check",
+				label: __("Create a variant with the template image."),
+				fieldname: "use_template_image",
+				default: 0,
+			});
+		}
+
 		var d = new frappe.ui.Dialog({
 			title: __('Create Variant'),
 			fields: fields
@@ -775,8 +796,9 @@ $.extend(erpnext.item, {
 						frappe.call({
 							method: "erpnext.controllers.item_variant.create_variant",
 							args: {
-								"item": frm.doc.name,
-								"args": d.get_values()
+								item: frm.doc.name,
+								args: d.get_values(),
+								use_template_image: args.use_template_image,
 							},
 							callback: function(r) {
 								var doclist = frappe.model.sync(r.message);
