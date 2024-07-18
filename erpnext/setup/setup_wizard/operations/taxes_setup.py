@@ -90,9 +90,15 @@ def make_sales_and_purchase_tax_templates(company, tax_data, template_name=None)
 			)
 			sales_tax_template["taxes"].append(tax_details)
 
+	doc = frappe.get_doc(template)
 
-	if not sales_tax_template.get("taxes"):
-		return
+	# Data in country wise json is already pre validated, hence validations can be ignored
+	# Ingone validations to make doctypes faster
+	doc.flags.ignore_links = True
+	doc.flags.ignore_validate = True
+	doc.flags.ignore_mandatory = True
+	doc.insert(ignore_permissions=True, ignore_if_duplicate=True)
+	return doc
 
 	# Sales
 	if not tax_data.get("purchase_tax"):
@@ -106,10 +112,42 @@ def make_sales_and_purchase_tax_templates(company, tax_data, template_name=None)
 		doc = frappe.get_doc(purchase_tax_template)
 		doc.insert(ignore_permissions=True)
 
+	for tax_row in template.get("taxes"):
+		account_data = tax_row.get("tax_type")
 
-def make_item_tax_templates(company, tax_data, template_name=None):
-	if not template_name:
-		template_name = tax_data.get("taxes", [])[0].get("account_name")
+		# if tax_type is a dict, search or create the account and get it's name
+		if isinstance(account_data, dict):
+			account = get_or_create_account(company_name, account_data)
+			tax_row["tax_type"] = account.name
+			if "tax_rate" not in tax_row:
+				tax_row["tax_rate"] = account_data.get("tax_rate")
+
+	doc = frappe.get_doc(template)
+
+	# Data in country wise json is already pre validated, hence validations can be ignored
+	# Ingone validations to make doctypes faster
+	doc.flags.ignore_links = True
+	doc.flags.ignore_validate = True
+	doc.insert(ignore_permissions=True, ignore_if_duplicate=True)
+	return doc
+
+
+def get_or_create_account(company_name, account):
+	"""
+	Check if account already exists. If not, create it.
+	Return a tax account or None.
+	"""
+	default_root_type = "Liability"
+	root_type = account.get("root_type", default_root_type)
+
+	existing_accounts = frappe.get_all(
+		"Account",
+		filters={"company": company_name, "root_type": root_type},
+		or_filters={
+			"account_name": account.get("account_name"),
+			"account_number": account.get("account_number"),
+		},
+	)
 
 	item_tax_template = {
 		"doctype": "Item Tax Template",
@@ -131,8 +169,11 @@ def make_item_tax_templates(company, tax_data, template_name=None):
 				}
 			)
 
-	if not item_tax_template.get("taxes"):
-		return
+	doc = frappe.get_doc(account)
+	doc.flags.ignore_links = True
+	doc.flags.ignore_validate = True
+	doc.insert(ignore_permissions=True, ignore_mandatory=True, ignore_if_duplicate=True)
+	return doc
 
 	# Items
 	frappe.get_doc(copy.deepcopy(item_tax_template)).insert(ignore_permissions=True)
