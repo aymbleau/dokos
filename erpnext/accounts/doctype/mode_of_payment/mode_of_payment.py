@@ -22,9 +22,7 @@ class ModeofPayment(Document):
 
 		accounts: DF.Table[ModeofPaymentAccount]
 		enabled: DF.Check
-		icon: DF.Literal[
-			"Credit Card", "Wire Transfer", "Bank Draft", "Cash", "Cheque", "Phone", "Other"
-		]
+		icon: DF.Literal["Credit Card", "Wire Transfer", "Bank Draft", "Cash", "Cheque", "Phone", "Other"]
 		mode_of_payment: DF.Data
 		payment_gateway: DF.Link | None
 		portal_description: DF.MarkdownEditor | None
@@ -78,12 +76,10 @@ class ModeofPayment(Document):
 
 
 def get_authorized_modes_of_payment():
-	enabled_payment_gateways = frappe.get_all(
-		"Payment Gateway", filters={"disabled": 0}, pluck="name"
-	)
+	enabled_payment_gateways = frappe.get_all("Payment Gateway", filters={"disabled": 0}, pluck="name")
 
 	return frappe.get_all(
 		"Mode of Payment",
 		filters={"enabled": 1, "payment_gateway": ("in", enabled_payment_gateways)},
-		fields=["icon", "payment_gateway", "portal_title as title", "name"],
+		fields=["icon", "payment_gateway", "portal_title as title", "name", "portal_description"],
 	)
