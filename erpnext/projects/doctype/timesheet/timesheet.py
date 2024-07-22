@@ -629,8 +629,8 @@ def delete_time_log(values: str | dict):
 def get_time_logs(start, end, filters=None):
 	filters = json.loads(filters) if filters else []
 
-	start_date = "ifnull('from_time', '0001-01-01 00:00:00')"
-	end_date = "ifnull('to_time', '2999-12-31 00:00:00')"
+	start_date = "ifnull(from_time, '0001-01-01 00:00:00')"
+	end_date = "ifnull(to_time, '2999-12-31 00:00:00')"
 	filters += [
 		["Timesheet Detail", start_date, "<=", end],
 		["Timesheet Detail", end_date, ">=", start],
