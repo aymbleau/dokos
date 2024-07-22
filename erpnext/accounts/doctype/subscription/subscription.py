@@ -532,7 +532,7 @@ def update_subscription_state(doc, method=None):
 		if (
 			doc.name
 			and doc.docstatus == 1
-			and doc.from_date == subscription.current_invoice_start
-			and doc.to_date == subscription.current_invoice_end
+			and getdate(doc.from_date) == getdate(subscription.current_invoice_start)
+			and getdate(doc.to_date) == getdate(subscription.current_invoice_end)
 		):
 			subscription.set_state("sales_invoice", doc.name)
