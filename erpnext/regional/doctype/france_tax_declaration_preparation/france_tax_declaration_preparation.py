@@ -88,7 +88,10 @@ class FranceTaxDeclarationPreparation(Document):
 							# Handle UE witholding taxes
 							if not gl_entry_line["tax_amount"] and gl_entry_line["tax_rate"] != 0.0:
 								gl_entry_line["tax_amount"] = flt(
-									flt(gl_entry_line["taxable_amount"]) * flt(gl_entry_line["tax_rate"]) / 100.0, 2
+									flt(gl_entry_line["taxable_amount"])
+									* flt(gl_entry_line["tax_rate"])
+									/ 100.0,
+									2,
 								)
 
 							tax_amount += gl_entry_line["tax_amount"]
@@ -122,9 +125,9 @@ class FranceTaxDeclarationPreparation(Document):
 					)
 					voucher_gls.append(gl_entry_line)
 
-			elif len(
-				[e for e in linked_entries if e.account in list(deductible_accounts.keys())]
-			) == 1 and [e for e in linked_entries if e.account in expense_accounts]:
+			elif len([e for e in linked_entries if e.account in list(deductible_accounts.keys())]) == 1 and [
+				e for e in linked_entries if e.account in expense_accounts
+			]:
 				gl_entry["taxable_amount"] = sum(
 					flt(e.debit) - flt(e.credit) for e in linked_entries if e.account in expense_accounts
 				)
@@ -212,9 +215,10 @@ class FranceTaxDeclarationPreparation(Document):
 
 							# Handle UE witholding taxes
 							if not gl_entry_line["tax_amount"] and gl_entry_line["tax_rate"] != 0.0:
-								gl_entry_line["tax_rate"] = gl_entry_line["tax_rate"] * -1
 								gl_entry_line["tax_amount"] = (
-									flt(gl_entry_line["taxable_amount"]) * flt(gl_entry_line["tax_rate"]) / 100.0
+									flt(gl_entry_line["taxable_amount"])
+									* flt(gl_entry_line["tax_rate"])
+									/ 100.0
 								)
 
 							tax_amount += gl_entry_line["tax_amount"]
@@ -234,7 +238,8 @@ class FranceTaxDeclarationPreparation(Document):
 								doc.taxes[cint(tax_row.row_id) - 1].get("base_tax_amount")
 							)
 							gl_entry_line["tax_amount"] = flt(
-								flt(gl_entry_line["taxable_amount"]) * flt(gl_entry_line["tax_rate"]) / 100.0, 2
+								flt(gl_entry_line["taxable_amount"]) * flt(gl_entry_line["tax_rate"]) / 100.0,
+								2,
 							)
 							voucher_gls.append(gl_entry_line)
 							tax_amount += gl_entry_line["tax_amount"]
@@ -249,9 +254,9 @@ class FranceTaxDeclarationPreparation(Document):
 					)
 					voucher_gls.append(gl_entry_line)
 
-			elif len(
-				[e for e in linked_entries if e.account in list(collection_accounts.keys())]
-			) == 1 and [e for e in linked_entries if e.account in income_accounts]:
+			elif len([e for e in linked_entries if e.account in list(collection_accounts.keys())]) == 1 and [
+				e for e in linked_entries if e.account in income_accounts
+			]:
 				gl_entry["taxable_amount"] = sum(
 					flt(e.credit) - flt(e.debit) for e in linked_entries if e.account in income_accounts
 				)
@@ -351,9 +356,7 @@ class FranceTaxDeclarationPreparation(Document):
 		).run(as_dict=True)
 
 	def get_deductible_accounts(self):
-		return {
-			t.name: t.tax_rate for t in self.get_vat_accounts() if t.account_number.startswith("4456")
-		}
+		return {t.name: t.tax_rate for t in self.get_vat_accounts() if t.account_number.startswith("4456")}
 
 	def get_all_tax_accounts(self):
 		return {t.name: t.tax_rate for t in self.get_vat_accounts()}
@@ -412,7 +415,9 @@ class FranceTaxDeclarationPreparation(Document):
 						"tax_rate": f"{rate} %",
 						"taxable_amount": fmt_money(values.get("taxable_amount"), currency=default_currency),
 						"tax_amount": fmt_money(values.get("tax_amount"), currency=default_currency),
-						"adjustment_amount": fmt_money(values.get("adjustment_amount"), currency=default_currency),
+						"adjustment_amount": fmt_money(
+							values.get("adjustment_amount"), currency=default_currency
+						),
 					}
 				)
 
@@ -441,7 +446,9 @@ class FranceTaxDeclarationPreparation(Document):
 						"tax_rate": f"{rate} %",
 						"taxable_amount": fmt_money(values.get("taxable_amount"), currency=default_currency),
 						"tax_amount": fmt_money(values.get("tax_amount"), currency=default_currency),
-						"adjustment_amount": fmt_money(values.get("adjustment_amount"), currency=default_currency),
+						"adjustment_amount": fmt_money(
+							values.get("adjustment_amount"), currency=default_currency
+						),
 					}
 				)
 
