@@ -26,7 +26,9 @@ def update_itemised_tax_data(doc):
 	for item in itemised_tax:
 		valid_itemised_tax[item] = {}
 		for tax in itemised_tax[item]:
-			if itemised_tax[item][tax].get("tax_account") in valid_tax_accounts:
+			if itemised_tax[item][tax].get("tax_account") in valid_tax_accounts and (
+				itemised_tax[item][tax].get("tax_rate") or itemised_tax[item][tax].get("tax_amount")
+			):
 				valid_itemised_tax[item][tax] = itemised_tax[item][tax]
 
 	for row in doc.items:
