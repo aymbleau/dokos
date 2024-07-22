@@ -1274,6 +1274,8 @@ class SalesInvoice(SellingController):
 		self.make_precision_loss_gl_entry(gl_entries)
 		self.make_discount_gl_entries(gl_entries)
 
+		self.make_down_payment_final_invoice_entries(gl_entries)
+
 		gl_entries = make_regional_gl_entries(gl_entries, self)
 
 		# merge gl entries before adding pos entries
