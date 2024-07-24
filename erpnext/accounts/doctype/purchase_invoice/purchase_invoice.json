@@ -174,7 +174,6 @@
   "against_expense_account",
   "column_break_63",
   "unrealized_profit_loss_account",
-  "repost_required",
   "subscription_section",
   "auto_repeat",
   "update_auto_repeat_reference",
@@ -1634,15 +1633,6 @@
    "label": "Use Company Default Round Off Cost Center"
   },
   {
-   "default": "0",
-   "fieldname": "repost_required",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Repost Required",
-   "options": "Account",
-   "read_only": 1
-  },
-  {
    "fieldname": "accounting_journal",
    "fieldtype": "Link",
    "label": "Accounting Journal",
@@ -1697,7 +1687,7 @@
    "link_fieldname": "reference_name"
   }
  ],
- "modified": "2024-04-11 11:28:42.802211",
+ "modified": "2024-07-18 15:31:49.488566",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
