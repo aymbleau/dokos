@@ -24,7 +24,10 @@ def execute():
 	party_accounts = frappe.get_all(
 		"Account", filters={"account_type": ("in", ("Payable", "Receivable"))}, pluck="name"
 	)
-	for _, group in groupby(payment_entries, lambda x: x["accounting_entry_number"]):
+	for _, group in groupby(
+		sorted(payment_entries, key=lambda x: x["accounting_entry_number"]),
+		lambda x: x["accounting_entry_number"],
+	):
 		entries = list(group)
 		if len(set([g.accounting_journal for g in entries])) == 1:
 			continue

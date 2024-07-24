@@ -32,8 +32,12 @@ def generate_ecriturenum(doc):
 		order_by="accounting_journal, posting_date ASC",
 	)
 
-	entries_by_journal = groupby(gl_entries, lambda x: x.accounting_journal)
+	entries_by_journal = groupby(
+		sorted(gl_entries, key=lambda x: x.accounting_journal or ""),
+		lambda x: x.accounting_journal,
+	)
 	for _, values in entries_by_journal:
+		values = sorted(values, key=lambda x: x.accounting_entry_number)
 		for index, folio in enumerate(groupby(values, lambda x: x.accounting_entry_number)):
 			for entry in folio[1]:
 				frappe.db.set_value("GL Entry", entry.name, "ecriturenum", index + 1)
