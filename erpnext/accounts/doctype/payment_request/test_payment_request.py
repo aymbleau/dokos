@@ -117,6 +117,7 @@ class TestPaymentRequest(unittest.TestCase):
 		pr = make_payment_request(
 			dt="Sales Order",
 			dn=so.name,
+			message="Lorem Ipsum",  # @dokos
 			payment_gateway_account="_Test Gateway Other - USD",
 			submit_doc=True,
 			return_doc=True,
