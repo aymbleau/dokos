@@ -133,6 +133,7 @@ class TestPaymentRequest(unittest.TestCase):
 		pr = make_payment_request(
 			dt="Sales Order",
 			dn=so.name,
+			message="Lorem Ipsum",  # @dokos
 			payment_gateway_account="_Test Gateway - USD",  # email channel
 			submit_doc=False,
 			return_doc=True,
@@ -160,7 +161,7 @@ class TestPaymentRequest(unittest.TestCase):
 		self.assertEqual(pr.payment_channel, "Phone")
 		self.assertEqual(pr.mute_email, True)  # @dokos
 
-		# self.assertIsNone(pr.payment_url) # @dokos
+		self.assertIsNone(pr.payment_url)
 		self.assertEqual(self.send_email.call_count, 0)  # no increment on phone channel
 		self.assertEqual(self._get_payment_gateway_controller.call_count, 3)
 		pr.cancel()

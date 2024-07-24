@@ -94,7 +94,8 @@ class PaymentRequest(Document):
 		self.validate_payment_request_amount()
 		if self.payment_request_type == "Inward":
 			self.set_customer()
-			self.set_payment_url()
+			if self.get("payment_channel") != "Phone":  # @dokos
+				self.set_payment_url()
 			self.set_payment_gateway_from_mode_of_payment()
 
 		if self.payment_request_type == "Outward":
@@ -327,6 +328,9 @@ class PaymentRequest(Document):
 			return False
 
 	def set_payment_request_url(self):
+		if self.payment_url:
+			return
+
 		if self.payment_gateway and self.payment_gateway_validation():
 			self.payment_url = self.get_payment_request_base_url()
 
