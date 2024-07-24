@@ -6,17 +6,12 @@ import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.permissions import add_permission, update_permission_property
 
-from erpnext.setup.setup_wizard.operations.taxes_setup import create_sales_tax
-
 
 def setup(company=None, patch=True):
 	make_custom_fields()
 	add_print_formats()
 	add_custom_roles_for_reports()
 	add_permissions()
-
-	if company:
-		create_sales_tax({"country": "United Arab Emirates", "company_name": company})
 
 
 def make_custom_fields():
