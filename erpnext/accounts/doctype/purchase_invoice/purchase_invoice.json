@@ -374,7 +374,8 @@
    "description": "Once set, this invoice will be on hold till the set date",
    "fieldname": "release_date",
    "fieldtype": "Date",
-   "label": "Release Date"
+   "label": "Release Date",
+   "search_index": 1
   },
   {
    "fieldname": "cb_17",
@@ -1690,14 +1691,8 @@
  "idx": 204,
  "is_sealed": 1,
  "is_submittable": 1,
- "links": [
-  {
-   "group": "Payment Request",
-   "link_doctype": "Payment Request",
-   "link_fieldname": "reference_name"
-  }
- ],
- "modified": "2024-04-11 11:28:42.802211",
+ "links": [],
+ "modified": "2024-07-25 19:42:36.931278",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
