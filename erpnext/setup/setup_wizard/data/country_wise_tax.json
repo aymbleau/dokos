@@ -674,3809 +674,3809 @@
      }
     ]
    }
-  },
-  "Gabon": {
-   "Gabon Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
-  },
-  "Gambia": {
-   "Gambia Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Georgia": {
-   "Georgia Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
-  },
-  "Germany": {
-   "tax_categories": [],
-   "chart_of_accounts": {
-    "SKR04 mit Kontonummern": {
-     "sales_tax_templates": [
-      {
-       "title": "Lieferung oder sonstige Leistung im Inland",
-       "is_default": 1,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "3806",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "3801",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung an Unternehmen in der EU",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Sonstige Leistung an Unternehmen in der EU",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Lieferung oder sonstige Leistung an nicht-Unternehmen in der EU",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "3806",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "3801",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung in Drittland",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Sonstige Leistung an Unternehmen in Drittland",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Sonstige Leistung an nicht-Unternehmen in Drittland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "3806",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "3801",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Bauleistungen nach § 13b UStG",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Nullsteuersatz nach § 12 Abs. 3 UStG",
-       "is_default": 0,
-       "taxes": []
-      }
-     ],
-     "purchase_tax_templates": [
-      {
-       "title": "Lieferung aus dem Inland",
-       "is_default": 1,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1406",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1401",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Sonstige Leistung aus dem Inland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1406",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1401",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung aus der EU",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "1404",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "1402",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "3804",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "3802",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Sonstige Leistung aus der EU",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "account_number": "3837",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "account_number": "3835",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Sonstige Leistung aus Drittland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "account_number": "3837",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "account_number": "3835",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung aus Drittland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1406",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1401",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer 7 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "account_number": "1433",
-          "root_type": "Asset"
-         },
-         "description": "Entstandene Einfuhrumsatzsteuer",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Bauleistungen nach § 13b UStG",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "account_number": "3837",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "account_number": "3835",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      }
-     ],
-     "item_tax_templates": [
-      {
-       "title": "19 %",
-       "taxes": [
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "3806",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
+  }
+ },
+ "Gabon": {
+  "Gabon Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Gambia": {
+  "Gambia Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Georgia": {
+  "Georgia Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Germany": {
+  "tax_categories": [],
+  "chart_of_accounts": {
+   "SKR04 mit Kontonummern": {
+    "sales_tax_templates": [
+     {
+      "title": "Lieferung oder sonstige Leistung im Inland",
+      "is_default": 1,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "3806",
          "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "3801",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "3804",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "3802",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "account_number": "3837",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "account_number": "3835",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1406",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1401",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "1404",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "1402",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "account_number": "1433",
-          "root_type": "Asset"
-         },
-         "tax_rate": 19.0
-        }
-       ]
-      },
-      {
-       "title": "7 %",
-       "taxes": [
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "3806",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "3801",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
+        "description": "Umsatzsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "3801",
          "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "3804",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "3802",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "account_number": "3837",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "account_number": "3835",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1406",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1401",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "1404",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "1402",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "account_number": "1433",
-          "root_type": "Asset"
-         },
-         "tax_rate": 7.0
-        }
-       ]
-      },
-      {
-       "title": "0 %",
-       "taxes": [
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "3806",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "3801",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "3804",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "3802",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "account_number": "3837",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "account_number": "3835",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1406",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1401",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "1404",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "1402",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "account_number": "1433",
-          "root_type": "Asset"
-         },
-         "tax_rate": 0.0
-        }
-       ]
-      }
-     ]
-    },
-    "SKR03 mit Kontonummern": {
-     "sales_tax_templates": [
-      {
-       "title": "Lieferung oder sonstige Leistung im Inland",
-       "is_default": 1,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "1776",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "1771",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung an Unternehmen in der EU",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Sonstige Leistung an Unternehmen in der EU",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Lieferung oder sonstige Leistung an nicht-Unternehmen in der EU",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "1776",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "1771",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung in Drittland",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Sonstige Leistung an Unternehmen in Drittland",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Sonstige Leistung an nicht-Unternehmen in Drittland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "1776",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "1771",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Bauleistungen nach § 13b UStG",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Nullsteuersatz nach § 12 Abs. 3 UStG",
-       "is_default": 0,
-       "taxes": []
-      }
-     ],
-     "purchase_tax_templates": [
-      {
-       "title": "Lieferung aus dem Inland",
-       "is_default": 1,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1576",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1571",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Sonstige Leistung aus dem Inland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1576",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1571",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung aus der EU",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "1574",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "1572",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "1774",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "1772",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Sonstige Leistung aus der EU",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "account_number": "1787",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "account_number": "1785",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Sonstige Leistung aus Drittland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "account_number": "1787",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "account_number": "1785",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung aus Drittland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1576",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1571",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer 7 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "account_number": "1588",
-          "root_type": "Asset"
-         },
-         "description": "Entstandene Einfuhrumsatzsteuer",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Bauleistungen nach § 13b UStG",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "account_number": "1787",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "account_number": "1785",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      }
-     ],
-     "item_tax_templates": [
-      {
-       "title": "19 %",
-       "taxes": [
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "1776",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
+        "description": "Umsatzsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung an Unternehmen in der EU",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Sonstige Leistung an Unternehmen in der EU",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Lieferung oder sonstige Leistung an nicht-Unternehmen in der EU",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "3806",
          "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "1771",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "1774",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "1772",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "account_number": "1787",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "account_number": "1785",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1576",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1571",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "1574",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "1572",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "account_number": "1588",
-          "root_type": "Asset"
-         },
-         "tax_rate": 19.0
-        }
-       ]
-      },
-      {
-       "title": "7 %",
-       "taxes": [
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "1776",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "1771",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
+        "description": "Umsatzsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "3801",
          "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "1774",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "1772",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "account_number": "1787",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "account_number": "1785",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1576",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1571",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "1574",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "1572",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "account_number": "1588",
-          "root_type": "Asset"
-         },
-         "tax_rate": 7.0
-        }
-       ]
-      },
-      {
-       "title": "0 %",
-       "taxes": [
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "1776",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "1771",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "1774",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "1772",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "account_number": "1787",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "account_number": "1785",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1576",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1571",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "account_number": "1574",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-          "account_number": "1572",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "account_number": "1588",
-          "root_type": "Asset"
-         },
-         "tax_rate": 0.0
-        }
-       ]
-      }
-     ]
-    },
-    "Standard with Numbers": {
-     "sales_tax_templates": [
-      {
-       "title": "Lieferung oder sonstige Leistung im Inland",
-       "is_default": 1,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "2320",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "2321",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung an Unternehmen in der EU",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Sonstige Leistung an Unternehmen in der EU",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Lieferung oder sonstige Leistung an nicht-Unternehmen in der EU",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "2320",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "2321",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung in Drittland",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Sonstige Leistung an Unternehmen in Drittland",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Sonstige Leistung an nicht-Unternehmen in Drittland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "2320",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "2321",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Bauleistungen nach § 13b UStG",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Nullsteuersatz nach § 12 Abs. 3 UStG",
-       "is_default": 0,
-       "taxes": []
-      }
-     ],
-     "purchase_tax_templates": [
-      {
-       "title": "Lieferung aus dem Inland",
-       "is_default": 1,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1520",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1521",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Sonstige Leistung aus dem Inland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1520",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1521",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung aus der EU",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 19 %",
-          "account_number": "1530",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 7 %",
-          "account_number": "1531",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 7 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 19 %",
-          "account_number": "2330",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 7 %",
-          "account_number": "2331",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 7 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Sonstige Leistung aus der EU",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19%",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 19%",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 7%",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 7%",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19%",
-          "account_number": "2340",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 19%",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 7%",
-          "account_number": "2341",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 7%",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Sonstige Leistung aus Drittland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19%",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 19%",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 7%",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 7%",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19%",
-          "account_number": "2340",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 19%",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 7%",
-          "account_number": "2341",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 7%",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung aus Drittland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1520",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1521",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer 7 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "account_number": "1550",
-          "root_type": "Asset"
-         },
-         "description": "Entstandene Einfuhrumsatzsteuer",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Bauleistungen nach § 13b UStG",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19%",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 19%",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 7%",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 7%",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19%",
-          "account_number": "2340",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 19%",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 7%",
-          "account_number": "2341",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 7%",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      }
-     ],
-     "item_tax_templates": [
-      {
-       "title": "19%",
-       "taxes": [
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "2320",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
+        "description": "Umsatzsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung in Drittland",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Sonstige Leistung an Unternehmen in Drittland",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Sonstige Leistung an nicht-Unternehmen in Drittland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "3806",
          "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "2321",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 19 %",
-          "account_number": "2330",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 7 %",
-          "account_number": "2331",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19%",
-          "account_number": "2340",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 7%",
-          "account_number": "2341",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1520",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1521",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 19 %",
-          "account_number": "1530",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 7 %",
-          "account_number": "1531",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19%",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 19.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 7%",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "account_number": "1550",
-          "root_type": "Asset"
-         },
-         "tax_rate": 19.0
-        }
-       ]
-      },
-      {
-       "title": "7%",
-       "taxes": [
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "2320",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "2321",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
+        "description": "Umsatzsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "3801",
          "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 19 %",
-          "account_number": "2330",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 7 %",
-          "account_number": "2331",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19%",
-          "account_number": "2340",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
+        "description": "Umsatzsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Bauleistungen nach § 13b UStG",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Nullsteuersatz nach § 12 Abs. 3 UStG",
+      "is_default": 0,
+      "taxes": []
+     }
+    ],
+    "purchase_tax_templates": [
+     {
+      "title": "Lieferung aus dem Inland",
+      "is_default": 1,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1406",
+         "root_type": "Asset",
          "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 7%",
-          "account_number": "2341",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
+        "description": "Abziehbare Vorsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1401",
+         "root_type": "Asset",
          "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1520",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1521",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 19 %",
-          "account_number": "1530",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 7 %",
-          "account_number": "1531",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19%",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 7%",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 7.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "account_number": "1550",
-          "root_type": "Asset"
-         },
-         "tax_rate": 7.0
-        }
-       ]
-      },
-      {
-       "title": "0 %",
-       "taxes": [
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 19 %",
-          "account_number": "2320",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 7 %",
-          "account_number": "2321",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 19 %",
-          "account_number": "2330",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 7 %",
-          "account_number": "2331",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19%",
-          "account_number": "2340",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 7%",
-          "account_number": "2341",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "account_number": "1520",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "account_number": "1521",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 19 %",
-          "account_number": "1530",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 7 %",
-          "account_number": "1531",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19%",
-          "account_number": "1540",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 7%",
-          "account_number": "1541",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
-        },
-        {
-         "tax_type": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "account_number": "1550",
-          "root_type": "Asset"
-         },
-         "tax_rate": 0.0
-        }
-       ]
-      }
-     ]
-    },
-    "*": {
-     "sales_tax_templates": [
-      {
-       "title": "Lieferung oder sonstige Leistung im Inland",
-       "is_default": 1,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 19 %",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 7 %",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung an Unternehmen in der EU",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Sonstige Leistung an Unternehmen in der EU",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Lieferung oder sonstige Leistung an nicht-Unternehmen in der EU",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 19 %",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 7 %",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung in Drittland",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Sonstige Leistung an Unternehmen in Drittland",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Sonstige Leistung an nicht-Unternehmen in Drittland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 19 %",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer 7 %",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Bauleistungen nach § 13b UStG",
-       "is_default": 0,
-       "taxes": []
-      },
-      {
-       "title": "Nullsteuersatz nach § 12 Abs. 3 UStG",
-       "is_default": 0,
-       "taxes": []
-      }
-     ],
-     "purchase_tax_templates": [
-      {
-       "title": "Lieferung aus dem Inland",
-       "is_default": 1,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Sonstige Leistung aus dem Inland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer 19 %",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer 7 %",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung aus der EU",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Sonstige Leistung aus der EU",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Sonstige Leistung aus Drittland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Lieferung aus Drittland",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer 7 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "root_type": "Asset"
-         },
-         "description": "Entstandene Einfuhrumsatzsteuer",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      },
-      {
-       "title": "Bauleistungen nach § 13b UStG",
-       "is_default": 0,
-       "taxes": [
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "description": "Abziehbare Vorsteuer nach § 13b UStG",
-         "add_deduct_tax": "Add",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG 19 %",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        },
-        {
-         "account_head": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "description": "Umsatzsteuer nach § 13b UStG",
-         "add_deduct_tax": "Deduct",
-         "rate": 0.0
-        }
-       ]
-      }
-     ],
-     "item_tax_templates": [
-      {
-       "title": "19 %",
-       "taxes": [
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
+        "description": "Abziehbare Vorsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Sonstige Leistung aus dem Inland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1406",
+         "root_type": "Asset",
          "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 7 %",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
+        "description": "Abziehbare Vorsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1401",
+         "root_type": "Asset",
+         "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
+        "description": "Abziehbare Vorsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung aus der EU",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "1404",
+         "root_type": "Asset",
          "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
+        "description": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "1402",
+         "root_type": "Asset",
+         "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
+        "description": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "3804",
+         "root_type": "Liability",
          "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
+        "description": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "3802",
+         "root_type": "Liability",
+         "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
+        "description": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Sonstige Leistung aus der EU",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "account_number": "1540",
+         "root_type": "Asset",
          "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "account_number": "3837",
+         "root_type": "Liability",
          "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
+        "description": "Umsatzsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "account_number": "3835",
+         "root_type": "Liability",
+         "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
+        "description": "Umsatzsteuer nach § 13b UStG",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Sonstige Leistung aus Drittland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "account_number": "1540",
+         "root_type": "Asset",
          "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "root_type": "Asset"
-         },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "account_number": "3837",
+         "root_type": "Liability",
          "tax_rate": 19.0
-        }
-       ]
-      },
-      {
-       "title": "7 %",
-       "taxes": [
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 7 %",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
+        "description": "Umsatzsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "account_number": "3835",
+         "root_type": "Liability",
          "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
+        "description": "Umsatzsteuer nach § 13b UStG",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung aus Drittland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1406",
+         "root_type": "Asset",
+         "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
+        "description": "Abziehbare Vorsteuer 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1401",
+         "root_type": "Asset",
          "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
+        "description": "Abziehbare Vorsteuer 7 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "account_number": "1433",
+         "root_type": "Asset"
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
+        "description": "Entstandene Einfuhrumsatzsteuer",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Bauleistungen nach § 13b UStG",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "account_number": "1541",
+         "root_type": "Asset",
          "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
+        "description": "Abziehbare Vorsteuer nach § 13b UStG",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "account_number": "3837",
+         "root_type": "Liability",
+         "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
+        "description": "Umsatzsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "account_number": "3835",
+         "root_type": "Liability",
          "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
+        "description": "Umsatzsteuer nach § 13b UStG",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     }
+    ],
+    "item_tax_templates": [
+     {
+      "title": "19 %",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "3806",
+         "root_type": "Liability",
+         "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "3801",
+         "root_type": "Liability",
          "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "3804",
+         "root_type": "Liability",
+         "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "3802",
+         "root_type": "Liability",
          "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "root_type": "Asset"
-         },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "account_number": "3837",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "account_number": "3835",
+         "root_type": "Liability",
          "tax_rate": 7.0
-        }
-       ]
-      },
-      {
-       "title": "0%",
-       "taxes": [
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer 7 %",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1406",
+         "root_type": "Asset",
+         "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1401",
+         "root_type": "Asset",
+         "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "1404",
+         "root_type": "Asset",
+         "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
-          "root_type": "Liability",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "1402",
+         "root_type": "Asset",
+         "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Umsatzsteuer nach § 13b UStG",
-          "root_type": "Liability",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer 7 %",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "account_number": "1433",
+         "root_type": "Asset"
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
+        "tax_rate": 19.0
+       }
+      ]
+     },
+     {
+      "title": "7 %",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "3806",
+         "root_type": "Liability",
+         "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "3801",
+         "root_type": "Liability",
+         "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
-          "root_type": "Asset",
-          "tax_rate": 19.0
-         },
-         "tax_rate": 0.0
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "3804",
+         "root_type": "Liability",
+         "tax_rate": 19.0
         },
-        {
-         "tax_type": {
-          "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
-          "root_type": "Asset",
-          "tax_rate": 7.0
-         },
-         "tax_rate": 0.0
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "3802",
+         "root_type": "Liability",
+         "tax_rate": 7.0
         },
-        {
-         "tax_type": {
-          "account_name": "Entstandene Einfuhrumsatzsteuer",
-          "root_type": "Asset"
-         },
-         "tax_rate": 0.0
-        }
-       ]
-      }
-     ]
-    }
-   }
-  },
-  "Ghana": {
-   "Ghana Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Greece": {
-   "Greece VAT 23%": {
-    "account_name": "VAT 23%",
-    "tax_rate": 23.0,
-    "default": 1
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "account_number": "3837",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "account_number": "3835",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1406",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1401",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "1404",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "1402",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "account_number": "1433",
+         "root_type": "Asset"
+        },
+        "tax_rate": 7.0
+       }
+      ]
+     },
+     {
+      "title": "0 %",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "3806",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "3801",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "3804",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "3802",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "account_number": "3837",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "account_number": "3835",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1406",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1401",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "1404",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "1402",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "account_number": "1433",
+         "root_type": "Asset"
+        },
+        "tax_rate": 0.0
+       }
+      ]
+     }
+    ]
    },
-   "Greece VAT 9%": {
-    "account_name": "VAT 9%",
-    "tax_rate": 9.0
-   }
-  },
-  "Grenada": {
-   "Grenada Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Guam": {
-   "Guam Tax": {
-    "account_name": "VAT",
-    "tax_rate": 4.0
-   }
-  },
-  "Guatemala": {
-   "Guatemala Tax": {
-    "account_name": "IVA",
-    "tax_rate": 12.0
-   }
-  },
-  "Guinea": {
-   "Guinea Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
-  },
-  "Guyana": {
-   "Guyana Tax": {
-    "account_name": "GST",
-    "tax_rate": 16.0
-   }
-  },
-  "Haiti": {
-   "Haiti Tax": {
-    "account_name": "VAT",
-    "tax_rate": 10.0
-   }
-  },
-  "Honduras": {
-   "Honduras Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Hungary": {
-   "Hungary Tax": {
-    "account_name": "VAT",
-    "tax_rate": 27.0
-   }
-  },
-  "Iceland": {
-   "Iceland VAT 25.5%": {
-    "account_name": "VAT 25.5%",
-    "tax_rate": 25.5,
-    "default": 1
+   "SKR03 mit Kontonummern": {
+    "sales_tax_templates": [
+     {
+      "title": "Lieferung oder sonstige Leistung im Inland",
+      "is_default": 1,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "1776",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "1771",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung an Unternehmen in der EU",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Sonstige Leistung an Unternehmen in der EU",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Lieferung oder sonstige Leistung an nicht-Unternehmen in der EU",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "1776",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "1771",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung in Drittland",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Sonstige Leistung an Unternehmen in Drittland",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Sonstige Leistung an nicht-Unternehmen in Drittland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "1776",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "1771",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Bauleistungen nach § 13b UStG",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Nullsteuersatz nach § 12 Abs. 3 UStG",
+      "is_default": 0,
+      "taxes": []
+     }
+    ],
+    "purchase_tax_templates": [
+     {
+      "title": "Lieferung aus dem Inland",
+      "is_default": 1,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1576",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1571",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Sonstige Leistung aus dem Inland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1576",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1571",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung aus der EU",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "1574",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "1572",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "1774",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "1772",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Sonstige Leistung aus der EU",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "account_number": "1787",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "account_number": "1785",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Sonstige Leistung aus Drittland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "account_number": "1787",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "account_number": "1785",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung aus Drittland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1576",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1571",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer 7 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "account_number": "1588",
+         "root_type": "Asset"
+        },
+        "description": "Entstandene Einfuhrumsatzsteuer",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Bauleistungen nach § 13b UStG",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "account_number": "1787",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "account_number": "1785",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     }
+    ],
+    "item_tax_templates": [
+     {
+      "title": "19 %",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "1776",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "1771",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "1774",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "1772",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "account_number": "1787",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "account_number": "1785",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1576",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1571",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "1574",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "1572",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "account_number": "1588",
+         "root_type": "Asset"
+        },
+        "tax_rate": 19.0
+       }
+      ]
+     },
+     {
+      "title": "7 %",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "1776",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "1771",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "1774",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "1772",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "account_number": "1787",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "account_number": "1785",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1576",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1571",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "1574",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "1572",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "account_number": "1588",
+         "root_type": "Asset"
+        },
+        "tax_rate": 7.0
+       }
+      ]
+     },
+     {
+      "title": "0 %",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "1776",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "1771",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "1774",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "1772",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "account_number": "1787",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "account_number": "1785",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1576",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1571",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "account_number": "1574",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+         "account_number": "1572",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "account_number": "1588",
+         "root_type": "Asset"
+        },
+        "tax_rate": 0.0
+       }
+      ]
+     }
+    ]
    },
-   "Iceland VAT 7.5%": {
-    "account_name": "VAT 7.5%",
-    "tax_rate": 7.5
-   }
-  },
-  "Indonesia": {
-   "Indonesia Tax": {
-    "account_name": "VAT",
-    "tax_rate": 10.0
-   }
-  },
-  "Iran": {
-   "Iran Tax": {
-    "account_name": "VAT",
-    "tax_rate": 7.0
-   }
-  },
-  "Ireland": {
-   "Ireland Tax": {
-    "account_name": "VAT",
-    "tax_rate": 23.0
-   }
-  },
-  "Isle Of Man": {
-   "Isle of Man VAT 20%": {
-    "account_name": "VAT",
-    "tax_rate": 20.0,
-    "default": 1
+   "Standard with Numbers": {
+    "sales_tax_templates": [
+     {
+      "title": "Lieferung oder sonstige Leistung im Inland",
+      "is_default": 1,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "2320",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "2321",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung an Unternehmen in der EU",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Sonstige Leistung an Unternehmen in der EU",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Lieferung oder sonstige Leistung an nicht-Unternehmen in der EU",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "2320",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "2321",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung in Drittland",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Sonstige Leistung an Unternehmen in Drittland",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Sonstige Leistung an nicht-Unternehmen in Drittland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "2320",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "2321",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Bauleistungen nach § 13b UStG",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Nullsteuersatz nach § 12 Abs. 3 UStG",
+      "is_default": 0,
+      "taxes": []
+     }
+    ],
+    "purchase_tax_templates": [
+     {
+      "title": "Lieferung aus dem Inland",
+      "is_default": 1,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1520",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1521",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Sonstige Leistung aus dem Inland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1520",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1521",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung aus der EU",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 19 %",
+         "account_number": "1530",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 7 %",
+         "account_number": "1531",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 7 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 19 %",
+         "account_number": "2330",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 7 %",
+         "account_number": "2331",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 7 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Sonstige Leistung aus der EU",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19%",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 19%",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 7%",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 7%",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19%",
+         "account_number": "2340",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG 19%",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 7%",
+         "account_number": "2341",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG 7%",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Sonstige Leistung aus Drittland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19%",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 19%",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 7%",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 7%",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19%",
+         "account_number": "2340",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG 19%",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 7%",
+         "account_number": "2341",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG 7%",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung aus Drittland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1520",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1521",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer 7 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "account_number": "1550",
+         "root_type": "Asset"
+        },
+        "description": "Entstandene Einfuhrumsatzsteuer",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Bauleistungen nach § 13b UStG",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19%",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 19%",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 7%",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 7%",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19%",
+         "account_number": "2340",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG 19%",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 7%",
+         "account_number": "2341",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG 7%",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     }
+    ],
+    "item_tax_templates": [
+     {
+      "title": "19%",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "2320",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "2321",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 19 %",
+         "account_number": "2330",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 7 %",
+         "account_number": "2331",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19%",
+         "account_number": "2340",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 7%",
+         "account_number": "2341",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1520",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1521",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 19 %",
+         "account_number": "1530",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 7 %",
+         "account_number": "1531",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19%",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 7%",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "account_number": "1550",
+         "root_type": "Asset"
+        },
+        "tax_rate": 19.0
+       }
+      ]
+     },
+     {
+      "title": "7%",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "2320",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "2321",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 19 %",
+         "account_number": "2330",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 7 %",
+         "account_number": "2331",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19%",
+         "account_number": "2340",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 7%",
+         "account_number": "2341",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1520",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1521",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 19 %",
+         "account_number": "1530",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 7 %",
+         "account_number": "1531",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19%",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 7%",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "account_number": "1550",
+         "root_type": "Asset"
+        },
+        "tax_rate": 7.0
+       }
+      ]
+     },
+     {
+      "title": "0 %",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 19 %",
+         "account_number": "2320",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 7 %",
+         "account_number": "2321",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 19 %",
+         "account_number": "2330",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichen Erwerb 7 %",
+         "account_number": "2331",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19%",
+         "account_number": "2340",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 7%",
+         "account_number": "2341",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "account_number": "1520",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "account_number": "1521",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 19 %",
+         "account_number": "1530",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichen Erwerb 7 %",
+         "account_number": "1531",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19%",
+         "account_number": "1540",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 7%",
+         "account_number": "1541",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "account_number": "1550",
+         "root_type": "Asset"
+        },
+        "tax_rate": 0.0
+       }
+      ]
+     }
+    ]
    },
-   "Isle of Man VAT 5%": {
-    "account_name": "VAT",
-    "tax_rate": 5.0
+   "*": {
+    "sales_tax_templates": [
+     {
+      "title": "Lieferung oder sonstige Leistung im Inland",
+      "is_default": 1,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 19 %",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 7 %",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung an Unternehmen in der EU",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Sonstige Leistung an Unternehmen in der EU",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Lieferung oder sonstige Leistung an nicht-Unternehmen in der EU",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 19 %",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 7 %",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung in Drittland",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Sonstige Leistung an Unternehmen in Drittland",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Sonstige Leistung an nicht-Unternehmen in Drittland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 19 %",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer 7 %",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Bauleistungen nach § 13b UStG",
+      "is_default": 0,
+      "taxes": []
+     },
+     {
+      "title": "Nullsteuersatz nach § 12 Abs. 3 UStG",
+      "is_default": 0,
+      "taxes": []
+     }
+    ],
+    "purchase_tax_templates": [
+     {
+      "title": "Lieferung aus dem Inland",
+      "is_default": 1,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Sonstige Leistung aus dem Inland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer 19 %",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer 7 %",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung aus der EU",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Sonstige Leistung aus der EU",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Sonstige Leistung aus Drittland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Lieferung aus Drittland",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer 7 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "root_type": "Asset"
+        },
+        "description": "Entstandene Einfuhrumsatzsteuer",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     },
+     {
+      "title": "Bauleistungen nach § 13b UStG",
+      "is_default": 0,
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "description": "Abziehbare Vorsteuer nach § 13b UStG",
+        "add_deduct_tax": "Add",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG 19 %",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       },
+       {
+        "account_head": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "description": "Umsatzsteuer nach § 13b UStG",
+        "add_deduct_tax": "Deduct",
+        "rate": 0.0
+       }
+      ]
+     }
+    ],
+    "item_tax_templates": [
+     {
+      "title": "19 %",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 7 %",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 19.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "root_type": "Asset"
+        },
+        "tax_rate": 19.0
+       }
+      ]
+     },
+     {
+      "title": "7 %",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 7 %",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 7.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "root_type": "Asset"
+        },
+        "tax_rate": 7.0
+       }
+      ]
+     },
+     {
+      "title": "0%",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer 7 %",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer aus innergemeinschaftlichem Erwerb",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG 19 %",
+         "root_type": "Liability",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Umsatzsteuer nach § 13b UStG",
+         "root_type": "Liability",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer 7 %",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer aus innergemeinschaftlichem Erwerb",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG 19 %",
+         "root_type": "Asset",
+         "tax_rate": 19.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Abziehbare Vorsteuer nach § 13b UStG",
+         "root_type": "Asset",
+         "tax_rate": 7.0
+        },
+        "tax_rate": 0.0
+       },
+       {
+        "tax_type": {
+         "account_name": "Entstandene Einfuhrumsatzsteuer",
+         "root_type": "Asset"
+        },
+        "tax_rate": 0.0
+       }
+      ]
+     }
+    ]
    }
+  }
+ },
+ "Ghana": {
+  "Ghana Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Greece": {
+  "Greece VAT 23%": {
+   "account_name": "VAT 23%",
+   "tax_rate": 23.0,
+   "default": 1
   },
-  "Israel": {
-   "Israel Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
+  "Greece VAT 9%": {
+   "account_name": "VAT 9%",
+   "tax_rate": 9.0
+  }
+ },
+ "Grenada": {
+  "Grenada Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Guam": {
+  "Guam Tax": {
+   "account_name": "VAT",
+   "tax_rate": 4.0
+  }
+ },
+ "Guatemala": {
+  "Guatemala Tax": {
+   "account_name": "IVA",
+   "tax_rate": 12.0
+  }
+ },
+ "Guinea": {
+  "Guinea Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Guyana": {
+  "Guyana Tax": {
+   "account_name": "GST",
+   "tax_rate": 16.0
+  }
+ },
+ "Haiti": {
+  "Haiti Tax": {
+   "account_name": "VAT",
+   "tax_rate": 10.0
+  }
+ },
+ "Honduras": {
+  "Honduras Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Hungary": {
+  "Hungary Tax": {
+   "account_name": "VAT",
+   "tax_rate": 27.0
+  }
+ },
+ "Iceland": {
+  "Iceland VAT 25.5%": {
+   "account_name": "VAT 25.5%",
+   "tax_rate": 25.5,
+   "default": 1
   },
-  "Italy": {
-   "Italy VAT 22%": {
-    "account_name": "IVA 22%",
-    "tax_rate": 22.0,
-    "default": 1
-   },
-   "Italy VAT 10%": {
-    "account_name": "IVA 10%",
-    "tax_rate": 10.0
-   },
-   "Italy VAT 4%": {
-    "account_name": "IVA 4%",
-    "tax_rate": 4.0
-   }
+  "Iceland VAT 7.5%": {
+   "account_name": "VAT 7.5%",
+   "tax_rate": 7.5
+  }
+ },
+ "Indonesia": {
+  "Indonesia Tax": {
+   "account_name": "VAT",
+   "tax_rate": 10.0
+  }
+ },
+ "Iran": {
+  "Iran Tax": {
+   "account_name": "VAT",
+   "tax_rate": 7.0
+  }
+ },
+ "Ireland": {
+  "Ireland Tax": {
+   "account_name": "VAT",
+   "tax_rate": 23.0
+  }
+ },
+ "Isle Of Man": {
+  "Isle of Man VAT 20%": {
+   "account_name": "VAT",
+   "tax_rate": 20.0,
+   "default": 1
   },
+  "Isle of Man VAT 5%": {
+   "account_name": "VAT",
+   "tax_rate": 5.0
+  }
+ },
+ "Israel": {
+  "Israel Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Italy": {
+  "Italy VAT 22%": {
+   "account_name": "IVA 22%",
+   "tax_rate": 22.0,
+   "default": 1
+  },
+  "Italy VAT 10%": {
+   "account_name": "IVA 10%",
+   "tax_rate": 10.0
+  },
+  "Italy VAT 4%": {
+   "account_name": "IVA 4%",
+   "tax_rate": 4.0
+  }
+ },
+ "Ivory Coast": {
   "Ivory Coast": {
-   "Ivory Coast": {
-    "account_name": "Metric",
-    "tax_rate": 18.0
-   }
+   "account_name": "Metric",
+   "tax_rate": 18.0
+  }
+ },
+ "Jamaica": {
+  "Jamaica Tax": {
+   "account_name": "GCT",
+   "tax_rate": 16.5
+  }
+ },
+ "Japan": {
+  "Japan Tax": {
+   "account_name": "CT",
+   "tax_rate": 5.0
+  }
+ },
+ "Jordan": {
+  "Jordan Tax": {
+   "account_name": "VAT",
+   "tax_rate": 16.0
+  }
+ },
+ "Kazakhstan": {
+  "Kazakhstan Tax": {
+   "account_name": "VAT",
+   "tax_rate": 12.0
+  }
+ },
+ "Kenya": {
+  "Kenya Tax": {
+   "account_name": "VAT",
+   "tax_rate": 16.0
+  }
+ },
+ "Kosovo": {
+  "Kosovo Tax": {
+   "account_name": "VAT",
+   "tax_rate": 16.0
+  }
+ },
+ "Kyrgyzstan": {
+  "Kyrgyztan Tax": {
+   "account_name": "VAT",
+   "tax_rate": 12.0
+  }
+ },
+ "Lao People's Democratic Republic": {
+  "Lao Republic Tax": {
+   "account_name": "VAT",
+   "tax_rate": 10.0
+  }
+ },
+ "Latvia": {
+  "Latvia Tax": {
+   "account_name": "VAT",
+   "tax_rate": 20.0
+  }
+ },
+ "Lebanon": {
+  "Lebanon Tax": {
+   "account_name": "VAT",
+   "tax_rate": 10.0
+  }
+ },
+ "Liechtenstein": {
+  "Liechtenstein Tax": {
+   "account_name": "VAT",
+   "tax_rate": 8.0
+  }
+ },
+ "Lithuania": {
+  "Lithunia Tax": {
+   "account_name": "VAT",
+   "tax_rate": 21.0
+  }
+ },
+ "Luxembourg": {
+  "Luxembourg VAT 15%": {
+   "account_name": "VAT 15%",
+   "tax_rate": 15.0,
+   "default": 1
   },
-  "Jamaica": {
-   "Jamaica Tax": {
-    "account_name": "GCT",
-    "tax_rate": 16.5
-   }
+  "Luxembourg VAT 3%": {
+   "account_name": "VAT 3%",
+   "tax_rate": 3.0
+  }
+ },
+ "Macedonia": {
+  "Macedonia VAT 18%": {
+   "account_name": "VAT",
+   "tax_rate": 18.0,
+   "default": 1
   },
-  "Japan": {
-   "Japan Tax": {
-    "account_name": "CT",
-    "tax_rate": 5.0
-   }
+  "Macedonia VAT 5%": {
+   "account_name": "VAT",
+   "tax_rate": 5.0
+  }
+ },
+ "Madagascar": {
+  "Madagascar Tax": {
+   "account_name": "VAT",
+   "tax_rate": 20.0
+  }
+ },
+ "Malawi": {
+  "Malawi Tax": {
+   "account_name": "VAT",
+   "tax_rate": 16.5
+  }
+ },
+ "Malaysia": {
+  "Malaysia GST 6%": {
+   "account_name": "GST",
+   "tax_rate": 6.0,
+   "default": 1
   },
-  "Jordan": {
-   "Jordan Tax": {
-    "account_name": "VAT",
-    "tax_rate": 16.0
-   }
+  "Malaysia GST 5%": {
+   "account_name": "GST",
+   "tax_rate": 5.0
   },
-  "Kazakhstan": {
-   "Kazakhstan Tax": {
-    "account_name": "VAT",
-    "tax_rate": 12.0
-   }
+  "Malaysia GST 10%": {
+   "account_name": "GST",
+   "tax_rate": 10.0
+  }
+ },
+ "Mali": {
+  "Mali Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Malta": {
+  "Malta Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Mauritania": {
+  "Mauritania Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Mauritius": {
+  "Mauritius Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Mexico": {
+  "Mexico Tax": {
+   "account_name": "IVA",
+   "tax_rate": 16.0
+  }
+ },
+ "Micronesia": {
+  "Micronesia Tax": {
+   "account_name": "VAT",
+   "tax_rate": 5.0
+  }
+ },
+ "Moldova": {
+  "Moldova VAT 20%": {
+   "account_name": "VAT 20%",
+   "tax_rate": 20.0,
+   "default": 1
   },
-  "Kenya": {
-   "Kenya Tax": {
-    "account_name": "VAT",
-    "tax_rate": 16.0
-   }
+  "Moldova VAT 8%": {
+   "account_name": "VAT 8%",
+   "tax_rate": 8.0
+  }
+ },
+ "Monaco": {
+  "Monaco Tax 19.6%": {
+   "account_name": "VAT 19.6%",
+   "tax_rate": 19.6,
+   "default": 1
   },
-  "Kosovo": {
-   "Kosovo Tax": {
-    "account_name": "VAT",
-    "tax_rate": 16.0
-   }
+  "Monaco Tax 5.5%": {
+   "account_name": "VAT 5,5%",
+   "tax_rate": 5.5
+  }
+ },
+ "Mongolia": {
+  "Mongolia Tax": {
+   "account_name": "VAT",
+   "tax_rate": 10.0
+  }
+ },
+ "Montenegro": {
+  "Montenegro Tax 17%": {
+   "account_name": "VAT 17%",
+   "tax_rate": 17.0,
+   "default": 1
   },
-  "Kyrgyzstan": {
-   "Kyrgyztan Tax": {
-    "account_name": "VAT",
-    "tax_rate": 12.0
-   }
+  "Montenegro Tax 7%": {
+   "account_name": "VAT 7%",
+   "tax_rate": 7.0
+  }
+ },
+ "Morocco": {
+  "Morroco VAT 20%": {
+   "account_name": "VAT 20%",
+   "tax_rate": 20.0,
+   "default": 1
   },
-  "Lao People's Democratic Republic": {
-   "Lao Republic Tax": {
-    "account_name": "VAT",
-    "tax_rate": 10.0
-   }
+  "Morroco VAT 10%": {
+   "account_name": "VAT 10%",
+   "tax_rate": 10.0
+  }
+ },
+ "Mozambique": {
+  "Mozambique Tax": {
+   "account_name": "VAT",
+   "tax_rate": 17.0
+  }
+ },
+ "Myanmar": {
+  "Myanamar Tax": {
+   "account_name": "VAT",
+   "tax_rate": 30.0
+  }
+ },
+ "Namibia": {
+  "Namibia Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Nepal": {
+  "Nepal Tax": {
+   "account_name": "VAT",
+   "tax_rate": 13.0
+  }
+ },
+ "Netherlands": {
+  "Netherlands VAT 21%": {
+   "account_name": "VAT 21%",
+   "tax_rate": 21.0,
+   "default": 1
   },
-  "Latvia": {
-   "Latvia Tax": {
-    "account_name": "VAT",
-    "tax_rate": 20.0
-   }
-  },
-  "Lebanon": {
-   "Lebanon Tax": {
-    "account_name": "VAT",
-    "tax_rate": 10.0
-   }
-  },
-  "Liechtenstein": {
-   "Liechtenstein Tax": {
-    "account_name": "VAT",
-    "tax_rate": 8.0
-   }
-  },
-  "Lithuania": {
-   "Lithunia Tax": {
-    "account_name": "VAT",
-    "tax_rate": 21.0
-   }
-  },
-  "Luxembourg": {
-   "Luxembourg VAT 15%": {
-    "account_name": "VAT 15%",
-    "tax_rate": 15.0,
-    "default": 1
-   },
-   "Luxembourg VAT 3%": {
-    "account_name": "VAT 3%",
-    "tax_rate": 3.0
-   }
-  },
-  "Macedonia": {
-   "Macedonia VAT 18%": {
-    "account_name": "VAT",
-    "tax_rate": 18.0,
-    "default": 1
-   },
-   "Macedonia VAT 5%": {
-    "account_name": "VAT",
-    "tax_rate": 5.0
-   }
-  },
-  "Madagascar": {
-   "Madagascar Tax": {
-    "account_name": "VAT",
-    "tax_rate": 20.0
-   }
-  },
-  "Malawi": {
-   "Malawi Tax": {
-    "account_name": "VAT",
-    "tax_rate": 16.5
-   }
-  },
-  "Malaysia": {
-   "Malaysia GST 6%": {
-    "account_name": "GST",
-    "tax_rate": 6.0,
-    "default": 1
-   },
-   "Malaysia GST 5%": {
-    "account_name": "GST",
-    "tax_rate": 5.0
-   },
-   "Malaysia GST 10%": {
-    "account_name": "GST",
-    "tax_rate": 10.0
-   }
-  },
-  "Mali": {
-   "Mali Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
-  },
-  "Malta": {
-   "Malta Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
-  },
-  "Mauritania": {
-   "Mauritania Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
-  },
-  "Mauritius": {
-   "Mauritius Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Mexico": {
-   "Mexico Tax": {
-    "account_name": "IVA",
-    "tax_rate": 16.0
-   }
-  },
-  "Micronesia": {
-   "Micronesia Tax": {
-    "account_name": "VAT",
-    "tax_rate": 5.0
-   }
-  },
-  "Moldova": {
-   "Moldova VAT 20%": {
-    "account_name": "VAT 20%",
-    "tax_rate": 20.0,
-    "default": 1
-   },
-   "Moldova VAT 8%": {
-    "account_name": "VAT 8%",
-    "tax_rate": 8.0
-   }
-  },
-  "Monaco": {
-   "Monaco Tax 19.6%": {
-    "account_name": "VAT 19.6%",
-    "tax_rate": 19.6,
-    "default": 1
-   },
-   "Monaco Tax 5.5%": {
-    "account_name": "VAT 5,5%",
-    "tax_rate": 5.5
-   }
-  },
-  "Mongolia": {
-   "Mongolia Tax": {
-    "account_name": "VAT",
-    "tax_rate": 10.0
-   }
-  },
-  "Montenegro": {
-   "Montenegro Tax 17%": {
-    "account_name": "VAT 17%",
-    "tax_rate": 17.0,
-    "default": 1
-   },
-   "Montenegro Tax 7%": {
-    "account_name": "VAT 7%",
-    "tax_rate": 7.0
-   }
-  },
-  "Morocco": {
-   "Morroco VAT 20%": {
-    "account_name": "VAT 20%",
-    "tax_rate": 20.0,
-    "default": 1
-   },
-   "Morroco VAT 10%": {
-    "account_name": "VAT 10%",
-    "tax_rate": 10.0
-   }
-  },
-  "Mozambique": {
-   "Mozambique Tax": {
-    "account_name": "VAT",
-    "tax_rate": 17.0
-   }
-  },
-  "Myanmar": {
-   "Myanamar Tax": {
-    "account_name": "VAT",
-    "tax_rate": 30.0
-   }
-  },
-  "Namibia": {
-   "Namibia Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Nepal": {
-   "Nepal Tax": {
-    "account_name": "VAT",
-    "tax_rate": 13.0
-   }
-  },
-  "Netherlands": {
-   "Netherlands VAT 21%": {
-    "account_name": "VAT 21%",
-    "tax_rate": 21.0,
-    "default": 1
-   },
-   "Netherlands VAT 6%": {
-    "account_name": "VAT 6%",
-    "tax_rate": 6.0
-   }
-  },
+  "Netherlands VAT 6%": {
+   "account_name": "VAT 6%",
+   "tax_rate": 6.0
+  }
+ },
+ "New Zealand": {
   "New Zealand": {
-   "New Zealand": {
-    "account_name": "GST",
-    "tax_rate": 15.0
-   }
-  },
-  "Nicaragua": {
-   "Nicaragua Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Nigeria": {
-   "Nigeria Tax": {
-    "account_name": "VAT",
-    "tax_rate": 5
-   }
-  },
+   "account_name": "GST",
+   "tax_rate": 15.0
+  }
+ },
+ "Nicaragua": {
+  "Nicaragua Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Nigeria": {
+  "Nigeria Tax": {
+   "account_name": "VAT",
+   "tax_rate": 5
+  }
+ },
+ "North Korea": {
   "North Korea": {
-   "North Korea": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Norway": {
+  "Norway VAT 25%": {
+   "account_name": "VAT 25%",
+   "tax_rate": 25.0,
+   "default": 1
   },
-  "Norway": {
-   "Norway VAT 25%": {
-    "account_name": "VAT 25%",
-    "tax_rate": 25.0,
-    "default": 1
-   },
-   "Norway VAT 12%": {
-    "account_name": "VAT 12%",
-    "tax_rate": 12.0
-   }
+  "Norway VAT 12%": {
+   "account_name": "VAT 12%",
+   "tax_rate": 12.0
+  }
+ },
+ "Pakistan": {
+  "Pakistan Tax": {
+   "account_name": "GST",
+   "tax_rate": 17.0
+  }
+ },
+ "Panama": {
+  "Panama Tax": {
+   "account_name": "VAT",
+   "tax_rate": 7.0
+  }
+ },
+ "Papua New Guinea": {
+  "Papua New Guinea Tax": {
+   "account_name": "VAT",
+   "tax_rate": 10.0
+  }
+ },
+ "Paraguay": {
+  "Paraguay Tax": {
+   "account_name": "VAT",
+   "tax_rate": 10.0
+  }
+ },
+ "Peru": {
+  "Peru Tax": {
+   "account_name": "VAT",
+   "tax_rate": 16.0
+  }
+ },
+ "Philippines": {
+  "Philippines Tax": {
+   "account_name": "VAT",
+   "tax_rate": 12.0
+  }
+ },
+ "Poland": {
+  "Poland VAT 23%": {
+   "account_name": "VAT 23%",
+   "tax_rate": 23.0,
+   "default": 1
   },
-  "Pakistan": {
-   "Pakistan Tax": {
-    "account_name": "GST",
-    "tax_rate": 17.0
-   }
+  "Poland VAT 7%": {
+   "account_name": "VAT 7%",
+   "tax_rate": 7
+  }
+ },
+ "Portugal": {
+  "Portugal Tax": {
+   "account_name": "VAT",
+   "tax_rate": 23.0
+  }
+ },
+ "Republic Of The Congo": {
+  "Congo Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Romania": {
+  "Romania Tax": {
+   "account_name": "VAT",
+   "tax_rate": 24.0
+  }
+ },
+ "Russian Federation": {
+  "Russia VAT 18%": {
+   "account_name": "VAT 18%",
+   "tax_rate": 18.0,
+   "default": 1
   },
-  "Panama": {
-   "Panama Tax": {
-    "account_name": "VAT",
-    "tax_rate": 7.0
-   }
+  "Russia VAT 10%": {
+   "account_name": "VAT 10%",
+   "tax_rate": 10.0
+  }
+ },
+ "Rwanda": {
+  "Rwanda Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Senegal": {
+  "Senegal Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Serbia": {
+  "Serbia Tax": {
+   "account_name": "VAT",
+   "tax_rate": 20.0
+  }
+ },
+ "Seychelles": {
+  "Seychelles Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Sierra Leone": {
+  "Sierra Leone Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Singapore": {
+  "Singapore Tax": {
+   "account_name": "GST",
+   "tax_rate": 7.0
+  }
+ },
+ "Slovakia": {
+  "Slovakia VAT 20%": {
+   "account_name": "VAT 20%",
+   "tax_rate": 20.0,
+   "default": 1
   },
-  "Papua New Guinea": {
-   "Papua New Guinea Tax": {
-    "account_name": "VAT",
-    "tax_rate": 10.0
-   }
+  "Slovakia VAT 10%": {
+   "account_name": "VAT 10%",
+   "tax_rate": 10.0
+  }
+ },
+ "Slovenia": {
+  "Slovenia VAT 22%": {
+   "account_name": "VAT 22%",
+   "tax_rate": 22.0,
+   "default": 1
   },
-  "Paraguay": {
-   "Paraguay Tax": {
-    "account_name": "VAT",
-    "tax_rate": 10.0
-   }
+  "Slovenia VAT 8.5%": {
+   "account_name": "VAT 8.5%",
+   "tax_rate": 8.5
+  }
+ },
+ "Solomon Islands": {
+  "Solomon Islands Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Somalia": {
+  "Somalia Tax": {
+   "account_name": "VAT",
+   "tax_rate": 10.0
+  }
+ },
+ "South Africa": {
+  "South Africa Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "South Korea": {
+  "South Korea Tax": {
+   "account_name": "VAT",
+   "tax_rate": 10.0
+  }
+ },
+ "Spain": {
+  "Spain Tax": {
+   "account_name": "VAT",
+   "tax_rate": 21.0
+  }
+ },
+ "Sri Lanka": {
+  "Sri Lanka Tax": {
+   "account_name": "VAT",
+   "tax_rate": 12.0
+  }
+ },
+ "St Lucia": {
+  "St Lucia Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Sudan": {
+  "Sudan Tax": {
+   "account_name": "VAT",
+   "tax_rate": 10.0
+  }
+ },
+ "Suriname": {
+  "Suriname Tax": {
+   "account_name": "VAT",
+   "tax_rate": 10.0
+  }
+ },
+ "Swaziland": {
+  "Swaziland tax": {
+   "account_name": "VAT",
+   "tax_rate": 14.0
+  }
+ },
+ "Sweden": {
+  "Sweden Tax": {
+   "account_name": "VAT",
+   "tax_rate": 25.0
+  }
+ },
+ "Switzerland": {
+  "Switzerland normal VAT": {
+   "account_name": "VAT 7.7%",
+   "tax_rate": 7.7,
+   "default": 1
   },
-  "Peru": {
-   "Peru Tax": {
-    "account_name": "VAT",
-    "tax_rate": 16.0
-   }
+  "Switzerland reduced VAT": {
+   "account_name": "VAT 2.5%",
+   "tax_rate": 2.5
   },
-  "Philippines": {
-   "Philippines Tax": {
-    "account_name": "VAT",
-    "tax_rate": 12.0
-   }
+  "Switzerland lodging VAT": {
+   "account_name": "VAT 3.7%",
+   "tax_rate": 3.7
+  }
+ },
+ "Taiwan": {
+  "Taiwan Tax": {
+   "account_name": "VAT",
+   "tax_rate": 5.0
+  }
+ },
+ "Tajikistan": {
+  "Tajikistan Tax": {
+   "account_name": "VAT",
+   "tax_rate": 20
+  }
+ },
+ "Tanzania": {
+  "Tanzania Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Thailand": {
+  "Thailand Tax": {
+   "account_name": "VAT",
+   "tax_rate": 7.0
+  }
+ },
+ "Togo": {
+  "Togo Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Tonga": {
+  "Tonga Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Trinidad And Tobago": {
+  "Trinidad & Tobago Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
+  }
+ },
+ "Tunisia": {
+  "Tunisia VAT 18%": {
+   "account_name": "VAT 18%",
+   "tax_rate": 18.0,
+   "default": 1
   },
-  "Poland": {
-   "Poland VAT 23%": {
-    "account_name": "VAT 23%",
-    "tax_rate": 23.0,
-    "default": 1
-   },
-   "Poland VAT 7%": {
-    "account_name": "VAT 7%",
-    "tax_rate": 7
-   }
+  "Tunisia VAT 12%": {
+   "account_name": "VAT 12%",
+   "tax_rate": 12.0
   },
-  "Portugal": {
-   "Portugal Tax": {
-    "account_name": "VAT",
-    "tax_rate": 23.0
-   }
+  "Tunisia VAT 6%": {
+   "account_name": "VAT 6%",
+   "tax_rate": 6.0
+  }
+ },
+ "Turkey": {
+  "Turkey Tax": {
+   "account_name": "VAT 18%",
+   "tax_rate": 18.0
+  }
+ },
+ "Turkmenistan": {
+  "Turkmenistan Tax": {
+   "account_name": "VAT",
+   "tax_rate": 20.0
+  }
+ },
+ "Uganda": {
+  "Uganda Tax": {
+   "account_name": "VAT",
+   "tax_rate": 18.0
+  }
+ },
+ "Ukraine": {
+  "Ukraine Tax": {
+   "account_name": "VAT",
+   "tax_rate": 20.0
+  }
+ },
+ "United Arab Emirates": {
+  "UAE VAT 5%": {
+   "account_name": "VAT 5%",
+   "tax_rate": 5.0
   },
-  "Republic Of The Congo": {
-   "Congo Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
+  "UAE VAT Zero": {
+   "account_name": "VAT Zero",
+   "tax_rate": 0.0
   },
-  "Romania": {
-   "Romania Tax": {
-    "account_name": "VAT",
-    "tax_rate": 24.0
-   }
+  "UAE VAT Exempted": {
+   "account_name": "VAT Exempted",
+   "tax_rate": 0.0
   },
-  "Russian Federation": {
-   "Russia VAT 18%": {
-    "account_name": "VAT 18%",
-    "tax_rate": 18.0,
-    "default": 1
-   },
-   "Russia VAT 10%": {
-    "account_name": "VAT 10%",
-    "tax_rate": 10.0
-   }
+  "UAE Excise 50%": {
+   "account_name": "Excise 50%",
+   "tax_rate": 50.0
   },
-  "Rwanda": {
-   "Rwanda Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
+  "UAE Excise 100%": {
+   "account_name": "Excise 100%",
+   "tax_rate": 100.0
+  }
+ },
+ "United Kingdom": {
+  "United Kingdom Tax": {
+   "account_name": "VAT",
+   "tax_rate": 20.0
+  }
+ },
+ "United States": {
+  "US ST 6%": {
+   "account_name": "ST 6%",
+   "tax_rate": 6.0,
+   "default": 1
   },
-  "Senegal": {
-   "Senegal Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
+  "US ST 4%": {
+   "account_name": "ST 4%",
+   "tax_rate": 4.0
   },
-  "Serbia": {
-   "Serbia Tax": {
-    "account_name": "VAT",
-    "tax_rate": 20.0
-   }
-  },
-  "Seychelles": {
-   "Seychelles Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Sierra Leone": {
-   "Sierra Leone Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Singapore": {
-   "Singapore Tax": {
-    "account_name": "GST",
-    "tax_rate": 7.0
-   }
-  },
-  "Slovakia": {
-   "Slovakia VAT 20%": {
-    "account_name": "VAT 20%",
-    "tax_rate": 20.0,
-    "default": 1
-   },
-   "Slovakia VAT 10%": {
-    "account_name": "VAT 10%",
-    "tax_rate": 10.0
-   }
-  },
-  "Slovenia": {
-   "Slovenia VAT 22%": {
-    "account_name": "VAT 22%",
-    "tax_rate": 22.0,
-    "default": 1
-   },
-   "Slovenia VAT 8.5%": {
-    "account_name": "VAT 8.5%",
-    "tax_rate": 8.5
-   }
-  },
-  "Solomon Islands": {
-   "Solomon Islands Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Somalia": {
-   "Somalia Tax": {
-    "account_name": "VAT",
-    "tax_rate": 10.0
-   }
-  },
-  "South Africa": {
-   "South Africa Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "South Korea": {
-   "South Korea Tax": {
-    "account_name": "VAT",
-    "tax_rate": 10.0
-   }
-  },
-  "Spain": {
-   "Spain Tax": {
-    "account_name": "VAT",
-    "tax_rate": 21.0
-   }
-  },
-  "Sri Lanka": {
-   "Sri Lanka Tax": {
-    "account_name": "VAT",
-    "tax_rate": 12.0
-   }
-  },
-  "St Lucia": {
-   "St Lucia Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Sudan": {
-   "Sudan Tax": {
-    "account_name": "VAT",
-    "tax_rate": 10.0
-   }
-  },
-  "Suriname": {
-   "Suriname Tax": {
-    "account_name": "VAT",
-    "tax_rate": 10.0
-   }
-  },
-  "Swaziland": {
-   "Swaziland tax": {
-    "account_name": "VAT",
-    "tax_rate": 14.0
-   }
-  },
-  "Sweden": {
-   "Sweden Tax": {
-    "account_name": "VAT",
-    "tax_rate": 25.0
-   }
-  },
-  "Switzerland": {
-   "Switzerland normal VAT": {
-    "account_name": "VAT 7.7%",
-    "tax_rate": 7.7,
-    "default": 1
-   },
-   "Switzerland reduced VAT": {
-    "account_name": "VAT 2.5%",
-    "tax_rate": 2.5
-   },
-   "Switzerland lodging VAT": {
-    "account_name": "VAT 3.7%",
-    "tax_rate": 3.7
-   }
-  },
-  "Taiwan": {
-   "Taiwan Tax": {
-    "account_name": "VAT",
-    "tax_rate": 5.0
-   }
-  },
-  "Tajikistan": {
-   "Tajikistan Tax": {
-    "account_name": "VAT",
-    "tax_rate": 20
-   }
-  },
-  "Tanzania": {
-   "Tanzania Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
-  },
-  "Thailand": {
-   "Thailand Tax": {
-    "account_name": "VAT",
-    "tax_rate": 7.0
-   }
-  },
-  "Togo": {
-   "Togo Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
-  },
-  "Tonga": {
-   "Tonga Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Trinidad And Tobago": {
-   "Trinidad & Tobago Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
-  },
-  "Tunisia": {
-   "Tunisia VAT 18%": {
-    "account_name": "VAT 18%",
-    "tax_rate": 18.0,
-    "default": 1
-   },
-   "Tunisia VAT 12%": {
-    "account_name": "VAT 12%",
-    "tax_rate": 12.0
-   },
-   "Tunisia VAT 6%": {
-    "account_name": "VAT 6%",
-    "tax_rate": 6.0
-   }
-  },
-  "Turkey": {
-   "Turkey Tax": {
-    "account_name": "VAT 18%",
-    "tax_rate": 18.0
-   }
-  },
-  "Turkmenistan": {
-   "Turkmenistan Tax": {
-    "account_name": "VAT",
-    "tax_rate": 20.0
-   }
-  },
-  "Uganda": {
-   "Uganda Tax": {
-    "account_name": "VAT",
-    "tax_rate": 18.0
-   }
-  },
-  "Ukraine": {
-   "Ukraine Tax": {
-    "account_name": "VAT",
-    "tax_rate": 20.0
-   }
-  },
-  "United Arab Emirates": {
-   "UAE VAT 5%": {
-    "account_name": "VAT 5%",
-    "tax_rate": 5.0
-   },
-   "UAE VAT Zero": {
-    "account_name": "VAT Zero",
-    "tax_rate": 0.0
-   },
-   "UAE VAT Exempted": {
-    "account_name": "VAT Exempted",
-    "tax_rate": 0.0
-   },
-   "UAE Excise 50%": {
-    "account_name": "Excise 50%",
-    "tax_rate": 50.0
-   },
-   "UAE Excise 100%": {
-    "account_name": "Excise 100%",
-    "tax_rate": 100.0
-   }
-  },
-  "United Kingdom": {
-   "United Kingdom Tax": {
-    "account_name": "VAT",
-    "tax_rate": 20.0
-   }
-  },
-  "United States": {
-   "US ST 6%": {
-    "account_name": "ST 6%",
-    "tax_rate": 6.0,
-    "default": 1
-   },
-   "US ST 4%": {
-    "account_name": "ST 4%",
-    "tax_rate": 4.0
-   },
-   "US ST 6.25%": {
-    "account_name": "ST 6.25%",
-    "tax_rate": 6.25
-   }
-  },
-  "Uruguay": {
-   "Uruguay Tax": {
-    "account_name": "VAT",
-    "tax_rate": 22.0
-   }
-  },
-  "Uzbekistan": {
-   "Uzbekistan Tax": {
-    "account_name": "VAT",
-    "tax_rate": 20.0
-   }
-  },
-  "Vanuatu": {
-   "Vanuatu Tax": {
-    "account_name": "VAT",
-    "tax_rate": 12.5
-   }
-  },
-  "Venezuela": {
-   "Venezuela Tax": {
-    "account_name": "VAT",
-    "tax_rate": 12.0
-   }
-  },
-  "Vietnam": {
-   "Vietnam Tax": {
-    "account_name": "VAT",
-    "tax_rate": 10.0
-   }
-  },
-  "Yemen": {
-   "Yemen Tax": {
-    "account_name": "VAT",
-    "tax_rate": 5.0
-   }
-  },
-  "Zambia": {
-   "Zambia Tax": {
-    "account_name": "VAT",
-    "tax_rate": 16.0
-   }
-  },
-  "Zimbabwe": {
-   "Zimbabwe Tax": {
-    "account_name": "VAT",
-    "tax_rate": 15.0
-   }
+  "US ST 6.25%": {
+   "account_name": "ST 6.25%",
+   "tax_rate": 6.25
+  }
+ },
+ "Uruguay": {
+  "Uruguay Tax": {
+   "account_name": "VAT",
+   "tax_rate": 22.0
+  }
+ },
+ "Uzbekistan": {
+  "Uzbekistan Tax": {
+   "account_name": "VAT",
+   "tax_rate": 20.0
+  }
+ },
+ "Vanuatu": {
+  "Vanuatu Tax": {
+   "account_name": "VAT",
+   "tax_rate": 12.5
+  }
+ },
+ "Venezuela": {
+  "Venezuela Tax": {
+   "account_name": "VAT",
+   "tax_rate": 12.0
+  }
+ },
+ "Vietnam": {
+  "Vietnam Tax": {
+   "account_name": "VAT",
+   "tax_rate": 10.0
+  }
+ },
+ "Yemen": {
+  "Yemen Tax": {
+   "account_name": "VAT",
+   "tax_rate": 5.0
+  }
+ },
+ "Zambia": {
+  "Zambia Tax": {
+   "account_name": "VAT",
+   "tax_rate": 16.0
+  }
+ },
+ "Zimbabwe": {
+  "Zimbabwe Tax": {
+   "account_name": "VAT",
+   "tax_rate": 15.0
   }
  }
 }
