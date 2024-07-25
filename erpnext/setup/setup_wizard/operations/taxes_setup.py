@@ -17,13 +17,17 @@ def setup_taxes_and_charges(company_name: str, country: str):
 	with open(file_path) as json_file:
 		tax_data = json.load(json_file)
 
+	print("tax_data", tax_data)
 	country_wise_tax = tax_data.get(country)
+	print("country_wise_tax", country_wise_tax)
 
 	if not country_wise_tax:
 		return
 
 	if "chart_of_accounts" not in country_wise_tax:
 		country_wise_tax = simple_to_detailed(country_wise_tax)
+
+	print(country_wise_tax)
 
 	from_detailed_data(company_name, country_wise_tax)
 	update_regional_tax_settings(country, company_name)
