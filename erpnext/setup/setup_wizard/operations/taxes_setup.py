@@ -1,189 +1,308 @@
-# Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+
+import json
 import os
 
 import frappe
-import copy
-import json
-from frappe.utils import flt
-from erpnext.accounts.doctype.account.account import RootNotEditable
+from frappe import _
 
 
-def create_sales_tax(args):
-	country_wise_tax = get_country_wise_tax(args.get("country"))
-	if country_wise_tax and len(country_wise_tax) > 0:
-		for sales_tax, tax_data in country_wise_tax.items():
-			make_tax_account_and_template(args.get("company_name"), tax_data, sales_tax)
+def setup_taxes_and_charges(company_name: str, country: str):
+	if not frappe.db.exists("Company", company_name):
+		frappe.throw(_("Company {} does not exist yet. Taxes setup aborted.").format(company_name))
 
-	update_regional_tax_settings(args.get("country"), args.get("company_name"))
+	file_path = os.path.join(os.path.dirname(__file__), "..", "data", "country_wise_tax.json")
+	with open(file_path) as json_file:
+		tax_data = json.load(json_file)
 
+	print("tax_data", tax_data)
+	country_wise_tax = tax_data.get(country)
+	print("country_wise_tax", country_wise_tax)
 
-def make_tax_account_and_template(company, tax_data, template_name=None):
-	for tax in tax_data.get("taxes"):
-		tax["tax_account"] = make_tax_account(
-			company, tax.get("account_name"), tax.get("rate"), tax.get("account_number")
-		)
-
-	try:
-		make_sales_and_purchase_tax_templates(company, tax_data, template_name)
-		make_item_tax_templates(company, tax_data, template_name)
-	except frappe.NameError:
-		if frappe.message_log:
-			frappe.message_log.pop()
-	except RootNotEditable:
-		pass
-
-
-def make_tax_account(company, account_name, tax_rate, account_number=None):
-	tax_group = get_tax_account_group(company, account_number)
-	if tax_group:
-		try:
-			return frappe.get_doc(
-				{
-					"doctype": "Account",
-					"company": company,
-					"account_number": account_number,
-					"parent_account": tax_group,
-					"account_name": account_name,
-					"is_group": 0,
-					"report_type": "Balance Sheet",
-					"root_type": "Liability",
-					"account_type": "Tax",
-					"tax_rate": flt(tax_rate) if tax_rate else None,
-				}
-			).insert(ignore_permissions=True, ignore_mandatory=True)
-		except frappe.NameError:
-			if frappe.message_log:
-				frappe.message_log.pop()
-			abbr = frappe.get_cached_value("Company", company, "abbr")
-			account = (
-				"{0} - {1}".format(account_name, abbr)
-				if not account_number
-				else "{0} - {1} - {2}".format(account_number, account_name, abbr)
-			)
-			return frappe.get_doc("Account", account)
-
-
-def make_sales_and_purchase_tax_templates(company, tax_data, template_name=None):
-	if not template_name:
-		template_name = tax_data.get("taxes", [])[0].get("account_name")
-
-	sales_tax_template = {
-		"doctype": "Sales Taxes and Charges Template",
-		"title": template_name,
-		"company": company,
-		"is_default": tax_data.get("default", 0),
-		"taxes": [],
-	}
-
-	for tax_details in tax_data.get("taxes"):
-		if tax_details.get("tax_account"):
-			tax_details.update(
-				{
-					"category": "Total",
-					"charge_type": "On Net Total",
-					"cost_center": frappe.db.get_value("Company", company, "cost_center"),
-					"account_head": tax_details.get("tax_account", {}).get("name"),
-					"description": tax_details.get("description") or tax_details.get("account_name"),
-				}
-			)
-			sales_tax_template["taxes"].append(tax_details)
-
-
-	if not sales_tax_template.get("taxes"):
+	if not country_wise_tax:
 		return
 
-	# Sales
-	if not tax_data.get("purchase_tax"):
-		frappe.get_doc(copy.deepcopy(sales_tax_template)).insert(ignore_permissions=True)
+	if "chart_of_accounts" not in country_wise_tax:
+		country_wise_tax = simple_to_detailed(country_wise_tax)
 
-	# Purchase
-	if not tax_data.get("sales_tax"):
-		purchase_tax_template = copy.deepcopy(sales_tax_template)
-		purchase_tax_template["doctype"] = "Purchase Taxes and Charges Template"
+	print(country_wise_tax)
 
-		doc = frappe.get_doc(purchase_tax_template)
-		doc.insert(ignore_permissions=True)
+	from_detailed_data(company_name, country_wise_tax)
+	update_regional_tax_settings(country, company_name)
 
 
-def make_item_tax_templates(company, tax_data, template_name=None):
-	if not template_name:
-		template_name = tax_data.get("taxes", [])[0].get("account_name")
+def simple_to_detailed(templates):
+	"""
+	Convert a simple taxes object into a more detailed data structure.
 
-	item_tax_template = {
-		"doctype": "Item Tax Template",
-		"title": template_name,
-		"company": company,
-		"taxes": [],
-		"applicable_for": "Sales"
-		if tax_data.get("sales_tax")
-		else ("Purchases" if tax_data.get("purchase_tax") else None),
+	Example input:
+
+	{
+	        "France VAT 20%": {
+	                "account_name": "VAT 20%",
+	                "tax_rate": 20,
+	                "default": 1
+	        },
+	        "France VAT 10%": {
+	                "account_name": "VAT 10%",
+	                "tax_rate": 10
+	        }
+	}
+	"""
+	return {
+		"chart_of_accounts": {
+			"*": {
+				"item_tax_templates": [
+					{
+						"title": title,
+						"taxes": [
+							{
+								"tax_type": {
+									"account_name": data.get("account_name"),
+									"tax_rate": data.get("tax_rate"),
+								}
+							}
+						],
+					}
+					for title, data in templates.items()
+				],
+				"*": [
+					{
+						"title": title,
+						"is_default": data.get("default", 0),
+						"taxes": [
+							{
+								"account_head": {
+									"account_name": data.get("account_name"),
+									"tax_rate": data.get("tax_rate"),
+								}
+							}
+						],
+					}
+					for title, data in templates.items()
+				],
+			}
+		}
 	}
 
-	for tax_details in tax_data.get("taxes"):
-		if tax_details.get("tax_account"):
-			item_tax_template["taxes"].append(
-				{
-					"tax_type": tax_details.get("tax_account", {}).get("name"),
-					"tax_rate": tax_details.get("rate", 0),
-					"description": tax_details.get("description"),
-				}
-			)
 
-	if not item_tax_template.get("taxes"):
-		return
+def from_detailed_data(company_name, data):
+	"""Create Taxes and Charges Templates from detailed data."""
+	coa_name = frappe.db.get_value("Company", company_name, "chart_of_accounts")
+	coa_data = data.get("chart_of_accounts", {})
+	tax_templates = coa_data.get(coa_name) or coa_data.get("*", {})
+	tax_categories = data.get("tax_categories")
+	sales_tax_templates = tax_templates.get("sales_tax_templates") or tax_templates.get("*", {})
+	purchase_tax_templates = tax_templates.get("purchase_tax_templates") or tax_templates.get("*", {})
+	item_tax_templates = tax_templates.get("item_tax_templates") or tax_templates.get("*", {})
 
-	# Items
-	frappe.get_doc(copy.deepcopy(item_tax_template)).insert(ignore_permissions=True)
+	if tax_categories:
+		for tax_category in tax_categories:
+			make_tax_category(tax_category)
 
+	if sales_tax_templates:
+		for template in sales_tax_templates:
+			make_taxes_and_charges_template(company_name, "Sales Taxes and Charges Template", template)
 
-def get_tax_account_group(company, account_number=None):
-	if account_number:
-		tax_groups = frappe.get_all(
-			"Account",
-			filters={
-				"is_group": 1,
-				"company": company,
-				"account_number": ("in", (account_number[:-1], account_number[:-2])),
-			},
-			order_by="lft DESC",
-		)
+	if purchase_tax_templates:
+		for template in purchase_tax_templates:
+			make_taxes_and_charges_template(company_name, "Purchase Taxes and Charges Template", template)
 
-		if tax_groups:
-			tax_group = tax_groups[0]
-
-	tax_group = frappe.db.get_value(
-		"Account", {"account_name": "Duties and Taxes", "is_group": 1, "company": company}
-	)
-	if not tax_group:
-		tax_group = frappe.db.get_value(
-			"Account", {"is_group": 1, "root_type": "Liability", "account_type": "Tax", "company": company}
-		)
-
-	return tax_group
-
-
-def get_country_wise_tax(country):
-	data = {}
-	with open(
-		os.path.join(os.path.dirname(__file__), "..", "data", "country_wise_tax.json")
-	) as countrywise_tax:
-		data = json.load(countrywise_tax).get(country)
-
-	return data
+	if item_tax_templates:
+		for template in item_tax_templates:
+			make_item_tax_template(company_name, template)
 
 
 def update_regional_tax_settings(country, company):
 	path = frappe.get_app_path("erpnext", "regional", frappe.scrub(country))
 	if os.path.exists(path.encode("utf-8")):
 		try:
-			module_name = "erpnext.regional.{0}.setup.update_regional_tax_settings".format(
-				frappe.scrub(country)
-			)
+			module_name = f"erpnext.regional.{frappe.scrub(country)}.setup.update_regional_tax_settings"
 			frappe.get_attr(module_name)(country, company)
-		except (ImportError, AttributeError):
-			pass
 		except Exception:
 			# Log error and ignore if failed to setup regional tax settings
 			frappe.log_error("Unable to setup regional tax settings")
+			pass
+
+
+def make_taxes_and_charges_template(company_name, doctype, template):
+	template["company"] = company_name
+	template["doctype"] = doctype
+
+	if frappe.db.exists(doctype, {"title": template.get("title"), "company": company_name}):
+		return
+
+	for tax_row in template.get("taxes"):
+		account_data = tax_row.get("account_head")
+		tax_row_defaults = {
+			"category": "Total",
+			"charge_type": "On Net Total",
+			"cost_center": frappe.db.get_value("Company", company_name, "cost_center"),
+			"included_in_print_rate": tax_row.get("included_in_print_rate"),
+		}
+
+		if doctype == "Purchase Taxes and Charges Template":
+			tax_row_defaults["add_deduct_tax"] = tax_row.get("add_deduct_tax") or "Add"
+
+		# if account_head is a dict, search or create the account and get it's name
+		if isinstance(account_data, dict):
+			tax_row_defaults["description"] = "{} @ {}".format(
+				account_data.get("account_name"), account_data.get("tax_rate")
+			)
+			tax_row_defaults["rate"] = account_data.get("tax_rate")
+			account = get_or_create_account(company_name, account_data)
+			tax_row["account_head"] = account.name
+
+		# use the default value if nothing other is specified
+		for fieldname, default_value in tax_row_defaults.items():
+			if fieldname not in tax_row:
+				tax_row[fieldname] = default_value
+
+	doc = frappe.get_doc(template)
+
+	# Data in country wise json is already pre validated, hence validations can be ignored
+	# Ingone validations to make doctypes faster
+	doc.flags.ignore_links = True
+	doc.flags.ignore_validate = True
+	doc.flags.ignore_mandatory = True
+	doc.insert(ignore_permissions=True)
+	return doc
+
+
+def make_item_tax_template(company_name, template):
+	"""Create an Item Tax Template.
+
+	This requires a separate method because Item Tax Template is structured
+	differently from Sales and Purchase Tax Templates.
+	"""
+	doctype = "Item Tax Template"
+	template["company"] = company_name
+	template["doctype"] = doctype
+
+	if frappe.db.exists(doctype, {"title": template.get("title"), "company": company_name}):
+		return
+
+	for tax_row in template.get("taxes"):
+		account_data = tax_row.get("tax_type")
+
+		# if tax_type is a dict, search or create the account and get it's name
+		if isinstance(account_data, dict):
+			account = get_or_create_account(company_name, account_data)
+			tax_row["tax_type"] = account.name
+			if "tax_rate" not in tax_row:
+				tax_row["tax_rate"] = account_data.get("tax_rate")
+
+	doc = frappe.get_doc(template)
+
+	# Data in country wise json is already pre validated, hence validations can be ignored
+	# Ingone validations to make doctypes faster
+	doc.flags.ignore_links = True
+	doc.flags.ignore_validate = True
+	doc.insert(ignore_permissions=True)
+	return doc
+
+
+def get_or_create_account(company_name, account):
+	"""
+	Check if account already exists. If not, create it.
+	Return a tax account or None.
+	"""
+	default_root_type = "Liability"
+	root_type = account.get("root_type", default_root_type)
+
+	existing_accounts = frappe.get_all(
+		"Account",
+		filters={"company": company_name, "root_type": root_type},
+		or_filters={
+			"account_name": account.get("account_name"),
+			"account_number": account.get("account_number"),
+		},
+	)
+
+	if existing_accounts:
+		return frappe.get_doc("Account", existing_accounts[0].name)
+
+	tax_group = get_or_create_tax_group(company_name, root_type)
+
+	account["doctype"] = "Account"
+	account["company"] = company_name
+	account["parent_account"] = tax_group
+	account["report_type"] = "Balance Sheet"
+	account["account_type"] = "Tax"
+	account["root_type"] = root_type
+	account["is_group"] = 0
+
+	doc = frappe.get_doc(account)
+	doc.flags.ignore_links = True
+	doc.flags.ignore_validate = True
+	doc.insert(ignore_permissions=True, ignore_mandatory=True)
+	return doc
+
+
+def get_or_create_tax_group(company_name, root_type):
+	# Look for a group account of type 'Tax'
+	tax_group_name = frappe.db.get_value(
+		"Account",
+		{"is_group": 1, "root_type": root_type, "account_type": "Tax", "company": company_name},
+	)
+
+	if tax_group_name:
+		return tax_group_name
+
+	# Look for a group account named 'Duties and Taxes' or 'Tax Assets'
+	account_name = _("Duties and Taxes") if root_type == "Liability" else _("Tax Assets")
+	tax_group_name = frappe.db.get_value(
+		"Account",
+		{"is_group": 1, "root_type": root_type, "account_name": account_name, "company": company_name},
+	)
+
+	if tax_group_name:
+		return tax_group_name
+
+	# Create a new group account named 'Duties and Taxes' or 'Tax Assets' just
+	# below the root account
+	root_account = frappe.get_all(
+		"Account",
+		{
+			"is_group": 1,
+			"root_type": root_type,
+			"company": company_name,
+			"report_type": "Balance Sheet",
+			"parent_account": ("is", "not set"),
+		},
+		limit=1,
+	)[0]
+
+	tax_group_account = frappe.get_doc(
+		{
+			"doctype": "Account",
+			"company": company_name,
+			"is_group": 1,
+			"report_type": "Balance Sheet",
+			"root_type": root_type,
+			"account_type": "Tax",
+			"account_name": account_name,
+			"parent_account": root_account.name,
+		}
+	)
+
+	tax_group_account.flags.ignore_links = True
+	tax_group_account.flags.ignore_validate = True
+	tax_group_account.insert(ignore_permissions=True)
+
+	tax_group_name = tax_group_account.name
+
+	return tax_group_name
+
+
+def make_tax_category(tax_category):
+	doctype = "Tax Category"
+	if isinstance(tax_category, str):
+		tax_category = {"title": tax_category}
+
+	tax_category["doctype"] = doctype
+	if not frappe.db.exists(doctype, tax_category["title"]):
+		doc = frappe.get_doc(tax_category)
+		doc.insert(ignore_permissions=True)
