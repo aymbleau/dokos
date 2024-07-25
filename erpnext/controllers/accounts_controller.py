@@ -1232,7 +1232,9 @@ class AccountsController(TransactionBase):
 				party_type, party, party_account, order_doctype, invoice_list, include_unallocated
 			)
 
-			res += down_payments_je + down_payments_pe
+			for dpe in down_payments_je + down_payments_pe:
+				if dpe not in res:
+					res.append(dpe)
 
 		return res
 
