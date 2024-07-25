@@ -17,17 +17,13 @@ def setup_taxes_and_charges(company_name: str, country: str):
 	with open(file_path) as json_file:
 		tax_data = json.load(json_file)
 
-	print("tax_data", tax_data)
 	country_wise_tax = tax_data.get(country)
-	print("country_wise_tax", country_wise_tax)
 
 	if not country_wise_tax:
 		return
 
 	if "chart_of_accounts" not in country_wise_tax:
 		country_wise_tax = simple_to_detailed(country_wise_tax)
-
-	print(country_wise_tax)
 
 	from_detailed_data(company_name, country_wise_tax)
 	update_regional_tax_settings(country, company_name)
@@ -121,10 +117,11 @@ def update_regional_tax_settings(country, company):
 		try:
 			module_name = f"erpnext.regional.{frappe.scrub(country)}.setup.update_regional_tax_settings"
 			frappe.get_attr(module_name)(country, company)
+		except (ImportError, AttributeError):  # @dokos
+			pass
 		except Exception:
 			# Log error and ignore if failed to setup regional tax settings
 			frappe.log_error("Unable to setup regional tax settings")
-			pass
 
 
 def make_taxes_and_charges_template(company_name, doctype, template):
