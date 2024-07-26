@@ -789,7 +789,9 @@ def make_payment_request(*args, **kwargs):
 			pr.update({dimension: ref_doc.get(dimension)})
 
 		if args.order_type == "Shopping Cart" or args.mute_email:
-			pr.flags.mute_email = True
+			pr.flags.mute_email = True  # @dokos
+
+		# @dokos: No need for create_pr_in_draft_status
 
 		if args.submit_doc:
 			pr.insert(ignore_permissions=True)
