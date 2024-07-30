@@ -98,7 +98,8 @@
   {
    "fieldname": "grand_total",
    "fieldtype": "Currency",
-   "label": "Amount in transaction currency",
+   "label": "Amount",
+   "non_negative": 1,
    "options": "currency"
   },
   {
@@ -347,16 +348,16 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [
-  {
-   "group": "Payment Order",
-   "is_child_table": 1,
-   "link_doctype": "Payment Order Reference",
-   "link_fieldname": "reference_name",
-   "parent_doctype": "Payment Order",
-   "table_fieldname": "references"
-  }
+    {
+        "group": "Payment Order",
+        "is_child_table": 1,
+        "link_doctype": "Payment Order Reference",
+        "link_fieldname": "reference_name",
+        "parent_doctype": "Payment Order",
+        "table_fieldname": "references"
+    } 
  ],
- "modified": "2024-01-21 00:37:06.988919",
+ "modified": "2024-06-20 13:54:55.245774",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",
