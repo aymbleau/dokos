@@ -181,10 +181,19 @@ export class PMViewEventSource {
 	}
 
 	/** @private */ isDocWritableFromEvent(event) {
-		const { doctype, name } = this.grabEventDocinfo(event);
-		if (!doctype || !name) { return false; }
-		if (doctype !== this.doctype) { return false; }
-		if (!frappe.model.can_write(doctype)) { return false; }
+		const { doctype, name, docstatus } = this.grabEventDocinfo(event);
+		if (!doctype || !name) {
+			return false;
+		}
+		if (doctype !== this.doctype) {
+			return false;
+		}
+		if (docstatus != 0) {
+			return false;
+		}
+		if (!frappe.model.can_write(doctype)) {
+			return false;
+		}
 		return true;
 	}
 
@@ -328,8 +337,8 @@ export class PMViewEventSource {
 
 	/** @protected */ grabEventDocinfo(infoOrEvent) {
 		if (!infoOrEvent) return { doctype: this.doctype, name: null };
-		const { doctype, name } = (infoOrEvent.event || infoOrEvent).extendedProps;
-		return { doctype, name };
+		const { doctype, name, docstatus } = (infoOrEvent.event || infoOrEvent).extendedProps;
+		return { doctype, name, docstatus };
 	}
 
 	/** @protected */ async buildEventTextPart(fieldname, info) {
