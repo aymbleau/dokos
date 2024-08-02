@@ -219,10 +219,15 @@ frappe.query_reports["General Ledger"] = {
 			"fieldtype": "Check"
 		},
 		{
-			"fieldname": "ignore_err",
-			"label": __("Ignore Exchange Rate Revaluation Journals"),
-			"fieldtype": "Check"
-		}
+			fieldname: "ignore_err",
+			label: __("Ignore Exchange Rate Revaluation Journals"),
+			fieldtype: "Check",
+		},
+		{
+			fieldname: "ignore_cr_dr_notes",
+			label: __("Ignore System Generated Credit / Debit Notes"),
+			fieldtype: "Check",
+		},
 	],
 	"formatter": function (value, row, column, data, default_formatter) {
 		if (["voucher_type", "party_type", "against_voucher_type", "voucher_subtype"].includes(column.fieldname)) {
