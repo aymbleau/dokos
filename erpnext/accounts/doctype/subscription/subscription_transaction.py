@@ -350,23 +350,20 @@ class SubscriptionPaymentRequestGenerator:
 	def create_payment_request(self, submit=False):
 		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
 
-		pr = frappe.get_doc(
-			make_payment_request(
-				**{
-					"dt": "Sales Invoice" if self.sales_invoice else "Sales Order",
-					"dn": self.sales_invoice if self.sales_invoice else self.sales_order,
-					"party_type": "Customer",
-					"party": self.subscription.customer,
-					"submit_doc": False,
-					"mute_email": self.subscription.flags.mute_emails or not self.subscription.email_template,
-					"currency": self.subscription.currency,
-					"email_template": self.subscription.email_template,
-					"print_format": self.subscription.print_format,
-					"subscription": self.subscription.name,
-					"mode_of_payment": self.subscription.mode_of_payment,
-					"recipient_id": self.subscription.contact_email,
-				}
-			)
+		pr = make_payment_request(
+			dt="Sales Invoice" if self.sales_invoice else "Sales Order",
+			dn=self.sales_invoice if self.sales_invoice else self.sales_order,
+			party_type="Customer",
+			party=self.subscription.customer,
+			submit_doc=False,
+			mute_email=self.subscription.flags.mute_emails or not self.subscription.email_template,
+			currency=self.subscription.currency,
+			email_template=self.subscription.email_template,
+			print_format=self.subscription.print_format,
+			subscription=self.subscription.name,
+			mode_of_payment=self.subscription.mode_of_payment,
+			recipient_id=self.subscription.contact_email,
+			return_doc=True,
 		)
 
 		if submit:

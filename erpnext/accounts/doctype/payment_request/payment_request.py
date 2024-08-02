@@ -703,7 +703,9 @@ def make_payment_request(*args, **kwargs):
 			pr.update({dimension: ref_doc.get(dimension)})
 
 		if args.order_type == "Shopping Cart" or args.mute_email:
-			pr.flags.mute_email = True
+			pr.flags.mute_email = True  # @dokos
+
+		# @dokos: No need for create_pr_in_draft_status
 
 		if args.get("payment_gateway") or args.get("mode_of_payment"):
 			gateway_account = get_gateway_details(args) or frappe._dict()
