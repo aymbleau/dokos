@@ -638,6 +638,7 @@ def get_time_logs(start, end, filters=None):
 
 	fields = {
 		"time_logs.parent",
+		"time_logs.docstatus",
 		"time_logs.name",
 		"time_logs.from_time",
 		"time_logs.to_time",
