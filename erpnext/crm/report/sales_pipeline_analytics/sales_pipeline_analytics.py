@@ -195,8 +195,8 @@ class SalesPipelineAnalytics(object):
 			count_or_amount = info.get(based_on)
 
 			if self.filters.get("pipeline_by") == "Owner":
-				if value == _("Not Assigned") or value == "[]" or value is None:
-					assigned_to = [_("Not Assigned")]
+				if value == "Not Assigned" or value == "[]" or value is None or not value:
+					assigned_to = ["Not Assigned"]
 				else:
 					assigned_to = json.loads(value)
 				self.check_for_assigned_to(period, value, count_or_amount, assigned_to, info)
