@@ -162,11 +162,14 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 	}
 
 	/** @private */ isDocWritableFromEvent(info) {
-		const { doctype, name } = this.grabEventDocinfo(info);
+		const { doctype, name, docstatus } = this.grabEventDocinfo(info);
 		if (!doctype || !name) {
 			return false;
 		}
 		if (doctype !== "Timesheet Detail" && doctype !== "Task Assignment") {
+			return false;
+		}
+		if (docstatus != 0) {
 			return false;
 		}
 
@@ -221,7 +224,9 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 	}
 
 	doGuiEditDocument(info) {
-		this.show_dialog_for_event(info);
+		if (this.isDocWritableFromEvent(info)) {
+			this.show_dialog_for_event(info);
+		}
 	}
 
 	async show_dialog_for_event(info) {
