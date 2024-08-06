@@ -1409,6 +1409,7 @@ class TestPricingRule(unittest.TestCase):
 		self.assertEqual(credit_note.items[0].pricing_rules, None)
 
 		credit_note.delete()
+		si.reload()
 		si.cancel()
 
 	def test_ignore_pricing_rule_for_debit_note(self):
@@ -1441,6 +1442,7 @@ class TestPricingRule(unittest.TestCase):
 		self.assertEqual(debit_note.items[0].pricing_rules, None)
 
 		debit_note.delete()
+		pi.reload()
 		pi.cancel()
 
 
