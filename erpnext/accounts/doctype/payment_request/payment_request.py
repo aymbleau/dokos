@@ -768,7 +768,7 @@ def make_payment_request(*args, **kwargs):
 				"party": args.get("party") or ref_doc.get("customer"),
 				"bank_account": bank_account,
 				"make_sales_invoice": (
-					args.make_sales_invoice  # new standard
+					make_sales_invoice  # new standard @dokos
 					or args.order_type == "Shopping Cart"  # compat for webshop app
 				),
 				"mute_email": (
@@ -776,6 +776,9 @@ def make_payment_request(*args, **kwargs):
 					or args.order_type == "Shopping Cart"  # compat for webshop app
 					or gateway_account.get("payment_channel", "Email") != "Email"
 				),
+				"payment_gateway_account": gateway_account.get("name"),
+				"payment_gateway": gateway_account.get("payment_gateway"),
+				"payment_channel": gateway_account.get("payment_channel"),
 			}
 		)
 
