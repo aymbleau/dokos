@@ -50,8 +50,38 @@ class SubscriptionTransactionBase:
 		return self.subscription.current_invoice_end
 
 	def set_subscription_invoicing_details(self, document):
-		document.company = self.subscription.company
-		document.customer = self.subscription.customer
+		document_meta = frappe.get_meta(document.doctype)
+
+		restricted_fieldtypes = [
+			"Tab Break",
+			"Section Break",
+			"Column Break",
+			"HTML",
+			"Button",
+			"Attach",
+			"Table",
+		]
+		restricted_map_fields = [
+			"name",
+			"naming_series",
+			"creation",
+			"owner",
+			"modified",
+			"modified_by",
+			"idx",
+			"docstatus",
+			"status",
+		]
+
+		for field in document_meta.fields:
+			if field.fieldtype in restricted_fieldtypes:
+				continue
+			if field.fieldname in restricted_map_fields:
+				continue
+
+			if self.subscription.get(field.fieldname):
+				document.set(field.fieldname, self.subscription.get(field.fieldname))
+
 		document.customer_group, document.territory = frappe.db.get_value(
 			"Customer", self.subscription.customer, ["customer_group", "territory"]
 		)
@@ -90,15 +120,10 @@ class SubscriptionTransactionBase:
 			document.apply_shipping_rule()
 
 		# Discounts
-		if self.subscription.additional_discount_percentage:
-			document.additional_discount_percentage = self.subscription.additional_discount_percentage
-
 		if self.subscription.additional_discount_amount:
 			document.discount_amount = self.subscription.additional_discount_amount
 
-		if (
-			self.subscription.additional_discount_percentage or self.subscription.additional_discount_amount
-		):
+		if self.subscription.additional_discount_percentage or self.subscription.additional_discount_amount:
 			discount_on = self.subscription.apply_additional_discount
 			document.apply_discount_on = discount_on if discount_on else "Grand Total"
 
@@ -155,13 +180,12 @@ class SubscriptionTransactionBase:
 
 	def get_items_from_plans(self, plans, document):
 		prorata_factor = self.get_prorata_factor()
-		date = (
-			document.posting_date if document.doctype == "Sales Invoice" else document.transaction_date
-		)
+		date = document.posting_date if document.doctype == "Sales Invoice" else document.transaction_date
 		items = []
 		for plan in plans:
 			rate = (
-				SubscriptionPlansManager(self.subscription).get_plan_rate(plan, getdate(date)) * prorata_factor
+				SubscriptionPlansManager(self.subscription).get_plan_rate(plan, getdate(date))
+				* prorata_factor
 			)
 			items.append(
 				{
@@ -204,6 +228,9 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 
 		invoice.tax_id = frappe.db.get_value("Customer", invoice.customer, "tax_id")
 		invoice.currency = self.subscription.currency
+		invoice.external_reference = (
+			self.subscription.external_reference
+		)  # Keep explicit as it is a no-copy field
 
 		# Add dimensions in invoice for subscription:
 		accounting_dimensions = get_accounting_dimensions()
@@ -301,9 +328,7 @@ class SubscriptionPaymentEntryGenerator(SubscriptionTransactionBase):
 				self.subscription.payment_gateway,
 				["gateway_settings", "gateway_controller"],
 			)
-			bank_account_name = frappe.db.get_value(
-				gateway_settings[0], gateway_settings[1], "bank_account"
-			)
+			bank_account_name = frappe.db.get_value(gateway_settings[0], gateway_settings[1], "bank_account")
 
 		if not bank_account_name:
 			bank_account_name = frappe.db.get_value(
