@@ -42,7 +42,9 @@ class SubscriptionPeriod:
 			return None
 		elif not self.subscription.current_invoice_start or not self.start:
 			return (
-				max(getdate(self.subscription.start), add_days(getdate(self.subscription.trial_period_end), 1))
+				max(
+					getdate(self.subscription.start), add_days(getdate(self.subscription.trial_period_end), 1)
+				)
 				if self.subscription.trial_period_end
 				else self.subscription.start
 			)
@@ -62,7 +64,9 @@ class SubscriptionPeriod:
 		) != getdate(self.subscription.trial_period_end):
 			self.subscription.load_doc_before_save()
 			return (
-				max(getdate(self.subscription.start), add_days(getdate(self.subscription.trial_period_end), 1))
+				max(
+					getdate(self.subscription.start), add_days(getdate(self.subscription.trial_period_end), 1)
+				)
 				if self.subscription.trial_period_end
 				else self.subscription.start
 			)
@@ -136,7 +140,7 @@ class SubscriptionPeriod:
 		):
 			return add_to_date(
 				add_days(self.subscription.trial_period_end, 1),
-				**self.recurrence_period.get_billing_cycle_data()
+				**self.recurrence_period.get_billing_cycle_data(),
 			)
 		elif not (self.subscription.generate_invoice_at_period_start):
 			return add_days(self.subscription.current_invoice_end, 1)
@@ -188,7 +192,10 @@ class SubscriptionStateManager:
 				status = "Billable"
 			elif self.is_draft():
 				status = "Draft invoices"
-			elif flt(self.subscription.outstanding_amount) > 0:
+			elif (
+				self.subscription.get_state_value("sales_invoice")
+				and flt(self.subscription.outstanding_amount) > 0
+			):
 				status = "Unpaid"
 			elif self.is_paid():
 				status = "Paid"
@@ -206,9 +213,9 @@ class SubscriptionStateManager:
 			self.subscription.reload()
 
 	def is_trial(self):
-		return self.subscription.trial_period_end and getdate(
-			self.subscription.trial_period_end
-		) >= getdate(nowdate())
+		return self.subscription.trial_period_end and getdate(self.subscription.trial_period_end) >= getdate(
+			nowdate()
+		)
 
 	def is_cancelled(self):
 		return (
@@ -218,9 +225,9 @@ class SubscriptionStateManager:
 		)
 
 	def is_billable(self):
-		if self.subscription.cancellation_date and getdate(
-			self.subscription.cancellation_date
-		) < getdate(nowdate()):
+		if self.subscription.cancellation_date and getdate(self.subscription.cancellation_date) < getdate(
+			nowdate()
+		):
 			return False
 
 		if self.subscription_state.sales_order:
@@ -229,7 +236,9 @@ class SubscriptionStateManager:
 			return False
 
 		if self.subscription.generate_invoice_at_period_start:
-			return True
+			if getdate(self.subscription.start) <= getdate(nowdate()):
+				return True
+			return False
 
 		elif self.order_can_be_generated_before_period_end():
 			return True
@@ -244,24 +253,29 @@ class SubscriptionStateManager:
 			self.subscription.order_generation_days_before_period
 			and self.subscription.generate_invoice_at_period_start
 		):
-			return self.subscription.current_invoice_end and getdate(nowdate()) >= getdate(
-				add_days(
-					self.subscription.current_invoice_end,
-					cint(self.subscription.order_generation_days_before_period) * -1,
+			if self.subscription.current_invoice_end or self.subscription.start:
+				return getdate(nowdate()) >= getdate(
+					add_days(
+						self.subscription.current_invoice_end or self.subscription.start,
+						cint(self.subscription.order_generation_days_before_period) * -1,
+					)
 				)
-			)
+
+		return False
 
 	def order_can_be_generated_before_period_end(self):
 		if (
 			self.subscription.order_generation_days_before_period
 			and not self.subscription.generate_invoice_at_period_start
 		):
-			return self.subscription_state.previous_period_end and getdate(nowdate()) >= getdate(
-				add_days(
-					self.subscription_state.previous_period_end,
-					cint(self.subscription.order_generation_days_before_period) * -1,
+			if self.subscription_state.previous_period_end or self.subscription.current_invoice_end:
+				return getdate(nowdate()) >= getdate(
+					add_days(
+						self.subscription_state.previous_period_end or self.subscription.current_invoice_end,
+						cint(self.subscription.order_generation_days_before_period) * -1,
+					)
 				)
-			)
+		return False
 
 	def is_draft(self):
 		if self.sales_invoice:

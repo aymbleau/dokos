@@ -824,7 +824,7 @@ class SalesOrder(SellingController):
 			self.to_date = recurrence_period.get_end_date(self.from_date)
 
 	def make_subscription(self):
-		if not self.recurrence_period or self.get("subscription"):
+		if (not self.recurrence_period) or self.get("subscription"):
 			return
 
 		self.run_method("validate_subscription_creation")
