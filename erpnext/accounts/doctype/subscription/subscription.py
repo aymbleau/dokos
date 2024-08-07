@@ -57,6 +57,7 @@ class Subscription(Document):
 		current_invoice_start: DF.Date | None
 		customer: DF.Link
 		email_template: DF.Link | None
+		external_reference: DF.Data | None
 		generate_invoice_at_period_start: DF.Check
 		generate_invoice_before_payment: DF.Check
 		grand_total: DF.Currency
@@ -67,6 +68,8 @@ class Subscription(Document):
 		order_generation_days_before_period: DF.Int
 		outstanding_amount: DF.Currency
 		plans: DF.Table[SubscriptionPlanDetail]
+		po_date: DF.Date | None
+		po_no: DF.Data | None
 		print_format: DF.Link | None
 		prorate_last_invoice: DF.Check
 		recurrence_period: DF.Link

@@ -603,10 +603,9 @@ frappe.ui.form.on("Sales Order", {
 				);
 			} else if (frm.doc.subscription) {
 				frm.dashboard.clear_headline();
+				const link = frappe.utils.get_form_link("Subscription", frm.doc.subscription, true);
 				frm.dashboard.set_headline_alert(
-					__("This order contains some recurring items and is linked to subscription {0}", [
-						frm.doc.subscription,
-					]),
+					__("This order contains some recurring items and is linked to subscription {0}", [link]),
 					"green"
 				);
 			}
