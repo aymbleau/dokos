@@ -25,13 +25,6 @@ PLANS = [
 class TestSubscription(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls) -> None:
-		item = frappe.get_doc("Item", "_Test Non Stock Item")
-		item.is_recurring_item = True
-
-		for period in ["Daily", "Monthly"]:
-			item.append("recurrence_periods", {"recurrence_period": period})
-		item.save()
-
 		frappe.get_doc(
 			{
 				"doctype": "Recurrence Period",
@@ -54,6 +47,13 @@ class TestSubscription(FrappeTestCase):
 				"order_generation_days_before_period": 10,
 			}
 		).insert(ignore_if_duplicate=True)
+
+		item = frappe.get_doc("Item", "_Test Non Stock Item")
+		item.is_recurring_item = True
+
+		for period in ["Daily", "Monthly", "Monthly EOP", "Monthly Generate 10 Days Before"]:
+			item.append("recurrence_periods", {"recurrence_period": period})
+		item.save()
 
 	def tearDown(self) -> None:
 		frappe.flags.current_date = today()

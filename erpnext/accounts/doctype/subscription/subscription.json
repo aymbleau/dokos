@@ -33,6 +33,11 @@
   "generate_invoice_at_period_start",
   "generate_invoice_before_payment",
   "order_generation_days_before_period",
+  "references_section",
+  "po_no",
+  "po_date",
+  "column_break_ddqc",
+  "external_reference",
   "sb_4",
   "select_subscription_plan",
   "plans",
@@ -396,11 +401,35 @@
    "fieldname": "no_automatic_payment",
    "fieldtype": "Check",
    "label": "Do not process payment automatically"
+  },
+  {
+   "fieldname": "references_section",
+   "fieldtype": "Section Break",
+   "label": "References"
+  },
+  {
+   "fieldname": "po_no",
+   "fieldtype": "Data",
+   "label": "Customer's Purchase Order"
+  },
+  {
+   "fieldname": "po_date",
+   "fieldtype": "Date",
+   "label": "Customer's Purchase Order Date"
+  },
+  {
+   "fieldname": "column_break_ddqc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "external_reference",
+   "fieldtype": "Data",
+   "label": "External Reference"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-04-30 18:31:23.372542",
+ "modified": "2024-08-07 09:44:51.598577",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
