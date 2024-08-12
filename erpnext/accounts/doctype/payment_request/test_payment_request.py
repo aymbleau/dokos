@@ -95,6 +95,11 @@ class TestPaymentRequest(FrappeTestCase):
 		frappe.db.rollback()
 
 	def test_payment_request_linkings(self):
+		so_inr = make_sales_order(currency="INR", do_not_save=True)
+		so_inr.disable_rounded_total = 1
+		so_inr.save()
+
+	def test_payment_request_linkings(self):
 		so_inr = make_sales_order(currency="INR")
 		pr = make_payment_request(dt="Sales Order", dn=so_inr.name, recipient_id="hello@dokos.io")
 
