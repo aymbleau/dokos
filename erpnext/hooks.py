@@ -10,6 +10,17 @@ app_logo_url = "/assets/erpnext/images/dokos_logo.svg"
 develop_version = "3.x.x-develop"
 required_apps = ["payments"]
 
+include_as_app = [
+	{
+		"name": "erpnext",
+		"logo": "/assets/erpnext/images/erpnext-logo-blue.png",
+		"title": "ERPNext",
+		"route": "/app/home",
+		# "has_permission": "erpnext.api.permission.has_app_permission"
+	}
+]
+
+develop_version = "14.x.x-develop"
 
 app_include_js = "erpnext.bundle.js"
 app_include_css = "erpnext.bundle.css"
