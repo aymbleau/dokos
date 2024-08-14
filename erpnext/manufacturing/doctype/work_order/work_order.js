@@ -212,7 +212,7 @@ frappe.ui.form.on("Work Order", {
 		});
 	},
 
-	make_job_card: function(frm) {
+	make_job_card: function (frm) {
 		let qty = 0;
 		let operations_data = [];
 
@@ -283,67 +283,29 @@ frappe.ui.form.on("Work Order", {
 				get_data: function () {
 					return operations_data;
 				},
-				{
-					fieldtype: 'Link',
-					fieldname: 'workstation',
-					label: __('Workstation'),
-					read_only: 1,
-					in_list_view: 1
-				},
-				{
-					fieldtype: 'Data',
-					fieldname: 'name',
-					label: __('Operation Id')
-				},
-				{
-					fieldtype: 'Float',
-					fieldname: 'pending_qty',
-					label: __('Pending Qty'),
-				},
-				{
-					fieldtype: 'Float',
-					fieldname: 'qty',
-					label: __('Quantity to Manufacture'),
-					read_only: 0,
-					in_list_view: 1,
-				},
-				{
-					fieldtype: 'Float',
-					fieldname: 'batch_size',
-					label: __('Batch Size'),
-					read_only: 1
-				},
-				{
-					fieldtype: 'Int',
-					fieldname: 'sequence_id',
-					label: __('Sequence Id'),
-					read_only: 1
-				},
-			],
-			data: operations_data,
-			in_place_edit: true,
-			get_data: function() {
-				return operations_data;
-			}
-		}, function(data) {
-			frappe.call({
-				method: "erpnext.manufacturing.doctype.work_order.work_order.make_job_card",
-				freeze: true,
-				args: {
-					work_order: frm.doc.name,
-					operations: data.operations,
-				},
-				callback: function() {
-					frm.reload_doc();
-				}
-			});
-		}, __("Job Card"), __("Create"));
+			},
+			function (data) {
+				frappe.call({
+					method: "erpnext.manufacturing.doctype.work_order.work_order.make_job_card",
+					freeze: true,
+					args: {
+						work_order: frm.doc.name,
+						operations: data.operations,
+					},
+					callback: function () {
+						frm.reload_doc();
+					},
+				});
+			},
+			__("Job Card"),
+			__("Create")
+		);
 
-		dialog.fields_dict["operations"].grid.wrapper.find('.grid-add-row').hide();
+		dialog.fields_dict["operations"].grid.wrapper.find(".grid-add-row").hide();
 
 		var pending_qty = 0;
-		frm.doc.operations.forEach(data => {
-			if(data.completed_qty + data.process_loss_qty != frm.doc.qty) {
+		frm.doc.operations.forEach((data) => {
+			if (data.completed_qty + data.process_loss_qty != frm.doc.qty) {
 				pending_qty = frm.doc.qty - flt(data.completed_qty) - flt(data.process_loss_qty);
 
 				if (pending_qty) {
