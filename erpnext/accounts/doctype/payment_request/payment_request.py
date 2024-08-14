@@ -503,6 +503,8 @@ class PaymentRequest(Document):
 		payment_entry.received_amount = amount
 		payment_entry.get("references")[0].allocated_amount = amount
 
+		payment_entry.set_amounts()
+
 		# Update 'Paid Amount' on Forex transactions
 		if self.currency != ref_doc.company_currency:
 			if (
@@ -513,6 +515,22 @@ class PaymentRequest(Document):
 				payment_entry.paid_amount = payment_entry.base_paid_amount = (
 					payment_entry.target_exchange_rate * payment_entry.received_amount
 				)
+
+		# @dokos
+		if payment_entry.difference_amount:
+			company_details = get_company_defaults(ref_doc.company)
+
+			payment_entry.append(
+				"deductions",
+				{
+					"account": company_details.exchange_gain_loss_account,
+					"cost_center": company_details.cost_center,
+					"amount": payment_entry.difference_amount,
+				},
+			)
+
+		payment_entry.payment_request = self.name
+		# @dokos
 
 		for dimension in get_accounting_dimensions():
 			payment_entry.update({dimension: self.get(dimension)})
