@@ -152,6 +152,8 @@ class PaymentRequest(Document):
 			return frappe.db.get_value(
 				"Payment Gateway Account", self.payment_gateway_account, "payment_account"
 			)
+		elif self.account:  # @dokos
+			return self.account
 
 	def on_change(self):
 		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
@@ -503,8 +505,6 @@ class PaymentRequest(Document):
 		payment_entry.received_amount = amount
 		payment_entry.get("references")[0].allocated_amount = amount
 
-		payment_entry.set_amounts()
-
 		# Update 'Paid Amount' on Forex transactions
 		if self.currency != ref_doc.company_currency:
 			if (
@@ -515,6 +515,8 @@ class PaymentRequest(Document):
 				payment_entry.paid_amount = payment_entry.base_paid_amount = (
 					payment_entry.target_exchange_rate * payment_entry.received_amount
 				)
+
+		payment_entry.set_amounts()
 
 		# @dokos
 		if payment_entry.difference_amount:
