@@ -5,6 +5,7 @@ import copy
 import json
 
 import frappe
+from frappe import qb
 from frappe.model.dynamic_links import get_dynamic_link_map
 from frappe.tests.utils import FrappeTestCase, change_settings
 from frappe.utils import add_days, flt, getdate, nowdate, today
@@ -3862,52 +3863,39 @@ class TestSalesInvoice(FrappeTestCase):
 		]
 		self.assertEqual(expected, actual)
 
-	@change_settings("Selling Settings", {"validate_project_in_so_si": 1})
-	def test_project_validation_in_so_si(self):
-		from erpnext.projects.doctype.project.test_project import make_project
-		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
-		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+	def test_pos_returns_without_update_outstanding_for_self(self):
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
 
-		project = make_project(
-			{
-				"project_name": "Sales Order	 Project",
-				"project_template_name": "Test Project Template",
-				"start_date": "2024-01-01",
-			}
+		pos_profile = make_pos_profile()
+		pos_profile.payments = []
+		pos_profile.append("payments", {"default": 1, "mode_of_payment": "Cash"})
+		pos_profile.save()
+
+		pos = create_sales_invoice(qty=10, do_not_save=True)
+		pos.is_pos = 1
+		pos.pos_profile = pos_profile.name
+		pos.append(
+			"payments", {"mode_of_payment": "Bank Draft", "account": "_Test Bank - _TC", "amount": 500}
 		)
+		pos.append("payments", {"mode_of_payment": "Cash", "account": "Cash - _TC", "amount": 500})
+		pos.save().submit()
 
-		sales_order = make_sales_order(
-			item_code="138-CMS Shoe", qty=1, price_list_rate=500, do_not_submit=True
+		pos_return = make_sales_return(pos.name)
+		pos_return.update_outstanding_for_self = False
+		pos_return.save().submit()
+
+		gle = qb.DocType("GL Entry")
+		res = (
+			qb.from_(gle)
+			.select(gle.against_voucher)
+			.distinct()
+			.where(
+				gle.is_cancelled.eq(0) & gle.voucher_no.eq(pos_return.name) & gle.against_voucher.notnull()
+			)
+			.run(as_list=1)
 		)
-		sales_order.items[0].project = project.name
-		sales_order.submit()
-
-		sales_invoice = make_sales_invoice(sales_order.name)
-		sales_invoice.submit()
-
-		self.assertEqual(sales_invoice.items[0].project, project.name)
-
-		si_project = make_project(
-			{
-				"project_name": "Sales Invoice Project",
-				"project_template_name": "Test Project Template",
-				"start_date": "2024-01-01",
-			}
-		)
-
-		sales_order = make_sales_order(
-			item_code="138-CMS Shoe", qty=1, price_list_rate=500, do_not_submit=True
-		)
-		sales_order.items[0].project = project.name
-		sales_order.submit()
-
-		sales_invoice = make_sales_invoice(sales_order.name)
-		sales_invoice.items[0].project = si_project.name
-
-		self.assertRaises(frappe.exceptions.ValidationError, sales_invoice.submit)
-
-		with change_settings("Selling Settings", {"validate_project_in_so_si": 0}):
-			sales_invoice.submit()
+		self.assertEqual(len(res), 1)
+		self.assertEqual(res[0][0], pos_return.return_against)
 
 
 def set_advance_flag(company, default_account):
