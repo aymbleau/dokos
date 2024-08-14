@@ -3863,6 +3863,53 @@ class TestSalesInvoice(FrappeTestCase):
 		]
 		self.assertEqual(expected, actual)
 
+	@change_settings("Selling Settings", {"validate_project_in_so_si": 1})
+	def test_project_validation_in_so_si(self):
+		from erpnext.projects.doctype.project.test_project import make_project
+		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		project = make_project(
+			{
+				"project_name": "Sales Order	 Project",
+				"project_template_name": "Test Project Template",
+				"start_date": "2024-01-01",
+			}
+		)
+
+		sales_order = make_sales_order(
+			item_code="138-CMS Shoe", qty=1, price_list_rate=500, do_not_submit=True
+		)
+		sales_order.items[0].project = project.name
+		sales_order.submit()
+
+		sales_invoice = make_sales_invoice(sales_order.name)
+		sales_invoice.submit()
+
+		self.assertEqual(sales_invoice.items[0].project, project.name)
+
+		si_project = make_project(
+			{
+				"project_name": "Sales Invoice Project",
+				"project_template_name": "Test Project Template",
+				"start_date": "2024-01-01",
+			}
+		)
+
+		sales_order = make_sales_order(
+			item_code="138-CMS Shoe", qty=1, price_list_rate=500, do_not_submit=True
+		)
+		sales_order.items[0].project = project.name
+		sales_order.submit()
+
+		sales_invoice = make_sales_invoice(sales_order.name)
+		sales_invoice.items[0].project = si_project.name
+
+		self.assertRaises(frappe.exceptions.ValidationError, sales_invoice.submit)
+
+		with change_settings("Selling Settings", {"validate_project_in_so_si": 0}):
+			sales_invoice.submit()
+
 	def test_pos_returns_without_update_outstanding_for_self(self):
 		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
 
