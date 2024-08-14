@@ -13,8 +13,8 @@ required_apps = ["payments"]
 add_to_apps_screen = [
 	{
 		"name": "erpnext",
-		"logo": "/assets/erpnext/images/erpnext-logo-blue.png",
-		"title": "ERPNext",
+		"logo": "/assets/erpnext/images/dokos_logo.svg",
+		"title": "Dokos",
 		"route": "/app/home",
 		# "has_permission": "erpnext.api.permission.has_app_permission"
 	}
