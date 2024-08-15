@@ -61,7 +61,7 @@ frappe.ui.form.on("Payment Request", {
 			);
 		}
 
-		if (["Requested", "Pending"].includes(frm.doc.status)) {
+		if (["Requested", "Pending", "Initiated"].includes(frm.doc.status)) {
 			if (!frm.doc.payment_gateway_account) {
 				frm.add_custom_button(
 					__("Create Payment Entry"),
