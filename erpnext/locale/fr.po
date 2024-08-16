@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
 "POT-Creation-Date: 2024-08-13 19:46+0009\n"
-"PO-Revision-Date: 2024-08-14 13:02+0200\n"
+"PO-Revision-Date: 2024-08-16 09:46+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
 "Language: fr\n"
@@ -4500,13 +4500,13 @@ msgstr "Autoriser les annulations"
 #. DocType 'Manufacturing Settings'
 #: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 msgid "Allow material consumptions without immediately manufacturing finished goods against a Work Order"
-msgstr ""
+msgstr "Autoriser les consommations de matériel sans production immédiate de produits finis via un ordre de travail"
 
 #. Label of the allow_multi_currency_invoices_against_single_party_account
 #. (Check) field in DocType 'Accounts Settings'
 #: accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Allow multi-currency invoices against single party account "
-msgstr ""
+msgstr "Autoriser les factures en différentes devises en contrepartie d'un seul compte de tiers"
 
 #. Label of the allow_registrations (Check) field in DocType 'Event'
 #: venue/custom/event.json
@@ -4523,19 +4523,19 @@ msgstr "Autoriser la suppression sur le portail"
 #. DocType 'Stock Settings'
 #: stock/doctype/stock_settings/stock_settings.json
 msgid "Allow to Edit Stock UOM Qty for Purchase Documents"
-msgstr ""
+msgstr "Autoriser la modification des quantités en unité de mesure du stock dans les transactions d'achat"
 
 #. Label of the allow_to_edit_stock_uom_qty_for_sales (Check) field in DocType
 #. 'Stock Settings'
 #: stock/doctype/stock_settings/stock_settings.json
 msgid "Allow to Edit Stock UOM Qty for Sales Documents"
-msgstr ""
+msgstr "Autoriser la modification des quantités en unité de mesure du stock dans les transactions de vente"
 
 #. Description of the 'Allow Excess Material Transfer' (Check) field in DocType
 #. 'Manufacturing Settings'
 #: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 msgid "Allow transferring raw materials even after the Required Quantity is fulfilled"
-msgstr ""
+msgstr "Autoriser le transfert de matières premières même lorsque la quantité requise est satisfaite"
 
 #. Label of the allow_multiple_registrations (Check) field in DocType 'Event'
 #: venue/custom/event.json
@@ -4592,7 +4592,7 @@ msgstr "Permet l'inscription de plusieurs personnes (par ex. une famille) à par
 #. 'Stock Settings'
 #: stock/doctype/stock_settings/stock_settings.json
 msgid "Allows to keep aside a specific quantity of inventory for a particular order."
-msgstr ""
+msgstr "Permet de mettre en réserve une quantité spécifique du stock pour une commande donnée."
 
 #: venue/doctype/item_booking/item_booking.js:495
 msgid "Allows you to link this item booking with a customer or a lead. Used to select the appropriate party."
@@ -5368,7 +5368,7 @@ msgstr "Code promotionnel"
 #. Description of the 'Maximum Value' (Float) field in DocType 'Quality
 #: stock/doctype/quality_inspection_reading/quality_inspection_reading.json
 msgid "Applied on each reading."
-msgstr ""
+msgstr "Appliqué à chaque lecture."
 
 #: stock/doctype/putaway_rule/putaway_rule.py:162
 msgid "Applied putaway rules."
@@ -5397,25 +5397,25 @@ msgstr "Appliquer les règles d'entrée en stock."
 #: stock/doctype/delivery_note/delivery_note.json
 #: stock/doctype/purchase_receipt/purchase_receipt.json
 msgid "Apply Additional Discount On"
-msgstr ""
+msgstr "Appliquer une remise supplémentaire sur"
 
 #. Label of the apply_discount_on (Select) field in DocType 'POS Profile'
 #. Label of the apply_discount_on (Select) field in DocType 'Pricing Rule'
 #: accounts/doctype/pos_profile/pos_profile.json
 #: accounts/doctype/pricing_rule/pricing_rule.json
 msgid "Apply Discount On"
-msgstr ""
+msgstr "Appliquer une remise sur"
 
 #. Label of the apply_discount_on_rate (Check) field in DocType 'Pricing Rule'
 #: accounts/doctype/pricing_rule/pricing_rule.json
 msgid "Apply Discount on Discounted Rate"
-msgstr ""
+msgstr "Appliquer la remise sur le prix unitaire remisé"
 
 #. Label of the apply_discount_on_rate (Check) field in DocType 'Promotional
 #. Scheme Price Discount'
 #: accounts/doctype/promotional_scheme_price_discount/promotional_scheme_price_discount.json
 msgid "Apply Discount on Rate"
-msgstr ""
+msgstr "Appliquer la remise sur le prix unitaire"
 
 #. Label of the apply_multiple_pricing_rules (Check) field in DocType 'Pricing
 #. Rule'
@@ -5426,7 +5426,7 @@ msgstr ""
 #: accounts/doctype/promotional_scheme_price_discount/promotional_scheme_price_discount.json
 #: accounts/doctype/promotional_scheme_product_discount/promotional_scheme_product_discount.json
 msgid "Apply Multiple Pricing Rules"
-msgstr ""
+msgstr "Appliquer des règles de prix multiples"
 
 #. Label of the apply_on (Select) field in DocType 'Pricing Rule'
 #. Label of the apply_on (Select) field in DocType 'Promotional Scheme'
@@ -5435,14 +5435,14 @@ msgstr ""
 #: accounts/doctype/promotional_scheme/promotional_scheme.json
 #: support/doctype/service_level_agreement/service_level_agreement.json
 msgid "Apply On"
-msgstr ""
+msgstr "Appliquer sur"
 
 #. Label of the apply_putaway_rule (Check) field in DocType 'Purchase Receipt'
 #. Label of the apply_putaway_rule (Check) field in DocType 'Stock Entry'
 #: stock/doctype/purchase_receipt/purchase_receipt.json
 #: stock/doctype/stock_entry/stock_entry.json
 msgid "Apply Putaway Rule"
-msgstr ""
+msgstr "Appliquer une règle d'inventaire"
 
 #. Label of the apply_recursion_over (Float) field in DocType 'Pricing Rule'
 #. Label of the apply_recursion_over (Float) field in DocType 'Promotional
@@ -5450,22 +5450,22 @@ msgstr ""
 #: accounts/doctype/pricing_rule/pricing_rule.json
 #: accounts/doctype/promotional_scheme_product_discount/promotional_scheme_product_discount.json
 msgid "Apply Recursion Over (As Per Transaction UOM)"
-msgstr ""
+msgstr "ppliquer la récursion sur (En unité de mesure de la transaction)"
 
 #. Label of the brands (Table) field in DocType 'Pricing Rule'
 #: accounts/doctype/pricing_rule/pricing_rule.json
 msgid "Apply Rule On Brand"
-msgstr ""
+msgstr "Appliquer la règle sur une marque"
 
 #. Label of the items (Table) field in DocType 'Pricing Rule'
 #: accounts/doctype/pricing_rule/pricing_rule.json
 msgid "Apply Rule On Item Code"
-msgstr ""
+msgstr "Appliquer la règle sur un code article"
 
 #. Label of the item_groups (Table) field in DocType 'Pricing Rule'
 #: accounts/doctype/pricing_rule/pricing_rule.json
 msgid "Apply Rule On Item Group"
-msgstr ""
+msgstr "Appliquer la règle sur un groupe d'articles"
 
 #. Label of the apply_rule_on_other (Select) field in DocType 'Pricing Rule'
 #. Label of the apply_rule_on_other (Select) field in DocType 'Promotional
@@ -5473,13 +5473,13 @@ msgstr ""
 #: accounts/doctype/pricing_rule/pricing_rule.json
 #: accounts/doctype/promotional_scheme/promotional_scheme.json
 msgid "Apply Rule On Other"
-msgstr ""
+msgstr "Appliquer la règle sur un autre"
 
 #. Label of the apply_sla_for_resolution (Check) field in DocType 'Service
 #. Level Agreement'
 #: support/doctype/service_level_agreement/service_level_agreement.json
 msgid "Apply SLA for Resolution Time"
-msgstr ""
+msgstr "Appliquer des garanties de niveau de service pour le temps de résolution"
 
 #. Label of the apply_tds (Check) field in DocType 'Purchase Invoice Item'
 #. Label of the apply_tds (Check) field in DocType 'Purchase Order Item'
@@ -5488,7 +5488,7 @@ msgstr ""
 #: buying/doctype/purchase_order_item/purchase_order_item.json
 #: stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "Apply TDS"
-msgstr ""
+msgstr "Appliquer un TDS"
 
 #. Label of the apply_tds (Check) field in DocType 'Journal Entry'
 #. Label of the apply_tax_withholding_amount (Check) field in DocType 'Payment
@@ -5500,24 +5500,24 @@ msgstr ""
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
 #: buying/doctype/purchase_order/purchase_order.json
 msgid "Apply Tax Withholding Amount"
-msgstr ""
+msgstr "Appliquer un montant de prélèvement de taxes à la source"
 
 #. Label of the apply_restriction_on_values (Check) field in DocType
 #. 'Accounting Dimension Filter'
 #: accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json
 msgid "Apply restriction on dimension values"
-msgstr ""
+msgstr "Appliquer des restrictions sur les valeurs des dimensions"
 
 #. Label of the apply_to_all_doctypes (Check) field in DocType 'Inventory
 #. Dimension'
 #: stock/doctype/inventory_dimension/inventory_dimension.json
 msgid "Apply to All Inventory Documents"
-msgstr ""
+msgstr "Appliquer à tous documents d'inventaire"
 
 #. Label of the document_type (Link) field in DocType 'Inventory Dimension'
 #: stock/doctype/inventory_dimension/inventory_dimension.json
 msgid "Apply to Document"
-msgstr ""
+msgstr "Appliquer au document"
 
 #. Name of a DocType
 #. Label of a Link in the CRM Workspace
@@ -5547,13 +5547,13 @@ msgstr "Rendez-vous créé avec succès"
 #. 'Appointment Booking Settings'
 #: crm/doctype/appointment_booking_settings/appointment_booking_settings.json
 msgid "Appointment Details"
-msgstr ""
+msgstr "Détails du rendez-vous"
 
 #. Label of the appointment_duration (Int) field in DocType 'Appointment
 #. Booking Settings'
 #: crm/doctype/appointment_booking_settings/appointment_booking_settings.json
 msgid "Appointment Duration (In Minutes)"
-msgstr ""
+msgstr "Durée du rendez-vous (En minutes)"
 
 #: www/book_appointment/index.py:20
 msgid "Appointment Scheduling Disabled"
@@ -5566,7 +5566,7 @@ msgstr "La planification des rendez-vous a été désactivée pour ce site."
 #. Label of the appointment_with (Link) field in DocType 'Appointment'
 #: crm/doctype/appointment/appointment.json
 msgid "Appointment With"
-msgstr ""
+msgstr "Rendez-vous avez"
 
 #: crm/doctype/appointment/appointment.py:80
 msgid "Appointment was created. But no lead was found. Please check the email to confirm"
@@ -5575,7 +5575,7 @@ msgstr "Le rendez-vous a été créé. Mais aucune piste n'a été trouvée. Veu
 #. Label of the approving_role (Link) field in DocType 'Authorization Rule'
 #: setup/doctype/authorization_rule/authorization_rule.json
 msgid "Approving Role (above authorized value)"
-msgstr ""
+msgstr "Rôle approbateur (au-dessus de la valeur autorisée)"
 
 #: setup/doctype/authorization_rule/authorization_rule.py:40
 msgid "Approving Role cannot be same as role the rule is Applicable To"
@@ -5584,7 +5584,7 @@ msgstr "Le Rôle Approbateur ne peut pas être identique au rôle dont la règle
 #. Label of the approving_user (Link) field in DocType 'Authorization Rule'
 #: setup/doctype/authorization_rule/authorization_rule.json
 msgid "Approving User  (above authorized value)"
-msgstr ""
+msgstr "Utilisateur approbateur (au-dessus de la valeur autorisée)"
 
 #: setup/doctype/authorization_rule/authorization_rule.py:38
 msgid "Approving User cannot be same as user the rule is Applicable To"
@@ -5594,7 +5594,7 @@ msgstr "L'Utilisateur Approbateur ne peut pas être identique à l'utilisateur d
 #. 'Accounts Settings'
 #: accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Approximately match the description/party name against parties"
-msgstr ""
+msgstr "Trouver une correspondance approximative entre la description/le nom et un tiers"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
@@ -5623,7 +5623,7 @@ msgstr "Région"
 #. Label of the area_uom (Link) field in DocType 'Location'
 #: assets/doctype/location/location.json
 msgid "Area UOM"
-msgstr ""
+msgstr "Unité de mesure de surface"
 
 #: manufacturing/report/production_planning_report/production_planning_report.py:423
 msgid "Arrival Quantity"
@@ -5649,7 +5649,7 @@ msgstr "Comme à la date"
 #. Entry'
 #: stock/doctype/stock_entry/stock_entry.json
 msgid "As per Stock UOM"
-msgstr ""
+msgstr "En unité de mesure du stock"
 
 #: accounts/doctype/pricing_rule/pricing_rule.py:187
 msgid "As the field {0} is enabled, the field {1} is mandatory."
@@ -5688,7 +5688,7 @@ msgstr "Comme {0} est activé, vous ne pouvez pas activer {1}."
 #. Label of the po_items (Table) field in DocType 'Production Plan'
 #: manufacturing/doctype/production_plan/production_plan.json
 msgid "Assembly Items"
-msgstr ""
+msgstr "Articles assemblés"
 
 #. Option for the 'Root Type' (Select) field in DocType 'Account'
 #. Option for the 'Reference Type' (Select) field in DocType 'Journal Entry
@@ -5734,7 +5734,7 @@ msgstr "Actif"
 #. Label of the asset_account (Link) field in DocType 'Share Transfer'
 #: accounts/doctype/share_transfer/share_transfer.json
 msgid "Asset Account"
-msgstr ""
+msgstr "Compte d'actif immobilisé"
 
 #. Name of a DocType
 #. Name of a report
@@ -5803,7 +5803,7 @@ msgstr "Compte de catégorie d'actif"
 #. Label of the asset_category_name (Data) field in DocType 'Asset Category'
 #: assets/doctype/asset_category/asset_category.json
 msgid "Asset Category Name"
-msgstr ""
+msgstr "Nom de la catégorie d'actifs"
 
 #: stock/doctype/item/item.py:319
 msgid "Asset Category is mandatory for Fixed Asset item"
@@ -5819,7 +5819,7 @@ msgstr "Centre de coûts de l'Amortissement d'Actifs"
 #. DocType 'Asset Repair'
 #: assets/doctype/asset_repair/asset_repair.json
 msgid "Asset Depreciation Details"
-msgstr ""
+msgstr "Détails de la dépréciation d'actifs"
 
 #. Name of a report
 #. Label of a Link in the Assets Workspace
@@ -5865,7 +5865,7 @@ msgstr "Amortissements et soldes des actifs"
 #. Label of the asset_details (Section Break) field in DocType 'Serial No'
 #: stock/doctype/serial_no/serial_no.json
 msgid "Asset Details"
-msgstr ""
+msgstr "Détails de l'actif immobilisé"
 
 #. Name of a DocType
 #: assets/doctype/asset_finance_book/asset_finance_book.json
@@ -5881,7 +5881,7 @@ msgstr "ID de l'actif"
 #: accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
 #: stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "Asset Location"
-msgstr ""
+msgstr "Localisation de l'actif immobilisé"
 
 #. Name of a DocType
 #. Label of the asset_maintenance (Link) field in DocType 'Asset Maintenance
@@ -5955,22 +5955,22 @@ msgstr "Nom de l'actif"
 #. Label of the asset_naming_series (Select) field in DocType 'Item'
 #: stock/doctype/item/item.json
 msgid "Asset Naming Series"
-msgstr ""
+msgstr "Masque de numérotation de l'actif"
 
 #. Label of the asset_owner (Select) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json
 msgid "Asset Owner"
-msgstr ""
+msgstr "Possesseur de l'actif"
 
 #. Label of the asset_owner_company (Link) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json
 msgid "Asset Owner Company"
-msgstr ""
+msgstr "Société propriétaire de l'actif"
 
 #. Label of the asset_quantity (Int) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json
 msgid "Asset Quantity"
-msgstr ""
+msgstr "Quantité immobilisée"
 
 #. Option for the 'Account Type' (Select) field in DocType 'Account'
 #. Label of the asset_received_but_not_billed (Link) field in DocType 'Company'
@@ -6003,7 +6003,7 @@ msgstr "Réparation de l'actif Article consommé"
 #. 'Accounts Settings'
 #: accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Asset Settings"
-msgstr ""
+msgstr "Paramètres des actifs immobilisés"
 
 #. Name of a DocType
 #: assets/doctype/asset_shift_allocation/asset_shift_allocation.json
@@ -6024,7 +6024,7 @@ msgstr ""
 #. Label of the asset_status (Select) field in DocType 'Serial No'
 #: stock/doctype/serial_no/serial_no.json
 msgid "Asset Status"
-msgstr ""
+msgstr "Statut de l'actif"
 
 #. Label of the asset_value (Currency) field in DocType 'Asset Capitalization
 #. Asset Item'
@@ -6230,7 +6230,7 @@ msgstr "Affecter une tâche à un employé"
 #: assets/doctype/asset_maintenance_log/asset_maintenance_log.json
 #: assets/doctype/asset_maintenance_task/asset_maintenance_task.json
 msgid "Assign To"
-msgstr ""
+msgstr "Attribué à"
 
 #. Label of the assign_to_name (Read Only) field in DocType 'Asset Maintenance
 #. Task'
