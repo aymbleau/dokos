@@ -617,14 +617,15 @@ def _get_pro_rata_amt(
 	has_wdv_or_dd_non_yearly_pro_rata=False,
 	original_schedule_date=None,
 ):
-	days = date_difference(to_date, from_date) + 1  # @dokos
+	days = date_diff(to_date, from_date) + 1  # @dokos
 	months = month_diff(to_date, from_date)
 	if has_wdv_or_dd_non_yearly_pro_rata:
 		total_days = get_total_days(original_schedule_date or to_date, 12)
 	else:
 		total_days = get_total_days(original_schedule_date or to_date, row.frequency_of_depreciation)
 
-	return (depreciation_amount * flt(days)) / flt(total_days), days, months
+	depreciation_days = date_difference(to_date, from_date) + 1  # @dokos
+	return (depreciation_amount * flt(depreciation_days)) / flt(total_days), days, months
 
 
 @erpnext.allow_regional  # @dokos
