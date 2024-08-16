@@ -49,11 +49,11 @@ def date_difference(to_date, from_date):
 	"""
 	Calculate a difference based on a 30 days per months rule
 	"""
-	day = getdate(from_date).day - 1  # See https://gitlab.com/dokos/dokos/-/merge_requests/3327
+	day = getdate(from_date).day
 	month = getdate(from_date).month
 
 	if (month == 2 and day >= 28) or day > 30:
-		day = 30 - 1  # See https://gitlab.com/dokos/dokos/-/merge_requests/3327
+		day = 30
 
 	first_month_diff = 30 - day
 
