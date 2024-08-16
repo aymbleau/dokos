@@ -20,7 +20,14 @@ def get_price(item_code, price_list, customer_group, company, qty=1, uom=None, p
 		if uom:
 			filters["uom"] = ("in", ("", None, uom))
 
-		price = frappe.get_all("Item Price", fields=["price_list_rate", "currency", "uom"], filters=filters)
+		order_by = "modified desc"  # @dokos
+		if company:  # @dokos
+			filters["ifnull(company, '')"] = ("in", ["", company])
+			order_by = f"ifnull(company, '') desc, {order_by}"
+
+		price = frappe.get_all(
+			"Item Price", fields=["price_list_rate", "currency", "uom"], filters=filters, order_by=order_by
+		)  # @dokos
 
 		if not price and stock_uom:
 			filters["uom"] = ("in", ("", None, stock_uom))

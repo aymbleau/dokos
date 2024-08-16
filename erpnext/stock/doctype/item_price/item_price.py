@@ -27,6 +27,7 @@ class ItemPrice(Document):
 		batch_no: DF.Link | None
 		brand: DF.Link | None
 		buying: DF.Check
+		company: DF.Link | None
 		currency: DF.Link | None
 		customer: DF.Link | None
 		item_code: DF.Link
@@ -44,6 +45,10 @@ class ItemPrice(Document):
 		valid_from: DF.Date | None
 		valid_upto: DF.Date | None
 	# end: auto-generated types
+
+	def __init__(self, *args, **kwargs):
+		super().__init__(*args, **kwargs)
+		self.dont_update_if_missing = ["company"]  # @dokos
 
 	def validate(self):
 		self.validate_item()
@@ -100,6 +105,7 @@ class ItemPrice(Document):
 			"customer",
 			"supplier",
 			"batch_no",
+			"company",  # @dokos
 		)
 
 		number_fields = ["packing_unit"]
@@ -152,3 +158,6 @@ class ItemPrice(Document):
 		if self.buying and not self.selling:
 			# if only buying then remove customer
 			self.customer = None
+
+		if not self.selling and self.get("company"):
+			self.company = ""  # @dokos: Prevent company from being set on buying price
