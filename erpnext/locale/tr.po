@@ -27359,9 +27359,9 @@ msgstr "İş Kapasitesi"
 msgid "Job Card"
 msgstr "İş Kartı"
 
-#: manufacturing/dashboard_fixtures.py:167
-msgid "Job Card Analysis"
-msgstr ""
+#: manufacturing/doctype/workstation/workstation_job_card.html:20
+msgid "Job Card ID"
+msgstr "İş Kartı Kimliği"
 
 #: manufacturing/doctype/workstation/workstation_job_card.html:20
 msgid "Job Card ID"
