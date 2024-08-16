@@ -185,5 +185,66 @@ class TestItemPrice(FrappeTestCase):
 
 		self.assertEqual(price, 21)
 
+	def test_filter_by_company(self):  # @dokos
+		frappe.db.delete("Item Price", {"item_code": test_records[0].get("item_code")})
+
+		doc = frappe.copy_doc(test_records[0])
+		doc.price_list_rate = 10
+		doc.company = ""
+		doc.insert()
+
+		doc = frappe.copy_doc(test_records[0])
+		doc.price_list_rate = 20
+		doc.company = "_Test Company 2"
+		doc.insert()
+
+		args = {
+			"price_list": doc.price_list,
+			"uom": "_Test UOM",
+			"company": "_Test Company",
+			"transaction_date": "2017-04-18",
+			"qty": 1,
+		}
+
+		price1 = get_price_list_rate_for(args, doc.item_code)
+
+		args["company"] = "_Test Company 2"
+		price2 = get_price_list_rate_for(args, doc.item_code)
+		frappe.db.rollback()
+
+		self.assertEqual(price1, 10)
+		self.assertEqual(price2, 20)
+
+	def test_no_company_when_filter_missing(self):  # @dokos
+		"""
+		If no company is passed in filters, return only prices not specifically linked to a company
+		"""
+		frappe.db.delete("Item Price", {"item_code": test_records[0].get("item_code")})
+
+		doc = frappe.copy_doc(test_records[0])
+		doc.price_list_rate = 40
+		doc.company = "_Test Company 2"
+		doc.insert()
+
+		args = {
+			"price_list": doc.price_list,
+			"uom": "_Test UOM",
+			"company": "",
+			"transaction_date": "2017-04-18",
+			"qty": 1,
+		}
+
+		price = get_price_list_rate_for(args, doc.item_code)
+		self.assertIsNone(price)
+
+		doc = frappe.copy_doc(test_records[0])
+		doc.price_list_rate = 60
+		doc.insert()
+
+		price = get_price_list_rate_for(args, doc.item_code)
+		self.assertEqual(price, 60)
+
+		frappe.db.rollback()
+
 
 test_records = frappe.get_test_records("Item Price")

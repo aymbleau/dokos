@@ -97,8 +97,10 @@ def search_by_term(search_term, warehouse, price_list):
 
 @frappe.whitelist()
 def get_items(start, page_length, price_list, item_group, pos_profile, search_term=""):
-	warehouse, hide_unavailable_items = frappe.db.get_value(
-		"POS Profile", pos_profile, ["warehouse", "hide_unavailable_items"]
+	warehouse, hide_unavailable_items, company = frappe.db.get_value(  # @dokos
+		"POS Profile",
+		pos_profile,
+		["warehouse", "hide_unavailable_items", "company"],  # @dokos
 	)
 
 	result = []
@@ -177,6 +179,7 @@ def get_items(start, page_length, price_list, item_group, pos_profile, search_te
 				"selling": True,
 				"valid_from": ("<=", nowdate()),
 				"ifnull(valid_upto, '2999-12-31')": (">=", nowdate()),
+				"ifnull(company, '')": ["in", (company, "")],  # @dokos
 			},
 		)
 

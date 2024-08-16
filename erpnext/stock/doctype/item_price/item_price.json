@@ -20,6 +20,7 @@
   "customer",
   "supplier",
   "batch_no",
+  "company",
   "column_break_3",
   "buying",
   "selling",
@@ -249,13 +250,20 @@
    "fieldname": "additional_costs_amount",
    "fieldtype": "Currency",
    "label": "Additional Costs Amount"
+  },
+  {
+   "depends_on": "eval:doc.selling == 1",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
   }
  ],
  "icon": "fa fa-flag",
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-04-02 22:18:00.450641",
+ "modified": "2024-08-12 10:47:35.298839",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Item Price",
