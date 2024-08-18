@@ -31485,6 +31485,10 @@ msgstr "crwdns143190:0crwdne143190:0"
 msgid "Newspaper Publishers"
 msgstr "crwdns143478:0crwdne143478:0"
 
+#: setup/setup_wizard/data/industry_type.txt:34
+msgid "Newspaper Publishers"
+msgstr "crwdns143478:0crwdne143478:0"
+
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Newton"
