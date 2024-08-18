@@ -3722,6 +3722,10 @@ msgstr "Yönetim Giderleri"
 msgid "Administrative Officer"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:3
+msgid "Administrative Officer"
+msgstr ""
+
 #. Name of a role
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 #: accounts/doctype/bisect_nodes/bisect_nodes.json
@@ -4114,6 +4118,10 @@ msgstr "Temsilciler"
 #: selling/doctype/product_bundle/product_bundle.json
 msgid "Aggregate a group of Items into another Item. This is useful if you are maintaining the stock of the packed items and not the bundled item"
 msgstr "Bir grup Ürünü başka bir Ürün altında birleştirin. Bu, paketlenmiş ürünlerin stoklarını yönetirken, paketlenmemiş ürünün stoğu yönetilmek istendiği durumlarda faydalıdır."
+
+#: setup/setup_wizard/data/industry_type.txt:4
+msgid "Agriculture"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:4
 msgid "Agriculture"
@@ -8416,6 +8424,10 @@ msgstr ""
 msgid "Biotechnology"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:9
+msgid "Biotechnology"
+msgstr ""
+
 #. Name of a DocType
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 msgid "Bisect Accounting Statements"
@@ -8918,6 +8930,14 @@ msgstr ""
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Bushel (US Dry Level)"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:6
+msgid "Business Analyst"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:7
+msgid "Business Development Manager"
 msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:6
@@ -11892,6 +11912,10 @@ msgstr "Danışman"
 msgid "Consulting"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:14
+msgid "Consulting"
+msgstr ""
+
 #: setup/setup_wizard/operations/install_fixtures.py:64
 msgid "Consumable"
 msgstr "Sarf Malzemesi"
@@ -11975,6 +11999,10 @@ msgstr ""
 #: assets/doctype/asset_capitalization/asset_capitalization.json
 msgid "Consumed Stock Total Value"
 msgstr "Tüketilen Stok Toplam Değeri"
+
+#: setup/setup_wizard/data/industry_type.txt:15
+msgid "Consumer Products"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:15
 msgid "Consumer Products"
@@ -14824,6 +14852,10 @@ msgstr "Müşteri Sipariş No"
 msgid "Customer's Vendor"
 msgstr ""
 
+#: setup/setup_wizard/data/lead_source.txt:8
+msgid "Customer's Vendor"
+msgstr ""
+
 #. Name of a report
 #: selling/report/customer_wise_item_price/customer_wise_item_price.json
 msgid "Customer-wise Item Price"
@@ -15228,6 +15260,10 @@ msgstr "Bağlantı Kesildi"
 #: crm/doctype/prospect_opportunity/prospect_opportunity.json
 msgid "Deal Owner"
 msgstr "Anlaşma Sahibi"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:3
+msgid "Dealer"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:3
 msgid "Dealer"
@@ -16164,6 +16200,11 @@ msgstr "Tedarikçi Tarafından Teslim Edildi"
 msgid "Delivered Duty Paid"
 msgstr ""
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:12
+msgid "Delivered Duty Paid"
+msgstr ""
+
 #. Name of a report
 #. Label of a Link in the Receivables Workspace
 #: accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.json
@@ -16900,6 +16941,10 @@ msgstr "İçerik Açıklaması"
 #: setup/doctype/employee_internal_work_history/employee_internal_work_history.json
 msgid "Designation"
 msgstr "Ünvanı"
+
+#: setup/setup_wizard/data/designation.txt:14
+msgid "Designer"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:14
 msgid "Designer"
@@ -20367,6 +20412,10 @@ msgstr "Finans Defterleri"
 msgid "Finance Manager"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:17
+msgid "Finance Manager"
+msgstr ""
+
 #. Name of a report
 #: accounts/report/financial_ratios/financial_ratios.json
 msgid "Financial Ratios"
@@ -20376,6 +20425,10 @@ msgstr "Finansal Oranlar"
 #: accounts/workspace/financial_reports/financial_reports.json
 msgid "Financial Reports"
 msgstr "Finansal Raporlar"
+
+#: setup/setup_wizard/data/industry_type.txt:24
+msgid "Financial Services"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:24
 msgid "Financial Services"
@@ -22748,6 +22801,10 @@ msgstr "Parti Kimliği için Varsayılan Adlandırma Serileri Var mı?"
 msgid "Head of Marketing and Sales"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:19
+msgid "Head of Marketing and Sales"
+msgstr ""
+
 #. Description of a DocType
 #: accounts/doctype/account/account.json
 msgid "Heads (or groups) against which Accounting Entries are made and balances are maintained."
@@ -23696,6 +23753,10 @@ msgstr "Resim"
 #: subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Image View"
 msgstr "Resim Görünümü"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:6
+msgid "Implementation Partner"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:6
 msgid "Implementation Partner"
@@ -29680,6 +29741,10 @@ msgstr "Evli"
 #: accounts/doctype/bank_account/bank_account.json
 msgid "Mask"
 msgstr "Maskele"
+
+#: setup/setup_wizard/data/lead_source.txt:7
+msgid "Mass Mailing"
+msgstr ""
 
 #: setup/setup_wizard/data/lead_source.txt:7
 msgid "Mass Mailing"
@@ -35735,6 +35800,10 @@ msgstr "Bekleyen İşlemler"
 msgid "Pension Funds"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:36
+msgid "Pension Funds"
+msgstr ""
+
 #. Option for the 'Evaluation Period' (Select) field in DocType 'Supplier
 #. Scorecard'
 #: buying/doctype/supplier_scorecard/supplier_scorecard.json
@@ -41611,6 +41680,10 @@ msgstr "Değerler"
 msgid "Real Estate"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:40
+msgid "Real Estate"
+msgstr ""
+
 #: support/doctype/issue/issue.js:51
 msgid "Reason"
 msgstr "Nedeni"
@@ -43210,6 +43283,10 @@ msgstr "Kaydettikten sonra seçilen adres düzenlenirse, yeniden seçin."
 #: buying/doctype/supplier/supplier.json selling/doctype/customer/customer.json
 msgid "Reselect, if the chosen contact is edited after save"
 msgstr "Seçilen kişi kaydettikten sonra düzenlenirse, yeniden seçin."
+
+#: setup/setup_wizard/data/sales_partner_type.txt:7
+msgid "Reseller"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:7
 msgid "Reseller"
@@ -48689,6 +48766,10 @@ msgstr "Yazılım"
 msgid "Software Developer"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:30
+msgid "Software Developer"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json assets/doctype/asset/asset_list.js:9
 msgid "Sold"
@@ -52398,6 +52479,14 @@ msgstr ""
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Technical Atmosphere"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:47
+msgid "Technology"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:48
+msgid "Telecommunications"
 msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:47
@@ -57111,6 +57200,10 @@ msgstr "Araç Değeri"
 
 #: assets/report/fixed_asset_register/fixed_asset_register.py:475
 msgid "Vendor Name"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:51
+msgid "Venture Capital"
 msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:51
