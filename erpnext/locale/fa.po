@@ -3528,6 +3528,10 @@ msgstr "تعدیل بر اساس نرخ فاکتور خرید"
 msgid "Administrative Assistant"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:2
+msgid "Administrative Assistant"
+msgstr ""
+
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:54
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:79
 msgid "Administrative Expenses"
@@ -3929,6 +3933,10 @@ msgstr "عوامل"
 #: selling/doctype/product_bundle/product_bundle.json
 msgid "Aggregate a group of Items into another Item. This is useful if you are maintaining the stock of the packed items and not the bundled item"
 msgstr "گروهی از آیتم‌ها را در یک آیتم دیگر جمع کنید. اگر موجودی آیتم‌های بسته بندی شده را نگهداری می کنید و نه آیتم باندل شده، مفید است"
+
+#: setup/setup_wizard/data/industry_type.txt:4
+msgid "Agriculture"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:4
 msgid "Agriculture"
@@ -8231,6 +8239,10 @@ msgstr "Biot"
 msgid "Biotechnology"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:9
+msgid "Biotechnology"
+msgstr ""
+
 #. Name of a DocType
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 msgid "Bisect Accounting Statements"
@@ -8734,6 +8746,14 @@ msgstr "بوشل (UK)"
 #: setup/setup_wizard/data/uom_data.json
 msgid "Bushel (US Dry Level)"
 msgstr "بوشل (US Dry Level)"
+
+#: setup/setup_wizard/data/designation.txt:6
+msgid "Business Analyst"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:7
+msgid "Business Development Manager"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:6
 msgid "Business Analyst"
@@ -10469,6 +10489,10 @@ msgstr "متن پایانی"
 #: setup/doctype/incoterm/incoterm.json
 msgid "Code"
 msgstr "کد"
+
+#: setup/setup_wizard/data/lead_source.txt:4
+msgid "Cold Calling"
+msgstr ""
 
 #: setup/setup_wizard/data/lead_source.txt:4
 msgid "Cold Calling"
@@ -15978,6 +16002,11 @@ msgstr "تحویل توسط تامین کننده"
 msgid "Delivered Duty Paid"
 msgstr ""
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:12
+msgid "Delivered Duty Paid"
+msgstr ""
+
 #. Name of a report
 #. Label of a Link in the Receivables Workspace
 #: accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.json
@@ -16714,6 +16743,10 @@ msgstr "شرح مطالب"
 #: setup/doctype/employee_internal_work_history/employee_internal_work_history.json
 msgid "Designation"
 msgstr "نقش سازمانی"
+
+#: setup/setup_wizard/data/designation.txt:14
+msgid "Designer"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:14
 msgid "Designer"
@@ -20177,6 +20210,10 @@ msgstr "کتاب های مالی"
 msgid "Finance Manager"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:17
+msgid "Finance Manager"
+msgstr ""
+
 #. Name of a report
 #: accounts/report/financial_ratios/financial_ratios.json
 msgid "Financial Ratios"
@@ -20186,6 +20223,10 @@ msgstr "نسبت های مالی"
 #: accounts/workspace/financial_reports/financial_reports.json
 msgid "Financial Reports"
 msgstr "گزارشهای مالی"
+
+#: setup/setup_wizard/data/industry_type.txt:24
+msgid "Financial Services"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:24
 msgid "Financial Services"
@@ -23504,6 +23545,10 @@ msgstr "تصویر"
 #: subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Image View"
 msgstr "نمای تصویر"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:6
+msgid "Implementation Partner"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:6
 msgid "Implementation Partner"
@@ -43022,6 +43067,10 @@ msgstr "اگر مخاطب انتخابی پس از ذخیره ویرایش شد�
 msgid "Reseller"
 msgstr ""
 
+#: setup/setup_wizard/data/sales_partner_type.txt:7
+msgid "Reseller"
+msgstr ""
+
 #: accounts/doctype/payment_request/payment_request.js:39
 msgid "Resend Payment Email"
 msgstr "ارسال مجدد ایمیل پرداخت"
@@ -48488,6 +48537,10 @@ msgstr ""
 #: setup/setup_wizard/data/industry_type.txt:45
 msgid "Software"
 msgstr "نرم‌افزار"
+
+#: setup/setup_wizard/data/designation.txt:30
+msgid "Software Developer"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:30
 msgid "Software Developer"
@@ -56950,6 +57003,10 @@ msgstr "از طریق پورتال مشتری"
 #: stock/doctype/repost_item_valuation/repost_item_valuation.json
 msgid "Via Landed Cost Voucher"
 msgstr "از طریق کوپن هزینه تمام شده تا درب انبار"
+
+#: setup/setup_wizard/data/designation.txt:31
+msgid "Vice President"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:31
 msgid "Vice President"
