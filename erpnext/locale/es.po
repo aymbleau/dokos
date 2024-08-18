@@ -10498,6 +10498,10 @@ msgstr "Código"
 msgid "Cold Calling"
 msgstr ""
 
+#: setup/setup_wizard/data/lead_source.txt:4
+msgid "Cold Calling"
+msgstr ""
+
 #: public/js/setup_wizard.js:190
 msgid "Collapse All"
 msgstr "Desplegar todo"
@@ -16002,6 +16006,11 @@ msgstr "Entregado por proveedor"
 msgid "Delivered Duty Paid"
 msgstr ""
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:12
+msgid "Delivered Duty Paid"
+msgstr ""
+
 #. Name of a report
 #. Label of a Link in the Receivables Workspace
 #: accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.json
@@ -16738,6 +16747,10 @@ msgstr "Descripción del contenido"
 #: setup/doctype/employee_internal_work_history/employee_internal_work_history.json
 msgid "Designation"
 msgstr "Puesto"
+
+#: setup/setup_wizard/data/designation.txt:14
+msgid "Designer"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:14
 msgid "Designer"
@@ -20201,6 +20214,10 @@ msgstr "Libros de Finanzas"
 msgid "Finance Manager"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:17
+msgid "Finance Manager"
+msgstr ""
+
 #. Name of a report
 #: accounts/report/financial_ratios/financial_ratios.json
 msgid "Financial Ratios"
@@ -23528,6 +23545,10 @@ msgstr "Imagen"
 #: subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Image View"
 msgstr "Vista de Imagen"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:6
+msgid "Implementation Partner"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:6
 msgid "Implementation Partner"
@@ -43041,6 +43062,10 @@ msgstr "Vuelva a seleccionar, si la dirección elegida se edita después de guar
 #: buying/doctype/supplier/supplier.json selling/doctype/customer/customer.json
 msgid "Reselect, if the chosen contact is edited after save"
 msgstr "Vuelva a seleccionar, si el contacto elegido se edita después de guardar"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:7
+msgid "Reseller"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:7
 msgid "Reseller"
