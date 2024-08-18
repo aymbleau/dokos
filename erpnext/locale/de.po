@@ -4120,6 +4120,10 @@ msgstr "Fassen Sie eine Gruppe von Artikeln in einem anderen Artikel zusammen. D
 msgid "Agriculture"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:4
+msgid "Agriculture"
+msgstr ""
+
 #. Name of a role
 #: assets/doctype/location/location.json
 msgid "Agriculture Manager"
@@ -5336,9 +5340,9 @@ msgstr "Ein weiterer Datensatz der Kostenstellen-Zuordnung {0} gilt ab {1}, dahe
 msgid "Another Period Closing Entry {0} has been made after {1}"
 msgstr "Eine weitere Periodenabschlussbuchung {0} wurde nach {1} erstellt"
 
-#: setup/doctype/sales_person/sales_person.py:100
-msgid "Another Sales Person {0} exists with the same Employee id"
-msgstr "Ein weiterer Vertriebsmitarbeiter {0} existiert bereits mit der gleichen Mitarbeiter ID"
+#: assets/doctype/asset/asset.py:1149
+msgid "Asset created after being split from Asset {0}"
+msgstr "Vermögensgegenstand, der nach der Abspaltung von Vermögensgegenstand {0} erstellt wurde"
 
 #: stock/report/fifo_queue_vs_qty_after_transaction_comparison/fifo_queue_vs_qty_after_transaction_comparison.py:37
 msgid "Any one of following filters required: warehouse, Item Code, Item Group"
@@ -7171,9 +7175,18 @@ msgstr "Stücklisten-Vorgang"
 msgid "BOM Operations Time"
 msgstr "Stücklistenbetriebszeit"
 
-#: manufacturing/report/bom_stock_report/bom_stock_report.py:27
-msgid "BOM Qty"
-msgstr "Stücklistenmenge"
+#: setup/setup_wizard/data/designation.txt:6
+msgid "Business Analyst"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:7
+msgid "Business Development Manager"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'Call Log'
+#: telephony/doctype/call_log/call_log.json
+msgid "Busy"
+msgstr "Beschäftigt"
 
 #: stock/report/item_prices/item_prices.py:60
 msgid "BOM Rate"
@@ -7223,10 +7236,9 @@ msgstr ""
 msgid "BOM Update Initiated"
 msgstr "Stücklistenaktualisierung eingeleitet"
 
-#. Name of a DocType
-#: manufacturing/doctype/bom_update_log/bom_update_log.json
-msgid "BOM Update Log"
-msgstr "Stücklistenaktualisierungsprotokoll"
+#: accounts/doctype/pricing_rule/pricing_rule.py:218
+msgid "Buying must be checked, if Applicable For is selected as {0}"
+msgstr "Einkauf muss ausgewählt sein, wenn \"Anwenden auf\" auf {0} gesetzt wurde"
 
 #. Name of a DocType
 #. Label of a Link in the Manufacturing Workspace
@@ -7633,10 +7645,9 @@ msgstr "Art der Bankgarantie"
 msgid "Bank Name"
 msgstr "Name der Bank"
 
-#: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:97
-#: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:142
-msgid "Bank Overdraft Account"
-msgstr "Kontokorrentkredit-Konto"
+#: crm/doctype/opportunity/opportunity.py:275
+msgid "Cannot declare as lost, because Quotation has been made."
+msgstr "Kann nicht als verloren deklariert werden, da bereits ein Angebot erstellt wurde."
 
 #. Name of a report
 #. Label of a Link in the Accounting Workspace
@@ -7687,9 +7698,11 @@ msgstr "Banktransaktion {0} übereinstimmend"
 msgid "Bank Transaction {0} added as Journal Entry"
 msgstr "Banktransaktion {0} als Buchungssatz hinzugefügt"
 
-#: public/js/bank_reconciliation_tool/dialog_manager.js:508
-msgid "Bank Transaction {0} added as Payment Entry"
-msgstr "Banktransaktion {0} als Zahlungseintrag hinzugefügt"
+#: accounts/doctype/payment_entry/payment_entry.js:1477
+#: controllers/accounts_controller.py:2615
+#: public/js/controllers/accounts.js:100
+msgid "Cannot refer row number greater than or equal to current row number for this Charge type"
+msgstr "Für diese Berechnungsart kann keine Zeilennummern zugeschrieben werden, die größer oder gleich der aktuellen Zeilennummer ist"
 
 #: accounts/doctype/bank_transaction/bank_transaction.py:129
 msgid "Bank Transaction {0} is already fully reconciled"
@@ -11981,6 +11994,10 @@ msgstr "Wert des verbrauchten Lagerbestands"
 msgid "Consumer Products"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:15
+msgid "Consumer Products"
+msgstr ""
+
 #: stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py:175
 #: stock/report/stock_ledger_variance/stock_ledger_variance.py:99
 msgid "Consumption Rate"
@@ -15235,6 +15252,10 @@ msgstr ""
 msgid "Dealer"
 msgstr ""
 
+#: setup/setup_wizard/data/sales_partner_type.txt:3
+msgid "Dealer"
+msgstr ""
+
 #: templates/emails/confirm_appointment.html:1
 msgid "Dear"
 msgstr "Hallo"
@@ -16166,6 +16187,11 @@ msgstr "Geliefert von Lieferant"
 msgid "Delivered Duty Paid"
 msgstr ""
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:12
+msgid "Delivered Duty Paid"
+msgstr ""
+
 #. Name of a report
 #. Label of a Link in the Receivables Workspace
 #: accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.json
@@ -16902,6 +16928,10 @@ msgstr "Beschreibung des Inhalts"
 #: setup/doctype/employee_internal_work_history/employee_internal_work_history.json
 msgid "Designation"
 msgstr "Position"
+
+#: setup/setup_wizard/data/designation.txt:14
+msgid "Designer"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:14
 msgid "Designer"
@@ -19076,6 +19106,14 @@ msgstr ""
 msgid "Engineer"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:21
+msgid "Energy"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:15
+msgid "Engineer"
+msgstr ""
+
 #: manufacturing/report/bom_stock_report/bom_stock_report.html:13
 #: manufacturing/report/bom_stock_report/bom_stock_report.html:23
 #: manufacturing/report/bom_stock_report/bom_stock_report.py:31
@@ -20369,6 +20407,10 @@ msgstr "Finanzbücher"
 msgid "Finance Manager"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:17
+msgid "Finance Manager"
+msgstr ""
+
 #. Name of a report
 #: accounts/report/financial_ratios/financial_ratios.json
 msgid "Financial Ratios"
@@ -20980,6 +21022,10 @@ msgstr ""
 
 #: controllers/sales_and_purchase_return.py:1073
 msgid "For the {0}, the quantity is required to make the return entry"
+msgstr ""
+
+#: accounts/doctype/subscription/subscription.js:42
+msgid "Force-Fetch Subscription Updates"
 msgstr ""
 
 #: accounts/doctype/subscription/subscription.js:42
@@ -22750,6 +22796,10 @@ msgstr "Gibt es eine Standard-Nummernkreis für Chargen?"
 msgid "Head of Marketing and Sales"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:19
+msgid "Head of Marketing and Sales"
+msgstr ""
+
 #. Description of a DocType
 #: accounts/doctype/account/account.json
 msgid "Heads (or groups) against which Accounting Entries are made and balances are maintained."
@@ -23697,6 +23747,10 @@ msgstr "Bild"
 #: subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Image View"
 msgstr "Bildansicht"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:6
+msgid "Implementation Partner"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:6
 msgid "Implementation Partner"
@@ -35736,6 +35790,10 @@ msgstr "Ausstehende Verarbeitung"
 msgid "Pension Funds"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:36
+msgid "Pension Funds"
+msgstr ""
+
 #. Option for the 'Evaluation Period' (Select) field in DocType 'Supplier
 #. Scorecard'
 #: buying/doctype/supplier_scorecard/supplier_scorecard.json
@@ -43212,6 +43270,10 @@ msgstr "Wählen Sie erneut, wenn die gewählte Adresse nach dem Speichern bearbe
 #: buying/doctype/supplier/supplier.json selling/doctype/customer/customer.json
 msgid "Reselect, if the chosen contact is edited after save"
 msgstr "Wählen Sie erneut, wenn der ausgewählte Kontakt nach dem Speichern bearbeitet wird"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:7
+msgid "Reseller"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:7
 msgid "Reseller"
