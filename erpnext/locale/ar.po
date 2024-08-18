@@ -10446,6 +10446,10 @@ msgstr "رمز"
 msgid "Cold Calling"
 msgstr ""
 
+#: setup/setup_wizard/data/lead_source.txt:4
+msgid "Cold Calling"
+msgstr ""
+
 #: public/js/setup_wizard.js:190
 msgid "Collapse All"
 msgstr "انهيار جميع"
@@ -15950,6 +15954,11 @@ msgstr "سلمت من قبل المورد"
 msgid "Delivered Duty Paid"
 msgstr ""
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:12
+msgid "Delivered Duty Paid"
+msgstr ""
+
 #. Name of a report
 #. Label of a Link in the Receivables Workspace
 #: accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.json
@@ -16686,6 +16695,10 @@ msgstr ""
 #: setup/doctype/employee_internal_work_history/employee_internal_work_history.json
 msgid "Designation"
 msgstr "تعيين"
+
+#: setup/setup_wizard/data/designation.txt:14
+msgid "Designer"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:14
 msgid "Designer"
@@ -20149,6 +20162,10 @@ msgstr "كتب المالية"
 msgid "Finance Manager"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:17
+msgid "Finance Manager"
+msgstr ""
+
 #. Name of a report
 #: accounts/report/financial_ratios/financial_ratios.json
 msgid "Financial Ratios"
@@ -23476,6 +23493,10 @@ msgstr "صورة"
 #: subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Image View"
 msgstr "عرض الصورة"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:6
+msgid "Implementation Partner"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:6
 msgid "Implementation Partner"
@@ -42989,6 +43010,10 @@ msgstr "إعادة تحديد، إذا تم تحرير عنوان المختار
 #: buying/doctype/supplier/supplier.json selling/doctype/customer/customer.json
 msgid "Reselect, if the chosen contact is edited after save"
 msgstr "إعادة تحديد، إذا تم تحرير جهة الاتصال التي تم اختيارها بعد حفظ"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:7
+msgid "Reseller"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:7
 msgid "Reseller"
