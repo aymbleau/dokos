@@ -3,7 +3,10 @@
 
 frappe.ui.form.on("Item Price", {
 	setup(frm) {
-		frm.set_query("item_code", function() {
+		if (frm.doc.__islocal) {
+			frm.doc.company = "";
+		}
+		frm.set_query("item_code", function () {
 			return {
 				filters: {
 					"has_variants": 0

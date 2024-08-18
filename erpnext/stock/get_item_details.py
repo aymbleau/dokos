@@ -943,7 +943,6 @@ def get_item_price(args, item_code, ignore_party=False):
 	        optional fields transaction_date, customer, supplier
 	:param item_code: str, Item Doctype field item_code
 	"""
-
 	ip = frappe.qb.DocType("Item Price")
 	query = (
 		frappe.qb.from_(ip)
@@ -953,13 +952,50 @@ def get_item_price(args, item_code, ignore_party=False):
 			(ip.item_code == item_code)
 			& (ip.price_list == args.get("price_list"))
 			& (IfNull(ip.uom, "").isin(["", args.get("uom")]))
-			& (IfNull(ip.batch_no, "").isin(["", args.get("batch_no")]))
 		)
 		.orderby(ip.valid_from, order=frappe.qb.desc)
 		.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
 		.orderby(ip.uom, order=frappe.qb.desc)
 		.limit(1)
 	)
+
+	# @dokos
+	if args.get("uom"):
+		from pypika import Case
+
+		# Prefer UOM specific price, if not found then generic price.
+		query = query.where(IfNull(ip.uom, "").isin(["", args.get("uom"), args.get("stock_uom")]))
+		query = query.orderby(
+			Case().when(ip.uom == args.get("uom"), 1).when(ip.uom == args.get("stock_uom"), 2).else_(3),
+			order=frappe.qb.asc,
+		)
+	else:
+		# Prices without UOM only.
+		query = query.where(IfNull(ip.uom, "") == "")
+
+	if args.get("batch_no"):
+		# Prefer Batch specific price, if not found then generic price.
+		query = query.where(IfNull(ip.batch_no, "").isin(["", args.get("batch_no")]))
+		query = query.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
+	else:
+		# Prices without Batch No only.
+		query = query.where(IfNull(ip.batch_no, "") == "")
+
+	if args.get("company"):
+		# Prefer Company specific price, if not found then shared price.
+		query = query.where(IfNull(ip.company, "").isin(["", args.get("company")]))
+		query = query.orderby(IfNull(ip.company, ""), order=frappe.qb.desc)
+	else:
+		# Prices without Company only.
+		query = query.where(IfNull(ip.company, "") == "")
+
+	if args.get("qty"):
+		# Prefer where qty is multiple of packing list, if not found then generic price.
+		query = query.where((IfNull(ip.packing_unit, 0) == 0) | (args.get("qty") % ip.packing_unit == 0))
+		query = query.orderby(IfNull(ip.packing_unit, 0), order=frappe.qb.desc)
+	else:
+		# Prices without Packing Unit only.
+		query = query.where(IfNull(ip.packing_unit, 0) == 0)
 
 	if not ignore_party:
 		if args.get("customer"):
@@ -992,6 +1028,7 @@ def get_price_list_rate_for(args, item_code, with_additional_costs=False):
 		"price_list": args.get("price_list"),
 		"customer": args.get("customer"),
 		"supplier": args.get("supplier"),
+		"company": args.get("company"),  # @dokos
 		"uom": args.get("uom"),
 		"transaction_date": args.get("transaction_date"),
 		"batch_no": args.get("batch_no"),
