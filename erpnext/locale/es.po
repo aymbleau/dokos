@@ -9672,6 +9672,16 @@ msgstr ""
 msgid "Carriage and Insurance Paid to"
 msgstr ""
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:6
+msgid "Carriage Paid To"
+msgstr ""
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:7
+msgid "Carriage and Insurance Paid to"
+msgstr ""
+
 #. Label of the carrier (Data) field in DocType 'Shipment'
 #: stock/doctype/shipment/shipment.json
 msgid "Carrier"
@@ -22603,6 +22613,10 @@ msgstr ""
 #: accounts/doctype/account/account.json
 msgid "Heads (or groups) against which Accounting Entries are made and balances are maintained."
 msgstr "Encabezados (o grupos) contra los cuales se realizan los Asientos Contables y se mantienen los saldos."
+
+#: setup/setup_wizard/data/industry_type.txt:27
+msgid "Health Care"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:27
 msgid "Health Care"
@@ -57370,6 +57384,10 @@ msgstr "Salarios por hora"
 #: accounts/doctype/pos_invoice/pos_invoice.js:270
 msgid "Waiting for payment..."
 msgstr "Esperando Pago..."
+
+#: setup/setup_wizard/data/lead_source.txt:10
+msgid "Walk In"
+msgstr "Entrar"
 
 #: setup/setup_wizard/data/lead_source.txt:10
 msgid "Walk In"
