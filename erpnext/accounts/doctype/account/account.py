@@ -152,7 +152,9 @@ class Account(NestedSet):
 				).format(
 					frappe.bold(_("Account Type")),
 					doc_before_save.account_type,
-					_("Accounts Receivables") if doc_before_save.account_type == "Receivables" else _("Accounts Payable"),
+					_("Accounts Receivable")
+					if doc_before_save.account_type == "Receivable"
+					else _("Accounts Payable"),
 				)
 				frappe.msgprint(msg)
 				self.add_comment("Comment", msg)
