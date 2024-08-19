@@ -425,6 +425,10 @@ doc_events = {
 			"erpnext.venue.doctype.booking_credit_usage.booking_credit_usage.cancel_booking_credit_usage",
 		],
 	},
+	"Google Calendar": {
+		"on_update": "erpnext.venue.doctype.item_booking.item_booking.register_google_calendar_item",
+		"on_trash": "erpnext.venue.doctype.item_booking.item_booking.register_google_calendar_item",
+	},
 	"Supplier": {"validate": "erpnext.regional.france.extensions.supplier.validate"},
 	"Customer": {"validate": "erpnext.regional.france.extensions.customer.validate"},
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
