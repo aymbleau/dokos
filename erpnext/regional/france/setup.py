@@ -27,6 +27,7 @@ def make_custom_fields(update=True):
 			insert_after="item_tax_template",
 			print_hide=1,
 			read_only=1,
+			translatable=0,
 		),
 		dict(
 			fieldname="tax_amount",
@@ -36,6 +37,7 @@ def make_custom_fields(update=True):
 			print_hide=1,
 			read_only=1,
 			options="Company:company:default_currency",
+			translatable=0,
 		),
 		dict(
 			fieldname="total_amount",
@@ -45,6 +47,7 @@ def make_custom_fields(update=True):
 			print_hide=1,
 			read_only=1,
 			options="Company:company:default_currency",
+			translatable=0,
 		),
 	]
 
