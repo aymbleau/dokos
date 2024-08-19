@@ -289,7 +289,7 @@
   {
    "fieldname": "column_break_32",
    "fieldtype": "Column Break",
-   "label": "  "
+   "label": ""
   },
   {
    "default": "0",

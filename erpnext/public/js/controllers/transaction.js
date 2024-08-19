@@ -1021,11 +1021,11 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		) {
 			const to_clear = [];
 			if (this.frm.doc.payment_terms_template) {
-				to_clear.push("Payment Terms Template");
+				to_clear.push(__("Payment Terms Template"));
 			}
 
 			if (this.frm.doc.payment_schedule?.length) {
-				to_clear.push("Payment Schedule Table");
+				to_clear.push(__("Payment Schedule Table"));
 			}
 
 			frappe.confirm(

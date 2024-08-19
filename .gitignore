@@ -2,6 +2,7 @@
 *.py~
 .DS_Store
 conf.py
+main.pot
 latest_updates.json
 .wnf-lang-status
 *.egg-info
@@ -17,3 +18,7 @@ __pycache__
 node_modules/
 erpnext/public/node_modules
 .backportrc.json
+
+# Translations
+*.mo
+*.pot

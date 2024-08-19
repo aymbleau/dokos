@@ -149,7 +149,7 @@ class Task(NestedSet):
 
 	def validate_progress(self):
 		if flt(self.progress or 0) > 100:
-			frappe.throw(_("Progress % for a task cannot be more than 100."))
+			frappe.throw(_("Progress percentage for a task cannot be more than 100."))
 
 		if self.status == "Completed":
 			self.progress = 100
