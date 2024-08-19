@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
 "POT-Creation-Date: 2024-08-13 19:46+0009\n"
-"PO-Revision-Date: 2024-08-19 10:43+0200\n"
+"PO-Revision-Date: 2024-08-19 14:53+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
 "Language: fr\n"
@@ -22653,7 +22653,7 @@ msgstr "A partir du (Date et Heure)"
 #. Label of the from_delivery_date (Date) field in DocType 'Production Plan'
 #: manufacturing/doctype/production_plan/production_plan.json
 msgid "From Delivery Date"
-msgstr ""
+msgstr "De la date de livraison"
 
 #: selling/doctype/installation_note/installation_note.js:59
 msgid "From Delivery Note"
@@ -22663,7 +22663,7 @@ msgstr "Du Bon de livraison"
 #. Detail'
 #: bulk_transaction/doctype/bulk_transaction_log_detail/bulk_transaction_log_detail.json
 msgid "From Doctype"
-msgstr ""
+msgstr "Depuis le type de document"
 
 #: selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.js:78
 msgid "From Due Date"
@@ -22672,7 +22672,7 @@ msgstr "Depuis la date d'échéance"
 #. Label of the from_employee (Link) field in DocType 'Asset Movement Item'
 #: assets/doctype/asset_movement_item/asset_movement_item.json
 msgid "From Employee"
-msgstr ""
+msgstr "De l'employé"
 
 #: accounts/report/budget_variance_report/budget_variance_report.js:43
 msgid "From Fiscal Year"
@@ -22681,7 +22681,7 @@ msgstr "À partir de l'année fiscale"
 #. Label of the from_folio_no (Data) field in DocType 'Share Transfer'
 #: accounts/doctype/share_transfer/share_transfer.json
 msgid "From Folio No"
-msgstr ""
+msgstr "Du n° de folio"
 
 #. Label of the from_invoice_date (Date) field in DocType 'Payment
 #. Reconciliation'
@@ -22689,29 +22689,29 @@ msgstr ""
 #: accounts/doctype/payment_reconciliation/payment_reconciliation.json
 #: accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json
 msgid "From Invoice Date"
-msgstr ""
+msgstr "De la date de facturation"
 
 #. Label of the lead_name (Link) field in DocType 'Customer'
 #: selling/doctype/customer/customer.json
 msgid "From Lead"
-msgstr ""
+msgstr "Créé depuis la piste"
 
 #. Label of the from_no (Int) field in DocType 'Share Balance'
 #. Label of the from_no (Int) field in DocType 'Share Transfer'
 #: accounts/doctype/share_balance/share_balance.json
 #: accounts/doctype/share_transfer/share_transfer.json
 msgid "From No"
-msgstr ""
+msgstr "Du n°"
 
 #. Label of the opportunity_name (Link) field in DocType 'Customer'
 #: selling/doctype/customer/customer.json
 msgid "From Opportunity"
-msgstr ""
+msgstr "Créé depuis l'opportunité"
 
 #. Label of the from_case_no (Int) field in DocType 'Packing Slip'
 #: stock/doctype/packing_slip/packing_slip.json
 msgid "From Package No."
-msgstr ""
+msgstr "Depuis le n° de colis"
 
 #. Label of the from_payment_date (Date) field in DocType 'Payment
 #. Reconciliation'
@@ -22719,7 +22719,7 @@ msgstr ""
 #: accounts/doctype/payment_reconciliation/payment_reconciliation.json
 #: accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json
 msgid "From Payment Date"
-msgstr ""
+msgstr "De la date de paiement"
 
 #: manufacturing/report/job_card_summary/job_card_summary.js:36
 #: manufacturing/report/work_order_summary/work_order_summary.js:22
@@ -22731,7 +22731,7 @@ msgstr "Date de début de comptabilisation initiale"
 #: stock/doctype/item_attribute/item_attribute.json
 #: stock/doctype/item_variant_attribute/item_variant_attribute.json
 msgid "From Range"
-msgstr ""
+msgstr "De la tranche"
 
 #: stock/doctype/item_attribute/item_attribute.py:67
 msgid "From Range has to be less than To Range"
@@ -22740,14 +22740,14 @@ msgstr "La Plage Initiale doit être inférieure à la Plage Finale"
 #. Label of the from_shareholder (Link) field in DocType 'Share Transfer'
 #: accounts/doctype/share_transfer/share_transfer.json
 msgid "From Shareholder"
-msgstr ""
+msgstr "De l'actionnaire"
 
 #. Label of the from_template (Link) field in DocType 'Journal Entry'
 #. Label of the project_template (Link) field in DocType 'Project'
 #: accounts/doctype/journal_entry/journal_entry.json
 #: projects/doctype/project/project.json
 msgid "From Template"
-msgstr ""
+msgstr "Depuis le modèle"
 
 #. Label of the from_time (Datetime) field in DocType 'Sales Invoice Timesheet'
 #. Label of the from_time (Time) field in DocType 'Communication Medium
@@ -22778,18 +22778,18 @@ msgstr "Horaire de début"
 #. Label of the from_time (Time) field in DocType 'Appointment Booking Slots'
 #: crm/doctype/appointment_booking_slots/appointment_booking_slots.json
 msgid "From Time "
-msgstr ""
+msgstr "Heure de début"
 
 #. Label of the from_value (Float) field in DocType 'Shipping Rule Condition'
 #: accounts/doctype/shipping_rule_condition/shipping_rule_condition.json
 msgid "From Value"
-msgstr ""
+msgstr "De la valeur"
 
 #. Label of the from_voucher_detail_no (Data) field in DocType 'Stock
 #. Reservation Entry'
 #: stock/doctype/stock_reservation_entry/stock_reservation_entry.json
 msgid "From Voucher Detail No"
-msgstr ""
+msgstr "Depuis le n° de ligne du document"
 
 #. Label of the from_voucher_no (Dynamic Link) field in DocType 'Stock
 #. Reservation Entry'
@@ -22819,7 +22819,7 @@ msgstr "Du type de document"
 #: stock/doctype/packed_item/packed_item.json
 #: stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "From Warehouse"
-msgstr ""
+msgstr "Entrepôt source"
 
 #: buying/report/purchase_order_analysis/purchase_order_analysis.py:34
 #: buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py:32
@@ -22846,7 +22846,7 @@ msgstr "La date de début doit être dans l'exercice fiscal {0}"
 #. Label of the payment_order (Link) field in DocType 'Sepa Direct Debit'
 #: accounts/doctype/sepa_direct_debit/sepa_direct_debit.json
 msgid "From payment order"
-msgstr ""
+msgstr "Créé depuis l'ordre de paiement"
 
 #: accounts/doctype/shipping_rule/shipping_rule.py:70
 msgid "From value must be less than to value in row {0}"
@@ -22855,17 +22855,17 @@ msgstr "De la Valeur doit être inférieure à la valeur de la ligne {0}"
 #. Label of the freeze_account (Select) field in DocType 'Account'
 #: accounts/doctype/account/account.json
 msgid "Frozen"
-msgstr ""
+msgstr "Gelé"
 
 #. Label of the fuel_type (Select) field in DocType 'Vehicle'
 #: setup/doctype/vehicle/vehicle.json
 msgid "Fuel Type"
-msgstr ""
+msgstr "Type de carburant"
 
 #. Label of the uom (Link) field in DocType 'Vehicle'
 #: setup/doctype/vehicle/vehicle.json
 msgid "Fuel UOM"
-msgstr ""
+msgstr "Unité de mesure du carburant"
 
 #. Option for the 'Fulfilment Status' (Select) field in DocType 'Contract'
 #. Label of the fulfilled (Check) field in DocType 'Contract Fulfilment
@@ -22876,7 +22876,7 @@ msgstr ""
 #: crm/doctype/contract_fulfilment_checklist/contract_fulfilment_checklist.json
 #: support/doctype/issue/issue.json
 msgid "Fulfilled"
-msgstr ""
+msgstr "Réalisé"
 
 #: selling/doctype/sales_order/sales_order_dashboard.py:21
 msgid "Fulfillment"
@@ -22890,27 +22890,27 @@ msgstr "Livreur"
 #. Label of the fulfilment_deadline (Date) field in DocType 'Contract'
 #: crm/doctype/contract/contract.json
 msgid "Fulfilment Deadline"
-msgstr ""
+msgstr "Date limite de réalisation"
 
 #. Label of the sb_fulfilment (Section Break) field in DocType 'Contract'
 #: crm/doctype/contract/contract.json
 msgid "Fulfilment Details"
-msgstr ""
+msgstr "Détails de réalisation"
 
 #. Label of the fulfilment_status (Select) field in DocType 'Contract'
 #: crm/doctype/contract/contract.json
 msgid "Fulfilment Status"
-msgstr ""
+msgstr "Statut de réalisation"
 
 #. Label of the fulfilment_terms (Table) field in DocType 'Contract'
 #: crm/doctype/contract/contract.json
 msgid "Fulfilment Terms"
-msgstr ""
+msgstr "Termes de réalisation"
 
 #. Label of the fulfilment_terms (Table) field in DocType 'Contract Template'
 #: crm/doctype/contract_template/contract_template.json
 msgid "Fulfilment Terms and Conditions"
-msgstr ""
+msgstr "Termes et conditions de réalisation"
 
 #. Label of the full_name (Data) field in DocType 'Maintenance Team Member'
 #. Label of the lead_name (Data) field in DocType 'Lead'
@@ -22925,7 +22925,7 @@ msgstr ""
 #: setup/doctype/driver/driver.json setup/doctype/employee/employee.json
 #: stock/doctype/manufacturer/manufacturer.json
 msgid "Full Name"
-msgstr ""
+msgstr "Nom complet"
 
 #. Option for the 'Reference Type' (Select) field in DocType 'Journal Entry
 #. Account'
@@ -22936,7 +22936,7 @@ msgstr ""
 #. Option for the 'Billing Status' (Select) field in DocType 'Sales Order'
 #: selling/doctype/sales_order/sales_order.json
 msgid "Fully Billed"
-msgstr ""
+msgstr "Entièrement facturé"
 
 #. Option for the 'Completion Status' (Select) field in DocType 'Maintenance
 #. Schedule Detail'
@@ -22944,12 +22944,12 @@ msgstr ""
 #: maintenance/doctype/maintenance_schedule_detail/maintenance_schedule_detail.json
 #: maintenance/doctype/maintenance_visit/maintenance_visit.json
 msgid "Fully Completed"
-msgstr ""
+msgstr "Entièrement complété"
 
 #. Option for the 'Delivery Status' (Select) field in DocType 'Sales Order'
 #: selling/doctype/sales_order/sales_order.json
 msgid "Fully Delivered"
-msgstr ""
+msgstr "Entièrement livré"
 
 #. Option for the 'Status' (Select) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json assets/doctype/asset/asset_list.js:5
@@ -22962,7 +22962,7 @@ msgstr "Complètement déprécié"
 #: buying/doctype/purchase_order/purchase_order.json
 #: selling/doctype/sales_order/sales_order.json
 msgid "Fully Paid"
-msgstr ""
+msgstr "Entièrement payé"
 
 #: venue/doctype/event_slot/event_slot_list.js:6
 msgid "Fully booked"
@@ -23023,12 +23023,12 @@ msgstr "Solde du GL"
 #. Label of the gl_entries (Table) field in DocType 'FEC Import Document'
 #: regional/doctype/fec_import_document/fec_import_document.json
 msgid "GL Entries"
-msgstr ""
+msgstr "Ecritures GL"
 
 #. Label of the gl_entries_date (Date) field in DocType 'FEC Import Document'
 #: regional/doctype/fec_import_document/fec_import_document.json
 msgid "GL Entries Date"
-msgstr ""
+msgstr "Date des écritures GL"
 
 #. Name of a DocType
 #. Label of the gl_entry (Link) field in DocType 'France Tax Declaration
@@ -23043,35 +23043,35 @@ msgstr "Écriture GL"
 #. Voucher'
 #: accounts/doctype/period_closing_voucher/period_closing_voucher.json
 msgid "GL Entry Processing Status"
-msgstr ""
+msgstr "Statut du traitement de l'écriture GL"
 
 #. Label of the gl_entry_reference (Data) field in DocType 'FEC Import
 #. Document'
 #: regional/doctype/fec_import_document/fec_import_document.json
 msgid "GL Entry Reference"
-msgstr ""
+msgstr "Référence de l'écriture GL"
 
 #. Label of the gl_reposting_index (Int) field in DocType 'Repost Item
 #. Valuation'
 #: stock/doctype/repost_item_valuation/repost_item_valuation.json
 msgid "GL reposting index"
-msgstr ""
+msgstr "Index de recomptabilisation de l'écriture GL"
 
 #. Option for the 'Barcode Type' (Select) field in DocType 'Item Barcode'
 #: stock/doctype/item_barcode/item_barcode.json
 msgid "GS1"
-msgstr ""
+msgstr "GS1"
 
 #. Option for the 'Barcode Type' (Select) field in DocType 'Item Barcode'
 #: stock/doctype/item_barcode/item_barcode.json
 msgid "GTIN"
-msgstr ""
+msgstr "GTIN"
 
 #. Label of the gain_loss (Currency) field in DocType 'Exchange Rate
 #. Revaluation Account'
 #: accounts/doctype/exchange_rate_revaluation_account/exchange_rate_revaluation_account.json
 msgid "Gain/Loss"
-msgstr ""
+msgstr "Gain/Perte"
 
 #. Label of the disposal_account (Link) field in DocType 'Company'
 #: setup/doctype/company/company.js:541 setup/doctype/company/company.json
@@ -23083,19 +23083,19 @@ msgstr "Compte de Cessions des Immobilisations"
 #. 'Exchange Rate Revaluation'
 #: accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json
 msgid "Gain/Loss accumulated in foreign currency account. Accounts with '0' balance in either Base or Account currency"
-msgstr ""
+msgstr "Gain/Perte accumulés dans le compte en devise étrangère. Sera comptabilisé avec un solde à '0' dans la devise de base ou du compte."
 
 #. Label of the gain_loss_booked (Currency) field in DocType 'Exchange Rate
 #. Revaluation'
 #: accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json
 msgid "Gain/Loss already booked"
-msgstr ""
+msgstr "Gain/Perte déjà enregistrés"
 
 #. Label of the gain_loss_unbooked (Currency) field in DocType 'Exchange Rate
 #. Revaluation'
 #: accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json
 msgid "Gain/Loss from Revaluation"
-msgstr ""
+msgstr "Gain/Perte suite à la réévaluation"
 
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:75
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:98
@@ -23106,17 +23106,17 @@ msgstr "Gain/Perte sur Cessions des Immobilisations"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Gallon (UK)"
-msgstr ""
+msgstr "Gallon (UK)"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Gallon Dry (US)"
-msgstr ""
+msgstr "Gallon Sec (US)"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Gallon Liquid (US)"
-msgstr ""
+msgstr "Gallon Liquide (US)"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
@@ -23139,7 +23139,7 @@ msgstr "Gauss"
 #: crm/doctype/lead/lead.json selling/doctype/customer/customer.json
 #: setup/doctype/employee/employee.json
 msgid "Gender"
-msgstr ""
+msgstr "Genre"
 
 #. Label of the general_ledger_remarks_length (Int) field in DocType 'Accounts
 #. Settings'
@@ -23164,7 +23164,7 @@ msgstr "Grand livre"
 #. Label of the general_settings (Tab Break) field in DocType 'Item'
 #: setup/doctype/item_group/item_group.json stock/doctype/item/item.json
 msgid "General Settings"
-msgstr ""
+msgstr "Paramètres généraux"
 
 #. Name of a report
 #: accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.json
@@ -23175,7 +23175,7 @@ msgstr "Comparaison du grand livre et du livre de paiement"
 #. 'Ledger Health'
 #: accounts/doctype/ledger_health/ledger_health.json
 msgid "General and Payment Ledger mismatch"
-msgstr ""
+msgstr "Ecart entre le grand livre et le livre des paiements"
 
 #: stock/doctype/closing_stock_balance/closing_stock_balance.js:12
 msgid "Generate Closing Stock Balance"
@@ -23193,23 +23193,23 @@ msgstr "Générer les paiement Sepa"
 #. Schedule'
 #: maintenance/doctype/maintenance_schedule/maintenance_schedule.json
 msgid "Generate Schedule"
-msgstr ""
+msgstr "Générer un calendrier"
 
 #. Label of the generate_xml_file (Button) field in DocType 'Sepa Direct Debit'
 #: accounts/doctype/sepa_direct_debit/sepa_direct_debit.json
 msgid "Generate XML File"
-msgstr ""
+msgstr "Générer un fichier XML"
 
 #. Description of the 'Whole' (Check) field in DocType 'Item Booking Calendars'
 #: venue/doctype/item_booking_calendars/item_booking_calendars.json
 msgid "Generate one booking slot covering the entire duration of this time slot, instead of filling it with booking slots of a duration determined by UOM conversion factors."
-msgstr ""
+msgstr "Générer un créneau de réservation couvrant la durée complète de ce créneau horaire, au lieu de le remplir avec des créneaux de réservation d'une durée déterminée par les facteurs de conversion d'unité de mesure."
 
 #. Label of the order_generation_days_before_period (Int) field in DocType
 #. 'Subscription'
 #: accounts/doctype/subscription/subscription.json
 msgid "Generate order x days before posting date"
-msgstr ""
+msgstr "Générer la commande x jours avant la date de comptabilisation"
 
 #. Description of a DocType
 #: stock/doctype/packing_slip/packing_slip.json
@@ -23222,7 +23222,7 @@ msgstr "Générer les bordereaux des colis à livrer. Utilisé pour indiquer le 
 #: accounts/doctype/subscription/subscription.json
 #: selling/doctype/recurrence_period/recurrence_period.json
 msgid "Generate the invoice at beginning of period"
-msgstr ""
+msgstr "Générer la facture au début de la période"
 
 #. Label of the generate_invoice_before_payment (Check) field in DocType
 #. 'Subscription'
@@ -23230,18 +23230,18 @@ msgstr ""
 #: accounts/doctype/subscription/subscription.json
 #: selling/doctype/recurrence_period/recurrence_period.json
 msgid "Generate the invoice before receiving the payment"
-msgstr ""
+msgstr "Générer la facture avant de recevoir le paiement"
 
 #. Label of the order_generation_days_before_period (Int) field in DocType
 #. 'Recurrence Period'
 #: selling/doctype/recurrence_period/recurrence_period.json
 msgid "Generate the order x days before the posting date"
-msgstr ""
+msgstr "Générer la commande x jours avant la date de comptabilisation"
 
 #. Label of the generated (Check) field in DocType 'Bisect Nodes'
 #: accounts/doctype/bisect_nodes/bisect_nodes.json
 msgid "Generated"
-msgstr ""
+msgstr "Généré"
 
 #: accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.js:30
 msgid "Generating Preview"
@@ -23250,25 +23250,25 @@ msgstr "Génération de l'aperçu"
 #. Label of the get_advances (Button) field in DocType 'Purchase Invoice'
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
 msgid "Get Advances Paid"
-msgstr ""
+msgstr "Obtenir les acomptes/avances payés"
 
 #. Label of the get_advances (Button) field in DocType 'POS Invoice'
 #. Label of the get_advances (Button) field in DocType 'Sales Invoice'
 #: accounts/doctype/pos_invoice/pos_invoice.json
 #: accounts/doctype/sales_invoice/sales_invoice.json
 msgid "Get Advances Received"
-msgstr ""
+msgstr "Obtenir les acomptes/avances reçus"
 
 #. Label of the get_allocations (Button) field in DocType 'Unreconcile Payment'
 #: accounts/doctype/unreconcile_payment/unreconcile_payment.json
 msgid "Get Allocations"
-msgstr ""
+msgstr "Obtenir les allocations"
 
 #. Label of the get_collected_vat (Button) field in DocType 'France Tax
 #. Declaration Preparation'
 #: regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 msgid "Get Collected VAT"
-msgstr ""
+msgstr "Obtenir la TVA collectée"
 
 #. Label of the get_current_stock (Button) field in DocType 'Purchase Receipt'
 #. Label of the get_current_stock (Button) field in DocType 'Subcontracting
@@ -23286,13 +23286,13 @@ msgstr "Obtenir les détails du groupe de clients"
 #. Declaration Preparation'
 #: regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 msgid "Get Deductible VAT"
-msgstr ""
+msgstr "Obtenir la TVA déductible"
 
 #. Label of the get_entries (Button) field in DocType 'Exchange Rate
 #. Revaluation'
 #: accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json
 msgid "Get Entries"
-msgstr ""
+msgstr "Obtenir des écritures"
 
 #: setup/utils.py:112
 #, fuzzy
@@ -23302,7 +23302,7 @@ msgstr "Obtenir le taux de change"
 #. Label of the get_items (Button) field in DocType 'Production Plan'
 #: manufacturing/doctype/production_plan/production_plan.json
 msgid "Get Finished Goods for Manufacture"
-msgstr ""
+msgstr "Obtenir les produits finis pour la production"
 
 #: accounts/doctype/invoice_discounting/invoice_discounting.js:57
 #: accounts/doctype/invoice_discounting/invoice_discounting.js:160
@@ -23316,7 +23316,7 @@ msgstr "Obtenir les factures sur la base des filtres suivants"
 #. Label of the get_item_locations (Button) field in DocType 'Pick List'
 #: stock/doctype/pick_list/pick_list.json
 msgid "Get Item Locations"
-msgstr ""
+msgstr "Obtenir les localisations des articles"
 
 #. Label of the get_items (Button) field in DocType 'Stock Entry'
 #: buying/doctype/request_for_quotation/request_for_quotation.js:382
@@ -23344,7 +23344,7 @@ msgstr "Obtenir les articles depuis"
 #. 'Landed Cost Voucher'
 #: stock/doctype/landed_cost_voucher/landed_cost_voucher.json
 msgid "Get Items From Purchase Receipts"
-msgstr ""
+msgstr "Obtenir des lignes de reçus d'achat"
 
 #: stock/doctype/material_request/material_request.js:294
 #: stock/doctype/stock_entry/stock_entry.js:669
@@ -23360,7 +23360,7 @@ msgstr "Obtenir les demandes de matériel pour ce fournisseur"
 #. 'Purchase Order'
 #: buying/doctype/purchase_order/purchase_order.json
 msgid "Get Items from Open Material Requests"
-msgstr ""
+msgstr "Obtenir des lignes de demandes de matériel ouvertes"
 
 #: public/js/controllers/buying.js:498
 msgid "Get Items from Product Bundle"
@@ -23369,13 +23369,13 @@ msgstr "Obtenir les Articles du Produit Groupé"
 #. Label of the get_latest_query (Data) field in DocType 'Support Settings'
 #: support/doctype/support_settings/support_settings.json
 msgid "Get Latest Query"
-msgstr ""
+msgstr "Obtenir la dernière requête"
 
 #. Label of the get_material_request (Button) field in DocType 'Production
 #. Plan'
 #: manufacturing/doctype/production_plan/production_plan.json
 msgid "Get Material Request"
-msgstr ""
+msgstr "Obtenir les demandes de matériel"
 
 #. Label of the get_outstanding_invoices (Button) field in DocType 'Journal
 #. Entry'
@@ -23415,33 +23415,33 @@ msgstr "Obtenir les paiements depuis"
 #. 'Manufacturing Settings'
 #: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 msgid "Get Raw Materials Cost from Consumption Entry"
-msgstr ""
+msgstr "Obtenir les coûts des matières premières liés aux écritures de consommation"
 
 #. Label of the get_items_for_mr (Button) field in DocType 'Production Plan'
 #: manufacturing/doctype/production_plan/production_plan.json
 msgid "Get Raw Materials for Purchase"
-msgstr ""
+msgstr "Obtenir les matières premières pour les achats"
 
 #. Label of the transfer_materials (Button) field in DocType 'Production Plan'
 #: manufacturing/doctype/production_plan/production_plan.json
 msgid "Get Raw Materials for Transfer"
-msgstr ""
+msgstr "Obtenir les matières premières à transférer"
 
 #. Label of the get_sales_orders (Button) field in DocType 'Production Plan'
 #: manufacturing/doctype/production_plan/production_plan.json
 msgid "Get Sales Orders"
-msgstr ""
+msgstr "Obtenir les commandes clients"
 
 #. Label of the get_scrap_items (Button) field in DocType 'Subcontracting
 #. Receipt'
 #: subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Get Scrap Items"
-msgstr ""
+msgstr "Obtenir les articles au rebut"
 
 #. Label of the get_started_sections (Code) field in DocType 'Support Settings'
 #: support/doctype/support_settings/support_settings.json
 msgid "Get Started Sections"
-msgstr ""
+msgstr "Section démarrage"
 
 #: manufacturing/doctype/production_plan/production_plan.js:439
 msgid "Get Stock"
@@ -23451,7 +23451,7 @@ msgstr "Obtenir le stock"
 #. Plan'
 #: manufacturing/doctype/production_plan/production_plan.json
 msgid "Get Sub Assembly Items"
-msgstr ""
+msgstr "Obtenir les articles de sous-assemblage"
 
 #: buying/doctype/supplier/supplier.js:123
 msgid "Get Supplier Group Details"
@@ -23496,7 +23496,7 @@ msgstr "Obtenir un extrait RCS"
 #. Label of the get_documents (Button) field in DocType 'Adjustment Entry'
 #: accounts/doctype/adjustment_entry/adjustment_entry.json
 msgid "Get documents"
-msgstr ""
+msgstr "Obtenir les documents"
 
 #: accounts/doctype/purchase_invoice/purchase_invoice.js:153
 #: accounts/doctype/sales_invoice/sales_invoice.js:305
@@ -23545,7 +23545,7 @@ msgstr "Démarrer avec les actifs"
 #. Option for the 'Coupon Type' (Select) field in DocType 'Coupon Code'
 #: accounts/doctype/coupon_code/coupon_code.json
 msgid "Gift Card"
-msgstr ""
+msgstr "Carte cadeau"
 
 #. Description of the 'Recurse Every (As Per Transaction UOM)' (Float) field in
 #. DocType 'Pricing Rule'
@@ -23553,7 +23553,7 @@ msgstr ""
 #: accounts/doctype/pricing_rule/pricing_rule.json
 #: accounts/doctype/promotional_scheme_product_discount/promotional_scheme_product_discount.json
 msgid "Give free item for every N quantity"
-msgstr ""
+msgstr "Donner un article gratuit pour chaque multiple de quantité"
 
 #. Name of a DocType
 #. Label of a shortcut in the Settings Workspace
@@ -23577,7 +23577,7 @@ msgstr "Relevé de rapprochement bancaire"
 #. Label of a Link in the Integrations Workspace
 #: erpnext_integrations/workspace/dokos_integrations/dokos_integrations.json
 msgid "GoCardless Settings"
-msgstr ""
+msgstr "Paramètres GoCardless"
 
 #. Label of the goal (Link) field in DocType 'Quality Action'
 #. Label of the goal (Data) field in DocType 'Quality Goal'
@@ -23586,7 +23586,7 @@ msgstr ""
 #: quality_management/doctype/quality_goal/quality_goal.json
 #: quality_management/doctype/quality_review/quality_review.json
 msgid "Goal"
-msgstr ""
+msgstr "Objectif"
 
 #. Label of a Card Break in the Quality Workspace
 #: quality_management/workspace/quality/quality.json
@@ -23596,12 +23596,12 @@ msgstr "Objectifs et procédures"
 #. Group in Quality Procedure's connections
 #: quality_management/doctype/quality_procedure/quality_procedure.json
 msgid "Goals"
-msgstr ""
+msgstr "Objectifs"
 
 #. Option for the 'Shipment Type' (Select) field in DocType 'Shipment'
 #: stock/doctype/shipment/shipment.json
 msgid "Goods"
-msgstr ""
+msgstr "Biens"
 
 #: setup/doctype/company/company.py:281
 #: stock/doctype/stock_entry/stock_entry_list.js:21
@@ -23621,7 +23621,7 @@ msgstr "Biens déjà reçus pour l'écriture sortante {0}"
 #. Label of the google_calendar_tab (Tab Break) field in DocType 'Item Booking'
 #: stock/doctype/item/item.json venue/doctype/item_booking/item_booking.json
 msgid "Google Calendar"
-msgstr ""
+msgstr "Google Agenda"
 
 #: venue/doctype/item_booking/item_booking.py:1832
 msgid "Google Calendar - Could not delete Event {0} from Google Calendar, error code {1}."
@@ -23639,12 +23639,12 @@ msgstr "Google Agenda - L'évenement {0} n'a pas pu être mis à jour dans le Go
 #. Booking'
 #: venue/doctype/item_booking/item_booking.json
 msgid "Google Calendar Event ID"
-msgstr ""
+msgstr "ID d'événement Google Agenda"
 
 #. Label of the google_calendar_id (Data) field in DocType 'Item Booking'
 #: venue/doctype/item_booking/item_booking.json
 msgid "Google Calendar ID"
-msgstr ""
+msgstr "ID Google Agenda"
 
 #: setup/setup_wizard/operations/install_fixtures.py:137
 msgid "Government"
@@ -23653,7 +23653,7 @@ msgstr "Gouvernement"
 #. Option for the 'Level' (Select) field in DocType 'Employee Education'
 #: setup/doctype/employee_education/employee_education.json
 msgid "Graduate"
-msgstr ""
+msgstr "Diplômé"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
@@ -23664,12 +23664,12 @@ msgstr "Attribuer"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Grain/Cubic Foot"
-msgstr ""
+msgstr "Grain/Pied cube"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Grain/Gallon (UK)"
-msgstr ""
+msgstr "Grain/Gallon (UK)"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
@@ -23685,22 +23685,22 @@ msgstr "Gramme"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Gram-Force"
-msgstr ""
+msgstr "Gramme-Force"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Gram/Cubic Centimeter"
-msgstr ""
+msgstr "Gramme/centimètre cube"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Gram/Cubic Meter"
-msgstr ""
+msgstr "Gramme/Mètre cube"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Gram/Cubic Millimeter"
-msgstr ""
+msgstr "Gramme/Millimètre cube"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
@@ -23795,7 +23795,7 @@ msgstr "Total TTC"
 #: stock/doctype/delivery_note/delivery_note.json
 #: stock/doctype/purchase_receipt/purchase_receipt.json
 msgid "Grand Total (Company Currency)"
-msgstr ""
+msgstr "Total TTC (Devise société)"
 
 #. Label of the grant_commission (Check) field in DocType 'POS Invoice Item'
 #. Label of the grant_commission (Check) field in DocType 'Sales Invoice Item'
@@ -23808,7 +23808,7 @@ msgstr ""
 #: stock/doctype/delivery_note_item/delivery_note_item.json
 #: stock/doctype/item/item.json
 msgid "Grant Commission"
-msgstr ""
+msgstr "Accorder une commission"
 
 #: accounts/doctype/payment_entry/payment_entry.js:864
 msgid "Greater Than Amount"
@@ -23829,33 +23829,33 @@ msgstr "Vert"
 #: telephony/doctype/incoming_call_settings/incoming_call_settings.json
 #: telephony/doctype/voice_call_settings/voice_call_settings.json
 msgid "Greeting Message"
-msgstr ""
+msgstr "Message d'accueil"
 
 #. Label of the greeting_subtitle (Data) field in DocType 'Support Settings'
 #: support/doctype/support_settings/support_settings.json
 msgid "Greeting Subtitle"
-msgstr ""
+msgstr "Sous-titre d'accueil"
 
 #. Label of the greeting_title (Data) field in DocType 'Support Settings'
 #: support/doctype/support_settings/support_settings.json
 msgid "Greeting Title"
-msgstr ""
+msgstr "Titre d'accueil"
 
 #. Label of the greetings_section_section (Section Break) field in DocType
 #. 'Support Settings'
 #: support/doctype/support_settings/support_settings.json
 msgid "Greetings Section"
-msgstr ""
+msgstr "Section d'accueil"
 
 #. Label of the gross_margin (Currency) field in DocType 'Project'
 #: projects/doctype/project/project.json
 msgid "Gross Margin"
-msgstr ""
+msgstr "Marge brute"
 
 #. Label of the per_gross_margin (Percent) field in DocType 'Project'
 #: projects/doctype/project/project.json
 msgid "Gross Margin %"
-msgstr ""
+msgstr "% de marge brute"
 
 #. Name of a report
 #. Label of a Link in the Accounting Workspace
@@ -23876,7 +23876,7 @@ msgstr "Bénéfice/Perte Brut"
 #. Label of the gross_profit_calculation_rule (Select) field in DocType 'Item'
 #: stock/doctype/item/item.json
 msgid "Gross Profit Calculation in Quotations and Sales Orders Based On"
-msgstr ""
+msgstr "Baser le calcul de la marge brute dans les devis et les commandes sur"
 
 #: accounts/report/gross_profit/gross_profit.py:304
 msgid "Gross Profit Percent"
@@ -23893,7 +23893,7 @@ msgstr "&#37; Marge brute"
 #: selling/doctype/sales_order/sales_order.json
 #: selling/doctype/sales_order_item/sales_order_item.json
 msgid "Gross Profit Percentage"
-msgstr ""
+msgstr "Pourcentage de marge brute"
 
 #. Label of the gross_purchase_amount (Currency) field in DocType 'Asset'
 #. Label of the gross_purchase_amount (Currency) field in DocType 'Asset
@@ -23907,7 +23907,7 @@ msgstr "Montant d'achat brut"
 
 #: assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py:368
 msgid "Gross Purchase Amount Too Low: {0} cannot be depreciated over {1} cycles with a frequency of {2} depreciations."
-msgstr ""
+msgstr "Le montant d'achat brut est trop faible: {0} ne peut pas être amorti sur {1} cycles avec une fréquence de {2} amortissements."
 
 #: assets/doctype/asset/asset.py:313
 msgid "Gross Purchase Amount is mandatory"
@@ -23920,12 +23920,12 @@ msgstr "Le montant d'achat brut doit être <b>égal</b> au montant d'achat d'un 
 #. Label of the gross_weight_pkg (Float) field in DocType 'Packing Slip'
 #: stock/doctype/packing_slip/packing_slip.json
 msgid "Gross Weight"
-msgstr ""
+msgstr "Poids brut"
 
 #. Label of the gross_weight_uom (Link) field in DocType 'Packing Slip'
 #: stock/doctype/packing_slip/packing_slip.json
 msgid "Gross Weight UOM"
-msgstr ""
+msgstr "Unité de mesure du poids brut"
 
 #. Name of a report
 #: accounts/report/gross_and_net_profit_report/gross_and_net_profit_report.json
@@ -24051,7 +24051,7 @@ msgstr "Un noeud de groupe d'entrepôt ne peut pas être sélectionné pour les 
 #: stock/doctype/delivery_note/delivery_note.json
 #: stock/doctype/purchase_receipt/purchase_receipt.json
 msgid "Group same items"
-msgstr ""
+msgstr "Grouper les articles identiques"
 
 #: stock/doctype/item/item_dashboard.py:20
 msgid "Groups"
@@ -24095,7 +24095,7 @@ msgstr "Chargé RH"
 #. Item'
 #: maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json
 msgid "Half Yearly"
-msgstr ""
+msgstr "Semestriel"
 
 #: accounts/report/budget_variance_report/budget_variance_report.js:64
 #: accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.js:77
@@ -24113,7 +24113,7 @@ msgstr "Semestriel"
 #. Task'
 #: assets/doctype/asset_maintenance_task/asset_maintenance_task.json
 msgid "Half-yearly"
-msgstr ""
+msgstr "Semestriel"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
@@ -24128,7 +24128,7 @@ msgstr "Matériel"
 #. Label of the has_alternative_item (Check) field in DocType 'Quotation Item'
 #: selling/doctype/quotation_item/quotation_item.json
 msgid "Has Alternative Item"
-msgstr ""
+msgstr "A un article alternatif"
 
 #. Label of the has_batch_no (Check) field in DocType 'Work Order'
 #. Label of the has_batch_no (Check) field in DocType 'Item'
@@ -24141,18 +24141,18 @@ msgstr ""
 #: stock/doctype/stock_ledger_entry/stock_ledger_entry.json
 #: stock/doctype/stock_reservation_entry/stock_reservation_entry.json
 msgid "Has Batch No"
-msgstr ""
+msgstr "A un numéro de lot"
 
 #. Label of the has_certificate (Check) field in DocType 'Asset Maintenance
 #. Log'
 #: assets/doctype/asset_maintenance_log/asset_maintenance_log.json
 msgid "Has Certificate "
-msgstr ""
+msgstr "A un certificat"
 
 #. Label of the has_expiry_date (Check) field in DocType 'Item'
 #: stock/doctype/item/item.json
 msgid "Has Expiry Date"
-msgstr ""
+msgstr "A une date d'expiration"
 
 #. Label of the has_item_scanned (Check) field in DocType 'POS Invoice Item'
 #. Label of the has_item_scanned (Check) field in DocType 'Sales Invoice Item'
@@ -24168,18 +24168,18 @@ msgstr ""
 #: stock/doctype/stock_entry_detail/stock_entry_detail.json
 #: stock/doctype/stock_reconciliation_item/stock_reconciliation_item.json
 msgid "Has Item Scanned"
-msgstr ""
+msgstr "A un article scanné"
 
 #. Label of the has_print_format (Check) field in DocType 'Cheque Print
 #. Template'
 #: accounts/doctype/cheque_print_template/cheque_print_template.json
 msgid "Has Print Format"
-msgstr ""
+msgstr "A un format d'impression"
 
 #. Label of the has_priority (Check) field in DocType 'Pricing Rule'
 #: accounts/doctype/pricing_rule/pricing_rule.json
 msgid "Has Priority"
-msgstr ""
+msgstr "Prioritaire"
 
 #. Label of the has_serial_no (Check) field in DocType 'Work Order'
 #. Label of the has_serial_no (Check) field in DocType 'Item'
@@ -24194,7 +24194,7 @@ msgstr ""
 #: stock/doctype/stock_ledger_entry/stock_ledger_entry.json
 #: stock/doctype/stock_reservation_entry/stock_reservation_entry.json
 msgid "Has Serial No"
-msgstr ""
+msgstr "A un n° de série"
 
 #. Label of the has_variants (Check) field in DocType 'BOM'
 #. Label of the has_variants (Check) field in DocType 'BOM Item'
@@ -24202,12 +24202,12 @@ msgstr ""
 #: manufacturing/doctype/bom/bom.json
 #: manufacturing/doctype/bom_item/bom_item.json stock/doctype/item/item.json
 msgid "Has Variants"
-msgstr ""
+msgstr "A des variantes"
 
 #. Label of the hashed_data (Data) field in DocType 'FEC Import Line'
 #: regional/doctype/fec_import_line/fec_import_line.json
 msgid "Hashed Data"
-msgstr ""
+msgstr "Données hachées"
 
 #. Label of the use_naming_series (Check) field in DocType 'Stock Settings'
 #: stock/doctype/stock_settings/stock_settings.json
@@ -24222,13 +24222,13 @@ msgstr "Titres (ou groupes) sur lequel les entrées comptables sont faites et le
 #. Label of the health_details (Small Text) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
 msgid "Health Details"
-msgstr ""
+msgstr "Informations de santé"
 
 #. Label of the bisect_heatmap (HTML) field in DocType 'Bisect Accounting
 #. Statements'
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 msgid "Heatmap"
-msgstr ""
+msgstr "Carte thermique"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
@@ -24239,7 +24239,7 @@ msgstr "Soins de Santé"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Hectogram/Litre"
-msgstr ""
+msgstr "Hectogramme/Litre"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
@@ -24250,14 +24250,14 @@ msgstr "Odomètre"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Hectopascal"
-msgstr ""
+msgstr "Hectopascal"
 
 #. Label of the height (Int) field in DocType 'Shipment Parcel'
 #. Label of the height (Int) field in DocType 'Shipment Parcel Template'
 #: stock/doctype/shipment_parcel/shipment_parcel.json
 #: stock/doctype/shipment_parcel_template/shipment_parcel_template.json
 msgid "Height (cm)"
-msgstr ""
+msgstr "Hauteur (cm)"
 
 #: venue/notification/reservation_de_ressource___notification_gestionnaire/reservation_de_ressource___notification_gestionnaire.html:1
 #: venue/notification/reservation_de_ressources___notification_utilisateurs/reservation_de_ressources___notification_utilisateurs.html:1
@@ -24279,7 +24279,7 @@ msgstr "Aide"
 #: accounts/doctype/pricing_rule/pricing_rule.json
 #: venue/workspace/venue/venue.json
 msgid "Help Article"
-msgstr ""
+msgstr "Article d'aide"
 
 #: www/support/index.html:69
 #, fuzzy
@@ -24290,7 +24290,7 @@ msgstr "Tous les articles"
 #. Label of a Link in the Venue Workspace
 #: venue/workspace/venue/venue.json
 msgid "Help Category"
-msgstr ""
+msgstr "Catégorie d'aide"
 
 #: templates/pages/search_help.py:14
 msgid "Help Results for"
@@ -24299,13 +24299,13 @@ msgstr "Aide Résultats pour"
 #. Label of the help_section (Section Break) field in DocType 'Loyalty Program'
 #: accounts/doctype/loyalty_program/loyalty_program.json
 msgid "Help Section"
-msgstr ""
+msgstr "Section d'aide"
 
 #. Label of the help_text (HTML) field in DocType 'Process Statement Of
 #. Accounts'
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 msgid "Help Text"
-msgstr ""
+msgstr "Texte d'aide"
 
 #. Description of a DocType
 #: accounts/doctype/monthly_distribution/monthly_distribution.json
@@ -24325,12 +24325,12 @@ msgstr "Voici les options pour procéder:"
 #. 'Employee'
 #: setup/doctype/employee/employee.json
 msgid "Here you can maintain family details like name and occupation of parent, spouse and children"
-msgstr ""
+msgstr "Dans cette section vous pouvez noter des détails concernant la situation familiale de l'employé"
 
 #. Description of the 'Health Details' (Small Text) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
 msgid "Here you can maintain height, weight, allergies, medical concerns etc"
-msgstr ""
+msgstr "Dans cette section vous ne pouvez noter que des informations liées à un accident du travail ou à une maladie professionnelle dont l'entreprise serait responsable."
 
 #: setup/doctype/employee/employee.js:117
 msgid "Here, you can select a senior of this Employee. Based on this, Organization Chart will be populated."
@@ -24353,13 +24353,13 @@ msgstr "Bonjour,"
 #. Description of the 'Contact List' (Code) field in DocType 'Shareholder'
 #: accounts/doctype/shareholder/shareholder.json
 msgid "Hidden list maintaining the list of contacts linked to Shareholder"
-msgstr ""
+msgstr "Liste cachée contenant la liste des contacts liés à l'actionnaire"
 
 #. Label of the hide_currency_symbol (Select) field in DocType 'Global
 #. Defaults'
 #: setup/doctype/global_defaults/global_defaults.json
 msgid "Hide Currency Symbol"
-msgstr ""
+msgstr "Masquer le symbole de la devise"
 
 #. Label of the hide_tax_id (Check) field in DocType 'Selling Settings'
 #: selling/doctype/selling_settings/selling_settings.json
@@ -24369,12 +24369,12 @@ msgstr "Cacher le numéro de TVA des transactions de vente"
 #. Label of the hide_images (Check) field in DocType 'POS Profile'
 #: accounts/doctype/pos_profile/pos_profile.json
 msgid "Hide Images"
-msgstr ""
+msgstr "Masquer les images"
 
 #. Label of the hide_unavailable_items (Check) field in DocType 'POS Profile'
 #: accounts/doctype/pos_profile/pos_profile.json
 msgid "Hide Unavailable Items"
-msgstr ""
+msgstr "Masquer les articles non disponibles"
 
 #. Option for the 'Priority' (Select) field in DocType 'Project'
 #. Option for the 'Priority' (Select) field in DocType 'Task'
