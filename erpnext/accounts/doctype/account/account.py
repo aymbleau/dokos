@@ -144,9 +144,11 @@ class Account(NestedSet):
 			# check for ledger entries
 			if frappe.db.get_all("GL Entry", filters={"account": self.name, "is_cancelled": 0}, limit=1):
 				msg = _(
-					"There are ledger entries against this account. Changing {0} to non-{1} in live system will cause incorrect output in 'Accounts {2}' report"
+					"There are ledger entries against this account. Changing {0} to non-{1} in live system will cause incorrect output in '{2}' report"
 				).format(
-					frappe.bold(_("Account Type")), doc_before_save.account_type, doc_before_save.account_type
+					frappe.bold(_("Account Type")),
+					doc_before_save.account_type,
+					_("Accounts Receivables") if doc_before_save.account_type == "Receivables" else _("Accounts Payable"),
 				)
 				frappe.msgprint(msg)
 				self.add_comment("Comment", msg)
