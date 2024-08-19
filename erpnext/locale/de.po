@@ -4124,6 +4124,10 @@ msgstr ""
 msgid "Agriculture"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:4
+msgid "Agriculture"
+msgstr ""
+
 #. Name of a role
 #: assets/doctype/location/location.json
 msgid "Agriculture Manager"
@@ -5302,6 +5306,10 @@ msgstr "Beim Erstellen von Materialanfragen basierend auf der Nachbestellstufe i
 msgid "Analyst"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:4
+msgid "Analyst"
+msgstr ""
+
 #: accounts/doctype/budget/budget.py:235
 msgid "Annual"
 msgstr "Jährlich"
@@ -5347,6 +5355,10 @@ msgstr "Vermögensgegenstand, der nach der Abspaltung von Vermögensgegenstand {
 #: stock/report/fifo_queue_vs_qty_after_transaction_comparison/fifo_queue_vs_qty_after_transaction_comparison.py:37
 msgid "Any one of following filters required: warehouse, Item Code, Item Group"
 msgstr "Einer der folgenden Filter ist erforderlich: Lager, Artikelcode, Artikelgruppe"
+
+#: setup/setup_wizard/data/industry_type.txt:6
+msgid "Apparel & Accessories"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:6
 msgid "Apparel & Accessories"
@@ -7985,6 +7997,10 @@ msgstr "Chargendetails"
 msgid "Batch Expiry Date"
 msgstr ""
 
+#: stock/doctype/batch/batch.py:193
+msgid "Batch Expiry Date"
+msgstr ""
+
 #. Label of the batch_id (Data) field in DocType 'Batch'
 #: stock/doctype/batch/batch.json
 msgid "Batch ID"
@@ -8430,6 +8446,10 @@ msgstr "Biot"
 msgid "Biotechnology"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:9
+msgid "Biotechnology"
+msgstr ""
+
 #. Name of a DocType
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 msgid "Bisect Accounting Statements"
@@ -8779,6 +8799,14 @@ msgstr ""
 msgid "Brokerage"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:10
+msgid "Broadcasting"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:11
+msgid "Brokerage"
+msgstr ""
+
 #: manufacturing/doctype/bom/bom.js:144
 msgid "Browse BOM"
 msgstr "Stückliste durchsuchen"
@@ -8932,6 +8960,14 @@ msgstr "Bushel (UK)"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Bushel (US Dry Level)"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:6
+msgid "Business Analyst"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:7
+msgid "Business Development Manager"
 msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:6
@@ -9847,6 +9883,16 @@ msgstr ""
 msgid "Carriage and Insurance Paid to"
 msgstr ""
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:6
+msgid "Carriage Paid To"
+msgstr ""
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:7
+msgid "Carriage and Insurance Paid to"
+msgstr ""
+
 #. Label of the carrier (Data) field in DocType 'Shipment'
 #: stock/doctype/shipment/shipment.json
 msgid "Carrier"
@@ -10668,6 +10714,10 @@ msgstr "Text schließen"
 #: setup/doctype/incoterm/incoterm.json
 msgid "Code"
 msgstr "Code"
+
+#: setup/setup_wizard/data/lead_source.txt:4
+msgid "Cold Calling"
+msgstr ""
 
 #: setup/setup_wizard/data/lead_source.txt:4
 msgid "Cold Calling"
@@ -11989,6 +12039,10 @@ msgstr ""
 #: assets/doctype/asset_capitalization/asset_capitalization.json
 msgid "Consumed Stock Total Value"
 msgstr "Wert des verbrauchten Lagerbestands"
+
+#: setup/setup_wizard/data/industry_type.txt:15
+msgid "Consumer Products"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:15
 msgid "Consumer Products"
@@ -19114,6 +19168,14 @@ msgstr ""
 msgid "Engineer"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:21
+msgid "Energy"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:15
+msgid "Engineer"
+msgstr ""
+
 #: manufacturing/report/bom_stock_report/bom_stock_report.html:13
 #: manufacturing/report/bom_stock_report/bom_stock_report.html:23
 #: manufacturing/report/bom_stock_report/bom_stock_report.py:31
@@ -19413,6 +19475,11 @@ msgstr "Bewertungszeitraum"
 #: accounts/doctype/tax_withholding_category/tax_withholding_category.json
 msgid "Even invoices with apply tax withholding unchecked will be considered for checking cumulative threshold breach"
 msgstr "Auch Rechnungen, bei denen die Option „Steuereinbehalt anwenden“ nicht aktiviert ist, werden bei der Überprüfung der kumulativen Schwellenwertüberschreitung berücksichtigt"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:2
+msgid "Ex Works"
+msgstr ""
 
 #. Title of an incoterm
 #: setup/doctype/incoterm/incoterms.csv:2
@@ -21022,6 +21089,10 @@ msgstr ""
 
 #: controllers/sales_and_purchase_return.py:1073
 msgid "For the {0}, the quantity is required to make the return entry"
+msgstr ""
+
+#: accounts/doctype/subscription/subscription.js:42
+msgid "Force-Fetch Subscription Updates"
 msgstr ""
 
 #: accounts/doctype/subscription/subscription.js:42
@@ -22791,6 +22862,10 @@ msgstr "Hat Varianten"
 #: stock/doctype/stock_settings/stock_settings.json
 msgid "Have Default Naming Series for Batch ID?"
 msgstr "Gibt es eine Standard-Nummernkreis für Chargen?"
+
+#: setup/setup_wizard/data/designation.txt:19
+msgid "Head of Marketing and Sales"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:19
 msgid "Head of Marketing and Sales"
@@ -24905,6 +24980,10 @@ msgstr "Interne Arbeits-Historie"
 #: controllers/stock_controller.py:1062
 msgid "Internal transfers can only be done in company's default currency"
 msgstr "Interne Transfers können nur in der Standardwährung des Unternehmens durchgeführt werden"
+
+#: setup/setup_wizard/data/industry_type.txt:28
+msgid "Internet Publishing"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:28
 msgid "Internet Publishing"
@@ -31125,6 +31204,10 @@ msgstr "Mehrere Artikel können nicht als fertiger Artikel markiert werden"
 msgid "Music"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:33
+msgid "Music"
+msgstr ""
+
 #. Label of the must_be_whole_number (Check) field in DocType 'UOM'
 #: manufacturing/doctype/work_order/work_order.py:998
 #: setup/doctype/uom/uom.json
@@ -35785,6 +35868,10 @@ msgstr "Ausstehende Aktivitäten für heute"
 #: stock/doctype/repost_item_valuation/repost_item_valuation.py:208
 msgid "Pending processing"
 msgstr "Ausstehende Verarbeitung"
+
+#: setup/setup_wizard/data/industry_type.txt:36
+msgid "Pension Funds"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:36
 msgid "Pension Funds"
@@ -43643,6 +43730,14 @@ msgstr "Fortsetzen"
 #: manufacturing/doctype/job_card/job_card.js:153
 msgid "Resume Job"
 msgstr "Auftrag fortsetzen"
+
+#: setup/setup_wizard/data/industry_type.txt:41
+msgid "Retail & Wholesale"
+msgstr ""
+
+#: setup/setup_wizard/data/sales_partner_type.txt:5
+msgid "Retailer"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:41
 msgid "Retail & Wholesale"
@@ -52462,6 +52557,14 @@ msgstr "Teelöffel"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Technical Atmosphere"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:47
+msgid "Technology"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:48
+msgid "Telecommunications"
 msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:47

@@ -3526,6 +3526,10 @@ msgstr ""
 msgid "Administrative Assistant"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:2
+msgid "Administrative Assistant"
+msgstr ""
+
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:54
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:79
 msgid "Administrative Expenses"
@@ -3927,6 +3931,10 @@ msgstr "عوامل"
 #: selling/doctype/product_bundle/product_bundle.json
 msgid "Aggregate a group of Items into another Item. This is useful if you are maintaining the stock of the packed items and not the bundled item"
 msgstr "گروهی از آیتم‌ها را در یک آیتم دیگر جمع کنید. اگر موجودی آیتم‌های بسته بندی شده را نگهداری می کنید و نه آیتم باندل شده، مفید است"
+
+#: setup/setup_wizard/data/industry_type.txt:4
+msgid "Agriculture"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:4
 msgid "Agriculture"
@@ -5104,6 +5112,10 @@ msgstr "در طول فرآیند به روز رسانی خطایی رخ داد"
 #: stock/reorder_item.py:371
 msgid "An error occurred for certain Items while creating Material Requests based on Re-order level. Please rectify these issues :"
 msgstr "هنگام ایجاد درخواست‌های مواد بر اساس سطح سفارش مجدد، برای آیتم‌های خاصی خطایی رخ داد. لطفا این مشکلات را اصلاح کنید:"
+
+#: setup/setup_wizard/data/designation.txt:4
+msgid "Analyst"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:4
 msgid "Analyst"
@@ -8229,6 +8241,10 @@ msgstr ""
 msgid "Biotechnology"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:9
+msgid "Biotechnology"
+msgstr ""
+
 #. Name of a DocType
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 msgid "Bisect Accounting Statements"
@@ -8732,6 +8748,14 @@ msgstr "بوشل (UK)"
 #: setup/setup_wizard/data/uom_data.json
 msgid "Bushel (US Dry Level)"
 msgstr "بوشل (US Dry Level)"
+
+#: setup/setup_wizard/data/designation.txt:6
+msgid "Business Analyst"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:7
+msgid "Business Development Manager"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:6
 msgid "Business Analyst"
@@ -9643,6 +9667,16 @@ msgstr "با حروف بزرگ"
 #: setup/setup_wizard/data/uom_data.json
 msgid "Carat"
 msgstr "قیراط"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:6
+msgid "Carriage Paid To"
+msgstr ""
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:7
+msgid "Carriage and Insurance Paid to"
+msgstr ""
 
 #. Title of an incoterm
 #: setup/doctype/incoterm/incoterms.csv:6
@@ -16232,6 +16266,10 @@ msgstr "دپارتمان"
 msgid "Department Stores"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:18
+msgid "Department Stores"
+msgstr ""
+
 #. Label of the departure_time (Datetime) field in DocType 'Delivery Trip'
 #: stock/doctype/delivery_trip/delivery_trip.json
 msgid "Departure Time"
@@ -16712,6 +16750,10 @@ msgstr "شرح مطالب"
 #: setup/doctype/employee_internal_work_history/employee_internal_work_history.json
 msgid "Designation"
 msgstr "نقش سازمانی"
+
+#: setup/setup_wizard/data/designation.txt:14
+msgid "Designer"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:14
 msgid "Designer"
@@ -20201,6 +20243,10 @@ msgstr ""
 msgid "Financial Services"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:24
+msgid "Financial Services"
+msgstr ""
+
 #. Title of an Onboarding Step
 #. Label of a Card Break in the Financial Reports Workspace
 #: accounts/doctype/account/account_tree.js:158
@@ -23372,6 +23418,13 @@ msgstr "نادیده گرفتن قانون قیمت گذاری"
 #: selling/page/point_of_sale/pos_payment.js:187
 msgid "Ignore Pricing Rule is enabled. Cannot apply coupon code."
 msgstr "نادیده گرفتن قانون قیمت گذاری فعال است. نمی توان کد تخفیف را اعمال کرد."
+
+#. Label of the ignore_cr_dr_notes (Check) field in DocType 'Process Statement
+#. Of Accounts'
+#: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
+#: accounts/report/general_ledger/general_ledger.js:214
+msgid "Ignore System Generated Credit / Debit Notes"
+msgstr ""
 
 #. Label of the ignore_cr_dr_notes (Check) field in DocType 'Process Statement
 #. Of Accounts'
@@ -27385,6 +27438,10 @@ msgstr "نوع ثبت دفتر روزنامه باید به عنوان ورود�
 #: accounts/doctype/journal_entry/journal_entry.py:656
 msgid "Journal Entry {0} does not have account {1} or already matched against other voucher"
 msgstr "ثبت دفتر روزنامه {0} دارای حساب {1} نیست یا قبلاً با سایر کوپن مطابقت دارد"
+
+#: accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js:97
+msgid "Journal entries have been created"
+msgstr ""
 
 #: accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js:97
 msgid "Journal entries have been created"
@@ -37489,6 +37546,10 @@ msgstr "ایمیل ترجیحی"
 msgid "President"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:24
+msgid "President"
+msgstr ""
+
 #. Label of the prevdoc_doctype (Data) field in DocType 'Packed Item'
 #: stock/doctype/packed_item/packed_item.json
 msgid "Prevdoc DocType"
@@ -39194,6 +39255,10 @@ msgstr "ارائه دهنده"
 #: accounts/doctype/bank_guarantee/bank_guarantee.json
 msgid "Providing"
 msgstr "ارائه دهنده"
+
+#: setup/doctype/company/company.py:447
+msgid "Provisional Account"
+msgstr ""
 
 #: setup/doctype/company/company.py:447
 msgid "Provisional Account"
@@ -48455,6 +48520,10 @@ msgstr ""
 msgid "Software Developer"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:30
+msgid "Software Developer"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json assets/doctype/asset/asset_list.js:9
 msgid "Sold"
@@ -50918,6 +50987,10 @@ msgstr "آیتم پیش فاکتور تامین کننده"
 #: buying/doctype/request_for_quotation/request_for_quotation.py:430
 msgid "Supplier Quotation {0} Created"
 msgstr "پیش فاکتور تامین کننده {0} ایجاد شد"
+
+#: setup/setup_wizard/data/lead_source.txt:6
+msgid "Supplier Reference"
+msgstr ""
 
 #: setup/setup_wizard/data/lead_source.txt:6
 msgid "Supplier Reference"
@@ -56896,6 +56969,10 @@ msgstr ""
 msgid "Vice President"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:31
+msgid "Vice President"
+msgstr ""
+
 #. Name of a DocType
 #: utilities/doctype/video/video.json
 msgid "Video"
@@ -57652,6 +57729,10 @@ msgstr "هشدار"
 #: projects/doctype/timesheet/timesheet.py:77
 msgid "Warning - Row {0}: Billing Hours are more than Actual Hours"
 msgstr "هشدار - ردیف {0}: ساعات صورتحساب بیشتر از ساعت‌های واقعی است"
+
+#: stock/stock_ledger.py:762
+msgid "Warning on Negative Stock"
+msgstr ""
 
 #: stock/stock_ledger.py:762
 msgid "Warning on Negative Stock"
