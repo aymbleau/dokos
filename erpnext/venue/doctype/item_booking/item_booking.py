@@ -1615,6 +1615,19 @@ def make_booking_credit_usage(source_name, target_doc=None):
 	return doclist
 
 
+def register_google_calendar_item(doc, method, *args, **kwargs):
+	if method == "on_trash":
+		for item_name in frappe.get_all("Item", filters={"google_calendar": doc.name}):
+			frappe.get_doc("Item", item_name.name).update({"google_calendar": ""}).save()
+		return
+
+	if doc.reference_document != "Item Booking":
+		return
+	elif doc.booking_item_code:
+		frappe.get_doc("Item", doc.booking_item_code).update({"google_calendar": doc.name}).save()
+		doc.booking_item_code = ""  # The field is just there to make it easier to setup
+
+
 def get_calendar_item(account):
 	return frappe.db.get_value(
 		"Item", dict(google_calendar=account.name, disabled=0), ["item_code", "calendar_color"]
@@ -1627,7 +1640,11 @@ def insert_event_to_calendar(account, event, recurrence=None):
 	"""
 	start = event.get("start")
 	end = event.get("end")
-	item, color = get_calendar_item(account)
+
+	if item_values := get_calendar_item(account):
+		item, color = item_values
+	else:
+		frappe.throw(_("Item not found for Google Calendar {0}").format(repr(account.name)))
 
 	calendar_event = {
 		"doctype": "Item Booking",
