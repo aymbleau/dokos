@@ -1957,6 +1957,10 @@ msgstr "Hesap: {0} para ile: {1} seçilemez"
 msgid "Accountant"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:1
+msgid "Accountant"
+msgstr ""
+
 #. Label of the section_break_19 (Section Break) field in DocType 'POS Profile'
 #. Label of the accounting (Section Break) field in DocType 'Purchase Invoice
 #. Item'
@@ -3722,6 +3726,14 @@ msgstr "Yönetim Giderleri"
 msgid "Administrative Officer"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:3
+msgid "Administrative Officer"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:3
+msgid "Administrative Officer"
+msgstr ""
+
 #. Name of a role
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 #: accounts/doctype/bisect_nodes/bisect_nodes.json
@@ -3834,6 +3846,18 @@ msgstr "Gelişmiş Ayarlar"
 #: accounts/doctype/sales_invoice/sales_invoice.json
 msgid "Advances"
 msgstr "Peşinatlar"
+
+#: setup/setup_wizard/data/lead_source.txt:3
+msgid "Advertisement"
+msgstr "Reklamcılık"
+
+#: setup/setup_wizard/data/industry_type.txt:2
+msgid "Advertising"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:3
+msgid "Aerospace"
+msgstr ""
 
 #: setup/setup_wizard/data/lead_source.txt:3
 msgid "Advertisement"
@@ -4074,6 +4098,10 @@ msgstr "Gündem"
 msgid "Agent"
 msgstr ""
 
+#: setup/setup_wizard/data/sales_partner_type.txt:4
+msgid "Agent"
+msgstr ""
+
 #. Label of the agent_busy_message (Data) field in DocType 'Incoming Call
 #. Settings'
 #. Label of the agent_busy_message (Data) field in DocType 'Voice Call
@@ -4119,6 +4147,14 @@ msgstr "Bir grup Ürünü başka bir Ürün altında birleştirin. Bu, paketlenm
 msgid "Agriculture"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:4
+msgid "Agriculture"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:4
+msgid "Agriculture"
+msgstr ""
+
 #. Name of a role
 #: assets/doctype/location/location.json
 msgid "Agriculture Manager"
@@ -4128,6 +4164,10 @@ msgstr "Tarım Yöneticisi"
 #: assets/doctype/location/location.json
 msgid "Agriculture User"
 msgstr "Tarım Kullanıcısı"
+
+#: setup/setup_wizard/data/industry_type.txt:5
+msgid "Airline"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:5
 msgid "Airline"
@@ -4502,6 +4542,10 @@ msgstr ""
 #: buying/doctype/buying_settings/buying_settings.json
 msgid "Allow Item To Be Added Multiple Times in a Transaction"
 msgstr "Bir İşlemde Öğenin Birden Fazla Kez Eklenmesine İzin Ver"
+
+#: controllers/selling_controller.py:697
+msgid "Allow Item to Be Added Multiple Times in a Transaction"
+msgstr ""
 
 #: controllers/selling_controller.py:697
 msgid "Allow Item to Be Added Multiple Times in a Transaction"
@@ -5292,6 +5336,10 @@ msgstr "Güncelleme sırasında bir hata oluştu"
 #: stock/reorder_item.py:371
 msgid "An error occurred for certain Items while creating Material Requests based on Re-order level. Please rectify these issues :"
 msgstr "Yeniden Sipariş seviyesine göre Malzeme Talepleri oluşturulurken belirli Ürünler için bir hata oluştu. Lütfen şu sorunları düzeltin:"
+
+#: setup/setup_wizard/data/designation.txt:4
+msgid "Analyst"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:4
 msgid "Analyst"
@@ -7971,6 +8019,10 @@ msgstr "Batch Ayrıntıları"
 msgid "Batch Expiry Date"
 msgstr ""
 
+#: stock/doctype/batch/batch.py:193
+msgid "Batch Expiry Date"
+msgstr ""
+
 #. Label of the batch_id (Data) field in DocType 'Batch'
 #: stock/doctype/batch/batch.json
 msgid "Batch ID"
@@ -8410,6 +8462,14 @@ msgstr "Biyo / Ön Yazı"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Biot"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:9
+msgid "Biotechnology"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:9
+msgid "Biotechnology"
 msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:9
@@ -8918,6 +8978,22 @@ msgstr ""
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Bushel (US Dry Level)"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:6
+msgid "Business Analyst"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:7
+msgid "Business Development Manager"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:6
+msgid "Business Analyst"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:7
+msgid "Business Development Manager"
 msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:6
@@ -9821,6 +9897,16 @@ msgstr ""
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Carat"
+msgstr ""
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:6
+msgid "Carriage Paid To"
+msgstr ""
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:7
+msgid "Carriage and Insurance Paid to"
 msgstr ""
 
 #. Title of an incoterm
@@ -11892,6 +11978,14 @@ msgstr "Danışman"
 msgid "Consulting"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:14
+msgid "Consulting"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:14
+msgid "Consulting"
+msgstr ""
+
 #: setup/setup_wizard/operations/install_fixtures.py:64
 msgid "Consumable"
 msgstr "Sarf Malzemesi"
@@ -11975,6 +12069,14 @@ msgstr ""
 #: assets/doctype/asset_capitalization/asset_capitalization.json
 msgid "Consumed Stock Total Value"
 msgstr "Tüketilen Stok Toplam Değeri"
+
+#: setup/setup_wizard/data/industry_type.txt:15
+msgid "Consumer Products"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:15
+msgid "Consumer Products"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:15
 msgid "Consumer Products"
@@ -12478,6 +12580,10 @@ msgstr "Düzeltici/Önleyici"
 msgid "Cosmetics"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:16
+msgid "Cosmetics"
+msgstr ""
+
 #. Label of the cost (Currency) field in DocType 'Subscription Plan'
 #: accounts/doctype/subscription_plan/subscription_plan.json
 msgid "Cost"
@@ -12738,6 +12844,11 @@ msgstr "Birim Başına Maliyet"
 msgid "Cost and Freight"
 msgstr ""
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:8
+msgid "Cost and Freight"
+msgstr ""
+
 #: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:369
 #: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:393
 msgid "Cost as on"
@@ -12788,6 +12899,11 @@ msgstr "Çeşitli Faaliyetler Maliyeti"
 #: setup/doctype/employee/employee.json
 msgid "Cost to Company (CTC)"
 msgstr "Şirkete Maliyeti"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:9
+msgid "Cost, Insurance and Freight"
+msgstr ""
 
 #. Title of an incoterm
 #: setup/doctype/incoterm/incoterms.csv:9
@@ -14824,6 +14940,14 @@ msgstr "Müşteri Sipariş No"
 msgid "Customer's Vendor"
 msgstr ""
 
+#: setup/setup_wizard/data/lead_source.txt:8
+msgid "Customer's Vendor"
+msgstr ""
+
+#: setup/setup_wizard/data/lead_source.txt:8
+msgid "Customer's Vendor"
+msgstr ""
+
 #. Name of a report
 #: selling/report/customer_wise_item_price/customer_wise_item_price.json
 msgid "Customer-wise Item Price"
@@ -15228,6 +15352,14 @@ msgstr "Bağlantı Kesildi"
 #: crm/doctype/prospect_opportunity/prospect_opportunity.json
 msgid "Deal Owner"
 msgstr "Anlaşma Sahibi"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:3
+msgid "Dealer"
+msgstr ""
+
+#: setup/setup_wizard/data/sales_partner_type.txt:3
+msgid "Dealer"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:3
 msgid "Dealer"
@@ -16150,6 +16282,16 @@ msgstr ""
 msgid "Delivered At Place Unloaded"
 msgstr ""
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:10
+msgid "Delivered At Place"
+msgstr ""
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:11
+msgid "Delivered At Place Unloaded"
+msgstr ""
+
 #. Label of the delivered_by_supplier (Check) field in DocType 'POS Invoice
 #. Item'
 #. Label of the delivered_by_supplier (Check) field in DocType 'Sales Invoice
@@ -16158,6 +16300,16 @@ msgstr ""
 #: accounts/doctype/sales_invoice_item/sales_invoice_item.json
 msgid "Delivered By Supplier"
 msgstr "Tedarikçi Tarafından Teslim Edildi"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:12
+msgid "Delivered Duty Paid"
+msgstr ""
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:12
+msgid "Delivered Duty Paid"
+msgstr ""
 
 #. Title of an incoterm
 #: setup/doctype/incoterm/incoterms.csv:12
@@ -16900,6 +17052,10 @@ msgstr "İçerik Açıklaması"
 #: setup/doctype/employee_internal_work_history/employee_internal_work_history.json
 msgid "Designation"
 msgstr "Ünvanı"
+
+#: setup/setup_wizard/data/designation.txt:14
+msgid "Designer"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:14
 msgid "Designer"
@@ -19590,6 +19746,10 @@ msgstr "Mevcut Şirket "
 msgid "Existing Customer"
 msgstr ""
 
+#: setup/setup_wizard/data/lead_source.txt:1
+msgid "Existing Customer"
+msgstr ""
+
 #. Label of the exit (Tab Break) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
 msgid "Exit"
@@ -20367,6 +20527,14 @@ msgstr "Finans Defterleri"
 msgid "Finance Manager"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:17
+msgid "Finance Manager"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:17
+msgid "Finance Manager"
+msgstr ""
+
 #. Name of a report
 #: accounts/report/financial_ratios/financial_ratios.json
 msgid "Financial Ratios"
@@ -20376,6 +20544,14 @@ msgstr "Finansal Oranlar"
 #: accounts/workspace/financial_reports/financial_reports.json
 msgid "Financial Reports"
 msgstr "Finansal Raporlar"
+
+#: setup/setup_wizard/data/industry_type.txt:24
+msgid "Financial Services"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:24
+msgid "Financial Services"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:24
 msgid "Financial Services"
@@ -21016,6 +21192,16 @@ msgstr "Forum Mesajları"
 #: support/doctype/support_settings/support_settings.json
 msgid "Forum URL"
 msgstr "Forum URL&#39;si"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:4
+msgid "Free Alongside Ship"
+msgstr ""
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:3
+msgid "Free Carrier"
+msgstr ""
 
 #. Title of an incoterm
 #: setup/doctype/incoterm/incoterms.csv:4
@@ -22410,6 +22596,10 @@ msgstr "Selamlaşma Bölümü"
 msgid "Grocery"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:26
+msgid "Grocery"
+msgstr ""
+
 #. Label of the gross_margin (Currency) field in DocType 'Project'
 #: projects/doctype/project/project.json
 msgid "Gross Margin"
@@ -22743,6 +22933,14 @@ msgstr "Varyasyonlu"
 #: stock/doctype/stock_settings/stock_settings.json
 msgid "Have Default Naming Series for Batch ID?"
 msgstr "Parti Kimliği için Varsayılan Adlandırma Serileri Var mı?"
+
+#: setup/setup_wizard/data/designation.txt:19
+msgid "Head of Marketing and Sales"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:19
+msgid "Head of Marketing and Sales"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:19
 msgid "Head of Marketing and Sales"
@@ -23563,6 +23761,13 @@ msgstr "Fiyatlandırma Kuralını Yoksay etkinleştirildi. Kupon kodu uygulanam�
 msgid "Ignore System Generated Credit / Debit Notes"
 msgstr ""
 
+#. Label of the ignore_cr_dr_notes (Check) field in DocType 'Process Statement
+#. Of Accounts'
+#: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
+#: accounts/report/general_ledger/general_ledger.js:214
+msgid "Ignore System Generated Credit / Debit Notes"
+msgstr ""
+
 #. Label of the ignore_user_time_overlap (Check) field in DocType 'Projects
 #. Settings'
 #: projects/doctype/projects_settings/projects_settings.json
@@ -23696,6 +23901,14 @@ msgstr "Resim"
 #: subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Image View"
 msgstr "Resim Görünümü"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:6
+msgid "Implementation Partner"
+msgstr ""
+
+#: setup/setup_wizard/data/sales_partner_type.txt:6
+msgid "Implementation Partner"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:6
 msgid "Implementation Partner"
@@ -27359,9 +27572,9 @@ msgstr "İş Kapasitesi"
 msgid "Job Card"
 msgstr "İş Kartı"
 
-#: manufacturing/dashboard_fixtures.py:167
-msgid "Job Card Analysis"
-msgstr ""
+#: manufacturing/doctype/workstation/workstation_job_card.html:20
+msgid "Job Card ID"
+msgstr "İş Kartı Kimliği"
 
 #: manufacturing/doctype/workstation/workstation_job_card.html:20
 msgid "Job Card ID"
@@ -29680,6 +29893,14 @@ msgstr "Evli"
 #: accounts/doctype/bank_account/bank_account.json
 msgid "Mask"
 msgstr "Maskele"
+
+#: setup/setup_wizard/data/lead_source.txt:7
+msgid "Mass Mailing"
+msgstr ""
+
+#: setup/setup_wizard/data/lead_source.txt:7
+msgid "Mass Mailing"
+msgstr ""
 
 #: setup/setup_wizard/data/lead_source.txt:7
 msgid "Mass Mailing"
@@ -35735,6 +35956,14 @@ msgstr "Bekleyen İşlemler"
 msgid "Pension Funds"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:36
+msgid "Pension Funds"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:36
+msgid "Pension Funds"
+msgstr ""
+
 #. Option for the 'Evaluation Period' (Select) field in DocType 'Supplier
 #. Scorecard'
 #: buying/doctype/supplier_scorecard/supplier_scorecard.json
@@ -35980,6 +36209,10 @@ msgstr "Benzin"
 #: setup/setup_wizard/operations/install_fixtures.py:185
 msgid "Pharmaceutical"
 msgstr "Eczacılık"
+
+#: setup/setup_wizard/data/industry_type.txt:37
+msgid "Pharmaceuticals"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:37
 msgid "Pharmaceuticals"
@@ -37712,6 +37945,10 @@ msgstr "Tercih Edilen E-posta"
 msgid "President"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:24
+msgid "President"
+msgstr ""
+
 #. Label of the prevdoc_doctype (Data) field in DocType 'Packed Item'
 #: stock/doctype/packed_item/packed_item.json
 msgid "Prevdoc DocType"
@@ -38767,6 +39004,10 @@ msgstr "Ürün Sorgulama"
 msgid "Product Manager"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:25
+msgid "Product Manager"
+msgstr ""
+
 #. Label of the product_price_id (Data) field in DocType 'Subscription Plan'
 #: accounts/doctype/subscription_plan/subscription_plan.json
 msgid "Product Price ID"
@@ -39134,6 +39375,10 @@ msgstr "Proje ID"
 msgid "Project Manager"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:26
+msgid "Project Manager"
+msgstr ""
+
 #. Label of the project_name (Data) field in DocType 'Sales Invoice Timesheet'
 #. Label of the project_name (Data) field in DocType 'Project'
 #. Label of the project_name (Data) field in DocType 'Timesheet Detail'
@@ -39421,6 +39666,10 @@ msgstr "Sağlayıcı"
 #: accounts/doctype/bank_guarantee/bank_guarantee.json
 msgid "Providing"
 msgstr "Sağlama"
+
+#: setup/doctype/company/company.py:447
+msgid "Provisional Account"
+msgstr ""
 
 #: setup/doctype/company/company.py:447
 msgid "Provisional Account"
@@ -41611,6 +41860,14 @@ msgstr "Değerler"
 msgid "Real Estate"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:40
+msgid "Real Estate"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:40
+msgid "Real Estate"
+msgstr ""
+
 #: support/doctype/issue/issue.js:51
 msgid "Reason"
 msgstr "Nedeni"
@@ -43215,6 +43472,14 @@ msgstr "Seçilen kişi kaydettikten sonra düzenlenirse, yeniden seçin."
 msgid "Reseller"
 msgstr ""
 
+#: setup/setup_wizard/data/sales_partner_type.txt:7
+msgid "Reseller"
+msgstr ""
+
+#: setup/setup_wizard/data/sales_partner_type.txt:7
+msgid "Reseller"
+msgstr ""
+
 #: accounts/doctype/payment_request/payment_request.js:39
 msgid "Resend Payment Email"
 msgstr "Ödeme E-postasını Yeniden Gönder"
@@ -43579,6 +43844,14 @@ msgstr "Özgeçmiş"
 #: manufacturing/doctype/job_card/job_card.js:153
 msgid "Resume Job"
 msgstr "İşi Devam Ettir"
+
+#: setup/setup_wizard/data/industry_type.txt:41
+msgid "Retail & Wholesale"
+msgstr ""
+
+#: setup/setup_wizard/data/sales_partner_type.txt:5
+msgid "Retailer"
+msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:41
 msgid "Retail & Wholesale"
@@ -48016,6 +48289,10 @@ msgstr "Raf Ömrü"
 msgid "Shelf Life in Days"
 msgstr ""
 
+#: stock/doctype/batch/batch.py:191
+msgid "Shelf Life in Days"
+msgstr ""
+
 #. Label of the shift (Link) field in DocType 'Depreciation Schedule'
 #: assets/doctype/asset/asset.js:298
 #: assets/doctype/depreciation_schedule/depreciation_schedule.json
@@ -48694,6 +48971,15 @@ msgstr ""
 msgid "Sold"
 msgstr "Satıldı"
 
+#: setup/setup_wizard/data/designation.txt:30
+msgid "Software Developer"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'Asset'
+#: assets/doctype/asset/asset.json assets/doctype/asset/asset_list.js:9
+msgid "Sold"
+msgstr "Satıldı"
+
 #: selling/page/point_of_sale/pos_past_order_summary.js:80
 msgid "Sold by"
 msgstr "Tarafından satılan"
@@ -48818,6 +49104,11 @@ msgstr "Kaynak Depo"
 #: stock/doctype/stock_entry/stock_entry.json
 msgid "Source Warehouse Address"
 msgstr "Kaynak Depo Adresi"
+
+#. Label of the source_warehouse_address (Link) field in DocType 'Stock Entry'
+#: stock/doctype/stock_entry/stock_entry.json
+msgid "Source Warehouse Address Link"
+msgstr ""
 
 #. Label of the source_warehouse_address (Link) field in DocType 'Stock Entry'
 #: stock/doctype/stock_entry/stock_entry.json
@@ -50618,6 +50909,10 @@ msgstr "Abonelik Başlangıç Tarihi"
 msgid "Subscription for Future dates cannot be processed."
 msgstr ""
 
+#: accounts/doctype/subscription/subscription.py:729
+msgid "Subscription for Future dates cannot be processed."
+msgstr ""
+
 #: selling/doctype/customer/customer_dashboard.py:28
 msgid "Subscriptions"
 msgstr "Abonelikler"
@@ -51812,6 +52107,11 @@ msgstr "Hedef Depo Adresi"
 msgid "Target Warehouse Address Link"
 msgstr "Hedef Depo Adres Bağlantısı"
 
+#. Label of the target_warehouse_address (Link) field in DocType 'Stock Entry'
+#: stock/doctype/stock_entry/stock_entry.json
+msgid "Target Warehouse Address Link"
+msgstr "Hedef Depo Adres Bağlantısı"
+
 #: assets/doctype/asset_capitalization/asset_capitalization.py:216
 msgid "Target Warehouse is mandatory for Decapitalization"
 msgstr "Amortisman için Hedef Depo zorunludur"
@@ -52398,6 +52698,22 @@ msgstr ""
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Technical Atmosphere"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:47
+msgid "Technology"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:48
+msgid "Telecommunications"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:47
+msgid "Technology"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:48
+msgid "Telecommunications"
 msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:47
@@ -55398,6 +55714,10 @@ msgstr "Takip Kodu"
 msgid "Transportation"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:50
+msgid "Transportation"
+msgstr ""
+
 #. Label of the transporter (Link) field in DocType 'Driver'
 #. Label of the transporter (Link) field in DocType 'Delivery Note'
 #. Label of the transporter_info (Section Break) field in DocType 'Purchase
@@ -57111,6 +57431,10 @@ msgstr "Araç Değeri"
 
 #: assets/report/fixed_asset_register/fixed_asset_register.py:475
 msgid "Vendor Name"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:51
+msgid "Venture Capital"
 msgstr ""
 
 #: setup/setup_wizard/data/industry_type.txt:51
