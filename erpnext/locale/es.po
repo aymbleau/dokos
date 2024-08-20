@@ -9672,6 +9672,16 @@ msgstr ""
 msgid "Carriage and Insurance Paid to"
 msgstr ""
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:6
+msgid "Carriage Paid To"
+msgstr ""
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:7
+msgid "Carriage and Insurance Paid to"
+msgstr ""
+
 #. Label of the carrier (Data) field in DocType 'Shipment'
 #: stock/doctype/shipment/shipment.json
 msgid "Carrier"
@@ -10493,6 +10503,10 @@ msgstr "Texto de cierre"
 #: setup/doctype/incoterm/incoterm.json
 msgid "Code"
 msgstr "Código"
+
+#: setup/setup_wizard/data/lead_source.txt:4
+msgid "Cold Calling"
+msgstr ""
 
 #: setup/setup_wizard/data/lead_source.txt:4
 msgid "Cold Calling"
@@ -16002,6 +16016,11 @@ msgstr "Entregado por proveedor"
 msgid "Delivered Duty Paid"
 msgstr ""
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:12
+msgid "Delivered Duty Paid"
+msgstr ""
+
 #. Name of a report
 #. Label of a Link in the Receivables Workspace
 #: accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.json
@@ -16738,6 +16757,10 @@ msgstr "Descripción del contenido"
 #: setup/doctype/employee_internal_work_history/employee_internal_work_history.json
 msgid "Designation"
 msgstr "Puesto"
+
+#: setup/setup_wizard/data/designation.txt:14
+msgid "Designer"
+msgstr ""
 
 #: setup/setup_wizard/data/designation.txt:14
 msgid "Designer"
@@ -20201,6 +20224,10 @@ msgstr "Libros de Finanzas"
 msgid "Finance Manager"
 msgstr ""
 
+#: setup/setup_wizard/data/designation.txt:17
+msgid "Finance Manager"
+msgstr ""
+
 #. Name of a report
 #: accounts/report/financial_ratios/financial_ratios.json
 msgid "Financial Ratios"
@@ -22591,6 +22618,10 @@ msgstr "Encabezados (o grupos) contra los cuales se realizan los Asientos Contab
 msgid "Health Care"
 msgstr ""
 
+#: setup/setup_wizard/data/industry_type.txt:27
+msgid "Health Care"
+msgstr ""
+
 #. Label of the health_details (Small Text) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
 msgid "Health Details"
@@ -23528,6 +23559,10 @@ msgstr "Imagen"
 #: subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Image View"
 msgstr "Vista de Imagen"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:6
+msgid "Implementation Partner"
+msgstr ""
 
 #: setup/setup_wizard/data/sales_partner_type.txt:6
 msgid "Implementation Partner"
@@ -43046,6 +43081,10 @@ msgstr "Vuelva a seleccionar, si el contacto elegido se edita después de guarda
 msgid "Reseller"
 msgstr ""
 
+#: setup/setup_wizard/data/sales_partner_type.txt:7
+msgid "Reseller"
+msgstr ""
+
 #: accounts/doctype/payment_request/payment_request.js:39
 msgid "Resend Payment Email"
 msgstr "Vuelva a enviar el pago por correo electrónico"
@@ -57345,6 +57384,10 @@ msgstr "Salarios por hora"
 #: accounts/doctype/pos_invoice/pos_invoice.js:270
 msgid "Waiting for payment..."
 msgstr "Esperando Pago..."
+
+#: setup/setup_wizard/data/lead_source.txt:10
+msgid "Walk In"
+msgstr "Entrar"
 
 #: setup/setup_wizard/data/lead_source.txt:10
 msgid "Walk In"
