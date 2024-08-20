@@ -15,6 +15,25 @@ def _get_shopping_cart_settings():
 	return get_shopping_cart_settings()
 
 
+def enforce_customer_permission(doc, ptype="write"):
+	from erpnext.accounts.doctype.subscription.subscription import get_subscriptions_list
+
+	# Try to find the subscription in the standard list, which applies customer-based permissions.
+	res = get_subscriptions_list(
+		doctype="Subscription",
+		txt="",
+		filters=[("name", "=", doc.name)],
+		limit_start=0,
+		limit_page_length=1,
+	)
+
+	if not res:
+		# If no subscription is found, apply the standard permission check
+		# which should fail for most users, unless the user is a desk user.
+		# We add this check because some APIs are used by priviledged users.
+		doc.check_permission(ptype)
+
+
 def get_context(context):
 	context.no_cache = 1
 	context.show_sidebar = True
@@ -26,6 +45,7 @@ def get_context(context):
 	try:
 		context.doc = frappe.get_doc(frappe.form_dict.doctype, frappe.form_dict.name)
 		context.title = _("Subscription {0}").format(frappe.form_dict.name)
+		enforce_customer_permission(context.doc, "read")
 	except Exception:
 		frappe.local.flags.redirect_location = "/subscriptions"
 		raise frappe.Redirect
@@ -95,6 +115,7 @@ def get_open_payment_requests_for_subscription(subscription):
 @frappe.whitelist()
 def add_plan(subscription, plan):
 	subscription = frappe.get_doc("Subscription", subscription)
+	enforce_customer_permission(subscription)
 	subscription.add_plan(plan)
 	return subscription.save(ignore_permissions=True)
 
@@ -102,6 +123,7 @@ def add_plan(subscription, plan):
 @frappe.whitelist()
 def remove_subscription_line(subscription, line):
 	subscription = frappe.get_doc("Subscription", subscription)
+	enforce_customer_permission(subscription)
 	subscription.remove_plan(line)
 	return subscription.save(ignore_permissions=True)
 
@@ -109,6 +131,7 @@ def remove_subscription_line(subscription, line):
 @frappe.whitelist()
 def cancel_subscription(subscription):
 	subscription = frappe.get_doc("Subscription", subscription)
+	enforce_customer_permission(subscription)
 	if subscription.current_invoice_end:
 		return subscription.cancel_subscription(ignore_permissions=True)
 	else:
