@@ -58,6 +58,10 @@ tests:
   script:
     - bench --site test_site run-parallel-tests --app erpnext
 
+  after_script:
+    - bench generate-pot-file --app erpnext
+    - bench update-po-files --app erpnext --locale fr
+
 docker:
   stage: Build
   rules:
