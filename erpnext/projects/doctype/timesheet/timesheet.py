@@ -3,6 +3,7 @@
 
 
 import json
+from typing import Literal
 
 import frappe
 from frappe import _
@@ -660,6 +661,90 @@ def get_time_logs(start, end, filters=None):
 	for df in extra_dfs:
 		fields.add("time_logs." + df.fieldname)
 
-	events = frappe.get_list("Timesheet", fields=fields, filters=filters)
+	events = frappe.get_list("Timesheet", fields=fields, filters=filters, order_by="from_time desc")
 
 	return events
+
+
+@frappe.whitelist()
+def get_timesheet_details(
+	dt_start="",
+	dt_end="",
+	range: Literal[
+		"",
+		"last week",
+		"last month",
+		"last quarter",
+		"last 6 months",
+		"last year",
+		"yesterday",
+		"today",
+		"tomorrow",
+		"this week",
+		"this month",
+		"this quarter",
+		"this year",
+		"next week",
+		"next month",
+		"next quarter",
+		"next 6 months",
+		"next year",
+	] = "",
+	group_by: Literal["employee", "employee+project"] = "employee+project",
+):
+	import datetime
+	from collections import defaultdict
+
+	from frappe.query_builder.functions import Date, Sum
+	from frappe.utils.data import get_timespan_date_range, getdate
+
+	if not dt_start and not dt_end and range:
+		if span := get_timespan_date_range(range):
+			dt_start, dt_end = span
+
+	dt_start = getdate(dt_start)
+	assert isinstance(dt_start, datetime.date)
+
+	dt_end = getdate(dt_end)
+	assert isinstance(dt_end, datetime.date)
+
+	if dt_start > dt_end:
+		frappe.throw("dt_start > dt_end")
+
+	employees: list[str] = frappe.get_list("Employee", pluck="name")
+
+	TS = frappe.qb.DocType("Timesheet")
+	TSD = frappe.qb.DocType("Timesheet Detail")
+
+	sum_hours = Sum(TSD.hours).as_("sum_hours")
+	date_start = Date(TSD.from_time).as_("date_start")
+	project = TSD.project
+
+	grouping_key = (date_start,)
+	if group_by == "employee+project":
+		grouping_key = (date_start, TS.employee, project)
+	elif group_by == "employee":
+		grouping_key = (date_start, TS.employee)
+
+	q = (
+		frappe.qb.from_(TSD)
+		.join(TS)
+		.on((TS.name == TSD.parent) & ("Timesheet" == TSD.parenttype) & ("time_logs" == TSD.parentfield))
+		.select(TS.employee, project, date_start, sum_hours)
+		.where((date_start >= dt_start) & (date_start <= dt_end))
+		.groupby(*grouping_key)
+		.where(TS.employee.isin(employees))
+		.orderby(*grouping_key)
+	)
+
+	out = defaultdict(lambda: [])
+
+	date = dt_start
+	while date <= dt_end:
+		out[str(date)] = []
+		date = add_to_date(date, days=1)
+
+	for row in q.run(as_dict=True):
+		out[str(row.date_start)].append(row)
+
+	return out
