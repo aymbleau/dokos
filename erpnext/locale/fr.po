@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-08-21 08:10+0009\n"
-"PO-Revision-Date: 2024-08-21 08:21+0200\n"
+"POT-Creation-Date: 2024-08-21 11:55+0009\n"
+"PO-Revision-Date: 2024-08-21 11:59+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
 "Language: fr\n"
@@ -193,7 +193,7 @@ msgstr "% de matériel facturé sur cette commande client"
 msgid "% of materials delivered against this Sales Order"
 msgstr "% de matériel livré sur cette commande client"
 
-#: controllers/accounts_controller.py:2020
+#: controllers/accounts_controller.py:2102
 msgid "'Account' in the Accounting section of Customer {0}"
 msgstr "'Compte' dans la section comptabilité du client {0}"
 
@@ -213,7 +213,7 @@ msgstr "La 'date' est obligatoire"
 msgid "'Days Since Last Order' must be greater than or equal to zero"
 msgstr "'Jours Depuis La Dernière Commande' doit être supérieur ou égal à zéro"
 
-#: controllers/accounts_controller.py:2025
+#: controllers/accounts_controller.py:2107
 msgid "'Default {0} Account' in Company {1}"
 msgstr "'Compte {0} par défaut' dans la société {1}"
 
@@ -869,7 +869,7 @@ msgstr "A - C"
 msgid "A BOM with name {0} already exists for item {1}."
 msgstr "Une nomenclature avec le nom {0} existe déjà pour l'article {1}"
 
-#: selling/doctype/customer/customer.py:328
+#: selling/doctype/customer/customer.py:330
 msgid "A Customer Group exists with same name please change the Customer name or rename the Customer Group"
 msgstr "Un groupe de clients existe avec le même nom, veuillez changer le nom du client ou renommer le Groupe de clients"
 
@@ -1288,8 +1288,8 @@ msgstr "Compte comptable"
 msgid "Account Manager"
 msgstr "Responsable du compte"
 
-#: accounts/doctype/sales_invoice/sales_invoice.py:905
-#: controllers/accounts_controller.py:2029
+#: accounts/doctype/sales_invoice/sales_invoice.py:897
+#: controllers/accounts_controller.py:2111
 msgid "Account Missing"
 msgstr "Compte manquant"
 
@@ -1304,7 +1304,7 @@ msgstr "Compte manquant"
 msgid "Account Name"
 msgstr "Nom du compte"
 
-#: accounts/doctype/account/account.py:306
+#: accounts/doctype/account/account.py:300
 msgid "Account Not Found"
 msgstr "Compte non trouvé"
 
@@ -1317,7 +1317,7 @@ msgstr "Compte non trouvé"
 msgid "Account Number"
 msgstr "Numéro de compte"
 
-#: accounts/doctype/account/account.py:489
+#: accounts/doctype/account/account.py:482
 msgid "Account Number {0} already used in account {1}"
 msgstr "Numéro de compte {0} déjà utilisé dans le compte {1}"
 
@@ -1364,11 +1364,11 @@ msgstr "Type de compte"
 msgid "Account Value"
 msgstr "Valeur du compte"
 
-#: accounts/doctype/account/account.py:248
+#: accounts/doctype/account/account.py:242
 msgid "Account balance already in Credit, you are not allowed to set 'Balance Must Be' as 'Debit'"
 msgstr "Le solde du compte est déjà Créditeur, vous n'êtes pas autorisé à mettre en 'Solde Doit Être' comme 'Débiteur'"
 
-#: accounts/doctype/account/account.py:242
+#: accounts/doctype/account/account.py:236
 msgid "Account balance already in Debit, you are not allowed to set 'Balance Must Be' as 'Credit'"
 msgstr "Le solde du compte est déjà débiteur, vous n'êtes pas autorisé à définir 'Solde Doit Être' comme 'Créditeur'"
 
@@ -1418,24 +1418,24 @@ msgstr "Compte de caisse par défaut dans les transactions comptables"
 msgid "Account to use as default inter-bank transfer account in internal transfer payment entries."
 msgstr "Compte de virement interne utilisé dans les écritures de paiement."
 
-#: accounts/doctype/account/account.py:360
+#: accounts/doctype/account/account.py:354
 msgid "Account with child nodes cannot be converted to ledger"
 msgstr "Un compte avec des enfants ne peut pas être converti en grand livre"
 
-#: accounts/doctype/account/account.py:221
+#: accounts/doctype/account/account.py:215
 msgid "Account with child nodes cannot be set as ledger"
 msgstr "Les comptes avec des nœuds enfants ne peuvent pas être défini comme grand livre"
 
-#: accounts/doctype/account/account.py:371
+#: accounts/doctype/account/account.py:365
 msgid "Account with existing transaction can not be converted to group."
 msgstr "Un compte contenant une transaction ne peut pas être converti en groupe"
 
-#: accounts/doctype/account/account.py:400
+#: accounts/doctype/account/account.py:394
 msgid "Account with existing transaction can not be deleted"
 msgstr "Un compte contenant une transaction ne peut pas être supprimé"
 
-#: accounts/doctype/account/account.py:216
-#: accounts/doctype/account/account.py:362
+#: accounts/doctype/account/account.py:210
+#: accounts/doctype/account/account.py:356
 msgid "Account with existing transaction cannot be converted to ledger"
 msgstr "Un compte contenant une transaction ne peut pas être converti en grand livre"
 
@@ -1443,7 +1443,7 @@ msgstr "Un compte contenant une transaction ne peut pas être converti en grand 
 msgid "Account {0} added multiple times"
 msgstr "Le compte {0} a été ajouté plusieurs fois"
 
-#: accounts/doctype/account/account.py:290
+#: accounts/doctype/account/account.py:284
 msgid "Account {0} already exists in child company {1}. The following fields have different values, they should be same:<ul><li>{2}</li></ul>"
 msgstr "Le compte {0} existe déjà dans la filiale {1}. Les champs suivants ont des valeurs différentes, elles devraient être identiques:<ul><li>{2}</li></ul>"
 
@@ -1455,7 +1455,7 @@ msgstr "Le compte {0} n'appartient pas à la société: {1}"
 msgid "Account {0} does not belongs to company {1}"
 msgstr "Le compte {0} n'appartient pas à la société {1}"
 
-#: accounts/doctype/account/account.py:607
+#: accounts/doctype/account/account.py:598
 msgid "Account {0} does not exist"
 msgstr "Compte {0} n'existe pas"
 
@@ -1471,7 +1471,7 @@ msgstr "Le compte {0} n'existe pas dans le graphique du tableau de bord {1}"
 msgid "Account {0} does not match with Company {1} in Mode of Account: {2}"
 msgstr "Le Compte {0} ne correspond pas à la Société {1} dans le Mode de Compte : {2}"
 
-#: accounts/doctype/account/account.py:538
+#: accounts/doctype/account/account.py:531
 msgid "Account {0} exists in parent company {1}."
 msgstr "Le compte {0} existe dans la société parente {1}"
 
@@ -1479,7 +1479,7 @@ msgstr "Le compte {0} existe dans la société parente {1}"
 msgid "Account {0} has been entered multiple times"
 msgstr "Le compte {0} a été entré plusieurs fois"
 
-#: accounts/doctype/account/account.py:344
+#: accounts/doctype/account/account.py:338
 msgid "Account {0} is added in the child company {1}"
 msgstr "Le compte {0} est ajouté dans la société enfant {1}"
 
@@ -1519,7 +1519,7 @@ msgstr "Le compte {0} peut uniquement être mis à jour via des transactions de 
 msgid "Account: {0} is not permitted under Payment Entry"
 msgstr "Compte : {0} n'est pas autorisé dans les écritures de paiement"
 
-#: controllers/accounts_controller.py:2797
+#: controllers/accounts_controller.py:2895
 msgid "Account: {0} with currency: {1} can not be selected"
 msgstr "Compte : {0} avec la devise : {1} ne peut pas être sélectionné"
 
@@ -1776,7 +1776,7 @@ msgstr "Écriture Comptable pour Stock"
 msgid "Accounting Entry for {0}"
 msgstr "Ecritures comptables pour {0}"
 
-#: accounts/party.py:583 controllers/accounts_controller.py:2071
+#: accounts/party.py:563 controllers/accounts_controller.py:2152
 msgid "Accounting Entry for {0}: {1} can only be made in currency: {2}"
 msgstr "Écriture Comptable pour {0}: {1} ne peut être effectuée qu'en devise: {2}"
 
@@ -2049,7 +2049,7 @@ msgstr "Erreur de compte manquant"
 #. Label of a Card Break in the Accounting Workspace
 #. Label of a Link in the Accounting Workspace
 #. Label of a shortcut in the Accounting Workspace
-#: accounts/doctype/account/account.py:157
+#: accounts/doctype/account/account.py:153
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:89
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:117
 #: accounts/doctype/journal_entry/journal_entry.json
@@ -3375,8 +3375,8 @@ msgstr "HTML Adresse"
 
 #. Label of the address_line_1 (Data) field in DocType 'Warehouse'
 #. Label of a field in the addresses web form
-#: public/js/utils/contact_address_quick_entry.js:117
-#: selling/report/address_and_contacts/address_and_contacts.py:35
+#: public/js/utils/contact_address_quick_entry.js:122
+#: selling/report/address_and_contacts/address_and_contacts.py:33
 #: stock/doctype/warehouse/warehouse.json
 #: utilities/web_form/addresses/addresses.json
 msgid "Address Line 1"
@@ -3384,8 +3384,8 @@ msgstr "Adresse"
 
 #. Label of the address_line_2 (Data) field in DocType 'Warehouse'
 #. Label of a field in the addresses web form
-#: public/js/utils/contact_address_quick_entry.js:123
-#: selling/report/address_and_contacts/address_and_contacts.py:36
+#: public/js/utils/contact_address_quick_entry.js:128
+#: selling/report/address_and_contacts/address_and_contacts.py:34
 #: stock/doctype/warehouse/warehouse.json
 #: utilities/web_form/addresses/addresses.json
 msgid "Address Line 2"
@@ -4268,8 +4268,8 @@ msgstr "Autoriser"
 
 #. Label of the allow_account_creation_against_child_company (Check) field in
 #. DocType 'Company'
-#: accounts/doctype/account/account.py:536
-#: accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:58
+#: accounts/doctype/account/account.py:529
+#: accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:56
 #: setup/doctype/company/company.json
 msgid "Allow Account Creation Against Child Company"
 msgstr "Autoriser la création de comptes pour les filiales"
@@ -5227,7 +5227,7 @@ msgstr "Revenu annuel"
 msgid "Annual Sales"
 msgstr "Ventes annuelles"
 
-#: accounts/doctype/budget/budget.py:82
+#: accounts/doctype/budget/budget.py:83
 msgid "Another Budget record '{0}' already exists against {1} '{2}' and account '{3}' for fiscal year {4}"
 msgstr "Un autre enregistrement Budget '{0}' existe déjà pour {1} '{2}' et pour le compte '{3}' pour l'exercice {4}."
 
@@ -6949,10 +6949,6 @@ msgstr "Temps de réponse moyen"
 #: accounts/number_card/average_share_rate/average_share_rate.json
 msgid "Average Share Rate"
 msgstr "Prix moyen d'une action"
-
-#: stock/report/stock_ageing/stock_ageing.py:240
-msgid "Average Stock Age: {0} days"
-msgstr "Age moyen du stock: {0} jours"
 
 #: accounts/doctype/subscription/subscription.py:431
 msgid "Average invoicing"
@@ -9674,8 +9670,8 @@ msgstr "Impossible de filtrer par méthode de paiement, si groupé par méthode 
 msgid "Can only make payment against unbilled {0}"
 msgstr "Le paiement n'est possible qu'avec les {0} non facturés"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1249
-#: controllers/accounts_controller.py:2706
+#: accounts/doctype/payment_entry/payment_entry.js:1496
+#: controllers/accounts_controller.py:2804
 #: public/js/controllers/accounts.js:110
 msgid "Can refer row only if the charge type is 'On Previous Row Amount' or 'Previous Row Total'"
 msgstr "Peut se référer à ligne seulement si le type de charge est 'Montant de la ligne précedente' ou 'Total des lignes précedente'"
@@ -9945,11 +9941,11 @@ msgstr "Conversion impossible du Centre de coûts en livre car il possède des n
 msgid "Cannot convert Task to non-group because the following child Tasks exist: {0}."
 msgstr "La tâche ne peut pas être convertie en un non-groupe car la tâche enfant {0} existe"
 
-#: accounts/doctype/account/account.py:373
+#: accounts/doctype/account/account.py:367
 msgid "Cannot convert to Group because Account Type is selected."
 msgstr "Impossible de convertir en groupe car le type de compte est sélectionné."
 
-#: accounts/doctype/account/account.py:219
+#: accounts/doctype/account/account.py:213
 msgid "Cannot covert to Group because Account Type is selected."
 msgstr "Conversion impossible en Groupe car le type de compte est sélectionné."
 
@@ -10004,11 +10000,11 @@ msgstr "La livraison par numéro de série n'est pas possible car l'aticle {0} e
 msgid "Cannot find Item with this Barcode"
 msgstr "Impossible de trouver un article avec ce code barre"
 
-#: controllers/accounts_controller.py:3247
-msgid "Cannot find {} for item {}. Please set the same in Item Master or Stock Settings."
-msgstr "Impossible de trouver {} pour l'article {}. Veuillez configurer l'articles ou les paramètres du stock."
+#: controllers/accounts_controller.py:3325
+msgid "Cannot find a default warehouse for item {0}. Please set one in the Item Master or in Stock Settings."
+msgstr "Impossible de trouver une entrepôt par défaut pour l'article {0}. Veuillez en sélectionner un dans les données de l'article ou dans les paramètres des stocks."
 
-#: controllers/accounts_controller.py:1905
+#: controllers/accounts_controller.py:1944
 msgid "Cannot overbill for Item {0} in row {1} more than {2}. To allow over-billing, please set allowance in Accounts Settings"
 msgstr "Vous ne pouvez pas sur-facturer l'article {0} à la ligne {1} plus de {2}. Pour autoriser la sur-facturation, veuillez ajuster les paramètres de comptabilité."
 
@@ -10028,8 +10024,8 @@ msgstr "Impossible de produire plus de {0} articles pour {1}."
 msgid "Cannot receive from customer against negative outstanding"
 msgstr "Impossible de recevoir un client avec un encours négatif"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1259
-#: controllers/accounts_controller.py:2721
+#: accounts/doctype/payment_entry/payment_entry.js:1513
+#: controllers/accounts_controller.py:2819
 #: public/js/controllers/accounts.js:120
 msgid "Cannot refer row number greater than or equal to current row number for this Charge type"
 msgstr "Impossible de se référer au numéro de la ligne supérieure ou égale au numéro de la ligne courante pour ce type de Charge"
@@ -10042,10 +10038,10 @@ msgstr "Impossible de récupérer le jeton lié pour le mettre à jour. Veuillez
 msgid "Cannot retrieve link token. Check Error Log for more information"
 msgstr "Impossible de récupérer le jeton lié. Veuillez vérifier le journal des erreurs pour plus d'informations."
 
-#: accounts/doctype/payment_entry/payment_entry.js:1253
-#: accounts/doctype/payment_entry/payment_entry.js:1424
-#: accounts/doctype/payment_entry/payment_entry.py:1572
-#: controllers/accounts_controller.py:2711
+#: accounts/doctype/payment_entry/payment_entry.js:1505
+#: accounts/doctype/payment_entry/payment_entry.js:1684
+#: accounts/doctype/payment_entry/payment_entry.py:1773
+#: controllers/accounts_controller.py:2809
 #: public/js/controllers/accounts.js:114
 #: public/js/controllers/taxes_and_totals.js:461
 msgid "Cannot select charge type as 'On Previous Row Amount' or 'On Previous Row Total' for first row"
@@ -10063,11 +10059,11 @@ msgstr "Impossible de définir l'autorisation sur la base des Prix Réduits pour
 msgid "Cannot set multiple Item Defaults for a company."
 msgstr "Impossible de définir plusieurs valeurs par défaut pour une société."
 
-#: controllers/accounts_controller.py:3398
+#: controllers/accounts_controller.py:3474
 msgid "Cannot set quantity less than delivered quantity"
 msgstr "La quantité ne peut être inférieure à la quantité livrée"
 
-#: controllers/accounts_controller.py:3403
+#: controllers/accounts_controller.py:3477
 msgid "Cannot set quantity less than received quantity"
 msgstr "La quantité ne peut être inférieure à la quantité reçue"
 
@@ -10356,8 +10352,8 @@ msgstr "Nom de la catégorie"
 msgid "Category-wise Asset Value"
 msgstr "Valeur des actifs par catégorie"
 
-#: buying/doctype/purchase_order/purchase_order.py:311
-#: buying/doctype/request_for_quotation/request_for_quotation.py:97
+#: buying/doctype/purchase_order/purchase_order.py:315
+#: buying/doctype/request_for_quotation/request_for_quotation.py:98
 msgid "Caution"
 msgstr "Mise en Garde"
 
@@ -10471,7 +10467,7 @@ msgstr "Modifiez le type de compte à Débiteur ou sélectionnez un compte diff�
 msgid "Change this date manually to setup the next synchronization start date"
 msgstr "Modifiez cette date manuellement pour définir la prochaine date de synchronisation"
 
-#: selling/doctype/customer/customer.py:127
+#: selling/doctype/customer/customer.py:128
 msgid "Changed customer name to '{}' as '{}' already exists."
 msgstr "Nom du client changé à '{}' car '{}' existe déjà"
 
@@ -10494,8 +10490,8 @@ msgstr "Le changement de Groupe de clients n'est pas autorisé pour le Client s�
 msgid "Channel Partner"
 msgstr "Partenaire de canal"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1627
-#: controllers/accounts_controller.py:2774
+#: accounts/doctype/payment_entry/payment_entry.py:1828
+#: controllers/accounts_controller.py:2872
 msgid "Charge of type 'Actual' in row {0} cannot be included in Item Rate or Paid Amount"
 msgstr "Les frais de type \"réel\" dans la ligne {0} ne peuvent pas être inclus dans le taux de l'article ou le montant payé."
 
@@ -11930,7 +11926,7 @@ msgstr "Société que le fournisseur interne représente"
 msgid "Company {0} already exists. Continuing will overwrite the Company and Chart of Accounts"
 msgstr "La société {0} existe déjà. En continuant vous écraserez les données de la société et son plan comptable."
 
-#: accounts/doctype/account/account.py:446
+#: accounts/doctype/account/account.py:439
 msgid "Company {0} does not exist"
 msgstr "Société {0} n'existe pas"
 
@@ -12972,7 +12968,7 @@ msgstr "Table de conversion"
 msgid "Conversion factor for default Unit of Measure must be 1 in row {0}"
 msgstr "Le facteur de conversion par défaut doit être 1 dans la ligne {0}"
 
-#: controllers/accounts_controller.py:2515
+#: controllers/accounts_controller.py:2599
 msgid "Conversion rate cannot be 0 or 1"
 msgstr "Le taux de conversion ne peut pas être égal à 0 ou 1"
 
@@ -13420,7 +13416,7 @@ msgstr "Coûts et facturation"
 msgid "Costs Calculation"
 msgstr "Calcul des coûts"
 
-#: selling/doctype/quotation/quotation.py:573
+#: selling/doctype/quotation/quotation.py:596
 msgid "Could not auto create Customer due to the following missing mandatory field(s):"
 msgstr "Le client n'a pas pu être créé automatique car les champs obligatoires suivants sont manquants:"
 
@@ -14206,7 +14202,7 @@ msgstr "Jours de crédit"
 msgid "Credit Limit"
 msgstr "Limite de crédit"
 
-#: selling/doctype/customer/customer.py:608
+#: selling/doctype/customer/customer.py:606
 msgid "Credit Limit Crossed"
 msgstr "Limite de crédit dépassée"
 
@@ -14276,7 +14272,7 @@ msgstr "La note de crédit {0} a été créée automatiquement"
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
 #: accounts/doctype/purchase_invoice/purchase_invoice.py:396
 #: accounts/doctype/purchase_invoice/purchase_invoice.py:404
-#: controllers/accounts_controller.py:2007
+#: controllers/accounts_controller.py:2091
 msgid "Credit To"
 msgstr "À Créditer"
 
@@ -14285,8 +14281,8 @@ msgstr "À Créditer"
 msgid "Credit in Company Currency"
 msgstr "Crédit en devise société"
 
-#: selling/doctype/customer/customer.py:573
-#: selling/doctype/customer/customer.py:628
+#: selling/doctype/customer/customer.py:571
+#: selling/doctype/customer/customer.py:627
 msgid "Credit limit has been crossed for customer {0} ({1}/{2})"
 msgstr "La limite de crédit a été dépassée pour le client {0} ({1} / {2})"
 
@@ -14294,7 +14290,7 @@ msgstr "La limite de crédit a été dépassée pour le client {0} ({1} / {2})"
 msgid "Credit limit is already defined for the Company {0}"
 msgstr "Une limite de crédit est déjà définie pour la société {0}"
 
-#: selling/doctype/customer/customer.py:627
+#: selling/doctype/customer/customer.py:626
 msgid "Credit limit reached for customer {0}"
 msgstr "Limite de crédit atteinte pour le client {0}"
 
@@ -14569,7 +14565,7 @@ msgstr "Le taux de change doit être applicable à l'achat ou la vente."
 msgid "Currency and Price List"
 msgstr "Devise et liste de prix"
 
-#: accounts/doctype/account/account.py:264
+#: accounts/doctype/account/account.py:258
 msgid "Currency can not be changed after making entries using some other currency"
 msgstr "Devise ne peut être modifiée après avoir fait des entrées en utilisant une autre devise"
 
@@ -16006,8 +16002,9 @@ msgstr "Le montant restant dû de la note de débit sera mis à jour, même si u
 #. Label of the debit_to (Link) field in DocType 'Sales Invoice'
 #: accounts/doctype/pos_invoice/pos_invoice.json
 #: accounts/doctype/sales_invoice/sales_invoice.json
-#: accounts/doctype/sales_invoice/sales_invoice.py:920
-#: controllers/accounts_controller.py:2007
+#: accounts/doctype/sales_invoice/sales_invoice.py:901
+#: accounts/doctype/sales_invoice/sales_invoice.py:912
+#: controllers/accounts_controller.py:2091
 msgid "Debit To"
 msgstr "Compte débiteur"
 
@@ -16189,7 +16186,7 @@ msgstr "nomenclature par défaut ({0}) doit être actif pour ce produit ou son m
 msgid "Default BOM for {0} not found"
 msgstr "nomenclature par défaut {0} introuvable"
 
-#: controllers/accounts_controller.py:3440
+#: controllers/accounts_controller.py:3514
 msgid "Default BOM not found for FG Item {0}"
 msgstr "Aucune nomenclature par défaut n'a été trouvée pour le produit fini {0}"
 
@@ -17025,7 +17022,7 @@ msgstr "Livraisons"
 #. Workspace header for Selling Flow Workspace
 #: selling/workspace/selling_flow/selling_flow.json
 msgid "Delivering"
-msgstr "Livraisons"
+msgstr "En livraison"
 
 #. Option for the 'Purpose' (Select) field in DocType 'Pick List'
 #: accounts/doctype/sales_invoice/sales_invoice.js:133
@@ -17133,7 +17130,7 @@ msgstr "Bon(s) de livraison créé(s) pour la liste de sélection"
 
 #. Label of a shortcut in the Stock Movements Workspace
 #. Label of a quick list in the Stock Movements Workspace
-#: accounts/report/accounts_receivable/accounts_receivable.py:1083
+#: accounts/report/accounts_receivable/accounts_receivable.py:1078
 #: stock/doctype/delivery_trip/delivery_trip.js:73
 #: stock/workspace/stock_movements/stock_movements.json
 msgid "Delivery Notes"
@@ -17177,6 +17174,7 @@ msgstr "Livraison à"
 msgid "Delivery Trends"
 msgstr "Tendance des livraisons"
 
+#. Label of the delivery_trip (Link) field in DocType 'Delivery Note'
 #. Name of a DocType
 #: stock/doctype/delivery_note/delivery_note.js:233
 #: stock/doctype/delivery_trip/delivery_trip.json
@@ -20641,8 +20639,8 @@ msgstr "Gain ou perte de change"
 msgid "Exchange Gain/Loss"
 msgstr "Gains / pertes de change"
 
-#: controllers/accounts_controller.py:1424
-#: controllers/accounts_controller.py:1504
+#: controllers/accounts_controller.py:1461
+#: controllers/accounts_controller.py:1546
 msgid "Exchange Gain/Loss amount has been booked through {0}"
 msgstr "Le montant de gain/perte de change a été comptabilisé via cette {0}"
 
@@ -21291,7 +21289,7 @@ msgstr "Échec"
 msgid "Failed Billing"
 msgstr "Facturations en échec"
 
-#: bulk_transaction/doctype/bulk_transaction_log/bulk_transaction_log.js:9
+#: bulk_transaction/doctype/bulk_transaction_log/bulk_transaction_log.js:17
 msgid "Failed Entries"
 msgstr "Ecritures en erreur"
 
@@ -21592,7 +21590,7 @@ msgstr "FIltrer sur un paiement"
 #. Label of the filters_section (Section Break) field in DocType 'Closing Stock
 #. Balance'
 #. Label of a field in the Event Card web template
-#: accounts/doctype/payment_entry/payment_entry.js:742
+#: accounts/doctype/payment_entry/payment_entry.js:920
 #: accounts/doctype/payment_reconciliation/payment_reconciliation.json
 #: accounts/doctype/pos_profile/pos_profile.json
 #: accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json
@@ -21801,15 +21799,15 @@ msgstr "Qté d'article de produit fini"
 msgid "Finished Good Item Quantity"
 msgstr "Quantité d'article du produit fini"
 
-#: controllers/accounts_controller.py:3428
+#: controllers/accounts_controller.py:3500
 msgid "Finished Good Item is not specified for service item {0}"
 msgstr "Aucun produit fini n'a été associé au service {0}"
 
-#: controllers/accounts_controller.py:3443
+#: controllers/accounts_controller.py:3517
 msgid "Finished Good Item {0} Qty can not be zero"
 msgstr "La qté de produit fini {0} ne peut être égale à zéro"
 
-#: controllers/accounts_controller.py:3437
+#: controllers/accounts_controller.py:3511
 msgid "Finished Good Item {0} must be a sub-contracted item"
 msgstr "Le produit fini {0} doit être un article sous-traité"
 
@@ -22155,7 +22153,7 @@ msgstr "N° de folio"
 msgid "Following Material Requests have been raised automatically based on Item's re-order level"
 msgstr "Les Demandes de Matériel suivantes ont été créées automatiquement sur la base du niveau de réapprovisionnement de l'Article"
 
-#: selling/doctype/customer/customer.py:802
+#: selling/doctype/customer/customer.py:793
 msgid "Following fields are mandatory to create address:"
 msgstr "Les champs suivants sont obligatoires pour créer une adresse"
 
@@ -22811,6 +22809,11 @@ msgstr "De la date de paiement"
 #: manufacturing/report/work_order_summary/work_order_summary.js:23
 msgid "From Posting Date"
 msgstr "Date de début de comptabilisation initiale"
+
+#. Label of the prospect_name (Link) field in DocType 'Customer'
+#: selling/doctype/customer/customer.json
+msgid "From Prospect"
+msgstr "Créé depuis le prospect"
 
 #. Label of the from_range (Float) field in DocType 'Item Attribute'
 #. Label of the from_range (Float) field in DocType 'Item Variant Attribute'
@@ -26320,8 +26323,8 @@ msgstr "Instrument"
 msgid "Insufficient Capacity"
 msgstr "Capacité insuffisante"
 
-#: controllers/accounts_controller.py:3355
-#: controllers/accounts_controller.py:3379
+#: controllers/accounts_controller.py:3433
+#: controllers/accounts_controller.py:3457
 msgid "Insufficient Permissions"
 msgstr "Autorisations insuffisantes"
 
@@ -26482,7 +26485,7 @@ msgstr "Interne"
 msgid "Internal Customer"
 msgstr "Client interne"
 
-#: selling/doctype/customer/customer.py:220
+#: selling/doctype/customer/customer.py:222
 msgid "Internal Customer for company {0} already exists"
 msgstr "Un client interne existe déjà pour la société {0}"
 
@@ -26557,8 +26560,8 @@ msgstr "Invalide {0}"
 #: accounts/doctype/sales_invoice/sales_invoice.py:925
 #: assets/doctype/asset_category/asset_category.py:70
 #: assets/doctype/asset_category/asset_category.py:98
-#: controllers/accounts_controller.py:2737
-#: controllers/accounts_controller.py:2743
+#: controllers/accounts_controller.py:2835
+#: controllers/accounts_controller.py:2841
 msgid "Invalid Account"
 msgstr "Compte invalide"
 
@@ -26587,7 +26590,7 @@ msgid "Invalid Company for Inter Company Transaction."
 msgstr "Société invalide pour une transaction inter-société"
 
 #: assets/doctype/asset/asset.py:247 assets/doctype/asset/asset.py:254
-#: controllers/accounts_controller.py:2758
+#: controllers/accounts_controller.py:2856
 msgid "Invalid Cost Center"
 msgstr "Centre de coût non valide"
 
@@ -26641,7 +26644,7 @@ msgstr "Ecriture d'ouverture invalide"
 msgid "Invalid POS Invoices"
 msgstr "Factures de point de vente invalides"
 
-#: accounts/doctype/account/account.py:320
+#: accounts/doctype/account/account.py:314
 msgid "Invalid Parent Account"
 msgstr "Compte parent invalide"
 
@@ -26665,7 +26668,11 @@ msgstr "Priorité invalide"
 msgid "Invalid Process Loss Configuration"
 msgstr "Configuration des pertes du processus invalide"
 
-#: controllers/accounts_controller.py:3394
+#: accounts/doctype/payment_entry/payment_entry.py:666
+msgid "Invalid Purchase Invoice"
+msgstr "Facture d'achat invalide"
+
+#: controllers/accounts_controller.py:3470
 msgid "Invalid Qty"
 msgstr "Qté non valide"
 
@@ -28830,7 +28837,7 @@ msgstr "Article non trouvé pour l'agenda Google {0}"
 msgid "Item operation"
 msgstr "Opération de l'article"
 
-#: controllers/accounts_controller.py:3420
+#: controllers/accounts_controller.py:3492
 msgid "Item qty can not be updated as raw materials are already processed."
 msgstr "La qté de matériel ne peut pas être mise à jour car les matières premières ont déjà été utilisées."
 
@@ -28958,6 +28965,11 @@ msgstr "Article {0}: {1} qté produite"
 #: stock/doctype/stock_reconciliation/stock_reconciliation.py:1251
 msgid "Item {} does not exist."
 msgstr "L'article {} n'existe pas."
+
+#. Name of the Dashboard Chart'Item-wise Annual Sales'
+#: selling/dashboard_chart/item_wise_annual_sales/item_wise_annual_sales.json
+msgid "Item-wise Annual Sales"
+msgstr "Ventes annuelles par article"
 
 #. Name of the Dashboard Chart'Item-wise Annual Sales'
 #: selling/dashboard_chart/item_wise_annual_sales/item_wise_annual_sales.json
@@ -29105,7 +29117,7 @@ msgstr "Articles demandés"
 msgid "Items To Be Requested"
 msgstr "Projection des commandes d'articles"
 
-#: controllers/accounts_controller.py:3640
+#: controllers/accounts_controller.py:3716
 msgid "Items cannot be updated as Subcontracting Order is created against the Purchase Order {0}."
 msgstr "Les articles ne peuvent pas être mis à jour car une commande de sous-traitance a été créée pour la commande fournisseur {0}."
 
@@ -30230,7 +30242,7 @@ msgstr "Clics négatifs"
 msgid "Limit"
 msgstr "Limite"
 
-#: controllers/status_updater.py:370
+#: controllers/status_updater.py:379
 msgid "Limit Crossed"
 msgstr "Limite Dépassée"
 
@@ -31190,7 +31202,7 @@ msgstr "Obligatoire pour le bilan"
 msgid "Mandatory For Profit and Loss Account"
 msgstr "Obligatoire pour le compte de résultat"
 
-#: selling/doctype/quotation/quotation.py:578
+#: selling/doctype/quotation/quotation.py:600
 msgid "Mandatory Missing"
 msgstr "Champs obligatoires manquants"
 
@@ -32190,7 +32202,7 @@ msgstr "Fusionner avec un compte existant"
 msgid "Merged"
 msgstr "Fusionné"
 
-#: accounts/doctype/account/account.py:621
+#: accounts/doctype/account/account.py:612
 msgid "Merging is only possible if following properties are same in both records. Is Group, Root Type, Company and Account Currency"
 msgstr "La fusion n'est possible que si les propriétés suivantes sont identiques entre les deux documents: Est un groupe, Société et Devise du compte"
 
@@ -32594,7 +32606,7 @@ msgstr "Numéro de référence manquant"
 msgid "Missing Serial No Bundle"
 msgstr "Ensemble de n° de série manquant"
 
-#: selling/doctype/customer/customer.py:805
+#: selling/doctype/customer/customer.py:796
 msgid "Missing Values Required"
 msgstr "Champs obligatoires manquants"
 
@@ -32666,7 +32678,7 @@ msgstr "N° mobile"
 
 #. Label of the mobile_number (Data) field in DocType 'Event Registration'
 #. Label of a field in the event-registration-form web form
-#: public/js/utils/contact_address_quick_entry.js:106
+#: public/js/utils/contact_address_quick_entry.js:111
 #: venue/doctype/event_registration/event_registration.json
 #: venue/web_form/event_registration_form/event_registration_form.json
 msgid "Mobile Number"
@@ -33611,7 +33623,7 @@ msgstr "Poids net"
 msgid "Net Weight UOM"
 msgstr "Unité de mesure poids net"
 
-#: controllers/accounts_controller.py:1324
+#: controllers/accounts_controller.py:1357
 msgid "Net total calculation precision loss"
 msgstr "Perte calculée liée à une différence de précision"
 
@@ -34411,7 +34423,7 @@ msgstr "Non autorisé"
 #: manufacturing/doctype/production_plan/production_plan.py:928
 #: manufacturing/doctype/production_plan/production_plan.py:1632
 #: projects/doctype/timesheet/timesheet.json
-#: public/js/controllers/buying.js:436 selling/doctype/customer/customer.py:130
+#: public/js/controllers/buying.js:431 selling/doctype/customer/customer.py:131
 #: selling/doctype/sales_order/sales_order.js:1249
 #: stock/doctype/item/item.js:524 stock/doctype/item/item.py:576
 #: stock/doctype/item_price/item_price.json
@@ -36111,7 +36123,7 @@ msgstr "Tolérance au sur-transfert (%)"
 msgid "Overbilling of {0} {1} ignored for item {2} because you have {3} role."
 msgstr "La sur-facturation de {0} {1} a été ignorée pour l'article {2} car vous avez le rôle {3}."
 
-#: controllers/accounts_controller.py:1844
+#: controllers/accounts_controller.py:1883
 msgid "Overbilling of {} ignored because you have {} role."
 msgstr "La surfacturation de {} a été ignorée parce que vous avez le rôle {}."
 
@@ -37124,7 +37136,7 @@ msgstr "Devise du Compte de Tiers"
 msgid "Party Account No. (Bank Statement)"
 msgstr "Compte bancaire du tiers (Relevé bancaire)"
 
-#: controllers/accounts_controller.py:2104
+#: controllers/accounts_controller.py:2183
 msgid "Party Account {0} currency ({1}) and document currency ({2}) should be same"
 msgstr "La devise ({1}) du compte de tiers {0} et la devise du document ({2}) doivent être identiques"
 
@@ -38145,7 +38157,7 @@ msgstr "En attente de validation"
 msgid "Pending Work Order"
 msgstr "Ordre de travail en cours"
 
-#: setup/doctype/email_digest/email_digest.py:140
+#: setup/doctype/email_digest/email_digest.py:137
 msgid "Pending activities for today"
 msgstr "Activités en attente du jour"
 
@@ -38914,7 +38926,7 @@ msgstr "Veuillez ajouter des crédits de réservation avant de faire une déduct
 msgid "Please add the account to root level Company - {0}"
 msgstr "Veuillez ajouter le compte au niveau racine Société - {0}"
 
-#: accounts/doctype/account/account.py:186
+#: accounts/doctype/account/account.py:180
 msgid "Please add the account to root level Company - {}"
 msgstr "Veuillez ajouter le compte au niveau de la racine de la société - {}"
 
@@ -38995,7 +39007,7 @@ msgstr "Veuillez configurer un journal comptable pour ce type de transaction et 
 msgid "Please configure at least one active item for your subscription."
 msgstr "Veuillez configurer au moins un article actif pour votre abonnement."
 
-#: selling/doctype/customer/customer.py:600
+#: selling/doctype/customer/customer.py:598
 msgid "Please contact any of the following users to extend the credit limits for {0}: {1}"
 msgstr "Veuillez contacter un des utilisateurs suivants pour étendre la limite de crédit pour {0}: {1}"
 
@@ -39003,11 +39015,11 @@ msgstr "Veuillez contacter un des utilisateurs suivants pour étendre la limite 
 msgid "Please contact any of the following users to {} this transaction."
 msgstr "Veuillez contacrer l'un des utilisateurs suivants pour {} cette transaction."
 
-#: selling/doctype/customer/customer.py:593
+#: selling/doctype/customer/customer.py:591
 msgid "Please contact your administrator to extend the credit limits for {0}."
 msgstr "Veuillez contacter votre administrateur pour étendre les limites de crédit pour {0}"
 
-#: accounts/doctype/account/account.py:317
+#: accounts/doctype/account/account.py:311
 msgid "Please convert the parent account in corresponding child company to a group account."
 msgstr "Veuillez convertir le compte parent en groupe dans la filiale correspondante."
 
@@ -39015,7 +39027,7 @@ msgstr "Veuillez convertir le compte parent en groupe dans la filiale correspond
 msgid "Please create <a href='/app/List/Sepa Direct Debit Settings/List'>Sepa Direct Debit Settings</a> for company {0}"
 msgstr "Veuillez créer des <a href='/app/List/Sepa Direct Debit Settings/List'>paramètres de prélèvement Sepa</a> pour la société {0}"
 
-#: selling/doctype/quotation/quotation.py:576
+#: selling/doctype/quotation/quotation.py:598
 msgid "Please create Customer from Lead {0}."
 msgstr "Veuillez créer un client depuis le prospect {0}"
 
@@ -39220,7 +39232,7 @@ msgstr "Veuillez d'abord entrer une Société"
 msgid "Please enter company name first"
 msgstr "Veuillez d'abord entrer le nom de l'entreprise"
 
-#: controllers/accounts_controller.py:2509
+#: controllers/accounts_controller.py:2593
 msgid "Please enter default currency in Company Master"
 msgstr "Veuillez entrer la devise par défaut dans les Données de Base de la Société"
 
@@ -39490,7 +39502,7 @@ msgstr "Veuillez sélectionner la Date de Début et Date de Fin pour l'Article {
 msgid "Please select Subcontracting Order instead of Purchase Order {0}"
 msgstr "Veuillez sélectionner un ordre de sous-traitance au lieu de la commande fournisseur {0}"
 
-#: controllers/accounts_controller.py:2415
+#: controllers/accounts_controller.py:2492
 msgid "Please select Unrealized Profit / Loss account or add default Unrealized Profit / Loss account account for company {0}"
 msgstr "Veuilez sélectionner un compte de bénéfice/perte non réalisé ou ajoutez-en un pour la société {0}"
 
@@ -39906,7 +39918,7 @@ msgstr "Veuillez définir un filtre basé sur l'Article ou l'Entrepôt"
 msgid "Please set filters"
 msgstr "Veuillez définir des filtres"
 
-#: controllers/accounts_controller.py:2017
+#: controllers/accounts_controller.py:2099
 msgid "Please set one of the following:"
 msgstr "Veuillez définir l'un des éléments suivants:"
 
@@ -39977,8 +39989,8 @@ msgstr "Veuillez spécifier la Société"
 msgid "Please specify Company to proceed"
 msgstr "Veuillez spécifier la Société pour continuer"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1256
-#: controllers/accounts_controller.py:2717
+#: accounts/doctype/payment_entry/payment_entry.js:1510
+#: controllers/accounts_controller.py:2815
 #: public/js/controllers/accounts.js:117
 msgid "Please specify a valid Row ID for row {0} in table {1}"
 msgstr "Veuillez spécifier un N° de Ligne valide pour la ligne {0} de la table {1}"
@@ -40146,7 +40158,7 @@ msgstr "Clé du titre du message"
 
 #. Label of a field in the addresses web form
 #: crm/report/lead_details/lead_details.py:60
-#: selling/report/address_and_contacts/address_and_contacts.py:39
+#: selling/report/address_and_contacts/address_and_contacts.py:37
 #: utilities/web_form/addresses/addresses.json
 msgid "Postal Code"
 msgstr "Code postal"
@@ -41159,7 +41171,7 @@ msgstr "Priorités"
 #: projects/doctype/project/project.json projects/doctype/task/task.json
 #: projects/report/delayed_tasks_summary/delayed_tasks_summary.js:19
 #: projects/report/delayed_tasks_summary/delayed_tasks_summary.py:92
-#: projects/report/project_summary/project_summary.js:37
+#: projects/report/project_summary/project_summary.js:36
 #: projects/web_form/tasks/tasks.json
 #: stock/doctype/putaway_rule/putaway_rule.json
 #: support/doctype/issue/issue.json
@@ -41828,7 +41840,7 @@ msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100
 #: projects/report/timesheet_billing_summary/timesheet_billing_summary.js:51
 #: projects/report/timesheet_billing_summary/timesheet_billing_summary.py:25
 #: projects/web_form/tasks/tasks.json projects/workspace/projects/projects.json
-#: public/js/financial_statements.js:197 public/js/projects/timer.js:10
+#: public/js/financial_statements.js:258 public/js/projects/timer.js:14
 #: public/js/purchase_trends_filters.js:52 public/js/sales_trends_filters.js:28
 #: selling/doctype/installation_note/installation_note.json
 #: selling/doctype/sales_order/sales_order.js:800
@@ -42600,7 +42612,7 @@ msgstr "Commandes d'achat à facturer"
 msgid "Purchase Orders to Receive"
 msgstr "Commandes d'achat à recevoir"
 
-#: controllers/accounts_controller.py:1648
+#: controllers/accounts_controller.py:1706
 msgid "Purchase Orders {0} are un-linked"
 msgstr "Les bons de commande {0} ne sont pas liés."
 
@@ -45649,7 +45661,7 @@ msgstr "Renommez la valeur de l'attribut dans l'attribut de l'article."
 msgid "Rename Log"
 msgstr "Journal des Renommages"
 
-#: accounts/doctype/account/account.py:550
+#: accounts/doctype/account/account.py:543
 msgid "Rename Not Allowed"
 msgstr "Le renommage n'est pas autorisé"
 
@@ -45658,7 +45670,7 @@ msgstr "Le renommage n'est pas autorisé"
 msgid "Rename Tool"
 msgstr "Outil de Renommage"
 
-#: accounts/doctype/account/account.py:542
+#: accounts/doctype/account/account.py:535
 msgid "Renaming it is only allowed via parent company {0}, to avoid mismatch."
 msgstr "Le renommage est seulement autorisé via la société mère {0}, pour éviter les non-concordances"
 
@@ -45848,7 +45860,7 @@ msgstr "Filtres du rapport"
 msgid "Report Type"
 msgstr "Type de rapport"
 
-#: accounts/doctype/account/account.py:395
+#: accounts/doctype/account/account.py:389
 msgid "Report Type is mandatory"
 msgstr "Le Type de Rapport est nécessaire"
 
@@ -47018,11 +47030,11 @@ msgstr "Type de racine"
 msgid "Root Type for {0} must be one of the Asset, Liability, Income, Expense and Equity"
 msgstr "Le type de racine pour {0} doit être un des éléments suivants : actif, passif, revenu, dépense et capitaux propres."
 
-#: accounts/doctype/account/account.py:392
+#: accounts/doctype/account/account.py:386
 msgid "Root Type is mandatory"
 msgstr "Le Type de racine est obligatoire"
 
-#: accounts/doctype/account/account.py:166
+#: accounts/doctype/account/account.py:162
 msgid "Root cannot be edited."
 msgstr "La Racine ne peut pas être modifiée."
 
@@ -47290,23 +47302,23 @@ msgstr "Ligne #{0}: Le numéro de lot {1} est déjà sélectionné."
 msgid "Row #{0}: Cannot allocate more than {1} against payment term {2}"
 msgstr "Ligne #{0} : Impossible d'allouer plus de {1} aux conditions de paiement {2}."
 
-#: controllers/accounts_controller.py:3288
+#: controllers/accounts_controller.py:3366
 msgid "Row #{0}: Cannot delete item {1} which has already been billed."
 msgstr "Ligne #{0}: Impossible de supprimer l'article {1} déjà facturé."
 
-#: controllers/accounts_controller.py:3262
+#: controllers/accounts_controller.py:3340
 msgid "Row #{0}: Cannot delete item {1} which has already been delivered"
 msgstr "Ligne #{0}: Impossible de supprimer l'article {1} déjà livré."
 
-#: controllers/accounts_controller.py:3281
+#: controllers/accounts_controller.py:3359
 msgid "Row #{0}: Cannot delete item {1} which has already been received"
 msgstr "Ligne #{0}: Impossible de supprimer l'article {1} déjà reçu."
 
-#: controllers/accounts_controller.py:3268
+#: controllers/accounts_controller.py:3346
 msgid "Row #{0}: Cannot delete item {1} which has work order assigned to it."
 msgstr "Ligne #{0}: Impossible de supprimer l'article {1} lié à un ordre de travail."
 
-#: controllers/accounts_controller.py:3274
+#: controllers/accounts_controller.py:3352
 msgid "Row #{0}: Cannot delete item {1} which is assigned to customer's purchase order."
 msgstr "Ligne #{0}: Impossible de supprimer l'article {1} assigné à la commande fournisseur du client."
 
@@ -47314,7 +47326,7 @@ msgstr "Ligne #{0}: Impossible de supprimer l'article {1} assigné à la command
 msgid "Row #{0}: Cannot select Supplier Warehouse while suppling raw materials to subcontractor"
 msgstr "Ligne #{0}: Il n'est pas possible de sélectionner un entrepôt fournisseur si l'on fournit les matières premières à un sous-traitant"
 
-#: controllers/accounts_controller.py:3533
+#: controllers/accounts_controller.py:3608
 msgid "Row #{0}: Cannot set Rate if amount is greater than billed amount for Item {1}."
 msgstr "Ligne n ° {0}: impossible de définir le prix si le montant est supérieur au montant facturé pour l'élément {1}."
 
@@ -47499,7 +47511,12 @@ msgstr "Ligne #{0}: La quantité doit être un nombre positif"
 msgid "Row #{0}: Qty should be less than or equal to Available Qty to Reserve (Actual Qty - Reserved Qty) {1} for Iem {2} against Batch {3} in Warehouse {4}."
 msgstr "Ligne #{0}: La qté doit être inférieure ou égale à la qté disponible à réserver (Qté actuelle - Qté réservée) {1} pour l'article {2} et le lot {3} dans l'entrepôt {4}."
 
-#: stock/doctype/stock_reservation_entry/stock_reservation_entry.py:982
+#: controllers/accounts_controller.py:1094
+#: controllers/accounts_controller.py:3467
+msgid "Row #{0}: Quantity for Item {1} cannot be zero."
+msgstr "Ligne #{0}: La quantité associée à l'article {0} ne peut pas être égale à zéro."
+
+#: stock/doctype/stock_reservation_entry/stock_reservation_entry.py:965
 msgid "Row #{0}: Quantity to reserve for the Item {1} should be greater than 0."
 msgstr "Ligne #{0}: La quantité à réserver pour l'article {1} doit être supérieure à 0"
 
@@ -47763,7 +47780,7 @@ msgstr "Ligne #{0}: La quantité acceptée et la quantité rejetée ne peuvent p
 msgid "Row {0}: Account {1} and Party Type {2} have different account types"
 msgstr "Ligne #{0}: Le compte {1} et le type de tiers {2} ont des types de compte différents"
 
-#: controllers/accounts_controller.py:2742
+#: controllers/accounts_controller.py:2840
 msgid "Row {0}: Account {1} is a Group Account"
 msgstr "Ligne {0}: Le compte {1} est un groupe de comptes"
 
@@ -47803,7 +47820,7 @@ msgstr "Ligne {0}: Les valeurs au débit et au crédit ne peuvent pas être tout
 msgid "Row {0}: Conversion Factor is mandatory"
 msgstr "Ligne {0} : Le Facteur de Conversion est obligatoire"
 
-#: controllers/accounts_controller.py:2755
+#: controllers/accounts_controller.py:2853
 msgid "Row {0}: Cost Center {1} does not belong to Company {2}"
 msgstr "Ligne {0} : Le Centre de coût {1} n'appartient pas à la Société {2}"
 
@@ -47831,7 +47848,7 @@ msgstr "Ligne {0}: L'entrepôt de livraison ({1}) et l'entrepôt client ({2}) ne
 msgid "Row {0}: Depreciation Start Date is required"
 msgstr "Ligne {0}: la date de début de l'amortissement est obligatoire"
 
-#: controllers/accounts_controller.py:2336
+#: controllers/accounts_controller.py:2413
 msgid "Row {0}: Due Date in the Payment Terms table cannot be before Posting Date"
 msgstr "Ligne {0}: La date d'échéance dans la table de termes de paiement ne peut pas être avant la date de comptabilisation"
 
@@ -48046,7 +48063,7 @@ msgstr "Ligne {0} : {1} {2} ne correspond pas à {3}"
 msgid "Row {0}: {2} Item {1} does not exist in {2} {3}"
 msgstr "Ligne #{0}: L'article rendu {1} n'exite pas dans {1} {2}"
 
-#: controllers/accounts_controller.py:2734
+#: controllers/accounts_controller.py:2832
 msgid "Row {0}: {3} Account {1} does not belong to Company {2}"
 msgstr "Ligne {0} : Le compte de {3} {1} n'appartient pas à l'entreprise {2}."
 
@@ -48080,7 +48097,7 @@ msgstr "Lignes supprimées dans {0}"
 msgid "Rows with Same Account heads will be merged on Ledger"
 msgstr "Les lignes associées aux mêmes comptes comptables seront fusionnées dans le grand livre"
 
-#: controllers/accounts_controller.py:2345
+#: controllers/accounts_controller.py:2423
 msgid "Rows with duplicate due dates in other rows were found: {0}"
 msgstr "Des lignes avec des dates d'échéance en double dans les autres lignes ont été trouvées: {0}"
 
@@ -49891,7 +49908,7 @@ msgstr "Sélectionnez d'abord la société"
 msgid "Select company name first."
 msgstr "Sélectionner d'abord le nom de la société."
 
-#: controllers/accounts_controller.py:2525
+#: controllers/accounts_controller.py:2609
 msgid "Select finance book for the item {0} at row {1}"
 msgstr "Sélectionner un livre comptable pour l'article {0} à la ligne {1}"
 
@@ -51730,7 +51747,7 @@ msgstr "Qté de Pénurie"
 msgid "Shortcuts"
 msgstr "Raccourcis"
 
-#: accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js:49
+#: accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js:47
 msgid "Should be checked if this template is disabled"
 msgstr "Doit être coché si ce modèle est désactivé"
 
@@ -52987,8 +53004,8 @@ msgstr "Relevé de Compte"
 #: support/doctype/pause_sla_on_status/pause_sla_on_status.json
 #: support/doctype/sla_fulfilled_on_status/sla_fulfilled_on_status.json
 #: support/doctype/warranty_claim/warranty_claim.json
-#: support/report/issue_analytics/issue_analytics.js:52
-#: support/report/issue_summary/issue_summary.js:39
+#: support/report/issue_analytics/issue_analytics.js:51
+#: support/report/issue_summary/issue_summary.js:38
 #: support/web_form/issues/issues.json telephony/doctype/call_log/call_log.json
 #: templates/pages/projects.html:25 templates/pages/projects.html:47
 #: templates/pages/projects.html:67 templates/pages/task_info.html:69
@@ -54020,7 +54037,7 @@ msgstr "Subdivision"
 #: projects/report/delayed_tasks_summary/delayed_tasks_summary.py:90
 #: projects/web_form/tasks/tasks.json
 #: quality_management/doctype/non_conformance/non_conformance.json
-#: support/doctype/issue/issue.js:98 support/doctype/issue/issue.json
+#: support/doctype/issue/issue.js:112 support/doctype/issue/issue.json
 #: support/web_form/issues/issues.json templates/pages/task_info.html:44
 msgid "Subject"
 msgstr "Sujet"
@@ -55193,7 +55210,7 @@ msgstr "Le système créera automatiquement les numéros de série / lot pour le
 msgid "System will fetch all the entries if limit value is zero."
 msgstr "Le système va récupérer toutes les écritures si la valeur limite est zéro"
 
-#: controllers/accounts_controller.py:1804
+#: controllers/accounts_controller.py:1843
 msgid "System will not check over billing since amount for Item {0} in {1} is zero"
 msgstr "Le système ne vérifiera pas la surfacturation puisque le montant de l'article {0} dans {1} est égal à zéro."
 
@@ -55545,7 +55562,7 @@ msgstr "Droit de douane"
 #: projects/report/daily_timesheet_summary/daily_timesheet_summary.py:33
 #: projects/report/delayed_tasks_summary/delayed_tasks_summary.py:89
 #: projects/web_form/tasks/tasks.json projects/workspace/projects/projects.json
-#: public/js/projects/timer.js:11 support/doctype/issue/issue.js:24
+#: public/js/projects/timer.js:15 support/doctype/issue/issue.js:33
 #: templates/pages/projects.html:57 templates/pages/timelog_info.html:28
 msgid "Task"
 msgstr "Tâche"
@@ -55864,7 +55881,7 @@ msgstr "Un modèle de taxes est obligatoire."
 msgid "Tax Templates"
 msgstr "Modèles de taxe"
 
-#: accounts/report/sales_register/sales_register.py:294
+#: accounts/report/sales_register/sales_register.py:295
 msgid "Tax Total"
 msgstr "Total des taxes"
 
@@ -56823,7 +56840,7 @@ msgstr "Le stock réservé est libéré lorsque vous mettre à jour les articles
 msgid "The reserved stock will be released. Are you certain you wish to proceed?"
 msgstr "Le stock réservé sera libéré. Etes-vous certain·e de vouloir continuer ?"
 
-#: accounts/doctype/account/account.py:169
+#: accounts/doctype/account/account.py:165
 msgid "The root account {0} must be a group"
 msgstr "Le compte racine {0} doit être un groupe"
 
@@ -58121,8 +58138,8 @@ msgstr "Pour activer la comptabilisation des immobilisations en cours,"
 msgid "To include non-stock items in the material request planning. i.e. Items for which 'Maintain Stock' checkbox is unticked."
 msgstr "Pour inclure les articles non stockés dans la planification des demandes de matériel, c'est-à-dire les articles pour lesquels la case \"Est un article en stock\" n'est pas cochée."
 
-#: accounts/doctype/payment_entry/payment_entry.py:1618
-#: controllers/accounts_controller.py:2765
+#: accounts/doctype/payment_entry/payment_entry.py:1819
+#: controllers/accounts_controller.py:2863
 msgid "To include tax in row {0} in Item rate, taxes in rows {1} must also be included"
 msgstr "Pour inclure la taxe de la ligne {0} dans le prix de l'Article, les taxes des lignes {1} doivent également être incluses"
 
@@ -58130,7 +58147,7 @@ msgstr "Pour inclure la taxe de la ligne {0} dans le prix de l'Article, les taxe
 msgid "To merge, following properties must be same for both items"
 msgstr "Pour fusionner, les propriétés suivantes doivent être les mêmes pour les deux articles"
 
-#: accounts/doctype/account/account.py:546
+#: accounts/doctype/account/account.py:539
 msgid "To overrule this, enable '{0}' in company {1}"
 msgstr "Pour contourner cela, activez '{0}' dans la société {1}"
 
@@ -58898,7 +58915,7 @@ msgstr "Encours Total"
 msgid "Total Paid Amount"
 msgstr "Montant Total Payé"
 
-#: controllers/accounts_controller.py:2393
+#: controllers/accounts_controller.py:2470
 msgid "Total Payment Amount in Payment Schedule must be equal to Grand / Rounded Total"
 msgstr "Le montant total du paiement dans l'échéancier doit être égal au Total Général / Total Arrondi"
 
@@ -59238,7 +59255,7 @@ msgstr "Poids total"
 msgid "Total Working Hours"
 msgstr "Total des heures travaillées"
 
-#: controllers/accounts_controller.py:1990
+#: controllers/accounts_controller.py:2034
 msgid "Total advance ({0}) against Order {1} cannot be greater than the Grand Total ({2})"
 msgstr "Avance totale ({0}) pour la Commande {1} ne peut pas être supérieure au Total Général ({2})"
 
@@ -59246,7 +59263,7 @@ msgstr "Avance totale ({0}) pour la Commande {1} ne peut pas être supérieure a
 msgid "Total allocated percentage for sales team should be 100"
 msgstr "Pourcentage total attribué à l'équipe commerciale devrait être de 100"
 
-#: selling/doctype/customer/customer.py:162
+#: selling/doctype/customer/customer.py:164
 msgid "Total contribution percentage should be equal to 100"
 msgstr "Le pourcentage total de contribution doit être égal à 100"
 
@@ -61312,8 +61329,8 @@ msgstr "Le taux de valorisation pour les articles fournés par le client a été
 msgid "Valuation rate for the item as per Sales Invoice (Only for Internal Transfers)"
 msgstr "Taux de valorisation de l'article d'après la facture de vente (Seulement pour les transferts internes)"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1642
-#: controllers/accounts_controller.py:2789
+#: accounts/doctype/payment_entry/payment_entry.py:1843
+#: controllers/accounts_controller.py:2887
 msgid "Valuation type charges can not be marked as Inclusive"
 msgstr "Les charges de type Valorisation ne peuvent pas avoir de taxe incluse dans leur prix"
 
@@ -61343,8 +61360,8 @@ msgstr "Frais de type valorisation ne peuvent pas être marqués comme inclus"
 #: selling/report/sales_analytics/sales_analytics.js:28
 #: setup/doctype/uom_conversion_factor/uom_conversion_factor.json
 #: stock/doctype/shipment_delivery_note/shipment_delivery_note.json
-#: stock/report/stock_analytics/stock_analytics.js:27
-#: stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:109
+#: stock/report/stock_analytics/stock_analytics.js:26
+#: stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:107
 #: venue/web_template/event_card/event_card.json
 msgid "Value"
 msgstr "Valeur"
@@ -62393,10 +62410,10 @@ msgstr "Avertir lors des nouveaux Bons de Commande"
 msgid "Warn for new Request for Quotations"
 msgstr "Avertir lors d'une nouvelle Demande de Devis"
 
-#: accounts/doctype/payment_entry/payment_entry.py:618
-#: controllers/accounts_controller.py:1807
-#: stock/doctype/delivery_trip/delivery_trip.js:129
-#: utilities/transaction_base.py:149
+#: accounts/doctype/payment_entry/payment_entry.py:708
+#: controllers/accounts_controller.py:1846
+#: stock/doctype/delivery_trip/delivery_trip.js:145
+#: utilities/transaction_base.py:147
 msgid "Warning"
 msgstr "Attention"
 
@@ -62762,11 +62779,11 @@ msgstr "Quand un entrepôt parent est sélectionné, le système effectue des v�
 msgid "When creating an Item, entering a value for this field will automatically create an Item Price at the backend."
 msgstr "Lors de la création d'un article, l'entrée d'une valeur dans ce champ créera automatiquement un prix d'article dans le backend."
 
-#: accounts/doctype/account/account.py:313
+#: accounts/doctype/account/account.py:307
 msgid "While creating account for Child Company {0}, parent account {1} found as a ledger account."
 msgstr "Erreur lors de la création d'un compte pour la filiale {0}: le compte parent {1} est un compte enfant."
 
-#: accounts/doctype/account/account.py:303
+#: accounts/doctype/account/account.py:297
 msgid "While creating account for Child Company {0}, parent account {1} not found. Please create the parent account in corresponding COA"
 msgstr "Erreur lors de la création d'un compte pour la filiale {0}: le compte parent {1} n'a pas pu être trouvé. Veuillez créer le compte parent dans le plan comptable correspondant."
 
@@ -63020,7 +63037,7 @@ msgstr "Jour ouvré"
 msgid "Workday {0} has been repeated."
 msgstr "Le jour ouvré {0} a été répété"
 
-#: controllers/accounts_controller.py:3377
+#: controllers/accounts_controller.py:3455
 msgid "Workflow"
 msgstr "Flux sortant"
 
@@ -63376,7 +63393,7 @@ msgstr "Oui"
 msgid "You are already registered"
 msgstr "Vous êtes déjà inscrit·e"
 
-#: controllers/accounts_controller.py:3376
+#: controllers/accounts_controller.py:3454
 msgid "You are not allowed to update as per the conditions set in {} Workflow."
 msgstr "Vous n'êtes pas autorisé à mettre à jour d'après les conditions définies dans le flux de travail {}"
 
@@ -63388,7 +63405,7 @@ msgstr "Vous n'êtes pas autorisé à ajouter ou faire une mise à jour des écr
 msgid "You are not authorized to make/edit Stock Transactions for Item {0} under warehouse {1} before this time."
 msgstr "Vous n'êtes pas autorisé à créer/modifier des transactions de stocks pour l'article {0} dans l'entrepôt {1} avant cette date."
 
-#: accounts/doctype/account/account.py:232
+#: accounts/doctype/account/account.py:226
 msgid "You are not authorized to set Frozen value"
 msgstr "Vous n'êtes pas autorisé à définir des valeurs gelées"
 
@@ -63503,7 +63520,7 @@ msgstr "Vous ne pouvez pas valider un document vide."
 msgid "You cannot submit the order without payment."
 msgstr "Vous ne pouvez pas valider un document sans paiement."
 
-#: controllers/accounts_controller.py:3352
+#: controllers/accounts_controller.py:3430
 msgid "You do not have permissions to {} items in a {}."
 msgstr "Vous n'avez pas l'autorisation de {} des articles dans un·e {}"
 
@@ -63547,7 +63564,7 @@ msgstr "Vous devez autoriser le réapprovisionnement automatique dans les param�
 
 #: templates/pages/projects.html:134
 msgid "You haven't created a {0} yet"
-msgstr "{} actifs créés pour {}"
+msgstr "Vous n'avez pas encore créé de {0}"
 
 #: selling/page/point_of_sale/pos_controller.js:197
 msgid "You must add atleast one item to save it as draft."
@@ -63603,9 +63620,9 @@ msgstr "Votre nom *"
 #: setup/workspace/dokos_settings/dokos_settings.json
 #: setup/workspace/home/home.json
 msgid "Your Shortcuts"
-msgstr "Vos Raccourcis"
+msgstr "Vos raccourcis"
 
-#: accounts/doctype/sepa_direct_debit/sepa_direct_debit.js:54
+#: accounts/doctype/sepa_direct_debit/sepa_direct_debit.js:62
 msgid "Your XML has been generated and added to the toolbar"
 msgstr "Votre XML a été généré et ajouté à la barre latérale"
 
@@ -64139,7 +64156,11 @@ msgstr "{0} ({1}) ne peut pas être supérieur à la quantité planifiée ({2}) 
 msgid "{0} - Above"
 msgstr "{0} - Au dessus"
 
-#: controllers/accounts_controller.py:2014
+#: stock/doctype/landed_cost_voucher/landed_cost_voucher.py:288
+msgid "{0} <b>{1}</b> has submitted Assets. Remove Item <b>{2}</b> from table to continue."
+msgstr "{2} <b>{0}</b> a des actifs validés. Supprimez l'article <b>{1}</b> du tableau pour continuer."
+
+#: controllers/accounts_controller.py:2098
 msgid "{0} Account not found against Customer {1}."
 msgstr "Compte {0} non trouvé pour le client {1}."
 
@@ -64293,7 +64314,7 @@ msgstr "{0} a été utilisé {1} fois. La quantité autorisée est dépassée."
 msgid "{0} hours"
 msgstr "{0} heures"
 
-#: controllers/accounts_controller.py:2339
+#: controllers/accounts_controller.py:2418
 msgid "{0} in row {1}"
 msgstr "{0} dans la ligne {1}"
 
@@ -64332,11 +64353,11 @@ msgstr "{0} est obligatoire pour le compte {1}"
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}"
 msgstr "{0} est obligatoire. Peut-être que l'enregistrement de devise n'est pas créé pour {1} à {2}"
 
-#: controllers/accounts_controller.py:2697
+#: controllers/accounts_controller.py:2795
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}."
 msgstr "{0} est obligatoire. Peut-être qu'un enregistrement de Taux de change n'est pas créé pour {1} et {2}."
 
-#: selling/doctype/customer/customer.py:204
+#: selling/doctype/customer/customer.py:206
 msgid "{0} is not a company bank account"
 msgstr "{0} n'est pas un compte bancaire de la société"
 
@@ -64813,6 +64834,30 @@ msgstr "🏃 Vos raccourcis"
 #: quality_management/workspace/quality/quality.json
 msgid "🏃Your Shortcuts"
 msgstr "🏃 Vos raccourcis"
+
+#. Workspace header for Accounting Workspace
+#. Workspace header for CRM Workspace
+#. Workspace header for Projects Workspace
+#: accounts/workspace/accounting/accounting.json crm/workspace/crm/crm.json
+#: projects/workspace/projects/projects.json
+msgid "📊 Reports "
+msgstr "📊 Rapports"
+
+#. Workspace header for Accounting Workspace
+#. Workspace header for CRM Workspace
+#. Workspace header for Projects Workspace
+#. Workspace header for Support Workspace
+#. Workspace header for Venue Workspace
+#: accounts/workspace/accounting/accounting.json crm/workspace/crm/crm.json
+#: projects/workspace/projects/projects.json
+#: support/workspace/support/support.json venue/workspace/venue/venue.json
+msgid "🏃 Your Shortcuts"
+msgstr "🏃 Vos Raccourcis"
+
+#. Workspace header for Quality Workspace
+#: quality_management/workspace/quality/quality.json
+msgid "🏃Your Shortcuts"
+msgstr "🏃Vos raccourcis"
 
 #. Workspace header for Accounting Workspace
 #. Workspace header for CRM Workspace
