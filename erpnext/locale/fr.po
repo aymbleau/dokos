@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-08-20 08:42+0009\n"
-"PO-Revision-Date: 2024-08-20 09:19+0200\n"
+"POT-Creation-Date: 2024-08-21 08:10+0009\n"
+"PO-Revision-Date: 2024-08-21 08:21+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
 "Language: fr\n"
@@ -1024,6 +1024,11 @@ msgstr "Clé d'API"
 msgid "AWB Number"
 msgstr "Numéro AWB"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Abampere"
+msgstr ""
+
 #. Label of the abbr (Data) field in DocType 'Company'
 #: setup/doctype/company/company.json
 msgid "Abbr"
@@ -1518,6 +1523,10 @@ msgstr "Compte : {0} n'est pas autorisé dans les écritures de paiement"
 msgid "Account: {0} with currency: {1} can not be selected"
 msgstr "Compte : {0} avec la devise : {1} ne peut pas être sélectionné"
 
+#: setup/setup_wizard/data/designation.txt:1
+msgid "Accountant"
+msgstr "Comptable"
+
 #. Label of the section_break_19 (Section Break) field in DocType 'POS Profile'
 #. Label of the accounting (Section Break) field in DocType 'Purchase Invoice
 #. Item'
@@ -1535,7 +1544,8 @@ msgstr "Compte : {0} avec la devise : {1} ne peut pas être sélectionné"
 #: accounts/doctype/shipping_rule/shipping_rule.json
 #: accounts/workspace/accounting/accounting.json
 #: buying/doctype/supplier/supplier.json selling/doctype/customer/customer.json
-#: setup/workspace/home/home.json stock/doctype/item/item.json
+#: setup/setup_wizard/data/industry_type.txt:1 setup/workspace/home/home.json
+#: stock/doctype/item/item.json
 #: stock/doctype/stock_entry_detail/stock_entry_detail.json
 msgid "Accounting"
 msgstr "Comptabilité"
@@ -1632,6 +1642,7 @@ msgstr "Filtre de dimension comptable"
 #. 'Sales Invoice Item'
 #. 'Sales Taxes and Charges'
 #. Label of a shortcut in the Budget and Analytics Workspace
+#. Workspace header for Budget and Analytics Workspace
 #. 'Asset'
 #. 'Asset Capitalization'
 #. 'Asset Capitalization Asset Item'
@@ -2049,7 +2060,9 @@ msgstr "Erreur de compte manquant"
 msgid "Accounts Payable"
 msgstr "Comptes fournisseurs"
 
+#. Name of the Dashboard Chart'Accounts Payable Ageing'
 #. Label of a chart in the Finance Workspace
+#: accounts/dashboard_chart/accounts_payable_ageing/accounts_payable_ageing.json
 #: accounts/workspace/finance/finance.json
 msgid "Accounts Payable Ageing"
 msgstr "Balance agée fournisseurs"
@@ -2082,7 +2095,9 @@ msgstr "Récapitulatif des comptes fournisseurs"
 msgid "Accounts Receivable"
 msgstr "Comptes clients"
 
+#. Name of the Dashboard Chart'Accounts Receivable Ageing'
 #. Label of a chart in the Finance Workspace
+#: accounts/dashboard_chart/accounts_receivable_ageing/accounts_receivable_ageing.json
 #: accounts/workspace/finance/finance.json
 msgid "Accounts Receivable Ageing"
 msgstr "Balance agée clients"
@@ -2308,6 +2323,16 @@ msgstr "Réalisé ({})"
 msgid "Acquisition Date"
 msgstr "Date d'acquisition"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Acre"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Acre (US)"
+msgstr ""
+
 #: crm/doctype/lead/lead.js:45
 msgid "Action"
 msgstr "Action"
@@ -2457,7 +2482,14 @@ msgstr "Active la possibilité de définir un nombre de réservations simultané
 msgid "Active"
 msgstr "Actif"
 
+#. Label of a quick list in the Stock Data Workspace
+#: stock/workspace/stock_data/stock_data.json
+msgid "Active Batches"
+msgstr "Lots actifs"
+
+#. Name of the Number Card'Active Customers'
 #. Label of a number card in the Selling Data Workspace
+#: selling/number_card/active_customers/active_customers.json
 #: selling/workspace/selling_data/selling_data.json
 msgid "Active Customers"
 msgstr "Clients actifs"
@@ -2466,12 +2498,24 @@ msgstr "Clients actifs"
 msgid "Active Leads"
 msgstr "Prospects actifs"
 
+#. Label of a quick list in the Stock Data Workspace
+#: stock/workspace/stock_data/stock_data.json
+msgid "Active Serial No"
+msgstr "N° de série actif"
+
+#. Label of a quick list in the Stock Data Workspace
+#: stock/workspace/stock_data/stock_data.json
+msgid "Active Serial and Batch Bundles"
+msgstr "Ensembles de n° de série et n° de lot actifs"
+
 #. Label of the on_status_image (Attach Image) field in DocType 'Workstation'
 #: manufacturing/doctype/workstation/workstation.json
 msgid "Active Status"
 msgstr "Statut actif"
 
+#. Name of the Number Card'Active Suppliers'
 #. Label of a number card in the Purchasing Data Workspace
+#: buying/number_card/active_suppliers/active_suppliers.json
 #: buying/workspace/purchasing_data/purchasing_data.json
 msgid "Active Suppliers"
 msgstr "Fournisseurs actifs"
@@ -3129,6 +3173,11 @@ msgstr "Montant de la remise additionnelle (Devise société)"
 msgid "Additional Discount Percentage"
 msgstr "Pourcentage de remise additionnelle"
 
+#. Workspace header for Taxes Workspace
+#: accounts/workspace/taxes/taxes.json
+msgid "Additional Functionalities"
+msgstr "Fonctionnalités additionnelles"
+
 #. Label of the additional_info_section (Section Break) field in DocType
 #. 'Purchase Invoice'
 #. Label of the more_information (Section Break) field in DocType 'Sales
@@ -3325,16 +3374,20 @@ msgid "Address HTML"
 msgstr "HTML Adresse"
 
 #. Label of the address_line_1 (Data) field in DocType 'Warehouse'
+#. Label of a field in the addresses web form
 #: public/js/utils/contact_address_quick_entry.js:117
 #: selling/report/address_and_contacts/address_and_contacts.py:35
 #: stock/doctype/warehouse/warehouse.json
+#: utilities/web_form/addresses/addresses.json
 msgid "Address Line 1"
 msgstr "Adresse"
 
 #. Label of the address_line_2 (Data) field in DocType 'Warehouse'
+#. Label of a field in the addresses web form
 #: public/js/utils/contact_address_quick_entry.js:123
 #: selling/report/address_and_contacts/address_and_contacts.py:36
 #: stock/doctype/warehouse/warehouse.json
+#: utilities/web_form/addresses/addresses.json
 msgid "Address Line 2"
 msgstr "Complément d'adresse"
 
@@ -3342,6 +3395,16 @@ msgstr "Complément d'adresse"
 #: stock/doctype/delivery_stop/delivery_stop.json
 msgid "Address Name"
 msgstr "Nom de l'adresse"
+
+#. Label of a field in the addresses web form
+#: utilities/web_form/addresses/addresses.json
+msgid "Address Title"
+msgstr "Titre de l'adresse"
+
+#. Label of a field in the addresses web form
+#: utilities/web_form/addresses/addresses.json
+msgid "Address Type"
+msgstr "Type d'adresse"
 
 #. Label of the address_and_contact (Section Break) field in DocType 'Bank'
 #. Label of the address_and_contact (Section Break) field in DocType 'Bank
@@ -3389,7 +3452,9 @@ msgid "Address used to determine Tax Category in transactions"
 msgstr "Adresse utilisée pour déterminer la catégorie de taxe applicable à une transaction"
 
 #. Label of the addresses (Attach) field in DocType 'Tally Migration'
+#. Title of the addresses web form
 #: erpnext_integrations/doctype/tally_migration/tally_migration.json
+#: utilities/web_form/addresses/addresses.json
 msgid "Addresses"
 msgstr "Adresses"
 
@@ -3436,10 +3501,18 @@ msgstr "Ajustement lié à la différence de prix avec la facture d'achat"
 msgid "Adjustments Amount"
 msgstr "Montant des ajustements"
 
+#: setup/setup_wizard/data/designation.txt:2
+msgid "Administrative Assistant"
+msgstr "Assistant·e administratif·ve"
+
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:55
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:79
 msgid "Administrative Expenses"
 msgstr "Charges Administratives"
+
+#: setup/setup_wizard/data/designation.txt:3
+msgid "Administrative Officer"
+msgstr "Agent administratif"
 
 #. Name of a role
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
@@ -3539,6 +3612,18 @@ msgstr "Paramètres avancés"
 #: accounts/doctype/sales_invoice/sales_invoice.json
 msgid "Advances"
 msgstr "Avances"
+
+#: setup/setup_wizard/data/lead_source.txt:3
+msgid "Advertisement"
+msgstr "Publicité"
+
+#: setup/setup_wizard/data/industry_type.txt:2
+msgid "Advertising"
+msgstr "Publicité"
+
+#: setup/setup_wizard/data/industry_type.txt:3
+msgid "Aerospace"
+msgstr "Aérospatiale"
 
 #. Label of the affected_transactions (Code) field in DocType 'Repost Item
 #. Valuation'
@@ -3764,6 +3849,10 @@ msgstr "Rapport agé basé sur"
 msgid "Agenda"
 msgstr "Agenda"
 
+#: setup/setup_wizard/data/sales_partner_type.txt:4
+msgid "Agent"
+msgstr "Agent"
+
 #. Label of the agent_busy_message (Data) field in DocType 'Incoming Call
 #. Settings'
 #. Label of the agent_busy_message (Data) field in DocType 'Voice Call
@@ -3804,6 +3893,10 @@ msgstr "Agents"
 msgid "Aggregate a group of Items into another Item. This is useful if you are maintaining the stock of the packed items and not the bundled item"
 msgstr "Cela permet de grouper certains articles au sein d'un autre article. Cela sert si vous vendez certains articles au sein d'un lot et que vous souhaitez suivre les stocks des articles détaillés et non celui du lot."
 
+#: setup/setup_wizard/data/industry_type.txt:4
+msgid "Agriculture"
+msgstr "Agriculture"
+
 #. Name of a role
 #: assets/doctype/location/location.json
 msgid "Agriculture Manager"
@@ -3813,6 +3906,10 @@ msgstr "Agriculture"
 #: assets/doctype/location/location.json
 msgid "Agriculture User"
 msgstr "Agriculture"
+
+#: setup/setup_wizard/data/industry_type.txt:5
+msgid "Airline"
+msgstr "Compagnie aérienne"
 
 #. Label of the algorithm (Select) field in DocType 'Bisect Accounting
 #. Statements'
@@ -5014,6 +5111,26 @@ msgstr "Montant {0} {1} {2} {3}"
 msgid "Amount*"
 msgstr "Montant*"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ampere"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ampere-Hour"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ampere-Minute"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ampere-Second"
+msgstr ""
+
 #: controllers/trends.py:243 controllers/trends.py:255
 #: controllers/trends.py:260
 msgid "Amt"
@@ -5065,6 +5182,10 @@ msgstr "Une erreur a empêchée votre inscription. Veuillez essayer à nouveau o
 msgid "An existing item booking or subscription for this item is overlapping with this document. Please change its dates to save it, or change your settings in Venue Settings."
 msgstr "Cette réservation est en conflit avec une autre réservation ou un abonnement pour le même article. Veuillez sélectionner d'autres dates/horaires, ou autorisez les réservations multiples sur le bureau dans les paramètres du lieu."
 
+#: setup/setup_wizard/data/designation.txt:4
+msgid "Analyst"
+msgstr "Analyste"
+
 #. Label of a Card Break in the Stock Reports Workspace
 #: stock/workspace/stock_reports/stock_reports.json
 msgid "Analytics"
@@ -5088,6 +5209,11 @@ msgstr "Dépenses annuelles"
 msgid "Annual Income"
 msgstr "Revenu annuel"
 
+#. Name of the Number Card'Annual Purchase'
+#: buying/number_card/annual_purchase/annual_purchase.json
+msgid "Annual Purchase"
+msgstr "Achats annuels"
+
 #. Label of the annual_revenue (Currency) field in DocType 'Lead'
 #. Label of the annual_revenue (Currency) field in DocType 'Opportunity'
 #. Label of the annual_revenue (Currency) field in DocType 'Prospect'
@@ -5095,6 +5221,11 @@ msgstr "Revenu annuel"
 #: crm/doctype/prospect/prospect.json
 msgid "Annual Revenue"
 msgstr "Revenu annuel"
+
+#. Name of the Number Card'Annual Sales'
+#: selling/number_card/annual_sales/annual_sales.json
+msgid "Annual Sales"
+msgstr "Ventes annuelles"
 
 #: accounts/doctype/budget/budget.py:82
 msgid "Another Budget record '{0}' already exists against {1} '{2}' and account '{3}' for fiscal year {4}"
@@ -5115,6 +5246,10 @@ msgstr "Un autre Commercial {0} existe avec le même ID d'Employé"
 #: stock/report/fifo_queue_vs_qty_after_transaction_comparison/fifo_queue_vs_qty_after_transaction_comparison.py:37
 msgid "Any one of following filters required: warehouse, Item Code, Item Group"
 msgstr "L'un des filtres suivants est requis : entrepôt, code article, groupe article."
+
+#: setup/setup_wizard/data/industry_type.txt:6
+msgid "Apparel & Accessories"
+msgstr "Vêtements & accessoires"
 
 #. Label of the applicable_charges (Currency) field in DocType 'Landed Cost
 #. Item'
@@ -5483,6 +5618,11 @@ msgstr "L'Utilisateur Approbateur ne peut pas être identique à l'utilisateur d
 msgid "Approximately match the description/party name against parties"
 msgstr "Trouver une correspondance approximative entre la description/le nom et un tiers"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Are"
+msgstr ""
+
 #: public/js/communication.js:10
 msgid "Are you sure you want to create {0} from this email ?"
 msgstr "Etes-vous certain de vouloir créer un·e {0} à partir de cet email ?"
@@ -5496,7 +5636,8 @@ msgid "Are you sure you want to restart this subscription?"
 msgstr "Êtes-vous certain de vouloir redémarrer cet abonnement"
 
 #. Label of the area (Float) field in DocType 'Location'
-#: assets/doctype/location/location.json
+#. Name of a UOM
+#: assets/doctype/location/location.json setup/setup_wizard/data/uom_data.json
 msgid "Area"
 msgstr "Région"
 
@@ -5508,6 +5649,11 @@ msgstr "Unité de mesure de surface"
 #: manufacturing/report/production_planning_report/production_planning_report.py:420
 msgid "Arrival Quantity"
 msgstr "Quantités à l'arrivée"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Arshin"
+msgstr ""
 
 #: stock/report/serial_no_ledger/serial_no_ledger.js:58
 #: stock/report/stock_ageing/stock_ageing.js:16
@@ -5898,7 +6044,9 @@ msgstr "Statut de l'actif"
 
 #. Label of the asset_value (Currency) field in DocType 'Asset Capitalization
 #. Asset Item'
+#. Name of the Number Card'Asset Value'
 #: assets/doctype/asset_capitalization_asset_item/asset_capitalization_asset_item.json
+#: assets/number_card/asset_value/asset_value.json
 #: assets/report/fixed_asset_register/fixed_asset_register.py:201
 #: assets/report/fixed_asset_register/fixed_asset_register.py:394
 #: assets/report/fixed_asset_register/fixed_asset_register.py:441
@@ -5916,7 +6064,9 @@ msgstr "Ajustement de la valeur des actifs"
 msgid "Asset Value Adjustment cannot be posted before Asset's purchase date <b>{0}</b>."
 msgstr "L'ajustement de valeur de l'actif ne peut pas être posté avant la date d'achat de l'actif <b>{0}</b>."
 
+#. Name of the Dashboard Chart'Asset Value Analytics'
 #. Label of a chart in the Assets Workspace
+#: assets/dashboard_chart/asset_value_analytics/asset_value_analytics.json
 #: assets/workspace/assets/assets.json
 msgid "Asset Value Analytics"
 msgstr "Analyse de la valeur des actifs"
@@ -6136,6 +6286,10 @@ msgstr "Attribution de tâche"
 msgid "Assignment Conditions"
 msgstr "Conditions d'attributions"
 
+#: setup/setup_wizard/data/designation.txt:5
+msgid "Associate"
+msgstr "Associé"
+
 #: stock/doctype/pick_list/pick_list.py:99
 msgid "At Row #{0}: The picked quantity {1} for the item {2} is greater than available stock {3} for the batch {4} in the warehouse {5}."
 msgstr "A la ligne #{0}: La quantité sélectionnée {1} pour l'article {2} est supérieure au stock disponible {3} pour le lot {4} dans l'entrepôt {5}."
@@ -6201,6 +6355,11 @@ msgstr "A la ligne {0}: L'ensemble de numéro de série/lot {1} a déjà été c
 msgid "At row {0}: set Parent Row No for item {1}"
 msgstr "Veuillez indiquer la ligne parente pour l'article {0}"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Atmosphere"
+msgstr ""
+
 #. Description of the 'File to Rename' (Attach) field in DocType 'Rename Tool'
 #: utilities/doctype/rename_tool/rename_tool.json
 msgid "Attach .csv file with two columns, one for the old name and one for the new name"
@@ -6218,7 +6377,8 @@ msgid "Attach custom Chart of Accounts file"
 msgstr "Déposer un plan comptable personnalisé"
 
 #. Label of the attachment (Attach) field in DocType 'Issue'
-#: support/doctype/issue/issue.json
+#. Label of a field in the issues web form
+#: support/doctype/issue/issue.json support/web_form/issues/issues.json
 msgid "Attachment"
 msgstr "Pièces jointes"
 
@@ -6591,6 +6751,10 @@ msgstr "Valider automatiquement les écritures comptables de réévaluation"
 msgid "Automatically synchronize with Google Calendar"
 msgstr "Synchroniser automatiquement avec Google Agenda"
 
+#: setup/setup_wizard/data/industry_type.txt:7
+msgid "Automotive"
+msgstr ""
+
 #: regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:41
 #: regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:229
 msgid "Autres achats et charges externes"
@@ -6780,6 +6944,11 @@ msgstr "Prix moyen"
 #: support/doctype/issue/issue.json
 msgid "Average Response Time"
 msgstr "Temps de réponse moyen"
+
+#. Name of the Number Card'Average Share Rate'
+#: accounts/number_card/average_share_rate/average_share_rate.json
+msgid "Average Share Rate"
+msgstr "Prix moyen d'une action"
 
 #: stock/report/stock_ageing/stock_ageing.py:240
 msgid "Average Stock Age: {0} days"
@@ -7421,8 +7590,10 @@ msgstr "Type de compte bancaire"
 msgid "Bank Accounts"
 msgstr "Comptes Bancaires"
 
+#. Name of the Dashboard Chart'Bank Balance'
 #. Label of a chart in the Finance Workspace
 #. Label of the bank_balance (Check) field in DocType 'Email Digest'
+#: accounts/dashboard_chart/bank_balance/bank_balance.json
 #: accounts/page/bank_reconciliation/bank_transaction_match.py:501
 #: accounts/page/bank_reconciliation/bank_transaction_match.py:504
 #: accounts/workspace/finance/finance.json
@@ -7539,7 +7710,9 @@ msgstr "Relevé de rapprochement bancaire"
 msgid "Bank Statement"
 msgstr "Relevé bancaire"
 
+#. Name of the Dashboard Chart'Bank Statement Balance'
 #. Label of a chart in the Cash Flow Workspace
+#: accounts/dashboard_chart/bank_statement_balance/bank_statement_balance.json
 #: accounts/workspace/cash_flow/cash_flow.json
 msgid "Bank Statement Balance"
 msgstr "Solde du relevé bancaire"
@@ -7564,7 +7737,9 @@ msgstr "Transactions bancaires par catégorie"
 msgid "Bank Transaction Category"
 msgstr "Transactions bancaires par catégorie"
 
+#. Name of the Dashboard Chart'Bank Transaction Expenses by Category'
 #. Label of a chart in the Cash Flow Workspace
+#: accounts/dashboard_chart/bank_transaction_expenses_by_category/bank_transaction_expenses_by_category.json
 #: accounts/workspace/cash_flow/cash_flow.json
 msgid "Bank Transaction Expenses by Category"
 msgstr "Dépenses par catégorie de transaction bancaire"
@@ -7581,7 +7756,9 @@ msgstr "Mapping des transactions bancaires"
 msgid "Bank Transaction Payments"
 msgstr "Paiements des transactions bancaires"
 
+#. Name of the Dashboard Chart'Bank Transaction Revenues by Category'
 #. Label of a chart in the Cash Flow Workspace
+#: accounts/dashboard_chart/bank_transaction_revenues_by_category/bank_transaction_revenues_by_category.json
 #: accounts/workspace/cash_flow/cash_flow.json
 msgid "Bank Transaction Revenues by Category"
 msgstr "Revenu par catégorie de transaction bancaire"
@@ -7642,6 +7819,7 @@ msgstr "Le compte de banque/espèce {0} n'appartient pas à la société {1}"
 
 #. Label of the banking_tab (Tab Break) field in DocType 'Accounts Settings'
 #: accounts/doctype/accounts_settings/accounts_settings.json
+#: setup/setup_wizard/data/industry_type.txt:8
 msgid "Banking"
 msgstr "Banque"
 
@@ -7654,6 +7832,11 @@ msgstr "Banques"
 #: accounts/workspace/cash_flow/cash_flow.json
 msgid "Banks & Accounts"
 msgstr "Banques & Comptes"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Bar"
+msgstr ""
 
 #. Label of the barcode (Data) field in DocType 'POS Invoice Item'
 #. Label of the barcode (Data) field in DocType 'Sales Invoice Item'
@@ -7693,6 +7876,21 @@ msgstr "Le code-barres {0} n'est pas un code {1} valide"
 #: stock/doctype/item/item.json
 msgid "Barcodes"
 msgstr "Codes barres"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Barleycorn"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Barrel (Oil)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Barrel(Beer)"
+msgstr ""
 
 #. Label of the base_amount (Currency) field in DocType 'BOM Creator Item'
 #. Label of the base_amount (Currency) field in DocType 'Landed Cost Taxes and
@@ -8338,6 +8536,15 @@ msgstr "Fiche d'inventaire"
 msgid "Bio / Cover Letter"
 msgstr "Biographie / Lettre de motivation"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Biot"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:9
+msgid "Biotechnology"
+msgstr ""
+
 #. Name of a DocType
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 msgid "Bisect Accounting Statements"
@@ -8690,6 +8897,11 @@ msgstr "Les journaux sont gelés jusqu'à la période se terminant le {0}"
 msgid "Both"
 msgstr "Les deux"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Box"
+msgstr ""
+
 #. Label of the branch (Link) field in DocType 'SMS Center'
 #. Name of a DocType
 #. Label of the branch (Data) field in DocType 'Branch'
@@ -8801,9 +9013,47 @@ msgstr "Nom de la marque"
 msgid "Breakdown"
 msgstr "Détail"
 
+#: setup/setup_wizard/data/industry_type.txt:10
+msgid "Broadcasting"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:11
+msgid "Brokerage"
+msgstr ""
+
 #: manufacturing/doctype/bom/bom.js:145
 msgid "Browse BOM"
 msgstr "Parcourir la nomenclature"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Btu (It)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Btu (Mean)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Btu (Th)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Btu/Hour"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Btu/Minutes"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Btu/Seconds"
+msgstr ""
 
 #. Name of a DocType
 #. Label of a shortcut in the Budget and Analytics Workspace
@@ -8853,7 +9103,9 @@ msgstr "Détail du budget"
 msgid "Budget List"
 msgstr "Liste budgétaire"
 
+#. Name of the Dashboard Chart'Budget Variance'
 #. Label of a chart in the Budget and Analytics Workspace
+#: accounts/dashboard_chart/budget_variance/budget_variance.json
 #: accounts/workspace/budget_and_analytics/budget_and_analytics.json
 msgid "Budget Variance"
 msgstr "Variance du budget"
@@ -8879,7 +9131,9 @@ msgstr "Budget ne peut pas être attribué pour le Compte de Groupe {0}"
 msgid "Budget cannot be assigned against {0}, as it's not an Income or Expense account"
 msgstr "Budget ne peut pas être affecté pour {0}, car ce n'est pas un compte de produits ou de charges"
 
+#. Workspace header for Budget and Analytics Workspace
 #: accounts/doctype/fiscal_year/fiscal_year_dashboard.py:8
+#: accounts/workspace/budget_and_analytics/budget_and_analytics.json
 msgid "Budgets"
 msgstr "Budgets"
 
@@ -8935,6 +9189,24 @@ msgstr "Qté de l'ensemble"
 #: selling/workspace/selling_data/selling_data.json
 msgid "Bundles"
 msgstr "Ensembles de produits"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Bushel (UK)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Bushel (US Dry Level)"
+msgstr ""
+
+#: setup/setup_wizard/data/designation.txt:6
+msgid "Business Analyst"
+msgstr "Analyste d'entreprise"
+
+#: setup/setup_wizard/data/designation.txt:7
+msgid "Business Development Manager"
+msgstr "Responsable commercial·le"
 
 #. Option for the 'Status' (Select) field in DocType 'Call Log'
 #: telephony/doctype/call_log/call_log.json
@@ -9082,6 +9354,26 @@ msgstr "Paramètres CRM"
 msgid "CWIP Account"
 msgstr "Compte CWIP"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Caballeria"
+msgstr "Caballeria"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cable Length"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cable Length (UK)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cable Length (US)"
+msgstr ""
+
 #. Label of the calculate_based_on (Select) field in DocType 'Shipping Rule'
 #: accounts/doctype/shipping_rule/shipping_rule.json
 msgid "Calculate Based On"
@@ -9156,6 +9448,11 @@ msgstr "Vue calendrier"
 #: assets/doctype/asset_maintenance_task/asset_maintenance_task.json
 msgid "Calibration"
 msgstr "Calibrage"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Calibre"
+msgstr ""
 
 #: telephony/doctype/call_log/call_log.js:8
 msgid "Call Again"
@@ -9236,6 +9533,31 @@ msgstr "Type d'appel"
 msgid "Callback"
 msgstr "Rappeler"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Calorie (Food)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Calorie (It)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Calorie (Mean)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Calorie (Th)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Calorie/Seconds"
+msgstr ""
+
 #. Label of the campaign (Link) field in DocType 'Campaign Item'
 #. Label of the campaign (Link) field in DocType 'POS Invoice'
 #. Label of the campaign (Link) field in DocType 'POS Profile'
@@ -9267,6 +9589,7 @@ msgstr "Rappeler"
 #: selling/doctype/quotation/quotation.json
 #: selling/doctype/sales_order/sales_order.json
 #: selling/workspace/selling/selling.json
+#: setup/setup_wizard/data/lead_source.txt:9
 #: stock/doctype/delivery_note/delivery_note.json
 msgid "Campaign"
 msgstr "Campagne"
@@ -9844,11 +10167,26 @@ msgstr "Capitaliser les coûts de réparation"
 msgid "Capitalized"
 msgstr "Capitalisé"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Carat"
+msgstr ""
+
 #. Option for the 'Section Based On' (Select) field in DocType 'Homepage
 #. Section'
 #: portal/doctype/homepage_section/homepage_section.json
 msgid "Cards"
 msgstr "Cartes"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:6
+msgid "Carriage Paid To"
+msgstr "CPT (Port payé)"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:7
+msgid "Carriage and Insurance Paid to"
+msgstr "CIP (Port payé assurance comprise)"
 
 #. Label of the carrier (Data) field in DocType 'Shipment'
 #: stock/doctype/shipment/shipment.json
@@ -10013,6 +10351,11 @@ msgstr "Détails de la catégorie"
 msgid "Category Name"
 msgstr "Nom de la catégorie"
 
+#. Name of the Dashboard Chart'Category-wise Asset Value'
+#: assets/dashboard_chart/category_wise_asset_value/category_wise_asset_value.json
+msgid "Category-wise Asset Value"
+msgstr "Valeur des actifs par catégorie"
+
 #: buying/doctype/purchase_order/purchase_order.py:311
 #: buying/doctype/request_for_quotation/request_for_quotation.py:97
 msgid "Caution"
@@ -10026,6 +10369,36 @@ msgstr "Attention: Cette opération peut avoir un impact sur les comptes gelés.
 #: setup/doctype/driver/driver.json
 msgid "Cellphone Number"
 msgstr "Numéro de mobile"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Celsius"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cental"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Centiarea"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Centigram/Litre"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Centilitre"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Centimeter"
+msgstr ""
 
 #. Label of the certificate_attachement (Attach) field in DocType 'Asset
 #. Maintenance Log'
@@ -10056,6 +10429,11 @@ msgstr "N° de certificat"
 #: assets/doctype/asset_maintenance_task/asset_maintenance_task.json
 msgid "Certificate Required"
 msgstr "Certificat requis"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Chain"
+msgstr ""
 
 #: selling/page/point_of_sale/pos_payment.js:545
 msgctxt "POS"
@@ -10112,7 +10490,7 @@ msgid "Changing Customer Group for the selected Customer is not allowed."
 msgstr "Le changement de Groupe de clients n'est pas autorisé pour le Client sélectionné."
 
 #. Option for the 'Lead Type' (Select) field in DocType 'Lead'
-#: crm/doctype/lead/lead.json
+#: crm/doctype/lead/lead.json setup/setup_wizard/data/sales_partner_type.txt:1
 msgid "Channel Partner"
 msgstr "Partenaire de canal"
 
@@ -10304,6 +10682,10 @@ msgstr "Règlement"
 msgid "Checkout Order / Submit Order / New Order"
 msgstr "Régler la commander / Valider la commande / Nouvelle commande"
 
+#: setup/setup_wizard/data/industry_type.txt:12
+msgid "Chemical"
+msgstr ""
+
 #. Option for the 'Salary Mode' (Select) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
 #: setup/setup_wizard/operations/install_fixtures.py:201
@@ -10361,6 +10743,22 @@ msgstr "Chèques requis"
 msgid "Cheques and Deposits incorrectly cleared"
 msgstr "Chèques et dépôts incorrectement réconciliés"
 
+#: setup/setup_wizard/data/designation.txt:9
+msgid "Chief Executive Officer"
+msgstr "Directeur général"
+
+#: setup/setup_wizard/data/designation.txt:10
+msgid "Chief Financial Officer"
+msgstr "Directeur financier"
+
+#: setup/setup_wizard/data/designation.txt:11
+msgid "Chief Operating Officer"
+msgstr "Directeur des opérations"
+
+#: setup/setup_wizard/data/designation.txt:12
+msgid "Chief Technology Officer"
+msgstr "Directeur des systèmes d'information"
+
 #. Group in Item Booking's connections
 #: venue/doctype/item_booking/item_booking.json
 msgid "Child Bookings"
@@ -10409,6 +10807,11 @@ msgstr "Erreur de Référence Circulaire"
 #: selling/report/address_and_contacts/address_and_contacts.py:37
 #: stock/doctype/warehouse/warehouse.json
 msgid "City"
+msgstr "Ville"
+
+#. Label of a field in the addresses web form
+#: utilities/web_form/addresses/addresses.json
+msgid "City/Town"
 msgstr "Ville"
 
 #. Label of the class_per (Data) field in DocType 'Employee Education'
@@ -10685,6 +11088,10 @@ msgstr "Texte de clôture"
 #: setup/doctype/incoterm/incoterm.json
 msgid "Code"
 msgstr "Code"
+
+#: setup/setup_wizard/data/lead_source.txt:4
+msgid "Cold Calling"
+msgstr "Démarchage téléphonique"
 
 #: public/js/setup_wizard.js:172
 msgid "Collapse All"
@@ -11730,6 +12137,11 @@ msgstr "Complétée le"
 msgid "Completed On cannot be greater than Today"
 msgstr "La date de fin ne peut pas être supérieure à aujourd'hui"
 
+#. Name of the Dashboard Chart'Completed Operation'
+#: manufacturing/dashboard_chart/completed_operation/completed_operation.json
+msgid "Completed Operation"
+msgstr "Opération terminée"
+
 #. Label of the completed_qty (Float) field in DocType 'Job Card Operation'
 #. Label of the completed_qty (Float) field in DocType 'Job Card Time Log'
 #. Label of the completed_qty (Float) field in DocType 'Work Order Operation'
@@ -11811,6 +12223,7 @@ msgstr "CompteNum"
 
 #. Option for the 'Call Receiving Device' (Select) field in DocType 'Voice Call
 #. Settings'
+#: setup/setup_wizard/data/industry_type.txt:13
 #: telephony/doctype/voice_call_settings/voice_call_settings.json
 msgid "Computer"
 msgstr "Ordinateur"
@@ -12045,9 +12458,13 @@ msgid "Consolidated Sales Invoice"
 msgstr "Facture de vente consolidée"
 
 #. Option for the 'Lead Type' (Select) field in DocType 'Lead'
-#: crm/doctype/lead/lead.json
+#: crm/doctype/lead/lead.json setup/setup_wizard/data/designation.txt:8
 msgid "Consultant"
 msgstr "Consultant"
+
+#: setup/setup_wizard/data/industry_type.txt:14
+msgid "Consulting"
+msgstr "Conseil"
 
 #: setup/setup_wizard/operations/install_fixtures.py:64
 msgid "Consumable"
@@ -12134,6 +12551,10 @@ msgstr "Des articles en stock consommés, actifs immobilisés consommés ou arti
 #: assets/doctype/asset_capitalization/asset_capitalization.json
 msgid "Consumed Stock Total Value"
 msgstr "Valeur totale du stock consommé"
+
+#: setup/setup_wizard/data/industry_type.txt:15
+msgid "Consumer Products"
+msgstr "Produits de grande consommation"
 
 #: stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py:175
 #: stock/report/stock_ledger_variance/stock_ledger_variance.py:99
@@ -12647,6 +13068,10 @@ msgstr "Coût de l'opération corrective"
 msgid "Corrective/Preventive"
 msgstr "Corrective/Préventive"
 
+#: setup/setup_wizard/data/industry_type.txt:16
+msgid "Cosmetics"
+msgstr "Cosmétiques"
+
 #. Label of the cost_calculation_section (Section Break) field in DocType
 #. 'Sales Order Item'
 #: selling/doctype/sales_order_item/sales_order_item.json
@@ -12895,6 +13320,11 @@ msgstr "Coût par unité"
 msgid "Cost Price Based On"
 msgstr "Prix de revient basé sur"
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:8
+msgid "Cost and Freight"
+msgstr "Coûts et Transport"
+
 #: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:375
 #: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:399
 msgid "Cost as on"
@@ -12941,6 +13371,11 @@ msgstr "Coût des Immobilisations Vendus"
 #: setup/doctype/employee/employee.json
 msgid "Cost to Company (CTC)"
 msgstr "Coût pour l'entreprise (CTC)"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:9
+msgid "Cost, Insurance and Freight"
+msgstr "Coûts, Assurance et Transport"
 
 #. Label of the costing (Tab Break) field in DocType 'BOM'
 #. Label of the currency_detail (Section Break) field in DocType 'BOM Creator'
@@ -13025,6 +13460,11 @@ msgstr "Impossible de résoudre la fonction de score pondéré. Assurez-vous que
 msgid "Could not update stock, invoice contains drop shipping item."
 msgstr "Impossible de mettre à jour le stock, la facture contient un article sous-traité."
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Coulomb"
+msgstr ""
+
 #. Label of the count (Int) field in DocType 'Shipment Parcel'
 #: stock/doctype/shipment_parcel/shipment_parcel.json
 msgid "Count"
@@ -13040,6 +13480,7 @@ msgstr "Décompte"
 #. Label of the country (Autocomplete) field in DocType 'Holiday List'
 #. Label of the country (Link) field in DocType 'Manufacturer'
 #. Label of the country (Link) field in DocType 'Price List Country'
+#. Label of a field in the addresses web form
 #: accounts/doctype/pos_profile/pos_profile.json
 #: accounts/doctype/shipping_rule_country/shipping_rule_country.json
 #: buying/doctype/supplier/supplier.json crm/doctype/lead/lead.json
@@ -13052,6 +13493,7 @@ msgstr "Décompte"
 #: setup/doctype/holiday_list/holiday_list.json
 #: stock/doctype/manufacturer/manufacturer.json
 #: stock/doctype/price_list_country/price_list_country.json
+#: utilities/web_form/addresses/addresses.json
 msgid "Country"
 msgstr "Pays"
 
@@ -13549,16 +13991,6 @@ msgstr "Créer les clients ou fournisseurs manquants."
 msgid "Create this company's chart of account based on a standard template or an existing company's chart of account. The chart of account can be edited manually after the initial creation."
 msgstr "Créez le plan comptable de cette société sur la base d'un modèle standard ou du plan comptable d'une société déjà existante. Il pourra être édité manuellement après la création."
 
-#. Title of an Onboarding Step
-#: projects/onboarding_step/create_your_first_project/create_your_first_project.json
-msgid "Create your first project"
-msgstr "Créez votre premier projet"
-
-#. Title of an Onboarding Step
-#: projects/onboarding_step/create_your_first_timesheet/create_your_first_timesheet.json
-msgid "Create your first timesheet"
-msgstr "Créez votre première feuille de temps"
-
 #: public/js/bulk_transaction_processing.js:14
 msgid "Create {0} {1} ?"
 msgstr "Créer {0} {1} ?"
@@ -13935,16 +14367,51 @@ msgstr "Poids du critère"
 msgid "Criteria weights must add up to 100%"
 msgstr "Le total des pondérations des critères doit être égal à 100&#37;"
 
-#. Label of an action in the Onboarding Step 'Create your first project'
-#: projects/onboarding_step/create_your_first_project/create_your_first_project.json
-msgid "Créér votre premier projet"
-msgstr "Créér votre premier projet"
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cubic Centimeter"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cubic Decimeter"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cubic Foot"
+msgstr "Pied cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cubic Inch"
+msgstr "Pouce cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cubic Meter"
+msgstr "Mètre cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cubic Millimeter"
+msgstr "Millimètre cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cubic Yard"
+msgstr ""
 
 #. Label of the cumulative_threshold (Float) field in DocType 'Tax Withholding
 #. Rate'
 #: accounts/doctype/tax_withholding_rate/tax_withholding_rate.json
 msgid "Cumulative Transaction Threshold"
 msgstr "Seuil de transactions cumulées"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cup"
+msgstr ""
 
 #. Label of the account_currency (Link) field in DocType 'Account'
 #. Label of the currency (Link) field in DocType 'Bank Transaction'
@@ -14205,6 +14672,16 @@ msgstr "Dettes Actuelles"
 msgid "Current Liability"
 msgstr "Passif courant"
 
+#. Name of the Number Card'Current Month Incoming Bills'
+#: accounts/number_card/current_month_incoming_bills/current_month_incoming_bills.json
+msgid "Current Month Incoming Bills"
+msgstr "Factures d'achats du mois en cours"
+
+#. Name of the Number Card'Current Month Outgoing Bills'
+#: accounts/number_card/current_month_outgoing_bills/current_month_outgoing_bills.json
+msgid "Current Month Outgoing Bills"
+msgstr "Factures de ventes du mois en cours"
+
 #. Label of the current_node (Link) field in DocType 'Bisect Accounting
 #. Statements'
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
@@ -14378,6 +14855,7 @@ msgstr "Personnalisé ?"
 #. Option for the 'Entity Type' (Select) field in DocType 'Service Level
 #. Agreement'
 #. Label of the customer (Link) field in DocType 'Warranty Claim'
+#. Label of a field in the issues web form
 #. Label of the customer (Link) field in DocType 'Call Log'
 #. Label of the customer (Link) field in DocType 'Booking Credit'
 #. Label of the customer (Link) field in DocType 'Booking Credit Ledger'
@@ -14482,7 +14960,7 @@ msgstr "Personnalisé ?"
 #: support/report/issue_analytics/issue_analytics.py:36
 #: support/report/issue_summary/issue_summary.js:58
 #: support/report/issue_summary/issue_summary.py:34
-#: telephony/doctype/call_log/call_log.json
+#: support/web_form/issues/issues.json telephony/doctype/call_log/call_log.json
 #: templates/pages/subscription.html:12
 #: venue/doctype/booking_credit/booking_credit.json
 #: venue/doctype/booking_credit_ledger/booking_credit_ledger.json
@@ -14860,6 +15338,10 @@ msgstr "Fourni par le client"
 msgid "Customer Service"
 msgstr "Service Client"
 
+#: setup/setup_wizard/data/designation.txt:13
+msgid "Customer Service Representative"
+msgstr "Représentant du service client"
+
 #. Label of the customer_territory (Link) field in DocType 'Loyalty Program'
 #: accounts/doctype/loyalty_program/loyalty_program.json
 msgid "Customer Territory"
@@ -14951,6 +15433,10 @@ msgstr "Date de commande fournisseur du client"
 msgid "Customer's Purchase Order No"
 msgstr "N° de commande fournisseur du client"
 
+#: setup/setup_wizard/data/lead_source.txt:8
+msgid "Customer's Vendor"
+msgstr "Fournisseur du client"
+
 #. Name of a report
 #. Label of a Link in the Selling Reports Workspace
 #: selling/report/customer_wise_item_price/customer_wise_item_price.json
@@ -15017,6 +15503,11 @@ msgstr "Code Douanier Applicable"
 #: stock/workspace/stock_data/stock_data.json
 msgid "Customs Tariff Numbers"
 msgstr "Numéros de tarifs douaniers"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Cycle/Second"
+msgstr "Cycle / Seconde"
 
 #: stock/report/fifo_queue_vs_qty_after_transaction_comparison/fifo_queue_vs_qty_after_transaction_comparison.py:205
 #: stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py:220
@@ -15310,10 +15801,12 @@ msgid "Datetime"
 msgstr "Date/Heure"
 
 #. Option for the 'Periodicity' (Select) field in DocType 'Recurrence Period'
+#. Name of a UOM
 #. Label of the day (Select) field in DocType 'Item Booking Calendars'
 #. Option for the 'Target UOM' (Select) field in DocType 'Venue UOM Conversion'
 #: public/js/projects/pm/PMViewBaseCalendar.js:67
 #: selling/doctype/recurrence_period/recurrence_period.json
+#: setup/setup_wizard/data/uom_data.json
 #: venue/doctype/item_booking_calendars/item_booking_calendars.json
 #: venue/doctype/venue_uom_conversion/venue_uom_conversion.json
 msgid "Day"
@@ -15405,6 +15898,10 @@ msgstr "Délié"
 #: crm/doctype/prospect_opportunity/prospect_opportunity.json
 msgid "Deal Owner"
 msgstr "Responsable de l'opportunité"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:3
+msgid "Dealer"
+msgstr "Revendeur"
 
 #: templates/emails/confirm_appointment.html:1
 msgid "Dear"
@@ -15563,6 +16060,21 @@ msgstr "Décapitalisation"
 #: assets/doctype/asset/asset.json
 msgid "Decapitalized"
 msgstr "Decapitalisé"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Decigram/Litre"
+msgstr "Décigramme/Litre"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Decilitre"
+msgstr "Décilitre"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Decimeter"
+msgstr ""
 
 #. Label of the date (Date) field in DocType 'France Tax Declaration
 #. Preparation'
@@ -16283,6 +16795,10 @@ msgstr "Valeurs par défaut"
 msgid "Defaut account for gain / loss account on asset disposal."
 msgstr "Compte par défaut de gain/perte sur cession d'actifs."
 
+#: setup/setup_wizard/data/industry_type.txt:17
+msgid "Defense"
+msgstr ""
+
 #. Label of the deferred_accounting_section (Section Break) field in DocType
 #. 'Item'
 #: stock/doctype/item/item.json
@@ -16363,6 +16879,11 @@ msgstr "Charges constatées d'avance"
 msgid "Deferred income"
 msgstr "Produit constaté d'avance"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Dekagram/Litre"
+msgstr ""
+
 #: projects/report/delayed_tasks_summary/delayed_tasks_summary.py:107
 msgid "Delay (In Days)"
 msgstr "Délai (en jours)"
@@ -16436,6 +16957,16 @@ msgstr "Livré"
 msgid "Delivered Amount"
 msgstr "Montant Livré"
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:10
+msgid "Delivered At Place"
+msgstr "DAP (Rendu au lieu de destination)"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:11
+msgid "Delivered At Place Unloaded"
+msgstr "DPU (Rendu au lieu de destination déchargé)"
+
 #. Label of the delivered_by_supplier (Check) field in DocType 'POS Invoice
 #. Item'
 #. Label of the delivered_by_supplier (Check) field in DocType 'Sales Invoice
@@ -16443,6 +16974,11 @@ msgstr "Montant Livré"
 #: accounts/doctype/sales_invoice_item/sales_invoice_item.json
 msgid "Delivered By Supplier"
 msgstr "Livré par le fournisseur"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:12
+msgid "Delivered Duty Paid"
+msgstr "DDP (Rendu droits acquittés)"
 
 #. Name of a report
 #. Label of a Link in the Selling Reports Workspace
@@ -16480,6 +17016,16 @@ msgstr "Livré par le fournisseur (Drop Ship)"
 #: templates/pages/material_request_info.html:66
 msgid "Delivered: {0}"
 msgstr "Livré: {0}"
+
+#. Workspace header for Stock Movements Workspace
+#: stock/workspace/stock_movements/stock_movements.json
+msgid "Deliveries "
+msgstr "Livraisons"
+
+#. Workspace header for Selling Flow Workspace
+#: selling/workspace/selling_flow/selling_flow.json
+msgid "Delivering"
+msgstr "Livraisons"
 
 #. Option for the 'Purpose' (Select) field in DocType 'Pick List'
 #: accounts/doctype/sales_invoice/sales_invoice.js:133
@@ -16586,6 +17132,7 @@ msgid "Delivery Note(s) created for the Pick List"
 msgstr "Bon(s) de livraison créé(s) pour la liste de sélection"
 
 #. Label of a shortcut in the Stock Movements Workspace
+#. Label of a quick list in the Stock Movements Workspace
 #: accounts/report/accounts_receivable/accounts_receivable.py:1083
 #: stock/doctype/delivery_trip/delivery_trip.js:73
 #: stock/workspace/stock_movements/stock_movements.json
@@ -16624,6 +17171,11 @@ msgstr "Arrêts de livraison"
 #: stock/doctype/shipment/shipment.json
 msgid "Delivery To"
 msgstr "Livraison à"
+
+#. Name of the Dashboard Chart'Delivery Trends'
+#: stock/dashboard_chart/delivery_trends/delivery_trends.json
+msgid "Delivery Trends"
+msgstr "Tendance des livraisons"
 
 #. Name of a DocType
 #: stock/doctype/delivery_note/delivery_note.js:233
@@ -16689,6 +17241,10 @@ msgstr "Entrepôt de Livraison requis pour article du stock {0}"
 #: setup/doctype/sales_person/sales_person.json
 msgid "Department"
 msgstr "Département"
+
+#: setup/setup_wizard/data/industry_type.txt:18
+msgid "Department Stores"
+msgstr "Grands magasins"
 
 #. Label of the departure_time (Datetime) field in DocType 'Delivery Trip'
 #: stock/doctype/delivery_trip/delivery_trip.json
@@ -17049,6 +17605,7 @@ msgstr "L'amortissement ne peut pas être calculé pour les actifs entièrement 
 #. Label of the description (Small Text) field in DocType 'Issue Priority'
 #. Label of the description (Small Text) field in DocType 'Issue Type'
 #. Label of the description (Small Text) field in DocType 'Warranty Claim'
+#. Label of a field in the issues web form
 #. Label of the description (Text Editor) field in DocType 'Video'
 #. Label of the description (Text Editor) field in DocType 'Event Slot'
 #. Label of the description_section (Section Break) field in DocType 'Event
@@ -17170,8 +17727,8 @@ msgstr "L'amortissement ne peut pas être calculé pour les actifs entièrement 
 #: support/doctype/issue_priority/issue_priority.json
 #: support/doctype/issue_type/issue_type.json
 #: support/doctype/warranty_claim/warranty_claim.json
-#: templates/generators/bom.html:83 utilities/doctype/video/video.json
-#: venue/doctype/event_slot/event_slot.json
+#: support/web_form/issues/issues.json templates/generators/bom.html:83
+#: utilities/doctype/video/video.json venue/doctype/event_slot/event_slot.json
 msgid "Description"
 msgstr "Description"
 
@@ -17192,6 +17749,10 @@ msgstr "Description du contenu"
 #: setup/doctype/employee_internal_work_history/employee_internal_work_history.json
 msgid "Designation"
 msgstr "Poste"
+
+#: setup/setup_wizard/data/designation.txt:14
+msgid "Designer"
+msgstr "Designer"
 
 #. Name of a role
 #: crm/doctype/lead/lead.json projects/doctype/project/project.json
@@ -17221,6 +17782,7 @@ msgstr "Raison détaillée"
 #. Label of the details (Text Editor) field in DocType 'Lead Source'
 #. Label of the details_tab (Tab Break) field in DocType 'Workstation'
 #. Label of the sb_details (Section Break) field in DocType 'Task'
+#. Label of a field in the tasks web form
 #. Label of the details (Text Editor) field in DocType 'Non Conformance'
 #. Label of the section_break_11 (Section Break) field in DocType 'France Tax
 #. Declaration Preparation'
@@ -17238,7 +17800,7 @@ msgstr "Raison détaillée"
 #: crm/doctype/appointment/appointment.json
 #: crm/doctype/lead_source/lead_source.json
 #: manufacturing/doctype/workstation/workstation.json
-#: projects/doctype/task/task.json
+#: projects/doctype/task/task.json projects/web_form/tasks/tasks.json
 #: quality_management/doctype/non_conformance/non_conformance.json
 #: regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 #: selling/doctype/customer/customer.json setup/doctype/vehicle/vehicle.json
@@ -17859,6 +18421,11 @@ msgstr "Modèle de notification d'expédition"
 msgid "Dispatch Settings"
 msgstr "Paramètres d'expédition"
 
+#. Label of a field in the Event Card web template
+#: venue/web_template/event_card/event_card.json
+msgid "Display Past Event"
+msgstr " Afficher les événements passés"
+
 #. Label of the disposal_date (Date) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json
 msgid "Disposal Date"
@@ -17934,6 +18501,7 @@ msgstr "Centre de coûts distribué"
 msgid "Distribution Name"
 msgstr "Nom de la distribution"
 
+#: setup/setup_wizard/data/sales_partner_type.txt:2
 #: setup/setup_wizard/operations/install_fixtures.py:187
 msgid "Distributor"
 msgstr "Distributeur"
@@ -18389,6 +18957,11 @@ msgstr "Brouillon"
 msgid "Draft invoices"
 msgstr "Factures en brouillon"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Dram"
+msgstr ""
+
 #. Name of a DocType
 #. Label of the driver (Link) field in DocType 'Delivery Note'
 #. Label of the driver (Link) field in DocType 'Delivery Trip'
@@ -18632,6 +19205,11 @@ msgstr "Droits de Douane et Taxes"
 msgid "Dynamic Condition"
 msgstr "Condition dynamique"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Dyne"
+msgstr ""
+
 #: regional/italy/utils.py:247 regional/italy/utils.py:267
 #: regional/italy/utils.py:278 regional/italy/utils.py:286
 #: regional/italy/utils.py:293 regional/italy/utils.py:297
@@ -18655,6 +19233,16 @@ msgstr "EAN-12"
 #: stock/doctype/item_barcode/item_barcode.json
 msgid "EAN-8"
 msgstr "EAN-8"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "EMU Of Charge"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "EMU of current"
+msgstr ""
 
 #. Label of the user_id (Data) field in DocType 'Employee Group Table'
 #: setup/doctype/employee_group_table/employee_group_table.json
@@ -18778,6 +19366,7 @@ msgstr "La modification de {0} n'est pas autorisée par les paramètres du profi
 
 #. Label of the education (Table) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
+#: setup/setup_wizard/data/industry_type.txt:19
 msgid "Education"
 msgstr "Education"
 
@@ -18841,6 +19430,15 @@ msgstr "Equipement électronique"
 msgid "Electronic Invoice Register"
 msgstr "Registre des factures électroniques"
 
+#: setup/setup_wizard/data/industry_type.txt:20
+msgid "Electronics"
+msgstr "Électronique"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ells (UK)"
+msgstr "Ells (UK)"
+
 #. Label of the contact_email (Data) field in DocType 'Payment Entry'
 #. Option for the 'Communication Medium Type' (Select) field in DocType
 #. 'Communication Medium'
@@ -18869,9 +19467,13 @@ msgid "Email Account"
 msgstr "Compte email"
 
 #. Label of the email_id (Data) field in DocType 'Warehouse'
+#. Label of a field in the addresses web form
 #. Label of the email (Data) field in DocType 'Event Registration'
+#. Label of a field in the event-registration-form web form
 #: stock/doctype/warehouse/warehouse.json
+#: utilities/web_form/addresses/addresses.json
 #: venue/doctype/event_registration/event_registration.json
+#: venue/web_form/event_registration_form/event_registration_form.json
 msgid "Email Address"
 msgstr "Adresse email"
 
@@ -19160,6 +19762,11 @@ msgstr "Employés"
 #: stock/doctype/batch/batch_list.js:16
 msgid "Empty"
 msgstr "Vide"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ems(Pica)"
+msgstr "Ems(Pica)"
 
 #. Label of the enable_multi_companies (Check) field in DocType 'Venue
 #. Settings'
@@ -19492,6 +20099,14 @@ msgstr "Se termine le"
 msgid "Ends on"
 msgstr "Termine le"
 
+#: setup/setup_wizard/data/industry_type.txt:21
+msgid "Energy"
+msgstr "Énergie"
+
+#: setup/setup_wizard/data/designation.txt:15
+msgid "Engineer"
+msgstr "Ingénieur"
+
 #: manufacturing/report/bom_stock_report/bom_stock_report.html:13
 #: manufacturing/report/bom_stock_report/bom_stock_report.html:23
 #: manufacturing/report/bom_stock_report/bom_stock_report.py:31
@@ -19632,6 +20247,10 @@ msgstr "Saisissez la quantité à fabriquer. Les articles de matières première
 msgid "Enter {0} amount."
 msgstr "Entrer le montant {0}"
 
+#: setup/setup_wizard/data/industry_type.txt:22
+msgid "Entertainment & Leisure"
+msgstr "Divertissement et loisirs"
+
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:58
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:82
 msgid "Entertainment Expenses"
@@ -19684,6 +20303,11 @@ msgstr "Capitaux propres"
 #: accounts/doctype/share_transfer/share_transfer.json
 msgid "Equity/Liability Account"
 msgstr "Compte de capitaux propres / passif"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Erg"
+msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Adjustment Entry'
 #. Label of the error (Small Text) field in DocType 'Adjustment Entry'
@@ -19826,14 +20450,21 @@ msgstr "Même les factures pour lesquelles la case \" appliquer la retenue d'imp
 #. Label of the event (Link) field in DocType 'Event Slot'
 #. Label of the event (Link) field in DocType 'Item Booking'
 #. Label of the event_tab (Tab Break) field in DocType 'Item Booking'
+#. Label of a field in the event-registration-form web form
 #. Label of a Link in the Venue Workspace
 #. Label of a shortcut in the Venue Workspace
 #: venue/doctype/event_registration/event_registration.json
 #: venue/doctype/event_slot/event_slot.json
 #: venue/doctype/item_booking/item_booking.json
+#: venue/web_form/event_registration_form/event_registration_form.json
 #: venue/workspace/venue/venue.json
 msgid "Event"
 msgstr "Événement"
+
+#. Name of a web template
+#: venue/web_template/event_card/event_card.json
+msgid "Event Card"
+msgstr "Carte d'événement"
 
 #. Label of the event_registration (Link) field in DocType 'Sales Invoice Item'
 #. Name of a DocType
@@ -19847,6 +20478,11 @@ msgstr "Événement"
 #: venue/workspace/venue/venue.json
 msgid "Event Registration"
 msgstr "Inscription à un événement"
+
+#. Title of the event-registration-form web form
+#: venue/web_form/event_registration_form/event_registration_form.json
+msgid "Event Registration Form"
+msgstr "Formulaire d'inscription à un événement"
 
 #. Name of a DocType
 #. Label of the event_slot (Link) field in DocType 'Event Slot Booking'
@@ -19906,6 +20542,11 @@ msgstr "Chaque mois"
 #: venue/doctype/booking_credit_allocation_rules/booking_credit_allocation_rules.json
 msgid "Every Week"
 msgstr "Chaque semaine"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:2
+msgid "Ex Works"
+msgstr "EXW (A l'usine)"
 
 #. Label of the url (Data) field in DocType 'Currency Exchange Settings'
 #: accounts/doctype/currency_exchange_settings/currency_exchange_settings.json
@@ -20114,9 +20755,21 @@ msgstr "Résultat d'exploitation"
 msgid "Execution"
 msgstr "Exécution"
 
+#: setup/setup_wizard/data/designation.txt:16
+msgid "Executive Assistant"
+msgstr "Assistant·e de direction"
+
+#: setup/setup_wizard/data/industry_type.txt:23
+msgid "Executive Search"
+msgstr "Recrutement de cadres"
+
 #: regional/report/uae_vat_201/uae_vat_201.py:70
 msgid "Exempt Supplies"
 msgstr "Fournitures exemptées"
+
+#: setup/setup_wizard/data/lead_source.txt:5
+msgid "Exhibition"
+msgstr "Exposition"
 
 #: venue/doctype/item_booking/item_booking.py:113
 msgid "Existing Bookings"
@@ -20128,6 +20781,10 @@ msgstr "Réservations existantes"
 #: setup/doctype/company/company.json
 msgid "Existing Company"
 msgstr "Société existante"
+
+#: setup/setup_wizard/data/lead_source.txt:1
+msgid "Existing Customer"
+msgstr "Client existant"
 
 #. Label of the exit (Tab Break) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
@@ -20192,11 +20849,12 @@ msgstr "La date de livraison prévue doit être après la date indiquée sur la 
 #. Label of the expected_end_date (Datetime) field in DocType 'Job Card'
 #. Label of the expected_end_date (Date) field in DocType 'Project'
 #. Label of the exp_end_date (Datetime) field in DocType 'Task'
+#. Label of a field in the tasks web form
 #: manufacturing/doctype/job_card/job_card.json
 #: manufacturing/doctype/workstation/workstation_job_card.html:49
 #: projects/doctype/project/project.json projects/doctype/task/task.json
 #: projects/report/delayed_tasks_summary/delayed_tasks_summary.py:103
-#: templates/pages/task_info.html:64
+#: projects/web_form/tasks/tasks.json templates/pages/task_info.html:64
 msgid "Expected End Date"
 msgstr "Date de fin prévue"
 
@@ -20213,11 +20871,12 @@ msgstr "Heures prévues"
 #. Label of the expected_start_date (Datetime) field in DocType 'Job Card'
 #. Label of the expected_start_date (Date) field in DocType 'Project'
 #. Label of the exp_start_date (Datetime) field in DocType 'Task'
+#. Label of a field in the tasks web form
 #: manufacturing/doctype/job_card/job_card.json
 #: manufacturing/doctype/workstation/workstation_job_card.html:45
 #: projects/doctype/project/project.json projects/doctype/task/task.json
 #: projects/report/delayed_tasks_summary/delayed_tasks_summary.py:97
-#: templates/pages/task_info.html:59
+#: projects/web_form/tasks/tasks.json templates/pages/task_info.html:59
 msgid "Expected Start Date"
 msgstr "Date de début prévue"
 
@@ -20316,6 +20975,11 @@ msgstr "Note de frais"
 #: accounts/report/cash_flow_budget/cash_flow_budget.py:439
 msgid "Expense Claims"
 msgstr "Notes de Frais"
+
+#. Name of the Dashboard Chart'Expense Details'
+#: accounts/dashboard_chart/expense_details/expense_details.json
+msgid "Expense Details"
+msgstr "Détail des charges"
 
 #. Label of the expense_account (Link) field in DocType 'Purchase Invoice Item'
 #: accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
@@ -20566,6 +21230,11 @@ msgstr "File d'attente du stock en PEPS (qté, prix unitaire)"
 msgid "FIFO/LIFO Queue"
 msgstr "File d'attente FIFO/LIFO"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Fahrenheit"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'Payment Request'
 #. Option for the 'GL Entry Processing Status' (Select) field in DocType
 #. 'Period Closing Voucher'
@@ -20616,6 +21285,11 @@ msgstr "File d'attente FIFO/LIFO"
 #: venue/doctype/event_registration/event_registration.json
 msgid "Failed"
 msgstr "Échec"
+
+#. Label of a quick list in the Subscriptions Workspace
+#: selling/workspace/subscriptions/subscriptions.json
+msgid "Failed Billing"
+msgstr "Facturations en échec"
 
 #: bulk_transaction/doctype/bulk_transaction_log/bulk_transaction_log.js:9
 msgid "Failed Entries"
@@ -20682,6 +21356,16 @@ msgstr "Description de la défaillance"
 #: setup/doctype/employee/employee.json
 msgid "Family Background"
 msgstr "Antécédents familiaux"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Faraday"
+msgstr "Faraday"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Fathom"
+msgstr "Fathom"
 
 #. Label of the fax (Data) field in DocType 'Lead'
 #. Label of the fax (Data) field in DocType 'Prospect'
@@ -20830,10 +21514,12 @@ msgstr "Champ dans la transaction bancaire"
 #. Label of the fieldname (Data) field in DocType 'POS Search Fields'
 #. Label of the fieldname (Autocomplete) field in DocType 'Website Filter
 #. Field'
+#. Label of a field in the Event Card web template
 #: accounts/doctype/accounting_dimension/accounting_dimension.json
 #: accounts/doctype/pos_field/pos_field.json
 #: accounts/doctype/pos_search_fields/pos_search_fields.json
 #: portal/doctype/website_filter_field/website_filter_field.json
+#: venue/web_template/event_card/event_card.json
 msgid "Fieldname"
 msgstr "Nom du champ"
 
@@ -20905,6 +21591,7 @@ msgstr "FIltrer sur un paiement"
 #. Label of the filters_section (Section Break) field in DocType 'FEC Import'
 #. Label of the filters_section (Section Break) field in DocType 'Closing Stock
 #. Balance'
+#. Label of a field in the Event Card web template
 #: accounts/doctype/payment_entry/payment_entry.js:742
 #: accounts/doctype/payment_reconciliation/payment_reconciliation.json
 #: accounts/doctype/pos_profile/pos_profile.json
@@ -20914,6 +21601,7 @@ msgstr "FIltrer sur un paiement"
 #: manufacturing/doctype/production_plan/production_plan.json
 #: regional/doctype/fec_import/fec_import.json
 #: stock/doctype/closing_stock_balance/closing_stock_balance.json
+#: venue/web_template/event_card/event_card.json
 msgid "Filters"
 msgstr "Filtres"
 
@@ -20956,6 +21644,7 @@ msgid "Final balance"
 msgstr "Solde final"
 
 #. Name of a Workspace
+#. Workspace header for Finance Workspace
 #: accounts/workspace/finance/finance.json
 msgid "Finance"
 msgstr "Finance"
@@ -21029,6 +21718,10 @@ msgstr "Identifiant du livre comptable"
 msgid "Finance Books"
 msgstr "Livres comptables"
 
+#: setup/setup_wizard/data/designation.txt:17
+msgid "Finance Manager"
+msgstr "Directeur financier"
+
 #: setup/doctype/company/company.js:284
 msgid "Finance book used by default for this company."
 msgstr "Livre comptable utilisé par défaut pour cette société"
@@ -21037,6 +21730,10 @@ msgstr "Livre comptable utilisé par défaut pour cette société"
 #: accounts/report/financial_ratios/financial_ratios.json
 msgid "Financial Ratios"
 msgstr "Ratios financiers"
+
+#: setup/setup_wizard/data/industry_type.txt:24
+msgid "Financial Services"
+msgstr ""
 
 #. Label of a Card Break in the Accounting Workspace
 #: accounts/doctype/account/account_tree.js:171
@@ -21226,10 +21923,12 @@ msgstr "Premier email"
 #. Label of the first_name (Data) field in DocType 'Lead'
 #. Label of the first_name (Data) field in DocType 'Employee'
 #. Label of the first_name (Data) field in DocType 'Event Registration'
+#. Label of a field in the event-registration-form web form
 #: crm/doctype/lead/lead.json
 #: selling/report/address_and_contacts/address_and_contacts.py:42
 #: setup/doctype/employee/employee.json
 #: venue/doctype/event_registration/event_registration.json
+#: venue/web_form/event_registration_form/event_registration_form.json
 msgid "First Name"
 msgstr "Prénom"
 
@@ -21429,6 +22128,16 @@ msgstr "Etage"
 msgid "Floor Name"
 msgstr "Nom de l'étage"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Fluid Ounce (UK)"
+msgstr "Once fluide (UK)"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Fluid Ounce (US)"
+msgstr "Once fluide (US)"
+
 #: selling/page/point_of_sale/pos_item_selector.js:332
 msgid "Focus on Item Group filter"
 msgstr "Focus sur le filtre de groupe d'articles"
@@ -21457,6 +22166,30 @@ msgstr "L'article {0} n'est pas un article de·d' {1}. Vous pouvez l'autoriser e
 #: controllers/buying_controller.py:956
 msgid "Following items {0} are not marked as {1} item. You can enable them as {1} item from its Item master"
 msgstr "Les articles {0} ne sont pas des articles de·d' {1}. Vous pouvez l'autoriser en tant qu'article disponible pour la·l' {1} à partir de sa fiche article."
+
+#: setup/setup_wizard/data/industry_type.txt:25
+msgid "Food, Beverage & Tobacco"
+msgstr "Alimentation, boissons et tabac"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Foot"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Foot Of Water"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Foot/Minute"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Foot/Second"
+msgstr ""
 
 #: accounts/print_format/payment_receipt_voucher/payment_receipt_voucher.html:23
 msgid "For"
@@ -21680,6 +22413,16 @@ msgstr "Détails de la préparation à la déclaration de TVA"
 msgid "Free"
 msgstr "Gratuit"
 
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:4
+msgid "Free Alongside Ship"
+msgstr "Franco le long du navire"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:3
+msgid "Free Carrier"
+msgstr "FCA (Franco transporteur)"
+
 #: venue/report/item_booking_rate/item_booking_rate.py:240
 msgid "Free Hours"
 msgstr "Heures gratuites"
@@ -21696,6 +22439,11 @@ msgstr "Article gratuit"
 #: accounts/doctype/pricing_rule/pricing_rule.json
 msgid "Free Item Rate"
 msgstr "Prix de l'article gratuit"
+
+#. Title of an incoterm
+#: setup/doctype/incoterm/incoterms.csv:5
+msgid "Free On Board"
+msgstr "Franco à bord"
 
 #: accounts/doctype/pricing_rule/pricing_rule.py:280
 msgid "Free item code is not selected"
@@ -22298,6 +23046,11 @@ msgstr "Complètement déprécié"
 msgid "Fully booked"
 msgstr "Entièrement réservé"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Furlong"
+msgstr ""
+
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:28
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:41
 msgid "Furniture and Fixtures"
@@ -22425,9 +23178,34 @@ msgstr "Gain/Perte suite à la réévaluation"
 msgid "Gain/Loss on Asset Disposal"
 msgstr "Gain/Perte sur Cessions des Immobilisations"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Gallon (UK)"
+msgstr "Gallon (UK)"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Gallon Dry (US)"
+msgstr "Gallon Sec (US)"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Gallon Liquid (US)"
+msgstr "Gallon Liquide (US)"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Gamma"
+msgstr "Gamma"
+
 #: projects/doctype/project/project.js:96
 msgid "Gantt Chart"
 msgstr "Diagramme de Gantt"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Gauss"
+msgstr "Gauss"
 
 #. Label of the gender (Link) field in DocType 'Lead'
 #. Label of the gender (Link) field in DocType 'Customer'
@@ -22947,6 +23725,56 @@ msgstr "Gouvernement"
 msgid "Graduate"
 msgstr "Diplômé"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Grain"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Grain/Cubic Foot"
+msgstr "Grain/Pied cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Grain/Gallon (UK)"
+msgstr "Grain/Gallon (UK)"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Grain/Gallon (US)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Gram"
+msgstr "Gramme"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Gram-Force"
+msgstr "Gramme-Force"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Gram/Cubic Centimeter"
+msgstr "Gramme/centimètre cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Gram/Cubic Meter"
+msgstr "Gramme/Mètre cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Gram/Cubic Millimeter"
+msgstr "Gramme/Millimètre cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Gram/Litre"
+msgstr ""
+
 #. Label of the grand_total (Currency) field in DocType 'Dunning'
 #. Label of the total_amount (Float) field in DocType 'Payment Entry Reference'
 #. Label of the grand_total (Currency) field in DocType 'POS Closing Entry'
@@ -23085,6 +23913,10 @@ msgstr "Titre d'accueil"
 #: support/doctype/support_settings/support_settings.json
 msgid "Greetings Section"
 msgstr "Section d'accueil"
+
+#: setup/setup_wizard/data/industry_type.txt:26
+msgid "Grocery"
+msgstr "Épicerie"
 
 #. Label of the gross_margin (Currency) field in DocType 'Project'
 #: projects/doctype/project/project.json
@@ -23309,6 +24141,7 @@ msgstr "H - F"
 #: setup/doctype/department/department.json setup/doctype/driver/driver.json
 #: setup/doctype/employee/employee.json
 #: setup/doctype/holiday_list/holiday_list.json
+#: setup/setup_wizard/data/designation.txt:18
 msgid "HR Manager"
 msgstr "Responsable RH"
 
@@ -23343,11 +24176,21 @@ msgstr "Semestriel"
 msgid "Half-Yearly"
 msgstr "Semestriel"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Half-day"
+msgstr "Demi-journée"
+
 #. Option for the 'Periodicity' (Select) field in DocType 'Asset Maintenance
 #. Task'
 #: assets/doctype/asset_maintenance_task/asset_maintenance_task.json
 msgid "Half-yearly"
 msgstr "Semestriel"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Hand"
+msgstr ""
 
 #: setup/setup_wizard/operations/install_fixtures.py:175
 msgid "Hardware"
@@ -23442,10 +24285,18 @@ msgstr "Données hachées"
 msgid "Have Default Naming Series for Batch ID?"
 msgstr "Vous avez une série de noms par défaut pour l'ID du lot ?"
 
+#: setup/setup_wizard/data/designation.txt:19
+msgid "Head of Marketing and Sales"
+msgstr "Responsable du marketing et des ventes"
+
 #. Description of a DocType
 #: accounts/doctype/account/account.json
 msgid "Heads (or groups) against which Accounting Entries are made and balances are maintained."
 msgstr "Titres (ou groupes) sur lequel les entrées comptables sont faites et les soldes sont maintenus."
+
+#: setup/setup_wizard/data/industry_type.txt:27
+msgid "Health Care"
+msgstr "Santé"
 
 #. Label of the health_details (Small Text) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
@@ -23457,6 +24308,26 @@ msgstr "Informations de santé"
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 msgid "Heatmap"
 msgstr "Carte thermique"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Hectare"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Hectogram/Litre"
+msgstr "Hectogramme/Litre"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Hectometer"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Hectopascal"
+msgstr "Hectopascal"
 
 #. Label of the height (Int) field in DocType 'Shipment Parcel'
 #. Label of the height (Int) field in DocType 'Shipment Parcel Template'
@@ -23558,6 +24429,11 @@ msgstr "Section Hero"
 #: portal/doctype/homepage/homepage.json
 msgid "Hero Section Based On"
 msgstr "Section Hero basée sur"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Hertz"
+msgstr ""
 
 #: stock/doctype/repost_item_valuation/repost_item_valuation.py:385
 msgid "Hi,"
@@ -23698,6 +24574,21 @@ msgstr "Diaporama de la page d'accueil"
 msgid "Hook"
 msgstr "Hook"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Horsepower"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Horsepower-Hours"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Hour"
+msgstr "Heure"
+
 #. Label of the hour_rate (Currency) field in DocType 'BOM Operation'
 #. Label of the hour_rate (Currency) field in DocType 'Job Card'
 #. Label of the hour_rate (Float) field in DocType 'Work Order Operation'
@@ -23754,6 +24645,16 @@ msgstr "Hrs"
 #: setup/doctype/company/company.py:363 setup/workspace/home/home.json
 msgid "Human Resources"
 msgstr "Ressources Humaines"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Hundredweight (UK)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Hundredweight (US)"
+msgstr ""
 
 #: stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py:260
 #: stock/report/stock_ledger_variance/stock_ledger_variance.py:184
@@ -23816,6 +24717,11 @@ msgstr "ISBN-13"
 msgid "ISSN"
 msgstr "ISSN"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Iches Of Water"
+msgstr ""
+
 #: manufacturing/report/job_card_summary/job_card_summary.py:128
 #: manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:69
 #: manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.py:105
@@ -23830,6 +24736,7 @@ msgstr "Id"
 msgid "Identification of the package for the delivery (for print)"
 msgstr "Identification de l'emballage pour la livraison (pour l'impression)"
 
+#: setup/setup_wizard/data/sales_stage.txt:5
 #: setup/setup_wizard/operations/install_fixtures.py:435
 msgid "Identifying Decision Makers"
 msgstr "Identifier les décideurs"
@@ -24404,6 +25311,10 @@ msgstr "Image"
 msgid "Image View"
 msgstr "Vue image"
 
+#: setup/setup_wizard/data/sales_partner_type.txt:6
+msgid "Implementation Partner"
+msgstr "Partenaire de mise en œuvre"
+
 #: accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js:133
 msgid "Import"
 msgstr "Importer"
@@ -24797,6 +25708,31 @@ msgstr "Statut d'inactivité"
 msgid "Incentives"
 msgstr "Incitations"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Inch"
+msgstr "Puce"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Inch Pound-Force"
+msgstr "Livre-force par pouce"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Inch/Minute"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Inch/Second"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Inches Of Mercury"
+msgstr "Pouces de mercure"
+
 #: accounts/report/payment_ledger/payment_ledger.js:77
 msgid "Include Account Currency"
 msgstr "Inclure la devise du compte"
@@ -24987,6 +25923,11 @@ msgstr "produits"
 msgid "Income Account"
 msgstr "Compte de produits"
 
+#. Name of the Dashboard Chart'Income Details'
+#: accounts/dashboard_chart/income_details/income_details.json
+msgid "Income Details"
+msgstr "Détail des produits"
+
 #: accounts/dashboard_chart_source/profit_and_loss_statement_details/profit_and_loss_statement_details.js:27
 msgid "Income or Expenses"
 msgstr "Produits ou Charges"
@@ -25003,6 +25944,11 @@ msgstr "Produits ou Charges"
 msgid "Incoming"
 msgstr "Entrant"
 
+#. Name of the Dashboard Chart'Incoming Bills (Purchase Invoice)'
+#: accounts/dashboard_chart/incoming_bills_(purchase_invoice)/incoming_bills_(purchase_invoice).json
+msgid "Incoming Bills (Purchase Invoice)"
+msgstr "Factures entrantes (Facture d'achat)"
+
 #. Name of a DocType
 #: telephony/doctype/incoming_call_handling_schedule/incoming_call_handling_schedule.json
 msgid "Incoming Call Handling Schedule"
@@ -25012,6 +25958,11 @@ msgstr "Calendrier de gestion des appels entrants"
 #: telephony/doctype/incoming_call_settings/incoming_call_settings.json
 msgid "Incoming Call Settings"
 msgstr "Paramètres des appels entrants"
+
+#. Name of the Dashboard Chart'Incoming Leads'
+#: crm/dashboard_chart/incoming_leads/incoming_leads.json
+msgid "Incoming Leads"
+msgstr "Pistes entrantes"
 
 #. Label of the incoming_rate (Currency) field in DocType 'Delivery Note Item'
 #. Label of the incoming_rate (Currency) field in DocType 'Packed Item'
@@ -25586,6 +26537,10 @@ msgstr "Historique de Travail Interne"
 msgid "Internal transfers can only be done in company's default currency"
 msgstr "Les transferts internes ne peuvent être effectués que dans la devise par défaut de la société"
 
+#: setup/setup_wizard/data/industry_type.txt:28
+msgid "Internet Publishing"
+msgstr "Édition sur Internet"
+
 #. Label of the introduction (Text) field in DocType 'Sales Partner'
 #: setup/doctype/sales_partner/sales_partner.json
 msgid "Introduction"
@@ -25784,7 +26739,9 @@ msgid "Invalid {0}: {1}"
 msgstr "Invalide {0} : {1}"
 
 #. Label of the inventory_section (Tab Break) field in DocType 'Item'
+#. Workspace header for Stock Movements Workspace
 #: stock/doctype/item/item.json
+#: stock/workspace/stock_movements/stock_movements.json
 msgid "Inventory"
 msgstr "Inventaire"
 
@@ -25802,6 +26759,10 @@ msgstr "Stock négatif pour la dimension comptable"
 #: stock/doctype/item/item.json
 msgid "Inventory Settings"
 msgstr "Paramètres de stock"
+
+#: setup/setup_wizard/data/industry_type.txt:29
+msgid "Investment Banking"
+msgstr "Banque d'investissement"
 
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:38
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:53
@@ -26578,6 +27539,7 @@ msgstr "Cette taxe est-elle incluse dans le total net ?"
 #. Option for the 'Asset Status' (Select) field in DocType 'Serial No'
 #. Name of a DocType
 #. Label of the complaint (Text Editor) field in DocType 'Warranty Claim'
+#. Title of the issues web form
 #. Label of a Link in the Support Workspace
 #. Label of a shortcut in the Support Workspace
 #: accounts/doctype/share_transfer/share_transfer.json
@@ -26586,7 +27548,7 @@ msgstr "Cette taxe est-elle incluse dans le total net ?"
 #: projects/doctype/task/task.json public/js/communication.js:12
 #: stock/doctype/serial_no/serial_no.json support/doctype/issue/issue.json
 #: support/doctype/warranty_claim/warranty_claim.json
-#: support/workspace/support/support.json
+#: support/web_form/issues/issues.json support/workspace/support/support.json
 msgid "Issue"
 msgstr "Ticket"
 
@@ -26915,9 +27877,11 @@ msgstr "Exception dans le calendrier de réservation d'articles"
 msgid "Item Booking Calendars"
 msgstr "Calendriers de réservation"
 
+#. Name of the Dashboard Chart'Item Booking Rate'
 #. Name of a report
 #. Label of a chart in the Venue Workspace
 #. Label of a Link in the Venue Workspace
+#: venue/dashboard_chart/item_booking_rate/item_booking_rate.json
 #: venue/report/item_booking_rate/item_booking_rate.json
 #: venue/workspace/venue/venue.json
 msgid "Item Booking Rate"
@@ -27632,6 +28596,11 @@ msgstr "No de série de l'article"
 msgid "Item Shortage Report"
 msgstr "Articles en pénurie"
 
+#. Name of the Dashboard Chart'Item Shortage Summary'
+#: stock/dashboard_chart/item_shortage_summary/item_shortage_summary.json
+msgid "Item Shortage Summary"
+msgstr "Récapitulatif des pénuries d'articles"
+
 #. Name of a DocType
 #: stock/doctype/item_supplier/item_supplier.json
 msgid "Item Supplier"
@@ -27990,6 +28959,11 @@ msgstr "Article {0}: {1} qté produite"
 msgid "Item {} does not exist."
 msgstr "L'article {} n'existe pas."
 
+#. Name of the Dashboard Chart'Item-wise Annual Sales'
+#: selling/dashboard_chart/item_wise_annual_sales/item_wise_annual_sales.json
+msgid "Item-wise Annual Sales"
+msgstr "Ventes annuelles par article"
+
 #. Name of a report
 #: stock/report/item_wise_price_list_rate/item_wise_price_list_rate.json
 msgid "Item-wise Price List Rate"
@@ -28230,6 +29204,11 @@ msgstr "Capacité de la carte"
 msgid "Job Card"
 msgstr "Carte de travail"
 
+#. Name of the Dashboard Chart'Job Card Analysis'
+#: manufacturing/dashboard_chart/job_card_analysis/job_card_analysis.json
+msgid "Job Card Analysis"
+msgstr "Analyse des cartes de travail"
+
 #: manufacturing/doctype/workstation/workstation_job_card.html:20
 msgid "Job Card ID"
 msgstr "Carte de travail"
@@ -28353,6 +29332,16 @@ msgstr "Joindre"
 #: setup/doctype/employee/employee.json
 msgid "Joining"
 msgstr "Arrivée"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Joule"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Joule/Meter"
+msgstr ""
 
 #. Label of the journal_code (Data) field in DocType 'Accounting Journal'
 #: accounts/doctype/accounting_journal/accounting_journal.json
@@ -28494,6 +29483,11 @@ msgstr "Tableau Kanban"
 msgid "Keep Track of Sales Campaigns. Keep track of Leads, Quotations, Sales Order etc from Campaigns to gauge Return on Investment. "
 msgstr "Suivez les campagnes commerciales. Suivez vos pistes, devis, commandes client, etc... depuis vos campagnes pour évaluer votre retour sur investissement"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kelvin"
+msgstr ""
+
 #. Label of the key (Data) field in DocType 'Currency Exchange Settings
 #. Details'
 #. Label of the key (Data) field in DocType 'Currency Exchange Settings Result'
@@ -28502,9 +29496,110 @@ msgstr "Suivez les campagnes commerciales. Suivez vos pistes, devis, commandes c
 msgid "Key"
 msgstr "Clé"
 
+#. Workspace header for Buying Workspace
+#. Workspace header for Selling Workspace
+#: buying/workspace/buying/buying.json selling/workspace/selling/selling.json
+msgid "Key Indicators"
+msgstr "Indicateurs clés"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kg"
+msgstr "Kg"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kiloampere"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilocalorie"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilocoulomb"
+msgstr "Kilocoulomb"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilogram-Force"
+msgstr "Kilogramme-Force"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilogram/Cubic Centimeter"
+msgstr "Kilogramme/centimètre cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilogram/Cubic Meter"
+msgstr "Kilogramme/mètre cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilogram/Litre"
+msgstr "Kilogramme/litre"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilohertz"
+msgstr "Kilohertz"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilojoule"
+msgstr "Kilojoule"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilometer"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilometer/Hour"
+msgstr "Kilomètre/heure"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilopascal"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilopond"
+msgstr "Kilopond"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilopound-Force"
+msgstr "Kilopound-Force"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilowatt"
+msgstr "Kilowatt"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kilowatt-Hour"
+msgstr "Kilowatt-heure"
+
 #: manufacturing/doctype/job_card/job_card.py:842
 msgid "Kindly cancel the Manufacturing Entries first against the work order {0}."
 msgstr "Veuillez d'abord annuler les écritures de production liées à l'ordre de travail {0}"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Kip"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Knot"
+msgstr ""
 
 #. Option for the 'Valuation Method' (Select) field in DocType 'Item'
 #. Option for the 'Default Valuation Method' (Select) field in DocType 'Stock
@@ -28620,13 +29715,30 @@ msgstr "Date de dernière intégration"
 msgid "Last Month"
 msgstr "Montant de TVA"
 
+#. Name of the Dashboard Chart'Last Month Downtime Analysis'
+#: manufacturing/dashboard_chart/last_month_downtime_analysis/last_month_downtime_analysis.json
+msgid "Last Month Downtime Analysis"
+msgstr "Analyse des temps d'arrêt du mois précédent"
+
+#. Name of the Number Card'Last Month Incoming Bills'
+#: accounts/number_card/last_month_incoming_bills/last_month_incoming_bills.json
+msgid "Last Month Incoming Bills"
+msgstr "Facture d'achats du mois dernier"
+
+#. Name of the Number Card'Last Month Outgoing Bills'
+#: accounts/number_card/last_month_outgoing_bills/last_month_outgoing_bills.json
+msgid "Last Month Outgoing Bills"
+msgstr "Factures de vente du mois dernier"
+
 #. Label of the last_name (Data) field in DocType 'Lead'
 #. Label of the last_name (Data) field in DocType 'Employee'
 #. Label of the last_name (Data) field in DocType 'Event Registration'
+#. Label of a field in the event-registration-form web form
 #: crm/doctype/lead/lead.json
 #: selling/report/address_and_contacts/address_and_contacts.py:43
 #: setup/doctype/employee/employee.json
 #: venue/doctype/event_registration/event_registration.json
+#: venue/web_form/event_registration_form/event_registration_form.json
 msgid "Last Name"
 msgstr "Nom"
 
@@ -28648,6 +29760,7 @@ msgstr "Date de la Dernière Commande"
 msgid "Last Page"
 msgstr "Dernière page"
 
+#. Name of the Dashboard Chart'Last Purchase Rate'
 #. Label of the last_purchase_rate (Currency) field in DocType 'Purchase Order
 #. Item'
 #. Label of a chart in the Purchasing Reports Workspace
@@ -28661,6 +29774,7 @@ msgstr "Dernière page"
 #. Label of the last_purchase_rate (Float) field in DocType 'Item'
 #. Option for the 'Gross Profit Calculation in Quotations and Sales Orders
 #. Based On' (Select) field in DocType 'Item'
+#: buying/dashboard_chart/last_purchase_rate/last_purchase_rate.json
 #: buying/doctype/purchase_order_item/purchase_order_item.json
 #: buying/workspace/purchasing_reports/purchasing_reports.json
 #: manufacturing/doctype/bom/bom.json
@@ -28788,9 +29902,11 @@ msgstr "Efficacité des commerciaux"
 msgid "Lead Owner cannot be same as the Lead Email Address"
 msgstr "Le responsable de la piste ne peut pas être identique à l'adresse email de la piste"
 
+#. Name of the Dashboard Chart'Lead Source'
 #. Name of a DocType
 #. Label of a Link in the CRM Workspace
 #. Label of a Link in the Selling Workspace
+#: crm/dashboard_chart/lead_source/lead_source.json
 #: crm/doctype/lead_source/lead_source.json crm/workspace/crm/crm.json
 #: selling/workspace/selling/selling.json
 msgid "Lead Source"
@@ -28963,6 +30079,7 @@ msgid "Left Index"
 msgstr "Index gauche"
 
 #: setup/doctype/company/company.py:387
+#: setup/setup_wizard/data/industry_type.txt:30
 msgid "Legal"
 msgstr "Juridique"
 
@@ -28994,11 +30111,6 @@ msgstr "Longueur (cm)"
 #: accounts/doctype/payment_entry/payment_entry.js:714
 msgid "Less Than Amount"
 msgstr "Montant inférieur à"
-
-#. Title of the Module Onboarding 'Project'
-#: projects/module_onboarding/project/project.json
-msgid "Let's Set Up the Project Module."
-msgstr "Configurez le module de gestion de projet."
 
 #. Label of the letter_head (Link) field in DocType 'Dunning'
 #. Label of the letter_head (Link) field in DocType 'Journal Entry'
@@ -29113,6 +30225,11 @@ msgstr "Plaque d'Immatriculation"
 msgid "Likes"
 msgstr "Clics négatifs"
 
+#. Label of a field in the Event Card web template
+#: venue/web_template/event_card/event_card.json
+msgid "Limit"
+msgstr "Limite"
+
 #: controllers/status_updater.py:370
 msgid "Limit Crossed"
 msgstr "Limite Dépassée"
@@ -29144,10 +30261,12 @@ msgstr "Ligne supprimée de votre abonnement"
 msgid "Line spacing for amount in words"
 msgstr "Espacement des lignes pour le montant en lettres"
 
+#. Name of a UOM
 #. Option for the 'Source Type' (Select) field in DocType 'Support Search
 #. Source'
 #: accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationMatchingBox.vue:108
 #: accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:338
+#: setup/setup_wizard/data/uom_data.json
 #: support/doctype/support_search_source/support_search_source.json
 #: templates/includes/projects/project_row.html:56
 #: templates/includes/projects/project_timesheets.html:5
@@ -29277,6 +30396,16 @@ msgstr "Liste des articles qui composent l'ensemble."
 msgid "List view"
 msgstr "Sélectionnez une vue"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Litre"
+msgstr "Litre"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Litre-Atmosphere"
+msgstr "Litre-Atmosphere"
+
 #. Label of the load_criteria (Button) field in DocType 'Supplier Scorecard'
 #: buying/doctype/supplier_scorecard/supplier_scorecard.json
 msgid "Load All Criteria"
@@ -29361,6 +30490,11 @@ msgstr "Détails de l'emplacement"
 #: assets/doctype/location/location.json
 msgid "Location Name"
 msgstr "Nom du lieux"
+
+#. Name of the Dashboard Chart'Location-wise Asset Value'
+#: assets/dashboard_chart/location_wise_asset_value/location_wise_asset_value.json
+msgid "Location-wise Asset Value"
+msgstr "Valeurs des actifs par localisation"
 
 #. Label of the locked (Check) field in DocType 'Delivery Stop'
 #: stock/doctype/delivery_stop/delivery_stop.json
@@ -29998,6 +31132,14 @@ msgstr "Gérer vos commandes"
 msgid "Management"
 msgstr "Gestion"
 
+#: setup/setup_wizard/data/designation.txt:20
+msgid "Manager"
+msgstr "Responsable"
+
+#: setup/setup_wizard/data/designation.txt:21
+msgid "Managing Director"
+msgstr "Directeur général"
+
 #. Label of the mandate (Data) field in DocType 'Sepa Mandate'
 #: accounts/doctype/sepa_mandate/sepa_mandate.json
 msgid "Mandate"
@@ -30225,7 +31367,8 @@ msgstr "Fabricants utilisés dans les Articles"
 #. Label of the manufacturing (Tab Break) field in DocType 'Item'
 #: manufacturing/workspace/manufacturing/manufacturing.json
 #: selling/doctype/sales_order/sales_order_dashboard.py:26
-#: setup/doctype/company/company.json stock/doctype/batch/batch.json
+#: setup/doctype/company/company.json
+#: setup/setup_wizard/data/industry_type.txt:31 stock/doctype/batch/batch.json
 #: stock/doctype/item/item.json
 #: stock/doctype/material_request/material_request_dashboard.py:18
 msgid "Manufacturing"
@@ -30308,6 +31451,11 @@ msgstr "Type de fabrication"
 #: stock/doctype/warehouse_type/warehouse_type.json
 msgid "Manufacturing User"
 msgstr "Chargé de production"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Manzana"
+msgstr ""
 
 #: stock/doctype/purchase_receipt/purchase_receipt.js:162
 msgid "Mapping Purchase Receipt ..."
@@ -30450,6 +31598,14 @@ msgstr "Marketing"
 msgid "Marketing Expenses"
 msgstr "Frais de Marketing"
 
+#: setup/setup_wizard/data/designation.txt:22
+msgid "Marketing Manager"
+msgstr "Responsable marketing"
+
+#: setup/setup_wizard/data/designation.txt:23
+msgid "Marketing Specialist"
+msgstr "Spécialiste marketing"
+
 #. Label of the markup_percentage (Percent) field in DocType 'Quotation'
 #. Label of the markup_percentage (Percent) field in DocType 'Sales Order'
 #: selling/doctype/quotation/quotation.json
@@ -30466,6 +31622,10 @@ msgstr "Marié"
 #: accounts/doctype/bank_account/bank_account.json
 msgid "Mask"
 msgstr "Masque"
+
+#: setup/setup_wizard/data/lead_source.txt:7
+msgid "Mass Mailing"
+msgstr "Publipostage de masse"
 
 #: manufacturing/doctype/workstation/workstation_dashboard.py:8
 msgid "Master"
@@ -30521,6 +31681,11 @@ msgstr "La consommation de matériaux n'est pas définie dans Paramètres de Pro
 #: stock/doctype/stock_entry_type/stock_entry_type.json
 msgid "Material Issue"
 msgstr "Sortie de matériel"
+
+#. Workspace header for Purchasing Flow Workspace
+#: buying/workspace/purchasing_flow/purchasing_flow.json
+msgid "Material Purchases"
+msgstr "Achat de matériel"
 
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Entry'
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Entry Type'
@@ -30586,6 +31751,11 @@ msgstr "Réception Matériel"
 #: subcontracting/doctype/subcontracting_order_service_item/subcontracting_order_service_item.json
 msgid "Material Request"
 msgstr "Demande de matériel"
+
+#. Name of the Dashboard Chart'Material Request Analysis'
+#: buying/dashboard_chart/material_request_analysis/material_request_analysis.json
+msgid "Material Request Analysis"
+msgstr "Analyse des demandes de matériel"
 
 #. Label of the material_request_date (Date) field in DocType 'Production Plan
 #. Material Request'
@@ -30686,8 +31856,10 @@ msgstr "Matériel demandé"
 
 #. Label of a shortcut in the Purchasing Flow Workspace
 #. Label of the material_requests (Table) field in DocType 'Production Plan'
+#. Label of a quick list in the Stock Movements Workspace
 #: buying/workspace/purchasing_flow/purchasing_flow.json
 #: manufacturing/doctype/production_plan/production_plan.json
+#: stock/workspace/stock_movements/stock_movements.json
 msgid "Material Requests"
 msgstr "Les Demandes de Matériel"
 
@@ -30903,6 +32075,11 @@ msgstr "Quantité maximale balayée pour l'article {0}."
 msgid "Maximum sample quantity that can be retained"
 msgstr "Quantité maximale d'échantillon pouvant être conservée"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Medio Metro"
+msgstr ""
+
 #. Option for the 'Priority' (Select) field in DocType 'Project'
 #. Option for the 'Priority' (Select) field in DocType 'Task'
 #. Label of the medium (Data) field in DocType 'Call Log'
@@ -30917,6 +32094,31 @@ msgstr "Moyen"
 #: quality_management/workspace/quality/quality.json
 msgid "Meeting"
 msgstr "Marketing"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Megacoulomb"
+msgstr "Megacoulomb"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Megagram/Litre"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Megahertz"
+msgstr "Mégahertz"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Megajoule"
+msgstr "Mégajoule"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Megawatt"
+msgstr "Mégawatt"
 
 #: stock/stock_ledger.py:1789
 msgid "Mention Valuation Rate in the Item master."
@@ -31040,10 +32242,47 @@ msgstr "Message de plus de 160 caractères sera découpé en plusieurs messages"
 msgid "Meta Data"
 msgstr "Méta-données"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
 #: stock/doctype/delivery_trip/delivery_trip.py:21
 #: stock/doctype/delivery_trip/delivery_trip.py:24
 msgid "Meter"
 msgstr "Mètre"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Meter Of Water"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Meter/Second"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Microbar"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Microgram"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Microgram/Litre"
+msgstr "Microgramme/Litre"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Micrometer"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Microsecond"
+msgstr ""
 
 #: setup/setup_wizard/operations/install_fixtures.py:275
 #: setup/setup_wizard/operations/install_fixtures.py:421
@@ -31055,6 +32294,101 @@ msgstr "Revenu Intermédiaire"
 #: crm/doctype/lead/lead.json setup/doctype/employee/employee.json
 msgid "Middle Name"
 msgstr "Deuxième Nom"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Mile"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Mile (Nautical)"
+msgstr "Mille (nautique)"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Mile/Hour"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Mile/Minute"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Mile/Second"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Milibar"
+msgstr "Milibar"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Milliampere"
+msgstr "Milliampère"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Millicoulomb"
+msgstr "Millicoulomb"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Milligram"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Milligram/Cubic Centimeter"
+msgstr "Milligramme/centimètre cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Milligram/Cubic Meter"
+msgstr "Milligramme/mètre cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Milligram/Cubic Millimeter"
+msgstr "Milligramme/millimètre cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Milligram/Litre"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Millihertz"
+msgstr "Millihertz"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Millilitre"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Millimeter"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Millimeter Of Mercury"
+msgstr "Millimètre de mercure"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Millimeter Of Water"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Millisecond"
+msgstr "Milliseconde"
 
 #. Label of the min_amount (Currency) field in DocType 'Promotional Scheme
 #. Price Discount'
@@ -31169,7 +32503,9 @@ msgid "Minimum quantity should be as per Stock UOM"
 msgstr "La quantité minimum doit correspondre à l'unité de mesure du stock"
 
 #. Label of the minute (Text Editor) field in DocType 'Quality Meeting Minutes'
+#. Name of a UOM
 #: quality_management/doctype/quality_meeting_minutes/quality_meeting_minutes.json
+#: setup/setup_wizard/data/uom_data.json
 msgid "Minute"
 msgstr "Minute"
 
@@ -31329,8 +32665,10 @@ msgid "Mobile No"
 msgstr "N° mobile"
 
 #. Label of the mobile_number (Data) field in DocType 'Event Registration'
+#. Label of a field in the event-registration-form web form
 #: public/js/utils/contact_address_quick_entry.js:106
 #: venue/doctype/event_registration/event_registration.json
+#: venue/web_form/event_registration_form/event_registration_form.json
 msgid "Mobile Number"
 msgstr "Numéro de mobile"
 
@@ -31503,11 +32841,13 @@ msgstr "Montantdevise"
 
 #. Label of the month (Data) field in DocType 'Monthly Distribution Percentage'
 #. Option for the 'Periodicity' (Select) field in DocType 'Recurrence Period'
+#. Name of a UOM
 #. Option for the 'Target UOM' (Select) field in DocType 'Venue UOM Conversion'
 #: accounts/doctype/monthly_distribution_percentage/monthly_distribution_percentage.json
 #: public/js/projects/pm/PMViewBaseCalendar.js:65
 #: selling/doctype/recurrence_period/recurrence_period.json
 #: selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py:61
+#: setup/setup_wizard/data/uom_data.json
 #: venue/doctype/venue_uom_conversion/venue_uom_conversion.json
 msgid "Month"
 msgstr "Mois"
@@ -31571,6 +32911,11 @@ msgstr "Mois (s) après la fin du mois de la facture"
 msgid "Monthly"
 msgstr "Mensuel"
 
+#. Name of the Number Card'Monthly Completed Work Order'
+#: manufacturing/number_card/monthly_completed_work_order/monthly_completed_work_order.json
+msgid "Monthly Completed Work Order"
+msgstr "Ordres de travail complété par mois"
+
 #. Label of the monthly_distribution (Link) field in DocType 'Budget'
 #. Name of a DocType
 #. Label of a shortcut in the Budget and Analytics Workspace
@@ -31591,8 +32936,20 @@ msgstr "Pourcentage de Répartition Mensuelle"
 msgid "Monthly Distribution Percentages"
 msgstr "Pourcentages de Répartition Mensuelle"
 
+#. Name of the Number Card'Monthly Incoming Bills'
+#: accounts/number_card/monthly_incoming_bills/monthly_incoming_bills.json
+msgid "Monthly Incoming Bills"
+msgstr "Factures d'achat mensuelles"
+
+#. Name of the Number Card'Monthly Quality Inspection'
+#: manufacturing/number_card/monthly_quality_inspection/monthly_quality_inspection.json
+msgid "Monthly Quality Inspection"
+msgstr "Inspections de qualité mensuelles"
+
+#. Name of the Dashboard Chart'Monthly Recurring Revenue'
 #. Name of a report
 #. Label of a chart in the Subscriptions Workspace
+#: accounts/dashboard_chart/monthly_recurring_revenue/monthly_recurring_revenue.json
 #: accounts/report/monthly_recurring_revenue/monthly_recurring_revenue.json
 #: accounts/report/monthly_recurring_revenue/monthly_recurring_revenue.py:196
 #: selling/workspace/subscriptions/subscriptions.json
@@ -31603,6 +32960,11 @@ msgstr "Revenu mensuel récurrent"
 #: setup/doctype/company/company.js:328 setup/doctype/company/company.json
 msgid "Monthly Sales Target"
 msgstr "Objectif de vente mensuel"
+
+#. Name of the Number Card'Monthly Total Work Order'
+#: manufacturing/number_card/monthly_total_work_order/monthly_total_work_order.json
+msgid "Monthly Total Work Order"
+msgstr "Total des ordres de travail par mois"
 
 #. Option for the 'Book Deferred Entries Based On' (Select) field in DocType
 #. 'Accounts Settings'
@@ -31693,6 +33055,10 @@ msgstr "Informations additionnelles"
 #: templates/includes/macros.html:57 templates/pages/home.html:40
 msgid "More details"
 msgstr "Plus de détails"
+
+#: setup/setup_wizard/data/industry_type.txt:32
+msgid "Motion Picture & Video"
+msgstr "Cinéma & vidéo"
 
 #: manufacturing/doctype/plant_floor/stock_summary_template.html:58
 #: stock/dashboard/item_dashboard_list.html:52 stock/doctype/batch/batch.js:65
@@ -31785,6 +33151,10 @@ msgstr "Plusieurs Exercices existent pour la date {0}. Veuillez définir la soci
 #: stock/doctype/stock_entry/stock_entry.py:1326
 msgid "Multiple items cannot be marked as finished item"
 msgstr "Plusieurs articles ne peuvent pas être notés comme des articles finis."
+
+#: setup/setup_wizard/data/industry_type.txt:33
+msgid "Music"
+msgstr "Musique"
 
 #. Label of the must_be_whole_number (Check) field in DocType 'UOM'
 #: manufacturing/doctype/work_order/work_order.py:940
@@ -31956,11 +33326,37 @@ msgstr "Préfix du masque de numérotation"
 msgid "Naming Series and Price Defaults"
 msgstr "Masque de numérotation et Tarifs"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Nanocoulomb"
+msgstr "Nanocoulomb"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Nanogram/Litre"
+msgstr "Nanogramme/litre"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Nanohertz"
+msgstr "Nanohertz"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Nanometer"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Nanosecond"
+msgstr ""
+
 #. Option for the 'Fuel Type' (Select) field in DocType 'Vehicle'
 #: setup/doctype/vehicle/vehicle.json
 msgid "Natural Gas"
 msgstr "Gaz Naturel"
 
+#: setup/setup_wizard/data/sales_stage.txt:3
 #: setup/setup_wizard/operations/install_fixtures.py:433
 msgid "Needs Analysis"
 msgstr "Analyse des besoins"
@@ -31973,6 +33369,7 @@ msgstr "Quantité Négative n'est pas autorisée"
 msgid "Negative Valuation Rate is not allowed"
 msgstr "Taux de valorisation Négatif n'est pas autorisé"
 
+#: setup/setup_wizard/data/sales_stage.txt:8
 #: setup/setup_wizard/operations/install_fixtures.py:438
 msgid "Negotiation/Review"
 msgstr "Négociation / Révision"
@@ -32232,6 +33629,11 @@ msgstr "Nom du nouveau compte"
 msgid "New Asset Value"
 msgstr "Nouvelle valeur de l'actif"
 
+#. Name of the Number Card'New Assets (This Year)'
+#: assets/number_card/new_assets_(this_year)/new_assets_(this_year).json
+msgid "New Assets (This Year)"
+msgstr "Nouveaux actifs (Cette année)"
+
 #. Label of the new_bom (Link) field in DocType 'BOM Update Log'
 #. Label of the new_bom (Link) field in DocType 'BOM Update Tool'
 #: manufacturing/doctype/bom/bom_tree.js:56
@@ -32311,6 +33713,11 @@ msgstr "Nouvelles charges"
 msgid "New Income"
 msgstr "Nouveaux revenus"
 
+#. Name of the Number Card'New Lead (Last 1 Month)'
+#: crm/number_card/new_lead_(last_1_month)/new_lead_(last_1_month).json
+msgid "New Lead (Last 1 Month)"
+msgstr "Nouveaux prospects (Dernier mois)"
+
 #: assets/doctype/location/location_tree.js:23
 msgid "New Location"
 msgstr "Nouveau lieu"
@@ -32318,6 +33725,11 @@ msgstr "Nouveau lieu"
 #: public/js/templates/crm_notes.html:7
 msgid "New Note"
 msgstr "Nouvelle Note"
+
+#. Name of the Number Card'New Opportunity (Last 1 Month)'
+#: crm/number_card/new_opportunity_(last_1_month)/new_opportunity_(last_1_month).json
+msgid "New Opportunity (Last 1 Month)"
+msgstr "Nouvelles opportunités (Dernier mois)"
 
 #. Label of the purchase_invoice (Check) field in DocType 'Email Digest'
 #: setup/doctype/email_digest/email_digest.json
@@ -32415,6 +33827,15 @@ msgstr "{0} nouvelles règles de tarification créées"
 #: crm/workspace/crm/crm.json venue/workspace/venue/venue.json
 msgid "Newsletter"
 msgstr "Email groupé"
+
+#: setup/setup_wizard/data/industry_type.txt:34
+msgid "Newspaper Publishers"
+msgstr "Éditeurs de journaux"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Newton"
+msgstr ""
 
 #: accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationMatchingBox.vue:203
 #: accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:375
@@ -32857,8 +34278,9 @@ msgstr "Aucun"
 msgid "None of the items have any change in quantity or value."
 msgstr "Aucun des Articles n'a de changement en quantité ou en valeur."
 
+#. Name of a UOM
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:155
-#: regional/italy/utils.py:162
+#: regional/italy/utils.py:162 setup/setup_wizard/data/uom_data.json
 #: setup/setup_wizard/operations/defaults_setup.py:36
 #: setup/setup_wizard/operations/install_fixtures.py:528
 msgid "Nos"
@@ -33197,7 +34619,9 @@ msgid "Number of root accounts cannot be less than 4"
 msgstr "Le nombre de comptes racines ne peut pas être inférieur à 4"
 
 #. Label of the qty (Int) field in DocType 'Event Registration'
+#. Label of a field in the event-registration-form web form
 #: venue/doctype/event_registration/event_registration.json
+#: venue/web_form/event_registration_form/event_registration_form.json
 msgid "Number of slots booked"
 msgstr "Nombre de places réservées"
 
@@ -33315,6 +34739,11 @@ msgstr "Contrepartie pour les dimensions comptables"
 #: stock/doctype/warehouse/warehouse.json
 msgid "Old Parent"
 msgstr "Grand Parent"
+
+#. Name of the Dashboard Chart'Oldest Items'
+#: stock/dashboard_chart/oldest_items/oldest_items.json
+msgid "Oldest Items"
+msgstr "Articles les plus vieux"
 
 #: setup/default_energy_point_rules.py:12
 msgid "On Converting Opportunity"
@@ -33463,6 +34892,15 @@ msgstr "Un client ne peut faire partie que d'un seul programme de fidélité."
 #: accounts/doctype/sepa_direct_debit/sepa_direct_debit.json
 msgid "One-off"
 msgstr "One-off"
+
+#. Name of the Number Card'Ongoing Job Card'
+#: manufacturing/number_card/ongoing_job_card/ongoing_job_card.json
+msgid "Ongoing Job Card"
+msgstr "Carte de travail en cours"
+
+#: setup/setup_wizard/data/industry_type.txt:35
+msgid "Online Auctions"
+msgstr "Enchères en ligne"
 
 #. Description of the 'Default Advance Received Account' (Link) field in
 #. DocType 'Company'
@@ -33645,6 +35083,11 @@ msgstr "Ouvrir l'Article {0}"
 #: setup/doctype/email_digest/templates/default.html:154
 msgid "Open Notifications"
 msgstr "Notifications ouvertes"
+
+#. Name of the Number Card'Open Opportunity'
+#: crm/number_card/open_opportunity/open_opportunity.json
+msgid "Open Opportunity"
+msgstr "Opportunités ouvertes"
 
 #. Label of a chart in the Projects Workspace
 #. Label of the project (Check) field in DocType 'Email Digest'
@@ -34067,6 +35510,11 @@ msgstr "Opportunités"
 msgid "Opportunities by lead source"
 msgstr "Opportunités par source de prospect"
 
+#. Name of the Dashboard Chart'Opportunities via Campaigns'
+#: crm/dashboard_chart/opportunities_via_campaigns/opportunities_via_campaigns.json
+msgid "Opportunities via Campaigns"
+msgstr "Opportunités via des campagnes"
+
 #. Label of the opportunity (Link) field in DocType 'Request for Quotation'
 #. Label of the opportunity (Link) field in DocType 'Supplier Quotation'
 #. Label of the opportunity_section (Section Break) field in DocType 'CRM
@@ -34161,6 +35609,11 @@ msgstr "Récapitulatif des opportunités par stade de vente"
 #: crm/report/opportunity_summary_by_sales_stage/opportunity_summary_by_sales_stage.json
 msgid "Opportunity Summary by Sales Stage "
 msgstr "Récapitulatif des opportunités par stade de vente"
+
+#. Name of the Dashboard Chart'Opportunity Trends'
+#: crm/dashboard_chart/opportunity_trends/opportunity_trends.json
+msgid "Opportunity Trends"
+msgstr "Tendance des opportunités"
 
 #. Label of the opportunity_type (Link) field in DocType 'Opportunity'
 #. Name of a DocType
@@ -34330,6 +35783,13 @@ msgstr "Qté commandée: Quantité commandée au fournisseur, mais non reçue"
 msgid "Ordered Quantity"
 msgstr "Quantité Commandée"
 
+#. Workspace header for Purchasing Flow Workspace
+#. Workspace header for Selling Flow Workspace
+#: buying/workspace/purchasing_flow/purchasing_flow.json
+#: selling/workspace/selling_flow/selling_flow.json
+msgid "Ordering and Invoicing"
+msgstr "Commandes & Factures"
+
 #: buying/doctype/supplier/supplier_dashboard.py:15
 #: selling/doctype/customer/customer_dashboard.py:24
 #: selling/doctype/sales_order/sales_order.py:868
@@ -34432,6 +35892,36 @@ msgstr "Autres frais"
 msgid "Otherwise it will be generated at the end of the period"
 msgstr "Sinon il sera généré à la fin de la période"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ounce"
+msgstr "Once"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ounce-Force"
+msgstr "Once-Force"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ounce/Cubic Foot"
+msgstr "Once/pied cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ounce/Cubic Inch"
+msgstr "Once/pouce cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ounce/Gallon (UK)"
+msgstr "Once/Gallon (UK)"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ounce/Gallon (US)"
+msgstr "Once/Gallon (US)"
+
 #: stock/report/batch_wise_balance_history/batch_wise_balance_history.py:88
 #: stock/report/stock_balance/stock_balance.py:447
 #: stock/report/stock_ledger/stock_ledger.py:243
@@ -34491,6 +35981,11 @@ msgstr "Flux sortant"
 #: telephony/doctype/call_log/call_log.json
 msgid "Outgoing"
 msgstr "Sortant"
+
+#. Name of the Dashboard Chart'Outgoing Bills (Sales Invoice)'
+#: accounts/dashboard_chart/outgoing_bills_(sales_invoice)/outgoing_bills_(sales_invoice).json
+msgid "Outgoing Bills (Sales Invoice)"
+msgstr "Facture sortante (Facture de vente)"
 
 #. Label of the outgoing_rate (Float) field in DocType 'Serial and Batch Entry'
 #. Label of the outgoing_rate (Currency) field in DocType 'Stock Ledger Entry'
@@ -35170,6 +36665,11 @@ msgstr "Payé au type de compte"
 msgid "Paid amount + Write Off Amount can not be greater than Grand Total"
 msgstr "Le Montant payé + Montant Repris ne peut pas être supérieur au Total Général"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pair"
+msgstr "Paire"
+
 #. Label of the pallets (Select) field in DocType 'Shipment'
 #: stock/doctype/shipment/shipment.json
 msgid "Pallets"
@@ -35522,6 +37022,11 @@ msgstr "Partenariat"
 msgid "Parts Per Hour"
 msgstr "Pièces par heure"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Parts Per Million"
+msgstr "Pièces par million"
+
 #. Label of the party (Dynamic Link) field in DocType 'Bank Account'
 #. Label of the party (Dynamic Link) field in DocType 'Bank Transaction'
 #. Label of the party (Data) field in DocType 'Bank Transaction Payments'
@@ -35770,6 +37275,11 @@ msgstr "Nom du tiers"
 #: venue/doctype/item_booking/item_booking.js:453
 msgid "Party type"
 msgstr "Type de tiers"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pascal"
+msgstr "Pascal"
 
 #. Option for the 'Status' (Select) field in DocType 'Quality Review'
 #. Option for the 'Status' (Select) field in DocType 'Quality Review Objective'
@@ -36515,6 +38025,11 @@ msgstr "Personnel"
 msgid "Payslip"
 msgstr "Fiche de paie"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Peck"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'Bank Transaction'
 #. Option for the 'Status' (Select) field in DocType 'Ledger Merge'
 #. Option for the 'Status' (Select) field in DocType 'Payment Entry'
@@ -36573,6 +38088,16 @@ msgstr "Montant en attente"
 msgid "Pending Customer Approval"
 msgstr "En attente de l'accord du client"
 
+#. Label of a quick list in the Purchasing Flow Workspace
+#: buying/workspace/purchasing_flow/purchasing_flow.json
+msgid "Pending Material Requests"
+msgstr "Demandes de matériel en attente"
+
+#. Label of a quick list in the Purchasing Flow Workspace
+#: buying/workspace/purchasing_flow/purchasing_flow.json
+msgid "Pending Purchase Orders"
+msgstr "Commandes fournisseur en attente"
+
 #. Label of the pending_qty (Float) field in DocType 'Production Plan Item'
 #: buying/report/purchase_order_analysis/purchase_order_analysis.py:217
 #: manufacturing/doctype/production_plan_item/production_plan_item.json
@@ -36588,6 +38113,11 @@ msgstr "Qté en attente"
 msgid "Pending Quantity"
 msgstr "Quantité en attente"
 
+#. Label of a quick list in the Selling Flow Workspace
+#: selling/workspace/selling_flow/selling_flow.json
+msgid "Pending Quotations"
+msgstr "Devis en attente"
+
 #. Option for the 'Status' (Select) field in DocType 'Task'
 #: projects/doctype/task/task.json templates/pages/task_info.html:74
 msgid "Pending Review"
@@ -36600,10 +38130,20 @@ msgstr "Revue en Attente"
 msgid "Pending SO Items For Purchase Request"
 msgstr "Articles commandés en attente pour demande d'achat"
 
+#. Label of a quick list in the Selling Flow Workspace
+#: selling/workspace/selling_flow/selling_flow.json
+msgid "Pending Sales Orders"
+msgstr "Commandes en attente"
+
 #. Option for the 'Status' (Select) field in DocType 'Sepa Mandate'
 #: accounts/doctype/sepa_mandate/sepa_mandate.json
 msgid "Pending Submission"
 msgstr "En attente de validation"
+
+#. Name of the Dashboard Chart'Pending Work Order'
+#: manufacturing/dashboard_chart/pending_work_order/pending_work_order.json
+msgid "Pending Work Order"
+msgstr "Ordre de travail en cours"
 
 #: setup/doctype/email_digest/email_digest.py:140
 msgid "Pending activities for today"
@@ -36620,6 +38160,10 @@ msgstr "Traitement en cours"
 #: accounts/doctype/sepa_mandate/sepa_mandate_list.js:16
 msgid "Pending submission"
 msgstr "Validation en attente"
+
+#: setup/setup_wizard/data/industry_type.txt:36
+msgid "Pension Funds"
+msgstr "Fonds de pension"
 
 #. Option for the 'Evaluation Period' (Select) field in DocType 'Supplier
 #. Scorecard'
@@ -36648,6 +38192,11 @@ msgstr "Par Semaine"
 #: buying/doctype/supplier_scorecard/supplier_scorecard.json
 msgid "Per Year"
 msgstr "Par An"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Percent"
+msgstr "Pourcentage"
 
 #. Option for the 'Discount Type' (Select) field in DocType 'Payment Schedule'
 #. Option for the 'Discount Type' (Select) field in DocType 'Payment Term'
@@ -36715,6 +38264,7 @@ msgstr "Le pourcentage que vous être autorisé à vendre au delà de la quantit
 msgid "Percentage you are allowed to transfer more against the quantity ordered. For example: If you have ordered 100 units. and your Allowance is 10% then you are allowed to transfer 110 units."
 msgstr "Pourcentage que vous êtes autorisé à transférer en plus par rapport à la quantité commandée. Par exemple: Si vous avez commandé 100 unités et que votre tolérance est de 10%, vous êtes autorisé à transférer 110 unités."
 
+#: setup/setup_wizard/data/sales_stage.txt:6
 #: setup/setup_wizard/operations/install_fixtures.py:436
 msgid "Perception Analysis"
 msgstr "Analyse de perception"
@@ -36867,18 +38417,24 @@ msgstr "Essence"
 msgid "Pharmaceutical"
 msgstr "Pharmaceutique"
 
+#: setup/setup_wizard/data/industry_type.txt:37
+msgid "Pharmaceuticals"
+msgstr "Produits pharmaceutiques"
+
 #. Option for the 'Type' (Select) field in DocType 'Mode of Payment'
 #. Label of the phone (Data) field in DocType 'Lead'
 #. Label of the phone (Data) field in DocType 'Opportunity'
 #. Label of the contact_phone (Data) field in DocType 'Sales Order'
 #. Option for the 'Call Receiving Device' (Select) field in DocType 'Voice Call
 #. Settings'
+#. Label of a field in the addresses web form
 #: accounts/doctype/mode_of_payment/mode_of_payment.json
 #: crm/doctype/lead/lead.json crm/doctype/opportunity/opportunity.json
 #: crm/report/lead_details/lead_details.py:43
 #: selling/doctype/sales_order/sales_order.json
 #: selling/report/address_and_contacts/address_and_contacts.py:44
 #: telephony/doctype/voice_call_settings/voice_call_settings.json
+#: utilities/web_form/addresses/addresses.json
 #: www/book_appointment/index.html:50
 msgid "Phone"
 msgstr "Téléphone"
@@ -36926,6 +38482,11 @@ msgstr "Liste de sélection incomplète"
 #: stock/doctype/pick_list_item/pick_list_item.json
 msgid "Pick List Item"
 msgstr "Article de liste de sélection"
+
+#. Label of a quick list in the Stock Movements Workspace
+#: stock/workspace/stock_movements/stock_movements.json
+msgid "Pick Lists"
+msgstr "Listes de sélection"
 
 #. Label of the pick_manually (Check) field in DocType 'Pick List'
 #: stock/doctype/pick_list/pick_list.json
@@ -37028,6 +38589,21 @@ msgstr "PieceDate"
 #: regional/doctype/fec_import_line/fec_import_line.json
 msgid "PieceRef"
 msgstr "PieceRef"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pint (UK)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pint, Dry (US)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pint, Liquid (US)"
+msgstr "Pinte, liquide (US)"
 
 #. Label of a Card Break in the CRM Workspace
 #: crm/workspace/crm/crm.json
@@ -38467,6 +40043,16 @@ msgstr "Politique N°"
 msgid "Policy number"
 msgstr "Numéro de politique"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pond"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pood"
+msgstr ""
+
 #. Label of the portal_tab (Tab Break) field in DocType 'Mode of Payment'
 #. Label of the portal_tab (Tab Break) field in DocType 'Customer Group'
 #. Label of the portal_tab (Tab Break) field in DocType 'Supplier Group'
@@ -38558,8 +40144,10 @@ msgstr "Chaîne de caractères du lien du message"
 msgid "Post Title Key"
 msgstr "Clé du titre du message"
 
+#. Label of a field in the addresses web form
 #: crm/report/lead_details/lead_details.py:60
 #: selling/report/address_and_contacts/address_and_contacts.py:39
+#: utilities/web_form/addresses/addresses.json
 msgid "Postal Code"
 msgstr "Code postal"
 
@@ -38760,6 +40348,46 @@ msgstr "Horodatage de Publication doit être après {0}"
 msgid "Potential Sales Deal"
 msgstr "Ventes Potentielles"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pound"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pound-Force"
+msgstr "Livre-Force"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pound/Cubic Foot"
+msgstr "Livre/pied cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pound/Cubic Inch"
+msgstr "Livre/pouce cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pound/Cubic Yard"
+msgstr "Livre/verge cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pound/Gallon (UK)"
+msgstr "Livre/Gallon (UK)"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Pound/Gallon (US)"
+msgstr "Livre/Gallon (US)"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Poundal"
+msgstr ""
+
 #: templates/includes/footer/footer_powered.html:1
 msgid "Powered by Dokos"
 msgstr "Propulsé par Dokos"
@@ -38776,6 +40404,11 @@ msgstr "Prévente"
 msgid "Preference"
 msgstr "Préférence"
 
+#. Label of a field in the addresses web form
+#: utilities/web_form/addresses/addresses.json
+msgid "Preferred Billing Address"
+msgstr "Adresse de facturation principale"
+
 #. Label of the prefered_contact_email (Select) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
 msgid "Preferred Contact Email"
@@ -38785,6 +40418,15 @@ msgstr "Email de Contact Préféré"
 #: setup/doctype/employee/employee.json
 msgid "Preferred Email"
 msgstr "Email Préféré"
+
+#. Label of a field in the addresses web form
+#: utilities/web_form/addresses/addresses.json
+msgid "Preferred Shipping Address"
+msgstr "Adresse de livraison principale"
+
+#: setup/setup_wizard/data/designation.txt:24
+msgid "President"
+msgstr "Président"
 
 #: accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationMatchingBox.vue:201
 #: accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:373
@@ -39505,9 +41147,11 @@ msgstr "Priorités"
 #. Label of the priority (Int) field in DocType 'Tax Rule'
 #. Label of the priority (Select) field in DocType 'Project'
 #. Label of the priority (Select) field in DocType 'Task'
+#. Label of a field in the tasks web form
 #. Label of the priority (Int) field in DocType 'Putaway Rule'
 #. Label of the priority (Link) field in DocType 'Issue'
 #. Label of the priority (Link) field in DocType 'Service Level Priority'
+#. Label of a field in the issues web form
 #: accounts/doctype/pricing_rule/pricing_rule.json
 #: accounts/doctype/promotional_scheme_price_discount/promotional_scheme_price_discount.json
 #: accounts/doctype/promotional_scheme_product_discount/promotional_scheme_product_discount.json
@@ -39516,10 +41160,11 @@ msgstr "Priorités"
 #: projects/report/delayed_tasks_summary/delayed_tasks_summary.js:19
 #: projects/report/delayed_tasks_summary/delayed_tasks_summary.py:92
 #: projects/report/project_summary/project_summary.js:37
+#: projects/web_form/tasks/tasks.json
 #: stock/doctype/putaway_rule/putaway_rule.json
 #: support/doctype/issue/issue.json
 #: support/doctype/service_level_priority/service_level_priority.json
-#: templates/pages/task_info.html:54
+#: support/web_form/issues/issues.json templates/pages/task_info.html:54
 msgid "Priority"
 msgstr "Priorité"
 
@@ -39538,6 +41183,10 @@ msgstr "Le Tiers est obligatoire"
 #: support/doctype/service_level_agreement/service_level_agreement.py:70
 msgid "Priority {0} has been repeated."
 msgstr "La priorité {0} a été répétée."
+
+#: setup/setup_wizard/data/industry_type.txt:38
+msgid "Private Equity"
+msgstr "Capital-investissement"
 
 #. Label of the probability (Percent) field in DocType 'Prospect Opportunity'
 #: crm/doctype/prospect_opportunity/prospect_opportunity.json
@@ -39748,8 +41397,10 @@ msgstr "Qté produite / reçue"
 msgid "Produced Qty"
 msgstr "Quantité produite"
 
+#. Name of the Dashboard Chart'Produced Quantity'
 #. Label of a chart in the Manufacturing Workspace
 #. Label of the produced_qty (Float) field in DocType 'Sales Order Item'
+#: manufacturing/dashboard_chart/produced_quantity/produced_quantity.json
 #: manufacturing/workspace/manufacturing/manufacturing.json
 #: selling/doctype/sales_order_item/sales_order_item.json
 msgid "Produced Quantity"
@@ -39830,6 +41481,10 @@ msgstr "Règles de remise en produits"
 #: crm/doctype/lead/lead.json
 msgid "Product Enquiry"
 msgstr "Demande d'Information Produit"
+
+#: setup/setup_wizard/data/designation.txt:25
+msgid "Product Manager"
+msgstr "Chef de produit"
 
 #. Option for the 'Status' (Select) field in DocType 'Workstation'
 #. Label of a Card Break in the Manufacturing Workspace
@@ -40002,8 +41657,10 @@ msgstr "Résultat"
 msgid "Profit This Year"
 msgstr "Bénéfice cette année"
 
+#. Name of the Dashboard Chart'Profit and Loss'
 #. Option for the 'Report Type' (Select) field in DocType 'Account'
 #. Label of a chart in the Accounting Workspace
+#: accounts/dashboard_chart/profit_and_loss/profit_and_loss.json
 #: accounts/doctype/account/account.json
 #: accounts/workspace/accounting/accounting.json
 #: public/js/financial_statements.js:85
@@ -40094,6 +41751,7 @@ msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100
 #. Label of the project (Text) field in DocType 'Task Depends On'
 #. Label of the parent_project (Link) field in DocType 'Timesheet'
 #. Label of the project (Link) field in DocType 'Timesheet Detail'
+#. Label of a field in the tasks web form
 #. Label of a shortcut in the Projects Workspace
 #. Label of the project (Link) field in DocType 'Installation Note'
 #. Label of the project (Link) field in DocType 'Sales Order'
@@ -40169,7 +41827,7 @@ msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100
 #: projects/report/timesheet_billing_summary/timesheet_billing_summary.js:19
 #: projects/report/timesheet_billing_summary/timesheet_billing_summary.js:51
 #: projects/report/timesheet_billing_summary/timesheet_billing_summary.py:25
-#: projects/workspace/projects/projects.json
+#: projects/web_form/tasks/tasks.json projects/workspace/projects/projects.json
 #: public/js/financial_statements.js:197 public/js/projects/timer.js:10
 #: public/js/purchase_trends_filters.js:52 public/js/sales_trends_filters.js:28
 #: selling/doctype/installation_note/installation_note.json
@@ -40218,6 +41876,10 @@ msgstr "ID du Projet"
 msgid "Project Management"
 msgstr "Gestion de projet"
 
+#: setup/setup_wizard/data/designation.txt:26
+msgid "Project Manager"
+msgstr "Chef de projet"
+
 #. Label of the project_name (Data) field in DocType 'Sales Invoice Timesheet'
 #. Label of the project_name (Data) field in DocType 'Project'
 #. Label of the project_name (Data) field in DocType 'Timesheet Detail'
@@ -40247,8 +41909,10 @@ msgstr "Date de Début du Projet"
 msgid "Project Status"
 msgstr "Statut du Projet"
 
+#. Name of the Dashboard Chart'Project Summary'
 #. Name of a report
 #. Label of a Link in the Projects Workspace
+#: projects/dashboard_chart/project_summary/project_summary.json
 #: projects/report/project_summary/project_summary.json
 #: projects/workspace/projects/projects.json
 msgid "Project Summary"
@@ -40307,11 +41971,6 @@ msgstr "Suivi des stocks par projet"
 #: projects/report/project_wise_stock_tracking/project_wise_stock_tracking.json
 msgid "Project wise Stock Tracking "
 msgstr "Suivi des stocks par projet"
-
-#. Subtitle of the Module Onboarding 'Project'
-#: projects/module_onboarding/project/project.json
-msgid "Project, tasks, timesheet and more."
-msgstr "Projet, Tâches, Feuilles de temps, etc..."
 
 #: controllers/trends.py:380
 msgid "Project-wise data is not available for Quotation"
@@ -40447,6 +42106,7 @@ msgstr "Quantité demandée"
 msgid "Proposal Writing"
 msgstr "Rédaction de Propositions"
 
+#: setup/setup_wizard/data/sales_stage.txt:7
 #: setup/setup_wizard/operations/install_fixtures.py:437
 msgid "Proposal/Price Quote"
 msgstr "Proposition / devis"
@@ -40493,6 +42153,7 @@ msgstr "Responsable du prospect"
 msgid "Prospect {0} already exists"
 msgstr "Le prospect {0} existe déjà"
 
+#: setup/setup_wizard/data/sales_stage.txt:1
 #: setup/setup_wizard/operations/install_fixtures.py:431
 msgid "Prospecting"
 msgstr "Prospection"
@@ -40537,6 +42198,11 @@ msgstr "Compte de dépenses provisoire"
 msgid "Provisional Profit / Loss (Credit)"
 msgstr "Bénéfice / Perte (Crédit) Provisoire"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Psi/1000 Feet"
+msgstr "Psi/1000 pieds"
+
 #: templates/pages/home.html:51
 msgid "Publications"
 msgstr "Publications"
@@ -40549,6 +42215,10 @@ msgstr "Date de publication"
 #: utilities/report/youtube_interactions/youtube_interactions.py:22
 msgid "Published Date"
 msgstr "Date de publication"
+
+#: setup/setup_wizard/data/industry_type.txt:39
+msgid "Publishing"
+msgstr "Édition"
 
 #. Option for the 'Type' (Select) field in DocType 'Accounting Journal'
 #. Option for the 'Invoice Type' (Select) field in DocType 'Opening Invoice
@@ -40706,6 +42376,11 @@ msgstr "La facture d'achat {0} est déjà soumise"
 msgid "Purchase Invoices"
 msgstr "Factures d'achat"
 
+#. Workspace header for Buying Workspace
+#: buying/workspace/buying/buying.json
+msgid "Purchase Invoices Indicators"
+msgstr "Indicateurs liés aux factures"
+
 #. Label of the purchase_item (Link) field in DocType 'FEC Import Settings'
 #: regional/doctype/fec_import_settings/fec_import_settings.json
 msgid "Purchase Item"
@@ -40795,10 +42470,12 @@ msgstr "Montant de la commande fournisseur"
 msgid "Purchase Order Amount(Company Currency)"
 msgstr "Montant de la commande fournisseur(Devise société)"
 
+#. Name of the Dashboard Chart'Purchase Order Analysis'
 #. Name of a report
 #. Label of a Link in the Buying Workspace
 #. Label of a Link in the Purchasing Reports Workspace
 #. Label of a shortcut in the Purchasing Reports Workspace
+#: buying/dashboard_chart/purchase_order_analysis/purchase_order_analysis.json
 #: buying/report/purchase_order_analysis/purchase_order_analysis.json
 #: buying/workspace/buying/buying.json
 #: buying/workspace/purchasing_reports/purchasing_reports.json
@@ -40862,10 +42539,12 @@ msgstr "Commande fournisseur requise pour les factures d'achat et les création 
 msgid "Purchase Order Required for item {}"
 msgstr "Bon de commande fournisseur requis pour l'article {}"
 
+#. Name of the Dashboard Chart'Purchase Order Trends'
 #. Name of a report
 #. Label of a Link in the Buying Workspace
 #. Label of a Link in the Purchasing Reports Workspace
 #. Label of a Link in the Selling Reports Workspace
+#: buying/dashboard_chart/purchase_order_trends/purchase_order_trends.json
 #: buying/report/purchase_order_trends/purchase_order_trends.json
 #: buying/workspace/buying/buying.json
 #: buying/workspace/purchasing_reports/purchasing_reports.json
@@ -40891,6 +42570,11 @@ msgstr "La commande fournisseur {0} n'est pas soumis"
 msgid "Purchase Orders"
 msgstr "Commandes fournisseur"
 
+#. Workspace header for Buying Workspace
+#: buying/workspace/buying/buying.json
+msgid "Purchase Orders Indicators"
+msgstr "Indicateurs liés aux commandes"
+
 #. Label of the purchase_orders_items_overdue (Check) field in DocType 'Email
 #. Digest'
 #: setup/doctype/email_digest/email_digest.json
@@ -40901,13 +42585,17 @@ msgstr "Articles de commandes d'achat en retard"
 msgid "Purchase Orders are not allowed for {0} due to a scorecard standing of {1}."
 msgstr "Les Bons de Commande ne sont pas autorisés pour {0} en raison d'une note sur la fiche d'évaluation de {1}."
 
+#. Name of the Number Card'Purchase Orders to Bill'
 #. Label of the purchase_orders_to_bill (Check) field in DocType 'Email Digest'
+#: buying/number_card/purchase_orders_to_bill/purchase_orders_to_bill.json
 #: setup/doctype/email_digest/email_digest.json
 msgid "Purchase Orders to Bill"
 msgstr "Commandes d'achat à facturer"
 
+#. Name of the Number Card'Purchase Orders to Receive'
 #. Label of the purchase_orders_to_receive (Check) field in DocType 'Email
 #. Digest'
+#: buying/number_card/purchase_orders_to_receive/purchase_orders_to_receive.json
 #: setup/doctype/email_digest/email_digest.json
 msgid "Purchase Orders to Receive"
 msgstr "Commandes d'achat à recevoir"
@@ -41004,10 +42692,12 @@ msgstr "Reçu d'achat requis pour l'article {}"
 
 #. Label of a Link in the Buying Workspace
 #. Label of a Link in the Purchasing Reports Workspace
+#. Name of the Dashboard Chart'Purchase Receipt Trends'
 #. Name of a report
 #. Label of a Link in the Stock Reports Workspace
 #: buying/workspace/buying/buying.json
 #: buying/workspace/purchasing_reports/purchasing_reports.json
+#: stock/dashboard_chart/purchase_receipt_trends/purchase_receipt_trends.json
 #: stock/report/purchase_receipt_trends/purchase_receipt_trends.json
 #: stock/workspace/stock_reports/stock_reports.json
 msgid "Purchase Receipt Trends"
@@ -41029,6 +42719,7 @@ msgstr "Le Reçu d'Achat {0} n'est pas soumis"
 #. Label of the purchase_receipts (Table) field in DocType 'Landed Cost
 #. Voucher'
 #. Label of a shortcut in the Stock Movements Workspace
+#. Label of a quick list in the Stock Movements Workspace
 #: buying/workspace/purchasing_flow/purchasing_flow.json
 #: stock/doctype/landed_cost_voucher/landed_cost_voucher.json
 #: stock/workspace/stock_movements/stock_movements.json
@@ -41156,21 +42847,26 @@ msgid "Purchasing Dashboard"
 msgstr "Tableau de bord Achats"
 
 #. Name of a Workspace
+#. Workspace header for Purchasing Data Workspace
 #: buying/workspace/purchasing_data/purchasing_data.json
 msgid "Purchasing Data"
 msgstr "Données Achats"
 
 #. Name of a Workspace
+#. Workspace header for Purchasing Flow Workspace
 #: buying/workspace/purchasing_flow/purchasing_flow.json
 msgid "Purchasing Flow"
 msgstr "Flux Achats"
 
+#. Name of the Number Card'Purchasing Price Lists'
 #. Label of a number card in the Purchasing Data Workspace
+#: buying/number_card/purchasing_price_lists/purchasing_price_lists.json
 #: buying/workspace/purchasing_data/purchasing_data.json
 msgid "Purchasing Price Lists"
 msgstr "Listes de prix d'achats"
 
 #. Name of a Workspace
+#. Workspace header for Purchasing Reports Workspace
 #: buying/workspace/purchasing_reports/purchasing_reports.json
 msgid "Purchasing Reports"
 msgstr "Rapports Achats"
@@ -41477,6 +43173,7 @@ msgstr "Quantité à recevoir"
 #. Label of the qualification (Data) field in DocType 'Employee Education'
 #: crm/doctype/lead/lead.json
 #: setup/doctype/employee_education/employee_education.json
+#: setup/setup_wizard/data/sales_stage.txt:2
 #: setup/setup_wizard/operations/install_fixtures.py:432
 msgid "Qualification"
 msgstr "Qualification"
@@ -41601,7 +43298,9 @@ msgstr "Objectifs par objectif de qualité"
 msgid "Quality Inspection"
 msgstr "Inspection de la Qualité"
 
+#. Name of the Dashboard Chart'Quality Inspection Analysis'
 #. Label of a chart in the Quality Workspace
+#: manufacturing/dashboard_chart/quality_inspection_analysis/quality_inspection_analysis.json
 #: quality_management/workspace/quality/quality.json
 msgid "Quality Inspection Analysis"
 msgstr "Analyse de l'inspection qualité"
@@ -41942,6 +43641,21 @@ msgstr "La quantité à produire doit être supérieure à 0"
 msgid "Quantity to Scan"
 msgstr "Quantité à scanner"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Quart (UK)"
+msgstr "Quart (UK)"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Quart Dry (US)"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Quart Liquid (US)"
+msgstr "Quart liquide (US)"
+
 #: selling/report/sales_analytics/sales_analytics.py:320
 #: stock/report/stock_analytics/stock_analytics.py:119
 msgid "Quarter {0} {1}"
@@ -42036,6 +43750,11 @@ msgstr "QuickBooks Migrator"
 #: erpnext_integrations/doctype/quickbooks_migrator/quickbooks_migrator.json
 msgid "Quickbooks Company ID"
 msgstr "Quickbooks ID société"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Quintal"
+msgstr ""
 
 #: crm/report/campaign_efficiency/campaign_efficiency.py:22
 #: crm/report/lead_owner_efficiency/lead_owner_efficiency.py:29
@@ -42740,6 +44459,10 @@ msgstr "Valeur à lire"
 msgid "Readings"
 msgstr "Lectures"
 
+#: setup/setup_wizard/data/industry_type.txt:40
+msgid "Real Estate"
+msgstr "Immobilier"
+
 #: support/doctype/issue/issue.js:46
 msgid "Reason"
 msgstr "Raison"
@@ -42987,6 +44710,11 @@ msgstr "Commandes récentes"
 #: selling/page/point_of_sale/pos_item_cart.js:836
 msgid "Recent Transactions"
 msgstr "Transactions récentes"
+
+#. Workspace header for Stock Movements Workspace
+#: stock/workspace/stock_movements/stock_movements.json
+msgid "Receptions "
+msgstr "Réceptions"
 
 #. Label of the collection_name (Dynamic Link) field in DocType 'Process
 #. Statement Of Accounts'
@@ -43294,6 +45022,7 @@ msgstr "Date de Réf."
 #: manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
 #: manufacturing/doctype/work_order/work_order_dashboard.py:10
 #: selling/doctype/sales_order/sales_order_dashboard.py:27
+#: setup/setup_wizard/data/lead_source.txt:2
 #: stock/doctype/delivery_note/delivery_note_dashboard.py:23
 #: stock/doctype/item_price/item_price.json
 #: stock/doctype/material_request/material_request.json
@@ -44134,6 +45863,7 @@ msgstr "Génération du rapport en cours.<br> Vous recevrez un email avec un lie
 #. Label of the reports_tab (Tab Break) field in DocType 'Accounts Settings'
 #. Label of a Card Break in the Cash Flow Workspace
 #. Label of a Card Break in the Taxes Workspace
+#. Workspace header for Taxes Workspace
 #. Label of a Card Break in the Assets Workspace
 #. Label of a Card Break in the Support Workspace
 #. Label of a Card Break in the Venue Workspace
@@ -44144,6 +45874,23 @@ msgstr "Génération du rapport en cours.<br> Vous recevrez un email avec un lie
 #: support/workspace/support/support.json venue/workspace/venue/venue.json
 msgid "Reports"
 msgstr "Rapports"
+
+#. Workspace header for Assets Workspace
+#. Workspace header for Integrations Workspace
+#. Workspace header for Utilities Workspace
+#: assets/workspace/assets/assets.json
+#: erpnext_integrations/workspace/dokos_integrations/dokos_integrations.json
+#: utilities/workspace/utilities/utilities.json
+msgid "Reports & Masters"
+msgstr "Données de base & Rapports"
+
+#. Workspace header for Manufacturing Workspace
+#. Workspace header for Retail Workspace
+#. Workspace header for Home Workspace
+#: manufacturing/workspace/manufacturing/manufacturing.json
+#: selling/workspace/retail/retail.json setup/workspace/home/home.json
+msgid "Reports &amp; Masters"
+msgstr "Données de base &amp; Rapports"
 
 #. Label of the reports_to (Link) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
@@ -44410,6 +46157,7 @@ msgid "Requestor"
 msgstr "Demandeur"
 
 #. Label of a shortcut in the Purchasing Flow Workspace
+#. Workspace header for Purchasing Flow Workspace
 #: buying/workspace/purchasing_flow/purchasing_flow.json
 msgid "Requests for Quotations"
 msgstr "Appels d'offres"
@@ -44512,6 +46260,10 @@ msgstr "Recherche"
 msgid "Research & Development"
 msgstr "Recherche & Développement"
 
+#: setup/setup_wizard/data/designation.txt:27
+msgid "Researcher"
+msgstr "Chercheur"
+
 #. Description of the 'Supplier Primary Address' (Link) field in DocType
 #. 'Supplier'
 #. Description of the 'Customer Primary Address' (Link) field in DocType
@@ -44527,6 +46279,10 @@ msgstr "Re-sélectionner, si l'adresse choisie est éditée après l'enregistrem
 #: buying/doctype/supplier/supplier.json selling/doctype/customer/customer.json
 msgid "Reselect, if the chosen contact is edited after save"
 msgstr "Re-sélectionner, si le contact choisi est édité après l'enregistrement"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:7
+msgid "Reseller"
+msgstr "Revendeur"
 
 #: accounts/doctype/payment_request/payment_request.js:35
 msgid "Resend Payment Email"
@@ -44891,6 +46647,14 @@ msgstr "Travail de CV"
 msgid "Retail"
 msgstr "Vente de Détail"
 
+#: setup/setup_wizard/data/industry_type.txt:41
+msgid "Retail & Wholesale"
+msgstr "Commerce de détail & de gros"
+
+#: setup/setup_wizard/data/sales_partner_type.txt:5
+msgid "Retailer"
+msgstr "Détaillant"
+
 #. Label of the retain_sample (Check) field in DocType 'Item'
 #. Label of the retain_sample (Check) field in DocType 'Purchase Receipt Item'
 #. Label of the retain_sample (Check) field in DocType 'Stock Entry Detail'
@@ -45167,6 +46931,11 @@ msgstr "Index droit"
 #: telephony/doctype/call_log/call_log.json
 msgid "Ringing"
 msgstr "Sonne"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Rod"
+msgstr ""
 
 #. Label of the role_allowed_to_create_edit_back_dated_transactions (Link)
 #. field in DocType 'Stock Settings'
@@ -46670,6 +48439,11 @@ msgstr "La facture de vente {0} doit être supprimée avant d'annuler cette comm
 msgid "Sales Invoices"
 msgstr "Factures de vente"
 
+#. Workspace header for Selling Workspace
+#: selling/workspace/selling/selling.json
+msgid "Sales Invoices Indicators"
+msgstr "Indicateurs liés aux factures"
+
 #. Label of the sales_item (Link) field in DocType 'FEC Import Settings'
 #: regional/doctype/fec_import_settings/fec_import_settings.json
 msgid "Sales Item"
@@ -46810,9 +48584,11 @@ msgstr "Opportunités de vente par source"
 msgid "Sales Order"
 msgstr "Commande client"
 
+#. Name of the Dashboard Chart'Sales Order Analysis'
 #. Name of a report
 #. Label of a Link in the Selling Reports Workspace
 #. Label of a shortcut in the Selling Reports Workspace
+#: selling/dashboard_chart/sales_order_analysis/sales_order_analysis.json
 #: selling/report/sales_order_analysis/sales_order_analysis.json
 #: selling/workspace/selling_reports/selling_reports.json
 msgid "Sales Order Analysis"
@@ -46870,8 +48646,10 @@ msgstr "Référence de la commande"
 msgid "Sales Order Status"
 msgstr "Statut de la commande client"
 
+#. Name of the Dashboard Chart'Sales Order Trends'
 #. Name of a report
 #. Label of a chart in the Selling Reports Workspace
+#: selling/dashboard_chart/sales_order_trends/sales_order_trends.json
 #: selling/report/sales_order_trends/sales_order_trends.json
 #: selling/workspace/selling_reports/selling_reports.json
 msgid "Sales Order Trends"
@@ -46909,16 +48687,25 @@ msgstr "Commande client {0} est {1}"
 msgid "Sales Orders"
 msgstr "Commandes clients"
 
+#. Workspace header for Selling Workspace
+#: selling/workspace/selling/selling.json
+msgid "Sales Orders Indicators"
+msgstr "Indicateurs liés aux commandes"
+
 #: manufacturing/doctype/production_plan/production_plan.py:301
 msgid "Sales Orders Required"
 msgstr "Commandes client requises."
 
+#. Name of the Number Card'Sales Orders to Bill'
 #. Label of the sales_orders_to_bill (Check) field in DocType 'Email Digest'
+#: selling/number_card/sales_orders_to_bill/sales_orders_to_bill.json
 #: setup/doctype/email_digest/email_digest.json
 msgid "Sales Orders to Bill"
 msgstr "Commandes de vente à facture"
 
+#. Name of the Number Card'Sales Orders to Deliver'
 #. Label of the sales_orders_to_deliver (Check) field in DocType 'Email Digest'
+#: selling/number_card/sales_orders_to_deliver/sales_orders_to_deliver.json
 #: setup/doctype/email_digest/email_digest.json
 msgid "Sales Orders to Deliver"
 msgstr "Commandes de vente à livrer"
@@ -47129,6 +48916,10 @@ msgstr "Liste de prix de Vente"
 #: accounts/report/sales_register/sales_register.json
 msgid "Sales Register"
 msgstr "Registre de ventes"
+
+#: setup/setup_wizard/data/designation.txt:28
+msgid "Sales Representative"
+msgstr "Représentant commercial"
 
 #: accounts/report/gross_profit/gross_profit.py:799
 #: stock/doctype/delivery_note/delivery_note.js:223
@@ -47411,6 +49202,11 @@ msgstr "Enregistrement {0}"
 #: templates/includes/order/order_taxes.html:86
 msgid "Savings"
 msgstr "Économies"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Sazhen"
+msgstr ""
 
 #. Label of the scan_barcode (Data) field in DocType 'POS Invoice'
 #. Label of the scan_barcode (Data) field in DocType 'Purchase Invoice'
@@ -47723,6 +49519,11 @@ msgstr "Cherchez par code d'article, numéro de série ou code barre"
 msgid "Search the docs (Press / to focus)"
 msgstr "Rechercher dans la documentation (Appuyez sur / pour démarrer)"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Second"
+msgstr ""
+
 #. Label of the second_email (Time) field in DocType 'Project'
 #: projects/doctype/project/project.json
 msgid "Second Email"
@@ -47737,6 +49538,10 @@ msgstr "Partie secondaire"
 #: accounts/doctype/party_link/party_link.json
 msgid "Secondary Role"
 msgstr "Rôle secondaire"
+
+#: setup/setup_wizard/data/designation.txt:29
+msgid "Secretary"
+msgstr "Secrétaire"
 
 #. Label of the section_based_on (Select) field in DocType 'Homepage Section'
 #: portal/doctype/homepage_section/homepage_section.json
@@ -47769,6 +49574,10 @@ msgstr "Ordre de la section"
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:140
 msgid "Secured Loans"
 msgstr "Prêts Garantis"
+
+#: setup/setup_wizard/data/industry_type.txt:42
+msgid "Securities & Commodity Exchanges"
+msgstr "Bourses de titres & matières premières"
 
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:18
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:26
@@ -48248,11 +50057,13 @@ msgid "Selling Dashboard"
 msgstr "Tableau de bord de vente"
 
 #. Name of a Workspace
+#. Workspace header for Selling Data Workspace
 #: selling/workspace/selling_data/selling_data.json
 msgid "Selling Data"
 msgstr "Données de vente"
 
 #. Name of a Workspace
+#. Workspace header for Selling Flow Workspace
 #: selling/workspace/selling_flow/selling_flow.json
 msgid "Selling Flow"
 msgstr "Flux de vente"
@@ -48261,7 +50072,9 @@ msgstr "Flux de vente"
 msgid "Selling Price List"
 msgstr "Liste de prix de vente"
 
+#. Name of the Number Card'Selling Price Lists'
 #. Label of a number card in the Selling Data Workspace
+#: buying/number_card/selling_price_lists/selling_price_lists.json
 #: selling/workspace/selling_data/selling_data.json
 msgid "Selling Price Lists"
 msgstr "Listes de prix de vente"
@@ -48272,6 +50085,7 @@ msgid "Selling Rate"
 msgstr "Prix de vente"
 
 #. Name of a Workspace
+#. Workspace header for Selling Reports Workspace
 #: selling/workspace/selling_reports/selling_reports.json
 msgid "Selling Reports"
 msgstr "Rapports de vente"
@@ -48957,6 +50771,7 @@ msgstr "Série est obligatoire"
 
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:82
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:108
+#: setup/setup_wizard/data/industry_type.txt:43
 msgid "Service"
 msgstr "Service"
 
@@ -49142,6 +50957,11 @@ msgstr "La date d'arrêt du service ne peut pas être antérieure à la date de 
 #: setup/setup_wizard/operations/install_fixtures.py:151
 msgid "Services"
 msgstr "Services"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Set"
+msgstr "Définir"
 
 #. Label of the set_warehouse (Link) field in DocType 'Purchase Invoice'
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
@@ -49517,7 +51337,9 @@ msgid "Settled"
 msgstr "Réglé"
 
 #. Option for the 'Status' (Select) field in DocType 'Workstation'
+#. Workspace header for Subscriptions Workspace
 #: manufacturing/doctype/workstation/workstation.json
+#: selling/workspace/subscriptions/subscriptions.json
 msgid "Setup"
 msgstr "Configuration"
 
@@ -49527,11 +51349,6 @@ msgstr "Configuration"
 #: venue/doctype/item_booking_calendar/item_booking_calendar.json
 msgid "Setup Calendar"
 msgstr "Configurer le calendrier"
-
-#. Title of an Onboarding Step
-#: projects/onboarding_step/setup_your_activity_types/setup_your_activity_types.json
-msgid "Setup your activity types"
-msgstr "Configurez vos types d'activité"
 
 #: public/js/setup_wizard.js:18
 msgid "Setup your organization"
@@ -49579,6 +51396,11 @@ msgstr "Type de partage"
 #: accounts/report/share_ledger/share_ledger.py:48
 msgid "Shareholder"
 msgstr "Actionnaire"
+
+#. Name of the Number Card'Shareholders'
+#: accounts/number_card/shareholders/shareholders.json
+msgid "Shareholders"
+msgstr "Actionnaires"
 
 #. Label of the shelf_life_in_days (Int) field in DocType 'Item'
 #: stock/doctype/item/item.json
@@ -49902,6 +51724,11 @@ msgstr "Courte biographie pour le site web et d'autres publications."
 #: stock/report/stock_projected_qty/stock_projected_qty.py:220
 msgid "Shortage Qty"
 msgstr "Qté de Pénurie"
+
+#. Workspace header for Cash Flow Workspace
+#: accounts/workspace/cash_flow/cash_flow.json
+msgid "Shortcuts"
+msgstr "Raccourcis"
 
 #: accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js:49
 msgid "Should be checked if this template is disabled"
@@ -50329,6 +52156,16 @@ msgstr "Erreur de calcul des créneaux disponibles"
 msgid "Slots available"
 msgstr "Postes disponibles"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Slug"
+msgstr "Limace"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Slug/Cubic Foot"
+msgstr "Limace/pied cube"
+
 #: setup/setup_wizard/operations/install_fixtures.py:235
 msgid "Small"
 msgstr "Petit"
@@ -50337,10 +52174,19 @@ msgstr "Petit"
 msgid "Smoothing Constant"
 msgstr "Constante de lissage"
 
+#: setup/setup_wizard/data/industry_type.txt:44
+msgid "Soap & Detergent"
+msgstr "Savon & détergent"
+
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:32
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:45
+#: setup/setup_wizard/data/industry_type.txt:45
 msgid "Software"
 msgstr "Logiciel"
+
+#: setup/setup_wizard/data/designation.txt:30
+msgid "Software Developer"
+msgstr "Développeur logiciel"
 
 #. Option for the 'Status' (Select) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json assets/doctype/asset/asset_list.js:9
@@ -50363,6 +52209,11 @@ msgstr "Soldes Intermédiaires de Gestion"
 #: www/book_appointment/index.js:244
 msgid "Something went wrong please try again"
 msgstr "Erreur, veuillez réessayer"
+
+#. Label of a field in the Event Card web template
+#: venue/web_template/event_card/event_card.json
+msgid "Sort Field"
+msgstr "Champ de tri"
 
 #. Label of the source (Link) field in DocType 'POS Invoice'
 #. Label of the source (Link) field in DocType 'Sales Invoice'
@@ -50588,6 +52439,45 @@ msgstr "La qté à séparer ne peut pas être supérieure ou égale à la quanti
 #: accounts/doctype/payment_entry/payment_entry.py:1809
 msgid "Splitting {0} {1} into {2} rows as per Payment Terms"
 msgstr "Séparation de {0} {1} en {2} lignes selon les termes de paiement."
+
+#: setup/setup_wizard/data/industry_type.txt:46
+msgid "Sports"
+msgstr "Sports"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Square Centimeter"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Square Foot"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Square Inch"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Square Kilometer"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Square Meter"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Square Mile"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Square Yard"
+msgstr ""
 
 #: accounts/print_format/sales_invoice_return/sales_invoice_return.html:53
 #: templates/print_formats/includes/items.html:8
@@ -50849,11 +52739,13 @@ msgstr "Démarré le"
 #. Label of the state (Data) field in DocType 'Lead'
 #. Label of the state (Data) field in DocType 'Opportunity'
 #. Label of the state (Data) field in DocType 'Warehouse'
+#. Label of a field in the addresses web form
 #: crm/doctype/lead/lead.json crm/doctype/opportunity/opportunity.json
 #: crm/report/lead_details/lead_details.py:59
 #: public/js/utils/contact_address_quick_entry.js:144
 #: selling/report/address_and_contacts/address_and_contacts.py:38
 #: stock/doctype/warehouse/warehouse.json
+#: utilities/web_form/addresses/addresses.json
 msgid "State"
 msgstr "État"
 
@@ -50917,6 +52809,7 @@ msgstr "Relevé de Compte"
 #. Label of the status (Select) field in DocType 'Project'
 #. Label of the status (Select) field in DocType 'Task'
 #. Label of the status (Select) field in DocType 'Timesheet'
+#. Label of a field in the tasks web form
 #. Label of the status (Select) field in DocType 'Non Conformance'
 #. Label of the status (Select) field in DocType 'Quality Action'
 #. Label of the status (Select) field in DocType 'Quality Action Resolution'
@@ -50955,6 +52848,7 @@ msgstr "Relevé de Compte"
 #. Label of the status (Select) field in DocType 'Pause SLA On Status'
 #. Label of the status (Select) field in DocType 'SLA Fulfilled On Status'
 #. Label of the status (Select) field in DocType 'Warranty Claim'
+#. Label of a field in the issues web form
 #. Label of the status (Select) field in DocType 'Call Log'
 #. Label of the status (Select) field in DocType 'Booking Credit'
 #. Label of the status (Select) field in DocType 'Item Booking'
@@ -51043,6 +52937,7 @@ msgstr "Relevé de Compte"
 #: projects/report/delayed_tasks_summary/delayed_tasks_summary.py:91
 #: projects/report/project_summary/project_summary.js:24
 #: projects/report/project_summary/project_summary.py:58
+#: projects/web_form/tasks/tasks.json
 #: public/js/plant_floor_visual/visual_plant.js:111
 #: quality_management/doctype/non_conformance/non_conformance.json
 #: quality_management/doctype/quality_action/quality_action.json
@@ -51094,9 +52989,10 @@ msgstr "Relevé de Compte"
 #: support/doctype/warranty_claim/warranty_claim.json
 #: support/report/issue_analytics/issue_analytics.js:52
 #: support/report/issue_summary/issue_summary.js:39
-#: telephony/doctype/call_log/call_log.json templates/pages/projects.html:25
-#: templates/pages/projects.html:47 templates/pages/projects.html:67
-#: templates/pages/task_info.html:69 templates/pages/timelog_info.html:40
+#: support/web_form/issues/issues.json telephony/doctype/call_log/call_log.json
+#: templates/pages/projects.html:25 templates/pages/projects.html:47
+#: templates/pages/projects.html:67 templates/pages/task_info.html:69
+#: templates/pages/timelog_info.html:40
 #: venue/doctype/booking_credit/booking_credit.json
 #: venue/doctype/item_booking/item_booking.js:418
 #: venue/doctype/item_booking/item_booking.json
@@ -51233,9 +53129,15 @@ msgid "Stock Consumption Details"
 msgstr "Détails de la consommation de stock"
 
 #. Name of a Workspace
+#. Workspace header for Stock Data Workspace
 #: stock/workspace/stock_data/stock_data.json
 msgid "Stock Data"
 msgstr "Données de stock"
+
+#. Workspace header for Stock Movements Workspace
+#: stock/workspace/stock_movements/stock_movements.json
+msgid "Stock Demand "
+msgstr "Demande de stock"
 
 #. Label of the warehouse_and_reference (Section Break) field in DocType 'POS
 #. Invoice Item'
@@ -51246,6 +53148,7 @@ msgid "Stock Details"
 msgstr "Détails du Stock"
 
 #. Label of a shortcut in the Stock Movements Workspace
+#. Label of a quick list in the Stock Movements Workspace
 #: stock/workspace/stock_movements/stock_movements.json
 msgid "Stock Entries"
 msgstr "Ecritures de stock"
@@ -51419,6 +53322,7 @@ msgid "Stock Movement"
 msgstr "Mouvement de stock"
 
 #. Name of a Workspace
+#. Workspace header for Stock Movements Workspace
 #: stock/workspace/stock_movements/stock_movements.json
 msgid "Stock Movements"
 msgstr "Mouvements de stock"
@@ -51490,6 +53394,7 @@ msgid "Stock Reconciliations"
 msgstr "Réconciliations de stock"
 
 #. Name of a Workspace
+#. Workspace header for Stock Reports Workspace
 #: stock/workspace/stock_reports/stock_reports.json
 msgid "Stock Reports"
 msgstr "Rapports de stock"
@@ -51735,11 +53640,13 @@ msgstr "Validation des stocks"
 
 #. Label of the stock_value (Float) field in DocType 'Bin'
 #. Label of the value (Currency) field in DocType 'Quick Stock Balance'
+#. Workspace header for Stock Workspace
 #: stock/dashboard_chart_source/warehouse_wise_stock_value/warehouse_wise_stock_value.py:53
 #: stock/doctype/bin/bin.json
 #: stock/doctype/quick_stock_balance/quick_stock_balance.json
 #: stock/report/incorrect_stock_value_report/incorrect_stock_value_report.py:138
 #: stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py:124
+#: stock/workspace/stock/stock.json
 msgid "Stock Value"
 msgstr "Valeur du stock"
 
@@ -51806,6 +53713,11 @@ msgstr "Le stock sera réservé à la validation du <b>Reçu d'achat</b> créé 
 #: stock/utils.py:569
 msgid "Stock/Accounts can not be frozen as processing of backdated entries is going on. Please try again later."
 msgstr "Les stocks/comptes ne peuvent pas être gelés car le traitement des entrées rétroactives est en cours. Veuillez réessayer plus tard."
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Stone"
+msgstr ""
 
 #. Option for the 'Action if Annual Budget Exceeded on MR' (Select) field in
 #. DocType 'Budget'
@@ -52095,8 +54007,10 @@ msgstr "Subdivision"
 #. Label of the subject (Read Only) field in DocType 'Project Template Task'
 #. Label of the subject (Data) field in DocType 'Task'
 #. Label of the subject (Text) field in DocType 'Task Depends On'
+#. Label of a field in the tasks web form
 #. Label of the subject (Data) field in DocType 'Non Conformance'
 #. Label of the subject (Data) field in DocType 'Issue'
+#. Label of a field in the issues web form
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: assets/doctype/asset_activity/asset_activity.json
 #: buying/doctype/request_for_quotation/request_for_quotation.js:220
@@ -52104,9 +54018,10 @@ msgstr "Subdivision"
 #: projects/doctype/task/task.json projects/doctype/task/task_tree.js:62
 #: projects/doctype/task_depends_on/task_depends_on.json
 #: projects/report/delayed_tasks_summary/delayed_tasks_summary.py:90
+#: projects/web_form/tasks/tasks.json
 #: quality_management/doctype/non_conformance/non_conformance.json
 #: support/doctype/issue/issue.js:98 support/doctype/issue/issue.json
-#: templates/pages/task_info.html:44
+#: support/web_form/issues/issues.json templates/pages/task_info.html:44
 msgid "Subject"
 msgstr "Sujet"
 
@@ -52326,12 +54241,13 @@ msgstr "La mise à jour de l'abonnement à échoué. Veuillez réessayer ou vér
 msgid "Subscription update in progress"
 msgstr "Mise à jour de l'abonnement en cours"
 
-#: templates/pages/subscription.py:28
+#: templates/pages/subscription.py:47
 msgid "Subscription {0}"
 msgstr "Abonnement {0}"
 
 #. Name of a Workspace
 #. Label of a shortcut in the Subscriptions Workspace
+#. Workspace header for Subscriptions Workspace
 #. Label of the subscription_tab (Tab Break) field in DocType 'Item'
 #: accounts/doctype/subscription/subscription.py:482
 #: accounts/report/cash_flow_budget/cash_flow_budget.py:230
@@ -52870,6 +54786,10 @@ msgstr "Article Devis Fournisseur"
 msgid "Supplier Quotation {0} Created"
 msgstr "Devis fournisseur {0} créé"
 
+#: setup/setup_wizard/data/lead_source.txt:6
+msgid "Supplier Reference"
+msgstr "Référence du fournisseur"
+
 #. Label of the supplier_score (Data) field in DocType 'Supplier Scorecard'
 #: buying/doctype/supplier_scorecard/supplier_scorecard.json
 msgid "Supplier Score"
@@ -53326,6 +55246,11 @@ msgstr "Nom du champ de la table"
 msgid "Table for Item that will be shown in Web Site"
 msgstr "Table pour l'Article qui sera affiché sur le site Web"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Tablespoon (US)"
+msgstr "Cuillère à soupe (US)"
+
 #: buying/doctype/request_for_quotation/request_for_quotation.js:432
 msgid "Tag"
 msgstr "Etape"
@@ -53608,6 +55533,7 @@ msgstr "Droit de douane"
 #. Label of the task (Link) field in DocType 'Task Assignment'
 #. Label of the task (Link) field in DocType 'Task Depends On'
 #. Label of the task (Link) field in DocType 'Timesheet Detail'
+#. Title of the tasks web form
 #. Label of a shortcut in the Projects Workspace
 #: assets/doctype/asset_maintenance_log/asset_maintenance_log.json
 #: projects/doctype/dependent_task/dependent_task.json
@@ -53618,9 +55544,9 @@ msgstr "Droit de douane"
 #: projects/doctype/timesheet_detail/timesheet_detail.json
 #: projects/report/daily_timesheet_summary/daily_timesheet_summary.py:33
 #: projects/report/delayed_tasks_summary/delayed_tasks_summary.py:89
-#: projects/workspace/projects/projects.json public/js/projects/timer.js:11
-#: support/doctype/issue/issue.js:24 templates/pages/projects.html:57
-#: templates/pages/timelog_info.html:28
+#: projects/web_form/tasks/tasks.json projects/workspace/projects/projects.json
+#: public/js/projects/timer.js:11 support/doctype/issue/issue.js:24
+#: templates/pages/projects.html:57 templates/pages/timelog_info.html:28
 msgid "Task"
 msgstr "Tâche"
 
@@ -53842,9 +55768,10 @@ msgstr "La Catégorie de Taxe a été changée à \"Total\" car tous les article
 msgid "Tax Details"
 msgstr "Détails des taxes"
 
+#. Workspace header for Taxes Workspace
 #. Label of the tax_determination_section (Section Break) field in DocType
 #. 'Item Tax'
-#: stock/doctype/item_tax/item_tax.json
+#: accounts/workspace/taxes/taxes.json stock/doctype/item_tax/item_tax.json
 msgid "Tax Determination"
 msgstr "Détermination de taxes"
 
@@ -53931,6 +55858,11 @@ msgstr "Paramètres des taxes"
 #: accounts/doctype/tax_rule/tax_rule.py:50
 msgid "Tax Template is mandatory."
 msgstr "Un modèle de taxes est obligatoire."
+
+#. Workspace header for Taxes Workspace
+#: accounts/workspace/taxes/taxes.json
+msgid "Tax Templates"
+msgstr "Modèles de taxe"
 
 #: accounts/report/sales_register/sales_register.py:294
 msgid "Tax Total"
@@ -54210,6 +56142,24 @@ msgstr "Equipe"
 msgid "Team Member"
 msgstr "Membre de l'équipe"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Teaspoon"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Technical Atmosphere"
+msgstr ""
+
+#: setup/setup_wizard/data/industry_type.txt:47
+msgid "Technology"
+msgstr "Technologie"
+
+#: setup/setup_wizard/data/industry_type.txt:48
+msgid "Telecommunications"
+msgstr "Télécommunications"
+
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:70
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:93
 msgid "Telephone Expenses"
@@ -54219,6 +56169,10 @@ msgstr "Frais Téléphoniques"
 #: telephony/doctype/telephony_call_type/telephony_call_type.json
 msgid "Telephony Call Type"
 msgstr "Type d'appel téléphonique"
+
+#: setup/setup_wizard/data/industry_type.txt:49
+msgid "Television"
+msgstr "Télévision"
 
 #. Option for the 'Status' (Select) field in DocType 'Task'
 #. Label of the template (Link) field in DocType 'Quality Feedback'
@@ -54551,7 +56505,14 @@ msgstr "Objectifs Régionaux"
 msgid "Territory Tree"
 msgstr "Arbre des territoires"
 
+#. Name of the Dashboard Chart'Territory Wise Opportunity Count'
+#: crm/dashboard_chart/territory_wise_opportunity_count/territory_wise_opportunity_count.json
+msgid "Territory Wise Opportunity Count"
+msgstr "Compte d'opportunités par territoire"
+
+#. Name of the Dashboard Chart'Territory Wise Sales'
 #. Label of a chart in the CRM Workspace
+#: crm/dashboard_chart/territory_wise_sales/territory_wise_sales.json
 #: crm/workspace/crm/crm.json
 msgid "Territory Wise Sales"
 msgstr "Ventes par territoire"
@@ -54560,6 +56521,11 @@ msgstr "Ventes par territoire"
 #: selling/report/territory_wise_sales/territory_wise_sales.json
 msgid "Territory-wise Sales"
 msgstr "Ventes par territoire"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Tesla"
+msgstr ""
 
 #: venue/doctype/event_registration/event/templates/event.html:454
 msgid "Thank you! You have been successfully registered."
@@ -54614,11 +56580,6 @@ msgstr "{0} {1} ne peut pas être mis à jour. Si vous devez effectuer des chang
 #: stock/doctype/stock_entry/stock_entry.py:1836
 msgid "The Process Loss Qty has reset as per job cards Process Loss Qty"
 msgstr "La quantité de perte de process a été réinitialisée sur la base de la qté de perte de process des cartes de travail."
-
-#. Success message of the Module Onboarding 'Project'
-#: projects/module_onboarding/project/project.json
-msgid "The Project Module is all set up!"
-msgstr "Le module de gestion de projet est configuré !"
 
 #: stock/doctype/pick_list/pick_list.py:138
 msgid "The Serial No at Row #{0}: {1} is not available in warehouse {2}."
@@ -55706,6 +57667,7 @@ msgstr "Créneaux horaires"
 #. Label of the title (Data) field in DocType 'Subcontracting Receipt'
 #. Label of the title (Data) field in DocType 'Video'
 #. Label of the title (Data) field in DocType 'Item Booking'
+#. Label of a field in the Event Card web template
 #: accounts/doctype/account/account.json
 #: accounts/doctype/adjustment_entry/adjustment_entry.json
 #: accounts/doctype/item_tax_template/item_tax_template.json
@@ -55743,6 +57705,7 @@ msgstr "Créneaux horaires"
 #: utilities/doctype/video/video.json
 #: utilities/report/youtube_interactions/youtube_interactions.py:23
 #: venue/doctype/item_booking/item_booking.json
+#: venue/web_template/event_card/event_card.json
 msgid "Title"
 msgstr "Titre"
 
@@ -56226,6 +58189,36 @@ msgstr "Voir/cacher les documents récents"
 msgid "Token Endpoint"
 msgstr "Point de terminaison de jeton"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ton (Long)/Cubic Yard"
+msgstr "Tonne (longue) / mètre cube"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ton (Short)/Cubic Yard"
+msgstr "Tonne (courte)/verge cubique"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ton-Force (UK)"
+msgstr "Tonne-Force (UK)"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Ton-Force (US)"
+msgstr "Tonne-Force (US)"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Tonne"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Tonne-Force(Metric)"
+msgstr "Tonne-Force (métrique)"
+
 #: accounts/report/financial_statements.html:6
 msgid "Too many columns. Export the report and print it using a spreadsheet application."
 msgstr "Trop de colonnes. Exportez le rapport et imprimez-le à l'aide d'un tableur."
@@ -56249,35 +58242,62 @@ msgstr "Trop de colonnes. Exportez le rapport et imprimez-le à l'aide d'un tabl
 msgid "Tools"
 msgstr "Outils"
 
+#. Name of the Dashboard Chart'Top Customers'
+#: selling/dashboard_chart/top_customers/top_customers.json
+msgid "Top Customers"
+msgstr "Clients principaux"
+
+#. Name of the Dashboard Chart'Top Customers based on Sales Invoices'
 #. Label of a chart in the Selling Data Workspace
+#: selling/dashboard_chart/top_customers_based_on_sales_invoices/top_customers_based_on_sales_invoices.json
 #: selling/workspace/selling_data/selling_data.json
 msgid "Top Customers based on Sales Invoices"
 msgstr "Top clients sur la base des factures"
 
+#. Name of the Dashboard Chart'Top Purchased Items'
 #. Label of a chart in the Buying Workspace
+#: buying/dashboard_chart/top_purchased_items/top_purchased_items.json
 #: buying/workspace/buying/buying.json
 msgid "Top Purchased Items"
 msgstr "Articles les plus achetés"
 
+#. Name of the Dashboard Chart'Top Purchasing Groups'
 #. Label of a chart in the Buying Workspace
+#: buying/dashboard_chart/top_purchasing_groups/top_purchasing_groups.json
 #: buying/workspace/buying/buying.json
 msgid "Top Purchasing Groups"
 msgstr "Catégories les plus achetées"
 
+#. Name of the Dashboard Chart'Top Selling Groups'
 #. Label of a chart in the Selling Workspace
+#: buying/dashboard_chart/top_selling_groups/top_selling_groups.json
 #: selling/workspace/selling/selling.json
 msgid "Top Selling Groups"
 msgstr "Catégories les plus vendues"
 
+#. Name of the Dashboard Chart'Top Selling Items'
 #. Label of a chart in the Selling Workspace
+#: buying/dashboard_chart/top_selling_items/top_selling_items.json
 #: selling/workspace/selling/selling.json
 msgid "Top Selling Items"
 msgstr "Articles les plus vendus"
 
+#. Name of the Dashboard Chart'Top Suppliers based on Purchase Invoices'
 #. Label of a chart in the Purchasing Data Workspace
+#: buying/dashboard_chart/top_suppliers_based_on_purchase_invoices/top_suppliers_based_on_purchase_invoices.json
 #: buying/workspace/purchasing_data/purchasing_data.json
 msgid "Top Suppliers based on Purchase Invoices"
 msgstr "Top fournisseurs sur la base des factures"
+
+#. Name of the Dashboard Chart'Top Suppliers based on Receipts'
+#: buying/dashboard_chart/top_suppliers_based_on_receipts/top_suppliers_based_on_receipts.json
+msgid "Top Suppliers based on Receipts"
+msgstr "Top fournisseurs sur la base des réceptions"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Torr"
+msgstr ""
 
 #. Label of the total (Currency) field in DocType 'Advance Taxes and Charges'
 #. Label of the total (Currency) field in DocType 'POS Invoice'
@@ -56377,7 +58397,14 @@ msgstr "Total (Crédit)"
 msgid "Total Achieved"
 msgstr "Total obtenu"
 
+#. Name of the Number Card'Total Active Items'
+#: stock/number_card/total_active_items/total_active_items.json
+msgid "Total Active Items"
+msgstr "Total des articles actifs"
+
+#. Name of the Number Card'Total Active Stock Items'
 #. Label of a number card in the Stock Data Workspace
+#: stock/number_card/total_active_stock_items/total_active_stock_items.json
 #: stock/workspace/stock_data/stock_data.json
 msgid "Total Active Stock Items"
 msgstr "Total des articles actifs en stock"
@@ -56475,6 +58502,11 @@ msgstr "Total de l'actif"
 #: assets/doctype/asset/asset.json
 msgid "Total Asset Cost"
 msgstr "Coût total de l'immobilisation"
+
+#. Name of the Number Card'Total Assets'
+#: assets/number_card/total_assets/total_assets.json
+msgid "Total Assets"
+msgstr "Total des actifs"
 
 #. Label of the total_billable_amount (Currency) field in DocType 'Timesheet'
 #. Label of the base_total_billable_amount (Currency) field in DocType
@@ -56650,7 +58682,9 @@ msgstr "Distance totale estimée"
 msgid "Total Expense"
 msgstr "Dépenses totales"
 
+#. Name of the Number Card'Total Expense This Year'
 #. Label of a number card in the Finance Workspace
+#: accounts/number_card/total_expense_this_year/total_expense_this_year.json
 #: accounts/report/profit_and_loss_statement/profit_and_loss_statement.py:109
 #: accounts/workspace/finance/finance.json
 msgid "Total Expense This Year"
@@ -56690,11 +58724,23 @@ msgstr "Total des jours fériés"
 msgid "Total Income"
 msgstr "Revenus totaux"
 
+#. Name of the Number Card'Total Income This Year'
 #. Label of a number card in the Finance Workspace
+#: accounts/number_card/total_income_this_year/total_income_this_year.json
 #: accounts/report/profit_and_loss_statement/profit_and_loss_statement.py:108
 #: accounts/workspace/finance/finance.json
 msgid "Total Income This Year"
 msgstr "Total des revenus de l'année"
+
+#. Name of the Number Card'Total Incoming Bills'
+#: accounts/number_card/total_incoming_bills/total_incoming_bills.json
+msgid "Total Incoming Bills"
+msgstr "Total des factures entrantes"
+
+#. Name of the Number Card'Total Incoming Payment'
+#: accounts/number_card/total_incoming_payment/total_incoming_payment.json
+msgid "Total Incoming Payment"
+msgstr "Total des paiements entrants"
 
 #. Label of the total_incoming_value (Currency) field in DocType 'Stock Entry'
 #: stock/doctype/stock_entry/stock_entry.json
@@ -56722,12 +58768,16 @@ msgid "Total Items"
 msgstr "Total des articles"
 
 #. Label of a number card in the Purchasing Data Workspace
+#. Name of the Number Card'Total Items allowed for Purchasing'
 #: buying/workspace/purchasing_data/purchasing_data.json
+#: stock/number_card/total_items_allowed_for_purchasing/total_items_allowed_for_purchasing.json
 msgid "Total Items allowed for Purchasing"
 msgstr "Articles autorisés dans les achats"
 
 #. Label of a number card in the Selling Data Workspace
+#. Name of the Number Card'Total Items allowed for Selling'
 #: selling/workspace/selling_data/selling_data.json
+#: stock/number_card/total_items_allowed_for_selling/total_items_allowed_for_selling.json
 msgid "Total Items allowed for Selling"
 msgstr "Articles autorisés dans les ventes"
 
@@ -56815,6 +58865,16 @@ msgstr "Total des autres charges"
 msgid "Total Outgoing"
 msgstr "Total Sortant"
 
+#. Name of the Number Card'Total Outgoing Bills'
+#: accounts/number_card/total_outgoing_bills/total_outgoing_bills.json
+msgid "Total Outgoing Bills"
+msgstr "Total des factures sortantes"
+
+#. Name of the Number Card'Total Outgoing Payment'
+#: accounts/number_card/total_outgoing_payment/total_outgoing_payment.json
+msgid "Total Outgoing Payment"
+msgstr "Total des paiements sortants"
+
 #. Label of the total_outgoing_value (Currency) field in DocType 'Stock Entry'
 #: stock/doctype/stock_entry/stock_entry.json
 msgid "Total Outgoing Value (Consumption)"
@@ -56864,7 +58924,9 @@ msgstr "Quantité totale prévue"
 msgid "Total Produced Qty"
 msgstr "Quantité totale produite"
 
+#. Name of the Number Card'Total Profit This Year'
 #. Label of a number card in the Finance Workspace
+#: accounts/number_card/total_profit_this_year/total_profit_this_year.json
 #: accounts/workspace/finance/finance.json
 msgid "Total Profit This Year"
 msgstr "Revenus totaux cette année"
@@ -56874,7 +58936,9 @@ msgstr "Revenus totaux cette année"
 msgid "Total Projected Qty"
 msgstr "Qté Totale Prévue"
 
+#. Name of the Number Card'Total Projected Quantity in Stock'
 #. Label of a number card in the Stock Workspace
+#: stock/number_card/total_projected_quantity_in_stock/total_projected_quantity_in_stock.json
 #: stock/workspace/stock/stock.json
 msgid "Total Projected Quantity in Stock"
 msgstr "Quantité projetée totale en stock"
@@ -56953,7 +59017,9 @@ msgstr "Qté totale vendue"
 msgid "Total Quantity"
 msgstr "Quantité totale"
 
+#. Name of the Number Card'Total Quantity in Stock'
 #. Label of a number card in the Stock Workspace
+#: stock/number_card/total_quantity_in_stock/total_quantity_in_stock.json
 #: stock/workspace/stock/stock.json
 msgid "Total Quantity in Stock"
 msgstr "Quantité totale en stock"
@@ -57003,12 +59069,24 @@ msgstr "Chiffre d'affaires du mois en cours"
 msgid "Total Sales This Year"
 msgstr "Chiffre d'affaires cette année"
 
+#. Name of the Number Card'Total Share Amount'
+#: accounts/number_card/total_share_amount/total_share_amount.json
+msgid "Total Share Amount"
+msgstr "Montant total des actions"
+
+#. Name of the Number Card'Total Shares'
+#: accounts/number_card/total_shares/total_shares.json
+msgid "Total Shares"
+msgstr "Actions totales"
+
 #. Name of a report
 #: stock/report/total_stock_summary/total_stock_summary.json
 msgid "Total Stock Summary"
 msgstr "Solde total des stock"
 
+#. Name of the Number Card'Total Stock Value'
 #. Label of a number card in the Stock Workspace
+#: stock/number_card/total_stock_value/total_stock_value.json
 #: stock/workspace/stock/stock.json
 msgid "Total Stock Value"
 msgstr "Valeur totale des stocks"
@@ -57125,7 +59203,9 @@ msgstr "Variance Totale"
 msgid "Total Views"
 msgstr "Total des vues"
 
+#. Name of the Number Card'Total Warehouses'
 #. Label of a number card in the Stock Data Workspace
+#: stock/number_card/total_warehouses/total_warehouses.json
 #: stock/workspace/stock_data/stock_data.json
 msgid "Total Warehouses"
 msgstr "Total des entrepôts"
@@ -57520,6 +59600,10 @@ msgstr "Date de réception du transport"
 #: stock/doctype/delivery_note/delivery_note.json
 msgid "Transport Receipt No"
 msgstr "Récépissé de transport"
+
+#: setup/setup_wizard/data/industry_type.txt:50
+msgid "Transportation"
+msgstr "Transport"
 
 #. Label of the transporter (Link) field in DocType 'Driver'
 #. Label of the transporter (Link) field in DocType 'Delivery Note'
@@ -58052,6 +60136,11 @@ msgstr "Dans le tableau des temps de travail, vous pouvez ajouter des heures de 
 msgid "Unfulfilled"
 msgstr "Non-rempli"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Unit"
+msgstr "Unité"
+
 #. Label of the unit_cost_price (Currency) field in DocType 'Quotation Item'
 #. Label of the unit_cost_price (Currency) field in DocType 'Sales Order Item'
 #: selling/doctype/quotation_item/quotation_item.json
@@ -58150,6 +60239,21 @@ msgstr "Délié"
 #: venue/doctype/event_registration/event_registration.json
 msgid "Unpaid"
 msgstr "Impayé"
+
+#. Label of a quick list in the Purchasing Flow Workspace
+#: buying/workspace/purchasing_flow/purchasing_flow.json
+msgid "Unpaid Purchase Invoices"
+msgstr "Factures d'achats impayées"
+
+#. Label of a quick list in the Selling Flow Workspace
+#: selling/workspace/selling_flow/selling_flow.json
+msgid "Unpaid Sales Invoices"
+msgstr "Factures de vente impayées"
+
+#. Label of a quick list in the Subscriptions Workspace
+#: selling/workspace/subscriptions/subscriptions.json
+msgid "Unpaid Subscriptions"
+msgstr "Abonnement impayés"
 
 #. Option for the 'Status' (Select) field in DocType 'POS Invoice'
 #. Option for the 'Status' (Select) field in DocType 'Sales Invoice'
@@ -59183,7 +61287,9 @@ msgstr "Le Taux de valorisation est obligatoire si un Stock Initial est entré"
 msgid "Valuation Rate required for Item {0} at row {1}"
 msgstr "Le taux de valorisation est requis pour l'article {0} à la ligne {1}"
 
+#. Name of the Dashboard Chart'Valuation Rate vs Purchase Rate for Stock Items'
 #. Label of a chart in the Stock Reports Workspace
+#: stock/dashboard_chart/valuation_rate_vs_purchase_rate_for_stock_items/valuation_rate_vs_purchase_rate_for_stock_items.json
 #: stock/workspace/stock_reports/stock_reports.json
 msgid "Valuation Rate vs Purchase Rate for Stock Items"
 msgstr "Valorisation vs Prix d'achat pour les articles stockés"
@@ -59225,6 +61331,7 @@ msgstr "Frais de type valorisation ne peuvent pas être marqués comme inclus"
 #. Label of the value (Float) field in DocType 'UOM Conversion Factor'
 #. Label of the grand_total (Currency) field in DocType 'Shipment Delivery
 #. Note'
+#. Label of a field in the Event Card web template
 #: accounts/doctype/currency_exchange_settings_details/currency_exchange_settings_details.json
 #: assets/doctype/asset/asset.json
 #: assets/doctype/asset_capitalization_asset_item/asset_capitalization_asset_item.json
@@ -59238,6 +61345,7 @@ msgstr "Frais de type valorisation ne peuvent pas être marqués comme inclus"
 #: stock/doctype/shipment_delivery_note/shipment_delivery_note.json
 #: stock/report/stock_analytics/stock_analytics.js:27
 #: stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:109
+#: venue/web_template/event_card/event_card.json
 msgid "Value"
 msgstr "Valeur"
 
@@ -59274,6 +61382,7 @@ msgstr "Détails de la valeur"
 msgid "Value Or Qty"
 msgstr "Valeur ou Qté"
 
+#: setup/setup_wizard/data/sales_stage.txt:4
 #: setup/setup_wizard/operations/install_fixtures.py:434
 msgid "Value Proposition"
 msgstr "Proposition de valeur"
@@ -59298,6 +61407,11 @@ msgstr "Valeur ou Qté"
 #: manufacturing/page/bom_comparison_tool/bom_comparison_tool.js:121
 msgid "Values Changed"
 msgstr "Valeurs modifiées"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Vara"
+msgstr ""
 
 #. Label of the variable_label (Link) field in DocType 'Supplier Scorecard
 #. Scoring Variable'
@@ -59434,6 +61548,10 @@ msgstr "Nom du fournisseur"
 msgid "Ventes de marchandise"
 msgstr "Ventes de marchandise"
 
+#: setup/setup_wizard/data/industry_type.txt:51
+msgid "Venture Capital"
+msgstr "Capital-risque"
+
 #. Name of a Workspace
 #: overrides/event.py:8 venue/workspace/venue/venue.json
 msgid "Venue"
@@ -59508,8 +61626,14 @@ msgstr "Vérifié Par"
 msgid "Verify Email"
 msgstr "Vérification de l'email"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Versta"
+msgstr ""
+
 #. Label of the via_customer_portal (Check) field in DocType 'Issue'
-#: support/doctype/issue/issue.json
+#. Label of a field in the issues web form
+#: support/doctype/issue/issue.json support/web_form/issues/issues.json
 msgid "Via Customer Portal"
 msgstr "Via le portail client"
 
@@ -59518,6 +61642,10 @@ msgstr "Via le portail client"
 #: stock/doctype/repost_item_valuation/repost_item_valuation.json
 msgid "Via Landed Cost Voucher"
 msgstr "Via des réintégrations de frais à l'arrivée"
+
+#: setup/setup_wizard/data/designation.txt:31
+msgid "Vice President"
+msgstr "Vice-président"
 
 #. Name of a DocType
 #. Label of a Card Break in the Utilities Workspace
@@ -59664,6 +61792,11 @@ msgstr "Voix"
 #: telephony/doctype/voice_call_settings/voice_call_settings.json
 msgid "Voice Call Settings"
 msgstr "Paramètres des appels vocaux"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Volt-Ampere"
+msgstr ""
 
 #. Name of a role
 #: venue/doctype/event_slot/event_slot.json
@@ -59887,6 +62020,10 @@ msgstr "Salaires par heure"
 #: accounts/doctype/pos_invoice/pos_invoice.js:247
 msgid "Waiting for payment..."
 msgstr "En attente du paiement..."
+
+#: setup/setup_wizard/data/lead_source.txt:10
+msgid "Walk In"
+msgstr "Spontané"
 
 #. Label of the sec_warehouse (Section Break) field in DocType 'POS Invoice'
 #. Label of the warehouse (Link) field in DocType 'POS Invoice Item'
@@ -60148,6 +62285,11 @@ msgstr "L'entrepôt est obligatoire pour l'article du stock {0}"
 msgid "Warehouse wise Item Balance Age and Value"
 msgstr "Solde de l'âge et de la valeur des articles par entrepôt"
 
+#. Name of the Dashboard Chart'Warehouse wise Stock Value'
+#: stock/dashboard_chart/warehouse_wise_stock_value/warehouse_wise_stock_value.json
+msgid "Warehouse wise Stock Value"
+msgstr "Valeur du stock par entrepôt"
+
 #: stock/doctype/warehouse/warehouse.py:61
 msgid "Warehouse {0} can not be deleted as quantity exists for Item {1}"
 msgstr "L'entrepôt {0} ne peut pas être supprimé car il existe une quantité pour l'Article {1}"
@@ -60329,6 +62471,31 @@ msgstr "Période de garantie (en jours)"
 msgid "Watch Video"
 msgstr "ID du Lot"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Watt"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Watt-Hour"
+msgstr ""
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Wavelength In Gigametres"
+msgstr "Longueur d'onde en gigamètres"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Wavelength In Kilometres"
+msgstr "Longueur d'onde en kilomètres"
+
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Wavelength In Megametres"
+msgstr "Longueur d'onde en mégamètres"
+
 #: www/support/index.html:8
 msgid "We're here to help!"
 msgstr "Nous sommes là pour vous aider!"
@@ -60430,9 +62597,11 @@ msgid "Wednesday"
 msgstr "Mercredi"
 
 #. Option for the 'Periodicity' (Select) field in DocType 'Recurrence Period'
+#. Name of a UOM
 #. Option for the 'Target UOM' (Select) field in DocType 'Venue UOM Conversion'
 #: public/js/projects/pm/PMViewBaseCalendar.js:66
 #: selling/doctype/recurrence_period/recurrence_period.json
+#: setup/setup_wizard/data/uom_data.json
 #: venue/doctype/venue_uom_conversion/venue_uom_conversion.json
 msgid "Week"
 msgstr "Semaine"
@@ -60673,6 +62842,16 @@ msgstr "Retrait"
 msgid "Without category"
 msgstr "Sans catégorie"
 
+#. Name of the Dashboard Chart'Won Opportunities'
+#: crm/dashboard_chart/won_opportunities/won_opportunities.json
+msgid "Won Opportunities"
+msgstr "Opportunités gagnées"
+
+#. Name of the Number Card'Won Opportunity (Last 1 Month)'
+#: crm/number_card/won_opportunity_(last_1_month)/won_opportunity_(last_1_month).json
+msgid "Won Opportunity (Last 1 Month)"
+msgstr "Opportunités gagnées (30 jours glissants)"
+
 #. Label of the work_done (Small Text) field in DocType 'Maintenance Visit
 #. Purpose'
 #: maintenance/doctype/maintenance_visit_purpose/maintenance_visit_purpose.json
@@ -60737,6 +62916,11 @@ msgstr "Ordre de travail"
 msgid "Work Order / Subcontract PO"
 msgstr "Ordre de travail / Commande de sous-traitance"
 
+#. Name of the Dashboard Chart'Work Order Analysis'
+#: manufacturing/dashboard_chart/work_order_analysis/work_order_analysis.json
+msgid "Work Order Analysis"
+msgstr "Analyse des ordres de travail"
+
 #. Name of a report
 #. Label of a Link in the Manufacturing Workspace
 #: manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.json
@@ -60758,6 +62942,11 @@ msgstr "Opération d'ordre de travail"
 #: selling/doctype/sales_order_item/sales_order_item.json
 msgid "Work Order Qty"
 msgstr "Qté de l'ordre de travail"
+
+#. Name of the Dashboard Chart'Work Order Qty Analysis'
+#: manufacturing/dashboard_chart/work_order_qty_analysis/work_order_qty_analysis.json
+msgid "Work Order Qty Analysis"
+msgstr "Analyse des quantités dans les ordres de travail"
 
 #. Name of a report
 #: manufacturing/report/work_order_stock_report/work_order_stock_report.json
@@ -61062,9 +63251,16 @@ msgstr "Mauvais modèle"
 msgid "XML Files Processed"
 msgstr "Fichiers XML analysés"
 
+#. Name of a UOM
+#: setup/setup_wizard/data/uom_data.json
+msgid "Yard"
+msgstr "Yard"
+
 #. Option for the 'Periodicity' (Select) field in DocType 'Recurrence Period'
+#. Name of a UOM
 #: selling/doctype/recurrence_period/recurrence_period.json
 #: selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py:60
+#: setup/setup_wizard/data/uom_data.json
 msgid "Year"
 msgstr "Année"
 
@@ -61361,7 +63557,7 @@ msgstr "Vous devez sélectionner au moins un article pour l'enregistrer en broui
 msgid "You must select a customer before adding an item."
 msgstr "Vous devez sélectionner un client avant d'ajouter un article."
 
-#: templates/pages/event_slots.py:15 templates/pages/subscription.py:24
+#: templates/pages/event_slots.py:15 templates/pages/subscription.py:43
 msgid "You need to be logged in to access this page"
 msgstr "Vous n'aviez pas la permission d'accéder à cette API."
 
@@ -61395,6 +63591,19 @@ msgstr "Votre FEC est prêt - {0}"
 #: www/book_appointment/index.html:48
 msgid "Your Name (required)"
 msgstr "Votre nom *"
+
+#. Workspace header for Assets Workspace
+#. Workspace header for Manufacturing Workspace
+#. Workspace header for Retail Workspace
+#. Workspace header for Settings Workspace
+#. Workspace header for Home Workspace
+#: assets/workspace/assets/assets.json
+#: manufacturing/workspace/manufacturing/manufacturing.json
+#: selling/workspace/retail/retail.json
+#: setup/workspace/dokos_settings/dokos_settings.json
+#: setup/workspace/home/home.json
+msgid "Your Shortcuts"
+msgstr "Vos Raccourcis"
 
 #: accounts/doctype/sepa_direct_debit/sepa_direct_debit.js:54
 msgid "Your XML has been generated and added to the toolbar"
@@ -62589,7 +64798,54 @@ msgstr "{} {} est déjà lié à un autre {}"
 msgid "{} {} is already linked with {} {}"
 msgstr "{} {} est déjà lié avec {} {}"
 
+#. Workspace header for Accounting Workspace
+#. Workspace header for CRM Workspace
+#. Workspace header for Projects Workspace
+#. Workspace header for Support Workspace
+#. Workspace header for Venue Workspace
+#: accounts/workspace/accounting/accounting.json crm/workspace/crm/crm.json
+#: projects/workspace/projects/projects.json
+#: support/workspace/support/support.json venue/workspace/venue/venue.json
+msgid "🏃 Your Shortcuts"
+msgstr "🏃 Vos raccourcis"
+
+#. Workspace header for Quality Workspace
+#: quality_management/workspace/quality/quality.json
+msgid "🏃Your Shortcuts"
+msgstr "🏃 Vos raccourcis"
+
+#. Workspace header for Accounting Workspace
+#. Workspace header for CRM Workspace
+#. Workspace header for Projects Workspace
+#: accounts/workspace/accounting/accounting.json crm/workspace/crm/crm.json
+#: projects/workspace/projects/projects.json
+msgid "📊 Reports "
+msgstr "📊 Rapports"
+
 #. Label of a shortcut in the Accounting Workspace
 #: accounts/workspace/accounting/accounting.json
 msgid "📖 General Ledger"
 msgstr "📖 Grand livre"
+
+#. Workspace header for Accounting Workspace
+#: accounts/workspace/accounting/accounting.json
+msgid "🗃️ Accounting Data and Transactions"
+msgstr "🗃️ Données comptables et Transactions"
+
+#. Workspace header for CRM Workspace
+#: crm/workspace/crm/crm.json
+msgid "🗃️ CRM Data &amp; Transactions"
+msgstr "🗃️ Données CRM &amp; Transactions"
+
+#. Workspace header for Projects Workspace
+#: projects/workspace/projects/projects.json
+msgid "🗃️ Projects Data"
+msgstr "🗃️ Données des projets"
+
+#. Workspace header for Quality Workspace
+#. Workspace header for Support Workspace
+#. Workspace header for Venue Workspace
+#: quality_management/workspace/quality/quality.json
+#: support/workspace/support/support.json venue/workspace/venue/venue.json
+msgid "🗃️ Reports &amp; Masters"
+msgstr "🗃️ Rapports &amp; Données de base"
