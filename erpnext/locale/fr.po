@@ -26399,7 +26399,7 @@ msgstr "Demande d'intégration"
 #. Name of a Workspace
 #: erpnext_integrations/workspace/dokos_integrations/dokos_integrations.json
 msgid "Integrations"
-msgstr "ID d'intégration"
+msgstr "Intégrations"
 
 #. Label of the inter_company_invoice_reference (Link) field in DocType 'POS
 #. Invoice'
