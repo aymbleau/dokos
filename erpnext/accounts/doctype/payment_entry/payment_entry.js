@@ -363,13 +363,14 @@ frappe.ui.form.on('Payment Entry', {
 		frm.set_query("party", function() {
 			if(frm.doc.party_type == 'Employee'){
 				return {
-					query: "erpnext.controllers.queries.employee_query"
-				}
-			}
-			else if(frm.doc.party_type == 'Customer'){
+					query: "erpnext.controllers.queries.employee_query",
+				};
+			} else if (frm.doc.party_type == "Shareholder") {
 				return {
-					query: "erpnext.controllers.queries.customer_query"
-				}
+					filters: {
+						company: frm.doc.company,
+					},
+				};
 			}
 		});
 
