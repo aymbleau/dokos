@@ -1,18 +1,18 @@
+
 msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-08-21 11:55+0009\n"
+"POT-Creation-Date: 2024-08-22 15:36+0009\n"
 "PO-Revision-Date: 2024-08-21 11:59+0200\n"
 "Last-Translator: hello@dokos.io\n"
-"Language-Team: hello@dokos.io\n"
 "Language: fr\n"
+"Language-Team: hello@dokos.io\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Generated-By: Babel 2.13.1\n"
-"X-Generator: Poedit 3.0.1\n"
 
 #: regional/france/report/balance_sheet/balance_sheet.py:47
 msgid " - Net"
@@ -1642,7 +1642,7 @@ msgstr "Filtre de dimension comptable"
 #. 'Sales Invoice Item'
 #. 'Sales Taxes and Charges'
 #. Label of a shortcut in the Budget and Analytics Workspace
-#. Workspace header for Budget and Analytics Workspace
+#. Header text in the Budget and Analytics Workspace
 #. 'Asset'
 #. 'Asset Capitalization'
 #. 'Asset Capitalization Asset Item'
@@ -3173,7 +3173,7 @@ msgstr "Montant de la remise additionnelle (Devise société)"
 msgid "Additional Discount Percentage"
 msgstr "Pourcentage de remise additionnelle"
 
-#. Workspace header for Taxes Workspace
+#. Header text in the Taxes Workspace
 #: accounts/workspace/taxes/taxes.json
 msgid "Additional Functionalities"
 msgstr "Fonctionnalités additionnelles"
@@ -3960,8 +3960,8 @@ msgstr "HTML pour toutes les activités"
 msgid "All BOMs"
 msgstr "Toutes les nomenclature"
 
-#: setup/setup_wizard/operations/install_fixtures.py:282
-#: setup/setup_wizard/operations/install_fixtures.py:284
+#: setup/setup_wizard/operations/install_fixtures.py:310
+#: setup/setup_wizard/operations/install_fixtures.py:312
 msgid "All Categories"
 msgstr "Toutes les catégories"
 
@@ -3976,12 +3976,12 @@ msgid "All Customer Contact"
 msgstr "Tous les contacts du client"
 
 #: patches/v13_0/remove_bad_selling_defaults.py:9
-#: setup/setup_wizard/operations/install_fixtures.py:112
-#: setup/setup_wizard/operations/install_fixtures.py:114
-#: setup/setup_wizard/operations/install_fixtures.py:121
-#: setup/setup_wizard/operations/install_fixtures.py:127
-#: setup/setup_wizard/operations/install_fixtures.py:133
-#: setup/setup_wizard/operations/install_fixtures.py:139
+#: setup/setup_wizard/operations/install_fixtures.py:140
+#: setup/setup_wizard/operations/install_fixtures.py:142
+#: setup/setup_wizard/operations/install_fixtures.py:149
+#: setup/setup_wizard/operations/install_fixtures.py:155
+#: setup/setup_wizard/operations/install_fixtures.py:161
+#: setup/setup_wizard/operations/install_fixtures.py:167
 msgid "All Customer Groups"
 msgstr "Tous les Groupes Client"
 
@@ -4054,23 +4054,23 @@ msgstr "Tous les contacts du fournisseur"
 #: patches/v11_0/rename_supplier_type_to_supplier_group.py:30
 #: patches/v11_0/rename_supplier_type_to_supplier_group.py:34
 #: patches/v11_0/rename_supplier_type_to_supplier_group.py:38
-#: setup/setup_wizard/operations/install_fixtures.py:144
-#: setup/setup_wizard/operations/install_fixtures.py:146
-#: setup/setup_wizard/operations/install_fixtures.py:153
-#: setup/setup_wizard/operations/install_fixtures.py:159
-#: setup/setup_wizard/operations/install_fixtures.py:165
-#: setup/setup_wizard/operations/install_fixtures.py:171
-#: setup/setup_wizard/operations/install_fixtures.py:177
-#: setup/setup_wizard/operations/install_fixtures.py:183
-#: setup/setup_wizard/operations/install_fixtures.py:189
+#: setup/setup_wizard/operations/install_fixtures.py:172
+#: setup/setup_wizard/operations/install_fixtures.py:174
+#: setup/setup_wizard/operations/install_fixtures.py:181
+#: setup/setup_wizard/operations/install_fixtures.py:187
+#: setup/setup_wizard/operations/install_fixtures.py:193
+#: setup/setup_wizard/operations/install_fixtures.py:199
+#: setup/setup_wizard/operations/install_fixtures.py:205
+#: setup/setup_wizard/operations/install_fixtures.py:211
+#: setup/setup_wizard/operations/install_fixtures.py:217
 msgid "All Supplier Groups"
 msgstr "Tous les groupes de fournisseurs"
 
 #: patches/v13_0/remove_bad_selling_defaults.py:12
-#: setup/setup_wizard/operations/install_fixtures.py:92
-#: setup/setup_wizard/operations/install_fixtures.py:94
-#: setup/setup_wizard/operations/install_fixtures.py:101
-#: setup/setup_wizard/operations/install_fixtures.py:107
+#: setup/setup_wizard/operations/install_fixtures.py:120
+#: setup/setup_wizard/operations/install_fixtures.py:122
+#: setup/setup_wizard/operations/install_fixtures.py:129
+#: setup/setup_wizard/operations/install_fixtures.py:135
 msgid "All Territories"
 msgstr "Tous les Territoires"
 
@@ -4959,7 +4959,7 @@ msgstr "Amortissements - Dépréciations"
 #: buying/doctype/purchase_order_item_supplied/purchase_order_item_supplied.json
 #: buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json
 #: buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:238
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:241
 #: crm/doctype/opportunity_item/opportunity_item.json
 #: crm/doctype/prospect_opportunity/prospect_opportunity.json
 #: crm/report/sales_pipeline_analytics/sales_pipeline_analytics.js:49
@@ -5084,7 +5084,7 @@ msgstr "Montant en devise du compte"
 msgid "Amount in company currency"
 msgstr "Montant en devise de la société"
 
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:152
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:155
 #: selling/report/sales_order_analysis/sales_order_analysis.py:208
 msgid "Amount to Bill"
 msgstr "Montant à Facturer"
@@ -5744,8 +5744,8 @@ msgstr "Articles assemblés"
 #: assets/doctype/asset_repair/asset_repair.json
 #: assets/doctype/asset_shift_allocation/asset_shift_allocation.json
 #: assets/doctype/asset_value_adjustment/asset_value_adjustment.json
-#: assets/workspace/assets/assets.json controllers/buying_controller.py:865
-#: stock/doctype/purchase_receipt/purchase_receipt.js:191
+#: assets/workspace/assets/assets.json controllers/buying_controller.py:869
+#: stock/doctype/purchase_receipt/purchase_receipt.js:217
 #: stock/doctype/serial_no/serial_no.json
 msgid "Asset"
 msgstr "Actif"
@@ -5855,8 +5855,8 @@ msgstr "Tableau d'amortissement d'immobilisation"
 msgid "Asset Depreciation Schedule for Asset {0} and Finance Book {1} is not using shift based depreciation"
 msgstr "Le tableau d'amortissement pour l'actif {0} et le livre comptable {1} n'utilise pas d'amortissement par roulement"
 
-#: assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py:1061
-#: assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py:1105
+#: assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py:1069
+#: assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py:1115
 #: assets/doctype/asset_shift_allocation/asset_shift_allocation.py:81
 msgid "Asset Depreciation Schedule not found for Asset {0} and Finance Book {1}"
 msgstr "Aucun tableau d'amortissement n'a pas été trouvé pour l'actif {0} et le livre comptable {1}"
@@ -6227,11 +6227,11 @@ msgstr "La valeur de l'actif a été ajustée après la validation de l'ajusteme
 msgid "Assets"
 msgstr "Actifs"
 
-#: controllers/buying_controller.py:785
+#: controllers/buying_controller.py:790
 msgid "Assets not created for {0}. You will have to create asset manually."
 msgstr "Actifs non créés pour {0}. Vous devez créer le/les actifs manuellement."
 
-#: controllers/buying_controller.py:773
+#: controllers/buying_controller.py:778
 msgid "Asset{} {assets_link} created for {}"
 msgstr "Actif{} {assets_link} créé pour {}"
 
@@ -7638,7 +7638,7 @@ msgstr "Solde créditeur du compte bancaire"
 msgid "Bank Details"
 msgstr "Détails de la banque"
 
-#: setup/setup_wizard/operations/install_fixtures.py:220
+#: setup/setup_wizard/operations/install_fixtures.py:248
 msgid "Bank Draft"
 msgstr "Lettre de change"
 
@@ -7778,7 +7778,7 @@ msgstr "Compte bancaire"
 msgid "Bank account '{0}' has been synchronized"
 msgstr "Le compte bancaire '{0}' a été synchronisé"
 
-#: setup/setup_wizard/operations/install_fixtures.py:577
+#: setup/setup_wizard/operations/install_fixtures.py:596
 msgid "Bank account cannot be named as {0}"
 msgstr "Compte bancaire ne peut pas être nommé {0}"
 
@@ -8318,8 +8318,8 @@ msgstr "Facturé"
 #: accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.py:51
 #: accounts/report/received_items_to_be_billed/received_items_to_be_billed.py:51
 #: buying/doctype/purchase_order_item/purchase_order_item.json
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:152
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:246
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:155
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:249
 #: selling/report/item_wise_sales_history/item_wise_sales_history.py:107
 #: selling/report/sales_order_analysis/sales_order_analysis.py:208
 #: selling/report/sales_order_analysis/sales_order_analysis.py:297
@@ -8349,7 +8349,7 @@ msgstr "Article facturé pour l'inscription"
 msgid "Billed Items To Be Received"
 msgstr "Articles facturés à recevoir"
 
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:224
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:227
 #: selling/report/sales_order_analysis/sales_order_analysis.py:275
 msgid "Billed Qty"
 msgstr "Qté facturée"
@@ -8579,7 +8579,7 @@ msgstr "Découpage à droite..."
 msgid "Bisecting To"
 msgstr "Bissection jusqu'à"
 
-#: setup/setup_wizard/operations/install_fixtures.py:248
+#: setup/setup_wizard/operations/install_fixtures.py:276
 msgid "Black"
 msgstr "Noir"
 
@@ -8651,7 +8651,7 @@ msgstr "Groupe sanguin"
 #. Option for the 'Color' (Select) field in DocType 'Supplier Scorecard
 #: buying/doctype/supplier_scorecard_scoring_standing/supplier_scorecard_scoring_standing.json
 #: buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.json
-#: setup/setup_wizard/operations/install_fixtures.py:247
+#: setup/setup_wizard/operations/install_fixtures.py:275
 msgid "Blue"
 msgstr "Bleu"
 
@@ -9127,7 +9127,7 @@ msgstr "Budget ne peut pas être attribué pour le Compte de Groupe {0}"
 msgid "Budget cannot be assigned against {0}, as it's not an Income or Expense account"
 msgstr "Budget ne peut pas être affecté pour {0}, car ce n'est pas un compte de produits ou de charges"
 
-#. Workspace header for Budget and Analytics Workspace
+#. Header text in the Budget and Analytics Workspace
 #: accounts/doctype/fiscal_year/fiscal_year_dashboard.py:8
 #: accounts/workspace/budget_and_analytics/budget_and_analytics.json
 msgid "Budgets"
@@ -9897,7 +9897,7 @@ msgstr "Impossible d'annuler car l'Écriture de stock soumise {0} existe"
 msgid "Cannot cancel the transaction. Reposting of item valuation on submission is not completed yet."
 msgstr "Impossible d'annuler la transaction. Le recalcul de la valorisation de l'article suite à la validation n'est pas encore terminé."
 
-#: controllers/buying_controller.py:862
+#: controllers/buying_controller.py:867
 msgid "Cannot cancel this document as it is linked with submitted asset {0}. Please cancel it to continue."
 msgstr "Ce document ne peut pas être annulé car il est lié avec l'actif validé {0}. Veuillez l'annuler pour continuer."
 
@@ -10211,7 +10211,7 @@ msgstr "Copier les communications et les commentaires"
 #: accounts/doctype/mode_of_payment/mode_of_payment.json
 #: accounts/report/account_balance/account_balance.js:41
 #: setup/doctype/employee/employee.json
-#: setup/setup_wizard/operations/install_fixtures.py:205
+#: setup/setup_wizard/operations/install_fixtures.py:233
 msgid "Cash"
 msgstr "Espèces"
 
@@ -10684,7 +10684,7 @@ msgstr ""
 
 #. Option for the 'Salary Mode' (Select) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
-#: setup/setup_wizard/operations/install_fixtures.py:201
+#: setup/setup_wizard/operations/install_fixtures.py:229
 msgid "Cheque"
 msgstr "Chèque"
 
@@ -11148,7 +11148,7 @@ msgstr "Niveaux de collecte"
 msgid "Color"
 msgstr "Couleur"
 
-#: setup/setup_wizard/operations/install_fixtures.py:243
+#: setup/setup_wizard/operations/install_fixtures.py:271
 msgid "Colour"
 msgstr "Couleur"
 
@@ -11181,7 +11181,7 @@ msgstr "Virgule"
 msgid "Comments"
 msgstr "Commentaires"
 
-#: setup/setup_wizard/operations/install_fixtures.py:125
+#: setup/setup_wizard/operations/install_fixtures.py:153
 msgid "Commercial"
 msgstr "Commercial"
 
@@ -11234,7 +11234,7 @@ msgstr "Commission sur les ventes"
 
 #. Label of a Link in the CRM Workspace
 #: crm/workspace/crm/crm.json
-#: setup/setup_wizard/operations/install_fixtures.py:229
+#: setup/setup_wizard/operations/install_fixtures.py:257
 msgid "Communication"
 msgstr "Communication"
 
@@ -11563,11 +11563,11 @@ msgstr "Sociétés"
 #: buying/doctype/request_for_quotation/request_for_quotation.json
 #: buying/doctype/supplier/supplier.json
 #: buying/doctype/supplier_quotation/supplier_quotation.json
-#: buying/report/procurement_tracker/procurement_tracker.js:9
-#: buying/report/purchase_analytics/purchase_analytics.js:50
-#: buying/report/purchase_order_analysis/purchase_order_analysis.js:9
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:277
-#: buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.js:9
+#: buying/report/procurement_tracker/procurement_tracker.js:8
+#: buying/report/purchase_analytics/purchase_analytics.js:49
+#: buying/report/purchase_order_analysis/purchase_order_analysis.js:8
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:280
+#: buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.js:8
 #: buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py:268
 #: buying/report/subcontract_order_summary/subcontract_order_summary.js:8
 #: buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:8
@@ -14167,7 +14167,7 @@ msgstr "Montant au crédit en devise de la transaction"
 msgid "Credit Balance"
 msgstr "Solde du crédit"
 
-#: setup/setup_wizard/operations/install_fixtures.py:208
+#: setup/setup_wizard/operations/install_fixtures.py:236
 msgid "Credit Card"
 msgstr "Carte de Crédit"
 
@@ -14243,10 +14243,10 @@ msgstr "Mois de crédit"
 #: accounts/doctype/journal_entry_template/journal_entry_template.json
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:173
 #: accounts/report/accounts_receivable/accounts_receivable.html:147
-#: accounts/report/accounts_receivable/accounts_receivable.py:1061
-#: controllers/sales_and_purchase_return.py:337
-#: setup/setup_wizard/operations/install_fixtures.py:268
-#: stock/doctype/delivery_note/delivery_note.js:92
+#: accounts/report/accounts_receivable/accounts_receivable.py:1056
+#: controllers/sales_and_purchase_return.py:331
+#: setup/setup_wizard/operations/install_fixtures.py:296
+#: stock/doctype/delivery_note/delivery_note.js:89
 #: stock/doctype/stock_entry/stock_entry.json
 msgid "Credit Note"
 msgstr "Note de crédit"
@@ -15657,7 +15657,7 @@ msgstr "Données exportées de Tally contenant le plan comptable, les clients, l
 #: buying/doctype/purchase_order/purchase_order.json
 #: buying/doctype/request_for_quotation/request_for_quotation.json
 #: buying/doctype/supplier_quotation/supplier_quotation.json
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:163
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:166
 #: buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py:192
 #: buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py:28
 #: buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py:28
@@ -15975,10 +15975,10 @@ msgstr "Montant au débit en devise de la transaction"
 #: accounts/doctype/journal_entry_template/journal_entry_template.json
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:175
 #: accounts/report/accounts_receivable/accounts_receivable.html:147
-#: accounts/report/accounts_receivable/accounts_receivable.py:1064
-#: controllers/sales_and_purchase_return.py:341
-#: setup/setup_wizard/operations/install_fixtures.py:269
-#: stock/doctype/purchase_receipt/purchase_receipt.js:78
+#: accounts/report/accounts_receivable/accounts_receivable.py:1059
+#: controllers/sales_and_purchase_return.py:335
+#: setup/setup_wizard/operations/install_fixtures.py:297
+#: stock/doctype/purchase_receipt/purchase_receipt.js:79
 msgid "Debit Note"
 msgstr "Note de débit"
 
@@ -17014,12 +17014,12 @@ msgstr "Livré par le fournisseur (Drop Ship)"
 msgid "Delivered: {0}"
 msgstr "Livré: {0}"
 
-#. Workspace header for Stock Movements Workspace
+#. Header text in the Stock Movements Workspace
 #: stock/workspace/stock_movements/stock_movements.json
 msgid "Deliveries "
 msgstr "Livraisons"
 
-#. Workspace header for Selling Flow Workspace
+#. Header text in the Selling Flow Workspace
 #: selling/workspace/selling_flow/selling_flow.json
 msgid "Delivering"
 msgstr "En livraison"
@@ -18398,8 +18398,8 @@ msgstr "Information d'expédition"
 #: patches/v11_0/add_default_dispatch_notification_template.py:11
 #: patches/v11_0/add_default_dispatch_notification_template.py:20
 #: patches/v11_0/add_default_dispatch_notification_template.py:28
-#: setup/setup_wizard/operations/defaults_setup.py:59
-#: setup/setup_wizard/operations/install_fixtures.py:306
+#: setup/setup_wizard/operations/defaults_setup.py:58
+#: setup/setup_wizard/operations/install_fixtures.py:332
 msgid "Dispatch Notification"
 msgstr "Notification d'expédition"
 
@@ -18500,7 +18500,7 @@ msgid "Distribution Name"
 msgstr "Nom de la distribution"
 
 #: setup/setup_wizard/data/sales_partner_type.txt:2
-#: setup/setup_wizard/operations/install_fixtures.py:187
+#: setup/setup_wizard/operations/install_fixtures.py:215
 msgid "Distributor"
 msgstr "Distributeur"
 
@@ -19401,7 +19401,7 @@ msgstr "Soit la qté cible soit le montant cible est obligatoire."
 msgid "Electric"
 msgstr "Electrique"
 
-#: setup/setup_wizard/operations/install_fixtures.py:169
+#: setup/setup_wizard/operations/install_fixtures.py:197
 msgid "Electrical"
 msgstr "Électrique"
 
@@ -20291,8 +20291,8 @@ msgstr "Ecriture considérée comme rapprochée"
 #: accounts/report/account_balance/account_balance.js:30
 #: accounts/report/account_balance/account_balance.js:46
 #: accounts/report/balance_sheet/balance_sheet.py:245
-#: regional/france/report/balance_sheet/balance_sheet.py:512
-#: setup/setup_wizard/operations/install_fixtures.py:271
+#: regional/france/report/balance_sheet/balance_sheet.py:507
+#: setup/setup_wizard/operations/install_fixtures.py:299
 msgid "Equity"
 msgstr "Capitaux propres"
 
@@ -20749,7 +20749,7 @@ msgstr "Numéro de page des droits d'accise"
 msgid "Excédent Brut d'Exploitation (EBE)"
 msgstr "Résultat d'exploitation"
 
-#: setup/setup_wizard/operations/install_fixtures.py:228
+#: setup/setup_wizard/operations/install_fixtures.py:256
 msgid "Execution"
 msgstr "Exécution"
 
@@ -21141,11 +21141,11 @@ msgstr "Qté supplémentaire consommée"
 msgid "Extra Job Card Quantity"
 msgstr "Quantité en trop pour la carte de travail"
 
-#: setup/setup_wizard/operations/install_fixtures.py:238
+#: setup/setup_wizard/operations/install_fixtures.py:266
 msgid "Extra Large"
 msgstr "Extra Grand"
 
-#: setup/setup_wizard/operations/install_fixtures.py:234
+#: setup/setup_wizard/operations/install_fixtures.py:262
 msgid "Extra Small"
 msgstr "Très Petit"
 
@@ -21642,7 +21642,7 @@ msgid "Final balance"
 msgstr "Solde final"
 
 #. Name of a Workspace
-#. Workspace header for Finance Workspace
+#. Header text in the Finance Workspace
 #: accounts/workspace/finance/finance.json
 msgid "Finance"
 msgstr "Finance"
@@ -22157,11 +22157,11 @@ msgstr "Les Demandes de Matériel suivantes ont été créées automatiquement s
 msgid "Following fields are mandatory to create address:"
 msgstr "Les champs suivants sont obligatoires pour créer une adresse"
 
-#: controllers/buying_controller.py:960
+#: controllers/buying_controller.py:961
 msgid "Following item {0} is not marked as {1} item. You can enable them as {1} item from its Item master"
 msgstr "L'article {0} n'est pas un article de·d' {1}. Vous pouvez l'autoriser en tant qu'article disponible pour la·l' {1} à partir de sa fiche article."
 
-#: controllers/buying_controller.py:956
+#: controllers/buying_controller.py:957
 msgid "Following items {0} are not marked as {1} item. You can enable them as {1} item from its Item master"
 msgstr "Les articles {0} ne sont pas des articles de·d' {1}. Vous pouvez l'autoriser en tant qu'article disponible pour la·l' {1} à partir de sa fiche article."
 
@@ -23719,7 +23719,7 @@ msgstr "ID d'événement Google Agenda"
 msgid "Google Calendar ID"
 msgstr "ID Google Agenda"
 
-#: setup/setup_wizard/operations/install_fixtures.py:137
+#: setup/setup_wizard/operations/install_fixtures.py:165
 msgid "Government"
 msgstr "Gouvernement"
 
@@ -23889,7 +23889,7 @@ msgstr "Montant supérieur à"
 #. Option for the 'Color' (Select) field in DocType 'Supplier Scorecard
 #: buying/doctype/supplier_scorecard_scoring_standing/supplier_scorecard_scoring_standing.json
 #: buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.json
-#: setup/setup_wizard/operations/install_fixtures.py:246
+#: setup/setup_wizard/operations/install_fixtures.py:274
 msgid "Green"
 msgstr "Vert"
 
@@ -24195,7 +24195,7 @@ msgstr "Semestriel"
 msgid "Hand"
 msgstr ""
 
-#: setup/setup_wizard/operations/install_fixtures.py:175
+#: setup/setup_wizard/operations/install_fixtures.py:203
 msgid "Hardware"
 msgstr "Matériel"
 
@@ -24471,7 +24471,7 @@ msgstr "Masquer les articles non disponibles"
 #. Option for the 'Priority' (Select) field in DocType 'Project'
 #. Option for the 'Priority' (Select) field in DocType 'Task'
 #: projects/doctype/project/project.json projects/doctype/task/task.json
-#: setup/setup_wizard/operations/install_fixtures.py:255
+#: setup/setup_wizard/operations/install_fixtures.py:283
 msgid "High"
 msgstr "Haut"
 
@@ -24740,7 +24740,7 @@ msgid "Identification of the package for the delivery (for print)"
 msgstr "Identification de l'emballage pour la livraison (pour l'impression)"
 
 #: setup/setup_wizard/data/sales_stage.txt:5
-#: setup/setup_wizard/operations/install_fixtures.py:435
+#: setup/setup_wizard/operations/install_fixtures.py:456
 msgid "Identifying Decision Makers"
 msgstr "Identifier les décideurs"
 
@@ -26146,7 +26146,7 @@ msgstr "Revenu Indirect"
 #. Option for the 'Supplier Type' (Select) field in DocType 'Supplier'
 #. Option for the 'Customer Type' (Select) field in DocType 'Customer'
 #: buying/doctype/supplier/supplier.json selling/doctype/customer/customer.json
-#: setup/setup_wizard/operations/install_fixtures.py:119
+#: setup/setup_wizard/operations/install_fixtures.py:147
 msgid "Individual"
 msgstr "Particulier"
 
@@ -26746,7 +26746,7 @@ msgid "Invalid {0}: {1}"
 msgstr "Invalide {0} : {1}"
 
 #. Label of the inventory_section (Tab Break) field in DocType 'Item'
-#. Workspace header for Stock Movements Workspace
+#. Header text in the Stock Movements Workspace
 #: stock/doctype/item/item.json
 #: stock/workspace/stock_movements/stock_movements.json
 msgid "Inventory"
@@ -26884,7 +26884,7 @@ msgstr "Statut invalide"
 msgid "Invoice Type"
 msgstr "Type de facture"
 
-#: projects/doctype/timesheet/timesheet.py:382
+#: projects/doctype/timesheet/timesheet.py:389
 msgid "Invoice already created for all billing hours"
 msgstr "Facture déjà créée pour toutes les heures facturées"
 
@@ -26894,7 +26894,7 @@ msgstr "Facture déjà créée pour toutes les heures facturées"
 msgid "Invoice and Billing"
 msgstr "Facturation"
 
-#: projects/doctype/timesheet/timesheet.py:379
+#: projects/doctype/timesheet/timesheet.py:386
 msgid "Invoice can't be made for zero billing hour"
 msgstr "La facture ne peut pas être faite pour une heure facturée à zéro"
 
@@ -27470,6 +27470,11 @@ msgstr "La commande de vente est-elle nécessaire pour la création de la factur
 msgid "Is Scrap Item"
 msgstr "Est un article au rebut"
 
+#. Label of the is_standard (Check) field in DocType 'Stock Entry Type'
+#: stock/doctype/stock_entry_type/stock_entry_type.json
+msgid "Is Standard"
+msgstr "Est standard"
+
 #. Label of the is_stock_item (Check) field in DocType 'BOM Item'
 #. Label of the is_stock_item (Check) field in DocType 'Sales Order Item'
 #: manufacturing/doctype/bom_item/bom_item.json
@@ -27994,7 +27999,7 @@ msgstr "Article du Panier"
 #: buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json
 #: buying/doctype/request_for_quotation_item/request_for_quotation_item.json
 #: buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:192
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:195
 #: buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py:200
 #: buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py:36
 #: crm/doctype/opportunity_item/opportunity_item.json
@@ -29508,8 +29513,8 @@ msgstr ""
 msgid "Key"
 msgstr "Clé"
 
-#. Workspace header for Buying Workspace
-#. Workspace header for Selling Workspace
+#. Header text in the Buying Workspace
+#. Header text in the Selling Workspace
 #: buying/workspace/buying/buying.json selling/workspace/selling/selling.json
 msgid "Key Indicators"
 msgstr "Indicateurs clés"
@@ -29690,7 +29695,7 @@ msgstr "Langue"
 msgid "Lapsed"
 msgstr "Caduc"
 
-#: setup/setup_wizard/operations/install_fixtures.py:237
+#: setup/setup_wizard/operations/install_fixtures.py:265
 msgid "Large"
 msgstr "Grand"
 
@@ -30472,7 +30477,7 @@ msgstr "Prêts (Passif)"
 msgid "Loans and Advances (Assets)"
 msgstr "Prêts et Avances (Actif)"
 
-#: setup/setup_wizard/operations/install_fixtures.py:157
+#: setup/setup_wizard/operations/install_fixtures.py:185
 msgid "Local"
 msgstr "Locale"
 
@@ -30629,7 +30634,7 @@ msgstr "Valeur perdue %"
 #. Option for the 'Priority' (Select) field in DocType 'Project'
 #. Option for the 'Priority' (Select) field in DocType 'Task'
 #: projects/doctype/project/project.json projects/doctype/task/task.json
-#: setup/setup_wizard/operations/install_fixtures.py:253
+#: setup/setup_wizard/operations/install_fixtures.py:281
 msgid "Low"
 msgstr "Bas"
 
@@ -30638,8 +30643,8 @@ msgstr "Bas"
 msgid "Lower Deduction Certificate"
 msgstr "Certificat de déduction minorée"
 
-#: setup/setup_wizard/operations/install_fixtures.py:274
-#: setup/setup_wizard/operations/install_fixtures.py:420
+#: setup/setup_wizard/operations/install_fixtures.py:302
+#: setup/setup_wizard/operations/install_fixtures.py:441
 msgid "Lower Income"
 msgstr "Revenu bas"
 
@@ -30831,7 +30836,7 @@ msgstr "Est un article en stock"
 #: manufacturing/doctype/workstation/workstation.json
 #: selling/doctype/quotation/quotation.json
 #: selling/doctype/sales_order/sales_order.json
-#: setup/setup_wizard/operations/install_fixtures.py:264
+#: setup/setup_wizard/operations/install_fixtures.py:292
 #: stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
 #: support/workspace/support/support.json
 msgid "Maintenance"
@@ -31694,7 +31699,7 @@ msgstr "La consommation de matériaux n'est pas définie dans Paramètres de Pro
 msgid "Material Issue"
 msgstr "Sortie de matériel"
 
-#. Workspace header for Purchasing Flow Workspace
+#. Header text in the Purchasing Flow Workspace
 #: buying/workspace/purchasing_flow/purchasing_flow.json
 msgid "Material Purchases"
 msgstr "Achat de matériel"
@@ -32096,8 +32101,8 @@ msgstr ""
 #. Option for the 'Priority' (Select) field in DocType 'Task'
 #. Label of the medium (Data) field in DocType 'Call Log'
 #: projects/doctype/project/project.json projects/doctype/task/task.json
-#: setup/setup_wizard/operations/install_fixtures.py:236
-#: setup/setup_wizard/operations/install_fixtures.py:254
+#: setup/setup_wizard/operations/install_fixtures.py:264
+#: setup/setup_wizard/operations/install_fixtures.py:282
 #: telephony/doctype/call_log/call_log.json
 msgid "Medium"
 msgstr "Moyen"
@@ -32296,8 +32301,8 @@ msgstr ""
 msgid "Microsecond"
 msgstr ""
 
-#: setup/setup_wizard/operations/install_fixtures.py:275
-#: setup/setup_wizard/operations/install_fixtures.py:421
+#: setup/setup_wizard/operations/install_fixtures.py:303
+#: setup/setup_wizard/operations/install_fixtures.py:442
 msgid "Middle Income"
 msgstr "Revenu Intermédiaire"
 
@@ -33369,7 +33374,7 @@ msgid "Natural Gas"
 msgstr "Gaz Naturel"
 
 #: setup/setup_wizard/data/sales_stage.txt:3
-#: setup/setup_wizard/operations/install_fixtures.py:433
+#: setup/setup_wizard/operations/install_fixtures.py:454
 msgid "Needs Analysis"
 msgstr "Analyse des besoins"
 
@@ -33382,7 +33387,7 @@ msgid "Negative Valuation Rate is not allowed"
 msgstr "Taux de valorisation Négatif n'est pas autorisé"
 
 #: setup/setup_wizard/data/sales_stage.txt:8
-#: setup/setup_wizard/operations/install_fixtures.py:438
+#: setup/setup_wizard/operations/install_fixtures.py:459
 msgid "Negotiation/Review"
 msgstr "Négociation / Révision"
 
@@ -34272,7 +34277,7 @@ msgstr "Nombre de cartes de travail parallèles qui peuvent être autorisées su
 msgid "Non Conformance"
 msgstr "Non-conformité"
 
-#: setup/setup_wizard/operations/install_fixtures.py:131
+#: setup/setup_wizard/operations/install_fixtures.py:159
 msgid "Non Profit"
 msgstr "À But Non Lucratif"
 
@@ -35795,8 +35800,8 @@ msgstr "Qté commandée: Quantité commandée au fournisseur, mais non reçue"
 msgid "Ordered Quantity"
 msgstr "Quantité Commandée"
 
-#. Workspace header for Purchasing Flow Workspace
-#. Workspace header for Selling Flow Workspace
+#. Header text in the Purchasing Flow Workspace
+#. Header text in the Selling Flow Workspace
 #: buying/workspace/purchasing_flow/purchasing_flow.json
 #: selling/workspace/selling_flow/selling_flow.json
 msgid "Ordering and Invoicing"
@@ -38090,7 +38095,7 @@ msgstr "Activités en Attente"
 
 #: accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.py:65
 #: accounts/report/received_items_to_be_billed/received_items_to_be_billed.py:65
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:254
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:257
 #: selling/report/sales_order_analysis/sales_order_analysis.py:305
 msgid "Pending Amount"
 msgstr "Montant en attente"
@@ -38111,7 +38116,7 @@ msgid "Pending Purchase Orders"
 msgstr "Commandes fournisseur en attente"
 
 #. Label of the pending_qty (Float) field in DocType 'Production Plan Item'
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:217
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:220
 #: manufacturing/doctype/production_plan_item/production_plan_item.json
 #: manufacturing/doctype/work_order/work_order.js:247
 #: manufacturing/report/production_plan_summary/production_plan_summary.py:155
@@ -38277,7 +38282,7 @@ msgid "Percentage you are allowed to transfer more against the quantity ordered.
 msgstr "Pourcentage que vous êtes autorisé à transférer en plus par rapport à la quantité commandée. Par exemple: Si vous avez commandé 100 unités et que votre tolérance est de 10%, vous êtes autorisé à transférer 110 unités."
 
 #: setup/setup_wizard/data/sales_stage.txt:6
-#: setup/setup_wizard/operations/install_fixtures.py:436
+#: setup/setup_wizard/operations/install_fixtures.py:457
 msgid "Perception Analysis"
 msgstr "Analyse de perception"
 
@@ -38425,7 +38430,7 @@ msgstr "Email Personnel"
 msgid "Petrol"
 msgstr "Essence"
 
-#: setup/setup_wizard/operations/install_fixtures.py:181
+#: setup/setup_wizard/operations/install_fixtures.py:209
 msgid "Pharmaceutical"
 msgstr "Pharmaceutique"
 
@@ -38797,7 +38802,7 @@ msgstr "Heure de Début Prévue"
 #. Item'
 #: selling/doctype/quotation_item/quotation_item.json
 #: selling/doctype/sales_order_item/sales_order_item.json
-#: setup/setup_wizard/operations/install_fixtures.py:225
+#: setup/setup_wizard/operations/install_fixtures.py:253
 msgid "Planning"
 msgstr "Planification"
 
@@ -39190,7 +39195,7 @@ msgstr "Veuillez entrer le Document de Réception"
 msgid "Please enter Reference date"
 msgstr "Veuillez entrer la date de Référence"
 
-#: controllers/buying_controller.py:905
+#: controllers/buying_controller.py:908
 msgid "Please enter Reqd by Date"
 msgstr "Veuillez entrer une date de livraison prévue"
 
@@ -40412,7 +40417,7 @@ msgstr "Propulsé par Dokos"
 msgid "Pre Sales"
 msgstr "Prévente"
 
-#: setup/setup_wizard/operations/install_fixtures.py:272
+#: setup/setup_wizard/operations/install_fixtures.py:300
 msgid "Preference"
 msgstr "Préférence"
 
@@ -41817,8 +41822,8 @@ msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100
 #: buying/doctype/supplier_quotation_item/supplier_quotation_item.json
 #: buying/report/procurement_tracker/procurement_tracker.js:22
 #: buying/report/procurement_tracker/procurement_tracker.py:39
-#: buying/report/purchase_order_analysis/purchase_order_analysis.js:34
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:181
+#: buying/report/purchase_order_analysis/purchase_order_analysis.js:33
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:184
 #: crm/doctype/contract/contract.json manufacturing/doctype/bom/bom.json
 #: manufacturing/doctype/bom_creator/bom_creator.json
 #: manufacturing/doctype/job_card/job_card.json
@@ -42114,12 +42119,12 @@ msgstr "Remise en produits du schéma promotionnel"
 msgid "Prompt Qty"
 msgstr "Quantité demandée"
 
-#: setup/setup_wizard/operations/install_fixtures.py:227
+#: setup/setup_wizard/operations/install_fixtures.py:255
 msgid "Proposal Writing"
 msgstr "Rédaction de Propositions"
 
 #: setup/setup_wizard/data/sales_stage.txt:7
-#: setup/setup_wizard/operations/install_fixtures.py:437
+#: setup/setup_wizard/operations/install_fixtures.py:458
 msgid "Proposal/Price Quote"
 msgstr "Proposition / devis"
 
@@ -42166,7 +42171,7 @@ msgid "Prospect {0} already exists"
 msgstr "Le prospect {0} existe déjà"
 
 #: setup/setup_wizard/data/sales_stage.txt:1
-#: setup/setup_wizard/operations/install_fixtures.py:431
+#: setup/setup_wizard/operations/install_fixtures.py:452
 msgid "Prospecting"
 msgstr "Prospection"
 
@@ -42388,7 +42393,7 @@ msgstr "La facture d'achat {0} est déjà soumise"
 msgid "Purchase Invoices"
 msgstr "Factures d'achat"
 
-#. Workspace header for Buying Workspace
+#. Header text in the Buying Workspace
 #: buying/workspace/buying/buying.json
 msgid "Purchase Invoices Indicators"
 msgstr "Indicateurs liés aux factures"
@@ -42455,9 +42460,9 @@ msgstr "Responsable des données d'achat"
 #: buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json
 #: buying/doctype/supplier_quotation/supplier_quotation.js:23
 #: buying/report/procurement_tracker/procurement_tracker.py:82
-#: buying/report/purchase_order_analysis/purchase_order_analysis.js:41
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:166
-#: buying/workspace/buying/buying.json controllers/buying_controller.py:680
+#: buying/report/purchase_order_analysis/purchase_order_analysis.js:40
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:169
+#: buying/workspace/buying/buying.json controllers/buying_controller.py:676
 #: crm/doctype/contract/contract.json
 #: manufacturing/doctype/blanket_order/blanket_order.js:45
 #: manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
@@ -42582,7 +42587,7 @@ msgstr "La commande fournisseur {0} n'est pas soumis"
 msgid "Purchase Orders"
 msgstr "Commandes fournisseur"
 
-#. Workspace header for Buying Workspace
+#. Header text in the Buying Workspace
 #: buying/workspace/buying/buying.json
 msgid "Purchase Orders Indicators"
 msgstr "Indicateurs liés aux commandes"
@@ -42859,13 +42864,13 @@ msgid "Purchasing Dashboard"
 msgstr "Tableau de bord Achats"
 
 #. Name of a Workspace
-#. Workspace header for Purchasing Data Workspace
+#. Header text in the Purchasing Data Workspace
 #: buying/workspace/purchasing_data/purchasing_data.json
 msgid "Purchasing Data"
 msgstr "Données Achats"
 
 #. Name of a Workspace
-#. Workspace header for Purchasing Flow Workspace
+#. Header text in the Purchasing Flow Workspace
 #: buying/workspace/purchasing_flow/purchasing_flow.json
 msgid "Purchasing Flow"
 msgstr "Flux Achats"
@@ -42878,7 +42883,7 @@ msgid "Purchasing Price Lists"
 msgstr "Listes de prix d'achats"
 
 #. Name of a Workspace
-#. Workspace header for Purchasing Reports Workspace
+#. Header text in the Purchasing Reports Workspace
 #: buying/workspace/purchasing_reports/purchasing_reports.json
 msgid "Purchasing Reports"
 msgstr "Rapports Achats"
@@ -42967,7 +42972,7 @@ msgstr "Une règle d'inventaire existe déjà pour l'article {0} dans l'entrepô
 #: accounts/report/gross_profit/gross_profit.py:269
 #: assets/doctype/asset_capitalization_service_item/asset_capitalization_service_item.json
 #: assets/doctype/asset_capitalization_stock_item/asset_capitalization_stock_item.json
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:203
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:206
 #: buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py:226
 #: controllers/trends.py:242 controllers/trends.py:254
 #: controllers/trends.py:259 crm/doctype/opportunity_item/opportunity_item.json
@@ -43146,7 +43151,7 @@ msgstr "La qté de matières premières sera défnie sur la base de la qté d'ar
 msgid "Qty to Be Consumed"
 msgstr "Qté à consommer"
 
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:231
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:234
 #: selling/report/sales_order_analysis/sales_order_analysis.py:282
 msgid "Qty to Bill"
 msgstr "Qté à facturer"
@@ -43186,7 +43191,7 @@ msgstr "Quantité à recevoir"
 #: crm/doctype/lead/lead.json
 #: setup/doctype/employee_education/employee_education.json
 #: setup/setup_wizard/data/sales_stage.txt:2
-#: setup/setup_wizard/operations/install_fixtures.py:432
+#: setup/setup_wizard/operations/install_fixtures.py:453
 msgid "Qualification"
 msgstr "Qualification"
 
@@ -44252,7 +44257,7 @@ msgstr "Ratios"
 
 #: manufacturing/report/bom_variance_report/bom_variance_report.py:52
 #: setup/setup_wizard/operations/install_fixtures.py:46
-#: setup/setup_wizard/operations/install_fixtures.py:163
+#: setup/setup_wizard/operations/install_fixtures.py:191
 msgid "Raw Material"
 msgstr "Matière Première"
 
@@ -44657,7 +44662,7 @@ msgstr "Reçu Le"
 #: accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
 #: accounts/report/billed_items_to_be_received/billed_items_to_be_received.py:78
 #: buying/doctype/purchase_order_item/purchase_order_item.json
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:210
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:213
 #: buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py:172
 #: buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py:247
 #: buying/report/subcontract_order_summary/subcontract_order_summary.py:143
@@ -44668,7 +44673,7 @@ msgstr "Reçu Le"
 msgid "Received Qty"
 msgstr "Qté reçue"
 
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:262
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:265
 msgid "Received Qty Amount"
 msgstr "Qté reçue"
 
@@ -44723,7 +44728,7 @@ msgstr "Commandes récentes"
 msgid "Recent Transactions"
 msgstr "Transactions récentes"
 
-#. Workspace header for Stock Movements Workspace
+#. Header text in the Stock Movements Workspace
 #: stock/workspace/stock_movements/stock_movements.json
 msgid "Receptions "
 msgstr "Réceptions"
@@ -44899,7 +44904,7 @@ msgstr "Les remises récursives avec conditions mixtes ne sont pas supportées p
 #. Option for the 'Color' (Select) field in DocType 'Supplier Scorecard
 #: buying/doctype/supplier_scorecard_scoring_standing/supplier_scorecard_scoring_standing.json
 #: buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.json
-#: setup/setup_wizard/operations/install_fixtures.py:245
+#: setup/setup_wizard/operations/install_fixtures.py:273
 msgid "Red"
 msgstr "Rouge"
 
@@ -45875,7 +45880,7 @@ msgstr "Génération du rapport en cours.<br> Vous recevrez un email avec un lie
 #. Label of the reports_tab (Tab Break) field in DocType 'Accounts Settings'
 #. Label of a Card Break in the Cash Flow Workspace
 #. Label of a Card Break in the Taxes Workspace
-#. Workspace header for Taxes Workspace
+#. Header text in the Taxes Workspace
 #. Label of a Card Break in the Assets Workspace
 #. Label of a Card Break in the Support Workspace
 #. Label of a Card Break in the Venue Workspace
@@ -45887,18 +45892,18 @@ msgstr "Génération du rapport en cours.<br> Vous recevrez un email avec un lie
 msgid "Reports"
 msgstr "Rapports"
 
-#. Workspace header for Assets Workspace
-#. Workspace header for Integrations Workspace
-#. Workspace header for Utilities Workspace
+#. Header text in the Assets Workspace
+#. Header text in the Integrations Workspace
+#. Header text in the Utilities Workspace
 #: assets/workspace/assets/assets.json
 #: erpnext_integrations/workspace/dokos_integrations/dokos_integrations.json
 #: utilities/workspace/utilities/utilities.json
 msgid "Reports & Masters"
 msgstr "Données de base & Rapports"
 
-#. Workspace header for Manufacturing Workspace
-#. Workspace header for Retail Workspace
-#. Workspace header for Home Workspace
+#. Header text in the Manufacturing Workspace
+#. Header text in the Retail Workspace
+#. Header text in the Home Workspace
 #: manufacturing/workspace/manufacturing/manufacturing.json
 #: selling/workspace/retail/retail.json setup/workspace/home/home.json
 msgid "Reports &amp; Masters"
@@ -46169,7 +46174,7 @@ msgid "Requestor"
 msgstr "Demandeur"
 
 #. Label of a shortcut in the Purchasing Flow Workspace
-#. Workspace header for Purchasing Flow Workspace
+#. Header text in the Purchasing Flow Workspace
 #: buying/workspace/purchasing_flow/purchasing_flow.json
 msgid "Requests for Quotations"
 msgstr "Appels d'offres"
@@ -46186,7 +46191,7 @@ msgstr "Appels d'offres"
 #. Label of the schedule_date (Date) field in DocType 'Subcontracting Receipt
 #: buying/doctype/purchase_order/purchase_order.json
 #: buying/doctype/purchase_order_item/purchase_order_item.json
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:164
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:167
 #: buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py:193
 #: manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
 #: stock/doctype/material_request/material_request.json
@@ -46264,7 +46269,7 @@ msgstr "Obligations"
 msgid "Requires Fulfilment"
 msgstr "Nécessite des conditions"
 
-#: setup/setup_wizard/operations/install_fixtures.py:226
+#: setup/setup_wizard/operations/install_fixtures.py:254
 msgid "Research"
 msgstr "Recherche"
 
@@ -46586,8 +46591,8 @@ msgstr "Réponse et résolution"
 msgid "Responsible"
 msgstr "Responsable"
 
-#: setup/setup_wizard/operations/defaults_setup.py:109
-#: setup/setup_wizard/operations/install_fixtures.py:105
+#: setup/setup_wizard/operations/defaults_setup.py:108
+#: setup/setup_wizard/operations/install_fixtures.py:133
 msgid "Rest Of The World"
 msgstr "Reste du Monde"
 
@@ -47548,7 +47553,7 @@ msgstr "Ligne #{0}: Une qté refusée ne peut pas être saisie pour l'article de
 msgid "Row #{0}: Rejected Warehouse is mandatory for the rejected Item {1}"
 msgstr "Ligne #{0}: L'entrepôt de rejet est obligatoir pour l'article refusé {1}"
 
-#: controllers/buying_controller.py:903
+#: controllers/buying_controller.py:906
 msgid "Row #{0}: Reqd by Date cannot be before Transaction Date"
 msgstr "La ligne # {0}: la date de livraison prévue ne peut pas être antérieure à la date de la transaction"
 
@@ -47784,7 +47789,7 @@ msgstr "Ligne #{0}: Le compte {1} et le type de tiers {2} ont des types de compt
 msgid "Row {0}: Account {1} is a Group Account"
 msgstr "Ligne {0}: Le compte {1} est un groupe de comptes"
 
-#: projects/doctype/timesheet/timesheet.py:117
+#: projects/doctype/timesheet/timesheet.py:118
 msgid "Row {0}: Activity Type is mandatory."
 msgstr "Ligne {0} : Le Type d'Activité est obligatoire."
 
@@ -47856,7 +47861,7 @@ msgstr "Ligne {0}: La date d'échéance dans la table de termes de paiement ne p
 msgid "Row {0}: Either Delivery Note Item or Packed Item reference is mandatory."
 msgstr "Ligne {0}: l'article du bon de livraison ou la référence de l'article emballé est obligatoire."
 
-#: controllers/buying_controller.py:795
+#: controllers/buying_controller.py:801
 msgid "Row {0}: Enter location for the asset item {1}"
 msgstr "Ligne {0}: entrez la localisation de l'actif {1}"
 
@@ -47885,12 +47890,12 @@ msgstr "Ligne {0} : Le compte comptable a été changé en {1} parce que la dép
 msgid "Row {0}: For Supplier {1}, Email Address is Required to send an email"
 msgstr "Ligne {0}: Pour le fournisseur {1}, l'adresse email est obligatoire pour envoyer un email"
 
-#: projects/doctype/timesheet/timesheet.py:114
+#: projects/doctype/timesheet/timesheet.py:115
 msgid "Row {0}: From Time and To Time is mandatory."
 msgstr "Ligne {0} : Heure de Début et Heure de Fin obligatoires."
 
-#: manufacturing/doctype/job_card/job_card.py:263
-#: projects/doctype/timesheet/timesheet.py:185
+#: manufacturing/doctype/job_card/job_card.py:259
+#: projects/doctype/timesheet/timesheet.py:186
 msgid "Row {0}: From Time and To Time of {1} is overlapping with {2}"
 msgstr "Ligne {0} : Heure de Début et Heure de Fin de {1} sont en conflit avec {2}"
 
@@ -47902,7 +47907,7 @@ msgstr "Ligne {0}: L'entrepôt de départ est obligatoire pour les transferts in
 msgid "Row {0}: From time must be less than to time"
 msgstr "Ligne {0}: L'heure de début doit être inférieure à l'heure de fin"
 
-#: projects/doctype/timesheet/timesheet.py:120
+#: projects/doctype/timesheet/timesheet.py:121
 msgid "Row {0}: Hours value must be greater than zero."
 msgstr "Ligne {0} : La valeur des heures doit être supérieure à zéro."
 
@@ -47982,7 +47987,7 @@ msgstr "Ligne {0}: Veuillez choisir un mode de paiement dans les termes de paiem
 msgid "Row {0}: Please set the correct code on Mode of Payment {1}"
 msgstr "Ligne {0}: Veuillez corriger le mode de paiement {1} avec un code valide."
 
-#: projects/doctype/timesheet/timesheet.py:173
+#: projects/doctype/timesheet/timesheet.py:174
 msgid "Row {0}: Project must be same as the one set in the Timesheet: {1}."
 msgstr "Ligne {0} : Le projet doit être le même que celui défini dans la feuille de temps : {1}."
 
@@ -48071,7 +48076,7 @@ msgstr "Ligne {0} : Le compte de {3} {1} n'appartient pas à l'entreprise {2}."
 msgid "Row {1}: Quantity ({0}) cannot be a fraction. To allow this, disable '{2}' in UOM {3}."
 msgstr "Ligne #{1}: La quantité ({0}) ne peut pas être une fraction. Pour l'autoriser, désactivez '{2}' dans l'unité de mesure {3}"
 
-#: controllers/buying_controller.py:779
+#: controllers/buying_controller.py:784
 msgid "Row {}: Asset Naming Series is mandatory for the auto creation for item {}"
 msgstr "Ligne {}: Un masque de numérotation est obligatoire pour les actifs afin de pour les créer automatiquement pour l'article {}"
 
@@ -48311,7 +48316,7 @@ msgstr "Mode de Rémunération"
 #: setup/doctype/company/company_dashboard.py:9
 #: setup/doctype/sales_person/sales_person_dashboard.py:12
 #: setup/setup_wizard/operations/company_setup.py:82
-#: setup/setup_wizard/operations/install_fixtures.py:262
+#: setup/setup_wizard/operations/install_fixtures.py:290
 #: stock/doctype/item/item.json
 msgid "Sales"
 msgstr "Ventes"
@@ -48456,7 +48461,7 @@ msgstr "La facture de vente {0} doit être supprimée avant d'annuler cette comm
 msgid "Sales Invoices"
 msgstr "Factures de vente"
 
-#. Workspace header for Selling Workspace
+#. Header text in the Selling Workspace
 #: selling/workspace/selling/selling.json
 msgid "Sales Invoices Indicators"
 msgstr "Indicateurs liés aux factures"
@@ -48704,7 +48709,7 @@ msgstr "Commande client {0} est {1}"
 msgid "Sales Orders"
 msgstr "Commandes clients"
 
-#. Workspace header for Selling Workspace
+#. Header text in the Selling Workspace
 #: selling/workspace/selling/selling.json
 msgid "Sales Orders Indicators"
 msgstr "Indicateurs liés aux commandes"
@@ -49025,7 +49030,7 @@ msgstr "Modèle de taxes et frais de vente"
 #: selling/doctype/sales_order/sales_order.json
 #: selling/doctype/sales_team/sales_team.json
 #: selling/workspace/selling_reports/selling_reports.json
-#: setup/setup_wizard/operations/install_fixtures.py:194
+#: setup/setup_wizard/operations/install_fixtures.py:222
 #: stock/doctype/delivery_note/delivery_note.json
 msgid "Sales Team"
 msgstr "Équipe des Ventes"
@@ -50074,13 +50079,13 @@ msgid "Selling Dashboard"
 msgstr "Tableau de bord de vente"
 
 #. Name of a Workspace
-#. Workspace header for Selling Data Workspace
+#. Header text in the Selling Data Workspace
 #: selling/workspace/selling_data/selling_data.json
 msgid "Selling Data"
 msgstr "Données de vente"
 
 #. Name of a Workspace
-#. Workspace header for Selling Flow Workspace
+#. Header text in the Selling Flow Workspace
 #: selling/workspace/selling_flow/selling_flow.json
 msgid "Selling Flow"
 msgstr "Flux de vente"
@@ -50102,7 +50107,7 @@ msgid "Selling Rate"
 msgstr "Prix de vente"
 
 #. Name of a Workspace
-#. Workspace header for Selling Reports Workspace
+#. Header text in the Selling Reports Workspace
 #: selling/workspace/selling_reports/selling_reports.json
 msgid "Selling Reports"
 msgstr "Rapports de vente"
@@ -50971,7 +50976,7 @@ msgstr "La date d'arrêt du service ne peut pas être antérieure à la date de 
 #. Label of the service_items (Table) field in DocType 'Asset Capitalization'
 #: assets/doctype/asset_capitalization/asset_capitalization.json
 #: setup/setup_wizard/operations/install_fixtures.py:52
-#: setup/setup_wizard/operations/install_fixtures.py:151
+#: setup/setup_wizard/operations/install_fixtures.py:179
 msgid "Services"
 msgstr "Services"
 
@@ -51354,7 +51359,7 @@ msgid "Settled"
 msgstr "Réglé"
 
 #. Option for the 'Status' (Select) field in DocType 'Workstation'
-#. Workspace header for Subscriptions Workspace
+#. Header text in the Subscriptions Workspace
 #: manufacturing/doctype/workstation/workstation.json
 #: selling/workspace/subscriptions/subscriptions.json
 msgid "Setup"
@@ -51742,7 +51747,7 @@ msgstr "Courte biographie pour le site web et d'autres publications."
 msgid "Shortage Qty"
 msgstr "Qté de Pénurie"
 
-#. Workspace header for Cash Flow Workspace
+#. Header text in the Cash Flow Workspace
 #: accounts/workspace/cash_flow/cash_flow.json
 msgid "Shortcuts"
 msgstr "Raccourcis"
@@ -52091,7 +52096,7 @@ msgstr "Seuil de transaction unique"
 msgid "Single Variant"
 msgstr "Variante unique"
 
-#: setup/setup_wizard/operations/install_fixtures.py:232
+#: setup/setup_wizard/operations/install_fixtures.py:260
 msgid "Size"
 msgstr "Taille"
 
@@ -52183,7 +52188,7 @@ msgstr "Limace"
 msgid "Slug/Cubic Foot"
 msgstr "Limace/pied cube"
 
-#: setup/setup_wizard/operations/install_fixtures.py:235
+#: setup/setup_wizard/operations/install_fixtures.py:263
 msgid "Small"
 msgstr "Petit"
 
@@ -52520,8 +52525,8 @@ msgstr "Age maximum du taux (jours)"
 msgid "Stale Days should start from 1."
 msgstr "Les jours perdus doivent commencer à partir de 1."
 
-#: setup/setup_wizard/operations/defaults_setup.py:71
-#: setup/setup_wizard/operations/install_fixtures.py:476
+#: setup/setup_wizard/operations/defaults_setup.py:70
+#: setup/setup_wizard/operations/install_fixtures.py:497
 msgid "Standard Buying"
 msgstr "Achat Standard"
 
@@ -52533,9 +52538,9 @@ msgstr "Description standard"
 msgid "Standard Rated Expenses"
 msgstr "Charges au taux standard"
 
-#: setup/setup_wizard/operations/defaults_setup.py:71
-#: setup/setup_wizard/operations/install_fixtures.py:484
-#: stock/doctype/item/item.py:262
+#: setup/setup_wizard/operations/defaults_setup.py:70
+#: setup/setup_wizard/operations/install_fixtures.py:505
+#: stock/doctype/item/item.py:260
 msgid "Standard Selling"
 msgstr "Vente Standard"
 
@@ -52903,8 +52908,8 @@ msgstr "Relevé de Compte"
 #: buying/doctype/supplier_quotation/supplier_quotation.json
 #: buying/doctype/supplier_scorecard/supplier_scorecard.json
 #: buying/report/procurement_tracker/procurement_tracker.py:74
-#: buying/report/purchase_order_analysis/purchase_order_analysis.js:53
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:172
+#: buying/report/purchase_order_analysis/purchase_order_analysis.js:52
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:175
 #: buying/report/subcontract_order_summary/subcontract_order_summary.py:134
 #: crm/doctype/appointment/appointment.json crm/doctype/contract/contract.json
 #: crm/doctype/email_campaign/email_campaign.json crm/doctype/lead/lead.json
@@ -53146,12 +53151,12 @@ msgid "Stock Consumption Details"
 msgstr "Détails de la consommation de stock"
 
 #. Name of a Workspace
-#. Workspace header for Stock Data Workspace
+#. Header text in the Stock Data Workspace
 #: stock/workspace/stock_data/stock_data.json
 msgid "Stock Data"
 msgstr "Données de stock"
 
-#. Workspace header for Stock Movements Workspace
+#. Header text in the Stock Movements Workspace
 #: stock/workspace/stock_movements/stock_movements.json
 msgid "Stock Demand "
 msgstr "Demande de stock"
@@ -53339,7 +53344,7 @@ msgid "Stock Movement"
 msgstr "Mouvement de stock"
 
 #. Name of a Workspace
-#. Workspace header for Stock Movements Workspace
+#. Header text in the Stock Movements Workspace
 #: stock/workspace/stock_movements/stock_movements.json
 msgid "Stock Movements"
 msgstr "Mouvements de stock"
@@ -53411,7 +53416,7 @@ msgid "Stock Reconciliations"
 msgstr "Réconciliations de stock"
 
 #. Name of a Workspace
-#. Workspace header for Stock Reports Workspace
+#. Header text in the Stock Reports Workspace
 #: stock/workspace/stock_reports/stock_reports.json
 msgid "Stock Reports"
 msgstr "Rapports de stock"
@@ -53657,7 +53662,7 @@ msgstr "Validation des stocks"
 
 #. Label of the stock_value (Float) field in DocType 'Bin'
 #. Label of the value (Currency) field in DocType 'Quick Stock Balance'
-#. Workspace header for Stock Workspace
+#. Header text in the Stock Workspace
 #: stock/dashboard_chart_source/warehouse_wise_stock_value/warehouse_wise_stock_value.py:53
 #: stock/doctype/bin/bin.json
 #: stock/doctype/quick_stock_balance/quick_stock_balance.json
@@ -53788,8 +53793,8 @@ msgstr "Un ordre de travail arrêté ne peut être annulé, Re-démarrez le pour
 
 #: setup/doctype/company/company.py:259
 #: setup/setup_wizard/operations/defaults_setup.py:34
-#: setup/setup_wizard/operations/install_fixtures.py:526
-#: stock/doctype/item/item.py:299
+#: setup/setup_wizard/operations/install_fixtures.py:546
+#: stock/doctype/item/item.py:297
 msgid "Stores"
 msgstr "Magasins"
 
@@ -54264,7 +54269,7 @@ msgstr "Abonnement {0}"
 
 #. Name of a Workspace
 #. Label of a shortcut in the Subscriptions Workspace
-#. Workspace header for Subscriptions Workspace
+#. Header text in the Subscriptions Workspace
 #. Label of the subscription_tab (Tab Break) field in DocType 'Item'
 #: accounts/doctype/subscription/subscription.py:482
 #: accounts/report/cash_flow_budget/cash_flow_budget.py:230
@@ -54490,8 +54495,8 @@ msgstr "Qté Fournie"
 #: buying/doctype/supplier_scorecard/supplier_scorecard.json
 #: buying/doctype/supplier_scorecard_period/supplier_scorecard_period.json
 #: buying/report/procurement_tracker/procurement_tracker.py:89
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:174
-#: buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.js:16
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:177
+#: buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.js:15
 #: buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py:30
 #: buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.js:16
 #: buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py:30
@@ -54949,7 +54954,7 @@ msgstr "Fournir les Matières Premières pour l'Achat"
 #. Name of a Workspace
 #: selling/doctype/customer/customer_dashboard.py:27
 #: setup/doctype/company/company_dashboard.py:24
-#: setup/setup_wizard/operations/install_fixtures.py:263
+#: setup/setup_wizard/operations/install_fixtures.py:291
 #: support/workspace/support/support.json
 msgid "Support"
 msgstr "Support"
@@ -55785,7 +55790,7 @@ msgstr "La Catégorie de Taxe a été changée à \"Total\" car tous les article
 msgid "Tax Details"
 msgstr "Détails des taxes"
 
-#. Workspace header for Taxes Workspace
+#. Header text in the Taxes Workspace
 #. Label of the tax_determination_section (Section Break) field in DocType
 #. 'Item Tax'
 #: accounts/workspace/taxes/taxes.json stock/doctype/item_tax/item_tax.json
@@ -55876,7 +55881,7 @@ msgstr "Paramètres des taxes"
 msgid "Tax Template is mandatory."
 msgstr "Un modèle de taxes est obligatoire."
 
-#. Workspace header for Taxes Workspace
+#. Header text in the Taxes Workspace
 #: accounts/workspace/taxes/taxes.json
 msgid "Tax Templates"
 msgstr "Modèles de taxe"
@@ -57630,7 +57635,7 @@ msgstr "La Feuille de Temps {0} est déjà terminée ou annulée"
 #. Label of the timesheet_sb (Section Break) field in DocType 'Projects
 #. Settings'
 #: projects/doctype/projects_settings/projects_settings.json
-#: projects/doctype/timesheet/timesheet.py:526 templates/pages/projects.html:60
+#: projects/doctype/timesheet/timesheet.py:527 templates/pages/projects.html:60
 msgid "Timesheets"
 msgstr "Feuilles de Temps"
 
@@ -58122,7 +58127,7 @@ msgstr "Pour annuler une {} vous devez annuler l'écriture de clôture de point 
 msgid "To create a Payment Request reference document is required"
 msgstr "Pour créer une Demande de Paiement, un document de référence est requis"
 
-#: projects/doctype/timesheet/timesheet.py:145
+#: projects/doctype/timesheet/timesheet.py:146
 msgid "To date cannot be before from date"
 msgstr "La date de fin ne peut être antérieure à la date de début"
 
@@ -60696,8 +60701,8 @@ msgstr "Téléverser un relevé en csv/xlsx"
 msgid "Upload an ofx statement"
 msgstr "Téléverser un relevé en ofx"
 
-#: setup/setup_wizard/operations/install_fixtures.py:276
-#: setup/setup_wizard/operations/install_fixtures.py:422
+#: setup/setup_wizard/operations/install_fixtures.py:304
+#: setup/setup_wizard/operations/install_fixtures.py:443
 msgid "Upper Income"
 msgstr "Revenu Élevé"
 
@@ -61400,7 +61405,7 @@ msgid "Value Or Qty"
 msgstr "Valeur ou Qté"
 
 #: setup/setup_wizard/data/sales_stage.txt:4
-#: setup/setup_wizard/operations/install_fixtures.py:434
+#: setup/setup_wizard/operations/install_fixtures.py:455
 msgid "Value Proposition"
 msgstr "Proposition de valeur"
 
@@ -62105,7 +62110,7 @@ msgstr "Spontané"
 #: assets/doctype/asset_repair_consumed_item/asset_repair_consumed_item.json
 #: buying/doctype/request_for_quotation_item/request_for_quotation_item.json
 #: buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:270
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:273
 #: manufacturing/doctype/bom_creator/bom_creator.json
 #: manufacturing/doctype/bom_creator_item/bom_creator_item.json
 #: manufacturing/doctype/bom_operation/bom_operation.json
@@ -62417,7 +62422,7 @@ msgstr "Avertir lors d'une nouvelle Demande de Devis"
 msgid "Warning"
 msgstr "Attention"
 
-#: projects/doctype/timesheet/timesheet.py:76
+#: projects/doctype/timesheet/timesheet.py:77
 msgid "Warning - Row {0}: Billing Hours are more than Actual Hours"
 msgstr "Attention - Ligne {0}: Les heures facturés sont supérieures aux heures réelles"
 
@@ -62793,7 +62798,7 @@ msgstr "Erreur lors de la création d'un compte pour la filiale {0}: le compte p
 msgid "While making Purchase Invoice from Purchase Order, use Exchange Rate on Invoice's transaction date rather than inheriting it from Purchase Order. Only applies for Purchase Invoice."
 msgstr "Lors de la création d'une facture d'achat depuis une commande fournisseur, utiliser le taux de change à la date de la facture plutôt que de récupérer celui de la commande. Applicable uniquement sur les factures d'achat."
 
-#: setup/setup_wizard/operations/install_fixtures.py:249
+#: setup/setup_wizard/operations/install_fixtures.py:277
 msgid "White"
 msgstr "Blanc"
 
@@ -62836,7 +62841,7 @@ msgstr "S'appliquera également pour des variantes sauf si remplacé"
 msgid "Will be selected by default in all transactions linked with this company."
 msgstr "Sera sélectionné par défaut dans toutes les transactions liées à cette société."
 
-#: setup/setup_wizard/operations/install_fixtures.py:214
+#: setup/setup_wizard/operations/install_fixtures.py:242
 msgid "Wire Transfer"
 msgstr "Virement"
 
@@ -63609,11 +63614,11 @@ msgstr "Votre FEC est prêt - {0}"
 msgid "Your Name (required)"
 msgstr "Votre nom *"
 
-#. Workspace header for Assets Workspace
-#. Workspace header for Manufacturing Workspace
-#. Workspace header for Retail Workspace
-#. Workspace header for Settings Workspace
-#. Workspace header for Home Workspace
+#. Header text in the Assets Workspace
+#. Header text in the Manufacturing Workspace
+#. Header text in the Retail Workspace
+#. Header text in the Settings Workspace
+#. Header text in the Home Workspace
 #: assets/workspace/assets/assets.json
 #: manufacturing/workspace/manufacturing/manufacturing.json
 #: selling/workspace/retail/retail.json
@@ -63640,7 +63645,7 @@ msgid "Your entries are linked to different journals. Please make sure it is cor
 msgstr "Vos lignes d'écritures sont associées à des journaux comptables différents. Veuillez vérifier que c'est correct."
 
 #: patches/v11_0/add_default_dispatch_notification_template.py:22
-#: setup/setup_wizard/operations/install_fixtures.py:308
+#: setup/setup_wizard/operations/install_fixtures.py:334
 msgid "Your order is out for delivery!"
 msgstr "Votre commande est livrée!"
 
@@ -63994,7 +63999,7 @@ msgstr "nom de la ligne de l'article du regroupement de produits dans la command
 msgid "production"
 msgstr "production"
 
-#: controllers/buying_controller.py:915
+#: controllers/buying_controller.py:918
 msgid "purchase"
 msgstr "achat"
 
@@ -64064,12 +64069,12 @@ msgstr "sandbox"
 msgid "slots available"
 msgstr "créneaux disponibles"
 
-#: buying/report/purchase_order_analysis/purchase_order_analysis.py:138
+#: buying/report/purchase_order_analysis/purchase_order_analysis.py:141
 #: selling/report/sales_order_analysis/sales_order_analysis.py:194
 msgid "status"
 msgstr "status"
 
-#: controllers/buying_controller.py:913
+#: controllers/buying_controller.py:916
 msgid "subcontracted"
 msgstr "sous-traitance"
 
@@ -64750,7 +64755,7 @@ msgstr "{range4}-Au dessus"
 msgid "{}"
 msgstr "{}"
 
-#: controllers/buying_controller.py:765
+#: controllers/buying_controller.py:766
 msgid "{} Assets created for {}"
 msgstr "{} actifs créés pour {}"
 
@@ -64843,25 +64848,25 @@ msgstr "🏃 Vos raccourcis"
 msgid "📊 Reports "
 msgstr "📊 Rapports"
 
-#. Workspace header for Accounting Workspace
-#. Workspace header for CRM Workspace
-#. Workspace header for Projects Workspace
-#. Workspace header for Support Workspace
-#. Workspace header for Venue Workspace
+#. Header text in the Accounting Workspace
+#. Header text in the CRM Workspace
+#. Header text in the Projects Workspace
+#. Header text in the Support Workspace
+#. Header text in the Venue Workspace
 #: accounts/workspace/accounting/accounting.json crm/workspace/crm/crm.json
 #: projects/workspace/projects/projects.json
 #: support/workspace/support/support.json venue/workspace/venue/venue.json
 msgid "🏃 Your Shortcuts"
 msgstr "🏃 Vos Raccourcis"
 
-#. Workspace header for Quality Workspace
+#. Header text in the Quality Workspace
 #: quality_management/workspace/quality/quality.json
 msgid "🏃Your Shortcuts"
 msgstr "🏃Vos raccourcis"
 
-#. Workspace header for Accounting Workspace
-#. Workspace header for CRM Workspace
-#. Workspace header for Projects Workspace
+#. Header text in the Accounting Workspace
+#. Header text in the CRM Workspace
+#. Header text in the Projects Workspace
 #: accounts/workspace/accounting/accounting.json crm/workspace/crm/crm.json
 #: projects/workspace/projects/projects.json
 msgid "📊 Reports "
@@ -64872,25 +64877,26 @@ msgstr "📊 Rapports"
 msgid "📖 General Ledger"
 msgstr "📖 Grand livre"
 
-#. Workspace header for Accounting Workspace
+#. Header text in the Accounting Workspace
 #: accounts/workspace/accounting/accounting.json
 msgid "🗃️ Accounting Data and Transactions"
 msgstr "🗃️ Données comptables et Transactions"
 
-#. Workspace header for CRM Workspace
+#. Header text in the CRM Workspace
 #: crm/workspace/crm/crm.json
 msgid "🗃️ CRM Data &amp; Transactions"
 msgstr "🗃️ Données CRM &amp; Transactions"
 
-#. Workspace header for Projects Workspace
+#. Header text in the Projects Workspace
 #: projects/workspace/projects/projects.json
 msgid "🗃️ Projects Data"
 msgstr "🗃️ Données des projets"
 
-#. Workspace header for Quality Workspace
-#. Workspace header for Support Workspace
-#. Workspace header for Venue Workspace
+#. Header text in the Quality Workspace
+#. Header text in the Support Workspace
+#. Header text in the Venue Workspace
 #: quality_management/workspace/quality/quality.json
 #: support/workspace/support/support.json venue/workspace/venue/venue.json
 msgid "🗃️ Reports &amp; Masters"
 msgstr "🗃️ Rapports &amp; Données de base"
+
