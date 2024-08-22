@@ -18683,7 +18683,7 @@ msgstr "Voulez-vous soumettre la demande de matériel"
 #: erpnext_integrations/doctype/tally_migration/tally_migration.js:132
 #: venue/doctype/item_booking_calendar_exception/item_booking_calendar_exception.json
 msgid "DocType"
-msgstr "doctype"
+msgstr "Type de document"
 
 #: templates/pages/search_help.py:22
 msgid "Docs Search"
@@ -33878,7 +33878,7 @@ msgstr "Nouvelle tâche"
 
 #: public/js/projects/pm/PMTaskAssignmentQuickEntryForm.js:27
 msgid "New {0}"
-msgstr "Note : {0}"
+msgstr "Nouveau·elle {0}"
 
 #: accounts/doctype/promotional_scheme/promotional_scheme.py:157
 msgid "New {0} pricing rules are created"
@@ -63802,7 +63802,7 @@ msgstr "doc_type"
 #: selling/report/sales_partner_commission_summary/sales_partner_commission_summary.py:25
 #: selling/report/sales_partner_transaction_summary/sales_partner_transaction_summary.py:25
 msgid "doctype"
-msgstr "doctype"
+msgstr "type de document"
 
 #. Description of the 'Coupon Name' (Data) field in DocType 'Coupon Code'
 #: accounts/doctype/coupon_code/coupon_code.json
