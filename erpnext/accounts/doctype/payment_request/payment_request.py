@@ -708,6 +708,33 @@ class PaymentRequest(Document):
 
 
 @frappe.whitelist(allow_guest=True)
+def get_or_make_payment_request(*args, **kwargs):
+	if kwargs.get("order_type") == "Shopping Cart":
+		if existing_payment_request := frappe.db.get_value(
+			"Payment Request",
+			{
+				"reference_doctype": kwargs.get("dt"),
+				"reference_name": kwargs.get("dn"),
+				"docstatus": ("!=", 2),
+			},
+		):
+			pr = frappe.get_doc("Payment Request", existing_payment_request)
+			ref_doc = frappe.get_doc(kwargs.get("dt"), kwargs.get("dn"))
+			grand_total = flt(kwargs.get("grand_total")) or get_amount(ref_doc)
+			frappe.db.set_value(
+				"Payment Request", existing_payment_request, "grand_total", grand_total, update_modified=False
+			)
+
+			pr.set_payment_url()
+			frappe.db.commit()
+			frappe.local.response["type"] = "redirect"
+			frappe.local.response["location"] = pr.payment_url
+			return
+
+	return make_payment_request(*args, **kwargs)
+
+
+@frappe.whitelist(allow_guest=True)
 def make_payment_request(*args, **kwargs):
 	"""Make payment request"""
 	args = frappe._dict(kwargs)
