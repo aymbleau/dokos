@@ -22900,11 +22900,6 @@ msgstr "De la date de paiement"
 msgid "From Posting Date"
 msgstr "Date de début de comptabilisation initiale"
 
-#. Label of the prospect_name (Link) field in DocType 'Customer'
-#: selling/doctype/customer/customer.json
-msgid "From Prospect"
-msgstr "Créé depuis le prospect"
-
 #. Label of the from_range (Float) field in DocType 'Item Attribute'
 #. Label of the from_range (Float) field in DocType 'Item Variant Attribute'
 #: stock/doctype/item_attribute/item_attribute.json
@@ -64188,7 +64183,7 @@ msgstr "{0} - Au dessus"
 
 #: stock/doctype/landed_cost_voucher/landed_cost_voucher.py:288
 msgid "{0} <b>{1}</b> has submitted Assets. Remove Item <b>{2}</b> from table to continue."
-msgstr "{2} <b>{0}</b> a des actifs validés. Supprimez l'article <b>{1}</b> du tableau pour continuer."
+msgstr "{0} <b>{1}</b> contient des actifs validés. Supprimez l'article <b>{2}</b> du tableau pour continuer."
 
 #: controllers/accounts_controller.py:2098
 msgid "{0} Account not found against Customer {1}."
