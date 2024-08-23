@@ -21628,7 +21628,7 @@ msgstr "Type de champ"
 
 #: accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js:49
 msgid "File Type"
-msgstr "Type de vue"
+msgstr "Type de fichier"
 
 #. Label of the file_to_rename (Attach) field in DocType 'Rename Tool'
 #: utilities/doctype/rename_tool/rename_tool.json
@@ -51917,7 +51917,7 @@ msgstr "Afficher le calendrier de paiement dans le format d'impression"
 
 #: accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.js:25
 msgid "Show Preview"
-msgstr "Afficher le prix"
+msgstr "Afficher la prévisualisation"
 
 #: accounts/report/accounts_payable/accounts_payable.js:142
 #: accounts/report/accounts_receivable/accounts_receivable.js:179
