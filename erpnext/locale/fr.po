@@ -380,7 +380,7 @@ msgstr "+ Ajouter une méthode de paiement"
 
 #: stock/doctype/stock_ledger_entry/stock_ledger_entry.py:144
 msgid ", with the inventory {0}: {1}"
-msgstr ", avec le stock {0}: {1}"
+msgstr ", avec le stock {0} : {1}"
 
 #: venue/doctype/item_booking/item_booking.py:1714
 msgid "- Event deleted from Google Calendar."
@@ -1811,7 +1811,7 @@ msgstr "Ecritures comptables pour {0}"
 
 #: accounts/party.py:563 controllers/accounts_controller.py:2152
 msgid "Accounting Entry for {0}: {1} can only be made in currency: {2}"
-msgstr "Écriture Comptable pour {0}: {1} ne peut être effectuée qu'en devise: {2}"
+msgstr "Écriture Comptable pour {0} : {1} ne peut être effectuée qu'en devise: {2}"
 
 #. Name of a DocType
 #. Label of the accounting_journal (Link) field in DocType 'Adjustment Entry'
@@ -27015,7 +27015,7 @@ msgstr "Caractéristiques de la facturation"
 
 #: accounts/doctype/subscription/subscription.py:202
 msgid "Invoicing error for subscription {0}: {1}"
-msgstr "Erreur de facturation pour l'abonnement {0}: {1}"
+msgstr "Erreur de facturation pour l'abonnement {0} : {1}"
 
 #. Option for the 'Payment Request Type' (Select) field in DocType 'Payment
 #. Request'
@@ -28656,7 +28656,7 @@ msgstr "Réorganiser les articles"
 
 #: stock/doctype/landed_cost_voucher/landed_cost_voucher.py:130
 msgid "Item Row {0}: {1} {2} does not exist in above '{1}' table"
-msgstr "Ligne d'objet {0}: {1} {2} n'existe pas dans la table '{1}' ci-dessus"
+msgstr "Ligne d'objet {0} : {1} {2} n'existe pas dans la table '{1}' ci-dessus"
 
 #. Label of the item_serial_no (Link) field in DocType 'Quality Inspection'
 #: stock/doctype/quality_inspection/quality_inspection.json
@@ -29023,7 +29023,7 @@ msgstr "L'article {0} : Qté commandée {1} ne peut pas être inférieure à la 
 
 #: manufacturing/doctype/production_plan/production_plan.js:460
 msgid "Item {0}: {1} qty produced. "
-msgstr "Article {0}: {1} qté produite"
+msgstr "Article {0} : {1} qté produite"
 
 #: stock/doctype/stock_reconciliation/stock_reconciliation.py:1258
 msgid "Item {} does not exist."
@@ -39097,7 +39097,7 @@ msgstr "Veuillez configurer au moins un article actif pour votre abonnement."
 
 #: selling/doctype/customer/customer.py:598
 msgid "Please contact any of the following users to extend the credit limits for {0}: {1}"
-msgstr "Veuillez contacter un des utilisateurs suivants pour étendre la limite de crédit pour {0}: {1}"
+msgstr "Veuillez contacter un des utilisateurs suivants pour étendre la limite de crédit pour {0} : {1}"
 
 #: stock/doctype/stock_ledger_entry/stock_ledger_entry.py:340
 msgid "Please contact any of the following users to {} this transaction."
@@ -47525,7 +47525,7 @@ msgstr "Ligne #{0} : Changement de Fournisseur non autorisé car une commande fo
 
 #: stock/doctype/stock_reservation_entry/stock_reservation_entry.py:980
 msgid "Row #{0}: Only {1} available to reserve for the Item {2}"
-msgstr "Ligne #{0}: {1} quantités disponibles à réserver pour l'article {2}"
+msgstr "Ligne #{0} : {1} quantités disponibles à réserver pour l'article {2}"
 
 #: stock/doctype/stock_entry/stock_entry.py:672
 msgid "Row #{0}: Operation {1} is not completed for {2} qty of finished goods in Work Order {3}. Please update operation status via Job Card {4}."
@@ -47579,7 +47579,7 @@ msgstr "Ligne #{0}: La quantité à réserver pour l'article {1} doit être sup�
 
 #: utilities/transaction_base.py:138 utilities/transaction_base.py:144
 msgid "Row #{0}: Rate must be same as {1}: {2} ({3} / {4})"
-msgstr "Ligne #{0}: le prix unitaire doit être identique à {1}: {2} ({3} / {4})"
+msgstr "Ligne #{0}: le prix unitaire doit être identique à {1} : {2} ({3} / {4})"
 
 #: controllers/buying_controller.py:486
 msgid "Row #{0}: Received Qty must be equal to Accepted + Rejected Qty for Item {1}"
@@ -47727,15 +47727,15 @@ msgstr "Ligne #{0} : {1} ne peut pas être négatif pour l'article {2}"
 
 #: stock/doctype/quality_inspection/quality_inspection.py:183
 msgid "Row #{0}: {1} is not a valid reading field. Please refer to the field description."
-msgstr "Ligne #{0}: {1} n'est pas un champ de lecture valide. Veuillez vous référer à la description du champ."
+msgstr "Ligne #{0} : {1} n'est pas un champ de lecture valide. Veuillez vous référer à la description du champ."
 
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:94
 msgid "Row #{0}: {1} is required to create the Opening {2} Invoices"
-msgstr "Ligne #{0}: {1} est requis pour créer les factures {2} d'à-nouveau"
+msgstr "Ligne #{0} : {1} est requis pour créer les factures {2} d'à-nouveau"
 
 #: assets/doctype/asset_category/asset_category.py:90
 msgid "Row #{0}: {1} of {2} should be {3}. Please update the {1} or select a different account."
-msgstr "Ligne #{}: {} sur {} devrait être {}. Veuillez modifier le compte ou sélectionner un compte différent."
+msgstr "Ligne #{} : {} sur {} devrait être {}. Veuillez modifier le compte ou sélectionner un compte différent."
 
 #: accounts/doctype/sales_invoice_item/sales_invoice_item.py:164
 msgid "Row #{0}: {1} serial numbers are required for Item {2}. You have provided {3} serial numbers."
@@ -47799,11 +47799,11 @@ msgstr "Ligne #{} : l'article {} a déjà été prélevé."
 
 #: accounts/doctype/pos_closing_entry/pos_closing_entry.py:75
 msgid "Row #{}: {}"
-msgstr "Ligne #{}: {}"
+msgstr "Ligne #{} : {}"
 
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:89
 msgid "Row #{}: {} {} does not exist."
-msgstr "Ligne #{}: {} {} n'existe pas."
+msgstr "Ligne #{} : {} {} n'existe pas."
 
 #: stock/doctype/item/item.py:1436
 msgid "Row #{}: {} {} doesn't belong to Company {}. Please select valid {}."
@@ -48101,11 +48101,11 @@ msgstr "Ligne {0}: compte {1} déjà utilisé pour la dimension comptable {2}"
 
 #: assets/doctype/asset_category/asset_category.py:42
 msgid "Row {0}: {1} must be greater than 0"
-msgstr "Ligne {0}: {1} doit être supérieure à 0"
+msgstr "Ligne {0} : {1} doit être supérieure à 0"
 
 #: controllers/accounts_controller.py:544
 msgid "Row {0}: {1} {2} cannot be same as {3} (Party Account) {4}"
-msgstr "Ligne {0}: {1} {2} ne peut pas ête identique à {3} (Compte tiers)"
+msgstr "Ligne {0} : {1} {2} ne peut pas ête identique à {3} (Compte tiers)"
 
 #: accounts/doctype/journal_entry/journal_entry.py:789
 msgid "Row {0}: {1} {2} does not match with {3}"
@@ -53198,7 +53198,7 @@ msgstr "Ecritures de stock"
 
 #: stock/doctype/stock_entry/stock_entry.py:714
 msgid "Stock Entries already created for Work Order {0}: {1}"
-msgstr "Ecriture de stock déjà créée pour l'ordre de travail {0}: {1}"
+msgstr "Ecriture de stock déjà créée pour l'ordre de travail {0} : {1}"
 
 #. Label of the stock_entry (Link) field in DocType 'Journal Entry'
 #. Option for the 'Reference Type' (Select) field in DocType 'Quality
@@ -56628,7 +56628,7 @@ msgstr "La quantité de perte de process a été réinitialisée sur la base de 
 
 #: stock/doctype/pick_list/pick_list.py:137
 msgid "The Serial No at Row #{0}: {1} is not available in warehouse {2}."
-msgstr "Le n° de série à la ligne #{0}: {1} n'est pas disponible dans l'entrepôt {2}."
+msgstr "Le n° de série à la ligne #{0} : {1} n'est pas disponible dans l'entrepôt {2}."
 
 #: stock/doctype/stock_entry/stock_entry.py:1384
 msgid "The Serial and Batch Bundle {0} is not valid for this transaction. The 'Type of Transaction' should be 'Outward' instead of 'Inward' in Serial and Batch Bundle {0}"
@@ -57053,7 +57053,7 @@ msgstr "Il existe déjà une nomenclature de sous-traitance active {0} pour le p
 
 #: stock/doctype/batch/batch.py:377
 msgid "There is no batch found against the {0}: {1}"
-msgstr "Aucun lot n'a été trouvé pour {0}: {1}"
+msgstr "Aucun lot n'a été trouvé pour {0} : {1}"
 
 #: accounts/doctype/payment_request/payment_request.py:864
 msgid "There is no outstanding amount for this reference"
@@ -64210,7 +64210,7 @@ msgstr "Le numéro de {0} {1} est déjà utilisé par {2} {3}"
 
 #: manufacturing/doctype/work_order/work_order.js:405
 msgid "{0} Operations: {1}"
-msgstr "Opérations {0}: {1}"
+msgstr "Opérations {0} : {1}"
 
 #: stock/doctype/material_request/material_request.py:115
 msgid "{0} Request for {1}"
