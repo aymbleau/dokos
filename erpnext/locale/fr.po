@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-08-22 15:36+0009\n"
+"POT-Creation-Date: 2024-08-23 11:32+0009\n"
 "PO-Revision-Date: 2024-08-21 11:59+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language: fr\n"
@@ -23419,6 +23419,7 @@ msgid "Generated"
 msgstr "Généré"
 
 #: accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.js:30
+msgctxt "Repost Accounting Ledger"
 msgid "Generating Preview"
 msgstr "Génération de l'aperçu"
 
@@ -51916,6 +51917,7 @@ msgid "Show Payment Schedule in Print"
 msgstr "Afficher le calendrier de paiement dans le format d'impression"
 
 #: accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.js:25
+msgctxt "Repost Accounting Ledger"
 msgid "Show Preview"
 msgstr "Afficher la prévisualisation"
 

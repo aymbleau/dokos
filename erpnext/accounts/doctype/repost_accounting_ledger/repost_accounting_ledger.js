@@ -22,12 +22,12 @@ frappe.ui.form.on("Repost Accounting Ledger", {
 	},
 
 	refresh: function (frm) {
-		frm.add_custom_button(__("Show Preview"), () => {
+		frm.add_custom_button(__("Show Preview", null, "Repost Accounting Ledger"), () => {
 			frm.call({
 				method: "generate_preview",
 				doc: frm.doc,
 				freeze: true,
-				freeze_message: __("Generating Preview"),
+				freeze_message: __("Generating Preview", null, "Repost Accounting Ledger"),
 				callback: function (r) {
 					if (r && r.message) {
 						let content = r.message;
