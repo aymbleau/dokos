@@ -6952,7 +6952,7 @@ msgstr "Prix moyen d'une action"
 
 #: stock/report/stock_ageing/stock_ageing.py:240
 msgid "Average Stock Age: {0} days"
-msgstr ""
+msgstr "Âge moyen du stock : {0} jours"
 
 #: accounts/doctype/subscription/subscription.py:431
 msgid "Average invoicing"
