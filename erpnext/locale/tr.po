@@ -4169,10 +4169,6 @@ msgstr "Tarım Kullanıcısı"
 msgid "Airline"
 msgstr "Havayolu"
 
-#: setup/setup_wizard/data/industry_type.txt:5
-msgid "Airline"
-msgstr ""
-
 #. Label of the algorithm (Select) field in DocType 'Bisect Accounting
 #. Statements'
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
@@ -4546,10 +4542,6 @@ msgstr "Bir İşlemde Öğenin Birden Fazla Kez Eklenmesine İzin Ver"
 #: controllers/selling_controller.py:697
 msgid "Allow Item to Be Added Multiple Times in a Transaction"
 msgstr "Öğenin Bir İşlemde Birden Fazla Kez Eklenmesine İzin Verin"
-
-#: controllers/selling_controller.py:697
-msgid "Allow Item to Be Added Multiple Times in a Transaction"
-msgstr ""
 
 #. Label of the allow_multiple_items (Check) field in DocType 'Selling
 #. Settings'
@@ -5340,10 +5332,6 @@ msgstr "Yeniden Sipariş seviyesine göre Malzeme Talepleri oluşturulurken beli
 #: setup/setup_wizard/data/designation.txt:4
 msgid "Analyst"
 msgstr "Analist"
-
-#: setup/setup_wizard/data/designation.txt:4
-msgid "Analyst"
-msgstr ""
 
 #: accounts/doctype/budget/budget.py:235
 msgid "Annual"
@@ -8468,14 +8456,6 @@ msgstr ""
 msgid "Biotechnology"
 msgstr "Biyoteknoloji"
 
-#: setup/setup_wizard/data/industry_type.txt:9
-msgid "Biotechnology"
-msgstr ""
-
-#: setup/setup_wizard/data/industry_type.txt:9
-msgid "Biotechnology"
-msgstr ""
-
 #. Name of a DocType
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 msgid "Bisect Accounting Statements"
@@ -8987,22 +8967,6 @@ msgstr ""
 #: setup/setup_wizard/data/designation.txt:7
 msgid "Business Development Manager"
 msgstr "İş Geliştirme Müdürü"
-
-#: setup/setup_wizard/data/designation.txt:6
-msgid "Business Analyst"
-msgstr ""
-
-#: setup/setup_wizard/data/designation.txt:7
-msgid "Business Development Manager"
-msgstr ""
-
-#: setup/setup_wizard/data/designation.txt:6
-msgid "Business Analyst"
-msgstr ""
-
-#: setup/setup_wizard/data/designation.txt:7
-msgid "Business Development Manager"
-msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Call Log'
 #: telephony/doctype/call_log/call_log.json
@@ -11978,14 +11942,6 @@ msgstr "Danışman"
 msgid "Consulting"
 msgstr "Danışmanlık"
 
-#: setup/setup_wizard/data/industry_type.txt:14
-msgid "Consulting"
-msgstr ""
-
-#: setup/setup_wizard/data/industry_type.txt:14
-msgid "Consulting"
-msgstr ""
-
 #: setup/setup_wizard/operations/install_fixtures.py:64
 msgid "Consumable"
 msgstr "Sarf Malzemesi"
@@ -12579,10 +12535,6 @@ msgstr "Düzeltici/Önleyici"
 #: setup/setup_wizard/data/industry_type.txt:16
 msgid "Cosmetics"
 msgstr "Kozmetik"
-
-#: setup/setup_wizard/data/industry_type.txt:16
-msgid "Cosmetics"
-msgstr ""
 
 #. Label of the cost (Currency) field in DocType 'Subscription Plan'
 #: accounts/doctype/subscription_plan/subscription_plan.json
@@ -17057,10 +17009,6 @@ msgstr "Ünvanı"
 msgid "Designer"
 msgstr "Tasarımcı"
 
-#: setup/setup_wizard/data/designation.txt:14
-msgid "Designer"
-msgstr ""
-
 #. Name of a role
 #: crm/doctype/lead/lead.json projects/doctype/project/project.json
 #: quality_management/doctype/quality_action/quality_action.json
@@ -20527,14 +20475,6 @@ msgstr "Finans Defterleri"
 msgid "Finance Manager"
 msgstr "Finans Müdürü"
 
-#: setup/setup_wizard/data/designation.txt:17
-msgid "Finance Manager"
-msgstr ""
-
-#: setup/setup_wizard/data/designation.txt:17
-msgid "Finance Manager"
-msgstr ""
-
 #. Name of a report
 #: accounts/report/financial_ratios/financial_ratios.json
 msgid "Financial Ratios"
@@ -20548,14 +20488,6 @@ msgstr "Finansal Raporlar"
 #: setup/setup_wizard/data/industry_type.txt:24
 msgid "Financial Services"
 msgstr "Finansal Hizmetler"
-
-#: setup/setup_wizard/data/industry_type.txt:24
-msgid "Financial Services"
-msgstr ""
-
-#: setup/setup_wizard/data/industry_type.txt:24
-msgid "Financial Services"
-msgstr ""
 
 #. Title of an Onboarding Step
 #. Label of a Card Break in the Financial Reports Workspace
@@ -35956,14 +35888,6 @@ msgstr "Bekleyen İşlemler"
 msgid "Pension Funds"
 msgstr "Emeklilik Fonları"
 
-#: setup/setup_wizard/data/industry_type.txt:36
-msgid "Pension Funds"
-msgstr ""
-
-#: setup/setup_wizard/data/industry_type.txt:36
-msgid "Pension Funds"
-msgstr ""
-
 #. Option for the 'Evaluation Period' (Select) field in DocType 'Supplier
 #. Scorecard'
 #: buying/doctype/supplier_scorecard/supplier_scorecard.json
@@ -39004,10 +38928,6 @@ msgstr "Ürün Sorgulama"
 msgid "Product Manager"
 msgstr "Ürün Müdürü"
 
-#: setup/setup_wizard/data/designation.txt:25
-msgid "Product Manager"
-msgstr ""
-
 #. Label of the product_price_id (Data) field in DocType 'Subscription Plan'
 #: accounts/doctype/subscription_plan/subscription_plan.json
 msgid "Product Price ID"
@@ -39374,10 +39294,6 @@ msgstr "Proje ID"
 #: setup/setup_wizard/data/designation.txt:26
 msgid "Project Manager"
 msgstr "Proje Müdürü"
-
-#: setup/setup_wizard/data/designation.txt:26
-msgid "Project Manager"
-msgstr ""
 
 #. Label of the project_name (Data) field in DocType 'Sales Invoice Timesheet'
 #. Label of the project_name (Data) field in DocType 'Project'
@@ -43853,14 +43769,6 @@ msgstr "Perakende ve Toptan Satış"
 msgid "Retailer"
 msgstr "Perakendeci"
 
-#: setup/setup_wizard/data/industry_type.txt:41
-msgid "Retail & Wholesale"
-msgstr ""
-
-#: setup/setup_wizard/data/sales_partner_type.txt:5
-msgid "Retailer"
-msgstr ""
-
 #. Label of the retain_sample (Check) field in DocType 'Item'
 #. Label of the retain_sample (Check) field in DocType 'Purchase Receipt Item'
 #. Label of the retain_sample (Check) field in DocType 'Stock Entry Detail'
@@ -48288,10 +48196,6 @@ msgstr "Raf Ömrü"
 #: stock/doctype/batch/batch.py:191
 msgid "Shelf Life in Days"
 msgstr "Raf Ömrü"
-
-#: stock/doctype/batch/batch.py:191
-msgid "Shelf Life in Days"
-msgstr ""
 
 #. Label of the shift (Link) field in DocType 'Depreciation Schedule'
 #: assets/doctype/asset/asset.js:298
@@ -55713,10 +55617,6 @@ msgstr "Takip Kodu"
 #: setup/setup_wizard/data/industry_type.txt:50
 msgid "Transportation"
 msgstr "Taşımacılık"
-
-#: setup/setup_wizard/data/industry_type.txt:50
-msgid "Transportation"
-msgstr ""
 
 #. Label of the transporter (Link) field in DocType 'Driver'
 #. Label of the transporter (Link) field in DocType 'Delivery Note'

@@ -3528,14 +3528,6 @@ msgstr "تعدیل بر اساس نرخ فاکتور خرید"
 msgid "Administrative Assistant"
 msgstr "معاون اداری"
 
-#: setup/setup_wizard/data/designation.txt:2
-msgid "Administrative Assistant"
-msgstr ""
-
-#: setup/setup_wizard/data/designation.txt:2
-msgid "Administrative Assistant"
-msgstr ""
-
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:54
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:79
 msgid "Administrative Expenses"
@@ -5127,10 +5119,6 @@ msgstr "هنگام ایجاد درخواست‌های مواد بر اساس س�
 #: setup/setup_wizard/data/designation.txt:4
 msgid "Analyst"
 msgstr "تحلیلگر"
-
-#: setup/setup_wizard/data/designation.txt:4
-msgid "Analyst"
-msgstr ""
 
 #: accounts/doctype/budget/budget.py:235
 msgid "Annual"
@@ -8770,22 +8758,6 @@ msgstr "تحلیلگر کسب و کار"
 #: setup/setup_wizard/data/designation.txt:7
 msgid "Business Development Manager"
 msgstr "مدیر توسعه کسب و کار"
-
-#: setup/setup_wizard/data/designation.txt:6
-msgid "Business Analyst"
-msgstr ""
-
-#: setup/setup_wizard/data/designation.txt:7
-msgid "Business Development Manager"
-msgstr ""
-
-#: setup/setup_wizard/data/designation.txt:6
-msgid "Business Analyst"
-msgstr ""
-
-#: setup/setup_wizard/data/designation.txt:7
-msgid "Business Development Manager"
-msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Call Log'
 #: telephony/doctype/call_log/call_log.json
@@ -16786,14 +16758,6 @@ msgstr "نقش سازمانی"
 msgid "Designer"
 msgstr "طراح"
 
-#: setup/setup_wizard/data/designation.txt:14
-msgid "Designer"
-msgstr ""
-
-#: setup/setup_wizard/data/designation.txt:14
-msgid "Designer"
-msgstr ""
-
 #. Name of a role
 #: crm/doctype/lead/lead.json projects/doctype/project/project.json
 #: quality_management/doctype/quality_action/quality_action.json
@@ -20251,10 +20215,6 @@ msgstr "کتاب های مالی"
 #: setup/setup_wizard/data/designation.txt:17
 msgid "Finance Manager"
 msgstr "مدیر مالی"
-
-#: setup/setup_wizard/data/designation.txt:17
-msgid "Finance Manager"
-msgstr ""
 
 #. Name of a report
 #: accounts/report/financial_ratios/financial_ratios.json
@@ -48606,14 +48566,6 @@ msgstr "نرم‌افزار"
 #: setup/setup_wizard/data/designation.txt:30
 msgid "Software Developer"
 msgstr "توسعه دهنده نرم‌افزار"
-
-#: setup/setup_wizard/data/designation.txt:30
-msgid "Software Developer"
-msgstr ""
-
-#: setup/setup_wizard/data/designation.txt:30
-msgid "Software Developer"
-msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json assets/doctype/asset/asset_list.js:9

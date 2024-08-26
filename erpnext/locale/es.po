@@ -10508,10 +10508,6 @@ msgstr "Código"
 msgid "Cold Calling"
 msgstr "Llamada en frío"
 
-#: setup/setup_wizard/data/lead_source.txt:4
-msgid "Cold Calling"
-msgstr ""
-
 #: public/js/setup_wizard.js:190
 msgid "Collapse All"
 msgstr "Desplegar todo"
@@ -16762,10 +16758,6 @@ msgstr "Puesto"
 msgid "Designer"
 msgstr "Diseñador"
 
-#: setup/setup_wizard/data/designation.txt:14
-msgid "Designer"
-msgstr ""
-
 #. Name of a role
 #: crm/doctype/lead/lead.json projects/doctype/project/project.json
 #: quality_management/doctype/quality_action/quality_action.json
@@ -20224,10 +20216,6 @@ msgstr "Libros de Finanzas"
 msgid "Finance Manager"
 msgstr "Gerente de Finanzas"
 
-#: setup/setup_wizard/data/designation.txt:17
-msgid "Finance Manager"
-msgstr ""
-
 #. Name of a report
 #: accounts/report/financial_ratios/financial_ratios.json
 msgid "Financial Ratios"
@@ -22618,10 +22606,6 @@ msgstr "Encabezados (o grupos) contra los cuales se realizan los Asientos Contab
 msgid "Health Care"
 msgstr "Cuidados de salud"
 
-#: setup/setup_wizard/data/industry_type.txt:27
-msgid "Health Care"
-msgstr ""
-
 #. Label of the health_details (Small Text) field in DocType 'Employee'
 #: setup/doctype/employee/employee.json
 msgid "Health Details"
@@ -23563,10 +23547,6 @@ msgstr "Vista de Imagen"
 #: setup/setup_wizard/data/sales_partner_type.txt:6
 msgid "Implementation Partner"
 msgstr "Socio de Implementación"
-
-#: setup/setup_wizard/data/sales_partner_type.txt:6
-msgid "Implementation Partner"
-msgstr ""
 
 #: accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js:132
 msgid "Import"
@@ -43080,10 +43060,6 @@ msgstr "Vuelva a seleccionar, si el contacto elegido se edita después de guarda
 #: setup/setup_wizard/data/sales_partner_type.txt:7
 msgid "Reseller"
 msgstr "Revendedor"
-
-#: setup/setup_wizard/data/sales_partner_type.txt:7
-msgid "Reseller"
-msgstr ""
 
 #: accounts/doctype/payment_request/payment_request.js:39
 msgid "Resend Payment Email"
