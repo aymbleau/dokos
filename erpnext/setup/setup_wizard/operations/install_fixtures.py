@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 
 import frappe
-from frappe import _
 from frappe.desk.doctype.global_search_settings.global_search_settings import (
 	update_global_search_doctypes,
 )
@@ -16,6 +15,14 @@ from frappe.utils import cstr, getdate
 from erpnext.accounts.doctype.account.account import RootNotEditable
 from erpnext.regional.address_template.setup import set_up_address_templates
 from erpnext.setup.install import create_default_energy_point_rules, create_default_success_action
+
+
+def _(x, *args, **kwargs):
+	"""Redefine the translation function to return the string as is.
+
+	We want to create english records but still mark the strings as translatable.
+	The respective DocTypes have 'Translate Link Fields' enabled."""
+	return x
 
 
 def read_lines(filename: str) -> list[str]:
@@ -68,49 +75,49 @@ def install(country=None):
 		# Stock Entry Type
 		{
 			"doctype": "Stock Entry Type",
-			"name": "Material Issue",
+			"name": _("Material Issue"),
 			"purpose": "Material Issue",
 			"is_standard": 1,
 		},
 		{
 			"doctype": "Stock Entry Type",
-			"name": "Material Receipt",
+			"name": _("Material Receipt"),
 			"purpose": "Material Receipt",
 			"is_standard": 1,
 		},
 		{
 			"doctype": "Stock Entry Type",
-			"name": "Material Transfer",
+			"name": _("Material Transfer"),
 			"purpose": "Material Transfer",
 			"is_standard": 1,
 		},
 		{
 			"doctype": "Stock Entry Type",
-			"name": "Manufacture",
+			"name": _("Manufacture"),
 			"purpose": "Manufacture",
 			"is_standard": 1,
 		},
 		{
 			"doctype": "Stock Entry Type",
-			"name": "Repack",
+			"name": _("Repack"),
 			"purpose": "Repack",
 			"is_standard": 1,
 		},
 		{
 			"doctype": "Stock Entry Type",
-			"name": "Send to Subcontractor",
+			"name": _("Send to Subcontractor"),
 			"purpose": "Send to Subcontractor",
 			"is_standard": 1,
 		},
 		{
 			"doctype": "Stock Entry Type",
-			"name": "Material Transfer for Manufacture",
+			"name": _("Material Transfer for Manufacture"),
 			"purpose": "Material Transfer for Manufacture",
 			"is_standard": 1,
 		},
 		{
 			"doctype": "Stock Entry Type",
-			"name": "Material Consumption for Manufacture",
+			"name": _("Material Consumption for Manufacture"),
 			"purpose": "Material Consumption for Manufacture",
 			"is_standard": 1,
 		},
@@ -219,7 +226,7 @@ def install(country=None):
 		# Sales Person
 		{
 			"doctype": "Sales Person",
-			"sales_person_name": _("Sales Team"),
+			"sales_person_name": frappe._("Sales Team"),
 			"is_group": 1,
 			"parent_sales_person": "",
 		},
@@ -257,24 +264,24 @@ def install(country=None):
 		{"doctype": "Activity Type", "activity_type": _("Communication")},
 		{
 			"doctype": "Item Attribute",
-			"attribute_name": _("Size"),
+			"attribute_name": frappe._("Size"),
 			"item_attribute_values": [
-				{"attribute_value": _("Extra Small"), "abbr": "XS"},
-				{"attribute_value": _("Small"), "abbr": "S"},
-				{"attribute_value": _("Medium"), "abbr": "M"},
-				{"attribute_value": _("Large"), "abbr": "L"},
-				{"attribute_value": _("Extra Large"), "abbr": "XL"},
+				{"attribute_value": frappe._("Extra Small"), "abbr": "XS"},
+				{"attribute_value": frappe._("Small"), "abbr": "S"},
+				{"attribute_value": frappe._("Medium"), "abbr": "M"},
+				{"attribute_value": frappe._("Large"), "abbr": "L"},
+				{"attribute_value": frappe._("Extra Large"), "abbr": "XL"},
 			],
 		},
 		{
 			"doctype": "Item Attribute",
-			"attribute_name": _("Colour"),
+			"attribute_name": frappe._("Colour"),
 			"item_attribute_values": [
-				{"attribute_value": _("Red"), "abbr": "RED"},
-				{"attribute_value": _("Green"), "abbr": "GRE"},
-				{"attribute_value": _("Blue"), "abbr": "BLU"},
-				{"attribute_value": _("Black"), "abbr": "BLA"},
-				{"attribute_value": _("White"), "abbr": "WHI"},
+				{"attribute_value": frappe._("Red"), "abbr": "RED"},
+				{"attribute_value": frappe._("Green"), "abbr": "GRE"},
+				{"attribute_value": frappe._("Blue"), "abbr": "BLU"},
+				{"attribute_value": frappe._("Black"), "abbr": "BLA"},
+				{"attribute_value": frappe._("White"), "abbr": "WHI"},
 			],
 		},
 		# Issue Priority
@@ -287,17 +294,17 @@ def install(country=None):
 		{"doctype": "Party Type", "party_type": "Supplier", "account_type": "Payable"},
 		{"doctype": "Party Type", "party_type": "Employee", "account_type": "Payable"},
 		{"doctype": "Party Type", "party_type": "Shareholder", "account_type": "Payable"},
-		{"doctype": "Opportunity Type", "name": _("Sales")},
-		{"doctype": "Opportunity Type", "name": _("Support")},
-		{"doctype": "Opportunity Type", "name": _("Maintenance")},
-		{"doctype": "Project Type", "project_type": "Internal"},
-		{"doctype": "Project Type", "project_type": "External"},
-		{"doctype": "Project Type", "project_type": "Other"},
-		{"doctype": "Print Heading", "print_heading": _("Credit Note")},
-		{"doctype": "Print Heading", "print_heading": _("Debit Note")},
+		{"doctype": "Opportunity Type", "name": frappe._("Sales")},
+		{"doctype": "Opportunity Type", "name": frappe._("Support")},
+		{"doctype": "Opportunity Type", "name": frappe._("Maintenance")},
+		{"doctype": "Project Type", "project_type": _("Internal")},
+		{"doctype": "Project Type", "project_type": _("External")},
+		{"doctype": "Project Type", "project_type": _("Other")},
+		{"doctype": "Print Heading", "print_heading": frappe._("Credit Note")},
+		{"doctype": "Print Heading", "print_heading": frappe._("Debit Note")},
 		# Share Management
-		{"doctype": "Share Type", "title": _("Equity")},
-		{"doctype": "Share Type", "title": _("Preference")},
+		{"doctype": "Share Type", "title": frappe._("Equity")},
+		{"doctype": "Share Type", "title": frappe._("Preference")},
 		# Market Segments
 		{"doctype": "Market Segment", "market_segment": _("Lower Income")},
 		{"doctype": "Market Segment", "market_segment": _("Middle Income")},
@@ -307,9 +314,9 @@ def install(country=None):
 		# Bank Transaction Category
 		{
 			"doctype": "Bank Transaction Category",
-			"category": _("All Categories"),
+			"category": frappe._("All Categories"),
 			"is_group": 1,
-			"name": _("All Categories"),
+			"name": frappe._("All Categories"),
 			"parent_bank_transaction_category": "",
 		},
 	]
@@ -329,9 +336,9 @@ def install(country=None):
 	records += [
 		{
 			"doctype": "Email Template",
-			"name": _("Dispatch Notification"),
+			"name": frappe._("Dispatch Notification"),
 			"response": response,
-			"subject": _("Your order is out for delivery!"),
+			"subject": frappe._("Your order is out for delivery!"),
 			"owner": frappe.session.user,
 		}
 	]
@@ -395,8 +402,8 @@ def add_uom_data():
 		).read()
 	)
 	for d in uom_conversions:
-		if not frappe.db.exists("UOM Category", _(d.get("category"))):
-			frappe.get_doc({"doctype": "UOM Category", "category_name": _(d.get("category"))}).db_insert()
+		if not frappe.db.exists("UOM Category", d.get("category")):
+			frappe.get_doc({"doctype": "UOM Category", "category_name": d.get("category")}).db_insert()
 
 		if not frappe.db.exists(
 			"UOM Conversion Factor",
@@ -405,7 +412,7 @@ def add_uom_data():
 			frappe.get_doc(
 				{
 					"doctype": "UOM Conversion Factor",
-					"category": _(d.get("category")),
+					"category": d.get("category"),
 					"from_uom": d.get("from_uom"),
 					"to_uom": d.get("to_uom"),
 					"value": d.get("value"),
@@ -449,14 +456,14 @@ def add_market_segments():
 def add_sale_stages():
 	# Sale Stages
 	records = [
-		{"doctype": "Sales Stage", "stage_name": _("Prospecting")},
-		{"doctype": "Sales Stage", "stage_name": _("Qualification")},
-		{"doctype": "Sales Stage", "stage_name": _("Needs Analysis")},
-		{"doctype": "Sales Stage", "stage_name": _("Value Proposition")},
-		{"doctype": "Sales Stage", "stage_name": _("Identifying Decision Makers")},
-		{"doctype": "Sales Stage", "stage_name": _("Perception Analysis")},
-		{"doctype": "Sales Stage", "stage_name": _("Proposal/Price Quote")},
-		{"doctype": "Sales Stage", "stage_name": _("Negotiation/Review")},
+		{"doctype": "Sales Stage", "stage_name": frappe._("Prospecting")},
+		{"doctype": "Sales Stage", "stage_name": frappe._("Qualification")},
+		{"doctype": "Sales Stage", "stage_name": frappe._("Needs Analysis")},
+		{"doctype": "Sales Stage", "stage_name": frappe._("Value Proposition")},
+		{"doctype": "Sales Stage", "stage_name": frappe._("Identifying Decision Makers")},
+		{"doctype": "Sales Stage", "stage_name": frappe._("Perception Analysis")},
+		{"doctype": "Sales Stage", "stage_name": frappe._("Proposal/Price Quote")},
+		{"doctype": "Sales Stage", "stage_name": frappe._("Negotiation/Review")},
 	]
 
 	for sales_stage in records:
@@ -494,7 +501,7 @@ def install_defaults(args=None):  # nosemgrep
 		# Price Lists
 		{
 			"doctype": "Price List",
-			"price_list_name": _("Standard Buying"),
+			"price_list_name": frappe._("Standard Buying"),
 			"enabled": 1,
 			"buying": 1,
 			"selling": 0,
@@ -502,7 +509,7 @@ def install_defaults(args=None):  # nosemgrep
 		},
 		{
 			"doctype": "Price List",
-			"price_list_name": _("Standard Selling"),
+			"price_list_name": frappe._("Standard Selling"),
 			"enabled": 1,
 			"buying": 0,
 			"selling": 1,
@@ -543,7 +550,9 @@ def update_stock_settings():
 	stock_settings = frappe.get_doc("Stock Settings")
 	stock_settings.item_naming_by = "Item Code"
 	stock_settings.valuation_method = "FIFO"
-	stock_settings.default_warehouse = frappe.db.get_value("Warehouse", {"warehouse_name": _("Stores")})
+	stock_settings.default_warehouse = frappe.db.get_value(
+		"Warehouse", {"warehouse_name": frappe._("Stores")}
+	)
 	stock_settings.stock_uom = "Nos"
 	stock_settings.auto_indent = 1
 	stock_settings.auto_insert_price_list_rate_if_missing = 1
