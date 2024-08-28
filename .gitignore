@@ -15,10 +15,6 @@ __pycache__
 *~
 .idea/
 .vscode/
+.helix/
 node_modules/
-erpnext/public/node_modules
 .backportrc.json
-
-# Translations
-*.mo
-*.pot
