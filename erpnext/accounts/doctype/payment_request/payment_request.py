@@ -14,12 +14,9 @@ from payments.utils.utils import can_make_immediate_payment
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
 )
-from erpnext.accounts.doctype.payment_entry.payment_entry import (
-	get_company_defaults,
-	get_payment_entry,
-)
-from erpnext.accounts.party import get_party_account
-from erpnext.accounts.utils import get_account_currency
+from erpnext.accounts.doctype.payment_entry.payment_entry import get_company_defaults, get_payment_entry
+from erpnext.accounts.party import get_party_account, get_party_bank_account
+from erpnext.accounts.utils import get_account_currency, get_currency_precision
 from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
 
 
@@ -763,8 +760,7 @@ def get_amount(ref_doc, payment_account=None):
 		grand_total = ref_doc.outstanding_amount
 
 	if grand_total > 0:
-		return grand_total
-
+		return flt(grand_total, get_currency_precision())
 	else:
 		frappe.throw(_("There is no outstanding amount for this reference"))
 
