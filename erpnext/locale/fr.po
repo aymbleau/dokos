@@ -64137,7 +64137,7 @@ msgstr "Vous devez sélectionner un compte d'immobilisations en cours dans le ta
 #: accounts/report/cash_flow/cash_flow.py:226
 #: accounts/report/cash_flow/cash_flow.py:227
 msgid "{0}"
-msgstr "1{0}"
+msgstr "{0}"
 
 #: controllers/accounts_controller.py:916
 msgid "{0} '{1}' is disabled"
@@ -64676,7 +64676,7 @@ msgstr "{0} {1} : Un Fournisseur est requis pour le Compte Créditeur {2}"
 
 #: projects/doctype/project/project_list.js:6
 msgid "{0}%"
-msgstr "1{0}"
+msgstr "{0}%"
 
 #: controllers/website_list_for_contact.py:210
 msgid "{0}% Billed"
