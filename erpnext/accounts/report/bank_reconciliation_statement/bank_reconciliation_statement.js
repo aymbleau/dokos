@@ -35,6 +35,13 @@ frappe.query_reports["Bank Reconciliation Statement"] = {
 			reqd: 1,
 		},
 	],
+	onload: (report) => {
+		report.page.add_action_item(__("Go to Bank Reconciliation Dashboard"), function () {
+			frappe.set_route("bank-reconciliation", {
+				bank_account: report.filters.filter((f) => f.fieldname == "bank_account")[0].value,
+			});
+		});
+	},
 	formatter: function (value, row, column, data, default_formatter, filter) {
 		if (column.fieldname == "payment_entry" && value == "Cheques and Deposits incorrectly cleared") {
 			column.link_onclick =
