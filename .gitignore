@@ -17,4 +17,10 @@ __pycache__
 .vscode/
 .helix/
 node_modules/
+erpnext/public/node_modules
 .backportrc.json
+
+
+# Translations
+*.mo
+*.pot
