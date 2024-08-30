@@ -16,7 +16,7 @@ add_to_apps_screen = [
 		"logo": "/assets/erpnext/images/dokos_logo.svg",
 		"title": "Dokos",
 		"route": "/app/home",
-		# "has_permission": "erpnext.api.permission.has_app_permission"
+		"has_permission": "erpnext.check_app_permission",
 	}
 ]
 
