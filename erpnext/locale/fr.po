@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-08-30 11:02+0009\n"
+"POT-Creation-Date: 2024-08-30 11:22+0009\n"
 "PO-Revision-Date: 2024-08-21 11:59+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language: fr\n"
@@ -389,7 +389,7 @@ msgstr "- Brut"
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:95
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:347
 msgid "0 - 30 Days"
-msgstr ""
+msgstr "0 - 30 Jours"
 
 #: accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py:114
 msgid "0-30"
@@ -486,7 +486,7 @@ msgstr "3. Configurez vos comptes en leur ajoutant un type de compte approprié,
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:96
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:348
 msgid "30 - 60 Days"
-msgstr ""
+msgstr "30 - 60 Jours"
 
 #. Option for the 'Frequency' (Select) field in DocType 'Video Settings'
 #: utilities/doctype/video_settings/video_settings.json
@@ -533,7 +533,7 @@ msgstr "6 heures"
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:97
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:349
 msgid "60 - 90 Days"
-msgstr ""
+msgstr "60 - 90 Jours"
 
 #: accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py:116
 msgid "60-90"
@@ -546,7 +546,7 @@ msgstr "60-90 Jours"
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:98
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:350
 msgid "90 - 120 Days"
-msgstr ""
+msgstr "90 - 120 Jours"
 
 #: accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py:117
 #: manufacturing/report/work_order_summary/work_order_summary.py:110
@@ -1047,7 +1047,7 @@ msgstr "Numéro AWB"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Abampere"
-msgstr ""
+msgstr "Abampere"
 
 #. Label of the abbr (Data) field in DocType 'Company'
 #: setup/doctype/company/company.json
@@ -1079,7 +1079,7 @@ msgstr "Au-dessus"
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:99
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:351
 msgid "Above 120 Days"
-msgstr ""
+msgstr "Après 120 Jours"
 
 #. Label of the acceptance_formula (Code) field in DocType 'Item Quality
 #. Inspection Parameter'
@@ -2351,12 +2351,12 @@ msgstr "Date d'acquisition"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Acre"
-msgstr ""
+msgstr "Acre"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Acre (US)"
-msgstr ""
+msgstr "Acre (US)"
 
 #: crm/doctype/lead/lead.js:45
 msgid "Action"
@@ -3865,7 +3865,7 @@ msgstr "Balance agée 4"
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:87
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:339
 msgid "Ageing Report based on {0} up to {1}"
-msgstr ""
+msgstr "Rapport Âgé basé sur {0} jusqu'à {1}"
 
 #. Label of the agenda (Table) field in DocType 'Quality Meeting'
 #. Label of the agenda (Text Editor) field in DocType 'Quality Meeting Agenda'
@@ -5112,7 +5112,7 @@ msgstr "Montant en devise de la société"
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:72
 msgid "Amount in {0}"
-msgstr ""
+msgstr "Montant en {0}"
 
 #: buying/report/purchase_order_analysis/purchase_order_analysis.py:155
 #: selling/report/sales_order_analysis/sales_order_analysis.py:208
@@ -5144,22 +5144,22 @@ msgstr "Montant*"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Ampere"
-msgstr ""
+msgstr "Ampère"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Ampere-Hour"
-msgstr ""
+msgstr "Ampère-Hour"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Ampere-Minute"
-msgstr ""
+msgstr "Ampère-Minute"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Ampere-Second"
-msgstr ""
+msgstr "Ampère-Second"
 
 #: controllers/trends.py:243 controllers/trends.py:255
 #: controllers/trends.py:260
@@ -5651,7 +5651,7 @@ msgstr "Trouver une correspondance approximative entre la description/le nom et 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Are"
-msgstr ""
+msgstr "Are"
 
 #: public/js/communication.js:10
 msgid "Are you sure you want to create {0} from this email ?"
@@ -5683,7 +5683,7 @@ msgstr "Quantités à l'arrivée"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Arshin"
-msgstr ""
+msgstr "Arshin"
 
 #: stock/report/serial_no_ledger/serial_no_ledger.js:58
 #: stock/report/stock_ageing/stock_ageing.js:16
@@ -6388,7 +6388,7 @@ msgstr "Veuillez indiquer la ligne parente pour l'article {0}"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Atmosphere"
-msgstr ""
+msgstr "Atmosphère"
 
 #. Description of the 'File to Rename' (Attach) field in DocType 'Rename Tool'
 #: utilities/doctype/rename_tool/rename_tool.json
@@ -6783,7 +6783,7 @@ msgstr "Synchroniser automatiquement avec Google Agenda"
 
 #: setup/setup_wizard/data/industry_type.txt:7
 msgid "Automotive"
-msgstr ""
+msgstr "Automobile"
 
 #: regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:41
 #: regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:229
@@ -7868,7 +7868,7 @@ msgstr "Banques & Comptes"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Bar"
-msgstr ""
+msgstr "Bar"
 
 #. Label of the barcode (Data) field in DocType 'POS Invoice Item'
 #. Label of the barcode (Data) field in DocType 'Sales Invoice Item'
@@ -7917,12 +7917,12 @@ msgstr ""
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Barrel (Oil)"
-msgstr ""
+msgstr "Baril (Pétrole)"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Barrel(Beer)"
-msgstr ""
+msgstr "Baril (Bière)"
 
 #. Label of the base_amount (Currency) field in DocType 'BOM Creator Item'
 #. Label of the base_amount (Currency) field in DocType 'Landed Cost Taxes and
@@ -10775,7 +10775,7 @@ msgstr "Chèques requis"
 #. Name of a report
 #: accounts/report/cheques_and_deposits_incorrectly_cleared/cheques_and_deposits_incorrectly_cleared.json
 msgid "Cheques and Deposits Incorrectly cleared"
-msgstr ""
+msgstr "Chèques et dépôts incorrectement réconciliés"
 
 #: accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:54
 msgid "Cheques and Deposits incorrectly cleared"
@@ -12586,11 +12586,11 @@ msgstr "Articles stockés consommés"
 
 #: assets/doctype/asset_capitalization/asset_capitalization.py:324
 msgid "Consumed Stock Items or Consumed Asset Items are mandatory for creating new composite asset"
-msgstr ""
+msgstr "Des articles en stock consommés ou des actifs immobilisés consommés sont nécessaires pour un actif composite"
 
 #: assets/doctype/asset_capitalization/asset_capitalization.py:331
 msgid "Consumed Stock Items, Consumed Asset Items or Consumed Service Items is mandatory for Capitalization"
-msgstr "Des articles en stock consommés, actifs immobilisés consommés ou articles de service consommés sont nécessaire pour une capitalisation "
+msgstr "Des articles en stock consommés, actifs immobilisés consommés ou articles de service consommés sont nécessaires pour une capitalisation"
 
 #. Label of the stock_items_total (Currency) field in DocType 'Asset
 #. Capitalization'
@@ -13988,7 +13988,7 @@ msgstr "Créer des variantes"
 #. Capitalization'
 #: assets/doctype/asset_capitalization/asset_capitalization.json
 msgid "Create a new composite asset"
-msgstr "Créer un nouvel article composite"
+msgstr "Créer un nouvel actif composite"
 
 #. Label of the create_tasks_from_sales_order (Check) field in DocType 'Selling
 #. Settings'
@@ -14268,7 +14268,7 @@ msgstr "Limites de crédit et termes de paiement"
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:50
 msgid "Credit Limit:"
-msgstr ""
+msgstr "Limite de crédit :"
 
 #. Label of the invoicing_settings_tab (Tab Break) field in DocType 'Accounts
 #. Settings'
@@ -15834,7 +15834,7 @@ msgstr "Date d'enregistrement de la société. Pour information ou pour utiliser
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:25
 msgid "Date: {0} to {1}"
-msgstr ""
+msgstr "Date : {0} - {1}"
 
 #. Label of the datelet (Data) field in DocType 'FEC Import Line'
 #: regional/doctype/fec_import_line/fec_import_line.json
@@ -18188,11 +18188,11 @@ msgstr "Désactive la récupération automatique des quantités existantes"
 #: stock/doctype/stock_entry/stock_entry.json
 #: stock/doctype/stock_entry_type/stock_entry_type.json
 msgid "Disassemble"
-msgstr ""
+msgstr "Désassembler"
 
 #: manufacturing/doctype/work_order/work_order.js:194
 msgid "Disassembly Order"
-msgstr ""
+msgstr "Désassemblage"
 
 #: accounts/doctype/invoice_discounting/invoice_discounting.js:62
 msgid "Disburse Loan"
@@ -27118,7 +27118,7 @@ msgstr "Est le compte de l'entreprise"
 #. Label of the is_composite_asset (Check) field in DocType 'Asset'
 #: assets/doctype/asset/asset.json
 msgid "Is Composite Asset"
-msgstr "Est un actif composé"
+msgstr "Est un actif composite"
 
 #. Label of the is_consolidated (Check) field in DocType 'Sales Invoice'
 #: accounts/doctype/sales_invoice/sales_invoice.json
@@ -29587,12 +29587,12 @@ msgstr "Kg"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Kiloampere"
-msgstr ""
+msgstr "Kiloampère"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Kilocalorie"
-msgstr ""
+msgstr "Kilocalorie"
 
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
@@ -30176,7 +30176,7 @@ msgstr "Légende"
 
 #: setup/doctype/global_defaults/global_defaults.js:20
 msgid "Length"
-msgstr "Longueur (cm)"
+msgstr "Longueur"
 
 #. Label of the length (Int) field in DocType 'Shipment Parcel'
 #. Label of the length (Int) field in DocType 'Shipment Parcel Template'
@@ -37976,7 +37976,7 @@ msgstr "Les termes de paiement des commandes seront récupérées dans les factu
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:45
 msgid "Payment Terms:"
-msgstr ""
+msgstr "Termes de paiement :"
 
 #. Label of the payment_type (Select) field in DocType 'Bank Transaction
 #. Payments'
@@ -41182,7 +41182,7 @@ msgstr "Imprimé le"
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:370
 msgid "Printed on {0}"
-msgstr ""
+msgstr "Imprimé le {0}"
 
 #. Label of the printing_details (Section Break) field in DocType 'Material
 #. Request'
@@ -45698,7 +45698,7 @@ msgstr "Longueur de la colonne Remarques"
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:57
 msgid "Remarks:"
-msgstr ""
+msgstr "Remarque :"
 
 #. Option for the 'Type' (Select) field in DocType 'Item Booking Calendar
 #. Exception'
@@ -47029,7 +47029,7 @@ msgstr "Sonne"
 #. Name of a UOM
 #: setup/setup_wizard/data/uom_data.json
 msgid "Rod"
-msgstr ""
+msgstr "Perche"
 
 #. Label of the role_allowed_to_create_edit_back_dated_transactions (Link)
 #. field in DocType 'Stock Settings'
@@ -48317,7 +48317,7 @@ msgstr "SO Qté"
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:16
 msgid "STATEMENT OF ACCOUNTS"
-msgstr ""
+msgstr "Situation de comptes"
 
 #. Label of the swift_number (Data) field in DocType 'Bank Account'
 #. Label of the swift_number (Data) field in DocType 'Bank Guarantee'
@@ -49635,7 +49635,7 @@ msgstr "Secrétaire"
 
 #: accounts/report/financial_statements.py:628
 msgid "Section"
-msgstr ""
+msgstr "Section"
 
 #. Label of the section_based_on (Select) field in DocType 'Homepage Section'
 #: portal/doctype/homepage_section/homepage_section.json
@@ -55430,7 +55430,7 @@ msgstr "L'actif cible {0} n'appartient pas à la société {1}"
 
 #: assets/doctype/asset_capitalization/asset_capitalization.py:225
 msgid "Target Asset {0} needs to be composite asset"
-msgstr "L'actif cible {0} doit être une actif composé"
+msgstr "L'actif cible {0} doit être un actif composite"
 
 #. Label of the target_batch_no (Link) field in DocType 'Asset Capitalization'
 #: assets/doctype/asset_capitalization/asset_capitalization.json
@@ -55914,7 +55914,7 @@ msgstr "Numéro de TVA:"
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:32
 msgid "Tax Id: {0}"
-msgstr ""
+msgstr "N° de TVA : {0}"
 
 #. Label of the tax_rate (Float) field in DocType 'Item Tax Template Detail'
 #. Label of the rate (Float) field in DocType 'Purchase Taxes and Charges'
@@ -56698,7 +56698,7 @@ msgstr "L'ensemble de n° de série / lot {0} n'est pas valide pour cette transa
 
 #: manufacturing/doctype/manufacturing_settings/manufacturing_settings.js:16
 msgid "The Stock Entry of type 'Manufacture' is known as backflush. Raw materials being consumed to manufacture finished goods is known as backflushing. <br><br> When creating Manufacture Entry, raw-material items are backflushed based on BOM of production item. If you want raw-material items to be backflushed based on Material Transfer entry made against that Work Order instead, then you can set it under this field."
-msgstr "Les écritures de stock de type 'Production' sont appelées de la post-déduction. Les matières premières consommées pour créer des produits finis sont post-déduites. <br><br> Lors de création d'écritures de production, les matières premières sont post-déduites sur la base de la nomenclature de l'article produit. Si vous préférez que vos matières premières soient post-déduites sur la base des écritures de transfer de matériaux liées à l'ordre de travail, alors vous pouvez le définir grâce à ce ce champ."
+msgstr "Les écritures de stock de type 'Production' sont appelées de la post-déduction. Les matières premières consommées pour créer des produits finis sont post-déduites. <br><br> Lors de création d'écritures de production, les matières premières sont post-déduites sur la base de la nomenclature de l'article produit. Si vous préférez que vos matières premières soient post-déduites sur la base des écritures de transfert de matériaux liées à l'ordre de travail, alors vous pouvez le définir grâce à ce ce champ."
 
 #: regional/france/extensions/supplier.py:52
 msgid "The VAT number registered in this document doesn't match the VAT number available publicly for this company: {}"
@@ -56706,7 +56706,7 @@ msgstr "Le numéro de TVA enregistré dans ce document ne correspond pas au num�
 
 #: stock/doctype/stock_entry/stock_entry.py:1717
 msgid "The Work Order is mandatory for Disassembly Order"
-msgstr ""
+msgstr "L'ordre de travail est obligatoire pour créer un désassemblage."
 
 #. Description of the 'Closing Account Head' (Link) field in DocType 'Period
 #. Closing Voucher'
@@ -62101,7 +62101,7 @@ msgstr "ATTENTION: L'application Exotel a été séparée de Dokos. Veuillez ins
 #: stock/doctype/material_request_item/material_request_item.json
 #: stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "WIP Composite Asset"
-msgstr "Actif composé en cours"
+msgstr "Actif composite en cours"
 
 #. Label of the wip_warehouse (Link) field in DocType 'Work Order Operation'
 #: manufacturing/doctype/work_order_operation/work_order_operation.json
@@ -64578,7 +64578,7 @@ msgstr "{0} unités de {1} nécessaires dans {2} pour compléter cette transacti
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:36
 msgid "{0} until {1}"
-msgstr ""
+msgstr "{0} jusqu'au {1}"
 
 #: stock/utils.py:422
 msgid "{0} valid serial nos for Item {1}"
