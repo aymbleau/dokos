@@ -574,6 +574,51 @@
     ],
     "item_tax_templates": [
      {
+      "title": "TVA 20% Collectée",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "TVA 20% Collectée",
+         "account_number": "445720",
+         "root_type": "Liability",
+         "tax_rate": 20.0
+        },
+        "description": "TVA 20%",
+        "tax_rate": 20
+       }
+      ]
+     },
+     {
+      "title": "TVA 10% Collectée",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "TVA 10% Collectée",
+         "account_number": "445710",
+         "root_type": "Liability",
+         "tax_rate": 10.0
+        },
+        "description": "TVA 10%",
+        "tax_rate": 10
+       }
+      ]
+     },
+     {
+      "title": "TVA 5.5% Collectée",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "TVA 5.5% Collectée",
+         "account_number": "445755",
+         "root_type": "Liability",
+         "tax_rate": 5.5
+        },
+        "description": "TVA 5.5%",
+        "tax_rate": 5.5
+       }
+      ]
+     },
+     {
       "title": "TVA 20% Déductible",
       "taxes": [
        {
