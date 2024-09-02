@@ -1809,6 +1809,7 @@ def set_depreciation_settings_in_company(company=None):
 	if not company:
 		company = "_Test Company"
 	company = frappe.get_doc("Company", company)
+	company.enable_perpetual_inventory = True
 	company.accumulated_depreciation_account = "_Test Accumulated Depreciations - " + company.abbr
 	company.depreciation_expense_account = "_Test Depreciations - " + company.abbr
 	company.disposal_account = "_Test Gain/Loss on Asset Disposal - " + company.abbr
