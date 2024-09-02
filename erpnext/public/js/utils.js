@@ -20,12 +20,24 @@ $.extend(erpnext, {
 	},
 
 	toggle_naming_series: function () {
-		if (
-			cur_frm &&
+		if (cur_frm &&
 			cur_frm.fields_dict.naming_series &&
 			cur_frm.meta.naming_rule == 'By "Naming Series" field'
 		) {
-			cur_frm.toggle_display("naming_series", cur_frm.doc.__islocal ? true : false);
+			const naming_series = cur_frm.get_field("naming_series"); // @dokos
+			const options =
+				typeof naming_series.df.options == "object"
+					? naming_series.df.options
+					: naming_series.df.options.split("\n");
+			if (cur_frm.doc.__islocal && !naming_series.value) {
+				cur_frm.set_value("naming_series", naming_series.default || options[0]?.value || options[0]);
+			}
+
+			if (cur_frm.doc.__islocal && options.length > 1) {
+				cur_frm.toggle_display("naming_series", true);
+			} else {
+				cur_frm.toggle_display("naming_series", false);
+			}
 		}
 	},
 
