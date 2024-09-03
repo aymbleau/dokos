@@ -48,6 +48,7 @@ class PaymentRequest(Document):
 		amended_from: DF.Link | None
 		bank_account: DF.Link | None
 		base_amount: DF.Currency
+		company: DF.Link | None
 		cost_center: DF.Link | None
 		currency: DF.Link | None
 		customer: DF.Link | None
@@ -57,11 +58,12 @@ class PaymentRequest(Document):
 		failed_reason: DF.Data | None
 		fee_amount: DF.Currency
 		grand_total: DF.Currency
+		make_sales_invoice: DF.Check
 		message: DF.TextEditor | None
 		mode_of_payment: DF.Link | None
 		mute_email: DF.Check
 		naming_series: DF.Literal["ACC-PRQ-.YYYY.-.MM.-.DD.-"]
-		payment_channel: DF.Literal["Email", "Phone"]
+		payment_channel: DF.Literal["Email", "Phone", "Other"]
 		payment_gateway: DF.Link | None
 		payment_gateway_account: DF.Link | None
 		payment_key: DF.Data | None
@@ -796,6 +798,7 @@ def make_payment_request(*args, **kwargs):
 				"subject": _("Payment Request for {0}").format(args.dn),
 				"reference_doctype": args.dt,
 				"reference_name": args.dn,
+				"company": ref_doc.get("company"),
 				"email_template": args.email_template,
 				"message": args.message,
 				"print_format": args.print_format,
