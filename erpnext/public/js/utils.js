@@ -20,8 +20,11 @@ $.extend(erpnext, {
 	},
 
 	toggle_naming_series: function () {
-		if (cur_frm && cur_frm.fields_dict.naming_series) {
-			const naming_series = cur_frm.get_field("naming_series");
+		if (cur_frm &&
+			cur_frm.fields_dict.naming_series &&
+			cur_frm.meta.naming_rule == 'By "Naming Series" field'
+		) {
+			const naming_series = cur_frm.get_field("naming_series"); // @dokos
 			const options =
 				typeof naming_series.df.options == "object"
 					? naming_series.df.options
