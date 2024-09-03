@@ -367,6 +367,7 @@ class FECImport(Document):
 								)
 							)
 							pr.reconcile()
+							frappe.db.commit()
 						except Exception:
 							frappe.log_error(_("FEC reconciliation error"))
 
@@ -376,6 +377,8 @@ class FECImport(Document):
 		pr.party_type = party_type
 		pr.party = party
 		pr.receivable_payable_account = party_account
+		pr.invoice_limit = 0
+		pr.payment_limit = 0
 		return pr
 
 
