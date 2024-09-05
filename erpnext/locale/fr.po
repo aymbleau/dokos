@@ -37614,7 +37614,7 @@ msgstr "L'écriture de paiement {0} est liée avec la {1} {2}. Vérifiez que vou
 
 #: selling/page/point_of_sale/pos_payment.js:261
 msgid "Payment Failed"
-msgstr "Livre des paiements"
+msgstr "Le paiement a échoué"
 
 #. Label of the party_section (Section Break) field in DocType 'Bank
 #. Transaction'
