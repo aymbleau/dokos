@@ -7,6 +7,7 @@ from frappe import _
 from frappe.utils import cint
 
 import erpnext.accounts.utils
+from erpnext import get_default_company
 
 
 def boot_session(bootinfo):
