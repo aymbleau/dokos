@@ -421,7 +421,10 @@ class EventRegistration(Document):
 		fee_amount = 0.0
 		# exchange_rate = 1.0  # TODO
 
-		mode_of_payment = mode_of_payment or payment_gateway.mode_of_payment
+		mode_of_payment = mode_of_payment or frappe.db.get_value(
+			"Mode of Payment", dict(payment_gateway=payment_gateway.name, enabled=1)
+		)
+
 
 		# Update fee information if needed
 		controller = _get_payment_gateway_controller(payment_gateway.name)
@@ -492,16 +495,15 @@ class EventRegistration(Document):
 		pe.submit()
 		self.add_comment_about_document(pe)
 
-		if fee_amount > 0.0 and not (payment_gateway.fee_account and payment_gateway.cost_center):
-			if not mop_details.fee_account and mop_details.cost_center:
-				# Add warning about fees not going into the right account/cost center.
-				pe.add_comment(
-					"Comment",
-					_(
-						"Mode of Payment '{0}' must have a Fee Account and Cost Center for the fees ({1}) to be correctly assigned."
-					).format(mode_of_payment, fee_amount),
-					comment_email="Administrator",
-				)
+		if fee_amount > 0.0 and not (mop_details.fee_account and mop_details.cost_center):
+			# Add warning about fees not going into the right account/cost center.
+			pe.add_comment(
+				"Comment",
+				_(
+					"Mode of Payment '{0}' must have a Fee Account and Cost Center for the fees ({1}) to be correctly assigned."
+				).format(mode_of_payment, fee_amount),
+				comment_email="Administrator",
+			)
 
 		return pe
 
