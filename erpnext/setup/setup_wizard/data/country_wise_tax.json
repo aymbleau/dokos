@@ -395,330 +395,18 @@
   }
  },
  "France": {
-  "tax_categories": [
-   "Union Européeenne",
-   "Export Hors UE"
-  ],
-  "chart_of_accounts": {
-   "Plan Comptable Général": {
-    "sales_tax_templates": [
-     {
-      "title": "TVA 20% Collectée",
-      "is_default": 1,
-      "taxes": [
-       {
-        "account_head": {
-         "account_name": "TVA 20% Collectée",
-         "account_number": "445720",
-         "root_type": "Liability",
-         "tax_rate": 20.0
-        },
-        "description": "TVA 20%",
-        "rate": 20
-       }
-      ]
-     },
-     {
-      "title": "TVA 10% Collectée",
-      "taxes": [
-       {
-        "account_head": {
-         "account_name": "TVA 10% Collectée",
-         "account_number": "445710",
-         "root_type": "Liability",
-         "tax_rate": 10.0
-        },
-        "description": "TVA 10%",
-        "rate": 10
-       }
-      ]
-     },
-     {
-      "title": "TVA 5.5% Collectée",
-      "taxes": [
-       {
-        "account_head": {
-         "account_name": "TVA 5.5% Collectée",
-         "account_number": "445755",
-         "root_type": "Liability",
-         "tax_rate": 5.5
-        },
-        "description": "TVA 5.5%",
-        "rate": 5.5
-       }
-      ]
-     }
-    ],
-    "purchase_tax_templates": [
-     {
-      "title": "TVA 20% Déductible",
-      "taxes": [
-       {
-        "account_head": {
-         "account_name": "TVA 20% Déductible",
-         "account_number": "445620",
-         "root_type": "Asset",
-         "tax_rate": 20.0
-        },
-        "description": "TVA 20%",
-        "rate": 20
-       }
-      ]
-     },
-     {
-      "title": "TVA 10% Déductible",
-      "taxes": [
-       {
-        "account_head": {
-         "account_name": "TVA 10% Déductible",
-         "account_number": "445610",
-         "root_type": "Asset",
-         "tax_rate": 10.0
-        },
-        "description": "TVA 10%",
-        "rate": 10
-       }
-      ]
-     },
-     {
-      "title": "TVA 5.5% Déductible",
-      "taxes": [
-       {
-        "account_head": {
-         "account_name": "TVA 5.5% Déductible",
-         "account_number": "445655",
-         "root_type": "Asset",
-         "tax_rate": 5.5
-        },
-        "description": "TVA 5.5%",
-        "rate": 5.5
-       }
-      ]
-     },
-     {
-      "title": "TVA 20% Déductible - Incluse dans le prix",
-      "taxes": [
-       {
-        "account_head": {
-         "account_name": "TVA 20% Déductible",
-         "account_number": "445620",
-         "root_type": "Asset",
-         "tax_rate": 20.0
-        },
-        "included_in_print_rate": 1,
-        "description": "TVA 20%",
-        "rate": 20
-       }
-      ]
-     },
-     {
-      "title": "TVA 10% Déductible - Incluse dans le prix",
-      "taxes": [
-       {
-        "account_head": {
-         "account_name": "TVA 10% Déductible",
-         "account_number": "445610",
-         "root_type": "Asset",
-         "tax_rate": 10.0
-        },
-        "included_in_print_rate": 1,
-        "description": "TVA 10%",
-        "rate": 10
-       }
-      ]
-     },
-     {
-      "title": "TVA 5.5% Déductible - Incluse dans le prix",
-      "taxes": [
-       {
-        "account_head": {
-         "account_name": "TVA 5.5% Déductible",
-         "account_number": "445655",
-         "root_type": "Asset",
-         "tax_rate": 5.5
-        },
-        "included_in_print_rate": 1,
-        "description": "TVA 5.5%",
-        "rate": 5.5
-       }
-      ]
-     },
-     {
-      "title": "TVA Intracommunautaire",
-      "tax_category": "Union Européeenne",
-      "taxes": [
-       {
-        "account_head": {
-         "account_name": "TVA déductible sur acquisition intracommunautaires",
-         "account_number": "445662",
-         "root_type": "Asset",
-         "tax_rate": 20.0,
-         "add_deduct_tax": "Add"
-        },
-        "description": "TVA déductible sur acquisition intracommunautaires",
-        "rate": 20
-       },
-       {
-        "account_head": {
-         "account_name": "TVA due intracommunautaire",
-         "account_number": "445200",
-         "root_type": "Asset",
-         "tax_rate": 20.0,
-         "add_deduct_tax": "Deduct"
-        },
-        "description": "TVA due intracommunautaire",
-        "rate": 20
-       }
-      ]
-     }
-    ],
-    "item_tax_templates": [
-     {
-      "title": "TVA 20% Collectée",
-      "taxes": [
-       {
-        "tax_type": {
-         "account_name": "TVA 20% Collectée",
-         "account_number": "445720",
-         "root_type": "Liability",
-         "tax_rate": 20.0
-        },
-        "description": "TVA 20%",
-        "tax_rate": 20
-       }
-      ]
-     },
-     {
-      "title": "TVA 10% Collectée",
-      "taxes": [
-       {
-        "tax_type": {
-         "account_name": "TVA 10% Collectée",
-         "account_number": "445710",
-         "root_type": "Liability",
-         "tax_rate": 10.0
-        },
-        "description": "TVA 10%",
-        "tax_rate": 10
-       }
-      ]
-     },
-     {
-      "title": "TVA 5.5% Collectée",
-      "taxes": [
-       {
-        "tax_type": {
-         "account_name": "TVA 5.5% Collectée",
-         "account_number": "445755",
-         "root_type": "Liability",
-         "tax_rate": 5.5
-        },
-        "description": "TVA 5.5%",
-        "tax_rate": 5.5
-       }
-      ]
-     },
-     {
-      "title": "TVA 20% Déductible",
-      "taxes": [
-       {
-        "tax_type": {
-         "account_name": "TVA 20% Déductible",
-         "account_number": "445620",
-         "root_type": "Asset",
-         "tax_rate": 20.0
-        },
-        "description": "TVA 20%",
-        "tax_rate": 20
-       }
-      ],
-      "applicable_for": "Purchases"
-     },
-     {
-      "title": "TVA 10% Déductible",
-      "taxes": [
-       {
-        "tax_type": {
-         "account_name": "TVA 10% Déductible",
-         "account_number": "445610",
-         "root_type": "Asset",
-         "tax_rate": 10.0
-        },
-        "description": "TVA 10%",
-        "tax_rate": 10
-       }
-      ],
-      "applicable_for": "Purchases"
-     },
-     {
-      "title": "TVA 5.5% Déductible",
-      "taxes": [
-       {
-        "tax_type": {
-         "account_name": "TVA 5.5% Déductible",
-         "account_number": "445655",
-         "root_type": "Asset",
-         "tax_rate": 5.5
-        },
-        "description": "TVA 5.5%",
-        "tax_rate": 5.5
-       }
-      ],
-      "applicable_for": "Purchases"
-     },
-     {
-      "title": "TVA 20% Déductible - Incluse dans le prix",
-      "taxes": [
-       {
-        "tax_type": {
-         "account_name": "TVA 20% Déductible",
-         "account_number": "445620",
-         "root_type": "Asset",
-         "tax_rate": 20.0
-        },
-        "included_in_print_rate": 1,
-        "description": "TVA 20%",
-        "tax_rate": 20
-       }
-      ],
-      "applicable_for": "Purchases"
-     },
-     {
-      "title": "TVA 10% Déductible - Incluse dans le prix",
-      "taxes": [
-       {
-        "tax_type": {
-         "account_name": "TVA 10% Déductible",
-         "account_number": "445610",
-         "root_type": "Asset",
-         "tax_rate": 10.0
-        },
-        "included_in_print_rate": 1,
-        "description": "TVA 10%",
-        "tax_rate": 10
-       }
-      ],
-      "applicable_for": "Purchases"
-     },
-     {
-      "title": "TVA 5.5% Déductible - Incluse dans le prix",
-      "taxes": [
-       {
-        "tax_type": {
-         "account_name": "TVA 5.5% Déductible",
-         "account_number": "445655",
-         "root_type": "Asset",
-         "tax_rate": 5.5
-        },
-        "included_in_print_rate": 1,
-        "description": "TVA 5.5%",
-        "tax_rate": 5.5
-       }
-      ],
-      "applicable_for": "Purchases"
-     }
-    ]
-   }
+  "France VAT 20%": {
+   "account_name": "VAT 20%",
+   "tax_rate": 20,
+   "default": 1
+  },
+  "France VAT 10%": {
+   "account_name": "VAT 10%",
+   "tax_rate": 10
+  },
+  "France VAT 5.5%": {
+   "account_name": "VAT 5.5%",
+   "tax_rate": 5.5
   }
  },
  "Gabon": {
@@ -4339,17 +4027,17 @@
  },
  "Switzerland": {
   "Switzerland normal VAT": {
-   "account_name": "VAT 7.7%",
-   "tax_rate": 7.7,
+   "account_name": "VAT 8.1%",
+   "tax_rate": 8.1,
    "default": 1
   },
   "Switzerland reduced VAT": {
-   "account_name": "VAT 2.5%",
-   "tax_rate": 2.5
+   "account_name": "VAT 2.6%",
+   "tax_rate": 2.6
   },
   "Switzerland lodging VAT": {
-   "account_name": "VAT 3.7%",
-   "tax_rate": 3.7
+   "account_name": "VAT 3.8%",
+   "tax_rate": 3.8
   }
  },
  "Taiwan": {
