@@ -31,7 +31,7 @@ frappe.ui.form.on("Payment Request", {
 			frm.add_web_link(`/payments?link=${frm.doc.payment_key}`, __("See payment link"));
 		}
 
-		if (frm.doc.status == "Failed") {
+		if (frm.doc.status == "Failed" && frm.doc.failed_reason) {
 			frm.set_intro(__("Failure: {0}", [frm.doc.failed_reason]), "red");
 		}
 
