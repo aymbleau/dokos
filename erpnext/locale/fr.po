@@ -1,8 +1,9 @@
+
 msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2024-08-30 11:31+0009\n"
+"POT-Creation-Date: 2024-09-10 15:21+0009\n"
 "PO-Revision-Date: 2024-08-30 11:49+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -197,7 +198,7 @@ msgstr "% de matériel livré sur cette commande client"
 msgid "'Account' in the Accounting section of Customer {0}"
 msgstr "'Compte' dans la section comptabilité du client {0}"
 
-#: selling/doctype/sales_order/sales_order.py:277
+#: selling/doctype/sales_order/sales_order.py:279
 msgid "'Allow Multiple Sales Orders Against a Customer's Purchase Order'"
 msgstr "'Autoriser la création de plusieurs commandes client associées à un seul numéro de bon de commande client'"
 
@@ -239,22 +240,6 @@ msgstr "'A un Numéro de Série' ne peut pas être 'Oui' pour un article hors-st
 #: stock/report/stock_ledger/stock_ledger.py:618
 msgid "'Opening'"
 msgstr "'Ouverture'"
-
-#: stock/doctype/delivery_note/delivery_note.py:393
-msgid "'Sales Invoice Item' reference ({1}) is missing in row {0}"
-msgstr "La référence d'article de la facture de vente ({1}) manque à la ligne ({0})"
-
-#: stock/doctype/delivery_note/delivery_note.py:386
-msgid "'Sales Invoice' reference ({1}) is missing in row {0}"
-msgstr "La référence de 'Facture de vente' ({1}) est manquante dans la ligne {0}"
-
-#: stock/doctype/delivery_note/delivery_note.py:369
-msgid "'Sales Order Item' reference ({1}) is missing in row {0}"
-msgstr "La référence de l'article de la commande fournisseur est manquante dans le reçu de sous-traitance {0}"
-
-#: stock/doctype/delivery_note/delivery_note.py:362
-msgid "'Sales Order' reference ({1}) is missing in row {0}"
-msgstr "La référence de l'article de la commande fournisseur est manquante dans le reçu de sous-traitance {0}"
 
 #: stock/report/batch_item_expiry_status/batch_item_expiry_status.py:27
 #: stock/report/batch_wise_balance_history/batch_wise_balance_history.py:108
@@ -1055,7 +1040,7 @@ msgid "Abbr"
 msgstr "Abr"
 
 #. Label of the abbr (Data) field in DocType 'Item Attribute Value'
-#: setup/doctype/company/company.js:258
+#: setup/doctype/company/company.js:259
 #: stock/doctype/item_attribute_value/item_attribute_value.json
 msgid "Abbreviation"
 msgstr "Abréviation"
@@ -1407,11 +1392,11 @@ msgstr "Le solde du compte est déjà débiteur, vous n'êtes pas autorisé à d
 msgid "Account for Change Amount"
 msgstr "Compte de rendu de monnaie"
 
-#: setup/doctype/company/company.js:479
+#: setup/doctype/company/company.js:480
 msgid "Account for asset depreciation expenses."
 msgstr "Compte de dotations aux amortissements par défaut"
 
-#: setup/doctype/company/company.js:499
+#: setup/doctype/company/company.js:500
 msgid "Account for capital work in progress accounting."
 msgstr "Compte d'immobilisations en cours par défaut"
 
@@ -1431,15 +1416,15 @@ msgstr "Compte introuvable"
 msgid "Account number for account {0} is not available.<br> Please setup your Chart of Accounts correctly."
 msgstr "Le numéro de compte du compte {0} n'est pas disponible. <br> Veuillez configurer votre plan de comptes correctement."
 
-#: setup/doctype/company/company.js:339
+#: setup/doctype/company/company.js:340
 msgid "Account to use as default bank account in accounting transactions."
 msgstr "Compte bancaire par défaut dans les transactions comptables"
 
-#: setup/doctype/company/company.js:344
+#: setup/doctype/company/company.js:345
 msgid "Account to use as default cash account in accounting transactions."
 msgstr "Compte de caisse par défaut dans les transactions comptables"
 
-#: setup/doctype/company/company.js:349
+#: setup/doctype/company/company.js:350
 msgid "Account to use as default inter-bank transfer account in internal transfer payment entries."
 msgstr "Compte de virement interne utilisé dans les écritures de paiement."
 
@@ -1791,8 +1776,8 @@ msgstr "Ecriture comptable liée à des services"
 #: accounts/doctype/purchase_invoice/purchase_invoice.py:1487
 #: controllers/stock_controller.py:499 controllers/stock_controller.py:514
 #: stock/doctype/purchase_receipt/purchase_receipt.py:848
-#: stock/doctype/stock_entry/stock_entry.py:1536
-#: stock/doctype/stock_entry/stock_entry.py:1550
+#: stock/doctype/stock_entry/stock_entry.py:1565
+#: stock/doctype/stock_entry/stock_entry.py:1579
 #: subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:547
 msgid "Accounting Entry for Stock"
 msgstr "Écriture Comptable pour Stock"
@@ -2094,7 +2079,7 @@ msgstr "Balance agée fournisseurs"
 
 #. Name of a report
 #. Label of a Link in the Accounting Workspace
-#: accounts/report/accounts_payable/accounts_payable.js:179
+#: accounts/report/accounts_payable/accounts_payable.js:183
 #: accounts/report/accounts_payable_summary/accounts_payable_summary.json
 #: accounts/workspace/accounting/accounting.json
 msgid "Accounts Payable Summary"
@@ -2298,7 +2283,7 @@ msgstr "Amortissement cumulé"
 #. Label of the accumulated_depreciation_account (Link) field in DocType
 #. 'Company'
 #: assets/doctype/asset_category_account/asset_category_account.json
-#: setup/doctype/company/company.js:473 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:474 setup/doctype/company/company.json
 msgid "Accumulated Depreciation Account"
 msgstr "Compte d'amortissement cumulé"
 
@@ -2988,7 +2973,7 @@ msgstr "Ajouter à un devis existant"
 msgid "Add to an existing sales order"
 msgstr "Ajouter à une commande client existante"
 
-#: setup/doctype/company/company.js:514
+#: setup/doctype/company/company.js:515
 msgid "Add your company logo. For reference only or to be used in custom print formats."
 msgstr "Ajoutez le logo de votre société. Pour information ou pour utiliser dans un format d'impression personnalisé."
 
@@ -3547,7 +3532,7 @@ msgstr "Agent administratif"
 #: accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.json
 #: accounts/doctype/pos_opening_entry/pos_opening_entry.json
 #: accounts/doctype/repost_accounting_ledger_settings/repost_accounting_ledger_settings.json
-#: portal/doctype/homepage/homepage.json stock/reorder_item.py:388
+#: portal/doctype/homepage/homepage.json stock/reorder_item.py:392
 msgid "Administrator"
 msgstr "Administrateur"
 
@@ -3813,7 +3798,7 @@ msgstr "Âge"
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:152
 #: accounts/report/accounts_receivable/accounts_receivable.html:133
-#: accounts/report/accounts_receivable/accounts_receivable.py:1125
+#: accounts/report/accounts_receivable/accounts_receivable.py:1141
 msgid "Age (Days)"
 msgstr "Âge (Jours)"
 
@@ -4131,11 +4116,11 @@ msgstr "Journée"
 msgid "All items have already been Invoiced/Returned"
 msgstr "Tous les articles ont déjà été facturés/rendus"
 
-#: stock/doctype/delivery_note/delivery_note.py:1300
+#: stock/doctype/delivery_note/delivery_note.py:1283
 msgid "All items have already been received"
 msgstr "Tous les articles ont déjà été facturés"
 
-#: stock/doctype/stock_entry/stock_entry.py:2343
+#: stock/doctype/stock_entry/stock_entry.py:2372
 msgid "All items have already been transferred for this Work Order."
 msgstr "Tous les articles ont déjà été transférés pour cet ordre de travail."
 
@@ -4157,7 +4142,7 @@ msgstr "Tous les commentaires et les emails seront copiés d'un document à docu
 msgid "All the required items (raw materials) will be fetched from BOM and populated in this table. Here you can also change the Source Warehouse for any item. And during the production, you can track transferred raw materials from this table."
 msgstr "Tous les articles requis (matières premières) seront extraits de la nomenclature et placés dans ce tableau. Ici, vous pouvez également changer l'entrepôt source pour tout article. Et pendant la production, vous pouvez suivre les matières premières transférées à partir de ce tableau."
 
-#: stock/doctype/delivery_note/delivery_note.py:968
+#: stock/doctype/delivery_note/delivery_note.py:951
 msgid "All these items have already been Invoiced/Returned"
 msgstr "Tous ces articles ont déjà été facturés/rendus"
 
@@ -4227,7 +4212,7 @@ msgstr "Alloué"
 #: accounts/doctype/purchase_invoice_advance/purchase_invoice_advance.json
 #: accounts/doctype/unreconcile_payment_entries/unreconcile_payment_entries.json
 #: accounts/report/gross_profit/gross_profit.py:333
-#: public/js/utils/unreconcile.js:62
+#: public/js/utils/unreconcile.js:77
 msgid "Allocated Amount"
 msgstr "Montant alloué"
 
@@ -4277,7 +4262,7 @@ msgstr "Section d'allocation"
 #. Label of the allocations (Table) field in DocType 'Unreconcile Payment'
 #: accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json
 #: accounts/doctype/unreconcile_payment/unreconcile_payment.json
-#: public/js/utils/unreconcile.js:67
+#: public/js/utils/unreconcile.js:88
 msgid "Allocations"
 msgstr "Allocations"
 
@@ -4451,7 +4436,7 @@ msgstr "Autoriser le renommage des valeurs d'attributs"
 msgid "Allow Resetting Service Level Agreement"
 msgstr "Autoriser la remise à zéro des garanties de niveau de service"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:748
+#: support/doctype/service_level_agreement/service_level_agreement.py:783
 msgid "Allow Resetting Service Level Agreement from Support Settings."
 msgstr "Autoriser la réinitialisation de l'accord de niveau de service depuis les paramètres du support."
 
@@ -5196,7 +5181,7 @@ msgstr "Une erreur s'est produite lors de l'import de votre FEC."
 msgid "An error occurred during the update process"
 msgstr "Une erreur s'est produite lors du processus de mise à jour"
 
-#: stock/reorder_item.py:372
+#: stock/reorder_item.py:376
 msgid "An error occurred for certain Items while creating Material Requests based on Re-order level. Please rectify these issues :"
 msgstr "Une erreur s'est produite pour certains articles lors de la création de demandes de matériel basées sur le niveau de réapprovisionnement. Veuillez rectifier ces problèmes :"
 
@@ -5859,7 +5844,7 @@ msgid "Asset Category is mandatory for Fixed Asset item"
 msgstr "Une catégorie d'actif est obligatoire pour un article d'immobilisation"
 
 #. Label of the depreciation_cost_center (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:493 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:494 setup/doctype/company/company.json
 msgid "Asset Depreciation Cost Center"
 msgstr "Centre de coûts de l'Amortissement d'Actifs"
 
@@ -5899,7 +5884,7 @@ msgstr "Un tableau d'amortissement {0} existe déjà pour l'actif {1}."
 msgid "Asset Depreciation Schedule {0} for Asset {1} and Finance Book {2} already exists."
 msgstr "Un tableau d'amortissement {0} existe déjà pour l'actif {1} et le livre comptable {2}."
 
-#: assets/doctype/asset/asset.py:143 assets/doctype/asset/asset.py:181
+#: assets/doctype/asset/asset.py:142 assets/doctype/asset/asset.py:181
 msgid "Asset Depreciation Schedules created:<br>{0}<br><br>Please check, edit if needed, and submit the Asset."
 msgstr "Tableau d'amortissement créé:<br>{0}<br><br>Veuillez le vérifier, le modifier si nécéssaire, puis valider l'actif"
 
@@ -5976,7 +5961,7 @@ msgstr "Mouvement d'Actif"
 msgid "Asset Movement Item"
 msgstr "Article de mouvement d'actif"
 
-#: assets/doctype/asset/asset.py:900
+#: assets/doctype/asset/asset.py:901
 msgid "Asset Movement record {0} created"
 msgstr "Registre de Mouvement de l'Actif {0} créé"
 
@@ -6026,7 +6011,7 @@ msgstr "Quantité immobilisée"
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:95
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:127
 #: accounts/report/account_balance/account_balance.js:39
-#: setup/doctype/company/company.js:503 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:504 setup/doctype/company/company.json
 msgid "Asset Received But Not Billed"
 msgstr "Actif reçu mais non facturé"
 
@@ -6121,7 +6106,7 @@ msgstr "Actif créé"
 msgid "Asset created after Asset Capitalization {0} was submitted"
 msgstr "Actif créé après la validation de la capitalisation d'actif {0}"
 
-#: assets/doctype/asset/asset.py:1149
+#: assets/doctype/asset/asset.py:1150
 msgid "Asset created after being split from Asset {0}"
 msgstr "Actif créé après avoir été séparé de l'actif {0}"
 
@@ -6177,7 +6162,7 @@ msgstr "Actif validé"
 msgid "Asset transferred to Location {0}"
 msgstr "Actif transféré à l'emplacement {0}"
 
-#: assets/doctype/asset/asset.py:1083
+#: assets/doctype/asset/asset.py:1084
 msgid "Asset updated after being split into Asset {0}"
 msgstr "Actif mis à jour après avoir été séparé en actif {0}"
 
@@ -6328,7 +6313,7 @@ msgstr "A la ligne #{0}: La quantité sélectionnée {1} pour l'article {2} est 
 msgid "At Row #{0}: The picked quantity {1} for the item {2} is greater than available stock {3} in the warehouse {4}."
 msgstr "A la ligne #{0}: La quantité sélectionnée {1} pour l'article {2} est supérieure au stock disponible {3} dans l'entrepôt {4}."
 
-#: assets/doctype/asset/asset.py:1006
+#: assets/doctype/asset/asset.py:1007
 msgid "At least one asset has to be selected."
 msgstr "Au moins un actif doit être sélectionné"
 
@@ -6353,7 +6338,7 @@ msgstr "Sélectionnez au moins un module"
 msgid "At least one of the Selling or Buying must be selected"
 msgstr "Au moins Vente ou Achat doit être sélectionné"
 
-#: stock/doctype/stock_entry/stock_entry.py:629
+#: stock/doctype/stock_entry/stock_entry.py:630
 msgid "At least one warehouse is mandatory"
 msgstr "Au moins un entrepôt est obligatoire"
 
@@ -6921,7 +6906,7 @@ msgstr "Stock disponible pour les articles colisés"
 msgid "Available for use date is required"
 msgstr "La date de mise en service est nécessaire"
 
-#: stock/doctype/stock_entry/stock_entry.py:761
+#: stock/doctype/stock_entry/stock_entry.py:762
 msgid "Available quantity is {0}, you need {1}"
 msgstr "La quantité disponible est {0}, vous avez besoin de {1}"
 
@@ -7057,6 +7042,8 @@ msgstr "Qté de la fiche d'inventaire"
 #. Name of a DocType
 #. Option for the 'Backflush Raw Materials Based On' (Select) field in DocType
 #. 'Manufacturing Settings'
+#. Label of the bom_section (Section Break) field in DocType 'Manufacturing
+#. Settings'
 #. Label of the bom (Link) field in DocType 'Work Order Operation'
 #. Label of a shortcut in the Manufacturing Workspace
 #. Label of the bom (Link) field in DocType 'Purchase Receipt Item'
@@ -7316,6 +7303,12 @@ msgstr "Opération de nomenclature du site internet"
 msgid "BOM and Manufacturing Quantity are required"
 msgstr "Une nomenclature et une quantité de production sont nécessaires"
 
+#. Label of the bom_and_work_order_tab (Tab Break) field in DocType
+#. 'Manufacturing Settings'
+#: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
+msgid "BOM and Production"
+msgstr ""
+
 #: stock/doctype/material_request/material_request.js:275
 #: stock/doctype/stock_entry/stock_entry.js:605
 msgid "BOM does not contain any stock item"
@@ -7463,7 +7456,7 @@ msgstr "Quantité de solde"
 #: accounts/doctype/account/account.json
 #: accounts/report/balance_sheet/balance_sheet.json
 #: accounts/workspace/accounting/accounting.json
-#: public/js/financial_statements.js:132
+#: public/js/financial_statements.js:135
 #: setup/doctype/email_digest/email_digest.json
 msgid "Balance Sheet"
 msgstr "Bilan"
@@ -8159,7 +8152,7 @@ msgstr "Statut d'expiration des articles en lots"
 #: manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:117
 #: public/js/controllers/transaction.js:2315
 #: public/js/utils/barcode_scanner.js:256
-#: public/js/utils/serial_no_batch_selector.js:395
+#: public/js/utils/serial_no_batch_selector.js:415
 #: stock/doctype/delivery_note_item/delivery_note_item.json
 #: stock/doctype/item_price/item_price.json
 #: stock/doctype/packed_item/packed_item.json
@@ -8263,12 +8256,12 @@ msgstr "Lot {0} et entrepôt"
 msgid "Batch {0} is not available in warehouse {1}"
 msgstr "Code d'article: {0} n'est pas disponible dans l'entrepôt {1}."
 
-#: stock/doctype/stock_entry/stock_entry.py:2505
+#: stock/doctype/stock_entry/stock_entry.py:2534
 #: stock/doctype/stock_ledger_entry/stock_ledger_entry.py:288
 msgid "Batch {0} of Item {1} has expired."
 msgstr "Lot {0} de l'Article {1} a expiré."
 
-#: stock/doctype/stock_entry/stock_entry.py:2507
+#: stock/doctype/stock_entry/stock_entry.py:2536
 msgid "Batch {0} of Item {1} is disabled."
 msgstr "Le lot {0} de l'élément {1} est désactivé."
 
@@ -8308,7 +8301,7 @@ msgstr "Meilleur prix fournisseur si le fournisseur n'est pas défini"
 #. Label of the bill_date (Date) field in DocType 'Journal Entry'
 #. Label of the bill_date (Date) field in DocType 'Subcontracting Receipt'
 #: accounts/doctype/journal_entry/journal_entry.json
-#: accounts/report/accounts_receivable/accounts_receivable.py:1052
+#: accounts/report/accounts_receivable/accounts_receivable.py:1068
 #: accounts/report/purchase_register/purchase_register.py:214
 #: subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Bill Date"
@@ -8317,7 +8310,7 @@ msgstr "Date de la facture"
 #. Label of the bill_no (Data) field in DocType 'Journal Entry'
 #. Label of the bill_no (Data) field in DocType 'Subcontracting Receipt'
 #: accounts/doctype/journal_entry/journal_entry.json
-#: accounts/report/accounts_receivable/accounts_receivable.py:1051
+#: accounts/report/accounts_receivable/accounts_receivable.py:1067
 #: accounts/report/purchase_register/purchase_register.py:213
 #: subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Bill No"
@@ -9938,7 +9931,7 @@ msgstr "Impossible d'annuler la transaction. Le recalcul de la valorisation de l
 msgid "Cannot cancel this document as it is linked with submitted asset {0}. Please cancel it to continue."
 msgstr "Ce document ne peut pas être annulé car il est lié avec l'actif validé {0}. Veuillez l'annuler pour continuer."
 
-#: stock/doctype/stock_entry/stock_entry.py:349
+#: stock/doctype/stock_entry/stock_entry.py:350
 msgid "Cannot cancel transaction for Completed Work Order."
 msgstr "Impossible d'annuler la transaction lorsque l'ordre de travail est terminé."
 
@@ -9994,7 +9987,7 @@ msgstr "Impossible de créer des écritures de réservation de stock pour les re
 msgid "Cannot create a Delivery Trip from Draft documents."
 msgstr "Il n'est pas possible de créer une tournée de livraison depuis un document en brouillon"
 
-#: selling/doctype/sales_order/sales_order.py:1808
+#: selling/doctype/sales_order/sales_order.py:1810
 #: stock/doctype/pick_list/pick_list.py:173
 msgid "Cannot create a pick list for Sales Order {0} because it has reserved stock. Please unreserve the stock in order to create a pick list."
 msgstr "Impossible de créer une liste de sélection pour la commande client {0} car il y a du stock réservé. Veuillez ré-réserver du stock pour créer une liste de sélection."
@@ -10028,8 +10021,8 @@ msgstr "Impossible de supprimer les N° de série {0}, s'ils sont dans les mouve
 msgid "Cannot delete paid registration: {0}"
 msgstr "Impossible de suppimer l'inscription payée: {0}"
 
-#: selling/doctype/sales_order/sales_order.py:692
-#: selling/doctype/sales_order/sales_order.py:715
+#: selling/doctype/sales_order/sales_order.py:694
+#: selling/doctype/sales_order/sales_order.py:717
 msgid "Cannot ensure delivery by Serial No as Item {0} is added with and without Ensure Delivery by Serial No."
 msgstr "La livraison par numéro de série n'est pas possible car l'aticle {0} est ajouté avec et sans l'option 'Assurer la livraison par numéro de série'"
 
@@ -10165,7 +10158,7 @@ msgstr "Capital Social"
 #. Label of the capital_work_in_progress_account (Link) field in DocType
 #. 'Company'
 #: assets/doctype/asset_category_account/asset_category_account.json
-#: setup/doctype/company/company.js:498 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:499 setup/doctype/company/company.json
 msgid "Capital Work In Progress Account"
 msgstr "Compte d'immobilisation en cours"
 
@@ -10290,7 +10283,7 @@ msgstr "Ecriture de prévisionnel de flux de trésorerie"
 msgid "Cash Flow Forecast Scenario"
 msgstr "Scénario de prévisionnel de flux de trésorerie"
 
-#: public/js/financial_statements.js:142
+#: public/js/financial_statements.js:145
 msgid "Cash Flow Statement"
 msgstr "États des Flux de Trésorerie"
 
@@ -10600,8 +10593,8 @@ msgstr "Arbre du plan comptable"
 #: accounts/doctype/cost_center/cost_center_tree.js:35
 #: accounts/workspace/accounting/accounting.json
 #: erpnext_integrations/doctype/tally_migration/tally_migration.json
-#: public/js/setup_wizard.js:35 setup/doctype/company/company.js:98
-#: setup/doctype/company/company.js:104 setup/doctype/company/company.json
+#: public/js/setup_wizard.js:35 setup/doctype/company/company.js:99
+#: setup/doctype/company/company.js:105 setup/doctype/company/company.json
 #: setup/workspace/home/home.json startup/boot.py:71
 msgid "Chart of Accounts"
 msgstr "Plan comptable"
@@ -10624,11 +10617,11 @@ msgstr "Modèle de plan comptable"
 msgid "Chart of Cost Centers"
 msgstr "Tableau des centres de coûts"
 
-#: setup/doctype/company/company.js:313
+#: setup/doctype/company/company.js:314
 msgid "Chart of account"
 msgstr "Plan comptable"
 
-#: setup/doctype/company/company.js:308
+#: setup/doctype/company/company.js:309
 msgid "Chart of account base"
 msgstr "Base pour le plan comptable"
 
@@ -10678,7 +10671,7 @@ msgstr "Goupe concerné"
 msgid "Check this field and configure the repeat options if your event is a recurring event."
 msgstr "Cochez cette case et configurez les options de répétition si votre événement est récurrent."
 
-#: setup/doctype/company/company.js:264
+#: setup/doctype/company/company.js:265
 msgid "Check this field if this company is a parent company to one or several subsidiaries created in this system."
 msgstr "Cochez cette case si la société est la société-mère d'une ou plusieurs filiales créées dans ce système."
 
@@ -11049,7 +11042,7 @@ msgstr "Documents fermés"
 msgid "Closed Work Order can not be stopped or Re-opened"
 msgstr "Un ordre de travail fermé ne peut pas être fermé ou réouvert."
 
-#: selling/doctype/sales_order/sales_order.py:455
+#: selling/doctype/sales_order/sales_order.py:457
 msgid "Closed order cannot be cancelled. Unclose to cancel."
 msgstr "Les commandes fermées ne peuvent être annulées. Réouvrir pour annuler."
 
@@ -11648,7 +11641,7 @@ msgstr "Sociétés"
 #: projects/doctype/task/task.json projects/doctype/timesheet/timesheet.json
 #: projects/report/project_summary/project_summary.js:9
 #: projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py:45
-#: public/js/financial_statements.js:153 public/js/purchase_trends_filters.js:8
+#: public/js/financial_statements.js:156 public/js/purchase_trends_filters.js:8
 #: public/js/sales_trends_filters.js:55 public/js/utils/party.js:92
 #: public/js/utils/party.js:215 regional/doctype/fec_import/fec_import.json
 #: regional/doctype/fec_import_document/fec_import_document.json
@@ -11844,7 +11837,7 @@ msgid "Company Billing Address"
 msgstr "Adresse de facturation de la société"
 
 #. Label of the company_description (Text Editor) field in DocType 'Company'
-#: setup/doctype/company/company.js:548 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:549 setup/doctype/company/company.json
 msgid "Company Description"
 msgstr "Description de l'entreprise"
 
@@ -11867,7 +11860,7 @@ msgid "Company Email"
 msgstr "Email de la société"
 
 #. Label of the company_logo (Attach Image) field in DocType 'Company'
-#: setup/doctype/company/company.js:513 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:514 setup/doctype/company/company.json
 msgid "Company Logo"
 msgstr "Logo de la société"
 
@@ -11924,7 +11917,7 @@ msgstr "Numéro de TVA de la société"
 msgid "Company and Posting Date is mandatory"
 msgstr "La société et la date de comptabilisation sont obligatoires"
 
-#: accounts/doctype/sales_invoice/sales_invoice.py:2316
+#: accounts/doctype/sales_invoice/sales_invoice.py:2317
 msgid "Company currencies of both the companies should match for Inter Company Transactions."
 msgstr "Les devises des deux sociétés doivent correspondre pour les transactions inter-sociétés."
 
@@ -11933,7 +11926,7 @@ msgstr "Les devises des deux sociétés doivent correspondre pour les transactio
 msgid "Company field is required"
 msgstr "Le champs Société est obligatoire"
 
-#: setup/doctype/company/company.js:263
+#: setup/doctype/company/company.js:264
 msgid "Company is a group"
 msgstr "La société est un groupe"
 
@@ -11988,47 +11981,47 @@ msgstr "Société {0} n'existe pas"
 msgid "Company {} does not match with POS Profile Company {}"
 msgstr "La société {} ne correspond pas à la société du profil de point de vente {}"
 
-#: setup/doctype/company/company.js:303
+#: setup/doctype/company/company.js:304
 msgid "Company's country"
 msgstr "Pays de la société"
 
-#: setup/doctype/company/company.js:524
+#: setup/doctype/company/company.js:525
 msgid "Company's date of commencement. For reference only or to be used in custom print formats."
 msgstr "Date de démarrage de la société. Pour information ou pour utiliser dans un format d'impression personnalisé."
 
-#: setup/doctype/company/company.js:268
+#: setup/doctype/company/company.js:269
 msgid "Company's default currency'"
 msgstr "Devise par défaut de la société"
 
-#: setup/doctype/company/company.js:273
+#: setup/doctype/company/company.js:274
 msgid "Company's default letter head"
 msgstr "En-tête par défaut de la société"
 
-#: setup/doctype/company/company.js:549
+#: setup/doctype/company/company.js:550
 msgid "Company's description. For reference only or to be used in custom print formats."
 msgstr "Description de la société. Pour information ou pour utiliser dans un format d'impression personnalisé."
 
-#: setup/doctype/company/company.js:539
+#: setup/doctype/company/company.js:540
 msgid "Company's main email address. For reference only or to be used in custom print formats."
 msgstr "Adresse email principale de la société. Pour information ou pour utiliser dans un format d'impression personnalisé."
 
-#: setup/doctype/company/company.js:534
+#: setup/doctype/company/company.js:535
 msgid "Company's main fax number. For reference only or to be used in custom print formats."
 msgstr "Numéro de fax principal de la société. Pour information ou pour utiliser dans un format d'impression personnalisé."
 
-#: setup/doctype/company/company.js:529
+#: setup/doctype/company/company.js:530
 msgid "Company's main phone number. For reference only or to be used in custom print formats."
 msgstr "Numéro de téléphone principal de la société. Pour information ou pour utiliser dans un format d'impression personnalisé."
 
-#: setup/doctype/company/company.js:259
+#: setup/doctype/company/company.js:260
 msgid "Company's name abbreviation. Used to differentiate master data between several companies."
 msgstr "Abrévation du nom de la société. Sert à différencier les données de base entre différentes sociétés."
 
-#: setup/doctype/company/company.js:554
+#: setup/doctype/company/company.js:555
 msgid "Company's registration details. For reference only or to be used in custom print formats."
 msgstr "Informations d'enregistrement de la société. Pour information ou pour utiliser dans un format d'impression personnalisé."
 
-#: setup/doctype/company/company.js:544
+#: setup/doctype/company/company.js:545
 msgid "Company's website. For reference only or to be used in custom print formats."
 msgstr "Site web de la société. Pour information ou pour utiliser dans un format d'impression personnalisé."
 
@@ -13232,7 +13225,7 @@ msgstr "Calcul des coûts"
 #: accounts/report/accounts_payable/accounts_payable.js:28
 #: accounts/report/accounts_payable_summary/accounts_payable_summary.js:62
 #: accounts/report/accounts_receivable/accounts_receivable.js:30
-#: accounts/report/accounts_receivable/accounts_receivable.py:1038
+#: accounts/report/accounts_receivable/accounts_receivable.py:1054
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:62
 #: accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.js:42
 #: accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:195
@@ -13261,7 +13254,7 @@ msgstr "Calcul des coûts"
 #: buying/doctype/supplier_quotation_item/supplier_quotation_item.json
 #: buying/report/procurement_tracker/procurement_tracker.js:16
 #: buying/report/procurement_tracker/procurement_tracker.py:32
-#: public/js/financial_statements.js:239
+#: public/js/financial_statements.js:242
 #: selling/doctype/sales_order/sales_order.json
 #: selling/doctype/sales_order_item/sales_order_item.json
 #: stock/doctype/delivery_note/delivery_note.json
@@ -13343,7 +13336,7 @@ msgstr "Centre de coût: {0} n'existe pas"
 
 #. Label of a shortcut in the Budget and Analytics Workspace
 #: accounts/workspace/budget_and_analytics/budget_and_analytics.json
-#: setup/doctype/company/company.js:92
+#: setup/doctype/company/company.js:93
 msgid "Cost Centers"
 msgstr "Centres de Coûts"
 
@@ -13475,7 +13468,7 @@ msgstr "Le client n'a pas pu être créé automatique car les champs obligatoire
 msgid "Could not auto update shifts. Shift with shift factor {0} needed."
 msgstr "Les quarts n'ont pas pu être mis à jour. Un quart avec le facteur de quart {0} est nécessaire."
 
-#: stock/doctype/delivery_note/delivery_note.py:804
+#: stock/doctype/delivery_note/delivery_note.py:787
 msgid "Could not create Credit Note automatically, please uncheck 'Issue Credit Note' and submit again"
 msgstr "Impossible de créer une note de crédit automatiquement, décochez la case &quot;Emettre une note de crédit&quot; et soumettez à nouveau"
 
@@ -13547,7 +13540,7 @@ msgstr "Pays"
 msgid "Country Code in File does not match with country code set up in the system"
 msgstr "Le code pays dans le fichier ne correspond pas au code pays paramétré dans le système."
 
-#: setup/doctype/company/company.js:304
+#: setup/doctype/company/company.js:305
 msgid "Country in which this company is registered."
 msgstr "Pays d'enregistrement de la société."
 
@@ -13798,7 +13791,7 @@ msgstr "Créer des actifs immobilisés groupés"
 msgid "Create Inter Company Journal Entry"
 msgstr "Créer une Écriture de journal inter-société"
 
-#: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:46
+#: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:55
 msgid "Create Invoices"
 msgstr "Créer les factures"
 
@@ -13954,7 +13947,7 @@ msgstr "Créer une entrée de stock"
 msgid "Create Supplier Quotation"
 msgstr "Créer un devis fournisseur"
 
-#: setup/doctype/company/company.js:122
+#: setup/doctype/company/company.js:123
 msgid "Create Tax Template"
 msgstr "Créer un modèle de taxes"
 
@@ -14031,7 +14024,7 @@ msgstr "Créer les devis client"
 msgid "Create missing customer or supplier."
 msgstr "Créer les clients ou fournisseurs manquants."
 
-#: setup/doctype/company/company.js:309
+#: setup/doctype/company/company.js:310
 msgid "Create this company's chart of account based on a standard template or an existing company's chart of account. The chart of account can be edited manually after the initial creation."
 msgstr "Créez le plan comptable de cette société sur la base d'un modèle standard ou du plan comptable d'une société déjà existante. Il pourra être édité manuellement après la création."
 
@@ -14079,6 +14072,10 @@ msgstr "Création des écritures de journal..."
 msgid "Creating Packing Slip ..."
 msgstr "Créer des bordereaux de colis..."
 
+#: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:61
+msgid "Creating Purchase Invoices ..."
+msgstr ""
+
 #: selling/doctype/sales_order/sales_order.js:1327
 msgid "Creating Purchase Order ..."
 msgstr "Création de la commande fournisseur..."
@@ -14088,6 +14085,10 @@ msgstr "Création de la commande fournisseur..."
 #: subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js:63
 msgid "Creating Purchase Receipt ..."
 msgstr "Créer un reçu d'achat..."
+
+#: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:59
+msgid "Creating Sales Invoices ..."
+msgstr ""
 
 #: buying/doctype/purchase_order/purchase_order.js:82
 #: subcontracting/doctype/subcontracting_order/subcontracting_order.js:176
@@ -14105,10 +14106,6 @@ msgstr "Création d'une réception de sous-traitance ..."
 #: setup/doctype/employee/employee.js:75
 msgid "Creating User..."
 msgstr "Création des utilisateurs..."
-
-#: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:53
-msgid "Creating {0} Invoice"
-msgstr "Création de {0} facture"
 
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:263
 msgid "Creating {} out of {} {}"
@@ -14130,11 +14127,11 @@ msgstr "Date de Création"
 msgid "Creation Document No"
 msgstr "N° de document ayant créé ce n° de série"
 
-#: utilities/bulk_transaction.py:186
+#: utilities/bulk_transaction.py:191
 msgid "Creation of <b><a href='/app/{0}'>{1}(s)</a></b> successful"
 msgstr "Création de <b><a href='/app/{0}'>{1}(s)</a></b> réussie"
 
-#: utilities/bulk_transaction.py:203
+#: utilities/bulk_transaction.py:208
 msgid ""
 "Creation of {0} failed.\n"
 "\t\t\t\tCheck <b><a href=\"/app/bulk-transaction-log\">Bulk Transaction Log</a></b>"
@@ -14142,7 +14139,7 @@ msgstr ""
 "La création de {0} a échoué.\n"
 "\t\t\t\tVérifiez le <b><a href=\"/app/bulk-transaction-log\">journal des transactions en masse</a></b>"
 
-#: utilities/bulk_transaction.py:194
+#: utilities/bulk_transaction.py:199
 msgid ""
 "Creation of {0} partially successful.\n"
 "\t\t\t\tCheck <b><a href=\"/app/bulk-transaction-log\">Bulk Transaction Log</a></b>"
@@ -14245,7 +14242,7 @@ msgstr "Jours de crédit"
 #: selling/doctype/customer/customer.json
 #: selling/doctype/customer_credit_limit/customer_credit_limit.json
 #: selling/report/customer_credit_balance/customer_credit_balance.py:65
-#: setup/doctype/company/company.js:428 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:429 setup/doctype/company/company.json
 #: setup/doctype/customer_group/customer_group.json
 msgid "Credit Limit"
 msgstr "Limite de crédit"
@@ -14295,7 +14292,7 @@ msgstr "Mois de crédit"
 #: accounts/doctype/journal_entry_template/journal_entry_template.json
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:174
 #: accounts/report/accounts_receivable/accounts_receivable.html:147
-#: accounts/report/accounts_receivable/accounts_receivable.py:1061
+#: accounts/report/accounts_receivable/accounts_receivable.py:1077
 #: controllers/sales_and_purchase_return.py:337
 #: setup/setup_wizard/operations/install_fixtures.py:297
 #: stock/doctype/delivery_note/delivery_note.js:92
@@ -14316,7 +14313,7 @@ msgstr "Montant de la Note de crédit"
 msgid "Credit Note Issued"
 msgstr "Note de crédit Émise"
 
-#: stock/doctype/delivery_note/delivery_note.py:801
+#: stock/doctype/delivery_note/delivery_note.py:784
 msgid "Credit Note {0} has been created automatically"
 msgstr "La note de crédit {0} a été créée automatiquement"
 
@@ -14521,7 +14518,7 @@ msgstr "Coupe"
 #: accounts/doctype/sepa_direct_debit/sepa_direct_debit.json
 #: accounts/doctype/subscription/subscription.json
 #: accounts/report/account_balance/account_balance.py:28
-#: accounts/report/accounts_receivable/accounts_receivable.py:1070
+#: accounts/report/accounts_receivable/accounts_receivable.py:1086
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:208
 #: accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:105
 #: accounts/report/consolidated_financial_statement/consolidated_financial_statement.js:94
@@ -14551,7 +14548,7 @@ msgstr "Coupe"
 #: manufacturing/doctype/bom_creator/bom_creator.js:77
 #: manufacturing/doctype/bom_creator/bom_creator.json
 #: projects/doctype/timesheet/timesheet.json
-#: public/js/financial_statements.js:233 public/js/utils/unreconcile.js:63
+#: public/js/financial_statements.js:236 public/js/utils/unreconcile.js:84
 #: regional/france/report/balance_sheet/balance_sheet.py:545
 #: selling/doctype/quotation/quotation.json
 #: selling/doctype/sales_order/sales_order.json
@@ -15076,7 +15073,7 @@ msgstr "Code client"
 #. Label of the customer_contact_display (Small Text) field in DocType
 #. 'Purchase Order'
 #. Label of the customer_contact (Small Text) field in DocType 'Delivery Stop'
-#: accounts/report/accounts_receivable/accounts_receivable.py:1032
+#: accounts/report/accounts_receivable/accounts_receivable.py:1048
 #: buying/doctype/purchase_order/purchase_order.json
 #: stock/doctype/delivery_stop/delivery_stop.json
 msgid "Customer Contact"
@@ -15172,7 +15169,7 @@ msgstr "Retour d'expérience du client"
 #: accounts/doctype/sales_invoice/sales_invoice.json
 #: accounts/doctype/tax_rule/tax_rule.json
 #: accounts/report/accounts_receivable/accounts_receivable.js:118
-#: accounts/report/accounts_receivable/accounts_receivable.py:1088
+#: accounts/report/accounts_receivable/accounts_receivable.py:1104
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:99
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:188
 #: accounts/report/customer_ledger_summary/customer_ledger_summary.js:56
@@ -15220,7 +15217,7 @@ msgstr "Nom du groupe de clients"
 msgid "Customer Group Tree"
 msgstr "Arbre des groupes de client"
 
-#: accounts/report/accounts_receivable/accounts_receivable.py:1188
+#: accounts/report/accounts_receivable/accounts_receivable.py:1204
 msgid "Customer Group: {0} does not exist"
 msgstr "Groupes de clients: {0} n'existe pas"
 
@@ -15245,7 +15242,7 @@ msgstr "Élément du client"
 msgid "Customer Items"
 msgstr "Articles du client"
 
-#: accounts/report/accounts_receivable/accounts_receivable.py:1079
+#: accounts/report/accounts_receivable/accounts_receivable.py:1095
 msgid "Customer LPO"
 msgstr "Commande client locale"
 
@@ -15416,8 +15413,8 @@ msgstr "Contact client mis à jour avec succès"
 msgid "Customer is required"
 msgstr "Client est requis"
 
-#: accounts/doctype/loyalty_program/loyalty_program.py:93
-#: accounts/doctype/loyalty_program/loyalty_program.py:115
+#: accounts/doctype/loyalty_program/loyalty_program.py:130
+#: accounts/doctype/loyalty_program/loyalty_program.py:152
 msgid "Customer isn't enrolled in any Loyalty Program"
 msgstr "Le client n'est inscrit à aucun programme de fidélité"
 
@@ -15431,8 +15428,8 @@ msgid "Customer required for 'Customerwise Discount'"
 msgstr "Client requis pour appliquer une 'Remise en fonction du Client'"
 
 #: accounts/doctype/sales_invoice/sales_invoice.py:1048
-#: selling/doctype/sales_order/sales_order.py:358
-#: stock/doctype/delivery_note/delivery_note.py:413
+#: selling/doctype/sales_order/sales_order.py:360
+#: stock/doctype/delivery_note/delivery_note.py:396
 msgid "Customer {0} does not belong to project {1}"
 msgstr "Le Client {0} ne fait pas parti du projet {1}"
 
@@ -15788,11 +15785,11 @@ msgid "Date of Birth cannot be greater than today."
 msgstr "Date de Naissance ne peut être après la Date du Jour."
 
 #. Label of the date_of_commencement (Date) field in DocType 'Company'
-#: setup/doctype/company/company.js:523 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:524 setup/doctype/company/company.json
 msgid "Date of Commencement"
 msgstr "Date de démarrage"
 
-#: setup/doctype/company/company.js:76
+#: setup/doctype/company/company.js:75
 msgid "Date of Commencement should be greater than Date of Incorporation"
 msgstr "La date de démarrage doit être postérieure à la date de constitution"
 
@@ -15802,7 +15799,7 @@ msgid "Date of Establishment"
 msgstr "Date de création"
 
 #. Label of the date_of_incorporation (Date) field in DocType 'Company'
-#: setup/doctype/company/company.js:518 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:519 setup/doctype/company/company.json
 msgid "Date of Incorporation"
 msgstr "Date de constitution"
 
@@ -15820,15 +15817,15 @@ msgstr "Date d'arrivée"
 msgid "Date of Transaction"
 msgstr "Date de transaction"
 
-#: setup/doctype/company/company.js:323
+#: setup/doctype/company/company.js:324
 msgid "Date of establishment"
 msgstr "Date de création"
 
-#: setup/doctype/company/company.js:324
+#: setup/doctype/company/company.js:325
 msgid "Date of establishment of this company."
 msgstr "Date de création de cette société"
 
-#: setup/doctype/company/company.js:519
+#: setup/doctype/company/company.js:520
 msgid "Date of the company's incorporation. For reference only or to be used in custom print formats."
 msgstr "Date d'enregistrement de la société. Pour information ou pour utiliser dans un format d'impression personnalisé."
 
@@ -15957,7 +15954,7 @@ msgstr "Revendeur"
 msgid "Dear"
 msgstr "Cher/Chère"
 
-#: stock/reorder_item.py:370
+#: stock/reorder_item.py:374
 msgid "Dear System Manager,"
 msgstr "Cher/chère responsable système,"
 
@@ -16030,7 +16027,7 @@ msgstr "Montant au débit en devise de la transaction"
 #: accounts/doctype/journal_entry_template/journal_entry_template.json
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:176
 #: accounts/report/accounts_receivable/accounts_receivable.html:147
-#: accounts/report/accounts_receivable/accounts_receivable.py:1064
+#: accounts/report/accounts_receivable/accounts_receivable.py:1080
 #: controllers/sales_and_purchase_return.py:341
 #: setup/setup_wizard/operations/install_fixtures.py:298
 #: stock/doctype/purchase_receipt/purchase_receipt.js:78
@@ -16249,7 +16246,7 @@ msgid "Default BOM not found for Item {0} and Project {1}"
 msgstr "La nomenclature par défaut n'a pas été trouvée pour l'Article {0} et le Projet {1}"
 
 #. Label of the default_bank_account (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:338 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:339 setup/doctype/company/company.json
 msgid "Default Bank Account"
 msgstr "Compte bancaire par défaut"
 
@@ -16273,12 +16270,12 @@ msgid "Default Buying Price List"
 msgstr "Liste de prix d'achat par défaut"
 
 #. Label of the default_buying_terms (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:293 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:294 setup/doctype/company/company.json
 msgid "Default Buying Terms"
 msgstr "Termes et conditions applicables à l'achat"
 
 #. Label of the default_cash_account (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:343 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:344 setup/doctype/company/company.json
 msgid "Default Cash Account"
 msgstr "Compte de caisse par défaut"
 
@@ -16300,13 +16297,13 @@ msgstr "Compte bancaire de la société par défaut"
 #. Label of the cost_center (Link) field in DocType 'Company'
 #: erpnext_integrations/doctype/quickbooks_migrator/quickbooks_migrator.json
 #: erpnext_integrations/doctype/tally_migration/tally_migration.json
-#: projects/doctype/project/project.json setup/doctype/company/company.js:423
+#: projects/doctype/project/project.json setup/doctype/company/company.js:424
 #: setup/doctype/company/company.json
 msgid "Default Cost Center"
 msgstr "Centre de coûts par défaut"
 
 #. Label of the default_expense_account (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:398 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:399 setup/doctype/company/company.json
 msgid "Default Cost of Goods Sold Account"
 msgstr "Compte de charges par défaut"
 
@@ -16334,13 +16331,13 @@ msgstr "Groupe de clients par défaut"
 
 #. Label of the default_deferred_expense_account (Link) field in DocType
 #. 'Company'
-#: setup/doctype/company/company.js:413 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:414 setup/doctype/company/company.json
 msgid "Default Deferred Expense Account"
 msgstr "Compte de charges comptabilisés d'avance par défaut"
 
 #. Label of the default_deferred_revenue_account (Link) field in DocType
 #. 'Company'
-#: setup/doctype/company/company.js:408 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:409 setup/doctype/company/company.json
 msgid "Default Deferred Revenue Account"
 msgstr "Compte de produits comptabilisés d'avance par défaut"
 
@@ -16365,13 +16362,13 @@ msgstr "Unité de distance par défaut"
 msgid "Default Expense Account"
 msgstr "Compte de charges par défaut"
 
-#: setup/doctype/company/company.js:418
+#: setup/doctype/company/company.js:419
 msgid "Default Expense Claim Payable Account"
 msgstr "Compte de notes de frais par défaut"
 
 #. Label of the default_finance_book (Link) field in DocType 'Asset'
 #. Label of the default_finance_book (Link) field in DocType 'Company'
-#: assets/doctype/asset/asset.json setup/doctype/company/company.js:283
+#: assets/doctype/asset/asset.json setup/doctype/company/company.js:284
 #: setup/doctype/company/company.json
 msgid "Default Finance Book"
 msgstr "Livre comptable par défaut"
@@ -16396,13 +16393,13 @@ msgstr "Entrepôt de transit par défaut"
 
 #. Label of the default_income_account (Link) field in DocType 'Company'
 #. Label of the income_account (Link) field in DocType 'Item Default'
-#: setup/doctype/company/company.js:403 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:404 setup/doctype/company/company.json
 #: stock/doctype/item_default/item_default.json
 msgid "Default Income Account"
 msgstr "Compte de produits par défaut"
 
 #. Label of the default_inventory_account (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:448 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:449 setup/doctype/company/company.json
 msgid "Default Inventory Account"
 msgstr "Compte de stock par défaut"
 
@@ -16448,7 +16445,7 @@ msgstr "Compte de coûts d'exploitation par défaut"
 #. Label of the default_payable_account (Link) field in DocType 'Company'
 #. Label of the default_payable_account (Section Break) field in DocType
 #. 'Supplier Group'
-#: setup/doctype/company/company.js:393 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:394 setup/doctype/company/company.json
 #: setup/doctype/supplier_group/supplier_group.json
 msgid "Default Payable Account"
 msgstr "Compte fournisseur par défaut"
@@ -16481,7 +16478,7 @@ msgstr "Identifiant de méthode de paiement par défaut"
 #. Label of the payment_terms (Link) field in DocType 'Customer Group'
 #. Label of the payment_terms (Link) field in DocType 'Supplier Group'
 #: buying/doctype/supplier/supplier.json selling/doctype/customer/customer.json
-#: setup/doctype/company/company.js:433 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:434 setup/doctype/company/company.json
 #: setup/doctype/customer_group/customer_group.json
 #: setup/doctype/supplier_group/supplier_group.json
 msgid "Default Payment Terms Template"
@@ -16526,7 +16523,7 @@ msgid "Default Quotation Validity Days"
 msgstr "Jours de validité d'un devis par défaut"
 
 #. Label of the default_receivable_account (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:353 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:354 setup/doctype/company/company.json
 msgid "Default Receivable Account"
 msgstr "Compte client par défaut"
 
@@ -16553,7 +16550,7 @@ msgid "Default Selling Cost Center"
 msgstr "Centre de coûts à la vente par défaut"
 
 #. Label of the default_selling_terms (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:288 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:289 setup/doctype/company/company.json
 msgid "Default Selling Terms"
 msgstr "Termes et conditions applicables à la vente"
 
@@ -16563,7 +16560,7 @@ msgstr "Termes et conditions applicables à la vente"
 msgid "Default Service Level Agreement"
 msgstr "Accord de niveau de service par défaut"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:122
+#: support/doctype/service_level_agreement/service_level_agreement.py:157
 msgid "Default Service Level Agreement for {0} already exists."
 msgstr "L'accord de niveau de service par défaut pour {0} existe déjà."
 
@@ -16684,79 +16681,79 @@ msgstr "Entrepôt de travaux en cours par défaut"
 msgid "Default Workstation"
 msgstr "Station de travail par défaut"
 
-#: setup/doctype/company/company.js:474
+#: setup/doctype/company/company.js:475
 msgid "Default account for accumulated asset depreciation."
 msgstr "Compte par défaut pour les amortissements d'actifs"
 
-#: setup/doctype/company/company.js:504
+#: setup/doctype/company/company.js:505
 msgid "Default account for assets received but not billed."
 msgstr "Compte par défaut pour les actifs reçus mais non facturés"
 
-#: setup/doctype/company/company.js:414
+#: setup/doctype/company/company.js:415
 msgid "Default account for deferred expense booking."
 msgstr "Compte par défaut pour les charges comptabilisées d'avance"
 
-#: setup/doctype/company/company.js:409
+#: setup/doctype/company/company.js:410
 msgid "Default account for deferred income booking."
 msgstr "Compte par défaut pour les produits comptabilisés d'avance"
 
-#: setup/doctype/company/company.js:374
+#: setup/doctype/company/company.js:375
 msgid "Default account for discounts given by the company."
 msgstr "Compte par défaut pour les remises accordées par la société"
 
-#: setup/doctype/company/company.js:379
+#: setup/doctype/company/company.js:380
 msgid "Default account for discounts received by the company."
 msgstr "Compte par défaut pour les remises accordées à la société"
 
-#: setup/doctype/company/company.js:384
+#: setup/doctype/company/company.js:385
 msgid "Default account for exhange gain or losses."
 msgstr "Compte par défaut pour les gains/pertes de change"
 
-#: setup/doctype/company/company.js:419
+#: setup/doctype/company/company.js:420
 msgid "Default account for expense claim payables."
 msgstr "Compte par défaut pour les notes de frais"
 
-#: setup/doctype/company/company.js:484
+#: setup/doctype/company/company.js:485
 msgid "Default account for expense included in assets valuation."
 msgstr "Compte par défaut pour les frais incorporés dans la valeur des actifs"
 
-#: setup/doctype/company/company.js:469
+#: setup/doctype/company/company.js:470
 msgid "Default account for expense included in items valuation."
 msgstr "Compte par défaut pour les frais incorporés dans la valeur des articles"
 
-#: setup/doctype/company/company.js:399
+#: setup/doctype/company/company.js:400
 msgid "Default account for expenses booking. Should be overriden at item group or item level."
 msgstr "Compte de charges par défaut. Doit être défini plus finement au niveau de articles ou groupes d'articles."
 
-#: setup/doctype/company/company.js:404
+#: setup/doctype/company/company.js:405
 msgid "Default account for income booking. Should be overriden at item group or item level."
 msgstr "Compte de produits par défaut. Doit être défini plus finement au niveau de articles ou groupes d'articles."
 
-#: setup/doctype/company/company.js:394
+#: setup/doctype/company/company.js:395
 msgid "Default account for payable entries. Will be associated with auxiliary accounts."
 msgstr "Compte fournisseur par défaut. Sera associés aux comptes auxiliaires."
 
-#: setup/doctype/company/company.js:354
+#: setup/doctype/company/company.js:355
 msgid "Default account for receivable entries. Will be associated with auxiliary accounts."
 msgstr "Compte client par défaut. Sera associés aux comptes auxiliaires."
 
-#: setup/doctype/company/company.js:359
+#: setup/doctype/company/company.js:360
 msgid "Default account for round-offs."
 msgstr "Compte par défaut pour les arrondis."
 
-#: setup/doctype/company/company.js:449
+#: setup/doctype/company/company.js:450
 msgid "Default account for stock transactions."
 msgstr "Compte par défaut pour les transactions de stock."
 
-#: setup/doctype/company/company.js:454
+#: setup/doctype/company/company.js:455
 msgid "Default account for stock variations."
 msgstr "Compte de variations de stock par défaut."
 
-#: setup/doctype/company/company.js:389
+#: setup/doctype/company/company.js:390
 msgid "Default account for unrealized exhange gain or losses."
 msgstr "Compte par défaut pour les gains/pertes de change latentes."
 
-#: setup/doctype/company/company.js:369
+#: setup/doctype/company/company.js:370
 msgid "Default account for writing off part of a transaction."
 msgstr "Compte par défaut pour enregistrer un abandon de créance sur une transaction."
 
@@ -16766,35 +16763,35 @@ msgstr "Compte par défaut pour enregistrer un abandon de créance sur une trans
 msgid "Default account will be automatically updated in POS Invoice when this mode is selected."
 msgstr "Le compte par défaut sera automatiquement mis à jour dans les factures de point de vente quand ce mode est sélectionné."
 
-#: setup/doctype/company/company.js:494
+#: setup/doctype/company/company.js:495
 msgid "Default cost center for asset depreciations."
 msgstr "Centre de coûts par défaut pour les amortissements d'actifs."
 
-#: setup/doctype/company/company.js:364
+#: setup/doctype/company/company.js:365
 msgid "Default cost center for round-offs."
 msgstr "Centre de coûts par défaut pour les arrondis."
 
-#: setup/doctype/company/company.js:424
+#: setup/doctype/company/company.js:425
 msgid "Default cost center for this company."
 msgstr "Centre de coûts par défaut pour cette société."
 
-#: setup/doctype/company/company.js:429
+#: setup/doctype/company/company.js:430
 msgid "Default credit limit for this company."
 msgstr "Limite de crédit par défaut pour cette société."
 
-#: setup/doctype/company/company.js:269
+#: setup/doctype/company/company.js:270
 msgid "Default currency used for this company. The accounting will be done with this currency."
 msgstr "Devise par défaut de cette société. La comptabilité sera faite avec cette devise."
 
-#: setup/doctype/company/company.js:278
+#: setup/doctype/company/company.js:279
 msgid "Default holiday list"
 msgstr "Liste de jours fériés par défaut."
 
-#: setup/doctype/company/company.js:463
+#: setup/doctype/company/company.js:464
 msgid "Default provisional account"
 msgstr "Compte provisoire par défaut"
 
-#: setup/doctype/company/company.js:464
+#: setup/doctype/company/company.js:465
 msgid "Default provisional account."
 msgstr "Compte provisoire par défaut."
 
@@ -16803,7 +16800,7 @@ msgstr "Compte provisoire par défaut."
 msgid "Default settings for your stock-related transactions"
 msgstr "Paramètres par défaut pour les transactions de vente."
 
-#: setup/doctype/company/company.js:138
+#: setup/doctype/company/company.js:139
 msgid "Default tax templates for sales, purchase and items are created."
 msgstr "Les modèles de taxe pour les ventes, les achats et les articles sont créés"
 
@@ -16811,17 +16808,17 @@ msgstr "Les modèles de taxe pour les ventes, les achats et les articles sont cr
 msgid "Default template"
 msgstr "Modèle par défaut"
 
-#: setup/doctype/company/company.js:434
+#: setup/doctype/company/company.js:435
 msgid "Default template for payment terms to use in transactions."
 msgstr "Modèle par défaut pour les termes et conditions de vente"
 
 #. Label of the default_warehouse_for_sales_return (Link) field in DocType
 #. 'Company'
-#: setup/doctype/company/company.js:298 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:299 setup/doctype/company/company.json
 msgid "Default warehouse for Sales Return"
 msgstr "Entrepôt par défaut pour les retours de ventes"
 
-#: setup/doctype/company/company.js:299
+#: setup/doctype/company/company.js:300
 msgid "Default warehouse for sales return transactions."
 msgstr "Entrepôt par défaut pour les transactions de retour de vente."
 
@@ -16842,7 +16839,7 @@ msgstr "Par défaut: 10 minutes"
 msgid "Defaults"
 msgstr "Valeurs par défaut"
 
-#: setup/doctype/company/company.js:489
+#: setup/doctype/company/company.js:490
 msgid "Defaut account for gain / loss account on asset disposal."
 msgstr "Compte par défaut de gain/perte sur cession d'actifs."
 
@@ -17184,7 +17181,7 @@ msgstr "Bon(s) de livraison créé(s) pour la liste de sélection"
 
 #. Label of a shortcut in the Stock Movements Workspace
 #. Label of a quick list in the Stock Movements Workspace
-#: accounts/report/accounts_receivable/accounts_receivable.py:1083
+#: accounts/report/accounts_receivable/accounts_receivable.py:1099
 #: stock/doctype/delivery_trip/delivery_trip.js:73
 #: stock/workspace/stock_movements/stock_movements.json
 msgid "Delivery Notes"
@@ -17264,7 +17261,7 @@ msgstr "Date de livraison"
 msgid "Delivery to"
 msgstr "Livraison à"
 
-#: selling/doctype/sales_order/sales_order.py:374
+#: selling/doctype/sales_order/sales_order.py:376
 msgid "Delivery warehouse required for stock item {0}"
 msgstr "Entrepôt de Livraison requis pour article du stock {0}"
 
@@ -17430,7 +17427,7 @@ msgstr "Ecriture d'amortissement"
 msgid "Depreciation Entry Posting Status"
 msgstr "Statut de comptabilisation des écritures d'amortissement"
 
-#: assets/doctype/asset/asset.py:974
+#: assets/doctype/asset/asset.py:975
 msgid "Depreciation Entry against asset {0}"
 msgstr "Ecriture de dépréciation liés à actif {0}"
 
@@ -17443,7 +17440,7 @@ msgstr "Ecriture de dépréciation pour le document {0} valant {1}"
 #. Category Account'
 #. Label of the depreciation_expense_account (Link) field in DocType 'Company'
 #: assets/doctype/asset_category_account/asset_category_account.json
-#: setup/doctype/company/company.js:478 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:479 setup/doctype/company/company.json
 msgid "Depreciation Expense Account"
 msgstr "Compte de dotations aux amortissement"
 
@@ -17474,7 +17471,7 @@ msgstr "Options d'amortissement"
 msgid "Depreciation Posting Date"
 msgstr "Date de comptabilisation de l'amortissement"
 
-#: assets/doctype/asset/asset.js:802
+#: assets/doctype/asset/asset.js:805
 msgid "Depreciation Posting Date cannot be before Available-for-use Date"
 msgstr "La date de comptabilisation de l'amortissement ne peut pas être avant la date de mise en service"
 
@@ -17909,7 +17906,7 @@ msgstr "Différence (D - C)"
 msgid "Difference Account"
 msgstr "Compte d'écart"
 
-#: stock/doctype/stock_entry/stock_entry.py:559
+#: stock/doctype/stock_entry/stock_entry.py:560
 msgid "Difference Account must be a Asset/Liability type account, since this Stock Entry is an Opening Entry"
 msgstr "Le compte d'écart doit être un compte de type Actif/Passif, car cette écriture de stock est une écriture d'à-nouveaux"
 
@@ -18245,7 +18242,7 @@ msgid "Discount Account"
 msgstr "Compte de remise"
 
 #. Label of the discount_allowed_account (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:373 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:374 setup/doctype/company/company.json
 msgid "Discount Allowed Account"
 msgstr "Compte de remises autorisées"
 
@@ -18295,7 +18292,7 @@ msgid "Discount Percentage"
 msgstr "Pourcentage de remise"
 
 #. Label of the discount_received_account (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:378 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:379 setup/doctype/company/company.json
 msgid "Discount Received Account"
 msgstr "Compte de remises reçues"
 
@@ -18425,6 +18422,12 @@ msgstr "Les remises seront appliquées de manière séquentielles, comme 1 achet
 #: accounts/doctype/ledger_health_monitor/ledger_health_monitor.json
 msgid "Discrepancy between General and Payment Ledger"
 msgstr "Ecarts entre le grand livre et le livre des paiements"
+
+#. Label of the discretionary_reason (Data) field in DocType 'Loyalty Point
+#. Entry'
+#: accounts/doctype/loyalty_point_entry/loyalty_point_entry.json
+msgid "Discretionary Reason"
+msgstr ""
 
 #. Label of the dislike_count (Float) field in DocType 'Video'
 #: utilities/doctype/video/video.json
@@ -18642,11 +18645,11 @@ msgstr "Ne pas mettre à jour les variantes à l'enregistrement."
 msgid "Do reposting for each Stock Transaction"
 msgstr "Effectuer une recomptabilisation à chaque transaction de stock"
 
-#: assets/doctype/asset/asset.js:822
+#: assets/doctype/asset/asset.js:825
 msgid "Do you really want to restore this scrapped asset?"
 msgstr "Voulez-vous vraiment restaurer cet actif mis au rebut ?"
 
-#: assets/doctype/asset/asset.js:810
+#: assets/doctype/asset/asset.js:813
 msgid "Do you really want to scrap this asset?"
 msgstr "Voulez-vous vraiment mettre cet actif au rebut ?"
 
@@ -19518,7 +19521,7 @@ msgstr "Ells (UK)"
 #: crm/report/lead_details/lead_details.py:41
 #: projects/doctype/project_user/project_user.json
 #: selling/page/point_of_sale/pos_item_cart.js:881
-#: setup/doctype/company/company.js:538 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:539 setup/doctype/company/company.json
 #: venue/doctype/event_registration/event_registration.js:91
 msgid "Email"
 msgstr "Email"
@@ -19929,11 +19932,11 @@ msgid "Enable Item Booking"
 msgstr "Autoriser les réservations d'articles"
 
 #. Label of the enable_perpetual_inventory (Check) field in DocType 'Company'
-#: setup/doctype/company/company.js:438 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:439 setup/doctype/company/company.json
 msgid "Enable Perpetual Inventory"
 msgstr "Autoriser l'inventaire permanent"
 
-#: setup/doctype/company/company.js:443
+#: setup/doctype/company/company.js:444
 msgid "Enable Perpetual Inventory For Non Stock Items"
 msgstr "Autoriser l'inventaire permanent pour les articles non stockés"
 
@@ -19961,11 +19964,11 @@ msgstr "Activer le suivi Youtube"
 msgid "Enable it if users want to consider rejected materials to dispatch."
 msgstr "Activez cette options si les utilisateurs veulent prendre en compte des produits rejetés pour créer leur expédition."
 
-#: setup/doctype/company/company.js:444
+#: setup/doctype/company/company.js:445
 msgid "Enable or disable the perpetual inventory mode for non stock items."
 msgstr "Autoriser/désactiver l'inventaire permanent pour les articles non stockés"
 
-#: setup/doctype/company/company.js:439
+#: setup/doctype/company/company.js:440
 msgid "Enable or disable the perpetual inventory mode. In perpetual inventory, accounting entries are made for each stock ledger transaction."
 msgstr "Autoriser/désactiver le mode 'inventaire permanent'. En inventaire permanent, des écritures comptables sont faites à chaque mouvement de stock"
 
@@ -20076,7 +20079,7 @@ msgstr "Envoyer"
 #: projects/doctype/task_assignment/task_assignment.json
 #: projects/doctype/timesheet/timesheet.json
 #: projects/report/project_summary/project_summary.py:74
-#: public/js/financial_statements.js:192 public/js/setup_wizard.js:42
+#: public/js/financial_statements.js:195 public/js/setup_wizard.js:42
 #: selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.js:24
 #: setup/doctype/vehicle/vehicle.json
 #: support/doctype/service_level_agreement/service_level_agreement.json
@@ -20118,7 +20121,7 @@ msgstr "Terminer le transit"
 #: accounts/report/financial_ratios/financial_ratios.js:25
 #: accounts/report/monthly_recurring_revenue/monthly_recurring_revenue.js:56
 #: assets/report/fixed_asset_register/fixed_asset_register.js:90
-#: public/js/financial_statements.js:208
+#: public/js/financial_statements.js:211
 msgid "End Year"
 msgstr "Année de fin"
 
@@ -20655,7 +20658,7 @@ msgstr "Exemple: N° de série {0} réservé dans {1}."
 
 #. Label of the exception_budget_approver_role (Link) field in DocType
 #. 'Company'
-#: setup/doctype/company/company.js:508 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:509 setup/doctype/company/company.json
 msgid "Exception Budget Approver Role"
 msgstr "Rôle d'approbateur de budget exceptionnel"
 
@@ -20680,7 +20683,7 @@ msgid "Excessive machine set up time"
 msgstr "Temps de mise en route de la machine excessif"
 
 #. Label of the exchange_gain_loss_account (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:383 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:384 setup/doctype/company/company.json
 msgid "Exchange Gain / Loss Account"
 msgstr "Compte de gains / pertes de change"
 
@@ -20905,7 +20908,7 @@ msgstr "Date de clôture attendue"
 msgid "Expected Delivery Date"
 msgstr "Date de livraison prévue"
 
-#: selling/doctype/sales_order/sales_order.py:335
+#: selling/doctype/sales_order/sales_order.py:337
 msgid "Expected Delivery Date should be after Sales Order Date"
 msgstr "La date de livraison prévue doit être après la date indiquée sur la commande client"
 
@@ -21069,7 +21072,7 @@ msgstr "Charges"
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:47
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:65
 #: accounts/report/account_balance/account_balance.js:48
-#: setup/doctype/company/company.js:483
+#: setup/doctype/company/company.js:484
 msgid "Expenses Included In Asset Valuation"
 msgstr "Dépenses incluses dans la valorisation de l'actif"
 
@@ -21078,7 +21081,7 @@ msgstr "Dépenses incluses dans la valorisation de l'actif"
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:50
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:69
 #: accounts/report/account_balance/account_balance.js:49
-#: setup/doctype/company/company.js:468
+#: setup/doctype/company/company.js:469
 msgid "Expenses Included In Valuation"
 msgstr "Dépenses incluses dans la valorisation"
 
@@ -21260,7 +21263,7 @@ msgstr "Ligne d'import de FEC"
 msgid "FEC Import Settings"
 msgstr "Paramètres d'import de FEC"
 
-#: regional/doctype/fec_import/fec_import.py:368
+#: regional/doctype/fec_import/fec_import.py:369
 msgid "FEC reconciliation error"
 msgstr "Journal des erreurs de réconciliation"
 
@@ -21344,7 +21347,7 @@ msgstr "Fahrenheit"
 #: stock/doctype/closing_stock_balance/closing_stock_balance.json
 #: stock/doctype/repost_item_valuation/repost_item_valuation.json
 #: support/doctype/issue/issue.json telephony/doctype/call_log/call_log.json
-#: utilities/bulk_transaction.py:207
+#: utilities/bulk_transaction.py:212
 #: venue/doctype/event_registration/event_registration.json
 msgid "Failed"
 msgstr "Échec"
@@ -21434,7 +21437,7 @@ msgstr "Fathom"
 #. Label of the fax (Data) field in DocType 'Prospect'
 #. Label of the fax (Data) field in DocType 'Company'
 #: crm/doctype/lead/lead.json crm/doctype/prospect/prospect.json
-#: setup/doctype/company/company.js:533 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:534 setup/doctype/company/company.json
 msgid "Fax"
 msgstr "Fax"
 
@@ -21614,7 +21617,7 @@ msgstr "Fichier à renommer"
 #: accounts/report/consolidated_financial_statement/consolidated_financial_statement.js:17
 #: accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.js:17
 #: accounts/report/monthly_recurring_revenue/monthly_recurring_revenue.js:17
-#: public/js/financial_statements.js:167
+#: public/js/financial_statements.js:170
 msgid "Filter Based On"
 msgstr "Filtres basés sur"
 
@@ -21758,7 +21761,7 @@ msgstr "Finance"
 #: assets/doctype/asset_shift_allocation/asset_shift_allocation.json
 #: assets/doctype/asset_value_adjustment/asset_value_adjustment.json
 #: assets/report/fixed_asset_register/fixed_asset_register.js:49
-#: public/js/financial_statements.js:161
+#: public/js/financial_statements.js:164
 msgid "Finance Book"
 msgstr "Livre comptable"
 
@@ -21786,7 +21789,7 @@ msgstr "Livres comptables"
 msgid "Finance Manager"
 msgstr "Directeur financier"
 
-#: setup/doctype/company/company.js:284
+#: setup/doctype/company/company.js:285
 msgid "Finance book used by default for this company."
 msgstr "Livre comptable utilisé par défaut pour cette société"
 
@@ -21802,7 +21805,7 @@ msgstr "Services financiers"
 #. Label of a Card Break in the Accounting Workspace
 #: accounts/doctype/account/account_tree.js:171
 #: accounts/workspace/accounting/accounting.json
-#: public/js/financial_statements.js:130
+#: public/js/financial_statements.js:133
 msgid "Financial Statements"
 msgstr "États financiers"
 
@@ -21967,7 +21970,7 @@ msgstr "Entrepôt de produits finis"
 msgid "Finished Goods based Operating Cost"
 msgstr "Coûts d'exploitation du produit fini"
 
-#: stock/doctype/stock_entry/stock_entry.py:1306
+#: stock/doctype/stock_entry/stock_entry.py:1335
 msgid "Finished Item {0} does not match with Work Order {1}"
 msgstr "Les articles terminés {0} ne correspondent pas avec l'ordre de travail {1}"
 
@@ -22013,7 +22016,7 @@ msgid "First Response Due"
 msgstr "Première réponse due le"
 
 #: support/doctype/issue/test_issue.py:239
-#: support/doctype/service_level_agreement/service_level_agreement.py:867
+#: support/doctype/service_level_agreement/service_level_agreement.py:902
 msgid "First Response SLA Failed by {}"
 msgstr "Première réponse SLA échoué par {}"
 
@@ -22311,7 +22314,7 @@ msgstr "Pour la liste de prix"
 msgid "For Production"
 msgstr "Pour la production"
 
-#: stock/doctype/stock_entry/stock_entry.py:646
+#: stock/doctype/stock_entry/stock_entry.py:647
 msgid "For Quantity (Manufactured Qty) is mandatory"
 msgstr "Pour Quantité (Qté Produite) est obligatoire"
 
@@ -22387,7 +22390,7 @@ msgstr "Pour plus d'informations, {0}."
 msgid "For operation {0}: Quantity ({1}) can not be greater than pending quantity({2})"
 msgstr "Pour l'opération {0} : La quantité ({1}) ne peut être supérieure à la quantité en attente ({2})."
 
-#: stock/doctype/stock_entry/stock_entry.py:1344
+#: stock/doctype/stock_entry/stock_entry.py:1373
 msgid "For quantity {0} should not be greater than allowed quantity {1}"
 msgstr "La quantité {0} ne devrait pas être supérieure à la quantité autorisée {1}"
 
@@ -22413,6 +22416,10 @@ msgstr "Le champ {0} est obligatoire pour la condition 'Appliquer la règle sur 
 #: stock/doctype/item_customer_detail/item_customer_detail.json
 msgid "For the convenience of customers, these codes can be used in print formats like Invoices and Delivery Notes"
 msgstr "Pour la commodité des clients, ces codes peuvent être utilisés dans des formats d'impression comme les Factures et les Bons de Livraison"
+
+#: stock/doctype/stock_entry/stock_entry.py:789
+msgid "For the item {0}, the quantity should be {1} according to the BOM {2}."
+msgstr ""
 
 #: controllers/stock_controller.py:263
 msgid "For the {0}, no stock is available for the return in the warehouse {1}."
@@ -22826,6 +22833,12 @@ msgstr "Depuis la date d'échéance"
 msgid "From Employee"
 msgstr "De l'employé"
 
+#. Label of the from_external_ecomm_platform (Check) field in DocType 'Coupon
+#. Code'
+#: accounts/doctype/coupon_code/coupon_code.json
+msgid "From External Ecomm Platform"
+msgstr ""
+
 #: accounts/report/budget_variance_report/budget_variance_report.js:45
 msgid "From Fiscal Year"
 msgstr "À partir de l'année fiscale"
@@ -23136,14 +23149,14 @@ msgstr "D'autres nœuds peuvent être créés uniquement sous les nœuds de type
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:186
 #: accounts/report/accounts_receivable/accounts_receivable.html:155
-#: accounts/report/accounts_receivable/accounts_receivable.py:1075
+#: accounts/report/accounts_receivable/accounts_receivable.py:1091
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:180
 msgid "Future Payment Amount"
 msgstr "Montant du paiement futur"
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:185
 #: accounts/report/accounts_receivable/accounts_receivable.html:154
-#: accounts/report/accounts_receivable/accounts_receivable.py:1074
+#: accounts/report/accounts_receivable/accounts_receivable.py:1090
 msgid "Future Payment Ref"
 msgstr "Réf. du paiement futur"
 
@@ -23216,7 +23229,7 @@ msgid "Gain/Loss"
 msgstr "Gain/Perte"
 
 #. Label of the disposal_account (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:488 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:489 setup/doctype/company/company.json
 msgid "Gain/Loss Account on Asset Disposal"
 msgstr "Compte de Cessions des Immobilisations"
 
@@ -23748,7 +23761,7 @@ msgstr "Bien en transit"
 msgid "Goods Transferred"
 msgstr "Bien transférés"
 
-#: stock/doctype/stock_entry/stock_entry.py:1696
+#: stock/doctype/stock_entry/stock_entry.py:1725
 msgid "Goods are already received against the outward entry {0}"
 msgstr "Biens déjà reçus pour l'écriture sortante {0}"
 
@@ -24234,7 +24247,7 @@ msgstr "Semestriel"
 #: accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.js:69
 #: accounts/report/monthly_recurring_revenue/monthly_recurring_revenue.js:69
 #: manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.js:60
-#: public/js/financial_statements.js:221
+#: public/js/financial_statements.js:224
 #: public/js/purchase_trends_filters.js:21 public/js/sales_trends_filters.js:13
 #: selling/report/sales_partner_target_variance_based_on_item_group/sales_partner_target_variance_based_on_item_group.js:35
 #: selling/report/sales_person_target_variance_based_on_item_group/sales_person_target_variance_based_on_item_group.js:35
@@ -24257,6 +24270,10 @@ msgstr "Semestriel"
 #: setup/setup_wizard/data/uom_data.json
 msgid "Hand"
 msgstr "Main"
+
+#: accounts/report/accounts_payable/accounts_payable.js:164
+msgid "Handle Employee Advances"
+msgstr ""
 
 #: setup/setup_wizard/operations/install_fixtures.py:204
 msgid "Hardware"
@@ -24595,7 +24612,7 @@ msgstr "Liste de jours fériés"
 msgid "Holiday List Name"
 msgstr "Nom de la liste de jours fériés"
 
-#: setup/doctype/company/company.js:279
+#: setup/doctype/company/company.js:280
 msgid "Holiday list used by default for this company unless specified differently at a lower level."
 msgstr "Liste de jours fériés utilisée par défaut pour cette société sauf indication contraire à un niveau inférieur."
 
@@ -24897,6 +24914,12 @@ msgstr "Si coché, le champ 'En Lettre' ne sera visible dans aucune transaction"
 #: setup/doctype/global_defaults/global_defaults.json
 msgid "If disable, 'Rounded Total' field will not be visible in any transaction"
 msgstr "Si coché, le champ 'Total Arrondi' ne sera visible dans aucune transaction."
+
+#. Description of the 'Manufacture Sub-assembly in Operation' (Check) field in
+#. DocType 'Manufacturing Settings'
+#: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
+msgid "If enabled then system will manufacture Sub-assembly against the Job Card (operation)."
+msgstr ""
 
 #. Description of the 'Ignore Pricing Rule' (Check) field in DocType 'Pick
 #. List'
@@ -25570,7 +25593,7 @@ msgstr "En production"
 #. Option for the 'Tracking Status' (Select) field in DocType 'Shipment'
 #. Option for the 'Status' (Select) field in DocType 'Call Log'
 #: accounts/doctype/ledger_merge/ledger_merge.js:19
-#: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:37
+#: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:46
 #: accounts/doctype/period_closing_voucher/period_closing_voucher.json
 #: crm/doctype/email_campaign/email_campaign.json
 #: erpnext_integrations/doctype/quickbooks_migrator/quickbooks_migrator.js:60
@@ -26068,6 +26091,10 @@ msgstr "Lot consommé incorrect"
 msgid "Incorrect Check in (group) Warehouse for Reorder"
 msgstr "Erreur d'entrepôt sélectionné pour le réapprovisionnement"
 
+#: stock/doctype/stock_entry/stock_entry.py:794
+msgid "Incorrect Component Quantity"
+msgstr ""
+
 #: assets/doctype/asset/asset.py:276
 #: assets/doctype/asset_value_adjustment/asset_value_adjustment.py:53
 msgid "Incorrect Date"
@@ -26332,7 +26359,7 @@ msgstr "Note d'Installation"
 msgid "Installation Note Item"
 msgstr "Article Remarque d'Installation"
 
-#: stock/doctype/delivery_note/delivery_note.py:755
+#: stock/doctype/delivery_note/delivery_note.py:738
 msgid "Installation Note {0} has already been submitted"
 msgstr "Note d'Installation {0} à déjà été sousmise"
 
@@ -26395,7 +26422,7 @@ msgstr "Autorisations insuffisantes"
 #: stock/doctype/pick_list/pick_list.py:102
 #: stock/doctype/pick_list/pick_list.py:118
 #: stock/doctype/pick_list/pick_list.py:901
-#: stock/doctype/stock_entry/stock_entry.py:765
+#: stock/doctype/stock_entry/stock_entry.py:766
 #: stock/serial_batch_bundle.py:1012 stock/stock_ledger.py:1471
 #: stock/stock_ledger.py:1945
 msgid "Insufficient Stock"
@@ -26519,7 +26546,7 @@ msgid "Inter Warehouse Transfer Settings"
 msgstr "Paramètres de transfert inter-entrepôts"
 
 #. Label of the inter_banks_transfer_account (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:348 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:349 setup/doctype/company/company.json
 msgid "Inter-banks transfer account"
 msgstr "Compte de transfert inter-bancaire"
 
@@ -26649,7 +26676,7 @@ msgstr "Commande avec limites non valide pour le client et l'article sélectionn
 msgid "Invalid Child Procedure"
 msgstr "Procédure enfant invalide"
 
-#: accounts/doctype/sales_invoice/sales_invoice.py:2095
+#: accounts/doctype/sales_invoice/sales_invoice.py:2096
 msgid "Invalid Company for Inter Company Transaction."
 msgstr "Société invalide pour une transaction inter-société"
 
@@ -26662,7 +26689,7 @@ msgstr "Centre de coût non valide"
 msgid "Invalid Credentials"
 msgstr "Identifiants invalides"
 
-#: selling/doctype/sales_order/sales_order.py:337
+#: selling/doctype/sales_order/sales_order.py:339
 msgid "Invalid Delivery Date"
 msgstr "Date de livraison invalide"
 
@@ -26670,7 +26697,7 @@ msgstr "Date de livraison invalide"
 msgid "Invalid Document"
 msgstr "Document non valide"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:161
+#: support/doctype/service_level_agreement/service_level_agreement.py:196
 msgid "Invalid Document Type"
 msgstr "Type de document non valide"
 
@@ -26749,7 +26776,7 @@ msgstr "Programme non valide"
 msgid "Invalid Selling Price"
 msgstr "Prix de vente invalide"
 
-#: stock/doctype/stock_entry/stock_entry.py:1383
+#: stock/doctype/stock_entry/stock_entry.py:1412
 msgid "Invalid Serial and Batch Bundle"
 msgstr "Ensemble de Série et Lot"
 
@@ -26792,11 +26819,11 @@ msgstr "Clé de résultat non valide. Réponse :"
 msgid "Invalid value {0} for {1} against account {2}"
 msgstr "Valeur invalide {0} pour {1} en contrepartie du compte {2}"
 
-#: accounts/doctype/pricing_rule/utils.py:202 assets/doctype/asset/asset.js:667
+#: accounts/doctype/pricing_rule/utils.py:202 assets/doctype/asset/asset.js:670
 msgid "Invalid {0}"
 msgstr "Invalide {0}"
 
-#: accounts/doctype/sales_invoice/sales_invoice.py:2093
+#: accounts/doctype/sales_invoice/sales_invoice.py:2094
 msgid "Invalid {0} for Inter Company Transaction."
 msgstr "{0} invalide pour une transaction inter-société"
 
@@ -26867,7 +26894,7 @@ msgstr "Date de la facture"
 msgid "Invoice Discounting"
 msgstr "Affacturage client"
 
-#: accounts/report/accounts_receivable/accounts_receivable.py:1056
+#: accounts/report/accounts_receivable/accounts_receivable.py:1072
 msgid "Invoice Grand Total"
 msgstr "Total de la facture"
 
@@ -26964,7 +26991,7 @@ msgstr "Facturé"
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:169
 #: accounts/report/accounts_receivable/accounts_receivable.html:144
-#: accounts/report/accounts_receivable/accounts_receivable.py:1058
+#: accounts/report/accounts_receivable/accounts_receivable.py:1074
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:168
 #: accounts/report/customer_ledger_summary/customer_ledger_summary.py:103
 msgid "Invoiced Amount"
@@ -26984,7 +27011,7 @@ msgstr "Qté facturée"
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.json
 #: accounts/doctype/payment_reconciliation/payment_reconciliation.json
 #: accounts/doctype/pos_profile/pos_profile.json
-#: accounts/doctype/sales_invoice/sales_invoice.py:2144
+#: accounts/doctype/sales_invoice/sales_invoice.py:2145
 #: buying/doctype/supplier/supplier.json
 #: selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:62
 #: venue/doctype/event_registration/event_registration.js:73
@@ -27695,7 +27722,7 @@ msgstr "Articles utilisés dans un ordre de travail"
 
 #. Label of the issues_sb (Section Break) field in DocType 'Support Settings'
 #. Label of a Card Break in the Support Workspace
-#: support/doctype/issue/issue.py:141
+#: support/doctype/issue/issue.py:181
 #: support/doctype/support_settings/support_settings.json
 #: support/workspace/support/support.json
 msgid "Issues"
@@ -28607,7 +28634,7 @@ msgstr "Paramètres du prix de l'article"
 msgid "Item Price Stock"
 msgstr "Stock et prix par article"
 
-#: stock/get_item_details.py:933
+#: stock/get_item_details.py:935
 msgid "Item Price added for {0} in Price List {1}"
 msgstr "Prix de l'article ajouté pour {0} dans la liste de prix {1}"
 
@@ -28615,7 +28642,7 @@ msgstr "Prix de l'article ajouté pour {0} dans la liste de prix {1}"
 msgid "Item Price appears multiple times based on Price List, Supplier/Customer, Currency, Item, Batch, UOM, Qty, and Dates."
 msgstr "Le prix de l'article a été enregistré plusieurs fois sur la base de la liste de prix, des fournisseurs/clients, de la devise, de l'article, du lot, de l'unité de mesure, de la quantité ou des dates."
 
-#: stock/get_item_details.py:917
+#: stock/get_item_details.py:919
 msgid "Item Price updated for {0} in Price List {1}"
 msgstr "Prix de l'article mis à jour pour {0} dans la liste de prix {1}"
 
@@ -28877,7 +28904,7 @@ msgstr "Article réservé par l'utilisateur. Cet article sera également utilis�
 msgid "Item code not specified for Event Registration"
 msgstr "Aucun code article n'est renseigné dans les <strong>Paramètres du lieu</strong> pour les inscriptions aux événement."
 
-#: stock/doctype/stock_entry/stock_entry.py:2485
+#: stock/doctype/stock_entry/stock_entry.py:2514
 msgid "Item for row {0} does not match Material Request"
 msgstr "L'article à ligne {0} ne correspond pas à la demande de matériel"
 
@@ -28911,7 +28938,7 @@ msgstr "Opération de l'article"
 msgid "Item qty can not be updated as raw materials are already processed."
 msgstr "La qté de matériel ne peut pas être mise à jour car les matières premières ont déjà été utilisées."
 
-#: stock/doctype/stock_entry/stock_entry.py:847
+#: stock/doctype/stock_entry/stock_entry.py:876
 msgid "Item rate has been updated to zero as Allow Zero Valuation Rate is checked for item {0}"
 msgstr "Le taux de valorisation de l'article a été mis à 0 car la case 'Autoriser un taux de valorisation égal à 0' est cochée pour l'article {0}"
 
@@ -28960,7 +28987,7 @@ msgstr "L'article {0} a déjà été retourné"
 msgid "Item {0} has been disabled"
 msgstr "L'article {0} a été désactivé"
 
-#: selling/doctype/sales_order/sales_order.py:699
+#: selling/doctype/sales_order/sales_order.py:701
 msgid "Item {0} has no Serial No. Only serialized items can have delivery based on Serial No"
 msgstr "L'article {0} n'a pas de numéro de série. Seuls les articles sérialisés peuvent avoir une livraison basée sur le numéro de série."
 
@@ -28992,7 +29019,7 @@ msgstr "L'article {0} n'est pas un article avec un numéro de série"
 msgid "Item {0} is not a stock Item"
 msgstr "Article {0} n'est pas un article stocké"
 
-#: stock/doctype/stock_entry/stock_entry.py:1616
+#: stock/doctype/stock_entry/stock_entry.py:1645
 msgid "Item {0} is not active or end of life has been reached"
 msgstr "L'article {0} n'est pas actif ou sa fin de vie a été atteinte"
 
@@ -29016,7 +29043,7 @@ msgstr "L'article {0} doit être un Article Sous-traité"
 msgid "Item {0} must be a non-stock item"
 msgstr "L'article {0} doit être un article hors stock"
 
-#: stock/doctype/stock_entry/stock_entry.py:1128
+#: stock/doctype/stock_entry/stock_entry.py:1157
 msgid "Item {0} not found in 'Raw Materials Supplied' table in {1} {2}"
 msgstr "L'article {0} n'a pas pu être trouvé dans la table 'Matières premières fournies' du document {1} {2}"
 
@@ -29197,7 +29224,7 @@ msgstr "Articles pour demande de matières premières"
 msgid "Items in Transactions"
 msgstr "Transactions du point de vente"
 
-#: stock/doctype/stock_entry/stock_entry.py:843
+#: stock/doctype/stock_entry/stock_entry.py:872
 msgid "Items rate has been updated to zero as Allow Zero Valuation Rate is checked for the following items: {0}"
 msgstr "Le prix unitaire de l'article a été remis à zéro, car le champ 'Autoriser un taux de valorisation égal à zéro' est cochée pour les articles suivants: {0}"
 
@@ -29250,8 +29277,6 @@ msgstr "Capacité de la carte"
 #. Label of the job_card (Link) field in DocType 'Purchase Order Item'
 #. Option for the 'Transfer Material Against' (Select) field in DocType 'BOM'
 #. Name of a DocType
-#. Label of the job_card_section (Section Break) field in DocType
-#. 'Manufacturing Settings'
 #. Label of the job_card_section (Section Break) field in DocType 'Operation'
 #. Option for the 'Transfer Material Against' (Select) field in DocType 'Work
 #. Order'
@@ -29266,7 +29291,6 @@ msgstr "Capacité de la carte"
 #: manufacturing/doctype/bom/bom.json
 #: manufacturing/doctype/job_card/job_card.json
 #: manufacturing/doctype/job_card/job_card.py:839
-#: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 #: manufacturing/doctype/operation/operation.json
 #: manufacturing/doctype/work_order/work_order.js:319
 #: manufacturing/doctype/work_order/work_order.json
@@ -29325,6 +29349,12 @@ msgstr "Récapitulatif des cartes de travail"
 #: manufacturing/doctype/job_card_time_log/job_card_time_log.json
 msgid "Job Card Time Log"
 msgstr "Journal des heures des cartes de travail"
+
+#. Label of the job_card_section (Tab Break) field in DocType 'Manufacturing
+#. Settings'
+#: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
+msgid "Job Card and Capacity Planning"
+msgstr ""
 
 #: manufacturing/doctype/job_card/job_card.py:1238
 msgid "Job Card {0} has been completed"
@@ -31188,7 +31218,7 @@ msgstr "La création d'écritures de journal associées aux comptes d'acompte {0
 #: assets/doctype/asset/asset.js:122 assets/doctype/asset/asset.js:131
 #: assets/doctype/asset/asset.js:139 assets/doctype/asset/asset.js:148
 #: assets/doctype/asset/asset.js:158 assets/doctype/asset/asset.js:174
-#: setup/doctype/company/company.js:124
+#: setup/doctype/company/company.js:125
 msgid "Manage"
 msgstr "Gérer"
 
@@ -31355,6 +31385,12 @@ msgstr "Une écriture manuelle ne peut pas être créée! Désactivez les écrit
 msgid "Manufacture"
 msgstr "Production"
 
+#. Label of the manufacture_sub_assembly_in_operation (Check) field in DocType
+#. 'Manufacturing Settings'
+#: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
+msgid "Manufacture Sub-assembly in Operation"
+msgstr ""
+
 #. Description of the 'Material Request' (Link) field in DocType 'Work Order'
 #: manufacturing/doctype/work_order/work_order.json
 msgid "Manufacture against Material Request"
@@ -31477,7 +31513,7 @@ msgstr "Date de production"
 msgid "Manufacturing Manager"
 msgstr "Responsable de production"
 
-#: stock/doctype/stock_entry/stock_entry.py:1819
+#: stock/doctype/stock_entry/stock_entry.py:1848
 msgid "Manufacturing Quantity is mandatory"
 msgstr "Quantité de production obligatoire"
 
@@ -31904,7 +31940,7 @@ msgstr "Planification des demandes de matériel"
 msgid "Material Request Type"
 msgstr "Type de demande de matériel"
 
-#: selling/doctype/sales_order/sales_order.py:1753
+#: selling/doctype/sales_order/sales_order.py:1755
 msgid "Material Request not created, as quantity for Raw Materials already available."
 msgstr "La demande de matériel n'a pas été créée, car la quantité de matières premières est déjà disponible"
 
@@ -32109,11 +32145,11 @@ msgstr "Prix net maximal"
 msgid "Maximum Payment Amount"
 msgstr "Montant maximal du paiement"
 
-#: stock/doctype/stock_entry/stock_entry.py:3007
+#: stock/doctype/stock_entry/stock_entry.py:3036
 msgid "Maximum Samples - {0} can be retained for Batch {1} and Item {2}."
 msgstr "Maximum d'échantillons - {0} peut être conservé pour le lot {1} et l'article {2}."
 
-#: stock/doctype/stock_entry/stock_entry.py:2998
+#: stock/doctype/stock_entry/stock_entry.py:3027
 msgid "Maximum Samples - {0} have already been retained for Batch {1} and Item {2} in Batch {3}."
 msgstr "Nombre maximum d'échantillons - {0} ont déjà été conservés pour le lot {1} et l'article {2} dans le lot {3}."
 
@@ -32624,8 +32660,8 @@ msgstr "Manquant"
 #: accounts/doctype/pos_opening_entry/pos_opening_entry.py:44
 #: accounts/doctype/pos_profile/pos_profile.py:115
 #: accounts/doctype/purchase_invoice/purchase_invoice.py:615
-#: accounts/doctype/sales_invoice/sales_invoice.py:2160
-#: accounts/doctype/sales_invoice/sales_invoice.py:2718
+#: accounts/doctype/sales_invoice/sales_invoice.py:2161
+#: accounts/doctype/sales_invoice/sales_invoice.py:2719
 #: assets/doctype/asset_category/asset_category.py:117
 msgid "Missing Account"
 msgstr "Compte manquant"
@@ -32642,7 +32678,7 @@ msgstr "Centre de coût manquant"
 msgid "Missing Finance Book"
 msgstr "Livre comptable manquant"
 
-#: stock/doctype/stock_entry/stock_entry.py:1322
+#: stock/doctype/stock_entry/stock_entry.py:1351
 msgid "Missing Finished Good"
 msgstr "Produit fini manquant"
 
@@ -32812,7 +32848,7 @@ msgstr "Mode de paiement"
 msgid "Mode of Payment"
 msgstr "Mode de paiement"
 
-#: venue/doctype/event_registration/event_registration.py:500
+#: venue/doctype/event_registration/event_registration.py:502
 msgid "Mode of Payment '{0}' must have a Fee Account and Cost Center for the fees ({1}) to be correctly assigned."
 msgstr "La passerelle de paiement '{0}' doit être associée à un compte de frais et un centre de coût pour que les frais ({1}) soit correctement affectés"
 
@@ -32971,7 +33007,7 @@ msgstr "Mois (s) après la fin du mois de la facture"
 #: maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json
 #: manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.js:58
 #: manufacturing/report/production_analytics/production_analytics.js:35
-#: public/js/financial_statements.js:219
+#: public/js/financial_statements.js:222
 #: public/js/purchase_trends_filters.js:19 public/js/sales_trends_filters.js:11
 #: public/js/stock_analytics.js:53
 #: quality_management/doctype/quality_goal/quality_goal.json
@@ -33034,7 +33070,7 @@ msgid "Monthly Recurring Revenue"
 msgstr "Revenu mensuel récurrent"
 
 #. Label of the monthly_sales_target (Currency) field in DocType 'Company'
-#: setup/doctype/company/company.js:328 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:329 setup/doctype/company/company.json
 msgid "Monthly Sales Target"
 msgstr "Objectif de vente mensuel"
 
@@ -33225,7 +33261,7 @@ msgstr "Impossible d'utiliser des journaux comptables différents dans la même 
 msgid "Multiple fiscal years exist for the date {0}. Please set company in Fiscal Year"
 msgstr "Plusieurs Exercices existent pour la date {0}. Veuillez définir la société dans l'Exercice"
 
-#: stock/doctype/stock_entry/stock_entry.py:1329
+#: stock/doctype/stock_entry/stock_entry.py:1358
 msgid "Multiple items cannot be marked as finished item"
 msgstr "Plusieurs articles ne peuvent pas être notés comme des articles finis."
 
@@ -33283,7 +33319,7 @@ msgstr "N/A"
 #: crm/doctype/appointment/appointment.json
 #: crm/report/prospects_engaged_but_not_converted/prospects_engaged_but_not_converted.py:29
 #: manufacturing/doctype/bom_creator/bom_creator.js:45
-#: public/js/utils/serial_no_batch_selector.js:431
+#: public/js/utils/serial_no_batch_selector.js:460
 #: selling/doctype/installation_note/installation_note.json
 #: selling/doctype/quotation/quotation.js:297
 #: setup/doctype/employee_group/employee_group.json
@@ -33998,7 +34034,7 @@ msgstr "Aucune action"
 msgid "No Answer"
 msgstr "Aucune réponse"
 
-#: accounts/doctype/sales_invoice/sales_invoice.py:2262
+#: accounts/doctype/sales_invoice/sales_invoice.py:2263
 msgid "No Customer found for Inter Company Transactions which represents company {0}"
 msgstr "Aucun client représentant la société {0} trouvé pour la transaction inter-société"
 
@@ -34072,7 +34108,7 @@ msgstr "Aucun stock disponible actuellement"
 msgid "No Summary"
 msgstr "Aucun récapitulatif"
 
-#: accounts/doctype/sales_invoice/sales_invoice.py:2246
+#: accounts/doctype/sales_invoice/sales_invoice.py:2247
 msgid "No Supplier found for Inter Company Transactions which represents company {0}"
 msgstr "Aucun fournisseur représentant la société {0} trouvé pour la transaction inter-société"
 
@@ -34101,7 +34137,7 @@ msgstr "Aucun ordre de travail n'a été créé"
 msgid "No accounting entries for the following warehouses"
 msgstr "Pas d'écritures comptables pour les entrepôts suivants"
 
-#: selling/doctype/sales_order/sales_order.py:705
+#: selling/doctype/sales_order/sales_order.py:707
 msgid "No active BOM found for item {0}. Delivery by Serial No cannot be ensured"
 msgstr "Aucune nomenclature active trouvée pour l'article {0}. La livraison par numéro de série ne peut être assurée."
 
@@ -34312,7 +34348,7 @@ msgstr "Aucune valeur"
 msgid "No {0} Accounts found for this company."
 msgstr "Aucun compte de type {0} trouvé pour cette société"
 
-#: accounts/doctype/sales_invoice/sales_invoice.py:2310
+#: accounts/doctype/sales_invoice/sales_invoice.py:2311
 msgid "No {0} found for Inter Company Transactions."
 msgstr "Aucun {0} n'a été trouvé pour les transactions inter-sociétés."
 
@@ -34366,7 +34402,7 @@ msgstr "N°"
 #: accounts/doctype/mode_of_payment/mode_of_payment.py:70
 #: accounts/doctype/pos_invoice/pos_invoice.py:257
 #: accounts/doctype/sales_invoice/sales_invoice.py:556
-#: assets/doctype/asset/asset.js:628 assets/doctype/asset/asset.js:645
+#: assets/doctype/asset/asset.js:631 assets/doctype/asset/asset.js:648
 #: controllers/buying_controller.py:207
 #: selling/doctype/product_bundle/product_bundle.py:55
 msgid "Not Allowed"
@@ -34473,8 +34509,8 @@ msgstr "En Rupture de Stock"
 #: manufacturing/doctype/work_order/work_order.py:1266
 #: manufacturing/doctype/work_order/work_order.py:1408
 #: manufacturing/doctype/work_order/work_order.py:1475
-#: selling/doctype/sales_order/sales_order.py:885
-#: selling/doctype/sales_order/sales_order.py:1736
+#: selling/doctype/sales_order/sales_order.py:887
+#: selling/doctype/sales_order/sales_order.py:1738
 msgid "Not permitted"
 msgstr "Non autorisé"
 
@@ -34492,7 +34528,7 @@ msgstr "Non autorisé"
 #: selling/doctype/sales_order/sales_order.js:1249
 #: stock/doctype/item/item.js:524 stock/doctype/item/item.py:582
 #: stock/doctype/item_price/item_price.json
-#: stock/doctype/stock_entry/stock_entry.py:1330
+#: stock/doctype/stock_entry/stock_entry.py:1359
 #: stock/doctype/stock_reconciliation/stock_reconciliation.py:844
 #: templates/pages/timelog_info.html:43
 msgid "Note"
@@ -35029,7 +35065,7 @@ msgstr "Une seule commande de sous-traitance peut être créée pour une command
 msgid "Only one seat remaining."
 msgstr "Une seule place restante."
 
-#: stock/doctype/stock_entry/stock_entry.py:932
+#: stock/doctype/stock_entry/stock_entry.py:961
 msgid "Only one {0} entry can be created against the Work Order {1}"
 msgstr "Seuls {0} utilisateurs peuvent être inscrits sur ce poste d'événement"
 
@@ -35338,10 +35374,18 @@ msgstr "Récapitulatif des factures d'à-nouveaux"
 msgid "Opening Number of Booked Depreciations"
 msgstr "Nombre d'amortissement déjà comptabilisés à la création de l'actif"
 
+#: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:36
+msgid "Opening Purchase Invoices have been created."
+msgstr ""
+
 #: stock/report/batch_wise_balance_history/batch_wise_balance_history.py:86
 #: stock/report/stock_balance/stock_balance.py:425
 msgid "Opening Qty"
 msgstr "Quantité d'Ouverture"
+
+#: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:34
+msgid "Opening Sales Invoices have been created."
+msgstr ""
 
 #. Label of the opening_stock (Float) field in DocType 'Item'
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Reconciliation'
@@ -35363,10 +35407,6 @@ msgstr "Valeur d'Ouverture"
 #: accounts/workspace/accounting/accounting.json
 msgid "Opening and closing"
 msgstr "Ouverture et clôture"
-
-#: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:31
-msgid "Opening {0} Invoices created"
-msgstr "{0} factures d'à-nouveaux créées"
 
 #. Label of the operating_cost (Currency) field in DocType 'BOM'
 #. Label of the operating_cost (Currency) field in DocType 'BOM Operation'
@@ -35869,7 +35909,7 @@ msgstr "Commandes & Factures"
 
 #: buying/doctype/supplier/supplier_dashboard.py:15
 #: selling/doctype/customer/customer_dashboard.py:24
-#: selling/doctype/sales_order/sales_order.py:868
+#: selling/doctype/sales_order/sales_order.py:870
 #: setup/doctype/company/company_dashboard.py:23
 msgid "Orders"
 msgstr "Commandes"
@@ -36102,7 +36142,7 @@ msgstr "Solde"
 #: accounts/doctype/subscription/subscription.json
 #: accounts/doctype/subscription/subscription.py:427
 #: accounts/report/accounts_receivable/accounts_receivable.html:149
-#: accounts/report/accounts_receivable/accounts_receivable.py:1065
+#: accounts/report/accounts_receivable/accounts_receivable.py:1081
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:171
 #: accounts/report/purchase_register/purchase_register.py:289
 #: accounts/report/sales_register/sales_register.py:318
@@ -36585,7 +36625,7 @@ msgstr "Bordereau de Colis"
 msgid "Packing Slip Item"
 msgstr "Article Emballé"
 
-#: stock/doctype/delivery_note/delivery_note.py:771
+#: stock/doctype/delivery_note/delivery_note.py:754
 msgid "Packing Slip(s) cancelled"
 msgstr "Bordereau(x) de Colis annulé(s)"
 
@@ -36686,7 +36726,7 @@ msgstr "Payée"
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
 #: accounts/doctype/sales_invoice/sales_invoice.json
 #: accounts/report/accounts_receivable/accounts_receivable.html:146
-#: accounts/report/accounts_receivable/accounts_receivable.py:1059
+#: accounts/report/accounts_receivable/accounts_receivable.py:1075
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:169
 #: accounts/report/customer_ledger_summary/customer_ledger_summary.py:110
 #: accounts/report/pos_register/pos_register.py:215
@@ -37039,7 +37079,7 @@ msgstr "Partiellement réservé"
 msgid "Partially ordered"
 msgstr "Partiellement commandé"
 
-#: utilities/bulk_transaction.py:198
+#: utilities/bulk_transaction.py:203
 msgid "Partially successful"
 msgstr "Succès partiel"
 
@@ -37842,7 +37882,7 @@ msgstr "Demande de paiement"
 msgid "Payment Request Type"
 msgstr "Type de demande de paiement"
 
-#: accounts/doctype/payment_request/payment_request.py:680
+#: accounts/doctype/payment_request/payment_request.py:675
 msgid "Payment Request for {0}"
 msgstr "Demande de paiement pour {0}"
 
@@ -37889,7 +37929,7 @@ msgstr "État du paiement"
 #: accounts/doctype/payment_schedule/payment_schedule.json
 #: accounts/doctype/payment_term/payment_term.json
 #: accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json
-#: accounts/report/accounts_receivable/accounts_receivable.py:1055
+#: accounts/report/accounts_receivable/accounts_receivable.py:1071
 #: accounts/report/gross_profit/gross_profit.py:367
 #: selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:30
 msgid "Payment Term"
@@ -38457,7 +38497,7 @@ msgstr "Période basée sur"
 #: assets/doctype/asset_maintenance_task/asset_maintenance_task.json
 #: maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json
 #: manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.js:55
-#: public/js/financial_statements.js:216
+#: public/js/financial_statements.js:219
 #: selling/doctype/recurrence_period/recurrence_period.json
 msgid "Periodicity"
 msgstr "Périodicité"
@@ -38529,7 +38569,7 @@ msgstr "Téléphone Ext."
 
 #. Label of the phone_no (Data) field in DocType 'Company'
 #. Label of the phone_no (Data) field in DocType 'Warehouse'
-#: setup/doctype/company/company.js:528 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:529 setup/doctype/company/company.json
 #: stock/doctype/warehouse/warehouse.json
 msgid "Phone No"
 msgstr "N° de téléphone"
@@ -38984,7 +39024,7 @@ msgstr "Veuillez ajouter un IBAN dans le compte bancaire {0} pour le client {1}"
 msgid "Please add at least one company bank account. 'Is company account' must be checked."
 msgstr "Veuillez ajouter au moins un compte bancaire. 'Est le compte de la société' doit être coché."
 
-#: public/js/utils/serial_no_batch_selector.js:562
+#: public/js/utils/serial_no_batch_selector.js:591
 msgid "Please add atleast one Serial No / Batch No"
 msgstr "Veuillez ajouter au moins un numéro de série / lot"
 
@@ -39012,7 +39052,7 @@ msgstr "Veuillez ajuster la qté ou modifier {0} pour continuer."
 msgid "Please attach CSV file"
 msgstr "Veuillez attacher un fichier CSV"
 
-#: accounts/doctype/sales_invoice/sales_invoice.py:2849
+#: accounts/doctype/sales_invoice/sales_invoice.py:2850
 msgid "Please cancel and amend the Payment Entry"
 msgstr "Veuillez annuler et modifier l'entrée de paiement"
 
@@ -39065,7 +39105,7 @@ msgstr "Veuillez cliquer sur ‘Générer Calendrier' pour récupérer le N° S�
 msgid "Please click on 'Generate Schedule' to get schedule"
 msgstr "Veuillez cliquer sur ‘Générer Calendrier' pour obtenir le calendrier"
 
-#: regional/doctype/fec_import/fec_import.py:384
+#: regional/doctype/fec_import/fec_import.py:387
 msgid "Please configure a FEC Import Settings document for company {0}"
 msgstr "Veuillez configurer des Paramètres d'import de FEC pour la société {0}"
 
@@ -39190,7 +39230,7 @@ msgstr "Veuillez vous assurer que le compte {} {} est un compte créditeur. Modi
 msgid "Please ensure {} account {} is a Receivable account."
 msgstr "Veuillez vous assurer que le compte {} {} est un compte débiteur."
 
-#: stock/doctype/stock_entry/stock_entry.py:549
+#: stock/doctype/stock_entry/stock_entry.py:550
 msgid "Please enter <b>Difference Account</b> or set default <b>Stock Adjustment Account</b> for company {0}"
 msgstr "Veuillez sélectionner un <b>compte d'écart</b> ou définir un <b>compte de variation du stock</b> par défaut pour la société {0}"
 
@@ -39207,7 +39247,7 @@ msgstr "Veuillez entrer un Rôle Approbateur ou un Rôle Utilisateur"
 msgid "Please enter Cost Center"
 msgstr "Veuillez entrer un Centre de coûts"
 
-#: selling/doctype/sales_order/sales_order.py:343
+#: selling/doctype/sales_order/sales_order.py:345
 msgid "Please enter Delivery Date"
 msgstr "Entrez la Date de Livraison"
 
@@ -39472,7 +39512,7 @@ msgstr "Veuillez sélectionner le <b>Type de modèle</b> pour télécharger un m
 msgid "Please select Apply Discount On"
 msgstr "Veuillez sélectionnez Appliquer Remise Sur"
 
-#: selling/doctype/sales_order/sales_order.py:1701
+#: selling/doctype/sales_order/sales_order.py:1703
 msgid "Please select BOM against item {0}"
 msgstr "Veuillez sélectionner la nomenclature (nomenclature) pour l'article {0}"
 
@@ -39524,7 +39564,7 @@ msgstr "Veuillez sélectionner une Société Existante pour créer un Plan de Co
 msgid "Please select Finished Good Item for Service Item {0}"
 msgstr "Veuillez sélectionner un article de produit fini pour l'article de service {0}"
 
-#: assets/doctype/asset/asset.js:629 assets/doctype/asset/asset.js:646
+#: assets/doctype/asset/asset.js:632 assets/doctype/asset/asset.js:649
 msgid "Please select Item Code first"
 msgstr "Veuillez d'abord sélectionner un code d'article"
 
@@ -39552,7 +39592,7 @@ msgstr "Veuillez d'abord sélectionner la Date de comptabilisation"
 msgid "Please select Price List"
 msgstr "Veuillez sélectionner une Liste de prix"
 
-#: selling/doctype/sales_order/sales_order.py:1703
+#: selling/doctype/sales_order/sales_order.py:1705
 msgid "Please select Qty against item {0}"
 msgstr "Veuillez sélectionner Qté par rapport à l'élément {0}"
 
@@ -39568,7 +39608,7 @@ msgstr "Veuillez un n° de série/lot pour réserver ou modifier la réservation
 msgid "Please select Start Date and End Date for Item {0}"
 msgstr "Veuillez sélectionner la Date de Début et Date de Fin pour l'Article {0}"
 
-#: stock/doctype/stock_entry/stock_entry.py:1244
+#: stock/doctype/stock_entry/stock_entry.py:1273
 msgid "Please select Subcontracting Order instead of Purchase Order {0}"
 msgstr "Veuillez sélectionner un ordre de sous-traitance au lieu de la commande fournisseur {0}"
 
@@ -39607,7 +39647,7 @@ msgstr "Veuillez sélectionner une commande fournisseur de sous-traitance."
 msgid "Please select a Supplier"
 msgstr "Veuillez sélectionner un fournisseur"
 
-#: public/js/utils/serial_no_batch_selector.js:566
+#: public/js/utils/serial_no_batch_selector.js:595
 msgid "Please select a Warehouse"
 msgstr "Veuillez sélectionner un entrepôt"
 
@@ -39778,7 +39818,7 @@ msgstr "Veuillez sélectionner le type de programme à plusieurs niveaux pour pl
 msgid "Please select the company first"
 msgstr "Veuillez sélectionner la Société en premier"
 
-#: accounts/doctype/coupon_code/coupon_code.py:26
+#: accounts/doctype/coupon_code/coupon_code.py:48
 msgid "Please select the customer."
 msgstr "Veuillez sélectionner le client."
 
@@ -39793,7 +39833,7 @@ msgstr "Veuillez d'abord sélectionner le type de document"
 msgid "Please select the required filters"
 msgstr "Veuillez sélectionner les filtres obligatoires"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:161
+#: support/doctype/service_level_agreement/service_level_agreement.py:196
 msgid "Please select valid document type."
 msgstr "Veuillez sélectionner un type de document valide."
 
@@ -39905,7 +39945,7 @@ msgstr "Veuillez sélectionner une société"
 msgid "Please set a Cost Center for the Asset or set an Asset Depreciation Cost Center for the Company {}"
 msgstr "Veuillez sélectionner un centre de coûts pour l'actif ou une définir un centre de coût d'amortissement pour la société {}"
 
-#: selling/doctype/sales_order/sales_order.py:1490
+#: selling/doctype/sales_order/sales_order.py:1492
 msgid "Please set a Supplier against the Items to be considered in the Purchase Order."
 msgstr "Veuillez définir un fournisseur pour les articles à prendre en compte dans la commande fournisseur."
 
@@ -39939,19 +39979,19 @@ msgstr "Veuillez ajouter une adresse email dans le prospect {0}"
 msgid "Please set at least one row in the Taxes and Charges Table"
 msgstr "Veuillez ajouter au moins une ligne dans le tableau des taxes et frais"
 
-#: accounts/doctype/sales_invoice/sales_invoice.py:2157
+#: accounts/doctype/sales_invoice/sales_invoice.py:2158
 msgid "Please set default Cash or Bank account in Mode of Payment {0}"
 msgstr "Veuillez définir un compte de Caisse ou de Banque par défaut pour le Mode de Paiement {0}"
 
 #: accounts/doctype/pos_opening_entry/pos_opening_entry.py:41
 #: accounts/doctype/pos_profile/pos_profile.py:112
-#: accounts/doctype/sales_invoice/sales_invoice.py:2715
+#: accounts/doctype/sales_invoice/sales_invoice.py:2716
 msgid "Please set default Cash or Bank account in Mode of Payment {}"
 msgstr "Veuillez définir un compte de banque ou de caisse par défaut dans le mode de paiement {}"
 
 #: accounts/doctype/pos_opening_entry/pos_opening_entry.py:43
 #: accounts/doctype/pos_profile/pos_profile.py:114
-#: accounts/doctype/sales_invoice/sales_invoice.py:2717
+#: accounts/doctype/sales_invoice/sales_invoice.py:2718
 msgid "Please set default Cash or Bank account in Mode of Payments {}"
 msgstr "Veuillez définir un compte de banque ou de caisse par défaut dans les modes de paiement {}"
 
@@ -40309,7 +40349,7 @@ msgstr "Date de la transaction"
 #: accounts/report/accounts_payable/accounts_payable.js:16
 #: accounts/report/accounts_payable_summary/accounts_payable_summary.js:15
 #: accounts/report/accounts_receivable/accounts_receivable.js:18
-#: accounts/report/accounts_receivable/accounts_receivable.py:995
+#: accounts/report/accounts_receivable/accounts_receivable.py:1011
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:15
 #: accounts/report/bank_clearance_summary/bank_clearance_summary.py:31
 #: accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:10
@@ -40418,7 +40458,7 @@ msgstr "Montant comptabilisé"
 msgid "Posting date"
 msgstr "Date de comptabilisation"
 
-#: stock/doctype/stock_entry/stock_entry.py:1771
+#: stock/doctype/stock_entry/stock_entry.py:1800
 msgid "Posting date and posting time is mandatory"
 msgstr "La Date et l'heure de comptabilisation sont obligatoires"
 
@@ -40717,7 +40757,7 @@ msgstr "Pays de la Liste des Prix"
 msgid "Price List Currency"
 msgstr "Devise de la liste de prix"
 
-#: stock/get_item_details.py:1129
+#: stock/get_item_details.py:1131
 msgid "Price List Currency not selected"
 msgstr "Devise de la Liste de prix non sélectionnée"
 
@@ -41258,7 +41298,7 @@ msgstr "Priorité"
 msgid "Priority cannot be lesser than 1."
 msgstr "La priorité ne peut pas être inférieure à 1."
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:723
+#: support/doctype/service_level_agreement/service_level_agreement.py:758
 msgid "Priority has been changed to {0}."
 msgstr "La priorité a été changée à {0}."
 
@@ -41266,7 +41306,7 @@ msgstr "La priorité a été changée à {0}."
 msgid "Priority is mandatory"
 msgstr "Le Tiers est obligatoire"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:70
+#: support/doctype/service_level_agreement/service_level_agreement.py:105
 msgid "Priority {0} has been repeated."
 msgstr "La priorité {0} a été répétée."
 
@@ -41749,7 +41789,7 @@ msgstr "Bénéfice cette année"
 #: accounts/dashboard_chart/profit_and_loss/profit_and_loss.json
 #: accounts/doctype/account/account.json
 #: accounts/workspace/accounting/accounting.json
-#: public/js/financial_statements.js:137
+#: public/js/financial_statements.js:140
 msgid "Profit and Loss"
 msgstr "Compte de résultat"
 
@@ -41915,7 +41955,7 @@ msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100
 #: projects/report/timesheet_billing_summary/timesheet_billing_summary.js:51
 #: projects/report/timesheet_billing_summary/timesheet_billing_summary.py:25
 #: projects/web_form/tasks/tasks.json projects/workspace/projects/projects.json
-#: public/js/financial_statements.js:249 public/js/projects/timer.js:10
+#: public/js/financial_statements.js:252 public/js/projects/timer.js:10
 #: public/js/purchase_trends_filters.js:52 public/js/sales_trends_filters.js:28
 #: selling/doctype/installation_note/installation_note.json
 #: selling/doctype/sales_order/sales_order.js:800
@@ -42824,7 +42864,7 @@ msgid "Purchase Return"
 msgstr "Retour fournisseur"
 
 #. Label of the purchase_tax_template (Link) field in DocType 'Tax Rule'
-#: accounts/doctype/tax_rule/tax_rule.json setup/doctype/company/company.js:116
+#: accounts/doctype/tax_rule/tax_rule.json setup/doctype/company/company.js:117
 msgid "Purchase Tax Template"
 msgstr "Modèle de taxes pour les achats"
 
@@ -42984,7 +43024,7 @@ msgstr "Violet"
 msgid "Purpose"
 msgstr "Objet"
 
-#: stock/doctype/stock_entry/stock_entry.py:365
+#: stock/doctype/stock_entry/stock_entry.py:366
 msgid "Purpose must be one of {0}"
 msgstr "L'Objet doit être parmi {0}"
 
@@ -43568,7 +43608,7 @@ msgstr "Object de revue de qualité"
 #: manufacturing/doctype/plant_floor/plant_floor.js:162
 #: manufacturing/doctype/plant_floor/plant_floor.js:182
 #: public/js/controllers/buying.js:514 public/js/stock_analytics.js:37
-#: public/js/utils/serial_no_batch_selector.js:420
+#: public/js/utils/serial_no_batch_selector.js:449
 #: selling/dashboard_chart_source/sales_analytics/sales_analytics.js:32
 #: selling/doctype/quotation_item/quotation_item.json
 #: selling/doctype/sales_order_item/sales_order_item.json
@@ -43670,7 +43710,7 @@ msgstr "Quantité et Prix"
 msgid "Quantity and Warehouse"
 msgstr "Quantité et Entrepôt"
 
-#: stock/doctype/stock_entry/stock_entry.py:1312
+#: stock/doctype/stock_entry/stock_entry.py:1341
 msgid "Quantity in row {0} ({1}) must be same as manufactured quantity {2}"
 msgstr "Quantité à la ligne {0} ({1}) doit être égale a la quantité produite {2}"
 
@@ -43771,7 +43811,7 @@ msgstr "Trimestre {0} {1}"
 #: maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json
 #: manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.js:59
 #: manufacturing/report/production_analytics/production_analytics.js:36
-#: public/js/financial_statements.js:220
+#: public/js/financial_statements.js:223
 #: public/js/purchase_trends_filters.js:20 public/js/sales_trends_filters.js:12
 #: public/js/stock_analytics.js:54
 #: quality_management/doctype/quality_goal/quality_goal.json
@@ -43930,11 +43970,11 @@ msgstr "Type de tiers concerné"
 msgid "Quotation Trends"
 msgstr "Evolution des devis"
 
-#: selling/doctype/sales_order/sales_order.py:406
+#: selling/doctype/sales_order/sales_order.py:408
 msgid "Quotation {0} is cancelled"
 msgstr "Devis {0} est annulée"
 
-#: selling/doctype/sales_order/sales_order.py:314
+#: selling/doctype/sales_order/sales_order.py:316
 msgid "Quotation {0} not of type {1}"
 msgstr "Le devis {0} n'est pas du type {1}"
 
@@ -44415,8 +44455,8 @@ msgstr "Matières premières consommées"
 #. Label of the raw_materials_consumption_section (Section Break) field in
 #. DocType 'Manufacturing Settings'
 #: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
-msgid "Raw Materials Consumption"
-msgstr "Consommation de matière première brute"
+msgid "Raw Materials Consumption "
+msgstr ""
 
 #. Label of the raw_materials_supplied (Section Break) field in DocType
 #. 'Purchase Invoice'
@@ -45395,11 +45435,11 @@ msgstr "Référence: {0}, Code de l'article: {1} et Client: {2}"
 msgid "References"
 msgstr "Références"
 
-#: stock/doctype/delivery_note/delivery_note.py:400
+#: stock/doctype/delivery_note/delivery_note.py:363
 msgid "References to Sales Invoices are Incomplete"
 msgstr "Pour l'Article de la Facture de vente"
 
-#: stock/doctype/delivery_note/delivery_note.py:376
+#: stock/doctype/delivery_note/delivery_note.py:358
 msgid "References to Sales Orders are Incomplete"
 msgstr "Depuis l'article de la commande client"
 
@@ -45445,7 +45485,7 @@ msgctxt "Event Registration"
 msgid "Refunded"
 msgstr "Remboursée"
 
-#: stock/reorder_item.py:388
+#: stock/reorder_item.py:392
 msgid "Regards,"
 msgstr "Bien cordialement,"
 
@@ -45480,7 +45520,7 @@ msgid "Registered on GoCardless"
 msgstr "Enregistré via GoCardless"
 
 #. Label of the registration_details (Code) field in DocType 'Company'
-#: setup/doctype/company/company.js:553 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:554 setup/doctype/company/company.json
 msgid "Registration Details"
 msgstr "Informations Légales"
 
@@ -45615,7 +45655,7 @@ msgstr "Date de départ"
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:187
 #: accounts/report/accounts_receivable/accounts_receivable.html:156
-#: accounts/report/accounts_receivable/accounts_receivable.py:1076
+#: accounts/report/accounts_receivable/accounts_receivable.py:1092
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:181
 msgid "Remaining Balance"
 msgstr "Solde restant"
@@ -45670,7 +45710,7 @@ msgstr "Remarque"
 #: accounts/report/accounts_receivable/accounts_receivable.html:159
 #: accounts/report/accounts_receivable/accounts_receivable.html:198
 #: accounts/report/accounts_receivable/accounts_receivable.html:269
-#: accounts/report/accounts_receivable/accounts_receivable.py:1108
+#: accounts/report/accounts_receivable/accounts_receivable.py:1124
 #: accounts/report/general_ledger/general_ledger.html:29
 #: accounts/report/general_ledger/general_ledger.html:51
 #: accounts/report/general_ledger/general_ledger.py:810
@@ -46653,7 +46693,7 @@ msgstr "Options de réponse"
 msgid "Response Result Key Path"
 msgstr "Chemin de la clé du résultat de réponse"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:60
+#: support/doctype/service_level_agreement/service_level_agreement.py:95
 msgid "Response Time for {0} priority in row {1} can't be greater than Resolution Time."
 msgstr "Le temps de réponse pour la priorité {0} à la ligne {1} ne peut être supérieur au temps de résolution."
 
@@ -47086,7 +47126,7 @@ msgstr "Rôle autorisé à contourner la limite de crédit"
 msgid "Role allowed to skip shopping cart"
 msgstr "Rôle autorisé à réserver sans passer par le panier"
 
-#: setup/doctype/company/company.js:509
+#: setup/doctype/company/company.js:510
 msgid "Role allowing the approval of budget exceptions."
 msgstr "Rôle permettant l'autorisation des dépassements de budget."
 
@@ -47141,12 +47181,12 @@ msgid "Round Off"
 msgstr "Arrondi"
 
 #. Label of the round_off_account (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:358 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:359 setup/doctype/company/company.json
 msgid "Round Off Account"
 msgstr "Compte d'arrondis"
 
 #. Label of the round_off_cost_center (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:363 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:364 setup/doctype/company/company.json
 msgid "Round Off Cost Center"
 msgstr "Centre de coûts pour les arrondis"
 
@@ -47464,7 +47504,7 @@ msgstr "Ligne #{0}: Nomenclature par défaut introuvable pour l'article de produ
 msgid "Row #{0}: Duplicate entry in References {1} {2}"
 msgstr "Ligne # {0}: entrée en double dans les références {1} {2}"
 
-#: selling/doctype/sales_order/sales_order.py:250
+#: selling/doctype/sales_order/sales_order.py:252
 msgid "Row #{0}: Expected Delivery Date cannot be before Purchase Order Date"
 msgstr "Ligne {0}: la date de livraison prévue ne peut pas être avant la date de commande"
 
@@ -47484,7 +47524,7 @@ msgstr "Ligne #{0}: L'article de produit fini n'est pas spécifié pour l'articl
 msgid "Row #{0}: Finished Good Item {1} must be a sub-contracted item"
 msgstr "Ligne #{0}: L'article produit fini {1} doit être un article de sous-traitance"
 
-#: stock/doctype/stock_entry/stock_entry.py:325
+#: stock/doctype/stock_entry/stock_entry.py:326
 msgid "Row #{0}: Finished Good must be {1}"
 msgstr "Ligne #{0}: La qté d'article produit fini ne peut pas être égale à zéro"
 
@@ -47540,7 +47580,7 @@ msgstr "Ligne #{0}: L'article {1} n'est pas un article stockable"
 msgid "Row #{0}: Journal Entry {1} does not have account {2} or already matched against another voucher"
 msgstr "Ligne #{0} : L'Écriture de journal {1} n'a pas le compte {2} ou est déjà réconciliée avec une autre référence"
 
-#: selling/doctype/sales_order/sales_order.py:578
+#: selling/doctype/sales_order/sales_order.py:580
 msgid "Row #{0}: Not allowed to change Supplier as Purchase Order already exists"
 msgstr "Ligne #{0} : Changement de Fournisseur non autorisé car une commande fournisseur existe déjà"
 
@@ -47548,7 +47588,7 @@ msgstr "Ligne #{0} : Changement de Fournisseur non autorisé car une commande fo
 msgid "Row #{0}: Only {1} available to reserve for the Item {2}"
 msgstr "Ligne #{0} : {1} quantités disponibles à réserver pour l'article {2}"
 
-#: stock/doctype/stock_entry/stock_entry.py:676
+#: stock/doctype/stock_entry/stock_entry.py:677
 msgid "Row #{0}: Operation {1} is not completed for {2} qty of finished goods in Work Order {3}. Please update operation status via Job Card {4}."
 msgstr "Ligne #{0}: L'opération {1} n'est pas terminée pour la qté de produits finis {2} dans l'ordre de travail {3}. Veuillez mettre à jour le statut des opérations via la carte de travail {4}."
 
@@ -47665,7 +47705,7 @@ msgstr "Ligne #{0}: La date de début du service ne peut pas être plus grande q
 msgid "Row #{0}: Service Start and End Date is required for deferred accounting"
 msgstr "Ligne #{0}: La date de début et la date de fin sont nécessaires pour la comptabilisation différée"
 
-#: selling/doctype/sales_order/sales_order.py:414
+#: selling/doctype/sales_order/sales_order.py:416
 msgid "Row #{0}: Set Supplier for item {1}"
 msgstr "Ligne #{0} : Définir Fournisseur pour l'article {1}"
 
@@ -47701,7 +47741,7 @@ msgstr "Ligne #{0}: Le stock ne peut pas être réservé dans le groupe d'entrep
 msgid "Row #{0}: Stock is already reserved for the Item {1}."
 msgstr "Ligne #{0}: Le stock est déjà réservé pour l'article {1}."
 
-#: stock/doctype/delivery_note/delivery_note.py:672
+#: stock/doctype/delivery_note/delivery_note.py:655
 msgid "Row #{0}: Stock is reserved for item {1} in warehouse {2}."
 msgstr "Ligne #{0}: Le stock est réservé pour l'article {1} dans l'entrepôt {2}"
 
@@ -47837,11 +47877,11 @@ msgstr "Ligne {0}: l'opération est requise pour l'article de matière première
 msgid "Row {0} picked quantity is less than the required quantity, additional {1} {2} required."
 msgstr "La quantité prélevée à la ligne {0} est inférieure à la quantité requise, quantité supplémentaire {1} {2} supplémentaires sont nécessaires."
 
-#: stock/doctype/stock_entry/stock_entry.py:1177
+#: stock/doctype/stock_entry/stock_entry.py:1206
 msgid "Row {0}# Item {1} cannot be transferred more than {2} against {3} {4}"
 msgstr "Ligne #{0}: L'article {1} ne peut pas être transféré plus de {2} en contrepartie de {3} {4}"
 
-#: stock/doctype/stock_entry/stock_entry.py:1201
+#: stock/doctype/stock_entry/stock_entry.py:1230
 msgid "Row {0}# Item {1} not found in 'Raw Materials Supplied' table in {2} {3}"
 msgstr "Ligne #{0}: L'article {1} n'a pas été trouvé dans la table 'Matières premières fournies' de {2} {3}"
 
@@ -47877,7 +47917,7 @@ msgstr "Ligne {0} : Le montant alloué {1} doit être inférieur ou égal au mon
 msgid "Row {0}: Allocated amount {1} must be less than or equal to remaining payment amount {2}"
 msgstr "Ligne {0} : Le montant alloué {1} doit être inférieur ou égal au montant du paiement restant {2}."
 
-#: stock/doctype/stock_entry/stock_entry.py:918
+#: stock/doctype/stock_entry/stock_entry.py:947
 msgid "Row {0}: As {1} is enabled, raw materials cannot be added to {2} entry. Use {3} entry to consume raw materials."
 msgstr "Ligne {0}: Comme {1} est activé, les matières premières ne peuvent pas être ajoutée à l'écriture {2}. Veuillez utiliser l'écriture {3} pour consommer les matières premières."
 
@@ -47999,7 +48039,7 @@ msgstr "Ligne #{0}: L'article {1} doit être un article stocké"
 msgid "Row {0}: Item {1} must be a subcontracted item."
 msgstr "Ligne #{0}: L'article {1} doit être un article de sous-traitance."
 
-#: stock/doctype/delivery_note/delivery_note.py:728
+#: stock/doctype/delivery_note/delivery_note.py:711
 msgid "Row {0}: Packed Qty must be equal to {1} Qty."
 msgstr "Ligne {0}: La qté emballée doit être égale à la quantité de {1}"
 
@@ -48067,12 +48107,12 @@ msgstr "Ligne {0} : La facture d'achat {1} n'a pas d'impact sur le stock."
 msgid "Row {0}: Qty cannot be greater than {1} for the Item {2}."
 msgstr "Ligne {0}: La qté ne peut être supérieure à {1} pour l'article {2}."
 
-#: stock/doctype/stock_entry/stock_entry.py:386
+#: stock/doctype/stock_entry/stock_entry.py:387
 msgid "Row {0}: Qty in Stock UOM can not be zero."
 msgstr "Row {0} : La Qté en Stock UOM ne peut pas être zéro."
 
 #: controllers/selling_controller.py:304
-#: stock/doctype/stock_entry/stock_entry.py:378
+#: stock/doctype/stock_entry/stock_entry.py:379
 msgid "Row {0}: Qty is mandatory"
 msgstr "Ligne {0}: La qté est obligatoire"
 
@@ -48080,7 +48120,7 @@ msgstr "Ligne {0}: La qté est obligatoire"
 msgid "Row {0}: Qty must be greater than 0."
 msgstr "Ligne {0}: La qté ne doit pas être supérieure à 0."
 
-#: stock/doctype/stock_entry/stock_entry.py:751
+#: stock/doctype/stock_entry/stock_entry.py:752
 msgid "Row {0}: Quantity not available for {4} in warehouse {1} at posting time of the entry ({2} {3})"
 msgstr "Ligne {0}: Quantité de {4} non disponible dans l'entrepôt {1} à l'heure de comptabilisation de l'écriture ({2} {3})"
 
@@ -48088,7 +48128,7 @@ msgstr "Ligne {0}: Quantité de {4} non disponible dans l'entrepôt {1} à l'heu
 msgid "Row {0}: Shift cannot be changed since the depreciation has already been processed"
 msgstr "Ligne #{0}: Impossible de supprimer l'article {1} déjà reçu."
 
-#: stock/doctype/stock_entry/stock_entry.py:1212
+#: stock/doctype/stock_entry/stock_entry.py:1241
 msgid "Row {0}: Subcontracted Item is mandatory for the raw material {1}"
 msgstr "Ligne {0}: Un article sous-traité est obligatoire pour la matière première {1}"
 
@@ -48096,7 +48136,7 @@ msgstr "Ligne {0}: Un article sous-traité est obligatoire pour la matière prem
 msgid "Row {0}: Target Warehouse is mandatory for internal transfers"
 msgstr "Ligne {0}: l'entrepôt cible est obligatoire pour les transferts internes"
 
-#: stock/doctype/stock_entry/stock_entry.py:429
+#: stock/doctype/stock_entry/stock_entry.py:430
 msgid "Row {0}: The item {1}, quantity must be positive number"
 msgstr "Ligne {0}: Pour l'article {1}, la quantité doit être un nombre positif"
 
@@ -48108,7 +48148,7 @@ msgstr "Rangée {0} : Pour définir la périodicité {1}, la différence entre l
 msgid "Row {0}: Total Number of Depreciations cannot be less than or equal to Opening Number of Booked Depreciations"
 msgstr "Ligne {0} : Le nombre total d'amortissements ne peut être inférieur ou égal au nombre d'amortissements comptabilisés"
 
-#: stock/doctype/stock_entry/stock_entry.py:380
+#: stock/doctype/stock_entry/stock_entry.py:381
 msgid "Row {0}: UOM Conversion Factor is mandatory"
 msgstr "Ligne {0} : Facteur de Conversion nomenclature est obligatoire"
 
@@ -48513,11 +48553,11 @@ msgstr "Feuille de temps de la facture de vente"
 msgid "Sales Invoice Trends"
 msgstr "Evolution des factures de vente"
 
-#: stock/doctype/delivery_note/delivery_note.py:746
+#: stock/doctype/delivery_note/delivery_note.py:729
 msgid "Sales Invoice {0} has already been submitted"
 msgstr "La Facture Vente {0} a déjà été transmise"
 
-#: selling/doctype/sales_order/sales_order.py:507
+#: selling/doctype/sales_order/sales_order.py:509
 msgid "Sales Invoice {0} must be deleted before cancelling this Sales Order"
 msgstr "La facture de vente {0} doit être supprimée avant d'annuler cette commande de vente."
 
@@ -48745,11 +48785,11 @@ msgstr "Statut de la commande client"
 msgid "Sales Order Trends"
 msgstr "Evolution des commandes client"
 
-#: stock/doctype/delivery_note/delivery_note.py:250
+#: stock/doctype/delivery_note/delivery_note.py:252
 msgid "Sales Order required for Item {0}"
 msgstr "Commande Client requise pour l'Article {0}"
 
-#: selling/doctype/sales_order/sales_order.py:272
+#: selling/doctype/sales_order/sales_order.py:274
 msgid "Sales Order {0} already exists against Customer's Purchase Order {1}. To allow multiple Sales Orders, Enable {2} in {3}"
 msgstr "La commande client {0} existe déjà pour le numéro de commande fournisseur du client {1}. Pour autoriser la création de plusieurs commandes client, activez {2} dans {3}."
 
@@ -48826,7 +48866,7 @@ msgstr "Commandes de vente à livrer"
 #: accounts/doctype/sales_invoice/sales_invoice.json
 #: accounts/doctype/sales_partner_item/sales_partner_item.json
 #: accounts/report/accounts_receivable/accounts_receivable.js:133
-#: accounts/report/accounts_receivable/accounts_receivable.py:1097
+#: accounts/report/accounts_receivable/accounts_receivable.py:1113
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:117
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:197
 #: accounts/report/customer_ledger_summary/customer_ledger_summary.js:74
@@ -48926,7 +48966,7 @@ msgstr "Récapitulatif des paiements des ventes"
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:156
 #: accounts/report/accounts_receivable/accounts_receivable.html:137
 #: accounts/report/accounts_receivable/accounts_receivable.js:139
-#: accounts/report/accounts_receivable/accounts_receivable.py:1094
+#: accounts/report/accounts_receivable/accounts_receivable.py:1110
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:123
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:194
 #: accounts/report/customer_ledger_summary/customer_ledger_summary.js:80
@@ -49032,7 +49072,7 @@ msgid "Sales Summary"
 msgstr "Récapitulatif des ventes"
 
 #. Label of the sales_tax_template (Link) field in DocType 'Tax Rule'
-#: accounts/doctype/tax_rule/tax_rule.json setup/doctype/company/company.js:110
+#: accounts/doctype/tax_rule/tax_rule.json setup/doctype/company/company.js:111
 msgid "Sales Tax Template"
 msgstr "Modèle de taxe à la vente"
 
@@ -49231,7 +49271,7 @@ msgstr "Entrepôt de stockage des échantillons"
 msgid "Sample Size"
 msgstr "Taille de l'échantillon"
 
-#: stock/doctype/stock_entry/stock_entry.py:2989
+#: stock/doctype/stock_entry/stock_entry.py:3018
 msgid "Sample quantity {0} cannot be more than received quantity {1}"
 msgstr "La quantité d'échantillon {0} ne peut pas dépasser la quantité reçue {1}"
 
@@ -49892,7 +49932,7 @@ msgstr "Sélectionner une société à laquelle cet employé appartient."
 msgid "Select a Customer"
 msgstr "Sélectionnez un client"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:76
+#: support/doctype/service_level_agreement/service_level_agreement.py:111
 msgid "Select a Default Priority."
 msgstr "Sélectionnez une priorité par défaut."
 
@@ -50083,7 +50123,7 @@ msgstr "L'écriture d'ouverture du point de vente sélectionnée devrait être o
 msgid "Selected Payment Gateway"
 msgstr "Passerelle de paiement sélectionnée"
 
-#: accounts/doctype/sales_invoice/sales_invoice.py:2305
+#: accounts/doctype/sales_invoice/sales_invoice.py:2306
 msgid "Selected Price List should have buying and selling fields checked."
 msgstr "La liste de prix sélectionnée doit avoir les champs d'achat et de vente cochés."
 
@@ -50189,7 +50229,7 @@ msgstr "Rapports de vente"
 #. Label of a shortcut in the Selling Data Workspace
 #. Label of a shortcut in the Settings Workspace
 #: controllers/selling_controller.py:225 controllers/status_updater.py:256
-#: selling/doctype/sales_order/sales_order.py:278
+#: selling/doctype/sales_order/sales_order.py:280
 #: selling/doctype/selling_settings/selling_settings.json
 #: selling/workspace/selling/selling.json
 #: selling/workspace/selling_data/selling_data.json
@@ -50455,7 +50495,7 @@ msgstr "N° de série/lot"
 #: manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:73
 #: manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:116
 #: public/js/controllers/transaction.js:2309
-#: public/js/utils/serial_no_batch_selector.js:378
+#: public/js/utils/serial_no_batch_selector.js:398
 #: selling/doctype/installation_note_item/installation_note_item.json
 #: stock/doctype/delivery_note_item/delivery_note_item.json
 #: stock/doctype/packed_item/packed_item.json
@@ -50548,7 +50588,7 @@ msgstr "Le numéro de série est obligatoire"
 msgid "Serial No is mandatory for Item {0}"
 msgstr "N° de série est obligatoire pour l'Article {0}"
 
-#: public/js/utils/serial_no_batch_selector.js:507
+#: public/js/utils/serial_no_batch_selector.js:536
 msgid "Serial No {0} already exists"
 msgstr "Le numéro de série {0} existe déjà"
 
@@ -50674,7 +50714,7 @@ msgstr "Série et Lot"
 #: stock/doctype/pick_list_item/pick_list_item.json
 #: stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 #: stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
-#: stock/doctype/stock_entry/stock_entry.py:1382
+#: stock/doctype/stock_entry/stock_entry.py:1411
 #: stock/doctype/stock_entry_detail/stock_entry_detail.json
 #: stock/doctype/stock_ledger_entry/stock_ledger_entry.json
 #: stock/report/serial_and_batch_summary/serial_and_batch_summary.py:80
@@ -50974,11 +51014,11 @@ msgstr "Détails de l'accord de niveau de service"
 msgid "Service Level Agreement Status"
 msgstr "Statut de l'accord de niveau de service"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:137
+#: support/doctype/service_level_agreement/service_level_agreement.py:172
 msgid "Service Level Agreement for {0} {1} already exists."
 msgstr "L'accord de niveau de service pour {0} {1} existe déjà."
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:732
+#: support/doctype/service_level_agreement/service_level_agreement.py:767
 msgid "Service Level Agreement has been changed to {0}."
 msgstr "L'accord de niveau de service a été changé à {0}."
 
@@ -51168,8 +51208,8 @@ msgstr "Définissez la quantité"
 msgid "Set Reserve Warehouse"
 msgstr "Définir un entrepôt de réserve"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:47
-#: support/doctype/service_level_agreement/service_level_agreement.py:53
+#: support/doctype/service_level_agreement/service_level_agreement.py:82
+#: support/doctype/service_level_agreement/service_level_agreement.py:88
 msgid "Set Response Time for Priority {0} in row {1}."
 msgstr "Définir le temps de réponse pour la priorité {0} dans la ligne {1}."
 
@@ -51222,7 +51262,7 @@ msgstr "Entrez un pourcentage de marge brute personnalisé pour recalculer le pr
 msgid "Set a custom mark-up percentage to recalculate your item selling rate"
 msgstr "Définissez un pourcentage de marque personnalisé pour recalculer le prix de vente de votre article"
 
-#: setup/doctype/company/company.js:329
+#: setup/doctype/company/company.js:330
 msgid "Set a monthly sales target for this company. It will be used to create the sales chart baseline at the top of this document."
 msgstr "Défini un objectif mensuel pour cette société. Sera utilisé pour créer le graphique de ventes en haut de ce document."
 
@@ -51316,11 +51356,11 @@ msgstr "Cochez cette case si le client est une administration publique"
 msgid "Set {0} in asset category {1} for company {2}"
 msgstr "Définir {0} dans la catégorie d'actifs {1} pour la société {2}"
 
-#: assets/doctype/asset/asset.py:948
+#: assets/doctype/asset/asset.py:949
 msgid "Set {0} in asset category {1} or company {2}"
 msgstr "Définissez {0} dans la catégorie d'actifs {1} ou la société {2}"
 
-#: assets/doctype/asset/asset.py:945
+#: assets/doctype/asset/asset.py:946
 msgid "Set {0} in company {1}"
 msgstr "Définir {0} dans la société {1}"
 
@@ -51574,7 +51614,7 @@ msgid "Shipment details"
 msgstr "Détails de l'envoi"
 
 #. Label of a shortcut in the Stock Movements Workspace
-#: stock/doctype/delivery_note/delivery_note.py:914
+#: stock/doctype/delivery_note/delivery_note.py:897
 #: stock/workspace/stock_movements/stock_movements.json
 msgid "Shipments"
 msgstr "Livraisons"
@@ -52144,7 +52184,7 @@ msgstr "Simultané"
 msgid "Simultaneous bookings allowed"
 msgstr "Réservations simultanées autorisées"
 
-#: stock/doctype/stock_entry/stock_entry.py:537
+#: stock/doctype/stock_entry/stock_entry.py:538
 msgid "Since there is a process loss of {0} units for the finished good {1}, you should reduce the quantity by {0} units for the finished good {1} in the Items Table."
 msgstr "Puisqu'il y a une perte de processus de {0} unités pour l'article fini {1}, vous devez diminuer la quantité de {0} unités pour le produit fini {1} dans la table des articles."
 
@@ -52305,6 +52345,14 @@ msgstr "Soldes Intermédiaires de Gestion"
 msgid "Something went wrong please try again"
 msgstr "Erreur, veuillez réessayer"
 
+#: accounts/doctype/pricing_rule/utils.py:752
+msgid "Sorry, this coupon code is no longer valid"
+msgstr ""
+
+#: accounts/doctype/pricing_rule/utils.py:750
+msgid "Sorry, this coupon code's validity has expired"
+msgstr ""
+
 #. Label of a field in the Event Card web template
 #: venue/web_template/event_card/event_card.json
 msgid "Sort Field"
@@ -52430,7 +52478,7 @@ msgstr "Lien vers l'adresse de l'entrepôt source"
 msgid "Source and Target Location cannot be same"
 msgstr "Les localisations source et cible ne peuvent pas être identiques"
 
-#: stock/doctype/stock_entry/stock_entry.py:626
+#: stock/doctype/stock_entry/stock_entry.py:627
 msgid "Source and target warehouse cannot be same for row {0}"
 msgstr "L'entrepôt source et destination ne peuvent être similaire dans la ligne {0}"
 
@@ -52443,8 +52491,8 @@ msgstr "Entrepôt source et destination doivent être différents"
 msgid "Source of Funds (Liabilities)"
 msgstr "Source des Fonds (Passif)"
 
-#: stock/doctype/stock_entry/stock_entry.py:603
-#: stock/doctype/stock_entry/stock_entry.py:620
+#: stock/doctype/stock_entry/stock_entry.py:604
+#: stock/doctype/stock_entry/stock_entry.py:621
 msgid "Source warehouse is mandatory for row {0}"
 msgstr "Entrepôt source est obligatoire à la ligne {0}"
 
@@ -52495,12 +52543,12 @@ msgstr "Spécifier le Taux de change pour convertir une monnaie en une autre"
 msgid "Specify conditions to calculate shipping amount"
 msgstr "Spécifier les conditions pour calculer le montant de la livraison"
 
-#: assets/doctype/asset/asset.js:565 stock/doctype/batch/batch.js:65
+#: assets/doctype/asset/asset.js:568 stock/doctype/batch/batch.js:65
 #: stock/doctype/batch/batch.js:148 support/doctype/issue/issue.js:102
 msgid "Split"
 msgstr "Fractionner"
 
-#: assets/doctype/asset/asset.js:135 assets/doctype/asset/asset.js:549
+#: assets/doctype/asset/asset.js:135 assets/doctype/asset/asset.js:552
 msgid "Split Asset"
 msgstr "Diviser l'article"
 
@@ -52523,11 +52571,11 @@ msgstr "Diviser depuis"
 msgid "Split Issue"
 msgstr "Diviser le ticket"
 
-#: assets/doctype/asset/asset.js:555
+#: assets/doctype/asset/asset.js:558
 msgid "Split Qty"
 msgstr "Qté à diviser"
 
-#: assets/doctype/asset/asset.py:1053
+#: assets/doctype/asset/asset.py:1054
 msgid "Split qty cannot be grater than or equal to asset qty"
 msgstr "La qté à séparer ne peut pas être supérieure ou égale à la quantité de l'actif"
 
@@ -52705,7 +52753,7 @@ msgstr "Démarrer / Reprendre"
 #: projects/doctype/timesheet/timesheet.json
 #: projects/report/project_summary/project_summary.py:70
 #: projects/report/timesheet_billing_summary/timesheet_billing_summary.js:52
-#: public/js/financial_statements.js:184
+#: public/js/financial_statements.js:187
 #: selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.js:17
 #: setup/doctype/vehicle/vehicle.json
 #: support/doctype/service_level_agreement/service_level_agreement.json
@@ -52749,7 +52797,7 @@ msgstr "Démarrer la re-comptabilisation"
 msgid "Start Time"
 msgstr "Heure de début"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:90
+#: support/doctype/service_level_agreement/service_level_agreement.py:125
 msgid "Start Time can't be greater than or equal to End Time for {0}."
 msgstr "L'heure de début ne peut pas être supérieure ou égale à l'heure de fin pour {0}."
 
@@ -52758,7 +52806,7 @@ msgstr "L'heure de début ne peut pas être supérieure ou égale à l'heure de 
 #: accounts/report/financial_ratios/financial_ratios.js:17
 #: accounts/report/monthly_recurring_revenue/monthly_recurring_revenue.js:48
 #: assets/report/fixed_asset_register/fixed_asset_register.js:82
-#: public/js/financial_statements.js:200
+#: public/js/financial_statements.js:203
 msgid "Start Year"
 msgstr "Année de Début"
 
@@ -53154,7 +53202,7 @@ msgid "Stock Adjustment"
 msgstr "Ajustement du Stock"
 
 #. Label of the stock_adjustment_account (Link) field in DocType 'Company'
-#: setup/doctype/company/company.js:453 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:454 setup/doctype/company/company.json
 msgid "Stock Adjustment Account"
 msgstr "Compte de variation du stock"
 
@@ -53248,7 +53296,7 @@ msgstr "Détails du Stock"
 msgid "Stock Entries"
 msgstr "Ecritures de stock"
 
-#: stock/doctype/stock_entry/stock_entry.py:719
+#: stock/doctype/stock_entry/stock_entry.py:720
 msgid "Stock Entries already created for Work Order {0}: {1}"
 msgstr "Ecriture de stock déjà créée pour l'ordre de travail {0} : {1}"
 
@@ -53465,7 +53513,7 @@ msgstr "Qté en stock vs Décompte de numéros de série"
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:94
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:123
 #: accounts/report/account_balance/account_balance.js:57
-#: setup/doctype/company/company.js:458 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:459 setup/doctype/company/company.json
 msgid "Stock Received But Not Billed"
 msgstr "Stock reçu non facturé"
 
@@ -53543,7 +53591,7 @@ msgstr "L'écriture de réservation de stock ne peut pas être mise à jour car 
 msgid "Stock Reservation Entry created against a Pick List cannot be updated. If you need to make changes, we recommend canceling the existing entry and creating a new one."
 msgstr "{0} {1} ne peut pas être mis à jour. Si vous devez effectuer des changements, nous vous recommandons d'annuler l'écriture existante et d'en créer une nouvelle."
 
-#: stock/doctype/delivery_note/delivery_note.py:681
+#: stock/doctype/delivery_note/delivery_note.py:664
 msgid "Stock Reservation Warehouse Mismatch"
 msgstr "Incohérence d'entrepôt lié à la réservation de stock"
 
@@ -53558,7 +53606,7 @@ msgstr "La réservation de stock ne peut être créé que pour les types de docu
 msgid "Stock Reserved Qty (in Stock UOM)"
 msgstr "Qté de stock réservée (en unité de mesure du stock)"
 
-#: stock/doctype/stock_entry/stock_entry.py:1570
+#: stock/doctype/stock_entry/stock_entry.py:1599
 msgid "Stock Return"
 msgstr "Retour de stock"
 
@@ -53781,7 +53829,7 @@ msgstr "Stock indisponible pour l'article {0} dans l'entrepôt {1}"
 msgid "Stock quantity not enough for Item Code: {0} under warehouse {1}. Available quantity {2} {3}."
 msgstr "La quantité en stock n'est pas suffisante pour le code article: {0} dans l'entrepôt {1}. Quantité disponible {2} {3}."
 
-#: setup/doctype/company/company.js:459
+#: setup/doctype/company/company.js:460
 msgid "Stock received but not billed account."
 msgstr "Compte de stock reçu mais non facturé"
 
@@ -54391,7 +54439,7 @@ msgstr "Paramètre de succès"
 
 #. Option for the 'Depreciation Entry Posting Status' (Select) field in DocType
 #. 'Asset'
-#: assets/doctype/asset/asset.json utilities/bulk_transaction.py:189
+#: assets/doctype/asset/asset.json utilities/bulk_transaction.py:194
 msgid "Successful"
 msgstr "Succès"
 
@@ -54685,7 +54733,7 @@ msgstr "Détails du Fournisseur"
 #: accounts/doctype/tax_rule/tax_rule.json
 #: accounts/report/accounts_payable/accounts_payable.js:122
 #: accounts/report/accounts_payable_summary/accounts_payable_summary.js:105
-#: accounts/report/accounts_receivable/accounts_receivable.py:1101
+#: accounts/report/accounts_receivable/accounts_receivable.py:1117
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:201
 #: accounts/report/customer_ledger_summary/customer_ledger_summary.py:175
 #: accounts/report/purchase_register/purchase_register.js:27
@@ -55602,8 +55650,8 @@ msgstr "Pour l'Entrepôt est requis avant de Valider"
 msgid "Target Warehouse is set for some items but the customer is not an internal customer."
 msgstr "L'entrepôt cible est défini pour certains articles mais le client n'est pas un client interne."
 
-#: stock/doctype/stock_entry/stock_entry.py:609
-#: stock/doctype/stock_entry/stock_entry.py:616
+#: stock/doctype/stock_entry/stock_entry.py:610
+#: stock/doctype/stock_entry/stock_entry.py:617
 msgid "Target warehouse is mandatory for row {0}"
 msgstr "L'Entrepôt cible est obligatoire pour la ligne {0}"
 
@@ -55880,12 +55928,12 @@ msgstr "Détermination de taxes"
 #. Label of the tax_id (Data) field in DocType 'Company'
 #: buying/doctype/supplier/supplier.json
 #: regional/report/irs_1099/irs_1099.py:84
-#: selling/doctype/customer/customer.json setup/doctype/company/company.js:318
+#: selling/doctype/customer/customer.json setup/doctype/company/company.js:319
 #: setup/doctype/company/company.json
 msgid "Tax ID"
 msgstr "Numéro de TVA"
 
-#: setup/doctype/company/company.js:319
+#: setup/doctype/company/company.js:320
 msgid "Tax ID of this company."
 msgstr "Numéro de TVA de cette société"
 
@@ -56318,7 +56366,7 @@ msgstr "Titre du modèle"
 msgid "Template Type"
 msgstr "Type de modèle"
 
-#: setup/doctype/company/company.js:314
+#: setup/doctype/company/company.js:315
 msgid "Template for this company's chart of account."
 msgstr "Modèle pour le plan comptable de cette société"
 
@@ -56490,11 +56538,11 @@ msgstr "Modèles de termes et conditions"
 msgid "Terms and conditions"
 msgstr "Termes et conditions"
 
-#: setup/doctype/company/company.js:294
+#: setup/doctype/company/company.js:295
 msgid "Terms and conditions used by default in buying transactions."
 msgstr "Termes et conditions utilisées par défaut dans les transactions d'achat"
 
-#: setup/doctype/company/company.js:289
+#: setup/doctype/company/company.js:290
 msgid "Terms and conditions used by default in sales transactions."
 msgstr "Termes et conditions utilisées par défaut dans les transactions de vente"
 
@@ -56535,7 +56583,7 @@ msgstr "Termes et conditions utilisées par défaut dans les transactions de ven
 #: accounts/doctype/sales_invoice/sales_invoice.json
 #: accounts/doctype/territory_item/territory_item.json
 #: accounts/report/accounts_receivable/accounts_receivable.js:145
-#: accounts/report/accounts_receivable/accounts_receivable.py:1085
+#: accounts/report/accounts_receivable/accounts_receivable.py:1101
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:111
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:185
 #: accounts/report/customer_ledger_summary/customer_ledger_summary.js:68
@@ -56656,11 +56704,11 @@ msgid "The Campaign '{0}' already exists for the {1} '{2}'"
 msgstr "La campagne '{0}' existe déjà pour le/la {1} '{2}'"
 
 #: accounts/doctype/accounting_journal/accounting_journal.py:51
-#: support/doctype/service_level_agreement/service_level_agreement.py:178
+#: support/doctype/service_level_agreement/service_level_agreement.py:213
 msgid "The Condition '{0}' is invalid"
 msgstr "La condition '{0}' est invalide"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:167
+#: support/doctype/service_level_agreement/service_level_agreement.py:202
 msgid "The Document Type {0} must have a Status field to configure Service Level Agreement"
 msgstr "Le type de document {0} doit avoir un champ Statut pour configurer l'accord de niveau de service."
 
@@ -56672,7 +56720,7 @@ msgstr "Les écritures de grand livre seront annulées en tâche de fond, cela p
 msgid "The GL Entries will be processed in the background, it can take a few minutes."
 msgstr "Les écritures de grand livre seront générées en tâche de fond, cela peut prendre plusieurs minutes."
 
-#: accounts/doctype/loyalty_program/loyalty_program.py:136
+#: accounts/doctype/loyalty_program/loyalty_program.py:173
 msgid "The Loyalty Program isn't valid for the selected company"
 msgstr "Le programme de fidélité n'est pas valable pour la société sélectionnée"
 
@@ -56684,7 +56732,7 @@ msgstr "Le délai de paiement à la ligne {0} est probablement un doublon."
 msgid "The Pick List having Stock Reservation Entries cannot be updated. If you need to make changes, we recommend canceling the existing Stock Reservation Entries before updating the Pick List."
 msgstr "{0} {1} ne peut pas être mis à jour. Si vous devez effectuer des changements, nous vous recommandons d'annuler l'écriture existante et d'en créer une nouvelle."
 
-#: stock/doctype/stock_entry/stock_entry.py:1891
+#: stock/doctype/stock_entry/stock_entry.py:1920
 msgid "The Process Loss Qty has reset as per job cards Process Loss Qty"
 msgstr "La quantité de perte de process a été réinitialisée sur la base de la qté de perte de process des cartes de travail."
 
@@ -56692,7 +56740,7 @@ msgstr "La quantité de perte de process a été réinitialisée sur la base de 
 msgid "The Serial No at Row #{0}: {1} is not available in warehouse {2}."
 msgstr "Le n° de série à la ligne #{0} : {1} n'est pas disponible dans l'entrepôt {2}."
 
-#: stock/doctype/stock_entry/stock_entry.py:1380
+#: stock/doctype/stock_entry/stock_entry.py:1409
 msgid "The Serial and Batch Bundle {0} is not valid for this transaction. The 'Type of Transaction' should be 'Outward' instead of 'Inward' in Serial and Batch Bundle {0}"
 msgstr "L'ensemble de n° de série / lot {0} n'est pas valide pour cette transaction. Le 'Type de transaction' devrait être 'Sortant' au lieu d''Entrant' dans l'ensemble de n° de série/lot {0}"
 
@@ -56704,7 +56752,7 @@ msgstr "Les écritures de stock de type 'Production' sont appelées de la post-d
 msgid "The VAT number registered in this document doesn't match the VAT number available publicly for this company: {}"
 msgstr "Le numéro de TVA enregistré dans ce document ne correspond pas au numéro de TVA disponible publiquement pour cette société: {0}"
 
-#: stock/doctype/stock_entry/stock_entry.py:1717
+#: stock/doctype/stock_entry/stock_entry.py:1746
 msgid "The Work Order is mandatory for Disassembly Order"
 msgstr "Un ordre de travail est obligatoire pour une commande de désassemblage"
 
@@ -56731,14 +56779,6 @@ msgstr "La société à laquelle ce modèle est lié"
 #: venue/doctype/event_registration/event_registration.js:112
 msgid "The contact will be assigned automatically if you have already set a user. However, you can also select a contact directly instead of a user."
 msgstr "Le contact sera automatiquement assigné si vous avez déjà choisi un utilisateur, mais vous pouvez aussi sélectionner directement un contact au lieu d'un utilisateur."
-
-#: accounts/doctype/pricing_rule/utils.py:752
-msgid "The coupon code use has exceeded the maximum allowed."
-msgstr "Ce code promotionnel a déjà été utilisé plus de fois que la quantité maximum autorisée."
-
-#: accounts/doctype/pricing_rule/utils.py:750
-msgid "The coupon code's validity has expired"
-msgstr "La période de validité de ce code promotionnel a expiré."
 
 #: accounts/doctype/pricing_rule/utils.py:747
 msgid "The coupon code's validity has not started"
@@ -56776,6 +56816,10 @@ msgstr "Le champ 'De l'actionnaire' ne peut pas être vide"
 #: accounts/doctype/share_transfer/share_transfer.py:154
 msgid "The field To Shareholder cannot be blank"
 msgstr "Le champ 'A l'actionnaire' ne peut pas être vide"
+
+#: stock/doctype/delivery_note/delivery_note.py:377
+msgid "The field {0} in row {1} is not set"
+msgstr ""
 
 #: accounts/doctype/share_transfer/share_transfer.py:161
 msgid "The fields From Shareholder and To Shareholder cannot be blank"
@@ -56837,6 +56881,10 @@ msgstr "La carte de travail {0} est en état {1}. Vous ne pouvez pas terminer le
 #: manufacturing/doctype/workstation/workstation.py:483
 msgid "The job card {0} is in {1} state and you cannot start it again."
 msgstr "La carte de travail {0} est en état {1}. Vous ne pouvez pas la redémarrer."
+
+#: accounts/doctype/loyalty_program/loyalty_program.py:46
+msgid "The lowest tier must have a minimum spent amount of 0. Customers need to be part of a tier as soon as they are enrolled in the program."
+msgstr ""
 
 #: venue/doctype/item_booking/item_booking.py:148
 msgid "The maximum number of simultaneous bookings allowed for this item has been reached."
@@ -56954,7 +57002,7 @@ msgstr "L'article sélectionné ne peut pas avoir de Lot"
 msgid "The selected sales invoice has been linked to this subscription"
 msgstr "La facture de vente sélectionnée a été associée avec cet abonnement"
 
-#: assets/doctype/asset/asset.js:668
+#: assets/doctype/asset/asset.js:671
 msgid "The selected {0} does not contain the selected Asset Item."
 msgstr "Le·la {0} sélectionné·e ne contient pas l'article correspondant à l'actif sélectionnée"
 
@@ -57117,11 +57165,11 @@ msgstr "Il existe déjà une nomenclature de sous-traitance active {0} pour le p
 msgid "There is no batch found against the {0}: {1}"
 msgstr "Aucun lot n'a été trouvé pour {0} : {1}"
 
-#: accounts/doctype/payment_request/payment_request.py:765
+#: accounts/doctype/payment_request/payment_request.py:760
 msgid "There is no outstanding amount for this reference"
 msgstr "Il n'y a aucun montant restant dû pour ce document de référence"
 
-#: stock/doctype/stock_entry/stock_entry.py:1321
+#: stock/doctype/stock_entry/stock_entry.py:1350
 msgid "There must be atleast 1 Finished Good in this Stock Entry"
 msgstr "Il doit y avoir au moins 1 produit fini dans cette entrée."
 
@@ -57436,7 +57484,7 @@ msgstr "Ce échéancier a été créé lorsque l'actif {0} a été mis au rebut.
 msgid "This schedule was created when Asset {0} was sold through Sales Invoice {1}."
 msgstr "Ce échéancier a été créé lorsque l'actif {0} a été vendu via la facture de vente {1}."
 
-#: assets/doctype/asset/asset.py:1114
+#: assets/doctype/asset/asset.py:1115
 msgid "This schedule was created when Asset {0} was updated after being split into new Asset {1}."
 msgstr "Ce échéancier a été créé lorsque l'actif {0} a été mis à jour après avoir été divisé en un nouvel actif {1}"
 
@@ -57452,7 +57500,7 @@ msgstr "Ce calendrier a été créé lorsque l'ajustement de la valeur de l'acti
 msgid "This schedule was created when Asset {0}'s shifts were adjusted through Asset Shift Allocation {1}."
 msgstr "Ce calendrier a été créé lorsque l'actif {0} a été ajusté via l'ajustement de valeur des actifs"
 
-#: assets/doctype/asset/asset.py:1171
+#: assets/doctype/asset/asset.py:1172
 msgid "This schedule was created when new Asset {0} was split from Asset {1}."
 msgstr "Ce calendrier a été créé lorsque le nouvel actif {0} a été séparé de l'actif {1}."
 
@@ -58904,7 +58952,7 @@ msgid "Total Message(s)"
 msgstr "Total des Messages"
 
 #. Label of the total_monthly_sales (Currency) field in DocType 'Company'
-#: setup/doctype/company/company.js:333 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:334 setup/doctype/company/company.json
 msgid "Total Monthly Sales"
 msgstr "Total des ventes mensuelles"
 
@@ -59022,7 +59070,7 @@ msgstr "La montant total de la demande de paiement ne peut pas être supérieur 
 msgid "Total Payments"
 msgstr "Total des paiements"
 
-#: selling/doctype/sales_order/sales_order.py:633
+#: selling/doctype/sales_order/sales_order.py:635
 msgid "Total Picked Quantity {0} is more than ordered qty {1}. You can set the Over Picking Allowance in Stock Settings."
 msgstr "La quantité totale sélectionnée {0} est supérieure à la quantité commandée {1}. Vous pouvez définir une tolérance à la sur-sélection dans les paramètres des stocks."
 
@@ -59367,7 +59415,7 @@ msgstr "Le pourcentage total de contribution doit être égal à 100"
 msgid "Total hours: {0}"
 msgstr "Nombre total d'heures : {0}"
 
-#: setup/doctype/company/company.js:334
+#: setup/doctype/company/company.js:335
 msgid "Total monthly sales for this company."
 msgstr "Ventes mensuelles totales pour cette société."
 
@@ -60108,7 +60156,7 @@ msgstr "Le facteur de conversion est obligatoire dans la ligne {0}"
 msgid "UOM Name"
 msgstr "Nom Unité de mesure"
 
-#: stock/doctype/stock_entry/stock_entry.py:2938
+#: stock/doctype/stock_entry/stock_entry.py:2967
 msgid "UOM conversion factor required for UOM: {0} in Item: {1}"
 msgstr "Un facteur de conversion est requis pour l'unité de mesure : {0} dans l'article : {1}"
 
@@ -60389,7 +60437,7 @@ msgstr "Non qualifié"
 
 #. Label of the unrealized_exchange_gain_loss_account (Link) field in DocType
 #. 'Company'
-#: setup/doctype/company/company.js:388 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:389 setup/doctype/company/company.json
 msgid "Unrealized Exchange Gain/Loss Account"
 msgstr "Compte de gains / pertes de change non réalisés"
 
@@ -61250,6 +61298,12 @@ msgstr "ValidDate"
 msgid "Validate Applied Rule"
 msgstr "Valider la règle appliquée"
 
+#. Label of the validate_components_quantities_per_bom (Check) field in DocType
+#. 'Manufacturing Settings'
+#: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
+msgid "Validate Components Quantities Per BOM"
+msgstr ""
+
 #. Label of the validate_negative_stock (Check) field in DocType 'Inventory
 #. Dimension'
 #: stock/doctype/inventory_dimension/inventory_dimension.json
@@ -61797,9 +61851,9 @@ msgstr "Paramètres de vidéo"
 #: regional/doctype/fec_import/fec_import.js:93
 #: regional/doctype/fec_import/fec_import.js:97
 #: selling/doctype/customer/customer.js:157
-#: selling/doctype/customer/customer.js:162 setup/doctype/company/company.js:94
-#: setup/doctype/company/company.js:100 setup/doctype/company/company.js:106
-#: setup/doctype/company/company.js:112 setup/doctype/company/company.js:118
+#: selling/doctype/customer/customer.js:162 setup/doctype/company/company.js:95
+#: setup/doctype/company/company.js:101 setup/doctype/company/company.js:107
+#: setup/doctype/company/company.js:113 setup/doctype/company/company.js:119
 #: stock/doctype/delivery_trip/delivery_trip.js:77
 #: stock/doctype/item/item.js:65 stock/doctype/item/item.js:71
 #: stock/doctype/item/item.js:77 stock/doctype/item/item.js:93
@@ -61972,7 +62026,7 @@ msgstr "Nom de la référence"
 #: accounts/doctype/repost_accounting_ledger_items/repost_accounting_ledger_items.json
 #: accounts/doctype/repost_payment_ledger_items/repost_payment_ledger_items.json
 #: accounts/doctype/unreconcile_payment/unreconcile_payment.json
-#: accounts/report/accounts_receivable/accounts_receivable.py:1041
+#: accounts/report/accounts_receivable/accounts_receivable.py:1057
 #: accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.js:42
 #: accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:213
 #: accounts/report/general_ledger/general_ledger.js:55
@@ -61981,7 +62035,7 @@ msgstr "Nom de la référence"
 #: accounts/report/payment_ledger/payment_ledger.js:65
 #: accounts/report/payment_ledger/payment_ledger.py:168
 #: accounts/report/voucher_wise_balance/voucher_wise_balance.py:19
-#: public/js/utils/unreconcile.js:61
+#: public/js/utils/unreconcile.js:69
 #: regional/doctype/france_tax_declaration_preparation_details/france_tax_declaration_preparation_details.json
 #: stock/doctype/repost_item_valuation/repost_item_valuation.json
 #: stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
@@ -62042,7 +62096,7 @@ msgstr "Sous-type de référence"
 #: accounts/doctype/repost_payment_ledger_items/repost_payment_ledger_items.json
 #: accounts/doctype/tax_withheld_vouchers/tax_withheld_vouchers.json
 #: accounts/doctype/unreconcile_payment/unreconcile_payment.json
-#: accounts/report/accounts_receivable/accounts_receivable.py:1039
+#: accounts/report/accounts_receivable/accounts_receivable.py:1055
 #: accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:203
 #: accounts/report/general_ledger/general_ledger.py:716
 #: accounts/report/general_ledger/general_ledger.py:740
@@ -62050,7 +62104,7 @@ msgstr "Sous-type de référence"
 #: accounts/report/purchase_register/purchase_register.py:158
 #: accounts/report/sales_register/sales_register.py:173
 #: accounts/report/voucher_wise_balance/voucher_wise_balance.py:17
-#: public/js/utils/unreconcile.js:60
+#: public/js/utils/unreconcile.js:61
 #: regional/doctype/france_tax_declaration_preparation_details/france_tax_declaration_preparation_details.json
 #: stock/doctype/repost_item_valuation/repost_item_valuation.json
 #: stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
@@ -62387,7 +62441,7 @@ msgid "Warehouse not found in the system"
 msgstr "L'entrepôt n'a pas été trouvé dans le système"
 
 #: accounts/doctype/sales_invoice/sales_invoice.py:1067
-#: stock/doctype/delivery_note/delivery_note.py:421
+#: stock/doctype/delivery_note/delivery_note.py:404
 msgid "Warehouse required for stock Item {0}"
 msgstr "L'entrepôt est obligatoire pour l'article du stock {0}"
 
@@ -62533,7 +62587,7 @@ msgstr "Attention : Un autre {0} {1} # existe pour l'écriture de stock {2}"
 msgid "Warning: Material Requested Qty is less than Minimum Order Qty"
 msgstr "Attention : La Quantité de Matériel Commandé est inférieure à la Qté Minimum de Commande"
 
-#: selling/doctype/sales_order/sales_order.py:265
+#: selling/doctype/sales_order/sales_order.py:267
 msgid "Warning: Sales Order {0} already exists against Customer's Purchase Order {1}"
 msgstr "Attention : une commande client {0} existe déjà pour la commande fournisseur du client {1}"
 
@@ -62634,7 +62688,7 @@ msgstr "L'application Webshop n'est pas installée. Veuillez l'installer depuis 
 #: buying/doctype/supplier/supplier.json crm/doctype/competitor/competitor.json
 #: crm/doctype/lead/lead.json crm/doctype/opportunity/opportunity.json
 #: crm/doctype/prospect/prospect.json manufacturing/doctype/bom/bom.json
-#: selling/doctype/customer/customer.json setup/doctype/company/company.js:543
+#: selling/doctype/customer/customer.json setup/doctype/company/company.js:544
 #: setup/doctype/company/company.json
 #: setup/doctype/sales_partner/sales_partner.json
 #: stock/doctype/manufacturer/manufacturer.json
@@ -62928,7 +62982,7 @@ msgstr "S'appliquera également pour les variantes"
 msgid "Will also apply for variants unless overridden"
 msgstr "S'appliquera également pour des variantes sauf si remplacé"
 
-#: setup/doctype/company/company.js:274
+#: setup/doctype/company/company.js:275
 msgid "Will be selected by default in all transactions linked with this company."
 msgstr "Sera sélectionné par défaut dans toutes les transactions liées à cette société."
 
@@ -63090,7 +63144,7 @@ msgstr "L'ordre de travail a été {0}"
 msgid "Work Order not created"
 msgstr "Ordre de travail non créé"
 
-#: stock/doctype/stock_entry/stock_entry.py:668
+#: stock/doctype/stock_entry/stock_entry.py:669
 msgid "Work Order {0}: Job Card not found for the operation {1}"
 msgstr "Ordre de travail {0}: Carte de travail introuvable pour l'opération {1}"
 
@@ -63129,7 +63183,7 @@ msgstr "L'entrepôt de travaux en cours est nécessaire pour pouvoir valider"
 msgid "Workday"
 msgstr "Jour ouvré"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:98
+#: support/doctype/service_level_agreement/service_level_agreement.py:133
 msgid "Workday {0} has been repeated."
 msgstr "Le jour ouvré {0} a été répété"
 
@@ -63267,7 +63321,7 @@ msgstr "Perte"
 #: accounts/doctype/pos_profile/pos_profile.json
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
 #: accounts/doctype/sales_invoice/sales_invoice.json
-#: setup/doctype/company/company.js:368 setup/doctype/company/company.json
+#: setup/doctype/company/company.js:369 setup/doctype/company/company.json
 msgid "Write Off Account"
 msgstr "Compte de passage en perte"
 
@@ -63420,7 +63474,7 @@ msgstr "Année de début ou de fin chevauche avec {0}. Pour l'éviter veuillez d
 #: maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json
 #: manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.js:61
 #: manufacturing/report/production_analytics/production_analytics.js:37
-#: public/js/financial_statements.js:222
+#: public/js/financial_statements.js:225
 #: public/js/purchase_trends_filters.js:22 public/js/sales_trends_filters.js:14
 #: public/js/stock_analytics.js:55
 #: selling/dashboard_chart_source/sales_analytics/sales_analytics.js:52
@@ -63572,7 +63626,7 @@ msgstr "Vous pouvez utiliser les champs suivants pour écraser la configuration 
 msgid "You can't make any changes to Job Card since Work Order is closed."
 msgstr "Vous ne pouvez pas apporter de modifications à la fiche de travail puisque l'ordre de travail est fermé."
 
-#: accounts/doctype/loyalty_program/loyalty_program.py:149
+#: accounts/doctype/loyalty_program/loyalty_program.py:186
 msgid "You can't redeem Loyalty Points having more value than the Rounded Total."
 msgstr "Vous ne pouvez pas faire valoir des points de fidélité ayant une valeur supérieure au total arrondi"
 
@@ -63620,7 +63674,7 @@ msgstr "Vous ne pouvez pas valider un document sans paiement."
 msgid "You do not have permissions to {} items in a {}."
 msgstr "Vous n'avez pas l'autorisation de {} des articles dans un·e {}"
 
-#: accounts/doctype/loyalty_program/loyalty_program.py:144
+#: accounts/doctype/loyalty_program/loyalty_program.py:181
 msgid "You don't have enough Loyalty Points to redeem"
 msgstr "Vous n'avez pas assez de points de fidélité à échanger"
 
@@ -63777,8 +63831,8 @@ msgstr "Taux zéro"
 msgid "Zero balance for {0} on {1}"
 msgstr "Solde nul pour {0} le {1}"
 
-#: stock/doctype/stock_entry/stock_entry.py:378
-#: stock/doctype/stock_entry/stock_entry.py:386
+#: stock/doctype/stock_entry/stock_entry.py:379
+#: stock/doctype/stock_entry/stock_entry.py:387
 msgid "Zero quantity"
 msgstr "Quantité nulle"
 
@@ -63787,7 +63841,7 @@ msgstr "Quantité nulle"
 msgid "Zip File"
 msgstr "Fichier Zip"
 
-#: stock/reorder_item.py:368
+#: stock/reorder_item.py:372
 msgid "[Important] [Dokos] Auto Reorder Errors"
 msgstr "[Important] [Dokos] Erreurs de réapprovisionnement automatique"
 
@@ -63953,7 +64007,7 @@ msgstr "Déjà payé"
 msgid "lft"
 msgstr "lft"
 
-#: regional/doctype/fec_import/fec_import.py:407
+#: regional/doctype/fec_import/fec_import.py:410
 msgid "line processed"
 msgstr "lignes traitées"
 
@@ -64196,7 +64250,7 @@ msgctxt "Appointment Booking"
 msgid "to"
 msgstr "à"
 
-#: accounts/doctype/sales_invoice/sales_invoice.py:2851
+#: accounts/doctype/sales_invoice/sales_invoice.py:2852
 msgid "to unallocate the amount of this Return Invoice before cancelling it."
 msgstr "pour désaffecter le montant de cette facture de retour avant de l'annuler."
 
@@ -64213,7 +64267,7 @@ msgstr "variance"
 msgid "via BOM Update Tool"
 msgstr "via l'outil de mise à jour de nomenclatures"
 
-#: regional/doctype/fec_import/fec_import.py:441
+#: regional/doctype/fec_import/fec_import.py:444
 msgid "voucher creation initiated"
 msgstr "création de documents lancée"
 
@@ -64306,7 +64360,7 @@ msgstr "{0} pour la Commande Client {1}"
 msgid "{0} already has a Parent Procedure {1}."
 msgstr "{0} a déjà la procédure parente {1}"
 
-#: stock/doctype/delivery_note/delivery_note.py:677
+#: stock/doctype/delivery_note/delivery_note.py:660
 msgid "{0} and {1}"
 msgstr "{0} et {1}"
 
@@ -64392,7 +64446,7 @@ msgstr "{0} a une allocation basée sur les termes de paiement. Sélectionnez un
 msgid "{0} has been submitted successfully"
 msgstr "{0} a été validé avec succès"
 
-#: accounts/doctype/pricing_rule/utils.py:764
+#: accounts/doctype/pricing_rule/utils.py:767
 msgid "{0} has been use {1} times. Allowed quantity has been exceeded."
 msgstr "{0} a été utilisé {1} fois. La quantité autorisée est dépassée."
 
@@ -64451,7 +64505,7 @@ msgstr "{0} n'est pas un compte bancaire de la société"
 msgid "{0} is not a group node. Please select a group node as parent cost center"
 msgstr "{0} n'est pas un noeud de groupe. Veuillez sélectionner un noeud de groupe en tant que centre de coûts parent."
 
-#: stock/doctype/stock_entry/stock_entry.py:435
+#: stock/doctype/stock_entry/stock_entry.py:436
 msgid "{0} is not a stock Item"
 msgstr "{0} n'est pas un Article de stock"
 
@@ -64467,7 +64521,7 @@ msgstr "{0} n'est pas un état valide! Vérifiez que vous n'avez pas fait d'erre
 msgid "{0} is not added in the table"
 msgstr "Ajoutez un {0} dans la table"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:107
+#: support/doctype/service_level_agreement/service_level_agreement.py:142
 msgid "{0} is not enabled in {1}"
 msgstr "{0} n'est pas activé dans les {1}"
 
@@ -64503,7 +64557,7 @@ msgstr "{0} doit être supérieur à {1}"
 msgid "{0} must be negative in return document"
 msgstr "{0} doit être négatif dans le document de retour"
 
-#: accounts/doctype/sales_invoice/sales_invoice.py:2106
+#: accounts/doctype/sales_invoice/sales_invoice.py:2107
 msgid "{0} not allowed to transact with {1}. Please change the Company or add the Company in the 'Allowed To Transact With'-Section in the Customer record."
 msgstr "{0} n'est pas autorisé à traiter avec {1}. Veuillez changer la société."
 
@@ -64519,7 +64573,7 @@ msgstr "{0} sur {1}"
 msgid "{0} of {1} {2}"
 msgstr "À {0} | {1} {2}"
 
-#: support/doctype/service_level_agreement/service_level_agreement.py:664
+#: support/doctype/service_level_agreement/service_level_agreement.py:699
 msgid "{0} parameter is invalid"
 msgstr "Le paramètre {0} est invalide."
 
@@ -64631,7 +64685,7 @@ msgid "{0} {1} has already been partly paid. Please use the 'Get Outstanding Inv
 msgstr "{0} {1} a déjà été partiellement payé·e. Veuillez utiliser le bouton 'Obtenir les factures en attente' ou 'Obtenir les commandes en attente' pour récupérer les derniers montants restant dûs."
 
 #: buying/doctype/purchase_order/purchase_order.py:448
-#: selling/doctype/sales_order/sales_order.py:516
+#: selling/doctype/sales_order/sales_order.py:518
 #: stock/doctype/material_request/material_request.py:146
 msgid "{0} {1} has been modified. Please refresh."
 msgstr "{0} {1} a été modifié. Veuillez actualiser."
@@ -64801,7 +64855,7 @@ msgstr "{0} {1}"
 
 #: accounts/doctype/shipping_rule/shipping_rule.py:253
 #: accounts/doctype/shipping_rule/shipping_rule.py:263 public/js/event.js:146
-#: venue/doctype/event_registration/event_registration.py:509
+#: venue/doctype/event_registration/event_registration.py:511
 #: venue/doctype/event_registration/event_registration_list.js:39
 #: venue/doctype/item_booking/item_booking.py:234
 #: venue/doctype/item_booking/item_booking.py:1237
@@ -64832,7 +64886,7 @@ msgstr "{2} <b>{0}</b> contient des actifs validés. Supprimez l'article <b>{1}<
 msgid "{item_name}'s Sample Size ({sample_size}) cannot be greater than the Accepted Quantity ({accepted_quantity})"
 msgstr "La taille de l'échantillon de {nom_de_l'article} ({taille_de_l'échantillon}) ne peut être supérieure à la quantité acceptée ({quantité_acceptée})."
 
-#: accounts/report/accounts_receivable/accounts_receivable.py:1139
+#: accounts/report/accounts_receivable/accounts_receivable.py:1155
 msgid "{range4}-Above"
 msgstr "{range4}-Au dessus"
 
@@ -64960,3 +65014,4 @@ msgstr "🗃️ Données des projets"
 #: support/workspace/support/support.json venue/workspace/venue/venue.json
 msgid "🗃️ Reports &amp; Masters"
 msgstr "🗃️ Rapports &amp; Données de base"
+
