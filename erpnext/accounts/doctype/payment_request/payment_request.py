@@ -758,11 +758,14 @@ def make_payment_request(*args, **kwargs):
 
 	grand_total = flt(args.grand_total) or get_amount(ref_doc)
 
-	if args.loyalty_points and args.dt == "Sales Order":
+	if args.loyalty_points and ref_doc.doctype == "Sales Order":
 		from erpnext.accounts.doctype.loyalty_program.loyalty_program import validate_loyalty_points
 
-		loyalty_amount = validate_loyalty_points(ref_doc, int(args.loyalty_points))  # sets fields on ref_doc
+		loyalty_amount: Document = validate_loyalty_points(
+			ref_doc, int(args.loyalty_points)
+		)  # sets fields on ref_doc
 		ref_doc.db_update()
+
 		grand_total = grand_total - loyalty_amount
 
 	bank_account = (
@@ -799,7 +802,7 @@ def make_payment_request(*args, **kwargs):
 			)
 
 		make_sales_invoice = args.get("make_sales_invoice", True)  # @dokos
-		if args.dt == "Sales Invoice":  # @dokos
+		if ref_doc.doctype == "Sales Invoice":  # @dokos
 			make_sales_invoice = False  # @dokos
 
 		pr.update(
