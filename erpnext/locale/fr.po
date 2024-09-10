@@ -2317,7 +2317,7 @@ msgstr "Valeurs accumulées dans la société mère"
 #: regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:32
 #: regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:180
 msgid "Achats de marchandises"
-msgstr "Ventes de marchandise"
+msgstr "Achats de marchandises"
 
 #: regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:39
 #: regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:215
@@ -2870,7 +2870,7 @@ msgstr "Ajouter une citation"
 #: manufacturing/doctype/bom/bom.js:854
 #: manufacturing/doctype/bom_operation/bom_operation.json
 msgid "Add Raw Materials"
-msgstr "Matières premières"
+msgstr "Ajouter des matières premières"
 
 #. Label of the add_serial_batch_bundle (Button) field in DocType
 #. 'Subcontracting Receipt Item'
@@ -2931,7 +2931,7 @@ msgstr "Ajouter une note"
 
 #: www/book_appointment/index.html:41
 msgid "Add details"
-msgstr "Détails"
+msgstr "Ajouter des détails"
 
 #: stock/doctype/pick_list/pick_list.js:70
 #: stock/doctype/pick_list/pick_list.py:747
@@ -3920,12 +3920,12 @@ msgstr "Agriculture"
 #. Name of a role
 #: assets/doctype/location/location.json
 msgid "Agriculture Manager"
-msgstr "Agriculture"
+msgstr "Gestionnaire Agriculture"
 
 #. Name of a role
 #: assets/doctype/location/location.json
 msgid "Agriculture User"
-msgstr "Agriculture"
+msgstr "Utilisateur Agriculture"
 
 #: setup/setup_wizard/data/industry_type.txt:5
 msgid "Airline"
@@ -4100,7 +4100,7 @@ msgstr "Tous les Entrepôts"
 
 #: manufacturing/report/production_analytics/production_analytics.py:142
 msgid "All Work Orders"
-msgstr "Ordres de travail"
+msgstr "Tous les ordres de travail"
 
 #. Description of the 'Reconciled' (Check) field in DocType 'Process Payment
 #. Reconciliation Log'
@@ -5408,7 +5408,7 @@ msgstr "Emplois des Ressources (Actifs)"
 
 #: templates/includes/order/order_taxes.html:71
 msgid "Applied Coupon Code"
-msgstr "Code promotionnel"
+msgstr "Code promotionnel appliqué"
 
 #. Description of the 'Minimum Value' (Float) field in DocType 'Quality
 #. Inspection Reading'
@@ -6051,16 +6051,16 @@ msgstr "Paramètres des actifs immobilisés"
 #. Name of a DocType
 #: assets/doctype/asset_shift_allocation/asset_shift_allocation.json
 msgid "Asset Shift Allocation"
-msgstr "Localisation de l'actif"
+msgstr "Allocation de déplacement de l'actif"
 
 #. Name of a DocType
 #: assets/doctype/asset_shift_factor/asset_shift_factor.json
 msgid "Asset Shift Factor"
-msgstr "Statut de l'actif"
+msgstr "Facteur de déplacement de l'actif"
 
 #: assets/doctype/asset_shift_factor/asset_shift_factor.py:32
 msgid "Asset Shift Factor {0} is set as default currently. Please change it first."
-msgstr "Le facteur de transfert des actifs {0} est le facteur par défaut actuellement. Veuillez d'abord le modifier."
+msgstr "Le facteur de déplacement des actifs {0} est le facteur par défaut actuellement. Veuillez d'abord le modifier."
 
 #. Label of the asset_status (Select) field in DocType 'Serial No'
 #: stock/doctype/serial_no/serial_no.json
@@ -24454,7 +24454,7 @@ msgstr "Article d'aide"
 #: www/support/index.html:69
 msgctxt "Support Page"
 msgid "Help Articles"
-msgstr "Tous les articles"
+msgstr "Tous les articles d'aide"
 
 #. Label of a Link in the Venue Workspace
 #: venue/workspace/venue/venue.json
@@ -37291,7 +37291,7 @@ msgstr "IBAN du tiers (Relevé bancaire)"
 #: accounts/doctype/pricing_rule/pricing_rule.json
 #: accounts/doctype/promotional_scheme/promotional_scheme.json
 msgid "Party Information"
-msgstr "Informations additionnelles"
+msgstr "Informations du tiers"
 
 #. Label of the party_item_code (Data) field in DocType 'Blanket Order Item'
 #: manufacturing/doctype/blanket_order_item/blanket_order_item.json
@@ -45477,7 +45477,7 @@ msgstr "Les références {0} de type {1} n'avaient aucun montant restant dû ava
 #. Label of the referral_code (Data) field in DocType 'Sales Partner'
 #: setup/doctype/sales_partner/sales_partner.json
 msgid "Referral Code"
-msgstr "Code promotionnel"
+msgstr "Code de parrainage"
 
 #. Label of the referral_sales_partner (Link) field in DocType 'Quotation'
 #: selling/doctype/quotation/quotation.json
@@ -51596,7 +51596,7 @@ msgstr "Facteur de déplacement"
 #. Label of the shift_name (Data) field in DocType 'Asset Shift Factor'
 #: assets/doctype/asset_shift_factor/asset_shift_factor.json
 msgid "Shift Name"
-msgstr "Nom du déplacement"
+msgstr "Nom du déplacement d'actif"
 
 #. Name of a DocType
 #: stock/doctype/delivery_note/delivery_note.js:199
@@ -63908,7 +63908,7 @@ msgstr "et"
 
 #: accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py:193
 msgid "are"
-msgstr "Région"
+msgstr "sont"
 
 #: manufacturing/doctype/bom/bom.js:830
 msgid "as a percentage of finished item quantity"
