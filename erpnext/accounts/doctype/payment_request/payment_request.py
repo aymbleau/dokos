@@ -742,14 +742,30 @@ def get_or_make_payment_request(*args, **kwargs):
 def make_payment_request(*args, **kwargs):
 	"""Make payment request"""
 	args = frappe._dict(kwargs)
-	ref_doc = frappe.get_doc(args.dt, args.dn)
+	ref_doc = args.ref_doc or frappe.get_doc(args.dt, args.dn)
+
+	if ref_doc.doctype not in [
+		"Sales Order",
+		"Purchase Order",
+		"Sales Invoice",
+		"Purchase Invoice",
+		"POS Invoice",
+		"Fees",
+	]:
+		frappe.throw(
+			_("Payment Requests cannot be created against: {0}").format(frappe.bold(ref_doc.doctype))
+		)
+
 	grand_total = flt(args.grand_total) or get_amount(ref_doc)
 
-	if args.loyalty_points and args.dt == "Sales Order":
+	if args.loyalty_points and ref_doc.doctype == "Sales Order":
 		from erpnext.accounts.doctype.loyalty_program.loyalty_program import validate_loyalty_points
 
-		loyalty_amount = validate_loyalty_points(ref_doc, int(args.loyalty_points))  # sets fields on ref_doc
+		loyalty_amount: Document = validate_loyalty_points(
+			ref_doc, int(args.loyalty_points)
+		)  # sets fields on ref_doc
 		ref_doc.db_update()
+
 		grand_total = grand_total - loyalty_amount
 
 	bank_account = (
@@ -760,10 +776,10 @@ def make_payment_request(*args, **kwargs):
 
 	draft_payment_request = frappe.db.get_value(
 		"Payment Request",
-		{"reference_doctype": args.dt, "reference_name": args.dn, "docstatus": 0},
+		{"reference_doctype": ref_doc.doctype, "reference_name": ref_doc.name, "docstatus": 0},
 	)
 
-	existing_payment_request_amount = get_existing_payment_request_amount(args.dt, args.dn)
+	existing_payment_request_amount = get_existing_payment_request_amount(ref_doc.doctype, ref_doc.name)
 
 	if existing_payment_request_amount:
 		grand_total -= existing_payment_request_amount
@@ -786,7 +802,7 @@ def make_payment_request(*args, **kwargs):
 			)
 
 		make_sales_invoice = args.get("make_sales_invoice", True)  # @dokos
-		if args.dt == "Sales Invoice":  # @dokos
+		if ref_doc.doctype == "Sales Invoice":  # @dokos
 			make_sales_invoice = False  # @dokos
 
 		pr.update(
@@ -795,8 +811,8 @@ def make_payment_request(*args, **kwargs):
 				"grand_total": grand_total,
 				"email_to": email_to,
 				"subject": _("Payment Request for {0}").format(args.dn),
-				"reference_doctype": args.dt,
-				"reference_name": args.dn,
+				"reference_doctype": ref_doc.doctype,
+				"reference_name": ref_doc.name,
 				"company": ref_doc.get("company"),
 				"email_template": args.email_template,
 				"message": args.message,
