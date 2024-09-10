@@ -567,6 +567,8 @@ class PaymentRequest(Document):
 			if curr_status == "Requested":
 				self.db_set("status", "Pending", commit=True)
 			self.run_method("set_payment_method_registered")
+		elif next_status == "Failed":
+			self.db_set("status", "Failed", commit=True)
 
 		if not reference_no:
 			self.db_set("transaction_reference", reference_no, commit=True)
