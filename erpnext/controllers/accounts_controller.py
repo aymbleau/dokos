@@ -2548,8 +2548,13 @@ class AccountsController(TransactionBase):
 		secondary_party_type, secondary_party = self.get_party()
 		primary_party_type, primary_party = party_link.primary_role, party_link.primary_party
 
-		primary_account = get_party_account(primary_party_type, primary_party, self.company)
-		secondary_account = get_party_account(secondary_party_type, secondary_party, self.company)
+		primary_account = get_party_account(
+			primary_party_type, primary_party, self.company, tax_category=self.get("tax_category")
+		)  # @dokos
+		secondary_account = get_party_account(
+			secondary_party_type, secondary_party, self.company, tax_category=self.get("tax_category")
+		)  # @dokos
+
 		primary_account_currency = get_account_currency(primary_account)
 		secondary_account_currency = get_account_currency(secondary_account)
 
