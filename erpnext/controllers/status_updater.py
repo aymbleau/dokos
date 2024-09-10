@@ -486,11 +486,15 @@ class StatusUpdater(Document):
 
 	@staticmethod
 	def _calculate_target_parent_percentage(
-		name, target_parent_dt, target_dt, target_ref_field, target_field
+		name, target_parent_dt, target_dt, target_ref_field, target_field, target_dt_condition=None
 	):
+		filters = {"parent": name, "parenttype": target_parent_dt}  # @dokos
+		if target_dt_condition:  # @dokos
+			filters.update(target_dt_condition)  # @dokos
+
 		child_records = frappe.get_all(
 			target_dt,
-			filters={"parent": name, "parenttype": target_parent_dt},
+			filters=filters,
 			fields=[target_ref_field, target_field],
 		)
 
@@ -546,6 +550,7 @@ class StatusUpdater(Document):
 				args["target_dt"],
 				args["target_ref_field"],
 				args["target_field"],
+				args.get("target_dt_condition"),  # @dokos
 			)
 			# update field
 			if args.get("status_field"):
