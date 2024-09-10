@@ -1,73 +1,73 @@
 {
- "country_code": "in",
- "name": "India - Chart of Accounts",
- "tree": {
-  "Application of Funds (Assets)": {
-   "Current Assets": {
-    "Accounts Receivable": {
-     "Debtors": {
-      "account_type": "Receivable"
-     }
-    },
-    "Bank Accounts": {
-     "account_type": "Bank",
-     "is_group": 1
-    },
-    "Cash In Hand": {
-     "Cash": {
-      "account_type": "Cash"
-     },
-     "account_type": "Cash"
-    },
-    "Loans and Advances (Assets)": {
-     "is_group": 1
-    },
-    "Securities and Deposits": {
-     "Earnest Money": {}
-    },
-    "Stock Assets": {
-     "Stock In Hand": {
-      "account_type": "Stock"
-     },
-     "account_type": "Stock"
-    },
-    "Tax Assets": {
-     "is_group": 1
-    }
-   },
-   "Fixed Assets": {
-    "Capital Equipment": {
-     "account_type": "Fixed Asset"
-    },
-    "Electronic Equipment": {
-     "account_type": "Fixed Asset"
-    },
-    "Furniture and Fixtures": {
-     "account_type": "Fixed Asset"
-    },
-    "Office Equipment": {
-     "account_type": "Fixed Asset"
-    },
-    "Plants and Machineries": {
-     "account_type": "Fixed Asset"
-    },
-    "Buildings": {
-     "account_type": "Fixed Asset"
-    },
-    "Accumulated Depreciations": {
-     "account_type": "Accumulated Depreciation"
-    }
-   },
-   "Investments": {
-    "is_group": 1
-   },
-   "Temporary Accounts": {
-    "Temporary Opening": {
-     "account_type": "Temporary"
-    }
-   },
-   "root_type": "Asset"
-  },
+    "country_code": "in",
+    "name": "India - Chart of Accounts",
+    "tree": {
+        "Application of Funds (Assets)": {
+            "Current Assets": {
+                "Accounts Receivable": {
+                    "Debtors": {
+                        "account_type": "Receivable"
+                    }
+                },
+                "Bank Accounts": {
+                    "account_type": "Bank",
+                    "is_group": 1
+                },
+                "Cash In Hand": {
+                    "Cash": {
+                        "account_type": "Cash"
+                    },
+                    "account_type": "Cash"
+                },
+                "Loans and Advances (Assets)": {
+                    "is_group": 1
+                },
+                "Securities and Deposits": {
+                    "Earnest Money": {}
+                },
+                "Stock Assets": {
+                    "Stock In Hand": {
+                        "account_type": "Stock"
+                    },
+                    "account_type": "Stock"
+                },
+                "Tax Assets": {
+                    "is_group": 1
+                }
+            },
+            "Fixed Assets": {
+                "Capital Equipment": {
+                    "account_type": "Fixed Asset"
+                },
+                "Electronic Equipment": {
+                    "account_type": "Fixed Asset"
+                },
+                "Furniture and Fixtures": {
+                    "account_type": "Fixed Asset"
+                },
+                "Office Equipment": {
+                    "account_type": "Fixed Asset"
+                },
+                "Plants and Machineries": {
+                    "account_type": "Fixed Asset"
+                },
+                "Buildings": {
+                    "account_type": "Fixed Asset"
+                },
+                "Accumulated Depreciations": {
+                    "account_type": "Accumulated Depreciation"
+                }
+            },
+            "Investments": {
+                "is_group": 1
+            },
+            "Temporary Accounts": {
+                "Temporary Opening": {
+                    "account_type": "Temporary"
+                }
+            },
+            "root_type": "Asset"
+        },
   "Expenses": {
    "Direct Expenses": {
     "Stock Expenses": {
@@ -109,7 +109,8 @@
     "Utility Expenses": {},
     "Write Off": {},
     "Exchange Gain/Loss": {},
-    "Gain/Loss on Asset Disposal": {}
+    "Gain/Loss on Asset Disposal": {},
+    "Impairment": {}
    },
    "root_type": "Expense"
   },
@@ -132,7 +133,8 @@
   "Source of Funds (Liabilities)": {
    "Capital Account": {
     "Reserves and Surplus": {},
-    "Shareholders Funds": {}
+    "Shareholders Funds": {},
+    "Revaluation Surplus": {}
    },
    "Current Liabilities": {
     "Accounts Payable": {
