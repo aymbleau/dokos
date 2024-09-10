@@ -31,8 +31,20 @@ frappe.ui.form.on("Payment Request", {
 			frm.add_web_link(`/payments?link=${frm.doc.payment_key}`, __("See payment link"));
 		}
 
-		if (frm.doc.status == "Failed" && frm.doc.failed_reason) {
-			frm.set_intro(__("Failure: {0}", [frm.doc.failed_reason]), "red");
+		if(frm.doc.status !== "Paid" && frm.doc.docstatus==1 && frm.doc.message && !frm.doc.mute_email && frm.doc.email_to){
+			frm.add_custom_button(__('Resend Payment Email'), function(){
+				frappe.call({
+					method: "erpnext.accounts.doctype.payment_request.payment_request.resend_payment_email",
+					args: {"docname": frm.doc.name},
+					freeze: true,
+					freeze_message: __("Sending"),
+					callback: function(r){
+						if(!r.exc) {
+							frappe.msgprint(__("Message Sent"));
+						}
+					}
+				});
+			}, __("Actions"));
 		}
 
 		if(["Requested", "Pending"].includes(frm.doc.status)) {
