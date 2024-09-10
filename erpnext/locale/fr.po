@@ -3704,7 +3704,7 @@ msgstr "Lié à une commande ouverte"
 #: accounts/doctype/sales_invoice/sales_invoice.py:982
 #: patches/v15_0/update_invoice_remarks.py:22
 msgid "Against Customer Order {0}"
-msgstr ""
+msgstr "Pour la commande client {0}"
 
 #: selling/doctype/sales_order/sales_order.js:1260
 msgid "Against Default Supplier"
@@ -3795,7 +3795,7 @@ msgstr "Lié à l'écriture de stock"
 #: accounts/doctype/purchase_invoice/purchase_invoice.py:333
 #: patches/v15_0/update_invoice_remarks.py:38
 msgid "Against Supplier Invoice {0}"
-msgstr ""
+msgstr "Pour la facture fournisseur {0}"
 
 #. Label of the against_voucher (Dynamic Link) field in DocType 'GL Entry'
 #: accounts/doctype/gl_entry/gl_entry.json
@@ -3854,7 +3854,7 @@ msgstr "Basé Sur le Vieillissement"
 #: accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:28
 #: stock/report/stock_ageing/stock_ageing.js:58
 msgid "Ageing Range"
-msgstr ""
+msgstr "Balance âgée"
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:87
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:339
@@ -7325,7 +7325,7 @@ msgstr "Une nomenclature et une quantité de production sont nécessaires"
 #. 'Manufacturing Settings'
 #: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 msgid "BOM and Production"
-msgstr ""
+msgstr "Nomenclature et Production"
 
 #: stock/doctype/material_request/material_request.js:331
 #: stock/doctype/stock_entry/stock_entry.js:695
@@ -14123,7 +14123,7 @@ msgstr "Créer un reçu d'achat..."
 
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:59
 msgid "Creating Sales Invoices ..."
-msgstr ""
+msgstr "Création des factures de ventes ..."
 
 #: buying/doctype/purchase_order/purchase_order.js:85
 #: subcontracting/doctype/subcontracting_order/subcontracting_order.js:185
@@ -18476,7 +18476,7 @@ msgstr "Ecarts entre le grand livre et le livre des paiements"
 #. Entry'
 #: accounts/doctype/loyalty_point_entry/loyalty_point_entry.json
 msgid "Discretionary Reason"
-msgstr ""
+msgstr "Motif discrétionnaire"
 
 #. Label of the dislike_count (Float) field in DocType 'Video'
 #: utilities/doctype/video/video.json
@@ -22493,7 +22493,7 @@ msgstr "Pour la commodité des clients, ces codes peuvent être utilisés dans d
 
 #: stock/doctype/stock_entry/stock_entry.py:787
 msgid "For the item {0}, the quantity should be {1} according to the BOM {2}."
-msgstr ""
+msgstr "Pour l'article {0}, la quantité devrait être de {1} selon la nomenclature {2}."
 
 #: controllers/stock_controller.py:264
 msgid "For the {0}, no stock is available for the return in the warehouse {1}."
@@ -22911,7 +22911,7 @@ msgstr "De l'employé"
 #. Code'
 #: accounts/doctype/coupon_code/coupon_code.json
 msgid "From External Ecomm Platform"
-msgstr ""
+msgstr "Issu d'une plateforme e-commerce externe"
 
 #: accounts/report/budget_variance_report/budget_variance_report.js:43
 msgid "From Fiscal Year"
@@ -24360,7 +24360,7 @@ msgstr "et"
 
 #: accounts/report/accounts_payable/accounts_payable.js:145
 msgid "Handle Employee Advances"
-msgstr ""
+msgstr "Gérer les avances d'employé"
 
 #: setup/setup_wizard/operations/install_fixtures.py:211
 msgid "Hardware"
@@ -24968,7 +24968,7 @@ msgstr "Si coché, le champ 'Total Arrondi' ne sera visible dans aucune transact
 #. DocType 'Manufacturing Settings'
 #: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 msgid "If enabled then system will manufacture Sub-assembly against the Job Card (operation)."
-msgstr ""
+msgstr "Si cochée, le système fabriquera le sous-assemblage en fonction de la carte de travail (opération)."
 
 #. Description of the 'Ignore Pricing Rule' (Check) field in DocType 'Pick
 #. List'
@@ -25128,7 +25128,7 @@ msgstr "Si cette case est cochée, le montant payé sera divisé et alloué selo
 #. DocType 'Production Plan'
 #: manufacturing/doctype/production_plan/production_plan.json
 msgid "If this checkbox is enabled, then the system won’t run the MRP for the available sub-assembly items."
-msgstr "Si ce champ est coché, le système ne génèrera pas de demandes de matériel pour les articles de sous-assemblage disponibles."
+msgstr "Si cette case est cochée, le système ne génèrera pas de demandes de matériel pour les articles de sous-assemblage disponibles."
 
 #. Description of the 'Submit Journal Entries' (Check) field in DocType
 #. 'Accounts Settings'
@@ -25443,7 +25443,7 @@ msgstr "Vue image"
 
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:76
 msgid "Impairment"
-msgstr ""
+msgstr "Dépréciation"
 
 #: setup/setup_wizard/data/sales_partner_type.txt:6
 msgid "Implementation Partner"
@@ -26146,7 +26146,7 @@ msgstr "Erreur d'entrepôt sélectionné pour le réapprovisionnement"
 
 #: stock/doctype/stock_entry/stock_entry.py:792
 msgid "Incorrect Component Quantity"
-msgstr ""
+msgstr "Quantité incorrecte du composant"
 
 #: assets/doctype/asset/asset.py:278
 #: assets/doctype/asset_value_adjustment/asset_value_adjustment.py:77
@@ -29413,7 +29413,7 @@ msgstr "Journal des heures des cartes de travail"
 #. Settings'
 #: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 msgid "Job Card and Capacity Planning"
-msgstr ""
+msgstr "Carte de travail et planification de capacité"
 
 #: manufacturing/doctype/job_card/job_card.py:1229
 msgid "Job Card {0} has been completed"
@@ -31447,7 +31447,7 @@ msgstr "Production"
 #. 'Manufacturing Settings'
 #: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 msgid "Manufacture Sub-assembly in Operation"
-msgstr ""
+msgstr "Fabriquer le sous-assemblage dans l'opération"
 
 #. Description of the 'Material Request' (Link) field in DocType 'Work Order'
 #: manufacturing/doctype/work_order/work_order.json
@@ -35421,7 +35421,7 @@ msgstr "Outil de création de factures d'à-nouveaux"
 #. Name of a DocType
 #: accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.json
 msgid "Opening Invoice Creation Tool Item"
-msgstr "Ouverture d'un outil de création de facture"
+msgstr "Article d'outil de création de factures d'à-nouveaux"
 
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:79
 msgid "Opening Invoice Item"
@@ -35430,7 +35430,7 @@ msgstr "Article de facture d'à-nouveaux"
 #: accounts/doctype/purchase_invoice/purchase_invoice.py:1611
 #: accounts/doctype/sales_invoice/sales_invoice.py:1692
 msgid "Opening Invoice has rounding adjustment of {0}.<br><br> '{1}' account is required to post these values. Please set it in Company: {2}.<br><br> Or, '{3}' can be enabled to not post any rounding adjustment."
-msgstr ""
+msgstr "La facture d'à-nouveaux comporte un ajustement d'arrondi de {0}.<br><br> Le compte '{1}' est nécessaire pour comptabiliser ces valeurs. Veuillez le définir dans la société : {2}.<br><br> Ou, '{3}' peut être activé pour ne pas poster d'ajustement d'arrondi."
 
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool_dashboard.html:9
 msgid "Opening Invoices"
@@ -35450,7 +35450,7 @@ msgstr "Nombre d'amortissement déjà comptabilisés à la création de l'actif"
 
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:36
 msgid "Opening Purchase Invoices have been created."
-msgstr ""
+msgstr "Les factures d'à-nouveaux d'achat ont été créées."
 
 #: stock/report/batch_wise_balance_history/batch_wise_balance_history.py:86
 #: stock/report/stock_balance/stock_balance.py:439
@@ -35459,7 +35459,7 @@ msgstr "Quantité d'Ouverture"
 
 #: accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:34
 msgid "Opening Sales Invoices have been created."
-msgstr ""
+msgstr "Les factures d'à-nouveaux de vente ont été créées."
 
 #. Label of the opening_stock (Float) field in DocType 'Item'
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Reconciliation'
@@ -39539,7 +39539,7 @@ msgstr "Veuillez mentionner 'Poids UOM' avec le poids."
 
 #: accounts/general_ledger.py:694 accounts/general_ledger.py:701
 msgid "Please mention '{0}' in Company: {1}"
-msgstr ""
+msgstr "Veuillez définir '{0}' dans la société {1}"
 
 #: maintenance/doctype/maintenance_schedule/maintenance_schedule.py:233
 msgid "Please mention no of visits required"
@@ -39956,7 +39956,7 @@ msgstr "Veuillez définir ‘Compte de Gain/Perte sur les Cessions d'Immobilisat
 
 #: accounts/general_ledger.py:606
 msgid "Please set '{0}' in Company: {1}"
-msgstr ""
+msgstr "Veuillez définir '{0}' dans la société {1}"
 
 #: accounts/doctype/ledger_merge/ledger_merge.js:36
 msgid "Please set Account"
@@ -47067,7 +47067,7 @@ msgstr "Journaux de ré-évaluation"
 
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:112
 msgid "Revaluation Surplus"
-msgstr ""
+msgstr "Surplus de ré-évaluation"
 
 #: accounts/report/bank_transaction_categories/bank_transaction_categories.js:36
 #: accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.js:88
@@ -47287,7 +47287,7 @@ msgstr "Arrondir le montant de la taxe"
 #. Label of the round_off_for_opening (Link) field in DocType 'Company'
 #: accounts/doctype/account/account.json setup/doctype/company/company.json
 msgid "Round Off for Opening"
-msgstr ""
+msgstr "Compte d'arrondis d'à-nouveaux"
 
 #. Label of the rounded_total (Currency) field in DocType 'POS Invoice'
 #. Label of the rounded_total (Currency) field in DocType 'Purchase Invoice'
@@ -52406,11 +52406,11 @@ msgstr "Erreur, veuillez réessayer"
 
 #: accounts/doctype/pricing_rule/utils.py:739
 msgid "Sorry, this coupon code is no longer valid"
-msgstr ""
+msgstr "Désolé, ce code de réduction n'est plus valable"
 
 #: accounts/doctype/pricing_rule/utils.py:737
 msgid "Sorry, this coupon code's validity has expired"
-msgstr ""
+msgstr "Désolé, la validité de ce code de réduction a expiré."
 
 #. Label of a field in the Event Card web template
 #: venue/web_template/event_card/event_card.json
@@ -56879,7 +56879,7 @@ msgstr "Le champ 'A l'actionnaire' ne peut pas être vide"
 
 #: stock/doctype/delivery_note/delivery_note.py:388
 msgid "The field {0} in row {1} is not set"
-msgstr ""
+msgstr "Le champ {0} de la ligne {1} ne peut pas être vide"
 
 #: accounts/doctype/share_transfer/share_transfer.py:161
 msgid "The fields From Shareholder and To Shareholder cannot be blank"
@@ -56944,7 +56944,7 @@ msgstr "La carte de travail {0} est en état {1}. Vous ne pouvez pas la redémar
 
 #: accounts/doctype/loyalty_program/loyalty_program.py:46
 msgid "The lowest tier must have a minimum spent amount of 0. Customers need to be part of a tier as soon as they are enrolled in the program."
-msgstr ""
+msgstr "Le niveau le plus bas doit avoir un montant minimum dépensé de 0. Les clients doivent faire partie d'un niveau dès qu'ils sont inscrits au programme."
 
 #: venue/doctype/item_booking/item_booking.py:147
 msgid "The maximum number of simultaneous bookings allowed for this item has been reached."
@@ -61367,7 +61367,7 @@ msgstr "Valider la règle appliquée"
 #. 'Manufacturing Settings'
 #: manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 msgid "Validate Components Quantities Per BOM"
-msgstr ""
+msgstr "Valider les quantités de composants par nomenclature"
 
 #. Label of the validate_negative_stock (Check) field in DocType 'Inventory
 #. Dimension'
@@ -63968,7 +63968,7 @@ msgstr "centre de coût"
 #: accounts/doctype/purchase_invoice/purchase_invoice.py:335
 #: accounts/doctype/sales_invoice/sales_invoice.py:984
 msgid "dated {0}"
-msgstr ""
+msgstr "daté du {0}"
 
 #: stock/report/stock_ageing/stock_ageing.js:71
 msgid "days"
