@@ -94,7 +94,7 @@ class AutoBankReconciliation:
 			]:
 				if reference:
 					# TODO: get multiple references separated by a comma or a space
-					search_regex = rf"{prefix}[^ ]*"
+					search_regex = rf"{re.escape(prefix)}[^ ]*"
 					match = re.findall(search_regex, reference)
 					if match:
 						for m in match:
