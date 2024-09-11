@@ -505,6 +505,7 @@ class PaymentRequest(Document):
 			amount = self.grand_total - total_fee_amount
 
 		payment_entry.received_amount = amount
+		payment_entry.get("references")[0].allocated_amount = amount + total_fee_amount
 
 		# Update 'Paid Amount' on Forex transactions
 		if self.currency != ref_doc.company_currency:
