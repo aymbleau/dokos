@@ -800,8 +800,8 @@ def make_payment_request(*args, **kwargs):
 				"Outward" if args.get("dt") in ["Purchase Order", "Purchase Invoice"] else "Inward"
 			)
 
-		make_sales_invoice = args.get("make_sales_invoice", True)  # @dokos
-		if ref_doc.doctype == "Sales Invoice":  # @dokos
+		make_sales_invoice = True
+		if args.dt == "Sales Invoice":  # @dokos
 			make_sales_invoice = False  # @dokos
 		elif hasattr(args, "make_sales_invoice"):
 			make_sales_invoice = args.get("make_sales_invoice")
