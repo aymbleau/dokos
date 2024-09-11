@@ -92,7 +92,7 @@ def get_data(filters):
 		ib["total"] = flt(diff.total_seconds() / 3600.0)
 		ib["capacity"] = capacity
 		if filters.show_billing:
-			ib["average_price"] = ib["total_price"] / ib["total"]
+			ib["average_price"] = ib["total_price"] / (ib["total"] or 1)
 			ib["free_hours"] = ib["total"] if ib["total_price"] == 0 else 0.0
 			ib["billed_hours"] = ib["total"] if ib["total_price"] > 0 else 0.0
 
@@ -105,7 +105,7 @@ def get_data(filters):
 	if filters.show_billing:
 		for item in items_dict:
 			items_dict[item]["average_price"] = (
-				sum(x["total_price"] for x in items_dict[item]["bookings"]) / items_dict[item]["total"]
+				sum(x["total_price"] for x in items_dict[item]["bookings"]) / (items_dict[item]["total"] or 1)
 			)
 
 	sorted_list = sorted(
