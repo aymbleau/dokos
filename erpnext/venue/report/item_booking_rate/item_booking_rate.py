@@ -24,9 +24,7 @@ def get_data(filters):
 		return []
 
 	status_filter = (
-		"Confirmed, Not confirmed"
-		if filters.get("status") == "Confirmed and not confirmed"
-		else "Confirmed"
+		"Confirmed, Not confirmed" if filters.get("status") == "Confirmed and not confirmed" else "Confirmed"
 	)
 
 	item_booking = frappe.get_all(
@@ -104,9 +102,9 @@ def get_data(filters):
 
 	if filters.show_billing:
 		for item in items_dict:
-			items_dict[item]["average_price"] = (
-				sum(x["total_price"] for x in items_dict[item]["bookings"]) / (items_dict[item]["total"] or 1)
-			)
+			items_dict[item]["average_price"] = sum(
+				x["total_price"] for x in items_dict[item]["bookings"]
+			) / (items_dict[item]["total"] or 1)
 
 	sorted_list = sorted(
 		[{"item": f"{x}: {items_dict[x]['item_name']}", **items_dict[x]} for x in items_dict],
@@ -132,9 +130,7 @@ def get_data(filters):
 		output = sorted_list
 
 	for line in output:
-		line["percent"] = (
-			flt(line["total"]) / flt(line["capacity"]) if line["capacity"] else 1.0
-		) * 100.0
+		line["percent"] = (flt(line["total"]) / flt(line["capacity"]) if line["capacity"] else 1.0) * 100.0
 
 	chart_data = get_chart_data(output)
 
@@ -173,9 +169,7 @@ def get_calendar_capacity(company, date_range, item):
 
 
 def get_item_booking_price(item_booking):
-	sales_order_item, sales_order = frappe.qb.DocType("Sales Order Item"), frappe.qb.DocType(
-		"Sales Order"
-	)
+	sales_order_item, sales_order = frappe.qb.DocType("Sales Order Item"), frappe.qb.DocType("Sales Order")
 	amounts = (
 		frappe.qb.from_(sales_order_item)
 		.from_(sales_order)
