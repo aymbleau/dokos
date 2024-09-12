@@ -802,7 +802,6 @@ class ReceivablePayableReport:
 				ple.amount_in_account_currency,
 			)
 			.where(ple.delinked == 0)
-			.where(ple.is_advance == 0)  # @dokos
 			.where(Criterion.all(self.qb_selection_filter))
 			.where(Criterion.any(self.or_filters))
 		)
