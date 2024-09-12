@@ -103,7 +103,16 @@ const columns = [
 		headerFilterPlaceholder: __("Reference"),
 		titleFormatter: () => "",
 	},
-	{ title: __('Reference Date'), field: 'reference_date' },
+	{
+		title: __("Mode of payment"),
+		field: "mode_of_payment",
+		width: 250,
+		headerFilter: "input",
+		headerSort: false,
+		headerFilterPlaceholder: __("Mode of payment"),
+		titleFormatter: () => "",
+	},
+	{ title: __("Reference Date"), field: "reference_date" },
 	{
 		title: __("Link"),
 		field: 'link',
