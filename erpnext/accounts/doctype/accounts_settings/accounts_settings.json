@@ -76,7 +76,9 @@
   "remarks_section",
   "general_ledger_remarks_length",
   "column_break_lvjk",
-  "receivable_payable_remarks_length"
+  "receivable_payable_remarks_length",
+  "france_section",
+  "use_supplier_invoice_number_in_fec"
  ],
  "fields": [
   {
@@ -494,6 +496,18 @@
    "fieldname": "calculate_depr_using_total_days",
    "fieldtype": "Check",
    "label": "Calculate daily depreciation using total days in depreciation period"
+  },
+  {
+   "fieldname": "france_section",
+   "fieldtype": "Section Break",
+   "label": "France - Fichier des Ecritures Comptables"
+  },
+  {
+   "default": "0",
+   "description": "If checked, the supplier invoice will be added as a reference in purchase invoice. If missing, the purchase invoice number will be used.",
+   "fieldname": "use_supplier_invoice_number_in_fec",
+   "fieldtype": "Check",
+   "label": "Use supplier invoice number in FEC"
   }
  ],
  "icon": "uil uil-setting",
@@ -501,7 +515,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-07-26 06:48:52.714630",
+ "modified": "2024-09-12 16:15:48.241124",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounts Settings",
