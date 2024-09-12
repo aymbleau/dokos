@@ -41,6 +41,7 @@ class AccountsSettings(Document):
 		enable_common_party_accounting: DF.Check
 		enable_fuzzy_matching: DF.Check
 		enable_party_matching: DF.Check
+		force_unique_journal_in_transaction: DF.Check
 		frozen_accounts_modifier: DF.Link | None
 		general_ledger_remarks_length: DF.Int
 		ignore_account_closing_balance: DF.Check
@@ -60,6 +61,7 @@ class AccountsSettings(Document):
 		submit_journal_entries: DF.Check
 		unlink_advance_payment_on_cancelation_of_order: DF.Check
 		unlink_payment_on_cancellation_of_invoice: DF.Check
+		use_supplier_invoice_number_in_fec: DF.Check
 		validate_posting_date_chronology_in_sales_invoices: DF.Check
 	# end: auto-generated types
 
