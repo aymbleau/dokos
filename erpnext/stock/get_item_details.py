@@ -8,7 +8,7 @@ from frappe import _, throw
 from frappe.model import child_table_fields, default_fields
 from frappe.model.meta import get_field_precision
 from frappe.model.utils import get_fetch_values
-from frappe.query_builder.functions import IfNull, Sum
+from frappe.query_builder.functions import IfNull, Min, Sum
 from frappe.utils import add_days, add_months, cint, cstr, flt, getdate, parse_json
 
 from erpnext import get_company_currency
@@ -961,10 +961,45 @@ def get_item_price(args, item_code, ignore_party=False, force_batch_no=False) ->
 		.limit(1)
 	)
 
+	# @dokos
+	if args.get("uom"):
+		from pypika import Case
+
+		# Prefer UOM specific price, if not found then generic price.
+		query = query.where(IfNull(ip.uom, "").isin(["", args.get("uom"), args.get("stock_uom")]))
+		query = query.orderby(
+			Case().when(ip.uom == args.get("uom"), 1).when(ip.uom == args.get("stock_uom"), 2).else_(3),
+			order=frappe.qb.asc,
+		)
+	else:
+		# Prices without UOM only.
+		query = query.where(IfNull(ip.uom, "") == "")
+
 	if force_batch_no:
 		query = query.where(ip.batch_no == args.get("batch_no"))
-	else:
+	elif args.get("batch_no"):
+		# Prefer Batch specific price, if not found then generic price.
 		query = query.where(IfNull(ip.batch_no, "").isin(["", args.get("batch_no")]))
+		query = query.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
+	else:
+		# Prices without Batch No only.
+		query = query.where(IfNull(ip.batch_no, "") == "")
+
+	if args.get("company"):
+		# Prefer Company specific price, if not found then shared price.
+		query = query.where(IfNull(ip.company, "").isin(["", args.get("company")]))
+		query = query.orderby(IfNull(ip.company, ""), order=frappe.qb.desc)
+	else:
+		# Prices without Company only.
+		query = query.where(IfNull(ip.company, "") == "")
+
+	if args.get("qty"):
+		# Prefer where qty is multiple of packing list, if not found then generic price.
+		query = query.where((IfNull(ip.packing_unit, 0) == 0) | (args.get("qty") % ip.packing_unit == 0))
+		query = query.orderby(IfNull(ip.packing_unit, 0), order=frappe.qb.desc)
+	else:
+		# Prices without Packing Unit only.
+		query = query.where(IfNull(ip.packing_unit, 0) == 0)
 
 	if not ignore_party:
 		if args.get("customer"):
