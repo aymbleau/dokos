@@ -86,12 +86,8 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 
 	debit = frappe.query_builder.functions.Sum(gle.debit).as_("debit")
 	credit = frappe.query_builder.functions.Sum(gle.credit).as_("credit")
-	debit_currency = frappe.query_builder.functions.Sum(gle.debit_in_account_currency).as_(
-		"debitCurr"
-	)
-	credit_currency = frappe.query_builder.functions.Sum(gle.credit_in_account_currency).as_(
-		"creditCurr"
-	)
+	debit_currency = frappe.query_builder.functions.Sum(gle.debit_in_account_currency).as_("debitCurr")
+	credit_currency = frappe.query_builder.functions.Sum(gle.credit_in_account_currency).as_("creditCurr")
 
 	query = (
 		frappe.qb.from_(gle)
@@ -169,6 +165,10 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 
 
 def get_result(company, fiscal_year, from_date, to_date):
+	use_supplier_invoice_number_in_fec = frappe.db.get_single_value(
+		"Accounts Settings", "use_supplier_invoice_number_in_fec"
+	)
+
 	data = get_gl_entries(company, fiscal_year, from_date, to_date)
 	data = order_data(data)
 
@@ -181,8 +181,7 @@ def get_result(company, fiscal_year, from_date, to_date):
 		fields=["name", "account_number", "account_name"],
 	)
 	journal_codes = {
-		j.name: j.journal_code
-		for j in frappe.get_all("Accounting Journal", fields=["journal_code", "name"])
+		j.name: j.journal_code for j in frappe.get_all("Accounting Journal", fields=["journal_code", "name"])
 	}
 
 	journals = {
@@ -233,7 +232,16 @@ def get_result(company, fiscal_year, from_date, to_date):
 
 		ValidDate = format_datetime(d.get("GlPostDate"), "yyyyMMdd")
 
-		PieceRef = d.get("voucher_no") or "Sans Reference"
+		PieceRef = ""
+		if use_supplier_invoice_number_in_fec:
+			if d.get("voucher_type") == "Purchase Invoice":
+				PieceRef = frappe.db.get_value(d.get("voucher_type"), d.get("voucher_no"), "bill_no")
+			if d.get("voucher_type") == "Journal Entry":
+				PieceRef = frappe.db.get_value(d.get("voucher_type"), d.get("voucher_no"), "cheque_no")
+
+		if not PieceRef:
+			PieceRef = d.get("voucher_no") or "Sans Reference"
+
 		PieceRefType = d.get("voucher_type") or "Sans Reference"
 
 		# EcritureLib is the reference title unless it is an opening entry
@@ -381,9 +389,7 @@ def export_report(filters, with_files=False, return_file=False):
 		prepared_line.pop("PieceRefType")
 		prepared_values.append(prepared_line.values())
 
-	fec_csv_file = cstr(
-		to_csv(prepared_values, quoting="QUOTE_MINIMAL", delimiter="\t", escapechar="\\")
-	)
+	fec_csv_file = cstr(to_csv(prepared_values, quoting="QUOTE_MINIMAL", delimiter="\t", escapechar="\\"))
 
 	if not with_files:
 		if return_file:
@@ -440,7 +446,7 @@ def schedule_fec_export(title, fec_csv_file, report, user):
 					merger.append(PdfReader(content))
 				except Exception as e:
 					frappe.log_error(
-						"FEC attachments generation for {0}: {1}".format(
+						"FEC attachments generation for {}: {}".format(
 							line.get("PieceRefType"), line.get("PieceRef")
 						),
 						str(e),
