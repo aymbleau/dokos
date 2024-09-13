@@ -135,6 +135,7 @@ class BankTransactionMatch:
 								"reference_date": result.get(date_field),
 								"reference_string": f'{result.get("name")}: {result.get(reference_field)}',
 								"unreconciled_amount": result.get("unreconciled_from_amount", 0),
+								"mode_of_payment": result.get("mode_of_payment"),
 							},
 						)
 					)
@@ -152,6 +153,7 @@ class BankTransactionMatch:
 								"reference_date": result.get(date_field),
 								"reference_string": f'{result.get("name")}: {result.get(reference_field)}',
 								"unreconciled_amount": result.get("unreconciled_to_amount", 0),
+								"mode_of_payment": result.get("mode_of_payment"),
 							},
 						)
 					)
@@ -178,6 +180,7 @@ class BankTransactionMatch:
 						"party": x.get(party_field),
 						"reference_date": x.get(date_field),
 						"reference_string": f'{x.get("name")}: {x.get(reference_field)}',
+						"mode_of_payment": x.get("mode_of_payment"),
 					},
 				)
 				for x in query_result
@@ -205,6 +208,7 @@ class BankTransactionMatch:
 						"party": x.get(party_field),
 						"reference_date": x.get(date_field),
 						"reference_string": f'{x.get("name")}: {x.get(reference_field)}',
+						"mode_of_payment": x.get("mode_of_payment"),
 					},
 				)
 				for x in query_result
@@ -220,6 +224,7 @@ class BankTransactionMatch:
 						"party": x.get(party_field),
 						"reference_date": x.get(date_field),
 						"reference_string": f'{x.get("name")}: {x.get(reference_field)}',
+						"mode_of_payment": x.get("mode_of_payment"),
 					},
 				)
 				for x in query_result
