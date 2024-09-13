@@ -8,8 +8,8 @@ from frappe import _, throw
 from frappe.model import child_table_fields, default_fields
 from frappe.model.meta import get_field_precision
 from frappe.model.utils import get_fetch_values
-from frappe.query_builder.functions import IfNull, Min, Sum
-from frappe.utils import add_days, add_months, cint, cstr, flt, getdate
+from frappe.query_builder.functions import IfNull, Sum
+from frappe.utils import add_days, add_months, cint, cstr, flt, getdate, parse_json
 
 from erpnext import get_company_currency
 from erpnext.accounts.doctype.pricing_rule.pricing_rule import (
@@ -937,7 +937,7 @@ def insert_item_price(args):
 				)
 
 
-def get_item_price(args, item_code, ignore_party=False):
+def get_item_price(args, item_code, ignore_party=False, force_batch_no=False) -> list[dict]:
 	"""
 	Get name, price_list_rate from Item Price based on conditions
 	        Check if the desired qty is within the increment of the packing list.
@@ -961,43 +961,10 @@ def get_item_price(args, item_code, ignore_party=False):
 		.limit(1)
 	)
 
-	# @dokos
-	if args.get("uom"):
-		from pypika import Case
-
-		# Prefer UOM specific price, if not found then generic price.
-		query = query.where(IfNull(ip.uom, "").isin(["", args.get("uom"), args.get("stock_uom")]))
-		query = query.orderby(
-			Case().when(ip.uom == args.get("uom"), 1).when(ip.uom == args.get("stock_uom"), 2).else_(3),
-			order=frappe.qb.asc,
-		)
+	if force_batch_no:
+		query = query.where(ip.batch_no == args.get("batch_no"))
 	else:
-		# Prices without UOM only.
-		query = query.where(IfNull(ip.uom, "") == "")
-
-	if args.get("batch_no"):
-		# Prefer Batch specific price, if not found then generic price.
 		query = query.where(IfNull(ip.batch_no, "").isin(["", args.get("batch_no")]))
-		query = query.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
-	else:
-		# Prices without Batch No only.
-		query = query.where(IfNull(ip.batch_no, "") == "")
-
-	if args.get("company"):
-		# Prefer Company specific price, if not found then shared price.
-		query = query.where(IfNull(ip.company, "").isin(["", args.get("company")]))
-		query = query.orderby(IfNull(ip.company, ""), order=frappe.qb.desc)
-	else:
-		# Prices without Company only.
-		query = query.where(IfNull(ip.company, "") == "")
-
-	if args.get("qty"):
-		# Prefer where qty is multiple of packing list, if not found then generic price.
-		query = query.where((IfNull(ip.packing_unit, 0) == 0) | (args.get("qty") % ip.packing_unit == 0))
-		query = query.orderby(IfNull(ip.packing_unit, 0), order=frappe.qb.desc)
-	else:
-		# Prices without Packing Unit only.
-		query = query.where(IfNull(ip.packing_unit, 0) == 0)
 
 	if not ignore_party:
 		if args.get("customer"):
@@ -1016,7 +983,22 @@ def get_item_price(args, item_code, ignore_party=False):
 	return query.run()
 
 
-def get_price_list_rate_for(args, item_code, with_additional_costs=False):
+@frappe.whitelist()
+def get_batch_based_item_price(params, item_code) -> float:
+	if isinstance(params, str):
+		params = parse_json(params)
+
+	item_price = get_item_price(params, item_code, force_batch_no=True)
+	if not item_price:
+		item_price = get_item_price(params, item_code, ignore_party=True, force_batch_no=True)
+
+	if item_price and item_price[0].uom == params.get("uom"):
+		return item_price[0].price_list_rate
+
+	return 0.0
+
+
+def get_price_list_rate_for(args, item_code):
 	"""
 	:param customer: link to Customer DocType
 	:param supplier: link to Supplier DocType
