@@ -1026,7 +1026,7 @@ def get_batch_based_item_price(params, item_code) -> float:
 	return 0.0
 
 
-def get_price_list_rate_for(args, item_code):
+def get_price_list_rate_for(args, item_code, with_additional_costs=False):
 	"""
 	:param customer: link to Customer DocType
 	:param supplier: link to Supplier DocType
