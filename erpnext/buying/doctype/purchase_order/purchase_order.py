@@ -170,7 +170,7 @@ class PurchaseOrder(BuyingController):
 	# end: auto-generated types
 
 	def __init__(self, *args, **kwargs):
-		super(PurchaseOrder, self).__init__(*args, **kwargs)
+		super().__init__(*args, **kwargs)
 		self.status_updater = [
 			{
 				"source_dt": "Purchase Order Item",
@@ -191,7 +191,7 @@ class PurchaseOrder(BuyingController):
 		self.set_onload("can_update_items", self.can_update_items())
 
 	def validate(self):
-		super(PurchaseOrder, self).validate()
+		super().validate()
 
 		self.set_status()
 
@@ -231,7 +231,7 @@ class PurchaseOrder(BuyingController):
 		if self.is_subcontracted:
 			mri_compare_fields = [["project", "="]]
 
-		super(PurchaseOrder, self).validate_with_previous_doc(
+		super().validate_with_previous_doc(
 			{
 				"Supplier Quotation": {
 					"ref_dn_field": "supplier_quotation",
@@ -326,7 +326,7 @@ class PurchaseOrder(BuyingController):
 		itemwise_min_order_qty = frappe._dict(
 			frappe.db.sql(
 				"""select name, min_order_qty
-			from tabItem where name in ({0})""".format(", ".join(["%s"] * len(items))),
+			from tabItem where name in ({})""".format(", ".join(["%s"] * len(items))),
 				items,
 			)
 		)
@@ -445,7 +445,7 @@ class PurchaseOrder(BuyingController):
 
 	def check_modified_date(self):
 		mod_db = frappe.db.sql("select modified from `tabPurchase Order` where name = %s", self.name)
-		date_diff = frappe.db.sql("select '%s' - '%s' " % (mod_db[0][0], cstr(self.modified)))
+		date_diff = frappe.db.sql(f"select '{mod_db[0][0]}' - '{cstr(self.modified)}' ")
 
 		if date_diff and date_diff[0][0]:
 			msgprint(
@@ -465,7 +465,7 @@ class PurchaseOrder(BuyingController):
 		clear_doctype_notifications(self)
 
 	def on_submit(self):
-		super(PurchaseOrder, self).on_submit()
+		super().on_submit()
 
 		if self.is_against_so():
 			self.update_status_updater()
@@ -653,6 +653,39 @@ class PurchaseOrder(BuyingController):
 
 			if sco:
 				update_sco_status(sco, "Closed" if self.status == "Closed" else None)
+
+		def on_recurring(self, reference_doc, auto_repeat_doc):  # @dokos
+			def _get_schedule_date(ref_doc_schedule_date, red_doc_transaction_date, transaction_date):
+				schedule_date = AutoRepeatScheduler(auto_repeat_doc).get_next_scheduled_date()
+
+				if schedule_date <= transaction_date:
+					schedule_date_diff = frappe.utils.date_diff(
+						ref_doc_schedule_date, red_doc_transaction_date
+					)
+					schedule_date = frappe.utils.add_days(transaction_date, schedule_date_diff)
+
+				return schedule_date
+
+			self.set(
+				"schedule_date",
+				_get_schedule_date(
+					reference_doc.schedule_date, reference_doc.transaction_date, self.transaction_date
+				),
+			)
+
+			for d in self.get("items"):
+				reference_schedule_date = frappe.db.get_value(
+					"Purchase Order Item",
+					{"parent": reference_doc.name, "item_code": d.item_code, "idx": d.idx},
+					"schedule_date",
+				)
+
+				d.set(
+					"schedule_date",
+					_get_schedule_date(
+						reference_schedule_date, reference_doc.transaction_date, self.transaction_date
+					),
+				)
 
 	def set_missing_values(self, for_validate=False):
 		tds_category = frappe.db.get_value("Supplier", self.supplier, "tax_withholding_category")
