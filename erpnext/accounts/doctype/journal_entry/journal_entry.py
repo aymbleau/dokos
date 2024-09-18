@@ -209,6 +209,7 @@ class JournalEntry(AccountsController):
 		self.needs_repost = self.check_if_fields_updated(fields_to_check=[], child_tables={"accounts": []})
 		if self.needs_repost:
 			self.validate_for_repost()
+			self.db_set("repost_required", self.needs_repost)
 			self.repost_accounting_entries()
 
 	def on_cancel(self):
