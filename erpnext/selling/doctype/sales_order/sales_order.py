@@ -251,6 +251,11 @@ class SalesOrder(SellingController):
 			self.advance_payment_status = "Not Requested"
 
 		self.reset_default_field_value("set_warehouse", "items", "warehouse")
+		self.enable_auto_reserve_stock()
+
+	def enable_auto_reserve_stock(self):
+		if self.is_new() and frappe.db.get_single_value("Stock Settings", "auto_reserve_stock"):
+			self.reserve_stock = 1
 
 	def validate_po(self):
 		# validate p.o date v/s delivery date
@@ -986,9 +991,8 @@ def make_material_request(source_name, target_doc=None):
 					"parent": "sales_order",
 					"delivery_date": "required_by",
 				},
-				"condition": lambda item: item.item_code and not frappe.db.exists(
-					"Product Bundle", {"name": item.item_code, "disabled": 0}
-				) # @dokos
+				"condition": lambda item: item.item_code
+				and not frappe.db.exists("Product Bundle", {"name": item.item_code, "disabled": 0})  # @dokos
 				and get_remaining_qty(item) > 0,
 				"postprocess": update_item,
 			},
