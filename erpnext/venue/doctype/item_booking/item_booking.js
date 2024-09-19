@@ -204,7 +204,7 @@ frappe.ui.form.on('Item Booking', {
 		if (frappe.datetime.get_minute_diff(frm.doc.ends_on) < 1) {
 			return // Already ended
 		}
-		frm.page.add_action_item(__("Set as completed"), async () => {
+		frm.page.add_action_item(__("Set as completed", null, "Item Booking"), async () => {
 			await frm.call("end_now");
 			frm.save();
 		})

@@ -21,14 +21,15 @@ frappe.listview_settings['Item Booking'] = {
 			};
 		}
 
-		const create_quotation = () => {
+		const create_transaction = (doctype, method) => {
 			const selected_docs = list_view.get_checked_items();
 			const docnames = list_view.get_checked_items(true);
 
 			if (selected_docs.length > 0) {
 				for (let doc of selected_docs) {
 					if (doc.docstatus == 2) {
-						frappe.throw(__("Cannot create a quotation from Cancelled documents."));
+						const dtname = __(doctype);
+						frappe.throw(__("Cannot create a {0} from Cancelled documents.", [dtname]));
 					}
 				}
 
@@ -40,9 +41,9 @@ frappe.listview_settings['Item Booking'] = {
 						type: "POST",
 						method: "frappe.model.mapper.map_docs",
 						args: {
-							"method": "erpnext.venue.doctype.item_booking.item_booking.make_quotation",
-							"source_names": docnames,
-							"target_doc": cur_frm.doc
+							method: method,
+							source_names: docnames,
+							target_doc: cur_frm.doc,
 						},
 						callback: function (r) {
 							if (!r.exc) {
@@ -56,6 +57,26 @@ frappe.listview_settings['Item Booking'] = {
 			}
 		};
 
-		list_view.page.add_action_item(__("Make a quotation"), create_quotation, false);
-	}
+		list_view.page.add_action_item(
+			__("Create Quotation"),
+			() => {
+				create_transaction(
+					"Quotation",
+					"erpnext.venue.doctype.item_booking.item_booking.make_quotation"
+				);
+			},
+			false
+		);
+
+		list_view.page.add_action_item(
+			__("Create Sales Order"),
+			() => {
+				create_transaction(
+					"Sales Order",
+					"erpnext.venue.doctype.item_booking.item_booking.make_sales_order"
+				);
+			},
+			false
+		);
+	},
 };
