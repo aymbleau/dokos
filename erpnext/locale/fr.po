@@ -10044,8 +10044,8 @@ msgid "Cannot create a pick list for Sales Order {0} because it has reserved sto
 msgstr "Impossible de créer une liste de sélection pour la commande client {0} car il y a du stock réservé. Veuillez ré-réserver du stock pour créer une liste de sélection."
 
 #: venue/doctype/item_booking/item_booking_list.js:31
-msgid "Cannot create a quotation from Cancelled documents."
-msgstr "Il n'est pas possible de créer une tournée de livraison à partir de documents non soumis"
+msgid "Cannot create a {0} from Cancelled documents."
+msgstr "Il n'est pas possible de créer un⋅e {0} à partir de documents annulés"
 
 #: accounts/general_ledger.py:132
 msgid "Cannot create accounting entries against disabled accounts: {0}"
@@ -13959,7 +13959,7 @@ msgstr "Créer des factures de vente"
 
 #: utilities/activation.py:97
 msgid "Create Sales Order"
-msgstr "Obtenir les Commandes Client"
+msgstr "Créer une commande client"
 
 #: utilities/activation.py:96
 msgid "Create Sales Orders to help you plan your work and deliver on-time"
@@ -51358,10 +51358,14 @@ msgid "Set as Paid"
 msgstr "Marquer comme payé"
 
 #: accounts/doctype/payment_request/payment_request.js:103
-#: templates/includes/item_booking/item_booking_row.html:42
-#: venue/doctype/item_booking/item_booking.js:218
 msgid "Set as completed"
 msgstr "Terminer"
+
+#: templates/includes/item_booking/item_booking_row.html:42
+#: venue/doctype/item_booking/item_booking.js:218
+msgctxt "Item Booking"
+msgid "Set as completed"
+msgstr "Libérer le créneau"
 
 #: accounts/doctype/journal_entry/journal_entry.js:87
 #: accounts/doctype/payment_entry/payment_entry.js:232

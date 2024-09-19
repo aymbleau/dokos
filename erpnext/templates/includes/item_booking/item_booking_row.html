@@ -39,7 +39,7 @@
 		<div class="col-12 col-md-2 pt-2">
 			{% if doc.status != "Cancelled" and doc.starts_on <= now <= doc.ends_on %}
 			<button class="btn btn-default close-booking">
-				{{ _("Set as completed") }}
+				{{ _("Set as completed", context="Item Booking") }}
 			</button>
 			{% elif doc.status != "Cancelled" and doc.starts_on > frappe.utils.add_to_date(now, minutes=cancellation_delay) and can_cancel %}
 			<button class="btn btn-default cancel-booking">
