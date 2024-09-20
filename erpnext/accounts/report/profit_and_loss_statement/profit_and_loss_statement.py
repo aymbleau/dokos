@@ -58,15 +58,13 @@ def execute(filters=None):
 	if net_profit_loss:
 		data.append(net_profit_loss)
 
-	columns = get_columns(
-		filters.periodicity, period_list, filters.accumulated_values, filters.company
-	)
-
-	chart = get_chart_data(filters, columns, income, expense, net_profit_loss)
+	columns = get_columns(filters.periodicity, period_list, filters.accumulated_values, filters.company)
 
 	currency = filters.presentation_currency or frappe.get_cached_value(
 		"Company", filters.company, "default_currency"
 	)
+	chart = get_chart_data(filters, columns, income, expense, net_profit_loss, currency)
+
 	report_summary, primitive_summary = get_report_summary(
 		period_list, filters.periodicity, income, expense, net_profit_loss, currency, filters
 	)
@@ -155,8 +153,8 @@ def get_net_profit_loss(income, expense, period_list, company, currency=None, co
 		return net_profit_loss
 
 
-def get_chart_data(filters, columns, income, expense, net_profit_loss):
-	labels = [d.get("label") for d in columns[3:]]
+def get_chart_data(filters, columns, income, expense, net_profit_loss, currency):
+	labels = [d.get("label") for d in columns[2:]]
 
 	income_data, expense_data, net_profit = [], [], []
 
@@ -186,10 +184,7 @@ def get_chart_data(filters, columns, income, expense, net_profit_loss):
 		chart["type"] = "line"
 
 	chart["fieldtype"] = "Currency"
-	chart["colors"] = [
-		"#2490EF",
-		"#ffa00a",
-		"#2F9D58" if net_profit and flt(net_profit[0]) > 0 else "#718096",
-	]
+	chart["options"] = "currency"
+	chart["currency"] = currency
 
 	return chart
