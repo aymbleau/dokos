@@ -181,7 +181,7 @@ class CashFlowBudget:
 
 	def append_details_to_results(self, details):
 		sorted_details = defaultdict(lambda: defaultdict())
-		for detail in sorted(details, key=lambda x: x["party"]):
+		for detail in sorted(details, key=lambda x: (x.get("party") or "")):
 			for key, value in detail.items():
 				if key == "voucher" and value:
 					sorted_details[detail.party].setdefault("voucher", set()).add(value)
@@ -206,7 +206,9 @@ class CashFlowBudget:
 			if ple.voucher_type in ("Payment Entry", "Journal Entry") and ple.party == party:
 				# If no due date, consider the posting date as due date
 				ages.append(
-					date_diff(ple.posting_date, self.voucher_dict.get(ple.against_voucher_no) or ple.posting_date)
+					date_diff(
+						ple.posting_date, self.voucher_dict.get(ple.against_voucher_no) or ple.posting_date
+					)
 				)
 
 		return sum(ages) / len(ages) if ages else 0
@@ -325,7 +327,9 @@ class CashFlowBudget:
 					next_schedule_date,
 					self.get_average_payment_age(
 						invoice.party,
-						self.payables_report if reference_doctype == "Purchase Invoice" else self.receivables_report,
+						self.payables_report
+						if reference_doctype == "Purchase Invoice"
+						else self.receivables_report,
 					),
 				)
 
@@ -382,12 +386,15 @@ class CashFlowBudget:
 						invoicing_date_with_delay = add_days(
 							next_schedule_date,
 							self.get_average_payment_age(
-								line.party, self.payables_report if party_type == "Payable" else self.receivables_report
+								line.party,
+								self.payables_report if party_type == "Payable" else self.receivables_report,
 							),
 						)
 
 						if (
-							getdate(period.to_date) >= getdate(invoicing_date_with_delay) >= getdate(period.from_date)
+							getdate(period.to_date)
+							>= getdate(invoicing_date_with_delay)
+							>= getdate(period.from_date)
 						):
 							amount = flt(
 								line.credit_in_account_currency
@@ -561,9 +568,7 @@ class CashFlowBudget:
 			frappe.throw(_("This report cannot be generated without bank transactions"))
 
 		self.initial_balance = balance[0].balance
-		self.result.append(
-			{"label": _("Initial Balance"), self.period_list[0].key: self.initial_balance}
-		)
+		self.result.append({"label": _("Initial Balance"), self.period_list[0].key: self.initial_balance})
 		self.result.append({})
 
 	def get_balances(self):
