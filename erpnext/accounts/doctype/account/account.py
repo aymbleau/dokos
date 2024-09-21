@@ -49,16 +49,13 @@ class Account(NestedSet):
 		# self.name = get_autoname_with_number(self.account_number, self.account_name, None, self.company, suffix)
 
 	def validate(self):
-		from erpnext.accounts.utils import validate_field_number
-
 		if frappe.local.flags.allow_unverified_charts:
 			return
 		self.title = get_title(self.account_name, self.account_number)
 		self.validate_parent()
 		self.validate_parent_child_account_type()
 		self.validate_root_details()
-		if not self.is_group:
-			validate_field_number("Account", self.name, self.account_number, self.company, "account_number")
+		self.validate_account_number()
 		self.validate_group_or_ledger()
 		self.set_root_and_report_type()
 		self.validate_mandatory()
@@ -263,36 +260,21 @@ class Account(NestedSet):
 			if frappe.db.get_value("GL Entry", {"account": self.name}):
 				frappe.throw(_("Currency can not be changed after making entries using some other currency"))
 
-	def check_if_child_acc_exists(self, doc):
-		"""Checks if a account in parent company exists in the"""
-		info = frappe.db.get_value(
-			"Account",
-			{"account_name": doc.account_name, "account_number": doc.account_number},
-			[
-				"company",
-				"account_currency",
-				"is_group",
-				"root_type",
-				"account_type",
-				"balance_must_be",
-				"account_name",
-			],
-			as_dict=1,
-		)
+	def validate_account_number(self, account_number=None):
+		if not account_number:
+			account_number = self.account_number
 
-		if not info:
-			return
-
-		doc = vars(doc)
-		dict_diff = [k for k in info if k in doc and info[k] != doc[k] and k != "company"]
-		if dict_diff:
-			frappe.throw(
-				_(
-					"Account {0} already exists in child company {1}. The following fields have different values, they should be same:<ul><li>{2}</li></ul>"
-				).format(info.account_name, info.company, "</li><li>".join(dict_diff))
+		if account_number:
+			account_with_same_number = frappe.db.get_value(
+				"Account",
+				{"account_number": account_number, "company": self.company, "name": ["!=", self.name]},
 			)
-		else:
-			return True
+			if account_with_same_number:
+				frappe.throw(
+					_("Account Number {0} already used in account {1}").format(
+						account_number, account_with_same_number
+					)
+				)
 
 	def create_account_for_child_company(self, parent_acc_name_map, descendants, parent_acc_name):
 		for company in descendants:
@@ -478,29 +460,6 @@ def get_account_autoname(account_number, account_name, company, root_type):
 	return name
 
 
-def validate_account_number(name, account_number, company):
-	if account_number:
-		account_with_same_number = frappe.db.get_value(
-			"Account",
-			{"account_number": account_number, "company": company, "name": ["!=", name], "is_group": 0},
-		)
-		if account_with_same_number:
-			frappe.throw(
-				_("Account Number {0} already used in account {1}").format(
-					account_number, account_with_same_number
-				)
-			)
-
-
-def get_title(account_name, account_number):
-	parts = [account_name.strip()]
-
-	if cstr(account_number).strip():
-		parts.insert(0, cstr(account_number).strip())
-
-	return " - ".join(parts)
-
-
 @frappe.whitelist()
 def update_account_number(
 	name,
@@ -549,7 +508,7 @@ def update_account_number(
 
 				frappe.throw(message, title=_("Rename Not Allowed"))
 
-	validate_account_number(name, account_number, company)
+	account.validate_account_number(account_number)
 	if account_number:
 		frappe.db.set_value("Account", name, "account_number", account_number.strip())
 	else:
