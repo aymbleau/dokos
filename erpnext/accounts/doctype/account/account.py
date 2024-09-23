@@ -55,7 +55,8 @@ class Account(NestedSet):
 		self.validate_parent()
 		self.validate_parent_child_account_type()
 		self.validate_root_details()
-		self.validate_account_number()
+		if not self.is_group:
+			self.validate_account_number()
 		self.validate_group_or_ledger()
 		self.set_root_and_report_type()
 		self.validate_mandatory()
@@ -267,7 +268,12 @@ class Account(NestedSet):
 		if account_number:
 			account_with_same_number = frappe.db.get_value(
 				"Account",
-				{"account_number": account_number, "company": self.company, "name": ["!=", self.name]},
+				{
+					"account_number": account_number,
+					"company": self.company,
+					"name": ["!=", self.name],
+					"is_group": 0,
+				},
 			)
 			if account_with_same_number:
 				frappe.throw(
@@ -458,6 +464,15 @@ def get_account_autoname(account_number, account_name, company, root_type):
 		assert len(name) <= max_len
 
 	return name
+
+
+def get_title(account_name, account_number):
+	parts = [account_name.strip()]
+
+	if cstr(account_number).strip():
+		parts.insert(0, cstr(account_number).strip())
+
+	return " - ".join(parts)
 
 
 @frappe.whitelist()
