@@ -10,6 +10,7 @@
   "column_break_4",
   "party",
   "receivable_payable_account",
+  "default_advance_account",
   "col_break1",
   "from_invoice_date",
   "from_payment_date",
