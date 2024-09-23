@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: info@erpnext.com\n"
-"POT-Creation-Date: 2024-09-15 09:35+0000\n"
-"PO-Revision-Date: 2024-09-15 19:52\n"
+"POT-Creation-Date: 2024-09-22 09:34+0000\n"
+"PO-Revision-Date: 2024-09-22 21:09\n"
 "Last-Translator: info@erpnext.com\n"
 "Language-Team: Persian\n"
 "MIME-Version: 1.0\n"
@@ -31,7 +31,7 @@ msgstr " آدرس"
 msgid " Amount"
 msgstr " میزان"
 
-#: public/js/bom_configurator/bom_configurator.bundle.js:111
+#: public/js/bom_configurator/bom_configurator.bundle.js:114
 msgid " BOM"
 msgstr " BOM"
 
@@ -45,7 +45,7 @@ msgstr " جدول فرزند است"
 msgid " Is Subcontracted"
 msgstr " قرارداد فرعی است"
 
-#: public/js/bom_configurator/bom_configurator.bundle.js:171
+#: public/js/bom_configurator/bom_configurator.bundle.js:174
 msgid " Item"
 msgstr " آیتم"
 
@@ -59,7 +59,7 @@ msgstr " نام"
 msgid " Rate"
 msgstr " نرخ"
 
-#: public/js/bom_configurator/bom_configurator.bundle.js:119
+#: public/js/bom_configurator/bom_configurator.bundle.js:122
 msgid " Raw Material"
 msgstr " ماده خام"
 
@@ -68,8 +68,8 @@ msgstr " ماده خام"
 msgid " Skip Material Transfer"
 msgstr " صرف نظر از انتقال مواد"
 
-#: public/js/bom_configurator/bom_configurator.bundle.js:130
-#: public/js/bom_configurator/bom_configurator.bundle.js:160
+#: public/js/bom_configurator/bom_configurator.bundle.js:133
+#: public/js/bom_configurator/bom_configurator.bundle.js:163
 msgid " Sub Assembly"
 msgstr " زیر مونتاژ"
 
@@ -206,7 +206,7 @@ msgstr ""
 msgid "% of materials delivered against this Sales Order"
 msgstr ""
 
-#: controllers/accounts_controller.py:2025
+#: controllers/accounts_controller.py:2016
 msgid "'Account' in the Accounting section of Customer {0}"
 msgstr "حساب در بخش حسابداری مشتری {0}"
 
@@ -226,11 +226,11 @@ msgstr "'تاریخ' الزامی است"
 msgid "'Days Since Last Order' must be greater than or equal to zero"
 msgstr "روزهای پس از آخرین سفارش باید بزرگتر یا مساوی صفر باشد"
 
-#: controllers/accounts_controller.py:2030
+#: controllers/accounts_controller.py:2021
 msgid "'Default {0} Account' in Company {1}"
 msgstr "«حساب پیش‌فرض {0}» در شرکت {1}"
 
-#: accounts/doctype/journal_entry/journal_entry.py:1125
+#: accounts/doctype/journal_entry/journal_entry.py:1130
 msgid "'Entries' cannot be empty"
 msgstr "ورودی ها نمی توانند خالی باشند"
 
@@ -770,6 +770,14 @@ msgstr ""
 msgid "<span class=\"h4\"><b>Your Shortcuts</b></span>"
 msgstr "<span class=\"h4\"><b>میانبرهای شما</b></span>"
 
+#: accounts/doctype/payment_request/payment_request.py:938
+msgid "<strong>Grand Total:</strong> {0}"
+msgstr ""
+
+#: accounts/doctype/payment_request/payment_request.py:939
+msgid "<strong>Outstanding Amount:</strong> {0}"
+msgstr ""
+
 #. Content of the 'html_19' (HTML) field in DocType 'Inventory Dimension'
 #: stock/doctype/inventory_dimension/inventory_dimension.json
 msgid "<table class=\"table table-bordered table-condensed\">\n"
@@ -1249,7 +1257,7 @@ msgid "Account Manager"
 msgstr "مدیر حساب"
 
 #: accounts/doctype/sales_invoice/sales_invoice.py:864
-#: controllers/accounts_controller.py:2034
+#: controllers/accounts_controller.py:2025
 msgid "Account Missing"
 msgstr "حساب از دست رفته است"
 
@@ -1264,7 +1272,7 @@ msgstr "حساب از دست رفته است"
 msgid "Account Name"
 msgstr "نام کاربری"
 
-#: accounts/doctype/account/account.py:322
+#: accounts/doctype/account/account.py:336
 msgid "Account Not Found"
 msgstr "حساب پیدا نشد"
 
@@ -1274,7 +1282,7 @@ msgstr "حساب پیدا نشد"
 msgid "Account Number"
 msgstr "شماره حساب"
 
-#: accounts/doctype/account/account.py:473
+#: accounts/doctype/account/account.py:322
 msgid "Account Number {0} already used in account {1}"
 msgstr "شماره حساب {0} قبلاً در حساب {1} استفاده شده است"
 
@@ -1313,7 +1321,7 @@ msgstr "زیرنوع حساب"
 #. Label of the account_type (Select) field in DocType 'Payment Ledger Entry'
 #. Label of the account_type (Select) field in DocType 'Party Type'
 #: accounts/doctype/account/account.json
-#: accounts/doctype/account/account.py:204
+#: accounts/doctype/account/account.py:202
 #: accounts/doctype/account/account_tree.js:152
 #: accounts/doctype/bank_account/bank_account.json
 #: accounts/doctype/bank_account_type/bank_account_type.json
@@ -1329,11 +1337,11 @@ msgstr "نوع حساب"
 msgid "Account Value"
 msgstr "ارزش حساب"
 
-#: accounts/doctype/account/account.py:295
+#: accounts/doctype/account/account.py:293
 msgid "Account balance already in Credit, you are not allowed to set 'Balance Must Be' as 'Debit'"
 msgstr "موجودی حساب در حال حاضر اعتبار است، شما مجاز نیستید \"موجودی باید\" را به عنوان \"بدهی\" تنظیم کنید"
 
-#: accounts/doctype/account/account.py:289
+#: accounts/doctype/account/account.py:287
 msgid "Account balance already in Debit, you are not allowed to set 'Balance Must Be' as 'Credit'"
 msgstr "موجودی حساب در حال حاضر در Debit است، شما مجاز به تنظیم \"Balance Must Be\" به عنوان \"Credit\" نیستید."
 
@@ -1355,28 +1363,28 @@ msgstr "حساب برای دریافت ثبت پرداخت ها اجباری ا�
 msgid "Account is not set for the dashboard chart {0}"
 msgstr "حساب برای نمودار داشبورد {0} تنظیم نشده است"
 
-#: assets/doctype/asset/asset.py:679
+#: assets/doctype/asset/asset.py:682
 msgid "Account not Found"
 msgstr "حساب پیدا نشد"
 
-#: accounts/doctype/account/account.py:376
+#: accounts/doctype/account/account.py:390
 msgid "Account with child nodes cannot be converted to ledger"
 msgstr "حساب دارای گره های فرزند را نمی توان به دفتر کل تبدیل کرد"
 
-#: accounts/doctype/account/account.py:268
+#: accounts/doctype/account/account.py:266
 msgid "Account with child nodes cannot be set as ledger"
 msgstr "حساب با گره های فرزند را نمی توان به عنوان دفتر کل تنظیم کرد"
 
-#: accounts/doctype/account/account.py:387
+#: accounts/doctype/account/account.py:401
 msgid "Account with existing transaction can not be converted to group."
 msgstr "حساب با تراکنش موجود را نمی توان به گروه تبدیل کرد."
 
-#: accounts/doctype/account/account.py:416
+#: accounts/doctype/account/account.py:430
 msgid "Account with existing transaction can not be deleted"
 msgstr "حساب با تراکنش موجود قابل حذف نیست"
 
-#: accounts/doctype/account/account.py:263
-#: accounts/doctype/account/account.py:378
+#: accounts/doctype/account/account.py:261
+#: accounts/doctype/account/account.py:392
 msgid "Account with existing transaction cannot be converted to ledger"
 msgstr "حساب با تراکنش موجود را نمی توان به دفتر کل تبدیل کرد"
 
@@ -1392,7 +1400,7 @@ msgstr "حساب {0} متعلق به شرکت نیست: {1}"
 msgid "Account {0} does not belongs to company {1}"
 msgstr "حساب {0} متعلق به شرکت {1} نیست"
 
-#: accounts/doctype/account/account.py:547
+#: accounts/doctype/account/account.py:548
 msgid "Account {0} does not exist"
 msgstr "حساب {0} وجود ندارد"
 
@@ -1408,7 +1416,7 @@ msgstr "حساب {0} در نمودار داشبورد {1} وجود ندارد"
 msgid "Account {0} does not match with Company {1} in Mode of Account: {2}"
 msgstr "حساب {0} با شرکت {1} در حالت حساب مطابقت ندارد: {2}"
 
-#: accounts/doctype/account/account.py:505
+#: accounts/doctype/account/account.py:506
 msgid "Account {0} exists in parent company {1}."
 msgstr "حساب {0} در شرکت مادر {1} وجود دارد."
 
@@ -1416,7 +1424,7 @@ msgstr "حساب {0} در شرکت مادر {1} وجود دارد."
 msgid "Account {0} has been entered multiple times"
 msgstr "حساب {0} چندین بار وارد شده است"
 
-#: accounts/doctype/account/account.py:360
+#: accounts/doctype/account/account.py:374
 msgid "Account {0} is added in the child company {1}"
 msgstr "حساب {0} در شرکت فرزند {1} اضافه شد"
 
@@ -1428,35 +1436,35 @@ msgstr "حساب {0} مسدود شده است"
 msgid "Account {0} is invalid. Account Currency must be {1}"
 msgstr "حساب {0} نامعتبر است. ارز حساب باید {1} باشد"
 
-#: accounts/doctype/account/account.py:150
+#: accounts/doctype/account/account.py:148
 msgid "Account {0}: Parent account {1} can not be a ledger"
 msgstr "حساب {0}: حساب والد {1} نمی تواند دفتر کل باشد"
 
-#: accounts/doctype/account/account.py:156
+#: accounts/doctype/account/account.py:154
 msgid "Account {0}: Parent account {1} does not belong to company: {2}"
 msgstr ""
 
-#: accounts/doctype/account/account.py:144
+#: accounts/doctype/account/account.py:142
 msgid "Account {0}: Parent account {1} does not exist"
 msgstr "حساب {0}: حساب والد {1} وجود ندارد"
 
-#: accounts/doctype/account/account.py:147
+#: accounts/doctype/account/account.py:145
 msgid "Account {0}: You can not assign itself as parent account"
 msgstr "حساب {0}: شما نمی توانید خود را به عنوان حساب والد اختصاص دهید"
 
-#: accounts/general_ledger.py:425
+#: accounts/general_ledger.py:428
 msgid "Account: <b>{0}</b> is capital Work in progress and can not be updated by Journal Entry"
 msgstr "حساب: <b>{0}</b> یک کار سرمایه ای در حال انجام است و نمی توان آن را با ثبت دفتر روزنامه به روز کرد"
 
-#: accounts/doctype/journal_entry/journal_entry.py:268
+#: accounts/doctype/journal_entry/journal_entry.py:273
 msgid "Account: {0} can only be updated via Stock Transactions"
 msgstr "حساب: {0} فقط از طریق معاملات موجودی قابل به روز رسانی است"
 
-#: accounts/doctype/payment_entry/payment_entry.py:2173
+#: accounts/doctype/payment_entry/payment_entry.py:2582
 msgid "Account: {0} is not permitted under Payment Entry"
 msgstr "حساب: {0} در قسمت ثبت پرداخت مجاز نیست"
 
-#: controllers/accounts_controller.py:2718
+#: controllers/accounts_controller.py:2709
 msgid "Account: {0} with currency: {1} can not be selected"
 msgstr "حساب: {0} با واحد پول: {1} قابل انتخاب نیست"
 
@@ -1720,7 +1728,7 @@ msgstr "فیلتر ابعاد حسابداری"
 msgid "Accounting Entries"
 msgstr "ثبت‌های حسابداری"
 
-#: assets/doctype/asset/asset.py:713 assets/doctype/asset/asset.py:728
+#: assets/doctype/asset/asset.py:716 assets/doctype/asset/asset.py:731
 #: assets/doctype/asset_capitalization/asset_capitalization.py:585
 msgid "Accounting Entry for Asset"
 msgstr "ثبت حسابداری برای دارایی"
@@ -1729,15 +1737,15 @@ msgstr "ثبت حسابداری برای دارایی"
 msgid "Accounting Entry for Service"
 msgstr "ثبت حسابداری برای خدمات"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1004
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:988
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1008
 #: accounts/doctype/purchase_invoice/purchase_invoice.py:1024
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1040
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1057
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1076
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1099
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1198
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1396
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1414
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1041
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1060
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1083
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1182
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1380
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1398
 #: controllers/stock_controller.py:499 controllers/stock_controller.py:516
 #: stock/doctype/purchase_receipt/purchase_receipt.py:821
 #: stock/doctype/stock_entry/stock_entry.py:1579
@@ -1750,7 +1758,7 @@ msgstr "ثبت حسابداری برای موجودی"
 msgid "Accounting Entry for {0}"
 msgstr "ثبت حسابداری برای {0}"
 
-#: controllers/accounts_controller.py:2075
+#: controllers/accounts_controller.py:2066
 msgid "Accounting Entry for {0}: {1} can only be made in currency: {2}"
 msgstr "ثبت حسابداری برای {0}: {1} فقط به ارز: {2} قابل انجام است"
 
@@ -2090,7 +2098,7 @@ msgstr "تنظیمات حساب ها"
 msgid "Accounts User"
 msgstr "کاربر حسابداری"
 
-#: accounts/doctype/journal_entry/journal_entry.py:1224
+#: accounts/doctype/journal_entry/journal_entry.py:1229
 msgid "Accounts table cannot be blank."
 msgstr "جدول حساب ها نمی تواند خالی باشد."
 
@@ -2124,8 +2132,8 @@ msgstr "حساب استهلاک انباشته"
 msgid "Accumulated Depreciation Amount"
 msgstr "مقدار استهلاک انباشته"
 
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:408
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:426
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:444
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:462
 msgid "Accumulated Depreciation as on"
 msgstr "استهلاک انباشته به عنوان"
 
@@ -2240,7 +2248,7 @@ msgstr "اگر نرخ یکسانی در طول چرخه فروش حفظ نشود
 #: accounts/doctype/account/account.js:88
 #: accounts/doctype/account/account.js:116
 #: accounts/doctype/journal_entry/journal_entry.js:53
-#: accounts/doctype/payment_entry/payment_entry.js:215
+#: accounts/doctype/payment_entry/payment_entry.js:234
 #: accounts/doctype/subscription/subscription.js:38
 #: accounts/doctype/subscription/subscription.js:44
 #: accounts/doctype/subscription/subscription.js:50
@@ -2510,7 +2518,7 @@ msgstr "زمان واقعی به ساعت (از طریق جدول زمانی)"
 msgid "Actual qty in stock"
 msgstr "مقدار واقعی موجود در انبار"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1514
+#: accounts/doctype/payment_entry/payment_entry.js:1456
 #: public/js/controllers/accounts.js:176
 msgid "Actual type tax cannot be included in Item rate in row {0}"
 msgstr "مالیات نوع واقعی را نمی توان در نرخ مورد در ردیف {0} لحاظ کرد"
@@ -2523,9 +2531,9 @@ msgstr "مالیات نوع واقعی را نمی توان در نرخ مورد
 #: accounts/doctype/purchase_taxes_and_charges/purchase_taxes_and_charges.json
 #: crm/doctype/lead/lead.js:84 manufacturing/doctype/bom/bom.js:889
 #: manufacturing/doctype/plant_floor/stock_summary_template.html:55
-#: public/js/bom_configurator/bom_configurator.bundle.js:232
-#: public/js/bom_configurator/bom_configurator.bundle.js:261
-#: public/js/bom_configurator/bom_configurator.bundle.js:464
+#: public/js/bom_configurator/bom_configurator.bundle.js:235
+#: public/js/bom_configurator/bom_configurator.bundle.js:264
+#: public/js/bom_configurator/bom_configurator.bundle.js:474
 #: public/js/utils/crm_activities.js:170
 #: public/js/utils/serial_no_batch_selector.js:17
 #: public/js/utils/serial_no_batch_selector.js:182
@@ -2560,7 +2568,7 @@ msgid "Add Customers"
 msgstr "مشتریان را اضافه کنید"
 
 #: selling/page/point_of_sale/pos_item_cart.js:92
-#: selling/page/point_of_sale/pos_item_cart.js:411
+#: selling/page/point_of_sale/pos_item_cart.js:415
 msgid "Add Discount"
 msgstr "افزودن تخفیف"
 
@@ -2568,7 +2576,7 @@ msgstr "افزودن تخفیف"
 msgid "Add Employees"
 msgstr "اضافه کردن کارمندان"
 
-#: public/js/bom_configurator/bom_configurator.bundle.js:231
+#: public/js/bom_configurator/bom_configurator.bundle.js:234
 #: selling/doctype/sales_order/sales_order.js:272
 #: stock/dashboard/item_dashboard.js:212
 msgid "Add Item"
@@ -2672,12 +2680,12 @@ msgstr "اضافه کردن سریال / شماره دسته"
 msgid "Add Serial / Batch No (Rejected Qty)"
 msgstr "اضافه کردن سریال / شماره دسته (تعداد رد شده)"
 
-#: manufacturing/doctype/plant_floor/plant_floor.js:172
+#: manufacturing/doctype/plant_floor/plant_floor.js:193
 msgid "Add Stock"
 msgstr "افزودن موجودی"
 
-#: public/js/bom_configurator/bom_configurator.bundle.js:256
-#: public/js/bom_configurator/bom_configurator.bundle.js:455
+#: public/js/bom_configurator/bom_configurator.bundle.js:259
+#: public/js/bom_configurator/bom_configurator.bundle.js:465
 msgid "Add Sub Assembly"
 msgstr "افزودن زیر مونتاژ"
 
@@ -2775,7 +2783,7 @@ msgstr "نقش {1} به کاربر {0} اضافه شد."
 msgid "Adding Lead to Prospect..."
 msgstr "افزودن سرنخ به مشتری بالقوه..."
 
-#: selling/page/point_of_sale/pos_item_cart.js:433
+#: selling/page/point_of_sale/pos_item_cart.js:423
 msgid "Additional"
 msgstr "اضافی"
 
@@ -3298,7 +3306,7 @@ msgstr "مبلغ پیش پرداخت"
 msgid "Advance amount cannot be greater than {0} {1}"
 msgstr "مبلغ پیش پرداخت نمی تواند بیشتر از {0} {1} باشد"
 
-#: accounts/doctype/journal_entry/journal_entry.py:806
+#: accounts/doctype/journal_entry/journal_entry.py:811
 msgid "Advance paid against {0} {1} cannot be greater than Grand Total {2}"
 msgstr "پیش پرداخت در مقابل {0} {1} نمی تواند بیشتر از کل کل {2} باشد"
 
@@ -3425,8 +3433,8 @@ msgstr "در مقابل حساب هزینه"
 msgid "Against Income Account"
 msgstr "در مقابل حساب درآمد"
 
-#: accounts/doctype/journal_entry/journal_entry.py:668
-#: accounts/doctype/payment_entry/payment_entry.py:707
+#: accounts/doctype/journal_entry/journal_entry.py:673
+#: accounts/doctype/payment_entry/payment_entry.py:742
 msgid "Against Journal Entry {0} does not have any unmatched {1} entry"
 msgstr "در مقابل ثبت دفتر روزنامه {0} هیچ ورودی {1} بی همتا ندارد"
 
@@ -3632,7 +3640,7 @@ msgstr "همه"
 #: accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js:165
 #: accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js:185
 #: accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:166
-#: accounts/utils.py:1370 public/js/setup_wizard.js:173
+#: accounts/utils.py:1372 public/js/setup_wizard.js:173
 msgid "All Accounts"
 msgstr "همه حساب ها"
 
@@ -3819,7 +3827,7 @@ msgstr "اختصاص دهید"
 msgid "Allocate Advances Automatically (FIFO)"
 msgstr "تخصیص خودکار پیشرفت ها (FIFO)"
 
-#: accounts/doctype/payment_entry/payment_entry.js:873
+#: accounts/doctype/payment_entry/payment_entry.js:893
 msgid "Allocate Payment Amount"
 msgstr "تخصیص مبلغ پرداختی"
 
@@ -3828,6 +3836,10 @@ msgstr "تخصیص مبلغ پرداختی"
 #: accounts/doctype/payment_terms_template/payment_terms_template.json
 msgid "Allocate Payment Based On Payment Terms"
 msgstr "تخصیص پرداخت بر اساس شرایط پرداخت"
+
+#: accounts/doctype/payment_entry/payment_entry.js:1677
+msgid "Allocate Payment Request"
+msgstr ""
 
 #. Label of the allocated_amount (Float) field in DocType 'Payment Entry
 #. Reference'
@@ -3856,6 +3868,7 @@ msgstr "اختصاص داده شده است"
 #: accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json
 #: accounts/doctype/bank_transaction/bank_transaction.json
 #: accounts/doctype/bank_transaction_payments/bank_transaction_payments.json
+#: accounts/doctype/payment_entry/payment_entry.js:1668
 #: accounts/doctype/payment_reconciliation_allocation/payment_reconciliation_allocation.json
 #: accounts/doctype/process_payment_reconciliation_log_allocations/process_payment_reconciliation_log_allocations.json
 #: accounts/doctype/purchase_invoice_advance/purchase_invoice_advance.json
@@ -3918,7 +3931,7 @@ msgstr "اجازه"
 
 #. Label of the allow_account_creation_against_child_company (Check) field in
 #. DocType 'Company'
-#: accounts/doctype/account/account.py:503
+#: accounts/doctype/account/account.py:504
 #: accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:68
 #: setup/doctype/company/company.json
 msgid "Allow Account Creation Against Child Company"
@@ -4530,7 +4543,7 @@ msgstr "اصلاح شده از"
 #: accounts/doctype/bank_clearance_detail/bank_clearance_detail.json
 #: accounts/doctype/bank_guarantee/bank_guarantee.json
 #: accounts/doctype/cashier_closing_payments/cashier_closing_payments.json
-#: accounts/doctype/journal_entry/journal_entry.js:558
+#: accounts/doctype/journal_entry/journal_entry.js:560
 #: accounts/doctype/journal_entry_account/journal_entry_account.json
 #: accounts/doctype/payment_entry/payment_entry.json
 #: accounts/doctype/payment_ledger_entry/payment_ledger_entry.json
@@ -4698,28 +4711,34 @@ msgstr "مقدار در شکل"
 msgid "Amount in Account Currency"
 msgstr "مبلغ به ارز حساب"
 
+#. Description of the 'Outstanding Amount' (Currency) field in DocType 'Payment
+#. Request'
+#: accounts/doctype/payment_request/payment_request.json
+msgid "Amount in party's bank account currency"
+msgstr ""
+
 #. Description of the 'Amount' (Currency) field in DocType 'Payment Request'
 #: accounts/doctype/payment_request/payment_request.json
-msgid "Amount in customer's currency"
-msgstr "مبلغ به ارز مشتری"
+msgid "Amount in transaction currency"
+msgstr ""
 
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:72
 msgid "Amount in {0}"
 msgstr ""
 
-#: accounts/doctype/payment_entry/payment_entry.py:1174
+#: accounts/doctype/payment_entry/payment_entry.py:1209
 msgid "Amount {0} {1} against {2} {3}"
 msgstr "مبلغ {0} {1} در مقابل {2} {3}"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1185
+#: accounts/doctype/payment_entry/payment_entry.py:1220
 msgid "Amount {0} {1} deducted against {2}"
 msgstr "مبلغ {0} {1} از {2} کسر شد"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1149
+#: accounts/doctype/payment_entry/payment_entry.py:1184
 msgid "Amount {0} {1} transferred from {2} to {3}"
 msgstr "مبلغ {0} {1} از {2} به {3} منتقل شد"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1155
+#: accounts/doctype/payment_entry/payment_entry.py:1190
 msgid "Amount {0} {1} {2} {3}"
 msgstr "مبلغ {0} {1} {2} {3}"
 
@@ -5204,7 +5223,7 @@ msgstr "آر (100 متر مربع)"
 msgid "Are you sure you want to clear all demo data?"
 msgstr "آیا مطمئن هستید که می خواهید تمام داده های نمایشی را پاک کنید؟"
 
-#: public/js/bom_configurator/bom_configurator.bundle.js:506
+#: public/js/bom_configurator/bom_configurator.bundle.js:516
 msgid "Are you sure you want to delete this Item?"
 msgstr "آیا مطمئن هستید که میخواهید این مورد را حذف کنید؟"
 
@@ -5312,7 +5331,7 @@ msgstr "آیتم‌های مونتاژ"
 #: accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.js:30
 #: accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:138
 #: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.js:44
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:368
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:404
 #: assets/doctype/asset/asset.json
 #: assets/doctype/asset_activity/asset_activity.json
 #: assets/doctype/asset_capitalization_asset_item/asset_capitalization_asset_item.json
@@ -5379,7 +5398,7 @@ msgstr "آیتم موجودی سرمایه گذاری دارایی"
 #: accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.js:36
 #: accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:188
 #: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.js:37
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:358
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:394
 #: assets/doctype/asset/asset.json
 #: assets/doctype/asset_category/asset_category.json
 #: assets/doctype/asset_maintenance/asset_maintenance.json
@@ -5523,7 +5542,7 @@ msgstr "جابجایی دارایی"
 msgid "Asset Movement Item"
 msgstr "آیتم جابجایی دارایی"
 
-#: assets/doctype/asset/asset.py:942
+#: assets/doctype/asset/asset.py:945
 msgid "Asset Movement record {0} created"
 msgstr "رکورد جابجایی دارایی {0} ایجاد شد"
 
@@ -5669,7 +5688,7 @@ msgstr "دارایی ایجاد شد"
 msgid "Asset created after Asset Capitalization {0} was submitted"
 msgstr "دارایی ایجاد شده پس از ارسال با حروف بزرگ دارایی {0}"
 
-#: assets/doctype/asset/asset.py:1191
+#: assets/doctype/asset/asset.py:1194
 msgid "Asset created after being split from Asset {0}"
 msgstr "دارایی پس از جدا شدن از دارایی {0} ایجاد شد"
 
@@ -5725,7 +5744,7 @@ msgstr "دارایی ارسال شد"
 msgid "Asset transferred to Location {0}"
 msgstr "دارایی به مکان {0} منتقل شد"
 
-#: assets/doctype/asset/asset.py:1125
+#: assets/doctype/asset/asset.py:1128
 msgid "Asset updated after being split into Asset {0}"
 msgstr "دارایی پس از تقسیم به دارایی {0} به روز شد"
 
@@ -5858,7 +5877,7 @@ msgstr ""
 msgid "At Row #{0}: The picked quantity {1} for the item {2} is greater than available stock {3} in the warehouse {4}."
 msgstr ""
 
-#: assets/doctype/asset/asset.py:1048
+#: assets/doctype/asset/asset.py:1051
 msgid "At least one asset has to be selected."
 msgstr "حداقل یک دارایی باید انتخاب شود."
 
@@ -6414,7 +6433,7 @@ msgstr "تاریخ در دسترس برای استفاده باید بعد از 
 
 #: stock/report/stock_ageing/stock_ageing.py:151
 #: stock/report/stock_ageing/stock_ageing.py:185
-#: stock/report/stock_balance/stock_balance.py:497
+#: stock/report/stock_balance/stock_balance.py:500
 msgid "Average Age"
 msgstr "میانگین سن"
 
@@ -6807,8 +6826,8 @@ msgstr "ایجاد BOM در نوبت قرار گرفته است، لطفاً و�
 msgid "Backdated Stock Entry"
 msgstr ""
 
-#: public/js/bom_configurator/bom_configurator.bundle.js:361
-#: public/js/bom_configurator/bom_configurator.bundle.js:589
+#: public/js/bom_configurator/bom_configurator.bundle.js:371
+#: public/js/bom_configurator/bom_configurator.bundle.js:599
 msgid "Backflush Materials From WIP"
 msgstr ""
 
@@ -6881,7 +6900,7 @@ msgstr "موجودی در ارز پایه"
 
 #: stock/report/available_batch_report/available_batch_report.py:63
 #: stock/report/batch_wise_balance_history/batch_wise_balance_history.py:89
-#: stock/report/stock_balance/stock_balance.py:425
+#: stock/report/stock_balance/stock_balance.py:428
 #: stock/report/stock_ledger/stock_ledger.py:250
 msgid "Balance Qty"
 msgstr "مقدار تراز"
@@ -6919,7 +6938,7 @@ msgstr ""
 msgid "Balance Stock Value"
 msgstr "موجودی ارزش موجودی"
 
-#: stock/report/stock_balance/stock_balance.py:432
+#: stock/report/stock_balance/stock_balance.py:435
 #: stock/report/stock_ledger/stock_ledger.py:307
 msgid "Balance Value"
 msgstr "ارزش تراز"
@@ -8050,7 +8069,7 @@ msgstr "راهنمای متن و متن بسته"
 msgid "Bom No"
 msgstr "شماره BOM"
 
-#: accounts/doctype/payment_entry/payment_entry.py:238
+#: accounts/doctype/payment_entry/payment_entry.py:243
 msgid "Book Advance Payments as Liability option is chosen. Paid From account changed from {0} to {1}."
 msgstr "گزینه رزرو پیش پرداخت به عنوان بدهی انتخاب شده است. حساب Paid From از {0} به {1} تغییر کرد."
 
@@ -8110,7 +8129,7 @@ msgstr "دارایی ثابت رزرو شده"
 msgid "Booking stock value across multiple accounts will make it harder to track stock and account value."
 msgstr "رزرو ارزش موجودی در چندین حساب، ردیابی موجودی و ارزش حساب را دشوارتر می کند."
 
-#: accounts/general_ledger.py:744
+#: accounts/general_ledger.py:747
 msgid "Books have been closed till the period ending on {0}"
 msgstr "کتاب‌ها تا پایان دوره {0} بسته شده‌اند"
 
@@ -8838,13 +8857,13 @@ msgstr "اگر بر اساس روش پرداخت گروه بندی شود، نم
 msgid "Can not filter based on Voucher No, if grouped by Voucher"
 msgstr "اگر بر اساس کوپن گروه بندی شود، نمی توان بر اساس شماره کوپن فیلتر کرد"
 
-#: accounts/doctype/journal_entry/journal_entry.py:1284
-#: accounts/doctype/payment_entry/payment_entry.py:2330
+#: accounts/doctype/journal_entry/journal_entry.py:1289
+#: accounts/doctype/payment_entry/payment_entry.py:2740
 msgid "Can only make payment against unbilled {0}"
 msgstr "فقط می‌توانید با {0} پرداخت نشده انجام دهید"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1482
-#: controllers/accounts_controller.py:2627 public/js/controllers/accounts.js:90
+#: accounts/doctype/payment_entry/payment_entry.js:1424
+#: controllers/accounts_controller.py:2618 public/js/controllers/accounts.js:90
 msgid "Can refer row only if the charge type is 'On Previous Row Amount' or 'Previous Row Total'"
 msgstr "فقط در صورتی می‌توان ردیف را ارجاع داد که نوع شارژ «بر مقدار ردیف قبلی» یا «مجموع ردیف قبلی» باشد"
 
@@ -9030,7 +9049,7 @@ msgstr "نمی‌توان ورودی‌های دفتر کل را برای کوپ
 msgid "Cannot amend {0} {1}, please create a new one instead."
 msgstr "نمی توان {0} {1} را اصلاح کرد، لطفاً در عوض یک مورد جدید ایجاد کنید."
 
-#: accounts/doctype/journal_entry/journal_entry.py:282
+#: accounts/doctype/journal_entry/journal_entry.py:287
 msgid "Cannot apply TDS against multiple parties in one entry"
 msgstr "نمی‌توان TDS را در یک ورودی در مقابل چندین طرف اعمال کرد"
 
@@ -9094,11 +9113,11 @@ msgstr "نمی توان مرکز هزینه را به دفتر کل تبدیل �
 msgid "Cannot convert Task to non-group because the following child Tasks exist: {0}."
 msgstr "نمی توان وظیفه را به غیر گروهی تبدیل کرد زیرا وظایف فرزند زیر وجود دارد: {0}."
 
-#: accounts/doctype/account/account.py:389
+#: accounts/doctype/account/account.py:403
 msgid "Cannot convert to Group because Account Type is selected."
 msgstr "نمی توان به گروه تبدیل کرد زیرا نوع حساب انتخاب شده است."
 
-#: accounts/doctype/account/account.py:266
+#: accounts/doctype/account/account.py:264
 msgid "Cannot covert to Group because Account Type is selected."
 msgstr "نمی توان در گروه پنهان کرد زیرا نوع حساب انتخاب شده است."
 
@@ -9106,7 +9125,7 @@ msgstr "نمی توان در گروه پنهان کرد زیرا نوع حساب
 msgid "Cannot create Stock Reservation Entries for future dated Purchase Receipts."
 msgstr "نمی توان ورودی های رزرو موجودی را برای رسیدهای خرید با تاریخ آینده ایجاد کرد."
 
-#: selling/doctype/sales_order/sales_order.py:1636
+#: selling/doctype/sales_order/sales_order.py:1637
 #: stock/doctype/pick_list/pick_list.py:172
 msgid "Cannot create a pick list for Sales Order {0} because it has reserved stock. Please unreserve the stock in order to create a pick list."
 msgstr "نمی‌توان فهرست انتخابی برای سفارش فروش {0} ایجاد کرد زیرا موجودی رزرو کرده است. لطفاً برای ایجاد لیست انتخاب، موجودی را لغو رزرو کنید."
@@ -9149,7 +9168,7 @@ msgstr "نمی توان از تحویل با شماره سریال اطمینا�
 msgid "Cannot find Item with this Barcode"
 msgstr "نمی توان موردی را با این بارکد پیدا کرد"
 
-#: controllers/accounts_controller.py:3145
+#: controllers/accounts_controller.py:3136
 msgid "Cannot find a default warehouse for item {0}. Please set one in the Item Master or in Stock Settings."
 msgstr ""
 
@@ -9173,12 +9192,12 @@ msgstr "نمی توان مورد بیشتری برای {0} تولید کرد"
 msgid "Cannot produce more than {0} items for {1}"
 msgstr "نمی توان بیش از {0} مورد برای {1} تولید کرد"
 
-#: accounts/doctype/payment_entry/payment_entry.py:303
+#: accounts/doctype/payment_entry/payment_entry.py:312
 msgid "Cannot receive from customer against negative outstanding"
 msgstr "نمی توان از مشتری در برابر معوقات منفی دریافت کرد"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1499
-#: controllers/accounts_controller.py:2642
+#: accounts/doctype/payment_entry/payment_entry.js:1441
+#: controllers/accounts_controller.py:2633
 #: public/js/controllers/accounts.js:100
 msgid "Cannot refer row number greater than or equal to current row number for this Charge type"
 msgstr "نمی توان شماره ردیف را بزرگتر یا مساوی با شماره ردیف فعلی برای این نوع شارژ ارجاع داد"
@@ -9191,10 +9210,10 @@ msgstr "نمی توان توکن پیوند را برای به روز رسانی
 msgid "Cannot retrieve link token. Check Error Log for more information"
 msgstr "توکن پیوند بازیابی نمی شود. برای اطلاعات بیشتر Log خطا را بررسی کنید"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1491
-#: accounts/doctype/payment_entry/payment_entry.js:1670
-#: accounts/doctype/payment_entry/payment_entry.py:1653
-#: controllers/accounts_controller.py:2632 public/js/controllers/accounts.js:94
+#: accounts/doctype/payment_entry/payment_entry.js:1433
+#: accounts/doctype/payment_entry/payment_entry.js:1612
+#: accounts/doctype/payment_entry/payment_entry.py:1688
+#: controllers/accounts_controller.py:2623 public/js/controllers/accounts.js:94
 #: public/js/controllers/taxes_and_totals.js:455
 msgid "Cannot select charge type as 'On Previous Row Amount' or 'On Previous Row Total' for first row"
 msgstr "نمی توان نوع شارژ را به عنوان «بر مقدار ردیف قبلی» یا «بر مجموع ردیف قبلی» برای ردیف اول انتخاب کرد"
@@ -9211,11 +9230,11 @@ msgstr "نمی توان مجوز را بر اساس تخفیف برای {0} تن
 msgid "Cannot set multiple Item Defaults for a company."
 msgstr "نمی توان چندین مورد پیش فرض را برای یک شرکت تنظیم کرد."
 
-#: controllers/accounts_controller.py:3293
+#: controllers/accounts_controller.py:3284
 msgid "Cannot set quantity less than delivered quantity"
 msgstr "نمی توان مقدار کمتر از مقدار تحویلی را تنظیم کرد"
 
-#: controllers/accounts_controller.py:3296
+#: controllers/accounts_controller.py:3287
 msgid "Cannot set quantity less than received quantity"
 msgstr "نمی توان مقدار کمتر از مقدار دریافتی را تنظیم کرد"
 
@@ -9223,9 +9242,9 @@ msgstr "نمی توان مقدار کمتر از مقدار دریافتی را 
 msgid "Cannot set the field <b>{0}</b> for copying in variants"
 msgstr "نمی توان فیلد <b>{0}</b> را برای کپی در گونه‌ها تنظیم کرد"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1092
-msgid "Cannot {0} {1} {2} without any negative outstanding invoice"
-msgstr "بدون هیچ فاکتور معوقه منفی نمی توان {0} {1} {2} را انجام داد"
+#: accounts/doctype/payment_entry/payment_entry.py:1798
+msgid "Cannot {0} from {2} without any negative outstanding invoice"
+msgstr ""
 
 #. Label of the capacity (Float) field in DocType 'Putaway Rule'
 #: stock/doctype/putaway_rule/putaway_rule.json
@@ -9599,8 +9618,8 @@ msgstr "تغییر گروه مشتری برای مشتری انتخابی مجا
 msgid "Channel Partner"
 msgstr "شریک کانال"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1708
-#: controllers/accounts_controller.py:2695
+#: accounts/doctype/payment_entry/payment_entry.py:2117
+#: controllers/accounts_controller.py:2686
 msgid "Charge of type 'Actual' in row {0} cannot be included in Item Rate or Paid Amount"
 msgstr "هزینه از نوع \"واقعی\" در ردیف {0} نمی تواند در نرخ مورد یا مبلغ پرداختی لحاظ شود"
 
@@ -9936,7 +9955,7 @@ msgstr "هنگامی که فایل فشرده به سند پیوست شد، رو
 msgid "Click on the link below to verify your email and confirm the appointment"
 msgstr "برای تایید ایمیل خود و تایید قرار ملاقات روی لینک زیر کلیک کنید"
 
-#: selling/page/point_of_sale/pos_item_cart.js:468
+#: selling/page/point_of_sale/pos_item_cart.js:458
 msgid "Click to add email / phone"
 msgstr "برای افزودن ایمیل / تلفن کلیک کنید"
 
@@ -9955,7 +9974,7 @@ msgstr "شناسه مشتری"
 msgid "Client Secret"
 msgstr "راز مشتری"
 
-#: buying/doctype/purchase_order/purchase_order.js:328
+#: buying/doctype/purchase_order/purchase_order.js:362
 #: buying/doctype/purchase_order/purchase_order_list.js:49
 #: crm/doctype/opportunity/opportunity.js:118
 #: manufacturing/doctype/production_plan/production_plan.js:111
@@ -10138,6 +10157,7 @@ msgstr "کد"
 msgid "Cold Calling"
 msgstr ""
 
+#: public/js/bom_configurator/bom_configurator.bundle.js:144
 #: public/js/setup_wizard.js:189
 msgid "Collapse All"
 msgstr "جمع کردن همه"
@@ -10696,7 +10716,7 @@ msgstr "شرکت ها"
 #: stock/report/stock_analytics/stock_analytics.js:42
 #: stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.js:8
 #: stock/report/stock_balance/stock_balance.js:8
-#: stock/report/stock_balance/stock_balance.py:486
+#: stock/report/stock_balance/stock_balance.py:489
 #: stock/report/stock_ledger/stock_ledger.js:8
 #: stock/report/stock_ledger/stock_ledger.py:357
 #: stock/report/stock_ledger_variance/stock_ledger_variance.js:18
@@ -10926,7 +10946,7 @@ msgstr "شرکتی که تامین کننده داخلی آن را نمایند�
 msgid "Company {0} already exists. Continuing will overwrite the Company and Chart of Accounts"
 msgstr "شرکت {0} در حال حاضر وجود دارد. ادامه، شرکت و نمودار حساب‌ها را بازنویسی می‌کند"
 
-#: accounts/doctype/account/account.py:458
+#: accounts/doctype/account/account.py:472
 msgid "Company {0} does not exist"
 msgstr "شرکت {0} وجود ندارد"
 
@@ -11204,7 +11224,7 @@ msgstr " شرایط روی همه موارد انتخابی ترکیبی اعم�
 msgid "Configuration"
 msgstr "پیکربندی"
 
-#: public/js/bom_configurator/bom_configurator.bundle.js:53
+#: public/js/bom_configurator/bom_configurator.bundle.js:56
 msgid "Configure Product Assembly"
 msgstr "پیکربندی اسمبلی محصول"
 
@@ -11533,7 +11553,7 @@ msgstr "مخاطب"
 msgid "Contact Desc"
 msgstr "توصیف تماس"
 
-#: selling/page/point_of_sale/pos_item_cart.js:859
+#: selling/page/point_of_sale/pos_item_cart.js:849
 msgid "Contact Details"
 msgstr "اطلاعات تماس"
 
@@ -11877,7 +11897,7 @@ msgstr "نرخ تبدیل"
 msgid "Conversion factor for default Unit of Measure must be 1 in row {0}"
 msgstr "ضریب تبدیل برای واحد اندازه گیری پیش فرض باید 1 در ردیف {0} باشد"
 
-#: controllers/accounts_controller.py:2524
+#: controllers/accounts_controller.py:2515
 msgid "Conversion rate cannot be 0 or 1"
 msgstr "نرخ تبدیل نمی تواند 0 یا 1 باشد"
 
@@ -12177,7 +12197,7 @@ msgstr "مرکز هزینه و بودجه"
 msgid "Cost Center is a part of Cost Center Allocation, hence cannot be converted to a group"
 msgstr "مرکز هزینه بخشی از تخصیص مرکز هزینه است، بنابراین نمی توان آن را به یک گروه تبدیل کرد"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1365
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1349
 #: stock/doctype/purchase_receipt/purchase_receipt.py:787
 msgid "Cost Center is required in row {0} in Taxes table for type {1}"
 msgstr "مرکز هزینه در ردیف {0} جدول مالیات برای نوع {1} لازم است"
@@ -12229,8 +12249,8 @@ msgstr "هزینه هر واحد"
 msgid "Cost and Freight"
 msgstr ""
 
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:378
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:402
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:414
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:438
 msgid "Cost as on"
 msgstr "هزینه مانند قبل"
 
@@ -12250,7 +12270,7 @@ msgstr "هزینه کالاهای فروخته شده"
 msgid "Cost of Issued Items"
 msgstr "هزینه آیتم‌های صادر شده"
 
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:384
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:420
 msgid "Cost of New Purchase"
 msgstr "هزینه خرید جدید"
 
@@ -12263,11 +12283,11 @@ msgstr "گزارش هزینه کیفیت پایین"
 msgid "Cost of Purchased Items"
 msgstr "هزینه آیتم‌های خریداری شده"
 
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:396
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:432
 msgid "Cost of Scrapped Asset"
 msgstr "هزینه دارایی اسقاط شده"
 
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:390
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:426
 msgid "Cost of Sold Asset"
 msgstr "بهای تمام شده دارایی فروخته شده"
 
@@ -12473,14 +12493,14 @@ msgstr "بستانکاری"
 #: accounts/doctype/sales_invoice/sales_invoice.js:147
 #: accounts/doctype/sales_invoice/sales_invoice.js:158
 #: accounts/doctype/sales_invoice/sales_invoice.js:184
-#: buying/doctype/purchase_order/purchase_order.js:100
-#: buying/doctype/purchase_order/purchase_order.js:357
-#: buying/doctype/purchase_order/purchase_order.js:376
-#: buying/doctype/purchase_order/purchase_order.js:387
-#: buying/doctype/purchase_order/purchase_order.js:394
-#: buying/doctype/purchase_order/purchase_order.js:404
-#: buying/doctype/purchase_order/purchase_order.js:422
+#: buying/doctype/purchase_order/purchase_order.js:125
+#: buying/doctype/purchase_order/purchase_order.js:391
+#: buying/doctype/purchase_order/purchase_order.js:410
+#: buying/doctype/purchase_order/purchase_order.js:421
 #: buying/doctype/purchase_order/purchase_order.js:428
+#: buying/doctype/purchase_order/purchase_order.js:438
+#: buying/doctype/purchase_order/purchase_order.js:456
+#: buying/doctype/purchase_order/purchase_order.js:462
 #: buying/doctype/request_for_quotation/request_for_quotation.js:49
 #: buying/doctype/request_for_quotation/request_for_quotation.js:156
 #: buying/doctype/request_for_quotation/request_for_quotation.js:187
@@ -12505,7 +12525,7 @@ msgstr "بستانکاری"
 #: manufacturing/doctype/bom/bom.js:191 manufacturing/doctype/bom/bom.js:195
 #: manufacturing/doctype/bom/bom.js:409
 #: manufacturing/doctype/bom_creator/bom_creator.js:158
-#: manufacturing/doctype/plant_floor/plant_floor.js:240
+#: manufacturing/doctype/plant_floor/plant_floor.js:261
 #: manufacturing/doctype/production_plan/production_plan.js:125
 #: manufacturing/doctype/production_plan/production_plan.js:139
 #: manufacturing/doctype/production_plan/production_plan.js:146
@@ -12712,7 +12732,7 @@ msgstr "فرمت چاپ ایجاد کنید"
 msgid "Create Prospect"
 msgstr "ایجاد مشتری بالقوه"
 
-#: utilities/activation.py:105
+#: selling/doctype/sales_order/sales_order.js:1252 utilities/activation.py:105
 msgid "Create Purchase Order"
 msgstr "ایجاد سفارش خرید"
 
@@ -12799,6 +12819,10 @@ msgstr "ایجاد گونه"
 msgid "Create Variants"
 msgstr "ایجاد گونه‌ها"
 
+#: manufacturing/doctype/plant_floor/plant_floor.js:10
+msgid "Create Workstation"
+msgstr ""
+
 #. Option for the 'Capitalization Method' (Select) field in DocType 'Asset
 #. Capitalization'
 #: assets/doctype/asset_capitalization/asset_capitalization.json
@@ -12874,7 +12898,7 @@ msgid "Creating Purchase Order ..."
 msgstr "ایجاد سفارش خرید ..."
 
 #: accounts/doctype/purchase_invoice/purchase_invoice.js:690
-#: buying/doctype/purchase_order/purchase_order.js:489
+#: buying/doctype/purchase_order/purchase_order.js:523
 #: subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js:73
 msgid "Creating Purchase Receipt ..."
 msgstr "ایجاد رسید خرید ..."
@@ -12883,12 +12907,12 @@ msgstr "ایجاد رسید خرید ..."
 msgid "Creating Sales Invoices ..."
 msgstr ""
 
-#: buying/doctype/purchase_order/purchase_order.js:86
+#: buying/doctype/purchase_order/purchase_order.js:111
 #: subcontracting/doctype/subcontracting_order/subcontracting_order.js:185
 msgid "Creating Stock Entry"
 msgstr "ایجاد ثبت موجودی"
 
-#: buying/doctype/purchase_order/purchase_order.js:504
+#: buying/doctype/purchase_order/purchase_order.js:538
 msgid "Creating Subcontracting Order ..."
 msgstr "ایجاد سفارش پیمانکاری فرعی ..."
 
@@ -12955,7 +12979,7 @@ msgstr "اعتبار (تراکنش)"
 msgid "Credit ({0})"
 msgstr "اعتبار ({0})"
 
-#: accounts/doctype/journal_entry/journal_entry.js:572
+#: accounts/doctype/journal_entry/journal_entry.js:574
 msgid "Credit Account"
 msgstr "حساب اعتباری"
 
@@ -13100,9 +13124,9 @@ msgstr "یادداشت اعتباری {0} به طور خودکار ایجاد ش
 
 #. Label of the credit_to (Link) field in DocType 'Purchase Invoice'
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:382
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:390
-#: controllers/accounts_controller.py:2014
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:366
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:374
+#: controllers/accounts_controller.py:2005
 msgid "Credit To"
 msgstr "اعتبار به"
 
@@ -13390,12 +13414,12 @@ msgstr "مبادله ارز باید برای خرید یا فروش قابل ا
 msgid "Currency and Price List"
 msgstr "ارز و لیست قیمت"
 
-#: accounts/doctype/account/account.py:311
+#: accounts/doctype/account/account.py:309
 msgid "Currency can not be changed after making entries using some other currency"
 msgstr "پس از ثبت نام با استفاده از ارزهای دیگر، ارز را نمی توان تغییر داد"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1434
-#: accounts/doctype/payment_entry/payment_entry.py:1496 accounts/utils.py:2149
+#: accounts/doctype/payment_entry/payment_entry.py:1469
+#: accounts/doctype/payment_entry/payment_entry.py:1531 accounts/utils.py:2151
 msgid "Currency for {0} must be {1}"
 msgstr "واحد پول برای {0} باید {1} باشد"
 
@@ -14116,7 +14140,7 @@ msgstr "نوع مشتری"
 msgid "Customer Warehouse (Optional)"
 msgstr "انبار مشتری (اختیاری)"
 
-#: selling/page/point_of_sale/pos_item_cart.js:924
+#: selling/page/point_of_sale/pos_item_cart.js:946
 msgid "Customer contact updated successfully."
 msgstr "تماس با مشتری با موفقیت به روز شد."
 
@@ -14270,7 +14294,7 @@ msgstr "DFS"
 msgid "Daily"
 msgstr "روزانه"
 
-#: projects/doctype/project/project.py:656
+#: projects/doctype/project/project.py:663
 msgid "Daily Project Summary for {0}"
 msgstr "خلاصه پروژه روزانه برای {0}"
 
@@ -14364,7 +14388,7 @@ msgstr "داده های صادر شده از Tally که شامل نمودار ح
 #: accounts/doctype/cashier_closing/cashier_closing.json
 #: accounts/doctype/discounted_invoice/discounted_invoice.json
 #: accounts/doctype/dunning/dunning.json
-#: accounts/doctype/journal_entry/journal_entry.js:582
+#: accounts/doctype/journal_entry/journal_entry.js:584
 #: accounts/doctype/pos_invoice/pos_invoice.json
 #: accounts/doctype/pos_invoice_reference/pos_invoice_reference.json
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:36
@@ -14629,7 +14653,7 @@ msgstr "بدهی (تراکنش)"
 msgid "Debit ({0})"
 msgstr "بدهی ({0})"
 
-#: accounts/doctype/journal_entry/journal_entry.js:562
+#: accounts/doctype/journal_entry/journal_entry.js:564
 msgid "Debit Account"
 msgstr "حساب بدهکار"
 
@@ -14691,7 +14715,7 @@ msgstr ""
 #: accounts/doctype/sales_invoice/sales_invoice.json
 #: accounts/doctype/sales_invoice/sales_invoice.py:868
 #: accounts/doctype/sales_invoice/sales_invoice.py:879
-#: controllers/accounts_controller.py:2014
+#: controllers/accounts_controller.py:2005
 msgid "Debit To"
 msgstr "بدهی به"
 
@@ -14699,7 +14723,7 @@ msgstr "بدهی به"
 msgid "Debit To is required"
 msgstr "بدهی به مورد نیاز است"
 
-#: accounts/general_ledger.py:487
+#: accounts/general_ledger.py:490
 msgid "Debit and Credit not equal for {0} #{1}. Difference is {2}."
 msgstr "بدهی و اعتبار برای {0} #{1} برابر نیست. تفاوت {2} است."
 
@@ -14859,7 +14883,7 @@ msgstr "BOM پیش‌فرض ({0}) باید برای این مورد یا الگ�
 msgid "Default BOM for {0} not found"
 msgstr "BOM پیش‌فرض برای {0} یافت نشد"
 
-#: controllers/accounts_controller.py:3334
+#: controllers/accounts_controller.py:3325
 msgid "Default BOM not found for FG Item {0}"
 msgstr "BOM پیش فرض برای آیتم کالای تمام شده {0} یافت نشد"
 
@@ -15237,7 +15261,7 @@ msgstr "مقدار پیش فرض"
 #. Label of the default_warehouse (Link) field in DocType 'Stock Settings'
 #: erpnext_integrations/doctype/quickbooks_migrator/quickbooks_migrator.json
 #: erpnext_integrations/doctype/tally_migration/tally_migration.json
-#: public/js/bom_configurator/bom_configurator.bundle.js:354
+#: public/js/bom_configurator/bom_configurator.bundle.js:364
 #: stock/doctype/item_default/item_default.json
 #: stock/doctype/stock_entry/stock_entry.json
 #: stock/doctype/stock_reconciliation/stock_reconciliation.json
@@ -15487,7 +15511,7 @@ msgstr ""
 #. Option for the 'Status' (Select) field in DocType 'Serial No'
 #. Option for the 'Tracking Status' (Select) field in DocType 'Shipment'
 #. Option for the 'Status' (Select) field in DocType 'Stock Reservation Entry'
-#: buying/doctype/purchase_order/purchase_order.js:336
+#: buying/doctype/purchase_order/purchase_order.js:370
 #: buying/doctype/purchase_order/purchase_order.json
 #: buying/doctype/purchase_order/purchase_order_list.js:19
 #: controllers/website_list_for_contact.py:209
@@ -15873,7 +15897,7 @@ msgstr "استهلاک"
 msgid "Depreciation Amount"
 msgstr "مقدار استهلاک"
 
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:414
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:450
 msgid "Depreciation Amount during the period"
 msgstr "مقدار استهلاک در طول دوره"
 
@@ -15887,7 +15911,7 @@ msgstr "تاریخ استهلاک"
 msgid "Depreciation Details"
 msgstr "جزئیات استهلاک"
 
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:420
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:456
 msgid "Depreciation Eliminated due to disposal of assets"
 msgstr "استهلاک به دلیل واگذاری دارایی ها حذف می شود"
 
@@ -16401,7 +16425,7 @@ msgstr "مقدار تفاوت"
 msgid "Difference Amount (Company Currency)"
 msgstr "مقدار تفاوت (ارز شرکت)"
 
-#: accounts/doctype/payment_entry/payment_entry.py:185
+#: accounts/doctype/payment_entry/payment_entry.py:190
 msgid "Difference Amount must be zero"
 msgstr "مقدار تفاوت باید صفر باشد"
 
@@ -16638,7 +16662,7 @@ msgid "Disassemble"
 msgstr ""
 
 #: manufacturing/doctype/work_order/work_order.js:198
-msgid "Disassembly Order"
+msgid "Disassemble Order"
 msgstr ""
 
 #: accounts/doctype/invoice_discounting/invoice_discounting.js:64
@@ -16808,7 +16832,7 @@ msgstr "اعتبار تخفیف بر اساس"
 msgid "Discount and Margin"
 msgstr "تخفیف و حاشیه"
 
-#: selling/page/point_of_sale/pos_item_cart.js:761
+#: selling/page/point_of_sale/pos_item_cart.js:781
 msgid "Discount cannot be greater than 100%"
 msgstr "تخفیف نمی تواند بیشتر از 100% باشد"
 
@@ -16816,7 +16840,7 @@ msgstr "تخفیف نمی تواند بیشتر از 100% باشد"
 msgid "Discount must be less than 100"
 msgstr "تخفیف باید کمتر از 100 باشد"
 
-#: accounts/doctype/payment_entry/payment_entry.py:2631
+#: accounts/doctype/payment_entry/payment_entry.py:3211
 msgid "Discount of {} applied as per Payment Term"
 msgstr "تخفیف {} طبق شرایط پرداخت اعمال شد"
 
@@ -17512,7 +17536,7 @@ msgstr "سررسید / تاریخ مرجع نمی تواند بعد از {0} ب�
 #: accounts/doctype/journal_entry/journal_entry.json
 #: accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.json
 #: accounts/doctype/overdue_payment/overdue_payment.json
-#: accounts/doctype/payment_entry/payment_entry.js:837
+#: accounts/doctype/payment_entry/payment_entry.js:857
 #: accounts/doctype/payment_entry_reference/payment_entry_reference.json
 #: accounts/doctype/payment_ledger_entry/payment_ledger_entry.json
 #: accounts/doctype/payment_schedule/payment_schedule.json
@@ -17738,7 +17762,7 @@ msgstr "هر تراکنش"
 msgid "Earliest"
 msgstr "اولین"
 
-#: stock/report/stock_balance/stock_balance.py:498
+#: stock/report/stock_balance/stock_balance.py:501
 msgid "Earliest Age"
 msgstr "قدیمی ترین سن"
 
@@ -17752,7 +17776,7 @@ msgstr "بیعانه"
 msgid "Edit"
 msgstr "ویرایش"
 
-#: public/js/bom_configurator/bom_configurator.bundle.js:671
+#: public/js/bom_configurator/bom_configurator.bundle.js:681
 msgid "Edit BOM"
 msgstr "ویرایش BOM"
 
@@ -17805,7 +17829,7 @@ msgstr "ویرایش تاریخ و زمان ارسال"
 msgid "Edit Receipt"
 msgstr "ویرایش رسید"
 
-#: selling/page/point_of_sale/pos_item_cart.js:717
+#: selling/page/point_of_sale/pos_item_cart.js:735
 msgid "Editing {0} is not allowed as per POS Profile settings"
 msgstr "ویرایش {0} طبق تنظیمات نمایه POS مجاز نیست"
 
@@ -17826,8 +17850,8 @@ msgid "Either 'Selling' or 'Buying' must be selected"
 msgstr "«فروش» یا «خرید» باید انتخاب شود"
 
 #: manufacturing/doctype/bom_creator/bom_creator.js:180
-#: public/js/bom_configurator/bom_configurator.bundle.js:265
-#: public/js/bom_configurator/bom_configurator.bundle.js:468
+#: public/js/bom_configurator/bom_configurator.bundle.js:268
+#: public/js/bom_configurator/bom_configurator.bundle.js:478
 msgid "Either Workstation or Workstation Type is mandatory"
 msgstr ""
 
@@ -17904,7 +17928,7 @@ msgstr ""
 #: crm/doctype/prospect_lead/prospect_lead.json
 #: crm/report/lead_details/lead_details.py:41
 #: projects/doctype/project_user/project_user.json
-#: selling/page/point_of_sale/pos_item_cart.js:904
+#: selling/page/point_of_sale/pos_item_cart.js:894
 #: setup/doctype/company/company.json
 msgid "Email"
 msgstr "پست الکترونیک"
@@ -18555,11 +18579,11 @@ msgstr "مبلغی را برای بازخرید وارد کنید."
 msgid "Enter an Item Code, the name will be auto-filled the same as Item Code on clicking inside the Item Name field."
 msgstr "یک کد مورد را وارد کنید، نام با کلیک کردن در داخل قسمت نام مورد، به طور خودکار مانند کد مورد پر می شود."
 
-#: selling/page/point_of_sale/pos_item_cart.js:877
+#: selling/page/point_of_sale/pos_item_cart.js:897
 msgid "Enter customer's email"
 msgstr "ایمیل مشتری را وارد کنید"
 
-#: selling/page/point_of_sale/pos_item_cart.js:882
+#: selling/page/point_of_sale/pos_item_cart.js:903
 msgid "Enter customer's phone number"
 msgstr "شماره تلفن مشتری را وارد کنید"
 
@@ -18675,7 +18699,7 @@ msgstr ""
 #. Valuation'
 #: accounts/doctype/bank_statement_import/bank_statement_import.json
 #: accounts/doctype/ledger_merge/ledger_merge.json
-#: accounts/doctype/payment_request/payment_request.py:406
+#: accounts/doctype/payment_request/payment_request.py:433
 #: accounts/doctype/pos_closing_entry/pos_closing_entry.json
 #: manufacturing/doctype/job_card/job_card.py:842
 #: stock/doctype/repost_item_valuation/repost_item_valuation.json
@@ -18750,7 +18774,7 @@ msgid "Error: This asset already has {0} depreciation periods booked.\n"
 "\t\t\t\tPlease correct the dates accordingly."
 msgstr ""
 
-#: accounts/doctype/payment_entry/payment_entry.js:925
+#: accounts/doctype/payment_entry/payment_entry.js:945
 msgid "Error: {0} is mandatory field"
 msgstr "خطا: {0} فیلد اجباری است"
 
@@ -19013,8 +19037,7 @@ msgstr "خروج"
 msgid "Exit Interview Held On"
 msgstr "خروج از مصاحبه برگزار شد"
 
-#: public/js/bom_configurator/bom_configurator.bundle.js:141
-#: public/js/bom_configurator/bom_configurator.bundle.js:184
+#: public/js/bom_configurator/bom_configurator.bundle.js:187
 #: public/js/setup_wizard.js:180
 msgid "Expand All"
 msgstr "گسترش همه"
@@ -19186,13 +19209,13 @@ msgstr "مطالبه هزینه"
 msgid "Expense Head"
 msgstr "رئیس هزینه"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:503
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:527
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:547
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:487
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:511
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:531
 msgid "Expense Head Changed"
 msgstr "سر هزینه تغییر کرد"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:605
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:589
 msgid "Expense account is mandatory for item {0}"
 msgstr "حساب هزینه برای مورد {0} اجباری است"
 
@@ -19428,6 +19451,10 @@ msgstr "از پیش تنظیمات نصب نشد"
 #: setup/setup_wizard/setup_wizard.py:42 setup/setup_wizard/setup_wizard.py:43
 msgid "Failed to login"
 msgstr "ورود ناموفق بود"
+
+#: assets/doctype/asset/asset.js:212
+msgid "Failed to post depreciation entries"
+msgstr ""
 
 #: setup/setup_wizard/setup_wizard.py:30 setup/setup_wizard/setup_wizard.py:31
 msgid "Failed to setup company"
@@ -19669,7 +19696,7 @@ msgstr "فیلتر در پرداخت"
 #. Label of the filters (Section Break) field in DocType 'Production Plan'
 #. Label of the filters_section (Section Break) field in DocType 'Closing Stock
 #. Balance'
-#: accounts/doctype/payment_entry/payment_entry.js:900
+#: accounts/doctype/payment_entry/payment_entry.js:920
 #: accounts/doctype/payment_reconciliation/payment_reconciliation.json
 #: accounts/doctype/pos_profile/pos_profile.json
 #: accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json
@@ -19830,7 +19857,7 @@ msgstr "پایان"
 #. Label of the parent_item_code (Link) field in DocType 'Production Plan Sub
 #. Assembly Item'
 #. Label of the finished_good (Link) field in DocType 'Subcontracting BOM'
-#: buying/doctype/purchase_order/purchase_order.js:183
+#: buying/doctype/purchase_order/purchase_order.js:217
 #: buying/doctype/purchase_order_item/purchase_order_item.json
 #: manufacturing/doctype/bom_creator/bom_creator.json
 #: manufacturing/doctype/job_card/job_card.json
@@ -19867,15 +19894,15 @@ msgstr "تعداد آیتم کالای تمام شده"
 msgid "Finished Good Item Quantity"
 msgstr "تعداد آیتم کالای تمام شده"
 
-#: controllers/accounts_controller.py:3320
+#: controllers/accounts_controller.py:3311
 msgid "Finished Good Item is not specified for service item {0}"
 msgstr "آیتم کالای تمام شده برای آیتم سرویس مشخص نشده است {0}"
 
-#: controllers/accounts_controller.py:3337
+#: controllers/accounts_controller.py:3328
 msgid "Finished Good Item {0} Qty can not be zero"
 msgstr "مقدار آیتم کالای تمام شده {0} تعداد نمی تواند صفر باشد"
 
-#: controllers/accounts_controller.py:3331
+#: controllers/accounts_controller.py:3322
 msgid "Finished Good Item {0} must be a sub-contracted item"
 msgstr "آیتم کالای تمام شده {0} باید یک آیتم قرارداد فرعی باشد"
 
@@ -19900,8 +19927,8 @@ msgstr "UOM خوب به پایان رسید"
 #. Label of the fg_warehouse (Link) field in DocType 'BOM Creator Item'
 #: manufacturing/doctype/bom_creator/bom_creator.json
 #: manufacturing/doctype/bom_creator_item/bom_creator_item.json
-#: public/js/bom_configurator/bom_configurator.bundle.js:397
-#: public/js/bom_configurator/bom_configurator.bundle.js:627
+#: public/js/bom_configurator/bom_configurator.bundle.js:407
+#: public/js/bom_configurator/bom_configurator.bundle.js:637
 msgid "Finished Good Warehouse"
 msgstr ""
 
@@ -20100,7 +20127,7 @@ msgstr "دارایی ثابت"
 #. Capitalization Asset Item'
 #. Label of the fixed_asset_account (Link) field in DocType 'Asset Category
 #. Account'
-#: assets/doctype/asset/asset.py:675
+#: assets/doctype/asset/asset.py:678
 #: assets/doctype/asset_capitalization_asset_item/asset_capitalization_asset_item.json
 #: assets/doctype/asset_category_account/asset_category_account.json
 msgid "Fixed Asset Account"
@@ -20254,8 +20281,8 @@ msgstr "برای شرکت"
 msgid "For Default Supplier (Optional)"
 msgstr "برای تامین کننده پیش فرض (اختیاری)"
 
-#: manufacturing/doctype/plant_floor/plant_floor.js:159
-#: manufacturing/doctype/plant_floor/plant_floor.js:183
+#: manufacturing/doctype/plant_floor/plant_floor.js:180
+#: manufacturing/doctype/plant_floor/plant_floor.js:204
 msgid "For Item"
 msgstr "برای آیتم"
 
@@ -20367,7 +20394,7 @@ msgstr "برای مقدار {0} نباید بیشتر از مقدار مجاز {
 msgid "For reference"
 msgstr "برای مرجع"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1521
+#: accounts/doctype/payment_entry/payment_entry.js:1463
 #: public/js/controllers/accounts.js:182
 msgid "For row {0} in {1}. To include {2} in Item rate, rows {3} must also be included"
 msgstr "برای ردیف {0} در {1}. برای گنجاندن {2} در نرخ آیتم، ردیف‌های {3} نیز باید گنجانده شوند"
@@ -20599,8 +20626,8 @@ msgstr "از مشتری"
 #: accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 #: accounts/doctype/loyalty_program/loyalty_program.json
-#: accounts/doctype/payment_entry/payment_entry.js:831
-#: accounts/doctype/payment_entry/payment_entry.js:838
+#: accounts/doctype/payment_entry/payment_entry.js:851
+#: accounts/doctype/payment_entry/payment_entry.js:858
 #: accounts/doctype/pos_invoice/pos_invoice.json
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
@@ -21387,8 +21414,8 @@ msgstr "دریافت آیتم‌ها"
 #: accounts/doctype/sales_invoice/sales_invoice.js:259
 #: accounts/doctype/sales_invoice/sales_invoice.js:288
 #: accounts/doctype/sales_invoice/sales_invoice.js:319
-#: buying/doctype/purchase_order/purchase_order.js:532
-#: buying/doctype/purchase_order/purchase_order.js:552
+#: buying/doctype/purchase_order/purchase_order.js:566
+#: buying/doctype/purchase_order/purchase_order.js:586
 #: buying/doctype/request_for_quotation/request_for_quotation.js:335
 #: buying/doctype/request_for_quotation/request_for_quotation.js:357
 #: buying/doctype/request_for_quotation/request_for_quotation.js:402
@@ -21750,8 +21777,8 @@ msgstr "گرم/لیتر"
 #: selling/doctype/quotation/quotation.json
 #: selling/doctype/sales_order/sales_order.json
 #: selling/page/point_of_sale/pos_item_cart.js:92
-#: selling/page/point_of_sale/pos_item_cart.js:531
-#: selling/page/point_of_sale/pos_item_cart.js:535
+#: selling/page/point_of_sale/pos_item_cart.js:521
+#: selling/page/point_of_sale/pos_item_cart.js:525
 #: selling/page/point_of_sale/pos_past_order_summary.js:154
 #: selling/page/point_of_sale/pos_payment.js:590
 #: setup/doctype/authorization_rule/authorization_rule.json
@@ -21798,7 +21825,7 @@ msgstr "کل کل (ارز شرکت)"
 msgid "Grant Commission"
 msgstr "اعطاء کمیسیون"
 
-#: accounts/doctype/payment_entry/payment_entry.js:844
+#: accounts/doctype/payment_entry/payment_entry.js:864
 msgid "Greater Than Amount"
 msgstr "بیشتر از مقدار"
 
@@ -22347,7 +22374,7 @@ msgstr "هرچه عدد بیشتر باشد، اولویت بیشتر است"
 msgid "History In Company"
 msgstr "تاریخچه در شرکت"
 
-#: buying/doctype/purchase_order/purchase_order.js:316
+#: buying/doctype/purchase_order/purchase_order.js:350
 #: selling/doctype/sales_order/sales_order.js:633
 msgid "Hold"
 msgstr "نگه داشتن"
@@ -22826,7 +22853,7 @@ msgstr "اگر این علامت را بردارید، ورودی های دفت�
 msgid "If this is unchecked, direct GL entries will be created to book deferred revenue or expense"
 msgstr "اگر این علامت را بردارید، ورودی‌های مستقیم GL برای رزرو درآمد یا هزینه معوق ایجاد می‌شوند"
 
-#: accounts/doctype/payment_entry/payment_entry.py:676
+#: accounts/doctype/payment_entry/payment_entry.py:711
 msgid "If this is undesirable please cancel the corresponding Payment Entry."
 msgstr "اگر این امر نامطلوب است، لطفاً ثبت پرداخت مربوطه را لغو کنید."
 
@@ -23340,7 +23367,7 @@ msgid "In Progress"
 msgstr "در حال پیش رفت"
 
 #: stock/report/batch_wise_balance_history/batch_wise_balance_history.py:87
-#: stock/report/stock_balance/stock_balance.py:453
+#: stock/report/stock_balance/stock_balance.py:456
 #: stock/report/stock_ledger/stock_ledger.py:236
 msgid "In Qty"
 msgstr "مقدار ورودی"
@@ -23366,7 +23393,7 @@ msgstr "در انتقال ترانزیت"
 msgid "In Transit Warehouse"
 msgstr "در انبار ترانزیت"
 
-#: stock/report/stock_balance/stock_balance.py:459
+#: stock/report/stock_balance/stock_balance.py:462
 msgid "In Value"
 msgstr "ارزش ورودی"
 
@@ -23802,7 +23829,7 @@ msgstr "فاکتور نادرست"
 msgid "Incorrect Movement Purpose"
 msgstr "هدف جابجایی نادرست"
 
-#: accounts/doctype/payment_entry/payment_entry.py:304
+#: accounts/doctype/payment_entry/payment_entry.py:313
 msgid "Incorrect Payment Type"
 msgstr "نوع پرداخت نادرست"
 
@@ -24080,8 +24107,8 @@ msgstr "دستورالعمل ها"
 msgid "Insufficient Capacity"
 msgstr "ظرفیت ناکافی"
 
-#: controllers/accounts_controller.py:3252
-#: controllers/accounts_controller.py:3276
+#: controllers/accounts_controller.py:3243
+#: controllers/accounts_controller.py:3267
 msgid "Insufficient Permissions"
 msgstr "مجوزهای ناکافی"
 
@@ -24208,7 +24235,7 @@ msgstr "تنظیمات انتقال بین انبار"
 msgid "Interest"
 msgstr "علاقه"
 
-#: accounts/doctype/payment_entry/payment_entry.py:2437
+#: accounts/doctype/payment_entry/payment_entry.py:2847
 msgid "Interest and/or dunning fee"
 msgstr "بهره و/یا هزینه اجناس"
 
@@ -24298,16 +24325,25 @@ msgstr "معرفی"
 msgid "Invalid"
 msgstr "بی اعتبار"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:383
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:391
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:367
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:375
 #: accounts/doctype/sales_invoice/sales_invoice.py:874
 #: accounts/doctype/sales_invoice/sales_invoice.py:884
 #: assets/doctype/asset_category/asset_category.py:70
 #: assets/doctype/asset_category/asset_category.py:98
-#: controllers/accounts_controller.py:2658
-#: controllers/accounts_controller.py:2664
+#: controllers/accounts_controller.py:2649
+#: controllers/accounts_controller.py:2655
 msgid "Invalid Account"
 msgstr "حساب نامعتبر"
+
+#: accounts/doctype/payment_entry/payment_entry.py:352
+#: accounts/doctype/payment_request/payment_request.py:784
+msgid "Invalid Allocated Amount"
+msgstr ""
+
+#: accounts/doctype/payment_request/payment_request.py:111
+msgid "Invalid Amount"
+msgstr ""
 
 #: controllers/item_variant.py:128
 msgid "Invalid Attribute"
@@ -24334,7 +24370,7 @@ msgid "Invalid Company for Inter Company Transaction."
 msgstr "شرکت نامعتبر برای معاملات بین شرکتی."
 
 #: assets/doctype/asset/asset.py:249 assets/doctype/asset/asset.py:256
-#: controllers/accounts_controller.py:2679
+#: controllers/accounts_controller.py:2670
 msgid "Invalid Cost Center"
 msgstr "مرکز هزینه نامعتبر است"
 
@@ -24381,7 +24417,7 @@ msgid "Invalid Ledger Entries"
 msgstr ""
 
 #: accounts/doctype/pos_closing_entry/pos_closing_entry.py:59
-#: accounts/general_ledger.py:736
+#: accounts/general_ledger.py:739
 msgid "Invalid Opening Entry"
 msgstr "ثبت افتتاحیه نامعتبر"
 
@@ -24389,7 +24425,7 @@ msgstr "ثبت افتتاحیه نامعتبر"
 msgid "Invalid POS Invoices"
 msgstr "فاکتورهای POS نامعتبر"
 
-#: accounts/doctype/account/account.py:336
+#: accounts/doctype/account/account.py:350
 msgid "Invalid Parent Account"
 msgstr "حساب والد نامعتبر"
 
@@ -24413,11 +24449,11 @@ msgstr "اولویت نامعتبر است"
 msgid "Invalid Process Loss Configuration"
 msgstr "پیکربندی از دست دادن فرآیند نامعتبر است"
 
-#: accounts/doctype/payment_entry/payment_entry.py:635
+#: accounts/doctype/payment_entry/payment_entry.py:670
 msgid "Invalid Purchase Invoice"
 msgstr "فاکتور خرید نامعتبر"
 
-#: controllers/accounts_controller.py:3289
+#: controllers/accounts_controller.py:3280
 msgid "Invalid Qty"
 msgstr "تعداد نامعتبر است"
 
@@ -24475,7 +24511,7 @@ msgstr "کلید نتیجه نامعتبر است. واکنش:"
 #: accounts/doctype/gl_entry/gl_entry.py:239
 #: accounts/doctype/payment_ledger_entry/payment_ledger_entry.py:110
 #: accounts/doctype/payment_ledger_entry/payment_ledger_entry.py:120
-#: accounts/general_ledger.py:779 accounts/general_ledger.py:789
+#: accounts/general_ledger.py:782 accounts/general_ledger.py:792
 msgid "Invalid value {0} for {1} against account {2}"
 msgstr "مقدار {0} برای {1} در برابر حساب {2} نامعتبر است"
 
@@ -25174,8 +25210,8 @@ msgstr "آیتم موجودی است"
 #: manufacturing/doctype/bom_creator_item/bom_creator_item.json
 #: manufacturing/doctype/bom_operation/bom_operation.json
 #: manufacturing/doctype/work_order_operation/work_order_operation.json
-#: public/js/bom_configurator/bom_configurator.bundle.js:331
-#: public/js/bom_configurator/bom_configurator.bundle.js:548
+#: public/js/bom_configurator/bom_configurator.bundle.js:341
+#: public/js/bom_configurator/bom_configurator.bundle.js:558
 #: stock/doctype/purchase_receipt/purchase_receipt.json
 msgid "Is Subcontracted"
 msgstr "قرارداد فرعی است"
@@ -25383,7 +25419,7 @@ msgstr ""
 #: buying/workspace/buying/buying.json controllers/taxes_and_totals.py:1044
 #: manufacturing/doctype/blanket_order/blanket_order.json
 #: manufacturing/doctype/bom/bom.js:911 manufacturing/doctype/bom/bom.json
-#: manufacturing/doctype/plant_floor/plant_floor.js:81
+#: manufacturing/doctype/plant_floor/plant_floor.js:102
 #: manufacturing/doctype/workstation/workstation_job_card.html:25
 #: manufacturing/report/bom_stock_calculated/bom_stock_calculated.py:49
 #: manufacturing/report/bom_stock_report/bom_stock_report.html:9
@@ -25393,8 +25429,8 @@ msgstr ""
 #: manufacturing/report/process_loss_report/process_loss_report.js:15
 #: manufacturing/report/process_loss_report/process_loss_report.py:74
 #: manufacturing/workspace/manufacturing/manufacturing.json
-#: public/js/bom_configurator/bom_configurator.bundle.js:209
-#: public/js/bom_configurator/bom_configurator.bundle.js:424
+#: public/js/bom_configurator/bom_configurator.bundle.js:212
+#: public/js/bom_configurator/bom_configurator.bundle.js:434
 #: public/js/purchase_trends_filters.js:48
 #: public/js/purchase_trends_filters.js:63 public/js/sales_trends_filters.js:23
 #: public/js/sales_trends_filters.js:39 public/js/stock_analytics.js:92
@@ -25433,7 +25469,7 @@ msgstr ""
 #: stock/report/stock_analytics/stock_analytics.js:15
 #: stock/report/stock_analytics/stock_analytics.py:29
 #: stock/report/stock_balance/stock_balance.js:39
-#: stock/report/stock_balance/stock_balance.py:381
+#: stock/report/stock_balance/stock_balance.py:384
 #: stock/report/stock_ledger/stock_ledger.js:42
 #: stock/report/stock_ledger/stock_ledger.py:206
 #: stock/report/stock_ledger_variance/stock_ledger_variance.js:27
@@ -25720,7 +25756,7 @@ msgstr "کد آیتم (محصول نهایی)"
 msgid "Item Code cannot be changed for Serial No."
 msgstr "کد آیتم را نمی توان برای شماره سریال تغییر داد."
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:458
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:442
 msgid "Item Code required at Row No {0}"
 msgstr "کد آیتم در ردیف شماره {0} مورد نیاز است"
 
@@ -25844,7 +25880,7 @@ msgstr "جزئیات آیتم"
 #: manufacturing/doctype/bom_creator/bom_creator.json
 #: manufacturing/doctype/bom_creator_item/bom_creator_item.json
 #: manufacturing/doctype/job_card_item/job_card_item.json
-#: manufacturing/doctype/plant_floor/plant_floor.js:100
+#: manufacturing/doctype/plant_floor/plant_floor.js:121
 #: public/js/purchase_trends_filters.js:49 public/js/sales_trends_filters.js:24
 #: selling/doctype/party_specific_item/party_specific_item.json
 #: selling/doctype/quotation_item/quotation_item.json
@@ -25886,7 +25922,7 @@ msgstr "جزئیات آیتم"
 #: stock/report/stock_analytics/stock_analytics.js:8
 #: stock/report/stock_analytics/stock_analytics.py:38
 #: stock/report/stock_balance/stock_balance.js:32
-#: stock/report/stock_balance/stock_balance.py:389
+#: stock/report/stock_balance/stock_balance.py:392
 #: stock/report/stock_ledger/stock_ledger.js:53
 #: stock/report/stock_ledger/stock_ledger.py:264
 #: stock/report/stock_projected_qty/stock_projected_qty.js:39
@@ -26108,7 +26144,7 @@ msgstr "تولید کننده آیتم"
 #: stock/report/serial_and_batch_summary/serial_and_batch_summary.py:133
 #: stock/report/stock_ageing/stock_ageing.py:119
 #: stock/report/stock_analytics/stock_analytics.py:31
-#: stock/report/stock_balance/stock_balance.py:387
+#: stock/report/stock_balance/stock_balance.py:390
 #: stock/report/stock_ledger/stock_ledger.py:212
 #: stock/report/stock_projected_qty/stock_projected_qty.py:105
 #: stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py:32
@@ -26425,7 +26461,7 @@ msgstr "نام آیتم"
 msgid "Item operation"
 msgstr "عملیات آیتم"
 
-#: controllers/accounts_controller.py:3312
+#: controllers/accounts_controller.py:3303
 msgid "Item qty can not be updated as raw materials are already processed."
 msgstr "تعداد مورد را نمی توان به روز کرد زیرا مواد خام قبلاً پردازش شده است."
 
@@ -26686,7 +26722,7 @@ msgstr ""
 msgid "Items and Pricing"
 msgstr "آیتم‌ها و قیمت"
 
-#: controllers/accounts_controller.py:3536
+#: controllers/accounts_controller.py:3527
 msgid "Items cannot be updated as Subcontracting Order is created against the Purchase Order {0}."
 msgstr "موارد را نمی توان به روز کرد زیرا سفارش قرارداد فرعی در برابر سفارش خرید {0} ایجاد شده است."
 
@@ -26902,7 +26938,7 @@ msgstr "کارت شغلی {0} ایجاد شد"
 msgid "Job: {0} has been triggered for processing failed transactions"
 msgstr "شغل: {0} برای پردازش تراکنش های ناموفق فعال شده است"
 
-#: projects/doctype/project/project.py:337
+#: projects/doctype/project/project.py:344
 msgid "Join"
 msgstr "پیوستن"
 
@@ -26925,7 +26961,7 @@ msgstr "ژول/متر"
 msgid "Journal Entries"
 msgstr "ورودی های دفتر روزنامه"
 
-#: accounts/utils.py:963
+#: accounts/utils.py:965
 msgid "Journal Entries {0} are un-linked"
 msgstr "ورودی های دفتر روزنامه {0} لغو پیوند هستند"
 
@@ -26984,7 +27020,7 @@ msgstr "حساب الگوی ثبت دفتر روزنامه"
 msgid "Journal Entry Type"
 msgstr "نوع ثبت دفتر روزنامه"
 
-#: accounts/doctype/journal_entry/journal_entry.py:520
+#: accounts/doctype/journal_entry/journal_entry.py:525
 msgid "Journal Entry for Asset scrapping cannot be cancelled. Please restore the Asset."
 msgstr "ثبت دفتر روزنامه برای حذف دارایی را نمی توان لغو کرد. لطفا دارایی را بازیابی کنید."
 
@@ -26993,11 +27029,11 @@ msgstr "ثبت دفتر روزنامه برای حذف دارایی را نمی 
 msgid "Journal Entry for Scrap"
 msgstr "ثبت دفتر روزنامه برای قراضه"
 
-#: accounts/doctype/journal_entry/journal_entry.py:257
+#: accounts/doctype/journal_entry/journal_entry.py:262
 msgid "Journal Entry type should be set as Depreciation Entry for asset depreciation"
 msgstr "نوع ثبت دفتر روزنامه باید به عنوان ورودی استهلاک برای استهلاک دارایی تنظیم شود"
 
-#: accounts/doctype/journal_entry/journal_entry.py:656
+#: accounts/doctype/journal_entry/journal_entry.py:661
 msgid "Journal Entry {0} does not have account {1} or already matched against other voucher"
 msgstr "ثبت دفتر روزنامه {0} دارای حساب {1} نیست یا قبلاً با سایر کوپن مطابقت دارد"
 
@@ -27294,7 +27330,7 @@ msgstr "آخرین تاریخ بررسی کربن نمی تواند تاریخ �
 msgid "Latest"
 msgstr "آخرین"
 
-#: stock/report/stock_balance/stock_balance.py:499
+#: stock/report/stock_balance/stock_balance.py:502
 msgid "Latest Age"
 msgstr "آخرین سن"
 
@@ -27489,7 +27525,7 @@ msgid "Leave blank to use the standard Delivery Note format"
 msgstr "برای استفاده از قالب استاندارد یادداشت تحویل، خالی بگذارید"
 
 #: accounts/doctype/journal_entry/journal_entry.js:30
-#: accounts/doctype/payment_entry/payment_entry.js:368
+#: accounts/doctype/payment_entry/payment_entry.js:388
 #: accounts/doctype/period_closing_voucher/period_closing_voucher.js:25
 msgid "Ledger"
 msgstr "دفتر کل"
@@ -27565,7 +27601,7 @@ msgstr "طول"
 msgid "Length (cm)"
 msgstr "طول (سانتی متر)"
 
-#: accounts/doctype/payment_entry/payment_entry.js:849
+#: accounts/doctype/payment_entry/payment_entry.js:869
 msgid "Less Than Amount"
 msgstr "کمتر از مقدار"
 
@@ -27638,7 +27674,7 @@ msgstr "متن پایان نامه یا ایمیل"
 #: manufacturing/doctype/bom_update_batch/bom_update_batch.json
 #: setup/doctype/employee_education/employee_education.json
 msgid "Level"
-msgstr "مرحله"
+msgstr "سطح"
 
 #. Label of the bom_level (Int) field in DocType 'Production Plan Sub Assembly
 #. Item'
@@ -27737,7 +27773,7 @@ msgstr "پیوند یک حساب بانکی جدید"
 msgid "Link existing Quality Procedure."
 msgstr "پیوند رویه کیفیت موجود"
 
-#: buying/doctype/purchase_order/purchase_order.js:571
+#: buying/doctype/purchase_order/purchase_order.js:605
 msgid "Link to Material Request"
 msgstr "پیوند به درخواست مواد"
 
@@ -28031,7 +28067,7 @@ msgstr ""
 #: accounts/doctype/sales_invoice/sales_invoice.json
 #: selling/doctype/customer/customer.json
 #: selling/doctype/sales_order/sales_order.json
-#: selling/page/point_of_sale/pos_item_cart.js:924
+#: selling/page/point_of_sale/pos_item_cart.js:914
 msgid "Loyalty Points"
 msgstr "امتیاز وفاداری"
 
@@ -28064,7 +28100,7 @@ msgstr "امتیازات وفاداری: {0}"
 #: accounts/doctype/sales_invoice/sales_invoice.js:1096
 #: accounts/doctype/sales_invoice/sales_invoice.json
 #: selling/doctype/customer/customer.json
-#: selling/page/point_of_sale/pos_item_cart.js:917
+#: selling/page/point_of_sale/pos_item_cart.js:907
 #: selling/workspace/selling/selling.json
 msgid "Loyalty Program"
 msgstr "برنامه وفاداری"
@@ -28478,7 +28514,7 @@ msgstr "مدیر عامل"
 
 #. Label of the reqd (Check) field in DocType 'POS Field'
 #. Label of the reqd (Check) field in DocType 'Inventory Dimension'
-#: accounts/doctype/payment_entry/payment_entry.js:223
+#: accounts/doctype/payment_entry/payment_entry.js:243
 #: accounts/doctype/pos_field/pos_field.json
 #: accounts/doctype/promotional_scheme/promotional_scheme.py:145
 #: buying/doctype/supplier_quotation/supplier_quotation.js:69
@@ -28525,11 +28561,11 @@ msgstr "اجباری برای حساب سود و زیان"
 msgid "Mandatory Missing"
 msgstr "گمشده اجباری"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:641
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:625
 msgid "Mandatory Purchase Order"
 msgstr "دستور خرید اجباری"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:662
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:646
 msgid "Mandatory Purchase Receipt"
 msgstr "رسید خرید اجباری"
 
@@ -29012,7 +29048,7 @@ msgstr "رسید مواد"
 #. Label of the material_request (Link) field in DocType 'Subcontracting Order
 #. Service Item'
 #: accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
-#: buying/doctype/purchase_order/purchase_order.js:511
+#: buying/doctype/purchase_order/purchase_order.js:545
 #: buying/doctype/purchase_order_item/purchase_order_item.json
 #: buying/doctype/request_for_quotation/request_for_quotation.js:316
 #: buying/doctype/request_for_quotation_item/request_for_quotation_item.json
@@ -29123,7 +29159,7 @@ msgstr "برنامه ریزی درخواست مواد"
 msgid "Material Request Type"
 msgstr ""
 
-#: selling/doctype/sales_order/sales_order.py:1582
+#: selling/doctype/sales_order/sales_order.py:1583
 msgid "Material Request not created, as quantity for Raw Materials already available."
 msgstr "درخواست مواد ایجاد نشد، زیرا مقدار مواد خام از قبل موجود است."
 
@@ -29228,7 +29264,7 @@ msgstr "مواد برای تولید منتقل شده است"
 msgid "Material Transferred for Subcontract"
 msgstr "انتقال مواد برای قرارداد فرعی"
 
-#: buying/doctype/purchase_order/purchase_order.js:363
+#: buying/doctype/purchase_order/purchase_order.js:397
 #: subcontracting/doctype/subcontracting_order/subcontracting_order.js:236
 msgid "Material to Supplier"
 msgstr "مواد به تامین کننده"
@@ -29478,7 +29514,7 @@ msgstr "ادغام با موجود"
 msgid "Merged"
 msgstr "ادغام شد"
 
-#: accounts/doctype/account/account.py:561
+#: accounts/doctype/account/account.py:562
 msgid "Merging is only possible if following properties are same in both records. Is Group, Root Type, Company and Account Currency"
 msgstr "ادغام تنها در صورتی امکان پذیر است که ویژگی های زیر در هر دو رکورد یکسان باشند. گروه، نوع ریشه، شرکت و ارز حساب است"
 
@@ -29820,7 +29856,7 @@ msgstr "جا افتاده"
 
 #: accounts/doctype/pos_opening_entry/pos_opening_entry.py:69
 #: accounts/doctype/pos_profile/pos_profile.py:168
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:601
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:585
 #: accounts/doctype/sales_invoice/sales_invoice.py:2042
 #: accounts/doctype/sales_invoice/sales_invoice.py:2600
 #: assets/doctype/asset_category/asset_category.py:117
@@ -30257,7 +30293,7 @@ msgstr "حرکت"
 msgid "Move Item"
 msgstr "انتقال آیتم"
 
-#: manufacturing/doctype/plant_floor/plant_floor.js:211
+#: manufacturing/doctype/plant_floor/plant_floor.js:232
 msgid "Move Stock"
 msgstr "انتقال موجودی"
 
@@ -30570,8 +30606,8 @@ msgstr "مقدار خالص"
 msgid "Net Amount (Company Currency)"
 msgstr "مقدار خالص (ارز شرکت)"
 
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:432
-#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:438
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:468
+#: accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:474
 msgid "Net Asset value as on"
 msgstr "ارزش خالص دارایی به عنوان"
 
@@ -30724,8 +30760,8 @@ msgstr "نرخ خالص (ارز شرکت)"
 #: selling/doctype/quotation/quotation.json
 #: selling/doctype/sales_order/sales_order.json
 #: selling/page/point_of_sale/pos_item_cart.js:92
-#: selling/page/point_of_sale/pos_item_cart.js:505
-#: selling/page/point_of_sale/pos_item_cart.js:509
+#: selling/page/point_of_sale/pos_item_cart.js:495
+#: selling/page/point_of_sale/pos_item_cart.js:499
 #: selling/page/point_of_sale/pos_past_order_summary.js:124
 #: stock/doctype/delivery_note/delivery_note.json
 #: stock/doctype/purchase_receipt/purchase_receipt.json
@@ -31022,8 +31058,8 @@ msgstr "ایمیل بعدی در تاریخ ارسال خواهد شد:"
 #: accounts/doctype/payment_entry/payment_entry.json
 #: accounts/doctype/pos_invoice/pos_invoice.json
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:638
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:659
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:622
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:643
 #: accounts/doctype/sales_invoice/sales_invoice.json
 #: buying/doctype/buying_settings/buying_settings.json
 #: projects/doctype/project/project.json
@@ -31102,9 +31138,9 @@ msgstr "هیچ صورتحساب معوقی برای این طرف یافت نش�
 msgid "No POS Profile found. Please create a New POS Profile first"
 msgstr "هیچ نمایه POS یافت نشد. لطفا ابتدا یک نمایه POS جدید ایجاد کنید"
 
-#: accounts/doctype/journal_entry/journal_entry.py:1470
-#: accounts/doctype/journal_entry/journal_entry.py:1530
-#: accounts/doctype/journal_entry/journal_entry.py:1544
+#: accounts/doctype/journal_entry/journal_entry.py:1475
+#: accounts/doctype/journal_entry/journal_entry.py:1535
+#: accounts/doctype/journal_entry/journal_entry.py:1549
 #: stock/doctype/item/item.py:1341
 msgid "No Permission"
 msgstr "بدون مجوز و اجازه"
@@ -31200,7 +31236,7 @@ msgstr "هیچ کارمندی برای فراخوانی برنامه ریزی ن
 msgid "No failed logs"
 msgstr "هیچ لاگ ناموفقی نیست"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1331
+#: accounts/doctype/payment_entry/payment_entry.js:1273
 msgid "No gain or loss in the exchange rate"
 msgstr "بدون سود و زیان در نرخ ارز"
 
@@ -31301,7 +31337,7 @@ msgstr "فاکتور معوقی پیدا نشد"
 msgid "No outstanding invoices require exchange rate revaluation"
 msgstr "هیچ فاکتور معوقی نیاز به تجدید ارزیابی نرخ ارز ندارد"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1876
+#: accounts/doctype/payment_entry/payment_entry.py:2285
 msgid "No outstanding {0} found for the {1} {2} which qualify the filters you have specified."
 msgstr "هیچ {0} برجسته ای برای {1} {2} که واجد شرایط فیلترهایی است که شما مشخص کرده اید، یافت نشد."
 
@@ -31439,7 +31475,7 @@ msgstr "تحویل داده نشده"
 msgid "Not Initiated"
 msgstr ""
 
-#: buying/doctype/purchase_order/purchase_order.py:756
+#: buying/doctype/purchase_order/purchase_order.py:763
 #: templates/pages/material_request_info.py:21 templates/pages/order.py:34
 #: templates/pages/rfq.py:46
 msgid "Not Permitted"
@@ -31504,12 +31540,12 @@ msgstr "موجود نیست"
 msgid "Not in stock"
 msgstr "موجود نیست"
 
-#: buying/doctype/purchase_order/purchase_order.py:677
+#: buying/doctype/purchase_order/purchase_order.py:684
 #: manufacturing/doctype/work_order/work_order.py:1320
 #: manufacturing/doctype/work_order/work_order.py:1460
 #: manufacturing/doctype/work_order/work_order.py:1527
 #: selling/doctype/sales_order/sales_order.py:791
-#: selling/doctype/sales_order/sales_order.py:1568
+#: selling/doctype/sales_order/sales_order.py:1569
 msgid "Not permitted"
 msgstr "غیر مجاز"
 
@@ -31562,7 +31598,7 @@ msgstr "توجه: این مرکز هزینه یک گروه است. نمی توا
 msgid "Note: To merge the items, create a separate Stock Reconciliation for the old item {0}"
 msgstr "توجه: برای ادغام آیتم‌ها، یک تطبیق موجودی جداگانه برای آیتم قدیمی {0} ایجاد کنید"
 
-#: accounts/doctype/journal_entry/journal_entry.py:961
+#: accounts/doctype/journal_entry/journal_entry.py:966
 msgid "Note: {0}"
 msgstr "توجه: {0}"
 
@@ -31988,7 +32024,7 @@ msgstr " فقط از مقدار مازاد مالیات کسر کنید"
 msgid "Only Include Allocated Payments"
 msgstr "فقط شامل پرداخت های اختصاص داده شده است"
 
-#: accounts/doctype/account/account.py:134
+#: accounts/doctype/account/account.py:132
 msgid "Only Parent can be of type {0}"
 msgstr "فقط والد می توانند از نوع {0} باشند"
 
@@ -32252,7 +32288,7 @@ msgstr "تاریخ افتتاحیه"
 msgid "Opening Entry"
 msgstr "ثبت افتتاحیه"
 
-#: accounts/general_ledger.py:735
+#: accounts/general_ledger.py:738
 msgid "Opening Entry can not be created after Period Closing Voucher is created."
 msgstr "پس از ایجاد کوپن بسته شدن دوره، ورودی باز نمی تواند ایجاد شود."
 
@@ -32278,7 +32314,7 @@ msgstr "آیتم ابزار ایجاد فاکتور افتتاحیه"
 msgid "Opening Invoice Item"
 msgstr "باز شدن مورد فاکتور"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1541
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1525
 #: accounts/doctype/sales_invoice/sales_invoice.py:1632
 msgid "Opening Invoice has rounding adjustment of {0}.<br><br> '{1}' account is required to post these values. Please set it in Company: {2}.<br><br> Or, '{3}' can be enabled to not post any rounding adjustment."
 msgstr ""
@@ -32305,7 +32341,7 @@ msgid "Opening Purchase Invoices have been created."
 msgstr ""
 
 #: stock/report/batch_wise_balance_history/batch_wise_balance_history.py:86
-#: stock/report/stock_balance/stock_balance.py:439
+#: stock/report/stock_balance/stock_balance.py:442
 msgid "Opening Qty"
 msgstr "مقدار افتتاحیه"
 
@@ -32325,7 +32361,7 @@ msgstr "موجودی اولیه"
 msgid "Opening Time"
 msgstr "زمان بازگشایی"
 
-#: stock/report/stock_balance/stock_balance.py:446
+#: stock/report/stock_balance/stock_balance.py:449
 msgid "Opening Value"
 msgstr "ارزش افتتاحیه"
 
@@ -32408,8 +32444,8 @@ msgstr "هزینه های عملیاتی"
 #: manufacturing/report/job_card_summary/job_card_summary.js:78
 #: manufacturing/report/job_card_summary/job_card_summary.py:167
 #: manufacturing/workspace/manufacturing/manufacturing.json
-#: public/js/bom_configurator/bom_configurator.bundle.js:318
-#: public/js/bom_configurator/bom_configurator.bundle.js:535
+#: public/js/bom_configurator/bom_configurator.bundle.js:328
+#: public/js/bom_configurator/bom_configurator.bundle.js:545
 msgid "Operation"
 msgstr "عملیات"
 
@@ -32465,8 +32501,8 @@ msgstr "شماره ردیف عملیات"
 #: manufacturing/doctype/bom_operation/bom_operation.json
 #: manufacturing/doctype/bom_website_operation/bom_website_operation.json
 #: manufacturing/doctype/sub_operation/sub_operation.json
-#: public/js/bom_configurator/bom_configurator.bundle.js:325
-#: public/js/bom_configurator/bom_configurator.bundle.js:542
+#: public/js/bom_configurator/bom_configurator.bundle.js:335
+#: public/js/bom_configurator/bom_configurator.bundle.js:552
 msgid "Operation Time"
 msgstr "زمان عملیات"
 
@@ -32940,12 +32976,12 @@ msgid "Ounce/Gallon (US)"
 msgstr "اونس/گالن (US)"
 
 #: stock/report/batch_wise_balance_history/batch_wise_balance_history.py:88
-#: stock/report/stock_balance/stock_balance.py:461
+#: stock/report/stock_balance/stock_balance.py:464
 #: stock/report/stock_ledger/stock_ledger.py:243
 msgid "Out Qty"
 msgstr "مقدار خروجی"
 
-#: stock/report/stock_balance/stock_balance.py:467
+#: stock/report/stock_balance/stock_balance.py:470
 msgid "Out Value"
 msgstr "ارزش خروجی"
 
@@ -33014,6 +33050,8 @@ msgstr "برجسته"
 #. Creation Tool Item'
 #. Label of the outstanding_amount (Currency) field in DocType 'Payment
 #. Reconciliation Invoice'
+#. Label of the outstanding_amount (Currency) field in DocType 'Payment
+#. Request'
 #. Label of the outstanding_amount (Currency) field in DocType 'POS Invoice'
 #. Label of the outstanding_amount (Currency) field in DocType 'Purchase
 #. Invoice'
@@ -33021,8 +33059,9 @@ msgstr "برجسته"
 #: accounts/doctype/cashier_closing/cashier_closing.json
 #: accounts/doctype/discounted_invoice/discounted_invoice.json
 #: accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.json
-#: accounts/doctype/payment_entry/payment_entry.js:841
+#: accounts/doctype/payment_entry/payment_entry.js:861
 #: accounts/doctype/payment_reconciliation_invoice/payment_reconciliation_invoice.json
+#: accounts/doctype/payment_request/payment_request.json
 #: accounts/doctype/pos_invoice/pos_invoice.json
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:180
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
@@ -33614,7 +33653,7 @@ msgstr "مبلغ پرداختی پس از کسر مالیات"
 msgid "Paid Amount After Tax (Company Currency)"
 msgstr "مبلغ پرداختی پس از مالیات (ارز شرکت)"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1101
+#: accounts/doctype/payment_entry/payment_entry.py:1805
 msgid "Paid Amount cannot be greater than total negative outstanding amount {0}"
 msgstr "مبلغ پرداختی نمی تواند بیشتر از کل مبلغ معوق منفی باشد {0}"
 
@@ -34053,12 +34092,15 @@ msgstr "طرف"
 msgid "Party Account"
 msgstr "حساب طرف"
 
+#. Label of the party_account_currency (Link) field in DocType 'Payment
+#. Request'
 #. Label of the party_account_currency (Link) field in DocType 'POS Invoice'
 #. Label of the party_account_currency (Link) field in DocType 'Purchase
 #. Invoice'
 #. Label of the party_account_currency (Link) field in DocType 'Sales Invoice'
 #. Label of the party_account_currency (Link) field in DocType 'Purchase Order'
 #. Label of the party_account_currency (Link) field in DocType 'Sales Order'
+#: accounts/doctype/payment_request/payment_request.json
 #: accounts/doctype/pos_invoice/pos_invoice.json
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
 #: accounts/doctype/sales_invoice/sales_invoice.json
@@ -34073,7 +34115,7 @@ msgstr "ارز حساب طرف"
 msgid "Party Account No. (Bank Statement)"
 msgstr "شماره حساب طرف (صورتحساب بانکی)"
 
-#: controllers/accounts_controller.py:2106
+#: controllers/accounts_controller.py:2097
 msgid "Party Account {0} currency ({1}) and document currency ({2}) should be same"
 msgstr "واحد پول حساب طرف {0} ({1}) و واحد پول سند ({2}) باید یکسان باشند"
 
@@ -34206,7 +34248,7 @@ msgstr "نوع طرف و طرف برای حساب {0} اجباری است"
 msgid "Party Type and Party is required for Receivable / Payable account {0}"
 msgstr "نوع طرف و طرف برای حساب دریافتنی / پرداختنی {0} لازم است"
 
-#: accounts/doctype/payment_entry/payment_entry.py:443
+#: accounts/doctype/payment_entry/payment_entry.py:475
 msgid "Party Type is mandatory"
 msgstr "نوع طرف اجباری است"
 
@@ -34215,11 +34257,11 @@ msgstr "نوع طرف اجباری است"
 msgid "Party User"
 msgstr "کاربر طرف"
 
-#: accounts/doctype/payment_entry/payment_entry.js:423
+#: accounts/doctype/payment_entry/payment_entry.js:443
 msgid "Party can only be one of {0}"
 msgstr "طرف فقط می تواند یکی از {0} باشد"
 
-#: accounts/doctype/payment_entry/payment_entry.py:446
+#: accounts/doctype/payment_entry/payment_entry.py:478
 msgid "Party is mandatory"
 msgstr "طرف اجباری است"
 
@@ -34335,7 +34377,7 @@ msgstr "تنظیمات پرداخت کننده"
 #: accounts/doctype/sales_invoice/sales_invoice.js:84
 #: accounts/doctype/sales_invoice/sales_invoice_dashboard.py:25
 #: accounts/doctype/sales_invoice/sales_invoice_list.js:39
-#: buying/doctype/purchase_order/purchase_order.js:392
+#: buying/doctype/purchase_order/purchase_order.js:426
 #: buying/doctype/purchase_order/purchase_order_dashboard.py:20
 #: selling/doctype/sales_order/sales_order.js:784
 #: selling/doctype/sales_order/sales_order_dashboard.py:28
@@ -34411,7 +34453,7 @@ msgstr "سررسید پرداخت"
 msgid "Payment Entries"
 msgstr "ورودی های پرداخت"
 
-#: accounts/utils.py:1030
+#: accounts/utils.py:1032
 msgid "Payment Entries {0} are un-linked"
 msgstr "ورودی های پرداخت {0} لغو پیوند هستند"
 
@@ -34455,7 +34497,7 @@ msgstr "کسر ثبت پرداخت"
 msgid "Payment Entry Reference"
 msgstr "مرجع ثبت پرداخت"
 
-#: accounts/doctype/payment_request/payment_request.py:406
+#: accounts/doctype/payment_request/payment_request.py:433
 msgid "Payment Entry already exists"
 msgstr "ثبت پرداخت از قبل وجود دارد"
 
@@ -34463,9 +34505,9 @@ msgstr "ثبت پرداخت از قبل وجود دارد"
 msgid "Payment Entry has been modified after you pulled it. Please pull it again."
 msgstr "ثبت پرداخت پس از اینکه شما آن را کشیدید اصلاح شده است. لطفا دوباره آن را بکشید."
 
-#: accounts/doctype/payment_request/payment_request.py:112
-#: accounts/doctype/payment_request/payment_request.py:453
-#: accounts/doctype/payment_request/payment_request.py:577
+#: accounts/doctype/payment_request/payment_request.py:122
+#: accounts/doctype/payment_request/payment_request.py:544
+#: accounts/doctype/payment_request/payment_request.py:681
 msgid "Payment Entry is already created"
 msgstr "ثبت پرداخت قبلا ایجاد شده است"
 
@@ -34505,7 +34547,7 @@ msgstr "درگاه پرداخت"
 msgid "Payment Gateway Account"
 msgstr "حساب درگاه پرداخت"
 
-#: accounts/utils.py:1273
+#: accounts/utils.py:1275
 msgid "Payment Gateway Account not created, please create one manually."
 msgstr "حساب درگاه پرداخت ایجاد نشد، لطفاً یکی را به صورت دستی ایجاد کنید."
 
@@ -34659,6 +34701,8 @@ msgstr "مراجع پرداخت"
 
 #. Label of the payment_request_settings (Tab Break) field in DocType 'Accounts
 #. Settings'
+#. Label of the payment_request (Link) field in DocType 'Payment Entry
+#. Reference'
 #. Option for the 'Payment Order Type' (Select) field in DocType 'Payment
 #. Order'
 #. Label of the payment_request (Link) field in DocType 'Payment Order
@@ -34666,6 +34710,8 @@ msgstr "مراجع پرداخت"
 #. Name of a DocType
 #. Label of a Link in the Receivables Workspace
 #: accounts/doctype/accounts_settings/accounts_settings.json
+#: accounts/doctype/payment_entry/payment_entry.js:1668
+#: accounts/doctype/payment_entry_reference/payment_entry_reference.json
 #: accounts/doctype/payment_order/payment_order.js:19
 #: accounts/doctype/payment_order/payment_order.json
 #: accounts/doctype/payment_order_reference/payment_order_reference.json
@@ -34673,10 +34719,16 @@ msgstr "مراجع پرداخت"
 #: accounts/doctype/purchase_invoice/purchase_invoice.js:124
 #: accounts/doctype/sales_invoice/sales_invoice.js:122
 #: accounts/workspace/receivables/receivables.json
-#: buying/doctype/purchase_order/purchase_order.js:400
+#: buying/doctype/purchase_order/purchase_order.js:434
 #: selling/doctype/sales_order/sales_order.js:777
 msgid "Payment Request"
 msgstr "درخواست پرداخت"
+
+#. Label of the payment_request_outstanding (Float) field in DocType 'Payment
+#. Entry Reference'
+#: accounts/doctype/payment_entry_reference/payment_entry_reference.json
+msgid "Payment Request Outstanding"
+msgstr ""
 
 #. Label of the payment_request_type (Select) field in DocType 'Payment
 #. Request'
@@ -34690,15 +34742,19 @@ msgstr "نوع درخواست پرداخت"
 msgid "Payment Request created from Sales Order or Purchase Order will be in Draft status. When disabled document will be in unsaved state."
 msgstr ""
 
-#: accounts/doctype/payment_request/payment_request.py:500
+#: accounts/doctype/payment_request/payment_request.py:603
 msgid "Payment Request for {0}"
 msgstr "درخواست پرداخت برای {0}"
 
-#: accounts/doctype/pos_invoice/pos_invoice.js:268
+#: accounts/doctype/payment_request/payment_request.py:569
+msgid "Payment Request is already created"
+msgstr ""
+
+#: accounts/doctype/pos_invoice/pos_invoice.js:289
 msgid "Payment Request took too long to respond. Please try requesting for payment again."
 msgstr "پاسخ درخواست پرداخت خیلی طول کشید. لطفاً دوباره درخواست پرداخت کنید."
 
-#: accounts/doctype/payment_request/payment_request.py:446
+#: accounts/doctype/payment_request/payment_request.py:537
 msgid "Payment Requests cannot be created against: {0}"
 msgstr "درخواست های پرداخت را نمی توان در مقابل: {0} ایجاد کرد"
 
@@ -34744,6 +34800,12 @@ msgstr "شرایط پرداخت"
 #: accounts/doctype/payment_term/payment_term.json
 msgid "Payment Term Name"
 msgstr "نام مدت پرداخت"
+
+#. Label of the payment_term_outstanding (Float) field in DocType 'Payment
+#. Entry Reference'
+#: accounts/doctype/payment_entry_reference/payment_entry_reference.json
+msgid "Payment Term Outstanding"
+msgstr ""
 
 #. Label of the terms (Table) field in DocType 'Payment Terms Template'
 #. Label of the payment_schedule_section (Section Break) field in DocType 'POS
@@ -34824,7 +34886,7 @@ msgstr "شرایط پرداخت:"
 msgid "Payment Type"
 msgstr "نوع پرداخت"
 
-#: accounts/doctype/payment_entry/payment_entry.py:531
+#: accounts/doctype/payment_entry/payment_entry.py:566
 msgid "Payment Type must be one of Receive, Pay and Internal Transfer"
 msgstr "نوع پرداخت باید یکی از دریافت، پرداخت و انتقال داخلی باشد"
 
@@ -34833,11 +34895,11 @@ msgstr "نوع پرداخت باید یکی از دریافت، پرداخت و 
 msgid "Payment URL"
 msgstr ""
 
-#: accounts/utils.py:1022
+#: accounts/utils.py:1024
 msgid "Payment Unlink Error"
 msgstr "خطای لغو پیوند پرداخت"
 
-#: accounts/doctype/journal_entry/journal_entry.py:829
+#: accounts/doctype/journal_entry/journal_entry.py:834
 msgid "Payment against {0} {1} cannot be greater than Outstanding Amount {2}"
 msgstr "پرداخت در مقابل {0} {1} نمی تواند بیشتر از مبلغ معوقه {2} باشد"
 
@@ -34866,7 +34928,7 @@ msgstr "پرداخت مربوط به {0} تکمیل نشده است"
 msgid "Payment request failed"
 msgstr "درخواست پرداخت انجام نشد"
 
-#: accounts/doctype/payment_entry/payment_entry.py:751
+#: accounts/doctype/payment_entry/payment_entry.py:786
 msgid "Payment term {0} not used in {1}"
 msgstr "مدت پرداخت {0} در {1} استفاده نشده است"
 
@@ -35127,7 +35189,7 @@ msgstr "دوره زمانی"
 msgid "Period Based On"
 msgstr "دوره بر اساس"
 
-#: accounts/general_ledger.py:747
+#: accounts/general_ledger.py:750
 msgid "Period Closed"
 msgstr "دوره بسته است"
 
@@ -35296,7 +35358,7 @@ msgstr "شماره تلفن"
 
 #. Label of the customer_phone_number (Data) field in DocType 'Appointment'
 #: crm/doctype/appointment/appointment.json
-#: selling/page/point_of_sale/pos_item_cart.js:911
+#: selling/page/point_of_sale/pos_item_cart.js:901
 msgid "Phone Number"
 msgstr "شماره تلفن"
 
@@ -35642,7 +35704,7 @@ msgstr "لطفا اولویت را تعیین کنید"
 msgid "Please Set Supplier Group in Buying Settings."
 msgstr "لطفاً گروه تامین کننده را در تنظیمات خرید تنظیم کنید."
 
-#: accounts/doctype/payment_entry/payment_entry.js:1339
+#: accounts/doctype/payment_entry/payment_entry.js:1281
 msgid "Please Specify Account"
 msgstr "لطفا حساب را مشخص کنید"
 
@@ -35678,7 +35740,7 @@ msgstr "لطفا ستون حساب بانکی را اضافه کنید"
 msgid "Please add the account to root level Company - {0}"
 msgstr "لطفاً حساب را به شرکت سطح ریشه اضافه کنید - {0}"
 
-#: accounts/doctype/account/account.py:231
+#: accounts/doctype/account/account.py:229
 msgid "Please add the account to root level Company - {}"
 msgstr "لطفاً حساب را به شرکت سطح ریشه اضافه کنید - {}"
 
@@ -35698,7 +35760,7 @@ msgstr "لطفا فایل CSV را پیوست کنید"
 msgid "Please cancel and amend the Payment Entry"
 msgstr "لطفاً ثبت پرداخت را لغو و اصلاح کنید"
 
-#: accounts/utils.py:1021
+#: accounts/utils.py:1023
 msgid "Please cancel payment entry manually first"
 msgstr "لطفاً ابتدا ثبت پرداخت را به صورت دستی لغو کنید"
 
@@ -35707,7 +35769,7 @@ msgstr "لطفاً ابتدا ثبت پرداخت را به صورت دستی ل
 msgid "Please cancel related transaction."
 msgstr "لطفا تراکنش مربوطه را لغو کنید."
 
-#: accounts/doctype/journal_entry/journal_entry.py:903
+#: accounts/doctype/journal_entry/journal_entry.py:908
 msgid "Please check Multi Currency option to allow accounts with other currency"
 msgstr "لطفاً گزینه Multi Currency را علامت بزنید تا حساب با ارزهای دیگر مجاز باشد"
 
@@ -35755,7 +35817,7 @@ msgstr "لطفاً با هر یک از کاربران زیر برای {} این 
 msgid "Please contact your administrator to extend the credit limits for {0}."
 msgstr "لطفاً برای تمدید محدودیت اعتبار برای {0} با سرپرست خود تماس بگیرید."
 
-#: accounts/doctype/account/account.py:333
+#: accounts/doctype/account/account.py:347
 msgid "Please convert the parent account in corresponding child company to a group account."
 msgstr "لطفاً حساب مادر در شرکت فرزند مربوطه را به یک حساب گروهی تبدیل کنید."
 
@@ -35821,11 +35883,11 @@ msgstr "لطفاً {0} را در {1} فعال کنید."
 msgid "Please enable {} in {} to allow same item in multiple rows"
 msgstr "لطفاً {} را در {} فعال کنید تا یک مورد در چندین ردیف مجاز باشد"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:380
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:364
 msgid "Please ensure that the {0} account is a Balance Sheet account. You can change the parent account to a Balance Sheet account or select a different account."
 msgstr ""
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:388
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:372
 msgid "Please ensure that the {0} account {1} is a Payable account. You can change the account type to Payable or select a different account."
 msgstr ""
 
@@ -35903,7 +35965,7 @@ msgstr "لطفا ابتدا رسید خرید را وارد کنید"
 msgid "Please enter Receipt Document"
 msgstr "لطفاً سند رسید را وارد کنید"
 
-#: accounts/doctype/journal_entry/journal_entry.py:967
+#: accounts/doctype/journal_entry/journal_entry.py:972
 msgid "Please enter Reference date"
 msgstr "لطفا تاریخ مرجع را وارد کنید"
 
@@ -35931,7 +35993,7 @@ msgstr "لطفاً اقلام موجودی مصرف شده در طول تعمی�
 msgid "Please enter Warehouse and Date"
 msgstr "لطفا انبار و تاریخ را وارد کنید"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:666
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:650
 #: accounts/doctype/sales_invoice/sales_invoice.py:1039
 msgid "Please enter Write Off Account"
 msgstr "لطفاً Write Off Account را وارد کنید"
@@ -35944,7 +36006,7 @@ msgstr "لطفا ابتدا شرکت را وارد کنید"
 msgid "Please enter company name first"
 msgstr "لطفا ابتدا نام شرکت را وارد کنید"
 
-#: controllers/accounts_controller.py:2518
+#: controllers/accounts_controller.py:2509
 msgid "Please enter default currency in Company Master"
 msgstr "لطفا ارز پیش فرض را در Company Master وارد کنید"
 
@@ -36040,7 +36102,7 @@ msgstr "لطفاً مطمئن شوید که واقعاً می خواهید هم�
 msgid "Please mention 'Weight UOM' along with Weight."
 msgstr "لطفا \"وزن UOM\" را همراه با وزن ذکر کنید."
 
-#: accounts/general_ledger.py:599 accounts/general_ledger.py:606
+#: accounts/general_ledger.py:602 accounts/general_ledger.py:609
 msgid "Please mention '{0}' in Company: {1}"
 msgstr ""
 
@@ -36082,7 +36144,7 @@ msgstr "لطفاً <b>نوع الگو</b> را برای دانلود الگو ا
 msgid "Please select Apply Discount On"
 msgstr "لطفاً Apply Discount On را انتخاب کنید"
 
-#: selling/doctype/sales_order/sales_order.py:1533
+#: selling/doctype/sales_order/sales_order.py:1534
 msgid "Please select BOM against item {0}"
 msgstr "لطفاً BOM را در مقابل مورد {0} انتخاب کنید"
 
@@ -36102,12 +36164,12 @@ msgstr ""
 msgid "Please select Category first"
 msgstr "لطفاً ابتدا دسته را انتخاب کنید"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1473
+#: accounts/doctype/payment_entry/payment_entry.js:1415
 #: public/js/controllers/accounts.js:86 public/js/controllers/accounts.js:124
 msgid "Please select Charge Type first"
 msgstr "لطفاً ابتدا نوع شارژ را انتخاب کنید"
 
-#: accounts/doctype/journal_entry/journal_entry.js:419
+#: accounts/doctype/journal_entry/journal_entry.js:421
 msgid "Please select Company"
 msgstr "لطفا شرکت را انتخاب کنید"
 
@@ -36116,8 +36178,8 @@ msgstr "لطفا شرکت را انتخاب کنید"
 msgid "Please select Company and Posting Date to getting entries"
 msgstr "لطفاً شرکت و تاریخ ارسال را برای دریافت ورودی انتخاب کنید"
 
-#: accounts/doctype/journal_entry/journal_entry.js:667
-#: manufacturing/doctype/plant_floor/plant_floor.js:12
+#: accounts/doctype/journal_entry/journal_entry.js:669
+#: manufacturing/doctype/plant_floor/plant_floor.js:28
 msgid "Please select Company first"
 msgstr "لطفا ابتدا شرکت را انتخاب کنید"
 
@@ -36154,11 +36216,11 @@ msgstr "لطفاً وضعیت تعمیر و نگهداری را به عنوان 
 msgid "Please select Party Type first"
 msgstr "لطفا ابتدا نوع طرف را انتخاب کنید"
 
-#: accounts/doctype/payment_entry/payment_entry.js:468
+#: accounts/doctype/payment_entry/payment_entry.js:488
 msgid "Please select Posting Date before selecting Party"
 msgstr "لطفاً قبل از انتخاب طرف، تاریخ ارسال را انتخاب کنید"
 
-#: accounts/doctype/journal_entry/journal_entry.js:668
+#: accounts/doctype/journal_entry/journal_entry.js:670
 msgid "Please select Posting Date first"
 msgstr "لطفا ابتدا تاریخ ارسال را انتخاب کنید"
 
@@ -36166,7 +36228,7 @@ msgstr "لطفا ابتدا تاریخ ارسال را انتخاب کنید"
 msgid "Please select Price List"
 msgstr "لطفا لیست قیمت را انتخاب کنید"
 
-#: selling/doctype/sales_order/sales_order.py:1535
+#: selling/doctype/sales_order/sales_order.py:1536
 msgid "Please select Qty against item {0}"
 msgstr "لطفاً تعداد را در برابر مورد {0} انتخاب کنید"
 
@@ -36186,7 +36248,7 @@ msgstr "لطفاً تاریخ شروع و تاریخ پایان را برای م
 msgid "Please select Subcontracting Order instead of Purchase Order {0}"
 msgstr "لطفاً به جای سفارش خرید، سفارش قرارداد فرعی را انتخاب کنید {0}"
 
-#: controllers/accounts_controller.py:2414
+#: controllers/accounts_controller.py:2405
 msgid "Please select Unrealized Profit / Loss account or add default Unrealized Profit / Loss account account for company {0}"
 msgstr "لطفاً حساب سود / زیان تحقق نیافته را انتخاب کنید یا حساب سود / زیان پیش فرض را برای شرکت اضافه کنید {0}"
 
@@ -36198,7 +36260,7 @@ msgstr "لطفا یک BOM را انتخاب کنید"
 msgid "Please select a Company"
 msgstr "لطفا یک شرکت را انتخاب کنید"
 
-#: accounts/doctype/payment_entry/payment_entry.js:223
+#: accounts/doctype/payment_entry/payment_entry.js:243
 #: manufacturing/doctype/bom/bom.js:570 manufacturing/doctype/bom/bom.py:245
 #: public/js/controllers/accounts.js:249
 #: public/js/controllers/transaction.js:2637
@@ -36249,7 +36311,7 @@ msgstr "لطفا تاریخ و زمان را انتخاب کنید"
 msgid "Please select a default mode of payment"
 msgstr "لطفاً یک روش پرداخت پیش فرض را انتخاب کنید"
 
-#: selling/page/point_of_sale/pos_item_cart.js:753
+#: selling/page/point_of_sale/pos_item_cart.js:773
 msgid "Please select a field to edit from numpad"
 msgstr "لطفاً فیلدی را برای ویرایش از numpad انتخاب کنید"
 
@@ -36277,7 +36339,7 @@ msgstr "لطفاً یک مقدار برای {0} quotation_to {1} انتخاب ک
 msgid "Please select an item code before setting the warehouse."
 msgstr ""
 
-#: accounts/doctype/journal_entry/journal_entry.py:1604
+#: accounts/doctype/journal_entry/journal_entry.py:1609
 msgid "Please select correct account"
 msgstr "لطفا حساب صحیح را انتخاب کنید"
 
@@ -36350,7 +36412,7 @@ msgstr "لطفاً روز تعطیل هفتگی را انتخاب کنید"
 msgid "Please select {0}"
 msgstr "لطفاً {0} را انتخاب کنید"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1244
+#: accounts/doctype/payment_entry/payment_entry.js:1186
 #: accounts/doctype/payment_reconciliation/payment_reconciliation.py:578
 #: accounts/doctype/tax_withholding_category/tax_withholding_category.py:82
 msgid "Please select {0} first"
@@ -36368,7 +36430,7 @@ msgstr "لطفاً \"مرکز هزینه استهلاک دارایی\" را در
 msgid "Please set 'Gain/Loss Account on Asset Disposal' in Company {0}"
 msgstr "لطفاً «حساب سود/زیان در دفع دارایی» را در شرکت تنظیم کنید {0}"
 
-#: accounts/general_ledger.py:511
+#: accounts/general_ledger.py:514
 msgid "Please set '{0}' in Company: {1}"
 msgstr ""
 
@@ -36420,7 +36482,7 @@ msgstr ""
 msgid "Please set Fiscal Code for the public administration '%s'"
 msgstr ""
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:598
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:582
 msgid "Please set Fixed Asset Account in {} against {}."
 msgstr "لطفاً حساب دارایی ثابت را در {} در مقابل {} تنظیم کنید."
 
@@ -36462,11 +36524,11 @@ msgstr "لطفا یک شرکت تعیین کنید"
 msgid "Please set a Cost Center for the Asset or set an Asset Depreciation Cost Center for the Company {}"
 msgstr "لطفاً یک مرکز هزینه برای دارایی یا یک مرکز هزینه استهلاک دارایی برای شرکت تنظیم کنید {}"
 
-#: selling/doctype/sales_order/sales_order.py:1325
+#: selling/doctype/sales_order/sales_order.py:1326
 msgid "Please set a Supplier against the Items to be considered in the Purchase Order."
 msgstr "لطفاً در مقابل مواردی که باید در سفارش خرید در نظر گرفته شوند، یک تامین کننده تنظیم کنید."
 
-#: projects/doctype/project/project.py:735
+#: projects/doctype/project/project.py:742
 msgid "Please set a default Holiday List for Company {0}"
 msgstr "لطفاً یک فهرست تعطیلات پیش‌فرض برای شرکت {0} تنظیم کنید"
 
@@ -36474,7 +36536,7 @@ msgstr "لطفاً یک فهرست تعطیلات پیش‌فرض برای شر�
 msgid "Please set a default Holiday List for Employee {0} or Company {1}"
 msgstr "لطفاً فهرست تعطیلات پیش‌فرض را برای کارمند {0} یا شرکت {1} تنظیم کنید"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1090
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1074
 msgid "Please set account in Warehouse {0}"
 msgstr "لطفاً حساب را در انبار {0} تنظیم کنید"
 
@@ -36511,7 +36573,7 @@ msgstr "لطفاً حساب پیش‌فرض نقدی یا بانکی را در �
 msgid "Please set default Cash or Bank account in Mode of Payments {}"
 msgstr "لطفاً حساب پیش‌فرض نقدی یا بانکی را در حالت پرداخت تنظیم کنید {}"
 
-#: accounts/utils.py:2144
+#: accounts/utils.py:2146
 msgid "Please set default Exchange Gain/Loss Account in Company {}"
 msgstr "لطفاً حساب سود/زیان مبادله پیش‌فرض را در شرکت تنظیم کنید {}"
 
@@ -36527,7 +36589,7 @@ msgstr "لطفاً UOM پیش‌فرض را در تنظیمات موجودی ت�
 msgid "Please set default cost of goods sold account in company {0} for booking rounding gain and loss during stock transfer"
 msgstr "لطفاً حساب هزینه پیش‌فرض کالاهای فروخته‌شده در شرکت {0} را برای رزرو سود و زیان در حین انتقال موجودی تنظیم کنید"
 
-#: accounts/utils.py:1039
+#: accounts/utils.py:1041
 msgid "Please set default {0} in Company {1}"
 msgstr "لطفاً {0} پیش فرض را در شرکت {1} تنظیم کنید"
 
@@ -36544,7 +36606,7 @@ msgstr "لطفاً فیلتر را بر اساس کالا یا انبار تنظ
 msgid "Please set filters"
 msgstr "لطفا فیلترها را تنظیم کنید"
 
-#: controllers/accounts_controller.py:2022
+#: controllers/accounts_controller.py:2013
 msgid "Please set one of the following:"
 msgstr "لطفا یکی از موارد زیر را تنظیم کنید:"
 
@@ -36615,8 +36677,8 @@ msgstr "لطفا شرکت را مشخص کنید"
 msgid "Please specify Company to proceed"
 msgstr "لطفاً شرکت را برای ادامه مشخص کنید"
 
-#: accounts/doctype/payment_entry/payment_entry.js:1496
-#: controllers/accounts_controller.py:2638 public/js/controllers/accounts.js:97
+#: accounts/doctype/payment_entry/payment_entry.js:1438
+#: controllers/accounts_controller.py:2629 public/js/controllers/accounts.js:97
 msgid "Please specify a valid Row ID for row {0} in table {1}"
 msgstr "لطفاً یک شناسه ردیف معتبر برای ردیف {0} در جدول {1} مشخص کنید"
 
@@ -36792,7 +36854,7 @@ msgstr "هزینه های پستی"
 #: accounts/doctype/journal_entry/journal_entry.json
 #: accounts/doctype/loyalty_point_entry/loyalty_point_entry.json
 #: accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.json
-#: accounts/doctype/payment_entry/payment_entry.js:828
+#: accounts/doctype/payment_entry/payment_entry.js:848
 #: accounts/doctype/payment_entry/payment_entry.json
 #: accounts/doctype/payment_ledger_entry/payment_ledger_entry.json
 #: accounts/doctype/payment_order/payment_order.json
@@ -38388,7 +38450,7 @@ msgstr "پیشرفت (%)"
 msgid "Project"
 msgstr "پروژه"
 
-#: projects/doctype/project/project.py:349
+#: projects/doctype/project/project.py:356
 msgid "Project Collaboration Invitation"
 msgstr "دعوتنامه همکاری پروژه"
 
@@ -38429,7 +38491,7 @@ msgstr "وضعیت پروژه"
 msgid "Project Summary"
 msgstr "خلاصه ی پروژه"
 
-#: projects/doctype/project/project.py:650
+#: projects/doctype/project/project.py:657
 msgid "Project Summary for {0}"
 msgstr "خلاصه پروژه برای {0}"
 
@@ -38538,7 +38600,7 @@ msgstr "مقدار پیش بینی شده"
 
 #. Name of a Workspace
 #. Label of a Card Break in the Projects Workspace
-#: config/projects.py:7 projects/doctype/project/project.py:427
+#: config/projects.py:7 projects/doctype/project/project.py:434
 #: projects/workspace/projects/projects.json
 #: selling/doctype/customer/customer_dashboard.py:26
 #: selling/doctype/sales_order/sales_order_dashboard.py:25
@@ -38814,7 +38876,7 @@ msgstr "جزئیات خرید"
 #: accounts/workspace/accounting/accounting.json
 #: accounts/workspace/payables/payables.json assets/doctype/asset/asset.json
 #: assets/doctype/asset_repair/asset_repair.json
-#: buying/doctype/purchase_order/purchase_order.js:383
+#: buying/doctype/purchase_order/purchase_order.js:417
 #: buying/doctype/purchase_order/purchase_order_list.js:57
 #: buying/doctype/supplier_quotation/supplier_quotation_list.js:18
 #: buying/workspace/buying/buying.json crm/doctype/contract/contract.json
@@ -38865,7 +38927,7 @@ msgstr "فاکتور خرید نمی‌تواند در مقابل دارایی �
 msgid "Purchase Invoice {0} is already submitted"
 msgstr "فاکتور خرید {0} قبلا ارسال شده است"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1917
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1901
 msgid "Purchase Invoices"
 msgstr "فاکتورهای خرید"
 
@@ -39014,11 +39076,11 @@ msgstr "سفارش خرید موارد به موقع دریافت نشد"
 msgid "Purchase Order Pricing Rule"
 msgstr "قانون قیمت گذاری سفارش خرید"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:637
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:621
 msgid "Purchase Order Required"
 msgstr "سفارش خرید الزامی است"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:632
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:616
 msgid "Purchase Order Required for item {}"
 msgstr "سفارش خرید برای مورد {} لازم است"
 
@@ -39038,11 +39100,11 @@ msgstr "سفارش خرید قبلاً برای همه موارد سفارش ف�
 msgid "Purchase Order number required for Item {0}"
 msgstr "شماره سفارش خرید برای مورد {0} لازم است"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:675
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:659
 msgid "Purchase Order {0} is not submitted"
 msgstr "سفارش خرید {0} ارسال نشده است"
 
-#: buying/doctype/purchase_order/purchase_order.py:838
+#: buying/doctype/purchase_order/purchase_order.py:850
 msgid "Purchase Orders"
 msgstr "سفارش‌های خرید"
 
@@ -39099,7 +39161,7 @@ msgstr "لیست قیمت خرید"
 #: accounts/report/purchase_register/purchase_register.py:223
 #: accounts/report/received_items_to_be_billed/received_items_to_be_billed.py:20
 #: assets/doctype/asset/asset.json
-#: buying/doctype/purchase_order/purchase_order.js:353
+#: buying/doctype/purchase_order/purchase_order.js:387
 #: buying/doctype/purchase_order/purchase_order_list.js:61
 #: setup/doctype/authorization_rule/authorization_rule.json
 #: stock/doctype/landed_cost_item/landed_cost_item.json
@@ -39152,11 +39214,11 @@ msgstr "آیتم‌های رسید خرید"
 msgid "Purchase Receipt No"
 msgstr "شماره رسید خرید"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:658
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:642
 msgid "Purchase Receipt Required"
 msgstr "رسید خرید الزامی است"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:653
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:637
 msgid "Purchase Receipt Required for item {}"
 msgstr "رسید خرید برای کالای {} مورد نیاز است"
 
@@ -39177,7 +39239,7 @@ msgstr "رسید خرید هیچ موردی ندارد که حفظ نمونه ب
 msgid "Purchase Receipt {0} created."
 msgstr "رسید خرید {0} ایجاد شد."
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:682
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:666
 msgid "Purchase Receipt {0} is not submitted"
 msgstr "رسید خرید {0} ارسال نشده است"
 
@@ -39398,10 +39460,10 @@ msgstr "قانون Putaway از قبل برای مورد {0} در انبار {1}
 #: manufacturing/doctype/work_order_item/work_order_item.json
 #: manufacturing/doctype/workstation/workstation_job_card.html:28
 #: manufacturing/report/bom_explorer/bom_explorer.py:58
-#: public/js/bom_configurator/bom_configurator.bundle.js:210
-#: public/js/bom_configurator/bom_configurator.bundle.js:304
-#: public/js/bom_configurator/bom_configurator.bundle.js:437
-#: public/js/bom_configurator/bom_configurator.bundle.js:525
+#: public/js/bom_configurator/bom_configurator.bundle.js:213
+#: public/js/bom_configurator/bom_configurator.bundle.js:307
+#: public/js/bom_configurator/bom_configurator.bundle.js:447
+#: public/js/bom_configurator/bom_configurator.bundle.js:535
 #: public/js/utils.js:706
 #: selling/doctype/product_bundle_item/product_bundle_item.json
 #: selling/doctype/sales_order/sales_order.js:385
@@ -39900,8 +39962,8 @@ msgstr "هدف بررسی کیفیت"
 #: manufacturing/doctype/bom/bom.js:368 manufacturing/doctype/bom/bom.json
 #: manufacturing/doctype/bom_creator/bom_creator.js:68
 #: manufacturing/doctype/bom_creator/bom_creator.json
-#: manufacturing/doctype/plant_floor/plant_floor.js:166
-#: manufacturing/doctype/plant_floor/plant_floor.js:190
+#: manufacturing/doctype/plant_floor/plant_floor.js:187
+#: manufacturing/doctype/plant_floor/plant_floor.js:211
 #: public/js/controllers/buying.js:509 public/js/stock_analytics.js:50
 #: public/js/utils/serial_no_batch_selector.js:455
 #: selling/doctype/quotation_item/quotation_item.json
@@ -40009,7 +40071,7 @@ msgstr "مقدار و انبار"
 msgid "Quantity in row {0} ({1}) must be same as manufactured quantity {2}"
 msgstr "مقدار در ردیف {0} ({1}) باید با مقدار تولید شده {2} یکسان باشد"
 
-#: manufacturing/doctype/plant_floor/plant_floor.js:246
+#: manufacturing/doctype/plant_floor/plant_floor.js:267
 msgid "Quantity is required"
 msgstr "مقدار مورد نیاز است"
 
@@ -40151,7 +40213,7 @@ msgstr "در صف"
 msgid "Quick Entry"
 msgstr "ثبت سریع"
 
-#: accounts/doctype/journal_entry/journal_entry.js:556
+#: accounts/doctype/journal_entry/journal_entry.js:558
 msgid "Quick Journal Entry"
 msgstr "ثبت سریع دفتر روزنامه"
 
@@ -40715,7 +40777,7 @@ msgstr "انبار مواد اولیه"
 #: manufacturing/doctype/job_card/job_card.json
 #: manufacturing/doctype/production_plan/production_plan.json
 #: manufacturing/doctype/workstation/workstation.js:459
-#: public/js/bom_configurator/bom_configurator.bundle.js:418
+#: public/js/bom_configurator/bom_configurator.bundle.js:428
 msgid "Raw Materials"
 msgstr "مواد خام"
 
@@ -40773,7 +40835,7 @@ msgstr "انبار مواد اولیه"
 msgid "Raw Materials cannot be blank."
 msgstr "مواد خام نمی تواند خالی باشد."
 
-#: buying/doctype/purchase_order/purchase_order.js:343
+#: buying/doctype/purchase_order/purchase_order.js:377
 #: manufacturing/doctype/production_plan/production_plan.js:103
 #: manufacturing/doctype/work_order/work_order.js:652
 #: selling/doctype/sales_order/sales_order.js:614
@@ -40887,7 +40949,7 @@ msgstr "دلیل تعلیق"
 msgid "Reason for Failure"
 msgstr "دلیل شکست"
 
-#: buying/doctype/purchase_order/purchase_order.js:668
+#: buying/doctype/purchase_order/purchase_order.js:702
 #: selling/doctype/sales_order/sales_order.js:1352
 msgid "Reason for Hold"
 msgstr "دلیل نگه داشتن"
@@ -41026,7 +41088,7 @@ msgstr "مبلغ دریافتی پس از کسر مالیات"
 msgid "Received Amount After Tax (Company Currency)"
 msgstr "مبلغ دریافتی پس از کسر مالیات (ارز شرکت)"
 
-#: accounts/doctype/payment_entry/payment_entry.py:946
+#: accounts/doctype/payment_entry/payment_entry.py:981
 msgid "Received Amount cannot be greater than Paid Amount"
 msgstr "مبلغ دریافتی نمی تواند بیشتر از مبلغ پرداختی باشد"
 
@@ -41120,7 +41182,7 @@ msgstr "دریافت کننده"
 msgid "Recent Orders"
 msgstr "سفارش‌های اخیر"
 
-#: selling/page/point_of_sale/pos_item_cart.js:859
+#: selling/page/point_of_sale/pos_item_cart.js:849
 msgid "Recent Transactions"
 msgstr ""
 
@@ -41407,7 +41469,7 @@ msgstr "تاریخ مراجعه"
 msgid "Reference"
 msgstr "ارجاع"
 
-#: accounts/doctype/journal_entry/journal_entry.py:965
+#: accounts/doctype/journal_entry/journal_entry.py:970
 msgid "Reference #{0} dated {1}"
 msgstr "مرجع #{0} به تاریخ {1}"
 
@@ -41433,12 +41495,16 @@ msgstr "جزئیات مرجع"
 msgid "Reference Detail No"
 msgstr "شماره جزئیات مرجع"
 
+#: accounts/doctype/payment_entry/payment_entry.js:1668
+msgid "Reference DocType"
+msgstr "مرجع DocType"
+
 #. Label of the reference_doctype (Link) field in DocType 'Payment Request'
 #: accounts/doctype/payment_request/payment_request.json
 msgid "Reference Doctype"
 msgstr "نوع مرجع"
 
-#: accounts/doctype/payment_entry/payment_entry.py:587
+#: accounts/doctype/payment_entry/payment_entry.py:622
 msgid "Reference Doctype must be one of {0}"
 msgstr "Reference Doctype باید یکی از {0} باشد"
 
@@ -41518,6 +41584,7 @@ msgstr "نرخ ارز مرجع"
 #. Supplied Item'
 #: accounts/doctype/advance_tax/advance_tax.json
 #: accounts/doctype/journal_entry_account/journal_entry_account.json
+#: accounts/doctype/payment_entry/payment_entry.js:1668
 #: accounts/doctype/payment_reconciliation_allocation/payment_reconciliation_allocation.json
 #: accounts/doctype/payment_reconciliation_payment/payment_reconciliation_payment.json
 #: accounts/doctype/payment_request/payment_request.json
@@ -41540,15 +41607,15 @@ msgstr "نام مرجع"
 msgid "Reference No"
 msgstr "شماره مرجع"
 
-#: accounts/doctype/journal_entry/journal_entry.py:578
+#: accounts/doctype/journal_entry/journal_entry.py:583
 msgid "Reference No & Reference Date is required for {0}"
 msgstr "شماره مرجع و تاریخ مرجع برای {0} مورد نیاز است"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1141
+#: accounts/doctype/payment_entry/payment_entry.py:1176
 msgid "Reference No and Reference Date is mandatory for Bank transaction"
 msgstr "شماره مرجع و تاریخ مرجع برای تراکنش بانکی الزامی است"
 
-#: accounts/doctype/journal_entry/journal_entry.py:583
+#: accounts/doctype/journal_entry/journal_entry.py:588
 msgid "Reference No is mandatory if you entered Reference Date"
 msgstr "اگر تاریخ مرجع را وارد کرده باشید، شماره مرجع اجباری است"
 
@@ -41668,7 +41735,7 @@ msgstr ""
 msgid "References to Sales Orders are Incomplete"
 msgstr ""
 
-#: accounts/doctype/payment_entry/payment_entry.py:669
+#: accounts/doctype/payment_entry/payment_entry.py:704
 msgid "References {0} of type {1} had no outstanding amount left before submitting the Payment Entry. Now they have a negative outstanding amount."
 msgstr "مراجع {0} از نوع {1} قبل از ارسال ثبت پرداخت، مبلغ معوقه ای باقی نمانده بود. اکنون آنها یک مبلغ معوقه منفی دارند."
 
@@ -41936,7 +42003,7 @@ msgstr "تغییر نام مقدار ویژگی در ویژگی آیتم."
 msgid "Rename Log"
 msgstr "لاگ تغییر نام"
 
-#: accounts/doctype/account/account.py:517
+#: accounts/doctype/account/account.py:518
 msgid "Rename Not Allowed"
 msgstr "تغییر نام مجاز نیست"
 
@@ -41945,7 +42012,7 @@ msgstr "تغییر نام مجاز نیست"
 msgid "Rename Tool"
 msgstr "تغییر نام ابزار"
 
-#: accounts/doctype/account/account.py:509
+#: accounts/doctype/account/account.py:510
 msgid "Renaming it is only allowed via parent company {0}, to avoid mismatch."
 msgstr "تغییر نام آن فقط از طریق شرکت مادر {0} مجاز است تا از عدم تطابق جلوگیری شود."
 
@@ -42084,14 +42151,14 @@ msgstr "گزارش فیلترها"
 msgid "Report Type"
 msgstr "نوع گزارش"
 
-#: accounts/doctype/account/account.py:411
+#: accounts/doctype/account/account.py:425
 msgid "Report Type is mandatory"
 msgstr "نوع گزارش اجباری است"
 
 #: accounts/report/balance_sheet/balance_sheet.js:17
 #: accounts/report/profit_and_loss_statement/profit_and_loss_statement.js:17
 msgid "Report View"
-msgstr "مشاهده گزارش"
+msgstr "نمای گزارش"
 
 #: setup/install.py:174
 msgid "Report an Issue"
@@ -42584,7 +42651,7 @@ msgstr "شماره سریال رزرو شده"
 #: stock/dashboard/item_dashboard_list.html:15 stock/doctype/bin/bin.json
 #: stock/doctype/pick_list/pick_list.js:146
 #: stock/report/reserved_stock/reserved_stock.json
-#: stock/report/stock_balance/stock_balance.py:479 stock/stock_ledger.py:2080
+#: stock/report/stock_balance/stock_balance.py:482 stock/stock_ledger.py:2080
 msgid "Reserved Stock"
 msgstr "موجودی رزرو شده"
 
@@ -42833,7 +42900,7 @@ msgstr "فیلد مسیر نتیجه"
 msgid "Result Title Field"
 msgstr "فیلد عنوان نتیجه"
 
-#: buying/doctype/purchase_order/purchase_order.js:322
+#: buying/doctype/purchase_order/purchase_order.js:356
 #: manufacturing/doctype/workstation/workstation_job_card.html:84
 #: selling/doctype/sales_order/sales_order.js:600
 msgid "Resume"
@@ -42966,7 +43033,7 @@ msgstr "تعداد برگشت"
 msgid "Return Qty from Rejected Warehouse"
 msgstr "تعداد بازگرداندن از انبار مرجوعی"
 
-#: buying/doctype/purchase_order/purchase_order.js:81
+#: buying/doctype/purchase_order/purchase_order.js:106
 #: subcontracting/doctype/subcontracting_order/subcontracting_order.js:180
 msgid "Return of Components"
 msgstr "بازگشت اجزاء"
@@ -43183,11 +43250,11 @@ msgstr "نوع ریشه"
 msgid "Root Type for {0} must be one of the Asset, Liability, Income, Expense and Equity"
 msgstr "نوع ریشه برای {0} باید یکی از دارایی، بدهی، درآمد، هزینه و حقوق صاحبان موجودی باشد."
 
-#: accounts/doctype/account/account.py:408
+#: accounts/doctype/account/account.py:422
 msgid "Root Type is mandatory"
 msgstr "نوع ریشه اجباری است"
 
-#: accounts/doctype/account/account.py:213
+#: accounts/doctype/account/account.py:211
 msgid "Root cannot be edited."
 msgstr "Root قابل ویرایش نیست."
 
@@ -43438,12 +43505,16 @@ msgstr "ردیف #{0}: انبار پذیرفته شده برای مورد پذی
 msgid "Row #{0}: Account {1} does not belong to company {2}"
 msgstr "ردیف #{0}: حساب {1} به شرکت {2} تعلق ندارد"
 
-#: accounts/doctype/payment_entry/payment_entry.py:314
-#: accounts/doctype/payment_entry/payment_entry.py:398
+#: accounts/doctype/payment_entry/payment_entry.py:349
+msgid "Row #{0}: Allocated Amount cannot be greater than Outstanding Amount of Payment Request {1}"
+msgstr ""
+
+#: accounts/doctype/payment_entry/payment_entry.py:325
+#: accounts/doctype/payment_entry/payment_entry.py:430
 msgid "Row #{0}: Allocated Amount cannot be greater than outstanding amount."
 msgstr "ردیف #{0}: مقدار تخصیص داده شده نمی تواند بیشتر از مبلغ معوق باشد."
 
-#: accounts/doctype/payment_entry/payment_entry.py:412
+#: accounts/doctype/payment_entry/payment_entry.py:444
 msgid "Row #{0}: Allocated amount:{1} is greater than outstanding amount:{2} for Payment Term {3}"
 msgstr "ردیف #{0}: مبلغ تخصیص یافته:{1} بیشتر از مبلغ معوق است:{2} برای مدت پرداخت {3}"
 
@@ -43463,27 +43534,27 @@ msgstr "ردیف #{0}: BOM برای قرارداد فرعی مورد {0} مشخ�
 msgid "Row #{0}: Batch No {1} is already selected."
 msgstr "ردیف #{0}: شماره دسته {1} قبلاً انتخاب شده است."
 
-#: accounts/doctype/payment_entry/payment_entry.py:774
+#: accounts/doctype/payment_entry/payment_entry.py:809
 msgid "Row #{0}: Cannot allocate more than {1} against payment term {2}"
 msgstr "ردیف #{0}: نمی توان بیش از {1} را در مقابل مدت پرداخت {2} تخصیص داد"
 
-#: controllers/accounts_controller.py:3186
+#: controllers/accounts_controller.py:3177
 msgid "Row #{0}: Cannot delete item {1} which has already been billed."
 msgstr "ردیف #{0}: نمی‌توان مورد {1} را که قبلاً صورتحساب شده است حذف کرد."
 
-#: controllers/accounts_controller.py:3160
+#: controllers/accounts_controller.py:3151
 msgid "Row #{0}: Cannot delete item {1} which has already been delivered"
 msgstr "ردیف #{0}: نمی توان مورد {1} را که قبلاً تحویل داده شده حذف کرد"
 
-#: controllers/accounts_controller.py:3179
+#: controllers/accounts_controller.py:3170
 msgid "Row #{0}: Cannot delete item {1} which has already been received"
 msgstr "ردیف #{0}: نمی توان مورد {1} را که قبلاً دریافت کرده است حذف کرد"
 
-#: controllers/accounts_controller.py:3166
+#: controllers/accounts_controller.py:3157
 msgid "Row #{0}: Cannot delete item {1} which has work order assigned to it."
 msgstr "ردیف #{0}: نمی توان مورد {1} را که سفارش کاری به آن اختصاص داده است حذف کرد."
 
-#: controllers/accounts_controller.py:3172
+#: controllers/accounts_controller.py:3163
 msgid "Row #{0}: Cannot delete item {1} which is assigned to customer's purchase order."
 msgstr "ردیف #{0}: نمی توان مورد {1} را که به سفارش خرید مشتری اختصاص داده است حذف کرد."
 
@@ -43491,7 +43562,7 @@ msgstr "ردیف #{0}: نمی توان مورد {1} را که به سفارش خ
 msgid "Row #{0}: Cannot select Supplier Warehouse while suppling raw materials to subcontractor"
 msgstr "ردیف #{0}: هنگام تامین مواد خام به پیمانکار فرعی، نمی توان انبار تامین کننده را انتخاب کرد"
 
-#: controllers/accounts_controller.py:3428
+#: controllers/accounts_controller.py:3419
 msgid "Row #{0}: Cannot set Rate if amount is greater than billed amount for Item {1}."
 msgstr "ردیف #{0}: اگر مبلغ بیشتر از مبلغ صورتحساب مورد {1} باشد، نمی‌توان نرخ را تنظیم کرد."
 
@@ -43539,7 +43610,7 @@ msgstr "ردیف #{0}: تاریخ ها با ردیف دیگر همپوشانی �
 msgid "Row #{0}: Default BOM not found for FG Item {1}"
 msgstr "ردیف #{0}: BOM پیش‌فرض برای آیتم کالای تمام شده {1} یافت نشد"
 
-#: accounts/doctype/payment_entry/payment_entry.py:281
+#: accounts/doctype/payment_entry/payment_entry.py:289
 msgid "Row #{0}: Duplicate entry in References {1} {2}"
 msgstr "ردیف #{0}: ورودی تکراری در منابع {1} {2}"
 
@@ -43575,11 +43646,11 @@ msgstr "ردیف #{0}: مرجع کالای تمام شده برای ضایعات
 msgid "Row #{0}: For {1} Clearance date {2} cannot be before Cheque Date {3}"
 msgstr ""
 
-#: accounts/doctype/journal_entry/journal_entry.py:626
+#: accounts/doctype/journal_entry/journal_entry.py:631
 msgid "Row #{0}: For {1}, you can select reference document only if account gets credited"
 msgstr "ردیف #{0}: برای {1}، فقط در صورتی می‌توانید سند مرجع را انتخاب کنید که حساب اعتبار شود"
 
-#: accounts/doctype/journal_entry/journal_entry.py:636
+#: accounts/doctype/journal_entry/journal_entry.py:641
 msgid "Row #{0}: For {1}, you can select reference document only if account gets debited"
 msgstr "ردیف #{0}: برای {1}، فقط در صورتی می‌توانید سند مرجع را انتخاب کنید که حساب بدهکار شود"
 
@@ -43611,7 +43682,7 @@ msgstr "ردیف #{0}: مورد {1} یک مورد خدماتی نیست"
 msgid "Row #{0}: Item {1} is not a stock item"
 msgstr "ردیف #{0}: مورد {1} یک کالای موجودی نیست"
 
-#: accounts/doctype/payment_entry/payment_entry.py:695
+#: accounts/doctype/payment_entry/payment_entry.py:730
 msgid "Row #{0}: Journal Entry {1} does not have account {2} or already matched against another voucher"
 msgstr "ردیف #{0}: ثبت دفتر روزنامه {1} دارای حساب {2} نیست یا قبلاً با کوپن دیگری مطابقت دارد"
 
@@ -43665,7 +43736,7 @@ msgid "Row #{0}: Qty should be less than or equal to Available Qty to Reserve (A
 msgstr "ردیف #{0}: تعداد باید کمتر یا برابر با تعداد موجود برای رزرو (تعداد واقعی - تعداد رزرو شده) {1} برای Iem {2} در مقابل دسته {3} در انبار {4} باشد."
 
 #: controllers/accounts_controller.py:1104
-#: controllers/accounts_controller.py:3286
+#: controllers/accounts_controller.py:3277
 msgid "Row #{0}: Quantity for Item {1} cannot be zero."
 msgstr ""
 
@@ -43681,11 +43752,11 @@ msgstr "ردیف #{0}: نرخ باید مانند {1} باشد: {2} ({3} / {4})"
 msgid "Row #{0}: Received Qty must be equal to Accepted + Rejected Qty for Item {1}"
 msgstr "ردیف #{0}: تعداد دریافتی باید برابر با تعداد پذیرفته شده + رد شده برای مورد {1} باشد."
 
-#: accounts/doctype/payment_entry/payment_entry.js:1276
+#: accounts/doctype/payment_entry/payment_entry.js:1218
 msgid "Row #{0}: Reference Document Type must be one of Purchase Order, Purchase Invoice or Journal Entry"
 msgstr "ردیف #{0}: نوع سند مرجع باید یکی از سفارش خرید، فاکتور خرید یا ورودی روزنامه باشد."
 
-#: accounts/doctype/payment_entry/payment_entry.js:1262
+#: accounts/doctype/payment_entry/payment_entry.js:1204
 msgid "Row #{0}: Reference Document Type must be one of Sales Order, Sales Invoice, Journal Entry or Dunning"
 msgstr ""
 
@@ -43757,7 +43828,7 @@ msgstr "ردیف #{0}: زمان شروع باید قبل از زمان پایا�
 msgid "Row #{0}: Status is mandatory"
 msgstr "ردیف #{0}: وضعیت اجباری است"
 
-#: accounts/doctype/journal_entry/journal_entry.py:403
+#: accounts/doctype/journal_entry/journal_entry.py:408
 msgid "Row #{0}: Status must be {1} for Invoice Discounting {2}"
 msgstr "ردیف #{0}: وضعیت باید {1} برای تخفیف فاکتور {2} باشد"
 
@@ -43901,7 +43972,7 @@ msgstr "ردیف #{}: {} {} وجود ندارد."
 msgid "Row #{}: {} {} doesn't belong to Company {}. Please select valid {}."
 msgstr "ردیف #{}: {} {} به شرکت {} تعلق ندارد. لطفاً {} معتبر را انتخاب کنید."
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:447
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:431
 msgid "Row No {0}: Warehouse is required. Please set a Default Warehouse for Item {1} and Company {2}"
 msgstr "ردیف شماره {0}: انبار مورد نیاز است. لطفاً یک انبار پیش فرض برای مورد {1} و شرکت {2} تنظیم کنید"
 
@@ -43933,11 +44004,11 @@ msgstr "ردیف {0}# مورد {1} در جدول «مواد خام عرضه شد
 msgid "Row {0}: Accepted Qty and Rejected Qty can't be zero at the same time."
 msgstr "ردیف {0}: تعداد پذیرفته شده و تعداد رد شده نمی توانند همزمان صفر باشند."
 
-#: accounts/doctype/journal_entry/journal_entry.py:555
+#: accounts/doctype/journal_entry/journal_entry.py:560
 msgid "Row {0}: Account {1} and Party Type {2} have different account types"
 msgstr "ردیف {0}: حساب {1} و نوع طرف {2} انواع مختلف حساب دارند"
 
-#: controllers/accounts_controller.py:2663
+#: controllers/accounts_controller.py:2654
 msgid "Row {0}: Account {1} is a Group Account"
 msgstr "ردیف {0}: حساب {1} یک حساب گروهی است"
 
@@ -43945,11 +44016,11 @@ msgstr "ردیف {0}: حساب {1} یک حساب گروهی است"
 msgid "Row {0}: Activity Type is mandatory."
 msgstr "ردیف {0}: نوع فعالیت اجباری است."
 
-#: accounts/doctype/journal_entry/journal_entry.py:607
+#: accounts/doctype/journal_entry/journal_entry.py:612
 msgid "Row {0}: Advance against Customer must be credit"
 msgstr "ردیف {0}: پیش پرداخت در برابر مشتری باید اعتبار باشد"
 
-#: accounts/doctype/journal_entry/journal_entry.py:609
+#: accounts/doctype/journal_entry/journal_entry.py:614
 msgid "Row {0}: Advance against Supplier must be debit"
 msgstr "ردیف {0}: پیش پرداخت در مقابل تامین کننده باید بدهکار باشد"
 
@@ -43969,7 +44040,7 @@ msgstr ""
 msgid "Row {0}: Bill of Materials not found for the Item {1}"
 msgstr "ردیف {0}: صورتحساب مواد برای آیتم {1} یافت نشد"
 
-#: accounts/doctype/journal_entry/journal_entry.py:861
+#: accounts/doctype/journal_entry/journal_entry.py:866
 msgid "Row {0}: Both Debit and Credit values cannot be zero"
 msgstr "ردیف {0}: هر دو مقدار بدهی و اعتبار نمی توانند صفر باشند"
 
@@ -43977,7 +44048,7 @@ msgstr "ردیف {0}: هر دو مقدار بدهی و اعتبار نمی تو�
 msgid "Row {0}: Conversion Factor is mandatory"
 msgstr "ردیف {0}: ضریب تبدیل اجباری است"
 
-#: controllers/accounts_controller.py:2676
+#: controllers/accounts_controller.py:2667
 msgid "Row {0}: Cost Center {1} does not belong to Company {2}"
 msgstr "ردیف {0}: مرکز هزینه {1} به شرکت {2} تعلق ندارد"
 
@@ -43985,7 +44056,7 @@ msgstr "ردیف {0}: مرکز هزینه {1} به شرکت {2} تعلق ندا�
 msgid "Row {0}: Cost center is required for an item {1}"
 msgstr "ردیف {0}: مرکز هزینه برای یک مورد {1} لازم است"
 
-#: accounts/doctype/journal_entry/journal_entry.py:706
+#: accounts/doctype/journal_entry/journal_entry.py:711
 msgid "Row {0}: Credit entry can not be linked with a {1}"
 msgstr "ردیف {0}: ثبت اعتبار را نمی توان با {1} پیوند داد"
 
@@ -43993,7 +44064,7 @@ msgstr "ردیف {0}: ثبت اعتبار را نمی توان با {1} پیون
 msgid "Row {0}: Currency of the BOM #{1} should be equal to the selected currency {2}"
 msgstr "ردیف {0}: واحد پول BOM #{1} باید برابر با ارز انتخابی {2} باشد."
 
-#: accounts/doctype/journal_entry/journal_entry.py:701
+#: accounts/doctype/journal_entry/journal_entry.py:706
 msgid "Row {0}: Debit entry can not be linked with a {1}"
 msgstr "ردیف {0}: ورودی بدهی را نمی توان با یک {1} پیوند داد"
 
@@ -44005,7 +44076,7 @@ msgstr "ردیف {0}: انبار تحویل ({1}) و انبار مشتری ({2})
 msgid "Row {0}: Depreciation Start Date is required"
 msgstr "ردیف {0}: تاریخ شروع استهلاک الزامی است"
 
-#: controllers/accounts_controller.py:2335
+#: controllers/accounts_controller.py:2326
 msgid "Row {0}: Due Date in the Payment Terms table cannot be before Posting Date"
 msgstr "ردیف {0}: تاریخ سررسید در جدول شرایط پرداخت نمی‌تواند قبل از تاریخ ارسال باشد"
 
@@ -44017,7 +44088,7 @@ msgstr "ردیف {0}: مرجع مورد یادداشت تحویل یا کالا�
 msgid "Row {0}: Enter location for the asset item {1}"
 msgstr "ردیف {0}: مکان مورد دارایی را وارد کنید {1}"
 
-#: accounts/doctype/journal_entry/journal_entry.py:952
+#: accounts/doctype/journal_entry/journal_entry.py:957
 #: controllers/taxes_and_totals.py:1146
 msgid "Row {0}: Exchange Rate is mandatory"
 msgstr "ردیف {0}: نرخ ارز اجباری است"
@@ -44026,15 +44097,15 @@ msgstr "ردیف {0}: نرخ ارز اجباری است"
 msgid "Row {0}: Expected Value After Useful Life must be less than Gross Purchase Amount"
 msgstr "ردیف {0}: ارزش مورد انتظار پس از عمر مفید باید کمتر از مقدار ناخالص خرید باشد"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:538
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:522
 msgid "Row {0}: Expense Head changed to {1} as no Purchase Receipt is created against Item {2}."
 msgstr "ردیف {0}: سر هزینه به {1} تغییر کرد زیرا هیچ رسید خریدی در برابر مورد {2} ایجاد نشد."
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:495
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:479
 msgid "Row {0}: Expense Head changed to {1} because account {2} is not linked to warehouse {3} or it is not the default inventory account"
 msgstr "ردیف {0}: سر هزینه به {1} تغییر کرد زیرا حساب {2} به انبار {3} مرتبط نیست یا حساب موجودی پیش‌فرض نیست"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:520
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:504
 msgid "Row {0}: Expense Head changed to {1} because expense is booked against this account in Purchase Receipt {2}"
 msgstr "ردیف {0}: سر هزینه به {1} تغییر کرد زیرا هزینه در قبض خرید {2} در مقابل این حساب رزرو شده است."
 
@@ -44063,7 +44134,7 @@ msgstr "ردیف {0}: از زمان باید کمتر از زمان باشد"
 msgid "Row {0}: Hours value must be greater than zero."
 msgstr "ردیف {0}: مقدار ساعت باید بزرگتر از صفر باشد."
 
-#: accounts/doctype/journal_entry/journal_entry.py:726
+#: accounts/doctype/journal_entry/journal_entry.py:731
 msgid "Row {0}: Invalid reference {1}"
 msgstr "ردیف {0}: مرجع نامعتبر {1}"
 
@@ -44091,11 +44162,11 @@ msgstr "ردیف {0}: تعداد بسته بندی شده باید برابر ب
 msgid "Row {0}: Packing Slip is already created for Item {1}."
 msgstr "ردیف {0}: برگه بسته بندی قبلاً برای مورد {1} ایجاد شده است."
 
-#: accounts/doctype/journal_entry/journal_entry.py:752
+#: accounts/doctype/journal_entry/journal_entry.py:757
 msgid "Row {0}: Party / Account does not match with {1} / {2} in {3} {4}"
 msgstr "ردیف {0}: طرف / حساب با {1} / {2} در {3} {4} مطابقت ندارد"
 
-#: accounts/doctype/journal_entry/journal_entry.py:546
+#: accounts/doctype/journal_entry/journal_entry.py:551
 msgid "Row {0}: Party Type and Party is required for Receivable / Payable account {1}"
 msgstr "ردیف {0}: نوع طرف و طرف برای حساب دریافتنی / پرداختنی {1} لازم است"
 
@@ -44103,11 +44174,11 @@ msgstr "ردیف {0}: نوع طرف و طرف برای حساب دریافتنی
 msgid "Row {0}: Payment Term is mandatory"
 msgstr "ردیف {0}: مدت پرداخت اجباری است"
 
-#: accounts/doctype/journal_entry/journal_entry.py:600
+#: accounts/doctype/journal_entry/journal_entry.py:605
 msgid "Row {0}: Payment against Sales/Purchase Order should always be marked as advance"
 msgstr "ردیف {0}: پرداخت در برابر سفارش فروش/خرید باید همیشه به عنوان پیش پرداخت علامت گذاری شود"
 
-#: accounts/doctype/journal_entry/journal_entry.py:593
+#: accounts/doctype/journal_entry/journal_entry.py:598
 msgid "Row {0}: Please check 'Is Advance' against Account {1} if this is an advance entry."
 msgstr "ردیف {0}: اگر این یک ورودی قبلی است، لطفاً «آیا پیشرفته است» را در مقابل حساب {1} علامت بزنید."
 
@@ -44207,7 +44278,7 @@ msgstr "ردیف {0}: {1} باید بزرگتر از 0 باشد"
 msgid "Row {0}: {1} {2} cannot be same as {3} (Party Account) {4}"
 msgstr "ردیف {0}: {1} {2} نمی‌تواند مانند {3} (حساب طرف) {4}"
 
-#: accounts/doctype/journal_entry/journal_entry.py:766
+#: accounts/doctype/journal_entry/journal_entry.py:771
 msgid "Row {0}: {1} {2} does not match with {3}"
 msgstr "ردیف {0}: {1} {2} با {3} مطابقت ندارد"
 
@@ -44215,7 +44286,7 @@ msgstr "ردیف {0}: {1} {2} با {3} مطابقت ندارد"
 msgid "Row {0}: {2} Item {1} does not exist in {2} {3}"
 msgstr ""
 
-#: controllers/accounts_controller.py:2655
+#: controllers/accounts_controller.py:2646
 msgid "Row {0}: {3} Account {1} does not belong to Company {2}"
 msgstr "ردیف {0}: {3} حساب {1} به شرکت {2} تعلق ندارد"
 
@@ -44249,7 +44320,7 @@ msgstr "ردیف‌ها در {0} حذف شدند"
 msgid "Rows with Same Account heads will be merged on Ledger"
 msgstr "ردیف هایی با سرهای حساب یکسان در دفتر کل ادغام می شوند"
 
-#: controllers/accounts_controller.py:2345
+#: controllers/accounts_controller.py:2336
 msgid "Rows with duplicate due dates in other rows were found: {0}"
 msgstr "ردیف‌هایی با تاریخ سررسید تکراری در ردیف‌های دیگر یافت شد: {0}"
 
@@ -45264,7 +45335,7 @@ msgid "Saturday"
 msgstr "شنبه"
 
 #: accounts/doctype/bank_statement_import/bank_statement_import.js:118
-#: accounts/doctype/journal_entry/journal_entry.js:598
+#: accounts/doctype/journal_entry/journal_entry.js:600
 #: accounts/doctype/ledger_merge/ledger_merge.js:75
 #: accounts/doctype/purchase_invoice/purchase_invoice.js:268
 #: accounts/doctype/purchase_invoice/purchase_invoice.js:304
@@ -45643,12 +45714,12 @@ msgstr "همه بلیط های باز را ببینید"
 msgid "Segregate Serial / Batch Bundle"
 msgstr "جداسازی باندل سریال / دسته"
 
-#: buying/doctype/purchase_order/purchase_order.js:187
+#: buying/doctype/purchase_order/purchase_order.js:221
 #: selling/doctype/sales_order/sales_order.js:1121
 #: selling/doctype/sales_order/sales_order_list.js:85
 #: selling/report/sales_analytics/sales_analytics.js:93
 msgid "Select"
-msgstr "انتخاب کنید"
+msgstr "انتخاب کردن"
 
 #: accounts/report/profitability_analysis/profitability_analysis.py:21
 msgid "Select Accounting Dimension."
@@ -45740,7 +45811,7 @@ msgstr "DocType را انتخاب کنید"
 msgid "Select Employees"
 msgstr "کارکنان را انتخاب کنید"
 
-#: buying/doctype/purchase_order/purchase_order.js:177
+#: buying/doctype/purchase_order/purchase_order.js:211
 msgid "Select Finished Good"
 msgstr "Finished Good را انتخاب کنید"
 
@@ -45774,7 +45845,7 @@ msgid "Select Job Worker Address"
 msgstr ""
 
 #: accounts/doctype/sales_invoice/sales_invoice.js:1093
-#: selling/page/point_of_sale/pos_item_cart.js:920
+#: selling/page/point_of_sale/pos_item_cart.js:910
 msgid "Select Loyalty Program"
 msgstr "برنامه وفاداری را انتخاب کنید"
 
@@ -45893,7 +45964,7 @@ msgstr "ابتدا شرکت را انتخاب کنید"
 msgid "Select company name first."
 msgstr "ابتدا نام شرکت را انتخاب کنید"
 
-#: controllers/accounts_controller.py:2534
+#: controllers/accounts_controller.py:2525
 msgid "Select finance book for the item {0} at row {1}"
 msgstr "کتاب مالی را برای مورد {0} در ردیف {1} انتخاب کنید"
 
@@ -46603,7 +46674,7 @@ msgstr "شماره سریال {0} بیش از یک بار وارد شده است
 #: accounts/doctype/budget/budget.json
 #: accounts/doctype/cashier_closing/cashier_closing.json
 #: accounts/doctype/dunning/dunning.json
-#: accounts/doctype/journal_entry/journal_entry.js:590
+#: accounts/doctype/journal_entry/journal_entry.js:592
 #: accounts/doctype/journal_entry/journal_entry.json
 #: accounts/doctype/journal_entry_template/journal_entry_template.json
 #: accounts/doctype/payment_entry/payment_entry.json
@@ -47064,15 +47135,15 @@ msgstr "وضعیت را به صورت دستی تنظیم کنید."
 msgid "Set this if the customer is a Public Administration company."
 msgstr "اگر مشتری یک شرکت مدیریت دولتی است، این را تنظیم کنید."
 
-#: assets/doctype/asset/asset.py:674
+#: assets/doctype/asset/asset.py:677
 msgid "Set {0} in asset category {1} for company {2}"
 msgstr "تنظیم {0} در دسته دارایی {1} برای شرکت {2}"
 
-#: assets/doctype/asset/asset.py:990
+#: assets/doctype/asset/asset.py:993
 msgid "Set {0} in asset category {1} or company {2}"
 msgstr "تنظیم {0} در دسته دارایی {1} یا شرکت {2}"
 
-#: assets/doctype/asset/asset.py:987
+#: assets/doctype/asset/asset.py:990
 msgid "Set {0} in company {1}"
 msgstr "تنظیم {0} در شرکت {1}"
 
@@ -47560,7 +47631,11 @@ msgstr "نمایش کامل شد"
 msgid "Show Cumulative Amount"
 msgstr "نمایش مقدار تجمعی"
 
-#: stock/report/warehouse_wise_stock_balance/warehouse_wise_stock_balance.js:17
+#: stock/report/stock_balance/stock_balance.js:112
+msgid "Show Dimension Wise Stock"
+msgstr ""
+
+#: stock/report/warehouse_wise_stock_balance/warehouse_wise_stock_balance.js:16
 msgid "Show Disabled Warehouses"
 msgstr "نمایش انبارهای غیرفعال"
 
@@ -47859,8 +47934,8 @@ msgstr "از یادداشت تحویل صرف نظر کنید"
 #: manufacturing/doctype/work_order/work_order.js:294
 #: manufacturing/doctype/work_order_operation/work_order_operation.json
 #: manufacturing/doctype/workstation/workstation.js:451
-#: public/js/bom_configurator/bom_configurator.bundle.js:356
-#: public/js/bom_configurator/bom_configurator.bundle.js:583
+#: public/js/bom_configurator/bom_configurator.bundle.js:366
+#: public/js/bom_configurator/bom_configurator.bundle.js:593
 msgid "Skip Material Transfer"
 msgstr ""
 
@@ -48039,8 +48114,8 @@ msgstr "نوع منبع"
 #: manufacturing/doctype/work_order_item/work_order_item.json
 #: manufacturing/doctype/work_order_operation/work_order_operation.json
 #: manufacturing/report/work_order_stock_report/work_order_stock_report.py:126
-#: public/js/bom_configurator/bom_configurator.bundle.js:367
-#: public/js/bom_configurator/bom_configurator.bundle.js:596
+#: public/js/bom_configurator/bom_configurator.bundle.js:377
+#: public/js/bom_configurator/bom_configurator.bundle.js:606
 #: stock/dashboard/item_dashboard.js:223
 #: stock/doctype/material_request_item/material_request_item.json
 #: stock/doctype/stock_entry/stock_entry.js:645
@@ -48148,11 +48223,11 @@ msgstr "موضوع تقسیم"
 msgid "Split Qty"
 msgstr "تقسیم تعداد"
 
-#: assets/doctype/asset/asset.py:1095
+#: assets/doctype/asset/asset.py:1098
 msgid "Split qty cannot be grater than or equal to asset qty"
 msgstr "مقدار تقسیم نمی‌تواند بیشتر یا مساوی تعداد دارایی باشد"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1902
+#: accounts/doctype/payment_entry/payment_entry.py:2311
 msgid "Splitting {0} {1} into {2} rows as per Payment Terms"
 msgstr "تقسیم {0} {1} به ردیف‌های {2} طبق شرایط پرداخت"
 
@@ -48560,12 +48635,12 @@ msgstr ""
 #: assets/report/fixed_asset_register/fixed_asset_register.js:16
 #: assets/report/fixed_asset_register/fixed_asset_register.py:425
 #: bulk_transaction/doctype/bulk_transaction_log_detail/bulk_transaction_log_detail.json
-#: buying/doctype/purchase_order/purchase_order.js:318
-#: buying/doctype/purchase_order/purchase_order.js:324
-#: buying/doctype/purchase_order/purchase_order.js:330
-#: buying/doctype/purchase_order/purchase_order.js:336
-#: buying/doctype/purchase_order/purchase_order.js:338
-#: buying/doctype/purchase_order/purchase_order.js:345
+#: buying/doctype/purchase_order/purchase_order.js:352
+#: buying/doctype/purchase_order/purchase_order.js:358
+#: buying/doctype/purchase_order/purchase_order.js:364
+#: buying/doctype/purchase_order/purchase_order.js:370
+#: buying/doctype/purchase_order/purchase_order.js:372
+#: buying/doctype/purchase_order/purchase_order.js:379
 #: buying/doctype/purchase_order/purchase_order.json
 #: buying/doctype/request_for_quotation/request_for_quotation.json
 #: buying/doctype/supplier_quotation/supplier_quotation.json
@@ -48690,7 +48765,7 @@ msgstr "جزئیات وضعیت"
 msgid "Status Illustration"
 msgstr "مصور سازی وضعیت"
 
-#: projects/doctype/project/project.py:716
+#: projects/doctype/project/project.py:723
 msgid "Status must be Cancelled or Completed"
 msgstr "وضعیت باید لغو یا تکمیل شود"
 
@@ -48725,7 +48800,7 @@ msgstr "موجودی"
 #: accounts/doctype/account/account.json
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:50
 #: accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:73
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1317
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1301
 #: accounts/report/account_balance/account_balance.js:58
 msgid "Stock Adjustment"
 msgstr "تعدیل موجودی"
@@ -48856,7 +48931,7 @@ msgstr "ثبت موجودی {0} ایجاد شد"
 msgid "Stock Entry {0} has created"
 msgstr "ثبت موجودی {0} ایجاد شد"
 
-#: accounts/doctype/journal_entry/journal_entry.py:1211
+#: accounts/doctype/journal_entry/journal_entry.py:1216
 msgid "Stock Entry {0} is not submitted"
 msgstr "ثبت موجودی {0} ارسال نشده است"
 
@@ -49202,7 +49277,7 @@ msgstr "تنظیمات معاملات موجودی"
 #: stock/doctype/stock_reservation_entry/stock_reservation_entry.json
 #: stock/report/batch_item_expiry_status/batch_item_expiry_status.py:35
 #: stock/report/reserved_stock/reserved_stock.py:110
-#: stock/report/stock_balance/stock_balance.py:418
+#: stock/report/stock_balance/stock_balance.py:421
 #: stock/report/stock_ledger/stock_ledger.py:214
 #: subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json
 #: subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
@@ -49314,7 +49389,7 @@ msgstr "موجودی در انبار گروهی {0} قابل رزرو نیست."
 msgid "Stock cannot be reserved in the group warehouse {0}."
 msgstr "موجودی در انبار گروهی {0} قابل رزرو نیست."
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:740
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:724
 msgid "Stock cannot be updated against Purchase Receipt {0}"
 msgstr "موجودی را نمی توان در برابر رسید خرید به روز کرد {0}"
 
@@ -49435,7 +49510,7 @@ msgstr ""
 msgid "Sub Assemblies & Raw Materials"
 msgstr "زیر مونتاژها و مواد اولیه"
 
-#: public/js/bom_configurator/bom_configurator.bundle.js:295
+#: public/js/bom_configurator/bom_configurator.bundle.js:298
 msgid "Sub Assembly Item"
 msgstr "آیتم زیر مونتاژ"
 
@@ -49551,7 +49626,7 @@ msgstr "پیمانکاری فرعی BOM"
 #. Receipt Item'
 #. Label of the subcontracting_order (Link) field in DocType 'Subcontracting
 #. Receipt Supplied Item'
-#: buying/doctype/purchase_order/purchase_order.js:372
+#: buying/doctype/purchase_order/purchase_order.js:406
 #: controllers/subcontracting_controller.py:894
 #: stock/doctype/stock_entry/stock_entry.json
 #: subcontracting/doctype/subcontracting_order/subcontracting_order.json
@@ -49585,7 +49660,7 @@ msgstr "اقلام خدمات سفارش قراردادی فرعی"
 msgid "Subcontracting Order Supplied Item"
 msgstr "اقلام عرضه شده سفارش پیمانکاری فرعی"
 
-#: buying/doctype/purchase_order/purchase_order.py:873
+#: buying/doctype/purchase_order/purchase_order.py:885
 msgid "Subcontracting Order {0} created."
 msgstr "سفارش قرارداد فرعی {0} ایجاد شد."
 
@@ -49661,7 +49736,7 @@ msgstr "موضوع"
 msgid "Submit"
 msgstr "ارسال"
 
-#: buying/doctype/purchase_order/purchase_order.py:869
+#: buying/doctype/purchase_order/purchase_order.py:881
 #: subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:776
 msgid "Submit Action Failed"
 msgstr "اقدام ارسال نشد"
@@ -50240,7 +50315,7 @@ msgstr "فاکتور تامین کننده"
 msgid "Supplier Invoice Date"
 msgstr "تاریخ فاکتور تامین کننده"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1641
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1625
 msgid "Supplier Invoice Date cannot be greater than Posting Date"
 msgstr "تاریخ فاکتور تامین کننده نمی تواند بیشتر از تاریخ ارسال باشد"
 
@@ -50255,7 +50330,7 @@ msgstr "تاریخ فاکتور تامین کننده نمی تواند بیشت
 msgid "Supplier Invoice No"
 msgstr "شماره فاکتور تامین کننده"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:1666
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:1650
 msgid "Supplier Invoice No exists in Purchase Invoice {0}"
 msgstr "فاکتور تامین کننده در فاکتور خرید وجود ندارد {0}"
 
@@ -50358,7 +50433,7 @@ msgstr "تماس اصلی تامین کننده"
 #. Name of a DocType
 #. Label of a Link in the Buying Workspace
 #. Label of the supplier_quotation (Link) field in DocType 'Quotation'
-#: buying/doctype/purchase_order/purchase_order.js:536
+#: buying/doctype/purchase_order/purchase_order.js:570
 #: buying/doctype/purchase_order/purchase_order.json
 #: buying/doctype/purchase_order_item/purchase_order_item.json
 #: buying/doctype/request_for_quotation/request_for_quotation.js:45
@@ -52013,7 +52088,7 @@ msgstr "ورودی‌های دفتر کل در پس‌زمینه پردازش م
 msgid "The Loyalty Program isn't valid for the selected company"
 msgstr "برنامه وفاداری برای شرکت انتخابی معتبر نیست"
 
-#: accounts/doctype/payment_request/payment_request.py:755
+#: accounts/doctype/payment_request/payment_request.py:880
 msgid "The Payment Request {0} is already paid, cannot process payment twice"
 msgstr "درخواست پرداخت {0} قبلاً پرداخت شده است، نمی‌توان پرداخت را دو بار پردازش کرد"
 
@@ -52057,7 +52132,11 @@ msgstr "سر حساب تحت بدهی یا حقوق صاحبان موجودی، 
 msgid "The accounts are set by the system automatically but do confirm these defaults"
 msgstr "حساب ها توسط سیستم به طور خودکار تنظیم می شوند اما این پیش فرض ها را تأیید کنید"
 
-#: accounts/doctype/payment_request/payment_request.py:148
+#: accounts/doctype/payment_request/payment_request.py:781
+msgid "The allocated amount is greater than the outstanding amount of Payment Request {0}"
+msgstr ""
+
+#: accounts/doctype/payment_request/payment_request.py:158
 msgid "The amount of {0} set in this payment request is different from the calculated amount of all payment plans: {1}. Make sure this is correct before submitting the document."
 msgstr "مقدار {0} تنظیم شده در این درخواست پرداخت با مقدار محاسبه شده همه طرح‌های پرداخت متفاوت است: {1}. قبل از ارسال سند از صحت این موضوع اطمینان حاصل کنید."
 
@@ -52177,7 +52256,7 @@ msgstr ""
 msgid "The parent account {0} does not exists in the uploaded template"
 msgstr "حساب والد {0} در الگوی آپلود شده وجود ندارد"
 
-#: accounts/doctype/payment_request/payment_request.py:137
+#: accounts/doctype/payment_request/payment_request.py:147
 msgid "The payment gateway account in plan {0} is different from the payment gateway account in this payment request"
 msgstr "حساب درگاه پرداخت در طرح {0} با حساب درگاه پرداخت در این درخواست پرداخت متفاوت است"
 
@@ -52213,7 +52292,7 @@ msgstr "با به‌روزرسانی موارد، موجودی رزرو شده �
 msgid "The reserved stock will be released. Are you certain you wish to proceed?"
 msgstr "موجودی رزرو شده آزاد خواهد شد. آیا مطمئن هستید که می خواهید ادامه دهید؟"
 
-#: accounts/doctype/account/account.py:216
+#: accounts/doctype/account/account.py:214
 msgid "The root account {0} must be a group"
 msgstr "حساب ریشه {0} باید یک گروه باشد"
 
@@ -52332,7 +52411,7 @@ msgstr "تعمیر و نگهداری یا تعمیرات فعال در براب�
 msgid "There are inconsistencies between the rate, no of shares and the amount calculated"
 msgstr "بین نرخ، تعداد سهام و مبلغ محاسبه شده ناهماهنگی وجود دارد"
 
-#: accounts/doctype/account/account.py:201
+#: accounts/doctype/account/account.py:199
 msgid "There are ledger entries against this account. Changing {0} to non-{1} in live system will cause incorrect output in 'Accounts {2}' report"
 msgstr ""
 
@@ -52409,7 +52488,7 @@ msgstr "مشکلی در اتصال به سرور تأیید اعتبار Plaid �
 msgid "There were errors while sending email. Please try again."
 msgstr "هنگام ارسال ایمیل خطاهایی وجود داشت. لطفا دوباره تلاش کنید."
 
-#: accounts/utils.py:1019
+#: accounts/utils.py:1021
 msgid "There were issues unlinking payment entry {0}."
 msgstr "مشکلاتی در قطع پیوند ثبت پرداخت {0} وجود داشت."
 
@@ -52538,7 +52617,7 @@ msgstr "این بر اساس معاملات در مقابل این فروشند�
 msgid "This is considered dangerous from accounting point of view."
 msgstr "این از نظر حسابداری خطرناک تلقی می شود."
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:544
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:528
 msgid "This is done to handle accounting for cases when Purchase Receipt is created after Purchase Invoice"
 msgstr "این کار برای رسیدگی به مواردی که رسید خرید پس از فاکتور خرید ایجاد می شود، انجام می شود."
 
@@ -52590,7 +52669,7 @@ msgstr "این برنامه زمانی ایجاد شد که دارایی {0} ل�
 msgid "This schedule was created when Asset {0} was sold through Sales Invoice {1}."
 msgstr "این برنامه زمانی ایجاد شد که دارایی {0} از طریق فاکتور فروش {1} فروخته شد."
 
-#: assets/doctype/asset/asset.py:1156
+#: assets/doctype/asset/asset.py:1159
 msgid "This schedule was created when Asset {0} was updated after being split into new Asset {1}."
 msgstr "این برنامه زمانی ایجاد شد که دارایی {0} پس از تقسیم به دارایی جدید {1} به روز شد."
 
@@ -52606,7 +52685,7 @@ msgstr "این برنامه زمانی ایجاد شد که تعدیل ارزش 
 msgid "This schedule was created when Asset {0}'s shifts were adjusted through Asset Shift Allocation {1}."
 msgstr "این برنامه زمانی ایجاد شد که تغییرات دارایی {0} از طریق تخصیص تغییر دارایی {1} تنظیم شد."
 
-#: assets/doctype/asset/asset.py:1213
+#: assets/doctype/asset/asset.py:1216
 msgid "This schedule was created when new Asset {0} was split from Asset {1}."
 msgstr "این برنامه زمانی ایجاد شد که دارایی جدید {0} از دارایی {1} جدا شد."
 
@@ -52980,8 +53059,8 @@ msgstr "به ارز"
 #: accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json
 #: accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 #: accounts/doctype/loyalty_program/loyalty_program.json
-#: accounts/doctype/payment_entry/payment_entry.js:836
-#: accounts/doctype/payment_entry/payment_entry.js:840
+#: accounts/doctype/payment_entry/payment_entry.js:856
+#: accounts/doctype/payment_entry/payment_entry.js:860
 #: accounts/doctype/pos_invoice/pos_invoice.json
 #: accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: accounts/doctype/purchase_invoice/purchase_invoice.json
@@ -53280,7 +53359,7 @@ msgstr "برای پیگیری خرید ورودی"
 msgid "To Value"
 msgstr "بها دادن"
 
-#: manufacturing/doctype/plant_floor/plant_floor.js:196
+#: manufacturing/doctype/plant_floor/plant_floor.js:217
 #: stock/doctype/batch/batch.js:98
 msgid "To Warehouse"
 msgstr "به انبار"
@@ -53322,7 +53401,7 @@ msgstr "برای تحویل به مشتری"
 msgid "To cancel a {} you need to cancel the POS Closing Entry {}."
 msgstr "برای لغو یک {}، باید ثبت اختتامیه POS {} را لغو کنید."
 
-#: accounts/doctype/payment_request/payment_request.py:101
+#: accounts/doctype/payment_request/payment_request.py:105
 msgid "To create a Payment Request reference document is required"
 msgstr "برای ایجاد سند مرجع درخواست پرداخت مورد نیاز است"
 
@@ -53338,8 +53417,8 @@ msgstr "برای فعال کردن حسابداری کار سرمایه ای،"
 msgid "To include non-stock items in the material request planning. i.e. Items for which 'Maintain Stock' checkbox is unticked."
 msgstr "گنجاندن اقلام غیر موجودی در برنامه ریزی درخواست مواد. به عنوان مثال مواردی که چک باکس \"حفظ موجودی\" برای آنها علامت گذاری نشده است."
 
-#: accounts/doctype/payment_entry/payment_entry.py:1699
-#: controllers/accounts_controller.py:2686
+#: accounts/doctype/payment_entry/payment_entry.py:2108
+#: controllers/accounts_controller.py:2677
 msgid "To include tax in row {0} in Item rate, taxes in rows {1} must also be included"
 msgstr "برای گنجاندن مالیات در ردیف {0} در نرخ مورد، مالیات‌های ردیف {1} نیز باید لحاظ شود"
 
@@ -53347,7 +53426,7 @@ msgstr "برای گنجاندن مالیات در ردیف {0} در نرخ مو�
 msgid "To merge, following properties must be same for both items"
 msgstr "برای ادغام، ویژگی های زیر باید برای هر دو مورد یکسان باشد"
 
-#: accounts/doctype/account/account.py:513
+#: accounts/doctype/account/account.py:514
 msgid "To overrule this, enable '{0}' in company {1}"
 msgstr "برای لغو این مورد، \"{0}\" را در شرکت {1} فعال کنید"
 
@@ -53355,11 +53434,11 @@ msgstr "برای لغو این مورد، \"{0}\" را در شرکت {1} فعا�
 msgid "To still proceed with editing this Attribute Value, enable {0} in Item Variant Settings."
 msgstr "برای ادامه ویرایش این مقدار ویژگی، {0} را در تنظیمات گونه آیتم فعال کنید."
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:634
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:618
 msgid "To submit the invoice without purchase order please set {0} as {1} in {2}"
 msgstr "برای ارسال فاکتور بدون سفارش خرید لطفاً {0} را به عنوان {1} در {2} تنظیم کنید"
 
-#: accounts/doctype/purchase_invoice/purchase_invoice.py:655
+#: accounts/doctype/purchase_invoice/purchase_invoice.py:639
 msgid "To submit the invoice without purchase receipt please set {0} as {1} in {2}"
 msgstr "برای ارسال فاکتور بدون رسید خرید، لطفاً {0} را به عنوان {1} در {2} تنظیم کنید."
 
@@ -53420,8 +53499,8 @@ msgstr "تعداد ستون ها بسیار زیاد است. گزارش را ب�
 #. Label of a Card Break in the Manufacturing Workspace
 #. Label of the tools (Column Break) field in DocType 'Email Digest'
 #. Label of a Card Break in the Stock Workspace
-#: buying/doctype/purchase_order/purchase_order.js:567
-#: buying/doctype/purchase_order/purchase_order.js:643
+#: buying/doctype/purchase_order/purchase_order.js:601
+#: buying/doctype/purchase_order/purchase_order.js:677
 #: buying/doctype/request_for_quotation/request_for_quotation.js:66
 #: buying/doctype/request_for_quotation/request_for_quotation.js:153
 #: buying/doctype/request_for_quotation/request_for_quotation.js:411
@@ -53744,7 +53823,7 @@ msgstr "مبلغ کل هزینه (از طریق جدول زمانی)"
 msgid "Total Credit"
 msgstr "کل اعتبار"
 
-#: accounts/doctype/journal_entry/journal_entry.py:250
+#: accounts/doctype/journal_entry/journal_entry.py:255
 msgid "Total Credit/ Debit Amount should be same as linked Journal Entry"
 msgstr "مجموع مبلغ اعتبار/ بدهی باید مانند ثبت دفتر روزنامه مرتبط باشد"
 
@@ -53753,7 +53832,7 @@ msgstr "مجموع مبلغ اعتبار/ بدهی باید مانند ثبت د
 msgid "Total Debit"
 msgstr "کل بدهی"
 
-#: accounts/doctype/journal_entry/journal_entry.py:867
+#: accounts/doctype/journal_entry/journal_entry.py:872
 msgid "Total Debit must be equal to Total Credit. The difference is {0}"
 msgstr "کل بدهی باید برابر با کل اعتبار باشد. تفاوت {0} است"
 
@@ -53968,11 +54047,11 @@ msgstr "کل مبلغ معوقه"
 msgid "Total Paid Amount"
 msgstr "کل مبلغ پرداختی"
 
-#: controllers/accounts_controller.py:2392
+#: controllers/accounts_controller.py:2383
 msgid "Total Payment Amount in Payment Schedule must be equal to Grand / Rounded Total"
 msgstr "کل مبلغ پرداخت در برنامه پرداخت باید برابر با کل کل / گرد شده باشد"
 
-#: accounts/doctype/payment_request/payment_request.py:116
+#: accounts/doctype/payment_request/payment_request.py:126
 msgid "Total Payment Request amount cannot be greater than {0} amount"
 msgstr "مبلغ کل درخواست پرداخت نمی تواند بیشتر از مبلغ {0} باشد"
 
@@ -54041,8 +54120,8 @@ msgstr "مجموع تعداد"
 #: manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.py:147
 #: selling/doctype/quotation/quotation.json
 #: selling/doctype/sales_order/sales_order.json
-#: selling/page/point_of_sale/pos_item_cart.js:520
-#: selling/page/point_of_sale/pos_item_cart.js:524
+#: selling/page/point_of_sale/pos_item_cart.js:510
+#: selling/page/point_of_sale/pos_item_cart.js:514
 #: stock/doctype/delivery_note/delivery_note.json
 #: stock/doctype/purchase_receipt/purchase_receipt.json
 #: subcontracting/doctype/subcontracting_order/subcontracting_order.json
@@ -54461,7 +54540,7 @@ msgstr "تنظیمات تراکنش"
 msgid "Transaction Type"
 msgstr "نوع تراکنش"
 
-#: accounts/doctype/payment_request/payment_request.py:126
+#: accounts/doctype/payment_request/payment_request.py:136
 msgid "Transaction currency must be same as Payment Gateway currency"
 msgstr "ارز تراکنش باید همان ارز درگاه پرداخت باشد"
 
@@ -54473,7 +54552,7 @@ msgstr ""
 msgid "Transaction not allowed against stopped Work Order {0}"
 msgstr "تراکنش در برابر دستور کار متوقف شده مجاز نیست {0}"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1167
+#: accounts/doctype/payment_entry/payment_entry.py:1202
 msgid "Transaction reference no {0} dated {1}"
 msgstr "شماره مرجع تراکنش {0} به تاریخ {1}"
 
@@ -54502,7 +54581,7 @@ msgstr "معاملات در مقابل شرکت در حال حاضر وجود د
 #. Option for the 'Asset Status' (Select) field in DocType 'Serial No'
 #: accounts/doctype/share_transfer/share_transfer.json
 #: assets/doctype/asset_movement/asset_movement.json
-#: buying/doctype/purchase_order/purchase_order.js:367
+#: buying/doctype/purchase_order/purchase_order.js:401
 #: stock/doctype/item_reorder/item_reorder.json
 #: stock/doctype/serial_no/serial_no.json
 #: subcontracting/doctype/subcontracting_order/subcontracting_order.js:238
@@ -55291,6 +55370,10 @@ msgstr "برنامه ریزی نشده"
 msgid "Unsecured Loans"
 msgstr "وام های بدون وثیقه"
 
+#: accounts/doctype/payment_entry/payment_entry.js:1672
+msgid "Unset Matched Payment Request"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'Contract'
 #: crm/doctype/contract/contract.json
 msgid "Unsigned"
@@ -55337,7 +55420,7 @@ msgstr " رویدادهای تقویم آتی"
 #: accounts/doctype/account/account.js:204
 #: accounts/doctype/cost_center/cost_center.js:107
 #: manufacturing/doctype/job_card/job_card.js:277
-#: public/js/bom_configurator/bom_configurator.bundle.js:672
+#: public/js/bom_configurator/bom_configurator.bundle.js:682
 #: public/js/utils.js:593 public/js/utils.js:825
 #: public/js/utils/barcode_scanner.js:183
 #: public/js/utils/serial_no_batch_selector.js:17
@@ -55463,7 +55546,7 @@ msgstr "به روز رسانی نرخ لیست قیمت موجود"
 msgid "Update Existing Records"
 msgstr "به روز رسانی رکوردهای موجود"
 
-#: buying/doctype/purchase_order/purchase_order.js:302 public/js/utils.js:777
+#: buying/doctype/purchase_order/purchase_order.js:336 public/js/utils.js:777
 #: selling/doctype/sales_order/sales_order.js:64
 msgid "Update Items"
 msgstr "به روز رسانی آیتم‌ها"
@@ -55487,7 +55570,7 @@ msgstr "به روز رسانی فرمت چاپ"
 msgid "Update Rate and Availability"
 msgstr "به روز رسانی نرخ و در دسترس بودن"
 
-#: buying/doctype/purchase_order/purchase_order.js:556
+#: buying/doctype/purchase_order/purchase_order.js:590
 msgid "Update Rate as per Last Purchase"
 msgstr "نرخ به روز رسانی بر اساس آخرین خرید"
 
@@ -55677,7 +55760,7 @@ msgstr "از فیلدهای شماره سریال / دسته استفاده کن
 msgid "Use Transaction Date Exchange Rate"
 msgstr "از نرخ مبادله تاریخ تراکنش استفاده کنید"
 
-#: projects/doctype/project/project.py:542
+#: projects/doctype/project/project.py:549
 msgid "Use a name that is different from previous project name"
 msgstr "از نامی استفاده کنید که با نام پروژه قبلی متفاوت باشد"
 
@@ -55746,7 +55829,7 @@ msgstr "شناسه کاربری برای کارمند {0} تنظیم نشده ا
 #. Label of the user_remark (Small Text) field in DocType 'Journal Entry'
 #. Label of the user_remark (Small Text) field in DocType 'Journal Entry
 #. Account'
-#: accounts/doctype/journal_entry/journal_entry.js:586
+#: accounts/doctype/journal_entry/journal_entry.js:588
 #: accounts/doctype/journal_entry/journal_entry.json
 #: accounts/doctype/journal_entry_account/journal_entry_account.json
 msgid "User Remark"
@@ -56057,7 +56140,7 @@ msgstr "روش ارزش گذاری"
 #: stock/doctype/stock_reconciliation_item/stock_reconciliation_item.json
 #: stock/report/item_prices/item_prices.py:57
 #: stock/report/serial_no_ledger/serial_no_ledger.py:67
-#: stock/report/stock_balance/stock_balance.py:469
+#: stock/report/stock_balance/stock_balance.py:472
 #: stock/report/stock_ledger/stock_ledger.py:297
 msgid "Valuation Rate"
 msgstr "نرخ ارزش گذاری"
@@ -56101,8 +56184,8 @@ msgstr "نرخ ارزش گذاری برای آیتم‌های ارائه شده 
 msgid "Valuation rate for the item as per Sales Invoice (Only for Internal Transfers)"
 msgstr ""
 
-#: accounts/doctype/payment_entry/payment_entry.py:1723
-#: controllers/accounts_controller.py:2710
+#: accounts/doctype/payment_entry/payment_entry.py:2132
+#: controllers/accounts_controller.py:2701
 msgid "Valuation type charges can not be marked as Inclusive"
 msgstr "هزینه‌های نوع ارزیابی را نمی‌توان به‌عنوان فراگیر علامت‌گذاری کرد"
 
@@ -56413,7 +56496,7 @@ msgstr "مشاهده لاگ به‌روزرسانی BOM"
 msgid "View Chart of Accounts"
 msgstr "مشاهده نمودار حساب ها"
 
-#: accounts/doctype/payment_entry/payment_entry.js:208
+#: accounts/doctype/payment_entry/payment_entry.js:227
 msgid "View Exchange Gain/Loss Journals"
 msgstr "مشاهده دفترهای روزنامه سود/زیان تبادل"
 
@@ -56857,7 +56940,7 @@ msgstr "مراجعه حضوری"
 #: stock/report/stock_ageing/stock_ageing.py:140
 #: stock/report/stock_analytics/stock_analytics.js:49
 #: stock/report/stock_balance/stock_balance.js:51
-#: stock/report/stock_balance/stock_balance.py:396
+#: stock/report/stock_balance/stock_balance.py:399
 #: stock/report/stock_ledger/stock_ledger.js:30
 #: stock/report/stock_ledger/stock_ledger.py:257
 #: stock/report/stock_ledger_variance/stock_ledger_variance.js:38
@@ -57098,7 +57181,7 @@ msgstr "برای سفارش های خرید جدید هشدار دهید"
 msgid "Warn for new Request for Quotations"
 msgstr "هشدار برای درخواست جدید برای پیش فاکتور"
 
-#: accounts/doctype/payment_entry/payment_entry.py:677
+#: accounts/doctype/payment_entry/payment_entry.py:712
 #: controllers/accounts_controller.py:1792
 #: stock/doctype/delivery_trip/delivery_trip.js:145
 #: utilities/transaction_base.py:120
@@ -57121,7 +57204,7 @@ msgstr ""
 msgid "Warning!"
 msgstr "هشدار!"
 
-#: accounts/doctype/journal_entry/journal_entry.py:1217
+#: accounts/doctype/journal_entry/journal_entry.py:1222
 msgid "Warning: Another {0} # {1} exists against stock entry {2}"
 msgstr "هشدار: یک {0} # {1} دیگر در برابر ثبت موجودی {2} وجود دارد"
 
@@ -57474,11 +57557,11 @@ msgstr ""
 msgid "When creating an Item, entering a value for this field will automatically create an Item Price at the backend."
 msgstr "هنگام ایجاد یک آیتم، با وارد کردن یک مقدار برای این فیلد، به طور خودکار قیمت آیتم در قسمت پشتیبان ایجاد می شود."
 
-#: accounts/doctype/account/account.py:329
+#: accounts/doctype/account/account.py:343
 msgid "While creating account for Child Company {0}, parent account {1} found as a ledger account."
 msgstr "هنگام ایجاد حساب برای شرکت فرزند {0}، حساب والد {1} به عنوان یک حساب دفتر کل یافت شد."
 
-#: accounts/doctype/account/account.py:319
+#: accounts/doctype/account/account.py:333
 msgid "While creating account for Child Company {0}, parent account {1} not found. Please create the parent account in corresponding COA"
 msgstr "هنگام ایجاد حساب برای شرکت فرزند {0}، حساب والد {1} یافت نشد. لطفاً حساب والد را در نمودار حساب های مربوط ایجاد کنید"
 
@@ -57562,8 +57645,8 @@ msgstr "کار در حال انجام"
 #: manufacturing/doctype/bom_creator/bom_creator.json
 #: manufacturing/doctype/bom_creator_item/bom_creator_item.json
 #: manufacturing/doctype/manufacturing_settings/manufacturing_settings.js:23
-#: public/js/bom_configurator/bom_configurator.bundle.js:382
-#: public/js/bom_configurator/bom_configurator.bundle.js:612
+#: public/js/bom_configurator/bom_configurator.bundle.js:392
+#: public/js/bom_configurator/bom_configurator.bundle.js:622
 msgid "Work In Progress Warehouse"
 msgstr "انبار کار در حال انجام"
 
@@ -57766,8 +57849,8 @@ msgstr "ساعات کاری"
 #: manufacturing/report/job_card_summary/job_card_summary.js:72
 #: manufacturing/report/job_card_summary/job_card_summary.py:160
 #: manufacturing/workspace/manufacturing/manufacturing.json
-#: public/js/bom_configurator/bom_configurator.bundle.js:343
-#: public/js/bom_configurator/bom_configurator.bundle.js:563
+#: public/js/bom_configurator/bom_configurator.bundle.js:353
+#: public/js/bom_configurator/bom_configurator.bundle.js:573
 #: templates/generators/bom.html:70
 msgid "Workstation"
 msgstr "ایستگاه کاری"
@@ -57811,8 +57894,8 @@ msgstr "وضعیت ایستگاه کاری"
 #: manufacturing/doctype/workstation/workstation.json
 #: manufacturing/doctype/workstation_type/workstation_type.json
 #: manufacturing/workspace/manufacturing/manufacturing.json
-#: public/js/bom_configurator/bom_configurator.bundle.js:337
-#: public/js/bom_configurator/bom_configurator.bundle.js:556
+#: public/js/bom_configurator/bom_configurator.bundle.js:347
+#: public/js/bom_configurator/bom_configurator.bundle.js:566
 msgid "Workstation Type"
 msgstr "نوع ایستگاه کاری"
 
@@ -58079,11 +58162,11 @@ msgstr "رنگ زرد"
 msgid "Yes"
 msgstr "بله"
 
-#: controllers/accounts_controller.py:3273
+#: controllers/accounts_controller.py:3264
 msgid "You are not allowed to update as per the conditions set in {} Workflow."
 msgstr "شما مجاز به به روز رسانی طبق شرایط تنظیم شده در {} گردش کار نیستید."
 
-#: accounts/general_ledger.py:726
+#: accounts/general_ledger.py:729
 msgid "You are not authorized to add or update entries before {0}"
 msgstr "شما مجاز به افزودن یا به‌روزرسانی ورودی‌ها قبل از {0} نیستید"
 
@@ -58091,7 +58174,7 @@ msgstr "شما مجاز به افزودن یا به‌روزرسانی ورود�
 msgid "You are not authorized to make/edit Stock Transactions for Item {0} under warehouse {1} before this time."
 msgstr "شما مجاز به انجام/ویرایش معاملات موجودی برای کالای {0} در انبار {1} قبل از این زمان نیستید."
 
-#: accounts/doctype/account/account.py:279
+#: accounts/doctype/account/account.py:277
 msgid "You are not authorized to set Frozen value"
 msgstr "شما مجاز به تنظیم مقدار Frozen نیستید"
 
@@ -58119,7 +58202,7 @@ msgstr "می توانید حساب مادر را به حساب ترازنامه 
 msgid "You can not cancel this Period Closing Voucher, please cancel the future Period Closing Vouchers first"
 msgstr "شما نمی توانید این کوپن اختتامیه دوره را لغو کنید، لطفاً ابتدا کوپن های اختتامیه دوره آینده را لغو کنید"
 
-#: accounts/doctype/journal_entry/journal_entry.py:642
+#: accounts/doctype/journal_entry/journal_entry.py:647
 msgid "You can not enter current voucher in 'Against Journal Entry' column"
 msgstr "شما نمی توانید کوپن فعلی را در ستون \"در مقابل ثبت دفتر روزنامه\" وارد کنید"
 
@@ -58164,11 +58247,11 @@ msgstr "شما نمی توانید یک {0} در دوره حسابداری بس�
 msgid "You cannot create or cancel any accounting entries with in the closed Accounting Period {0}"
 msgstr "شما نمی توانید هیچ ورودی حسابداری را در دوره حسابداری بسته شده ایجاد یا لغو کنید {0}"
 
-#: accounts/general_ledger.py:746
+#: accounts/general_ledger.py:749
 msgid "You cannot create/amend any accounting entries till this date."
 msgstr "تا این تاریخ نمی توانید هیچ ورودی حسابداری ایجاد یا اصلاح کنید."
 
-#: accounts/doctype/journal_entry/journal_entry.py:876
+#: accounts/doctype/journal_entry/journal_entry.py:881
 msgid "You cannot credit and debit same account at the same time"
 msgstr "شما نمی توانید یک حساب را همزمان اعتبار و بدهی کنید"
 
@@ -58200,7 +58283,7 @@ msgstr "شما نمی توانید سفارش خالی ارسال کنید."
 msgid "You cannot submit the order without payment."
 msgstr "شما نمی توانید سفارش را بدون پرداخت ارسال کنید."
 
-#: controllers/accounts_controller.py:3249
+#: controllers/accounts_controller.py:3240
 msgid "You do not have permissions to {} items in a {}."
 msgstr "شما مجوز {} مورد در {} را ندارید."
 
@@ -58220,7 +58303,7 @@ msgstr "هنگام ایجاد فاکتورهای افتتاحیه {} خطا دا
 msgid "You have already selected items from {0} {1}"
 msgstr "شما قبلاً مواردی را از {0} {1} انتخاب کرده اید"
 
-#: projects/doctype/project/project.py:335
+#: projects/doctype/project/project.py:342
 msgid "You have been invited to collaborate on the project: {0}"
 msgstr "از شما برای همکاری در این پروژه دعوت شده است: {0}"
 
@@ -58369,6 +58452,10 @@ msgstr "شرح"
 msgid "development"
 msgstr "توسعه"
 
+#: selling/page/point_of_sale/pos_item_cart.js:423
+msgid "discount applied"
+msgstr ""
+
 #: selling/report/sales_person_commission_summary/sales_person_commission_summary.py:46
 #: selling/report/sales_person_wise_transaction_summary/sales_person_wise_transaction_summary.py:57
 msgid "doc_type"
@@ -58490,7 +58577,7 @@ msgstr "یا فرزندان آن"
 msgid "out of 5"
 msgstr "از 5"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1160
+#: accounts/doctype/payment_entry/payment_entry.py:1195
 msgid "paid to"
 msgstr "پرداخت شده به"
 
@@ -58551,7 +58638,7 @@ msgstr "quotation_item"
 msgid "ratings"
 msgstr "رتبه بندی ها"
 
-#: accounts/doctype/payment_entry/payment_entry.py:1160
+#: accounts/doctype/payment_entry/payment_entry.py:1195
 msgid "received from"
 msgstr "دریافت شده از"
 
@@ -58654,7 +58741,7 @@ msgstr "{0} ({1}) نمی تواند بیشتر از مقدار برنامه ری
 msgid "{0} <b>{1}</b> has submitted Assets. Remove Item <b>{2}</b> from table to continue."
 msgstr "{0} <b>{1}</b> دارایی‌ها را ارسال کرده است. برای ادامه، مورد <b>{2}</b> را از جدول حذف کنید."
 
-#: controllers/accounts_controller.py:2021
+#: controllers/accounts_controller.py:2012
 msgid "{0} Account not found against Customer {1}."
 msgstr "{0} حساب در مقابل مشتری پیدا نشد {1}."
 
@@ -58674,7 +58761,7 @@ msgstr "{0} کوپن استفاده شده {1} است. مقدار مجاز تم�
 msgid "{0} Digest"
 msgstr "{0} خلاصه"
 
-#: accounts/utils.py:1332
+#: accounts/utils.py:1334
 msgid "{0} Number {1} is already used in {2} {3}"
 msgstr "{0} شماره {1} قبلاً در {2} {3} استفاده شده است"
 
@@ -58702,19 +58789,19 @@ msgstr "حساب {0} از نوع {1} نیست"
 msgid "{0} account not found while submitting purchase receipt"
 msgstr "هنگام ارسال رسید خرید، حساب {0} پیدا نشد"
 
-#: accounts/doctype/journal_entry/journal_entry.py:996
+#: accounts/doctype/journal_entry/journal_entry.py:1001
 msgid "{0} against Bill {1} dated {2}"
 msgstr "{0} در برابر لایحه {1} مورخ {2}"
 
-#: accounts/doctype/journal_entry/journal_entry.py:1005
+#: accounts/doctype/journal_entry/journal_entry.py:1010
 msgid "{0} against Purchase Order {1}"
 msgstr "{0} در مقابل سفارش خرید {1}"
 
-#: accounts/doctype/journal_entry/journal_entry.py:972
+#: accounts/doctype/journal_entry/journal_entry.py:977
 msgid "{0} against Sales Invoice {1}"
 msgstr "{0} در برابر فاکتور فروش {1}"
 
-#: accounts/doctype/journal_entry/journal_entry.py:979
+#: accounts/doctype/journal_entry/journal_entry.py:984
 msgid "{0} against Sales Order {1}"
 msgstr "{0} در برابر سفارش فروش {1}"
 
@@ -58742,6 +58829,10 @@ msgstr "{0} نمی تواند منفی باشد"
 #: accounts/doctype/cost_center_allocation/cost_center_allocation.py:136
 msgid "{0} cannot be used as a Main Cost Center because it has been used as child in Cost Center Allocation {1}"
 msgstr "{0} نمی‌تواند به‌عنوان مرکز هزینه اصلی استفاده شود زیرا به‌عنوان فرزند در تخصیص مرکز هزینه {1} استفاده شده است."
+
+#: accounts/doctype/payment_request/payment_request.py:110
+msgid "{0} cannot be zero"
+msgstr ""
 
 #: manufacturing/doctype/production_plan/production_plan.py:797
 #: manufacturing/doctype/production_plan/production_plan.py:891
@@ -58776,7 +58867,7 @@ msgstr "{0} دو بار {1} در مالیات مورد وارد شد"
 msgid "{0} for {1}"
 msgstr "{0} برای {1}"
 
-#: accounts/doctype/payment_entry/payment_entry.py:371
+#: accounts/doctype/payment_entry/payment_entry.py:403
 msgid "{0} has Payment Term based allocation enabled. Select a Payment Term for Row #{1} in Payment References section"
 msgstr "{0} تخصیص مبتنی بر مدت پرداخت را فعال کرده است. در بخش مراجع پرداخت، یک شرایط پرداخت برای ردیف #{1} انتخاب کنید"
 
@@ -58788,7 +58879,7 @@ msgstr "{0} با موفقیت ارسال شد"
 msgid "{0} hours"
 msgstr ""
 
-#: controllers/accounts_controller.py:2340
+#: controllers/accounts_controller.py:2331
 msgid "{0} in row {1}"
 msgstr "{0} در ردیف {1}"
 
@@ -58810,7 +58901,7 @@ msgid "{0} is blocked so this transaction cannot proceed"
 msgstr "{0} مسدود شده است بنابراین این تراکنش نمی تواند ادامه یابد"
 
 #: accounts/doctype/budget/budget.py:57
-#: accounts/doctype/payment_entry/payment_entry.py:574
+#: accounts/doctype/payment_entry/payment_entry.py:609
 #: accounts/report/general_ledger/general_ledger.py:53
 #: accounts/report/pos_register/pos_register.py:107 controllers/trends.py:50
 msgid "{0} is mandatory"
@@ -58822,7 +58913,7 @@ msgstr "{0} برای مورد {1} اجباری است"
 
 #: accounts/doctype/gl_entry/gl_entry.py:220
 #: accounts/doctype/payment_ledger_entry/payment_ledger_entry.py:101
-#: accounts/general_ledger.py:770
+#: accounts/general_ledger.py:773
 msgid "{0} is mandatory for account {1}"
 msgstr "{0} برای حساب {1} اجباری است"
 
@@ -58830,7 +58921,7 @@ msgstr "{0} برای حساب {1} اجباری است"
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}"
 msgstr "{0} اجباری است. شاید رکورد تبادل ارز برای {1} تا {2} ایجاد نشده باشد"
 
-#: controllers/accounts_controller.py:2618
+#: controllers/accounts_controller.py:2609
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}."
 msgstr "{0} اجباری است. شاید رکورد تبادل ارز برای {1} تا {2} ایجاد نشده باشد."
 
@@ -58866,7 +58957,7 @@ msgstr ""
 msgid "{0} is not the default supplier for any items."
 msgstr "{0} تامین کننده پیش فرض هیچ موردی نیست."
 
-#: accounts/doctype/payment_entry/payment_entry.py:2399
+#: accounts/doctype/payment_entry/payment_entry.py:2809
 msgid "{0} is on hold till {1}"
 msgstr "{0} تا {1} در انتظار است"
 
@@ -58974,9 +59065,9 @@ msgstr "{0} {1} نمی تواند به روز شود. اگر نیاز به ای�
 msgid "{0} {1} created"
 msgstr "{0} {1} ایجاد شد"
 
-#: accounts/doctype/payment_entry/payment_entry.py:536
-#: accounts/doctype/payment_entry/payment_entry.py:594
-#: accounts/doctype/payment_entry/payment_entry.py:2140
+#: accounts/doctype/payment_entry/payment_entry.py:571
+#: accounts/doctype/payment_entry/payment_entry.py:629
+#: accounts/doctype/payment_entry/payment_entry.py:2549
 msgid "{0} {1} does not exist"
 msgstr "{0} {1} وجود ندارد"
 
@@ -58984,11 +59075,11 @@ msgstr "{0} {1} وجود ندارد"
 msgid "{0} {1} has accounting entries in currency {2} for company {3}. Please select a receivable or payable account with currency {2}."
 msgstr "{0} {1} دارای ورودی های حسابداری به ارز {2} برای شرکت {3} است. لطفاً یک حساب دریافتنی یا پرداختنی با ارز {2} انتخاب کنید."
 
-#: accounts/doctype/payment_entry/payment_entry.py:381
+#: accounts/doctype/payment_entry/payment_entry.py:413
 msgid "{0} {1} has already been fully paid."
 msgstr "{0} {1} قبلاً به طور کامل پرداخت شده است."
 
-#: accounts/doctype/payment_entry/payment_entry.py:393
+#: accounts/doctype/payment_entry/payment_entry.py:425
 msgid "{0} {1} has already been partly paid. Please use the 'Get Outstanding Invoice' or the 'Get Outstanding Orders' button to get the latest outstanding amounts."
 msgstr "{0} {1} قبلاً تا حدی پرداخت شده است. لطفاً از دکمه «دریافت صورتحساب معوق» یا «دریافت سفارش‌های معوق» برای دریافت آخرین مبالغ معوق استفاده کنید."
 
@@ -59006,7 +59097,7 @@ msgstr "{0} {1} ارسال نشده است، بنابراین عمل نمی تو
 msgid "{0} {1} is allocated twice in this Bank Transaction"
 msgstr "{0} {1} دو بار در این تراکنش بانکی تخصیص داده شده است"
 
-#: accounts/doctype/payment_entry/payment_entry.py:624
+#: accounts/doctype/payment_entry/payment_entry.py:659
 msgid "{0} {1} is associated with {2}, but Party Account is {3}"
 msgstr "{0} {1} با {2} مرتبط است، اما حساب طرف {3} است"
 
@@ -59023,7 +59114,7 @@ msgstr "{0} {1} لغو یا متوقف شده است"
 msgid "{0} {1} is cancelled so the action cannot be completed"
 msgstr "{0} {1} لغو شده است بنابراین عمل نمی تواند تکمیل شود"
 
-#: accounts/doctype/journal_entry/journal_entry.py:790
+#: accounts/doctype/journal_entry/journal_entry.py:795
 msgid "{0} {1} is closed"
 msgstr "{0} {1} بسته است"
 
@@ -59035,7 +59126,7 @@ msgstr "{0} {1} غیرفعال است"
 msgid "{0} {1} is frozen"
 msgstr "{0} {1} ثابت است"
 
-#: accounts/doctype/journal_entry/journal_entry.py:787
+#: accounts/doctype/journal_entry/journal_entry.py:792
 msgid "{0} {1} is fully billed"
 msgstr "{0} {1} به طور کامل صورتحساب دارد"
 
@@ -59043,7 +59134,7 @@ msgstr "{0} {1} به طور کامل صورتحساب دارد"
 msgid "{0} {1} is not active"
 msgstr "{0} {1} فعال نیست"
 
-#: accounts/doctype/payment_entry/payment_entry.py:601
+#: accounts/doctype/payment_entry/payment_entry.py:636
 msgid "{0} {1} is not associated with {2} {3}"
 msgstr "{0} {1} با {2} {3} مرتبط نیست"
 
@@ -59051,12 +59142,12 @@ msgstr "{0} {1} با {2} {3} مرتبط نیست"
 msgid "{0} {1} is not in any active Fiscal Year"
 msgstr "{0} {1} در هیچ سال مالی فعالی نیست"
 
-#: accounts/doctype/journal_entry/journal_entry.py:784
-#: accounts/doctype/journal_entry/journal_entry.py:825
+#: accounts/doctype/journal_entry/journal_entry.py:789
+#: accounts/doctype/journal_entry/journal_entry.py:830
 msgid "{0} {1} is not submitted"
 msgstr "{0} {1} ارسال نشده است"
 
-#: accounts/doctype/payment_entry/payment_entry.py:634
+#: accounts/doctype/payment_entry/payment_entry.py:669
 msgid "{0} {1} is on hold"
 msgstr "{0} {1} در انتظار است"
 
@@ -59064,7 +59155,7 @@ msgstr "{0} {1} در انتظار است"
 msgid "{0} {1} is {2}"
 msgstr "{0} {1} {2} است"
 
-#: accounts/doctype/payment_entry/payment_entry.py:640
+#: accounts/doctype/payment_entry/payment_entry.py:675
 msgid "{0} {1} must be submitted"
 msgstr "{0} {1} باید ارسال شود"
 
@@ -59161,7 +59252,7 @@ msgstr "{0}، عملیات {1} را قبل از عملیات {2} تکمیل کن
 msgid "{0}: {1} does not exists"
 msgstr "{0}: {1} وجود ندارد"
 
-#: accounts/doctype/payment_entry/payment_entry.js:931
+#: accounts/doctype/payment_entry/payment_entry.js:951
 msgid "{0}: {1} must be less than {2}"
 msgstr "{0}: {1} باید کمتر از {2} باشد"
 
