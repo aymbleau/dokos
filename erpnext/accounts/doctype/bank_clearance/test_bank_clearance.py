@@ -12,7 +12,6 @@ from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.stock.doctype.item.test_item import create_item
 from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
-from erpnext.tests.utils import if_lending_app_installed, if_lending_app_not_installed
 
 
 class TestBankClearance(unittest.TestCase):
@@ -41,59 +40,6 @@ class TestBankClearance(unittest.TestCase):
 		bank_clearance.to_date = getdate()
 		bank_clearance.get_payment_entries()
 		self.assertEqual(len(bank_clearance.payment_entries), 1)
-
-	@if_lending_app_installed
-	def test_bank_clearance_with_loan(self):
-		from lending.loan_management.doctype.loan.test_loan import (
-			create_loan,
-			create_loan_accounts,
-			create_loan_product,
-			create_repayment_entry,
-			make_loan_disbursement_entry,
-		)
-
-		def create_loan_masters():
-			create_loan_product(
-				"Clearance Loan",
-				"Clearance Loan",
-				2000000,
-				13.5,
-				25,
-				0,
-				5,
-				"Cash",
-				"_Test Bank Clearance - _TC",
-				"_Test Bank Clearance - _TC",
-				"Loan Account - _TC",
-				"Interest Income Account - _TC",
-				"Penalty Income Account - _TC",
-			)
-
-		def make_loan():
-			loan = create_loan(
-				"_Test Customer",
-				"Clearance Loan",
-				280000,
-				"Repay Over Number of Periods",
-				20,
-				applicant_type="Customer",
-			)
-			loan.submit()
-			make_loan_disbursement_entry(loan.name, loan.loan_amount, disbursement_date=getdate())
-			repayment_entry = create_repayment_entry(loan.name, "_Test Customer", getdate(), loan.loan_amount)
-			repayment_entry.save()
-			repayment_entry.submit()
-
-		create_loan_accounts()
-		create_loan_masters()
-		make_loan()
-
-		bank_clearance = frappe.get_doc("Bank Clearance")
-		bank_clearance.account = "_Test Bank Clearance - _TC"
-		bank_clearance.from_date = add_months(getdate(), -1)
-		bank_clearance.to_date = getdate()
-		bank_clearance.get_payment_entries()
-		self.assertEqual(len(bank_clearance.payment_entries), 3)
 
 	def test_update_clearance_date_on_si(self):
 		sales_invoice = make_pos_sales_invoice()
@@ -128,15 +74,6 @@ def clear_payment_entries():
 
 def clear_pos_sales_invoices():
 	frappe.db.delete("Sales Invoice", {"is_pos": 1})
-
-
-@if_lending_app_installed
-def clear_loan_transactions():
-	for dt in [
-		"Loan Disbursement",
-		"Loan Repayment",
-	]:
-		frappe.db.delete(dt)
 
 
 def make_bank_account():
