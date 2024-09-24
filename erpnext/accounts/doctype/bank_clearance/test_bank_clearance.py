@@ -26,7 +26,6 @@ class TestBankClearance(unittest.TestCase):
 		create_cost_center(cost_center_name="_Test Cost Center", company="_Test Company")
 
 		clear_payment_entries()
-		clear_loan_transactions()
 		clear_pos_sales_invoices()
 		make_bank_account()
 		add_transactions()
