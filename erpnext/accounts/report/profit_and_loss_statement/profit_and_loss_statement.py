@@ -154,7 +154,7 @@ def get_net_profit_loss(income, expense, period_list, company, currency=None, co
 
 
 def get_chart_data(filters, columns, income, expense, net_profit_loss, currency):
-	labels = [d.get("label") for d in columns[2:]]
+	labels = [d.get("label") for d in columns[3:]]
 
 	income_data, expense_data, net_profit = [], [], []
 
@@ -184,6 +184,11 @@ def get_chart_data(filters, columns, income, expense, net_profit_loss, currency)
 		chart["type"] = "line"
 
 	chart["fieldtype"] = "Currency"
+	chart["colors"] = [
+		"#2490EF",
+		"#ffa00a",
+		"#2F9D58" if net_profit and flt(net_profit[0]) > 0 else "#718096",
+	]
 	chart["options"] = "currency"
 	chart["currency"] = currency
 
