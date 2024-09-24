@@ -410,6 +410,10 @@ class PaymentRequest(Document):
 				"payment_gateways_references",
 				{"payment_gateway": self.payment_gateway, "customer_id": customer_id},
 			)
+			if not customer.mode_of_payment:
+				customer.mode_of_payment = frappe.get_cached_value(
+					"Mode of Payment", dict(payment_gateway=self.payment_gateway, enabled=True)
+				)
 			customer.save()
 
 	def create_payment_entry(self, submit=True, reference_no=None):
