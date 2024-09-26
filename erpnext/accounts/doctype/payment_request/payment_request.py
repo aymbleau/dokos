@@ -276,8 +276,11 @@ class PaymentRequest(Document):
 
 	def check_immediate_payment_for_gateway(self) -> bool:
 		"""Returns a boolean"""
-		controller = _get_payment_gateway_controller(self.payment_gateway)
-		return can_make_immediate_payment(self, controller)
+		try:
+			controller = _get_payment_gateway_controller(self.payment_gateway)
+			return can_make_immediate_payment(self, controller)
+		except frappe.exceptions.ValidationError:
+			return False
 
 	@frappe.whitelist()
 	def process_payment_immediately(self):
@@ -446,14 +449,11 @@ class PaymentRequest(Document):
 		frappe.flags.ignore_permissions = True
 
 		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
-		ref_doc.currency = ref_doc.get("currency", self.currency)
 
-		company_currency = ref_doc.get(
-			"company_currency", frappe.db.get_value("Company", ref_doc.company, "default_currency")
-		)
-
-		if self.reference_doctype == "Sales Invoice":
+		if self.reference_doctype in ["Sales Invoice", "POS Invoice"]:
 			party_account = ref_doc.debit_to
+		elif self.reference_doctype == "Purchase Invoice":
+			party_account = ref_doc.credit_to
 		else:
 			party_account = get_party_account(
 				"Customer", ref_doc.get("customer"), ref_doc.company, tax_category=ref_doc.get("tax_category")
@@ -467,9 +467,27 @@ class PaymentRequest(Document):
 
 		party_amount = bank_amount = self.outstanding_amount
 
-		if party_account_currency == company_currency and party_account_currency != self.currency:
+		# @dokos
+		mode_of_payment_defaults = (
+			frappe.db.get_value(
+				"Mode of Payment Account",
+				dict(parent=self.mode_of_payment, company=ref_doc.company),
+				["fee_account", "tax_account", "cost_center"],
+				as_dict=1,
+			)
+			if self.mode_of_payment
+			else dict()
+		)
+
+		self.get_payment_gateway_fees(reference_no)
+		total_fees = self.get_total_fees(mode_of_payment_defaults)
+		# @dokos
+
+		if party_account_currency == ref_doc.company_currency and party_account_currency != self.currency:
 			exchange_rate = ref_doc.get("conversion_rate")
-			bank_amount = flt(self.outstanding_amount / exchange_rate, self.precision("grand_total"))
+			bank_amount = (
+				flt(self.outstanding_amount / exchange_rate, self.precision("grand_total")) - total_fees
+			)  # @dokos
 
 		# outstanding amount is already in Part's account currency
 		payment_entry = get_payment_entry(
@@ -510,29 +528,8 @@ class PaymentRequest(Document):
 		)
 
 		# @dokos
-		self.get_payment_gateway_fees(reference_no)
-		mode_of_payment_defaults = (
-			frappe.db.get_value(
-				"Mode of Payment Account",
-				dict(parent=self.mode_of_payment, company=ref_doc.company),
-				["fee_account", "tax_account", "cost_center"],
-				as_dict=1,
-			)
-			if self.mode_of_payment
-			else dict()
-		)
-
-		total_fee_amount = 0.0
-		for value in ["fee", "tax"]:
-			if (
-				self.get(f"{value}_amount")
-				and mode_of_payment_defaults.get(f"{value}_account")
-				and mode_of_payment_defaults.get("cost_center")
-			):
-				total_fee_amount += flt(self.get(f"{value}_amount")) * flt(
-					self.get("target_exchange_rate", 1)
-				)
-
+		if total_fees:
+			for value in ["fee", "tax"]:
 				payment_entry.append(
 					"deductions",
 					{
@@ -542,16 +539,6 @@ class PaymentRequest(Document):
 					},
 				)
 		# @dokos
-
-		payment_entry.paid_amount = flt(self.base_amount or self.grand_total) - total_fee_amount
-
-		if party_account_currency == ref_doc.company_currency and party_account_currency != self.currency:
-			amount = payment_entry.base_paid_amount - total_fee_amount
-		else:
-			amount = self.grand_total - total_fee_amount
-
-		payment_entry.received_amount = amount
-		payment_entry.get("references")[0].allocated_amount = amount + total_fee_amount
 
 		# Update 'Paid Amount' on Forex transactions
 		if self.currency != ref_doc.company_currency:
@@ -592,6 +579,20 @@ class PaymentRequest(Document):
 			payment_entry.submit()
 
 		return payment_entry
+
+	def get_total_fees(self, mode_of_payment_defaults):
+		total_fee_amount = 0.0
+		for value in ["fee", "tax"]:
+			if (
+				self.get(f"{value}_amount")
+				and mode_of_payment_defaults.get(f"{value}_account")
+				and mode_of_payment_defaults.get("cost_center")
+			):
+				total_fee_amount += flt(self.get(f"{value}_amount")) * flt(
+					self.get("target_exchange_rate", 1)
+				)
+
+		return total_fee_amount
 
 	def get_payment_gateway_fees(self, reference_no=None):
 		if self.payment_gateway and reference_no:

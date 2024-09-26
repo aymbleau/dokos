@@ -443,7 +443,7 @@ class TestPaymentRequest(FrappeTestCase):
 		# creating a more payment Request must not allowed
 		self.assertRaisesRegex(
 			frappe.exceptions.ValidationError,
-			re.compile(r"Payment Request is already created"),
+			re.compile(r"There is no outstanding amount for this reference"),  # @dokos
 			make_payment_request,
 			dt="Sales Order",
 			dn=so.name,
@@ -452,10 +452,12 @@ class TestPaymentRequest(FrappeTestCase):
 			return_doc=1,
 		)
 
+	@change_settings(
+		"Accounts Settings",
+		{"allow_multi_currency_invoices_against_single_party_account": 1},
+	)
 	def test_multiple_payment_if_partially_paid_for_multi_currency(self):
-		pi = make_purchase_invoice(
-			currency="USD", credit_to="_Test Payable USD - _TC", conversion_rate=50, qty=1, rate=100
-		)
+		pi = make_purchase_invoice(currency="USD", conversion_rate=50, qty=1, rate=100)
 
 		pr = make_payment_request(
 			dt="Purchase Invoice",
