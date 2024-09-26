@@ -12,6 +12,7 @@ from frappe.utils import flt, get_url, nowdate
 from frappe.utils.background_jobs import enqueue
 from payments.utils.utils import can_make_immediate_payment
 
+from erpnext import get_company_currency
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
 )
@@ -63,6 +64,8 @@ class PaymentRequest(Document):
 		mode_of_payment: DF.Link | None
 		mute_email: DF.Check
 		naming_series: DF.Literal["ACC-PRQ-.YYYY.-.MM.-.DD.-"]
+		outstanding_amount: DF.Currency
+		party_account_currency: DF.Link | None
 		payment_channel: DF.Literal["Email", "Phone", "Other"]
 		payment_gateway: DF.Link | None
 		payment_gateway_account: DF.Link | None
@@ -108,7 +111,10 @@ class PaymentRequest(Document):
 
 	def set_payment_request_type(self):
 		self.payment_request_type = "Inward"
-		if self.reference_doctype in frappe.get_hooks("advance_payment_payable_doctypes"):
+		if self.reference_doctype in [
+			*frappe.get_hooks("advance_payment_payable_doctypes"),
+			"Purchase Invoice",
+		]:  # @dokos
 			self.payment_request_type = "Outward"
 			self.mute_email = True
 
@@ -117,6 +123,12 @@ class PaymentRequest(Document):
 			frappe.throw(_("To create a Payment Request reference document is required"))
 
 	def validate_payment_request_amount(self):
+		if self.grand_total == 0:
+			frappe.throw(
+				_("{0} cannot be zero").format(self.get_label_from_fieldname("grand_total")),
+				title=_("Invalid Amount"),
+			)
+
 		existing_payment_request_amount = flt(
 			get_existing_payment_request_amount(self.reference_doctype, self.reference_name)
 		)
@@ -157,16 +169,28 @@ class PaymentRequest(Document):
 		elif self.account:  # @dokos
 			return self.account
 
-	def on_change(self):
-		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
-		advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
-			"advance_payment_payable_doctypes"
-		)
-		if self.reference_doctype in advance_payment_doctypes:
-			# set advance payment status
-			ref_doc.set_advance_payment_status()
-
 	def before_submit(self):
+		if (
+			self.currency != self.party_account_currency
+			and self.party_account_currency == get_company_currency(self.company)
+		):
+			# set outstanding amount in party account currency
+			invoice = frappe.get_value(
+				self.reference_doctype,
+				self.reference_name,
+				["rounded_total", "grand_total", "base_rounded_total", "base_grand_total"],
+				as_dict=1,
+			)
+			grand_total = invoice.get("rounded_total") or invoice.get("grand_total")
+			base_grand_total = invoice.get("base_rounded_total") or invoice.get("base_grand_total")
+			self.outstanding_amount = flt(
+				self.grand_total / grand_total * base_grand_total,
+				self.precision("outstanding_amount"),
+			)
+
+		else:
+			self.outstanding_amount = self.grand_total
+
 		if self.payment_request_type == "Outward":
 			self.status = "Initiated"
 		elif self.payment_request_type == "Inward":
@@ -184,6 +208,9 @@ class PaymentRequest(Document):
 				if not (self.mute_email or self.flags.mute_email):
 					self.send_email()
 					self.make_communication_entry()
+
+	def on_submit(self):
+		self.update_reference_advance_payment_status()
 
 	def request_phone_payment(self):
 		controller = _get_payment_gateway_controller(self.payment_gateway)
@@ -222,6 +249,7 @@ class PaymentRequest(Document):
 	def on_cancel(self):
 		self.check_if_payment_entry_exists()
 		self.set_as_cancelled()
+		self.update_reference_advance_payment_status()
 
 		advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
 			"advance_payment_payable_doctypes"
@@ -248,8 +276,11 @@ class PaymentRequest(Document):
 
 	def check_immediate_payment_for_gateway(self) -> bool:
 		"""Returns a boolean"""
-		controller = _get_payment_gateway_controller(self.payment_gateway)
-		return can_make_immediate_payment(self, controller)
+		try:
+			controller = _get_payment_gateway_controller(self.payment_gateway)
+			return can_make_immediate_payment(self, controller)
+		except frappe.exceptions.ValidationError:
+			return False
 
 	@frappe.whitelist()
 	def process_payment_immediately(self):
@@ -422,53 +453,25 @@ class PaymentRequest(Document):
 		frappe.flags.ignore_permissions = True
 
 		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
-		ref_doc.currency = ref_doc.get("currency", self.currency)
 
-		company_currency = ref_doc.get(
-			"company_currency", frappe.db.get_value("Company", ref_doc.company, "default_currency")
-		)
-
-		if self.reference_doctype == "Sales Invoice":
+		if self.reference_doctype in ["Sales Invoice", "POS Invoice"]:
 			party_account = ref_doc.debit_to
+		elif self.reference_doctype == "Purchase Invoice":
+			party_account = ref_doc.credit_to
 		else:
 			party_account = get_party_account(
 				"Customer", ref_doc.get("customer"), ref_doc.company, tax_category=ref_doc.get("tax_category")
 			)  # @dokos
 
-		party_account_currency = ref_doc.get("party_account_currency") or get_account_currency(party_account)
-		bank_amount = self.grand_total
-		if party_account_currency == company_currency and party_account_currency != self.currency:
-			party_amount = ref_doc.get("base_rounded_total") or ref_doc.get("base_grand_total")
-		else:
-			party_amount = self.grand_total
-
-		payment_entry = get_payment_entry(
-			self.reference_doctype,
-			self.reference_name,
-			party_amount=party_amount,
-			bank_account=self.get_payment_account(),
-			bank_amount=bank_amount,
+		party_account_currency = (
+			self.get("party_account_currency")
+			or ref_doc.get("party_account_currency")
+			or get_account_currency(party_account)
 		)
 
-		payment_entry.setup_party_account_field()
-		payment_entry.set_missing_values()
-		payment_entry.set_exchange_rate()
-
-		payment_entry.update(
-			{
-				"reference_no": reference_no if reference_no else (self.transaction_reference or self.name),
-				"reference_date": nowdate(),
-				"mode_of_payment": self.mode_of_payment,
-				"remarks": _("Payment Entry against {0} {1} via Payment Request {2}").format(
-					self.reference_doctype, self.reference_name, self.name
-				),
-				"cost_center": self.get("cost_center"),
-				"project": self.get("project"),
-			}
-		)
+		party_amount = bank_amount = self.outstanding_amount
 
 		# @dokos
-		self.get_payment_gateway_fees(reference_no)
 		mode_of_payment_defaults = (
 			frappe.db.get_value(
 				"Mode of Payment Account",
@@ -480,17 +483,57 @@ class PaymentRequest(Document):
 			else dict()
 		)
 
-		total_fee_amount = 0.0
-		for value in ["fee", "tax"]:
-			if (
-				self.get(f"{value}_amount")
-				and mode_of_payment_defaults.get(f"{value}_account")
-				and mode_of_payment_defaults.get("cost_center")
-			):
-				total_fee_amount += flt(self.get(f"{value}_amount")) * flt(
-					self.get("target_exchange_rate", 1)
-				)
+		self.get_payment_gateway_fees(reference_no)
+		total_fees = self.get_total_fees(mode_of_payment_defaults)
+		# @dokos
 
+		if party_account_currency == ref_doc.company_currency and party_account_currency != self.currency:
+			exchange_rate = ref_doc.get("conversion_rate")
+			bank_amount = (
+				flt(self.outstanding_amount / exchange_rate, self.precision("grand_total")) - total_fees
+			)  # @dokos
+
+		# outstanding amount is already in Part's account currency
+		payment_entry = get_payment_entry(
+			self.reference_doctype,
+			self.reference_name,
+			party_amount=party_amount,
+			bank_account=self.get_payment_account(),
+			bank_amount=bank_amount,
+			created_from_payment_request=True,
+		)
+
+		payment_entry.setup_party_account_field()
+		payment_entry.set_missing_values()
+		payment_entry.set_exchange_rate()
+
+		payment_entry.update(
+			{
+				"mode_of_payment": self.mode_of_payment,
+				"reference_no": reference_no
+				if reference_no
+				else (self.transaction_reference or self.name),  # @dokos
+				"reference_date": nowdate(),
+				"remarks": _("Payment Entry against {0} {1} via Payment Request {2}").format(
+					self.reference_doctype, self.reference_name, self.name
+				),
+			}
+		)
+
+		# Allocate payment_request for each reference in payment_entry (Payment Term can splits the row)
+		self._allocate_payment_request_to_pe_references(references=payment_entry.references)
+
+		# Update dimensions
+		payment_entry.update(
+			{
+				"cost_center": self.get("cost_center"),
+				"project": self.get("project"),
+			}
+		)
+
+		# @dokos
+		if total_fees:
+			for value in ["fee", "tax"]:
 				payment_entry.append(
 					"deductions",
 					{
@@ -500,16 +543,6 @@ class PaymentRequest(Document):
 					},
 				)
 		# @dokos
-
-		payment_entry.paid_amount = flt(self.base_amount or self.grand_total) - total_fee_amount
-
-		if party_account_currency == ref_doc.company_currency and party_account_currency != self.currency:
-			amount = payment_entry.base_paid_amount - total_fee_amount
-		else:
-			amount = self.grand_total - total_fee_amount
-
-		payment_entry.received_amount = amount
-		payment_entry.get("references")[0].allocated_amount = amount + total_fee_amount
 
 		# Update 'Paid Amount' on Forex transactions
 		if self.currency != ref_doc.company_currency:
@@ -522,7 +555,9 @@ class PaymentRequest(Document):
 					payment_entry.target_exchange_rate * payment_entry.received_amount
 				)
 
-		payment_entry.set_amounts()
+		payment_entry.set_total_allocated_amount()
+		payment_entry.set_unallocated_amount()
+		payment_entry.set_difference_amount()
 
 		# @dokos
 		if payment_entry.difference_amount:
@@ -548,6 +583,20 @@ class PaymentRequest(Document):
 			payment_entry.submit()
 
 		return payment_entry
+
+	def get_total_fees(self, mode_of_payment_defaults):
+		total_fee_amount = 0.0
+		for value in ["fee", "tax"]:
+			if (
+				self.get(f"{value}_amount")
+				and mode_of_payment_defaults.get(f"{value}_account")
+				and mode_of_payment_defaults.get("cost_center")
+			):
+				total_fee_amount += flt(self.get(f"{value}_amount")) * flt(
+					self.get("target_exchange_rate", 1)
+				)
+
+		return total_fee_amount
 
 	def get_payment_gateway_fees(self, reference_no=None):
 		if self.payment_gateway and reference_no:
@@ -714,6 +763,70 @@ class PaymentRequest(Document):
 					"Subscription", self.subscription, "mode_of_payment", self.mode_of_payment
 				)
 
+	def update_reference_advance_payment_status(self):
+		advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
+			"advance_payment_payable_doctypes"
+		)
+		if self.reference_doctype in advance_payment_doctypes:
+			ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+			ref_doc.set_advance_payment_status()
+
+	def _allocate_payment_request_to_pe_references(self, references):
+		"""
+		Allocate the Payment Request to the Payment Entry references based on\n
+		    - Allocated Amount.
+		    - Outstanding Amount of Payment Request.\n
+		Payment Request is doc itself and references are the rows of Payment Entry.
+		"""
+		if len(references) == 1:
+			references[0].payment_request = self.name
+			return
+
+		precision = references[0].precision("allocated_amount")
+		outstanding_amount = self.outstanding_amount
+
+		# to manage rows
+		row_number = 1
+		MOVE_TO_NEXT_ROW = 1
+		TO_SKIP_NEW_ROW = 2
+		NEW_ROW_ADDED = False
+
+		while row_number <= len(references):
+			row = references[row_number - 1]
+
+			# update the idx to maintain the order
+			row.idx = row_number
+
+			if outstanding_amount == 0:
+				if not NEW_ROW_ADDED:
+					break
+
+				row_number += MOVE_TO_NEXT_ROW
+				continue
+
+			# allocate the payment request to the row
+			row.payment_request = self.name
+
+			if row.allocated_amount <= outstanding_amount:
+				outstanding_amount = flt(outstanding_amount - row.allocated_amount, precision)
+				row_number += MOVE_TO_NEXT_ROW
+			else:
+				remaining_allocated_amount = flt(row.allocated_amount - outstanding_amount, precision)
+				row.allocated_amount = outstanding_amount
+				outstanding_amount = 0
+
+				# create a new row without PR for remaining unallocated amount
+				new_row = frappe.copy_doc(row)
+				references.insert(row_number, new_row)
+
+				# update new row
+				new_row.idx = row_number + 1
+				new_row.payment_request = None
+				new_row.allocated_amount = remaining_allocated_amount
+
+				NEW_ROW_ADDED = True
+				row_number += TO_SKIP_NEW_ROW
+
 
 @frappe.whitelist(allow_guest=True)
 def get_or_make_payment_request(*args, **kwargs):
@@ -783,10 +896,14 @@ def make_payment_request(*args, **kwargs):
 		{"reference_doctype": ref_doc.doctype, "reference_name": ref_doc.name, "docstatus": 0},
 	)
 
+	# fetches existing payment request `grand_total` amount
 	existing_payment_request_amount = get_existing_payment_request_amount(ref_doc.doctype, ref_doc.name)
 
 	if existing_payment_request_amount:
 		grand_total -= existing_payment_request_amount
+
+		if not grand_total:
+			frappe.throw(_("Payment Request is already created"))
 
 	if draft_payment_request:
 		frappe.db.set_value(
@@ -811,9 +928,25 @@ def make_payment_request(*args, **kwargs):
 		elif hasattr(args, "make_sales_invoice"):
 			make_sales_invoice = args.get("make_sales_invoice")
 
+		party_type = args.get("party_type") or "Customer"
+		party_account_currency = ref_doc.party_account_currency
+
+		if not party_account_currency:
+			party_account = get_party_account(party_type, ref_doc.get(party_type.lower()), ref_doc.company)
+			party_account_currency = get_account_currency(party_account)
+
 		pr.update(
 			{
+				"payment_gateway_account": gateway_account.get("name"),
+				"payment_gateway": gateway_account.get("payment_gateway"),
+				"payment_account": gateway_account.get("payment_account"),
+				"payment_channel": gateway_account.get("payment_channel"),
+				"payment_request_type": "Outward"
+				if ref_doc.doctype
+				in [*frappe.get_hooks("advance_payment_payable_doctypes"), "Purchase Invoice"]  # @dokos
+				else "Inward",
 				"currency": args.currency or ref_doc.currency,
+				"party_account_currency": party_account_currency,
 				"grand_total": grand_total,
 				"email_to": email_to,
 				"subject": _("Payment Request for {0}").format(args.dn),
@@ -824,11 +957,8 @@ def make_payment_request(*args, **kwargs):
 				"message": args.message,
 				"print_format": args.print_format,
 				"subscription": args.subscription,
-				"payment_request_type": "Outward"
-				if ref_doc.doctype in frappe.get_hooks("advance_payment_payable_doctypes")
-				else "Inward",
 				"mode_of_payment": args.get("mode_of_payment"),
-				"party_type": args.get("party_type") or "Customer",
+				"party_type": party_type,
 				"party": args.get("party") or ref_doc.get("customer"),
 				"bank_account": bank_account,
 				"make_sales_invoice": make_sales_invoice,  # new standard @dokos
@@ -837,9 +967,6 @@ def make_payment_request(*args, **kwargs):
 					or args.order_type == "Shopping Cart"  # compat for webshop app
 					or gateway_account.get("payment_channel", "Email") != "Email"
 				),
-				"payment_gateway_account": gateway_account.get("name"),
-				"payment_gateway": gateway_account.get("payment_gateway"),
-				"payment_channel": gateway_account.get("payment_channel"),
 			}
 		)
 
@@ -885,13 +1012,15 @@ def get_amount(ref_doc, payment_account=None):
 	"""get amount based on doctype"""
 	dt = ref_doc.doctype
 	if dt in ["Sales Order", "Purchase Order"]:
-		grand_total = flt(ref_doc.rounded_total or ref_doc.grand_total) - flt(ref_doc.advance_paid)
+		grand_total = flt(ref_doc.rounded_total or ref_doc.grand_total) - flt(ref_doc.advance_paid)  # @dokos
 	elif dt in ["Sales Invoice", "Purchase Invoice"]:
 		if not ref_doc.get("is_pos"):
 			if ref_doc.party_account_currency == ref_doc.currency:
-				grand_total = flt(ref_doc.grand_total)
+				grand_total = flt(ref_doc.rounded_total or ref_doc.grand_total)
 			else:
-				grand_total = flt(ref_doc.base_grand_total) / ref_doc.conversion_rate
+				grand_total = flt(
+					flt(ref_doc.base_rounded_total or ref_doc.base_grand_total) / ref_doc.conversion_rate
+				)
 		elif dt == "Sales Invoice":
 			for pay in ref_doc.payments:
 				if pay.type == "Phone" and pay.account == payment_account:
@@ -912,19 +1041,21 @@ def get_amount(ref_doc, payment_account=None):
 
 
 def get_existing_payment_request_amount(ref_dt, ref_dn):
-	existing_payment_request_amount = frappe.db.sql(
-		"""
-		select sum(grand_total)
-		from `tabPayment Request`
-		where
-			reference_doctype = %s
-			and reference_name = %s
-			and docstatus = 1
-			and status != 'Paid'
-	""",
-		(ref_dt, ref_dn),
+	"""
+	Return the total amount of Payment Requests against a reference document.
+	"""
+	PR = frappe.qb.DocType("Payment Request")
+
+	response = (
+		frappe.qb.from_(PR)
+		.select(Sum(PR.grand_total))
+		.where(PR.reference_doctype == ref_dt)
+		.where(PR.reference_name == ref_dn)
+		.where(PR.docstatus == 1)
+		.run()
 	)
-	return flt(existing_payment_request_amount[0][0]) if existing_payment_request_amount else 0
+
+	return response[0][0] if response[0] else 0
 
 
 def get_gateway_details(args):  # nosemgrep
@@ -1005,42 +1136,66 @@ def make_status_as_paid(doc, method):
 				frappe.db.commit()
 
 
-def update_payment_req_status(doc, method):
-	# TODO: Link with payment entry
-	from erpnext.accounts.doctype.payment_entry.payment_entry import get_reference_details
+def update_payment_requests_as_per_pe_references(references=None, cancel=False):
+	"""
+	Update Payment Request's `Status` and `Outstanding Amount` based on Payment Entry Reference's `Allocated Amount`.
+	"""
+	if not references:
+		return
 
-	for ref in doc.references:
-		payment_request_name = frappe.db.get_value(
-			"Payment Request",
-			{
-				"reference_doctype": ref.reference_doctype,
-				"reference_name": ref.reference_name,
-				"docstatus": 1,
-			},
+	precision = references[0].precision("allocated_amount")
+
+	referenced_payment_requests = frappe.get_all(
+		"Payment Request",
+		filters={"name": ["in", {row.payment_request for row in references if row.payment_request}]},
+		fields=[
+			"name",
+			"grand_total",
+			"outstanding_amount",
+			"payment_request_type",
+		],
+	)
+
+	referenced_payment_requests = {pr.name: pr for pr in referenced_payment_requests}
+
+	for ref in references:
+		if not ref.payment_request:
+			continue
+
+		payment_request = referenced_payment_requests[ref.payment_request]
+		pr_outstanding = payment_request["outstanding_amount"]
+
+		# update outstanding amount
+		new_outstanding_amount = flt(
+			pr_outstanding + ref.allocated_amount if cancel else pr_outstanding - ref.allocated_amount,
+			precision,
 		)
 
-		if payment_request_name:
-			ref_details = get_reference_details(
-				ref.reference_doctype,
-				ref.reference_name,
-				doc.party_account_currency,
-				doc.party_type,
-				doc.party,
+		# to handle same payment request for the multiple allocations
+		payment_request["outstanding_amount"] = new_outstanding_amount
+
+		if not cancel and new_outstanding_amount < 0:
+			frappe.throw(
+				msg=_(
+					"The allocated amount is greater than the outstanding amount of Payment Request {0}"
+				).format(ref.payment_request),
+				title=_("Invalid Allocated Amount"),
 			)
-			pay_req_doc = frappe.get_doc("Payment Request", payment_request_name)
-			status = pay_req_doc.status
 
-			if status != "Paid" and not ref_details.outstanding_amount:
-				status = "Paid"
-			elif status != "Partially Paid" and ref_details.outstanding_amount != ref_details.total_amount:
-				status = "Partially Paid"
-			elif ref_details.outstanding_amount == ref_details.total_amount:
-				if pay_req_doc.payment_request_type == "Outward":
-					status = "Initiated"
-				elif pay_req_doc.payment_request_type == "Inward":
-					status = "Requested"
+		# update status
+		if new_outstanding_amount == payment_request["grand_total"]:
+			status = "Initiated" if payment_request["payment_request_type"] == "Outward" else "Requested"
+		elif new_outstanding_amount == 0:
+			status = "Paid"
+		elif new_outstanding_amount > 0:
+			status = "Partially Paid"
 
-			pay_req_doc.db_set("status", status)
+		# update database
+		frappe.db.set_value(
+			"Payment Request",
+			ref.payment_request,
+			{"outstanding_amount": new_outstanding_amount, "status": status},
+		)
 
 
 @frappe.whitelist()
@@ -1158,3 +1313,35 @@ def get_paid_amount_against_order(dt, dn):
 			)
 		)
 	).run()[0][0] or 0
+
+
+@frappe.whitelist()
+def get_open_payment_requests_query(doctype, txt, searchfield, start, page_len, filters):
+	# permission checks in `get_list()`
+	reference_doctype = filters.get("reference_doctype")
+	reference_name = filters.get("reference_doctype")
+
+	if not reference_doctype or not reference_name:
+		return []
+
+	open_payment_requests = frappe.get_list(
+		"Payment Request",
+		filters={
+			"reference_doctype": filters["reference_doctype"],
+			"reference_name": filters["reference_name"],
+			"status": ["!=", "Paid"],
+			"outstanding_amount": ["!=", 0],  # for compatibility with old data
+			"docstatus": 1,
+		},
+		fields=["name", "grand_total", "outstanding_amount"],
+		order_by="transaction_date ASC,creation ASC",
+	)
+
+	return [
+		(
+			pr.name,
+			_("<strong>Grand Total:</strong> {0}").format(pr.grand_total),
+			_("<strong>Outstanding Amount:</strong> {0}").format(pr.outstanding_amount),
+		)
+		for pr in open_payment_requests
+	]
