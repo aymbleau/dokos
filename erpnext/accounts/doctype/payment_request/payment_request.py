@@ -111,7 +111,10 @@ class PaymentRequest(Document):
 
 	def set_payment_request_type(self):
 		self.payment_request_type = "Inward"
-		if self.reference_doctype in frappe.get_hooks("advance_payment_payable_doctypes"):
+		if self.reference_doctype in [
+			*frappe.get_hooks("advance_payment_payable_doctypes"),
+			"Purchase Invoice",
+		]:  # @dokos
 			self.payment_request_type = "Outward"
 			self.mute_email = True
 
@@ -561,7 +564,9 @@ class PaymentRequest(Document):
 					payment_entry.target_exchange_rate * payment_entry.received_amount
 				)
 
-		payment_entry.set_amounts()
+		payment_entry.set_total_allocated_amount()
+		payment_entry.set_unallocated_amount()
+		payment_entry.set_difference_amount()
 
 		# @dokos
 		if payment_entry.difference_amount:
@@ -932,7 +937,8 @@ def make_payment_request(*args, **kwargs):
 				"payment_account": gateway_account.get("payment_account"),
 				"payment_channel": gateway_account.get("payment_channel"),
 				"payment_request_type": "Outward"
-				if ref_doc.doctype in frappe.get_hooks("advance_payment_payable_doctypes")
+				if ref_doc.doctype
+				in [*frappe.get_hooks("advance_payment_payable_doctypes"), "Purchase Invoice"]  # @dokos
 				else "Inward",
 				"currency": args.currency or ref_doc.currency,
 				"party_account_currency": party_account_currency,
@@ -1041,12 +1047,10 @@ def get_existing_payment_request_amount(ref_dt, ref_dn):
 		.where(PR.reference_doctype == ref_dt)
 		.where(PR.reference_name == ref_dn)
 		.where(PR.docstatus == 1)
-		.where(PR.status != "Paid")
 		.run()
 	)
 
-	existing_payment_request_amount = response[0][0] if response[0] else 0
-	return existing_payment_request_amount
+	return response[0][0] if response[0] else 0
 
 
 def get_gateway_details(args):  # nosemgrep

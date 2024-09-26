@@ -390,7 +390,7 @@ def set_account_and_due_date(
 
 @frappe.whitelist()
 def get_party_account(
-	party_type, party=None, company=None, down_payment=None, include_advance=False, tax_category=None
+	party_type, party=None, company=None, include_advance=False, down_payment=None, tax_category=None
 ):
 	"""Returns the account for the given `party`.
 	Will first search in party (Customer / Supplier) record, if not found,
