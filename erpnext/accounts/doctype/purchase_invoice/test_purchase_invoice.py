@@ -2385,10 +2385,12 @@ class TestPurchaseInvoice(FrappeTestCase, StockTestMixin):
 		item.reload()
 		self.assertEqual(item.last_purchase_rate, 200)
 
+		pi2.reload()
 		pi2.cancel()
 		item.reload()
 		self.assertEqual(item.last_purchase_rate, 100)
 
+		pi1.reload()
 		pi1.cancel()
 		item.reload()
 		self.assertEqual(item.last_purchase_rate, 0)
