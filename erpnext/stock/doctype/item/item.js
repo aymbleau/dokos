@@ -656,7 +656,7 @@ $.extend(erpnext.item, {
 				if (i % 3 === 0) {
 					fields.push({ fieldtype: "Section Break" });
 				}
-				fields.push({ fieldtype: "Column Break", label: name });
+				fields.push({ fieldtype: "Column Break", label: name, fieldname: name });
 				fields.push({
 					fieldtype: "Data",
 					placeholder: "Search",
