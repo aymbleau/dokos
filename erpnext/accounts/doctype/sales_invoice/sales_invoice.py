@@ -407,7 +407,7 @@ class SalesInvoice(SellingController):
 
 	def validate_income_account(self):
 		for item in self.get("items"):
-			validate_account_head(item.idx, item.income_account, self.company, _("Income"))
+			validate_account_head(item.idx, item.income_account, self.company, _("Income", context="Account Validation"))
 
 	def set_tax_withholding(self):
 		if self.get("is_opening") == "Yes":
