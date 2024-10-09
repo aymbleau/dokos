@@ -224,13 +224,17 @@ frappe.ui.form.on('Subcontracting Receipt', {
 			return frm.events.get_serial_and_batch_bundle_filters(doc, cdt, cdn);
 		});
 
-		frm.set_query('batch_no', 'supplied_items', (doc, cdt, cdn) => {
-			var row = locals[cdt][cdn];
+		frm.set_query("batch_no", "supplied_items", (doc, cdt, cdn) => {
+			let row = locals[cdt][cdn];
+			let filters = {
+				item_code: row.rm_item_code,
+				warehouse: doc.supplier_warehouse,
+			};
+
 			return {
-				filters: {
-					item: row.rm_item_code
-				}
-			}
+				query: "erpnext.controllers.queries.get_batch_no",
+				filters: filters,
+			};
 		});
 
 		frm.set_query('serial_and_batch_bundle', 'supplied_items', (doc, cdt, cdn) => {
