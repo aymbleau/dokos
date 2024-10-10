@@ -82,6 +82,7 @@ class EventRegistration(Document):
 			"", "Unpaid", "Pending", "Paid", "Refunded", "To refund", "Failed", "Cancelled"
 		]
 		qty: DF.Int
+		reference_no: DF.Data | None
 		user: DF.Link | None
 	# end: auto-generated types
 
@@ -232,6 +233,7 @@ class EventRegistration(Document):
 			self.db_set(
 				"payment_status", "Paid", commit=True
 			)  # Commit because we this is a change we don't want to lose
+			self.db_set("reference_no", reference_no, commit=True)
 			self.submit()
 
 			if not self.payment_gateway:
