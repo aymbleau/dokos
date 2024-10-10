@@ -25,7 +25,8 @@
   "company",
   "column_break_15",
   "payment_gateway",
-  "payment_status"
+  "payment_status",
+  "reference_no"
  ],
  "fields": [
   {
@@ -167,11 +168,17 @@
    "in_preview": 1,
    "label": "Number of slots booked",
    "non_negative": 1
+  },
+  {
+   "fieldname": "reference_no",
+   "fieldtype": "Data",
+   "label": "Reference No",
+   "read_only": 1
   }
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2024-05-31 18:32:22.515160",
+ "modified": "2024-10-10 15:32:35.103659",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Event Registration",
