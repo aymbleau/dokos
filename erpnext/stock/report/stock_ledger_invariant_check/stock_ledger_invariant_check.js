@@ -27,12 +27,18 @@ frappe.query_reports['Stock Ledger Invariant Check'] = {
 			}
 		},
 		{
-			'fieldname': 'warehouse',
-			'fieldtype': 'Link',
-			'label': 'Warehouse',
-			'mandatory': 1,
-			'options': 'Warehouse',
-		}
+			fieldname: "warehouse",
+			fieldtype: "Link",
+			label: "Warehouse",
+			mandatory: 1,
+			options: "Warehouse",
+		},
+		{
+			fieldname: "show_incorrect_entries",
+			fieldtype: "Check",
+			label: "Show Incorrect Entries",
+			default: 0,
+		},
 	],
 
 	formatter (value, row, column, data, default_formatter) {
