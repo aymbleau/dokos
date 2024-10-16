@@ -61934,7 +61934,7 @@ msgstr "Voir les journaux"
 
 #: crm/doctype/campaign/campaign.js:11
 msgid "View Leads"
-msgstr "Voir la liste"
+msgstr "Voir les prospects"
 
 #: accounts/doctype/account/account_tree.js:207 stock/doctype/batch/batch.js:18
 msgid "View Ledger"
@@ -61946,7 +61946,7 @@ msgstr "Voir les livres comptables"
 
 #: venue/web_template/event_card/event_card.html:122
 msgid "View List"
-msgstr "Voir Prospects"
+msgstr "Voir la liste"
 
 #: setup/doctype/email_digest/email_digest.js:7
 msgid "View Now"
