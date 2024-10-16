@@ -9774,6 +9774,10 @@ msgstr "Date d'annulation"
 msgid "Cancellation delay"
 msgstr "Délai d'annulation"
 
+#: venue/doctype/item_booking/item_booking.py
+msgid "Cancellation is only possible up to {0} before the start of the booking"
+msgstr "L'annulation n'est possible que jusqu'à {0} avant le début de la réservation"
+
 #. Option for the 'Status' (Select) field in DocType 'Adjustment Entry'
 #. Option for the 'Status' (Select) field in DocType 'Bank Transaction'
 #. Option for the 'Status' (Select) field in DocType 'Dunning'
@@ -54302,7 +54306,7 @@ msgstr "S'abonner à {0} ?"
 #. Option for the 'Status' (Select) field in DocType 'Customer'
 #: selling/doctype/customer/customer.json
 msgid "Subscriber"
-msgstr "Abonné.e"
+msgstr "Abonné⋅e"
 
 #. Label of the subscription_section (Section Break) field in DocType 'Payment
 #. Entry'
