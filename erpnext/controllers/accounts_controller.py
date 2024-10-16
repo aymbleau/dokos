@@ -2022,51 +2022,22 @@ class AccountsController(TransactionBase):
 
 		return stock_items
 
-	def set_total_advance_paid(self):
-		ple = frappe.qb.DocType("Payment Ledger Entry")
-		if self.doctype in frappe.get_hooks("advance_payment_receivable_doctypes"):
-			party = self.customer
-		if self.doctype in frappe.get_hooks("advance_payment_payable_doctypes"):
-			party = self.supplier
-		advance_query = (
-			frappe.qb.from_(ple)
-			.select(ple.account_currency, Abs(Sum(ple.amount_in_account_currency)).as_("amount"))
-			.where((ple.party == party) & (ple.docstatus == 1) & (ple.company == self.company))
-		)
-
-		# @dokos
-		advance_query_condition = (ple.against_voucher_type == self.doctype) & (
-			ple.against_voucher_no == self.name
-		)
-
-		if self.doctype == "Sales Order":
-			si = frappe.qb.DocType("Sales Invoice")
-			sii = frappe.qb.DocType("Sales Invoice Item")
-			down_payment_invoices = (
-				frappe.qb.from_(si)
-				.select(si.name)
-				.left_join(sii)
-				.on(sii.parent == si.name)
-				.where(
-					(si.is_down_payment_invoice == 1) & (sii.sales_order == self.name) & (si.docstatus == 1)
-				)
-				.run(as_list=True)
+	def calculate_total_advance_from_ledger(self):
+		adv = frappe.qb.DocType("Advance Payment Ledger Entry")
+		advance = (
+			frappe.qb.from_(adv)
+			.select(adv.currency, Abs(Sum(adv.amount)).as_("amount"))
+			.where(
+				(adv.against_voucher_type == self.doctype)
+				& (adv.against_voucher_no == self.name)
+				& (adv.company == self.company)
 			)
+			.run(as_dict=True)
+		)
+		return advance
 
-			if down_payment_invoices and down_payment_invoices[0]:
-				advance_query_condition = (
-					(ple.against_voucher_type == self.doctype) & (ple.against_voucher_no == self.name)
-				) | (
-					(ple.against_voucher_type == "Sales Invoice")
-					& (ple.voucher_type != "Sales Invoice")
-					& (ple.against_voucher_no.isin(down_payment_invoices[0]))
-				)
-
-		advance_query = advance_query.where(advance_query_condition)
-		# @dokos
-
-		advance = advance_query.run(as_dict=True)
-
+	def set_total_advance_paid(self):
+		advance = self.calculate_total_advance_from_ledger()
 		advance_paid, order_total = None, None
 
 		if advance:
