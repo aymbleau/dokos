@@ -976,6 +976,22 @@ class ItemBookingAvailabilities:
 
 			yield from self._find_available_slot(line, scheduled_items)
 
+	def _has_whole_slot_overlap(
+		self,
+		line_start: datetime.datetime,
+		line_end: datetime.datetime,
+		current_schedule: list[tuple[datetime.datetime, datetime.datetime]],
+	):
+		simultaneous_bookings_allowed = self.item_doc.get("simultaneous_bookings_allowed") or 1
+		n_overlaps = 1  # Offset by 1 because we take into account the future slot that can be booked
+		for start, end in current_schedule:
+			if line_start <= end and start <= line_end:
+				# For each overlapping item
+				n_overlaps += 1
+				if n_overlaps >= simultaneous_bookings_allowed:
+					return True
+		return False
+
 	@cached_property
 	def simultaneous_booking_allowed(self):
 		return frappe.db.get_single_value("Venue Settings", "enable_simultaneous_booking")
@@ -1083,6 +1099,9 @@ class ItemBookingAvailabilities:
 		if line.get("whole"):
 			# Too small to fit a slot
 			if (line_end - line_start).total_seconds() < self.minimum_duration_in_seconds:
+				return []
+
+			if self._has_whole_slot_overlap(line_start, line_end, current_schedule):
 				return []
 
 			return [{"starts_on": line_start, "ends_on": line_end}]
