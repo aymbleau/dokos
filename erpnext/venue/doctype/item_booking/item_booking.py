@@ -989,7 +989,7 @@ class ItemBookingAvailabilities:
 		else:
 			user_scheduled_items = (x for x in scheduled_items if x.get("user") == self.user)
 
-		simultaneous_booking_allowed = self.simultaneous_booking_allowed
+		simultaneous_booking_allowed = self.simultaneous_booking_allowed  # TODO: Remove global setting
 		if simultaneous_booking_allowed:
 			scheduled_items = self.check_simultaneaous_bookings(scheduled_items)
 
@@ -1043,15 +1043,14 @@ class ItemBookingAvailabilities:
 		import itertools
 		from operator import itemgetter
 
-		simultaneous_bookings = self.item_doc.get("simultaneous_bookings_allowed")
-		if simultaneous_bookings > 1:
-			sorted_schedule = sorted(scheduled_items, key=itemgetter("starts_on"))
-			for dummy, group in itertools.groupby(sorted_schedule, key=lambda x: x["starts_on"]):
-				grouped_sch = [x.get("name") for x in list(group)]
-				if len(grouped_sch) == simultaneous_bookings:
-					scheduled_items = [x for x in scheduled_items if x.get("name") not in grouped_sch[:-1]]
-				elif len(grouped_sch) < simultaneous_bookings:
-					scheduled_items = [x for x in scheduled_items if x.get("name") not in grouped_sch]
+		simultaneous_bookings = self.item_doc.get("simultaneous_bookings_allowed") or 1
+		sorted_schedule = sorted(scheduled_items, key=itemgetter("starts_on"))  # always sort
+		for _key, group in itertools.groupby(sorted_schedule, key=lambda x: x["starts_on"]):
+			grouped_sch = [x.get("name") for x in list(group)]
+			if len(grouped_sch) == simultaneous_bookings:
+				scheduled_items = [x for x in scheduled_items if x.get("name") not in grouped_sch[:-1]]
+			elif len(grouped_sch) < simultaneous_bookings:
+				scheduled_items = [x for x in scheduled_items if x.get("name") not in grouped_sch]
 
 		return scheduled_items
 
