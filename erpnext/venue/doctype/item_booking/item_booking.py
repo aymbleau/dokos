@@ -1064,6 +1064,23 @@ class ItemBookingAvailabilities:
 		assert isinstance(line_start, datetime.datetime)
 		assert isinstance(line_end, datetime.datetime)
 
+		# Compute existing items
+		if not scheduled_items:
+			scheduled_items = []
+
+		current_schedule = []
+		for scheduled_item in scheduled_items:
+			sch_start = get_datetime(scheduled_item.get("starts_on"))
+			sch_end = get_datetime(scheduled_item.get("ends_on"))
+			if not sch_start or not sch_end:
+				continue  # For some reason this fails
+			if sch_start < line_start:
+				# Ok, but the scheduled item begins before the current slot, trim it.
+				current_schedule.append((line_start, sch_end))
+			elif sch_start < line_end:
+				# Ok, the scheduled item ends before the end of the slot, keep it.
+				current_schedule.append((sch_start, sch_end))
+
 		if line.get("whole"):
 			# Too small to fit a slot
 			if (line_end - line_start).total_seconds() < self.minimum_duration_in_seconds:
@@ -1073,9 +1090,7 @@ class ItemBookingAvailabilities:
 
 		interval = datetime.timedelta(minutes=cint(self.duration))
 
-		slots = sorted([(line_start, line_start)] + [(line_end, line_end)])
-		if not scheduled_items:
-			scheduled_items = []
+		slots = sorted([(line_start, line_start), (line_end, line_end)])
 
 		if simultaneous_booking_allowed:
 			vanilla_start_times = []
@@ -1083,21 +1098,6 @@ class ItemBookingAvailabilities:
 				while start + interval <= end:
 					vanilla_start_times.append(start)
 					start += interval
-
-		current_schedule = []
-		for scheduled_item in scheduled_items:
-			sch_start = get_datetime(scheduled_item.get("starts_on"))
-			sch_end = get_datetime(scheduled_item.get("ends_on"))
-			assert sch_start and sch_end
-			try:
-				if sch_start < line_start:
-					# Ok, but the scheduled item begins before the current slot, then trim it.
-					current_schedule.append((line_start, sch_end))
-				elif sch_start < line_end:
-					# Ok, the scheduled item ends before the end of the slot, keep it.
-					current_schedule.append((sch_start, sch_end))
-			except Exception:
-				frappe.log_error(_("Slot availability error"))
 
 		if current_schedule:
 			sorted_schedule = list(reduced(sorted(current_schedule, key=lambda x: x[0])))
