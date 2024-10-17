@@ -524,7 +524,16 @@ class SerialandBatchBundle(Document):
 		precision = row.precision
 		if abs(abs(flt(self.total_qty, precision)) - abs(flt(qty, precision))) > 0.01:
 			self.throw_error_message(
-				f"Total quantity {abs(flt(self.total_qty))} in the Serial and Batch Bundle {bold(self.name)} does not match with the quantity {abs(flt(row.get(qty_field)))} for the Item {bold(self.item_code)} in the {self.voucher_type} # {self.voucher_no}"
+				_(
+					"Total quantity {} in the Serial and Batch Bundle {} does not match with the quantity {} for the Item {} in the {} # {}"
+				).format(
+					abs(flt(self.total_qty)),
+					bold(self.name),
+					abs(flt(row.get(qty_field))),
+					bold(self.item_code),
+					self.voucher_type,
+					self.voucher_no,
+				)
 			)
 
 	def get_qty_field(self, row, qty_field=None) -> str:
