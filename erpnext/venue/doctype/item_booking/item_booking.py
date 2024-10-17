@@ -257,7 +257,7 @@ class ItemBooking(Document):
 			# Example: A recurring event that starts at 23:00 on the day before the current booking.
 
 			time_window = (self_start.date(), self.ends_on)
-			recurring = process_recurring_events(rep, *time_window, "starts_on", "ends_on", "rrule")
+			recurring = list(process_recurring_events(rep, *time_window, "starts_on", "ends_on", "rrule"))
 
 			# If the recurring event does not have any instances in the time window, at least keep the original event.
 			if not recurring:
@@ -1196,8 +1196,7 @@ def _get_events(
 
 	for event in events:
 		if event.get("repeat_this_event") == 1:
-			recurring = process_recurring_events(event, start, end, "starts_on", "ends_on", "rrule")
-			result.extend(recurring)
+			result.extend(process_recurring_events(event, start, end, "starts_on", "ends_on", "rrule"))
 		else:
 			result.append(event)
 
