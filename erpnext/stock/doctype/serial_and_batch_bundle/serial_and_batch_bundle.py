@@ -531,7 +531,7 @@ class SerialandBatchBundle(Document):
 					bold(self.name),
 					abs(flt(row.get(qty_field))),
 					bold(self.item_code),
-					self.voucher_type,
+					_(self.voucher_type),
 					self.voucher_no,
 				)
 			)
