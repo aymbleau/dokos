@@ -182,7 +182,7 @@
 
 	<div class="mt-5 mb-5">
 		{% set event_is_fully_booked = allow_registrations and event_capacity_info.has_limit and not event_capacity_info.free %}
-		{% set event_show_capacity = allow_registrations and event_capacity_info.has_limit and not is_registered %}
+		{% set event_show_capacity = allow_registrations and event_capacity_info.has_limit %}
 		{% if allow_registrations %}
 			{% set event_state = "full" if event_is_fully_booked else "free" %}
 		{% else %}
@@ -202,7 +202,7 @@
 						{{ _("This event is fully booked.") }}
 					</div>
 				{% else %}
-					<div class="alert alert-info mt-5 text-center is-unregistered" role="alert">
+					<div class="alert alert-info mt-5 text-center" role="alert">
 						{% if event_capacity_info.free == 1 %}
 							{{ _("Only one seat remaining.") }}
 						{% else %}
@@ -330,10 +330,7 @@
 
 		.event-info[data-is-registered="no"] .is-registered,
 		.event-info[data-is-registered="yes"] .is-unregistered,
-		.event-info[data-is-registered="no"] .cancel-btn,
-		.event-info[data-is-registered="yes"] .register-btn,
-		.event-info[data-is-registered="yes"] .registration-submit-btn,
-		.event-info[data-is-registered="yes"] #registration-form {
+		.event-info[data-is-registered="no"] .cancel-btn {
 			display: none !important;
 		}
 	</style>
@@ -465,13 +462,16 @@
 		set_ui_registration_state({ isRegistered: false });
 		frappe.unfreeze();
 
-		if (r && r.exc_type === "EventIsFull") {
+		if (r?.responseJSON?.exc_type == "EventIsFull") {
 			$(".registration-submit-btn").attr("disabled", false);
-			frappe.msgprint(__("This event is fully booked."), __("Registration failed"));
+			frappe.msgprint({{ _("This event is fully booked.") | json }}, {{ _("Registration failed") | json }});
+		} else if (r?.responseJSON?.exc_type == "EventIsOverbooked") {
+			$(".registration-submit-btn").attr("disabled", false);
+			frappe.msgprint({{ _("This event is overbooked.") | json }}, {{ _("Registration failed") | json }});
 		} else {
 			console.error(r);
 			$(".registration-submit-btn").attr("disabled", false);
-			frappe.msgprint(__("An error prevented your registration. Please try again or contact us."), __("Registration failed"));
+			frappe.msgprint({{ _("An error prevented your registration. Please try again or contact us.") | json }}, {{ _("Registration failed") | json }});
 		}
 	}
 
