@@ -36,7 +36,6 @@ class AccountsSettings(Document):
 		calculate_daily_depreciation_using: DF.Literal[
 			"Total days in depreciation period", "Total years in depreciation period"
 		]
-		calculate_depr_using_total_days: DF.Check
 		check_supplier_invoice_uniqueness: DF.Check
 		credit_controller: DF.Link | None
 		default_payment_days: DF.Int
