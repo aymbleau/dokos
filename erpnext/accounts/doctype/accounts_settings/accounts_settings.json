@@ -58,7 +58,7 @@
   "post_change_gl_entries",
   "assets_tab",
   "asset_settings_section",
-  "calculate_depr_using_total_days",
+  "calculate_daily_depreciation_using",
   "column_break_gjcc",
   "book_asset_depreciation_entry_automatically",
   "closing_settings_tab",
@@ -491,13 +491,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "default": "0",
-   "description": "Enable this option to calculate daily depreciation by considering the total number of days in the entire depreciation period, (including leap years) while using daily pro-rata based depreciation",
-   "fieldname": "calculate_depr_using_total_days",
-   "fieldtype": "Check",
-   "label": "Calculate daily depreciation using total days in depreciation period"
-  },
-  {
    "fieldname": "france_section",
    "fieldtype": "Section Break",
    "label": "France - Fichier des Ecritures Comptables"
@@ -508,6 +501,14 @@
    "fieldname": "use_supplier_invoice_number_in_fec",
    "fieldtype": "Check",
    "label": "Use supplier invoice number in FEC"
+  },
+  {
+   "default": "Total years in depreciation period",
+   "description": "This field lets you select your preferred method for calculating pro rata depreciation. Each approach has different implication. For detailed explanations, please refer to the <a href=\"https://docs.erpnext.com/docs/user/manual/en/pro-rata-based-depreciation-for-slm\" target=\"_blank\"><u>Documentation</u></a>.",
+   "fieldname": "calculate_daily_depreciation_using",
+   "fieldtype": "Select",
+   "label": "Calculate Daily Pro-rata Depreciation Using",
+   "options": "Total days in depreciation period\nTotal years in depreciation period"
   }
  ],
  "icon": "uil uil-setting",
@@ -515,7 +516,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-09-12 16:15:48.241124",
+ "modified": "2024-10-21 04:29:02.556355",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounts Settings",
