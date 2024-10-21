@@ -27,11 +27,14 @@ def _get_payment_gateway_controller(*args, **kwargs):
 	return get_payment_gateway_controller(*args, **kwargs)
 
 
-def _get_shopping_cart_settings():
-	with webshop_app_import_guard():
-		from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
-
-	return get_shopping_cart_settings()
+ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST = [
+	"Sales Order",
+	"Purchase Order",
+	"Sales Invoice",
+	"Purchase Invoice",
+	"POS Invoice",
+	"Fees",
+]
 
 
 class PaymentRequest(Document):
@@ -638,7 +641,13 @@ class PaymentRequest(Document):
 def make_payment_request(*args, **kwargs):
 	"""Make payment request"""
 	args = frappe._dict(kwargs)
-	ref_doc = frappe.get_doc(args.dt, args.dn)
+	ref_doc = args.ref_doc or frappe.get_doc(args.dt, args.dn)
+
+	if ref_doc.doctype not in ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST:
+		frappe.throw(
+			_("Payment Requests cannot be created against: {0}").format(frappe.bold(ref_doc.doctype))
+		)
+
 	grand_total = flt(args.grand_total) or get_amount(ref_doc)
 
 	if args.loyalty_points and args.dt == "Sales Order":
