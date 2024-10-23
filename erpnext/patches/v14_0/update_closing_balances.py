@@ -63,12 +63,24 @@ def execute():
 						fields=["*"],
 					)
 
-				for entry in closing_entries:
-					entry["closing_date"] = pcv_doc.posting_date
-					entry["period_closing_voucher"] = pcv_doc.name
+def get_period_closing_vouchers(company):
+	return frappe.db.get_all(
+		"Period Closing Voucher",
+		fields=["name", "closing_account_head", "period_start_date", "period_end_date", "company"],
+		filters={"docstatus": 1, "company": company},
+		order_by="period_end_date",
+	)
 
 				entries = gl_entries + closing_entries
 
-				make_closing_entries(entries, pcv.name, pcv.company, pcv.posting_date)
-				company_wise_order[pcv.company].append(pcv.posting_date)
-				i += 1
+def get_pcv_gl_entries(pcv, gle_fields):
+	gl_entries = frappe.db.get_all(
+		"GL Entry",
+		filters={"voucher_no": pcv.name, "account": ["!=", pcv.closing_account_head], "is_cancelled": 0},
+		fields=gle_fields,
+	)
+	for entry in gl_entries:
+		entry["is_period_closing_voucher_entry"] = 1
+		entry["closing_date"] = pcv.period_end_date
+		entry["period_closing_voucher"] = pcv.name
+	return gl_entries
