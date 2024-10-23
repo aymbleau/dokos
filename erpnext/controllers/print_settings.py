@@ -14,7 +14,7 @@ def set_print_templates_for_item_table(doc, settings):
 		}
 	}
 
-	doc.flags.compact_item_fields = ["description", "qty", "rate", "amount"]
+	doc.flags.compact_item_fields = ["description", "qty", "rate", "amount", "net_rate", "net_amount"]
 
 	if settings.compact_item_print:
 		doc.child_print_templates["items"][
@@ -41,7 +41,7 @@ def set_print_templates_for_taxes(doc, settings):
 
 
 def format_columns(display_columns, compact_fields):
-	compact_fields = compact_fields + ["image", "item_code", "item_name"]
+	compact_fields = [*compact_fields, "image", "item_code", "item_name"]
 	final_columns = []
 	for column in display_columns:
 		if column not in compact_fields:

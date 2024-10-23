@@ -22,8 +22,13 @@
 				<div class="col-xs-5 {%- if doc.align_labels_right %} text-right{%- endif -%}">
 					<label>{{ charge.get_formatted("description", translated=True) }}</label></div>
 				<div class="col-xs-7 text-right">
+					{% if charge.included_in_print_rate %}
+					{{ frappe.format_value(frappe.utils.flt(charge.tax_amount_after_discount_amount),
+						table_meta.get_field("tax_amount_after_discount_amount"), doc, currency=doc.currency) }}
+					{% else %}
 					{{ frappe.format_value(frappe.utils.flt(charge.tax_amount),
 						table_meta.get_field("tax_amount"), doc, currency=doc.currency) }}
+					{% endif %}
 				</div>
 			</div>
 			{%- endif -%}
