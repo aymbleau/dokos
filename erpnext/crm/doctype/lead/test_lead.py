@@ -1,37 +1,24 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
+import unittest
 
 import frappe
-from frappe.test_runner import make_test_records_for_doctype
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import random_string, today
 
 from erpnext.crm.doctype.lead.lead import make_opportunity
 from erpnext.crm.utils import get_linked_prospect
 
-test_records = frappe.get_test_records("Lead")
 
-
-class TestLead(FrappeTestCase):
-	@classmethod
-	def setUpClass(cls):
-		make_test_records_for_doctype("Lead", force=True)
-
-	def setUp(self):
-		leads = frappe.get_all("Lead", filters={"lead_name": "Rahul Tripathi"}, pluck="name")
-		frappe.db.delete("Lead", filters={"name": ("in", leads)})
-		frappe.db.delete("Opportunity", filters={"party_name": ("in", leads)})
-		frappe.db.delete("Prospect", filters={"name": "Prospect Company"})
-
+class TestLead(IntegrationTestCase):
 	def test_make_customer(self):
 		from erpnext.crm.doctype.lead.lead import make_customer
 
 		frappe.delete_doc_if_exists("Customer", "_Test Lead")
 
-		lead = frappe.db.get_value("Lead", dict(lead_name="_T-Lead-00001"))
-		customer = make_customer(lead)
+		customer = make_customer("_T-Lead-00001")
 		self.assertEqual(customer.doctype, "Customer")
-		self.assertEqual(customer.lead_name, lead)
+		self.assertEqual(customer.lead_name, "_T-Lead-00001")
 
 		customer.company = "_Test Company"
 		customer.customer_group = "_Test Customer Group"
@@ -55,10 +42,9 @@ class TestLead(FrappeTestCase):
 	def test_make_customer_from_organization(self):
 		from erpnext.crm.doctype.lead.lead import make_customer
 
-		lead = frappe.db.get_value("Lead", dict(lead_name="_T-Lead-00001"))
-		customer = make_customer(lead)
+		customer = make_customer("_T-Lead-00002")
 		self.assertEqual(customer.doctype, "Customer")
-		self.assertEqual(customer.lead_name, lead)
+		self.assertEqual(customer.lead_name, "_T-Lead-00002")
 
 		customer.company = "_Test Company"
 		customer.customer_group = "_Test Customer Group"
@@ -98,6 +84,9 @@ class TestLead(FrappeTestCase):
 		self.assertEqual(len(address_1.get("links")), 1)
 
 	def test_prospect_creation_from_lead(self):
+		frappe.db.sql("delete from `tabLead` where lead_name='Rahul Tripathi'")
+		frappe.db.sql("delete from `tabProspect` where name='Prospect Company'")
+
 		lead = make_lead(
 			first_name="Rahul",
 			last_name="Tripathi",
@@ -117,6 +106,9 @@ class TestLead(FrappeTestCase):
 		self.assertEqual(event.event_references[1].reference_docname, prospect)
 
 	def test_opportunity_from_lead(self):
+		frappe.db.sql("delete from `tabLead` where lead_name='Rahul Tripathi'")
+		frappe.db.sql("delete from `tabOpportunity` where party_name='Rahul Tripathi'")
+
 		lead = make_lead(
 			first_name="Rahul",
 			last_name="Tripathi",
@@ -143,6 +135,9 @@ class TestLead(FrappeTestCase):
 		)
 
 	def test_copy_events_from_lead_to_prospect(self):
+		frappe.db.sql("delete from `tabLead` where lead_name='Rahul Tripathi'")
+		frappe.db.sql("delete from `tabProspect` where name='Prospect Company'")
+
 		lead = make_lead(
 			first_name="Rahul",
 			last_name="Tripathi",
@@ -170,6 +165,8 @@ def create_event(subject, starts_on, reference_type, reference_name):
 	event.append(
 		"event_references", {"reference_doctype": reference_type, "reference_docname": reference_name}
 	)
+	event.reference_doctype = reference_type
+	event.reference_docname = reference_name
 	event.insert()
 	return event
 

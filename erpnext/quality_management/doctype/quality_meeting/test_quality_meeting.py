@@ -1,12 +1,10 @@
 # Copyright (c) 2018, Frappe and Contributors
 # See license.txt
-
-
 import unittest
 
-import frappe
+from frappe.tests import IntegrationTestCase
 
 
-class TestQualityMeeting(unittest.TestCase):
+class TestQualityMeeting(IntegrationTestCase):
 	# nothing to test
 	pass

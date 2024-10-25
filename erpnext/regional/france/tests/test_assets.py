@@ -1,5 +1,5 @@
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import cstr, flt
 
 from erpnext.assets.doctype.asset.test_asset import (
@@ -13,9 +13,10 @@ from erpnext.assets.doctype.asset_depreciation_schedule.asset_depreciation_sched
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
 
 
-class TestAssetForFrance(FrappeTestCase):
+class TestAssetForFrance(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
+		super().setUpClass()
 		company = "_Test French Company"
 		create_company(**dict(company_name=company, country="France", currency="EUR"))
 		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)

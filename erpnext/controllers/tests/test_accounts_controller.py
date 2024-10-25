@@ -1,10 +1,11 @@
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
+
 import frappe
 from frappe import qb
 from frappe.query_builder.functions import Sum
-from frappe.tests.utils import FrappeTestCase, change_settings
+from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, getdate, nowdate
 
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
@@ -45,7 +46,7 @@ def make_supplier(supplier_name, currency=None):
 		return supplier_name
 
 
-class TestAccountsController(FrappeTestCase):
+class TestAccountsController(IntegrationTestCase):
 	"""
 	Test Exchange Gain/Loss booking on various scenarios.
 	Test Cases are numbered for better organization
@@ -218,13 +219,16 @@ class TestAccountsController(FrappeTestCase):
 		qty=1,
 		rate=1,
 		conversion_rate=80,
-		posting_date=nowdate(),  # noqa
+		posting_date=None,
 		do_not_save=False,
 		do_not_submit=False,
 	):
 		"""
 		Helper function to populate default values in sales invoice
 		"""
+		if posting_date is None:
+			posting_date = nowdate()
+
 		sinv = create_sales_invoice(
 			qty=qty,
 			rate=rate,
@@ -255,6 +259,9 @@ class TestAccountsController(FrappeTestCase):
 		"""
 		Helper function to populate default values in payment entry
 		"""
+		if posting_date is None:
+			posting_date = nowdate()
+
 		payment = create_payment_entry(
 			company=self.company,
 			payment_type="Receive",
@@ -457,10 +464,10 @@ class TestAccountsController(FrappeTestCase):
 				self.assertEqual(exc_je_for_si, [])
 				self.assertEqual(exc_je_for_pe, [])
 
-	@change_settings(
+	@IntegrationTestCase.change_settings(
 		"Accounts Settings",
 		{"unlink_payment_on_cancellation_of_invoice": 1},
-	)
+	)  # @dokos
 	def test_11_advance_against_sales_invoice(self):
 		# Advance Payment
 		adv = self.create_payment_entry(amount=1, source_exc_rate=85).save().submit()
@@ -504,7 +511,7 @@ class TestAccountsController(FrappeTestCase):
 				self.assertEqual(exc_je_for_si, exc_je_for_adv)
 
 				# Cancel Invoice
-				si.reload()
+				si.reload()  # @dokos
 				si.cancel()
 
 				# Exchange Gain/Loss Journal should've been cancelled
@@ -513,10 +520,10 @@ class TestAccountsController(FrappeTestCase):
 				self.assertEqual(exc_je_for_si, [])
 				self.assertEqual(exc_je_for_adv, [])
 
-	@change_settings(
+	@IntegrationTestCase.change_settings(
 		"Accounts Settings",
 		{"unlink_payment_on_cancellation_of_invoice": 1},
-	)
+	)  # @dokos
 	def test_12_partial_advance_and_payment_for_sales_invoice(self):
 		"""
 		Sales invoice with partial advance payment, and a normal payment reconciled
@@ -526,7 +533,6 @@ class TestAccountsController(FrappeTestCase):
 		adv.reload()
 
 		# sales invoice with advance(partial amount)
-		# rate = 80
 		rate_in_account_currency = 1
 		si = self.create_sales_invoice(
 			qty=2, conversion_rate=80, rate=rate_in_account_currency, do_not_submit=True
@@ -808,7 +814,9 @@ class TestAccountsController(FrappeTestCase):
 		self.assertEqual(exc_je_for_si, [])
 		self.assertEqual(exc_je_for_pe, [])
 
-	@change_settings("Stock Settings", {"allow_internal_transfer_at_arms_length_price": 1})
+	@IntegrationTestCase.change_settings(
+		"Stock Settings", {"allow_internal_transfer_at_arms_length_price": 1}
+	)
 	def test_16_internal_transfer_at_arms_length_price(self):
 		from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 
@@ -901,10 +909,10 @@ class TestAccountsController(FrappeTestCase):
 		self.assertEqual(exc_je_for_si, [])
 		self.assertEqual(exc_je_for_je, [])
 
-	@change_settings(
+	@IntegrationTestCase.change_settings(
 		"Accounts Settings",
 		{"unlink_payment_on_cancellation_of_invoice": 1},
-	)
+	)  # @dokos
 	def test_21_advance_journal_against_sales_invoice(self):
 		# Advance Payment
 		adv_exc_rate = 80
@@ -919,8 +927,7 @@ class TestAccountsController(FrappeTestCase):
 		adv.accounts[0].party_type = "Customer"
 		adv.accounts[0].party = self.customer
 		adv.accounts[0].is_advance = "Yes"
-		adv.save()
-		adv.submit()
+		adv = adv.save().submit()
 		adv.reload()
 
 		# Sales Invoices in different exchange rates
@@ -944,8 +951,8 @@ class TestAccountsController(FrappeTestCase):
 					},
 				)
 
-				si.save()
-				si.submit()
+				si = si.save()
+				si = si.submit()
 
 				# Outstanding in both currencies should be '0'
 				adv.reload()
@@ -963,7 +970,7 @@ class TestAccountsController(FrappeTestCase):
 				self.assertEqual(exc_je_for_si, exc_je_for_adv)
 
 				# Cancel Invoice
-				si.reload()
+				si.reload()  # @dokos
 				si.cancel()
 
 				# Exchange Gain/Loss Journal should've been cancelled
@@ -1179,7 +1186,9 @@ class TestAccountsController(FrappeTestCase):
 		self.assertEqual(exc_je_for_si, [])
 		self.assertEqual(exc_je_for_je, [])
 
-	@change_settings("Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1})
+	@IntegrationTestCase.change_settings(
+		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
+	)  # @dokos
 	def test_24_journal_against_multiple_invoices(self):
 		si1 = self.create_sales_invoice(qty=1, conversion_rate=80, rate=1)
 		si2 = self.create_sales_invoice(qty=1, conversion_rate=80, rate=1)
@@ -1234,7 +1243,9 @@ class TestAccountsController(FrappeTestCase):
 		self.assertEqual(len(exc_je_for_si2), 1)
 		self.assertEqual(len(exc_je_for_je), 1)
 
-	@change_settings("Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1})
+	@IntegrationTestCase.change_settings(
+		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
+	)  # @dokos
 	def test_30_cr_note_against_sales_invoice(self):
 		"""
 		Reconciling Cr Note against Sales Invoice, both having different exchange rates
@@ -1562,7 +1573,6 @@ class TestAccountsController(FrappeTestCase):
 	def test_92_dimension_inhertiance_exc_gain_loss(self):
 		# Sales Invoice in Foreign Currency
 		self.setup_dimensions()
-		# rate = 80
 		rate_in_account_currency = 1
 		dpt = "Research & Development"
 
@@ -1850,7 +1860,7 @@ class TestAccountsController(FrappeTestCase):
 		"""
 		Customer advance booked under Liability
 		"""
-		self.skipTest("No implemented in Dokos")
+		self.skipTest("@dokos: Not implemented in Dokos")
 		self.setup_advance_accounts_in_party_master()
 
 		adv = self.create_payment_entry(amount=1, source_exc_rate=83)
@@ -1902,7 +1912,7 @@ class TestAccountsController(FrappeTestCase):
 		"""
 		Supplier advance booked under Asset
 		"""
-		self.skipTest("Not implemented in Dokos")
+		self.skipTest("@dokos: Not implemented in Dokos")
 		self.setup_advance_accounts_in_party_master()
 
 		usd_amount = 1

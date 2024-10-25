@@ -5,8 +5,15 @@ from calendar import monthrange
 from collections import defaultdict
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, add_months, date_diff, getdate, nowdate, today
+from frappe.tests import IntegrationTestCase, UnitTestCase
+from frappe.utils.data import (
+	add_days,
+	add_months,
+	date_diff,
+	getdate,
+	nowdate,
+	today,
+)
 
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 
@@ -20,11 +27,22 @@ PLANS = [
 		"price_determination": "Fixed rate",
 	}
 ]
+EXTRA_TEST_RECORD_DEPENDENCIES = ("UOM", "Item Group", "Item")
 
 
-class TestSubscription(FrappeTestCase):
+class UnitTestSubscription(UnitTestCase):
+	"""
+	Unit tests for Subscription.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
+class TestSubscription(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls) -> None:
+		super().setUpClass()
 		frappe.get_doc(
 			{
 				"doctype": "Recurrence Period",

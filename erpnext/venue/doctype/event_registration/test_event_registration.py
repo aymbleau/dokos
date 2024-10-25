@@ -5,7 +5,7 @@
 from contextlib import contextmanager
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from erpnext.venue.doctype.event_registration.event_registration import (
 	DuplicateRegistration,
@@ -32,7 +32,7 @@ def random_email():
 	return "evreg+" + "".join(random.choice(string.ascii_letters) for i in range(10)) + "@example.com"
 
 
-class TestEventRegistration(FrappeTestCase):
+class TestEventRegistration(IntegrationTestCase):
 	@classmethod
 	@with_user("Administrator")
 	def setUpClass(cls):

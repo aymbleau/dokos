@@ -5,9 +5,8 @@
 import json
 
 import frappe
-from frappe.custom.doctype.property_setter.property_setter import make_property_setter
-from frappe.test_runner import make_test_records
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase, UnitTestCase
+from frappe.tests.utils import make_test_records
 from frappe.utils import flt
 
 from erpnext.accounts.party import get_due_date
@@ -19,12 +18,20 @@ from erpnext.selling.doctype.customer.customer import (
 )
 from erpnext.tests.utils import create_test_contact_and_address
 
-test_ignore = ["Price List"]
-test_dependencies = ["Payment Term", "Payment Terms Template"]
-test_records = frappe.get_test_records("Customer")
+IGNORE_TEST_RECORD_DEPENDENCIES = ["Price List"]
+EXTRA_TEST_RECORD_DEPENDENCIES = ["Payment Term", "Payment Terms Template"]
 
 
-class TestCustomer(FrappeTestCase):
+class UnitTestCustomer(UnitTestCase):
+	"""
+	Unit tests for Customer.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
+class TestCustomer(IntegrationTestCase):
 	def setUp(self):
 		if not frappe.get_value("Item", "_Test Item"):
 			make_test_records("Item")
@@ -139,10 +146,11 @@ class TestCustomer(FrappeTestCase):
 		rollback_setting = settings.determine_address_tax_category_from
 
 		# Tax Category from Billing Address
-		settings.determine_address_tax_category_from = "Billing Address"
-		settings.save()
-		details = get_party_details("_Test Customer With Tax Category")
-		self.assertEqual(details.tax_category, "_Test Tax Category 2")
+		# settings.determine_address_tax_category_from = "Billing Address"
+		# settings.save()
+		# details = get_party_details("_Test Customer With Tax Category")
+		# self.assertEqual(details.tax_category, "_Test Tax Category 2")
+		# @dokos: Tax category handling is different in Dokos
 
 		# Tax Category from Shipping Address
 		settings.determine_address_tax_category_from = "Shipping Address"
