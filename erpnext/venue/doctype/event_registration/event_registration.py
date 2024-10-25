@@ -94,6 +94,7 @@ class EventRegistration(Document):
 		if cint(self.qty) < 1:
 			self.qty = 1
 
+		self.amount = self.get_payment_amount()
 		self.validate_duplicates()
 		self.validate_available_capacity_of_event()
 
@@ -216,43 +217,46 @@ class EventRegistration(Document):
 		event.save(ignore_permissions=True)
 
 	def on_payment_authorized(self, status: str, reference_no: str | None = None):
-		# Draft, Initiated, Pending, Paid, Failed, Cancelled, Completed
-		new_status = status
-		curr_status = self.payment_status or "Unpaid"  # Probably created from the desk
+		try:
+			# Draft, Initiated, Pending, Paid, Failed, Cancelled, Completed
+			new_status = status
+			curr_status = self.payment_status or "Unpaid"  # Probably created from the desk
 
-		if self.get_payment_amount() <= 0:
-			self.db_set("payment_status", new_status)
-			frappe.log_error(
-				message=f"A payment for {self!r} was received with status {new_status!r} (ref_no: {reference_no}) but the payment amount is zero (or negative)",
-			)
-			return
+			if self.get_payment_amount() <= 0:
+				self.db_set("payment_status", new_status)
+				frappe.log_error(
+					message=f"A payment for {self!r} was received with status {new_status!r} (ref_no: {reference_no}) but the payment amount is zero (or negative)",
+				)
+				return
 
-		PAID_STATUSES = ("Authorized", "Completed", "Paid")
-		if new_status in PAID_STATUSES and curr_status in ("Unpaid", "Pending"):
-			self.flags.ignore_permissions = True
-			self.db_set(
-				"payment_status", "Paid", commit=True
-			)  # Commit because we this is a change we don't want to lose
-			self.db_set("reference_no", reference_no, commit=True)
-			self.submit()
+			PAID_STATUSES = ("Authorized", "Completed", "Paid")
+			if new_status in PAID_STATUSES and curr_status in ("Unpaid", "Pending"):
+				self.flags.ignore_permissions = True
+				self.db_set(
+					"payment_status", "Paid", commit=True
+				)  # Commit because we this is a change we don't want to lose
+				self.db_set("reference_no", reference_no, commit=True)
+				self.submit()
 
-			if not self.payment_gateway:
-				frappe.throw(_("Missing Payment Gateway"))
-			if not reference_no:
-				frappe.throw(_("Missing Reference Number"))
+				if not self.payment_gateway:
+					frappe.throw(_("Missing Payment Gateway"))
+				if not reference_no:
+					frappe.throw(_("Missing Reference Number"))
 
-			invoice = self.make_and_submit_invoice()
-			self.make_payment_entry(
-				reference_no=reference_no, payment_gateway=self.payment_gateway, invoice_doc=invoice
-			)
-			frappe.db.commit()
-		elif new_status in ("Failed", "Cancelled"):
-			self.set("payment_status", new_status)
-			self.cancel()
-		elif new_status == "Pending" and curr_status == "Unpaid":
-			self.set("payment_status", new_status)
-			self.flags.ignore_permissions = True
-			self.save()
+				invoice = self.make_and_submit_invoice()
+				self.make_payment_entry(
+					reference_no=reference_no, payment_gateway=self.payment_gateway, invoice_doc=invoice
+				)
+				frappe.db.commit()
+			elif new_status in ("Failed", "Cancelled"):
+				self.set("payment_status", new_status)
+				self.cancel()
+			elif new_status == "Pending" and curr_status == "Unpaid":
+				self.set("payment_status", new_status)
+				self.flags.ignore_permissions = True
+				self.save()
+		except Exception:
+			self.log_error(title=_("Event Registration Payment Error"))
 
 	def on_webform_save(self, webform):
 		# The document is created from the Web Form, it means that someone wants to register
@@ -260,14 +264,11 @@ class EventRegistration(Document):
 		if not self.company:
 			self.set_company_from_cart_settings()
 
+		self.payment_status = "Unpaid"
 		if not self.flags.in_payment_webform:
 			# Free registration
 			self.payment_status = ""
 			self.submit()  # Automatically submit when created from a Web Form.
-		else:
-			self.amount = self.get_payment_amount()
-			self.payment_status = "Unpaid"
-			self.save()
 
 	def get_payment_amount(self) -> float:
 		"""This is a PURE function that returns the amount to be paid (INCLUDING taxes) for the Event Registration.
@@ -280,7 +281,7 @@ class EventRegistration(Document):
 		```
 		"""
 		# TODO: Fetch from item instead
-		return self.amount
+		return self.amount * int(self.qty)
 
 	def get_item_code(self):
 		"""Returns the item_code of the Item used for the invoicing.
