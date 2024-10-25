@@ -65717,7 +65717,7 @@ msgstr "{0}, complétez l'opération {1} avant l'opération {2}."
 
 #: erpnext/public/js/event.js:156
 msgid "{0}/{1}"
-msgstr "{0} {1}"
+msgstr "{0}/{1}"
 
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:253
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:263
