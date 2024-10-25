@@ -1,9 +1,9 @@
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+import frappe
+from frappe.tests import IntegrationTestCase
 
-from frappe.tests.utils import FrappeTestCase
 
-
-class TestBankReconciliationStatement(FrappeTestCase):
-	pass
+class TestBankReconciliationStatement(IntegrationTestCase):
+	pass  # @dokos: Not implemented in Dokos

@@ -2,10 +2,19 @@
 # See license.txt
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase, UnitTestCase
 
 
-class TestSupplierScorecardCriteria(FrappeTestCase):
+class UnitTestSupplierScorecardCriteria(UnitTestCase):
+	"""
+	Unit tests for SupplierScorecardCriteria.
+	Use this class for testing individual functions and methods.
+	"""
+
+	pass
+
+
+class TestSupplierScorecardCriteria(IntegrationTestCase):
 	def test_variables_exist(self):
 		delete_test_scorecards()
 		for d in test_good_criteria:

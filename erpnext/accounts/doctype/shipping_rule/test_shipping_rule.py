@@ -1,11 +1,9 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
-
-
 import unittest
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from erpnext.accounts.doctype.shipping_rule.shipping_rule import (
 	FromGreaterThanToError,
@@ -13,19 +11,17 @@ from erpnext.accounts.doctype.shipping_rule.shipping_rule import (
 	OverlappingConditionError,
 )
 
-test_records = frappe.get_test_records("Shipping Rule")
 
-
-class TestShippingRule(FrappeTestCase):
+class TestShippingRule(IntegrationTestCase):
 	def test_from_greater_than_to(self):
-		shipping_rule = frappe.copy_doc(test_records[0])
-		shipping_rule.name = test_records[0].get("name")
+		shipping_rule = frappe.copy_doc(self.globalTestRecords["Shipping Rule"][0])
+		shipping_rule.name = self.globalTestRecords["Shipping Rule"][0].get("name")
 		shipping_rule.get("conditions")[0].from_value = 101
 		self.assertRaises(FromGreaterThanToError, shipping_rule.insert)
 
 	def test_many_zero_to_values(self):
-		shipping_rule = frappe.copy_doc(test_records[0])
-		shipping_rule.name = test_records[0].get("name")
+		shipping_rule = frappe.copy_doc(self.globalTestRecords["Shipping Rule"][0])
+		shipping_rule.name = self.globalTestRecords["Shipping Rule"][0].get("name")
 		shipping_rule.get("conditions")[0].to_value = 0
 		self.assertRaises(ManyBlankToValuesError, shipping_rule.insert)
 
@@ -37,8 +33,8 @@ class TestShippingRule(FrappeTestCase):
 			((50, 150), (25, 175)),
 			((50, 150), (50, 150)),
 		]:
-			shipping_rule = frappe.copy_doc(test_records[0])
-			shipping_rule.name = test_records[0].get("name")
+			shipping_rule = frappe.copy_doc(self.globalTestRecords["Shipping Rule"][0])
+			shipping_rule.name = self.globalTestRecords["Shipping Rule"][0].get("name")
 			shipping_rule.get("conditions")[0].from_value = range_a[0]
 			shipping_rule.get("conditions")[0].to_value = range_a[1]
 			shipping_rule.get("conditions")[1].from_value = range_b[0]
@@ -64,7 +60,7 @@ class TestShippingRule(FrappeTestCase):
 			}
 		).insert()
 
-		shipping_rule = frappe.copy_doc(test_records[0])
+		shipping_rule = frappe.copy_doc(self.globalTestRecords["Shipping Rule"][0])
 		shipping_rule.conditions = []
 		shipping_rule.calculate_based_on = "Fixed"
 		shipping_rule.shipping_amount = 10
@@ -100,7 +96,7 @@ class TestShippingRule(FrappeTestCase):
 		self.assertEqual(si.grand_total, 112.0)
 
 	def test_custom_formula(self):
-		shipping_rule = frappe.copy_doc(test_records[0])
+		shipping_rule = frappe.copy_doc(self.globalTestRecords["Shipping Rule"][0])
 		shipping_rule.conditions = []
 		shipping_rule.calculate_based_on = "Custom Formula"
 		shipping_rule.custom_formula = "doc.net_total * 0.1"
@@ -134,7 +130,7 @@ class TestShippingRule(FrappeTestCase):
 
 	@unittest.skip("Not working yet.")
 	def test_complex_custom_formula(self):
-		shipping_rule = frappe.copy_doc(test_records[0])
+		shipping_rule = frappe.copy_doc(self.globalTestRecords["Shipping Rule"][0])
 		shipping_rule.conditions = []
 		shipping_rule.calculate_based_on = "Custom Formula"
 		shipping_rule.custom_formula = (
@@ -170,7 +166,6 @@ class TestShippingRule(FrappeTestCase):
 
 
 def create_shipping_rule(shipping_rule_type, shipping_rule_name):
-
 	if frappe.db.exists("Shipping Rule", shipping_rule_name):
 		return frappe.get_doc("Shipping Rule", shipping_rule_name)
 

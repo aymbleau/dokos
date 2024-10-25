@@ -1,11 +1,9 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
-
-
 import unittest
 
-import frappe
+from frappe.tests import IntegrationTestCase
 
 
-class TestDeliverySettings(unittest.TestCase):
+class TestDeliverySettings(IntegrationTestCase):
 	pass

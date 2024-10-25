@@ -1,11 +1,9 @@
 # Copyright (c) 2017, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
-
-
 import unittest
 
-import frappe
+from frappe.tests import IntegrationTestCase
 
 
-class TestIssueType(unittest.TestCase):
+class TestIssueType(IntegrationTestCase):
 	pass

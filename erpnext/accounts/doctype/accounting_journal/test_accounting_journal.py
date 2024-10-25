@@ -5,7 +5,7 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase, change_settings
+from frappe.tests import IntegrationTestCase
 from frappe.utils import nowdate
 
 import erpnext.accounts.doctype.journal_entry.journal_entry
@@ -17,7 +17,7 @@ from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_paymen
 test_records = frappe.get_test_records("Sales Invoice")
 
 
-class TestAccountingJournal(FrappeTestCase):
+class TestAccountingJournal(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
 		frappe.get_doc(
@@ -111,7 +111,7 @@ class TestAccountingJournal(FrappeTestCase):
 			}
 		)
 
-	@change_settings("Accounts Settings", {"force_unique_journal_in_transaction": 1})
+	@IntegrationTestCase.change_settings("Accounts Settings", {"force_unique_journal_in_transaction": 1})
 	def test_force_unique_journal_in_journal_entry(self):
 		with self.assertRaisesRegex(
 			frappe.ValidationError,
@@ -119,7 +119,7 @@ class TestAccountingJournal(FrappeTestCase):
 		):
 			self.make_journal_entry_multi_journals().insert()
 
-	@change_settings("Accounts Settings", {"force_unique_journal_in_transaction": 1})
+	@IntegrationTestCase.change_settings("Accounts Settings", {"force_unique_journal_in_transaction": 1})
 	@patch.object(
 		erpnext.accounts.doctype.journal_entry.journal_entry.JournalEntry,
 		"validate_accounting_journals",

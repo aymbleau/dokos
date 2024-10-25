@@ -1,11 +1,9 @@
 # Copyright (c) 2019, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
-
-
 import unittest
 
-import frappe
+from frappe.tests import IntegrationTestCase
 
 
-class TestQualityFeedbackTemplate(unittest.TestCase):
+class TestQualityFeedbackTemplate(IntegrationTestCase):
 	pass
