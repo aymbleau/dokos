@@ -21,6 +21,15 @@ from erpnext.accounts.party import get_party_account, get_party_bank_account
 from erpnext.accounts.utils import get_account_currency, get_currency_precision
 from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
 
+ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST = [
+	"Sales Order",
+	"Purchase Order",
+	"Sales Invoice",
+	"Purchase Invoice",
+	"POS Invoice",
+	"Fees",
+]
+
 
 def _get_payment_gateway_controller(*args, **kwargs):
 	with payment_app_import_guard():
@@ -34,16 +43,6 @@ def _get_shopping_cart_settings():
 		from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
 
 	return get_shopping_cart_settings()
-
-
-ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST = [
-	"Sales Order",
-	"Purchase Order",
-	"Sales Invoice",
-	"Purchase Invoice",
-	"POS Invoice",
-	"Fees",
-]
 
 
 class PaymentRequest(Document):
@@ -866,33 +865,31 @@ def get_or_make_payment_request(*args, **kwargs):
 
 
 @frappe.whitelist(allow_guest=True)
-def make_payment_request(*args, **kwargs):
+def make_payment_request(**args):
 	"""Make payment request"""
-	args = frappe._dict(kwargs)
+
+	args = frappe._dict(args)
+	if args.dt not in ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST:
+		frappe.throw(_("Payment Requests cannot be created against: {0}").format(frappe.bold(args.dt)))
+
 	ref_doc = args.ref_doc or frappe.get_doc(args.dt, args.dn)
 
-	if ref_doc.doctype not in ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST:
-		frappe.throw(
-			_("Payment Requests cannot be created against: {0}").format(frappe.bold(ref_doc.doctype))
-		)
+	gateway_account = get_gateway_details(args) or frappe._dict()
 
-	grand_total = flt(args.grand_total) or get_amount(ref_doc)
+	grand_total = get_amount(ref_doc, gateway_account.get("payment_account"))
+	if not grand_total:
+		frappe.throw(_("Payment Entry is already created"))
 
 	if args.loyalty_points and ref_doc.doctype == "Sales Order":
 		from erpnext.accounts.doctype.loyalty_program.loyalty_program import validate_loyalty_points
 
-		loyalty_amount: Document = validate_loyalty_points(
-			ref_doc, int(args.loyalty_points)
-		)  # sets fields on ref_doc
+		loyalty_amount = validate_loyalty_points(ref_doc, int(args.loyalty_points))  # sets fields on ref_doc
 		ref_doc.db_update()
-
 		grand_total = grand_total - loyalty_amount
 
 	bank_account = (
 		get_party_bank_account(args.get("party_type"), args.get("party")) if args.get("party_type") else ""
 	)
-
-	gateway_account = get_gateway_details(args) or frappe._dict()
 
 	draft_payment_request = frappe.db.get_value(
 		"Payment Request",
