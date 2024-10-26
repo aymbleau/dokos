@@ -863,6 +863,7 @@ def get_or_make_payment_request(*args, **kwargs):
 
 	return make_payment_request(*args, **kwargs)
 
+
 @frappe.whitelist(allow_guest=True)
 def make_payment_request(**args):
 	"""Make payment request"""
@@ -889,8 +890,6 @@ def make_payment_request(**args):
 	bank_account = (
 		get_party_bank_account(args.get("party_type"), args.get("party")) if args.get("party_type") else ""
 	)
-
-	gateway_account = get_gateway_details(args) or frappe._dict()
 
 	draft_payment_request = frappe.db.get_value(
 		"Payment Request",
