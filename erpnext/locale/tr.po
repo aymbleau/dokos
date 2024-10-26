@@ -42529,11 +42529,7 @@ msgstr "Red Deposu"
 
 #: erpnext/public/js/utils/serial_no_batch_selector.js:637
 msgid "Rejected Warehouse and Accepted Warehouse cannot be same."
-<<<<<<< HEAD
-msgstr ""
-=======
 msgstr "Red Deposu ile Kabul Deposu aynı olamaz."
->>>>>>> 6f6c5e6569 (fix: Turkish translations)
 
 #: erpnext/buying/doctype/purchase_order/purchase_order_dashboard.py:19
 #: erpnext/buying/doctype/supplier_quotation/supplier_quotation_dashboard.py:14
