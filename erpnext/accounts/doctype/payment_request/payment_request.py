@@ -29,6 +29,13 @@ def _get_payment_gateway_controller(*args, **kwargs):
 	return get_payment_gateway_controller(*args, **kwargs)
 
 
+def _get_shopping_cart_settings():
+	with webshop_app_import_guard():
+		from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
+
+	return get_shopping_cart_settings()
+
+
 ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST = [
 	"Sales Order",
 	"Purchase Order",
