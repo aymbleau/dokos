@@ -6,6 +6,7 @@
  "document_type": "Document",
  "engine": "InnoDB",
  "field_order": [
+  "accounting_entry_number",
   "dates_section",
   "posting_date",
   "transaction_date",
@@ -14,6 +15,7 @@
   "due_date",
   "account_details_section",
   "account",
+  "accounting_journal",
   "account_currency",
   "column_break_ifvf",
   "against",
@@ -49,7 +51,9 @@
   "column_break_8abq",
   "to_rename",
   "is_cancelled",
-  "remarks"
+  "remarks",
+  "fec_tab",
+  "ecriturenum"
  ],
  "fields": [
   {
@@ -360,6 +364,17 @@
   {
    "fieldname": "column_break_8abq",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fec_tab",
+   "fieldtype": "Tab Break",
+   "label": "FEC"
+  },
+  {
+   "fieldname": "ecriturenum",
+   "fieldtype": "Int",
+   "label": "EcritureNum",
+   "non_negative": 1
   }
  ],
  "icon": "fa fa-list",
