@@ -245,14 +245,16 @@ class SubcontractingOrder(SubcontractingController):
 				item = frappe.get_doc("Item", si.fg_item)
 				bom = (
 					frappe.db.get_value(
-						"Subcontracting BOM", {"finished_good": item.item_code, "is_active": 1}, "finished_good_bom"
+						"Subcontracting BOM",
+						{"finished_good": item.name, "is_active": 1},
+						"finished_good_bom",
 					)
 					or item.default_bom
 				)
 
 				items.append(
 					{
-						"item_code": item.item_code,
+						"item_code": item.name,
 						"item_name": item.item_name,
 						"schedule_date": self.schedule_date,
 						"description": item.description,
