@@ -28,7 +28,7 @@ def generate_ecriturenum(doc, fiscal_year):
 		"GL Entry",
 		filters={
 			"fiscal_year": doc.fiscal_year,
-			"posting_date": ("between", [fiscal_year.year_start_date, doc.posting_date]),
+			"posting_date": ("between", [fiscal_year.year_start_date, doc.transaction_date]),
 		},
 		fields=["name", "accounting_entry_number", "posting_date", "accounting_journal"],
 		order_by="accounting_journal, posting_date ASC",
@@ -51,7 +51,7 @@ def generate_fec_report(doc, fiscal_year):
 			"company": doc.company,
 			"fiscal_year": doc.fiscal_year,
 			"from_date": fiscal_year.year_start_date,
-			"to_date": doc.posting_date,
+			"to_date": doc.transaction_date,
 		}
 		fec_file, title = export_report(filters, return_file=True)
 
