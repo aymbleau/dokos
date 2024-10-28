@@ -466,7 +466,6 @@ class TestPaymentRequest(IntegrationTestCase):
 	)
 	def test_multiple_payment_if_partially_paid_for_multi_currency(self):
 		pi = make_purchase_invoice(currency="USD", conversion_rate=50, qty=1, rate=100)
-		pi.submit()
 
 		pr = make_payment_request(
 			dt="Purchase Invoice",
