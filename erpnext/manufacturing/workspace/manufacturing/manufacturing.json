@@ -230,29 +230,27 @@
   {
    "columns": 4,
    "hidden": 0,
-   "is_query_report": 0,
+   "is_query_report": 1,
    "label": "Quality Inspection Summary",
    "link_count": 0,
    "link_to": "Quality Inspection Summary",
    "link_type": "Report",
    "onboard": 0,
-   "report_ref_doctype": "Quality Inspection",
    "type": "Link"
   },
   {
    "columns": 4,
    "hidden": 0,
-   "is_query_report": 0,
+   "is_query_report": 1,
    "label": "Downtime Analysis",
    "link_count": 0,
    "link_to": "Downtime Analysis",
    "link_type": "Report",
    "onboard": 0,
-   "report_ref_doctype": "Downtime Entry",
    "type": "Link"
   }
  ],
- "modified": "2024-10-28 21:35:21.893790",
+ "modified": "2024-10-28 21:36:36.662248",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Manufacturing",
