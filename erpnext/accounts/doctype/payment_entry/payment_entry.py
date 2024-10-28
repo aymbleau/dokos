@@ -1369,7 +1369,7 @@ class PaymentEntry(AccountsController):
 				}
 			)
 
-			if self.book_advance_payments_in_separate_party_account:
+			if self.get("book_advance_payments_in_separate_party_account"): # @dokos
 				if d.reference_doctype in advance_payment_doctypes:
 					# Upon reconciliation, whole ledger will be reposted. So, reference to SO/PO is fine
 					gle.update(

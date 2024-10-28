@@ -493,7 +493,7 @@ def reconcile_against_document(
 		# When Advance is allocated from an Order to an Invoice
 		# whole ledger must be reposted
 		repost_whole_ledger = any([x.voucher_detail_no for x in entries])
-		if voucher_type == "Payment Entry" and doc.book_advance_payments_in_separate_party_account:
+		if voucher_type == "Payment Entry" and doc.get("book_advance_payments_in_separate_party_account"): # @dokos
 			if repost_whole_ledger:
 				doc.make_gl_entries(cancel=1)
 			else:
@@ -528,7 +528,7 @@ def reconcile_against_document(
 		# re-submit advance entry
 		doc = frappe.get_doc(entry.voucher_type, entry.voucher_no)
 
-		if voucher_type == "Payment Entry" and doc.book_advance_payments_in_separate_party_account:
+		if voucher_type == "Payment Entry" and doc.get("book_advance_payments_in_separate_party_account"): # @dokos
 			# When Advance is allocated from an Order to an Invoice
 			# whole ledger must be reposted
 			if repost_whole_ledger:
