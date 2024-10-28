@@ -347,6 +347,7 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends e
 				fetch_payment_terms_template: cint(
 					(this.frm.doc.is_return == 0) & !this.frm.doc.ignore_default_payment_terms_template
 				),
+				tax_category: this.frm.doc.tax_category, // @dokos
 			},
 			function () {
 				me.apply_pricing_rule();
