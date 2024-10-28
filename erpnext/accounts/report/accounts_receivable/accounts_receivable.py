@@ -504,7 +504,8 @@ class ReceivablePayableReport(object):
 			from `tab{0}` si, `tabPayment Schedule` ps
 			where
 				si.name = ps.parent and
-				si.name = %s
+				si.name = %s and
+				si.is_return = 0
 			order by ps.paid_amount desc, due_date
 		""".format(
 				row.voucher_type
