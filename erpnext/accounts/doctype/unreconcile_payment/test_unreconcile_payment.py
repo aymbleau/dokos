@@ -446,7 +446,7 @@ class TestUnreconcilePayment(AccountsTestMixin, IntegrationTestCase):
 		)
 		accounts = get_party_account("Customer", so.customer, so.company, True)
 		pr.receivable_payable_account = accounts[0]
-		pr.default_advance_account = accounts[1]
+		pr.default_advance_account = accounts[0]  # @dokos
 		pr.get_unreconciled_entries()
 		self.assertEqual(len(pr.get("invoices")), 1)
 		self.assertEqual(len(pr.get("payments")), 1)
