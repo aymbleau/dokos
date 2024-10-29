@@ -165,12 +165,99 @@
    "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
+   "label": "Masters",
+   "link_count": 7,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Territory",
+   "link_count": 0,
+   "link_to": "Territory",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Customer Group",
+   "link_count": 0,
+   "link_to": "Customer Group",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Contact",
+   "link_count": 0,
+   "link_to": "Contact",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Prospect",
+   "link_count": 0,
+   "link_to": "Prospect",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Person",
+   "link_count": 0,
+   "link_to": "Sales Person",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Stage",
+   "link_count": 0,
+   "link_to": "Sales Stage",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Lead Source",
+   "link_count": 0,
+   "link_to": "UTM Source",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Sales Pipeline",
    "link_count": 7,
    "onboard": 0,
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -182,6 +269,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -193,6 +281,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -204,6 +293,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -215,6 +305,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -226,6 +317,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -237,6 +329,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -257,6 +350,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "CRM Settings",
@@ -279,6 +373,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Campaign",
@@ -287,6 +382,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -349,30 +445,19 @@
    "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Masters",
-   "link_count": 7,
-   "link_type": "DocType",
+   "label": "Pipeline",
+   "link_count": 2,
    "onboard": 0,
    "type": "Card Break"
   },
   {
    "columns": 0,
    "hidden": 0,
-   "is_query_report": 0,
-   "label": "Territory",
+   "is_query_report": 1,
+   "label": "Sales Pipeline Analytics",
    "link_count": 0,
-   "link_to": "Territory",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Customer Group",
-   "link_count": 0,
-   "link_to": "Customer Group",
-   "link_type": "DocType",
+   "link_to": "Sales Pipeline Analytics",
+   "link_type": "Report",
    "onboard": 0,
    "type": "Link"
   },
@@ -380,55 +465,138 @@
    "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Contact",
+   "label": "Sales Funnel",
    "link_count": 0,
-   "link_to": "Contact",
-   "link_type": "DocType",
+   "link_to": "sales-funnel",
+   "link_type": "Page",
    "onboard": 0,
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Prospect",
+   "label": "Leads & Campaigns",
+   "link_count": 6,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 0,
+   "dependencies": "Lead",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Lead Details",
    "link_count": 0,
-   "link_to": "Prospect",
-   "link_type": "DocType",
+   "link_to": "Lead Details",
+   "link_type": "Report",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "dependencies": "Lead",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Prospects Engaged But Not Converted",
+   "link_count": 0,
+   "link_to": "Prospects Engaged But Not Converted",
+   "link_type": "Report",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "dependencies": "Opportunity",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "First Response Time for Opportunity",
+   "link_count": 0,
+   "link_to": "First Response Time for Opportunity",
+   "link_type": "Report",
    "onboard": 0,
    "type": "Link"
   },
   {
+   "columns": 0,
+   "dependencies": "Lead",
    "hidden": 0,
-   "is_query_report": 0,
-   "label": "Sales Person",
+   "is_query_report": 1,
+   "label": "Campaign Efficiency",
    "link_count": 0,
-   "link_to": "Sales Person",
-   "link_type": "DocType",
+   "link_to": "Campaign Efficiency",
+   "link_type": "Report",
    "onboard": 0,
    "type": "Link"
   },
   {
+   "columns": 0,
+   "dependencies": "Lead",
    "hidden": 0,
-   "is_query_report": 0,
-   "label": "Sales Stage",
+   "is_query_report": 1,
+   "label": "Lead Owner Efficiency",
    "link_count": 0,
-   "link_to": "Sales Stage",
-   "link_type": "DocType",
+   "link_to": "Lead Owner Efficiency",
+   "link_type": "Report",
    "onboard": 0,
    "type": "Link"
   },
   {
+   "columns": 0,
+   "dependencies": "Sales Order",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Inactive Customers",
+   "link_count": 0,
+   "link_to": "Inactive Customers",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Lead Source",
+   "label": "Opportunities",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Opportunity Summary by Sales Stage",
    "link_count": 0,
-   "link_to": "UTM Source",
-   "link_type": "DocType",
+   "link_to": "Opportunity Summary by Sales Stage",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "First Response Time for Opportunity",
+   "link_count": 0,
+   "link_to": "First Response Time for Opportunity",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "columns": 0,
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Lost Opportunities",
+   "link_count": 0,
+   "link_to": "Lost Opportunity",
+   "link_type": "Report",
    "onboard": 0,
    "type": "Link"
   }
  ],
- "modified": "2024-09-12 04:43:41.406488",
+ "modified": "2024-10-20 09:01:56.404873",
  "modified_by": "Administrator",
  "module": "CRM",
  "name": "CRM",

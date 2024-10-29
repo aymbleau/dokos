@@ -1087,6 +1087,35 @@
    "print_hide": 1,
    "fieldtype": "Data",
    "label": "Content"
+  },
+  {
+   "fieldname": "recurrence_period",
+   "fieldtype": "Link",
+   "label": "Recurrence Period",
+   "options": "Recurrence Period"
+  },
+  {
+   "fieldname": "markup_percentage",
+   "fieldtype": "Percent",
+   "label": "Markup Percentage",
+   "read_only": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "gross_profit_percentage",
+   "fieldtype": "Percent",
+   "label": "Gross Profit Percentage",
+   "read_only": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "margin_section",
+   "fieldtype": "Section Break",
+   "label": "Margin / Markup"
+  },
+  {
+   "fieldname": "column_break_htdb",
+   "fieldtype": "Column Break"
   }
  ],
  "icon": "fa fa-shopping-cart",
