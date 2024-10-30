@@ -1897,6 +1897,7 @@ class QueryPaymentLedger(object):
 				ple.is_advance,  # @dokos
 				Sum(ple.amount).as_("amount"),
 				Sum(ple.amount_in_account_currency).as_("amount_in_account_currency"),
+				ple.remarks,
 			)
 			.where(ple.delinked == 0)
 			.where(Criterion.all(filter_on_voucher_no))
@@ -1959,6 +1960,7 @@ class QueryPaymentLedger(object):
 				Table("vouchers").currency,
 				Table("vouchers").cost_center.as_("cost_center"),
 				Table("vouchers").is_advance,  # @dokos
+				Table("vouchers").remarks,
 			)
 			.where(Criterion.all(filter_on_outstanding_amount))
 		)
