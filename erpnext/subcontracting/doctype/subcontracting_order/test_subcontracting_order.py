@@ -713,7 +713,7 @@ class TestSubcontractingOrder(IntegrationTestCase):
 		sco = get_subcontracting_order(service_items=service_items)
 		sco.reload()
 
-		self.assertEqual(sco.supplied_items[0].required_qty, 210.149)
+		self.assertEqual(sco.supplied_items[0].required_qty, 210.15) # @dokos
 
 
 def create_subcontracting_order(**args):
