@@ -173,6 +173,7 @@ class TestTaxWithholdingCategory(FrappeTestCase):
 		self.assertEqual(pi1.taxes[0].tax_amount, 800)
 
 		for d in reversed(invoices):
+			d.reload()
 			d.cancel()
 
 	def test_cumulative_threshold_tcs(self):
