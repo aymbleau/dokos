@@ -1959,6 +1959,7 @@ class QueryPaymentLedger(object):
 				Table("vouchers").due_date,
 				Table("vouchers").currency,
 				Table("vouchers").cost_center.as_("cost_center"),
+				Table("vouchers").is_advance,  # @dokos
 				Table("vouchers").remarks,
 			)
 			.where(Criterion.all(filter_on_outstanding_amount))
