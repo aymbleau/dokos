@@ -282,7 +282,7 @@
    "fieldname": "campaign",
    "fieldtype": "Link",
    "label": "Campaign",
-   "options": "Campaign"
+   "options": "UTM Campaign"
   },
   {
    "depends_on": "eval:doc.applicable_for==\"Supplier\"",

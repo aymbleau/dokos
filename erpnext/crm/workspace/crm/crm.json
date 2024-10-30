@@ -242,7 +242,7 @@
    "is_query_report": 0,
    "label": "Lead Source",
    "link_count": 0,
-   "link_to": "Lead Source",
+   "link_to": "UTM Source",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -596,7 +596,7 @@
    "type": "Link"
   }
  ],
- "modified": "2023-09-20 09:01:56.404873",
+ "modified": "2024-10-20 09:01:56.404873",
  "modified_by": "Administrator",
  "module": "CRM",
  "name": "CRM",
