@@ -205,7 +205,6 @@ function refresh_payments(d, frm) {
 
 function set_closing_amount(frm) {
 	frm.doc.payment_reconciliation.forEach((pm) => {
-		console.log(pm.closing_amount, pm.expected_amount);
 		if (pm.closing_amount === 0) {
 			pm.closing_amount = pm.expected_amount;
 		}
