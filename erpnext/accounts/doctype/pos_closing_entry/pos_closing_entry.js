@@ -146,9 +146,10 @@ frappe.ui.form.on('POS Closing Entry', {
 							refresh_fields(frm);
 							set_html_data(frm);
 						}
-					}
-				})
-			])
+						set_closing_amount(frm);
+					},
+				}),
+			]);
 			frappe.dom.unfreeze();
 		}
 	}
@@ -170,6 +171,7 @@ function set_form_data(data, frm) {
 		refresh_payments(d, frm);
 		refresh_taxes(d, frm);
 	});
+	set_closing_amount(frm);
 }
 
 function add_to_pos_transaction(d, frm) {
@@ -189,9 +191,6 @@ function refresh_payments(d, frm) {
 		}
 		if (payment) {
 			payment.expected_amount += flt(p.amount);
-			if (payment.closing_amount === 0) {
-				payment.closing_amount = payment.expected_amount;
-			}
 			payment.difference = payment.closing_amount - payment.expected_amount;
 		} else {
 			frm.add_child("payment_reconciliation", {
@@ -202,6 +201,14 @@ function refresh_payments(d, frm) {
 			})
 		}
 	})
+}
+
+function set_closing_amount(frm) {
+	frm.doc.payment_reconciliation.forEach((pm) => {
+		if (pm.closing_amount === 0) {
+			pm.closing_amount = pm.expected_amount;
+		}
+	});
 }
 
 function refresh_taxes(d, frm) {
