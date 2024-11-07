@@ -71,19 +71,20 @@ class PaymentEntry(AccountsController):
 			PaymentEntryReference,
 		)
 
+		accounting_journal: DF.Link | None
 		amended_from: DF.Link | None
 		apply_tax_withholding_amount: DF.Check
 		auto_repeat: DF.Link | None
-		bank: DF.ReadOnly | None
+		bank: DF.Link | None
 		bank_account: DF.Link | None
 		bank_account_no: DF.ReadOnly | None
+		base_in_words: DF.SmallText | None
 		base_paid_amount: DF.Currency
 		base_paid_amount_after_tax: DF.Currency
 		base_received_amount: DF.Currency
 		base_received_amount_after_tax: DF.Currency
 		base_total_allocated_amount: DF.Currency
 		base_total_taxes_and_charges: DF.Currency
-		book_advance_payments_in_separate_party_account: DF.Check
 		clearance_date: DF.Date | None
 		company: DF.Link
 		contact_email: DF.Data | None
@@ -92,6 +93,9 @@ class PaymentEntry(AccountsController):
 		custom_remarks: DF.Check
 		deductions: DF.Table[PaymentEntryDeduction]
 		difference_amount: DF.Currency
+		down_payment: DF.Check
+		in_words: DF.SmallText | None
+		is_opening: DF.Literal["No", "Yes"]
 		letter_head: DF.Link | None
 		mode_of_payment: DF.Link | None
 		naming_series: DF.Literal["ACC-PAY-.YYYY.-"]
@@ -112,6 +116,7 @@ class PaymentEntry(AccountsController):
 		party_type: DF.Link | None
 		payment_order: DF.Link | None
 		payment_order_status: DF.Literal["Initiated", "Payment Ordered"]
+		payment_request: DF.Link | None
 		payment_type: DF.Literal["Receive", "Pay", "Internal Transfer"]
 		posting_date: DF.Date
 		print_heading: DF.Link | None
@@ -125,7 +130,8 @@ class PaymentEntry(AccountsController):
 		remarks: DF.SmallText | None
 		sales_taxes_and_charges_template: DF.Link | None
 		source_exchange_rate: DF.Float
-		status: DF.Literal["", "Draft", "Submitted", "Cancelled"]
+		status: DF.Literal["", "Draft", "Cancelled", "Unreconciled", "Reconciled", "Pending"]
+		subscription: DF.Link | None
 		target_exchange_rate: DF.Float
 		tax_withholding_category: DF.Link | None
 		taxes: DF.Table[AdvanceTaxesandCharges]
@@ -133,6 +139,9 @@ class PaymentEntry(AccountsController):
 		total_allocated_amount: DF.Currency
 		total_taxes_and_charges: DF.Currency
 		unallocated_amount: DF.Currency
+		unreconciled_amount: DF.Currency
+		unreconciled_from_amount: DF.Currency
+		unreconciled_to_amount: DF.Currency
 	# end: auto-generated types
 
 	def __init__(self, *args, **kwargs):
