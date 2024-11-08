@@ -66,6 +66,7 @@
   "grand_total",
   "rounding_adjustment",
   "rounded_total",
+  "disable_rounded_total",
   "in_words",
   "section_break_44",
   "apply_discount_on",
@@ -665,6 +666,7 @@
    "width": "200px"
   },
   {
+   "depends_on": "eval:!doc.disable_rounded_total",
    "fieldname": "base_rounding_adjustment",
    "fieldtype": "Currency",
    "label": "Rounding Adjustment (Company Currency)",
@@ -713,6 +715,7 @@
    "width": "200px"
   },
   {
+   "depends_on": "eval:!doc.disable_rounded_total",
    "fieldname": "rounding_adjustment",
    "fieldtype": "Currency",
    "label": "Rounding Adjustment",
@@ -1074,40 +1077,48 @@
    "label": "Named Place"
   },
   {
-   "fieldname": "recurrence_period",
+   "fieldname": "utm_campaign",
    "fieldtype": "Link",
-   "label": "Recurrence Period",
-   "options": "Recurrence Period"
-  },
-  {
-   "fieldname": "markup_percentage",
-   "fieldtype": "Percent",
-   "label": "Markup Percentage",
-   "read_only": 1,
+   "label": "Campaign",
+   "oldfieldname": "campaign",
+   "oldfieldtype": "Link",
+   "options": "UTM Campaign",
    "print_hide": 1
   },
   {
-   "fieldname": "gross_profit_percentage",
-   "fieldtype": "Percent",
-   "label": "Gross Profit Percentage",
-   "read_only": 1,
+   "fieldname": "utm_source",
+   "fieldtype": "Link",
+   "label": "Source",
+   "oldfieldname": "source",
+   "oldfieldtype": "Select",
+   "options": "UTM Source",
    "print_hide": 1
   },
   {
-   "fieldname": "margin_section",
-   "fieldtype": "Section Break",
-   "label": "Margin / Markup"
+   "fieldname": "utm_medium",
+   "fieldtype": "Link",
+   "label": "Medium",
+   "options": "UTM Medium",
+   "print_hide": 1
   },
   {
-   "fieldname": "column_break_htdb",
-   "fieldtype": "Column Break"
+   "fieldname": "utm_content",
+   "fieldtype": "Data",
+   "label": "Content",
+   "print_hide": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "disable_rounded_total",
+   "fieldtype": "Check",
+   "label": "Disable Rounded Total"
   }
  ],
  "icon": "fa fa-shopping-cart",
  "idx": 82,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-04-20 01:15:19.171383",
+ "modified": "2024-11-07 18:37:11.715189",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation",
