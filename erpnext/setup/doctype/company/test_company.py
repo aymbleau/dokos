@@ -103,6 +103,8 @@ class TestCompany(IntegrationTestCase):
 					self.delete_mode_of_payment(template)
 					frappe.delete_doc("Company", template)
 
+			self.assertEqual(get_charts_for_country("France")[0], "Plan Comptable Général")
+
 	def delete_mode_of_payment(self, company):
 		frappe.db.sql(
 			""" delete from `tabMode of Payment Account`
