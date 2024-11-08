@@ -185,6 +185,12 @@ def get_charts_for_country(country, with_standard=False):
 	if len(charts) != 1 or with_standard:
 		charts += ["Standard", "Standard with Numbers"]
 
+	# @dokos: Move standard chart of accounts in first position
+	if country == "France":
+		if "Plan Comptable Général" in charts:
+			charts.remove("Plan Comptable Général")
+			charts.insert(0, "Plan Comptable Général")
+
 	return charts
 
 
