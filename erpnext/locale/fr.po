@@ -48987,7 +48987,7 @@ msgstr "S.O. N°."
 
 #: erpnext/setup/setup_wizard/operations/company_setup.py:81
 msgid "SAL"
-msgstr "vendez"
+msgstr "VEN"
 
 #. Label of the sco_rm_detail (Data) field in DocType 'Stock Entry Detail'
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
@@ -65081,7 +65081,7 @@ msgstr "lignes"
 #: erpnext/accounts/doctype/pricing_rule/utils.py:354
 msgctxt "Pricing Rule"
 msgid "sale"
-msgstr "vendez"
+msgstr "vente"
 
 #: erpnext/controllers/selling_controller.py:775
 msgid "sales"
