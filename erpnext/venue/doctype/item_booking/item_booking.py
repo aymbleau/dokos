@@ -631,7 +631,7 @@ def has_booking_permission(doc: ItemBooking | str, ptype="write", user="", raise
 
 	user = user or frappe.session.user
 	if isinstance(doc, str):
-		doc: ItemBooking = frappe.get_doc("Item Booking", str)  # type: ignore
+		doc: ItemBooking = frappe.get_doc("Item Booking", doc)  # type: ignore
 
 	if has_permission(doc.doctype, ptype, doc=doc, print_logs=False, user=user):
 		return True
