@@ -786,6 +786,21 @@ def get_availabilities(
 	).get_available_slots()
 
 
+def _parse_date_or_datetime(s: str):
+	from frappe.utils.data import convert_utc_to_system_timezone
+
+	if isinstance(s, str):
+		if s.endswith("Z"):
+			d = get_datetime(s.rstrip("Z"))
+			d = convert_utc_to_system_timezone(d)
+			return d.replace(tzinfo=None)
+
+		if len(s) <= 10:
+			return datetime.datetime.strptime(s, "%Y-%m-%d")
+
+	return get_datetime(s)
+
+
 class ItemBookingAvailabilities:
 	def __init__(
 		self,
@@ -802,16 +817,8 @@ class ItemBookingAvailabilities:
 		self.start = start
 		self.end = end
 		self.limit = int(limit)
-		self.init = (
-			datetime.datetime.strptime(self.start, "%Y-%m-%d")
-			if isinstance(self.start, str)
-			else get_datetime(self.start)
-		)
-		self.finish = (
-			datetime.datetime.strptime(self.end, "%Y-%m-%d")
-			if isinstance(self.end, str)
-			else get_datetime(self.end)
-		)
+		self.init = _parse_date_or_datetime(self.start)
+		self.finish = _parse_date_or_datetime(self.end)
 		self.user = user or frappe.session.user
 
 		if user == "*" and not frappe.has_permission("Item Booking", "read"):
