@@ -540,7 +540,10 @@ def _make_sales_invoice(source_name, target_doc=None, ignore_permissions=False):
 
 def _make_customer(source_name, ignore_permissions=False, customer_group=None):
 	quotation = frappe.db.get_value(
-		"Quotation", source_name, ["order_type", "party_name", "customer_name"], as_dict=1
+		"Quotation",
+		source_name,
+		["order_type", "quotation_to", "party_name", "customer_name"],
+		as_dict=1,
 	)
 
 	if quotation.quotation_to == "Customer":
@@ -602,8 +605,4 @@ def handle_mandatory_error(e, customer, lead_name):
 	message += "<br><ul><li>" + "</li><li>".join(mandatory_fields) + "</li></ul>"
 	message += _("Please create Customer from Lead {0}.").format(get_link_to_form("Lead", lead_name))
 
-					frappe.throw(message, title=_("Mandatory Missing"))
-			else:
-				return customer_name
-		else:
-			return frappe.get_doc("Customer", quotation.get("party_name"))
+	frappe.throw(message, title=_("Mandatory Missing"))
