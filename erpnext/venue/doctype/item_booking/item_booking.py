@@ -640,7 +640,7 @@ def has_booking_permission(doc: ItemBooking | str, ptype="write", user="", raise
 
 	user = user or frappe.session.user
 	if isinstance(doc, str):
-		doc: ItemBooking = frappe.get_doc("Item Booking", str)  # type: ignore
+		doc: ItemBooking = frappe.get_doc("Item Booking", doc)  # type: ignore
 
 	# NOTE: Dodock 4 has raise_exception=False, Dodock 5+ has print_logs=False.
 	if has_permission(doc.doctype, ptype, doc=doc, print_logs=False, user=user):
