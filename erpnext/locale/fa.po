@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: info@erpnext.com\n"
 "POT-Creation-Date: 2024-11-10 09:34+0000\n"
-"PO-Revision-Date: 2024-11-13 08:36\n"
+"PO-Revision-Date: 2024-11-16 10:08\n"
 "Last-Translator: info@erpnext.com\n"
 "Language-Team: Persian\n"
 "MIME-Version: 1.0\n"
@@ -274,7 +274,7 @@ msgstr "«به‌روزرسانی موجودی» قابل بررسی نیست ز
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:365
 msgid "'Update Stock' cannot be checked for fixed asset sale"
-msgstr "به روز رسانی موجودی را نمی توان برای فروش دارایی ثابت بررسی کرد"
+msgstr "به روز رسانی موجودی را نمی توان برای فروش دارایی ثابت علامت زد"
 
 #: erpnext/accounts/doctype/bank_account/bank_account.py:65
 msgid "'{0}' account is already used by {1}. Use another account."
@@ -8645,7 +8645,7 @@ msgstr "خرید و فروش"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:218
 msgid "Buying must be checked, if Applicable For is selected as {0}"
-msgstr "اگر Applicable For به عنوان {0} انتخاب شده باشد، خرید باید بررسی شود"
+msgstr "اگر Applicable For به عنوان {0} انتخاب شده باشد، خرید باید علامت زده شود"
 
 #: erpnext/buying/doctype/buying_settings/buying_settings.js:13
 msgid "By default, the Supplier Name is set as per the Supplier Name entered. If you want Suppliers to be named by a <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Naming Series</a> choose the 'Naming Series' option."
@@ -11362,7 +11362,7 @@ msgstr "کامپیوتر"
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.json
 #: erpnext/support/doctype/service_level_agreement/service_level_agreement.json
 msgid "Condition"
-msgstr "وضعیت"
+msgstr "شرط"
 
 #. Label of the condition (Code) field in DocType 'Inventory Dimension'
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.json
@@ -22981,7 +22981,7 @@ msgstr "اگر علامت زده شود، تعداد انتخاب شده به ط
 #: erpnext/accounts/doctype/purchase_taxes_and_charges/purchase_taxes_and_charges.json
 #: erpnext/accounts/doctype/sales_taxes_and_charges/sales_taxes_and_charges.json
 msgid "If checked, the tax amount will be considered as already included in the Paid Amount in Payment Entry"
-msgstr "در صورت بررسی، مبلغ مالیات به عنوان مبلغ پرداخت شده در ثبت پرداخت در نظر گرفته می شود"
+msgstr "اگر علامت زده شود، مبلغ مالیات به عنوان مبلغ پرداخت شده در ثبت پرداخت در نظر گرفته می شود"
 
 #. Description of the 'Is this Tax included in Basic Rate?' (Check) field in
 #. DocType 'Purchase Taxes and Charges'
@@ -23163,7 +23163,7 @@ msgstr "اگر این چک باکس فعال باشد، سیستم MRP را بر
 #. 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json
 msgid "If this is checked subsequent new invoices will be created on calendar  month and quarter start dates irrespective of current invoice start date"
-msgstr "اگر این مورد بررسی شود، فاکتورهای جدید بعدی در تاریخ شروع ماه تقویمی و سه ماهه بدون در نظر گرفتن تاریخ شروع فاکتور فعلی ایجاد می شود."
+msgstr "اگر این مورد علامت زده شود، فاکتورهای جدید بعدی در تاریخ شروع ماه تقویمی و سه‌ماهه بدون در نظر گرفتن تاریخ شروع فاکتور فعلی ایجاد می شود"
 
 #. Description of the 'Submit Journal Entries' (Check) field in DocType
 #. 'Accounts Settings'
@@ -26838,7 +26838,7 @@ msgstr "تعداد مورد را نمی توان به روز کرد زیرا م�
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:873
 msgid "Item rate has been updated to zero as Allow Zero Valuation Rate is checked for item {0}"
-msgstr "نرخ مورد به صفر به‌روزرسانی شده است زیرا نرخ ارزش گذاری مجاز صفر برای مورد {0} بررسی می‌شود"
+msgstr "نرخ آیتم به صفر به‌روزرسانی شده است زیرا نرخ ارزش گذاری مجاز صفر برای آیتم صفر {0} بررسی می‌شود"
 
 #. Description of the 'Item' (Link) field in DocType 'BOM'
 #: erpnext/manufacturing/doctype/bom/bom.json
@@ -27110,7 +27110,7 @@ msgstr "آیتم‌ها برای درخواست مواد خام"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:869
 msgid "Items rate has been updated to zero as Allow Zero Valuation Rate is checked for the following items: {0}"
-msgstr "نرخ اقلام به صفر به‌روزرسانی شده است زیرا نرخ ارزش گذاری مجاز صفر برای موارد زیر بررسی می‌شود: {0}"
+msgstr "نرخ آیتم‌ها به صفر به‌روزرسانی شده است زیرا نرخ ارزش گذاری مجاز صفر برای موارد زیر بررسی می‌شود: {0}"
 
 #. Label of the items_to_be_repost (Code) field in DocType 'Repost Item
 #. Valuation'
@@ -46749,7 +46749,7 @@ msgstr "تنظیمات فروش"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:213
 msgid "Selling must be checked, if Applicable For is selected as {0}"
-msgstr "اگر Applicable For به عنوان {0} انتخاب شده باشد، باید فروش بررسی شود"
+msgstr "اگر Applicable For به عنوان {0} انتخاب شده باشد، باید فروش باید علامت زده شود"
 
 #. Label of the semi_finished_good__finished_good_section (Section Break) field
 #. in DocType 'Job Card'
