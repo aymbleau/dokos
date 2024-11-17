@@ -19,3 +19,4 @@ Venue
 Telephony
 Bulk Transaction
 Subcontracting
+EDI
