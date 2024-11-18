@@ -655,7 +655,7 @@ class PaymentRequest(Document):
 
 		meta = frappe.get_meta(self.reference_doctype)
 		if meta.has_field("subscription"):
-			self.subscription = frappe.db.get_value(self.reference_doctype, self.reference_docname, "subscription")
+			self.subscription = frappe.db.get_value(self.reference_doctype, self.reference_name, "subscription")
 
 
 @frappe.whitelist(allow_guest=True)
