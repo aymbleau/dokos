@@ -107,6 +107,8 @@ class PaymentRequest(Document):
 		if self.email_template and not self.message:
 			self.set_message_from_template()
 
+		self.get_subscription_reference() # @dokos
+
 	def set_payment_request_type(self):
 		self.payment_request_type = "Inward"
 		if self.reference_doctype == "Purchase Invoice":
@@ -353,14 +355,18 @@ class PaymentRequest(Document):
 		controller = _get_payment_gateway_controller(self.payment_gateway)
 		if customer_id := controller.run_method("get_customer_id", reference_no):
 			customer = frappe.get_cached_doc("Customer", self.customer)
-			customer.append(
-				"payment_gateways_references",
-				{"payment_gateway": self.payment_gateway, "customer_id": customer_id},
-			)
+			if not customer.get(
+				"payment_gateways_references", dict(payment_gateway=self.payment_gateway, customer_id=customer_id)
+			):
+				customer.append(
+					"payment_gateways_references",
+					{"payment_gateway": self.payment_gateway, "customer_id": customer_id},
+				)
 			if not customer.mode_of_payment:
 				customer.mode_of_payment = frappe.get_cached_value(
 					"Mode of Payment", dict(payment_gateway=self.payment_gateway, enabled=True)
 				)
+			customer.flags.ignore_permissions = True
 			customer.save()
 
 	def create_payment_entry(self, submit=True, reference_no=None):
@@ -642,6 +648,14 @@ class PaymentRequest(Document):
 				mode_of_payment := frappe.db.get_value("Subscription", self.subscription, "mode_of_payment")
 			) and mode_of_payment != self.mode_of_payment:
 				frappe.db.set_value("Subscription", self.subscription, "mode_of_payment", self.mode_of_payment)
+
+	def get_subscription_reference(self):
+		if self.subscription:
+			return
+
+		meta = frappe.get_meta(self.reference_doctype)
+		if meta.has_field("subscription"):
+			self.subscription = frappe.db.get_value(self.reference_doctype, self.reference_name, "subscription")
 
 
 @frappe.whitelist(allow_guest=True)
