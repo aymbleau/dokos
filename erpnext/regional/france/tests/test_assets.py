@@ -75,13 +75,16 @@ class TestAssetForFrance(IntegrationTestCase):
 
 
 def create_company(**args):
+	frappe.local.flags.ignore_chart_of_accounts = False
 	args = frappe._dict(args)
+	frappe.delete_doc("Company", args.company_name, force=True)
 	company = frappe.get_doc(
 		{
 			"doctype": "Company",
 			"company_name": args.company_name,
 			"country": args.country,
 			"default_currency": args.currency,
+			"chart_of_accounts": args.chart_of_accounts or "Standard",
 		}
 	)
 	company.insert(ignore_if_duplicate=True)
