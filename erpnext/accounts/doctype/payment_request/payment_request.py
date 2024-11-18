@@ -118,6 +118,8 @@ class PaymentRequest(Document):
 		if self.email_template and not self.message:
 			self.set_message_from_template()
 
+		self.get_subscription_reference() # @dokos
+
 	def set_payment_request_type(self):
 		self.payment_request_type = "Inward"
 		if self.reference_doctype in [
@@ -389,7 +391,7 @@ class PaymentRequest(Document):
 
 		data = frappe._dict(
 			{
-				"title": self.reference_document.get("company") or self.subject,
+				"title": self.get("company") or self.reference_document.get("company") or frappe.defaults.get_defaults().company,
 				"customer": self.customer,
 				"customer_name": frappe.db.get_value("Customer", self.customer, "customer_name"),
 			}
@@ -405,7 +407,7 @@ class PaymentRequest(Document):
 		return controller.get_payment_url(
 			**{
 				"amount": flt(self.grand_total, self.precision("grand_total")),
-				"title": data.company,
+				"title": data.title,
 				"description": self.subject,
 				"reference_doctype": "Payment Request",
 				"reference_docname": self.name,
@@ -446,14 +448,18 @@ class PaymentRequest(Document):
 		controller = _get_payment_gateway_controller(self.payment_gateway)
 		if customer_id := controller.run_method("get_customer_id", reference_no):
 			customer = frappe.get_cached_doc("Customer", self.customer)
-			customer.append(
-				"payment_gateways_references",
-				{"payment_gateway": self.payment_gateway, "customer_id": customer_id},
-			)
+			if not customer.get(
+				"payment_gateways_references", dict(payment_gateway=self.payment_gateway, customer_id=customer_id)
+			):
+				customer.append(
+					"payment_gateways_references",
+					{"payment_gateway": self.payment_gateway, "customer_id": customer_id},
+				)
 			if not customer.mode_of_payment:
 				customer.mode_of_payment = frappe.get_cached_value(
 					"Mode of Payment", dict(payment_gateway=self.payment_gateway, enabled=True)
 				)
+			customer.flags.ignore_permissions = True
 			customer.save()
 
 	def create_payment_entry(self, submit=True, reference_no=None):
@@ -532,6 +538,20 @@ class PaymentRequest(Document):
 		# Allocate payment_request for each reference in payment_entry (Payment Term can splits the row)
 		self._allocate_payment_request_to_pe_references(references=payment_entry.references)
 
+		# @dokos
+		if total_fees:
+			for value in ["fee", "tax"]:
+				if mode_of_payment_defaults.get(f"{value}_account") and self.get(f"{value}_amount"):
+					payment_entry.append(
+						"deductions",
+						{
+							"account": mode_of_payment_defaults.get(f"{value}_account"),
+							"cost_center": mode_of_payment_defaults.get("cost_center"),
+							"amount": self.get(f"{value}_amount"),
+						},
+					)
+		# @dokos
+
 		# Update dimensions
 		payment_entry.update(
 			{
@@ -542,16 +562,16 @@ class PaymentRequest(Document):
 
 		# @dokos
 		if total_fees:
-			for value in ["fee", "tax"]:
-				payment_entry.append(
-					"deductions",
-					{
-						"account": mode_of_payment_defaults.get(f"{value}_account"),
-						"cost_center": mode_of_payment_defaults.get("cost_center"),
-						"amount": self.get(f"{value}_amount"),
-					},
-				)
+			payment_entry.update(
+				{
+					"paid_amount": flt(payment_entry.paid_amount) - total_fees,
+					"received_amount": flt(payment_entry.received_amount) - total_fees,
+				}
+			)
 		# @dokos
+
+
+		payment_entry.set_amounts()
 
 		# Update 'Paid Amount' on Forex transactions
 		if self.currency != ref_doc.company_currency:
@@ -562,7 +582,7 @@ class PaymentRequest(Document):
 			):
 				payment_entry.paid_amount = payment_entry.base_paid_amount = (
 					payment_entry.target_exchange_rate * payment_entry.received_amount
-				)
+				) - flt(total_fees) # @dokos
 
 		payment_entry.set_total_allocated_amount()
 		payment_entry.set_unallocated_amount()
@@ -586,7 +606,7 @@ class PaymentRequest(Document):
 
 		for dimension in get_accounting_dimensions():
 			payment_entry.update({dimension: self.get(dimension)})
-
+		print(payment_entry.as_dict())
 		if submit:
 			payment_entry.insert(ignore_permissions=True)
 			payment_entry.submit()
@@ -763,14 +783,6 @@ class PaymentRequest(Document):
 			):
 				self.payment_gateway = payment_gateway
 
-	def update_subscription_mode_of_payment(self):
-		if self.subscription and self.mode_of_payment:
-			if (
-				mode_of_payment := frappe.db.get_value("Subscription", self.subscription, "mode_of_payment")
-			) and mode_of_payment != self.mode_of_payment:
-				frappe.db.set_value(
-					"Subscription", self.subscription, "mode_of_payment", self.mode_of_payment
-				)
 
 	def update_reference_advance_payment_status(self):
 		advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
@@ -835,6 +847,14 @@ class PaymentRequest(Document):
 
 				NEW_ROW_ADDED = True
 				row_number += TO_SKIP_NEW_ROW
+
+	def get_subscription_reference(self):
+		if self.subscription:
+			return
+
+		meta = frappe.get_meta(self.reference_doctype)
+		if meta.has_field("subscription"):
+			self.subscription = frappe.db.get_value(self.reference_doctype, self.reference_docname, "subscription")
 
 
 @frappe.whitelist(allow_guest=True)
