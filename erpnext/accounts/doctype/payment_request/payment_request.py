@@ -118,7 +118,7 @@ class PaymentRequest(Document):
 		if self.email_template and not self.message:
 			self.set_message_from_template()
 
-		self.get_subscription_reference() # @dokos
+		self.get_subscription_reference()  # @dokos
 
 	def set_payment_request_type(self):
 		self.payment_request_type = "Inward"
@@ -391,7 +391,9 @@ class PaymentRequest(Document):
 
 		data = frappe._dict(
 			{
-				"title": self.get("company") or self.reference_document.get("company") or frappe.defaults.get_defaults().company,
+				"title": self.get("company")
+				or self.reference_document.get("company")
+				or frappe.defaults.get_defaults().company,
 				"customer": self.customer,
 				"customer_name": frappe.db.get_value("Customer", self.customer, "customer_name"),
 			}
@@ -449,7 +451,8 @@ class PaymentRequest(Document):
 		if customer_id := controller.run_method("get_customer_id", reference_no):
 			customer = frappe.get_cached_doc("Customer", self.customer)
 			if not customer.get(
-				"payment_gateways_references", dict(payment_gateway=self.payment_gateway, customer_id=customer_id)
+				"payment_gateways_references",
+				dict(payment_gateway=self.payment_gateway, customer_id=customer_id),
 			):
 				customer.append(
 					"payment_gateways_references",
@@ -570,7 +573,6 @@ class PaymentRequest(Document):
 			)
 		# @dokos
 
-
 		payment_entry.set_amounts()
 
 		# Update 'Paid Amount' on Forex transactions
@@ -582,7 +584,7 @@ class PaymentRequest(Document):
 			):
 				payment_entry.paid_amount = payment_entry.base_paid_amount = (
 					payment_entry.target_exchange_rate * payment_entry.received_amount
-				) - flt(total_fees) # @dokos
+				) - flt(total_fees)  # @dokos
 
 		payment_entry.set_total_allocated_amount()
 		payment_entry.set_unallocated_amount()
@@ -783,7 +785,6 @@ class PaymentRequest(Document):
 			):
 				self.payment_gateway = payment_gateway
 
-
 	def update_reference_advance_payment_status(self):
 		advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
 			"advance_payment_payable_doctypes"
@@ -854,7 +855,9 @@ class PaymentRequest(Document):
 
 		meta = frappe.get_meta(self.reference_doctype)
 		if meta.has_field("subscription"):
-			self.subscription = frappe.db.get_value(self.reference_doctype, self.reference_name, "subscription")
+			self.subscription = frappe.db.get_value(
+				self.reference_doctype, self.reference_name, "subscription"
+			)
 
 
 @frappe.whitelist(allow_guest=True)
@@ -1311,17 +1314,18 @@ def validate_payment(doc, method=None):
 @frappe.whitelist()
 def get_open_payment_requests_query(doctype, txt, searchfield, start, page_len, filters):
 	# permission checks in `get_list()`
-	reference_doctype = filters.get("reference_doctype")
-	reference_name = filters.get("reference_doctype")
+	filters = frappe._dict(filters)
 
-	if not reference_doctype or not reference_name:
+	if not filters.reference_doctype or not filters.reference_name:
 		return []
+
+	if txt:
+		filters.name = ["like", f"%{txt}%"]
 
 	open_payment_requests = frappe.get_list(
 		"Payment Request",
 		filters={
-			"reference_doctype": filters["reference_doctype"],
-			"reference_name": filters["reference_name"],
+			**filters,
 			"status": ["!=", "Paid"],
 			"outstanding_amount": ["!=", 0],  # for compatibility with old data
 			"docstatus": 1,
