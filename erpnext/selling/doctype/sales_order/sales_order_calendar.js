@@ -3,11 +3,12 @@
 
 frappe.views.calendar["Sales Order"] = {
 	field_map: {
-		"start": "delivery_date",
-		"end": "delivery_date",
-		"id": "name",
-		"title": "customer_name",
-		"allDay": "allDay"
+		start: "delivery_date",
+		end: "delivery_date",
+		id: "name",
+		title: "customer_name",
+		allDay: "allDay",
+		convertToUserTz: "convertToUserTz",
 	},
 	gantt: true,
 	filters: [
