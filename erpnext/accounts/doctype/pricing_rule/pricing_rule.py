@@ -449,6 +449,16 @@ def get_pricing_rule_for_item(args, doc=None, for_validate=False):
 					get_pricing_rule_items(pricing_rule, other_items=fetch_other_item) or []
 				)
 
+			if pricing_rule.coupon_code_based == 1:
+				if not args.coupon_code:
+					return item_details
+
+				coupon_code = frappe.db.get_value(
+					doctype="Coupon Code", filters={"pricing_rule": pricing_rule.name}, fieldname="name"
+				)
+				if args.coupon_code != coupon_code:
+					continue
+
 			if pricing_rule.get("suggestion"):
 				continue
 
@@ -471,14 +481,6 @@ def get_pricing_rule_for_item(args, doc=None, for_validate=False):
 
 				if pricing_rule.apply_rule_on_other_items:
 					item_details["apply_rule_on_other_items"] = json.dumps(pricing_rule.apply_rule_on_other_items)
-
-			if (
-				pricing_rule.coupon_code_based == 1
-				and doc
-				and frappe.db.get_value("Coupon Code", doc.get("coupon_code"), "pricing_rule")
-				!= pricing_rule.name
-			):
-				return item_details
 
 			if not pricing_rule.validate_applied_rule:
 				if pricing_rule.price_or_product_discount == "Price":
