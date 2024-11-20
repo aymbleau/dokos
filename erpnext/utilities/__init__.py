@@ -28,14 +28,11 @@ def update_doctypes():
 def get_site_info(site_info):
 	# called via hook
 	company = frappe.db.get_single_value("Global Defaults", "default_company")
-	domain = None
+	domain = None # @dokos: kept for compatibility
 
 	if not company:
 		company = frappe.db.sql("select name from `tabCompany` order by creation asc")
 		company = company[0][0] if company else None
-
-	if company:
-		domain = frappe.get_cached_value("Company", cstr(company), "domain")
 
 	return {"company": company, "domain": domain, "activation": get_level()}
 

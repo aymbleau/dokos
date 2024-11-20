@@ -68,7 +68,7 @@ def get_help_messages():
 	if get_level() > 6:
 		return []
 
-	domain = frappe.get_cached_value("Company", erpnext.get_default_company(), "domain")
+	domain = None
 	messages = []
 
 	message_settings = [

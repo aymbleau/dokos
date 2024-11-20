@@ -490,7 +490,6 @@ def install_company(args):
 			"country": args.country,
 			"create_chart_of_accounts_based_on": "Standard Template",
 			"chart_of_accounts": args.chart_of_accounts,
-			"domain": args.domain,
 		},
 	]
 
