@@ -1,0 +1,19 @@
+restricted_fields:
+  Sales Order Item:
+    - planned_qty
+    - production_plan_qty
+    - work_order_qty
+    - delivered_qty
+    - bom_no
+  Item:
+    - allow_alternative_item
+
+modules:
+  - Manufacturing
+
+depends_on_domain:
+  - Stocks
+
+restricted_roles:
+  - Manufacturing User
+  - Manufacturing Manager
