@@ -1066,7 +1066,7 @@ def get_batch_based_item_price(pctx: ItemPriceCtx | dict | str, item_code) -> fl
 
 
 @erpnext.normalize_ctx_input(ItemDetailsCtx)
-def get_price_list_rate_for(ctx: ItemDetailsCtx, item_code, with_additional_costs=False):
+def get_price_list_rate_for(ctx: ItemDetailsCtx, item_code):
 	"""
 	:param customer: link to Customer DocType
 	:param supplier: link to Supplier DocType
@@ -1572,15 +1572,11 @@ def get_supplier_cost(out):
 
 		price_list_args["price_list"] = buying_price_list
 
-	supplier_unit_cost_price = get_price_list_rate_for(
-		price_list_args, price_list_args.get("item_code"), with_additional_costs=True
-	)
+	supplier_unit_cost_price = get_price_list_rate_for(price_list_args, price_list_args.get("item_code"))
 
 	if not supplier_unit_cost_price:
 		price_list_args["supplier"] = None
-		supplier_unit_cost_price = get_price_list_rate_for(
-			price_list_args, price_list_args.get("item_code"), with_additional_costs=True
-		)
+		supplier_unit_cost_price = get_price_list_rate_for(price_list_args, price_list_args.get("item_code"))
 
 	if isinstance(supplier_unit_cost_price, list | tuple):
 		out.update(
