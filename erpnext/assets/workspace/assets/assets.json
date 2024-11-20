@@ -200,9 +200,11 @@
    "link_to": "Asset Maintenance",
    "link_type": "Report",
    "onboard": 0,
+   "report_ref_doctype": "Asset Maintenance",
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "Asset Activity",
    "hidden": 0,
    "is_query_report": 0,
@@ -211,10 +213,11 @@
    "link_to": "Asset Activity",
    "link_type": "Report",
    "onboard": 0,
+   "report_ref_doctype": "Asset Activity",
    "type": "Link"
   }
  ],
- "modified": "2023-08-02 16:16:21.552694",
+ "modified": "2024-11-20 13:45:12.520505",
  "modified_by": "Administrator",
  "module": "Assets",
  "name": "Assets",
@@ -223,26 +226,30 @@
  "parent_page": "",
  "public": 1,
  "quick_lists": [],
- "restrict_to_domain": "",
+ "restrict_to_domain": "Assets",
  "roles": [],
  "sequence_id": 7.0,
  "shortcuts": [
   {
+   "columns": 0,
    "label": "Asset",
    "link_to": "Asset",
    "type": "DocType"
   },
   {
+   "columns": 0,
    "label": "Asset Category",
    "link_to": "Asset Category",
    "type": "DocType"
   },
   {
+   "columns": 0,
    "label": "Fixed Asset Register",
    "link_to": "Fixed Asset Register",
    "type": "Report"
   },
   {
+   "columns": 0,
    "label": "Dashboard",
    "link_to": "Asset",
    "type": "Dashboard"
