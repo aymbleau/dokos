@@ -712,6 +712,22 @@
       "applicable_for": "Purchases"
      },
      {
+      "title": "TVA 2.1% Déductible",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "TVA 2.1% Déductible",
+         "account_number": "445621",
+         "root_type": "Asset",
+         "tax_rate": 2.1
+        },
+        "description": "TVA 2.1%",
+        "rate": 2.1
+       }
+      ],
+      "applicable_for": "Purchases"
+     },
+     {
       "title": "TVA 20% Déductible - Incluse dans le prix",
       "taxes": [
        {
@@ -766,7 +782,7 @@
       "title": "TVA 2.1% Déductible - Incluse dans le prix",
       "taxes": [
        {
-        "account_head": {
+        "tax_type": {
          "account_name": "TVA 2.1% Déductible",
          "account_number": "445621",
          "root_type": "Asset",
