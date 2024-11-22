@@ -447,6 +447,21 @@
         "rate": 5.5
        }
       ]
+     },
+     {
+      "title": "TVA 2.1% Collectée",
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "TVA 2.1% Collectée",
+         "account_number": "445721",
+         "root_type": "Liability",
+         "tax_rate": 2.1
+        },
+        "description": "TVA 2.1%",
+        "rate": 2.1
+       }
+      ]
      }
     ],
     "purchase_tax_templates": [
@@ -544,6 +559,21 @@
       ]
      },
      {
+      "title": "TVA 2.1% Déductible",
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "TVA 2.1% Déductible",
+         "account_number": "445621",
+         "root_type": "Asset",
+         "tax_rate": 2.1
+        },
+        "description": "TVA 2.1%",
+        "rate": 2.1
+       }
+      ]
+     },
+     {
       "title": "TVA Intracommunautaire",
       "tax_category": "Union Européeenne",
       "taxes": [
@@ -619,6 +649,21 @@
       ]
      },
      {
+      "title": "TVA 2.1% Collecté",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "TVA 2.1% Collecté",
+         "account_number": "445721",
+         "root_type": "Liability",
+         "tax_rate": 2.1
+        },
+        "description": "TVA 2.1%",
+        "tax_rate": 2.1
+       }
+      ]
+     },
+     {
       "title": "TVA 20% Déductible",
       "taxes": [
        {
@@ -662,6 +707,22 @@
         },
         "description": "TVA 5.5%",
         "tax_rate": 5.5
+       }
+      ],
+      "applicable_for": "Purchases"
+     },
+     {
+      "title": "TVA 2.1% Déductible",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "TVA 2.1% Déductible",
+         "account_number": "445621",
+         "root_type": "Asset",
+         "tax_rate": 2.1
+        },
+        "description": "TVA 2.1%",
+        "rate": 2.1
        }
       ],
       "applicable_for": "Purchases"
@@ -713,6 +774,23 @@
         "included_in_print_rate": 1,
         "description": "TVA 5.5%",
         "tax_rate": 5.5
+       }
+      ],
+      "applicable_for": "Purchases"
+     },
+     {
+      "title": "TVA 2.1% Déductible - Incluse dans le prix",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "TVA 2.1% Déductible",
+         "account_number": "445621",
+         "root_type": "Asset",
+         "tax_rate": 2.1
+        },
+        "included_in_print_rate": 1,
+        "description": "TVA 2.1%",
+        "rate": 2.1
        }
       ],
       "applicable_for": "Purchases"
