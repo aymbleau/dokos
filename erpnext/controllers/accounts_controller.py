@@ -966,6 +966,7 @@ class AccountsController(TransactionBase):
 							"rate": 0,
 							"description": row.get("description") or account_head,
 							"included_in_print_rate": row.get("included_in_print_rate", 0),
+							"set_by_item_tax_template": 1,
 						},
 					)
 
@@ -3382,10 +3383,11 @@ def set_child_tax_template_and_map(item, child_item, parent_doc):
 	)
 
 	child_item.item_tax_template = _get_item_tax_template(ctx, item.taxes)
-	if child_item.get("item_tax_template"):
-		child_item.item_tax_rate = get_item_tax_map(
-			parent_doc.get("company"), child_item.item_tax_template, as_json=True
-		)
+	child_item.item_tax_rate = get_item_tax_map(
+		doc=parent_doc,
+		tax_template=child_item.item_tax_template,
+		as_json=True,
+	)
 
 
 def add_taxes_from_tax_template(child_item, parent_doc, db_insert=True):
@@ -3409,6 +3411,7 @@ def add_taxes_from_tax_template(child_item, parent_doc, db_insert=True):
 						"account_head": tax_type["account"],
 						"rate": tax_rate,
 						"included_in_print_rate": tax_type.get("included_in_print_rate", 0),
+						"set_by_item_tax_template": 1,
 					}
 				)
 				if parent_doc.doctype == "Purchase Order":

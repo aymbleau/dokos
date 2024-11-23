@@ -344,6 +344,7 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 					child.description = tax.description;
 					child.rate = 0;
 					child.included_in_print_rate = tax.included_in_print_rate;
+					child.set_by_item_tax_template = true;
 				}
 			});
 		}
