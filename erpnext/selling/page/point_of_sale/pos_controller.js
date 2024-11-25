@@ -529,9 +529,10 @@ erpnext.PointOfSale.Controller = class {
 			item_row = this.get_item_from_frm(item);
 			const item_row_exists = !$.isEmptyObject(item_row);
 
-			const from_selector = field === 'qty' && value === "+1";
-			if (from_selector)
-				value = flt(item_row.stock_qty) + flt(value);
+			const from_selector = field === "qty" && value === "+1";
+			if (from_selector) {
+				value = flt(item_row.qty) + 1; // increase qty by 1 UOM
+			}
 
 			if (item_row_exists) {
 				if (field === 'qty')
