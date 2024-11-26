@@ -1011,7 +1011,7 @@ class ReceivablePayableReport(object):
 		self.columns = []
 		self.add_column(_("Posting Date"), fieldname="posting_date", fieldtype="Date")
 		self.add_column(
-			label="Party Type",
+			label=_("Party Type"),
 			fieldname="party_type",
 			fieldtype="Data",
 			width=100,
