@@ -18,7 +18,8 @@ def execute(filters=None):
 
 	columns = get_columns(filters)
 	data = get_data(filters)
-	update_received_amount(data)
+	if data:
+		update_received_amount(data)
 
 	if not data:
 		return [], [], None, []
