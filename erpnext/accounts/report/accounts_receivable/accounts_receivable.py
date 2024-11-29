@@ -1024,7 +1024,7 @@ class ReceivablePayableReport(object):
 			width=180,
 		)
 		self.add_column(
-			label=_("Payable Account") if self.account_type == "Payable" else _("Receivable Account"),
+			label=_(self.account_type + " Account"),
 			fieldname="party_account",
 			fieldtype="Link",
 			options="Account",
