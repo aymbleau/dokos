@@ -183,7 +183,7 @@ def default_accounts_mapping(accounts, company):
 		"unrealized_exchange_gain_loss_account": 686,
 		"default_payable_account": 401,
 		"default_expense_account": 600,
-		"default_income_account": 706 if company.domain == "Services" else 701,
+		"default_income_account": 701,
 		"default_deferred_revenue_account": 487,
 		"default_deferred_expense_account": 486,
 		"default_inventory_account": 310,
