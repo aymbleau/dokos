@@ -250,6 +250,7 @@ class EventRegistration(Document):
 				frappe.db.commit()
 			elif new_status in ("Failed", "Cancelled"):
 				self.set("payment_status", new_status)
+				self.flags.ignore_permissions = True
 				self.cancel()
 			elif new_status == "Pending" and curr_status == "Unpaid":
 				self.set("payment_status", new_status)
