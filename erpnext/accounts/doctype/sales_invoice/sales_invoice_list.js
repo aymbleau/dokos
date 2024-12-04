@@ -7,10 +7,10 @@ frappe.listview_settings['Sales Invoice'] = {
 		"currency", "is_return"],
 	get_indicator: function(doc) {
 		const status_colors = {
-			"Draft": "gray",
-			"Unpaid": "orange",
-			"Paid": "green",
-			"Return": "darkgrey",
+			Draft: "red",
+			Unpaid: "orange",
+			Paid: "green",
+			Return: "darkgrey",
 			"Credit Note Issued": "darkgrey",
 			"Unpaid and Discounted": "orange",
 			"Partly Paid and Discounted": "yellow",

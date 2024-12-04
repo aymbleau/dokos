@@ -4,8 +4,8 @@
 frappe.listview_settings['Subcontracting Order'] = {
 	get_indicator: function (doc) {
 		const status_colors = {
-			"Draft": "grey",
-			"Open": "orange",
+			Draft: "red",
+			Open: "orange",
 			"Partially Received": "yellow",
 			"Completed": "green",
 			"Partial Material Transferred": "purple",
