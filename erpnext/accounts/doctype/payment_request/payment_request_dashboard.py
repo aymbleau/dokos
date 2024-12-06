@@ -7,7 +7,11 @@ def get_data():
 		"non_standard_fieldnames": {
 			"Integration Request": "reference_docname",
 		},
+		"internal_links": {
+			"Payment Entry": ["references", "payment_request"],
+			"Payment Order": ["references", "payment_order"],
+		},
 		"transactions": [
-			{"label": _("Payment Logs"), "items": ["Integration Request", "Payment Entry"]}
+			{"label": _("Payment"), "items": ["Payment Entry", "Payment Order", "Integration Request"]},
 		],
 	}
