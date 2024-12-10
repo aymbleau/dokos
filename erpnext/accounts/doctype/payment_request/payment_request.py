@@ -8,7 +8,7 @@ import frappe
 from frappe import _, qb
 from frappe.model.document import Document
 from frappe.query_builder.functions import Abs, Sum
-from frappe.utils import flt, nowdate
+from frappe.utils import flt, get_url, nowdate
 from frappe.utils.background_jobs import enqueue
 from payments.utils.utils import can_make_immediate_payment
 
