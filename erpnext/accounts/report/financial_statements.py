@@ -1,6 +1,8 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+
+import copy
 import functools
 import math
 import re
@@ -627,7 +629,7 @@ def get_cost_centers_with_children(cost_centers):
 def get_columns(periodicity, period_list, accumulated_values=1, company=None, cash_flow=False):
 	columns = [
 		{
-			"fieldname": "stub",
+			"fieldname": "account",
 			"label": _("Account") if not cash_flow else _("Section"),
 			"fieldtype": "Link",
 			"options": "Account",
@@ -685,30 +687,65 @@ def get_filtered_list_for_consolidated_report(filters, period_list):
 	return filtered_summary_list
 
 
-@frappe.whitelist()
-def get_profit_and_loss_summary(filters=None):
-	from frappe.desk.query_report import run
+def compute_growth_view_data(data, columns):
+	data_copy = copy.deepcopy(data)
 
-	value = 0.0
-	if filters:
-		filters = frappe.parse_json(filters)
+	for row_idx in range(len(data_copy)):
+		for column_idx in range(1, len(columns)):
+			previous_period_key = columns[column_idx - 1].get("key")
+			current_period_key = columns[column_idx].get("key")
+			current_period_value = data_copy[row_idx].get(current_period_key)
+			previous_period_value = data_copy[row_idx].get(previous_period_key)
+			annual_growth = 0
 
-		report_filters = {
-			"company": filters.get("company") or frappe.defaults.get_user_default("Company"),
-			"filter_based_on": "Fiscal Year",
-			"from_fiscal_year": filters.get("fiscal_year") or get_fiscal_year().get("name"),
-			"to_fiscal_year": filters.get("fiscal_year") or get_fiscal_year().get("name"),
-			"periodicity": "Yearly",
-		}
+			if current_period_value is None:
+				data[row_idx][current_period_key] = None
+				continue
 
-		result = run(report_name="Profit and Loss Statement", filters=report_filters)
-		summary = result.get("report_summary")
+			if previous_period_value == 0 and current_period_value > 0:
+				annual_growth = 1
 
-		indicator = filters.get("indicator")
-		index = 0 if indicator == "Income" else (2 if indicator == "Expense" else 4)
-		value = summary[index].get("value")
+			elif previous_period_value > 0:
+				annual_growth = (current_period_value - previous_period_value) / previous_period_value
 
-	return {
-		"value": value,
-		"fieldtype": "Currency",
-	}
+			growth_percent = round(annual_growth * 100, 2)
+
+			data[row_idx][current_period_key] = growth_percent
+
+
+def compute_margin_view_data(data, columns, accumulated_values):
+	if not columns:
+		return
+
+	if not accumulated_values:
+		columns.append({"key": "total"})
+
+	data_copy = copy.deepcopy(data)
+
+	base_row = None
+	for row in data_copy:
+		if row.get("account_name") == _("Income"):
+			base_row = row
+			break
+
+	if not base_row:
+		return
+
+	for row_idx in range(len(data_copy)):
+		# Taking the total income from each column (for all the financial years) as the base (100%)
+		row = data_copy[row_idx]
+		if not row:
+			continue
+
+		for column in columns:
+			curr_period = column.get("key")
+			base_value = base_row[curr_period]
+			curr_value = row[curr_period]
+
+			if curr_value is None or base_value <= 0:
+				data[row_idx][curr_period] = None
+				continue
+
+			margin_percent = round((curr_value / base_value) * 100, 2)
+
+			data[row_idx][curr_period] = margin_percent

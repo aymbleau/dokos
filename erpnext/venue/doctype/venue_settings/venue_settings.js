@@ -3,6 +3,13 @@
 
 frappe.ui.form.on("Venue Settings", {
 	refresh: function (frm) {
+		if (!frappe?.boot?.versions?.bookings) {
+			frm.set_intro(
+				"Installez l'<a class='underline' href='https://doc.dokos.io/dokos/lieu/reservations/reservations-articles'>application Bookings</a> pour profiter de fonctionnalités avancées de réservations, abonnements, et bien plus.",
+				"green"
+			);
+		}
+
 		if (frm.doc.__onload && frm.doc.__onload.quotation_series) {
 			let quotation_series = frm.doc.__onload.quotation_series;
 			if (typeof quotation_series === "string") {
