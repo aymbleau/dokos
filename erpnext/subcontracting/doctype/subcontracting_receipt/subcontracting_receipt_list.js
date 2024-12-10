@@ -4,8 +4,8 @@
 frappe.listview_settings['Subcontracting Receipt'] = {
 	get_indicator: function (doc) {
 		const status_colors = {
-			"Draft": "grey",
-			"Return": "gray",
+			Draft: "red",
+			Return: "gray",
 			"Return Issued": "grey",
 			"Completed": "green",
 		};
