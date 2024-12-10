@@ -3179,7 +3179,7 @@ def get_common_query(
 			account_condition
 			| (
 				(payment_entry[field] == default_advance_account)
-				& (payment_entry.book_advance_payments_in_separate_party_account == 1)
+				& (payment_entry.get("book_advance_payments_in_separate_party_account") == 1) # @dokos
 			)
 		)
 
