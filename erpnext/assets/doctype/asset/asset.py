@@ -203,17 +203,6 @@ class Asset(AccountsController):
 			self.db_set("booked_fixed_asset", 0)
 		add_asset_activity(self.name, _("Asset cancelled"))
 
-		# def after_insert(self):
-		# 	if self.calculate_depreciation and not self.split_from:
-		# 		asset_depr_schedules_names = make_draft_asset_depr_schedules(self)
-		# 		asset_depr_schedules_links = get_comma_separated_links(
-		# 			asset_depr_schedules_names, "Asset Depreciation Schedule"
-		# 		)
-		# 		frappe.msgprint(
-		# 			_(
-		# 				"Asset Depreciation Schedules created:<br>{0}<br><br>Please check, edit if needed, and submit the Asset."
-		# 			).format(asset_depr_schedules_links)
-		# 		)
 		if (
 			not frappe.db.exists(
 				{
