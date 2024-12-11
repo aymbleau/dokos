@@ -25,6 +25,7 @@
   "column_break_8",
   "frequency_of_depreciation",
   "expected_value_after_useful_life",
+  "value_after_depreciation",
   "depreciation_schedule_section",
   "depreciation_schedule",
   "details_section",
@@ -38,6 +39,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Asset",
+   "link_filters": "[[\"Asset\",\"docstatus\",\"<\",\"2\"],[\"Asset\",\"company\",\"=\",\"eval:doc.company\"]]",
    "options": "Asset",
    "reqd": 1
   },
@@ -201,6 +203,12 @@
    "fieldtype": "Link",
    "label": "Company",
    "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "value_after_depreciation",
+   "fieldtype": "Currency",
+   "label": "Value After Depreciation",
    "read_only": 1
   }
  ],
