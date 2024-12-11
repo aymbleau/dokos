@@ -250,7 +250,7 @@
    "type": "Link"
   }
  ],
- "modified": "2024-10-28 21:36:36.662248",
+ "modified": "2024-11-20 13:45:02.433710",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Manufacturing",
@@ -259,7 +259,7 @@
  "parent_page": "",
  "public": 1,
  "quick_lists": [],
- "restrict_to_domain": "",
+ "restrict_to_domain": "Manufacturing",
  "roles": [],
  "sequence_id": 8.0,
  "shortcuts": [
