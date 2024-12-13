@@ -1,4 +1,5 @@
 {
+ "app": "erpnext",
  "charts": [
   {
    "chart_name": "Top Selling Groups",
@@ -324,7 +325,7 @@
    "type": "Link"
   }
  ],
- "modified": "2023-08-11 16:06:18.575810",
+ "modified": "2024-12-13 14:37:39.781540",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Selling",
@@ -346,12 +347,6 @@
    "number_card_name": "Current Month Outgoing Bills"
   }
  ],
- "owner": "Administrator",
- "parent_page": "",
- "public": 1,
- "quick_lists": [],
- "roles": [],
- "sequence_id": 30.0,
- "shortcuts": [],
- "title": "Selling"
+ "title": "Selling",
+ "type": "Workspace"
 }
