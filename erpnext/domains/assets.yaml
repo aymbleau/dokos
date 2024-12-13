@@ -13,3 +13,7 @@ depends_on_domain:
 restricted_roles:
   - Assets User
   - Assets Manager
+
+domain:
+  title: Assets
+  description: Disable or enabled the asset module

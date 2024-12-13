@@ -9,3 +9,7 @@ modules:
 
 restricted_roles:
   - Quality Manager
+
+domain:
+  title: Quality
+  description: Disable or enabled the quality module

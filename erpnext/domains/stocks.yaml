@@ -30,3 +30,7 @@ modules:
 restricted_roles:
   - Stock User
   - Stock Manager
+
+domain:
+  title: Stocks
+  description: Disable or enabled the stock module
