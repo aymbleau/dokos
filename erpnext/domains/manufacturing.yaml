@@ -17,3 +17,7 @@ depends_on_domain:
 restricted_roles:
   - Manufacturing User
   - Manufacturing Manager
+
+domain:
+  title: Manufacturing
+  description: Disable or enabled the manufacturing module

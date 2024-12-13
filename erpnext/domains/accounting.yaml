@@ -16,6 +16,6 @@ restricted_fields:
     - expense_account
     - enable_deferred_revenue
 
-restricted_roles:
-  - Accounts User
-  - Accounts Manager
+domain:
+  title: Accounting
+  description: Hide or show accounting fields in sales and purchase transactions
