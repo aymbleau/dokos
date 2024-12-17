@@ -410,8 +410,6 @@ frappe.ui.form.on("BOM", {
 			__("Create")
 		);
 
-		}, __(title), __("Create"));
-
 		has_template_rm.forEach(d => {
 			dialog.fields_dict.items.df.data.push({
 				item_code: d.item_code,
