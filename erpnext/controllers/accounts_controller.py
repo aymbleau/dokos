@@ -1213,7 +1213,6 @@ class AccountsController(TransactionBase):
 				"advance_amount": flt(d.amount),
 				"allocated_amount": allocated_amount,
 				"ref_exchange_rate": flt(d.exchange_rate),  # exchange_rate of advance entry
-				"is_down_payment": d.get("down_payment"),
 			}
 
 			if d.get("paid_from"):
@@ -1637,7 +1636,7 @@ class AccountsController(TransactionBase):
 		for d in self.get("advances"):
 			if flt(d.allocated_amount) > 0:
 				down_payment = (
-					cint(frappe.db.get_value(d.reference_type, d.reference_name, "down_payment"))
+					bool(frappe.get_doc(d.reference_type, d.reference_name).run_method("is_down_payment"))
 					if d.reference_type == "Payment Entry"
 					else 0
 				)
@@ -2757,9 +2756,7 @@ class AccountsController(TransactionBase):
 
 		for d in self.get("advances"):
 			if (
-				flt(d.allocated_amount) > 0
-				and d.reference_type == "Payment Entry"
-				and cint(d.is_down_payment)
+				flt(d.allocated_amount) > 0 and d.reference_type == "Payment Entry" and bool(frappe.get_doc(d.reference_type, d.reference_name).run_method("is_down_payment"))
 			):
 				payment_entry = frappe.get_doc(d.reference_type, d.reference_name)
 				down_payment_entries = []
@@ -3159,7 +3156,6 @@ def get_common_query(
 			(payment_entry.name).as_("reference_name"),
 			payment_entry.posting_date,
 			(payment_entry.remarks).as_("remarks"),
-			payment_entry.down_payment,
 		)
 		.where(payment_entry.payment_type == payment_type)
 		.where(payment_entry.party_type == party_type)
