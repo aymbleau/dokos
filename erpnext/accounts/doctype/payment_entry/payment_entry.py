@@ -3265,7 +3265,7 @@ def set_party_account(dt, dn, doc, party_type):
 			party_type,
 			doc.get(party_type.lower()),
 			doc.company,
-			doc.is_down_payment(),
+			bool(doc.run_method("is_down_payment")),
 			tax_category=doc.get("tax_category"),
 		)
 	return party_account
