@@ -2183,8 +2183,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			return this.frm.call({
 				method: "erpnext.stock.get_item_details.get_item_tax_map",
 				args: {
-					company: me.frm.doc.company,
-					item_tax_template: item.item_tax_template,
+					doc: me.frm.doc,
+					tax_template: item.item_tax_template,
 					as_json: true
 				},
 				callback: function(r) {
