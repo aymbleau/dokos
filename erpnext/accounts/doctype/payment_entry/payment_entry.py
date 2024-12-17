@@ -158,7 +158,6 @@ class PaymentEntry(AccountsController):
 			self.party_account_currency = self.paid_to_account_currency
 
 	def validate(self):
-		self.check_if_down_payment()
 		self.setup_party_account_field()
 		self.set_missing_values()
 		self.set_missing_ref_details()
@@ -372,7 +371,7 @@ class PaymentEntry(AccountsController):
 				doc = frappe.get_doc(reference.reference_doctype, reference.reference_name)
 				doc.delink_advance_entries(self.name)
 
-	def check_if_down_payment(self):
+	def is_down_payment(self):
 		is_down_payment = False
 		for d in self.get("references"):
 			if d.reference_doctype in ("Sales Invoice", "Purchase Invoice"):
@@ -382,7 +381,7 @@ class PaymentEntry(AccountsController):
 				if cint(is_dp_invoice):
 					is_down_payment = True
 
-		self.down_payment = is_down_payment
+		return is_down_payment
 
 	def set_missing_values(self):
 		if self.payment_type == "Internal Transfer":
@@ -2266,7 +2265,6 @@ def get_payment_entry(
 	pe.contact_person = doc.get("contact_person")
 	complete_contact_details(pe)
 	pe.ensure_supplier_is_not_blocked()
-	pe.down_payment = getattr(doc, "is_down_payment_invoice", 0)
 
 	pe.paid_from = party_account if payment_type == "Receive" else bank.account
 	pe.paid_to = party_account if payment_type == "Pay" else bank.account
@@ -2419,7 +2417,7 @@ def set_party_account(dt, dn, doc, party_type):
 			party_type,
 			doc.get(party_type.lower()),
 			doc.company,
-			getattr(doc, "down_payment", None),
+			bool(doc.run_method("is_down_payment")),
 			tax_category=doc.get("tax_category"),
 		)
 	return party_account

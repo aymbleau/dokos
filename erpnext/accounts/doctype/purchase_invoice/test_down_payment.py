@@ -189,7 +189,6 @@ class TestDownPayment(FrappeTestCase):
 				"reference_row": pe.references[0].name,
 				"advance_amount": flt(500.0),
 				"allocated_amount": flt(500.0),
-				"is_down_payment": 1,
 			},
 		)
 		final_invoice.save()
@@ -335,7 +334,6 @@ class TestDownPaymentMultiplePayments(FrappeTestCase):
 			"reference_type": "Payment Entry",
 			"advance_amount": pe.paid_amount,
 			"allocated_amount": pe.paid_amount,
-			"is_down_payment": 1,
 			"ref_exchange_rate": self.get_accounting_params()["conversion_rate"],
 		}
 
