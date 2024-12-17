@@ -377,6 +377,10 @@ class TransactionBase(StatusUpdater):
 			"Accounts Settings", "add_taxes_from_item_tax_template"
 		):
 			item_tax_template = frappe.json.loads(item_details.item_tax_rate)
+			if isinstance(item_tax_template, list):  # @dokos TODO remove this
+				item_tax_template = {  # @dokos TODO remove this
+					x["account"]: x["rate"] for x in item_tax_template
+				}
 			for tax_head, _rate in item_tax_template.items():
 				found = [x for x in self.taxes if x.account_head == tax_head]
 				if not found:
