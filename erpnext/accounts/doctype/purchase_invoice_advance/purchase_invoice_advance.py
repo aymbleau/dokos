@@ -16,7 +16,6 @@ class PurchaseInvoiceAdvance(Document):
 		advance_amount: DF.Currency
 		allocated_amount: DF.Currency
 		exchange_gain_loss: DF.Currency
-		is_down_payment: DF.Check
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
