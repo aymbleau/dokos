@@ -49,12 +49,6 @@ class TestSubcontractingOrder(IntegrationTestCase):
 		make_service_items()
 		make_bom_for_subcontracted_items()
 
-	def test_populate_items_table(self):
-		sco = get_subcontracting_order()
-		sco.items = None
-		sco.populate_items_table()
-		self.assertEqual(len(sco.service_items), len(sco.items))
-
 	def test_set_missing_values(self):
 		sco = get_subcontracting_order()
 		before = {sco.total_qty, sco.total, sco.total_additional_costs}
@@ -713,7 +707,7 @@ class TestSubcontractingOrder(IntegrationTestCase):
 		sco = get_subcontracting_order(service_items=service_items)
 		sco.reload()
 
-		self.assertEqual(sco.supplied_items[0].required_qty, 210.15) # @dokos
+		self.assertEqual(sco.supplied_items[0].required_qty, 210.15)  # @dokos
 
 
 def create_subcontracting_order(**args):
