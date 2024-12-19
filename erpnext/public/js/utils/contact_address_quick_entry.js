@@ -39,8 +39,10 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 						const selected_company = selection[0];
 						me.dialog.set_values({
 							customer_name: selected_company.label,
-							siren_number: selected_company.value,
+							supplier_name: selected_company.label,
+							tax_id: selected_company.value,
 						});
+						me.dialog.refresh();
 					}
 				};
 			}
