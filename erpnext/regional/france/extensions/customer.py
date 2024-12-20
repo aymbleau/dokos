@@ -1,9 +1,7 @@
 from erpnext.regional.france.extensions.supplier import (
-	get_info_from_pappers,
-	get_siren_from_tax_id,
+	get_pappers_data,
 )
 
 
 def validate(doc, method):
-	get_siren_from_tax_id(doc)
-	get_info_from_pappers(doc)
+	get_pappers_data(doc)
