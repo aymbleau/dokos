@@ -327,7 +327,7 @@ execute:frappe.delete_doc_if_exists("Workspace", "Loans")
 execute:frappe.delete_doc_if_exists("Workspace", "Loan Management")
 erpnext.patches.v14_0.create_accounting_dimensions_for_closing_balance
 erpnext.patches.v14_0.set_period_start_end_date_in_pcv
-erpnext.patches.v14_0.update_closing_balances #08-11-2024
+erpnext.patches.v14_0.update_closing_balances #20-12-2024
 execute:frappe.db.set_single_value("Accounts Settings", "merge_similar_account_heads", 0)
 erpnext.patches.v14_0.update_reference_type_in_journal_entry_accounts
 execute:frappe.delete_doc("Report", "Tax Detail", force=True)
