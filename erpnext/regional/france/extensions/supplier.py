@@ -86,8 +86,8 @@ def company_query(txt):
 
 	return []
 
-def get_company_by_siren(search):
-	res = PappersEntreprise().get({"siren": search})
+def get_company_by_siren(siren):
+	res = PappersEntreprise().get({"siren": siren})
 	if not res.get("statusCode"):
 		return list([
 			{
