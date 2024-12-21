@@ -263,7 +263,7 @@ def get_already_returned_items(doc):
 		f"""
 		select {column}, {field}
 		from
-			`tab{1} Item` child, `tab{2}` par
+			`tab{doc.doctype} Item` child, `tab{doc.doctype}` par
 		where
 			child.parent = par.name and par.docstatus = 1
 			and par.is_return = 1 and par.return_against = %s
