@@ -10,6 +10,7 @@
  "field_order": [
   "year",
   "disabled",
+  "is_short_year",
   "year_start_date",
   "year_end_date",
   "companies",
@@ -66,12 +67,20 @@
    "no_copy": 1,
    "print_hide": 1,
    "read_only": 1
-  }
+  },
+  {
+    "default": "0",
+    "description": "More/Less than 12 months.",
+    "fieldname": "is_short_year",
+    "fieldtype": "Check",
+    "label": "Is Short/Long Year",
+    "set_only_once": 1
+   }
  ],
  "icon": "fa fa-calendar",
  "idx": 1,
  "links": [],
- "modified": "2024-05-27 17:29:55.560840",
+ "modified": "2024-12-23 17:29:55.560840",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Fiscal Year",
