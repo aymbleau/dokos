@@ -388,6 +388,7 @@ execute:frappe.delete_doc_if_exists("DocType", "Integration References")
 execute:frappe.delete_doc_if_exists("DocType", "Social Media Post")
 erpnext.patches.dokos.v4_0.update_advance_for_down_payments #2024-05-207
 erpnext.patches.dokos.v4_0.check_enable_pappers
+erpnext.patches.dokos.v4_0.suspense_accounts_for_vat_on_payments
 # @dokos
 
 
