@@ -121,7 +121,12 @@
   "default_in_transit_warehouse",
   "manufacturing_section",
   "default_operating_cost_account",
-  "dashboard_tab"
+  "dashboard_tab",
+  "discount_allowed_account",
+  "discount_received_account",
+  "taxes_tab",
+  "section_break_wogu",
+  "suspense_accounts_settings"
  ],
  "fields": [
   {
@@ -853,6 +858,23 @@
   {
    "fieldname": "column_break_pepz",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "taxes_tab",
+   "fieldtype": "Tab Break",
+   "label": "Taxes"
+  },
+  {
+   "fieldname": "section_break_wogu",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.country==\"France\"",
+   "documentation_url": "https://doc.dokos.io/dokos/parametrage/demarrage/taxes",
+   "fieldname": "suspense_accounts_settings",
+   "fieldtype": "Table",
+   "label": "Payment Suspense Accounts Settings",
+   "options": "Suspense VAT Accounts"
   }
  ],
  "icon": "fa fa-building",

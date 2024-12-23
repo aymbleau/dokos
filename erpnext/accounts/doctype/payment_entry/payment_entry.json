@@ -63,18 +63,6 @@
   "unallocated_amount",
   "difference_amount",
   "write_off_difference_amount",
-  "taxes_and_charges_section",
-  "purchase_taxes_and_charges_template",
-  "sales_taxes_and_charges_template",
-  "column_break_55",
-  "apply_tax_withholding_amount",
-  "tax_withholding_category",
-  "section_break_56",
-  "taxes",
-  "section_break_60",
-  "base_total_taxes_and_charges",
-  "column_break_61",
-  "total_taxes_and_charges",
   "deductions_or_loss_section",
   "deductions",
   "transaction_references",
@@ -87,6 +75,20 @@
   "project",
   "dimension_col_break",
   "cost_center",
+  "taxes_and_charges_tab",
+  "taxes_and_charges_section",
+  "purchase_taxes_and_charges_template",
+  "sales_taxes_and_charges_template",
+  "column_break_55",
+  "apply_tax_withholding_amount",
+  "tax_withholding_category",
+  "section_break_56",
+  "taxes",
+  "section_break_60",
+  "base_total_taxes_and_charges",
+  "column_break_61",
+  "total_taxes_and_charges",
+  "more_information_tab",
   "section_break_12",
   "status",
   "accounting_journal",
@@ -102,6 +104,7 @@
   "payment_request",
   "payment_order",
   "in_words",
+  "subscription_tab",
   "subscription_section",
   "subscription",
   "auto_repeat",
@@ -435,7 +438,6 @@
    "label": "Write Off Difference Amount"
   },
   {
-   "collapsible": 1,
    "collapsible_depends_on": "deductions",
    "depends_on": "eval:(doc.paid_amount && doc.received_amount)",
    "fieldname": "deductions_or_loss_section",
@@ -484,11 +486,9 @@
    "read_only": 1
   },
   {
-   "collapsible": 1,
    "depends_on": "eval:(doc.paid_from && doc.paid_to && doc.paid_amount && doc.received_amount)",
    "fieldname": "section_break_12",
-   "fieldtype": "Section Break",
-   "label": "More Information"
+   "fieldtype": "Section Break"
   },
   {
    "allow_on_submit": 1,
@@ -547,10 +547,8 @@
    "read_only": 1
   },
   {
-   "collapsible": 1,
    "fieldname": "subscription_section",
-   "fieldtype": "Section Break",
-   "label": "Subscription"
+   "fieldtype": "Section Break"
   },
   {
    "allow_on_submit": 1,
@@ -681,10 +679,9 @@
    "label": "Apply Tax Withholding Amount"
   },
   {
-   "collapsible": 1,
    "fieldname": "taxes_and_charges_section",
    "fieldtype": "Section Break",
-   "label": "Taxes and Charges"
+   "hide_border": 1
   },
   {
    "depends_on": "eval:doc.party_type == 'Supplier'",
@@ -848,6 +845,21 @@
    "options": "No\nYes",
    "print_hide": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "taxes_and_charges_tab",
+   "fieldtype": "Tab Break",
+   "label": "Taxes and Charges"
+  },
+  {
+   "fieldname": "more_information_tab",
+   "fieldtype": "Tab Break",
+   "label": "More Information"
+  },
+  {
+   "fieldname": "subscription_tab",
+   "fieldtype": "Tab Break",
+   "label": "Subscription"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -863,7 +875,7 @@
    "table_fieldname": "payment_entries"
   }
  ],
- "modified": "2024-11-08 13:54:35.257266",
+ "modified": "2024-12-23 14:10:15.883272",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Entry",
