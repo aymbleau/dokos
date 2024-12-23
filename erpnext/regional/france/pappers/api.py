@@ -27,6 +27,8 @@ def setup_pappers(doc, method):
 
 
 def setup_custom_fields():
+	# _("The search tool uses Pappers API")
+
 	pappers_fields = [
 		dict(
 			fieldname="public_information_tab",
@@ -249,7 +251,7 @@ def setup_custom_fields():
 			label="Company Search",
 			fieldtype="Autocomplete",
 			insert_after="naming_series",
-			description="The search tool uses Pappers API.<br>You are limited to 100 searches per day.",
+			description="The search tool uses Pappers API",
 			allow_in_quick_entry=True,
 		),
 	]

@@ -1,0 +1,21 @@
+restricted_fields:
+  Item:
+    - enable_deferred_expense
+    - enable_deferred_revenue
+  Item Default:
+    - default_discount_account
+    - expense_account
+    - default_provisional_account
+    - income_account
+  Sales Invoice:
+    - debit_to
+    - accounting_journal
+    - is_opening
+  Sales Invoice Item:
+    - income_account
+    - expense_account
+    - enable_deferred_revenue
+
+domain:
+  title: Accounting
+  description: Hide or show accounting fields in sales and purchase transactions

@@ -1105,9 +1105,11 @@ class AccountsController(TransactionBase):
 			return "Purchase Return"
 		elif self.doctype == "Delivery Note" and self.is_return:
 			return "Sales Return"
-		elif (self.doctype == "Sales Invoice" and self.is_return) or self.doctype == "Purchase Invoice":
+		elif self.doctype == "Sales Invoice" and self.is_return:
 			return "Credit Note"
-		elif (self.doctype == "Purchase Invoice" and self.is_return) or self.doctype == "Sales Invoice":
+		elif self.doctype == "Sales Invoice" and self.is_debit_note:
+			return "Debit Note"
+		elif self.doctype == "Purchase Invoice" and self.is_return:
 			return "Debit Note"
 
 		return self.doctype
@@ -1211,7 +1213,6 @@ class AccountsController(TransactionBase):
 				"advance_amount": flt(d.amount),
 				"allocated_amount": allocated_amount,
 				"ref_exchange_rate": flt(d.exchange_rate),  # exchange_rate of advance entry
-				"is_down_payment": d.get("down_payment"),
 			}
 
 			if d.get("paid_from"):
@@ -1635,7 +1636,7 @@ class AccountsController(TransactionBase):
 		for d in self.get("advances"):
 			if flt(d.allocated_amount) > 0:
 				down_payment = (
-					cint(frappe.db.get_value(d.reference_type, d.reference_name, "down_payment"))
+					bool(frappe.get_doc(d.reference_type, d.reference_name).run_method("is_down_payment"))
 					if d.reference_type == "Payment Entry"
 					else 0
 				)
@@ -2462,6 +2463,7 @@ class AccountsController(TransactionBase):
 			return
 
 		for d in self.get("payment_schedule"):
+			d.validate_from_to_dates("discount_date", "due_date")
 			if self.doctype == "Sales Order" and getdate(d.due_date) < getdate(self.transaction_date):
 				frappe.throw(
 					_("Row {0}: Due Date in the Payment Terms table cannot be before Posting Date").format(
@@ -2755,9 +2757,7 @@ class AccountsController(TransactionBase):
 
 		for d in self.get("advances"):
 			if (
-				flt(d.allocated_amount) > 0
-				and d.reference_type == "Payment Entry"
-				and cint(d.is_down_payment)
+				flt(d.allocated_amount) > 0 and d.reference_type == "Payment Entry" and bool(frappe.get_doc(d.reference_type, d.reference_name).run_method("is_down_payment"))
 			):
 				payment_entry = frappe.get_doc(d.reference_type, d.reference_name)
 				down_payment_entries = []
@@ -3157,7 +3157,6 @@ def get_common_query(
 			(payment_entry.name).as_("reference_name"),
 			payment_entry.posting_date,
 			(payment_entry.remarks).as_("remarks"),
-			payment_entry.down_payment,
 		)
 		.where(payment_entry.payment_type == payment_type)
 		.where(payment_entry.party_type == party_type)

@@ -1,0 +1,36 @@
+restricted_fields:
+  Sales Order:
+    - set_warehouse
+  Sales Order Item:
+    - warehouse
+    - projected_qty
+    - actual_qty
+    - ordered_qty
+    - picked_qty
+  Sales Invoice:
+    - update_stock
+  Sales Invoice Item:
+    - stock_uom
+    - conversion_factor
+    - stock_qty
+    - warehouse
+    - use_serial_batch_fields
+    - allow_zero_valuation_rate
+    - actual_batch_qty
+    - actual_qty
+  Item:
+    - is_stock_item
+    - safety_stock
+  Item Default:
+    - default_warehouse
+
+modules:
+  - Stock
+
+restricted_roles:
+  - Stock User
+  - Stock Manager
+
+domain:
+  title: Stocks
+  description: Disable or enabled the stock module

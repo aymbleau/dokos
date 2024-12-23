@@ -53,7 +53,7 @@ class ItemAttribute(Document):
 			item_variant_table = frappe.qb.DocType("Item Variant Attribute")
 			query = (
 				frappe.qb.update(item_variant_table)
-				.set(item_variant_table.disabled, self.disabled)
+				.set(item_variant_table.disabled, (self.disabled or 0))
 				.where(item_variant_table.attribute == self.name)
 			)
 

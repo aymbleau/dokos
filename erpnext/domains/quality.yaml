@@ -1,0 +1,15 @@
+restricted_fields:
+  Item:
+    - inspection_required_before_purchase
+    - quality_inspection_template
+    - inspection_required_before_delivery
+
+modules:
+  - Quality
+
+restricted_roles:
+  - Quality Manager
+
+domain:
+  title: Quality
+  description: Disable or enabled the quality module

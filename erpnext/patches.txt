@@ -392,6 +392,7 @@ erpnext.accounts.doctype.mode_of_payment.patches.migrate_fees_and_cost_center_to
 execute:frappe.delete_doc_if_exists("DocType", "Integration References")
 execute:frappe.delete_doc_if_exists("DocType", "Social Media Post")
 erpnext.patches.dokos.v4_0.update_advance_for_down_payments #2024-05-207
+erpnext.patches.dokos.v4_0.check_enable_pappers
 # @dokos
 
 
@@ -421,4 +422,6 @@ erpnext.patches.v14_0.update_currency_exchange_settings_for_frankfurter
 erpnext.patches.v15_0.update_task_assignee_email_field_in_asset_maintenance_log
 erpnext.patches.v15_0.migrate_to_utm_analytics
 erpnext.patches.v14_0.update_stock_uom_in_work_order_item
+erpnext.patches.v15_0.update_sub_voucher_type_in_gl_entries
 erpnext.patches.v15_0.enable_allow_existing_serial_no
+erpnext.patches.v15_0.update_cc_in_process_statement_of_accounts
