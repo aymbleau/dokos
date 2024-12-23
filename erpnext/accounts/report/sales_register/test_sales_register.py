@@ -9,6 +9,9 @@ from erpnext.accounts.test.accounts_mixin import AccountsTestMixin
 
 class TestItemWiseSalesRegister(AccountsTestMixin, IntegrationTestCase):
 	def setUp(self):
+		frappe.db.delete("Sales Invoice")
+		frappe.db.delete("Sales Invoice Item")
+
 		self.create_company()
 		self.create_customer()
 		self.create_item()
