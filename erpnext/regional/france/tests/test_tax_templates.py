@@ -25,6 +25,7 @@ class TestTaxTemplatesForFrance(IntegrationTestCase):
 			),
 			[
 				"TVA 20% Collectée - _FC2",
+				"TVA collectée sur encaissements - 20% - _FC2",
 				"TVA 10% Collectée - _FC2",
 				"TVA 5.5% Collectée - _FC2",
 				"TVA 2.1% Collectée - _FC2",
