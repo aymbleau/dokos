@@ -27,16 +27,16 @@ class TestFiscalYear(unittest.TestCase):
 
 
 def test_record_generator():
-	# test_records = [
-	# 	{
-	# 		"doctype": "Fiscal Year",
-	# 		"year": "_Test Short Fiscal Year 2011",
-	# 		"is_short_year": 1,
-	# 		"year_end_date": "2011-04-01",
-	# 		"year_start_date": "2011-12-31",
-	# 	}
-	# ]
-	test_records = []
+	test_records = [
+		{
+			"doctype": "Fiscal Year",
+			"year": "_Test Short Fiscal Year 2011",
+			"is_short_year": 1,
+			"year_start_date": "2011-04-01",
+			"year_end_date": "2011-12-31",
+		}
+	]
+
 	start = 2012
 	this_year = now_datetime().year
 	end = now_datetime().year + 25
