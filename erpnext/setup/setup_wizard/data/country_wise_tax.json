@@ -419,6 +419,21 @@
       ]
      },
      {
+      "title": "TVA collectée sur encaissements - 20%",
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "TVA collectée sur encaissements - 20%",
+         "account_number": "445742",
+         "root_type": "Liability",
+         "tax_rate": 20.0
+        },
+        "description": "TVA 20%",
+        "rate": 20
+       }
+      ]
+     },
+     {
       "title": "TVA 10% Collectée",
       "taxes": [
        {
@@ -472,6 +487,21 @@
         "account_head": {
          "account_name": "TVA 20% Déductible",
          "account_number": "445620",
+         "root_type": "Asset",
+         "tax_rate": 20.0
+        },
+        "description": "TVA 20%",
+        "rate": 20
+       }
+      ]
+     },
+     {
+      "title": "TVA déductible sur encaissements - 20%",
+      "taxes": [
+       {
+        "account_head": {
+         "account_name": "TVA déductible sur encaissements - 20%",
+         "account_number": "445642",
          "root_type": "Asset",
          "tax_rate": 20.0
         },
@@ -619,6 +649,21 @@
       ]
      },
      {
+      "title": "TVA collectée sur encaissements - 20%",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "TVA collectée sur encaissements - 20%",
+         "account_number": "445742",
+         "root_type": "Liability",
+         "tax_rate": 20.0
+        },
+        "description": "TVA 20%",
+        "tax_rate": 20
+       }
+      ]
+     },
+     {
       "title": "TVA 10% Collectée",
       "taxes": [
        {
@@ -670,6 +715,22 @@
         "tax_type": {
          "account_name": "TVA 20% Déductible",
          "account_number": "445620",
+         "root_type": "Asset",
+         "tax_rate": 20.0
+        },
+        "description": "TVA 20%",
+        "tax_rate": 20
+       }
+      ],
+      "applicable_for": "Purchases"
+     },
+     {
+      "title": "TVA déductible sur encaissements - 20%",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "TVA déductible sur encaissements - 20%",
+         "account_number": "445642",
          "root_type": "Asset",
          "tax_rate": 20.0
         },
@@ -734,6 +795,23 @@
         "tax_type": {
          "account_name": "TVA 20% Déductible",
          "account_number": "445620",
+         "root_type": "Asset",
+         "tax_rate": 20.0
+        },
+        "included_in_print_rate": 1,
+        "description": "TVA 20%",
+        "tax_rate": 20
+       }
+      ],
+      "applicable_for": "Purchases"
+     },
+     {
+      "title": "TVA déductible sur encaissements - 20%",
+      "taxes": [
+       {
+        "tax_type": {
+         "account_name": "TVA déductible sur encaissements - 20%",
+         "account_number": "445642",
          "root_type": "Asset",
          "tax_rate": 20.0
         },

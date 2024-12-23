@@ -1,6 +1,5 @@
 import frappe
 from frappe.tests import IntegrationTestCase
-from frappe.utils import cstr, flt
 
 from erpnext.regional.france.tests.test_assets import create_company
 
@@ -24,7 +23,12 @@ class TestTaxTemplatesForFrance(IntegrationTestCase):
 			frappe.get_all(
 				"Sales Taxes and Charges Template", {"company": "_Test French Company 2"}, pluck="name"
 			),
-			["TVA 20% Collectée - _FC2", "TVA 10% Collectée - _FC2", "TVA 5.5% Collectée - _FC2", "TVA 2.1% Collectée - _FC2"],
+			[
+				"TVA 20% Collectée - _FC2",
+				"TVA 10% Collectée - _FC2",
+				"TVA 5.5% Collectée - _FC2",
+				"TVA 2.1% Collectée - _FC2",
+			],
 		)
 		self.assertSequenceSubset(
 			frappe.get_all("Account", {"company": "_Test French Company 2"}, pluck="name"),
