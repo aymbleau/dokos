@@ -1224,7 +1224,9 @@ class AccountsController(TransactionBase):
 
 	def get_advance_entries(self, include_unallocated=True):
 		party_account = []
-		if self.doctype == "Sales Invoice":
+		default_advance_account = None
+
+		if self.doctype in ["Sales Invoice", "POS Invoice"]:
 			party_type = "Customer"
 			party = self.customer
 			amount_field = "credit_in_account_currency"
@@ -2757,7 +2759,9 @@ class AccountsController(TransactionBase):
 
 		for d in self.get("advances"):
 			if (
-				flt(d.allocated_amount) > 0 and d.reference_type == "Payment Entry" and bool(frappe.get_doc(d.reference_type, d.reference_name).run_method("is_down_payment"))
+				flt(d.allocated_amount) > 0
+				and d.reference_type == "Payment Entry"
+				and bool(frappe.get_doc(d.reference_type, d.reference_name).run_method("is_down_payment"))
 			):
 				payment_entry = frappe.get_doc(d.reference_type, d.reference_name)
 				down_payment_entries = []
