@@ -4,13 +4,13 @@ from frappe import _
 from frappe.core.utils import html2text
 from frappe.utils import sanitize_html
 from frappe.utils.global_search import search
-from jinja2 import utils
+from markupsafe import escape
 
 
 def get_context(context):
 	context.no_cache = 1
 	if frappe.form_dict.q:
-		query = str(utils.escape(sanitize_html(frappe.form_dict.q)))
+		query = str(escape(sanitize_html(frappe.form_dict.q)))
 		context.title = _("Help Results for")
 		context.query = query
 
@@ -47,9 +47,7 @@ def get_help_results_sections(text):
 
 
 def get_response(api, text):
-	response = requests.get(
-		api.base_url + "/" + api.query_route, data={api.search_term_param_name: text}
-	)
+	response = requests.get(api.base_url + "/" + api.query_route, data={api.search_term_param_name: text})
 
 	response.raise_for_status()
 	return response.json()

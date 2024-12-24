@@ -16,7 +16,7 @@
 				{% set indicator = 'yellow' if doc.status == 'Open' and doc.priority == 'Low' else indicator %}
 				<span class="d-inline-flex indicator {{ indicator }}"></span>
 					{% if doc.status == "Open" %}
-						{{ doc.priority }}
+						{{ _(doc.priority) or _(doc.status) }}
 					{% else %}
 						{{ _(doc.status) }}
 					{%- endif -%}
