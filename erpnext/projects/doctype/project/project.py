@@ -398,7 +398,6 @@ def get_project_list(doctype, txt, filters, limit_start, limit_page_length=20, o
 	from frappe.www.list import get_list
 
 	customers, suppliers = get_customers_suppliers("Project", frappe.session.user)
-
 	ignore_permissions = False
 	if is_website_user() and frappe.session.user != "Guest":
 		if not filters:

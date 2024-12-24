@@ -2,8 +2,10 @@
 
 {% block title %} {{ _("Help") }} {% endblock %}
 
-{% block header %}<h1>{{ _("Help") }}</h1>
+{% block header %}<h1>{{ _("Help") }}</h1>{% endblock %}
 
+{% block content %}
+<div class="container my-20">
 <div style="margin-bottom: 20px;">
 	<form action="/search_help" style="display: flex;">
 	<input name='q' class='form-control' type='text'
@@ -49,7 +51,7 @@
 
 {% if issues | len > 0 -%}
 <div style="margin-bottom: 20px;">
-	<h2>{{ _("Your tickets") }}</h2>
+	<h2>{{ _("Your issues") }}</h2>
 		{% for doc in issues %}
 			{% include "templates/includes/issue_row.html" %}
 		{% endfor %}
@@ -60,5 +62,6 @@
 	{{ _("Open a new ticket") }}
 </a>
 {%- endif %}
+</div>
 
 {% endblock %}
