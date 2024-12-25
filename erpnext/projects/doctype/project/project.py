@@ -399,7 +399,6 @@ def get_project_list(
 	from frappe.www.list import get_list
 
 	customers, suppliers = get_customers_suppliers("Project", frappe.session.user)
-
 	ignore_permissions = False
 	if is_website_user() and frappe.session.user != "Guest":
 		if not filters:

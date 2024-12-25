@@ -10,7 +10,7 @@ def get_context(context):
 	s = settings
 
 	# Get Started sections
-	sections = json.loads(s.get_started_sections)
+	sections = json.loads(s.get_started_sections or "[]")
 	context.get_started_sections = sections
 
 	# Forum posts
@@ -27,6 +27,9 @@ def get_context(context):
 
 
 def get_forum_posts(s):
+	if not s.forum_url:
+		return [], {}
+
 	response = requests.get(s.forum_url + "/" + s.get_latest_query)
 	response.raise_for_status()
 	response_json = response.json()
