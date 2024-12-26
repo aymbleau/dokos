@@ -807,7 +807,9 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 					let child = frappe.model.add_child(me.frm.doc, "taxes");
 					child.charge_type = "On Net Total";
 					child.account_head = tax;
+					child.description = tax.description;
 					child.rate = 0;
+					child.included_in_print_rate = tax.included_in_print_rate;
 					child.set_by_item_tax_template = true;
 				}
 			});

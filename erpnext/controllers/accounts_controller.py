@@ -949,9 +949,9 @@ class AccountsController(TransactionBase):
 
 		for item in self.get("items", []):
 			item_tax_rate = item.get("item_tax_rate")
-			if not item_tax_rate:  # @dokos
-				item_tax_rate = get_item_tax_map(
-					doc=self, tax_template=item.get("item_tax_template"), as_json=True
+			if not item_tax_rate and item.get("item_tax_template"):
+				item_tax_rate = get_item_tax_map(  # @dokos
+					doc=self, tax_template=item.item_tax_template, as_json=True
 				)
 			if isinstance(item_tax_rate, str):
 				item_tax_rate = parse_json(item_tax_rate)
