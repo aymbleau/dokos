@@ -505,8 +505,9 @@ class calculate_taxes_and_totals:
 				)
 
 		elif tax.charge_type == "On Net Total":
-			if tax.account_head in item_tax_map:
-				current_net_amount = item.net_amount
+			for tax_map in item_tax_map:  # @dokos
+				if tax.account_head in tax_map["account"]:
+					current_net_amount = item.net_amount
 			current_tax_amount = (tax_rate / 100.0) * item.net_amount
 		elif tax.charge_type == "On Previous Row Amount":
 			current_net_amount = self.doc.get("taxes")[cint(tax.row_id) - 1].tax_amount_for_current_item
