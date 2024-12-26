@@ -1364,15 +1364,23 @@ class PaymentEntry(AccountsController):
 				dr_or_cr = "debit" if dr_or_cr == "credit" else "credit"
 
 			gle.update(
-				{
-					dr_or_cr: allocated_amount_in_company_currency,
-					dr_or_cr + "_in_account_currency": d.allocated_amount,
-					"cost_center": cost_center,
-					"is_advance": "No",  # @dokos
-				}
+				self.get_gl_dict(
+					{
+						"account": self.party_account,
+						"party_type": self.party_type,
+						"party": self.party,
+						"against": against_account,
+						"account_currency": self.party_account_currency,
+						"cost_center": cost_center,
+						dr_or_cr + "_in_account_currency": d.allocated_amount,
+						dr_or_cr: allocated_amount_in_company_currency,
+						"is_advance": "No",  # @dokos
+					},
+					item=self,
+				)
 			)
 
-			if self.get("book_advance_payments_in_separate_party_account"):  # @dokos
+			if self.book_advance_payments_in_separate_party_account:
 				if d.reference_doctype in advance_payment_doctypes:
 					# Upon reconciliation, whole ledger will be reposted. So, reference to SO/PO is fine
 					gle.update(
@@ -1417,7 +1425,7 @@ class PaymentEntry(AccountsController):
 					item=self,
 				)
 			)
-			if self.get("book_advance_payments_in_separate_party_account"):  # @dokos
+			if self.book_advance_payments_in_separate_party_account:
 				gle.update(
 					{
 						"against_voucher_type": "Payment Entry",
