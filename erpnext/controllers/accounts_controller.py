@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+
 import json
 from collections import defaultdict
 
@@ -262,6 +263,7 @@ class AccountsController(TransactionBase):
 
 		with temporary_flag("company", self.company):
 			validate_regional(self)
+			validate_einvoice_fields(self)
 
 		if (
 			self.doctype != "Material Request"
@@ -286,6 +288,9 @@ class AccountsController(TransactionBase):
 				for field in fields:
 					if hasattr(item, field):
 						item.set(field, 0)
+
+	def before_cancel(self):
+		validate_einvoice_fields(self)
 
 	def _remove_references_in_unreconcile(self):
 		upe = frappe.qb.DocType("Unreconcile Payment Entries")
@@ -348,15 +353,28 @@ class AccountsController(TransactionBase):
 					repost_doc.flags.ignore_links = True
 					repost_doc.save(ignore_permissions=True)
 
+	def _remove_advance_payment_ledger_entries(self):
+		adv = qb.DocType("Advance Payment Ledger Entry")
+		qb.from_(adv).delete().where(adv.voucher_type.eq(self.doctype) & adv.voucher_no.eq(self.name)).run()
+
+		advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
+			"advance_payment_payable_doctypes"
+		)
+		if self.doctype in advance_payment_doctypes:
+			qb.from_(adv).delete().where(
+				adv.against_voucher_type.eq(self.doctype) & adv.against_voucher_no.eq(self.name)
+			).run()
+
 	def on_trash(self):
 		from erpnext.accounts.utils import delete_exchange_gain_loss_journal
 
+		self._remove_advance_payment_ledger_entries()
 		self._remove_references_in_repost_doctypes()
 		self._remove_references_in_unreconcile()
 		self.remove_serial_and_batch_bundle()
 
 		# @dokos: no deletion is allowed
-		# # delete sl and gl entries on deletion of transaction
+		# delete sl and gl entries on deletion of transaction
 		# if frappe.db.get_single_value("Accounts Settings", "delete_linked_ledger_entries"):
 		# 	# delete linked exchange gain/loss journal
 		# 	delete_exchange_gain_loss_journal(self)
@@ -371,13 +389,14 @@ class AccountsController(TransactionBase):
 		# 			== 1
 		# 		)
 		# 	).run()
-		# 	frappe.db.sql(
-		# 		"delete from `tabGL Entry` where voucher_type=%s and voucher_no=%s", (self.doctype, self.name)
-		# 	)
-		# 	frappe.db.sql(
-		# 		"delete from `tabStock Ledger Entry` where voucher_type=%s and voucher_no=%s",
-		# 		(self.doctype, self.name),
-		# 	)
+		# 	gle = frappe.qb.DocType("GL Entry")
+		# 	frappe.qb.from_(gle).delete().where(
+		# 		(gle.voucher_type == self.doctype) & (gle.voucher_no == self.name)
+		# 	).run()
+		# 	sle = frappe.qb.DocType("Stock Ledger Entry")
+		# 	frappe.qb.from_(sle).delete().where(
+		# 		(sle.voucher_type == self.doctype) & (sle.voucher_no == self.name)
+		# 	).run()
 
 	def remove_serial_and_batch_bundle(self):
 		bundles = frappe.get_all(
@@ -494,7 +513,12 @@ class AccountsController(TransactionBase):
 				self.group_similar_items()
 
 			df = self.meta.get_field("discount_amount")
-			if self.get("discount_amount") and hasattr(self, "taxes") and not df.print_hide:
+			if (
+				self.get("discount_amount")
+				and hasattr(self, "taxes")
+				and not len(self.taxes)
+				and not df.print_hide
+			):  # @dokos
 				df.set("print_hide", 0)
 				self.discount_amount = -self.discount_amount
 			else:
@@ -751,7 +775,9 @@ class AccountsController(TransactionBase):
 							"child_doctype": item.doctype,
 							"child_docname": item.name,
 							"ignore_pricing_rule": (
-								self.ignore_pricing_rule if hasattr(self, "ignore_pricing_rule") else 0
+								self.ignore_pricing_rule
+								if (hasattr(self, "ignore_pricing_rule") or self.flags.ignore_pricing_rule)
+								else 0  # @dokos
 							),
 						}
 					)
@@ -879,7 +905,7 @@ class AccountsController(TransactionBase):
 			for pricing_rule in get_applied_pricing_rules(item.get("pricing_rules")):
 				pricing_rule_doc = frappe.get_cached_doc("Pricing Rule", pricing_rule)
 				for field in ["discount_percentage", "discount_amount", "rate"]:
-					if flt(item.get(field)) < flt(pricing_rule_doc.get(field)):
+					if flt(item.get(field)) < flt(pricing_rule_doc.get(field)):  # @dokos: Cast values
 						title = get_link_to_form("Pricing Rule", pricing_rule)
 
 						frappe.msgprint(
@@ -912,21 +938,20 @@ class AccountsController(TransactionBase):
 
 		if (self.is_new() or self.is_pos_profile_changed()) and not self.get("taxes"):
 			if self.company and not self.get("taxes_and_charges"):
-				if self.tax_category:
+				if self.tax_category:  # @dokos
 					self.taxes_and_charges = frappe.db.get_value(
 						tax_master_doctype, {"tax_category": self.tax_category, "company": self.company}
 					)
-
 				# get the default tax master
-				if not self.taxes_and_charges:
+				if not self.taxes_and_charges:  # @dokos
 					self.taxes_and_charges = frappe.db.get_value(
 						tax_master_doctype, {"is_default": 1, "company": self.company}
 					)
 
-			self.apply_shipping_rule()
+			self.apply_shipping_rule()  # @dokos
 			self.append_taxes_from_master(tax_master_doctype)
-			if not self.get("taxes_and_charges"):
-				self.append_taxes_from_item_tax_template()
+			if not self.get("taxes_and_charges"):  # @dokos
+				self.append_taxes_from_item_tax_template()  # @dokos
 
 	def is_pos_profile_changed(self):
 		if (
@@ -962,11 +987,10 @@ class AccountsController(TransactionBase):
 					self.append(
 						"taxes",
 						{
-							"charge_type": row.get("charge_type") or "On Net Total",
+							"charge_type": row.get("charge_type") or "On Net Total",  # @dokos
 							"account_head": account_head,
-							# Rate is zero by convention when applied from item tax template
 							"rate": 0,
-							"description": row.get("description") or account_head,
+							"description": row.get("description") or account_head,  # @dokos
 							"included_in_print_rate": row.get("included_in_print_rate", 0),
 							"set_by_item_tax_template": 1,
 						},
@@ -1171,16 +1195,18 @@ class AccountsController(TransactionBase):
 	def clear_unallocated_advances(self, childtype, parentfield):
 		self.set(parentfield, self.get(parentfield, {"allocated_amount": ["not in", [0, None, ""]]}))
 
-		frappe.db.sql(
-			"""delete from `tab{}` where parentfield={} and parent = {}
-			and allocated_amount = 0""".format(childtype, "%s", "%s"),
-			(parentfield, self.name),
-		)
+		doctype = frappe.qb.DocType(childtype)
+		frappe.qb.from_(doctype).delete().where(
+			(doctype.parentfield == parentfield)
+			& (doctype.parent == self.name)
+			& (doctype.allocated_amount == 0)
+		).run()
 
 	@frappe.whitelist()
 	def apply_shipping_rule(self):
 		if self.shipping_rule:
-			# Shipping rule is applied in calculate_shipping_charges
+			shipping_rule = frappe.get_doc("Shipping Rule", self.shipping_rule)
+			shipping_rule.apply(self)
 			self.calculate_taxes_and_totals()
 
 	def get_shipping_address(self):
@@ -1200,6 +1226,7 @@ class AccountsController(TransactionBase):
 	@frappe.whitelist()
 	def set_advances(self):
 		"""Returns list of advances against Account, Party, Reference"""
+
 		res = self.get_advance_entries(
 			include_unallocated=not cint(self.get("only_include_allocated_payments"))
 		)
@@ -1223,8 +1250,9 @@ class AccountsController(TransactionBase):
 				"advance_amount": flt(d.amount),
 				"allocated_amount": allocated_amount,
 				"ref_exchange_rate": flt(d.exchange_rate),  # exchange_rate of advance entry
+				"is_down_payment": d.get("down_payment"),  # @dokos
+				"difference_posting_date": self.posting_date,
 			}
-
 			if d.get("paid_from"):
 				advance_row["account"] = d.paid_from
 			if d.get("paid_to"):
@@ -1251,15 +1279,17 @@ class AccountsController(TransactionBase):
 			order_doctype = "Purchase Order"
 			party_account.append(self.credit_to)
 
-		party_account.extend(
-			get_party_account(
-				party_type,
-				party=party,
-				company=self.company,
-				include_advance=True,
-				tax_category=self.get("tax_category"),
-			)  # @dokos
+		party_accounts = get_party_account(
+			party_type,
+			party=party,
+			company=self.company,
+			include_advance=True,
+			tax_category=self.get("tax_category"),  # @dokos
 		)
+
+		if party_accounts:
+			party_account.append(party_accounts[0])
+			default_advance_account = party_accounts[1] if len(party_accounts) == 2 else None
 
 		order_list = list(set(d.get(order_field) for d in self.get("items") if d.get(order_field)))
 
@@ -1268,12 +1298,18 @@ class AccountsController(TransactionBase):
 		)
 
 		payment_entries = get_advance_payment_entries_for_regional(
-			party_type, party, party_account, order_doctype, order_list, include_unallocated
+			party_type,
+			party,
+			party_account,
+			order_doctype,
+			order_list,
+			default_advance_account,
+			include_unallocated,
 		)
 
 		res = journal_entries + payment_entries
 
-		# @dokos
+		# @dokos: Down payments
 		included_references = [(r.get("reference_type"), r.get("reference_name")) for r in res]
 		if self.doctype in ("Sales Invoice", "Purchase Invoice") and order_list:
 			party_type = "Customer" if self.doctype == "Sales Invoice" else "Supplier"
@@ -1348,7 +1384,7 @@ class AccountsController(TransactionBase):
 		return cint(frappe.db.get_single_value("Accounts Settings", "show_taxes_as_table_in_print"))
 
 	def validate_advance_entries(self):
-		if self.get("is_down_payment_invoice"):
+		if self.get("is_down_payment_invoice"):  # @dokos
 			return
 
 		order_field = "sales_order" if self.doctype == "Sales Invoice" else "purchase_order"
@@ -1365,12 +1401,8 @@ class AccountsController(TransactionBase):
 				if not advance_entries_against_si or d.reference_name not in advance_entries_against_si:
 					frappe.msgprint(
 						_(
-							"Payment Entry {0} is linked against {1} {2}, check if it should be pulled as advance in this invoice."
-						).format(
-							d.reference_name,
-							_(d.against_order_type) if d.against_order_type else "",
-							d.against_order,
-						)
+							"Payment Entry {0} is linked against Order {1}, check if it should be pulled as advance in this invoice."
+						).format(d.reference_name, d.against_order)
 					)
 
 	def set_advance_gain_or_loss(self):
@@ -1537,8 +1569,8 @@ class AccountsController(TransactionBase):
 				gain_loss_to_book = [x for x in self.references if x.exchange_gain_loss != 0]
 				booked = []
 				if gain_loss_to_book:
-					# vtypes = [x.reference_doctype for x in gain_loss_to_book]
-					# vnames = [x.reference_name for x in gain_loss_to_book]
+					# [x.reference_doctype for x in gain_loss_to_book]
+					# [x.reference_name for x in gain_loss_to_book]
 					je = qb.DocType("Journal Entry")
 					jea = qb.DocType("Journal Entry Account")
 					parents = (
@@ -1572,7 +1604,7 @@ class AccountsController(TransactionBase):
 					if d.exchange_gain_loss and (
 						(d.reference_doctype, d.reference_name, str(d.idx)) not in booked
 					):
-						if self.get("book_advance_payments_in_separate_party_account"):  # @dokos
+						if self.book_advance_payments_in_separate_party_account:
 							party_account = d.account
 						else:
 							if self.payment_type == "Receive":
@@ -1591,7 +1623,6 @@ class AccountsController(TransactionBase):
 						gain_loss_account = frappe.get_cached_value(
 							"Company", self.company, "exchange_gain_loss_account"
 						)
-
 						je = create_gain_loss_journal(
 							self.company,
 							args.get("difference_posting_date") if args else self.posting_date,
@@ -1678,13 +1709,13 @@ class AccountsController(TransactionBase):
 							else self.grand_total
 						),
 						"outstanding_amount": self.outstanding_amount,
-						"difference_account": frappe.db.get_value(
+						"difference_account": frappe.get_cached_value(
 							"Company", self.company, "exchange_gain_loss_account"
 						),
 						"exchange_gain_loss": flt(d.get("exchange_gain_loss")),
+						"difference_posting_date": d.get("difference_posting_date"),
 					}
 				)
-
 				if not down_payment:
 					lst.append(args)
 
@@ -1912,6 +1943,7 @@ class AccountsController(TransactionBase):
 				continue
 
 			ref_amt = flt(reference_details.get(item.get(item_ref_dn)), self.precision(based_on, item))
+
 			if not ref_amt:
 				frappe.msgprint(
 					_("System will not check over billing since amount for Item {0} in {1} is zero").format(
@@ -2035,51 +2067,22 @@ class AccountsController(TransactionBase):
 
 		return stock_items
 
-	def set_total_advance_paid(self):
-		ple = frappe.qb.DocType("Payment Ledger Entry")
-		if self.doctype in frappe.get_hooks("advance_payment_receivable_doctypes"):
-			party = self.customer
-		if self.doctype in frappe.get_hooks("advance_payment_payable_doctypes"):
-			party = self.supplier
-		advance_query = (
-			frappe.qb.from_(ple)
-			.select(ple.account_currency, Abs(Sum(ple.amount_in_account_currency)).as_("amount"))
-			.where((ple.party == party) & (ple.docstatus == 1) & (ple.company == self.company))
-		)
-
-		# @dokos
-		advance_query_condition = (ple.against_voucher_type == self.doctype) & (
-			ple.against_voucher_no == self.name
-		)
-
-		if self.doctype == "Sales Order":
-			si = frappe.qb.DocType("Sales Invoice")
-			sii = frappe.qb.DocType("Sales Invoice Item")
-			down_payment_invoices = (
-				frappe.qb.from_(si)
-				.select(si.name)
-				.left_join(sii)
-				.on(sii.parent == si.name)
-				.where(
-					(si.is_down_payment_invoice == 1) & (sii.sales_order == self.name) & (si.docstatus == 1)
-				)
-				.run(as_list=True)
+	def calculate_total_advance_from_ledger(self):
+		adv = frappe.qb.DocType("Advance Payment Ledger Entry")
+		advance = (
+			frappe.qb.from_(adv)
+			.select(adv.currency.as_("account_currency"), Abs(Sum(adv.amount)).as_("amount"))
+			.where(
+				(adv.against_voucher_type == self.doctype)
+				& (adv.against_voucher_no == self.name)
+				& (adv.company == self.company)
 			)
+			.run(as_dict=True)
+		)
+		return advance
 
-			if down_payment_invoices and down_payment_invoices[0]:
-				advance_query_condition = (
-					(ple.against_voucher_type == self.doctype) & (ple.against_voucher_no == self.name)
-				) | (
-					(ple.against_voucher_type == "Sales Invoice")
-					& (ple.voucher_type != "Sales Invoice")
-					& (ple.against_voucher_no.isin(down_payment_invoices[0]))
-				)
-
-		advance_query = advance_query.where(advance_query_condition)
-		# @dokos
-
-		advance = advance_query.run(as_dict=True)
-
+	def set_total_advance_paid(self):
+		advance = self.calculate_total_advance_from_ledger()
 		advance_paid, order_total = None, None
 
 		if advance:
@@ -2090,7 +2093,10 @@ class AccountsController(TransactionBase):
 				advance_paid, precision=self.precision("advance_paid"), currency=advance.account_currency
 			)
 
-			frappe.db.set_value(self.doctype, self.name, "party_account_currency", advance.account_currency)
+			if advance.account_currency:
+				frappe.db.set_value(
+					self.doctype, self.name, "party_account_currency", advance.account_currency
+				)
 
 			if advance.account_currency == self.currency:
 				order_total = self.get("rounded_total") or self.grand_total
@@ -2255,11 +2261,9 @@ class AccountsController(TransactionBase):
 		for adv in self.advances:
 			consider_for_total_advance = True
 			if adv.reference_name == linked_doc_name:
-				frappe.db.sql(
-					f"""delete from `tab{self.doctype} Advance`
-					where name = %s""",
-					adv.name,
-				)
+				doctype = frappe.qb.DocType(self.doctype + " Advance")
+				frappe.qb.from_(doctype).delete().where(doctype.name == adv.name).run()
+
 				consider_for_total_advance = False
 
 			if consider_for_total_advance:
@@ -2358,9 +2362,7 @@ class AccountsController(TransactionBase):
 				)
 				for item in data:
 					self.append("payment_schedule", item)
-			# Quotation doctype is excluded because the addition of a dummy payment term with a due_date set as the
-			# posting date causes an error when creating a sales order from it
-			elif self.doctype not in ["Purchase Receipt", "Quotation"]:
+			elif self.doctype not in ["Purchase Receipt"]:
 				data = dict(
 					due_date=due_date,
 					invoice_portion=100,
@@ -2402,6 +2404,7 @@ class AccountsController(TransactionBase):
 			po_or_so = self.get("items")[0].get("sales_order")
 			po_or_so_doctype = "Sales Order"
 			po_or_so_doctype_name = "sales_order"
+
 		else:
 			po_or_so = self.get("items")[0].get("purchase_order")
 			po_or_so_doctype = "Purchase Order"
@@ -2606,11 +2609,10 @@ class AccountsController(TransactionBase):
 
 		primary_account = get_party_account(
 			primary_party_type, primary_party, self.company, tax_category=self.get("tax_category")
-		)  # @dokos
+		)
 		secondary_account = get_party_account(
 			secondary_party_type, secondary_party, self.company, tax_category=self.get("tax_category")
-		)  # @dokos
-
+		)
 		primary_account_currency = get_account_currency(primary_account)
 		secondary_account_currency = get_account_currency(secondary_account)
 		default_currency = erpnext.get_company_currency(self.company)
@@ -2761,6 +2763,69 @@ class AccountsController(TransactionBase):
 		repost_ledger.insert()
 		repost_ledger.submit()
 
+	def get_advance_payment_doctypes(self) -> list:
+		return frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
+			"advance_payment_payable_doctypes"
+		)
+
+	def make_advance_payment_ledger_for_journal(self):
+		advance_payment_doctypes = self.get_advance_payment_doctypes()
+		advance_doctype_references = [
+			x for x in self.accounts if x.reference_type in advance_payment_doctypes
+		]
+
+		for x in advance_doctype_references:
+			# Looking for payments
+			dr_or_cr = (
+				"credit_in_account_currency"
+				if x.account_type == "Receivable"
+				else "debit_in_account_currency"
+			)
+
+			amount = x.get(dr_or_cr)
+			if amount > 0:
+				doc = frappe.new_doc("Advance Payment Ledger Entry")
+				doc.company = self.company
+				doc.voucher_type = self.doctype
+				doc.voucher_no = self.name
+				doc.against_voucher_type = x.reference_type
+				doc.against_voucher_no = x.reference_name
+				doc.amount = amount if self.docstatus == 1 else -1 * amount
+				doc.event = "Submit" if self.docstatus == 1 else "Cancel"
+				doc.currency = x.account_currency
+				doc.flags.ignore_permissions = 1
+				doc.save()
+
+	def make_advance_payment_ledger_for_payment(self):
+		advance_payment_doctypes = self.get_advance_payment_doctypes()
+		advance_doctype_references = [
+			x for x in self.references if x.reference_doctype in advance_payment_doctypes
+		]
+		currency = (
+			self.paid_from_account_currency
+			if self.payment_type == "Receive"
+			else self.paid_to_account_currency
+		)
+		for x in advance_doctype_references:
+			doc = frappe.new_doc("Advance Payment Ledger Entry")
+			doc.company = self.company
+			doc.voucher_type = self.doctype
+			doc.voucher_no = self.name
+			doc.against_voucher_type = x.reference_doctype
+			doc.against_voucher_no = x.reference_name
+			doc.amount = x.allocated_amount if self.docstatus == 1 else -1 * x.allocated_amount
+			doc.currency = currency
+			doc.event = "Submit" if self.docstatus == 1 else "Cancel"
+			doc.flags.ignore_permissions = 1
+			doc.save()
+
+	def make_advance_payment_ledger_entries(self):
+		if self.docstatus != 0:
+			if self.doctype == "Journal Entry":
+				self.make_advance_payment_ledger_for_journal()
+			elif self.doctype == "Payment Entry":
+				self.make_advance_payment_ledger_for_payment()
+
 	def make_down_payment_final_invoice_entries(self, gl_entries):
 		# In the case of a down payment with multiple payments, associated entries of
 		# the gl_entries list would be credited/debited multiple times if we didn't make
@@ -2861,11 +2926,11 @@ class AccountsController(TransactionBase):
 
 @frappe.whitelist()
 def get_tax_rate(account_head):
-	return frappe.db.get_value("Account", account_head, ["tax_rate", "account_name"], as_dict=True)
+	return frappe.get_cached_value("Account", account_head, ["tax_rate", "account_name"], as_dict=True)
 
 
 @frappe.whitelist()
-def get_default_taxes_and_charges(master_doctype, tax_template=None, company=None, tax_category=None):
+def get_default_taxes_and_charges(master_doctype, tax_template=None, company=None):
 	if not company:
 		return {}
 
@@ -2874,12 +2939,7 @@ def get_default_taxes_and_charges(master_doctype, tax_template=None, company=Non
 		if tax_template_company == company:
 			return
 
-	default_tax = None
-	if tax_category:
-		default_tax = frappe.db.get_value(master_doctype, {"tax_category": tax_category, "company": company})
-
-	if not default_tax:
-		default_tax = frappe.db.get_value(master_doctype, {"is_default": 1, "company": company})
+	default_tax = frappe.db.get_value(master_doctype, {"is_default": 1, "company": company})
 
 	return {
 		"taxes_and_charges": default_tax,
@@ -3105,6 +3165,7 @@ def get_advance_payment_entries(
 	party_account,
 	order_doctype,
 	order_list=None,
+	default_advance_account=None,
 	include_unallocated=True,
 	against_all_orders=False,
 	limit=None,
@@ -3118,6 +3179,7 @@ def get_advance_payment_entries(
 			party_type,
 			party,
 			party_account,
+			default_advance_account,
 			limit,
 			condition,
 		)
@@ -3136,12 +3198,12 @@ def get_advance_payment_entries(
 
 		allocated = list(q.run(as_dict=True))
 		payment_entries += allocated
-
 	if include_unallocated:
 		q = get_common_query(
 			party_type,
 			party,
 			party_account,
+			default_advance_account,
 			limit,
 			condition,
 		)
@@ -3157,6 +3219,7 @@ def get_common_query(
 	party_type,
 	party,
 	party_account,
+	default_advance_account,
 	limit,
 	condition,
 ):
@@ -3178,14 +3241,22 @@ def get_common_query(
 		.where(payment_entry.docstatus == 1)
 	)
 
-	if payment_type == "Receive":
-		q = q.select((payment_entry.paid_from_account_currency).as_("currency"))
-		q = q.select(payment_entry.paid_from)
-		q = q.where(payment_entry.paid_from.isin(party_account))
+	field = "paid_from" if payment_type == "Receive" else "paid_to"
+
+	q = q.select((payment_entry[f"{field}_account_currency"]).as_("currency"))
+	q = q.select(payment_entry[field])
+	account_condition = payment_entry[field].isin(party_account)
+	if default_advance_account:
+		q = q.where(
+			account_condition
+			| (
+				(payment_entry[field] == default_advance_account)
+				& (payment_entry.book_advance_payments_in_separate_party_account == 1)
+			)
+		)
+
 	else:
-		q = q.select((payment_entry.paid_to_account_currency).as_("currency"))
-		q = q.select(payment_entry.paid_to)
-		q = q.where(payment_entry.paid_to.isin(party_account))
+		q = q.where(account_condition)
 
 	if payment_type == "Receive":
 		q = q.select((payment_entry.source_exchange_rate).as_("exchange_rate"))
@@ -3400,17 +3471,17 @@ def add_taxes_from_tax_template(child_item, parent_doc, db_insert=True):
 	if child_item.get("item_tax_rate") and add_taxes_from_item_tax_template:
 		tax_map = json.loads(child_item.get("item_tax_rate"))
 		for tax_type in tax_map:
-			tax_rate = flt(tax_type["rate"])
+			tax_rate = flt(tax_map[tax_type])
 			taxes = parent_doc.get("taxes") or []
 			# add new row for tax head only if missing
-			found = any(tax.account_head == tax_type["account"] for tax in taxes)
+			found = any(tax.account_head == tax_type for tax in taxes)
 			if not found:
 				tax_row = parent_doc.append("taxes", {})
 				tax_row.update(
 					{
-						"description": tax_type["description"] or tax_type["account"],
+						"description": str(tax_type).split(" - ")[0],
 						"charge_type": "On Net Total",
-						"account_head": tax_type["account"],
+						"account_head": tax_type,
 						"rate": tax_rate,
 						"included_in_print_rate": tax_type.get("included_in_print_rate", 0),
 						"set_by_item_tax_template": 1,
@@ -3432,6 +3503,7 @@ def set_order_defaults(parent_doctype, parent_doctype_name, child_doctype, child
 
 	for field in ("item_code", "item_name", "description", "item_group"):
 		child_item.update({field: item.get(field)})
+
 	date_fieldname = "delivery_date" if child_doctype == "Sales Order Item" else "schedule_date"
 	child_item.update({date_fieldname: trans_item.get(date_fieldname) or p_doc.get(date_fieldname)})
 	child_item.stock_uom = item.stock_uom
@@ -3527,7 +3599,6 @@ def validate_and_delete_children(parent, data) -> bool:
 
 	for d in deleted_children:
 		validate_child_on_delete(d, parent)
-
 		d.cancel()
 		d.delete()
 
@@ -3554,7 +3625,7 @@ def update_child_qty_rate(parent_doctype, trans_items, parent_doctype_name, chil
 
 			frappe.throw(
 				_("You do not have permissions to {} items in a {}.").format(
-					_(actions[perm_type]), _(parent_doctype)
+					actions[perm_type], parent_doctype
 				),
 				title=_("Insufficient Permissions"),
 			)
@@ -3578,7 +3649,7 @@ def update_child_qty_rate(parent_doctype, trans_items, parent_doctype_name, chil
 		if not transitions:
 			frappe.throw(
 				_("You are not allowed to update as per the conditions set in {} Workflow.").format(
-					get_link_to_form("Workflow", workflow, _("Workflow"))
+					get_link_to_form("Workflow", workflow)
 				),
 				title=_("Insufficient Permissions"),
 			)
@@ -3604,6 +3675,7 @@ def update_child_qty_rate(parent_doctype, trans_items, parent_doctype_name, chil
 
 	def should_update_supplied_items(doc) -> bool:
 		"""Subcontracted PO can allow following changes *after submit*:
+
 		1. Change rate of subcontracting - regardless of other changes.
 		2. Change qty and/or add new items and/or remove items
 		        Exception: Transfer/Consumption is already made, qty change not allowed.
@@ -3914,6 +3986,11 @@ def merge_taxes(source_taxes, target_doc):
 
 @erpnext.allow_regional
 def validate_regional(doc):
+	pass
+
+
+@erpnext.allow_regional
+def validate_einvoice_fields(doc):
 	pass
 
 
