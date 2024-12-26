@@ -427,3 +427,4 @@ erpnext.patches.v15_0.update_sub_voucher_type_in_gl_entries
 erpnext.patches.v15_0.enable_allow_existing_serial_no
 erpnext.patches.v15_0.update_cc_in_process_statement_of_accounts
 erpnext.patches.v15_0.migrate_old_item_wise_tax_detail_data_format
+erpnext.patches.v15_0.refactor_closing_stock_balance #5
