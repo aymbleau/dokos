@@ -1,7 +1,6 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
-import unittest
 
 import frappe
 from frappe import qb
@@ -153,17 +152,12 @@ class TestPaymentReconciliation(IntegrationTestCase):
 			setattr(self, x.attribute, acc.name)
 
 	def create_sales_invoice(
-		self,
-		qty=1,
-		rate=100,
-		posting_date=None,
-		do_not_save=False,
-		do_not_submit=False,
+		self, qty=1, rate=100, posting_date=None, do_not_save=False, do_not_submit=False
 	):
 		"""
 		Helper function to populate default values in sales invoice
 		"""
-		if not posting_date:
+		if posting_date is None:
 			posting_date = nowdate()
 
 		sinv = create_sales_invoice(
@@ -189,10 +183,13 @@ class TestPaymentReconciliation(IntegrationTestCase):
 		)
 		return sinv
 
-	def create_payment_entry(self, amount=100, posting_date=nowdate(), customer=None):  # noqa
+	def create_payment_entry(self, amount=100, posting_date=None, customer=None):
 		"""
 		Helper function to populate default values in payment entry
 		"""
+		if posting_date is None:
+			posting_date = nowdate()
+
 		payment = create_payment_entry(
 			company=self.company,
 			payment_type="Receive",
@@ -211,7 +208,7 @@ class TestPaymentReconciliation(IntegrationTestCase):
 		"""
 		Helper function to populate default values in sales invoice
 		"""
-		if not posting_date:
+		if posting_date is None:
 			posting_date = nowdate()
 
 		pinv = make_purchase_invoice(
@@ -243,7 +240,7 @@ class TestPaymentReconciliation(IntegrationTestCase):
 		"""
 		Helper function to populate default values in sales invoice
 		"""
-		if not posting_date:
+		if posting_date is None:
 			posting_date = nowdate()
 
 		pord = create_purchase_order(
@@ -893,7 +890,6 @@ class TestPaymentReconciliation(IntegrationTestCase):
 		self.assertEqual(pr.payments[0].amount, amount)
 		self.assertEqual(pr.payments[0].currency, "EUR")
 
-		cr_note.reload()
 		cr_note.cancel()
 
 		pay = self.create_payment_entry(amount=amount, posting_date=transaction_date, customer=self.customer3)
@@ -1548,7 +1544,6 @@ class TestPaymentReconciliation(IntegrationTestCase):
 		# There should be no Exchange Gain/Loss created
 		self.assertEqual(journals, [])
 
-	@unittest.skip("Not implemented in Dokos")
 	def test_advance_reverse_payment_against_payment_for_supplier(self):
 		"""
 		Reconcile an Advance payment against reverse payment, for a supplier.
@@ -1678,7 +1673,6 @@ class TestPaymentReconciliation(IntegrationTestCase):
 		]
 		self.assertEqual(pl_entries, expected_ple)
 
-	@unittest.skip("Not implemented in Dokos")
 	def test_advance_payment_reconciliation_date(self):
 		frappe.db.set_value(
 			"Company",
@@ -1728,7 +1722,6 @@ class TestPaymentReconciliation(IntegrationTestCase):
 		)
 		self.assertEqual(len(pl_entries), 3)
 
-	@unittest.skip("Not implemented in Dokos")
 	def test_advance_payment_reconciliation_against_journal_for_customer(self):
 		frappe.db.set_value(
 			"Company",
@@ -1837,7 +1830,6 @@ class TestPaymentReconciliation(IntegrationTestCase):
 		]
 		self.assertEqual(pl_entries, expected_ple)
 
-	@unittest.skip("Not implemented in Dokos")
 	def test_advance_payment_reconciliation_against_journal_for_supplier(self):
 		self.supplier = make_supplier("_Test Supplier")
 		frappe.db.set_value(

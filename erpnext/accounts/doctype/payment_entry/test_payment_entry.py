@@ -1,7 +1,6 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
-import unittest
 
 import frappe
 from frappe import qb
@@ -489,16 +488,9 @@ class TestPaymentEntry(IntegrationTestCase):
 		self.assertEqual(pe.deductions[0].account, "Write Off - _TC")
 
 		# Exchange loss
-		self.assertEqual(pe.difference_amount, 300.0)
-
-		pe.append(
-			"deductions",
-			{
-				"account": "_Test Exchange Gain/Loss - _TC",
-				"cost_center": "_Test Cost Center - _TC",
-				"amount": 300.0,
-			},
-		)
+		self.assertEqual(pe.deductions[-1].amount, 300.0)
+		pe.deductions[-1].account = "_Test Exchange Gain/Loss - _TC"
+		pe.deductions[-1].cost_center = "_Test Cost Center - _TC"
 
 		pe.insert()
 		pe.submit()
@@ -562,16 +554,10 @@ class TestPaymentEntry(IntegrationTestCase):
 		pe.reference_no = "1"
 		pe.reference_date = "2016-01-01"
 
-		self.assertEqual(pe.difference_amount, 100)
+		self.assertEqual(pe.deductions[0].amount, 100)
+		pe.deductions[0].account = "_Test Exchange Gain/Loss - _TC"
+		pe.deductions[0].cost_center = "_Test Cost Center - _TC"
 
-		pe.append(
-			"deductions",
-			{
-				"account": "_Test Exchange Gain/Loss - _TC",
-				"cost_center": "_Test Cost Center - _TC",
-				"amount": 100,
-			},
-		)
 		pe.insert()
 		pe.submit()
 
@@ -661,16 +647,9 @@ class TestPaymentEntry(IntegrationTestCase):
 		pe.set_exchange_rate()
 		pe.set_amounts()
 
-		self.assertEqual(pe.difference_amount, 500)
-
-		pe.append(
-			"deductions",
-			{
-				"account": "_Test Exchange Gain/Loss - _TC",
-				"cost_center": "_Test Cost Center - _TC",
-				"amount": 500,
-			},
-		)
+		self.assertEqual(pe.deductions[0].amount, 500)
+		pe.deductions[0].account = "_Test Exchange Gain/Loss - _TC"
+		pe.deductions[0].cost_center = "_Test Cost Center - _TC"
 
 		pe.insert()
 		pe.submit()
@@ -1145,6 +1124,7 @@ class TestPaymentEntry(IntegrationTestCase):
 		"Accounts Settings",
 		{
 			"unlink_payment_on_cancellation_of_invoice": 1,
+			# "delete_linked_ledger_entries": 1,
 			"allow_multi_currency_invoices_against_single_party_account": 1,
 		},
 	)
@@ -1174,8 +1154,9 @@ class TestPaymentEntry(IntegrationTestCase):
 		pe.references[0].allocated_amount = 200
 		pe.references[1].allocated_amount = 200
 		self.assertRaises(frappe.ValidationError, pe.save)
-		pe.delete()
+		# pe.delete()
 		si1.cancel()
+		# si1.delete()
 
 		# Validate allocation on foreign currency
 		si2 = create_sales_invoice(
@@ -1201,8 +1182,9 @@ class TestPaymentEntry(IntegrationTestCase):
 		pe.references[0].allocated_amount = 100
 		pe.references[1].allocated_amount = 100
 		self.assertRaises(frappe.ValidationError, pe.save)
-		pe.delete()
+		# pe.delete()
 		si2.cancel()
+		# si2.delete()
 
 		# Validate allocation in base/company currency on a foreign currency document
 		# when invoice is made is foreign currency, but posted to base/company currency debtors account
@@ -1229,13 +1211,15 @@ class TestPaymentEntry(IntegrationTestCase):
 		pe.references[0].allocated_amount = 8000
 		pe.references[1].allocated_amount = 8000
 		self.assertRaises(frappe.ValidationError, pe.save)
-		pe.delete()
+		# pe.delete()
 		si3.cancel()
+		# si3.delete()
 
 	@IntegrationTestCase.change_settings(
 		"Accounts Settings",
 		{
 			"unlink_payment_on_cancellation_of_invoice": 1,
+			# "delete_linked_ledger_entries": 1,
 			"allow_multi_currency_invoices_against_single_party_account": 1,
 		},
 	)
@@ -1401,7 +1385,6 @@ class TestPaymentEntry(IntegrationTestCase):
 		]
 		self.check_gl_entries()
 
-	@unittest.skip("Not implemented in Dokos")
 	def test_ledger_entries_for_advance_as_liability(self):
 		company = "_Test Company"
 
@@ -1524,7 +1507,6 @@ class TestPaymentEntry(IntegrationTestCase):
 		self.check_gl_entries()
 		self.check_pl_entries()
 
-	@unittest.skip("Not implemented in Dokos")
 	def test_advance_as_liability_against_order(self):
 		from erpnext.buying.doctype.purchase_order.purchase_order import (
 			make_purchase_invoice as _make_purchase_invoice,
@@ -1654,7 +1636,6 @@ class TestPaymentEntry(IntegrationTestCase):
 		self.assertEqual(len(pr.invoices), 0)
 		self.assertEqual(len(pr.payments), 0)
 
-	@unittest.skip("Not implemented in Dokos")
 	def test_advance_reverse_payment_reconciliation(self):
 		company = "_Test Company"
 		customer = create_customer(frappe.generate_hash(length=10), "INR")
@@ -1779,7 +1760,6 @@ class TestPaymentEntry(IntegrationTestCase):
 		self.check_pl_entries()
 
 	def test_opening_flag_for_advance_as_liability(self):
-		self.skipTest("Reimplement the advance feature")
 		company = "_Test Company"
 
 		advance_account = create_account(
@@ -1794,6 +1774,7 @@ class TestPaymentEntry(IntegrationTestCase):
 			"Company",
 			company,
 			{
+				"book_advance_payments_in_separate_party_account": 1,
 				"default_advance_received_account": advance_account,
 			},
 		)
@@ -1820,6 +1801,7 @@ class TestPaymentEntry(IntegrationTestCase):
 			"Company",
 			company,
 			{
+				"book_advance_payments_in_separate_party_account": 0,
 				"default_advance_received_account": None,
 			},
 		)
@@ -1839,8 +1821,7 @@ class TestPaymentEntry(IntegrationTestCase):
 		# 'Is Opening' should always be 'No' for normal advance payments
 		self.assertEqual(gl_with_opening_set, [])
 
-	@unittest.skip("Deletion not allowed in Dokos")
-	@IntegrationTestCase.change_settings("Accounts Settings", {"delete_linked_ledger_entries": 1})
+	# @IntegrationTestCase.change_settings("Accounts Settings", {"delete_linked_ledger_entries": 1})
 	def test_delete_linked_exchange_gain_loss_journal(self):
 		from erpnext.accounts.doctype.account.test_account import create_account
 		from erpnext.accounts.doctype.opening_invoice_creation_tool.test_opening_invoice_creation_tool import (
@@ -1909,9 +1890,9 @@ class TestPaymentEntry(IntegrationTestCase):
 		self.assertTrue(frappe.db.get_value("Journal Entry", {"name": jv[0]}, "docstatus") == 2)
 
 		# check deletion of payment entry and journal entry
-		pe.delete()
-		self.assertRaises(frappe.DoesNotExistError, frappe.get_doc, pe.doctype, pe.name)
-		self.assertRaises(frappe.DoesNotExistError, frappe.get_doc, "Journal Entry", jv[0])
+		# pe.delete()
+		# self.assertRaises(frappe.DoesNotExistError, frappe.get_doc, pe.doctype, pe.name)
+		# self.assertRaises(frappe.DoesNotExistError, frappe.get_doc, "Journal Entry", jv[0])
 
 
 def create_payment_entry(**args):

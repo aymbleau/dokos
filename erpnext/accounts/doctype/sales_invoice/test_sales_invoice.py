@@ -1431,6 +1431,7 @@ class TestSalesInvoice(IntegrationTestCase):
 
 		self.assertEqual(si.outstanding_amount, 262.0)
 
+		si.reload()
 		si.cancel()
 
 	def test_serialized(self):
@@ -1777,7 +1778,6 @@ class TestSalesInvoice(IntegrationTestCase):
 				self.assertEqual(expected_values[gle.account][field], gle[field])
 
 		# cancel
-		si.reload()
 		si.cancel()
 
 		gle = frappe.db.sql(
@@ -1864,7 +1864,7 @@ class TestSalesInvoice(IntegrationTestCase):
 		self.assertRaises(InvalidCurrency, si2.save)
 
 		# Transaction currency only allowed in USD
-		create_sales_invoice(
+		si3 = create_sales_invoice(
 			customer="_Test Customer USD",
 			debit_to="_Test Receivable USD - _TC",
 			currency="USD",
@@ -1884,6 +1884,7 @@ class TestSalesInvoice(IntegrationTestCase):
 
 		# Party Account currency must be in USD, force customer currency as there is no GLE
 
+		si3.cancel()
 		si5 = create_sales_invoice(
 			customer="_Test Customer USD",
 			debit_to="Debtors - _TC",
@@ -2010,7 +2011,7 @@ class TestSalesInvoice(IntegrationTestCase):
 
 		# Check if SO is unlinked/replaced by SI in PE & if SO advance paid is 0
 		self.assertEqual(pe.references[0].reference_name, si.name)
-		self.assertEqual(sales_order.advance_paid, 0.0)
+		self.assertEqual(sales_order.advance_paid, 300.0)
 
 		# check outstanding after advance allocation
 		self.assertEqual(
@@ -2247,11 +2248,9 @@ class TestSalesInvoice(IntegrationTestCase):
 		from erpnext.accounts.doctype.accounting_dimension.test_accounting_dimension import (
 			create_dimension,
 			disable_dimension,
-			enable_dimension,
 		)
 
 		create_dimension()
-		enable_dimension()
 
 		si = create_sales_invoice(do_not_save=True)
 		si.items = []
@@ -2596,7 +2595,7 @@ class TestSalesInvoice(IntegrationTestCase):
 
 	def test_inter_company_transaction(self):
 		si = create_sales_invoice(
-			company="Wind Power",
+			company="Wind Power LLC",
 			customer="_Test Internal Customer",
 			debit_to="Debtors - WP",
 			warehouse="Stores - WP",
@@ -2641,7 +2640,7 @@ class TestSalesInvoice(IntegrationTestCase):
 
 		# begin test
 		si = create_sales_invoice(
-			company="Wind Power",
+			company="Wind Power LLC",
 			customer="_Test Internal Customer",
 			debit_to="Debtors - WP",
 			warehouse="Stores - WP",
@@ -3606,24 +3605,23 @@ class TestSalesInvoice(IntegrationTestCase):
 		self.assertRaises(frappe.ValidationError, si.submit)
 
 	def test_advance_entries_as_liability(self):
-		self.skipTest("Reimplement the advance feature")
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_entry
 
-		account = create_account(
+		advance_account = create_account(
 			parent_account="Current Liabilities - _TC",
 			account_name="Advances Received",
 			company="_Test Company",
 			account_type="Receivable",
 		)
 
-		set_advance_flag(company="_Test Company", default_account=account)
+		set_advance_flag(company="_Test Company", flag=1, default_account=advance_account)
 
 		pe = create_payment_entry(
 			company="_Test Company",
 			payment_type="Receive",
 			party_type="Customer",
 			party="_Test Customer",
-			paid_from="Debtors - _TC",
+			paid_from=advance_account,
 			paid_to="Cash - _TC",
 			paid_amount=1000,
 		)
@@ -3649,9 +3647,9 @@ class TestSalesInvoice(IntegrationTestCase):
 
 		# Check GL Entry against payment doctype
 		expected_gle = [
+			["Advances Received - _TC", 0.0, 1000.0, nowdate()],
 			["Advances Received - _TC", 500, 0.0, nowdate()],
 			["Cash - _TC", 1000, 0.0, nowdate()],
-			["Debtors - _TC", 0.0, 1000, nowdate()],
 			["Debtors - _TC", 0.0, 500, nowdate()],
 		]
 
@@ -3660,7 +3658,7 @@ class TestSalesInvoice(IntegrationTestCase):
 		si.load_from_db()
 		self.assertEqual(si.outstanding_amount, 0)
 
-		set_advance_flag(company="_Test Company", default_account="")
+		set_advance_flag(company="_Test Company", flag=0, default_account="")
 
 	@IntegrationTestCase.change_settings("Selling Settings", {"customer_group": None, "territory": None})
 	def test_sales_invoice_without_customer_group_and_territory(self):
@@ -3689,7 +3687,6 @@ class TestSalesInvoice(IntegrationTestCase):
 		si.save()
 
 	def test_partial_allocation_on_advance_as_liability(self):
-		self.skipTest("Reimplement the advance feature")
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_entry
 
 		company = "_Test Company"
@@ -3836,7 +3833,6 @@ class TestSalesInvoice(IntegrationTestCase):
 			)
 
 	def test_pulling_advance_based_on_debit_to(self):
-		self.skipTest("Reimplement the advance feature")
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_entry
 
 		debtors2 = create_account(
@@ -4351,11 +4347,12 @@ class TestSalesInvoice(IntegrationTestCase):
 		self.assertEqual(doc.total_billed_amount, si.grand_total)
 
 
-def set_advance_flag(company, default_account):
+def set_advance_flag(company, flag, default_account):
 	frappe.db.set_value(
 		"Company",
 		company,
 		{
+			"book_advance_payments_in_separate_party_account": flag,
 			"default_advance_received_account": default_account,
 		},
 	)
@@ -4567,7 +4564,7 @@ def create_internal_parties():
 	create_internal_customer(
 		customer_name="_Test Internal Customer",
 		represents_company="_Test Company 1",
-		allowed_to_interact_with="Wind Power",
+		allowed_to_interact_with="Wind Power LLC",
 	)
 
 	create_internal_customer(
@@ -4592,7 +4589,7 @@ def create_internal_parties():
 
 	create_internal_supplier(
 		supplier_name="_Test Internal Supplier",
-		represents_company="Wind Power",
+		represents_company="Wind Power LLC",
 		allowed_to_interact_with="_Test Company 1",
 	)
 
