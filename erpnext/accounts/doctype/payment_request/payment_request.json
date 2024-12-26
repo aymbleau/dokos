@@ -14,11 +14,14 @@
   "column_break_2",
   "naming_series",
   "company",
+  "party_details",
+  "party_type",
+  "party",
+  "party_name",
+  "column_break_4",
   "reference_doctype",
   "reference_name",
   "subscription",
-  "customer",
-  "supplier",
   "make_sales_invoice",
   "transaction_details",
   "grand_total",
@@ -409,6 +412,33 @@
    "label": "Party Account Currency",
    "options": "Currency",
    "read_only": 1
+  },
+  {
+   "fieldname": "party_name",
+   "fieldtype": "Data",
+   "label": "Party Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "party_details",
+   "fieldtype": "Section Break",
+   "label": "Party Details"
+  },
+  {
+   "fieldname": "party_type",
+   "fieldtype": "Link",
+   "label": "Party Type",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Dynamic Link",
+   "label": "Party",
+   "options": "party_type"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -423,7 +453,7 @@
    "table_fieldname": "references"
   }
  ],
- "modified": "2024-09-16 17:50:54.440090",
+ "modified": "2024-12-26 12:23:40.117336",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",
