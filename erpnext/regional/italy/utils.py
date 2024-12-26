@@ -6,7 +6,7 @@ from frappe import _
 from frappe.utils import cstr, flt
 from frappe.utils.file_manager import remove_file
 
-from erpnext.controllers.taxes_and_totals import get_itemised_tax
+from erpnext.controllers.taxes_and_totals import ItemWiseTaxDetail, get_itemised_tax
 from erpnext.regional.italy import state_codes
 
 
@@ -214,16 +214,16 @@ def get_invoice_summary(items, taxes):
 
 		else:
 			item_wise_tax_detail = json.loads(tax.item_wise_tax_detail)
-			for rate_item in [
-				tax_item for tax_item in item_wise_tax_detail.items() if tax_item[1][0] == tax.rate
-			]:
+			# TODO: with net_amount stored inside item_wise_tax_detail, this entire block seems obsolete and redundant
+			for _item_code, tax_data in item_wise_tax_detail.items():
+				tax_data = ItemWiseTaxDetail(**tax_data)
+				if tax_data.tax_rate != tax.rate:
+					continue
 				key = cstr(tax.rate)
 				if not summary_data.get(key):
 					summary_data.setdefault(key, {"tax_amount": 0.0, "taxable_amount": 0.0})
-				summary_data[key]["tax_amount"] += rate_item[1][1]
-				summary_data[key]["taxable_amount"] += sum(
-					[item.net_amount for item in items if item.item_code == rate_item[0]]
-				)
+				summary_data[key]["tax_amount"] += tax_data.tax_amount
+				summary_data[key]["taxable_amount"] += tax_data.net_amount
 
 			for item in items:
 				key = cstr(tax.rate)
@@ -307,7 +307,9 @@ def sales_invoice_validate(doc):
 		for row in doc.taxes:
 			if row.rate == 0 and row.tax_amount == 0 and not row.tax_exemption_reason:
 				frappe.throw(
-					_("Row {0}: Please set at Tax Exemption Reason in Sales Taxes and Charges").format(row.idx),
+					_("Row {0}: Please set at Tax Exemption Reason in Sales Taxes and Charges").format(
+						row.idx
+					),
 					title=_("E-Invoicing Information Missing"),
 				)
 
@@ -338,9 +340,7 @@ def sales_invoice_on_submit(doc, method):
 					_("Row {0}: Please set the Mode of Payment in Payment Schedule").format(schedule.idx),
 					title=_("E-Invoicing Information Missing"),
 				)
-			elif not frappe.db.get_value(
-				"Mode of Payment", schedule.mode_of_payment, "mode_of_payment_code"
-			):
+			elif not frappe.db.get_value("Mode of Payment", schedule.mode_of_payment, "mode_of_payment_code"):
 				frappe.throw(
 					_("Row {0}: Please set the correct code on Mode of Payment {1}").format(
 						schedule.idx, schedule.mode_of_payment
@@ -473,9 +473,7 @@ def get_progressive_name_and_number(doc, replace=False):
 			filename = attachment.file_name.split(".xml")[0]
 			return filename, filename.split("_")[1]
 
-	company_tax_id = (
-		doc.company_tax_id if doc.company_tax_id.startswith("IT") else "IT" + doc.company_tax_id
-	)
+	company_tax_id = doc.company_tax_id if doc.company_tax_id.startswith("IT") else "IT" + doc.company_tax_id
 	progressive_name = frappe.model.naming.make_autoname(company_tax_id + "_.#####")
 	progressive_number = progressive_name.split("_")[1]
 

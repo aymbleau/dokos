@@ -62,11 +62,12 @@ from erpnext.setup.utils import get_exchange_rate
 from erpnext.stock.doctype.item.item import get_uom_conv_factor
 from erpnext.stock.doctype.packed_item.packed_item import make_packing_list
 from erpnext.stock.get_item_details import (
+	ItemDetailsCtx,
 	_get_item_tax_template,
 	get_conversion_factor,
 	get_item_details,
 	get_item_tax_map,
-	get_item_warehouse,
+	get_item_warehouse_,
 )
 from erpnext.utilities.regional import temporary_flag
 from erpnext.utilities.transaction_base import TransactionBase
@@ -740,30 +741,36 @@ class AccountsController(TransactionBase):
 
 			for item in self.get("items"):
 				if item.get("item_code"):
-					args = parent_dict.copy()
-					args.update(item.as_dict())
+					ctx: ItemDetailsCtx = ItemDetailsCtx(parent_dict.copy())
+					ctx.update(item.as_dict())
 
-					args["doctype"] = self.doctype
-					args["name"] = self.name
-					args["child_doctype"] = item.doctype
-					args["child_docname"] = item.name
-					args["ignore_pricing_rule"] = (
-						self.ignore_pricing_rule if hasattr(self, "ignore_pricing_rule") else 0
-					) or self.flags.ignore_pricing_rule
+					ctx.update(
+						{
+							"doctype": self.doctype,
+							"name": self.name,
+							"child_doctype": item.doctype,
+							"child_docname": item.name,
+							"ignore_pricing_rule": (
+								self.ignore_pricing_rule if hasattr(self, "ignore_pricing_rule") else 0
+							),
+						}
+					)
 
-					if not args["ignore_pricing_rule"]:
-						args["ignore_pricing_rule"] = item.get("ignore_pricing_rule", 0)
+					# @dokos: Ignore pricing rule via flag
+					if self.flags.ignore_pricing_rule:
+						ctx["ignore_pricing_rule"] = True
+					if item.get("ignore_pricing_rule", 0):
+						ctx["ignore_pricing_rule"] = True
+					if ctx["ignore_pricing_rule"] and self.flags.ignore_pricing_rule:
+						ctx["pricing_rules"] = ""
 
-					if args["ignore_pricing_rule"] and self.flags.ignore_pricing_rule:
-						args["pricing_rules"] = ""
-
-					if not args.get("transaction_date"):
-						args["transaction_date"] = args.get("posting_date")
+					if not ctx.transaction_date:
+						ctx.transaction_date = ctx.posting_date
 
 					if self.get("is_subcontracted"):
-						args["is_subcontracted"] = self.is_subcontracted
+						ctx.is_subcontracted = self.is_subcontracted
 
-					ret = get_item_details(args, self, for_validate=for_validate, overwrite_warehouse=False)
+					ret = get_item_details(ctx, self, for_validate=for_validate, overwrite_warehouse=False)
 					for fieldname, value in ret.items():
 						if item.meta.get_field(fieldname) and value is not None:
 							if item.get(fieldname) is None or fieldname in force_item_fields:
@@ -942,13 +949,15 @@ class AccountsController(TransactionBase):
 
 		for item in self.get("items", []):
 			item_tax_rate = item.get("item_tax_rate")
-			if not item_tax_rate:
-				item_tax_rate = get_item_tax_map(self.company, item.get("item_tax_template"), as_json=True)
+			if not item_tax_rate and item.get("item_tax_template"):
+				item_tax_rate = get_item_tax_map(  # @dokos
+					doc=self, tax_template=item.item_tax_template, as_json=True
+				)
 			if isinstance(item_tax_rate, str):
 				item_tax_rate = parse_json(item_tax_rate)
 
 			for row in item_tax_rate:
-				account_head = row.get("account")
+				account_head = row.get("account")  # @dokos
 				if not self.get_tax_row(account_head):
 					self.append(
 						"taxes",
@@ -959,6 +968,7 @@ class AccountsController(TransactionBase):
 							"rate": 0,
 							"description": row.get("description") or account_head,
 							"included_in_print_rate": row.get("included_in_print_rate", 0),
+							"set_by_item_tax_template": 1,
 						},
 					)
 
@@ -1224,7 +1234,7 @@ class AccountsController(TransactionBase):
 
 	def get_advance_entries(self, include_unallocated=True):
 		party_account = []
-		default_advance_account = None
+		# default_advance_account = None
 
 		if self.doctype in ["Sales Invoice", "POS Invoice"]:
 			party_type = "Customer"
@@ -3364,19 +3374,22 @@ def get_supplier_block_status(party_name):
 
 
 def set_child_tax_template_and_map(item, child_item, parent_doc):
-	args = {
-		"item_code": item.item_code,
-		"posting_date": parent_doc.transaction_date,
-		"tax_category": parent_doc.get("tax_category"),
-		"company": parent_doc.get("company"),
-		"doctype": parent_doc.get("doctype"),
-	}
+	ctx = ItemDetailsCtx(
+		{
+			"item_code": item.item_code,
+			"posting_date": parent_doc.transaction_date,
+			"tax_category": parent_doc.get("tax_category"),
+			"company": parent_doc.get("company"),
+			"doctype": parent_doc.get("doctype"),  # @dokos
+		}
+	)
 
-	child_item.item_tax_template = _get_item_tax_template(args, item.taxes)
-	if child_item.get("item_tax_template"):
-		child_item.item_tax_rate = get_item_tax_map(
-			parent_doc.get("company"), child_item.item_tax_template, as_json=True
-		)
+	child_item.item_tax_template = _get_item_tax_template(ctx, item.taxes)
+	child_item.item_tax_rate = get_item_tax_map(
+		doc=parent_doc,
+		tax_template=child_item.item_tax_template,
+		as_json=True,
+	)
 
 
 def add_taxes_from_tax_template(child_item, parent_doc, db_insert=True):
@@ -3400,6 +3413,7 @@ def add_taxes_from_tax_template(child_item, parent_doc, db_insert=True):
 						"account_head": tax_type["account"],
 						"rate": tax_rate,
 						"included_in_print_rate": tax_type.get("included_in_print_rate", 0),
+						"set_by_item_tax_template": 1,
 					}
 				)
 				if parent_doc.doctype == "Purchase Order":
@@ -3422,7 +3436,7 @@ def set_order_defaults(parent_doctype, parent_doctype_name, child_doctype, child
 	child_item.update({date_fieldname: trans_item.get(date_fieldname) or p_doc.get(date_fieldname)})
 	child_item.stock_uom = item.stock_uom
 	child_item.uom = trans_item.get("uom") or item.stock_uom
-	child_item.warehouse = get_item_warehouse(item, p_doc, overwrite_warehouse=True)
+	child_item.warehouse = get_item_warehouse_(p_doc, item, overwrite_warehouse=True)
 	conversion_factor = flt(get_conversion_factor(item.item_code, child_item.uom).get("conversion_factor"))
 	child_item.conversion_factor = flt(trans_item.get("conversion_factor")) or conversion_factor
 
@@ -3431,8 +3445,8 @@ def set_order_defaults(parent_doctype, parent_doctype_name, child_doctype, child
 		child_item.base_rate = 1
 		child_item.base_amount = 1
 	if child_doctype == "Sales Order Item":
-		child_item.warehouse = get_item_warehouse(item, p_doc, overwrite_warehouse=True)
-		if not child_item.warehouse and item.get("is_stock_item"):
+		child_item.warehouse = get_item_warehouse_(p_doc, item, overwrite_warehouse=True)
+		if not child_item.warehouse and item.get("is_stock_item"):  # @dokos
 			frappe.throw(
 				_(
 					"Cannot find a default warehouse for item {0}. Please set one in the Item Master or in Stock Settings."
