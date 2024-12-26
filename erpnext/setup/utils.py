@@ -22,7 +22,7 @@ def before_tests():
 			{
 				"currency": "USD",
 				"full_name": "Test User",
-				"company_name": "Wind Power",
+				"company_name": "Wind Power LLC",
 				"timezone": "America/New_York",
 				"company_abbr": "WP",
 				"industry": "Manufacturing",

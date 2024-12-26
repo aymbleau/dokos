@@ -16,6 +16,7 @@ class UnitTestWarehouse(UnitTestCase):
 	Unit tests for Warehouse.
 	Use this class for testing individual functions and methods.
 	"""
+
 	pass
 
 
@@ -39,7 +40,7 @@ class TestWarehouse(IntegrationTestCase):
 			self.assertEqual(child_warehouse.is_group, 0)
 
 	def test_naming(self):
-		company = "Wind Power"
+		company = "Wind Power LLC"
 		warehouse_name = "Named Warehouse - WP"
 		wh = frappe.get_doc(doctype="Warehouse", warehouse_name=warehouse_name, company=company).insert()
 		self.assertNotEqual(wh.name, warehouse_name)
