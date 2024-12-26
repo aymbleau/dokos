@@ -608,7 +608,6 @@ class PaymentRequest(Document):
 
 		for dimension in get_accounting_dimensions():
 			payment_entry.update({dimension: self.get(dimension)})
-		print(payment_entry.as_dict())
 		if submit:
 			payment_entry.insert(ignore_permissions=True)
 			payment_entry.submit()
@@ -1085,46 +1084,6 @@ def get_amount(ref_doc, payment_account=None):
 		return flt(grand_total, get_currency_precision())
 	else:
 		frappe.throw(_("There is no outstanding amount for this reference"))
-
-
-def get_irequest_status(payment_requests: None | list = None) -> list:
-	IR = frappe.qb.DocType("Integration Request")
-	res = []
-	if payment_requests:
-		res = (
-			frappe.qb.from_(IR)
-			.select(IR.name)
-			.where(IR.reference_doctype.eq("Payment Request"))
-			.where(IR.reference_docname.isin(payment_requests))
-			.where(IR.status.isin(["Authorized", "Completed"]))
-			.run(as_dict=True)
-		)
-	return res
-
-
-def cancel_old_payment_requests(ref_dt, ref_dn):
-	PR = frappe.qb.DocType("Payment Request")
-
-	if res := (
-		frappe.qb.from_(PR)
-		.select(PR.name)
-		.where(PR.reference_doctype == ref_dt)
-		.where(PR.reference_name == ref_dn)
-		.where(PR.docstatus == 1)
-		.where(PR.status.isin(["Draft", "Requested"]))
-		.run(as_dict=True)
-	):
-		if get_irequest_status([x.name for x in res]):
-			frappe.throw(_("Another Payment Request is already processed"))
-		else:
-			for x in res:
-				doc = frappe.get_doc("Payment Request", x.name)
-				doc.flags.ignore_permissions = True
-				doc.cancel()
-
-				if ireqs := get_irequests_of_payment_request(doc.name):
-					for ireq in ireqs:
-						frappe.db.set_value("Integration Request", ireq.name, "status", "Cancelled")
 
 
 def get_irequest_status(payment_requests: None | list = None) -> list:

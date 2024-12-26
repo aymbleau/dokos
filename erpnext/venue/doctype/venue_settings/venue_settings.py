@@ -220,7 +220,6 @@ def get_booking_uoms(*args):
 	out = []
 	seen = set()
 	for uom in all_uoms:
-		print(uom)
 		if uom not in seen:
 			out.append([uom])
 			seen.add(uom)
