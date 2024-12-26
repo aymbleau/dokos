@@ -20,6 +20,7 @@
   "party_type",
   "party",
   "party_name",
+  "book_advance_payments_in_separate_party_account",
   "party_balance",
   "column_break_11",
   "bank_account",
@@ -813,6 +814,16 @@
    "read_only": 1
   },
   {
+   "default": "0",
+   "fetch_from": "company.book_advance_payments_in_separate_party_account",
+   "fieldname": "book_advance_payments_in_separate_party_account",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Book Advance Payments in Separate Party Account",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "base_in_words",
    "fieldtype": "Small Text",
    "label": "In Words (Company Currency)",
@@ -850,7 +861,7 @@
    "table_fieldname": "payment_entries"
   }
  ],
- "modified": "2024-11-07 13:52:35.257266",
+ "modified": "2024-11-07 13:54:35.257266",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Entry",

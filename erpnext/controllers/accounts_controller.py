@@ -2919,6 +2919,10 @@ class AccountsController(TransactionBase):
 									"debit_in_account_currency"
 								]
 
+	def set_accounting_journal(self):
+		if self.meta.has_field("accounting_journal") and not self.accounting_journal:
+			self.accounting_journal = get_accounting_journal(self)
+
 
 @frappe.whitelist()
 def get_tax_rate(account_head):

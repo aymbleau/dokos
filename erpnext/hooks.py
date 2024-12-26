@@ -81,8 +81,8 @@ domains = {
 	"Accounting": "erpnext.domains.get_data",
 	"Manufacturing": "erpnext.domains.get_data",
 	"Stocks": "erpnext.domains.get_data",
-    "Assets": "erpnext.domains.get_data",
-    "Quality": "erpnext.domains.get_data"
+	"Assets": "erpnext.domains.get_data",
+	"Quality": "erpnext.domains.get_data",
 }
 
 treeviews = [
@@ -658,8 +658,6 @@ regional_overrides = {
 	"France": {
 		"erpnext.tests.test_regional.test_method": "erpnext.regional.france.utils.test_method",
 		"erpnext.accounts.report.balance_sheet.balance_sheet.execute": "erpnext.regional.france.report.balance_sheet.balance_sheet.execute",
-		"erpnext.controllers.taxes_and_totals.update_itemised_tax_data": "erpnext.regional.france.taxes.update_itemised_tax_data",
-		"erpnext.controllers.taxes_and_totals.get_itemised_tax": "erpnext.regional.france.taxes.get_itemised_tax",
 		"erpnext.assets.doctype.asset_depreciation_schedule.asset_depreciation_schedule.get_depreciation_amount": "erpnext.regional.france.assets.get_depreciation_amount",
 		"erpnext.assets.doctype.asset_depreciation_schedule.asset_depreciation_schedule.get_total_days": "erpnext.regional.france.assets.get_total_days",
 		"erpnext.assets.doctype.asset_depreciation_schedule.asset_depreciation_schedule.date_difference": "erpnext.regional.france.assets.date_difference",
@@ -681,7 +679,6 @@ regional_overrides = {
 	},
 	"Algeria": {
 		"erpnext.accounts.report.balance_sheet.balance_sheet.execute": "erpnext.regional.france.report.balance_sheet.balance_sheet.execute",
-		"erpnext.controllers.taxes_and_totals.update_itemised_tax_data": "erpnext.regional.france.taxes.update_itemised_tax_data",
 	},
 }
 user_privacy_documents = [
