@@ -949,13 +949,15 @@ class AccountsController(TransactionBase):
 
 		for item in self.get("items", []):
 			item_tax_rate = item.get("item_tax_rate")
-			if not item_tax_rate:
-				item_tax_rate = get_item_tax_map(self.company, item.get("item_tax_template"), as_json=True)
+			if not item_tax_rate:  # @dokos
+				item_tax_rate = get_item_tax_map(
+					doc=self, tax_template=item.get("item_tax_template"), as_json=True
+				)
 			if isinstance(item_tax_rate, str):
 				item_tax_rate = parse_json(item_tax_rate)
 
 			for row in item_tax_rate:
-				account_head = row.get("account")
+				account_head = row.get("account")  # @dokos
 				if not self.get_tax_row(account_head):
 					self.append(
 						"taxes",
@@ -1232,7 +1234,7 @@ class AccountsController(TransactionBase):
 
 	def get_advance_entries(self, include_unallocated=True):
 		party_account = []
-		default_advance_account = None
+		# default_advance_account = None
 
 		if self.doctype in ["Sales Invoice", "POS Invoice"]:
 			party_type = "Customer"

@@ -716,15 +716,29 @@ def is_within_valid_range(ctx: ItemDetailsCtx, tax) -> bool:
 @frappe.whitelist()
 def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = None, as_json=True):
 	doc = parse_json(doc)
-	item_tax_map = {}
+	item_tax_map = []
 	for t in (t for t in (doc.get("taxes") or []) if not t.get("set_by_item_tax_template")):
-		item_tax_map[t.get("account_head")] = t.get("rate")
+		item_tax_map.append(  # @dokos
+			{
+				"account": t.get("account_head"),
+				"rate": t.get("rate"),
+				"description": t.get("description"),
+				"included_in_print_rate": t.get("included_in_print_rate", 0),
+			}
+		)
 
 	if tax_template:
 		template = frappe.get_cached_doc("Item Tax Template", tax_template)
 		for d in template.taxes:
 			if frappe.get_cached_value("Account", d.tax_type, "company") == doc.get("company"):
-				item_tax_map[d.tax_type] = d.tax_rate
+				item_tax_map.append(  # @dokos
+					{
+						"account": d.tax_type,
+						"rate": d.tax_rate,
+						"description": d.description,
+						"included_in_print_rate": d.get("included_in_print_rate", 0),
+					}
+				)
 
 	return json.dumps(item_tax_map) if as_json else item_tax_map
 

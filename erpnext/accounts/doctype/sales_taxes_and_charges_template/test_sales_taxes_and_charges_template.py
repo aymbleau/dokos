@@ -8,6 +8,9 @@ from frappe.tests import IntegrationTestCase
 
 class TestSalesTaxesandChargesTemplate(IntegrationTestCase):
 	@IntegrationTestCase.change_settings("Global Defaults", {"default_company": "_Test Company"})
+	@IntegrationTestCase.change_settings(
+		"Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1}
+	)
 	def test_item_tax(self):
 		si = frappe.new_doc("Sales Invoice")
 		si.update(
@@ -32,6 +35,9 @@ class TestSalesTaxesandChargesTemplate(IntegrationTestCase):
 		self.assertEqual(si.grand_total, 120.0)
 
 	@IntegrationTestCase.change_settings("Global Defaults", {"default_company": "_Test Company"})
+	@IntegrationTestCase.change_settings(
+		"Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1}
+	)
 	def test_item_tax_with_discount(self):
 		si = frappe.new_doc("Sales Invoice")
 		si.update(
