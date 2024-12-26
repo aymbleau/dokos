@@ -22,8 +22,6 @@
   "reference_doctype",
   "reference_name",
   "subscription",
-  "customer",
-  "supplier",
   "make_sales_invoice",
   "transaction_details",
   "grand_total",
@@ -455,7 +453,7 @@
    "table_fieldname": "references"
   }
  ],
- "modified": "2024-10-23 12:23:40.117336",
+ "modified": "2024-12-26 12:23:40.117336",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",

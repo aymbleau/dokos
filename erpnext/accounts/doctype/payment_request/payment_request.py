@@ -61,7 +61,6 @@ class PaymentRequest(Document):
 		company: DF.Link | None
 		cost_center: DF.Link | None
 		currency: DF.Link | None
-		customer: DF.Link | None
 		email_template: DF.Link | None
 		email_to: DF.Data | None
 		exchange_rate: DF.Float
@@ -93,7 +92,6 @@ class PaymentRequest(Document):
 		]
 		subject: DF.Data | None
 		subscription: DF.Link | None
-		supplier: DF.Link | None
 		transaction_date: DF.Date | None
 		transaction_reference: DF.Data | None
 	# end: auto-generated types
@@ -335,15 +333,27 @@ class PaymentRequest(Document):
 		# Keep for compatibility
 		self.set_payment_request_url()
 
+	@property
+	def customer(self):
+		if self.party_type == "Customer":
+			return self.party
+
+	@property
+	def supplier(self):
+		if self.party_type == "Supplier":
+			return self.party
+
 	def set_customer(self):
 		if customer := self.get_customer():
-			self.customer = customer
-			self.set_mode_of_payment("Customer", self.customer)
+			self.party_type = "Customer"
+			self.party = customer
+			self.set_mode_of_payment("Customer", customer)
 
 	def set_supplier(self):
 		if supplier := self.get_supplier():
-			self.supplier = supplier
-			self.set_mode_of_payment("Supplier", self.supplier)
+			self.party_type = "Supplier"
+			self.party = supplier
+			self.set_mode_of_payment("Supplier", supplier)
 
 	def set_mode_of_payment(self, party_type, party):
 		if not self.mode_of_payment and (mop := frappe.db.get_value(party_type, party, "mode_of_payment")):
@@ -358,9 +368,12 @@ class PaymentRequest(Document):
 			return frappe.db.get_value(self.reference_doctype, self.reference_name, "supplier")
 
 	def register_default_payment_method(self):
-		for dt in ["Customer", "Supplier", "Subscription"]:
-			if self.get(dt.lower()):
-				frappe.db.set_value(dt, self.get(dt.lower()), "mode_of_payment", self.mode_of_payment)
+		for dt in ["Customer", "Supplier"]:
+			if self.party_type == dt and self.party:
+				frappe.db.set_value(self.party_type, self.party, "mode_of_payment", self.mode_of_payment)
+
+		if self.subscription:
+			frappe.db.set_value("Subscription", self.subscription, "mode_of_payment", self.mode_of_payment)
 
 	@property
 	def reference_document(self):
@@ -397,8 +410,8 @@ class PaymentRequest(Document):
 				"title": self.get("company")
 				or self.reference_document.get("company")
 				or frappe.defaults.get_defaults().company,
-				"customer": self.customer,
-				"customer_name": frappe.db.get_value("Customer", self.customer, "customer_name"),
+				"customer": self.party,
+				"customer_name": frappe.db.get_value("Customer", self.party, "customer_name"),
 			}
 		)
 
@@ -1402,7 +1415,7 @@ def make_payment_order(source_name, target_doc=None):
 	def set_missing_values(source, target):
 		target.payment_order_type = "Payment Request"
 		bank_account = source.bank_account or frappe.db.get_value(
-			"Supplier", source.supplier, "default_bank_account"
+			source.party_type, source.party, "default_bank_account"
 		)
 		target.append(
 			"references",
@@ -1410,7 +1423,7 @@ def make_payment_order(source_name, target_doc=None):
 				"reference_doctype": source.reference_doctype,
 				"reference_name": source.reference_name,
 				"amount": source.grand_total,
-				"supplier": source.supplier,
+				"supplier": source.party,
 				"payment_request": source_name,
 				"mode_of_payment": source.mode_of_payment,
 				"bank_account": bank_account,
