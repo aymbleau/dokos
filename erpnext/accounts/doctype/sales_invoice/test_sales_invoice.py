@@ -1778,6 +1778,7 @@ class TestSalesInvoice(IntegrationTestCase):
 				self.assertEqual(expected_values[gle.account][field], gle[field])
 
 		# cancel
+		si.reload()
 		si.cancel()
 
 		gle = frappe.db.sql(
@@ -1884,6 +1885,7 @@ class TestSalesInvoice(IntegrationTestCase):
 
 		# Party Account currency must be in USD, force customer currency as there is no GLE
 
+		si3.reload()
 		si3.cancel()
 		si5 = create_sales_invoice(
 			customer="_Test Customer USD",

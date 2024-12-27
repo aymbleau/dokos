@@ -2930,7 +2930,9 @@ def get_tax_rate(account_head):
 
 
 @frappe.whitelist()
-def get_default_taxes_and_charges(master_doctype, tax_template=None, company=None):
+def get_default_taxes_and_charges(
+	master_doctype, tax_template=None, company=None, tax_category=None
+):  # @dokos
 	if not company:
 		return {}
 
@@ -2939,7 +2941,12 @@ def get_default_taxes_and_charges(master_doctype, tax_template=None, company=Non
 		if tax_template_company == company:
 			return
 
-	default_tax = frappe.db.get_value(master_doctype, {"is_default": 1, "company": company})
+	default_tax = None
+	if tax_category:
+		default_tax = frappe.db.get_value(master_doctype, {"tax_category": tax_category, "company": company})
+
+	if not default_tax:
+		default_tax = frappe.db.get_value(master_doctype, {"is_default": 1, "company": company})
 
 	return {
 		"taxes_and_charges": default_tax,
@@ -3471,17 +3478,17 @@ def add_taxes_from_tax_template(child_item, parent_doc, db_insert=True):
 	if child_item.get("item_tax_rate") and add_taxes_from_item_tax_template:
 		tax_map = json.loads(child_item.get("item_tax_rate"))
 		for tax_type in tax_map:
-			tax_rate = flt(tax_map[tax_type])
+			tax_rate = flt(tax_type["rate"])  # @dokos
 			taxes = parent_doc.get("taxes") or []
 			# add new row for tax head only if missing
-			found = any(tax.account_head == tax_type for tax in taxes)
+			found = any(tax.account_head == tax_type["account"] for tax in taxes)
 			if not found:
 				tax_row = parent_doc.append("taxes", {})
 				tax_row.update(
 					{
-						"description": str(tax_type).split(" - ")[0],
+						"description": tax_type["description"] or tax_type["account"],
 						"charge_type": "On Net Total",
-						"account_head": tax_type,
+						"account_head": tax_type["account"],
 						"rate": tax_rate,
 						"included_in_print_rate": tax_type.get("included_in_print_rate", 0),
 						"set_by_item_tax_template": 1,

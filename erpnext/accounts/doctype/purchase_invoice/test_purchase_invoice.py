@@ -592,7 +592,7 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 			where project = '{project.name}'
 			and docstatus=1"""
 		)
-		existing_purchase_cost = existing_purchase_cost and existing_purchase_cost[0][0] or 0
+		existing_purchase_cost = (existing_purchase_cost and existing_purchase_cost[0][0]) or 0
 
 		pi = make_purchase_invoice(currency="USD", conversion_rate=60, project=project.name)
 		self.assertEqual(
@@ -613,7 +613,7 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 			existing_purchase_cost + 15000,
 		)
 
-		pi1.reload()  # @dokos
+		pi.reload()  # @dokos
 		pi.cancel()
 		self.assertEqual(
 			frappe.db.get_value("Project", project.name, "total_purchase_cost"), existing_purchase_cost
@@ -2149,6 +2149,7 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 
 		pi.items[0].expense_account = "Service - _TC"
 		# Ledger reposted implicitly upon 'Update After Submit'
+		pi.reload()  # @dokos
 		pi.save()
 		pi.load_from_db()
 
