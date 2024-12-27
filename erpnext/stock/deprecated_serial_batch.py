@@ -4,6 +4,7 @@ from collections import defaultdict
 import frappe
 from frappe.query_builder.functions import CombineDatetime, Sum
 from frappe.utils import flt, nowtime
+from frappe.utils.deprecations import deprecated
 from pypika import Order
 
 
