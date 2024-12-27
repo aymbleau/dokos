@@ -1,7 +1,6 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
-from typing import Optional
 
 import frappe
 from frappe import _, msgprint, qb, scrub
@@ -73,7 +72,6 @@ def get_party_details(
 	company_address=None,
 	shipping_address=None,
 	pos_profile=None,
-	down_payment=None,
 ):
 	if not party:
 		return frappe._dict()
@@ -95,7 +93,6 @@ def get_party_details(
 		company_address,
 		shipping_address,
 		pos_profile,
-		down_payment,
 	)
 
 
@@ -115,12 +112,9 @@ def _get_party_details(
 	company_address=None,
 	shipping_address=None,
 	pos_profile=None,
-	down_payment=None,
 ):
 	party_details = frappe._dict(
-		set_account_and_due_date(
-			party, account, party_type, company, posting_date, bill_date, doctype, down_payment
-		)
+		set_account_and_due_date(party, account, party_type, company, posting_date, bill_date, doctype)
 	)
 	party = party_details[party_type.lower()]
 	party = frappe.get_doc(party_type, party)
@@ -182,13 +176,15 @@ def _get_party_details(
 	if party_type == "Supplier" and party:
 		party_details["supplier_tds"] = frappe.get_value(party_type, party.name, "tax_withholding_category")
 
-	# @dokos
-	if party_details.get("tax_category"):
+	if not party_details.get("tax_category"):  # @dokos
 		account_fieldname = "debit_to" if party_type == "Customer" else "credit_to"
 		if account := get_party_account_from_tax_category(
 			party_type, company, tax_category=party_details["tax_category"]
 		):
 			party_details[account_fieldname] = account
+
+	if not party_details.get("tax_category") and pos_profile:
+		party_details["tax_category"] = frappe.get_value("POS Profile", pos_profile, "tax_category")
 
 	return party_details
 
@@ -374,15 +370,13 @@ def set_price_list(party_details, party, party_type, given_price_list, pos=None)
 	party_details["selling_price_list" if party.doctype == "Customer" else "buying_price_list"] = price_list
 
 
-def set_account_and_due_date(
-	party, account, party_type, company, posting_date, bill_date, doctype, down_payment
-):
+def set_account_and_due_date(party, account, party_type, company, posting_date, bill_date, doctype):
 	if doctype not in ["POS Invoice", "Sales Invoice", "Purchase Invoice"]:
 		# not an invoice
 		return {party_type.lower(): party}
 
 	if party:
-		account = get_party_account(party_type, party, company, down_payment)
+		account = get_party_account(party_type, party, company)
 
 	account_fieldname = "debit_to" if party_type == "Customer" else "credit_to"
 	out = {
@@ -395,7 +389,9 @@ def set_account_and_due_date(
 
 
 @frappe.whitelist()
-def get_party_account(party_type, party=None, company=None, include_advance=False, tax_category=None):
+def get_party_account(
+	party_type, party=None, company=None, include_advance=False, tax_category=None
+):  # @dokos
 	"""Returns the account for the given `party`.
 	Will first search in party (Customer / Supplier) record, if not found,
 	will search in group (Customer Group / Supplier Group),
@@ -403,18 +399,16 @@ def get_party_account(party_type, party=None, company=None, include_advance=Fals
 	if not company:
 		frappe.throw(_("Please select a Company"))
 
-	default_account_name = (
-		"default_receivable_account" if party_type == "Customer" else "default_payable_account"
-	)
-
-	account = None
-	if tax_category:  # @dokos
-		account = get_party_account_from_tax_category(party_type, company, tax_category)
+	account = None  # @dokos
 
 	if not party and party_type in ["Customer", "Supplier"]:
+		default_account_name = (
+			"default_receivable_account" if party_type == "Customer" else "default_payable_account"
+		)
+
 		return frappe.get_cached_value("Company", company, default_account_name)
 
-	if not account and party_type in ["Customer", "Supplier"]:
+	if party_type in ["Customer", "Supplier"]:  # @dokos
 		if party_tax_category := frappe.get_cached_value(party_type, party, "tax_category"):
 			account = get_party_account_from_tax_category(party_type, company, party_tax_category)
 
@@ -433,6 +427,9 @@ def get_party_account(party_type, party=None, company=None, include_advance=Fals
 		)
 
 	if not account and party_type in ["Customer", "Supplier"]:
+		default_account_name = (
+			"default_receivable_account" if party_type == "Customer" else "default_payable_account"
+		)
 		account = frappe.get_cached_value("Company", company, default_account_name)
 
 	existing_gle_currency = get_party_gle_currency(party_type, party, company)
@@ -442,13 +439,12 @@ def get_party_account(party_type, party=None, company=None, include_advance=Fals
 		if (account and account_currency != existing_gle_currency) or not account:
 			account = get_party_gle_account(party_type, party, company)
 
-	if include_advance and party_type in [
-		"Customer",
-		"Supplier",
-		"Student",
-	]:  # TODO: create a hook for this function
-		if advance_account := get_party_advance_account(party_type, party, company):
-			return [advance_account] if include_advance else advance_account
+	if include_advance and party_type in ["Customer", "Supplier", "Student"]:
+		advance_account = get_party_advance_account(party_type, party, company)
+		if advance_account:
+			return [account, advance_account]
+		else:
+			return [account]
 
 	return account
 
@@ -492,11 +488,6 @@ def get_party_advance_account(party_type, party, company):
 		account_name = (
 			"default_advance_received_account" if party_type == "Customer" else "default_advance_paid_account"
 		)
-		account = frappe.get_cached_value("Company", company, account_name)
-
-	# Fallback in case specific accounts are not defined
-	if not account:
-		account_name = "default_receivable_account" if party_type == "Customer" else "default_payable_account"
 		account = frappe.get_cached_value("Company", company, account_name)
 
 	return account
@@ -564,8 +555,13 @@ def validate_party_gle_currency(party_type, party, company, party_account_curren
 
 	if existing_gle_currency and party_account_currency != existing_gle_currency:
 		frappe.throw(
-			_("Accounting Entry for {0}: {1} can only be made in currency: {2}").format(
-				party_type, party, existing_gle_currency
+			_(
+				"{0} {1} has accounting entries in currency {2} for company {3}. Please select a receivable or payable account with currency {2}."
+			).format(
+				frappe.bold(_(party_type)),
+				frappe.bold(party),
+				frappe.bold(existing_gle_currency),
+				frappe.bold(company),
 			),
 			InvalidAccountCurrency,
 		)
@@ -586,7 +582,6 @@ def validate_party_accounts(doc):
 			companies.append(account.company)
 
 		party_account_currency = frappe.get_cached_value("Account", account.account, "account_currency")
-
 		if frappe.db.get_default("Company"):
 			company_default_currency = frappe.get_cached_value(
 				"Company", frappe.db.get_default("Company"), "default_currency"
@@ -614,13 +609,13 @@ def validate_party_accounts(doc):
 				account.account,
 				account.company,
 				_("Debtor/Creditor", context="Account Validation"),
-			)
+			)  # @dokos
 		if account.advance_account:
 			validate_account_head(
 				account.idx,
 				account.advance_account,
 				account.company,
-				_("Debtor/Creditor Advance", context="Account Validation"),
+				_("Debtor/Creditor Advance", context="Account Validation"),  # @dokos
 			)
 
 
@@ -729,7 +724,7 @@ def set_taxes(
 	billing_address=None,
 	shipping_address=None,
 	use_for_shopping_cart=None,
-	doctype=None,
+	doctype=None,  # @dokos
 ):
 	from erpnext.accounts.doctype.tax_rule.tax_rule import get_party_details, get_tax_template
 	from erpnext.controllers.accounts_controller import get_default_taxes_and_charges
@@ -763,6 +758,7 @@ def set_taxes(
 	else:
 		args.update({"tax_type": "Purchase"})
 
+	# @dokos
 	args.update({"use_for_shopping_cart": bool(use_for_shopping_cart)})
 
 	# 1. Check if a tax rule exists
@@ -787,6 +783,7 @@ def get_payment_terms_template(party_name, party_type, company=None):
 	if party_type not in ("Customer", "Supplier"):
 		return
 	template = None
+
 	if party_type == "Customer":
 		customer = frappe.get_cached_value(
 			"Customer", party_name, fieldname=["payment_terms", "customer_group"], as_dict=1
@@ -1060,11 +1057,12 @@ def get_partywise_advanced_payment_amount(
 	return data
 
 
-@frappe.whitelist()
 def get_default_contact(doctype: str, name: str) -> str | None:
 	"""
 	Returns contact name only if there is a primary contact for given doctype and name.
+
 	Else returns None
+
 	:param doctype: Party Doctype
 	:param name: Party name
 	:return: String
