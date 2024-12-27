@@ -400,6 +400,8 @@ def get_party_account(
 		frappe.throw(_("Please select a Company"))
 
 	account = None  # @dokos
+	if tax_category:  # @dokos
+		account = get_party_account_from_tax_category(party_type, company, tax_category)
 
 	if not party and party_type in ["Customer", "Supplier"]:
 		default_account_name = (

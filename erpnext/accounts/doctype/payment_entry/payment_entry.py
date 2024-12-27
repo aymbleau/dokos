@@ -85,6 +85,7 @@ class PaymentEntry(AccountsController):
 		base_received_amount_after_tax: DF.Currency
 		base_total_allocated_amount: DF.Currency
 		base_total_taxes_and_charges: DF.Currency
+		book_advance_payments_in_separate_party_account: DF.Check
 		clearance_date: DF.Date | None
 		company: DF.Link
 		contact_email: DF.Data | None
@@ -93,7 +94,6 @@ class PaymentEntry(AccountsController):
 		custom_remarks: DF.Check
 		deductions: DF.Table[PaymentEntryDeduction]
 		difference_amount: DF.Currency
-		down_payment: DF.Check
 		in_words: DF.SmallText | None
 		is_opening: DF.Literal["No", "Yes"]
 		letter_head: DF.Link | None
@@ -216,9 +216,6 @@ class PaymentEntry(AccountsController):
 		if self.party_type not in ("Customer", "Supplier"):
 			self.is_opening = "No"
 			return
-
-		# @dokos
-		return
 
 		if not frappe.db.get_value(
 			"Company", self.company, "book_advance_payments_in_separate_party_account"
