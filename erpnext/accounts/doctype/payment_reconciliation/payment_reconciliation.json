@@ -202,8 +202,7 @@
    "fieldtype": "Link",
    "label": "Default Advance Account",
    "mandatory_depends_on": "doc.party_type",
-   "options": "Account",
-   "hidden": 1
+   "options": "Account"
   },
   {
    "fieldname": "invoice_name",
@@ -233,7 +232,7 @@
  "is_virtual": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-04-23 12:38:29.557315",
+ "modified": "2024-12-23 12:38:29.557315",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Reconciliation",

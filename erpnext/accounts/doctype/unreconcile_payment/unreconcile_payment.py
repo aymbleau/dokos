@@ -18,10 +18,29 @@ from erpnext.accounts.utils import (
 
 
 class UnreconcilePayment(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.accounts.doctype.unreconcile_payment_entries.unreconcile_payment_entries import (
+			UnreconcilePaymentEntries,
+		)
+
+		allocations: DF.Table[UnreconcilePaymentEntries]
+		amended_from: DF.Link | None
+		company: DF.Link | None
+		voucher_no: DF.DynamicLink | None
+		voucher_type: DF.Link | None
+	# end: auto-generated types
+
 	def validate(self):
 		self.supported_types = ["Payment Entry", "Journal Entry"]
 		if self.voucher_type not in self.supported_types:
-			frappe.throw(_("Only {0} are supported").format(comma_and(list(map(_, self.supported_types)))))
+			frappe.throw(_("Only {0} are supported").format(comma_and(self.supported_types)))
 
 	@frappe.whitelist()
 	def get_allocations_from_payment(self):
@@ -74,7 +93,7 @@ class UnreconcilePayment(Document):
 
 
 @frappe.whitelist()
-def doc_has_references(doctype: str = None, docname: str = None):
+def doc_has_references(doctype: str | None = None, docname: str | None = None):
 	if doctype in ["Sales Invoice", "Purchase Invoice"]:
 		return frappe.db.count(
 			"Payment Ledger Entry",
@@ -88,7 +107,9 @@ def doc_has_references(doctype: str = None, docname: str = None):
 
 
 @frappe.whitelist()
-def get_linked_payments_for_doc(company: str = None, doctype: str = None, docname: str = None) -> list:
+def get_linked_payments_for_doc(
+	company: str | None = None, doctype: str | None = None, docname: str | None = None
+) -> list:
 	if company and doctype and docname:
 		_dt = doctype
 		_dn = docname
