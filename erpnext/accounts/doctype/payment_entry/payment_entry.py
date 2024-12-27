@@ -1491,7 +1491,7 @@ class PaymentEntry(AccountsController):
 			"voucher_detail_no": invoice.name,
 		}
 
-		if self.get("reconcile_on_advance_payment_date"):  # @dokos
+		if self.reconcile_on_advance_payment_date:
 			posting_date = self.posting_date
 		else:
 			date_field = "posting_date"

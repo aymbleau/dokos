@@ -20,6 +20,7 @@
   "party",
   "party_name",
   "book_advance_payments_in_separate_party_account",
+  "reconcile_on_advance_payment_date",
   "party_balance",
   "column_break_11",
   "bank_account",
@@ -829,6 +830,16 @@
    "read_only": 1
   },
   {
+   "default": "0",
+   "fetch_from": "company.reconcile_on_advance_payment_date",
+   "fieldname": "reconcile_on_advance_payment_date",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Reconcile on Advance Payment Date",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
    "default": "No",
    "depends_on": "eval: doc.book_advance_payments_in_separate_party_account == 1",
    "fieldname": "is_opening",
@@ -852,7 +863,7 @@
    "table_fieldname": "payment_entries"
   }
  ],
- "modified": "2024-11-07 13:54:35.257266",
+ "modified": "2024-11-08 13:54:35.257266",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Entry",
