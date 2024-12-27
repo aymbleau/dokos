@@ -28,3 +28,12 @@ def execute():
 			account.tax_rate = acc["tax_rate"]
 			account.company = company.name
 			account.insert(ignore_if_duplicate=True)
+
+	for company in companies:
+		try:
+			doc = frappe.get_doc("Company", company)
+			doc.flags.ignore_mandatory = True
+			doc.flags.ignore_links = True
+			doc.save()
+		except Exception:
+			continue

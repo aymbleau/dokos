@@ -25,8 +25,9 @@ class Company(NestedSet):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from erpnext.accounts.doctype.suspense_vat_accounts.suspense_vat_accounts import SuspenseVATAccounts
 		from frappe.types import DF
+
+		from erpnext.accounts.doctype.suspense_vat_accounts.suspense_vat_accounts import SuspenseVATAccounts
 
 		abbr: DF.Data
 		accumulated_depreciation_account: DF.Link | None
@@ -154,6 +155,7 @@ class Company(NestedSet):
 		self.set_chart_of_accounts()
 		self.validate_parent_company()
 
+		frappe.flags.company = self.name
 		regional_validation(self)
 
 	def validate_abbr(self):
@@ -908,6 +910,7 @@ def get_default_company_address(name, sort_key="is_primary_address", existing_ad
 		return max(out, key=lambda x: x[1])[0]  # find max by sort_key
 	else:
 		return None
+
 
 @erpnext.allow_regional
 def regional_validation(doc):
