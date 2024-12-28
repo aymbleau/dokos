@@ -2084,7 +2084,6 @@ class AccountsController(TransactionBase):
 	def set_total_advance_paid(self):
 		advance = self.calculate_total_advance_from_ledger()
 		advance_paid, order_total = None, None
-
 		if advance:
 			advance = advance[0]
 
@@ -2799,16 +2798,7 @@ class AccountsController(TransactionBase):
 				doc.save()
 
 	def make_advance_payment_ledger_for_payment(self):
-		advance_payment_doctypes = self.get_advance_payment_doctypes()
-		advance_doctype_references = [
-			x for x in self.references if x.reference_doctype in advance_payment_doctypes
-		]
-		currency = (
-			self.paid_from_account_currency
-			if self.payment_type == "Receive"
-			else self.paid_to_account_currency
-		)
-		for x in advance_doctype_references:
+		def make_apl_entry(x):
 			doc = frappe.new_doc("Advance Payment Ledger Entry")
 			doc.company = self.company
 			doc.voucher_type = self.doctype
@@ -2820,6 +2810,39 @@ class AccountsController(TransactionBase):
 			doc.event = "Submit" if self.docstatus == 1 else "Cancel"
 			doc.flags.ignore_permissions = 1
 			doc.save()
+
+		advance_payment_doctypes = self.get_advance_payment_doctypes()
+		advance_doctype_references = [
+			x
+			for x in self.references
+			if (x.reference_doctype in advance_payment_doctypes)
+			or (
+				x.reference_doctype == "Sales Invoice"
+				and frappe.db.get_value(x.reference_doctype, x.reference_name, "is_down_payment_invoice")
+			)
+		]
+		currency = (
+			self.paid_from_account_currency
+			if self.payment_type == "Receive"
+			else self.paid_to_account_currency
+		)
+		for x in advance_doctype_references:
+			# @dokos
+			if x.reference_doctype == "Sales Invoice":
+				x.reference_doctype = "Sales Order"
+				for so in frappe.get_all(
+					"Sales Invoice Item",
+					filters={
+						"parenttype": "Sales Invoice",
+						"parent": x.reference_name,
+						"sales_order": ("is", "set"),
+					},
+					pluck="sales_order",
+				):
+					x.reference_name = so
+					make_apl_entry(x)
+			else:
+				make_apl_entry(x)
 
 	def make_advance_payment_ledger_entries(self):
 		if self.docstatus != 0:
