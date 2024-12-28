@@ -399,16 +399,16 @@ def get_party_account(
 	if not company:
 		frappe.throw(_("Please select a Company"))
 
-	account = None  # @dokos
-	if tax_category:  # @dokos
-		account = get_party_account_from_tax_category(party_type, company, tax_category)
-
 	if not party and party_type in ["Customer", "Supplier"]:
 		default_account_name = (
 			"default_receivable_account" if party_type == "Customer" else "default_payable_account"
 		)
 
 		return frappe.get_cached_value("Company", company, default_account_name)
+
+	account = None  # @dokos
+	if tax_category:  # @dokos
+		account = get_party_account_from_tax_category(party_type, company, tax_category)
 
 	if party_type in ["Customer", "Supplier"]:  # @dokos
 		if party_tax_category := frappe.get_cached_value(party_type, party, "tax_category"):
@@ -524,7 +524,6 @@ def get_party_gle_currency(party_type, party, company):
 			.limit(1)
 			.run()
 		)
-
 		return existing_gle_currency[0][0] if existing_gle_currency else None
 
 	return frappe.local_cache(
@@ -552,9 +551,7 @@ def validate_party_gle_currency(party_type, party, company, party_account_curren
 	"""Validate party account currency with existing GL Entry's currency"""
 	if not party_account_currency:
 		party_account_currency = get_party_account_currency(party_type, party, company)
-
 	existing_gle_currency = get_party_gle_currency(party_type, party, company)
-
 	if existing_gle_currency and party_account_currency != existing_gle_currency:
 		frappe.throw(
 			_(
@@ -1059,6 +1056,7 @@ def get_partywise_advanced_payment_amount(
 	return data
 
 
+@frappe.whitelist()  # @dokos
 def get_default_contact(doctype: str, name: str) -> str | None:
 	"""
 	Returns contact name only if there is a primary contact for given doctype and name.
