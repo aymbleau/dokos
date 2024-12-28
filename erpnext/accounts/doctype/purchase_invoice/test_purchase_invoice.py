@@ -2147,9 +2147,9 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 		]
 		check_gl_entries(self, pi.name, expected_gle, nowdate())
 
+		pi.reload()  # @dokos
 		pi.items[0].expense_account = "Service - _TC"
 		# Ledger reposted implicitly upon 'Update After Submit'
-		pi.reload()  # @dokos
 		pi.save()
 		pi.load_from_db()
 
