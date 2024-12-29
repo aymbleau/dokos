@@ -110,12 +110,10 @@
   "default_in_transit_warehouse",
   "manufacturing_section",
   "default_operating_cost_account",
-  "dashboard_tab",
-  "discount_allowed_account",
-  "discount_received_account",
   "taxes_tab",
   "section_break_wogu",
-  "suspense_accounts_settings"
+  "suspense_accounts_settings",
+  "dashboard_tab"
  ],
  "fields": [
   {
