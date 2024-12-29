@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, cint, flt, getdate, nowdate, today
@@ -247,26 +248,25 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 		supplier.save()
 
 	def test_purchase_invoice_for_blocked_supplier_payment_past_date(self):
-		self.skipTest("TODO: Refactor this test")
 		# this test is meant to fail only if something fails in the try block
-		# with self.assertRaises(Exception):
-		# 	try:
-		# 		supplier = frappe.get_doc("Supplier", "_Test Supplier")
-		# 		supplier.on_hold = 1
-		# 		supplier.hold_type = "Payments"
-		# 		supplier.release_date = "2018-03-01"
-		# 		supplier.save()
+		with self.assertRaises(Exception):
+			try:
+				supplier = frappe.get_doc("Supplier", "_Test Supplier")
+				supplier.on_hold = 1
+				supplier.hold_type = "Payments"
+				supplier.release_date = "2018-03-01"
+				supplier.save()
 
-		# 		pi = make_purchase_invoice()
+				pi = make_purchase_invoice()
 
-		# 		get_payment_entry("Purchase Invoice", dn=pi.name, bank_account="_Test Bank - _TC")
+				get_payment_entry("Purchase Invoice", dn=pi.name, bank_account="_Test Bank - _TC")
 
-		# 		supplier.on_hold = 0
-		# 		supplier.save()
-		# 	except Exception:
-		# 		pass
-		# 	else:
-		# 		raise Exception
+				supplier.on_hold = 0
+				supplier.save()
+			except Exception:
+				pass
+			else:
+				raise Exception
 
 	def test_purchase_invoice_blocked_invoice_must_be_in_future(self):
 		pi = make_purchase_invoice(do_not_save=True)
@@ -592,7 +592,7 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 			where project = '{project.name}'
 			and docstatus=1"""
 		)
-		existing_purchase_cost = existing_purchase_cost and existing_purchase_cost[0][0] or 0
+		existing_purchase_cost = (existing_purchase_cost and existing_purchase_cost[0][0]) or 0
 
 		pi = make_purchase_invoice(currency="USD", conversion_rate=60, project=project.name)
 		self.assertEqual(
@@ -1953,7 +1953,6 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 		self.assertTrue(return_pi.docstatus == 1)
 
 	def test_advance_entries_as_asset(self):
-		self.skipTest("TODO: Reimplement the advance feature")
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_entry
 
 		account = create_account(
@@ -1974,11 +1973,11 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 			paid_to="Creditors - _TC",
 			paid_amount=500,
 		)
+		pe.save()  # save trigger is needed for set_liability_account() to be executed
 		pe.submit()
 
 		pi = make_purchase_invoice(
 			company="_Test Company",
-			customer="_Test Supplier",
 			do_not_save=True,
 			do_not_submit=True,
 			rate=1000,
@@ -1997,9 +1996,9 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 
 		# Check GL Entry against payment doctype
 		expected_gle = [
-			["Advances Paid - _TC", 0.0, 500, nowdate()],
+			["Advances Paid - _TC", 500.0, 0.0, nowdate()],
+			["Advances Paid - _TC", 0.0, 500.0, nowdate()],
 			["Cash - _TC", 0.0, 500, nowdate()],
-			["Creditors - _TC", 500, 0.0, nowdate()],
 			["Creditors - _TC", 500, 0.0, nowdate()],
 		]
 
@@ -2101,7 +2100,6 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 
 		pi = make_purchase_invoice(
 			company="_Test Company",
-			customer="_Test Supplier",
 			do_not_save=True,
 			do_not_submit=True,
 			rate=1000,
@@ -2143,13 +2141,13 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 			price_list_rate=1000,
 			qty=1,
 		)
-		pi.reload()
 		expected_gle = [
 			["_Test Account Cost for Goods Sold - _TC", 1000, 0.0, nowdate()],
 			["Creditors - _TC", 0.0, 1000, nowdate()],
 		]
 		check_gl_entries(self, pi.name, expected_gle, nowdate())
 
+		pi.reload()  # @dokos
 		pi.items[0].expense_account = "Service - _TC"
 		# Ledger reposted implicitly upon 'Update After Submit'
 		pi.save()
@@ -2533,7 +2531,7 @@ def set_advance_flag(company, flag, default_account):
 		"Company",
 		company,
 		{
-			# "book_advance_payments_in_separate_party_account": flag,
+			"book_advance_payments_in_separate_party_account": flag,
 			"default_advance_paid_account": default_account,
 		},
 	)

@@ -111,7 +111,7 @@ class TestPurchaseOrder(IntegrationTestCase):
 		pi.update_stock = 1
 		pi.items[0].qty = 12
 		pi.insert()
-		pi.reload()
+		pi.reload()  # @dokos
 		pi.submit()
 
 		self.assertEqual(get_ordered_qty(), existing_ordered_qty)
@@ -119,7 +119,7 @@ class TestPurchaseOrder(IntegrationTestCase):
 		po.load_from_db()
 		self.assertEqual(po.get("items")[0].received_qty, 12)
 
-		pi.reload()
+		pi.reload()  # @dokos
 		pi.cancel()
 		self.assertEqual(get_ordered_qty(), existing_ordered_qty + 10)
 
@@ -825,7 +825,17 @@ class TestPurchaseOrder(IntegrationTestCase):
 	def test_advance_paid_upon_payment_entry_cancellation(self):
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 
-		po_doc = create_purchase_order(supplier="_Test Supplier USD", currency="USD", do_not_submit=1)
+		supplier = "_Test Supplier USD"
+		company = "_Test Company"
+
+		# Setup default USD payable account for Supplier
+		account = self.create_account("Creditors USD", company, "USD", "Accounts Payable - _TC")
+		supplier_doc = frappe.get_doc("Supplier", supplier)
+		if not [x for x in supplier_doc.accounts if x.company == company]:
+			supplier_doc.append("accounts", {"company": company, "account": account.name})
+			supplier_doc.save()
+
+		po_doc = create_purchase_order(supplier=supplier, currency="USD", do_not_submit=1)
 		po_doc.conversion_rate = 80
 		po_doc.submit()
 

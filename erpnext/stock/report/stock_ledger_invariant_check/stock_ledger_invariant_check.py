@@ -124,7 +124,6 @@ def add_invariant_check_fields(sles, filters):
 
 def is_sle_has_correct_data(sle, precision):
 	if flt(sle.difference_in_qty, precision) != 0.0 or flt(sle.diff_value_diff, precision) != 0:
-		print(flt(sle.difference_in_qty, precision), flt(sle.diff_value_diff, precision))
 		return False
 
 	return True

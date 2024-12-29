@@ -24,8 +24,50 @@ from erpnext.controllers.accounts_controller import get_advance_payment_entries_
 
 
 class PaymentReconciliation(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.accounts.doctype.payment_reconciliation_allocation.payment_reconciliation_allocation import (
+			PaymentReconciliationAllocation,
+		)
+		from erpnext.accounts.doctype.payment_reconciliation_invoice.payment_reconciliation_invoice import (
+			PaymentReconciliationInvoice,
+		)
+		from erpnext.accounts.doctype.payment_reconciliation_payment.payment_reconciliation_payment import (
+			PaymentReconciliationPayment,
+		)
+
+		allocation: DF.Table[PaymentReconciliationAllocation]
+		bank_cash_account: DF.Link | None
+		company: DF.Link
+		cost_center: DF.Link | None
+		default_advance_account: DF.Link | None
+		from_invoice_date: DF.Date | None
+		from_payment_date: DF.Date | None
+		invoice_limit: DF.Int
+		invoice_name: DF.Data | None
+		invoices: DF.Table[PaymentReconciliationInvoice]
+		maximum_invoice_amount: DF.Currency
+		maximum_payment_amount: DF.Currency
+		minimum_invoice_amount: DF.Currency
+		minimum_payment_amount: DF.Currency
+		party: DF.DynamicLink
+		party_type: DF.Link
+		payment_limit: DF.Int
+		payment_name: DF.Data | None
+		payments: DF.Table[PaymentReconciliationPayment]
+		receivable_payable_account: DF.Link
+		to_invoice_date: DF.Date | None
+		to_payment_date: DF.Date | None
+	# end: auto-generated types
+
 	def __init__(self, *args, **kwargs):
-		super(PaymentReconciliation, self).__init__(*args, **kwargs)
+		super().__init__(*args, **kwargs)
 		self.common_filter_conditions = []
 		self.accounting_dimension_filter_conditions = []
 		self.ple_posting_date_filter = []
@@ -114,7 +156,6 @@ class PaymentReconciliation(Document):
 		party_account = [self.receivable_payable_account]
 
 		order_doctype = "Sales Order" if self.party_type == "Customer" else "Purchase Order"
-
 		condition = frappe._dict(
 			{
 				"company": self.get("company"),
@@ -143,6 +184,7 @@ class PaymentReconciliation(Document):
 			self.party,
 			party_account,
 			order_doctype,
+			default_advance_account=self.default_advance_account,
 			against_all_orders=True,
 			limit=self.payment_limit,
 			condition=condition,
@@ -290,7 +332,7 @@ class PaymentReconciliation(Document):
 	def add_payment_entries(self, non_reconciled_payments):
 		self.set("payments", [])
 
-		for payment in sorted(non_reconciled_payments, key=lambda e: e.get("posting_date")):
+		for payment in non_reconciled_payments:
 			row = self.append("payments", {})
 			row.update(payment)
 
@@ -301,9 +343,8 @@ class PaymentReconciliation(Document):
 
 		accounts = [self.receivable_payable_account]
 
-		# @dokos
-		# if self.default_advance_account:
-		# 	accounts.append(self.default_advance_account)
+		if self.default_advance_account:
+			accounts.append(self.default_advance_account)
 
 		non_reconciled_invoices = get_outstanding_invoices(
 			self.party_type,
@@ -340,7 +381,7 @@ class PaymentReconciliation(Document):
 		# Populate 'invoices' with JVs and Invoices to reconcile against
 		self.set("invoices", [])
 
-		for entry in sorted(non_reconciled_invoices, key=lambda e: e.get("posting_date")):
+		for entry in non_reconciled_invoices:
 			inv = self.append("invoices", {})
 			inv.invoice_type = entry.get("voucher_type")
 			inv.invoice_number = entry.get("voucher_no")
@@ -681,7 +722,7 @@ class PaymentReconciliation(Document):
 	def get_journal_filter_conditions(self):
 		conditions = []
 		je = qb.DocType("Journal Entry")
-		jea = qb.DocType("Journal Entry Account")
+		qb.DocType("Journal Entry Account")
 		conditions.append(je.company == self.company)
 
 		if self.from_payment_date:
@@ -801,7 +842,7 @@ def adjust_allocations_for_taxes(doc):
 
 
 @frappe.whitelist()
-def get_queries_for_dimension_filters(company: str = None):
+def get_queries_for_dimension_filters(company: str | None = None):
 	dimensions_with_filters = []
 	for d in get_dimensions()[0]:
 		filters = {}

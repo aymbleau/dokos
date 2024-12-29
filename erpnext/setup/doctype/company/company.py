@@ -69,8 +69,9 @@ class Company(NestedSet):
 		default_warehouse_for_sales_return: DF.Link | None
 		depreciation_cost_center: DF.Link | None
 		depreciation_expense_account: DF.Link | None
+		discount_allowed_account: DF.Link | None
+		discount_received_account: DF.Link | None
 		disposal_account: DF.Link | None
-		domain: DF.Data | None
 		email: DF.Data | None
 		enable_perpetual_inventory: DF.Check
 		enable_provisional_accounting_for_non_stock_items: DF.Check
@@ -78,6 +79,7 @@ class Company(NestedSet):
 		exchange_gain_loss_account: DF.Link | None
 		existing_company: DF.Link | None
 		fax: DF.Data | None
+		inter_banks_transfer_account: DF.Link | None
 		is_group: DF.Check
 		lft: DF.Int
 		monthly_sales_target: DF.Currency
@@ -85,6 +87,7 @@ class Company(NestedSet):
 		parent_company: DF.Link | None
 		payment_terms: DF.Link | None
 		phone_no: DF.Data | None
+		reconcile_on_advance_payment_date: DF.Check
 		registration_details: DF.Code | None
 		rgt: DF.Int
 		round_off_account: DF.Link | None

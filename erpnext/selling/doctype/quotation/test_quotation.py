@@ -37,7 +37,7 @@ class TestQuotation(IntegrationTestCase):
 
 		quotation.insert()
 
-		self.assertFalse(quotation.get("payment_schedule"))
+		self.assertFalse(quotation.get("payment_schedule"))  # @dokos
 
 	def test_make_sales_order_terms_not_copied(self):
 		from erpnext.selling.doctype.quotation.quotation import make_sales_order
@@ -704,7 +704,7 @@ class TestQuotation(IntegrationTestCase):
 			).insert()
 
 		if not frappe.db.exists("Item Tax Template", "Vat Template - _TC"):
-			doc = frappe.get_doc(
+			frappe.get_doc(
 				{
 					"doctype": "Item Tax Template",
 					"name": "Vat Template",

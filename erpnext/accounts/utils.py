@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+
 from json import loads
 from typing import TYPE_CHECKING, Optional
 
@@ -351,7 +352,6 @@ def get_count_on(account, fieldname, date):
 				select name from `tabAccount` ac where ac.name = gle.account
 				and ac.lft >= {acc.lft} and ac.rgt <= {acc.rgt}
 			)"""
-				% (acc.lft, acc.rgt)
 			)
 		else:
 			cond.append(f"""gle.account = {frappe.db.escape(account)} """)
@@ -489,7 +489,17 @@ def reconcile_against_document(
 		# cancel advance entry
 		doc = frappe.get_doc(voucher_type, voucher_no)
 		frappe.flags.ignore_party_validation = True
-		_delete_pl_entries(voucher_type, voucher_no)
+
+		# When Advance is allocated from an Order to an Invoice
+		# whole ledger must be reposted
+		repost_whole_ledger = any([x.voucher_detail_no for x in entries])
+		if voucher_type == "Payment Entry" and doc.book_advance_payments_in_separate_party_account:
+			if repost_whole_ledger:
+				doc.make_gl_entries(cancel=1)
+			else:
+				doc.make_advance_gl_entries(cancel=1)
+		else:
+			_delete_pl_entries(voucher_type, voucher_no)
 
 		for entry in entries:
 			check_if_advance_entry_modified(entry)
@@ -499,14 +509,16 @@ def reconcile_against_document(
 
 			# update ref in advance entry
 			if voucher_type == "Journal Entry":
-				referenced_row = update_reference_in_journal_entry(entry, doc, do_not_save=False)
+				referenced_row, update_advance_paid = update_reference_in_journal_entry(
+					entry, doc, do_not_save=False
+				)
 				# advance section in sales/purchase invoice and reconciliation tool,both pass on exchange gain/loss
 				# amount and account in args
 				# referenced_row is used to deduplicate gain/loss journal
 				entry.update({"referenced_row": referenced_row})
 				doc.make_exchange_gain_loss_journal([entry], dimensions_dict)
 			else:
-				referenced_row = update_reference_in_payment_entry(
+				referenced_row, update_advance_paid = update_reference_in_payment_entry(
 					entry,
 					doc,
 					do_not_save=True,
@@ -517,8 +529,23 @@ def reconcile_against_document(
 		doc.save(ignore_permissions=True)
 		# re-submit advance entry
 		doc = frappe.get_doc(entry.voucher_type, entry.voucher_no)
-		gl_map = doc.build_gl_map()
-		create_payment_ledger_entry(gl_map, update_outstanding="No", cancel=0, adv_adj=1)
+
+		if voucher_type == "Payment Entry" and doc.book_advance_payments_in_separate_party_account:
+			# When Advance is allocated from an Order to an Invoice
+			# whole ledger must be reposted
+			if repost_whole_ledger:
+				doc.make_gl_entries()
+			else:
+				# both ledgers must be posted to for `Advance` in separate account feature
+				# TODO: find a more efficient way post only for the new linked vouchers
+				doc.make_advance_gl_entries()
+		else:
+			gl_map = doc.build_gl_map()
+			# Make sure there is no overallocation
+			from erpnext.accounts.general_ledger import process_debit_credit_difference
+
+			process_debit_credit_difference(gl_map)
+			create_payment_ledger_entry(gl_map, update_outstanding="No", cancel=0, adv_adj=1)
 
 		# Only update outstanding for newly linked vouchers
 		for entry in entries:
@@ -529,8 +556,10 @@ def reconcile_against_document(
 				entry.party_type,
 				entry.party,
 			)
-
-		doc.run_method("update_advance_paid")  # @dokos
+		# update advance paid in Advance Receivable/Payable doctypes
+		if update_advance_paid:
+			for t, n in update_advance_paid:
+				frappe.get_doc(t, n).set_total_advance_paid()
 
 		frappe.flags.ignore_party_validation = False
 
@@ -618,23 +647,13 @@ def update_reference_in_journal_entry(d, journal_entry, do_not_save=False):
 	"""
 	jv_detail = journal_entry.get("accounts", {"name": d["voucher_detail_no"]})[0]
 
-	# @dokos
 	# Update Advance Paid in SO/PO since they might be getting unlinked
-	# advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
-	# 	"advance_payment_payable_doctypes"
-	# )
-	# if jv_detail.get("reference_type") in advance_payment_doctypes:
-	# 	frappe.get_doc(jv_detail.reference_type, jv_detail.reference_name).set_total_advance_paid()
-
-	rev_dr_or_cr = (
-		"debit_in_account_currency"
-		if d["dr_or_cr"] == "credit_in_account_currency"
-		else "credit_in_account_currency"
+	update_advance_paid = []
+	advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
+		"advance_payment_payable_doctypes"
 	)
-	if jv_detail.get(rev_dr_or_cr):
-		d["dr_or_cr"] = rev_dr_or_cr
-		d["allocated_amount"] = d["allocated_amount"] * -1
-		d["unadjusted_amount"] = d["unadjusted_amount"] * -1
+	if jv_detail.get("reference_type") in advance_payment_doctypes:
+		update_advance_paid.append((jv_detail.reference_type, jv_detail.reference_name))
 
 	rev_dr_or_cr = (
 		"debit_in_account_currency"
@@ -695,7 +714,7 @@ def update_reference_in_journal_entry(d, journal_entry, do_not_save=False):
 	if not do_not_save:
 		journal_entry.save(ignore_permissions=True)
 
-	return new_row.name
+	return new_row.name, update_advance_paid
 
 
 def update_reference_in_payment_entry(
@@ -714,19 +733,17 @@ def update_reference_in_payment_entry(
 		"account": d.account,
 		"dimensions": d.dimensions,
 	}
+	update_advance_paid = []
 
 	if d.voucher_detail_no:
 		existing_row = payment_entry.get("references", {"name": d["voucher_detail_no"]})[0]
 
-		# @dokos
 		# Update Advance Paid in SO/PO since they are getting unlinked
-		# advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
-		# 	"advance_payment_payable_doctypes"
-		# )
-		# if existing_row.get("reference_doctype") in advance_payment_doctypes:
-		# 	frappe.get_doc(
-		# 		existing_row.reference_doctype, existing_row.reference_name
-		# 	).set_total_advance_paid()
+		advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
+			"advance_payment_payable_doctypes"
+		)
+		if existing_row.get("reference_doctype") in advance_payment_doctypes:
+			update_advance_paid.append((existing_row.reference_doctype, existing_row.reference_name))
 
 		if d.allocated_amount <= existing_row.allocated_amount:
 			existing_row.allocated_amount -= d.allocated_amount
@@ -735,11 +752,12 @@ def update_reference_in_payment_entry(
 			new_row.docstatus = 1
 			for field in list(reference_details):
 				new_row.set(field, reference_details[field])
-
+			row = new_row
 	else:
 		new_row = payment_entry.append("references")
 		new_row.docstatus = 1
 		new_row.update(reference_details)
+		row = new_row
 
 	payment_entry.flags.ignore_validate_update_after_submit = True
 	payment_entry.clear_unallocated_reference_document_rows()
@@ -767,6 +785,7 @@ def update_reference_in_payment_entry(
 
 	if not do_not_save:
 		payment_entry.save(ignore_permissions=True)
+	return row, update_advance_paid
 
 
 def cancel_exchange_gain_loss_journal(
@@ -930,7 +949,7 @@ def remove_ref_from_advance_section(ref_doc: object = None):
 		qb.from_(adv_type).delete().where(adv_type.parent == ref_doc.name).run()
 
 
-def unlink_ref_doc_from_payment_entries(ref_doc: object | None = None, payment_name: str | None = None):
+def unlink_ref_doc_from_payment_entries(ref_doc: object = None, payment_name: str | None = None):
 	remove_ref_doc_link_from_jv(ref_doc.doctype, ref_doc.name, payment_name)
 	remove_ref_doc_link_from_pe(ref_doc.doctype, ref_doc.name, payment_name)
 	update_accounting_ledgers_after_reference_removal(ref_doc.doctype, ref_doc.name, payment_name)
@@ -1011,6 +1030,15 @@ def remove_ref_doc_link_from_pe(
 			try:
 				pe_doc = frappe.get_doc("Payment Entry", pe)
 				pe_doc.set_amounts()
+
+				# Call cancel on only removed reference
+				references = [
+					x
+					for x in pe_doc.references
+					if x.reference_doctype == ref_type and x.reference_name == ref_no
+				]
+				[pe_doc.make_advance_gl_entries(x, cancel=1) for x in references]
+
 				pe_doc.clear_unallocated_reference_document_rows()
 				pe_doc.validate_payment_type_with_outstanding()
 			except Exception:
@@ -1213,7 +1241,7 @@ def get_children(doctype, parent, company, is_root=False, include_disabled=False
 		fields += [parent_fieldname + " as parent"]
 
 	if frappe.get_meta(doctype).get_title_field():
-		fields += [frappe.get_meta(doctype).get_title_field()]
+		fields += [frappe.get_meta(doctype).get_title_field()]  # @dokos
 
 	acc = frappe.get_list(doctype, fields=fields, filters=filters)
 
@@ -1306,7 +1334,7 @@ def update_cost_center(docname, cost_center_name, cost_center_number, company, m
 	Renames the document by adding the number as a prefix to the current name and updates
 	all transaction where it was present.
 	"""
-	if not merge:
+	if not merge:  # @dokos
 		validate_field_number("Cost Center", docname, cost_center_number, company, "cost_center_number")
 
 	if cost_center_number:
@@ -1340,13 +1368,13 @@ def validate_field_number(doctype_name, docname, number_value, company, field_na
 			)
 
 
-def get_autoname_with_number(number_value, doc_title, company, suffix=None):
+def get_autoname_with_number(number_value, doc_title, company, suffix=None):  # @dokos
 	"""append title with prefix as number and suffix as company's abbreviation separated by '-'"""
 	company_abbr = frappe.get_cached_value("Company", company, "abbr")
 	parts = [doc_title.strip()[:100], company_abbr]
 
-	if suffix:
-		parts.insert(-1, suffix)
+	if suffix:  # @dokos
+		parts.insert(-1, suffix)  # @dokos
 
 	if cstr(number_value).strip():
 		parts.insert(0, cstr(number_value).strip())
@@ -1525,11 +1553,12 @@ def get_future_stock_vouchers(posting_date, posting_time, for_warehouses=None, f
 
 def get_voucherwise_gl_entries(future_stock_vouchers, posting_date):
 	"""Get voucherwise list of GL entries.
+
 	Only fetches GLE fields required for comparing with new GLE.
 	Check compare_existing_and_expected_gle function below.
 
 	returns:
-	        Dict[tuple[voucher_type, voucher_no], List[GL Entries]]
+	        Dict[Tuple[voucher_type, voucher_no], List[GL Entries]]
 	"""
 	gl_entries = {}
 	if not future_stock_vouchers:
@@ -1807,7 +1836,9 @@ def get_payment_ledger_entries(gl_entries, cancel=0):
 	return ple_map
 
 
-def create_payment_ledger_entry(gl_entries, cancel=0, adv_adj=0, update_outstanding="Yes", from_repost=0):
+def create_payment_ledger_entry(
+	gl_entries, cancel=0, adv_adj=0, update_outstanding="Yes", from_repost=0, partial_cancel=False
+):
 	if gl_entries:
 		ple_map = get_payment_ledger_entries(gl_entries, cancel=cancel)
 
@@ -1815,7 +1846,7 @@ def create_payment_ledger_entry(gl_entries, cancel=0, adv_adj=0, update_outstand
 			ple = frappe.get_doc(entry)
 
 			if cancel:
-				delink_original_entry(ple)
+				delink_original_entry(ple, partial_cancel=partial_cancel)
 
 			ple.flags.ignore_permissions = 1
 			ple.flags.adv_adj = adv_adj
@@ -1841,19 +1872,24 @@ def update_voucher_outstanding(voucher_type, voucher_no, account, party_type, pa
 
 	# on cancellation outstanding can be an empty list
 	voucher_outstanding = ple_query.get_voucher_outstandings(vouchers, common_filter=common_filter)
-	if voucher_type in ["Sales Invoice", "Purchase Invoice"] and party_type and party and voucher_outstanding:
+	if (
+		voucher_type in ["Sales Invoice", "Purchase Invoice", "Fees"]
+		and party_type
+		and party
+		and voucher_outstanding
+	):
 		outstanding = voucher_outstanding[0]
 		ref_doc = frappe.get_doc(voucher_type, voucher_no)
-		if outstanding.get("is_advance"):
-			return
+		if outstanding.get("is_advance"):  # @dokos
+			return  # @dokos
 
 		# Didn't use db_set for optimisation purpose
-		ref_doc.outstanding_amount = flt(outstanding["outstanding_in_account_currency"])
+		ref_doc.outstanding_amount = outstanding["outstanding_in_account_currency"] or 0.0
 		frappe.db.set_value(
 			voucher_type,
 			voucher_no,
 			"outstanding_amount",
-			flt(outstanding["outstanding_in_account_currency"]),
+			outstanding["outstanding_in_account_currency"] or 0.0,
 		)
 
 		ref_doc.set_status(update=True)
@@ -1880,6 +1916,9 @@ def delink_original_entry(pl_entry, partial_cancel=False):
 				& (ple.against_voucher_no == pl_entry.against_voucher_no)
 			)
 		)
+
+		if partial_cancel:
+			query = query.where(ple.voucher_detail_no == pl_entry.voucher_detail_no)
 
 		query.run()
 
@@ -2105,6 +2144,7 @@ class QueryPaymentLedger:
 	):
 		"""
 		Fetch voucher amount and outstanding amount from Payment Ledger using Database CTE
+
 		vouchers - dict of vouchers to get
 		common_filter - array of criterions
 		min_outstanding - filter on minimum total outstanding amount

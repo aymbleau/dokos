@@ -1,17 +1,16 @@
 import unittest
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import flt, nowdate
 
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 from erpnext.setup.utils import get_exchange_rate
 
-test_dependencies = ["Journal Entry", "Contact", "Address", "Account"]
-test_records = frappe.get_test_records("Sales Invoice")
+global_test_dependencies = ["Journal Entry", "Contact", "Address", "Account"]
 
 
-class TestDownPayment(FrappeTestCase):
+class TestDownPayment(IntegrationTestCase):
 	def setUp(self):
 		frappe.db.set_value(
 			"Company",
@@ -21,6 +20,7 @@ class TestDownPayment(FrappeTestCase):
 		)
 
 	def make(self, is_return=False, return_against=None):
+		test_records = self.globalTestRecords["Sales Invoice"]
 		test_record = [r for r in test_records if r.get("title") == "Down Payment Invoice"]
 		dp_invoice = frappe.copy_doc(test_record[0])
 		dp_invoice.is_pos = 0
@@ -208,7 +208,7 @@ class TestDownPayment(FrappeTestCase):
 		self.assertTrue(any(x.get("account") == "Debtors - _TC" for x in gl if x.is_cancelled == 0))
 
 
-class TestDownPaymentMultiplePayments(FrappeTestCase):
+class TestDownPaymentMultiplePayments(IntegrationTestCase):
 	def setUp(self):
 		frappe.db.set_value(
 			"Company",
