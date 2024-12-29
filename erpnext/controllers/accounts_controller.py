@@ -2798,14 +2798,14 @@ class AccountsController(TransactionBase):
 				doc.save()
 
 	def make_advance_payment_ledger_for_payment(self):
-		def make_apl_entry(x):
+		def make_apl_entry(reference_doctype, reference_name, allocated_amount):
 			doc = frappe.new_doc("Advance Payment Ledger Entry")
 			doc.company = self.company
 			doc.voucher_type = self.doctype
 			doc.voucher_no = self.name
-			doc.against_voucher_type = x.reference_doctype
-			doc.against_voucher_no = x.reference_name
-			doc.amount = x.allocated_amount if self.docstatus == 1 else -1 * x.allocated_amount
+			doc.against_voucher_type = reference_doctype
+			doc.against_voucher_no = reference_name
+			doc.amount = allocated_amount if self.docstatus == 1 else -1 * allocated_amount
 			doc.currency = currency
 			doc.event = "Submit" if self.docstatus == 1 else "Cancel"
 			doc.flags.ignore_permissions = 1
@@ -2829,7 +2829,6 @@ class AccountsController(TransactionBase):
 		for x in advance_doctype_references:
 			# @dokos
 			if x.reference_doctype == "Sales Invoice":
-				x.reference_doctype = "Sales Order"
 				for so in frappe.get_all(
 					"Sales Invoice Item",
 					filters={
@@ -2839,10 +2838,9 @@ class AccountsController(TransactionBase):
 					},
 					pluck="sales_order",
 				):
-					x.reference_name = so
-					make_apl_entry(x)
+					make_apl_entry("Sales Order", so, x.allocated_amount)
 			else:
-				make_apl_entry(x)
+				make_apl_entry(x.reference_doctype, x.reference_name, x.allocated_amount)
 
 	def make_advance_payment_ledger_entries(self):
 		if self.docstatus != 0:
