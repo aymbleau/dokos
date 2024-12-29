@@ -543,6 +543,7 @@ class calculate_taxes_and_totals:
 					tax_rate=tax_rate,
 					tax_amount=flt(item_wise_tax_amount, tax.precision("tax_amount")),
 					net_amount=flt(item_wise_net_amount, tax.precision("net_amount")),
+					add_deduct_tax=tax.get("add_deduct_tax"),  # @dokos
 				)
 		else:
 			if tax_data := tax.item_wise_tax_detail.get(key):
@@ -553,6 +554,7 @@ class calculate_taxes_and_totals:
 				tax_rate=tax_rate,
 				tax_amount=item_wise_tax_amount,
 				net_amount=item_wise_net_amount,
+				add_deduct_tax=tax.get("add_deduct_tax"),  # @dokos
 			)
 
 	def round_off_totals(self, tax):
