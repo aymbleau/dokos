@@ -86,6 +86,7 @@ class TestVATForFrance(IntegrationTestCase):
 		self.assertIn("445642", all_accounts)
 
 		company = frappe.get_doc("Company", TestVATForFrance.company)
+		company.suspense_accounts_settings = []
 		company.save()
 		for row in company.suspense_accounts_settings:
 			self.assertEqual(row.vat_suspense_account[:4], row.vat_control_account[:4])
@@ -93,6 +94,7 @@ class TestVATForFrance(IntegrationTestCase):
 	@IntegrationTestCase.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_vat_on_sales_payments(self):
 		company = frappe.get_doc("Company", TestVATForFrance.company)
+		company.suspense_accounts_settings = []
 		company.save()
 		company_abbr = company.abbr
 
@@ -152,7 +154,7 @@ class TestVATForFrance(IntegrationTestCase):
 
 		create_sales_tax_templates(company)
 		create_test_items(company)
-
+		company.suspense_accounts_settings = []
 		company.save()
 
 		si = create_sales_invoice(
@@ -221,6 +223,7 @@ class TestVATForFrance(IntegrationTestCase):
 
 		create_purchase_tax_templates(company)
 
+		company.suspense_accounts_settings = []
 		company.save()
 		company_abbr = company.abbr
 
