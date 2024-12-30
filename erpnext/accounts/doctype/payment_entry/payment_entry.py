@@ -176,6 +176,9 @@ class PaymentEntry(AccountsController):
 		self.validate_reference_documents()
 		self.set_amounts()
 		self.validate_amounts()
+
+		add_regional_taxes(self)
+
 		self.apply_taxes()
 		self.set_amounts_after_tax()
 		self.clear_unallocated_reference_document_rows()
@@ -3690,6 +3693,11 @@ def make_payment_order(source_name, target_doc=None):
 
 @erpnext.allow_regional
 def add_regional_gl_entries(gl_entries, doc):
+	return
+
+
+@erpnext.allow_regional
+def add_regional_taxes(doc):
 	return
 
 
