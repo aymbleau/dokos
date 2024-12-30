@@ -606,21 +606,7 @@ class PaymentRequest(Document):
 		payment_entry.set_unallocated_amount()
 		payment_entry.set_difference_amount()
 
-		# @dokos
-		if payment_entry.difference_amount:
-			company_details = get_company_defaults(ref_doc.company)
-
-			payment_entry.append(
-				"deductions",
-				{
-					"account": company_details.exchange_gain_loss_account,
-					"cost_center": company_details.cost_center,
-					"amount": payment_entry.difference_amount,
-				},
-			)
-
-		payment_entry.payment_request = self.name
-		# @dokos
+		payment_entry.payment_request = self.name  # @dokos
 
 		for dimension in get_accounting_dimensions():
 			payment_entry.update({dimension: self.get(dimension)})
