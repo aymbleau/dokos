@@ -35,6 +35,7 @@ class TestGLEntry(IntegrationTestCase):
 
 		self.assertTrue(round_off_entry)
 
+	@unittest.skip("Not implemented in Dokos")
 	def test_rename_entries(self):
 		je = make_journal_entry(
 			"_Test Account Cost for Goods Sold - _TC", "_Test Bank - _TC", 100, submit=True
