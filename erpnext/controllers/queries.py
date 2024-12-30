@@ -273,7 +273,7 @@ def get_project_name(doctype, txt, searchfield, start, page_len, filters):
 			)
 
 		if filters.get("company"):
-			qb_filter_and_conditions.append(proj.company == filters.get("company"))
+			qb_filter_and_conditions.append((proj.company == filters.get("company")) | proj.company.isnull() | proj.company == "")
 
 	qb_filter_and_conditions.append(proj.status.notin(["Completed", "Cancelled"]))
 
