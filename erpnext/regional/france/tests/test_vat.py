@@ -1,5 +1,5 @@
 import frappe
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import nowdate
 
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
@@ -8,7 +8,7 @@ from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sal
 from erpnext.regional.france.tests.test_assets import create_company
 
 
-class TestVATForFrance(IntegrationTestCase):
+class TestVATForFrance(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()

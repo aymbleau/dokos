@@ -1,10 +1,10 @@
 import frappe
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 
 from erpnext.regional.france.tests.test_assets import create_company
 
 
-class TestTaxTemplatesForFrance(IntegrationTestCase):
+class TestTaxTemplatesForFrance(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
