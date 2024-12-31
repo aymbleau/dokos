@@ -789,67 +789,6 @@
    "options": "Account"
   },
   {
-   "fieldname": "round_off_for_opening",
-   "fieldtype": "Link",
-   "label": "Round Off for Opening",
-   "options": "Account"
-  },
-  {
-   "fieldname": "exchange_gain__loss_section",
-   "fieldtype": "Section Break",
-   "label": "Exchange Gain / Loss"
-  },
-  {
-   "fieldname": "column_break_sttp",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "round_off_section",
-   "fieldtype": "Section Break",
-   "label": "Round Off"
-  },
-  {
-   "fieldname": "column_break_jqfo",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "deferred_accounting_section",
-   "fieldtype": "Section Break",
-   "label": "Deferred Accounting"
-  },
-  {
-   "fieldname": "column_break_dcdl",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "0",
-   "description": "Enabling this option will allow you to record - <br><br> 1. Advances Received in a <b>Liability Account</b> instead of the <b>Asset Account</b><br><br>2. Advances Paid in an <b>Asset Account</b> instead of the <b> Liability Account</b>",
-   "fieldname": "book_advance_payments_in_separate_party_account",
-   "fieldtype": "Check",
-   "label": "Book Advance Payments in Separate Party Account"
-  },
-  {
-   "default": "0",
-   "depends_on": "eval: doc.book_advance_payments_in_separate_party_account",
-   "description": "If <b>Enabled</b> - Reconciliation happens on the <b>Advance Payment posting date</b><br>\\nIf <b>Disabled</b> - Reconciliation happens on oldest of 2 Dates: <b>Invoice Date</b> or the <b>Advance Payment posting date</b><br>\\",
-   "fieldname": "reconcile_on_advance_payment_date",
-   "fieldtype": "Check",
-   "label": "Reconcile on Advance Payment Date"
-  },
-  {
-   "fieldname": "column_break_purq",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "discounts_section",
-   "fieldtype": "Section Break",
-   "label": "Discounts"
-  },
-  {
-   "fieldname": "column_break_pepz",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "taxes_tab",
    "fieldtype": "Tab Break",
    "label": "Taxes"

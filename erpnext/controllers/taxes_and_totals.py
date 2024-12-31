@@ -502,26 +502,19 @@ class calculate_taxes_and_totals(object):
 		item_wise_tax_amount = current_tax_amount * self.doc.conversion_rate
 		if frappe.flags.round_row_wise_tax:
 			item_wise_tax_amount = flt(item_wise_tax_amount, tax.precision("tax_amount"))
-			item_wise_net_amount = flt(item_wise_net_amount, tax.precision("net_amount"))
-			if tax_data := tax.item_wise_tax_detail.get(key):
-				item_wise_tax_amount += flt(tax_data.tax_amount, tax.precision("tax_amount"))
-				item_wise_net_amount += flt(tax_data.net_amount, tax.precision("net_amount"))
-			else:
-				tax.item_wise_tax_detail[key] = ItemWiseTaxDetail(
-					tax_rate=tax_rate,
-					tax_amount=flt(item_wise_tax_amount, tax.precision("tax_amount")),
-					net_amount=flt(item_wise_net_amount, tax.precision("net_amount")),
-				)
+			if tax.item_wise_tax_detail.get(key):
+				item_wise_tax_amount += flt(tax.item_wise_tax_detail[key][1], tax.precision("tax_amount"))
+			tax.item_wise_tax_detail[key] = [
+				tax_rate,
+				flt(item_wise_tax_amount, tax.precision("tax_amount")),
+			]
 		else:
-			if tax_data := tax.item_wise_tax_detail.get(key):
-				item_wise_tax_amount += tax_data.tax_amount
-				item_wise_net_amount += tax_data.net_amount
+			if tax.item_wise_tax_detail.get(key):
+				item_wise_tax_amount += tax.item_wise_tax_detail[key][1]
 
-			tax.item_wise_tax_detail[key] = ItemWiseTaxDetail(
-				tax_rate=tax_rate,
-				tax_amount=item_wise_tax_amount,
-				net_amount=item_wise_net_amount,
-			)
+			tax.item_wise_tax_detail[key] = [tax_rate, flt(item_wise_tax_amount)]
+
+
 
 	def round_off_totals(self, tax):
 		if tax.account_head in frappe.flags.round_off_applicable_accounts:
