@@ -1,5 +1,5 @@
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests.utils import FrappeTestCase, change_settings
 from frappe.utils import nowdate
 
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
@@ -91,7 +91,7 @@ class TestVATForFrance(FrappeTestCase):
 		for row in company.suspense_accounts_settings:
 			self.assertEqual(row.vat_suspense_account[:4], row.vat_control_account[:4])
 
-	@IntegrationTestCase.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
+	@change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_vat_on_sales_payments(self):
 		company = frappe.get_doc("Company", TestVATForFrance.company)
 		company.suspense_accounts_settings = []
@@ -148,7 +148,7 @@ class TestVATForFrance(FrappeTestCase):
 		self.assertTrue(len(result), 2)
 		self.assertEqual(result[0], result[1])
 
-	@IntegrationTestCase.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
+	@change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_multiple_vat_on_sales_payments(self):
 		company = frappe.get_doc("Company", TestVATForFrance.company)
 
@@ -217,7 +217,7 @@ class TestVATForFrance(FrappeTestCase):
 		self.assertEqual(result[0], result[1])
 		self.assertEqual(result[2], result[3])
 
-	@IntegrationTestCase.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
+	@change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_vat_on_purchase_payments(self):
 		company = frappe.get_doc("Company", TestVATForFrance.company)
 
