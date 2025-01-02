@@ -24,11 +24,10 @@ class TestTaxTemplatesForFrance(FrappeTestCase):
 				"Sales Taxes and Charges Template", {"company": "_Test French Company 2"}, pluck="name"
 			),
 			[
-				"TVA 20% Collectée - _FC2",
-				"TVA collectée sur encaissements - 20% - _FC2",
-				"TVA 10% Collectée - _FC2",
 				"TVA 5.5% Collectée - _FC2",
-				"TVA 2.1% Collectée - _FC2",
+				"TVA 10% Collectée - _FC2",
+				"TVA collectée sur encaissements - 20% - _FC2",
+				"TVA 20% Collectée - _FC2",
 			],
 		)
 		self.assertSequenceSubset(
