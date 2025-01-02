@@ -10,19 +10,26 @@ def execute():
 
 	setup()
 
-	if not frappe.db.exists("Account", dict(account_number=4457, is_group=1)):
-		return
-
 	for acc in [
-		{"account_number": 445742, "account_name": "TVA collectée sur encaissements - 20%", "tax_rate": 20},
-		{"account_number": 445642, "account_name": "TVA déductible sur encaissements - 20%", "tax_rate": 20},
+		{"account_number": "445742", "account_name": "TVA collectée sur encaissements - 20%", "tax_rate": 20},
+		{
+			"account_number": "445642",
+			"account_name": "TVA déductible sur encaissements - 20%",
+			"tax_rate": 20,
+		},
 	]:
 		for company in companies:
+			if not frappe.db.exists(
+				"Account", dict(account_number=acc["account_number"][:4], company=company.name, is_group=1)
+			):
+				continue
+
 			account = frappe.new_doc("Account")
 			account.account_name = acc["account_name"]
 			account.account_number = acc["account_number"]
 			account.parent_account = frappe.db.get_value(
-				"Account", filters=dict(account_number=4457, is_group=1, company=company.name)
+				"Account",
+				filters=dict(account_number=acc["account_number"][:4], is_group=1, company=company.name),
 			)
 			account.account_type = "Tax"
 			account.tax_rate = acc["tax_rate"]
