@@ -898,7 +898,9 @@ def make_payment_request(**args):
 
 	ref_doc = args.ref_doc or frappe.get_doc(args.dt, args.dn)
 
-	gateway_account = get_gateway_details(args) or frappe._dict()
+	gateway_account = {}
+	if args.get("payment_gateway") or args.get("mode_of_payment"):
+		gateway_account = get_gateway_details(args) or frappe._dict()
 
 	grand_total = get_amount(ref_doc, gateway_account.get("payment_account"))
 	if not grand_total:

@@ -376,7 +376,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				payment_request_type: payment_request_type,
 				party_type: payment_request_type == 'Outward' ? "Supplier" : "Customer",
 				party: payment_request_type == 'Outward' ? me.frm.doc.supplier : me.frm.doc.customer,
-				party_name: payment_request_type == 'Outward' ? me.frm.doc.supplier_name : me.frm.doc.customer_name
+				party_name: payment_request_type == 'Outward' ? me.frm.doc.supplier_name : me.frm.doc.customer_name,
+				mode_of_payment:  me.frm.doc?.mode_of_payment
 			},
 			callback: function(r) {
 				if(!r.exc){
