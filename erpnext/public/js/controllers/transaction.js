@@ -529,7 +529,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				doc: doc,
 				method: "process_item_selection",
 				args: {
-					item: item.name
+					item_idx: item.idx
 				},
 				callback: function(r) {
 					if(!r.exc) {
