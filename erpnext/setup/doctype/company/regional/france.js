@@ -1,4 +1,25 @@
 frappe.ui.form.on("Company", {
+	setup(frm) {
+		frm.set_query("vat_suspense_account", "suspense_accounts_settings", () => {
+			return {
+				filters: {
+					company: frm.doc.name,
+					is_group: 0,
+					account_type: "Tax"
+				}
+			};
+		});
+
+		frm.set_query("vat_control_account", "suspense_accounts_settings", () => {
+			return {
+				filters: {
+					company: frm.doc.name,
+					is_group: 0,
+					account_type: "Tax"
+				}
+			};
+		});
+	},
 	refresh(frm) {
 		if (frm.doc.siren_number) {
 			frm.add_custom_button(__('Get an RCS extract'), () => {

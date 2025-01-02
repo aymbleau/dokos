@@ -81,6 +81,7 @@ def create_company(**args):
 			"company_name": args.company_name,
 			"country": args.country,
 			"default_currency": args.currency,
+			"chart_of_accounts": args.chart_of_accounts
 		}
 	)
 	company.insert(ignore_if_duplicate=True)

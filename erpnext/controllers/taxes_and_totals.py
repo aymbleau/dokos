@@ -514,6 +514,8 @@ class calculate_taxes_and_totals(object):
 
 			tax.item_wise_tax_detail[key] = [tax_rate, flt(item_wise_tax_amount)]
 
+
+
 	def round_off_totals(self, tax):
 		if tax.account_head in frappe.flags.round_off_applicable_accounts:
 			tax.tax_amount = round(tax.tax_amount, 0)
