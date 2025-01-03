@@ -822,13 +822,13 @@ def get_gateway_details(args):  # nosemgrep
 		filters.update({"payment_gateway": args.get("payment_gateway")})
 		return get_payment_gateway_account(filters)
 
-	if args.get("mode_of_payment") and (
-		payment_gateway := frappe.db.get_value(
+	if args.get("mode_of_payment"):
+		if payment_gateway := frappe.db.get_value(
 			"Mode of Payment", args.get("mode_of_payment"), "payment_gateway"
-		)
-	):
-		filters.update({"payment_gateway": payment_gateway})
-		return get_payment_gateway_account(filters)
+		):
+			filters.update({"payment_gateway": payment_gateway})
+			return get_payment_gateway_account(filters)
+		return {}
 
 	if args.order_type == "Shopping Cart":
 		payment_gateway_account = _get_shopping_cart_settings().payment_gateway_account
