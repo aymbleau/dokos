@@ -20,6 +20,7 @@ class ModeofPaymentAccount(Document):
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
+		payment_gateway: DF.Link | None
 		tax_account: DF.Link | None
 	# end: auto-generated types
 
