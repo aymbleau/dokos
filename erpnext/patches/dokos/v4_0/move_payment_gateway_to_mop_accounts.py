@@ -1,0 +1,13 @@
+import frappe
+
+
+def execute():
+	mops = frappe.get_all(
+		"Mode of Payment", filters={"payment_gateway": ("is", "set")}, fields=["name", "payment_gateway"]
+	)
+	frappe.reload_doc("accounts", "doctype", "Mode of Payment")
+
+	for mop in mops:
+		doc = frappe.get_doc("Mode of Payment", mop.name)
+		for row in doc.accounts:
+			frappe.db.set_value("Mode of Payment Account", row.name, "payment_gateway", mop.payment_gateway)
