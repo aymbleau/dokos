@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: info@erpnext.com\n"
 "POT-Creation-Date: 2024-12-29 09:34+0000\n"
-"PO-Revision-Date: 2025-01-01 14:17\n"
+"PO-Revision-Date: 2025-01-02 14:23\n"
 "Last-Translator: info@erpnext.com\n"
 "Language-Team: Persian\n"
 "MIME-Version: 1.0\n"
@@ -311,7 +311,7 @@ msgstr "(C) مقدار کل در صف"
 
 #: erpnext/stock/report/fifo_queue_vs_qty_after_transaction_comparison/fifo_queue_vs_qty_after_transaction_comparison.py:184
 msgid "(C) Total qty in queue"
-msgstr "(C) تعداد کل در صف"
+msgstr ""
 
 #: erpnext/stock/report/fifo_queue_vs_qty_after_transaction_comparison/fifo_queue_vs_qty_after_transaction_comparison.py:194
 #: erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py:233
@@ -3378,7 +3378,7 @@ msgstr "مبلغ پیش پرداخت نمی تواند بیشتر از {0} {1} �
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:816
 msgid "Advance paid against {0} {1} cannot be greater than Grand Total {2}"
-msgstr "پیش پرداخت در مقابل {0} {1} نمی تواند بیشتر از کل کل {2} باشد"
+msgstr "پیش پرداخت در مقابل {0} {1} نمی تواند بیشتر از جمع کل {2} باشد"
 
 #. Description of the 'Only Include Allocated Payments' (Check) field in
 #. DocType 'Purchase Invoice'
@@ -5230,7 +5230,7 @@ msgstr "اعمال SLA برای زمان حل و فصل"
 #: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "Apply TDS"
-msgstr "TDS را اعمال کنید"
+msgstr ""
 
 #. Label of the apply_tax_withholding_amount (Check) field in DocType 'Payment
 #. Entry'
@@ -9230,7 +9230,7 @@ msgstr "نمی توان {0} {1} را اصلاح کرد، لطفاً در عوض 
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:292
 msgid "Cannot apply TDS against multiple parties in one entry"
-msgstr "نمی‌توان TDS را در یک ورودی در مقابل چندین طرف اعمال کرد"
+msgstr ""
 
 #: erpnext/stock/doctype/item/item.py:305
 msgid "Cannot be a fixed asset item as Stock Ledger is created."
@@ -22230,7 +22230,7 @@ msgstr "جمع کل"
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
 msgid "Grand Total (Company Currency)"
-msgstr "کل کل (ارز شرکت)"
+msgstr "جمع کل (ارز شرکت)"
 
 #. Label of the grant_commission (Check) field in DocType 'POS Invoice Item'
 #. Label of the grant_commission (Check) field in DocType 'Sales Invoice Item'
@@ -25067,7 +25067,7 @@ msgstr "تخفیف فاکتور"
 
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1081
 msgid "Invoice Grand Total"
-msgstr "فاکتور گرند توتال"
+msgstr ""
 
 #. Label of the invoice_limit (Int) field in DocType 'Payment Reconciliation'
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json
@@ -34298,7 +34298,7 @@ msgstr "پرداخت به نوع حساب"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:322
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1016
 msgid "Paid amount + Write Off Amount can not be greater than Grand Total"
-msgstr "مبلغ پرداخت شده + مبلغ بازنویسی نمی تواند بیشتر از کل کل باشد"
+msgstr "مبلغ پرداخت شده + مبلغ بازنویسی نمی تواند بیشتر از جمع کل باشد"
 
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
@@ -45293,7 +45293,7 @@ msgstr "مقدار س.ف."
 
 #: erpnext/selling/report/sales_person_wise_transaction_summary/sales_person_wise_transaction_summary.py:107
 msgid "SO Total Qty"
-msgstr "مقدار کل س.ف"
+msgstr ""
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:16
 #: erpnext/accounts/report/general_ledger/general_ledger.html:60
@@ -47701,7 +47701,7 @@ msgstr "تاریخ پایان سرویس"
 #. Capitalization'
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.json
 msgid "Service Expense Total Amount"
-msgstr "کل مبلغ هزینه خدمات"
+msgstr ""
 
 #. Label of the service_expenses_section (Section Break) field in DocType
 #. 'Asset Capitalization'
@@ -52564,7 +52564,7 @@ msgstr "جزئیات کسر مالیات"
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
 msgid "Tax Withholding Net Total"
-msgstr "کل خالص کسر مالیات"
+msgstr ""
 
 #. Name of a DocType
 #. Label of the tax_withholding_rate (Float) field in DocType 'Tax Withholding
@@ -54720,7 +54720,7 @@ msgstr "مجموع (بدون مالیات)"
 
 #: erpnext/selling/report/sales_partner_target_variance_based_on_item_group/item_group_wise_sales_target_variance.py:137
 msgid "Total Achieved"
-msgstr "کل به دست آمده است"
+msgstr ""
 
 #. Label of a number card in the Stock Workspace
 #: erpnext/stock/workspace/stock/stock.json
@@ -54729,7 +54729,7 @@ msgstr "مجموع آیتم‌های فعال"
 
 #: erpnext/accounts/report/budget_variance_report/budget_variance_report.py:127
 msgid "Total Actual"
-msgstr "کل واقعی"
+msgstr ""
 
 #. Label of the total_additional_costs (Currency) field in DocType 'Stock
 #. Entry'
@@ -54750,7 +54750,7 @@ msgstr "مجموع هزینه های اضافی"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 msgid "Total Advance"
-msgstr "کل پیش پرداخت"
+msgstr ""
 
 #. Label of the total_allocated_amount (Currency) field in DocType 'Payment
 #. Entry'
@@ -55435,7 +55435,7 @@ msgstr "مجموع ساعات کاری"
 
 #: erpnext/controllers/accounts_controller.py:2017
 msgid "Total advance ({0}) against Order {1} cannot be greater than the Grand Total ({2})"
-msgstr "کل پیش پرداخت ({0}) در برابر سفارش {1} نمی تواند بیشتر از کل کل ({2}) باشد"
+msgstr "کل پیش پرداخت ({0}) در برابر سفارش {1} نمی تواند بیشتر از جمع کل ({2}) باشد"
 
 #: erpnext/controllers/selling_controller.py:190
 msgid "Total allocated percentage for sales team should be 100"
