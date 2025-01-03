@@ -12,8 +12,6 @@
   "enabled",
   "type",
   "accounts",
-  "payment_gateway_tab",
-  "payment_gateway",
   "portal_tab",
   "icon",
   "portal_title",
@@ -51,17 +49,6 @@
    "label": "Enabled"
   },
   {
-   "fieldname": "payment_gateway_tab",
-   "fieldtype": "Tab Break",
-   "label": "Payment Gateway"
-  },
-  {
-   "fieldname": "payment_gateway",
-   "fieldtype": "Link",
-   "label": "Payment Gateway",
-   "options": "Payment Gateway"
-  },
-  {
    "fieldname": "portal_tab",
    "fieldtype": "Tab Break",
    "label": "Portal"
@@ -93,7 +80,7 @@
  "icon": "fa fa-credit-card",
  "idx": 1,
  "links": [],
- "modified": "2024-01-17 21:34:55.627796",
+ "modified": "2025-01-03 10:05:50.686802",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Mode of Payment",
