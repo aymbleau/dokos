@@ -6,6 +6,7 @@ def execute():
 		"Mode of Payment", filters={"payment_gateway": ("is", "set")}, fields=["name", "payment_gateway"]
 	)
 	frappe.reload_doc("accounts", "doctype", "Mode of Payment")
+	frappe.reload_doc("accounts", "doctype", "Mode of Payment Account")
 
 	for mop in mops:
 		doc = frappe.get_doc("Mode of Payment", mop.name)
