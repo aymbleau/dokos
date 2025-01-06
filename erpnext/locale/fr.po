@@ -57483,7 +57483,7 @@ msgstr "Cette commande contient des articles récurrents et est liée à l'abonn
 
 #: selling/doctype/sales_order/sales_order.js:599
 msgid "This order contains some recurring items.<br> A subscription will be automatically generated on submission if a recurring period is set."
-msgstr "Cette commande contient des articles récurrents.<br> Un abonnement sera automatiquement généré à la validation si une période de récurrence est définie."
+msgstr "Cette commande contient des articles récurrents.<br> Un abonnement ne sera automatiquement généré à la validation que si une période de récurrence est définie."
 
 #: accounts/report/bank_transaction_categories/bank_transaction_categories.js:22
 msgid "This quarter"
