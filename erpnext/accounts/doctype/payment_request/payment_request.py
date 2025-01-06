@@ -1463,4 +1463,6 @@ def get_mode_of_payment_for_company(company, payment_gateway):
 		)
 	)
 
-	return query.run(as_dict=True, pluck=True)
+	mode_of_payments = query.run(as_dict=True, pluck=True)
+
+	return mode_of_payments[0] if mode_of_payments else None
