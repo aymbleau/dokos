@@ -8,6 +8,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, is_desk
 
+from erpnext.accounts.doctype.payment_request.payment_request import get_mode_of_payment_for_company
 from erpnext.utilities import webshop_app_import_guard
 
 
@@ -425,8 +426,8 @@ class EventRegistration(Document):
 		fee_amount = 0.0
 		# exchange_rate = 1.0  # TODO
 
-		mode_of_payment = mode_of_payment or frappe.db.get_value(
-			"Mode of Payment", dict(payment_gateway=payment_gateway.name, enabled=1)
+		mode_of_payment = mode_of_payment or get_mode_of_payment_for_company(
+			details.company, payment_gateway.name
 		)
 
 		# Update fee information if needed
