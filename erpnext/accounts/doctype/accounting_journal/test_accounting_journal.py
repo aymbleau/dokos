@@ -44,10 +44,9 @@ class TestAccountingJournal(IntegrationTestCase):
 		).insert(ignore_if_duplicate=True)
 
 	def make(self):
-		test_records = make_test_objects("Sales Invoice", reset=True)
-		si = frappe.copy_doc(test_records[0])
+		test_records = make_test_objects("Sales Invoice")
+		si = frappe.get_doc("Sales Invoice", test_records[0])
 		si.is_pos = 0
-		si.insert()
 		si.submit()
 		return si
 
@@ -73,7 +72,7 @@ class TestAccountingJournal(IntegrationTestCase):
 			filters={"voucher_type": "Payment Entry", "voucher_no": pe.name},
 			fields=["name", "accounting_journal"],
 		)
-		accounting_journal = next(list(set(gl.accounting_journal for gl in pe_gl_entries)))
+		accounting_journal = next(iter(set(gl.accounting_journal for gl in pe_gl_entries)))
 		self.assertEqual(accounting_journal, "BQ - _TC")
 
 		accounting_journal_adjustment("Payment Entry", [pe.name], "MD - _TC")
@@ -83,7 +82,7 @@ class TestAccountingJournal(IntegrationTestCase):
 			filters={"voucher_type": "Payment Entry", "voucher_no": pe.name, "is_cancelled": 0},
 			fields=["name", "accounting_journal"],
 		)
-		accounting_journal = next(list(set(gl.accounting_journal for gl in pe_gl_entries)))
+		accounting_journal = next(iter(set(gl.accounting_journal for gl in pe_gl_entries)))
 		self.assertEqual(accounting_journal, "MD - _TC")
 
 		si_status = frappe.db.get_value("Sales Invoice", sales_invoice.name, "status")
