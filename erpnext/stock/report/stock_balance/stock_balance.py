@@ -75,9 +75,117 @@ class StockBalanceReport(object):
 	def prepare_opening_data_from_closing_balance(self) -> None:
 		self.opening_data = frappe._dict({})
 
-		closing_balance = self.get_closing_balance()
-		if not closing_balance:
-			return
+		for entry in opening_entries:
+			key = self.get_group_by_key(entry)
+
+			self.item_warehouse_map[key] = frappe._dict(
+				{
+					"item_code": entry.item_code,
+					"warehouse": entry.warehouse,
+					"item_group": entry.item_group,
+					"company": entry.company,
+					"currency": self.company_currency,
+					"stock_uom": entry.stock_uom,
+					"item_name": entry.item_name,
+					"opening_qty": entry.actual_qty,
+					"opening_val": entry.stock_value_difference,
+					"opening_fifo_queue": json.loads(entry.fifo_queue) if entry.fifo_queue else [],
+					"in_qty": 0.0,
+					"in_val": 0.0,
+					"out_qty": 0.0,
+					"out_val": 0.0,
+					"bal_qty": entry.actual_qty,
+					"bal_val": entry.stock_value_difference,
+					"val_rate": 0.0,
+				}
+			)
+
+	def get_entries_from_stock_closing_balance(self) -> list:
+		stk_cl_obj = StockClosing(self.filters.company, self.from_date, self.from_date)
+		if not stk_cl_obj.last_closing_balance:
+			return []
+
+		self.start_from = add_days(stk_cl_obj.last_closing_balance.to_date, 1)
+
+		query_filters = {}
+		dimenion_keys = []
+		for field in self.filter_fields():
+			if not self.filters.get(field):
+				continue
+
+			if field in self.inventory_dimensions:
+				dimenion_keys.append(field)
+
+			query_filters[field] = self.filters.get(field)
+
+		if dimenion_keys:
+			query_filters["inventory_dimension_key"] = json.dumps(("item_code", "warehouse", *dimenion_keys))
+		else:
+			query_filters["inventory_dimension_key"] = ("is", "not set")
+
+		opening_entries = stk_cl_obj.get_stock_closing_balance(query_filters)
+		if not opening_entries:
+			return []
+
+		return opening_entries
+
+	def filter_fields(self) -> list[str]:
+		fields = ["item_code", "warehouse"]
+
+		for field in self.inventory_dimensions:
+			fields.append(field)
+
+		return fields
+
+	def prepare_sle_query(self):
+		sle = frappe.qb.DocType("Stock Ledger Entry")
+		item_table = frappe.qb.DocType("Item")
+
+		query = (
+			frappe.qb.from_(sle)
+			.inner_join(item_table)
+			.on(sle.item_code == item_table.name)
+			.select(
+				sle.item_code,
+				sle.warehouse,
+				sle.posting_date,
+				sle.actual_qty,
+				sle.valuation_rate,
+				sle.company,
+				sle.voucher_type,
+				sle.qty_after_transaction,
+				sle.stock_value_difference,
+				sle.item_code.as_("name"),
+				sle.voucher_no,
+				sle.stock_value,
+				sle.batch_no,
+				sle.serial_no,
+				sle.serial_and_batch_bundle,
+				sle.has_serial_no,
+				item_table.item_group,
+				item_table.stock_uom,
+				item_table.item_name,
+			)
+			.where((sle.docstatus < 2) & (sle.is_cancelled == 0))
+			.orderby(sle.posting_datetime)
+			.orderby(sle.creation)
+		)
+
+		query = self.apply_inventory_dimensions_filters(query, sle)
+		query = self.apply_warehouse_filters(query, sle)
+		query = self.apply_items_filters(query, item_table)
+		query = self.apply_date_filters(query, sle)
+
+		if self.filters.get("company"):
+			query = query.where(sle.company == self.filters.get("company"))
+
+		self.sle_query = query
+
+	def prepare_item_warehouse_map_for_current_period(self):
+		self.opening_vouchers = self.get_opening_vouchers()
+
+		if self.filters.get("show_stock_ageing_data"):
+			self.sle_entries = self.sle_query.run(as_dict=True)
 
 		self.start_from = add_days(closing_balance[0].to_date, 1)
 		res = frappe.get_doc("Closing Stock Balance", closing_balance[0].name).get_prepared_data()
