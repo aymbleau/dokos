@@ -53,8 +53,11 @@ class PaymentRequest(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		account: DF.Link | None
 		amended_from: DF.Link | None
+		bank_account: DF.Link | None
 		base_amount: DF.Currency
+		company: DF.Link | None
 		cost_center: DF.Link | None
 		currency: DF.Link | None
 		customer: DF.Link | None
@@ -72,15 +75,14 @@ class PaymentRequest(Document):
 		payment_key: DF.Data | None
 		payment_request_type: DF.Literal["Outward", "Inward"]
 		payment_url: DF.Data | None
-		print_format: DF.Literal
+		print_format: DF.Literal[None]
 		project: DF.Link | None
 		reference_doctype: DF.Link | None
 		reference_name: DF.DynamicLink | None
-		status: DF.Literal[
-			"", "Draft", "Requested", "Initiated", "Pending", "Paid", "Failed", "Cancelled", "Completed"
-		]
+		status: DF.Literal["", "Draft", "Requested", "Initiated", "Pending", "Paid", "Failed", "Cancelled", "Completed"]
 		subject: DF.Data | None
 		subscription: DF.Link | None
+		supplier: DF.Link | None
 		transaction_date: DF.Date | None
 		transaction_reference: DF.Data | None
 	# end: auto-generated types
@@ -711,6 +713,7 @@ def make_payment_request(*args, **kwargs):
 				"subject": _("Payment Request for {0}").format(args.dn),
 				"reference_doctype": args.dt,
 				"reference_name": args.dn,
+				"company": ref_doc.get("company"),
 				"email_template": args.email_template,
 				"print_format": args.print_format,
 				"subscription": args.subscription,
