@@ -14,6 +14,7 @@
   "naming_series",
   "reference_doctype",
   "reference_name",
+  "company",
   "subscription",
   "customer",
   "supplier",
@@ -343,21 +344,28 @@
    "label": "Account",
    "options": "Account",
    "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [
-    {
-        "group": "Payment Order",
-        "is_child_table": 1,
-        "link_doctype": "Payment Order Reference",
-        "link_fieldname": "reference_name",
-        "parent_doctype": "Payment Order",
-        "table_fieldname": "references"
-    } 
+  {
+   "group": "Payment Order",
+   "is_child_table": 1,
+   "link_doctype": "Payment Order Reference",
+   "link_fieldname": "reference_name",
+   "parent_doctype": "Payment Order",
+   "table_fieldname": "references"
+  }
  ],
- "modified": "2024-06-20 13:54:55.245774",
+ "modified": "2025-01-07 21:12:52.204792",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Request",
