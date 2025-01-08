@@ -670,10 +670,10 @@ def validate_due_date(posting_date, due_date, bill_date=None, template_name=None
 	if getdate(due_date) < getdate(posting_date):
 		doctype_date = "Date"
 		if doctype == "Purchase Invoice":
-			doctype_date = "Supplier Invoice Date"
+			doctype_date = _("Supplier Invoice Date")
 
 		if doctype == "Sales Invoice":
-			doctype_date = "Posting Date"
+			doctype_date = _("Posting Date")
 
 		frappe.throw(_("Due Date cannot be before {0}").format(doctype_date))
 	else:
