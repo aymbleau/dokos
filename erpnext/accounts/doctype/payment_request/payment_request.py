@@ -73,16 +73,17 @@ class PaymentRequest(Document):
 		mute_email: DF.Check
 		naming_series: DF.Literal["ACC-PRQ-.YYYY.-.MM.-.DD.-"]
 		outstanding_amount: DF.Currency
+		party: DF.DynamicLink | None
 		party_account_currency: DF.Link | None
 		party_name: DF.Data | None
 		party_type: DF.Link | None
-		payment_account: DF.ReadOnly | None
-		payment_channel: DF.Literal["", "Email", "Phone", "Other"]
+		payment_channel: DF.Literal["Email", "Phone", "Other"]
 		payment_gateway: DF.Link | None
 		payment_gateway_account: DF.Link | None
 		payment_key: DF.Data | None
 		payment_request_type: DF.Literal["Outward", "Inward"]
 		payment_url: DF.Data | None
+		phone_number: DF.Data | None
 		print_format: DF.Literal[None]
 		project: DF.Link | None
 		reference_doctype: DF.Link | None
@@ -236,6 +237,7 @@ class PaymentRequest(Document):
 			sender=self.email_to,
 			currency=self.currency,
 			payment_gateway=self.payment_gateway,
+			phone_number=self.phone_number,
 		)
 
 		controller.validate_transaction_currency(self.currency)
@@ -1016,6 +1018,7 @@ def make_payment_request(**args):
 					or args.order_type == "Shopping Cart"  # compat for webshop app
 					or gateway_account.get("payment_channel", "Email") != "Email"
 				),
+				"phone_number": args.get("phone_number"),
 			}
 		)
 
