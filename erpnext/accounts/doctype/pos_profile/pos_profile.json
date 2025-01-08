@@ -378,27 +378,6 @@
    "label": "Disable Rounded Total"
   },
   {
-   "fieldname": "utm_campaign",
-   "fieldtype": "Link",
-   "label": "Campaign",
-   "options": "UTM Campaign",
-   "print_hide": 1
-  },
-  {
-   "fieldname": "utm_source",
-   "fieldtype": "Link",
-   "label": "Source",
-   "options": "UTM Source",
-   "print_hide": 1
-  },
-  {
-   "fieldname": "utm_medium",
-   "fieldtype": "Link",
-   "label": "Medium",
-   "options": "UTM Campaign",
-   "print_hide": 1
-  },
-  {
    "default": "0",
    "fieldname": "print_receipt_on_order_complete",
    "fieldtype": "Check",
