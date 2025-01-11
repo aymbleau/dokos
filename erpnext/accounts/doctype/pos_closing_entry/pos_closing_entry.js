@@ -113,44 +113,16 @@ frappe.ui.form.on('POS Closing Entry', {
 		});
 	},
 
-	before_save: async function(frm) {
+	before_save: async function (frm) {
+		frappe.dom.freeze(__("Processing Sales! Please Wait..."));
 
-		if (frm.doc.__unsaved) {
-			frappe.dom.freeze(__('Processing Sales! Please Wait...'));
-			frm.set_value("grand_total", 0);
-			frm.set_value("net_total", 0);
-			frm.set_value("total_quantity", 0);
-			frm.set_value("taxes", []);
+		frm.set_value("grand_total", 0);
+		frm.set_value("net_total", 0);
+		frm.set_value("total_quantity", 0);
+		frm.set_value("taxes", []);
 
-			for (let row of frm.doc.payment_reconciliation) {
-				row.expected_amount = row.opening_amount;
-			}
-
-			await Promise.all([
-				frappe.call({
-					method: 'erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry.get_pos_invoices',
-					args: {
-						start: frappe.datetime.get_datetime_as_string(frm.doc.period_start_date),
-						end: frappe.datetime.get_datetime_as_string(frm.doc.period_end_date),
-						pos_profile: frm.doc.pos_profile,
-						user: frm.doc.user
-					},
-					callback: (r) => {
-						let pos_invoices = r.message;
-						for (let doc of pos_invoices) {
-							frm.doc.grand_total += flt(doc.grand_total);
-							frm.doc.net_total += flt(doc.net_total);
-							frm.doc.total_quantity += flt(doc.total_qty);
-							refresh_payments(doc, frm);
-							refresh_taxes(doc, frm);
-							refresh_fields(frm);
-							set_html_data(frm);
-						}
-						set_closing_amount(frm);
-					},
-				}),
-			]);
-			frappe.dom.unfreeze();
+		for (let row of frm.doc.payment_reconciliation) {
+			row.expected_amount = row.opening_amount;
 		}
 
 		await Promise.all([
@@ -196,7 +168,6 @@ function set_form_data(data, frm) {
 		refresh_payments(d, frm, true);
 		refresh_taxes(d, frm);
 	});
-	set_closing_amount(frm);
 }
 
 function add_to_pos_transaction(d, frm) {
@@ -229,14 +200,6 @@ function refresh_payments(d, frm, is_new) {
 			})
 		}
 	})
-}
-
-function set_closing_amount(frm) {
-	frm.doc.payment_reconciliation.forEach((pm) => {
-		if (pm.closing_amount === 0) {
-			pm.closing_amount = pm.expected_amount;
-		}
-	});
 }
 
 function refresh_taxes(d, frm) {
