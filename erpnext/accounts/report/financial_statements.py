@@ -752,3 +752,33 @@ def compute_margin_view_data(data, columns, accumulated_values):
 			margin_percent = round((curr_value / base_value) * 100, 2)
 
 			data[row_idx][curr_period] = margin_percent
+
+
+@frappe.whitelist()
+def get_profit_and_loss_summary(filters=None):
+	from frappe.desk.query_report import run
+	# @dokos
+
+	value = 0.0
+	if filters:
+		filters = frappe.parse_json(filters)
+
+		report_filters = {
+			"company": filters.get("company") or frappe.db.get_default("Company"),
+			"filter_based_on": "Fiscal Year",
+			"from_fiscal_year": filters.get("fiscal_year") or frappe.db.get_default("Fiscal Year"),
+			"to_fiscal_year": filters.get("fiscal_year") or frappe.db.get_default("Fiscal Year"),
+			"periodicity": "Yearly",
+		}
+
+		result = run(report_name="Profit and Loss Statement", filters=report_filters)
+		summary = result.get("report_summary")
+
+		indicator = filters.get("indicator")
+		index = 0 if indicator == "Income" else (2 if indicator == "Expense" else 4)
+		value = summary[index].get("value")
+
+	return {
+		"value": value,
+		"fieldtype": "Currency",
+	}
