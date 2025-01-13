@@ -90,7 +90,8 @@
    "fieldname": "rate_of_depreciation",
    "fieldtype": "Percent",
    "label": "Rate of Depreciation (%)",
-   "mandatory_depends_on": "eval:doc.depreciation_method == 'Written Down Value'"
+   "mandatory_depends_on": "eval:doc.depreciation_method == 'Written Down Value'",
+   "no_copy": 1
   },
   {
    "fieldname": "salvage_value_percentage",
@@ -116,6 +117,7 @@
    "fieldname": "total_number_of_booked_depreciations",
    "fieldtype": "Int",
    "label": "Total Number of Booked Depreciations ",
+   "no_copy": 1,
    "read_only": 1
   },
   {
