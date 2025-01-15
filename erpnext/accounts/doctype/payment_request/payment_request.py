@@ -510,7 +510,7 @@ class PaymentRequest(Document):
 			frappe.db.get_value(
 				"Mode of Payment Account",
 				dict(parent=self.mode_of_payment, company=ref_doc.company),
-				["fee_account", "tax_account", "cost_center"],
+				["default_account", "fee_account", "tax_account", "cost_center"],
 				as_dict=1,
 			)
 			if self.mode_of_payment
@@ -532,7 +532,7 @@ class PaymentRequest(Document):
 			self.reference_doctype,
 			self.reference_name,
 			party_amount=party_amount,
-			bank_account=self.get_payment_account(),
+			bank_account=mode_of_payment_defaults.get("default_account") or self.get_payment_account(),
 			bank_amount=bank_amount,
 			created_from_payment_request=True,
 		)
