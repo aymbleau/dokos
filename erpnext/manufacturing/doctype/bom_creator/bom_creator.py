@@ -492,12 +492,6 @@ def get_children(doctype=None, parent=None, **kwargs):
 	return frappe.get_all("BOM Creator Item", fields=fields, filters=query_filters, order_by="idx")
 
 
-def get_parent_row_no(doc, name):
-	for row in doc.items:
-		if row.name == name:
-			return row.idx
-
-
 @frappe.whitelist()
 def add_item(**kwargs):
 	if isinstance(kwargs, str):
@@ -546,6 +540,8 @@ def add_sub_assembly(**kwargs):
 
 	if not kwargs.convert_to_sub_assembly:
 		item_info = get_item_details(bom_item.item_code)
+		parent_row_no = get_parent_row_no(doc, kwargs.fg_reference_id)
+
 		item_row = doc.append(
 			"items",
 			{
@@ -554,6 +550,7 @@ def add_sub_assembly(**kwargs):
 				"uom": item_info.stock_uom,
 				"fg_item": kwargs.fg_item,
 				"conversion_factor": 1,
+				"parent_row_no": parent_row_no,
 				"fg_reference_id": name,
 				"stock_qty": bom_item.qty,
 				"fg_reference_id": name,
@@ -575,23 +572,7 @@ def add_sub_assembly(**kwargs):
 		parent_row_no = item_row.idx
 		name = ""
 	else:
-		parent_row_no = [row.idx for row in doc.items if row.name == kwargs.fg_reference_id]
-		if parent_row_no:
-			parent_row_no = parent_row_no[0]
-			doc.items[parent_row_no - 1].update(
-				{
-					"operation": bom_item.operation,
-					"workstation_type": bom_item.workstation_type,
-					"operation_time": bom_item.operation_time,
-					"is_subcontracted": bom_item.is_subcontracted,
-					"workstation": bom_item.workstation,
-					"source_warehouse": bom_item.source_warehouse,
-					"wip_warehouse": bom_item.wip_warehouse,
-					"fg_warehouse": bom_item.fg_warehouse,
-					"skip_material_transfer": bom_item.skip_material_transfer,
-					"backflush_from_wip_warehouse": bom_item.backflush_from_wip_warehouse,
-				}
-			)
+		parent_row_no = get_parent_row_no(doc, kwargs.fg_reference_id)
 
 	for row in bom_item.get("items"):
 		row = frappe._dict(row)
@@ -621,6 +602,14 @@ def get_item_details(item_code):
 	return frappe.get_cached_value(
 		"Item", item_code, ["item_name", "description", "image", "stock_uom", "default_bom"], as_dict=1
 	)
+
+
+def get_parent_row_no(doc, name):
+	for row in doc.items:
+		if row.name == name:
+			return row.idx
+
+	frappe.msgprint(_("Parent Row No not found for {0}").format(name))
 
 
 @frappe.whitelist()
