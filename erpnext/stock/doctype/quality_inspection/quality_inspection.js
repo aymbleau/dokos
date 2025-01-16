@@ -4,14 +4,27 @@
 cur_frm.cscript.refresh = cur_frm.cscript.inspection_type;
 
 frappe.ui.form.on("Quality Inspection", {
+	onload(frm) {
+		frm.trigger("set_default_company");
+	},
 
-	setup: function(frm) {
-		frm.set_query("reference_name", function() {
-			return {
-				filters: {
-					"docstatus": ["!=", 2],
-				}
+	set_default_company(frm) {
+		if (!frm.doc.company) {
+			frm.set_value("company", frappe.defaults.get_default("company"));
+		}
+	},
+
+	setup: function (frm) {
+		frm.set_query("reference_name", function (doc) {
+			let filters = { docstatus: ["!=", 2] };
+
+			if (doc.company) {
+				filters["company"] = doc.company;
 			}
+
+			return {
+				filters: filters,
+			};
 		});
 
 		frm.set_query("batch_no", function() {
