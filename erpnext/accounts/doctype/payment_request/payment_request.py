@@ -782,7 +782,9 @@ class PaymentRequest(Document):
 	def set_payment_gateway_from_mode_of_payment(self):
 		if self.mode_of_payment:
 			if payment_gateway := frappe.get_cached_value(
-				"Mode of Payment", self.mode_of_payment, "payment_gateway"
+				"Mode of Payment Account",
+				{"company": self.company, "parent": self.mode_of_payment},
+				"payment_gateway",
 			):
 				self.payment_gateway = payment_gateway
 
