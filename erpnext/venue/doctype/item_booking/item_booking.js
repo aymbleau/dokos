@@ -165,23 +165,32 @@ frappe.ui.form.on('Item Booking', {
 			});
 		frm.disable_save();
 	},
-	get_booking_count: function(frm) {
-		frappe.xcall("erpnext.venue.doctype.item_booking.item_booking.get_booking_count", {
-			item: frm.doc.item,
-			starts_on: frm.doc.starts_on,
-			ends_on: frm.doc.ends_on,
-		}).then(r => {
-			if (r) {
-				const count = r.remaining;
-				let message, color;
-				if (count >= 2) {
-					message = __("{0} slots are still available for this item and this time slot.", [count]);
-					color = "green";
-				} else if (count >= 0) {
-					message = __("{0} slot still available for this item and this time slot.", [count]);
-				} else {
-					message = __("{0} of {1}", [r.current, r.capacity]);
-					color = "red";
+	get_booking_count: function (frm) {
+		frappe
+			.xcall("erpnext.venue.doctype.item_booking.item_booking.get_booking_count", {
+				item: frm.doc.item,
+				starts_on: frm.doc.starts_on,
+				ends_on: frm.doc.ends_on,
+			})
+			.then((r) => {
+				if (r) {
+					const count = r.remaining;
+					let message, color;
+					if (count >= 2) {
+						message = __("{0} slots are still available for this item and this time slot.", [
+							count,
+						]);
+						color = "green";
+					} else if (count >= 0) {
+						message = __("{0} slot still available for this item and this time slot.", [count]);
+					} else {
+						message = __("{0} of {1}", [r.current, r.capacity]);
+						color = "red";
+					}
+					frm.set_intro();
+					if (r.capacity > 0) {
+						frm.set_intro(message, color);
+					}
 				}
 				frm.set_intro();
 				frm.set_intro(message, color);
