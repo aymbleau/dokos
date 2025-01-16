@@ -195,7 +195,9 @@ frappe.ui.form.on("Item Booking", {
 						color = "red";
 					}
 					frm.set_intro();
-					frm.set_intro(message, color);
+					if (r.capacity > 0) {
+						frm.set_intro(message, color);
+					}
 				}
 			});
 	},
