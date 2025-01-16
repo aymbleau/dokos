@@ -257,7 +257,10 @@ erpnext.PointOfSale.ItemDetails = class {
 				if (this.value) {
 					me.events.form_updated(me.current_item, "warehouse", this.value).then(() => {
 						me.item_stock_map = me.events.get_item_stock_map();
-						const stock_map = me.item_stock_map[me.item_row.item_code][this.value];
+						const stock_map =
+							me.item_stock_map &&
+							me.item_stock_map[me.item_row.item_code] &&
+							me.item_stock_map[me.item_row.item_code][this.value]; // @dokos
 						const available_qty = stock_map?.[0];
 						const is_stock_item = Boolean(stock_map?.[1]);
 						if (available_qty === undefined) {
@@ -420,6 +423,14 @@ erpnext.PointOfSale.ItemDetails = class {
 						qty: Math.abs(r.total_qty),
 						use_serial_batch_fields: 0,
 					});
+					// @dokos
+					if (this.batch_no_control && r.entries.some((e) => e.batch_no)) {
+						this.batch_no_control.toggle(false);
+					}
+
+					if (this.serial_no_control && r.entries.some((e) => e.serial_no)) {
+						this.serial_no_control.toggle(false);
+					}
 				}
 			});
 		});

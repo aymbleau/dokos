@@ -668,7 +668,10 @@ erpnext.SerialBatchPackageSelector = class SerialNoBatchBundleUpdate {
 					() => {
 						this.callback && this.callback(r.message);
 					},
-					() => this.frm.save(),
+					() => {
+						frappe.ui.form.dont_update_route_after_rename = true;
+						this.frm.save();
+					},
 					() => this.dialog.hide(),
 				]);
 			});
