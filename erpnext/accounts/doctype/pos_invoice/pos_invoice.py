@@ -27,25 +27,16 @@ class POSInvoice(SalesInvoice):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from frappe.types import DF
-
 		from erpnext.accounts.doctype.payment_schedule.payment_schedule import PaymentSchedule
 		from erpnext.accounts.doctype.pos_invoice_item.pos_invoice_item import POSInvoiceItem
 		from erpnext.accounts.doctype.pricing_rule_detail.pricing_rule_detail import PricingRuleDetail
-		from erpnext.accounts.doctype.sales_invoice_advance.sales_invoice_advance import (
-			SalesInvoiceAdvance,
-		)
-		from erpnext.accounts.doctype.sales_invoice_payment.sales_invoice_payment import (
-			SalesInvoicePayment,
-		)
-		from erpnext.accounts.doctype.sales_invoice_timesheet.sales_invoice_timesheet import (
-			SalesInvoiceTimesheet,
-		)
-		from erpnext.accounts.doctype.sales_taxes_and_charges.sales_taxes_and_charges import (
-			SalesTaxesandCharges,
-		)
+		from erpnext.accounts.doctype.sales_invoice_advance.sales_invoice_advance import SalesInvoiceAdvance
+		from erpnext.accounts.doctype.sales_invoice_payment.sales_invoice_payment import SalesInvoicePayment
+		from erpnext.accounts.doctype.sales_invoice_timesheet.sales_invoice_timesheet import SalesInvoiceTimesheet
+		from erpnext.accounts.doctype.sales_taxes_and_charges.sales_taxes_and_charges import SalesTaxesandCharges
 		from erpnext.selling.doctype.sales_team.sales_team import SalesTeam
 		from erpnext.stock.doctype.packed_item.packed_item import PackedItem
+		from frappe.types import DF
 
 		account_for_change_amount: DF.Link | None
 		additional_discount_percentage: DF.Float
@@ -144,20 +135,7 @@ class POSInvoice(SalesInvoice):
 		shipping_address_name: DF.Link | None
 		shipping_rule: DF.Link | None
 		source: DF.Link | None
-		status: DF.Literal[
-			"",
-			"Draft",
-			"Return",
-			"Credit Note Issued",
-			"Consolidated",
-			"Submitted",
-			"Paid",
-			"Unpaid",
-			"Unpaid and Discounted",
-			"Overdue and Discounted",
-			"Overdue",
-			"Cancelled",
-		]
+		status: DF.Literal["", "Draft", "Return", "Credit Note Issued", "Consolidated", "Submitted", "Paid", "Unpaid", "Unpaid and Discounted", "Overdue and Discounted", "Overdue", "Cancelled"]
 		tax_category: DF.Link | None
 		tax_id: DF.Data | None
 		taxes: DF.Table[SalesTaxesandCharges]
@@ -682,6 +660,22 @@ class POSInvoice(SalesInvoice):
 
 				return pay_req
 
+			elif pay.type == "Bank" and self.is_sumup_payment(pay):
+				if pay.amount <= 0:
+					frappe.throw(_("Payment amount cannot be less than or equal to 0"))
+
+
+				from payments.payment_gateways.doctype.sumup_settings.sumup_settings import get_sumup_app_link
+				return get_sumup_app_link(
+					total=pay.amount,
+					currency=self.currency,
+					title=self.title,
+					reference_name=self.reference_name,
+					reference_doctype=self.doctype,
+					mobile_no=self.phone_number,
+					email=self.email_to,
+				)
+
 	def get_new_payment_request(self, mop):
 		payment_gateway_account = frappe.db.get_value(
 			"Payment Gateway Account",
@@ -723,6 +717,13 @@ class POSInvoice(SalesInvoice):
 		if pr:
 			return frappe.get_doc("Payment Request", pr[0][0])
 
+	def is_sumup_payment(self, payment_row):
+		mop = frappe.get_cached_doc("Mode of Payment", payment_row.mode_of_payment)
+		company_row = mop.get("accounts", {"company": self.company}) or []
+		if company_row and company_row[0].get("payment_gateway"):
+			if frappe.db.get_value("Payment Gateway", company_row.get("payment_gateway"), "gateway_settings") == "Sumup Settings":
+				return True
+		return False
 
 @frappe.whitelist()
 def get_stock_availability(item_code, warehouse):

@@ -257,6 +257,7 @@ frappe.ui.form.on('POS Invoice', {
 
 	request_for_payment: function (frm) {
 		frm.dirty();
+		frappe.ui.form.dont_update_route_after_rename = true;
 		frm.save().then(() => {
 			frappe.dom.freeze(__('Waiting for payment...'));
 			frappe
@@ -269,6 +270,16 @@ frappe.ui.form.on('POS Invoice', {
 					frappe.msgprint(__('Payment request failed'));
 				})
 				.then(({ message }) => {
+					if (!message) { // @dokos
+						frappe.dom.unfreeze();
+						frappe.msgprint(__('Payment request creation failed'));
+						return;
+					}
+
+					if (message.payment_app_url) {
+						window.location = message.payment_app_url;
+					}
+
 					const payment_request_name = message.name;
 					setTimeout(() => {
 						frappe.db.get_value('Payment Request', payment_request_name, ['status', 'grand_total']).then(({ message }) => {
