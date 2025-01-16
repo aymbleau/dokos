@@ -285,7 +285,7 @@ class SalesInvoice(SellingController):
 		if not (self.is_pos or self.is_debit_note):
 			self.so_dn_required()
 
-		if cint(self.is_down_payment_invoice) and len([x.sales_order for x in self.get("items")]) > 1:
+		if cint(self.get("is_down_payment_invoice")) and len([x.sales_order for x in self.get("items")]) > 1:
 			frappe.throw(_("Down payment invoices can only be made against a single sales order."))
 
 		self.set_tax_withholding()
