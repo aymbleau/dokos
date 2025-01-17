@@ -193,7 +193,7 @@ class POSInvoice(SalesInvoice):
 			)
 
 		# run on validate method of selling controller
-		super().validate()
+		super(SalesInvoice, self).validate()
 		self.validate_auto_set_posting_time()
 		self.validate_mode_of_payment()
 		self.validate_uom_is_integer("stock_uom", "stock_qty")
@@ -262,7 +262,7 @@ class POSInvoice(SalesInvoice):
 	def on_cancel(self):
 		self.ignore_linked_doctypes = ["Payment Ledger Entry", "Serial and Batch Bundle"]
 		# run on cancel method of selling controller
-		super().on_cancel()
+		super(SalesInvoice, self).on_cancel()
 		if not self.is_return and self.loyalty_program:
 			self.delete_loyalty_point_entry()
 		elif self.is_return and self.return_against and self.loyalty_program:
@@ -645,7 +645,7 @@ class POSInvoice(SalesInvoice):
 		if not self.due_date and self.customer:
 			self.due_date = get_due_date(self.posting_date, "Customer", self.customer, self.company)
 
-		super().set_missing_values(for_validate)
+		super(SalesInvoice, self).set_missing_values(for_validate)
 
 		print_format = profile.get("print_format") if profile else None
 		if not print_format and not cint(frappe.db.get_value("Print Format", "POS Invoice", "disabled")):
