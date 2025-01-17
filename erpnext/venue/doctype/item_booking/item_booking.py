@@ -1028,7 +1028,13 @@ class ItemBookingAvailabilities:
 			slots.extend(self._get_all_slots(line, simultaneous_booking_allowed))
 
 		for slot in slots:
-			output.append(self.get_available_dict(slot))
+			out = self.get_available_dict(slot)
+			try:
+				count = get_booking_count(self.item, out.get("start"), out.get("end"))
+				out.remaining = count.get("remaining")
+			except Exception:
+				pass
+			output.append(out)
 
 		for scheduled_item in user_scheduled_items:
 			added = False
