@@ -275,7 +275,6 @@ erpnext.patches.dokos.v3_0.single_accounting_journal_for_bank_transactions
 execute:frappe.rename_doc("Report", "Fichier des Ecritures Comptables [FEC]", "Fichier des Ecritures Comptables", force=True)
 erpnext.patches.dokos.v4_0.remove_payment_gateway_custom_fields
 erpnext.patches.dokos.v4_0.migrate_integration_references_to_customer
-erpnext.patches.dokos.v4_0.check_subscription_invoices
 erpnext.patches.dokos.v4_0.reset_itemised_taxes_for_multi_vat
 erpnext.patches.dokos.v5_0.move_customer_supplier_to_party_in_pr
 erpnext.patches.dokos.v4_0.move_payment_gateway_to_mop_accounts
@@ -395,6 +394,7 @@ erpnext.patches.dokos.v4_0.add_customer_to_payment_request
 erpnext.accounts.doctype.mode_of_payment.patches.migrate_fees_and_cost_center_to_account_table
 execute:frappe.delete_doc_if_exists("DocType", "Integration References")
 execute:frappe.delete_doc_if_exists("DocType", "Social Media Post")
+erpnext.patches.dokos.v4_0.check_subscription_invoices
 erpnext.patches.dokos.v4_0.update_advance_for_down_payments #2024-05-207
 erpnext.patches.dokos.v4_0.check_enable_pappers
 erpnext.patches.dokos.v4_0.suspense_accounts_for_vat_on_payments
