@@ -2,6 +2,10 @@ import frappe
 
 
 def execute():
+	meta = frappe.get_meta("Mode of Payment")
+	if not meta.has_field("payment_gateway"):
+		return
+
 	mop_map = {
 		x.payment_gateway: x.name
 		for x in frappe.get_all("Mode of Payment", fields=["payment_gateway", "name"])
