@@ -94,6 +94,12 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "1",
+   "fieldname": "allow_prospect_creation",
+   "fieldtype": "Check",
+   "label": "Create a prospect when creating an opportunity from a lead"
+  },
+  {
    "default": "0",
    "description": "Update the modified timestamp on new communications received in Lead & Opportunity.",
    "fieldname": "update_timestamp_on_new_communication",
@@ -105,7 +111,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-01-16 16:12:14.889455",
+ "modified": "2025-01-20 15:12:14.889455",
  "modified_by": "Administrator",
  "module": "CRM",
  "name": "CRM Settings",
