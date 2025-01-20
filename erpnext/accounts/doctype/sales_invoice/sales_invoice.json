@@ -32,8 +32,6 @@
   "update_billed_amount_in_delivery_note",
   "is_debit_note",
   "amended_from",
-  "down_payment_section",
-  "down_payment_against",
   "accounting_dimensions_section",
   "cost_center",
   "dimension_col_break",
@@ -1628,7 +1626,9 @@
    "depends_on": "eval:!doc.is_return",
    "fieldname": "is_down_payment_invoice",
    "fieldtype": "Check",
-   "label": "Is Down Payment Invoice"
+   "label": "Is Down Payment Invoice",
+   "no_copy": 1,
+   "print_hide": 1
   },
   {
    "default": "0",
@@ -1636,19 +1636,6 @@
    "fieldname": "is_consolidated",
    "fieldtype": "Check",
    "label": "Is Consolidated",
-   "read_only": 1
-  },
-  {
-   "depends_on": "eval:doc.is_down_payment_invoice",
-   "fieldname": "down_payment_section",
-   "fieldtype": "Section Break",
-   "label": "Down Payment"
-  },
-  {
-   "fieldname": "down_payment_against",
-   "fieldtype": "Link",
-   "label": "Down Payment Against",
-   "options": "Sales Invoice",
    "read_only": 1
   },
   {
@@ -1974,7 +1961,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2025-01-14 11:38:30.446370",
+ "modified": "2025-01-20 11:38:30.446370",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
