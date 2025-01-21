@@ -1492,7 +1492,7 @@ class SalesInvoice(SellingController):
 						item=item,
 					)
 
-					if self.is_down_payment_invoice:
+					if self.is_down_payment_invoice or self.is_down_payment_return():
 						gl_dict.update({"party_type": "Customer", "party": self.customer})
 
 					gl_entries.append(gl_dict)
@@ -1500,6 +1500,13 @@ class SalesInvoice(SellingController):
 		# expense account gl entries
 		if cint(self.update_stock) and erpnext.is_perpetual_inventory_enabled(self.company):
 			gl_entries += super().get_gl_entries()
+
+	def is_down_payment_return(self):
+		return (
+			self.is_return
+			and self.return_against
+			and frappe.db.get_value("Sales Invoice", self.return_against, "is_down_payment_invoice")
+		)
 
 	def get_asset(self, item):
 		if item.get("asset"):
