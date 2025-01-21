@@ -26,5 +26,13 @@ def get_customer(user=None):
 	if not user:
 		user = frappe.session.user
 
+	try:
+		from webshop.webshop.shopping_cart.cart import get_party
+
+		if party := get_party(user=user):
+			return party.name
+	except ImportError:
+		pass
+
 	customers, dummy = get_linked_customers(user)
 	return customers[0] if customers else ""
