@@ -192,10 +192,7 @@ frappe.ui.form.on('Item Booking', {
 						frm.set_intro(message, color);
 					}
 				}
-				frm.set_intro();
-				frm.set_intro(message, color);
-			}
-		});
+			});
 	},
 	starts_on: function(frm) {
 		frm.trigger('get_booking_count')
