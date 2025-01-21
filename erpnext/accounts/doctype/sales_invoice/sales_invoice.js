@@ -227,6 +227,7 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 							"To reconcile this credit note with sales invoice {0}, use the {1} dashboard",
 							[doc.return_against, pr_dashboard]
 						);
+						me.frm.dashboard.clear_headline();
 						me.frm.dashboard.set_headline(msg, "blue");
 					}
 				});
