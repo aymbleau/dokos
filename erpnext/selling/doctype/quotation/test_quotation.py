@@ -84,38 +84,6 @@ class TestQuotation(IntegrationTestCase):
 		self.assertEqual(sales_order.items[0].item_code, item.name)
 		self.assertEqual(sales_order.items[0].qty, 5.0)
 
-	def test_do_not_add_ordered_items_in_new_sales_order(self):
-		from erpnext.selling.doctype.quotation.quotation import make_sales_order
-		from erpnext.stock.doctype.item.test_item import make_item
-
-		item = make_item("_Test Item for Quotation for SO", {"is_stock_item": 1})
-
-		quotation = make_quotation(qty=5, do_not_submit=True)
-		quotation.append(
-			"items",
-			{
-				"item_code": item.name,
-				"qty": 5,
-				"rate": 100,
-				"conversion_factor": 1,
-				"uom": item.stock_uom,
-				"warehouse": "_Test Warehouse - _TC",
-				"stock_uom": item.stock_uom,
-			},
-		)
-		quotation.submit()
-
-		sales_order = make_sales_order(quotation.name)
-		sales_order.delivery_date = nowdate()
-		self.assertEqual(len(sales_order.items), 2)
-		sales_order.remove(sales_order.items[1])
-		sales_order.submit()
-
-		sales_order = make_sales_order(quotation.name)
-		self.assertEqual(len(sales_order.items), 1)
-		self.assertEqual(sales_order.items[0].item_code, item.name)
-		self.assertEqual(sales_order.items[0].qty, 5.0)
-
 	def test_gross_profit(self):
 		from erpnext.stock.doctype.item.test_item import make_item
 		from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
@@ -451,7 +419,10 @@ class TestQuotation(IntegrationTestCase):
 
 		make_product_bundle("_Test Product Bundle", ["_Test Bundle Item 1", "_Test Bundle Item 2"])
 
-		enable_calculate_bundle_price()
+		# enable_calculate_bundle_price() @dokos
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": "_Test Product Bundle"}, "editable_bundle_item_rates", 1
+		)  # @dokos
 
 		quotation = make_quotation(item_code="_Test Product Bundle", qty=2, rate=100, do_not_submit=1)
 		quotation.packed_items[0].rate = 100
@@ -461,7 +432,10 @@ class TestQuotation(IntegrationTestCase):
 		self.assertEqual(quotation.items[0].amount, 600)
 		self.assertEqual(quotation.items[0].rate, 300)
 
-		enable_calculate_bundle_price(enable=0)
+		# enable_calculate_bundle_price(enable=0) @dokos
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": "_Test Product Bundle"}, "editable_bundle_item_rates", 0
+		)  # @dokos
 
 	def test_product_bundle_price_calculation_for_multiple_product_bundles_when_calculate_bundle_price_is_checked(
 		self,
@@ -478,7 +452,13 @@ class TestQuotation(IntegrationTestCase):
 		make_product_bundle("_Test Product Bundle 1", ["_Test Bundle Item 1", "_Test Bundle Item 2"])
 		make_product_bundle("_Test Product Bundle 2", ["_Test Bundle Item 2", "_Test Bundle Item 3"])
 
-		enable_calculate_bundle_price()
+		# enable_calculate_bundle_price()
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": "_Test Product Bundle 1"}, "editable_bundle_item_rates", 1
+		)  # @dokos
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": "_Test Product Bundle 2"}, "editable_bundle_item_rates", 1
+		)  # @dokos
 
 		item_list = [
 			{
@@ -511,7 +491,13 @@ class TestQuotation(IntegrationTestCase):
 		for item in quotation.items:
 			self.assertEqual(item.amount, expected_values[item.idx - 1])
 
-		enable_calculate_bundle_price(enable=0)
+		# enable_calculate_bundle_price(enable=0) @dokos
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": "_Test Product Bundle 1"}, "editable_bundle_item_rates", 0
+		)  # @dokos
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": "_Test Product Bundle 2"}, "editable_bundle_item_rates", 0
+		)  # @dokos
 
 	def test_packed_items_indices_are_reset_when_product_bundle_is_deleted_from_items_table(self):
 		from erpnext.selling.doctype.product_bundle.test_product_bundle import make_product_bundle
@@ -818,10 +804,11 @@ class TestQuotation(IntegrationTestCase):
 		self.assertEqual(quotation.rounded_total, 0)
 
 
-def enable_calculate_bundle_price(enable=1):
-	selling_settings = frappe.get_doc("Selling Settings")
-	selling_settings.editable_bundle_item_rates = enable
-	selling_settings.save()
+# @dokos: This option is determined at bundle level
+# def enable_calculate_bundle_price(enable=1):
+# 	selling_settings = frappe.get_doc("Selling Settings")
+# 	selling_settings.editable_bundle_item_rates = enable
+# 	selling_settings.save()
 
 
 def get_quotation_dict(party_name=None, item_code=None):

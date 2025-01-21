@@ -172,8 +172,10 @@
   },
   {
    "default": "0",
+   "description": "In Dokos, this option is determined at the bundle level",
    "fieldname": "editable_bundle_item_rates",
    "fieldtype": "Check",
+   "hidden": 1,
    "label": "Calculate Product Bundle Price based on Child Items' Rates"
   },
   {
@@ -250,7 +252,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-12-06 11:41:54.722337",
+ "modified": "2025-01-21 11:58:36.375345",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Selling Settings",
