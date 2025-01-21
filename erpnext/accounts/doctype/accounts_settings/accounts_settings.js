@@ -4,5 +4,18 @@
 frappe.ui.form.on('Accounts Settings', {
 	refresh: function(frm) {
 
-	}
+		let msg = __("Enabling this will change the way how cancelled transactions are handled.");
+		msg += " ";
+		msg += __("Please enable only if the understand the effects of enabling this.");
+		msg += "<br>";
+		msg += __("Do you still want to enable immutable ledger?");
+
+		frappe.confirm(
+			msg,
+			() => {},
+			() => {
+				frm.set_value("enable_immutable_ledger", 0);
+			}
+		);
+	},
 });
