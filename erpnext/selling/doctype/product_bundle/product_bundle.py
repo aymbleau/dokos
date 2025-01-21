@@ -94,7 +94,9 @@ def get_new_item_code(doctype, txt, searchfield, start, page_len, filters):
 	)
 
 	if searchfield:
-		query = query.where(Criterion.any([item[fieldname].like(f"%{txt}%") for fieldname in searchfield]))
+		query = query.where(
+			Criterion.any([item[fieldname.strip()].like(f"%{txt}%") for fieldname in searchfield])
+		)
 
 	if product_bundles:
 		query = query.where(item.name.notin(product_bundles))
