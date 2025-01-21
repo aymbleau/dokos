@@ -12,6 +12,9 @@ from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankRe
 from erpnext.accounts.page.bank_reconciliation.gocardless_reconciliation import (
 	reconcile_gocardless_payouts,
 )
+from erpnext.accounts.page.bank_reconciliation.stancer_reconciliation import (
+	reconcile_stancer_payouts,
+)
 from erpnext.accounts.page.bank_reconciliation.stripe_reconciliation import (
 	reconcile_stripe_payouts,
 )
@@ -39,6 +42,7 @@ def _reconcile_transactions(bank_transactions):
 
 	reconcile_stripe_payouts(bank_transactions)
 	reconcile_gocardless_payouts(bank_transactions)
+	reconcile_stancer_payouts(bank_transactions)
 
 
 class AutoBankReconciliation:
