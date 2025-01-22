@@ -1008,62 +1008,6 @@ def make_payment_order(source_name, target_doc=None):
 
 	return doclist
 
-
-def validate_payment(doc, method=None):
-	if doc.reference_doctype != "Payment Request" or (
-		frappe.db.get_value(doc.reference_doctype, doc.reference_docname, "status") != "Paid"
-	):
-		return
-
-	frappe.throw(
-		_("The Payment Request {0} is already paid, cannot process payment twice").format(
-			doc.reference_docname
-		)
-	)
-
-
-@frappe.whitelist()
-def get_open_payment_requests_query(doctype, txt, searchfield, start, page_len, filters):
-	# permission checks in `get_list()`
-	filters = frappe._dict(filters)
-
-	if not filters.reference_doctype or not filters.reference_name:
-		return []
-
-	if txt:
-		filters.name = ["like", f"%{txt}%"]
-
-	open_payment_requests = frappe.get_list(
-		"Payment Request",
-		filters=filters,
-		fields=["name", "grand_total", "outstanding_amount"],
-		order_by="transaction_date ASC,creation ASC",
-	)
-
-	return [
-		(
-			pr.name,
-			_("<strong>Grand Total:</strong> {0}").format(pr.grand_total),
-			_("<strong>Outstanding Amount:</strong> {0}").format(pr.outstanding_amount),
-		)
-		for pr in open_payment_requests
-	]
-
-
-def get_irequests_of_payment_request(doc: str | None = None) -> list:
-	res = []
-	if doc:
-		res = frappe.db.get_all(
-			"Integration Request",
-			{
-				"reference_doctype": "Payment Request",
-				"reference_docname": doc,
-				"status": "Queued",
-			},
-		)
-	return res
-
-
 def get_mode_of_payment_for_company(company, payment_gateway):
 	mode_of_payment = frappe.qb.DocType("Mode of Payment")
 	mode_of_payment_account = frappe.qb.DocType("Mode of Payment Account")
