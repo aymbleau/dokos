@@ -3,6 +3,7 @@ from collections import defaultdict
 import frappe
 from frappe import _
 
+from erpnext.accounts.doctype.payment_request.payment_request import get_mode_of_payment_for_company
 from erpnext.setup.setup_wizard.operations.install_fixtures import create_recurrence_periods
 
 
@@ -15,7 +16,6 @@ def execute():
 	frappe.reload_doc("selling", "doctype", "Recurrence Period")
 
 	for dt in ["Subscription Template", "Subscription"]:
-
 		fields = [
 			"billing_interval",
 			"billing_interval_count",
@@ -134,9 +134,7 @@ def fix_new_orders_status():
 
 		if si := frappe.db.get_value(
 			"Sales Invoice",
-			dict(
-				subscription=doc.name, from_date=doc.current_invoice_start, to_date=doc.current_invoice_end
-			),
+			dict(subscription=doc.name, from_date=doc.current_invoice_start, to_date=doc.current_invoice_end),
 		):
 			doc.set_state("sales_invoice", si)
 
@@ -150,10 +148,10 @@ def fix_new_orders_status():
 		if prs := frappe.get_all(
 			"Payment Request",
 			filters=dict(subscription=doc.name, status="Paid"),
-			fields=["name", "payment_gateway"],
+			fields=["name", "payment_gateway", "company"],
 			order_by="transaction_date DESC",
 		):
-			if mop := frappe.db.get_value("Mode of Payment", dict(payment_gateway=prs[0].payment_gateway)):
+			if mop := get_mode_of_payment_for_company(prs[0].company, prs[0].payment_gateway):
 				doc.payment_gateway = mop
 				doc.db_set("payment_gateway", mop)
 
