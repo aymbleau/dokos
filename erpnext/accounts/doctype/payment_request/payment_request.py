@@ -365,9 +365,7 @@ class PaymentRequest(Document):
 					{"payment_gateway": self.payment_gateway, "customer_id": customer_id},
 				)
 			if not customer.mode_of_payment:
-				customer.mode_of_payment = frappe.get_cached_value(
-					"Mode of Payment", dict(payment_gateway=self.payment_gateway, enabled=True)
-				)
+				customer.mode_of_payment = get_mode_of_payment_for_company(self.company, self.payment_gateway)
 			customer.flags.ignore_permissions = True
 			customer.save()
 
@@ -1009,3 +1007,26 @@ def make_payment_order(source_name, target_doc=None):
 	)
 
 	return doclist
+
+def get_mode_of_payment_for_company(company, payment_gateway):
+	mode_of_payment = frappe.qb.DocType("Mode of Payment")
+	mode_of_payment_account = frappe.qb.DocType("Mode of Payment Account")
+	payment_gateway_dt = frappe.qb.DocType("Payment Gateway")
+	query = (
+		frappe.qb.from_(mode_of_payment_account)
+		.left_join(mode_of_payment)
+		.on(mode_of_payment_account.parent == mode_of_payment.name)
+		.left_join(payment_gateway_dt)
+		.on(mode_of_payment_account.payment_gateway == payment_gateway_dt.name)
+		.select(mode_of_payment.name)
+		.where(
+			mode_of_payment.enabled
+			& (mode_of_payment_account.company == company)
+			& (mode_of_payment_account.payment_gateway == payment_gateway)
+			& (payment_gateway_dt.disabled == 0)
+		)
+	)
+
+	mode_of_payments = query.run(as_dict=True, pluck=True)
+
+	return mode_of_payments[0] if mode_of_payments else None
