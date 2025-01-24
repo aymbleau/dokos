@@ -1098,6 +1098,40 @@ frappe.ui.form.on("Sales Invoice", {
 			frm.set_df_property("return_against", "label", __("Adjustment Against"));
 		}
 	},
+
+	is_down_payment_invoice: function (frm) {
+		if (frm.doc.is_down_payment_invoice) {
+			const so = [
+				...new Set(
+					frm.doc.items.map((line) => {
+						return line.sales_order;
+					})
+				),
+			];
+			frm.set_value("items", []);
+			so.map((value) => {
+				const d = frm.add_child("items");
+				d.sales_order = value;
+			});
+			frm.refresh_field("items");
+
+			frappe.db
+				.get_list("Item", {
+					filters: { is_down_payment_item: 1 },
+					order_by: "down_payment_percentage DESC",
+				})
+				.then((r) => {
+					if (!r.exc && r.length) {
+						frappe.model.set_value(
+							frm.doc.items[0].doctype,
+							frm.doc.items[0].name,
+							"item_code",
+							r[0].name
+						);
+					}
+				});
+		}
+	},
 });
 
 frappe.ui.form.on("Sales Invoice Item", {
