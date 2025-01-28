@@ -868,6 +868,23 @@
    "fieldtype": "Column Break"
   },
   {
+   "fieldname": "taxes_tab",
+   "fieldtype": "Tab Break",
+   "label": "Taxes"
+  },
+  {
+   "fieldname": "section_break_wogu",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.country==\"France\"",
+   "documentation_url": "https://doc.dokos.io/dokos/parametrage/demarrage/taxes",
+   "fieldname": "suspense_accounts_settings",
+   "fieldtype": "Table",
+   "label": "Payment Suspense Accounts Settings",
+   "options": "Suspense VAT Accounts"
+  },
+  {
    "default": "Oldest Of Invoice Or Advance",
    "fieldname": "reconciliation_takes_effect_on",
    "fieldtype": "Select",
