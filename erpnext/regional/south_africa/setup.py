@@ -3,6 +3,7 @@
 
 
 import frappe
+from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.permissions import add_permission, update_permission_property
 
@@ -13,6 +14,9 @@ def setup(company=None, patch=True):
 
 
 def make_custom_fields(update=True):
+	# For translations
+	__ = _("Is Zero Rated")
+
 	is_zero_rated = dict(
 		fieldname="is_zero_rated",
 		label="Is Zero Rated",

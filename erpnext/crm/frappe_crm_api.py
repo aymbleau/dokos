@@ -7,6 +7,9 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 @frappe.whitelist()
 def create_custom_fields_for_frappe_crm():
+	# For translations
+	__ = _("Frappe CRM Deal")
+
 	frappe.only_for("System Manager")
 	custom_fields = {
 		"Quotation": [
