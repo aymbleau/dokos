@@ -15,6 +15,7 @@ from frappe.utils.nestedset import NestedSet, rebuild_tree
 
 import erpnext
 from erpnext.accounts.doctype.account.account import get_account_currency
+from erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts import get_charts_for_country
 from erpnext.setup.setup_wizard.operations.taxes_setup import setup_taxes_and_charges
 
 
@@ -35,6 +36,7 @@ class Company(NestedSet):
 		asset_received_but_not_billed: DF.Link | None
 		auto_err_frequency: DF.Literal["Daily", "Weekly", "Monthly"]
 		auto_exchange_rate_revaluation: DF.Check
+		book_advance_payments_in_separate_party_account: DF.Check
 		capital_work_in_progress_account: DF.Link | None
 		chart_of_accounts: DF.Literal[None]
 		company_description: DF.TextEditor | None
@@ -432,7 +434,8 @@ class Company(NestedSet):
 			self.existing_company = None
 			self.create_chart_of_accounts_based_on = "Standard Template"
 			if not self.chart_of_accounts:
-				self.chart_of_accounts = "Standard"
+				country_charts = get_charts_for_country(self.country, True)
+				self.chart_of_accounts = country_charts[0] if country_charts else "Standard"
 
 	def validate_perpetual_inventory(self):
 		if not self.get("__islocal"):
