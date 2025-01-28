@@ -6,7 +6,8 @@ import json
 import os
 
 import frappe
-from frappe.utils import cstr
+from frappe import _
+from frappe.utils import cstr, sbool
 from frappe.utils.nestedset import rebuild_tree
 from unidecode import unidecode
 
@@ -154,7 +155,9 @@ def get_chart(chart_template, existing_company=None):
 @frappe.whitelist()
 def get_charts_for_country(country, with_standard=False):
 	# For translations
-	# _("Standard") _("Standard with Numbers")
+	__ = _("Standard")
+	__ = _("Standard with Numbers")
+
 	charts = []
 
 	def _get_chart_name(content):
@@ -183,7 +186,7 @@ def get_charts_for_country(country, with_standard=False):
 						_get_chart_name(f.read())
 
 	# if more than one charts, returned then add the standard
-	if len(charts) != 1 or with_standard:
+	if not charts or sbool(with_standard):
 		charts += ["Standard", "Standard with Numbers"]
 
 	# @dokos: Move standard chart of accounts in first position
