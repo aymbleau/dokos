@@ -173,6 +173,10 @@ class VenueSettings(Document):
 def create_role_profile_fields():
 	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+	# For translations
+	__ = _("All users associated with this customer will be attributed this role profile")
+	__ = _("Role Profile")
+
 	custom_fields = {}
 	for dt, insert_after in {
 		"Customer": "customer_primary_contact",
