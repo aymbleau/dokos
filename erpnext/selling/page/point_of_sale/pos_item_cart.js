@@ -965,17 +965,19 @@ erpnext.PointOfSale.ItemCart = class {
 					.find(".customer-desc")
 					.html(`${__("Last transacted")} ${__(elapsed_time)}`);
 
-			res.forEach(invoice => {
-				const posting_datetime = moment(invoice.posting_date+" "+invoice.posting_time).format("Do MMMM, h:mma");
-				let indicator_color = {
-					'Paid': 'green',
-					'Draft': 'red',
-					'Return': 'gray',
-					'Consolidated': 'blue'
-				};
+				res.forEach((invoice) => {
+					const posting_datetime = frappe.datetime.str_to_user(
+						invoice.posting_date + " " + invoice.posting_time
+					);
+					let indicator_color = {
+						Paid: "green",
+						Draft: "red",
+						Return: "gray",
+						Consolidated: "blue",
+					};
 
-				transaction_container.append(
-					`<div class="invoice-wrapper" data-invoice-name="${escape(invoice.name)}">
+					transaction_container.append(
+						`<div class="invoice-wrapper" data-invoice-name="${escape(invoice.name)}">
 						<div class="invoice-name-date">
 							<div class="invoice-name">${invoice.name}</div>
 							<div class="invoice-date">${posting_datetime}</div>
