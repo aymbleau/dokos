@@ -511,7 +511,7 @@
    "description": "If checked, the supplier invoice will be added as a reference in purchase invoice. If missing, the purchase invoice number will be used.",
    "fieldname": "use_supplier_invoice_number_in_fec",
    "fieldtype": "Check",
-   "label": "Create in Draft Status"
+   "label": "Use supplier invoice number in FEC"
   },
   {
    "fieldname": "column_break_yuug",
