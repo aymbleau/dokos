@@ -114,8 +114,7 @@ erpnext.PointOfSale.PastOrderList = class {
 					<div class="invoice-date">${posting_datetime}</div>
 				</div>
 			</div>
-			<div class="seperator"></div>`
-		);
+			<div class="seperator"></div>`;
 	}
 
 	toggle_component(show) {
