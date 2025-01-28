@@ -3,6 +3,7 @@
 
 
 import frappe
+from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
@@ -28,7 +29,6 @@ def create_stock_entry_types():
 		"Repack",
 		"Send to Subcontractor",
 	]:
-
 		ste_type = frappe.get_doc({"doctype": "Stock Entry Type", "name": purpose, "purpose": purpose})
 
 		try:
@@ -43,6 +43,9 @@ def create_stock_entry_types():
 
 
 def add_gst_hsn_code_field():
+	# For translations
+	__ = _("HSN/SAC")
+
 	custom_fields = {
 		"Stock Entry Detail": [
 			dict(

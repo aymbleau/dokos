@@ -2,6 +2,7 @@
 # License: GNU General Public License v3. See license.txt
 
 import frappe
+from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.utils import cint
 
@@ -19,6 +20,14 @@ def setup_company_independent_fixtures():
 
 
 def make_custom_fields(update=True):
+	# For translations
+	__ = _("Tax Rate")
+	__ = _("Tax Amount")
+	__ = _("Total Amount")
+	__ = _("SIREN Number")
+	__ = _("Negative in Balance Sheet")
+	__ = _("Balance Sheet Mirror Category")
+
 	invoice_item_fields = [
 		dict(
 			fieldname="tax_rate",

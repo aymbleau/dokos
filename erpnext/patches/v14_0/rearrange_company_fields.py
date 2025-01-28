@@ -1,7 +1,14 @@
+from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
 def execute():
+	# For translations
+	__ = _("HRA Settings")
+	__ = _("Basic Component")
+	__ = _("HRA Component")
+	__ = _("Arrear Component")
+
 	custom_fields = {
 		"Company": [
 			dict(

@@ -117,25 +117,30 @@ def setup_currency_exchange():
 
 
 def create_print_setting_custom_fields():
+	# For translations
+	__ = _("Compact Item Print")
+	__ = _("Print UOM after Quantity")
+	__ = _("Print taxes with zero amount")
+
 	create_custom_fields(
 		{
 			"Print Settings": [
 				{
-					"label": _("Compact Item Print"),
+					"label": "Compact Item Print",
 					"fieldname": "compact_item_print",
 					"fieldtype": "Check",
 					"default": "1",
 					"insert_after": "with_letterhead",
 				},
 				{
-					"label": _("Print UOM after Quantity"),
+					"label": "Print UOM after Quantity",
 					"fieldname": "print_uom_after_quantity",
 					"fieldtype": "Check",
 					"default": "1",
 					"insert_after": "compact_item_print",
 				},
 				{
-					"label": _("Print taxes with zero amount"),
+					"label": "Print taxes with zero amount",
 					"fieldname": "print_taxes_with_zero_amount",
 					"fieldtype": "Check",
 					"default": "0",
@@ -147,11 +152,14 @@ def create_print_setting_custom_fields():
 
 
 def create_marketgin_campagin_custom_fields():
+	# For translations
+	__ = _("Messaging CRM Campagin")
+
 	create_custom_fields(
 		{
 			"UTM Campaign": [
 				{
-					"label": _("Messaging CRM Campagin"),
+					"label": "Messaging CRM Campagin",
 					"fieldname": "crm_campaign",
 					"fieldtype": "Link",
 					"options": "Campaign",
