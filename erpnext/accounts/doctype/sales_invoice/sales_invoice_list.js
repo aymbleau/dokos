@@ -23,24 +23,29 @@ frappe.listview_settings['Sales Invoice'] = {
 		return [__(doc.status), status_colors[doc.status], "status,=,"+doc.status];
 	},
 	right_column: "grand_total",
-	onload: function(listview) {
+	onload: function (listview) {
 		frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
+			// @dokos
 			listview.page.add_actions_menu_item(
 				__("Accounting Journal Adjustment"),
 				() => {
 					const docnames = listview.get_checked_items(true);
-					new erpnext.journalAdjustment({doctype: listview.doctype, docnames: docnames})
+					new erpnext.journalAdjustment({ doctype: listview.doctype, docnames: docnames });
 				},
 				true
 			);
 		});
 
-		listview.page.add_action_item(__("Delivery Note"), ()=>{
-			erpnext.bulk_transaction_processing.create(listview, "Sales Invoice", "Delivery Note");
-		});
+		if (frappe.model.can_create("Delivery Note")) {
+			listview.page.add_action_item(__("Delivery Note"), () => {
+				erpnext.bulk_transaction_processing.create(listview, "Sales Invoice", "Delivery Note");
+			});
+		}
 
-		listview.page.add_action_item(__("Payment"), ()=>{
-			erpnext.bulk_transaction_processing.create(listview, "Sales Invoice", "Payment Entry");
-		});
-	}
+		if (frappe.model.can_create("Payment Entry")) {
+			listview.page.add_action_item(__("Payment"), () => {
+				erpnext.bulk_transaction_processing.create(listview, "Sales Invoice", "Payment Entry");
+			});
+		}
+	},
 };

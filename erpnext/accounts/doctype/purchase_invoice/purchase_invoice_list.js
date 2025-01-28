@@ -46,22 +46,27 @@ frappe.listview_settings['Purchase Invoice'] = {
 	},
 	onload: function (listview) {
 		frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
+			// @dokos
 			listview.page.add_actions_menu_item(
 				__("Accounting Journal Adjustment"),
 				() => {
 					const docnames = listview.get_checked_items(true);
-					new erpnext.journalAdjustment({ doctype: listview.doctype, docnames: docnames })
+					new erpnext.journalAdjustment({ doctype: listview.doctype, docnames: docnames });
 				},
 				true
 			);
 		});
 
-		listview.page.add_action_item(__("Purchase Receipt"), ()=>{
-			erpnext.bulk_transaction_processing.create(listview, "Purchase Invoice", "Purchase Receipt");
-		});
+		if (frappe.model.can_create("Purchase Receipt")) {
+			listview.page.add_action_item(__("Purchase Receipt"), () => {
+				erpnext.bulk_transaction_processing.create(listview, "Purchase Invoice", "Purchase Receipt");
+			});
+		}
 
-		listview.page.add_action_item(__("Payment"), ()=>{
-			erpnext.bulk_transaction_processing.create(listview, "Purchase Invoice", "Payment Entry");
-		});
-	}
+		if (frappe.model.can_create("Payment Entry")) {
+			listview.page.add_action_item(__("Payment"), () => {
+				erpnext.bulk_transaction_processing.create(listview, "Purchase Invoice", "Payment Entry");
+			});
+		}
+	},
 };
