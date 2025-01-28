@@ -69,5 +69,17 @@ frappe.listview_settings['Delivery Note'] = {
 				erpnext.bulk_transaction_processing.create(doclist, "Delivery Note", "Packing Slip");
 			});
 		}
+
+		frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
+			// @dokos
+			doclist.page.add_actions_menu_item(
+				__("Accounting Journal Adjustment"),
+				() => {
+					const docnames = doclist.get_checked_items(true);
+					new erpnext.journalAdjustment({ doctype: doclist.doctype, docnames: docnames });
+				},
+				true
+			);
+		});
 	},
 };
