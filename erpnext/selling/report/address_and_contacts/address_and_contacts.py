@@ -28,23 +28,21 @@ def get_columns(filters):
 	party_type_value = get_party_group(party_type)
 	# @dokos
 	columns = [
-		"{party_type_label}:Link/{party_type}".format(
-			party_type_label=_(party_type), party_type=party_type
-		),
-		"{party_value_type}::150".format(party_value_type=_(frappe.unscrub(str(party_type_value)))),
+		f"{_(party_type)}:Link/{party_type}",
+		f"{_(frappe.unscrub(str(party_type_value)))}::150",
 		_("Address Line 1"),
 		_("Address Line 2"),
+		_("Postal Code"),
 		_("City"),
 		_("State"),
-		_("Postal Code"),
 		_("Country"),
-		"{0}:Check".format(_("Is Primary Address")),
+		"{}:Check".format(_("Is Primary Address")),
 		_("First Name"),
 		_("Last Name"),
 		_("Phone"),
 		_("Mobile No"),
 		_("Email Id"),
-		_("{0}:Check").format(_("Is Primary Contact")),
+		_("{}:Check").format(_("Is Primary Contact")),
 	]
 	# @dokos
 	if filters.get("party_type") == "Supplier" and frappe.db.get_single_value(
