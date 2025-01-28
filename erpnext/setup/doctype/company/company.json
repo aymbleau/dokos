@@ -787,15 +787,6 @@
    "show_dashboard": 1
   },
   {
-   "default": "0",
-   "depends_on": "eval: doc.book_advance_payments_in_separate_party_account",
-   "description": "If <b>Enabled</b> - Reconciliation happens on the <b>Advance Payment posting date</b><br>\nIf <b>Disabled</b> - Reconciliation happens on oldest of 2 Dates: <b>Invoice Date</b> or the <b>Advance Payment posting date</b><br>\n",
-   "fieldname": "reconcile_on_advance_payment_date",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Reconcile on Advance Payment Date"
-  },
-  {
    "fieldname": "manufacturing_section",
    "fieldtype": "Section Break",
    "label": "Manufacturing"
