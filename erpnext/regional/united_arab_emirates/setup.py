@@ -3,6 +3,7 @@
 
 
 import frappe
+from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.permissions import add_permission, update_permission_property
 
@@ -15,6 +16,27 @@ def setup(company=None, patch=True):
 
 
 def make_custom_fields():
+	# For translations
+	__ = _("Is Zero Rated")
+	__ = _("Is Exempt")
+	__ = _("VAT Details")
+	__ = _("Permit Number")
+	__ = _("Company TRN")
+	__ = _("Supplier Name in Arabic")
+	__ = _("Recoverable Standard Rated Expenses (AED)")
+	__ = _("Reverse Charge Applicable")
+	__ = _("Recoverable Reverse Charge (Percentage)")
+	__ = _("Customer Name in Arabic")
+	__ = _("VAT Emirate")
+	__ = _("Tax Refund provided to Tourists (AED)")
+	__ = _("Tax Code")
+	__ = _("Tax Rate")
+	__ = _("Tax Amount")
+	__ = _("Total Amount")
+	__ = _("Delivery Date")
+	__ = _("Supplier Name in Arabic")
+	__ = _("Emirate")
+
 	is_zero_rated = dict(
 		fieldname="is_zero_rated",
 		label="Is Zero Rated",
