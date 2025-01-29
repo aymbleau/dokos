@@ -1,8 +1,12 @@
 import frappe
+from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
 def execute():
+	# For translations
+	__ = _("Type of Document")
+
 	company = frappe.get_all("Company", filters={"country": "Italy"})
 	if not company:
 		return

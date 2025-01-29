@@ -1,5 +1,6 @@
 import frappe
 import requests
+from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
@@ -27,7 +28,8 @@ def setup_pappers(doc, method):
 
 
 def setup_custom_fields():
-	# _("The search tool uses Pappers API")
+	# For translations
+	__ = _("The search tool uses Pappers API")
 
 	pappers_fields = [
 		dict(
