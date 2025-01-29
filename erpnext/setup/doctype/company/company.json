@@ -76,6 +76,7 @@
   "column_break_fwcf",
   "book_advance_payments_in_separate_party_account",
   "reconcile_on_advance_payment_date",
+  "reconciliation_takes_effect_on",
   "column_break_purq",
   "default_advance_received_account",
   "default_advance_paid_account",
@@ -873,6 +874,13 @@
    "fieldtype": "Table",
    "label": "Payment Suspense Accounts Settings",
    "options": "Suspense VAT Accounts"
+  },
+  {
+   "default": "Oldest Of Invoice Or Advance",
+   "fieldname": "reconciliation_takes_effect_on",
+   "fieldtype": "Select",
+   "label": "Reconciliation Takes Effect On",
+   "options": "Advance Payment Date\nOldest Of Invoice Or Advance\nReconciliation Date"
   }
  ],
  "icon": "fa fa-building",
@@ -880,7 +888,7 @@
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2024-12-26 08:34:43.935712",
+ "modified": "2025-01-09 20:12:25.471544",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",
