@@ -395,8 +395,9 @@ class PaymentRequest(Document):
 		if self.payment_url:
 			return
 
-		if self.payment_gateway and self.payment_gateway_validation():
-			self.payment_url = self.get_payment_request_base_url()
+		self.payment_gateway and self.payment_gateway_validation()  # @dokos
+
+		self.payment_url = self.get_payment_request_base_url()  # @dokos
 
 		if self.payment_url:
 			self.db_set("payment_url", self.payment_url)

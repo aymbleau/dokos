@@ -398,6 +398,7 @@ erpnext.patches.dokos.v4_0.check_subscription_invoices
 erpnext.patches.dokos.v4_0.update_advance_for_down_payments #2024-05-207
 erpnext.patches.dokos.v4_0.check_enable_pappers
 erpnext.patches.dokos.v4_0.suspense_accounts_for_vat_on_payments
+erpnext.patches.dokos.v4_0.move_bundle_price_determination_to_bundle
 # @dokos
 
 
@@ -435,3 +436,5 @@ erpnext.patches.v15_0.refactor_closing_stock_balance #5
 erpnext.patches.v15_0.set_is_exchange_gain_loss_in_payment_entry_deductions
 erpnext.patches.v15_0.update_asset_status_to_work_in_progress
 erpnext.patches.v15_0.rename_manufacturing_settings_field
+erpnext.patches.v15_0.migrate_checkbox_to_select_for_reconciliation_effect
+erpnext.patches.v15_0.sync_auto_reconcile_config

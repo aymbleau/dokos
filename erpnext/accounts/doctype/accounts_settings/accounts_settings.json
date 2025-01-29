@@ -43,9 +43,13 @@
   "show_payment_schedule_in_print",
   "currency_exchange_section",
   "allow_stale",
+  "column_break_yuug",
+  "stale_days",
   "section_break_jpd0",
   "auto_reconcile_payments",
-  "stale_days",
+  "auto_reconciliation_job_trigger",
+  "reconciliation_queue_size",
+  "column_break_resa",
   "invoicing_settings_tab",
   "accounts_transactions_settings_section",
   "over_billing_allowance",
@@ -508,7 +512,7 @@
    "description": "If checked, the supplier invoice will be added as a reference in purchase invoice. If missing, the purchase invoice number will be used.",
    "fieldname": "use_supplier_invoice_number_in_fec",
    "fieldtype": "Check",
-   "label": "Create in Draft Status"
+   "label": "Use supplier invoice number in FEC"
   },
   {
    "fieldname": "column_break_yuug",

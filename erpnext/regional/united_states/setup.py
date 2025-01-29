@@ -3,6 +3,7 @@
 
 
 import frappe
+from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 
@@ -18,6 +19,10 @@ def setup_company_independent_fixtures(company=None, patch=True):
 
 
 def make_custom_fields(update=True):
+	# For translations
+	__ = _("Is IRS 1099 reporting required for supplier?")
+	__ = _("Is customer exempted from sales tax?")
+
 	custom_fields = {
 		"Supplier": [
 			dict(

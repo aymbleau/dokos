@@ -90,6 +90,9 @@ class Company(NestedSet):
 		payment_terms: DF.Link | None
 		phone_no: DF.Data | None
 		reconcile_on_advance_payment_date: DF.Check
+		reconciliation_takes_effect_on: DF.Literal[
+			"Advance Payment Date", "Oldest Of Invoice Or Advance", "Reconciliation Date"
+		]
 		registration_details: DF.Code | None
 		rgt: DF.Int
 		round_off_account: DF.Link | None
@@ -912,10 +915,10 @@ def get_default_company_address(name, sort_key="is_primary_address", existing_ad
 		return None
 
 
-
 @erpnext.allow_regional
 def regional_validation(doc):
 	return
+
 
 @frappe.whitelist()
 def get_billing_shipping_address(name, billing_address=None, shipping_address=None):

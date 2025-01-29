@@ -214,7 +214,6 @@ class SalesInvoice(SellingController):
 		terms: DF.TextEditor | None
 		territory: DF.Link | None
 		timesheets: DF.Table[SalesInvoiceTimesheet]
-		title: DF.Data | None
 		to_date: DF.Date | None
 		total: DF.Currency
 		total_advance: DF.Currency
@@ -1119,13 +1118,16 @@ class SalesInvoice(SellingController):
 					timesheet.billing_amount = ts_doc.total_billable_amount
 
 	def update_timesheet_billing_for_project(self):
-		if not self.timesheets and self.project:
-			self.add_timesheet_data()
-		else:
+		if self.timesheets:
 			self.calculate_billing_amount_for_timesheet()
 
-	@frappe.whitelist()
+	@frappe.whitelist(methods=["PUT"])
 	def add_timesheet_data(self):
+		if not self.timesheets and self.project:
+			self._add_timesheet_data()
+			self.save()
+
+	def _add_timesheet_data(self):
 		self.set("timesheets", [])
 		if self.project:
 			for data in get_projectwise_timesheet_data(self.project):
@@ -1469,7 +1471,7 @@ class SalesInvoice(SellingController):
 						item=item,
 					)
 
-					if self.is_down_payment_invoice:
+					if self.is_down_payment_invoice or self.is_down_payment_return():
 						gl_dict.update({"party_type": "Customer", "party": self.customer})
 
 					gl_entries.append(gl_dict)
@@ -1477,6 +1479,13 @@ class SalesInvoice(SellingController):
 		# expense account gl entries
 		if cint(self.update_stock) and erpnext.is_perpetual_inventory_enabled(self.company):
 			gl_entries += super().get_gl_entries()
+
+	def is_down_payment_return(self):
+		return (
+			self.is_return
+			and self.return_against
+			and frappe.db.get_value("Sales Invoice", self.return_against, "is_down_payment_invoice")
+		)
 
 	def get_asset(self, item):
 		if item.get("asset"):
