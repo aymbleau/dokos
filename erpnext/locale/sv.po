@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: info@erpnext.com\n"
 "POT-Creation-Date: 2025-01-26 09:35+0000\n"
-"PO-Revision-Date: 2025-01-28 21:44\n"
+"PO-Revision-Date: 2025-01-30 21:41\n"
 "Last-Translator: info@erpnext.com\n"
 "Language-Team: Swedish\n"
 "MIME-Version: 1.0\n"
@@ -15395,7 +15395,7 @@ msgstr "Standard Försäljning Enhet"
 #. Settings'
 #: erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 msgid "Default Scrap Warehouse"
-msgstr "Standard Rest Lager"
+msgstr "Standard Skrot Lager"
 
 #. Label of the selling_cost_center (Link) field in DocType 'Item Default'
 #: erpnext/stock/doctype/item_default/item_default.json
@@ -25543,7 +25543,7 @@ msgstr "Erfordras Försäljning Order att skapa Försäljning Faktura och Förs�
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Is Scrap Item"
-msgstr "Är Rest Artikel"
+msgstr "Är Skrot Artikel"
 
 #. Label of the is_short_year (Check) field in DocType 'Fiscal Year'
 #: erpnext/accounts/doctype/fiscal_year/fiscal_year.json
