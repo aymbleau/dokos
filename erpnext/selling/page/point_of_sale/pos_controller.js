@@ -461,9 +461,10 @@ erpnext.PointOfSale.Controller = class {
 						() => this.item_selector.toggle_component(true),
 						() => frappe.dom.unfreeze(),
 					]);
-				}
-			}
-		})
+				},
+			},
+			pos_profile: this.pos_profile,
+		});
 	}
 
 	toggle_recent_order_list(show) {
