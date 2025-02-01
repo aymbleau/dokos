@@ -5,6 +5,7 @@
 import frappe
 from frappe import _
 from frappe.utils import add_to_date, cint, flt, get_date_str, get_datetime, get_table_name, getdate
+from frappe.utils.deprecations import deprecated
 from pypika import functions as fn
 
 from erpnext.stock.doctype.warehouse.warehouse import apply_warehouse_filter
