@@ -439,10 +439,12 @@ erpnext.PointOfSale.Payment = class {
 
 		const shortcuts = this.get_cash_shortcuts(flt(grand_total));
 
-		this.$payment_modes.find('.cash-shortcuts').remove();
-		let shortcuts_html = shortcuts.map(s => {
-			return `<div class="shortcut" data-value="${s}">${format_currency(s, currency, 0)}</div>`;
-		}).join('');
+		this.$payment_modes.find(".cash-shortcuts").remove();
+		let shortcuts_html = shortcuts
+			.map((s) => {
+				return `<div class="shortcut" data-value="${s}">${format_currency(s, currency)}</div>`;
+			})
+			.join("");
 
 		this.$payment_modes.find('[data-payment-type="Cash"]').find('.mode-of-payment-control')
 			.after(`<div class="cash-shortcuts">${shortcuts_html}</div>`);
