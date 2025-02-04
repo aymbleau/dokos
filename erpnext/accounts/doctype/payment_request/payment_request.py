@@ -331,22 +331,25 @@ class PaymentRequest(Document):
 
 	@frappe.whitelist()
 	def set_as_paid(self, reference_no=None):
+		payment_entry = None
 		if reference_no and (
 			existing_pe := frappe.db.get_value(
 				"Payment Entry", filters={"docstatus": 1, "reference_no": reference_no}
 			)
 		):
-			return frappe.get_doc("Payment Entry", existing_pe)
+			payment_entry = frappe.get_doc("Payment Entry", existing_pe)
 
-		frappe.flags.mute_messages = True
-		if reference_no:
-			self.register_customer(reference_no)
+		if not payment_entry:
+			frappe.flags.mute_messages = True
+			if reference_no:
+				self.register_customer(reference_no)
 
-		payment_entry = self.create_payment_entry(reference_no=reference_no)
-		self.make_invoice()
-		frappe.flags.mute_messages = False
+			payment_entry = self.create_payment_entry(reference_no=reference_no)
+			self.make_invoice()
+			frappe.flags.mute_messages = False
 
-		self.db_set("status", "Paid", commit=True)
+		if self.status != "Paid":
+			self.db_set("status", "Paid", commit=True)
 
 		return payment_entry
 
@@ -578,7 +581,6 @@ class PaymentRequest(Document):
 		PAID_STATUSES = ("Authorized", "Completed", "Paid")
 		curr_status, next_status = self.status, status
 		is_not_draft = not self.docstatus.is_draft()
-
 		if next_status in PAID_STATUSES:
 			self.run_method("set_as_paid", reference_no)
 		elif (curr_status == "Requested") and (next_status == "Pending") and is_not_draft:
