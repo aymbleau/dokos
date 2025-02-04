@@ -345,8 +345,7 @@ class PaymentRequest(Document):
 				self.register_customer(reference_no)
 
 			payment_entry = self.create_payment_entry(reference_no=reference_no)
-			if self.make_sales_invoice:
-				self.make_invoice()
+			self.make_invoice()
 			frappe.flags.mute_messages = False
 
 		if self.status != "Paid":
