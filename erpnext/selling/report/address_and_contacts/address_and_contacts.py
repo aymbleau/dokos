@@ -42,7 +42,7 @@ def get_columns(filters):
 		_("Phone"),
 		_("Mobile No"),
 		_("Email Id"),
-		_("{}:Check").format(_("Is Primary Contact")),
+		"{}:Check".format(_("Is Primary Contact")),
 	]
 	# @dokos
 	if filters.get("party_type") == "Supplier" and frappe.db.get_single_value(
