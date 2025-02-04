@@ -663,7 +663,9 @@ class PaymentRequest(Document):
 @frappe.whitelist(allow_guest=True)
 def make_payment_request(*args, **kwargs):
 	"""Make payment request"""
+
 	args = frappe._dict(kwargs)
+
 	ref_doc = args.ref_doc or frappe.get_doc(args.dt, args.dn)
 
 	if ref_doc.doctype not in ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST:

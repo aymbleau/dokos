@@ -919,19 +919,20 @@ def get_billing_shipping_address(name, billing_address=None, shipping_address=No
 
 @frappe.whitelist()
 def create_transaction_deletion_request(company):
-	from erpnext.setup.doctype.transaction_deletion_record.transaction_deletion_record import (
-		is_deletion_doc_running,
-	)
+	return
+	# from erpnext.setup.doctype.transaction_deletion_record.transaction_deletion_record import (
+	# 	is_deletion_doc_running,
+	# )
 
-	is_deletion_doc_running(company)
+	# is_deletion_doc_running(company)
 
-	tdr = frappe.get_doc({"doctype": "Transaction Deletion Record", "company": company})
-	tdr.submit()
-	tdr.start_deletion_tasks()
+	# tdr = frappe.get_doc({"doctype": "Transaction Deletion Record", "company": company})
+	# tdr.submit()
+	# tdr.start_deletion_tasks()
 
-	frappe.msgprint(
-		_("A Transaction Deletion Document: {0} is triggered for {0}").format(
-			get_link_to_form("Transaction Deletion Record", tdr.name)
-		),
-		frappe.bold(company),
-	)
+	# frappe.msgprint(
+	# 	_("A Transaction Deletion Document: {0} is triggered for {0}").format(
+	# 		get_link_to_form("Transaction Deletion Record", tdr.name)
+	# 	),
+	# 	frappe.bold(company),
+	# )
