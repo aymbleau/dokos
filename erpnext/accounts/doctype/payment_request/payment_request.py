@@ -664,9 +664,7 @@ class PaymentRequest(Document):
 def make_payment_request(*args, **kwargs):
 	"""Make payment request"""
 
-	args = frappe._dict(args)
-	if args.dt not in ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST:
-		frappe.throw(_("Payment Requests cannot be created against: {0}").format(frappe.bold(_(args.dt))))
+	args = frappe._dict(kwargs)
 
 	ref_doc = args.ref_doc or frappe.get_doc(args.dt, args.dn)
 
