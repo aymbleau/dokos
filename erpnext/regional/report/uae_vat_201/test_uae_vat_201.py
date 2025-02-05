@@ -76,6 +76,7 @@ def make_company(company_name, abbr):
 				"default_currency": "AED",
 				"country": "United Arab Emirates",
 				"create_chart_of_accounts_based_on": "Standard Template",
+				"chart_of_accounts": "Standard",  # @dokos
 			}
 		)
 		company.insert()

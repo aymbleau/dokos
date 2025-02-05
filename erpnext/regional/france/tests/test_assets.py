@@ -90,9 +90,9 @@ def create_company(**args):
 
 def set_depreciation_settings_in_company(company):
 	company = frappe.get_doc("Company", company)
-	company.accumulated_depreciation_account = "Accumulated Depreciation - " + company.abbr
-	company.depreciation_expense_account = "Depreciation - " + company.abbr
-	company.disposal_account = "Gain/Loss on Asset Disposal - " + company.abbr
+	company.accumulated_depreciation_account = "281 - Amortissements des immobilisations corporelles - " + company.abbr
+	company.depreciation_expense_account = "686 - Dotations aux amortissements, dépréciations et provisions - " + company.abbr
+	company.disposal_account = "675 - Valeurs comptables des éléments d'actif cédés - " + company.abbr
 	company.depreciation_cost_center = "Main - " + company.abbr
 	company.save()
 

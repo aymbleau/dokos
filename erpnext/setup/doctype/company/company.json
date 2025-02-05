@@ -264,6 +264,7 @@
    "fieldname": "chart_of_accounts",
    "fieldtype": "Select",
    "label": "Chart of Accounts Template",
+   "mandatory_depends_on": "eval:doc.create_chart_of_accounts_based_on===\"Standard Template\"",
    "no_copy": 1
   },
   {
@@ -811,7 +812,7 @@
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2024-07-24 18:17:56.413971",
+ "modified": "2025-01-28 04:55:59.572371",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",
