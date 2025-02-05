@@ -22,7 +22,7 @@ def reconcile_stancer_payouts(bank_transactions):
 	bank_account_number = frappe.get_cached_value(
 		"Bank Account", stancer_transactions[0].get("bank_account"), "account"
 	)
-	stancer_payment_gateways = frappe.get_list(
+	stancer_payment_gateways = frappe.get_all(
 		"Mode of Payment Account",
 		filters={"default_account": bank_account_number, "payment_gateway": ("is", "set")},
 		pluck="payment_gateway",
