@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: info@erpnext.com\n"
 "POT-Creation-Date: 2025-02-02 09:34+0000\n"
-"PO-Revision-Date: 2025-02-04 21:46\n"
+"PO-Revision-Date: 2025-02-05 21:43\n"
 "Last-Translator: info@erpnext.com\n"
 "Language-Team: Turkish\n"
 "MIME-Version: 1.0\n"
@@ -6485,7 +6485,7 @@ msgstr "Seri ve Parti Numaralarını Otomatik Rezerve Et"
 #. Label of the auto_reserve_stock (Check) field in DocType 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "Auto Reserve Stock"
-msgstr ""
+msgstr "Otomatik Stok Rezervi"
 
 #. Label of the auto_reserve_stock_for_sales_order_on_purchase (Check) field in
 #. DocType 'Stock Settings'
@@ -11756,7 +11756,7 @@ msgstr "Tüketilen Miktar"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1360
 msgid "Consumed Qty cannot be greater than Reserved Qty for item {0}"
-msgstr ""
+msgstr "Tüketilen Miktar, {0} öğesi için Ayrılmış Miktardan büyük olamaz"
 
 #. Label of the consumed_quantity (Data) field in DocType 'Asset Repair
 #. Consumed Item'
@@ -24168,7 +24168,7 @@ msgstr "Alt Üretim Hammaddelerini Dahil Et"
 #. 'Production Plan'
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
 msgid "Include Subcontracted Items"
-msgstr "Üstlenici Ürünleri Dahil Et"
+msgstr "Alt Yüklenici Ürünlerini Dahil Et"
 
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.js:52
 msgid "Include Timesheets in Draft Status"
@@ -26482,7 +26482,7 @@ msgstr "Ürün Görüntü (yoksa slayt)"
 #. 'Stock Reservation Entry'
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
 msgid "Item Information"
-msgstr ""
+msgstr "Ürün Bilgisi"
 
 #. Label of the locations (Table) field in DocType 'Pick List'
 #: erpnext/stock/doctype/pick_list/pick_list.json
@@ -27000,7 +27000,7 @@ msgstr "Aşağıdaki kalemler için Sıfır Değerlemeye İzin Ver işaretlendi�
 #. Description of the 'Item' (Link) field in DocType 'BOM'
 #: erpnext/manufacturing/doctype/bom/bom.json
 msgid "Item to be manufactured or repacked"
-msgstr "Üretilecek veya yeniden paketlenecek ürünü seçin."
+msgstr "Üretilecek veya montaj yapılacak ürünü seçin"
 
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js:38
 msgid "Item valuation rate is recalculated considering landed cost voucher amount"
@@ -31142,7 +31142,7 @@ msgstr "İhtiyaç Analizi"
 
 #: erpnext/stock/serial_batch_bundle.py:1269
 msgid "Negative Batch Quantity"
-msgstr ""
+msgstr "Negatif Parti Miktarı"
 
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:567
 msgid "Negative Quantity is not allowed"
@@ -40430,7 +40430,7 @@ msgstr "Stok Birimindeki Miktar"
 #. Entry'
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
 msgid "Qty in WIP Warehouse"
-msgstr ""
+msgstr "Devam Eden İşler Deposundaki Miktar"
 
 #. Label of the for_qty (Float) field in DocType 'Pick List'
 #: erpnext/stock/doctype/pick_list/pick_list.js:174
@@ -40461,7 +40461,7 @@ msgstr "Faturalandırılacak Miktar"
 
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:133
 msgid "Qty to Build"
-msgstr ""
+msgstr "Üretilecek Miktar"
 
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.py:269
 msgid "Qty to Deliver"
@@ -50257,12 +50257,12 @@ msgstr "Stok Rezervasyonu yalnızca {0} karşılığında oluşturulabilir."
 #. Option for the 'Status' (Select) field in DocType 'Work Order'
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 msgid "Stock Reserved"
-msgstr ""
+msgstr "Stok Rezerve Edildi"
 
 #. Label of the stock_reserved_qty (Float) field in DocType 'Work Order Item'
 #: erpnext/manufacturing/doctype/work_order_item/work_order_item.json
 msgid "Stock Reserved Qty"
-msgstr ""
+msgstr "Stok Rezerv Miktarı"
 
 #. Label of the stock_reserved_qty (Float) field in DocType 'Sales Order Item'
 #. Label of the stock_reserved_qty (Float) field in DocType 'Pick List Item'
@@ -52228,7 +52228,7 @@ msgstr "Hedef Depo Adres Bağlantısı"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:214
 msgid "Target Warehouse Reservation Error"
-msgstr ""
+msgstr "Hedef Depo Stok Rezerve Edilemedi"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:526
 msgid "Target Warehouse is required before Submit"
@@ -53209,7 +53209,7 @@ msgstr "Değiştirilecek Ürün Ağacı"
 
 #: erpnext/stock/serial_batch_bundle.py:1266
 msgid "The Batch {0} has negative quantity {1} in warehouse {2}. Please correct the quantity."
-msgstr ""
+msgstr "{0} Partisinin {2} deposunda negatif {1} değer var. Lütfen miktarı düzeltin."
 
 #: erpnext/crm/doctype/email_campaign/email_campaign.py:71
 msgid "The Campaign '{0}' already exists for the {1} '{2}'"
@@ -53261,7 +53261,7 @@ msgstr "Satır #{0}: {1} Seri Numarası, {2} deposunda mevcut değil."
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1848
 msgid "The Serial No {0} is reserved against the {1} {2} and cannot be used for any other transaction."
-msgstr ""
+msgstr "Seri No {0} , {1} {2} için ayrılmıştır ve başka bir işlem için kullanılamaz."
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1396
 msgid "The Serial and Batch Bundle {0} is not valid for this transaction. The 'Type of Transaction' should be 'Outward' instead of 'Inward' in Serial and Batch Bundle {0}"
@@ -60540,7 +60540,7 @@ msgstr "{0}, {1} operasyonunu {2} operasyonundan önce tamamlayın."
 
 #: erpnext/controllers/accounts_controller.py:441
 msgid "{0}: {1} does not belong to the Company: {2}"
-msgstr ""
+msgstr "{0}: {1} Şirketine ait değildir: {2}"
 
 #: erpnext/accounts/party.py:79
 msgid "{0}: {1} does not exists"
