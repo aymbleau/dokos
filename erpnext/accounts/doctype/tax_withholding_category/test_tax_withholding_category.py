@@ -750,7 +750,9 @@ class TestTaxWithholdingCategory(IntegrationTestCase):
 		# pi1 net total shouldn't be included as it lies within LDC at rate of '0'
 		self.assertEqual(pi2.taxes[0].tax_amount, 3500)
 
+		pi1.reload() # @dokos
 		pi1.cancel()
+		pi2.reload() # @dokos
 		pi2.cancel()
 
 	def set_previous_fy_and_tax_category(self):
