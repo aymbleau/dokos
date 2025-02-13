@@ -781,6 +781,9 @@ class TestQuotation(FrappeTestCase):
 		self.assertEqual(quotation.rounded_total, 0)
 
 
+test_records = frappe.get_test_records("Quotation")
+
+
 # @dokos: This option is determined at bundle level
 # def enable_calculate_bundle_price(enable=1):
 # 	selling_settings = frappe.get_doc("Selling Settings")
