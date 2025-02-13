@@ -60,9 +60,7 @@ def make_packing_list(doc):
 		return
 
 	parent_items_price, reset = {}, False
-	set_price_from_children = frappe.db.get_single_value(
-		"Selling Settings", "editable_bundle_item_rates"
-	)
+	# set_price_from_children = frappe.db.get_single_value("Selling Settings", "editable_bundle_item_rates") @dokos
 
 	stale_packed_items_table = get_indexed_packed_items_table(doc)
 
@@ -84,7 +82,7 @@ def make_packing_list(doc):
 				update_packed_item_price_data(pi_row, item_data, doc)
 				update_packed_item_from_cancelled_doc(item_row, bundle_item, pi_row, doc)
 
-				if set_price_from_children:  # create/update bundle item wise price dict
+				if bundle_item.editable_bundle_item_rates:  # create/update bundle item wise price dict
 					update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if parent_items_price:
@@ -148,6 +146,7 @@ def get_product_bundle_items(item_code):
 			product_bundle_item.qty,
 			product_bundle_item.uom,
 			product_bundle_item.description,
+			product_bundle.editable_bundle_item_rates,
 		)
 		.where((product_bundle.new_item_code == item_code) & (product_bundle.disabled == 0))
 		.orderby(product_bundle_item.idx)

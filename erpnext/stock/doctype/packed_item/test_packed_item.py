@@ -115,9 +115,13 @@ class TestPackedItem(FrappeTestCase):
 		self.assertEqual(so.packed_items[1].qty, 4)
 		self.assertEqual(so.packed_items[3].qty, 12)
 
-	@change_settings("Selling Settings", {"editable_bundle_item_rates": 1})
+	# @IntegrationTestCase.change_settings("Selling Settings", {"editable_bundle_item_rates": 1}) @dokos
 	def test_bundle_item_cumulative_price(self):
 		"Test if Bundle Item rate is cumulative from packed items."
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": self.bundle}, "editable_bundle_item_rates", 1
+		)  # @dokos
+
 		so = make_sales_order(item_code=self.bundle, qty=2, do_not_submit=True)
 
 		so.packed_items[0].rate = 150
@@ -126,6 +130,9 @@ class TestPackedItem(FrappeTestCase):
 
 		self.assertEqual(so.items[0].rate, 700)
 		self.assertEqual(so.items[0].amount, 1400)
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": self.bundle}, "editable_bundle_item_rates", 0
+		)  # @dokos
 
 	def test_newly_mapped_doc_packed_items(self):
 		"Test impact on packed items in newly mapped DN from SO."

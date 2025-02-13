@@ -11,6 +11,7 @@
   "description",
   "column_break_eonk",
   "disabled",
+  "editable_bundle_item_rates",
   "item_section",
   "items",
   "section_break_4",
@@ -72,12 +73,18 @@
   {
    "fieldname": "column_break_eonk",
    "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "editable_bundle_item_rates",
+   "fieldtype": "Check",
+   "label": "Calculate Product Bundle Price based on Child Items' Rates"
   }
  ],
  "icon": "fa fa-sitemap",
  "idx": 1,
  "links": [],
- "modified": "2024-01-30 13:57:04.951788",
+ "modified": "2025-01-21 11:50:07.516599",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Product Bundle",

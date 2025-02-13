@@ -39,7 +39,6 @@ class SellingSettings(Document):
 		enable_cutoff_date_on_bulk_delivery_note_creation: DF.Check
 		enable_discount_accounting: DF.Check
 		hide_tax_id: DF.Check
-		validate_project_in_so_si: DF.Check
 		maintain_same_rate_action: DF.Literal["Stop", "Warn"]
 		maintain_same_sales_rate: DF.Check
 		role_to_override_stop_action: DF.Link | None
@@ -47,12 +46,14 @@ class SellingSettings(Document):
 		selling_price_list: DF.Link | None
 		so_required: DF.Literal["No", "Yes"]
 		territory: DF.Link | None
+		use_server_side_reactivity: DF.Check
+		validate_project_in_so_si: DF.Check
 		validate_selling_price: DF.Check
 	# end: auto-generated types
 
 	def on_update(self):
 		self.toggle_hide_tax_id()
-		self.toggle_editable_rate_for_bundle_items()
+		# self.toggle_editable_rate_for_bundle_items() @dokos
 		self.toggle_discount_accounting_fields()
 		self.toggle_item_price_calculation_rule()
 
@@ -88,17 +89,18 @@ class SellingSettings(Document):
 				doctype, "tax_id", "print_hide", self.hide_tax_id, "Check", validate_fields_for_doctype=False
 			)
 
-	def toggle_editable_rate_for_bundle_items(self):
-		editable_bundle_item_rates = cint(self.editable_bundle_item_rates)
+	# @dokos
+	# def toggle_editable_rate_for_bundle_items(self):
+	# 	editable_bundle_item_rates = cint(self.editable_bundle_item_rates)
 
-		make_property_setter(
-			"Packed Item",
-			"rate",
-			"read_only",
-			not (editable_bundle_item_rates),
-			"Check",
-			validate_fields_for_doctype=False,
-		)
+	# 	make_property_setter(
+	# 		"Packed Item",
+	# 		"rate",
+	# 		"read_only",
+	# 		not (editable_bundle_item_rates),
+	# 		"Check",
+	# 		validate_fields_for_doctype=False,
+	# 	)
 
 	def toggle_discount_accounting_fields(self):
 		enable_discount_accounting = cint(self.enable_discount_accounting)

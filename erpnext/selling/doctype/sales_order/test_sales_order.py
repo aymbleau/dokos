@@ -1928,7 +1928,7 @@ class TestSalesOrder(AccountsTestMixin, FrappeTestCase):
 		self.assertEqual(len(dn.packed_items), 1)
 		self.assertEqual(dn.items[0].item_code, "_Test Product Bundle Item Partial 2")
 
-	@change_settings("Selling Settings", {"editable_bundle_item_rates": 1})
+	# @IntegrationTestCase.change_settings("Selling Settings", {"editable_bundle_item_rates": 1}) @dokos
 	def test_expired_rate_for_packed_item(self):
 		bundle = "_Test Product Bundle 1"
 		packed_item = "_Packed Item 1"
@@ -1947,6 +1947,9 @@ class TestSalesOrder(AccountsTestMixin, FrappeTestCase):
 				make_item(product_bundle, {"is_stock_item": 0, "stock_uom": "Nos"})
 
 		make_product_bundle(bundle, [packed_item], 1)
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": bundle}, "editable_bundle_item_rates", 1
+		)  # @dokos
 
 		for scenario in [
 			{"valid_upto": add_days(nowdate(), -1), "expected_rate": 0.0},
@@ -1982,6 +1985,11 @@ class TestSalesOrder(AccountsTestMixin, FrappeTestCase):
 				self.assertEqual(so.packed_items[0].item_code, packed_item)
 				self.assertEqual(so.items[0].rate, scenario.get("expected_rate"))
 				self.assertEqual(so.packed_items[0].rate, scenario.get("expected_rate"))
+
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": bundle}, "editable_bundle_item_rates", 0
+		)  # @dokos
+
 
 	def test_pick_list_without_rejected_materials(self):
 		serial_and_batch_item = make_item(
