@@ -56,9 +56,7 @@ def get_naming_series():
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_bank_journal_entry_template(
-	doctype, txt, searchfield, start, page_len, filters, as_dict=False
-):
+def get_bank_journal_entry_template(doctype, txt, searchfield, start, page_len, filters, as_dict=False):
 	if isinstance(filters, str):
 		filters = frappe.parse_json(filters)
 

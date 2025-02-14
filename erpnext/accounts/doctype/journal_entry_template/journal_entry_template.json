@@ -92,8 +92,14 @@
    "options": "Accounting Journal"
   }
  ],
- "links": [],
- "modified": "2024-03-27 13:09:58.814734",
+ "links": [
+  {
+   "group": "Journal Entries",
+   "link_doctype": "Journal Entry",
+   "link_fieldname": "from_template"
+  }
+ ],
+ "modified": "2025-02-14 08:52:34.082951",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Journal Entry Template",
