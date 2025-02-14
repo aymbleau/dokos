@@ -296,6 +296,10 @@ var update_jv_details = function (doc, r) {
 	$.each(r, function (i, d) {
 		var row = frappe.model.add_child(doc, "Journal Entry Account", "accounts");
 		frappe.model.set_value(row.doctype, row.name, "account", d.account);
+		frappe.model.set_value(row.doctype, row.name, "party_type", d.party_type);
+		frappe.model.set_value(row.doctype, row.name, "party", d.party);
+		frappe.model.set_value(row.doctype, row.name, "project", d.project);
+		frappe.model.set_value(row.doctype, row.name, "cost_center", d.cost_center);
 	});
 	refresh_field("accounts");
 };

@@ -175,6 +175,34 @@ async function make_journal_entry() {
 						in_list_view: 1,
 					},
 					{
+						fieldname: "party_type",
+						fieldtype: "Link",
+						options: "Doctype",
+						label: __("Party Type"),
+						hidden: 1,
+					},
+					{
+						fieldname: "party",
+						fieldtype: "Dynamic Link",
+						options: "party_type",
+						label: __("Party"),
+						hidden: 1,
+					},
+					{
+						fieldname: "project",
+						fieldtype: "Link",
+						options: "Project",
+						label: __("Project"),
+						hidden: 1,
+					},
+					{
+						fieldname: "cost_center",
+						fieldtype: "Link",
+						options: "Cost Center",
+						label: __("Cost Center"),
+						hidden: 1,
+					},
+					{
 						fieldname: "debit",
 						fieldtype: "Currency",
 						label: __("Debit"),
@@ -268,12 +296,20 @@ async function make_journal_entry() {
 			if (bank_account_gl.message.account == row.account) {
 				data.push({
 					account: row.account,
+					party_type: row.party_type,
+					party: row.party,
+					cost_center: row.cost_center,
+					project: row.project,
 					debit: total_amount > 0 ? Math.abs(total_amount) : 0.0,
 					credit: total_amount < 0 ? Math.abs(total_amount) : 0.0,
 				});
 			} else {
 				data.push({
 					account: row.account,
+					party_type: row.party_type,
+					party: row.party,
+					cost_center: row.cost_center,
+					project: row.project,
 					debit: total_amount < 0 && !total_allocated ? Math.abs(total_amount) : 0.0,
 					credit: total_amount > 0 && !total_allocated ? Math.abs(total_amount) : 0.0,
 				});
