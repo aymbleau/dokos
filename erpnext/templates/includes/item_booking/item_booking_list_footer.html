@@ -16,11 +16,11 @@ frappe.ready(function() {
 	}
 
 	const cancel_booking = (id) => {
-		do_call("erpnext.venue.doctype.item_booking.item_booking.cancel_appointment", id)
+		do_call("bookings.bookings.doctype.item_booking.item_booking.cancel_appointment", id)
 	}
 
 	const close_booking = (id) => {
-		do_call("erpnext.venue.doctype.item_booking.item_booking.end_booking_now", id)
+		do_call("bookings.bookings.doctype.item_booking.item_booking.end_booking_now", id)
 	}
 
 	$(document.body).on("click", ".item-booking-list-item .cancel-booking", (e) => {

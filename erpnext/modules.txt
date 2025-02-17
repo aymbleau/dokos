@@ -15,7 +15,6 @@ Regional
 ERPNext Integrations
 Quality Management
 Communication
-Venue
 Telephony
 Bulk Transaction
 Subcontracting

@@ -24,7 +24,7 @@ develop_version = "15.x.x-develop"
 
 app_include_js = "erpnext.bundle.js"
 app_include_css = "erpnext.bundle.css"
-web_include_js = ["erpnext-web.bundle.js", "portal.bundle.js"]
+web_include_js = ["erpnext-web.bundle.js"]
 web_include_css = "erpnext-web.bundle.css"
 email_css = "email_erpnext.bundle.css"
 
@@ -119,14 +119,6 @@ calendars = [
 ]
 
 fullcalendar_scheduler_licence_key = "GPL-My-Project-Is-Open-Source"
-
-gcalendar_integrations = {
-	"Item Booking": {
-		"pull_insert": "erpnext.venue.doctype.item_booking.item_booking.insert_event_to_calendar",
-		"pull_update": "erpnext.venue.doctype.item_booking.item_booking.update_event_in_calendar",
-		"pull_delete": "erpnext.venue.doctype.item_booking.item_booking.cancel_event_in_calendar",
-	}
-}
 
 
 website_generators = ["BOM", "Sales Partner"]
@@ -395,7 +387,6 @@ doc_events = {
 	},
 	"Event": {
 		"after_insert": "erpnext.crm.utils.link_events_with_prospect",
-		"on_update": "erpnext.venue.doctype.item_booking.item_booking.move_booking_with_event",
 	},
 	"Sales Invoice": {
 		"on_submit": [
@@ -430,25 +421,6 @@ doc_events = {
 	},
 	"Email Unsubscribe": {
 		"after_insert": "erpnext.crm.doctype.email_campaign.email_campaign.unsubscribe_recipient"
-	},
-	"Quotation": {
-		"on_trash": "erpnext.venue.doctype.item_booking.item_booking.delete_linked_item_bookings",
-		"on_submit": "erpnext.venue.doctype.item_booking.item_booking.confirm_linked_item_bookings",
-	},
-	"Item Booking": {
-		"after_insert": "erpnext.venue.doctype.item_booking.item_booking.insert_event_in_google_calendar",
-		"on_update": [
-			"erpnext.venue.doctype.item_booking.item_booking.update_event_in_google_calendar",
-			"bookings.bookings.doctype.booking_credit_usage.booking_credit_usage.add_booking_credit_usage",
-		],
-		"on_trash": [
-			"erpnext.venue.doctype.item_booking.item_booking.delete_event_in_google_calendar",
-			"bookings.bookings.doctype.booking_credit_usage.booking_credit_usage.cancel_booking_credit_usage",
-		],
-	},
-	"Google Calendar": {
-		"on_update": "erpnext.venue.doctype.item_booking.item_booking.register_google_calendar_item",
-		"on_trash": "erpnext.venue.doctype.item_booking.item_booking.register_google_calendar_item",
 	},
 	"Supplier": {"validate": "erpnext.regional.france.extensions.supplier.validate"},
 	"Customer": {"validate": "erpnext.regional.france.extensions.customer.validate"},
