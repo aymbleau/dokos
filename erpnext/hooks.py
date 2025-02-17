@@ -402,7 +402,7 @@ doc_events = {
 	"Sales Invoice": {
 		"on_submit": [
 			"erpnext.regional.italy.utils.sales_invoice_on_submit",
-			"erpnext.venue.doctype.booking_credit.booking_credit.add_booking_credits",
+			"bookings.bookings.doctype.booking_credit.booking_credit.add_booking_credits",
 			"erpnext.accounts.doctype.subscription.subscription.update_subscription_state",
 		],
 		"on_cancel": ["erpnext.regional.italy.utils.sales_invoice_on_cancel"],
@@ -441,11 +441,11 @@ doc_events = {
 		"after_insert": "erpnext.venue.doctype.item_booking.item_booking.insert_event_in_google_calendar",
 		"on_update": [
 			"erpnext.venue.doctype.item_booking.item_booking.update_event_in_google_calendar",
-			"erpnext.venue.doctype.booking_credit_usage.booking_credit_usage.add_booking_credit_usage",
+			"bookings.bookings.doctype.booking_credit_usage.booking_credit_usage.add_booking_credit_usage",
 		],
 		"on_trash": [
 			"erpnext.venue.doctype.item_booking.item_booking.delete_event_in_google_calendar",
-			"erpnext.venue.doctype.booking_credit_usage.booking_credit_usage.cancel_booking_credit_usage",
+			"bookings.bookings.doctype.booking_credit_usage.booking_credit_usage.cancel_booking_credit_usage",
 		],
 	},
 	"Google Calendar": {
@@ -494,9 +494,6 @@ scheduler_events = {
 			"erpnext.stock.reorder_item.reorder_item",
 		],
 	},
-	"all": [
-		"erpnext.venue.doctype.item_booking.item_booking.clear_draft_bookings",
-	],
 	"hourly": [
 		"erpnext.erpnext_integrations.doctype.plaid_settings.plaid_settings.automatic_synchronization",
 		"erpnext.projects.doctype.project.project.project_status_update_reminder",
@@ -542,7 +539,6 @@ scheduler_events = {
 		"erpnext.setup.doctype.email_digest.email_digest.send",
 		"erpnext.manufacturing.doctype.bom_update_tool.bom_update_tool.auto_update_latest_price_in_all_boms",
 		"erpnext.projects.doctype.project.project.update_project_sales_billing",
-		"erpnext.venue.doctype.booking_credit.booking_credit.process_expired_booking_credits",
 		"erpnext.crm.utils.open_leads_opportunities_based_on_todays_event",
 		"erpnext.assets.doctype.asset.depreciation.post_depreciation_entries",
 	],

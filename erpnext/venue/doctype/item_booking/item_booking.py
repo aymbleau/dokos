@@ -10,6 +10,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, TypedDict
 
 import frappe
+from bookings.bookings.doctype.booking_credit.booking_credit import get_booking_credit_types_for_item
 from frappe import _
 from frappe.desk.calendar import process_recurring_events
 from frappe.integrations.doctype.google_calendar.google_calendar import (
@@ -39,7 +40,6 @@ from googleapiclient.errors import HttpError
 from erpnext.accounts.party import get_party_account_currency
 from erpnext.controllers.website_list_for_contact import get_customers_suppliers
 from erpnext.setup.utils import get_exchange_rate
-from erpnext.venue.doctype.booking_credit.booking_credit import get_booking_credit_types_for_item
 from erpnext.venue.doctype.item_booking_calendar.item_booking_calendar import (
 	ItemBookingExceptionEngine,
 )

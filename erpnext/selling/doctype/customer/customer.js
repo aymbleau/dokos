@@ -212,7 +212,7 @@ frappe.ui.form.on("Customer", {
 	booking_credits_dashboard: function (frm) {
 		return frappe
 			.call({
-				method: "erpnext.venue.doctype.booking_credit.booking_credit.has_booking_credits",
+				method: "bookings.bookings.doctype.booking_credit.booking_credit.has_booking_credits",
 				args: {
 					customer: frm.doc.name,
 				},
@@ -220,9 +220,12 @@ frappe.ui.form.on("Customer", {
 			.then((r) => {
 				if (r.message && !frm.is_new() && !frm.get_balance) {
 					frm.get_balance = true;
-					return frappe.xcall("erpnext.venue.doctype.booking_credit.booking_credit.get_balance", {
-						customer: frm.doc.name,
-					});
+					return frappe.xcall(
+						"bookings.bookings.doctype.booking_credit.booking_credit.get_balance",
+						{
+							customer: frm.doc.name,
+						}
+					);
 				}
 			})
 			.then((balance) => {
@@ -251,7 +254,7 @@ frappe.ui.form.on("Customer", {
 			.find(".uom-reconciliation-btn")
 			.on("click", (e) => {
 				frappe
-					.xcall("erpnext.venue.page.booking_credits.booking_credits.reconcile_credits", {
+					.xcall("bookings.bookings.page.booking_credits.booking_credits.reconcile_credits", {
 						customer: $(e.target).attr("data-customer"),
 						target_uom: $(e.target).attr("data-uom"),
 						target_item: $(e.target).attr("data-target-item"),
