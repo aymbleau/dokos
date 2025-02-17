@@ -436,7 +436,9 @@ erpnext.PointOfSale.Controller = class {
 						frappe.run_serially([
 							() => this.make_return_invoice(doc),
 							() => this.cart.load_invoice(),
-							() => this.item_selector.toggle_component(true)
+							() => this.item_selector.toggle_component(true),
+							() => this.item_selector.resize_selector(false),
+							() => this.item_details.toggle_component(false),
 						]);
 					});
 				},
@@ -446,7 +448,9 @@ erpnext.PointOfSale.Controller = class {
 						() => this.frm.refresh(name),
 						() => this.frm.call('reset_mode_of_payments'),
 						() => this.cart.load_invoice(),
-						() => this.item_selector.toggle_component(true)
+						() => this.item_selector.toggle_component(true),
+						() => this.item_selector.resize_selector(false),
+						() => this.item_details.toggle_component(false),
 					]);
 				},
 				delete_order: (name) => {
