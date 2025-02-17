@@ -353,6 +353,10 @@ def make_journal_entry_and_reconcile(template, bank_account, transactions):
 			"accounts",
 			{
 				"account": row.get("account"),
+				"party_type": row.get("party_type"),
+				"party": row.get("party"),
+				"cost_center": row.get("cost_center"),
+				"project": row.get("project"),
 				"debit_in_account_currency": row.get("debit"),
 				"credit_in_account_currency": row.get("credit"),
 			},
