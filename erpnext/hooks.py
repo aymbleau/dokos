@@ -33,7 +33,6 @@ doctype_js = {
 	"Communication": "public/js/communication.js",
 	"Newsletter": "public/js/newsletter.js",
 	"Google Calendar": "public/js/google_calendar.js",
-	"Event": "public/js/event.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
 }
@@ -52,7 +51,6 @@ doctype_css = {
 
 override_doctype_class = {
 	"Address": "erpnext.accounts.custom.address.ERPNextAddress",
-	"Event": "erpnext.venue.doctype.event_registration.event.event.DokosEvent",
 }
 
 override_whitelisted_methods = {"frappe.www.contact.send_message": "erpnext.templates.utils.send_message"}
@@ -473,7 +471,6 @@ auto_cancel_exempted_doctypes = ["Payment Entry", "Asset Movement"]
 
 override_doctype_dashboards = {
 	"User": "erpnext.overrides.user.get_dashboard_data",
-	"Event": "erpnext.overrides.event.get_dashboard_data",
 	"Payment Gateway": "erpnext.overrides.payment_gateway.get_dashboard_data",
 }
 
