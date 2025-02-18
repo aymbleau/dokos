@@ -32,7 +32,6 @@ doctype_js = {
 	"Address": "public/js/address.js",
 	"Communication": "public/js/communication.js",
 	"Newsletter": "public/js/newsletter.js",
-	"Google Calendar": "public/js/google_calendar.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
 }
@@ -112,7 +111,6 @@ calendars = [
 	"Work Order",
 	"Sales Order",
 	"Holiday List",
-	"Item Booking",
 	"Event Slot",
 	"Event Slot Booking",
 	"ToDo",
@@ -212,7 +210,6 @@ website_route_rules = [
 	},
 	{"from_route": "/project", "to_route": "Project"},
 	{"from_route": "/tasks", "to_route": "Task"},
-	{"from_route": "/bookings", "to_route": "Item Booking"},
 	{"from_route": "/subscriptions", "to_route": "Subscription"},
 	{
 		"from_route": "/subscriptions/<path:name>",
@@ -287,12 +284,6 @@ standard_portal_menu_items = [
 		"title": "Material Request",
 		"route": "/material-requests",
 		"reference_doctype": "Material Request",
-		"role": "Customer",
-	},
-	{
-		"title": "Bookings",
-		"route": "/bookings",
-		"reference_doctype": "Item Booking",
 		"role": "Customer",
 	},
 	{

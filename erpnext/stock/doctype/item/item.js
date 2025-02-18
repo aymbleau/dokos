@@ -468,14 +468,6 @@ $.extend(erpnext.item, {
 			};
 		};
 
-		frm.set_query("google_calendar", function () {
-			return {
-				filters: {
-					reference_document: "Item Booking",
-				},
-			};
-		});
-
 		frm.set_query("default_provisional_account", "item_defaults", (doc, cdt, cdn) => {
 			let row = locals[cdt][cdn];
 			return {

@@ -212,7 +212,6 @@ class SalesOrder(SellingController):
 
 	def validate(self):
 		super().validate()
-		self.set_delivery_date_for_item_bookings()
 		self.set_skip_delivery_note()
 		self.validate_delivery_date()
 		self.validate_proj_cust()
@@ -334,13 +333,6 @@ class SalesOrder(SellingController):
 						_("Quotation {0} not of type {1}").format(d.prevdoc_docname, self.order_type)
 					)
 
-	def set_delivery_date_for_item_bookings(self):
-		for d in self.get("items"):
-			if d.get("item_booking") and not d.get("delivery_date"):
-				d.delivery_date = getdate(
-					frappe.db.get_value("Item Booking", d.get("item_booking"), "starts_on")
-				)
-
 	def validate_delivery_date(self):
 		delivery_date_list = [d.delivery_date for d in self.get("items") if d.delivery_date]
 		max_delivery_date = max(delivery_date_list) if delivery_date_list else None
@@ -448,7 +440,6 @@ class SalesOrder(SellingController):
 		self.update_prevdoc_status("submit")
 
 		self.update_blanket_order()
-		self.update_item_bookings()
 
 		update_linked_doc(self.doctype, self.name, self.inter_company_order_reference)
 		if self.coupon_code:
@@ -738,37 +729,6 @@ class SalesOrder(SellingController):
 						"Cannot ensure delivery by Serial No as Item {0} is added with and without Ensure Delivery by Serial No."
 					).format(item.item_code)
 				)
-
-	def update_item_bookings(self):
-		confirm_after_payment = cint(
-			frappe.db.get_single_value("Venue Settings", "confirm_booking_after_payment")
-		)
-
-		for d in self.get("items"):
-			if d.get("item_booking"):
-				# Check if the confirmation should be set before the payment or if the advance paid is equal to the due amount
-				if not confirm_after_payment or self.grand_total == frappe.db.get_value(
-					self.doctype, self.name, "advance_paid"
-				):
-					status = "Confirmed"
-				else:
-					linked_si = frappe.db.sql(
-						"""select t1.status
-						from `tabSales Invoice` t1,`tabSales Invoice Item` t2
-						where t1.name = t2.parent and t2.so_detail = %s and t1.docstatus = 1""",
-						d.name,
-					)
-					# Check if there is any unpaid sales invoice for this sales order
-					if linked_si and not any([x for x in linked_si if x[0] != "Paid"]):
-						status = "Confirmed"
-					else:
-						status = "Not confirmed"
-
-				if frappe.db.get_value("Item Booking", d.item_booking, "deduct_booking_credits"):
-					# Check directly in booking in case the pricing rule is only associated with the quotation
-					status = "Confirmed"
-
-				frappe.db.set_value("Item Booking", d.item_booking, "status", status)
 
 	def set_skip_delivery_note(self):
 		if self.order_type == "Shopping Cart" and not self.skip_delivery_note:
