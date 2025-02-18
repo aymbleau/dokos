@@ -969,6 +969,93 @@
    "label": "Available Quantity"
   },
   {
+   "default": "0",
+   "depends_on": "eval:doc.is_recurring_item",
+   "fetch_from": "item_code.is_recurring_item",
+   "fieldname": "is_recurring_item",
+   "fieldtype": "Check",
+   "label": "Is Recurring Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_calculation_section",
+   "fieldtype": "Section Break",
+   "label": "Cost Calculation"
+  },
+  {
+   "fieldname": "column_break_kzzw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Best supplier price if no supplier is set",
+   "fieldname": "supplier_unit_cost_price",
+   "fieldtype": "Currency",
+   "label": "Supplier Unit Price",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_kssi",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "gross_profit_calculation_rule",
+   "fieldtype": "Select",
+   "label": "Cost Price Based On",
+   "options": "Valuation Rate\nLast Purchase Rate\nSupplier Cost Price",
+   "print_hide": 1
+  },
+  {
+   "description": "Set a custom gross profit percentage to recalculate your item selling rate",
+   "fieldname": "gross_profit_percentage",
+   "fieldtype": "Percent",
+   "label": "Gross Profit Percentage",
+   "print_hide": 1
+  },
+  {
+   "description": "Set a custom mark-up percentage to recalculate your item selling rate",
+   "fieldname": "markup_percentage",
+   "fieldtype": "Percent",
+   "label": "Mark-up percentage",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "column_break_dxth",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "base_unit_cost_price",
+   "fieldtype": "Currency",
+   "label": "Base Unit Cost Price",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "additional_costs_percentage",
+   "fieldtype": "Percent",
+   "label": "Additional Costs Percentage",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "additional_costs_amount",
+   "fieldtype": "Currency",
+   "label": "Additional Costs Amount",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "unit_cost_price",
+   "fieldtype": "Currency",
+   "label": "Unit Cost Price",
+   "read_only": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "last_purchase_rate",
+   "fieldtype": "Currency",
+   "label": "Last Purchase Rate",
+   "read_only": 1,
+   "print_hide": 1
+  },
+  {
    "collapsible": 1,
    "fieldname": "accounting_dimensions_section",
    "fieldtype": "Section Break",
