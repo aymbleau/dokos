@@ -13,8 +13,6 @@ def get_data():
 			"Product Bundle": "new_item_code",
 			"BOM": "item",
 			"Batch": "item",
-			"Item Booking": "item",
-			"Item Booking Calendar": "item",
 		},
 		"transactions": [
 			{"label": _("Groups"), "items": ["BOM", "Product Bundle", "Item Alternative"]},
@@ -34,6 +32,5 @@ def get_data():
 			{"label": _("Manufacture"), "items": ["Production Plan", "Work Order", "Item Manufacturer"]},
 			{"label": _("Traceability"), "items": ["Serial No", "Batch"]},
 			{"label": _("Stock Movement"), "items": ["Stock Entry", "Stock Reconciliation"]},
-			{"label": _("Bookings"), "items": ["Item Booking", "Item Booking Calendar"]},
 		],
 	}
