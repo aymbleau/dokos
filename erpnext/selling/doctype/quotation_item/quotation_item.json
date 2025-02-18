@@ -94,8 +94,6 @@
   "item_tax_rate",
   "shopping_cart_section",
   "additional_notes",
-  "column_break_61",
-  "item_booking",
   "section_break_61",
   "page_break"
  ],
@@ -608,16 +606,6 @@
    "fieldname": "image_section",
    "fieldtype": "Section Break",
    "label": "Image"
-  },
-  {
-   "fieldname": "column_break_61",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "item_booking",
-   "fieldtype": "Link",
-   "label": "Item Booking",
-   "options": "Item Booking"
   },
   {
    "depends_on": "eval:doc.against_blanket_order",

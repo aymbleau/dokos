@@ -22,8 +22,6 @@
   "is_down_payment_item",
   "allow_alternative_item",
   "has_variants",
-  "enable_item_booking",
-  "simultaneous_bookings_allowed",
   "opening_stock",
   "valuation_rate",
   "standard_rate",
@@ -121,10 +119,7 @@
   "default_item_manufacturer",
   "default_manufacturer_part_no",
   "total_projected_qty",
-  "calendar_section",
-  "google_calendar",
   "column_break_127",
-  "calendar_color",
   "subscription_tab",
   "is_recurring_item",
   "column_break_tnep",
@@ -817,34 +812,8 @@
    "label": "Over Billing Allowance (%)"
   },
   {
-   "default": "0",
-   "fieldname": "enable_item_booking",
-   "fieldtype": "Check",
-   "label": "Enable Item Booking"
-  },
-  {
-   "default": "1",
-   "depends_on": "eval:doc.enable_item_booking",
-   "fieldname": "simultaneous_bookings_allowed",
-   "fieldtype": "Int",
-   "label": "Simultaneous bookings allowed",
-   "print_hide": 1
-  },
-  {
-   "description": "Used for item bookings synchronization with Google Calendar",
-   "fieldname": "google_calendar",
-   "fieldtype": "Link",
-   "label": "Google Calendar",
-   "options": "Google Calendar"
-  },
-  {
    "fieldname": "column_break_127",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "calendar_color",
-   "fieldtype": "Color",
-   "label": "Calendar color"
   },
   {
    "default": "0",
@@ -878,13 +847,6 @@
    "fieldname": "down_payment_percentage",
    "fieldtype": "Percent",
    "label": "Down Payment Percentage"
-  },
-  {
-   "collapsible": 1,
-   "depends_on": "eval:doc.enable_item_booking",
-   "fieldname": "calendar_section",
-   "fieldtype": "Tab Break",
-   "label": "Calendar"
   },
   {
    "default": "1",
@@ -1007,7 +969,7 @@
  "image_field": "image",
  "links": [],
  "make_attachments_public": 1,
- "modified": "2025-02-03 23:43:57.253667",
+ "modified": "2025-02-18 13:46:39.098753",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Item",
