@@ -677,9 +677,9 @@ class TestPaymentRequest(IntegrationTestCase):
 
 	def test_partial_paid_invoice_with_more_payment_entry(self):
 		pi = make_purchase_invoice(currency="INR", qty=1, rate=500)
-		pi.submit()
+		# pi.submit() @dokos: already submitted
 		pi_1 = make_purchase_invoice(currency="INR", qty=1, rate=300)
-		pi_1.submit()
+		# pi_1.submit() @dokos: already submitted
 
 		pr = make_payment_request(dt="Purchase Invoice", dn=pi.name, mute_email=1, submit_doc=0, return_doc=1)
 		pr.grand_total = 200
