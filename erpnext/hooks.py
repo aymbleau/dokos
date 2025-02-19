@@ -286,12 +286,6 @@ standard_portal_menu_items = [
 		"reference_doctype": "Material Request",
 		"role": "Customer",
 	},
-	{
-		"title": "Event Slot Bookings",
-		"route": "/event-slots",
-		"reference_doctype": "Event Slot Booking",
-		"role": "Volunteer",
-	},
 	{"title": "Appointment Booking", "route": "/book_appointment"},
 	{
 		"title": "Subscriptions",
@@ -382,7 +376,6 @@ doc_events = {
 	"Sales Invoice": {
 		"on_submit": [
 			"erpnext.regional.italy.utils.sales_invoice_on_submit",
-			"bookings.bookings.doctype.booking_credit.booking_credit.add_booking_credits",
 			"erpnext.accounts.doctype.subscription.subscription.update_subscription_state",
 		],
 		"on_cancel": ["erpnext.regional.italy.utils.sales_invoice_on_cancel"],

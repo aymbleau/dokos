@@ -194,8 +194,6 @@ frappe.ui.form.on("Item", {
 
 		frm.toggle_reqd("customer", frm.doc.is_customer_provided_item ? 1 : 0);
 
-		frm.trigger("toggle_simultaneous_bookings");
-
 		if (!frm.doc.is_fixed_asset) {
 			erpnext.item.make_dashboard(frm);
 		}
@@ -263,10 +261,6 @@ frappe.ui.form.on("Item", {
 
 	has_variants: function (frm) {
 		erpnext.item.toggle_attributes(frm);
-	},
-
-	show_in_website(frm) {
-		frm.trigger("toggle_simultaneous_bookings");
 	},
 });
 

@@ -151,7 +151,6 @@ class Item(Document):
 		sample_quantity: DF.Int
 		serial_no_series: DF.Data | None
 		shelf_life_in_days: DF.Int
-		simultaneous_bookings_allowed: DF.Int
 		standard_rate: DF.Currency
 		stock_uom: DF.Link
 		supplier_items: DF.Table[ItemSupplier]
