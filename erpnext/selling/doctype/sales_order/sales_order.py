@@ -1491,6 +1491,12 @@ def make_purchase_order_for_default_supplier(source_name, selected_items=None, t
 		target.qty = flt(source.qty) - (flt(source.ordered_qty) / flt(source.conversion_factor))
 		target.stock_qty = flt(source.stock_qty) - flt(source.ordered_qty)
 		target.project = source_parent.project
+		if source.unit_cost_price: # @dokos
+			target.price_list_rate = source.unit_cost_price
+			target.rate = source.unit_cost_price
+			target.margin_rate_or_amount = 0.0
+			target.discount_percentage = 0.0
+			target.discount_amount = 0.0
 
 	suppliers = [item.get("supplier") for item in selected_items if item.get("supplier")]
 	suppliers = list(dict.fromkeys(suppliers))  # remove duplicates while preserving order
@@ -1619,6 +1625,12 @@ def make_purchase_order(source_name, selected_items=None, target_doc=None):
 		target.qty = flt(source.qty) - (flt(source.ordered_qty) / flt(source.conversion_factor))
 		target.stock_qty = flt(source.stock_qty) - flt(source.ordered_qty)
 		target.project = source_parent.project
+		if source.unit_cost_price: # @dokos
+			target.price_list_rate = source.unit_cost_price
+			target.rate = source.unit_cost_price
+			target.margin_rate_or_amount = 0.0
+			target.discount_percentage = 0.0
+			target.discount_amount = 0.0
 
 	def update_item_for_packed_item(source, target, source_parent):
 		target.qty = flt(source.qty) - flt(source.ordered_qty)
