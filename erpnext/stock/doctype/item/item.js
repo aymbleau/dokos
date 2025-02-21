@@ -472,14 +472,6 @@ $.extend(erpnext.item, {
 				},
 			};
 		});
-
-		frm.set_query("booked_item", function () {
-			return {
-				filters: {
-					enable_item_booking: 1,
-				},
-			};
-		});
 	},
 
 	make_dashboard: function (frm) {
@@ -1023,10 +1015,6 @@ frappe.tour["Item"] = {
 			fieldname: "disabled",
 			description:
 				"Cochez si vous voulez désactiver l'article. Il ne pourra plus être sélectionné dans aucune transaction.",
-		},
-		{
-			fieldname: "enable_item_booking",
-			description: "Permet de définir le nombre de réservation en simultanée possible. ",
 		},
 		{
 			fieldname: "brand",

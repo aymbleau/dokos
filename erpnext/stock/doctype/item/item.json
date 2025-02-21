@@ -125,9 +125,7 @@
   "column_break_tnep",
   "section_break_mqlq",
   "column_break_jsfc",
-  "recurrence_periods",
-  "venue_management_section",
-  "booked_item"
+  "recurrence_periods"
  ],
  "fields": [
   {
@@ -937,19 +935,6 @@
    "fieldtype": "Table MultiSelect",
    "label": "Recurrence Periods for this Item",
    "options": "Item Recurrence Periods"
-  },
-  {
-   "depends_on": "eval:doc.is_recurring_item",
-   "fieldname": "venue_management_section",
-   "fieldtype": "Section Break",
-   "label": "Venue Management"
-  },
-  {
-   "description": "Select a bookable item to book for the duration of the subscription",
-   "fieldname": "booked_item",
-   "fieldtype": "Link",
-   "label": "Booked Item",
-   "options": "Item"
   },
   {
    "default": "Valuation Rate",

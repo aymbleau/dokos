@@ -212,7 +212,6 @@ class SalesOrder(SellingController):
 
 	def validate(self):
 		super().validate()
-		self.set_skip_delivery_note()
 		self.validate_delivery_date()
 		self.validate_proj_cust()
 		self.validate_po()
@@ -725,14 +724,6 @@ class SalesOrder(SellingController):
 						"Cannot ensure delivery by Serial No as Item {0} is added with and without Ensure Delivery by Serial No."
 					).format(item.item_code)
 				)
-
-	def set_skip_delivery_note(self):
-		if self.order_type == "Shopping Cart" and not self.skip_delivery_note:
-			if all(
-				d.item_booking or frappe.get_cached_value("Item", d.item_code, "enable_item_booking")
-				for d in self.items
-			):
-				self.skip_delivery_note = 1
 
 	def validate_reserved_stock(self):
 		"""Clean reserved stock flag for non-stock Item"""
@@ -1341,7 +1332,6 @@ def make_subscription(source_name, target_doc=None, ignore_permissions=False) ->
 					["name", "sales_order_item"],
 					["rate", "fixed_rate"],
 				],
-				"postprocess": update_item,
 				"condition": lambda doc: doc.item_code and doc.is_recurring_item,
 			},
 		},
@@ -1351,11 +1341,6 @@ def make_subscription(source_name, target_doc=None, ignore_permissions=False) ->
 	)
 
 	return doclist
-
-
-def update_item(obj, target, source_parent):
-	if booked_item := frappe.db.get_value("Item", obj.get("item_code"), "booked_item"):
-		target.booked_item = booked_item
 
 
 @frappe.whitelist()

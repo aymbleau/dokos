@@ -82,7 +82,6 @@ class Item(Document):
 		auto_create_assets: DF.Check
 		barcodes: DF.Table[ItemBarcode]
 		batch_number_series: DF.Data | None
-		booked_item: DF.Link | None
 		brand: DF.Link | None
 		calendar_color: DF.Color | None
 		country_of_origin: DF.Link | None
@@ -103,7 +102,6 @@ class Item(Document):
 		down_payment_percentage: DF.Percent
 		enable_deferred_expense: DF.Check
 		enable_deferred_revenue: DF.Check
-		enable_item_booking: DF.Check
 		end_of_life: DF.Date | None
 		google_calendar: DF.Link | None
 		grant_commission: DF.Check
