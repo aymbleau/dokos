@@ -18,11 +18,11 @@ def execute():
 		for report in reports:
 			frappe.delete_doc("Report", report, ignore_missing=True, force=True)
 
-		web_templates = frappe.get_all("Web Template", {"module": "Venue", "is_standard": 1}, pluck="name")
+		web_templates = frappe.get_all("Web Template", {"module": "Venue", "standard": 1}, pluck="name")
 		for web_template in web_templates:
 			frappe.delete_doc("Web Template", web_template, ignore_missing=True, force=True)
 
-		doctypes = frappe.get_all("DocType", {"module": "Venue", "is_standard": 1}, pluck="name")
+		doctypes = frappe.get_all("DocType", {"module": "Venue", "custom": 0}, pluck="name")
 		for doctype in doctypes:
 			frappe.delete_doc("DocType", doctype, ignore_missing=True, force=True)
 
