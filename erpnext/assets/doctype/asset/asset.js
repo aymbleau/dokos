@@ -665,8 +665,6 @@ frappe.ui.form.on("Asset", {
 					frm.set_value("purchase_amount", data.gross_purchase_amount);
 					frm.set_value("asset_quantity", data.asset_quantity);
 					frm.set_value("cost_center", data.cost_center);
-<<<<<<< HEAD
-=======
 					if (data.asset_location) {
 						frm.set_value("location", data.asset_location);
 					}
@@ -676,7 +674,6 @@ frappe.ui.form.on("Asset", {
 					} else {
 						frm.set_value("purchase_invoice_item", data.purchase_invoice_item);
 					}
->>>>>>> 89ec48f5b2 (fix: reset location only if there is value in row item location field)
 
 					if (doctype === "Purchase Receipt") {
 						frm.set_value("purchase_receipt_item", data.purchase_receipt_item);
