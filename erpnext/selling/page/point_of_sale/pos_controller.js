@@ -33,8 +33,8 @@ erpnext.PointOfSale.Controller = class {
 				fieldname: "opening_amount", fieldtype: "Currency",
 				in_list_view: 1, label: __("Opening Amount"),
 				options: "company:company_currency",
-				change: function () {
-					dialog.fields_dict.balance_details.df.data.some(d => {
+				onchange: function () {
+					dialog.fields_dict.balance_details.df.data.some((d) => {
 						if (d.idx == this.doc.idx) {
 							d.opening_amount = this.value;
 							dialog.fields_dict.balance_details.grid.refresh();
