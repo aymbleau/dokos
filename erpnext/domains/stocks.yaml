@@ -24,6 +24,14 @@ restricted_fields:
   Item Default:
     - default_warehouse
 
+
+properties:
+  - doctype: "Sales Invoice Item"
+    fieldname: "conversion_factor"
+    property: "default"
+    value: 1
+
+
 modules:
   - Stock
 
