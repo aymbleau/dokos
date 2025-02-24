@@ -1090,8 +1090,8 @@ class PurchaseInvoice(BuyingController):
 										"account": item.expense_account,
 										"against": self.supplier,
 										"debit": warehouse_debit_amount,
-										"remarks": item.get("remarks")
-										or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
+										"debit_in_transaction_currency": item.net_amount,
+										"remarks": self.get("remarks") or _("Accounting Entry for Stock"),
 										"cost_center": item.cost_center,
 										"project": item.project or self.project,
 										"accounting_journal": self.accounting_journal,
