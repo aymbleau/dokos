@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: info@erpnext.com\n"
 "POT-Creation-Date: 2025-02-16 09:34+0000\n"
-"PO-Revision-Date: 2025-02-23 02:28\n"
+"PO-Revision-Date: 2025-02-25 02:52\n"
 "Last-Translator: info@erpnext.com\n"
 "Language-Team: Persian\n"
 "MIME-Version: 1.0\n"
@@ -84,15 +84,15 @@ msgstr " خلاصه"
 
 #: erpnext/stock/doctype/item/item.py:233
 msgid "\"Customer Provided Item\" cannot be Purchase Item also"
-msgstr "\"آیتم تامین شده توسط مشتری\" نمی تواند آیتم خرید هم باشد"
+msgstr "\"آیتم تامین شده توسط مشتری\" نمی‌تواند آیتم خرید هم باشد"
 
 #: erpnext/stock/doctype/item/item.py:235
 msgid "\"Customer Provided Item\" cannot have Valuation Rate"
-msgstr "\"آیتم تامین شده توسط مشتری\" نمی تواند دارای نرخ ارزیابی باشد"
+msgstr "\"آیتم تامین شده توسط مشتری\" نمی‌تواند دارای نرخ ارزیابی باشد"
 
 #: erpnext/stock/doctype/item/item.py:311
 msgid "\"Is Fixed Asset\" cannot be unchecked, as Asset record exists against the item"
-msgstr "علامت \"دارایی ثابت است\" را نمی توان بردارید، زیرا رکورد دارایی در برابر آیتم وجود دارد"
+msgstr "علامت \"دارایی ثابت است\" را نمی‌توان بردارید، زیرا رکورد دارایی در برابر آیتم وجود دارد"
 
 #: erpnext/public/js/utils/serial_no_batch_selector.js:262
 msgid "\"SN-01::10\" for \"SN-01\" to \"SN-10\""
@@ -222,7 +222,7 @@ msgstr "اجازه ایجاد چندین سفارش فروش برای یک سف�
 
 #: erpnext/controllers/trends.py:56
 msgid "'Based On' and 'Group By' can not be same"
-msgstr "بر اساس و \"گروه بر اساس\" نمی توانند یکسان باشند"
+msgstr "بر اساس و \"گروه بر اساس\" نمی‌توانند یکسان باشند"
 
 #: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:233
 msgid "'Date' is required"
@@ -238,7 +238,7 @@ msgstr "«حساب پیش‌فرض {0}» در شرکت {1}"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1135
 msgid "'Entries' cannot be empty"
-msgstr "ورودی ها نمی توانند خالی باشند"
+msgstr "ورودی ها نمی‌توانند خالی باشند"
 
 #: erpnext/stock/report/batch_item_expiry_status/batch_item_expiry_status.py:24
 #: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:131
@@ -252,7 +252,7 @@ msgstr "«از تاریخ» باید بعد از «تا امروز» باشد"
 
 #: erpnext/stock/doctype/item/item.py:396
 msgid "'Has Serial No' can not be 'Yes' for non-stock item"
-msgstr "دارای شماره سریال نمی تواند \"بله\" برای کالاهای غیر موجودی باشد"
+msgstr "دارای شماره سریال نمی‌تواند \"بله\" برای کالاهای غیر موجودی باشد"
 
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.py:159
 msgid "'Inspection Required before Delivery' has disabled for the item {0}, no need to create the QI"
@@ -275,7 +275,7 @@ msgstr "«تا تاریخ» مورد نیاز است"
 
 #: erpnext/stock/doctype/packing_slip/packing_slip.py:94
 msgid "'To Package No.' cannot be less than 'From Package No.'"
-msgstr "'به شماره بسته.' نمی تواند کمتر از \"از شماره بسته\" باشد."
+msgstr "'به شماره بسته.' نمی‌تواند کمتر از \"از شماره بسته\" باشد."
 
 #: erpnext/controllers/sales_and_purchase_return.py:70
 msgid "'Update Stock' can not be checked because items are not delivered via {0}"
@@ -283,7 +283,7 @@ msgstr "«به‌روزرسانی موجودی» قابل بررسی نیست ز
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:366
 msgid "'Update Stock' cannot be checked for fixed asset sale"
-msgstr "به روز رسانی موجودی را نمی توان برای فروش دارایی ثابت بررسی کرد"
+msgstr "به روز رسانی موجودی را نمی‌توان برای فروش دارایی ثابت علامت زد"
 
 #: erpnext/accounts/doctype/bank_account/bank_account.py:65
 msgid "'{0}' account is already used by {1}. Use another account."
@@ -529,7 +529,7 @@ msgstr "90 بالا"
 
 #: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:61
 msgid "<b>From Time</b> cannot be later than <b>To Time</b> for {0}"
-msgstr "<b>از زمان</b> نمی تواند دیرتر از <b>تا زمان</b> برای {0} باشد"
+msgstr "<b>از زمان</b> نمی‌تواند دیرتر از <b>تا زمان</b> برای {0} باشد"
 
 #. Content of the 'Help Text' (HTML) field in DocType 'Process Statement Of
 #. Accounts'
@@ -853,7 +853,7 @@ msgstr "یک گروه مشتری با همین نام وجود دارد، لطف
 
 #: erpnext/manufacturing/doctype/workstation/workstation.js:73
 msgid "A Holiday List can be added to exclude counting these days for the Workstation."
-msgstr "فهرست تعطیلات را می توان اضافه کرد تا شمارش این روزها برای ایستگاه کاری حذف شود."
+msgstr "فهرست تعطیلات را می‌توان اضافه کرد تا شمارش این روزها برای ایستگاه کاری حذف شود."
 
 #: erpnext/crm/doctype/lead/lead.py:142
 msgid "A Lead requires either a person's name or an organization's name"
@@ -861,7 +861,7 @@ msgstr "یک Lead یا به نام شخص یا نام سازمان نیاز دا
 
 #: erpnext/stock/doctype/packing_slip/packing_slip.py:83
 msgid "A Packing Slip can only be created for Draft Delivery Note."
-msgstr "یک برگه بسته بندی فقط می تواند برای پیش‌نویس یادداشت تحویل ایجاد شود."
+msgstr "یک برگه بسته بندی فقط می‌تواند برای پیش‌نویس یادداشت تحویل ایجاد شود."
 
 #. Description of a DocType
 #: erpnext/stock/doctype/price_list/price_list.json
@@ -1398,15 +1398,15 @@ msgstr "حساب پیدا نشد"
 
 #: erpnext/accounts/doctype/account/account.py:390
 msgid "Account with child nodes cannot be converted to ledger"
-msgstr "حساب دارای گره های فرزند را نمی توان به دفتر کل تبدیل کرد"
+msgstr "حساب دارای گره های فرزند را نمی‌توان به دفتر کل تبدیل کرد"
 
 #: erpnext/accounts/doctype/account/account.py:266
 msgid "Account with child nodes cannot be set as ledger"
-msgstr "حساب با گره های فرزند را نمی توان به عنوان دفتر کل تنظیم کرد"
+msgstr "حساب با گره های فرزند را نمی‌توان به عنوان دفتر کل تنظیم کرد"
 
 #: erpnext/accounts/doctype/account/account.py:401
 msgid "Account with existing transaction can not be converted to group."
-msgstr "حساب با تراکنش موجود را نمی توان به گروه تبدیل کرد."
+msgstr "حساب با تراکنش موجود را نمی‌توان به گروه تبدیل کرد."
 
 #: erpnext/accounts/doctype/account/account.py:430
 msgid "Account with existing transaction can not be deleted"
@@ -1415,7 +1415,7 @@ msgstr "حساب با تراکنش موجود قابل حذف نیست"
 #: erpnext/accounts/doctype/account/account.py:261
 #: erpnext/accounts/doctype/account/account.py:392
 msgid "Account with existing transaction cannot be converted to ledger"
-msgstr "حساب با تراکنش موجود را نمی توان به دفتر کل تبدیل کرد"
+msgstr "حساب با تراکنش موجود را نمی‌توان به دفتر کل تبدیل کرد"
 
 #: erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py:56
 msgid "Account {0} added multiple times"
@@ -1467,7 +1467,7 @@ msgstr "حساب {0} نامعتبر است. ارز حساب باید {1} باش�
 
 #: erpnext/accounts/doctype/account/account.py:148
 msgid "Account {0}: Parent account {1} can not be a ledger"
-msgstr "حساب {0}: حساب والد {1} نمی تواند دفتر کل باشد"
+msgstr "حساب {0}: حساب والد {1} نمی‌تواند دفتر کل باشد"
 
 #: erpnext/accounts/doctype/account/account.py:154
 msgid "Account {0}: Parent account {1} does not belong to company: {2}"
@@ -1479,11 +1479,11 @@ msgstr "حساب {0}: حساب والد {1} وجود ندارد"
 
 #: erpnext/accounts/doctype/account/account.py:145
 msgid "Account {0}: You can not assign itself as parent account"
-msgstr "حساب {0}: شما نمی توانید خود را به عنوان حساب والد اختصاص دهید"
+msgstr "حساب {0}: شما نمی‌توانید خود را به عنوان حساب والد اختصاص دهید"
 
 #: erpnext/accounts/general_ledger.py:418
 msgid "Account: <b>{0}</b> is capital Work in progress and can not be updated by Journal Entry"
-msgstr "حساب: <b>{0}</b> یک کار سرمایه ای در حال انجام است و نمی توان آن را با ثبت دفتر روزنامه به روز کرد"
+msgstr "حساب: <b>{0}</b> یک کار سرمایه ای در حال انجام است و نمی‌توان آن را با ثبت دفتر روزنامه به روز کرد"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:278
 msgid "Account: {0} can only be updated via Stock Transactions"
@@ -1825,7 +1825,7 @@ msgstr "دوره حسابداری با {0} همپوشانی دارد"
 #. 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Accounting entries are frozen up to this date. Nobody can create or modify entries except users with the role specified below"
-msgstr "ورودی های حسابداری تا این تاریخ مسدود شده است. هیچ کس نمی تواند ورودی ها را ایجاد یا تغییر دهد، به جز کاربرانی که نقش مشخص شده در زیر را دارند"
+msgstr "ورودی های حسابداری تا این تاریخ مسدود شده است. هیچ کس نمی‌تواند ورودی ها را ایجاد یا تغییر دهد، به جز کاربرانی که نقش مشخص شده در زیر را دارند"
 
 #. Label of the applicable_on_account (Link) field in DocType 'Applicable On
 #. Account'
@@ -2136,7 +2136,7 @@ msgstr "کاربر حسابداری"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1234
 msgid "Accounts table cannot be blank."
-msgstr "جدول حساب ها نمی تواند خالی باشد."
+msgstr "جدول حساب ها نمی‌تواند خالی باشد."
 
 #. Label of the merge_accounts (Table) field in DocType 'Ledger Merge'
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.json
@@ -2566,7 +2566,7 @@ msgstr "مقدار واقعی موجود در انبار"
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1511
 #: erpnext/public/js/controllers/accounts.js:176
 msgid "Actual type tax cannot be included in Item rate in row {0}"
-msgstr "مالیات نوع واقعی را نمی توان در نرخ آیتم در ردیف {0} لحاظ کرد"
+msgstr "مالیات نوع واقعی را نمی‌توان در نرخ آیتم در ردیف {0} لحاظ کرد"
 
 #. Option for the 'Add Or Deduct' (Select) field in DocType 'Advance Taxes and
 #. Charges'
@@ -2780,7 +2780,7 @@ msgstr "اضافه یا کسر"
 
 #: erpnext/utilities/activation.py:113
 msgid "Add the rest of your organization as your users. You can also add invite Customers to your portal by adding them from Contacts"
-msgstr "بقیه سازمان خود را به عنوان کاربران خود اضافه کنید. همچنین می توانید با افزودن مشتریان دعوت شده از مخاطبین، آنها را به پورتال خود اضافه کنید"
+msgstr "بقیه سازمان خود را به عنوان کاربران خود اضافه کنید. همچنین می‌توانید با افزودن مشتریان دعوت شده از مخاطبین، آنها را به پورتال خود اضافه کنید"
 
 #. Label of the get_weekly_off_dates (Button) field in DocType 'Holiday List'
 #. Label of the get_local_holidays (Button) field in DocType 'Holiday List'
@@ -3383,11 +3383,11 @@ msgstr "مبلغ پیش پرداخت"
 
 #: erpnext/controllers/taxes_and_totals.py:821
 msgid "Advance amount cannot be greater than {0} {1}"
-msgstr "مبلغ پیش پرداخت نمی تواند بیشتر از {0} {1} باشد"
+msgstr "مبلغ پیش پرداخت نمی‌تواند بیشتر از {0} {1} باشد"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:816
 msgid "Advance paid against {0} {1} cannot be greater than Grand Total {2}"
-msgstr "پیش پرداخت در مقابل {0} {1} نمی تواند بیشتر از جمع کل {2} باشد"
+msgstr "پیش پرداخت در مقابل {0} {1} نمی‌تواند بیشتر از جمع کل {2} باشد"
 
 #. Description of the 'Only Include Allocated Payments' (Check) field in
 #. DocType 'Purchase Invoice'
@@ -3673,7 +3673,7 @@ msgstr "عوامل"
 #. Description of a DocType
 #: erpnext/selling/doctype/product_bundle/product_bundle.json
 msgid "Aggregate a group of Items into another Item. This is useful if you are maintaining the stock of the packed items and not the bundled item"
-msgstr "گروهی از آیتم‌ها را در یک آیتم دیگر جمع کنید. اگر موجودی آیتم‌های بسته بندی شده را نگهداری می کنید و نه آیتم باندل شده، مفید است"
+msgstr "گروهی از آیتم‌ها را در یک آیتم دیگر جمع کنید. اگر موجودی آیتم‌های بسته بندی شده را نگهداری می‌کنید و نه آیتم باندل شده، مفید است"
 
 #: erpnext/setup/setup_wizard/data/industry_type.txt:4
 msgid "Agriculture"
@@ -3916,7 +3916,7 @@ msgstr "تمام نظرات و ایمیل ها از یک سند به سند جد
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1072
 msgid "All the required items (raw materials) will be fetched from BOM and populated in this table. Here you can also change the Source Warehouse for any item. And during the production, you can track transferred raw materials from this table."
-msgstr "تمام آیتم‌های مورد نیاز (مواد اولیه) از BOM واکشی شده و در این جدول پر می‌شود. در اینجا شما همچنین می توانید انبار منبع را برای هر آیتم تغییر دهید. و در حین تولید می توانید مواد اولیه انتقال یافته را از این جدول ردیابی کنید."
+msgstr "تمام آیتم‌های مورد نیاز (مواد اولیه) از BOM واکشی شده و در این جدول پر می‌شود. در اینجا شما همچنین می‌توانید انبار منبع را برای هر آیتم تغییر دهید. و در حین تولید می‌توانید مواد اولیه انتقال یافته را از این جدول ردیابی کنید."
 
 #: erpnext/stock/doctype/delivery_note/delivery_note.py:821
 msgid "All these items have already been Invoiced/Returned"
@@ -4006,11 +4006,11 @@ msgstr "مبلغ تخصیص یافته"
 
 #: erpnext/accounts/utils.py:636
 msgid "Allocated amount cannot be greater than unadjusted amount"
-msgstr "مبلغ تخصیصی نمی تواند بیشتر از مبلغ تعدیل نشده باشد"
+msgstr "مبلغ تخصیصی نمی‌تواند بیشتر از مبلغ تعدیل نشده باشد"
 
 #: erpnext/accounts/utils.py:634
 msgid "Allocated amount cannot be negative"
-msgstr "مبلغ تخصیصی نمی تواند منفی باشد"
+msgstr "مبلغ تخصیصی نمی‌تواند منفی باشد"
 
 #. Label of the allocation (Table) field in DocType 'Payment Reconciliation'
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.js:266
@@ -4402,7 +4402,7 @@ msgstr "آیتم جایگزین نباید با کد آیتم مشابه باش�
 
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:378
 msgid "Alternatively, you can download the template and fill your data in."
-msgstr "همچنین می توانید الگو را دانلود کرده و داده های خود را پر کنید."
+msgstr "همچنین می‌توانید الگو را دانلود کرده و داده های خود را پر کنید."
 
 #. Label of the amended_from (Link) field in DocType 'Bank Guarantee'
 #. Label of the amended_from (Link) field in DocType 'Bank Transaction'
@@ -5328,7 +5328,7 @@ msgstr "نقش تأیید کننده (بالاتر از مقدار مجاز)"
 
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.py:79
 msgid "Approving Role cannot be same as role the rule is Applicable To"
-msgstr "نقش تأیید نمی تواند با نقشی که قانون برای آن قابل اعمال است یکسان باشد"
+msgstr "نقش تأیید نمی‌تواند با نقشی که قانون برای آن قابل اعمال است یکسان باشد"
 
 #. Label of the approving_user (Link) field in DocType 'Authorization Rule'
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.json
@@ -5337,7 +5337,7 @@ msgstr "تایید کاربر (بالاتر از مقدار مجاز)"
 
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.py:77
 msgid "Approving User cannot be same as user the rule is Applicable To"
-msgstr "تأیید کاربر نمی تواند مشابه کاربر باشد که قانون برای آن قابل اعمال است"
+msgstr "تأیید کاربر نمی‌تواند مشابه کاربر باشد که قانون برای آن قابل اعمال است"
 
 #. Description of the 'Enable Fuzzy Matching' (Check) field in DocType
 #. 'Accounts Settings'
@@ -5352,7 +5352,7 @@ msgstr "آر (100 متر مربع)"
 
 #: erpnext/public/js/utils/demo.js:20
 msgid "Are you sure you want to clear all demo data?"
-msgstr "آیا مطمئن هستید که می خواهید تمام داده های نمایشی را پاک کنید؟"
+msgstr "آیا مطمئن هستید که می‌خواهید تمام داده های نمایشی را پاک کنید؟"
 
 #: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:451
 msgid "Are you sure you want to delete this Item?"
@@ -5364,7 +5364,7 @@ msgstr ""
 
 #: erpnext/accounts/doctype/subscription/subscription.js:75
 msgid "Are you sure you want to restart this subscription?"
-msgstr "آیا مطمئن هستید که می خواهید این اشتراک را مجدداً راه‌اندازی کنید؟"
+msgstr "آیا مطمئن هستید که می‌خواهید این اشتراک را مجدداً راه‌اندازی کنید؟"
 
 #. Label of the area (Float) field in DocType 'Location'
 #. Name of a UOM
@@ -5417,11 +5417,11 @@ msgstr "از آنجایی که تراکنش‌های ارسالی موجود د�
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:214
 msgid "As there are negative stock, you can not enable {0}."
-msgstr "از آنجایی که موجودی منفی وجود دارد، نمی توانید {0} را فعال کنید."
+msgstr "از آنجایی که موجودی منفی وجود دارد، نمی‌توانید {0} را فعال کنید."
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:228
 msgid "As there are reserved stock, you cannot disable {0}."
-msgstr "از آنجایی که موجودی رزرو شده وجود دارد، نمی توانید {0} را غیرفعال کنید."
+msgstr "از آنجایی که موجودی رزرو شده وجود دارد، نمی‌توانید {0} را غیرفعال کنید."
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:990
 msgid "As there are sufficient Sub Assembly Items, Work Order is not required for Warehouse {0}."
@@ -5434,7 +5434,7 @@ msgstr "از آنجایی که مواد اولیه کافی وجود دارد، 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:182
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:194
 msgid "As {0} is enabled, you can not enable {1}."
-msgstr "از آنجایی که {0} فعال است، نمی توانید {1} را فعال کنید."
+msgstr "از آنجایی که {0} فعال است، نمی‌توانید {1} را فعال کنید."
 
 #. Label of the po_items (Table) field in DocType 'Production Plan'
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
@@ -5806,7 +5806,7 @@ msgstr "تعدیل ارزش دارایی"
 
 #: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py:74
 msgid "Asset Value Adjustment cannot be posted before Asset's purchase date <b>{0}</b>."
-msgstr "تعدیل ارزش دارایی را نمی توان قبل از تاریخ خرید دارایی پست کرد <b>{0}</b>."
+msgstr "تعدیل ارزش دارایی را نمی‌توان قبل از تاریخ خرید دارایی پست کرد <b>{0}</b>."
 
 #. Label of a chart in the Assets Workspace
 #: erpnext/assets/dashboard_fixtures.py:56
@@ -5820,11 +5820,11 @@ msgstr "دارایی لغو شد"
 
 #: erpnext/assets/doctype/asset/asset.py:532
 msgid "Asset cannot be cancelled, as it is already {0}"
-msgstr "دارایی را نمی توان لغو کرد، زیرا قبلاً {0} است"
+msgstr "دارایی را نمی‌توان لغو کرد، زیرا قبلاً {0} است"
 
 #: erpnext/assets/doctype/asset/depreciation.py:507
 msgid "Asset cannot be scrapped before the last depreciation entry."
-msgstr "دارایی را نمی توان قبل از آخرین ثبت استهلاک اسقاط کرد."
+msgstr "دارایی را نمی‌توان قبل از آخرین ثبت استهلاک اسقاط کرد."
 
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:638
 msgid "Asset capitalized after Asset Capitalization {0} was submitted"
@@ -5904,7 +5904,7 @@ msgstr "دارایی پس از اتمام تعمیر دارایی به روز ش
 
 #: erpnext/assets/doctype/asset_movement/asset_movement.py:106
 msgid "Asset {0} cannot be received at a location and given to an employee in a single movement"
-msgstr "دارایی {0} را نمی توان در یک مکان دریافت کرد و در یک حرکت به کارمند داد"
+msgstr "دارایی {0} را نمی‌توان در یک مکان دریافت کرد و در یک حرکت به کارمند داد"
 
 #: erpnext/assets/doctype/asset/depreciation.py:440
 msgid "Asset {0} cannot be scrapped, as it is already {1}"
@@ -6058,7 +6058,7 @@ msgstr "حداقل یک انبار اجباری است"
 
 #: erpnext/manufacturing/doctype/routing/routing.py:50
 msgid "At row #{0}: the sequence id {1} cannot be less than previous row sequence id {2}"
-msgstr "در ردیف #{0}: شناسه دنباله {1} نمی تواند کمتر از شناسه دنباله ردیف قبلی {2} باشد."
+msgstr "در ردیف #{0}: شناسه دنباله {1} نمی‌تواند کمتر از شناسه دنباله ردیف قبلی {2} باشد."
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:825
 msgid "At row {0}: Batch No is mandatory for Item {1}"
@@ -6933,11 +6933,11 @@ msgstr "BOM شامل هیچ آیتم موجودی نیست"
 
 #: erpnext/manufacturing/doctype/bom_update_log/bom_updation_utils.py:85
 msgid "BOM recursion: {0} cannot be child of {1}"
-msgstr "بازگشت BOM: {0} نمی تواند فرزند {1} باشد"
+msgstr "بازگشت BOM: {0} نمی‌تواند فرزند {1} باشد"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:667
 msgid "BOM recursion: {1} cannot be parent or child of {0}"
-msgstr "بازگشت BOM: {1} نمی تواند والد یا فرزند {0} باشد"
+msgstr "بازگشت BOM: {1} نمی‌تواند والد یا فرزند {0} باشد"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1314
 msgid "BOM {0} does not belong to Item {1}"
@@ -7354,11 +7354,11 @@ msgstr "تراکنش بانکی {0} به روز شد"
 
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:547
 msgid "Bank account cannot be named as {0}"
-msgstr "حساب بانکی نمی تواند به عنوان {0} نامگذاری شود"
+msgstr "حساب بانکی نمی‌تواند به عنوان {0} نامگذاری شود"
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.py:146
 msgid "Bank account {0} already exists and could not be created again"
-msgstr "حساب بانکی {0} از قبل وجود دارد و نمی توان دوباره ایجاد کرد"
+msgstr "حساب بانکی {0} از قبل وجود دارد و نمی‌توان دوباره ایجاد کرد"
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:158
 msgid "Bank accounts added"
@@ -8025,7 +8025,7 @@ msgstr "تعداد فاصله صورتحساب"
 
 #: erpnext/accounts/doctype/subscription_plan/subscription_plan.py:41
 msgid "Billing Interval Count cannot be less than 1"
-msgstr "تعداد فاصله صورتحساب نمی تواند کمتر از 1 باشد"
+msgstr "تعداد فاصله صورتحساب نمی‌تواند کمتر از 1 باشد"
 
 #: erpnext/accounts/doctype/subscription/subscription.py:363
 msgid "Billing Interval in Subscription Plan must be Month to follow calendar months"
@@ -8532,11 +8532,11 @@ msgstr "گزارش انحراف بودجه"
 
 #: erpnext/accounts/doctype/budget/budget.py:98
 msgid "Budget cannot be assigned against Group Account {0}"
-msgstr "بودجه را نمی توان به حساب گروهی {0} اختصاص داد"
+msgstr "بودجه را نمی‌توان به حساب گروهی {0} اختصاص داد"
 
 #: erpnext/accounts/doctype/budget/budget.py:105
 msgid "Budget cannot be assigned against {0}, as it's not an Income or Expense account"
-msgstr "بودجه را نمی توان به {0} اختصاص داد، زیرا این حساب درآمد یا هزینه نیست"
+msgstr "بودجه را نمی‌توان به {0} اختصاص داد، زیرا این حساب درآمد یا هزینه نیست"
 
 #: erpnext/accounts/doctype/fiscal_year/fiscal_year_dashboard.py:8
 msgid "Budgets"
@@ -9001,11 +9001,11 @@ msgstr "قابل تایید توسط {0}"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1917
 msgid "Can not close Work Order. Since {0} Job Cards are in Work In Progress state."
-msgstr "نمی توان دستور کار را بست. از آنجایی که کارت کارهای {0} در حالت کار در حال انجام هستند."
+msgstr "نمی‌توان دستور کار را بست. از آنجایی که کارت کارهای {0} در حالت کار در حال انجام هستند."
 
 #: erpnext/accounts/report/pos_register/pos_register.py:124
 msgid "Can not filter based on Cashier, if grouped by Cashier"
-msgstr "در صورت گروه بندی بر اساس صندوقدار، نمی توان بر اساس صندوقدار فیلتر کرد"
+msgstr "در صورت گروه بندی بر اساس صندوقدار، نمی‌توان بر اساس صندوقدار فیلتر کرد"
 
 #: erpnext/accounts/report/general_ledger/general_ledger.py:70
 msgid "Can not filter based on Child Account, if grouped by Account"
@@ -9013,19 +9013,19 @@ msgstr "اگر براساس حساب گروه‌بندی شود، نمی‌تو�
 
 #: erpnext/accounts/report/pos_register/pos_register.py:121
 msgid "Can not filter based on Customer, if grouped by Customer"
-msgstr "اگر بر اساس مشتری گروه بندی شود، نمی توان بر اساس مشتری فیلتر کرد"
+msgstr "اگر بر اساس مشتری گروه بندی شود، نمی‌توان بر اساس مشتری فیلتر کرد"
 
 #: erpnext/accounts/report/pos_register/pos_register.py:118
 msgid "Can not filter based on POS Profile, if grouped by POS Profile"
-msgstr "اگر براساس نمایه POS گروه بندی شود، نمی توان بر اساس نمایه POS فیلتر کرد"
+msgstr "اگر براساس نمایه POS گروه بندی شود، نمی‌توان بر اساس نمایه POS فیلتر کرد"
 
 #: erpnext/accounts/report/pos_register/pos_register.py:127
 msgid "Can not filter based on Payment Method, if grouped by Payment Method"
-msgstr "اگر بر اساس روش پرداخت گروه بندی شود، نمی توان بر اساس روش پرداخت فیلتر کرد"
+msgstr "اگر بر اساس روش پرداخت گروه بندی شود، نمی‌توان بر اساس روش پرداخت فیلتر کرد"
 
 #: erpnext/accounts/report/general_ledger/general_ledger.py:73
 msgid "Can not filter based on Voucher No, if grouped by Voucher"
-msgstr "اگر بر اساس کوپن گروه بندی شود، نمی توان بر اساس شماره کوپن فیلتر کرد"
+msgstr "اگر بر اساس سند مالی گروه بندی شود، نمی‌توان بر اساس شماره سند مالی فیلتر کرد"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1294
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2910
@@ -9040,7 +9040,7 @@ msgstr "فقط در صورتی می‌توان ردیف را ارجاع داد �
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:149
 msgid "Can't change the valuation method, as there are transactions against some items which do not have its own valuation method"
-msgstr "نمی توان روش ارزش گذاری را تغییر داد، زیرا معاملاتی در برابر برخی اقلام وجود دارد که روش ارزش گذاری خاص خود را ندارند."
+msgstr "نمی‌توان روش ارزش گذاری را تغییر داد، زیرا معاملاتی در برابر برخی اقلام وجود دارد که روش ارزش گذاری خاص خود را ندارند."
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:121
 msgid "Can't disable batch wise valuation for active batches."
@@ -9197,17 +9197,17 @@ msgstr "لغو شده"
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:90
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.py:215
 msgid "Cannot Calculate Arrival Time as Driver Address is Missing."
-msgstr "نمی توان زمان رسیدن را محاسبه کرد زیرا آدرس راننده جا افتاده است."
+msgstr "نمی‌توان زمان رسیدن را محاسبه کرد زیرا آدرس راننده جا افتاده است."
 
 #: erpnext/stock/doctype/item/item.py:623
 #: erpnext/stock/doctype/item/item.py:636
 #: erpnext/stock/doctype/item/item.py:650
 msgid "Cannot Merge"
-msgstr "نمی توان ادغام کرد"
+msgstr "نمی‌توان ادغام کرد"
 
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:123
 msgid "Cannot Optimize Route as Driver Address is Missing."
-msgstr "نمی توان مسیر را بهینه کرد زیرا آدرس راننده وجود ندارد."
+msgstr "نمی‌توان مسیر را بهینه کرد زیرا آدرس راننده وجود ندارد."
 
 #: erpnext/setup/doctype/employee/employee.py:182
 msgid "Cannot Relieve Employee"
@@ -9219,7 +9219,7 @@ msgstr "نمی‌توان ورودی‌های دفتر کل را برای کوپ
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:96
 msgid "Cannot amend {0} {1}, please create a new one instead."
-msgstr "نمی توان {0} {1} را اصلاح کرد، لطفاً در عوض یک مورد جدید ایجاد کنید."
+msgstr "نمی‌توان {0} {1} را اصلاح کرد، لطفاً در عوض یک مورد جدید ایجاد کنید."
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:292
 msgid "Cannot apply TDS against multiple parties in one entry"
@@ -9227,7 +9227,7 @@ msgstr "نمی‌توان TDS را در یک ثبت در مقابل چندین �
 
 #: erpnext/stock/doctype/item/item.py:305
 msgid "Cannot be a fixed asset item as Stock Ledger is created."
-msgstr "نمی تواند یک مورد دارایی ثابت باشد زیرا دفتر کل موجودی ایجاد می‌شود."
+msgstr "نمی‌تواند یک مورد دارایی ثابت باشد زیرا دفتر کل موجودی ایجاد می‌شود."
 
 #: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py:206
 msgid "Cannot cancel as processing of cancelled documents is pending."
@@ -9235,35 +9235,35 @@ msgstr ""
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:772
 msgid "Cannot cancel because submitted Stock Entry {0} exists"
-msgstr "نمی توان لغو کرد زیرا ثبت موجودی ارسال شده {0} وجود دارد"
+msgstr "نمی‌توان لغو کرد زیرا ثبت موجودی ارسال شده {0} وجود دارد"
 
 #: erpnext/stock/stock_ledger.py:200
 msgid "Cannot cancel the transaction. Reposting of item valuation on submission is not completed yet."
-msgstr "نمی توان تراکنش را لغو کرد. ارسال مجدد ارزیابی اقلام هنگام ارسال هنوز تکمیل نشده است."
+msgstr "نمی‌توان تراکنش را لغو کرد. ارسال مجدد ارزیابی اقلام هنگام ارسال هنوز تکمیل نشده است."
 
 #: erpnext/controllers/buying_controller.py:880
 msgid "Cannot cancel this document as it is linked with submitted asset {0}. Please cancel it to continue."
-msgstr "نمی توان این سند را لغو کرد زیرا با دارایی ارسال شده {0} پیوند داده شده است. لطفاً برای ادامه آن را لغو کنید."
+msgstr "نمی‌توان این سند را لغو کرد زیرا با دارایی ارسال شده {0} پیوند داده شده است. لطفاً برای ادامه آن را لغو کنید."
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:350
 msgid "Cannot cancel transaction for Completed Work Order."
-msgstr "نمی توان تراکنش را برای دستور کار تکمیل شده لغو کرد."
+msgstr "نمی‌توان تراکنش را برای دستور کار تکمیل شده لغو کرد."
 
 #: erpnext/stock/doctype/item/item.py:880
 msgid "Cannot change Attributes after stock transaction. Make a new Item and transfer stock to the new Item"
-msgstr "پس از تراکنش موجودی نمی توان ویژگی ها را تغییر داد. یک آیتم جدید بسازید و موجودی را به آیتم جدید منتقل کنید"
+msgstr "پس از تراکنش موجودی نمی‌توان ویژگی ها را تغییر داد. یک آیتم جدید بسازید و موجودی را به آیتم جدید منتقل کنید"
 
 #: erpnext/accounts/doctype/fiscal_year/fiscal_year.py:49
 msgid "Cannot change Fiscal Year Start Date and Fiscal Year End Date once the Fiscal Year is saved."
-msgstr "پس از ذخیره سال مالی، نمی توان تاریخ شروع سال مالی و تاریخ پایان سال مالی را تغییر داد."
+msgstr "پس از ذخیره سال مالی، نمی‌توان تاریخ شروع سال مالی و تاریخ پایان سال مالی را تغییر داد."
 
 #: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:73
 msgid "Cannot change Reference Document Type."
-msgstr "نمی توان نوع سند مرجع را تغییر داد."
+msgstr "نمی‌توان نوع سند مرجع را تغییر داد."
 
 #: erpnext/accounts/deferred_revenue.py:51
 msgid "Cannot change Service Stop Date for item in row {0}"
-msgstr "نمی توان تاریخ توقف سرویس را برای مورد در ردیف {0} تغییر داد"
+msgstr "نمی‌توان تاریخ توقف سرویس را برای مورد در ردیف {0} تغییر داد"
 
 #: erpnext/stock/doctype/item/item.py:871
 msgid "Cannot change Variant properties after stock transaction. You will have to make a new Item to do this."
@@ -9271,31 +9271,31 @@ msgstr "پس از تراکنش موجودی نمی‌توان ویژگی های 
 
 #: erpnext/setup/doctype/company/company.py:235
 msgid "Cannot change company's default currency, because there are existing transactions. Transactions must be cancelled to change the default currency."
-msgstr "نمی توان ارز پیش فرض شرکت را تغییر داد، زیرا تراکنش های موجود وجود دارد. برای تغییر واحد پول پیش‌فرض، تراکنش‌ها باید لغو شوند."
+msgstr "نمی‌توان ارز پیش فرض شرکت را تغییر داد، زیرا تراکنش های موجود وجود دارد. برای تغییر واحد پول پیش‌فرض، تراکنش‌ها باید لغو شوند."
 
 #: erpnext/projects/doctype/task/task.py:139
 msgid "Cannot complete task {0} as its dependant task {1} are not completed / cancelled."
-msgstr "نمی توان کار {0} را تکمیل کرد زیرا تسک وابسته آن {1} تکمیل نشده / لغو شد."
+msgstr "نمی‌توان کار {0} را تکمیل کرد زیرا تسک وابسته آن {1} تکمیل نشده / لغو شد."
 
 #: erpnext/accounts/doctype/cost_center/cost_center.py:61
 msgid "Cannot convert Cost Center to ledger as it has child nodes"
-msgstr "نمی توان مرکز هزینه را به دفتر کل تبدیل کرد زیرا دارای گره های فرزند است"
+msgstr "نمی‌توان مرکز هزینه را به دفتر کل تبدیل کرد زیرا دارای گره های فرزند است"
 
 #: erpnext/projects/doctype/task/task.js:49
 msgid "Cannot convert Task to non-group because the following child Tasks exist: {0}."
-msgstr "نمی توان تسک را به غیر گروهی تبدیل کرد زیرا تسک‌ها فرزند زیر وجود دارد: {0}."
+msgstr "نمی‌توان تسک را به غیر گروهی تبدیل کرد زیرا تسک‌ها فرزند زیر وجود دارد: {0}."
 
 #: erpnext/accounts/doctype/account/account.py:403
 msgid "Cannot convert to Group because Account Type is selected."
-msgstr "نمی توان به گروه تبدیل کرد زیرا نوع حساب انتخاب شده است."
+msgstr "نمی‌توان به گروه تبدیل کرد زیرا نوع حساب انتخاب شده است."
 
 #: erpnext/accounts/doctype/account/account.py:264
 msgid "Cannot covert to Group because Account Type is selected."
-msgstr "نمی توان در گروه پنهان کرد زیرا نوع حساب انتخاب شده است."
+msgstr "نمی‌توان در گروه پنهان کرد زیرا نوع حساب انتخاب شده است."
 
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:936
 msgid "Cannot create Stock Reservation Entries for future dated Purchase Receipts."
-msgstr "نمی توان ورودی های رزرو موجودی را برای رسیدهای خرید با تاریخ آینده ایجاد کرد."
+msgstr "نمی‌توان ورودی های رزرو موجودی را برای رسیدهای خرید با تاریخ آینده ایجاد کرد."
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:1669
 #: erpnext/stock/doctype/pick_list/pick_list.py:181
@@ -9304,15 +9304,15 @@ msgstr "نمی‌توان فهرست انتخابی برای سفارش فروش
 
 #: erpnext/accounts/general_ledger.py:132
 msgid "Cannot create accounting entries against disabled accounts: {0}"
-msgstr "نمی توان ورودی های حسابداری را در برابر حساب های غیرفعال ایجاد کرد: {0}"
+msgstr "نمی‌توان ورودی های حسابداری را در برابر حساب های غیرفعال ایجاد کرد: {0}"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1026
 msgid "Cannot deactivate or cancel BOM as it is linked with other BOMs"
-msgstr "نمی توان BOM را غیرفعال یا لغو کرد زیرا با BOM های دیگر مرتبط است"
+msgstr "نمی‌توان BOM را غیرفعال یا لغو کرد زیرا با BOM های دیگر مرتبط است"
 
 #: erpnext/crm/doctype/opportunity/opportunity.py:277
 msgid "Cannot declare as lost, because Quotation has been made."
-msgstr "نمی توان به عنوان از دست رفته علام کرد، زیرا پیش فاکتور ساخته شده است."
+msgstr "نمی‌توان به عنوان از دست رفته علام کرد، زیرا پیش فاکتور ساخته شده است."
 
 #: erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js:16
 #: erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js:26
@@ -9325,7 +9325,7 @@ msgstr ""
 
 #: erpnext/stock/doctype/serial_no/serial_no.py:117
 msgid "Cannot delete Serial No {0}, as it is used in stock transactions"
-msgstr "نمی توان شماره سریال {0} را حذف کرد، زیرا در معاملات موجودی استفاده می‌شود"
+msgstr "نمی‌توان شماره سریال {0} را حذف کرد، زیرا در معاملات موجودی استفاده می‌شود"
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:113
 msgid "Cannot disable batch wise valuation for FIFO valuation method."
@@ -9333,12 +9333,12 @@ msgstr ""
 
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:101
 msgid "Cannot enqueue multi docs for one company. {0} is already queued/running for company: {1}"
-msgstr "نمی توان چند سند را برای یک شرکت در صف قرار داد. {0} قبلاً برای شرکت: {1} در صف/در حال اجراست"
+msgstr "نمی‌توان چند سند را برای یک شرکت در صف قرار داد. {0} قبلاً برای شرکت: {1} در صف/در حال اجراست"
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:685
 #: erpnext/selling/doctype/sales_order/sales_order.py:708
 msgid "Cannot ensure delivery by Serial No as Item {0} is added with and without Ensure Delivery by Serial No."
-msgstr "نمی توان از تحویل با شماره سریال اطمینان حاصل کرد زیرا آیتم {0} با و بدون اطمینان از تحویل با شماره سریال اضافه شده است."
+msgstr "نمی‌توان از تحویل با شماره سریال اطمینان حاصل کرد زیرا آیتم {0} با و بدون اطمینان از تحویل با شماره سریال اضافه شده است."
 
 #: erpnext/public/js/utils/barcode_scanner.js:54
 msgid "Cannot find Item with this Barcode"
@@ -9346,7 +9346,7 @@ msgstr "نمی‌توان آیتمی را با این بارکد پیدا کرد
 
 #: erpnext/controllers/accounts_controller.py:3376
 msgid "Cannot find a default warehouse for item {0}. Please set one in the Item Master or in Stock Settings."
-msgstr "نمی توان یک انبار پیش فرض برای آیتم {0} پیدا کرد. لطفاً یکی را در مدیریت آیتم یا در تنظیمات موجودی تنظیم کنید."
+msgstr "نمی‌توان یک انبار پیش فرض برای آیتم {0} پیدا کرد. لطفاً یکی را در مدیریت آیتم یا در تنظیمات موجودی تنظیم کنید."
 
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:497
 msgid "Cannot make any transactions until the deletion job is completed"
@@ -9362,25 +9362,25 @@ msgstr "نمی‌توان آیتم {0} بیشتر از مقدار سفارش ف�
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1110
 msgid "Cannot produce more item for {0}"
-msgstr "نمی توان مورد بیشتری برای {0} تولید کرد"
+msgstr "نمی‌توان مورد بیشتری برای {0} تولید کرد"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1114
 msgid "Cannot produce more than {0} items for {1}"
-msgstr "نمی توان بیش از {0} مورد برای {1} تولید کرد"
+msgstr "نمی‌توان بیش از {0} مورد برای {1} تولید کرد"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:355
 msgid "Cannot receive from customer against negative outstanding"
-msgstr "نمی توان از مشتری در برابر معوقات منفی دریافت کرد"
+msgstr "نمی‌توان از مشتری در برابر معوقات منفی دریافت کرد"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1496
 #: erpnext/controllers/accounts_controller.py:2855
 #: erpnext/public/js/controllers/accounts.js:100
 msgid "Cannot refer row number greater than or equal to current row number for this Charge type"
-msgstr "نمی توان شماره ردیف را بزرگتر یا مساوی با شماره ردیف فعلی برای این نوع شارژ ارجاع داد"
+msgstr "نمی‌توان شماره ردیف را بزرگتر یا مساوی با شماره ردیف فعلی برای این نوع شارژ ارجاع داد"
 
 #: erpnext/accounts/doctype/bank/bank.js:66
 msgid "Cannot retrieve link token for update. Check Error Log for more information"
-msgstr "نمی توان توکن پیوند را برای به روز رسانی بازیابی کرد. برای اطلاعات بیشتر Log خطا را بررسی کنید"
+msgstr "نمی‌توان توکن پیوند را برای به روز رسانی بازیابی کرد. برای اطلاعات بیشتر Log خطا را بررسی کنید"
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:68
 msgid "Cannot retrieve link token. Check Error Log for more information"
@@ -9393,31 +9393,31 @@ msgstr "توکن پیوند بازیابی نمی‌شود. برای اطلاع�
 #: erpnext/public/js/controllers/accounts.js:94
 #: erpnext/public/js/controllers/taxes_and_totals.js:457
 msgid "Cannot select charge type as 'On Previous Row Amount' or 'On Previous Row Total' for first row"
-msgstr "نمی توان نوع شارژ را به عنوان «بر مقدار ردیف قبلی» یا «بر مجموع ردیف قبلی» برای ردیف اول انتخاب کرد"
+msgstr "نمی‌توان نوع شارژ را به عنوان «بر مقدار ردیف قبلی» یا «بر مجموع ردیف قبلی» برای ردیف اول انتخاب کرد"
 
 #: erpnext/selling/doctype/quotation/quotation.py:274
 msgid "Cannot set as Lost as Sales Order is made."
-msgstr "نمی توان آن را به عنوان گمشده تنظیم کرد زیرا سفارش فروش انجام می‌شود."
+msgstr "نمی‌توان آن را به عنوان گمشده تنظیم کرد زیرا سفارش فروش انجام می‌شود."
 
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.py:91
 msgid "Cannot set authorization on basis of Discount for {0}"
-msgstr "نمی توان مجوز را بر اساس تخفیف برای {0} تنظیم کرد"
+msgstr "نمی‌توان مجوز را بر اساس تخفیف برای {0} تنظیم کرد"
 
 #: erpnext/stock/doctype/item/item.py:714
 msgid "Cannot set multiple Item Defaults for a company."
-msgstr "نمی توان چندین مورد پیش فرض را برای یک شرکت تنظیم کرد."
+msgstr "نمی‌توان چندین مورد پیش فرض را برای یک شرکت تنظیم کرد."
 
 #: erpnext/controllers/accounts_controller.py:3524
 msgid "Cannot set quantity less than delivered quantity"
-msgstr "نمی توان مقدار کمتر از مقدار تحویلی را تنظیم کرد"
+msgstr "نمی‌توان مقدار کمتر از مقدار تحویلی را تنظیم کرد"
 
 #: erpnext/controllers/accounts_controller.py:3527
 msgid "Cannot set quantity less than received quantity"
-msgstr "نمی توان مقدار کمتر از مقدار دریافتی را تنظیم کرد"
+msgstr "نمی‌توان مقدار کمتر از مقدار دریافتی را تنظیم کرد"
 
 #: erpnext/stock/doctype/item_variant_settings/item_variant_settings.py:68
 msgid "Cannot set the field <b>{0}</b> for copying in variants"
-msgstr "نمی توان فیلد <b>{0}</b> را برای کپی در گونه‌ها تنظیم کرد"
+msgstr "نمی‌توان فیلد <b>{0}</b> را برای کپی در گونه‌ها تنظیم کرد"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:1959
 msgid "Cannot {0} from {1} without any negative outstanding invoice"
@@ -9445,7 +9445,7 @@ msgstr "برنامه ریزی ظرفیت"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:758
 msgid "Capacity Planning Error, planned start time can not be same as end time"
-msgstr "خطای برنامه ریزی ظرفیت، زمان شروع برنامه ریزی شده نمی تواند با زمان پایان یکسان باشد"
+msgstr "خطای برنامه ریزی ظرفیت، زمان شروع برنامه ریزی شده نمی‌تواند با زمان پایان یکسان باشد"
 
 #. Label of the capacity_planning_for_days (Int) field in DocType
 #. 'Manufacturing Settings'
@@ -9800,7 +9800,7 @@ msgstr "شریک کانال"
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2278
 #: erpnext/controllers/accounts_controller.py:2908
 msgid "Charge of type 'Actual' in row {0} cannot be included in Item Rate or Paid Amount"
-msgstr "هزینه از نوع \"واقعی\" در ردیف {0} نمی تواند در نرخ مورد یا مبلغ پرداختی لحاظ شود"
+msgstr "هزینه از نوع \"واقعی\" در ردیف {0} نمی‌تواند در نرخ مورد یا مبلغ پرداختی لحاظ شود"
 
 #. Option for the 'Account Type' (Select) field in DocType 'Account'
 #: erpnext/accounts/doctype/account/account.json
@@ -10036,15 +10036,15 @@ msgstr ""
 
 #: erpnext/projects/doctype/task/task.py:283
 msgid "Child Task exists for this Task. You can not delete this Task."
-msgstr "Child Task برای این Task وجود دارد. شما نمی توانید این Task را حذف کنید."
+msgstr "Child Task برای این Task وجود دارد. شما نمی‌توانید این Task را حذف کنید."
 
 #: erpnext/stock/doctype/warehouse/warehouse_tree.js:21
 msgid "Child nodes can be only created under 'Group' type nodes"
-msgstr "گره های فرزند را می توان فقط تحت گره های نوع \"گروهی\" ایجاد کرد"
+msgstr "گره های فرزند را می‌توان فقط تحت گره های نوع \"گروهی\" ایجاد کرد"
 
 #: erpnext/stock/doctype/warehouse/warehouse.py:99
 msgid "Child warehouse exists for this warehouse. You can not delete this warehouse."
-msgstr "انبار فرزند برای این انبار وجود دارد. شما نمی توانید این انبار را حذف کنید."
+msgstr "انبار فرزند برای این انبار وجود دارد. شما نمی‌توانید این انبار را حذف کنید."
 
 #. Option for the 'Capitalization Method' (Select) field in DocType 'Asset
 #. Capitalization'
@@ -10253,7 +10253,7 @@ msgstr "اسناد بسته"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1842
 msgid "Closed Work Order can not be stopped or Re-opened"
-msgstr "دستور کار بسته را نمی توان متوقف کرد یا دوباره باز کرد"
+msgstr "دستور کار بسته را نمی‌توان متوقف کرد یا دوباره باز کرد"
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:451
 msgid "Closed order cannot be cancelled. Unclose to cancel."
@@ -10942,7 +10942,7 @@ msgstr "مخفف شرکت"
 
 #: erpnext/public/js/setup_wizard.js:163
 msgid "Company Abbreviation cannot have more than 5 characters"
-msgstr "مخفف شرکت نمی تواند بیش از 5 کاراکتر داشته باشد"
+msgstr "مخفف شرکت نمی‌تواند بیش از 5 کاراکتر داشته باشد"
 
 #. Label of the account (Link) field in DocType 'Bank Account'
 #: erpnext/accounts/doctype/bank_account/bank_account.json
@@ -11069,7 +11069,7 @@ msgstr "نام شرکت"
 
 #: erpnext/public/js/setup_wizard.js:66
 msgid "Company Name cannot be Company"
-msgstr "نام شرکت نمی تواند شرکت باشد"
+msgstr "نام شرکت نمی‌تواند شرکت باشد"
 
 #: erpnext/accounts/custom/address.py:34
 msgid "Company Not Linked"
@@ -11308,7 +11308,7 @@ msgstr "تکمیل شده در"
 
 #: erpnext/projects/doctype/task/task.py:173
 msgid "Completed On cannot be greater than Today"
-msgstr "تکمیل شده در تاریخ نمی تواند بزرگتر از امروز باشد"
+msgstr "تکمیل شده در تاریخ نمی‌تواند بزرگتر از امروز باشد"
 
 #: erpnext/manufacturing/dashboard_fixtures.py:76
 msgid "Completed Operation"
@@ -11327,7 +11327,7 @@ msgstr "مقدار تکمیل شده"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1024
 msgid "Completed Qty cannot be greater than 'Qty to Manufacture'"
-msgstr "تعداد تکمیل شده نمی تواند بیشتر از «تعداد تا تولید» باشد"
+msgstr "تعداد تکمیل شده نمی‌تواند بیشتر از «تعداد تا تولید» باشد"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:217
 #: erpnext/manufacturing/doctype/job_card/job_card.js:285
@@ -11643,7 +11643,7 @@ msgstr "مقدار مصرف شده"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1360
 msgid "Consumed Qty cannot be greater than Reserved Qty for item {0}"
-msgstr "تعداد مصرف شده نمی تواند بیشتر از مقدار رزرو شده برای آیتم {0} باشد"
+msgstr "تعداد مصرف شده نمی‌تواند بیشتر از مقدار رزرو شده برای آیتم {0} باشد"
 
 #. Label of the consumed_quantity (Data) field in DocType 'Asset Repair
 #. Consumed Item'
@@ -12103,7 +12103,7 @@ msgstr ""
 
 #: erpnext/controllers/accounts_controller.py:2674
 msgid "Conversion rate cannot be 0 or 1"
-msgstr "نرخ تبدیل نمی تواند 0 یا 1 باشد"
+msgstr "نرخ تبدیل نمی‌تواند 0 یا 1 باشد"
 
 #. Label of the clean_description_html (Check) field in DocType 'Stock
 #. Settings'
@@ -12402,7 +12402,7 @@ msgstr "مرکز هزینه و بودجه"
 
 #: erpnext/accounts/doctype/cost_center/cost_center.py:75
 msgid "Cost Center is a part of Cost Center Allocation, hence cannot be converted to a group"
-msgstr "مرکز هزینه بخشی از تخصیص مرکز هزینه است، بنابراین نمی توان آن را به یک گروه تبدیل کرد"
+msgstr "مرکز هزینه بخشی از تخصیص مرکز هزینه است، بنابراین نمی‌توان آن را به یک گروه تبدیل کرد"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1356
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:823
@@ -12411,19 +12411,19 @@ msgstr "مرکز هزینه در ردیف {0} جدول مالیات برای ن�
 
 #: erpnext/accounts/doctype/cost_center/cost_center.py:72
 msgid "Cost Center with Allocation records can not be converted to a group"
-msgstr "مرکز هزینه با رکوردهای تخصیص را نمی توان به گروه تبدیل کرد"
+msgstr "مرکز هزینه با رکوردهای تخصیص را نمی‌توان به گروه تبدیل کرد"
 
 #: erpnext/accounts/doctype/cost_center/cost_center.py:78
 msgid "Cost Center with existing transactions can not be converted to group"
-msgstr "مرکز هزینه با تراکنش های موجود را نمی توان به گروه تبدیل کرد"
+msgstr "مرکز هزینه با تراکنش های موجود را نمی‌توان به گروه تبدیل کرد"
 
 #: erpnext/accounts/doctype/cost_center/cost_center.py:63
 msgid "Cost Center with existing transactions can not be converted to ledger"
-msgstr "مرکز هزینه با تراکنش های موجود را نمی توان به دفتر کل تبدیل کرد"
+msgstr "مرکز هزینه با تراکنش های موجود را نمی‌توان به دفتر کل تبدیل کرد"
 
 #: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:152
 msgid "Cost Center {0} cannot be used for allocation as it is used as main cost center in other allocation record."
-msgstr "مرکز هزینه {0} را نمی توان برای تخصیص استفاده کرد زیرا به عنوان مرکز هزینه اصلی در سایر رکوردهای تخصیص استفاده می‌شود."
+msgstr "مرکز هزینه {0} را نمی‌توان برای تخصیص استفاده کرد زیرا به عنوان مرکز هزینه اصلی در سایر رکوردهای تخصیص استفاده می‌شود."
 
 #: erpnext/assets/doctype/asset/asset.py:248
 msgid "Cost Center {} doesn't belong to Company {}"
@@ -12431,7 +12431,7 @@ msgstr "مرکز هزینه {} متعلق به شرکت {} نیست"
 
 #: erpnext/assets/doctype/asset/asset.py:255
 msgid "Cost Center {} is a group cost center and group cost centers cannot be used in transactions"
-msgstr "مرکز هزینه {} یک مرکز هزینه گروهی است و مراکز هزینه گروهی را نمی توان در تراکنش ها استفاده کرد"
+msgstr "مرکز هزینه {} یک مرکز هزینه گروهی است و مراکز هزینه گروهی را نمی‌توان در تراکنش ها استفاده کرد"
 
 #: erpnext/accounts/report/financial_statements.py:625
 msgid "Cost Center: {0} does not exist"
@@ -13604,7 +13604,7 @@ msgstr "ارز و لیست قیمت"
 
 #: erpnext/accounts/doctype/account/account.py:309
 msgid "Currency can not be changed after making entries using some other currency"
-msgstr "پس از ثبت نام با استفاده از ارزهای دیگر، ارز را نمی توان تغییر داد"
+msgstr "پس از ثبت نام با استفاده از ارزهای دیگر، ارز را نمی‌توان تغییر داد"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:1622
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:1684
@@ -13668,7 +13668,7 @@ msgstr "BOM فعلی"
 
 #: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py:77
 msgid "Current BOM and New BOM can not be same"
-msgstr "BOM فعلی و BOM جدید نمی توانند یکسان باشند"
+msgstr "BOM فعلی و BOM جدید نمی‌توانند یکسان باشند"
 
 #. Label of the current_exchange_rate (Float) field in DocType 'Exchange Rate
 #. Revaluation Account'
@@ -14676,7 +14676,7 @@ msgstr "تاریخ تولد"
 
 #: erpnext/setup/doctype/employee/employee.py:147
 msgid "Date of Birth cannot be greater than today."
-msgstr "تاریخ تولد نمی تواند بزرگتر از امروز باشد."
+msgstr "تاریخ تولد نمی‌تواند بزرگتر از امروز باشد."
 
 #. Label of the date_of_commencement (Date) field in DocType 'Company'
 #: erpnext/setup/doctype/company/company.json
@@ -15412,11 +15412,11 @@ msgstr "واحد اندازه گیری پیش فرض"
 
 #: erpnext/stock/doctype/item/item.py:1259
 msgid "Default Unit of Measure for Item {0} cannot be changed directly because you have already made some transaction(s) with another UOM. You need to either cancel the linked documents or create a new Item."
-msgstr "واحد اندازه گیری پیش فرض برای مورد {0} را نمی توان مستقیماً تغییر داد زیرا قبلاً تراکنش(هایی) را با UOM دیگری انجام داده اید. شما باید اسناد پیوند داده شده را لغو کنید یا یک مورد جدید ایجاد کنید."
+msgstr "واحد اندازه گیری پیش فرض برای مورد {0} را نمی‌توان مستقیماً تغییر داد زیرا قبلاً تراکنش(هایی) را با UOM دیگری انجام داده اید. شما باید اسناد پیوند داده شده را لغو کنید یا یک مورد جدید ایجاد کنید."
 
 #: erpnext/stock/doctype/item/item.py:1242
 msgid "Default Unit of Measure for Item {0} cannot be changed directly because you have already made some transaction(s) with another UOM. You will need to create a new Item to use a different Default UOM."
-msgstr "واحد اندازه گیری پیش فرض برای مورد {0} را نمی توان مستقیماً تغییر داد زیرا قبلاً تراکنش(هایی) را با UOM دیگری انجام داده اید. برای استفاده از یک UOM پیش فرض متفاوت، باید یک آیتم جدید ایجاد کنید."
+msgstr "واحد اندازه گیری پیش فرض برای مورد {0} را نمی‌توان مستقیماً تغییر داد زیرا قبلاً تراکنش(هایی) را با UOM دیگری انجام داده اید. برای استفاده از یک UOM پیش فرض متفاوت، باید یک آیتم جدید ایجاد کنید."
 
 #: erpnext/stock/doctype/item/item.py:902
 msgid "Default Unit of Measure for Variant '{0}' must be same as in Template '{1}'"
@@ -16173,11 +16173,11 @@ msgstr "ردیف استهلاک {0}: مقدار مورد انتظار پس از 
 
 #: erpnext/assets/doctype/asset/asset.py:476
 msgid "Depreciation Row {0}: Next Depreciation Date cannot be before Available-for-use Date"
-msgstr "ردیف استهلاک {0}: تاریخ استهلاک بعدی نمی تواند قبل از تاریخ موجود برای استفاده باشد"
+msgstr "ردیف استهلاک {0}: تاریخ استهلاک بعدی نمی‌تواند قبل از تاریخ موجود برای استفاده باشد"
 
 #: erpnext/assets/doctype/asset/asset.py:467
 msgid "Depreciation Row {0}: Next Depreciation Date cannot be before Purchase Date"
-msgstr "ردیف استهلاک {0}: تاریخ استهلاک بعدی نمی تواند قبل از تاریخ خرید باشد"
+msgstr "ردیف استهلاک {0}: تاریخ استهلاک بعدی نمی‌تواند قبل از تاریخ خرید باشد"
 
 #. Label of the depreciation_schedule_sb (Section Break) field in DocType
 #. 'Asset'
@@ -16669,7 +16669,7 @@ msgstr "ارزش تفاوت"
 
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:442
 msgid "Different 'Source Warehouse' and 'Target Warehouse' can be set for each row."
-msgstr "برای هر ردیف می توان «انبار منبع» و «انبار هدف» متفاوتی را تنظیم کرد."
+msgstr "برای هر ردیف می‌توان «انبار منبع» و «انبار هدف» متفاوتی را تنظیم کرد."
 
 #: erpnext/stock/doctype/packing_slip/packing_slip.py:191
 msgid "Different UOM for items will lead to incorrect (Total) Net Weight value. Make sure that Net Weight of each item is in the same UOM."
@@ -16875,7 +16875,7 @@ msgstr "حساب غیرفعال انتخاب شد"
 
 #: erpnext/stock/utils.py:442
 msgid "Disabled Warehouse {0} cannot be used for this transaction."
-msgstr "از انبار غیرفعال شده {0} نمی توان برای این تراکنش استفاده کرد."
+msgstr "از انبار غیرفعال شده {0} نمی‌توان برای این تراکنش استفاده کرد."
 
 #: erpnext/controllers/accounts_controller.py:676
 msgid "Disabled pricing rules since this {} is an internal transfer"
@@ -17076,11 +17076,11 @@ msgstr "تخفیف و حاشیه"
 
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:790
 msgid "Discount cannot be greater than 100%"
-msgstr "تخفیف نمی تواند بیشتر از 100% باشد"
+msgstr "تخفیف نمی‌تواند بیشتر از 100% باشد"
 
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:397
 msgid "Discount cannot be greater than 100%."
-msgstr "تخفیف نمی تواند بیشتر از 100٪ باشد."
+msgstr "تخفیف نمی‌تواند بیشتر از 100٪ باشد."
 
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.py:93
 msgid "Discount must be less than 100"
@@ -17376,7 +17376,7 @@ msgstr ""
 
 #: erpnext/assets/doctype/asset/asset.js:835
 msgid "Do you really want to restore this scrapped asset?"
-msgstr "آیا واقعاً می خواهید این دارایی از بین رفته را بازیابی کنید؟"
+msgstr "آیا واقعاً می‌خواهید این دارایی از بین رفته را بازیابی کنید؟"
 
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.js:15
 msgid "Do you still want to enable immutable ledger?"
@@ -17384,19 +17384,19 @@ msgstr ""
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.js:44
 msgid "Do you still want to enable negative inventory?"
-msgstr "آیا همچنان می خواهید موجودی منفی را فعال کنید؟"
+msgstr "آیا همچنان می‌خواهید موجودی منفی را فعال کنید؟"
 
 #: erpnext/public/js/controllers/transaction.js:1076
 msgid "Do you want to clear the selected {0}?"
-msgstr "آیا می خواهید {0} انتخاب شده را پاک کنید؟"
+msgstr "آیا می‌خواهید {0} انتخاب شده را پاک کنید؟"
 
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:156
 msgid "Do you want to notify all the customers by email?"
-msgstr "آیا می خواهید از طریق ایمیل به همه مشتریان اطلاع دهید؟"
+msgstr "آیا می‌خواهید از طریق ایمیل به همه مشتریان اطلاع دهید؟"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:221
 msgid "Do you want to submit the material request"
-msgstr "آیا می خواهید درخواست مواد را ارسال کنید؟"
+msgstr "آیا می‌خواهید درخواست مواد را ارسال کنید؟"
 
 #. Label of the docfield_name (Data) field in DocType 'Transaction Deletion
 #. Record Details'
@@ -17806,11 +17806,11 @@ msgstr "تاریخ سررسید بر اساس"
 
 #: erpnext/accounts/party.py:658
 msgid "Due Date cannot be after {0}"
-msgstr "تاریخ سررسید نمی تواند بعد از {0} باشد"
+msgstr "تاریخ سررسید نمی‌تواند بعد از {0} باشد"
 
 #: erpnext/accounts/party.py:633
 msgid "Due Date cannot be before {0}"
-msgstr "تاریخ سررسید نمی تواند قبل از {0} باشد"
+msgstr "تاریخ سررسید نمی‌تواند قبل از {0} باشد"
 
 #: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py:106
 msgid "Due to stock closing entry {0}, you cannot repost item valuation before {1}"
@@ -18479,7 +18479,7 @@ msgstr "شناسه کاربر کارمند"
 
 #: erpnext/setup/doctype/employee/employee.py:214
 msgid "Employee cannot report to himself."
-msgstr "کارمند نمی تواند به خودش گزارش دهد."
+msgstr "کارمند نمی‌تواند به خودش گزارش دهد."
 
 #: erpnext/assets/doctype/asset_movement/asset_movement.py:73
 msgid "Employee is required while issuing Asset {0}"
@@ -18721,7 +18721,7 @@ msgstr "تاریخ پایان"
 
 #: erpnext/crm/doctype/contract/contract.py:75
 msgid "End Date cannot be before Start Date."
-msgstr "تاریخ پایان نمی تواند قبل از تاریخ شروع باشد."
+msgstr "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد."
 
 #. Label of the end_time (Time) field in DocType 'Workstation Working Hour'
 #. Label of the end_time (Time) field in DocType 'Stock Reposting Settings'
@@ -18750,12 +18750,12 @@ msgstr "پایان سال"
 
 #: erpnext/accounts/report/financial_statements.py:127
 msgid "End Year cannot be before Start Year"
-msgstr "پایان سال نمی تواند قبل از سال شروع باشد"
+msgstr "پایان سال نمی‌تواند قبل از سال شروع باشد"
 
 #: erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.js:48
 #: erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py:37
 msgid "End date cannot be before start date"
-msgstr "تاریخ پایان نمی تواند قبل از تاریخ شروع باشد"
+msgstr "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد"
 
 #. Description of the 'To Date' (Date) field in DocType 'Purchase Invoice'
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
@@ -20183,7 +20183,7 @@ msgstr "آیتم کالای تمام شده برای آیتم سرویس مشخ�
 
 #: erpnext/controllers/accounts_controller.py:3568
 msgid "Finished Good Item {0} Qty can not be zero"
-msgstr "مقدار آیتم کالای تمام شده {0} تعداد نمی تواند صفر باشد"
+msgstr "مقدار آیتم کالای تمام شده {0} تعداد نمی‌تواند صفر باشد"
 
 #: erpnext/controllers/accounts_controller.py:3562
 msgid "Finished Good Item {0} must be a sub-contracted item"
@@ -20503,11 +20503,11 @@ msgstr "فیلدهای زیر برای ایجاد آدرس اجباری هستن
 
 #: erpnext/controllers/buying_controller.py:974
 msgid "Following item {0} is not marked as {1} item. You can enable them as {1} item from its Item master"
-msgstr "مورد زیر {0} به عنوان {1} مورد علامت گذاری نشده است. می توانید آنها را به عنوان {1} مورد از آیتم اصلی آن فعال کنید"
+msgstr "مورد زیر {0} به عنوان {1} مورد علامت گذاری نشده است. می‌توانید آنها را به عنوان {1} مورد از آیتم اصلی آن فعال کنید"
 
 #: erpnext/controllers/buying_controller.py:970
 msgid "Following items {0} are not marked as {1} item. You can enable them as {1} item from its Item master"
-msgstr "آیتم‌های زیر {0} به عنوان آیتم {1} علامت گذاری نمی شوند. می توانید آنها را به عنوان آیتم {1} از آیتم اصلی آن فعال کنید"
+msgstr "آیتم‌های زیر {0} به عنوان آیتم {1} علامت گذاری نمی شوند. می‌توانید آنها را به عنوان آیتم {1} از آیتم اصلی آن فعال کنید"
 
 #: erpnext/setup/setup_wizard/data/industry_type.txt:25
 msgid "Food, Beverage & Tobacco"
@@ -20873,7 +20873,7 @@ msgstr "از ارز"
 
 #: erpnext/setup/doctype/currency_exchange/currency_exchange.py:52
 msgid "From Currency and To Currency cannot be same"
-msgstr "از ارز و به ارز نمی توانند یکسان باشند"
+msgstr "از ارز و به ارز نمی‌توانند یکسان باشند"
 
 #. Label of the customer (Link) field in DocType 'Lead'
 #: erpnext/crm/doctype/lead/lead.json
@@ -21024,7 +21024,7 @@ msgstr "از تاریخ و تا به امروز در سال مالی مختلف 
 #: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:14
 #: erpnext/stock/report/reserved_stock/reserved_stock.py:29
 msgid "From Date cannot be greater than To Date"
-msgstr "From Date نمی تواند بزرگتر از To Date باشد"
+msgstr "From Date نمی‌تواند بزرگتر از To Date باشد"
 
 #: erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.py:26
 msgid "From Date is mandatory"
@@ -21046,7 +21046,7 @@ msgstr "از تاریخ باید در سال مالی باشد. با فرض از
 
 #: erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py:43
 msgid "From Date: {0} cannot be greater than To date: {1}"
-msgstr ""
+msgstr "از تاریخ: {0} نمی‌تواند بیشتر از تا تاریخ: {1} باشد"
 
 #: erpnext/projects/report/daily_timesheet_summary/daily_timesheet_summary.py:29
 msgid "From Datetime"
@@ -21260,7 +21260,7 @@ msgstr "تاریخ های از و تا تاریخ لازم است"
 
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.py:51
 msgid "From date cannot be greater than To date"
-msgstr "از تاریخ نمی تواند بیشتر از تاریخ باشد"
+msgstr "از تاریخ نمی‌تواند بیشتر از تاریخ باشد"
 
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:74
 msgid "From value must be less than to value in row {0}"
@@ -21408,7 +21408,7 @@ msgstr "مراکز هزینه بیشتر را می‌توان تحت گروه‌
 
 #: erpnext/setup/doctype/sales_person/sales_person_tree.js:15
 msgid "Further nodes can be only created under 'Group' type nodes"
-msgstr "گره های بیشتر را فقط می توان تحت گره های نوع «گروهی» ایجاد کرد"
+msgstr "گره های بیشتر را فقط می‌توان تحت گره های نوع «گروهی» ایجاد کرد"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:186
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:155
@@ -22271,7 +22271,7 @@ msgstr "گروه بندی آیتم‌های مشابه"
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:128
 msgid "Group Warehouses cannot be used in transactions. Please change the value of {0}"
-msgstr "انبارهای گروهی را نمی توان در معاملات استفاده کرد. لطفا مقدار {0} را تغییر دهید"
+msgstr "انبارهای گروهی را نمی‌توان در معاملات استفاده کرد. لطفا مقدار {0} را تغییر دهید"
 
 #: erpnext/accounts/report/general_ledger/general_ledger.js:116
 #: erpnext/accounts/report/pos_register/pos_register.js:56
@@ -22618,16 +22618,16 @@ msgstr "در اینجا گزینه‌هایی برای ادامه وجود دا�
 #. 'Employee'
 #: erpnext/setup/doctype/employee/employee.json
 msgid "Here you can maintain family details like name and occupation of parent, spouse and children"
-msgstr "در اینجا می توانید مشخصات خانوادگی مانند نام و شغل والدین، همسر و فرزندان را حفظ کنید"
+msgstr "در اینجا می‌توانید مشخصات خانوادگی مانند نام و شغل والدین، همسر و فرزندان را حفظ کنید"
 
 #. Description of the 'Health Details' (Small Text) field in DocType 'Employee'
 #: erpnext/setup/doctype/employee/employee.json
 msgid "Here you can maintain height, weight, allergies, medical concerns etc"
-msgstr "در اینجا می توانید قد، وزن، آلرژی، نگرانی های پزشکی و غیره را حفظ کنید"
+msgstr "در اینجا می‌توانید قد، وزن، آلرژی، نگرانی های پزشکی و غیره را حفظ کنید"
 
 #: erpnext/setup/doctype/employee/employee.js:122
 msgid "Here, you can select a senior of this Employee. Based on this, Organization Chart will be populated."
-msgstr "در اینجا، می توانید یک ارشد این کارمند را انتخاب کنید. بر این اساس نمودار سازمانی پر می‌شود."
+msgstr "در اینجا، می‌توانید یک ارشد این کارمند را انتخاب کنید. بر این اساس نمودار سازمانی پر می‌شود."
 
 #: erpnext/setup/doctype/holiday_list/holiday_list.js:77
 msgid "Here, your weekly offs are pre-populated based on the previous selections. You can add more rows to also add public and national holidays individually."
@@ -22940,7 +22940,7 @@ msgstr "در صورت درآمد یا هزینه"
 
 #: erpnext/manufacturing/doctype/operation/operation.js:32
 msgid "If an operation is divided into sub operations, they can be added here."
-msgstr "اگر یک عملیات به عملیات فرعی تقسیم شود، می توان آنها را در اینجا اضافه کرد."
+msgstr "اگر یک عملیات به عملیات فرعی تقسیم شود، می‌توان آنها را در اینجا اضافه کرد."
 
 #. Description of the 'Account' (Link) field in DocType 'Warehouse'
 #: erpnext/stock/doctype/warehouse/warehouse.json
@@ -22983,7 +22983,7 @@ msgstr "اگر علامت زده شود، مبلغ مالیات به عنوان 
 
 #: erpnext/public/js/setup_wizard.js:49
 msgid "If checked, we will create demo data for you to explore the system. This demo data can be erased later."
-msgstr "در صورت علامت زدن، داده‌های نمایشی را برای شما ایجاد می‌کنیم تا سیستم را کاوش کنید. این داده های نمایشی را می توان بعداً پاک کرد."
+msgstr "در صورت علامت زدن، داده‌های نمایشی را برای شما ایجاد می‌کنیم تا سیستم را کاوش کنید. این داده های نمایشی را می‌توان بعداً پاک کرد."
 
 #. Description of the 'Service Address' (Small Text) field in DocType 'Warranty
 #. Claim'
@@ -23094,7 +23094,7 @@ msgstr "اگر بیش از یک بسته از همان نوع (برای چاپ)"
 
 #: erpnext/stock/stock_ledger.py:1843
 msgid "If not, you can Cancel / Submit this entry"
-msgstr "اگر نه، می توانید این ثبت را لغو / ارسال کنید"
+msgstr "اگر نه، می‌توانید این ثبت را لغو / ارسال کنید"
 
 #. Description of the 'Free Item Rate' (Currency) field in DocType 'Pricing
 #. Rule'
@@ -23123,7 +23123,7 @@ msgstr "اگر آیتم به عنوان یک آیتم نرخ ارزش گذاری
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1086
 msgid "If the selected BOM has Operations mentioned in it, the system will fetch all Operations from BOM, these values can be changed."
-msgstr "اگر BOM انتخاب شده دارای عملیات ذکر شده در آن باشد، سیستم تمام عملیات را از BOM واکشی می‌کند، این مقادیر را می توان تغییر داد."
+msgstr "اگر BOM انتخاب شده دارای عملیات ذکر شده در آن باشد، سیستم تمام عملیات را از BOM واکشی می‌کند، این مقادیر را می‌توان تغییر داد."
 
 #. Description of the 'Catch All' (Link) field in DocType 'Communication
 #. Medium'
@@ -23172,7 +23172,7 @@ msgstr "اگر این امر نامطلوب است، لطفاً ثبت پردا�
 #. Description of the 'Has Variants' (Check) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
 msgid "If this item has variants, then it cannot be selected in sales orders etc."
-msgstr "اگر این آیتم دارای گونه باشد، نمی توان آن را در سفارش‌های فروش و غیره انتخاب کرد."
+msgstr "اگر این آیتم دارای گونه باشد، نمی‌توان آن را در سفارش‌های فروش و غیره انتخاب کرد."
 
 #: erpnext/buying/doctype/buying_settings/buying_settings.js:27
 msgid "If this option is configured 'Yes', ERPNext will prevent you from creating a Purchase Invoice or Receipt without creating a Purchase Order first. This configuration can be overridden for a particular supplier by enabling the 'Allow Purchase Invoice Creation Without Purchase Order' checkbox in the Supplier master."
@@ -23184,7 +23184,7 @@ msgstr "اگر این گزینه 'بله' پیکربندی شده باشد، ERP
 
 #: erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.js:10
 msgid "If ticked, multiple materials can be used for a single Work Order. This is useful if one or more time consuming products are being manufactured."
-msgstr "اگر علامت زده شود، می توان از چندین ماده برای یک دستور کار استفاده کرد. این در صورتی مفید است که یک یا چند محصول وقت گیر تولید شود."
+msgstr "اگر علامت زده شود، می‌توان از چندین ماده برای یک دستور کار استفاده کرد. این در صورتی مفید است که یک یا چند محصول وقت گیر تولید شود."
 
 #: erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.js:36
 msgid "If ticked, the BOM cost will be automatically updated based on Valuation Rate / Price List Rate / last purchase rate of raw materials."
@@ -23202,7 +23202,7 @@ msgstr "اگر بله، پس از این انبار برای نگهداری مو
 
 #: erpnext/stock/doctype/item/item.js:947
 msgid "If you are maintaining stock of this Item in your Inventory, ERPNext will make a stock ledger entry for each transaction of this item."
-msgstr "اگر موجودی این کالا را در موجودی خود نگهداری می کنید، ERPNext برای هر تراکنش این کالا یک ثبت در دفتر کل موجودی ایجاد می‌کند."
+msgstr "اگر موجودی این کالا را در موجودی خود نگهداری می‌کنید، ERPNext برای هر تراکنش این کالا یک ثبت در دفتر کل موجودی ایجاد می‌کند."
 
 #. Description of the 'Unreconciled Entries' (Section Break) field in DocType
 #. 'Payment Reconciliation'
@@ -23332,7 +23332,7 @@ msgstr "نادیده گرفتن قانون قیمت گذاری"
 
 #: erpnext/selling/page/point_of_sale/pos_payment.js:192
 msgid "Ignore Pricing Rule is enabled. Cannot apply coupon code."
-msgstr "نادیده گرفتن قانون قیمت گذاری فعال است. نمی توان کد تخفیف را اعمال کرد."
+msgstr "نادیده گرفتن قانون قیمت گذاری فعال است. نمی‌توان کد تخفیف را اعمال کرد."
 
 #. Label of the ignore_cr_dr_notes (Check) field in DocType 'Process Statement
 #. Of Accounts'
@@ -24225,11 +24225,11 @@ msgstr "افزایش"
 
 #: erpnext/stock/doctype/item_attribute/item_attribute.py:99
 msgid "Increment cannot be 0"
-msgstr "افزایش نمی تواند 0 باشد"
+msgstr "افزایش نمی‌تواند 0 باشد"
 
 #: erpnext/controllers/item_variant.py:113
 msgid "Increment for Attribute {0} cannot be 0"
-msgstr "افزایش برای ویژگی {0} نمی تواند 0 باشد"
+msgstr "افزایش برای ویژگی {0} نمی‌تواند 0 باشد"
 
 #. Label of the indent (Int) field in DocType 'Production Plan Sub Assembly
 #. Item'
@@ -24274,11 +24274,11 @@ msgstr "شخصی"
 
 #: erpnext/accounts/doctype/gl_entry/gl_entry.py:303
 msgid "Individual GL Entry cannot be cancelled."
-msgstr "ثبت انفرادی دفتر کل را نمی توان لغو کرد."
+msgstr "ثبت انفرادی دفتر کل را نمی‌توان لغو کرد."
 
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:340
 msgid "Individual Stock Ledger Entry cannot be cancelled."
-msgstr "ورود فردی به دفتر موجودی را نمی توان لغو کرد."
+msgstr "ورود فردی به دفتر موجودی را نمی‌توان لغو کرد."
 
 #. Label of the industry (Link) field in DocType 'Lead'
 #. Label of the industry (Link) field in DocType 'Opportunity'
@@ -24403,7 +24403,7 @@ msgstr "زمان نصب"
 
 #: erpnext/selling/doctype/installation_note/installation_note.py:115
 msgid "Installation date cannot be before delivery date for Item {0}"
-msgstr "تاریخ نصب نمی تواند قبل از تاریخ تحویل مورد {0} باشد"
+msgstr "تاریخ نصب نمی‌تواند قبل از تاریخ تحویل مورد {0} باشد"
 
 #. Label of the qty (Float) field in DocType 'Installation Note Item'
 #. Label of the installed_qty (Float) field in DocType 'Delivery Note Item'
@@ -25029,7 +25029,7 @@ msgstr "فاکتور و صورتحساب"
 
 #: erpnext/projects/doctype/timesheet/timesheet.py:400
 msgid "Invoice can't be made for zero billing hour"
-msgstr "برای ساعت صورتحساب صفر نمی توان فاکتور ایجاد کرد"
+msgstr "برای ساعت صورتحساب صفر نمی‌توان فاکتور ایجاد کرد"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:169
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:144
@@ -25702,7 +25702,7 @@ msgstr "تاریخ صادر شدن"
 
 #: erpnext/assets/doctype/asset_movement/asset_movement.py:67
 msgid "Issuing cannot be done to a location. Please enter employee to issue the Asset {0} to"
-msgstr "صدور را نمی توان به یک مکان انجام داد. لطفاً کارمند را وارد کنید تا دارایی {0} را صادر کند"
+msgstr "صدور را نمی‌توان به یک مکان انجام داد. لطفاً کارمند را وارد کنید تا دارایی {0} را صادر کند"
 
 #: erpnext/stock/doctype/item/item.py:563
 msgid "It can take upto few hours for accurate stock values to be visible after merging items."
@@ -26106,7 +26106,7 @@ msgstr "کد آیتم (محصول نهایی)"
 
 #: erpnext/stock/doctype/serial_no/serial_no.py:80
 msgid "Item Code cannot be changed for Serial No."
-msgstr "کد آیتم را نمی توان برای شماره سریال تغییر داد."
+msgstr "کد آیتم را نمی‌توان برای شماره سریال تغییر داد."
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:442
 msgid "Item Code required at Row No {0}"
@@ -26833,7 +26833,7 @@ msgstr "عملیات آیتم"
 
 #: erpnext/controllers/accounts_controller.py:3543
 msgid "Item qty can not be updated as raw materials are already processed."
-msgstr "تعداد مورد را نمی توان به روز کرد زیرا مواد خام قبلاً پردازش شده است."
+msgstr "تعداد مورد را نمی‌توان به روز کرد زیرا مواد خام قبلاً پردازش شده است."
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:852
 msgid "Item rate has been updated to zero as Allow Zero Valuation Rate is checked for item {0}"
@@ -26858,11 +26858,11 @@ msgstr "گونه آیتم {0} با همان ویژگی ها وجود دارد"
 
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:83
 msgid "Item {0} cannot be added as a sub-assembly of itself"
-msgstr "آیتم {0} را نمی توان به عنوان یک زیر مونتاژ از خودش اضافه کرد"
+msgstr "آیتم {0} را نمی‌توان به عنوان یک زیر مونتاژ از خودش اضافه کرد"
 
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.py:197
 msgid "Item {0} cannot be ordered more than {1} against Blanket Order {2}."
-msgstr "مورد {0} را نمی توان بیش از {1} در مقابل سفارش بلانکت {2} سفارش داد."
+msgstr "مورد {0} را نمی‌توان بیش از {1} در مقابل سفارش بلانکت {2} سفارش داد."
 
 #: erpnext/assets/doctype/asset/asset.py:233
 #: erpnext/stock/doctype/item/item.py:628
@@ -27104,7 +27104,7 @@ msgstr "آیتم‌ها و قیمت"
 
 #: erpnext/controllers/accounts_controller.py:3762
 msgid "Items cannot be updated as Subcontracting Order is created against the Purchase Order {0}."
-msgstr "آیتم‌ها را نمی توان به روز کرد زیرا سفارش پیمانکاری فرعی در برابر سفارش خرید {0} ایجاد شده است."
+msgstr "آیتم‌ها را نمی‌توان به روز کرد زیرا سفارش پیمانکاری فرعی در برابر سفارش خرید {0} ایجاد شده است."
 
 #: erpnext/selling/doctype/sales_order/sales_order.js:1022
 msgid "Items for Raw Material Request"
@@ -27400,7 +27400,7 @@ msgstr "نوع ثبت دفتر روزنامه"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:530
 msgid "Journal Entry for Asset scrapping cannot be cancelled. Please restore the Asset."
-msgstr "ثبت دفتر روزنامه برای حذف دارایی را نمی توان لغو کرد. لطفا دارایی را بازیابی کنید."
+msgstr "ثبت دفتر روزنامه برای حذف دارایی را نمی‌توان لغو کرد. لطفا دارایی را بازیابی کنید."
 
 #. Label of the journal_entry_for_scrap (Link) field in DocType 'Asset'
 #: erpnext/assets/doctype/asset/asset.json
@@ -27707,7 +27707,7 @@ msgstr "آخرین تراکنش موجودی کالای {0} در انبار {1} 
 
 #: erpnext/setup/doctype/vehicle/vehicle.py:46
 msgid "Last carbon check date cannot be a future date"
-msgstr "آخرین تاریخ بررسی کربن نمی تواند تاریخ آینده باشد"
+msgstr "آخرین تاریخ بررسی کربن نمی‌تواند تاریخ آینده باشد"
 
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:988
 msgid "Last transacted"
@@ -27797,7 +27797,7 @@ msgstr "کارایی مالک سرنخ"
 
 #: erpnext/crm/doctype/lead/lead.py:176
 msgid "Lead Owner cannot be same as the Lead Email Address"
-msgstr "مالک اصلی نمی تواند با آدرس ایمیل اصلی یکسان باشد"
+msgstr "مالک اصلی نمی‌تواند با آدرس ایمیل اصلی یکسان باشد"
 
 #. Label of a Link in the CRM Workspace
 #: erpnext/crm/workspace/crm/crm.json
@@ -28572,7 +28572,7 @@ msgstr "مرکز هزینه اصلی"
 
 #: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:123
 msgid "Main Cost Center {0} cannot be entered in the child table"
-msgstr "مرکز هزینه اصلی {0} را نمی توان در جدول فرزند وارد کرد"
+msgstr "مرکز هزینه اصلی {0} را نمی‌توان در جدول فرزند وارد کرد"
 
 #: erpnext/assets/doctype/asset/asset.js:118
 msgid "Maintain Asset"
@@ -28804,7 +28804,7 @@ msgstr "هدف بازدید از تعمیر و نگهداری"
 
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:349
 msgid "Maintenance start date can not be before delivery date for Serial No {0}"
-msgstr "تاریخ شروع تعمیر و نگهداری نمی تواند قبل از تاریخ تحویل برای شماره سریال {0} باشد"
+msgstr "تاریخ شروع تعمیر و نگهداری نمی‌تواند قبل از تاریخ تحویل برای شماره سریال {0} باشد"
 
 #. Label of the maj_opt_subj (Text) field in DocType 'Employee Education'
 #: erpnext/setup/doctype/employee_education/employee_education.json
@@ -29580,7 +29580,7 @@ msgstr "درخواست مواد ایجاد نشد، زیرا مقدار مواد
 
 #: erpnext/stock/doctype/material_request/material_request.py:118
 msgid "Material Request of maximum {0} can be made for Item {1} against Sales Order {2}"
-msgstr "درخواست مواد حداکثر {0} را می توان برای مورد {1} در برابر سفارش فروش {2} ارائه کرد"
+msgstr "درخواست مواد حداکثر {0} را می‌توان برای مورد {1} در برابر سفارش فروش {2} ارائه کرد"
 
 #. Description of the 'Material Request' (Link) field in DocType 'Stock Entry
 #. Detail'
@@ -29776,7 +29776,7 @@ msgstr "حداکثر مبلغ پرداختی"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:3167
 msgid "Maximum Samples - {0} can be retained for Batch {1} and Item {2}."
-msgstr "حداکثر نمونه - {0} را می توان برای دسته {1} و مورد {2} حفظ کرد."
+msgstr "حداکثر نمونه - {0} را می‌توان برای دسته {1} و مورد {2} حفظ کرد."
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:3158
 msgid "Maximum Samples - {0} have already been retained for Batch {1} and Item {2} in Batch {3}."
@@ -30150,7 +30150,7 @@ msgstr "حداقل مقدار"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:227
 msgid "Min Amt can not be greater than Max Amt"
-msgstr "Min Amt نمی تواند بیشتر از Max Amt باشد"
+msgstr "Min Amt نمی‌تواند بیشتر از Max Amt باشد"
 
 #. Label of the min_grade (Percent) field in DocType 'Supplier Scorecard
 #. Scoring Standing'
@@ -30182,7 +30182,7 @@ msgstr "حداقل تعداد (بر اساس موجودی UOM)"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:223
 msgid "Min Qty can not be greater than Max Qty"
-msgstr "Min Qty نمی تواند بیشتر از Max Qty باشد"
+msgstr "Min Qty نمی‌تواند بیشتر از Max Qty باشد"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:237
 msgid "Min Qty should be greater than Recurse Over Qty"
@@ -30797,7 +30797,7 @@ msgstr "چندین سال مالی برای تاریخ {0} وجود دارد. ل
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1345
 msgid "Multiple items cannot be marked as finished item"
-msgstr "چند مورد را نمی توان به عنوان مورد تمام شده علامت گذاری کرد"
+msgstr "چند مورد را نمی‌توان به عنوان مورد تمام شده علامت گذاری کرد"
 
 #: erpnext/setup/setup_wizard/data/industry_type.txt:33
 msgid "Music"
@@ -31400,7 +31400,7 @@ msgstr "نام فروشنده جدید"
 
 #: erpnext/stock/doctype/serial_no/serial_no.py:67
 msgid "New Serial No cannot have Warehouse. Warehouse must be set by Stock Entry or Purchase Receipt"
-msgstr "شماره سریال جدید نمی تواند انبار داشته باشد. انبار باید با ورود به انبار یا رسید خرید تنظیم شود"
+msgstr "شماره سریال جدید نمی‌تواند انبار داشته باشد. انبار باید با ورود به انبار یا رسید خرید تنظیم شود"
 
 #: erpnext/public/js/templates/crm_activities.html:8
 #: erpnext/public/js/utils/crm_activities.js:67
@@ -31660,7 +31660,7 @@ msgstr "ثبت حسابداری برای انبارهای زیر وجود ندا
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:698
 msgid "No active BOM found for item {0}. Delivery by Serial No cannot be ensured"
-msgstr "هیچ BOM فعالی برای آیتم {0} یافت نشد. تحویل با شماره سریال نمی تواند تضمین شود"
+msgstr "هیچ BOM فعالی برای آیتم {0} یافت نشد. تحویل با شماره سریال نمی‌تواند تضمین شود"
 
 #: erpnext/stock/doctype/item_variant_settings/item_variant_settings.js:46
 msgid "No additional fields available"
@@ -31842,7 +31842,7 @@ msgstr "موجودی رزرو شده ای برای لغو رزرو وجود ند
 #. Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "No stock transactions can be created or modified before this date."
-msgstr "هیچ تراکنش موجودیی را نمی توان قبل از این تاریخ ایجاد یا تغییر داد."
+msgstr "هیچ تراکنش موجودیی را نمی‌توان قبل از این تاریخ ایجاد یا تغییر داد."
 
 #: erpnext/templates/includes/macros.html:291
 #: erpnext/templates/includes/macros.html:324
@@ -31868,7 +31868,7 @@ msgstr "تعداد کارمندان"
 
 #: erpnext/manufacturing/doctype/workstation/workstation.js:66
 msgid "No. of parallel job cards which can be allowed on this workstation. Example: 2 would mean this workstation can process production for two Work Orders at a time."
-msgstr "تعداد کارت کارهای موازی که می توانند در این ایستگاه کاری مجاز باشند. مثال: 2 به این معنی است که این ایستگاه کاری می تواند تولید را برای دو دستور کار در یک زمان پردازش کند."
+msgstr "تعداد کارت کارهای موازی که می‌توانند در این ایستگاه کاری مجاز باشند. مثال: 2 به این معنی است که این ایستگاه کاری می‌تواند تولید را برای دو دستور کار در یک زمان پردازش کند."
 
 #. Name of a DocType
 #. Label of a Link in the Quality Workspace
@@ -32064,7 +32064,7 @@ msgstr "توجه: ثبت پرداخت ایجاد نخواهد شد زیرا «ح
 
 #: erpnext/accounts/doctype/cost_center/cost_center.js:30
 msgid "Note: This Cost Center is a Group. Cannot make accounting entries against groups."
-msgstr "توجه: این مرکز هزینه یک گروه است. نمی توان در مقابل گروه ها ثبت حسابداری انجام داد."
+msgstr "توجه: این مرکز هزینه یک گروه است. نمی‌توان در مقابل گروه ها ثبت حسابداری انجام داد."
 
 #: erpnext/stock/doctype/item/item.py:619
 msgid "Note: To merge the items, create a separate Stock Reconciliation for the old item {0}"
@@ -32217,7 +32217,7 @@ msgstr "تعداد روزهای بعد از تاریخ فاکتور قبل از 
 #. Booking Settings'
 #: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
 msgid "Number of days appointments can be booked in advance"
-msgstr "تعداد روزهای قرار ملاقات را می توان از قبل رزرو کرد"
+msgstr "تعداد روزهای قرار ملاقات را می‌توان از قبل رزرو کرد"
 
 #. Description of the 'Days Until Due' (Int) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json
@@ -32468,7 +32468,7 @@ msgstr "پس از تنظیم، این فاکتور تا تاریخ تعیین ش
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:684
 msgid "Once the Work Order is Closed. It can't be resumed."
-msgstr "هنگامی که دستور کار بسته شد. نمی توان آن را از سر گرفت."
+msgstr "هنگامی که دستور کار بسته شد. نمی‌توان آن را از سر گرفت."
 
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.js:16
 msgid "One customer can be part of only single Loyalty Program."
@@ -32498,7 +32498,7 @@ msgstr ""
 
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:105
 msgid "Only CSV and Excel files can be used to for importing data. Please check the file format you are trying to upload"
-msgstr "برای درون‌بُرد داده ها فقط می توان از فایل های CSV و Excel استفاده کرد. لطفاً فرمت فایلی را که می‌خواهید آپلود کنید بررسی کنید"
+msgstr "برای درون‌بُرد داده ها فقط می‌توان از فایل های CSV و Excel استفاده کرد. لطفاً فرمت فایلی را که می‌خواهید آپلود کنید بررسی کنید"
 
 #. Label of the tax_on_excess_amount (Check) field in DocType 'Tax Withholding
 #. Category'
@@ -32517,7 +32517,7 @@ msgstr "فقط شامل پرداخت های اختصاص داده شده است"
 
 #: erpnext/accounts/doctype/account/account.py:132
 msgid "Only Parent can be of type {0}"
-msgstr "فقط والد می توانند از نوع {0} باشند"
+msgstr "فقط والد می‌توانند از نوع {0} باشند"
 
 #: erpnext/selling/report/sales_analytics/sales_analytics.py:57
 msgid "Only Value available for Payment Entry"
@@ -32792,7 +32792,7 @@ msgstr "ثبت افتتاحیه"
 
 #: erpnext/accounts/general_ledger.py:732
 msgid "Opening Entry can not be created after Period Closing Voucher is created."
-msgstr "پس از ایجاد کوپن بسته شدن دوره، ورودی باز نمی تواند ایجاد شود."
+msgstr "پس از ایجاد سند مالی اختتامیه دوره، ثبت افتتاحیه نمی‌تواند ایجاد شود."
 
 #: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:283
 msgid "Opening Invoice Creation In Progress"
@@ -33050,7 +33050,7 @@ msgstr "مسیریابی عملیات"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1043
 msgid "Operations cannot be left blank"
-msgstr "عملیات را نمی توان خالی گذاشت"
+msgstr "عملیات را نمی‌توان خالی گذاشت"
 
 #. Label of the operator (Link) field in DocType 'Downtime Entry'
 #: erpnext/manufacturing/doctype/downtime_entry/downtime_entry.json
@@ -33585,7 +33585,7 @@ msgstr "چک ها و سپرده های معوق برای تسویه"
 
 #: erpnext/accounts/doctype/gl_entry/gl_entry.py:383
 msgid "Outstanding for {0} cannot be less than zero ({1})"
-msgstr "معوقه برای {0} نمی تواند کمتر از صفر باشد ({1})"
+msgstr "معوقه برای {0} نمی‌تواند کمتر از صفر باشد ({1})"
 
 #. Option for the 'Payment Request Type' (Select) field in DocType 'Payment
 #. Request'
@@ -33798,7 +33798,7 @@ msgstr "بسته شدن POS ناموفق بود"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.js:55
 msgid "POS Closing failed while running in a background process. You can resolve the {0} and retry the process again."
-msgstr "بسته شدن POS هنگام اجرا در یک فرآیند پس‌زمینه انجام نشد. می توانید {0} را حل کنید و دوباره این فرآیند را امتحان کنید."
+msgstr "بسته شدن POS هنگام اجرا در یک فرآیند پس‌زمینه انجام نشد. می‌توانید {0} را حل کنید و دوباره این فرآیند را امتحان کنید."
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/pos_customer_group/pos_customer_group.json
@@ -34010,7 +34010,7 @@ msgstr "آیتم‌های بسته بندی شده"
 
 #: erpnext/controllers/stock_controller.py:1153
 msgid "Packed Items cannot be transferred internally"
-msgstr "آیتم‌های بسته بندی شده را نمی توان به صورت داخلی منتقل کرد"
+msgstr "آیتم‌های بسته بندی شده را نمی‌توان به صورت داخلی منتقل کرد"
 
 #. Label of the packed_qty (Float) field in DocType 'Delivery Note Item'
 #. Label of the packed_qty (Float) field in DocType 'Packed Item'
@@ -34158,7 +34158,7 @@ msgstr "مبلغ پرداختی پس از مالیات (ارز شرکت)"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:1966
 msgid "Paid Amount cannot be greater than total negative outstanding amount {0}"
-msgstr "مبلغ پرداختی نمی تواند بیشتر از کل مبلغ معوق منفی باشد {0}"
+msgstr "مبلغ پرداختی نمی‌تواند بیشتر از کل مبلغ معوق منفی باشد {0}"
 
 #. Label of the paid_from_account_type (Data) field in DocType 'Payment Entry'
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
@@ -34178,7 +34178,7 @@ msgstr "پرداخت به نوع حساب"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:321
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1020
 msgid "Paid amount + Write Off Amount can not be greater than Grand Total"
-msgstr "مبلغ پرداخت شده + مبلغ نوشتن خاموش نمی تواند بیشتر از جمع کل باشد"
+msgstr "مبلغ پرداخت شده + مبلغ نوشتن خاموش نمی‌تواند بیشتر از جمع کل باشد"
 
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
@@ -34257,7 +34257,7 @@ msgstr "نام قالب بسته"
 
 #: erpnext/stock/doctype/shipment/shipment.py:94
 msgid "Parcel weight cannot be 0"
-msgstr "وزن بسته نمی تواند 0 باشد"
+msgstr "وزن بسته نمی‌تواند 0 باشد"
 
 #. Label of the parcels_section (Section Break) field in DocType 'Shipment'
 #: erpnext/stock/doctype/shipment/shipment.json
@@ -34778,7 +34778,7 @@ msgstr "کاربر طرف"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:460
 msgid "Party can only be one of {0}"
-msgstr "طرف فقط می تواند یکی از {0} باشد"
+msgstr "طرف فقط می‌تواند یکی از {0} باشد"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:521
 msgid "Party is mandatory"
@@ -35285,7 +35285,7 @@ msgstr "پاسخ درخواست پرداخت خیلی طول کشید. لطفا�
 
 #: erpnext/accounts/doctype/payment_request/payment_request.py:540
 msgid "Payment Requests cannot be created against: {0}"
-msgstr "درخواست های پرداخت را نمی توان در مقابل: {0} ایجاد کرد"
+msgstr "درخواست های پرداخت را نمی‌توان در مقابل: {0} ایجاد کرد"
 
 #. Label of the payment_schedule (Data) field in DocType 'Overdue Payment'
 #. Name of a DocType
@@ -35430,11 +35430,11 @@ msgstr "خطای لغو پیوند پرداخت"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:839
 msgid "Payment against {0} {1} cannot be greater than Outstanding Amount {2}"
-msgstr "پرداخت در مقابل {0} {1} نمی تواند بیشتر از مبلغ معوقه {2} باشد"
+msgstr "پرداخت در مقابل {0} {1} نمی‌تواند بیشتر از مبلغ معوقه {2} باشد"
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:673
 msgid "Payment amount cannot be less than or equal to 0"
-msgstr "مبلغ پرداختی نمی تواند کمتر یا مساوی 0 باشد"
+msgstr "مبلغ پرداختی نمی‌تواند کمتر یا مساوی 0 باشد"
 
 #: erpnext/accounts/doctype/pos_profile/pos_profile.py:149
 msgid "Payment methods are mandatory. Please add at least one payment method."
@@ -36650,7 +36650,7 @@ msgstr "لطفاً مطمئن شوید که فایلی که استفاده می�
 
 #: erpnext/setup/doctype/company/company.js:193
 msgid "Please make sure you really want to delete all the transactions for this company. Your master data will remain as it is. This action cannot be undone."
-msgstr "لطفاً مطمئن شوید که واقعاً می خواهید همه تراکنش های این شرکت را حذف کنید. داده های اصلی شما همانطور که هست باقی می ماند. این عمل قابل لغو نیست."
+msgstr "لطفاً مطمئن شوید که واقعاً می‌خواهید همه تراکنش های این شرکت را حذف کنید. داده های اصلی شما همانطور که هست باقی می ماند. این عمل قابل لغو نیست."
 
 #: erpnext/stock/doctype/item/item.js:496
 msgid "Please mention 'Weight UOM' along with Weight."
@@ -37497,7 +37497,7 @@ msgstr ""
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:251
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:126
 msgid "Posting Date cannot be future date"
-msgstr "تاریخ ارسال نمی تواند تاریخ آینده باشد"
+msgstr "تاریخ ارسال نمی‌تواند تاریخ آینده باشد"
 
 #. Label of the posting_datetime (Datetime) field in DocType 'Stock Closing
 #. Balance'
@@ -38411,7 +38411,7 @@ msgstr "اولویت"
 
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.py:60
 msgid "Priority cannot be lesser than 1."
-msgstr "اولویت نمی تواند کمتر از 1 باشد."
+msgstr "اولویت نمی‌تواند کمتر از 1 باشد."
 
 #: erpnext/support/doctype/service_level_agreement/service_level_agreement.py:754
 msgid "Priority has been changed to {0}."
@@ -38482,7 +38482,7 @@ msgstr "هدررفت فرآیند"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1071
 msgid "Process Loss Percentage cannot be greater than 100"
-msgstr "درصد هدررفت فرآیند نمی تواند بیشتر از 100 باشد"
+msgstr "درصد هدررفت فرآیند نمی‌تواند بیشتر از 100 باشد"
 
 #. Label of the process_loss_qty (Float) field in DocType 'BOM'
 #. Label of the process_loss_qty (Float) field in DocType 'Job Card'
@@ -38883,7 +38883,7 @@ msgstr "پیشرفت"
 #: erpnext/projects/doctype/task/task.py:148
 #, python-format
 msgid "Progress % for a task cannot be more than 100."
-msgstr "% پیشرفت برای یک تسک نمی تواند بیشتر از 100 باشد."
+msgstr "% پیشرفت برای یک تسک نمی‌تواند بیشتر از 100 باشد."
 
 #: erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py:94
 msgid "Progress (%)"
@@ -40738,7 +40738,7 @@ msgstr "مقدار و انبار"
 
 #: erpnext/stock/doctype/material_request/material_request.py:180
 msgid "Quantity cannot be greater than {0} for Item {1}"
-msgstr "مقدار نمی تواند بیشتر از {0} برای آیتم {1} باشد"
+msgstr "مقدار نمی‌تواند بیشتر از {0} برای آیتم {1} باشد"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1328
 msgid "Quantity in row {0} ({1}) must be same as manufactured quantity {2}"
@@ -40783,7 +40783,7 @@ msgstr "مقدار برای تولید"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1980
 msgid "Quantity to Manufacture can not be zero for the operation {0}"
-msgstr "مقدار برای تولید نمی تواند برای عملیات صفر باشد {0}"
+msgstr "مقدار برای تولید نمی‌تواند برای عملیات صفر باشد {0}"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1071
 msgid "Quantity to Manufacture must be greater than 0."
@@ -41499,7 +41499,7 @@ msgstr "انبار مواد اولیه"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:652
 msgid "Raw Materials cannot be blank."
-msgstr "مواد خام نمی تواند خالی باشد."
+msgstr "مواد خام نمی‌تواند خالی باشد."
 
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:381
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:103
@@ -41753,7 +41753,7 @@ msgstr "مبلغ دریافتی پس از کسر مالیات (ارز شرکت)"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:1025
 msgid "Received Amount cannot be greater than Paid Amount"
-msgstr "مبلغ دریافتی نمی تواند بیشتر از مبلغ پرداختی باشد"
+msgstr "مبلغ دریافتی نمی‌تواند بیشتر از مبلغ پرداختی باشد"
 
 #: erpnext/accounts/print_format/payment_receipt_voucher/payment_receipt_voucher.html:9
 msgid "Received From"
@@ -41994,7 +41994,7 @@ msgstr "تکرار هر (بر اساس UOM تراکنش)"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:239
 msgid "Recurse Over Qty cannot be less than 0"
-msgstr "Recurse Over Qty نمی تواند کمتر از 0 باشد"
+msgstr "Recurse Over Qty نمی‌تواند کمتر از 0 باشد"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:315
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.py:231
@@ -43316,7 +43316,7 @@ msgstr "تعداد رزرو شده"
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:133
 msgid "Reserved Qty ({0}) cannot be a fraction. To allow this, disable '{1}' in UOM {3}."
-msgstr "تعداد رزرو شده ({0}) نمی تواند کسری باشد. برای اجازه دادن به این کار، \"{1}\" را در UOM {3} غیرفعال کنید."
+msgstr "تعداد رزرو شده ({0}) نمی‌تواند کسری باشد. برای اجازه دادن به این کار، \"{1}\" را در UOM {3} غیرفعال کنید."
 
 #. Label of the reserved_qty_for_production (Float) field in DocType 'Material
 #. Request Plan Item'
@@ -43555,7 +43555,7 @@ msgstr "مسیر کلیدی نتیجه پاسخ"
 
 #: erpnext/support/doctype/service_level_agreement/service_level_agreement.py:99
 msgid "Response Time for {0} priority in row {1} can't be greater than Resolution Time."
-msgstr "زمان پاسخ برای اولویت {0} در ردیف {1} نمی تواند بیشتر از زمان حل و فصل باشد."
+msgstr "زمان پاسخ برای اولویت {0} در ردیف {1} نمی‌تواند بیشتر از زمان حل و فصل باشد."
 
 #. Label of the response_and_resolution_time_section (Section Break) field in
 #. DocType 'Service Level Agreement'
@@ -44196,7 +44196,7 @@ msgstr "ردیف شماره {0}:"
 
 #: erpnext/controllers/sales_and_purchase_return.py:205
 msgid "Row # {0}: Cannot return more than {1} for Item {2}"
-msgstr "ردیف # {0}: نمی توان بیش از {1} را برای مورد {2} برگرداند"
+msgstr "ردیف # {0}: نمی‌توان بیش از {1} را برای مورد {2} برگرداند"
 
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:182
 msgid "Row # {0}: Please add Serial and Batch Bundle for Item {1}"
@@ -44204,7 +44204,7 @@ msgstr "ردیف # {0}: لطفاً باندل سریال و دسته را برا
 
 #: erpnext/controllers/sales_and_purchase_return.py:140
 msgid "Row # {0}: Rate cannot be greater than the rate used in {1} {2}"
-msgstr "ردیف # {0}: نرخ نمی تواند بیشتر از نرخ استفاده شده در {1} {2} باشد."
+msgstr "ردیف # {0}: نرخ نمی‌تواند بیشتر از نرخ استفاده شده در {1} {2} باشد."
 
 #: erpnext/controllers/sales_and_purchase_return.py:124
 msgid "Row # {0}: Returned Item {1} does not exist in {2} {3}"
@@ -44235,11 +44235,11 @@ msgstr "ردیف #{0}: فرمول معیارهای پذیرش الزامی اس�
 #: erpnext/controllers/subcontracting_controller.py:72
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:453
 msgid "Row #{0}: Accepted Warehouse and Rejected Warehouse cannot be same"
-msgstr "ردیف #{0}: انبار پذیرفته شده و انبار مرجوعی نمی توانند یکسان باشند"
+msgstr "ردیف #{0}: انبار پذیرفته شده و انبار مرجوعی نمی‌توانند یکسان باشند"
 
 #: erpnext/controllers/buying_controller.py:227
 msgid "Row #{0}: Accepted Warehouse and Supplier Warehouse cannot be same"
-msgstr "ردیف #{0}: انبار پذیرفته شده و انبار تامین کننده نمی توانند یکسان باشند"
+msgstr "ردیف #{0}: انبار پذیرفته شده و انبار تامین کننده نمی‌توانند یکسان باشند"
 
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:446
 msgid "Row #{0}: Accepted Warehouse is mandatory for the accepted Item {1}"
@@ -44256,7 +44256,7 @@ msgstr ""
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:368
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:473
 msgid "Row #{0}: Allocated Amount cannot be greater than outstanding amount."
-msgstr "ردیف #{0}: مقدار تخصیص داده شده نمی تواند بیشتر از مبلغ معوق باشد."
+msgstr "ردیف #{0}: مقدار تخصیص داده شده نمی‌تواند بیشتر از مبلغ معوق باشد."
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:487
 msgid "Row #{0}: Allocated amount:{1} is greater than outstanding amount:{2} for Payment Term {3}"
@@ -44280,7 +44280,7 @@ msgstr "ردیف #{0}: شماره دسته {1} قبلاً انتخاب شده ا
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:852
 msgid "Row #{0}: Cannot allocate more than {1} against payment term {2}"
-msgstr "ردیف #{0}: نمی توان بیش از {1} را در مقابل مدت پرداخت {2} تخصیص داد"
+msgstr "ردیف #{0}: نمی‌توان بیش از {1} را در مقابل مدت پرداخت {2} تخصیص داد"
 
 #: erpnext/controllers/accounts_controller.py:3417
 msgid "Row #{0}: Cannot delete item {1} which has already been billed."
@@ -44288,23 +44288,23 @@ msgstr "ردیف #{0}: نمی‌توان مورد {1} را که قبلاً صو�
 
 #: erpnext/controllers/accounts_controller.py:3391
 msgid "Row #{0}: Cannot delete item {1} which has already been delivered"
-msgstr "ردیف #{0}: نمی توان مورد {1} را که قبلاً تحویل داده شده حذف کرد"
+msgstr "ردیف #{0}: نمی‌توان مورد {1} را که قبلاً تحویل داده شده حذف کرد"
 
 #: erpnext/controllers/accounts_controller.py:3410
 msgid "Row #{0}: Cannot delete item {1} which has already been received"
-msgstr "ردیف #{0}: نمی توان مورد {1} را که قبلاً دریافت کرده است حذف کرد"
+msgstr "ردیف #{0}: نمی‌توان مورد {1} را که قبلاً دریافت کرده است حذف کرد"
 
 #: erpnext/controllers/accounts_controller.py:3397
 msgid "Row #{0}: Cannot delete item {1} which has work order assigned to it."
-msgstr "ردیف #{0}: نمی توان مورد {1} را که دستور کار به آن اختصاص داده است حذف کرد."
+msgstr "ردیف #{0}: نمی‌توان مورد {1} را که دستور کار به آن اختصاص داده است حذف کرد."
 
 #: erpnext/controllers/accounts_controller.py:3403
 msgid "Row #{0}: Cannot delete item {1} which is assigned to customer's purchase order."
-msgstr "ردیف #{0}: نمی توان مورد {1} را که به سفارش خرید مشتری اختصاص داده است حذف کرد."
+msgstr "ردیف #{0}: نمی‌توان مورد {1} را که به سفارش خرید مشتری اختصاص داده است حذف کرد."
 
 #: erpnext/controllers/buying_controller.py:232
 msgid "Row #{0}: Cannot select Supplier Warehouse while suppling raw materials to subcontractor"
-msgstr "ردیف #{0}: هنگام تامین مواد خام به پیمانکار فرعی، نمی توان انبار تامین کننده را انتخاب کرد"
+msgstr "ردیف #{0}: هنگام تامین مواد خام به پیمانکار فرعی، نمی‌توان انبار تامین کننده را انتخاب کرد"
 
 #: erpnext/controllers/accounts_controller.py:3658
 msgid "Row #{0}: Cannot set Rate if amount is greater than billed amount for Item {1}."
@@ -44312,7 +44312,7 @@ msgstr "ردیف #{0}: اگر مبلغ بیشتر از مبلغ صورتحساب
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:951
 msgid "Row #{0}: Cannot transfer more than Required Qty {1} for Item {2} against Job Card {3}"
-msgstr "ردیف #{0}: نمی توان بیش از مقدار لازم {1} برای مورد {2} در مقابل کارت کار {3} انتقال داد"
+msgstr "ردیف #{0}: نمی‌توان بیش از مقدار لازم {1} برای مورد {2} در مقابل کارت کار {3} انتقال داد"
 
 #: erpnext/selling/doctype/product_bundle/product_bundle.py:86
 msgid "Row #{0}: Child Item should not be a Product Bundle. Please remove Item {1} and Save"
@@ -44320,7 +44320,7 @@ msgstr "ردیف #{0}: آیتم فرزند نباید یک باندل محصول
 
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:268
 msgid "Row #{0}: Consumed Asset {1} cannot be Draft"
-msgstr "ردیف #{0}: دارایی مصرف شده {1} نمی تواند پیش‌نویس باشد"
+msgstr "ردیف #{0}: دارایی مصرف شده {1} نمی‌تواند پیش‌نویس باشد"
 
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:271
 msgid "Row #{0}: Consumed Asset {1} cannot be cancelled"
@@ -44328,11 +44328,11 @@ msgstr "ردیف #{0}: دارایی مصرف شده {1} قابل لغو نیست
 
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:253
 msgid "Row #{0}: Consumed Asset {1} cannot be the same as the Target Asset"
-msgstr "ردیف #{0}: دارایی مصرف شده {1} نمی تواند با دارایی هدف یکسان باشد"
+msgstr "ردیف #{0}: دارایی مصرف شده {1} نمی‌تواند با دارایی هدف یکسان باشد"
 
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:262
 msgid "Row #{0}: Consumed Asset {1} cannot be {2}"
-msgstr "ردیف #{0}: دارایی مصرف شده {1} نمی تواند {2} باشد"
+msgstr "ردیف #{0}: دارایی مصرف شده {1} نمی‌تواند {2} باشد"
 
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:276
 msgid "Row #{0}: Consumed Asset {1} does not belong to company {2}"
@@ -44368,7 +44368,7 @@ msgstr "ردیف #{0}: حساب هزینه برای مورد {1} تنظیم نش
 
 #: erpnext/buying/doctype/purchase_order/purchase_order.py:379
 msgid "Row #{0}: Finished Good Item Qty can not be zero"
-msgstr "ردیف #{0}: مقدار آیتم کالای تمام شده نمی تواند صفر باشد"
+msgstr "ردیف #{0}: مقدار آیتم کالای تمام شده نمی‌تواند صفر باشد"
 
 #: erpnext/buying/doctype/purchase_order/purchase_order.py:361
 msgid "Row #{0}: Finished Good Item is not specified for service item {1}"
@@ -44400,7 +44400,7 @@ msgstr "ردیف #{0}: برای {1}، فقط در صورتی می‌توانید
 
 #: erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py:46
 msgid "Row #{0}: From Date cannot be before To Date"
-msgstr "ردیف #{0}: From Date نمی تواند قبل از To Date باشد"
+msgstr "ردیف #{0}: From Date نمی‌تواند قبل از To Date باشد"
 
 #: erpnext/public/js/utils/barcode_scanner.js:394
 msgid "Row #{0}: Item added"
@@ -44416,7 +44416,7 @@ msgstr "ردیف #{0}: مورد {1} انتخاب شده است، لطفاً مو
 
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:686
 msgid "Row #{0}: Item {1} is not a Serialized/Batched Item. It cannot have a Serial No/Batch No against it."
-msgstr "ردیف #{0}: آیتم {1} یک آیتم سریال/دسته‌ای نیست. نمی تواند یک شماره سریال / شماره دسته در مقابل آن داشته باشد."
+msgstr "ردیف #{0}: آیتم {1} یک آیتم سریال/دسته‌ای نیست. نمی‌تواند یک شماره سریال / شماره دسته در مقابل آن داشته باشد."
 
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:287
 msgid "Row #{0}: Item {1} is not a service item"
@@ -44494,7 +44494,7 @@ msgstr ""
 #: erpnext/controllers/accounts_controller.py:1199
 #: erpnext/controllers/accounts_controller.py:3517
 msgid "Row #{0}: Quantity for Item {1} cannot be zero."
-msgstr "ردیف #{0}: مقدار آیتم {1} نمی تواند صفر باشد."
+msgstr "ردیف #{0}: مقدار آیتم {1} نمی‌تواند صفر باشد."
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1267
 msgid "Row #{0}: Quantity to reserve for the Item {1} should be greater than 0."
@@ -44519,11 +44519,11 @@ msgstr ""
 
 #: erpnext/controllers/buying_controller.py:473
 msgid "Row #{0}: Rejected Qty can not be entered in Purchase Return"
-msgstr "ردیف #{0}: تعداد رد شده را نمی توان در اظهارنامه خرید وارد کرد"
+msgstr "ردیف #{0}: تعداد رد شده را نمی‌توان در اظهارنامه خرید وارد کرد"
 
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:427
 msgid "Row #{0}: Rejected Qty cannot be set for Scrap Item {1}."
-msgstr "ردیف #{0}: تعداد رد شده را نمی توان برای ضایعات {1} تنظیم کرد."
+msgstr "ردیف #{0}: تعداد رد شده را نمی‌توان برای ضایعات {1} تنظیم کرد."
 
 #: erpnext/controllers/subcontracting_controller.py:65
 msgid "Row #{0}: Rejected Warehouse is mandatory for the rejected Item {1}"
@@ -44531,11 +44531,11 @@ msgstr "ردیف #{0}: انبار مرجوعی برای مورد رد شده ا�
 
 #: erpnext/controllers/buying_controller.py:919
 msgid "Row #{0}: Reqd by Date cannot be before Transaction Date"
-msgstr "ردیف #{0}: Reqd بر اساس تاریخ نمی تواند قبل از تاریخ تراکنش باشد"
+msgstr "ردیف #{0}: Reqd بر اساس تاریخ نمی‌تواند قبل از تاریخ تراکنش باشد"
 
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:422
 msgid "Row #{0}: Scrap Item Qty cannot be zero"
-msgstr "ردیف #{0}: تعداد مورد ضایعات نمی تواند صفر باشد"
+msgstr "ردیف #{0}: تعداد مورد ضایعات نمی‌تواند صفر باشد"
 
 #: erpnext/controllers/selling_controller.py:230
 msgid "Row #{0}: Selling rate for item {1} is lower than its {2}.\n"
@@ -44562,7 +44562,7 @@ msgstr "ردیف #{0}: تاریخ پایان سرویس نمی‌تواند قب
 
 #: erpnext/controllers/accounts_controller.py:497
 msgid "Row #{0}: Service Start Date cannot be greater than Service End Date"
-msgstr "ردیف #{0}: تاریخ شروع سرویس نمی تواند بیشتر از تاریخ پایان سرویس باشد"
+msgstr "ردیف #{0}: تاریخ شروع سرویس نمی‌تواند بیشتر از تاریخ پایان سرویس باشد"
 
 #: erpnext/controllers/accounts_controller.py:491
 msgid "Row #{0}: Service Start and End Date is required for deferred accounting"
@@ -44590,11 +44590,11 @@ msgstr "ردیف #{0}: وضعیت باید {1} برای تخفیف فاکتور 
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:275
 msgid "Row #{0}: Stock cannot be reserved for Item {1} against a disabled Batch {2}."
-msgstr "ردیف #{0}: موجودی را نمی توان برای آیتم {1} در مقابل دسته غیرفعال شده {2} رزرو کرد."
+msgstr "ردیف #{0}: موجودی را نمی‌توان برای آیتم {1} در مقابل دسته غیرفعال شده {2} رزرو کرد."
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1212
 msgid "Row #{0}: Stock cannot be reserved for a non-stock Item {1}"
-msgstr "ردیف #{0}: موجودی را نمی توان برای یک کالای غیر موجودی رزرو کرد {1}"
+msgstr "ردیف #{0}: موجودی را نمی‌توان برای یک کالای غیر موجودی رزرو کرد {1}"
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1225
 msgid "Row #{0}: Stock cannot be reserved in group warehouse {1}."
@@ -44640,7 +44640,7 @@ msgstr "ردیف #{0}: باید یک دارایی برای مورد {1} انتخ
 #: erpnext/controllers/buying_controller.py:501
 #: erpnext/public/js/controllers/buying.js:230
 msgid "Row #{0}: {1} can not be negative for item {2}"
-msgstr "ردیف #{0}: {1} نمی تواند برای مورد {2} منفی باشد"
+msgstr "ردیف #{0}: {1} نمی‌تواند برای مورد {2} منفی باشد"
 
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.py:319
 msgid "Row #{0}: {1} is not a valid reading field. Please refer to the field description."
@@ -44664,7 +44664,7 @@ msgstr "ردیف #{}: واحد پول {} - {} با واحد پول شرکت مط
 
 #: erpnext/assets/doctype/asset/asset.py:308
 msgid "Row #{}: Finance Book should not be empty since you're using multiple."
-msgstr "ردیف #{}: دفتر مالی نباید خالی باشد زیرا از چندگانه استفاده می کنید."
+msgstr "ردیف #{}: دفتر مالی نباید خالی باشد زیرا از چندگانه استفاده می‌کنید."
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:350
 msgid "Row #{}: Item Code: {} is not available under warehouse {}."
@@ -44704,7 +44704,7 @@ msgstr ""
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:389
 msgid "Row #{}: You cannot add positive quantities in a return invoice. Please remove item {} to complete the return."
-msgstr "ردیف #{}: نمی توانید مقادیر مثبت را در فاکتور برگشتی اضافه کنید. لطفاً مورد {} را برای تکمیل بازگشت حذف کنید."
+msgstr "ردیف #{}: نمی‌توانید مقادیر مثبت را در فاکتور برگشتی اضافه کنید. لطفاً مورد {} را برای تکمیل بازگشت حذف کنید."
 
 #: erpnext/stock/doctype/pick_list/pick_list.py:160
 msgid "Row #{}: item {} has been picked already."
@@ -44744,7 +44744,7 @@ msgstr "مقدار انتخابی ردیف {0} کمتر از مقدار مورد
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1191
 msgid "Row {0}# Item {1} cannot be transferred more than {2} against {3} {4}"
-msgstr "ردیف {0}# مورد {1} را نمی توان بیش از {2} در برابر {3} {4} منتقل کرد"
+msgstr "ردیف {0}# مورد {1} را نمی‌توان بیش از {2} در برابر {3} {4} منتقل کرد"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1215
 msgid "Row {0}# Item {1} not found in 'Raw Materials Supplied' table in {2} {3}"
@@ -44752,7 +44752,7 @@ msgstr "ردیف {0}# آیتم {1} در جدول «مواد خام تامین ش
 
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:216
 msgid "Row {0}: Accepted Qty and Rejected Qty can't be zero at the same time."
-msgstr "ردیف {0}: تعداد پذیرفته شده و تعداد رد شده نمی توانند همزمان صفر باشند."
+msgstr "ردیف {0}: تعداد پذیرفته شده و تعداد رد شده نمی‌توانند همزمان صفر باشند."
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:565
 msgid "Row {0}: Account {1} and Party Type {2} have different account types"
@@ -44788,7 +44788,7 @@ msgstr "ردیف {0}: صورتحساب مواد برای آیتم {1} یافت �
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:871
 msgid "Row {0}: Both Debit and Credit values cannot be zero"
-msgstr "ردیف {0}: هر دو مقدار بدهی و اعتبار نمی توانند صفر باشند"
+msgstr "ردیف {0}: هر دو مقدار بدهی و اعتبار نمی‌توانند صفر باشند"
 
 #: erpnext/controllers/buying_controller.py:456
 #: erpnext/controllers/selling_controller.py:222
@@ -44805,7 +44805,7 @@ msgstr "ردیف {0}: مرکز هزینه برای یک مورد {1} لازم ا
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:716
 msgid "Row {0}: Credit entry can not be linked with a {1}"
-msgstr "ردیف {0}: ثبت اعتبار را نمی توان با {1} پیوند داد"
+msgstr "ردیف {0}: ثبت بستانکار را نمی‌توان با {1} پیوند داد"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:466
 msgid "Row {0}: Currency of the BOM #{1} should be equal to the selected currency {2}"
@@ -44813,11 +44813,11 @@ msgstr "ردیف {0}: واحد پول BOM #{1} باید برابر با ارز �
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:711
 msgid "Row {0}: Debit entry can not be linked with a {1}"
-msgstr "ردیف {0}: ورودی بدهی را نمی توان با یک {1} پیوند داد"
+msgstr "ردیف {0}: ورودی بدهی را نمی‌توان با یک {1} پیوند داد"
 
 #: erpnext/controllers/selling_controller.py:775
 msgid "Row {0}: Delivery Warehouse ({1}) and Customer Warehouse ({2}) can not be same"
-msgstr "ردیف {0}: انبار تحویل ({1}) و انبار مشتری ({2}) نمی توانند یکسان باشند"
+msgstr "ردیف {0}: انبار تحویل ({1}) و انبار مشتری ({2}) نمی‌توانند یکسان باشند"
 
 #: erpnext/assets/doctype/asset/asset.py:431
 msgid "Row {0}: Depreciation Start Date is required"
@@ -44976,7 +44976,7 @@ msgstr "ردیف {0}: تعداد نمی‌تواند بیشتر از {1} برا�
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:390
 msgid "Row {0}: Qty in Stock UOM can not be zero."
-msgstr "ردیف {0}: تعداد موجودی UOM در انبار نمی تواند صفر باشد."
+msgstr "ردیف {0}: تعداد موجودی UOM در انبار نمی‌تواند صفر باشد."
 
 #: erpnext/stock/doctype/packing_slip/packing_slip.py:123
 msgid "Row {0}: Qty must be greater than 0."
@@ -44984,7 +44984,7 @@ msgstr "ردیف {0}: تعداد باید بیشتر از 0 باشد."
 
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.py:124
 msgid "Row {0}: Quantity cannot be negative."
-msgstr "ردیف {0}: مقدار نمی تواند منفی باشد."
+msgstr "ردیف {0}: مقدار نمی‌تواند منفی باشد."
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:722
 msgid "Row {0}: Quantity not available for {4} in warehouse {1} at posting time of the entry ({2} {3})"
@@ -44992,7 +44992,7 @@ msgstr "ردیف {0}: مقدار برای {4} در انبار {1} در زمان 
 
 #: erpnext/assets/doctype/asset_shift_allocation/asset_shift_allocation.py:93
 msgid "Row {0}: Shift cannot be changed since the depreciation has already been processed"
-msgstr "ردیف {0}: Shift را نمی توان تغییر داد زیرا استهلاک قبلاً پردازش شده است"
+msgstr "ردیف {0}: Shift را نمی‌توان تغییر داد زیرا استهلاک قبلاً پردازش شده است"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1228
 msgid "Row {0}: Subcontracted Item is mandatory for the raw material {1}"
@@ -45057,7 +45057,7 @@ msgstr ""
 
 #: erpnext/utilities/transaction_base.py:535
 msgid "Row {1}: Quantity ({0}) cannot be a fraction. To allow this, disable '{2}' in UOM {3}."
-msgstr "ردیف {1}: مقدار ({0}) نمی تواند کسری باشد. برای اجازه دادن به این کار، \"{2}\" را در UOM {3} غیرفعال کنید."
+msgstr "ردیف {1}: مقدار ({0}) نمی‌تواند کسری باشد. برای اجازه دادن به این کار، \"{2}\" را در UOM {3} غیرفعال کنید."
 
 #: erpnext/controllers/buying_controller.py:789
 msgid "Row {}: Asset Naming Series is mandatory for the auto creation for item {}"
@@ -45065,7 +45065,7 @@ msgstr "ردیف {}: سری نامگذاری دارایی برای ایجاد خ
 
 #: erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py:84
 msgid "Row({0}): Outstanding Amount cannot be greater than actual Outstanding Amount {1} in {2}"
-msgstr "ردیف ({0}): مبلغ معوق نمی تواند بیشتر از مبلغ معوقه واقعی {1} در {2} باشد."
+msgstr "ردیف ({0}): مبلغ معوق نمی‌تواند بیشتر از مبلغ معوقه واقعی {1} در {2} باشد."
 
 #: erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py:74
 msgid "Row({0}): {1} is already discounted in {2}"
@@ -46080,7 +46080,7 @@ msgstr "همان کالا و ترکیب انبار قبلا وارد شده اس
 
 #: erpnext/buying/utils.py:61
 msgid "Same item cannot be entered multiple times."
-msgstr "یک مورد را نمی توان چندین بار وارد کرد."
+msgstr "یک مورد را نمی‌توان چندین بار وارد کرد."
 
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.py:79
 msgid "Same supplier has been entered multiple times"
@@ -46108,7 +46108,7 @@ msgstr "اندازه‌ی نمونه"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:3149
 msgid "Sample quantity {0} cannot be more than received quantity {1}"
-msgstr "مقدار نمونه {0} نمی تواند بیشتر از مقدار دریافتی {1} باشد"
+msgstr "مقدار نمونه {0} نمی‌تواند بیشتر از مقدار دریافتی {1} باشد"
 
 #. Option for the 'Status' (Select) field in DocType 'Invoice Discounting'
 #: erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json
@@ -46286,24 +46286,24 @@ msgstr "زمانبند غیرفعال"
 
 #: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py:185
 msgid "Scheduler is Inactive. Can't trigger job now."
-msgstr "زمان‌بند غیرفعال است. اکنون نمی توان کار را آغاز کرد."
+msgstr "زمان‌بند غیرفعال است. اکنون نمی‌توان کار را آغاز کرد."
 
 #: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py:237
 msgid "Scheduler is Inactive. Can't trigger jobs now."
-msgstr "زمان‌بند غیرفعال است. اکنون نمی توان کارها را آغاز کرد."
+msgstr "زمان‌بند غیرفعال است. اکنون نمی‌توان کارها را آغاز کرد."
 
 #: erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py:623
 msgid "Scheduler is inactive. Cannot enqueue job."
-msgstr "زمانبند غیرفعال است. نمی توان کار را در نوبت گذاشت."
+msgstr "زمانبند غیرفعال است. نمی‌توان کار را در نوبت گذاشت."
 
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py:84
 #: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:233
 msgid "Scheduler is inactive. Cannot import data."
-msgstr "زمانبند غیرفعال است. نمی توان داده ها را وارد کرد."
+msgstr "زمانبند غیرفعال است. نمی‌توان داده ها را وارد کرد."
 
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.py:39
 msgid "Scheduler is inactive. Cannot merge accounts."
-msgstr "زمانبند غیرفعال است. نمی توان حساب ها را ادغام کرد."
+msgstr "زمانبند غیرفعال است. نمی‌توان حساب ها را ادغام کرد."
 
 #. Label of the schedules (Table) field in DocType 'Maintenance Schedule'
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.json
@@ -46412,7 +46412,7 @@ msgstr "انبار ضایعات"
 
 #: erpnext/assets/doctype/asset/depreciation.py:484
 msgid "Scrap date cannot be before purchase date"
-msgstr "تاریخ ضایعات نمی تواند قبل از تاریخ خرید باشد"
+msgstr "تاریخ ضایعات نمی‌تواند قبل از تاریخ خرید باشد"
 
 #. Option for the 'Status' (Select) field in DocType 'Asset'
 #: erpnext/assets/doctype/asset/asset.json
@@ -46832,7 +46832,7 @@ msgstr "کد آیتم گونه را برای آیتم الگو انتخاب کن
 msgid "Select whether to get items from a Sales Order or a Material Request. For now select <b>Sales Order</b>.\n"
 " A Production Plan can also be created manually where you can select the Items to manufacture."
 msgstr "انتخاب کنید که آیا آیتم‌ها را از یک سفارش فروش یا یک درخواست مواد دریافت کنید. در حال حاضر <b>سفارش فروش</b>را انتخاب کنید.\n"
-" همچنین می توان یک برنامه تولید به صورت دستی ایجاد کرد که در آن می توانید آیتم‌هایی را برای تولید انتخاب کنید."
+" همچنین می‌توان یک برنامه تولید به صورت دستی ایجاد کرد که در آن می‌توانید آیتم‌هایی را برای تولید انتخاب کنید."
 
 #: erpnext/setup/doctype/holiday_list/holiday_list.js:65
 msgid "Select your weekly off day"
@@ -47280,7 +47280,7 @@ msgstr "شماره سریال {0} قبلاً اضافه شده است"
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:317
 msgid "Serial No {0} is not present in the {1} {2}, hence you can't return it against the {1} {2}"
-msgstr "شماره سریال {0} در {1} {2} وجود ندارد، بنابراین نمی توانید آن را در برابر {1} {2} برگردانید"
+msgstr "شماره سریال {0} در {1} {2} وجود ندارد، بنابراین نمی‌توانید آن را در برابر {1} {2} برگردانید"
 
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:338
 msgid "Serial No {0} is under maintenance contract upto {1}"
@@ -47743,12 +47743,12 @@ msgstr "تاریخ توقف خدمات"
 #: erpnext/accounts/deferred_revenue.py:44
 #: erpnext/public/js/controllers/transaction.js:1410
 msgid "Service Stop Date cannot be after Service End Date"
-msgstr "تاریخ توقف سرویس نمی تواند بعد از تاریخ پایان سرویس باشد"
+msgstr "تاریخ توقف سرویس نمی‌تواند بعد از تاریخ پایان سرویس باشد"
 
 #: erpnext/accounts/deferred_revenue.py:41
 #: erpnext/public/js/controllers/transaction.js:1407
 msgid "Service Stop Date cannot be before Service Start Date"
-msgstr "تاریخ توقف سرویس نمی تواند قبل از تاریخ شروع سرویس باشد"
+msgstr "تاریخ توقف سرویس نمی‌تواند قبل از تاریخ شروع سرویس باشد"
 
 #. Label of the service_items (Table) field in DocType 'Asset Capitalization'
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.json
@@ -47801,7 +47801,7 @@ msgstr "مجموعه از انبار"
 #. 'Territory'
 #: erpnext/setup/doctype/territory/territory.json
 msgid "Set Item Group-wise budgets on this Territory. You can also include seasonality by setting the Distribution."
-msgstr "بودجه های گروهی مورد را در این منطقه تنظیم کنید. همچنین می توانید با تنظیم توزیع، فصلی بودن را نیز لحاظ کنید."
+msgstr "بودجه های گروهی مورد را در این منطقه تنظیم کنید. همچنین می‌توانید با تنظیم توزیع، فصلی بودن را نیز لحاظ کنید."
 
 #. Label of the set_landed_cost_based_on_purchase_invoice_rate (Check) field in
 #. DocType 'Buying Settings'
@@ -47969,7 +47969,7 @@ msgstr "اهداف مورد نظر را از نظر گروهی برای این �
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1079
 msgid "Set the Planned Start Date (an Estimated Date at which you want the Production to begin)"
-msgstr "تاریخ شروع برنامه ریزی شده را تنظیم کنید (تاریخ تخمینی که در آن می خواهید تولید شروع شود)"
+msgstr "تاریخ شروع برنامه ریزی شده را تنظیم کنید (تاریخ تخمینی که در آن می‌خواهید تولید شروع شود)"
 
 #. Description of the 'Manual Inspection' (Check) field in DocType 'Quality
 #. Inspection Reading'
@@ -48980,11 +48980,11 @@ msgstr "انبار منبع برای آیتم {0} اجباری است."
 
 #: erpnext/assets/doctype/asset_movement/asset_movement.py:88
 msgid "Source and Target Location cannot be same"
-msgstr "منبع و مکان هدف نمی توانند یکسان باشند"
+msgstr "منبع و مکان هدف نمی‌توانند یکسان باشند"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:596
 msgid "Source and target warehouse cannot be same for row {0}"
-msgstr "منبع و انبار هدف نمی توانند برای ردیف {0} یکسان باشند"
+msgstr "منبع و انبار هدف نمی‌توانند برای ردیف {0} یکسان باشند"
 
 #: erpnext/stock/dashboard/item_dashboard.js:287
 msgid "Source and target warehouse must be different"
@@ -49174,7 +49174,7 @@ msgstr "الگوی استاندارد"
 #. Description of a DocType
 #: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.json
 msgid "Standard Terms and Conditions that can be added to Sales and Purchases. Examples: Validity of the offer, Payment Terms, Safety and Usage, etc."
-msgstr "شرایط و ضوابط استاندارد که می تواند به خرید و فروش اضافه شود. مثال: اعتبار پیشنهاد، شرایط پرداخت، ایمنی و استفاده و غیره."
+msgstr "شرایط و ضوابط استاندارد که می‌تواند به خرید و فروش اضافه شود. مثال: اعتبار پیشنهاد، شرایط پرداخت، ایمنی و استفاده و غیره."
 
 #: erpnext/regional/report/uae_vat_201/uae_vat_201.py:96
 #: erpnext/regional/report/uae_vat_201/uae_vat_201.py:102
@@ -49248,7 +49248,7 @@ msgstr "تاریخ شروع"
 
 #: erpnext/crm/doctype/email_campaign/email_campaign.py:40
 msgid "Start Date cannot be before the current date"
-msgstr "تاریخ شروع نمی تواند قبل از تاریخ فعلی باشد"
+msgstr "تاریخ شروع نمی‌تواند قبل از تاریخ فعلی باشد"
 
 #: erpnext/accounts/report/invalid_ledger_entries/invalid_ledger_entries.py:80
 msgid "Start Date should be lower than End Date"
@@ -49289,7 +49289,7 @@ msgstr "زمان شروع"
 
 #: erpnext/support/doctype/service_level_agreement/service_level_agreement.py:129
 msgid "Start Time can't be greater than or equal to End Time for {0}."
-msgstr "زمان شروع نمی تواند بزرگتر یا مساوی با زمان پایان برای {0} باشد."
+msgstr "زمان شروع نمی‌تواند بزرگتر یا مساوی با زمان پایان برای {0} باشد."
 
 #: erpnext/projects/doctype/timesheet/timesheet.js:61
 msgid "Start Timer"
@@ -50070,11 +50070,11 @@ msgstr "ثبت رزرو موجودی"
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:430
 msgid "Stock Reservation Entry cannot be updated as it has been delivered."
-msgstr "ورودی رزرو موجودی را نمی توان به دلیل تحویل گرفتن به روز کرد."
+msgstr "ورودی رزرو موجودی را نمی‌توان به دلیل تحویل گرفتن به روز کرد."
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:424
 msgid "Stock Reservation Entry created against a Pick List cannot be updated. If you need to make changes, we recommend canceling the existing entry and creating a new one."
-msgstr "ثبت رزرو موجودی ایجاد شده در برابر فهرست انتخابی نمی تواند به روز شود. اگر نیاز به ایجاد تغییرات دارید، توصیه می کنیم ثبت موجود را لغو کنید و یک ثبت جدید ایجاد کنید."
+msgstr "ثبت رزرو موجودی ایجاد شده در برابر فهرست انتخابی نمی‌تواند به روز شود. اگر نیاز به ایجاد تغییرات دارید، توصیه می‌کنیم ثبت موجود را لغو کنید و یک ثبت جدید ایجاد کنید."
 
 #: erpnext/stock/doctype/delivery_note/delivery_note.py:536
 msgid "Stock Reservation Warehouse Mismatch"
@@ -50082,7 +50082,7 @@ msgstr "عدم تطابق انبار رزرو انبار"
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:574
 msgid "Stock Reservation can only be created against {0}."
-msgstr "رزرو موجودی فقط می تواند در مقابل {0} ایجاد شود."
+msgstr "رزرو موجودی فقط می‌تواند در مقابل {0} ایجاد شود."
 
 #. Option for the 'Status' (Select) field in DocType 'Work Order'
 #: erpnext/manufacturing/doctype/work_order/work_order.json
@@ -50319,7 +50319,7 @@ msgstr "موجودی در انبار گروهی {0} قابل رزرو نیست."
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:724
 msgid "Stock cannot be updated against Purchase Receipt {0}"
-msgstr "موجودی را نمی توان در برابر رسید خرید به روز کرد {0}"
+msgstr "موجودی را نمی‌توان در برابر رسید خرید به روز کرد {0}"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1041
 msgid "Stock cannot be updated against the following Delivery Notes: {0}"
@@ -50413,7 +50413,7 @@ msgstr "متوقف شد"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:762
 msgid "Stopped Work Order cannot be cancelled, Unstop it first to cancel"
-msgstr "دستور کار متوقف شده را نمی توان لغو کرد، برای لغو، ابتدا آن را لغو کنید"
+msgstr "دستور کار متوقف شده را نمی‌توان لغو کرد، برای لغو، ابتدا آن را لغو کنید"
 
 #: erpnext/setup/doctype/company/company.py:286
 #: erpnext/setup/setup_wizard/operations/defaults_setup.py:33
@@ -51294,7 +51294,7 @@ msgstr "تاریخ فاکتور تامین کننده"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1661
 msgid "Supplier Invoice Date cannot be greater than Posting Date"
-msgstr "تاریخ فاکتور تامین کننده نمی تواند بیشتر از تاریخ ارسال باشد"
+msgstr "تاریخ فاکتور تامین کننده نمی‌تواند بیشتر از تاریخ ارسال باشد"
 
 #. Label of the bill_no (Data) field in DocType 'Payment Entry Reference'
 #. Label of the bill_no (Data) field in DocType 'Purchase Invoice'
@@ -51903,7 +51903,7 @@ msgstr "دارایی هدف {0} قابل ارسال نیست"
 
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:220
 msgid "Target Asset {0} cannot be {1}"
-msgstr "دارایی هدف {0} نمی تواند {1} باشد"
+msgstr "دارایی هدف {0} نمی‌تواند {1} باشد"
 
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:230
 msgid "Target Asset {0} does not belong to company {1}"
@@ -53079,7 +53079,7 @@ msgstr "مدت پرداخت در ردیف {0} احتمالاً تکراری اس
 
 #: erpnext/stock/doctype/pick_list/pick_list.py:240
 msgid "The Pick List having Stock Reservation Entries cannot be updated. If you need to make changes, we recommend canceling the existing Stock Reservation Entries before updating the Pick List."
-msgstr "فهرست انتخابی دارای ورودی های رزرو موجودی نمی تواند به روز شود. اگر نیاز به ایجاد تغییرات دارید، توصیه می‌کنیم قبل از به‌روزرسانی فهرست انتخاب، ورودی‌های رزرو موجودی را لغو کنید."
+msgstr "فهرست انتخابی دارای ورودی های رزرو موجودی نمی‌تواند به روز شود. اگر نیاز به ایجاد تغییرات دارید، توصیه می‌کنیم قبل از به‌روزرسانی فهرست انتخاب، ورودی‌های رزرو موجودی را لغو کنید."
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:2037
 msgid "The Process Loss Qty has reset as per job cards Process Loss Qty"
@@ -53129,7 +53129,7 @@ msgstr "واحد پول فاکتور {} ({}) با واحد پول این دون�
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1027
 msgid "The default BOM for that item will be fetched by the system. You can also change the BOM."
-msgstr "BOM پیش‌فرض برای آن مورد توسط سیستم واکشی می‌شود. شما همچنین می توانید BOM را تغییر دهید."
+msgstr "BOM پیش‌فرض برای آن مورد توسط سیستم واکشی می‌شود. شما همچنین می‌توانید BOM را تغییر دهید."
 
 #: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:69
 msgid "The difference between from time and To Time must be a multiple of Appointment"
@@ -53138,19 +53138,19 @@ msgstr "تفاوت بین زمان و تا زمان باید مضربی از ا�
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:177
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:185
 msgid "The field Asset Account cannot be blank"
-msgstr "فیلد Asset Account نمی تواند خالی باشد"
+msgstr "فیلد Asset Account نمی‌تواند خالی باشد"
 
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:192
 msgid "The field Equity/Liability Account cannot be blank"
-msgstr "فیلد حساب حقوق صاحبان موجودی / بدهی نمی تواند خالی باشد"
+msgstr "فیلد حساب حقوق صاحبان موجودی / بدهی نمی‌تواند خالی باشد"
 
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:173
 msgid "The field From Shareholder cannot be blank"
-msgstr "فیلد From Shareholder نمی تواند خالی باشد"
+msgstr "فیلد From Shareholder نمی‌تواند خالی باشد"
 
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:181
 msgid "The field To Shareholder cannot be blank"
-msgstr "فیلد To Shareholder نمی تواند خالی باشد"
+msgstr "فیلد To Shareholder نمی‌تواند خالی باشد"
 
 #: erpnext/stock/doctype/delivery_note/delivery_note.py:387
 msgid "The field {0} in row {1} is not set"
@@ -53158,7 +53158,7 @@ msgstr ""
 
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:188
 msgid "The fields From Shareholder and To Shareholder cannot be blank"
-msgstr "فیلدهای From Shareholder و To Shareholder نمی توانند خالی باشند"
+msgstr "فیلدهای From Shareholder و To Shareholder نمی‌توانند خالی باشند"
 
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:240
 msgid "The folio numbers are not matching"
@@ -53229,11 +53229,11 @@ msgstr "تعداد سهام و تعداد سهام متناقض است"
 
 #: erpnext/manufacturing/doctype/operation/operation.py:43
 msgid "The operation {0} can not add multiple times"
-msgstr "عملیات {0} نمی تواند چندین بار اضافه کند"
+msgstr "عملیات {0} نمی‌تواند چندین بار اضافه کند"
 
 #: erpnext/manufacturing/doctype/operation/operation.py:48
 msgid "The operation {0} can not be the sub operation"
-msgstr "عملیات {0} نمی تواند عملیات فرعی باشد"
+msgstr "عملیات {0} نمی‌تواند عملیات فرعی باشد"
 
 #: erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py:107
 msgid "The original invoice should be consolidated before or along with the return invoice."
@@ -53273,11 +53273,11 @@ msgstr ""
 
 #: erpnext/public/js/utils.js:868
 msgid "The reserved stock will be released when you update items. Are you certain you wish to proceed?"
-msgstr "با به‌روزرسانی موارد، موجودی رزرو شده آزاد می‌شود. آیا مطمئن هستید که می خواهید ادامه دهید؟"
+msgstr "با به‌روزرسانی موارد، موجودی رزرو شده آزاد می‌شود. آیا مطمئن هستید که می‌خواهید ادامه دهید؟"
 
 #: erpnext/stock/doctype/pick_list/pick_list.js:137
 msgid "The reserved stock will be released. Are you certain you wish to proceed?"
-msgstr "موجودی رزرو شده آزاد خواهد شد. آیا مطمئن هستید که می خواهید ادامه دهید؟"
+msgstr "موجودی رزرو شده آزاد خواهد شد. آیا مطمئن هستید که می‌خواهید ادامه دهید؟"
 
 #: erpnext/accounts/doctype/account/account.py:214
 msgid "The root account {0} must be a group"
@@ -53293,7 +53293,7 @@ msgstr "حساب تغییر انتخاب شده {} به شرکت {} تعلق ن�
 
 #: erpnext/stock/doctype/batch/batch.py:157
 msgid "The selected item cannot have Batch"
-msgstr "مورد انتخاب شده نمی تواند دسته ای داشته باشد"
+msgstr "مورد انتخاب شده نمی‌تواند دسته ای داشته باشد"
 
 #: erpnext/assets/doctype/asset/asset.js:658
 msgid "The selected {0} does not contain the selected Asset Item."
@@ -53301,7 +53301,7 @@ msgstr "{0} انتخاب شده حاوی مورد دارایی انتخابی ن
 
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:194
 msgid "The seller and the buyer cannot be the same"
-msgstr "فروشنده و خریدار نمی توانند یکسان باشند"
+msgstr "فروشنده و خریدار نمی‌توانند یکسان باشند"
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:122
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:129
@@ -53351,11 +53351,11 @@ msgstr "تسک به عنوان یک کار پس زمینه در نوبت قرا�
 
 #: erpnext/stock/doctype/material_request/material_request.py:313
 msgid "The total Issue / Transfer quantity {0} in Material Request {1}  cannot be greater than allowed requested quantity {2} for Item {3}"
-msgstr "مجموع مقدار حواله / انتقال {0} در درخواست مواد {1} نمی تواند بیشتر از مقدار مجاز درخواستی {2} برای آیتم {3} باشد"
+msgstr "مجموع مقدار حواله / انتقال {0} در درخواست مواد {1} نمی‌تواند بیشتر از مقدار مجاز درخواستی {2} برای آیتم {3} باشد"
 
 #: erpnext/stock/doctype/material_request/material_request.py:320
 msgid "The total Issue / Transfer quantity {0} in Material Request {1} cannot be greater than requested quantity {2} for Item {3}"
-msgstr "مجموع مقدار حواله / انتقال {0} در درخواست مواد {1} نمی تواند بیشتر از مقدار درخواستی {2} برای آیتم {3} باشد"
+msgstr "مجموع مقدار حواله / انتقال {0} در درخواست مواد {1} نمی‌تواند بیشتر از مقدار درخواستی {2} برای آیتم {3} باشد"
 
 #: erpnext/edi/doctype/code_list/code_list_import.py:48
 msgid "The uploaded file does not match the selected Code List."
@@ -53363,7 +53363,7 @@ msgstr ""
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.js:10
 msgid "The user cannot submit the Serial and Batch Bundle manually"
-msgstr "کاربر نمی تواند باندل سریال و دسته را به صورت دستی ارسال کند"
+msgstr "کاربر نمی‌تواند باندل سریال و دسته را به صورت دستی ارسال کند"
 
 #. Description of the 'Role Allowed to Edit Frozen Stock' (Link) field in
 #. DocType 'Stock Settings'
@@ -53381,15 +53381,15 @@ msgstr "مقدار {0} قبلاً به یک مورد موجود {1} اختصاص
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1055
 msgid "The warehouse where you store finished Items before they are shipped."
-msgstr "انباری که اقلام تمام شده را قبل از ارسال در آن ذخیره می کنید."
+msgstr "انباری که اقلام تمام شده را قبل از ارسال در آن ذخیره می‌کنید."
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1048
 msgid "The warehouse where you store your raw materials. Each required item can have a separate source warehouse. Group warehouse also can be selected as source warehouse. On submission of the Work Order, the raw materials will be reserved in these warehouses for production usage."
-msgstr "انباری که مواد اولیه خود را در آن نگهداری می کنید. هر کالای مورد نیاز می تواند یک انبار منبع جداگانه داشته باشد. انبار گروهی نیز می تواند به عنوان انبار منبع انتخاب شود. پس از ارسال دستور کار، مواد اولیه در این انبارها برای استفاده تولید رزرو می‌شود."
+msgstr "انباری که مواد اولیه خود را در آن نگهداری می‌کنید. هر کالای مورد نیاز می‌تواند یک انبار منبع جداگانه داشته باشد. انبار گروهی نیز می‌تواند به عنوان انبار منبع انتخاب شود. پس از ارسال دستور کار، مواد اولیه در این انبارها برای استفاده تولید رزرو می‌شود."
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1060
 msgid "The warehouse where your Items will be transferred when you begin production. Group Warehouse can also be selected as a Work in Progress warehouse."
-msgstr "انباری که هنگام شروع تولید، اقلام شما در آن منتقل می شوند. انبار گروهی همچنین می تواند به عنوان انبار کار در حال انجام انتخاب شود."
+msgstr "انباری که هنگام شروع تولید، اقلام شما در آن منتقل می شوند. انبار گروهی همچنین می‌تواند به عنوان انبار کار در حال انجام انتخاب شود."
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:747
 msgid "The {0} ({1}) must be equal to {2} ({3})"
@@ -53504,7 +53504,7 @@ msgstr "این حساب دارای موجودی '0' به ارز پایه یا ا
 
 #: erpnext/stock/doctype/item/item.js:102
 msgid "This Item is a Template and cannot be used in transactions. Item attributes will be copied over into the variants unless 'No Copy' is set"
-msgstr "این آیتم یک الگو است و نمی توان از آن در تراکنش ها استفاده کرد. ویژگی‌های آیتم در گونه‌ها کپی می‌شوند مگر اینکه «بدون کپی» تنظیم شده باشد"
+msgstr "این آیتم یک الگو است و نمی‌توان از آن در تراکنش ها استفاده کرد. ویژگی‌های آیتم در گونه‌ها کپی می‌شوند مگر اینکه «بدون کپی» تنظیم شده باشد"
 
 #: erpnext/stock/doctype/item/item.js:161
 msgid "This Item is a Variant of {0} (Template)."
@@ -53532,11 +53532,11 @@ msgstr "خلاصه این هفته"
 
 #: erpnext/accounts/doctype/subscription/subscription.js:63
 msgid "This action will stop future billing. Are you sure you want to cancel this subscription?"
-msgstr "این اقدام صورتحساب آینده را متوقف می‌کند. آیا مطمئن هستید که می خواهید این اشتراک را لغو کنید؟"
+msgstr "این اقدام صورتحساب آینده را متوقف می‌کند. آیا مطمئن هستید که می‌خواهید این اشتراک را لغو کنید؟"
 
 #: erpnext/accounts/doctype/bank_account/bank_account.js:35
 msgid "This action will unlink this account from any external service integrating ERPNext with your bank accounts. It cannot be undone. Are you certain ?"
-msgstr "این عمل پیوند این حساب را با هر سرویس خارجی که ERPNext را با حساب های بانکی شما یکپارچه می‌کند، لغو می‌کند. نمی توان آن را واگرد کرد. مطمئنی؟"
+msgstr "این عمل پیوند این حساب را با هر سرویس خارجی که ERPNext را با حساب های بانکی شما یکپارچه می‌کند، لغو می‌کند. نمی‌توان آن را واگرد کرد. مطمئنی؟"
 
 #: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard_dashboard.py:7
 msgid "This covers all scorecards tied to this Setup"
@@ -53635,7 +53635,7 @@ msgstr "این کار برای رسیدگی به مواردی که رسید خر
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1041
 msgid "This is enabled by default. If you want to plan materials for sub-assemblies of the Item you're manufacturing leave this enabled. If you plan and manufacture the sub-assemblies separately, you can disable this checkbox."
-msgstr "این به طور پیش فرض فعال است. اگر می‌خواهید مواد را برای زیر مونتاژ های آیتمی که در حال تولید آن هستید برنامه‌ریزی کنید، این گزینه را فعال کنید. اگر زیر مونتاژ ها را جداگانه برنامه ریزی و تولید می کنید، می توانید این چک باکس را غیرفعال کنید."
+msgstr "این به طور پیش فرض فعال است. اگر می‌خواهید مواد را برای زیر مونتاژ های آیتمی که در حال تولید آن هستید برنامه‌ریزی کنید، این گزینه را فعال کنید. اگر زیر مونتاژ ها را جداگانه برنامه ریزی و تولید می‌کنید، می‌توانید این چک باکس را غیرفعال کنید."
 
 #: erpnext/stock/doctype/item/item.js:954
 msgid "This is for raw material Items that'll be used to create finished goods. If the Item is an additional service like 'washing' that'll be used in the BOM, keep this unchecked."
@@ -53705,7 +53705,7 @@ msgstr "این برنامه زمانی ایجاد شد که دارایی جدی�
 #. 'Dunning Type'
 #: erpnext/accounts/doctype/dunning_type/dunning_type.json
 msgid "This section allows the user to set the Body and Closing text of the Dunning Letter for the Dunning Type based on language, which can be used in Print."
-msgstr "این بخش به کاربر اجازه می دهد متن Body و Closing نامه Dunning را برای Dunning Type بر اساس زبان تنظیم کند که می تواند در Print استفاده شود."
+msgstr "این بخش به کاربر اجازه می دهد متن Body و Closing نامه اخطار بدهی را برای اخطار بدهی Type بر اساس زبان تنظیم کند که می‌تواند در Print استفاده شود."
 
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:440
 msgid "This table is used to set details about the 'Item', 'Qty', 'Basic Rate', etc."
@@ -54182,17 +54182,17 @@ msgstr "تا تاریخ"
 #: erpnext/controllers/accounts_controller.py:484
 #: erpnext/setup/doctype/holiday_list/holiday_list.py:112
 msgid "To Date cannot be before From Date"
-msgstr "To Date نمی تواند قبل از From Date باشد"
+msgstr "To Date نمی‌تواند قبل از From Date باشد"
 
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:38
 #: erpnext/buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py:34
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.py:39
 msgid "To Date cannot be before From Date."
-msgstr "To Date نمی تواند قبل از From Date باشد."
+msgstr "To Date نمی‌تواند قبل از From Date باشد."
 
 #: erpnext/accounts/report/financial_statements.py:135
 msgid "To Date cannot be less than From Date"
-msgstr "To Date نمی تواند کمتر از From Date باشد"
+msgstr "To Date نمی‌تواند کمتر از From Date باشد"
 
 #: erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.py:29
 msgid "To Date is mandatory"
@@ -54412,7 +54412,7 @@ msgstr "برای اجازه دادن به اضافه دریافت / تحویل،
 #. 'Inventory Dimension'
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.json
 msgid "To apply condition on parent field use parent.field_name and to apply condition on child table use doc.field_name. Here field_name could be based on the actual column name of the respective field."
-msgstr "برای اعمال شرط در فیلد والد از parent.field_name و برای اعمال شرط در جدول فرزند از doc.field_name استفاده کنید. در اینجا field_name می تواند بر اساس نام ستون واقعی فیلد مربوطه باشد."
+msgstr "برای اعمال شرط در فیلد والد از parent.field_name و برای اعمال شرط در جدول فرزند از doc.field_name استفاده کنید. در اینجا field_name می‌تواند بر اساس نام ستون واقعی فیلد مربوطه باشد."
 
 #. Label of the delivered_by_supplier (Check) field in DocType 'Purchase Order
 #. Item'
@@ -55075,7 +55075,7 @@ msgstr "کل مبلغ پرداخت در برنامه پرداخت باید بر�
 
 #: erpnext/accounts/doctype/payment_request/payment_request.py:137
 msgid "Total Payment Request amount cannot be greater than {0} amount"
-msgstr "مبلغ کل درخواست پرداخت نمی تواند بیشتر از مبلغ {0} باشد"
+msgstr "مبلغ کل درخواست پرداخت نمی‌تواند بیشتر از مبلغ {0} باشد"
 
 #: erpnext/regional/report/irs_1099/irs_1099.py:83
 msgid "Total Payments"
@@ -55351,7 +55351,7 @@ msgstr "مجموع ساعات کاری"
 
 #: erpnext/controllers/accounts_controller.py:2063
 msgid "Total advance ({0}) against Order {1} cannot be greater than the Grand Total ({2})"
-msgstr "کل پیش پرداخت ({0}) در برابر سفارش {1} نمی تواند بیشتر از جمع کل ({2}) باشد"
+msgstr "کل پیش پرداخت ({0}) در برابر سفارش {1} نمی‌تواند بیشتر از جمع کل ({2}) باشد"
 
 #: erpnext/controllers/selling_controller.py:190
 msgid "Total allocated percentage for sales team should be 100"
@@ -55368,7 +55368,7 @@ msgstr "کل ساعات: {0}"
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:462
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:509
 msgid "Total payments amount can't be greater than {}"
-msgstr "مبلغ کل پرداخت ها نمی تواند بیشتر از {} باشد"
+msgstr "مبلغ کل پرداخت ها نمی‌تواند بیشتر از {} باشد"
 
 #: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:66
 msgid "Total percentage against cost centers should be 100"
@@ -55791,7 +55791,7 @@ msgstr "تاریخ پایان دوره آزمایشی"
 
 #: erpnext/accounts/doctype/subscription/subscription.py:336
 msgid "Trial Period End Date Cannot be before Trial Period Start Date"
-msgstr "تاریخ پایان دوره آزمایشی نمی تواند قبل از تاریخ شروع دوره آزمایشی باشد"
+msgstr "تاریخ پایان دوره آزمایشی نمی‌تواند قبل از تاریخ شروع دوره آزمایشی باشد"
 
 #. Label of the trial_period_start (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json
@@ -55800,7 +55800,7 @@ msgstr "تاریخ شروع دوره آزمایشی"
 
 #: erpnext/accounts/doctype/subscription/subscription.py:342
 msgid "Trial Period Start date cannot be after Subscription Start Date"
-msgstr "تاریخ شروع دوره آزمایشی نمی تواند بعد از تاریخ شروع اشتراک باشد"
+msgstr "تاریخ شروع دوره آزمایشی نمی‌تواند بعد از تاریخ شروع اشتراک باشد"
 
 #. Option for the 'Status' (Select) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json
@@ -56128,7 +56128,7 @@ msgstr "URL"
 
 #: erpnext/utilities/doctype/video/video.py:114
 msgid "URL can only be a string"
-msgstr "URL فقط می تواند یک رشته باشد"
+msgstr "URL فقط می‌تواند یک رشته باشد"
 
 #. Label of a Link in the Selling Workspace
 #: erpnext/selling/workspace/selling/selling.json
@@ -56145,7 +56145,7 @@ msgstr "نرخ مبادله {0} تا {1} برای تاریخ کلیدی {2} یا
 
 #: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:78
 msgid "Unable to find score starting at {0}. You need to have standing scores covering 0 to 100"
-msgstr "نمی توان امتیازی را که از {0} شروع می‌شود پیدا کرد. شما باید نمرات ثابتی داشته باشید که از 0 تا 100 را پوشش دهد"
+msgstr "نمی‌توان امتیازی را که از {0} شروع می‌شود پیدا کرد. شما باید نمرات ثابتی داشته باشید که از 0 تا 100 را پوشش دهد"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:732
 msgid "Unable to find the time slot in the next {0} days for the operation {1}. Please increase the 'Capacity Planning For (Days)' in the {2}."
@@ -56202,7 +56202,7 @@ msgstr "تحت ضمانت"
 
 #: erpnext/manufacturing/doctype/workstation/workstation.js:78
 msgid "Under Working Hours table, you can add start and end times for a Workstation. For example, a Workstation may be active from 9 am to 1 pm, then 2 pm to 5 pm. You can also specify the working hours based on shifts. While scheduling a Work Order, the system will check for the availability of the Workstation based on the working hours specified."
-msgstr "در جدول ساعات کاری، می توانید زمان شروع و پایان یک ایستگاه کاری را اضافه کنید. به عنوان مثال، یک ایستگاه کاری ممکن است از ساعت 9 صبح تا 1 بعد از ظهر و سپس از 2 بعد از ظهر تا 5 بعد از ظهر فعال باشد. همچنین می توانید ساعت کاری را بر اساس شیفت ها مشخص کنید. هنگام برنامه ریزی یک دستور کار، سیستم بر اساس ساعات کاری مشخص شده، در دسترس بودن ایستگاه کاری را بررسی می‌کند."
+msgstr "در جدول ساعات کاری، می‌توانید زمان شروع و پایان یک ایستگاه کاری را اضافه کنید. به عنوان مثال، یک ایستگاه کاری ممکن است از ساعت 9 صبح تا 1 بعد از ظهر و سپس از 2 بعد از ظهر تا 5 بعد از ظهر فعال باشد. همچنین می‌توانید ساعت کاری را بر اساس شیفت ها مشخص کنید. هنگام برنامه ریزی یک دستور کار، سیستم بر اساس ساعات کاری مشخص شده، در دسترس بودن ایستگاه کاری را بررسی می‌کند."
 
 #. Option for the 'Fulfilment Status' (Select) field in DocType 'Contract'
 #: erpnext/crm/doctype/contract/contract.json
@@ -56703,7 +56703,7 @@ msgstr "فوری"
 
 #: erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.js:36
 msgid "Use 'Repost in background' button to trigger background job. Job can only be triggered when document is in Queued or Failed status."
-msgstr "برای فعال کردن کار پس‌زمینه از دکمه «بازنشر در پس‌زمینه» استفاده کنید. کار فقط زمانی می تواند فعال شود که سند در وضعیت صف یا ناموفق باشد."
+msgstr "برای فعال کردن کار پس‌زمینه از دکمه «بازنشر در پس‌زمینه» استفاده کنید. کار فقط زمانی می‌تواند فعال شود که سند در وضعیت صف یا ناموفق باشد."
 
 #. Label of the use_batchwise_valuation (Check) field in DocType 'Batch'
 #: erpnext/stock/doctype/batch/batch.json
@@ -56936,13 +56936,13 @@ msgstr "کاربران"
 #. 'BOM'
 #: erpnext/manufacturing/doctype/bom/bom.json
 msgid "Users can consume raw materials and add semi-finished goods or final finished goods against the operation using job cards."
-msgstr "کاربران می توانند با استفاده از کارت کارها، مواد اولیه مصرف کرده و کالاهای نیمه تمام یا کالاهای تمام شده نهایی را در مقابل عملیات اضافه کنند."
+msgstr "کاربران می‌توانند با استفاده از کارت کارها، مواد اولیه مصرف کرده و کالاهای نیمه تمام یا کالاهای تمام شده نهایی را در مقابل عملیات اضافه کنند."
 
 #. Description of the 'Set Landed Cost Based on Purchase Invoice Rate' (Check)
 #. field in DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Users can enable the checkbox If they want to adjust the incoming rate (set using purchase receipt) based on the purchase invoice rate."
-msgstr "اگر کاربران بخواهند نرخ ورودی (تنظیم با استفاده از رسید خرید) را بر اساس نرخ فاکتور خرید تنظیم کنند، می توانند کادر انتخاب را فعال کنند."
+msgstr "اگر کاربران بخواهند نرخ ورودی (تنظیم با استفاده از رسید خرید) را بر اساس نرخ فاکتور خرید تنظیم کنند، می‌توانند کادر انتخاب را فعال کنند."
 
 #. Description of the 'Role Allowed to Over Bill ' (Link) field in DocType
 #. 'Accounts Settings'
@@ -57069,11 +57069,11 @@ msgstr "معتبر از و معتبر تا فیلدها برای تجمعی اج
 
 #: erpnext/buying/doctype/supplier_quotation/supplier_quotation.py:149
 msgid "Valid till Date cannot be before Transaction Date"
-msgstr "معتبر تا تاریخ نمی تواند قبل از تاریخ تراکنش باشد"
+msgstr "معتبر تا تاریخ نمی‌تواند قبل از تاریخ تراکنش باشد"
 
 #: erpnext/selling/doctype/quotation/quotation.py:149
 msgid "Valid till date cannot be before transaction date"
-msgstr "اعتبار تا تاریخ نمی تواند قبل از تاریخ تراکنش باشد"
+msgstr "اعتبار تا تاریخ نمی‌تواند قبل از تاریخ تراکنش باشد"
 
 #. Label of the validate_applied_rule (Check) field in DocType 'Pricing Rule'
 #. Label of the validate_applied_rule (Check) field in DocType 'Promotional
@@ -57350,7 +57350,7 @@ msgstr ""
 
 #: erpnext/stock/doctype/shipment/shipment.py:85
 msgid "Value of goods cannot be 0"
-msgstr "ارزش کالا نمی تواند 0 باشد"
+msgstr "ارزش کالا نمی‌تواند 0 باشد"
 
 #: erpnext/public/js/stock_analytics.js:46
 msgid "Value or Qty"
@@ -58149,7 +58149,7 @@ msgstr "انبار و مرجع"
 
 #: erpnext/stock/doctype/warehouse/warehouse.py:96
 msgid "Warehouse can not be deleted as stock ledger entry exists for this warehouse."
-msgstr "انبار را نمی توان حذف کرد زیرا ثبت دفتر کل انبار برای این انبار وجود دارد."
+msgstr "انبار را نمی‌توان حذف کرد زیرا ثبت دفتر کل انبار برای این انبار وجود دارد."
 
 #: erpnext/stock/doctype/serial_no/serial_no.py:82
 msgid "Warehouse cannot be changed for Serial No."
@@ -58184,7 +58184,7 @@ msgstr "ارزش موجودی مبتنی بر انبار"
 
 #: erpnext/stock/doctype/warehouse/warehouse.py:90
 msgid "Warehouse {0} can not be deleted as quantity exists for Item {1}"
-msgstr "انبار {0} را نمی توان حذف کرد زیرا مقدار مورد {1} وجود دارد"
+msgstr "انبار {0} را نمی‌توان حذف کرد زیرا مقدار مورد {1} وجود دارد"
 
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.py:66
 msgid "Warehouse {0} does not belong to Company {1}."
@@ -58219,15 +58219,15 @@ msgstr "انبارها"
 
 #: erpnext/stock/doctype/warehouse/warehouse.py:166
 msgid "Warehouses with child nodes cannot be converted to ledger"
-msgstr "انبارهای دارای گره های فرزند را نمی توان به دفتر کل تبدیل کرد"
+msgstr "انبارهای دارای گره های فرزند را نمی‌توان به دفتر کل تبدیل کرد"
 
 #: erpnext/stock/doctype/warehouse/warehouse.py:176
 msgid "Warehouses with existing transaction can not be converted to group."
-msgstr "انبارهای دارای تراکنش موجود را نمی توان به گروه تبدیل کرد."
+msgstr "انبارهای دارای تراکنش موجود را نمی‌توان به گروه تبدیل کرد."
 
 #: erpnext/stock/doctype/warehouse/warehouse.py:168
 msgid "Warehouses with existing transaction can not be converted to ledger."
-msgstr "انبارهای دارای تراکنش موجود را نمی توان به دفتر کل تبدیل کرد."
+msgstr "انبارهای دارای تراکنش موجود را نمی‌توان به دفتر کل تبدیل کرد."
 
 #. Option for the 'Action if Annual Budget Exceeded on MR' (Select) field in
 #. DocType 'Budget'
@@ -58852,7 +58852,7 @@ msgstr "دستور کار به دلایل زیر ایجاد نمی‌شود: <br
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1064
 msgid "Work Order cannot be raised against a Item Template"
-msgstr "دستور کار را نمی توان در برابر یک الگوی آیتم مطرح کرد"
+msgstr "دستور کار را نمی‌توان در برابر یک الگوی آیتم مطرح کرد"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1846
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1924
@@ -59289,11 +59289,11 @@ msgstr "شما در حال انتخاب بیش از مقدار مورد نیاز
 
 #: erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py:111
 msgid "You can add the original invoice {} manually to proceed."
-msgstr "برای ادامه می توانید فاکتور اصلی {} را به صورت دستی اضافه کنید."
+msgstr "برای ادامه می‌توانید فاکتور اصلی {} را به صورت دستی اضافه کنید."
 
 #: erpnext/templates/emails/confirm_appointment.html:10
 msgid "You can also copy-paste this link in your browser"
-msgstr "همچنین می توانید این لینک را در مرورگر خود کپی پیست کنید"
+msgstr "همچنین می‌توانید این لینک را در مرورگر خود کپی پیست کنید"
 
 #: erpnext/assets/doctype/asset_category/asset_category.py:114
 msgid "You can also set default CWIP account in Company {}"
@@ -59301,11 +59301,11 @@ msgstr "همچنین می‌توانید حساب پیش‌فرض «کارهای
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:883
 msgid "You can change the parent account to a Balance Sheet account or select a different account."
-msgstr "می توانید حساب مادر را به حساب ترازنامه تغییر دهید یا حساب دیگری را انتخاب کنید."
+msgstr "می‌توانید حساب مادر را به حساب ترازنامه تغییر دهید یا حساب دیگری را انتخاب کنید."
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:652
 msgid "You can not enter current voucher in 'Against Journal Entry' column"
-msgstr "شما نمی توانید کوپن فعلی را در ستون \"در مقابل ثبت دفتر روزنامه\" وارد کنید"
+msgstr "شما نمی‌توانید سند مالی فعلی را در ستون \"در مقابل ثبت دفتر روزنامه\" وارد کنید"
 
 #: erpnext/accounts/doctype/subscription/subscription.py:174
 msgid "You can only have Plans with the same billing cycle in a Subscription"
@@ -59318,19 +59318,19 @@ msgstr "در این سفارش فقط می‌توانید حداکثر {0} ام�
 
 #: erpnext/accounts/doctype/pos_profile/pos_profile.py:156
 msgid "You can only select one mode of payment as default"
-msgstr "شما فقط می توانید یک روش پرداخت را به عنوان پیش فرض انتخاب کنید"
+msgstr "شما فقط می‌توانید یک روش پرداخت را به عنوان پیش فرض انتخاب کنید"
 
 #: erpnext/selling/page/point_of_sale/pos_payment.js:527
 msgid "You can redeem upto {0}."
-msgstr "می توانید حداکثر تا {0} مطالبه کنید."
+msgstr "می‌توانید حداکثر تا {0} مطالبه کنید."
 
 #: erpnext/manufacturing/doctype/workstation/workstation.js:59
 msgid "You can set it as a machine name or operation type. For example, stiching machine 12"
-msgstr "می توانید آن را به عنوان نام ماشین یا نوع عملیات تنظیم کنید. مثلا ماشین دوخت 12"
+msgstr "می‌توانید آن را به عنوان نام ماشین یا نوع عملیات تنظیم کنید. مثلا ماشین دوخت 12"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1153
 msgid "You can't make any changes to Job Card since Work Order is closed."
-msgstr "از آنجایی که دستور کار بسته شده است، نمی توانید هیچ تغییری در کارت کار ایجاد کنید."
+msgstr "از آنجایی که دستور کار بسته شده است، نمی‌توانید هیچ تغییری در کارت کار ایجاد کنید."
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:160
 msgid "You can't process the serial number {0} as it has already been used in the SABB {1}. {2} if you want to inward same serial number multiple times then enabled 'Allow existing Serial No to be Manufactured/Received again' in the {3}"
@@ -59342,51 +59342,51 @@ msgstr "نمی‌توانید امتیازهای وفاداری را که ارز
 
 #: erpnext/manufacturing/doctype/bom/bom.js:647
 msgid "You cannot change the rate if BOM is mentioned against any Item."
-msgstr "اگر BOM در برابر هر موردی ذکر شده باشد، نمی توانید نرخ را تغییر دهید."
+msgstr "اگر BOM در برابر هر موردی ذکر شده باشد، نمی‌توانید نرخ را تغییر دهید."
 
 #: erpnext/accounts/doctype/accounting_period/accounting_period.py:128
 msgid "You cannot create a {0} within the closed Accounting Period {1}"
-msgstr "شما نمی توانید یک {0} در دوره حسابداری بسته {1} ایجاد کنید"
+msgstr "شما نمی‌توانید یک {0} در دوره حسابداری بسته {1} ایجاد کنید"
 
 #: erpnext/accounts/general_ledger.py:160
 msgid "You cannot create or cancel any accounting entries with in the closed Accounting Period {0}"
-msgstr "شما نمی توانید هیچ ورودی حسابداری را در دوره حسابداری بسته شده ایجاد یا لغو کنید {0}"
+msgstr "شما نمی‌توانید هیچ ورودی حسابداری را در دوره حسابداری بسته شده ایجاد یا لغو کنید {0}"
 
 #: erpnext/accounts/general_ledger.py:743
 msgid "You cannot create/amend any accounting entries till this date."
-msgstr "تا این تاریخ نمی توانید هیچ ورودی حسابداری ایجاد یا اصلاح کنید."
+msgstr "تا این تاریخ نمی‌توانید هیچ ورودی حسابداری ایجاد یا اصلاح کنید."
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:886
 msgid "You cannot credit and debit same account at the same time"
-msgstr "شما نمی توانید یک حساب را همزمان اعتبار و بدهی کنید"
+msgstr "شما نمی‌توانید یک حساب را همزمان اعتبار و بدهی کنید"
 
 #: erpnext/projects/doctype/project_type/project_type.py:25
 msgid "You cannot delete Project Type 'External'"
-msgstr "شما نمی توانید نوع پروژه \"External\" را حذف کنید"
+msgstr "شما نمی‌توانید نوع پروژه \"External\" را حذف کنید"
 
 #: erpnext/setup/doctype/department/department.js:19
 msgid "You cannot edit root node."
-msgstr "شما نمی توانید گره ریشه را ویرایش کنید."
+msgstr "شما نمی‌توانید گره ریشه را ویرایش کنید."
 
 #: erpnext/selling/page/point_of_sale/pos_payment.js:557
 msgid "You cannot redeem more than {0}."
-msgstr "شما نمی توانید بیش از {0} را بازخرید کنید."
+msgstr "شما نمی‌توانید بیش از {0} را بازخرید کنید."
 
 #: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py:144
 msgid "You cannot repost item valuation before {}"
-msgstr "شما نمی توانید ارزیابی مورد را قبل از {} دوباره ارسال کنید"
+msgstr "شما نمی‌توانید ارزیابی مورد را قبل از {} دوباره ارسال کنید"
 
 #: erpnext/accounts/doctype/subscription/subscription.py:712
 msgid "You cannot restart a Subscription that is not cancelled."
-msgstr "نمی توانید اشتراکی را که لغو نشده است راه‌اندازی مجدد کنید."
+msgstr "نمی‌توانید اشتراکی را که لغو نشده است راه‌اندازی مجدد کنید."
 
 #: erpnext/selling/page/point_of_sale/pos_payment.js:218
 msgid "You cannot submit empty order."
-msgstr "شما نمی توانید سفارش خالی ارسال کنید."
+msgstr "شما نمی‌توانید سفارش خالی ارسال کنید."
 
 #: erpnext/selling/page/point_of_sale/pos_payment.js:217
 msgid "You cannot submit the order without payment."
-msgstr "شما نمی توانید سفارش را بدون پرداخت ارسال کنید."
+msgstr "شما نمی‌توانید سفارش را بدون پرداخت ارسال کنید."
 
 #: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:105
 msgid "You cannot {0} this document because another Period Closing Entry {1} exists after {2}"
@@ -59556,7 +59556,7 @@ msgstr ""
 
 #: erpnext/public/js/utils/sales_common.js:282
 msgid "cannot be greater than 100"
-msgstr "نمی تواند بیشتر از 100 باشد"
+msgstr "نمی‌تواند بیشتر از 100 باشد"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:328
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:971
@@ -59864,7 +59864,7 @@ msgstr "{0} «{1}» در سال مالی {2} نیست"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:456
 msgid "{0} ({1}) cannot be greater than planned quantity ({2}) in Work Order {3}"
-msgstr "{0} ({1}) نمی تواند بیشتر از مقدار برنامه ریزی شده ({2}) در دستور کار {3} باشد"
+msgstr "{0} ({1}) نمی‌تواند بیشتر از مقدار برنامه ریزی شده ({2}) در دستور کار {3} باشد"
 
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:288
 msgid "{0} <b>{1}</b> has submitted Assets. Remove Item <b>{2}</b> from table to continue."
@@ -59953,7 +59953,7 @@ msgstr "{0} دارایی قابل انتقال نیست"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:278
 msgid "{0} can not be negative"
-msgstr "{0} نمی تواند منفی باشد"
+msgstr "{0} نمی‌تواند منفی باشد"
 
 #: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:136
 msgid "{0} cannot be used as a Main Cost Center because it has been used as child in Cost Center Allocation {1}"
@@ -59961,7 +59961,7 @@ msgstr "{0} نمی‌تواند به‌عنوان مرکز هزینه اصلی �
 
 #: erpnext/accounts/doctype/payment_request/payment_request.py:121
 msgid "{0} cannot be zero"
-msgstr "{0} نمی تواند صفر باشد"
+msgstr "{0} نمی‌تواند صفر باشد"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:843
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:955
@@ -60033,7 +60033,7 @@ msgstr "{0} در حال حاضر برای {1} در حال اجرا است"
 
 #: erpnext/controllers/accounts_controller.py:167
 msgid "{0} is blocked so this transaction cannot proceed"
-msgstr "{0} مسدود شده است بنابراین این تراکنش نمی تواند ادامه یابد"
+msgstr "{0} مسدود شده است بنابراین این تراکنش نمی‌تواند ادامه یابد"
 
 #: erpnext/accounts/doctype/budget/budget.py:57
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:652
@@ -60133,7 +60133,7 @@ msgstr "پارامتر {0} نامعتبر است"
 
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py:65
 msgid "{0} payment entries can not be filtered by {1}"
-msgstr "{0} ورودی های پرداخت را نمی توان با {1} فیلتر کرد"
+msgstr "{0} ورودی های پرداخت را نمی‌توان با {1} فیلتر کرد"
 
 #: erpnext/controllers/stock_controller.py:1318
 msgid "{0} qty of Item {1} is being received into Warehouse {2} with capacity {3}."
@@ -60198,7 +60198,7 @@ msgstr "{0} {1} تا حدی تطبیق کرد"
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:418
 msgid "{0} {1} cannot be updated. If you need to make changes, we recommend canceling the existing entry and creating a new one."
-msgstr "{0} {1} نمی تواند به روز شود. اگر نیاز به ایجاد تغییرات دارید، توصیه می کنیم ورودی موجود را لغو کنید و یک ورودی جدید ایجاد کنید."
+msgstr "{0} {1} نمی‌تواند به روز شود. اگر نیاز به ایجاد تغییرات دارید، توصیه می‌کنیم ورودی موجود را لغو کنید و یک ورودی جدید ایجاد کنید."
 
 #: erpnext/accounts/doctype/payment_order/payment_order.py:121
 msgid "{0} {1} created"
@@ -60230,7 +60230,7 @@ msgstr "{0} {1} اصلاح شده است. لطفا رفرش کنید."
 
 #: erpnext/stock/doctype/material_request/material_request.py:252
 msgid "{0} {1} has not been submitted so the action cannot be completed"
-msgstr "{0} {1} ارسال نشده است، بنابراین عمل نمی تواند تکمیل شود"
+msgstr "{0} {1} ارسال نشده است، بنابراین عمل نمی‌تواند تکمیل شود"
 
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:92
 msgid "{0} {1} is allocated twice in this Bank Transaction"
@@ -60256,7 +60256,7 @@ msgstr "{0} {1} لغو یا متوقف شده است"
 
 #: erpnext/stock/doctype/material_request/material_request.py:242
 msgid "{0} {1} is cancelled so the action cannot be completed"
-msgstr "{0} {1} لغو شده است بنابراین عمل نمی تواند تکمیل شود"
+msgstr "{0} {1} لغو شده است بنابراین عمل نمی‌تواند تکمیل شود"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:800
 msgid "{0} {1} is closed"
@@ -60327,7 +60327,7 @@ msgstr "{0} {1}: حساب {2} به شرکت {3} تعلق ندارد"
 #: erpnext/accounts/doctype/gl_entry/gl_entry.py:236
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py:75
 msgid "{0} {1}: Account {2} is a Group Account and group accounts cannot be used in transactions"
-msgstr "{0} {1}: حساب {2} یک حساب گروهی است و نمی توان از حساب های گروهی در تراکنش ها استفاده کرد"
+msgstr "{0} {1}: حساب {2} یک حساب گروهی است و نمی‌توان از حساب های گروهی در تراکنش ها استفاده کرد"
 
 #: erpnext/accounts/doctype/gl_entry/gl_entry.py:243
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py:82
@@ -60352,7 +60352,7 @@ msgstr "{0} {1}: مرکز هزینه {2} به شرکت {3} تعلق ندارد"
 
 #: erpnext/accounts/doctype/gl_entry/gl_entry.py:268
 msgid "{0} {1}: Cost Center {2} is a group cost center and group cost centers cannot be used in transactions"
-msgstr "{0} {1}: مرکز هزینه {2} یک مرکز هزینه گروهی است و مراکز هزینه گروهی را نمی توان در تراکنش ها استفاده کرد"
+msgstr "{0} {1}: مرکز هزینه {2} یک مرکز هزینه گروهی است و مراکز هزینه گروهی را نمی‌توان در تراکنش ها استفاده کرد"
 
 #: erpnext/accounts/doctype/gl_entry/gl_entry.py:136
 msgid "{0} {1}: Customer is required against Receivable account {2}"
@@ -60385,7 +60385,7 @@ msgstr "{0}% از ارزش کل فاکتور به عنوان تخفیف داده
 
 #: erpnext/projects/doctype/task/task.py:124
 msgid "{0}'s {1} cannot be after {2}'s Expected End Date."
-msgstr "{1} {0} نمی تواند بعد از تاریخ پایان مورد انتظار {2} باشد."
+msgstr "{1} {0} نمی‌تواند بعد از تاریخ پایان مورد انتظار {2} باشد."
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1127
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1135
@@ -60472,7 +60472,7 @@ msgstr "{} برای صورتحساب"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1791
 msgid "{} can't be cancelled since the Loyalty Points earned has been redeemed. First cancel the {} No {}"
-msgstr "{} را نمی توان لغو کرد زیرا امتیازهای وفاداری به دست آمده استفاده شده است. ابتدا {} خیر {} را لغو کنید"
+msgstr "{} را نمی‌توان لغو کرد زیرا امتیازهای وفاداری به دست آمده استفاده شده است. ابتدا {} خیر {} را لغو کنید"
 
 #: erpnext/controllers/buying_controller.py:199
 msgid "{} has submitted assets linked to it. You need to cancel the assets to create purchase return."
