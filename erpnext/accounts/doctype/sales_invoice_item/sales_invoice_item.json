@@ -750,13 +750,6 @@
    "search_index": 1
   },
   {
-   "fieldname": "event_registration",
-   "fieldtype": "Link",
-   "label": "Event Registration",
-   "options": "Event Registration",
-   "read_only": 1
-  },
-  {
    "fieldname": "delivered_qty",
    "fieldtype": "Float",
    "label": "Delivered Qty",
