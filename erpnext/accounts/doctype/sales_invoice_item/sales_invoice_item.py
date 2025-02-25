@@ -50,7 +50,6 @@ class SalesInvoiceItem(Document):
 		dn_detail: DF.Data | None
 		down_payment_rate: DF.Percent
 		enable_deferred_revenue: DF.Check
-		event_registration: DF.Link | None
 		expense_account: DF.Link | None
 		finance_book: DF.Link | None
 		grant_commission: DF.Check

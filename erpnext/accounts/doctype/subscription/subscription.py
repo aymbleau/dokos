@@ -23,7 +23,6 @@ from erpnext.accounts.doctype.subscription.subscription_transaction import (
 	SubscriptionSalesOrderGenerator,
 )
 from erpnext.accounts.party import get_default_contact
-from erpnext.venue.doctype.booking_credit.booking_credit import automatic_booking_credit_allocation
 
 BILLING_STATUS = ["Billable", "Billing failed", "Cancelled and billable"]
 
@@ -40,14 +39,10 @@ class Subscription(Document):
 		from erpnext.accounts.doctype.subscription_plan_detail.subscription_plan_detail import (
 			SubscriptionPlanDetail,
 		)
-		from erpnext.venue.doctype.booking_credit_allocation_rules.booking_credit_allocation_rules import (
-			BookingCreditAllocationRules,
-		)
 
 		additional_discount_amount: DF.Currency
 		additional_discount_percentage: DF.Percent
 		apply_additional_discount: DF.Literal["", "Grand Total", "Net Total"]
-		booking_credits_allocation: DF.Table[BookingCreditAllocationRules]
 		cancellation_date: DF.Date | None
 		company: DF.Link
 		contact_email: DF.Data | None
@@ -156,7 +151,7 @@ class Subscription(Document):
 		self.process_order_and_payment()
 
 		self.set_customer_status()
-		automatic_booking_credit_allocation(self)
+		self.run_method("on_process")
 
 	def process_order_and_payment(self):
 		try:

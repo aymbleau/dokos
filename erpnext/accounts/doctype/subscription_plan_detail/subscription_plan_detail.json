@@ -20,8 +20,6 @@
   "fixed_rate",
   "section_break_6",
   "description",
-  "venue_section",
-  "booked_item",
   "column_break_gawt",
   "edit_on_portal"
  ],
@@ -127,18 +125,6 @@
    "read_only": 1
   },
   {
-   "description": "Select a bookable item to book for the duration of the subscription",
-   "fieldname": "booked_item",
-   "fieldtype": "Link",
-   "label": "Booked Item",
-   "options": "Item"
-  },
-  {
-   "fieldname": "venue_section",
-   "fieldtype": "Section Break",
-   "label": "Venue Management"
-  },
-  {
    "fieldname": "column_break_gawt",
    "fieldtype": "Column Break"
   }
@@ -146,7 +132,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-03-27 13:10:48.168122",
+ "modified": "2025-02-21 13:10:48.168122",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription Plan Detail",

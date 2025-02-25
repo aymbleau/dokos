@@ -203,66 +203,9 @@ frappe.ui.form.on("Customer", {
 		var grid = cur_frm.get_field("sales_team").grid;
 		grid.set_column_disp("allocated_amount", false);
 		grid.set_column_disp("incentives", false);
-
-		frm.trigger("booking_credits_dashboard");
 	},
 	validate: function (frm) {
 		if (frm.doc.lead_name) frappe.model.clear_doc("Lead", frm.doc.lead_name);
-	},
-	booking_credits_dashboard: function (frm) {
-		return frappe
-			.call({
-				method: "erpnext.venue.doctype.booking_credit.booking_credit.has_booking_credits",
-				args: {
-					customer: frm.doc.name,
-				},
-			})
-			.then((r) => {
-				if (r.message && !frm.is_new() && !frm.get_balance) {
-					frm.get_balance = true;
-					return frappe.xcall("erpnext.venue.doctype.booking_credit.booking_credit.get_balance", {
-						customer: frm.doc.name,
-					});
-				}
-			})
-			.then((balance) => {
-				if (!balance || !Object.keys(balance).length) {
-					return;
-				}
-				frm.dashboard.add_section(
-					frappe.render_template("booking_credit_dashboard", {
-						balance: Object.keys(balance).map((bct) => {
-							return { booking_credit_type: bct || "", balance: balance[bct] };
-						}),
-						customer: frm.doc.customer_name,
-						date: frm.doc.date,
-						total: Object.values(balance).reduce((a, b) => a + b, 0),
-					}),
-					__("Booking Credits Balance")
-				);
-				frm.dashboard.show();
-				frm.get_balance = false;
-
-				frm.trigger("bind_reconciliation_btns");
-			});
-	},
-	bind_reconciliation_btns(frm) {
-		$(frm.dashboard.wrapper)
-			.find(".uom-reconciliation-btn")
-			.on("click", (e) => {
-				frappe
-					.xcall("erpnext.venue.page.booking_credits.booking_credits.reconcile_credits", {
-						customer: $(e.target).attr("data-customer"),
-						target_uom: $(e.target).attr("data-uom"),
-						target_item: $(e.target).attr("data-target-item"),
-						source_item: $(e.target).attr("data-source-item"),
-						date: frm.doc.date,
-					})
-					.then((r) => {
-						frappe.show_alert(r);
-						frm.refresh();
-					});
-			});
 	},
 	get_customer_group_details: function (frm) {
 		frappe.call({

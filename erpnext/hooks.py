@@ -24,7 +24,7 @@ develop_version = "15.x.x-develop"
 
 app_include_js = "erpnext.bundle.js"
 app_include_css = "erpnext.bundle.css"
-web_include_js = ["erpnext-web.bundle.js", "portal.bundle.js"]
+web_include_js = ["erpnext-web.bundle.js"]
 web_include_css = "erpnext-web.bundle.css"
 email_css = "email_erpnext.bundle.css"
 
@@ -32,8 +32,6 @@ doctype_js = {
 	"Address": "public/js/address.js",
 	"Communication": "public/js/communication.js",
 	"Newsletter": "public/js/newsletter.js",
-	"Google Calendar": "public/js/google_calendar.js",
-	"Event": "public/js/event.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
 }
@@ -52,7 +50,6 @@ doctype_css = {
 
 override_doctype_class = {
 	"Address": "erpnext.accounts.custom.address.ERPNextAddress",
-	"Event": "erpnext.venue.doctype.event_registration.event.event.DokosEvent",
 }
 
 override_whitelisted_methods = {"frappe.www.contact.send_message": "erpnext.templates.utils.send_message"}
@@ -114,21 +111,12 @@ calendars = [
 	"Work Order",
 	"Sales Order",
 	"Holiday List",
-	"Item Booking",
 	"Event Slot",
 	"Event Slot Booking",
 	"ToDo",
 ]
 
 fullcalendar_scheduler_licence_key = "GPL-My-Project-Is-Open-Source"
-
-gcalendar_integrations = {
-	"Item Booking": {
-		"pull_insert": "erpnext.venue.doctype.item_booking.item_booking.insert_event_to_calendar",
-		"pull_update": "erpnext.venue.doctype.item_booking.item_booking.update_event_in_calendar",
-		"pull_delete": "erpnext.venue.doctype.item_booking.item_booking.cancel_event_in_calendar",
-	}
-}
 
 
 website_generators = ["BOM", "Sales Partner"]
@@ -222,7 +210,6 @@ website_route_rules = [
 	},
 	{"from_route": "/project", "to_route": "Project"},
 	{"from_route": "/tasks", "to_route": "Task"},
-	{"from_route": "/bookings", "to_route": "Item Booking"},
 	{"from_route": "/subscriptions", "to_route": "Subscription"},
 	{
 		"from_route": "/subscriptions/<path:name>",
@@ -298,18 +285,6 @@ standard_portal_menu_items = [
 		"route": "/material-requests",
 		"reference_doctype": "Material Request",
 		"role": "Customer",
-	},
-	{
-		"title": "Bookings",
-		"route": "/bookings",
-		"reference_doctype": "Item Booking",
-		"role": "Customer",
-	},
-	{
-		"title": "Event Slot Bookings",
-		"route": "/event-slots",
-		"reference_doctype": "Event Slot Booking",
-		"role": "Volunteer",
 	},
 	{"title": "Appointment Booking", "route": "/book_appointment"},
 	{
@@ -397,12 +372,10 @@ doc_events = {
 	},
 	"Event": {
 		"after_insert": "erpnext.crm.utils.link_events_with_prospect",
-		"on_update": "erpnext.venue.doctype.item_booking.item_booking.move_booking_with_event",
 	},
 	"Sales Invoice": {
 		"on_submit": [
 			"erpnext.regional.italy.utils.sales_invoice_on_submit",
-			"erpnext.venue.doctype.booking_credit.booking_credit.add_booking_credits",
 			"erpnext.accounts.doctype.subscription.subscription.update_subscription_state",
 		],
 		"on_cancel": ["erpnext.regional.italy.utils.sales_invoice_on_cancel"],
@@ -433,25 +406,6 @@ doc_events = {
 	"Email Unsubscribe": {
 		"after_insert": "erpnext.crm.doctype.email_campaign.email_campaign.unsubscribe_recipient"
 	},
-	"Quotation": {
-		"on_trash": "erpnext.venue.doctype.item_booking.item_booking.delete_linked_item_bookings",
-		"on_submit": "erpnext.venue.doctype.item_booking.item_booking.confirm_linked_item_bookings",
-	},
-	"Item Booking": {
-		"after_insert": "erpnext.venue.doctype.item_booking.item_booking.insert_event_in_google_calendar",
-		"on_update": [
-			"erpnext.venue.doctype.item_booking.item_booking.update_event_in_google_calendar",
-			"erpnext.venue.doctype.booking_credit_usage.booking_credit_usage.add_booking_credit_usage",
-		],
-		"on_trash": [
-			"erpnext.venue.doctype.item_booking.item_booking.delete_event_in_google_calendar",
-			"erpnext.venue.doctype.booking_credit_usage.booking_credit_usage.cancel_booking_credit_usage",
-		],
-	},
-	"Google Calendar": {
-		"on_update": "erpnext.venue.doctype.item_booking.item_booking.register_google_calendar_item",
-		"on_trash": "erpnext.venue.doctype.item_booking.item_booking.register_google_calendar_item",
-	},
 	"Supplier": {"validate": "erpnext.regional.france.extensions.supplier.validate"},
 	"Customer": {"validate": "erpnext.regional.france.extensions.customer.validate"},
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
@@ -473,7 +427,6 @@ auto_cancel_exempted_doctypes = ["Payment Entry", "Asset Movement"]
 
 override_doctype_dashboards = {
 	"User": "erpnext.overrides.user.get_dashboard_data",
-	"Event": "erpnext.overrides.event.get_dashboard_data",
 	"Payment Gateway": "erpnext.overrides.payment_gateway.get_dashboard_data",
 }
 
@@ -494,9 +447,6 @@ scheduler_events = {
 			"erpnext.stock.reorder_item.reorder_item",
 		],
 	},
-	"all": [
-		"erpnext.venue.doctype.item_booking.item_booking.clear_draft_bookings",
-	],
 	"hourly": [
 		"erpnext.erpnext_integrations.doctype.plaid_settings.plaid_settings.automatic_synchronization",
 		"erpnext.projects.doctype.project.project.project_status_update_reminder",
@@ -542,7 +492,6 @@ scheduler_events = {
 		"erpnext.setup.doctype.email_digest.email_digest.send",
 		"erpnext.manufacturing.doctype.bom_update_tool.bom_update_tool.auto_update_latest_price_in_all_boms",
 		"erpnext.projects.doctype.project.project.update_project_sales_billing",
-		"erpnext.venue.doctype.booking_credit.booking_credit.process_expired_booking_credits",
 		"erpnext.crm.utils.open_leads_opportunities_based_on_todays_event",
 		"erpnext.assets.doctype.asset.depreciation.post_depreciation_entries",
 	],

@@ -112,8 +112,6 @@
   "picked_qty",
   "shopping_cart_section",
   "additional_notes",
-  "item_booking_section",
-  "item_booking",
   "section_break_63",
   "page_break",
   "item_tax_rate",
@@ -792,17 +790,6 @@
    "fieldname": "image_section",
    "fieldtype": "Section Break",
    "label": "Image"
-  },
-  {
-   "fieldname": "item_booking_section",
-   "fieldtype": "Section Break",
-   "label": "Item Booking"
-  },
-  {
-   "fieldname": "item_booking",
-   "fieldtype": "Link",
-   "label": "Item Booking",
-   "options": "Item Booking"
   },
   {
    "default": "0",

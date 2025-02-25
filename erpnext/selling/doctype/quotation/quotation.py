@@ -130,7 +130,6 @@ class Quotation(SellingController):
 			self.indicator_title = "Expired"
 
 	def validate(self):
-		self.update_item_bookings()
 		super().validate()
 		self.set_status()
 		self.validate_uom_is_integer("stock_uom", "stock_qty")
@@ -218,20 +217,6 @@ class Quotation(SellingController):
 	def update_lead(self):
 		if self.quotation_to == "Lead" and self.party_name:
 			frappe.get_doc("Lead", self.party_name).set_status(update=True)
-
-	def update_item_bookings(self):
-		for item in self.items:
-			if item.item_booking:
-				booking = frappe.get_doc("Item Booking", item.item_booking)
-				if booking.party_type != self.quotation_to or booking.party_name != self.party_name:
-					booking.party_type = self.quotation_to
-					booking.party_name = self.party_name
-					booking.save(ignore_permissions=True)
-
-				if booking.deduct_booking_credits and booking.credits_have_been_deducted():
-					item.is_free_item = True
-					item.rate = 0.0
-					item.discount_percentage = 100.0
 
 	def set_customer_name(self):
 		if self.party_name and self.quotation_to == "Customer":

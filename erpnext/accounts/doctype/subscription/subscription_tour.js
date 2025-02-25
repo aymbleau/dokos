@@ -21,12 +21,6 @@ frappe.tour["Subscription"] = {
 			description:
 				"Vous pouvez créer un modèle de termes et conditions et le modifier en fonction des spécificités de la transaction.",
 		},
-		{
-			fieldname: "booking_credits_allocation",
-			description: `Vous pouvez définir des règles d'allocation de crédits.<br>
-				Indiquez le type de crédits, la quantité, la récurrence et l'expiration de ceux-ci, ce qui veut dire que s'il ne sont pas consommés avant cette date, ils seront perdus.<br>
-				En laissant cette case vide, ils n'auront pas de date d'expiration.`,
-		},
 	],
 };
 

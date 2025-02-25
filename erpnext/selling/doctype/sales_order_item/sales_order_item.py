@@ -55,7 +55,6 @@ class SalesOrderItem(Document):
 		is_free_item: DF.Check
 		is_recurring_item: DF.Check
 		is_stock_item: DF.Check
-		item_booking: DF.Link | None
 		item_code: DF.Link | None
 		item_group: DF.Link | None
 		item_name: DF.Data

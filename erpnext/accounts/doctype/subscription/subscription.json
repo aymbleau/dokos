@@ -62,10 +62,7 @@
   "email_template",
   "print_format",
   "no_automatic_payment",
-  "column_break_wwir",
-  "venue_management_tab",
-  "booking_credits_section",
-  "booking_credits_allocation"
+  "column_break_wwir"
  ],
  "fields": [
   {
@@ -322,22 +319,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "venue_management_tab",
-   "fieldtype": "Tab Break",
-   "label": "Booking Credits"
-  },
-  {
-   "fieldname": "booking_credits_section",
-   "fieldtype": "Section Break",
-   "label": "Booking Credits"
-  },
-  {
-   "fieldname": "booking_credits_allocation",
-   "fieldtype": "Table",
-   "label": "Automatic Allocation",
-   "options": "Booking Credit Allocation Rules"
-  },
-  {
    "fieldname": "recurrence_period",
    "fieldtype": "Link",
    "label": "Recurrence Period",
@@ -429,7 +410,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-08-07 09:44:51.598577",
+ "modified": "2025-02-17 14:25:25.942139",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
