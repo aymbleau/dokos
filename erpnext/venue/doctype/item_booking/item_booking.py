@@ -858,6 +858,8 @@ class ItemBookingAvailabilities:
 					output.append(slot)
 				if self.limit and len(output) >= self.limit:
 					break
+			if self.limit and len(output) >= self.limit:
+				break
 
 		# filter out exclusions
 		if cal_name := self.item_calendar.get("name"):
