@@ -806,17 +806,17 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 	add_taxes_from_item_tax_template(item_tax_map) {
 		let me = this;
 
-		if(item_tax_map && cint(frappe.defaults.get_default("add_taxes_from_item_tax_template"))) {
-			if(typeof (item_tax_map) == "string") {
+		if (item_tax_map && cint(frappe.defaults.get_default("add_taxes_from_item_tax_template"))) {
+			if (typeof (item_tax_map) == "string") {
 				item_tax_map = JSON.parse(item_tax_map);
 			}
 
-			$.each(item_tax_map, function(tax, rate) {
-				let found = (me.frm.doc.taxes || []).find(d => d.account_head === tax);
-				if(!found) {
+			item_tax_map.forEach((tax) => { // @dokos
+				let found = (me.frm.doc.taxes || []).find(d => d.account_head === tax.account);
+				if (!found) {
 					let child = frappe.model.add_child(me.frm.doc, "taxes");
 					child.charge_type = "On Net Total";
-					child.account_head = tax;
+					child.account_head = tax.account;
 					child.description = tax.description;
 					child.rate = 0;
 					child.included_in_print_rate = tax.included_in_print_rate;
