@@ -68,6 +68,9 @@ def make_packing_list(doc):
 
 	for item_row in doc.get("items"):
 		if is_product_bundle(item_row.item_code):
+			editable_bundle_item_rates = frappe.db.get_value(
+				"Product Bundle", {"new_item_code": item_row.item_code}, "editable_bundle_item_rates"
+			)
 			for bundle_item in get_product_bundle_items(item_row.item_code):
 				pi_row = add_packed_item_row(
 					doc=doc,
@@ -82,7 +85,7 @@ def make_packing_list(doc):
 				update_packed_item_price_data(pi_row, item_data, doc)
 				update_packed_item_from_cancelled_doc(item_row, bundle_item, pi_row, doc)
 
-				if bundle_item.editable_bundle_item_rates:  # create/update bundle item wise price dict
+				if editable_bundle_item_rates:  # create/update bundle item wise price dict
 					update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if parent_items_price:
