@@ -1640,7 +1640,6 @@
  "sort_order": "DESC",
  "states": [],
  "timeline_field": "customer",
- "title_field": "title",
- "track_changes": 1,
- "track_seen": 1
+ "title_field": "customer_name",
+ "track_changes": 1
 }
