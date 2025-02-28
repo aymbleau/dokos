@@ -35,11 +35,19 @@ frappe.ui.form.on("Quotation", {
 				},
 			};
 		});
+
+		frm.set_indicator_formatter("item_code", function (doc) {
+			return !doc.qty && frm.doc.has_unit_price_items ? "yellow" : "";
+		});
 	},
 
 	refresh: function (frm) {
 		frm.trigger("set_label");
 		frm.trigger("set_dynamic_field_label");
+
+		if (frm.doc.docstatus === 0) {
+			frm.trigger("set_unit_price_items_note");
+		}
 
 		let sbb_field = frm.get_docfield("packed_items", "serial_and_batch_bundle");
 		if (sbb_field) {
@@ -64,6 +72,16 @@ frappe.ui.form.on("Quotation", {
 	set_label: function (frm) {
 		const txt = frm.doc.quotation_to + " Address"; // __("Customer Address") or __("Lead Address") or __("Prospect Address")
 		frm.fields_dict.customer_address.set_label(__(txt));
+	},
+
+	set_unit_price_items_note: function (frm) {
+		if (frm.doc.has_unit_price_items) {
+			frm.dashboard.set_headline_alert(
+				__("The Quotation contains Unit Price Items with 0 Qty."),
+				"yellow",
+				true
+			);
+		}
 	},
 });
 

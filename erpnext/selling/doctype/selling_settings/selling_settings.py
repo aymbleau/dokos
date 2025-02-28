@@ -27,6 +27,8 @@ class SellingSettings(Document):
 		allow_multiple_items: DF.Check
 		allow_negative_rates_for_items: DF.Check
 		allow_sales_order_creation_for_expired_quotation: DF.Check
+		allow_zero_qty_in_quotation: DF.Check
+		allow_zero_qty_in_sales_order: DF.Check
 		blanket_order_allowance: DF.Float
 		calculate_item_price_based_on: DF.Literal["Mark-up Percentage", "Margin Percentage"]
 		create_tasks_from_sales_order: DF.Check
