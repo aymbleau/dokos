@@ -229,7 +229,10 @@ class AccountsController(TransactionBase):
 				)
 
 			if self.get("is_return") and self.get("return_against") and not self.get("is_pos"):
-				if self.get("update_outstanding_for_self"):
+				if (
+					self.get("update_outstanding_for_self")
+					and not self.flags.no_reconciliation_message_for_returns
+				):
 					document_type = "Credit Note" if self.doctype == "Sales Invoice" else "Debit Note"
 					frappe.msgprint(
 						_(
