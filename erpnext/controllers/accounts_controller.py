@@ -3832,6 +3832,11 @@ def update_child_qty_rate(parent_doctype, trans_items, parent_doctype_name, chil
 			check_doc_permissions(parent, "write")
 			child_item = frappe.get_doc(parent_doctype + " Item", d.get("docname"))
 
+			# @dokos: Handle cases where item is set later
+			if item_code_set := (not child_item.item_code and d.get("item_code")):
+				child_item.item_code = d.get("item_code")
+			# @dokos
+
 			prev_rate, new_rate = flt(child_item.get("rate")), flt(d.get("rate"))
 			prev_qty, new_qty = flt(child_item.get("qty")), flt(d.get("qty"))
 			prev_fg_qty, new_fg_qty = flt(child_item.get("fg_item_qty")), flt(d.get("fg_item_qty"))
@@ -3862,6 +3867,7 @@ def update_child_qty_rate(parent_doctype, trans_items, parent_doctype_name, chil
 				and conversion_factor_unchanged
 				and uom_unchanged
 				and date_unchanged
+				and not item_code_set
 			):
 				continue
 
