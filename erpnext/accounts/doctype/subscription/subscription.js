@@ -88,15 +88,17 @@ frappe.ui.form.on("Subscription", {
 			});
 		}
 
-		frappe.db
-			.get_list("Subscription Plan", {
-				filters: { disabled: 0 },
-			})
-			.then((sub_plans) => {
-				if (!sub_plans.length) {
-					frm.toggle_display("select_subscription_plan", 0);
-				}
-			});
+		if (frappe.model.can_read("Subscription Plan")) {
+			frappe.db
+				.get_list("Subscription Plan", {
+					filters: { disabled: 0 },
+				})
+				.then((sub_plans) => {
+					if (!sub_plans.length) {
+						frm.toggle_display("select_subscription_plan", 0);
+					}
+				});
+		}
 	},
 
 	customer: function (frm) {
