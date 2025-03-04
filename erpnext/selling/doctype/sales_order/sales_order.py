@@ -1590,7 +1590,7 @@ def make_purchase_order(source_name, selected_items=None, target_doc=None):
 		return drop_ship
 
 	def set_missing_values(source, target):
-		target.supplier = source[0].supplier  # @dokos
+		target.supplier = source.items[0].supplier  # @dokos
 		target.apply_discount_on = ""
 		target.additional_discount_percentage = 0.0
 		target.discount_amount = 0.0
