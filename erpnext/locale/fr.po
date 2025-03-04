@@ -39650,7 +39650,7 @@ msgstr "Veuillez ajouter un prix pour les intervalles de facturation suivants:"
 
 #: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.py:223
 msgid "Please add an IBAN to bank account {0}"
-msgstr "Veuillez ajouter un IBAN dans le compte bancaire {0} pour le client {1}"
+msgstr "Veuillez ajouter un IBAN dans le compte bancaire {0}"
 
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction_import/BankTransactionImporter.vue:15
 msgid "Please add at least one company bank account. 'Is company account' must be checked."
