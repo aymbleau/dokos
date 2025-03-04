@@ -39326,7 +39326,7 @@ msgstr "Veuillez ajouter un IBAN dans le compte bancaire {0} pour le client {1}"
 
 #: accounts/doctype/sepa_direct_debit/sepa_direct_debit.py:227
 msgid "Please add an IBAN to bank account {0}"
-msgstr "Veuillez ajouter un IBAN dans le compte bancaire {0} pour le client {1}"
+msgstr "Veuillez ajouter un IBAN dans le compte bancaire {0}"
 
 #: accounts/doctype/bank_transaction/bank_transaction_import/BankTransactionImporter.vue:13
 msgid "Please add at least one company bank account. 'Is company account' must be checked."
