@@ -1,9 +1,7 @@
 frappe.ui.form.on("Issue", {
 	onload: function (frm) {
 		frm.email_field = "raised_by";
-	},
 
-	refresh: function (frm) {
 		frappe.db.get_value(
 			"Support Settings",
 			{ name: "Support Settings" },
@@ -21,7 +19,9 @@ frappe.ui.form.on("Issue", {
 				}
 			}
 		);
+	},
 
+	refresh: function (frm) {
 		// buttons
 		if (frm.doc.status !== "Closed") {
 			frm.add_custom_button(__("Close"), function () {
