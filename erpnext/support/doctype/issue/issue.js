@@ -1,9 +1,7 @@
 frappe.ui.form.on("Issue", {
 	onload: function (frm) {
 		frm.email_field = "raised_by";
-	},
 
-	refresh: function (frm) {
 		frappe.db.get_value(
 			"Support Settings",
 			{ name: "Support Settings" },
