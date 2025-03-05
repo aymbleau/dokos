@@ -7,9 +7,22 @@ erpnext.landed_cost_taxes_and_charges = {
 				frm.set_query("expense_account", tax_field, function() {
 					return {
 						filters: {
-							"account_type": ['in', ["Tax", "Chargeable", "Income Account", "Expenses Included In Valuation", "Expenses Included In Asset Valuation"]],
-							"company": frm.doc.company
-						}
+							account_type: [
+								"in",
+								[
+									"Tax",
+									"Chargeable",
+									"Income Account",
+									"Expenses Included In Valuation",
+									"Expenses Included In Asset Valuation",
+									"Expense Account",
+									"Direct Expense",
+									"Indirect Expense",
+									"Stock Received But Not Billed",
+								],
+							],
+							company: frm.doc.company,
+						},
 					};
 				});
 			},
