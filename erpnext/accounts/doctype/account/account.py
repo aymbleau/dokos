@@ -529,7 +529,13 @@ def get_title(account_name, account_number):
 
 
 @frappe.whitelist()
-def update_account_number(name, account_name, account_number=None, from_descendant=False):
+def update_account_number(
+	name,
+	account_name,
+	account_number=None,
+	do_not_show_account_number_in_reports=False,
+	from_descendant=False,
+):
 	_ensure_idle_system()
 	account = frappe.get_cached_doc("Account", name)
 	company, root_type = account.company, account.root_type
@@ -594,27 +600,6 @@ def update_account_number(name, account_name, account_number=None, from_descenda
 	if name != new_name:
 		frappe.rename_doc("Account", name, new_name, force=1)
 		return new_name
-
-
-def sync_update_account_number_in_child(
-	descendants, old_acc_name, account_name, account_number=None, old_acc_number=None
-):
-	filters = {
-		"company": ["in", descendants],
-		"account_name": old_acc_name,
-	}
-	if old_acc_number:
-		filters["account_number"] = old_acc_number
-
-	for d in frappe.db.get_values(
-		"Account",
-		filters=filters,
-		fieldname=["company", "name", "do_not_show_account_number"],
-		as_dict=True,
-	):
-		update_account_number(
-			d["name"], account_name, account_number, d["do_not_show_account_number"], from_descendant=True
-		)
 
 
 @frappe.whitelist()
