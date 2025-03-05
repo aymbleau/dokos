@@ -163,6 +163,31 @@ def check_app_permission():
 	return True
 
 
+def get_modules(app_info: dict):
+	additional_apps = app_info.get("additional_apps", [])
+
+	return frappe.get_all("Module Def", dict(app_name=("in", ["erpnext", *additional_apps])))
+
+
+def get_workspaces(allowed_pages: list, app_info: dict):
+	additional_apps = app_info.get("additional_apps", [])
+
+	Workspace = frappe.qb.DocType("Workspace")
+	Module = frappe.qb.DocType("Module Def")
+	return [
+		r[0]
+		for r in (
+			frappe.qb.from_(Workspace)
+			.inner_join(Module)
+			.on(Workspace.module == Module.name)
+			.select(Workspace.name)
+			.where(Module.app_name.isin(["erpnext", *additional_apps]))
+			.run()
+		)
+		if r[0] in allowed_pages
+	]
+
+
 T = TypeVar("T")
 
 
