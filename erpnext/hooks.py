@@ -15,9 +15,12 @@ add_to_apps_screen = [
 		"name": app_name,
 		"logo": "/assets/erpnext/images/dokos_logo.svg",
 		"title": app_title,
-		"route": "/app/home",
+		"route": "/app",
 		"has_permission": "erpnext.check_app_permission",
-	}
+		"modules": "erpnext.get_modules",
+		"workspaces": "erpnext.get_workspaces",
+		"additional_apps": ["frappe", "erpnext", "hrms", "esignature"],
+	},
 ]
 
 develop_version = "15.x.x-develop"
