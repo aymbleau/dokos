@@ -71,19 +71,38 @@
 		border-style: dashed;
 	}
 
-	.pm-style--striped {
-		border: 0px;
-		--fc-event-border-color: transparent;
-		text-shadow: 0px 0px 4px white, 0px 0px 4px white, 1px 0px 4px white, 0px 1px 4px white;
-		color: black; // strong black even in dark mode
+	.pm-style--solid-alt {
+		--smoothing: 1px;
+		--width: 4px;
+		--blank: 4px;
+		--angle: 45deg;
+		--c1: hsla(0, 0%, 100%, 0.3);
+		--c2: hsla(0, 0%, 100%, 0.4);
+		--c3: white;
+		--c4: #333;
+	}
 
+	.pm-style--striped {
 		--smoothing: 1px;
 		--width: 1px;
 		--blank: 1px;
-		--c1: hsla(0, 0%, 100%, 0.6);
+		--angle: 111deg;
+		--c1: hsla(0, 0%, 100%, 0.7);
 		--c2: hsla(0, 0%, 100%, 0.9);
+		--c3: black;
+		--c4: white;
+	}
+
+	.pm-style--solid-alt,
+	.pm-style--striped {
+		border: 0px !important;
+		--fc-event-border-color: transparent;
+		color: var(--c3); // strong contrast even in dark mode
+		text-shadow: 0px 0px 4px var(--c4), 0px 0px 4px var(--c4), 1px 0px 4px var(--c4),
+			0px 1px 4px var(--c4);
+
 		background-image: repeating-linear-gradient(
-			111deg,
+			var(--angle, 45deg),
 			var(--c1) 0px,
 			var(--c2) calc(var(--smoothing)),
 			var(--c2) calc(var(--smoothing) + var(--blank)),
@@ -91,4 +110,8 @@
 			var(--c1) calc(2 * var(--smoothing) + var(--blank) + var(--width))
 		);
 	}
+}
+
+.taskview-sidebar {
+	padding: var(--padding-md);
 }
