@@ -370,7 +370,7 @@ export class PMViewEventSource {
 					div.classList.add("strong");
 				} else if (index >= 2) {
 					div.classList.add("text-small");
-					div.style.opacity = 0.7;
+					div.style.opacity = 0.9;
 				}
 			}
 			{

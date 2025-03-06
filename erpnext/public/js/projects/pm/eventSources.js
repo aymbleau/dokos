@@ -46,7 +46,7 @@ export class PMSource_TaskAssigmentsLog extends PMSource_TaskAssigments {
 	}
 
 	setupLegend(/** @type {HTMLElement} */ container) {
-		container.append(this.makeLegendItem(__("Assigned"), { color: "orange", doctype: "Task Assignment" }));
+		container.prepend(this.makeLegendItem(__("Assigned"), { color: "blue", doctype: "Task Assignment" }));
 	}
 
 	/** @protected */ async getFilters() {
@@ -110,7 +110,12 @@ export class PMSource_TaskAssigmentsLog extends PMSource_TaskAssigments {
 
 export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 	setupLegend(/** @type {HTMLElement} */ container) {
-		container.append(this.makeLegendItem(__("Saved"), { color: "blue", doctype: "Timesheet Detail" }));
+		container.append(
+			this.makeLegendItem(__("Draft"), { color: "blue", docstatus: 0, doctype: "Timesheet Detail" })
+		);
+		container.append(
+			this.makeLegendItem(__("Saved"), { color: "blue", docstatus: 1, doctype: "Timesheet Detail" })
+		);
 	}
 
 	doctype = "Timesheet Detail";
@@ -133,7 +138,10 @@ export class PMSource_TimeLogs extends withHoursDiplay(PMViewEventSource) {
 		return filters;
 	}
 
-	grabEventStyle() {
+	grabEventStyle(info) {
+		if (info.extendedProps.docstatus !== 1) {
+			return "solid-alt";
+		}
 		return "solid";
 	}
 
