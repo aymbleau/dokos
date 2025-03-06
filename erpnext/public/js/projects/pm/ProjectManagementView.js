@@ -19,7 +19,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 	/** @type {string} */ _date = "";
 	get date() {
 		const dateObj = this.calendar?.fullcalendar?.getDate(); // in UTC, which might be the previous day
-		const dateStr = dateObj && frappe.datetime.get_datetime_as_string(dateObj);
+		const dateStr = dateObj && moment(dateObj).format("YYYY-MM-DD HH:mm:ss");
 		return dateStr?.slice(0, 10) ?? this._date;
 	}
 	set date(v) {
