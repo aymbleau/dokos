@@ -650,6 +650,7 @@ def get_time_logs(start, end, filters=None):
 	start_date = "ifnull(from_time, '0001-01-01 00:00:00')"
 	end_date = "ifnull(to_time, '2999-12-31 00:00:00')"
 	filters += [
+		["Timesheet", "docstatus", "<", 2],
 		["Timesheet Detail", start_date, "<=", end],
 		["Timesheet Detail", end_date, ">=", start],
 	]
