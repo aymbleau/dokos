@@ -3551,6 +3551,7 @@ def set_child_tax_template_and_map(item, child_item, parent_doc):
 			"tax_category": parent_doc.get("tax_category"),
 			"company": parent_doc.get("company"),
 			"doctype": parent_doc.get("doctype"),  # @dokos
+			"base_net_rate": item.get("base_net_rate"),
 		}
 	)
 

@@ -836,6 +836,7 @@ def get_tax_template(doctype, txt, searchfield, start, page_len, filters):
 				"tax_category": filters.get("tax_category"),
 				"company": company,
 				"doctype": filters.get("doctype"),  # @dokos
+				"base_net_rate": filters.get("base_net_rate"),
 			}
 		)
 
