@@ -257,9 +257,9 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Lead Source",
+   "label": "Source",
    "link_count": 0,
-   "link_to": "Lead Source",
+   "link_to": "UTM Source",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -325,8 +325,8 @@
    "type": "Link"
   }
  ],
- "modified": "2024-12-13 14:37:39.781540",
- "modified_by": "Administrator",
+ "modified": "2025-03-06 15:39:48.679696",
+ "modified_by": "thierry@dokos.io",
  "module": "Selling",
  "name": "Selling",
  "number_cards": [
@@ -347,6 +347,11 @@
    "number_card_name": "Current Month Outgoing Bills"
   }
  ],
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 0.0,
+ "shortcuts": [],
  "title": "Selling",
  "type": "Workspace"
 }
