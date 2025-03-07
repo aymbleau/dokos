@@ -85,7 +85,7 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 		 * Using alias fieldnames because the doctype definition define "email_id" and "mobile_no" as readonly fields.
 		 * This results in the fields being "hidden".
 		 */
-		Object.entries(map_field_names).forEach(([fieldname, new_fieldname]) => {
+		Object.entries(this.map_field_names).forEach(([fieldname, new_fieldname]) => {
 			this.dialog.doc[new_fieldname] = this.dialog.doc[fieldname];
 			delete this.dialog.doc[fieldname];
 		});
@@ -117,12 +117,14 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 				fieldtype: "Column Break",
 			},
 			{
+				_for_doctype: "Contact",
 				label: __("Email Id"),
 				fieldname: "email_address",
 				fieldtype: "Data",
 				options: "Email",
 			},
 			{
+				_for_doctype: "Contact",
 				label: __("Mobile Number"),
 				fieldname: "mobile_number",
 				fieldtype: "Data",
