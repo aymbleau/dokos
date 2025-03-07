@@ -145,6 +145,7 @@ class JournalEntry(AccountsController):
 		self.validate_inter_company_accounts()
 		self.validate_accounting_journals()
 		self.validate_depr_entry_voucher_type()
+		self.validate_company_in_accounting_dimension()
 		self.validate_advance_accounts()
 
 		if self.docstatus == 0:
