@@ -86,14 +86,17 @@ class AssetCategory(Document):
 					expected_key_types = account_type_map[fieldname][key_to_match]
 
 					if selected_key_type not in expected_key_types:
+						translated_key_types = [
+							_(expected_key_type) for expected_key_type in expected_key_types
+						]  # @dokos
 						frappe.throw(
 							_(
 								"Row #{0}: {1} of {2} should be {3}. Please update the {1} or select a different account."
 							).format(
 								d.idx,
-								frappe.unscrub(key_to_match),
+								frappe.unscrub(_(key_to_match)),  # @dokos
 								frappe.bold(selected_account),
-								frappe.bold(" or ".join(expected_key_types)),
+								frappe.bold(" or ".join(translated_key_types)),  # @dokos
 							),
 							title=_("Invalid Account"),
 						)
