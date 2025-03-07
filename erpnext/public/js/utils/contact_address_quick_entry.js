@@ -3,9 +3,11 @@ frappe.provide("frappe.ui.form");
 frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm extends (
 	frappe.ui.form.QuickEntryForm
 ) {
-	map_field_names = {
+	map_field_names = { // @dokos
 		email_address: "email_id",
 		mobile_number: "mobile_no",
+		map_to_first_name: "first_name",
+		map_to_last_name: "last_name",
 	};
 
 	map_mandatory_depends_on = {
@@ -83,13 +85,6 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 		 * Using alias fieldnames because the doctype definition define "email_id" and "mobile_no" as readonly fields.
 		 * This results in the fields being "hidden".
 		 */
-		const map_field_names = {
-			email_address: "email_id",
-			mobile_number: "mobile_no",
-			map_to_first_name: "first_name",
-			map_to_last_name: "last_name",
-		};
-
 		Object.entries(map_field_names).forEach(([fieldname, new_fieldname]) => {
 			this.dialog.doc[new_fieldname] = this.dialog.doc[fieldname];
 			delete this.dialog.doc[fieldname];
