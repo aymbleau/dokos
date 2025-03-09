@@ -12,6 +12,11 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 		if (["Sales Order", "Quotation"].includes(item.parenttype) && item.blanket_order_rate) {
 			effective_item_rate = item.blanket_order_rate;
 		}
+
+		if (!effective_item_rate && ["Sales Order", "Quotation", "Sales Invoice"].includes(item.parenttype) && item.unit_cost_price && item.gross_profit_percentage) {
+			effective_item_rate = item.unit_cost_price * (item.gross_profit_percentage / 100.0);
+		} // @dokos: recalculate rate from cost price
+
 		if (item.margin_type == "Percentage") {
 			item.rate_with_margin = flt(effective_item_rate)
 				+ flt(effective_item_rate) * (flt(item.margin_rate_or_amount) / 100);
@@ -19,7 +24,6 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 			item.rate_with_margin = flt(effective_item_rate) + flt(item.margin_rate_or_amount);
 		}
 		item.base_rate_with_margin = flt(item.rate_with_margin) * flt(this.frm.doc.conversion_rate);
-
 		item_rate = flt(item.rate_with_margin, precision("rate", item));
 
 		if (item.discount_percentage && !item.discount_amount) {
