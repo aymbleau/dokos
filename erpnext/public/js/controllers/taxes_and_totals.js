@@ -15,6 +15,9 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 
 		if (!effective_item_rate && ["Sales Order", "Quotation", "Sales Invoice"].includes(item.parenttype) && item.unit_cost_price && item.gross_profit_percentage) {
 			effective_item_rate = item.unit_cost_price * (item.gross_profit_percentage / 100.0);
+			if (!item.discount_amount) {
+				item.discount_percentage = 0.0; // @dokos: make sure no additional discount is applied if discount is not explicit
+			}
 		} // @dokos: recalculate rate from cost price
 
 		if (item.margin_type == "Percentage") {
