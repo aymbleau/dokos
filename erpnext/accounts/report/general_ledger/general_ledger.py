@@ -615,6 +615,7 @@ def get_result_as_list(data, filters):
 		if not d.get("posting_date"):
 			balance = 0
 
+		balance = 0  # @dokos: Compute balance row-by-row instead of doing a running sum
 		balance = get_balance(d, balance, "debit", "credit")
 		d["balance"] = balance
 
