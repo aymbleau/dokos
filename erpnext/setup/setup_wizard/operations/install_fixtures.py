@@ -25,12 +25,6 @@ def read_lines(filename: str) -> list[str]:
 
 def install(country=None):
 	records = [
-		# domains
-		{"doctype": "Domain", "domain": "Accounting"},
-		{"doctype": "Domain", "domain": "Manufacturing"},
-		{"doctype": "Domain", "domain": "Stocks"},
-		{"doctype": "Domain", "domain": "Assets"},
-		{"doctype": "Domain", "domain": "Quality"},
 		# ensure at least an empty Address Template exists for this Country
 		{"doctype": "Address Template", "country": country},
 		# item group
