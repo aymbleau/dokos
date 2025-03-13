@@ -14,14 +14,14 @@ from frappe.model.naming import set_name_by_naming_series, set_name_from_naming_
 import erpnext
 from erpnext.accounts.party import (
 	get_dashboard_info,
-	get_timeline_data,
 	validate_party_accounts,
 )
 from erpnext.controllers.website_list_for_contact import add_role_for_portal_user
+from erpnext.crm.utils import CRMNote
 from erpnext.utilities.transaction_base import TransactionBase
 
 
-class Supplier(TransactionBase):
+class Supplier(TransactionBase, CRMNote):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -34,6 +34,7 @@ class Supplier(TransactionBase):
 			AllowedToTransactWith,
 		)
 		from erpnext.accounts.doctype.party_account.party_account import PartyAccount
+		from erpnext.crm.doctype.crm_note.crm_note import CRMNote
 		from erpnext.utilities.doctype.portal_user.portal_user import PortalUser
 
 		accounts: DF.Table[PartyAccount]
@@ -55,6 +56,7 @@ class Supplier(TransactionBase):
 		mobile_no: DF.ReadOnly | None
 		mode_of_payment: DF.Link | None
 		naming_series: DF.Literal["SUP-.YYYY.-"]
+		notes: DF.Table[CRMNote]
 		on_hold: DF.Check
 		payment_terms: DF.Link | None
 		portal_users: DF.Table[PortalUser]
@@ -237,3 +239,18 @@ def get_supplier_primary_contact(doctype, txt, searchfield, start, page_len, fil
 @erpnext.allow_regional
 def company_query(txt):
 	return txt
+
+
+def get_timeline_data(doctype, name):
+	from erpnext.accounts.party import get_timeline_data
+
+	return get_timeline_data(
+		doctype,
+		name,
+		[
+			{"name": "Supplier Quotation", "datefield": "transaction_date"},
+			{"name": "Purchase Order", "datefield": "transaction_date"},
+			{"name": "Purchase Receipt", "datefield": "posting_date"},
+			{"name": "Purchase Invoice", "datefield": "posting_date"},
+		],
+	)

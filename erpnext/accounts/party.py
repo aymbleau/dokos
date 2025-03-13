@@ -832,14 +832,16 @@ def validate_party_frozen_disabled(party_type, party_name):
 				frappe.msgprint(_("{0} {1} is not active").format(party_type, party_name), alert=True)
 
 
-def get_timeline_data(doctype, name):
+def get_timeline_data(doctype, name, included_doctypes=None):
 	"""returns timeline data for the past one year"""
 	from frappe.desk.form.load import get_communication_data
 
 	out = {}
 	after = add_years(None, -1).strftime("%Y-%m-%d")
+	if not included_doctypes:
+		included_doctypes = []
 
-	data = get_communication_data(
+	communication_data = get_communication_data(
 		doctype,
 		name,
 		after=after,
@@ -848,26 +850,15 @@ def get_timeline_data(doctype, name):
 		as_dict=False,
 	)
 
-	# fetch and append data from Activity Log
-	activity_log = frappe.qb.DocType("Activity Log")
-	data += (
-		frappe.qb.from_(activity_log)
-		.select(activity_log.communication_date, Count(activity_log.name))
-		.where(
-			(
-				((activity_log.reference_doctype == doctype) & (activity_log.reference_name == name))
-				| ((activity_log.timeline_doctype == doctype) & (activity_log.timeline_name == name))
-				| (
-					(activity_log.reference_doctype.isin(["Quotation", "Opportunity"]))
-					& (activity_log.timeline_name == name)
-				)
+	data = list(communication_data)
+	for doctype in included_doctypes:
+		data.extend(
+			frappe.get_list(
+				doctype["name"],
+				fields=[f'{doctype["datefield"]} as communication_date', "count(name)"],
+				as_list=True,
 			)
-			& (activity_log.status != "Success")
-			& (activity_log.creation > after)
 		)
-		.groupby(activity_log.communication_date)
-		.orderby(activity_log.communication_date, order=frappe.qb.desc)
-	).run()
 
 	timeline_items = dict(data)
 
