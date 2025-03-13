@@ -5,8 +5,7 @@ erpnext.utils.CRMActivities = class CRMActivities {
 
 	refresh() {
 		var me = this;
-		$(this.open_activities_wrapper).empty();
-		let cur_form_footer = this.form_wrapper.find('.form-footer');
+		let cur_form_footer = this.form_wrapper.find(".form-footer");
 
 		// all activities
 		if (!$(this.all_activities_wrapper).find('.form-footer').length) {
@@ -31,6 +30,7 @@ erpnext.utils.CRMActivities = class CRMActivities {
 				ref_docname: this.frm.doc.name
 			},
 			callback: (r) => {
+				$(this.open_activities_wrapper).empty();
 				if (!r.exc) {
 					var activities_html = frappe.render_template('crm_activities', {
 						tasks: r.message.tasks,

@@ -19,10 +19,11 @@ from frappe.utils.user import get_users_with_role
 
 from erpnext.accounts.party import get_dashboard_info, validate_party_accounts  # noqa
 from erpnext.controllers.website_list_for_contact import add_role_for_portal_user
+from erpnext.crm.utils import CRMNote
 from erpnext.utilities.transaction_base import TransactionBase
 
 
-class Customer(TransactionBase):
+class Customer(TransactionBase, CRMNote):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -35,9 +36,8 @@ class Customer(TransactionBase):
 			AllowedToTransactWith,
 		)
 		from erpnext.accounts.doctype.party_account.party_account import PartyAccount
-		from erpnext.selling.doctype.customer_credit_limit.customer_credit_limit import (
-			CustomerCreditLimit,
-		)
+		from erpnext.crm.doctype.crm_note.crm_note import CRMNote
+		from erpnext.selling.doctype.customer_credit_limit.customer_credit_limit import CustomerCreditLimit
 		from erpnext.selling.doctype.payment_gateways_references.payment_gateways_references import (
 			PaymentGatewaysReferences,
 		)
@@ -76,6 +76,7 @@ class Customer(TransactionBase):
 		mobile_no: DF.ReadOnly | None
 		mode_of_payment: DF.Link | None
 		naming_series: DF.Literal["CUST-.YYYY.-"]
+		notes: DF.Table[CRMNote]
 		opportunity_name: DF.Link | None
 		payment_gateways_references: DF.Table[PaymentGatewaysReferences]
 		payment_terms: DF.Link | None
@@ -865,4 +866,19 @@ def get_customer_from_integration_id(payment_gateway, customer_id):
 		"Payment Gateways References",
 		dict(parenttype="Customer", payment_gateway=payment_gateway, customer_id=customer_id),
 		"parent",
+	)
+
+
+def get_timeline_data(doctype, name):
+	from erpnext.accounts.party import get_timeline_data
+
+	return get_timeline_data(
+		doctype,
+		name,
+		[
+			{"name": "Quotation", "datefield": "transaction_date"},
+			{"name": "Sales Order", "datefield": "transaction_date"},
+			{"name": "Delivery Note", "datefield": "posting_date"},
+			{"name": "Sales Invoice", "datefield": "posting_date"},
+		],
 	)

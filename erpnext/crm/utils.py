@@ -153,11 +153,20 @@ def get_open_todos(ref_doctype, ref_docname):
 def get_open_events(ref_doctype, ref_docname):
 	event = frappe.qb.DocType("Event")
 	event_link = frappe.qb.DocType("Event Reference")
+	todo = frappe.qb.DocType("ToDo")
+	participants = frappe.qb.DocType("Event Participants")
+	contact = frappe.qb.DocType("Contact")
 
 	query = (
 		frappe.qb.from_(event)
 		.join(event_link)
 		.on(event_link.parent == event.name)
+		.left_join(todo)
+		.on((todo.reference_type == "Event") & (todo.reference_name == event.name) & (todo.status == "Open"))
+		.left_join(participants)
+		.on(event.name == participants.parent)
+		.left_join(contact)
+		.on(participants.contact == contact.name)
 		.select(
 			event.name,
 			event.subject,
@@ -165,6 +174,8 @@ def get_open_events(ref_doctype, ref_docname):
 			event.starts_on,
 			event.ends_on,
 			event.description,
+			todo.allocated_to,
+			contact.user,
 		)
 		.where(
 			(event_link.reference_doctype == ref_doctype)
@@ -174,7 +185,15 @@ def get_open_events(ref_doctype, ref_docname):
 	)
 	data = query.run(as_dict=True)
 
-	return data
+	events = {}
+	for d in data:
+		if d.name not in events:
+			d["participants"] = [d.user] if d.user else []
+			events[d.name] = d
+		elif d.user:
+			events[d.name]["participants"].append(d.user)
+
+	return list(events.values())
 
 
 def open_leads_opportunities_based_on_todays_event():
