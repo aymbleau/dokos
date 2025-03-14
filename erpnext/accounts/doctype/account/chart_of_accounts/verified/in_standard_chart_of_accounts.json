@@ -68,98 +68,98 @@
             },
             "root_type": "Asset"
         },
-  "Expenses": {
-   "Direct Expenses": {
-    "Stock Expenses": {
-     "Cost of Goods Sold": {
-      "account_type": "Cost of Goods Sold"
-     },
-     "Expenses Included In Valuation": {
-      "account_type": "Expenses Included In Valuation"
-     },
-     "Stock Adjustment": {
-      "account_type": "Stock Adjustment"
-     }
+        "Expenses": {
+            "Direct Expenses": {
+                "Stock Expenses": {
+                    "Cost of Goods Sold": {
+                        "account_type": "Cost of Goods Sold"
+                    },
+                    "Expenses Included In Valuation": {
+                        "account_type": "Expenses Included In Valuation"
+                    },
+                    "Stock Adjustment": {
+                        "account_type": "Stock Adjustment"
+                    }
+                }
+            },
+            "Indirect Expenses": {
+                "Administrative Expenses": {},
+                "Commission on Sales": {},
+                "Depreciation": {
+                    "account_type": "Depreciation"
+                },
+                "Entertainment Expenses": {},
+                "Freight and Forwarding Charges": {
+                    "account_type": "Chargeable"
+                },
+                "Legal Expenses": {},
+                "Marketing Expenses": {},
+                "Miscellaneous Expenses": {},
+                "Office Maintenance Expenses": {},
+                "Office Rent": {},
+                "Postal Expenses": {},
+                "Print and Stationery": {},
+                "Rounded Off": {
+                    "account_type": "Round Off"
+                },
+                "Salary": {},
+                "Sales Expenses": {},
+                "Telephone Expenses": {},
+                "Travel Expenses": {},
+                "Utility Expenses": {},
+                "Write Off": {},
+                "Exchange Gain/Loss": {},
+                "Gain/Loss on Asset Disposal": {},
+                "Impairment": {}
+            },
+            "root_type": "Expense"
+        },
+        "Income": {
+            "Direct Income": {
+                "Sales": {
+                    "account_type": "Income Account"
+                },
+                "Service": {
+                    "account_type": "Income Account"
+                },
+                "account_type": "Income Account"
+            },
+            "Indirect Income": {
+                "account_type": "Income Account",
+                "is_group": 1
+            },
+            "root_type": "Income"
+        },
+        "Source of Funds (Liabilities)": {
+            "Capital Account": {
+                "Reserves and Surplus": {},
+                "Shareholders Funds": {},
+                "Revaluation Surplus": {}
+            },
+            "Current Liabilities": {
+                "Accounts Payable": {
+                    "Creditors": {
+                        "account_type": "Payable"
+                    },
+                    "Payroll Payable": {}
+                },
+                "Stock Liabilities": {
+                    "Stock Received But Not Billed": {
+                        "account_type": "Stock Received But Not Billed"
+                    }
+                },
+                "Duties and Taxes": {
+                    "TDS": {
+                        "account_type": "Tax"
+                    }
+                },
+                "Loans (Liabilities)": {
+                    "Secured Loans": {},
+                    "Unsecured Loans": {},
+                    "Bank Overdraft Account": {}
+                }
+            },
+            "root_type": "Liability"
+        }
     }
-   },
-   "Indirect Expenses": {
-    "Administrative Expenses": {},
-    "Commission on Sales": {},
-    "Depreciation": {
-     "account_type": "Depreciation"
-    },
-    "Entertainment Expenses": {},
-    "Freight and Forwarding Charges": {
-     "account_type": "Chargeable"
-    },
-    "Legal Expenses": {},
-    "Marketing Expenses": {},
-    "Miscellaneous Expenses": {},
-    "Office Maintenance Expenses": {},
-    "Office Rent": {},
-    "Postal Expenses": {},
-    "Print and Stationary": {},
-    "Rounded Off": {
-     "account_type": "Round Off"
-    },
-    "Salary": {},
-    "Sales Expenses": {},
-    "Telephone Expenses": {},
-    "Travel Expenses": {},
-    "Utility Expenses": {},
-    "Write Off": {},
-    "Exchange Gain/Loss": {},
-    "Gain/Loss on Asset Disposal": {},
-    "Impairment": {}
-   },
-   "root_type": "Expense"
-  },
-  "Income": {
-   "Direct Income": {
-    "Sales": {
-     "account_type": "Income Account"
-    },
-    "Service": {
-     "account_type": "Income Account"
-    },
-    "account_type": "Income Account"
-   },
-   "Indirect Income": {
-    "account_type": "Income Account",
-    "is_group": 1
-   },
-   "root_type": "Income"
-  },
-  "Source of Funds (Liabilities)": {
-   "Capital Account": {
-    "Reserves and Surplus": {},
-    "Shareholders Funds": {},
-    "Revaluation Surplus": {}
-   },
-   "Current Liabilities": {
-    "Accounts Payable": {
-     "Creditors": {
-      "account_type": "Payable"
-     },
-     "Payroll Payable": {}
-    },
-    "Stock Liabilities": {
-     "Stock Received But Not Billed": {
-      "account_type": "Stock Received But Not Billed"
-     }
-    },
-    "Duties and Taxes": {
-     "TDS": {
-      "account_type": "Tax"
-     }
-    },
-    "Loans (Liabilities)": {
-     "Secured Loans": {},
-     "Unsecured Loans": {},
-     "Bank Overdraft Account": {}
-    }
-   },
-   "root_type": "Liability"
-  }
- }
 }
