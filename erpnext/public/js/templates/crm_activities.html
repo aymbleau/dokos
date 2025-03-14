@@ -5,172 +5,165 @@
 				<svg class="icon icon-sm">
 					<use href="#icon-small-message"></use>
 				</svg>
-				{{ __("New Task") }}
+				<span class="d-none d-md-inline">{{ __("New Task") }}</span>
 			</button>
 			<button class="btn btn-sm small new-event-btn">
 				<svg class="icon icon-sm">
 					<use href="#icon-calendar"></use>
 				</svg>
-				{{ __("New Event") }}
+				<span class="d-none d-md-inline">{{ __("New Event") }}</span>
 			</button>
 		</span>
 	</div>
-	<div class="section-body">
-		<div class="open-tasks pr-1">
+	<div class="section-body ">
+		<div class="open-tasks mt-2 col-12 col-md-6">
 			<div class="open-section-head">
-				<span class="ml-2">{{ __("Open Tasks") }}</span>
+				<span>{{ __("Open Tasks") }}</span>
 			</div>
 			{% if (tasks.length) { %}
-				{% for(var i=0, l=tasks.length; i<l; i++) { %}
-					<div class="single-activity">
-						<div class="flex justify-between mb-2">
-							<div class="row label-area font-md ml-1">
-								<span class="mr-2">
-									<svg class="icon icon-sm">
-										<use href="#icon-small-message"></use>
-									</svg>
-								</span>
-								<a href="/app/todo/{{ tasks[i].name }}" title="{{ __('Open Task') }}">
-									{%= tasks[i].description %}
-								</a>
-							</div>
-							<div class="checkbox">
-								<input type="checkbox" class="completion-checkbox"
-									name="{{tasks[i].name}}" title="{{ __('Mark As Closed') }}">
-							</div>
-						</div>
-						{% if(tasks[i].date) { %}
-							<div class="text-muted ml-1">
-								{%= frappe.datetime.global_date_format(tasks[i].date) %}
-							</div>
-						{% } %}
+			{% for(var i=0, l=tasks.length; i<l; i++) { %} <div class="single-activity">
+				{% if(tasks[i].date || tasks[i].allocated_to) { %}
+				<div class="text-muted small flex align-items-center">
+					<div>
 						{% if(tasks[i].allocated_to) { %}
-							<div class="text-muted  ml-1">
-								{{ __("Allocated To:") }}
-								{%= tasks[i].allocated_to %}
-							</div>
+						{%= frappe.avatar(tasks[i].allocated_to) %}
 						{% } %}
-						</div>
-			    {% } %}
-            {% } else { %}
-                <div class="single-activity no-activity text-muted">
-                    {{ __("No open task") }}
-                </div>
-		    {% } %}
+					</div>
+					{% if(tasks[i].date) { %}
+					<div class="ml-auto">
+						{%= frappe.datetime.global_date_format(tasks[i].date) %}
+					</div>
+					{% } %}
+					<div class="checkbox {% if(!tasks[i].date) { %}ml-auto{% } else { %}ml-2{% } %}">
+						<input type="checkbox" class="completion-checkbox" name="{{tasks[i].name}}"
+							title="{{ __('Mark As Closed') }}">
+					</div>
+				</div>
+				{% } %}
+				<div class="pl-2 mb-2 mt-2">
+					<div class="label-area font-md">
+						<a href="/app/todo/{{ tasks[i].name }}" title="{{ __('Open Task') }}">
+							{%= tasks[i].description %}
+						</a>
+					</div>
+				</div>
 		</div>
-		<div class="open-events pl-1">
-			<div class="open-section-head">
-				<span class="ml-2">{{ __("Open Events") }}</span>
-			</div>
-			{% if (events.length) { %}
-                {% let icon_set = {"Sent/Received Email": "mail", "Call": "call", "Meeting": "share-people"}; %}
-                {% for(var i=0, l=events.length; i<l; i++) { %}
-                    <div class="single-activity">
-                        <div class="flex justify-between mb-2">
-                            <div class="row label-area font-md ml-1 title">
-                                <span class="mr-2">
-                                    <svg class="icon icon-sm">
-                                        <use href="#icon-{{ icon_set[events[i].event_category] || 'calendar' }}"></use>
-                                    </svg>
-                                </span>
-                                <a href="/app/event/{{ events[i].name }}" title="{{ __('Open Event') }}">
-                                    {%= events[i].subject %}
-                                </a>
-                            </div>
-                            <div class="checkbox">
-                                <input type="checkbox" class="completion-checkbox"
-                                    name="{{ events[i].name }}" title="{{ __('Mark As Closed') }}">
-                            </div>
-                        </div>
-                        <div class="text-muted ml-1">
-                            {%= frappe.datetime.global_date_format(events[i].starts_on) %}
-
-                            {% if (events[i].ends_on) { %}
-                                {% if (frappe.datetime.obj_to_user(events[i].starts_on) != frappe.datetime.obj_to_user(events[i].ends_on)) %}
-                                    -
-                                    {%= frappe.datetime.global_date_format(frappe.datetime.obj_to_user(events[i].ends_on)) %}
-                                    {%= frappe.datetime.get_time(events[i].ends_on) %}
-                                {% } else if (events[i].ends_on) { %}
-                                    -
-                                    {%= frappe.datetime.get_time(events[i].ends_on) %}
-                                {% } %}
-                            {% } %}
-
-                        </div>
-                    </div>
-                {% } %}
-            {% } else { %}
-            <div class="single-activity no-activity text-muted">
-                {{ __("No open event") }}
-            </div>
-		    {% } %}
+		{% } %}
+		{% } else { %}
+		<div class="single-activity no-activity text-muted">
+			{{ __("No open task") }}
 		</div>
+		{% } %}
 	</div>
+	<div class="open-events mt-2 col-12 col-md-6">
+		<div class="open-section-head">
+			<span>{{ __("Open Events") }}</span>
+		</div>
+		{% if (events.length) { %}
+		{% let icon_set = {"Sent/Received Email": "mail", "Call": "call", "Meeting": "share-people"}; %}
+		{% for(var i=0, l=events.length; i<l; i++) { %} <div class="single-activity">
+			<div class="text-muted small flex align-items-center">
+				<div>
+					{% if(events[i].allocated_to) { %}
+					{%= frappe.avatar(tasks[i].allocated_to) %}
+					{% } %}
+					{% if(events[i].participants.length) { %}
+					/
+					{%= frappe.avatar_group(events[i].participants)[0].outerHTML %}
+					{% } %}
+				</div>
+				<div class="ml-auto">
+					{%= frappe.datetime.global_date_format(events[i].starts_on) %}
+
+					{% if (events[i].ends_on) { %}
+					{% if (frappe.datetime.obj_to_user(events[i].starts_on) !=
+					frappe.datetime.obj_to_user(events[i].ends_on)) %}
+					-
+					{%= frappe.datetime.global_date_format(events[i].ends_on) %}
+					{% } else if (events[i].ends_on) { %}
+					-
+					{%= frappe.datetime.get_time(events[i].ends_on) %}
+					{% } %}
+					{% } %}
+				</div>
+				<div class="checkbox ml-2">
+					<input type="checkbox" class="completion-checkbox" name="{{events[i].name}}"
+						title="{{ __('Mark As Closed') }}">
+				</div>
+			</div>
+			<div class="flex justify-between mt-2 mb-2">
+				<div class="label-area font-md ml-1 title">
+					<span class="mr-2">
+						<svg class="icon icon-sm">
+							<use href="#icon-{{ icon_set[events[i].event_category] || 'calendar' }}"></use>
+						</svg>
+					</span>
+					<a href="/app/event/{{ events[i].name }}" title="{{ __('Open Event') }}">
+						{%= events[i].subject %}
+					</a>
+				</div>
+			</div>
+	</div>
+	{% } %}
+	{% } else { %}
+	<div class="single-activity no-activity text-muted">
+		{{ __("No open event") }}
+	</div>
+	{% } %}
+</div>
+</div>
 </div>
 
 
 <style>
-.open-activities {
-	min-height: 50px;
-	padding-left: 0px;
-	padding-bottom: 15px !important;
-}
+	.open-activities {
+		min-height: 50px;
+		padding-left: 0px;
+		padding-bottom: 15px !important;
+	}
 
-.open-activities .new-btn {
-	text-align: right;
-}
+	.open-activities .new-btn {
+		text-align: right;
+	}
 
-.single-activity {
-	min-height: 90px;
-	border: 1px solid var(--border-color);
-	padding: 10px;
-	border-bottom: 0;
-	padding-right: 0;
-}
+	.single-activity {
+		min-height: 90px;
+		border-bottom: 1px solid var(--border-color);
+		padding: 10px 0;
+		padding-right: 0;
+	}
 
-.single-activity:last-child {
-	border-bottom: 1px solid var(--border-color);
-}
+	.single-activity:last-child {
+		border-bottom: 0;
+	}
 
-.single-activity:hover .completion-checkbox{
-	display: block;
-}
+	.completion-checkbox {
+		display: block;
+	}
 
-.completion-checkbox {
-	vertical-align: middle;
-	display: none;
-}
+	.checkbox {
+		min-width: 22px;
+	}
 
-.checkbox {
-	min-width: 22px;
-}
+	.open-tasks {
+		width: 50%;
+	}
 
-.open-tasks {
-	width: 50%;
-}
+	.open-tasks:first-child {
+		border-right: 0;
+	}
 
-.open-tasks:first-child {
-	border-right: 0;
-}
+	.open-events {
+		width: 50%;
+	}
 
-.open-events {
-	width: 50%;
-}
+	.open-section-head {
+		min-height: 30px;
+		font-weight: bold;
+	}
 
-.open-section-head {
-	background-color: var(--bg-color);
-	min-height: 30px;
-	border-bottom: 1px solid var(--border-color);
-	padding: 10px;
-	font-weight: bold;
-}
-
-.no-activity {
-    text-align: center;
-    padding-top: 30px;
-}
-
-/* .form-footer {
-	background-color: var(--bg-color);
-} */
+	.no-activity {
+		text-align: center;
+		padding-top: 30px;
+	}
 </style>

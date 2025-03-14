@@ -111,6 +111,9 @@ frappe.ui.form.on("Supplier", {
 
 			// indicators
 			erpnext.utils.set_party_dashboard_indicators(frm);
+
+			frm.trigger("show_notes"); // @dokos
+			frm.trigger("show_activities"); // @dokos
 		}
 	},
 
@@ -193,5 +196,29 @@ frappe.ui.form.on("Supplier", {
 			primary_action_label: __('Create Link')
 		});
 		dialog.show();
-	}
+	},
+
+	show_notes(frm) {
+		// @dokos
+		if (frm.doc.docstatus == 1) return;
+
+		const crm_notes = new erpnext.utils.CRMNotes({
+			frm: frm,
+			notes_wrapper: $(frm.fields_dict.notes_html.wrapper),
+		});
+		crm_notes.refresh();
+	},
+
+	show_activities(frm) {
+		// @dokos
+		if (frm.doc.docstatus == 1) return;
+
+		const crm_activities = new erpnext.utils.CRMActivities({
+			frm: frm,
+			open_activities_wrapper: $(frm.fields_dict.open_activities_html.wrapper),
+			all_activities_wrapper: $(frm.fields_dict.all_activities_html.wrapper),
+			form_wrapper: $(frm.wrapper),
+		});
+		crm_activities.refresh();
+	},
 });
