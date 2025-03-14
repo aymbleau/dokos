@@ -1030,6 +1030,7 @@ class PurchaseInvoice(BuyingController):
 									or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
 									"debit": warehouse_debit_amount,
 									"debit_in_transaction_currency": item.net_amount,
+									"accounting_journal": self.accounting_journal,
 								},
 								warehouse_account[item.warehouse]["account_currency"],
 								item=item,
@@ -1052,6 +1053,7 @@ class PurchaseInvoice(BuyingController):
 									or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
 									"debit": -1 * flt(credit_amount, item.precision("base_net_amount")),
 									"debit_in_transaction_currency": item.net_amount,
+									"accounting_journal": self.accounting_journal,
 								},
 								warehouse_account[item.from_warehouse]["account_currency"],
 								item=item,
@@ -1067,7 +1069,8 @@ class PurchaseInvoice(BuyingController):
 										"against": self.supplier,
 										"debit": flt(item.base_net_amount, item.precision("base_net_amount")),
 										"debit_in_transaction_currency": item.net_amount,
-										"remarks": self.get("remarks") or _("Accounting Entry for Stock"),
+										"remarks": item.get("remarks")
+										or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
 										"cost_center": item.cost_center,
 										"project": item.project,
 										"accounting_journal": self.accounting_journal,
@@ -1089,7 +1092,8 @@ class PurchaseInvoice(BuyingController):
 											warehouse_debit_amount / self.conversion_rate,
 											item.precision("net_amount"),
 										),
-										"remarks": self.get("remarks") or _("Accounting Entry for Stock"),
+										"remarks": item.get("remarks")
+										or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
 										"cost_center": item.cost_center,
 										"project": item.project or self.project,
 										"accounting_journal": self.accounting_journal,
@@ -1139,6 +1143,7 @@ class PurchaseInvoice(BuyingController):
 									or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
 									"credit": flt(item.rm_supp_cost),
 									"credit_in_transaction_currency": item.net_amount,
+									"accounting_journal": self.accounting_journal,
 								},
 								warehouse_account[self.supplier_warehouse]["account_currency"],
 								item=item,
@@ -1158,22 +1163,23 @@ class PurchaseInvoice(BuyingController):
 						self.make_provisional_gl_entry(gl_entries, item)
 
 					if not self.is_internal_transfer():
-						gl_entries.append(
-							self.get_gl_dict(
-								{
-									"account": expense_account,
-									"against": self.supplier,
-									"debit": base_amount,
-									"debit_in_transaction_currency": amount,
-									"cost_center": item.cost_center,
-									"project": item.project or self.project,
-								},
-								account_currency,
-								item=item,
-							)
+						gl_dict = self.get_gl_dict(  # @dokos
+							{
+								"account": expense_account,
+								"against": self.supplier,
+								"debit": base_amount,
+								"debit_in_transaction_currency": amount,
+								"cost_center": item.cost_center,
+								"project": item.project or self.project,
+								"remarks": item.get("remarks")
+								or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
+								"accounting_journal": self.accounting_journal,
+							},
+							account_currency,
+							item=item,
 						)
 
-						if item.get("is_down_payment_item"):
+						if item.get("is_down_payment_item"):  # @dokos
 							gl_dict.update({"party_type": "Supplier", "party": self.supplier})
 
 						gl_entries.append(gl_dict)
@@ -1253,7 +1259,8 @@ class PurchaseInvoice(BuyingController):
 										item.item_tax_amount / self.conversion_rate,
 										item.precision("item_tax_amount"),
 									),
-									"remarks": self.remarks or _("Accounting Entry for Stock"),
+									"remarks": item.get("remarks")
+									or f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.supplier}',
 									"cost_center": self.cost_center,
 									"project": item.project or self.project,
 									"accounting_journal": self.accounting_journal,

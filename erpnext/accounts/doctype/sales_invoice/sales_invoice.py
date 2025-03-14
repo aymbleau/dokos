@@ -1468,27 +1468,27 @@ class SalesInvoice(SellingController):
 						remarks = f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Customer")}: {self.customer}'
 
 					account_currency = get_account_currency(income_account)
-					gl_entries.append(
-						self.get_gl_dict(
-							{
-								"account": income_account,
-								"against": self.customer,
-								"credit": flt(base_amount, item.precision("base_net_amount")),
-								"credit_in_account_currency": (
-									flt(base_amount, item.precision("base_net_amount"))
-									if account_currency == self.company_currency
-									else flt(amount, item.precision("net_amount"))
-								),
-								"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
-								"cost_center": item.cost_center,
-								"project": item.project or self.project,
-							},
-							account_currency,
-							item=item,
-						)
+					gl_dict = self.get_gl_dict(  # @dokos
+						{
+							"account": income_account,
+							"against": self.customer,
+							"credit": flt(base_amount, item.precision("base_net_amount")),
+							"credit_in_account_currency": (
+								flt(base_amount, item.precision("base_net_amount"))
+								if account_currency == self.company_currency
+								else flt(amount, item.precision("net_amount"))
+							),
+							"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
+							"cost_center": item.cost_center,
+							"project": item.project or self.project,
+							"remarks": remarks,  # @dokos
+							"accounting_journal": self.accounting_journal,  # @dokos
+						},
+						account_currency,
+						item=item,
 					)
 
-					if self.is_down_payment_invoice or self.is_down_payment_return():
+					if self.is_down_payment_invoice or self.is_down_payment_return():  # @dokos
 						gl_dict.update({"party_type": "Customer", "party": self.customer})
 
 					gl_entries.append(gl_dict)
