@@ -10,6 +10,8 @@
  "document_type": "Setup",
  "engine": "InnoDB",
  "field_order": [
+  "dashboard_tab",
+  "détails_tab",
   "naming_series",
   "supplier_name",
   "country",
@@ -33,12 +35,6 @@
   "column_break_30",
   "website",
   "language",
-  "dashboard_tab",
-  "tax_tab",
-  "tax_id",
-  "column_break_27",
-  "tax_category",
-  "tax_withholding_category",
   "contact_and_address_tab",
   "address_contacts",
   "address_html",
@@ -52,6 +48,18 @@
   "supplier_primary_contact",
   "mobile_no",
   "email_id",
+  "activities_tab",
+  "open_activities_html",
+  "all_activities_section",
+  "all_activities_html",
+  "notes_tab",
+  "notes_html",
+  "notes",
+  "tax_tab",
+  "tax_id",
+  "column_break_27",
+  "tax_category",
+  "tax_withholding_category",
   "accounting_tab",
   "mode_of_payment",
   "payment_terms",
@@ -475,8 +483,51 @@
    "fieldtype": "Link",
    "label": "Default Mode of Payment",
    "options": "Mode of Payment"
+  },
+  {
+   "fieldname": "détails_tab",
+   "fieldtype": "Tab Break",
+   "label": "Détails"
+  },
+  {
+   "fieldname": "activities_tab",
+   "fieldtype": "Tab Break",
+   "label": "Activities"
+  },
+  {
+   "fieldname": "open_activities_html",
+   "fieldtype": "HTML",
+   "label": "Open Activities HTML"
+  },
+  {
+   "fieldname": "all_activities_section",
+   "fieldtype": "Section Break",
+   "label": "All Activities"
+  },
+  {
+   "fieldname": "all_activities_html",
+   "fieldtype": "HTML",
+   "label": "All Activities HTML"
+  },
+  {
+   "fieldname": "notes_tab",
+   "fieldtype": "Tab Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes_html",
+   "fieldtype": "HTML",
+   "label": "Notes HTML"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Notes",
+   "options": "CRM Note"
   }
  ],
+ "grid_page_length": 50,
  "icon": "fa fa-user",
  "idx": 370,
  "image_field": "image",
@@ -487,7 +538,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2024-05-08 18:02:57.342931",
+ "modified": "2025-03-13 16:22:29.131340",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier",
@@ -546,6 +597,7 @@
   }
  ],
  "quick_entry": 1,
+ "row_format": "Dynamic",
  "search_fields": "supplier_group",
  "show_name_in_global_search": 1,
  "show_preview_popup": 1,
