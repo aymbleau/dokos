@@ -657,7 +657,8 @@ def get_due_date(posting_date, party_type, party, company=None, bill_date=None, 
 		frappe.db.get_single_value("Accounts Settings", "default_payment_days")
 	)
 	if (bill_date or posting_date) and party:
-		due_date = bill_date or posting_date
+		# @dokos: default system payment delay applied when customer is added
+		due_date = add_days(bill_date or posting_date, default_payment_days)
 		if not template_name:
 			template_name = get_payment_terms_template(party, party_type, company)
 
