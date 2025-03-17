@@ -1621,7 +1621,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		this.calculate_taxes_and_totals();
 	}
 
-	ignore_pricing_rule() {
+	ignore_pricing_rule(doc, cdt, cdn) {
+		const reference = frappe.get_doc(cdt, cdn)
 		if(this.frm.doc.ignore_pricing_rule) {
 			let me = this;
 			let item_list = [];
@@ -1658,6 +1659,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 					}
 				}
 			});
+		} else if (reference.ignore_pricing_rule) {
+			this.remove_pricing_rule_for_item(reference);
 		} else {
 			this.apply_pricing_rule();
 		}
@@ -1782,6 +1785,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 					"conversion_factor": d.conversion_factor || 1.0,
 					"discount_percentage" : d.discount_percentage,
 					"discount_amount" : d.discount_amount,
+					"ignore_pricing_rule": d.ignore_pricing_rule,
 				});
 
 				// if doctype is Quotation Item / Sales Order Iten then add Margin Type and rate in item_list
@@ -1804,7 +1808,6 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 	_set_values_for_item_list(children) {
 		const items_rule_dict = {};
-
 		for (const child of children) {
 			const existing_pricing_rule = frappe.model.get_value(child.doctype, child.name, "pricing_rules");
 
