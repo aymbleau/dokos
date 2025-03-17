@@ -11,7 +11,11 @@ from erpnext.controllers.accounts_controller import get_taxes_and_charges
 from erpnext.controllers.sales_and_purchase_return import get_rate_for_return
 from erpnext.controllers.stock_controller import StockController
 from erpnext.stock.doctype.item.item import set_item_default
-from erpnext.stock.get_item_details import get_bin_details, get_conversion_factor, GROSS_PROFIT_CALCULATION_RULES
+from erpnext.stock.get_item_details import (
+	GROSS_PROFIT_CALCULATION_RULES,
+	get_bin_details,
+	get_conversion_factor,
+)
 from erpnext.stock.utils import get_incoming_rate, get_valuation_method
 
 
@@ -685,10 +689,20 @@ class SellingController(StockController):
 	def set_gross_profit(self):
 		if self.doctype in ["Sales Order", "Quotation"]:
 			for item in self.items:
-				gross_profit_calculation_rule = item.get("gross_profit_calculation_rule") or "Valuation Rate" # @dokos
-				gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(gross_profit_calculation_rule) # @dokos
+				gross_profit_calculation_rule = (
+					item.get("gross_profit_calculation_rule") or "Valuation Rate"
+				)  # @dokos
+				gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(
+					gross_profit_calculation_rule
+				)  # @dokos
 				item.gross_profit = flt(
-					((flt(item.stock_uom_rate) - flt(gross_profit_calculation_field)) * item.stock_qty), # @dokos
+					(
+						(
+							flt(item.stock_uom_rate)
+							- flt(item.get("unit_cost_price") or item.get(gross_profit_calculation_field))
+						)
+						* item.stock_qty
+					),  # @dokos
 					self.precision("amount", item),
 				)
 
@@ -724,7 +738,6 @@ class SellingController(StockController):
 				else 0.0,
 				precision=self.precision("markup_percentage"),
 			)
-
 
 	def set_customer_address(self):
 		address_dict = {

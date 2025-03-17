@@ -1630,16 +1630,19 @@ def get_valuation_rate(item_code, company, warehouse=None):
 
 
 def get_gross_profit(out: ItemDetails):
-	gross_profit_calculation_rule = out.get("gross_profit_calculation_rule") or "Valuation Rate"
-	gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(gross_profit_calculation_rule)
+	gross_profit_calculation_rule = out.get("gross_profit_calculation_rule") or "Valuation Rate"  # @dokos
+	gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(
+		gross_profit_calculation_rule
+	)  # @dokos
 	if out.get(gross_profit_calculation_field):
+		unit_cost_price = out.get(gross_profit_calculation_field) + flt(
+			out.get("additional_costs_amount")
+		)  # @dokos
 		out.update(
 			{
-				"gross_profit": ((out.base_rate - out.get(gross_profit_calculation_field)) * out.stock_qty),
-				"base_unit_cost_price": out.get(gross_profit_calculation_field),
-				"unit_cost_price": (
-					out.get(gross_profit_calculation_field) + flt(out.get("additional_costs_amount"))
-				),
+				"gross_profit": ((out.base_rate - unit_cost_price) * out.stock_qty),  # @dokos
+				"base_unit_cost_price": out.get(gross_profit_calculation_field),  # @dokos
+				"unit_cost_price": unit_cost_price,  # @dokos
 			}
 		)
 
