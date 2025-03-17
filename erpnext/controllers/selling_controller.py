@@ -691,7 +691,7 @@ class SellingController(StockController):
 				gross_profit_calculation_rule = item.get("gross_profit_calculation_rule") or "Valuation Rate" # @dokos
 				gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(gross_profit_calculation_rule) # @dokos
 				item.gross_profit = flt(
-					((flt(item.stock_uom_rate) - flt(gross_profit_calculation_field)) * item.stock_qty), # @dokos
+					((flt(item.stock_uom_rate) - flt(item.get("unit_cost_price") or item.get(gross_profit_calculation_field))) * item.stock_qty), # @dokos
 					self.precision("amount", item),
 				)
 
