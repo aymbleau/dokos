@@ -1607,7 +1607,7 @@ def get_best_buying_price(args, item_code):
 			(ip.item_code == item_code)
 			& (IfNull(ip.uom, "").isin(["", args.get("uom")]))
 			& (IfNull(ip.batch_no, "").isin(["", args.get("batch_no")]))
-			& (ip.buying == True)
+			& (ip.buying)
 		)
 		.orderby(ip.valid_from, order=frappe.qb.desc)
 		.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
@@ -1616,6 +1616,9 @@ def get_best_buying_price(args, item_code):
 
 	if args.get("price_list"):
 		query = query.where(ip.price_list == args.get("price_list"))
+	else:
+		buying_price_lists = frappe.get_all("Price List", filters={"buying": 1, "enabled": 1}, pluck="name")
+		query = query.where(ip.price_list.isin(buying_price_lists))
 
 	if args.get("transaction_date"):
 		query = query.where(
