@@ -19,7 +19,7 @@ add_to_apps_screen = [
 		"has_permission": "erpnext.check_app_permission",
 		"modules": "erpnext.get_modules",
 		"workspaces": "erpnext.get_workspaces",
-		"additional_apps": ["frappe", "erpnext", "hrms", "esignature"],
+		"hidden_apps": ["frappe", "hrms", "esignature"],
 	},
 ]
 
