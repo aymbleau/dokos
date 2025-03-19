@@ -2,6 +2,9 @@ import frappe
 
 
 def execute():
+	if not frappe.db.table_exists("Integration References"):
+		return
+
 	frappe.reload_doc("selling", "doctype", "customer")
 	frappe.reload_doc("selling", "doctype", "payment_gateways_references")
 
@@ -18,7 +21,11 @@ def execute():
 				{
 					"payment_gateway": frappe.db.get_value(
 						"Payment Gateway",
-						dict(gateway_settings="Stripe Settings", gateway_controller=doc.stripe_settings, disabled=0),
+						dict(
+							gateway_settings="Stripe Settings",
+							gateway_controller=doc.stripe_settings,
+							disabled=0,
+						),
 					),
 					"customer_id": doc.stripe_customer_id,
 				},
