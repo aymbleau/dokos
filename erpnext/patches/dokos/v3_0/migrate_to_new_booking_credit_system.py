@@ -6,6 +6,8 @@ from frappe.utils import cint, getdate
 
 
 def execute():
+	frappe.reload_doc("venue", "doctype", "Booking Credit Ledger")
+
 	# Update references in Booking Credit Ledger
 	for bcl in frappe.get_all(
 		"Booking Credit Ledger", fields=["name", "reference_doctype", "reference_document"]

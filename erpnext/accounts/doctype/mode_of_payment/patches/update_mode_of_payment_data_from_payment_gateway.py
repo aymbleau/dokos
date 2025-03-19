@@ -5,6 +5,8 @@ import frappe
 
 def execute():
 	"""Update Mode of Payment Data from Payment Gateway"""
+	frappe.reload_doc("payments", "doctype", "Payment Gateway")
+
 	pg_map = defaultdict(dict)
 	for payment_gateway in frappe.get_all(
 		"Payment Gateway", filters={"mode_of_payment": ("is", "set")}, fields=["*"]
