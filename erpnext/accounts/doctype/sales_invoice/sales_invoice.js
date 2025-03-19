@@ -1163,12 +1163,9 @@ frappe.ui.form.on("Sales Invoice", {
 				})
 				.then((r) => {
 					if (!r.exc && r.length) {
-						frappe.model.set_value(
-							frm.doc.items[0].doctype,
-							frm.doc.items[0].name,
-							"item_code",
-							r[0].name
-						);
+						frm.doc.items.forEach((i) => {
+							frappe.model.set_value(i.doctype, i.name, "item_code", r[0].name);
+						});
 					}
 				});
 		}

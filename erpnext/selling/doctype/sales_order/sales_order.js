@@ -717,9 +717,34 @@ erpnext.selling.SalesOrderController = class SalesOrderController extends erpnex
 
 					// sales invoice
 					if (flt(doc.per_billed) < 100 && frappe.model.can_create("Sales Invoice")) {
-						this.frm.add_custom_button(
+						// this.frm.add_custom_button(
+						// 	__("Sales Invoice"),
+						// 	() => me.make_sales_invoice(),
+						// 	__("Create")
+						// );
+
+						this.frm.add_multioption_dialog(
 							__("Sales Invoice"),
-							() => me.make_sales_invoice(),
+							{
+								// @dokos
+								title: __("Select a sales invoice type"),
+								dialog_title: __("Create a new sales invoice"),
+								options: [
+									{
+										label: __("Sales Invoice"),
+										icon: "file",
+										action: () => me.make_sales_invoice(),
+									},
+									{
+										label: __("Down Payment Invoice"),
+										icon: "income",
+										action: () =>
+											me.make_sales_invoice({
+												is_down_payment_invoice: 1,
+											}),
+									},
+								],
+							},
 							__("Create")
 						);
 					}
@@ -1174,10 +1199,11 @@ erpnext.selling.SalesOrderController = class SalesOrderController extends erpnex
 		});
 	}
 
-	make_sales_invoice() {
+	make_sales_invoice(args) {
 		frappe.model.open_mapped_doc({
 			method: "erpnext.selling.doctype.sales_order.sales_order.make_sales_invoice",
 			frm: this.frm,
+			args: args,
 		});
 	}
 
