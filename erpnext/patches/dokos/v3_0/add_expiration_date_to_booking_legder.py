@@ -2,6 +2,8 @@ import frappe
 
 
 def execute():
+	frappe.reload_doc("venue", "doctype", "Booking Credit Ledger")
+
 	for doc in frappe.get_all(
 		"Booking Credit Ledger",
 		filters={"reference_doctype": "Booking Credit"},
