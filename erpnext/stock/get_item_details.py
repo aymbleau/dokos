@@ -1053,8 +1053,10 @@ def insert_item_price(ctx: ItemDetailsCtx):
 	if not ctx.price_list or not ctx.rate or ctx.is_internal_supplier or ctx.is_internal_customer:
 		return
 
-	if frappe.db.get_value("Price List", ctx.price_list, "currency", cache=True) == ctx.currency and cint(
-		frappe.db.get_single_value("Stock Settings", "auto_insert_price_list_rate_if_missing")
+	if (
+		frappe.db.get_value("Price List", ctx.price_list, "currency", cache=True) == ctx.currency
+		and cint(frappe.db.get_single_value("Stock Settings", "auto_insert_price_list_rate_if_missing"))
+		and not frappe.flags.in_mapping
 	):
 		if frappe.has_permission("Item Price", "write"):
 			price_list_rate = (

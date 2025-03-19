@@ -1145,6 +1145,27 @@ def make_delivery_note(source_name, target_doc=None, kwargs=None):
 @frappe.whitelist()
 def make_sales_invoice(source_name, target_doc=None, ignore_permissions=False):
 	def postprocess(source, target):
+		if "is_down_payment_invoice" in (frappe.flags.args or {}):
+			target.is_down_payment_invoice = True
+			down_payment_item = frappe.db.get_value(
+				"Item",
+				filters={"is_down_payment_item": 1},
+				order_by="down_payment_percentage DESC",
+				as_dict=True,
+				fieldname=["name", "down_payment_percentage"],
+			)
+			target.items = []
+			target.append(
+				"items",
+				{
+					"sales_order": source.name,
+					"item_code": down_payment_item.name,
+					"price_list_rate": down_payment_item.down_payment_percentage / 100 * source.total,
+					"base_rate": down_payment_item.down_payment_percentage / 100 * source.base_total,
+					"rate": down_payment_item.down_payment_percentage / 100 * source.total,
+				},
+			)
+
 		set_missing_values(source, target)
 		# Get the advance paid Journal Entries in Sales Invoice Advance
 		if target.get("allocate_advances_automatically"):
