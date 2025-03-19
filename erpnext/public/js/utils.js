@@ -716,6 +716,7 @@ erpnext.utils.update_child_items = function (opts) {
 								uom,
 								conversion_factor,
 								item_name,
+								default_bom,
 							} = r.message;
 
 							const row = dialog.fields_dict.trans_items.df.data.find(
@@ -728,6 +729,7 @@ erpnext.utils.update_child_items = function (opts) {
 									qty: me.doc.qty || qty,
 									rate: me.doc.rate || rate,
 									item_name: item_name,
+									bom_no: default_bom,
 								});
 								dialog.fields_dict.trans_items.grid.refresh();
 							}
