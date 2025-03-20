@@ -8,7 +8,7 @@ export function fetchItemDetails(item_code, frm, callback) {
 		method: "erpnext.stock.get_item_details.get_item_details",
 		args: {
 			doc: frm.doc,
-			args: {
+			ctx: {
 				item_code: item_code,
 				set_warehouse: frm.doc.set_warehouse,
 				customer: frm.doc.customer || frm.doc.party_name,
