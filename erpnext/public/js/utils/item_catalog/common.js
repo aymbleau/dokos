@@ -7,6 +7,7 @@ export function fetchItemDetails(item_code, frm, callback) {
 	frappe.call({
 		method: "erpnext.stock.get_item_details.get_item_details",
 		args: {
+			doc: frm.doc,
 			args: {
 				item_code: item_code,
 				set_warehouse: frm.doc.set_warehouse,

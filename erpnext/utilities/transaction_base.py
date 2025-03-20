@@ -323,7 +323,8 @@ class TransactionBase(StatusUpdater):
 					"child_docname": item.get("name"),
 					"is_old_subcontracting_flow": self.get("is_old_subcontracting_flow"),
 				}
-			)
+			),
+			doc=self,
 		)
 
 	@frappe.whitelist()
