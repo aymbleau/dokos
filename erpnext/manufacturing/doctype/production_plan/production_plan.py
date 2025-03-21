@@ -552,6 +552,7 @@ class ProductionPlan(Document):
 		self.db_set("status", self.status)
 
 	def on_submit(self):
+		self.check_production_items()
 		self.update_bin_qty()
 		self.update_sales_order()
 
@@ -730,6 +731,7 @@ class ProductionPlan(Document):
 			if self.sub_assembly_items:
 				item["use_multi_level_bom"] = 0
 
+			self.check_production_items()
 			set_default_warehouses(item, default_warehouses)
 			work_order = self.create_work_order(item)
 			if work_order:
@@ -1067,6 +1069,11 @@ class ProductionPlan(Document):
 		all_work_orders_completed = all(s == "Completed" for s in wo_status)
 		return all_work_orders_completed
 
+	def check_production_items(self):
+		items_data = self.get_production_items()
+		for key, item in items_data.items():
+			if (item["material_request"] is None and self.get_items_from=="Material Request"):
+				frappe.throw("Une demande de matériel est nécessaire pour chaque article")
 
 @frappe.whitelist()
 def download_raw_materials(doc, warehouses=None):
