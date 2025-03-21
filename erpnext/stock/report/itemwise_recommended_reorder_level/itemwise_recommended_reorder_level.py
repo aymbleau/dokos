@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+from erpnext.stock.report.stock_ledger.stock_ledger import get_item_name_condition
 import frappe
 from frappe import _
 from frappe.query_builder.functions import Abs, Sum
@@ -69,10 +70,13 @@ def get_columns():
 
 def get_item_info(filters):
 	from erpnext.stock.report.stock_ledger.stock_ledger import get_item_group_condition
+	from pypika import Criterion
 
 	item = frappe.qb.DocType("Item")
+	ig = frappe.qb.DocType("Item Group")
 	query = (
 		frappe.qb.from_(item)
+		.from_(ig)
 		.select(
 			item.name,
 			item.item_name,
@@ -82,14 +86,29 @@ def get_item_info(filters):
 			item.safety_stock,
 			item.lead_time_days,
 		)
-		.where((item.is_stock_item == 1) & (item.disabled == 0))
+		.where(
+			(item.is_stock_item == 1) 
+		 	& (item.disabled == 0)
+		 	& (item.item_group == ig.name)
+		)
 	)
 
 	if brand := filters.get("brand"):
 		query = query.where(item.brand == brand)
+	
+	groups = filters.get("item_group")
+	conditions = []
+	for group in groups:
+		if condition := get_item_group_condition(group, item):
+			conditions.append(condition)
+	query = query.where(Criterion.any(conditions))
 
-	if conditions := get_item_group_condition(filters.get("item_group"), item):
-		query = query.where(conditions)
+	items = filters.get("item_name")
+	conditions=[]
+	for itm in items:
+		if condition := get_item_name_condition(itm, item):
+			conditions.append(condition)
+	query = query.where(Criterion.any(conditions))
 
 	return query.run(as_dict=True)
 
