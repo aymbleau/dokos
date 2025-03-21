@@ -17,6 +17,7 @@ from erpnext.accounts.doctype.sales_invoice.sales_invoice import (
 )
 from erpnext.accounts.party import get_due_date, get_party_account
 from erpnext.controllers.queries import item_query as _item_query
+from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle, get_product_bundle_name
 from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
 
 
@@ -343,7 +344,9 @@ class POSInvoice(SalesInvoice):
 				if is_negative_stock_allowed(item_code=d.item_code):
 					return
 
-				available_stock, is_stock_item = get_stock_availability(d.item_code, d.warehouse)
+				available_stock, is_stock_item = get_stock_availability(
+					d.item_code, d.warehouse, d.product_bundle_name
+				)
 
 				item_code, warehouse, qty = (
 					frappe.bold(d.item_code),
@@ -747,7 +750,7 @@ class POSInvoice(SalesInvoice):
 
 
 @frappe.whitelist()
-def get_stock_availability(item_code, warehouse):
+def get_stock_availability(item_code, warehouse, product_bundle_name=""):
 	if frappe.db.get_value("Item", item_code, "is_stock_item"):
 		is_stock_item = True
 		bin_qty = get_bin_qty(item_code, warehouse)
@@ -756,16 +759,18 @@ def get_stock_availability(item_code, warehouse):
 		return bin_qty - pos_sales_qty, is_stock_item
 	else:
 		is_stock_item = True
-		if frappe.db.exists("Product Bundle", {"name": item_code, "disabled": 0}):
-			return get_bundle_availability(item_code, warehouse), is_stock_item
+		if get_product_bundle_name(item_code, product_bundle_name=product_bundle_name):
+			return get_bundle_availability(
+				item_code, warehouse, product_bundle_name=product_bundle_name
+			), is_stock_item
 		else:
 			is_stock_item = False
 			# Is a service item or non_stock item
 			return 0, is_stock_item
 
 
-def get_bundle_availability(bundle_item_code, warehouse):
-	product_bundle = frappe.get_doc("Product Bundle", bundle_item_code)
+def get_bundle_availability(bundle_item_code, warehouse, product_bundle_name=""):
+	product_bundle = get_product_bundle(bundle_item_code, product_bundle_name=product_bundle_name)
 
 	bundle_bin_qty = 1000000
 	for item in product_bundle.items:
@@ -779,7 +784,7 @@ def get_bundle_availability(bundle_item_code, warehouse):
 		):
 			bundle_bin_qty = max_available_bundles
 
-	pos_sales_qty = get_pos_reserved_qty(bundle_item_code, warehouse)
+	pos_sales_qty = get_pos_reserved_qty(product_bundle.new_item_code, warehouse)
 	return bundle_bin_qty - pos_sales_qty
 
 

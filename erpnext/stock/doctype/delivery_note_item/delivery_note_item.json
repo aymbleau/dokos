@@ -97,6 +97,7 @@
   "packed_qty",
   "column_break_fguf",
   "received_qty",
+  "product_bundle_name",
   "accounting_details_section",
   "expense_account",
   "column_break_71",
@@ -940,6 +941,14 @@
   {
    "fieldname": "column_break_fguf",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "product_bundle_name",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Product Bundle",
+   "options": "Product Bundle",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
