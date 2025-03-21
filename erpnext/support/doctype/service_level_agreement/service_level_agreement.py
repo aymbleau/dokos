@@ -629,7 +629,7 @@ def get_hold_statuses(service_level_agreement):
 
 
 def update_response_and_resolution_metrics(doc, apply_sla_for_resolution):
-	if not doc.service_level_agreement:
+	if not doc.service_level_agreement:  # @dokos
 		return
 
 	priority = get_response_and_resolution_duration(doc)
