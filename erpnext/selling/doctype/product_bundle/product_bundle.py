@@ -8,6 +8,8 @@ from frappe.model.document import Document
 from frappe.query_builder import Criterion
 from frappe.utils import get_link_to_form
 
+from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
+
 
 class ProductBundle(Document):
 	# begin: auto-generated types
@@ -20,7 +22,7 @@ class ProductBundle(Document):
 
 		from erpnext.selling.doctype.product_bundle_item.product_bundle_item import ProductBundleItem
 
-		description: DF.Data | None
+		description: DF.TextEditor | None
 		disabled: DF.Check
 		editable_bundle_item_rates: DF.Check
 		items: DF.Table[ProductBundleItem]
@@ -29,6 +31,8 @@ class ProductBundle(Document):
 
 	def autoname(self):
 		self.name = self.new_item_code
+		if frappe.db.exists(self.doctype, self.name):
+			self.name = f"{self.new_item_code}-{frappe.generate_hash(length=8)}"
 
 	def validate(self):
 		self.validate_main_item()
@@ -82,7 +86,7 @@ class ProductBundle(Document):
 
 	def validate_child_items(self):
 		for item in self.items:
-			if frappe.db.exists("Product Bundle", {"name": item.item_code, "disabled": 0}):
+			if get_product_bundle_name(item.item_code):
 				frappe.throw(
 					_(
 						"Row #{0}: Child Item should not be a Product Bundle. Please remove Item {1} and Save"
@@ -93,7 +97,7 @@ class ProductBundle(Document):
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
 def get_new_item_code(doctype, txt, searchfield, start, page_len, filters):
-	product_bundles = frappe.db.get_list("Product Bundle", {"disabled": 0}, pluck="name")
+	# product_bundles = frappe.db.get_list("Product Bundle", {"disabled": 0}, pluck="name")
 
 	if not searchfield or searchfield == "name":
 		searchfield = frappe.get_meta("Item").get("search_fields")
@@ -115,7 +119,7 @@ def get_new_item_code(doctype, txt, searchfield, start, page_len, filters):
 			Criterion.any([item[fieldname.strip()].like(f"%{txt}%") for fieldname in searchfield])
 		)
 
-	if product_bundles:
-		query = query.where(item.name.notin(product_bundles))
+	# if product_bundles:
+	# 	query = query.where(item.name.notin(product_bundles))
 
 	return query.run()

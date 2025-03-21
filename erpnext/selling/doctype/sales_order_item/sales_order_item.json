@@ -89,6 +89,7 @@
   "target_warehouse",
   "quotation_item",
   "prevdoc_docname",
+  "product_bundle_name",
   "col_break4",
   "against_blanket_order",
   "blanket_order",
@@ -1028,15 +1029,15 @@
    "fieldname": "unit_cost_price",
    "fieldtype": "Currency",
    "label": "Unit Cost Price",
-   "read_only": 1,
-   "print_hide": 1
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "fieldname": "last_purchase_rate",
    "fieldtype": "Currency",
    "label": "Last Purchase Rate",
-   "read_only": 1,
-   "print_hide": 1
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "collapsible": 1,
@@ -1066,6 +1067,14 @@
    "label": "Project",
    "options": "Project",
    "search_index": 1
+  },
+  {
+   "fieldname": "product_bundle_name",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Product Bundle",
+   "options": "Product Bundle",
+   "read_only": 1
   }
  ],
  "idx": 1,

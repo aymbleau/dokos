@@ -84,6 +84,7 @@
   "against_blanket_order",
   "blanket_order",
   "blanket_order_rate",
+  "product_bundle_name",
   "column_break_30",
   "prevdoc_doctype",
   "prevdoc_docname",
@@ -720,8 +721,8 @@
    "fieldname": "last_purchase_rate",
    "fieldtype": "Currency",
    "label": "Last Purchase Rate",
-   "read_only": 1,
-   "print_hide": 1
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "fieldname": "supplier",
@@ -793,8 +794,8 @@
    "fieldname": "unit_cost_price",
    "fieldtype": "Currency",
    "label": "Unit Cost Price",
-   "read_only": 1,
-   "print_hide": 1
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "description": "Set a custom mark-up percentage to recalculate your item selling rate",
@@ -802,12 +803,20 @@
    "fieldtype": "Percent",
    "label": "Mark-up percentage",
    "print_hide": 1
+  },
+  {
+   "fieldname": "product_bundle_name",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Product Bundle",
+   "options": "Product Bundle",
+   "read_only": 1
   }
  ],
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-12-12 13:49:17.765883",
+ "modified": "2025-02-14 14:53:07.282841",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation Item",
