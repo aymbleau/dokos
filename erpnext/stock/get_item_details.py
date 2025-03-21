@@ -160,11 +160,13 @@ def remove_standard_fields(details):
 
 
 def set_valuation_rate(out, args):
-	if frappe.db.exists("Product Bundle", {"name": args.item_code, "disabled": 0}, cache=True):
-		valuation_rate = 0.0
-		bundled_items = frappe.get_doc("Product Bundle", args.item_code)
+	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle, get_product_bundle_name
 
-		for bundle_item in bundled_items.items:
+	if get_product_bundle_name(args.item_code, product_bundle_name=args.product_bundle_name):
+		valuation_rate = 0.0
+		product_bundle = get_product_bundle(args.item_code, product_bundle_name=args.product_bundle_name)
+
+		for bundle_item in product_bundle.items:
 			valuation_rate += flt(
 				get_valuation_rate(bundle_item.item_code, args.company, out.get("warehouse")).get(
 					"valuation_rate"

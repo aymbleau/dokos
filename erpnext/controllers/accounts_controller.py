@@ -57,7 +57,7 @@ from erpnext.controllers.sales_and_purchase_return import validate_return
 from erpnext.exceptions import InvalidCurrency
 from erpnext.setup.utils import get_exchange_rate
 from erpnext.stock.doctype.item.item import get_uom_conv_factor
-from erpnext.stock.doctype.packed_item.packed_item import make_packing_list
+from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name, make_packing_list
 from erpnext.stock.get_item_details import (
 	_get_item_tax_template,
 	get_conversion_factor,
@@ -3581,6 +3581,13 @@ def update_child_qty_rate(parent_doctype, trans_items, parent_doctype_name, chil
 			if new_child_flag:
 				child_item.fg_item = d["fg_item"]
 
+		if parent.doctype == "Sales Order":
+			if product_bundle_name := get_product_bundle_name(
+				child_item.item_code,
+				product_bundle_name=child_item.product_bundle_name,
+			):
+				child_item.product_bundle_name = product_bundle_name
+
 		child_item.qty = flt(d.get("qty"))
 		rate_precision = child_item.precision("rate") or 2
 		conv_fac_precision = child_item.precision("conversion_factor") or 2
@@ -3703,6 +3710,7 @@ def update_child_qty_rate(parent_doctype, trans_items, parent_doctype_name, chil
 					)
 	else:  # Sales Order
 		parent.validate_for_duplicate_items()
+		parent.validate_items_product_bundle()
 		parent.validate_warehouse()
 		parent.update_reserved_qty()
 		parent.update_project()
@@ -3731,6 +3739,16 @@ def update_child_qty_rate(parent_doctype, trans_items, parent_doctype_name, chil
 
 			if parent.per_picked == 0:
 				parent.create_stock_reservation_entries()
+
+		# Check that old packed items were not already ordered
+	# 	old_packed_items = (parent.get_doc_before_save() or {}).get("packed_items") or []
+	# 	new_packed_items = parent.get("packed_items")
+	# 	print(old_packed_items, new_packed_items)
+	# 	removed = {pi.name for pi in old_packed_items} - {pi.name for pi in new_packed_items}
+	# 	if frappe.db.exists("Purchase Order Item", {"sales_order_packed_item": ("in", removed), "docstatus": 1}):
+	# 		frappe.throw("Cannot edit Product Bundle already ordered in Purchase Order")
+
+	# frappe.throw("lorem")
 
 
 def check_if_child_table_updated(
