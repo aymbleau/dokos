@@ -103,6 +103,7 @@
   "sales_order",
   "so_detail",
   "sales_invoice_item",
+  "product_bundle_name",
   "column_break_74",
   "delivery_note",
   "dn_detail",
@@ -1001,6 +1002,14 @@
    "options": "POS Invoice",
    "print_hide": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "product_bundle_name",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Product Bundle",
+   "options": "Product Bundle",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,

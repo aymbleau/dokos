@@ -261,7 +261,7 @@ erpnext.PointOfSale.ItemDetails = class {
 						const available_qty = stock_map?.[0];
 						const is_stock_item = Boolean(stock_map?.[1]);
 						if (available_qty === undefined) {
-							me.events.get_available_stock(me.item_row.item_code, this.value).then(() => {
+							me.events.get_available_stock(me.item_row.item_code, this.value, me.item_row.product_bundle_name).then(() => {
 								// item stock map is updated now reset warehouse
 								me.warehouse_control.set_value(this.value);
 							})

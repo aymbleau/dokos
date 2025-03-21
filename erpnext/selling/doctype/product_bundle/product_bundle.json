@@ -1,6 +1,7 @@
 {
  "actions": [],
  "allow_import": 1,
+ "allow_rename": 1,
  "creation": "2013-06-20 11:53:21",
  "description": "Aggregate a group of Items into another Item. This is useful if you are maintaining the stock of the packed items and not the bundled item",
  "doctype": "DocType",
@@ -36,7 +37,7 @@
   },
   {
    "fieldname": "description",
-   "fieldtype": "Data",
+   "fieldtype": "Text Editor",
    "in_list_view": 1,
    "label": "Description"
   },
@@ -84,7 +85,7 @@
  "icon": "fa fa-sitemap",
  "idx": 1,
  "links": [],
- "modified": "2025-01-21 11:50:07.516599",
+ "modified": "2025-03-06 11:46:14.675103",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Product Bundle",
@@ -122,5 +123,6 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "new_item_code"
 }
