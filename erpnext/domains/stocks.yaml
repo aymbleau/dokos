@@ -25,7 +25,7 @@ restricted_fields:
     - default_warehouse
 
 
-properties:
+disabled_properties:
   - doctype: "Sales Invoice Item"
     fieldname: "conversion_factor"
     property: "default"
