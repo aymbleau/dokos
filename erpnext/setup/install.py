@@ -99,7 +99,6 @@ def set_single_defaults():
 				pass
 
 	setup_currency_exchange()
-	set_venue_settings_defaults()
 
 
 def setup_currency_exchange():
@@ -252,15 +251,6 @@ def add_standard_navbar_items():
 
 def add_app_name():
 	frappe.db.set_single_value("Website Settings", "app_name", "Dokos")
-
-
-def set_venue_settings_defaults():
-	try:
-		venue_settings = frappe.get_single("Venue Settings")
-		if not venue_settings.get("minute_uom") and frappe.db.exists("UOM", "Minute"):
-			venue_settings.db_set("minute_uom", "Minute")
-	except Exception:
-		frappe.log_error()
 
 
 def update_roles():

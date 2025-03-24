@@ -378,7 +378,6 @@ erpnext.accounts.doctype.subscription.patches.set_an_invoicing_day_on_existing_s
 erpnext.patches.dokos.v3_0.retry_gocardless_payout_webhooks
 erpnext.patches.dokos.v3_0.gocardless_payments_corrections
 erpnext.patches.dokos.v3_0.fix_french_success_action_message_for_quotation_and_others
-erpnext.patches.dokos.v3_0.set_venue_settings_defaults
 erpnext.accounts.doctype.mode_of_payment.patches.update_mode_of_payment_data_from_payment_gateway
 execute:frappe.delete_doc_if_exists("DocType", "Subscription Gateway Plans")
 execute:frappe.delete_doc_if_exists("DocType", "Subscription Template")
