@@ -783,6 +783,36 @@ class SalesOrder(SellingController):
 			voucher_type=self.doctype, voucher_no=self.name, sre_list=sre_list, notify=notify
 		)
 
+	def validate_subscription_dates(self): # @dokos
+		if self.recurrence_period:
+			recurrence_period = frappe.get_cached_doc("Recurrence Period", self.recurrence_period)
+
+			if not self.from_date:
+				self.from_date = recurrence_period.get_start_date(self.delivery_date or self.transaction_date)
+
+			self.to_date = recurrence_period.get_end_date(self.from_date)
+
+	def make_subscription(self): # @dokos
+		if (not self.recurrence_period) or self.get("subscription"):
+			return
+
+		self.run_method("validate_subscription_creation")
+
+		# Make a subscription from the Sales Order
+		subscription = make_subscription(self.name, ignore_permissions=True)
+		subscription.set_state("sales_order", self.name)
+		subscription.insert(ignore_permissions=True)
+
+		# Link the Sales Order to the Subscription
+		self.subscription = subscription.name
+		frappe.db.set_value(self.doctype, self.name, "subscription", subscription.name)
+
+		# NOTE: Because the process method will reset the subscription state,
+		# which means it will lose track the Sales Order, that was just made,
+		# we have to add this flag to avoid the creation of a duplicate Order
+		subscription.flags.is_new_subscription = True
+		subscription.run_method("process")
+
 	def set_missing_values(self, for_validate=False):
 		super().set_missing_values(for_validate)
 
