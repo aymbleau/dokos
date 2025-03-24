@@ -821,7 +821,7 @@ class SalesOrder(SellingController):
 			voucher_type=self.doctype, voucher_no=self.name, sre_list=sre_list, notify=notify
 		)
 
-	def validate_subscription_dates(self):
+	def validate_subscription_dates(self): # @dokos
 		if self.recurrence_period:
 			recurrence_period = frappe.get_cached_doc("Recurrence Period", self.recurrence_period)
 
@@ -830,7 +830,7 @@ class SalesOrder(SellingController):
 
 			self.to_date = recurrence_period.get_end_date(self.from_date)
 
-	def make_subscription(self):
+	def make_subscription(self): # @dokos
 		if (not self.recurrence_period) or self.get("subscription"):
 			return
 
@@ -850,6 +850,13 @@ class SalesOrder(SellingController):
 		# we have to add this flag to avoid the creation of a duplicate Order
 		subscription.flags.is_new_subscription = True
 		subscription.run_method("process")
+
+	def set_missing_values(self, for_validate=False):
+		super().set_missing_values(for_validate)
+
+		if self.delivery_date:
+			for item in self.items:
+				item.delivery_date = self.delivery_date
 
 
 def get_unreserved_qty(item: object, reserved_qty_details: dict) -> float:
