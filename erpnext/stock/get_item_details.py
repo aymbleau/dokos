@@ -1619,8 +1619,10 @@ def get_best_buying_price(args, item_code):
 	if args.get("price_list"):
 		query = query.where(ip.price_list == args.get("price_list"))
 	else:
-		buying_price_lists = frappe.get_all("Price List", filters={"buying": 1, "enabled": 1}, pluck="name")
-		query = query.where(ip.price_list.isin(buying_price_lists))
+		if buying_price_lists := frappe.get_all(
+			"Price List", filters={"buying": 1, "enabled": 1}, pluck="name"
+		):
+			query = query.where(ip.price_list.isin(buying_price_lists))
 
 	if args.get("transaction_date"):
 		query = query.where(
