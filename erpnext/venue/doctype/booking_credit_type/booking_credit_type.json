@@ -134,7 +134,7 @@
     ],
     "modified": "2025-03-25 13:55:18.780111",
     "modified_by": "Administrator",
-    "module": "Bookings",
+    "module": "Venue",
     "name": "Booking Credit Type",
     "naming_rule": "By fieldname",
     "owner": "Administrator",
