@@ -1,54 +1,141 @@
-// Copyright (c) 2023, Dokos SAS and contributors
+// Copyright (c) 2025, Dokos SAS and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on('Booking Credit Type', {
-	setup: function(frm) {
-		frm.set_query("uom", "conversion_table", function(doc) {
+frappe.ui.form.on("Booking Credit Type", {
+	setup(frm) {
+		frm.set_query("uom", "conversion_table", function (doc) {
 			return {
-				query: "erpnext.venue.doctype.venue_settings.venue_settings.get_booking_uoms",
+				query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms",
 			};
 		});
 
-		frm.set_query("item", "conversion_table", function(doc) {
+		frm.set_query("item", "conversion_table", function (doc) {
 			return {
-				"filters": {
-					"enable_item_booking": 1
-				}
+				filters: {
+					enable_item_booking: 1,
+				},
 			};
 		});
+	},
+
+	refresh(frm) {
+		if (!frm.conversion_rules) {
+			frm.conversion_rules = new ConversionRuleTable({ frm: frm });
+		}
+
+		frm.conversion_rules.refresh()
+	},
+
+	new_rule_button(frm) {
+		const dialog = new frappe.ui.Dialog({
+			title: __("Add a new conversion rule for this credit type"),
+			fields: [
+				{
+					label: __("How many credits should be used ?"),
+					fieldname: "credits",
+					fieldtype: "Int",
+					placeholder: "1",
+					required: true
+				},
+				{
+					label: __("Against one"),
+					fieldname: "uom",
+					fieldtype: "Link",
+					options: "UOM",
+					placeholder: "Unit",
+					required: true,
+					get_query: function () {
+						return { query: "bookings.bookings.doctype.venue_settings.venue_settings.get_booking_uoms" };
+					}
+				},
+				{
+					label: __("For this resource"),
+					fieldname: "item",
+					fieldtype: "Link",
+					options: "Item",
+					placeholder: __("20 coworking days ticket"),
+					required: true,
+					get_query: function () {
+						return {
+							filters: {
+								enable_item_booking: 1,
+							},
+						};
+					}
+				}
+			],
+			primary_action_label: __("Add this rule"),
+			primary_action: () => {
+				frm.add_child("conversion_table", dialog.get_values());
+				frm.conversion_rules && frm.conversion_rules.refresh();
+				dialog.hide();
+			}
+		});
+		dialog.show()
 	}
 });
 
-frappe.tour['Booking Credit Type'] = {
-	"fr": [
-		{
-			fieldname: "label",
-			description: "Le libellé de votre type de crédit de réservation. Le libellé vous permet de distinguer facilement vos types de crédits."
-		},
-		{
-			fieldname: "item",
-			description: "L'article auquel ce type de crédit de réservation est associé. Le couple Article/Unité de mesure permet au système de déterminer le bon type de crédits à ajouter/déduire."
-		},
-		{
-			fieldname: "uom",
-			description: "L'unité de mesure à laquelle ce type de crédits de réservation s'applique. Le couple Article/Unité de mesure permet au système de déterminer le bon type de crédits à ajouter/déduire."
-		},
-		{
-			fieldname: "credits",
-			description: "Le nombre de crédits de réservation qu'une unité du couple Article/Unité de mesure permet d'allouer."
-		},
-		{
-			fieldname: "validity",
-			description: "Nombre de jours pendant lesquels les crédits alloués sont disponibles avant d'expirer."
-		},
-		{
-			fieldname: "conversion_table",
-			description: `
-				Ce tableau permet de définir les articles réservables pouvant être échangés contre un crédit de réservation de ce type.<br>
-				La conversion se fera toujours pour un couple Article/Unité de mesure.<br>
-				Le champ "Crédits" permet de définir un coefficient de conversion.<br>
-				Ex. 1 ticket coworking demi-journée peut être échangé contre 4 heures de coworking.
-			`
-		},
-	]
+
+class ConversionRuleTable {
+	constructor(opts) {
+		Object.assign(this, opts)
+	}
+
+	refresh() {
+		this.frm.get_field("conversion_table_html").wrapper.innerHTML = ""
+		this.get_table_content()
+		this.frm.get_field("conversion_table_html").wrapper.appendChild(this.content)
+		this.frm.refresh_fields("conversion_table_html");
+	}
+
+	get_table_content() {
+		const rows_content = this.frm.doc.conversion_table.map(row => {
+			const container = document.createElement("div");
+			container.classList.add("my-2", "py-2", "conversions-table-row", "d-flex");
+			const credits = document.createElement("span");
+			credits.innerHTML = 
+				frappe.utils.icon("es-line-check") +
+				"&nbsp;" +
+				__("<strong>{}</strong> credit gives access to 1", [row.credits || "0"]) +
+				"&nbsp;" +
+				__("<strong>{}</strong> of", [__(row.uom)]) +
+				"&nbsp;" +
+				`<strong>${row.item}</strong>`
+
+			container.appendChild(credits)
+
+			const delete_button = document.createElement("div");
+			delete_button.classList.add("ml-auto", "conversions-table-row-delete")
+			delete_button.innerHTML = frappe.utils.icon("es-line-delete")
+			delete_button.addEventListener("click", () => {
+				this.frm.clear_table("conversion_table");
+				const new_items = this.frm.doc.conversion_table.filter(item => item.name != row.name);
+				new_items.forEach(new_item => {
+					this.frm.add_child("conversion_table", new_item);
+				})
+				this.refresh()
+			})
+
+			container.appendChild(delete_button)
+
+			return container
+		})
+
+		const outerContainer = document.createElement("div");
+		outerContainer.classList.add("my-4");
+
+		if (rows_content.length) {
+			rows_content.forEach(r => outerContainer.appendChild(r))
+		} else {
+			const emptyState = document.createElement("div");
+			emptyState.classList.add("my-2", "py-2", "d-flex", "empty-conversion-table");
+			const emptyStateText = document.createElement("div");
+			emptyStateText.classList.add("m-auto", "empty-conversion-table-text")
+			emptyStateText.textContent = __("No rules added")
+			emptyState.appendChild(emptyStateText)
+			outerContainer.appendChild(emptyState);
+		}
+
+		this.content = outerContainer
+	}
 }

@@ -208,3 +208,29 @@
 .frappe-control[data-fieldname="collected_details"] .like-disabled-input {
 	background-color: transparent;
 }
+
+/* Venue Module: removed in v5 */
+.conversions-table-row {
+	color: var(--gray-900);
+	line-height: var(--text-line-height-3xl);
+	font-size: var(--text-md);
+	font-weight: var(--weight-medium);
+	padding: 20px;
+	background-color: rgb(247, 249, 252);
+	border-radius: 12px;
+
+	.conversions-table-row-delete {
+		cursor: pointer;
+	}
+}
+
+.empty-conversion-table {
+	border: 1px dashed var(--gray-400);
+	border-radius: 5px;
+	min-height: 80px;
+
+	.empty-conversion-table-text {
+		color: var(--gray-600);
+		font-weight: var(--weight-medium);
+	}
+}
