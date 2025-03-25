@@ -13,6 +13,7 @@
   "no_overlap_per_item",
   "sync_with_google_calendar",
   "allow_event_cancellation",
+  "display_subscriptions_in_calendar",
   "cancellation_delay",
   "role_allowed_to_skip_cart",
   "event_registration_section",
@@ -186,6 +187,13 @@
    "options": "Venue UOM Conversion"
   },
   {
+    "default": "1",
+    "description": "If checked, the subscriptions linked to a resource will be displayed on the desk calendar",
+    "fieldname": "display_subscriptions_in_calendar",
+    "fieldtype": "Check",
+    "label": "Display subscriptions in the booking calendar"
+   }, 
+  {
    "fieldname": "column_break_jmrs",
    "fieldtype": "Column Break"
   },
@@ -198,7 +206,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2024-02-28 15:25:05.173966",
+ "modified": "2024-03-24 15:25:05.173966",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Venue Settings",

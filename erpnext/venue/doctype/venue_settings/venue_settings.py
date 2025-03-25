@@ -39,6 +39,7 @@ class VenueSettings(Document):
 		clear_item_booking_draft_duration: DF.Int
 		confirm_booking_after_payment: DF.Check
 		day_uom: DF.Link | None
+		display_subscriptions_in_calendar: DF.Check
 		enable_multi_companies: DF.Check
 		enable_simultaneous_booking: DF.Check
 		minute_uom: DF.Link | None
