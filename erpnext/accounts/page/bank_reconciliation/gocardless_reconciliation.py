@@ -60,9 +60,7 @@ class GoCardlessReconciliation:
 			BankReconciliation([self.bank_transaction], self.documents).reconcile()
 
 	def get_payouts_and_transactions(self):
-		found_reference = re.search(
-			r"GOCARDLESS SAS C-\S+ (.*?) C-|GoCardless (.*?) CT", self.bank_transaction.get("description")
-		)
+		found_reference = re.search(r"GOCARDLESS SAS (.*?) C-", self.bank_transaction.get("description"))
 		if found_reference:
 			reference = found_reference.group(1) or found_reference.group(2)
 			payouts = GoCardlessPayouts(self.gocardless_settings).get_list(reference=reference)
