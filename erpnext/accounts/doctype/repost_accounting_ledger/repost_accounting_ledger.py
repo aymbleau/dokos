@@ -13,7 +13,7 @@ from erpnext.stock import get_warehouse_account_map
 
 class RepostAccountingLedger(Document):
 	def __init__(self, *args, **kwargs):
-		super(RepostAccountingLedger, self).__init__(*args, **kwargs)
+		super().__init__(*args, **kwargs)
 		self._allowed_types = get_allowed_types_from_settings()
 
 	def validate(self):
@@ -145,6 +145,7 @@ def start_repost(account_repost_doc=str) -> None:
 				doc = frappe.get_doc(x.voucher_type, x.voucher_no)
 
 				if doc.doctype in ["Sales Invoice", "Purchase Invoice"]:
+					# if not repost_doc.delete_cancelled_entries: @dokos: not allowed
 					doc.docstatus = 2
 					doc.make_gl_entries_on_cancel()
 
@@ -156,9 +157,9 @@ def start_repost(account_repost_doc=str) -> None:
 					doc.make_gl_entries()
 
 				elif doc.doctype == "Purchase Receipt":
-					if not repost_doc.delete_cancelled_entries:
-						doc.docstatus = 2
-						doc.make_gl_entries_on_cancel()
+					# if not repost_doc.delete_cancelled_entries: @dokos: not allowed
+					doc.docstatus = 2
+					doc.make_gl_entries_on_cancel()
 
 					doc.docstatus = 1
 					doc.make_gl_entries(from_repost=True)
@@ -168,11 +169,11 @@ def start_repost(account_repost_doc=str) -> None:
 					doc.make_gl_entries()
 				elif doc.doctype in frappe.get_hooks("repost_allowed_doctypes"):
 					if hasattr(doc, "make_gl_entries") and callable(doc.make_gl_entries):
-						if not repost_doc.delete_cancelled_entries:
-							if "cancel" in inspect.getfullargspec(doc.make_gl_entries):
-								doc.make_gl_entries(cancel=1)
-							else:
-								make_reverse_gl_entries(voucher_type=doc.doctype, voucher_no=doc.name)
+						# if not repost_doc.delete_cancelled_entries: @dokos: not allowed
+						if "cancel" in inspect.getfullargspec(doc.make_gl_entries):
+							doc.make_gl_entries(cancel=1)
+						else:
+							make_reverse_gl_entries(voucher_type=doc.doctype, voucher_no=doc.name)
 						doc.make_gl_entries()
 
 
