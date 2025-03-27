@@ -1103,9 +1103,11 @@ class ProductionPlan(Document):
 
 	def check_production_items(self):
 		items_data = self.get_production_items()
+		row=0
 		for key, item in items_data.items():
+			row += 1
 			if (item["material_request"] is None and self.get_items_from=="Material Request"):
-				frappe.throw("Une demande de matériel est nécessaire pour chaque article")
+				frappe.throw(_("Row #{0} : This article is not related to a material request").format(row))
 
 @frappe.whitelist()
 def download_raw_materials(doc, warehouses=None):
