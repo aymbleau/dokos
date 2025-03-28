@@ -35721,11 +35721,11 @@ msgstr "Ouvrir le contact"
 
 #: erpnext/public/js/templates/crm_activities.html:76
 msgid "Open Event"
-msgstr "Evénement ouvert"
+msgstr "Événement ouvert"
 
 #: erpnext/public/js/templates/crm_activities.html:63
 msgid "Open Events"
-msgstr "Evénements ouverts"
+msgstr "Événements ouverts"
 
 #: erpnext/selling/page/point_of_sale/pos_controller.js:190
 msgid "Open Form View"
