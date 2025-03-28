@@ -65,7 +65,7 @@
 			<div class="text-muted small flex align-items-center">
 				<div>
 					{% if(events[i].allocated_to) { %}
-					{%= frappe.avatar(tasks[i].allocated_to) %}
+					{%= frappe.avatar(events[i].allocated_to) %}
 					{% } %}
 					{% if(events[i].participants.length) { %}
 					/
