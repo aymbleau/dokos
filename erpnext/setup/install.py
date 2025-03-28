@@ -28,7 +28,7 @@ def after_install():
 	create_print_setting_custom_fields()
 	create_marketgin_campagin_custom_fields()
 	add_all_roles_to("Administrator")
-	for role in ["Customer", "Supplier", "Volunteer"]:
+	for role in ["Customer", "Supplier"]:
 		frappe.db.set_value("Role", role, "desk_access", 0)
 	create_incoterms()
 	create_default_role_profiles()
