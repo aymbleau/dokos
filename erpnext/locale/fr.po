@@ -35433,11 +35433,11 @@ msgstr "Ouvrir le contact"
 
 #: public/js/templates/crm_activities.html:76
 msgid "Open Event"
-msgstr "Evénement ouvert"
+msgstr "Événement ouvert"
 
 #: public/js/templates/crm_activities.html:63
 msgid "Open Events"
-msgstr "Evénements ouverts"
+msgstr "Événements ouverts"
 
 #: selling/page/point_of_sale/pos_controller.js:174
 msgid "Open Form View"
