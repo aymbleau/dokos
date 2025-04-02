@@ -35,10 +35,22 @@ erpnext.ItemCatalogRender = class ItemCatalogRender {
 		this.dialog.show();
 	}
 
+	onHide() {
+		// Remove first item row if empty
+		const table = this.frm.get_field("items");
+		if (table) {
+			const row = this.frm.doc.items[0];
+			if (row && !row.item_code && !row.item_name && !row.qty && !row.rate) {
+				table.grid.grid_rows[0].remove();
+			}
+		}
+	}
+
 	make_dialog() {
 		this.dialog = new frappe.ui.Dialog({
 			size: "extra-large",
-			fields: [ { fieldtype: "HTML", fieldname: "catalog" } ],
+			fields: [{ fieldtype: "HTML", fieldname: "catalog" }],
+			on_hide: this.onHide.bind(this),
 		});
 		const wrapper = this.dialog.body;
 		// const wrapper = $(dialog.fields_dict.catalog.$wrapper).get(0);
