@@ -13,18 +13,18 @@
  "fields": [
   {
    "fieldname": "vat_suspense_account",
-   "fieldtype": "Link",
+   "fieldtype": "Dynamic Link",
    "in_list_view": 1,
    "label": "VAT Suspense Account",
-   "options": "Account",
+   "options": "account_doctype",
    "reqd": 1
   },
   {
    "fieldname": "vat_control_account",
-   "fieldtype": "Link",
+   "fieldtype": "Dynamic Link",
    "in_list_view": 1,
    "label": "VAT Control Account",
-   "options": "Account",
+   "options": "account_doctype",
    "reqd": 1
   },
   {
@@ -33,12 +33,20 @@
    "in_list_view": 1,
    "label": "Tax Rate",
    "reqd": 1
+  },
+  {
+   "default": "Account",
+   "fieldname": "account_doctype",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "account_doctype",
+   "options": "Account"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-12-23 15:00:56.043889",
+ "modified": "2025-04-04 17:12:45.912245",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Suspense VAT Accounts",
