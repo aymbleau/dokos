@@ -31,15 +31,13 @@ frappe.query_reports["Itemwise Recommended Reorder Level"] = {
 			},
 
 			on_change: function(report){
-				let itGro = frappe.query_report.get_filter_value("item_group");
-				console.log("itGro : ", itGro);
-				let itNam = frappe.query_report.get_filter_value("item_name");
-				console.log("itNam : ", itNam);
+				let selectedGroups = frappe.query_report.get_filter_value("item_group");
+				let selectedItems = frappe.query_report.get_filter_value("item_name");
 
 				frappe.db.get_list("Item", {
 					filters: {
-						item_group:["in", itGro],
-						name:["in", itNam]
+						item_group:["in", selectedGroups],
+						name:["in", selectedItems]
 					},
 					fields:["name"]
 				}).then((items) =>  {

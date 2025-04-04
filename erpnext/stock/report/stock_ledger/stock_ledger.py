@@ -666,17 +666,17 @@ def check_inventory_dimension_filters_applied(filters) -> bool:
 
 	return False
 
-def get_item_name_condition(itemf, item_table=None):
-	item_name_details = frappe.db.get_value("Item", itemf, as_dict=1)
+def get_item_name_condition(selectedItem, item_table=None):
+	item_name_details = frappe.db.get_value("Item", selectedItem, as_dict=1)
 	if item_name_details:
 		if item_table:
-			itn = frappe.qb.DocType("Item")
+			itm = frappe.qb.DocType("Item")
 			return item_table.name.isin(
 				(
-					frappe.qb.from_(itn)
-					.select(itn.name)
+					frappe.qb.from_(itm)
+					.select(itm.name)
 					.where(
-						(itemf == itn.item_code)
+						(selectedItem == itm.item_code)
 					)
 				)
 			)
