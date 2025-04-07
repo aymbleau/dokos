@@ -54,12 +54,12 @@ frappe.query_reports["Itemwise Recommended Reorder Level"] = {
 			"fieldtype": "MultiSelectList",
 			"width": "100",
 			get_data: function(txt) {
-				let itGro = frappe.query_report.get_filter_value("item_group");
-				if (itGro==""){
+				let item_groups = frappe.query_report.get_filter_value("item_group");
+				if (item_groups==""){
 					return frappe.db.get_link_options('Item', txt)
 				} else {
 					return frappe.db.get_link_options('Item', txt, {
-						"item_group":["in", itGro]
+						"item_group":["in", item_groups]
 					});
 				}
 			}

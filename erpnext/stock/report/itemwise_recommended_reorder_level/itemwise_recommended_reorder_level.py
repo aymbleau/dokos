@@ -73,10 +73,8 @@ def get_item_info(filters):
 	from pypika import Criterion
 
 	item = frappe.qb.DocType("Item")
-#	ig = frappe.qb.DocType("Item Group")
 	query = (
 		frappe.qb.from_(item)
-#		.from_(ig)
 		.select(
 			item.name,
 			item.item_name,
@@ -89,7 +87,6 @@ def get_item_info(filters):
 		.where(
 			(item.is_stock_item == 1) 
 		 	& (item.disabled == 0)
-#		 	& (item.item_group == ig.name)
 		)
 	)
 
