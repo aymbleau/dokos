@@ -282,6 +282,7 @@ class SalesInvoice(SellingController):
 
 	def validate(self):
 		self.validate_auto_set_posting_time()
+		self.validate_posting_datetime_chronology()  # @dokos
 		super().validate()
 
 		if not (self.is_pos or self.is_debit_note):
