@@ -75,7 +75,7 @@ erpnext.sales_common = {
 
 				if (this.frm.fields_dict["items"].grid.get_field("item_code")) {
 					this.frm.set_query("item_code", "items", function () {
-						const customer = me.frm.doc.doctype == "Quotation" ?  me.frm.doc.party_name : me.frm.doc.customer;
+						const customer = me.frm.doc.doctype == "Quotation" ? me.frm.doc.party_name : me.frm.doc.customer;
 						return {
 							query: "erpnext.controllers.queries.item_query",
 							filters: { is_sales_item: 1, customer: customer, has_variants: 0 },
