@@ -171,7 +171,7 @@ def get_calendar_capacity(date_range, item, holidays=None):
 
 	for date in get_dates_from_timegrain(date_range[0], date_range[1]):
 		if date not in holidays:
-			capacity_per_day[date] = calendars[date.strftime("%A")]["capacity"]
+			capacity_per_day[date] = calendars.get(date.strftime("%A"), {}).get("capacity") or 0.0
 			total_capacity += capacity_per_day[date]
 		else:
 			capacity_per_day[date] = 0.0
