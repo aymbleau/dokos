@@ -2,9 +2,9 @@
 // Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on('Bank Transaction', {
-	onload(frm) {
-		frm.set_query('payment_document', 'payment_entries', function() {
+frappe.ui.form.on("Bank Transaction", {
+	setup(frm) {
+		frm.set_query("payment_document", "payment_entries", function () {
 			const payment_doctypes = frm.events.get_payment_doctypes(frm);
 			return {
 				filters: {
@@ -16,9 +16,10 @@ frappe.ui.form.on('Bank Transaction', {
 		frm.set_query('payment_entry', 'payment_entries', function(doc, cdt, cdn) {
 			const row = locals[cdt][cdn];
 			const filters = {
-				"filters": {
-					"unreconciled_amount": [">", 0]
-				}
+				filters: {
+					unreconciled_amount: [">", 0],
+					docstatus: ["!=", 2],
+				},
 			};
 
 			if (["Sales Invoice", "Purchase Invoice"].includes(row.payment_document)) {
@@ -45,7 +46,15 @@ frappe.ui.form.on('Bank Transaction', {
 
 		frm.set_query('party_type', function() {
 			return {
-				query: "erpnext.setup.doctype.party_type.party_type.get_party_type"
+				filters: {
+					name: ["in", Object.keys(frappe.boot.party_account_types)],
+				},
+			};
+		});
+
+		frm.set_query("bank_account", function () {
+			return {
+				filters: { is_company_account: 1 },
 			};
 		});
 	},
