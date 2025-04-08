@@ -68,7 +68,7 @@ frappe.query_reports["General Ledger"] = {
 			options: "Party Type",
 			default: "",
 			on_change: function () {
-				frappe.query_report.set_filter_value("party", "");
+				frappe.query_report.set_filter_value("party", []);
 			},
 		},
 		{
