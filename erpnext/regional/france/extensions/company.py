@@ -26,6 +26,7 @@ def regional_validation(doc):
 					),
 				):
 					doc.append("suspense_accounts_settings", {
+						"account_doctype": "Account",
 						"vat_suspense_account": account.name,
 						"vat_control_account": control_account,
 						"tax_rate": account.tax_rate
