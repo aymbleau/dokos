@@ -1107,7 +1107,7 @@ class ProductionPlan(Document):
 		for key, item in items_data.items():
 			row += 1
 			if (item["material_request"] is None and self.get_items_from=="Material Request"):
-				frappe.throw(_("Row #{0} : This article is not related to a material request").format(row))
+				frappe.throw(_("Row #{0}: This item must be linked to a Material Request").format(row))
 
 @frappe.whitelist()
 def download_raw_materials(doc, warehouses=None):
