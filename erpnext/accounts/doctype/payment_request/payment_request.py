@@ -1161,16 +1161,6 @@ def get_existing_payment_request_amount(ref_doc, statuses: list | None = None) -
 
 	return os_amount_in_transaction_currency
 
-
-def get_gateway_details(args):  # nosemgrep
-	"""return gateway and payment account of default payment gateway"""
-	filters = {}
-	if args.get("currency"):
-		filters.update({"currency": args.get("currency")})
-
-	if gateway_account := args.get("payment_gateway_account"):
-		return get_payment_gateway_account(gateway_account)
-
 	if args.get("payment_gateway"):
 		filters.update({"payment_gateway": args.get("payment_gateway")})
 		return get_payment_gateway_account(filters)
