@@ -506,11 +506,12 @@
    "fieldtype": "Section Break"
   },
   {
-   "default": "0",
+   "default": "1",
    "description": "If enabled, the system will allow selecting UOMs in sales and purchase transactions only if the conversion rate is set in the item master.",
    "fieldname": "allow_uom_with_conversion_rate_defined_in_item",
    "fieldtype": "Check",
-   "label": "Allow UOM with Conversion Rate Defined in Item"
+   "label": "Allow UOM with Conversion Rate Defined in Item",
+   "hidden": 1
   }
  ],
  "icon": "uil uil-setting",
