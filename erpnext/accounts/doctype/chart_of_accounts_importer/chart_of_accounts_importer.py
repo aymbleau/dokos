@@ -441,6 +441,9 @@ def unset_existing_data(company):
 	update_values = {d.get("fieldname"): "" for d in linked}
 	frappe.db.set_value("Company", company, update_values, update_values)
 
+	# @dokos
+	frappe.db.delete("Suspense VAT Accounts")
+
 	# remove accounts data from various doctypes
 	for doctype in [
 		"Account",
