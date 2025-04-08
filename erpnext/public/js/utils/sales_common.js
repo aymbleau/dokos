@@ -78,7 +78,7 @@ erpnext.sales_common = {
 						const customer = me.frm.doc.doctype == "Quotation" ?  me.frm.doc.party_name : me.frm.doc.customer;
 						return {
 							query: "erpnext.controllers.queries.item_query",
-							filters: {is_sales_item: 1, customer: customer, has_variants: 0}
+							filters: { is_sales_item: 1, customer: customer, has_variants: 0 },
 						};
 					});
 				}
