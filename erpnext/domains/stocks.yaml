@@ -1,4 +1,12 @@
 restricted_fields:
+  Quotation Item:
+    - stock_uom
+    - stock_qty
+    - available_quantity_section
+    - stock_uom_rate
+    - reference
+    - item_balance
+
   Sales Order:
     - set_warehouse
   Sales Order Item:
