@@ -6,7 +6,6 @@ restricted_fields:
     - stock_uom_rate
     - reference
     - item_balance
-
   Sales Order:
     - set_warehouse
   Sales Order Item:
@@ -15,6 +14,8 @@ restricted_fields:
     - actual_qty
     - ordered_qty
     - picked_qty
+    - material_request
+    - material_request_item
   Sales Invoice:
     - update_stock
   Sales Invoice Item:
