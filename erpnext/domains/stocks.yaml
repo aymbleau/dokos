@@ -16,6 +16,19 @@ restricted_fields:
     - picked_qty
     - material_request
     - material_request_item
+  Delivery Note:
+    - set_warehouse
+  Delivery Note Item:
+    - set_warehouse
+    - conversion_factor
+    - stock_qty_sec_break
+    - stock_qty_sec_break
+    - warehouse
+    - target_warehouse
+    - pick_list_item
+    - available_qty_section
+    - material_request
+    - material_request_item
   Sales Invoice:
     - update_stock
   Sales Invoice Item:
@@ -36,6 +49,10 @@ restricted_fields:
 
 disabled_properties:
   - doctype: "Sales Invoice Item"
+    fieldname: "conversion_factor"
+    property: "default"
+    value: 1
+  - doctype: "Delivery Note Item"
     fieldname: "conversion_factor"
     property: "default"
     value: 1
