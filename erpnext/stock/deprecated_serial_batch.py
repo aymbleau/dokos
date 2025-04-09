@@ -287,12 +287,7 @@ class DeprecatedBatchNoValuation:
 
 		return data[0] if data else frappe._dict()
 
-	@deprecated(
-		"erpnext.stock.serial_batch_bundle.BatchNoValuation.set_balance_value_from_bundle",
-		"unknown",
-		"v16",
-		"No known instructions.",
-	)
+	@deprecated
 	def set_balance_value_from_bundle(self) -> None:
 		bundle = frappe.qb.DocType("Serial and Batch Bundle")
 		bundle_child = frappe.qb.DocType("Serial and Batch Entry")
