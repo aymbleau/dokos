@@ -56,6 +56,10 @@ disabled_properties:
     fieldname: "conversion_factor"
     property: "default"
     value: 1
+  - doctype: "Sales Order Item"
+    fieldname: "conversion_factor"
+    property: "default"
+    value: 1
 
 
 modules:
