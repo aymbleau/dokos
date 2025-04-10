@@ -102,10 +102,11 @@ def get_item_info(filters):
 
 	items = filters.get("item_name")
 	conditions=[]
-	for itm in items:
-		if condition := get_item_name_condition(itm, item):
-			conditions.append(condition)
-	query = query.where(Criterion.any(conditions))
+	if items:
+		for itm in items:
+			if condition := get_item_name_condition(itm, item):
+				conditions.append(condition)
+		query = query.where(Criterion.any(conditions))
 
 	return query.run(as_dict=True)
 
