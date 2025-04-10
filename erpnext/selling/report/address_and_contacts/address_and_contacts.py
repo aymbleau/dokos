@@ -5,8 +5,9 @@ import frappe
 from frappe import _
 
 field_map = {
-	"Contact": ["first_name", "last_name", "phone", "mobile_no", "email_id", "is_primary_contact"],
+	"Contact": ["name", "first_name", "last_name", "phone", "mobile_no", "email_id", "is_primary_contact"],
 	"Address": [
+		"name",
 		"address_line1",
 		"address_line2",
 		"city",
@@ -28,21 +29,28 @@ def get_columns(filters):
 	party_type_value = get_party_group(party_type)
 	# @dokos
 	columns = [
-		f"{_(party_type)}:Link/{party_type}",
-		f"{_(frappe.unscrub(str(party_type_value)))}::150",
-		_("Address Line 1"),
-		_("Address Line 2"),
-		_("Postal Code"),
-		_("City"),
-		_("State"),
-		_("Country"),
-		"{}:Check".format(_("Is Primary Address")),
-		_("First Name"),
-		_("Last Name"),
-		_("Phone"),
-		_("Mobile No"),
-		_("Email Id"),
-		"{}:Check".format(_("Is Primary Contact")),
+		f"{party_type}:Link/{party_type}",
+		f"{frappe.unscrub(str(party_type_value))}::150",
+		{
+			"label": "Address",
+			"fieldtype": "Link",
+			"options": "Address",
+			"hidden": 1,
+		},
+		"Address Line 1",
+		"Address Line 2",
+		"Postal Code",
+		"City",
+		"State",
+		"Country",
+		"Is Primary Address:Check",
+		{"label": "Contact", "fieldtype": "Link", "options": "Contact", "hidden": 1},
+		"First Name",
+		"Last Name",
+		"Phone",
+		"Mobile No",
+		"Email Id",
+		"Is Primary Contact:Check",
 	]
 	# @dokos
 	if filters.get("party_type") == "Supplier" and frappe.db.get_single_value(
