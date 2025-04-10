@@ -125,9 +125,9 @@ class TestAccountsReceivable(AccountsTestMixin, IntegrationTestCase):
 		report = execute(filters)
 
 		expected_data = [
-			[100, 30, f"Sales Invoice: {si.name} / Customer: {si.customer}"],
-			[100, 50, f"Sales Invoice: {si.name} / Customer: {si.customer}"],
-			[100, 20, f"Sales Invoice: {si.name} / Customer: {si.customer}"],
+			[100, 30, f"Sales Invoice: {si.name} / Customer: {si.customer}"],  # @dokos
+			[100, 50, f"Sales Invoice: {si.name} / Customer: {si.customer}"],  # @dokos
+			[100, 20, f"Sales Invoice: {si.name} / Customer: {si.customer}"],  # @dokos
 		]
 
 		for i in range(3):
@@ -185,8 +185,8 @@ class TestAccountsReceivable(AccountsTestMixin, IntegrationTestCase):
 		si = self.create_sales_invoice()
 
 		report = execute(filters)
-
-		expected_data = [[100, 30, "No Remarks"], [100, 50, "No Remarks"], [100, 20, "No Remarks"]]
+		remark = f"Sales Invoice: {si.name} / Customer: {si.customer}"  # @dokos
+		expected_data = [[100, 30, remark], [100, 50, remark], [100, 20, remark]]  # @dokos
 
 		for i in range(3):
 			row = report[1][i - 1]
@@ -217,8 +217,8 @@ class TestAccountsReceivable(AccountsTestMixin, IntegrationTestCase):
 		si = self.create_sales_invoice(qty=2)
 
 		report = execute(filters)
-
-		expected_data = [[200, 60, "No Remarks"], [200, 100, "No Remarks"], [200, 40, "No Remarks"]]
+		remark = f"Sales Invoice: {si.name} / Customer: {si.customer}"  # @dokos
+		expected_data = [[200, 60, remark], [200, 100, remark], [200, 40, remark]]  # @dokos
 
 		for i in range(3):
 			row = report[1][i - 1]
