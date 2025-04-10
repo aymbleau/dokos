@@ -8,7 +8,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
-from frappe.utils import flt, nowdate
+from frappe.utils import flt, get_url, nowdate
 from frappe.utils.background_jobs import enqueue
 from payments.utils.utils import can_make_immediate_payment
 
@@ -19,7 +19,6 @@ from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 from erpnext.accounts.doctype.payment_entry.payment_entry import (
 	get_payment_entry,
 )
-from erpnext.accounts.doctype.subscription_plan.subscription_plan import get_plan_rate
 from erpnext.accounts.party import get_party_account, get_party_bank_account
 from erpnext.accounts.utils import get_account_currency, get_currency_precision
 from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
@@ -953,6 +952,10 @@ def make_payment_request(**args):
 		)
 		pr = frappe.get_doc("Payment Request", draft_payment_request)
 	else:
+		email_to = args.recipient_id or ref_doc.get("contact_email") or ref_doc.owner  # @dokos
+		if email_to in ["Administrator", "Guest"]:  # @dokos
+			email_to = None  # @dokos
+
 		bank_account = (
 			get_party_bank_account(args.get("party_type"), args.get("party"))
 			if args.get("party_type")
@@ -1160,6 +1163,16 @@ def get_existing_payment_request_amount(ref_doc, statuses: list | None = None) -
 		os_amount_in_transaction_currency = flt(os_amount_in_transaction_currency / ref_doc.conversion_rate)
 
 	return os_amount_in_transaction_currency
+
+
+def get_gateway_details(args):  # nosemgrep @dokos
+	"""return gateway and payment account of default payment gateway"""
+	filters = {}
+	if args.get("currency"):
+		filters.update({"currency": args.get("currency")})
+
+	if gateway_account := args.get("payment_gateway_account"):
+		return get_payment_gateway_account(gateway_account)
 
 	if args.get("payment_gateway"):
 		filters.update({"payment_gateway": args.get("payment_gateway")})
