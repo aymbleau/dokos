@@ -10,8 +10,6 @@ from frappe.desk.page.setup_wizard.setup_wizard import add_all_roles_to
 from frappe.modules.utils import sync_customizations_for_doctype
 from frappe.utils import cint
 
-import erpnext
-from erpnext.setup.default_energy_point_rules import get_default_energy_point_rules
 from erpnext.setup.doctype.incoterm.incoterm import create_incoterms
 
 from .default_success_action import get_default_success_action
@@ -28,8 +26,9 @@ def after_install():
 	create_print_setting_custom_fields()
 	create_marketgin_campagin_custom_fields()
 	add_all_roles_to("Administrator")
-	for role in ["Customer", "Supplier"]:
+	for role in ["Customer", "Supplier"]:  # @dokos
 		frappe.db.set_value("Role", role, "desk_access", 0)
+	create_default_success_action()
 	create_incoterms()
 	create_default_role_profiles()
 	add_company_to_session_defaults()
@@ -49,6 +48,9 @@ def check_setup_wizard_not_completed():
 
 
 def check_frappe_version():
+	# @dokos
+	import erpnext
+
 	def major_version(v: str) -> str:
 		return v.split(".")[0]
 
@@ -176,18 +178,6 @@ def create_default_success_action():
 		if not frappe.db.exists("Success Action", success_action.get("ref_doctype")):
 			doc = frappe.get_doc(success_action)
 			doc.insert(ignore_permissions=True)
-
-
-def create_default_energy_point_rules():
-	for rule in get_default_energy_point_rules():
-		# check if any rule for ref. doctype exists
-		rule_exists = frappe.db.exists(
-			"Energy Point Rule", {"reference_doctype": rule.get("reference_doctype")}
-		)
-		if rule_exists:
-			continue
-		doc = frappe.get_doc(rule)
-		doc.insert(ignore_permissions=True)
 
 
 def add_company_to_session_defaults():
