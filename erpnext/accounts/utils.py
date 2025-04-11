@@ -1759,16 +1759,20 @@ def update_voucher_outstanding(voucher_type, voucher_no, account, party_type, pa
 	):
 		outstanding = voucher_outstanding[0]
 		ref_doc = frappe.get_doc(voucher_type, voucher_no)
-		if outstanding.get("is_advance"):
-			return
+		if outstanding.get("is_advance"):  # @dokos
+			return  # @dokos
+
+		outstanding_amount = flt(
+			outstanding["outstanding_in_account_currency"], ref_doc.precision("outstanding_amount")
+		)
 
 		# Didn't use db_set for optimisation purpose
-		ref_doc.outstanding_amount = flt(outstanding["outstanding_in_account_currency"])
+		ref_doc.outstanding_amount = outstanding_amount
 		frappe.db.set_value(
 			voucher_type,
 			voucher_no,
 			"outstanding_amount",
-			flt(outstanding["outstanding_in_account_currency"]),
+			outstanding_amount,
 		)
 
 		ref_doc.set_status(update=True)
