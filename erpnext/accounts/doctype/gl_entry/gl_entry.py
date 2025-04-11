@@ -7,7 +7,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.model.meta import get_field_precision
 from frappe.model.naming import set_name_from_naming_options
-from frappe.utils import flt, fmt_money, now
+from frappe.utils import cint, flt, fmt_money, now
 
 import erpnext
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
@@ -314,7 +314,7 @@ class GLEntry(Document):
 		frappe.throw(msg)
 
 	def check_accounting_journal(self):
-		if not self.accounting_journal and cint(
+		if not self.accounting_journal and cint(  # @dokos
 			frappe.db.get_single_value("Accounts Settings", "mandatory_accounting_journal")
 		):
 			frappe.throw(
