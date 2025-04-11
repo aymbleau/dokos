@@ -85,9 +85,7 @@ class Employee(NestedSet):
 		self.reset_employee_emails_cache()
 
 	def update_user_permissions(self):
-		if not self.create_user_permission:
-			return
-		if not has_permission("User Permission", ptype="write", print_logs=False):
+		if not self.has_value_changed("user_id") and not self.has_value_changed("create_user_permission"):
 			return
 
 		employee_user_permission_exists = frappe.db.exists(
