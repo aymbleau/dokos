@@ -528,7 +528,8 @@
    "default": "0",
    "fieldname": "allow_to_make_quality_inspection_after_purchase_or_delivery",
    "fieldtype": "Check",
-   "label": "Allow to Make Quality Inspection after Purchase / Delivery"
+   "label": "Allow to Make Quality Inspection after Purchase / Delivery",
+   "hidden": 1
   }
  ],
  "icon": "uil uil-setting",
