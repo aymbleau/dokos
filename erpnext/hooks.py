@@ -355,13 +355,9 @@ doc_events = {
 		"on_cancel": "erpnext.stock.doctype.material_request.material_request.update_completed_and_requested_qty",
 	},
 	"User": {
-		"validate": [
-			"erpnext.setup.doctype.employee.employee.validate_employee_role",
-			"erpnext.portal.utils.set_default_role",
-		],
-		"on_update": [
-			"erpnext.setup.doctype.employee.employee.update_user_permissions",
-		],
+		"after_insert": "frappe.contacts.doctype.contact.contact.update_contact",
+		"validate": "erpnext.setup.doctype.employee.employee.validate_employee_role",
+		"on_update": "erpnext.portal.utils.set_default_role",
 	},
 	"Communication": {
 		"on_update": [
