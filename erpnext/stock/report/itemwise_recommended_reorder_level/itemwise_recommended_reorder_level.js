@@ -29,7 +29,7 @@ frappe.query_reports["Itemwise Recommended Reorder Level"] = {
 			get_data(txt) {
 				return frappe.db.get_link_options("Item Group", txt);
 			},
-			async on_change(report) {
+			/* async on_change(report) {
 				// TODO: Handle parent item groups
 				const selected_groups = frappe.query_report.get_filter_value("item_group");
 				const selected_items = frappe.query_report.get_filter_value("item_name");
@@ -46,7 +46,7 @@ frappe.query_reports["Itemwise Recommended Reorder Level"] = {
 				frappe.query_report.set_filter_value("item_name", item_names);
 
 				report.refresh();
-			},
+			}, */
 		},
 		{
 			fieldname: "item_name",
