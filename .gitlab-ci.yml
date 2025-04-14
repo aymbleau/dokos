@@ -4,6 +4,7 @@ include:
     file: "/.gitlab-ci.base.yml"
 
 stages:
+  - Semgrep
   - Test
   - Build
 
@@ -118,3 +119,16 @@ docker:
         N=$(/tmp/build.sh get-image-name latest);
         echo "Pushing image $N"; docker tag $IMAGE_NAME $N; docker push $N;
       fi
+
+
+semgrep:
+  stage: Semgrep
+  image: semgrep/semgrep
+  allow_failure: true
+  before_script:
+    - git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
+  script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
+
+  rules:
+  - if: $CI_MERGE_REQUEST_IID
+  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
