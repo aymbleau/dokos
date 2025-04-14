@@ -93,6 +93,8 @@ def get_item_info(filters):
 		query = query.where(item.brand == brand)
 
 	groups = filters.get("item_group")
+	if isinstance(groups, str):
+		groups = [groups]
 	conditions = []
 	for group in groups:
 		if condition := get_item_group_condition(group, item):
@@ -100,6 +102,8 @@ def get_item_info(filters):
 	query = query.where(Criterion.any(conditions))
 
 	if items := filters.get("item_name"):
+		if isinstance(items, str):
+			items = [items]
 		conditions = []
 		for itm in items:
 			if condition := get_item_name_condition(itm, item):
