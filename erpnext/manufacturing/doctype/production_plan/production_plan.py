@@ -1102,12 +1102,13 @@ class ProductionPlan(Document):
 		return all_work_orders_completed
 
 	def check_production_items(self):
+		if self.get_items_from != "Material Request":
+			return
 		items_data = self.get_production_items()
-		row=0
-		for key, item in items_data.items():
-			row += 1
-			if (item["material_request"] is None and self.get_items_from=="Material Request"):
-				frappe.throw(_("Row #{0}: This item must be linked to a Material Request").format(row))
+		for idx, item in enumerate(items_data.values(), start=1):
+			if not item["material_request"]:
+				frappe.throw(_("Row #{0}: This item must be linked to a Material Request").format(idx))
+
 
 @frappe.whitelist()
 def download_raw_materials(doc, warehouses=None):

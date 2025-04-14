@@ -22,47 +22,47 @@ frappe.query_reports["Itemwise Recommended Reorder Level"] = {
 			options: "Brand",
 		},
 		{
-			fieldname:"item_group",
+			fieldname: "item_group",
 			label: __("Item Group"),
 			fieldtype: "MultiSelectList",
 			width: "100",
-			get_data: function(txt) {
-				return frappe.db.get_link_options('Item Group', txt);
+			get_data(txt) {
+				return frappe.db.get_link_options("Item Group", txt);
 			},
+			async on_change(report) {
+				// TODO: Handle parent item groups
+				const selected_groups = frappe.query_report.get_filter_value("item_group");
+				const selected_items = frappe.query_report.get_filter_value("item_name");
 
-			on_change: function(report){
-				let selectedGroups = frappe.query_report.get_filter_value("item_group");
-				let selectedItems = frappe.query_report.get_filter_value("item_name");
-
-				frappe.db.get_list("Item", {
+				const items = await frappe.db.get_list("Item", {
 					filters: {
-						item_group:["in", selectedGroups],
-						name:["in", selectedItems]
+						item_group: ["in", selected_groups],
+						name: ["in", selected_items],
 					},
-					fields:["name"]
-				}).then((items) =>  {
-					let itemNames = items.map(item=>item.name);
-					frappe.query_report.set_filter_value("item_name", itemNames);
-				})
+					fields: ["name"],
+				});
+
+				const item_names = items.map((item) => item.name);
+				frappe.query_report.set_filter_value("item_name", item_names);
 
 				report.refresh();
-			}
+			},
 		},
 		{
-			"fieldname":"item_name",
-			"label": __("Items"),
-			"fieldtype": "MultiSelectList",
-			"width": "100",
-			get_data: function(txt) {
-				let item_groups = frappe.query_report.get_filter_value("item_group");
-				if (item_groups==""){
-					return frappe.db.get_link_options('Item', txt)
+			fieldname: "item_name",
+			label: __("Items"),
+			fieldtype: "MultiSelectList",
+			width: "100",
+			get_data(txt) {
+				const item_groups = frappe.query_report.get_filter_value("item_group");
+				if (!item_groups) {
+					return frappe.db.get_link_options("Item", txt);
 				} else {
-					return frappe.db.get_link_options('Item', txt, {
-						"item_group":["in", item_groups]
+					return frappe.db.get_link_options("Item", txt, {
+						item_group: ["in", item_groups],
 					});
 				}
-			}
+			},
 		},
 	],
 };
