@@ -6,8 +6,6 @@ from frappe import _
 from frappe.query_builder.functions import Abs, Sum
 from frappe.utils import flt, getdate
 
-from erpnext.stock.report.stock_ledger.stock_ledger import get_item_name_condition
-
 
 def execute(filters=None):
 	if not filters:
@@ -105,10 +103,7 @@ def get_item_info(filters):
 		if isinstance(items, str):
 			items = [items]
 		conditions = []
-		for itm in items:
-			if condition := get_item_name_condition(itm, item):
-				conditions.append(condition)
-		query = query.where(Criterion.any(conditions))
+		query = query.where(item.name.isin(items))
 
 	return query.run(as_dict=True)
 
