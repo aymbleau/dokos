@@ -8,6 +8,7 @@ frappe.ui.form.on("Customer", {
 			"Quotation": "Quotation",
 			"Sales Order": "Sales Order",
 			"Pricing Rule": "Pricing Rule",
+			"Payment Entry": "Payment Entry",
 		};
 		frm.make_methods = {
 			"Quotation": () =>
@@ -26,8 +27,12 @@ frappe.ui.form.on("Customer", {
 					method: "erpnext.selling.doctype.customer.customer.make_opportunity",
 					frm: frm,
 				}),
-			"Pricing Rule": () =>
-				erpnext.utils.make_pricing_rule(frm.doc.doctype, frm.doc.name),
+			"Payment Entry": () =>
+				frappe.model.open_mapped_doc({
+					method: "erpnext.selling.doctype.customer.customer.make_payment_entry",
+					frm: frm,
+				}),
+			"Pricing Rule": () => erpnext.utils.make_pricing_rule(frm.doc.doctype, frm.doc.name),
 		};
 
 		frm.add_fetch('lead_name', 'company_name', 'customer_name');
