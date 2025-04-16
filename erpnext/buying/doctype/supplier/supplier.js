@@ -134,9 +134,9 @@ frappe.ui.form.on("Supplier", {
 				args: {
 					"address_dict": frm.doc.supplier_primary_address
 				},
-				callback: function(r) {
-					frm.set_value("primary_address", r.message);
-				}
+				callback: function (r) {
+					frm.set_value("primary_address", frappe.utils.html2text(r.message));
+				},
 			});
 		}
 		if (!frm.doc.supplier_primary_address) {
