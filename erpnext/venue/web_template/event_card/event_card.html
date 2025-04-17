@@ -9,20 +9,20 @@
 {% set date = frappe.utils.get_datetime() %}
 
 {%- for filt in filters -%}
-	{%- if filt.fieldname and filt.value -%}
-	{%- set filt = ["Event", filt.fieldname, "=", filt.value] -%}
+	{%- if filt.fieldname -%}
+	{%- set filt = ["Event", filt.fieldname, filt.operator or "=", filt.value] -%}
 		{%- set ns.query_filters = ns.query_filters + [filt] -%}
 	{%- endif -%}
 {%- endfor -%}
 
 {% if not display_past_event %}
-	{% set ns.query_filters = ns.query_filters + [["Event", "starts_on", ">=", frappe.utils.today()]] %}
+	{% set ns.query_filters = ns.query_filters + [["Event", "ends_on", ">=", frappe.utils.today()]] %}
 {% endif %}
 
 {%- set event_list = ns.method(
 	"Event",
 	filters=ns.query_filters,
-	order_by=sort_field,
+	order_by=sort_field or "ends_on asc",
 	limit=limit,
 	pluck="name",
 ) -%}
