@@ -34,6 +34,11 @@ frappe.query_reports["Itemwise Recommended Reorder Level"] = {
 				const selected_groups = frappe.query_report.get_filter_value("item_group");
 				const selected_items = frappe.query_report.get_filter_value("item_name");
 
+				if (!selected_groups?.length) {
+					return; // Don't filter if no Item Group is selected
+				}
+
+				// Only keep items that are in the selected Item Group
 				const items = await frappe.db.get_list("Item", {
 					filters: {
 						item_group: ["in", selected_groups],
@@ -55,7 +60,7 @@ frappe.query_reports["Itemwise Recommended Reorder Level"] = {
 			width: "100",
 			get_data(txt) {
 				const item_groups = frappe.query_report.get_filter_value("item_group");
-				if (!item_groups) {
+				if (!item_groups?.length) {
 					return frappe.db.get_link_options("Item", txt);
 				} else {
 					return frappe.db.get_link_options("Item", txt, {
