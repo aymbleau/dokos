@@ -260,11 +260,12 @@
    "label": "Is Rejected Warehouse"
   }
  ],
+ "grid_page_length": 50,
  "icon": "fa fa-building",
  "idx": 1,
  "is_tree": 1,
  "links": [],
- "modified": "2025-01-22 10:47:00.674163",
+ "modified": "2025-04-11 15:22:39.838297",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Warehouse",
@@ -317,6 +318,8 @@
    "role": "Manufacturing User"
   }
  ],
+ "restrict_to_domain": "Stocks",
+ "row_format": "Dynamic",
  "show_name_in_global_search": 1,
  "sort_field": "creation",
  "sort_order": "DESC",

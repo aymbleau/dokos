@@ -231,12 +231,13 @@
    "read_only": 1
   }
  ],
+ "grid_page_length": 50,
  "hide_toolbar": 1,
  "icon": "fa fa-list",
  "in_create": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-10 21:56:36.633567",
+ "modified": "2025-04-11 15:21:55.367048",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Stock Closing Balance",
@@ -256,6 +257,8 @@
    "role": "Accounts Manager"
   }
  ],
+ "restrict_to_domain": "Stocks",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": []

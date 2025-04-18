@@ -65,10 +65,11 @@
    "search_index": 1
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-12-20 13:48:46.618066",
+ "modified": "2025-04-11 15:21:39.334297",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Stock Closing Entry",
@@ -121,6 +122,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Stocks",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": []

@@ -99,7 +99,7 @@
  "hide_toolbar": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-03-27 13:10:30.449554",
+ "modified": "2025-04-11 15:19:48.278155",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Quick Stock Balance",
@@ -131,6 +131,8 @@
   }
  ],
  "quick_entry": 1,
+ "restrict_to_domain": "Stocks",
+ "row_format": "Dynamic",
  "show_name_in_global_search": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
