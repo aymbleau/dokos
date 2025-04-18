@@ -91,7 +91,7 @@ class ConversionRuleTable {
 	get_table_content() {
 		const rows_content = this.frm.doc.conversion_table.map(row => {
 			const container = document.createElement("div");
-			container.classList.add("my-2", "py-2", "conversions-table-row", "d-flex");
+			container.classList.add("mb-2", "p-3", "card", "shadow-sm", "rounded-lg", "d-flex", "flex-row", "align-items-center", "justify-content-between", "conversions-table-row");
 			const credits = document.createElement("span");
 			credits.innerHTML = 
 				frappe.utils.icon("es-line-check") +
