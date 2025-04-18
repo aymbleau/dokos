@@ -68,6 +68,8 @@ def get_columns():
 
 
 def get_item_info(filters):
+	from pypika import Criterion
+
 	from erpnext.stock.report.stock_ledger.stock_ledger import get_item_group_condition
 
 	item = frappe.qb.DocType("Item")
@@ -88,8 +90,20 @@ def get_item_info(filters):
 	if brand := filters.get("brand"):
 		query = query.where(item.brand == brand)
 
-	if conditions := get_item_group_condition(filters.get("item_group"), item):
-		query = query.where(conditions)
+	if groups := filters.get("item_group"):
+		if isinstance(groups, str):
+			groups = [groups]
+		conditions = []
+		for group in groups:
+			if condition := get_item_group_condition(group, item):
+				conditions.append(condition)
+		query = query.where(Criterion.any(conditions))
+
+	if items := filters.get("item_name"):
+		if isinstance(items, str):
+			items = [items]
+		conditions = []
+		query = query.where(item.name.isin(items))
 
 	return query.run(as_dict=True)
 
