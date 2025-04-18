@@ -22,6 +22,8 @@ REPORT_FILTER_TEST_CASES: List[Tuple[ReportName, ReportFilters]] = [
 	("Stock Projected Qty", {"_optional": True}),
 	("Batch-Wise Balance History", {}),
 	("Itemwise Recommended Reorder Level", {"item_group": "All Item Groups"}),
+	("Itemwise Recommended Reorder Level", {"item_group": ["All Item Groups"]}),
+	("Itemwise Recommended Reorder Level", {"items": ["_Test Item"]}),
 	("COGS By Item Group", {}),
 	("Stock Qty vs Serial No Count", {"warehouse": "_Test Warehouse - _TC"}),
 	(
