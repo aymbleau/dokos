@@ -567,6 +567,16 @@ class PaymentEntry(AccountsController):
 				self.set(self.party_account_field, party_account)
 				self.party_account = party_account
 
+		# @dokos
+		if (
+			not self.mode_of_payment
+			and self.party_type
+			and self.party
+			and (party_mode_of_payment := get_party_mode_of_payment(self.party_type, self.party))
+		):
+			self.set("mode_of_payment", party_mode_of_payment)
+		# @dokos
+
 		if self.paid_from and (not self.paid_from_account_currency or not self.paid_from_account_type):
 			acc = get_account_details(self.paid_from, self.posting_date, self.cost_center)
 			self.paid_from_account_currency = acc.account_currency
