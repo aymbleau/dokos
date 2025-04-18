@@ -36,8 +36,9 @@
    "read_only": 1
   }
  ],
+ "grid_page_length": 50,
  "links": [],
- "modified": "2025-01-15 16:00:22.696958",
+ "modified": "2025-04-11 15:20:07.555295",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Stock Entry Type",
@@ -86,6 +87,8 @@
   }
  ],
  "quick_entry": 1,
+ "restrict_to_domain": "Stocks",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "ASC",
  "states": [],

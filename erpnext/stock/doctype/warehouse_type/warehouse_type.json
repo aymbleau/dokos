@@ -15,7 +15,7 @@
   }
  ],
  "links": [],
- "modified": "2024-03-27 13:10:59.427114",
+ "modified": "2025-04-11 15:22:51.052477",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Warehouse Type",
@@ -104,6 +104,8 @@
   }
  ],
  "quick_entry": 1,
+ "restrict_to_domain": "Stocks",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "ASC",
  "states": [],

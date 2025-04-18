@@ -1,4 +1,11 @@
 restricted_fields:
+  Quotation Item:
+    - stock_uom
+    - stock_qty
+    - available_quantity_section
+    - stock_uom_rate
+    - reference
+    - item_balance
   Sales Order:
     - set_warehouse
   Sales Order Item:
@@ -7,6 +14,21 @@ restricted_fields:
     - actual_qty
     - ordered_qty
     - picked_qty
+    - material_request
+    - material_request_item
+  Delivery Note:
+    - set_warehouse
+  Delivery Note Item:
+    - set_warehouse
+    - conversion_factor
+    - stock_qty_sec_break
+    - stock_qty_sec_break
+    - warehouse
+    - target_warehouse
+    - pick_list_item
+    - available_qty_section
+    - material_request
+    - material_request_item
   Sales Invoice:
     - update_stock
   Sales Invoice Item:
@@ -23,10 +45,61 @@ restricted_fields:
     - safety_stock
   Item Default:
     - default_warehouse
+  Purchase Order:
+    - set_warehouse
+    - set_reserve_warehouse
+  Purchase Order Item:
+    - warehouse_and_reference
+    - projected_qty
+    - conversion_factor
+    - stock_qty
+    - material_request
+    - material_request_item
+  Purchase Receipt:
+    - set_warehouse
+    - rejected_warehouse
+  Purchase Receipt Item:
+    - stock_uom
+    - conversion_factor
+    - tracking_section
+    - stock_uom_rate
+    - warehouse
+    - rejected_warehouse
+    - from_warehouse
+    - material_request
+    - material_request_item
+    - return_qty_from_rejected_warehouse
+    - section_break_45
+    - section_break_3vxt
+  Purchase Invoice:
+    - update_stock
+  Purchase Invoice Item:
+    - update_stock
+    - conversion_factor
+    - warehouse_section
+    - section_break_rqbe
+    - material_request
+    - material_request_item
 
 
 disabled_properties:
   - doctype: "Sales Invoice Item"
+    fieldname: "conversion_factor"
+    property: "default"
+    value: 1
+  - doctype: "Delivery Note Item"
+    fieldname: "conversion_factor"
+    property: "default"
+    value: 1
+  - doctype: "Sales Order Item"
+    fieldname: "conversion_factor"
+    property: "default"
+    value: 1
+  - doctype: "Purchase Order Item"
+    fieldname: "conversion_factor"
+    property: "default"
+    value: 1
+  - doctype: "Purchase Invoice Item"
     fieldname: "conversion_factor"
     property: "default"
     value: 1

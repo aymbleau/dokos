@@ -339,12 +339,13 @@
    "label": "Qty in WIP Warehouse"
   }
  ],
+ "grid_page_length": 50,
  "hide_toolbar": 1,
  "in_create": 1,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-09-19 15:28:24.726283",
+ "modified": "2025-04-11 15:22:06.734191",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Stock Reservation Entry",
@@ -450,6 +451,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Stocks",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
