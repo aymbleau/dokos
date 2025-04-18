@@ -5,8 +5,9 @@ import frappe
 from frappe import _
 
 field_map = {
-	"Contact": ["first_name", "last_name", "phone", "mobile_no", "email_id", "is_primary_contact"],
+	"Contact": ["name", "first_name", "last_name", "phone", "mobile_no", "email_id", "is_primary_contact"],
 	"Address": [
+		"name",
 		"address_line1",
 		"address_line2",
 		"city",
@@ -30,6 +31,12 @@ def get_columns(filters):
 	columns = [
 		f"{_(party_type)}:Link/{party_type}",
 		f"{_(frappe.unscrub(str(party_type_value)))}::150",
+		{
+			"label": _("Address"),
+			"fieldtype": "Link",
+			"options": "Address",
+			"hidden": 1,
+		},
 		_("Address Line 1"),
 		_("Address Line 2"),
 		_("Postal Code"),
@@ -37,6 +44,7 @@ def get_columns(filters):
 		_("State"),
 		_("Country"),
 		"{}:Check".format(_("Is Primary Address")),
+		{"label": _("Contact"), "fieldtype": "Link", "options": "Contact", "hidden": 1},
 		_("First Name"),
 		_("Last Name"),
 		_("Phone"),
