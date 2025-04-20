@@ -7,6 +7,9 @@ restricted_fields:
     - expense_account
     - default_provisional_account
     - income_account
+    - deferred_accounting_defaults_section
+  Item Tax:
+    - income_expense_section
   Sales Invoice:
     - debit_to
     - accounting_journal
@@ -15,6 +18,36 @@ restricted_fields:
     - income_account
     - expense_account
     - enable_deferred_revenue
+  Delivery Note Item:
+    - expense_account
+  Purchase Order Item:
+    - accounting_details
+  Purchase Receipt Item:
+    - accounting_details
+  Purchase Invoice:
+    - accounting_details_section
+  Purchase Invoice Item:
+    - accounting
+    - deferred_expense_account
+
+disabled_properties:
+  - doctype: "Sales Invoice Item"
+    fieldname: "income_account"
+    property: "default"
+    value: frappe.get_value("Company", frappe.db.get_single_value("Global Defaults", "default_company"), "default_income_account")
+  - doctype: "Item"
+    fieldname: "accounting"
+    property: "label"
+    value: "Default Values"
+  - doctype: "Item"
+    fieldname: "default_values_section"
+    property: "label"
+    value: ""
+  - doctype: "Delivery Note Item"
+    fieldname: "accounting_details_section"
+    property: "label"
+    value: ""
+  
 
 domain:
   title: Accounting
