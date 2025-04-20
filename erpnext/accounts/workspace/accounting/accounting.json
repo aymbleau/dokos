@@ -733,7 +733,7 @@
    "type": "Link"
   }
  ],
- "modified": "2023-10-19 09:33:32.606327",
+ "modified": "2025-04-20 22:29:52.711657",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounting",
@@ -742,6 +742,7 @@
  "parent_page": "Finance",
  "public": 1,
  "quick_lists": [],
+ "restrict_to_domain": "Accounting",
  "roles": [],
  "sequence_id": 3.0,
  "shortcuts": [
