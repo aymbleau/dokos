@@ -146,12 +146,12 @@
   "contact_display",
   "contact_mobile",
   "contact_email",
-  "shipping_address_section",
-  "shipping_address",
-  "shipping_address_display",
-  "column_break_126",
+  "company_shipping_address_section",
   "dispatch_address",
   "dispatch_address_display",
+  "column_break_126",
+  "shipping_address",
+  "shipping_address_display",
   "company_billing_address_section",
   "billing_address",
   "column_break_130",
@@ -1553,6 +1553,11 @@
   {
    "fieldname": "column_break_58",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company_shipping_address_section",
+   "fieldtype": "Section Break",
+   "label": "Shipping Address"
   },
   {
    "fieldname": "column_break_126",
