@@ -296,6 +296,9 @@ def update_qty(bin_name, args):
 		update_modified=True,
 	)
 
+	for hook in frappe.get_hooks("after_bin_qty_update"):  # @dokos
+		frappe.get_attr(hook)(bin_name)
+
 
 def get_actual_qty(item_code, warehouse):
 	sle = frappe.qb.DocType("Stock Ledger Entry")
