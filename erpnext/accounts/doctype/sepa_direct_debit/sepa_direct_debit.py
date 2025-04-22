@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder.custom import ConstantColumn
-from frappe.utils import cint, flt, getdate, now_datetime, nowdate
+from frappe.utils import flt, getdate, now_datetime, nowdate
 from pypika.terms import ExistsCriterion
 
 exclude_from_linked_with = True
@@ -186,7 +186,7 @@ class SepaDirectDebit(Document):
 			for ref in pe.references:
 				sales_invoices += "/" + ref.reference_name
 
-			payment_amount = cint(payment_entry.amount * 100)
+			payment_amount = round(payment_entry.amount * 100)
 
 			payment = {
 				"name": customer,
@@ -222,7 +222,7 @@ class SepaDirectDebit(Document):
 			if not bank_account.iban:
 				frappe.throw(_("Please add an IBAN to bank account {0}").format(supplier_bank_account))
 
-			payment_amount = cint(payment_entry.amount * 100)
+			payment_amount = round(payment_entry.amount * 100)
 
 			payment = {
 				"name": payment_entry.against_account,
