@@ -281,11 +281,8 @@ erpnext.PointOfSale.ItemCart = class {
 	toggle_item_highlight(item) {
 		// @dokos
 		const $cart_item = $(item);
-		const item_is_highlighted = !this.$numpad_section.is(":visible");
-		this.$cart_container.find(".cart-item-wrapper").css({
-			"background-color": "",
-			"box-shadow": "",
-		});
+		const item_is_highlighted = $cart_item.attr("style") == "background-color: var(--control-bg);";
+
 		if (!item || item_is_highlighted) {
 			this.item_is_selected = false;
 		} else {
