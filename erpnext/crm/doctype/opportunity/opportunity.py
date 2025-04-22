@@ -358,6 +358,7 @@ class Opportunity(TransactionBase, CRMNote):
 
 @frappe.whitelist()
 def get_item_details(item_code, qty=0, customer=None, uom=None):
+	# @dokos
 	from erpnext.accounts.party import get_default_price_list
 	from erpnext.stock.get_item_details import get_conversion_factor, get_price_list_rate_for
 
@@ -383,7 +384,7 @@ def get_item_details(item_code, qty=0, customer=None, uom=None):
 		"brand": item and item[0]["brand"] or "",
 		"price": item
 		and get_price_list_rate_for(
-			args={
+			{
 				"price_list": default_price_list,
 				"uom": uom or (item and item[0]["stock_uom"]),
 				"ignore_party": not customer,
