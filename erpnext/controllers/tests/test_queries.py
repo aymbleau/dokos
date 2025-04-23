@@ -101,7 +101,7 @@ class TestQueries(IntegrationTestCase):
 		)
 		ps.save()
 
-		user = create_user("test_employee_query@example.com", ("Accounts User", "HR User"))
+		user = create_user("test_employee_query@example.com", *("Accounts User", "HR User"))
 		add_user_permissions(
 			{
 				"user": user.name,
