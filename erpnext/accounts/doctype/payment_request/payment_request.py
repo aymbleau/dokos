@@ -830,16 +830,19 @@ def get_gateway_details(args):  # nosemgrep
 		return get_payment_gateway_account(filters)
 
 	if args.get("mode_of_payment"):
-		if payment_gateway := frappe.db.get_value(
-			"Mode of Payment", args.get("mode_of_payment"), "payment_gateway"
-		):
+		payment_gateway = frappe.db.get_value(
+			"Mode of Payment Account",
+			{
+				"parent": args.get("mode_of_payment"),
+				"parenttype": "Mode of Payment",
+				"parentfield": "accounts",
+				"company": frappe.db.get_value(args.dt, args.dn, "company"),
+			},
+			"payment_gateway",
+		)
+		if payment_gateway:
 			filters.update({"payment_gateway": payment_gateway})
 			return get_payment_gateway_account(filters)
-		return {}
-
-	if args.order_type == "Shopping Cart":
-		payment_gateway_account = _get_shopping_cart_settings().payment_gateway_account
-		return get_payment_gateway_account(payment_gateway_account)
 
 	filters.update({"is_default": 1})
 	gateway_account = get_payment_gateway_account(filters)
