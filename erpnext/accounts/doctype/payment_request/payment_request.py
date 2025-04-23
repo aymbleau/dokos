@@ -1178,13 +1178,20 @@ def get_gateway_details(args):  # nosemgrep @dokos
 		filters.update({"payment_gateway": args.get("payment_gateway")})
 		return get_payment_gateway_account(filters)
 
-	if args.get("mode_of_payment") and (
-		payment_gateway := frappe.db.get_value(
-			"Mode of Payment", args.get("mode_of_payment"), "payment_gateway"
+	if args.get("mode_of_payment"):
+		payment_gateway = frappe.db.get_value(
+			"Mode of Payment Account",
+			{
+				"parent": args.get("mode_of_payment"),
+				"parenttype": "Mode of Payment",
+				"parentfield": "accounts",
+				"company": frappe.db.get_value(args.dt, args.dn, "company"),
+			},
+			"payment_gateway",
 		)
-	):
-		filters.update({"payment_gateway": payment_gateway})
-		return get_payment_gateway_account(filters)
+		if payment_gateway:
+			filters.update({"payment_gateway": payment_gateway})
+			return get_payment_gateway_account(filters)
 
 	filters.update({"is_default": 1})
 	gateway_account = get_payment_gateway_account(filters)
