@@ -47991,23 +47991,23 @@ msgstr "Ligne #{0} : {1} quantités disponibles à réserver pour l'article {2}"
 
 #: stock/doctype/stock_entry/stock_entry.py:644
 msgid "Row #{0}: Operation {1} is not completed for {2} qty of finished goods in Work Order {3}. Please update operation status via Job Card {4}."
-msgstr "Ligne #{0}: L'opération {1} n'est pas terminée pour la qté de produits finis {2} dans l'ordre de travail {3}. Veuillez mettre à jour le statut des opérations via la carte de travail {4}."
+msgstr "Ligne #{0} : L'opération {1} n'est pas terminée pour la qté de produits finis {2} dans l'ordre de travail {3}. Veuillez mettre à jour le statut des opérations via la carte de travail {4}."
 
 #: accounts/doctype/bank_clearance/bank_clearance.py:74
 msgid "Row #{0}: Payment document is required to complete the transaction"
-msgstr "Ligne #{0}: un document de paiement est nécessaire pour compléter cette transaction"
+msgstr "Ligne #{0} : un document de paiement est nécessaire pour compléter cette transaction"
 
 #: manufacturing/doctype/production_plan/production_plan.py:932
 msgid "Row #{0}: Please select Item Code in Assembly Items"
-msgstr "Ligne #{0}: Veuillez sélectionner un code article dans les articles à assembler"
+msgstr "Ligne #{0} : Veuillez sélectionner un code article dans les articles à assembler"
 
 #: manufacturing/doctype/production_plan/production_plan.py:935
 msgid "Row #{0}: Please select the BOM No in Assembly Items"
-msgstr "Ligne #{0}: Veuillez sélectionner un numéro de nomenclature parmi les articles d'assemblage"
+msgstr "Ligne #{0} : Veuillez sélectionner un numéro de nomenclature parmi les articles d'assemblage"
 
 #: manufacturing/doctype/production_plan/production_plan.py:929
 msgid "Row #{0}: Please select the Sub Assembly Warehouse"
-msgstr "Ligne #{0}: Veuillez sélectionner un numéro de nomenclature parmi les articles d'assemblage"
+msgstr "Ligne #{0} : Veuillez sélectionner l'entrepôt de sous-assemblage"
 
 #: stock/doctype/item/item.py:517
 msgid "Row #{0}: Please set reorder quantity"
@@ -48024,7 +48024,7 @@ msgstr "Ligne #{0} : La quantité a augmenté de {1}"
 #: assets/doctype/asset_capitalization/asset_capitalization.py:260
 #: assets/doctype/asset_capitalization/asset_capitalization.py:306
 msgid "Row #{0}: Qty must be a positive number"
-msgstr "Ligne #{0}: La quantité doit être un nombre positif"
+msgstr "Ligne #{0} : La quantité doit être un nombre positif"
 
 #: stock/doctype/stock_reservation_entry/stock_reservation_entry.py:264
 msgid "Row #{0}: Qty should be less than or equal to Available Qty to Reserve (Actual Qty - Reserved Qty) {1} for Iem {2} against Batch {3} in Warehouse {4}."
