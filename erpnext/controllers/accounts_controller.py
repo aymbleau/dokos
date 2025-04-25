@@ -1114,6 +1114,7 @@ class AccountsController(TransactionBase):
 						"taxes",
 						{
 							"charge_type": row.get("charge_type") or "On Net Total",  # @dokos
+							"add_deduct_tax": row.get("add_deduct_tax"),  # @dokos
 							"account_head": account_head,
 							"rate": 0,
 							"description": row.get("description") or account_head,  # @dokos
@@ -3128,10 +3129,14 @@ def get_default_taxes_and_charges(
 
 	default_tax = None
 	if tax_category:
-		default_tax = frappe.db.get_value(master_doctype, {"tax_category": tax_category, "company": company})
+		default_tax = frappe.db.get_value(
+			master_doctype, {"tax_category": tax_category, "company": company, "disabled": 0}
+		)
 
 	if not default_tax:
-		default_tax = frappe.db.get_value(master_doctype, {"is_default": 1, "company": company})
+		default_tax = frappe.db.get_value(
+			master_doctype, {"is_default": 1, "company": company, "disabled": 0}
+		)
 
 	return {
 		"taxes_and_charges": default_tax,
