@@ -4,6 +4,11 @@
 erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 	setup() {
 		this.fetch_round_off_accounts();
+
+		if (this.frm.fields_dict["taxes"] && erpnext.TaxesTableUI) {
+			this.frm.taxes_table_ui = new erpnext.TaxesTableUI({ frm: this.frm });
+			this.frm.taxes_table_ui?.trigger();
+		}
 	}
 
 	apply_pricing_rule_on_item(item) {
@@ -84,6 +89,7 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 		}
 
 		this.frm.refresh_fields();
+		this.frm.taxes_table_ui?.trigger();
 	}
 
 	calculate_discount_amount() {
