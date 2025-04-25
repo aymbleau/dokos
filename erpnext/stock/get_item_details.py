@@ -710,7 +710,7 @@ def get_item_tax_map(company, item_tax_template, as_json=True):
 									"account": d.tax_type,
 									"rate": d.tax_rate,
 									"add_deduct_tax": d.add_deduct_tax,
-									"description": strip_html(d.description),
+									"description": strip_html(d.description or ""),
 									"included_in_print_rate": d.get("included_in_print_rate", 0),
 								}
 							)
@@ -722,7 +722,7 @@ def get_item_tax_map(company, item_tax_template, as_json=True):
 							"account": d.tax_type,
 							"rate": d.tax_rate,
 							"add_deduct_tax": d.add_deduct_tax,
-							"description": strip_html(d.description),
+							"description": strip_html(d.description or ""),
 							"included_in_print_rate": d.get("included_in_print_rate", 0),
 						}
 					)
