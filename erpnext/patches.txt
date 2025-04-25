@@ -276,6 +276,7 @@ erpnext.patches.dokos.v4_0.reset_itemised_taxes_for_multi_vat
 erpnext.patches.dokos.v5_0.move_customer_supplier_to_party_in_pr
 erpnext.patches.dokos.v4_0.move_payment_gateway_to_mop_accounts
 erpnext.patches.dokos.v5_0.migrate_venue_module
+erpnext.patches.dokos.v4_0.migrate_shipping_tax_to_item_tax_template
 
 
 [post_model_sync]
