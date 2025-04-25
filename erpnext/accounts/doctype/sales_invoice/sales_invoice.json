@@ -73,6 +73,7 @@
   "named_place",
   "section_break_40",
   "taxes",
+  "taxes_html",
   "section_break_43",
   "base_total_taxes_and_charges",
   "column_break_47",
@@ -1912,6 +1913,11 @@
    "label": "Clearance Date",
    "no_copy": 1,
    "print_hide": 1
+  },
+  {
+   "fieldname": "taxes_html",
+   "fieldtype": "HTML",
+   "label": "Taxes"
   }
  ],
  "icon": "uil uil-file-alt",
@@ -1926,7 +1932,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2025-02-06 15:59:54.636202",
+ "modified": "2025-04-25 10:24:58.914592",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",

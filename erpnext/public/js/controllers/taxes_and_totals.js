@@ -106,6 +106,8 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 		this.manipulate_grand_total_for_inclusive_tax();
 		this.calculate_totals();
 		this._cleanup();
+
+		this.frm._taxes_table_ui?.trigger();
 	}
 
 	validate_conversion_rate() {

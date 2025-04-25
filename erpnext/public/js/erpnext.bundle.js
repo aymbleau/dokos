@@ -39,6 +39,7 @@ import "./financial_statements.js";
 import "./projects/pm/ProjectManagementView.js";
 import "./sales_trends_filters.js";
 import "./purchase_trends_filters.js";
+import "./controllers/taxes.js";
 
 // import { sum } from 'frappe/public/utils/util.js'
 

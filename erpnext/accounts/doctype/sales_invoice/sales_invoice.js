@@ -14,6 +14,8 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends e
 	setup(doc) {
 		this.setup_posting_date_time_check();
 		super.setup(doc);
+
+		this.frm._taxes_table_ui = new erpnext.TaxesTableUI({ frm: this.frm });
 	}
 	company() {
 		super.company();
@@ -49,6 +51,7 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends e
 	refresh(doc, dt, dn) {
 		const me = this;
 		super.refresh();
+		this.frm._taxes_table_ui?.trigger();
 		if (this.frm?.msgbox && this.frm.msgbox.$wrapper.is(":visible")) {
 			// hide new msgbox
 			cur_frm.msgbox.hide();
@@ -160,6 +163,7 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends e
 					cur_frm.cscript.make_maintenance_schedule();
 				}, __('Create'));
 			}
+
 		}
 
 		// Show buttons only when pos view is active
