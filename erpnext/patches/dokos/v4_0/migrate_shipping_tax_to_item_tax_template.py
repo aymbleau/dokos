@@ -3,7 +3,6 @@ import frappe
 
 def execute():
 	item_tax_map = get_item_tax_map()
-	print(item_tax_map)
 
 	for shipping_rule in frappe.get_all("Shipping Rule"):
 		doc = frappe.get_doc("Shipping Rule", shipping_rule)
