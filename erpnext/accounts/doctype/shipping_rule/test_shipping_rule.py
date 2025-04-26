@@ -44,17 +44,15 @@ class TestShippingRule(IntegrationTestCase):
 	def test_with_taxes_on_shipping(self):
 		frappe.get_doc(
 			{
-				"doctype": "Sales Taxes and Charges Template",
+				"doctype": "Item Tax Template",
 				"title": "_Test Tax for Shipping Rule",
 				"company": "_Test Company",
 				"taxes": [
 					{
-						# magically transforms into "On Previous Row Amount"
-						"charge_type": "On Net Total",
-						"account_head": "Sales Expenses - _TC",
-						"cost_center": "Main - _TC",
+						"add_deduct_tax": "Add",
+						"tax_type": "Sales Expenses - _TC",
 						"description": "Shipping Tax",
-						"rate": 20,
+						"tax_rate": 20,
 					}
 				],
 			}
