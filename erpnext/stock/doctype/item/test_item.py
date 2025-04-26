@@ -276,53 +276,60 @@ class TestItem(IntegrationTestCase):
 			"_Test Account Excise Duty @ 10 - _TC": [
 				{
 					"account": "_Test Account Excise Duty - _TC",
-					"description": None,
-					"included_in_print_rate": 0,
 					"rate": 10.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
 				}
 			],
 			"_Test Account Excise Duty @ 12 - _TC": [
 				{
 					"account": "_Test Account Excise Duty - _TC",
-					"description": None,
-					"included_in_print_rate": 0,
 					"rate": 12.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
 				}
 			],
 			"_Test Account Excise Duty @ 15 - _TC": [
 				{
 					"account": "_Test Account Excise Duty - _TC",
-					"description": None,
-					"included_in_print_rate": 0,
 					"rate": 15.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
 				}
 			],
 			"_Test Account Excise Duty @ 20 - _TC": [
 				{
 					"account": "_Test Account Excise Duty - _TC",
-					"description": None,
-					"included_in_print_rate": 0,
 					"rate": 20.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
 				}
 			],
 			"_Test Item Tax Template 1 - _TC": [
 				{
 					"account": "_Test Account Excise Duty - _TC",
-					"description": None,
-					"included_in_print_rate": 0,
 					"rate": 5.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
 				},
 				{
 					"account": "_Test Account Education Cess - _TC",
-					"description": None,
-					"included_in_print_rate": 0,
 					"rate": 10.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
 				},
 				{
 					"account": "_Test Account S&H Education Cess - _TC",
-					"description": None,
-					"included_in_print_rate": 0,
 					"rate": 15.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
 				},
 			],
 		}
