@@ -11,7 +11,7 @@ from frappe.model.document import Document
 from frappe.model.meta import get_field_precision
 from frappe.model.utils import get_fetch_values
 from frappe.query_builder.functions import IfNull, Min, Sum
-from frappe.utils import add_days, add_months, cint, cstr, flt, getdate, parse_json
+from frappe.utils import add_days, add_months, cint, cstr, flt, getdate, parse_json, strip_html
 
 import erpnext
 from erpnext import get_company_currency
@@ -837,8 +837,9 @@ def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = N
 			item_tax_map.append(  # @dokos
 				{
 					"account": t.get("account_head"),
+					"add_deduct_tax": t.get("add_deduct_tax"),
 					"rate": t.get("rate"),
-					"description": t.get("description"),
+					"description": strip_html(t.get("description") or ""),
 					"included_in_print_rate": t.get("included_in_print_rate", 0),
 				}
 			)
@@ -855,7 +856,8 @@ def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = N
 								{
 									"account": d.tax_type,
 									"rate": d.tax_rate,
-									"description": d.description,
+									"add_deduct_tax": d.add_deduct_tax,
+									"description": strip_html(d.description or ""),
 									"included_in_print_rate": d.get("included_in_print_rate", 0),
 								}
 							)
@@ -866,7 +868,8 @@ def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = N
 						{
 							"account": d.tax_type,
 							"rate": d.tax_rate,
-							"description": d.description,
+							"add_deduct_tax": d.add_deduct_tax,
+							"description": strip_html(d.description or ""),
 							"included_in_print_rate": d.get("included_in_print_rate", 0),
 						}
 					)

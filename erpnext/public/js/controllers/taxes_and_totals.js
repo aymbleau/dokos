@@ -340,6 +340,7 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 				if (!found) {
 					let child = frappe.model.add_child(me.frm.doc, "taxes");
 					child.charge_type = "On Net Total";
+					child.add_deduct_tax = tax.add_deduct_tax; // @dokos
 					child.account_head = tax.account;
 					child.description = tax.description;
 					child.rate = 0;
