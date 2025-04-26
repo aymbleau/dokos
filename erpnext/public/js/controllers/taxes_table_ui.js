@@ -7,6 +7,7 @@ class TaxesTableUI {
     this._wrapper = null;
 
     this.hideStandardTable();
+    this.disableTaxTemplateField();
   }
 
   trigger() {
@@ -41,6 +42,10 @@ class TaxesTableUI {
     this.frm.fields_dict.taxes.$wrapper.get(0).style.display = "none";
   }
 
+  disableTaxTemplateField() {
+    this.frm.toggle_enable("taxes_and_charges", false);
+  }
+
   showStandardTable() {
     if (!this.frm?.fields_dict.taxes) return;
     this.frm.fields_dict.taxes.$wrapper.get(0).style.display = "";
@@ -59,7 +64,7 @@ class TaxesTableUI {
     const div = document.createElement("div");
     this.wrapper.innerHTML = "";
     this.wrapper.append(div);
-    div.classList.add("frappe-control", "mb-4");
+    div.classList.add("frappe-control", "mb-4", "border-bottom");
 
     const title = document.createElement("label");
     title.classList.add("control-label");
@@ -81,7 +86,8 @@ class TaxesTableUI {
     }
 
     for (const row of rows) {
-      div.append(row.render());
+      const rowElem = await row.render();
+      div.append(rowElem);
     }
 
     const footer = document.createElement("div");
@@ -91,7 +97,7 @@ class TaxesTableUI {
 
     const addTemplateButton = document.createElement("button");
     addTemplateButton.classList.add("btn", "btn-default");
-    addTemplateButton.textContent = "Ajouter un modèle de taxes et frais";
+    addTemplateButton.textContent = __("Add other taxes and charges");
     addTemplateButton.addEventListener("click", () => {
       this.showSelectTemplateDialog();
     })
@@ -100,7 +106,7 @@ class TaxesTableUI {
     const toggleTableButton = document.createElement("button");
     footer.append(toggleTableButton);
     toggleTableButton.classList.add("btn", "btn-default");
-    toggleTableButton.textContent = "Afficher/Masquer la table détaillée";
+    toggleTableButton.textContent = __("Toggle the detailed tax table");
     toggleTableButton.addEventListener("click", () => {
       this.toggleStandardTable();
     });
@@ -161,24 +167,49 @@ class TaxesTableUiRow {
     this.table = table;
   }
 
-  render() {
+  async render() {
     const div = document.createElement("div");
     this.rowElement = div;
 
-    div.classList.add("flex", "align-center", "border", "p-2");
+    div.classList.add("flex", "align-center", "p-2");
     div.style.gap = "1em";
 
     if (this.break) {
       div.classList.add("mt-2");
     }
 
-    const writeable = this.table.frm.fields_dict.taxes.disp_status == "Write";
+    const writeable = frappe.perm.get_field_display_status(this.table.frm.fields_dict.taxes.df, this.table.frm.doc) == "Write";
+
+    const isVAT = await this.is_vat_account()
 
     const isAmountWrite = this.tax.charge_type == "Actual";
     const isAmountReadOnly = this.tax.charge_type != "Actual";
     const isRateWrite = false; // this.tax.charge_type != "Actual";
-    const isItemVAT = this.tax.rate == 0;
-    const isVAT = this.tax.account_head.startsWith("445"); // TODO
+    const isItemVAT = isVAT && (this.tax.rate == 0);
+
+    const right = document.createElement("div");
+    right.classList.add("flex", "align-center");
+    right.style.gap = "0.5em";
+    right.style.marginLeft = "auto";
+    div.append(right);
+
+    const desc = document.createElement("div");
+    right.append(desc);
+    desc.textContent = this.tax.description;
+
+    if (isVAT) {
+      if (isItemVAT) {
+        const badge = document.createElement("div");
+        right.append(badge);
+        badge.classList.add("indicator-pill", "no-indicator-dot", "whitespace-nowrap", "small", "green");
+        badge.textContent = __("Item Tax");
+      } else {
+        const badge = document.createElement("div");
+        right.append(badge);
+        badge.classList.add("indicator-pill", "no-indicator-dot", "whitespace-nowrap", "small", "yellow");
+        badge.textContent = __("Tax");
+      }
+    }
 
     if (isRateWrite) {
       this.appendControl(__("Tax Rate"), "rate", { fieldtype: "Percent", read_only: !writeable, reqd: 1 });
@@ -188,30 +219,6 @@ class TaxesTableUiRow {
       this.appendControl(__("Tax Amount"), "tax_amount", { fieldtype: "Currency", read_only: 1 });
     } else if (isAmountWrite) {
       this.appendControl(__("Tax Amount"), "tax_amount", { fieldtype: "Currency", read_only: !writeable, reqd: 1 });
-    }
-
-    const desc = document.createElement("div");
-    div.append(desc);
-    desc.textContent = this.tax.description;
-
-    const right = document.createElement("div");
-    right.classList.add("flex", "align-center");
-    right.style.gap = "0.5em";
-    right.style.marginLeft = "auto";
-    div.append(right);
-
-    if (isVAT) {
-      if (isItemVAT) {
-        const badge = document.createElement("div");
-        right.append(badge);
-        badge.classList.add("indicator-pill", "no-indicator-dot", "whitespace-nowrap", "small", "green");
-        badge.textContent = "TVA par article";
-      } else {
-        const badge = document.createElement("div");
-        right.append(badge);
-        badge.classList.add("indicator-pill", "no-indicator-dot", "whitespace-nowrap", "small", "yellow");
-        badge.textContent = "TVA";
-      }
     }
 
     // const accountHead = document.createElement("div");
@@ -224,7 +231,7 @@ class TaxesTableUiRow {
       deleteButton.classList.add("btn", "btn-default", "icon-btn");
       deleteButton.innerHTML = frappe.utils.icon("uil uil-trash-alt");
       deleteButton.addEventListener("click", this.deleteRow.bind(this));
-      right.append(deleteButton);
+      div.append(deleteButton);
     }
 
     return div;
@@ -262,7 +269,6 @@ class TaxesTableUiRow {
   /** @private */
   appendControl(/** @type {string} */ label, /** @type {string} */ key, /** @type {object} */ df) {
     const wrapper = document.createElement("div");
-    wrapper.style.width = "100px";
     this.rowElement.append(wrapper);
 
     const control = frappe.ui.form.make_control({
@@ -273,7 +279,6 @@ class TaxesTableUiRow {
         fieldname: key,
         placeholder: label,
         default: this.tax[key],
-        input_class: "input-xs",
         change: () => {
           const value = control.get_value();
           if (value && this.tax[key] && value !== this.tax[key]) {
@@ -286,6 +291,11 @@ class TaxesTableUiRow {
     control.set_input(this.tax[key]);
     control.input_area.style.margin = "0px";
     return control;
+  }
+
+  async is_vat_account() {
+    const result = await frappe.db.get_value("Account", this.tax.account_head, "account_type");
+    return result?.message?.account_type == "Tax";
   }
 }
 
