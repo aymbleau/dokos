@@ -66,7 +66,7 @@ def get():
 				_("Print and Stationery"): {},
 				_("Round Off"): {"account_type": "Round Off"},
 				_("Salary"): {},
-				_("Sales Expenses"): {},
+				_("Sales Expenses"): {"account_type": "Expense Account"},
 				_("Telephone Expenses"): {},
 				_("Travel Expenses"): {},
 				_("Utility Expenses"): {},
