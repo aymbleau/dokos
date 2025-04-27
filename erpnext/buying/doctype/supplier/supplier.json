@@ -35,6 +35,13 @@
   "column_break_30",
   "website",
   "language",
+  "customer_numbers",
+  "dashboard_tab",
+  "tax_tab",
+  "tax_id",
+  "column_break_27",
+  "tax_category",
+  "tax_withholding_category",
   "contact_and_address_tab",
   "address_contacts",
   "address_html",
@@ -479,52 +486,10 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "mode_of_payment",
-   "fieldtype": "Link",
-   "label": "Default Mode of Payment",
-   "options": "Mode of Payment"
-  },
-  {
-   "fieldname": "détails_tab",
-   "fieldtype": "Tab Break",
-   "label": "Détails"
-  },
-  {
-   "fieldname": "activities_tab",
-   "fieldtype": "Tab Break",
-   "label": "Activities"
-  },
-  {
-   "fieldname": "open_activities_html",
-   "fieldtype": "HTML",
-   "label": "Open Activities HTML"
-  },
-  {
-   "fieldname": "all_activities_section",
-   "fieldtype": "Section Break",
-   "label": "All Activities"
-  },
-  {
-   "fieldname": "all_activities_html",
-   "fieldtype": "HTML",
-   "label": "All Activities HTML"
-  },
-  {
-   "fieldname": "notes_tab",
-   "fieldtype": "Tab Break",
-   "label": "Notes"
-  },
-  {
-   "fieldname": "notes_html",
-   "fieldtype": "HTML",
-   "label": "Notes HTML"
-  },
-  {
-   "fieldname": "notes",
+   "fieldname": "customer_numbers",
    "fieldtype": "Table",
-   "hidden": 1,
-   "label": "Notes",
-   "options": "CRM Note"
+   "label": "Customer Numbers",
+   "options": "Customer Number At Supplier"
   }
  ],
  "grid_page_length": 50,
@@ -538,7 +503,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2025-03-13 16:22:29.131340",
+ "modified": "2025-04-27 12:07:10.859758",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier",
