@@ -44,6 +44,8 @@
   "language",
   "column_break_45",
   "customer_details",
+  "supplier_numbers",
+  "dashboard_tab",
   "contact_and_address_tab",
   "address_contacts",
   "address_html",
@@ -642,42 +644,11 @@
    "label": "Last Name"
   },
   {
-   "fieldname": "activities_tab",
-   "fieldtype": "Tab Break",
-   "label": "Activities"
-  },
-  {
-   "fieldname": "open_activities_html",
-   "fieldtype": "HTML",
-   "label": "Open Activities HTML"
-  },
-  {
-   "fieldname": "all_activities_section",
-   "fieldtype": "Section Break",
-   "label": "All Activities"
-  },
-  {
-   "fieldname": "all_activities_html",
-   "fieldtype": "HTML",
-   "label": "All Activities HTML"
-  },
-  {
-   "depends_on": "eval:!doc.__islocal",
-   "fieldname": "notes_tab",
-   "fieldtype": "Tab Break",
-   "label": "Notes"
-  },
-  {
-   "fieldname": "notes_html",
-   "fieldtype": "HTML",
-   "label": "Notes HTML"
-  },
-  {
-   "fieldname": "notes",
+   "description": "Supplier numbers assigned by the customer",
+   "fieldname": "supplier_numbers",
    "fieldtype": "Table",
-   "hidden": 1,
-   "label": "Notes",
-   "options": "CRM Note"
+   "label": "Supplier Numbers",
+   "options": "Supplier Number At Customer"
   }
  ],
  "grid_page_length": 50,
@@ -692,7 +663,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2025-03-13 11:38:04.128048",
+ "modified": "2025-04-27 12:01:29.549008",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",
