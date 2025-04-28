@@ -66,11 +66,6 @@ class TaxesTableUI {
     this.wrapper.append(div);
     div.classList.add("frappe-control", "mb-4", "border-bottom");
 
-    const title = document.createElement("label");
-    title.classList.add("control-label");
-    title.textContent = __("Taxes");
-    div.append(title);
-
     /** @type {TaxesAndCharges[]} */
     const taxes = this.getTaxesAndCharges();
 
@@ -85,13 +80,26 @@ class TaxesTableUI {
       rows.push(row);
     }
 
+    let currentTitle = null;
     for (const row of rows) {
+      if (row.title && row.title != currentTitle) {
+        currentTitle = row.title;
+
+        const row_title_wrapper = document.createElement("div");
+        row_title_wrapper.classList.add("flex", "justify-content-end");
+
+        const row_title = document.createElement("label");
+        row_title.classList.add("control-label", "taxes-row-title");
+        row_title.textContent = row.title;
+        row_title_wrapper.append(row_title);
+        div.append(row_title_wrapper);
+      }
       const rowElem = await row.render();
       div.append(rowElem);
     }
 
     const footer = document.createElement("div");
-    footer.classList.add("my-4", "flex", "flex-wrap", "rounded", "items-center");
+    footer.classList.add("my-4", "flex", "flex-wrap", "rounded", "justify-content-end");
     footer.style.gap = "0.5em";
     div.append(footer);
 
@@ -152,6 +160,7 @@ class TaxesTableUI {
         tax.row_id = cint(tax.row_id) + offset - 1;
       }
       frappe.model.set_value(row.doctype, row.name, pick(tax, TAX_TEMPLATE_KEYS));
+      frappe.model.set_value(row.doctype, row.name, "title", templateDoc.title);
       offset += 1;
     }
     this.frm.refresh_field("taxes");
@@ -165,6 +174,7 @@ class TaxesTableUiRow {
     this.tax = taxRow;
     this.break = false;
     this.table = table;
+    this.title = taxRow.title;
   }
 
   async render() {
@@ -281,7 +291,7 @@ class TaxesTableUiRow {
         default: this.tax[key],
         change: () => {
           const value = control.get_value();
-          if (value && this.tax[key] && value !== this.tax[key]) {
+          if (value && this.tax.hasOwnProperty(key) && value !== this.tax[key]) {
             frappe.model.set_value(this.tax.doctype, this.tax.name, key, value);
           }
         },

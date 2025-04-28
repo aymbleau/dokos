@@ -197,6 +197,15 @@
 	justify-content: center;
 }
 
+// @dokos
+.taxes-row-title {
+	font-size: var(--text-lg);
+	font-weight: var(--weight-semibold);
+	letter-spacing: 0.015em;
+	color: var(--text-color);
+	margin-top: 1rem;
+}
+
 .frappe-control[data-fieldname="other_charges_calculation"] .ql-editor,
 .frappe-control[data-fieldname="address_display"] .ql-editor,
 .frappe-control[data-fieldname="shipping_address_display"] .ql-editor,
