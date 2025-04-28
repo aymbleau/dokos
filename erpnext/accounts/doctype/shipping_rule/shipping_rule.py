@@ -67,7 +67,8 @@ class ShippingRule(Document):
 				zero_to_values.append(d)
 			elif d.from_value >= d.to_value:
 				throw(
-					_("From value must be less than to value in row {0}").format(d.idx), FromGreaterThanToError
+					_("From value must be less than to value in row {0}").format(d.idx),
+					FromGreaterThanToError,
 				)
 
 		# check if more than two or more rows has To Value = 0
@@ -86,7 +87,7 @@ class ShippingRule(Document):
 		if shipping_amount == NOT_APPLICABLE:
 			return NOT_APPLICABLE
 
-		if not isinstance(shipping_amount, (int, float)):
+		if not isinstance(shipping_amount, int | float):
 			frappe.throw("Shipping Rule: Custom formula must return a number")
 
 		return shipping_amount
@@ -97,14 +98,12 @@ class ShippingRule(Document):
 		if shipping_amount == NOT_APPLICABLE:
 			return NOT_APPLICABLE
 
-		if not isinstance(shipping_amount, (int, float)):
+		if not isinstance(shipping_amount, int | float):
 			frappe.throw("Shipping Rule: Hook must return a number")
 
 		return float(shipping_amount)
 
-	def evaluate_shipping_rule(
-		self, transaction: Document
-	) -> None | float | Literal["not applicable"]:
+	def evaluate_shipping_rule(self, transaction: Document) -> None | float | Literal["not applicable"]:
 		"""Hook to evaluate shipping amount"""
 		return None
 
@@ -149,9 +148,7 @@ class ShippingRule(Document):
 
 	def get_shipping_amount_from_rules(self, value):
 		for condition in self.get("conditions"):
-			if not condition.to_value or (
-				flt(condition.from_value) <= flt(value) <= flt(condition.to_value)
-			):
+			if not condition.to_value or (flt(condition.from_value) <= flt(value) <= flt(condition.to_value)):
 				return flt(condition.shipping_amount)
 
 		return 0.0  # NOTE: Should this be 0.0 or "not applicable"?
@@ -166,7 +163,9 @@ class ShippingRule(Document):
 				)
 			if shipping_country not in [d.country for d in self.countries]:
 				frappe.throw(
-					_("Shipping rule not applicable for country {0} in Shipping Address").format(shipping_country)
+					_("Shipping rule not applicable for country {0} in Shipping Address").format(
+						shipping_country
+					)
 				)
 
 	def validate_pickup_location(self, doc):
@@ -227,7 +226,7 @@ class ShippingRule(Document):
 				self.add_tax_on_shipping(
 					doc,
 					shipping_charge_row,
-					tax_template_dt="Sales Taxes and Charges Template",
+					tax_template_dt="Item Tax Template",
 					tax_template_name=tax_template,
 				)
 
@@ -257,20 +256,9 @@ class ShippingRule(Document):
 			)
 
 		tax_on_shipping_values = tax_template[0]
-		accepted_charge_types = ["Actual", "On Previous Row Amount", "On Net Total"]
-		if tax_on_shipping_values.charge_type not in accepted_charge_types:
-			frappe.throw(
-				_("{0}: {1}").format(
-					_("Shipping rule has invalid tax template"),
-					_("Charge type must be one of {0}").format(", ".join(accepted_charge_types)),
-				)
-			)
-
-		# HACK: Transform "On Net Total" into "On Previous Row Amount"
-		# because here we're only considering the shipping charge
-		if tax_on_shipping_values.charge_type == "On Net Total":
-			tax_on_shipping_values.charge_type = "On Previous Row Amount"
-
+		tax_on_shipping_values.account_head = tax_on_shipping_values.tax_type
+		tax_on_shipping_values.rate = tax_on_shipping_values.tax_rate
+		tax_on_shipping_values.charge_type = "On Previous Row Amount"
 		# Update the tax on shipping row
 		if tax_on_shipping_values.charge_type == "Actual":
 			tax_on_shipping_values.row_id = None
@@ -319,11 +307,9 @@ class ShippingRule(Document):
 			messages = []
 			for d1, d2 in overlaps:
 				messages.append(
-					"%s-%s = %s "
-					% (d1.from_value, d1.to_value, fmt_money(d1.shipping_amount, currency=company_currency))
+					f"{d1.from_value}-{d1.to_value} = {fmt_money(d1.shipping_amount, currency=company_currency)} "
 					+ _("and")
-					+ " %s-%s = %s"
-					% (d2.from_value, d2.to_value, fmt_money(d2.shipping_amount, currency=company_currency))
+					+ f" {d2.from_value}-{d2.to_value} = {fmt_money(d2.shipping_amount, currency=company_currency)}"
 				)
 
 			msgprint("\n".join(messages), raise_exception=OverlappingConditionError)
@@ -386,7 +372,7 @@ def get_shipping_tax_template(doc, taxes):
 	taxes_with_no_validity = []
 
 	for tax in taxes:
-		tax_company = frappe.get_value("Sales Taxes and Charges Template", tax.tax_template, "company")
+		tax_company = frappe.get_value("Item Tax Template", tax.tax_template, "company")
 
 		if tax_company == doc.company:
 			if tax.valid_from:
@@ -398,9 +384,7 @@ def get_shipping_tax_template(doc, taxes):
 				taxes_with_no_validity.append(tax)
 
 	if taxes_with_validity:
-		taxes = (
-			sorted(taxes_with_validity, key=lambda i: i.valid_from, reverse=True) + taxes_with_no_validity
-		)
+		taxes = sorted(taxes_with_validity, key=lambda i: i.valid_from, reverse=True) + taxes_with_no_validity
 	else:
 		taxes = taxes_with_no_validity
 
