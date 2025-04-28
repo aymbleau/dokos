@@ -3159,6 +3159,8 @@ def get_taxes_and_charges(master_doctype, master_name):
 			if fieldname in tax:
 				del tax[fieldname]
 
+		tax["title"] = tax_master.get("title")  # @dokos
+
 		taxes_and_charges.append(tax)
 
 	return taxes_and_charges

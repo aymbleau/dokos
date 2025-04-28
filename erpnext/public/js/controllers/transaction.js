@@ -427,6 +427,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		erpnext.set_accounting_journal(this.frm);
 		erpnext.utils.view_serial_batch_nos(this.frm);
 		this.set_route_options_for_new_doc();
+		this.frm.taxes_table_ui?.trigger();
 	}
 
 	set_route_options_for_new_doc() {

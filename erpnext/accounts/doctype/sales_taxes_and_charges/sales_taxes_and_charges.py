@@ -44,6 +44,7 @@ class SalesTaxesandCharges(Document):
 		set_by_item_tax_template: DF.Check
 		tax_amount: DF.Currency
 		tax_amount_after_discount_amount: DF.Currency
+		title: DF.Data | None
 		total: DF.Currency
 	# end: auto-generated types
 
