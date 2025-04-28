@@ -1046,9 +1046,6 @@ def make_delivery_note(source_name, target_doc=None, kwargs=None):
 		make_packing_list(target)
 
 	def condition(doc):
-		if not doc.item_code:  # @dokos
-			return
-
 		if doc.name in sre_details:
 			del sre_details[doc.name]
 			return False
@@ -1068,21 +1065,22 @@ def make_delivery_note(source_name, target_doc=None, kwargs=None):
 		target.amount = (flt(source.qty) - flt(source.delivered_qty)) * flt(source.rate)
 		target.qty = flt(source.qty) - flt(source.delivered_qty)
 
-		item = get_item_defaults(
-			target.item_code, source_parent.company, source_parent.get("tax_category")
-		)  # @dokos
-		item_group = get_item_group_defaults(
-			target.item_code,
-			source_parent.company,
-			source_parent.get("tax_category"),
-		)  # @dokos
+		if target.item_code: # @dokos
+			item = get_item_defaults(
+				target.item_code, source_parent.company, source_parent.get("tax_category")
+			)  # @dokos
+			item_group = get_item_group_defaults(
+				target.item_code,
+				source_parent.company,
+				source_parent.get("tax_category"),
+			)  # @dokos
 
-		if item:
-			target.cost_center = (
-				frappe.db.get_value("Project", source_parent.project, "cost_center")
-				or item.get("buying_cost_center")
-				or item_group.get("buying_cost_center")
-			)
+			if item:
+				target.cost_center = (
+					frappe.db.get_value("Project", source_parent.project, "cost_center")
+					or item.get("buying_cost_center")
+					or item_group.get("buying_cost_center")
+				)
 
 	if not kwargs.skip_item_mapping:
 		mapper["Sales Order Item"] = {
