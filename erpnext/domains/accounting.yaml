@@ -29,6 +29,17 @@ restricted_fields:
   Purchase Invoice Item:
     - accounting
     - deferred_expense_account
+  Company:
+    - accounts_tab
+    - default_inventory_account
+    - stock_adjustment_account
+    - stock_received_but_not_billed
+    - default_provisional_account
+    - default_operating_cost_account
+    - default_expense_claim_payable_account
+    - default_employee_advance_account
+    - default_payroll_payable_account
+
 
 disabled_properties:
   - doctype: "Sales Invoice Item"
