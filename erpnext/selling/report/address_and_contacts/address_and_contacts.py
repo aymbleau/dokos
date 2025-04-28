@@ -54,7 +54,7 @@ def get_columns(filters):
 	]
 
 	if should_add_party_name(party_type):
-		columns.insert(2, f"{party_type} Name:Data:150")
+		columns.insert(2, f"{_(party_type)} Name:Data:150")
 
 	return columns
 
@@ -132,18 +132,6 @@ def get_party_addresses_and_contact(party_type, party, party_group, filters):
 				result.extend(contact)
 				data.append(result)
 	return data
-
-
-def get_party_name_condition(filters):
-	if filters.get("party_type") == "Customer" and frappe.db.get_single_value(
-		"Selling Settings", "cust_master_name"
-	) in ["Naming Series", "Auto Name"]:
-		return True
-
-	if filters.get("party_type") == "Supplier" and frappe.db.get_single_value(
-		"Buying Settings", "supp_master_name"
-	) in ["Naming Series", "Auto Name"]:
-		return True
 
 
 def get_party_details(party_type, party_list, doctype, party_details):
