@@ -19,6 +19,7 @@ from erpnext.accounts.doctype.sales_invoice.sales_invoice import (
 from erpnext.accounts.party import get_due_date, get_party_account
 from erpnext.controllers.queries import item_query as _item_query
 from erpnext.controllers.sales_and_purchase_return import get_sales_invoice_item_from_consolidated_invoice
+from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle, get_product_bundle_name
 from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
 
 
@@ -184,7 +185,7 @@ class POSInvoice(SalesInvoice):
 	# end: auto-generated types
 
 	def __init__(self, *args, **kwargs):
-		super(POSInvoice, self).__init__(*args, **kwargs)
+		super().__init__(*args, **kwargs)
 
 	def validate(self):
 		if not cint(self.is_pos):
@@ -193,7 +194,7 @@ class POSInvoice(SalesInvoice):
 			)
 
 		# run on validate method of selling controller
-		super(SalesInvoice, self).validate()
+		super().validate()
 		self.validate_pos_opening_entry()
 		self.validate_is_pos_using_sales_invoice()
 		self.validate_auto_set_posting_time()
@@ -268,7 +269,7 @@ class POSInvoice(SalesInvoice):
 	def on_cancel(self):
 		self.ignore_linked_doctypes = ["Payment Ledger Entry", "Serial and Batch Bundle"]
 		# run on cancel method of selling controller
-		super(SalesInvoice, self).on_cancel()
+		super().on_cancel()
 		if not self.is_return and self.loyalty_program:
 			self.delete_loyalty_point_entry()
 		elif self.is_return and self.return_against and self.loyalty_program:
@@ -403,7 +404,7 @@ class POSInvoice(SalesInvoice):
 					d.item_code, d.warehouse, d.product_bundle_name
 				)
 
-				item_code, warehouse, qty = (
+				item_code, warehouse, _qty = (
 					frappe.bold(d.item_code),
 					frappe.bold(d.warehouse),
 					frappe.bold(d.qty),
@@ -714,7 +715,7 @@ class POSInvoice(SalesInvoice):
 		if not self.due_date and self.customer:
 			self.due_date = get_due_date(self.posting_date, "Customer", self.customer, self.company)
 
-		super(SalesInvoice, self).set_missing_values(for_validate)
+		super().set_missing_values(for_validate)
 
 		print_format = profile.get("print_format") if profile else None
 		if not print_format and not cint(frappe.db.get_value("Print Format", "POS Invoice", "disabled")):
