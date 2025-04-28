@@ -1934,12 +1934,27 @@
    "print_hide": 1
   },
   {
+   "fieldname": "accounting_journal",
+   "fieldtype": "Link",
+   "label": "Accounting Journal",
+   "options": "Accounting Journal",
+   "read_only": 1
+  },
+  {
    "depends_on": "is_created_using_pos",
    "fieldname": "pos_closing_entry",
    "fieldtype": "Link",
    "hidden": 1,
    "label": "POS Closing Entry",
    "options": "POS Closing Entry",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "clearance_date",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Clearance Date",
+   "no_copy": 1,
    "print_hide": 1
   }
  ],
