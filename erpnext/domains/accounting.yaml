@@ -47,6 +47,10 @@ disabled_properties:
     fieldname: "accounting_details_section"
     property: "label"
     value: ""
+
+restricted_roles:
+  - Accounts Manager
+  - Accounts User   
   
 
 domain:
