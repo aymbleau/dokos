@@ -678,57 +678,22 @@ def is_within_valid_range(args, tax):
 @frappe.whitelist()
 def get_item_tax_map(company, item_tax_template, as_json=True):
 	item_tax_map = []
-	added_tax_accounts = set()
-	for t in (t for t in (doc.get("taxes") or []) if not t.get("set_by_item_tax_template")):
-		if t.get("account_head") in added_tax_accounts:  # @dokos
-			for tax_map in item_tax_map:
-				if tax_map["account"] == t.get("account_head"):
-					tax_map["rate"] = t.get("rate")
-					break
-
-		else:
-			item_tax_map.append(  # @dokos
-				{
-					"account": t.get("account_head"),
-					"add_deduct_tax": t.get("add_deduct_tax"),
-					"rate": t.get("rate"),
-					"description": strip_html(t.get("description") or ""),
-					"included_in_print_rate": t.get("included_in_print_rate", 0),
-				}
-			)
-			added_tax_accounts.add(t.get("account_head"))
-
-	if tax_template:
-		template = frappe.get_cached_doc("Item Tax Template", tax_template)
+	if item_tax_template:
+		template = frappe.get_cached_doc("Item Tax Template", item_tax_template)
 		for d in template.taxes:
-			if frappe.get_cached_value("Account", d.tax_type, "company") == doc.get("company"):
-				if d.tax_type in added_tax_accounts:  # @dokos
-					for tax_map in item_tax_map:
-						if tax_map["account"] == d.tax_type:
-							tax_map.update(
-								{
-									"account": d.tax_type,
-									"rate": d.tax_rate,
-									"add_deduct_tax": d.add_deduct_tax,
-									"description": strip_html(d.description or ""),
-									"included_in_print_rate": d.get("included_in_print_rate", 0),
-								}
-							)
-							break
-
-				else:
-					item_tax_map.append(  # @dokos
-						{
-							"account": d.tax_type,
-							"rate": d.tax_rate,
-							"add_deduct_tax": d.add_deduct_tax,
-							"description": strip_html(d.description or ""),
-							"included_in_print_rate": d.get("included_in_print_rate", 0),
-						}
-					)
-					added_tax_accounts.add(d.tax_type)
+			if frappe.get_cached_value("Account", d.tax_type, "company") == company:
+				item_tax_map.append(
+					{
+						"account": d.tax_type,
+						"rate": d.tax_rate,
+						"add_deduct_tax": d.add_deduct_tax,
+						"description": strip_html(d.description or ""),
+						"included_in_print_rate": d.get("included_in_print_rate", 0),
+					}
+				)
 
 	return json.dumps(item_tax_map) if as_json else item_tax_map
+
 
 
 @frappe.whitelist()
