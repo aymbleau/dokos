@@ -28,7 +28,7 @@ def after_install():
 	add_all_roles_to("Administrator")
 	for role in ["Customer", "Supplier"]:  # @dokos
 		frappe.db.set_value("Role", role, "desk_access", 0)
-	create_default_success_action()
+	# create_default_success_action()  # @dokos: moved to fixtures to use translations
 	create_incoterms()
 	create_default_role_profiles()
 	add_company_to_session_defaults()
