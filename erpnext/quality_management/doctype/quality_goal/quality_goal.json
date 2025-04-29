@@ -76,8 +76,8 @@
    "link_fieldname": "goal"
   }
  ],
- "modified": "2024-03-27 13:10:28.400976",
- "modified_by": "Administrator",
+ "modified": "2025-04-29 15:40:55.654204",
+ "modified_by": "thierry@dokos.io",
  "module": "Quality Management",
  "name": "Quality Goal",
  "owner": "Administrator",
@@ -107,6 +107,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Quality",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

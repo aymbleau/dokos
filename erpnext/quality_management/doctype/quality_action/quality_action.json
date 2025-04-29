@@ -91,10 +91,11 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-03-27 13:10:27.562854",
- "modified_by": "Administrator",
+ "modified": "2025-04-29 15:41:33.898648",
+ "modified_by": "thierry@dokos.io",
  "module": "Quality Management",
  "name": "Quality Action",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
@@ -122,6 +123,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Quality",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

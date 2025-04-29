@@ -84,8 +84,8 @@
    "link_fieldname": "review"
   }
  ],
- "modified": "2024-03-27 13:10:30.167995",
- "modified_by": "Administrator",
+ "modified": "2025-04-29 15:41:21.422762",
+ "modified_by": "thierry@dokos.io",
  "module": "Quality Management",
  "name": "Quality Review",
  "owner": "Administrator",
@@ -127,6 +127,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Quality",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
