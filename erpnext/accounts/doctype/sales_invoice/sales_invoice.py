@@ -294,7 +294,9 @@ class SalesInvoice(SellingController):
 		if not (self.is_pos or self.is_debit_note):
 			self.so_dn_required()
 
-		if cint(self.is_down_payment_invoice) and len([x.sales_order for x in self.get("items")]) > 1:
+		if (
+			cint(self.get("is_down_payment_invoice")) and len([x.sales_order for x in self.get("items")]) > 1
+		):  # @dokos
 			frappe.throw(_("Down payment invoices can only be made against a single sales order."))
 
 		self.set_tax_withholding()
@@ -1268,8 +1270,8 @@ class SalesInvoice(SellingController):
 		for item in self.items:
 			item.set_income_account_for_fixed_asset(self.company)
 
-	def set_income_account_for_down_payments(self):
-		if self.is_down_payment_invoice:
+	def set_income_account_for_down_payments(self):  # @dokos
+		if self.get("is_down_payment_invoice"):
 			debit_to = get_party_account(
 				"Customer",
 				self.customer,
@@ -1538,7 +1540,7 @@ class SalesInvoice(SellingController):
 						if (
 							not item.enable_deferred_revenue
 							or self.is_return
-							or self.is_down_payment_invoice  # @dokos
+							or self.get("is_down_payment_invoice")  # @dokos
 						)
 						else item.deferred_revenue_account
 					)
@@ -1570,7 +1572,7 @@ class SalesInvoice(SellingController):
 						item=item,
 					)
 
-					if self.is_down_payment_invoice or self.is_down_payment_return():  # @dokos
+					if self.get("is_down_payment_invoice") or self.is_down_payment_return():  # @dokos
 						gl_dict.update({"party_type": "Customer", "party": self.customer})
 
 					gl_entries.append(gl_dict)
