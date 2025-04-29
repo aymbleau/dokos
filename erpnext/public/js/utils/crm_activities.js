@@ -17,7 +17,7 @@ erpnext.utils.CRMActivities = class CRMActivities {
 			// hide new event button
 			this.frm.timeline.timeline_actions_wrapper.find(".btn-default").hide();
 			// hide new comment box
-			this.frm.comment_box.$wrapper.hide();
+			// this.frm.comment_box.$wrapper.hide(); @dokos
 			// show only communications by default
 			$(this.frm.timeline.timeline_actions_wrapper.find(".timeline-content").find(".nav-link")[0]).tab(
 				"show"
