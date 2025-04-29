@@ -278,8 +278,8 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-17 13:20:17.583094",
- "modified_by": "Administrator",
+ "modified": "2025-04-29 15:48:58.983511",
+ "modified_by": "thierry@dokos.io",
  "module": "Stock",
  "name": "Quality Inspection",
  "naming_rule": "By \"Naming Series\" field",
@@ -300,6 +300,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Quality",
+ "row_format": "Dynamic",
  "search_fields": "item_code, report_date, reference_name",
  "show_name_in_global_search": 1,
  "sort_field": "creation",
