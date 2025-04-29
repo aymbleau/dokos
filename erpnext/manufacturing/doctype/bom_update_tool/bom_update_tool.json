@@ -60,7 +60,7 @@
  "in_create": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-03-27 13:06:41.828828",
+ "modified": "2025-04-29 10:57:54.636384",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "BOM Update Tool",
@@ -75,6 +75,8 @@
   }
  ],
  "read_only": 1,
+ "restrict_to_domain": "Manufacturing",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": []

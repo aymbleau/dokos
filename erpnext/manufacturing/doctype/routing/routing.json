@@ -32,7 +32,7 @@
   }
  ],
  "links": [],
- "modified": "2024-03-27 13:10:33.725991",
+ "modified": "2025-04-29 10:57:48.869003",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Routing",
@@ -64,6 +64,8 @@
   }
  ],
  "quick_entry": 1,
+ "restrict_to_domain": "Manufacturing",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

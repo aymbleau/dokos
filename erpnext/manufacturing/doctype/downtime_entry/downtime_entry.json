@@ -90,7 +90,7 @@
   }
  ],
  "links": [],
- "modified": "2024-03-27 13:08:18.393488",
+ "modified": "2025-04-29 10:57:48.293818",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Downtime Entry",
@@ -134,6 +134,8 @@
   }
  ],
  "quick_entry": 1,
+ "restrict_to_domain": "Manufacturing",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

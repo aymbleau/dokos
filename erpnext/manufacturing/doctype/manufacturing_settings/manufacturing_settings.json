@@ -263,6 +263,7 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Manufacturing",
  "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",

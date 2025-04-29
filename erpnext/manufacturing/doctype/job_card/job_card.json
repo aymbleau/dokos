@@ -624,7 +624,7 @@
  "grid_page_length": 50,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-03-30 18:53:38.206399",
+ "modified": "2025-04-29 10:57:49.131504",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Job Card",
@@ -677,6 +677,7 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Manufacturing",
  "row_format": "Dynamic",
  "show_preview_popup": 1,
  "sort_field": "creation",
