@@ -1,0 +1,11 @@
+restricted_roles:
+  - Purchase Master Manager
+  - Purchase Manager
+  - Purchase User
+
+modules:
+  - Buying
+
+domain:
+  title: Buying
+  description: Disable or enabled the buying module
