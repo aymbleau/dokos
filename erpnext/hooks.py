@@ -405,8 +405,14 @@ doc_events = {
 	"Email Unsubscribe": {
 		"after_insert": "erpnext.crm.doctype.email_campaign.email_campaign.unsubscribe_recipient"
 	},
-	"Supplier": {"validate": "erpnext.regional.france.extensions.supplier.validate"},
-	"Customer": {"validate": "erpnext.regional.france.extensions.customer.validate"},
+	"Supplier": {
+		"after_insert": "erpnext.regional.france.extensions.supplier.after_insert",
+		"validate": "erpnext.regional.france.extensions.supplier.validate",
+	},
+	"Customer": {
+		"after_insert": "erpnext.regional.france.extensions.customer.after_insert",
+		"validate": "erpnext.regional.france.extensions.customer.validate",
+	},
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
 	"Period Closing Voucher": {
 		"before_submit": "erpnext.regional.france.utils.on_closing_voucher_submission"

@@ -15,7 +15,7 @@ frappe.ui.form.on("Supplier", {
 
 			if (selection.length) {
 				const selected_company = selection[0];
-				frm.set_value("supplier_name", selected_company.label);
+				frm.set_value("supplier_name", selected_company.label.split(" ·", 1)[0]);
 				frm.set_value("siren_number", selected_company.value.substring(4));
 				frm.set_value("tax_id", selected_company.value);
 			}
