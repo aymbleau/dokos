@@ -180,7 +180,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-09-24 15:12:37.497853",
+ "modified": "2025-04-30 14:06:46.625901",
  "modified_by": "Administrator",
  "module": "Assets",
  "name": "Asset Maintenance Log",
@@ -203,6 +203,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Assets",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

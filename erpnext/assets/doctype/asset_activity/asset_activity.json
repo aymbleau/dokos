@@ -75,7 +75,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-03-27 13:06:32.933603",
+ "modified": "2025-04-30 14:06:44.190123",
  "modified_by": "Administrator",
  "module": "Assets",
  "name": "Asset Activity",
@@ -106,6 +106,8 @@
    "share": 1
   }
  ],
+ "restrict_to_domain": "Assets",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": []
