@@ -1,5 +1,6 @@
 restricted_fields:
   Item:
+    - deferred_accounting_section
     - enable_deferred_expense
     - enable_deferred_revenue
   Item Default:
@@ -42,10 +43,6 @@ restricted_fields:
 
 
 disabled_properties:
-  - doctype: "Sales Invoice Item"
-    fieldname: "income_account"
-    property: "default"
-    value: frappe.get_value("Company", frappe.db.get_single_value("Global Defaults", "default_company"), "default_income_account")
   - doctype: "Item"
     fieldname: "accounting"
     property: "label"
@@ -61,8 +58,8 @@ disabled_properties:
 
 restricted_roles:
   - Accounts Manager
-  - Accounts User   
-  
+  - Accounts User
+
 
 domain:
   title: Accounting
