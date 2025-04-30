@@ -78,6 +78,10 @@ def update_billing_address(doc, pappers_data=None):
 		return
 
 	if not pappers_data:
+		global_defauts = frappe.get_single("Global Defaults")
+		if not global_defauts.enable_pappers or not global_defauts.pappers_api_key:
+			return
+
 		if not doc.siren_number and not (doc.tax_id and doc.tax_id.startswith("FR")):
 			return
 		pappers_data = get_pappers_data(doc)
