@@ -23,27 +23,35 @@ class PappersAPI:
 
 
 def setup_pappers(doc, method):
-	if doc.pappers_api_key:
+	if doc.enable_pappers and doc.pappers_api_key:
 		setup_custom_fields()
 
 
 def setup_custom_fields():
 	# For translations
 	__ = _("The search tool uses Pappers API")
+	__ = _("Public Information")
+	__ = _("Company Type")
+	__ = _("Company Creation")
+	__ = _("RCS Information")
+	__ = _("Legal Form")
+	__ = _("Headcount")
+	__ = _("Last Update via Pappers")
+	__ = _("Company Search")
 
 	pappers_fields = [
 		dict(
 			fieldname="public_information_tab",
 			label="Public Information",
 			fieldtype="Tab Break",
-			insert_after="portal_users",
+			insert_after="customer_details",
 		),
 		dict(
 			fieldname="general_info_section",
 			label="Company Type",
 			fieldtype="Section Break",
-			insert_after="public_information_tab",
 			depends_on="eval:doc.code_naf",
+			insert_after="public_information_tab",
 		),
 		dict(
 			fieldname="code_naf",
@@ -90,7 +98,6 @@ def setup_custom_fields():
 			label="Company Creation",
 			fieldtype="Section Break",
 			insert_after="economie_sociale_solidaire",
-			depends_on="eval:doc.date_creation",
 		),
 		dict(
 			fieldname="date_creation",
@@ -160,7 +167,6 @@ def setup_custom_fields():
 			label="Legal Form",
 			fieldtype="Section Break",
 			insert_after="date_premiere_immatriculation_rcs",
-			depends_on="eval:doc.capital",
 		),
 		dict(
 			fieldname="associe_unique",
@@ -192,8 +198,8 @@ def setup_custom_fields():
 			fieldname="capital",
 			label="Capital",
 			fieldtype="Currency",
-			insert_after="effectif",
-			options="societe_a_mission",
+			insert_after="societe_a_mission",
+			options="devise_capital",
 			read_only=True,
 		),
 		dict(
@@ -263,4 +269,20 @@ def setup_custom_fields():
 		"Supplier": pappers_fields,
 	}
 
+	for dt, fields in custom_fields.items():
+		for field in fields:
+			if field_exists := frappe.db.get_value("Custom Field", dict(dt=dt, fieldname=field["fieldname"])):
+				frappe.delete_doc("Custom Field", field_exists)
+
 	create_custom_fields(custom_fields, ignore_validate=frappe.flags.in_patch, update=True)
+
+	for dt in ["Customer", "Supplier"]:
+		if field_order_ps := frappe.db.get_value(
+			"Property Setter", dict(doc_type=dt, property="field_order")
+		):
+			frappe.delete_doc("Property Setter", field_order_ps)
+
+		custom = frappe.get_single("Customize Form")
+		custom.doc_type = dt
+		custom.fetch_to_customize()
+		custom.set_property_setters()

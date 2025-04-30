@@ -1,7 +1,12 @@
 from erpnext.regional.france.extensions.supplier import (
-	get_pappers_data,
+	update_billing_address,
+	update_public_data,
 )
 
 
 def validate(doc, method):
-	get_pappers_data(doc)
+	update_public_data(doc)
+
+
+def after_insert(doc, method):
+	update_billing_address(doc)

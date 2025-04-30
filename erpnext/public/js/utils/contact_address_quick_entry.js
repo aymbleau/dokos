@@ -1,9 +1,14 @@
-frappe.provide('frappe.ui.form');
+frappe.provide("frappe.ui.form");
 
-frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm extends frappe.ui.form.QuickEntryForm {
+frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm extends (
+	frappe.ui.form.QuickEntryForm
+) {
 	map_field_names = {
-		"email_address": "email_id",
-		"mobile_number": "mobile_no",
+		// @dokos
+		email_address: "email_id",
+		mobile_number: "mobile_no",
+		map_to_first_name: "first_name",
+		map_to_last_name: "last_name",
 	};
 
 	map_mandatory_depends_on = {
@@ -34,8 +39,9 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 					if (selection.length) {
 						const selected_company = selection[0]
 						me.dialog.set_values({
-							customer_name: selected_company.label,
-							supplier_name: selected_company.label,
+							customer_name: selected_company.label.split(" ·", 1)[0],
+							supplier_name: selected_company.label.split(" ·", 1)[0],
+							siren_number: selected_company.value.substring(4),
 							tax_id: selected_company.value,
 						});
 						me.dialog.refresh();
