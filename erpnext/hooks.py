@@ -419,7 +419,7 @@ doc_events = {
 		"validate": "erpnext.regional.france.extensions.supplier.validate",
 	},
 	"Customer": {
-		"after_insert": "erpnext.regional.france.extensions.supplier.after_insert",
+		"after_insert": "erpnext.regional.france.extensions.customer.after_insert",
 		"validate": "erpnext.regional.france.extensions.customer.validate",
 	},
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
