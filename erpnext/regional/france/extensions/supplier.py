@@ -8,9 +8,14 @@ from erpnext.regional.france.pappers.recherche import PappersRecherche
 
 
 def validate(doc, method):
-	get_pappers_data(doc)
+	update_public_data(doc)
 
-def get_pappers_data(doc):
+
+def after_insert(doc, method):
+	update_billing_address(doc)
+
+
+def update_public_data(doc):
 	meta = frappe.get_meta(doc.doctype)
 	if meta.has_field("siren_number"):
 		if doc.tax_id and not doc.get("siren_number"):
@@ -27,14 +32,13 @@ def get_info_from_pappers(doc):
 	if not global_defauts.enable_pappers or not global_defauts.pappers_api_key:
 		return
 
-	if not doc.siren_number or not (doc.tax_id and doc.tax_id.startswith("FR")):
+	if not doc.siren_number and not (doc.tax_id and doc.tax_id.startswith("FR")):
 		return
 
-	if date_diff(nowdate(), doc.last_pappers_update) > cint(global_defauts.pappers_update_interval):
+	if date_diff(nowdate(), doc.last_pappers_update) < cint(global_defauts.pappers_update_interval):
 		return
 
-	data = PappersEntreprise().get({"siren": doc.siren_number or get_siren_from_tax_id(doc.tax_id)})
-
+	data = get_pappers_data(doc)
 	if data and not data.get("statusCode"):
 		update_tax_id(doc, data.get("numero_tva_intracommunautaire"))
 
@@ -46,6 +50,10 @@ def get_info_from_pappers(doc):
 		update_billing_address(doc, data)
 
 		doc.last_pappers_update = nowdate()
+
+
+def get_pappers_data(doc):
+	return PappersEntreprise().get({"siren": doc.siren_number or get_siren_from_tax_id(doc.tax_id)})
 
 
 def update_tax_id(doc, vat_number):
@@ -62,28 +70,41 @@ def update_tax_id(doc, vat_number):
 		)
 
 
-def update_billing_address(doc, pappers_data):
+def update_billing_address(doc, pappers_data=None):
+	if not doc.name:
+		return
+
+	if get_default_address(doc.doctype, doc.name, sort_key="is_primary_address"):
+		return
+
+	if not pappers_data:
+		if not doc.siren_number and not (doc.tax_id and doc.tax_id.startswith("FR")):
+			return
+		pappers_data = get_pappers_data(doc)
+
 	data = frappe._dict(pappers_data.get("siege", {}))
-	if not get_default_address(doc.doctype, doc.name, sort_key="is_primary_address"):
-		if data.get("ville") and frappe.db.exists("Country", data.get("pays")):
-			address = frappe.new_doc("Address")
-			address.update(
-				{
-					"address_title": pappers_data.get("denomination"),
-					"address_type": "Billing",
-					"address_line1": data.get("adresse_ligne_1"),
-					"address_line2": data.get("adresse_ligne_2"),
-					"city": data.get("ville"),
-					"country": data.get("pays"),
-				}
-			)
-			address.append("links", {"link_doctype": doc.doctype, "link_name": doc.name})
-			address.insert()
+	if not data:
+		return
+
+	if data.get("ville") and frappe.db.exists("Country", data.get("pays")):
+		address = frappe.new_doc("Address")
+		address.update(
+			{
+				"address_title": pappers_data.get("denomination"),
+				"address_type": "Billing",
+				"address_line1": data.get("adresse_ligne_1"),
+				"address_line2": data.get("adresse_ligne_2"),
+				"city": data.get("ville"),
+				"country": data.get("pays"),
+			}
+		)
+		address.append("links", {"link_doctype": doc.doctype, "link_name": doc.name})
+		address.insert()
 
 
 @frappe.whitelist()
 def company_query(txt):
-	if txt:
+	if txt and len(txt) > 3:
 		if txt.startswith("FR") and len(txt) == 13 and txt[4:].isdigit():
 			if res := get_company_by_siren(get_siren_from_tax_id(txt)):
 				return res
@@ -102,8 +123,10 @@ def company_query(txt):
 		if res:
 			return list(
 				{
-					"label": r.get("nom_entreprise"),
-					"value": r.get("numero_tva_intracommunautaire") or calculated_vat_number(r.get('siren')),
+					"label": r.get("nom_entreprise")
+					+ " · "
+					+ (r.get("numero_tva_intracommunautaire") or calculated_vat_number(r.get("siren"))),
+					"value": r.get("numero_tva_intracommunautaire") or calculated_vat_number(r.get("siren")),
 					"description": f"SIREN: {r.get('siren_formate')}<br>{r.get('siege', {}).get('adresse_ligne_1', '')} {r.get('siege', {}).get('code_postal', '')} {r.get('siege', {}).get('ville', '')}",
 				}
 				for r in res.get("resultats_nom_entreprise", [])
@@ -111,18 +134,25 @@ def company_query(txt):
 
 	return []
 
+
 def get_company_by_siren(siren):
 	res = PappersEntreprise().get({"siren": siren})
 	if not res.get("statusCode"):
-		return list([
-			{
-				"label": res.get("nom_entreprise"),
-				"value": res.get("numero_tva_intracommunautaire"),
-				"description": f"SIREN: {res.get('siren_formate')}<br>{res.get('siege', {}).get('adresse_ligne_1', '')} {res.get('siege', {}).get('code_postal', '')} {res.get('siege', {}).get('ville', '')}",
-			}
-		])
+		return list(
+			[
+				{
+					"label": res.get("nom_entreprise") + " · " + res.get("numero_tva_intracommunautaire"),
+					"value": res.get("numero_tva_intracommunautaire"),
+					"description": f"SIREN: {res.get('siren_formate')}<br>{res.get('siege', {}).get('adresse_ligne_1', '')} {res.get('siege', {}).get('code_postal', '')} {res.get('siege', {}).get('ville', '')}",
+				}
+			]
+		)
 
 	return []
 
+
 def calculated_vat_number(siren):
-	return f"FR{(12+3*int(siren)%97)%97}{siren}"
+	key = str((12 + 3 * int(siren) % 97) % 97)
+	if len(key) == 1:
+		key = f"0{key}"
+	return f"FR{key}{siren}"
