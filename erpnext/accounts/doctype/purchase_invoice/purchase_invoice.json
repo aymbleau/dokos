@@ -146,9 +146,11 @@
   "contact_display",
   "contact_mobile",
   "contact_email",
-  "shipping_address_section",
-  "shipping_address",
+  "company_shipping_address_section",
+  "dispatch_address",
+  "dispatch_address_display",
   "column_break_126",
+  "shipping_address",
   "shipping_address_display",
   "company_billing_address_section",
   "billing_address",
@@ -1553,6 +1555,11 @@
    "fieldtype": "Column Break"
   },
   {
+   "fieldname": "company_shipping_address_section",
+   "fieldtype": "Section Break",
+   "label": "Shipping Address"
+  },
+  {
    "fieldname": "column_break_126",
    "fieldtype": "Column Break"
   },
@@ -1685,9 +1692,24 @@
    "fieldtype": "Data",
    "label": "Sender",
    "options": "Email"
+  },
+  {
+   "fieldname": "dispatch_address_display",
+   "fieldtype": "Text Editor",
+   "label": "Dispatch Address",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispatch_address",
+   "fieldtype": "Link",
+   "label": "Select Dispatch Address ",
+   "options": "Address",
+   "print_hide": 1
   }
  ],
- "icon": "uil uil-file-alt",
+ "grid_page_length": 50,
+ "icon": "fa fa-file-text",
  "idx": 204,
  "is_sealed": 1,
  "is_submittable": 1,
@@ -1698,7 +1720,7 @@
         "link_fieldname": "reference_name"
     }
  ],
- "modified": "2025-01-14 11:39:04.564610",
+ "modified": "2025-04-09 16:49:22.175081",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
@@ -1754,6 +1776,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "search_fields": "posting_date, supplier, bill_no, base_grand_total, outstanding_amount",
  "show_preview_popup": 1,
  "sender_field": "sender",
