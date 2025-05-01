@@ -6,8 +6,10 @@
  "engine": "InnoDB",
  "field_order": [
   "tax_type",
+  "add_deduct_tax",
   "tax_rate",
   "included_in_print_rate",
+  "section_break_hvee",
   "description"
  ],
  "fields": [
@@ -39,18 +41,31 @@
    "label": "Is this Tax included in Basic Rate?",
    "print_hide": 1,
    "report_hide": 1
+  },
+  {
+   "depends_on": "eval:parent.applicable_for==\"Purchases\"",
+   "fieldname": "add_deduct_tax",
+   "fieldtype": "Select",
+   "label": "Add or Deduct",
+   "mandatory_depends_on": "eval:parent.applicable_for==\"Purchases\"",
+   "options": "Add\nDeduct"
+  },
+  {
+   "fieldname": "section_break_hvee",
+   "fieldtype": "Section Break"
   }
  ],
  "istable": 1,
  "links": [],
- "modified": "2023-04-21 16:35:25.702359",
+ "modified": "2025-04-25 17:14:43.090721",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Item Tax Template Detail",
  "owner": "Administrator",
  "permissions": [],
  "quick_entry": 1,
- "sort_field": "modified",
+ "row_format": "Dynamic",
+ "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
  "track_changes": 1

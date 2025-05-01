@@ -9,7 +9,7 @@ from frappe.model import child_table_fields, default_fields
 from frappe.model.meta import get_field_precision
 from frappe.model.utils import get_fetch_values
 from frappe.query_builder.functions import IfNull, Min, Sum
-from frappe.utils import add_days, add_months, cint, cstr, flt, getdate, parse_json
+from frappe.utils import add_days, add_months, cint, cstr, flt, getdate, parse_json, strip_html
 
 from erpnext import get_company_currency
 from erpnext.accounts.doctype.pricing_rule.pricing_rule import (
@@ -686,12 +686,14 @@ def get_item_tax_map(company, item_tax_template, as_json=True):
 					{
 						"account": d.tax_type,
 						"rate": d.tax_rate,
-						"description": d.description,
+						"add_deduct_tax": d.add_deduct_tax,
+						"description": strip_html(d.description or ""),
 						"included_in_print_rate": d.get("included_in_print_rate", 0),
 					}
 				)
 
 	return json.dumps(item_tax_map) if as_json else item_tax_map
+
 
 
 @frappe.whitelist()
