@@ -1169,30 +1169,17 @@ frappe.ui.form.on("Sales Invoice Item", {
 	},
 });
 
-const calculate_down_payment = (line) => {
-	if (line.sales_order && line.is_down_payment_item) {
-		frappe.db.get_value("Sales Order", line.sales_order, ["base_total", "total"], (r) => {
-			frappe.model.set_value(
-				line.doctype,
-				line.name,
-				"price_list_rate",
-				(flt(line.down_payment_rate) / 100.0) * flt(r.total)
-			);
-			frappe.model.set_value(
-				line.doctype,
-				line.name,
-				"base_rate",
-				(flt(line.down_payment_rate) / 100.0) * flt(r.base_total)
-			);
-			frappe.model.set_value(
-				line.doctype,
-				line.name,
-				"rate",
-				(flt(line.down_payment_rate) / 100.0) * flt(r.total)
-			);
+frappe.ui.form.on("Sales Invoice Payment", {
+	mode_of_payment: function (frm) {
+		frappe.call({
+			doc: frm.doc,
+			method: "set_account_for_mode_of_payment",
+			callback: function (r) {
+				refresh_field("payments");
+			},
 		});
-	}
-};
+	},
+});
 
 var set_timesheet_detail_rate = function (cdt, cdn, currency, timelog) {
 	frappe.call({
