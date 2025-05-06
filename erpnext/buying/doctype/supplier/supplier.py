@@ -37,6 +37,7 @@ class Supplier(TransactionBase, CRMNote):
 		from erpnext.buying.doctype.customer_number_at_supplier.customer_number_at_supplier import (
 			CustomerNumberAtSupplier,
 		)
+		from erpnext.crm.doctype.crm_note.crm_note import CRMNote  # @dokos
 		from erpnext.utilities.doctype.portal_user.portal_user import PortalUser
 
 		accounts: DF.Table[PartyAccount]
