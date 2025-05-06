@@ -733,7 +733,7 @@ def validate_due_date_with_template(posting_date, due_date, bill_date, template_
 
 			msgprint(
 				_("Note: Due Date exceeds allowed {0} credit days by {1} day(s)").format(
-					party_type, date_diff(due_date, default_due_date)
+					_(party_type), date_diff(due_date, default_due_date)
 				)
 			)
 		else:
