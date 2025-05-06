@@ -43,7 +43,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-04-09 11:16:07.044484",
+ "modified": "2025-04-20 21:55:12.275048",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Ledger Health",
@@ -64,6 +64,8 @@
   }
  ],
  "read_only": 1,
+ "restrict_to_domain": "Accounting",
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []
