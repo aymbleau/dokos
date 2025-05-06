@@ -45,7 +45,7 @@ disabled_properties:
   - doctype: "Sales Invoice Item"
     fieldname: "income_account"
     property: "default"
-    value: frappe.get_value("Company", frappe.db.get_single_value("Global Defaults", "default_company"), "default_income_account")
+    value: frappe.get_value("Company", frappe.db.get_value("Sales Invoice", doc.parent, "company"), "default_income_account")
   - doctype: "Item"
     fieldname: "accounting"
     property: "label"
