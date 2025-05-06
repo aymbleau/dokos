@@ -44,6 +44,7 @@
   "language",
   "column_break_45",
   "customer_details",
+  "supplier_numbers",
   "contact_and_address_tab",
   "address_contacts",
   "address_html",
@@ -642,6 +643,13 @@
    "label": "Last Name"
   },
   {
+   "description": "Supplier numbers assigned by the customer",
+   "fieldname": "supplier_numbers",
+   "fieldtype": "Table",
+   "label": "Supplier Numbers",
+   "options": "Supplier Number At Customer"
+  },
+  {
    "fieldname": "activities_tab",
    "fieldtype": "Tab Break",
    "label": "Activities"
@@ -692,7 +700,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2025-03-13 11:38:04.128048",
+ "modified": "2025-04-27 12:01:29.549008",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",

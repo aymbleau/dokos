@@ -35,6 +35,7 @@
   "column_break_30",
   "website",
   "language",
+  "customer_numbers",
   "contact_and_address_tab",
   "address_contacts",
   "address_html",
@@ -479,6 +480,12 @@
    "fieldtype": "Column Break"
   },
   {
+   "fieldname": "customer_numbers",
+   "fieldtype": "Table",
+   "label": "Customer Numbers",
+   "options": "Customer Number At Supplier"
+  },
+  {
    "fieldname": "mode_of_payment",
    "fieldtype": "Link",
    "label": "Default Mode of Payment",
@@ -538,7 +545,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2025-03-13 16:22:29.131340",
+ "modified": "2025-04-27 12:07:10.859758",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier",
