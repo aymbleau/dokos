@@ -98,7 +98,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-06-03 17:31:04.472279",
+ "modified": "2025-04-20 21:58:24.939528",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Repost Payment Ledger",
@@ -156,6 +156,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Accounting",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

@@ -204,7 +204,7 @@
  "index_web_pages_for_search": 1,
  "is_tree": 1,
  "links": [],
- "modified": "2025-01-22 10:40:35.766017",
+ "modified": "2025-04-20 22:15:06.232948",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Account",
@@ -264,12 +264,14 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Accounting",
+ "row_format": "Dynamic",
  "search_fields": "account_number",
  "show_name_in_global_search": 1,
  "show_preview_popup": 1,
  "sort_field": "creation",
  "sort_order": "ASC",
- "title_field": "title",
  "states": [],
+ "title_field": "title",
  "track_changes": 1
 }
