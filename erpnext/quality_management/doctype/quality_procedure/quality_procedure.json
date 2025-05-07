@@ -116,8 +116,8 @@
    "link_fieldname": "procedure"
   }
  ],
- "modified": "2025-04-29 15:39:48.527750",
- "modified_by": "thierry@dokos.io",
+ "modified": "2025-05-07 14:15:35.211842",
+ "modified_by": "Administrator",
  "module": "Quality Management",
  "name": "Quality Procedure",
  "nsm_parent_field": "parent_quality_procedure",
