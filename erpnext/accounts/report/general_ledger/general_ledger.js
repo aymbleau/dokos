@@ -229,18 +229,8 @@ frappe.query_reports["General Ledger"] = {
 			fieldtype: "Check",
 		},
 	],
-	formatter: function (value, row, column, data, default_formatter) {
-		if (
-			["voucher_type", "party_type", "against_voucher_type", "voucher_subtype"].includes(
-				column.fieldname
-			)
-		) {
-			value = __(value);
-		}
-
-		value = default_formatter(value, row, column, data);
-		return value;
-	},
+	collapsible_filters: true,
+	seperate_check_filters: true,
 };
 
 erpnext.utils.add_dimensions("General Ledger", 15);
