@@ -21,7 +21,6 @@
   "party_name",
   "book_advance_payments_in_separate_party_account",
   "reconcile_on_advance_payment_date",
-  "advance_reconciliation_takes_effect_on",
   "column_break_11",
   "bank_account",
   "party_bank_account",
@@ -810,33 +809,9 @@
    "options": "No\nYes",
    "print_hide": 1,
    "search_index": 1
-  },
-  {
-   "default": "Oldest Of Invoice Or Advance",
-   "fetch_from": "company.reconciliation_takes_effect_on",
-   "fieldname": "advance_reconciliation_takes_effect_on",
-   "fieldtype": "Select",
-   "hidden": 1,
-   "label": "Advance Reconciliation Takes Effect On",
-   "no_copy": 1,
-   "options": "Advance Payment Date\nOldest Of Invoice Or Advance\nReconciliation Date"
-  },
-  {
-   "fieldname": "taxes_and_charges_tab",
-   "fieldtype": "Tab Break",
-   "label": "Taxes and Charges"
-  },
-  {
-   "fieldname": "more_information_tab",
-   "fieldtype": "Tab Break",
-   "label": "More Information"
-  },
-  {
-   "fieldname": "subscription_tab",
-   "fieldtype": "Tab Break",
-   "label": "Subscription"
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_sealed": 1,
  "is_submittable": 1,
@@ -850,7 +825,7 @@
    "table_fieldname": "payment_entries"
   }
  ],
- "modified": "2025-03-24 16:18:19.920701",
+ "modified": "2025-05-08 11:18:10.238085",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Entry",
@@ -891,6 +866,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "show_name_in_global_search": 1,
  "show_preview_popup": 1,
  "sort_field": "creation",
