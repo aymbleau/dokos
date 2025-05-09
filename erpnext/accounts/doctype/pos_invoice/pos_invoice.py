@@ -194,7 +194,7 @@ class POSInvoice(SalesInvoice):
 			)
 
 		# run on validate method of selling controller
-		super().validate()
+		super(SalesInvoice, self).validate()
 		self.validate_pos_opening_entry()
 		self.validate_is_pos_using_sales_invoice()
 		self.validate_auto_set_posting_time()
