@@ -275,7 +275,7 @@ class POSInvoiceMergeLog(Document):
 		invoice.disable_rounded_total = cint(
 			frappe.db.get_value("POS Profile", invoice.pos_profile, "disable_rounded_total")
 		)
-		accounting_dimensions = required_accounting_dimensions()
+		accounting_dimensions = get_checks_for_pl_and_bs_accounts()
 		dimension_values = frappe.db.get_value(
 			"POS Profile", {"name": invoice.pos_profile}, accounting_dimensions, as_dict=1
 		)

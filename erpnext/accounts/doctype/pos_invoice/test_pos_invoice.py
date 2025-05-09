@@ -36,8 +36,6 @@ class TestPOSInvoice(IntegrationTestCase):
 		create_opening_entry(cls.pos_profile, cls.test_user)
 
 	def tearDown(self):
-		frappe.db.rollback()
-
 		if frappe.session.user != "Administrator":
 			frappe.set_user("Administrator")
 
@@ -944,6 +942,7 @@ class TestPOSInvoice(IntegrationTestCase):
 		pos_inv.items[0].rate = 300
 		pos_inv.save()
 		self.assertEqual(pos_inv.items[0].rate, 300)
+		frappe.db.delete("Pricing Rule")
 
 	def test_delivered_serial_no_case(self):
 		from erpnext.accounts.doctype.pos_invoice_merge_log.test_pos_invoice_merge_log import (
