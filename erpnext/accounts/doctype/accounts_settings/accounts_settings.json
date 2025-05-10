@@ -86,8 +86,8 @@
   "receivable_payable_fetch_method",
   "legacy_section",
   "ignore_is_opening_check_for_reporting",
-  "payment_request_settings",
-  "create_pr_in_draft_status"
+  "france_section",
+  "use_supplier_invoice_number_in_fec"
  ],
  "fields": [
   {
