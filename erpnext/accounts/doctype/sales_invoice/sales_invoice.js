@@ -190,6 +190,10 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 
 		erpnext.accounts.unreconcile_payment.add_unreconcile_btn(me.frm);
 
+		if (this.frm.doc.is_created_using_pos && !this.frm.doc.is_return) {
+			erpnext.accounts.dimensions.update_dimension(this.frm, this.frm.doctype);
+		}
+
 		// @dokos
 		if (me.frm.doc.docstatus === 1) {
 			me.frm.add_custom_button(
