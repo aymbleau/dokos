@@ -29,6 +29,9 @@ class TestPOSClosingEntry(IntegrationTestCase):
 		# Make stock available for POS Sales
 		make_stock_entry(target="_Test Warehouse - _TC", qty=2, basic_rate=100)
 
+		# @dokos: make sure accounting dimensions details are fetched for every test
+		frappe.flags.accounting_dimensions_details = None
+
 	def tearDown(self):
 		frappe.set_user("Administrator")
 		frappe.db.sql("delete from `tabPOS Profile`")
@@ -361,7 +364,7 @@ def get_test_item_qty(pos_profile):
 		item_group="All Item Groups",
 	)
 
-	test_item_qty = [item for item in test_item_pos["items"] if item["item_code"] == "_Test Item"][0].get(
+	test_item_qty = next(item for item in test_item_pos["items"] if item["item_code"] == "_Test Item").get(
 		"actual_qty"
 	)
 	return test_item_qty
