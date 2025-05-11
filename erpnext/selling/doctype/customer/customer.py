@@ -36,12 +36,17 @@ class Customer(TransactionBase, CRMNote):
 			AllowedToTransactWith,
 		)
 		from erpnext.accounts.doctype.party_account.party_account import PartyAccount
-		from erpnext.crm.doctype.crm_note.crm_note import CRMNote
+		from erpnext.crm.doctype.crm_note.crm_note import CRMNote  # @dokos
 		from erpnext.selling.doctype.customer_credit_limit.customer_credit_limit import CustomerCreditLimit
 		from erpnext.selling.doctype.payment_gateways_references.payment_gateways_references import (
 			PaymentGatewaysReferences,
 		)
+
+		# @dokos
 		from erpnext.selling.doctype.sales_team.sales_team import SalesTeam
+		from erpnext.selling.doctype.supplier_number_at_customer.supplier_number_at_customer import (
+			SupplierNumberAtCustomer,
+		)
 		from erpnext.utilities.doctype.portal_user.portal_user import PortalUser
 
 		account_manager: DF.Link | None
@@ -90,6 +95,7 @@ class Customer(TransactionBase, CRMNote):
 		salutation: DF.Link | None
 		so_required: DF.Check
 		status: DF.Literal["Subscriber", "Enabled", "Disabled"]
+		supplier_numbers: DF.Table[SupplierNumberAtCustomer]
 		tax_category: DF.Link | None
 		tax_id: DF.Data | None
 		tax_withholding_category: DF.Link | None

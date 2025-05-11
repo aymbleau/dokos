@@ -12,6 +12,7 @@ from erpnext.accounts.doctype.mode_of_payment.test_mode_of_payment import (
 )
 from erpnext.accounts.doctype.pos_invoice.pos_invoice import make_sales_return
 from erpnext.accounts.doctype.pos_profile.test_pos_profile import make_pos_profile
+from erpnext.accounts.doctype.sales_invoice.sales_invoice import PartialPaymentValidationError
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
@@ -40,8 +41,6 @@ class TestPOSInvoice(IntegrationTestCase):
 		set_default_account_for_mode_of_payment(mode_of_payment, "_Test Company", "_Test Bank - _TC")
 
 	def tearDown(self):
-		frappe.db.rollback()
-
 		if frappe.session.user != "Administrator":
 			frappe.set_user("Administrator")
 
@@ -926,6 +925,7 @@ class TestPOSInvoice(IntegrationTestCase):
 		pos_inv.items[0].rate = 300
 		pos_inv.save()
 		self.assertEqual(pos_inv.items[0].rate, 300)
+		frappe.db.delete("Pricing Rule")
 
 	def test_delivered_serial_no_case(self):
 		from erpnext.accounts.doctype.pos_invoice_merge_log.test_pos_invoice_merge_log import (
