@@ -94,6 +94,7 @@
   "edit_references",
   "sales_order",
   "so_detail",
+  "product_bundle_name",
   "pos_invoice_item",
   "column_break_74",
   "delivery_note",
@@ -855,6 +856,14 @@
    "fieldtype": "Currency",
    "label": "Distributed Discount Amount",
    "options": "currency"
+  },
+  {
+   "fieldname": "product_bundle_name",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Product Bundle",
+   "options": "Product Bundle",
+   "read_only": 1
   }
  ],
  "istable": 1,
