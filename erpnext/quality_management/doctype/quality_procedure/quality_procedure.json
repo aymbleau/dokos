@@ -116,7 +116,7 @@
    "link_fieldname": "procedure"
   }
  ],
- "modified": "2024-03-27 13:10:29.849511",
+ "modified": "2025-05-07 14:15:35.211842",
  "modified_by": "Administrator",
  "module": "Quality Management",
  "name": "Quality Procedure",
@@ -148,6 +148,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Quality",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

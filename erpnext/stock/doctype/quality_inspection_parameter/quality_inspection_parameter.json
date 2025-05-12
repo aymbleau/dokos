@@ -34,7 +34,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-03-27 13:10:28.861722",
+ "modified": "2025-05-07 14:15:33.647861",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Quality Inspection Parameter",
@@ -90,6 +90,8 @@
   }
  ],
  "quick_entry": 1,
+ "restrict_to_domain": "Quality",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
