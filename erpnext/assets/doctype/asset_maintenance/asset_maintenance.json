@@ -103,7 +103,7 @@
   }
  ],
  "links": [],
- "modified": "2024-03-27 13:06:34.491299",
+ "modified": "2025-04-30 14:06:47.350245",
  "modified_by": "Administrator",
  "module": "Assets",
  "name": "Asset Maintenance",
@@ -134,6 +134,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Assets",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

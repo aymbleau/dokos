@@ -61,7 +61,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-03-27 13:06:34.976117",
+ "modified": "2025-04-30 14:06:47.026085",
  "modified_by": "Administrator",
  "module": "Assets",
  "name": "Asset Maintenance Team",
@@ -81,6 +81,8 @@
   }
  ],
  "quick_entry": 1,
+ "restrict_to_domain": "Assets",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
