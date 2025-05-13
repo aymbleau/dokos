@@ -498,6 +498,7 @@ scheduler_events = {
 		"erpnext.accounts.utils.run_ledger_health_checks",
 		"erpnext.assets.doctype.asset_maintenance_log.asset_maintenance_log.update_asset_maintenance_log_status",
 		"erpnext.stock.reorder_item.reorder_item",
+		# "erpnext.accounts.doctype.process_subscription.process_subscription.create_subscription_process",  # @dokos
 		"erpnext.setup.doctype.email_digest.email_digest.send",
 		"erpnext.manufacturing.doctype.bom_update_tool.bom_update_tool.auto_update_latest_price_in_all_boms",
 		"erpnext.projects.doctype.project.project.update_project_sales_billing",
