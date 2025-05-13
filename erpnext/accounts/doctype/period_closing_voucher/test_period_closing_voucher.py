@@ -397,16 +397,3 @@ def create_cost_center(cc_name):
 	)
 	costcenter.insert(ignore_if_duplicate=True)
 	return costcenter.name
-
-
-def create_accounting_journal(company=None):  # @dokos
-	doc: AccountingJournal = frappe.new_doc("Accounting Journal")  # type: ignore
-	doc.company = company or "Test PCV Company"
-	doc.journal_code = "OD"
-	doc.journal_name = "Miscellaneous Operation"
-	doc.type = "Miscellaneous"
-	doc.insert(ignore_if_duplicate=True)
-	return doc.name
-
-
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Customer", "Cost Center"]

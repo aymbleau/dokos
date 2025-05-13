@@ -20,7 +20,6 @@ IGNORE_TEST_RECORD_DEPENDENCIES = [
 	"Warehouse",
 	"Contact",  # @dokos
 ]
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Fiscal Year"]
 
 
 class TestCompany(IntegrationTestCase):
