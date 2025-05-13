@@ -11,11 +11,6 @@ from frappe.utils import add_days, add_months, flt, getdate, nowdate
 from erpnext.controllers.accounts_controller import InvalidQtyError, update_child_qty_rate
 from erpnext.selling.doctype.quotation.quotation import make_sales_order
 
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Product Bundle"]
-
-if TYPE_CHECKING:
-	from erpnext.selling.doctype.quotation.quotation import Quotation
-
 
 class TestQuotation(IntegrationTestCase):
 	def test_update_child_quotation_add_item(self):

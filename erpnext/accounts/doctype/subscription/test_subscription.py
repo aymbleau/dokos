@@ -16,23 +16,8 @@ from frappe.utils.data import (
 	today,
 )
 
-from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
-
-if TYPE_CHECKING:
-	from erpnext.accounts.doctype.subscription.subscription import Subscription
-	from erpnext.selling.doctype.sales_order.sales_order import Item
-
-PLANS = [
-	{
-		"item": "_Test Non Stock Item",
-		"qty": 1,
-		"uom": "Unit",
-		"fixed_rate": 150,
-		"description": "Test Item",
-		"price_determination": "Fixed rate",
-	}
-]
-EXTRA_TEST_RECORD_DEPENDENCIES = ("UOM", "Item Group", "Item")
+from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+from erpnext.accounts.doctype.subscription.subscription import get_prorata_factor
 
 
 class TestSubscription(IntegrationTestCase):
