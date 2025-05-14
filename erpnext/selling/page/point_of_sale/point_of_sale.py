@@ -4,7 +4,7 @@
 import json
 
 import frappe
-from frappe.utils import cint, get_datetime
+from frappe.utils import cint, get_datetime, validate_email_address  # @dokos
 from frappe.utils.nestedset import get_root_of
 
 from erpnext.accounts.doctype.pos_invoice.pos_invoice import get_stock_availability
@@ -153,10 +153,8 @@ def get_items(start, page_length, price_list, item_group, pos_profile, search_te
 
 	bin_join_selection, bin_join_condition = "", ""
 	if hide_unavailable_items:
-		bin_join_selection = ", `tabBin` bin"
-		bin_join_condition = (
-			"AND bin.warehouse = %(warehouse)s AND bin.item_code = item.name AND bin.actual_qty > 0"
-		)
+		bin_join_selection = "LEFT JOIN `tabBin` bin ON bin.item_code = item.name"
+		bin_join_condition = "AND item.is_stock_item = 0 OR (item.is_stock_item = 1 AND bin.warehouse = %(warehouse)s AND bin.actual_qty > 0)"
 
 	items_data = frappe.db.sql(
 		"""
@@ -422,7 +420,7 @@ def set_customer_info(fieldname, customer, value=""):
 		frappe.db.set_value("Customer", customer, "customer_primary_contact", contact)
 
 	contact_doc = frappe.get_doc("Contact", contact)
-	if fieldname == "email_id" and validate_email_address(value, throw=False):
+	if fieldname == "email_id" and validate_email_address(value, throw=False):  # @dokos
 		contact_doc.set("email_ids", [{"email_id": value, "is_primary": 1}])
 		frappe.db.set_value("Customer", customer, "email_id", value)
 	elif fieldname == "mobile_no":
