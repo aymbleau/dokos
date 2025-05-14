@@ -621,12 +621,12 @@ regional_overrides = {
 	"France": {
 		"erpnext.tests.test_regional.test_method": "erpnext.regional.france.utils.test_method",
 		"erpnext.accounts.report.balance_sheet.balance_sheet.execute": "erpnext.regional.france.report.balance_sheet.balance_sheet.execute",
-		"erpnext.assets.doctype.asset_depreciation_schedule.asset_depreciation_schedule.get_depreciation_amount": "erpnext.regional.france.assets.get_depreciation_amount",
-		"erpnext.assets.doctype.asset_depreciation_schedule.asset_depreciation_schedule.get_total_days": "erpnext.regional.france.assets.get_total_days",
-		"erpnext.assets.doctype.asset_depreciation_schedule.asset_depreciation_schedule.date_difference": "erpnext.regional.france.assets.date_difference",
 		"erpnext.buying.doctype.supplier.supplier.company_query": "erpnext.regional.france.extensions.supplier.company_query",
 		"erpnext.accounts.doctype.payment_entry.payment_entry.add_regional_taxes": "erpnext.regional.france.extensions.payment_entry.add_regional_taxes",
 		"erpnext.setup.doctype.company.company.regional_validation": "erpnext.regional.france.extensions.company.regional_validation",
+		"erpnext.assets.doctype.asset_depreciation_schedule.deppreciation_schedule_controller.regional_get_total_days": "erpnext.regional.france.assets.get_total_days",
+		"erpnext.assets.doctype.asset_depreciation_schedule.deppreciation_schedule_controller.regional_get_pro_rata_amt": "erpnext.regional.france.assets.get_pro_rata_amt",
+		"erpnext.assets.doctype.asset_depreciation_schedule.deppreciation_schedule_controller.regional_get_depreciation_amount": "erpnext.regional.france.assets.get_depreciation_amount",
 	},
 	"United Arab Emirates": {
 		"erpnext.controllers.taxes_and_totals.update_itemised_tax_data": "erpnext.regional.united_arab_emirates.utils.update_itemised_tax_data",

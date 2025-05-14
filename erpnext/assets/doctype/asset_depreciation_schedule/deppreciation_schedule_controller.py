@@ -213,12 +213,14 @@ class DepreciationScheduleController(StraightLineMethod, WDVMethod):
 			return self.asset_doc.available_for_use_date
 
 	def get_total_days(self, date):
+		return regional_get_total_days(self, date)  # @dokos
 		period_start_date = add_months(date, cint(self.fb_row.frequency_of_depreciation) * -1)
 		if is_last_day_of_the_month(date):
 			period_start_date = get_last_day(period_start_date)
 		return date_diff(date, period_start_date)
 
 	def _get_pro_rata_amt(self, from_date, to_date, original_schedule_date=None):
+		return regional_get_pro_rata_amt(self, from_date, to_date, original_schedule_date)  # @dokos
 		days = date_diff(to_date, from_date) + 1
 		months = month_diff(to_date, from_date)
 		total_days = self.get_total_days(original_schedule_date or to_date)
@@ -412,6 +414,7 @@ class DepreciationScheduleController(StraightLineMethod, WDVMethod):
 			)
 
 	def get_depreciation_amount(self, row_idx):
+		return regional_get_depreciation_amount(self, row_idx)  # @dokos
 		if self.fb_row.depreciation_method in ("Straight Line", "Manual"):
 			return self.get_straight_line_depr_amount(row_idx)
 		else:
@@ -447,3 +450,29 @@ class DepreciationScheduleController(StraightLineMethod, WDVMethod):
 			fy_end_date = add_days(add_years(fy_start_date, 1), -1)
 
 		return fy_start_date, fy_end_date
+
+
+@erpnext.allow_regional  # @dokos
+def regional_get_total_days(self: DepreciationScheduleController, date):
+	period_start_date = add_months(date, cint(self.fb_row.frequency_of_depreciation) * -1)
+	if is_last_day_of_the_month(date):
+		period_start_date = get_last_day(period_start_date)
+	return date_diff(date, period_start_date)
+
+
+@erpnext.allow_regional  # @dokos
+def regional_get_pro_rata_amt(
+	self: DepreciationScheduleController, from_date, to_date, original_schedule_date=None
+):
+	days = date_diff(to_date, from_date) + 1
+	months = month_diff(to_date, from_date)
+	total_days = self.get_total_days(original_schedule_date or to_date)
+	return (self.depreciation_amount * flt(days)) / flt(total_days), days, months
+
+
+@erpnext.allow_regional  # @dokos
+def regional_get_depreciation_amount(self: DepreciationScheduleController, row_idx):
+	if self.fb_row.depreciation_method in ("Straight Line", "Manual"):
+		return self.get_straight_line_depr_amount(row_idx)
+	else:
+		return self.get_wdv_or_dd_depr_amount(row_idx)
