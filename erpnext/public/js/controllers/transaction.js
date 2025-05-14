@@ -1552,6 +1552,12 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				this.frm.doc.party_account_currency, "advances");
 		}
 
+		const items_grid = this.frm.fields_dict["items"].grid; // @dokos
+		["base_price_list_rate", "base_rate", "base_amount", "base_net_rate", "base_net_amount"].forEach(fname => {
+			if(frappe.meta.get_docfield(items_grid.doctype, fname))
+				items_grid.toggle_display(fname, this.frm.doc.currency != company_currency);
+		});
+
 		this.update_payment_schedule_grid_labels(company_currency);
 
 	}
