@@ -459,6 +459,9 @@ scheduler_events = {
 		"erpnext.projects.doctype.project.project.project_status_update_reminder",
 		"erpnext.erpnext_integrations.doctype.plaid_settings.plaid_settings.automatic_synchronization",
 		"erpnext.utilities.doctype.video.video.update_youtube_data",
+		"erpnext.crm.doctype.email_campaign.email_campaign.send_email_to_leads_or_contacts_hourly",  # @dokos
+		"erpnext.accounts.doctype.subscription.subscription.update_grand_total",  # @dokos
+		"erpnext.accounts.doctype.subscription.subscription.process_all",  # @dokos
 	],
 	"daily": [],
 	"daily_long": [],
@@ -487,7 +490,6 @@ scheduler_events = {
 		"erpnext.accounts.utils.run_ledger_health_checks",
 		"erpnext.assets.doctype.asset_maintenance_log.asset_maintenance_log.update_asset_maintenance_log_status",
 		"erpnext.stock.reorder_item.reorder_item",
-		"erpnext.accounts.doctype.process_subscription.process_subscription.create_subscription_process",
 		"erpnext.setup.doctype.email_digest.email_digest.send",
 		"erpnext.manufacturing.doctype.bom_update_tool.bom_update_tool.auto_update_latest_price_in_all_boms",
 		"erpnext.projects.doctype.project.project.update_project_sales_billing",
