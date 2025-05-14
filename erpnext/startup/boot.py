@@ -3,6 +3,7 @@
 
 
 import frappe
+from frappe import _
 from frappe.defaults import get_user_default
 from frappe.utils import cint
 
