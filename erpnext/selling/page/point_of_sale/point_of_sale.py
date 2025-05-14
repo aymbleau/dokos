@@ -6,7 +6,7 @@ import json
 from typing import Dict, Optional
 
 import frappe
-from frappe.utils import cint, nowdate, validate_email_address
+from frappe.utils import cint, get_datetime, validate_email_address  # @dokos
 from frappe.utils.nestedset import get_root_of
 
 from erpnext.accounts.doctype.pos_invoice.pos_invoice import get_stock_availability
@@ -406,7 +406,7 @@ def set_customer_info(fieldname, customer, value=""):
 		frappe.db.set_value("Customer", customer, "customer_primary_contact", contact)
 
 	contact_doc = frappe.get_doc("Contact", contact)
-	if fieldname == "email_id" and validate_email_address(value, throw=False):
+	if fieldname == "email_id" and validate_email_address(value, throw=False):  # @dokos
 		contact_doc.set("email_ids", [{"email_id": value, "is_primary": 1}])
 		frappe.db.set_value("Customer", customer, "email_id", value)
 	elif fieldname == "mobile_no":
