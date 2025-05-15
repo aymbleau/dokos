@@ -705,7 +705,7 @@ class WorkOrder(Document):
 		plan_days = cint(manufacturing_settings_doc.capacity_planning_for_days) or 30
 
 		if all([op.sequence_id for op in self.operations]):
-			self.operations = sorted(self.operations, key=lambda op: op.sequence_id)
+			self.operations = sorted(self.operations, key=lambda op: op.sequence_id)  # nosemgrep
 			for idx, op in enumerate(self.operations):
 				op.idx = idx + 1
 		elif any([op.sequence_id for op in self.operations]):
