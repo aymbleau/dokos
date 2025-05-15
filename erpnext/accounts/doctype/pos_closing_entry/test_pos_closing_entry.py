@@ -195,6 +195,11 @@ class TestPOSClosingEntry(IntegrationTestCase):
 		)
 		accounting_dimension_department.mandatory_for_bs = 0
 		accounting_dimension_department.save()
+
+		location = frappe.get_doc("Accounting Dimension", "Location")  # @dokos
+		location.dimension_defaults[0].mandatory_for_bs = False  # @dokos
+		location.save()  # @dokos
+
 		disable_dimension()
 
 	def test_merging_into_sales_invoice_for_batched_item(self):

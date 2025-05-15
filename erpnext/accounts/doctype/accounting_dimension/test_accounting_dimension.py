@@ -81,6 +81,10 @@ class TestAccountingDimension(IntegrationTestCase):
 		si.save()
 		self.assertRaises(frappe.ValidationError, si.submit)
 
+		location = frappe.get_doc("Accounting Dimension", "Location")  # @dokos
+		location.dimension_defaults[0].mandatory_for_bs = False  # @dokos
+		location.save()  # @dokos
+
 	@classmethod
 	def tearDownClass(cls):
 		disable_dimension()
