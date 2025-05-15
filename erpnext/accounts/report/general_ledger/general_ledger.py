@@ -2,9 +2,6 @@
 # License: GNU General Public License v3. See license.txt
 
 
-import copy
-from collections import OrderedDict
-
 import frappe
 from frappe import _, _dict
 from frappe.query_builder import Criterion
@@ -18,6 +15,15 @@ from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 from erpnext.accounts.report.financial_statements import get_cost_centers_with_children
 from erpnext.accounts.report.utils import convert_to_presentation_currency, get_currency
 from erpnext.accounts.utils import get_account_currency
+
+DEBIT_CREDIT_DICT = {
+	"debit": 0.0,
+	"credit": 0.0,
+	"debit_in_account_currency": 0.0,
+	"credit_in_account_currency": 0.0,
+	"debit_in_transaction_currency": None,
+	"credit_in_transaction_currency": None,
+}
 
 
 def execute(filters=None):
@@ -76,7 +82,7 @@ def validate_filters(filters, account_details):
 	if filters.get("voucher_no") and filters.get("categorize_by") in ["Categorize by Voucher"]:
 		frappe.throw(_("Can not filter based on Voucher No, if grouped by Voucher"))
 
-	if getdate(filters.from_date) > getdate(filters.to_date):
+	if getdate(filters.from_date) > getdate(filters.to_date):  # @dokos
 		frappe.throw(_("From Date must be before To Date"))
 
 	if filters.get("project"):
@@ -126,7 +132,7 @@ def set_account_currency(filters):
 			else:
 				account_currency = (
 					None
-					if filters.party_type in ["Employee", "Shareholder"]
+					if filters.party_type in ["Employee", "Shareholder", "Member"]
 					else frappe.get_cached_value(filters.party_type, filters.party[0], "default_currency")
 				)
 
@@ -144,41 +150,11 @@ def get_result(filters, account_details):
 
 	gl_entries = get_gl_entries(filters, accounting_dimensions)
 
-	if filters.get("group_by") == "Group by Against Voucher":
-		gl_entries = cleanup_against_voucher_field(gl_entries)
-
 	data = get_data_with_opening_closing(filters, account_details, accounting_dimensions, gl_entries)
 
 	result = get_result_as_list(data, filters)
 
 	return result
-
-
-def cleanup_against_voucher_field(gl_entries):
-	from collections import defaultdict
-
-	against_documents = frappe.get_all(
-		"GL Entry",
-		filters={"docstatus": 1, "is_cancelled": 0},
-		fields=["against_voucher_type", "against_voucher", "count(against_voucher) as count"],
-		group_by="against_voucher_type, against_voucher",
-	)
-	against_vouchers_by_type = defaultdict(lambda: defaultdict(int))
-	for document in against_documents:
-		against_vouchers_by_type[document.against_voucher_type][document.against_voucher] = document.count
-
-	for gl_entry in gl_entries:
-		if gl_entry["against_voucher_type"] and gl_entry["against_voucher"]:
-			if (
-				against_vouchers_by_type.get(gl_entry["against_voucher_type"], {}).get(
-					gl_entry["against_voucher"], 0
-				)
-				< 2
-			):
-				gl_entry["against_voucher_type"] = ""
-				gl_entry["against_voucher"] = ""
-
-	return gl_entries
 
 
 def get_gl_entries(filters, accounting_dimensions):
@@ -213,12 +189,16 @@ def get_gl_entries(filters, accounting_dimensions):
 
 	transaction_currency_fields = ""
 	if filters.get("add_values_in_transaction_currency"):
-		transaction_currency_fields = "`tabGL Entry`.debit_in_transaction_currency, `tabGL Entry`.credit_in_transaction_currency, `tabGL Entry`.transaction_currency,"
+		transaction_currency_fields = (  # @dokos
+			"`tabGL Entry`.debit_in_transaction_currency",
+			"`tabGL Entry`.credit_in_transaction_currency",
+			"`tabGL Entry`.transaction_currency",
+		)
 
-	gl_entries = frappe.db.sql(
+	gl_entries = frappe.db.sql(  # @dokos
 		f"""
 		select
-						`tabGL Entry`.name as gl_entry, `tabGL Entry`.posting_date, `tabGL Entry`.account, `tabGL Entry`.party_type, `tabGL Entry`.party,
+			`tabGL Entry`.name as gl_entry, `tabGL Entry`.posting_date, `tabGL Entry`.account, `tabGL Entry`.party_type, `tabGL Entry`.party,
 			`tabGL Entry`.voucher_type, `tabGL Entry`.voucher_subtype, `tabGL Entry`.voucher_no, {dimension_fields} `tabGL Entry`.cost_center, `tabGL Entry`.project,
 			`tabGL Entry`.accounting_journal, {transaction_currency_fields}
 			`tabGL Entry`.against_voucher_type, `tabGL Entry`.against_voucher, `tabGL Entry`.account_currency, acc.account_number,
@@ -230,7 +210,7 @@ def get_gl_entries(filters, accounting_dimensions):
 		and `tabGL Entry`.posting_date<=%(to_date)s
 		{get_conditions(filters)}
 		{order_by_statement}
-		""",
+	""",
 		filters,
 		as_dict=1,
 	)
@@ -323,7 +303,7 @@ def get_conditions(filters):
 	if filters.get("project"):
 		conditions.append("project in %(project)s")
 
-	if filters.get("accounting_journal"):
+	if filters.get("accounting_journal"):  # @dokos
 		conditions.append("accounting_journal in (%(accounting_journal)s)")
 
 	if filters.get("include_default_book_entries"):
@@ -400,75 +380,83 @@ def set_bill_no(gl_entries):
 		gl["bill_no"] = inv_details.get(gl.get("against_voucher"), "")
 
 
+def get_translated_labels_for_totals():
+	def wrap_in_quotes(label):
+		return f"'{label}'"
+
+	return {
+		"opening": wrap_in_quotes(_("Opening")),
+		"total": wrap_in_quotes(_("Total")),
+		"closing": wrap_in_quotes(_("Closing (Opening + Total)")),
+	}
+
+
 def get_data_with_opening_closing(filters, account_details, accounting_dimensions, gl_entries):
+	def add_total_to_data(totals, key):
+		row = totals[key]
+		row["account"] = labels[key]
+		data.append(row)
+
+	labels = get_translated_labels_for_totals()
+
 	data = []
-	totals_dict = get_totals_dict()
 
 	set_bill_no(gl_entries)
 
-	gle_map = initialize_gle_map(gl_entries, filters, totals_dict)
+	gle_map = initialize_gle_map(gl_entries, filters)
 
-	totals, entries = get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map, totals_dict)
+	totals, entries = get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map)
 
 	# Opening for filtered account
-	data.append(totals.opening)
+	add_total_to_data(totals, "opening")
 
 	if filters.get("categorize_by") != "Categorize by Voucher (Consolidated)":
-		for _acc, acc_dict in gle_map.items():
-			# acc
-			if acc_dict.entries:
-				# opening
-				data.append({"debit_in_transaction_currency": None, "credit_in_transaction_currency": None})
-				if (not filters.get("categorize_by") and not filters.get("voucher_no")) or (
-					filters.get("categorize_by") and filters.get("categorize_by") != "Categorize by Voucher"
-				):
-					data.append(acc_dict.totals.opening)
+		set_opening_closing = (not filters.get("categorize_by") and not filters.get("voucher_no")) or (
+			filters.get("categorize_by") and filters.get("categorize_by") != "Categorize by Voucher"
+		)
+		set_total = filters.get("categorize_by") or not filters.voucher_no
 
-				data += acc_dict.entries
+		for acc_dict in gle_map.values():
+			if not acc_dict.entries:
+				continue
 
-				# totals
-				if filters.get("categorize_by") or not filters.voucher_no:
-					data.append(acc_dict.totals.total)
+			# opening
+			data.append({"debit_in_transaction_currency": None, "credit_in_transaction_currency": None})
+			if set_opening_closing:
+				add_total_to_data(acc_dict.totals, "opening")
 
-				# closing
-				if (not filters.get("categorize_by") and not filters.get("voucher_no")) or (
-					filters.get("categorize_by") and filters.get("categorize_by") != "Categorize by Voucher"
-				):
-					data.append(acc_dict.totals.closing)
+			data += acc_dict.entries
+
+			# totals
+			if set_total:
+				add_total_to_data(acc_dict.totals, "total")
+
+			# closing
+			if set_opening_closing:
+				add_total_to_data(acc_dict.totals, "closing")
 
 		data.append({"debit_in_transaction_currency": None, "credit_in_transaction_currency": None})
 	else:
 		data += entries
 
 	# totals
-	data.append(totals.total)
+	add_total_to_data(totals, "total")
 
 	# closing
-	data.append(totals.closing)
+	add_total_to_data(totals, "closing")
 
 	return data
 
 
 def get_totals_dict():
-	def _get_debit_credit_dict(label):
-		return _dict(
-			account=f"'{label}'",
-			debit=0.0,
-			credit=0.0,
-			debit_in_account_currency=0.0,
-			credit_in_account_currency=0.0,
-			debit_in_transaction_currency=None,
-			credit_in_transaction_currency=None,
-		)
-
 	return _dict(
-		opening=_get_debit_credit_dict(_("Opening")),
-		total=_get_debit_credit_dict(_("Total")),
-		closing=_get_debit_credit_dict(_("Closing (Opening + Total)")),
+		opening=_dict(DEBIT_CREDIT_DICT),
+		total=_dict(DEBIT_CREDIT_DICT),
+		closing=_dict(DEBIT_CREDIT_DICT),
 	)
 
 
-def group_by_field(group_by):
+def get_group_by_field(group_by):
 	if group_by == "Categorize by Party":
 		return "party"
 	elif group_by in ["Categorize by Voucher (Consolidated)", "Categorize by Account"]:
@@ -477,26 +465,33 @@ def group_by_field(group_by):
 		return "voucher_no"
 
 
-def initialize_gle_map(gl_entries, filters, totals_dict):
-	gle_map = OrderedDict()
-	group_by = group_by_field(filters.get("categorize_by"))
+def initialize_gle_map(gl_entries, filters):
+	gle_map = {}
+	group_by = get_group_by_field(filters.get("categorize_by"))
 
 	for gle in gl_entries:
-		gle_map.setdefault(gle.get(group_by), _dict(totals=copy.deepcopy(totals_dict), entries=[]))
+		group_by_value = gle.get(group_by)
+		if group_by_value not in gle_map:
+			gle_map[group_by_value] = _dict(
+				totals=get_totals_dict(),
+				entries=[],
+			)
+
 	return gle_map
 
 
-def get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map, totals):
+def get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map):
 	entries = []
-	consolidated_gle = OrderedDict()
-	group_by = group_by_field(filters.get("categorize_by"))
+	consolidated_gle = {}
+	group_by = get_group_by_field(filters.get("categorize_by"))
 	group_by_voucher_consolidated = filters.get("categorize_by") == "Categorize by Voucher (Consolidated)"
 
 	if filters.get("show_net_values_in_party_account"):
 		account_type_map = get_account_type_map(filters.get("company"))
 
-	# @dokos
-	# immutable_ledger = frappe.db.get_single_value("Accounts Settings", "enable_immutable_ledger")
+	immutable_ledger = (
+		False  # frappe.db.get_single_value("Accounts Settings", "enable_immutable_ledger") @dokos
+	)
 
 	def update_value_in_dict(data, key, gle):
 		data[key].debit += gle.debit
@@ -505,11 +500,7 @@ def get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map, tot
 		data[key].debit_in_account_currency += gle.debit_in_account_currency
 		data[key].credit_in_account_currency += gle.credit_in_account_currency
 
-		if filters.get("add_values_in_transaction_currency") and key not in [
-			"opening",
-			"closing",
-			"total",
-		]:
+		if filters.get("add_values_in_transaction_currency") and key not in ["opening", "closing", "total"]:
 			data[key].debit_in_transaction_currency += gle.debit_in_transaction_currency
 			data[key].credit_in_transaction_currency += gle.credit_in_transaction_currency
 
@@ -540,6 +531,7 @@ def get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map, tot
 	from_date, to_date = getdate(filters.from_date), getdate(filters.to_date)
 	show_opening_entries = filters.get("show_opening_entries")
 
+	totals = get_totals_dict()
 	for gle in gl_entries:
 		group_by_value = gle.get(group_by)
 		gle.voucher_subtype = _(gle.voucher_subtype)
@@ -574,8 +566,8 @@ def get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map, tot
 					gle.get("party"),
 				]
 
-				# if immutable_ledger:
-				# keylist.append(gle.get("creation"))
+				if immutable_ledger:
+					keylist.append(gle.get("creation"))
 
 				if filters.get("include_dimensions"):
 					for dim in accounting_dimensions:
@@ -589,7 +581,7 @@ def get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map, tot
 				else:
 					update_value_in_dict(consolidated_gle, key, gle)
 
-	for _key, value in consolidated_gle.items():
+	for value in consolidated_gle.values():
 		update_value_in_dict(totals, "total", value)
 		update_value_in_dict(totals, "closing", value)
 		entries.append(value)
@@ -606,7 +598,7 @@ def get_account_type_map(company):
 
 
 def get_result_as_list(data, filters):
-	balance = 0
+	# balance = 0 @dokos
 
 	for d in data:
 		if not d.get("posting_date"):
@@ -659,7 +651,7 @@ def get_columns(filters):
 		},
 		{"label": _("Posting Date"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
 		{
-			"label": _("Account Number"),
+			"label": _("Account Number"),  # @dokos
 			"fieldname": "account_number",
 			"fieldtype": "Data",
 			"width": 120,
@@ -721,6 +713,7 @@ def get_columns(filters):
 		]
 
 	columns += [
+		{"label": _("Accounting Journal"), "fieldname": "accounting_journal", "width": 80},  # @dokos
 		{"label": _("Voucher Type"), "fieldname": "voucher_type", "width": 120},
 		{
 			"label": _("Voucher Subtype"),
@@ -740,37 +733,6 @@ def get_columns(filters):
 		{"label": _("Party"), "fieldname": "party", "width": 100},
 	]
 
-	columns.extend(
-		[
-			{"label": _("Accounting Journal"), "fieldname": "accounting_journal", "width": 80},
-			{
-				"label": _("Voucher Type"),
-				"fieldname": "voucher_type",
-				"width": 120,
-			},
-			{
-				"label": _("Voucher No"),
-				"fieldname": "voucher_no",
-				"fieldtype": "Dynamic Link",
-				"options": "voucher_type",
-				"width": 180,
-			},
-			{"label": _("Against Account"), "fieldname": "against", "width": 120},
-			{
-				"label": _("Party Type"),
-				"fieldname": "party_type",
-				"width": 100,
-			},
-			{
-				"label": _("Party"),
-				"fieldname": "party",
-				"fieldtype": "Dynamic Link",
-				"options": "party_type",
-				"width": 100,
-			},
-		]
-	)
-
 	if filters.get("include_dimensions"):
 		columns.append({"label": _("Project"), "options": "Project", "fieldname": "project", "width": 100})
 
@@ -778,15 +740,8 @@ def get_columns(filters):
 			columns.append(
 				{"label": _(dim.label), "options": dim.label, "fieldname": dim.fieldname, "width": 100}
 			)
-
 		columns.append(
-			{
-				"label": _("Cost Center"),
-				"fieldname": "cost_center",
-				"fieldtype": "Link",
-				"options": "Cost Center",
-				"width": 100,
-			}
+			{"label": _("Cost Center"), "options": "Cost Center", "fieldname": "cost_center", "width": 100}
 		)
 
 	columns.extend(
@@ -800,8 +755,10 @@ def get_columns(filters):
 				"width": 100,
 			},
 			{"label": _("Supplier Invoice No"), "fieldname": "bill_no", "fieldtype": "Data", "width": 100},
-			{"label": _("Remarks"), "fieldname": "remarks", "width": 400},
 		]
 	)
+
+	if filters.get("show_remarks"):
+		columns.extend([{"label": _("Remarks"), "fieldname": "remarks", "width": 400}])
 
 	return columns
