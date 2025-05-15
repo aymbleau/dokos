@@ -1065,7 +1065,7 @@ def make_delivery_note(source_name, target_doc=None, kwargs=None):
 		target.amount = (flt(source.qty) - flt(source.delivered_qty)) * flt(source.rate)
 		target.qty = flt(source.qty) - flt(source.delivered_qty)
 
-		if target.item_code: # @dokos
+		if target.item_code:  # @dokos
 			item = get_item_defaults(
 				target.item_code, source_parent.company, source_parent.get("tax_category")
 			)  # @dokos
@@ -1501,6 +1501,7 @@ def make_purchase_order_for_default_supplier(source_name, selected_items=None, t
 			{
 				"Sales Order": {
 					"doctype": "Purchase Order",
+					"field_map": {"dispatch_address_name": "dispatch_address"},
 					"field_no_map": [
 						"address_display",
 						"contact_display",
@@ -1625,6 +1626,7 @@ def make_purchase_order(source_name, selected_items=None, target_doc=None):
 		{
 			"Sales Order": {
 				"doctype": "Purchase Order",
+				"field_map": {"dispatch_address_name": "dispatch_address"},
 				"field_no_map": [
 					"address_display",
 					"contact_display",
