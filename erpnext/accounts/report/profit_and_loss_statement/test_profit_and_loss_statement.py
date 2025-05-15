@@ -77,7 +77,9 @@ class TestProfitAndLossStatement(AccountsTestMixin, IntegrationTestCase):
 		)
 
 		result = execute(filters)[1]
-		current_period = [x for x in period_list if x.from_date <= getdate() and x.to_date >= getdate()][0]
+		current_period = next(
+			x for x in period_list if x.from_date <= getdate() and x.to_date >= getdate()
+		)  # @dokos
 		current_period_key = current_period.key
 		without_current_period = [x for x in period_list if x.key != current_period.key]
 		# all period except current period(whence invoice was posted), should be '0'
@@ -143,7 +145,7 @@ class TestProfitAndLossStatement(AccountsTestMixin, IntegrationTestCase):
 			accumulated_values=False,
 		)
 		result = execute(filters)
-		columns = [result[0][2], result[0][3]]
+		columns = [result[0][3], result[0][4]]  # @dokos
 		expected = {
 			"account": income_acc,
 			columns[0].get("fieldname"): 450.0,
