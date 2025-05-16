@@ -809,6 +809,21 @@
    "options": "No\nYes",
    "print_hide": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "taxes_and_charges_tab",
+   "fieldtype": "Tab Break",
+   "label": "Taxes and Charges"
+  },
+  {
+   "fieldname": "more_information_tab",
+   "fieldtype": "Tab Break",
+   "label": "More Information"
+  },
+  {
+   "fieldname": "subscription_tab",
+   "fieldtype": "Tab Break",
+   "label": "Subscription"
   }
  ],
  "grid_page_length": 50,
