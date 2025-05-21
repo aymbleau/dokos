@@ -414,6 +414,25 @@ doc_events = {
 	"Email Unsubscribe": {
 		"after_insert": "erpnext.crm.doctype.email_campaign.email_campaign.unsubscribe_recipient"
 	},
+	"Quotation": {
+		"on_trash": "erpnext.venue.doctype.item_booking.item_booking.delete_linked_item_bookings",
+		"on_submit": "erpnext.venue.doctype.item_booking.item_booking.confirm_linked_item_bookings",
+	},
+	"Item Booking": {
+		"after_insert": "erpnext.venue.doctype.item_booking.item_booking.insert_event_in_google_calendar",
+		"on_update": [
+			"erpnext.venue.doctype.item_booking.item_booking.update_event_in_google_calendar",
+			"erpnext.venue.doctype.booking_credit_usage.booking_credit_usage.add_booking_credit_usage",
+		],
+		"on_trash": [
+			"erpnext.venue.doctype.item_booking.item_booking.delete_event_in_google_calendar",
+			"erpnext.venue.doctype.booking_credit_usage.booking_credit_usage.cancel_booking_credit_usage",
+		],
+	},
+	"Google Calendar": {
+		"on_update": "erpnext.venue.doctype.item_booking.item_booking.register_google_calendar_item",
+		"on_trash": "erpnext.venue.doctype.item_booking.item_booking.register_google_calendar_item",
+	},
 	"Supplier": {
 		"after_insert": "erpnext.regional.france.extensions.supplier.after_insert",
 		"validate": "erpnext.regional.france.extensions.supplier.validate",
