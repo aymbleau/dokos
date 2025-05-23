@@ -458,6 +458,20 @@ class ItemBooking(Document):
 			)
 		)
 
+	def can_be_cancelled(self):
+		if self.status == "Cancelled":
+			return False
+
+		if not frappe.db.get_single_value("Venue Settings", "allow_event_cancellation"):
+			return False
+
+		cancellation_delay = cint(frappe.db.get_single_value("Venue Settings", "cancellation_delay"))
+		if time_diff_in_minutes(self.starts_on, now_datetime()) < (cancellation_delay / 60):
+			return False
+
+		return True
+
+
 	def cancel_appointment(self, ignore_links=False):
 		if ignore_links:
 			self.flags.ignore_links = True
