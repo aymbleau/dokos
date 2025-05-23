@@ -4,7 +4,6 @@
 import re
 
 import frappe
-from frappe.utils import cint
 from payments.payment_gateways.doctype.stancer_settings.api import StancerPaymentsAPI, StancerPayoutsAPI
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
@@ -14,7 +13,7 @@ def reconcile_stancer_payouts(bank_transactions):
 	stancer_transactions = [
 		transaction
 		for transaction in bank_transactions
-		if "iliad payout stancer" in (transaction.get("description") or "").lower()
+		if "iliad trans stancer" in (transaction.get("description") or "").lower()
 	]
 	if not stancer_transactions:
 		return
@@ -67,32 +66,36 @@ class StancerReconciliation:
 		self.documents = []
 
 	def reconcile(self):
+		self.get_unreconciled_payments()
 		self.get_payouts_and_transactions()
 		self.get_payment_references()
 
 		if self.documents:
 			BankReconciliation([self.bank_transaction], self.documents).reconcile()
 
+	def get_unreconciled_payments(self):
+		payments = frappe.get_list(
+			"Payment Entry",
+			filters={"docstatus": 1, "unreconciled_amount": (">", 0)},
+			fields=["name", "reference_no"],
+		)
+		filtered_payments = [p for p in payments if p.reference_no.startswith("paym_")]
+		self.payment_references = {p.reference_no: p.name for p in filtered_payments}
+
 	def get_payouts_and_transactions(self):
-		found_reference = re.search(r"Ild78-Payout-(.*?) Stancer", self.bank_transaction.get("description"))
+		payout_number = None
+		found_reference = re.search(
+			r"Ild78-Trans-(?:.*?)Stancer (?:.*?)No(.*?)of", self.bank_transaction.get("description")
+		)
 		if found_reference:
-			reference = found_reference.group(1)
-			has_more = True
-			start = 0
-			payout_number = None
+			reference = found_reference.group(1).strip()
 			payouts_api = StancerPayoutsAPI(self.stancer_settings)
-			while has_more:
-				payouts = payouts_api.get_list(params={"start": start})
-				print("payouts", payouts)
+			for payment_reference in self.payment_references:
+				payouts = payouts_api.get_list(params={"payment": payment_reference})
 				for payout in payouts.get("payouts", []):
-					print("payout", payout)
 					if payout.get("reference") == reference:
 						payout_number = payout.get("id")
-						has_more = False
 						break
-				else:
-					if payouts.get("range", {}).get("has_more"):
-						start += cint(payout.get("range", {}).get("limit"))
 
 		if payout_number:
 			payments = StancerPaymentsAPI(self.stancer_settings).get_list(
@@ -104,8 +107,4 @@ class StancerReconciliation:
 
 	def get_payment_references(self):
 		for payment in self.payments:
-			payment_entry = frappe.db.get_value(
-				"Payment Entry", dict(reference_no=payment, docstatus=1, status=("=", "Unreconciled"))
-			)
-			if payment_entry:
-				self.documents.append(frappe.get_doc("Payment Entry", payment_entry).as_dict())
+			self.documents.append(frappe.get_doc("Payment Entry", self.payment_references[payment]).as_dict())
