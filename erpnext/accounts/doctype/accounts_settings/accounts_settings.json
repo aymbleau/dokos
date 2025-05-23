@@ -91,7 +91,9 @@
   "payment_request_settings",
   "create_pr_in_draft_status",
   "budget_settings",
-  "use_new_budget_controller"
+  "use_new_budget_controller",
+  "france_section",
+  "use_supplier_invoice_number_in_fec"
  ],
  "fields": [
   {
