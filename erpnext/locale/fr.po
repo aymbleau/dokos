@@ -62597,12 +62597,12 @@ msgstr "Volt-Ampère"
 #: venue/doctype/event_slot/event_slot.json
 #: venue/doctype/event_slot_booking/event_slot_booking.json
 msgid "Volunteer"
-msgstr "Référence"
+msgstr "Bénévole"
 
 #: accounts/report/purchase_register/purchase_register.py:163
 #: accounts/report/sales_register/sales_register.py:178
 msgid "Voucher"
-msgstr "Référence"
+msgstr "Bon"
 
 #: stock/report/stock_ledger/stock_ledger.js:79
 #: stock/report/stock_ledger/stock_ledger.py:322
