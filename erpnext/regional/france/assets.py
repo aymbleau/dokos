@@ -5,21 +5,6 @@ from erpnext.assets.doctype.asset_depreciation_schedule.deppreciation_schedule_c
 )
 
 
-def get_depreciation_amount(sch: DepreciationScheduleController, row_idx):
-	if sch.fb_row.depreciation_method in ("Straight Line", "Manual"):
-		# @dokos(begin)
-		if not sch.asset_doc.flags.increase_in_asset_life:
-			# if the Depreciation Schedule is being prepared for the first time
-			depreciation_amount = (
-				flt(sch.fb_row.value_after_depreciation) - flt(sch.fb_row.expected_value_after_useful_life)
-			) / (_date_difference(sch.asset_doc.to_date, sch.asset_doc.available_for_use_date) / 365)
-			return depreciation_amount, None
-		# @dokos(end)
-		return sch.get_straight_line_depr_amount(row_idx)
-	else:
-		return sch.get_wdv_or_dd_depr_amount(row_idx)
-
-
 def get_pro_rata_amt(sch: DepreciationScheduleController, from_date, to_date, original_schedule_date=None):
 	days = date_diff(to_date, from_date) + 1
 	months = month_diff(to_date, from_date)
@@ -28,8 +13,8 @@ def get_pro_rata_amt(sch: DepreciationScheduleController, from_date, to_date, or
 	return (sch.depreciation_amount * flt(dokos_depreciation_days)) / flt(total_days), days, months
 
 
-def get_total_days(date, frequency):
-	period_start_date = add_months(date, cint(frequency) * -1)
+def get_total_days(sch: DepreciationScheduleController, date):
+	period_start_date = add_months(date, cint(sch.fb_row.frequency_of_depreciation) * -1)
 	if _is_last_day_of_the_month(date):
 		period_start_date = get_last_day(period_start_date)
 

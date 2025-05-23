@@ -627,7 +627,6 @@ regional_overrides = {
 		"erpnext.setup.doctype.company.company.regional_validation": "erpnext.regional.france.extensions.company.regional_validation",
 		"erpnext.assets.doctype.asset_depreciation_schedule.deppreciation_schedule_controller.regional_get_total_days": "erpnext.regional.france.assets.get_total_days",
 		"erpnext.assets.doctype.asset_depreciation_schedule.deppreciation_schedule_controller.regional_get_pro_rata_amt": "erpnext.regional.france.assets.get_pro_rata_amt",
-		"erpnext.assets.doctype.asset_depreciation_schedule.deppreciation_schedule_controller.regional_get_depreciation_amount": "erpnext.regional.france.assets.get_depreciation_amount",
 	},
 	"United Arab Emirates": {
 		"erpnext.controllers.taxes_and_totals.update_itemised_tax_data": "erpnext.regional.united_arab_emirates.utils.update_itemised_tax_data",

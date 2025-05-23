@@ -424,7 +424,6 @@ class DepreciationScheduleController(StraightLineMethod, WDVMethod):
 			)
 
 	def get_depreciation_amount(self, row_idx):
-		return regional_get_depreciation_amount(self, row_idx)  # @dokos
 		if self.fb_row.depreciation_method in ("Straight Line", "Manual"):
 			return self.get_straight_line_depr_amount(row_idx)
 		else:
@@ -478,11 +477,3 @@ def regional_get_pro_rata_amt(
 	months = month_diff(to_date, from_date)
 	total_days = self.get_total_days(original_schedule_date or to_date)
 	return (self.depreciation_amount * flt(days)) / flt(total_days), days, months
-
-
-@erpnext.allow_regional  # @dokos
-def regional_get_depreciation_amount(self: DepreciationScheduleController, row_idx):
-	if self.fb_row.depreciation_method in ("Straight Line", "Manual"):
-		return self.get_straight_line_depr_amount(row_idx)
-	else:
-		return self.get_wdv_or_dd_depr_amount(row_idx)
