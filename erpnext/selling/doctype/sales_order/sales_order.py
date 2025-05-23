@@ -177,6 +177,7 @@ class SalesOrder(SellingController):
 			"Cancelled",
 			"Closed",
 		]
+		subscription: DF.Link | None
 		tax_category: DF.Link | None
 		tax_id: DF.Data | None
 		taxes: DF.Table[SalesTaxesandCharges]
