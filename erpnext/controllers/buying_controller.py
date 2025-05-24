@@ -693,7 +693,6 @@ class BuyingController(SubcontractingController):
 							),
 							"incoming_rate": valuation_rate_for_rejected_item,
 							"serial_and_batch_bundle": d.rejected_serial_and_batch_bundle,
-							"incoming_rate": 0.0,
 						},
 					)
 				)
