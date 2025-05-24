@@ -717,7 +717,7 @@ class SellingController(StockController):
 				total_gross_profit += item.gross_profit or 0.0
 				total_cost += (item.unit_cost_price or 0.0) * (item.stock_qty or 0.0)
 				total_selling_amount += item.base_amount or 0.0
-				if item.unit_cost_price:
+				if item.unit_cost_price and item.stock_qty:
 					item.gross_profit_percentage = flt(
 						item.gross_profit / (item.unit_cost_price * item.stock_qty) * 100.0,
 						self.precision("amount", item),
