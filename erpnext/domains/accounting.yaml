@@ -11,10 +11,12 @@ restricted_fields:
   Item Tax:
     - income_expense_section
   Sales Invoice:
+    - accounting_details_section
     - debit_to
     - accounting_journal
     - is_opening
   Sales Invoice Item:
+    - accounting
     - income_account
     - expense_account
     - enable_deferred_revenue
@@ -26,8 +28,13 @@ restricted_fields:
     - accounting_details
   Purchase Invoice:
     - accounting_details_section
+    - credit_to
+    - accounting_journal
+    - is_opening
   Purchase Invoice Item:
     - accounting
+    - expense_account
+    - enable_deferred_expense
     - deferred_expense_account
   Company:
     - accounts_tab
@@ -45,7 +52,11 @@ disabled_properties:
   - doctype: "Sales Invoice Item"
     fieldname: "income_account"
     property: "default"
-    value: frappe.get_value("Company", frappe.db.get_value("Sales Invoice", doc.parent, "company"), "default_income_account")
+    value: frappe.defaults.get_default("Income Account") # Returns undefined but avoids customization errors
+  - doctype: "Purchase Invoice Item"
+    fieldname: "expense_account"
+    property: "default"
+    value: frappe.defaults.get_default("Expense Account") # Returns undefined but avoids customization errors
   - doctype: "Item"
     fieldname: "accounting"
     property: "label"
