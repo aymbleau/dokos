@@ -103,6 +103,14 @@ disabled_properties:
     fieldname: "conversion_factor"
     property: "default"
     value: 1
+  - doctype: "Purchase Receipt Item"
+    fieldname: "conversion_factor"
+    property: "default"
+    value: 1
+  - doctype: "Purchase Receipt Item"
+    fieldname: "stock_uom"
+    property: "default"
+    value: "frappe.defaults.get_user_default('Stock UOM')" # Fake default to avoid customization issues
 
 
 modules:
