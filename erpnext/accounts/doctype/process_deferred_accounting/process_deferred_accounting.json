@@ -76,7 +76,7 @@
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2024-03-27 13:10:18.458661",
+ "modified": "2025-04-20 22:10:11.903073",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Process Deferred Accounting",
@@ -124,6 +124,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Accounting",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": []

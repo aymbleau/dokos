@@ -110,7 +110,7 @@ disabled_properties:
   - doctype: "Purchase Receipt Item"
     fieldname: "stock_uom"
     property: "default"
-    value: "frappe.defaults.get_user_default('Stock UOM')" # Fake default to avoid customization issues
+    value: ":frappe.defaults.get_user_default('Stock UOM')" # Fake default to avoid customization issues
 
 
 modules:

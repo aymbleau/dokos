@@ -7,14 +7,76 @@ restricted_fields:
     - expense_account
     - default_provisional_account
     - income_account
+    - deferred_accounting_defaults_section
+  Item Tax:
+    - income_expense_section
   Sales Invoice:
+    - accounting_details_section
     - debit_to
     - accounting_journal
     - is_opening
   Sales Invoice Item:
+    - accounting
     - income_account
     - expense_account
     - enable_deferred_revenue
+  Delivery Note Item:
+    - expense_account
+  Purchase Order Item:
+    - accounting_details
+  Purchase Receipt Item:
+    - accounting_details
+  Purchase Invoice:
+    - accounting_details_section
+    - credit_to
+    - accounting_journal
+    - is_opening
+  Purchase Invoice Item:
+    - accounting
+    - expense_account
+    - enable_deferred_expense
+    - deferred_expense_account
+  Company:
+    - accounts_tab
+    - default_inventory_account
+    - stock_adjustment_account
+    - stock_received_but_not_billed
+    - default_provisional_account
+    - default_operating_cost_account
+    - default_expense_claim_payable_account
+    - default_employee_advance_account
+    - default_payroll_payable_account
+
+
+disabled_properties:
+  - doctype: "Sales Invoice Item"
+    fieldname: "income_account"
+    property: "default"
+    value: ":frappe.defaults.get_default('Income Account')" # Returns undefined but avoids customization errors
+  - doctype: "Purchase Invoice Item"
+    fieldname: "expense_account"
+    property: "default"
+    value: ":frappe.defaults.get_default('Expense Account')" # Returns undefined but avoids customization errors
+  - doctype: "Item"
+    fieldname: "accounting"
+    property: "label"
+    value: "Default Values"
+  - doctype: "Item"
+    fieldname: "default_values_section"
+    property: "label"
+    value: ""
+  - doctype: "Delivery Note Item"
+    fieldname: "accounting_details_section"
+    property: "label"
+    value: ""
+  - doctype: "Sales Invoice"
+    fieldname: "debit_to"
+    property: "default"
+    value: ":frappe.defaults.get_default('Debit To Account')" # Returns undefined but avoids customization errors
+  - doctype: "Purchase Invoice"
+    fieldname: "credit_to"
+    property: "default"
+    value: ":frappe.defaults.get_default('Credit To Account')" # Returns undefined but avoids customization errors
 
 domain:
   title: Accounting

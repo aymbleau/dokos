@@ -99,7 +99,7 @@
    "link_fieldname": "from_template"
   }
  ],
- "modified": "2025-02-14 08:52:34.082951",
+ "modified": "2025-04-20 22:16:38.143085",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Journal Entry Template",
@@ -140,6 +140,8 @@
    "share": 1
   }
  ],
+ "restrict_to_domain": "Accounting",
+ "row_format": "Dynamic",
  "search_fields": "voucher_type, company",
  "sort_field": "creation",
  "sort_order": "DESC",

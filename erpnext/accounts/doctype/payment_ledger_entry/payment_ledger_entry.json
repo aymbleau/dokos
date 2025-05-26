@@ -166,7 +166,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-03-27 13:10:09.967095",
+ "modified": "2025-04-20 21:58:25.199014",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Ledger Entry",
@@ -200,6 +200,8 @@
    "share": 1
   }
  ],
+ "restrict_to_domain": "Accounting",
+ "row_format": "Dynamic",
  "search_fields": "voucher_no, against_voucher_no",
  "sort_field": "creation",
  "sort_order": "DESC",
