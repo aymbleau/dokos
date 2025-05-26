@@ -254,7 +254,7 @@
  "idx": 1,
  "image_field": "on_status_image",
  "links": [],
- "modified": "2024-09-26 13:41:12.279344",
+ "modified": "2025-04-29 10:57:54.098444",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Workstation",
@@ -274,6 +274,8 @@
   }
  ],
  "quick_entry": 1,
+ "restrict_to_domain": "Manufacturing",
+ "row_format": "Dynamic",
  "show_name_in_global_search": 1,
  "sort_field": "creation",
  "sort_order": "ASC",

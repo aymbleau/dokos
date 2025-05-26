@@ -72,7 +72,7 @@
  "hide_toolbar": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-09-25 10:27:41.139634",
+ "modified": "2025-04-29 10:57:45.577381",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Plant Floor",
@@ -92,6 +92,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Manufacturing",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": []

@@ -5,6 +5,7 @@ restricted_fields:
     - work_order_qty
     - delivered_qty
     - bom_no
+    - ensure_delivery_based_on_produced_serial_no
   Item:
     - allow_alternative_item
 
