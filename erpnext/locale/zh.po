@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: hello@frappe.io\n"
-"POT-Creation-Date: 2025-05-18 09:35+0000\n"
-"PO-Revision-Date: 2025-05-18 18:48\n"
+"POT-Creation-Date: 2025-05-25 09:35+0000\n"
+"PO-Revision-Date: 2025-05-25 20:35\n"
 "Last-Translator: hello@frappe.io\n"
 "Language-Team: Chinese Simplified\n"
 "MIME-Version: 1.0\n"
@@ -374,6 +374,12 @@ msgstr "(J) 按先进先出法计价率"
 #: erpnext/stock/report/stock_ledger_variance/stock_ledger_variance.py:191
 msgid "(K) Valuation = Value (D) ÷ Qty (A)"
 msgstr "(K) 计价=价值(D) ÷ 数量(A)"
+
+#. Description of the 'Applicable on Cumulative Expense' (Check) field in
+#. DocType 'Budget'
+#: erpnext/accounts/doctype/budget/budget.json
+msgid "(Purchase Order + Material Request + Actual Expense)"
+msgstr ""
 
 #. Description of the 'From No' (Int) field in DocType 'Share Transfer'
 #. Description of the 'To No' (Int) field in DocType 'Share Transfer'
@@ -747,7 +753,7 @@ msgstr "<p>在<b>电子邮件模板</b>中，您可以使用以下特殊变量�
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.js:69
 msgid "<p>Price List Rate has not been set as editable in Selling Settings. In this scenario, setting <strong>Update Price List Based On</strong> to <strong>Price List Rate</strong> will prevent auto-updation of Item Price.</p>Are you sure you want to continue?"
-msgstr ""
+msgstr "<p>销售设置中未将价格表费率设为可编辑。在此情况下，将<strong>价格表更新依据</strong>设为<strong>价格表费率</strong>将禁用物料价格自动更新功能。</p>是否确认继续操作？"
 
 #. Content of the 'Message Examples' (HTML) field in DocType 'Payment Gateway
 #. Account'
@@ -1510,7 +1516,7 @@ msgstr "科目{0}被重复添加"
 msgid "Account {0} does not belong to company: {1}"
 msgstr "科目{0}不属于公司{1}"
 
-#: erpnext/accounts/doctype/budget/budget.py:101
+#: erpnext/accounts/doctype/budget/budget.py:104
 msgid "Account {0} does not belongs to company {1}"
 msgstr "科目{0}不属于公司{1}"
 
@@ -1534,7 +1540,7 @@ msgstr "科目{0}在账户模式{2}下与公司{1}不匹配"
 msgid "Account {0} exists in parent company {1}."
 msgstr "科目{0}存在于上级公司{1}"
 
-#: erpnext/accounts/doctype/budget/budget.py:111
+#: erpnext/accounts/doctype/budget/budget.py:114
 msgid "Account {0} has been entered multiple times"
 msgstr "科目{0}被重复录入"
 
@@ -1552,7 +1558,7 @@ msgstr "科目{0}无效，货币必须为{1}"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:280
 msgid "Account {0} should be of type Expense"
-msgstr ""
+msgstr "科目{0}应为费用类型科目。"
 
 #: erpnext/accounts/doctype/account/account.py:148
 msgid "Account {0}: Parent account {1} can not be a ledger"
@@ -1855,7 +1861,7 @@ msgstr "会计凭证"
 msgid "Accounting Entry for Asset"
 msgstr "资产会计凭证"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:774
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:796
 msgid "Accounting Entry for Service"
 msgstr "服务会计凭证"
 
@@ -1870,14 +1876,14 @@ msgstr "服务会计凭证"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1468
 #: erpnext/controllers/stock_controller.py:550
 #: erpnext/controllers/stock_controller.py:567
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:867
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:889
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1586
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1600
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:561
 msgid "Accounting Entry for Stock"
 msgstr "库存会计凭证"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:705
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:717
 msgid "Accounting Entry for {0}"
 msgstr "{0}会计凭证"
 
@@ -2064,7 +2070,7 @@ msgstr "应付账款"
 
 #. Name of a report
 #. Label of a Link in the Payables Workspace
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:160
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:167
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.json
 #: erpnext/accounts/workspace/payables/payables.json
 msgid "Accounts Payable Summary"
@@ -2094,7 +2100,7 @@ msgstr "应收账款"
 #. field in DocType 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Accounts Receivable / Payable Tuning"
-msgstr ""
+msgstr "应收/应付账款调优"
 
 #. Label of the accounts_receivable_credit (Link) field in DocType 'Invoice
 #. Discounting'
@@ -2110,7 +2116,7 @@ msgstr "应收账款贴现科目"
 
 #. Name of a report
 #. Label of a Link in the Receivables Workspace
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:187
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:194
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.json
 #: erpnext/accounts/workspace/receivables/receivables.json
 msgid "Accounts Receivable Summary"
@@ -2268,13 +2274,17 @@ msgstr "累计折旧金额"
 msgid "Accumulated Depreciation as on"
 msgstr "截至{0}的累计折旧"
 
-#: erpnext/accounts/doctype/budget/budget.py:251
+#: erpnext/accounts/doctype/budget/budget.py:254
 msgid "Accumulated Monthly"
 msgstr "月度累计"
 
-#: erpnext/controllers/budget_controller.py:320
-msgid "Accumulated Monthly Budget for Account {0} against {1}: {2} is {3}. It will be exceeded by {4}"
+#: erpnext/controllers/budget_controller.py:417
+msgid "Accumulated Monthly Budget for Account {0} against {1} {2} is {3}. It will be collectively ({4}) exceeded by {5}"
 msgstr ""
+
+#: erpnext/controllers/budget_controller.py:324
+msgid "Accumulated Monthly Budget for Account {0} against {1}: {2} is {3}. It will be exceeded by {4}"
+msgstr "科目{0}在{1}下的累计月度预算{2}为{3}，预计超出额度{4}。"
 
 #: erpnext/accounts/report/balance_sheet/balance_sheet.js:22
 #: erpnext/accounts/report/gross_and_net_profit_report/gross_and_net_profit_report.js:8
@@ -2350,6 +2360,12 @@ msgstr "物料需求月度累计预算超支处理方式"
 msgid "Action if Accumulated Monthly Budget Exceeded on PO"
 msgstr "采购订单月度累计预算超支处理方式"
 
+#. Label of the action_if_accumulated_monthly_exceeded_on_cumulative_expense
+#. (Select) field in DocType 'Budget'
+#: erpnext/accounts/doctype/budget/budget.json
+msgid "Action if Accumulative Monthly Budget Exceeded on Cumulative Expense"
+msgstr ""
+
 #. Label of the action_if_annual_budget_exceeded (Select) field in DocType
 #. 'Budget'
 #: erpnext/accounts/doctype/budget/budget.json
@@ -2368,11 +2384,22 @@ msgstr "物料需求年度预算超支处理方式"
 msgid "Action if Annual Budget Exceeded on PO"
 msgstr "采购订单年度预算超支处理方式"
 
+#. Label of the action_if_annual_exceeded_on_cumulative_expense (Select) field
+#. in DocType 'Budget'
+#: erpnext/accounts/doctype/budget/budget.json
+msgid "Action if Anual Budget Exceeded on Cumulative Expense"
+msgstr ""
+
 #. Label of the maintain_same_rate_action (Select) field in DocType 'Selling
 #. Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Action if Same Rate is Not Maintained Throughout Sales Cycle"
 msgstr "销售周期内未保持相同费率的处理方式"
+
+#. Label of the action_on_new_invoice (Select) field in DocType 'POS Profile'
+#: erpnext/accounts/doctype/pos_profile/pos_profile.json
+msgid "Action on New Invoice"
+msgstr ""
 
 #. Label of the actions (Section Break) field in DocType 'Supplier Scorecard
 #. Scoring Standing'
@@ -2715,7 +2742,7 @@ msgid "Add Customers"
 msgstr "添加客户"
 
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:92
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:433
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:436
 msgid "Add Discount"
 msgstr "添加折扣"
 
@@ -2771,7 +2798,7 @@ msgstr "添加多项任务"
 msgid "Add Or Deduct"
 msgstr "添加或扣减"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:277
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:280
 msgid "Add Order Discount"
 msgstr "添加订单折扣"
 
@@ -2933,7 +2960,7 @@ msgstr "已为用户{0}添加{1}角色"
 msgid "Adding Lead to Prospect..."
 msgstr "正在将线索转为潜在客户..."
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:441
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:444
 msgid "Additional"
 msgstr "附加项"
 
@@ -3131,9 +3158,9 @@ msgstr "附加信息"
 msgid "Additional Information"
 msgstr "补充信息"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:78
+#: erpnext/selling/page/point_of_sale/pos_payment.js:84
 msgid "Additional Information updated successfully."
-msgstr ""
+msgstr "附加信息更新成功。"
 
 #. Label of the additional_notes (Text) field in DocType 'Quotation Item'
 #. Label of the additional_notes (Text) field in DocType 'Sales Order Item'
@@ -3364,7 +3391,7 @@ msgstr "调整资产价值"
 msgid "Adjustment Against"
 msgstr "调整对应项"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:628
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:634
 msgid "Adjustment based on Purchase Invoice rate"
 msgstr "基于采购发票汇率的调整"
 
@@ -3398,7 +3425,7 @@ msgstr "系统管理员"
 msgid "Advance Account"
 msgstr "预付款科目"
 
-#: erpnext/utilities/transaction_base.py:212
+#: erpnext/utilities/transaction_base.py:215
 msgid "Advance Account: {0} must be in either customer billing currency: {1} or Company default currency: {2}"
 msgstr "预付款科目：{0}必须使用客户账单货币：{1}或公司默认货币：{2}"
 
@@ -3685,7 +3712,7 @@ msgstr "账龄"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:152
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:133
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1123
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1125
 msgid "Age (Days)"
 msgstr "账龄（天数）"
 
@@ -3703,9 +3730,9 @@ msgstr "账龄（{0}）"
 msgid "Ageing Based On"
 msgstr "账龄计算基准"
 
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:65
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:72
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:28
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:94
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:101
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:28
 #: erpnext/stock/report/stock_ageing/stock_ageing.js:58
 msgid "Ageing Range"
@@ -3973,11 +4000,11 @@ msgstr "包含本信息及以上的所有沟通记录将迁移至新工单"
 msgid "All items are already requested"
 msgstr "所有物料已申请"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1291
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1317
 msgid "All items have already been Invoiced/Returned"
 msgstr "所有物料已开具发票/退回"
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:1147
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:1151
 msgid "All items have already been received"
 msgstr "所有物料已收货"
 
@@ -4003,7 +4030,7 @@ msgstr "所有物料已退回"
 msgid "All the required items (raw materials) will be fetched from BOM and populated in this table. Here you can also change the Source Warehouse for any item. And during the production, you can track transferred raw materials from this table."
 msgstr "所需物料（原材料）将从BOM提取并填充本表，可修改物料的源仓库，生产过程中可在此追踪原材料转移"
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:821
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:825
 msgid "All these items have already been Invoiced/Returned"
 msgstr "本批物料已全部开票/退回"
 
@@ -4282,13 +4309,13 @@ msgstr "允许无采购收据创建采购发票"
 #. 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Allow Purchase Order with Zero Quantity"
-msgstr ""
+msgstr "允许零数量采购订单"
 
 #. Label of the allow_zero_qty_in_quotation (Check) field in DocType 'Selling
 #. Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Allow Quotation with Zero Quantity"
-msgstr ""
+msgstr "允许零数量报价单"
 
 #. Label of the allow_rename_attribute_value (Check) field in DocType 'Item
 #. Variant Settings'
@@ -4301,7 +4328,7 @@ msgstr "允许重命名属性值"
 #. DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Allow Request for Quotation with Zero Quantity"
-msgstr ""
+msgstr "允许零数量询价单"
 
 #. Label of the allow_resetting_service_level_agreement (Check) field in
 #. DocType 'Support Settings'
@@ -4338,7 +4365,7 @@ msgstr "允许为过期报价创建销售订单"
 #. Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Allow Sales Order with Zero Quantity"
-msgstr ""
+msgstr "允许零数量销售订单"
 
 #. Label of the allow_stale (Check) field in DocType 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
@@ -4349,7 +4376,7 @@ msgstr "允许使用陈旧汇率"
 #. 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Allow Supplier Quotation with Zero Quantity"
-msgstr ""
+msgstr "允许零数量供应商报价"
 
 #. Label of the allow_uom_with_conversion_rate_defined_in_item (Check) field in
 #. DocType 'Stock Settings'
@@ -4497,31 +4524,31 @@ msgstr "允许为特定订单预留指定数量库存"
 #. in DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Allows users to submit Purchase Orders with zero quantity. Useful when rates are fixed but the quantities are not. Eg. Rate Contracts."
-msgstr ""
+msgstr "允许用户提交零数量采购订单，适用于费率固定但数量未定的场景（如：费率合同）。"
 
 #. Description of the 'Allow Quotation with Zero Quantity' (Check) field in
 #. DocType 'Selling Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Allows users to submit Quotations with zero quantity. Useful when rates are fixed but the quantities are not. Eg. Rate Contracts."
-msgstr ""
+msgstr "允许用户提交零数量报价单，适用于费率固定但数量未定的场景（如：费率合同）。"
 
 #. Description of the 'Allow Request for Quotation with Zero Quantity' (Check)
 #. field in DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Allows users to submit Request for Quotations with zero quantity. Useful when rates are fixed but the quantities are not. Eg. Rate Contracts."
-msgstr ""
+msgstr "允许用户提交零数量询价单，适用于费率固定但数量未定的场景（如：费率合同）。"
 
 #. Description of the 'Allow Sales Order with Zero Quantity' (Check) field in
 #. DocType 'Selling Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Allows users to submit Sales Orders with zero quantity. Useful when rates are fixed but the quantities are not. Eg. Rate Contracts."
-msgstr ""
+msgstr "允许用户提交零数量销售订单，适用于费率固定但数量未定的场景（如：费率合同）。"
 
 #. Description of the 'Allow Supplier Quotation with Zero Quantity' (Check)
 #. field in DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Allows users to submit Supplier Quotations with zero quantity. Useful when rates are fixed but the quantities are not. Eg. Rate Contracts."
-msgstr ""
+msgstr "允许用户提交零数量供应商报价，适用于费率固定但数量未定的场景（如：费率合同）。"
 
 #: erpnext/stock/doctype/pick_list/pick_list.py:967
 msgid "Already Picked"
@@ -4531,13 +4558,13 @@ msgstr "已拣货"
 msgid "Already record exists for the item {0}"
 msgstr "物料{0}已存在记录"
 
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:112
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:115
 msgid "Already set default in pos profile {0} for user {1}, kindly disabled default"
 msgstr "用户{1}的POS配置{0}已设默认，请先取消默认设置"
 
 #: erpnext/stock/doctype/item/item.js:20
 msgid "Also you can't switch back to FIFO after setting the valuation method to Moving Average for this item."
-msgstr ""
+msgstr "本物料设置为移动平均计价法后不可切换回先进先出法。"
 
 #: erpnext/manufacturing/doctype/bom/bom.js:200
 #: erpnext/manufacturing/doctype/work_order/work_order.js:140
@@ -4570,6 +4597,12 @@ msgstr "替代物料不能与原物料编码相同"
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:378
 msgid "Alternatively, you can download the template and fill your data in."
 msgstr "您也可以下载模板并填写数据"
+
+#. Option for the 'Action on New Invoice' (Select) field in DocType 'POS
+#. Profile'
+#: erpnext/accounts/doctype/pos_profile/pos_profile.json
+msgid "Always Ask"
+msgstr ""
 
 #. Label of the amended_from (Link) field in DocType 'Bank Guarantee'
 #. Label of the amended_from (Link) field in DocType 'Bank Transaction'
@@ -5115,7 +5148,7 @@ msgstr "分析师"
 msgid "Analytics"
 msgstr "分析"
 
-#: erpnext/accounts/doctype/budget/budget.py:235
+#: erpnext/accounts/doctype/budget/budget.py:238
 msgid "Annual"
 msgstr "年度"
 
@@ -5123,13 +5156,13 @@ msgstr "年度"
 msgid "Annual Billing: {0}"
 msgstr "年度结算：{0}"
 
-#: erpnext/controllers/budget_controller.py:386
-msgid "Annual Budget for Account {0} against {1} {2} is {3}. It will be exceeded by {4}"
+#: erpnext/controllers/budget_controller.py:441
+msgid "Annual Budget for Account {0} against {1} {2} is {3}. It will be collectively ({4}) exceeded by {5}"
 msgstr ""
 
-#: erpnext/controllers/budget_controller.py:307
+#: erpnext/controllers/budget_controller.py:311
 msgid "Annual Budget for Account {0} against {1}: {2} is {3}. It will be exceeded by {4}"
-msgstr ""
+msgstr "科目{0}在{1}：{2}下的年度预算为{3}，预计超出额度{4}。"
 
 #. Label of the expense_year_to_date (Check) field in DocType 'Email Digest'
 #: erpnext/setup/doctype/email_digest/email_digest.json
@@ -5150,7 +5183,7 @@ msgstr "年度收入"
 msgid "Annual Revenue"
 msgstr "年度营收"
 
-#: erpnext/accounts/doctype/budget/budget.py:83
+#: erpnext/accounts/doctype/budget/budget.py:86
 msgid "Another Budget record '{0}' already exists against {1} '{2}' and account '{3}' for fiscal year {4}"
 msgstr "会计年度{4}中{1} '{2}'和科目'{3}'已存在预算记录'{0}'"
 
@@ -5265,6 +5298,12 @@ msgstr "当公司为有限责任公司时适用"
 #: erpnext/regional/italy/setup.py:122
 msgid "Applicable if the company is an Individual or a Proprietorship"
 msgstr "当公司为个体户或独资企业时适用"
+
+#. Label of the applicable_on_cumulative_expense (Check) field in DocType
+#. 'Budget'
+#: erpnext/accounts/doctype/budget/budget.json
+msgid "Applicable on Cumulative Expense"
+msgstr ""
 
 #. Label of the applicable_on_material_request (Check) field in DocType
 #. 'Budget'
@@ -5790,9 +5829,9 @@ msgstr "资产{1}的折旧计划{0}已存在"
 msgid "Asset Depreciation Schedule {0} for Asset {1} and Finance Book {2} already exists."
 msgstr "资产{1}与财务账簿{2}的折旧计划{0}已存在"
 
-#: erpnext/assets/doctype/asset/asset.py:177
+#: erpnext/assets/doctype/asset/asset.py:176
 msgid "Asset Depreciation Schedules created/updated:<br>{0}<br><br>Please check, edit if needed, and submit the Asset."
-msgstr ""
+msgstr "资产折旧计划已创建/更新：<br>{0}<br><br>请检查并按要求编辑后提交资产。"
 
 #. Name of a report
 #. Label of a Link in the Assets Workspace
@@ -5809,7 +5848,7 @@ msgstr "资产详情"
 #. Option for the 'Entry Type' (Select) field in DocType 'Journal Entry'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 msgid "Asset Disposal"
-msgstr ""
+msgstr "资产处置"
 
 #. Name of a DocType
 #: erpnext/assets/doctype/asset_finance_book/asset_finance_book.json
@@ -6033,7 +6072,7 @@ msgstr "资产通过拆分自资产{0}创建"
 msgid "Asset deleted"
 msgstr "资产已删除"
 
-#: erpnext/assets/doctype/asset_movement/asset_movement.py:183
+#: erpnext/assets/doctype/asset_movement/asset_movement.py:181
 msgid "Asset issued to Employee {0}"
 msgstr "资产已发放给员工{0}"
 
@@ -6041,7 +6080,7 @@ msgstr "资产已发放给员工{0}"
 msgid "Asset out of order due to Asset Repair {0}"
 msgstr "资产因维修{0}处于停用状态"
 
-#: erpnext/assets/doctype/asset_movement/asset_movement.py:168
+#: erpnext/assets/doctype/asset_movement/asset_movement.py:166
 msgid "Asset received at Location {0} and issued to Employee {1}"
 msgstr "资产在位置{0}接收并发放给员工{1}"
 
@@ -6070,11 +6109,11 @@ msgstr "资产通过日记账分录{0}报废"
 msgid "Asset sold"
 msgstr "资产已出售"
 
-#: erpnext/assets/doctype/asset/asset.py:196
+#: erpnext/assets/doctype/asset/asset.py:195
 msgid "Asset submitted"
 msgstr "资产已提交"
 
-#: erpnext/assets/doctype/asset_movement/asset_movement.py:176
+#: erpnext/assets/doctype/asset_movement/asset_movement.py:174
 msgid "Asset transferred to Location {0}"
 msgstr "资产已转移至位置{0}"
 
@@ -6084,7 +6123,7 @@ msgstr "资产拆分更新为资产{0}"
 
 #: erpnext/assets/doctype/asset_repair/asset_repair.py:371
 msgid "Asset updated due to Asset Repair {0} {1}."
-msgstr ""
+msgstr "资产因维修单{0}{1}已更新。"
 
 #: erpnext/assets/doctype/asset_movement/asset_movement.py:106
 msgid "Asset {0} cannot be received at a location and given to an employee in a single movement"
@@ -6123,15 +6162,11 @@ msgstr "资产{0}已创建，请设置折旧明细并提交"
 msgid "Asset {0} has been updated. Please set the depreciation details if any and submit it."
 msgstr "资产{0}已更新，请设置折旧明细并提交"
 
-#: erpnext/assets/doctype/asset_movement/asset_movement.py:190
-msgid "Asset {0} has only one movement record. Please create another movement before deleting this one to maintain asset tracking."
-msgstr ""
-
 #: erpnext/assets/doctype/asset/depreciation.py:369
 msgid "Asset {0} must be submitted"
 msgstr "资产{0}必须提交"
 
-#: erpnext/controllers/buying_controller.py:846
+#: erpnext/controllers/buying_controller.py:851
 msgid "Asset {assets_link} created for {item_code}"
 msgstr "已为{item_code}创建资产{assets_link}"
 
@@ -6161,11 +6196,11 @@ msgstr "提交资产价值调整{0}后更新资产价值"
 msgid "Assets"
 msgstr "资产列表"
 
-#: erpnext/controllers/buying_controller.py:864
+#: erpnext/controllers/buying_controller.py:869
 msgid "Assets not created for {item_code}. You will have to create asset manually."
 msgstr "未为{item_code}创建资产，请手动创建"
 
-#: erpnext/controllers/buying_controller.py:851
+#: erpnext/controllers/buying_controller.py:856
 msgid "Assets {assets_link} created for {item_code}"
 msgstr "已为{item_code}创建资产{assets_link}"
 
@@ -6223,7 +6258,7 @@ msgstr "必须设置至少一个汇兑损益科目"
 msgid "At least one asset has to be selected."
 msgstr "必须选择至少一项资产"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:881
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:883
 msgid "At least one invoice has to be selected."
 msgstr "必须选择至少一张发票"
 
@@ -6231,7 +6266,7 @@ msgstr "必须选择至少一张发票"
 msgid "At least one item should be entered with negative quantity in return document"
 msgstr "退货单据中至少需要录入一项负数量物料"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:491
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:493
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:538
 msgid "At least one mode of payment is required for POS invoice."
 msgstr "POS发票必须设置至少一种支付方式"
@@ -6250,7 +6285,7 @@ msgstr "必须指定至少一个仓库"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:542
 msgid "At row #{0}: the Difference Account must not be a Stock type account, please change the Account Type for the account {1} or select a different account"
-msgstr ""
+msgstr "第{0}行：差异科目不得为库存类型科目，请修改科目{1}类型或选择其他科目。"
 
 #: erpnext/manufacturing/doctype/routing/routing.py:50
 msgid "At row #{0}: the sequence id {1} cannot be less than previous row sequence id {2}"
@@ -6258,9 +6293,9 @@ msgstr "行{0}：序列ID{1}不能小于前一行的序列ID{2}"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:550
 msgid "At row #{0}: you have selected the Difference Account {1}, which is a Cost of Goods Sold type account. Please select a different account"
-msgstr ""
+msgstr "第{0}行：所选差异科目{1}为销售成本类型科目，请选择其他科目。"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:865
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:864
 msgid "At row {0}: Batch No is mandatory for Item {1}"
 msgstr "行{0}：物料{1}必须填写批次号"
 
@@ -6268,11 +6303,11 @@ msgstr "行{0}：物料{1}必须填写批次号"
 msgid "At row {0}: Parent Row No cannot be set for item {1}"
 msgstr "行{0}：物料{1}不能设置父行号"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:850
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:849
 msgid "At row {0}: Qty is mandatory for the batch {1}"
 msgstr "行{0}：批次{1}的数量为必填项"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:857
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:856
 msgid "At row {0}: Serial No is mandatory for Item {1}"
 msgstr "行{0}：物料{1}必须填写序列号"
 
@@ -7773,9 +7808,9 @@ msgstr "基于单据"
 #. Label of the based_on_payment_terms (Check) field in DocType 'Process
 #. Statement Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:116
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:123
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:93
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:138
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:145
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:111
 msgid "Based On Payment Terms"
 msgstr "基于付款条件"
@@ -7926,11 +7961,11 @@ msgstr "批次物料到期状态"
 msgid "Batch No"
 msgstr "批次号"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:868
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:867
 msgid "Batch No is mandatory"
 msgstr "批次号为必填项"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2630
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2629
 msgid "Batch No {0} does not exists"
 msgstr "批次号{0}不存在"
 
@@ -7953,7 +7988,7 @@ msgstr "批次号"
 msgid "Batch Nos"
 msgstr "批次号列表"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1422
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1421
 msgid "Batch Nos are created successfully"
 msgstr "批次号创建成功"
 
@@ -8056,7 +8091,7 @@ msgstr "以下订阅计划货币与交易方默认账单货币/公司货币不�
 #. Label of the bill_date (Date) field in DocType 'Journal Entry'
 #. Label of the bill_date (Date) field in DocType 'Subcontracting Receipt'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1108
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1110
 #: erpnext/accounts/report/purchase_register/purchase_register.py:214
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Bill Date"
@@ -8065,7 +8100,7 @@ msgstr "账单日期"
 #. Label of the bill_no (Data) field in DocType 'Journal Entry'
 #. Label of the bill_no (Data) field in DocType 'Subcontracting Receipt'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1107
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1109
 #: erpnext/accounts/report/purchase_register/purchase_register.py:213
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Bill No"
@@ -8296,7 +8331,7 @@ msgstr "库位"
 
 #: erpnext/stock/doctype/bin/bin.js:16
 msgid "Bin Qty Recalculated"
-msgstr ""
+msgstr "货位数量已重新计算"
 
 #. Label of the bio (Text Editor) field in DocType 'Employee'
 #: erpnext/setup/doctype/employee/employee.json
@@ -8531,7 +8566,7 @@ msgstr "应收账户{0}和预付款账户{1}对公司{2}必须使用相同货币
 msgid "Both Trial Period Start Date and Trial Period End Date must be set"
 msgstr "必须同时设置试用期开始日期和结束日期"
 
-#: erpnext/utilities/transaction_base.py:227
+#: erpnext/utilities/transaction_base.py:230
 msgid "Both {0} Account: {1} and Advance Account: {2} must be of same currency for company: {3}"
 msgstr "{0}账户{1}和预付款账户{2}对公司{3}必须使用相同货币"
 
@@ -8741,10 +8776,10 @@ msgstr "预算金额"
 msgid "Budget Detail"
 msgstr "预算明细"
 
-#: erpnext/accounts/doctype/budget/budget.py:299
-#: erpnext/accounts/doctype/budget/budget.py:301
-#: erpnext/controllers/budget_controller.py:282
-#: erpnext/controllers/budget_controller.py:285
+#: erpnext/accounts/doctype/budget/budget.py:302
+#: erpnext/accounts/doctype/budget/budget.py:304
+#: erpnext/controllers/budget_controller.py:286
+#: erpnext/controllers/budget_controller.py:289
 msgid "Budget Exceeded"
 msgstr "预算超支"
 
@@ -8760,11 +8795,11 @@ msgstr "预算列表"
 msgid "Budget Variance Report"
 msgstr "预算差异报告"
 
-#: erpnext/accounts/doctype/budget/budget.py:98
+#: erpnext/accounts/doctype/budget/budget.py:101
 msgid "Budget cannot be assigned against Group Account {0}"
 msgstr "不能为科目组{0}分配预算"
 
-#: erpnext/accounts/doctype/budget/budget.py:105
+#: erpnext/accounts/doctype/budget/budget.py:108
 msgid "Budget cannot be assigned against {0}, as it's not an Income or Expense account"
 msgstr "不能为{0}分配预算，因其非损益类科目"
 
@@ -8776,7 +8811,7 @@ msgstr "预算管理"
 #. Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Buffered Cursor"
-msgstr ""
+msgstr "缓冲游标"
 
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:162
 msgid "Build All?"
@@ -8797,7 +8832,7 @@ msgstr "建筑物"
 
 #: erpnext/utilities/doctype/rename_tool/rename_tool.js:78
 msgid "Bulk Rename Jobs"
-msgstr ""
+msgstr "批量重命名任务"
 
 #. Name of a DocType
 #: erpnext/bulk_transaction/doctype/bulk_transaction_log/bulk_transaction_log.json
@@ -9004,6 +9039,11 @@ msgstr "电缆长度（英制）"
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Cable Length (US)"
 msgstr "电缆长度（美制）"
+
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:65
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:94
+msgid "Calculate Ageing With"
+msgstr ""
 
 #. Label of the calculate_based_on (Select) field in DocType 'Shipping Rule'
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.json
@@ -9437,7 +9477,7 @@ msgstr "缺少司机地址，无法计算到达时间"
 
 #: erpnext/controllers/sales_and_purchase_return.py:358
 msgid "Cannot Create Return"
-msgstr ""
+msgstr "无法创建退货"
 
 #: erpnext/stock/doctype/item/item.py:625
 #: erpnext/stock/doctype/item/item.py:638
@@ -9481,7 +9521,7 @@ msgstr "存在已提交的库存交易{0}，无法取消"
 msgid "Cannot cancel the transaction. Reposting of item valuation on submission is not completed yet."
 msgstr "物料价值重估未完成，无法取消交易"
 
-#: erpnext/controllers/buying_controller.py:954
+#: erpnext/controllers/buying_controller.py:959
 msgid "Cannot cancel this document as it is linked with the submitted asset {asset_link}. Please cancel the asset to continue."
 msgstr "该单据关联已提交资产{asset_link}，需先取消资产"
 
@@ -9533,7 +9573,7 @@ msgstr "已选择科目类型，不可转为科目组"
 msgid "Cannot covert to Group because Account Type is selected."
 msgstr "已选择科目类型，不可转为科目组"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:950
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:972
 msgid "Cannot create Stock Reservation Entries for future dated Purchase Receipts."
 msgstr "无法为未来日期的采购收据创建库存预留"
 
@@ -9548,7 +9588,7 @@ msgstr "无法为已禁用科目{0}创建会计凭证"
 
 #: erpnext/controllers/sales_and_purchase_return.py:357
 msgid "Cannot create return for consolidated invoice {0}."
-msgstr ""
+msgstr "无法为合并发票{0}创建退货。"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1033
 msgid "Cannot deactivate or cancel BOM as it is linked with other BOMs"
@@ -9870,43 +9910,43 @@ msgstr "全局捕获"
 #. Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 msgid "Categorize By"
-msgstr ""
+msgstr "分类依据"
 
 #: erpnext/accounts/report/general_ledger/general_ledger.js:116
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:80
 msgid "Categorize by"
-msgstr ""
+msgstr "按以下方式分类"
 
 #: erpnext/accounts/report/general_ledger/general_ledger.js:129
 msgid "Categorize by Account"
-msgstr ""
+msgstr "按科目分类"
 
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:84
 msgid "Categorize by Item"
-msgstr ""
+msgstr "按物料分类"
 
 #: erpnext/accounts/report/general_ledger/general_ledger.js:133
 msgid "Categorize by Party"
-msgstr ""
+msgstr "按交易方分类"
 
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:83
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:86
 msgid "Categorize by Supplier"
-msgstr ""
+msgstr "按供应商分类"
 
 #. Option for the 'Categorize By' (Select) field in DocType 'Process Statement
 #. Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/report/general_ledger/general_ledger.js:121
 msgid "Categorize by Voucher"
-msgstr ""
+msgstr "按凭证分类"
 
 #. Option for the 'Categorize By' (Select) field in DocType 'Process Statement
 #. Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/report/general_ledger/general_ledger.js:125
 msgid "Categorize by Voucher (Consolidated)"
-msgstr ""
+msgstr "按凭证分类（合并）"
 
 #. Label of the category (Link) field in DocType 'UOM Conversion Factor'
 #: erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.json
@@ -10014,7 +10054,7 @@ msgstr "链（长度单位）"
 #. Label of the change_amount (Currency) field in DocType 'Sales Invoice'
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/selling/page/point_of_sale/pos_payment.js:647
+#: erpnext/selling/page/point_of_sale/pos_payment.js:653
 msgid "Change Amount"
 msgstr "变动金额"
 
@@ -10065,7 +10105,7 @@ msgstr "禁止修改选定客户的客户组"
 
 #: erpnext/stock/doctype/item/item.js:16
 msgid "Changing the valuation method to Moving Average will affect new transactions. If backdated entries are added, earlier FIFO-based entries will be reposted, which may change closing balances."
-msgstr ""
+msgstr "切换至移动平均计价法将影响新交易。若添加回溯凭证，系统将重新计算基于先进先出法的历史记录，可能导致期末余额变更。"
 
 #. Option for the 'Lead Type' (Select) field in DocType 'Lead'
 #: erpnext/crm/doctype/lead/lead.json
@@ -10211,7 +10251,7 @@ msgstr "勾选后将四舍五入税额至整数"
 msgid "Checkout"
 msgstr "结账"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:260
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:263
 msgid "Checkout Order / Submit Order / New Order"
 msgstr "结账订单/提交订单/新建订单"
 
@@ -10429,7 +10469,7 @@ msgstr "附件上传后点击'导入发票'，相关处理错误将显示在错�
 msgid "Click on the link below to verify your email and confirm the appointment"
 msgstr "点击下方链接验证邮箱并确认预约"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:476
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:479
 msgid "Click to add email / phone"
 msgstr "点击添加邮箱/电话"
 
@@ -10470,7 +10510,7 @@ msgstr "关闭贷款"
 msgid "Close Replied Opportunity After Days"
 msgstr "商机回复后关闭天数"
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:249
+#: erpnext/selling/page/point_of_sale/pos_controller.js:238
 msgid "Close the POS"
 msgstr "关闭POS终端"
 
@@ -11444,7 +11484,7 @@ msgstr "公司{0}被多次添加"
 msgid "Company {} does not exist yet. Taxes setup aborted."
 msgstr "公司{}尚未存在，税务设置已中止"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:535
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:537
 msgid "Company {} does not match with POS Profile Company {}"
 msgstr "公司{}与POS配置公司{}不匹配"
 
@@ -11799,13 +11839,13 @@ msgstr "考虑最小订单量"
 #. 'Production Plan'
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
 msgid "Consider Projected Qty in Calculation"
-msgstr ""
+msgstr "计算时考量预计数量"
 
 #. Label of the ignore_existing_ordered_qty (Check) field in DocType
 #. 'Production Plan'
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
 msgid "Consider Projected Qty in Calculation (RM)"
-msgstr ""
+msgstr "计算时考量预计数量（原材料）"
 
 #. Label of the consider_rejected_warehouses (Check) field in DocType 'Pick
 #. List'
@@ -11922,7 +11962,7 @@ msgstr "消耗物料"
 #. Label of the consumed_items_cost (Currency) field in DocType 'Asset Repair'
 #: erpnext/assets/doctype/asset_repair/asset_repair.json
 msgid "Consumed Items Cost"
-msgstr ""
+msgstr "已消耗物料成本"
 
 #. Label of the consumed_qty (Float) field in DocType 'Purchase Order Item
 #. Supplied'
@@ -12053,7 +12093,7 @@ msgstr "联系人"
 msgid "Contact Desc"
 msgstr "联系人描述"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:888
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:891
 msgid "Contact Details"
 msgstr "联系人详情"
 
@@ -12346,6 +12386,12 @@ msgstr "对净总额的贡献"
 msgid "Control Action"
 msgstr "控制措施"
 
+#. Label of the control_action_for_cumulative_expense_section (Section Break)
+#. field in DocType 'Budget'
+#: erpnext/accounts/doctype/budget/budget.json
+msgid "Control Action for Cumulative Expense"
+msgstr ""
+
 #. Label of the control_historical_stock_transactions_section (Section Break)
 #. field in DocType 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
@@ -12636,7 +12682,7 @@ msgstr "成本"
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:28
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:40
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:30
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1094
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1096
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:40
 #: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.js:42
 #: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:197
@@ -12729,7 +12775,7 @@ msgid "Cost Center is a part of Cost Center Allocation, hence cannot be converte
 msgstr "成本中心参与分配，不可转换为组"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1411
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:833
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:855
 msgid "Cost Center is required in row {0} in Taxes table for type {1}"
 msgstr "行{0}的税种{1}必须填写成本中心"
 
@@ -12794,7 +12840,7 @@ msgstr "销售成本"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:553
 msgid "Cost of Goods Sold Account in Items Table"
-msgstr ""
+msgstr "物料表中的销售成本科目"
 
 #: erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py:40
 msgid "Cost of Issued Items"
@@ -12879,7 +12925,7 @@ msgstr "无法识别更新银行账户的公司"
 
 #: erpnext/assets/doctype/asset_shift_allocation/asset_shift_allocation.py:129
 msgid "Could not find a suitable shift to match the difference: {0}"
-msgstr ""
+msgstr "未找到合适班次匹配差异：{0}。"
 
 #: erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py:46
 #: erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py:50
@@ -13352,7 +13398,7 @@ msgstr "新建组合资产"
 msgid "Create a variant with the template image."
 msgstr "使用模板图像创建变型"
 
-#: erpnext/stock/stock_ledger.py:1868
+#: erpnext/stock/stock_ledger.py:1877
 msgid "Create an incoming stock transaction for the Item."
 msgstr "为物料创建入库库存交易"
 
@@ -13608,7 +13654,7 @@ msgstr "信用月数"
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:174
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:147
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1117
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1119
 #: erpnext/controllers/sales_and_purchase_return.py:373
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:286
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:89
@@ -13828,7 +13874,7 @@ msgstr "杯"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/subscription_plan/subscription_plan.json
 #: erpnext/accounts/report/account_balance/account_balance.py:28
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1127
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1129
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:205
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:101
 #: erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.js:118
@@ -14248,7 +14294,7 @@ msgstr "是否自定义？"
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/selling/doctype/sales_order/sales_order_calendar.js:19
 #: erpnext/selling/doctype/sms_center/sms_center.json
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:317
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:320
 #: erpnext/selling/report/customer_credit_balance/customer_credit_balance.js:16
 #: erpnext/selling/report/customer_credit_balance/customer_credit_balance.py:64
 #: erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.js:7
@@ -14357,7 +14403,7 @@ msgstr "客户代码"
 #. Label of the customer_contact_display (Small Text) field in DocType
 #. 'Purchase Order'
 #. Label of the customer_contact (Small Text) field in DocType 'Delivery Stop'
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1088
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1090
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
 #: erpnext/stock/doctype/delivery_stop/delivery_stop.json
 msgid "Customer Contact"
@@ -14452,8 +14498,8 @@ msgstr "客户反馈"
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/tax_rule/tax_rule.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:100
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1145
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:107
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1147
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:81
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:185
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:55
@@ -14497,7 +14543,7 @@ msgstr "客户组物料"
 msgid "Customer Group Name"
 msgstr "客户组名称"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1237
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1239
 msgid "Customer Group: {0} does not exist"
 msgstr "客户组：{0}不存在"
 
@@ -14516,7 +14562,7 @@ msgstr "客户物料"
 msgid "Customer Items"
 msgstr "客户物料"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1136
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1138
 msgid "Customer LPO"
 msgstr "客户采购订单"
 
@@ -14562,7 +14608,7 @@ msgstr "客户手机号码"
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/process_statement_of_accounts_customer/process_statement_of_accounts_customer.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1078
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1080
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:156
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:91
 #: erpnext/accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.py:35
@@ -14601,17 +14647,17 @@ msgstr "客户命名规则"
 #. Supplier'
 #: erpnext/buying/doctype/customer_number_at_supplier/customer_number_at_supplier.json
 msgid "Customer Number"
-msgstr ""
+msgstr "客户编号"
 
 #. Name of a DocType
 #: erpnext/buying/doctype/customer_number_at_supplier/customer_number_at_supplier.json
 msgid "Customer Number At Supplier"
-msgstr ""
+msgstr "供应商端客户编号"
 
 #. Label of the customer_numbers (Table) field in DocType 'Supplier'
 #: erpnext/buying/doctype/supplier/supplier.json
 msgid "Customer Numbers"
-msgstr ""
+msgstr "客户编号列表"
 
 #: erpnext/stock/report/delayed_item_report/delayed_item_report.py:165
 #: erpnext/stock/report/delayed_order_report/delayed_order_report.py:80
@@ -14689,7 +14735,7 @@ msgstr "客户类型"
 msgid "Customer Warehouse (Optional)"
 msgstr "客户仓库（可选）"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:988
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:991
 msgid "Customer contact updated successfully."
 msgstr "客户联系人更新成功"
 
@@ -14898,7 +14944,7 @@ msgstr "数据依据"
 #. 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Data Fetch Method"
-msgstr ""
+msgstr "数据获取方式"
 
 #. Label of the data_import_configuration_section (Section Break) field in
 #. DocType 'Bank'
@@ -15240,7 +15286,7 @@ msgstr "交易货币借方金额"
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:176
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:147
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1120
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1122
 #: erpnext/controllers/sales_and_purchase_return.py:377
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:287
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.js:61
@@ -16236,7 +16282,7 @@ msgstr "交货单趋势"
 msgid "Delivery Note {0} is not submitted"
 msgstr "交货单{0}未提交"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1140
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1142
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:73
 msgid "Delivery Notes"
 msgstr "交货单"
@@ -16949,11 +16995,11 @@ msgstr "差额科目"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:545
 msgid "Difference Account in Items Table"
-msgstr ""
+msgstr "物料表中的差异科目"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:534
 msgid "Difference Account must be a Asset/Liability type account (Temporary Opening), since this Stock Entry is an Opening Entry"
-msgstr ""
+msgstr "因本库存凭证为期初凭证，差异科目必须为资产/负债类科目（临时期初）。"
 
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:954
 msgid "Difference Account must be a Asset/Liability type account, since this Stock Reconciliation is an Opening Entry"
@@ -17260,6 +17306,12 @@ msgstr "发放贷款"
 msgid "Disbursed"
 msgstr "已发放"
 
+#. Option for the 'Action on New Invoice' (Select) field in DocType 'POS
+#. Profile'
+#: erpnext/accounts/doctype/pos_profile/pos_profile.json
+msgid "Discard Changes and Load New Invoice"
+msgstr ""
+
 #. Label of the discount (Float) field in DocType 'Payment Schedule'
 #. Label of the discount (Float) field in DocType 'Payment Term'
 #. Label of the discount (Float) field in DocType 'Payment Terms Template
@@ -17267,7 +17319,7 @@ msgstr "已发放"
 #: erpnext/accounts/doctype/payment_schedule/payment_schedule.json
 #: erpnext/accounts/doctype/payment_term/payment_term.json
 #: erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:397
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:400
 #: erpnext/selling/page/point_of_sale/pos_past_order_summary.js:141
 #: erpnext/templates/form_grid/item_grid.html:71
 msgid "Discount"
@@ -17418,11 +17470,11 @@ msgstr "折扣有效期依据"
 msgid "Discount and Margin"
 msgstr "折扣与利润"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:821
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:824
 msgid "Discount cannot be greater than 100%"
 msgstr "折扣率不可超过100%"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:407
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:410
 msgid "Discount cannot be greater than 100%."
 msgstr "折扣率不可超过100%"
 
@@ -17527,7 +17579,7 @@ msgstr "派送地址"
 #. 'Purchase Order'
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
 msgid "Dispatch Address Details"
-msgstr ""
+msgstr "发货地址详情"
 
 #. Label of the dispatch_address_name (Link) field in DocType 'Sales Invoice'
 #. Label of the dispatch_address_name (Link) field in DocType 'Sales Order'
@@ -17541,7 +17593,7 @@ msgstr "派送地址名称"
 #. Label of the dispatch_address (Link) field in DocType 'Purchase Receipt'
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
 msgid "Dispatch Address Template"
-msgstr ""
+msgstr "发货地址模板"
 
 #. Label of the section_break_9 (Section Break) field in DocType 'Delivery
 #. Stop'
@@ -17577,6 +17629,10 @@ msgstr "派送设置"
 #: erpnext/assets/doctype/asset/asset.json
 msgid "Disposal Date"
 msgstr "处置日期"
+
+#: erpnext/assets/doctype/asset/depreciation.py:824
+msgid "Disposal date {0} cannot be before {1} date {2} of the asset."
+msgstr ""
 
 #. Label of the distance (Float) field in DocType 'Delivery Stop'
 #: erpnext/stock/doctype/delivery_stop/delivery_stop.json
@@ -17751,7 +17807,7 @@ msgstr "确认要启用负库存？"
 
 #: erpnext/stock/doctype/item/item.js:24
 msgid "Do you want to change valuation method?"
-msgstr ""
+msgstr "是否确认变更计价方法？"
 
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:156
 msgid "Do you want to notify all the customers by email?"
@@ -18157,7 +18213,7 @@ msgstr "直运"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:72
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1104
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1106
 #: erpnext/assets/doctype/asset_maintenance_log/asset_maintenance_log.json
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:40
 msgid "Due Date"
@@ -18240,7 +18296,7 @@ msgstr "催款类型"
 msgid "Duplicate"
 msgstr "重复"
 
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:150
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:153
 msgid "Duplicate Customer Group"
 msgstr "重复客户组"
 
@@ -18252,7 +18308,7 @@ msgstr "重复条目，请检查授权规则{0}"
 msgid "Duplicate Finance Book"
 msgstr "重复财务账簿"
 
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:144
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:147
 msgid "Duplicate Item Group"
 msgstr "重复物料组"
 
@@ -18271,13 +18327,13 @@ msgstr "含任务的重复项目"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:144
 msgid "Duplicate Sales Invoices found"
-msgstr ""
+msgstr "发现重复销售发票"
 
 #: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py:78
 msgid "Duplicate Stock Closing Entry"
 msgstr "重复库存结算分录"
 
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:149
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:152
 msgid "Duplicate customer group found in the customer group table"
 msgstr "客户组表中发现重复客户组"
 
@@ -18285,7 +18341,7 @@ msgstr "客户组表中发现重复客户组"
 msgid "Duplicate entry against the item code {0} and manufacturer {1}"
 msgstr "物料代码{0}与制造商{1}存在重复条目"
 
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:144
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:147
 msgid "Duplicate item group found in the item group table"
 msgstr "物料组表中发现重复物料组"
 
@@ -18454,7 +18510,7 @@ msgstr "编辑过账日期与时间"
 msgid "Edit Receipt"
 msgstr "编辑收据"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:774
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:777
 msgid "Editing {0} is not allowed as per POS Profile settings"
 msgstr "根据POS配置设置，不允许编辑{0}"
 
@@ -18553,7 +18609,7 @@ msgstr "埃尔（英国）"
 #: erpnext/crm/doctype/prospect_lead/prospect_lead.json
 #: erpnext/crm/report/lead_details/lead_details.py:41
 #: erpnext/projects/doctype/project_user/project_user.json
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:933
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:936
 #: erpnext/setup/doctype/company/company.json
 msgid "Email"
 msgstr "电子邮件"
@@ -19043,7 +19099,7 @@ msgstr "勾选此复选框将在销售发票中选择项目时获取工时表"
 #. 'Manufacturing Settings'
 #: erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 msgid "Enabling this checkbox will force each Job Card Time Log to have From Time and To Time"
-msgstr ""
+msgstr "勾选本项将强制要求每张工卡时间记录必须填写起止时间。"
 
 #. Description of the 'Check Supplier Invoice Number Uniqueness' (Check) field
 #. in DocType 'Accounts Settings'
@@ -19168,7 +19224,7 @@ msgstr "能源"
 #. Settings'
 #: erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 msgid "Enforce Time Logs"
-msgstr ""
+msgstr "强制执行时间记录"
 
 #: erpnext/setup/setup_wizard/data/designation.txt:15
 msgid "Engineer"
@@ -19228,7 +19284,7 @@ msgstr "输入工序名称，如切割"
 msgid "Enter a name for this Holiday List."
 msgstr "输入节假日列表名称"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:587
+#: erpnext/selling/page/point_of_sale/pos_payment.js:593
 msgid "Enter amount to be redeemed."
 msgstr "输入要兑换的金额"
 
@@ -19236,11 +19292,11 @@ msgstr "输入要兑换的金额"
 msgid "Enter an Item Code, the name will be auto-filled the same as Item Code on clicking inside the Item Name field."
 msgstr "输入物料代码，点击物料名称字段将自动填充相同名称"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:936
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:939
 msgid "Enter customer's email"
 msgstr "输入客户邮箱"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:942
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:945
 msgid "Enter customer's phone number"
 msgstr "输入客户电话号码"
 
@@ -19252,7 +19308,7 @@ msgstr "输入资产报废日期"
 msgid "Enter depreciation details"
 msgstr "输入折旧明细"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:399
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:402
 msgid "Enter discount percentage."
 msgstr "输入折扣百分比"
 
@@ -19290,7 +19346,7 @@ msgstr "输入基于此物料清单生产的物料数量"
 msgid "Enter the quantity to manufacture. Raw material Items will be fetched only when this is set."
 msgstr "输入生产数量。仅当设置此值时才会获取原材料"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:471
+#: erpnext/selling/page/point_of_sale/pos_payment.js:477
 msgid "Enter {0} amount."
 msgstr "输入{0}金额"
 
@@ -19498,7 +19554,7 @@ msgstr "例如：ABCD.#####\n"
 msgid "Example: ABCD.#####. If series is set and Batch No is not mentioned in transactions, then automatic batch number will be created based on this series. If you always want to explicitly mention Batch No for this item, leave this blank. Note: this setting will take priority over the Naming Series Prefix in Stock Settings."
 msgstr "示例：ABCD.#####。若设置序列且交易中未提及批次号，将基于此序列自动生成。若需明确指定批次号，请留空。注：此设置优先于库存设置的命名序列前缀"
 
-#: erpnext/stock/stock_ledger.py:2135
+#: erpnext/stock/stock_ledger.py:2141
 msgid "Example: Serial No {0} reserved in {1}."
 msgstr "示例：序列号{0}在{1}中预留"
 
@@ -19699,10 +19755,6 @@ msgstr "现有客户"
 msgid "Exit"
 msgstr "退出"
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:276
-msgid "Exit Full Screen"
-msgstr "退出全屏"
-
 #. Label of the held_on (Date) field in DocType 'Employee'
 #: erpnext/setup/doctype/employee/employee.json
 msgid "Exit Interview Held On"
@@ -19902,7 +19954,7 @@ msgstr "物料{0}必须指定费用科目"
 
 #: erpnext/assets/doctype/asset_repair/asset_repair.py:108
 msgid "Expense account {0} not present in Purchase Invoice {1}"
-msgstr ""
+msgstr "采购发票{1}中缺少费用科目{0}。"
 
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:42
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:61
@@ -20247,7 +20299,7 @@ msgstr "从仓库获取物料"
 
 #: erpnext/crm/doctype/opportunity/opportunity.js:117
 msgid "Fetch Latest Exchange Rate"
-msgstr ""
+msgstr "获取最新汇率"
 
 #: erpnext/accounts/doctype/dunning/dunning.js:61
 msgid "Fetch Overdue Payments"
@@ -20384,7 +20436,7 @@ msgstr "筛选总量为零"
 msgid "Filter by Reference Date"
 msgstr "按参考日期筛选"
 
-#: erpnext/selling/page/point_of_sale/pos_past_order_list.js:64
+#: erpnext/selling/page/point_of_sale/pos_past_order_list.js:70
 msgid "Filter by invoice status"
 msgstr "按发票状态筛选"
 
@@ -20616,7 +20668,7 @@ msgstr "产成品数量"
 #. field in DocType 'Work Order'
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 msgid "Finished Good Serial / Batch"
-msgstr ""
+msgstr "产成品序列号/批次"
 
 #. Label of the finished_good_uom (Link) field in DocType 'Subcontracting BOM'
 #: erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.json
@@ -20972,7 +21024,7 @@ msgstr "默认供应商（可选）"
 msgid "For Item"
 msgstr "物料"
 
-#: erpnext/controllers/stock_controller.py:1207
+#: erpnext/controllers/stock_controller.py:1216
 msgid "For Item {0} cannot be received more than {1} qty against the {2} {3}"
 msgstr "物料{0}针对{2}{3}的收货数量不得超过{1}"
 
@@ -21011,7 +21063,7 @@ msgstr "生产数量必填"
 #. 'Production Plan'
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
 msgid "For Raw Materials"
-msgstr ""
+msgstr "针对原材料"
 
 #: erpnext/controllers/accounts_controller.py:1259
 msgid "For Return Invoices with Stock effect, '0' qty Items are not allowed. Following rows are affected: {0}"
@@ -21073,7 +21125,7 @@ msgstr "针对单个供应商"
 
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:283
 msgid "For item <b>{0}</b>, only <b>{1}</b> asset have been created or linked to <b>{2}</b>. Please create or link <b>{3}</b> more asset with the respective document."
-msgstr ""
+msgstr "物料<b>{0}</b>仅创建/关联了<b>{1}</b>项资产至<b>{2}</b>，请创建或关联剩余<b>{3}</b>项资产。"
 
 #: erpnext/controllers/status_updater.py:272
 msgid "For item {0}, rate must be a positive number. To Allow negative rates, enable {1} in {2}"
@@ -21773,11 +21825,6 @@ msgstr "履约条款与条件"
 msgid "Full Name"
 msgstr "全名"
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:255
-#: erpnext/selling/page/point_of_sale/pos_controller.js:275
-msgid "Full Screen"
-msgstr "全屏"
-
 #. Option for the 'Reference Type' (Select) field in DocType 'Journal Entry
 #. Account'
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
@@ -21842,14 +21889,14 @@ msgstr "子节点只能创建于'组'类型节点下"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:186
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:155
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1132
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1134
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:177
 msgid "Future Payment Amount"
 msgstr "未来付款金额"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:185
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:154
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1131
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1133
 msgid "Future Payment Ref"
 msgstr "未来付款参考"
 
@@ -22514,10 +22561,10 @@ msgstr "克/升"
 #: erpnext/selling/doctype/quotation/quotation.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:92
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:539
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:543
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:542
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:546
 #: erpnext/selling/page/point_of_sale/pos_past_order_summary.js:181
-#: erpnext/selling/page/point_of_sale/pos_payment.js:650
+#: erpnext/selling/page/point_of_sale/pos_payment.js:656
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.json
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/stock/doctype/delivery_stop/delivery_stop.json
@@ -22653,7 +22700,7 @@ msgstr "购置总金额应<b>等于</b>单个资产的购置金额"
 
 #: erpnext/assets/doctype/asset_depreciation_schedule/deppreciation_schedule_controller.py:388
 msgid "Gross Purchase Amount {0} cannot be depreciated over {1} cycles."
-msgstr ""
+msgstr "采购总额{0}不可在{1}个周期内完成折旧。"
 
 #. Label of the gross_weight_pkg (Float) field in DocType 'Packing Slip'
 #: erpnext/stock/doctype/packing_slip/packing_slip.json
@@ -22687,11 +22734,11 @@ msgstr "组"
 msgid "Group By"
 msgstr "分组依据"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:133
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:140
 msgid "Group By Customer"
 msgstr "按客户分组"
 
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:111
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:118
 msgid "Group By Supplier"
 msgstr "按供应商分组"
 
@@ -22728,8 +22775,8 @@ msgstr "按采购订单分组"
 msgid "Group by Sales Order"
 msgstr "按销售订单分组"
 
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:141
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:173
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:148
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:180
 msgid "Group by Voucher"
 msgstr "按凭证分组"
 
@@ -22824,7 +22871,7 @@ msgstr "半年度"
 msgid "Hand"
 msgstr "手"
 
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:146
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:153
 msgid "Handle Employee Advances"
 msgstr "处理员工预支款"
 
@@ -22923,7 +22970,7 @@ msgstr "需序列号"
 #: erpnext/selling/doctype/quotation/quotation.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
 msgid "Has Unit Price Items"
-msgstr ""
+msgstr "包含单价物料"
 
 #. Label of the has_variants (Check) field in DocType 'BOM'
 #. Label of the has_variants (Check) field in DocType 'BOM Item'
@@ -23033,7 +23080,7 @@ msgstr "若业务存在季节性波动，可帮助您将预算/目标分摊至�
 msgid "Here are the error logs for the aforementioned failed depreciation entries: {0}"
 msgstr "上述失败折旧分录的错误日志如下：{0}"
 
-#: erpnext/stock/stock_ledger.py:1853
+#: erpnext/stock/stock_ledger.py:1862
 msgid "Here are the options to proceed:"
 msgstr "以下是可执行的操作选项："
 
@@ -23085,6 +23132,10 @@ msgstr "在销售交易中隐藏客户税号"
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
 msgid "Hide Images"
 msgstr "隐藏图片"
+
+#: erpnext/selling/page/point_of_sale/pos_controller.js:282
+msgid "Hide Recent Orders"
+msgstr ""
 
 #. Label of the hide_unavailable_items (Check) field in DocType 'POS Profile'
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
@@ -23447,7 +23498,7 @@ msgstr "启用后，系统不会覆盖已拣数量/批次/序列号"
 #. Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "If enabled, Sales Invoice will be generated instead of POS Invoice in POS Transactions for real-time update of G/L and Stock Ledger."
-msgstr ""
+msgstr "若启用，POS交易将生成销售发票而非POS发票，以确保总账及库存分类账实时更新。"
 
 #. Description of the 'Send Document Print' (Check) field in DocType 'Request
 #. for Quotation'
@@ -23480,14 +23531,16 @@ msgstr "如果启用，则在创建自动序列 \n"
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
 msgid "If enabled, formula for <b>Qty to Order</b>: <br>\n"
 "Required Qty (BOM) - <a href=\"https://docs.frappe.io/erpnext/user/manual/en/projected-quantity\">Projected Qty</a>. <br> This helps avoid over-ordering."
-msgstr ""
+msgstr "若启用，<b>订购数量</b>计算公式： <br>\n"
+"需求数量（物料清单） -<a href=\"https://docs.frappe.io/erpnext/user/manual/en/projected-quantity\">预计数量</a>。 <br> 以避免过量订购。"
 
 #. Description of the 'Consider Projected Qty in Calculation (RM)' (Check)
 #. field in DocType 'Production Plan'
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
 msgid "If enabled, formula for <b>Required Qty</b>: <br>\n"
 "Required Qty (BOM) - <a href=\"https://docs.frappe.io/erpnext/user/manual/en/projected-quantity\">Projected Qty</a>. <br> This helps avoid over-ordering."
-msgstr ""
+msgstr "若启用，<b>需求数量</b>计算公式： <br>\n"
+"需求数量（物料清单） -<a href=\"https://docs.frappe.io/erpnext/user/manual/en/projected-quantity\">预计数量</a>。 <br> 以避免过量订购。"
 
 #. Description of the 'Create Ledger Entries for Change Amount' (Check) field
 #. in DocType 'Accounts Settings'
@@ -23511,6 +23564,12 @@ msgstr "启用后，内部调拨时物料单价不会调整为计价汇率，但
 #. field in DocType 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "If enabled, the system will allow selecting UOMs in sales and purchase transactions only if the conversion rate is set in the item master."
+msgstr ""
+
+#. Description of the 'Set Valuation Rate for Rejected Materials' (Check) field
+#. in DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "If enabled, the system will generate an accounting entry for materials rejected in the Purchase Receipt."
 msgstr ""
 
 #. Description of the 'Do Not Use Batch-wise Valuation' (Check) field in
@@ -23547,7 +23606,7 @@ msgstr "若设置，仅允许具有此角色的用户创建或修改早于特定
 msgid "If more than one package of the same type (for print)"
 msgstr "若存在多个同类型包裹（用于打印）"
 
-#: erpnext/stock/stock_ledger.py:1863
+#: erpnext/stock/stock_ledger.py:1872
 msgid "If not, you can Cancel / Submit this entry"
 msgstr "若否，可取消/提交此分录"
 
@@ -23572,7 +23631,7 @@ msgstr "若物料清单产生废料，需选择废品仓库"
 msgid "If the account is frozen, entries are allowed to restricted users."
 msgstr "若账户冻结，仅允许受限用户录入分录"
 
-#: erpnext/stock/stock_ledger.py:1856
+#: erpnext/stock/stock_ledger.py:1865
 msgid "If the item is transacting as a Zero Valuation Rate item in this entry, please enable 'Allow Zero Valuation Rate' in the {0} Item table."
 msgstr "若此分录中物料以零计价汇率交易，请在{0}物料表中启用'允许零计价汇率'"
 
@@ -23699,6 +23758,10 @@ msgstr "若CSV使用不同分隔符，在此添加该字符，确保不含空格
 #. in DocType 'Budget'
 #. Option for the 'Action if Accumulated Monthly Budget Exceeded on Actual'
 #. (Select) field in DocType 'Budget'
+#. Option for the 'Action if Anual Budget Exceeded on Cumulative Expense'
+#. (Select) field in DocType 'Budget'
+#. Option for the 'Action if Accumulative Monthly Budget Exceeded on Cumulative
+#. Expense' (Select) field in DocType 'Budget'
 #: erpnext/accounts/doctype/budget/budget.json
 msgid "Ignore"
 msgstr "忽略"
@@ -23785,7 +23848,7 @@ msgstr "忽略期初检查用于报表"
 msgid "Ignore Pricing Rule"
 msgstr "忽略定价规则"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:278
+#: erpnext/selling/page/point_of_sale/pos_payment.js:284
 msgid "Ignore Pricing Rule is enabled. Cannot apply coupon code."
 msgstr "已启用忽略定价规则，无法应用优惠券"
 
@@ -24079,8 +24142,8 @@ msgstr "分钟数"
 msgid "In Minutes"
 msgstr "分钟数"
 
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:131
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:163
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:138
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:170
 msgid "In Party Currency"
 msgstr "交易方货币"
 
@@ -24567,7 +24630,7 @@ msgstr "来自{0}的来电"
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.js:68
 msgid "Incompatible Setting Detected"
-msgstr ""
+msgstr "检测到不兼容设置"
 
 #. Name of a report
 #: erpnext/stock/report/incorrect_balance_qty_after_transaction/incorrect_balance_qty_after_transaction.json
@@ -24669,7 +24732,7 @@ msgstr "国际贸易术语"
 #. Book'
 #: erpnext/assets/doctype/asset_finance_book/asset_finance_book.json
 msgid "Increase In Asset Life (Months)"
-msgstr ""
+msgstr "延长资产寿命（月数）"
 
 #. Label of the increase_in_asset_life (Int) field in DocType 'Asset Repair'
 #: erpnext/assets/doctype/asset_repair/asset_repair.json
@@ -24794,13 +24857,13 @@ msgstr "插入新记录"
 msgid "Inspected By"
 msgstr "检验人"
 
-#: erpnext/controllers/stock_controller.py:1099
+#: erpnext/controllers/stock_controller.py:1108
 msgid "Inspection Rejected"
 msgstr "检验拒收"
 
 #. Label of the inspection_required (Check) field in DocType 'Stock Entry'
-#: erpnext/controllers/stock_controller.py:1069
-#: erpnext/controllers/stock_controller.py:1071
+#: erpnext/controllers/stock_controller.py:1078
+#: erpnext/controllers/stock_controller.py:1080
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
 msgid "Inspection Required"
 msgstr "需检验"
@@ -24817,7 +24880,7 @@ msgstr "交付前需检验"
 msgid "Inspection Required before Purchase"
 msgstr "采购前需检验"
 
-#: erpnext/controllers/stock_controller.py:1084
+#: erpnext/controllers/stock_controller.py:1093
 msgid "Inspection Submission"
 msgstr "检验提交"
 
@@ -24905,12 +24968,12 @@ msgstr "权限不足"
 #: erpnext/stock/doctype/pick_list/pick_list.py:127
 #: erpnext/stock/doctype/pick_list/pick_list.py:975
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:759
-#: erpnext/stock/serial_batch_bundle.py:989 erpnext/stock/stock_ledger.py:1553
-#: erpnext/stock/stock_ledger.py:2026
+#: erpnext/stock/serial_batch_bundle.py:989 erpnext/stock/stock_ledger.py:1559
+#: erpnext/stock/stock_ledger.py:2032
 msgid "Insufficient Stock"
 msgstr "库存不足"
 
-#: erpnext/stock/stock_ledger.py:2038
+#: erpnext/stock/stock_ledger.py:2047
 msgid "Insufficient Stock for Batch"
 msgstr "批次库存不足"
 
@@ -25096,7 +25159,7 @@ msgstr "内部调拨"
 msgid "Internal Work History"
 msgstr "内部工作经历"
 
-#: erpnext/controllers/stock_controller.py:1166
+#: erpnext/controllers/stock_controller.py:1175
 msgid "Internal transfers can only be done in company's default currency"
 msgstr "内部调拨仅能使用公司本位币"
 
@@ -25178,7 +25241,7 @@ msgstr "无效凭证"
 msgid "Invalid Delivery Date"
 msgstr "无效交付日期"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:405
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:408
 msgid "Invalid Discount"
 msgstr "无效折扣"
 
@@ -25203,7 +25266,7 @@ msgstr "无效购置总金额"
 msgid "Invalid Group By"
 msgstr "无效分组依据"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:460
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:462
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:901
 msgid "Invalid Item"
 msgstr "无效物料"
@@ -25268,7 +25331,7 @@ msgstr "无效的退货"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:194
 msgid "Invalid Sales Invoices"
-msgstr ""
+msgstr "无效销售发票"
 
 #: erpnext/assets/doctype/asset/asset.py:518
 #: erpnext/assets/doctype/asset/asset.py:537
@@ -25414,7 +25477,7 @@ msgstr "发票日期"
 msgid "Invoice Discounting"
 msgstr "发票贴现"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1112
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1114
 msgid "Invoice Grand Total"
 msgstr "发票价税合计"
 
@@ -25468,7 +25531,7 @@ msgstr "发票过账日期"
 msgid "Invoice Series"
 msgstr "发票系列"
 
-#: erpnext/selling/page/point_of_sale/pos_past_order_list.js:61
+#: erpnext/selling/page/point_of_sale/pos_past_order_list.js:67
 msgid "Invoice Status"
 msgstr "发票状态"
 
@@ -25505,13 +25568,9 @@ msgstr "发票与计费"
 msgid "Invoice can't be made for zero billing hour"
 msgstr "零计费时段无法开具发票"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:690
-msgid "Invoice cannot be submitted without filling the mandatory Additional Information fields."
-msgstr ""
-
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:169
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:144
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1114
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1116
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:164
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:109
 msgid "Invoiced Amount"
@@ -25587,7 +25646,7 @@ msgstr "是否启用"
 #. Label of the is_additional_item (Check) field in DocType 'Work Order Item'
 #: erpnext/manufacturing/doctype/work_order_item/work_order_item.json
 msgid "Is Additional Item"
-msgstr ""
+msgstr "是否为附加物料"
 
 #. Label of the is_adjustment_entry (Check) field in DocType 'Stock Ledger
 #. Entry'
@@ -25658,6 +25717,11 @@ msgstr "是否公司账户"
 #: erpnext/assets/doctype/asset/asset.json
 msgid "Is Composite Asset"
 msgstr "是否组合资产"
+
+#. Label of the is_composite_component (Check) field in DocType 'Asset'
+#: erpnext/assets/doctype/asset/asset.json
+msgid "Is Composite Component"
+msgstr ""
 
 #. Label of the is_consolidated (Check) field in DocType 'Sales Invoice'
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
@@ -26072,7 +26136,7 @@ msgstr "是否订阅"
 #. Label of the is_created_using_pos (Check) field in DocType 'Sales Invoice'
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 msgid "Is created using POS"
-msgstr ""
+msgstr "通过POS创建"
 
 #. Label of the included_in_print_rate (Check) field in DocType 'Purchase Taxes
 #. and Charges'
@@ -26605,7 +26669,7 @@ msgstr "序列号对应的物料编码不可修改"
 msgid "Item Code required at Row No {0}"
 msgstr "第{0}行需要物料编码"
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:815
+#: erpnext/selling/page/point_of_sale/pos_controller.js:826
 #: erpnext/selling/page/point_of_sale/pos_item_details.js:275
 msgid "Item Code: {0} is not available under warehouse {1}."
 msgstr "物料编码{0}在仓库{1}中不可用"
@@ -27197,8 +27261,8 @@ msgstr "待生产物料"
 msgid "Item UOM"
 msgstr "物料单位"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:414
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:421
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:416
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:423
 msgid "Item Unavailable"
 msgstr "物料不可用"
 
@@ -28212,7 +28276,7 @@ msgstr "物料{0}在仓库{1}的最后库存交易发生于{2}"
 msgid "Last carbon check date cannot be a future date"
 msgstr "最后碳核查日期不能为未来日期"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:1019
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:1022
 msgid "Last transacted"
 msgstr "最后交易时间"
 
@@ -28477,7 +28541,7 @@ msgstr "左索引"
 #. Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Legacy Fields"
-msgstr ""
+msgstr "遗留字段"
 
 #: erpnext/setup/doctype/company/company.py:420
 #: erpnext/setup/setup_wizard/data/industry_type.txt:30
@@ -28982,7 +29046,7 @@ msgstr "忠诚度积分兑换条目"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/selling/doctype/customer/customer.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:953
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:956
 msgid "Loyalty Points"
 msgstr "忠诚度积分"
 
@@ -29015,7 +29079,7 @@ msgstr "忠诚度积分：{0}"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:1121
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/selling/doctype/customer/customer.json
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:946
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:949
 #: erpnext/selling/workspace/selling/selling.json
 msgid "Loyalty Program"
 msgstr "忠诚度计划"
@@ -29463,7 +29527,7 @@ msgstr "总经理"
 msgid "Mandatory"
 msgstr "必填"
 
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:95
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:98
 msgid "Mandatory Accounting Dimension"
 msgstr "必填会计维度"
 
@@ -30379,7 +30443,7 @@ msgstr "兆焦耳"
 msgid "Megawatt"
 msgstr "兆瓦"
 
-#: erpnext/stock/stock_ledger.py:1869
+#: erpnext/stock/stock_ledger.py:1878
 msgid "Mention Valuation Rate in the Item master."
 msgstr "请在物料主数据中注明估值率"
 
@@ -30783,10 +30847,10 @@ msgid "Missing"
 msgstr "缺失"
 
 #: erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py:69
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:180
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:183
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:587
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2220
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2781
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2820
 #: erpnext/assets/doctype/asset_category/asset_category.py:116
 msgid "Missing Account"
 msgstr "缺少账户"
@@ -31321,7 +31385,7 @@ msgstr "音乐"
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1106
 #: erpnext/setup/doctype/uom/uom.json
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:139
-#: erpnext/utilities/transaction_base.py:557
+#: erpnext/utilities/transaction_base.py:560
 msgid "Must be Whole Number"
 msgstr "必须为整数"
 
@@ -31740,8 +31804,8 @@ msgstr "净费率（公司货币）"
 #: erpnext/selling/doctype/quotation/quotation.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:92
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:513
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:517
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:516
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:520
 #: erpnext/selling/page/point_of_sale/pos_past_order_summary.js:151
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
@@ -31881,6 +31945,10 @@ msgstr "新增费用"
 #: erpnext/setup/doctype/email_digest/email_digest.json
 msgid "New Income"
 msgstr "新增收入"
+
+#: erpnext/selling/page/point_of_sale/pos_controller.js:244
+msgid "New Invoice"
+msgstr ""
 
 #: erpnext/assets/doctype/location/location_tree.js:23
 msgid "New Location"
@@ -32117,7 +32185,7 @@ msgstr "无备注"
 msgid "No Outstanding Invoices found for this party"
 msgstr "未找到该交易方的未结发票"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:616
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:618
 msgid "No POS Profile found. Please create a New POS Profile first"
 msgstr "未找到POS配置，请先创建新POS配置"
 
@@ -32182,7 +32250,7 @@ msgstr "未找到该交易方的未对账付款"
 msgid "No Work Orders were created"
 msgstr "未创建工单"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:763
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:785
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:689
 msgid "No accounting entries for the following warehouses"
 msgstr "以下仓库无会计凭证"
@@ -32309,7 +32377,7 @@ msgstr "股份数量"
 msgid "No of Visits"
 msgstr "访问次数"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:381
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:383
 msgid "No open POS Opening Entry found for POS Profile {0}."
 msgstr ""
 
@@ -32345,7 +32413,7 @@ msgstr "未找到客户{0}的主邮箱"
 msgid "No products found."
 msgstr "未找到产品"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:1011
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:1014
 msgid "No recent transactions found"
 msgstr "未找到近期交易"
 
@@ -32373,7 +32441,7 @@ msgstr "无预留库存可取消预留"
 
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:773
 msgid "No stock ledger entries were created. Please set the quantity or valuation rate for the items properly and try again."
-msgstr ""
+msgstr "未生成库存分类账条目。请正确设置物料数量或计价率后重试。"
 
 #. Description of the 'Stock Frozen Up To' (Date) field in DocType 'Stock
 #. Settings'
@@ -32419,7 +32487,7 @@ msgstr "不符合项"
 #. Category'
 #: erpnext/assets/doctype/asset_category/asset_category.json
 msgid "Non Depreciable Category"
-msgstr ""
+msgstr "非折旧类目"
 
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:167
 msgid "Non Profit"
@@ -32468,8 +32536,8 @@ msgstr "不允许"
 msgid "Not Applicable"
 msgstr "不适用"
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:814
-#: erpnext/selling/page/point_of_sale/pos_controller.js:843
+#: erpnext/selling/page/point_of_sale/pos_controller.js:825
+#: erpnext/selling/page/point_of_sale/pos_controller.js:854
 msgid "Not Available"
 msgstr "不可用"
 
@@ -32590,7 +32658,7 @@ msgstr "注：自动日志删除仅适用于<i>更新成本</i>类型的日志"
 
 #: erpnext/accounts/party.py:690
 msgid "Note: Due Date exceeds allowed {0} credit days by {1} day(s)"
-msgstr ""
+msgstr "注意：到期日超过允许的{0}天信用期{1}天。"
 
 #. Description of the 'Recipients' (Table MultiSelect) field in DocType 'Email
 #. Digest'
@@ -32600,7 +32668,7 @@ msgstr "注：邮件不会发送给禁用用户"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:669
 msgid "Note: If you want to use the finished good {0} as a raw material, then enable the 'Do Not Explode' checkbox in the Items table against the same raw material."
-msgstr ""
+msgstr "注意：若需将产成品{0}作为原材料使用，请在物料表中对应的原材料行启用“不展开”复选框。"
 
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.py:94
 msgid "Note: Item {0} added multiple times"
@@ -33169,7 +33237,7 @@ msgstr "打开事件"
 msgid "Open Events"
 msgstr "打开事件"
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:238
+#: erpnext/selling/page/point_of_sale/pos_controller.js:237
 msgid "Open Form View"
 msgstr "打开表单视图"
 
@@ -34098,7 +34166,7 @@ msgstr "未清金额（公司货币）"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:149
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1121
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1123
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:167
 #: erpnext/accounts/report/purchase_register/purchase_register.py:289
 #: erpnext/accounts/report/sales_register/sales_register.py:319
@@ -34137,9 +34205,9 @@ msgstr "外向"
 msgid "Over Billing Allowance (%)"
 msgstr "超计费容差率（%）"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1216
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1242
 msgid "Over Billing Allowance exceeded for Purchase Receipt Item {0} ({1}) by {2}%"
-msgstr ""
+msgstr "采购收据物料{0}（{1}）超账单容差达{2}%。"
 
 #. Label of the over_delivery_receipt_allowance (Float) field in DocType 'Item'
 #. Label of the over_delivery_receipt_allowance (Float) field in DocType 'Stock
@@ -34155,7 +34223,7 @@ msgstr "超交付/接收容差率（%）"
 msgid "Over Picking Allowance"
 msgstr "超领料容差"
 
-#: erpnext/controllers/stock_controller.py:1334
+#: erpnext/controllers/stock_controller.py:1343
 msgid "Over Receipt"
 msgstr "超收"
 
@@ -34405,7 +34473,7 @@ msgstr "销售点发票"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:73
 msgid "POS Invoices can't be added when Sales Invoice is enabled"
-msgstr ""
+msgstr "启用销售发票功能后不可添加POS发票。"
 
 #: erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py:661
 msgid "POS Invoices will be consolidated in a background process"
@@ -34434,7 +34502,7 @@ msgstr "销售点期初分录"
 msgid "POS Opening Entry Detail"
 msgstr "销售点期初分录明细"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:380
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:382
 msgid "POS Opening Entry Missing"
 msgstr ""
 
@@ -34472,7 +34540,7 @@ msgstr "销售点配置不匹配{}"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1097
 msgid "POS Profile is mandatory to mark this invoice as POS Transaction."
-msgstr ""
+msgstr "需配置POS参数文件才可将本发票标记为POS交易。"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1251
 msgid "POS Profile required to make POS Entry"
@@ -34520,7 +34588,7 @@ msgstr "销售点交易"
 msgid "POS has been closed at {0}. Please refresh the page."
 msgstr ""
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:475
+#: erpnext/selling/page/point_of_sale/pos_controller.js:476
 msgid "POS invoice {0} created successfully"
 msgstr "销售点发票{0}创建成功"
 
@@ -34569,7 +34637,7 @@ msgstr "已打包物料"
 msgid "Packed Items"
 msgstr "已打包物料"
 
-#: erpnext/controllers/stock_controller.py:1170
+#: erpnext/controllers/stock_controller.py:1179
 msgid "Packed Items cannot be transferred internally"
 msgstr "已打包物料不可内部调拨"
 
@@ -34685,11 +34753,11 @@ msgstr "已付款"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:146
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1115
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1117
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:165
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:116
 #: erpnext/accounts/report/pos_register/pos_register.py:209
-#: erpnext/selling/page/point_of_sale/pos_payment.js:650
+#: erpnext/selling/page/point_of_sale/pos_payment.js:656
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:56
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:277
 msgid "Paid Amount"
@@ -34964,7 +35032,7 @@ msgstr "部分物料已转移"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1111
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1117
 msgid "Partial Payment in POS Transactions are not allowed."
-msgstr ""
+msgstr "POS交易不支持部分付款。"
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1478
 msgid "Partial Stock Reservation"
@@ -35142,12 +35210,12 @@ msgstr "百万分率"
 #: erpnext/accounts/doctype/subscription/subscription.json
 #: erpnext/accounts/doctype/tax_category/tax_category_dashboard.py:11
 #: erpnext/accounts/doctype/unreconcile_payment_entries/unreconcile_payment_entries.json
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:90
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:97
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:67
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:142
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:159
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:57
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1052
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1054
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:67
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:147
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:228
@@ -35173,7 +35241,7 @@ msgstr "交易方"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/party_account/party_account.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1063
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1065
 msgid "Party Account"
 msgstr "交易方账户"
 
@@ -35298,10 +35366,10 @@ msgstr "交易方特定物料"
 #: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json
 #: erpnext/accounts/doctype/subscription/subscription.json
 #: erpnext/accounts/doctype/unreconcile_payment_entries/unreconcile_payment_entries.json
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:77
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:84
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:54
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:44
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1046
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1048
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:54
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:141
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:219
@@ -35383,7 +35451,7 @@ msgstr "已逾期"
 
 #: erpnext/public/js/templates/crm_activities.html:152
 msgid "Past Events"
-msgstr ""
+msgstr "历史事件"
 
 #. Label of the path (Data) field in DocType 'Supplier Scorecard Scoring
 #. Variable'
@@ -35445,7 +35513,7 @@ msgid "Payable"
 msgstr "应付"
 
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:42
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1061
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1063
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:211
 #: erpnext/accounts/report/purchase_register/purchase_register.py:194
 #: erpnext/accounts/report/purchase_register/purchase_register.py:235
@@ -35615,7 +35683,7 @@ msgstr "付款分录已创建"
 msgid "Payment Entry {0} is linked against Order {1}, check if it should be pulled as advance in this invoice."
 msgstr "付款分录{0}关联订单{1}，请检查是否应作为预付款拉入本发票"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:326
+#: erpnext/selling/page/point_of_sale/pos_payment.js:332
 msgid "Payment Failed"
 msgstr "付款失败"
 
@@ -35747,7 +35815,7 @@ msgstr "付款计划"
 msgid "Payment Receipt Note"
 msgstr "付款收据"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:307
+#: erpnext/selling/page/point_of_sale/pos_payment.js:313
 msgid "Payment Received"
 msgstr "已收付款"
 
@@ -35893,7 +35961,7 @@ msgstr "付款状态"
 #: erpnext/accounts/doctype/payment_schedule/payment_schedule.json
 #: erpnext/accounts/doctype/payment_term/payment_term.json
 #: erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1111
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1113
 #: erpnext/accounts/report/gross_profit/gross_profit.py:412
 #: erpnext/accounts/workspace/accounting/accounting.json
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:30
@@ -35955,9 +36023,9 @@ msgstr "销售订单付款条款状态"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:71
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:78
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:81
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:109
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:116
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:87
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:61
 #: erpnext/accounts/report/supplier_ledger_summary/supplier_ledger_summary.js:61
@@ -36007,24 +36075,24 @@ msgstr "付款解除关联错误"
 msgid "Payment against {0} {1} cannot be greater than Outstanding Amount {2}"
 msgstr "针对{0}{1}的付款不能超过未结金额{2}"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:741
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:743
 msgid "Payment amount cannot be less than or equal to 0"
 msgstr "付款金额不可小于等于0"
 
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:155
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:158
 msgid "Payment methods are mandatory. Please add at least one payment method."
 msgstr "必须设置付款方式，请至少添加一种"
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.js:315
-#: erpnext/selling/page/point_of_sale/pos_payment.js:314
+#: erpnext/selling/page/point_of_sale/pos_payment.js:320
 msgid "Payment of {0} received successfully."
 msgstr "成功接收{0}付款"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:321
+#: erpnext/selling/page/point_of_sale/pos_payment.js:327
 msgid "Payment of {0} received successfully. Waiting for other requests to complete..."
 msgstr "成功接收{0}付款，等待其他请求完成..."
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:371
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:373
 msgid "Payment related to {0} is not completed"
 msgstr "与{0}相关的付款未完成"
 
@@ -36486,7 +36554,7 @@ msgstr "电话号码"
 #. Label of the customer_phone_number (Data) field in DocType 'Appointment'
 #: erpnext/accounts/doctype/payment_request/payment_request.json
 #: erpnext/crm/doctype/appointment/appointment.json
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:940
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:943
 msgid "Phone Number"
 msgstr "电话号码"
 
@@ -36871,7 +36939,7 @@ msgstr "请将账户添加至根级公司-{}"
 msgid "Please add {1} role to user {0}."
 msgstr "请为用户{0}添加{1}角色"
 
-#: erpnext/controllers/stock_controller.py:1345
+#: erpnext/controllers/stock_controller.py:1354
 msgid "Please adjust the qty or edit {0} to proceed."
 msgstr "请调整数量或编辑{0}以继续"
 
@@ -36879,7 +36947,7 @@ msgstr "请调整数量或编辑{0}以继续"
 msgid "Please attach CSV file"
 msgstr "请附加CSV文件"
 
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2918
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2957
 msgid "Please cancel and amend the Payment Entry"
 msgstr "请取消并修改付款分录"
 
@@ -36971,7 +37039,7 @@ msgstr "在合并{1}到{2}前，请先删除产品套装{0}"
 
 #: erpnext/assets/doctype/asset/depreciation.py:552
 msgid "Please disable workflow temporarily for Journal Entry {0}"
-msgstr ""
+msgstr "请暂时停用日记账凭证{0}的工作流。"
 
 #: erpnext/assets/doctype/asset/asset.py:432
 msgid "Please do not book expense of multiple assets against one single Asset."
@@ -36981,11 +37049,11 @@ msgstr "请勿将多个资产的费用记入单一资产"
 msgid "Please do not create more than 500 items at a time"
 msgstr "请勿一次性创建超过500个物料"
 
-#: erpnext/accounts/doctype/budget/budget.py:130
+#: erpnext/accounts/doctype/budget/budget.py:133
 msgid "Please enable Applicable on Booking Actual Expenses"
 msgstr "请启用'适用于实际费用记账'"
 
-#: erpnext/accounts/doctype/budget/budget.py:126
+#: erpnext/accounts/doctype/budget/budget.py:129
 msgid "Please enable Applicable on Purchase Order and Applicable on Booking Actual Expenses"
 msgstr "请启用'适用于采购订单'和'适用于实际费用记账'"
 
@@ -37031,7 +37099,7 @@ msgstr "请确保{}账户{}为应收账户"
 msgid "Please enter <b>Difference Account</b> or set default <b>Stock Adjustment Account</b> for company {0}"
 msgstr "请输入<b>差异账户</b>或为公司{0}设置默认<b>库存调整账户</b>"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:515
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:517
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1158
 msgid "Please enter Account for Change Amount"
 msgstr "请输入找零金额账户"
@@ -37158,11 +37226,11 @@ msgstr "请输入序列号"
 msgid "Please enter the company name to confirm"
 msgstr "请输入公司名称以确认"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:744
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:746
 msgid "Please enter the phone number first"
 msgstr "请先输入电话号码"
 
-#: erpnext/controllers/buying_controller.py:1002
+#: erpnext/controllers/buying_controller.py:1007
 msgid "Please enter the {schedule_date}."
 msgstr "请输入{schedule_date}"
 
@@ -37435,11 +37503,11 @@ msgstr "请选择日期"
 msgid "Please select a date and time"
 msgstr "请选择日期和时间"
 
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:159
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:162
 msgid "Please select a default mode of payment"
 msgstr "请选择默认付款方式"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:813
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:816
 msgid "Please select a field to edit from numpad"
 msgstr "请从小键盘选择要编辑的字段"
 
@@ -37612,7 +37680,7 @@ msgstr "请为公共机构'%s'设置税号"
 
 #: erpnext/assets/doctype/asset/depreciation.py:727
 msgid "Please set Fixed Asset Account in Asset Category {0}"
-msgstr ""
+msgstr "请在资产类别{0}中设置固定资产科目。"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:584
 msgid "Please set Fixed Asset Account in {} against {}."
@@ -37694,14 +37762,14 @@ msgid "Please set default Cash or Bank account in Mode of Payment {0}"
 msgstr "请在付款方式{0}设置默认现金或银行账户"
 
 #: erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py:66
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:177
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2778
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:180
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2817
 msgid "Please set default Cash or Bank account in Mode of Payment {}"
 msgstr "请在付款方式{}设置默认现金或银行账户"
 
 #: erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py:68
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:179
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2780
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:182
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2819
 msgid "Please set default Cash or Bank account in Mode of Payments {}"
 msgstr "请在付款方式{}设置默认现金或银行账户"
 
@@ -37740,7 +37808,7 @@ msgstr "请设置以下其中一项："
 
 #: erpnext/assets/doctype/asset/asset.py:509
 msgid "Please set opening number of booked depreciations"
-msgstr ""
+msgstr "请设置已登记折旧的期初数量。"
 
 #: erpnext/public/js/controllers/transaction.js:2205
 msgid "Please set recurring after saving"
@@ -38022,7 +38090,7 @@ msgstr "邮递费用"
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:16
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:15
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:18
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1044
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1046
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:15
 #: erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py:35
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:7
@@ -38529,7 +38597,7 @@ msgstr "价格不依赖单位"
 msgid "Price Per Unit ({0})"
 msgstr "单价（{0}）"
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:691
+#: erpnext/selling/page/point_of_sale/pos_controller.js:702
 msgid "Price is not set for the item."
 msgstr "未设置物料价格"
 
@@ -40203,7 +40271,7 @@ msgstr "采购主数据管理"
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.js:48
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:203
 #: erpnext/buying/workspace/buying/buying.json
-#: erpnext/controllers/buying_controller.py:734
+#: erpnext/controllers/buying_controller.py:739
 #: erpnext/crm/doctype/contract/contract.json
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.js:54
 #: erpnext/manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
@@ -41417,7 +41485,7 @@ msgstr "干量夸脱（美制）"
 msgid "Quart Liquid (US)"
 msgstr "液量夸脱（美制）"
 
-#: erpnext/selling/report/sales_analytics/sales_analytics.py:426
+#: erpnext/selling/report/sales_analytics/sales_analytics.py:437
 #: erpnext/stock/report/stock_analytics/stock_analytics.py:116
 msgid "Quarter {0} {1}"
 msgstr "第{0}季度 {1}"
@@ -42229,7 +42297,7 @@ msgstr "正在重建期间B树结构..."
 
 #: erpnext/stock/doctype/bin/bin.js:10
 msgid "Recalculate Bin Qty"
-msgstr ""
+msgstr "重新计算货位数量"
 
 #. Label of the recalculate_rate (Check) field in DocType 'Stock Ledger Entry'
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json
@@ -42286,7 +42354,7 @@ msgid "Receivable / Payable Account"
 msgstr "应收/应付账户"
 
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:71
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1059
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1061
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:243
 #: erpnext/accounts/report/sales_register/sales_register.py:217
 #: erpnext/accounts/report/sales_register/sales_register.py:271
@@ -42440,11 +42508,13 @@ msgstr "接收方列表为空，请创建接收方列表"
 msgid "Receiving"
 msgstr "接收中"
 
+#: erpnext/selling/page/point_of_sale/pos_controller.js:245
+#: erpnext/selling/page/point_of_sale/pos_controller.js:282
 #: erpnext/selling/page/point_of_sale/pos_past_order_list.js:17
 msgid "Recent Orders"
 msgstr "近期订单"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:888
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:891
 msgid "Recent Transactions"
 msgstr "近期交易"
 
@@ -42622,7 +42692,7 @@ msgstr "兑换依据"
 #. Label of the redeem_loyalty_points (Check) field in DocType 'Sales Invoice'
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/selling/page/point_of_sale/pos_payment.js:585
+#: erpnext/selling/page/point_of_sale/pos_payment.js:591
 msgid "Redeem Loyalty Points"
 msgstr "兑换忠诚度积分"
 
@@ -43188,20 +43258,20 @@ msgstr "离职日期"
 msgid "Remaining"
 msgstr "剩余"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:647
+#: erpnext/selling/page/point_of_sale/pos_payment.js:653
 msgid "Remaining Amount"
-msgstr ""
+msgstr "剩余金额"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:187
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:156
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1133
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1135
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:178
 msgid "Remaining Balance"
 msgstr "剩余余额"
 
 #. Label of the remark (Small Text) field in DocType 'Journal Entry'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
-#: erpnext/selling/page/point_of_sale/pos_payment.js:427
+#: erpnext/selling/page/point_of_sale/pos_payment.js:433
 msgid "Remark"
 msgstr "备注"
 
@@ -43247,7 +43317,7 @@ msgstr "备注"
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:159
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:198
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:269
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1165
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1167
 #: erpnext/accounts/report/general_ledger/general_ledger.html:84
 #: erpnext/accounts/report/general_ledger/general_ledger.html:110
 #: erpnext/accounts/report/general_ledger/general_ledger.py:742
@@ -43322,11 +43392,11 @@ msgstr "重命名工具"
 
 #: erpnext/utilities/doctype/rename_tool/rename_tool.js:34
 msgid "Rename jobs for doctype {0} have been enqueued."
-msgstr ""
+msgstr "已为文档类型{0}的批量重命名任务加入队列。"
 
 #: erpnext/utilities/doctype/rename_tool/rename_tool.js:47
 msgid "Rename jobs for doctype {0} have not been enqueued."
-msgstr ""
+msgstr "未能将文档类型{0}的批量重命名任务加入队列。"
 
 #: erpnext/accounts/doctype/account/account.py:511
 msgid "Renaming it is only allowed via parent company {0}, to avoid mismatch."
@@ -43396,7 +43466,7 @@ msgstr "维修成本"
 #. Repair'
 #: erpnext/assets/doctype/asset_repair/asset_repair.json
 msgid "Repair Purchase Invoices"
-msgstr ""
+msgstr "修复采购发票"
 
 #. Label of the repair_status (Select) field in DocType 'Asset Repair'
 #: erpnext/assets/doctype/asset_repair/asset_repair.json
@@ -43405,7 +43475,7 @@ msgstr "维修状态"
 
 #: erpnext/assets/doctype/asset_repair/asset_repair.py:117
 msgid "Repair cost cannot be greater than purchase invoice base net total {0}"
-msgstr ""
+msgstr "维修成本不可超过采购发票基准净额{0}。"
 
 #: erpnext/selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py:37
 msgid "Repeat Customer Revenue"
@@ -43642,7 +43712,7 @@ msgstr "需求日期"
 #. Plan Item'
 #: erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
 msgid "Reqd Qty (BOM)"
-msgstr ""
+msgstr "需求数量（物料清单）"
 
 #: erpnext/public/js/utils.js:803
 msgid "Reqd by date"
@@ -43892,7 +43962,7 @@ msgstr "重发付款邮件"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan_dashboard.py:13
 msgid "Reservation"
-msgstr ""
+msgstr "预留管理"
 
 #. Label of the reservation_based_on (Select) field in DocType 'Stock
 #. Reservation Entry'
@@ -43929,11 +43999,11 @@ msgstr "预留仓库"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:254
 msgid "Reserve for Raw Materials"
-msgstr ""
+msgstr "原材料预留"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:228
 msgid "Reserve for Sub-assembly"
-msgstr ""
+msgstr "子装配件预留"
 
 #. Option for the 'Status' (Select) field in DocType 'Stock Reservation Entry'
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
@@ -43997,7 +44067,7 @@ msgstr "预留数量"
 msgid "Reserved Quantity for Production"
 msgstr "生产预留数量"
 
-#: erpnext/stock/stock_ledger.py:2141
+#: erpnext/stock/stock_ledger.py:2147
 msgid "Reserved Serial No."
 msgstr "预留序列号"
 
@@ -44013,21 +44083,21 @@ msgstr "预留序列号"
 #: erpnext/stock/doctype/pick_list/pick_list.js:153
 #: erpnext/stock/report/reserved_stock/reserved_stock.json
 #: erpnext/stock/report/stock_balance/stock_balance.py:499
-#: erpnext/stock/stock_ledger.py:2125
+#: erpnext/stock/stock_ledger.py:2131
 msgid "Reserved Stock"
 msgstr "预留库存"
 
-#: erpnext/stock/stock_ledger.py:2171
+#: erpnext/stock/stock_ledger.py:2177
 msgid "Reserved Stock for Batch"
 msgstr "批次预留库存"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:268
 msgid "Reserved Stock for Raw Materials"
-msgstr ""
+msgstr "原材料预留库存"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:242
 msgid "Reserved Stock for Sub-assembly"
-msgstr ""
+msgstr "子装配件预留库存"
 
 #: erpnext/controllers/buying_controller.py:476
 msgid "Reserved Warehouse is mandatory for the Item {item_code} in Raw Materials supplied."
@@ -44419,7 +44489,7 @@ msgstr "从拒收仓库退货数量"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1344
 msgid "Return invoice of asset cancelled"
-msgstr ""
+msgstr "资产退货发票已取消"
 
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:118
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:208
@@ -44490,9 +44560,9 @@ msgstr "退货汇率既非整型也非浮点型"
 msgid "Returns"
 msgstr "退货集"
 
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:136
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:143
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:98
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:168
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:175
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:126
 msgid "Revaluation Journals"
 msgstr "重估日记账"
@@ -44861,7 +44931,7 @@ msgstr "行号{0}：请为物料{1}添加序列号和批次包"
 
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:201
 msgid "Row # {0}: Please enter quantity for Item {1} as it is not zero."
-msgstr ""
+msgstr "第{0}行：物料{1}数量非零，请正确输入。"
 
 #: erpnext/controllers/sales_and_purchase_return.py:138
 msgid "Row # {0}: Rate cannot be greater than the rate used in {1} {2}"
@@ -44871,12 +44941,12 @@ msgstr "行号{0}：费率不能超过{1} {2}中的费率"
 msgid "Row # {0}: Returned Item {1} does not exist in {2} {3}"
 msgstr "行号{0}：退货物料{1}不存在于{2} {3}中"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:524
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:526
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1890
 msgid "Row #{0} (Payment Table): Amount must be negative"
 msgstr "行号{0}（付款表）：金额必须为负数"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:522
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:524
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1885
 msgid "Row #{0} (Payment Table): Amount must be positive"
 msgstr "行号{0}（付款表）：金额必须为正数"
@@ -44925,11 +44995,11 @@ msgstr "行号#{0}：金额必须为正数"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:384
 msgid "Row #{0}: Asset {1} cannot be sold, it is already {2}"
-msgstr ""
+msgstr "第{0}行：资产{1}不可出售，当前状态为{2}。"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:389
 msgid "Row #{0}: Asset {1} is already sold"
-msgstr ""
+msgstr "第{0}行：资产{1}已售出。"
 
 #: erpnext/buying/doctype/purchase_order/purchase_order.py:368
 msgid "Row #{0}: BOM is not specified for subcontracting item {0}"
@@ -44965,7 +45035,7 @@ msgstr "行号#{0}：无法删除分配给客户采购订单的物料{1}"
 
 #: erpnext/controllers/accounts_controller.py:3765
 msgid "Row #{0}: Cannot set Rate if the billed amount is greater than the amount for Item {1}."
-msgstr ""
+msgstr "第{0}行：开票金额超过物料{1}金额时不可设置费率。"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:964
 msgid "Row #{0}: Cannot transfer more than Required Qty {1} for Item {2} against Job Card {3}"
@@ -45065,17 +45135,17 @@ msgstr "行号#{0}：起始日期不能早于截止日期"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:747
 msgid "Row #{0}: From Time and To Time fields are required"
-msgstr ""
+msgstr "第{0}行：必须填写起止时间。"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:713
 msgid "Row #{0}: Incorrect Sequence ID. If any single operation has a Sequence ID then all other operations must have one too."
-msgstr ""
+msgstr "第{0}行：序列ID错误，任一操作存在序列ID时，其他操作均需设置序列ID。"
 
 #: erpnext/public/js/utils/barcode_scanner.js:394
 msgid "Row #{0}: Item added"
 msgstr "行号#{0}：物料已添加"
 
-#: erpnext/buying/utils.py:95
+#: erpnext/buying/utils.py:98
 msgid "Row #{0}: Item {1} does not exist"
 msgstr "行号#{0}：物料{1}不存在"
 
@@ -45101,11 +45171,11 @@ msgstr "行号#{0}：日记账{1}无科目{2}或已匹配其他凭证"
 
 #: erpnext/assets/doctype/asset/asset.py:530
 msgid "Row #{0}: Next Depreciation Date cannot be before Available-for-use Date"
-msgstr ""
+msgstr "第{0}行：下次折旧日期不得早于启用日期。"
 
 #: erpnext/assets/doctype/asset/asset.py:525
 msgid "Row #{0}: Next Depreciation Date cannot be before Purchase Date"
-msgstr ""
+msgstr "第{0}行：下次折旧日期不得早于采购日期。"
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:587
 msgid "Row #{0}: Not allowed to change Supplier as Purchase Order already exists"
@@ -45117,7 +45187,7 @@ msgstr "行号#{0}：物料{2}仅可预留{1}"
 
 #: erpnext/assets/doctype/asset/asset.py:502
 msgid "Row #{0}: Opening Accumulated Depreciation must be less than or equal to {1}"
-msgstr ""
+msgstr "第{0}行：期初累计折旧不得超过{1}。"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:671
 msgid "Row #{0}: Operation {1} is not completed for {2} qty of finished goods in Work Order {3}. Please update operation status via Job Card {4}."
@@ -45160,15 +45230,15 @@ msgstr "行号#{0}：数量必须为正数"
 msgid "Row #{0}: Qty should be less than or equal to Available Qty to Reserve (Actual Qty - Reserved Qty) {1} for Iem {2} against Batch {3} in Warehouse {4}."
 msgstr "行号#{0}：仓库{4}批次{3}物料{2}的预留数量不得超过可预留数量（实际数量-已预留数量）{1}"
 
-#: erpnext/controllers/stock_controller.py:1065
+#: erpnext/controllers/stock_controller.py:1074
 msgid "Row #{0}: Quality Inspection is required for Item {1}"
 msgstr "行号#{0}：物料{1}需进行质量检验"
 
-#: erpnext/controllers/stock_controller.py:1080
+#: erpnext/controllers/stock_controller.py:1089
 msgid "Row #{0}: Quality Inspection {1} is not submitted for the item: {2}"
 msgstr "行号#{0}：物料{2}的质量检验{1}未提交"
 
-#: erpnext/controllers/stock_controller.py:1095
+#: erpnext/controllers/stock_controller.py:1104
 msgid "Row #{0}: Quality Inspection {1} was rejected for item {2}"
 msgstr "行号#{0}：物料{2}的质量检验{1}被拒收"
 
@@ -45204,7 +45274,7 @@ msgstr "行号#{0}：拒收物料{1}必须指定拒收仓库"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:392
 msgid "Row #{0}: Return Against is required for returning asset"
-msgstr ""
+msgstr "第{0}行：资产退货必须填写退货依据。"
 
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:422
 msgid "Row #{0}: Scrap Item Qty cannot be zero"
@@ -45333,7 +45403,7 @@ msgstr "行号#{0}：创建期初{2}发票需提供{1}"
 msgid "Row #{0}: {1} of {2} should be {3}. Please update the {1} or select a different account."
 msgstr "行号#{0}：{2}的{1}应为{3}，请更新{1}或选择其他科目"
 
-#: erpnext/buying/utils.py:103
+#: erpnext/buying/utils.py:106
 msgid "Row #{1}: Warehouse is mandatory for stock Item {0}"
 msgstr "行号#{1}：库存物料{0}必须指定仓库"
 
@@ -45345,7 +45415,7 @@ msgstr "行号#{idx}：外协供料时不可选择供应商仓库"
 msgid "Row #{idx}: Item rate has been updated as per valuation rate since its an internal stock transfer."
 msgstr "行号#{idx}：内部调拨时物料单价已按估价率更新"
 
-#: erpnext/controllers/buying_controller.py:876
+#: erpnext/controllers/buying_controller.py:881
 msgid "Row #{idx}: Please enter a location for the asset item {item_code}."
 msgstr "行号#{idx}：请为资产物料{item_code}输入位置"
 
@@ -45369,7 +45439,7 @@ msgstr "行号#{idx}：采购退货中不允许{field_label}"
 msgid "Row #{idx}: {from_warehouse_field} and {to_warehouse_field} cannot be same."
 msgstr "行号#{idx}：{from_warehouse_field}和{to_warehouse_field}不能相同"
 
-#: erpnext/controllers/buying_controller.py:994
+#: erpnext/controllers/buying_controller.py:999
 msgid "Row #{idx}: {schedule_date} cannot be before {transaction_date}."
 msgstr "行号#{idx}：{schedule_date}不能早于{transaction_date}"
 
@@ -45381,7 +45451,7 @@ msgstr "行号#{}：{} - {}的货币与公司货币不匹配"
 msgid "Row #{}: Finance Book should not be empty since you're using multiple."
 msgstr "行号#{}：使用多财务账簿时不可为空"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:411
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:413
 msgid "Row #{}: Item Code: {} is not available under warehouse {}."
 msgstr "行号#{}：仓库{}中无物料编码{}"
 
@@ -45405,11 +45475,11 @@ msgstr "行号#{}：请将任务分配给成员"
 msgid "Row #{}: Please use a different Finance Book."
 msgstr "行号#{}：请使用其他财务账簿"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:484
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:486
 msgid "Row #{}: Serial No {} cannot be returned since it was not transacted in original invoice {}"
 msgstr "行号#{}：原始发票{}未交易序列号{}，不可退回"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:418
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:420
 msgid "Row #{}: Stock quantity not enough for Item Code: {} under warehouse {}. Available quantity {}."
 msgstr "行号#{}：仓库{}中物料编码{}库存不足，可用数量{}"
 
@@ -45417,7 +45487,7 @@ msgstr "行号#{}：仓库{}中物料编码{}库存不足，可用数量{}"
 msgid "Row #{}: The original Invoice {} of return invoice {} is not consolidated."
 msgstr "行号#{}：退货发票{}的原始发票{}未合并"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:457
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:459
 msgid "Row #{}: You cannot add positive quantities in a return invoice. Please remove item {} to complete the return."
 msgstr "行号#{}：退货发票中不可添加正数数量，请移除物料{}以完成退货"
 
@@ -45498,7 +45568,7 @@ msgstr "行号{0}：分配金额{1}不能超过剩余付款金额{2}"
 msgid "Row {0}: As {1} is enabled, raw materials cannot be added to {2} entry. Use {3} entry to consume raw materials."
 msgstr "行号{0}：启用{1}后不可在{2}分录添加原材料，请使用{3}分录消耗原材料"
 
-#: erpnext/stock/doctype/material_request/material_request.py:846
+#: erpnext/stock/doctype/material_request/material_request.py:847
 msgid "Row {0}: Bill of Materials not found for the Item {1}"
 msgstr "行号{0}：未找到物料{1}的物料清单（BOM）"
 
@@ -45576,7 +45646,7 @@ msgstr "行号{0}：必须填写起始时间和结束时间"
 msgid "Row {0}: From Time and To Time of {1} is overlapping with {2}"
 msgstr "行号{0}：{1}的起始/结束时间与{2}重叠"
 
-#: erpnext/controllers/stock_controller.py:1161
+#: erpnext/controllers/stock_controller.py:1170
 msgid "Row {0}: From Warehouse is mandatory for internal transfers"
 msgstr "行号{0}：内部调拨必须指定来源仓库"
 
@@ -45704,7 +45774,7 @@ msgstr "行号{0}：折旧已处理后不可变更班次"
 msgid "Row {0}: Subcontracted Item is mandatory for the raw material {1}"
 msgstr "行号{0}：原材料{1}必须关联外协物料"
 
-#: erpnext/controllers/stock_controller.py:1152
+#: erpnext/controllers/stock_controller.py:1161
 msgid "Row {0}: Target Warehouse is mandatory for internal transfers"
 msgstr "行号{0}：内部调拨必须指定目标仓库"
 
@@ -45757,11 +45827,11 @@ msgstr "行{0}：{1} {2}不相匹配{3}"
 msgid "Row {0}: {2} Item {1} does not exist in {2} {3}"
 msgstr "行 {0}: {2} 项目 {1} 在 {2} {3} 中不存在"
 
-#: erpnext/utilities/transaction_base.py:552
+#: erpnext/utilities/transaction_base.py:555
 msgid "Row {1}: Quantity ({0}) cannot be a fraction. To allow this, disable '{2}' in UOM {3}."
 msgstr "第{1}行：数量（{0}）不能为小数。为此，请在UOM {3}中禁用“ {2}”。"
 
-#: erpnext/controllers/buying_controller.py:858
+#: erpnext/controllers/buying_controller.py:863
 msgid "Row {idx}: Asset Naming Series is mandatory for the auto creation of assets for item {item_code}."
 msgstr "行号{idx}：自动创建物料{item_code}的资产必须指定资产命名规则。"
 
@@ -46094,7 +46164,7 @@ msgstr "销售发票付款"
 #. Name of a DocType
 #: erpnext/accounts/doctype/sales_invoice_reference/sales_invoice_reference.json
 msgid "Sales Invoice Reference"
-msgstr ""
+msgstr "销售发票参考"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/sales_invoice_timesheet/sales_invoice_timesheet.json
@@ -46105,7 +46175,7 @@ msgstr "销售费用清单工时单"
 #. Closing Entry'
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json
 msgid "Sales Invoice Transactions"
-msgstr ""
+msgstr "销售发票交易"
 
 #. Name of a report
 #. Label of a Link in the Financial Reports Workspace
@@ -46118,27 +46188,27 @@ msgstr "销售费用清单趋势"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:169
 msgid "Sales Invoice does not have Payments"
-msgstr ""
+msgstr "销售发票无付款记录"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:165
 msgid "Sales Invoice is already consolidated"
-msgstr ""
+msgstr "销售发票已合并"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:171
 msgid "Sales Invoice is not created using POS"
-msgstr ""
+msgstr "本销售发票非通过POS创建"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:177
 msgid "Sales Invoice is not submitted"
-msgstr ""
+msgstr "销售发票未提交"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:180
 msgid "Sales Invoice isn't created by user {}"
-msgstr ""
+msgstr "销售发票非由用户{}创建"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:429
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:431
 msgid "Sales Invoice mode is activated in POS. Please create Sales Invoice instead."
-msgstr ""
+msgstr "POS中已启用销售发票模式，请直接创建销售发票。"
 
 #: erpnext/stock/doctype/delivery_note/delivery_note.py:601
 msgid "Sales Invoice {0} has already been submitted"
@@ -46434,8 +46504,8 @@ msgstr "销售订单到交付"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:115
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1154
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:122
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1156
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:99
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:194
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:73
@@ -46532,8 +46602,8 @@ msgstr "销售付款摘要"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:156
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:137
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:121
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1151
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:128
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1153
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:105
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:191
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:79
@@ -46811,7 +46881,7 @@ msgstr "相同项目"
 msgid "Same item and warehouse combination already entered."
 msgstr "已输入相同的商品和仓库组合。"
 
-#: erpnext/buying/utils.py:61
+#: erpnext/buying/utils.py:64
 msgid "Same item cannot be entered multiple times."
 msgstr "同一物料不能输入多次。"
 
@@ -46885,9 +46955,11 @@ msgstr "周六"
 msgid "Save"
 msgstr "保存"
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:247
-msgid "Save as Draft"
-msgstr "保存为草稿"
+#. Option for the 'Action on New Invoice' (Select) field in DocType 'POS
+#. Profile'
+#: erpnext/accounts/doctype/pos_profile/pos_profile.json
+msgid "Save Changes and Load New Invoice"
+msgstr ""
 
 #: erpnext/templates/includes/order/order_taxes.html:34
 #: erpnext/templates/includes/order/order_taxes.html:85
@@ -47161,7 +47233,7 @@ msgid "Scrapped"
 msgstr "报废"
 
 #: erpnext/selling/page/point_of_sale/pos_item_selector.js:152
-#: erpnext/selling/page/point_of_sale/pos_past_order_list.js:52
+#: erpnext/selling/page/point_of_sale/pos_past_order_list.js:58
 #: erpnext/templates/pages/help.html:14
 msgid "Search"
 msgstr "搜索"
@@ -47183,11 +47255,11 @@ msgstr "搜索子组件"
 msgid "Search Term Param Name"
 msgstr "搜索术语参数名称"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:320
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:323
 msgid "Search by customer name, phone, email."
 msgstr "通过客户名称，电话，电子邮件进行搜索。"
 
-#: erpnext/selling/page/point_of_sale/pos_past_order_list.js:54
+#: erpnext/selling/page/point_of_sale/pos_past_order_list.js:60
 msgid "Search by invoice id or customer name"
 msgstr "按发票编号或客户名称搜索"
 
@@ -47348,7 +47420,7 @@ msgstr "选择维度"
 #. Label of the dispatch_address (Link) field in DocType 'Purchase Invoice'
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 msgid "Select Dispatch Address "
-msgstr ""
+msgstr "选择发货地址"
 
 #. Label of the select_doctype (Select) field in DocType 'Rename Tool'
 #: erpnext/utilities/doctype/rename_tool/rename_tool.json
@@ -47394,7 +47466,7 @@ msgid "Select Job Worker Address"
 msgstr "选择外协加工方地址"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:1118
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:949
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:952
 msgid "Select Loyalty Program"
 msgstr "选择忠诚度计划"
 
@@ -47824,7 +47896,7 @@ msgstr "序列号批次物料设置"
 msgid "Serial / Batch Bundle"
 msgstr "序列号/批次组合"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:448
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:450
 msgid "Serial / Batch Bundle Missing"
 msgstr "缺少序列号/批次组合"
 
@@ -47913,7 +47985,7 @@ msgstr "序列号"
 
 #: erpnext/stock/report/available_serial_no/available_serial_no.py:144
 msgid "Serial No (In/Out)"
-msgstr ""
+msgstr "序列号（入/出）"
 
 #. Label of the serial_no_batch (Section Break) field in DocType 'Stock Entry
 #. Detail'
@@ -47934,7 +48006,7 @@ msgstr "序列号台账"
 msgid "Serial No Range"
 msgstr "序列号范围"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1895
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1894
 msgid "Serial No Reserved"
 msgstr "已预留序列号"
 
@@ -47974,7 +48046,7 @@ msgstr "序列号与批次"
 msgid "Serial No and Batch Selector cannot be use when Use Serial / Batch Fields is enabled."
 msgstr "启用序列号/批次字段时不可使用序列号批次选择器"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:860
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:859
 msgid "Serial No is mandatory"
 msgstr "序列号为必填项"
 
@@ -48003,7 +48075,7 @@ msgstr "序列号{0}不属于物料{1}"
 msgid "Serial No {0} does not exist"
 msgstr "序列号{0}不存在"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2624
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2623
 msgid "Serial No {0} does not exists"
 msgstr "序列号{0}不存在"
 
@@ -48027,7 +48099,7 @@ msgstr "序列号{0}的质保有效期至{1}"
 msgid "Serial No {0} not found"
 msgstr "未找到序列号{0}"
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:845
+#: erpnext/selling/page/point_of_sale/pos_controller.js:856
 msgid "Serial No: {0} has already been transacted into another POS Invoice."
 msgstr "序列号:{0}已存在于其他POS发票中。"
 
@@ -48048,11 +48120,11 @@ msgstr "序列号/批次号"
 msgid "Serial Nos and Batches"
 msgstr "序列号与批次"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1371
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1370
 msgid "Serial Nos are created successfully"
 msgstr "序列号创建成功"
 
-#: erpnext/stock/stock_ledger.py:2131
+#: erpnext/stock/stock_ledger.py:2137
 msgid "Serial Nos are reserved in Stock Reservation Entries, you need to unreserve them before proceeding."
 msgstr "序列号已在库存预留条目中预留，继续操作前需取消预留。"
 
@@ -48126,11 +48198,11 @@ msgstr "序列号与批次"
 msgid "Serial and Batch Bundle"
 msgstr "序列号批次组合"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1599
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1598
 msgid "Serial and Batch Bundle created"
 msgstr "序列号批次组合已创建"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1665
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1664
 msgid "Serial and Batch Bundle updated"
 msgstr "序列号批次组合已更新"
 
@@ -48493,7 +48565,7 @@ msgstr "服务中止日期不能早于服务开始日期"
 
 #: erpnext/assets/doctype/asset_repair/asset_repair.py:99
 msgid "Service item not present in Purchase Invoice {0}"
-msgstr ""
+msgstr "采购发票{0}中缺少服务类物料。"
 
 #. Label of the service_items (Table) field in DocType 'Asset Capitalization'
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.json
@@ -48546,7 +48618,7 @@ msgstr "设置来源仓库"
 #. Profile'
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
 msgid "Set Grand Total to Default Payment Method"
-msgstr ""
+msgstr "将总计金额设为默认付款方式"
 
 #. Description of the 'Territory Targets' (Section Break) field in DocType
 #. 'Territory'
@@ -48657,6 +48729,12 @@ msgstr "设置目标仓库"
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
 msgid "Set Valuation Rate Based on Source Warehouse"
 msgstr "根据来源仓库设置计价汇率"
+
+#. Label of the set_valuation_rate_for_rejected_materials (Check) field in
+#. DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Set Valuation Rate for Rejected Materials"
+msgstr ""
 
 #: erpnext/selling/doctype/sales_order/sales_order.js:227
 msgid "Set Warehouse"
@@ -48997,7 +49075,7 @@ msgstr "装运类型"
 msgid "Shipment details"
 msgstr "装运明细"
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:768
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:772
 msgid "Shipments"
 msgstr "装运"
 
@@ -49262,8 +49340,8 @@ msgstr "显示停用仓库"
 msgid "Show Failed Logs"
 msgstr "显示失败日志"
 
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:126
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:143
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:133
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:150
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:116
 msgid "Show Future Payments"
 msgstr "显示未来付款"
@@ -49303,7 +49381,7 @@ msgstr "显示最新论坛帖子"
 msgid "Show Ledger View"
 msgstr "显示分类账视图"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:148
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:155
 msgid "Show Linked Delivery Notes"
 msgstr "显示关联交货单"
 
@@ -49349,9 +49427,9 @@ msgstr "显示预览"
 #. Label of the show_remarks (Check) field in DocType 'Process Statement Of
 #. Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:121
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:158
-#: erpnext/accounts/report/general_ledger/general_ledger.js:202
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:128
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:165
+#: erpnext/accounts/report/general_ledger/general_ledger.js:207
 msgid "Show Remarks"
 msgstr "显示备注"
 
@@ -49360,7 +49438,7 @@ msgstr "显示备注"
 msgid "Show Return Entries"
 msgstr "显示退货条目"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:153
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:160
 msgid "Show Sales Person"
 msgstr "显示销售员"
 
@@ -49833,7 +49911,7 @@ msgstr "拆分数量"
 
 #: erpnext/assets/doctype/asset/asset.py:1226
 msgid "Split Quantity must be less than Asset Quantity"
-msgstr ""
+msgstr "拆分数量必须小于资产数量。"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2545
 msgid "Splitting {0} {1} into {2} rows as per Payment Terms"
@@ -51108,7 +51186,7 @@ msgstr "已取消工单{0}的库存预留"
 msgid "Stock not available for Item {0} in Warehouse {1}."
 msgstr "物料编码{0}在仓库{1}中无可用库存"
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:825
+#: erpnext/selling/page/point_of_sale/pos_controller.js:836
 msgid "Stock quantity not enough for Item Code: {0} under warehouse {1}. Available quantity {2} {3}."
 msgstr "物料编码{0}在仓库{1}中库存不足。可用数量为{2}{3}"
 
@@ -51149,6 +51227,10 @@ msgstr "石材"
 #. in DocType 'Budget'
 #. Option for the 'Action if Accumulated Monthly Budget Exceeded on Actual'
 #. (Select) field in DocType 'Budget'
+#. Option for the 'Action if Anual Budget Exceeded on Cumulative Expense'
+#. (Select) field in DocType 'Budget'
+#. Option for the 'Action if Accumulative Monthly Budget Exceeded on Cumulative
+#. Expense' (Select) field in DocType 'Budget'
 #. Option for the 'Action If Same Rate is Not Maintained' (Select) field in
 #. DocType 'Buying Settings'
 #. Option for the 'Action if Same Rate is Not Maintained Throughout Sales
@@ -52025,9 +52107,9 @@ msgstr "供应商明细"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/supplier_group_item/supplier_group_item.json
 #: erpnext/accounts/doctype/tax_rule/tax_rule.json
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:104
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:111
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:87
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1158
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1160
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:198
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:181
 #: erpnext/accounts/report/purchase_register/purchase_register.js:27
@@ -52127,7 +52209,7 @@ msgstr "供应商分类账汇总"
 #. Label of the supplier_name (Data) field in DocType 'Purchase Receipt'
 #. Label of the supplier_name (Data) field in DocType 'Stock Entry'
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1075
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1077
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:156
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:198
 #: erpnext/accounts/report/purchase_register/purchase_register.py:177
@@ -52154,17 +52236,17 @@ msgstr "供应商命名规则"
 #. Customer'
 #: erpnext/selling/doctype/supplier_number_at_customer/supplier_number_at_customer.json
 msgid "Supplier Number"
-msgstr ""
+msgstr "供应商编号"
 
 #. Name of a DocType
 #: erpnext/selling/doctype/supplier_number_at_customer/supplier_number_at_customer.json
 msgid "Supplier Number At Customer"
-msgstr ""
+msgstr "客户端供应商编号"
 
 #. Label of the supplier_numbers (Table) field in DocType 'Customer'
 #: erpnext/selling/doctype/customer/customer.json
 msgid "Supplier Numbers"
-msgstr ""
+msgstr "供应商编号列表"
 
 #. Label of the supplier_part_no (Data) field in DocType 'Request for Quotation
 #. Item'
@@ -52329,7 +52411,7 @@ msgstr "供应商直运至客户"
 #. Description of the 'Supplier Numbers' (Table) field in DocType 'Customer'
 #: erpnext/selling/doctype/customer/customer.json
 msgid "Supplier numbers assigned by the customer"
-msgstr ""
+msgstr "客户分配的供应商编号"
 
 #. Description of a DocType
 #: erpnext/buying/doctype/supplier/supplier.json
@@ -52415,13 +52497,13 @@ msgstr "支持工单"
 msgid "Suspended"
 msgstr "已暂停"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:380
+#: erpnext/selling/page/point_of_sale/pos_payment.js:386
 msgid "Switch Between Payment Modes"
 msgstr "切换支付方式"
 
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.py:154
 msgid "Switch Invoice Mode Error"
-msgstr ""
+msgstr "切换发票模式错误"
 
 #. Label of the symbol (Data) field in DocType 'UOM'
 #: erpnext/setup/doctype/uom/uom.json
@@ -53740,8 +53822,8 @@ msgstr "条款模板"
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/territory_item/territory_item.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:127
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1142
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:134
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1144
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:93
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:182
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:67
@@ -53897,7 +53979,7 @@ msgstr "该销售员与{0}相关联"
 msgid "The Serial No at Row #{0}: {1} is not available in warehouse {2}."
 msgstr "第{0}行的序列号{1}在仓库{2}中不可用"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1892
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1891
 msgid "The Serial No {0} is reserved against the {1} {2} and cannot be used for any other transaction."
 msgstr "序列号{0}已为{1}{2}预留，不能用于其他交易"
 
@@ -53992,7 +54074,7 @@ msgstr "以下员工当前仍汇报给{0}："
 msgid "The following invalid Pricing Rules are deleted:"
 msgstr "以下无效定价规则已被删除："
 
-#: erpnext/stock/doctype/material_request/material_request.py:856
+#: erpnext/stock/doctype/material_request/material_request.py:857
 msgid "The following {0} were created: {1}"
 msgstr "已创建以下{0}：{1}"
 
@@ -54005,7 +54087,7 @@ msgstr "包裹毛重（打印用），通常为净重加包装材料重量"
 msgid "The holiday on {0} is not between From Date and To Date"
 msgstr "{0}的假期不在起止日期范围内"
 
-#: erpnext/controllers/buying_controller.py:1061
+#: erpnext/controllers/buying_controller.py:1066
 msgid "The item {item} is not marked as {type_of} item. You can enable it as {type_of} item from its Item master."
 msgstr "物料{item}未标记为{type_of}物料。可在物料主数据中启用"
 
@@ -54013,7 +54095,7 @@ msgstr "物料{item}未标记为{type_of}物料。可在物料主数据中启用
 msgid "The items {0} and {1} are present in the following {2} :"
 msgstr "物料{0}和{1}存在于以下{2}中："
 
-#: erpnext/controllers/buying_controller.py:1054
+#: erpnext/controllers/buying_controller.py:1059
 msgid "The items {items} are not marked as {type_of} item. You can enable them as {type_of} item from their Item masters."
 msgstr "物料{items}未标记为{type_of}物料。可在各自主数据中启用"
 
@@ -54103,7 +54185,7 @@ msgstr "根级科目{0}必须是组类型"
 msgid "The selected BOMs are not for the same item"
 msgstr "所选BOM不属于同一物料"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:500
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:502
 msgid "The selected change account {} doesn't belongs to Company {}."
 msgstr "所选找零账户{}不属于公司{}"
 
@@ -54209,9 +54291,9 @@ msgstr "{0}（{1}）必须等于{2}（{3}）"
 
 #: erpnext/public/js/controllers/transaction.js:2790
 msgid "The {0} contains Unit Price Items."
-msgstr ""
+msgstr "{0}包含单价物料。"
 
-#: erpnext/stock/doctype/material_request/material_request.py:862
+#: erpnext/stock/doctype/material_request/material_request.py:863
 msgid "The {0} {1} created successfully"
 msgstr "成功创建{0}{1}"
 
@@ -54283,10 +54365,6 @@ msgstr "本库存转移单必须至少包含一个成品"
 msgid "There was an error creating Bank Account while linking with Plaid."
 msgstr "链接Plaid时创建银行账户出错"
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:310
-msgid "There was an error saving the document."
-msgstr "保存单据时出错"
-
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.py:250
 msgid "There was an error syncing transactions."
 msgstr "同步交易时出错"
@@ -54352,7 +54430,7 @@ msgstr "此操作将解除ERPNext与银行账户的集成。不可撤销，确�
 
 #: erpnext/assets/doctype/asset/asset.py:362
 msgid "This asset category is marked as non-depreciable. Please disable depreciation calculation or choose a different category."
-msgstr ""
+msgstr "本资产类别标记为不可折旧。请停用折旧计算或选择其他类别。"
 
 #: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard_dashboard.py:7
 msgid "This covers all scorecards tied to this Setup"
@@ -54479,7 +54557,7 @@ msgstr "此计划在资产{0}通过资产维修{1}修复时创建"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1321
 msgid "This schedule was created when Asset {0} was restored due to Sales Invoice {1} cancellation."
-msgstr ""
+msgstr "本计划因销售发票{1}取消恢复资产{0}时创建。"
 
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:632
 msgid "This schedule was created when Asset {0} was restored on Asset Capitalization {1}'s cancellation."
@@ -54499,11 +54577,11 @@ msgstr "此计划在资产{0}报废时创建"
 
 #: erpnext/assets/doctype/asset/asset.py:1360
 msgid "This schedule was created when Asset {0} was {1} into new Asset {2}."
-msgstr ""
+msgstr "本计划因资产{0}{1}至新资产{2}时创建。"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1293
 msgid "This schedule was created when Asset {0} was {1} through Sales Invoice {2}."
-msgstr ""
+msgstr "本计划因资产{0}通过销售发票{2}{1}时创建。"
 
 #: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py:198
 msgid "This schedule was created when Asset {0}'s Asset Value Adjustment {1} was cancelled."
@@ -55238,7 +55316,7 @@ msgstr "要取消 {}，您需要先取消 POS 结账条目 {}。"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:563
 msgid "To cancel this Sales Invoice you need to cancel the POS Closing Entry {}."
-msgstr ""
+msgstr "取消本销售发票需先取消POS结账凭证{}。"
 
 #: erpnext/accounts/doctype/payment_request/payment_request.py:115
 msgid "To create a Payment Request reference document is required"
@@ -55293,10 +55371,6 @@ msgstr "要使用不同的财务账簿，请取消选中“包括默认 FB 资�
 #: erpnext/accounts/report/trial_balance/trial_balance.py:296
 msgid "To use a different finance book, please uncheck 'Include Default FB Entries'"
 msgstr "要使用不同的财务账簿，请取消选中“包括默认 FB 条目”"
-
-#: erpnext/selling/page/point_of_sale/pos_controller.js:241
-msgid "Toggle Recent Orders"
-msgstr "切换最近的订单"
 
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
@@ -55401,7 +55475,7 @@ msgstr "拖拉"
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py:28
 #: erpnext/selling/report/sales_analytics/sales_analytics.py:152
-#: erpnext/selling/report/sales_analytics/sales_analytics.py:541
+#: erpnext/selling/report/sales_analytics/sales_analytics.py:552
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
 #: erpnext/stock/report/incorrect_serial_no_valuation/incorrect_serial_no_valuation.py:49
@@ -55960,8 +56034,8 @@ msgstr "总数量"
 #: erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.py:147
 #: erpnext/selling/doctype/quotation/quotation.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:528
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:532
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:531
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:535
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json
@@ -56188,7 +56262,7 @@ msgstr "贡献比例总和应等于100%"
 msgid "Total hours: {0}"
 msgstr "总小时数：{0}"
 
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:530
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:532
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:534
 msgid "Total payments amount can't be greater than {}"
 msgstr "付款总额不可超过{}"
@@ -56432,7 +56506,7 @@ msgstr "公司已有交易记录！仅允许无交易记录的公司导入会计
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1103
 msgid "Transactions using Sales Invoice in POS are disabled."
-msgstr ""
+msgstr "POS中使用销售发票的交易已被禁用。"
 
 #. Option for the 'Transfer Type' (Select) field in DocType 'Share Transfer'
 #. Option for the 'Purpose' (Select) field in DocType 'Asset Movement'
@@ -56916,7 +56990,7 @@ msgstr "计量单位换算系数"
 msgid "UOM Conversion factor ({0} -> {1}) not found for item: {2}"
 msgstr "物料{2}的计量单位换算系数（{0}→{1}）未找到"
 
-#: erpnext/buying/utils.py:40
+#: erpnext/buying/utils.py:43
 msgid "UOM Conversion factor is required in row {0}"
 msgstr "第{0}行需填写计量单位换算系数"
 
@@ -56968,7 +57042,7 @@ msgstr "UTM来源"
 #. Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "UnBuffered Cursor"
-msgstr ""
+msgstr "非缓冲游标"
 
 #: erpnext/public/js/utils/unreconcile.js:25
 #: erpnext/public/js/utils/unreconcile.js:133
@@ -57213,11 +57287,11 @@ msgstr "取消库存预留"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:262
 msgid "Unreserve for Raw Materials"
-msgstr ""
+msgstr "取消原材料预留"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:236
 msgid "Unreserve for Sub-assembly"
-msgstr ""
+msgstr "取消子装配件预留"
 
 #: erpnext/public/js/stock_reservation.js:280
 #: erpnext/selling/doctype/sales_order/sales_order.js:485
@@ -57314,7 +57388,7 @@ msgstr "更新账户编号/名称"
 
 #: erpnext/selling/page/point_of_sale/pos_payment.js:21
 msgid "Update Additional Information"
-msgstr ""
+msgstr "更新附加信息"
 
 #. Label of the update_auto_repeat_reference (Button) field in DocType 'POS
 #. Invoice'
@@ -57444,7 +57518,7 @@ msgstr "更新自身未清金额"
 #. Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "Update Price List Based On"
-msgstr ""
+msgstr "价格表更新依据"
 
 #: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.js:10
 msgid "Update Print Format"
@@ -57615,14 +57689,14 @@ msgstr "使用多层BOM"
 #. Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Use New Budget Controller"
-msgstr ""
+msgstr "使用新预算控制器"
 
 #. Label of the use_sales_invoice_in_pos (Check) field in DocType 'Accounts
 #. Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.py:152
 msgid "Use Sales Invoice"
-msgstr ""
+msgstr "使用销售发票"
 
 #. Label of the use_serial_batch_fields (Check) field in DocType 'Stock
 #. Settings'
@@ -57771,7 +57845,7 @@ msgstr "用户尚未在发票{0}上应用规则"
 msgid "User {0} does not exist"
 msgstr "用户{0}不存在"
 
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:119
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:122
 msgid "User {0} doesn't have any default POS Profile. Check Default at Row {1} for this User."
 msgstr "用户{0}无默认POS配置，检查该用户第{1}行的默认设置"
 
@@ -58079,11 +58153,11 @@ msgstr "计价单价"
 msgid "Valuation Rate (In / Out)"
 msgstr "计价单价（进/出）"
 
-#: erpnext/stock/stock_ledger.py:1872
+#: erpnext/stock/stock_ledger.py:1881
 msgid "Valuation Rate Missing"
 msgstr "计价单价缺失"
 
-#: erpnext/stock/stock_ledger.py:1850
+#: erpnext/stock/stock_ledger.py:1859
 msgid "Valuation Rate for the Item {0}, is required to do accounting entries for {1} {2}."
 msgstr "物料{0}的计价单价是生成{1}{2}会计凭证的必要条件"
 
@@ -58579,7 +58653,7 @@ msgstr "凭证明细编号"
 #. Item'
 #: erpnext/manufacturing/doctype/work_order_item/work_order_item.json
 msgid "Voucher Detail Reference"
-msgstr ""
+msgstr "凭证明细参考"
 
 #. Label of the voucher_name (Data) field in DocType 'Tax Withheld Vouchers'
 #: erpnext/accounts/doctype/tax_withheld_vouchers/tax_withheld_vouchers.json
@@ -58613,7 +58687,7 @@ msgstr "凭证名称"
 #: erpnext/accounts/doctype/repost_accounting_ledger_items/repost_accounting_ledger_items.json
 #: erpnext/accounts/doctype/repost_payment_ledger_items/repost_payment_ledger_items.json
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1097
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1099
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.js:42
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:209
 #: erpnext/accounts/report/general_ledger/general_ledger.js:49
@@ -58644,7 +58718,7 @@ msgstr "凭证名称"
 msgid "Voucher No"
 msgstr "凭证编号"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1088
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1087
 msgid "Voucher No is mandatory"
 msgstr "凭证编号必填"
 
@@ -58686,7 +58760,7 @@ msgstr "凭证子类型"
 #: erpnext/accounts/doctype/repost_payment_ledger_items/repost_payment_ledger_items.json
 #: erpnext/accounts/doctype/tax_withheld_vouchers/tax_withheld_vouchers.json
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1095
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1097
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:200
 #: erpnext/accounts/report/general_ledger/general_ledger.py:697
 #: erpnext/accounts/report/invalid_ledger_entries/invalid_ledger_entries.py:31
@@ -59118,6 +59192,10 @@ msgstr "存在交易的仓库不能转换为明细分类账"
 #. in DocType 'Budget'
 #. Option for the 'Action if Accumulated Monthly Budget Exceeded on Actual'
 #. (Select) field in DocType 'Budget'
+#. Option for the 'Action if Anual Budget Exceeded on Cumulative Expense'
+#. (Select) field in DocType 'Budget'
+#. Option for the 'Action if Accumulative Monthly Budget Exceeded on Cumulative
+#. Expense' (Select) field in DocType 'Budget'
 #. Option for the 'Action If Same Rate is Not Maintained' (Select) field in
 #. DocType 'Buying Settings'
 #. Option for the 'Action if Same Rate is Not Maintained Throughout Sales
@@ -59386,7 +59464,7 @@ msgstr "星期三"
 msgid "Week"
 msgstr "周"
 
-#: erpnext/selling/report/sales_analytics/sales_analytics.py:422
+#: erpnext/selling/report/sales_analytics/sales_analytics.py:433
 #: erpnext/stock/report/stock_analytics/stock_analytics.py:112
 msgid "Week {0} {1}"
 msgstr "第{0}周 {1}"
@@ -59536,7 +59614,7 @@ msgstr "轮次"
 #. 'Production Plan'
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
 msgid "When a parent warehouse is chosen, the system conducts Project Qty checks against the associated child warehouses"
-msgstr ""
+msgstr "选择父仓库时，系统将对关联子仓库执行预计数量检查。"
 
 #: erpnext/stock/doctype/item/item.js:1002
 msgid "When creating an Item, entering a value for this field will automatically create an Item Price at the backend."
@@ -59664,7 +59742,7 @@ msgstr "在制品仓库"
 #: erpnext/selling/doctype/sales_order/sales_order.js:659
 #: erpnext/stock/doctype/material_request/material_request.js:182
 #: erpnext/stock/doctype/material_request/material_request.json
-#: erpnext/stock/doctype/material_request/material_request.py:863
+#: erpnext/stock/doctype/material_request/material_request.py:864
 #: erpnext/stock/doctype/pick_list/pick_list.json
 #: erpnext/stock/doctype/serial_no/serial_no.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
@@ -59719,7 +59797,7 @@ msgstr "生产工单库存报告"
 msgid "Work Order Summary"
 msgstr "生产工单汇总"
 
-#: erpnext/stock/doctype/material_request/material_request.py:869
+#: erpnext/stock/doctype/material_request/material_request.py:870
 msgid "Work Order cannot be created for following reason: <br> {0}"
 msgstr "无法创建生产工单，原因：<br>{0}"
 
@@ -59741,7 +59819,7 @@ msgid "Work Order {0}: Job Card not found for the operation {1}"
 msgstr "生产工单{0}：未找到工序{1}的作业卡"
 
 #: erpnext/manufacturing/report/job_card_summary/job_card_summary.js:56
-#: erpnext/stock/doctype/material_request/material_request.py:857
+#: erpnext/stock/doctype/material_request/material_request.py:858
 msgid "Work Orders"
 msgstr "生产工单列表"
 
@@ -60189,11 +60267,11 @@ msgstr "订阅中只能包含相同计费周期的方案"
 msgid "You can only redeem max {0} points in this order."
 msgstr "本订单最多可兑换{0}积分"
 
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:162
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:165
 msgid "You can only select one mode of payment as default"
 msgstr "只能选择一个支付方式作为默认"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:566
+#: erpnext/selling/page/point_of_sale/pos_payment.js:572
 msgid "You can redeem upto {0}."
 msgstr "您最多可兑换{0}"
 
@@ -60211,7 +60289,7 @@ msgstr "无法处理序列号{0}，因其已在序列和批次凭证{1}中使用
 
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.py:183
 msgid "You can't redeem Loyalty Points having more value than the Total Amount."
-msgstr ""
+msgstr "不可兑换价值超过总金额的忠诚度积分。"
 
 #: erpnext/manufacturing/doctype/bom/bom.js:653
 msgid "You cannot change the rate if BOM is mentioned against any Item."
@@ -60241,7 +60319,7 @@ msgstr "无法删除'外部'项目类型"
 msgid "You cannot edit root node."
 msgstr "不能编辑根节点"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:596
+#: erpnext/selling/page/point_of_sale/pos_payment.js:602
 msgid "You cannot redeem more than {0}."
 msgstr "您不能兑换超过{0}"
 
@@ -60253,11 +60331,11 @@ msgstr "在{}之前无法重新过账物料计价"
 msgid "You cannot restart a Subscription that is not cancelled."
 msgstr "无法重启未取消的订阅"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:228
+#: erpnext/selling/page/point_of_sale/pos_payment.js:230
 msgid "You cannot submit empty order."
 msgstr "不能提交空订单"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:227
+#: erpnext/selling/page/point_of_sale/pos_payment.js:229
 msgid "You cannot submit the order without payment."
 msgstr "未付款的订单不能提交"
 
@@ -60273,7 +60351,7 @@ msgstr "您没有权限在{}中对物料进行{}操作"
 msgid "You don't have enough Loyalty Points to redeem"
 msgstr "您的忠诚度积分不足"
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:559
+#: erpnext/selling/page/point_of_sale/pos_payment.js:565
 msgid "You don't have enough points to redeem."
 msgstr "您的积分不足以兑换"
 
@@ -60297,15 +60375,15 @@ msgstr "您在第行输入了重复的送货单"
 msgid "You have to enable auto re-order in Stock Settings to maintain re-order levels."
 msgstr "需在库存设置中启用自动补货以维护再订购水平"
 
+#: erpnext/selling/page/point_of_sale/pos_controller.js:293
+msgid "You have unsaved changes. Do you want to save the invoice?"
+msgstr ""
+
 #: erpnext/templates/pages/projects.html:132
 msgid "You haven't created a {0} yet"
 msgstr "您尚未创建{0}"
 
-#: erpnext/selling/page/point_of_sale/pos_controller.js:300
-msgid "You must add atleast one item to save it as draft."
-msgstr "必须添加至少一个物料才能保存为草稿"
-
-#: erpnext/selling/page/point_of_sale/pos_controller.js:737
+#: erpnext/selling/page/point_of_sale/pos_controller.js:748
 msgid "You must select a customer before adding an item."
 msgstr "添加物料前需先选择客户"
 
@@ -60391,7 +60469,7 @@ msgstr "[重要][ERPNext]自动补货错误"
 msgid "`Allow Negative rates for Items`"
 msgstr "`允许物料负单价`"
 
-#: erpnext/stock/stock_ledger.py:1864
+#: erpnext/stock/stock_ledger.py:1873
 msgid "after"
 msgstr "之后"
 
@@ -60449,7 +60527,7 @@ msgstr "描述"
 msgid "development"
 msgstr "开发"
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:441
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:444
 msgid "discount applied"
 msgstr "已应用折扣"
 
@@ -60504,7 +60582,7 @@ msgstr "小时"
 msgid "image"
 msgstr "图像"
 
-#: erpnext/accounts/doctype/budget/budget.py:273
+#: erpnext/accounts/doctype/budget/budget.py:276
 msgid "is already"
 msgstr "已被"
 
@@ -60613,7 +60691,7 @@ msgstr "未安装支付应用，请从{}或{}安装"
 msgid "per hour"
 msgstr "每小时"
 
-#: erpnext/stock/stock_ledger.py:1865
+#: erpnext/stock/stock_ledger.py:1874
 msgid "performing either one below:"
 msgstr "执行以下任一操作："
 
@@ -60704,7 +60782,7 @@ msgstr "标题"
 msgid "to"
 msgstr "至"
 
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2920
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2959
 msgid "to unallocate the amount of this Return Invoice before cancelling it."
 msgstr "在取消前需先解除此退货发票的金额分配"
 
@@ -60721,13 +60799,13 @@ msgstr "差异"
 #. 'Asset Finance Book'
 #: erpnext/assets/doctype/asset_finance_book/asset_finance_book.json
 msgid "via Asset Repair"
-msgstr ""
+msgstr "通过资产维修"
 
 #: erpnext/manufacturing/doctype/bom_update_log/bom_updation_utils.py:41
 msgid "via BOM Update Tool"
 msgstr "通过物料清单更新工具"
 
-#: erpnext/accounts/doctype/budget/budget.py:276
+#: erpnext/accounts/doctype/budget/budget.py:279
 msgid "will be"
 msgstr "将会"
 
@@ -60760,11 +60838,11 @@ msgstr "{0}<b>{1}</b>已提交资产，请从表中移除物料<b>{2}</b>以继�
 msgid "{0} Account not found against Customer {1}."
 msgstr "客户{1}未找到{0}科目"
 
-#: erpnext/utilities/transaction_base.py:196
+#: erpnext/utilities/transaction_base.py:199
 msgid "{0} Account: {1} ({2}) must be in either customer billing currency: {3} or Company default currency: {4}"
 msgstr "{0}科目：{1}({2})必须使用客户结算货币{3}或公司默认货币{4}"
 
-#: erpnext/accounts/doctype/budget/budget.py:281
+#: erpnext/accounts/doctype/budget/budget.py:284
 msgid "{0} Budget for Account {1} against {2} {3} is {4}. It {5} exceed by {6}"
 msgstr "{0}预算：科目{1}针对{2}{3}的预算为{4}，{5}超出{6}"
 
@@ -60839,7 +60917,7 @@ msgstr "{0}资产不能转移"
 
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.py:151
 msgid "{0} can be enabled/disabled after all the POS Opening Entries are closed."
-msgstr ""
+msgstr "需在所有POS期初凭证关闭后，方可启用/禁用{0}。"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:279
 msgid "{0} can not be negative"
@@ -60870,7 +60948,7 @@ msgstr "{0}当前供应商记分卡评级为{1}，向该供应商下达采购订
 msgid "{0} currently has a {1} Supplier Scorecard standing, and RFQs to this supplier should be issued with caution."
 msgstr "{0}当前供应商记分卡评级为{1}，向该供应商发送询价单需谨慎"
 
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:136
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:139
 msgid "{0} does not belong to Company {1}"
 msgstr "{0}不属于公司{1}"
 
@@ -60904,7 +60982,7 @@ msgstr "{0}小时"
 msgid "{0} in row {1}"
 msgstr "第{1}行中的{0}"
 
-#: erpnext/accounts/doctype/pos_profile/pos_profile.py:89
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:92
 msgid "{0} is a mandatory Accounting Dimension. <br>Please set a value for {0} in Accounting Dimensions section."
 msgstr "{0}是必填会计维度，请在会计维度部分设置{0}的值"
 
@@ -60922,7 +61000,7 @@ msgstr "{0}已在{1}运行"
 msgid "{0} is blocked so this transaction cannot proceed"
 msgstr "{0}已被阻止，无法继续此交易"
 
-#: erpnext/accounts/doctype/budget/budget.py:57
+#: erpnext/accounts/doctype/budget/budget.py:60
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:643
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:49
 #: erpnext/accounts/report/general_ledger/general_ledger.py:59
@@ -61023,7 +61101,7 @@ msgstr "{0}参数无效"
 msgid "{0} payment entries can not be filtered by {1}"
 msgstr "{0}付款凭证无法按{1}筛选"
 
-#: erpnext/controllers/stock_controller.py:1337
+#: erpnext/controllers/stock_controller.py:1346
 msgid "{0} qty of Item {1} is being received into Warehouse {2} with capacity {3}."
 msgstr "正在将物料{1}的{0}数量接收到容量为{3}的仓库{2}"
 
@@ -61047,16 +61125,16 @@ msgstr "物料{1}的{0}单位已在其他拣货单中被拣选"
 msgid "{0} units of {1} are required in {2} with the inventory dimension: {3} ({4}) on {5} {6} for {7} to complete the transaction."
 msgstr "需在{2}中准备{1}的{0}单位，库存维度：{3}({4})，日期{5}{6}，用于{7}以完成交易"
 
-#: erpnext/stock/stock_ledger.py:1523 erpnext/stock/stock_ledger.py:2014
-#: erpnext/stock/stock_ledger.py:2028
+#: erpnext/stock/stock_ledger.py:1532 erpnext/stock/stock_ledger.py:2023
+#: erpnext/stock/stock_ledger.py:2037
 msgid "{0} units of {1} needed in {2} on {3} {4} for {5} to complete this transaction."
 msgstr "需在{2}的{3}{4}准备{1}的{0}单位用于{5}以完成本交易"
 
-#: erpnext/stock/stock_ledger.py:2118 erpnext/stock/stock_ledger.py:2164
+#: erpnext/stock/stock_ledger.py:2124 erpnext/stock/stock_ledger.py:2170
 msgid "{0} units of {1} needed in {2} on {3} {4} to complete this transaction."
 msgstr "需在{2}的{3}{4}准备{1}的{0}单位以完成本交易"
 
-#: erpnext/stock/stock_ledger.py:1517
+#: erpnext/stock/stock_ledger.py:1526
 msgid "{0} units of {1} needed in {2} to complete this transaction."
 msgstr "需在{2}准备{1}的{0}单位以完成本交易"
 
@@ -61194,7 +61272,7 @@ msgstr "{0}{1}必须提交"
 msgid "{0} {1} not allowed to be reposted. Modify {2} to enable reposting."
 msgstr "不允许重新过账{0}{1}。请修改{2}以启用重过账功能"
 
-#: erpnext/buying/utils.py:113
+#: erpnext/buying/utils.py:116
 msgid "{0} {1} status is {2}"
 msgstr "{0}{1}状态为{2}"
 
@@ -61291,11 +61369,11 @@ msgstr "{0}: {1}不存在"
 msgid "{0}: {1} must be less than {2}"
 msgstr "{0}: {1}必须小于{2}"
 
-#: erpnext/controllers/buying_controller.py:835
+#: erpnext/controllers/buying_controller.py:840
 msgid "{count} Assets created for {item_code}"
 msgstr "已为{item_code}创建{count}项资产"
 
-#: erpnext/controllers/buying_controller.py:733
+#: erpnext/controllers/buying_controller.py:738
 msgid "{doctype} {name} is cancelled or closed."
 msgstr "{doctype}{name}已取消或关闭"
 
@@ -61303,7 +61381,7 @@ msgstr "{doctype}{name}已取消或关闭"
 msgid "{field_label} is mandatory for sub-contracted {doctype}."
 msgstr "外协{doctype}必须填写{field_label}"
 
-#: erpnext/controllers/stock_controller.py:1620
+#: erpnext/controllers/stock_controller.py:1629
 msgid "{item_name}'s Sample Size ({sample_size}) cannot be greater than the Accepted Quantity ({accepted_quantity})"
 msgstr "{item_name}的样本量({sample_size})不得超过验收数量({accepted_quantity})"
 
