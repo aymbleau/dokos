@@ -69,6 +69,14 @@ disabled_properties:
     fieldname: "accounting_details_section"
     property: "label"
     value: ""
+  - doctype: "Sales Invoice"
+    fieldname: "debit_to"
+    property: "default"
+    value: ":frappe.defaults.get_default('Debit To Account')" # Returns undefined but avoids customization errors
+  - doctype: "Purchase Invoice"
+    fieldname: "credit_to"
+    property: "default"
+    value: ":frappe.defaults.get_default('Credit To Account')" # Returns undefined but avoids customization errors
 
 domain:
   title: Accounting
