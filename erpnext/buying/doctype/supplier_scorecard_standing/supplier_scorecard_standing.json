@@ -93,7 +93,7 @@
   }
  ],
  "links": [],
- "modified": "2024-03-27 13:10:50.574065",
+ "modified": "2025-04-30 14:38:55.790433",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier Scorecard Standing",
@@ -112,6 +112,8 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Buying",
+ "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": []

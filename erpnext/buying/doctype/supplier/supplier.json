@@ -11,7 +11,7 @@
  "engine": "InnoDB",
  "field_order": [
   "dashboard_tab",
-  "détails_tab",
+  "d\u00e9tails_tab",
   "naming_series",
   "supplier_name",
   "country",
@@ -492,9 +492,9 @@
    "options": "Mode of Payment"
   },
   {
-   "fieldname": "détails_tab",
+   "fieldname": "d\u00e9tails_tab",
    "fieldtype": "Tab Break",
-   "label": "Détails"
+   "label": "D\u00e9tails"
   },
   {
    "fieldname": "activities_tab",
@@ -545,7 +545,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2025-04-27 12:07:10.859758",
+ "modified": "2025-04-30 14:41:32.385070",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier",
@@ -604,6 +604,7 @@
   }
  ],
  "quick_entry": 1,
+ "restrict_to_domain": "Buying",
  "row_format": "Dynamic",
  "search_fields": "supplier_group",
  "show_name_in_global_search": 1,

@@ -1361,6 +1361,7 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Buying",
  "row_format": "Dynamic",
  "search_fields": "status, transaction_date, supplier, grand_total",
  "show_name_in_global_search": 1,
