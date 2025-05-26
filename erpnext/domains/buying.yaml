@@ -2,27 +2,19 @@ restricted_fields:
   Quotation Item:
     - costs_section
     - section_break_nqjy
-
   Sales Order:
     - margin_section
-
   Sales Order Item:    
     - cost_calculation_section
     - section_break_kssi
     - drop_ship_section
-
   Sales Invoice Item:
     - internal_transfer_section
     - expense_account
     - drop_ship
-
   Item:
     - purchasing_tab
-
   Item Default:
-    - purchase_defaults
-
-  Item Group Default:
     - purchase_defaults
 
 restricted_roles:
