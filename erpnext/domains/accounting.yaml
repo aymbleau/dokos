@@ -52,11 +52,11 @@ disabled_properties:
   - doctype: "Sales Invoice Item"
     fieldname: "income_account"
     property: "default"
-    value: frappe.defaults.get_default("Income Account") # Returns undefined but avoids customization errors
+    value: ":frappe.defaults.get_default('Income Account')" # Returns undefined but avoids customization errors
   - doctype: "Purchase Invoice Item"
     fieldname: "expense_account"
     property: "default"
-    value: frappe.defaults.get_default("Expense Account") # Returns undefined but avoids customization errors
+    value: ":frappe.defaults.get_default('Expense Account')" # Returns undefined but avoids customization errors
   - doctype: "Item"
     fieldname: "accounting"
     property: "label"
