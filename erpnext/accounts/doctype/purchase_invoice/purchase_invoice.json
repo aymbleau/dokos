@@ -204,7 +204,8 @@
   "inter_company_invoice_reference",
   "is_old_subcontracting_flow",
   "remarks",
-  "connections_tab"
+  "connections_tab",
+  "shipping_address_section"
  ],
  "fields": [
   {
@@ -1714,13 +1715,13 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [
-    {
-        "group": "Payment Request",
-        "link_doctype": "Payment Request",
-        "link_fieldname": "reference_name"
-    }
+  {
+   "group": "Payment Request",
+   "link_doctype": "Payment Request",
+   "link_fieldname": "reference_name"
+  }
  ],
- "modified": "2025-04-09 16:49:22.175081",
+ "modified": "2025-05-26 15:33:41.035299",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
@@ -1776,11 +1777,12 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Buying",
  "row_format": "Dynamic",
  "search_fields": "posting_date, supplier, bill_no, base_grand_total, outstanding_amount",
- "show_preview_popup": 1,
  "sender_field": "sender",
  "show_name_in_global_search": 1,
+ "show_preview_popup": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],

@@ -1290,7 +1290,7 @@
  "idx": 261,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-04-09 16:52:19.323878",
+ "modified": "2025-05-26 15:34:15.119175",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Purchase Receipt",
@@ -1351,6 +1351,7 @@
    "write": 1
   }
  ],
+ "restrict_to_domain": "Buying",
  "row_format": "Dynamic",
  "search_fields": "status, posting_date, supplier",
  "show_name_in_global_search": 1,

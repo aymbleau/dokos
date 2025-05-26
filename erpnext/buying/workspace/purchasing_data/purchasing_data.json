@@ -1,4 +1,5 @@
 {
+ "app": "erpnext",
  "charts": [
   {
    "chart_name": "Top Suppliers based on Purchase Invoices",
@@ -298,7 +299,7 @@
    "type": "Link"
   }
  ],
- "modified": "2023-09-19 08:10:51.040791",
+ "modified": "2025-04-30 14:16:39.288512",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Purchasing Data",
@@ -320,12 +321,12 @@
  "parent_page": "Buying",
  "public": 1,
  "quick_lists": [],
+ "restrict_to_domain": "Buying",
  "roles": [],
  "sequence_id": 10.0,
  "shortcuts": [
   {
    "color": "Gray",
-   "columns": 3,
    "doc_view": "List",
    "label": "Buying Settings",
    "link_to": "Buying Settings",

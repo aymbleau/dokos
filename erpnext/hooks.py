@@ -91,6 +91,7 @@ domains = {
 	"Stocks": "erpnext.domains.get_data",
 	"Assets": "erpnext.domains.get_data",
 	"Quality": "erpnext.domains.get_data",
+	"Buying": "erpnext.domains.get_data",
 }
 
 treeviews = [
