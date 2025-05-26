@@ -62602,7 +62602,7 @@ msgstr "Bénévole"
 #: accounts/report/purchase_register/purchase_register.py:163
 #: accounts/report/sales_register/sales_register.py:178
 msgid "Voucher"
-msgstr "Bon"
+msgstr "Référence"
 
 #: stock/report/stock_ledger/stock_ledger.js:79
 #: stock/report/stock_ledger/stock_ledger.py:322
