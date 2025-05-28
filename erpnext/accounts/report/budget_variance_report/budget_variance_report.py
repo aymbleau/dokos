@@ -325,7 +325,12 @@ def get_actual_details(name, filters):
 				group by
 					gl.name
 				order by gl.fiscal_year
-		""",
+		""".format(
+			tab=filters.budget_against,
+			budget_against=budget_against,
+			cond=cond,
+			account_condition=account_condition,
+		),
 		(filters.from_fiscal_year, filters.to_fiscal_year, name),
 		as_dict=1,
 	)
