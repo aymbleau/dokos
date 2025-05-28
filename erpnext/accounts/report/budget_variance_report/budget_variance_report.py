@@ -331,7 +331,7 @@ def get_actual_details(name, filters):
 			cond=cond,
 			account_condition=account_condition,
 		),
-		(filters.from_fiscal_year, filters.to_fiscal_year),
+		(filters.from_fiscal_year, filters.to_fiscal_year, name),
 		as_dict=1,
 	)
 
