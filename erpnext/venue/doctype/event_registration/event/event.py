@@ -53,6 +53,11 @@ class DokosEvent(Event):
 		if not self.registration_form:
 			self.registration_amount = 0
 
+		if self.registration_amount and not frappe.db.get_single_value(
+			"Venue Settings", "registration_item_code"
+		):
+			frappe.msgprint(frappe._("Please set Registration Item in Venue Settings"))
+
 	def get_context(self, context):
 		# no_cache show_sidebar show_close_button content event_style attachments
 		super().get_context(context)
