@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: hello@frappe.io\n"
-"POT-Creation-Date: 2025-05-25 09:35+0000\n"
-"PO-Revision-Date: 2025-05-27 20:41\n"
+"POT-Creation-Date: 2025-06-01 09:36+0000\n"
+"PO-Revision-Date: 2025-06-01 21:35\n"
 "Last-Translator: hello@frappe.io\n"
 "Language-Team: Persian\n"
 "MIME-Version: 1.0\n"
@@ -83,15 +83,15 @@ msgstr " زیر مونتاژ"
 msgid " Summary"
 msgstr " خلاصه"
 
-#: erpnext/stock/doctype/item/item.py:235
+#: erpnext/stock/doctype/item/item.py:238
 msgid "\"Customer Provided Item\" cannot be Purchase Item also"
 msgstr "\"آیتم تامین شده توسط مشتری\" نمی‌تواند آیتم خرید هم باشد"
 
-#: erpnext/stock/doctype/item/item.py:237
+#: erpnext/stock/doctype/item/item.py:240
 msgid "\"Customer Provided Item\" cannot have Valuation Rate"
 msgstr "\"آیتم تامین شده توسط مشتری\" نمی‌تواند دارای نرخ ارزش‌گذاری باشد"
 
-#: erpnext/stock/doctype/item/item.py:313
+#: erpnext/stock/doctype/item/item.py:316
 msgid "\"Is Fixed Asset\" cannot be unchecked, as Asset record exists against the item"
 msgstr "علامت \"دارایی ثابت است\" را نمی‌توان بردارید، زیرا رکورد دارایی در برابر آیتم وجود دارد"
 
@@ -213,7 +213,7 @@ msgstr "٪ از مواد در برابر این سفارش فروش صورتحس
 msgid "% of materials delivered against this Sales Order"
 msgstr "٪ از مواد در برابر این سفارش فروش تحویل شدند"
 
-#: erpnext/controllers/accounts_controller.py:2197
+#: erpnext/controllers/accounts_controller.py:2200
 msgid "'Account' in the Accounting section of Customer {0}"
 msgstr "حساب در بخش حسابداری مشتری {0}"
 
@@ -225,15 +225,11 @@ msgstr "اجازه ایجاد چندین سفارش فروش برای یک سف�
 msgid "'Based On' and 'Group By' can not be same"
 msgstr "بر اساس و \"گروه بر اساس\" نمی‌توانند یکسان باشند"
 
-#: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:233
-msgid "'Date' is required"
-msgstr "'تاریخ' الزامی است"
-
 #: erpnext/selling/report/inactive_customers/inactive_customers.py:18
 msgid "'Days Since Last Order' must be greater than or equal to zero"
 msgstr "روزهای پس از آخرین سفارش باید بزرگتر یا مساوی صفر باشد"
 
-#: erpnext/controllers/accounts_controller.py:2202
+#: erpnext/controllers/accounts_controller.py:2205
 msgid "'Default {0} Account' in Company {1}"
 msgstr "«حساب پیش‌فرض {0}» در شرکت {1}"
 
@@ -243,7 +239,7 @@ msgstr "ورودی ها نمی‌توانند خالی باشند"
 
 #: erpnext/stock/report/batch_item_expiry_status/batch_item_expiry_status.py:24
 #: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:120
-#: erpnext/stock/report/stock_analytics/stock_analytics.py:314
+#: erpnext/stock/report/stock_analytics/stock_analytics.py:313
 msgid "'From Date' is required"
 msgstr "«از تاریخ» مورد نیاز است"
 
@@ -251,7 +247,7 @@ msgstr "«از تاریخ» مورد نیاز است"
 msgid "'From Date' must be after 'To Date'"
 msgstr "«از تاریخ» باید بعد از «تا امروز» باشد"
 
-#: erpnext/stock/doctype/item/item.py:398
+#: erpnext/stock/doctype/item/item.py:401
 msgid "'Has Serial No' can not be 'Yes' for non-stock item"
 msgstr "دارای شماره سریال نمی‌تواند \"بله\" برای کالاهای غیر موجودی باشد"
 
@@ -1087,7 +1083,7 @@ msgstr "مقدار پذیرفته شده در انبار UOM"
 
 #. Label of the qty (Float) field in DocType 'Purchase Receipt Item'
 #. Label of the qty (Float) field in DocType 'Subcontracting Receipt Item'
-#: erpnext/public/js/controllers/transaction.js:2362
+#: erpnext/public/js/controllers/transaction.js:2388
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Accepted Quantity"
@@ -1285,7 +1281,7 @@ msgid "Account Manager"
 msgstr "مدیر حساب"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:949
-#: erpnext/controllers/accounts_controller.py:2206
+#: erpnext/controllers/accounts_controller.py:2209
 msgid "Account Missing"
 msgstr "حساب از دست رفته است"
 
@@ -1460,7 +1456,7 @@ msgstr "حساب {0} در شرکت فرزند {1} اضافه شد"
 msgid "Account {0} is frozen"
 msgstr "حساب {0} مسدود شده است"
 
-#: erpnext/controllers/accounts_controller.py:1288
+#: erpnext/controllers/accounts_controller.py:1291
 msgid "Account {0} is invalid. Account Currency must be {1}"
 msgstr "حساب {0} نامعتبر است. ارز حساب باید {1} باشد"
 
@@ -1496,7 +1492,7 @@ msgstr "حساب: {0} فقط از طریق معاملات موجودی قابل 
 msgid "Account: {0} is not permitted under Payment Entry"
 msgstr "حساب: {0} در قسمت ثبت پرداخت مجاز نیست"
 
-#: erpnext/controllers/accounts_controller.py:3037
+#: erpnext/controllers/accounts_controller.py:3040
 msgid "Account: {0} with currency: {1} can not be selected"
 msgstr "حساب: {0} با واحد پول: {1} قابل انتخاب نیست"
 
@@ -1769,7 +1765,7 @@ msgstr "ثبت‌های حسابداری"
 msgid "Accounting Entry for Asset"
 msgstr "ثبت حسابداری برای دارایی"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:796
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:805
 msgid "Accounting Entry for Service"
 msgstr "ثبت حسابداری برای خدمات"
 
@@ -1784,18 +1780,18 @@ msgstr "ثبت حسابداری برای خدمات"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1468
 #: erpnext/controllers/stock_controller.py:550
 #: erpnext/controllers/stock_controller.py:567
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:889
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:898
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1586
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1600
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:561
 msgid "Accounting Entry for Stock"
 msgstr "ثبت حسابداری برای موجودی"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:717
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:726
 msgid "Accounting Entry for {0}"
 msgstr "ثبت حسابداری برای {0}"
 
-#: erpnext/controllers/accounts_controller.py:2247
+#: erpnext/controllers/accounts_controller.py:2250
 msgid "Accounting Entry for {0}: {1} can only be made in currency: {2}"
 msgstr "ثبت حسابداری برای {0}: {1} فقط به ارز: {2} قابل انجام است"
 
@@ -2186,7 +2182,7 @@ msgstr "استهلاک انباشته به عنوان"
 msgid "Accumulated Monthly"
 msgstr "انباشته ماهانه"
 
-#: erpnext/controllers/budget_controller.py:417
+#: erpnext/controllers/budget_controller.py:422
 msgid "Accumulated Monthly Budget for Account {0} against {1} {2} is {3}. It will be collectively ({4}) exceeded by {5}"
 msgstr ""
 
@@ -3299,7 +3295,7 @@ msgstr "تعدیل ارزش دارایی"
 msgid "Adjustment Against"
 msgstr "تعدیل در مقابل"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:634
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:643
 msgid "Adjustment based on Purchase Invoice rate"
 msgstr "تعدیل بر اساس نرخ فاکتور خرید"
 
@@ -3410,7 +3406,7 @@ msgstr "پیش پرداخت مالیات و هزینه ها"
 msgid "Advance amount"
 msgstr "مبلغ پیش پرداخت"
 
-#: erpnext/controllers/taxes_and_totals.py:845
+#: erpnext/controllers/taxes_and_totals.py:855
 msgid "Advance amount cannot be greater than {0} {1}"
 msgstr "مبلغ پیش پرداخت نمی‌تواند بیشتر از {0} {1} باشد"
 
@@ -3620,7 +3616,7 @@ msgstr "سن"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:152
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:133
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1125
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1127
 msgid "Age (Days)"
 msgstr "سن (بر حسب روز)"
 
@@ -3706,24 +3702,6 @@ msgstr "گروهی از آیتم‌ها را در یک آیتم دیگر جمع 
 #: erpnext/setup/setup_wizard/data/industry_type.txt:4
 msgid "Agriculture"
 msgstr "کشاورزی"
-
-#: setup/setup_wizard/data/industry_type.txt:4
-msgid "Agriculture"
-msgstr ""
-
-#: setup/setup_wizard/data/industry_type.txt:4
-msgid "Agriculture"
-msgstr ""
-
-#. Name of a role
-#: erpnext/assets/doctype/location/location.json
-msgid "Agriculture Manager"
-msgstr "مدیر کشاورزی"
-
-#. Name of a role
-#: erpnext/assets/doctype/location/location.json
-msgid "Agriculture User"
-msgstr "کاربر کشاورزی"
 
 #: erpnext/setup/setup_wizard/data/industry_type.txt:5
 msgid "Airline"
@@ -3916,7 +3894,7 @@ msgstr "تمام ارتباطات از جمله و بالاتر از این با
 msgid "All items are already requested"
 msgstr "همه آیتم‌ها قبلا درخواست شده است"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1317
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1326
 msgid "All items have already been Invoiced/Returned"
 msgstr "همه آیتم‌ها قبلاً صورتحساب/بازگردانده شده اند"
 
@@ -3928,7 +3906,7 @@ msgstr "همه آیتم‌ها قبلاً دریافت شده است"
 msgid "All items have already been transferred for this Work Order."
 msgstr "همه آیتم‌ها قبلاً برای این دستور کار منتقل شده اند."
 
-#: erpnext/public/js/controllers/transaction.js:2465
+#: erpnext/public/js/controllers/transaction.js:2491
 msgid "All items in this document already have a linked Quality Inspection."
 msgstr "همه آیتم‌ها در این سند قبلاً دارای یک بازرسی کیفیت مرتبط هستند."
 
@@ -4126,7 +4104,7 @@ msgstr "اجازه انتقالات داخلی با قیمت منصفانه"
 msgid "Allow Item To Be Added Multiple Times in a Transaction"
 msgstr "اجازه افزودن یک آیتم چندین بار در یک تراکنش"
 
-#: erpnext/controllers/selling_controller.py:755
+#: erpnext/controllers/selling_controller.py:763
 msgid "Allow Item to Be Added Multiple Times in a Transaction"
 msgstr "اجازه افزودن یک آیتم چندین بار در یک تراکنش"
 
@@ -5072,7 +5050,7 @@ msgstr "سالانه"
 msgid "Annual Billing: {0}"
 msgstr "صورتحساب سالانه: {0}"
 
-#: erpnext/controllers/budget_controller.py:441
+#: erpnext/controllers/budget_controller.py:446
 msgid "Annual Budget for Account {0} against {1} {2} is {3}. It will be collectively ({4}) exceeded by {5}"
 msgstr ""
 
@@ -5561,7 +5539,7 @@ msgstr "از آنجایی که فیلد {0} فعال است، فیلد {1} اج�
 msgid "As the field {0} is enabled, the value of the field {1} should be more than 1."
 msgstr "از آنجایی که فیلد {0} فعال است، مقدار فیلد {1} باید بیشتر از 1 باشد."
 
-#: erpnext/stock/doctype/item/item.py:989
+#: erpnext/stock/doctype/item/item.py:983
 msgid "As there are existing submitted transactions against item {0}, you can not change the value of {1}."
 msgstr "از آنجایی که تراکنش‌های ارسالی موجود در مقابل آیتم {0} وجود دارد، نمی‌توانید مقدار {1} را تغییر دهید."
 
@@ -5707,7 +5685,7 @@ msgstr "حساب دسته دارایی"
 msgid "Asset Category Name"
 msgstr "نام دسته دارایی"
 
-#: erpnext/stock/doctype/item/item.py:304
+#: erpnext/stock/doctype/item/item.py:307
 msgid "Asset Category is mandatory for Fixed Asset item"
 msgstr "دسته دارایی برای آیتم دارایی ثابت اجباری است"
 
@@ -6082,7 +6060,7 @@ msgstr "دارایی {0} به روز شده است. لطفاً جزئیات اس
 msgid "Asset {0} must be submitted"
 msgstr "دارایی {0} باید ارسال شود"
 
-#: erpnext/controllers/buying_controller.py:851
+#: erpnext/controllers/buying_controller.py:859
 msgid "Asset {assets_link} created for {item_code}"
 msgstr "دارایی {assets_link} برای {item_code} ایجاد شد"
 
@@ -6112,11 +6090,11 @@ msgstr "ارزش دارایی پس از ارسال تعدیل ارزش دارا�
 msgid "Assets"
 msgstr "دارایی‌ها"
 
-#: erpnext/controllers/buying_controller.py:869
+#: erpnext/controllers/buying_controller.py:877
 msgid "Assets not created for {item_code}. You will have to create asset manually."
 msgstr "دارایی برای {item_code} ایجاد نشده است. شما باید دارایی را به صورت دستی ایجاد کنید."
 
-#: erpnext/controllers/buying_controller.py:856
+#: erpnext/controllers/buying_controller.py:864
 msgid "Assets {assets_link} created for {item_code}"
 msgstr "دارایی‌های {assets_link} برای {item_code} ایجاد شد"
 
@@ -6211,7 +6189,7 @@ msgstr "در ردیف #{0}: شناسه دنباله {1} نمی‌تواند کم
 msgid "At row #{0}: you have selected the Difference Account {1}, which is a Cost of Goods Sold type account. Please select a different account"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:864
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:865
 msgid "At row {0}: Batch No is mandatory for Item {1}"
 msgstr "در ردیف {0}: شماره دسته برای مورد {1} اجباری است"
 
@@ -6219,11 +6197,11 @@ msgstr "در ردیف {0}: شماره دسته برای مورد {1} اجبار�
 msgid "At row {0}: Parent Row No cannot be set for item {1}"
 msgstr "در ردیف {0}: ردیف والد برای آیتم {1} قابل تنظیم نیست"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:849
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:850
 msgid "At row {0}: Qty is mandatory for the batch {1}"
 msgstr "در ردیف {0}: مقدار برای دسته {1} اجباری است"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:856
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:857
 msgid "At row {0}: Serial No is mandatory for Item {1}"
 msgstr "در ردیف {0}: شماره سریال برای آیتم {1} اجباری است"
 
@@ -6297,7 +6275,7 @@ msgstr "نام ویژگی"
 msgid "Attribute Value"
 msgstr "مقدار ویژگی"
 
-#: erpnext/stock/doctype/item/item.py:930
+#: erpnext/stock/doctype/item/item.py:924
 msgid "Attribute table is mandatory"
 msgstr "جدول مشخصات اجباری است"
 
@@ -6305,11 +6283,11 @@ msgstr "جدول مشخصات اجباری است"
 msgid "Attribute value: {0} must appear only once"
 msgstr "مقدار مشخصه: {0} باید فقط یک بار ظاهر شود"
 
-#: erpnext/stock/doctype/item/item.py:934
+#: erpnext/stock/doctype/item/item.py:928
 msgid "Attribute {0} selected multiple times in Attributes Table"
 msgstr "ویژگی {0} چندین بار در جدول ویژگی‌ها انتخاب شده است"
 
-#: erpnext/stock/doctype/item/item.py:862
+#: erpnext/stock/doctype/item/item.py:856
 msgid "Attributes"
 msgstr "ویژگی های"
 
@@ -7592,11 +7570,11 @@ msgstr "بارکد"
 msgid "Barcode Type"
 msgstr "نوع بارکد"
 
-#: erpnext/stock/doctype/item/item.py:457
+#: erpnext/stock/doctype/item/item.py:460
 msgid "Barcode {0} already used in Item {1}"
 msgstr "بارکد {0} قبلاً در آیتم {1} استفاده شده است"
 
-#: erpnext/stock/doctype/item/item.py:472
+#: erpnext/stock/doctype/item/item.py:475
 msgid "Barcode {0} is not a valid {1} code"
 msgstr "بارکد {0} یک کد {1} معتبر نیست"
 
@@ -7850,7 +7828,7 @@ msgstr "وضعیت انقضای آیتم دسته"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:89
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:115
-#: erpnext/public/js/controllers/transaction.js:2388
+#: erpnext/public/js/controllers/transaction.js:2414
 #: erpnext/public/js/utils/barcode_scanner.js:260
 #: erpnext/public/js/utils/serial_no_batch_selector.js:438
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
@@ -7877,11 +7855,11 @@ msgstr "وضعیت انقضای آیتم دسته"
 msgid "Batch No"
 msgstr "شماره دسته"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:867
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:868
 msgid "Batch No is mandatory"
 msgstr "شماره دسته اجباری است"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2629
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2630
 msgid "Batch No {0} does not exists"
 msgstr "شماره دسته {0} وجود ندارد"
 
@@ -7889,7 +7867,7 @@ msgstr "شماره دسته {0} وجود ندارد"
 msgid "Batch No {0} is linked with Item {1} which has serial no. Please scan serial no instead."
 msgstr "شماره دسته {0} با آیتم {1} که دارای شماره سریال است پیوند داده شده است. لطفاً شماره سریال را اسکن کنید."
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:364
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:365
 msgid "Batch No {0} is not present in the original {1} {2}, hence you can't return it against the {1} {2}"
 msgstr ""
 
@@ -7904,11 +7882,11 @@ msgstr "شماره دسته"
 msgid "Batch Nos"
 msgstr "شماره های دسته"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1421
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1422
 msgid "Batch Nos are created successfully"
 msgstr "شماره های دسته با موفقیت ایجاد شد"
 
-#: erpnext/controllers/sales_and_purchase_return.py:1096
+#: erpnext/controllers/sales_and_purchase_return.py:1001
 msgid "Batch Not Available for Return"
 msgstr ""
 
@@ -7957,7 +7935,7 @@ msgstr "دسته ای برای آیتم {} ایجاد نشده است زیرا �
 msgid "Batch {0} and Warehouse"
 msgstr "دسته {0} و انبار"
 
-#: erpnext/controllers/sales_and_purchase_return.py:1095
+#: erpnext/controllers/sales_and_purchase_return.py:1000
 msgid "Batch {0} is not available in warehouse {1}"
 msgstr "دسته {0} در انبار {1} موجود نیست"
 
@@ -8007,7 +7985,7 @@ msgstr ""
 #. Label of the bill_date (Date) field in DocType 'Journal Entry'
 #. Label of the bill_date (Date) field in DocType 'Subcontracting Receipt'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1110
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1112
 #: erpnext/accounts/report/purchase_register/purchase_register.py:214
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Bill Date"
@@ -8016,7 +7994,7 @@ msgstr "تاریخ صورتحساب"
 #. Label of the bill_no (Data) field in DocType 'Journal Entry'
 #. Label of the bill_no (Data) field in DocType 'Subcontracting Receipt'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1109
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1111
 #: erpnext/accounts/report/purchase_register/purchase_register.py:213
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Bill No"
@@ -8236,7 +8214,7 @@ msgstr "وضعیت صورتحساب"
 msgid "Billing Zipcode"
 msgstr "کد پستی صورتحساب"
 
-#: erpnext/accounts/party.py:602
+#: erpnext/accounts/party.py:608
 msgid "Billing currency must be equal to either default company's currency or party account currency"
 msgstr "ارز صورتحساب باید با واحد پول پیش‌فرض شرکت یا واحد پول حساب طرف برابر باشد"
 
@@ -9241,7 +9219,7 @@ msgid "Can only make payment against unbilled {0}"
 msgstr "فقط می‌توانید با {0} پرداخت نشده انجام دهید"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1458
-#: erpnext/controllers/accounts_controller.py:2946
+#: erpnext/controllers/accounts_controller.py:2949
 #: erpnext/public/js/controllers/accounts.js:90
 msgid "Can refer row only if the charge type is 'On Previous Row Amount' or 'Previous Row Total'"
 msgstr "فقط در صورتی می‌توان ردیف را ارجاع داد که نوع شارژ «بر مقدار ردیف قبلی» یا «مجموع ردیف قبلی» باشد"
@@ -9403,9 +9381,9 @@ msgstr "نمی‌توان زمان رسیدن را محاسبه کرد زیرا 
 msgid "Cannot Create Return"
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:625
-#: erpnext/stock/doctype/item/item.py:638
-#: erpnext/stock/doctype/item/item.py:652
+#: erpnext/stock/doctype/item/item.py:631
+#: erpnext/stock/doctype/item/item.py:644
+#: erpnext/stock/doctype/item/item.py:658
 msgid "Cannot Merge"
 msgstr "نمی‌توان ادغام کرد"
 
@@ -9429,7 +9407,7 @@ msgstr "نمی‌توان {0} {1} را اصلاح کرد، لطفاً در عو�
 msgid "Cannot apply TDS against multiple parties in one entry"
 msgstr "نمی‌توان TDS را در یک ثبت در مقابل چندین طرف اعمال کرد"
 
-#: erpnext/stock/doctype/item/item.py:307
+#: erpnext/stock/doctype/item/item.py:310
 msgid "Cannot be a fixed asset item as Stock Ledger is created."
 msgstr "نمی‌تواند یک آیتم دارایی ثابت باشد زیرا دفتر موجودی ایجاد شده است."
 
@@ -9445,7 +9423,7 @@ msgstr "نمی‌توان لغو کرد زیرا ثبت موجودی ارسال 
 msgid "Cannot cancel the transaction. Reposting of item valuation on submission is not completed yet."
 msgstr "نمی‌توان تراکنش را لغو کرد. ارسال مجدد ارزیابی اقلام هنگام ارسال هنوز تکمیل نشده است."
 
-#: erpnext/controllers/buying_controller.py:959
+#: erpnext/controllers/buying_controller.py:967
 msgid "Cannot cancel this document as it is linked with the submitted asset {asset_link}. Please cancel the asset to continue."
 msgstr ""
 
@@ -9453,7 +9431,7 @@ msgstr ""
 msgid "Cannot cancel transaction for Completed Work Order."
 msgstr "نمی‌توان تراکنش را برای دستور کار تکمیل شده لغو کرد."
 
-#: erpnext/stock/doctype/item/item.py:882
+#: erpnext/stock/doctype/item/item.py:876
 msgid "Cannot change Attributes after stock transaction. Make a new Item and transfer stock to the new Item"
 msgstr "پس از تراکنش موجودی نمی‌توان ویژگی ها را تغییر داد. یک آیتم جدید بسازید و موجودی را به آیتم جدید منتقل کنید"
 
@@ -9469,7 +9447,7 @@ msgstr "نمی‌توان نوع سند مرجع را تغییر داد."
 msgid "Cannot change Service Stop Date for item in row {0}"
 msgstr "نمی‌توان تاریخ توقف سرویس را برای مورد در ردیف {0} تغییر داد"
 
-#: erpnext/stock/doctype/item/item.py:873
+#: erpnext/stock/doctype/item/item.py:867
 msgid "Cannot change Variant properties after stock transaction. You will have to make a new Item to do this."
 msgstr "پس از تراکنش موجودی نمی‌توان ویژگی های گونه را تغییر داد. برای این کار باید یک آیتم جدید بسازید."
 
@@ -9497,7 +9475,7 @@ msgstr "نمی‌توان به گروه تبدیل کرد زیرا نوع حسا
 msgid "Cannot covert to Group because Account Type is selected."
 msgstr "نمی‌توان در گروه پنهان کرد زیرا نوع حساب انتخاب شده است."
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:972
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:981
 msgid "Cannot create Stock Reservation Entries for future dated Purchase Receipts."
 msgstr "نمی‌توان ورودی های رزرو موجودی را برای رسیدهای خرید با تاریخ آینده ایجاد کرد."
 
@@ -9548,7 +9526,7 @@ msgstr "نمی‌توان از تحویل با شماره سریال اطمین�
 msgid "Cannot find Item with this Barcode"
 msgstr "نمی‌توان آیتمی را با این بارکد پیدا کرد"
 
-#: erpnext/controllers/accounts_controller.py:3483
+#: erpnext/controllers/accounts_controller.py:3486
 msgid "Cannot find a default warehouse for item {0}. Please set one in the Item Master or in Stock Settings."
 msgstr "نمی‌توان یک انبار پیش‌فرض برای آیتم {0} پیدا کرد. لطفاً یکی را در مدیریت آیتم یا در تنظیمات موجودی تنظیم کنید."
 
@@ -9556,7 +9534,7 @@ msgstr "نمی‌توان یک انبار پیش‌فرض برای آیتم {0} 
 msgid "Cannot make any transactions until the deletion job is completed"
 msgstr ""
 
-#: erpnext/controllers/accounts_controller.py:2074
+#: erpnext/controllers/accounts_controller.py:2077
 msgid "Cannot overbill for Item {0} in row {1} more than {2}. To allow over-billing, please set allowance in Accounts Settings"
 msgstr ""
 
@@ -9577,7 +9555,7 @@ msgid "Cannot receive from customer against negative outstanding"
 msgstr "نمی‌توان از مشتری در برابر معوقات منفی دریافت کرد"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1475
-#: erpnext/controllers/accounts_controller.py:2961
+#: erpnext/controllers/accounts_controller.py:2964
 #: erpnext/public/js/controllers/accounts.js:100
 msgid "Cannot refer row number greater than or equal to current row number for this Charge type"
 msgstr "نمی‌توان شماره ردیف را بزرگتر یا مساوی با شماره ردیف فعلی برای این نوع شارژ ارجاع داد"
@@ -9593,7 +9571,7 @@ msgstr "توکن پیوند بازیابی نمی‌شود. برای اطلاع�
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1467
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1646
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:1917
-#: erpnext/controllers/accounts_controller.py:2951
+#: erpnext/controllers/accounts_controller.py:2954
 #: erpnext/public/js/controllers/accounts.js:94
 #: erpnext/public/js/controllers/taxes_and_totals.js:470
 msgid "Cannot select charge type as 'On Previous Row Amount' or 'On Previous Row Total' for first row"
@@ -9607,15 +9585,15 @@ msgstr "نمی‌توان آن را به عنوان گمشده تنظیم کرد
 msgid "Cannot set authorization on basis of Discount for {0}"
 msgstr "نمی‌توان مجوز را بر اساس تخفیف برای {0} تنظیم کرد"
 
-#: erpnext/stock/doctype/item/item.py:716
+#: erpnext/stock/doctype/item/item.py:722
 msgid "Cannot set multiple Item Defaults for a company."
 msgstr "نمی‌توان چندین مورد پیش‌فرض را برای یک شرکت تنظیم کرد."
 
-#: erpnext/controllers/accounts_controller.py:3631
+#: erpnext/controllers/accounts_controller.py:3634
 msgid "Cannot set quantity less than delivered quantity"
 msgstr "نمی‌توان مقدار کمتر از مقدار تحویلی را تنظیم کرد"
 
-#: erpnext/controllers/accounts_controller.py:3634
+#: erpnext/controllers/accounts_controller.py:3637
 msgid "Cannot set quantity less than received quantity"
 msgstr "نمی‌توان مقدار کمتر از مقدار دریافتی را تنظیم کرد"
 
@@ -10048,7 +10026,7 @@ msgid "Channel Partner"
 msgstr "شریک کانال"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2346
-#: erpnext/controllers/accounts_controller.py:3014
+#: erpnext/controllers/accounts_controller.py:3017
 msgid "Charge of type 'Actual' in row {0} cannot be included in Item Rate or Paid Amount"
 msgstr "هزینه از نوع \"واقعی\" در ردیف {0} نمی‌تواند در نرخ مورد یا مبلغ پرداختی لحاظ شود"
 
@@ -10231,7 +10209,7 @@ msgstr "عرض چک"
 
 #. Label of the reference_date (Date) field in DocType 'Payment Entry'
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
-#: erpnext/public/js/controllers/transaction.js:2299
+#: erpnext/public/js/controllers/transaction.js:2325
 msgid "Cheque/Reference Date"
 msgstr "تاریخ چک / مرجع"
 
@@ -10279,7 +10257,7 @@ msgstr "نام سند فرزند"
 
 #. Label of the child_row_reference (Data) field in DocType 'Quality
 #. Inspection'
-#: erpnext/public/js/controllers/transaction.js:2394
+#: erpnext/public/js/controllers/transaction.js:2420
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Child Row Reference"
 msgstr ""
@@ -10991,6 +10969,7 @@ msgstr "شرکت ها"
 #: erpnext/accounts/report/cheques_and_deposits_incorrectly_cleared/cheques_and_deposits_incorrectly_cleared.js:8
 #: erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.js:8
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:8
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:50
 #: erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.js:8
 #: erpnext/accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.js:7
 #: erpnext/accounts/report/dimension_wise_accounts_balance_report/dimension_wise_accounts_balance_report.js:8
@@ -12222,7 +12201,7 @@ msgid "Content Type"
 msgstr "نوع محتوا"
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:162
-#: erpnext/public/js/controllers/transaction.js:2312
+#: erpnext/public/js/controllers/transaction.js:2338
 #: erpnext/selling/doctype/quotation/quotation.js:356
 msgid "Continue"
 msgstr "ادامه هید"
@@ -12387,7 +12366,7 @@ msgstr "ضریب تبدیل"
 msgid "Conversion Rate"
 msgstr "نرخ تبدیل"
 
-#: erpnext/stock/doctype/item/item.py:393
+#: erpnext/stock/doctype/item/item.py:396
 msgid "Conversion factor for default Unit of Measure must be 1 in row {0}"
 msgstr "ضریب تبدیل برای واحد اندازه گیری پیش‌فرض باید 1 در ردیف {0} باشد"
 
@@ -12395,15 +12374,15 @@ msgstr "ضریب تبدیل برای واحد اندازه گیری پیش‌ف�
 msgid "Conversion factor for item {0} has been reset to 1.0 as the uom {1} is same as stock uom {2}."
 msgstr ""
 
-#: erpnext/controllers/accounts_controller.py:2767
+#: erpnext/controllers/accounts_controller.py:2770
 msgid "Conversion rate cannot be 0"
 msgstr "نرخ تبدیل نمی تواند 0 باشد"
 
-#: erpnext/controllers/accounts_controller.py:2774
+#: erpnext/controllers/accounts_controller.py:2777
 msgid "Conversion rate is 1.00, but document currency is different from company currency"
 msgstr ""
 
-#: erpnext/controllers/accounts_controller.py:2770
+#: erpnext/controllers/accounts_controller.py:2773
 msgid "Conversion rate must be 1.00 if document currency is same as company currency"
 msgstr ""
 
@@ -12616,7 +12595,7 @@ msgstr "هزینه"
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:28
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:40
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:30
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1096
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1098
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:40
 #: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.js:42
 #: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:197
@@ -12709,7 +12688,7 @@ msgid "Cost Center is a part of Cost Center Allocation, hence cannot be converte
 msgstr "مرکز هزینه بخشی از تخصیص مرکز هزینه است، بنابراین نمی‌توان آن را به یک گروه تبدیل کرد"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1411
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:855
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:864
 msgid "Cost Center is required in row {0} in Taxes table for type {1}"
 msgstr "مرکز هزینه در ردیف {0} جدول مالیات برای نوع {1} لازم است"
 
@@ -12978,8 +12957,8 @@ msgstr "بستانکاری"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:132
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:143
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:219
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:654
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:678
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:656
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:680
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:88
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:89
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:103
@@ -13036,8 +13015,8 @@ msgstr "بستانکاری"
 #: erpnext/projects/doctype/task/task_tree.js:81
 #: erpnext/public/js/communication.js:19 erpnext/public/js/communication.js:31
 #: erpnext/public/js/communication.js:41
-#: erpnext/public/js/controllers/transaction.js:336
-#: erpnext/public/js/controllers/transaction.js:2435
+#: erpnext/public/js/controllers/transaction.js:362
+#: erpnext/public/js/controllers/transaction.js:2461
 #: erpnext/selling/doctype/customer/customer.js:181
 #: erpnext/selling/doctype/quotation/quotation.js:124
 #: erpnext/selling/doctype/quotation/quotation.js:133
@@ -13332,7 +13311,7 @@ msgstr "یک دارایی ترکیبی جدید ایجاد کنید"
 msgid "Create a variant with the template image."
 msgstr "ایجاد یک گونه با تصویر قالب."
 
-#: erpnext/stock/stock_ledger.py:1877
+#: erpnext/stock/stock_ledger.py:1886
 msgid "Create an incoming stock transaction for the Item."
 msgstr "یک تراکنش موجودی ورودی برای آیتم ایجاد کنید."
 
@@ -13392,7 +13371,7 @@ msgstr "ایجاد فاکتورهای خرید ..."
 msgid "Creating Purchase Order ..."
 msgstr "ایجاد سفارش خرید ..."
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:735
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:737
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:552
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js:73
 msgid "Creating Purchase Receipt ..."
@@ -13586,7 +13565,7 @@ msgstr "ماه های اعتباری"
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:174
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:147
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1119
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1121
 #: erpnext/controllers/sales_and_purchase_return.py:373
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:286
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:89
@@ -13621,7 +13600,7 @@ msgstr "یادداشت اعتباری {0} به طور خودکار ایجاد ش
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:368
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:376
-#: erpnext/controllers/accounts_controller.py:2186
+#: erpnext/controllers/accounts_controller.py:2189
 msgid "Credit To"
 msgstr "اعتبار به"
 
@@ -13806,7 +13785,7 @@ msgstr "پیمانه"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/subscription_plan/subscription_plan.json
 #: erpnext/accounts/report/account_balance/account_balance.py:28
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1129
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1131
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:205
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:101
 #: erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.js:118
@@ -14335,7 +14314,7 @@ msgstr "کد مشتری"
 #. Label of the customer_contact_display (Small Text) field in DocType
 #. 'Purchase Order'
 #. Label of the customer_contact (Small Text) field in DocType 'Delivery Stop'
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1090
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1092
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
 #: erpnext/stock/doctype/delivery_stop/delivery_stop.json
 msgid "Customer Contact"
@@ -14431,7 +14410,7 @@ msgstr "بازخورد مشتری"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/tax_rule/tax_rule.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:107
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1147
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1149
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:81
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:185
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:55
@@ -14475,7 +14454,7 @@ msgstr "آیتم گروه مشتری"
 msgid "Customer Group Name"
 msgstr "نام گروه مشتری"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1239
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1241
 msgid "Customer Group: {0} does not exist"
 msgstr "گروه مشتری: {0} وجود ندارد"
 
@@ -14494,7 +14473,7 @@ msgstr "آیتم مشتری"
 msgid "Customer Items"
 msgstr "آیتم‌های مشتری"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1138
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1140
 msgid "Customer LPO"
 msgstr "LPO مشتری"
 
@@ -14540,7 +14519,7 @@ msgstr "شماره موبایل مشتری"
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/process_statement_of_accounts_customer/process_statement_of_accounts_customer.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1080
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1082
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:156
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:91
 #: erpnext/accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.py:35
@@ -15218,7 +15197,7 @@ msgstr "مبلغ بدهی به ارز تراکنش"
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:176
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:147
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1122
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1124
 #: erpnext/controllers/sales_and_purchase_return.py:377
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:287
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.js:61
@@ -15247,7 +15226,7 @@ msgstr ""
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:953
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:964
-#: erpnext/controllers/accounts_controller.py:2186
+#: erpnext/controllers/accounts_controller.py:2189
 msgid "Debit To"
 msgstr "بدهی به"
 
@@ -15280,11 +15259,11 @@ msgstr ""
 msgid "Debit-Credit mismatch"
 msgstr ""
 
-#: erpnext/accounts/party.py:609
+#: erpnext/accounts/party.py:615
 msgid "Debtor/Creditor"
 msgstr ""
 
-#: erpnext/accounts/party.py:612
+#: erpnext/accounts/party.py:618
 msgid "Debtor/Creditor Advance"
 msgstr ""
 
@@ -15404,7 +15383,7 @@ msgstr "پیش‌فرض پیش‌فرض حساب دریافت شده"
 msgid "Default BOM"
 msgstr "BOM پیش‌فرض"
 
-#: erpnext/stock/doctype/item/item.py:418
+#: erpnext/stock/doctype/item/item.py:421
 msgid "Default BOM ({0}) must be active for this item or its template"
 msgstr "BOM پیش‌فرض ({0}) باید برای این مورد یا الگوی آن فعال باشد"
 
@@ -15412,7 +15391,7 @@ msgstr "BOM پیش‌فرض ({0}) باید برای این مورد یا الگ�
 msgid "Default BOM for {0} not found"
 msgstr "BOM پیش‌فرض برای {0} یافت نشد"
 
-#: erpnext/controllers/accounts_controller.py:3672
+#: erpnext/controllers/accounts_controller.py:3675
 msgid "Default BOM not found for FG Item {0}"
 msgstr "BOM پیش‌فرض برای آیتم کالای تمام شده {0} یافت نشد"
 
@@ -15747,15 +15726,15 @@ msgstr "منطقه پیش‌فرض"
 msgid "Default Unit of Measure"
 msgstr "واحد اندازه گیری پیش‌فرض"
 
-#: erpnext/stock/doctype/item/item.py:1272
+#: erpnext/stock/doctype/item/item.py:1266
 msgid "Default Unit of Measure for Item {0} cannot be changed directly because you have already made some transaction(s) with another UOM. You need to either cancel the linked documents or create a new Item."
 msgstr "واحد اندازه گیری پیش‌فرض برای مورد {0} را نمی‌توان مستقیماً تغییر داد زیرا قبلاً تراکنش(هایی) را با UOM دیگری انجام داده اید. شما باید اسناد پیوند داده شده را لغو کنید یا یک مورد جدید ایجاد کنید."
 
-#: erpnext/stock/doctype/item/item.py:1255
+#: erpnext/stock/doctype/item/item.py:1249
 msgid "Default Unit of Measure for Item {0} cannot be changed directly because you have already made some transaction(s) with another UOM. You will need to create a new Item to use a different Default UOM."
 msgstr "واحد اندازه گیری پیش‌فرض برای مورد {0} را نمی‌توان مستقیماً تغییر داد زیرا قبلاً تراکنش(هایی) را با UOM دیگری انجام داده اید. برای استفاده از یک UOM پیش‌فرض متفاوت، باید یک آیتم جدید ایجاد کنید."
 
-#: erpnext/stock/doctype/item/item.py:908
+#: erpnext/stock/doctype/item/item.py:902
 msgid "Default Unit of Measure for Variant '{0}' must be same as in Template '{1}'"
 msgstr "واحد اندازه گیری پیش‌فرض برای گونه «{0}» باید مانند الگوی «{1}» باشد"
 
@@ -16219,7 +16198,7 @@ msgstr "روند یادداشت تحویل"
 msgid "Delivery Note {0} is not submitted"
 msgstr "یادداشت تحویل {0} ارسال نشده است"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1142
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1144
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:73
 msgid "Delivery Notes"
 msgstr "یادداشت های تحویل"
@@ -16754,7 +16733,7 @@ msgstr ""
 #: erpnext/projects/doctype/task_type/task_type.json
 #: erpnext/projects/doctype/timesheet_detail/timesheet_detail.json
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:55
-#: erpnext/public/js/controllers/transaction.js:2376
+#: erpnext/public/js/controllers/transaction.js:2402
 #: erpnext/selling/doctype/installation_note_item/installation_note_item.json
 #: erpnext/selling/doctype/product_bundle/product_bundle.json
 #: erpnext/selling/doctype/product_bundle_item/product_bundle_item.json
@@ -16942,7 +16921,7 @@ msgstr ""
 msgid "Difference Account must be a Asset/Liability type account (Temporary Opening), since this Stock Entry is an Opening Entry"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:954
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:950
 msgid "Difference Account must be a Asset/Liability type account, since this Stock Reconciliation is an Opening Entry"
 msgstr "حساب تفاوت باید یک حساب از نوع دارایی/بدهی باشد، زیرا این تطبیق موجودی یک ثبت افتتاحیه است"
 
@@ -17208,11 +17187,11 @@ msgstr "حساب غیرفعال انتخاب شد"
 msgid "Disabled Warehouse {0} cannot be used for this transaction."
 msgstr "از انبار غیرفعال شده {0} نمی‌توان برای این تراکنش استفاده کرد."
 
-#: erpnext/controllers/accounts_controller.py:745
+#: erpnext/controllers/accounts_controller.py:748
 msgid "Disabled pricing rules since this {} is an internal transfer"
 msgstr "قوانین قیمت گذاری غیرفعال شده است زیرا این {} یک انتقال داخلی است"
 
-#: erpnext/controllers/accounts_controller.py:759
+#: erpnext/controllers/accounts_controller.py:762
 msgid "Disabled tax included prices since this {} is an internal transfer"
 msgstr "مالیات غیرفعال شامل قیمت‌ها می‌شود زیرا این {} یک انتقال داخلی است"
 
@@ -18154,7 +18133,7 @@ msgstr "ارسال مستقیم"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:72
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1106
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1108
 #: erpnext/assets/doctype/asset_maintenance_log/asset_maintenance_log.json
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:40
 msgid "Due Date"
@@ -18168,11 +18147,11 @@ msgstr "سررسید"
 msgid "Due Date Based On"
 msgstr "تاریخ سررسید بر اساس"
 
-#: erpnext/accounts/party.py:695
+#: erpnext/accounts/party.py:701
 msgid "Due Date cannot be after {0}"
 msgstr "تاریخ سررسید نمی‌تواند بعد از {0} باشد"
 
-#: erpnext/accounts/party.py:671
+#: erpnext/accounts/party.py:677
 msgid "Due Date cannot be before {0}"
 msgstr "تاریخ سررسید نمی‌تواند قبل از {0} باشد"
 
@@ -18890,7 +18869,7 @@ msgstr "زمان‌بندی قرار را فعال کنید"
 msgid "Enable Auto Email"
 msgstr "ایمیل خودکار را فعال کنید"
 
-#: erpnext/stock/doctype/item/item.py:1064
+#: erpnext/stock/doctype/item/item.py:1058
 msgid "Enable Auto Re-Order"
 msgstr "سفارش مجدد خودکار را فعال کنید"
 
@@ -19103,7 +19082,7 @@ msgstr "تاریخ بازخرید"
 msgid "End Date"
 msgstr "تاریخ پایان"
 
-#: erpnext/crm/doctype/contract/contract.py:75
+#: erpnext/crm/doctype/contract/contract.py:83
 msgid "End Date cannot be before Start Date."
 msgstr "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد."
 
@@ -19353,7 +19332,7 @@ msgstr "ارگ"
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json
 #: erpnext/manufacturing/doctype/job_card/job_card.py:875
 #: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:297
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:298
 msgid "Error"
 msgstr "خطا"
 
@@ -19476,7 +19455,7 @@ msgstr "از محل کارخانه"
 msgid "Example URL"
 msgstr "URL مثال"
 
-#: erpnext/stock/doctype/item/item.py:995
+#: erpnext/stock/doctype/item/item.py:989
 msgid "Example of a linked document: {0}"
 msgstr "نمونه ای از یک سند پیوندی: {0}"
 
@@ -19491,7 +19470,7 @@ msgstr ""
 msgid "Example: ABCD.#####. If series is set and Batch No is not mentioned in transactions, then automatic batch number will be created based on this series. If you always want to explicitly mention Batch No for this item, leave this blank. Note: this setting will take priority over the Naming Series Prefix in Stock Settings."
 msgstr "مثال: ABCD.#####. اگر سری تنظیم شده باشد و Batch No در تراکنش ها ذکر نشده باشد، شماره دسته خودکار بر اساس این سری ایجاد می‌شود. اگر همیشه می‌خواهید به صراحت شماره دسته را برای این مورد ذکر کنید، این قسمت را خالی بگذارید. توجه: این تنظیم بر پیشوند سری نامگذاری در تنظیمات موجودی اولویت دارد."
 
-#: erpnext/stock/stock_ledger.py:2141
+#: erpnext/stock/stock_ledger.py:2149
 msgid "Example: Serial No {0} reserved in {1}."
 msgstr "مثال: شماره سریال {0} در {1} رزرو شده است."
 
@@ -19545,8 +19524,8 @@ msgstr "سود یا ضرر تبدیل"
 msgid "Exchange Gain/Loss"
 msgstr "سود/زیان تبدیل"
 
-#: erpnext/controllers/accounts_controller.py:1593
-#: erpnext/controllers/accounts_controller.py:1677
+#: erpnext/controllers/accounts_controller.py:1596
+#: erpnext/controllers/accounts_controller.py:1680
 msgid "Exchange Gain/Loss amount has been booked through {0}"
 msgstr "مبلغ سود/زیان تبدیل از طریق {0} رزرو شده است"
 
@@ -20282,7 +20261,7 @@ msgid "Fetching Error"
 msgstr ""
 
 #: erpnext/accounts/doctype/dunning/dunning.js:135
-#: erpnext/public/js/controllers/transaction.js:1251
+#: erpnext/public/js/controllers/transaction.js:1277
 msgid "Fetching exchange rates ..."
 msgstr "واکشی نرخ ارز ..."
 
@@ -20577,15 +20556,15 @@ msgstr "تعداد آیتم کالای تمام شده"
 msgid "Finished Good Item Quantity"
 msgstr "تعداد آیتم کالای تمام شده"
 
-#: erpnext/controllers/accounts_controller.py:3658
+#: erpnext/controllers/accounts_controller.py:3661
 msgid "Finished Good Item is not specified for service item {0}"
 msgstr "آیتم کالای تمام شده برای آیتم سرویس مشخص نشده است {0}"
 
-#: erpnext/controllers/accounts_controller.py:3675
+#: erpnext/controllers/accounts_controller.py:3678
 msgid "Finished Good Item {0} Qty can not be zero"
 msgstr "مقدار آیتم کالای تمام شده {0} تعداد نمی‌تواند صفر باشد"
 
-#: erpnext/controllers/accounts_controller.py:3669
+#: erpnext/controllers/accounts_controller.py:3672
 msgid "Finished Good Item {0} must be a sub-contracted item"
 msgstr "آیتم کالای تمام شده {0} باید یک آیتم قرارداد فرعی باشد"
 
@@ -20826,7 +20805,7 @@ msgstr "حساب دارایی ثابت"
 msgid "Fixed Asset Defaults"
 msgstr "پیش‌فرض دارایی های ثابت"
 
-#: erpnext/stock/doctype/item/item.py:301
+#: erpnext/stock/doctype/item/item.py:304
 msgid "Fixed Asset Item must be a non-stock item."
 msgstr "آیتم دارایی ثابت باید یک آیتم غیر موجودی باشد."
 
@@ -21002,7 +20981,7 @@ msgstr "برای مقدار (تعداد تولید شده) اجباری است"
 msgid "For Raw Materials"
 msgstr ""
 
-#: erpnext/controllers/accounts_controller.py:1259
+#: erpnext/controllers/accounts_controller.py:1262
 msgid "For Return Invoices with Stock effect, '0' qty Items are not allowed. Following rows are affected: {0}"
 msgstr ""
 
@@ -21103,7 +21082,7 @@ msgstr ""
 msgid "For the item {0}, the quantity should be {1} according to the BOM {2}."
 msgstr ""
 
-#: erpnext/public/js/controllers/transaction.js:1088
+#: erpnext/public/js/controllers/transaction.js:1114
 msgctxt "Clear payment terms template and/or payment schedule when due date is changed"
 msgid "For the new {0} to take effect, would you like to clear the current {1}?"
 msgstr ""
@@ -21112,7 +21091,7 @@ msgstr ""
 msgid "For the {0}, no stock is available for the return in the warehouse {1}."
 msgstr ""
 
-#: erpnext/controllers/sales_and_purchase_return.py:1144
+#: erpnext/controllers/sales_and_purchase_return.py:1049
 msgid "For the {0}, the quantity is required to make the return entry"
 msgstr ""
 
@@ -21449,7 +21428,7 @@ msgstr "از تاریخ نمی‌تواند بزرگتر از تا تاریخ ب
 msgid "From Date is mandatory"
 msgstr "از تاریخ اجباری است"
 
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:52
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:53
 #: erpnext/accounts/report/general_ledger/general_ledger.py:86
 #: erpnext/accounts/report/pos_register/pos_register.py:115
 #: erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py:39
@@ -21826,14 +21805,14 @@ msgstr "گره های بیشتر را فقط می‌توان تحت گره ها�
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:186
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:155
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1134
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1136
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:177
 msgid "Future Payment Amount"
 msgstr "مبلغ پرداخت آینده"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:185
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:154
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1133
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1135
 msgid "Future Payment Ref"
 msgstr "مرجع پرداخت آینده"
 
@@ -23017,7 +22996,7 @@ msgstr ""
 msgid "Here are the error logs for the aforementioned failed depreciation entries: {0}"
 msgstr "در اینجا گزارش های خطا برای ورودی های استهلاک ناموفق فوق الذکر آمده است: {0}"
 
-#: erpnext/stock/stock_ledger.py:1862
+#: erpnext/stock/stock_ledger.py:1871
 msgid "Here are the options to proceed:"
 msgstr "در اینجا گزینه‌هایی برای ادامه وجود دارد:"
 
@@ -23540,7 +23519,7 @@ msgstr "در صورت ذکر شده، این سیستم فقط به کاربرا
 msgid "If more than one package of the same type (for print)"
 msgstr "اگر بیش از یک بسته از همان نوع (برای چاپ)"
 
-#: erpnext/stock/stock_ledger.py:1872
+#: erpnext/stock/stock_ledger.py:1881
 msgid "If not, you can Cancel / Submit this entry"
 msgstr "اگر نه، می‌توانید این ثبت را لغو / ارسال کنید"
 
@@ -23565,7 +23544,7 @@ msgstr "اگر BOM منجر به مواد ضایعات شود، انبار ضا�
 msgid "If the account is frozen, entries are allowed to restricted users."
 msgstr "اگر حساب مسدود شود، ورود به کاربران محدود مجاز است."
 
-#: erpnext/stock/stock_ledger.py:1865
+#: erpnext/stock/stock_ledger.py:1874
 msgid "If the item is transacting as a Zero Valuation Rate item in this entry, please enable 'Allow Zero Valuation Rate' in the {0} Item table."
 msgstr "اگر آیتم به عنوان یک آیتم نرخ ارزش‌گذاری صفر در این ثبت تراکنش می‌شود، لطفاً \"نرخ ارزش‌گذاری صفر مجاز\" را در جدول آیتم {0} فعال کنید."
 
@@ -24582,7 +24561,7 @@ msgstr "تعداد موجودی نادرست پس از تراکنش"
 msgid "Incorrect Batch Consumed"
 msgstr "دسته نادرست مصرف شده است"
 
-#: erpnext/stock/doctype/item/item.py:514
+#: erpnext/stock/doctype/item/item.py:517
 msgid "Incorrect Check in (group) Warehouse for Reorder"
 msgstr ""
 
@@ -24631,7 +24610,7 @@ msgstr "باندل سریال و دسته نادرست"
 msgid "Incorrect Stock Value Report"
 msgstr "گزارش ارزش موجودی نادرست است"
 
-#: erpnext/stock/serial_batch_bundle.py:134
+#: erpnext/stock/serial_batch_bundle.py:135
 msgid "Incorrect Type of Transaction"
 msgstr "نوع تراکنش نادرست"
 
@@ -24900,8 +24879,8 @@ msgstr "دستورالعمل ها"
 msgid "Insufficient Capacity"
 msgstr "ظرفیت ناکافی"
 
-#: erpnext/controllers/accounts_controller.py:3590
-#: erpnext/controllers/accounts_controller.py:3614
+#: erpnext/controllers/accounts_controller.py:3593
+#: erpnext/controllers/accounts_controller.py:3617
 msgid "Insufficient Permissions"
 msgstr "مجوزهای ناکافی"
 
@@ -24909,12 +24888,12 @@ msgstr "مجوزهای ناکافی"
 #: erpnext/stock/doctype/pick_list/pick_list.py:127
 #: erpnext/stock/doctype/pick_list/pick_list.py:975
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:759
-#: erpnext/stock/serial_batch_bundle.py:989 erpnext/stock/stock_ledger.py:1559
-#: erpnext/stock/stock_ledger.py:2032
+#: erpnext/stock/serial_batch_bundle.py:1021 erpnext/stock/stock_ledger.py:1568
+#: erpnext/stock/stock_ledger.py:2040
 msgid "Insufficient Stock"
 msgstr "موجودی ناکافی"
 
-#: erpnext/stock/stock_ledger.py:2047
+#: erpnext/stock/stock_ledger.py:2055
 msgid "Insufficient Stock for Batch"
 msgstr "موجودی ناکافی برای دسته"
 
@@ -25052,11 +25031,11 @@ msgstr "مشتری داخلی"
 msgid "Internal Customer for company {0} already exists"
 msgstr "مشتری داخلی برای شرکت {0} از قبل وجود دارد"
 
-#: erpnext/controllers/accounts_controller.py:728
+#: erpnext/controllers/accounts_controller.py:731
 msgid "Internal Sale or Delivery Reference missing."
 msgstr "مرجع فروش داخلی یا تحویل موجود نیست."
 
-#: erpnext/controllers/accounts_controller.py:730
+#: erpnext/controllers/accounts_controller.py:733
 msgid "Internal Sales Reference Missing"
 msgstr "مرجع فروش داخلی وجود ندارد"
 
@@ -25087,7 +25066,7 @@ msgstr "تامین کننده داخلی برای شرکت {0} از قبل وج�
 msgid "Internal Transfer"
 msgstr "انتقال داخلی"
 
-#: erpnext/controllers/accounts_controller.py:739
+#: erpnext/controllers/accounts_controller.py:742
 msgid "Internal Transfer Reference Missing"
 msgstr "مرجع انتقال داخلی وجود ندارد"
 
@@ -25130,8 +25109,8 @@ msgstr "بی اعتبار"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:969
 #: erpnext/assets/doctype/asset_category/asset_category.py:69
 #: erpnext/assets/doctype/asset_category/asset_category.py:97
-#: erpnext/controllers/accounts_controller.py:2975
-#: erpnext/controllers/accounts_controller.py:2983
+#: erpnext/controllers/accounts_controller.py:2978
+#: erpnext/controllers/accounts_controller.py:2986
 msgid "Invalid Account"
 msgstr "حساب نامعتبر"
 
@@ -25156,7 +25135,7 @@ msgstr "تاریخ تکرار خودکار نامعتبر است"
 msgid "Invalid Barcode. There is no Item attached to this barcode."
 msgstr "بارکد نامعتبر هیچ موردی به این بارکد متصل نیست."
 
-#: erpnext/public/js/controllers/transaction.js:2631
+#: erpnext/public/js/controllers/transaction.js:2657
 msgid "Invalid Blanket Order for the selected Customer and Item"
 msgstr "سفارش کلی نامعتبر برای مشتری و آیتم انتخاب شده"
 
@@ -25170,7 +25149,7 @@ msgstr "شرکت نامعتبر برای معاملات بین شرکتی."
 
 #: erpnext/assets/doctype/asset/asset.py:295
 #: erpnext/assets/doctype/asset/asset.py:302
-#: erpnext/controllers/accounts_controller.py:2998
+#: erpnext/controllers/accounts_controller.py:3001
 msgid "Invalid Cost Center"
 msgstr "مرکز هزینه نامعتبر است"
 
@@ -25212,7 +25191,7 @@ msgstr "گروه نامعتبر توسط"
 msgid "Invalid Item"
 msgstr "آیتم نامعتبر"
 
-#: erpnext/stock/doctype/item/item.py:1410
+#: erpnext/stock/doctype/item/item.py:1404
 msgid "Invalid Item Defaults"
 msgstr "پیش‌فرض های آیتم نامعتبر"
 
@@ -25258,11 +25237,11 @@ msgstr "پیکربندی هدررفت فرآیند نامعتبر است"
 msgid "Invalid Purchase Invoice"
 msgstr "فاکتور خرید نامعتبر"
 
-#: erpnext/controllers/accounts_controller.py:3627
+#: erpnext/controllers/accounts_controller.py:3630
 msgid "Invalid Qty"
 msgstr "تعداد نامعتبر است"
 
-#: erpnext/controllers/accounts_controller.py:1277
+#: erpnext/controllers/accounts_controller.py:1280
 msgid "Invalid Quantity"
 msgstr "مقدار نامعتبر"
 
@@ -25279,7 +25258,7 @@ msgstr "فاکتورهای فروش نامعتبر"
 msgid "Invalid Schedule"
 msgstr "زمان‌بندی نامعتبر است"
 
-#: erpnext/controllers/selling_controller.py:243
+#: erpnext/controllers/selling_controller.py:251
 msgid "Invalid Selling Price"
 msgstr "قیمت فروش نامعتبر"
 
@@ -25312,7 +25291,7 @@ msgstr "عبارت شرط نامعتبر است"
 msgid "Invalid lost reason {0}, please create a new lost reason"
 msgstr "دلیل از دست رفتن نامعتبر {0}، لطفاً یک دلیل از دست رفتن جدید ایجاد کنید"
 
-#: erpnext/stock/doctype/item/item.py:408
+#: erpnext/stock/doctype/item/item.py:411
 msgid "Invalid naming series (. missing) for {0}"
 msgstr "سری نام‌گذاری نامعتبر (. از دست رفته) برای {0}"
 
@@ -25352,7 +25331,7 @@ msgstr "فهرست موجودی"
 #. Name of a DocType
 #: erpnext/patches/v15_0/refactor_closing_stock_balance.py:43
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.json
-#: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:180
+#: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:181
 msgid "Inventory Dimension"
 msgstr "ابعاد موجودی"
 
@@ -25418,7 +25397,7 @@ msgstr "تاریخ فاکتور"
 msgid "Invoice Discounting"
 msgstr "تخفیف فاکتور"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1114
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1116
 msgid "Invoice Grand Total"
 msgstr "جمع کل فاکتور"
 
@@ -25511,7 +25490,7 @@ msgstr "برای ساعت صورتحساب صفر نمی‌توان فاکتور
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:169
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:144
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1116
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1118
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:164
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:109
 msgid "Invoiced Amount"
@@ -25917,6 +25896,11 @@ msgstr "آیا ثبت افتتاحیه است"
 msgid "Is Outward"
 msgstr "خروجی است"
 
+#. Label of the is_packed (Check) field in DocType 'Serial and Batch Bundle'
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
+msgid "Is Packed"
+msgstr ""
+
 #. Label of the is_paid (Check) field in DocType 'Purchase Invoice'
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 msgid "Is Paid"
@@ -26199,11 +26183,11 @@ msgstr "تاریخ صادر شدن"
 msgid "Issuing cannot be done to a location. Please enter employee to issue the Asset {0} to"
 msgstr "صدور را نمی‌توان به یک مکان انجام داد. لطفاً کارمند را وارد کنید تا دارایی {0} را صادر کند"
 
-#: erpnext/stock/doctype/item/item.py:565
+#: erpnext/stock/doctype/item/item.py:571
 msgid "It can take upto few hours for accurate stock values to be visible after merging items."
 msgstr "ممکن است چند ساعت طول بکشد تا ارزش موجودی دقیق پس از ادغام اقلام قابل مشاهده باشد."
 
-#: erpnext/public/js/controllers/transaction.js:2075
+#: erpnext/public/js/controllers/transaction.js:2101
 msgid "It is needed to fetch Item Details."
 msgstr "برای واکشی جزئیات آیتم نیاز است."
 
@@ -26253,7 +26237,7 @@ msgstr ""
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:33
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py:204
 #: erpnext/buying/workspace/buying/buying.json
-#: erpnext/controllers/taxes_and_totals.py:1125
+#: erpnext/controllers/taxes_and_totals.py:1135
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.json
 #: erpnext/manufacturing/doctype/bom/bom.js:944
 #: erpnext/manufacturing/doctype/bom/bom.json
@@ -26531,7 +26515,7 @@ msgstr ""
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:86
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:119
 #: erpnext/projects/doctype/timesheet/timesheet.js:213
-#: erpnext/public/js/controllers/transaction.js:2350
+#: erpnext/public/js/controllers/transaction.js:2376
 #: erpnext/public/js/stock_reservation.js:112
 #: erpnext/public/js/stock_reservation.js:317 erpnext/public/js/utils.js:500
 #: erpnext/public/js/utils.js:656
@@ -26969,7 +26953,7 @@ msgstr "تولید کننده آیتم"
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:359
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:92
 #: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.py:138
-#: erpnext/public/js/controllers/transaction.js:2356
+#: erpnext/public/js/controllers/transaction.js:2382
 #: erpnext/public/js/utils.js:746
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
@@ -27236,7 +27220,7 @@ msgstr "تنظیمات گونه آیتم"
 msgid "Item Variant {0} already exists with same attributes"
 msgstr "گونه آیتم {0} در حال حاضر با همان ویژگی ها وجود دارد"
 
-#: erpnext/stock/doctype/item/item.py:781
+#: erpnext/stock/doctype/item/item.py:772
 msgid "Item Variants updated"
 msgstr "گونه‌های آیتم به روز شد"
 
@@ -27305,7 +27289,7 @@ msgstr "جزئیات مورد و گارانتی"
 msgid "Item for row {0} does not match Material Request"
 msgstr "مورد ردیف {0} با درخواست مواد مطابقت ندارد"
 
-#: erpnext/stock/doctype/item/item.py:795
+#: erpnext/stock/doctype/item/item.py:789
 msgid "Item has variants."
 msgstr "آیتم دارای گونه است."
 
@@ -27331,7 +27315,7 @@ msgstr "نام آیتم"
 msgid "Item operation"
 msgstr "عملیات آیتم"
 
-#: erpnext/controllers/accounts_controller.py:3650
+#: erpnext/controllers/accounts_controller.py:3653
 msgid "Item qty can not be updated as raw materials are already processed."
 msgstr "تعداد مورد را نمی‌توان به روز کرد زیرا مواد خام قبلاً پردازش شده است."
 
@@ -27357,7 +27341,7 @@ msgstr ""
 msgid "Item valuation reposting in progress. Report might show incorrect item valuation."
 msgstr "ارسال مجدد ارزیابی آیتم در حال انجام است. گزارش ممکن است ارزش گذاری اقلام نادرست را نشان دهد."
 
-#: erpnext/stock/doctype/item/item.py:952
+#: erpnext/stock/doctype/item/item.py:946
 msgid "Item variant {0} exists with same attributes"
 msgstr "گونه آیتم {0} با همان ویژگی ها وجود دارد"
 
@@ -27370,8 +27354,7 @@ msgid "Item {0} cannot be ordered more than {1} against Blanket Order {2}."
 msgstr "آیتم {0} را نمی‌توان بیش از {1} در مقابل سفارش کلی {2} سفارش داد."
 
 #: erpnext/assets/doctype/asset/asset.py:277
-#: erpnext/stock/doctype/item/item.py:630
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:167
+#: erpnext/stock/doctype/item/item.py:636
 msgid "Item {0} does not exist"
 msgstr "آیتم {0} وجود ندارد"
 
@@ -27383,7 +27366,7 @@ msgstr "مورد {0} در سیستم وجود ندارد یا منقضی شده 
 msgid "Item {0} does not exist."
 msgstr "آیتم {0} وجود ندارد."
 
-#: erpnext/controllers/selling_controller.py:752
+#: erpnext/controllers/selling_controller.py:760
 msgid "Item {0} entered multiple times."
 msgstr "آیتم {0} چندین بار وارد شده است."
 
@@ -27399,7 +27382,7 @@ msgstr "مورد {0} غیرفعال شده است"
 msgid "Item {0} has no Serial No. Only serialized items can have delivery based on Serial No"
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:1126
+#: erpnext/stock/doctype/item/item.py:1120
 msgid "Item {0} has reached its end of life on {1}"
 msgstr "مورد {0} در تاریخ {1} به پایان عمر خود رسیده است"
 
@@ -27411,11 +27394,11 @@ msgstr "مورد {0} نادیده گرفته شد زیرا کالای موجود
 msgid "Item {0} is already reserved/delivered against Sales Order {1}."
 msgstr "مورد {0} قبلاً در برابر سفارش فروش {1} رزرو شده/تحویل شده است."
 
-#: erpnext/stock/doctype/item/item.py:1146
+#: erpnext/stock/doctype/item/item.py:1140
 msgid "Item {0} is cancelled"
 msgstr "آیتم {0} لغو شده است"
 
-#: erpnext/stock/doctype/item/item.py:1130
+#: erpnext/stock/doctype/item/item.py:1124
 msgid "Item {0} is disabled"
 msgstr "آیتم {0} غیرفعال است"
 
@@ -27423,7 +27406,7 @@ msgstr "آیتم {0} غیرفعال است"
 msgid "Item {0} is not a serialized Item"
 msgstr "آیتم {0} یک آیتم سریالی نیست"
 
-#: erpnext/stock/doctype/item/item.py:1138
+#: erpnext/stock/doctype/item/item.py:1132
 msgid "Item {0} is not a stock Item"
 msgstr "آیتم {0} یک آیتم موجودی نیست"
 
@@ -27467,7 +27450,7 @@ msgstr "مورد {0}: تعداد سفارش‌شده {1} نمی‌تواند ک�
 msgid "Item {0}: {1} qty produced. "
 msgstr "آیتم {0}: مقدار {1} تولید شده است. "
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1429
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1423
 msgid "Item {} does not exist."
 msgstr "آیتم {} وجود ندارد."
 
@@ -27607,7 +27590,7 @@ msgstr ""
 msgid "Items and Pricing"
 msgstr "آیتم‌ها و قیمت"
 
-#: erpnext/controllers/accounts_controller.py:3872
+#: erpnext/controllers/accounts_controller.py:3875
 msgid "Items cannot be updated as Subcontracting Order is created against the Purchase Order {0}."
 msgstr "آیتم‌ها را نمی‌توان به روز کرد زیرا سفارش پیمانکاری فرعی در برابر سفارش خرید {0} ایجاد شده است."
 
@@ -28107,7 +28090,7 @@ msgstr "مالیات و عوارض هزینه تمام شده تا درب انب
 
 #. Name of a DocType
 #. Label of a Link in the Stock Workspace
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:674
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:676
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.js:104
 #: erpnext/stock/workspace/stock/stock.json
@@ -28722,7 +28705,7 @@ msgstr "فاکتورهای مرتبط"
 msgid "Linked Location"
 msgstr "مکان پیوند داده شده"
 
-#: erpnext/stock/doctype/item/item.py:999
+#: erpnext/stock/doctype/item/item.py:993
 msgid "Linked with submitted documents"
 msgstr "مرتبط با اسناد ارسالی"
 
@@ -29461,7 +29444,7 @@ msgstr "مدیر عامل"
 #: erpnext/manufacturing/doctype/bom/bom.py:261
 #: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py:71
 #: erpnext/public/js/controllers/accounts.js:249
-#: erpnext/public/js/controllers/transaction.js:2753
+#: erpnext/public/js/controllers/transaction.js:2779
 #: erpnext/public/js/utils/party.js:321
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:164
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.json
@@ -30317,7 +30300,7 @@ msgstr "حداکثر استفاده"
 msgid "Maximum Value"
 msgstr "حداکثر ارزش"
 
-#: erpnext/controllers/selling_controller.py:212
+#: erpnext/controllers/selling_controller.py:220
 msgid "Maximum discount for Item {0} is {1}%"
 msgstr "حداکثر تخفیف برای آیتم {0} {1}% است"
 
@@ -30387,7 +30370,7 @@ msgstr "مگاژول"
 msgid "Megawatt"
 msgstr "مگاوات"
 
-#: erpnext/stock/stock_ledger.py:1878
+#: erpnext/stock/stock_ledger.py:1887
 msgid "Mention Valuation Rate in the Item master."
 msgstr "نرخ ارزش‌گذاری را در آیتم اصلی ذکر کنید."
 
@@ -30782,11 +30765,11 @@ msgstr "دقایق"
 msgid "Miscellaneous Expenses"
 msgstr "هزینه های متفرقه"
 
-#: erpnext/controllers/buying_controller.py:540
+#: erpnext/controllers/buying_controller.py:548
 msgid "Mismatch"
 msgstr "عدم تطابق"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1430
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1424
 msgid "Missing"
 msgstr "جا افتاده"
 
@@ -31313,7 +31296,7 @@ msgstr "چندین گونه"
 msgid "Multiple Warehouse Accounts"
 msgstr "چندین حساب انبار"
 
-#: erpnext/controllers/accounts_controller.py:1129
+#: erpnext/controllers/accounts_controller.py:1132
 msgid "Multiple fiscal years exist for the date {0}. Please set company in Fiscal Year"
 msgstr "چندین سال مالی برای تاریخ {0} وجود دارد. لطفا شرکت را در سال مالی تعیین کنید"
 
@@ -31464,7 +31447,7 @@ msgstr "پیشوند سری نامگذاری"
 msgid "Naming Series and Price Defaults"
 msgstr "نام گذاری سری ها و پیش‌فرض های قیمت"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:90
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:91
 msgid "Naming Series is mandatory"
 msgstr "سری نامگذاری اجباری است"
 
@@ -31503,15 +31486,15 @@ msgstr "گاز طبیعی"
 msgid "Needs Analysis"
 msgstr "نیاز به تحلیل دارد"
 
-#: erpnext/stock/serial_batch_bundle.py:1277
+#: erpnext/stock/serial_batch_bundle.py:1309
 msgid "Negative Batch Quantity"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:610
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:606
 msgid "Negative Quantity is not allowed"
 msgstr "مقدار منفی مجاز نیست"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:615
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:611
 msgid "Negative Valuation Rate is not allowed"
 msgstr "نرخ ارزش‌گذاری منفی مجاز نیست"
 
@@ -31793,7 +31776,7 @@ msgstr "وزن خالص"
 msgid "Net Weight UOM"
 msgstr "وزن خالص UOM"
 
-#: erpnext/controllers/accounts_controller.py:1483
+#: erpnext/controllers/accounts_controller.py:1486
 msgid "Net total calculation precision loss"
 msgstr "خالص از دست دادن دقت محاسبه کل"
 
@@ -32136,7 +32119,7 @@ msgstr "هیچ نمایه POS یافت نشد. لطفا ابتدا یک نمای
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1539
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1599
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1613
-#: erpnext/stock/doctype/item/item.py:1371
+#: erpnext/stock/doctype/item/item.py:1365
 msgid "No Permission"
 msgstr "بدون مجوز و اجازه"
 
@@ -32158,7 +32141,7 @@ msgstr "بدون ملاحظات"
 msgid "No Selection"
 msgstr ""
 
-#: erpnext/controllers/sales_and_purchase_return.py:919
+#: erpnext/controllers/sales_and_purchase_return.py:824
 msgid "No Serial / Batches are available for return"
 msgstr ""
 
@@ -32194,7 +32177,7 @@ msgstr "هیچ پرداخت ناسازگاری برای این طرف یافت �
 msgid "No Work Orders were created"
 msgstr "هیچ دستور کار ایجاد نشد"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:785
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:794
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:689
 msgid "No accounting entries for the following warehouses"
 msgstr "ثبت حسابداری برای انبارهای زیر وجود ندارد"
@@ -32383,7 +32366,7 @@ msgstr "هیچ رکوردی در جدول پرداخت ها یافت نشد"
 msgid "No reserved stock to unreserve."
 msgstr "موجودی رزرو شده ای برای لغو رزرو وجود ندارد."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:773
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:769
 msgid "No stock ledger entries were created. Please set the quantity or valuation rate for the items properly and try again."
 msgstr ""
 
@@ -32467,7 +32450,7 @@ msgstr "عدد"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:566
 #: erpnext/assets/doctype/asset/asset.js:612
 #: erpnext/assets/doctype/asset/asset.js:627
-#: erpnext/controllers/buying_controller.py:225
+#: erpnext/controllers/buying_controller.py:233
 #: erpnext/selling/doctype/product_bundle/product_bundle.py:72
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:80
 msgid "Not Allowed"
@@ -32588,10 +32571,10 @@ msgstr "غیر مجاز"
 #: erpnext/selling/doctype/customer/customer.py:129
 #: erpnext/selling/doctype/sales_order/sales_order.js:1168
 #: erpnext/stock/doctype/item/item.js:526
-#: erpnext/stock/doctype/item/item.py:567
+#: erpnext/stock/doctype/item/item.py:573
 #: erpnext/stock/doctype/item_price/item_price.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1374
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:972
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:968
 #: erpnext/templates/pages/timelog_info.html:43
 msgid "Note"
 msgstr "یادداشت"
@@ -32600,7 +32583,7 @@ msgstr "یادداشت"
 msgid "Note: Automatic log deletion only applies to logs of type <i>Update Cost</i>"
 msgstr "توجه: حذف خودکار لاگ فقط برای لاگ‌هایی از نوع <i>به‌روزرسانی هزینه</i> اعمال می‌شود"
 
-#: erpnext/accounts/party.py:690
+#: erpnext/accounts/party.py:696
 msgid "Note: Due Date exceeds allowed {0} credit days by {1} day(s)"
 msgstr ""
 
@@ -32626,7 +32609,7 @@ msgstr "توجه: ثبت پرداخت ایجاد نخواهد شد زیرا «ح
 msgid "Note: This Cost Center is a Group. Cannot make accounting entries against groups."
 msgstr "توجه: این مرکز هزینه یک گروه است. نمی‌توان در مقابل گروه‌ها ثبت حسابداری انجام داد."
 
-#: erpnext/stock/doctype/item/item.py:621
+#: erpnext/stock/doctype/item/item.py:627
 msgid "Note: To merge the items, create a separate Stock Reconciliation for the old item {0}"
 msgstr "توجه: برای ادغام آیتم‌ها، یک تطبیق موجودی جداگانه برای آیتم قدیمی {0} ایجاد کنید"
 
@@ -33096,7 +33079,8 @@ msgstr "فقط مواردی را از این گروه‌های مورد نشان
 #: erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.json
 msgid "Only values between [0,1) are allowed. Like {0.00, 0.04, 0.09, ...}\n"
 "Ex: If allowance is set at 0.07, accounts that have balance of 0.07 in either of the currencies will be considered as zero balance account"
-msgstr ""
+msgstr "فقط مقادیر بین [0,1) مجاز هستند. مانند {0.00، 0.04، 0.09، ...}\n"
+"مثال: اگر سقف مجاز 0.07 تعیین شود، حساب‌هایی که موجودی 0.07 در هر یک از ارزها داشته باشند، به عنوان حساب با موجودی صفر در نظر گرفته می‌شوند"
 
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py:43
 msgid "Only {0} are supported"
@@ -33389,7 +33373,7 @@ msgstr "فاکتورهای فروش افتتاحیه ایجاد شده است."
 
 #. Label of the opening_stock (Float) field in DocType 'Item'
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Reconciliation'
-#: erpnext/stock/doctype/item/item.json erpnext/stock/doctype/item/item.py:296
+#: erpnext/stock/doctype/item/item.json erpnext/stock/doctype/item/item.py:299
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.json
 msgid "Opening Stock"
 msgstr "موجودی اولیه"
@@ -34109,7 +34093,7 @@ msgstr ""
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:149
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1123
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1125
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:167
 #: erpnext/accounts/report/purchase_register/purchase_register.py:289
 #: erpnext/accounts/report/sales_register/sales_register.py:319
@@ -34148,7 +34132,7 @@ msgstr "خروجی"
 msgid "Over Billing Allowance (%)"
 msgstr "اضافه صورتحساب مجاز (%)"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1242
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1251
 msgid "Over Billing Allowance exceeded for Purchase Receipt Item {0} ({1}) by {2}%"
 msgstr ""
 
@@ -34189,7 +34173,7 @@ msgstr "مجاز به انتقال بیش از حد (%)"
 msgid "Overbilling of {0} {1} ignored for item {2} because you have {3} role."
 msgstr "اضافه صورتحساب {0} {1} برای مورد {2} نادیده گرفته شد زیرا شما نقش {3} را دارید."
 
-#: erpnext/controllers/accounts_controller.py:2013
+#: erpnext/controllers/accounts_controller.py:2016
 msgid "Overbilling of {} ignored because you have {} role."
 msgstr "پرداخت بیش از حد {} نادیده گرفته شد زیرا شما نقش {} را دارید."
 
@@ -34696,7 +34680,7 @@ msgstr "پرداخت شده"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:146
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1117
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1119
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:165
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:116
 #: erpnext/accounts/report/pos_register/pos_register.py:209
@@ -34929,7 +34913,7 @@ msgstr "رویه والد"
 msgid "Parent Row No"
 msgstr "شماره ردیف والد"
 
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:495
+#: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:496
 msgid "Parent Row No not found for {0}"
 msgstr "شماره ردیف والد برای {0} یافت نشد"
 
@@ -35158,7 +35142,7 @@ msgstr "قطعات در میلیون"
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:142
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:159
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:57
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1054
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1056
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:67
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:147
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:228
@@ -35184,7 +35168,7 @@ msgstr "طرف"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/party_account/party_account.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1065
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1067
 msgid "Party Account"
 msgstr "حساب طرف"
 
@@ -35211,7 +35195,7 @@ msgstr "ارز حساب طرف"
 msgid "Party Account No. (Bank Statement)"
 msgstr "شماره حساب طرف (صورتحساب بانکی)"
 
-#: erpnext/controllers/accounts_controller.py:2278
+#: erpnext/controllers/accounts_controller.py:2281
 msgid "Party Account {0} currency ({1}) and document currency ({2}) should be same"
 msgstr "واحد پول حساب طرف {0} ({1}) و واحد پول سند ({2}) باید یکسان باشند"
 
@@ -35228,6 +35212,11 @@ msgstr "حساب بانکی طرف"
 #: erpnext/accounts/doctype/payment_request/payment_request.json
 msgid "Party Details"
 msgstr "جزئیات طرف"
+
+#. Label of the party_full_name (Data) field in DocType 'Contract'
+#: erpnext/crm/doctype/contract/contract.json
+msgid "Party Full Name"
+msgstr ""
 
 #. Label of the bank_party_iban (Data) field in DocType 'Bank Transaction'
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
@@ -35312,7 +35301,7 @@ msgstr "آیتم خاص طرف"
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:84
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:54
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:44
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1048
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1050
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:54
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:141
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:219
@@ -35334,7 +35323,7 @@ msgstr "آیتم خاص طرف"
 msgid "Party Type"
 msgstr "نوع طرف"
 
-#: erpnext/accounts/party.py:819
+#: erpnext/accounts/party.py:825
 msgid "Party Type and Party can only be set for Receivable / Payable account<br><br>{0}"
 msgstr ""
 
@@ -35456,7 +35445,7 @@ msgid "Payable"
 msgstr "پرداختنی"
 
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:42
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1063
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1065
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:211
 #: erpnext/accounts/report/purchase_register/purchase_register.py:194
 #: erpnext/accounts/report/purchase_register/purchase_register.py:235
@@ -35622,7 +35611,7 @@ msgstr "ثبت پرداخت پس از اینکه شما آن را کشیدید �
 msgid "Payment Entry is already created"
 msgstr "ثبت پرداخت قبلا ایجاد شده است"
 
-#: erpnext/controllers/accounts_controller.py:1434
+#: erpnext/controllers/accounts_controller.py:1437
 msgid "Payment Entry {0} is linked against Order {1}, check if it should be pulled as advance in this invoice."
 msgstr "ثبت پرداخت {0} با سفارش {1} مرتبط است، بررسی کنید که آیا باید به عنوان پیش پرداخت در این فاکتور آورده شود."
 
@@ -35904,7 +35893,7 @@ msgstr "وضعیت پرداخت"
 #: erpnext/accounts/doctype/payment_schedule/payment_schedule.json
 #: erpnext/accounts/doctype/payment_term/payment_term.json
 #: erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1113
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1115
 #: erpnext/accounts/report/gross_profit/gross_profit.py:412
 #: erpnext/accounts/workspace/accounting/accounting.json
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:30
@@ -36968,7 +36957,7 @@ msgstr "لطفاً در برابر فاکتورهایی که «به‌روزرس
 msgid "Please create a new Accounting Dimension if required."
 msgstr "لطفاً در صورت نیاز یک بعد حسابداری جدید ایجاد کنید."
 
-#: erpnext/controllers/accounts_controller.py:729
+#: erpnext/controllers/accounts_controller.py:732
 msgid "Please create purchase from internal sale or delivery document itself"
 msgstr "لطفا خرید را از فروش داخلی یا سند تحویل خود ایجاد کنید"
 
@@ -36976,7 +36965,7 @@ msgstr "لطفا خرید را از فروش داخلی یا سند تحویل �
 msgid "Please create purchase receipt or purchase invoice for the item {0}"
 msgstr "لطفاً رسید خرید یا فاکتور خرید برای آیتم {0} ایجاد کنید"
 
-#: erpnext/stock/doctype/item/item.py:649
+#: erpnext/stock/doctype/item/item.py:655
 msgid "Please delete Product Bundle {0}, before merging {1} into {2}"
 msgstr "لطفاً قبل از ادغام {1} در {2}، باندل محصول {0} را حذف کنید"
 
@@ -37018,7 +37007,7 @@ msgstr "لطفا پنجره های بازشو را فعال کنید"
 msgid "Please enable {0} in the {1}."
 msgstr "لطفاً {0} را در {1} فعال کنید."
 
-#: erpnext/controllers/selling_controller.py:754
+#: erpnext/controllers/selling_controller.py:762
 msgid "Please enable {} in {} to allow same item in multiple rows"
 msgstr "لطفاً {} را در {} فعال کنید تا یک مورد در چندین ردیف مجاز باشد"
 
@@ -37051,7 +37040,7 @@ msgstr "لطفاً حساب را برای تغییر مقدار وارد کنی�
 msgid "Please enter Approving Role or Approving User"
 msgstr "لطفاً نقش تأیید یا تأیید کاربر را وارد کنید"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:939
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:935
 msgid "Please enter Cost Center"
 msgstr "لطفا مرکز هزینه را وارد کنید"
 
@@ -37063,7 +37052,7 @@ msgstr "لطفا تاریخ تحویل را وارد کنید"
 msgid "Please enter Employee Id of this sales person"
 msgstr "لطفا شناسه کارمند این فروشنده را وارد کنید"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:948
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:944
 msgid "Please enter Expense Account"
 msgstr "لطفا حساب هزینه را وارد کنید"
 
@@ -37072,7 +37061,7 @@ msgstr "لطفا حساب هزینه را وارد کنید"
 msgid "Please enter Item Code to get Batch Number"
 msgstr "لطفا کد مورد را برای دریافت شماره دسته وارد کنید"
 
-#: erpnext/public/js/controllers/transaction.js:2503
+#: erpnext/public/js/controllers/transaction.js:2529
 msgid "Please enter Item Code to get batch no"
 msgstr "لطفا کد مورد را برای دریافت شماره دسته وارد کنید"
 
@@ -37137,7 +37126,7 @@ msgstr "لطفا ابتدا شرکت را وارد کنید"
 msgid "Please enter company name first"
 msgstr "لطفا ابتدا نام شرکت را وارد کنید"
 
-#: erpnext/controllers/accounts_controller.py:2764
+#: erpnext/controllers/accounts_controller.py:2767
 msgid "Please enter default currency in Company Master"
 msgstr "لطفا ارز پیش‌فرض را در Company Master وارد کنید"
 
@@ -37173,7 +37162,7 @@ msgstr "لطفاً برای تأیید نام شرکت را وارد کنید"
 msgid "Please enter the phone number first"
 msgstr "لطفا ابتدا شماره تلفن را وارد کنید"
 
-#: erpnext/controllers/buying_controller.py:1007
+#: erpnext/controllers/buying_controller.py:1015
 msgid "Please enter the {schedule_date}."
 msgstr "لطفاً {schedule_date} را وارد کنید."
 
@@ -37235,7 +37224,7 @@ msgstr "لطفاً مطمئن شوید که واقعاً می‌خواهید ه�
 
 #: erpnext/stock/doctype/item/item.js:525
 msgid "Please mention 'Weight UOM' along with Weight."
-msgstr "لطفا \"وزن UOM\" را همراه با وزن ذکر کنید."
+msgstr "لطفا \"UOM وزن\" را همراه با وزن ذکر کنید."
 
 #: erpnext/accounts/general_ledger.py:622
 #: erpnext/accounts/general_ledger.py:629
@@ -37275,7 +37264,7 @@ msgstr "لطفا اول ذخیره کنید"
 msgid "Please select <b>Template Type</b> to download template"
 msgstr "لطفاً <b>نوع الگو</b> را برای دانلود الگو انتخاب کنید"
 
-#: erpnext/controllers/taxes_and_totals.py:721
+#: erpnext/controllers/taxes_and_totals.py:731
 #: erpnext/public/js/controllers/taxes_and_totals.js:721
 msgid "Please select Apply Discount On"
 msgstr "لطفاً Apply Discount On را انتخاب کنید"
@@ -37288,7 +37277,7 @@ msgstr "لطفاً BOM را در مقابل مورد {0} انتخاب کنید"
 msgid "Please select BOM for Item in Row {0}"
 msgstr "لطفاً BOM را برای مورد در ردیف {0} انتخاب کنید"
 
-#: erpnext/controllers/buying_controller.py:467
+#: erpnext/controllers/buying_controller.py:475
 msgid "Please select BOM in BOM field for Item {item_code}."
 msgstr "لطفاً BOM را در قسمت BOM برای مورد {item_code} انتخاب کردن کنید."
 
@@ -37370,7 +37359,7 @@ msgstr "لطفا لیست قیمت را انتخاب کنید"
 msgid "Please select Qty against item {0}"
 msgstr "لطفاً تعداد را در برابر مورد {0} انتخاب کنید"
 
-#: erpnext/stock/doctype/item/item.py:320
+#: erpnext/stock/doctype/item/item.py:323
 msgid "Please select Sample Retention Warehouse in Stock Settings first"
 msgstr "لطفاً ابتدا انبار نگهداری نمونه را در تنظیمات انبار انتخاب کنید"
 
@@ -37386,7 +37375,7 @@ msgstr "لطفاً تاریخ شروع و تاریخ پایان را برای م
 msgid "Please select Subcontracting Order instead of Purchase Order {0}"
 msgstr "لطفاً به جای سفارش خرید، سفارش پیمانکاری فرعی را انتخاب کنید {0}"
 
-#: erpnext/controllers/accounts_controller.py:2613
+#: erpnext/controllers/accounts_controller.py:2616
 msgid "Please select Unrealized Profit / Loss account or add default Unrealized Profit / Loss account account for company {0}"
 msgstr "لطفاً حساب سود / زیان تحقق نیافته را انتخاب کنید یا حساب سود / زیان پیش‌فرض را برای شرکت اضافه کنید {0}"
 
@@ -37402,7 +37391,7 @@ msgstr "لطفا یک شرکت را انتخاب کنید"
 #: erpnext/manufacturing/doctype/bom/bom.js:603
 #: erpnext/manufacturing/doctype/bom/bom.py:261
 #: erpnext/public/js/controllers/accounts.js:249
-#: erpnext/public/js/controllers/transaction.js:2753
+#: erpnext/public/js/controllers/transaction.js:2779
 msgid "Please select a Company first."
 msgstr "لطفا ابتدا یک شرکت را انتخاب کنید."
 
@@ -37560,7 +37549,7 @@ msgstr "لطفاً {0} را انتخاب کنید"
 msgid "Please select {0} first"
 msgstr "لطفاً ابتدا {0} را انتخاب کنید"
 
-#: erpnext/public/js/controllers/transaction.js:77
+#: erpnext/public/js/controllers/transaction.js:100
 msgid "Please set 'Apply Additional Discount On'"
 msgstr "لطفاً \"اعمال تخفیف اضافی\" را تنظیم کنید"
 
@@ -37745,7 +37734,7 @@ msgstr "لطفاً فیلتر را بر اساس کالا یا انبار تنظ
 msgid "Please set filters"
 msgstr "لطفا فیلترها را تنظیم کنید"
 
-#: erpnext/controllers/accounts_controller.py:2194
+#: erpnext/controllers/accounts_controller.py:2197
 msgid "Please set one of the following:"
 msgstr "لطفا یکی از موارد زیر را تنظیم کنید:"
 
@@ -37753,7 +37742,7 @@ msgstr "لطفا یکی از موارد زیر را تنظیم کنید:"
 msgid "Please set opening number of booked depreciations"
 msgstr ""
 
-#: erpnext/public/js/controllers/transaction.js:2205
+#: erpnext/public/js/controllers/transaction.js:2231
 msgid "Please set recurring after saving"
 msgstr "لطفاً پس از ذخیره، تکرار شونده را تنظیم کنید"
 
@@ -37824,7 +37813,7 @@ msgstr ""
 msgid "Please share this email with your support team so that they can find and fix the issue."
 msgstr "لطفاً این ایمیل را با تیم پشتیبانی خود به اشتراک بگذارید تا آنها بتوانند مشکل را پیدا کرده و برطرف کنند."
 
-#: erpnext/public/js/controllers/transaction.js:2073
+#: erpnext/public/js/controllers/transaction.js:2099
 msgid "Please specify"
 msgstr "لطفا مشخص کنید"
 
@@ -37839,7 +37828,7 @@ msgid "Please specify Company to proceed"
 msgstr "لطفاً شرکت را برای ادامه مشخص کنید"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1472
-#: erpnext/controllers/accounts_controller.py:2957
+#: erpnext/controllers/accounts_controller.py:2960
 #: erpnext/public/js/controllers/accounts.js:97
 msgid "Please specify a valid Row ID for row {0} in table {1}"
 msgstr "لطفاً یک شناسه ردیف معتبر برای ردیف {0} در جدول {1} مشخص کنید"
@@ -37852,7 +37841,7 @@ msgstr "لطفا ابتدا یک {0} را مشخص کنید."
 msgid "Please specify at least one attribute in the Attributes table"
 msgstr "لطفا حداقل یک ویژگی را در جدول Attributes مشخص کنید"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:605
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:601
 msgid "Please specify either Quantity or Valuation Rate or both"
 msgstr "لطفاً مقدار یا نرخ ارزش‌گذاری یا هر دو را مشخص کنید"
 
@@ -38033,7 +38022,7 @@ msgstr "هزینه های پستی"
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:16
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:15
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:18
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1046
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1048
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:15
 #: erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py:35
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:7
@@ -40222,7 +40211,7 @@ msgstr "مدیر ارشد خرید"
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.js:48
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:203
 #: erpnext/buying/workspace/buying/buying.json
-#: erpnext/controllers/buying_controller.py:739
+#: erpnext/controllers/buying_controller.py:747
 #: erpnext/crm/doctype/contract/contract.json
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.js:54
 #: erpnext/manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
@@ -40361,7 +40350,7 @@ msgstr "سفارش‌های خرید برای صورتحساب"
 msgid "Purchase Orders to Receive"
 msgstr "سفارش خرید برای دریافت"
 
-#: erpnext/controllers/accounts_controller.py:1833
+#: erpnext/controllers/accounts_controller.py:1836
 msgid "Purchase Orders {0} are un-linked"
 msgstr "سفارش‌های خرید {0} لغو پیوند هستند"
 
@@ -40385,8 +40374,8 @@ msgstr "لیست قیمت خرید"
 #. Label of a Link in the Stock Workspace
 #. Label of a shortcut in the Stock Workspace
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:171
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:650
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:660
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:652
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:662
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js:49
 #: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:246
@@ -41121,7 +41110,7 @@ msgstr "الگوی بازرسی کیفیت"
 msgid "Quality Inspection Template Name"
 msgstr "نام الگوی بازرسی کیفیت"
 
-#: erpnext/public/js/controllers/transaction.js:334
+#: erpnext/public/js/controllers/transaction.js:360
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:165
 msgid "Quality Inspection(s)"
 msgstr "بازرسی(های) کیفیت"
@@ -42133,7 +42122,7 @@ msgstr "سطح سفارش مجدد"
 #. Label of the warehouse_reorder_qty (Float) field in DocType 'Item Reorder'
 #: erpnext/stock/doctype/item_reorder/item_reorder.json
 msgid "Re-order Qty"
-msgstr "تعداد سفارش مجدد"
+msgstr "مقدار سفارش مجدد"
 
 #: erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py:227
 msgid "Reached Root"
@@ -42305,7 +42294,7 @@ msgid "Receivable / Payable Account"
 msgstr "حساب دریافتنی / پرداختنی"
 
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:71
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1061
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1063
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:243
 #: erpnext/accounts/report/sales_register/sales_register.py:217
 #: erpnext/accounts/report/sales_register/sales_register.py:271
@@ -42787,7 +42776,7 @@ msgstr "مرجع #{0} به تاریخ {1}"
 msgid "Reference Date"
 msgstr "تاریخ مرجع"
 
-#: erpnext/public/js/controllers/transaction.js:2311
+#: erpnext/public/js/controllers/transaction.js:2337
 msgid "Reference Date for Early Payment Discount"
 msgstr "تاریخ مرجع برای تخفیف پرداخت زودهنگام"
 
@@ -43111,7 +43100,7 @@ msgstr "منظم"
 msgid "Rejected"
 msgstr "رد شده"
 
-#: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:202
+#: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:203
 msgid "Rejected "
 msgstr "رد شده "
 
@@ -43215,7 +43204,7 @@ msgstr "مبلغ باقی مانده"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:187
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:156
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1135
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1137
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:178
 msgid "Remaining Balance"
 msgstr "موجودی باقی مانده"
@@ -43268,7 +43257,7 @@ msgstr "ملاحظات"
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:159
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:198
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:269
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1167
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1169
 #: erpnext/accounts/report/general_ledger/general_ledger.html:84
 #: erpnext/accounts/report/general_ledger/general_ledger.html:110
 #: erpnext/accounts/report/general_ledger/general_ledger.py:742
@@ -44017,7 +44006,7 @@ msgstr "مقدار رزرو شده"
 msgid "Reserved Quantity for Production"
 msgstr "مقدار رزرو شده برای تولید"
 
-#: erpnext/stock/stock_ledger.py:2147
+#: erpnext/stock/stock_ledger.py:2155
 msgid "Reserved Serial No."
 msgstr "شماره سریال رزرو شده"
 
@@ -44033,11 +44022,11 @@ msgstr "شماره سریال رزرو شده"
 #: erpnext/stock/doctype/pick_list/pick_list.js:153
 #: erpnext/stock/report/reserved_stock/reserved_stock.json
 #: erpnext/stock/report/stock_balance/stock_balance.py:499
-#: erpnext/stock/stock_ledger.py:2131
+#: erpnext/stock/stock_ledger.py:2139
 msgid "Reserved Stock"
 msgstr "موجودی رزرو شده"
 
-#: erpnext/stock/stock_ledger.py:2177
+#: erpnext/stock/stock_ledger.py:2185
 msgid "Reserved Stock for Batch"
 msgstr "موجودی رزرو شده برای دسته"
 
@@ -44049,7 +44038,7 @@ msgstr "موجودی رزرو شده برای مواد اولیه"
 msgid "Reserved Stock for Sub-assembly"
 msgstr "موجودی رزرو شده برای زیر مونتاژ"
 
-#: erpnext/controllers/buying_controller.py:476
+#: erpnext/controllers/buying_controller.py:484
 msgid "Reserved Warehouse is mandatory for the Item {item_code} in Raw Materials supplied."
 msgstr "انبار رزرو شده برای آیتم {item_code} در مواد خام عرضه شده الزامی است."
 
@@ -44863,7 +44852,7 @@ msgstr "مسیریابی"
 msgid "Routing Name"
 msgstr "نام مسیریابی"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:667
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:663
 msgid "Row #"
 msgstr "ردیف #"
 
@@ -44901,7 +44890,7 @@ msgstr "ردیف #{0} (جدول پرداخت): مبلغ باید منفی باش
 msgid "Row #{0} (Payment Table): Amount must be positive"
 msgstr "ردیف #{0} (جدول پرداخت): مبلغ باید مثبت باشد"
 
-#: erpnext/stock/doctype/item/item.py:495
+#: erpnext/stock/doctype/item/item.py:498
 msgid "Row #{0}: A reorder entry already exists for warehouse {1} with reorder type {2}."
 msgstr "ردیف #{0}: یک ورودی سفارش مجدد از قبل برای انبار {1} با نوع سفارش مجدد {2} وجود دارد."
 
@@ -44922,7 +44911,7 @@ msgstr "ردیف #{0}: انبار پذیرفته شده و انبار مرجوع
 msgid "Row #{0}: Accepted Warehouse is mandatory for the accepted Item {1}"
 msgstr "ردیف #{0}: انبار پذیرفته شده برای مورد پذیرفته شده اجباری است {1}"
 
-#: erpnext/controllers/accounts_controller.py:1117
+#: erpnext/controllers/accounts_controller.py:1120
 msgid "Row #{0}: Account {1} does not belong to company {2}"
 msgstr "ردیف #{0}: حساب {1} به شرکت {2} تعلق ندارد"
 
@@ -44963,27 +44952,27 @@ msgstr "ردیف #{0}: شماره دسته {1} قبلاً انتخاب شده ا
 msgid "Row #{0}: Cannot allocate more than {1} against payment term {2}"
 msgstr "ردیف #{0}: نمی‌توان بیش از {1} را در مقابل مدت پرداخت {2} تخصیص داد"
 
-#: erpnext/controllers/accounts_controller.py:3524
+#: erpnext/controllers/accounts_controller.py:3527
 msgid "Row #{0}: Cannot delete item {1} which has already been billed."
 msgstr "ردیف #{0}: نمی‌توان مورد {1} را که قبلاً صورتحساب شده است حذف کرد."
 
-#: erpnext/controllers/accounts_controller.py:3498
+#: erpnext/controllers/accounts_controller.py:3501
 msgid "Row #{0}: Cannot delete item {1} which has already been delivered"
 msgstr "ردیف #{0}: نمی‌توان مورد {1} را که قبلاً تحویل داده شده حذف کرد"
 
-#: erpnext/controllers/accounts_controller.py:3517
+#: erpnext/controllers/accounts_controller.py:3520
 msgid "Row #{0}: Cannot delete item {1} which has already been received"
 msgstr "ردیف #{0}: نمی‌توان مورد {1} را که قبلاً دریافت کرده است حذف کرد"
 
-#: erpnext/controllers/accounts_controller.py:3504
+#: erpnext/controllers/accounts_controller.py:3507
 msgid "Row #{0}: Cannot delete item {1} which has work order assigned to it."
 msgstr "ردیف #{0}: نمی‌توان مورد {1} را که دستور کار به آن اختصاص داده است حذف کرد."
 
-#: erpnext/controllers/accounts_controller.py:3510
+#: erpnext/controllers/accounts_controller.py:3513
 msgid "Row #{0}: Cannot delete item {1} which is assigned to customer's purchase order."
 msgstr "ردیف #{0}: نمی‌توان مورد {1} را که به سفارش خرید مشتری اختصاص داده است حذف کرد."
 
-#: erpnext/controllers/accounts_controller.py:3765
+#: erpnext/controllers/accounts_controller.py:3768
 msgid "Row #{0}: Cannot set Rate if the billed amount is greater than the amount for Item {1}."
 msgstr ""
 
@@ -45103,7 +45092,7 @@ msgstr "ردیف #{0}: مورد {1} وجود ندارد"
 msgid "Row #{0}: Item {1} has been picked, please reserve stock from the Pick List."
 msgstr "ردیف #{0}: مورد {1} انتخاب شده است، لطفاً موجودی را از فهرست انتخاب رزرو کنید."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:729
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:725
 msgid "Row #{0}: Item {1} is not a Serialized/Batched Item. It cannot have a Serial No/Batch No against it."
 msgstr "ردیف #{0}: آیتم {1} یک آیتم سریال/دسته‌ای نیست. نمی‌تواند یک شماره سریال / شماره دسته در مقابل آن داشته باشد."
 
@@ -45159,7 +45148,7 @@ msgstr "ردیف #{0}: لطفاً شماره BOM را در آیتم‌های ا�
 msgid "Row #{0}: Please select the Sub Assembly Warehouse"
 msgstr "ردیف #{0}: لطفاً انبار زیر مونتاژ را انتخاب کنید"
 
-#: erpnext/stock/doctype/item/item.py:502
+#: erpnext/stock/doctype/item/item.py:505
 msgid "Row #{0}: Please set reorder quantity"
 msgstr "ردیف #{0}: لطفاً مقدار سفارش مجدد را تنظیم کنید"
 
@@ -45192,8 +45181,8 @@ msgstr ""
 msgid "Row #{0}: Quality Inspection {1} was rejected for item {2}"
 msgstr ""
 
-#: erpnext/controllers/accounts_controller.py:1274
-#: erpnext/controllers/accounts_controller.py:3624
+#: erpnext/controllers/accounts_controller.py:1277
+#: erpnext/controllers/accounts_controller.py:3627
 msgid "Row #{0}: Quantity for Item {1} cannot be zero."
 msgstr "ردیف #{0}: مقدار آیتم {1} نمی‌تواند صفر باشد."
 
@@ -45230,7 +45219,7 @@ msgstr ""
 msgid "Row #{0}: Scrap Item Qty cannot be zero"
 msgstr "ردیف #{0}: مقدار آیتم ضایعات نمی‌تواند صفر باشد"
 
-#: erpnext/controllers/selling_controller.py:230
+#: erpnext/controllers/selling_controller.py:238
 msgid "Row #{0}: Selling rate for item {1} is lower than its {2}.\n"
 "\t\t\t\t\tSelling {3} should be atleast {4}.<br><br>Alternatively,\n"
 "\t\t\t\t\tyou can disable selling price validation in {5} to bypass\n"
@@ -45314,7 +45303,7 @@ msgstr "ردیف #{0}: موجودی برای رزرو مورد {1} در انبا
 msgid "Row #{0}: The batch {1} has already expired."
 msgstr "ردیف #{0}: دسته {1} قبلاً منقضی شده است."
 
-#: erpnext/stock/doctype/item/item.py:511
+#: erpnext/stock/doctype/item/item.py:514
 msgid "Row #{0}: The warehouse {1} is not a child warehouse of a group warehouse {2}"
 msgstr ""
 
@@ -45354,39 +45343,39 @@ msgstr "ردیف #{0}: {1} از {2} باید {3} باشد. لطفاً {1} را �
 msgid "Row #{1}: Warehouse is mandatory for stock Item {0}"
 msgstr "ردیف #{1}: انبار برای کالای موجودی {0} اجباری است"
 
-#: erpnext/controllers/buying_controller.py:259
+#: erpnext/controllers/buying_controller.py:267
 msgid "Row #{idx}: Cannot select Supplier Warehouse while suppling raw materials to subcontractor."
 msgstr "ردیف #{idx}: هنگام تامین مواد خام به پیمانکار فرعی، نمی‌توان انبار تامین کننده را انتخاب کرد."
 
-#: erpnext/controllers/buying_controller.py:406
+#: erpnext/controllers/buying_controller.py:414
 msgid "Row #{idx}: Item rate has been updated as per valuation rate since its an internal stock transfer."
 msgstr "ردیف #{idx}: نرخ آیتم براساس نرخ ارزش‌گذاری به‌روزرسانی شده است، زیرا یک انتقال داخلی موجودی است."
 
-#: erpnext/controllers/buying_controller.py:881
+#: erpnext/controllers/buying_controller.py:889
 msgid "Row #{idx}: Please enter a location for the asset item {item_code}."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:537
+#: erpnext/controllers/buying_controller.py:545
 msgid "Row #{idx}: Received Qty must be equal to Accepted + Rejected Qty for Item {item_code}."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:550
+#: erpnext/controllers/buying_controller.py:558
 msgid "Row #{idx}: {field_label} can not be negative for item {item_code}."
 msgstr "ردیف #{idx}: {field_label} نمی‌تواند برای مورد {item_code} منفی باشد."
 
-#: erpnext/controllers/buying_controller.py:496
+#: erpnext/controllers/buying_controller.py:504
 msgid "Row #{idx}: {field_label} is mandatory."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:518
+#: erpnext/controllers/buying_controller.py:526
 msgid "Row #{idx}: {field_label} is not allowed in Purchase Return."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:250
+#: erpnext/controllers/buying_controller.py:258
 msgid "Row #{idx}: {from_warehouse_field} and {to_warehouse_field} cannot be same."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:999
+#: erpnext/controllers/buying_controller.py:1007
 msgid "Row #{idx}: {schedule_date} cannot be before {transaction_date}."
 msgstr ""
 
@@ -45451,7 +45440,7 @@ msgstr "ردیف #{}: {}"
 msgid "Row #{}: {} {} does not exist."
 msgstr "ردیف #{}: {} {} وجود ندارد."
 
-#: erpnext/stock/doctype/item/item.py:1403
+#: erpnext/stock/doctype/item/item.py:1397
 msgid "Row #{}: {} {} doesn't belong to Company {}. Please select valid {}."
 msgstr "ردیف #{}: {} {} به شرکت {} تعلق ندارد. لطفاً {} معتبر را انتخاب کنید."
 
@@ -45523,11 +45512,11 @@ msgstr "ردیف {0}: صورتحساب مواد برای آیتم {1} یافت �
 msgid "Row {0}: Both Debit and Credit values cannot be zero"
 msgstr "ردیف {0}: هر دو مقدار بدهی و اعتبار نمی‌توانند صفر باشند"
 
-#: erpnext/controllers/selling_controller.py:222
+#: erpnext/controllers/selling_controller.py:230
 msgid "Row {0}: Conversion Factor is mandatory"
 msgstr "ردیف {0}: ضریب تبدیل اجباری است"
 
-#: erpnext/controllers/accounts_controller.py:2995
+#: erpnext/controllers/accounts_controller.py:2998
 msgid "Row {0}: Cost Center {1} does not belong to Company {2}"
 msgstr "ردیف {0}: مرکز هزینه {1} به شرکت {2} تعلق ندارد"
 
@@ -45547,11 +45536,11 @@ msgstr "ردیف {0}: واحد پول BOM #{1} باید برابر با ارز �
 msgid "Row {0}: Debit entry can not be linked with a {1}"
 msgstr "ردیف {0}: ورودی بدهی را نمی‌توان با یک {1} پیوند داد"
 
-#: erpnext/controllers/selling_controller.py:776
+#: erpnext/controllers/selling_controller.py:784
 msgid "Row {0}: Delivery Warehouse ({1}) and Customer Warehouse ({2}) can not be same"
 msgstr "ردیف {0}: انبار تحویل ({1}) و انبار مشتری ({2}) نمی‌توانند یکسان باشند"
 
-#: erpnext/controllers/accounts_controller.py:2529
+#: erpnext/controllers/accounts_controller.py:2532
 msgid "Row {0}: Due Date in the Payment Terms table cannot be before Posting Date"
 msgstr "ردیف {0}: تاریخ سررسید در جدول شرایط پرداخت نمی‌تواند قبل از تاریخ ارسال باشد"
 
@@ -45560,7 +45549,7 @@ msgid "Row {0}: Either Delivery Note Item or Packed Item reference is mandatory.
 msgstr "ردیف {0}: مرجع مورد یادداشت تحویل یا کالای بسته بندی شده اجباری است."
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1010
-#: erpnext/controllers/taxes_and_totals.py:1205
+#: erpnext/controllers/taxes_and_totals.py:1215
 msgid "Row {0}: Exchange Rate is mandatory"
 msgstr "ردیف {0}: نرخ ارز اجباری است"
 
@@ -45609,11 +45598,11 @@ msgstr "ردیف {0}: مقدار ساعت باید بزرگتر از صفر با
 msgid "Row {0}: Invalid reference {1}"
 msgstr "ردیف {0}: مرجع نامعتبر {1}"
 
-#: erpnext/controllers/taxes_and_totals.py:142
+#: erpnext/controllers/taxes_and_totals.py:143
 msgid "Row {0}: Item Tax template updated as per validity and rate applied"
 msgstr "ردیف {0}: الگوی مالیات آیتم بر اساس اعتبار و نرخ اعمال شده به روز شد"
 
-#: erpnext/controllers/selling_controller.py:541
+#: erpnext/controllers/selling_controller.py:549
 msgid "Row {0}: Item rate has been updated as per valuation rate since its an internal stock transfer"
 msgstr "ردیف {0}: نرخ اقلام براساس نرخ ارزش‌گذاری به‌روزرسانی شده است، زیرا یک انتقال داخلی موجودی است"
 
@@ -45733,7 +45722,7 @@ msgstr ""
 msgid "Row {0}: The item {1}, quantity must be positive number"
 msgstr "ردیف {0}: مورد {1}، مقدار باید عدد مثبت باشد"
 
-#: erpnext/controllers/accounts_controller.py:2972
+#: erpnext/controllers/accounts_controller.py:2975
 msgid "Row {0}: The {3} Account {1} does not belong to the company {2}"
 msgstr ""
 
@@ -45750,7 +45739,7 @@ msgstr "ردیف {0}: ضریب تبدیل UOM اجباری است"
 msgid "Row {0}: Workstation or Workstation Type is mandatory for an operation {1}"
 msgstr ""
 
-#: erpnext/controllers/accounts_controller.py:1011
+#: erpnext/controllers/accounts_controller.py:1014
 msgid "Row {0}: user has not applied the rule {1} on the item {2}"
 msgstr "ردیف {0}: کاربر قانون {1} را در مورد {2} اعمال نکرده است"
 
@@ -45762,7 +45751,7 @@ msgstr "ردیف {0}: حساب {1} قبلاً برای بعد حسابداری {
 msgid "Row {0}: {1} must be greater than 0"
 msgstr "ردیف {0}: {1} باید بزرگتر از 0 باشد"
 
-#: erpnext/controllers/accounts_controller.py:706
+#: erpnext/controllers/accounts_controller.py:709
 msgid "Row {0}: {1} {2} cannot be same as {3} (Party Account) {4}"
 msgstr "ردیف {0}: {1} {2} نمی‌تواند مانند {3} (حساب طرف) {4}"
 
@@ -45778,7 +45767,7 @@ msgstr ""
 msgid "Row {1}: Quantity ({0}) cannot be a fraction. To allow this, disable '{2}' in UOM {3}."
 msgstr "ردیف {1}: مقدار ({0}) نمی‌تواند کسری باشد. برای اجازه دادن به این کار، \"{2}\" را در UOM {3} غیرفعال کنید."
 
-#: erpnext/controllers/buying_controller.py:863
+#: erpnext/controllers/buying_controller.py:871
 msgid "Row {idx}: Asset Naming Series is mandatory for the auto creation of assets for item {item_code}."
 msgstr ""
 
@@ -45804,7 +45793,7 @@ msgstr "ردیف‌ها در {0} حذف شدند"
 msgid "Rows with Same Account heads will be merged on Ledger"
 msgstr "ردیف هایی با سرهای حساب یکسان در دفتر ادغام می‌شوند"
 
-#: erpnext/controllers/accounts_controller.py:2539
+#: erpnext/controllers/accounts_controller.py:2542
 msgid "Rows with duplicate due dates in other rows were found: {0}"
 msgstr "ردیف‌هایی با تاریخ سررسید تکراری در ردیف‌های دیگر یافت شد: {0}"
 
@@ -45874,7 +45863,7 @@ msgstr "SLA در وضعیت تکمیل شد"
 msgid "SLA Paused On"
 msgstr "SLA متوقف شد"
 
-#: erpnext/public/js/utils.js:1167
+#: erpnext/public/js/utils.js:1163
 msgid "SLA is on hold since {0}"
 msgstr "SLA از {0} در حالت تعلیق است"
 
@@ -46275,7 +46264,7 @@ msgstr "فرصت های فروش بر اساس منبع"
 #: erpnext/accounts/report/sales_register/sales_register.py:238
 #: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
 #: erpnext/buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#: erpnext/controllers/selling_controller.py:462
+#: erpnext/controllers/selling_controller.py:470
 #: erpnext/crm/doctype/contract/contract.json
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.js:65
 #: erpnext/maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json
@@ -46401,7 +46390,7 @@ msgstr "سفارش فروش {0} ارسال نشده است"
 msgid "Sales Order {0} is not valid"
 msgstr "سفارش فروش {0} معتبر نیست"
 
-#: erpnext/controllers/selling_controller.py:443
+#: erpnext/controllers/selling_controller.py:451
 #: erpnext/manufacturing/doctype/work_order/work_order.py:301
 msgid "Sales Order {0} is {1}"
 msgstr "سفارش فروش {0} {1} است"
@@ -46452,7 +46441,7 @@ msgstr "سفارش‌های فروش برای تحویل"
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:122
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1156
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1158
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:99
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:194
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:73
@@ -46550,7 +46539,7 @@ msgstr "خلاصه پرداخت فروش"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:156
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:137
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:128
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1153
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1155
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:105
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:191
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:79
@@ -46570,7 +46559,7 @@ msgstr "خلاصه پرداخت فروش"
 msgid "Sales Person"
 msgstr "شخص فروش"
 
-#: erpnext/controllers/selling_controller.py:204
+#: erpnext/controllers/selling_controller.py:212
 msgid "Sales Person <b>{0}</b> is disabled."
 msgstr ""
 
@@ -46851,7 +46840,7 @@ msgstr "انبار نگهداری نمونه"
 
 #. Label of the sample_size (Float) field in DocType 'Quality Inspection'
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:93
-#: erpnext/public/js/controllers/transaction.js:2369
+#: erpnext/public/js/controllers/transaction.js:2395
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Sample Size"
 msgstr "اندازه‌ی نمونه"
@@ -47389,7 +47378,7 @@ msgstr "انتخاب آیتم‌ها"
 msgid "Select Items based on Delivery Date"
 msgstr "آیتم‌ها را بر اساس تاریخ تحویل انتخاب کنید"
 
-#: erpnext/public/js/controllers/transaction.js:2405
+#: erpnext/public/js/controllers/transaction.js:2431
 msgid "Select Items for Quality Inspection"
 msgstr "انتخاب آیتم‌ها برای بازرسی کیفیت"
 
@@ -47530,7 +47519,7 @@ msgstr "ابتدا شرکت را انتخاب کنید"
 msgid "Select company name first."
 msgstr "ابتدا نام شرکت را انتخاب کنید"
 
-#: erpnext/controllers/accounts_controller.py:2785
+#: erpnext/controllers/accounts_controller.py:2788
 msgid "Select finance book for the item {0} at row {1}"
 msgstr "دفتر مالی را برای مورد {0} در ردیف {1} انتخاب کنید"
 
@@ -47744,7 +47733,7 @@ msgid "Send Now"
 msgstr "در حال حاضر ارسال"
 
 #. Label of the send_sms (Button) field in DocType 'SMS Center'
-#: erpnext/public/js/controllers/transaction.js:517
+#: erpnext/public/js/controllers/transaction.js:543
 #: erpnext/selling/doctype/sms_center/sms_center.json
 msgid "Send SMS"
 msgstr "ارسال پیامک"
@@ -47902,7 +47891,7 @@ msgstr "شماره های سریال / دسته ای"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:74
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:114
-#: erpnext/public/js/controllers/transaction.js:2382
+#: erpnext/public/js/controllers/transaction.js:2408
 #: erpnext/public/js/utils/serial_no_batch_selector.js:421
 #: erpnext/selling/doctype/installation_note_item/installation_note_item.json
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
@@ -47951,7 +47940,7 @@ msgstr "دفتر شماره سریال"
 msgid "Serial No Range"
 msgstr "محدوده شماره سریال"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1894
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1895
 msgid "Serial No Reserved"
 msgstr "شماره سریال رزرو شده"
 
@@ -47991,7 +47980,7 @@ msgstr "شماره سریال و دسته"
 msgid "Serial No and Batch Selector cannot be use when Use Serial / Batch Fields is enabled."
 msgstr "انتخاب‌گر شماره سریال و دسته زمانی که فیلدهای شماره سریال / دسته فعال شده‌اند، قابل استفاده نیست."
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:859
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:860
 msgid "Serial No is mandatory"
 msgstr "شماره سریال اجباری است"
 
@@ -48020,7 +48009,7 @@ msgstr "شماره سریال {0} به آیتم {1} تعلق ندارد"
 msgid "Serial No {0} does not exist"
 msgstr "شماره سریال {0} وجود ندارد"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2623
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2624
 msgid "Serial No {0} does not exists"
 msgstr "شماره سریال {0} وجود ندارد"
 
@@ -48028,7 +48017,7 @@ msgstr "شماره سریال {0} وجود ندارد"
 msgid "Serial No {0} is already added"
 msgstr "شماره سریال {0} قبلاً اضافه شده است"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:357
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:358
 msgid "Serial No {0} is not present in the {1} {2}, hence you can't return it against the {1} {2}"
 msgstr "شماره سریال {0} در {1} {2} وجود ندارد، بنابراین نمی‌توانید آن را در برابر {1} {2} برگردانید"
 
@@ -48065,11 +48054,11 @@ msgstr "شماره های سریال / شماره های دسته ای"
 msgid "Serial Nos and Batches"
 msgstr "شماره های سریال و دسته ها"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1370
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1371
 msgid "Serial Nos are created successfully"
 msgstr "شماره های سریال با موفقیت ایجاد شد"
 
-#: erpnext/stock/stock_ledger.py:2137
+#: erpnext/stock/stock_ledger.py:2145
 msgid "Serial Nos are reserved in Stock Reservation Entries, you need to unreserve them before proceeding."
 msgstr "شماره های سریال در ورودی های رزرو موجودی رزرو شده اند، قبل از ادامه باید آنها را لغو رزرو کنید."
 
@@ -48143,11 +48132,11 @@ msgstr "سریال و دسته"
 msgid "Serial and Batch Bundle"
 msgstr "باندل سریال و دسته"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1598
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1599
 msgid "Serial and Batch Bundle created"
 msgstr "باندل سریال و دسته ایجاد شد"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1664
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1665
 msgid "Serial and Batch Bundle updated"
 msgstr "باندل سریال و دسته به روز شد"
 
@@ -48499,12 +48488,12 @@ msgid "Service Stop Date"
 msgstr "تاریخ توقف خدمات"
 
 #: erpnext/accounts/deferred_revenue.py:44
-#: erpnext/public/js/controllers/transaction.js:1420
+#: erpnext/public/js/controllers/transaction.js:1446
 msgid "Service Stop Date cannot be after Service End Date"
 msgstr "تاریخ توقف سرویس نمی‌تواند بعد از تاریخ پایان سرویس باشد"
 
 #: erpnext/accounts/deferred_revenue.py:41
-#: erpnext/public/js/controllers/transaction.js:1417
+#: erpnext/public/js/controllers/transaction.js:1443
 msgid "Service Stop Date cannot be before Service Start Date"
 msgstr "تاریخ توقف سرویس نمی‌تواند قبل از تاریخ شروع سرویس باشد"
 
@@ -49939,7 +49928,7 @@ msgstr "هزینه های رتبه بندی استاندارد"
 
 #: erpnext/setup/setup_wizard/operations/defaults_setup.py:70
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:463
-#: erpnext/stock/doctype/item/item.py:245
+#: erpnext/stock/doctype/item/item.py:248
 msgid "Standard Selling"
 msgstr "فروش استاندارد"
 
@@ -50769,7 +50758,7 @@ msgstr "موجودی دریافت شده اما صورتحساب نشده"
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Reconciliation'
 #. Label of a Link in the Stock Workspace
 #: erpnext/setup/workspace/home/home.json
-#: erpnext/stock/doctype/item/item.py:612
+#: erpnext/stock/doctype/item/item.py:618
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.json
 #: erpnext/stock/workspace/stock/stock.json
 msgid "Stock Reconciliation"
@@ -50780,7 +50769,7 @@ msgstr "تطبیق موجودی"
 msgid "Stock Reconciliation Item"
 msgstr "آیتم تطبیق موجودی"
 
-#: erpnext/stock/doctype/item/item.py:612
+#: erpnext/stock/doctype/item/item.py:618
 msgid "Stock Reconciliations"
 msgstr "تطبیق‌های موجودی"
 
@@ -50815,7 +50804,7 @@ msgstr "تنظیمات ارسال مجدد موجودی"
 #: erpnext/stock/doctype/pick_list/pick_list.js:150
 #: erpnext/stock/doctype/pick_list/pick_list.js:155
 #: erpnext/stock/doctype/stock_entry/stock_entry_dashboard.py:25
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:706
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:702
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:575
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1138
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1398
@@ -51215,7 +51204,7 @@ msgstr "دستور کار متوقف شده را نمی‌توان لغو کرد
 #: erpnext/setup/doctype/company/company.py:286
 #: erpnext/setup/setup_wizard/operations/defaults_setup.py:33
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:502
-#: erpnext/stock/doctype/item/item.py:282
+#: erpnext/stock/doctype/item/item.py:285
 msgid "Stores"
 msgstr "مغازه ها"
 
@@ -51750,7 +51739,7 @@ msgstr "با موفقیت تطبیق کرد"
 msgid "Successfully Set Supplier"
 msgstr "تامین کننده با موفقیت تنظیم شد"
 
-#: erpnext/stock/doctype/item/item.py:339
+#: erpnext/stock/doctype/item/item.py:342
 msgid "Successfully changed Stock UOM, please redefine conversion factors for new UOM."
 msgstr "UOM موجودی با موفقیت تغییر کرد، لطفاً فاکتورهای تبدیل را برای UOM جدید دوباره تعریف کنید."
 
@@ -52052,7 +52041,7 @@ msgstr "جزئیات تامین کننده"
 #: erpnext/accounts/doctype/tax_rule/tax_rule.json
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:111
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:87
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1160
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1162
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:198
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:181
 #: erpnext/accounts/report/purchase_register/purchase_register.js:27
@@ -52152,7 +52141,7 @@ msgstr "خلاصه دفتر تامین کننده"
 #. Label of the supplier_name (Data) field in DocType 'Purchase Receipt'
 #. Label of the supplier_name (Data) field in DocType 'Stock Entry'
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1077
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1079
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:156
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:198
 #: erpnext/accounts/report/purchase_register/purchase_register.py:177
@@ -52641,7 +52630,7 @@ msgstr "سیستم به طور خودکار شماره سریال / دسته ر�
 msgid "System will fetch all the entries if limit value is zero."
 msgstr "سیستم تمامی ثبت‌ها را واکشی خواهد کرد اگر مقدار حد صفر باشد."
 
-#: erpnext/controllers/accounts_controller.py:1975
+#: erpnext/controllers/accounts_controller.py:1978
 msgid "System will not check over billing since amount for Item {0} in {1} is zero"
 msgstr "سیستم صورتحساب را بررسی نمی‌کند زیرا مبلغ مورد {0} در {1} صفر است"
 
@@ -52900,7 +52889,7 @@ msgstr "خطای رزرو انبار هدف"
 msgid "Target Warehouse is required before Submit"
 msgstr ""
 
-#: erpnext/controllers/selling_controller.py:782
+#: erpnext/controllers/selling_controller.py:790
 msgid "Target Warehouse is set for some items but the customer is not an internal customer."
 msgstr "انبار هدف برای برخی آیتم‌ها تنظیم شده است اما مشتری، یک مشتری داخلی نیست."
 
@@ -53139,7 +53128,7 @@ msgstr "تفکیک مالیاتی"
 msgid "Tax Category"
 msgstr "دسته مالیاتی"
 
-#: erpnext/controllers/buying_controller.py:194
+#: erpnext/controllers/buying_controller.py:202
 msgid "Tax Category has been changed to \"Total\" because all the Items are non-stock items"
 msgstr "دسته مالیات به \"کل\" تغییر یافته است زیرا همه آیتم‌ها، آیتم‌های غیر موجودی هستند"
 
@@ -53344,7 +53333,7 @@ msgstr "مالیات فقط برای مبلغی که بیش از آستانه ت
 #. Label of the taxable_amount (Currency) field in DocType 'Tax Withheld
 #. Vouchers'
 #: erpnext/accounts/doctype/tax_withheld_vouchers/tax_withheld_vouchers.json
-#: erpnext/controllers/taxes_and_totals.py:1125
+#: erpnext/controllers/taxes_and_totals.py:1135
 msgid "Taxable Amount"
 msgstr "مبلغ مشمول مالیات"
 
@@ -53483,7 +53472,7 @@ msgstr "مالیات ها و هزینه های کسر شده"
 msgid "Taxes and Charges Deducted (Company Currency)"
 msgstr "مالیات ها و هزینه های کسر شده (ارز شرکت)"
 
-#: erpnext/stock/doctype/item/item.py:352
+#: erpnext/stock/doctype/item/item.py:355
 msgid "Taxes row #{0}: {1} cannot be smaller than {2}"
 msgstr ""
 
@@ -53769,7 +53758,7 @@ msgstr "الگوی شرایط و ضوابط"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/territory_item/territory_item.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:134
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1144
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1146
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:93
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:182
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:67
@@ -53873,7 +53862,7 @@ msgstr "دسترسی به درخواست پیش فاکتور از پورتال �
 msgid "The BOM which will be replaced"
 msgstr "BOM که جایگزین خواهد شد"
 
-#: erpnext/stock/serial_batch_bundle.py:1274
+#: erpnext/stock/serial_batch_bundle.py:1306
 msgid "The Batch {0} has negative quantity {1} in warehouse {2}. Please correct the quantity."
 msgstr ""
 
@@ -53925,7 +53914,7 @@ msgstr ""
 msgid "The Serial No at Row #{0}: {1} is not available in warehouse {2}."
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1891
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1892
 msgid "The Serial No {0} is reserved against the {1} {2} and cannot be used for any other transaction."
 msgstr ""
 
@@ -54008,7 +53997,7 @@ msgstr "دارایی های زیر به طور خودکار ورودی های ا
 msgid "The following batches are expired, please restock them: <br> {0}"
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:849
+#: erpnext/stock/doctype/item/item.py:843
 msgid "The following deleted attributes exist in Variants but not in the Template. You can either delete the Variants or keep the attribute(s) in template."
 msgstr "ویژگی های حذف شده زیر در گونه‌ها وجود دارد اما در قالب وجود ندارد. می‌توانید گونه‌ها را حذف کنید یا ویژگی(ها) را در قالب نگه دارید."
 
@@ -54033,15 +54022,15 @@ msgstr "وزن ناخالص بسته. معمولاً وزن خالص + وزن م
 msgid "The holiday on {0} is not between From Date and To Date"
 msgstr "تعطیلات در {0} بین از تاریخ و تا تاریخ نیست"
 
-#: erpnext/controllers/buying_controller.py:1066
+#: erpnext/controllers/buying_controller.py:1074
 msgid "The item {item} is not marked as {type_of} item. You can enable it as {type_of} item from its Item master."
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:614
+#: erpnext/stock/doctype/item/item.py:620
 msgid "The items {0} and {1} are present in the following {2} :"
 msgstr "موارد {0} و {1} در {2} زیر موجود هستند:"
 
-#: erpnext/controllers/buying_controller.py:1059
+#: erpnext/controllers/buying_controller.py:1067
 msgid "The items {items} are not marked as {type_of} item. You can enable them as {type_of} item from their Item masters."
 msgstr ""
 
@@ -54143,8 +54132,8 @@ msgstr "مورد انتخاب شده نمی‌تواند دسته ای داشت�
 msgid "The seller and the buyer cannot be the same"
 msgstr "فروشنده و خریدار نمی‌توانند یکسان باشند"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:142
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:154
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:143
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:155
 msgid "The serial and batch bundle {0} not linked to {1} {2}"
 msgstr "باندل سریال و دسته {0} به {1} {2} مرتبط نیست"
 
@@ -54168,7 +54157,7 @@ msgstr "اشتراک‌گذاری‌ها با {0} وجود ندارند"
 msgid "The stock for the item {0} in the {1} warehouse was negative on the {2}. You should create a positive entry {3} before the date {4} and time {5} to post the correct valuation rate. For more details, please read the <a href='https://docs.erpnext.com/docs/user/manual/en/stock-adjustment-cogs-with-negative-stock'>documentation<a>."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:700
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:696
 msgid "The stock has been reserved for the following Items and Warehouses, un-reserve the same to {0} the Stock Reconciliation: <br /><br /> {1}"
 msgstr "موجودی برای اقلام و انبارهای زیر رزرو شده است، همان را در {0} تطبیق موجودی لغو کنید: <br /><br /> {1}"
 
@@ -54181,11 +54170,11 @@ msgstr "همگام سازی در پس زمینه شروع شده است، لطف
 msgid "The task has been enqueued as a background job."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:994
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:990
 msgid "The task has been enqueued as a background job. In case there is any issue on processing in background, the system will add a comment about the error on this Stock Reconciliation and revert to the Draft stage"
 msgstr "تسک به عنوان یک کار پس زمینه در نوبت قرار گرفته است. در صورت وجود هرگونه مشکل در پردازش در پس‌زمینه، سیستم نظری در مورد خطا در این تطبیق موجودی اضافه می‌کند و به مرحله پیش‌نویس باز می‌گردد."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1005
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1001
 msgid "The task has been enqueued as a background job. In case there is any issue on processing in background, the system will add a comment about the error on this Stock Reconciliation and revert to the Submitted stage"
 msgstr "تسک به عنوان یک کار پس زمینه در نوبت قرار گرفته است. در صورت وجود هرگونه مشکل در پردازش در پس‌زمینه، سیستم نظری در مورد خطا در این تطبیق موجودی اضافه می‌کند و به مرحله ارسال باز می‌گردد."
 
@@ -54221,7 +54210,7 @@ msgstr "مقدار {0} قبلاً به یک مورد موجود {1} اختصاص
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1057
 msgid "The warehouse where you store finished Items before they are shipped."
-msgstr "انباری که اقلام تمام شده را قبل از ارسال در آن ذخیره می‌کنید."
+msgstr "انباری که آیتم‌های تمام شده را قبل از ارسال در آن ذخیره می‌کنید."
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1050
 msgid "The warehouse where you store your raw materials. Each required item can have a separate source warehouse. Group warehouse also can be selected as source warehouse. On submission of the Work Order, the raw materials will be reserved in these warehouses for production usage."
@@ -54235,7 +54224,7 @@ msgstr "انباری که هنگام شروع تولید، اقلام شما د�
 msgid "The {0} ({1}) must be equal to {2} ({3})"
 msgstr "{0} ({1}) باید برابر با {2} ({3}) باشد"
 
-#: erpnext/public/js/controllers/transaction.js:2790
+#: erpnext/public/js/controllers/transaction.js:2816
 msgid "The {0} contains Unit Price Items."
 msgstr ""
 
@@ -54283,7 +54272,7 @@ msgstr "هیچ گونه آیتمی برای آیتم انتخابی وجود ن�
 msgid "There can be multiple tiered collection factor based on the total spent. But the conversion factor for redemption will always be same for all the tier."
 msgstr ""
 
-#: erpnext/accounts/party.py:580
+#: erpnext/accounts/party.py:586
 msgid "There can only be 1 Account per Company in {0} {1}"
 msgstr "برای هر شرکت فقط 1 حساب در {0} {1} وجود دارد"
 
@@ -54569,7 +54558,7 @@ msgstr "این به کد آیتم گونه اضافه خواهد شد. به عن
 msgid "This will restrict user access to other employee records"
 msgstr "این امر دسترسی کاربر به سایر رکوردهای کارمندان را محدود می‌کند"
 
-#: erpnext/controllers/selling_controller.py:783
+#: erpnext/controllers/selling_controller.py:791
 msgid "This {} will be treated as material transfer."
 msgstr "این {} به عنوان انتقال مواد در نظر گرفته می‌شود."
 
@@ -55283,11 +55272,11 @@ msgid "To include sub-assembly costs and scrap items in Finished Goods on a work
 msgstr "برای گنجاندن هزینه‌های زیر مونتاژ و آیتم‌های ضایعات در کالاهای نهایی در یک دستور کار بدون استفاده از کارت کار، زمانی که گزینه «استفاده از BOM چند سطحی» فعال است."
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2337
-#: erpnext/controllers/accounts_controller.py:3005
+#: erpnext/controllers/accounts_controller.py:3008
 msgid "To include tax in row {0} in Item rate, taxes in rows {1} must also be included"
 msgstr "برای گنجاندن مالیات در ردیف {0} در نرخ مورد، مالیات‌های ردیف {1} نیز باید لحاظ شود"
 
-#: erpnext/stock/doctype/item/item.py:636
+#: erpnext/stock/doctype/item/item.py:642
 msgid "To merge, following properties must be same for both items"
 msgstr "برای ادغام، ویژگی های زیر باید برای هر دو مورد یکسان باشد"
 
@@ -55907,7 +55896,7 @@ msgstr "کل مبلغ معوقه"
 msgid "Total Paid Amount"
 msgstr "کل مبلغ پرداختی"
 
-#: erpnext/controllers/accounts_controller.py:2591
+#: erpnext/controllers/accounts_controller.py:2594
 msgid "Total Payment Amount in Payment Schedule must be equal to Grand / Rounded Total"
 msgstr "کل مبلغ پرداخت در برنامه پرداخت باید برابر با کل / کل گرد شده باشد"
 
@@ -56192,15 +56181,15 @@ msgstr "وزن کل (کیلوگرم)"
 msgid "Total Working Hours"
 msgstr "مجموع ساعات کاری"
 
-#: erpnext/controllers/accounts_controller.py:2138
+#: erpnext/controllers/accounts_controller.py:2141
 msgid "Total advance ({0}) against Order {1} cannot be greater than the Grand Total ({2})"
 msgstr "کل پیش پرداخت ({0}) در برابر سفارش {1} نمی‌تواند بیشتر از جمع کل ({2}) باشد"
 
-#: erpnext/controllers/selling_controller.py:190
+#: erpnext/controllers/selling_controller.py:198
 msgid "Total allocated percentage for sales team should be 100"
 msgstr "کل درصد تخصیص داده شده برای تیم فروش باید 100 باشد"
 
-#: erpnext/selling/doctype/customer/customer.py:162
+#: erpnext/selling/doctype/customer/customer.py:161
 msgid "Total contribution percentage should be equal to 100"
 msgstr "درصد کل مشارکت باید برابر با 100 باشد"
 
@@ -57085,7 +57074,7 @@ msgstr "واحد اندازه گیری"
 msgid "Unit of Measure (UOM)"
 msgstr "واحد اندازه گیری (UOM)"
 
-#: erpnext/stock/doctype/item/item.py:384
+#: erpnext/stock/doctype/item/item.py:387
 msgid "Unit of Measure {0} has been entered more than once in Conversion Factor Table"
 msgstr "واحد اندازه گیری {0} بیش از یک بار در جدول ضریب تبدیل وارد شده است"
 
@@ -57527,7 +57516,7 @@ msgstr "به‌روزرسانی تایم‌استمپ تغییرات بر روی
 msgid "Update timestamp on new communication"
 msgstr "به روز رسانی تایم‌استمپ در ارتباطات جدید"
 
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:533
+#: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:534
 msgid "Updated successfully"
 msgstr "با موفقیت به روز شد"
 
@@ -57541,7 +57530,7 @@ msgstr "با موفقیت به روز شد"
 msgid "Updated via 'Time Log' (In Minutes)"
 msgstr "به روز شده از طریق \"Time Log\" (بر حسب دقیقه)"
 
-#: erpnext/stock/doctype/item/item.py:1387
+#: erpnext/stock/doctype/item/item.py:1381
 msgid "Updating Variants..."
 msgstr "به روز رسانی گونه‌ها..."
 
@@ -58099,19 +58088,19 @@ msgstr "نرخ ارزش‌گذاری"
 msgid "Valuation Rate (In / Out)"
 msgstr "نرخ ارزش‌گذاری (ورودی/خروجی)"
 
-#: erpnext/stock/stock_ledger.py:1881
+#: erpnext/stock/stock_ledger.py:1890
 msgid "Valuation Rate Missing"
 msgstr "نرخ ارزش‌گذاری وجود ندارد"
 
-#: erpnext/stock/stock_ledger.py:1859
+#: erpnext/stock/stock_ledger.py:1868
 msgid "Valuation Rate for the Item {0}, is required to do accounting entries for {1} {2}."
 msgstr "نرخ ارزش‌گذاری برای آیتم {0}، برای انجام ثبت‌های حسابداری برای {1} {2} لازم است."
 
-#: erpnext/stock/doctype/item/item.py:266
+#: erpnext/stock/doctype/item/item.py:269
 msgid "Valuation Rate is mandatory if Opening Stock entered"
 msgstr "در صورت ثبت موجودی افتتاحیه، نرخ ارزش‌گذاری الزامی است"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:752
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:748
 msgid "Valuation Rate required for Item {0} at row {1}"
 msgstr "نرخ ارزش‌گذاری الزامی است برای آیتم {0} در ردیف {1}"
 
@@ -58121,7 +58110,7 @@ msgstr "نرخ ارزش‌گذاری الزامی است برای آیتم {0} �
 msgid "Valuation and Total"
 msgstr "ارزش گذاری و کل"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:971
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:967
 msgid "Valuation rate for customer provided items has been set to zero."
 msgstr "نرخ ارزش‌گذاری برای آیتم‌های ارائه شده توسط مشتری صفر تعیین شده است."
 
@@ -58135,7 +58124,7 @@ msgid "Valuation rate for the item as per Sales Invoice (Only for Internal Trans
 msgstr ""
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2361
-#: erpnext/controllers/accounts_controller.py:3029
+#: erpnext/controllers/accounts_controller.py:3032
 msgid "Valuation type charges can not be marked as Inclusive"
 msgstr "هزینه‌های نوع ارزیابی را نمی‌توان به‌عنوان فراگیر علامت‌گذاری کرد"
 
@@ -58291,7 +58280,7 @@ msgstr "واریانس ({})"
 msgid "Variant"
 msgstr "گونه"
 
-#: erpnext/stock/doctype/item/item.py:864
+#: erpnext/stock/doctype/item/item.py:858
 msgid "Variant Attribute Error"
 msgstr "خطای ویژگی گونه"
 
@@ -58310,7 +58299,7 @@ msgstr "BOM گونه"
 msgid "Variant Based On"
 msgstr "گونه بر اساس"
 
-#: erpnext/stock/doctype/item/item.py:892
+#: erpnext/stock/doctype/item/item.py:886
 msgid "Variant Based On cannot be changed"
 msgstr "گونه بر اساس قابل تغییر نیست"
 
@@ -58328,7 +58317,7 @@ msgstr "فیلد گونه"
 msgid "Variant Item"
 msgstr "آیتم گونه"
 
-#: erpnext/stock/doctype/item/item.py:862
+#: erpnext/stock/doctype/item/item.py:856
 msgid "Variant Items"
 msgstr "آیتم‌های گونه"
 
@@ -58454,7 +58443,7 @@ msgstr "تنظیمات ویدیو"
 #: erpnext/accounts/doctype/cost_center/cost_center_tree.js:56
 #: erpnext/accounts/doctype/invoice_discounting/invoice_discounting.js:205
 #: erpnext/accounts/doctype/journal_entry/journal_entry.js:43
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:668
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:670
 #: erpnext/bulk_transaction/doctype/bulk_transaction_log/bulk_transaction_log.js:14
 #: erpnext/bulk_transaction/doctype/bulk_transaction_log/bulk_transaction_log.js:24
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.js:167
@@ -58641,7 +58630,7 @@ msgstr "نام کوپن"
 #: erpnext/accounts/doctype/repost_accounting_ledger_items/repost_accounting_ledger_items.json
 #: erpnext/accounts/doctype/repost_payment_ledger_items/repost_payment_ledger_items.json
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1099
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1101
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.js:42
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:209
 #: erpnext/accounts/report/general_ledger/general_ledger.js:49
@@ -58672,7 +58661,7 @@ msgstr "نام کوپن"
 msgid "Voucher No"
 msgstr "شماره کوپن"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1087
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1088
 msgid "Voucher No is mandatory"
 msgstr ""
 
@@ -58714,7 +58703,7 @@ msgstr "زیرنوع کوپن"
 #: erpnext/accounts/doctype/repost_payment_ledger_items/repost_payment_ledger_items.json
 #: erpnext/accounts/doctype/tax_withheld_vouchers/tax_withheld_vouchers.json
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1097
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1099
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:200
 #: erpnext/accounts/report/general_ledger/general_ledger.py:697
 #: erpnext/accounts/report/invalid_ledger_entries/invalid_ledger_entries.py:31
@@ -59068,10 +59057,6 @@ msgstr "انبار اجباری است"
 msgid "Warehouse not found against the account {0}"
 msgstr "انبار در برابر حساب {0} پیدا نشد"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:600
-msgid "Warehouse not found in the system"
-msgstr "انباری در سیستم یافت نشد"
-
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1130
 #: erpnext/stock/doctype/delivery_note/delivery_note.py:414
 msgid "Warehouse required for stock Item {0}"
@@ -59200,7 +59185,7 @@ msgid "Warn for new Request for Quotations"
 msgstr "هشدار برای درخواست جدید برای پیش فاکتور"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:744
-#: erpnext/controllers/accounts_controller.py:1978
+#: erpnext/controllers/accounts_controller.py:1981
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:145
 #: erpnext/utilities/transaction_base.py:123
 msgid "Warning"
@@ -59531,7 +59516,7 @@ msgstr "وزن در واحد"
 #: erpnext/stock/doctype/packing_slip_item/packing_slip_item.json
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "Weight UOM"
-msgstr "وزن UOM"
+msgstr "UOM وزن"
 
 #. Label of the weighting_function (Small Text) field in DocType 'Supplier
 #. Scorecard'
@@ -60172,7 +60157,7 @@ msgstr "بله"
 msgid "You are importing data for the code list:"
 msgstr "شما در حال درون‌برد داده ها برای لیست کد هستید:"
 
-#: erpnext/controllers/accounts_controller.py:3611
+#: erpnext/controllers/accounts_controller.py:3614
 msgid "You are not allowed to update as per the conditions set in {} Workflow."
 msgstr "شما مجاز به به روز رسانی طبق شرایط تنظیم شده در {} گردش کار نیستید."
 
@@ -60237,7 +60222,7 @@ msgstr "می‌توانید آن را به عنوان نام ماشین یا ن�
 msgid "You can't make any changes to Job Card since Work Order is closed."
 msgstr "از آنجایی که دستور کار بسته شده است، نمی‌توانید هیچ تغییری در کارت کار ایجاد کنید."
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:185
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:186
 msgid "You can't process the serial number {0} as it has already been used in the SABB {1}. {2} if you want to inward same serial number multiple times then enabled 'Allow existing Serial No to be Manufactured/Received again' in the {3}"
 msgstr "شما نمی‌توانید شماره سریال {0} را پردازش کنید زیرا قبلاً در SABB {1} استفاده شده است. {2} اگر می‌خواهید همان شماره سریال را چندین بار دریافت کنید، گزینه 'اجازه دریافت/تولید مجدد شماره سریال موجود' را در {3} فعال کنید"
 
@@ -60297,7 +60282,7 @@ msgstr "شما نمی‌توانید سفارش را بدون پرداخت ار�
 msgid "You cannot {0} this document because another Period Closing Entry {1} exists after {2}"
 msgstr ""
 
-#: erpnext/controllers/accounts_controller.py:3587
+#: erpnext/controllers/accounts_controller.py:3590
 msgid "You do not have permissions to {} items in a {}."
 msgstr "شما مجوز {} مورد در {} را ندارید."
 
@@ -60325,7 +60310,7 @@ msgstr "شما برای همکاری در پروژه {0} دعوت شده اید.
 msgid "You have entered a duplicate Delivery Note on Row"
 msgstr "شما یک یادداشت تحویل تکراری در ردیف وارد کرده اید"
 
-#: erpnext/stock/doctype/item/item.py:1063
+#: erpnext/stock/doctype/item/item.py:1057
 msgid "You have to enable auto re-order in Stock Settings to maintain re-order levels."
 msgstr "برای حفظ سطوح سفارش مجدد، باید سفارش مجدد خودکار را در تنظیمات موجودی فعال کنید."
 
@@ -60345,7 +60330,7 @@ msgstr "قبل از افزودن یک آیتم باید مشتری را انتخ
 msgid "You need to cancel POS Closing Entry {} to be able to cancel this document."
 msgstr "برای اینکه بتوانید این سند را لغو کنید، باید ثبت اختتامیه POS {} را لغو کنید."
 
-#: erpnext/controllers/accounts_controller.py:2980
+#: erpnext/controllers/accounts_controller.py:2983
 msgid "You selected the account group {1} as {2} Account in row {0}. Please select a single account."
 msgstr ""
 
@@ -60423,7 +60408,7 @@ msgstr "[مهم] [ERPNext] خطاهای سفارش مجدد خودکار"
 msgid "`Allow Negative rates for Items`"
 msgstr "«نرخ های منفی برای آیتم‌ها مجاز است»"
 
-#: erpnext/stock/stock_ledger.py:1873
+#: erpnext/stock/stock_ledger.py:1882
 msgid "after"
 msgstr ""
 
@@ -60571,7 +60556,7 @@ msgstr "ft"
 msgid "material_request_item"
 msgstr "ماده_درخواست_آیتم"
 
-#: erpnext/controllers/selling_controller.py:151
+#: erpnext/controllers/selling_controller.py:159
 msgid "must be between 0 and 100"
 msgstr "باید بین 0 تا 100 باشد"
 
@@ -60596,7 +60581,7 @@ msgstr "old_parent"
 msgid "on"
 msgstr ""
 
-#: erpnext/controllers/accounts_controller.py:1289
+#: erpnext/controllers/accounts_controller.py:1292
 msgid "or"
 msgstr "یا"
 
@@ -60645,7 +60630,7 @@ msgstr "برنامه پرداخت نصب نشده است لطفاً آن را ا
 msgid "per hour"
 msgstr "در ساعت"
 
-#: erpnext/stock/stock_ledger.py:1874
+#: erpnext/stock/stock_ledger.py:1883
 msgid "performing either one below:"
 msgstr "انجام هر یک از موارد زیر:"
 
@@ -60772,7 +60757,7 @@ msgstr "باید در جدول حسابها، حساب سرمایه در جری�
 msgid "{0}"
 msgstr "{0}"
 
-#: erpnext/controllers/accounts_controller.py:1109
+#: erpnext/controllers/accounts_controller.py:1112
 msgid "{0} '{1}' is disabled"
 msgstr "{0} \"{1}\" غیرفعال است"
 
@@ -60788,7 +60773,7 @@ msgstr "{0} ({1}) نمی‌تواند بیشتر از مقدار برنامه ر
 msgid "{0} <b>{1}</b> has submitted Assets. Remove Item <b>{2}</b> from table to continue."
 msgstr "{0} <b>{1}</b> دارایی‌ها را ارسال کرده است. برای ادامه، آیتم <b>{2}</b> را از جدول حذف کنید."
 
-#: erpnext/controllers/accounts_controller.py:2193
+#: erpnext/controllers/accounts_controller.py:2196
 msgid "{0} Account not found against Customer {1}."
 msgstr "{0} حساب در مقابل مشتری پیدا نشد {1}."
 
@@ -60820,7 +60805,7 @@ msgstr "{0} عملیات: {1}"
 msgid "{0} Request for {1}"
 msgstr "درخواست {0} برای {1}"
 
-#: erpnext/stock/doctype/item/item.py:323
+#: erpnext/stock/doctype/item/item.py:326
 msgid "{0} Retain Sample is based on batch, please check Has Batch No to retain sample of item"
 msgstr "{0} Retain Sample بر اساس دسته است، لطفاً شماره دسته ای را دارد تا نمونه مورد را حفظ کنید"
 
@@ -60911,7 +60896,7 @@ msgid "{0} entered twice in Item Tax"
 msgstr "{0} دو بار در مالیات آیتم وارد شد"
 
 #: erpnext/setup/doctype/item_group/item_group.py:48
-#: erpnext/stock/doctype/item/item.py:436
+#: erpnext/stock/doctype/item/item.py:439
 msgid "{0} entered twice {1} in Item Taxes"
 msgstr "{0} دو بار {1} در مالیات آیتم وارد شد"
 
@@ -60932,7 +60917,7 @@ msgstr "{0} با موفقیت ارسال شد"
 msgid "{0} hours"
 msgstr ""
 
-#: erpnext/controllers/accounts_controller.py:2534
+#: erpnext/controllers/accounts_controller.py:2537
 msgid "{0} in row {1}"
 msgstr "{0} در ردیف {1}"
 
@@ -60956,7 +60941,7 @@ msgstr "{0} مسدود شده است بنابراین این تراکنش نمی
 
 #: erpnext/accounts/doctype/budget/budget.py:60
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:643
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:49
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:50
 #: erpnext/accounts/report/general_ledger/general_ledger.py:59
 #: erpnext/accounts/report/pos_register/pos_register.py:107
 #: erpnext/controllers/trends.py:50
@@ -60976,11 +60961,11 @@ msgstr "{0} برای حساب {1} اجباری است"
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}"
 msgstr "{0} اجباری است. شاید رکورد تبدیل ارز برای {1} تا {2} ایجاد نشده باشد"
 
-#: erpnext/controllers/accounts_controller.py:2937
+#: erpnext/controllers/accounts_controller.py:2940
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}."
 msgstr "{0} اجباری است. شاید رکورد تبدیل ارز برای {1} تا {2} ایجاد نشده باشد."
 
-#: erpnext/selling/doctype/customer/customer.py:204
+#: erpnext/selling/doctype/customer/customer.py:203
 msgid "{0} is not a company bank account"
 msgstr "{0} یک حساب بانکی شرکت نیست"
 
@@ -61063,7 +61048,7 @@ msgstr "{0} تعداد مورد {1} در انبار {2} با ظرفیت {3} در
 msgid "{0} to {1}"
 msgstr "{0} تا {1}"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:690
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:686
 msgid "{0} units are reserved for Item {1} in Warehouse {2}, please un-reserve the same to {3} the Stock Reconciliation."
 msgstr "{0} واحد برای مورد {1} در انبار {2} رزرو شده است، لطفاً همان را در {3} تطبیق موجودی لغو کنید."
 
@@ -61079,16 +61064,16 @@ msgstr "{0} واحد از مورد {1} در فهرست انتخاب دیگری �
 msgid "{0} units of {1} are required in {2} with the inventory dimension: {3} ({4}) on {5} {6} for {7} to complete the transaction."
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1532 erpnext/stock/stock_ledger.py:2023
-#: erpnext/stock/stock_ledger.py:2037
+#: erpnext/stock/stock_ledger.py:1541 erpnext/stock/stock_ledger.py:2031
+#: erpnext/stock/stock_ledger.py:2045
 msgid "{0} units of {1} needed in {2} on {3} {4} for {5} to complete this transaction."
 msgstr "برای تکمیل این تراکنش به {0} واحد از {1} در {2} در {3} {4} برای {5} نیاز است."
 
-#: erpnext/stock/stock_ledger.py:2124 erpnext/stock/stock_ledger.py:2170
+#: erpnext/stock/stock_ledger.py:2132 erpnext/stock/stock_ledger.py:2178
 msgid "{0} units of {1} needed in {2} on {3} {4} to complete this transaction."
 msgstr "برای تکمیل این تراکنش به {0} واحد از {1} در {2} در {3} {4} نیاز است."
 
-#: erpnext/stock/stock_ledger.py:1526
+#: erpnext/stock/stock_ledger.py:1535
 msgid "{0} units of {1} needed in {2} to complete this transaction."
 msgstr "برای تکمیل این تراکنش به {0} واحد از {1} در {2} نیاز است."
 
@@ -61134,7 +61119,7 @@ msgstr "{0} {1} ایجاد شد"
 msgid "{0} {1} does not exist"
 msgstr "{0} {1} وجود ندارد"
 
-#: erpnext/accounts/party.py:560
+#: erpnext/accounts/party.py:566
 msgid "{0} {1} has accounting entries in currency {2} for company {3}. Please select a receivable or payable account with currency {2}."
 msgstr "{0} {1} دارای ثبت‌های حسابداری به ارز {2} برای شرکت {3} است. لطفاً یک حساب دریافتنی یا پرداختنی با ارز {2} انتخاب کنید."
 
@@ -61168,7 +61153,7 @@ msgstr ""
 msgid "{0} {1} is associated with {2}, but Party Account is {3}"
 msgstr "{0} {1} با {2} مرتبط است، اما حساب طرف {3} است"
 
-#: erpnext/controllers/selling_controller.py:462
+#: erpnext/controllers/selling_controller.py:470
 #: erpnext/controllers/subcontracting_controller.py:954
 msgid "{0} {1} is cancelled or closed"
 msgstr "{0} {1} لغو یا بسته شده است"
@@ -61185,11 +61170,11 @@ msgstr "{0} {1} لغو شده است بنابراین عمل نمی‌تواند
 msgid "{0} {1} is closed"
 msgstr "{0} {1} بسته است"
 
-#: erpnext/accounts/party.py:798
+#: erpnext/accounts/party.py:804
 msgid "{0} {1} is disabled"
 msgstr "{0} {1} غیرفعال است"
 
-#: erpnext/accounts/party.py:804
+#: erpnext/accounts/party.py:810
 msgid "{0} {1} is frozen"
 msgstr "{0} {1} ثابت است"
 
@@ -61197,7 +61182,7 @@ msgstr "{0} {1} ثابت است"
 msgid "{0} {1} is fully billed"
 msgstr "{0} {1} به طور کامل صورتحساب دارد"
 
-#: erpnext/accounts/party.py:808
+#: erpnext/accounts/party.py:814
 msgid "{0} {1} is not active"
 msgstr "{0} {1} فعال نیست"
 
@@ -61323,15 +61308,15 @@ msgstr "{0}: {1} وجود ندارد"
 msgid "{0}: {1} must be less than {2}"
 msgstr "{0}: {1} باید کمتر از {2} باشد"
 
-#: erpnext/controllers/buying_controller.py:840
+#: erpnext/controllers/buying_controller.py:848
 msgid "{count} Assets created for {item_code}"
 msgstr "{count} دارایی برای {item_code} ایجاد شد"
 
-#: erpnext/controllers/buying_controller.py:738
+#: erpnext/controllers/buying_controller.py:746
 msgid "{doctype} {name} is cancelled or closed."
 msgstr "{doctype} {name} لغو یا بسته شدهه است."
 
-#: erpnext/controllers/buying_controller.py:459
+#: erpnext/controllers/buying_controller.py:467
 msgid "{field_label} is mandatory for sub-contracted {doctype}."
 msgstr "{field_label} برای قراردادهای فرعی {doctype} اجباری است."
 
@@ -61339,7 +61324,7 @@ msgstr "{field_label} برای قراردادهای فرعی {doctype} اجبا�
 msgid "{item_name}'s Sample Size ({sample_size}) cannot be greater than the Accepted Quantity ({accepted_quantity})"
 msgstr "اندازه نمونه {item_name} ({sample_size}) نمی‌تواند بیشتر از مقدار مورد قبول ({accepted_quantity}) باشد."
 
-#: erpnext/controllers/buying_controller.py:563
+#: erpnext/controllers/buying_controller.py:571
 msgid "{ref_doctype} {ref_name} is {status}."
 msgstr "{ref_doctype} {ref_name} {status} است."
 
@@ -61405,7 +61390,7 @@ msgstr "{} برای صورتحساب"
 msgid "{} can't be cancelled since the Loyalty Points earned has been redeemed. First cancel the {} No {}"
 msgstr "{} را نمی‌توان لغو کرد زیرا امتیازهای وفاداری به دست آمده استفاده شده است. ابتدا {} خیر {} را لغو کنید"
 
-#: erpnext/controllers/buying_controller.py:222
+#: erpnext/controllers/buying_controller.py:230
 msgid "{} has submitted assets linked to it. You need to cancel the assets to create purchase return."
 msgstr "{} دارایی های مرتبط با آن را ارسال کرده است. برای ایجاد بازگشت خرید، باید دارایی ها را لغو کنید."
 

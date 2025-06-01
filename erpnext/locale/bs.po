@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: hello@frappe.io\n"
-"POT-Creation-Date: 2025-05-25 09:35+0000\n"
-"PO-Revision-Date: 2025-05-25 20:35\n"
+"POT-Creation-Date: 2025-06-01 09:36+0000\n"
+"PO-Revision-Date: 2025-06-01 21:35\n"
 "Last-Translator: hello@frappe.io\n"
 "Language-Team: Bosnian\n"
 "MIME-Version: 1.0\n"
@@ -83,15 +83,15 @@ msgstr " Podsklop"
 msgid " Summary"
 msgstr " Sažetak"
 
-#: erpnext/stock/doctype/item/item.py:235
+#: erpnext/stock/doctype/item/item.py:238
 msgid "\"Customer Provided Item\" cannot be Purchase Item also"
 msgstr "\"Artikal koji osigurava Klijent\" ne može biti Kupovni Artikal"
 
-#: erpnext/stock/doctype/item/item.py:237
+#: erpnext/stock/doctype/item/item.py:240
 msgid "\"Customer Provided Item\" cannot have Valuation Rate"
 msgstr "\"Artikal koju daje Klijent\" ne može imati Stopu Vrednovanja"
 
-#: erpnext/stock/doctype/item/item.py:313
+#: erpnext/stock/doctype/item/item.py:316
 msgid "\"Is Fixed Asset\" cannot be unchecked, as Asset record exists against the item"
 msgstr "Ne može se poništiti izbor opcije \"Fiksna Imovina\", jer postoji zapis imovine naspram artikla"
 
@@ -213,7 +213,7 @@ msgstr "% materijala fakturisano naspram ovog Prodajnog Naloga"
 msgid "% of materials delivered against this Sales Order"
 msgstr "% materijala dostavljenog naspram ovog Prodajnog Naloga"
 
-#: erpnext/controllers/accounts_controller.py:2197
+#: erpnext/controllers/accounts_controller.py:2200
 msgid "'Account' in the Accounting section of Customer {0}"
 msgstr "'Račun' u sekciji Knjigovodstvo Klijenta {0}"
 
@@ -225,15 +225,11 @@ msgstr "'Dozvoli višestruke Prodajne Naloge naspram Kupovnog Naloga Klijenta'"
 msgid "'Based On' and 'Group By' can not be same"
 msgstr "'Na Osnovu' i 'Grupiraj Po' ne mogu biti isti"
 
-#: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:233
-msgid "'Date' is required"
-msgstr "'Datum' je obavezan"
-
 #: erpnext/selling/report/inactive_customers/inactive_customers.py:18
 msgid "'Days Since Last Order' must be greater than or equal to zero"
 msgstr "'Dana od posljednje narudžbe' mora biti veći ili jednako nuli"
 
-#: erpnext/controllers/accounts_controller.py:2202
+#: erpnext/controllers/accounts_controller.py:2205
 msgid "'Default {0} Account' in Company {1}"
 msgstr "'Standard {0} račun' u Kompaniji {1}"
 
@@ -243,7 +239,7 @@ msgstr "Polje 'Unosi' ne može biti prazno"
 
 #: erpnext/stock/report/batch_item_expiry_status/batch_item_expiry_status.py:24
 #: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:120
-#: erpnext/stock/report/stock_analytics/stock_analytics.py:314
+#: erpnext/stock/report/stock_analytics/stock_analytics.py:313
 msgid "'From Date' is required"
 msgstr "'Od datuma' je obavezan"
 
@@ -251,7 +247,7 @@ msgstr "'Od datuma' je obavezan"
 msgid "'From Date' must be after 'To Date'"
 msgstr "'Od datuma' mora biti nakon 'Do datuma'"
 
-#: erpnext/stock/doctype/item/item.py:398
+#: erpnext/stock/doctype/item/item.py:401
 msgid "'Has Serial No' can not be 'Yes' for non-stock item"
 msgstr "'Ima Serijski Broj' ne može biti 'Da' za artikal koji nije na zalihama"
 
@@ -1173,7 +1169,7 @@ msgstr "Prihvaćena Količina u Jedinici Zaliha"
 
 #. Label of the qty (Float) field in DocType 'Purchase Receipt Item'
 #. Label of the qty (Float) field in DocType 'Subcontracting Receipt Item'
-#: erpnext/public/js/controllers/transaction.js:2362
+#: erpnext/public/js/controllers/transaction.js:2388
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Accepted Quantity"
@@ -1371,7 +1367,7 @@ msgid "Account Manager"
 msgstr "Upravitelj Knjogovodstva"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:949
-#: erpnext/controllers/accounts_controller.py:2206
+#: erpnext/controllers/accounts_controller.py:2209
 msgid "Account Missing"
 msgstr "Račun Nedostaje"
 
@@ -1546,7 +1542,7 @@ msgstr "Račun {0} je dodan u podređenu kompaniju {1}"
 msgid "Account {0} is frozen"
 msgstr "Račun {0} je zamrznut"
 
-#: erpnext/controllers/accounts_controller.py:1288
+#: erpnext/controllers/accounts_controller.py:1291
 msgid "Account {0} is invalid. Account Currency must be {1}"
 msgstr "Račun {0} je nevažeći. Valuta Računa mora biti {1}"
 
@@ -1582,7 +1578,7 @@ msgstr "Račun: {0} se može ažurirati samo putem Transakcija Zaliha"
 msgid "Account: {0} is not permitted under Payment Entry"
 msgstr "Račun: {0} nije dozvoljen pod Unos plaćanja"
 
-#: erpnext/controllers/accounts_controller.py:3037
+#: erpnext/controllers/accounts_controller.py:3040
 msgid "Account: {0} with currency: {1} can not be selected"
 msgstr "Račun: {0} sa valutom: {1} se ne može odabrati"
 
@@ -1855,7 +1851,7 @@ msgstr "Knjigovodstveni Unosi"
 msgid "Accounting Entry for Asset"
 msgstr "Knjigovodstveni Unos za Imovinu"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:796
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:805
 msgid "Accounting Entry for Service"
 msgstr "Knjigovodstveni Unos za Servis"
 
@@ -1870,18 +1866,18 @@ msgstr "Knjigovodstveni Unos za Servis"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1468
 #: erpnext/controllers/stock_controller.py:550
 #: erpnext/controllers/stock_controller.py:567
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:889
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:898
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1586
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1600
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:561
 msgid "Accounting Entry for Stock"
 msgstr "Knjigovodstveni Unos za Zalihe"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:717
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:726
 msgid "Accounting Entry for {0}"
 msgstr "Knjigovodstveni Unos za {0}"
 
-#: erpnext/controllers/accounts_controller.py:2247
+#: erpnext/controllers/accounts_controller.py:2250
 msgid "Accounting Entry for {0}: {1} can only be made in currency: {2}"
 msgstr "Knjigovodstveni Unos za {0}: {1} može se napraviti samo u valuti: {2}"
 
@@ -2272,7 +2268,7 @@ msgstr "Akumulirana Amortizacija na dan"
 msgid "Accumulated Monthly"
 msgstr "Mjesečno Akumulirano"
 
-#: erpnext/controllers/budget_controller.py:417
+#: erpnext/controllers/budget_controller.py:422
 msgid "Accumulated Monthly Budget for Account {0} against {1} {2} is {3}. It will be collectively ({4}) exceeded by {5}"
 msgstr "Akumulirani mjesečni proračun za račun {0} u odnosu na {1} {2} iznosi {3}. Zajedno će biti ({4}) premašen za {5}"
 
@@ -3385,7 +3381,7 @@ msgstr "Uskladi vrijednost imovine"
 msgid "Adjustment Against"
 msgstr "Usaglašavanje Naspram"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:634
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:643
 msgid "Adjustment based on Purchase Invoice rate"
 msgstr "Usklađivanje na osnovu stope fakture nabavke"
 
@@ -3496,7 +3492,7 @@ msgstr "Predujam Poreza i Naknada"
 msgid "Advance amount"
 msgstr "Iznos Predujma"
 
-#: erpnext/controllers/taxes_and_totals.py:845
+#: erpnext/controllers/taxes_and_totals.py:855
 msgid "Advance amount cannot be greater than {0} {1}"
 msgstr "Iznos Predujma ne može biti veći od {0} {1}"
 
@@ -3706,7 +3702,7 @@ msgstr "Dob"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:152
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:133
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1125
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1127
 msgid "Age (Days)"
 msgstr "Dob (Dana)"
 
@@ -3792,16 +3788,6 @@ msgstr "Spakujte grupu artikala u drugu artikal. Ovo je korisno ako održavate z
 #: erpnext/setup/setup_wizard/data/industry_type.txt:4
 msgid "Agriculture"
 msgstr "Poljoprivreda"
-
-#. Name of a role
-#: erpnext/assets/doctype/location/location.json
-msgid "Agriculture Manager"
-msgstr "Poljoprivredni Upravitelj"
-
-#. Name of a role
-#: erpnext/assets/doctype/location/location.json
-msgid "Agriculture User"
-msgstr "Poljoprivredni Korisnik"
 
 #: erpnext/setup/setup_wizard/data/industry_type.txt:5
 msgid "Airline"
@@ -3994,7 +3980,7 @@ msgstr "Sva komunikacija uključujući i iznad ovoga bit će premještena u novi
 msgid "All items are already requested"
 msgstr "Svi artikli su već traženi"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1317
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1326
 msgid "All items have already been Invoiced/Returned"
 msgstr "Svi Artikli su već Fakturisani/Vraćeni"
 
@@ -4006,7 +3992,7 @@ msgstr "Svi Artikli su već primljeni"
 msgid "All items have already been transferred for this Work Order."
 msgstr "Svi Artikli su već prenesen za ovaj Radni Nalog."
 
-#: erpnext/public/js/controllers/transaction.js:2465
+#: erpnext/public/js/controllers/transaction.js:2491
 msgid "All items in this document already have a linked Quality Inspection."
 msgstr "Svi Artiklie u ovom dokumentu već imaju povezanu Kontrolu Kvaliteta."
 
@@ -4204,7 +4190,7 @@ msgstr "Dozvoli interne transfere po tržišnoj cijeni"
 msgid "Allow Item To Be Added Multiple Times in a Transaction"
 msgstr "Dozvoli da se Artikal doda više puta u Transakciji"
 
-#: erpnext/controllers/selling_controller.py:755
+#: erpnext/controllers/selling_controller.py:763
 msgid "Allow Item to Be Added Multiple Times in a Transaction"
 msgstr "Dozvolite da se artikal doda više puta u transakciji"
 
@@ -5150,7 +5136,7 @@ msgstr "Godišnji"
 msgid "Annual Billing: {0}"
 msgstr "Godišnji Obračun: {0}"
 
-#: erpnext/controllers/budget_controller.py:441
+#: erpnext/controllers/budget_controller.py:446
 msgid "Annual Budget for Account {0} against {1} {2} is {3}. It will be collectively ({4}) exceeded by {5}"
 msgstr "Godišnji proračun za račun {0} u odnosu na {1} {2} iznosi {3}. Zajedno će biti ({4}) premašen za {5}"
 
@@ -5639,7 +5625,7 @@ msgstr "Pošto je polje {0} omogućeno, polje {1} je obavezno."
 msgid "As the field {0} is enabled, the value of the field {1} should be more than 1."
 msgstr "Pošto je polje {0} omogućeno, vrijednost polja {1} bi trebala biti veća od 1."
 
-#: erpnext/stock/doctype/item/item.py:989
+#: erpnext/stock/doctype/item/item.py:983
 msgid "As there are existing submitted transactions against item {0}, you can not change the value of {1}."
 msgstr "Pošto postoje postojeće podnešene transakcije naspram artikla {0}, ne možete promijeniti vrijednost {1}."
 
@@ -5785,7 +5771,7 @@ msgstr "Račun kategorije imovine"
 msgid "Asset Category Name"
 msgstr "Naziv kategorije imovine"
 
-#: erpnext/stock/doctype/item/item.py:304
+#: erpnext/stock/doctype/item/item.py:307
 msgid "Asset Category is mandatory for Fixed Asset item"
 msgstr "Kategorija Imovine je obavezna za Artikal Fiksne Imovine"
 
@@ -6160,7 +6146,7 @@ msgstr "Imovina {0} je ažurirana. Postavi detalje amortizacije ako ih ima i pod
 msgid "Asset {0} must be submitted"
 msgstr "Imovina {0} mora biti podnešena"
 
-#: erpnext/controllers/buying_controller.py:851
+#: erpnext/controllers/buying_controller.py:859
 msgid "Asset {assets_link} created for {item_code}"
 msgstr "Imovina {assets_link} kreirana za {item_code}"
 
@@ -6190,11 +6176,11 @@ msgstr "Vrijednost imovine prilagođena nakon podnošenja Ispravke Vrijednosti I
 msgid "Assets"
 msgstr "Imovina"
 
-#: erpnext/controllers/buying_controller.py:869
+#: erpnext/controllers/buying_controller.py:877
 msgid "Assets not created for {item_code}. You will have to create asset manually."
 msgstr "Imovina nije kreirana za {item_code}. Morat ćete kreirati Imovinu ručno."
 
-#: erpnext/controllers/buying_controller.py:856
+#: erpnext/controllers/buying_controller.py:864
 msgid "Assets {assets_link} created for {item_code}"
 msgstr "Imovina {assets_link} kreirana za {item_code}"
 
@@ -6289,7 +6275,7 @@ msgstr "U redu #{0}: id sekvence {1} ne može biti manji od id-a sekvence pretho
 msgid "At row #{0}: you have selected the Difference Account {1}, which is a Cost of Goods Sold type account. Please select a different account"
 msgstr "U redu #{0}: odabrali ste Račun Razlike {1}, koji je tip računa Troškovi Prodane Robe. Odaberi drugi račun"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:864
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:865
 msgid "At row {0}: Batch No is mandatory for Item {1}"
 msgstr "Red {0}: Broj Šarće je obavezan za Artikal {1}"
 
@@ -6297,11 +6283,11 @@ msgstr "Red {0}: Broj Šarće je obavezan za Artikal {1}"
 msgid "At row {0}: Parent Row No cannot be set for item {1}"
 msgstr "Red {0}: Nadređeni Redni Broj ne može se postaviti za artikal {1}"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:849
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:850
 msgid "At row {0}: Qty is mandatory for the batch {1}"
 msgstr "Red {0}: Količina je obavezna za Šaržu {1}"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:856
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:857
 msgid "At row {0}: Serial No is mandatory for Item {1}"
 msgstr "Red {0}: Serijski Broj je obavezan za Artikal {1}"
 
@@ -6375,7 +6361,7 @@ msgstr "Naziv Atributa"
 msgid "Attribute Value"
 msgstr "Vrijednost Atributa"
 
-#: erpnext/stock/doctype/item/item.py:930
+#: erpnext/stock/doctype/item/item.py:924
 msgid "Attribute table is mandatory"
 msgstr "Tabela Atributa je obavezna"
 
@@ -6383,11 +6369,11 @@ msgstr "Tabela Atributa je obavezna"
 msgid "Attribute value: {0} must appear only once"
 msgstr "Vrijednost Atributa: {0} se mora pojaviti samo jednom"
 
-#: erpnext/stock/doctype/item/item.py:934
+#: erpnext/stock/doctype/item/item.py:928
 msgid "Attribute {0} selected multiple times in Attributes Table"
 msgstr "Atribut {0} izabran više puta u Tabeli Atributa"
 
-#: erpnext/stock/doctype/item/item.py:862
+#: erpnext/stock/doctype/item/item.py:856
 msgid "Attributes"
 msgstr "Atributi"
 
@@ -7670,11 +7656,11 @@ msgstr "Barkod"
 msgid "Barcode Type"
 msgstr "Barkod Tip"
 
-#: erpnext/stock/doctype/item/item.py:457
+#: erpnext/stock/doctype/item/item.py:460
 msgid "Barcode {0} already used in Item {1}"
 msgstr "Barkod {0} se već koristi za artikal {1}"
 
-#: erpnext/stock/doctype/item/item.py:472
+#: erpnext/stock/doctype/item/item.py:475
 msgid "Barcode {0} is not a valid {1} code"
 msgstr "Barkod {0} nije važeći {1} kod"
 
@@ -7928,7 +7914,7 @@ msgstr "Status isteka roka Artikla Šarže"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:89
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:115
-#: erpnext/public/js/controllers/transaction.js:2388
+#: erpnext/public/js/controllers/transaction.js:2414
 #: erpnext/public/js/utils/barcode_scanner.js:260
 #: erpnext/public/js/utils/serial_no_batch_selector.js:438
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
@@ -7955,11 +7941,11 @@ msgstr "Status isteka roka Artikla Šarže"
 msgid "Batch No"
 msgstr "Broj Šarže"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:867
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:868
 msgid "Batch No is mandatory"
 msgstr "Broj Šarže je obavezan"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2629
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2630
 msgid "Batch No {0} does not exists"
 msgstr "Broj Šarže {0} ne postoji"
 
@@ -7967,7 +7953,7 @@ msgstr "Broj Šarže {0} ne postoji"
 msgid "Batch No {0} is linked with Item {1} which has serial no. Please scan serial no instead."
 msgstr "Broj Šarže {0} je povezan sa artiklom {1} koji ima serijski broj. Umjesto toga, skenirajte serijski broj."
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:364
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:365
 msgid "Batch No {0} is not present in the original {1} {2}, hence you can't return it against the {1} {2}"
 msgstr "Broj Šarže {0} nije prisutan u originalnom {1} {2}, stoga ga ne možete vratiti naspram {1} {2}"
 
@@ -7982,11 +7968,11 @@ msgstr "Broj Šarže"
 msgid "Batch Nos"
 msgstr "Broj Šarže"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1421
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1422
 msgid "Batch Nos are created successfully"
 msgstr "Brojevi Šarže su uspješno kreirani"
 
-#: erpnext/controllers/sales_and_purchase_return.py:1096
+#: erpnext/controllers/sales_and_purchase_return.py:1001
 msgid "Batch Not Available for Return"
 msgstr "Šarža nije dostupna za povrat"
 
@@ -8035,7 +8021,7 @@ msgstr "Šarža nije kreirana za artikal {} jer nema Šaržu."
 msgid "Batch {0} and Warehouse"
 msgstr "Šarža {0} i Skladište"
 
-#: erpnext/controllers/sales_and_purchase_return.py:1095
+#: erpnext/controllers/sales_and_purchase_return.py:1000
 msgid "Batch {0} is not available in warehouse {1}"
 msgstr "Šarža {0} nije dostupna u skladištu {1}"
 
@@ -8085,7 +8071,7 @@ msgstr "Planovi Pretplate u nastavku imaju različite valute u odnosu na standar
 #. Label of the bill_date (Date) field in DocType 'Journal Entry'
 #. Label of the bill_date (Date) field in DocType 'Subcontracting Receipt'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1110
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1112
 #: erpnext/accounts/report/purchase_register/purchase_register.py:214
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Bill Date"
@@ -8094,7 +8080,7 @@ msgstr "Datum Fakture"
 #. Label of the bill_no (Data) field in DocType 'Journal Entry'
 #. Label of the bill_no (Data) field in DocType 'Subcontracting Receipt'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1109
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1111
 #: erpnext/accounts/report/purchase_register/purchase_register.py:213
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Bill No"
@@ -8314,7 +8300,7 @@ msgstr "Faktura Status"
 msgid "Billing Zipcode"
 msgstr "Faktura Poštanski Broj"
 
-#: erpnext/accounts/party.py:602
+#: erpnext/accounts/party.py:608
 msgid "Billing currency must be equal to either default company's currency or party account currency"
 msgstr "Faktura Valuta mora biti jednaka ili standard valuti kompanije ili valuti računa stranke"
 
@@ -9311,7 +9297,7 @@ msgid "Can only make payment against unbilled {0}"
 msgstr "Plaćanje se može izvršiti samo protiv nefakturisanog(e) {0}"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1458
-#: erpnext/controllers/accounts_controller.py:2946
+#: erpnext/controllers/accounts_controller.py:2949
 #: erpnext/public/js/controllers/accounts.js:90
 msgid "Can refer row only if the charge type is 'On Previous Row Amount' or 'Previous Row Total'"
 msgstr "Može upućivati na red samo ako je tip naplate \"Na iznos prethodnog reda\" ili \"Ukupni prethodni red\""
@@ -9473,9 +9459,9 @@ msgstr "Nije moguće izračunati vrijeme dolaska jer nedostaje adresa vozača."
 msgid "Cannot Create Return"
 msgstr "Nije moguće Kreirati Povrat"
 
-#: erpnext/stock/doctype/item/item.py:625
-#: erpnext/stock/doctype/item/item.py:638
-#: erpnext/stock/doctype/item/item.py:652
+#: erpnext/stock/doctype/item/item.py:631
+#: erpnext/stock/doctype/item/item.py:644
+#: erpnext/stock/doctype/item/item.py:658
 msgid "Cannot Merge"
 msgstr "Nije moguće spojiti"
 
@@ -9499,7 +9485,7 @@ msgstr "Nije moguće izmijeniti {0} {1}, umjesto toga kreirajte novi."
 msgid "Cannot apply TDS against multiple parties in one entry"
 msgstr "Ne može se primijeniti TDS naspram više strana u jednom unosu"
 
-#: erpnext/stock/doctype/item/item.py:307
+#: erpnext/stock/doctype/item/item.py:310
 msgid "Cannot be a fixed asset item as Stock Ledger is created."
 msgstr "Ne može biti artikal fiksne imovine jer je kreiran Registar Zaliha."
 
@@ -9515,7 +9501,7 @@ msgstr "Nije moguće otkazati jer postoji podnešeni Unos Zaliha {0}"
 msgid "Cannot cancel the transaction. Reposting of item valuation on submission is not completed yet."
 msgstr "Nije moguće otkazati transakciju. Ponovno knjiženje procjene vrijednosti artikla prilikom podnošenja još nije završeno."
 
-#: erpnext/controllers/buying_controller.py:959
+#: erpnext/controllers/buying_controller.py:967
 msgid "Cannot cancel this document as it is linked with the submitted asset {asset_link}. Please cancel the asset to continue."
 msgstr "Ne može se poništiti ovaj dokument jer je povezan sa dostavljenom imovinom {asset_link}. Otkaži imovinu da nastavite."
 
@@ -9523,7 +9509,7 @@ msgstr "Ne može se poništiti ovaj dokument jer je povezan sa dostavljenom imov
 msgid "Cannot cancel transaction for Completed Work Order."
 msgstr "Nije moguće otkazati transakciju za Završeni Radni Nalog."
 
-#: erpnext/stock/doctype/item/item.py:882
+#: erpnext/stock/doctype/item/item.py:876
 msgid "Cannot change Attributes after stock transaction. Make a new Item and transfer stock to the new Item"
 msgstr "Nije moguće promijeniti atribute nakon transakcije zaliha. Napravi novi artikal i prebaci zalihe na novi artikal"
 
@@ -9539,7 +9525,7 @@ msgstr "Nije moguće promijeniti tip referentnog dokumenta."
 msgid "Cannot change Service Stop Date for item in row {0}"
 msgstr "Nije moguće promijeniti datum zaustavljanja servisa za artikal u redu {0}"
 
-#: erpnext/stock/doctype/item/item.py:873
+#: erpnext/stock/doctype/item/item.py:867
 msgid "Cannot change Variant properties after stock transaction. You will have to make a new Item to do this."
 msgstr "Ne mogu promijeniti svojstva varijante nakon transakcije zaliha. Morat ćete napraviti novi artikal da biste to učinili."
 
@@ -9567,7 +9553,7 @@ msgstr "Nije moguće pretvoriti u Grupu jer je odabran Tip Računa."
 msgid "Cannot covert to Group because Account Type is selected."
 msgstr "Nije moguće pretvoriti u Grupu jer je odabran Tip Računa."
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:972
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:981
 msgid "Cannot create Stock Reservation Entries for future dated Purchase Receipts."
 msgstr "Nije moguće kreirati Unose Rezervisanja Zaliha za buduće datume Kupovnih Priznanica."
 
@@ -9618,7 +9604,7 @@ msgstr "Nije moguće osigurati dostavu serijskim brojem jer je artikal {0} dodan
 msgid "Cannot find Item with this Barcode"
 msgstr "Ne mogu pronaći artikal s ovim Barkodom"
 
-#: erpnext/controllers/accounts_controller.py:3483
+#: erpnext/controllers/accounts_controller.py:3486
 msgid "Cannot find a default warehouse for item {0}. Please set one in the Item Master or in Stock Settings."
 msgstr "Ne može se pronaći zadano skladište za artikal {0}. Molimo vas da postavite jedan u Postavke Artikla ili u Postavke Zaliha."
 
@@ -9626,7 +9612,7 @@ msgstr "Ne može se pronaći zadano skladište za artikal {0}. Molimo vas da pos
 msgid "Cannot make any transactions until the deletion job is completed"
 msgstr "Ne mogu se izvršiti nikakve transakcije dok se posao brisanja ne završi"
 
-#: erpnext/controllers/accounts_controller.py:2074
+#: erpnext/controllers/accounts_controller.py:2077
 msgid "Cannot overbill for Item {0} in row {1} more than {2}. To allow over-billing, please set allowance in Accounts Settings"
 msgstr "Nije moguće prekomjerno fakturisanje za artikal {0} u redu {1} više od {2}. Da biste dozvolili prekomjerno fakturisanje, postavite dopuštenje u Postavkama Računa"
 
@@ -9647,7 +9633,7 @@ msgid "Cannot receive from customer against negative outstanding"
 msgstr "Ne može se primiti od klijenta naspram negativnog nepodmirenog"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1475
-#: erpnext/controllers/accounts_controller.py:2961
+#: erpnext/controllers/accounts_controller.py:2964
 #: erpnext/public/js/controllers/accounts.js:100
 msgid "Cannot refer row number greater than or equal to current row number for this Charge type"
 msgstr "Ne može se upućivati na broj reda veći ili jednak trenutnom broju reda za ovaj tip naknade"
@@ -9663,7 +9649,7 @@ msgstr "Nije moguće preuzeti oznaku veze. Provjerite zapisnik grešaka za više
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1467
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1646
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:1917
-#: erpnext/controllers/accounts_controller.py:2951
+#: erpnext/controllers/accounts_controller.py:2954
 #: erpnext/public/js/controllers/accounts.js:94
 #: erpnext/public/js/controllers/taxes_and_totals.js:470
 msgid "Cannot select charge type as 'On Previous Row Amount' or 'On Previous Row Total' for first row"
@@ -9677,15 +9663,15 @@ msgstr "Ne može se postaviti kao Izgubljeno pošto je Prodajni Nalog napravljen
 msgid "Cannot set authorization on basis of Discount for {0}"
 msgstr "Nije moguće postaviti autorizaciju na osnovu Popusta za {0}"
 
-#: erpnext/stock/doctype/item/item.py:716
+#: erpnext/stock/doctype/item/item.py:722
 msgid "Cannot set multiple Item Defaults for a company."
 msgstr "Nije moguće postaviti više Standard Artikal Postavki za kompaniju."
 
-#: erpnext/controllers/accounts_controller.py:3631
+#: erpnext/controllers/accounts_controller.py:3634
 msgid "Cannot set quantity less than delivered quantity"
 msgstr "Nije moguće postaviti količinu manju od dostavne količine"
 
-#: erpnext/controllers/accounts_controller.py:3634
+#: erpnext/controllers/accounts_controller.py:3637
 msgid "Cannot set quantity less than received quantity"
 msgstr "Nije moguće postaviti količinu manju od primljene količine"
 
@@ -10108,7 +10094,7 @@ msgid "Channel Partner"
 msgstr "Partner"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2346
-#: erpnext/controllers/accounts_controller.py:3014
+#: erpnext/controllers/accounts_controller.py:3017
 msgid "Charge of type 'Actual' in row {0} cannot be included in Item Rate or Paid Amount"
 msgstr "Naknada tipa 'Stvarni' u redu {0} ne može se uključiti u Cijenu Artikla ili Plaćeni Iznos"
 
@@ -10291,7 +10277,7 @@ msgstr "Širina Čeka"
 
 #. Label of the reference_date (Date) field in DocType 'Payment Entry'
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
-#: erpnext/public/js/controllers/transaction.js:2299
+#: erpnext/public/js/controllers/transaction.js:2325
 msgid "Cheque/Reference Date"
 msgstr "Referentni Datum"
 
@@ -10339,7 +10325,7 @@ msgstr "Podređeni DocType"
 
 #. Label of the child_row_reference (Data) field in DocType 'Quality
 #. Inspection'
-#: erpnext/public/js/controllers/transaction.js:2394
+#: erpnext/public/js/controllers/transaction.js:2420
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Child Row Reference"
 msgstr "Referenca za Podređeni Red"
@@ -11051,6 +11037,7 @@ msgstr "Kompanije"
 #: erpnext/accounts/report/cheques_and_deposits_incorrectly_cleared/cheques_and_deposits_incorrectly_cleared.js:8
 #: erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.js:8
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:8
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:50
 #: erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.js:8
 #: erpnext/accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.js:7
 #: erpnext/accounts/report/dimension_wise_accounts_balance_report/dimension_wise_accounts_balance_report.js:8
@@ -12282,7 +12269,7 @@ msgid "Content Type"
 msgstr "Tip Sadržaja"
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:162
-#: erpnext/public/js/controllers/transaction.js:2312
+#: erpnext/public/js/controllers/transaction.js:2338
 #: erpnext/selling/doctype/quotation/quotation.js:356
 msgid "Continue"
 msgstr "Nastavi"
@@ -12447,7 +12434,7 @@ msgstr "Faktor Pretvaranja"
 msgid "Conversion Rate"
 msgstr "Stopa Pretvaranja"
 
-#: erpnext/stock/doctype/item/item.py:393
+#: erpnext/stock/doctype/item/item.py:396
 msgid "Conversion factor for default Unit of Measure must be 1 in row {0}"
 msgstr "Faktor pretvaranja za standard jedinicu mora biti 1 u redu {0}"
 
@@ -12455,15 +12442,15 @@ msgstr "Faktor pretvaranja za standard jedinicu mora biti 1 u redu {0}"
 msgid "Conversion factor for item {0} has been reset to 1.0 as the uom {1} is same as stock uom {2}."
 msgstr "Faktor pretvaranja za artikal {0} je resetovan na 1.0 jer je jedinica {1} isti kao jedinica zalihe {2}."
 
-#: erpnext/controllers/accounts_controller.py:2767
+#: erpnext/controllers/accounts_controller.py:2770
 msgid "Conversion rate cannot be 0"
 msgstr "Stopa konverzije ne može biti 0"
 
-#: erpnext/controllers/accounts_controller.py:2774
+#: erpnext/controllers/accounts_controller.py:2777
 msgid "Conversion rate is 1.00, but document currency is different from company currency"
 msgstr "Stopa konverzije je 1,00, ali valuta dokumenta se razlikuje od valute kompanije"
 
-#: erpnext/controllers/accounts_controller.py:2770
+#: erpnext/controllers/accounts_controller.py:2773
 msgid "Conversion rate must be 1.00 if document currency is same as company currency"
 msgstr "Stopa konverzije mora biti 1,00 ako je valuta dokumenta ista kao valuta kompanije"
 
@@ -12676,7 +12663,7 @@ msgstr "Troškovi"
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:28
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:40
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:30
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1096
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1098
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:40
 #: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.js:42
 #: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:197
@@ -12769,7 +12756,7 @@ msgid "Cost Center is a part of Cost Center Allocation, hence cannot be converte
 msgstr "Centar Troškova je dio dodjele Centra Troškova, stoga se ne može konvertirati u grupu"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1411
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:855
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:864
 msgid "Cost Center is required in row {0} in Taxes table for type {1}"
 msgstr "Centar Troškova je obavezan u redu {0} u tabeli PDV za tip {1}"
 
@@ -13038,8 +13025,8 @@ msgstr "Cr"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:132
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:143
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:219
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:654
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:678
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:656
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:680
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:88
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:89
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:103
@@ -13096,8 +13083,8 @@ msgstr "Cr"
 #: erpnext/projects/doctype/task/task_tree.js:81
 #: erpnext/public/js/communication.js:19 erpnext/public/js/communication.js:31
 #: erpnext/public/js/communication.js:41
-#: erpnext/public/js/controllers/transaction.js:336
-#: erpnext/public/js/controllers/transaction.js:2435
+#: erpnext/public/js/controllers/transaction.js:362
+#: erpnext/public/js/controllers/transaction.js:2461
 #: erpnext/selling/doctype/customer/customer.js:181
 #: erpnext/selling/doctype/quotation/quotation.js:124
 #: erpnext/selling/doctype/quotation/quotation.js:133
@@ -13392,7 +13379,7 @@ msgstr "Kreiraj novu složenu imovinu"
 msgid "Create a variant with the template image."
 msgstr "Kreiraj Varijantu sa slikom šablona."
 
-#: erpnext/stock/stock_ledger.py:1877
+#: erpnext/stock/stock_ledger.py:1886
 msgid "Create an incoming stock transaction for the Item."
 msgstr "Kreirajte dolaznu transakciju zaliha za artikal."
 
@@ -13452,7 +13439,7 @@ msgstr "Kreiranje Kupovnih Faktura u toku..."
 msgid "Creating Purchase Order ..."
 msgstr "Kreiranje Kupovnog Naloga u toku..."
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:735
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:737
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:552
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js:73
 msgid "Creating Purchase Receipt ..."
@@ -13648,7 +13635,7 @@ msgstr "Kreditni Mjeseci"
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:174
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:147
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1119
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1121
 #: erpnext/controllers/sales_and_purchase_return.py:373
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:286
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:89
@@ -13683,7 +13670,7 @@ msgstr "Kreditna Faktura {0} je kreirana automatski"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:368
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:376
-#: erpnext/controllers/accounts_controller.py:2186
+#: erpnext/controllers/accounts_controller.py:2189
 msgid "Credit To"
 msgstr "Kredit Za"
 
@@ -13868,7 +13855,7 @@ msgstr "Kup"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/subscription_plan/subscription_plan.json
 #: erpnext/accounts/report/account_balance/account_balance.py:28
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1129
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1131
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:205
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:101
 #: erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.js:118
@@ -14397,7 +14384,7 @@ msgstr "Kod Klijenta"
 #. Label of the customer_contact_display (Small Text) field in DocType
 #. 'Purchase Order'
 #. Label of the customer_contact (Small Text) field in DocType 'Delivery Stop'
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1090
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1092
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
 #: erpnext/stock/doctype/delivery_stop/delivery_stop.json
 msgid "Customer Contact"
@@ -14493,7 +14480,7 @@ msgstr "Povratne informacije Klijenta"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/tax_rule/tax_rule.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:107
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1147
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1149
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:81
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:185
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:55
@@ -14537,7 +14524,7 @@ msgstr "Artikal Grupa Klijenta"
 msgid "Customer Group Name"
 msgstr "Naziv Grupe Klijenta"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1239
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1241
 msgid "Customer Group: {0} does not exist"
 msgstr "Grupa Klijenta: {0} ne postoji"
 
@@ -14556,7 +14543,7 @@ msgstr "Artikal Klijenta"
 msgid "Customer Items"
 msgstr "Artikli Klijenta"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1138
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1140
 msgid "Customer LPO"
 msgstr "Lokalni Kupovni Nalog Klijenta"
 
@@ -14602,7 +14589,7 @@ msgstr "Mobilni Broj Klijenta"
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/process_statement_of_accounts_customer/process_statement_of_accounts_customer.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1080
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1082
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:156
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:91
 #: erpnext/accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.py:35
@@ -15280,7 +15267,7 @@ msgstr "Debit Iznos u Valuti Transakcije"
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:176
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:147
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1122
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1124
 #: erpnext/controllers/sales_and_purchase_return.py:377
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:287
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.js:61
@@ -15309,7 +15296,7 @@ msgstr "Debit Faktura će ažurirati svoj nepodmireni iznos, čak i ako je naved
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:953
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:964
-#: erpnext/controllers/accounts_controller.py:2186
+#: erpnext/controllers/accounts_controller.py:2189
 msgid "Debit To"
 msgstr "Debit prema"
 
@@ -15342,11 +15329,11 @@ msgstr "Debit-Kredit je neusklađeno"
 msgid "Debit-Credit mismatch"
 msgstr "Debit-Kredit je neusklađeno"
 
-#: erpnext/accounts/party.py:609
+#: erpnext/accounts/party.py:615
 msgid "Debtor/Creditor"
 msgstr "Dužnik/Povjerilac"
 
-#: erpnext/accounts/party.py:612
+#: erpnext/accounts/party.py:618
 msgid "Debtor/Creditor Advance"
 msgstr "Dužnik/Povjerilac Predujam"
 
@@ -15466,7 +15453,7 @@ msgstr "Standard Račun za Predujam Plaćanje"
 msgid "Default BOM"
 msgstr "Standard Sastavnica"
 
-#: erpnext/stock/doctype/item/item.py:418
+#: erpnext/stock/doctype/item/item.py:421
 msgid "Default BOM ({0}) must be active for this item or its template"
 msgstr "Standard Sastavnica ({0}) mora biti aktivna za ovaj artikal ili njegov šablon"
 
@@ -15474,7 +15461,7 @@ msgstr "Standard Sastavnica ({0}) mora biti aktivna za ovaj artikal ili njegov �
 msgid "Default BOM for {0} not found"
 msgstr "Standard Sastavnica {0} nije pronađena"
 
-#: erpnext/controllers/accounts_controller.py:3672
+#: erpnext/controllers/accounts_controller.py:3675
 msgid "Default BOM not found for FG Item {0}"
 msgstr "Standard Sastavnica nije pronađena za Artikal Gotovog Proizvoda {0}"
 
@@ -15809,15 +15796,15 @@ msgstr "Standard Distrikt"
 msgid "Default Unit of Measure"
 msgstr "Standard Jedinica"
 
-#: erpnext/stock/doctype/item/item.py:1272
+#: erpnext/stock/doctype/item/item.py:1266
 msgid "Default Unit of Measure for Item {0} cannot be changed directly because you have already made some transaction(s) with another UOM. You need to either cancel the linked documents or create a new Item."
 msgstr "Standard Jedinica za artikal {0} ne može se promijeniti direktno jer ste već izvršili neke transakcije sa drugom Jedinicom. Morate ili otkazati povezane dokumente ili kreirati novi artikal."
 
-#: erpnext/stock/doctype/item/item.py:1255
+#: erpnext/stock/doctype/item/item.py:1249
 msgid "Default Unit of Measure for Item {0} cannot be changed directly because you have already made some transaction(s) with another UOM. You will need to create a new Item to use a different Default UOM."
 msgstr "Standard Jedinica za artikal {0} ne može se promijeniti direktno jer ste već izvršili neke transakcije sa drugom Jedinicom. Morat ćete kreirati novi artikal da biste koristili drugu Jedinicu."
 
-#: erpnext/stock/doctype/item/item.py:908
+#: erpnext/stock/doctype/item/item.py:902
 msgid "Default Unit of Measure for Variant '{0}' must be same as in Template '{1}'"
 msgstr "Standard Jedinica za Varijantu '{0}' mora biti ista kao u Šablonu '{1}'"
 
@@ -16276,7 +16263,7 @@ msgstr "Trendovi Dostave"
 msgid "Delivery Note {0} is not submitted"
 msgstr "Dostavnica {0} nije podnešena"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1142
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1144
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:73
 msgid "Delivery Notes"
 msgstr "Dostavnice"
@@ -16807,7 +16794,7 @@ msgstr "Amortizacija eliminirana storniranjem"
 #: erpnext/projects/doctype/task_type/task_type.json
 #: erpnext/projects/doctype/timesheet_detail/timesheet_detail.json
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:55
-#: erpnext/public/js/controllers/transaction.js:2376
+#: erpnext/public/js/controllers/transaction.js:2402
 #: erpnext/selling/doctype/installation_note_item/installation_note_item.json
 #: erpnext/selling/doctype/product_bundle/product_bundle.json
 #: erpnext/selling/doctype/product_bundle_item/product_bundle_item.json
@@ -16995,7 +16982,7 @@ msgstr "Račun Razlike u Postavkama Artikla"
 msgid "Difference Account must be a Asset/Liability type account (Temporary Opening), since this Stock Entry is an Opening Entry"
 msgstr "Razlika u računu mora biti tip računa Imovine/Obaveza (Privremeno Otvaranje), budući da je ovaj unos zaliha početni unos"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:954
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:950
 msgid "Difference Account must be a Asset/Liability type account, since this Stock Reconciliation is an Opening Entry"
 msgstr "Račun razlike mora biti račun tipa Imovina/Obaveze, budući da je ovo usaglašavanje Zaliha Početni Unos"
 
@@ -17261,11 +17248,11 @@ msgstr "Odabran je onemogućen Račun"
 msgid "Disabled Warehouse {0} cannot be used for this transaction."
 msgstr "Onemogućeno Skladište {0} se ne može koristiti za ovu transakciju."
 
-#: erpnext/controllers/accounts_controller.py:745
+#: erpnext/controllers/accounts_controller.py:748
 msgid "Disabled pricing rules since this {} is an internal transfer"
 msgstr "Onemogućena pravila određivanja cijena jer je ovo {} interni prijenos"
 
-#: erpnext/controllers/accounts_controller.py:759
+#: erpnext/controllers/accounts_controller.py:762
 msgid "Disabled tax included prices since this {} is an internal transfer"
 msgstr "Cijene bez PDV budući da je ovo {} interni prijenos"
 
@@ -18207,7 +18194,7 @@ msgstr "Drop Ship"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:72
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1106
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1108
 #: erpnext/assets/doctype/asset_maintenance_log/asset_maintenance_log.json
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:40
 msgid "Due Date"
@@ -18221,11 +18208,11 @@ msgstr "Krajnji Rok"
 msgid "Due Date Based On"
 msgstr "Krajnji rok na osnovu"
 
-#: erpnext/accounts/party.py:695
+#: erpnext/accounts/party.py:701
 msgid "Due Date cannot be after {0}"
 msgstr "Datum Dospijeća ne može biti nakon {0}"
 
-#: erpnext/accounts/party.py:671
+#: erpnext/accounts/party.py:677
 msgid "Due Date cannot be before {0}"
 msgstr "Datum Dospijeća ne može biti prije {0}"
 
@@ -18943,7 +18930,7 @@ msgstr "Omogući Zakazivanje Termina"
 msgid "Enable Auto Email"
 msgstr "Omogući Automatsku e-poštu"
 
-#: erpnext/stock/doctype/item/item.py:1064
+#: erpnext/stock/doctype/item/item.py:1058
 msgid "Enable Auto Re-Order"
 msgstr "Omogući Automatsku Ponovnu Naložbu"
 
@@ -19156,7 +19143,7 @@ msgstr "Datum Uplate"
 msgid "End Date"
 msgstr "Datum završetka"
 
-#: erpnext/crm/doctype/contract/contract.py:75
+#: erpnext/crm/doctype/contract/contract.py:83
 msgid "End Date cannot be before Start Date."
 msgstr "Datum završetka ne može biti prije datuma početka."
 
@@ -19407,7 +19394,7 @@ msgstr "Erg"
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json
 #: erpnext/manufacturing/doctype/job_card/job_card.py:875
 #: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:297
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:298
 msgid "Error"
 msgstr "Grеška"
 
@@ -19532,7 +19519,7 @@ msgstr "Ex Works"
 msgid "Example URL"
 msgstr "Primjer URL-a"
 
-#: erpnext/stock/doctype/item/item.py:995
+#: erpnext/stock/doctype/item/item.py:989
 msgid "Example of a linked document: {0}"
 msgstr "Primjer povezanog dokumenta: {0}"
 
@@ -19548,7 +19535,7 @@ msgstr "Primjer: ABCD.#####\n"
 msgid "Example: ABCD.#####. If series is set and Batch No is not mentioned in transactions, then automatic batch number will be created based on this series. If you always want to explicitly mention Batch No for this item, leave this blank. Note: this setting will take priority over the Naming Series Prefix in Stock Settings."
 msgstr "Primjer: ABCD.#####. Ako je serija postavljena, a broj šarže nije postavljen u transakcijama, automatski će se broj šarže kreirati na osnovu ove serije. Ako uvijek želite eksplicitno postavitii broj šarže za ovaj artikal, ostavite ovo prazno. Napomena: ova postavka će imati prioritet nad Prefiksom Serije Imenovanja u postavkama zaliha."
 
-#: erpnext/stock/stock_ledger.py:2141
+#: erpnext/stock/stock_ledger.py:2149
 msgid "Example: Serial No {0} reserved in {1}."
 msgstr "Primjer: Serijski Broj {0} je rezervisan u {1}."
 
@@ -19602,8 +19589,8 @@ msgstr "Rezultat Deviznog Kursa"
 msgid "Exchange Gain/Loss"
 msgstr "Rezultat Deviznog Kursa"
 
-#: erpnext/controllers/accounts_controller.py:1593
-#: erpnext/controllers/accounts_controller.py:1677
+#: erpnext/controllers/accounts_controller.py:1596
+#: erpnext/controllers/accounts_controller.py:1680
 msgid "Exchange Gain/Loss amount has been booked through {0}"
 msgstr "Iznos Rezultata Deviznog Kursa je knjižen preko {0}"
 
@@ -20339,7 +20326,7 @@ msgid "Fetching Error"
 msgstr "Greška pri Preuzimanju"
 
 #: erpnext/accounts/doctype/dunning/dunning.js:135
-#: erpnext/public/js/controllers/transaction.js:1251
+#: erpnext/public/js/controllers/transaction.js:1277
 msgid "Fetching exchange rates ..."
 msgstr "Preuzimaju se Devizni Kursevi..."
 
@@ -20634,15 +20621,15 @@ msgstr "Količina Artikla Gotovog Proizvoda"
 msgid "Finished Good Item Quantity"
 msgstr "Količina Artikla Gotovog Proizvoda"
 
-#: erpnext/controllers/accounts_controller.py:3658
+#: erpnext/controllers/accounts_controller.py:3661
 msgid "Finished Good Item is not specified for service item {0}"
 msgstr "Artikal Gotovog Proizvoda nije naveden za servisni artikal {0}"
 
-#: erpnext/controllers/accounts_controller.py:3675
+#: erpnext/controllers/accounts_controller.py:3678
 msgid "Finished Good Item {0} Qty can not be zero"
 msgstr "Količina Artikla Gotovog Proizvoda {0} ne može biti nula"
 
-#: erpnext/controllers/accounts_controller.py:3669
+#: erpnext/controllers/accounts_controller.py:3672
 msgid "Finished Good Item {0} must be a sub-contracted item"
 msgstr "Artikal Gotovog Proizvoda {0} mora biti podugovoreni artikal"
 
@@ -20883,7 +20870,7 @@ msgstr "Račun Fiksne Imovine"
 msgid "Fixed Asset Defaults"
 msgstr "Standard Postavke Fiksne Imovine"
 
-#: erpnext/stock/doctype/item/item.py:301
+#: erpnext/stock/doctype/item/item.py:304
 msgid "Fixed Asset Item must be a non-stock item."
 msgstr "Artikal Fiksne Imovine mora biti artikal koja nije na zalihama."
 
@@ -21059,7 +21046,7 @@ msgstr "Za Količinu (Proizvedena Količina) je obavezna"
 msgid "For Raw Materials"
 msgstr "Sirovine"
 
-#: erpnext/controllers/accounts_controller.py:1259
+#: erpnext/controllers/accounts_controller.py:1262
 msgid "For Return Invoices with Stock effect, '0' qty Items are not allowed. Following rows are affected: {0}"
 msgstr "Za Povratne Fakture sa efektom zaliha, '0' u količina Artikla nisu dozvoljeni. Ovo utiče na sledeće redove: {0}"
 
@@ -21160,7 +21147,7 @@ msgstr "Za praktičnost Klienta, ovi kodovi se mogu koristiti u formatima za isp
 msgid "For the item {0}, the quantity should be {1} according to the BOM {2}."
 msgstr "Za artikal {0}, količina bi trebala biti {1} prema Sastavnici {2}."
 
-#: erpnext/public/js/controllers/transaction.js:1088
+#: erpnext/public/js/controllers/transaction.js:1114
 msgctxt "Clear payment terms template and/or payment schedule when due date is changed"
 msgid "For the new {0} to take effect, would you like to clear the current {1}?"
 msgstr "Da bi novi {0} stupio na snagu, želite li izbrisati trenutni {1}?"
@@ -21169,7 +21156,7 @@ msgstr "Da bi novi {0} stupio na snagu, želite li izbrisati trenutni {1}?"
 msgid "For the {0}, no stock is available for the return in the warehouse {1}."
 msgstr "Za {0} nema raspoloživih zaliha za povrat u skladištu {1}."
 
-#: erpnext/controllers/sales_and_purchase_return.py:1144
+#: erpnext/controllers/sales_and_purchase_return.py:1049
 msgid "For the {0}, the quantity is required to make the return entry"
 msgstr "Za {0}, količina je obavezna za unos povrata"
 
@@ -21506,7 +21493,7 @@ msgstr "Od Datuma ne može biti kasnije od Do Datuma"
 msgid "From Date is mandatory"
 msgstr "Od datuma je obavezno"
 
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:52
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:53
 #: erpnext/accounts/report/general_ledger/general_ledger.py:86
 #: erpnext/accounts/report/pos_register/pos_register.py:115
 #: erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py:39
@@ -21883,14 +21870,14 @@ msgstr "Dalji članovi se mogu kreirati samo pod članovima tipa 'Grupa'"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:186
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:155
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1134
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1136
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:177
 msgid "Future Payment Amount"
 msgstr "Iznos Buduće Isplate"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:185
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:154
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1133
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1135
 msgid "Future Payment Ref"
 msgstr "Referensa Buduće Isplate"
 
@@ -23074,7 +23061,7 @@ msgstr "Pomaže vam da raspodijelite Proračun/Cilj po mjesecima ako imate sezon
 msgid "Here are the error logs for the aforementioned failed depreciation entries: {0}"
 msgstr "Ovdje su zapisi grešaka za gore navedene neuspjele unose amortizacije: {0}"
 
-#: erpnext/stock/stock_ledger.py:1862
+#: erpnext/stock/stock_ledger.py:1871
 msgid "Here are the options to proceed:"
 msgstr "Ovdje su opcije za nastavak:"
 
@@ -23594,7 +23581,7 @@ msgstr "Ako je postavljeno, sistem će dozvoliti samo korisnicima sa ovom ulogom
 msgid "If more than one package of the same type (for print)"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1872
+#: erpnext/stock/stock_ledger.py:1881
 msgid "If not, you can Cancel / Submit this entry"
 msgstr "Ako ne, možete Otkazati / Podnijeti ovaj unos"
 
@@ -23619,7 +23606,7 @@ msgstr "Ako Sastavnica rezultira otpadnim materijalom, potrebno je odabrati Skla
 msgid "If the account is frozen, entries are allowed to restricted users."
 msgstr "Ako je račun zamrznut, unosi su dozvoljeni ograničenim korisnicima."
 
-#: erpnext/stock/stock_ledger.py:1865
+#: erpnext/stock/stock_ledger.py:1874
 msgid "If the item is transacting as a Zero Valuation Rate item in this entry, please enable 'Allow Zero Valuation Rate' in the {0} Item table."
 msgstr "Ako se transakcije artikla vrši kao artikal nulte stope vrijednosti u ovom unosu, omogući 'Dozvoli Nultu Stopu Vrednovanja' u {0} Postavkama Artikla."
 
@@ -24629,7 +24616,7 @@ msgstr "Netačna količina stanja nakon transakcije"
 msgid "Incorrect Batch Consumed"
 msgstr "Potrošena Pogrešna Šarža"
 
-#: erpnext/stock/doctype/item/item.py:514
+#: erpnext/stock/doctype/item/item.py:517
 msgid "Incorrect Check in (group) Warehouse for Reorder"
 msgstr "Netačno prijavljivanje (grupno) skladište za ponovnu narudžbu"
 
@@ -24678,7 +24665,7 @@ msgstr ""
 msgid "Incorrect Stock Value Report"
 msgstr "Netačan Izvještaj o Vrijednosti Zaliha"
 
-#: erpnext/stock/serial_batch_bundle.py:134
+#: erpnext/stock/serial_batch_bundle.py:135
 msgid "Incorrect Type of Transaction"
 msgstr "Netačan Tip Transakcije"
 
@@ -24947,8 +24934,8 @@ msgstr "Uputstva"
 msgid "Insufficient Capacity"
 msgstr "Nedovoljan Kapacitet"
 
-#: erpnext/controllers/accounts_controller.py:3590
-#: erpnext/controllers/accounts_controller.py:3614
+#: erpnext/controllers/accounts_controller.py:3593
+#: erpnext/controllers/accounts_controller.py:3617
 msgid "Insufficient Permissions"
 msgstr "Nedovoljne Dozvole"
 
@@ -24956,12 +24943,12 @@ msgstr "Nedovoljne Dozvole"
 #: erpnext/stock/doctype/pick_list/pick_list.py:127
 #: erpnext/stock/doctype/pick_list/pick_list.py:975
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:759
-#: erpnext/stock/serial_batch_bundle.py:989 erpnext/stock/stock_ledger.py:1559
-#: erpnext/stock/stock_ledger.py:2032
+#: erpnext/stock/serial_batch_bundle.py:1021 erpnext/stock/stock_ledger.py:1568
+#: erpnext/stock/stock_ledger.py:2040
 msgid "Insufficient Stock"
 msgstr "Nedovoljne Zalihe"
 
-#: erpnext/stock/stock_ledger.py:2047
+#: erpnext/stock/stock_ledger.py:2055
 msgid "Insufficient Stock for Batch"
 msgstr "Nedovoljne Zalihe Šarže"
 
@@ -25099,11 +25086,11 @@ msgstr "Interni Klijent"
 msgid "Internal Customer for company {0} already exists"
 msgstr "Interni Klijent za kompaniju {0} već postoji"
 
-#: erpnext/controllers/accounts_controller.py:728
+#: erpnext/controllers/accounts_controller.py:731
 msgid "Internal Sale or Delivery Reference missing."
 msgstr "Nedostaje referenca za Internu Prodaju ili Dostavu."
 
-#: erpnext/controllers/accounts_controller.py:730
+#: erpnext/controllers/accounts_controller.py:733
 msgid "Internal Sales Reference Missing"
 msgstr "Nedostaje Interna Prodajna Referenca"
 
@@ -25134,7 +25121,7 @@ msgstr "Interni Dobavljač za kompaniju {0} već postoji"
 msgid "Internal Transfer"
 msgstr "Interni Prijenos"
 
-#: erpnext/controllers/accounts_controller.py:739
+#: erpnext/controllers/accounts_controller.py:742
 msgid "Internal Transfer Reference Missing"
 msgstr "Nedostaje Referenca Internog Prijenosa"
 
@@ -25177,8 +25164,8 @@ msgstr "Nevažeći"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:969
 #: erpnext/assets/doctype/asset_category/asset_category.py:69
 #: erpnext/assets/doctype/asset_category/asset_category.py:97
-#: erpnext/controllers/accounts_controller.py:2975
-#: erpnext/controllers/accounts_controller.py:2983
+#: erpnext/controllers/accounts_controller.py:2978
+#: erpnext/controllers/accounts_controller.py:2986
 msgid "Invalid Account"
 msgstr "Nevažeći Račun"
 
@@ -25203,7 +25190,7 @@ msgstr "Nevažeći Datum Automatskog Ponavljanja"
 msgid "Invalid Barcode. There is no Item attached to this barcode."
 msgstr "Nevažeći Barkod. Nema artikla priloženog ovom barkodu."
 
-#: erpnext/public/js/controllers/transaction.js:2631
+#: erpnext/public/js/controllers/transaction.js:2657
 msgid "Invalid Blanket Order for the selected Customer and Item"
 msgstr "Nevažeća narudžba za odabranog Klijenta i Artikal"
 
@@ -25217,7 +25204,7 @@ msgstr "Nevažeća kompanija za međukompanijsku transakciju."
 
 #: erpnext/assets/doctype/asset/asset.py:295
 #: erpnext/assets/doctype/asset/asset.py:302
-#: erpnext/controllers/accounts_controller.py:2998
+#: erpnext/controllers/accounts_controller.py:3001
 msgid "Invalid Cost Center"
 msgstr "Nevažeći Centar Troškova"
 
@@ -25259,7 +25246,7 @@ msgstr "Nevažeća Grupa po"
 msgid "Invalid Item"
 msgstr "Nevažeći Artikal"
 
-#: erpnext/stock/doctype/item/item.py:1410
+#: erpnext/stock/doctype/item/item.py:1404
 msgid "Invalid Item Defaults"
 msgstr "Nevažeće Standard Postavke Artikla"
 
@@ -25305,11 +25292,11 @@ msgstr "Nevažeća Konfiguracija Gubitka Procesa"
 msgid "Invalid Purchase Invoice"
 msgstr "Nevažeća Kupovna Faktura"
 
-#: erpnext/controllers/accounts_controller.py:3627
+#: erpnext/controllers/accounts_controller.py:3630
 msgid "Invalid Qty"
 msgstr "Nevažeća Količina"
 
-#: erpnext/controllers/accounts_controller.py:1277
+#: erpnext/controllers/accounts_controller.py:1280
 msgid "Invalid Quantity"
 msgstr "Nevažeća Količina"
 
@@ -25326,7 +25313,7 @@ msgstr "Nevažeće Prodajne Fakture"
 msgid "Invalid Schedule"
 msgstr "Nevažeći Raspored"
 
-#: erpnext/controllers/selling_controller.py:243
+#: erpnext/controllers/selling_controller.py:251
 msgid "Invalid Selling Price"
 msgstr "Nevažeća Prodajna Cijena"
 
@@ -25359,7 +25346,7 @@ msgstr "Nevažeći Izraz Uvjeta"
 msgid "Invalid lost reason {0}, please create a new lost reason"
 msgstr "Nevažeći izgubljeni razlog {0}, kreiraj novi izgubljeni razlog"
 
-#: erpnext/stock/doctype/item/item.py:408
+#: erpnext/stock/doctype/item/item.py:411
 msgid "Invalid naming series (. missing) for {0}"
 msgstr "Nevažeća serija imenovanja (. nedostaje) za {0}"
 
@@ -25399,7 +25386,7 @@ msgstr "Zalihe"
 #. Name of a DocType
 #: erpnext/patches/v15_0/refactor_closing_stock_balance.py:43
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.json
-#: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:180
+#: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:181
 msgid "Inventory Dimension"
 msgstr "Dimenzija Zaliha"
 
@@ -25465,7 +25452,7 @@ msgstr "Datum Fakture"
 msgid "Invoice Discounting"
 msgstr "Popust Fakture"
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1114
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1116
 msgid "Invoice Grand Total"
 msgstr "Ukupni Iznos Fakture"
 
@@ -25558,7 +25545,7 @@ msgstr "Faktura se ne može kreirati za nula sati za fakturisanje"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:169
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:144
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1116
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1118
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:164
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:109
 msgid "Invoiced Amount"
@@ -25964,6 +25951,11 @@ msgstr "Početni Unos"
 msgid "Is Outward"
 msgstr "Dostava"
 
+#. Label of the is_packed (Check) field in DocType 'Serial and Batch Bundle'
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
+msgid "Is Packed"
+msgstr "Je Upakovan"
+
 #. Label of the is_paid (Check) field in DocType 'Purchase Invoice'
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 msgid "Is Paid"
@@ -26246,11 +26238,11 @@ msgstr "Datum Izdavanja"
 msgid "Issuing cannot be done to a location. Please enter employee to issue the Asset {0} to"
 msgstr "Izdavanje se ne može izvršiti na lokaciji. Unesi personal kojem će izdati imovina {0}"
 
-#: erpnext/stock/doctype/item/item.py:565
+#: erpnext/stock/doctype/item/item.py:571
 msgid "It can take upto few hours for accurate stock values to be visible after merging items."
 msgstr "Može potrajati i do nekoliko sati da tačne vrijednosti zaliha budu vidljive nakon spajanja artikala."
 
-#: erpnext/public/js/controllers/transaction.js:2075
+#: erpnext/public/js/controllers/transaction.js:2101
 msgid "It is needed to fetch Item Details."
 msgstr "Potreban je za preuzimanje Detalja Artikla."
 
@@ -26300,7 +26292,7 @@ msgstr "Nije moguće ravnomjerno raspodijeliti troškove kada je ukupan iznos nu
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:33
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py:204
 #: erpnext/buying/workspace/buying/buying.json
-#: erpnext/controllers/taxes_and_totals.py:1125
+#: erpnext/controllers/taxes_and_totals.py:1135
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.json
 #: erpnext/manufacturing/doctype/bom/bom.js:944
 #: erpnext/manufacturing/doctype/bom/bom.json
@@ -26578,7 +26570,7 @@ msgstr "Artikal Korpe"
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:86
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:119
 #: erpnext/projects/doctype/timesheet/timesheet.js:213
-#: erpnext/public/js/controllers/transaction.js:2350
+#: erpnext/public/js/controllers/transaction.js:2376
 #: erpnext/public/js/stock_reservation.js:112
 #: erpnext/public/js/stock_reservation.js:317 erpnext/public/js/utils.js:500
 #: erpnext/public/js/utils.js:656
@@ -27016,7 +27008,7 @@ msgstr "Proizvođač Artikla"
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:359
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:92
 #: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.py:138
-#: erpnext/public/js/controllers/transaction.js:2356
+#: erpnext/public/js/controllers/transaction.js:2382
 #: erpnext/public/js/utils.js:746
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
@@ -27283,7 +27275,7 @@ msgstr "Postavke Varijante Artikla"
 msgid "Item Variant {0} already exists with same attributes"
 msgstr "Varijanta Artikla {0} već postoji sa istim atributima"
 
-#: erpnext/stock/doctype/item/item.py:781
+#: erpnext/stock/doctype/item/item.py:772
 msgid "Item Variants updated"
 msgstr "Varijante Artikla Ažurirane"
 
@@ -27352,7 +27344,7 @@ msgstr "Detalji Artikla i Garancija"
 msgid "Item for row {0} does not match Material Request"
 msgstr "Artikal za red {0} ne odgovara Materijalnom Nalogu"
 
-#: erpnext/stock/doctype/item/item.py:795
+#: erpnext/stock/doctype/item/item.py:789
 msgid "Item has variants."
 msgstr "Artikal ima Varijante."
 
@@ -27378,7 +27370,7 @@ msgstr "Naziv Artikla"
 msgid "Item operation"
 msgstr "Artikal Operacija"
 
-#: erpnext/controllers/accounts_controller.py:3650
+#: erpnext/controllers/accounts_controller.py:3653
 msgid "Item qty can not be updated as raw materials are already processed."
 msgstr "Količina artikla se ne može ažurirati jer su sirovine već obrađene."
 
@@ -27404,7 +27396,7 @@ msgstr "Stopa vrednovanja artikla se preračunava s obzirom na iznos verifikata 
 msgid "Item valuation reposting in progress. Report might show incorrect item valuation."
 msgstr "Ponovno knjiženje vrijednosti artikla je u toku. Izvještaj može prikazati netačnu procjenu artikla."
 
-#: erpnext/stock/doctype/item/item.py:952
+#: erpnext/stock/doctype/item/item.py:946
 msgid "Item variant {0} exists with same attributes"
 msgstr "Varijanta Artikla {0} postoji sa istim atributima"
 
@@ -27417,8 +27409,7 @@ msgid "Item {0} cannot be ordered more than {1} against Blanket Order {2}."
 msgstr "Artikal {0} se nemože naručiti više od {1} u odnosu na Ugovorni Nalog {2}."
 
 #: erpnext/assets/doctype/asset/asset.py:277
-#: erpnext/stock/doctype/item/item.py:630
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:167
+#: erpnext/stock/doctype/item/item.py:636
 msgid "Item {0} does not exist"
 msgstr "Artikal {0} ne postoji"
 
@@ -27430,7 +27421,7 @@ msgstr "Artikal {0} ne postoji u sistemu ili je istekao"
 msgid "Item {0} does not exist."
 msgstr "Artikal {0} ne postoji."
 
-#: erpnext/controllers/selling_controller.py:752
+#: erpnext/controllers/selling_controller.py:760
 msgid "Item {0} entered multiple times."
 msgstr "Artikal {0} unesen više puta."
 
@@ -27446,7 +27437,7 @@ msgstr "Artikal {0} je onemogućen"
 msgid "Item {0} has no Serial No. Only serialized items can have delivery based on Serial No"
 msgstr "Artikal {0} nema serijski broj. Samo serijski artikli mogu imati dostavu na osnovu serijskog broja"
 
-#: erpnext/stock/doctype/item/item.py:1126
+#: erpnext/stock/doctype/item/item.py:1120
 msgid "Item {0} has reached its end of life on {1}"
 msgstr "Artikal {0} je dosego kraj svog vijeka trajanja {1}"
 
@@ -27458,11 +27449,11 @@ msgstr "Artikal {0} zanemaren jer nije artikal na zalihama"
 msgid "Item {0} is already reserved/delivered against Sales Order {1}."
 msgstr "Artikal {0} je već rezervisan/dostavljen naspram Prodajnog Naloga {1}."
 
-#: erpnext/stock/doctype/item/item.py:1146
+#: erpnext/stock/doctype/item/item.py:1140
 msgid "Item {0} is cancelled"
 msgstr "Artikal {0} je otkazan"
 
-#: erpnext/stock/doctype/item/item.py:1130
+#: erpnext/stock/doctype/item/item.py:1124
 msgid "Item {0} is disabled"
 msgstr "Artikal {0} je onemogućen"
 
@@ -27470,7 +27461,7 @@ msgstr "Artikal {0} je onemogućen"
 msgid "Item {0} is not a serialized Item"
 msgstr "Artikal {0} nije serijalizirani Artikal"
 
-#: erpnext/stock/doctype/item/item.py:1138
+#: erpnext/stock/doctype/item/item.py:1132
 msgid "Item {0} is not a stock Item"
 msgstr "Artikal {0} nije artikal na zalihama"
 
@@ -27514,7 +27505,7 @@ msgstr "Artikal {0}: Količina Naloga {1} ne može biti manja od minimalne koli�
 msgid "Item {0}: {1} qty produced. "
 msgstr "Artikal {0}: {1} količina proizvedena. "
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1429
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1423
 msgid "Item {} does not exist."
 msgstr "Atikal {} ne postoji."
 
@@ -27654,7 +27645,7 @@ msgstr "Kupovni Artikli"
 msgid "Items and Pricing"
 msgstr "Artikli & Cijene"
 
-#: erpnext/controllers/accounts_controller.py:3872
+#: erpnext/controllers/accounts_controller.py:3875
 msgid "Items cannot be updated as Subcontracting Order is created against the Purchase Order {0}."
 msgstr "Artikal se ne mođe ažurirati jer je Podugovorni Nalog kreiran naspram Kupovnog Naloga {0}."
 
@@ -28150,7 +28141,7 @@ msgstr "PDV i Naknade Obračunatog Troška"
 
 #. Name of a DocType
 #. Label of a Link in the Stock Workspace
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:674
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:676
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.js:104
 #: erpnext/stock/workspace/stock/stock.json
@@ -28765,7 +28756,7 @@ msgstr ""
 msgid "Linked Location"
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:999
+#: erpnext/stock/doctype/item/item.py:993
 msgid "Linked with submitted documents"
 msgstr "Povezano sa podnešenim dokumentima"
 
@@ -29504,7 +29495,7 @@ msgstr "Generalni Direktor"
 #: erpnext/manufacturing/doctype/bom/bom.py:261
 #: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py:71
 #: erpnext/public/js/controllers/accounts.js:249
-#: erpnext/public/js/controllers/transaction.js:2753
+#: erpnext/public/js/controllers/transaction.js:2779
 #: erpnext/public/js/utils/party.js:321
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:164
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.json
@@ -30360,7 +30351,7 @@ msgstr "Maksimalna Upotreba"
 msgid "Maximum Value"
 msgstr "Minimalna Vrijednost"
 
-#: erpnext/controllers/selling_controller.py:212
+#: erpnext/controllers/selling_controller.py:220
 msgid "Maximum discount for Item {0} is {1}%"
 msgstr "Maksimalni popust za Artikal {0} je {1}%"
 
@@ -30430,7 +30421,7 @@ msgstr "Megadžul"
 msgid "Megawatt"
 msgstr "Megavat"
 
-#: erpnext/stock/stock_ledger.py:1878
+#: erpnext/stock/stock_ledger.py:1887
 msgid "Mention Valuation Rate in the Item master."
 msgstr "Navedi Stopu Vrednovanja u Postavkama Artikla."
 
@@ -30825,11 +30816,11 @@ msgstr "Minuta"
 msgid "Miscellaneous Expenses"
 msgstr "Razni Troškovi"
 
-#: erpnext/controllers/buying_controller.py:540
+#: erpnext/controllers/buying_controller.py:548
 msgid "Mismatch"
 msgstr "Neusklađeno"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1430
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1424
 msgid "Missing"
 msgstr "Nedostaje"
 
@@ -31356,7 +31347,7 @@ msgstr "Više Varijanti"
 msgid "Multiple Warehouse Accounts"
 msgstr "Više Skladišnih Računa"
 
-#: erpnext/controllers/accounts_controller.py:1129
+#: erpnext/controllers/accounts_controller.py:1132
 msgid "Multiple fiscal years exist for the date {0}. Please set company in Fiscal Year"
 msgstr "Za datum {0} postoji više fiskalnih godina. Molimo postavite kompaniju u Fiskalnoj Godini"
 
@@ -31507,7 +31498,7 @@ msgstr "Prefiks Serije Imenovanja"
 msgid "Naming Series and Price Defaults"
 msgstr "Serija Imenovanja & Standard Cijene"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:90
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:91
 msgid "Naming Series is mandatory"
 msgstr "Serija Imenovanja je obavezna"
 
@@ -31546,15 +31537,15 @@ msgstr "Prirodni Gas"
 msgid "Needs Analysis"
 msgstr "Treba Analiza"
 
-#: erpnext/stock/serial_batch_bundle.py:1277
+#: erpnext/stock/serial_batch_bundle.py:1309
 msgid "Negative Batch Quantity"
 msgstr "Negativna količina Šarže"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:610
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:606
 msgid "Negative Quantity is not allowed"
 msgstr "Negativna Količina nije dozvoljena"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:615
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:611
 msgid "Negative Valuation Rate is not allowed"
 msgstr "Negativna Stopa Vrednovanja nije dozvoljena"
 
@@ -31836,7 +31827,7 @@ msgstr "Neto Težina"
 msgid "Net Weight UOM"
 msgstr "Jedinica Neto Težine"
 
-#: erpnext/controllers/accounts_controller.py:1483
+#: erpnext/controllers/accounts_controller.py:1486
 msgid "Net total calculation precision loss"
 msgstr "Ukupni neto gubitak preciznosti proračuna"
 
@@ -32179,7 +32170,7 @@ msgstr "Nije pronađen Kasa profil. Kreiraj novi Kasa Profil"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1539
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1599
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1613
-#: erpnext/stock/doctype/item/item.py:1371
+#: erpnext/stock/doctype/item/item.py:1365
 msgid "No Permission"
 msgstr "Bez Dozvole"
 
@@ -32201,7 +32192,7 @@ msgstr "Bez Primjedbi"
 msgid "No Selection"
 msgstr "Bez Odabira"
 
-#: erpnext/controllers/sales_and_purchase_return.py:919
+#: erpnext/controllers/sales_and_purchase_return.py:824
 msgid "No Serial / Batches are available for return"
 msgstr "Nema Serijskih Brojeva / Šarži dostupnih za povrat"
 
@@ -32237,7 +32228,7 @@ msgstr "Nisu pronađene neusaglašene uplate za ovu stranku"
 msgid "No Work Orders were created"
 msgstr "Radni Nalozi nisu kreirani"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:785
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:794
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:689
 msgid "No accounting entries for the following warehouses"
 msgstr "Nema knjigovodstvenih unosa za sljedeća skladišta"
@@ -32426,7 +32417,7 @@ msgstr "Nije pronađen zapis u tabeli Plaćanja"
 msgid "No reserved stock to unreserve."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:773
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:769
 msgid "No stock ledger entries were created. Please set the quantity or valuation rate for the items properly and try again."
 msgstr "Nisu kreirani unosi u glavnu knjigu zaliha. Molimo Vas da ispravno postavite količinu ili stopu vrednovanja za artikle i pokušate ponovno."
 
@@ -32510,7 +32501,7 @@ msgstr "kom."
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:566
 #: erpnext/assets/doctype/asset/asset.js:612
 #: erpnext/assets/doctype/asset/asset.js:627
-#: erpnext/controllers/buying_controller.py:225
+#: erpnext/controllers/buying_controller.py:233
 #: erpnext/selling/doctype/product_bundle/product_bundle.py:72
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:80
 msgid "Not Allowed"
@@ -32631,10 +32622,10 @@ msgstr "Nije dozvoljeno"
 #: erpnext/selling/doctype/customer/customer.py:129
 #: erpnext/selling/doctype/sales_order/sales_order.js:1168
 #: erpnext/stock/doctype/item/item.js:526
-#: erpnext/stock/doctype/item/item.py:567
+#: erpnext/stock/doctype/item/item.py:573
 #: erpnext/stock/doctype/item_price/item_price.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1374
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:972
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:968
 #: erpnext/templates/pages/timelog_info.html:43
 msgid "Note"
 msgstr "Napomena"
@@ -32643,7 +32634,7 @@ msgstr "Napomena"
 msgid "Note: Automatic log deletion only applies to logs of type <i>Update Cost</i>"
 msgstr "Napomena: Automatsko brisanje zapisa primjenjuje se samo na zapise tipa <i>Ažuriraj Trošak</i>"
 
-#: erpnext/accounts/party.py:690
+#: erpnext/accounts/party.py:696
 msgid "Note: Due Date exceeds allowed {0} credit days by {1} day(s)"
 msgstr "Napomena: Datum dospijeća premašuje dozvoljenih {0} kreditnih dana za {1} dan/dana"
 
@@ -32669,7 +32660,7 @@ msgstr "Napomena: Unos plaćanja neće biti kreiran jer 'Gotovina ili Bankovni R
 msgid "Note: This Cost Center is a Group. Cannot make accounting entries against groups."
 msgstr "Napomena: Ovaj Centar Troškova je Grupa. Ne mogu se izvršiti knjigovodstveni unosi naspram grupa."
 
-#: erpnext/stock/doctype/item/item.py:621
+#: erpnext/stock/doctype/item/item.py:627
 msgid "Note: To merge the items, create a separate Stock Reconciliation for the old item {0}"
 msgstr "Napomena: Da biste spojili artikle, kreirajte zasebno Usaglašavanje Zaliha za stari artikal {0}"
 
@@ -33433,7 +33424,7 @@ msgstr "Početne Fakture Prodaje su kreirane."
 
 #. Label of the opening_stock (Float) field in DocType 'Item'
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Reconciliation'
-#: erpnext/stock/doctype/item/item.json erpnext/stock/doctype/item/item.py:296
+#: erpnext/stock/doctype/item/item.json erpnext/stock/doctype/item/item.py:299
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.json
 msgid "Opening Stock"
 msgstr "Početna Zaliha"
@@ -34153,7 +34144,7 @@ msgstr "Nepodmireno (Valuta Tvrtke)"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:149
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1123
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1125
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:167
 #: erpnext/accounts/report/purchase_register/purchase_register.py:289
 #: erpnext/accounts/report/sales_register/sales_register.py:319
@@ -34192,7 +34183,7 @@ msgstr "Dostava"
 msgid "Over Billing Allowance (%)"
 msgstr "Dozvola za prekomjerno Fakturisanje (%)"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1242
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1251
 msgid "Over Billing Allowance exceeded for Purchase Receipt Item {0} ({1}) by {2}%"
 msgstr "Dozvoljeni Iznos Prekoračenje Fakturisanja za Artikal Kupovnog Računa prekoračen {0} ({1}) za {2}%"
 
@@ -34233,7 +34224,7 @@ msgstr "Dozvola za prekomjerni Prenos (%)"
 msgid "Overbilling of {0} {1} ignored for item {2} because you have {3} role."
 msgstr "Prekomjerno Fakturisanje {0} {1} zanemareno za artikal {2} jer imate {3} ulogu."
 
-#: erpnext/controllers/accounts_controller.py:2013
+#: erpnext/controllers/accounts_controller.py:2016
 msgid "Overbilling of {} ignored because you have {} role."
 msgstr "Prekomjerno Fakturisanje {} zanemareno jer imate {} ulogu."
 
@@ -34740,7 +34731,7 @@ msgstr "Plaćeno"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:146
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1117
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1119
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:165
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:116
 #: erpnext/accounts/report/pos_register/pos_register.py:209
@@ -34973,7 +34964,7 @@ msgstr "Nadređena Procedura"
 msgid "Parent Row No"
 msgstr "Nadređeni Red Broj"
 
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:495
+#: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:496
 msgid "Parent Row No not found for {0}"
 msgstr "Nadređeni Red Broj nije pronađen za {0}"
 
@@ -35202,7 +35193,7 @@ msgstr "Dijelova na Milion"
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:142
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:159
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:57
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1054
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1056
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:67
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:147
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:228
@@ -35228,7 +35219,7 @@ msgstr "Stranka"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/party_account/party_account.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1065
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1067
 msgid "Party Account"
 msgstr "Račun Stranke"
 
@@ -35255,7 +35246,7 @@ msgstr "Valuta Računa Stranke"
 msgid "Party Account No. (Bank Statement)"
 msgstr "Broj Računa Stranke (Izvod iz Banke)"
 
-#: erpnext/controllers/accounts_controller.py:2278
+#: erpnext/controllers/accounts_controller.py:2281
 msgid "Party Account {0} currency ({1}) and document currency ({2}) should be same"
 msgstr "Valuta Računa Stranke {0} ({1}) i valuta dokumenta ({2}) trebaju biti iste"
 
@@ -35272,6 +35263,11 @@ msgstr "Bankovni Račun Stranke"
 #: erpnext/accounts/doctype/payment_request/payment_request.json
 msgid "Party Details"
 msgstr "Detalji Stranke"
+
+#. Label of the party_full_name (Data) field in DocType 'Contract'
+#: erpnext/crm/doctype/contract/contract.json
+msgid "Party Full Name"
+msgstr "Puno ime stranke"
 
 #. Label of the bank_party_iban (Data) field in DocType 'Bank Transaction'
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
@@ -35356,7 +35352,7 @@ msgstr "Specifični Artikal Stranke"
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:84
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:54
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:44
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1048
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1050
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:54
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:141
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:219
@@ -35378,7 +35374,7 @@ msgstr "Specifični Artikal Stranke"
 msgid "Party Type"
 msgstr "Tip Stranke"
 
-#: erpnext/accounts/party.py:819
+#: erpnext/accounts/party.py:825
 msgid "Party Type and Party can only be set for Receivable / Payable account<br><br>{0}"
 msgstr "Tip Stranke i Stranka mogu se postaviti samo za račun Potraživanja / Plaćanja<br><br>{0}"
 
@@ -35500,7 +35496,7 @@ msgid "Payable"
 msgstr "Plaća se"
 
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:42
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1063
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1065
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:211
 #: erpnext/accounts/report/purchase_register/purchase_register.py:194
 #: erpnext/accounts/report/purchase_register/purchase_register.py:235
@@ -35666,7 +35662,7 @@ msgstr "Unos plaćanja je izmijenjen nakon što ste ga povukli. Molim te povuci 
 msgid "Payment Entry is already created"
 msgstr "Unos plaćanja je već kreiran"
 
-#: erpnext/controllers/accounts_controller.py:1434
+#: erpnext/controllers/accounts_controller.py:1437
 msgid "Payment Entry {0} is linked against Order {1}, check if it should be pulled as advance in this invoice."
 msgstr "Unos plaćanja {0} je povezan naspram Naloga {1}, provjerite da li treba biti povučen kao predujam u ovoj fakturi."
 
@@ -35948,7 +35944,7 @@ msgstr "Status Plaćanja"
 #: erpnext/accounts/doctype/payment_schedule/payment_schedule.json
 #: erpnext/accounts/doctype/payment_term/payment_term.json
 #: erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1113
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1115
 #: erpnext/accounts/report/gross_profit/gross_profit.py:412
 #: erpnext/accounts/workspace/accounting/accounting.json
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:30
@@ -37012,7 +37008,7 @@ msgstr "Kreiraj verifikate za Obračunate Troškove naspram Faktura koje imaju o
 msgid "Please create a new Accounting Dimension if required."
 msgstr "Kreiraj novu Knjigovodstvenu Dimenziju ako je potrebno."
 
-#: erpnext/controllers/accounts_controller.py:729
+#: erpnext/controllers/accounts_controller.py:732
 msgid "Please create purchase from internal sale or delivery document itself"
 msgstr "Kreiraj kupovinu iz interne prodaje ili samog dokumenta dostave"
 
@@ -37020,7 +37016,7 @@ msgstr "Kreiraj kupovinu iz interne prodaje ili samog dokumenta dostave"
 msgid "Please create purchase receipt or purchase invoice for the item {0}"
 msgstr "Kreiraj Kupovni Račun ili Kupovnu Fakturu za artikal {0}"
 
-#: erpnext/stock/doctype/item/item.py:649
+#: erpnext/stock/doctype/item/item.py:655
 msgid "Please delete Product Bundle {0}, before merging {1} into {2}"
 msgstr "Izbriši Artikal Paket {0}, prije spajanja {1} u {2}"
 
@@ -37062,7 +37058,7 @@ msgstr "Omogući iskačuće prozore"
 msgid "Please enable {0} in the {1}."
 msgstr "Omogući {0} u {1}."
 
-#: erpnext/controllers/selling_controller.py:754
+#: erpnext/controllers/selling_controller.py:762
 msgid "Please enable {} in {} to allow same item in multiple rows"
 msgstr "Omogući {} u {} da dozvolite isti artikal u više redova"
 
@@ -37095,7 +37091,7 @@ msgstr "Unesi Račun za Kusur"
 msgid "Please enter Approving Role or Approving User"
 msgstr "Unesi Odobravajuća Uloga ili Odobravajućeg Korisnika"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:939
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:935
 msgid "Please enter Cost Center"
 msgstr "Unesi Centar Troškova"
 
@@ -37107,7 +37103,7 @@ msgstr "Unesi Datum Dostave"
 msgid "Please enter Employee Id of this sales person"
 msgstr "Unesi Personal Id ovog Prodavača"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:948
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:944
 msgid "Please enter Expense Account"
 msgstr "Unesi Račun Troškova"
 
@@ -37116,7 +37112,7 @@ msgstr "Unesi Račun Troškova"
 msgid "Please enter Item Code to get Batch Number"
 msgstr "Unesi Kod Artikla da preuzmete Broj Šarže"
 
-#: erpnext/public/js/controllers/transaction.js:2503
+#: erpnext/public/js/controllers/transaction.js:2529
 msgid "Please enter Item Code to get batch no"
 msgstr "Unesi Kod Artikla da preuzmete Broj Šarže"
 
@@ -37181,7 +37177,7 @@ msgstr "Odaberi Kompaniju"
 msgid "Please enter company name first"
 msgstr "Unesi naziv kompanije"
 
-#: erpnext/controllers/accounts_controller.py:2764
+#: erpnext/controllers/accounts_controller.py:2767
 msgid "Please enter default currency in Company Master"
 msgstr "Unesi Standard Valutu u Postavkama Kompanije"
 
@@ -37217,7 +37213,7 @@ msgstr "Unesite Naziv Kompanije za potvrdu"
 msgid "Please enter the phone number first"
 msgstr "Unesi broj telefona"
 
-#: erpnext/controllers/buying_controller.py:1007
+#: erpnext/controllers/buying_controller.py:1015
 msgid "Please enter the {schedule_date}."
 msgstr "Unesi {schedule_date}."
 
@@ -37319,7 +37315,7 @@ msgstr "Spremi"
 msgid "Please select <b>Template Type</b> to download template"
 msgstr "Odaberi <b>Tip Šablona</b> za preuzimanje šablona"
 
-#: erpnext/controllers/taxes_and_totals.py:721
+#: erpnext/controllers/taxes_and_totals.py:731
 #: erpnext/public/js/controllers/taxes_and_totals.js:721
 msgid "Please select Apply Discount On"
 msgstr "Odaberi Primijeni Popust na"
@@ -37332,7 +37328,7 @@ msgstr "Odaberi Sastavnicu naspram Artikla {0}"
 msgid "Please select BOM for Item in Row {0}"
 msgstr "Odaberi Sastavnicu za artikal u redu {0}"
 
-#: erpnext/controllers/buying_controller.py:467
+#: erpnext/controllers/buying_controller.py:475
 msgid "Please select BOM in BOM field for Item {item_code}."
 msgstr "Odaberi Listu Materijala u Listi Materijala polja za Artikal {item_code}."
 
@@ -37414,7 +37410,7 @@ msgstr "Odaberi Cjenovnik"
 msgid "Please select Qty against item {0}"
 msgstr "Odaberi Količina naspram Artikla {0}"
 
-#: erpnext/stock/doctype/item/item.py:320
+#: erpnext/stock/doctype/item/item.py:323
 msgid "Please select Sample Retention Warehouse in Stock Settings first"
 msgstr "Odaberi Skladište za Zadržavanje Uzoraka u Postavkama Zaliha"
 
@@ -37430,7 +37426,7 @@ msgstr "Odaberi Datum Početka i Datum Završetka za Artikal {0}"
 msgid "Please select Subcontracting Order instead of Purchase Order {0}"
 msgstr "Odaberi Podizvođački umjesto Kupovnog Naloga {0}"
 
-#: erpnext/controllers/accounts_controller.py:2613
+#: erpnext/controllers/accounts_controller.py:2616
 msgid "Please select Unrealized Profit / Loss account or add default Unrealized Profit / Loss account account for company {0}"
 msgstr "Odaberi Račun Nerealiziranog Rezultata ili postavi Standard Račun Nerealiziranog Rezultata za kompaniju {0}"
 
@@ -37446,7 +37442,7 @@ msgstr "Odaberi Kompaniju"
 #: erpnext/manufacturing/doctype/bom/bom.js:603
 #: erpnext/manufacturing/doctype/bom/bom.py:261
 #: erpnext/public/js/controllers/accounts.js:249
-#: erpnext/public/js/controllers/transaction.js:2753
+#: erpnext/public/js/controllers/transaction.js:2779
 msgid "Please select a Company first."
 msgstr "Odaberi Kompaniju."
 
@@ -37604,7 +37600,7 @@ msgstr "Odaberi {0}"
 msgid "Please select {0} first"
 msgstr "Odaberi {0}"
 
-#: erpnext/public/js/controllers/transaction.js:77
+#: erpnext/public/js/controllers/transaction.js:100
 msgid "Please set 'Apply Additional Discount On'"
 msgstr "Postavi 'Primijeni Dodatni Popust Na'"
 
@@ -37789,7 +37785,7 @@ msgstr "Postavi filter na osnovu Artikla ili Skladišta"
 msgid "Please set filters"
 msgstr "Postavi filtere"
 
-#: erpnext/controllers/accounts_controller.py:2194
+#: erpnext/controllers/accounts_controller.py:2197
 msgid "Please set one of the following:"
 msgstr "Postavi jedno od sljedećeg:"
 
@@ -37797,7 +37793,7 @@ msgstr "Postavi jedno od sljedećeg:"
 msgid "Please set opening number of booked depreciations"
 msgstr "Postavi početni broj knjižene amortizacije"
 
-#: erpnext/public/js/controllers/transaction.js:2205
+#: erpnext/public/js/controllers/transaction.js:2231
 msgid "Please set recurring after saving"
 msgstr "Postavi ponavljanje nakon spremanja"
 
@@ -37868,7 +37864,7 @@ msgstr "Podesi i omogući grupni račun sa Kontnom Klasom - {0} za Kompaniju {1}
 msgid "Please share this email with your support team so that they can find and fix the issue."
 msgstr "Podijeli ovu e-poštu sa svojim timom za podršku kako bi mogli pronaći i riješiti problem."
 
-#: erpnext/public/js/controllers/transaction.js:2073
+#: erpnext/public/js/controllers/transaction.js:2099
 msgid "Please specify"
 msgstr "Navedi"
 
@@ -37883,7 +37879,7 @@ msgid "Please specify Company to proceed"
 msgstr "Navedi Kompaniju da nastavite"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1472
-#: erpnext/controllers/accounts_controller.py:2957
+#: erpnext/controllers/accounts_controller.py:2960
 #: erpnext/public/js/controllers/accounts.js:97
 msgid "Please specify a valid Row ID for row {0} in table {1}"
 msgstr "Navedi važeći ID reda za red {0} u tabeli {1}"
@@ -37896,7 +37892,7 @@ msgstr "Navedi {0}."
 msgid "Please specify at least one attribute in the Attributes table"
 msgstr "Navedi barem jedan atribut u tabeli Atributa"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:605
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:601
 msgid "Please specify either Quantity or Valuation Rate or both"
 msgstr "Navedi ili Količinu ili Stopu Vrednovanja ili oboje"
 
@@ -38077,7 +38073,7 @@ msgstr "Poštanski Troškovi"
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:16
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:15
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:18
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1046
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1048
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:15
 #: erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py:35
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:7
@@ -40258,7 +40254,7 @@ msgstr "Glavni Upravitelj Nabave"
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.js:48
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:203
 #: erpnext/buying/workspace/buying/buying.json
-#: erpnext/controllers/buying_controller.py:739
+#: erpnext/controllers/buying_controller.py:747
 #: erpnext/crm/doctype/contract/contract.json
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.js:54
 #: erpnext/manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
@@ -40397,7 +40393,7 @@ msgstr "KupovniNalozi za Fakturisanje"
 msgid "Purchase Orders to Receive"
 msgstr "Kupovni Nalozi za Primiti"
 
-#: erpnext/controllers/accounts_controller.py:1833
+#: erpnext/controllers/accounts_controller.py:1836
 msgid "Purchase Orders {0} are un-linked"
 msgstr "Kupovni Nalozi {0} nisu povezani"
 
@@ -40421,8 +40417,8 @@ msgstr "Kupovni Cijenovnik"
 #. Label of a Link in the Stock Workspace
 #. Label of a shortcut in the Stock Workspace
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:171
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:650
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:660
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:652
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:662
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js:49
 #: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:246
@@ -41157,7 +41153,7 @@ msgstr "Šablon Inspekciju Kvaliteta"
 msgid "Quality Inspection Template Name"
 msgstr "Naziv Šablona Kontrole Kvaliteta"
 
-#: erpnext/public/js/controllers/transaction.js:334
+#: erpnext/public/js/controllers/transaction.js:360
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:165
 msgid "Quality Inspection(s)"
 msgstr "Kontrola Kvaliteta"
@@ -42341,7 +42337,7 @@ msgid "Receivable / Payable Account"
 msgstr "Račun Potraživanja / Plaćanja"
 
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:71
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1061
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1063
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:243
 #: erpnext/accounts/report/sales_register/sales_register.py:217
 #: erpnext/accounts/report/sales_register/sales_register.py:271
@@ -42823,7 +42819,7 @@ msgstr "Referenca #{0} datirana {1}"
 msgid "Reference Date"
 msgstr "Referentni Datum"
 
-#: erpnext/public/js/controllers/transaction.js:2311
+#: erpnext/public/js/controllers/transaction.js:2337
 msgid "Reference Date for Early Payment Discount"
 msgstr "Referentni Datum za popust pri ranijem plaćanju"
 
@@ -43147,7 +43143,7 @@ msgstr "Regularno"
 msgid "Rejected"
 msgstr "Odbijeno"
 
-#: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:202
+#: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:203
 msgid "Rejected "
 msgstr "Odbijeno "
 
@@ -43251,7 +43247,7 @@ msgstr "Preostali Iznos"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:187
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:156
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1135
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1137
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:178
 msgid "Remaining Balance"
 msgstr "Preostalo Stanje"
@@ -43304,7 +43300,7 @@ msgstr "Napomena"
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:159
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:198
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:269
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1167
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1169
 #: erpnext/accounts/report/general_ledger/general_ledger.html:84
 #: erpnext/accounts/report/general_ledger/general_ledger.html:110
 #: erpnext/accounts/report/general_ledger/general_ledger.py:742
@@ -44054,7 +44050,7 @@ msgstr "Rezervisana Količina"
 msgid "Reserved Quantity for Production"
 msgstr "Rezervisana Količina za Proizvodnju"
 
-#: erpnext/stock/stock_ledger.py:2147
+#: erpnext/stock/stock_ledger.py:2155
 msgid "Reserved Serial No."
 msgstr "Rezervisani Serijski Broj"
 
@@ -44070,11 +44066,11 @@ msgstr "Rezervisani Serijski Broj"
 #: erpnext/stock/doctype/pick_list/pick_list.js:153
 #: erpnext/stock/report/reserved_stock/reserved_stock.json
 #: erpnext/stock/report/stock_balance/stock_balance.py:499
-#: erpnext/stock/stock_ledger.py:2131
+#: erpnext/stock/stock_ledger.py:2139
 msgid "Reserved Stock"
 msgstr "Rezervisane Zalihe"
 
-#: erpnext/stock/stock_ledger.py:2177
+#: erpnext/stock/stock_ledger.py:2185
 msgid "Reserved Stock for Batch"
 msgstr "Rezervisane Zalihe za Šaržu"
 
@@ -44086,7 +44082,7 @@ msgstr "Rezervsane Zalihe za Sirovine"
 msgid "Reserved Stock for Sub-assembly"
 msgstr "Rezervisane Zalihe za Podsklop"
 
-#: erpnext/controllers/buying_controller.py:476
+#: erpnext/controllers/buying_controller.py:484
 msgid "Reserved Warehouse is mandatory for the Item {item_code} in Raw Materials supplied."
 msgstr "Rezervisano Skladište je obavezno za artikal {item_code} u isporučenim Sirovinama."
 
@@ -44900,7 +44896,7 @@ msgstr "Redosllijed Operacija"
 msgid "Routing Name"
 msgstr "Naziv Redoslijeda Operacija"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:667
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:663
 msgid "Row #"
 msgstr "Red #"
 
@@ -44938,7 +44934,7 @@ msgstr "Red #{0} (Tabela Plaćanja): Iznos mora da je negativan"
 msgid "Row #{0} (Payment Table): Amount must be positive"
 msgstr "Red #{0} (Tabela Plaćanja): Iznos mora da je pozitivan"
 
-#: erpnext/stock/doctype/item/item.py:495
+#: erpnext/stock/doctype/item/item.py:498
 msgid "Row #{0}: A reorder entry already exists for warehouse {1} with reorder type {2}."
 msgstr "Red #{0}: Unos ponovnog naručivanja već postoji za skladište {1} sa tipom ponovnog naručivanja {2}."
 
@@ -44959,7 +44955,7 @@ msgstr "Red #{0}: Prihvaćeno Skladište i Odbijeno Skladište ne mogu biti isto
 msgid "Row #{0}: Accepted Warehouse is mandatory for the accepted Item {1}"
 msgstr "Red #{0}: Prihvaćeno Skladište je obavezno za Prihvaćeni Artikal {1}"
 
-#: erpnext/controllers/accounts_controller.py:1117
+#: erpnext/controllers/accounts_controller.py:1120
 msgid "Row #{0}: Account {1} does not belong to company {2}"
 msgstr "Red #{0}: Račun {1} ne pripada kompaniji {2}"
 
@@ -45000,27 +44996,27 @@ msgstr "Red #{0}: Broj Šarže {1} je već odabran."
 msgid "Row #{0}: Cannot allocate more than {1} against payment term {2}"
 msgstr "Red #{0}: Ne može se dodijeliti više od {1} naspram uslova plaćanja {2}"
 
-#: erpnext/controllers/accounts_controller.py:3524
+#: erpnext/controllers/accounts_controller.py:3527
 msgid "Row #{0}: Cannot delete item {1} which has already been billed."
 msgstr "Red #{0}: Ne mogu izbrisati artikal {1} koja je već fakturisana."
 
-#: erpnext/controllers/accounts_controller.py:3498
+#: erpnext/controllers/accounts_controller.py:3501
 msgid "Row #{0}: Cannot delete item {1} which has already been delivered"
 msgstr "Red #{0}: Ne mogu izbrisati artikal {1} koji je već dostavljen"
 
-#: erpnext/controllers/accounts_controller.py:3517
+#: erpnext/controllers/accounts_controller.py:3520
 msgid "Row #{0}: Cannot delete item {1} which has already been received"
 msgstr "Red #{0}: Ne mogu izbrisati artikal {1} koji je već preuzet"
 
-#: erpnext/controllers/accounts_controller.py:3504
+#: erpnext/controllers/accounts_controller.py:3507
 msgid "Row #{0}: Cannot delete item {1} which has work order assigned to it."
 msgstr "Red #{0}: Ne mogu izbrisati artikal {1} kojem je dodijeljen radni nalog."
 
-#: erpnext/controllers/accounts_controller.py:3510
+#: erpnext/controllers/accounts_controller.py:3513
 msgid "Row #{0}: Cannot delete item {1} which is assigned to customer's purchase order."
 msgstr "Red #{0}: Nije moguće izbrisati artikal {1} kojem je dodijeljen kupčev nalog."
 
-#: erpnext/controllers/accounts_controller.py:3765
+#: erpnext/controllers/accounts_controller.py:3768
 msgid "Row #{0}: Cannot set Rate if the billed amount is greater than the amount for Item {1}."
 msgstr "Red #{0}: Ne može se postaviti cijena ako je fakturisani iznos veći od iznosa za artikal {1}."
 
@@ -45140,7 +45136,7 @@ msgstr "Red #{0}: Artikel {1} ne postoji"
 msgid "Row #{0}: Item {1} has been picked, please reserve stock from the Pick List."
 msgstr "Red #{0}: Artikal {1} je odabran, rezerviši zalihe sa Liste Odabira."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:729
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:725
 msgid "Row #{0}: Item {1} is not a Serialized/Batched Item. It cannot have a Serial No/Batch No against it."
 msgstr "Red #{0}: Artikal {1} nije Serijalizirani/Šaržirani Artikal. Ne može imati Serijski Broj / Broj Šarže naspram sebe."
 
@@ -45196,7 +45192,7 @@ msgstr "Red #{0}: Odaberi broj Spiska Materijala u Artiklima Montaže"
 msgid "Row #{0}: Please select the Sub Assembly Warehouse"
 msgstr "Red #{0}: Odaberi Skladište Podmontaže"
 
-#: erpnext/stock/doctype/item/item.py:502
+#: erpnext/stock/doctype/item/item.py:505
 msgid "Row #{0}: Please set reorder quantity"
 msgstr "Red #{0}: Postavite količinu za ponovnu narudžbu"
 
@@ -45229,8 +45225,8 @@ msgstr "Red #{0}: Kontrola kKvaliteta {1} nije dostavljena za artikal: {2}"
 msgid "Row #{0}: Quality Inspection {1} was rejected for item {2}"
 msgstr "Red #{0}: Kontrola Kvaliteta {1} je odbijena za artikal {2}"
 
-#: erpnext/controllers/accounts_controller.py:1274
-#: erpnext/controllers/accounts_controller.py:3624
+#: erpnext/controllers/accounts_controller.py:1277
+#: erpnext/controllers/accounts_controller.py:3627
 msgid "Row #{0}: Quantity for Item {1} cannot be zero."
 msgstr "Red #{0}: Količina za artikal {1} ne može biti nula."
 
@@ -45267,7 +45263,7 @@ msgstr "Red #{0}: Povrat Naspram za povrat imovine je obavezno"
 msgid "Row #{0}: Scrap Item Qty cannot be zero"
 msgstr "Red #{0}: Količina Otpadnih Artikala ne može biti nula"
 
-#: erpnext/controllers/selling_controller.py:230
+#: erpnext/controllers/selling_controller.py:238
 msgid "Row #{0}: Selling rate for item {1} is lower than its {2}.\n"
 "\t\t\t\t\tSelling {3} should be atleast {4}.<br><br>Alternatively,\n"
 "\t\t\t\t\tyou can disable selling price validation in {5} to bypass\n"
@@ -45354,7 +45350,7 @@ msgstr "Red #{0}: Zaliha nije dostupna za rezervisanje za artikal {1} u skladiš
 msgid "Row #{0}: The batch {1} has already expired."
 msgstr "Red #{0}: Šarža {1} je već istekla."
 
-#: erpnext/stock/doctype/item/item.py:511
+#: erpnext/stock/doctype/item/item.py:514
 msgid "Row #{0}: The warehouse {1} is not a child warehouse of a group warehouse {2}"
 msgstr "Red #{0}: Skladište {1} nije podređeno skladište grupnog skladišta {2}"
 
@@ -45394,39 +45390,39 @@ msgstr "Red #{0}: {1} od {2} bi trebao biti {3}. Ažuriraj {1} ili odaberi drugi
 msgid "Row #{1}: Warehouse is mandatory for stock Item {0}"
 msgstr "Red #{1}: Skladište je obavezno za artikal {0}"
 
-#: erpnext/controllers/buying_controller.py:259
+#: erpnext/controllers/buying_controller.py:267
 msgid "Row #{idx}: Cannot select Supplier Warehouse while suppling raw materials to subcontractor."
 msgstr "Red #{idx}: Ne može se odabrati Skladište Dobavljača dok isporučuje sirovine podizvođaču."
 
-#: erpnext/controllers/buying_controller.py:406
+#: erpnext/controllers/buying_controller.py:414
 msgid "Row #{idx}: Item rate has been updated as per valuation rate since its an internal stock transfer."
 msgstr "Red #{idx}: Cijena artikla je ažurirana prema stopi vrednovanja zato što je ovo interni prijenos zaliha."
 
-#: erpnext/controllers/buying_controller.py:881
+#: erpnext/controllers/buying_controller.py:889
 msgid "Row #{idx}: Please enter a location for the asset item {item_code}."
 msgstr "Red #{idx}: Unesi lokaciju za imovinski artikal {item_code}."
 
-#: erpnext/controllers/buying_controller.py:537
+#: erpnext/controllers/buying_controller.py:545
 msgid "Row #{idx}: Received Qty must be equal to Accepted + Rejected Qty for Item {item_code}."
 msgstr "Red #{idx}: Primljena količina mora biti jednaka Prihvaćenoj + Odbijenoj količini za Artikal {item_code}."
 
-#: erpnext/controllers/buying_controller.py:550
+#: erpnext/controllers/buying_controller.py:558
 msgid "Row #{idx}: {field_label} can not be negative for item {item_code}."
 msgstr "Red #{idx}: {field_label} ne može biti negativan za artikal {item_code}."
 
-#: erpnext/controllers/buying_controller.py:496
+#: erpnext/controllers/buying_controller.py:504
 msgid "Row #{idx}: {field_label} is mandatory."
 msgstr "Red #{idx}: {field_label} je obavezan."
 
-#: erpnext/controllers/buying_controller.py:518
+#: erpnext/controllers/buying_controller.py:526
 msgid "Row #{idx}: {field_label} is not allowed in Purchase Return."
 msgstr "Red #{idx}: {field_label} nije dozvoljen u Povratu Kupovine."
 
-#: erpnext/controllers/buying_controller.py:250
+#: erpnext/controllers/buying_controller.py:258
 msgid "Row #{idx}: {from_warehouse_field} and {to_warehouse_field} cannot be same."
 msgstr "Red #{idx}: {from_warehouse_field} i {to_warehouse_field} ne mogu biti isti."
 
-#: erpnext/controllers/buying_controller.py:999
+#: erpnext/controllers/buying_controller.py:1007
 msgid "Row #{idx}: {schedule_date} cannot be before {transaction_date}."
 msgstr "Red #{idx}: {schedule_date} ne može biti prije {transaction_date}."
 
@@ -45491,7 +45487,7 @@ msgstr "Red #{}: {}"
 msgid "Row #{}: {} {} does not exist."
 msgstr "Red #{}: {} {} ne postoji."
 
-#: erpnext/stock/doctype/item/item.py:1403
+#: erpnext/stock/doctype/item/item.py:1397
 msgid "Row #{}: {} {} doesn't belong to Company {}. Please select valid {}."
 msgstr "Red #{}: {} {} ne pripada kompaniji {}. Odaberi važeći {}."
 
@@ -45563,11 +45559,11 @@ msgstr "Red {0}: Sastavnica nije pronađena za Artikal {1}"
 msgid "Row {0}: Both Debit and Credit values cannot be zero"
 msgstr "Red {0}: Vrijednosti debita i kredita ne mogu biti nula"
 
-#: erpnext/controllers/selling_controller.py:222
+#: erpnext/controllers/selling_controller.py:230
 msgid "Row {0}: Conversion Factor is mandatory"
 msgstr "Red {0}: Faktor konverzije je obavezan"
 
-#: erpnext/controllers/accounts_controller.py:2995
+#: erpnext/controllers/accounts_controller.py:2998
 msgid "Row {0}: Cost Center {1} does not belong to Company {2}"
 msgstr "Red {0}: Centar Troškova {1} ne pripada kompaniji {2}"
 
@@ -45587,11 +45583,11 @@ msgstr "Red {0}: Valuta Sastavnice #{1} bi trebala biti jednaka odabranoj valuti
 msgid "Row {0}: Debit entry can not be linked with a {1}"
 msgstr "Red {0}: Unos debita ne može se povezati sa {1}"
 
-#: erpnext/controllers/selling_controller.py:776
+#: erpnext/controllers/selling_controller.py:784
 msgid "Row {0}: Delivery Warehouse ({1}) and Customer Warehouse ({2}) can not be same"
 msgstr "Red {0}: Skladište za Dostavu ({1}) i Skladište za Klijente ({2}) ne mogu biti isto"
 
-#: erpnext/controllers/accounts_controller.py:2529
+#: erpnext/controllers/accounts_controller.py:2532
 msgid "Row {0}: Due Date in the Payment Terms table cannot be before Posting Date"
 msgstr "Red {0}: Datum roka plaćanja u tabeli Uslovi Plaćanja ne može biti prije datuma knjiženja"
 
@@ -45600,7 +45596,7 @@ msgid "Row {0}: Either Delivery Note Item or Packed Item reference is mandatory.
 msgstr "Red {0}: Ili je Artikal Dostavnice ili Pakirani Artikal referenca obavezna."
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1010
-#: erpnext/controllers/taxes_and_totals.py:1205
+#: erpnext/controllers/taxes_and_totals.py:1215
 msgid "Row {0}: Exchange Rate is mandatory"
 msgstr "Red {0}: Devizni Kurs je obavezan"
 
@@ -45649,11 +45645,11 @@ msgstr "Red {0}: Vrijednost sati mora biti veća od nule."
 msgid "Row {0}: Invalid reference {1}"
 msgstr "Red {0}: Nevažeća referenca {1}"
 
-#: erpnext/controllers/taxes_and_totals.py:142
+#: erpnext/controllers/taxes_and_totals.py:143
 msgid "Row {0}: Item Tax template updated as per validity and rate applied"
 msgstr "Red {0}: Šablon PDV-a za Artikal ažuriran je prema valjanosti i primijenjenoj cijeni"
 
-#: erpnext/controllers/selling_controller.py:541
+#: erpnext/controllers/selling_controller.py:549
 msgid "Row {0}: Item rate has been updated as per valuation rate since its an internal stock transfer"
 msgstr "Red {0}: Cijena artikla je ažurirana prema stopi vrednovanja zato što je ovo interni prijenos zaliha"
 
@@ -45773,7 +45769,7 @@ msgstr "Red {0}: Zadatak {1} ne pripada Projektu {2}"
 msgid "Row {0}: The item {1}, quantity must be positive number"
 msgstr "Red {0}: Artikal {1}, količina mora biti pozitivan broj"
 
-#: erpnext/controllers/accounts_controller.py:2972
+#: erpnext/controllers/accounts_controller.py:2975
 msgid "Row {0}: The {3} Account {1} does not belong to the company {2}"
 msgstr "Red {0}: {3} Račun {1} ne pripada kompaniji {2}"
 
@@ -45790,7 +45786,7 @@ msgstr "Red {0}: Jedinični Faktor Konverzije je obavezan"
 msgid "Row {0}: Workstation or Workstation Type is mandatory for an operation {1}"
 msgstr "Red {0}: Radna Stanica ili Tip Radne Stanice je obavezan za operaciju {1}"
 
-#: erpnext/controllers/accounts_controller.py:1011
+#: erpnext/controllers/accounts_controller.py:1014
 msgid "Row {0}: user has not applied the rule {1} on the item {2}"
 msgstr "Red {0}: korisnik nije primijenio pravilo {1} na artikal {2}"
 
@@ -45802,7 +45798,7 @@ msgstr "Red {0}: {1} račun je već primijenjen za Knjigovodstvenu Dimenziju {2}
 msgid "Row {0}: {1} must be greater than 0"
 msgstr "Red {0}: {1} mora biti veći od 0"
 
-#: erpnext/controllers/accounts_controller.py:706
+#: erpnext/controllers/accounts_controller.py:709
 msgid "Row {0}: {1} {2} cannot be same as {3} (Party Account) {4}"
 msgstr "Red {0}: {1} {2} ne može biti isto kao {3} (Račun Stranke) {4}"
 
@@ -45818,7 +45814,7 @@ msgstr "Red {0}: {2} Artikal {1} ne postoji u {2} {3}"
 msgid "Row {1}: Quantity ({0}) cannot be a fraction. To allow this, disable '{2}' in UOM {3}."
 msgstr "Red {1}: Količina ({0}) ne može biti razlomak. Da biste to omogućili, onemogućite '{2}' u Jedinici {3}."
 
-#: erpnext/controllers/buying_controller.py:863
+#: erpnext/controllers/buying_controller.py:871
 msgid "Row {idx}: Asset Naming Series is mandatory for the auto creation of assets for item {item_code}."
 msgstr "Red {idx}: Serija Imenovanja Imovine je obavezna za automatsko kreiranje sredstava za artikal {item_code}."
 
@@ -45844,7 +45840,7 @@ msgstr "Redovi uklonjeni u {0}"
 msgid "Rows with Same Account heads will be merged on Ledger"
 msgstr "Redovi sa unosom istog računa će se spojiti u Registru"
 
-#: erpnext/controllers/accounts_controller.py:2539
+#: erpnext/controllers/accounts_controller.py:2542
 msgid "Rows with duplicate due dates in other rows were found: {0}"
 msgstr "Pronađeni su redovi sa dupliranim rokovima u drugim redovima: {0}"
 
@@ -45914,7 +45910,7 @@ msgstr "Standard Nivo Servisa Ispunjen na Status"
 msgid "SLA Paused On"
 msgstr "Standard Nivo Servisa Pauziran"
 
-#: erpnext/public/js/utils.js:1167
+#: erpnext/public/js/utils.js:1163
 msgid "SLA is on hold since {0}"
 msgstr "Standard Nivo Servisa je na Čekanju od {0}"
 
@@ -46315,7 +46311,7 @@ msgstr "Mogućnos Prodaje prema Izvoru"
 #: erpnext/accounts/report/sales_register/sales_register.py:238
 #: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
 #: erpnext/buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#: erpnext/controllers/selling_controller.py:462
+#: erpnext/controllers/selling_controller.py:470
 #: erpnext/crm/doctype/contract/contract.json
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.js:65
 #: erpnext/maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json
@@ -46441,7 +46437,7 @@ msgstr "Prodajni Nalog {0} nije podnešen"
 msgid "Sales Order {0} is not valid"
 msgstr "Prodajni Nalog {0} ne važi"
 
-#: erpnext/controllers/selling_controller.py:443
+#: erpnext/controllers/selling_controller.py:451
 #: erpnext/manufacturing/doctype/work_order/work_order.py:301
 msgid "Sales Order {0} is {1}"
 msgstr "Prodajni Nalog {0} je {1}"
@@ -46492,7 +46488,7 @@ msgstr "Prodajni Nalozi za Dostavu"
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:122
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1156
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1158
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:99
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:194
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:73
@@ -46590,7 +46586,7 @@ msgstr "Sažetak Prodajnog Plaćanja"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:156
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:137
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:128
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1153
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1155
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:105
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:191
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:79
@@ -46610,7 +46606,7 @@ msgstr "Sažetak Prodajnog Plaćanja"
 msgid "Sales Person"
 msgstr "Prodavač"
 
-#: erpnext/controllers/selling_controller.py:204
+#: erpnext/controllers/selling_controller.py:212
 msgid "Sales Person <b>{0}</b> is disabled."
 msgstr "Prodavač <b>{0}</b> je onemogućen."
 
@@ -46891,7 +46887,7 @@ msgstr "Skladište Zadržavanja Uzoraka"
 
 #. Label of the sample_size (Float) field in DocType 'Quality Inspection'
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:93
-#: erpnext/public/js/controllers/transaction.js:2369
+#: erpnext/public/js/controllers/transaction.js:2395
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Sample Size"
 msgstr "Veličina Uzorka"
@@ -47431,7 +47427,7 @@ msgstr "Odaberi Artikle"
 msgid "Select Items based on Delivery Date"
 msgstr "OdaberiArtikal na osnovu Datuma Dostave"
 
-#: erpnext/public/js/controllers/transaction.js:2405
+#: erpnext/public/js/controllers/transaction.js:2431
 msgid "Select Items for Quality Inspection"
 msgstr "Odaberi Artikle za Inspekciju Kvaliteta"
 
@@ -47572,7 +47568,7 @@ msgstr "Odaberi Kompaniju"
 msgid "Select company name first."
 msgstr "Odaberite Naziv Kompanije."
 
-#: erpnext/controllers/accounts_controller.py:2785
+#: erpnext/controllers/accounts_controller.py:2788
 msgid "Select finance book for the item {0} at row {1}"
 msgstr "Odaberi Finansijski Registar za artikal {0} u redu {1}"
 
@@ -47786,7 +47782,7 @@ msgid "Send Now"
 msgstr "Pošalji Odmah"
 
 #. Label of the send_sms (Button) field in DocType 'SMS Center'
-#: erpnext/public/js/controllers/transaction.js:517
+#: erpnext/public/js/controllers/transaction.js:543
 #: erpnext/selling/doctype/sms_center/sms_center.json
 msgid "Send SMS"
 msgstr "Pošalji SMS"
@@ -47944,7 +47940,7 @@ msgstr "Serijski / Šaržni Broj"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:74
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:114
-#: erpnext/public/js/controllers/transaction.js:2382
+#: erpnext/public/js/controllers/transaction.js:2408
 #: erpnext/public/js/utils/serial_no_batch_selector.js:421
 #: erpnext/selling/doctype/installation_note_item/installation_note_item.json
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
@@ -47993,7 +47989,7 @@ msgstr "Serijski Broj Registar"
 msgid "Serial No Range"
 msgstr "Serijski Broj Raspon"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1894
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1895
 msgid "Serial No Reserved"
 msgstr "Rezervisan Serijski Broj"
 
@@ -48033,7 +48029,7 @@ msgstr "Serijski Broj i Šarža"
 msgid "Serial No and Batch Selector cannot be use when Use Serial / Batch Fields is enabled."
 msgstr "Serijski Broj i odabirač Šarže ne mogu se koristiti kada je omogućeno Koristi Serijski Broj / Šaržna Polja."
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:859
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:860
 msgid "Serial No is mandatory"
 msgstr "Serijski Broj je Obavezan"
 
@@ -48062,7 +48058,7 @@ msgstr "Serijski Broj {0} ne pripada Artiklu {1}"
 msgid "Serial No {0} does not exist"
 msgstr "Serijski Broj {0} ne postoji"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2623
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2624
 msgid "Serial No {0} does not exists"
 msgstr "Serijski Broj {0} ne postoji"
 
@@ -48070,7 +48066,7 @@ msgstr "Serijski Broj {0} ne postoji"
 msgid "Serial No {0} is already added"
 msgstr "Serijski Broj {0} je već dodan"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:357
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:358
 msgid "Serial No {0} is not present in the {1} {2}, hence you can't return it against the {1} {2}"
 msgstr "Serijski broj {0} nije u {1} {2}, i ne može se vratiti naspram {1} {2}"
 
@@ -48107,11 +48103,11 @@ msgstr "Serijski Broj / Šaržni Broj"
 msgid "Serial Nos and Batches"
 msgstr "Serijski Brojevi & Šarže"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1370
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1371
 msgid "Serial Nos are created successfully"
 msgstr "Serijski Brojevi su uspješno kreirani"
 
-#: erpnext/stock/stock_ledger.py:2137
+#: erpnext/stock/stock_ledger.py:2145
 msgid "Serial Nos are reserved in Stock Reservation Entries, you need to unreserve them before proceeding."
 msgstr "Serijski brojevi su rezervisani u unosima za rezervacije zaliha, morate ih opozvati prije nego što nastavite."
 
@@ -48185,11 +48181,11 @@ msgstr "Serijski i Šarža"
 msgid "Serial and Batch Bundle"
 msgstr "Serijski i Šaržni Paket"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1598
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1599
 msgid "Serial and Batch Bundle created"
 msgstr "Serijski i Šaržni Paket je kreiran"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1664
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1665
 msgid "Serial and Batch Bundle updated"
 msgstr "Serijski i Šaržni Paket je ažuriran"
 
@@ -48541,12 +48537,12 @@ msgid "Service Stop Date"
 msgstr "Datum završetka Servisa"
 
 #: erpnext/accounts/deferred_revenue.py:44
-#: erpnext/public/js/controllers/transaction.js:1420
+#: erpnext/public/js/controllers/transaction.js:1446
 msgid "Service Stop Date cannot be after Service End Date"
 msgstr "Datum prekida servisa ne može biti nakon datuma završetka servisa"
 
 #: erpnext/accounts/deferred_revenue.py:41
-#: erpnext/public/js/controllers/transaction.js:1417
+#: erpnext/public/js/controllers/transaction.js:1443
 msgid "Service Stop Date cannot be before Service Start Date"
 msgstr "Datum zaustavljanja servisa ne može biti prije datuma početka servisa"
 
@@ -49983,7 +49979,7 @@ msgstr "Standard Ocenjeni Troškovi"
 
 #: erpnext/setup/setup_wizard/operations/defaults_setup.py:70
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:463
-#: erpnext/stock/doctype/item/item.py:245
+#: erpnext/stock/doctype/item/item.py:248
 msgid "Standard Selling"
 msgstr "Standard Prodaja"
 
@@ -50813,7 +50809,7 @@ msgstr "Zaliha Primljena, ali nije Fakturisana"
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Reconciliation'
 #. Label of a Link in the Stock Workspace
 #: erpnext/setup/workspace/home/home.json
-#: erpnext/stock/doctype/item/item.py:612
+#: erpnext/stock/doctype/item/item.py:618
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.json
 #: erpnext/stock/workspace/stock/stock.json
 msgid "Stock Reconciliation"
@@ -50824,7 +50820,7 @@ msgstr "Popis Zaliha"
 msgid "Stock Reconciliation Item"
 msgstr "Artikal Popisa Zaliha"
 
-#: erpnext/stock/doctype/item/item.py:612
+#: erpnext/stock/doctype/item/item.py:618
 msgid "Stock Reconciliations"
 msgstr "Popisi Zaliha"
 
@@ -50859,7 +50855,7 @@ msgstr "Postavke Ponovnog Knjiženja Zaliha"
 #: erpnext/stock/doctype/pick_list/pick_list.js:150
 #: erpnext/stock/doctype/pick_list/pick_list.js:155
 #: erpnext/stock/doctype/stock_entry/stock_entry_dashboard.py:25
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:706
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:702
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:575
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1138
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1398
@@ -51259,7 +51255,7 @@ msgstr "Zaustavljeni Radni Nalog se ne može otkazati, prvo ga prekini da biste 
 #: erpnext/setup/doctype/company/company.py:286
 #: erpnext/setup/setup_wizard/operations/defaults_setup.py:33
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:502
-#: erpnext/stock/doctype/item/item.py:282
+#: erpnext/stock/doctype/item/item.py:285
 msgid "Stores"
 msgstr "Prodavnice"
 
@@ -51794,7 +51790,7 @@ msgstr "Uspješno Usaglašeno"
 msgid "Successfully Set Supplier"
 msgstr "Uspješno Postavljen Dobavljač"
 
-#: erpnext/stock/doctype/item/item.py:339
+#: erpnext/stock/doctype/item/item.py:342
 msgid "Successfully changed Stock UOM, please redefine conversion factors for new UOM."
 msgstr "Uspješno promijenjena Jedinica Zaliha, redefinirajte faktore konverzije za novu Jedinicu."
 
@@ -52096,7 +52092,7 @@ msgstr "Detalji Dobavljača"
 #: erpnext/accounts/doctype/tax_rule/tax_rule.json
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:111
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:87
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1160
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1162
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:198
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:181
 #: erpnext/accounts/report/purchase_register/purchase_register.js:27
@@ -52196,7 +52192,7 @@ msgstr "Registar Dobavljača"
 #. Label of the supplier_name (Data) field in DocType 'Purchase Receipt'
 #. Label of the supplier_name (Data) field in DocType 'Stock Entry'
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1077
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1079
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:156
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:198
 #: erpnext/accounts/report/purchase_register/purchase_register.py:177
@@ -52681,7 +52677,7 @@ msgstr "Sistem će automatski kreirati serijske brojeve/šaržu za Gotov Proizvo
 msgid "System will fetch all the entries if limit value is zero."
 msgstr "Sistem će preuyeti sve unose ako je granična vrijednost nula."
 
-#: erpnext/controllers/accounts_controller.py:1975
+#: erpnext/controllers/accounts_controller.py:1978
 msgid "System will not check over billing since amount for Item {0} in {1} is zero"
 msgstr "Sistem neće provjeravati prekomjerno fakturisanje jer je iznos za Artikal {0} u {1} nula"
 
@@ -52940,7 +52936,7 @@ msgstr "Greška pri Rezervaciji Skladišta"
 msgid "Target Warehouse is required before Submit"
 msgstr "Skladište je obavezno prije Podnošenja"
 
-#: erpnext/controllers/selling_controller.py:782
+#: erpnext/controllers/selling_controller.py:790
 msgid "Target Warehouse is set for some items but the customer is not an internal customer."
 msgstr "Skladište je postavljeno za neke artikle, ali klijent nije interni klijent."
 
@@ -53179,7 +53175,7 @@ msgstr "PDV Raspodjela"
 msgid "Tax Category"
 msgstr "Kategorija PDV-a"
 
-#: erpnext/controllers/buying_controller.py:194
+#: erpnext/controllers/buying_controller.py:202
 msgid "Tax Category has been changed to \"Total\" because all the Items are non-stock items"
 msgstr "PDV Kategorija je promijenjena u \"Ukupno\" jer svi artikli nisu na zalihama"
 
@@ -53385,7 +53381,7 @@ msgstr "PDV će biti odbijen samo za iznos koji premašuje kumulativni prag"
 #. Label of the taxable_amount (Currency) field in DocType 'Tax Withheld
 #. Vouchers'
 #: erpnext/accounts/doctype/tax_withheld_vouchers/tax_withheld_vouchers.json
-#: erpnext/controllers/taxes_and_totals.py:1125
+#: erpnext/controllers/taxes_and_totals.py:1135
 msgid "Taxable Amount"
 msgstr "Oporezivi Iznos"
 
@@ -53524,7 +53520,7 @@ msgstr "Odbijeni PDV i Naknade"
 msgid "Taxes and Charges Deducted (Company Currency)"
 msgstr "Odbijeni PDV i Naknade (Valuta Kompanije)"
 
-#: erpnext/stock/doctype/item/item.py:352
+#: erpnext/stock/doctype/item/item.py:355
 msgid "Taxes row #{0}: {1} cannot be smaller than {2}"
 msgstr "PDV red #{0}: {1} ne može biti manji od {2}"
 
@@ -53810,7 +53806,7 @@ msgstr "Šablon Odredbi i Uslova"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/territory_item/territory_item.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:134
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1144
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1146
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:93
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:182
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:67
@@ -53914,7 +53910,7 @@ msgstr "Pristup zahtjevu za ponudu sa portala je onemogućen. Da biste omogućil
 msgid "The BOM which will be replaced"
 msgstr "Sastavnica koja će biti zamijenjena"
 
-#: erpnext/stock/serial_batch_bundle.py:1274
+#: erpnext/stock/serial_batch_bundle.py:1306
 msgid "The Batch {0} has negative quantity {1} in warehouse {2}. Please correct the quantity."
 msgstr "Šarća {0} ima negativnu količinu {1} u skladištu {2}. Ispravi količinu."
 
@@ -53966,7 +53962,7 @@ msgstr "Prodavač je povezan sa {0}"
 msgid "The Serial No at Row #{0}: {1} is not available in warehouse {2}."
 msgstr "Serijski Broj u redu #{0}: {1} nije dostupan u skladištu {2}."
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1891
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1892
 msgid "The Serial No {0} is reserved against the {1} {2} and cannot be used for any other transaction."
 msgstr "Serijski Broj {0} je rezervisan naspram {1} {2} i ne može se koristiti za bilo koju drugu transakciju."
 
@@ -54049,7 +54045,7 @@ msgstr "Sljedeća imovina nije uspjela automatski knjižiti unose amortizacije: 
 msgid "The following batches are expired, please restock them: <br> {0}"
 msgstr "Sljedeće šarže su istekle, obnovi zalihe: <br> {0}"
 
-#: erpnext/stock/doctype/item/item.py:849
+#: erpnext/stock/doctype/item/item.py:843
 msgid "The following deleted attributes exist in Variants but not in the Template. You can either delete the Variants or keep the attribute(s) in template."
 msgstr "Sljedeći izbrisani atributi postoje u varijantama, ali ne i u šablonu. Možete ili izbrisati Varijante ili zadržati Atribut(e) u šablonu."
 
@@ -54074,15 +54070,15 @@ msgstr "Bruto težina paketa. Obično neto težina + težina materijala za pakov
 msgid "The holiday on {0} is not between From Date and To Date"
 msgstr "Praznik {0} nije između Od Datuma i Do Datuma"
 
-#: erpnext/controllers/buying_controller.py:1066
+#: erpnext/controllers/buying_controller.py:1074
 msgid "The item {item} is not marked as {type_of} item. You can enable it as {type_of} item from its Item master."
 msgstr "Artikal {item} nije označen kao {type_of} artikal. Možete ga omogućiti kao {type_of} Artikal u Postavkama Artikla."
 
-#: erpnext/stock/doctype/item/item.py:614
+#: erpnext/stock/doctype/item/item.py:620
 msgid "The items {0} and {1} are present in the following {2} :"
 msgstr "Artikli {0} i {1} se nalaze u sljedećem {2} :"
 
-#: erpnext/controllers/buying_controller.py:1059
+#: erpnext/controllers/buying_controller.py:1067
 msgid "The items {items} are not marked as {type_of} item. You can enable them as {type_of} item from their Item masters."
 msgstr "Artikli {items} nisu označeni kao {type_of} artikli. Možete ih omogućiti kao {type_of} artikle u Postavkama Artikala."
 
@@ -54184,8 +54180,8 @@ msgstr "Odabrani artikal ne može imati Šaržu"
 msgid "The seller and the buyer cannot be the same"
 msgstr "Prodavač i Kupac ne mogu biti isti"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:142
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:154
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:143
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:155
 msgid "The serial and batch bundle {0} not linked to {1} {2}"
 msgstr "Serijski i Šaržni Paket {0} nije povezan sa {1} {2}"
 
@@ -54209,7 +54205,7 @@ msgstr "Dionice ne postoje sa {0}"
 msgid "The stock for the item {0} in the {1} warehouse was negative on the {2}. You should create a positive entry {3} before the date {4} and time {5} to post the correct valuation rate. For more details, please read the <a href='https://docs.erpnext.com/docs/user/manual/en/stock-adjustment-cogs-with-negative-stock'>documentation<a>."
 msgstr "Zaliha za artikal {0} u {1} skladištu je bila negativna na {2}. Trebali biste kreirati pozitivan unos {3} prije datuma {4} i vremena {5} da biste knjižili ispravnu Stopu Vrednovanja. Za više detalja, molimo pročitaj <a href='https://docs.erpnext.com/docs/user/manual/en/stock-adjustment-cogs-with-negative-stock'>dokumentaciju<a>."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:700
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:696
 msgid "The stock has been reserved for the following Items and Warehouses, un-reserve the same to {0} the Stock Reconciliation: <br /><br /> {1}"
 msgstr "Zalihe su rezervirane za sljedeće artikle i skladišta, poništite ih za {0} Usglašavanje Zaliha: <br /><br /> {1}"
 
@@ -54222,11 +54218,11 @@ msgstr "Sinhronizacija je počela u pozadini, provjerite listu {0} za nove zapis
 msgid "The task has been enqueued as a background job."
 msgstr "Zadatak je stavljen u red kao pozadinski posao."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:994
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:990
 msgid "The task has been enqueued as a background job. In case there is any issue on processing in background, the system will add a comment about the error on this Stock Reconciliation and revert to the Draft stage"
 msgstr "Zadatak je stavljen u red kao pozadinski posao. U slučaju da postoji bilo kakav problem u obradi u pozadini, sistem će dodati komentar o grešci na ovom usaglašavanja zaliha i vratiti se u stanje nacrta"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1005
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1001
 msgid "The task has been enqueued as a background job. In case there is any issue on processing in background, the system will add a comment about the error on this Stock Reconciliation and revert to the Submitted stage"
 msgstr "Zadatak je stavljen u red kao pozadinski posao. U slučaju da postoji bilo kakav problem sa obradom u pozadini, sistem će dodati komentar o grešci na ovom usklađivanju zaliha i vratiti se na fazu Poslano"
 
@@ -54276,7 +54272,7 @@ msgstr "Skladište u koje će vaši artikli biti prebačeni kada započnete proi
 msgid "The {0} ({1}) must be equal to {2} ({3})"
 msgstr "{0} ({1}) mora biti jednako {2} ({3})"
 
-#: erpnext/public/js/controllers/transaction.js:2790
+#: erpnext/public/js/controllers/transaction.js:2816
 msgid "The {0} contains Unit Price Items."
 msgstr "{0} sadrži Artikle s Jediničnom Cijenom."
 
@@ -54324,7 +54320,7 @@ msgstr "Ne postoje varijante artikla za odabrani artikal"
 msgid "There can be multiple tiered collection factor based on the total spent. But the conversion factor for redemption will always be same for all the tier."
 msgstr "Može postojati višestruki faktor sakupljanja na osnovu ukupne potrošnje. Ali faktor konverzije za otkup će uvijek biti isti za sve nivoe."
 
-#: erpnext/accounts/party.py:580
+#: erpnext/accounts/party.py:586
 msgid "There can only be 1 Account per Company in {0} {1}"
 msgstr "Može postojati samo jedan račun po Kompaniji u {0} {1}"
 
@@ -54610,7 +54606,7 @@ msgstr "Ovo će biti dodato kodu artikla varijante. Na primjer, ako je vaša skr
 msgid "This will restrict user access to other employee records"
 msgstr "Ovo će ograničiti pristup korisnika drugim zapisima zaposlenih"
 
-#: erpnext/controllers/selling_controller.py:783
+#: erpnext/controllers/selling_controller.py:791
 msgid "This {} will be treated as material transfer."
 msgstr "Ovaj {} će se tretirati kao prijenos materijala."
 
@@ -55324,11 +55320,11 @@ msgid "To include sub-assembly costs and scrap items in Finished Goods on a work
 msgstr "Za uključivanje troškova podmontaže i otpadnih artikala u Gotov Proizvod na radnom nalogu bez upotrebe radne kartice, kada je omogućena opcija 'Koristi Višeslojnu Sastavnicu'."
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2337
-#: erpnext/controllers/accounts_controller.py:3005
+#: erpnext/controllers/accounts_controller.py:3008
 msgid "To include tax in row {0} in Item rate, taxes in rows {1} must also be included"
 msgstr "Da biste uključili PDV u red {0} u cijenu artikla, PDV u redovima {1} također moraju biti uključeni"
 
-#: erpnext/stock/doctype/item/item.py:636
+#: erpnext/stock/doctype/item/item.py:642
 msgid "To merge, following properties must be same for both items"
 msgstr "Za spajanje, sljedeća svojstva moraju biti ista za obje stavke"
 
@@ -55948,7 +55944,7 @@ msgstr "Ukupni Neplaćeni Iznos"
 msgid "Total Paid Amount"
 msgstr "Ukupan Plaćeni Iznos"
 
-#: erpnext/controllers/accounts_controller.py:2591
+#: erpnext/controllers/accounts_controller.py:2594
 msgid "Total Payment Amount in Payment Schedule must be equal to Grand / Rounded Total"
 msgstr "Ukupan Iznos Plaćanja u Planu Plaćanja mora biti jednak Ukupnom / Zaokruženom Ukupnom Iznosu"
 
@@ -56233,15 +56229,15 @@ msgstr "Ukupna Težina (kg)"
 msgid "Total Working Hours"
 msgstr "Ukupno Radnih Sati"
 
-#: erpnext/controllers/accounts_controller.py:2138
+#: erpnext/controllers/accounts_controller.py:2141
 msgid "Total advance ({0}) against Order {1} cannot be greater than the Grand Total ({2})"
 msgstr "Ukupni predujam ({0}) naspram Naloga {1} ne može biti veći od Ukupnog Iznosa ({2})"
 
-#: erpnext/controllers/selling_controller.py:190
+#: erpnext/controllers/selling_controller.py:198
 msgid "Total allocated percentage for sales team should be 100"
 msgstr "Ukupna procentualna dodjela za prodajni tim treba biti 100"
 
-#: erpnext/selling/doctype/customer/customer.py:162
+#: erpnext/selling/doctype/customer/customer.py:161
 msgid "Total contribution percentage should be equal to 100"
 msgstr "Ukupan procenat doprinosa treba da bude jednak 100"
 
@@ -57126,7 +57122,7 @@ msgstr "Jedinica Mjere"
 msgid "Unit of Measure (UOM)"
 msgstr "Jedinica Mjere"
 
-#: erpnext/stock/doctype/item/item.py:384
+#: erpnext/stock/doctype/item/item.py:387
 msgid "Unit of Measure {0} has been entered more than once in Conversion Factor Table"
 msgstr "Jedinica mjere {0} je unesena više puta u Tablicu Faktora Konverzije"
 
@@ -57568,7 +57564,7 @@ msgstr "Ažuriraj izmijenjenu vremensku oznaku za novu korespondenciju primljene
 msgid "Update timestamp on new communication"
 msgstr "Ažuriraj vremensku oznaku za novu korespondenciju"
 
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:533
+#: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:534
 msgid "Updated successfully"
 msgstr "Uspješno Ažurirano"
 
@@ -57582,7 +57578,7 @@ msgstr "Uspješno Ažurirano"
 msgid "Updated via 'Time Log' (In Minutes)"
 msgstr "Ažurirano putem 'Vremenski Zapisnik' (u minutama)"
 
-#: erpnext/stock/doctype/item/item.py:1387
+#: erpnext/stock/doctype/item/item.py:1381
 msgid "Updating Variants..."
 msgstr "Ažuriranje Varijanti u toku..."
 
@@ -58140,19 +58136,19 @@ msgstr "Procijenjena Vrijednost"
 msgid "Valuation Rate (In / Out)"
 msgstr "Stopa Vrednovnja (Ulaz / Izlaz)"
 
-#: erpnext/stock/stock_ledger.py:1881
+#: erpnext/stock/stock_ledger.py:1890
 msgid "Valuation Rate Missing"
 msgstr "Nedostaje Stopa Vrednovanja"
 
-#: erpnext/stock/stock_ledger.py:1859
+#: erpnext/stock/stock_ledger.py:1868
 msgid "Valuation Rate for the Item {0}, is required to do accounting entries for {1} {2}."
 msgstr "Stopa Vrednovanja za artikal {0}, je obavezna za knjigovodstvene unose za {1} {2}."
 
-#: erpnext/stock/doctype/item/item.py:266
+#: erpnext/stock/doctype/item/item.py:269
 msgid "Valuation Rate is mandatory if Opening Stock entered"
 msgstr "Procijenjano Vrijednovanje je obavezno ako se unese Početna Zaliha"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:752
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:748
 msgid "Valuation Rate required for Item {0} at row {1}"
 msgstr "Stopa Vrednovanja je obavezna za artikal {0} u redu {1}"
 
@@ -58162,7 +58158,7 @@ msgstr "Stopa Vrednovanja je obavezna za artikal {0} u redu {1}"
 msgid "Valuation and Total"
 msgstr "Vrednovanje i Ukupno"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:971
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:967
 msgid "Valuation rate for customer provided items has been set to zero."
 msgstr "Stopa Vrednovanja za Artikle koje je dostavio Klijent postavljena je na nulu."
 
@@ -58176,7 +58172,7 @@ msgid "Valuation rate for the item as per Sales Invoice (Only for Internal Trans
 msgstr "Stopa Vrednovanja artikla prema Prodajnoj Fakturi (samo za interne transfere)"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2361
-#: erpnext/controllers/accounts_controller.py:3029
+#: erpnext/controllers/accounts_controller.py:3032
 msgid "Valuation type charges can not be marked as Inclusive"
 msgstr "Naknade za tip vrijednovanja ne mogu biti označene kao Inkluzivne"
 
@@ -58332,7 +58328,7 @@ msgstr "Odstupanje ({})"
 msgid "Variant"
 msgstr "Varijanta"
 
-#: erpnext/stock/doctype/item/item.py:864
+#: erpnext/stock/doctype/item/item.py:858
 msgid "Variant Attribute Error"
 msgstr "Greška Atributa Varijante"
 
@@ -58351,7 +58347,7 @@ msgstr "Varijanta Sastavnice"
 msgid "Variant Based On"
 msgstr "Varijanta zasnovana na"
 
-#: erpnext/stock/doctype/item/item.py:892
+#: erpnext/stock/doctype/item/item.py:886
 msgid "Variant Based On cannot be changed"
 msgstr "Varijanta zasnovana na nemože se promijeniti"
 
@@ -58369,7 +58365,7 @@ msgstr "Polje Varijante"
 msgid "Variant Item"
 msgstr "Varijanta Artikla"
 
-#: erpnext/stock/doctype/item/item.py:862
+#: erpnext/stock/doctype/item/item.py:856
 msgid "Variant Items"
 msgstr "Varijanta Artikli"
 
@@ -58487,7 +58483,7 @@ msgstr "Video Postavke"
 #: erpnext/accounts/doctype/cost_center/cost_center_tree.js:56
 #: erpnext/accounts/doctype/invoice_discounting/invoice_discounting.js:205
 #: erpnext/accounts/doctype/journal_entry/journal_entry.js:43
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:668
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:670
 #: erpnext/bulk_transaction/doctype/bulk_transaction_log/bulk_transaction_log.js:14
 #: erpnext/bulk_transaction/doctype/bulk_transaction_log/bulk_transaction_log.js:24
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.js:167
@@ -58674,7 +58670,7 @@ msgstr "Naziv Verifikata"
 #: erpnext/accounts/doctype/repost_accounting_ledger_items/repost_accounting_ledger_items.json
 #: erpnext/accounts/doctype/repost_payment_ledger_items/repost_payment_ledger_items.json
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1099
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1101
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.js:42
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:209
 #: erpnext/accounts/report/general_ledger/general_ledger.js:49
@@ -58705,7 +58701,7 @@ msgstr "Naziv Verifikata"
 msgid "Voucher No"
 msgstr "Broj Verifikata"
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1087
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1088
 msgid "Voucher No is mandatory"
 msgstr "Broj Verifikata je obavezan"
 
@@ -58747,7 +58743,7 @@ msgstr "Podtip Verifikata"
 #: erpnext/accounts/doctype/repost_payment_ledger_items/repost_payment_ledger_items.json
 #: erpnext/accounts/doctype/tax_withheld_vouchers/tax_withheld_vouchers.json
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1097
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1099
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:200
 #: erpnext/accounts/report/general_ledger/general_ledger.py:697
 #: erpnext/accounts/report/invalid_ledger_entries/invalid_ledger_entries.py:31
@@ -59101,10 +59097,6 @@ msgstr "Skladište je Obavezno"
 msgid "Warehouse not found against the account {0}"
 msgstr "Skladište nije pronađeno naspram računu {0}"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:600
-msgid "Warehouse not found in the system"
-msgstr "Skladište nije pronađeno u sistemu"
-
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1130
 #: erpnext/stock/doctype/delivery_note/delivery_note.py:414
 msgid "Warehouse required for stock Item {0}"
@@ -59233,7 +59225,7 @@ msgid "Warn for new Request for Quotations"
 msgstr "Upozori pri novim Zahtjevima za Ponudu"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:744
-#: erpnext/controllers/accounts_controller.py:1978
+#: erpnext/controllers/accounts_controller.py:1981
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:145
 #: erpnext/utilities/transaction_base.py:123
 msgid "Warning"
@@ -60205,7 +60197,7 @@ msgstr "Da"
 msgid "You are importing data for the code list:"
 msgstr "Uvoziš podatke za Listu Koda:"
 
-#: erpnext/controllers/accounts_controller.py:3611
+#: erpnext/controllers/accounts_controller.py:3614
 msgid "You are not allowed to update as per the conditions set in {} Workflow."
 msgstr "Nije vam dozvoljeno ažuriranje prema uslovima postavljenim u {} Radnom Toku."
 
@@ -60270,7 +60262,7 @@ msgstr "Možete ga postaviti kao naziv mašine ili tip operacije. Na primjer, ma
 msgid "You can't make any changes to Job Card since Work Order is closed."
 msgstr "Ne možete napraviti nikakve promjene na Radnoj Kartici jer je Radni Nalog zatvoren."
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:185
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:186
 msgid "You can't process the serial number {0} as it has already been used in the SABB {1}. {2} if you want to inward same serial number multiple times then enabled 'Allow existing Serial No to be Manufactured/Received again' in the {3}"
 msgstr "Ne možete obraditi serijski broj {0} jer je već korišten u Serijskom i Šaržnom Paketu {1}. {2} ako želite da primite isti serijski broj više puta, tada omogući 'Dozvoli da se postojeći Serijski Broj ponovo Proizvede/Primi' u {3}"
 
@@ -60330,7 +60322,7 @@ msgstr "Ne možete podnijeti nalog bez plaćanja."
 msgid "You cannot {0} this document because another Period Closing Entry {1} exists after {2}"
 msgstr "Ne možete {0} ovaj dokument jer postoji drugi Unos Zatvaranje Perioda {1} nakon {2}"
 
-#: erpnext/controllers/accounts_controller.py:3587
+#: erpnext/controllers/accounts_controller.py:3590
 msgid "You do not have permissions to {} items in a {}."
 msgstr "Nemate dozvole za {} artikala u {}."
 
@@ -60358,7 +60350,7 @@ msgstr "Pozvani ste da sarađujete na projektu {0}."
 msgid "You have entered a duplicate Delivery Note on Row"
 msgstr "Unijeli ste duplikat Dostavnice u red"
 
-#: erpnext/stock/doctype/item/item.py:1063
+#: erpnext/stock/doctype/item/item.py:1057
 msgid "You have to enable auto re-order in Stock Settings to maintain re-order levels."
 msgstr "Morate omogućiti automatsko ponovno naručivanje u Postavkama Zaliha kako biste održali nivoe ponovnog naručivanja."
 
@@ -60378,7 +60370,7 @@ msgstr "Morate odabrati Klijenta prije dodavanja Artikla."
 msgid "You need to cancel POS Closing Entry {} to be able to cancel this document."
 msgstr "Morate otkazati Unos Zatvaranje Kase {} da biste mogli otkazati ovaj dokument."
 
-#: erpnext/controllers/accounts_controller.py:2980
+#: erpnext/controllers/accounts_controller.py:2983
 msgid "You selected the account group {1} as {2} Account in row {0}. Please select a single account."
 msgstr "Odabrali ste grupni račun {1} kao {2} Račun u redu {0}. Odaberi jedan račun."
 
@@ -60456,7 +60448,7 @@ msgstr "[Važno] [ERPNext] Greške Automatskog Preuređenja"
 msgid "`Allow Negative rates for Items`"
 msgstr "`Dozvoli negativne cijene za Artikle`"
 
-#: erpnext/stock/stock_ledger.py:1873
+#: erpnext/stock/stock_ledger.py:1882
 msgid "after"
 msgstr "poslije"
 
@@ -60604,7 +60596,7 @@ msgstr "lijevo"
 msgid "material_request_item"
 msgstr "Artikal Materijalnog Naloga"
 
-#: erpnext/controllers/selling_controller.py:151
+#: erpnext/controllers/selling_controller.py:159
 msgid "must be between 0 and 100"
 msgstr "mora biti između 0 i 100"
 
@@ -60629,7 +60621,7 @@ msgstr "stari_nadređeni"
 msgid "on"
 msgstr "Završen"
 
-#: erpnext/controllers/accounts_controller.py:1289
+#: erpnext/controllers/accounts_controller.py:1292
 msgid "or"
 msgstr "ili"
 
@@ -60678,7 +60670,7 @@ msgstr "aplikacija za plaćanja nije instalirana. Instaliraj s {} ili {}"
 msgid "per hour"
 msgstr "po satu"
 
-#: erpnext/stock/stock_ledger.py:1874
+#: erpnext/stock/stock_ledger.py:1883
 msgid "performing either one below:"
 msgstr "izvodi bilo koje dolje:"
 
@@ -60805,7 +60797,7 @@ msgstr "morate odabrati Račun Kapitalnih Radova u Toku u Tabeli Računa"
 msgid "{0}"
 msgstr "{0}"
 
-#: erpnext/controllers/accounts_controller.py:1109
+#: erpnext/controllers/accounts_controller.py:1112
 msgid "{0} '{1}' is disabled"
 msgstr "{0} '{1}' je onemogućen"
 
@@ -60821,7 +60813,7 @@ msgstr "{0} ({1}) ne može biti veći od planirane količine ({2}) u Radnom Nalo
 msgid "{0} <b>{1}</b> has submitted Assets. Remove Item <b>{2}</b> from table to continue."
 msgstr "{0} <b>{1}</b> je podnijeo Imovinu. Ukloni Artikal <b>{2}</b> iz tabele da nastavite."
 
-#: erpnext/controllers/accounts_controller.py:2193
+#: erpnext/controllers/accounts_controller.py:2196
 msgid "{0} Account not found against Customer {1}."
 msgstr "{0} Račun nije pronađen prema Klijentu {1}."
 
@@ -60853,7 +60845,7 @@ msgstr "{0} Operacije: {1}"
 msgid "{0} Request for {1}"
 msgstr "{0} Zahtjev za {1}"
 
-#: erpnext/stock/doctype/item/item.py:323
+#: erpnext/stock/doctype/item/item.py:326
 msgid "{0} Retain Sample is based on batch, please check Has Batch No to retain sample of item"
 msgstr "{0} Zadržani Uzorak se zasniva na Šarži, provjeri Ima Broj Šarže da zadržite uzorak artikla"
 
@@ -60944,7 +60936,7 @@ msgid "{0} entered twice in Item Tax"
 msgstr "{0} uneseno dvaput u PDV Artikla"
 
 #: erpnext/setup/doctype/item_group/item_group.py:48
-#: erpnext/stock/doctype/item/item.py:436
+#: erpnext/stock/doctype/item/item.py:439
 msgid "{0} entered twice {1} in Item Taxes"
 msgstr "{0} uneseno dvaput {1} u PDV Artikla"
 
@@ -60965,7 +60957,7 @@ msgstr "{0} je uspješno podnešen"
 msgid "{0} hours"
 msgstr "{0} sati"
 
-#: erpnext/controllers/accounts_controller.py:2534
+#: erpnext/controllers/accounts_controller.py:2537
 msgid "{0} in row {1}"
 msgstr "{0} u redu {1}"
 
@@ -60989,7 +60981,7 @@ msgstr "{0} je blokiran tako da se ova transakcija ne može nastaviti"
 
 #: erpnext/accounts/doctype/budget/budget.py:60
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:643
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:49
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:50
 #: erpnext/accounts/report/general_ledger/general_ledger.py:59
 #: erpnext/accounts/report/pos_register/pos_register.py:107
 #: erpnext/controllers/trends.py:50
@@ -61009,11 +61001,11 @@ msgstr "{0} je obavezan za račun {1}"
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}"
 msgstr "{0} je obavezan. Možda zapis o razmjeni valuta nije kreiran za {1} do {2}"
 
-#: erpnext/controllers/accounts_controller.py:2937
+#: erpnext/controllers/accounts_controller.py:2940
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}."
 msgstr "{0} je obavezan. Možda zapis o razmjeni valuta nije kreiran za {1} do {2}."
 
-#: erpnext/selling/doctype/customer/customer.py:204
+#: erpnext/selling/doctype/customer/customer.py:203
 msgid "{0} is not a company bank account"
 msgstr "{0} nije bankovni račun kompanije"
 
@@ -61096,7 +61088,7 @@ msgstr "{0} količina artikla {1} se prima u Skladište {2} kapaciteta {3}."
 msgid "{0} to {1}"
 msgstr "{0} do {1}"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:690
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:686
 msgid "{0} units are reserved for Item {1} in Warehouse {2}, please un-reserve the same to {3} the Stock Reconciliation."
 msgstr "{0} jedinica je rezervisano za artikal {1} u Skladištu {2}, poništi rezervaciju iste za {3} Popis Zaliha."
 
@@ -61112,16 +61104,16 @@ msgstr "{0} jedinica artikla {1} je odabrano na drugoj Listi Odabira."
 msgid "{0} units of {1} are required in {2} with the inventory dimension: {3} ({4}) on {5} {6} for {7} to complete the transaction."
 msgstr "{0} jedinice {1} su obavezne u {2} sa dimenzijom zaliha: {3} ({4}) na {5} {6} za {7} za dovršetak transakcije."
 
-#: erpnext/stock/stock_ledger.py:1532 erpnext/stock/stock_ledger.py:2023
-#: erpnext/stock/stock_ledger.py:2037
+#: erpnext/stock/stock_ledger.py:1541 erpnext/stock/stock_ledger.py:2031
+#: erpnext/stock/stock_ledger.py:2045
 msgid "{0} units of {1} needed in {2} on {3} {4} for {5} to complete this transaction."
 msgstr "{0} jedinica {1} potrebnih u {2} na {3} {4} za {5} da se završi ova transakcija."
 
-#: erpnext/stock/stock_ledger.py:2124 erpnext/stock/stock_ledger.py:2170
+#: erpnext/stock/stock_ledger.py:2132 erpnext/stock/stock_ledger.py:2178
 msgid "{0} units of {1} needed in {2} on {3} {4} to complete this transaction."
 msgstr "{0} jedinica {1} potrebnih u {2} na {3} {4} za završetak ove transakcije."
 
-#: erpnext/stock/stock_ledger.py:1526
+#: erpnext/stock/stock_ledger.py:1535
 msgid "{0} units of {1} needed in {2} to complete this transaction."
 msgstr "{0} jedinica od {1} potrebnih u {2} za završetak ove transakcije."
 
@@ -61167,7 +61159,7 @@ msgstr "{0} {1} kreiran"
 msgid "{0} {1} does not exist"
 msgstr "{0} {1} ne postoji"
 
-#: erpnext/accounts/party.py:560
+#: erpnext/accounts/party.py:566
 msgid "{0} {1} has accounting entries in currency {2} for company {3}. Please select a receivable or payable account with currency {2}."
 msgstr "{0} {1} ima knjigovodstvene unose u valuti {2} za kompaniju {3}. Odaberi račun potraživanja ili plaćanja sa valutom {2}."
 
@@ -61201,7 +61193,7 @@ msgstr "{0} {1} je već povezan sa Zajedničkim Kodom {2}."
 msgid "{0} {1} is associated with {2}, but Party Account is {3}"
 msgstr "{0} {1} je povezan sa {2}, ali Račun Stranke je {3}"
 
-#: erpnext/controllers/selling_controller.py:462
+#: erpnext/controllers/selling_controller.py:470
 #: erpnext/controllers/subcontracting_controller.py:954
 msgid "{0} {1} is cancelled or closed"
 msgstr "{0} {1} je otkazan ili zatvoren"
@@ -61218,11 +61210,11 @@ msgstr "{0} {1} je otkazan tako da se radnja ne može dovršiti"
 msgid "{0} {1} is closed"
 msgstr "{0} {1} je zatvoren"
 
-#: erpnext/accounts/party.py:798
+#: erpnext/accounts/party.py:804
 msgid "{0} {1} is disabled"
 msgstr "{0} {1} je onemogućen"
 
-#: erpnext/accounts/party.py:804
+#: erpnext/accounts/party.py:810
 msgid "{0} {1} is frozen"
 msgstr "{0} {1} je zamrznut"
 
@@ -61230,7 +61222,7 @@ msgstr "{0} {1} je zamrznut"
 msgid "{0} {1} is fully billed"
 msgstr "{0} {1} je u potpunosti fakturisano"
 
-#: erpnext/accounts/party.py:808
+#: erpnext/accounts/party.py:814
 msgid "{0} {1} is not active"
 msgstr "{0} {1} nije aktivan"
 
@@ -61356,15 +61348,15 @@ msgstr "{0}: {1} ne postoji"
 msgid "{0}: {1} must be less than {2}"
 msgstr "{0}: {1} mora biti manje od {2}"
 
-#: erpnext/controllers/buying_controller.py:840
+#: erpnext/controllers/buying_controller.py:848
 msgid "{count} Assets created for {item_code}"
 msgstr "{count} Imovina kreirana za {item_code}"
 
-#: erpnext/controllers/buying_controller.py:738
+#: erpnext/controllers/buying_controller.py:746
 msgid "{doctype} {name} is cancelled or closed."
 msgstr "{doctype} {name} je otkazan ili zatvoren."
 
-#: erpnext/controllers/buying_controller.py:459
+#: erpnext/controllers/buying_controller.py:467
 msgid "{field_label} is mandatory for sub-contracted {doctype}."
 msgstr "{field_label} je obavezan za podugovoren {doctype}."
 
@@ -61372,7 +61364,7 @@ msgstr "{field_label} je obavezan za podugovoren {doctype}."
 msgid "{item_name}'s Sample Size ({sample_size}) cannot be greater than the Accepted Quantity ({accepted_quantity})"
 msgstr "{item_name} Veličina Uzorka ({sample_size}) ne može biti veća od Prihvaćene Količina ({accepted_quantity})"
 
-#: erpnext/controllers/buying_controller.py:563
+#: erpnext/controllers/buying_controller.py:571
 msgid "{ref_doctype} {ref_name} is {status}."
 msgstr "{ref_doctype} {ref_name} je {status}."
 
@@ -61438,7 +61430,7 @@ msgstr "{} Za Fakturisati"
 msgid "{} can't be cancelled since the Loyalty Points earned has been redeemed. First cancel the {} No {}"
 msgstr "{} se ne može otkazati jer su zarađeni Poeni Lojalnosti iskorišteni. Prvo otkažite {} Broj {}"
 
-#: erpnext/controllers/buying_controller.py:222
+#: erpnext/controllers/buying_controller.py:230
 msgid "{} has submitted assets linked to it. You need to cancel the assets to create purchase return."
 msgstr "{} je podnijeo imovinu koja je povezana s njim. Morate poništiti sredstva da biste kreirali povrat kupovine."
 
