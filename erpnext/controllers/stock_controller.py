@@ -1216,7 +1216,7 @@ class StockController(AccountsController):
 					_("For Item {0} cannot be received more than {1} qty against the {2} {3}").format(
 						bold(key[1]),
 						bold(flt(transferred_qty, precision)),
-						bold(parent_doctype),
+						bold(_(parent_doctype)),
 						get_link_to_form(parent_doctype, self.__inter_company_reference),
 					)
 				)
