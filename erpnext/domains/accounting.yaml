@@ -12,12 +12,10 @@ restricted_fields:
     - income_expense_section
   Sales Invoice:
     - accounting_details_section
-    - debit_to
     - accounting_journal
     - is_opening
   Sales Invoice Item:
     - accounting
-    - income_account
     - expense_account
     - enable_deferred_revenue
   Delivery Note Item:
@@ -28,12 +26,10 @@ restricted_fields:
     - accounting_details
   Purchase Invoice:
     - accounting_details_section
-    - credit_to
     - accounting_journal
     - is_opening
   Purchase Invoice Item:
     - accounting
-    - expense_account
     - enable_deferred_expense
     - deferred_expense_account
   Company:
@@ -51,12 +47,12 @@ restricted_fields:
 disabled_properties:
   - doctype: "Sales Invoice Item"
     fieldname: "income_account"
-    property: "default"
-    value: ":frappe.defaults.get_default('Income Account')" # Returns undefined but avoids customization errors
+    property: "depends_on"
+    value: "eval:false"
   - doctype: "Purchase Invoice Item"
     fieldname: "expense_account"
-    property: "default"
-    value: ":frappe.defaults.get_default('Expense Account')" # Returns undefined but avoids customization errors
+    property: "depends_on"
+    value: "eval:false"
   - doctype: "Item"
     fieldname: "accounting"
     property: "label"
@@ -71,12 +67,12 @@ disabled_properties:
     value: ""
   - doctype: "Sales Invoice"
     fieldname: "debit_to"
-    property: "default"
-    value: ":frappe.defaults.get_default('Debit To Account')" # Returns undefined but avoids customization errors
+    property: "depends_on"
+    value: "eval:false"
   - doctype: "Purchase Invoice"
     fieldname: "credit_to"
-    property: "default"
-    value: ":frappe.defaults.get_default('Credit To Account')" # Returns undefined but avoids customization errors
+    property: "depends_on"
+    value: "eval:false"
 
 domain:
   title: Accounting
