@@ -59,7 +59,6 @@ restricted_fields:
     - set_warehouse
     - rejected_warehouse
   Purchase Receipt Item:
-    - stock_uom
     - conversion_factor
     - tracking_section
     - stock_uom_rate
@@ -109,8 +108,8 @@ disabled_properties:
     value: 1
   - doctype: "Purchase Receipt Item"
     fieldname: "stock_uom"
-    property: "default"
-    value: ":frappe.defaults.get_user_default('Stock UOM')" # Fake default to avoid customization issues
+    property: "depends_on"
+    value: "eval:false"
 
 
 modules:
