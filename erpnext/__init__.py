@@ -153,7 +153,7 @@ def allow_regional(fn):
 	return caller
 
 
-def check_app_permission():
+def check_app_permission(app_info: dict | None = None):
 	if frappe.session.user == "Administrator":
 		return True
 
@@ -164,28 +164,37 @@ def check_app_permission():
 
 
 def get_modules(app_info: dict):
-	hidden_apps = app_info.get("hidden_apps", [])
+	Module = frappe.qb.DocType("Module Def")
+	query = frappe.qb.from_(Module).select(Module.name).where(Module.app_name == "erpnext")
 
-	return frappe.get_all("Module Def", dict(app_name=("in", ["erpnext", *hidden_apps])))
+	if app_info.get("excluded_modules"):
+		query = query.where(Module.name.notin(app_info.get("excluded_modules")))
+
+	if app_info.get("included_modules"):
+		query = query.where(Module.name.isin(app_info.get("included_modules")))
+
+	return query.run(pluck=True)
 
 
 def get_workspaces(allowed_pages: list, app_info: dict):
-	hidden_apps = app_info.get("hidden_apps", [])
-
 	Workspace = frappe.qb.DocType("Workspace")
 	Module = frappe.qb.DocType("Module Def")
-	return [
-		r[0]
-		for r in (
-			frappe.qb.from_(Workspace)
-			.inner_join(Module)
-			.on(Workspace.module == Module.name)
-			.select(Workspace.name)
-			.where(Module.app_name.isin(["erpnext", *hidden_apps]))
-			.run()
-		)
-		if r[0] in allowed_pages
-	]
+
+	query = (
+		frappe.qb.from_(Workspace)
+		.inner_join(Module)
+		.on(Workspace.module == Module.name)
+		.select(Workspace.name)
+		.where(Module.app_name == "erpnext")
+	)
+
+	if app_info.get("excluded_modules"):
+		query = query.where(Module.name.notin(app_info.get("excluded_modules")))
+
+	if app_info.get("included_modules"):
+		query = query.where(Workspace.module.isin(app_info.get("included_modules")))
+
+	return [r[0] for r in query.run() if r[0] in allowed_pages]
 
 
 T = TypeVar("T")
