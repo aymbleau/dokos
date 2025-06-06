@@ -390,7 +390,7 @@ class BuyingController(SubcontractingController):
 		total_valuation_amount = 0.0
 		total_actual_tax_amount = 0.0
 
-		for d in self.get("taxes"):
+		for d in self.get("taxes", []):  # type: ignore #@dokos
 			if d.category not in ["Valuation", "Valuation and Total"]:
 				continue
 
@@ -405,16 +405,16 @@ class BuyingController(SubcontractingController):
 	def get_item_tax_amount(self, item, tax_accounts):
 		item_tax_amount = 0.0
 		if item.item_tax_rate:
-			tax_details = json.loads(item.item_tax_rate)
-			for account, rate in tax_details.items():
-				if account not in tax_accounts:
+			tax_details = json.loads(item.item_tax_rate)  # @dokos
+			for tax in tax_details:
+				if tax.get("account") not in tax_accounts:
 					continue
 
 				net_rate = item.base_net_amount
 				if item.sales_incoming_rate:
 					net_rate = item.qty * item.sales_incoming_rate
 
-				item_tax_amount += flt(net_rate) * flt(rate) / 100
+				item_tax_amount += flt(net_rate) * flt(tax.get("rate")) / 100  # @dokos
 
 		return item_tax_amount
 
