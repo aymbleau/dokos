@@ -118,7 +118,7 @@ class BankTransaction(StatusUpdater):
 		self.set_allocation_in_linked_docs()
 		self.set_allocation_in_bank_transaction()
 
-		if frappe.db.get_single_value("Accounts Settings", "enable_party_matching"):
+		if frappe.get_settings("Accounts Settings", "enable_party_matching"):
 			self.auto_set_party()
 
 	def on_submit(self):
