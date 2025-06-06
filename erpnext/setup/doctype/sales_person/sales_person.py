@@ -41,7 +41,7 @@ class SalesPerson(NestedSet):
 			frappe.db.get_value(
 				"Sales Team",
 				{"docstatus": 1, "parenttype": "Sales Order", "sales_person": self.sales_person_name},
-				"sum(allocated_amount)",
+				[{"SUM": "allocated_amount"}],
 			)
 		)
 
@@ -49,7 +49,7 @@ class SalesPerson(NestedSet):
 			frappe.db.get_value(
 				"Sales Team",
 				{"docstatus": 1, "parenttype": "Sales Invoice", "sales_person": self.sales_person_name},
-				"sum(allocated_amount)",
+				{"SUM": "allocated_amount"},
 			)
 		)
 
