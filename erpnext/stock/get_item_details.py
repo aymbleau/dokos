@@ -2,6 +2,7 @@
 # License: GNU General Public License v3. See license.txt
 
 import json
+import typing
 from functools import WRAPPER_ASSIGNMENTS, wraps
 
 import frappe
@@ -374,7 +375,7 @@ def get_basic_details(ctx: ItemDetailsCtx, item, overwrite_warehouse=True) -> It
 	"""
 
 	if not item:
-		item = frappe.get_doc("Item", ctx.item_code)
+		item = frappe.get_cached_doc("Item", ctx.item_code)
 
 	if item.variant_of and not item.taxes and frappe.db.exists("Item Tax", {"parent": item.variant_of}):
 		item.update_template_tables()
@@ -545,8 +546,8 @@ def get_basic_details(ctx: ItemDetailsCtx, item, overwrite_warehouse=True) -> It
 			out.manufacturer_part_no = None
 			out.manufacturer = None
 	else:
-		data = frappe.get_value(
-			"Item", item.name, ["default_item_manufacturer", "default_manufacturer_part_no"], as_dict=1
+		data = frappe.get_cached_value(
+			"Item", item.name, ["default_item_manufacturer", "default_manufacturer_part_no"], as_dict=True
 		)
 
 		if data:
@@ -1285,9 +1286,8 @@ def check_packing_list(price_list_rate_name, desired_qty, item_code):
 	"""
 
 	flag = True
-	item_price = frappe.get_doc("Item Price", price_list_rate_name)
-	if item_price.packing_unit:
-		packing_increment = flt(desired_qty) % flt(item_price.packing_unit)
+	if packing_unit := frappe.db.get_value("Item Price", price_list_rate_name, "packing_unit", cache=True):
+		packing_increment = desired_qty % packing_unit
 
 		if packing_increment != 0:
 			flag = False
@@ -1424,15 +1424,20 @@ def get_pos_profile(company, pos_profile=None, user=None):
 
 @frappe.whitelist()
 def get_conversion_factor(item_code, uom):
-	variant_of = frappe.db.get_value("Item", item_code, "variant_of", cache=True)
+	item = frappe.get_cached_value("Item", item_code, ["variant_of", "stock_uom"], as_dict=True)
+	if not item_code or not item:
+		return {"conversion_factor": 1.0}
+
+	if uom == item.stock_uom:
+		return {"conversion_factor": 1.0}
+
 	filters = {"parent": item_code, "uom": uom}
 
-	if variant_of:
-		filters["parent"] = ("in", (item_code, variant_of))
+	if item.variant_of:
+		filters["parent"] = ("in", (item_code, item.variant_of))
 	conversion_factor = frappe.db.get_value("UOM Conversion Detail", filters, "conversion_factor")
 	if not conversion_factor:
-		stock_uom = frappe.db.get_value("Item", item_code, "stock_uom")
-		conversion_factor = get_uom_conv_factor(uom, stock_uom)
+		conversion_factor = get_uom_conv_factor(uom, item.stock_uom)
 
 	return {"conversion_factor": conversion_factor or 1.0}
 
@@ -1554,7 +1559,7 @@ def apply_price_list(ctx: ItemDetailsCtx, as_doc=False, doc=None):
 
 
 def apply_price_list_on_item(ctx, doc=None):
-	item_doc = frappe.db.get_value("Item", ctx.item_code, ["name", "variant_of"], as_dict=1)
+	item_doc = frappe.get_cached_doc("Item", ctx.item_code)
 	item_details = get_price_list_rate(ctx, item_doc)
 	item_details.update(get_pricing_rule_for_item(ctx, doc=doc))
 
@@ -1622,7 +1627,6 @@ def get_valuation_rate(item_code, company, warehouse=None):
 	item = get_item_defaults(item_code, company)
 	item_group = get_item_group_defaults(item_code, company)
 	brand = get_brand_defaults(item_code, company)
-	# item = frappe.get_doc("Item", item_code)
 	if item.get("is_stock_item"):
 		if not warehouse:
 			warehouse = (
