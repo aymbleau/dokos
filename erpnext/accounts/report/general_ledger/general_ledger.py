@@ -487,7 +487,7 @@ def get_accountwise_gle(filters, accounting_dimensions, gl_entries, gle_map):
 	if filters.get("show_net_values_in_party_account"):
 		account_type_map = get_account_type_map(filters.get("company"))
 
-	immutable_ledger = frappe.get_settings("Accounts Settings", "enable_immutable_ledger")
+	immutable_ledger = False  # frappe.get_settings("Accounts Settings", "enable_immutable_ledger") @dokos
 
 	def update_value_in_dict(data, key, gle):
 		data[key].debit += gle.debit

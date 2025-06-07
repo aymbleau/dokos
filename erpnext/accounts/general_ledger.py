@@ -928,4 +928,4 @@ def validate_allowed_dimensions(gl_entry, dimension_filter_map):
 
 
 def is_immutable_ledger_enabled():
-	return frappe.get_settings("Accounts Settings", "enable_immutable_ledger")
+	return False  # frappe.get_settings("Accounts Settings", "enable_immutable_ledger") # @dokos

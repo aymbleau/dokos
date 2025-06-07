@@ -409,28 +409,28 @@ class AccountsController(TransactionBase):
 
 		# @dokos: no deletion is allowed
 		# delete sl and gl entries on deletion of transaction
-		if frappe.get_settings("Accounts Settings", "delete_linked_ledger_entries"):
-			# delete linked exchange gain/loss journal
-			delete_exchange_gain_loss_journal(self)
+		# if frappe.get_settings("Accounts Settings", "delete_linked_ledger_entries"):
+		# 	# delete linked exchange gain/loss journal
+		# 	delete_exchange_gain_loss_journal(self)
 
-			ple = frappe.qb.DocType("Payment Ledger Entry")
-			frappe.qb.from_(ple).delete().where(
-				(ple.voucher_type == self.doctype) & (ple.voucher_no == self.name)
-				| (
-					(ple.against_voucher_type == self.doctype)
-					& (ple.against_voucher_no == self.name)
-					& ple.delinked
-					== 1
-				)
-			).run()
-			gle = frappe.qb.DocType("GL Entry")
-			frappe.qb.from_(gle).delete().where(
-				(gle.voucher_type == self.doctype) & (gle.voucher_no == self.name)
-			).run()
-			sle = frappe.qb.DocType("Stock Ledger Entry")
-			frappe.qb.from_(sle).delete().where(
-				(sle.voucher_type == self.doctype) & (sle.voucher_no == self.name)
-			).run()
+		# 	ple = frappe.qb.DocType("Payment Ledger Entry")
+		# 	frappe.qb.from_(ple).delete().where(
+		# 		(ple.voucher_type == self.doctype) & (ple.voucher_no == self.name)
+		# 		| (
+		# 			(ple.against_voucher_type == self.doctype)
+		# 			& (ple.against_voucher_no == self.name)
+		# 			& ple.delinked
+		# 			== 1
+		# 		)
+		# 	).run()
+		# 	gle = frappe.qb.DocType("GL Entry")
+		# 	frappe.qb.from_(gle).delete().where(
+		# 		(gle.voucher_type == self.doctype) & (gle.voucher_no == self.name)
+		# 	).run()
+		# 	sle = frappe.qb.DocType("Stock Ledger Entry")
+		# 	frappe.qb.from_(sle).delete().where(
+		# 		(sle.voucher_type == self.doctype) & (sle.voucher_no == self.name)
+		# 	).run()
 
 	def remove_serial_and_batch_bundle(self):
 		bundles = frappe.get_all(
