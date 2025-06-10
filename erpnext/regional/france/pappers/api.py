@@ -13,7 +13,7 @@ class PappersAPI:
 		self.base_url = "https://api.pappers.fr/v2/"
 		self.session = requests.Session()
 
-	def get(self, params):
+	def get(self, params=None):
 		query_params = {"api_token": self.token}
 
 		if params:
@@ -44,7 +44,7 @@ def setup_custom_fields():
 			fieldname="public_information_tab",
 			label="Public Information",
 			fieldtype="Tab Break",
-			insert_after="customer_details",
+			insert_after="dashboard_tab",
 		),
 		dict(
 			fieldname="general_info_section",

@@ -277,7 +277,7 @@ erpnext.patches.dokos.v4_0.remove_payment_gateway_custom_fields
 erpnext.patches.dokos.v4_0.migrate_integration_references_to_customer
 erpnext.patches.dokos.v4_0.reset_itemised_taxes_for_multi_vat
 erpnext.patches.dokos.v4_0.move_payment_gateway_to_mop_accounts
-erpnext.patches.dokos.v4_0.update_pappers_fields
+erpnext.patches.dokos.v4_0.update_pappers_fields #2025-06-10
 
 
 [post_model_sync]
