@@ -148,8 +148,21 @@ function add_to_transaction(d, frm) {
 	});
 }
 
-function refresh_payments(payments, frm) {
-	payments.forEach((p) => {
+function add_to_sales_invoice_transaction(d, frm) {
+	frm.add_child("sales_invoice_transactions", {
+		sales_invoice: d.name,
+		posting_date: d.posting_date,
+		grand_total: d.grand_total,
+		customer: d.customer,
+		is_return: d.is_return,
+		return_against: d.return_against,
+		...(d.doctype === "POS Invoice" && { pos_invoice: d.name }),
+		...(d.doctype === "Sales Invoice" && { sales_invoice: d.name }),
+	});
+}
+
+function refresh_payments(d, frm, is_new) {
+	d.payments.forEach((p) => {
 		const payment = frm.doc.payment_reconciliation.find(
 			(pay) => pay.mode_of_payment === p.mode_of_payment
 		);
