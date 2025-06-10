@@ -2,9 +2,8 @@
 # See license.txt
 
 
-import unittest
-
 import frappe
+from frappe.tests import IntegrationTestCase
 
 from erpnext.accounts.doctype.mode_of_payment.test_mode_of_payment import (
 	set_default_account_for_mode_of_payment,
@@ -16,7 +15,7 @@ from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sal
 EXTRA_TEST_RECORD_DEPENDENCIES = ["Item", "Cost Center"]
 
 
-class TestBankTransaction(unittest.TestCase):
+class TestBankTransaction(IntegrationTestCase):
 	pass  # @dokos: Not using bank reconciliation from ERPNext
 
 
