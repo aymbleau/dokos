@@ -5,7 +5,7 @@ from calendar import monthrange
 from collections import defaultdict
 
 import frappe
-from frappe.tests import IntegrationTestCase, UnitTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils.data import (
 	add_days,
 	add_months,
@@ -28,15 +28,6 @@ PLANS = [
 	}
 ]
 EXTRA_TEST_RECORD_DEPENDENCIES = ("UOM", "Item Group", "Item")
-
-
-class UnitTestSubscription(UnitTestCase):
-	"""
-	Unit tests for Subscription.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
 
 
 class TestSubscription(IntegrationTestCase):

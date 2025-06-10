@@ -4,7 +4,7 @@
 from random import randint
 
 import frappe
-from frappe.tests import IntegrationTestCase, UnitTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import today
 
 from erpnext.selling.doctype.sales_order.sales_order import create_pick_list, make_delivery_note
@@ -21,15 +21,6 @@ from erpnext.stock.doctype.stock_reservation_entry.stock_reservation_entry impor
 from erpnext.stock.utils import get_stock_balance
 
 
-class UnitTestStockReservationEntry(UnitTestCase):
-	"""
-	Unit tests for StockReservationEntry.
-	Use this class for testing individual functions and methods.
-	"""
-
-	pass
-
-
 class TestStockReservationEntry(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):
@@ -40,9 +31,7 @@ class TestStockReservationEntry(IntegrationTestCase):
 	def setUp(self) -> None:
 		self.warehouse = "_Test Warehouse - _TC"
 		self.sr_item = make_item(properties={"is_stock_item": 1, "valuation_rate": 100})
-		create_material_receipt(
-			items={self.sr_item.name: self.sr_item}, warehouse=self.warehouse, qty=100
-		)
+		create_material_receipt(items={self.sr_item.name: self.sr_item}, warehouse=self.warehouse, qty=100)
 
 	@IntegrationTestCase.change_settings("Stock Settings", {"allow_negative_stock": 0})
 	def test_validate_stock_reservation_settings(self) -> None:
