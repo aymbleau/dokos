@@ -37,6 +37,8 @@ class AccountsSettings(Document):
 		book_tax_discount_loss: DF.Check
 		calculate_depr_using_total_days: DF.Check
 		check_supplier_invoice_uniqueness: DF.Check
+		confirm_before_resetting_posting_date: DF.Check
+		create_pr_in_draft_status: DF.Check
 		credit_controller: DF.Link | None
 		default_payment_days: DF.Int
 		determine_address_tax_category_from: DF.Literal["Billing Address", "Shipping Address"]
