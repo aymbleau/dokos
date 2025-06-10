@@ -460,7 +460,7 @@ class TestRepostItemValuation(IntegrationTestCase, StockTestMixin):
 		doc.cancel()
 
 	def test_remove_attached_file(self):
-		item = make_item("_Test Remove Attached File Item", properties={"is_stock_item": 1})
+		item_code = make_item("_Test Remove Attached File Item", properties={"is_stock_item": 1})
 
 		make_purchase_receipt(
 			item_code=item_code.name,
