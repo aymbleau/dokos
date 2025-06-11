@@ -82,7 +82,9 @@ class StockController(AccountsController):
 
 	def check_zero_rate(self):
 		for item in self.get("items"):
-			if not item.get("base_rate") and not item.get("allow_zero_valuation_rate"):
+			if (item.get("valuation_rate") == 0 or item.get("incoming_rate") == 0) and item.get(
+				"allow_zero_valuation_rate"
+			) == 0:
 				frappe.toast(
 					_(
 						"Row #{0}: Item {1} has zero rate but 'Allow Zero Valuation Rate' is not enabled."
