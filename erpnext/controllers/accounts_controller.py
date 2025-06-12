@@ -1181,9 +1181,7 @@ class AccountsController(TransactionBase):
 				self.append_taxes_from_master(tax_master_doctype)
 
 		if frappe.get_single_value("Accounts Settings", "add_taxes_from_item_tax_template"):
-			if hasattr(self, "taxes_and_charges") and not self.get("taxes") and not self.get("is_pos"):
-				if tax_master_doctype := self.meta.get_field("taxes_and_charges").options:
-					self.append_taxes_from_master(tax_master_doctype)
+			self.append_taxes_from_item_tax_template()
 
 	def append_taxes_from_master(self, tax_master_doctype=None):
 		if self.get("taxes_and_charges"):
@@ -1218,6 +1216,8 @@ class AccountsController(TransactionBase):
 							"description": row.get("description") or account_head,  # @dokos
 							"included_in_print_rate": row.get("included_in_print_rate", 0),
 							"set_by_item_tax_template": 1,
+							"category": "Total",
+							"add_deduct_tax": "Add",
 						},
 					)
 
