@@ -1023,7 +1023,7 @@ class TestDeliveryNote(IntegrationTestCase):
 		self.assertEqual(dn2.per_billed, 100)
 		self.assertEqual(dn2.status, "Completed")
 
-	@change_settings("Accounts Settings", {"delete_linked_ledger_entries": True})
+	# @change_settings("Accounts Settings", {"delete_linked_ledger_entries": True})
 	def test_sales_invoice_qty_after_return(self):
 		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_return
 
@@ -1042,7 +1042,7 @@ class TestDeliveryNote(IntegrationTestCase):
 
 		self.assertEqual(si.get("items")[0].qty, 5)
 
-		si.reload().cancel().delete()
+		si.reload().cancel()  # @dokos
 		dnr1.reload().cancel().delete()
 		dnr2.reload().cancel().delete()
 		dn.reload().cancel().delete()
