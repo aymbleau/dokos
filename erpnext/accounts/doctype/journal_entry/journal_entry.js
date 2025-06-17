@@ -21,33 +21,37 @@ frappe.ui.form.on("Journal Entry", {
 			"Bank Transaction",
 		];
 
-		if (frm.doc.company && !frm.doc.journal_entry) {
-			erpnext.set_accounting_journal(frm);
-		}
+		frm.trigger("set_queries");
+	},
 
-		frm.set_query("accounting_journal", () => {
+	set_queries(frm) {
+		frm.set_query("periodic_entry_difference_account", function () {
 			return {
 				filters: {
+					is_group: 0,
 					company: frm.doc.company,
 				},
 			};
 		});
 
-		frm.set_query("accounting_journal", "accounts", () => {
+		frm.set_query("stock_asset_account", function () {
 			return {
 				filters: {
+					is_group: 0,
+					account_type: "Stock",
 					company: frm.doc.company,
 				},
 			};
 		});
 	},
 
-	onload: function (frm) {
-		// For compatibility with older versions with debit_in_account_currency/credit_in_account_currency
-		frm.doc.accounts.forEach((account) => {
-			if (!(account.debit || account.credit)) {
-				erpnext.journal_entry.set_exchange_rate(frm, account.doctype, account.name);
-			}
+	get_balance_for_periodic_accounting(frm) {
+		frm.call({
+			method: "get_balance_for_periodic_accounting",
+			doc: frm.doc,
+			callback: function (r) {
+				refresh_field("accounts");
+			},
 		});
 	},
 
