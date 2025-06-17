@@ -134,6 +134,7 @@
    "fieldname": "quantity",
    "fieldtype": "Float",
    "label": "Quantity",
+   "non_negative": 1,
    "oldfieldname": "quantity",
    "oldfieldtype": "Currency",
    "reqd": 1
@@ -663,7 +664,7 @@
  "image_field": "image",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-04-29 10:57:53.705937",
+ "modified": "2025-06-16 16:13:22.497695",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "BOM",
@@ -696,8 +697,7 @@
    "write": 1
   }
  ],
- "restrict_to_domain": "Manufacturing",
- "row_format": "Dynamic",
+ "restrict_to_domain": "Manufacturing", "row_format": "Dynamic",
  "search_fields": "item, item_name",
  "show_name_in_global_search": 1,
  "sort_field": "creation",
