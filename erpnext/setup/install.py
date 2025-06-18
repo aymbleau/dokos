@@ -37,6 +37,7 @@ def after_install():
 	setup_address_and_contact_permissions()
 	update_roles()
 	make_default_operations()
+	update_domains()
 	update_pegged_currencies()
 	frappe.db.commit()
 
@@ -251,6 +252,15 @@ def create_default_role_profiles():
 			role_profile.append("roles", {"role": role})
 
 		role_profile.insert(ignore_permissions=True)
+
+
+def setup_address_and_contact_permissions():
+	folder = frappe.get_app_path("erpnext", "setup", "custom")
+	for filename in ["address.json", "contact.json"]:
+		with open(frappe.get_app_path("erpnext", "setup", "custom", filename)) as f:
+			data = frappe.parse_json(f.read())
+
+		sync_customizations_for_doctype(data, folder, filename)
 
 
 def update_pegged_currencies():
