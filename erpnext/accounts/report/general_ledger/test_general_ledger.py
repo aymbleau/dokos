@@ -171,7 +171,7 @@ class TestGeneralLedger(IntegrationTestCase):
 		self.assertEqual(data[3]["debit"], 100)
 		self.assertEqual(data[3]["credit"], 100)
 
-	@change_settings("Accounts Settings", {"delete_linked_ledger_entries": True})
+	# @change_settings("Accounts Settings", {"delete_linked_ledger_entries": True}) @dokos
 	def test_debit_in_exchange_gain_loss_account(self):
 		company = "_Test Company"
 
@@ -250,10 +250,10 @@ class TestGeneralLedger(IntegrationTestCase):
 		self.assertEqual(entry["voucher_no"], journal_entry[0]["parent"])
 
 		payment_entry.cancel()
-		payment_entry.delete()
+		# payment_entry.delete() @dokos
 		sales_invoice.reload()
 		sales_invoice.cancel()
-		sales_invoice.delete()
+		# sales_invoice.delete() @dokos
 
 	def test_ignore_exchange_rate_journals_filter(self):
 		# create a new account with USD currency
