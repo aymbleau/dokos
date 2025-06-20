@@ -23,6 +23,7 @@ class TestAutoMatchParty(ERPNextTestSuite):
 	def tearDownClass(cls):
 		frappe.db.set_single_value("Accounts Settings", "enable_party_matching", 0)
 		frappe.db.set_single_value("Accounts Settings", "enable_fuzzy_matching", 0)
+		super().tearDownClass()
 
 	def test_match_by_account_number(self):
 		create_supplier_for_match(account_no=IBAN_1[11:])
