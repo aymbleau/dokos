@@ -21,10 +21,30 @@ frappe.ui.form.on("Journal Entry", {
 			"Bank Transaction",
 		];
 
+		if (frm.doc.company && !frm.doc.journal_entry) {
+			erpnext.set_accounting_journal(frm);
+		}
+
 		frm.trigger("set_queries");
 	},
 
 	set_queries(frm) {
+		frm.set_query("accounting_journal", () => {
+			return {
+				filters: {
+					company: frm.doc.company,
+				},
+			};
+		});
+
+		frm.set_query("accounting_journal", "accounts", () => {
+			return {
+				filters: {
+					company: frm.doc.company,
+				},
+			};
+		});
+
 		frm.set_query("periodic_entry_difference_account", function () {
 			return {
 				filters: {
