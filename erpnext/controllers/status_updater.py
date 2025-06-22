@@ -179,10 +179,10 @@ status_map = {
 		["Failed", "eval:self.status == 'Failed'"],
 		["Cancelled", "eval:self.docstatus == 2"],
 	],
-	"Transaction Deletion Record": [
-		["Draft", None],
-		["Completed", "eval:self.docstatus == 1"],
-	],
+	# "Transaction Deletion Record": [ # @dokos
+	# 	["Draft", None],
+	# 	["Completed", "eval:self.docstatus == 1"],
+	# ],
 	"Pick List": [
 		["Draft", None],
 		["Open", "eval:self.docstatus == 1"],
