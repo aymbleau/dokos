@@ -528,13 +528,11 @@ def make_gl_entries(
 			frappe.db.commit()
 		except Exception as e:
 			if frappe.in_test:
-				doc.log_error(f"Error while processing deferred accounting for Invoice {doc.name}")
+				doc.log_error("Error while processing deferred accounting for Invoice {}".format(doc.name))  # noqa: UP032
 				raise e
 			else:
 				frappe.db.rollback()
-				doc.log_error(
-					_("Error while processing deferred accounting for Invoice {0}").format(doc.name)
-				)
+				doc.log_error(_("Error while processing deferred accounting for Invoice {}").format(doc.name))
 
 				frappe.flags.deferred_accounting_error = True
 
