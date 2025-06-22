@@ -1,0 +1,13 @@
+<svg width="250" height="250" viewBox="0 0 250 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="250" height="250" rx="35" fill="#F59E0B"/>
+<rect x="38" y="55" width="174" height="140" rx="11" stroke="white" stroke-width="8"/>
+<path d="M56 97H194" stroke="white" stroke-width="8" stroke-linecap="round"/>
+<path opacity="0.5" d="M118 84L179 84" stroke="white" stroke-width="8" stroke-linecap="round"/>
+<circle cx="64" cy="84" r="6" fill="white"/>
+<path d="M56 134H194" stroke="white" stroke-width="8" stroke-linecap="round"/>
+<path opacity="0.5" d="M94 121L137 121" stroke="white" stroke-width="8" stroke-linecap="round"/>
+<path d="M63.134 115.5C63.5189 114.833 64.4811 114.833 64.866 115.5L70.0622 124.5C70.4471 125.167 69.966 126 69.1962 126H58.8038C58.034 126 57.5529 125.167 57.9378 124.5L63.134 115.5Z" fill="white"/>
+<path d="M56 171H194" stroke="white" stroke-width="8" stroke-linecap="round"/>
+<path opacity="0.5" d="M94 158L178 158" stroke="white" stroke-width="8" stroke-linecap="round"/>
+<path d="M62.8244 151.854C63.5254 151.345 64.4746 151.345 65.1756 151.854L69.4818 154.983C70.1828 155.492 70.4761 156.395 70.2084 157.219L68.5635 162.281C68.2958 163.105 67.5279 163.663 66.6614 163.663H61.3386C60.4721 163.663 59.7042 163.105 59.4365 162.281L57.7916 157.219C57.5239 156.395 57.8172 155.492 58.5182 154.983L62.8244 151.854Z" fill="white"/>
+</svg>
