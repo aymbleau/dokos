@@ -762,13 +762,13 @@ class PickList(TransactionBase):
 			product_bundles[item.sales_order_item] = frappe.db.get_value(
 				"Sales Order Item",
 				item.sales_order_item,
-				"item_code",
+				["item_code", "product_bundle_name"],  # @dokos
 			)
 		return product_bundles
 
 	def _get_product_bundle_qty_map(
 		self, bundles: list[tuple[str, str | None]]
-	) -> dict[tuple[str, str | None], dict[str, float]]:
+	) -> dict[tuple[str, str | None], dict[str, float]]:  # @dokos
 		# bundle_item_code: Dict[component, qty]
 		product_bundle_qty_map = {}
 		for tup in bundles:
