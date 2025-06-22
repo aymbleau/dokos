@@ -1860,6 +1860,7 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 		)
 
 		# Cancel purchase invoice to check reverse provisional entry cancellation
+		pi.reload()  # @dokos
 		pi.cancel()
 
 		expected_gle_for_purchase_receipt_post_pi_cancel = [
