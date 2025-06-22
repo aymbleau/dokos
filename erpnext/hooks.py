@@ -24,7 +24,7 @@ add_to_apps_screen = [
 	# },
 	{
 		"name": "buying",
-		"logo": "/assets/erpnext/images/modules/logo_buying.png",
+		"logo": "/assets/erpnext/images/modules/logo_buying.svg",
 		"title": "Purchasing",
 		"route": "/app/buying",
 		"has_permission": "erpnext.check_app_permission",
@@ -34,7 +34,7 @@ add_to_apps_screen = [
 	},
 	{
 		"name": "selling",
-		"logo": "/assets/erpnext/images/modules/logo_selling.png",
+		"logo": "/assets/erpnext/images/modules/logo_selling.svg",
 		"title": "Selling",
 		"route": "/app/selling",
 		"has_permission": "erpnext.check_app_permission",
@@ -44,7 +44,7 @@ add_to_apps_screen = [
 	},
 	{
 		"name": "finance",
-		"logo": "/assets/erpnext/images/modules/logo_finance.png",
+		"logo": "/assets/erpnext/images/modules/logo_finance.svg",
 		"title": "Finance",
 		"route": "/app/finance",
 		"has_permission": "erpnext.check_app_permission",
@@ -54,7 +54,7 @@ add_to_apps_screen = [
 	},
 	{
 		"name": "crm",
-		"logo": "/assets/erpnext/images/modules/logo_crm.png",
+		"logo": "/assets/erpnext/images/modules/logo_crm.svg",
 		"title": "CRM",
 		"route": "/app/crm",
 		"has_permission": "erpnext.check_app_permission",
@@ -64,7 +64,7 @@ add_to_apps_screen = [
 	},
 	{
 		"name": "project",
-		"logo": "/assets/erpnext/images/modules/logo_projects.png",
+		"logo": "/assets/erpnext/images/modules/logo_projects.svg",
 		"title": "Project",
 		"route": "/app/project",
 		"has_permission": "erpnext.check_app_permission",
@@ -74,7 +74,7 @@ add_to_apps_screen = [
 	},
 	{
 		"name": "stock",
-		"logo": "/assets/erpnext/images/modules/logo_stocks.png",
+		"logo": "/assets/erpnext/images/modules/logo_stocks.svg",
 		"title": "Stocks",
 		"route": "/app/stock",
 		"has_permission": "erpnext.check_app_permission",
@@ -84,7 +84,7 @@ add_to_apps_screen = [
 	},
 	{
 		"name": "manufacturing",
-		"logo": "/assets/erpnext/images/modules/logo_manufacturing.png",
+		"logo": "/assets/erpnext/images/modules/logo_manufacturing.svg",
 		"title": "Manufacturing",
 		"route": "/app/manufacturing",
 		"has_permission": "erpnext.check_app_permission",
@@ -94,7 +94,7 @@ add_to_apps_screen = [
 	},
 	{
 		"name": "assets",
-		"logo": "/assets/erpnext/images/modules/logo_assets.png",
+		"logo": "/assets/erpnext/images/modules/logo_assets.svg",
 		"title": "Assets",
 		"route": "/app/assets",
 		"has_permission": "erpnext.check_app_permission",
@@ -104,7 +104,7 @@ add_to_apps_screen = [
 	},
 	{
 		"name": "quality_management",
-		"logo": "/assets/erpnext/images/modules/logo_quality.png",
+		"logo": "/assets/erpnext/images/modules/logo_quality.svg",
 		"title": "Quality",
 		"route": "/app/quality",
 		"has_permission": "erpnext.check_app_permission",
@@ -114,7 +114,7 @@ add_to_apps_screen = [
 	},
 	{
 		"name": "support",
-		"logo": "/assets/erpnext/images/modules/logo_support.png",
+		"logo": "/assets/erpnext/images/modules/logo_support.svg",
 		"title": "Support",
 		"route": "/app/support",
 		"has_permission": "erpnext.check_app_permission",

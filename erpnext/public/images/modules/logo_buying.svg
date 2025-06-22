@@ -1,0 +1,27 @@
+<svg width="250" height="250" viewBox="0 0 250 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="250" height="250" rx="35" fill="#EF4444"/>
+<rect x="110" y="70" width="12" height="12" rx="1" fill="white"/>
+<rect x="130" y="70" width="12" height="12" rx="1" fill="white"/>
+<rect x="50" y="110" width="12" height="12" rx="1" fill="white"/>
+<rect x="70" y="110" width="12" height="12" rx="1" fill="white"/>
+<rect x="130" y="110" width="12" height="12" rx="1" fill="white"/>
+<rect x="150" y="110" width="12" height="12" rx="1" fill="white"/>
+<rect x="70" y="130" width="12" height="12" rx="1" fill="white"/>
+<rect x="130" y="130" width="12" height="12" rx="1" fill="white"/>
+<rect x="190" y="130" width="12" height="12" rx="1" fill="white"/>
+<rect x="110" y="150" width="12" height="12" rx="1" fill="white"/>
+<rect x="150" y="150" width="12" height="12" rx="1" fill="white"/>
+<rect x="190" y="150" width="12" height="12" rx="1" fill="white"/>
+<rect x="110" y="170" width="12" height="12" rx="1" fill="white"/>
+<rect x="130" y="170" width="12" height="12" rx="1" fill="white"/>
+<rect x="170" y="170" width="12" height="12" rx="1" fill="white"/>
+<rect x="190" y="170" width="12" height="12" rx="1" fill="white"/>
+<rect x="130" y="190" width="12" height="12" rx="1" fill="white"/>
+<rect x="150" y="190" width="12" height="12" rx="1" fill="white"/>
+<path d="M94 54C96.2091 54 98 55.7909 98 58V95C98 97.2091 96.2091 99 94 99H57C54.7909 99 53 97.2091 53 95V58C53 55.7909 54.7909 54 57 54H94ZM64 63C62.8954 63 62 63.8954 62 65V88C62 89.1046 62.8954 90 64 90H87C88.1046 90 89 89.1046 89 88V65C89 63.8954 88.1046 63 87 63H64Z" fill="white"/>
+<rect x="69.5" y="70.5" width="12" height="12" rx="1" fill="white"/>
+<path d="M194 54C196.209 54 198 55.7909 198 58V95C198 97.2091 196.209 99 194 99H157C154.791 99 153 97.2091 153 95V58C153 55.7909 154.791 54 157 54H194ZM164 63C162.895 63 162 63.8954 162 65V88C162 89.1046 162.895 90 164 90H187C188.105 90 189 89.1046 189 88V65C189 63.8954 188.105 63 187 63H164Z" fill="white"/>
+<rect x="169.5" y="70.5" width="12" height="12" rx="1" fill="white"/>
+<path d="M94 154C96.2091 154 98 155.791 98 158V195C98 197.209 96.2091 199 94 199H57C54.7909 199 53 197.209 53 195V158C53 155.791 54.7909 154 57 154H94ZM64 163C62.8954 163 62 163.895 62 165V188C62 189.105 62.8954 190 64 190H87C88.1046 190 89 189.105 89 188V165C89 163.895 88.1046 163 87 163H64Z" fill="white"/>
+<rect x="69.5" y="170.5" width="12" height="12" rx="1" fill="white"/>
+</svg>

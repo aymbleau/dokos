@@ -1,0 +1,37 @@
+<svg width="251" height="251" viewBox="0 0 251 251" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g clip-path="url(#clip0_3_112)">
+<rect width="250" height="250" rx="35" fill="#64748B"/>
+<circle cx="126" cy="126" r="34" stroke="white" stroke-width="8"/>
+<circle cx="125.5" cy="125.5" r="73" stroke="white" stroke-width="5"/>
+<g opacity="0.5">
+<rect x="124.667" y="32.5" width="5" height="30" rx="2.5" fill="white"/>
+<rect x="32.5" y="129.667" width="5" height="30" rx="2.5" transform="rotate(-90 32.5 129.667)" fill="white"/>
+<rect x="221.833" y="124.667" width="5" height="30" rx="2.5" transform="rotate(90 221.833 124.667)" fill="white"/>
+<rect x="129.667" y="221.833" width="5" height="30" rx="2.5" transform="rotate(-180 129.667 221.833)" fill="white"/>
+</g>
+<g id="Repeat group 1_inner" data-figma-trr="r3u0-0f">
+<path d="M124.658 204.289C84.075 204.289 53.9833 173.272 46.9833 139.272C51.9833 175.772 84.0651 209.272 124.648 209.272L124.658 204.289Z" fill="white"/>
+</g>
+<use xlink:href="#Repeat%20group%201_inner" transform="translate(418.258 112.072) rotate(120)"/>
+<use xlink:href="#Repeat%20group%201_inner" transform="translate(112.072 418.258) rotate(-120)"/>
+<g opacity="0.5">
+<g id="Repeat group 1_2_inner" data-figma-trr="r8u4.8-0f">
+<rect x="186.841" y="12.272" width="5" height="16" fill="white"/>
+</g>
+<use xlink:href="#Repeat%20group%201_2_inner" transform="translate(46.4673 -19.2474) rotate(45)"/>
+<use xlink:href="#Repeat%20group%201_2_inner" transform="translate(92.9346 3.46911e-06) rotate(90)"/>
+<use xlink:href="#Repeat%20group%201_2_inner" transform="translate(112.182 46.4673) rotate(135)"/>
+<use xlink:href="#Repeat%20group%201_2_inner" transform="translate(92.9346 92.9346) rotate(-180)"/>
+<use xlink:href="#Repeat%20group%201_2_inner" transform="translate(46.4673 112.182) rotate(-135)"/>
+<use xlink:href="#Repeat%20group%201_2_inner" transform="translate(-1.99208e-06 92.9346) rotate(-90)"/>
+<use xlink:href="#Repeat%20group%201_2_inner" transform="translate(-19.2474 46.4673) rotate(-45)"/>
+<circle cx="189.341" cy="58.672" r="38" stroke="white" stroke-width="4"/>
+<circle cx="189.272" cy="58.272" r="11" fill="white"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_3_112">
+<rect width="251" height="251" fill="white"/>
+</clipPath>
+</defs>
+</svg>

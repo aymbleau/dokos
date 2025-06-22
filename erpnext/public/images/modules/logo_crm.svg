@@ -1,0 +1,26 @@
+<svg width="250" height="251" viewBox="0 0 250 251" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_1_827)">
+<rect y="0.5" width="250" height="250" rx="35" fill="#8B5CF6"/>
+<g opacity="0.5">
+<path d="M103.967 50C103.967 50 110.5 38 126.833 38C141.533 38 149.7 50 149.7 50" stroke="white" stroke-width="6" stroke-linecap="round"/>
+<path d="M49.5 150.2C49.5 150.2 37.5 143.667 37.5 127.333C37.5 112.633 49.5 104.467 49.5 104.467" stroke="white" stroke-width="6" stroke-linecap="round"/>
+<path d="M204.167 104.467C204.167 104.467 216.167 111 216.167 127.333C216.167 142.033 204.167 150.2 204.167 150.2" stroke="white" stroke-width="6" stroke-linecap="round"/>
+<path d="M149.7 204.667C149.7 204.667 143.167 216.667 126.833 216.667C112.133 216.667 103.967 204.667 103.967 204.667" stroke="white" stroke-width="6" stroke-linecap="round"/>
+</g>
+<circle cx="76.5383" cy="60.8333" r="14" stroke="white" stroke-width="5"/>
+<path d="M55.5383 88.7083C55.5383 88.7083 61.5383 75.9583 76.5383 75.9583C90.0383 75.9583 97.5383 88.7083 97.5383 88.7083" stroke="white" stroke-width="6" stroke-linecap="round"/>
+<circle cx="177.82" cy="60.8333" r="14" stroke="white" stroke-width="5"/>
+<path d="M156.82 88.7083C156.82 88.7083 162.82 75.9583 177.82 75.9583C191.32 75.9583 198.82 88.7083 198.82 88.7083" stroke="white" stroke-width="6" stroke-linecap="round"/>
+<circle cx="127.179" cy="113.611" r="14" stroke="white" stroke-width="5"/>
+<path d="M106.179 141.486C106.179 141.486 112.179 128.736 127.179 128.736C140.679 128.736 148.179 141.486 148.179 141.486" stroke="white" stroke-width="6" stroke-linecap="round"/>
+<circle cx="76.5383" cy="166.389" r="14" stroke="white" stroke-width="5"/>
+<path d="M55.5383 194.264C55.5383 194.264 61.5383 181.514 76.5383 181.514C90.0383 181.514 97.5383 194.264 97.5383 194.264" stroke="white" stroke-width="6" stroke-linecap="round"/>
+<circle cx="177.82" cy="166.389" r="14" stroke="white" stroke-width="5"/>
+<path d="M156.82 194.264C156.82 194.264 162.82 181.514 177.82 181.514C191.32 181.514 198.82 194.264 198.82 194.264" stroke="white" stroke-width="6" stroke-linecap="round"/>
+</g>
+<defs>
+<clipPath id="clip0_1_827">
+<rect width="250" height="250" fill="white" transform="translate(0 0.5)"/>
+</clipPath>
+</defs>
+</svg>
