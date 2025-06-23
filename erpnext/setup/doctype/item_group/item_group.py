@@ -10,7 +10,7 @@ from frappe.utils.nestedset import NestedSet
 
 class ItemGroup(NestedSet):
 	def validate(self):
-		if not self.parent_item_group and not frappe.flags.in_test:
+		if not self.parent_item_group and not frappe.in_test:
 			if frappe.db.exists("Item Group", _("All Item Groups")):
 				self.parent_item_group = _("All Item Groups")
 
@@ -26,7 +26,9 @@ class ItemGroup(NestedSet):
 					frappe.throw(
 						_("{0} entered twice {1} in Item Taxes").format(
 							frappe.bold(d.item_tax_template),
-							_("for tax category {0}").format(frappe.bold(d.tax_category)) if d.tax_category else "",
+							_("for tax category {0}").format(frappe.bold(d.tax_category))
+							if d.tax_category
+							else "",
 						)
 					)
 				else:
