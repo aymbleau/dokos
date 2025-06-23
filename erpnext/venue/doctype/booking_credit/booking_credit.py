@@ -183,18 +183,25 @@ def are_subscription_credits_due(date, rule, subscription):
 
 	if rule.recurrence == "Every Day":
 		frequency = rrule.DAILY
+		recurrence_interval = 1
 
 	elif rule.recurrence == "Every Week":
 		frequency = rrule.WEEKLY
+		recurrence_interval = 1
 
 	elif rule.recurrence == "Every Month":
 		frequency = rrule.MONTHLY
+		recurrence_interval = 1
+
+	elif rule.recurrence == "Every 3 Months":
+		frequency = rrule.MONTHLY
+		recurrence_interval = 3
 
 	end_date = getdate(subscription.cancellation_date or subscription.current_invoice_end)
 	possible_dates = [
 		getdate(x)
 		for x in rrule.rrule(
-			frequency, dtstart=get_datetime(subscription.start), until=get_datetime(end_date)
+			frequency, interval=recurrence_interval, dtstart=get_datetime(subscription.start), until=get_datetime(end_date)
 		)
 	]
 
