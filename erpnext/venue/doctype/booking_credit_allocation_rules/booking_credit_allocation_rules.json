@@ -32,7 +32,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Recurrence",
-   "options": "Once\nEvery Day\nEvery Week\nEvery Month\nEvery Billing Period",
+   "options": "Once\nEvery Day\nEvery Week\nEvery Month\nEvery 3 Months\nEvery Billing Period",
    "reqd": 1
   },
   {
@@ -46,7 +46,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-03-20 14:50:07.592008",
+ "modified": "2025-06-23 10:05:25.580530",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Booking Credit Allocation Rules",
