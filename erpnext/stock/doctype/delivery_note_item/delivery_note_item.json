@@ -76,6 +76,7 @@
   "so_detail",
   "against_sales_invoice",
   "dn_detail",
+  "against_pick_list",
   "pick_list_item",
   "si_detail",
   "section_break_40",
@@ -943,6 +944,16 @@
    "fieldtype": "Column Break"
   },
   {
+   "fieldname": "against_pick_list",
+   "fieldtype": "Link",
+   "label": "Against Pick List",
+   "no_copy": 1,
+   "options": "Pick List",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
    "fieldname": "product_bundle_name",
    "fieldtype": "Link",
    "hidden": 1,
@@ -955,7 +966,7 @@
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-03-07 12:33:40.868499",
+ "modified": "2025-05-31 18:51:32.651562",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Delivery Note Item",
