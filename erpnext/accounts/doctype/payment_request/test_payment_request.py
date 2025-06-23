@@ -757,6 +757,7 @@ class TestPaymentRequest(IntegrationTestCase):
 	def test_partial_paid_invoice_with_submitted_payment_entry(self):
 		pi = make_purchase_invoice(currency="INR", qty=1, rate=5000)
 		pi.save()
+		pi.reload()  # @dokos
 		pi.submit()
 
 		pe = get_payment_entry("Purchase Invoice", pi.name, bank_account="_Test Bank - _TC")
@@ -766,6 +767,7 @@ class TestPaymentRequest(IntegrationTestCase):
 		pe.references[0].allocated_amount = 2500
 		pe.save()
 		pe.submit()
+		pe.reload()  # @dokos
 		pe.cancel()
 
 		pe = get_payment_entry("Purchase Invoice", pi.name, bank_account="_Test Bank - _TC")
@@ -774,6 +776,7 @@ class TestPaymentRequest(IntegrationTestCase):
 		pe.paid_amount = 2500
 		pe.references[0].allocated_amount = 2500
 		pe.save()
+		pe.reload()  # @dokos
 		pe.submit()
 
 		pi.load_from_db()
