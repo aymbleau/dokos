@@ -65670,3 +65670,9 @@ msgstr "🗃️ Données des projets"
 #: support/workspace/support/support.json venue/workspace/venue/venue.json
 msgid "🗃️ Reports &amp; Masters"
 msgstr "🗃️ Rapports &amp; Données de base"
+
+#. Option for the 'Recurrence' (Select) field in DocType 'Booking Credit
+#. Allocation Rule'
+#: bookings/bookings/doctype/booking_credit_allocation_rule/booking_credit_allocation_rule.json
+msgid "Every 3 Months"
+msgstr "Tout les 3 Mois"
