@@ -198,12 +198,11 @@ def get_gl_entries(filters, accounting_dimensions):
 	gl_entries = frappe.db.sql(  # @dokos
 		f"""
 		select
-			`tabGL Entry`.name as gl_entry, `tabGL Entry`.posting_date, `tabGL Entry`.account, `tabGL Entry`.party_type, `tabGL Entry`.party,
+						`tabGL Entry`.name as gl_entry, `tabGL Entry`.posting_date, `tabGL Entry`.account, `tabGL Entry`.party_type, `tabGL Entry`.party,
 			`tabGL Entry`.voucher_type, `tabGL Entry`.voucher_subtype, `tabGL Entry`.voucher_no, {dimension_fields} `tabGL Entry`.cost_center, `tabGL Entry`.project,
 			`tabGL Entry`.accounting_journal, {transaction_currency_fields}
 			`tabGL Entry`.against_voucher_type, `tabGL Entry`.against_voucher, `tabGL Entry`.account_currency, acc.account_number,
-			`tabGL Entry`.remarks, `tabGL Entry`.against, `tabGL Entry`.is_opening, `tabGL Entry`.creation {select_fields},
-			`tabGL Entry`.transaction_currency
+			`tabGL Entry`.remarks, `tabGL Entry`.against, `tabGL Entry`.is_opening, `tabGL Entry`.creation {select_fields}
 		from `tabGL Entry`
 		left join `tabAccount` as acc
 		on `tabGL Entry`.account = acc.name
