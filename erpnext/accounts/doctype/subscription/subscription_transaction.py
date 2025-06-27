@@ -338,7 +338,7 @@ class SubscriptionPaymentEntryGenerator(SubscriptionTransactionBase):
 			)
 
 		if not bank_account_name:
-			frappe.thow(_("Please define a default company bank account"))
+			frappe.throw(_("Please define a default company bank account"))
 
 		return frappe.get_doc("Bank Account", bank_account_name)
 
