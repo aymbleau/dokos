@@ -233,6 +233,11 @@ class SubscriptionStateManager:
 		if self.subscription_state.sales_order:
 			if self.order_can_be_generated_before_period_start():
 				return True
+			if (
+				not self.subscription_state.sales_invoice
+				and self.subscription.generate_invoice_before_payment
+			):
+				return True
 			return False
 
 		if self.subscription.generate_invoice_at_period_start:
