@@ -14,14 +14,14 @@ frappe.ui.form.on("Accounts Settings", {
 	// 	msg += "<br>";
 	// 	msg += __("Do you still want to enable immutable ledger?");
 
-		frappe.confirm(
-			msg,
-			() => {},
-			() => {
-				frm.set_value("enable_immutable_ledger", 0);
-			}
-		);
-	},
+	// frappe.confirm(
+	// 	msg,
+	// 	() => {},
+	// 	() => {
+	// 		frm.set_value("enable_immutable_ledger", 0);
+	// 	}
+	// );
+	//},
 
 	add_taxes_from_taxes_and_charges_template(frm) {
 		toggle_tax_settings(frm, "add_taxes_from_taxes_and_charges_template");

@@ -1194,11 +1194,14 @@ class AccountsController(TransactionBase):
 		if not frappe.get_single_value("Accounts Settings", "add_taxes_from_item_tax_template"):
 			return
 
-		for item in self.get("items", []):
-			item_tax_rate = item.get("item_tax_rate")
+		for item in self.get("items", []):  # type: ignore
+			item_tax_rate = item.get("item_tax_rate", [])
 			if not item_tax_rate and item.get("item_tax_template"):
-				item_tax_rate = get_item_tax_map(  # @dokos
-					doc=self, tax_template=item.item_tax_template, as_json=True
+				item_tax_rate = (
+					get_item_tax_map(  # @dokos
+						doc=self, tax_template=item.item_tax_template, as_json=True
+					)
+					or []
 				)
 			if isinstance(item_tax_rate, str):
 				item_tax_rate = parse_json(item_tax_rate)
@@ -1210,14 +1213,13 @@ class AccountsController(TransactionBase):
 						"taxes",
 						{
 							"charge_type": row.get("charge_type") or "On Net Total",  # @dokos
-							"add_deduct_tax": row.get("add_deduct_tax"),  # @dokos
+							"add_deduct_tax": row.get("add_deduct_tax") or "Add",  # @dokos
 							"account_head": account_head,
 							"rate": 0,
 							"description": row.get("description") or account_head,  # @dokos
 							"included_in_print_rate": row.get("included_in_print_rate", 0),
 							"set_by_item_tax_template": 1,
 							"category": "Total",
-							"add_deduct_tax": "Add",
 						},
 					)
 
