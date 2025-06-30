@@ -1,10 +1,17 @@
-<svg width="400" height="397" viewBox="0 0 400 397" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect x="74" y="75.5" width="250" height="250" rx="35" fill="#0CC0DF"/>
-<path d="M169.5 208.94L188.067 224.131L229 176.869" stroke="white" stroke-width="12.6596" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M260.647 136.684L272.79 157.716L284.932 178.748L236.361 262.877L139.218 262.877L114.932 220.813L108.861 210.297" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-<circle opacity="0.5" cx="108.144" cy="192.988" r="9" fill="white"/>
-<path d="M116.19 176.819L128.333 155.786L140.475 134.754L237.618 134.754L286.19 218.883L261.904 260.947L255.833 271.463" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-<circle opacity="0.5" cx="241.201" cy="280.738" r="9" transform="rotate(-120 241.201 280.738)" fill="white"/>
-<path d="M223.175 281.855L198.89 281.855L174.604 281.855L126.033 197.727L174.604 113.598L223.175 113.598L235.318 113.598" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-<circle opacity="0.5" cx="250.666" cy="121.632" r="9" transform="rotate(120 250.666 121.632)" fill="white"/>
+<svg width="251" height="251" viewBox="0 0 251 251" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_7_124)">
+<rect x="0.800049" y="0.333313" width="250" height="250" rx="35" fill="#0CC0DF"/>
+<path d="M96.3 133.773L114.867 148.965L155.8 101.702" stroke="white" stroke-width="12.6596" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M187.447 61.5177L199.59 82.5498L211.732 103.582L163.161 187.71L66.0181 187.71L41.7324 145.646L35.661 135.13" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle opacity="0.5" cx="34.9441" cy="117.821" r="9" fill="white"/>
+<path d="M42.9897 101.652L55.1326 80.6198L67.2755 59.5877L164.418 59.5877L212.99 143.716L188.704 185.78L182.633 196.296" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle opacity="0.5" cx="168.002" cy="205.571" r="9" transform="rotate(-120 168.002 205.571)" fill="white"/>
+<path d="M149.975 206.688L125.69 206.688L101.404 206.688L52.8326 122.56L101.404 38.4318L149.975 38.4318L162.118 38.4318" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle opacity="0.5" cx="177.466" cy="46.465" r="9" transform="rotate(120 177.466 46.465)" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_7_124">
+<rect width="250" height="250" fill="white" transform="translate(0.800049 0.333313)"/>
+</clipPath>
+</defs>
 </svg>
