@@ -1195,7 +1195,7 @@ class AccountsController(TransactionBase):
 			return
 
 		for item in self.get("items", []):  # type: ignore
-			item_tax_rate = item.get("item_tax_rate", [])
+			item_tax_rate = item.get("item_tax_rate") or []
 			if not item_tax_rate and item.get("item_tax_template"):
 				item_tax_rate = (
 					get_item_tax_map(  # @dokos
@@ -1206,7 +1206,7 @@ class AccountsController(TransactionBase):
 			if isinstance(item_tax_rate, str):
 				item_tax_rate = parse_json(item_tax_rate)
 
-			for row in item_tax_rate:
+			for row in item_tax_rate or []:
 				account_head = row.get("account")  # @dokos
 				if not self.get_tax_row(account_head):
 					self.append(
