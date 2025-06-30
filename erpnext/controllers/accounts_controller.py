@@ -1181,9 +1181,7 @@ class AccountsController(TransactionBase):
 				self.append_taxes_from_master(tax_master_doctype)
 
 		if frappe.get_single_value("Accounts Settings", "add_taxes_from_item_tax_template"):
-			if hasattr(self, "taxes_and_charges") and not self.get("taxes") and not self.get("is_pos"):
-				if tax_master_doctype := self.meta.get_field("taxes_and_charges").options:
-					self.append_taxes_from_master(tax_master_doctype)
+			self.append_taxes_from_item_tax_template()
 
 	def append_taxes_from_master(self, tax_master_doctype=None):
 		if self.get("taxes_and_charges"):
@@ -1196,28 +1194,32 @@ class AccountsController(TransactionBase):
 		if not frappe.get_single_value("Accounts Settings", "add_taxes_from_item_tax_template"):
 			return
 
-		for item in self.get("items", []):
-			item_tax_rate = item.get("item_tax_rate")
+		for item in self.get("items", []):  # type: ignore
+			item_tax_rate = item.get("item_tax_rate") or []
 			if not item_tax_rate and item.get("item_tax_template"):
-				item_tax_rate = get_item_tax_map(  # @dokos
-					doc=self, tax_template=item.item_tax_template, as_json=True
+				item_tax_rate = (
+					get_item_tax_map(  # @dokos
+						doc=self, tax_template=item.item_tax_template, as_json=True
+					)
+					or []
 				)
 			if isinstance(item_tax_rate, str):
 				item_tax_rate = parse_json(item_tax_rate)
 
-			for row in item_tax_rate:
+			for row in item_tax_rate or []:
 				account_head = row.get("account")  # @dokos
 				if not self.get_tax_row(account_head):
 					self.append(
 						"taxes",
 						{
 							"charge_type": row.get("charge_type") or "On Net Total",  # @dokos
-							"add_deduct_tax": row.get("add_deduct_tax"),  # @dokos
+							"add_deduct_tax": row.get("add_deduct_tax") or "Add",  # @dokos
 							"account_head": account_head,
 							"rate": 0,
 							"description": row.get("description") or account_head,  # @dokos
 							"included_in_print_rate": row.get("included_in_print_rate", 0),
 							"set_by_item_tax_template": 1,
+							"category": "Total",
 						},
 					)
 
