@@ -21,8 +21,8 @@ dependencies = [
 	# "googlemaps~=4.10.0", @dokos: already available in Dodock
 	"plaid-python~=7.2.1",
 	"python-youtube~=0.9.7",
-	"sepaxml~=2.5.0",
-	"schwifty==2023.11.2",
+	"sepaxml~=2.6.2",
+	"schwifty==2025.6.0",
 
 
 	 # Not used directly - required by PyQRCode for PNG generation
