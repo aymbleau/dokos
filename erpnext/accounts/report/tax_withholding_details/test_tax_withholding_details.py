@@ -80,9 +80,13 @@ class TestTaxWithholdingDetails(AccountsTestMixin, IntegrationTestCase):
 
 		tds_doc.save()
 
-		inv_1 = make_purchase_invoice(rate=1000, do_not_submit=True)
+		inv_1 = make_purchase_invoice(
+			rate=1000, posting_date=fiscal_year[1], do_not_submit=True, do_not_save=True
+		)  # @dokos: 1st invoice must be posted at the beginning of the year
+		inv_1.set_posting_time = 1  # @dokos
 		inv_1.apply_tds = 1
 		inv_1.tax_withholding_category = "TDS - 3"
+		inv_1.save()  # @dokos
 		inv_1.submit()
 
 		inv_2 = make_purchase_invoice(
