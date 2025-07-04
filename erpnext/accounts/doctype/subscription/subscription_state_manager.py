@@ -147,6 +147,9 @@ class SubscriptionPeriod:
 		elif self.subscription.current_invoice_start:
 			if self.subscription.get_state_value("sales_invoice"):
 				return add_days(self.subscription.current_invoice_end, 1)
+			elif sales_order := self.subscription.get_state_value("sales_order"):
+				if frappe.db.get_value("Sales Order", sales_order, "status") in ("Closed", "Completed"):
+					return add_days(self.subscription.current_invoice_end, 1)
 			else:
 				return self.subscription.current_invoice_start
 
