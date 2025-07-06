@@ -71,8 +71,7 @@ class JournalEntry(AccountsController):
 		letter_head: DF.Link | None
 		mode_of_payment: DF.Link | None
 		multi_currency: DF.Check
-		naming_series: DF.Literal["ACC-JV-.FY.-"]
-		paid_loan: DF.Data | None
+		naming_series: DF.Literal["ACC-JV-.YYYY.-"]
 		pay_to_recd_from: DF.Data | None
 		payment_order: DF.Link | None
 		periodic_entry_difference_account: DF.Link | None
