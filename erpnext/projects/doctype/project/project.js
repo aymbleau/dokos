@@ -205,6 +205,35 @@ frappe.ui.form.on("Project", {
 		});
 	},
 
+	show_dashboard: function (frm) {
+		// @dokos
+		if (frm.doc.__onload.activity_summary.length) {
+			const hours = frm.doc.__onload.activity_summary.map((d) => {
+				return d.total_hours;
+			});
+			const max_count = Math.max.apply(null, hours);
+			const sum = hours.reduce((a, b) => {
+				return a + b;
+			}, 0);
+			const section = frm.dashboard.add_section(
+				frappe.render_template("project_dashboard", {
+					data: frm.doc.__onload.activity_summary,
+					max_count: max_count,
+					sum: sum,
+				})
+			);
+
+			section.on("click", ".time-sheet-link", function () {
+				const activity_type = $(this).attr("data-activity_type");
+				frappe.set_route("List", "Timesheet", {
+					activity_type: activity_type,
+					project: frm.doc.name,
+					status: ["!=", "Cancelled"],
+				});
+			});
+		}
+	},
+
 	collect_progress: function (frm) {
 		if (frm.doc.collect_progress && !frm.doc.subject) {
 			frm.set_value("subject", __("For project {0}, update your status", [frm.doc.name]));
