@@ -878,7 +878,7 @@ def get_timeline_data(doctype, name, included_doctypes=None):
 
 	data = list(communication_data)
 	for doctype in included_doctypes:
-		if not frappe.has_permission(doctype, "read"):
+		if not frappe.has_permission(doctype["name"], "read"):
 			continue
 
 		data.extend(
