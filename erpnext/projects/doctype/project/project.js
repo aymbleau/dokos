@@ -204,7 +204,9 @@ frappe.ui.form.on("Project", {
 				});
 		});
 	},
+
 	show_dashboard: function (frm) {
+		// @dokos
 		if (frm.doc.__onload.activity_summary.length) {
 			const hours = frm.doc.__onload.activity_summary.map((d) => {
 				return d.total_hours;
@@ -229,6 +231,12 @@ frappe.ui.form.on("Project", {
 					status: ["!=", "Cancelled"],
 				});
 			});
+		}
+	},
+
+	collect_progress: function (frm) {
+		if (frm.doc.collect_progress && !frm.doc.subject) {
+			frm.set_value("subject", __("For project {0}, update your status", [frm.doc.name]));
 		}
 	},
 });
