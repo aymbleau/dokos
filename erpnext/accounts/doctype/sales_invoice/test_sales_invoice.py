@@ -2589,12 +2589,32 @@ class TestSalesInvoice(ERPNextTestSuite):
 		pda1.submit()
 
 		expected_gle = [
-			[deferred_account, 10000.0, 0.0, "2019-01-31"],
-			["Sales - _TC", 0.0, 10000.0, "2019-01-31"],
+			[
+				deferred_account,
+				10600.0,
+				0.0,
+				"2019-01-31",
+			],  # @dokos: calculate pro-rata temporis including first day
+			[
+				"Sales - _TC",
+				0.0,
+				10600.0,
+				"2019-01-31",
+			],  # @dokos: calculate pro-rata temporis including first day
 			[deferred_account, 20000.0, 0.0, "2019-02-28"],
 			["Sales - _TC", 0.0, 20000.0, "2019-02-28"],
-			[deferred_account, 20000.0, 0.0, "2019-03-31"],
-			["Sales - _TC", 0.0, 20000.0, "2019-03-31"],
+			[
+				deferred_account,
+				19400.0,
+				0.0,
+				"2019-03-31",
+			],  # @dokos: calculate pro-rata temporis including first day
+			[
+				"Sales - _TC",
+				0.0,
+				19400.0,
+				"2019-03-31",
+			],  # @dokos: calculate pro-rata temporis including first day
 		]
 
 		check_gl_entries(self, si.name, expected_gle, "2019-01-30")
