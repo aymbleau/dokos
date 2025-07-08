@@ -784,7 +784,7 @@ class TestPaymentRequest(IntegrationTestCase):
 
 	def test_payment_request_on_unreconcile(self):
 		pi = make_purchase_invoice(currency="INR", qty=1, rate=500)
-		pi.submit()
+		# pi.submit() @dokos: already submitted
 
 		pr = make_payment_request(
 			dt=pi.doctype,
