@@ -831,6 +831,10 @@ frappe.ui.form.on("Sales Invoice", {
 	},
 	onload: function (frm) {
 		frm.redemption_conversion_factor = null;
+
+		if (frm.is_new()) {
+			frm.trigger("display_setup_options");
+		}
 	},
 
 	update_stock: function (frm, dt, dn) {
@@ -1155,6 +1159,27 @@ frappe.ui.form.on("Sales Invoice", {
 					}
 				});
 		}
+	},
+
+	display_setup_options(frm) {
+		console.log("SETUIP");
+		const options = {
+			title: __("Select a sales invoice type"),
+			dialog_title: __("Create a new sales invoice"),
+			options: [
+				{
+					label: __("Sales Invoice"),
+					icon: "file",
+					action: () => console.log("A"),
+				},
+				{
+					label: __("Down Payment Invoice"),
+					icon: "income",
+					action: () => console.log("B"),
+				},
+			],
+		};
+		new frappe.ui.form.MultiOptionsDialog(options);
 	},
 });
 

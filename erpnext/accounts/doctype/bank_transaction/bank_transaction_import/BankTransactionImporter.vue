@@ -194,7 +194,7 @@ erpnext.bank_transaction.on("synchronize_via_plaid", () => {
 	min-height: 200px;
 
 	a {
-		color: #6195ff;
+		color: #024a70;
 	}
 }
 </style>
