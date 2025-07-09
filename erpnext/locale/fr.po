@@ -54678,13 +54678,7 @@ msgstr "Les jours perdus doivent commencer à partir de 1."
 
 #: erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py:159
 msgid "Standard"
-msgstr ""
-" Standard : Standard\n"
-"   Achat : Achat\n"
-"   Vente : Vente\n"
-"   Description : Description\n"
-"   Modèle : Modèle\n"
-"   Prix de vente : Prix de vente"
+msgstr "Standard"
 
 #: erpnext/setup/setup_wizard/operations/defaults_setup.py:71
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:502
