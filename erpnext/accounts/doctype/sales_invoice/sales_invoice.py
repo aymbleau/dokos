@@ -71,13 +71,9 @@ class SalesInvoice(SellingController):
 
 		from erpnext.accounts.doctype.payment_schedule.payment_schedule import PaymentSchedule
 		from erpnext.accounts.doctype.pricing_rule_detail.pricing_rule_detail import PricingRuleDetail
-		from erpnext.accounts.doctype.sales_invoice_advance.sales_invoice_advance import (
-			SalesInvoiceAdvance,
-		)
+		from erpnext.accounts.doctype.sales_invoice_advance.sales_invoice_advance import SalesInvoiceAdvance
 		from erpnext.accounts.doctype.sales_invoice_item.sales_invoice_item import SalesInvoiceItem
-		from erpnext.accounts.doctype.sales_invoice_payment.sales_invoice_payment import (
-			SalesInvoicePayment,
-		)
+		from erpnext.accounts.doctype.sales_invoice_payment.sales_invoice_payment import SalesInvoicePayment
 		from erpnext.accounts.doctype.sales_invoice_timesheet.sales_invoice_timesheet import (
 			SalesInvoiceTimesheet,
 		)
@@ -88,6 +84,7 @@ class SalesInvoice(SellingController):
 		from erpnext.stock.doctype.packed_item.packed_item import PackedItem
 
 		account_for_change_amount: DF.Link | None
+		accounting_journal: DF.Link | None
 		additional_discount_account: DF.Link | None
 		additional_discount_percentage: DF.Float
 		address_display: DF.TextEditor | None
@@ -111,6 +108,7 @@ class SalesInvoice(SellingController):
 		base_write_off_amount: DF.Currency
 		cash_bank_account: DF.Link | None
 		change_amount: DF.Currency
+		clearance_date: DF.Date | None
 		commission_rate: DF.Float
 		company: DF.Link
 		company_address: DF.Link | None
@@ -136,6 +134,7 @@ class SalesInvoice(SellingController):
 		dispatch_address_name: DF.Link | None
 		dont_create_loyalty_points: DF.Check
 		due_date: DF.Date | None
+		external_reference: DF.Data | None
 		from_date: DF.Date | None
 		grand_total: DF.Currency
 		group_same_items: DF.Check
@@ -149,6 +148,7 @@ class SalesInvoice(SellingController):
 		is_created_using_pos: DF.Check
 		is_debit_note: DF.Check
 		is_discounted: DF.Check
+		is_down_payment_invoice: DF.Check
 		is_internal_customer: DF.Check
 		is_opening: DF.Literal["No", "Yes"]
 		is_pos: DF.Check
@@ -235,6 +235,7 @@ class SalesInvoice(SellingController):
 		total_qty: DF.Float
 		total_taxes_and_charges: DF.Currency
 		unrealized_profit_loss_account: DF.Link | None
+		unreconciled_amount: DF.Currency
 		update_billed_amount_in_delivery_note: DF.Check
 		update_billed_amount_in_sales_order: DF.Check
 		update_outstanding_for_self: DF.Check

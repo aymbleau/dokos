@@ -1162,24 +1162,68 @@ frappe.ui.form.on("Sales Invoice", {
 	},
 
 	display_setup_options(frm) {
-		console.log("SETUIP");
-		const options = {
-			title: __("Select a sales invoice type"),
-			dialog_title: __("Create a new sales invoice"),
-			options: [
-				{
-					label: __("Sales Invoice"),
-					icon: "file",
-					action: () => console.log("A"),
-				},
-				{
-					label: __("Down Payment Invoice"),
-					icon: "income",
-					action: () => console.log("B"),
-				},
-			],
+		const invoice_type_options = [
+			{
+				label: __("Sales Invoice"),
+				value: "standard_sales_invoice",
+				icon: "file",
+			},
+			{
+				label: __("Credit Note"),
+				value: "is_return",
+				icon: "es-line-pages",
+			},
+		];
+
+		if (frm.doc.items.every((item) => item.so_detail)) {
+			invoice_type_options.push({
+				label: __("Down Payment Invoice"),
+				value: "is_down_payment_invoice",
+				icon: "money-coins-1",
+			});
+		}
+
+		const steps = [
+			{
+				title: __("Select an invoice type"),
+				type: "options",
+				fieldname: "invoice_type",
+				options: invoice_type_options,
+			},
+		];
+
+		if (!frm.doc.customer) {
+			steps.push({
+				title: __("Customer Selection"),
+				type: "form",
+				fields: [
+					{
+						fieldname: "customer",
+						label: "Client",
+						fieldtype: "Link",
+						options: "Customer",
+						reqd: true,
+						placeholder: __("Select a customer..."),
+					},
+				],
+			});
+		}
+
+		const multiStepOptions = {
+			dialog_title: __("Sales Invoice Creation Assistant"),
+			size: "large",
+			steps: steps,
+			onComplete: function (data) {
+				if (["is_down_payment_invoice", "is_return"].includes(data.invoice_type)) {
+					frm.set_value(data.invoice_type, 1);
+				}
+
+				if (data.customer) {
+					frm.set_value("customer", data.customer);
+				}
+			},
 		};
-		new frappe.ui.form.MultiOptionsDialog(options);
+		new frappe.ui.form.MultiStepOptionsDialog(multiStepOptions);
 	},
 });
 
