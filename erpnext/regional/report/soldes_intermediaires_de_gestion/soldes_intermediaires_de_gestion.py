@@ -97,11 +97,21 @@ class SIGCalculator:
 					"width": 150,
 				}
 			)
+			# Ajoute la colonne pourcentage pour chaque période
+			columns.append(
+				{
+					"fieldname": f"{period.key}_pct",
+					"label": f"{period.label} (%)",
+					"fieldtype": "Percent",
+					"width": 50,  # largeur réduite
+				}
+			)
 
 		return columns
 
 	def get_data(self):
 		self.data = defaultdict(dict)
+		self.ca_by_period = {}
 
 		for period in self.period_list:
 			self.period_key = period.key
@@ -114,6 +124,13 @@ class SIGCalculator:
 			self.calcul_resultat_avant_impots()
 			self.calcul_resultat_exceptionnel()
 			self.calcul_resultat_net()
+
+			# Calcul du CA pour la période courante
+			ca = (
+				self.data[_("Ventes de marchandise")].get(self.period_key, 0.0)
+				+ self.data[_("Production vendue")].get(self.period_key, 0.0)
+			)
+			self.ca_by_period[self.period_key] = ca if ca else 1e-9  # éviter division par zéro
 
 		result = []
 		empty_row = False
@@ -128,6 +145,16 @@ class SIGCalculator:
 				row["label"] = frappe.bold(label)
 				row["bold"] = True
 				empty_row = True
+
+			# Ajoute le pourcentage pour chaque période (toujours en valeur absolue, arrondi sans virgule)
+			for period in self.period_list:
+				val = row.get(period.key, 0.0)
+				ca = self.ca_by_period.get(period.key, 1e-9)
+				if not self.ca_by_period.get(period.key):  # CA == 0
+					percent = 0.0
+				else:
+					percent = (abs(val) / abs(ca) * 100)
+				row[f"{period.key}_pct"] = round(percent)
 
 			result.append(row)
 
