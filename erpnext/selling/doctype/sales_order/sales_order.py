@@ -965,9 +965,8 @@ def make_material_request(source_name, target_doc=None):
 					"delivery_date": "schedule_date",
 					"bom_no": "bom_no",
 				},
-				"condition": lambda item: not is_product_bundle(
-					item.item_code, product_bundle_name=item.get("product_bundle_name")
-				)
+				"condition": lambda item: item.item_code
+				and not is_product_bundle(item.item_code, product_bundle_name=item.get("product_bundle_name"))
 				and get_remaining_qty(item) > 0,
 				"postprocess": update_item,
 			},
