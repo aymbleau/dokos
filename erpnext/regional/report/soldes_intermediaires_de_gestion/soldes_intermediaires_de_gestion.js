@@ -13,7 +13,7 @@ frappe.query_reports["Soldes Intermediaires de Gestion"]["filters"].splice(1, 1)
 
 Object.assign(frappe.query_reports["Soldes Intermediaires de Gestion"], {
 	"formatter": function(value, row, column, data, default_formatter, filter) {
-		if (row[1].content && column.fieldtype == "Currency") {
+		if (row[1].content && ["Currency", "Percent"].includes(column.fieldtype)) {
 			value = default_formatter(value, row, column, data);
 		}
 		return value || "";
