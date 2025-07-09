@@ -38,8 +38,6 @@
   "dimension_col_break",
   "project",
   "column_break_27",
-  "campaign",
-  "source",
   "currency_and_price_list",
   "currency",
   "conversion_rate",
@@ -319,7 +317,8 @@
    "fieldtype": "Check",
    "label": "Is Return (Credit Note)",
    "no_copy": 1,
-   "print_hide": 1
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "fieldname": "column_break1",
@@ -1620,7 +1619,8 @@
    "fieldtype": "Check",
    "label": "Is Down Payment Invoice",
    "no_copy": 1,
-   "print_hide": 1
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "default": "0",
@@ -1672,7 +1672,8 @@
    "description": "Issue a debit note with 0 qty against an existing Sales Invoice",
    "fieldname": "is_debit_note",
    "fieldtype": "Check",
-   "label": "Is Rate Adjustment Entry (Debit Note)"
+   "label": "Is Rate Adjustment Entry (Debit Note)",
+   "read_only": 1
   },
   {
    "default": "0",
@@ -1972,7 +1973,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2025-06-26 14:06:56.773552",
+ "modified": "2025-07-09 16:51:38.816167",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
