@@ -52,7 +52,7 @@ function selectAccount(account) {
 	cursor: pointer;
 
 	.active {
-		border-color: #6195ff !important;
+		border-color: #024a70 !important;
 		box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 	}
 

@@ -14439,9 +14439,7 @@ msgstr "Créer un nouvel article composite"
 
 #: erpnext/selling/doctype/sales_order/sales_order.js:723
 msgid "Create a new sales invoice"
-msgstr ""
-" Créer une nouvelle facture de vente : Créer une nouvelle facture de vente\n"
-"   Note: In this case, since there's no exact match for \"Create a new sales invoice\" in the existing translations provided, I extrapolated from \"Sales Invoices\", \"Invoice and Billing\", and \"Unpaid Sales Invoices\" to arrive at the French translation."
+msgstr "Créer une nouvelle facture de vente"
 
 #. Label of the create_tasks_from_sales_order (Check) field in DocType
 #. 'Selling
