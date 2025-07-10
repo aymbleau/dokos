@@ -173,28 +173,22 @@ class SIGCalculator:
 		else:
 			return [a.name for a in accounts_list if a.account_number.startswith(selected_numbers)]
 
-	def get_accounting_entries(self, lft, rgt):
+	def get_accounting_entries(self, accounts):
 		return get_accounting_entries(
-			doctype="GL Entry",
-			from_date=self.period.from_date,
-			to_date=self.period.to_date,
-			root_lft=lft,
-			root_rgt=rgt,
-			filters=self.filters,
-			ignore_closing_entries=True,
-			ignore_opening_entries=True,
+			"GL Entry",
+			self.period.from_date,
+			self.period.to_date,
+			accounts,
+			self.filters,
+			True,
 		)
+
 
 	def get_accounts_balance(self, accounts):
 		if not accounts:
 			return 0.0
 
-		entries = []
-		for account in accounts:  # TODO: Optimize query
-			if account_details := frappe.get_all(
-				"Account", filters={"name": account}, fields=["min(lft) as lft", "max(rgt) as rgt"]
-			):
-				entries.extend(self.get_accounting_entries(account_details[0].lft, account_details[0].rgt))  # type: ignore
+		entries = self.get_accounting_entries(accounts)
 
 		return sum(entry.credit - entry.debit for entry in entries)
 
