@@ -126,10 +126,9 @@ class SIGCalculator:
 			self.calcul_resultat_net()
 
 			# Calcul du CA pour la période courante
-			ca = self.data[_("Ventes de marchandise")].get(self.period_key, 0.0) + self.data[
-				_("Production vendue")
-			].get(self.period_key, 0.0)
-			self.turnover_by_period[self.period_key] = ca if ca else 1e-9  # éviter division par zéro
+			self.turnover_by_period[self.period_key] = self.data[_("Ventes de marchandise")].get(
+				self.period_key, 0.0
+			) + self.data[_("Production vendue")].get(self.period_key, 0.0)
 
 		result = []
 		empty_row = False
@@ -148,11 +147,11 @@ class SIGCalculator:
 			# Ajoute le pourcentage pour chaque période (toujours en valeur absolue, arrondi sans virgule)
 			for period in self.period_list:
 				val = row.get(period.key, 0.0)
-				ca = self.turnover_by_period.get(period.key, 1e-9)
-				if not self.turnover_by_period.get(period.key):  # CA == 0
+				period_turnover = self.turnover_by_period.get(period.key)
+				if not period_turnover:
 					percent = 0.0
 				else:
-					percent = abs(val) / abs(ca) * 100
+					percent = abs(val) / abs(period_turnover) * 100
 				row[f"{period.key}_pct"] = round(percent)
 
 			result.append(row)
