@@ -73,4 +73,14 @@ frappe.listview_settings["Bank Transaction"] = {
 			d.show();
 		},
 	},
+	on_row_checked: (list_view) => {
+		const checked_items = list_view.get_checked_items();
+		console.log(checked_items);
+
+		if (checked_items.length) {
+			list_view.list_sidebar.open();
+		} else {
+			list_view.list_sidebar.close();
+		}
+	},
 };
