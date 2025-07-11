@@ -147,6 +147,109 @@ class BankTransaction(StatusUpdater):
 		self.remove_payment_entries(cancel=True)
 		self.set_status(update=True)
 
+	def add_payment_entries(self, vouchers):  # @dokos: keep for compatibility with ERPNext
+		"Add the vouchers with zero allocation. Save() will perform the allocations and clearance"
+		if 0.0 == self.unallocated_amount:
+			frappe.throw(_("Bank Transaction {0} is already fully reconciled").format(self.name))
+
+		for voucher in vouchers:
+			self.append(
+				"payment_entries",
+				{
+					"payment_document": voucher["payment_doctype"],
+					"payment_entry": voucher["payment_name"],
+					"allocated_amount": 0.0,  # Temporary
+				},
+			)
+
+	def clear_linked_payment_entry(
+		self, payment_entry, clearance_date=None
+	):  # @dokos: keep for compatibility with ERPNext
+		doctype = payment_entry.payment_document
+		docname = payment_entry.payment_entry
+
+		# might be a bank transaction
+		if doctype not in get_doctypes_for_bank_reconciliation():
+			return
+
+		if doctype == "Sales Invoice":
+			frappe.db.set_value(
+				"Sales Invoice Payment",
+				dict(parenttype=doctype, parent=docname),
+				"clearance_date",
+				clearance_date,
+			)
+			return
+
+		frappe.db.set_value(doctype, docname, "clearance_date", clearance_date)
+
+	def allocate_payment_entries(self):  # @dokos: keep for compatibility with ERPNext
+		"""Refactored from bank reconciliation tool.
+		Non-zero allocations must be amended/cleared manually
+		Get the bank transaction amount (b) and remove as we allocate
+		For each payment_entry if allocated_amount == 0:
+		- get the amount already allocated against all transactions (t), need latest date
+		- get the voucher amount (from gl) (v)
+		- allocate (a = v - t)
+		        - a = 0: should already be cleared, so clear & remove payment_entry
+		        - 0 < a <= u: allocate a & clear
+		        - 0 < a, a > u: allocate u
+		        - 0 > a: Error: already over-allocated
+		- clear means: set the latest transaction date as clearance date
+		"""
+		if self.flags.updating_linked_bank_transaction or not self.payment_entries:
+			return
+
+		remaining_amount = abs(self.unallocated_amount)  # @dokos
+		payment_entry_docs = [(pe.payment_document, pe.payment_entry) for pe in self.payment_entries]
+		pe_bt_allocations = get_total_allocated_amount(payment_entry_docs)
+		gl_entries = get_related_bank_gl_entries(payment_entry_docs)
+		gl_bank_account = frappe.db.get_value("Bank Account", self.bank_account, "account")
+
+		for payment_entry in list(self.payment_entries):
+			if payment_entry.allocated_amount != 0:
+				continue
+
+			allocable_amount, should_clear, clearance_date = get_clearance_details(
+				self,
+				payment_entry,
+				pe_bt_allocations.get((payment_entry.payment_document, payment_entry.payment_entry)) or {},
+				gl_entries.get((payment_entry.payment_document, payment_entry.payment_entry)) or {},
+				gl_bank_account,
+			)
+
+			if allocable_amount < 0:
+				frappe.throw(_("Voucher {0} is over-allocated by {1}").format(allocable_amount))
+
+			if remaining_amount <= 0:
+				self.remove(payment_entry)
+				continue
+
+			if allocable_amount == 0:
+				if should_clear:
+					self.clear_linked_payment_entry(payment_entry, clearance_date=clearance_date)
+				self.remove(payment_entry)
+				continue
+
+			should_clear = should_clear and allocable_amount <= remaining_amount
+			payment_entry.allocated_amount = min(allocable_amount, remaining_amount)
+			remaining_amount = flt(
+				remaining_amount - payment_entry.allocated_amount,
+				self.precision("unallocated_amount"),
+			)
+
+			if payment_entry.payment_document == "Bank Transaction":
+				self.update_linked_bank_transaction(
+					payment_entry.payment_entry, payment_entry.allocated_amount
+				)
+			elif should_clear:
+				self.clear_linked_payment_entry(payment_entry, clearance_date=clearance_date)
+
+		self.update_allocated_amount()
+
+	def update_allocated_amount(self):  # @dokos: keep for compatibility with ERPNext
+		self.save()
+
 	def check_similar_entries(self):
 		if self.flags.import_statement and self.reference_number:
 			filters = {"reference_number": self.reference_number}
@@ -331,34 +434,34 @@ class BankTransaction(StatusUpdater):
 			payment.payment_type = "Credit"
 			if payment.payment_document == "Sales Invoice":
 				payment.payment_type = (
-					"Debit"
+					"Credit"
 					if not frappe.db.get_value("Sales Invoice", payment.payment_entry, "is_return")
-					else "Credit"
+					else "Debit"
 				)
 			elif payment.payment_document == "Purchase Invoice":
 				payment.payment_type = (
-					"Credit"
+					"Debit"
 					if not frappe.db.get_value("Purchase Invoice", payment.payment_entry, "is_return")
-					else "Debit"
+					else "Credit"
 				)
 			if payment.payment_document == "Payment Entry":
-				paid_from, paid_to = frappe.db.get_value(
-					"Payment Entry", payment.payment_entry, ("paid_from", "paid_to")
+				paid_type = frappe.db.get_value(
+					"Payment Entry", payment.payment_entry, ["paid_from", "paid_to"], as_dict=True
 				)
-				if self.bank_account_head == paid_from:
-					payment.payment_type = "Credit"
-				elif self.bank_account_head == paid_to:
+				if self.bank_account_head == paid_type.paid_from:  # type: ignore
 					payment.payment_type = "Debit"
+				elif self.bank_account_head == paid_type.paid_to:  # type: ignore
+					payment.payment_type = "Credit"
 				else:
 					frappe.throw(_("This bank account could not be found on the selected payment document"))
 			if payment.payment_document == "Journal Entry":
 				bank_account = frappe.db.get_value("Bank Account", self.bank_account, "account")
-				debit_in_account_currency = frappe.db.get_value(
+				debit_in_account_currency: float = frappe.db.get_value(
 					"Journal Entry Account",
 					{"parent": payment.payment_entry, "account": bank_account},
 					"debit_in_account_currency",
-				)
-				payment.payment_type = "Debit" if flt(debit_in_account_currency) > 0 else "Credit"
+				)  # type: ignore
+				payment.payment_type = "Credit" if flt(debit_in_account_currency) > 0 else "Debit"  # type: ignore
 
 	def calculate_totals(self):
 		self.total_debit = sum(
@@ -383,6 +486,7 @@ class BankTransaction(StatusUpdater):
 
 	@frappe.whitelist()
 	def remove_payment_entries(self, cancel=False):
+		self.set_payment_entries_clearance_date(clear=True)
 		for payment_entry in self.payment_entries:
 			self.remove(payment_entry)
 
@@ -559,3 +663,100 @@ def get_total_allocated_amount(docs):
 		] = row
 
 	return payment_allocation_details
+
+
+def get_related_bank_gl_entries(docs):
+	# nosemgrep: frappe-semgrep-rules.rules.frappe-using-db-sql
+	if not docs:
+		return {}
+
+	result = frappe.db.sql(
+		"""
+		SELECT
+			gle.voucher_type AS doctype,
+			gle.voucher_no AS docname,
+			gle.account AS gl_account,
+			SUM(ABS(gle.credit_in_account_currency - gle.debit_in_account_currency)) AS amount
+		FROM
+			`tabGL Entry` gle
+		LEFT JOIN
+			`tabAccount` ac ON ac.name = gle.account
+		WHERE
+			ac.account_type = 'Bank'
+			AND (gle.voucher_type, gle.voucher_no) IN %(docs)s
+			AND gle.is_cancelled = 0
+		GROUP BY
+			gle.voucher_type, gle.voucher_no, gle.account
+		""",
+		{"docs": docs},
+		as_dict=True,
+	)
+
+	entries = {}
+	for row in result:
+		key = (row["doctype"], row["docname"])
+		if key not in entries:
+			entries[key] = {}
+		entries[key][row["gl_account"]] = row["amount"]
+
+	return entries
+
+
+def get_clearance_details(transaction, payment_entry, bt_allocations, gl_entries, gl_bank_account):
+	"""
+	There should only be one bank gl entry for a voucher, except for JE.
+	For JE, there can be multiple bank gl entries for the same account.
+	In this case, the allocable_amount will be the sum of amounts of all gl entries of the account.
+	There will be no gl entry for a Bank Transaction so return the unallocated amount.
+	Should only clear the voucher if all bank gl entries are allocated.
+	"""
+
+	transaction_date = getdate(transaction.date)
+
+	if payment_entry.payment_document == "Bank Transaction":
+		bt = frappe.db.get_value(
+			"Bank Transaction",
+			payment_entry.payment_entry,
+			("unallocated_amount", "bank_account"),
+			as_dict=True,
+		)
+
+		if bt.bank_account != gl_bank_account:
+			frappe.throw(
+				_("Bank Account {} in Bank Transaction {} is not matching with Bank Account {}").format(
+					bt.bank_account, payment_entry.payment_entry, gl_bank_account
+				)
+			)
+
+		return abs(bt.unallocated_amount), True, transaction_date
+
+	if gl_bank_account not in gl_entries:
+		frappe.throw(
+			_("{} {} is not affecting bank account {}").format(
+				payment_entry.payment_document, payment_entry.payment_entry, gl_bank_account
+			)
+		)
+
+	allocable_amount = gl_entries.pop(gl_bank_account) or 0
+	if allocable_amount <= 0.0:
+		frappe.throw(
+			_("Invalid amount in accounting entries of {} {} for Account {}: {}").format(
+				payment_entry.payment_document, payment_entry.payment_entry, gl_bank_account, allocable_amount
+			)
+		)
+
+	matching_bt_allocaion = bt_allocations.pop(gl_bank_account, {})
+
+	allocable_amount = flt(
+		allocable_amount - matching_bt_allocaion.get("total", 0), transaction.precision("unallocated_amount")
+	)
+
+	should_clear = all(
+		gl_entries[gle_account] == bt_allocations.get(gle_account, {}).get("total", 0)
+		for gle_account in gl_entries
+	)
+
+	bt_allocation_date = matching_bt_allocaion.get("latest_date", None)
+	clearance_date = transaction_date if not bt_allocation_date else max(transaction_date, bt_allocation_date)
+
+	return allocable_amount, should_clear, clearance_date
