@@ -37,7 +37,6 @@ class TestBankTransaction(IntegrationTestCase):
 
 		add_transactions(bank_account=bank_account)
 		add_vouchers(gl_account=gl_account)
-		frappe.db.commit()
 
 	# This test checks if ERPNext is able to provide a linked payment for a bank transaction based on the amount of the bank transaction.
 	def test_linked_payments(self):
