@@ -27,6 +27,12 @@ def get_price(item_code, price_list, customer_group, company, qty=1, uom=None, p
 			filters["ifnull(company, '')"] = ("in", ["", company])
 			order_by = f"ifnull(company, '') desc, {order_by}"
 
+		if party and party.doctype == "Customer":  # @dokos
+			filters["ifnull(customer, '')"] = ("in", ["", party.name])
+			order_by = f"ifnull(customer, '') desc, {order_by}"
+		else:
+			filters["customer"] = ("is", "not set")
+
 		price = frappe.get_all(
 			"Item Price", fields=["price_list_rate", "currency", "uom"], filters=filters, order_by=order_by
 		)  # @dokos
