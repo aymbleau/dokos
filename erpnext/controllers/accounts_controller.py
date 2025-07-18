@@ -2414,7 +2414,8 @@ class AccountsController(TransactionBase):
 		if li:
 			duplicates = "<br>" + "<br>".join(li)
 			frappe.throw(
-				_("Rows with duplicate due dates in other rows were found: {0}").format(duplicates)
+				_("Rows with duplicate due dates in other rows were found: {0}").format(duplicates),
+				title=_("Payment Schedule"),
 			)
 
 	def validate_payment_schedule_amount(self):
