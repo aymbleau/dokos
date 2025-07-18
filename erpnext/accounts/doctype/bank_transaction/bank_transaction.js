@@ -66,11 +66,7 @@ frappe.ui.form.on("Bank Transaction", {
 			);
 		}
 
-		if (frm.doc.docstatus == 1) {
-			frm.add_custom_button(__("Bank reconciliation"), function () {
-				frappe.set_route("bank-reconciliation");
-			});
-
+		if (frm.doc.status === "Reconciled" && frm.doc.docstatus === 1) {
 			frm.add_custom_button(
 				__("Unreconcile Transaction"),
 				() => {

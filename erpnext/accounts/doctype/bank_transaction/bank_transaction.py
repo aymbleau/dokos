@@ -6,7 +6,7 @@ from itertools import zip_longest
 import frappe
 from frappe import _
 from frappe.model.docstatus import DocStatus
-from frappe.utils import flt, fmt_money, formatdate, getdate
+from frappe.utils import flt, fmt_money, formatdate, getdate, nowdate
 
 from erpnext.accounts.doctype.bank_account.bank_account import BankAccount
 from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
@@ -765,3 +765,29 @@ def get_clearance_details(transaction, payment_entry, bt_allocations, gl_entries
 	clearance_date = transaction_date if not bt_allocation_date else max(transaction_date, bt_allocation_date)
 
 	return allocable_amount, should_clear, clearance_date
+
+
+@frappe.whitelist()
+def get_balances(filters=None):
+	from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import get_account_balance
+
+	if not filters:
+		filters = []
+
+	parsed_filters = {f[1]: f[3] for f in frappe.parse_json(filters)}  # type: ignore
+
+	company = parsed_filters.get("company") or frappe.db.get_default("Company")
+	bank_account = parsed_filters.get("bank_account") or frappe.db.get_value(
+		"Bank Account", dict(is_company_account=1, disabled=0)
+	)
+	date = parsed_filters.get("date") or nowdate()
+	currency = frappe.get_cached_value("Bank Account", bank_account, "currency")  # type: ignore
+
+	return {
+		"dokos_balance": get_account_balance(bank_account, date, company),
+		"bank_balance": get_bank_transaction_balance_on(bank_account, getdate(date)),  # type: ignore
+		"company": company,
+		"bank_account": bank_account,
+		"date": date,
+		"currency": currency,
+	}

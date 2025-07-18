@@ -62,6 +62,7 @@
    "fieldname": "date",
    "fieldtype": "Date",
    "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Date",
    "reqd": 1
   },
@@ -307,7 +308,7 @@
  "grid_page_length": 50,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-07-17 08:53:32.296112",
+ "modified": "2025-07-18 15:42:42.280083",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Transaction",
