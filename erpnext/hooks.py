@@ -53,7 +53,7 @@ add_to_apps_screen = [
 		"workspaces": "erpnext.get_workspaces",
 	},
 	{
-		"name": "crm",
+		"name": "legacy_crm",  # To avoid collision with Frappe CRM
 		"logo": "/assets/erpnext/images/modules/logo_crm.svg",
 		"title": "CRM",
 		"route": "/app/crm",
@@ -66,7 +66,7 @@ add_to_apps_screen = [
 		"name": "project",
 		"logo": "/assets/erpnext/images/modules/logo_projects.svg",
 		"title": "Project",
-		"route": "/app/project",
+		"route": "/app/projects",
 		"has_permission": "erpnext.check_app_permission",
 		"modules": "erpnext.get_modules",
 		"included_modules": ["Projects"],

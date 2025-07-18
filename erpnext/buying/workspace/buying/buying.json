@@ -361,7 +361,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-04-30 14:16:39.371842",
+ "modified": "2025-07-18 22:59:01.694332",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Buying",
@@ -391,5 +391,6 @@
  "roles": [],
  "sequence_id": 8.0,
  "shortcuts": [],
-  "title": "Buying"
+ "title": "Buying",
+ "type": "Workspace"
 }

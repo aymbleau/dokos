@@ -1,4 +1,5 @@
 {
+ "app": "erpnext",
  "charts": [
   {
    "chart_name": "Territory Wise Sales",
@@ -321,18 +322,6 @@
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Newsletter",
-   "link_count": 0,
-   "link_to": "Newsletter",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
    "label": "Communication",
    "link_count": 0,
    "link_to": "Communication",
@@ -596,7 +585,7 @@
    "type": "Link"
   }
  ],
- "modified": "2024-10-20 09:01:56.404873",
+ "modified": "2025-07-18 22:57:17.906612",
  "modified_by": "Administrator",
  "module": "CRM",
  "name": "CRM",
@@ -607,11 +596,10 @@
  "quick_lists": [],
  "restrict_to_domain": "",
  "roles": [],
- "sequence_id": 17.0,
+ "sequence_id": 3.0,
  "shortcuts": [
   {
    "color": "Blue",
-   "columns": 0,
    "format": "{} Open",
    "label": "Lead",
    "link_to": "Lead",
@@ -620,7 +608,6 @@
   },
   {
    "color": "Blue",
-   "columns": 0,
    "format": "{} Assigned",
    "label": "Opportunity",
    "link_to": "Opportunity",
@@ -628,23 +615,22 @@
    "type": "DocType"
   },
   {
-   "columns": 0,
    "label": "Customer",
    "link_to": "Customer",
    "type": "DocType"
   },
   {
-   "columns": 0,
    "label": "Sales Analytics",
    "link_to": "Sales Analytics",
+   "report_ref_doctype": "Sales Order",
    "type": "Report"
   },
   {
-   "columns": 0,
    "label": "Dashboard",
    "link_to": "CRM",
    "type": "Dashboard"
   }
  ],
- "title": "CRM"
+ "title": "CRM",
+ "type": "Workspace"
 }

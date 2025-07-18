@@ -1,4 +1,5 @@
 {
+ "app": "erpnext",
  "charts": [
   {
    "chart_name": "Profit and Loss",
@@ -733,7 +734,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-04-20 22:29:52.711657",
+ "modified": "2025-07-18 22:59:05.836999",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounting",
@@ -748,76 +749,71 @@
  "shortcuts": [
   {
    "color": "Gray",
-   "columns": 3,
    "doc_view": "List",
    "label": "Accounts Payable",
    "link_to": "Accounts Payable",
+   "report_ref_doctype": "Purchase Invoice",
    "type": "Report"
   },
   {
    "color": "Gray",
-   "columns": 3,
    "doc_view": "List",
    "label": "📖 General Ledger",
    "link_to": "General Ledger",
+   "report_ref_doctype": "GL Entry",
    "type": "Report"
   },
   {
    "color": "Gray",
-   "columns": 3,
    "doc_view": "List",
    "label": "General Ledger",
    "link_to": "General Ledger",
+   "report_ref_doctype": "GL Entry",
    "type": "Report"
   },
   {
-   "columns": 0,
    "label": "Chart of Accounts",
    "link_to": "Account",
    "type": "DocType"
   },
   {
-   "columns": 0,
    "label": "Sales Invoice",
    "link_to": "Sales Invoice",
    "type": "DocType"
   },
   {
-   "columns": 0,
    "label": "Purchase Invoice",
    "link_to": "Purchase Invoice",
    "type": "DocType"
   },
   {
-   "columns": 0,
    "label": "Journal Entry",
    "link_to": "Journal Entry",
    "type": "DocType"
   },
   {
-   "columns": 0,
    "label": "Payment Entry",
    "link_to": "Payment Entry",
    "type": "DocType"
   },
   {
-   "columns": 0,
    "label": "Accounts Receivable",
    "link_to": "Accounts Receivable",
+   "report_ref_doctype": "Sales Invoice",
    "type": "Report"
   },
   {
-   "columns": 0,
    "label": "Trial Balance",
    "link_to": "Trial Balance",
+   "report_ref_doctype": "GL Entry",
    "type": "Report"
   },
   {
-   "columns": 0,
    "label": "Dashboard",
    "link_to": "Accounts",
    "type": "Dashboard"
   }
  ],
- "title": "Accounting"
+ "title": "Accounting",
+ "type": "Workspace"
 }
