@@ -299,7 +299,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-04-30 14:16:39.288512",
+ "modified": "2025-07-18 22:59:13.633284",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Purchasing Data",
@@ -333,5 +333,6 @@
    "type": "DocType"
   }
  ],
- "title": "Purchasing Data"
+ "title": "Purchasing Data",
+ "type": "Workspace"
 }

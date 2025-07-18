@@ -14,7 +14,7 @@
  "is_standard": 1,
  "label": "Purchasing Flow",
  "links": [],
- "modified": "2025-04-30 14:16:39.339426",
+ "modified": "2025-07-18 22:59:09.847300",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Purchasing Flow",
@@ -79,5 +79,6 @@
    "type": "DocType"
   }
  ],
-  "title": "Purchasing Flow"
+ "title": "Purchasing Flow",
+ "type": "Workspace"
 }

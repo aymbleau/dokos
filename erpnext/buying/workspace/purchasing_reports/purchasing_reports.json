@@ -305,7 +305,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-04-30 14:16:39.210305",
+ "modified": "2025-07-18 22:59:17.433485",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Purchasing Reports",
@@ -342,5 +342,6 @@
    "type": "Report"
   }
  ],
-  "title": "Purchasing Reports"
+ "title": "Purchasing Reports",
+ "type": "Workspace"
 }
