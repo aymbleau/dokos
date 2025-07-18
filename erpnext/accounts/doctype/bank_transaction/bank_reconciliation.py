@@ -185,7 +185,7 @@ class BankReconciliation:
 				payment_entry = self.get_payment_entry(transaction)
 				payment_entry.insert()
 				payment_entry.submit()
-				frappe.db.commit()
+
 				self.payment_entries.append(payment_entry)
 
 	def get_payment_entry(self, transaction):
