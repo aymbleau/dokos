@@ -108,7 +108,6 @@ class BankReconciliation:
 		reconciled_amount = 0
 		for bank_transaction in self.bank_transactions:
 			if abs(self.documents[0]["unreconciled_amount"]) > reconciled_amount:
-				print(bank_transaction)
 				bank_transaction = frappe.get_doc("Bank Transaction", bank_transaction.get("name"))
 				allocated_amount = min(
 					max(abs(bank_transaction.unallocated_amount), 0),
@@ -134,9 +133,9 @@ class BankReconciliation:
 					bank_transaction.save()
 
 	def reconcile_one_transaction_with_multiple_documents(self):
+		first_transaction = next(iter(self.bank_transactions))
+		bank_transaction = frappe.get_doc("Bank Transaction", first_transaction.get("name"))
 		for document in self.documents:
-			first_transaction = next(iter(self.bank_transactions))
-			bank_transaction = frappe.get_doc("Bank Transaction", first_transaction.get("name"))
 			date_value = document.get("reference_date") or document.get("date")
 			if isinstance(date_value, str):
 				date_value = parse_date(date_value)

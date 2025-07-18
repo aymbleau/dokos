@@ -436,15 +436,15 @@ class BankTransaction(StatusUpdater):
 			payment.payment_type = "Credit"
 			if payment.payment_document == "Sales Invoice":
 				payment.payment_type = (
-					"Credit"
+					"Debit"
 					if not frappe.db.get_value("Sales Invoice", payment.payment_entry, "is_return")
-					else "Debit"
+					else "Credit"
 				)
 			elif payment.payment_document == "Purchase Invoice":
 				payment.payment_type = (
-					"Debit"
+					"Credit"
 					if not frappe.db.get_value("Purchase Invoice", payment.payment_entry, "is_return")
-					else "Credit"
+					else "Debit"
 				)
 			if payment.payment_document == "Payment Entry":
 				paid_type = frappe.db.get_value(

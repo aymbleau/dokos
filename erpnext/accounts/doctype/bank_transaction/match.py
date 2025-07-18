@@ -33,7 +33,6 @@ def get_payments(bank_transactions, document_type, from_date, to_date):
 				to_reference_date=None,
 			)
 		)
-	print(payments)
 
 	# TODO: improve matching based on past matches
 	return payments

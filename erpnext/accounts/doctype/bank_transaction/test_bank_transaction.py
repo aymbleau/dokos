@@ -104,7 +104,7 @@ class TestBankTransaction(IntegrationTestCase):
 		payment.cancel()
 		bank_transaction.reload()
 		self.assertEqual(bank_transaction.docstatus, DocStatus.submitted())
-		self.assertEqual(bank_transaction.unallocated_amount, 1700)
+		self.assertEqual(bank_transaction.unallocated_amount, -1700)
 		self.assertEqual(bank_transaction.payment_entries, [])
 
 	# Check if ERPNext can correctly filter a linked payments based on the debit/credit amount
@@ -265,7 +265,7 @@ def add_transactions(bank_account="_Test Bank - _TC"):
 			"doctype": "Bank Transaction",
 			"description": "1512567 BG/000002918 OPSKATTUZWXXX AT776000000098709837 Herr G",
 			"date": "2018-10-23",
-			"deposit": 1200,
+			"withdrawal": 1200,  # @dokos
 			"currency": "INR",
 			"bank_account": bank_account,
 		}
@@ -277,7 +277,7 @@ def add_transactions(bank_account="_Test Bank - _TC"):
 			"doctype": "Bank Transaction",
 			"description": "1512567 BG/000003025 OPSKATTUZWXXX AT776000000098709849 Herr G",
 			"date": "2018-10-23",
-			"deposit": 1700,
+			"withdrawal": 1700,  # @dokos
 			"currency": "INR",
 			"bank_account": bank_account,
 		}
@@ -313,7 +313,7 @@ def add_transactions(bank_account="_Test Bank - _TC"):
 			"doctype": "Bank Transaction",
 			"description": "I2015000011 VD/000002514 ATWWXXX AT4701345000003510057 Bio",
 			"date": "2018-10-27",
-			"withdrawal": 109080,
+			"deposit": 109080,  # @dokos
 			"currency": "INR",
 			"bank_account": bank_account,
 		}

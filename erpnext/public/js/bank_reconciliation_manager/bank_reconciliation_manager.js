@@ -503,7 +503,7 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 		frappe.call({
 			method: "erpnext.accounts.doctype.bank_transaction.bank_reconciliation.reconcile",
 			args: {
-				bank_transactions: this.checked_items.map((t) => t.name),
+				bank_transactions: this.checked_items,
 				documents: this.selected_transactions,
 			},
 			callback: (r) => {
@@ -524,7 +524,7 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 		frappe.call({
 			method: "erpnext.accounts.doctype.bank_transaction.auto_reconciliation.auto_reconcile",
 			args: {
-				bank_transactions: this.checked_items.map((t) => t.name),
+				bank_transactions: this.checked_items,
 			},
 			callback: (r) => {
 				console.log(r.message);
