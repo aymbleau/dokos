@@ -75,6 +75,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "hidden": 1,
+   "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Status",
    "options": "\nPending\nSettled\nUnreconciled\nReconciled\nCancelled\nClosed",
@@ -83,6 +84,8 @@
   {
    "fieldname": "bank_account",
    "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Bank Account",
    "options": "Bank Account",
@@ -105,13 +108,11 @@
   {
    "fieldname": "debit",
    "fieldtype": "Currency",
-   "in_list_view": 1,
    "label": "Withdrawal"
   },
   {
    "fieldname": "credit",
    "fieldtype": "Currency",
-   "in_list_view": 1,
    "label": "Deposit"
   },
   {
@@ -133,6 +134,7 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "in_list_view": 1,
+   "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Description"
   },
@@ -183,6 +185,7 @@
    "allow_on_submit": 1,
    "fieldname": "unallocated_amount",
    "fieldtype": "Currency",
+   "in_preview": 1,
    "label": "Difference",
    "options": "currency",
    "read_only": 1
@@ -224,6 +227,7 @@
    "fieldname": "category",
    "fieldtype": "Link",
    "in_list_view": 1,
+   "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Category",
    "options": "Bank Transaction Category"
@@ -283,6 +287,8 @@
    "fieldname": "deposit",
    "fieldtype": "Currency",
    "hidden": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
    "label": "Deposit",
    "oldfieldname": "debit",
    "options": "currency"
@@ -291,6 +297,8 @@
    "fieldname": "withdrawal",
    "fieldtype": "Currency",
    "hidden": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
    "label": "Withdrawal",
    "oldfieldname": "credit",
    "options": "currency"
@@ -299,7 +307,7 @@
  "grid_page_length": 50,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-06-18 17:24:57.044666",
+ "modified": "2025-07-17 08:53:32.296112",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Transaction",
@@ -352,6 +360,6 @@
  "sort_field": "date",
  "sort_order": "DESC",
  "states": [],
- "title_field": "bank_account",
+ "title_field": "description",
  "track_changes": 1
 }

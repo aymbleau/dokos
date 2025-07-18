@@ -8,6 +8,8 @@ from frappe import _
 from frappe.model.docstatus import DocStatus
 from frappe.utils import flt, fmt_money, formatdate, getdate
 
+from erpnext.accounts.doctype.bank_account.bank_account import BankAccount
+from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
 from erpnext.controllers.status_updater import StatusUpdater
 
 
@@ -449,9 +451,9 @@ class BankTransaction(StatusUpdater):
 					"Payment Entry", payment.payment_entry, ["paid_from", "paid_to"], as_dict=True
 				)
 				if self.bank_account_head == paid_type.paid_from:  # type: ignore
-					payment.payment_type = "Debit"
-				elif self.bank_account_head == paid_type.paid_to:  # type: ignore
 					payment.payment_type = "Credit"
+				elif self.bank_account_head == paid_type.paid_to:  # type: ignore
+					payment.payment_type = "Debit"
 				else:
 					frappe.throw(_("This bank account could not be found on the selected payment document"))
 			if payment.payment_document == "Journal Entry":
@@ -549,40 +551,43 @@ def make_new_document(document_type, transactions=None):
 		return make_payment_entry(transactions)
 
 
-def make_payment_entry(transactions=None):
-	transactions = frappe.parse_json(transactions)
-	payment_entry = frappe.new_doc("Payment Entry")
+def make_payment_entry(transactions: str | list | None = None):
+	parsed_transactions: list = frappe.parse_json(transactions)  # type: ignore
+	payment_entry: PaymentEntry = frappe.new_doc("Payment Entry")  # type: ignore
 
-	if not transactions:
+	if not parsed_transactions:
 		return payment_entry
 	else:
-		amount = sum([x.get("amount") for x in transactions])
-		bank_account = frappe.get_doc("Bank Account", transactions[0]["bank_account"])
+		amount = abs(sum([x.get("unallocated_amount") for x in parsed_transactions]))
+		bank_account_name = next(iter(parsed_transactions))["bank_account"]
+		bank_account: BankAccount = frappe.get_doc("Bank Account", bank_account_name)  # type: ignore
+		first_date = next(iter(parsed_transactions))["date"]
+		currency = next(iter(parsed_transactions))["currency"]
 
 		references = (
-			[x.get("reference_number") for x in transactions if x.get("reference_number")]
-			or [x.get("description") for x in transactions if x.get("description")]
-			or [x.get("name") for x in transactions]
+			[x.get("reference_number") for x in parsed_transactions if x.get("reference_number")]
+			or [x.get("description") for x in parsed_transactions if x.get("description")]
+			or [x.get("name") for x in parsed_transactions]
 		)
 
-		payment_entry.posting_date = transactions[0]["date"]
-		payment_entry.company = bank_account.company
+		payment_entry.posting_date = first_date
+		payment_entry.company = bank_account.company  # type: ignore
 		payment_entry.bank_account = bank_account.name
 		payment_entry.paid_amount = amount
 		payment_entry.received_amount = amount
-		payment_entry.reference_no = ",".join(references)
-		payment_entry.reference_date = transactions[0]["date"]
+		payment_entry.reference_no = ",".join(references)[:140]
+		payment_entry.reference_date = first_date
 
 		if amount > 0:
 			payment_entry.payment_type = "Receive"
 			payment_entry.party_type = "Customer"
-			payment_entry.paid_to = bank_account.account
-			payment_entry.paid_to_account_currency = transactions[0]["currency"]
+			payment_entry.paid_to = bank_account.account  # type: ignore
+			payment_entry.paid_to_account_currency = currency
 		else:
 			payment_entry.payment_type = "Pay"
 			payment_entry.party_type = "Supplier"
-			payment_entry.paid_from = bank_account.account
-			payment_entry.paid_from_account_currency = transactions[0]["currency"]
+			payment_entry.paid_from = bank_account.account  # type: ignore
+			payment_entry.paid_from_account_currency = currency
 
 		return payment_entry
 

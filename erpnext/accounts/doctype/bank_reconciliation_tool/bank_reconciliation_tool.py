@@ -574,6 +574,7 @@ def check_matching(
 
 	matching_vouchers = []
 	for query in queries:
+		print(query)
 		matching_vouchers.extend(query.run(as_dict=True))
 
 	return sorted(matching_vouchers, key=lambda x: x["rank"], reverse=True) if matching_vouchers else []
@@ -768,11 +769,13 @@ def get_pe_matching_query(
 			pe.party,
 			pe.party_type,
 			pe.posting_date,
+			pe.unreconciled_amount,  # @dokos
 			getattr(pe, currency_field).as_("currency"),
 		)
 		.where(pe.docstatus == 1)
 		.where(pe.payment_type.isin([payment_type, "Internal Transfer"]))
-		.where(pe.clearance_date.isnull())
+		# .where(pe.clearance_date.isnull()) @dokos
+		.where(pe.unreconciled_amount != 0.0)  # @dokos
 		.where(getattr(pe, account_from_to) == common_filters.bank_account)
 		.where(amount_condition)
 		.where(filter_by_date)
@@ -823,10 +826,12 @@ def get_je_matching_query(
 			jea.party_type,
 			je.posting_date,
 			jea.account_currency.as_("currency"),
+			je.unreconciled_amount,  # @dokos
 		)
 		.where(je.docstatus == 1)
 		.where(je.voucher_type != "Opening Entry")
-		.where(je.clearance_date.isnull())
+		# .where(je.clearance_date.isnull()) @dokos
+		.where(je.unreconciled_amount != 0.0)  # @dokos
 		.where(jea.account == common_filters.bank_account)
 		.where(filter_by_date)
 		.groupby(je.name)
@@ -879,9 +884,12 @@ def get_si_matching_query(exact_match, currency, common_filters):
 			ConstantColumn("Customer").as_("party_type"),
 			si.posting_date,
 			si.currency,
+			si.outstanding_amount,  # @dokos
+			si.unreconciled_amount,  # @dokos
 		)
 		.where(si.docstatus == 1)
-		.where(sip.clearance_date.isnull())
+		# .where(sip.clearance_date.isnull()) @dokos
+		.where((si.outstanding_amount > 0.0) | (si.unreconciled_amount != 0.0))  # @dokos
 		.where(sip.account == common_filters.bank_account)
 		.where(amount_condition)
 		.where(si.currency == currency)
@@ -914,10 +922,15 @@ def get_pi_matching_query(exact_match, currency, common_filters):
 			ConstantColumn("Supplier").as_("party_type"),
 			purchase_invoice.posting_date,
 			purchase_invoice.currency,
+			purchase_invoice.outstanding_amount,  # @dokos
+			purchase_invoice.unreconciled_amount,  # @dokos
 		)
 		.where(purchase_invoice.docstatus == 1)
 		.where(purchase_invoice.is_paid == 1)
-		.where(purchase_invoice.clearance_date.isnull())
+		# .where(sip.clearance_date.isnull()) @dokos
+		.where(
+			(purchase_invoice.outstanding_amount > 0.0) | (purchase_invoice.unreconciled_amount != 0.0)
+		)  # @dokos
 		.where(purchase_invoice.cash_bank_account == common_filters.bank_account)
 		.where(amount_condition)
 		.where(purchase_invoice.currency == currency)

@@ -74,13 +74,15 @@ frappe.listview_settings["Bank Transaction"] = {
 		},
 	},
 	on_row_checked: (list_view) => {
-		const checked_items = list_view.get_checked_items();
-		console.log(checked_items);
-
-		if (checked_items.length) {
-			list_view.list_sidebar.open();
+		if (list_view.bank_reconciliation_manager) {
+			list_view.bank_reconciliation_manager.refresh();
 		} else {
-			list_view.list_sidebar.close();
+			frappe.require("bank_reconciliation_manager.bundle.js", () => {
+				list_view.bank_reconciliation_manager = new erpnext.accounts.bankReconciliationManager({
+					list_view: list_view,
+				});
+				list_view.bank_reconciliation_manager.refresh();
+			});
 		}
 	},
 };
