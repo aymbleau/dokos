@@ -33,14 +33,12 @@ frappe.listview_settings["Bank Transaction"] = {
 			list_view.page.add_menu_item(__("Upload a csv/xlsx statement"), function () {
 				new erpnext.accounts.bankTransactionUpload("csv");
 			});
-
-			list_view.page.add_button(__("Bank Reconciliation"), function () {
-				frappe.set_route("bank-reconciliation");
-			});
 		});
+
+		list_view.bank_transaction_dashboard = new BankTransactionDashboard(list_view);
 	},
-	on_update: function (list_view) {
-		list_view.refresh();
+	refresh: function (list_view) {
+		list_view.bank_transaction_dashboard.refresh();
 	},
 	button: {
 		show: () => {
@@ -73,4 +71,117 @@ frappe.listview_settings["Bank Transaction"] = {
 			d.show();
 		},
 	},
+	on_row_checked: (list_view) => {
+		if (list_view.bank_reconciliation_manager) {
+			list_view.bank_reconciliation_manager.refresh();
+		} else {
+			frappe.require("bank_reconciliation_manager.bundle.js", () => {
+				list_view.bank_reconciliation_manager = new erpnext.accounts.bankReconciliationManager({
+					list_view: list_view,
+				});
+				list_view.bank_reconciliation_manager.refresh();
+			});
+		}
+	},
 };
+
+class BankTransactionDashboard {
+	constructor(list_view) {
+		this.list_view = list_view;
+		const page_toolbars = list_view.parent.getElementsByClassName("page-toolbar");
+		if (!page_toolbars.length) {
+			return;
+		}
+		this.cards = [];
+		this.page_toolbar = page_toolbars[0];
+		this.data = {};
+	}
+
+	refresh() {
+		this.build();
+	}
+
+	async build() {
+		await this.get_data();
+		this.page_toolbar.innerHTML = "";
+
+		const report_summary = document.createElement("div");
+		report_summary.classList.add("report-summary", "list-summary");
+
+		const reportTitle = document.createElement("div");
+		reportTitle.classList.add("text-center", "small", "text-muted", "bold", "pt-2");
+		reportTitle.innerText = __(
+			"{0} on {1}",
+			[this.data.bank_account, frappe.datetime.str_to_user(this.data.date)],
+			"Bank Transaction List"
+		);
+		this.page_toolbar.appendChild(reportTitle);
+
+		this.page_toolbar.appendChild(report_summary);
+
+		const difference = this.data.bank_balance.balance - this.data.dokos_balance;
+		var chart_data = [
+			{
+				value: this.data.bank_balance.balance,
+				label: __("Closing Balance as per Bank Statement"),
+				datatype: "Currency",
+				currency: this.data.currency,
+			},
+			{ type: "separator", value: "-" },
+			{
+				value: this.data.dokos_balance,
+				label: __("Closing Balance as per ERP"),
+				datatype: "Currency",
+				currency: this.data.currency,
+			},
+			{ type: "separator", value: "=" },
+			{
+				value: difference,
+				label: __("Difference"),
+				datatype: "Currency",
+				currency: this.data.currency,
+			},
+		];
+
+		chart_data.forEach((summary) => {
+			let number_card = new NumberCard(summary);
+			this.cards.push(number_card);
+
+			report_summary.appendChild(number_card.$card[0]);
+		});
+
+		this.cards[4].set_value_color(difference == 0 ? "text-success" : "text-danger");
+
+		this.page_toolbar.classList.remove("hide");
+	}
+
+	async get_data() {
+		return frappe.call({
+			method: "erpnext.accounts.doctype.bank_transaction.bank_transaction.get_balances",
+			args: {
+				filters: this.list_view.get_filters_for_args(),
+			},
+			callback: (response) => {
+				this.data = response.message;
+			},
+		});
+	}
+}
+
+class NumberCard {
+	constructor(options) {
+		this.$card = frappe.utils.build_summary_item(options);
+	}
+
+	set_value(value) {
+		this.$card.find("div").text(value);
+	}
+
+	set_value_color(color) {
+		this.$card.find("div").removeClass("text-danger text-success").addClass(`${color}`);
+	}
+
+	set_indicator(color) {
+		this.$card.find("span").removeClass("indicator red green").addClass(`indicator ${color}`);
+	}
+}
