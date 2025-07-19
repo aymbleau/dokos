@@ -491,7 +491,7 @@ class Analytics:
 		)
 
 		for d in self.group_entries:
-			if d.parent and (depth_map := self.depth_map.get(d.parent)):  # @dokos
+			if d.parent and (depth_map := self.depth_map.get(d.parent)) is not None:  # @dokos
 				self.depth_map.setdefault(d.name, depth_map + 1)  # @dokos
 			else:
 				self.depth_map.setdefault(d.name, 0)
@@ -508,7 +508,7 @@ class Analytics:
 		)
 
 		for d in self.group_entries:
-			if d.parent and (depth_map := self.depth_map.get(d.parent)):  # @dokos
+			if d.parent and (depth_map := self.depth_map.get(d.parent)) is not None:  # @dokos
 				self.depth_map.setdefault(d.name, depth_map + 1)  # @dokos
 			else:
 				self.depth_map.setdefault(d.name, 0)
