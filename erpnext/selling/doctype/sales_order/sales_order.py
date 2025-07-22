@@ -834,7 +834,7 @@ class SalesOrder(SellingController):
 
 		if self.delivery_date:
 			for item in self.items:
-				if not item.delivery_date:  # @dokos
+				if not item.delivery_date:
 					item.delivery_date = self.delivery_date
 
 
