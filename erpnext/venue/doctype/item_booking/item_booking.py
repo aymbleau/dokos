@@ -1981,6 +1981,9 @@ def get_corresponding_party(user):
 
 
 def move_booking_with_event(doc, method):
+	if not frappe.db.exists("Item Booking", {"event": doc.name}):
+		return
+
 	doc_before_save = doc.get_doc_before_save()
 	if doc_before_save and getdate(doc_before_save.starts_on) != getdate(doc.starts_on):
 		days = date_diff(doc.starts_on, doc_before_save.starts_on)
