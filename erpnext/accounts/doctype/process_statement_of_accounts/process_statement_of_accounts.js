@@ -79,7 +79,13 @@ frappe.ui.form.on('Process Statement Of Accounts', {
 			frm.set_value("to_date", frappe.datetime.get_today());
 		}
 	},
-	report: function(frm){
+	company: function (frm) {
+		frm.set_value("account", "");
+		frm.set_value("cost_center", "");
+		frm.set_value("project", "");
+		erpnext.utils.set_letter_head(frm);
+	},
+	report: function (frm) {
 		let filters = {
 			'company': frm.doc.company,
 		}
