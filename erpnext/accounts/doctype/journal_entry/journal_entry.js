@@ -251,10 +251,7 @@ frappe.ui.form.on("Journal Entry", {
 		});
 
 		erpnext.accounts.dimensions.update_dimension(frm, frm.doctype);
-
-		if (frm.doc.company) {
-			erpnext.set_accounting_journal(frm);
-		}
+		erpnext.utils.set_letter_head(frm);
 	},
 
 	voucher_type: function (frm) {
