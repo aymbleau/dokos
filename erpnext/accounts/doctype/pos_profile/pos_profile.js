@@ -142,8 +142,6 @@ frappe.ui.form.on('POS Profile', {
 		erpnext.utils.set_letter_head(frm);
 	},
 
-	},
-
 	toggle_display_account_head: function(frm) {
 		frm.toggle_display('expense_account',
 			erpnext.is_perpetual_inventory_enabled(frm.doc.company));
