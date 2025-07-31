@@ -3017,6 +3017,7 @@ def create_dunning(source_name, target_doc=None, ignore_permissions=False):
 				if row.payment_schedule == source.payment_schedule[0].name:
 					row.outstanding = source.get("outstanding_amount")
 
+		target.round_floats_in(target)
 		target.validate()
 
 	return get_mapped_doc(
