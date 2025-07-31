@@ -4,7 +4,10 @@ import frappe
 def set_default_role(doc, method):
 	"""Set customer, supplier, student, guardian based on email"""
 	if frappe.flags.setting_role or frappe.flags.in_migrate:
-		return
+		return  # Won't work in async task
+
+	if doc.get("role_profile") or doc.get("role_profiles"):
+		return  # It's not possible to add the Customer/Supplier role
 
 	roles = frappe.get_roles(doc.name)
 
