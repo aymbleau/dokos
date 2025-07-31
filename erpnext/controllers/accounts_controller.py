@@ -399,7 +399,6 @@ class AccountsController(TransactionBase):
 	def on_trash(self):
 		from erpnext.accounts.utils import delete_exchange_gain_loss_journal
 
-		self._remove_advance_payment_ledger_entries()
 		self._remove_references_in_repost_doctypes()
 		self._remove_references_in_unreconcile()
 		self.remove_serial_and_batch_bundle()
@@ -428,6 +427,8 @@ class AccountsController(TransactionBase):
 		# 	frappe.qb.from_(sle).delete().where(
 		# 		(sle.voucher_type == self.doctype) & (sle.voucher_no == self.name)
 		# 	).run()
+
+			self._remove_advance_payment_ledger_entries()
 
 	def remove_serial_and_batch_bundle(self):
 		bundles = frappe.get_all(
@@ -2319,54 +2320,30 @@ class AccountsController(TransactionBase):
 
 	def calculate_total_advance_from_ledger(self):
 		adv = frappe.qb.DocType("Advance Payment Ledger Entry")
-		advance = (
-			frappe.qb.from_(adv)
-			.select(adv.currency.as_("account_currency"), Abs(Sum(adv.amount)).as_("amount"))
-			.where(
-				(adv.against_voucher_type == self.doctype)
-				& (adv.against_voucher_no == self.name)
-				& (adv.company == self.company)
-			)
+		return (
+			qb.from_(adv)
+			.select(Abs(Sum(adv.amount)).as_("amount"), adv.currency.as_("account_currency"))
+			.where(adv.company == self.company)
+			.where(adv.delinked == 0)
+			.where(adv.against_voucher_type == self.doctype)
+			.where(adv.against_voucher_no == self.name)
 			.run(as_dict=True)
 		)
-		return advance
 
 	def set_total_advance_paid(self):
 		advance = self.calculate_total_advance_from_ledger()
-		advance_paid, order_total = None, None
+		advance_paid = 0
+
 		if advance:
 			advance = advance[0]
 
 			advance_paid = flt(advance.amount, self.precision("advance_paid"))
-			formatted_advance_paid = fmt_money(
-				advance_paid, precision=self.precision("advance_paid"), currency=advance.account_currency
-			)
-
 			if advance.account_currency:
 				frappe.db.set_value(
 					self.doctype, self.name, "party_account_currency", advance.account_currency
 				)
 
-			if advance.account_currency == self.currency:
-				order_total = self.get("rounded_total") or self.grand_total
-				precision = "rounded_total" if self.get("rounded_total") else "grand_total"
-			else:
-				order_total = self.get("base_rounded_total") or self.base_grand_total
-				precision = "base_rounded_total" if self.get("base_rounded_total") else "base_grand_total"
-
-			formatted_order_total = fmt_money(
-				order_total, precision=self.precision(precision), currency=advance.account_currency
-			)
-
-			if self.currency == self.company_currency and advance_paid > order_total:
-				frappe.throw(
-					_(
-						"Total advance ({0}) against Order {1} cannot be greater than the Grand Total ({2})"
-					).format(formatted_advance_paid, self.name, formatted_order_total)
-				)
-
-			self.db_set("advance_paid", advance_paid)
-
+		self.db_set("advance_paid", advance_paid)
 		self.set_advance_payment_status()
 
 	def set_advance_payment_status(self):
@@ -3051,183 +3028,6 @@ class AccountsController(TransactionBase):
 
 	def get_advance_payment_doctypes(self, payment_type=None) -> list:
 		return _get_advance_payment_doctypes(payment_type=payment_type)
-
-	def make_advance_payment_ledger_for_journal(self):
-		advance_payment_doctypes = self.get_advance_payment_doctypes()
-		advance_doctype_references = [
-			x for x in self.accounts if x.reference_type in advance_payment_doctypes
-		]
-
-		for x in advance_doctype_references:
-			# Looking for payments
-			dr_or_cr = (
-				"credit_in_account_currency"
-				if x.account_type == "Receivable"
-				else "debit_in_account_currency"
-			)
-
-			amount = x.get(dr_or_cr)
-			if amount > 0:
-				doc = frappe.new_doc("Advance Payment Ledger Entry")
-				doc.company = self.company
-				doc.voucher_type = self.doctype
-				doc.voucher_no = self.name
-				doc.against_voucher_type = x.reference_type
-				doc.against_voucher_no = x.reference_name
-				doc.amount = amount if self.docstatus == 1 else -1 * amount
-				doc.event = "Submit" if self.docstatus == 1 else "Cancel"
-				doc.currency = x.account_currency
-				doc.flags.ignore_permissions = 1
-				doc.save()
-
-	def make_advance_payment_ledger_for_payment(self):
-		def make_apl_entry(reference_doctype, reference_name, allocated_amount):
-			doc = frappe.new_doc("Advance Payment Ledger Entry")
-			doc.company = self.company
-			doc.voucher_type = self.doctype
-			doc.voucher_no = self.name
-			doc.against_voucher_type = reference_doctype
-			doc.against_voucher_no = reference_name
-			doc.amount = allocated_amount if self.docstatus == 1 else -1 * allocated_amount
-			doc.currency = currency
-			doc.event = "Submit" if self.docstatus == 1 else "Cancel"
-			doc.flags.ignore_permissions = 1
-			doc.save()
-
-		advance_payment_doctypes = self.get_advance_payment_doctypes()
-		advance_doctype_references = [
-			x
-			for x in self.references
-			if (x.reference_doctype in advance_payment_doctypes)
-			or (
-				x.reference_doctype == "Sales Invoice"
-				and frappe.db.get_value(x.reference_doctype, x.reference_name, "is_down_payment_invoice")
-			)
-		]
-		currency = (
-			self.paid_from_account_currency
-			if self.payment_type == "Receive"
-			else self.paid_to_account_currency
-		)
-		for x in advance_doctype_references:
-			# @dokos
-			if x.reference_doctype == "Sales Invoice":
-				for so in frappe.get_all(
-					"Sales Invoice Item",
-					filters={
-						"parenttype": "Sales Invoice",
-						"parent": x.reference_name,
-						"sales_order": ("is", "set"),
-					},
-					pluck="sales_order",
-				):
-					make_apl_entry("Sales Order", so, x.allocated_amount)
-			else:
-				make_apl_entry(x.reference_doctype, x.reference_name, x.allocated_amount)
-
-	def make_advance_payment_ledger_entries(self):
-		if self.docstatus != 0:
-			if self.doctype == "Journal Entry":
-				self.make_advance_payment_ledger_for_journal()
-			elif self.doctype == "Payment Entry":
-				self.make_advance_payment_ledger_for_payment()
-
-	def make_down_payment_final_invoice_entries(self, gl_entries):  # @dokos
-		# In the case of a down payment with multiple payments, associated entries of
-		# the gl_entries list would be credited/debited multiple times if we didn't make
-		# sure that the pair of GL Entry was not already processed.
-		handled_down_payment_entries: set[str] = set()
-
-		for d in self.get("advances"):
-			if (
-				flt(d.allocated_amount) > 0
-				and d.reference_type == "Payment Entry"
-				and bool(frappe.get_doc(d.reference_type, d.reference_name).run_method("is_down_payment"))
-			):
-				payment_entry = frappe.get_doc(d.reference_type, d.reference_name)
-				down_payment_entries = []
-				gl_entry = frappe.qb.DocType("GL Entry")
-				for ref in payment_entry.references:
-					down_payment_entries.extend(
-						(
-							frappe.qb.from_(gl_entry)
-							.select(
-								"name",
-								"account",
-								"against",
-								"debit",
-								"debit_in_account_currency",
-								"credit",
-								"credit_in_account_currency",
-							)
-							.where(gl_entry.voucher_type == ref.reference_doctype)
-							.where(gl_entry.voucher_no == ref.reference_name)
-							.where(gl_entry.is_cancelled == 0)
-							.for_update()
-						).run(as_dict=1)
-					)
-
-				down_payment_accounts = [
-					entry["against"]
-					for entry in down_payment_entries
-					if (
-						entry["account"] == self.debit_to
-						if self.doctype == "Sales Invoice"
-						else self.credit_to
-					)
-				]
-				for down_payment_entry in down_payment_entries:
-					if down_payment_entry["account"] in down_payment_accounts and not [
-						x for x in gl_entries if x["account"] == down_payment_entry["account"]
-					]:
-						gl_entries.append(
-							self.get_gl_dict(
-								{
-									"account": down_payment_entry["account"],
-									"against": down_payment_entry["account"],
-									"party_type": "Customer"
-									if self.doctype == "Sales Invoice"
-									else "Supplier",
-									"party": self.customer
-									if self.doctype == "Sales Invoice"
-									else self.supplier,
-									"accounting_journal": self.accounting_journal,
-								},
-								self.currency,
-							)
-						)
-
-				for down_payment_entry in down_payment_entries:
-					if down_payment_entry["name"] in handled_down_payment_entries:
-						# Skip this down payment entry if it has already been handled,
-						# possibly for a previous payment entry.
-						continue
-					handled_down_payment_entries.add(down_payment_entry["name"])
-
-					for gl_entry in gl_entries:
-						if gl_entry["account"] == down_payment_entry["account"]:
-							if gl_entry["account"] not in down_payment_accounts:
-								gl_entry["debit"] -= down_payment_entry["debit"]
-								gl_entry["debit_in_account_currency"] -= down_payment_entry[
-									"debit_in_account_currency"
-								]
-								gl_entry["credit"] -= down_payment_entry["credit"]
-								gl_entry["credit_in_account_currency"] -= down_payment_entry[
-									"credit_in_account_currency"
-								]
-							else:
-								gl_entry["debit"] += down_payment_entry["credit"]
-								gl_entry["debit_in_account_currency"] += down_payment_entry[
-									"credit_in_account_currency"
-								]
-								gl_entry["credit"] += down_payment_entry["debit"]
-								gl_entry["credit_in_account_currency"] += down_payment_entry[
-									"debit_in_account_currency"
-								]
-
-	def set_accounting_journal(self):  # @dokos
-		if self.meta.has_field("accounting_journal") and not self.accounting_journal:
-			self.accounting_journal = get_accounting_journal(self)
 
 	def set_transaction_currency_and_rate_in_gl_map(self, gl_entries):
 		for x in gl_entries:
