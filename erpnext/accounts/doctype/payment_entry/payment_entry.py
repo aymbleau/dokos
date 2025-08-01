@@ -1495,7 +1495,7 @@ class PaymentEntry(AccountsController):
 					}
 				)
 
-			elif self.book_advance_payments_in_separate_party_account:
+			elif self.get("book_advance_payments_in_separate_party_account"):  # @dokos
 				# Do not reference Invoices while Advance is in separate party account
 				gle.update({"against_voucher_type": self.doctype, "against_voucher": self.name})
 			else:
