@@ -812,9 +812,7 @@ def get_sre_reserved_qty_for_items_and_warehouses(item_code_list: list, warehous
 			Sum(sre.reserved_qty - sre.delivered_qty).as_("reserved_qty"),
 		)
 		.where(
-			(sre.docstatus == 1)
-			& sre.item_code.isin(item_code_list)
-			& (sre.status.notin(["Delivered", "Cancelled"]))
+			(sre.docstatus == 1) & sre.item_code.isin(item_code_list) & (sre.delivered_qty < sre.reserved_qty)
 		)
 		.groupby(sre.item_code, sre.warehouse)
 	)
