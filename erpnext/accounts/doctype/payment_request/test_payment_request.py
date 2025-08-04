@@ -112,8 +112,8 @@ class TestPaymentRequest(IntegrationTestCase):
 		pr = make_payment_request(
 			dt="Sales Order",
 			dn=so_inr.name,
-			recipient_id="saurabh@erpnext.com",
-			payment_gateway_account="_Test Gateway - INR - _TC",
+			recipient_id="hello@dokos.io",
+			# payment_gateway_account="_Test Gateway - INR - _TC", @dokos
 		)
 
 		self.assertEqual(pr.reference_doctype, "Sales Order")
@@ -122,12 +122,17 @@ class TestPaymentRequest(IntegrationTestCase):
 
 		conversion_rate = get_exchange_rate("USD", "INR")
 
-		si_usd = create_sales_invoice(currency="USD", conversion_rate=conversion_rate)
+		si_usd = create_sales_invoice(
+			currency="USD",
+			conversion_rate=conversion_rate,
+			customer="_Test Customer 4",
+			debit_to="_Test Receivable USD - _TC",
+		)
 		pr = make_payment_request(
 			dt="Sales Invoice",
 			dn=si_usd.name,
-			recipient_id="saurabh@erpnext.com",
-			payment_gateway_account="_Test Gateway - USD - _TC",
+			recipient_id="hello@dokos.io",
+			# payment_gateway_account="_Test Gateway - USD - _TC", @dokos
 		)
 		pr = make_payment_request(dt="Sales Invoice", dn=si_usd.name, recipient_id="hello@dokos.io")
 
@@ -141,6 +146,7 @@ class TestPaymentRequest(IntegrationTestCase):
 		pr = make_payment_request(
 			dt="Sales Order",
 			dn=so.name,
+			message="Lorem Ipsum",  # @dokos
 			payment_gateway_account="_Test Gateway Other - USD - _TC",
 			submit_doc=True,
 			return_doc=True,
@@ -156,6 +162,7 @@ class TestPaymentRequest(IntegrationTestCase):
 		pr = make_payment_request(
 			dt="Sales Order",
 			dn=so.name,
+			message="Lorem Ipsum",  # @dokos
 			payment_gateway_account="_Test Gateway - USD - _TC",  # email channel
 			submit_doc=False,
 			return_doc=True,
@@ -378,9 +385,9 @@ class TestPaymentRequest(IntegrationTestCase):
 		pr = make_payment_request(
 			dt="Sales Invoice",
 			dn=si_usd.name,
-			recipient_id="saurabh@erpnext.com",
+			recipient_id="hello@dokos.io",  # @dokos
 			mute_email=1,
-			payment_gateway_account="_Test Gateway - USD - _TC",
+			# payment_gateway_account="_Test Gateway - USD - _TC",
 			submit_doc=1,
 			return_doc=1,
 		)

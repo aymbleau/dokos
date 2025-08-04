@@ -902,7 +902,10 @@ def make_payment_request(**args):
 	ref_doc = args.ref_doc or frappe.get_doc(args.dt, args.dn)
 	if not args.get("company"):
 		args.company = ref_doc.company
-	gateway_account = get_gateway_details(args) or frappe._dict()
+
+	gateway_account = {}
+	if args.get("payment_gateway") or args.get("payment_gateway_account") or args.get("mode_of_payment"):
+		gateway_account = get_gateway_details(args) or frappe._dict()
 
 	grand_total = get_amount(ref_doc, gateway_account.get("payment_account"))
 	if not grand_total:
@@ -1166,17 +1169,36 @@ def get_existing_payment_request_amount(ref_doc, statuses: list | None = None) -
 	return os_amount_in_transaction_currency
 
 
-def get_gateway_details(args):  # nosemgrep
-	"""
-	Return gateway and payment account of default payment gateway
-	"""
-	gateway_account = args.get("payment_gateway_account", {"is_default": 1, "company": args.company})
-	return get_payment_gateway_account(gateway_account)
+def get_gateway_details(args):  # nosemgrep @dokos
+	"""return gateway and payment account of default payment gateway"""
+	filters = {}
+	if args.get("currency"):
+		filters.update({"currency": args.get("currency")})
 
-	filters.update({"is_default": 1})
-	gateway_account = get_payment_gateway_account(filters)
+	if args.get("company"):
+		filters.update({"company": args.get("company")})
 
-	return gateway_account
+	if gateway_account := args.get("payment_gateway_account"):
+		return get_payment_gateway_account(gateway_account)
+
+	if args.get("payment_gateway"):
+		filters.update({"payment_gateway": args.get("payment_gateway")})
+		return get_payment_gateway_account(filters)
+
+	if args.get("mode_of_payment"):
+		payment_gateway = frappe.db.get_value(
+			"Mode of Payment Account",
+			{
+				"parent": args.get("mode_of_payment"),
+				"parenttype": "Mode of Payment",
+				"parentfield": "accounts",
+				"company": args.company,
+			},
+			"payment_gateway",
+		)
+		if payment_gateway:
+			filters.update({"payment_gateway": payment_gateway})
+			return get_payment_gateway_account(filters)
 
 
 def get_payment_gateway_account(args):
