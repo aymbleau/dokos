@@ -301,6 +301,9 @@ def add_role_for_portal_user(portal_user, role):
 	user_doc = frappe.get_doc("User", portal_user.user)
 	roles = {r.role for r in user_doc.roles}
 
+	if user_doc.get("role_profile") or user_doc.get("role_profiles"):
+		return  # It's not possible to add the Customer role
+
 	if role in roles:
 		return
 
