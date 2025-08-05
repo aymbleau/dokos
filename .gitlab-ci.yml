@@ -23,7 +23,7 @@ tests:
     - when: always
 
   services:
-    - name: mariadb:11.2
+    - name: mariadb:11.8
       command: ['mariadbd', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci', '--character-set-client-handshake=FALSE', '--innodb_read_only_compressed=OFF']
     - name: redis
       alias: redis_queue
