@@ -72,6 +72,7 @@
    "reqd": 1
   },
   {
+   "default": "Now",
    "fieldname": "posting_time",
    "fieldtype": "Time",
    "in_list_view": 1,
@@ -183,7 +184,7 @@
  "idx": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-04-11 15:20:58.785066",
+ "modified": "2025-08-04 19:21:20.179658",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Stock Reconciliation",
