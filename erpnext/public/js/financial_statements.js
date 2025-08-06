@@ -58,6 +58,11 @@ erpnext.financial_statements = {
 			column.is_tree = true;
 		}
 
+		if (value == undefined || value == "") {
+			// @dokos
+			value = null; // @dokos: Will be empty in report instead of 0.0
+		}
+
 		value = default_formatter(value, row, column, data);
 
 		if (data && !data.parent_account && !data.parent_section) {
