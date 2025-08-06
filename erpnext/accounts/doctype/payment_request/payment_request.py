@@ -900,6 +900,8 @@ def make_payment_request(**args):
 		frappe.throw(_("Payment Requests cannot be created against: {0}").format(frappe.bold(_(args.dt))))
 
 	ref_doc = args.ref_doc or frappe.get_doc(args.dt, args.dn)
+	if not args.get("company"):
+		args.company = ref_doc.company
 
 	gateway_account = {}
 	if args.get("payment_gateway") or args.get("payment_gateway_account") or args.get("mode_of_payment"):
@@ -1173,6 +1175,9 @@ def get_gateway_details(args):  # nosemgrep @dokos
 	if args.get("currency"):
 		filters.update({"currency": args.get("currency")})
 
+	if args.get("company"):
+		filters.update({"company": args.get("company")})
+
 	if gateway_account := args.get("payment_gateway_account"):
 		return get_payment_gateway_account(gateway_account)
 
@@ -1180,14 +1185,14 @@ def get_gateway_details(args):  # nosemgrep @dokos
 		filters.update({"payment_gateway": args.get("payment_gateway")})
 		return get_payment_gateway_account(filters)
 
-	if args.get("mode_of_payment"):
+	if args.get("mode_of_payment") and args.get("company"):
 		payment_gateway = frappe.db.get_value(
 			"Mode of Payment Account",
 			{
 				"parent": args.get("mode_of_payment"),
 				"parenttype": "Mode of Payment",
 				"parentfield": "accounts",
-				"company": frappe.db.get_value(args.dt, args.dn, "company"),
+				"company": args.company,
 			},
 			"payment_gateway",
 		)
