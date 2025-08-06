@@ -4,7 +4,7 @@
 
 import frappe
 from frappe.tests import IntegrationTestCase
-from frappe.utils import add_days, cint, flt, getdate, nowdate, today
+from frappe.utils import add_days, cint, flt, getdate, nowdate, nowtime, today
 
 import erpnext
 from erpnext.accounts.doctype.account.test_account import create_account, get_inventory_account
@@ -1670,6 +1670,7 @@ class TestPurchaseInvoice(IntegrationTestCase, StockTestMixin):
 		pi = create_purchase_invoice_from_receipt(pr.name)
 		pi.set_posting_time = 1
 		pi.posting_date = add_days(pr.posting_date, 1)
+		pi.posting_time = nowtime()  # @dokos
 		pi.items[0].expense_account = "Cost of Goods Sold - _TC"
 		pi.save()
 		pi.submit()
