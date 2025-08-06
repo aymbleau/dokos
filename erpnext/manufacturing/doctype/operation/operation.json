@@ -136,6 +136,7 @@
   }
  ],
  "quick_entry": 1,
+ "restrict_to_domain": "Manufacturing",
  "row_format": "Dynamic",
  "show_preview_popup": 1,
  "sort_field": "creation",
