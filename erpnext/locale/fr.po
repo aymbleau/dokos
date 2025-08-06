@@ -2415,9 +2415,7 @@ msgstr "Accumulé Budget Mensuel pour le compte {0} pour {1} {2} est de {3}. Il 
 #: erpnext/controllers/budget_controller.py:324
 #, python-brace-format
 msgid "Accumulated Monthly Budget for Account {0} against {1}: {2} is {3}. It will be exceeded by {4}"
-msgstr ""
-" Accumulé du budget mensuel pour le compte {0} contre {1}: {2} est de {3}. Il va être dépassé de {4}: Solde cumulé du budget mensuel pour le compte {0} contre {1}: {2} est de {3}. Il sera dépassé de {4}\n"
-"   (Note: The new sentence uses the same structure as the existing translations. The first translation is a literal translation of the English sentence, and the second one is a more idiomatic French sentence with similar meaning.)"
+msgstr "Budget mensuel cumulé pour le compte {0} pour {1} {2} est de {3}. Il sera dépassé de {4}."
 
 #: erpnext/accounts/report/balance_sheet/balance_sheet.js:22
 #: erpnext/accounts/report/gross_and_net_profit_report/gross_and_net_profit_report.js:8
@@ -6225,7 +6223,7 @@ msgstr "Un tableau d'amortissement {0} existe déjà pour l'actif {1} et le livr
 #: erpnext/assets/doctype/asset/asset.py:176
 #, python-brace-format
 msgid "Asset Depreciation Schedules created/updated:<br>{0}<br><br>Please check, edit if needed, and submit the Asset."
-msgstr "Tableau d'amortissement {0} créé/mis à jour :<br>{0}<br><br>Veuillez vérifier, modifier si nécessaire et soumettre l'actif."
+msgstr "Tableau d'amortissement créé/mis à jour :<br>{0}<br><br>Veuillez vérifier, modifier si nécessaire et soumettre l'actif."
 
 #. Name of a report
 #. Label of a Link in the Assets Workspace
@@ -10337,9 +10335,7 @@ msgstr "Impossible de créer des écritures comptables sur des comptes désactiv
 #: erpnext/controllers/sales_and_purchase_return.py:357
 #, python-brace-format
 msgid "Cannot create return for consolidated invoice {0}."
-msgstr ""
-" Impossible de créer le retour pour la facture consolidée {0}.\n"
-"   (Réponse traduite : \"Impossible de créer le retour pour la facture consolidée {0}.\")"
+msgstr "Impossible de créer le retour pour la facture consolidée {0}."
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1033
 msgid "Cannot deactivate or cancel BOM as it is linked with other BOMs"
@@ -10454,9 +10450,7 @@ msgstr "Impossible d'ajouter le champ <b>{0}</b> dans les champs à copier dans 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2154
 #, python-brace-format
 msgid "Cannot {} from {} without any negative outstanding invoice"
-msgstr ""
-" Vous ne pouvez pas partir de {} sans aucune facture d'achat en attente de paiement inverse.\n"
-"   (Translation of \"Cannot [action] from [] without any negative outstanding invoice\")"
+msgstr "Impossible de {} à partir de {} sans facture négative en attente."
 
 #. Label of the canonical_uri (Data) field in DocType 'Code List'
 #: erpnext/edi/doctype/code_list/code_list.json
@@ -12387,7 +12381,7 @@ msgstr "La société {0} est ajoutée plus d'une fois"
 #: erpnext/setup/setup_wizard/operations/taxes_setup.py:14
 #, python-brace-format
 msgid "Company {} does not exist yet. Taxes setup aborted."
-msgstr "Société {0} n'existe pas"
+msgstr "Société {} n'existe pas. Configuration des taxes annulée."
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:540
 #, python-brace-format
@@ -13917,9 +13911,7 @@ msgstr "Impossible de détecter la société pour mettre à jour les comptes ban
 #: erpnext/assets/doctype/asset_shift_allocation/asset_shift_allocation.py:129
 #, python-brace-format
 msgid "Could not find a suitable shift to match the difference: {0}"
-msgstr ""
-" La différence n'a pu être remplie par aucun décalage convenable : {0}\n"
-"   : La différence n'a pu être remplie par aucun décalage convenable : {0} n'a pas pu être trouvé un décalage adapté à la différence : {0}"
+msgstr "Impossible de trouver un transfert approprié pour compenser la différence : {0}"
 
 #: erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py:31
 #: erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py:35
@@ -17507,9 +17499,7 @@ msgstr "Supprimer la dimension"
 #: erpnext/edi/doctype/code_list/code_list.js:28
 #, python-brace-format
 msgid "Deleting {0} and all associated Common Code documents..."
-msgstr ""
-" Suppression de {0} et de tous les documents Communes de code associés ...\n"
-"   : Supression de {0} et de tous les documents communs de code associés ..."
+msgstr "Suppression de {0} et tous les documents de Code Commun associés…"
 
 #. Option for the 'Status' (Select) field in DocType 'Purchase Order'
 #. Option for the 'Status' (Select) field in DocType 'Serial No'
@@ -17981,7 +17971,7 @@ msgstr "Ecriture de dépréciation liés à actif {0}"
 #: erpnext/assets/doctype/asset/depreciation.py:254
 #, python-brace-format
 msgid "Depreciation Entry against {} worth {}"
-msgstr "Ecriture de dépréciation pour le document {0} valant {1}"
+msgstr "Écriture de dépréciation pour le document {0} valant {1}"
 
 #. Label of the depreciation_expense_account (Link) field in DocType 'Asset
 #. Category Account'
@@ -18807,10 +18797,7 @@ msgstr "Décaissé"
 #. Profile'
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
 msgid "Discard Changes and Load New Invoice"
-msgstr ""
-" Supprimer les modifications et charger une nouvelle facture : Charger une nouvelle facture\n"
-"\n"
-"(Note: In this case, there is no exact match for the given string \"Discard Changes and Load New Invoice\" in the provided set of existing translations. However, since the context involves invoices, I have translated it based on the similarities with other phrases in the context.)"
+msgstr "Annuler les modifications et charger une nouvelle facture"
 
 #. Label of the discount (Float) field in DocType 'Payment Schedule'
 #. Label of the discount (Float) field in DocType 'Payment Term'
@@ -19143,9 +19130,7 @@ msgstr "Date de cession"
 #: erpnext/assets/doctype/asset/depreciation.py:866
 #, python-brace-format
 msgid "Disposal date {0} cannot be before {1} date {2} of the asset."
-msgstr ""
-" La date de désactivation pour l'actif {0} ne peut pas être avant la date {1} de l'actif {2}.\n"
-"   (Translation: Disposal date {0} cannot be before {1} date {2} of the asset.)"
+msgstr "La date de cession de l'actif {0} ne peut pas être avant la date {1} de l'actif {2}."
 
 #. Label of the distance (Float) field in DocType 'Delivery Stop'
 #: erpnext/stock/doctype/delivery_stop/delivery_stop.json
@@ -19456,10 +19441,7 @@ msgstr "Ne pas créer de points de fidélité"
 #. Rule'
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.json
 msgid "Don't Enforce Free Item Qty"
-msgstr ""
-" Pas de contrôle sur la quantité gratuite\n"
-"\n"
-"(Explanation: The term \"Don't Enforce\" translates to \"Pas de contrôle\" in French, while \"Free Item Qty\" corresponds to \"Quantité gratuite\".)"
+msgstr "Ne pas appliquer la quantité d'articles gratuits"
 
 #. Label of the dont_reserve_sales_order_qty_on_sales_return (Check) field in
 #. DocType 'Selling Settings'
@@ -23035,9 +23017,7 @@ msgstr "Pour chaque fournisseur"
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:283
 #, python-brace-format
 msgid "For item <b>{0}</b>, only <b>{1}</b> asset have been created or linked to <b>{2}</b>. Please create or link <b>{3}</b> more asset with the respective document."
-msgstr ""
-" Pour l'item <b>{0}</b>, seuls <b>{1}</b> actifs ont été créés ou liés à <b>{2}</b>. Veuillez créer ou lier <b>{3}</b> plus d'actifs avec le document respectif.\n"
-"   Translation: For item <b>{0}</b>, only <b>{1}</b> asset have been created or linked to <b>{2}</b>. Please create or link <b>{3}</b> more assets with the respective document."
+msgstr "Pour l'article <b>{0}</b>, seuls <b>{1}</b> actifs ont été créés ou liés à <b>{2}</b>. Veuillez créer ou lier <b>{3}</b> actifs supplémentaires avec le document associé."
 
 #: erpnext/controllers/status_updater.py:287
 #, python-brace-format
@@ -23094,9 +23074,7 @@ msgstr "Pour l'article {0}, la quantité devrait être de {1} selon la nomenclat
 #, python-brace-format
 msgctxt "Clear payment terms template and/or payment schedule when due date is changed"
 msgid "For the new {0} to take effect, would you like to clear the current {1}?"
-msgstr ""
-" Pour que le nouveau {0} prenne effet, voulez-vous effacer la précédente {1} ?\n"
-"   -> Pour qu'effet prenne le nouveau {0}, souhaitez-vous effacer la précédente {1} ? (stripped)"
+msgstr "Pour que le nouveau {0} prenne effet, souhaitez-vous effacer le {1} actuel ?"
 
 #: erpnext/controllers/stock_controller.py:302
 #, python-brace-format
@@ -25523,9 +25501,7 @@ msgstr "Si \"Mois\" est sélectionné, un montant fixe sera comptabilisé chaque
 #. DocType 'Company'
 #: erpnext/setup/doctype/company/company.json
 msgid "If <b>Enabled</b> - Reconciliation happens on the <b>Advance Payment posting date</b><br>\\nIf <b>Disabled</b> - Reconciliation happens on oldest of 2 Dates: <b>Invoice Date</b> or the <b>Advance Payment posting date</b><br>\\"
-msgstr ""
-" Si <b>Activé</b> - La réconciliation se produit à la date de comptabilisation de l'avance sur facturation.<br>\\nSi <b>Désactivé</b> - La réconciliation se produit sur la plus ancienne des deux dates : la date de facturation ou la date de comptabilisation de l'avance sur facturation.<br>\\\n"
-"   Translation: If enabled - Reconciliation occurs on the advance payment posting date.<br>If disabled - Reconciliation occurs on the oldest of two dates: invoice date or the advance payment posting date."
+msgstr "Si <b>Activé</b> - Le rapprochement a lieu à la <b>date de comptabilisation de l'acompte</b><br>\\nSi <b>Désactivé</b> - Le rapprochement a lieu à la plus ancienne des 2 dates : <b>Date de la facture</b> ou la <b>date de comptabilisation de l'acompte</b><br>\\"
 
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.js:14
 msgid "If Auto Opt In is checked, then the customers will be automatically linked with the concerned Loyalty Program (on save)"
@@ -25659,10 +25635,8 @@ msgid ""
 "If enabled, formula for <b>Qty to Order</b>: <br>\n"
 "Required Qty (BOM) - <a href=\"https://docs.frappe.io/erpnext/user/manual/en/projected-quantity\">Projected Qty</a>. <br> This helps avoid over-ordering."
 msgstr ""
-" Si activé, formule pour <b>Qté à commander</b> :<br>\n"
-"   Quantité requise (BOM) - [<a href=\"https://docs.frappe.io/erpnext/user/manual/fr/quantite-projete\">Quantité prévue</a>]. <br> Cela évite de commander en trop.\n"
-"\n"
-"   Note: The translation for the link in the sentence remains unchanged as it points to the English documentation which is intended for English users."
+"Si activé, la formule pour <b>Qté à commander</b> est : <br>\n"
+"Qté Requise (Nomenclature) - <a href=\"https://docs.frappe.io/erpnext/user/manual/en/projected-quantity\">Qté Projetée</a>. <br> Ceci permet d'éviter la sur-commande."
 
 #. Description of the 'Consider Projected Qty in Calculation (RM)' (Check)
 #. field in DocType 'Production Plan'
@@ -25671,9 +25645,8 @@ msgid ""
 "If enabled, formula for <b>Required Qty</b>: <br>\n"
 "Required Qty (BOM) - <a href=\"https://docs.frappe.io/erpnext/user/manual/en/projected-quantity\">Projected Qty</a>. <br> This helps avoid over-ordering."
 msgstr ""
-" Si activé, formule pour <b>Qté Requise</b>: <br>\n"
-"   Qté Requise (BOM) - [<a href=\"https://docs.frappe.io/erpnext/user/manual/fr/quantite-projetee\">Quantité projetée</a>]. <br> Cela aide à éviter l'achat en trop grand nombre.\n"
-"   (Note: the URL in the translation remains the same but it should be translated to the French version of the Frappe documentation.)"
+"Si activé, la formule pour <b>Qté Requise</b> est : <br>\n"
+"Qté à commander - <a href=\"https://docs.frappe.io/erpnext/user/manual/en/projected-quantity\">Qté Projetée</a>. <br> Ceci permet d'éviter la sur-commande."
 
 #. Description of the 'Create Ledger Entries for Change Amount' (Check) field
 #. in DocType 'Accounts Settings'
@@ -25697,12 +25670,7 @@ msgstr "Si activé, le prix unitaire ne sera pas ajusté sur la base du taux de 
 #. field in DocType 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "If enabled, the system will allow selecting UOMs in sales and purchase transactions only if the conversion rate is set in the item master."
-msgstr ""
-" Si activé, le système permettra de sélectionner les UOM uniquement dans les transactions de vente et d'achat si le taux de conversion est défini dans le maître-article.\n"
-"\n"
-"In this case, since there is no exact match for the given string, we can create a new translation by combining similar phrases from existing translations: \"Facteurs de conversion des unités de mesure\" (UOM Conversion Factors) and \"Le facteur de conversion est obligatoire dans le maître-article\" (UOM Conversion factor is required in item master). The new sentence would be:\n"
-"\n"
-"    Si activé, le système permettra de sélectionner les UOM uniquement dans les transactions de vente et d'achat si les facteurs de conversion sont définis dans le maître-article."
+msgstr "Si cette option est activée, le système autorisera la sélection d'unités de mesure dans les transactions de vente et d'achat uniquement si le taux de conversion est défini dans la fiche article."
 
 #. Description of the 'Set Valuation Rate for Rejected Materials' (Check)
 #. field
@@ -25871,7 +25839,7 @@ msgstr "Si vous avez besoin de réconcilier certaines transactions entre elles, 
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:1025
 msgid "If you still want to proceed, please disable 'Skip Available Sub Assembly Items' checkbox."
-msgstr "Si vous voulez continuer, activez {0}."
+msgstr "Si vous souhaitez tout de même continuer, veuillez décocher la case « Ignorer les sous-ensembles disponibles »."
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:1742
 #, python-brace-format
@@ -26193,10 +26161,7 @@ msgstr "Importer le journal suivant"
 #: erpnext/edi/doctype/code_list/code_list_list.js:3
 #: erpnext/edi/doctype/common_code/common_code_list.js:3
 msgid "Import Genericode File"
-msgstr ""
-" Import Fichier Generique : Importez le fichier Generique\n"
-"\n"
-"Please note that this translation follows the established pattern of using the existing translations as a basis for new ones, as per your instructions."
+msgstr "Importer un fichier Genericode"
 
 #. Label of the import_invoices (Button) field in DocType 'Import Supplier
 #. Invoice'
@@ -27563,10 +27528,7 @@ msgstr "Quantité invalide"
 
 #: erpnext/selling/page/point_of_sale/pos_past_order_summary.js:203
 msgid "Invalid Return"
-msgstr ""
-" Invalid Return : Avoir annulé\n"
-"\n"
-"This translation follows the existing pattern of using \"Écriture\" for English terms like \"Return\", \"Entry\", etc., to maintain consistency within Dokos' French translations."
+msgstr "Retour Invalide"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:194
 msgid "Invalid Sales Invoices"
@@ -29933,7 +29895,7 @@ msgstr "L'article {} n'existe pas."
 #: erpnext/stock/stock_ledger.py:115
 #, python-brace-format
 msgid "Item {} ignored since it is not a stock item"
-msgstr "L'article {0} est ignoré puisqu'il n'est pas en stock"
+msgstr "L'article {0} est ignoré puisqu'il n'est pas stocké"
 
 #. Name of the Dashboard Chart'Item-wise Annual Sales'
 #: erpnext/selling/dashboard_chart/item_wise_annual_sales/item_wise_annual_sales.json
@@ -30705,9 +30667,7 @@ msgstr "Dernière date d'achèvement"
 #: erpnext/accounts/doctype/account/account.py:684
 #, python-brace-format
 msgid "Last GL Entry update was done {}. This operation is not allowed while system is actively being used. Please wait for 5 minutes before retrying."
-msgstr ""
-" La mise à jour de la dernière entrée du GL a été effectuée {}. Cette opération n'est pas autorisée lorsque le système est en cours d'utilisation. Veuillez attendre 5 minutes avant de réessayer.\n"
-"   : La mise à jour de l'entrée définitive du grand livre a été réalisée {}. Cette opération n'est pas autorisée pendant que le système est actif. Veuillez attendre 5 minutes avant de rééssayer."
+msgstr "La dernière mise à jour de l'entrée de Grand Livre a été effectuée {}. Cette opération n'est pas autorisée lorsque le système est en cours d'utilisation. Veuillez patienter 5 minutes avant de réessayer."
 
 #. Label of the last_integration_date (Date) field in DocType 'Bank Account'
 #: erpnext/accounts/doctype/bank_account/bank_account.json
@@ -35552,10 +35512,7 @@ msgstr "Note: La suppression automatique des journaux ne s'applique qu'aux journ
 #: erpnext/accounts/party.py:741
 #, python-brace-format
 msgid "Note: Due Date exceeds allowed {0} credit days by {1} day(s)"
-msgstr ""
-" Note : La date limite dépasse de {0} jours de crédit accordé par {1} jour(s)\n"
-"\n"
-"This translation is based on the existing \"Total Allocated Credit: Crédit alloué total\" and \"You cannot create/amend any accounting entries till this date.: Vous ne pouvez pas créer/modifier d'écritures de comptables jusqu'à cette date.\" translations, where the placeholder is used to present dynamic data. In this case, \"{0}\" and \"{1}\" represent the number of credit days exceeded and the number of days exceeded respectively."
+msgstr "Note : La date limite dépasse de {0} jours de crédit accordé de {1} jour(s)"
 
 #. Description of the 'Recipients' (Table MultiSelect) field in DocType 'Email
 #. Digest'
@@ -35566,9 +35523,7 @@ msgstr "Remarque : email ne sera pas envoyé aux utilisateurs désactivés"
 #: erpnext/manufacturing/doctype/bom/bom.py:669
 #, python-brace-format
 msgid "Note: If you want to use the finished good {0} as a raw material, then enable the 'Do Not Explode' checkbox in the Items table against the same raw material."
-msgstr ""
-" Note: Si vous souhaitez utiliser l'article fini {0} comme matière première, activez la case à cocher 'Ne pas éclater' dans la table des articles en rapport avec la même matière première.\n"
-"   Translation: Pour utiliser l'article fini {0} comme matière première, activez la case à cocher 'Ne pas éclater' dans la table des articles pour la même matière première."
+msgstr "Pour utiliser l'article fini {0} comme matière première, cochez la case 'Ne pas éclater' dans la table des articles pour la même matière première."
 
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.py:94
 #, python-brace-format
@@ -37230,10 +37185,7 @@ msgstr "Tolérance de sur-facturation (%)"
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1242
 #, python-brace-format
 msgid "Over Billing Allowance exceeded for Purchase Receipt Item {0} ({1}) by {2}%"
-msgstr ""
-" Pour autorisation de facturation supérieure à la limite, mettez à jour la 'Tolérance à la facturation (&#37;)' pour l'article de réception de commande {0} ({1}) de {2}%.\n"
-"\n"
-"   Note: I replaced the string \"Over Billing Allowance\" with its existing translation from document id 633, and the string \"Purchase Receipt Item\" was translated according to document id 183. The \"%\" symbol was kept as is, since it doesn't require a specific translation in French."
+msgstr "La marge de surfacturation a été dépassée pour l'article de bon de commande {0} ({1}) de {2} %."
 
 #. Label of the over_delivery_receipt_allowance (Float) field in DocType
 #. 'Item'
@@ -37621,9 +37573,7 @@ msgstr "Transactions du point de vente"
 #: erpnext/selling/page/point_of_sale/pos_controller.js:190
 #, python-brace-format
 msgid "POS has been closed at {0}. Please refresh the page."
-msgstr ""
-" Votre point de vente a été fermé à {0}. Veuillez actualiser la page.\n"
-"   Translation: Your POS has been closed at {0}. Please refresh the page. (The original sentence was \"POS has been closed at {0}. Please refresh the page.\")"
+msgstr "Le point de vente a été fermé à {0}. Veuillez actualiser la page."
 
 #: erpnext/selling/page/point_of_sale/pos_controller.js:482
 #, python-brace-format
@@ -38811,10 +38761,7 @@ msgstr "L'Écriture de Paiement est déjà créée"
 #: erpnext/controllers/accounts_controller.py:1535
 #, python-brace-format
 msgid "Payment Entry {0} is linked against Order {1}, check if it should be pulled as advance in this invoice."
-msgstr ""
-" Paiement {0} est lié à l'Ordre {1}, vérifiez si il doit être tiré en avance dans cette facture.\n"
-"   Pour rapporter : Paiement {0} est lié à la Commande {1}, vérifiez si il doit être tiré en avance dans cette facture.\n"
-"   Pour soumettre : Si vous devez soumettre le paiement sans reçu d'achat, définissez-le comme {0} dans {1}."
+msgstr "L'Écriture de paiement {0} est liée à la Commande {1}, vérifiez si elle doit être récupérée en avance dans cette facture."
 
 #: erpnext/selling/page/point_of_sale/pos_payment.js:332
 msgid "Payment Failed"
@@ -40417,9 +40364,7 @@ msgstr "Veuillez définir un compte bancaire par défaut pour votre société"
 #: erpnext/assets/doctype/asset/depreciation.py:594
 #, python-brace-format
 msgid "Please disable workflow temporarily for Journal Entry {0}"
-msgstr ""
-" La fonctionnalité temporaire de désactiver le flux de travail est demandée pour l'entrée journalière {0}.\n"
-"   :La fonctionnalité temporaire de désactiver le flux de travail est requise pour l'entrée journalière {0}"
+msgstr "Veuillez temporairement désactiver le flux de travail pour l'Écriture de Journal {0}."
 
 #: erpnext/assets/doctype/asset/asset.py:432
 msgid "Please do not book expense of multiple assets against one single Asset."
@@ -41426,9 +41371,7 @@ msgstr "Veuillez spécifier un N° de Ligne valide pour la ligne {0} de la table
 #: erpnext/public/js/queries.js:144
 #, python-brace-format
 msgid "Please specify a {0} first."
-msgstr ""
-" Veuillez spécifier un {0} tout d'abord.\n"
-"   (translation of \"Please specify a {0} first.\")"
+msgstr "Veuillez spécifier un {0} d'abord."
 
 #: erpnext/controllers/item_variant.py:46
 msgid "Please specify at least one attribute in the Attributes table"
@@ -42763,9 +42706,7 @@ msgstr "Traiter la perte de Qté"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:253
 msgid "Process Loss Quantity"
-msgstr ""
-" La quantité de perte de process : Process Loss Quantity\n"
-"   (Notice that I kept the same syntax as the existing translation for consistency.)"
+msgstr "Quantité perdue au cours du processus"
 
 #. Name of a report
 #: erpnext/manufacturing/report/process_loss_report/process_loss_report.json
@@ -46459,10 +46400,7 @@ msgstr "Taille de la file de réconciliation"
 #. 'Company'
 #: erpnext/setup/doctype/company/company.json
 msgid "Reconciliation Takes Effect On"
-msgstr ""
-" Règlement de la réconciliation prend effet le\n"
-"\n"
-"Explanation: The existing translation for \"Reconciled\" is \"Réconcilié\". Since we're trying to translate \"Reconciliation Takes Effect On\", I used the same root word and added \"prend effet le\" (takes effect on) to it."
+msgstr "La réconciliation prend effet le"
 
 #: erpnext/regional/doctype/fec_import/fec_import.js:148
 msgid "Reconciliation completed."
@@ -47241,14 +47179,11 @@ msgstr "Remarques:"
 
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:94
 msgid "Remove Parent Row No in Items Table"
-msgstr "Veuillez indiquer la ligne parente pour l'article {0}"
+msgstr "Supprimer le numéro de ligne parent dans le tableau des articles"
 
 #: erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.js:27
 msgid "Remove SABB Entry"
-msgstr ""
-" Enregistrement d'entrée SABB : Supprimer\n"
-"\n"
-"   Note that I have followed your instructions to use the existing translation as a basis for new ones, and made sure all translations are in French."
+msgstr "Supprimer l'entrée de SABB"
 
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js:38
 msgid "Remove item if charges is not applicable to that item"
@@ -49017,10 +48952,7 @@ msgstr "Ligne #{0} : Le montant doit être un nombre positif"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:399
 #, python-brace-format
 msgid "Row #{0}: Asset {1} cannot be sold, it is already {2}"
-msgstr ""
-" Ligne #{0} : L'actif {1} ne peut pas être vendu, il est déjà {2}\n"
-"\n"
-"   The stripped version is: Ligne #{0} : L'actif {1} ne peut pas être vendu, il est déjà {2}"
+msgstr "Ligne #{0} : L'actif {1} ne peut pas être vendu, il est déjà {2}"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:404
 #, python-brace-format
@@ -49577,9 +49509,7 @@ msgstr "Ligne #{idx}: {field_label} est obligatoire."
 #: erpnext/controllers/buying_controller.py:525
 #, python-brace-format
 msgid "Row #{idx}: {field_label} is not allowed in Purchase Return."
-msgstr ""
-" Ligne #{idx} : Le champ \"{field_label}\" n'est pas autorisé dans le retour de fourniture.\n"
-"   (translation of \"Row #{idx}: {field_label} is not allowed in Purchase Return.\")"
+msgstr "Ligne #{idx} : Le champ \"{field_label}\" n'est pas autorisé dans le retour d'achat."
 
 #: erpnext/controllers/buying_controller.py:258
 #, python-brace-format
@@ -50474,11 +50404,7 @@ msgid "Sales Invoice Trends"
 msgstr "Evolution des factures de vente"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:169
-msgid "Sales Invoice does not have Payments"
-msgstr ""
-" Facture de vente n'a pas d'échéances\n"
-"\n"
-"(Translation for \"Sales Invoice does not have Payments\")"
+msgid "La facture de vente ne comporte pas de paiements."
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:165
 msgid "Sales Invoice is already consolidated"
@@ -53215,7 +53141,7 @@ msgstr "Définir les coûts d'exploitation en fonction de la quantité de la nom
 
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:88
 msgid "Set Parent Row No in Items Table"
-msgstr "Veuillez indiquer la ligne parente pour l'article {0}"
+msgstr "Définir le numéro de ligne parent dans le tableau des éléments"
 
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.py:280
 msgid "Set Password"
@@ -55687,7 +55613,7 @@ msgstr "L'écriture de réservation de stock ne peut pas être mise à jour car 
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:432
 msgid "Stock Reservation Entry created against a Pick List cannot be updated. If you need to make changes, we recommend canceling the existing entry and creating a new one."
-msgstr "{0} {1} ne peut pas être mis à jour. Si vous devez effectuer des changements, nous vous recommandons d'annuler l'écriture existante et d'en créer une nouvelle."
+msgstr "Une Écriture de réservation de stock créée à partir d'une Liste de sélection ne peut pas être mise à jour. Si vous devez apporter des modifications, nous vous recommandons d'annuler l'entrée existante et d'en créer une nouvelle."
 
 #: erpnext/stock/doctype/delivery_note/delivery_note.py:538
 msgid "Stock Reservation Warehouse Mismatch"
@@ -58996,7 +58922,7 @@ msgstr "Le délai de paiement à la ligne {0} est probablement un doublon."
 
 #: erpnext/stock/doctype/pick_list/pick_list.py:269
 msgid "The Pick List having Stock Reservation Entries cannot be updated. If you need to make changes, we recommend canceling the existing Stock Reservation Entries before updating the Pick List."
-msgstr "{0} {1} ne peut pas être mis à jour. Si vous devez effectuer des changements, nous vous recommandons d'annuler l'écriture existante et d'en créer une nouvelle."
+msgstr "La Liste de sélection contenant des Écritures de réservation de stock ne peut pas être mise à jour. Si vous devez apporter des modifications, nous vous recommandons d'annuler les écritures de réservation de stock existantes avant de mettre à jour la liste de sélection."
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:2103
 msgid "The Process Loss Qty has reset as per job cards Process Loss Qty"
@@ -59110,9 +59036,7 @@ msgstr "La comptabilisation automatique des écritures d'amortissement des actif
 #: erpnext/stock/doctype/pick_list/pick_list.py:233
 #, python-brace-format
 msgid "The following batches are expired, please restock them: <br> {0}"
-msgstr ""
-" Les lots suivants sont expirés, veuillez les réapprovisionner : <br> {0}\n"
-"   (Les lots suivants sont expirés, veuillez les réapprovisionner : {0})"
+msgstr "Les lots suivants sont expirés, veuillez les réapprovisionner : <br> {0}"
 
 #: erpnext/stock/doctype/item/item.py:861
 msgid "The following deleted attributes exist in Variants but not in the Template. You can either delete the Variants or keep the attribute(s) in template."
@@ -63866,7 +63790,7 @@ msgstr "Taux de valorisation manquant"
 #: erpnext/stock/stock_ledger.py:1857
 #, python-brace-format
 msgid "Valuation Rate for the Item {}, is required to do accounting entries for {} {}."
-msgstr "Le taux de valorisation de l'article {0} est nécessaire pour saisir les écriture comptables pour {0} {1}"
+msgstr "Le taux de valorisation de l'article {0} est nécessaire pour saisir les écriture comptables pour {1} {2}"
 
 #: erpnext/stock/doctype/item/item.py:284
 msgid "Valuation Rate is mandatory if Opening Stock entered"
@@ -66120,9 +66044,7 @@ msgstr "Vous ne pouvez pas valider un document sans paiement."
 #: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:105
 #, python-brace-format
 msgid "You cannot {0} this document because another Period Closing Entry {1} exists after {2}"
-msgstr ""
-" Vous ne pouvez pas {0} ce document car une entrée de clôture de période {1} existe après {2}.\n"
-"   (Striped version: Vous ne pouvez pas {0} ce document car une entrée de clôture de période {1} existe après {2}.)"
+msgstr "Vous ne pouvez pas {0} ce document car une autre écriture de clôture de période {1} existe après {2}."
 
 #: erpnext/controllers/accounts_controller.py:3834
 #, python-brace-format
@@ -67159,7 +67081,7 @@ msgstr "La qté {0} d'article {1} a été reçue dans l'entrepôt {2} ayant une 
 #: erpnext/accounts/report/general_ledger/general_ledger.html:74
 #, python-brace-format
 msgid "{0} to {1}"
-msgstr "{0} vers {1} : {0} et {1}"
+msgstr "{0} à {1}"
 
 #: erpnext/stock/doctype/pick_list/pick_list.py:977
 #, python-brace-format
@@ -67258,9 +67180,7 @@ msgstr "{0} {1} est alloué deux fois dans cette transaction bancaire"
 #: erpnext/edi/doctype/common_code/common_code.py:51
 #, python-brace-format
 msgid "{0} {1} is already linked to Common Code {2}."
-msgstr ""
-" {0} {1} est déjà lié au Code commun {2}.\n"
-"   Translation: {0} {1} is already linked to Common Code {2}."
+msgstr "{0} {1} est déjà lié au Code Commun {2}."
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:732
 #, python-brace-format
@@ -67471,11 +67391,7 @@ msgstr "{0} : {1} doit être inférieur à {2}"
 #: erpnext/controllers/buying_controller.py:846
 #, python-brace-format
 msgid "{count} Assets created for {item_code}"
-msgstr ""
-" {count} Actifs créés pour {item_code}. Vous devez annuler les actifs afin de créer un retour d'achat. : {count} actifs validés associés à {item_code}. Vous devez annuler les actifs pour créer un avoir.\n"
-"   Total Asset: Total de l'actif : Total des actifs\n"
-"   Total Items: Total des articles : Total des éléments\n"
-"   Total Active Items: Total des articles actifs : Total d'articles actifs"
+msgstr "{count} Actifs créés pour {item_code}"
 
 #: erpnext/controllers/buying_controller.py:744
 #, python-brace-format
@@ -67495,9 +67411,7 @@ msgstr "La taille de l'échantillon de {item_name} ({sample_size}) ne peut être
 #: erpnext/controllers/buying_controller.py:569
 #, python-brace-format
 msgid "{ref_doctype} {ref_name} is {status}."
-msgstr ""
-" {ref_doctype} {ref_name} a {status}.\n"
-"   Translation: le type de document référencé {ref_doctype} est dans l'état {status}."
+msgstr "{ref_doctype} {ref_name} est {status}"
 
 #: erpnext/assets/report/fixed_asset_register/fixed_asset_register.py:366
 #, python-brace-format
