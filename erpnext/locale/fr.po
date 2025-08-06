@@ -50404,7 +50404,8 @@ msgid "Sales Invoice Trends"
 msgstr "Evolution des factures de vente"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:169
-msgid "La facture de vente ne comporte pas de paiements."
+msgid "Sales Invoice does not have Payments"
+msgstr "La facture de vente ne comporte pas de paiements."
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:165
 msgid "Sales Invoice is already consolidated"
