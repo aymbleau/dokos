@@ -12039,7 +12039,7 @@ msgstr "La société {0} est ajoutée plus d'une fois"
 
 #: setup/setup_wizard/operations/taxes_setup.py:14
 msgid "Company {} does not exist yet. Taxes setup aborted."
-msgstr "Société {0} n'existe pas"
+msgstr "Société {} n'existe pas. Configuration des taxes annulée."
 
 #: accounts/doctype/pos_invoice/pos_invoice.py:448
 msgid "Company {} does not match with POS Profile Company {}"
@@ -17531,7 +17531,7 @@ msgstr "Ecriture de dépréciation liés à actif {0}"
 #: assets/doctype/asset/depreciation.py:280
 #: assets/doctype/asset_value_adjustment/asset_value_adjustment.py:80
 msgid "Depreciation Entry against {} worth {}"
-msgstr "Ecriture de dépréciation pour le document {0} valant {1}"
+msgstr "Écriture de dépréciation pour le document {0} valant {1}"
 
 #. Label of the depreciation_expense_account (Link) field in DocType 'Asset
 #. Category Account'
@@ -25358,7 +25358,7 @@ msgstr "Si vous avez besoin de réconcilier certaines transactions entre elles, 
 
 #: manufacturing/doctype/production_plan/production_plan.py:951
 msgid "If you still want to proceed, please disable 'Skip Available Sub Assembly Items' checkbox."
-msgstr "Si vous voulez continuer, activez {0}."
+msgstr "Si vous souhaitez tout de même continuer, veuillez décocher la case « Ignorer les sous-ensembles disponibles »."
 
 #: manufacturing/doctype/production_plan/production_plan.py:1666
 msgid "If you still want to proceed, please enable {0}."
@@ -46138,7 +46138,7 @@ msgstr "Supprimer (depuis une liste)"
 
 #: manufacturing/doctype/bom_creator/bom_creator.py:103
 msgid "Remove Parent Row No in Items Table"
-msgstr "Veuillez indiquer la ligne parente pour l'article {0}"
+msgstr "Supprimer le numéro de ligne parent dans le tableau des articles"
 
 #: stock/doctype/landed_cost_voucher/landed_cost_voucher.js:36
 msgid "Remove item if charges is not applicable to that item"
@@ -51619,7 +51619,7 @@ msgstr "Définir les coûts d'exploitation en fonction de la quantité de la nom
 
 #: manufacturing/doctype/bom_creator/bom_creator.py:97
 msgid "Set Parent Row No in Items Table"
-msgstr "Veuillez indiquer la ligne parente pour l'article {0}"
+msgstr "Définir le numéro de ligne parent dans le tableau des articles"
 
 #: buying/doctype/request_for_quotation/request_for_quotation.py:263
 msgid "Set Password"
@@ -51632,7 +51632,7 @@ msgstr "Définir une date de comptabilisation"
 
 #: manufacturing/doctype/bom/bom.js:870
 msgid "Set Process Loss Item Quantity"
-msgstr "Définir la quantité d'éléments de perte de transformation"
+msgstr "Définir la quantité d'articles de perte de transformation"
 
 #: projects/doctype/project/project.js:133
 #: projects/doctype/project/project.js:141
@@ -54051,7 +54051,7 @@ msgstr "L'écriture de réservation de stock ne peut pas être mise à jour car 
 
 #: stock/doctype/stock_reservation_entry/stock_reservation_entry.py:386
 msgid "Stock Reservation Entry created against a Pick List cannot be updated. If you need to make changes, we recommend canceling the existing entry and creating a new one."
-msgstr "{0} {1} ne peut pas être mis à jour. Si vous devez effectuer des changements, nous vous recommandons d'annuler l'écriture existante et d'en créer une nouvelle."
+msgstr "Une Écriture de réservation de stock créée à partir d'une Liste de sélection ne peut pas être mise à jour. Si vous devez apporter des modifications, nous vous recommandons d'annuler l'entrée existante et d'en créer une nouvelle."
 
 #: stock/doctype/delivery_note/delivery_note.py:664
 msgid "Stock Reservation Warehouse Mismatch"
@@ -57266,7 +57266,7 @@ msgstr "Le délai de paiement à la ligne {0} est probablement un doublon."
 
 #: stock/doctype/pick_list/pick_list.py:241
 msgid "The Pick List having Stock Reservation Entries cannot be updated. If you need to make changes, we recommend canceling the existing Stock Reservation Entries before updating the Pick List."
-msgstr "{0} {1} ne peut pas être mis à jour. Si vous devez effectuer des changements, nous vous recommandons d'annuler l'écriture existante et d'en créer une nouvelle."
+msgstr "La Liste de sélection contenant des Écritures de réservation de stock ne peut pas être mise à jour. Si vous devez apporter des modifications, nous vous recommandons d'annuler les écritures de réservation de stock existantes avant de mettre à jour la liste de sélection."
 
 #: stock/doctype/stock_entry/stock_entry.py:1891
 msgid "The Process Loss Qty has reset as per job cards Process Loss Qty"
@@ -62046,7 +62046,7 @@ msgstr "Taux de valorisation manquant"
 
 #: stock/stock_ledger.py:1833
 msgid "Valuation Rate for the Item {0}, is required to do accounting entries for {1} {2}."
-msgstr "Le taux de valorisation de l'article {0} est nécessaire pour saisir les écriture comptables pour {0} {1}"
+msgstr "Le taux de valorisation de l'article {0} est nécessaire pour saisir les écriture comptables pour {1} {2}"
 
 #: stock/doctype/item/item.py:283
 msgid "Valuation Rate is mandatory if Opening Stock entered"
