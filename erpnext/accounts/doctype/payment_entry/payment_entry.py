@@ -1602,6 +1602,7 @@ class PaymentEntry(AccountsController):
 			"voucher_type": "Payment Entry",
 			"voucher_no": self.name,
 			"voucher_detail_no": invoice.name,
+			"accounting_journal": self.accounting_journal,  # @dokos
 		}
 		if invoice.reconcile_effect_on:
 			posting_date = invoice.reconcile_effect_on
@@ -1678,7 +1679,7 @@ class PaymentEntry(AccountsController):
 						else self.base_paid_amount / self.transaction_exchange_rate,
 						"credit": self.base_paid_amount,
 						"cost_center": self.cost_center,
-						"accounting_journal": self.accounting_journal,
+						"accounting_journal": self.accounting_journal,  # @dokos
 						"post_net_value": True,
 					},
 					item=self,
@@ -1697,7 +1698,7 @@ class PaymentEntry(AccountsController):
 						else self.base_received_amount / self.transaction_exchange_rate,
 						"debit": self.base_received_amount,
 						"cost_center": self.cost_center,
-						"accounting_journal": self.accounting_journal,
+						"accounting_journal": self.accounting_journal,  # @dokos
 					},
 					item=self,
 				)
@@ -1716,7 +1717,7 @@ class PaymentEntry(AccountsController):
 							"debit_in_account_currency": self.paid_amount,
 							"debit": self.base_paid_amount,
 							"cost_center": self.cost_center,
-							"accounting_journal": self.accounting_journal,
+							"accounting_journal": self.accounting_journal,  # @dokos
 						},
 						item=self,
 					)
@@ -1731,7 +1732,7 @@ class PaymentEntry(AccountsController):
 							"debit_in_account_currency": self.paid_amount,
 							"debit": self.base_paid_amount,
 							"cost_center": self.cost_center,
-							"accounting_journal": self.accounting_journal,
+							"accounting_journal": self.accounting_journal,  # @dokos
 						},
 						item=self,
 					)

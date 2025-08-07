@@ -1232,6 +1232,9 @@ class JournalEntry(AccountsController):
 					"finance_book": self.finance_book,
 					"advance_voucher_type": d.advance_voucher_type,
 					"advance_voucher_no": d.advance_voucher_no,
+					"accounting_journal": d.accounting_journal,  # @dokos
+					"accounting_entry_number": self.flags.accounting_entry_number,  # @dokos
+					"is_advance": d.is_advance,  # @dokos
 				}
 
 				if d.reference_type in advance_doctypes:
