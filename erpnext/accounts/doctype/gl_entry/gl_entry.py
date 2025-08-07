@@ -364,7 +364,6 @@ def update_outstanding_amt(
 		select sum(debit_in_account_currency) - sum(credit_in_account_currency)
 		from `tabGL Entry`
 		where against_voucher_type=%s and against_voucher=%s
-		and is_cancelled = 0
 		and voucher_type != 'Invoice Discounting'
 		{party_condition} {account_condition}""",
 			(against_voucher_type, against_voucher),
@@ -377,13 +376,12 @@ def update_outstanding_amt(
 	elif against_voucher_type == "Journal Entry":
 		against_voucher_amount = flt(
 			frappe.db.sql(
-				"""
+				f"""
 			select sum(debit_in_account_currency) - sum(credit_in_account_currency)
 			from `tabGL Entry` where voucher_type = 'Journal Entry' and voucher_no = %s
-			and is_cancelled = 0
-			and account = %s and (against_voucher is null or against_voucher='' or against_voucher=%s) {party_condition}""",
-				(against_voucher, account, against_voucher),
-			)[0][0],
+			and account = %s and (against_voucher is null or against_voucher='') {party_condition}""",
+				(against_voucher, account),
+			)[0][0]
 		)
 
 		if not against_voucher_amount:
