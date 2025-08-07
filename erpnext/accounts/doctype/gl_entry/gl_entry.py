@@ -359,7 +359,7 @@ def update_outstanding_amt(
 
 	# get final outstanding amt
 	bal = flt(
-		frappe.db.sql(  # @dokos
+		frappe.db.sql(
 			f"""
 		select sum(debit_in_account_currency) - sum(credit_in_account_currency)
 		from `tabGL Entry`
@@ -374,7 +374,7 @@ def update_outstanding_amt(
 	if against_voucher_type == "Purchase Invoice":
 		bal = -bal
 	elif against_voucher_type == "Journal Entry":
-		against_voucher_amount = flt(  # @dokos
+		against_voucher_amount = flt(
 			frappe.db.sql(
 				f"""
 			select sum(debit_in_account_currency) - sum(credit_in_account_currency)
