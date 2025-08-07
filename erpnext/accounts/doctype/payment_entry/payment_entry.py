@@ -183,6 +183,7 @@ class PaymentEntry(AccountsController):
 		self.validate_reference_documents()
 		self.set_amounts()
 		self.validate_amounts()
+		self.set_advance_reference_for_down_payments()  # @dokos
 
 		add_regional_taxes(self)
 
@@ -209,12 +210,10 @@ class PaymentEntry(AccountsController):
 	def on_submit(self):
 		if self.difference_amount:
 			frappe.throw(_("Difference Amount must be zero"))
+		self.update_payment_requests()
 		self.make_gl_entries()
 		self.update_outstanding_amounts()
 		self.update_payment_schedule()
-		self.update_payment_requests()
-		self.make_advance_payment_ledger_entries()
-		self.update_advance_paid()  # advance_paid_status depends on the payment request amount
 		self.set_status()
 
 	def validate_for_repost(self):
@@ -316,13 +315,11 @@ class PaymentEntry(AccountsController):
 			"Advance Payment Ledger Entry",
 		)
 		super().on_cancel()
+		self.update_payment_requests(cancel=True)
 		self.make_gl_entries(cancel=1)
 		self.update_outstanding_amounts()
 		self.delink_advance_entry_references()
 		self.update_payment_schedule(cancel=1)
-		self.update_payment_requests(cancel=True)
-		self.make_advance_payment_ledger_entries()
-		self.update_advance_paid()  # advance_paid_status depends on the payment request amount
 		self.set_status()
 
 	def update_payment_requests(self, cancel=False):
@@ -1481,23 +1478,27 @@ class PaymentEntry(AccountsController):
 						dr_or_cr + "_in_transaction_currency": d.allocated_amount
 						if self.transaction_currency == self.party_account_currency
 						else allocated_amount_in_company_currency / self.transaction_exchange_rate,
+						"advance_voucher_type": d.advance_voucher_type,
+						"advance_voucher_no": d.advance_voucher_no,
 					},
 					item=self,
 				)
 			)
 
-			if self.book_advance_payments_in_separate_party_account:
-				if d.reference_doctype in advance_payment_doctypes:
-					# Upon reconciliation, whole ledger will be reposted. So, reference to SO/PO is fine
-					gle.update(
-						{
-							"against_voucher_type": d.reference_doctype,
-							"against_voucher": d.reference_name,
-						}
-					)
-				else:
-					# Do not reference Invoices while Advance is in separate party account
-					gle.update({"against_voucher_type": self.doctype, "against_voucher": self.name})
+			if d.reference_doctype in advance_payment_doctypes:
+				# advance reference
+				gle.update(
+					{
+						"against_voucher_type": self.doctype,
+						"against_voucher": self.name,
+						"advance_voucher_type": d.reference_doctype,
+						"advance_voucher_no": d.reference_name,
+					}
+				)
+
+			elif self.get("book_advance_payments_in_separate_party_account"):  # @dokos
+				# Do not reference Invoices while Advance is in separate party account
+				gle.update({"against_voucher_type": self.doctype, "against_voucher": self.name})
 			else:
 				gle.update(
 					{
@@ -1602,6 +1603,7 @@ class PaymentEntry(AccountsController):
 			"voucher_type": "Payment Entry",
 			"voucher_no": self.name,
 			"voucher_detail_no": invoice.name,
+			"accounting_journal": self.accounting_journal,  # @dokos
 		}
 		if invoice.reconcile_effect_on:
 			posting_date = invoice.reconcile_effect_on
@@ -1628,6 +1630,8 @@ class PaymentEntry(AccountsController):
 			{
 				"against_voucher_type": invoice.reference_doctype,
 				"against_voucher": invoice.reference_name,
+				"advance_voucher_type": invoice.advance_voucher_type,
+				"advance_voucher_no": invoice.advance_voucher_no,
 				"posting_date": posting_date,
 			}
 		)
@@ -1652,6 +1656,8 @@ class PaymentEntry(AccountsController):
 			{
 				"against_voucher_type": "Payment Entry",
 				"against_voucher": self.name,
+				"advance_voucher_type": invoice.advance_voucher_type,
+				"advance_voucher_no": invoice.advance_voucher_no,
 			}
 		)
 		gle = self.get_gl_dict(
@@ -1674,7 +1680,7 @@ class PaymentEntry(AccountsController):
 						else self.base_paid_amount / self.transaction_exchange_rate,
 						"credit": self.base_paid_amount,
 						"cost_center": self.cost_center,
-						"accounting_journal": self.accounting_journal,
+						"accounting_journal": self.accounting_journal,  # @dokos
 						"post_net_value": True,
 					},
 					item=self,
@@ -1693,7 +1699,7 @@ class PaymentEntry(AccountsController):
 						else self.base_received_amount / self.transaction_exchange_rate,
 						"debit": self.base_received_amount,
 						"cost_center": self.cost_center,
-						"accounting_journal": self.accounting_journal,
+						"accounting_journal": self.accounting_journal,  # @dokos
 					},
 					item=self,
 				)
@@ -1712,7 +1718,7 @@ class PaymentEntry(AccountsController):
 							"debit_in_account_currency": self.paid_amount,
 							"debit": self.base_paid_amount,
 							"cost_center": self.cost_center,
-							"accounting_journal": self.accounting_journal,
+							"accounting_journal": self.accounting_journal,  # @dokos
 						},
 						item=self,
 					)
@@ -1727,7 +1733,7 @@ class PaymentEntry(AccountsController):
 							"debit_in_account_currency": self.paid_amount,
 							"debit": self.base_paid_amount,
 							"cost_center": self.cost_center,
-							"accounting_journal": self.accounting_journal,
+							"accounting_journal": self.accounting_journal,  # @dokos
 						},
 						item=self,
 					)
@@ -1862,29 +1868,6 @@ class PaymentEntry(AccountsController):
 			conversion_rate = self.source_exchange_rate
 
 		return flt(gl_dict.get(field, 0) / (conversion_rate or 1))
-
-	def update_advance_paid(self):
-		if self.payment_type not in ("Receive", "Pay") or not self.party:
-			return
-
-		advance_payment_doctypes = get_advance_payment_doctypes()
-		for d in self.get("references"):
-			if d.allocated_amount and d.reference_doctype in advance_payment_doctypes:
-				frappe.get_lazy_doc(
-					d.reference_doctype, d.reference_name, for_update=True
-				).set_total_advance_paid()
-
-			if d.allocated_amount and d.reference_doctype == "Sales Invoice":  # @dokos
-				for so in frappe.get_all(
-					"Sales Invoice Item",
-					filters={
-						"parenttype": "Sales Invoice",
-						"parent": d.reference_name,
-						"sales_order": ("is", "set"),
-					},
-					pluck="sales_order",
-				):
-					frappe.get_doc("Sales Order", so, for_update=True).set_total_advance_paid()
 
 	def on_recurring(self, reference_doc, auto_repeat_doc):
 		self.reference_no = reference_doc.name
@@ -2282,6 +2265,23 @@ class PaymentEntry(AccountsController):
 			if key in payment_requests:
 				ref.payment_request = payment_requests[key]
 				del payment_requests[key]  # to avoid duplicate allocation
+
+	def set_advance_reference_for_down_payments(self):  # @dokos
+		for ref in self.references:
+			if ref.reference_doctype == "Sales Invoice" and frappe.db.get_value(
+				ref.reference_doctype, ref.reference_name, "is_down_payment_invoice"
+			):
+				if sales_order := frappe.db.get_value(
+					"Sales Invoice Item",
+					{
+						"parenttype": ref.reference_doctype,
+						"parent": ref.reference_name,
+						"sales_order": ("is", "set"),
+					},
+					"sales_order",
+				):
+					ref.advance_voucher_type = "Sales Order"
+					ref.advance_voucher_no = sales_order
 
 
 def get_matched_payment_request_of_references(references=None):
