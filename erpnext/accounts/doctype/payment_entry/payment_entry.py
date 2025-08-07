@@ -183,6 +183,7 @@ class PaymentEntry(AccountsController):
 		self.validate_reference_documents()
 		self.set_amounts()
 		self.validate_amounts()
+		self.set_advance_reference_for_down_payments()  # @dokos
 
 		add_regional_taxes(self)
 
@@ -2264,6 +2265,23 @@ class PaymentEntry(AccountsController):
 			if key in payment_requests:
 				ref.payment_request = payment_requests[key]
 				del payment_requests[key]  # to avoid duplicate allocation
+
+	def set_advance_reference_for_down_payments(self):  # @dokos
+		for ref in self.references:
+			if ref.reference_doctype == "Sales Invoice" and frappe.db.get_value(
+				ref.reference_doctype, ref.reference_name, "is_down_payment_invoice"
+			):
+				if sales_order := frappe.db.get_value(
+					"Sales Invoice Item",
+					{
+						"parenttype": ref.reference_doctype,
+						"parent": ref.reference_name,
+						"sales_order": ("is", "set"),
+					},
+					"sales_order",
+				):
+					ref.advance_voucher_type = "Sales Order"
+					ref.advance_voucher_no = sales_order
 
 
 def get_matched_payment_request_of_references(references=None):
