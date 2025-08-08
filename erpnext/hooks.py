@@ -485,9 +485,13 @@ doc_events = {
 	"Sales Invoice": {
 		"on_submit": [
 			"erpnext.regional.italy.utils.sales_invoice_on_submit",
-			"erpnext.accounts.doctype.subscription.subscription.update_subscription_state",
+			"erpnext.accounts.doctype.dunning.dunning.resolve_dunning_for_credit_note",
 		],
-		"on_cancel": ["erpnext.regional.italy.utils.sales_invoice_on_cancel"],
+		"on_cancel": [
+			"erpnext.regional.italy.utils.sales_invoice_on_cancel",
+			"erpnext.accounts.doctype.dunning.dunning.resolve_dunning_for_credit_note",
+		],
+		"on_trash": "erpnext.regional.check_deletion_permission",
 	},
 	"Purchase Invoice": {
 		"validate": [
