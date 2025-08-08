@@ -63,7 +63,6 @@
   "net_total",
   "taxes_section",
   "taxes_and_charges",
-  "section_break_40",
   "taxes",
   "section_break_43",
   "base_total_taxes_and_charges",
@@ -719,6 +718,7 @@
    "options": "fa fa-money"
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "tax_category",
    "fieldtype": "Link",
    "hide_days": 1,
@@ -736,14 +736,6 @@
    "oldfieldtype": "Button",
    "options": "Shipping Rule",
    "print_hide": 1
-  },
-  {
-   "depends_on": "eval:doc.customer",
-   "fieldname": "section_break_40",
-   "fieldtype": "Section Break",
-   "hide_border": 1,
-   "hide_days": 1,
-   "hide_seconds": 1
   },
   {
    "fieldname": "taxes_and_charges",
@@ -1753,7 +1745,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-08-08 09:40:17.555009",
+ "modified": "2025-08-08 10:51:20.521057",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",

@@ -59,7 +59,6 @@
   "net_total",
   "taxes_section",
   "taxes_and_charges",
-  "section_break_41",
   "taxes",
   "section_break_44",
   "base_total_taxes_and_charges",
@@ -630,6 +629,7 @@
    "options": "uil uil-money-bill"
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "tax_category",
    "fieldtype": "Link",
    "label": "Tax Category",
@@ -647,12 +647,6 @@
    "oldfieldtype": "Button",
    "options": "Shipping Rule",
    "print_hide": 1
-  },
-  {
-   "depends_on": "eval:doc.customer",
-   "fieldname": "section_break_41",
-   "fieldtype": "Section Break",
-   "hide_border": 1
   },
   {
    "fieldname": "taxes_and_charges",
@@ -1429,7 +1423,7 @@
  "idx": 146,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-08-08 09:40:57.269359",
+ "modified": "2025-08-08 10:52:12.400389",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Delivery Note",

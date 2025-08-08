@@ -71,7 +71,6 @@
   "net_total",
   "taxes_section",
   "taxes_and_charges",
-  "section_break_40",
   "taxes",
   "section_break_43",
   "base_total_taxes_and_charges",
@@ -792,17 +791,12 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "tax_category",
    "fieldtype": "Link",
    "label": "Tax Category",
    "options": "Tax Category",
    "print_hide": 1
-  },
-  {
-   "depends_on": "eval:doc.customer",
-   "fieldname": "section_break_40",
-   "fieldtype": "Section Break",
-   "hide_border": 1
   },
   {
    "fieldname": "taxes",
@@ -1988,7 +1982,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2025-08-08 09:39:11.688591",
+ "modified": "2025-08-08 10:52:43.270688",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",

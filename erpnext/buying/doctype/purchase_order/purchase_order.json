@@ -13,6 +13,7 @@
   "naming_series",
   "supplier",
   "supplier_name",
+  "tax_category",
   "order_confirmation_no",
   "order_confirmation_date",
   "get_items_from_open_material_requests",
@@ -39,6 +40,11 @@
   "price_list_currency",
   "plc_conversion_rate",
   "ignore_pricing_rule",
+  "shipping_section",
+  "shipping_rule",
+  "column_break_50",
+  "incoterm",
+  "named_place",
   "before_items_section",
   "scan_barcode",
   "set_from_warehouse",
@@ -64,13 +70,6 @@
   "supplied_items",
   "taxes_section",
   "taxes_and_charges",
-  "column_break_53",
-  "tax_category",
-  "column_break_50",
-  "shipping_rule",
-  "incoterm",
-  "named_place",
-  "section_break_52",
   "taxes",
   "totals",
   "base_taxes_and_charges_added",
@@ -109,7 +108,6 @@
   "contact_display",
   "contact_mobile",
   "contact_email",
-  "shipping_address_section",
   "dispatch_address",
   "dispatch_address_display",
   "column_break_99",
@@ -404,6 +402,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "currency_and_price_list",
    "fieldtype": "Section Break",
    "label": "Currency and Price List",
@@ -486,6 +485,7 @@
    "options": "Warehouse"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "items_section",
    "fieldtype": "Section Break",
    "hide_border": 1,
@@ -510,6 +510,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "section_break_48",
    "fieldtype": "Section Break",
    "label": "Pricing Rules"
@@ -523,6 +524,7 @@
   },
   {
    "collapsible_depends_on": "supplied_items",
+   "depends_on": "eval:doc.supplier",
    "fieldname": "raw_material_details",
    "fieldtype": "Section Break",
    "label": "Raw Materials Supplied"
@@ -539,6 +541,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "sb_last_purchase",
    "fieldtype": "Section Break"
   },
@@ -597,13 +600,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "taxes_section",
-   "fieldtype": "Section Break",
-   "hide_border": 1,
-   "oldfieldtype": "Section Break",
-   "options": "uil uil-money-bill"
-  },
-  {
    "fieldname": "taxes_and_charges",
    "fieldtype": "Link",
    "label": "Purchase Taxes and Charges Template",
@@ -624,11 +620,6 @@
    "print_hide": 1
   },
   {
-   "fieldname": "section_break_52",
-   "fieldtype": "Section Break",
-   "hide_border": 1
-  },
-  {
    "fieldname": "taxes",
    "fieldtype": "Table",
    "label": "Purchase Taxes and Charges",
@@ -638,6 +629,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "sec_tax_breakup",
    "fieldtype": "Section Break",
    "label": "Tax Breakup"
@@ -652,9 +644,9 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "totals",
    "fieldtype": "Section Break",
-   "label": "Taxes and Charges",
    "oldfieldtype": "Section Break",
    "options": "uil uil-money-bill"
   },
@@ -728,6 +720,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "discount_section",
    "fieldtype": "Section Break",
    "label": "Additional Discount"
@@ -766,6 +759,7 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "totals_section",
    "fieldtype": "Section Break",
    "label": "Totals"
@@ -1071,6 +1065,7 @@
    "label": "Update Auto Repeat Reference"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "tax_category",
    "fieldtype": "Link",
    "label": "Tax Category",
@@ -1106,9 +1101,11 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "before_items_section",
    "fieldtype": "Section Break",
-   "hide_border": 1
+   "hide_border": 1,
+   "label": "Order Lines"
   },
   {
    "fieldname": "items_col_break",
@@ -1146,6 +1143,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "accounting_dimensions_section",
    "fieldtype": "Section Break",
    "label": "Accounting Dimensions "
@@ -1201,18 +1199,9 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "column_break_53",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "address_and_contact_tab",
    "fieldtype": "Tab Break",
    "label": "Address & Contact"
-  },
-  {
-   "fieldname": "company_shipping_address_section",
-   "fieldtype": "Section Break",
-   "label": "Company Shipping Address"
   },
   {
    "fieldname": "company_billing_address_section",
@@ -1307,6 +1296,19 @@
    "hidden": 1,
    "label": "Has Unit Price Items",
    "no_copy": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "shipping_section",
+   "fieldtype": "Section Break",
+   "label": "Shipping"
+  },
+  {
+   "depends_on": "eval:doc.supplier",
+   "fieldname": "taxes_section",
+   "fieldtype": "Section Break",
+   "hide_border": 1,
+   "label": "Taxes and Charges"
   }
  ],
  "grid_page_length": 50,
@@ -1314,7 +1316,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-03-03 16:48:08.697520",
+ "modified": "2025-08-08 10:45:07.591388",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Purchase Order",

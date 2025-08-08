@@ -11,9 +11,10 @@
   "supplier_section",
   "title",
   "naming_series",
+  "company",
   "supplier",
   "supplier_name",
-  "company",
+  "tax_category",
   "column_break1",
   "status",
   "transaction_date",
@@ -33,6 +34,11 @@
   "price_list_currency",
   "plc_conversion_rate",
   "ignore_pricing_rule",
+  "shipping_section",
+  "shipping_rule",
+  "column_break_36",
+  "incoterm",
+  "named_place",
   "items_section",
   "items",
   "section_break_22",
@@ -46,13 +52,6 @@
   "net_total",
   "taxes_section",
   "taxes_and_charges",
-  "column_break_34",
-  "tax_category",
-  "column_break_36",
-  "shipping_rule",
-  "incoterm",
-  "named_place",
-  "section_break_38",
   "taxes",
   "totals",
   "base_taxes_and_charges_added",
@@ -257,6 +256,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "currency_and_price_list",
    "fieldtype": "Section Break",
    "label": "Currency and Price List",
@@ -322,9 +322,11 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "items_section",
    "fieldtype": "Section Break",
    "hide_border": 1,
+   "label": "Quotation Lines",
    "oldfieldtype": "Section Break",
    "options": "fa fa-shopping-cart"
   },
@@ -339,6 +341,7 @@
    "reqd": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "pricing_rule_details",
    "fieldtype": "Section Break",
    "label": "Pricing Rules"
@@ -351,6 +354,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "section_break_22",
    "fieldtype": "Section Break"
   },
@@ -408,6 +412,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "taxes_section",
    "fieldtype": "Section Break",
    "hide_border": 1,
@@ -416,6 +421,7 @@
    "options": "uil uil-money-bill"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "tax_category",
    "fieldtype": "Link",
    "label": "Tax Category",
@@ -431,11 +437,6 @@
    "fieldtype": "Link",
    "label": "Shipping Rule",
    "options": "Shipping Rule"
-  },
-  {
-   "fieldname": "section_break_38",
-   "fieldtype": "Section Break",
-   "hide_border": 1
   },
   {
    "fieldname": "taxes_and_charges",
@@ -457,6 +458,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "tax_breakup",
    "fieldtype": "Section Break",
    "label": "Tax Breakup"
@@ -471,6 +473,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "totals",
    "fieldtype": "Section Break",
    "oldfieldtype": "Section Break",
@@ -541,6 +544,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "section_break_41",
    "fieldtype": "Section Break",
    "label": "Additional Discount"
@@ -579,6 +583,7 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "section_break_46",
    "fieldtype": "Section Break",
    "label": "Totals"
@@ -834,10 +839,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "column_break_34",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "column_break_85",
    "fieldtype": "Column Break"
   },
@@ -919,6 +920,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "accounting_dimensions_section",
    "fieldtype": "Section Break",
    "label": "Accounting Dimensions"
@@ -930,6 +932,13 @@
    "hidden": 1,
    "label": "Has Unit Price Items",
    "no_copy": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
+   "fieldname": "shipping_section",
+   "fieldtype": "Section Break",
+   "label": "Shipping"
   }
  ],
  "grid_page_length": 50,
@@ -938,7 +947,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-04-30 14:41:01.067091",
+ "modified": "2025-08-08 10:15:37.344828",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier Quotation",
