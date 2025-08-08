@@ -17,6 +17,13 @@ frappe.ui.document_timeline_settings["Purchase Order"] = [
 		timeline_amount: "net_total",
 	},
 	{
+		doctype: "Blanket Order",
+		fields: ["workflow_state"],
+		timeline_date: "from_date",
+		link_field: "blanket_order",
+		link_field_doctype: "Purchase Order Item",
+	},
+	{
 		doctype: "Purchase Order",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",

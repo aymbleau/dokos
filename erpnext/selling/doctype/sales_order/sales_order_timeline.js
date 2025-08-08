@@ -11,9 +11,8 @@ frappe.ui.document_timeline_settings["Sales Order"] = [
 	},
 	{
 		doctype: "Blanket Order",
-		fields: ["workflow_state", "status"],
+		fields: ["workflow_state"],
 		timeline_date: "transaction_date",
-		timeline_amount: "net_total",
 		link_field: "blanket_order",
 		link_field_doctype: "Sales Order Item",
 	},
