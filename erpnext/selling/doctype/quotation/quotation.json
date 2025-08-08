@@ -14,6 +14,7 @@
   "quotation_to",
   "party_name",
   "customer_name",
+  "tax_category",
   "column_break_7",
   "transaction_date",
   "valid_till",
@@ -31,6 +32,11 @@
   "price_list_currency",
   "plc_conversion_rate",
   "ignore_pricing_rule",
+  "shipping_section",
+  "shipping_rule",
+  "column_break_34",
+  "incoterm",
+  "named_place",
   "items_section",
   "scan_barcode",
   "items",
@@ -45,13 +51,6 @@
   "net_total",
   "taxes_section",
   "taxes_and_charges",
-  "column_break_36",
-  "tax_category",
-  "column_break_34",
-  "shipping_rule",
-  "incoterm",
-  "named_place",
-  "section_break_36",
   "taxes",
   "section_break_39",
   "base_total_taxes_and_charges",
@@ -342,6 +341,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.party_name",
    "fieldname": "currency_and_price_list",
    "fieldtype": "Section Break",
    "label": "Currency and Price List",
@@ -413,9 +413,11 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.party_name",
    "fieldname": "items_section",
    "fieldtype": "Section Break",
    "hide_border": 1,
+   "label": "Quotation Lines",
    "oldfieldtype": "Section Break",
    "options": "fa fa-shopping-cart"
   },
@@ -432,6 +434,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.party_name",
    "fieldname": "pricing_rule_details",
    "fieldtype": "Section Break",
    "label": "Pricing Rules"
@@ -444,6 +447,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.party_name",
    "fieldname": "sec_break23",
    "fieldtype": "Section Break"
   },
@@ -500,6 +504,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.party_name",
    "fieldname": "taxes_section",
    "fieldtype": "Section Break",
    "hide_border": 1,
@@ -508,6 +513,7 @@
    "options": "uil uil-money-bill"
   },
   {
+   "depends_on": "eval:doc.party_name",
    "fieldname": "tax_category",
    "fieldtype": "Link",
    "label": "Tax Category",
@@ -525,11 +531,6 @@
    "oldfieldtype": "Button",
    "options": "Shipping Rule",
    "print_hide": 1
-  },
-  {
-   "fieldname": "section_break_36",
-   "fieldtype": "Section Break",
-   "hide_border": 1
   },
   {
    "fieldname": "taxes_and_charges",
@@ -550,6 +551,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.party_name",
    "fieldname": "sec_tax_breakup",
    "fieldtype": "Section Break",
    "label": "Tax Breakup"
@@ -564,6 +566,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.party_name",
    "fieldname": "section_break_39",
    "fieldtype": "Section Break"
   },
@@ -591,6 +594,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.party_name",
    "fieldname": "section_break_44",
    "fieldtype": "Section Break",
    "label": "Additional Discount"
@@ -640,6 +644,7 @@
    "options": "currency"
   },
   {
+   "depends_on": "eval:doc.party_name",
    "fieldname": "totals",
    "fieldtype": "Section Break",
    "label": "Totals",
@@ -989,10 +994,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "column_break_36",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "billing_address_section",
    "fieldtype": "Section Break",
    "label": "Billing Address",
@@ -1106,15 +1107,15 @@
    "fieldname": "markup_percentage",
    "fieldtype": "Percent",
    "label": "Markup Percentage",
-   "read_only": 1,
-   "print_hide": 1
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "fieldname": "gross_profit_percentage",
    "fieldtype": "Percent",
    "label": "Gross Profit Percentage",
-   "read_only": 1,
-   "print_hide": 1
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "fieldname": "margin_section",
@@ -1132,13 +1133,20 @@
    "hidden": 1,
    "label": "Has Unit Price Items",
    "no_copy": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.party_name",
+   "fieldname": "shipping_section",
+   "fieldtype": "Section Break",
+   "label": "Shipping"
   }
  ],
  "icon": "fa fa-shopping-cart",
  "idx": 82,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-27 16:04:39.208077",
+ "modified": "2025-08-08 10:50:51.982301",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation",

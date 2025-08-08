@@ -109,7 +109,7 @@ class SupplierQuotation(BuyingController):
 		self.flags.allow_zero_qty = self.has_unit_price_items
 
 	def validate(self):
-		super(SupplierQuotation, self).validate()
+		super().validate()
 
 		if not self.status:
 			self.status = "Draft"
@@ -149,8 +149,8 @@ class SupplierQuotation(BuyingController):
 			not row.qty for row in self.get("items") if (row.item_code and not row.qty)
 		)
 
-	def validate_with_previous_doc(self):
-		super(SupplierQuotation, self).validate_with_previous_doc(
+	def validate_with_previous_doc(self, ref=None):
+		super().validate_with_previous_doc(
 			{
 				"Material Request": {
 					"ref_dn_field": "prevdoc_docname",

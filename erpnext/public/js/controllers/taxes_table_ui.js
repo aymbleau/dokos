@@ -1,3 +1,6 @@
+const SALES_DOCTYPES = ["Quotation", "Sales Order", "Delivery Note", "Sales Invoice"];
+const PURCHASE_DOCTYPES = ["Supplier Quotation", "Purchase Order", "Purchase Receipt", "Purchase Invoice"];
+
 class TaxesTableUI {
   constructor({ frm }) {
     // setup(frm) { frm._taxes_table_ui = new TaxesTableUI(frm); }
@@ -5,6 +8,8 @@ class TaxesTableUI {
 
     /** @type {HTMLDivElement} */
     this._wrapper = null;
+
+    this.tax_template_type = SALES_DOCTYPES.includes(this.frm.doctype) ? "Sales Taxes and Charges Template": "Purchase Taxes and Charges Template";
 
     this.hideStandardTable();
     this.disableTaxTemplateField();
@@ -43,16 +48,16 @@ class TaxesTableUI {
   }
 
   disableTaxTemplateField() {
-    this.frm.toggle_enable("taxes_and_charges", false);
+    this.frm.toggle_display("taxes_and_charges", false);
   }
 
   showStandardTable() {
     if (!this.frm?.fields_dict.taxes) return;
-    this.frm.fields_dict.taxes.$wrapper.get(0).style.display = "";
+    this.frm.fields_dict.taxes.wrapper.style.display = "";
   }
 
   toggleStandardTable() {
-    if (this.frm?.fields_dict.taxes?.$wrapper.get(0).style.display) {
+    if (this.frm?.fields_dict.taxes?.wrapper.style.display) {
       this.showStandardTable();
     } else {
       this.hideStandardTable();
@@ -64,7 +69,7 @@ class TaxesTableUI {
     const div = document.createElement("div");
     this.wrapper.innerHTML = "";
     this.wrapper.append(div);
-    div.classList.add("frappe-control", "mb-4", "border-bottom");
+    div.classList.add("frappe-control", "mb-4");
 
     /** @type {TaxesAndCharges[]} */
     const taxes = this.getTaxesAndCharges();
@@ -105,19 +110,24 @@ class TaxesTableUI {
 
     const addTemplateButton = document.createElement("button");
     addTemplateButton.classList.add("btn", "btn-default");
-    addTemplateButton.textContent = __("Add other taxes and charges");
+    addTemplateButton.innerHTML = frappe.utils.icon("add", "md");
+    addTemplateButton.setAttribute('title', __("Add other taxes and charges"));
     addTemplateButton.addEventListener("click", () => {
       this.showSelectTemplateDialog();
     })
-    footer.append(addTemplateButton);
 
     const toggleTableButton = document.createElement("button");
-    footer.append(toggleTableButton);
     toggleTableButton.classList.add("btn", "btn-default");
-    toggleTableButton.textContent = __("Toggle the detailed tax table");
+    toggleTableButton.innerHTML = frappe.utils.icon("expand", "md");
+    toggleTableButton.setAttribute('title', __("Toggle the detailed tax table"));
     toggleTableButton.addEventListener("click", () => {
       this.toggleStandardTable();
     });
+
+    footer.append(toggleTableButton);
+    if (this.frm.doc.docstatus == 0) {
+      footer.append(addTemplateButton );
+    }
   }
 
   showSelectTemplateDialog() {
@@ -126,8 +136,8 @@ class TaxesTableUI {
         {
           fieldtype: "Link",
           fieldname: "template_name",
-          label: __("Sales Taxes and Charges Template"),
-          options: "Sales Taxes and Charges Template",
+          label: __("Taxes and Charges Template"),
+          options: this.tax_template_type,
           reqd: true,
           get_query: () => {
             return {
@@ -142,8 +152,8 @@ class TaxesTableUI {
       ],
       primary_action_label: __("Add"),
       primary_action: async (values) => {
-        await this.addTemplateByName(values.template_name)
         dialog.hide();
+        await this.addTemplateByName(values.template_name)
       },
     });
     dialog.show();
@@ -151,7 +161,7 @@ class TaxesTableUI {
 
   async addTemplateByName(templateName) {
     /** @type {{ name: string; taxes: TaxesAndCharges[]; }} */
-    const templateDoc = await frappe.db.get_doc("Sales Taxes and Charges Template", templateName);
+    const templateDoc = await frappe.db.get_doc(this.tax_template_type, templateName);
 
     let offset = this.getTaxesAndCharges().length;
     for (const tax of templateDoc.taxes) {

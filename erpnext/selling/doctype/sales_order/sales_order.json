@@ -15,6 +15,7 @@
   "customer",
   "customer_name",
   "tax_id",
+  "tax_category",
   "order_type",
   "column_break_7",
   "transaction_date",
@@ -39,6 +40,11 @@
   "price_list_currency",
   "plc_conversion_rate",
   "ignore_pricing_rule",
+  "shipping_section",
+  "shipping_rule",
+  "column_break_49",
+  "incoterm",
+  "named_place",
   "sec_warehouse",
   "scan_barcode",
   "column_break_28",
@@ -57,13 +63,6 @@
   "net_total",
   "taxes_section",
   "taxes_and_charges",
-  "column_break_38",
-  "tax_category",
-  "column_break_49",
-  "shipping_rule",
-  "incoterm",
-  "named_place",
-  "section_break_40",
   "taxes",
   "section_break_43",
   "base_total_taxes_and_charges",
@@ -476,6 +475,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.customer",
    "fieldname": "currency_and_price_list",
    "fieldtype": "Section Break",
    "hide_days": 1,
@@ -564,12 +564,13 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "sec_warehouse",
    "fieldtype": "Section Break",
    "hide_border": 1,
    "hide_days": 1,
    "hide_seconds": 1,
-   "label": "Items"
+   "label": "Order Lines"
   },
   {
    "fieldname": "set_warehouse",
@@ -581,6 +582,7 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "items_section",
    "fieldtype": "Section Break",
    "hide_border": 1,
@@ -610,6 +612,7 @@
    "reqd": 1
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "pricing_rule_details",
    "fieldtype": "Section Break",
    "hide_days": 1,
@@ -626,6 +629,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "section_break_31",
    "fieldtype": "Section Break",
    "hide_days": 1,
@@ -704,6 +708,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "taxes_section",
    "fieldtype": "Section Break",
    "hide_days": 1,
@@ -713,6 +718,7 @@
    "options": "fa fa-money"
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "tax_category",
    "fieldtype": "Link",
    "hide_days": 1,
@@ -720,12 +726,6 @@
    "label": "Tax Category",
    "options": "Tax Category",
    "print_hide": 1
-  },
-  {
-   "fieldname": "column_break_38",
-   "fieldtype": "Column Break",
-   "hide_days": 1,
-   "hide_seconds": 1
   },
   {
    "fieldname": "shipping_rule",
@@ -736,13 +736,6 @@
    "oldfieldtype": "Button",
    "options": "Shipping Rule",
    "print_hide": 1
-  },
-  {
-   "fieldname": "section_break_40",
-   "fieldtype": "Section Break",
-   "hide_border": 1,
-   "hide_days": 1,
-   "hide_seconds": 1
   },
   {
    "fieldname": "taxes_and_charges",
@@ -767,6 +760,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.customer",
    "fieldname": "sec_tax_breakup",
    "fieldtype": "Section Break",
    "hide_days": 1,
@@ -785,6 +779,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "section_break_43",
    "fieldtype": "Section Break",
    "hide_days": 1,
@@ -849,6 +844,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.customer",
    "fieldname": "section_break_48",
    "fieldtype": "Section Break",
    "hide_days": 1,
@@ -907,6 +903,7 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "totals",
    "fieldtype": "Section Break",
    "hide_days": 1,
@@ -1525,6 +1522,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.customer",
    "fieldname": "accounting_dimensions_section",
    "fieldtype": "Section Break",
    "label": "Accounting Dimensions"
@@ -1667,8 +1665,8 @@
    "fieldname": "markup_percentage",
    "fieldtype": "Percent",
    "label": "Markup Percentage",
-   "read_only": 1,
-   "print_hide": 1
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "fieldname": "column_break_zpzm",
@@ -1678,8 +1676,8 @@
    "fieldname": "gross_profit_percentage",
    "fieldtype": "Percent",
    "label": "Gross Profit Percentage",
-   "read_only": 1,
-   "print_hide": 1
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "fieldname": "column_break_yvzv",
@@ -1734,13 +1732,20 @@
    "hidden": 1,
    "label": "Has Unit Price Items",
    "no_copy": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.customer",
+   "fieldname": "shipping_section",
+   "fieldtype": "Section Break",
+   "label": "Shipping"
   }
  ],
  "icon": "uil uil-file-alt",
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-07-28 12:14:29.760988",
+ "modified": "2025-08-08 10:51:20.521057",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",

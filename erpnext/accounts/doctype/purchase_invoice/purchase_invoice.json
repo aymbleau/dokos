@@ -11,11 +11,11 @@
  "field_order": [
   "title",
   "naming_series",
+  "company",
   "supplier",
   "supplier_name",
+  "tax_category",
   "tax_id",
-  "company",
-  "is_down_payment_invoice",
   "column_break_6",
   "posting_date",
   "posting_time",
@@ -23,6 +23,7 @@
   "due_date",
   "column_break1",
   "is_paid",
+  "is_down_payment_invoice",
   "is_return",
   "return_against",
   "update_outstanding_for_self",
@@ -48,6 +49,11 @@
   "price_list_currency",
   "plc_conversion_rate",
   "ignore_pricing_rule",
+  "shipping_section",
+  "shipping_rule",
+  "column_break_49",
+  "incoterm",
+  "named_place",
   "sec_warehouse",
   "scan_barcode",
   "col_break_warehouse",
@@ -73,13 +79,6 @@
   "base_tax_withholding_net_total",
   "taxes_section",
   "taxes_and_charges",
-  "column_break_58",
-  "tax_category",
-  "shipping_rule",
-  "column_break_49",
-  "incoterm",
-  "named_place",
-  "section_break_51",
   "taxes",
   "totals",
   "base_taxes_and_charges_added",
@@ -205,8 +204,7 @@
   "inter_company_invoice_reference",
   "is_old_subcontracting_flow",
   "remarks",
-  "connections_tab",
-  "shipping_address_section"
+  "connections_tab"
  ],
  "fields": [
   {
@@ -396,6 +394,7 @@
   {
    "collapsible": 1,
    "collapsible_depends_on": "bill_no",
+   "depends_on": "eval:doc.supplier",
    "fieldname": "supplier_invoice_details",
    "fieldtype": "Section Break",
    "label": "Supplier Invoice"
@@ -514,6 +513,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "currency_and_price_list",
    "fieldtype": "Section Break",
    "label": "Currency and Price List",
@@ -572,10 +572,11 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "sec_warehouse",
    "fieldtype": "Section Break",
    "hide_border": 1,
-   "label": "Items"
+   "label": "Invoice Lines"
   },
   {
    "depends_on": "update_stock",
@@ -608,6 +609,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "items_section",
    "fieldtype": "Section Break",
    "hide_border": 1,
@@ -639,6 +641,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "pricing_rule_details",
    "fieldtype": "Section Break",
    "label": "Pricing Rules"
@@ -653,6 +656,7 @@
   {
    "collapsible": 1,
    "collapsible_depends_on": "supplied_items",
+   "depends_on": "eval:doc.supplier",
    "fieldname": "raw_materials_supplied",
    "fieldtype": "Section Break",
    "label": "Raw Materials Supplied"
@@ -666,6 +670,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "section_break_26",
    "fieldtype": "Section Break"
   },
@@ -724,6 +729,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "taxes_section",
    "fieldtype": "Section Break",
    "hide_border": 1,
@@ -732,6 +738,7 @@
    "options": "uil uil-money-bill"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "tax_category",
    "fieldtype": "Link",
    "label": "Tax Category",
@@ -748,11 +755,6 @@
    "label": "Shipping Rule",
    "options": "Shipping Rule",
    "print_hide": 1
-  },
-  {
-   "fieldname": "section_break_51",
-   "fieldtype": "Section Break",
-   "hide_border": 1
   },
   {
    "fieldname": "taxes_and_charges",
@@ -773,6 +775,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "sec_tax_breakup",
    "fieldtype": "Section Break",
    "label": "Tax Breakup"
@@ -787,6 +790,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "totals",
    "fieldtype": "Section Break",
    "oldfieldtype": "Section Break",
@@ -856,6 +860,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "section_break_44",
    "fieldtype": "Section Break",
    "label": "Additional Discount"
@@ -894,6 +899,7 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "section_break_49",
    "fieldtype": "Section Break",
    "label": "Totals"
@@ -1375,6 +1381,7 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
    "fieldname": "accounting_dimensions_section",
    "fieldtype": "Section Break",
    "label": "Accounting Dimensions "
@@ -1507,6 +1514,7 @@
   },
   {
    "collapsible_depends_on": "tax_withheld_vouchers",
+   "depends_on": "eval:doc.supplier",
    "fieldname": "tax_withheld_vouchers_section",
    "fieldtype": "Section Break",
    "label": "Tax Withheld Vouchers"
@@ -1551,10 +1559,6 @@
   },
   {
    "fieldname": "column_break_50",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "column_break_58",
    "fieldtype": "Column Break"
   },
   {
@@ -1627,11 +1631,6 @@
    "fieldname": "named_place",
    "fieldtype": "Data",
    "label": "Named Place"
-  },
-  {
-   "fieldname": "shipping_address_section",
-   "fieldtype": "Section Break",
-   "label": "Shipping Address"
   },
   {
    "default": "0",
@@ -1718,6 +1717,13 @@
    "options": "Company:company:default_currency",
    "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.supplier",
+   "fieldname": "shipping_section",
+   "fieldtype": "Section Break",
+   "label": "Shipping"
   }
  ],
  "grid_page_length": 50,
@@ -1726,7 +1732,7 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-08-04 19:19:11.380664",
+ "modified": "2025-08-08 10:49:49.155078",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
