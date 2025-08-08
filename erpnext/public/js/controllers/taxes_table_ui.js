@@ -43,7 +43,7 @@ class TaxesTableUI {
   }
 
   disableTaxTemplateField() {
-    this.frm.toggle_enable("taxes_and_charges", false);
+    this.frm.toggle_display("taxes_and_charges", false);
   }
 
   showStandardTable() {
@@ -64,7 +64,7 @@ class TaxesTableUI {
     const div = document.createElement("div");
     this.wrapper.innerHTML = "";
     this.wrapper.append(div);
-    div.classList.add("frappe-control", "mb-4", "border-bottom");
+    div.classList.add("frappe-control", "mb-4");
 
     /** @type {TaxesAndCharges[]} */
     const taxes = this.getTaxesAndCharges();
@@ -105,19 +105,22 @@ class TaxesTableUI {
 
     const addTemplateButton = document.createElement("button");
     addTemplateButton.classList.add("btn", "btn-default");
-    addTemplateButton.textContent = __("Add other taxes and charges");
+    addTemplateButton.innerHTML = frappe.utils.icon("add", "md");
+    addTemplateButton.setAttribute('title', __("Add other taxes and charges"));
     addTemplateButton.addEventListener("click", () => {
       this.showSelectTemplateDialog();
     })
-    footer.append(addTemplateButton);
 
     const toggleTableButton = document.createElement("button");
-    footer.append(toggleTableButton);
     toggleTableButton.classList.add("btn", "btn-default");
-    toggleTableButton.textContent = __("Toggle the detailed tax table");
+    toggleTableButton.innerHTML = frappe.utils.icon("expand", "md");
+    toggleTableButton.setAttribute('title', __("Toggle the detailed tax table"));
     toggleTableButton.addEventListener("click", () => {
       this.toggleStandardTable();
     });
+
+    footer.append(toggleTableButton);
+    footer.append(addTemplateButton);
   }
 
   showSelectTemplateDialog() {
