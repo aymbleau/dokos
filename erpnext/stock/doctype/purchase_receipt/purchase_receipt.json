@@ -612,7 +612,6 @@
    "fieldname": "tax_category",
    "fieldtype": "Link",
    "label": "Tax Category",
-   "mandatory_depends_on": "eval:doc.supplier",
    "options": "Tax Category",
    "print_hide": 1
   },
@@ -1302,7 +1301,7 @@
  "idx": 261,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-08-08 10:44:48.952297",
+ "modified": "2025-08-08 11:52:08.026864",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Purchase Receipt",
