@@ -15,8 +15,9 @@ class PartyType(Document):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_party_type(doctype, txt, searchfield, start, page_len, filters):
-	cond = ""
+def get_party_type(doctype, txt, searchfield, start, page_len, filters):  # @dokos
+	query_filter = {}
+	or_filters = {}
 	account_type = None
 
 	if filters and filters.get("account"):
@@ -24,20 +25,13 @@ def get_party_type(doctype, txt, searchfield, start, page_len, filters):
 		if account_type:
 			if account_type in ["Receivable", "Payable"]:
 				# Include Employee regardless of its configured account_type, but still respect the text filter
-				cond = "and (account_type = %(account_type)s or name = 'Employee')"
+				or_filters = {"account_type": account_type, "name": "Employee"}
 			else:
-				cond = "and account_type = %(account_type)s"
+				query_filter = {"account_type": account_type}
 
-	# Build parameters dictionary
-	params = {"txt": "%" + txt + "%", "start": start, "page_len": page_len}
-	if account_type:
-		params["account_type"] = account_type
+	party_types = [
+		d["name"] for d in frappe.get_all("Party Type", filters=query_filter, or_filters=or_filters)
+	]
 
-	result = frappe.db.sql(
-		f"""select name from `tabParty Type`
-        where `{searchfield}` LIKE %(txt)s {cond}
-        order by name limit %(page_len)s offset %(start)s""",
-		params,
-	)
-
-	return result or []
+	output = [[v] for v in party_types if re.search(txt + ".*", _(v), re.IGNORECASE)]
+	return output
