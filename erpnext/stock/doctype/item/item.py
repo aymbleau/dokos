@@ -1334,7 +1334,7 @@ def get_item_defaults(item_code, company, tax_category=None):
 
 	for d in item.item_defaults:
 		if d.company == company:
-			row = copy.deepcopy(d.as_dict())
+			row = d.as_dict(no_private_properties=True)
 			row.pop("name")
 			out.update(row)
 
