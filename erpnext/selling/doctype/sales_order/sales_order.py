@@ -1280,6 +1280,14 @@ def make_sales_invoice(source_name, target_doc=None, ignore_permissions=False, a
 			if cost_center:
 				target.cost_center = cost_center
 
+		project_cost_center = None  # @dokos
+		if source_parent.project:
+			target.project = source_parent.project
+			project_cost_center = frappe.db.get_value("Project", target.project, "cost_center")
+
+		if source_parent.cost_center or project_cost_center:
+			target.cost_center = source_parent.cost_center or project_cost_center
+
 	def select_item(d):
 		filtered_items = args.get("filtered_children", [])
 		child_filter = d.name in filtered_items if filtered_items else True
