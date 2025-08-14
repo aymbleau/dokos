@@ -54,6 +54,7 @@
   "named_place",
   "items_section",
   "scan_barcode",
+  "last_scanned_warehouse",
   "update_stock",
   "last_scanned_warehouse",
   "column_break_39",
