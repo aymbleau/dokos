@@ -39,6 +39,7 @@
   "named_place",
   "items_section",
   "scan_barcode",
+  "last_scanned_warehouse",
   "items",
   "sec_break23",
   "total_qty",
@@ -1135,18 +1136,18 @@
    "no_copy": 1
   },
   {
-   "collapsible": 1,
-   "depends_on": "eval:doc.party_name",
-   "fieldname": "shipping_section",
-   "fieldtype": "Section Break",
-   "label": "Shipping"
+   "depends_on": "eval: doc.last_scanned_warehouse",
+   "fieldname": "last_scanned_warehouse",
+   "fieldtype": "Data",
+   "is_virtual": 1,
+   "label": "Last Scanned Warehouse"
   }
  ],
  "icon": "fa fa-shopping-cart",
  "idx": 82,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-08-08 10:50:51.982301",
+ "modified": "2025-07-31 17:23:48.875382",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation",

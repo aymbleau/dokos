@@ -47,8 +47,9 @@
   "named_place",
   "before_items_section",
   "scan_barcode",
-  "set_from_warehouse",
+  "last_scanned_warehouse",
   "items_col_break",
+  "set_from_warehouse",
   "set_warehouse",
   "items_section",
   "items",
@@ -1290,25 +1291,11 @@
    "read_only": 1
   },
   {
-   "default": "0",
-   "fieldname": "has_unit_price_items",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Has Unit Price Items",
-   "no_copy": 1
-  },
-  {
-   "collapsible": 1,
-   "fieldname": "shipping_section",
-   "fieldtype": "Section Break",
-   "label": "Shipping"
-  },
-  {
-   "depends_on": "eval:doc.supplier",
-   "fieldname": "taxes_section",
-   "fieldtype": "Section Break",
-   "hide_border": 1,
-   "label": "Taxes and Charges"
+   "depends_on": "eval: doc.last_scanned_warehouse",
+   "fieldname": "last_scanned_warehouse",
+   "fieldtype": "Data",
+   "is_virtual": 1,
+   "label": "Last Scanned Warehouse"
   }
  ],
  "grid_page_length": 50,
@@ -1316,7 +1303,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-08-08 10:45:07.591388",
+ "modified": "2025-07-31 17:19:40.816883",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Purchase Order",
