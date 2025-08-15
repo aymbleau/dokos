@@ -56,7 +56,6 @@
   "scan_barcode",
   "last_scanned_warehouse",
   "update_stock",
-  "last_scanned_warehouse",
   "column_break_39",
   "set_warehouse",
   "set_target_warehouse",
