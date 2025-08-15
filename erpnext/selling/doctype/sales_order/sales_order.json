@@ -1740,6 +1740,13 @@
    "fieldtype": "Data",
    "is_virtual": 1,
    "label": "Last Scanned Warehouse"
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.customer",
+   "fieldname": "shipping_section",
+   "fieldtype": "Section Break",
+   "label": "Shipping"
   }
  ],
  "icon": "uil uil-file-alt",
