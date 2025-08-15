@@ -221,7 +221,10 @@
 	white-space: normal;
 }
 
-.frappe-control[data-fieldname="deductible_details"] .like-disabled-input,
-.frappe-control[data-fieldname="collected_details"] .like-disabled-input {
-	background-color: transparent;
+.btn-clear-last-scanned-warehouse {
+	position: absolute;
+	right: 8px;
+	top: 50%;
+	transform: translateY(-50%);
+	z-index: 1;
 }
