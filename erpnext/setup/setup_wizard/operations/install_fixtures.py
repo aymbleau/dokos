@@ -310,14 +310,10 @@ def install(country=None):
 		{"doctype": "Market Segment", "market_segment": _("Upper Income")},
 		# Warehouse Type
 		{"doctype": "Warehouse Type", "name": "Transit"},
-		# Bank Transaction Category
-		{
-			"doctype": "Bank Transaction Category",
-			"category": frappe._("All Categories"),
-			"is_group": 1,
-			"name": frappe._("All Categories"),
-			"parent_bank_transaction_category": "",
-		},
+		{"doctype": "Workstation Operating Component", "component_name": _("Electricity")},
+		{"doctype": "Workstation Operating Component", "component_name": _("Consumables")},
+		{"doctype": "Workstation Operating Component", "component_name": _("Rent")},
+		{"doctype": "Workstation Operating Component", "component_name": _("Wages")},
 	]
 
 	for doctype, title_field, filename in (
