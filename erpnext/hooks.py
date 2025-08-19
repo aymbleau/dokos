@@ -485,9 +485,12 @@ doc_events = {
 	"Sales Invoice": {
 		"on_submit": [
 			"erpnext.regional.italy.utils.sales_invoice_on_submit",
-			"erpnext.accounts.doctype.subscription.subscription.update_subscription_state",
+			"erpnext.accounts.doctype.subscription.subscription.update_subscription_state", # @dokos
 		],
-		"on_cancel": ["erpnext.regional.italy.utils.sales_invoice_on_cancel"],
+		"on_cancel": [
+			"erpnext.regional.italy.utils.sales_invoice_on_cancel",
+		],
+		# "on_trash": "erpnext.regional.check_deletion_permission", @dokos: not needed
 	},
 	"Purchase Invoice": {
 		"validate": [
@@ -496,10 +499,7 @@ doc_events = {
 		]
 	},
 	"Payment Entry": {
-		"on_submit": [
-			"erpnext.accounts.doctype.dunning.dunning.resolve_dunning",
-		],
-		"on_cancel": ["erpnext.accounts.doctype.dunning.dunning.resolve_dunning"],
+		# "on_trash": "erpnext.regional.check_deletion_permission", @dokos: not needed
 	},
 	"Address": {
 		"validate": [
