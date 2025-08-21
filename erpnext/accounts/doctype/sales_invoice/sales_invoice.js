@@ -1171,7 +1171,10 @@ frappe.ui.form.on("Sales Invoice", {
 				.then((r) => {
 					if (!r.exc && r.length) {
 						frm.doc.items.forEach((i) => {
-							frappe.model.set_value(i.doctype, i.name, "item_code", r[0].name);
+							frappe.model.set_value(i.doctype, i.name, "item_code", r[0].name).then(() => {
+								const line = locals[i.doctype][i.name];
+								calculate_down_payment(line);
+							});
 						});
 					}
 				});
