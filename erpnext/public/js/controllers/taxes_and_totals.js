@@ -326,9 +326,13 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 	}
 
 	_get_tax_rate(tax, item_tax_map) {
-		return Object.keys(item_tax_map).indexOf(tax.account_head) != -1
-			? flt(item_tax_map[tax.account_head], precision("rate", tax))
-			: tax.rate;
+		if (item_tax_map.length) {
+			// @dokos
+			const item_tax = item_tax_map.filter((f) => f.account === tax.account_head);
+			return item_tax.length ? flt(item_tax[0].rate, precision("rate", tax)) : tax.rate;
+		} else {
+			return tax.rate;
+		}
 	}
 
 	calculate_net_total() {
@@ -371,8 +375,9 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 				item_tax_map = JSON.parse(item_tax_map);
 			}
 
-			$.each(item_tax_map, function (tax, rate) {
-				let found = (me.frm.doc.taxes || []).find((d) => d.account_head === tax);
+			item_tax_map.forEach((tax) => {
+				// @dokos
+				let found = (me.frm.doc.taxes || []).find((d) => d.account_head === tax.account); // @dokos
 				if (!found) {
 					let child = frappe.model.add_child(me.frm.doc, "taxes");
 					child.charge_type = "On Net Total";

@@ -442,6 +442,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				party: payment_request_type == "Outward" ? me.frm.doc.supplier : me.frm.doc.customer,
 				party_name:
 					payment_request_type == "Outward" ? me.frm.doc.supplier_name : me.frm.doc.customer_name,
+				mode_of_payment: me.frm.doc?.mode_of_payment, // @dokos
 			},
 			callback: function (r) {
 				if (!r.exc) {
@@ -833,6 +834,16 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 									var company_currency = me.get_company_currency();
 									me.update_item_grid_labels(company_currency);
 								},
+								() => {
+									const d = locals[cdt][cdn];
+									if (d.is_down_payment_item) {
+										me.frm.script_manager.trigger(
+											"is_down_payment_item",
+											d.doctype,
+											d.name
+										);
+									}
+								},
 							]);
 						}
 					},
@@ -1163,6 +1174,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 							company: me.frm.doc.company,
 							party_type: party_type,
 							party: party,
+							tax_category: me.frm.doc.tax_category, // @dokos
 						},
 						callback: function (r) {
 							if (!r.exc && r.message) {
