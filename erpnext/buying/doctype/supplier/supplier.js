@@ -67,7 +67,7 @@ frappe.ui.form.on("Supplier", {
 
 		frm.make_methods = {
 			"Bank Account": () => erpnext.utils.make_bank_account(frm.doc.doctype, frm.doc.name),
-			"Pricing Rule": () => erpnext.utils.make_pricing_rule(frm.doc.doctype, frm.doc.name),
+			"Pricing Rule": () => frm.trigger("make_pricing_rule"),
 		};
 	},
 
@@ -119,7 +119,7 @@ frappe.ui.form.on("Supplier", {
 			frm.add_custom_button(
 				__("Pricing Rule"),
 				function () {
-					erpnext.utils.make_pricing_rule(frm.doc.doctype, frm.doc.name);
+					frm.trigger("make_pricing_rule");
 				},
 				__("Create")
 			);
@@ -234,28 +234,11 @@ frappe.ui.form.on("Supplier", {
 		});
 		dialog.show();
 	},
-
-	show_notes(frm) {
-		// @dokos
-		if (frm.doc.docstatus == 1) return;
-
-		const crm_notes = new erpnext.utils.CRMNotes({
-			frm: frm,
-			notes_wrapper: $(frm.fields_dict.notes_html.wrapper),
+	make_pricing_rule: function (frm) {
+		frappe.new_doc("Pricing Rule", {
+			applicable_for: "Supplier",
+			supplier: frm.doc.name,
+			buying: 1,
 		});
-		crm_notes.refresh();
-	},
-
-	show_activities(frm) {
-		// @dokos
-		if (frm.doc.docstatus == 1) return;
-
-		const crm_activities = new erpnext.utils.CRMActivities({
-			frm: frm,
-			open_activities_wrapper: $(frm.fields_dict.open_activities_html.wrapper),
-			all_activities_wrapper: $(frm.fields_dict.all_activities_html.wrapper),
-			form_wrapper: $(frm.wrapper),
-		});
-		crm_activities.refresh();
 	},
 });
