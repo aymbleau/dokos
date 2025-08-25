@@ -32,7 +32,7 @@ frappe.ui.form.on("Customer", {
 					method: "erpnext.selling.doctype.customer.customer.make_payment_entry",
 					frm: frm,
 				}),
-			"Pricing Rule": () => erpnext.utils.make_pricing_rule(frm.doc.doctype, frm.doc.name),
+			"Pricing Rule": () => frm.trigger("make_pricing_rule"),
 			"Bank Account": () => erpnext.utils.make_bank_account(frm.doc.doctype, frm.doc.name),
 		};
 
@@ -268,7 +268,13 @@ frappe.ui.form.on("Customer", {
 		});
 		dialog.show();
 	},
-
+	make_pricing_rule: function (frm) {
+		frappe.new_doc("Pricing Rule", {
+			applicable_for: "Customer",
+			customer: frm.doc.name,
+			selling: 1,
+		});
+	},
 	show_notes(frm) {
 		// @dokos
 		if (frm.doc.docstatus == 1) return;
@@ -279,7 +285,6 @@ frappe.ui.form.on("Customer", {
 		});
 		crm_notes.refresh();
 	},
-
 	show_activities(frm) {
 		// @dokos
 		if (frm.doc.docstatus == 1) return;
