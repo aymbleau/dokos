@@ -57,8 +57,6 @@ class BankAccount(Document):
 
 	def validate(self):
 		self.validate_company()
-		self.validate_iban()
-		self.get_iban_details()
 		self.validate_account()
 		self.update_default_bank_account()
 
@@ -77,50 +75,6 @@ class BankAccount(Document):
 	def validate_company(self):
 		if self.is_company_account and not self.company:
 			frappe.throw(_("Company is mandatory for company account"))
-
-	def validate_iban(self):
-		"""
-		Algorithm: https://en.wikipedia.org/wiki/International_Bank_Account_Number#Validating_the_IBAN
-		"""
-		# IBAN field is optional
-		if not self.iban:
-			return
-
-		def encode_char(c):
-			# Position in the alphabet (A=1, B=2, ...) plus nine
-			return str(9 + ord(c) - 64)
-
-		# remove whitespaces, upper case to get the right number from ord()
-		iban = "".join(self.iban.split(" ")).upper()
-
-		# Move country code and checksum from the start to the end
-		flipped = iban[4:] + iban[:4]
-
-		# Encode characters as numbers
-		encoded = [encode_char(c) if ord(c) >= 65 and ord(c) <= 90 else c for c in flipped]
-
-		try:
-			to_check = int("".join(encoded))
-		except ValueError:
-			frappe.throw(_("IBAN is not valid"))
-
-		if to_check % 97 != 1:
-			frappe.throw(_("IBAN is not valid"))
-
-	def get_iban_details(self):
-		if not self.iban:
-			return
-
-		try:
-			iban = IBAN(self.iban)
-			if iban.bic:
-				self.swift_number = iban.bic
-			if iban.bank_code:
-				self.branch_code = iban.bank_code
-			if iban.account_code:
-				self.bank_account_no = iban.account_code
-		except Exception:
-			pass
 
 	def update_default_bank_account(self):
 		if self.is_default and not self.disabled:
