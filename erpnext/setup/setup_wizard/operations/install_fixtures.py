@@ -560,14 +560,11 @@ def update_stock_settings():
 	stock_settings.save()
 
 
-def create_bank_account(args):
+def create_bank_account(args, demo=False):
 	if not args.get("bank_account"):
-		return
-
-	from erpnext.setup.setup_wizard.operations.company_setup import (
-		create_accounting_journals,
-		create_bank_and_bank_account,
-	)
+		if not demo:
+			return
+		args["bank_account"] = _("Bank Account")
 
 	company_name = args.get("company_name")
 	bank_account_group = frappe.db.get_value(
