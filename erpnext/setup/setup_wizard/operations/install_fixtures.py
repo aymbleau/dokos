@@ -566,6 +566,11 @@ def create_bank_account(args, demo=False):
 			return
 		args["bank_account"] = _("Demo Bank Account")
 
+	from erpnext.setup.setup_wizard.operations.company_setup import (
+		create_accounting_journals,
+		create_bank_and_bank_account,
+	)
+
 	company_name = args.get("company_name")
 	bank_account_group = frappe.db.get_value(
 		"Account", {"account_type": "Bank", "is_group": 1, "root_type": "Asset", "company": company_name}

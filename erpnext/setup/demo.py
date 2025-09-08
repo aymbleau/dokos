@@ -15,6 +15,8 @@ from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_i
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from erpnext.setup.setup_wizard.operations.install_fixtures import create_bank_account
 
+# @dokos: not used
+
 
 def setup_demo_data():
 	from frappe.utils.telemetry import capture
