@@ -560,9 +560,11 @@ def update_stock_settings():
 	stock_settings.save()
 
 
-def create_bank_account(args):
+def create_bank_account(args, demo=False):
 	if not args.get("bank_account"):
-		return
+		if not demo:
+			return
+		args["bank_account"] = _("Demo Bank Account")
 
 	from erpnext.setup.setup_wizard.operations.company_setup import (
 		create_accounting_journals,
