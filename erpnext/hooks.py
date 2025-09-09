@@ -158,10 +158,7 @@ doctype_list_js = {
 doctype_css = {
 	"Event": "public/css/event.css",
 }
-
-override_doctype_class = {
-	"Address": "erpnext.accounts.custom.address.ERPNextAddress",
-}
+extend_doctype_class = {"Address": "erpnext.accounts.custom.address.ERPNextAddress"}
 
 override_whitelisted_methods = {"frappe.www.contact.send_message": "erpnext.templates.utils.send_message"}
 
@@ -485,7 +482,7 @@ doc_events = {
 	"Sales Invoice": {
 		"on_submit": [
 			"erpnext.regional.italy.utils.sales_invoice_on_submit",
-			"erpnext.accounts.doctype.subscription.subscription.update_subscription_state", # @dokos
+			"erpnext.accounts.doctype.subscription.subscription.update_subscription_state",  # @dokos
 		],
 		"on_cancel": [
 			"erpnext.regional.italy.utils.sales_invoice_on_cancel",
