@@ -22,7 +22,7 @@ class CustomerGroup(NestedSet):
 		self.update_user_role()
 
 	def update_user_role(self):
-		customer_has_role_profile = frappe.get_meta("Supplier").has_field("role_profile_name")
+		customer_has_role_profile = frappe.get_meta("Customer").has_field("role_profile_name")
 		fields = ["name", "role_profile_name"] if customer_has_role_profile else ["name"]
 		for customer in frappe.get_all(
 			"Customer", filters={"disabled": 0, "customer_group": self.name}, fields=fields
