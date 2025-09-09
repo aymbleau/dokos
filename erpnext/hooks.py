@@ -230,6 +230,26 @@ calendars = [
 
 fullcalendar_scheduler_licence_key = "GPL-My-Project-Is-Open-Source"
 
+standard_help_items = [
+	{
+		"item_label": "Documentation",
+		"item_type": "Route",
+		"route": "https://doc.dokos.io",
+		"is_standard": 1,
+	},
+	{
+		"item_label": "Community",
+		"item_type": "Route",
+		"route": "https://community.dokos.io",
+		"is_standard": 1,
+	},
+	{
+		"item_label": "Report an issue",
+		"item_type": "Route",
+		"route": "https://gitlab.com/dokos/dokos/issues",
+		"is_standard": 1,
+	},
+]
 
 website_generators = ["BOM", "Sales Partner"]
 
