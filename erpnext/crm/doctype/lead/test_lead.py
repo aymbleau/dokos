@@ -108,8 +108,8 @@ class TestLead(ERPNextTestSuite):
 		self.assertEqual(prospect, "Prospect Company")
 
 		event.reload()
-		self.assertEqual(event.event_references[1].reference_doctype, "Prospect")
-		self.assertEqual(event.event_references[1].reference_docname, prospect)
+		self.assertEqual(event.links[1].link_doctype, "Prospect")
+		self.assertEqual(event.links[1].link_name, prospect)
 
 	def test_opportunity_from_lead(self):
 		frappe.db.sql("delete from `tabLead` where lead_name='Rahul Tripathi'")
@@ -133,8 +133,8 @@ class TestLead(ERPNextTestSuite):
 		self.assertEqual(opportunity.notes[0].note, "test note")
 
 		event.reload()
-		self.assertEqual(event.event_references[1].reference_doctype, "Opportunity")
-		self.assertEqual(event.event_references[1].reference_docname, opportunity.name)
+		self.assertEqual(event.links[1].link_doctype, "Opportunity")
+		self.assertEqual(event.links[1].link_name, opportunity.name)
 
 		self.assertTrue(
 			frappe.db.get_value("ToDo", {"reference_type": "Opportunity", "reference_name": opportunity.name})
@@ -156,9 +156,9 @@ class TestLead(ERPNextTestSuite):
 
 		event = create_event("Meeting", today(), "Lead", lead.name)
 
-		self.assertEqual(len(event.event_references), 2)
-		self.assertEqual(event.event_references[1].reference_doctype, "Prospect")
-		self.assertEqual(event.event_references[1].reference_docname, prospect)
+		self.assertEqual(len(event.links), 2)
+		self.assertEqual(event.links[1].link_doctype, "Prospect")
+		self.assertEqual(event.links[1].link_name, prospect)
 
 
 def create_event(subject, starts_on, reference_type, reference_name):
@@ -168,9 +168,7 @@ def create_event(subject, starts_on, reference_type, reference_name):
 	event.event_type = "Private"
 	event.all_day = 1
 	event.owner = "Administrator"
-	event.append(
-		"event_references", {"reference_doctype": reference_type, "reference_docname": reference_name}
-	)
+	event.append("links", {"link_doctype": reference_type, "link_name": reference_name})
 	event.reference_doctype = reference_type
 	event.reference_docname = reference_name
 	event.insert()

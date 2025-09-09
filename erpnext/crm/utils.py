@@ -116,9 +116,9 @@ def get_linked_prospect(reference_doctype, reference_name):
 
 
 def link_events_with_prospect(event, method):
-	if event.event_references:
-		ref_doctype = event.event_references[0].reference_doctype
-		ref_docname = event.event_references[0].reference_docname
+	if event.links:
+		ref_doctype = event.links[0].link_doctype
+		ref_docname = event.links[0].link_name
 		prospect = get_linked_prospect(ref_doctype, ref_docname)
 		if prospect:
 			event.add_reference("Prospect", prospect)
