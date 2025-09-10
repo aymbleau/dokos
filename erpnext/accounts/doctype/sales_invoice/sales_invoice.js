@@ -849,7 +849,7 @@ frappe.ui.form.on("Sales Invoice", {
 	onload: function (frm) {
 		frm.redemption_conversion_factor = null;
 
-		if (frm.is_new() && !frm.doc.pos_profile) {
+		if (frm.is_new() && !(frm.doc.pos_profile || frm.doc.is_pos)) {
 			frm.trigger("display_setup_options");
 		}
 	},
