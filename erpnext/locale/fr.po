@@ -4918,13 +4918,7 @@ msgstr "Alternativement, vous pouvez télécharger le modèle et le complèter a
 #. Profile'
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
 msgid "Always Ask"
-msgstr ""
-" Suggestions : Propositions\n"
-"   hours : heures\n"
-"   Yes : Oui\n"
-"   Success : Succès\n"
-"   on : le\n"
-"   Always Ask : Toujours demander"
+msgstr "Toujours demander"
 
 #. Label of the amended_from (Link) field in DocType 'Adjustment Entry'
 #. Label of the amended_from (Link) field in DocType 'Bank Guarantee'

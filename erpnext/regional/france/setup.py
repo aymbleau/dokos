@@ -68,6 +68,7 @@ def make_custom_fields(update=True):
 				fieldtype="Data",
 				insert_after="website",
 				translatable=0,
+				reqd=1,
 			)
 		],
 		"Account": [
