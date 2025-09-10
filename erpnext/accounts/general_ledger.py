@@ -786,7 +786,13 @@ def make_reverse_gl_entries(
 		validate_accounting_period(gl_entries)
 		check_freezing_date(gl_entries[0]["posting_date"], adv_adj)
 
-		is_opening = any(d.get("is_opening") == "Yes" for d in gl_entries)
+		is_opening = any(
+			[
+				d.get("is_opening") == "Yes"
+				for d in gl_entries
+				if d["voucher_type"] != "Period Closing Voucher"
+			]
+		)
 		validate_against_pcv(is_opening, gl_entries[0]["posting_date"], gl_entries[0]["company"])
 		if partial_cancel:
 			# Partial cancel is only used by `Advance` in separate account feature.
