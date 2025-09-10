@@ -6,7 +6,7 @@ def set_default_role(doc, method):
 	if frappe.flags.setting_role or frappe.flags.in_migrate:
 		return  # Won't work in async task
 
-	if doc.get("role_profile") or doc.get("role_profiles"):
+	if doc.get("role_profile_name") or doc.get("role_profiles"):
 		return  # It's not possible to add the Customer/Supplier role
 
 	roles = frappe.get_roles(doc.name)
@@ -160,12 +160,13 @@ def update_linked_user(doctype, docname, doc):
 		return frappe.get_doc("User", doc.user)
 
 	def update_role_profile(user, role_profile):
-		if role_profile != user.role_profile_name:
-			user.role_profile_name = role_profile
-			try:
-				user.save(ignore_permissions=True)
-			except Exception:
-				frappe.log_error()
+		if user.get("role_profiles", {"role_profile": role_profile}):
+			return
+		user.append("role_profiles", {"role_profile": role_profile})
+		try:
+			user.save(ignore_permissions=True)
+		except Exception:
+			frappe.log_error()
 
 	user = get_linked_user(doc)
 	dt_has_field = frappe.get_meta(doctype).has_field("role_profile_name")
