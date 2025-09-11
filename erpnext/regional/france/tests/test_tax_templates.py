@@ -17,6 +17,7 @@ class TestTaxTemplatesForFrance(IntegrationTestCase):
 	@classmethod
 	def tearDownClass(cls):
 		frappe.flags.country = None
+		frappe.delete_doc("Custom Field", "Company-siren_number")
 
 	def test_france_tax_templates(self):
 		self.assertListEqual(

@@ -41,6 +41,7 @@ class TestAssetForFrance(IntegrationTestCase):
 	@classmethod
 	def tearDownClass(cls):
 		frappe.flags.country = None
+		frappe.delete_doc("Custom Field", "Company-siren_number")
 
 	def test_schedule_for_prorated_straight_line_method(self):
 		asset = create_asset(

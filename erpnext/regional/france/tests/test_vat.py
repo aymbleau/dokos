@@ -77,6 +77,7 @@ class TestVATForFrance(IntegrationTestCase):
 	@classmethod
 	def tearDownClass(cls):
 		frappe.flags.country = None
+		frappe.delete_doc("Custom Field", "Company-siren_number")
 
 	def test_accounts_are_created(self):
 		all_accounts = frappe.get_all(
