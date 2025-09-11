@@ -105,6 +105,14 @@ calendars = [
 
 fullcalendar_scheduler_licence_key = "GPL-My-Project-Is-Open-Source"
 
+gcalendar_integrations = {
+	"Item Booking": {
+		"pull_insert": "erpnext.venue.doctype.item_booking.item_booking.insert_event_to_calendar",
+		"pull_update": "erpnext.venue.doctype.item_booking.item_booking.update_event_in_calendar",
+		"pull_delete": "erpnext.venue.doctype.item_booking.item_booking.cancel_event_in_calendar",
+	}
+}
+
 standard_help_items = [
 	{
 		"item_label": "Documentation",
