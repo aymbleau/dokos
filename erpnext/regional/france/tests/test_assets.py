@@ -86,6 +86,7 @@ def create_company(**args):
 			"country": args.country,
 			"default_currency": args.currency,
 			"chart_of_accounts": args.chart_of_accounts or "Standard",
+			"siren_number": frappe.generate_hash(length=9),
 		}
 	)
 	company.insert(ignore_if_duplicate=True)
