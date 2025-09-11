@@ -101,6 +101,17 @@ def create_accounting_journals(bank_account_name, company):
 			"account": bank_account_name,
 			"conditions": [{"document_type": "Payment Entry"}],
 		},
+		{
+			"doctype": "Accounting Journal",
+			"journal_code": _("AN"),
+			"journal_name": _("Carry Forward"),
+			"type": "Opening",
+			"company": company,
+			"account": bank_account_name,
+			"conditions": [
+				{"document_type": "Journal Entry", "condition": "doc.voucher_type=='Opening Entry'"}
+			],
+		},
 	]
 
 	for journal in journals:
