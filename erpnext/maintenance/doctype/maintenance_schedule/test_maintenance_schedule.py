@@ -189,8 +189,8 @@ def make_serial_item_with_serial(self, item_code):
 
 def get_events(ms):
 	return frappe.get_all(
-		"Event Reference",
-		filters={"reference_doctype": ms.doctype, "reference_docname": ms.name, "parenttype": "Event"},
+		"Dynamic Link",
+		filters={"link_doctype": ms.doctype, "link_name": ms.name, "parenttype": "Event"},
 	)
 
 
