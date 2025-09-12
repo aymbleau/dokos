@@ -116,9 +116,9 @@ def get_linked_prospect(reference_doctype, reference_name):
 
 
 def link_events_with_prospect(event, method):
-	if event.event_references:
-		ref_doctype = event.event_references[0].reference_doctype
-		ref_docname = event.event_references[0].reference_docname
+	if event.links:
+		ref_doctype = event.links[0].link_doctype
+		ref_docname = event.links[0].link_name
 		prospect = get_linked_prospect(ref_doctype, ref_docname)
 		if prospect:
 			event.add_reference("Prospect", prospect)
@@ -189,7 +189,7 @@ def get_filtered_todos(ref_doctype, ref_docname, status: str | tuple[str, str]):
 
 def get_filtered_events(ref_doctype, ref_docname, open: bool):
 	event = frappe.qb.DocType("Event")
-	event_link = frappe.qb.DocType("Event Reference")
+	event_link = frappe.qb.DocType("Dynamic Link")
 	todo = frappe.qb.DocType("ToDo")
 	participants = frappe.qb.DocType("Event Participants")
 	contact = frappe.qb.DocType("Contact")
@@ -222,8 +222,8 @@ def get_filtered_events(ref_doctype, ref_docname, open: bool):
 			contact.user,
 		)
 		.where(
-			(event_link.reference_doctype == ref_doctype)
-			& (event_link.reference_docname == ref_docname)
+			(event_link.link_doctype == ref_doctype)
+			& (event_link.link_name == ref_docname)
 			& (event_status_filter)
 		)
 	)
@@ -242,15 +242,15 @@ def get_filtered_events(ref_doctype, ref_docname, open: bool):
 
 def open_leads_opportunities_based_on_todays_event():
 	event = frappe.qb.DocType("Event")
-	event_link = frappe.qb.DocType("Event Reference")
+	event_link = frappe.qb.DocType("Dynamic Link")
 
 	query = (
 		frappe.qb.from_(event)
 		.join(event_link)
 		.on(event_link.parent == event.name)
-		.select(event_link.reference_doctype, event_link.reference_docname)
+		.select(event_link.link_doctype, event_link.link_name)
 		.where(
-			(event_link.reference_doctype.isin(["Lead", "Opportunity"]))
+			(event_link.link_doctype.isin(["Lead", "Opportunity"]))
 			& (event.status == "Open")
 			& (functions.Date(event.starts_on) == today())
 		)
@@ -258,7 +258,7 @@ def open_leads_opportunities_based_on_todays_event():
 	data = query.run(as_dict=True)
 
 	for d in data:
-		frappe.db.set_value(d.reference_doctype, d.reference_docname, "status", "Open")
+		frappe.db.set_value(d.link_doctype, d.link_name, "status", "Open")
 
 
 class CRMNote(Document):

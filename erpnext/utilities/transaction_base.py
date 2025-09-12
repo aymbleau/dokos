@@ -566,11 +566,11 @@ def delete_events(ref_type, ref_name):
 			""" SELECT
 			distinct `tabEvent`.name
 		from
-			`tabEvent`, `tabEvent Reference`
+			`tabEvent`, `tabDynamic Link`
 		where
-			`tabEvent`.name = `tabEvent Reference`.parent
-			and `tabEvent Reference`.reference_doctype = %s
-			and `tabEvent Reference`.reference_docname = %s
+			`tabEvent`.name = `tabDynamic Link`.parent
+			and `tabDynamic Link`.link_doctype = %s
+			and `tabDynamic Link`.link_name = %s
 		""",
 			(ref_type, ref_name),
 		)
