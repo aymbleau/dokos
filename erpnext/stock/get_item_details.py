@@ -1194,14 +1194,6 @@ def get_item_price(
 		# Prices without Company only.
 		query = query.where(IfNull(ip.company, "") == "")
 
-	if pctx.get("qty"):
-		# Prefer where qty is multiple of packing list, if not found then generic price.
-		query = query.where((IfNull(ip.packing_unit, 0) == 0) | (pctx.get("qty") % ip.packing_unit == 0))
-		query = query.orderby(IfNull(ip.packing_unit, 0), order=frappe.qb.desc)
-	else:
-		# Prices without Packing Unit only.
-		query = query.where(IfNull(ip.packing_unit, 0) == 0)
-
 	if not ignore_party:
 		if pctx.customer:
 			query = query.where(ip.customer == pctx.customer)
