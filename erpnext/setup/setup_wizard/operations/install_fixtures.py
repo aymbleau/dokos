@@ -600,7 +600,7 @@ def create_bank_account(args, demo=False):
 				)
 
 			create_bank_and_bank_account(company_name, args.bank_account, doc.name)
-			create_accounting_journals(doc.name, company_name)
+			create_accounting_journals(company_name, doc.name)
 
 			return doc
 
