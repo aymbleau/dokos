@@ -484,6 +484,7 @@ def install_company(args):
 			"country": args.country,
 			"create_chart_of_accounts_based_on": "Standard Template",
 			"chart_of_accounts": args.chart_of_accounts,
+			"siren_number": args.siren_number,
 		},
 	]
 

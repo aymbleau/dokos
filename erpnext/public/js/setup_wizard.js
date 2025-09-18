@@ -37,6 +37,12 @@ erpnext.setup.slides_settings = [
 				fieldtype: "Data",
 				reqd: 1,
 			},
+			{
+				fieldname: "siren_number",
+				label: __("SIREN Number"),
+				fieldtype: "Data",
+				hidden: 1,
+			},
 			{ fieldtype: "Section Break" },
 			{
 				fieldname: "chart_of_accounts",
@@ -53,6 +59,7 @@ erpnext.setup.slides_settings = [
 
 		onload: function (slide) {
 			this.bind_events(slide);
+			this.show_siren_number_field(slide);
 		},
 
 		before_show: function () {
@@ -131,6 +138,17 @@ erpnext.setup.slides_settings = [
 						}
 					},
 				});
+			}
+		},
+
+		show_siren_number_field: function (slide) {
+			console.log(slide);
+			let country = frappe.wizard.values.country || frappe.defaults.get_default("country");
+
+			if (country == "France") {
+				slide.form.fields_dict.siren_number.df.reqd = 1;
+				slide.form.fields_dict.siren_number.df.hidden = 0;
+				slide.form.fields_dict.siren_number.refresh();
 			}
 		},
 
