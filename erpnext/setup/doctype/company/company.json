@@ -20,6 +20,7 @@
   "tax_id",
   "date_of_establishment",
   "parent_company",
+  "default_holiday_list",
   "reporting_currency",
   "company_info",
   "company_logo",

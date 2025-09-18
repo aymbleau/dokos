@@ -387,6 +387,17 @@
    "fieldtype": "Float",
    "label": "Reporting Currency Exchange Rate",
    "precision": "9"
+  },
+  {
+   "fieldname": "fec_tab",
+   "fieldtype": "Tab Break",
+   "label": "FEC"
+  },
+  {
+   "fieldname": "ecriturenum",
+   "fieldtype": "Int",
+   "label": "EcritureNum",
+   "non_negative": 1
   }
  ],
  "icon": "fa fa-list",
