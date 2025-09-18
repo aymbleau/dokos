@@ -99,6 +99,7 @@ def set_depreciation_settings_in_company(company):
 	company.depreciation_expense_account = "Depreciation - " + company.abbr
 	company.disposal_account = "Gain/Loss on Asset Disposal - " + company.abbr
 	company.depreciation_cost_center = "Main - " + company.abbr
+	company.siren_number = frappe.generate_hash(length=9)
 	company.save()
 
 	# Enable booking asset depreciation entry automatically
