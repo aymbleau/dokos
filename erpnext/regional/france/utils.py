@@ -22,6 +22,9 @@ def test_method():
 
 
 def on_closing_voucher_submission(doc, method):
+	if frappe.db.get_value("Company", doc.company, "country") != "France":
+		return
+
 	fiscal_year = get_fiscal_year(fiscal_year=doc.fiscal_year, as_dict=True)
 	generate_ecriturenum(doc, fiscal_year)
 	generate_fec_report(doc, fiscal_year)
