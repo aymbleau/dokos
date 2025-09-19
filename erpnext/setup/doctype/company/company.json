@@ -18,6 +18,7 @@
   "cb0",
   "default_letter_head",
   "tax_id",
+  "siren_number",
   "date_of_establishment",
   "parent_company",
   "default_holiday_list",
@@ -892,6 +893,13 @@
    "options": "Currency",
    "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.country==\"France\"",
+   "fieldname": "siren_number",
+   "fieldtype": "Data",
+   "label": "SIREN Number",
+   "mandatory_depends_on": "eval:doc.country==\"France\""
   }
  ],
  "icon": "fa fa-building",
@@ -899,7 +907,7 @@
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2025-08-25 18:34:03.602046",
+ "modified": "2025-09-19 08:56:56.485068",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",
