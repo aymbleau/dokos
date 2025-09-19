@@ -320,6 +320,7 @@ class PaymentRequest(Document):
 					"reference_doctype": self.doctype,
 					"reference_name": self.name,
 				},
+				transaction_date=self.transaction_date,
 			)
 			if result:
 				self.db_set("transaction_reference", result, commit=True)
