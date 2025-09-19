@@ -41,6 +41,7 @@ class TestAssetForFrance(IntegrationTestCase):
 	@classmethod
 	def tearDownClass(cls):
 		frappe.flags.country = None
+		frappe.delete_doc("Custom Field", "Company-siren_number")
 
 	def test_schedule_for_prorated_straight_line_method(self):
 		asset = create_asset(
@@ -85,6 +86,7 @@ def create_company(**args):
 			"country": args.country,
 			"default_currency": args.currency,
 			"chart_of_accounts": args.chart_of_accounts or "Standard",
+			"siren_number": frappe.generate_hash(length=9),
 		}
 	)
 	company.insert(ignore_if_duplicate=True)
@@ -97,6 +99,7 @@ def set_depreciation_settings_in_company(company):
 	company.depreciation_expense_account = "Depreciation - " + company.abbr
 	company.disposal_account = "Gain/Loss on Asset Disposal - " + company.abbr
 	company.depreciation_cost_center = "Main - " + company.abbr
+	company.siren_number = frappe.generate_hash(length=9)
 	company.save()
 
 	# Enable booking asset depreciation entry automatically
