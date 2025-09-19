@@ -39,7 +39,7 @@ frappe.ui.form.on('Job Card', {
 			} else {
 				return doc.status === "Complete" ? "green" : "orange";
 			}
-		);
+		});
 	},
 
 	set_company_filters(frm, fieldname) {
