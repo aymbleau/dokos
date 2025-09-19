@@ -60,7 +60,7 @@ def create_bank_and_bank_account(company_name, bank_account_name, account):
 		pass
 
 
-def create_accounting_journals(bank_account_name, company):
+def create_accounting_journals(company, bank_account_name=None):
 	journals = [
 		{
 			"doctype": "Accounting Journal",
@@ -94,20 +94,34 @@ def create_accounting_journals(bank_account_name, company):
 		},
 		{
 			"doctype": "Accounting Journal",
-			"journal_code": _("BAN"),
-			"journal_name": _("Bank"),
-			"type": "Bank",
+			"journal_code": _("AN"),
+			"journal_name": _("Carry Forward"),
+			"type": "Opening",
 			"company": company,
-			"account": bank_account_name,
-			"conditions": [{"document_type": "Payment Entry"}],
+			"conditions": [
+				{"document_type": "Journal Entry", "condition": "doc.voucher_type=='Opening Entry'"}
+			],
 		},
 	]
+
+	if bank_account_name:
+		journals.append(
+			{
+				"doctype": "Accounting Journal",
+				"journal_code": _("BAN"),
+				"journal_name": _("Bank"),
+				"type": "Bank",
+				"company": company,
+				"account": bank_account_name,
+				"conditions": [{"document_type": "Payment Entry"}],
+			}
+		)
 
 	for journal in journals:
 		try:
 			frappe.get_doc(journal).insert(ignore_if_duplicate=True)
 		except Exception:
-			print(frappe.get_traceback())
+			frappe.log_error(title=_("Error while creating accounting journals"))
 
 
 def get_fy_details(fy_start_date, fy_end_date):

@@ -1,17 +1,33 @@
 # Copyright (c) 2022, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
 
+from typing import TYPE_CHECKING
+
 import frappe
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
-from frappe.utils import cint
+from frappe.utils import cint, flt
+
+from erpnext.setup.setup_wizard.operations.company_setup import (
+	create_accounting_journals,
+)
+
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.suspense_vat_accounts.suspense_vat_accounts import SuspenseVATAccounts
+	from erpnext.setup.doctype.company.company import Company
 
 
 def setup(company=None, patch=True):
 	setup_company_independent_fixtures()
 	if not patch:
-		make_fixtures(company)
+		if company:
+			make_fixtures(company)
+
 		setup_accounts_settings()
+
+		if company:
+			create_accounting_journals(company)
+			frappe.enqueue(setup_suspense_accounts, company=company, enqueue_after_commit=True)
 
 
 def setup_company_independent_fixtures():
@@ -144,7 +160,7 @@ def make_custom_fields(update=True):
 		],
 	}
 
-	create_custom_fields(custom_fields, ignore_validate=frappe.flags.in_patch, update=update)
+	create_custom_fields(custom_fields, ignore_validate=frappe.flags.in_patch, update=update)  # type: ignore
 
 
 def add_custom_roles_for_reports():
@@ -158,7 +174,7 @@ def add_custom_roles_for_reports():
 
 def make_fixtures(company=None):
 	company = company if company else frappe.db.get_value("Global Defaults", None, "default_company")
-	company_doc = frappe.get_doc("Company", company)
+	company_doc: Company = frappe.get_doc("Company", company)  # type: ignore
 
 	if company_doc.chart_of_accounts == "Plan Comptable Général":
 		accounts = frappe.get_all(
@@ -212,3 +228,45 @@ def setup_accounts_settings():
 
 def update_regional_tax_settings(country, company):
 	pass
+
+
+def setup_suspense_accounts(company):
+	doc = frappe.get_doc("Company", company)
+
+	for row in doc.suspense_accounts_settings:
+		if row.vat_suspense_account == row.vat_control_account:
+			frappe.throw(_("Please set different account for VAT Suspense Account and VAT Control Account"))
+
+		for field in ("vat_suspense_account", "vat_control_account"):
+			if flt(frappe.db.get_value("Account", field, "tax_rate")) != flt(row.tax_rate):  # type: ignore
+				frappe.db.set_value("Account", field, "tax_rate", flt(row.tax_rate))
+
+	if not doc.suspense_accounts_settings:
+		for acc_numbers in ("44574%", "44564%"):
+			for account in frappe.get_all(
+				"Account",
+				filters=dict(
+					account_number=("like", acc_numbers), account_type="Tax", company=doc.name, is_group=0
+				),
+				fields=["name", "tax_rate"],
+			):
+				print("ACCOUNT", account)
+				if control_account := frappe.db.get_value(
+					"Account",
+					dict(
+						account_number=("like", f"{acc_numbers[:4]}%"),
+						name=("!=", account.name),
+						tax_rate=account.tax_rate,
+						account_type="Tax",
+						company=doc.name,
+					),
+				):
+					suspense_account_doc: SuspenseVATAccounts = frappe.new_doc("Suspense VAT Accounts")  # type: ignore
+					suspense_account_doc.parenttype = "Company"
+					suspense_account_doc.parent = doc.name
+					suspense_account_doc.parentfield = "suspense_accounts_settings"
+					suspense_account_doc.account_doctype = "Account"
+					suspense_account_doc.vat_suspense_account = account.name
+					suspense_account_doc.vat_control_account = control_account  # type: ignore
+					suspense_account_doc.tax_rate = account.tax_rate
+					suspense_account_doc.insert(ignore_permissions=True)

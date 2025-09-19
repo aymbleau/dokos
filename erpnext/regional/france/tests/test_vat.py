@@ -5,6 +5,7 @@ from frappe.utils import nowdate
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+from erpnext.regional.france.setup import setup_suspense_accounts
 from erpnext.regional.france.tests.test_assets import create_company
 
 
@@ -89,6 +90,8 @@ class TestVATForFrance(IntegrationTestCase):
 		company = frappe.get_doc("Company", TestVATForFrance.company)
 		company.suspense_accounts_settings = []
 		company.save()
+		setup_suspense_accounts(company.name)
+		company.reload()
 		for row in company.suspense_accounts_settings:
 			self.assertEqual(row.vat_suspense_account[:4], row.vat_control_account[:4])
 
@@ -97,6 +100,7 @@ class TestVATForFrance(IntegrationTestCase):
 		company = frappe.get_doc("Company", TestVATForFrance.company)
 		company.suspense_accounts_settings = []
 		company.save()
+		setup_suspense_accounts(company.name)
 		company_abbr = company.abbr
 
 		si = create_sales_invoice(
@@ -157,6 +161,7 @@ class TestVATForFrance(IntegrationTestCase):
 		create_test_items(company)
 		company.suspense_accounts_settings = []
 		company.save()
+		setup_suspense_accounts(company.name)
 
 		si = create_sales_invoice(
 			company=TestVATForFrance.company,
@@ -226,6 +231,7 @@ class TestVATForFrance(IntegrationTestCase):
 
 		company.suspense_accounts_settings = []
 		company.save()
+		setup_suspense_accounts(company.name)
 		company_abbr = company.abbr
 
 		pi = make_purchase_invoice(
