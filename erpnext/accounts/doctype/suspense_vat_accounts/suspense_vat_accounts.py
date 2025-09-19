@@ -4,6 +4,7 @@
 # import frappe
 from frappe.model.document import Document
 
+
 class SuspenseVATAccounts(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
@@ -13,12 +14,13 @@ class SuspenseVATAccounts(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		account_doctype: DF.Literal["Account"]
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
 		tax_rate: DF.Float
-		vat_control_account: DF.Link
-		vat_suspense_account: DF.Link
+		vat_control_account: DF.DynamicLink
+		vat_suspense_account: DF.DynamicLink
 	# end: auto-generated types
 
 	pass
