@@ -305,9 +305,9 @@ def get_booking_credits_for_customer(customer, booking_credit_type=None, date=No
 	return sum(frappe.db.get_all("Booking Credit", filters=filters, pluck="balance"))
 
 
-def get_converted_qty(booking_credit_type, item):
+def get_converted_qty(booking_credit_type, item, uom):
 	return frappe.db.get_value(
-		"Booking Credit Type Conversions", {"parent": booking_credit_type, "item": item}, "credits"
+		"Booking Credit Type Conversions", {"parent": booking_credit_type, "item": item, "uom": uom}, "credits"
 	)
 
 
