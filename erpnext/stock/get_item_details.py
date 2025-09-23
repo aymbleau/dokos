@@ -767,20 +767,10 @@ def _get_item_tax_template(
 	taxes_with_no_validity = []
 
 	for tax in taxes:
-		# @dokos(start)
-		tax_company, applicable_for = frappe.get_cached_value(
-			"Item Tax Template", tax.item_tax_template, ["company", "applicable_for"]
+		disabled, tax_company = frappe.get_cached_value(
+			"Item Tax Template", tax.item_tax_template, ["disabled", "company"]
 		)
-		transaction_type = (
-			"Sales"
-			if ctx.doctype in sales_doctypes
-			else ("Purchases" if ctx.doctype in purchase_doctypes else None)
-		)
-		if transaction_type and applicable_for not in (None, "", transaction_type):
-			continue
-		# @dokos(end)
-
-		if tax_company == ctx["company"]:
+		if not disabled and tax_company == ctx["company"]:
 			if tax.valid_from or tax.maximum_net_rate:
 				# In purchase Invoice first preference will be given to supplier invoice date
 				# if supplier date is not present then posting date
