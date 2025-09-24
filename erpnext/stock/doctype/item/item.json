@@ -119,7 +119,14 @@
   "default_item_manufacturer",
   "default_manufacturer_part_no",
   "total_projected_qty",
-  "column_break_127",
+  "lead_time_in_days_section",
+  "procurement_time",
+  "manufacturing_time",
+  "column_break_whvr",
+  "planning_buffer",
+  "cumulative_time",
+  "capacity_in_days_section",
+  "production_capacity",
   "subscription_tab",
   "is_recurring_item",
   "column_break_tnep",
@@ -816,10 +823,6 @@
    "label": "Over Billing Allowance (%)"
   },
   {
-   "fieldname": "column_break_127",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "0",
    "depends_on": "is_fixed_asset",
    "fieldname": "auto_create_assets",
@@ -937,6 +940,46 @@
    "label": "Deferred Accounting"
   },
   {
+   "fieldname": "lead_time_in_days_section",
+   "fieldtype": "Section Break",
+   "label": "Lead Time (In Days)"
+  },
+  {
+   "fieldname": "procurement_time",
+   "fieldtype": "Int",
+   "label": "Procurement Time"
+  },
+  {
+   "fieldname": "planning_buffer",
+   "fieldtype": "Int",
+   "label": "Planning Buffer"
+  },
+  {
+   "fieldname": "column_break_whvr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "manufacturing_time",
+   "fieldtype": "Int",
+   "label": "Manufacturing Time"
+  },
+  {
+   "fieldname": "cumulative_time",
+   "fieldtype": "Int",
+   "label": "Cumulative Time",
+   "read_only": 1
+  },
+  {
+   "fieldname": "capacity_in_days_section",
+   "fieldtype": "Section Break",
+   "label": "Capacity (In Days)"
+  },
+  {
+   "fieldname": "production_capacity",
+   "fieldtype": "Int",
+   "label": "Production Capacity"
+  },
+  {
    "fieldname": "recurrence_periods",
    "fieldtype": "Table MultiSelect",
    "label": "Recurrence Periods for this Item",
@@ -960,7 +1003,7 @@
  "image_field": "image",
  "links": [],
  "make_attachments_public": 1,
- "modified": "2025-08-08 14:58:48.674193",
+ "modified": "2025-08-14 23:35:56.293048",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Item",
