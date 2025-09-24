@@ -25,7 +25,7 @@
  "module": "Selling",
  "name": "Ventes",
  "owner": "Administrator",
- "reference_module_onboarding": "Selling",
+ "reference_module_onboarding": "",
  "steps": [
   {
    "step": "Paramètres des ventes"
