@@ -562,6 +562,28 @@ frappe.ui.form.on("Sales Order", {
 		frappe.set_route("query-report", "Reserved Stock");
 	},
 
+	add_header_for_recurring_sales(frm) {
+		// @dokos
+		if (!frm.__islocal && frm.doc.items.filter((f) => f.is_recurring_item).length) {
+			if (frm.doc.docstatus == 0) {
+				frm.dashboard.clear_headline();
+				frm.dashboard.set_headline_alert(
+					__(
+						"This order contains some recurring items.<br> A subscription will be automatically generated on submission if a recurring period is set."
+					),
+					"orange"
+				);
+			} else if (frm.doc.subscription) {
+				frm.dashboard.clear_headline();
+				const link = frappe.utils.get_form_link("Subscription", frm.doc.subscription, true);
+				frm.dashboard.set_headline_alert(
+					__("This order contains some recurring items and is linked to subscription {0}", [link]),
+					"green"
+				);
+			}
+		}
+	},
+
 	prepare_delivery_schedule(frm, row, data) {
 		let fields = [
 			{
@@ -780,6 +802,14 @@ frappe.ui.form.on("Sales Order Item", {
 	delivery_date: function (frm, cdt, cdn) {
 		if (!frm.doc.delivery_date) {
 			erpnext.utils.copy_value_in_all_rows(frm.doc, cdt, cdn, "items", "delivery_date");
+		}
+	},
+
+	items_add: function (frm, cdt, cdn) {
+		// @dokos
+		const row = frappe.get_doc(cdt, cdn);
+		if (frm.doc.delivery_date && !row.delivery_date) {
+			frappe.model.set_value(row.doctype, row.name, "delivery_date", frm.doc.delivery_date);
 		}
 	},
 

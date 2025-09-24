@@ -126,7 +126,13 @@
   "planning_buffer",
   "cumulative_time",
   "capacity_in_days_section",
-  "production_capacity"
+  "production_capacity",
+  "subscription_tab",
+  "is_recurring_item",
+  "column_break_tnep",
+  "section_break_mqlq",
+  "column_break_jsfc",
+  "recurrence_periods"
  ],
  "fields": [
   {
@@ -817,10 +823,6 @@
    "label": "Over Billing Allowance (%)"
   },
   {
-   "fieldname": "column_break_127",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "0",
    "depends_on": "is_fixed_asset",
    "fieldname": "auto_create_assets",
@@ -976,6 +978,24 @@
    "fieldname": "production_capacity",
    "fieldtype": "Int",
    "label": "Production Capacity"
+  },
+  {
+   "fieldname": "recurrence_periods",
+   "fieldtype": "Table MultiSelect",
+   "label": "Recurrence Periods for this Item",
+   "options": "Item Recurrence Periods"
+  },
+  {
+   "default": "Valuation Rate",
+   "fieldname": "gross_profit_calculation_rule",
+   "fieldtype": "Select",
+   "label": "Gross Profit Calculation in Quotations and Sales Orders Based On",
+   "options": "Valuation Rate\nLast Purchase Rate\nSupplier Cost Price"
+  },
+  {
+   "fieldname": "default_values_section",
+   "fieldtype": "Section Break",
+   "label": "Default Values"
   }
  ],
  "icon": "fa fa-tag",

@@ -235,6 +235,7 @@ class Item(Document):
 		self.validate_auto_reorder_enabled_in_stock_settings()
 		self.cant_change()
 		self.validate_item_tax_net_rate_range()
+		self.validate_subscription_prices()  # @dokos
 		self.set_cumulative_time()
 
 		if not self.is_new():

@@ -24,11 +24,17 @@ dependencies = [
 	"sepaxml~=2.6.2",
 	"schwifty==2025.6.0",
 
+	# Not used directly - required by PyQRCode for PNG generation
+	"pypng~=0.20220715.0",
 
-    # MT940 parser for bank statements
-    "mt-940>=4.26.0",
-    "pandas~=2.2.2",
-    "statsmodels~=0.14.5",
+	# MT940 parser for bank statements
+	"mt-940>=4.26.0",
+	"pandas~=2.2.2",
+	"statsmodels~=0.14.5",
+
+	# @dokos: Export de F.E.C.
+	"PyPDF2~=2.1.1",
+
 ]
 
 [build-system]
