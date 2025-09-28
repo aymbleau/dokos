@@ -1640,7 +1640,9 @@
    "fieldtype": "Check",
    "label": "Is Down Payment Invoice",
    "no_copy": 1,
-   "print_hide": 1
+   "print_hide": 1,
+   "read_only": 1,
+   "set_only_once": 1
   },
   {
    "default": "0",
@@ -1926,7 +1928,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2025-02-06 15:59:54.636202",
+ "modified": "2025-09-28 11:28:35.262629",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",

@@ -948,23 +948,22 @@ frappe.ui.form.on('Sales Invoice', {
 		frm.trigger('reset_posting_time');
 	},
 
-	redeem_loyalty_points: function(frm) {
-		frm.events.get_loyalty_details(frm);
-	},
+			frappe.db
+				.get_list("Item", {
+					filters: { is_down_payment_item: 1 },
+					order_by: "down_payment_percentage DESC",
+					fields: ["name", "down_payment_percentage"],
+				})
+				.then((r) => {
+					if (!r.exc && r.length) {
+						frm.doc.items.forEach((i) => {
+							frappe.model.set_value(i.doctype, i.name, "item_code", r[0].name).then(() => {
+								const line = locals[i.doctype][i.name];
+								calculate_down_payment(line);
+							});
+						});
 
-	loyalty_points: function(frm) {
-		if (frm.redemption_conversion_factor) {
-			frm.events.set_loyalty_points(frm);
-		} else {
-			frappe.call({
-				method: "erpnext.accounts.doctype.loyalty_program.loyalty_program.get_redeemption_factor",
-				args: {
-					"loyalty_program": frm.doc.loyalty_program
-				},
-				callback: function(r) {
-					if (r) {
-						frm.redemption_conversion_factor = r.message;
-						frm.events.set_loyalty_points(frm);
+						adjust_discount_amount(frm, r[0].down_payment_percentage);
 					}
 				}
 			});
@@ -1082,7 +1081,30 @@ const calculate_down_payment = line => {
 	}
 }
 
-var set_timesheet_detail_rate = function(cdt, cdn, currency, timelog) {
+const adjust_discount_amount = (frm, down_payment_percentage) => {
+	if (frm.doc.is_down_payment_invoice) {
+		if (frm.doc.additional_discount_percentage === 0.0 && frm.doc.discount_amount > 0.0) {
+			frm.set_value(
+				"discount_amount",
+				(flt(down_payment_percentage) / 100.0) * flt(frm.doc.discount_amount)
+			);
+		}
+	}
+};
+
+frappe.ui.form.on("Sales Invoice Payment", {
+	mode_of_payment: function (frm) {
+		frappe.call({
+			doc: frm.doc,
+			method: "set_account_for_mode_of_payment",
+			callback: function (r) {
+				refresh_field("payments");
+			},
+		});
+	},
+});
+
+var set_timesheet_detail_rate = function (cdt, cdn, currency, timelog) {
 	frappe.call({
 		method: "erpnext.projects.doctype.timesheet.timesheet.get_timesheet_detail_rate",
 		args: {
