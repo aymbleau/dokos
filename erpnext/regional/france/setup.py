@@ -250,7 +250,6 @@ def setup_suspense_accounts(company):
 				),
 				fields=["name", "tax_rate"],
 			):
-				print("ACCOUNT", account)
 				if control_account := frappe.db.get_value(
 					"Account",
 					dict(
