@@ -397,6 +397,7 @@ erpnext.patches.dokos.v4_0.check_enable_pappers
 erpnext.patches.dokos.v4_0.suspense_accounts_for_vat_on_payments
 erpnext.patches.dokos.v4_0.move_bundle_price_determination_to_bundle
 execute:frappe.delete_doc_if_exists("Page", "booking-credits")
+erpnext.patches.dokos.v4_0.add_down_payment_invoice_heading
 # @dokos
 
 
@@ -474,3 +475,4 @@ erpnext.patches.v16_0.set_invoice_type_in_pos_settings
 erpnext.patches.v15_0.update_fieldname_in_accounting_dimension_filter
 erpnext.patches.v16_0.make_workstation_operating_components #1
 erpnext.patches.v16_0.set_reporting_currency
+erpnext.patches.v16_0.set_posting_datetime_for_sabb_and_drop_indexes

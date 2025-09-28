@@ -155,7 +155,6 @@ class SalesInvoice(SellingController):
 		is_return: DF.Check
 		items: DF.Table[SalesInvoiceItem]
 		language: DF.Link | None
-		last_scanned_warehouse: DF.Link | None
 		letter_head: DF.Link | None
 		loyalty_amount: DF.Currency
 		loyalty_points: DF.Int
@@ -314,7 +313,8 @@ class SalesInvoice(SellingController):
 		self.clear_unallocated_advances("Sales Invoice Advance", "advances")
 		self.validate_fixed_asset()
 		self.set_income_account_for_fixed_assets()
-		self.set_income_account_for_down_payments()
+		self.set_income_account_for_down_payments()  # @dokos
+		self.set_print_heading()  # @dokos
 		self.validate_item_cost_centers()
 		self.check_conversion_rate()
 		self.validate_accounts()
@@ -1334,6 +1334,10 @@ class SalesInvoice(SellingController):
 
 			for d in self.get("items"):
 				d.income_account = debit_to
+
+	def set_print_heading(self):
+		if self.get("is_down_payment_invoice"):
+			self.select_print_heading = frappe.get_cached_value("Print Heading", _("Down Payment Invoice"))
 
 	def check_prev_docstatus(self):
 		for d in self.get("items"):
