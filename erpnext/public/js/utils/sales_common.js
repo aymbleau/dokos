@@ -79,9 +79,14 @@ erpnext.sales_common = {
 						if (me.frm.doc.doctype == "Quotation" && me.frm.doc.quotation_to == "Customer") {
 							customer = me.frm.doc.party_name;
 						}
+						const filters = { is_sales_item: 1, customer: customer, has_variants: 0 }; // @dokos
+						if (me.frm.doc.is_down_payment_invoice) {
+							// @dokos
+							filters["is_down_payment_item"] = 1;
+						}
 						return {
 							query: "erpnext.controllers.queries.item_query",
-							filters: { is_sales_item: 1, customer: customer, has_variants: 0 },
+							filters: filters, // @dokos
 						};
 					});
 				}
