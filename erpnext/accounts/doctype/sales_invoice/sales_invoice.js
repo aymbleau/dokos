@@ -948,7 +948,7 @@ frappe.ui.form.on('Sales Invoice', {
 		frm.trigger('reset_posting_time');
 	},
 
-	redeem_loyalty_points: function(frm) {
+		redeem_loyalty_points: function(frm) {
 		frm.events.get_loyalty_details(frm);
 	},
 
@@ -1043,7 +1043,10 @@ frappe.ui.form.on('Sales Invoice', {
 			frappe.db.get_list("Item", {filters: {is_down_payment_item: 1}, order_by: "down_payment_percentage DESC"})
 			.then(r => {
 				if (!r.exc && r.length) {
-					frappe.model.set_value(frm.doc.items[0].doctype, frm.doc.items[0].name, "item_code", r[0].name)
+					frappe.model.set_value(frm.doc.items[0].doctype, frm.doc.items[0].name, "item_code", r[0].name);
+					const line = locals[frm.doc.items[0].doctype][frm.doc.items[0].name];
+					calculate_down_payment(line);
+					adjust_discount_amount(frm, r[0].down_payment_percentage);
 				}
 			})
 		}
@@ -1082,7 +1085,18 @@ const calculate_down_payment = line => {
 	}
 }
 
-var set_timesheet_detail_rate = function(cdt, cdn, currency, timelog) {
+const adjust_discount_amount = (frm, down_payment_percentage) => {
+	if (frm.doc.is_down_payment_invoice) {
+		if (frm.doc.additional_discount_percentage === 0.0 && frm.doc.discount_amount > 0.0) {
+			frm.set_value(
+				"discount_amount",
+				(flt(down_payment_percentage) / 100.0) * flt(frm.doc.discount_amount)
+			);
+		}
+	}
+};
+
+var set_timesheet_detail_rate = function (cdt, cdn, currency, timelog) {
 	frappe.call({
 		method: "erpnext.projects.doctype.timesheet.timesheet.get_timesheet_detail_rate",
 		args: {
