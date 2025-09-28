@@ -1167,6 +1167,7 @@ frappe.ui.form.on("Sales Invoice", {
 				.get_list("Item", {
 					filters: { is_down_payment_item: 1 },
 					order_by: "down_payment_percentage DESC",
+					fields: ["name", "down_payment_percentage"],
 				})
 				.then((r) => {
 					if (!r.exc && r.length) {
@@ -1176,6 +1177,8 @@ frappe.ui.form.on("Sales Invoice", {
 								calculate_down_payment(line);
 							});
 						});
+
+						adjust_discount_amount(frm, r[0].down_payment_percentage);
 					}
 				});
 		}
@@ -1284,6 +1287,17 @@ const calculate_down_payment = (line) => {
 				(flt(line.down_payment_rate) / 100.0) * flt(r.total)
 			);
 		});
+	}
+};
+
+const adjust_discount_amount = (frm, down_payment_percentage) => {
+	if (frm.doc.is_down_payment_invoice) {
+		if (frm.doc.additional_discount_percentage === 0.0 && frm.doc.discount_amount > 0.0) {
+			frm.set_value(
+				"discount_amount",
+				(flt(down_payment_percentage) / 100.0) * flt(frm.doc.discount_amount)
+			);
+		}
 	}
 };
 
