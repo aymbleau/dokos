@@ -301,6 +301,7 @@ def install(country=None):
 		{"doctype": "Project Type", "project_type": _("Other")},
 		{"doctype": "Print Heading", "print_heading": frappe._("Credit Note")},
 		{"doctype": "Print Heading", "print_heading": frappe._("Debit Note")},
+		{"doctype": "Print Heading", "print_heading": frappe._("Down Payment Invoice")},
 		# Share Management
 		{"doctype": "Share Type", "title": frappe._("Equity")},
 		{"doctype": "Share Type", "title": frappe._("Preference")},
