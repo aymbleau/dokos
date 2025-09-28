@@ -1641,7 +1641,6 @@
    "label": "Is Down Payment Invoice",
    "no_copy": 1,
    "print_hide": 1,
-   "read_only": 1,
    "set_only_once": 1
   },
   {
