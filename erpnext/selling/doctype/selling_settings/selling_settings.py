@@ -50,6 +50,7 @@ class SellingSettings(Document):
 		so_required: DF.Literal["No", "Yes"]
 		territory: DF.Link | None
 		use_legacy_js_reactivity: DF.Check
+		validate_project_in_so_si: DF.Check
 		validate_selling_price: DF.Check
 	# end: auto-generated types
 

@@ -40,7 +40,8 @@
   "allow_zero_qty_in_quotation",
   "allow_zero_qty_in_sales_order",
   "experimental_section",
-  "use_legacy_js_reactivity"
+  "use_legacy_js_reactivity",
+  "validate_project_in_so_si"
  ],
  "fields": [
   {
@@ -235,6 +236,12 @@
    "fieldname": "experimental_section",
    "fieldtype": "Section Break",
    "label": "Experimental"
+  },
+  {
+   "default": "1",
+   "fieldname": "validate_project_in_so_si",
+   "fieldtype": "Check",
+   "label": "Force identical project in sales orders and sales invoices header and line items"
   },
   {
    "default": "0",
