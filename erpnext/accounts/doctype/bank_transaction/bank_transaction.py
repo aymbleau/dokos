@@ -46,10 +46,9 @@ class BankTransaction(StatusUpdater):
 		party: DF.DynamicLink | None
 		party_type: DF.Link | None
 		payment_entries: DF.Table[BankTransactionPayments]
-		reference_number: DF.Data | None
-		status: DF.Literal["", "Pending", "Settled", "Unreconciled", "Reconciled", "Cancelled", "Closed"]
-		total_credit: DF.Currency
-		total_debit: DF.Currency
+		reference_number: DF.SmallText | None
+		status: DF.Literal["", "Pending", "Settled", "Unreconciled", "Reconciled", "Cancelled"]
+		transaction_id: DF.Data | None
 		transaction_type: DF.Data | None
 		unallocated_amount: DF.Currency
 		withdrawal: DF.Currency
