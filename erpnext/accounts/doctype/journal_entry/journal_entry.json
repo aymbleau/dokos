@@ -65,6 +65,7 @@
   "addtional_info",
   "mode_of_payment",
   "payment_order",
+  "unreconciled_amount",
   "party_not_required",
   "column_break3",
   "is_opening",
