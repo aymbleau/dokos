@@ -146,7 +146,7 @@ def preprocess_mt940_content(content: str) -> str:
 def convert_mt940_to_csv(data_import, mt940_file_path):
 	doc = frappe.get_doc("Bank Statement Import", data_import)
 
-	file_doc, content = get_file(mt940_file_path)
+	_file_doc, content = get_file(mt940_file_path)
 
 	is_mt940 = is_mt940_format(content)
 	if not is_mt940:
