@@ -209,12 +209,18 @@ class calculate_taxes_and_totals:
 						if item.discount_amount and not item.discount_percentage:
 							item.rate = item.rate_with_margin - item.discount_amount
 						else:
-							item.discount_amount = item.rate_with_margin - item.rate
+							item.discount_amount = flt(
+								item.rate_with_margin - item.rate, item.precision("discount_amount")
+							)
 
 					elif flt(item.price_list_rate) > 0:
-						item.discount_amount = item.price_list_rate - item.rate
+						item.discount_amount = flt(
+							item.price_list_rate - item.rate, item.precision("discount_amount")
+						)
 				elif flt(item.price_list_rate) > 0 and not item.discount_amount:
-					item.discount_amount = item.price_list_rate - item.rate
+					item.discount_amount = flt(
+						item.price_list_rate - item.rate, item.precision("discount_amount")
+					)
 
 				item.net_rate = item.rate
 
@@ -350,7 +356,7 @@ class calculate_taxes_and_totals:
 		return current_tax_fraction, inclusive_tax_amount_per_qty
 
 	def _get_tax_rate(self, tax, item_tax_map):
-		for tax_map in item_tax_map:
+		for tax_map in item_tax_map:  # @dokos
 			if isinstance(tax_map, str):
 				return flt(item_tax_map.get(tax_map), self.doc.precision("rate", tax))
 			if tax_map.get("account") == tax.account_head:
@@ -521,7 +527,7 @@ class calculate_taxes_and_totals:
 			for tax_map in item_tax_map:  # @dokos
 				if tax.account_head in tax_map["account"]:
 					current_net_amount = item.net_amount
-			current_tax_amount = (tax_rate / 100.0) * item.net_amount
+				current_tax_amount = (tax_rate / 100.0) * item.net_amount
 		elif tax.charge_type == "On Previous Row Amount":
 			current_net_amount = self.doc.get("taxes")[cint(tax.row_id) - 1].tax_amount_for_current_item
 			current_tax_amount = (tax_rate / 100.0) * current_net_amount
@@ -1007,7 +1013,7 @@ class calculate_taxes_and_totals:
 			if (
 				item.pricing_rules
 				and not self.doc.ignore_pricing_rule
-				and not self.doc.flags.ignore_pricing_rule
+				and not self.doc.flags.ignore_pricing_rule  # @dokos
 			):
 				has_margin = False
 				for d in get_applied_pricing_rules(item.pricing_rules):
@@ -1143,7 +1149,7 @@ def get_itemised_tax_breakup_data(doc):
 	return itemised_tax_data
 
 
-@erpnext.allow_regional
+@erpnext.allow_regional  # @dokos
 def get_itemised_tax(taxes, with_tax_account=False):
 	itemised_tax = {}
 	for tax in taxes:
@@ -1193,7 +1199,7 @@ class init_landed_taxes_and_totals:
 		company_currency = erpnext.get_company_currency(self.doc.company)
 		for d in self.doc.get(self.tax_field):
 			if not d.account_currency:
-				account_currency = frappe.db.get_value("Account", d.expense_account, "account_currency")
+				account_currency = frappe.get_cached_value("Account", d.expense_account, "account_currency")
 				d.account_currency = account_currency or company_currency
 
 	def set_exchange_rate(self):
