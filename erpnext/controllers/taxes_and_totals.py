@@ -114,6 +114,7 @@ class calculate_taxes_and_totals:
 						"bill_date": self.doc.get("bill_date"),
 						"transaction_date": self.doc.get("transaction_date"),
 						"company": self.doc.get("company"),
+						"doctype": self.doc.get("doctype"),  # @dokos
 					}
 				)
 
@@ -355,8 +356,11 @@ class calculate_taxes_and_totals:
 		return current_tax_fraction, inclusive_tax_amount_per_qty
 
 	def _get_tax_rate(self, tax, item_tax_map):
-		if tax.account_head in item_tax_map:
-			return flt(item_tax_map.get(tax.account_head), self.doc.precision("rate", tax))
+		for tax_map in item_tax_map:  # @dokos
+			if isinstance(tax_map, str):
+				return flt(item_tax_map.get(tax_map), self.doc.precision("rate", tax))
+			if tax_map.get("account") == tax.account_head:
+				return flt(tax_map.get("rate"), self.doc.precision("rate", tax))
 		else:
 			return tax.rate
 
@@ -520,9 +524,10 @@ class calculate_taxes_and_totals:
 				)
 
 		elif tax.charge_type == "On Net Total":
-			if tax.account_head in item_tax_map:
-				current_net_amount = item.net_amount
-			current_tax_amount = (tax_rate / 100.0) * item.net_amount
+			for tax_map in item_tax_map:  # @dokos
+				if tax.account_head in tax_map["account"]:
+					current_net_amount = item.net_amount
+				current_tax_amount = (tax_rate / 100.0) * item.net_amount
 		elif tax.charge_type == "On Previous Row Amount":
 			current_net_amount = self.doc.get("taxes")[cint(tax.row_id) - 1].tax_amount_for_current_item
 			current_tax_amount = (tax_rate / 100.0) * current_net_amount
@@ -1005,7 +1010,11 @@ class calculate_taxes_and_totals:
 		rate_with_margin = 0.0
 		base_rate_with_margin = 0.0
 		if item.price_list_rate:
-			if item.pricing_rules and not self.doc.ignore_pricing_rule:
+			if (
+				item.pricing_rules
+				and not self.doc.ignore_pricing_rule
+				and not self.doc.flags.ignore_pricing_rule  # @dokos
+			):
 				has_margin = False
 				for d in get_applied_pricing_rules(item.pricing_rules):
 					pricing_rule = frappe.get_cached_doc("Pricing Rule", d)
@@ -1140,6 +1149,7 @@ def get_itemised_tax_breakup_data(doc):
 	return itemised_tax_data
 
 
+@erpnext.allow_regional  # @dokos
 def get_itemised_tax(taxes, with_tax_account=False):
 	itemised_tax = {}
 	for tax in taxes:
