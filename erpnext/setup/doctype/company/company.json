@@ -918,6 +918,13 @@
    "fieldtype": "Link",
    "label": "Purchase Expense Contra Account",
    "options": "Account"
+  },
+  {
+   "depends_on": "eval:doc.country==\"France\"",
+   "fieldname": "siren_number",
+   "fieldtype": "Data",
+   "label": "SIREN Number",
+   "mandatory_depends_on": "eval:doc.country==\"France\""
   }
  ],
  "icon": "fa fa-building",

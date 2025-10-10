@@ -925,6 +925,21 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "0",
+   "fieldname": "is_recurring_item",
+   "fieldtype": "Check",
+   "label": "Is Recurring Item"
+  },
+  {
+   "fieldname": "column_break_tnep",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.is_recurring_item",
+   "fieldname": "section_break_mqlq",
+   "fieldtype": "Section Break"
+  },
+  {
    "collapsible": 1,
    "fieldname": "deferred_accounting_section",
    "fieldtype": "Section Break",
@@ -982,6 +997,19 @@
   {
    "fieldname": "column_break_wugd",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "recurrence_periods",
+   "fieldtype": "Table MultiSelect",
+   "label": "Recurrence Periods for this Item",
+   "options": "Item Recurrence Periods"
+  },
+  {
+   "default": "Valuation Rate",
+   "fieldname": "gross_profit_calculation_rule",
+   "fieldtype": "Select",
+   "label": "Gross Profit Calculation in Quotations and Sales Orders Based On",
+   "options": "Valuation Rate\nLast Purchase Rate\nSupplier Cost Price"
   }
  ],
  "icon": "fa fa-tag",
