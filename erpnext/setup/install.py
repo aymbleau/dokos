@@ -1,7 +1,8 @@
 # Copyright (c) 2019, Dokos SAS and Contributors
 # License: See license.txt
 
-import click
+import os
+
 import frappe
 from frappe import _
 from frappe.core.doctype.domain_settings.domain_settings import update_domains
@@ -40,6 +41,7 @@ def after_install():
 	make_default_operations()
 	update_domains()
 	update_pegged_currencies()
+	create_letter_head()
 	frappe.db.commit()
 
 
@@ -330,6 +332,28 @@ def update_pegged_currencies():
 			doc.append("pegged_currency_item", currency)
 
 	doc.save()
+
+
+def create_letter_head():
+	base_path = frappe.get_app_path("erpnext", "accounts", "letterhead")
+
+	letterheads = {
+		"Company Letterhead": "company_letterhead.html",
+		"Company Letterhead - Grey": "company_letterhead_grey.html",
+	}
+
+	for name, filename in letterheads.items():
+		if not frappe.db.exists("Letter Head", name):
+			content = frappe.read_file(os.path.join(base_path, filename))
+			doc = frappe.get_doc(
+				{
+					"doctype": "Letter Head",
+					"letter_head_name": name,
+					"source": "HTML",
+					"content": content,
+				}
+			)
+			doc.insert(ignore_permissions=True)
 
 
 DEFAULT_ROLE_PROFILES = {
