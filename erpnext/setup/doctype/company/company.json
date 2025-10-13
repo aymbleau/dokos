@@ -921,6 +921,13 @@
    "options": "Account"
   },
   {
+   "depends_on": "eval:doc.country==\"France\"",
+   "fieldname": "siren_number",
+   "fieldtype": "Data",
+   "label": "SIREN Number",
+   "mandatory_depends_on": "eval:doc.country==\"France\""
+  },
+  {
    "description": "For service item",
    "fieldname": "service_expense_account",
    "fieldtype": "Link",
