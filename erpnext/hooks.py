@@ -155,6 +155,10 @@ doctype_list_js = {
 	],
 }
 
+doctype_css = {
+	"Event": "public/css/event.css",
+}
+
 page_js = {"print": "public/js/print.js"}
 
 extend_doctype_class = {"Address": "erpnext.accounts.custom.address.ERPNextAddress"}
