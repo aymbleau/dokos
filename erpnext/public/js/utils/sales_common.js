@@ -118,6 +118,7 @@ erpnext.sales_common = {
 				);
 
 				this.toggle_editable_price_list_rate();
+				this.change_warehouse_labels_for_return();
 			}
 
 			company() {
@@ -514,178 +515,31 @@ erpnext.sales_common = {
 				this.frm.set_value("additional_discount_percentage", 0);
 			}
 
-			supplier(doc, cdt, cdn) {
-				const item = locals[cdt][cdn];
-				const fields_to_update = [
-					"supplier_unit_cost_price",
-					"additional_costs_percentage",
-					"additional_costs_amount",
-				];
-
-				frappe
-					.call({
-						method: "erpnext.stock.get_item_details.get_supplier_cost",
-						args: {
-							out: {
-								item_code: item.item_code,
-								uom: item.uom,
-								supplier: item.supplier,
-								transaction_date: doc.transaction_date,
-								qty: item.qty,
-							},
-						},
-					})
-					.then((r) => {
-						if (!r.exc) {
-							fields_to_update.map((field) => {
-								frappe.model.set_value(cdt, cdn, field, r.message[field] || 0.0);
-							});
-						}
-					});
+			is_return() {
+				let reset = !this.frm.doc.is_return;
+				this.change_warehouse_labels_for_return(reset);
 			}
 
-			unit_cost_price(doc, cdt, cdn) {
-				const item = frappe.get_doc(cdt, cdn);
-				this.set_gross_profit(item);
-			}
+			change_warehouse_labels_for_return(reset) {
+				// swap source and target warehouse labels for return
+				let source_warehouse_label = __("Source Warehouse");
+				let target_warehouse_label = __("Set Target Warehouse");
 
-			supplier_unit_cost_price(doc, cdt, cdn) {
-				this.set_base_unit_cost_price(doc, cdt, cdn);
-			}
-
-			additional_costs_percentage(doc, cdt, cdn) {
-				const item = frappe.get_doc(cdt, cdn);
-				const amount =
-					(flt(item.base_unit_cost_price) * flt(item.additional_costs_percentage)) / 100.0;
-
-				if (flt(amount) != flt(item.additional_costs_amount)) {
-					frappe.model.set_value(cdt, cdn, "additional_costs_amount", amount);
-				}
-			}
-
-			additional_costs_amount(doc, cdt, cdn) {
-				this.calculate_cost_price(doc, cdt, cdn);
-				const item = frappe.get_doc(cdt, cdn);
-				let percentage = 0.0;
-
-				if (item.base_unit_cost_price) {
-					percentage = (item.additional_costs_amount / item.base_unit_cost_price) * 100.0;
+				if (this.frm.doc.doctype == "Delivery Note") {
+					source_warehouse_label = __("Set Source Warehouse");
 				}
 
-				if (flt(percentage) != flt(item.additional_costs_percentage)) {
-					frappe.model.set_value(cdt, cdn, "additional_costs_percentage", percentage);
-				}
-			}
-
-			valuation_rate(doc, cdt, cdn) {
-				this.set_base_unit_cost_price(doc, cdt, cdn);
-			}
-
-			last_purchase_rate(doc, cdt, cdn) {
-				this.set_base_unit_cost_price(doc, cdt, cdn);
-			}
-
-			gross_profit(doc, cdt, cdn) {
-				const item = locals[cdt][cdn];
-				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
-
-				erpnext.selling.do_not_update_rate = true;
-				frappe.model.set_value(
-					item.doctype,
-					item.name,
-					"gross_profit_percentage",
-					item.unit_cost_price ? (rate / item.unit_cost_price - 1) * 100.0 : 0.0
-				);
-				frappe.model.set_value(
-					item.doctype,
-					item.name,
-					"markup_percentage",
-					rate ? ((rate - item.unit_cost_price) / rate) * 100.0 : 0.0
-				);
-			}
-
-			gross_profit_percentage(doc, cdt, cdn) {
-				if (this.frm.fields_dict["items"]?.grid.fields_map["gross_profit_percentage"]?.read_only) {
+				if (reset) {
+					// reset to original labels
+					this.frm.set_df_property("set_warehouse", "label", source_warehouse_label);
+					this.frm.set_df_property("set_target_warehouse", "label", target_warehouse_label);
 					return;
 				}
 
-				if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
-					const item = locals[cdt][cdn];
-					if (
-						item.gross_profit_percentage &&
-						item.gross_profit_calculation_rule &&
-						!erpnext.selling.do_not_update_rate
-					) {
-						const rate = item.unit_cost_price * (1 + item.gross_profit_percentage / 100);
-
-						if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
-							erpnext.selling.do_not_update_rate = true;
-							frappe.model.set_value(cdt, cdn, "rate", flt(rate)).then(() => {
-								erpnext.selling.do_not_update_rate = false;
-							});
-						}
-					} else {
-						erpnext.selling.do_not_update_rate = false;
-					}
+				if (this.frm.doc.is_return) {
+					this.frm.set_df_property("set_warehouse", "label", target_warehouse_label);
+					this.frm.set_df_property("set_target_warehouse", "label", source_warehouse_label);
 				}
-			}
-
-			markup_percentage(doc, cdt, cdn) {
-				if (this.frm.fields_dict["items"]?.grid.fields_map["markup_percentage"]?.read_only) {
-					return;
-				}
-
-				if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
-					const item = locals[cdt][cdn];
-					if (
-						item.unit_cost_price &&
-						item.markup_percentage > 0 &&
-						item.markup_percentage < 100 &&
-						item.gross_profit_calculation_rule &&
-						!erpnext.selling.do_not_update_rate
-					) {
-						const rate = (item.unit_cost_price / (100 - item.markup_percentage)) * 100;
-						if (flt(item.rate, precision("rate", item)) != flt(rate, precision("rate", item))) {
-							erpnext.selling.do_not_update_rate = true;
-							frappe.model.set_value(cdt, cdn, "rate", flt(rate)).then(() => {
-								erpnext.selling.do_not_update_rate = false;
-							});
-						}
-					} else {
-						erpnext.selling.do_not_update_rate = false;
-					}
-				}
-			}
-
-			gross_profit_calculation_rule(doc, cdt, cdn) {
-				this.set_base_unit_cost_price(doc, cdt, cdn);
-			}
-
-			set_base_unit_cost_price(doc, cdt, cdn) {
-				const item = frappe.get_doc(cdt, cdn);
-				const base_amount_field_for_cost_price = {
-					"Valuation Rate": "valuation_rate",
-					"Last Purchase Rate": "last_purchase_rate",
-					"Supplier Cost Price": "supplier_unit_cost_price",
-				};
-
-				const calculation_field =
-					base_amount_field_for_cost_price[item.gross_profit_calculation_rule];
-				frappe.model.set_value(cdt, cdn, "base_unit_cost_price", item[calculation_field]);
-			}
-
-			base_unit_cost_price(doc, cdt, cdn) {
-				this.calculate_cost_price(doc, cdt, cdn);
-			}
-
-			calculate_cost_price(doc, cdt, cdn) {
-				const item = frappe.get_doc(cdt, cdn);
-				frappe.model.set_value(
-					cdt,
-					cdn,
-					"unit_cost_price",
-					item.base_unit_cost_price + item.additional_costs_amount
-				);
 			}
 		};
 	},
