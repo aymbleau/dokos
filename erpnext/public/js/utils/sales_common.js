@@ -118,6 +118,7 @@ erpnext.sales_common = {
 				);
 
 				this.toggle_editable_price_list_rate();
+				this.change_warehouse_labels_for_return();
 			}
 
 			company() {
@@ -515,6 +516,7 @@ erpnext.sales_common = {
 			}
 
 			supplier(doc, cdt, cdn) {
+				// @dokos
 				const item = locals[cdt][cdn];
 				const fields_to_update = [
 					"supplier_unit_cost_price",
@@ -545,15 +547,18 @@ erpnext.sales_common = {
 			}
 
 			unit_cost_price(doc, cdt, cdn) {
+				// @dokos
 				const item = frappe.get_doc(cdt, cdn);
 				this.set_gross_profit(item);
 			}
 
 			supplier_unit_cost_price(doc, cdt, cdn) {
+				// @dokos
 				this.set_base_unit_cost_price(doc, cdt, cdn);
 			}
 
 			additional_costs_percentage(doc, cdt, cdn) {
+				// @dokos
 				const item = frappe.get_doc(cdt, cdn);
 				const amount =
 					(flt(item.base_unit_cost_price) * flt(item.additional_costs_percentage)) / 100.0;
@@ -564,6 +569,7 @@ erpnext.sales_common = {
 			}
 
 			additional_costs_amount(doc, cdt, cdn) {
+				// @dokos
 				this.calculate_cost_price(doc, cdt, cdn);
 				const item = frappe.get_doc(cdt, cdn);
 				let percentage = 0.0;
@@ -578,14 +584,17 @@ erpnext.sales_common = {
 			}
 
 			valuation_rate(doc, cdt, cdn) {
+				// @dokos
 				this.set_base_unit_cost_price(doc, cdt, cdn);
 			}
 
 			last_purchase_rate(doc, cdt, cdn) {
+				// @dokos
 				this.set_base_unit_cost_price(doc, cdt, cdn);
 			}
 
 			gross_profit(doc, cdt, cdn) {
+				// @dokos
 				const item = locals[cdt][cdn];
 				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
 
@@ -605,6 +614,7 @@ erpnext.sales_common = {
 			}
 
 			gross_profit_percentage(doc, cdt, cdn) {
+				// @dokos
 				if (this.frm.fields_dict["items"]?.grid.fields_map["gross_profit_percentage"]?.read_only) {
 					return;
 				}
@@ -631,6 +641,7 @@ erpnext.sales_common = {
 			}
 
 			markup_percentage(doc, cdt, cdn) {
+				// @dokos
 				if (this.frm.fields_dict["items"]?.grid.fields_map["markup_percentage"]?.read_only) {
 					return;
 				}
@@ -658,10 +669,12 @@ erpnext.sales_common = {
 			}
 
 			gross_profit_calculation_rule(doc, cdt, cdn) {
+				// @dokos
 				this.set_base_unit_cost_price(doc, cdt, cdn);
 			}
 
 			set_base_unit_cost_price(doc, cdt, cdn) {
+				// @dokos
 				const item = frappe.get_doc(cdt, cdn);
 				const base_amount_field_for_cost_price = {
 					"Valuation Rate": "valuation_rate",
@@ -675,10 +688,12 @@ erpnext.sales_common = {
 			}
 
 			base_unit_cost_price(doc, cdt, cdn) {
+				// @dokos
 				this.calculate_cost_price(doc, cdt, cdn);
 			}
 
 			calculate_cost_price(doc, cdt, cdn) {
+				// @dokos
 				const item = frappe.get_doc(cdt, cdn);
 				frappe.model.set_value(
 					cdt,
@@ -686,6 +701,33 @@ erpnext.sales_common = {
 					"unit_cost_price",
 					item.base_unit_cost_price + item.additional_costs_amount
 				);
+			}
+
+			is_return() {
+				let reset = !this.frm.doc.is_return;
+				this.change_warehouse_labels_for_return(reset);
+			}
+
+			change_warehouse_labels_for_return(reset) {
+				// swap source and target warehouse labels for return
+				let source_warehouse_label = __("Source Warehouse");
+				let target_warehouse_label = __("Set Target Warehouse");
+
+				if (this.frm.doc.doctype == "Delivery Note") {
+					source_warehouse_label = __("Set Source Warehouse");
+				}
+
+				if (reset) {
+					// reset to original labels
+					this.frm.set_df_property("set_warehouse", "label", source_warehouse_label);
+					this.frm.set_df_property("set_target_warehouse", "label", target_warehouse_label);
+					return;
+				}
+
+				if (this.frm.doc.is_return) {
+					this.frm.set_df_property("set_warehouse", "label", target_warehouse_label);
+					this.frm.set_df_property("set_target_warehouse", "label", source_warehouse_label);
+				}
 			}
 		};
 	},
