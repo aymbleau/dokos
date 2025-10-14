@@ -778,7 +778,8 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "Material Request Item",
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "expense_account",
@@ -1040,7 +1041,8 @@
    "fieldtype": "Link",
    "label": "Rejected Serial and Batch Bundle",
    "no_copy": 1,
-   "options": "Serial and Batch Bundle"
+   "options": "Serial and Batch Bundle",
+   "search_index": 1
   },
   {
    "depends_on": "eval:doc.use_serial_batch_fields === 0",
@@ -1149,7 +1151,7 @@
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-05-26 15:29:07.689645",
+ "modified": "2025-10-14 12:58:20.384056",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Purchase Receipt Item",
