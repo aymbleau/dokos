@@ -2317,6 +2317,9 @@ class SalesInvoice(SellingController):
 		if update:
 			self.db_set("status", self.status, update_modified=update_modified)
 
+			if self.subscription:
+				frappe.get_doc("Subscription", self.subscription).update_outstanding()
+
 	@frappe.whitelist()
 	def is_subcontracted(self):
 		if not self.has_subcontracted:

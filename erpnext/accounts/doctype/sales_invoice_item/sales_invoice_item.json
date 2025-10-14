@@ -1000,6 +1000,14 @@
    "search_index": 1
   },
   {
+   "fieldname": "product_bundle_name",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Product Bundle",
+   "options": "Product Bundle",
+   "read_only": 1
+  },
+  {
    "fieldname": "scio_detail",
    "fieldtype": "Data",
    "hidden": 1,

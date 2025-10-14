@@ -1743,6 +1743,13 @@
    "label": "Last Scanned Warehouse"
   },
   {
+   "collapsible": 1,
+   "depends_on": "eval:doc.customer",
+   "fieldname": "shipping_section",
+   "fieldtype": "Section Break",
+   "label": "Shipping"
+  },
+  {
    "default": "0",
    "fieldname": "is_subcontracted",
    "fieldtype": "Check",

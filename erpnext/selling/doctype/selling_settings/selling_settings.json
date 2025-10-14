@@ -43,6 +43,7 @@
   "allow_zero_qty_in_sales_order",
   "experimental_section",
   "use_legacy_js_reactivity",
+  "validate_project_in_so_si",
   "subcontracting_inward_tab",
   "section_break_zwh6",
   "allow_delivery_of_overproduced_qty",
