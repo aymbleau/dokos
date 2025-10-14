@@ -24,7 +24,7 @@ from erpnext.stock.utils import get_incoming_rate
 
 class SubcontractingController(StockController):
 	def __init__(self, *args, **kwargs):
-		super(SubcontractingController, self).__init__(*args, **kwargs)
+		super().__init__(*args, **kwargs)
 		if self.get("is_old_subcontracting_flow"):
 			self.subcontract_data = frappe._dict(
 				{
@@ -73,39 +73,7 @@ class SubcontractingController(StockController):
 			)
 			self.set_valuation_rate_for_rm()
 		else:
-			super(SubcontractingController, self).validate()
-
-	def set_valuation_rate_for_rm(self):
-		rate_changed = False
-		if self.doctype == "Subcontracting Receipt":
-			for row in self.supplied_items:
-				kwargs = frappe._dict(
-					{
-						"item_code": row.rm_item_code,
-						"warehouse": self.supplier_warehouse,
-						"posting_date": self.posting_date,
-						"posting_time": self.posting_time,
-						"qty": flt(row.consumed_qty) * (-1 if not self.is_return else 1),
-						"voucher_type": self.doctype,
-						"voucher_no": self.name,
-						"company": self.company,
-						"serial_and_batch_bundle": row.serial_and_batch_bundle,
-						"voucher_detail_no": row.name,
-						"batch_no": row.batch_no,
-						"serial_no": row.serial_no,
-						"use_serial_batch_fields": row.use_serial_batch_fields,
-					}
-				)
-
-				rate = get_incoming_rate(kwargs)
-				precision = frappe.get_precision("Subcontracting Receipt Supplied Item", "rate")
-				if flt(rate, precision) != flt(row.rate, precision):
-					row.rate = rate
-					row.amount = flt(row.consumed_qty) * flt(rate)
-					rate_changed = True
-
-		if rate_changed:
-			self.calculate_items_qty_and_amount()
+			super().validate()
 
 	def set_valuation_rate_for_rm(self):
 		rate_changed = False
@@ -1329,10 +1297,10 @@ def get_pending_subcontracted_quantity(doctype, name):
 	)
 	query = (
 		frappe.qb.from_(table)
-		.select(table.name, table.qty, table.subcontracted_qty)
+		.select(table.name, table.stock_qty, table.subcontracted_qty)
 		.where(table.parent == name)
 	)
-	return {item.name: item.qty - item.subcontracted_qty for item in query.run(as_dict=True)}
+	return {item.name: item.stock_qty - item.subcontracted_qty for item in query.run(as_dict=True)}
 
 
 @frappe.whitelist()
@@ -1490,7 +1458,7 @@ def make_return_stock_entry_for_subcontract(
 	else:
 		rm_detail_field = "sco_rm_detail"
 
-	for key, value in available_materials.items():
+	for _key, value in available_materials.items():
 		if not value.qty:
 			continue
 
