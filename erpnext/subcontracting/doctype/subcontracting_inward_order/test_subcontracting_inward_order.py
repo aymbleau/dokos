@@ -405,7 +405,7 @@ def create_test_data():
 	make_service_items()
 	make_bom_for_subcontracted_items()
 	make_subcontracting_boms()
-	create_warehouse("_Test Customer Warehouse - _TC", {"customer": "_Test Customer"})
+	create_warehouse("_Test Customer Warehouse", {"customer": "_Test Customer"})  # @dokos
 
 
 def make_subcontracted_items():
