@@ -120,7 +120,9 @@ class IntegrationTestSubcontractingInwardOrder(IntegrationTestCase):
 		new_bom.items[1].qty = 2
 		new_bom.items[2].qty = 3
 		new_bom.submit()
-		sc_bom = frappe.get_doc("Subcontracting BOM", "SB-0001")
+
+		sc_bom_name = frappe.db.get_value("Subcontracting BOM", {"finished_good": "Basic FG Item"})  # @dokos
+		sc_bom = frappe.get_doc("Subcontracting BOM", sc_bom_name)  # @dokos
 		sc_bom.finished_good_bom = new_bom.name
 		sc_bom.save()
 
@@ -290,7 +292,8 @@ class IntegrationTestSubcontractingInwardOrder(IntegrationTestCase):
 		new_bom = frappe.copy_doc(frappe.get_doc("BOM", "BOM-Basic FG Item-001"))
 		new_bom.scrap_items.append(frappe.new_doc("BOM Scrap Item", item_code="Basic RM 2", qty=1))
 		new_bom.submit()
-		sc_bom = frappe.get_doc("Subcontracting BOM", "SB-0001")
+		sc_bom_name = frappe.db.exists("Subcontracting BOM", {"finished_good": "Basic FG Item"})  # @dokos
+		sc_bom = frappe.get_doc("Subcontracting BOM", sc_bom_name)  # @dokos
 		sc_bom.finished_good_bom = new_bom.name
 		sc_bom.save()
 
