@@ -7,6 +7,7 @@ from frappe import _, msgprint, throw
 from frappe.contacts.doctype.address.address import get_address_display
 from frappe.model.mapper import get_mapped_doc
 from frappe.model.utils import get_fetch_values
+from frappe.query_builder import Case
 from frappe.utils import add_days, cint, cstr, flt, formatdate, get_link_to_form, getdate, nowdate
 from frappe.utils.data import comma_and
 
@@ -35,7 +36,6 @@ from erpnext.accounts.general_ledger import (
 )
 from erpnext.accounts.party import get_due_date, get_party_account, get_party_details
 from erpnext.accounts.utils import (
-	cancel_exchange_gain_loss_journal,
 	get_account_currency,
 	update_voucher_outstanding,
 )
@@ -138,6 +138,7 @@ class SalesInvoice(SellingController):
 		from_date: DF.Date | None
 		grand_total: DF.Currency
 		group_same_items: DF.Check
+		has_subcontracted: DF.Check
 		ignore_default_payment_terms_template: DF.Check
 		ignore_pricing_rule: DF.Check
 		in_words: DF.SmallText | None
@@ -346,6 +347,8 @@ class SalesInvoice(SellingController):
 		self.validate_posting_datetime_chronology()  # @dokos
 		super().validate()
 
+		self.is_subcontracted()
+
 		if not (self.is_pos or self.is_debit_note):
 			self.so_dn_required()
 
@@ -425,6 +428,8 @@ class SalesInvoice(SellingController):
 
 		self.allow_write_off_only_on_pos()
 		self.reset_default_field_value("set_warehouse", "items", "warehouse")
+		self.validate_subcontracted_sales_order()
+		self.validate_scio_self_rm_qty()
 
 	def validate_accounts(self):
 		self.validate_write_off_account()
@@ -595,6 +600,7 @@ class SalesInvoice(SellingController):
 			self.apply_loyalty_points()
 
 		self.process_common_party_accounting()
+		self.update_billed_qty_in_scio()
 
 	def validate_pos_return(self):
 		if self.is_consolidated:
@@ -724,6 +730,8 @@ class SalesInvoice(SellingController):
 			and not self.pos_closing_entry
 		):
 			self.cancel_pos_invoice_credit_note_generated_during_sales_invoice_mode()
+
+		self.update_billed_qty_in_scio()
 
 	def update_status_updater_args(self):
 		if not cint(self.update_stock):
@@ -860,6 +868,26 @@ class SalesInvoice(SellingController):
 				timesheet.flags.ignore_validate_update_after_submit = True
 				timesheet.set_status()
 				timesheet.db_update_all()
+
+	def update_billed_qty_in_scio(self):
+		table = frappe.qb.DocType("Subcontracting Inward Order Received Item")
+		fieldname = table.returned_qty if self.is_return else table.billed_qty
+
+		data = frappe._dict(
+			{
+				item.scio_detail: item.stock_qty if self._action == "submit" else -item.stock_qty
+				for item in self.items
+				if item.scio_detail
+			}
+		)
+
+		if data:
+			case_expr = Case()
+			for name, qty in data.items():
+				case_expr = case_expr.when(table.name == name, fieldname + qty)
+			frappe.qb.update(table).set(fieldname, case_expr).where(
+				(table.name.isin(list(data.keys()))) & (table.docstatus == 1)
+			).run()
 
 	def update_time_sheet_detail(self, timesheet, args, sales_invoice):
 		for data in timesheet.time_logs:
@@ -1264,6 +1292,50 @@ class SalesInvoice(SellingController):
 	def allow_write_off_only_on_pos(self):
 		if not self.is_pos and self.write_off_account:
 			self.write_off_account = None
+
+	def validate_subcontracted_sales_order(self):
+		if self.has_subcontracted:
+			if [item for item in self.items if not item.sales_order and not item.scio_detail]:
+				frappe.throw(
+					_(
+						"All items must be linked to a Sales Order or Subcontracting Inward Order for this Sales Invoice."
+					)
+				)
+			if not all(
+				frappe.get_all(
+					"Sales Order",
+					{"name": ["in", [item.sales_order for item in self.items if item.sales_order]]},
+					pluck="is_subcontracted",
+				)
+			):
+				frappe.throw(_("All linked Sales Orders must be subcontracted."))
+
+	def validate_scio_self_rm_qty(self):
+		self_rms = [item for item in self.items if item.scio_detail]
+		if self_rms:
+			table = frappe.qb.DocType("Subcontracting Inward Order Received Item")
+			query = (
+				frappe.qb.from_(table)
+				.select(
+					table.required_qty, table.consumed_qty, table.billed_qty, table.returned_qty, table.name
+				)
+				.where((table.docstatus == 1) & (table.name.isin([item.scio_detail for item in self_rms])))
+			)
+			result = query.run(as_dict=True)
+			data = {item.name: item for item in result}
+			for item in self_rms:
+				row = data.get(item.scio_detail)
+				max_qty = max(row.required_qty, row.consumed_qty) - row.billed_qty - row.returned_qty
+				if item.stock_qty > max_qty:
+					frappe.throw(
+						_("Row #{0}: Stock quantity {1} ({2}) for item {3} cannot exceed {4}").format(
+							item.idx,
+							item.stock_qty,
+							item.stock_uom,
+							frappe.bold(item.item_code),
+							frappe.bold(max_qty),
+						)
+					)
 
 	def validate_write_off_account(self):
 		if flt(self.write_off_amount) and not self.write_off_account:
@@ -2248,6 +2320,23 @@ class SalesInvoice(SellingController):
 			if self.subscription:
 				frappe.get_doc("Subscription", self.subscription).update_outstanding()
 
+	@frappe.whitelist()
+	def is_subcontracted(self):
+		if not self.has_subcontracted:
+			self.has_subcontracted = bool(
+				frappe.get_cached_value(
+					"Sales Order",
+					{
+						"name": ["in", [item.sales_order for item in self.items if item.sales_order]],
+						"is_subcontracted": 1,
+					},
+					"name",
+				)
+			)
+		if self.has_subcontracted:
+			self.update_stock = 0
+		return self.has_subcontracted
+
 
 def get_total_in_party_account_currency(doc):
 	total_fieldname = "grand_total" if doc.disable_rounded_total else "rounded_total"
@@ -2449,7 +2538,7 @@ def make_delivery_note(source_name, target_doc=None):
 					"cost_center": "cost_center",
 				},
 				"postprocess": update_item,
-				"condition": lambda doc: doc.delivered_by_supplier != 1,
+				"condition": lambda doc: doc.delivered_by_supplier != 1 and not doc.scio_detail,
 			},
 			"Sales Taxes and Charges": {"doctype": "Sales Taxes and Charges", "reset_value": True},
 			"Sales Team": {
@@ -2708,6 +2797,9 @@ def make_inter_company_transaction(doctype, source_name, target_doc=None):
 		):
 			target.purchase_order = source.purchase_order
 			target.po_detail = source.purchase_order_item
+
+		if (source.get("serial_no") or source.get("batch_no")) and not source.get("serial_and_batch_bundle"):
+			target.use_serial_batch_fields = 1
 
 	item_field_map = {
 		"doctype": target_doctype + " Item",

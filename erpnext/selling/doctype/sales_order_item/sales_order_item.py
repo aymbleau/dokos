@@ -45,6 +45,8 @@ class SalesOrderItem(Document):
 		discount_percentage: DF.Percent
 		distributed_discount_amount: DF.Currency
 		ensure_delivery_based_on_produced_serial_no: DF.Check
+		fg_item: DF.Link | None
+		fg_item_qty: DF.Float
 		grant_commission: DF.Check
 		gross_profit: DF.Currency
 		gross_profit_calculation_rule: DF.Literal[
@@ -95,6 +97,7 @@ class SalesOrderItem(Document):
 		stock_reserved_qty: DF.Float
 		stock_uom: DF.Link | None
 		stock_uom_rate: DF.Currency
+		subcontracted_qty: DF.Float
 		supplier: DF.Link | None
 		supplier_unit_cost_price: DF.Currency
 		target_warehouse: DF.Link | None
