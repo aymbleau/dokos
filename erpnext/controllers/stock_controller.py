@@ -557,7 +557,7 @@ class StockController(AccountsController):
 			batches = sorted(
 				frappe.get_all(
 					"Serial and Batch Entry",
-					filters={"parent": row.serial_and_batch_bundle, "batch_no": ("is", "set")},
+					filters={"parent": row.serial_and_batch_bundle},
 					pluck="batch_no",
 					distinct=True,
 				)
