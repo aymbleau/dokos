@@ -15,6 +15,7 @@
   "allow_event_cancellation",
   "display_subscriptions_in_calendar",
   "cancellation_delay",
+  "refund_credit",
   "role_allowed_to_skip_cart",
   "event_registration_section",
   "registration_item_code",
@@ -97,6 +98,13 @@
    "fieldname": "cancellation_delay",
    "fieldtype": "Duration",
    "label": "Cancellation delay"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.allow_event_cancellation",
+   "fieldname": "refund_credit",
+   "fieldtype": "Check",
+   "label": "Refund credit on cancellation"
   },
   {
    "default": "0",
