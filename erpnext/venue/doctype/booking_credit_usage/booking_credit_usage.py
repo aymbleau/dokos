@@ -54,6 +54,9 @@ def add_booking_credit_usage(doc, method):
 
 	if not doc.deduct_booking_credits:
 		return
+	
+	if doc.status == "Cancelled":
+		return
 
 	if frappe.db.exists("Booking Credit Usage", {"item_booking": doc.name, "docstatus": 1}):
 		return
