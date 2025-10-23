@@ -547,7 +547,7 @@ class TestItemBooking(BaseTestWithBookableItem):
 
 
 	def _setup_credit_test(self, credit_type_label="Test Credit Type", credits_per_hour=10, initial_credits=20, customer=TEST_CUSTOMER):
-		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
+		from erpnext.erpnext.doctype.booking_credit.booking_credit import get_balance
 
 		credit_type = frappe.get_doc({
 			"doctype": "Booking Credit Type",
@@ -580,8 +580,8 @@ class TestItemBooking(BaseTestWithBookableItem):
 		return credit_type
 
 	def _create_booking_with_credits(self, credit_type, duration_hours=1, customer=TEST_CUSTOMER):
-		from bookings.bookings.doctype.booking_credit_usage.booking_credit_usage import add_booking_credit_usage
-		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
+		from erpnext.erpnext.doctype.booking_credit_usage.booking_credit_usage import add_booking_credit_usage
+		from erpnext.erpnext.doctype.booking_credit.booking_credit import get_balance
 
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, hours=duration_hours)
@@ -619,8 +619,8 @@ class TestItemBooking(BaseTestWithBookableItem):
 		"""Test that credits are refunded when refund_credit setting is enabled"""
 		from contextlib import contextmanager
 
-		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
-		from bookings.bookings.doctype.resource_booking.resource_booking import cancel_appointment
+		from erpnext.erpnext.doctype.booking_credit.booking_credit import get_balance
+		from erpnext.erpnext.doctype.item_booking.item_booking import cancel_appointment
 
 		@contextmanager
 		def rollback_test():
@@ -670,8 +670,8 @@ class TestItemBooking(BaseTestWithBookableItem):
 		"""Test that credits are NOT refunded when refund_credit setting is disabled"""
 		from contextlib import contextmanager
 
-		from bookings.bookings.doctype.booking_credit.booking_credit import get_balance
-		from bookings.bookings.doctype.resource_booking.resource_booking import cancel_appointment
+		from erpnext.erpnext.doctype.booking_credit.booking_credit import get_balance
+		from erpnext.erpnext.doctype.item_booking.item_booking import cancel_appointment
 
 		@contextmanager
 		def rollback_test():
