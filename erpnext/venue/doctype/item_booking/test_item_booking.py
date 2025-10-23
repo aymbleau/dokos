@@ -619,8 +619,8 @@ class TestItemBooking(BaseTestWithBookableItem):
 		"""Test that credits are refunded when refund_credit setting is enabled"""
 		from contextlib import contextmanager
 
-		from erpnext.erpnext.doctype.booking_credit.booking_credit import get_balance
-		from erpnext.erpnext.doctype.item_booking.item_booking import cancel_appointment
+		from erpnext.venue.doctype.booking_credit.booking_credit import get_balance
+		from erpnext.venue.doctype.item_booking.item_booking import cancel_appointment
 
 		@contextmanager
 		def rollback_test():
@@ -670,8 +670,8 @@ class TestItemBooking(BaseTestWithBookableItem):
 		"""Test that credits are NOT refunded when refund_credit setting is disabled"""
 		from contextlib import contextmanager
 
-		from erpnext.erpnext.doctype.booking_credit.booking_credit import get_balance
-		from erpnext.erpnext.doctype.item_booking.item_booking import cancel_appointment
+		from erpnext.venue.doctype.booking_credit.booking_credit import get_balance
+		from erpnext.venue.doctype.item_booking.item_booking import cancel_appointment
 
 		@contextmanager
 		def rollback_test():
