@@ -496,8 +496,17 @@ class ItemBooking(Document):
 					formatted_duration
 				)
 			)
+		
+		if self.deduct_booking_credits and frappe.db.get_single_value("Venue Settings", "refund_credit"):
+			self.refund_credit()
 
 		self.set_status("Cancelled")
+
+	def refund_credit(self):
+		for bcu in frappe.db.get_all("Booking Credit Usage", filters = {"item_booking": self.name, "docstatus": 1}):
+			doc = frappe.get_doc("Booking Credit Usage", bcu.name)
+			doc.flags.ignore_permissions = True
+			doc.cancel()
 
 	@frappe.whitelist()
 	def end_now(self):
