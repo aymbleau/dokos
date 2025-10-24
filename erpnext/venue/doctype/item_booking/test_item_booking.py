@@ -547,7 +547,7 @@ class TestItemBooking(BaseTestWithBookableItem):
 
 
 	def _setup_credit_test(self, credit_type_label="Test Credit Type", credits_per_hour=10, initial_credits=20, customer=TEST_CUSTOMER):
-		from erpnext.erpnext.doctype.booking_credit.booking_credit import get_balance
+		from erpnext.venue.doctype.booking_credit.booking_credit import get_balance
 
 		credit_type = frappe.get_doc({
 			"doctype": "Booking Credit Type",
@@ -580,8 +580,8 @@ class TestItemBooking(BaseTestWithBookableItem):
 		return credit_type
 
 	def _create_booking_with_credits(self, credit_type, duration_hours=1, customer=TEST_CUSTOMER):
-		from erpnext.erpnext.doctype.booking_credit_usage.booking_credit_usage import add_booking_credit_usage
-		from erpnext.erpnext.doctype.booking_credit.booking_credit import get_balance
+		from erpnext.venue.doctype.booking_credit_usage.booking_credit_usage import add_booking_credit_usage
+		from erpnext.venue.doctype.booking_credit.booking_credit import get_balance
 
 		dt_start = add_to_date(getdate(), days=4, hours=7)
 		dt_end = add_to_date(dt_start, hours=duration_hours)
