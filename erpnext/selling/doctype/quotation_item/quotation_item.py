@@ -37,6 +37,7 @@ class QuotationItem(Document):
 		description: DF.TextEditor | None
 		discount_amount: DF.Currency
 		discount_percentage: DF.Percent
+		grant_commission: DF.Check
 		gross_profit: DF.Currency
 		gross_profit_calculation_rule: DF.Literal[
 			"Valuation Rate", "Last Purchase Rate", "Supplier Cost Price"
