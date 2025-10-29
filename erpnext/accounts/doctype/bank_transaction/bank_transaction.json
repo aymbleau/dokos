@@ -10,6 +10,7 @@
   "naming_series",
   "date",
   "reference_number",
+  "transaction_id",
   "transaction_type",
   "category",
   "status",
