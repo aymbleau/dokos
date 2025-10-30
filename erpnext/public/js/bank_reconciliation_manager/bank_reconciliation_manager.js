@@ -6,7 +6,7 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 	 **/
 	constructor(opts) {
 		Object.assign(this, opts);
-		this.wrapper = this.list_view.list_sidebar;
+		this.wrapper = this.list_view.list_sidebar_overlay;
 		this.checked_items = [];
 		this.unallocated_amount = 0.0;
 		this.selected_amount = 0.0;
@@ -28,11 +28,11 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 		);
 
 		if (this.checked_items.length) {
-			this.list_view.list_sidebar.open_width = frappe.is_mobile() ? "80%" : "40%";
-			this.list_view.list_sidebar.open();
+			this.list_view.list_sidebar_overlay.open_width = frappe.is_mobile() ? "80%" : "40%";
+			this.list_view.list_sidebar_overlay.open();
 			this.build();
 		} else {
-			this.list_view.list_sidebar.close();
+			this.list_view.list_sidebar_overlay.close();
 		}
 	}
 
