@@ -127,7 +127,10 @@
   "column_break_tnep",
   "section_break_mqlq",
   "column_break_jsfc",
-  "recurrence_periods"
+  "recurrence_periods",
+  "customer",
+  "pricing_tab",
+  "item_prices"
  ],
  "fields": [
   {
@@ -968,6 +971,18 @@
    "fieldtype": "Select",
    "label": "Gross Profit Calculation in Quotations and Sales Orders Based On",
    "options": "Valuation Rate\nLast Purchase Rate\nSupplier Cost Price"
+  },
+  {
+   "fieldname": "pricing_tab",
+   "fieldtype": "Tab Break",
+   "label": "Pricing"
+  },
+  {
+   "fieldname": "item_prices",
+   "fieldtype": "Table",
+   "is_virtual": 1,
+   "label": "Item Prices",
+   "options": "Item Prices"
   }
  ],
  "icon": "fa fa-tag",
