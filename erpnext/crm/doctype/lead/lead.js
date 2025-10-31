@@ -3,7 +3,7 @@
 
 frappe.provide("erpnext");
 
-cur_frm.frm.email_field = "email_id";
+cur_frm.email_field = "email_id";
 
 erpnext.LeadController = class LeadController extends frappe.ui.form.Controller {
 	setup() {
