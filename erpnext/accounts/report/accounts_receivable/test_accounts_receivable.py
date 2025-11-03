@@ -233,7 +233,8 @@ class TestAccountsReceivable(AccountsTestMixin, IntegrationTestCase):
 		report = execute(filters)
 		row = report[1][0]
 
-		expected_data = [8000, 8000, "No Remarks"]  # Data in company currency
+		remark = f"Sales Invoice: {si.name} / Customer: {si.customer}"  # @dokos
+		expected_data = [8000, 8000, remark]  # Data in company currency
 
 		self.assertEqual(expected_data, [row.invoice_grand_total, row.invoiced, row.remarks])
 
@@ -266,7 +267,8 @@ class TestAccountsReceivable(AccountsTestMixin, IntegrationTestCase):
 		report = execute(filters)
 		row = report[1][0]
 
-		expected_data = [100, 100, "No Remarks"]  # Data in Part Account Currency
+		remark = f"Sales Invoice: {si.name} / Customer: {si.customer}"  # @dokos
+		expected_data = [100, 100, remark]  # Data in Part Account Currency
 
 		self.assertEqual(expected_data, [row.invoice_grand_total, row.invoiced, row.remarks])
 
@@ -275,7 +277,8 @@ class TestAccountsReceivable(AccountsTestMixin, IntegrationTestCase):
 		report = execute(filters)
 		row = report[1][0]
 
-		expected_data = [8000, 8000, "No Remarks"]  # Data in Company Currency
+		remark = f"Sales Invoice: {si.name} / Customer: {si.customer}"  # @dokos
+		expected_data = [8000, 8000, remark]  # Data in Company Currency
 
 		self.assertEqual(expected_data, [row.invoice_grand_total, row.invoiced, row.remarks])
 
