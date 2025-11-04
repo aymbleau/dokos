@@ -232,6 +232,8 @@ frappe.ui.form.on("Item", {
 		if (!frm.doc.is_fixed_asset) {
 			erpnext.item.make_dashboard(frm);
 		}
+
+		frm.trigger("add_pricing_options");
 	},
 
 	validate: function (frm) {
@@ -296,6 +298,17 @@ frappe.ui.form.on("Item", {
 
 	has_variants: function (frm) {
 		erpnext.item.toggle_attributes(frm);
+	},
+
+	add_pricing_options: function (frm) {
+		// __("See prices")
+		frm.get_field("item_prices").grid.add_custom_button(
+			"See prices",
+			() => {
+				frappe.set_route("List", "Item Price", { item_code: frm.doc.name });
+			},
+			"top"
+		);
 	},
 });
 
