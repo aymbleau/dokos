@@ -45,23 +45,11 @@ class ItemPrices(Document):
 		)
 		super(Document, self).__init__(doc_dict)
 
-	@staticmethod
-	def get_list(args):
-		pass
-
-	@staticmethod
-	def get_count(args):
-		pass
-
-	@staticmethod
-	def get_stats(args):
-		pass
-
 	def db_insert(self, *args, **kwargs):
-		pass
+		raise NotImplementedError
 
 	def db_update(self, *args, **kwargs):
-		pass
+		raise NotImplementedError
 
 	def delete(self, *args, **kwargs):
-		print(args, kwargs)
+		raise NotImplementedError
