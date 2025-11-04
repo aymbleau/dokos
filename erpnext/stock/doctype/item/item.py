@@ -1119,11 +1119,14 @@ class Item(Document):
 
 	@cached_property
 	def item_prices(self):
-		return frappe.get_list(
-			"Item Price",
-			filters={"item_code": self.name},
-			fields=["uom", "price_list", "currency", "rate", "valid_from", "valid_to"],
-		)
+		try:
+			return frappe.get_list(
+				"Item Price",
+				filters={"item_code": self.name},
+				fields=["uom", "price_list", "currency", "rate", "valid_from", "valid_to"],
+			)
+		except frappe.PermissionError:
+			return []
 
 
 def convert_erpnext_to_barcodenumber(erpnext_number, barcode):
