@@ -213,7 +213,7 @@ def are_subscription_credits_due(rule, subscription, previous_date=None):
 		)
 	]
 
-	if getdate() in possible_dates:
+	if getdate(previous_date) != getdate() and getdate() in possible_dates:
 		return True
 
 	return False
