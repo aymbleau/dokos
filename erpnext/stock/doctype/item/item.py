@@ -1120,11 +1120,17 @@ class Item(Document):
 	@cached_property
 	def item_prices(self):
 		try:
-			return frappe.get_list(
+			children = []
+			prices = frappe.get_list(
 				"Item Price",
 				filters={"item_code": self.name},
 				fields=["uom", "price_list", "currency", "rate", "valid_from", "valid_to"],
 			)
+			for price in prices:
+				child = frappe.new_doc("Item Prices")
+				child.update(price)
+				children.append(child)
+			return children
 		except frappe.PermissionError:
 			return []
 
