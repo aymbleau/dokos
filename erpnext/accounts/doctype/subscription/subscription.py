@@ -171,10 +171,11 @@ class Subscription(Document):
 					self.generate_sales_invoice_upfront(sales_order)
 
 			if self.status in ["Unpaid", "Payable"]:
-				if self.booking_contract and self.flags.is_new_subscription:
-					if sales_order := self.get_state_value("sales_order"):
-						sales_order_doc = frappe.get_doc("Sales Order", sales_order)
-						self.generate_sales_invoice_upfront(sales_order_doc)
+				if self.flags.trigger_sales_invoice_generation and (
+					sales_order := self.get_state_value("sales_order")
+				):
+					sales_order_doc = frappe.get_doc("Sales Order", sales_order)
+					self.generate_sales_invoice_upfront(sales_order_doc)
 
 				SubscriptionPaymentRequestGenerator(self).make_payment_request()
 

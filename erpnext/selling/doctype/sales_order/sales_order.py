@@ -894,6 +894,7 @@ class SalesOrder(SellingController):
 		# which means it will lose track the Sales Order, that was just made,
 		# we have to add this flag to avoid the creation of a duplicate Order
 		subscription.flags.is_new_subscription = True
+		subscription.flags.trigger_sales_invoice_generation = self.flags.trigger_sales_invoice_generation
 		subscription.run_method("process")
 
 	def set_missing_values(self, for_validate=False):
