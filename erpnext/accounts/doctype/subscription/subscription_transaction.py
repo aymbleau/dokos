@@ -17,6 +17,7 @@ from erpnext.accounts.doctype.subscription.subscription_state_manager import (
 	SubscriptionStateManager,
 )
 from erpnext.controllers.accounts_controller import add_taxes_from_tax_template
+from erpnext.exceptions import PartyDisabled
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import (
 	get_terms_and_conditions,
 )
@@ -243,7 +244,7 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 		invoice.set_missing_values()
 		return invoice
 
-	def get_simulation(self):
+	def get_simulation(self) -> float | None:
 		try:
 			invoice = self.create_invoice()
 			# Hack to avoid mandatory sales orders and delivery notes
@@ -252,7 +253,7 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 			invoice._action = "save"
 			invoice.run_method("validate")
 			return invoice.grand_total
-		except erpnext.exceptions.PartyDisabled:
+		except PartyDisabled:
 			if not SubscriptionStateManager(self.subscription).is_cancelled():
 				self.subscription.reload()
 				self.subscription.cancel_subscription()
