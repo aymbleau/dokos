@@ -1048,10 +1048,10 @@ class TestDeliveryNote(IntegrationTestCase):
 
 		self.assertEqual(si.get("items")[0].qty, 5)
 
-		si.reload().cancel().delete()
-		dnr2.reload().cancel().delete()
-		dnr1.reload().cancel().delete()
-		dn.reload().cancel().delete()
+		si.reload().cancel() # @dokos
+		dnr2.reload().cancel() # @dokos
+		dnr1.reload().cancel() # @dokos
+		dn.reload().cancel() # @dokos
 
 	def test_dn_billing_status_case3(self):
 		# SO -> DN1 -> SI and SO -> SI and SO -> DN2
