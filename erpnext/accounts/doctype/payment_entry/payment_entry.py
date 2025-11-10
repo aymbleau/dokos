@@ -2299,8 +2299,7 @@ class PaymentEntry(AccountsController):
 			},
 		)
 
-	def deduct_fees_from_paid_amount(self):
-		fees = sum(deduction.amount for deduction in self.deductions)
+	def deduct_fees_from_paid_amount(self, fees):
 		self.paid_amount = flt(self.paid_amount) - fees
 		self.received_amount = flt(self.received_amount) - fees
 
