@@ -3,6 +3,7 @@
 
 import json
 import warnings
+from typing import TYPE_CHECKING
 
 import frappe
 from frappe import _
@@ -14,10 +15,22 @@ from payments.utils.utils import can_make_immediate_payment
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
 )
-from erpnext.accounts.doctype.payment_entry.payment_entry import get_company_defaults, get_payment_entry
+from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.accounts.party import get_party_account, get_party_bank_account
 from erpnext.accounts.utils import get_account_currency, get_currency_precision
 from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
+
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
+
+ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST = [
+	"Sales Order",
+	"Purchase Order",
+	"Sales Invoice",
+	"Purchase Invoice",
+	"POS Invoice",
+	"Fees",
+]
 
 
 def _get_payment_gateway_controller(*args, **kwargs):
@@ -372,7 +385,7 @@ class PaymentRequest(Document):
 			customer.flags.ignore_permissions = True
 			customer.save()
 
-	def create_payment_entry(self, submit=True, reference_no=None):
+	def create_payment_entry(self, submit=True, reference_no=None) -> "PaymentEntry":
 		"""create entry"""
 		frappe.flags.ignore_account_permission = True
 		frappe.flags.ignore_permissions = True
@@ -384,16 +397,10 @@ class PaymentRequest(Document):
 			"company_currency", frappe.db.get_value("Company", ref_doc.company, "default_currency")
 		)
 
-		mode_of_payment_defaults = (
-			frappe.db.get_value(
-				"Mode of Payment Account",
-				dict(parent=self.mode_of_payment, company=ref_doc.company),
-				["default_account", "fee_account", "tax_account", "cost_center"],
-				as_dict=1,
-			)
-			if self.mode_of_payment
-			else dict()
-		)
+		party_amount = bank_amount = self.outstanding_amount
+
+		# @dokos
+		mode_of_payment_defaults = self.get_mode_of_payment_defaults(ref_doc.company) or dict()
 
 		if self.reference_doctype == "Sales Invoice":
 			party_account = ref_doc.debit_to
@@ -402,21 +409,12 @@ class PaymentRequest(Document):
 				"Customer", ref_doc.get("customer"), ref_doc.company, tax_category=ref_doc.get("tax_category")
 			)  # @dokos
 
-		party_account_currency = ref_doc.get("party_account_currency") or get_account_currency(
-			party_account
-		)
-
-		bank_amount = self.grand_total
-		if party_account_currency == company_currency and party_account_currency != self.currency:
-			party_amount = ref_doc.get("base_rounded_total") or ref_doc.get("base_grand_total")
-		else:
-			party_amount = self.grand_total
-
-		payment_entry = get_payment_entry(
+		# outstanding amount is already in Part's account currency
+		payment_entry: PaymentEntry = get_payment_entry(
 			self.reference_doctype,
 			self.reference_name,
 			party_amount=party_amount,
-			bank_account=mode_of_payment_defaults.get("default_account") or self.get_payment_account(),
+			bank_account=mode_of_payment_defaults.get("default_account") or self.get_payment_account(),  # type: ignore
 			bank_amount=bank_amount,
 		)
 
@@ -435,34 +433,19 @@ class PaymentRequest(Document):
 			}
 		)
 
-		self.get_payment_gateway_fees(reference_no)
+		# Allocate payment_request for each reference in payment_entry (Payment Term can splits the row)
+		self._allocate_payment_request_to_pe_references(references=payment_entry.references)
 
-		total_fee_amount = 0.0
-		for value in ["fee", "tax"]:
-			if (
-				self.get(f"{value}_amount")
-				and mode_of_payment_defaults.get(f"{value}_account")
-				and mode_of_payment_defaults.get("cost_center")
-			):
-				total_fee_amount += flt(self.get(f"{value}_amount")) * flt(self.get("target_exchange_rate", 1))
-
-				payment_entry.append(
-					"deductions",
-					{
-						"account": mode_of_payment_defaults.get(f"{value}_account"),
-						"cost_center": mode_of_payment_defaults.get("cost_center"),
-						"amount": self.get(f"{value}_amount"),
-					},
-				)
-
-		payment_entry.update(
-			{
-				"paid_amount": flt(self.base_amount or self.grand_total) - total_fee_amount,
-				"received_amount": flt(self.grand_total) - total_fee_amount,
-			}
-		)
-
-		payment_entry.set_amounts()
+		# @dokos
+		if total_fees:
+			for value in ["fee", "tax"]:
+				if mode_of_payment_defaults.get(f"{value}_account") and self.get(f"{value}_amount"):
+					payment_entry.add_deductions(
+						account=mode_of_payment_defaults.get(f"{value}_account"),
+						cost_center=mode_of_payment_defaults.get("cost_center"),
+						amount=self.get(f"{value}_amount"),
+					)
+		# @dokos
 
 		# Update dimensions
 		payment_entry.update(
@@ -472,8 +455,11 @@ class PaymentRequest(Document):
 			}
 		)
 
-		for dimension in get_accounting_dimensions():
-			payment_entry.update({dimension: self.get(dimension)})
+		# @dokos
+		payment_entry.deduct_fees_from_paid_amount()
+		# @dokos
+
+		payment_entry.set_amounts()
 
 		if payment_entry.difference_amount:
 			company_details = get_company_defaults(ref_doc.company)
@@ -660,6 +646,14 @@ class PaymentRequest(Document):
 		meta = frappe.get_meta(self.reference_doctype)
 		if meta.has_field("subscription"):
 			self.subscription = frappe.db.get_value(self.reference_doctype, self.reference_name, "subscription")
+
+	def get_mode_of_payment_defaults(self, company):
+		return frappe.db.get_value(
+			"Mode of Payment Account",
+			dict(parent=self.mode_of_payment, company=company),
+			["default_account", "fee_account", "tax_account", "cost_center"],
+			as_dict=True,
+		)
 
 
 @frappe.whitelist(allow_guest=True)
