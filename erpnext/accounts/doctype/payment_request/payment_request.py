@@ -3,6 +3,7 @@
 
 import json
 import warnings
+from typing import TYPE_CHECKING
 
 import frappe
 from frappe import _
@@ -16,12 +17,13 @@ from erpnext import get_company_currency
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
 )
-from erpnext.accounts.doctype.payment_entry.payment_entry import (
-	get_payment_entry,
-)
+from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.accounts.party import get_party_account, get_party_bank_account
 from erpnext.accounts.utils import get_account_currency, get_advance_payment_doctypes, get_currency_precision
 from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
+
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
 
 ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST = [
 	"Sales Order",
@@ -493,7 +495,7 @@ class PaymentRequest(Document):
 			customer.flags.ignore_permissions = True
 			customer.save()
 
-	def create_payment_entry(self, submit=True, reference_no=None):
+	def create_payment_entry(self, submit=True, reference_no=None) -> "PaymentEntry":
 		"""create entry"""
 		frappe.flags.ignore_account_permission = True
 		frappe.flags.ignore_permissions = True
@@ -518,16 +520,7 @@ class PaymentRequest(Document):
 		party_amount = bank_amount = self.outstanding_amount
 
 		# @dokos
-		mode_of_payment_defaults = (
-			frappe.db.get_value(
-				"Mode of Payment Account",
-				dict(parent=self.mode_of_payment, company=ref_doc.company),
-				["default_account", "fee_account", "tax_account", "cost_center"],
-				as_dict=1,
-			)
-			if self.mode_of_payment
-			else dict()
-		)
+		mode_of_payment_defaults = self.get_mode_of_payment_defaults(ref_doc.company) or dict()
 
 		self.get_payment_gateway_fees(reference_no)
 		total_fees = self.get_total_fees(mode_of_payment_defaults)
@@ -540,11 +533,11 @@ class PaymentRequest(Document):
 			)  # @dokos
 
 		# outstanding amount is already in Part's account currency
-		payment_entry = get_payment_entry(
+		payment_entry: PaymentEntry = get_payment_entry(
 			self.reference_doctype,
 			self.reference_name,
 			party_amount=party_amount,
-			bank_account=mode_of_payment_defaults.get("default_account") or self.get_payment_account(),
+			bank_account=mode_of_payment_defaults.get("default_account") or self.get_payment_account(),  # type: ignore
 			bank_amount=bank_amount,
 			created_from_payment_request=True,
 		)
@@ -573,13 +566,10 @@ class PaymentRequest(Document):
 		if total_fees:
 			for value in ["fee", "tax"]:
 				if mode_of_payment_defaults.get(f"{value}_account") and self.get(f"{value}_amount"):
-					payment_entry.append(
-						"deductions",
-						{
-							"account": mode_of_payment_defaults.get(f"{value}_account"),
-							"cost_center": mode_of_payment_defaults.get("cost_center"),
-							"amount": self.get(f"{value}_amount"),
-						},
+					payment_entry.add_deductions(
+						account=mode_of_payment_defaults.get(f"{value}_account"),
+						cost_center=mode_of_payment_defaults.get("cost_center"),
+						amount=self.get(f"{value}_amount"),
 					)
 		# @dokos
 
@@ -592,13 +582,7 @@ class PaymentRequest(Document):
 		)
 
 		# @dokos
-		if total_fees:
-			payment_entry.update(
-				{
-					"paid_amount": flt(payment_entry.paid_amount) - total_fees,
-					"received_amount": flt(payment_entry.received_amount) - total_fees,
-				}
-			)
+		payment_entry.deduct_fees_from_paid_amount()
 		# @dokos
 
 		payment_entry.set_amounts()
@@ -869,6 +853,14 @@ class PaymentRequest(Document):
 			self.subscription = frappe.db.get_value(
 				self.reference_doctype, self.reference_name, "subscription"
 			)
+
+	def get_mode_of_payment_defaults(self, company):
+		return frappe.db.get_value(
+			"Mode of Payment Account",
+			dict(parent=self.mode_of_payment, company=company),
+			["default_account", "fee_account", "tax_account", "cost_center"],
+			as_dict=True,
+		)
 
 
 @frappe.whitelist(allow_guest=True)
