@@ -456,7 +456,7 @@ class PaymentRequest(Document):
 		)
 
 		# @dokos
-		payment_entry.deduct_fees_from_paid_amount()
+		payment_entry.deduct_fees_from_paid_amount(fees=total_fees)
 		# @dokos
 
 		payment_entry.set_amounts()
