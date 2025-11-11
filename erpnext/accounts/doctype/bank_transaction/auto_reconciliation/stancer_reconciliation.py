@@ -2,11 +2,15 @@
 # For license information, please see license.txt
 
 import re
+from typing import TYPE_CHECKING
 
 import frappe
 from payments.payment_gateways.doctype.stancer_settings.api import StancerPaymentsAPI, StancerPayoutsAPI
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
+
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
 
 
 def reconcile_stancer_payouts(bank_transactions):
@@ -87,9 +91,10 @@ class StancerReconciliation:
 		found_reference = re.search(
 			r"Ild78-Trans-(?:.*?)Stancer (?:.*?)No(.*?)of", self.bank_transaction.get("description")
 		)
+		payments_api = self.stancer_settings.get_payments_api()
 		if found_reference:
 			reference = found_reference.group(1).strip()
-			payouts_api = StancerPayoutsAPI(self.stancer_settings)
+			payouts_api = self.stancer_settings.get_payouts_api()
 			for payment_reference in self.payment_references:
 				payouts = payouts_api.get_list(params={"payment": payment_reference})
 				for payout in payouts.get("payouts", []):
@@ -98,13 +103,22 @@ class StancerReconciliation:
 						break
 
 		if payout_number:
-			payments = StancerPaymentsAPI(self.stancer_settings).get_list(
-				params={"payout": payout_number, "limit": 100}
-			)
+			payments = payments_api.get_list(params={"payout": payout_number, "limit": 100})
 
 			for payment in payments.get("payments"):
-				self.payments.append(payment.get("id"))
+				self.payments.append(
+					{"id": payment.get("id"), "amount": payment.get("amount"), "fees": payment.get("fees")}
+				)
 
 	def get_payment_references(self):
 		for payment in self.payments:
-			self.documents.append(frappe.get_doc("Payment Entry", self.payment_references[payment]).as_dict())
+			if docname := frappe.db.get_value(
+				"Payment Entry", dict(docstatus=1, reference_no=self.payment_references[payment]("id"))
+			):
+				doc: PaymentEntry = frappe.get_doc("Payment Entry", docname)  # type: ignore
+				if doc.paid_amount == self.payment_references[payment]("amount") and self.payment_references[
+					payment
+				]("fees"):
+					doc = self.stancer_settings.amend_payment_with_fees(doc.name)
+
+				self.documents.append(frappe.get_doc("Payment Entry", docname).as_dict())  # type: ignore
