@@ -1606,7 +1606,7 @@ erpnext.selling.SalesOrderController = class SalesOrderController extends erpnex
 	make_purchase_order() {
 		let pending_items = this.frm.doc.items.some((item) => {
 			const pending_qty = flt(item.stock_qty) - this.get_ordered_qty(item, this.frm.doc);
-			return pending_qty > 0;
+			return item.item_code && pending_qty > 0; // @dokos
 		});
 		if (!pending_items) {
 			frappe.throw({
