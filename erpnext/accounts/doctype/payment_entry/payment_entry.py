@@ -1721,6 +1721,27 @@ class PaymentEntry(AccountsController):
 		return current_tax_fraction
 
 
+	def add_payment_gateway_fees(self, account, cost_center, fees):
+		self.add_deductions(account, cost_center, fees)
+
+	def add_payment_gateway_taxes(self, account, cost_center, taxes):
+		self.add_deductions(account, cost_center, taxes)
+
+	def add_deductions(self, account, cost_center, amount):
+		self.append(
+			"deductions",
+			{
+				"account": account,
+				"cost_center": cost_center,
+				"amount": amount,
+			},
+		)
+
+	def deduct_fees_from_paid_amount(self, fees):
+		self.paid_amount = flt(self.paid_amount) - fees
+		self.received_amount = flt(self.received_amount) - fees
+
+
 def validate_inclusive_tax(tax, doc):
 	def _on_previous_row_error(row_range):
 		throw(
