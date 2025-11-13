@@ -517,6 +517,11 @@ class SalesOrder(SellingController):
 		if self.get("reserve_stock") and not self.get("is_subcontracted"):
 			self.create_stock_reservation_entries()
 
+		if self.base_grand_total == 0.0 and not frappe.flags.in_test: # @dokos
+			self.update_status("Closed")
+
+		self.make_subscription() # @dokos
+
 	def delete_removed_delivery_schedule_items(self):
 		items = [d.name for d in self.get("items")]
 		doctype = frappe.qb.DocType("Delivery Schedule Item")
