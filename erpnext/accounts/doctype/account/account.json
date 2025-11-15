@@ -22,6 +22,7 @@
   "account_currency",
   "column_break1",
   "parent_account",
+  "account_category",
   "account_type",
   "tax_rate",
   "freeze_account",
@@ -187,16 +188,11 @@
    "label": "Disable"
   },
   {
-   "default": "0",
-   "fieldname": "do_not_show_account_number",
-   "fieldtype": "Check",
-   "label": "Do not show account number in reports"
-  },
-  {
-   "fieldname": "title",
-   "fieldtype": "Small Text",
-   "hidden": 1,
-   "label": "Title"
+   "description": "Used with Financial Report Template",
+   "fieldname": "account_category",
+   "fieldtype": "Link",
+   "label": "Account Category",
+   "options": "Account Category"
   }
  ],
  "icon": "accounting",
@@ -204,7 +200,7 @@
  "index_web_pages_for_search": 1,
  "is_tree": 1,
  "links": [],
- "modified": "2025-04-20 22:15:06.232948",
+ "modified": "2025-08-02 06:26:44.657146",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Account",
@@ -264,7 +260,6 @@
    "write": 1
   }
  ],
- "restrict_to_domain": "Accounting",
  "row_format": "Dynamic",
  "search_fields": "account_number",
  "show_name_in_global_search": 1,
