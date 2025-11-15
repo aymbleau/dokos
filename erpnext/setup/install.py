@@ -4,14 +4,13 @@
 import os
 
 import frappe
-from frappe import _
-from frappe.core.doctype.domain_settings.domain_settings import update_domains
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.desk.page.setup_wizard.setup_wizard import add_all_roles_to
 from frappe.modules.utils import sync_customizations_for_doctype
 from frappe.utils import cint
 
 from erpnext.setup.doctype.incoterm.incoterm import create_incoterms
+from erpnext.setup.utils import identity as _
 
 from .default_success_action import get_default_success_action
 
@@ -219,21 +218,21 @@ def add_company_to_session_defaults():
 
 def add_standard_navbar_items():
 	navbar_settings = frappe.get_single("Navbar Settings")
-
-	# Translatable strings for below navbar items
-	__ = _("Documentation")
-	__ = _("User Forum")
-	__ = _("Report an Issue")
-
 	erpnext_navbar_items = [
 		{
-			"item_label": "Documentation",
+			"item_label": _("Documentation"),
 			"item_type": "Route",
-			"route": "https://doc.dokos.io",
+			"route": "https://docs.erpnext.com/",
 			"is_standard": 1,
 		},
 		{
-			"item_label": "Community",
+			"item_label": _("User Forum"),
+			"item_type": "Route",
+			"route": "https://discuss.frappe.io",
+			"is_standard": 1,
+		},
+		{
+			"item_label": _("Frappe School"),
 			"item_type": "Route",
 			"route": "https://community.dokos.io",
 			"is_standard": 1,
