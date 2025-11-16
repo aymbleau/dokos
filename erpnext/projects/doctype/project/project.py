@@ -438,12 +438,13 @@ def get_project_list(doctype, txt, filters, limit_start, limit_page_length=20, o
 
 	return get_list(
 		doctype,
-		txt=txt,
+		fields="*",
 		filters=filters,
 		limit_start=limit_start,
 		limit_page_length=limit_page_length,
 		order_by=order_by,
 		ignore_permissions=ignore_permissions,
+		distinct=True,
 	)
 
 
