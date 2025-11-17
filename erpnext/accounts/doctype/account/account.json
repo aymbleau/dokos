@@ -188,6 +188,18 @@
    "label": "Disable"
   },
   {
+   "default": "0",
+   "fieldname": "do_not_show_account_number",
+   "fieldtype": "Check",
+   "label": "Do not show account number in reports"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Small Text",
+   "hidden": 1,
+   "label": "Title"
+  },
+  {
    "description": "Used with Financial Report Template",
    "fieldname": "account_category",
    "fieldtype": "Link",
