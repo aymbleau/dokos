@@ -3,6 +3,7 @@
 
 import os
 
+import click
 import frappe
 from frappe.core.doctype.domain_settings.domain_settings import update_domains
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
@@ -223,19 +224,19 @@ def add_standard_navbar_items():
 		{
 			"item_label": _("Documentation"),
 			"item_type": "Route",
-			"route": "https://doc.dokos.io", # @dokos
+			"route": "https://doc.dokos.io",  # @dokos
 			"is_standard": 1,
 		},
 		{
 			"item_label": _("Community"),
 			"item_type": "Route",
-			"route": "https://community.dokos.io", # @dokos
+			"route": "https://community.dokos.io",  # @dokos
 			"is_standard": 1,
 		},
 		{
 			"item_label": _("Report an issue"),
 			"item_type": "Route",
-			"route": "https://gitlab.com/dokos/dokos/issues", # @dokos
+			"route": "https://gitlab.com/dokos/dokos/issues",  # @dokos
 			"is_standard": 1,
 		},
 	]

@@ -14,6 +14,7 @@ from frappe.utils import cstr, getdate
 
 from erpnext.accounts.doctype.account.account import RootNotEditable
 from erpnext.regional.address_template.setup import set_up_address_templates
+from erpnext.setup.install import create_default_success_action  # @dokos
 from erpnext.setup.utils import identity as _
 
 
@@ -540,7 +541,7 @@ def install_defaults(args=None):  # nosemgrep
 
 	args.update({"set_default": 1})
 	create_bank_account(args)
-	create_default_success_action()
+	create_default_success_action()  # @dokos
 
 
 def set_global_defaults(kwargs):
