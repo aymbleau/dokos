@@ -134,6 +134,9 @@
   "default_wip_warehouse",
   "default_fg_warehouse",
   "default_scrap_warehouse",
+  "taxes_tab",
+  "section_break_wogu",
+  "suspense_accounts_settings",
   "dashboard_tab"
  ],
  "fields": [
