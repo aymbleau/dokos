@@ -149,6 +149,12 @@
    "fieldname": "is_half_day",
    "fieldtype": "Check",
    "label": "Is Half Day"
+  },
+  {
+   "fieldname": "replaces_holiday_list",
+   "fieldtype": "Link",
+   "label": "Replaces holiday list",
+   "options": "Holiday List"
   }
  ],
  "icon": "fa fa-calendar",
