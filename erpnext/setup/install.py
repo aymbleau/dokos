@@ -4,6 +4,7 @@
 import os
 
 import frappe
+from frappe.core.doctype.domain_settings.domain_settings import update_domains
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.desk.page.setup_wizard.setup_wizard import add_all_roles_to
 from frappe.modules.utils import sync_customizations_for_doctype
@@ -222,25 +223,19 @@ def add_standard_navbar_items():
 		{
 			"item_label": _("Documentation"),
 			"item_type": "Route",
-			"route": "https://docs.erpnext.com/",
+			"route": "https://doc.dokos.io", # @dokos
 			"is_standard": 1,
 		},
 		{
-			"item_label": _("User Forum"),
+			"item_label": _("Community"),
 			"item_type": "Route",
-			"route": "https://discuss.frappe.io",
+			"route": "https://community.dokos.io", # @dokos
 			"is_standard": 1,
 		},
 		{
-			"item_label": _("Frappe School"),
+			"item_label": _("Report an issue"),
 			"item_type": "Route",
-			"route": "https://community.dokos.io",
-			"is_standard": 1,
-		},
-		{
-			"item_label": "Report an issue",
-			"item_type": "Route",
-			"route": "https://gitlab.com/dokos/dokos/issues",
+			"route": "https://gitlab.com/dokos/dokos/issues", # @dokos
 			"is_standard": 1,
 		},
 	]
