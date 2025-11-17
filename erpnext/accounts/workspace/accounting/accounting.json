@@ -696,42 +696,6 @@
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
-  },
-  {
-   "columns": 0,
-   "dependencies": "Journal Entry",
-   "hidden": 0,
-   "is_query_report": 1,
-   "label": "Payment Period Based On Invoice Date",
-   "link_count": 0,
-   "link_to": "Payment Period Based On Invoice Date",
-   "link_type": "Report",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "dependencies": "Sales Invoice",
-   "hidden": 0,
-   "is_query_report": 1,
-   "label": "Sales Payment Summary",
-   "link_count": 0,
-   "link_to": "Sales Payment Summary",
-   "link_type": "Report",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "columns": 0,
-   "dependencies": "Address",
-   "hidden": 0,
-   "is_query_report": 1,
-   "label": "Address And Contacts",
-   "link_count": 0,
-   "link_to": "Address And Contacts",
-   "link_type": "Report",
-   "onboard": 0,
-   "type": "Link"
   }
  ],
  "modified": "2025-07-18 22:59:05.836999",
@@ -745,75 +709,8 @@
  "quick_lists": [],
  "restrict_to_domain": "Accounting",
  "roles": [],
- "sequence_id": 3.0,
- "shortcuts": [
-  {
-   "color": "Gray",
-   "doc_view": "List",
-   "label": "Accounts Payable",
-   "link_to": "Accounts Payable",
-   "report_ref_doctype": "Purchase Invoice",
-   "type": "Report"
-  },
-  {
-   "color": "Gray",
-   "doc_view": "List",
-   "label": "📖 General Ledger",
-   "link_to": "General Ledger",
-   "report_ref_doctype": "GL Entry",
-   "type": "Report"
-  },
-  {
-   "color": "Gray",
-   "doc_view": "List",
-   "label": "General Ledger",
-   "link_to": "General Ledger",
-   "report_ref_doctype": "GL Entry",
-   "type": "Report"
-  },
-  {
-   "label": "Chart of Accounts",
-   "link_to": "Account",
-   "type": "DocType"
-  },
-  {
-   "label": "Sales Invoice",
-   "link_to": "Sales Invoice",
-   "type": "DocType"
-  },
-  {
-   "label": "Purchase Invoice",
-   "link_to": "Purchase Invoice",
-   "type": "DocType"
-  },
-  {
-   "label": "Journal Entry",
-   "link_to": "Journal Entry",
-   "type": "DocType"
-  },
-  {
-   "label": "Payment Entry",
-   "link_to": "Payment Entry",
-   "type": "DocType"
-  },
-  {
-   "label": "Accounts Receivable",
-   "link_to": "Accounts Receivable",
-   "report_ref_doctype": "Sales Invoice",
-   "type": "Report"
-  },
-  {
-   "label": "Trial Balance",
-   "link_to": "Trial Balance",
-   "report_ref_doctype": "GL Entry",
-   "type": "Report"
-  },
-  {
-   "label": "Dashboard",
-   "link_to": "Accounts",
-   "type": "Dashboard"
-  }
- ],
+ "sequence_id": 2.0,
+ "shortcuts": [],
  "title": "Accounting",
  "type": "Workspace"
 }
