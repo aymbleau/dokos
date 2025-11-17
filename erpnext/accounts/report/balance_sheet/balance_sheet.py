@@ -6,6 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt
 
+import erpnext  # @dokos
 from erpnext.accounts.doctype.financial_report_template.financial_report_engine import (
 	FinancialReportEngine,
 )
@@ -18,7 +19,7 @@ from erpnext.accounts.report.financial_statements import (
 )
 
 
-@erpnext.allow_regional
+@erpnext.allow_regional  # @dokos
 def execute(filters=None):
 	if filters and filters.report_template:
 		return FinancialReportEngine().execute(filters)

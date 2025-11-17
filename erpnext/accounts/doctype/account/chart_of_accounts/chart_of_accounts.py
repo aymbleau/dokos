@@ -301,5 +301,6 @@ def get_chart_metadata_fields():
 		"root_type",
 		"is_group",
 		"tax_rate",
+		"do_not_show_account_number",  # @dokos
 		"account_currency",
 	]

@@ -15,6 +15,9 @@ from frappe.utils.nestedset import NestedSet, rebuild_tree
 
 import erpnext
 from erpnext.accounts.doctype.account.account import get_account_currency
+from erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts import (
+	get_charts_for_country,
+)
 from erpnext.accounts.doctype.financial_report_template.financial_report_template import (
 	sync_financial_report_templates,
 )
