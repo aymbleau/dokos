@@ -1221,6 +1221,7 @@ def get_itemised_tax_breakup_data(doc):
 	return itemised_tax_data
 
 
+@erpnext.allow_regional  # @dokos
 def get_itemised_tax(doc, with_tax_account=False):
 	itemised_tax = {}
 	precision = doc.precision("tax_amount", "taxes")
