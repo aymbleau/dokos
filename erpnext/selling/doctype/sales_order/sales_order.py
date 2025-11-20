@@ -64,6 +64,7 @@ class SalesOrder(SellingController):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		from erpnext.accounts.doctype.item_wise_tax_detail.item_wise_tax_detail import ItemWiseTaxDetail
 		from erpnext.accounts.doctype.payment_schedule.payment_schedule import PaymentSchedule
 		from erpnext.accounts.doctype.pricing_rule_detail.pricing_rule_detail import PricingRuleDetail
 		from erpnext.accounts.doctype.sales_taxes_and_charges.sales_taxes_and_charges import (
@@ -130,6 +131,7 @@ class SalesOrder(SellingController):
 		inter_company_order_reference: DF.Link | None
 		is_internal_customer: DF.Check
 		is_subcontracted: DF.Check
+		item_wise_tax_details: DF.Table[ItemWiseTaxDetail]
 		items: DF.Table[SalesOrderItem]
 		language: DF.Link | None
 		last_scanned_warehouse: DF.Link | None
@@ -517,10 +519,10 @@ class SalesOrder(SellingController):
 		if self.get("reserve_stock") and not self.get("is_subcontracted"):
 			self.create_stock_reservation_entries()
 
-		if self.base_grand_total == 0.0 and not frappe.flags.in_test: # @dokos
+		if self.base_grand_total == 0.0 and not frappe.flags.in_test:  # @dokos
 			self.update_status("Closed")
 
-		self.make_subscription() # @dokos
+		self.make_subscription()  # @dokos
 
 	def delete_removed_delivery_schedule_items(self):
 		items = [d.name for d in self.get("items")]
