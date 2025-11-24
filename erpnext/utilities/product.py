@@ -1,6 +1,8 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 import frappe
+from frappe.query_builder.functions import IfNull
+from frappe.query_builder.utils import DocType
 from frappe.utils import cint, flt, fmt_money, nowdate
 
 from erpnext.accounts.doctype.pricing_rule.pricing_rule import get_pricing_rule_for_item
@@ -9,12 +11,13 @@ from erpnext.accounts.doctype.pricing_rule.pricing_rule import get_pricing_rule_
 def get_price(item_code, price_list, customer_group, company, qty=1, uom=None, party=None):
 	template_item_code, stock_uom = frappe.db.get_value("Item", item_code, ["variant_of", "stock_uom"])
 
+	IP = DocType("Item Price")
 	if price_list:
 		filters = {
 			"price_list": price_list,
 			"item_code": item_code,
 			"valid_from": ("<=", nowdate()),
-			"ifnull(valid_upto, '2999-12-31')": (">=", nowdate()),
+			IfNull(IP.valid_upto, "2999-12-31"): (">=", nowdate()),
 		}
 
 		if uom:
@@ -22,12 +25,12 @@ def get_price(item_code, price_list, customer_group, company, qty=1, uom=None, p
 
 		order_by = "modified desc"  # @dokos
 		if company:  # @dokos
-			filters["ifnull(company, '')"] = ("in", ["", company])
-			order_by = f"ifnull(company, '') desc, {order_by}"
+			filters[IfNull(IP.company, "")] = ("in", ["", company])
+			order_by = f"company desc, {order_by}"
 
 		if party and party.doctype == "Customer":  # @dokos
-			filters["ifnull(customer, '')"] = ("in", ["", party.name])
-			order_by = f"ifnull(customer, '') desc, {order_by}"
+			filters[IfNull(IP.customer, "")] = ("in", ["", party.name])
+			order_by = f"customer desc, {order_by}"
 		else:
 			filters["customer"] = ("is", "not set")
 
