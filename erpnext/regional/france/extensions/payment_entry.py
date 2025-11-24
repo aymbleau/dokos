@@ -1,5 +1,7 @@
 import frappe
 from frappe import _
+from frappe.query_builder import functions
+from frappe.query_builder.utils import DocType
 from frappe.utils import flt
 
 
@@ -71,9 +73,10 @@ def get_tax_reversal_entries(company, voucher_type, voucher_no, pending_vat_acco
 		"company": company,
 	}
 
+	gl = DocType("GL Entry")
 	return frappe.db.get_all(
 		"GL Entry",
 		filters=filters,
-		fields=["account", "sum(credit-debit) as total", "remarks"],
+		fields=["account", (functions.Sum(gl.credit) - functions.Sum(gl.debit)).as_("total"), "remarks"],
 		group_by="account",
 	)
