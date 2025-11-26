@@ -7,6 +7,7 @@ from collections import defaultdict
 import frappe
 from frappe import _
 from frappe.query_builder import DocType, functions
+from frappe.query_builder.functions import IfNull
 from frappe.utils import (
 	add_days,
 	add_months,
@@ -500,12 +501,13 @@ class CashFlowBudget:
 		self.append_details_to_results(details)
 
 	def get_cash_flow_budget_entries(self, category):
+		CFFE = frappe.qb.DocType("Cash Flow Forecast Entry")
 		entries = frappe.get_all(
 			"Cash Flow Forecast Entry",
 			filters={
 				"scenario": self.filters.scenario,
 				"category": category,
-				"ifnull(repeat_end_date, '3000-12-31')": (">=", self.filters.period_end_date),
+				IfNull(CFFE.repeat_end_date, "3000-12-31"): (">=", self.filters.period_end_date),
 			},
 			or_filters={"date": (">=", nowdate()), "repeat": ("is", "set")},
 			fields=[
