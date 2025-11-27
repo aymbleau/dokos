@@ -19,6 +19,7 @@ IGNORE_TEST_RECORD_DEPENDENCIES = [
 	"Payment Terms Template",
 	"Salary Component",
 	"Warehouse",
+	"Contact",  # @dokos
 ]
 EXTRA_TEST_RECORD_DEPENDENCIES = ["Fiscal Year"]
 
