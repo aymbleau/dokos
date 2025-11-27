@@ -209,7 +209,11 @@ def get():
 					"account_category": "Operating Expenses",
 				},
 				_("Salary"): {"account_number": "5213", "account_category": "Operating Expenses"},
-				_("Sales Expenses"): {"account_type": "Expense Account", "account_number": "5214", "account_category": "Operating Expenses"},
+				_("Sales Expenses"): {
+					"account_type": "Expense Account",
+					"account_number": "5214",
+					"account_category": "Operating Expenses",
+				},
 				_("Telephone Expenses"): {"account_number": "5215", "account_category": "Operating Expenses"},
 				_("Travel Expenses"): {"account_number": "5216", "account_category": "Operating Expenses"},
 				_("Utility Expenses"): {"account_number": "5217", "account_category": "Operating Expenses"},
@@ -228,14 +232,23 @@ def get():
 				},
 				_("Impairment"): {"account_number": "5224", "account_category": "Operating Expenses"},
 				_("Tax Expense"): {"account_number": "5225", "account_category": "Tax Expense"},
+				"account_number": "5200",
 			},
 			"root_type": "Expense",
 			"account_number": "5000",
 		},
 		_("Income"): {
 			_("Direct Income"): {
-				_("Sales"): {"account_type": "Income Account", "account_number": "4110", "account_category": "Revenue from Operations"},
-				_("Service"): {"account_type": "Income Account", "account_number": "4120", "account_category": "Revenue from Operations"},
+				_("Sales"): {
+					"account_type": "Income Account",
+					"account_number": "4110",
+					"account_category": "Revenue from Operations",
+				},
+				_("Service"): {
+					"account_type": "Income Account",
+					"account_number": "4120",
+					"account_category": "Revenue from Operations",
+				},
 				"account_number": "4100",
 			},
 			_("Indirect Income"): {
