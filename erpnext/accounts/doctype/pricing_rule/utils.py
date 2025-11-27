@@ -245,7 +245,7 @@ def get_other_conditions(conditions, values, args):
 			conditions += f" and ifnull(`tabPricing Rule`.{frappe.scrub(parenttype)}, '') = ''"
 
 	date = args.get("transaction_date") or frappe.get_value(
-		args.get("doctype"), args.get("name"), "posting_date"
+		args.get("doctype"), args.get("name"), "posting_date", ignore=True
 	)
 	if date:
 		conditions += """ and %(transaction_date)s between ifnull(`tabPricing Rule`.valid_from, '2000-01-01')
