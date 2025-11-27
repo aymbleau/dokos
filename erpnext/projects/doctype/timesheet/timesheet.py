@@ -8,6 +8,7 @@ from typing import Literal
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.query_builder.functions import IfNull  # @dokos
 from frappe.utils import add_to_date, flt, get_datetime, getdate
 from frappe.utils.deprecations import deprecated
 
@@ -660,10 +661,12 @@ def delete_time_log(values: str | dict):
 
 @frappe.whitelist()
 def get_time_logs(start, end, filters=None):
+	# @dokos
 	filters = json.loads(filters) if filters else []
 
-	start_date = "ifnull(from_time, '0001-01-01 00:00:00')"
-	end_date = "ifnull(to_time, '2999-12-31 00:00:00')"
+	TL = frappe.qb.DocType("Timesheet Detail")
+	start_date = IfNull(TL.from_time, "0001-01-01 00:00:00")
+	end_date = IfNull(TL.to_time, "2999-12-31 00:00:00")
 	filters += [
 		["Timesheet", "docstatus", "<", 2],
 		["Timesheet Detail", start_date, "<=", end],
