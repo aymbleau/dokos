@@ -1770,7 +1770,7 @@ def make_purchase_order(source_name, selected_items=None, target_doc=None):
 		if (
 			item.ordered_qty < item.stock_qty
 			and not is_product_bundle(
-				doc.item_code, product_bundle_name=doc.get("product_bundle_name")
+				item.item_code, product_bundle_name=item.get("product_bundle_name")
 			)  # @dokos
 			and items_to_map.get(item.item_code) == supplier
 		):
