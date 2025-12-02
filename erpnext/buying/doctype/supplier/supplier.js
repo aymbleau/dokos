@@ -137,6 +137,14 @@ frappe.ui.form.on("Supplier", {
 			frm.trigger("show_notes"); // @dokos
 			frm.trigger("show_activities"); // @dokos
 		}
+
+		frm.set_query("supplier_group", () => {
+			return {
+				filters: {
+					is_group: 0,
+				},
+			};
+		});
 	},
 
 	get_supplier_group_details: function (frm) {
