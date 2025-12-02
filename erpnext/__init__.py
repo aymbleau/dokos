@@ -167,12 +167,6 @@ def get_modules(app_info: dict):
 	Module = frappe.qb.DocType("Module Def")
 	query = frappe.qb.from_(Module).select(Module.name).where(Module.app_name == "erpnext")
 
-	if app_info.get("excluded_modules"):
-		query = query.where(Module.name.notin(app_info.get("excluded_modules")))
-
-	if app_info.get("included_modules"):
-		query = query.where(Module.name.isin(app_info.get("included_modules")))
-
 	return query.run(pluck=True)
 
 
@@ -187,12 +181,6 @@ def get_workspaces(allowed_pages: list, app_info: dict):
 		.select(Workspace.name)
 		.where(Module.app_name == "erpnext")
 	)
-
-	if app_info.get("excluded_modules"):
-		query = query.where(Module.name.notin(app_info.get("excluded_modules")))
-
-	if app_info.get("included_modules"):
-		query = query.where(Workspace.module.isin(app_info.get("included_modules")))
 
 	return [r[0] for r in query.run() if r[0] in allowed_pages]
 
