@@ -771,16 +771,27 @@ class PickList(TransactionBase):
 						item.sales_order_item,
 						"item_code",
 					),
+					"product_bundle_name": frappe.db.get_value(
+						"Sales Order Item",
+						item.sales_order_item,
+						"product_bundle_name",
+					),  # @dokos
 					"pick_list_item": item.name,
 				}
 			)
 		return product_bundles
 
-	def _get_product_bundle_qty_map(self, bundles) -> dict[str, dict[str, float]]:
+	def _get_product_bundle_qty_map(
+		self, bundles: list[tuple[str, str | None]]
+	) -> dict[tuple[str, str | None], dict[str, float]]:
 		product_bundle_qty_map = {}
-		for data in bundles:
-			bundle = frappe.get_last_doc("Product Bundle", {"new_item_code": data.item_code, "disabled": 0})
-			product_bundle_qty_map[data.item_code] = {item.item_code: item.qty for item in bundle.items}
+		for data in bundles:  # @dokos
+			bundle = get_product_bundle(data.item_code, product_bundle_name=data.product_bundle_name)
+			# TODO: Rows with same item code are not summed correctly
+			product_bundle_qty_map[(data.item_code, data.product_bundle_name)] = {
+				item.item_code: item.qty for item in bundle.items
+			}
+
 		return product_bundle_qty_map
 
 	def _compute_picked_qty_for_bundle(self, bundle_row, bundle_items: dict[str, float]) -> int:
@@ -1392,7 +1403,8 @@ def add_product_bundles_to_delivery_note(
 
 		dn_bundle_item = map_child_doc(sales_order_item, delivery_note, item_mapper)
 		dn_bundle_item.qty = pick_list._compute_picked_qty_for_bundle(
-			so_row, product_bundle_qty_map[value.item_code]
+			so_row,
+			product_bundle_qty_map[(value.item_code, value.product_bundle_name)],  # @dokos
 		)
 		dn_bundle_item.pick_list_item = value.pick_list_item
 		dn_bundle_item.against_pick_list = pick_list.name
