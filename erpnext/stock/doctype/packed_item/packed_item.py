@@ -152,7 +152,7 @@ def get_indexed_packed_items_table(doc):
 	"""
 	from collections import defaultdict
 
-	indexed_table = defaultdict(list)
+	indexed_table = defaultdict(list)  # @dokos
 	for packed_item in doc.get("packed_items"):
 		key = (
 			packed_item.parent_item,
@@ -160,7 +160,7 @@ def get_indexed_packed_items_table(doc):
 			packed_item.idx if doc.is_new() else packed_item.parent_detail_docname,
 		)
 
-		indexed_table[key] = packed_item
+		indexed_table[key].append(packed_item)  # @dokos
 
 	return indexed_table
 
