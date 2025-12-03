@@ -152,10 +152,15 @@ def get_indexed_packed_items_table(doc):
 	"""
 	from collections import defaultdict
 
-	indexed_table = defaultdict(list)
+	indexed_table = defaultdict(list)  # @dokos
 	for packed_item in doc.get("packed_items"):
-		key = (packed_item.parent_item, packed_item.item_code, packed_item.parent_detail_docname)
-		indexed_table[key].append(packed_item)
+		key = (
+			packed_item.parent_item,
+			packed_item.item_code,
+			packed_item.idx if doc.is_new() else packed_item.parent_detail_docname,
+		)
+
+		indexed_table[key].append(packed_item)  # @dokos
 
 	return indexed_table
 
@@ -226,7 +231,11 @@ def add_packed_item_row(doc, packing_item, main_item_row, packed_items_table: di
 	exists, pi_row = False, {}
 
 	# check if row already exists in packed items table
-	key = (main_item_row.item_code, packing_item.item_code, main_item_row.name)
+	key = (
+		main_item_row.item_code,
+		packing_item.item_code,
+		main_item_row.idx if doc.is_new() else main_item_row.name,
+	)
 	if packed_items_table.get(key):
 		pi_row, exists = packed_items_table[key].pop(), True
 
