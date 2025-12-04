@@ -219,6 +219,22 @@ frappe.ui.form.on("Customer", {
 
 		frm.trigger("show_notes"); // @dokos
 		frm.trigger("show_activities"); // @dokos
+
+		frm.set_query("customer_group", () => {
+			return {
+				filters: {
+					is_group: 0,
+				},
+			};
+		});
+
+		frm.set_query("territory", () => {
+			return {
+				filters: {
+					is_group: 0,
+				},
+			};
+		});
 	},
 	validate: function (frm) {
 		if (frm.doc.lead_name) frappe.model.clear_doc("Lead", frm.doc.lead_name);
