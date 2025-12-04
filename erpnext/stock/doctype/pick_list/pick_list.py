@@ -641,7 +641,9 @@ class PickList(TransactionBase):
 		product_bundle_qty_map = self._get_product_bundle_qty_map(product_bundles.values())
 
 		for so_row, value in product_bundles.items():
-			picked_qty = self._compute_picked_qty_for_bundle(so_row, product_bundle_qty_map[value.item_code])
+			picked_qty = self._compute_picked_qty_for_bundle(
+				so_row, product_bundle_qty_map[(value.item_code, value.product_bundle_name)]
+			)  # @dokos
 			item_table = "Sales Order Item"
 			already_picked = frappe.db.get_value(item_table, so_row, "picked_qty", for_update=True)
 			frappe.db.set_value(
