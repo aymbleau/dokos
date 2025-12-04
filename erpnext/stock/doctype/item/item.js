@@ -227,6 +227,13 @@ frappe.ui.form.on("Item", {
 			frm.set_df_property(fieldname, "read_only", stock_exists);
 		});
 
+		if (!frm.doc.is_fixed_asset) {
+			// @dokos
+			erpnext.item.make_dashboard(frm);
+		}
+
+		frm.trigger("add_pricing_options"); // @dokos
+
 		frm.toggle_reqd("customer", frm.doc.is_customer_provided_item ? 1 : 0);
 		frm.set_query("item_group", () => {
 			return {

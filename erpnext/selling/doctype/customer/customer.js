@@ -217,6 +217,9 @@ frappe.ui.form.on("Customer", {
 		grid.set_column_disp("allocated_amount", false);
 		grid.set_column_disp("incentives", false);
 
+		frm.trigger("show_notes"); // @dokos
+		frm.trigger("show_activities"); // @dokos
+
 		frm.set_query("customer_group", () => {
 			return {
 				filters: {
