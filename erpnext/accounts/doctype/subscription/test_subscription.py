@@ -3,6 +3,7 @@
 
 from calendar import monthrange
 from collections import defaultdict
+from typing import TYPE_CHECKING
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -16,6 +17,9 @@ from frappe.utils.data import (
 )
 
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+if TYPE_CHECKING:
+	from erpnext.selling.doctype.sales_order.sales_order import Item
 
 PLANS = [
 	{
@@ -31,14 +35,45 @@ EXTRA_TEST_RECORD_DEPENDENCIES = ("UOM", "Item Group", "Item")
 
 
 class TestSubscription(IntegrationTestCase):
-	def setUp(self):
-		make_plans()
-		create_parties()
-		reset_settings()
-		frappe.db.set_value("Company", "_Test Company", "accounts_frozen_till_date", None)
+	@classmethod
+	def setUpClass(cls) -> None:
+		super().setUpClass()
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Monthly EOP",
+				"billing_interval": "Month",
+				"periodicity": "Month",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 0,
+			}
+		).insert(ignore_if_duplicate=True)
 
-	def tearDown(self):
-		frappe.db.rollback()
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Monthly Generate 10 Days Before",
+				"billing_interval": "Month",
+				"periodicity": "Month",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 1,
+				"order_generation_days_before_period": 10,
+			}
+		).insert(ignore_if_duplicate=True)
+
+		item: Item = frappe.get_doc("Item", "_Test Non Stock Item")
+		item.is_recurring_item = True
+
+		for period in ["Daily", "Monthly", "Monthly EOP", "Monthly Generate 10 Days Before"]:
+			item.append("recurrence_periods", {"recurrence_period": period})
+		item.save()
+
+	def tearDown(self) -> None:
+		frappe.flags.current_date = today()
+
+	def test_period_update_with_trial(self):
+		current_date = today()
+		frappe.flags.current_date = today()
 
 		subscription = create_subscription(
 			**{
