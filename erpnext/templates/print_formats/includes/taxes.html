@@ -16,13 +16,15 @@
 {%- endmacro -%}
 
 {%- macro render_net_total(doc) -%}
-	<div class="row">
-		<div class="col-xs-5 {%- if doc.align_labels_right %} text-right{%- endif -%}">
-			<label>{{ _(doc.meta.get_label('net_total')) }}</label></div>
-		<div class="col-xs-7 text-right">
-			{{ doc.get_formatted("net_total", doc) }}
+	{%- if doc.discount_amount and not doc.meta.get_field('discount_amount').print_hide -%}
+		<div class="row">
+			<div class="col-xs-5 {%- if doc.align_labels_right %} text-right{%- endif -%}">
+				<label>{{ _(doc.meta.get_label('net_total')) }}</label></div>
+			<div class="col-xs-7 text-right">
+				{{ doc.get_formatted("net_total", doc) }}
+			</div>
 		</div>
-	</div>
+	{%- endif -%}
 {%- endmacro -%}
 
 <div class="row tax-print-section" style="margin-top: 0px !important;">
