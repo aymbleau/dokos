@@ -84,18 +84,18 @@ class MaterialRequest(BuyingController):
 
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
-		self.status_updater = [
-			{
-				"source_dt": "Material Request Item",
-				"target_dt": "Sales Order Item",
-				"target_field": "ordered_qty",
-				"target_parent_dt": "Sales Order",
-				"target_parent_field": "",
-				"join_field": "sales_order_item",
-				"target_ref_field": "stock_qty",
-				"source_field": "stock_qty",
-			}
-		]
+		# self.status_updater = [ @dokos: This validation is too restrictive
+		# 	{
+		# 		"source_dt": "Material Request Item",
+		# 		"target_dt": "Sales Order Item",
+		# 		"target_field": "ordered_qty",
+		# 		"target_parent_dt": "Sales Order",
+		# 		"target_parent_field": "",
+		# 		"join_field": "sales_order_item",
+		# 		"target_ref_field": "stock_qty",
+		# 		"source_field": "stock_qty",
+		# 	}
+		# ]
 
 	def check_if_already_pulled(self):
 		pass
@@ -221,7 +221,7 @@ class MaterialRequest(BuyingController):
 		self.update_requested_qty_in_production_plan()
 		self.update_requested_qty()
 		if self.material_request_type == "Purchase":
-			self.update_prevdoc_status()
+			# self.update_prevdoc_status() # @dokos: This validation is too restrictive. Several MRs can be made against a single SO.
 			if frappe.db.exists("Budget", {"applicable_on_material_request": 1, "docstatus": 1}):
 				self.validate_budget()
 

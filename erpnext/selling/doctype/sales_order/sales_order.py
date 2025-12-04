@@ -1969,6 +1969,7 @@ def make_raw_material_request(items, company, sales_order, project=None):
 				"warehouse": item_wh.get(item.get("main_bom_item")) or item.get("warehouse"),
 				"sales_order": sales_order,
 				"project": project,
+				"sales_order_item": item.get("sales_order_item"),  # @dokos
 			},
 		)
 

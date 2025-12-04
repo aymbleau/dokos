@@ -3,6 +3,8 @@
 
 # For license information, please see license.txt
 
+import unittest
+
 import frappe
 import frappe.model
 from frappe.tests import IntegrationTestCase
@@ -907,7 +909,7 @@ class TestMaterialRequest(IntegrationTestCase):
 		)
 		comapnywise_mr_list.setdefault(mr2.company, []).append(mr2.name)
 
-		for company, mr_list in comapnywise_mr_list.items():
+		for company, _mr_list in comapnywise_mr_list.items():
 			emails = get_email_list(company)
 
 			self.assertTrue(comapnywise_users[company] in emails)
@@ -932,6 +934,7 @@ class TestMaterialRequest(IntegrationTestCase):
 		self.assertEqual(mr.per_ordered, 100)
 		self.assertEqual(mr.status, "Ordered")
 
+	@unittest.skip("Dokos let users create several material requests against a single sales order")
 	def test_material_request_qty_over_sales_order_limit(self):
 		from erpnext.controllers.status_updater import OverAllowanceError
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order

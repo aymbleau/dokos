@@ -1484,6 +1484,7 @@ def get_material_request_items(
 		"sales_order": sales_order,
 		"description": row.get("description"),
 		"uom": row.get("purchase_uom") or row.get("stock_uom"),
+		"sales_order_item": row.get("sales_order_item"),  # @dokos
 		"main_item_code": row.get("main_bom_item"),
 		"from_bom": row.get("main_bom"),
 	}
@@ -1765,6 +1766,9 @@ def get_items_for_material_requests(doc, warehouses=None, get_parent_warehouse_d
 				) + flt(details.qty)
 			else:
 				so_item_details[sales_order][key] = details
+
+			if data.get("sales_order_item"):  # @dokos
+				so_item_details[sales_order][key]["sales_order_item"] = data.get("sales_order_item")  # @dokos
 
 	mr_items = []
 	for sales_order in so_item_details:
