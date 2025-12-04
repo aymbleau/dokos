@@ -1,8 +1,13 @@
 {%- macro render_discount_amount(doc) -%}
 	{%- if doc.discount_amount and not doc.meta.get_field('discount_amount').print_hide -%}
+	{% set discount_percentage = doc.get("additional_discount_percentage") %}
 		<div class="row">
 			<div class="col-xs-5 {%- if doc.align_labels_right %} text-right{%- endif -%}">
+				{% if discount_percentage > 0.0 %}
 				<label>{{ _(doc.meta.get_label('discount_amount')) + " " + doc.get("additional_discount_percentage")|string + "%" }}</label></div>
+				{% else %}
+				<label>{{ _(doc.meta.get_label('discount_amount')) }}</label></div>
+				{% endif %}
 			<div class="col-xs-7 text-right">
 				{{ doc.get_formatted("discount_amount", doc) }}
 			</div>
@@ -10,11 +15,22 @@
 	{%- endif -%}
 {%- endmacro -%}
 
+{%- macro render_net_total(doc) -%}
+	<div class="row">
+		<div class="col-xs-5 {%- if doc.align_labels_right %} text-right{%- endif -%}">
+			<label>{{ _(doc.meta.get_label('net_total')) }}</label></div>
+		<div class="col-xs-7 text-right">
+			{{ doc.get_formatted("net_total", doc) }}
+		</div>
+	</div>
+{%- endmacro -%}
+
 <div class="row tax-print-section" style="margin-top: 0px !important;">
 	<div class="col-xs-6"></div>
 	<div class="col-xs-6">
 		{%- if doc.apply_discount_on == "Net Total" -%}
 			{{ render_discount_amount(doc) }}
+			{{ render_net_total(doc) }}
 		{%- endif -%}
 		{%- for charge in data -%}
 			{%- if (charge.tax_amount or print_settings.print_taxes_with_zero_amount) and (not charge.included_in_print_rate or print_settings.show_inclusive_tax_in_print) -%}
@@ -35,6 +51,7 @@
 		{%- endfor -%}
 		{%- if doc.apply_discount_on == "Grand Total" -%}
 			{{ render_discount_amount(doc) }}
+			{{ render_net_total(doc) }}
 		{%- endif -%}
 	</div>
 </div>
