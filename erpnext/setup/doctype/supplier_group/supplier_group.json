@@ -44,6 +44,7 @@
   {
    "bold": 1,
    "default": "0",
+   "description": "Only leaf nodes are allowed in transaction",
    "fieldname": "is_group",
    "fieldtype": "Check",
    "in_list_view": 1,
@@ -123,7 +124,7 @@
  "index_web_pages_for_search": 1,
  "is_tree": 1,
  "links": [],
- "modified": "2025-05-26 12:32:25.422830",
+ "modified": "2025-12-02 13:57:57.814686",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Supplier Group",
@@ -188,6 +189,7 @@
    "share": 1
   }
  ],
+ "quick_entry": 1,
  "restrict_to_domain": "Buying",
  "row_format": "Dynamic",
  "show_name_in_global_search": 1,
