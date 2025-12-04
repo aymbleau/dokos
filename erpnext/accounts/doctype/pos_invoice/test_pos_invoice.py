@@ -1070,7 +1070,7 @@ class TestPOSInvoice(IntegrationTestCase):
 		pos_inv_sufficient.submit()
 
 		pos_inv_sufficient.cancel()
-		pos_inv_sufficient.delete()
+		# pos_inv_sufficient.delete() # @dokos
 
 		# Test Case 2: Insufficient stock (reduce SubB to 1, bundle qty=2: requires SubB=2 >1) -> Error with details
 		make_stock_entry(item_code=sub_item_b, from_warehouse=warehouse, qty=1, company=company)
