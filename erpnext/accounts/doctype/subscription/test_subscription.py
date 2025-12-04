@@ -3,6 +3,7 @@
 
 from calendar import monthrange
 from collections import defaultdict
+from typing import TYPE_CHECKING
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -16,6 +17,9 @@ from frappe.utils.data import (
 )
 
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+if TYPE_CHECKING:
+	from erpnext.selling.doctype.sales_order.sales_order import Item
 
 PLANS = [
 	{
@@ -57,7 +61,7 @@ class TestSubscription(IntegrationTestCase):
 			}
 		).insert(ignore_if_duplicate=True)
 
-		item = frappe.get_doc("Item", "_Test Non Stock Item")
+		item: Item = frappe.get_doc("Item", "_Test Non Stock Item")
 		item.is_recurring_item = True
 
 		for period in ["Daily", "Monthly", "Monthly EOP", "Monthly Generate 10 Days Before"]:

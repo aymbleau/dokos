@@ -567,6 +567,10 @@ class TestItem(IntegrationTestCase):
 		old = create_item(frappe.generate_hash(length=20)).name
 		new = create_item(frappe.generate_hash(length=20)).name
 
+		frappe.db.set_value(
+			"Company", "_Test Company", "accounts_frozen_till_date", None
+		)  # @dokos: avoid reposting issues
+
 		make_stock_entry(item_code=old, target="_Test Warehouse - _TC", qty=1, rate=100)
 		make_stock_entry(item_code=old, target="_Test Warehouse 1 - _TC", qty=1, rate=100)
 		make_stock_entry(item_code=new, target="_Test Warehouse 1 - _TC", qty=1, rate=100)
