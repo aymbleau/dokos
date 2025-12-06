@@ -58,7 +58,12 @@ class PaymentRequest(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		account: DF.Link | None
+		from erpnext.accounts.doctype.payment_reference.payment_reference import PaymentReference
+		from erpnext.accounts.doctype.subscription_plan_detail.subscription_plan_detail import (
+			SubscriptionPlanDetail,
+		)
+
+		account: DF.ReadOnly | None
 		amended_from: DF.Link | None
 		bank_account: DF.Link | None
 		base_amount: DF.Currency
@@ -84,7 +89,8 @@ class PaymentRequest(Document):
 		payment_channel: DF.Literal["Email", "Phone", "Other"]
 		payment_gateway: DF.Link | None
 		payment_gateway_account: DF.Link | None
-		payment_key: DF.Data | None
+		payment_order: DF.Link | None
+		payment_reference: DF.Table[PaymentReference]
 		payment_request_type: DF.Literal["Outward", "Inward"]
 		payment_url: DF.Data | None
 		phone_number: DF.Data | None
@@ -958,6 +964,8 @@ def make_payment_request(**args):
 			"Payment Request", draft_payment_request, "grand_total", grand_total, update_modified=False
 		)
 		pr = frappe.get_doc("Payment Request", draft_payment_request)
+
+		set_payment_references(pr, ref_doc)
 	else:
 		email_to = args.recipient_id or ref_doc.get("contact_email") or ref_doc.owner  # @dokos
 		if email_to in ["Administrator", "Guest"]:  # @dokos
@@ -987,6 +995,8 @@ def make_payment_request(**args):
 		if not party_account_currency:
 			party_account = get_party_account(party_type, ref_doc.get(party_type.lower()), ref_doc.company)
 			party_account_currency = get_account_currency(party_account)
+
+		set_payment_references(pr, ref_doc)
 
 		pr.update(
 			{
@@ -1464,25 +1474,57 @@ def get_irequests_of_payment_request(doc: str | None = None) -> list:
 	return res
 
 
-def get_mode_of_payment_for_company(company, payment_gateway):
-	mode_of_payment = frappe.qb.DocType("Mode of Payment")
-	mode_of_payment_account = frappe.qb.DocType("Mode of Payment Account")
-	payment_gateway_dt = frappe.qb.DocType("Payment Gateway")
-	query = (
-		frappe.qb.from_(mode_of_payment_account)
-		.left_join(mode_of_payment)
-		.on(mode_of_payment_account.parent == mode_of_payment.name)
-		.left_join(payment_gateway_dt)
-		.on(mode_of_payment_account.payment_gateway == payment_gateway_dt.name)
-		.select(mode_of_payment.name)
-		.where(
-			mode_of_payment.enabled
-			& (mode_of_payment_account.company == company)
-			& (mode_of_payment_account.payment_gateway == payment_gateway)
-			& (payment_gateway_dt.disabled == 0)
+def set_payment_references(payment_request, ref_doc):
+	if not hasattr(ref_doc, "payment_schedule") or not ref_doc.payment_schedule:
+		return
+
+	existing_refs = get_existing_payment_references(ref_doc.name)
+
+	existing_map = {make_key(r.payment_term, r.due_date, r.amount): r for r in existing_refs}
+
+	payment_request.reference = []
+
+	for row in ref_doc.payment_schedule:
+		key = make_key(row.payment_term, row.due_date, row.payment_amount)
+
+		existing = existing_map.get(key)
+		if existing and (existing.manually_selected or existing.auto_selected):
+			continue
+
+		payment_request.append(
+			"payment_reference",
+			{
+				"payment_term": row.payment_term,
+				"description": row.description,
+				"due_date": row.due_date,
+				"amount": row.payment_amount,
+			},
 		)
-	)
 
-	mode_of_payments = query.run(as_dict=True, pluck=True)
 
-	return mode_of_payments[0] if mode_of_payments else None
+def make_key(payment_term, due_date, amount):
+	return (payment_term, due_date, flt(amount))
+
+
+def get_existing_payment_references(reference_name):
+	PR = frappe.qb.DocType("Payment Request")
+	PRF = frappe.qb.DocType("Payment Reference")
+
+	result = (
+		frappe.qb.from_(PR)
+		.join(PRF)
+		.on(PR.name == PRF.parent)
+		.select(
+			PRF.payment_term,
+			PRF.due_date,
+			PRF.amount,
+			PRF.manually_selected,
+			PRF.auto_selected,
+			PRF.parent,
+		)
+		.where(PR.reference_name == reference_name)
+		.where(PR.docstatus == 1)
+		.where(PR.status.isin(["Initiated", "Partially Paid", "Payment Ordered", "Paid"]))
+	).run(as_dict=True)
+
+	return result
