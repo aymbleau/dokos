@@ -1048,10 +1048,10 @@ class TestDeliveryNote(IntegrationTestCase):
 
 		self.assertEqual(si.get("items")[0].qty, 5)
 
-		si.reload().cancel() # @dokos
-		dnr2.reload().cancel() # @dokos
-		dnr1.reload().cancel() # @dokos
-		dn.reload().cancel() # @dokos
+		si.reload().cancel()  # @dokos
+		dnr2.reload().cancel()  # @dokos
+		dnr1.reload().cancel()  # @dokos
+		dn.reload().cancel()  # @dokos
 
 	def test_dn_billing_status_case3(self):
 		# SO -> DN1 -> SI and SO -> SI and SO -> DN2
@@ -2601,6 +2601,7 @@ class TestDeliveryNote(IntegrationTestCase):
 		dn = make_delivery_note(so.name)
 		dn.submit()
 		self.assertEqual(dn.per_billed, 0)
+		self.assertEqual(dn.status, "To Bill")
 
 		si = make_sales_invoice(dn.name)
 		si.location = "Test Location"
@@ -2615,6 +2616,7 @@ class TestDeliveryNote(IntegrationTestCase):
 		dn.load_from_db()
 		self.assertEqual(dn.per_billed, 100)
 		self.assertEqual(dn.per_returned, 100)
+		self.assertEqual(returned.status, "Return")
 
 	def test_packed_item_serial_no_status(self):
 		from erpnext.selling.doctype.product_bundle.test_product_bundle import make_product_bundle
