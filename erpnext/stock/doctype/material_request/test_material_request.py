@@ -961,6 +961,8 @@ class TestMaterialRequest(IntegrationTestCase):
 		self.assertEqual(mr.per_ordered, 50)
 		self.assertEqual(mr.status, "Partially Received")
 
+
+	@unittest.skip("Dokos let users create several material requests against a single sales order")
 	def test_material_request_qty_over_sales_order_limit(self):
 		from erpnext.controllers.status_updater import OverAllowanceError
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
