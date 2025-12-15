@@ -42,6 +42,8 @@ class BankTransaction(StatusUpdater):
 		debit: DF.Currency
 		deposit: DF.Currency
 		description: DF.SmallText | None
+		excluded_fee: DF.Currency
+		included_fee: DF.Currency
 		naming_series: DF.Literal["ACC-BTN-.YYYY.-"]
 		party: DF.DynamicLink | None
 		party_type: DF.Link | None
@@ -55,21 +57,11 @@ class BankTransaction(StatusUpdater):
 	# end: auto-generated types
 
 	def before_validate(self):
-		self.set_allocation_in_bank_transaction()
-
-	def before_insert(self):
-		self.check_similar_entries()
-		self.check_transaction_references()
+		self.handle_excluded_fee()
+		self.update_allocated_amount()
 
 	def validate(self):
-		# @dokos: Keep for backward compatibility
-		if not (self.debit or self.credit) and (self.deposit or self.withdrawal):
-			self.credit = self.deposit
-			self.debit = self.withdrawal
-		else:
-			self.deposit = self.credit
-			self.withdrawal = self.debit
-
+		self.validate_included_fee()
 		self.validate_duplicate_references()
 		self.validate_currency()
 
@@ -519,6 +511,40 @@ class BankTransaction(StatusUpdater):
 			return
 
 		self.party_type, self.party = result
+
+	def validate_included_fee(self):
+		"""
+		The included_fee is only handled for withdrawals. An included_fee for a deposit, is not credited to the account and is
+		therefore outside of the deposit value and can be larger than the deposit itself.
+		"""
+
+		if self.included_fee and self.withdrawal:
+			if self.included_fee > self.withdrawal:
+				frappe.throw(_("Included fee is bigger than the withdrawal itself."))
+
+	def handle_excluded_fee(self):
+		# Include the excluded fee on validate to handle all further processing the same
+		excluded_fee = flt(self.excluded_fee)
+		if excluded_fee <= 0:
+			return
+
+		# Suppress a negative deposit (aka withdrawal), likely not intendend
+		if flt(self.deposit) > 0 and (flt(self.deposit) - excluded_fee) < 0:
+			frappe.throw(_("The Excluded Fee is bigger than the Deposit it is deducted from."))
+
+		# Enforce directionality
+		if flt(self.deposit) > 0 and flt(self.withdrawal) > 0:
+			frappe.throw(
+				_("Only one of Deposit or Withdrawal should be non-zero when applying an Excluded Fee.")
+			)
+
+		if flt(self.deposit) > 0:
+			self.deposit = flt(self.deposit) - excluded_fee
+		# A fee applied to deposit and withdrawal equal 0 become a withdrawal
+		elif flt(self.withdrawal) >= 0:
+			self.withdrawal = flt(self.withdrawal) + excluded_fee
+		self.included_fee = flt(self.included_fee) + excluded_fee
+		self.excluded_fee = 0
 
 
 def get_unreconciled_amount(payment_entry):
