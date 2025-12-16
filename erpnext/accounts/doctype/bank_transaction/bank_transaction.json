@@ -296,6 +296,26 @@
    "label": "Party Account No. (Bank Statement)"
   },
   {
+   "fieldname": "deposit",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Deposit",
+   "oldfieldname": "debit",
+   "options": "currency"
+  },
+  {
+   "fieldname": "withdrawal",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "label": "Withdrawal",
+   "oldfieldname": "credit",
+   "options": "currency"
+  },
+  {
    "fieldname": "column_break_oufv",
    "fieldtype": "Column Break"
   },

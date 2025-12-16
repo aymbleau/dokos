@@ -57,10 +57,23 @@ class BankTransaction(StatusUpdater):
 	# end: auto-generated types
 
 	def before_validate(self):
+		self.set_allocation_in_bank_transaction()  # @dokos
 		self.handle_excluded_fee()
 		self.update_allocated_amount()
 
+	def before_insert(self):
+		self.check_similar_entries()  # @dokos
+		self.check_transaction_references()  # @dokos
+
 	def validate(self):
+		# @dokos: Keep for backward compatibility
+		if not (self.debit or self.credit) and (self.deposit or self.withdrawal):
+			self.credit = self.deposit
+			self.debit = self.withdrawal
+		else:
+			self.deposit = self.credit
+			self.withdrawal = self.debit
+
 		self.validate_included_fee()
 		self.validate_duplicate_references()
 		self.validate_currency()
