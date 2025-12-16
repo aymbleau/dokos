@@ -316,10 +316,6 @@
    "options": "currency"
   },
   {
-   "fieldname": "column_break_oufv",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "extended_bank_statement_section",
    "fieldtype": "Section Break",
    "label": "Extended Bank Statement"
