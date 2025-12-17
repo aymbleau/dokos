@@ -59,7 +59,7 @@ class BankTransaction(StatusUpdater):
 	def before_validate(self):
 		self.set_allocation_in_bank_transaction()  # @dokos
 		self.handle_excluded_fee()
-		self.update_allocated_amount()
+		# self.update_allocated_amount() # @dokos
 
 	def before_insert(self):
 		self.check_similar_entries()  # @dokos
