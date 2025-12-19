@@ -749,28 +749,6 @@
    "read_only": 1
   },
   {
-   "fetch_from": "paid_from.account_type",
-   "fieldname": "paid_from_account_type",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Paid From Account Type"
-  },
-  {
-   "fetch_from": "paid_to.account_type",
-   "fieldname": "paid_to_account_type",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Paid To Account Type"
-  },
-  {
-   "fieldname": "column_break_61",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "section_break_60",
-   "fieldtype": "Section Break"
-  },
-  {
    "depends_on": "eval:doc.docstatus==0",
    "fieldname": "get_outstanding_invoices",
    "fieldtype": "Button",
