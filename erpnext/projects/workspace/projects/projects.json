@@ -1,12 +1,12 @@
 {
+ "app": "erpnext",
  "charts": [
   {
-   "chart_name": "Project Summary",
-   "label": "Open Projects"
+   "chart_name": "Completed Projects",
+   "label": "Completed Projects"
   }
  ],
- "color": "#BF90D4",
- "content": "[{\"id\":\"4-tLrACVRs\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Open Projects\",\"col\":12}},{\"id\":\"WTXoc0qKrw\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"BFu5EIxkxy\",\"type\":\"header\",\"data\":{\"text\":\"🏃 <span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"UbDfC2dGyj\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Task\",\"col\":3}},{\"id\":\"D8TUgkjZwe\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Project\",\"col\":3}},{\"id\":\"DLxhpQhsaH\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Timesheet\",\"col\":3}},{\"id\":\"ipbcscbYR3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Dashboard\",\"col\":3}},{\"id\":\"kmPr9uItTn\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"IvwIPWswXK\",\"type\":\"header\",\"data\":{\"text\":\"🗃️ <span class=\\\"h4\\\"><b>Projects Data</b></span>\",\"col\":12}},{\"id\":\"bHGS2vjAkO\",\"type\":\"card\",\"data\":{\"card_name\":\"Projects\",\"col\":4}},{\"id\":\"iSO9IQGcyU\",\"type\":\"card\",\"data\":{\"card_name\":\"Time Tracking\",\"col\":4}},{\"id\":\"05LrQHxEOG\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}},{\"id\":\"JGy-l_ALbr\",\"type\":\"header\",\"data\":{\"text\":\"📊<span class=\\\"h4\\\"><b> Reports </b></span>\",\"col\":12}},{\"id\":\"pdLyRxx8sl\",\"type\":\"card\",\"data\":{\"card_name\":\"Projects\",\"col\":4}},{\"id\":\"X5GOWbwSgI\",\"type\":\"card\",\"data\":{\"card_name\":\"Tasks & Timesheets\",\"col\":4}}]",
+ "content": "[{\"id\":\"7Mbx6I5JUf\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"fVYsju6dB9\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Completed Projects\",\"col\":12}},{\"id\":\"67w8up7H_0\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Open Projects\",\"col\":4}},{\"id\":\"IFEYSadaYc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Non Completed Tasks\",\"col\":4}},{\"id\":\"VqbqxA0YL1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Working Hours\",\"col\":4}},{\"id\":\"nyuMo9byw7\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"dILbX_r0ve\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Task\",\"col\":3}},{\"id\":\"JT8ntrqRiJ\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Project\",\"col\":3}},{\"id\":\"RsafDhm1MS\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Timesheet\",\"col\":3}},{\"id\":\"DbctrdmAy1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Dashboard\",\"col\":3}},{\"id\":\"jx5aPK9aXN\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Learn Project Management\",\"col\":3}},{\"id\":\"oGhjvYjfv-\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Reports &amp; Masters</b></span>\",\"col\":12}},{\"id\":\"TdsgJyG3EI\",\"type\":\"card\",\"data\":{\"card_name\":\"Projects\",\"col\":4}},{\"id\":\"nIc0iyvf1T\",\"type\":\"card\",\"data\":{\"card_name\":\"Time Tracking\",\"col\":4}},{\"id\":\"8G1if4jsQ7\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}},{\"id\":\"o7qTNRXZI8\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
  "creation": "2020-03-02 15:46:04.874669",
  "custom_blocks": [],
  "docstatus": 0,
@@ -195,11 +195,24 @@
    "type": "Link"
   }
  ],
- "modified": "2024-10-23 17:48:14.439301",
+ "modified": "2025-12-19 17:37:40.905736",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Projects",
- "number_cards": [],
+ "number_cards": [
+  {
+   "label": "Working Hours",
+   "number_card_name": "Timesheet Working Hours"
+  },
+  {
+   "label": "Open Projects",
+   "number_card_name": "Open Projects"
+  },
+  {
+   "label": "Non Completed Tasks",
+   "number_card_name": "Non Completed Tasks"
+  }
+ ],
  "owner": "Administrator",
  "parent_page": "",
  "public": 1,
@@ -232,11 +245,11 @@
    "type": "DocType"
   },
   {
-   "columns": 0,
    "label": "Dashboard",
    "link_to": "Project",
    "type": "Dashboard"
   }
  ],
- "title": "Projects"
+ "title": "Projects",
+ "type": "Workspace"
 }
