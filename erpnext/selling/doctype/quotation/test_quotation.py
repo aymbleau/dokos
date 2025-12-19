@@ -54,7 +54,7 @@ class TestQuotation(IntegrationTestCase):
 
 	def test_disallow_due_date_before_transaction_date(self):
 		qo = make_quotation(qty=3, do_not_submit=1)
-		qo.payment_schedule[0].due_date = add_days(qo.transaction_date, -2)
+		qo.due_date = add_days(qo.transaction_date, -2)  # @dokos: change due date directly
 		self.assertRaises(frappe.ValidationError, qo.save)
 
 	def test_update_child_disallow_rate_change(self):
