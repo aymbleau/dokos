@@ -1,12 +1,12 @@
 {
+ "app": "erpnext",
  "charts": [
   {
-   "chart_name": "Quality Inspection Analysis",
-   "label": "Quality Inspection Analysis"
+   "chart_name": "Quality Inspections",
+   "label": "Quality Inspections"
   }
  ],
- "color": "#1abc9c",
- "content": "[{\"id\":\"rusxcK7oTO\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Quality Inspection Analysis\",\"col\":12}},{\"id\":\"UmF8qqmQ_y\",\"type\":\"header\",\"data\":{\"text\":\"🏃<span class=\\\"h4\\\">Your Shortcuts</span>\",\"col\":12}},{\"id\":\"oLAaWx2oBI\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Goal\",\"col\":4}},{\"id\":\"pk8crC7EKh\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Procedure\",\"col\":4}},{\"id\":\"OOKNh_7JGR\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Inspection\",\"col\":4}},{\"id\":\"UKnUO1mRyl\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Review\",\"col\":4}},{\"id\":\"4WxUelcR1-\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Action\",\"col\":4}},{\"id\":\"_x70Y5nnr2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Non Conformance\",\"col\":4}},{\"id\":\"Z3XzxdZtzO\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"ml-GFM6yyu\",\"type\":\"header\",\"data\":{\"text\":\"🗃️ <span class=\\\"h4\\\">Reports &amp; Masters</span>\",\"col\":12}},{\"id\":\"OBDMGo-Bip\",\"type\":\"card\",\"data\":{\"card_name\":\"Goal and Procedure\",\"col\":4}},{\"id\":\"yMPtJxg63i\",\"type\":\"card\",\"data\":{\"card_name\":\"Feedback\",\"col\":4}},{\"id\":\"DZxmu87HAl\",\"type\":\"card\",\"data\":{\"card_name\":\"Meeting\",\"col\":4}},{\"id\":\"5nsBogLXLB\",\"type\":\"card\",\"data\":{\"card_name\":\"Review and Action\",\"col\":4}}]",
+ "content": "[{\"id\":\"QfrnBKYYhz\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Quality Inspections\",\"col\":12}},{\"id\":\"yaCSGl0Vyn\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"_rh9MQThVa\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Goal\",\"col\":3}},{\"id\":\"s1ju8t17sU\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Procedure\",\"col\":3}},{\"id\":\"Z8ycNiAVOu\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Inspection\",\"col\":3}},{\"id\":\"1B245_GlCY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Review\",\"col\":3}},{\"id\":\"mYzC7TntSM\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quality Action\",\"col\":3}},{\"id\":\"v-D_lwBjef\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Non Conformance\",\"col\":3}},{\"id\":\"F7_TMxR1Ww\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"p9r5Sh0Obh\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Reports &amp; Masters</b></span>\",\"col\":12}},{\"id\":\"_xoM1u7Nt_\",\"type\":\"card\",\"data\":{\"card_name\":\"Goal and Procedure\",\"col\":4}},{\"id\":\"f08WeA5xp6\",\"type\":\"card\",\"data\":{\"card_name\":\"Feedback\",\"col\":4}},{\"id\":\"K01wIxeEDE\",\"type\":\"card\",\"data\":{\"card_name\":\"Meeting\",\"col\":4}},{\"id\":\"3_Up_1FcOP\",\"type\":\"card\",\"data\":{\"card_name\":\"Review and Action\",\"col\":4}}]",
  "creation": "2020-03-02 15:49:28.632014",
  "custom_blocks": [],
  "docstatus": 0,
@@ -163,7 +163,7 @@
    "type": "Link"
   }
  ],
- "modified": "2023-09-20 09:16:26.124671",
+ "modified": "2025-12-19 17:45:45.731930",
  "modified_by": "Administrator",
  "module": "Quality Management",
  "name": "Quality",
@@ -228,5 +228,6 @@
    "type": "DocType"
   }
  ],
- "title": "Quality"
+ "title": "Quality",
+ "type": "Workspace"
 }
