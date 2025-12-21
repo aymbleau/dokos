@@ -2,6 +2,7 @@
 # License: GNU General Public License v3. See license.txt
 
 import json
+from typing import TYPE_CHECKING
 
 import frappe
 from frappe.tests import IntegrationTestCase, change_settings
@@ -12,6 +13,9 @@ from erpnext.selling.doctype.quotation.quotation import make_sales_order
 from erpnext.setup.utils import get_exchange_rate
 
 EXTRA_TEST_RECORD_DEPENDENCIES = ["Product Bundle"]
+
+if TYPE_CHECKING:
+	from erpnext.selling.doctype.quotation.quotation import Quotation
 
 
 class TestQuotation(IntegrationTestCase):
@@ -51,6 +55,17 @@ class TestQuotation(IntegrationTestCase):
 		qo.reload()
 		self.assertEqual(qo.get("items")[0].qty, 11)
 		self.assertEqual(qo.get("items")[-1].rate, 100)
+
+	def test_disallow_due_date_before_transaction_date(self):
+		qo: Quotation = make_quotation(qty=3, do_not_submit=1)  # type: ignore
+		data = dict(  # @dokos: Add payment schedule since it is not automatically added in Dokos
+			due_date=add_days(qo.transaction_date, -2),
+			invoice_portion=100,
+			payment_amount=qo.grand_total,
+			base_payment_amount=qo.base_grand_total,
+		)
+		qo.append("payment_schedule", data)
+		self.assertRaises(frappe.ValidationError, qo.save)
 
 	def test_update_child_disallow_rate_change(self):
 		qo = make_quotation(qty=4)
