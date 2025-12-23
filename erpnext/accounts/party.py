@@ -903,7 +903,7 @@ def get_timeline_data(doctype, name, included_doctypes=None):
 		data.extend(
 			frappe.get_list(
 				doctype["name"],
-				fields=[f'{doctype["datefield"]} as communication_date', "count(name)"],
+				fields=[f'{doctype["datefield"]} as communication_date', {"COUNT": "name", "as": "name"}],
 				as_list=True,
 			)
 		)

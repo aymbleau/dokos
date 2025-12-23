@@ -68,7 +68,6 @@ class Item(Document):
 		from erpnext.stock.doctype.item_barcode.item_barcode import ItemBarcode
 		from erpnext.stock.doctype.item_customer_detail.item_customer_detail import ItemCustomerDetail
 		from erpnext.stock.doctype.item_default.item_default import ItemDefault
-		from erpnext.stock.doctype.item_prices.item_prices import ItemPrices
 		from erpnext.stock.doctype.item_reorder.item_reorder import ItemReorder
 		from erpnext.stock.doctype.item_supplier.item_supplier import ItemSupplier
 		from erpnext.stock.doctype.item_tax.item_tax import ItemTax
@@ -128,7 +127,6 @@ class Item(Document):
 		item_defaults: DF.Table[ItemDefault]
 		item_group: DF.Link
 		item_name: DF.Data | None
-		item_prices: DF.Table[ItemPrices]
 		last_purchase_rate: DF.Float
 		lead_time_days: DF.Int
 		max_discount: DF.Float
@@ -1116,23 +1114,6 @@ class Item(Document):
 			msg += _("Current price list is the following:")
 			msg += price_list_table
 			frappe.msgprint(msg)
-
-	@cached_property
-	def item_prices(self):
-		try:
-			children = []
-			prices = frappe.get_list(
-				"Item Price",
-				filters={"item_code": self.name},
-				fields=["uom", "price_list", "currency", "rate", "valid_from", "valid_to"],
-			)
-			for price in prices:
-				child = frappe.new_doc("Item Prices")
-				child.update(price)
-				children.append(child)
-			return children
-		except frappe.PermissionError:
-			return []
 
 
 def convert_erpnext_to_barcodenumber(erpnext_number, barcode):

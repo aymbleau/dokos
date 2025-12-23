@@ -1,0 +1,192 @@
+// --- 1. Layout Container ---
+.dk-pricing-wrapper {
+	display: flex;
+	flex-direction: column;
+	gap: var(--margin-lg);
+	margin-top: var(--margin-md);
+	padding-bottom: 120px; // Spacing for dropdown menus
+}
+
+// --- 2. Price Group Card & Header ---
+.dk-price-group {
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	background-color: var(--card-bg);
+	margin-bottom: var(--margin-md);
+	box-shadow: var(--shadow-sm);
+	overflow: visible;
+
+	.dk-group-header {
+		background-color: var(--table-header-bg, var(--subtle-fg));
+		padding: var(--padding-sm) var(--padding-md);
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		border-bottom: 1px solid var(--border-color);
+		border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
+
+		.dk-badge-pl {
+			font-weight: 600;
+			color: var(--text-color);
+			font-size: var(--text-md);
+		}
+
+		.text-muted {
+			font-size: var(--text-xs);
+			color: var(--text-muted) !important;
+		}
+	}
+
+	[data-theme="dark"] & {
+		background-color: var(--card-bg);
+		border-color: var(--border-color);
+
+		.dk-group-header {
+			background-color: var(--table-header-bg, var(--gray-800));
+		}
+	}
+}
+
+.dk-header-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--margin-xs);
+
+	.dropdown-menu {
+		margin-top: 5px;
+		min-width: 200px;
+	}
+}
+
+// --- 3. Data Table ---
+.dk-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--text-sm);
+
+	// Common Header Styling
+	th {
+		background-color: var(--table-header-bg, var(--subtle-fg));
+		color: var(--text-muted);
+		font-weight: 600;
+		text-transform: uppercase;
+		font-size: var(--text-xs);
+		padding: var(--padding-sm) var(--padding-md);
+		border-bottom: 1px solid var(--border-color);
+		letter-spacing: 0.02em;
+		text-align: left;
+	}
+
+	// Row Styling
+	tr {
+		background-color: transparent;
+		transition: background-color 0.1s ease;
+
+		&:hover {
+			background-color: var(--subtle-fg);
+		}
+		&:last-child td {
+			border-bottom: none;
+		}
+
+		&.is-future td:not(.dk-col-actions) {
+			color: var(--text-muted);
+			font-style: italic;
+		}
+	}
+
+	// Cell Styling
+	td {
+		padding: var(--padding-sm) var(--padding-md);
+		border-bottom: 1px solid var(--border-color);
+		vertical-align: middle;
+		color: var(--text-color);
+	}
+
+	.dk-amount {
+		font-weight: 700;
+		font-family: var(--font-stack-monospaced);
+		color: var(--text-color);
+	}
+
+	.dk-col-actions {
+		width: 1%;
+		white-space: nowrap;
+		position: relative;
+		overflow: visible;
+		opacity: 1 !important;
+	}
+
+	[data-theme="dark"] & th {
+		background-color: var(--table-header-bg, var(--gray-800));
+	}
+}
+
+// --- 4. Dropdowns & Menus ---
+.dropdown-menu {
+	background-color: var(--modal-bg, var(--fg-color)) !important;
+	border: 1px solid var(--border-color);
+	box-shadow: var(--shadow-lg);
+	z-index: 1070;
+
+	.dropdown-item {
+		color: var(--text-color) !important;
+		&:hover {
+			background-color: var(--bg-light-gray);
+			color: var(--primary) !important;
+		}
+	}
+
+	.divider {
+		height: 1px;
+		margin: var(--margin-xs) 0;
+		background-color: var(--border-color);
+	}
+
+	// Special Action: Bulk Close
+	.btn-bulk-close {
+		color: var(--orange-600);
+		&:hover {
+			background-color: var(--orange-50);
+			color: var(--orange-700) !important;
+		}
+
+		[data-theme="dark"] & {
+			&:hover {
+				background-color: var(--orange-900);
+				color: var(--orange-200) !important;
+			}
+		}
+	}
+}
+
+// --- 5. Dialog Components (Bulk Preview) ---
+.dk-preview-container {
+	background-color: var(--bg-light-gray);
+	padding: var(--padding-sm);
+	border-radius: var(--border-radius-sm);
+	border: 1px solid var(--border-color);
+	max-height: 200px;
+	overflow-y: auto;
+
+	.dk-preview-item {
+		display: flex;
+		justify-content: flex-start;
+		align-items: center;
+		font-size: var(--text-xs);
+		padding: 4px 0;
+		border-bottom: 1px solid var(--border-color);
+
+		&:last-child {
+			border-bottom: none;
+		}
+
+		.mx-2 {
+			margin: 0 8px;
+		}
+		.text-primary {
+			color: var(--primary) !important;
+			font-weight: 600;
+		}
+	}
+}
