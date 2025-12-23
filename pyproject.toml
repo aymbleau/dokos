@@ -9,16 +9,21 @@ requires-python = ">=3.8"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
-    # Core dependencies
-    "Unidecode~=1.4.0",
-    "barcodenumber~=0.5.0",
-    "rapidfuzz~=3.14.3",
-    "holidays~=0.87",
+	"pycountry~=24.6.1", # @dokos
+	# Core dependencies
+	"Unidecode~=1.4.0",
+	"barcodenumber~=0.5.0",
+	"rapidfuzz~=3.14.3",
+	"holidays~=0.87",
 
-    # integration dependencies
-    "googlemaps~=4.10.0",
-    "plaid-python~=7.2.1",
-    "python-youtube~=0.9.8",
+	# integration dependencies
+	"ofxtools==0.9.5", # @dokos
+
+	# "googlemaps~=4.10.0", @dokos: already available in Dodock
+	"plaid-python~=7.2.1",
+	"python-youtube~=0.9.8",
+	"sepaxml~=2.7.0", # @dokos
+	"schwifty==2025.9.0", # @dokos
 
 	# Not used directly - required by PyQRCode for PNG generation
 	"pypng~=0.20220715.0",
@@ -29,12 +34,12 @@ dependencies = [
 	"statsmodels~=0.14.5",
 
 	# @dokos: Export de F.E.C.
-	"PyPDF2~=2.1.1",
+	"PyPDF2~=3.0.1",
 
-    # MT940 parser for bank statements
-    "mt-940>=4.26.0",
-    "pandas~=2.3.3",
-    "statsmodels~=0.14.6",
+	# MT940 parser for bank statements
+	"mt-940>=4.26.0",
+	"pandas~=2.3.3",
+	"statsmodels~=0.14.6",
 ]
 
 [build-system]
