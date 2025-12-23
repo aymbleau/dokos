@@ -1,0 +1,291 @@
+/* --- Global Variables & Constants --- */
+:root {
+	--builder-border-radius: 12px;
+	--builder-card-shadow: 0 4px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* --- Objective Grid & Cards --- */
+.objective-card-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	gap: 24px;
+	padding: 16px 0;
+}
+
+.objective-card {
+	border: 1px solid var(--border-color);
+	border-radius: var(--builder-border-radius);
+	padding: 24px;
+	background: var(--card-bg, #fff);
+	box-shadow: var(--builder-card-shadow);
+	transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+
+	&:hover {
+		transform: translateY(-4px);
+		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+		border-color: var(--primary);
+	}
+
+	.card-header-flex {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		margin-bottom: 16px;
+	}
+
+	.objective-title {
+		font-size: 1.15rem;
+		line-height: 1.4;
+		color: var(--text-color);
+		font-weight: 600;
+	}
+
+	.objective-badge {
+		display: inline-flex;
+		align-items: center;
+		background-color: var(--blue-50);
+		color: var(--blue-700);
+		padding: 6px 14px;
+		border-radius: 50px;
+		font-size: 0.9rem;
+		font-weight: 600;
+		border: 1px solid var(--blue-100);
+	}
+}
+
+.add-objective-card {
+	border: 2px dashed var(--border-color);
+	border-radius: var(--builder-border-radius);
+	padding: 40px 24px;
+	text-align: center;
+	cursor: pointer;
+	color: var(--text-muted);
+	background: var(--bg-light-gray);
+	transition: all 0.2s ease;
+
+	i {
+		font-size: 2rem;
+		margin-bottom: 12px;
+		display: block;
+	}
+
+	.add-label {
+		font-size: 1.1rem;
+		font-weight: 600;
+	}
+
+	&:hover {
+		background-color: var(--bg-color);
+		border-color: var(--primary);
+		color: var(--primary);
+	}
+}
+
+/* --- Procedure Builder Empty State --- */
+.procedure-empty-state-container {
+	padding: 60px 40px;
+	background: var(--bg-light-gray);
+	border: 2px dashed var(--border-color);
+	border-radius: var(--builder-border-radius);
+	margin: 20px 0;
+
+	.empty-state-choices {
+		display: flex;
+		gap: 32px;
+		justify-content: center;
+		flex-wrap: wrap;
+	}
+
+	.choice-card {
+		background: var(--card-bg);
+		border: 1px solid var(--border-color);
+		border-radius: var(--builder-border-radius);
+		padding: 40px 32px;
+		width: 280px;
+		text-align: center;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		box-shadow: var(--shadow-sm);
+
+		.icon-wrapper {
+			margin-bottom: 20px;
+			color: var(--primary);
+		}
+
+		h5 {
+			font-size: 1.25rem;
+			margin-bottom: 12px;
+			font-weight: 700;
+			color: var(--heading-color);
+		}
+
+		p {
+			font-size: 0.95rem;
+			color: var(--text-muted);
+			line-height: 1.5;
+		}
+
+		&:hover {
+			transform: translateY(-8px);
+			border-color: var(--primary);
+			box-shadow: var(--shadow-lg);
+		}
+	}
+}
+
+/* --- Builder Main UI --- */
+.procedure-builder-container {
+	border: 1px solid var(--border-color);
+	border-radius: var(--builder-border-radius);
+	background: var(--bg-color);
+	overflow: hidden;
+	box-shadow: var(--builder-card-shadow);
+
+	&.is-draft {
+		border: 2px dashed var(--orange-300);
+	}
+}
+
+.builder-header {
+	padding: 20px 24px;
+	border-bottom: 1px solid var(--border-color);
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	background: var(--bg-color);
+
+	.proc-info {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+
+	.proc-name {
+		font-size: 1.1rem;
+		font-weight: 700;
+	}
+}
+
+.indicator-pill {
+	padding: 4px 12px;
+	border-radius: 4px;
+	font-size: 0.75rem;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	font-weight: 700;
+
+	&.blue {
+		background: var(--blue-100);
+		color: var(--blue-800);
+	}
+	&.orange {
+		background: var(--orange-100);
+		color: var(--orange-800);
+	}
+}
+
+/* --- Steps Timeline --- */
+.builder-step-row {
+	display: flex;
+	align-items: center;
+	padding: 16px 24px;
+	background: var(--card-bg);
+	border-bottom: 1px solid var(--border-color);
+	transition: background 0.2s;
+
+	&:last-child {
+		border-bottom: none;
+	}
+
+	&.dragging {
+		background: var(--blue-50);
+		opacity: 0.6;
+		border: 1px dashed var(--primary);
+	}
+
+	.drag-handle {
+		cursor: grab;
+		color: var(--text-muted);
+		padding: 10px;
+		font-size: 1.2rem;
+		margin-right: 12px;
+		&:active {
+			cursor: grabbing;
+		}
+	}
+
+	.step-main-card {
+		flex-grow: 1;
+		padding: 8px 0;
+	}
+
+	.step-title-row {
+		display: flex;
+		align-items: center;
+		gap: 20px;
+	}
+
+	.step-number {
+		background: var(--gray-100);
+		color: var(--gray-800);
+		width: 32px;
+		height: 32px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 8px;
+		font-weight: 700;
+		font-size: 0.9rem;
+		flex-shrink: 0;
+	}
+
+	.step-desc {
+		flex-grow: 1;
+		font-size: 1.05rem;
+		font-weight: 500;
+		color: var(--text-color);
+	}
+
+	.step-actions {
+		display: flex;
+		gap: 8px;
+
+		.btn {
+			font-size: 1rem;
+			padding: 8px;
+			color: var(--text-muted);
+			&:hover {
+				color: var(--primary);
+			}
+			&.btn-delete:hover {
+				color: var(--red-500);
+			}
+		}
+	}
+
+	.sub-proc-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: 10px;
+		margin-left: 52px;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--primary);
+		background: var(--primary-light);
+		padding: 4px 12px;
+		border-radius: 50px;
+
+		&::before {
+			content: "\f355";
+			font-family: "Font Awesome 5 Free";
+			font-weight: 900;
+		}
+	}
+}
+
+/* --- Dialog Enhancements --- */
+.modal-footer .btn-ghost.btn-danger {
+	font-weight: 600;
+	padding: 8px 16px;
+}

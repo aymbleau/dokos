@@ -3,19 +3,39 @@
  "autoname": "field:goal",
  "creation": "2018-10-02 12:17:41.727541",
  "doctype": "DocType",
- "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "details_tab",
   "goal",
-  "frequency",
   "cb_00",
-  "procedure",
+  "frequency",
+  "sb_schedule",
   "weekday",
   "date",
-  "sb_01",
+  "procedure",
+  "procedure_tab",
+  "procedure_builder_html",
+  "objectives_tab",
+  "objectives_cards_html",
   "objectives"
  ],
  "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "goal",
+   "fieldtype": "Data",
+   "label": "Goal",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "cb_00",
+   "fieldtype": "Column Break"
+  },
   {
    "default": "None",
    "fieldname": "frequency",
@@ -25,11 +45,16 @@
    "options": "None\nDaily\nWeekly\nMonthly\nQuarterly"
   },
   {
-   "fieldname": "procedure",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Procedure",
-   "options": "Quality Procedure"
+   "fieldname": "sb_schedule",
+   "fieldtype": "Section Break",
+   "label": "Schedule Details"
+  },
+  {
+   "depends_on": "eval:doc.frequency == 'Weekly';",
+   "fieldname": "weekday",
+   "fieldtype": "Select",
+   "label": "Weekday",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday"
   },
   {
    "depends_on": "eval:doc.frequency == 'Monthly' || doc.frequency == 'Quarterly';",
@@ -39,44 +64,42 @@
    "options": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30"
   },
   {
-   "depends_on": "eval:doc.frequency == 'Weekly';",
-   "fieldname": "weekday",
-   "fieldtype": "Select",
-   "label": "Weekday",
-   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday"
+   "fieldname": "procedure",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Procedure",
+   "options": "Quality Procedure"
   },
   {
-   "fieldname": "cb_00",
-   "fieldtype": "Column Break"
+   "fieldname": "procedure_tab",
+   "fieldtype": "Tab Break",
+   "label": "Procedure Builder"
   },
   {
-   "fieldname": "sb_01",
-   "fieldtype": "Section Break",
+   "fieldname": "procedure_builder_html",
+   "fieldtype": "HTML",
+   "label": "Procedure Canvas"
+  },
+  {
+   "fieldname": "objectives_tab",
+   "fieldtype": "Tab Break",
    "label": "Objectives"
+  },
+  {
+   "fieldname": "objectives_cards_html",
+   "fieldtype": "HTML",
+   "label": "Objectives Dashboard"
   },
   {
    "fieldname": "objectives",
    "fieldtype": "Table",
-   "label": "Objectives",
+   "hidden": 1,
+   "label": "Objectives Table",
    "options": "Quality Goal Objective"
-  },
-  {
-   "fieldname": "goal",
-   "fieldtype": "Data",
-   "label": "Goal",
-   "reqd": 1,
-   "unique": 1
   }
  ],
  "index_web_pages_for_search": 1,
- "links": [
-  {
-   "group": "Review",
-   "link_doctype": "Quality Review",
-   "link_fieldname": "goal"
-  }
- ],
- "modified": "2025-05-07 14:15:35.522845",
+ "modified": "2025-05-07 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Quality Management",
  "name": "Quality Goal",
@@ -107,10 +130,5 @@
    "write": 1
   }
  ],
- "restrict_to_domain": "Quality",
- "row_format": "Dynamic",
- "sort_field": "creation",
- "sort_order": "DESC",
- "states": [],
  "track_changes": 1
 }

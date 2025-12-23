@@ -4,9 +4,12 @@
 frappe.ui.form.on("Quality Procedure", {
 	refresh: function (frm) {
 		frm.set_query("procedure", "processes", (frm) => {
+			const filters = frm.parent_quality_procedure
+				? [frm.parent_quality_procedure, frm.name]
+				: [frm.name];
 			return {
 				filters: {
-					name: ["not in", [frm.parent_quality_procedure, frm.name]],
+					name: ["not in", filters],
 				},
 			};
 		});
