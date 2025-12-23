@@ -179,9 +179,68 @@ class Subscription(Document):
 
 				SubscriptionPaymentRequestGenerator(self).make_payment_request()
 
-			SubscriptionStateManager(self).set_status()
-		except Exception:
-			frappe.log_error(_("Subscription update error for subscription {0}").format(self.name))
+		invoice = frappe.new_doc(self.invoice_document_type)
+		invoice.company = company
+		invoice.set_posting_time = 1
+
+		if self.generate_invoice_at == "Beginning of the current subscription period":
+			invoice.posting_date = self.current_invoice_start
+		elif self.generate_invoice_at == "Days before the current subscription period":
+			invoice.posting_date = posting_date or self.current_invoice_start
+		else:
+			invoice.posting_date = self.current_invoice_end
+
+		invoice.cost_center = self.cost_center
+
+		if self.invoice_document_type == "Sales Invoice":
+			invoice.customer = self.party
+		else:
+			invoice.supplier = self.party
+			tax_withholding_category, tax_withholding_group = frappe.get_cached_value(
+				"Supplier", self.party, ["tax_withholding_category", "tax_withholding_group"]
+			)
+			if tax_withholding_category or tax_withholding_group:
+				invoice.apply_tds = 1
+
+		# Add currency to invoice
+		invoice.currency = frappe.db.get_value("Subscription Plan", {"name": self.plans[0].plan}, "currency")
+
+		# Add dimensions in invoice for subscription:
+		accounting_dimensions = get_accounting_dimensions()
+
+		for dimension in accounting_dimensions:
+			if self.get(dimension):
+				invoice.update({dimension: self.get(dimension)})
+
+		# Subscription is better suited for service items. I won't update `update_stock`
+		# for that reason
+		items_list = self.get_items_from_plans(self.plans, is_prorate())
+
+		for item in items_list:
+			item["cost_center"] = self.cost_center
+			invoice.append("items", item)
+
+		# Taxes
+		tax_template = ""
+
+		if self.invoice_document_type == "Sales Invoice" and self.sales_tax_template:
+			tax_template = self.sales_tax_template
+		if self.invoice_document_type == "Purchase Invoice" and self.purchase_tax_template:
+			tax_template = self.purchase_tax_template
+
+		if tax_template:
+			invoice.taxes_and_charges = tax_template
+			invoice.set_taxes()
+
+		# Due date
+		if self.days_until_due:
+			invoice.append(
+				"payment_schedule",
+				{
+					"due_date": add_days(invoice.posting_date, cint(self.days_until_due)),
+					"invoice_portion": 100,
+				},
+			)
 
 	def generate_sales_invoice_upfront(self, sales_order):
 		if flt(sales_order.per_billed) >= 100.0:

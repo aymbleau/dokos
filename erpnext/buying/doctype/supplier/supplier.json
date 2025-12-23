@@ -36,6 +36,13 @@
   "website",
   "language",
   "customer_numbers",
+  "dashboard_tab",
+  "tax_tab",
+  "tax_id",
+  "tax_category",
+  "column_break_27",
+  "tax_withholding_category",
+  "tax_withholding_group",
   "contact_and_address_tab",
   "address_contacts",
   "address_html",
@@ -562,6 +569,12 @@
    "fieldname": "buying_party_html",
    "fieldtype": "HTML",
    "label": "Items restricted to this supplier HTML"
+  },
+  {
+   "fieldname": "tax_withholding_group",
+   "fieldtype": "Link",
+   "label": "Tax Withholding Group",
+   "options": "Tax Withholding Group"
   }
  ],
  "grid_page_length": 50,
