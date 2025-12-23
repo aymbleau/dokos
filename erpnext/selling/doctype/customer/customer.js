@@ -235,6 +235,8 @@ frappe.ui.form.on("Customer", {
 				},
 			};
 		});
+
+		frm.trigger("add_pricing_dashboard"); // @dokos
 	},
 	validate: function (frm) {
 		if (frm.doc.lead_name) frappe.model.clear_doc("Lead", frm.doc.lead_name);
@@ -318,6 +320,11 @@ frappe.ui.form.on("Customer", {
 			form_wrapper: $(frm.wrapper),
 		});
 		crm_activities.refresh();
+	},
+
+	add_pricing_dashboard: function (frm) {
+		// @dokos
+		new erpnext.ui.pricing_dashboard(frm, frm.get_field("item_prices").wrapper);
 	},
 });
 

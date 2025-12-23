@@ -145,6 +145,8 @@ frappe.ui.form.on("Supplier", {
 				},
 			};
 		});
+
+		frm.trigger("add_pricing_dashboard"); // @dokos
 	},
 
 	get_supplier_group_details: function (frm) {
@@ -262,5 +264,10 @@ frappe.ui.form.on("Supplier", {
 			supplier: frm.doc.name,
 			buying: 1,
 		});
+	},
+
+	add_pricing_dashboard: function (frm) {
+		// @dokos
+		new erpnext.ui.pricing_dashboard(frm, frm.get_field("item_prices").wrapper);
 	},
 });

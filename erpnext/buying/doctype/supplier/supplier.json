@@ -11,7 +11,7 @@
  "engine": "InnoDB",
  "field_order": [
   "dashboard_tab",
-  "d\u00e9tails_tab",
+  "détails_tab",
   "naming_series",
   "supplier_name",
   "country",
@@ -82,7 +82,9 @@
   "release_date",
   "portal_users_tab",
   "portal_users",
-  "column_break_1mqv"
+  "column_break_1mqv",
+  "pricing_tab",
+  "item_prices"
  ],
  "fields": [
   {
@@ -492,9 +494,9 @@
    "options": "Mode of Payment"
   },
   {
-   "fieldname": "d\u00e9tails_tab",
+   "fieldname": "détails_tab",
    "fieldtype": "Tab Break",
-   "label": "D\u00e9tails"
+   "label": "Détails"
   },
   {
    "fieldname": "activities_tab",
@@ -532,6 +534,15 @@
    "hidden": 1,
    "label": "Notes",
    "options": "CRM Note"
+  },
+  {
+   "fieldname": "pricing_tab",
+   "fieldtype": "Tab Break",
+   "label": "Pricing"
+  },
+  {
+   "fieldname": "item_prices",
+   "fieldtype": "HTML"
   }
  ],
  "grid_page_length": 50,
@@ -545,7 +556,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2025-04-30 14:41:32.385070",
+ "modified": "2025-12-23 13:30:52.092427",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier",

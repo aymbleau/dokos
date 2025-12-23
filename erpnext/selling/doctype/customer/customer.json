@@ -100,7 +100,9 @@
   "portal_users_tab",
   "portal_users",
   "payments_tab",
-  "payment_gateways_references"
+  "payment_gateways_references",
+  "pricing_tab",
+  "item_prices"
  ],
  "fields": [
   {
@@ -686,6 +688,15 @@
    "hidden": 1,
    "label": "Notes",
    "options": "CRM Note"
+  },
+  {
+   "fieldname": "pricing_tab",
+   "fieldtype": "Tab Break",
+   "label": "Pricing"
+  },
+  {
+   "fieldname": "item_prices",
+   "fieldtype": "HTML"
   }
  ],
  "grid_page_length": 50,
@@ -700,7 +711,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2025-11-25 09:35:56.772949",
+ "modified": "2025-12-23 13:30:56.765178",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",
