@@ -27,7 +27,11 @@ from erpnext.accounts.doctype.repost_accounting_ledger.repost_accounting_ledger 
 	validate_docs_for_voucher_types,
 )
 from erpnext.accounts.doctype.tax_withholding_entry.tax_withholding_entry import SalesTaxWithholding
-from erpnext.accounts.general_ledger import get_round_off_account_and_cost_center
+from erpnext.accounts.general_ledger import (
+	get_round_off_account_and_cost_center,
+	make_gl_entries,
+	make_reverse_gl_entries,
+)
 from erpnext.accounts.party import get_due_date, get_party_account, get_party_details
 from erpnext.accounts.utils import (
 	get_account_currency,
@@ -308,6 +312,11 @@ class SalesInvoice(SellingController):
 
 		if not (self.is_pos or self.is_debit_note):
 			self.so_dn_required()
+
+		if (
+			cint(self.get("is_down_payment_invoice")) and len([x.sales_order for x in self.get("items")]) > 1
+		):  # @dokos
+			frappe.throw(_("Down payment invoices can only be made against a single sales order."))
 
 		SalesTaxWithholding(self).on_validate()
 

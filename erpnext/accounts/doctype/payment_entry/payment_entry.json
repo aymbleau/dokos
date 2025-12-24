@@ -82,22 +82,12 @@
   "base_total_taxes_and_charges",
   "column_break_61",
   "total_taxes_and_charges",
-  "deductions_or_loss_section",
-  "deductions",
+  "more_information_tab",
   "section_tax_withholding_entry",
   "tax_withholding_group",
   "ignore_tax_withholding_threshold",
   "override_tax_withholding_entries",
   "tax_withholding_entries",
-  "transaction_references",
-  "reference_no",
-  "column_break_23",
-  "reference_date",
-  "clearance_date",
-  "accounting_dimensions_section",
-  "project",
-  "dimension_col_break",
-  "cost_center",
   "section_break_12",
   "status",
   "accounting_journal",
@@ -653,6 +643,21 @@
    "fieldtype": "Section Break",
    "hide_border": 1,
    "label": "Taxes and Charges"
+  },
+  {
+   "fieldname": "taxes_and_charges_tab",
+   "fieldtype": "Tab Break",
+   "label": "Taxes and Charges"
+  },
+  {
+   "fieldname": "more_information_tab",
+   "fieldtype": "Tab Break",
+   "label": "More Information"
+  },
+  {
+   "fieldname": "subscription_tab",
+   "fieldtype": "Tab Break",
+   "label": "Subscription"
   },
   {
    "depends_on": "eval:doc.party_type == 'Supplier'",

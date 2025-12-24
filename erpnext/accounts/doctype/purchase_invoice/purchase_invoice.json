@@ -1392,6 +1392,15 @@
    "fieldtype": "Column Break"
   },
   {
+   "fieldname": "unreconciled_amount",
+   "fieldtype": "Currency",
+   "label": "Unreconciled Amount",
+   "no_copy": 1,
+   "options": "currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "billing_address",
    "fieldtype": "Link",
    "label": "Select Billing Address",
@@ -1479,12 +1488,6 @@
   {
    "fieldname": "column_break_147",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "subscription",
-   "fieldtype": "Link",
-   "label": "Subscription",
-   "options": "Subscription"
   },
   {
    "default": "0",

@@ -983,6 +983,24 @@
    "fieldtype": "Section Break"
   },
   {
+   "fieldname": "recurrence_periods",
+   "fieldtype": "Table MultiSelect",
+   "label": "Recurrence Periods for this Item",
+   "options": "Item Recurrence Periods"
+  },
+  {
+   "default": "Valuation Rate",
+   "fieldname": "gross_profit_calculation_rule",
+   "fieldtype": "Select",
+   "label": "Gross Profit Calculation in Quotations and Sales Orders Based On",
+   "options": "Valuation Rate\nLast Purchase Rate\nSupplier Cost Price"
+  },
+  {
+   "fieldname": "pricing_tab",
+   "fieldtype": "Tab Break",
+   "label": "Pricing"
+  },
+  {
    "fieldname": "item_prices",
    "fieldtype": "HTML"
   },
