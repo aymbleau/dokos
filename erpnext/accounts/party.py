@@ -176,6 +176,13 @@ def _get_party_details(
 			for d in party.get("sales_team")
 		]
 
+	if not party_details.get("tax_category"):  # @dokos
+		account_fieldname = "debit_to" if party_type == "Customer" else "credit_to"
+		if account := get_party_account_from_tax_category(
+			party_type, company, tax_category=party_details["tax_category"]
+		):
+			party_details[account_fieldname] = account
+
 	if not party_details.get("tax_category") and pos_profile:
 		party_details["tax_category"] = frappe.get_value("POS Profile", pos_profile, "tax_category")
 
