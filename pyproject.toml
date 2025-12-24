@@ -30,16 +30,11 @@ dependencies = [
 
 	# MT940 parser for bank statements
 	"mt-940>=4.26.0",
-	"pandas~=2.2.2",
-	"statsmodels~=0.14.5",
+	"pandas~=2.3.3",
+	"statsmodels~=0.14.6",
 
 	# @dokos: Export de F.E.C.
 	"PyPDF2~=3.0.1",
-
-	# MT940 parser for bank statements
-	"mt-940>=4.26.0",
-	"pandas~=2.3.3",
-	"statsmodels~=0.14.6",
 ]
 
 [build-system]
