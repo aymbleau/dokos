@@ -4241,6 +4241,7 @@ def update_child_qty_rate(parent_doctype, trans_items, parent_doctype_name, chil
 				and uom_unchanged
 				and date_unchanged
 				and description_unchanged
+				and not item_code_set  # @dokos
 			):
 				continue
 
