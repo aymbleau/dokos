@@ -594,7 +594,9 @@ class SalesInvoice(SellingController):
 		# check if generated via POS and already included in POS Closing Entry
 		self.check_if_created_using_pos_and_pos_closing_entry_generated()
 		self.check_if_consolidated_invoice()
-		self.update_time_sheet(None)
+
+		super().before_cancel()
+		self.update_time_sheet(self.return_against if (self.is_return and self.return_against) else None)
 
 	def on_cancel(self):
 		check_if_return_invoice_linked_with_payment_entry(self)
