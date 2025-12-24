@@ -4,10 +4,17 @@ frappe.provide("erpnext.ui");
  * Data Service to handle API interactions
  */
 class PricingDataService {
-	static async getPriceLists(doctype) {
+	static async getPriceLists(doctype, doc) {
 		let filters = { enabled: 1 };
 		if (doctype === "Supplier") filters.buying = 1;
 		if (doctype === "Customer") filters.selling = 1;
+		if (doctype == "Item") {
+			if (doc.is_purchase_item && !doc.is_sales_item) {
+				filters.buying = 1;
+			} else if (!doc.is_purchase_item && doc.is_sales_item) {
+				filters.selling = 1;
+			}
+		}
 
 		const res = await frappe.call({
 			method: "frappe.client.get_list",
@@ -51,7 +58,7 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 	}
 
 	async init() {
-		this.price_lists = await PricingDataService.getPriceLists(this.doctype);
+		this.price_lists = await PricingDataService.getPriceLists(this.doctype, this.frm.doc);
 		const allPrices = await PricingDataService.getPrices(
 			this.doctype,
 			this.frm.doc.name,
