@@ -8,7 +8,7 @@ from typing import Literal
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.query_builder.functions import IfNull  # @dokos
+from frappe.query_builder.functions import Coalesce, IfNull  # @dokos
 from frappe.utils import add_to_date, flt, get_datetime, getdate
 from frappe.utils.deprecations import deprecated
 
@@ -633,9 +633,8 @@ def update_time_log(values: str | dict, delete=False):
 		must_be_moved = False
 		if values.project and ts.parent_project and (values.project != ts.parent_project):
 			must_be_moved = True
-		if values.employee and ts.employee and (values.employee != ts.employee):
+		if values.employee and (ts.employee and (values.employee != ts.employee) or not ts.employee):
 			must_be_moved = True
-
 		if must_be_moved:
 			update_time_log(values, delete=True)
 			values.name = None
@@ -665,7 +664,11 @@ def get_time_logs(start, end, filters=None):
 	# @dokos
 	filters = json.loads(filters) if filters else []
 
+	Timesheet = frappe.qb.DocType("Timesheet")
 	TL = frappe.qb.DocType("Timesheet Detail")
+
+	meta = frappe.get_meta("Timesheet Detail")
+
 	start_date = IfNull(TL.from_time, "0001-01-01 00:00:00")
 	end_date = IfNull(TL.to_time, "2999-12-31 00:00:00")
 	filters += [
@@ -674,28 +677,59 @@ def get_time_logs(start, end, filters=None):
 		["Timesheet Detail", end_date, ">=", start],
 	]
 
-	fields = {
-		"time_logs.parent",
-		"time_logs.docstatus",
-		"time_logs.name",
-		"time_logs.from_time",
-		"time_logs.to_time",
-		"time_logs.hours",
-		"time_logs.activity_type",
-		"time_logs.project",
-		"time_logs.task",
-		"time_logs.description",
-		"employee",
+	base_fields = [
+		TL.parent,
+		TL.docstatus,
+		TL.name,
+		TL.from_time,
+		TL.to_time,
+		TL.hours,
+		TL.activity_type,
+		TL.project,
+		TL.task,
+		TL.description,
+		Timesheet.employee,
+	]
+
+	extra_fields = []
+	seen_fields = {
+		"parent",
+		"docstatus",
+		"name",
+		"from_time",
+		"to_time",
+		"hours",
+		"activity_type",
+		"project",
+		"task",
+		"description",
 	}
 
-	meta = frappe.get_meta("Timesheet Detail")
-	extra_dfs = []
-	extra_dfs += meta.get("fields", {"reqd": ("=", 1)})
-	extra_dfs += meta.get("fields", {"in_list_view": ("=", 1)})
-	for df in extra_dfs:
-		fields.add("time_logs." + df.fieldname)
+	for df in meta.get("fields", {"reqd": 1}):
+		if df.fieldname not in seen_fields:
+			extra_fields.append(getattr(TL, df.fieldname))
+			seen_fields.add(df.fieldname)
 
-	events = frappe.get_list("Timesheet", fields=fields, filters=filters, order_by="from_time desc")
+	# Add list view fields
+	for df in meta.get("fields", {"in_list_view": 1}):
+		if df.fieldname not in seen_fields:
+			extra_fields.append(getattr(TL, df.fieldname))
+			seen_fields.add(df.fieldname)
+
+	all_fields = base_fields + extra_fields
+
+	query = (
+		frappe.qb.from_(Timesheet)
+		.inner_join(TL)
+		.on(Timesheet.name == TL.parent)
+		.select(*all_fields)
+		.where(Timesheet.docstatus < 2)
+		.where(Coalesce(TL.from_time, "0001-01-01 00:00:00") <= end)
+		.where(Coalesce(TL.to_time, "2999-12-31 00:00:00") >= start)
+		.orderby(TL.from_time, order=frappe.qb.desc)
+	)
+
+	events = query.run(as_dict=True)
 
 	return events
 

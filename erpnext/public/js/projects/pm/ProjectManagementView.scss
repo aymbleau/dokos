@@ -1,117 +1,343 @@
-// fullcalendar overrides
+// =============================================================================
+// PROJECT MANAGEMENT CALENDAR STYLES
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// Variables & Tokens
+// -----------------------------------------------------------------------------
 .fc--project-management-view {
 	--pm-event-base-height: 48px;
 	--pm-event-gap: 1px;
+	--pm-event-padding-inline: var(--padding-xs);
+	--pm-event-padding-block: var(--padding-xs);
+	--pm-transition-duration: var(--transition-base, 150ms);
+}
 
+// -----------------------------------------------------------------------------
+// FullCalendar Base Overrides
+// -----------------------------------------------------------------------------
+.fc--project-management-view {
 	&.fc {
-		margin-top: 1.5em;
+		margin-top: var(--margin-lg);
 		--fc-border-color: var(--border-color);
 	}
 
-	.fc-event {
-		border-radius: var(--border-radius-sm);
-		align-items: flex-start;
-	}
-	.fc-timeline-event {
-		margin-bottom: var(--pm-event-gap); // Gap between events
-	}
-	.fc-timeline-event-harness {
-		padding: 0px 1px; // Margin with the cell
-		transition: all 100ms ease;
-		transition-property: top, left, right;
-		transition-duration: 0s; // disable transition on initial render
-	}
-	.fc-event-main {
-		padding: 0px 2px; // Margin inside the event
-	}
-
+	// Grid & Layout
 	.fc-scrollgrid {
-		border-width: 0px !important;
+		border: 0 !important;
 	}
-	.fc-col-header-cell {
-		border-bottom-width: 0px !important;
-	}
+
 	.fc-scrollgrid-section > * {
-		border-width: 0px !important;
+		border: 0 !important;
 	}
 
-	// match(/gridmonth|list/)
-	.fc-view:not(:is([class*="gridmonth" i], [class*="list" i])) {
-		.fc-event {
-			height: var(--pm-event-height) !important;
-		}
-	}
-
+	// Column Headers
 	.fc-col-header-cell {
-		// Column title (e.g. "Mon 1")
-		padding: 2px !important;
+		padding: var(--padding-xs) !important;
+		border-bottom: 0 !important;
 		text-align: center !important;
 		text-transform: capitalize !important;
+		font-weight: var(--weight-medium);
+		color: var(--text-muted);
+		font-size: var(--text-sm);
 	}
 
-	.fc-event-dragging {
-		// Disable transition when dragging
-		transition-duration: 150ms;
-		:root:active & {
-			transition-duration: 0s !important;
+	// Timeline Slots
+	.fc-timeline-slot {
+		border-color: var(--border-color);
+
+		&:hover {
+			background-color: var(--bg-light-gray);
 		}
 	}
 
-	// Event Styles
-	// .pm-style--solid {}
-
-	.pm-style--border {
-		--fc-event-bg-color: var(--fg-color);
-		--fc-event-text-color: var(--fc-event-border-color);
+	// Today Indicator
+	.fc-timeline-now-indicator-line {
+		border-color: var(--primary);
 		border-width: 2px;
-	}
-
-	.pm-style--dashed {
-		@extend .pm-style--border;
-		border-style: dashed;
-	}
-
-	.pm-style--solid-alt {
-		--smoothing: 1px;
-		--width: 4px;
-		--blank: 4px;
-		--angle: 45deg;
-		--c1: hsla(0, 0%, 100%, 0.3);
-		--c2: hsla(0, 0%, 100%, 0.4);
-		--c3: white;
-		--c4: #333;
-	}
-
-	.pm-style--striped {
-		--smoothing: 1px;
-		--width: 1px;
-		--blank: 1px;
-		--angle: 111deg;
-		--c1: hsla(0, 0%, 100%, 0.7);
-		--c2: hsla(0, 0%, 100%, 0.9);
-		--c3: black;
-		--c4: white;
-	}
-
-	.pm-style--solid-alt,
-	.pm-style--striped {
-		border: 0px !important;
-		--fc-event-border-color: transparent;
-		color: var(--c3); // strong contrast even in dark mode
-		text-shadow: 0px 0px 4px var(--c4), 0px 0px 4px var(--c4), 1px 0px 4px var(--c4),
-			0px 1px 4px var(--c4);
-
-		background-image: repeating-linear-gradient(
-			var(--angle, 45deg),
-			var(--c1) 0px,
-			var(--c2) calc(var(--smoothing)),
-			var(--c2) calc(var(--smoothing) + var(--blank)),
-			var(--c1) calc(2 * var(--smoothing) + var(--blank)),
-			var(--c1) calc(2 * var(--smoothing) + var(--blank) + var(--width))
-		);
 	}
 }
 
-.taskview-sidebar {
+// -----------------------------------------------------------------------------
+// Event Styling
+// -----------------------------------------------------------------------------
+.fc--project-management-view {
+	.fc-event {
+		border-radius: var(--border-radius-md);
+		align-items: flex-start;
+		cursor: pointer;
+		transition: box-shadow var(--pm-transition-duration) ease;
+
+		&:hover {
+			box-shadow: var(--shadow-sm);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--primary);
+			outline-offset: 2px;
+		}
+	}
+
+	.fc-event-main {
+		padding: var(--pm-event-padding-block) var(--pm-event-padding-inline);
+		font-size: var(--text-sm);
+		line-height: var(--line-height-sm);
+	}
+
+	// Timeline Events
+	.fc-timeline-event {
+		margin-bottom: var(--pm-event-gap);
+	}
+
+	.fc-timeline-event-harness {
+		padding-inline: 1px;
+		transition: all var(--pm-transition-duration) ease;
+		transition-property: top, left, right;
+
+		&.fc-event-dragging {
+			transition-duration: 0s;
+		}
+	}
+
+	// Dragging State
+	.fc-event-dragging {
+		opacity: 0.8;
+		box-shadow: var(--shadow-md);
+		z-index: var(--z-index-modal);
+	}
+
+	// View-Specific Heights
+	.fc-view:not([class*="gridmonth"], [class*="list"]) {
+		.fc-event {
+			height: var(--pm-event-height, var(--pm-event-base-height)) !important;
+		}
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Event Style Variations (Global - applies to events & legends)
+// -----------------------------------------------------------------------------
+
+// Solid Style (default)
+.pm-style--solid {
+	border-style: solid;
+	border-width: 1px;
+}
+
+// Border Style (hollow with colored border)
+.pm-style--border {
+	background-color: var(--fg-color) !important;
+	color: var(--fc-event-border-color) !important;
+	border-width: 2px !important;
+	border-style: solid !important;
+}
+
+// Dashed Style (hollow with dashed border)
+.pm-style--dashed {
+	background-color: var(--fg-color) !important;
+	color: var(--fc-event-border-color) !important;
+	border-width: 2px !important;
+	border-style: dashed !important;
+}
+
+// Pattern Styles Base
+.pm-style--solid-alt,
+.pm-style--striped {
+	border: 0 !important;
+	--fc-event-border-color: transparent;
+	color: white;
+	text-shadow: 0 0 4px rgba(0, 0, 0, 0.8), 0 0 4px rgba(0, 0, 0, 0.8), 1px 0 4px rgba(0, 0, 0, 0.8),
+		0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+// Diagonal Stripes Pattern
+.pm-style--solid-alt {
+	--smoothing: 1px;
+	--width: 4px;
+	--blank: 4px;
+	--angle: 45deg;
+	--c1: hsla(0, 0%, 100%, 0.3);
+	--c2: hsla(0, 0%, 100%, 0.4);
+
+	background-image: repeating-linear-gradient(
+		var(--angle),
+		var(--c1) 0px,
+		var(--c2) calc(var(--smoothing)),
+		var(--c2) calc(var(--smoothing) + var(--blank)),
+		var(--c1) calc(2 * var(--smoothing) + var(--blank)),
+		var(--c1) calc(2 * var(--smoothing) + var(--blank) + var(--width))
+	) !important;
+}
+
+// Fine Stripes Pattern
+.pm-style--striped {
+	--smoothing: 1px;
+	--width: 1px;
+	--blank: 1px;
+	--angle: 111deg;
+	--c1: hsla(0, 0%, 100%, 0.7);
+	--c2: hsla(0, 0%, 100%, 0.9);
+
+	background-image: repeating-linear-gradient(
+		var(--angle),
+		var(--c1) 0px,
+		var(--c2) calc(var(--smoothing)),
+		var(--c2) calc(var(--smoothing) + var(--blank)),
+		var(--c1) calc(2 * var(--smoothing) + var(--blank)),
+		var(--c1) calc(2 * var(--smoothing) + var(--blank) + var(--width))
+	) !important;
+}
+
+// -----------------------------------------------------------------------------
+// View Header & Legend
+// -----------------------------------------------------------------------------
+.pm-view-header {
+	display: flex;
+	background-color: var(--fg-color);
+	border-bottom: 1px solid var(--border-color);
+	gap: 15px;
+	flex-wrap: wrap;
 	padding: var(--padding-md);
+}
+
+.pm-legend-container {
+	display: flex;
+	gap: 12px;
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+	flex-wrap: wrap;
+}
+
+.pm-legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	margin-right: var(--margin-sm);
+	margin-bottom: var(--margin-xs);
+	font-size: var(--text-sm);
+
+	.legend-label {
+		color: var(--text-color);
+		white-space: nowrap;
+	}
+}
+
+.pm-legend-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+// Legend Color Indicators (with style support)
+.legend-item,
+.calendar-legend-item,
+.pm-legend-item {
+	.legend-color,
+	.color-indicator {
+		width: 24px;
+		height: 16px;
+		border-radius: var(--border-radius-sm);
+		flex-shrink: 0;
+
+		// Apply the same styles as events
+		&.pm-style--solid {
+			border: 1px solid;
+		}
+
+		&.pm-style--border {
+			background-color: var(--fg-color) !important;
+			border: 2px solid;
+		}
+
+		&.pm-style--dashed {
+			background-color: var(--fg-color) !important;
+			border: 2px dashed;
+		}
+
+		&.pm-style--solid-alt,
+		&.pm-style--striped {
+			border: 0;
+		}
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Sidebar Components
+// -----------------------------------------------------------------------------
+.taskview-sidebar {
+	padding: var(--padding-lg);
+	background-color: var(--bg-color);
+	border-left: 1px solid var(--border-color);
+
+	.form-group {
+		margin-bottom: var(--margin-md);
+	}
+
+	.btn {
+		width: 100%;
+		justify-content: center;
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Timesheet Summary Widget
+// -----------------------------------------------------------------------------
+.timesheet-summary {
+	padding: var(--padding-md);
+	background-color: var(--bg-light-gray);
+	border-radius: var(--border-radius-md);
+	margin-bottom: var(--margin-lg);
+
+	.summary-item {
+		display: flex;
+		justify-content: space-between;
+		padding: var(--padding-xs) 0;
+		font-size: var(--text-sm);
+
+		&:not(:last-child) {
+			border-bottom: 1px solid var(--border-color);
+		}
+
+		.label {
+			color: var(--text-muted);
+		}
+
+		.value {
+			font-weight: var(--weight-semibold);
+			color: var(--text-color);
+		}
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Frappe List Overrides
+// -----------------------------------------------------------------------------
+.frappe-list .result {
+	margin-top: 0 !important;
+}
+
+// -----------------------------------------------------------------------------
+// Responsive Design
+// -----------------------------------------------------------------------------
+@media (max-width: 768px) {
+	.pm-view-header {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.pm-legend-container {
+		width: 100%;
+	}
+
+	.fc--project-management-view {
+		.fc-col-header-cell {
+			font-size: var(--text-xs);
+			padding: var(--padding-xxs) !important;
+		}
+
+		.fc-event-main {
+			font-size: var(--text-xs);
+		}
+	}
 }
