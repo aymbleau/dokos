@@ -1,4 +1,4 @@
-// Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and Contributors
+// Copyright (c) 2025, Dokos and Contributors
 // MIT License. See license.txt
 
 import "./PMTaskAssignmentQuickEntryForm";
@@ -7,18 +7,23 @@ import { PMViewCalendar_Timelog } from "./PMViewCalendar_Timelog";
 
 /** @typedef {"schedule" | "assign" | "log"} pm_mode_t */
 export class ProjectManagementView extends frappe.views.ListView {
-	/** @type {pm_mode_t} */ _mode = "log";
+	constructor(opts) {
+		super(opts);
+		this._mode = "log";
+		this._date = "";
+		this.buttons = {};
+	}
+
 	get mode() {
 		return this._mode;
 	}
-	set mode(/** @type {pm_mode_t} */ v) {
+	set mode(v) {
 		this._mode = v || "log";
 		this.setActiveCalendar();
 	}
 
-	/** @type {string} */ _date = "";
 	get date() {
-		const dateObj = this.calendar?.fullcalendar?.getDate(); // in UTC, which might be the previous day
+		const dateObj = this.calendar?.fullcalendar?.getDate();
 		const dateStr = dateObj && moment(dateObj).format("YYYY-MM-DD HH:mm:ss");
 		return dateStr?.slice(0, 10) ?? this._date;
 	}
@@ -34,46 +39,49 @@ export class ProjectManagementView extends frappe.views.ListView {
 		return params;
 	}
 
-	parse_filters_from_route_options() {
-		if (frappe.route_options) {
-			const { view, date, ...rest } = frappe.route_options;
-			frappe.route_options = rest;
-			this.mode = view ?? "";
-			this.date = date ?? "";
-		}
-		return super.parse_filters_from_route_options();
-	}
-
-	static load_last_view() {}
-	show_skeleton() {}
-	hide_skeleton() {}
-	toggle_result_area() {}
-
-	get view_name() {
-		return "Project Management";
-	}
-
 	setup_defaults() {
 		super.setup_defaults();
 		this.page_title = __("Project Management");
 	}
 
 	setup_view() {
-		this.sort_selector.wrapper.hide();
-		this.pm_setup_sidebar();
+		// Hide standard sort selectors that don't apply to calendar views
+		if (this.sort_selector) {
+			this.sort_selector.wrapper[0].classList.add("hidden");
+		}
+		this.setup_pm_header();
 	}
 
-	async refresh() {
-		await this.render();
-		this.update_url_with_filters();
-	}
+	setup_pm_header() {
+		this.custom_header = document.createElement("div");
+		this.custom_header.className = "pm-view-header flex flex-between p-3";
 
-	process_document_refreshes() {
-		this.render();
-	}
+		const btn_group = document.createElement("div");
+		btn_group.className = "btn-group";
 
-	get required_libs() {
-		return false;
+		const modes = [
+			{ id: "assign", label: __("Assign", null, "PM View"), icon: "es-line-add-people" },
+			{ id: "log", label: __("Log Time", null, "PM View"), icon: "es-line-time" },
+		];
+
+		modes.forEach((m) => {
+			const btn = document.createElement("button");
+			btn.className = "btn btn-default btn-sm";
+			btn.innerHTML = `${frappe.utils.icon(m.icon, "sm")} <span class="hidden-xs">${m.label}</span>`;
+			btn.addEventListener("click", () => {
+				this.mode = m.id;
+			});
+			btn_group.appendChild(btn);
+			this.buttons[m.id] = btn;
+		});
+
+		this.custom_header.appendChild(btn_group);
+
+		this.legendContainer = document.createElement("div");
+		this.legendContainer.className = "pm-legend-container flex align-center";
+		this.custom_header.appendChild(this.legendContainer);
+
+		this.$result[0].parentNode.insertBefore(this.custom_header, this.$result[0]);
 	}
 
 	async render() {
@@ -81,126 +89,50 @@ export class ProjectManagementView extends frappe.views.ListView {
 			this.calendar.refresh();
 			return;
 		}
-
-		await this.load_lib;
 		await this.setActiveCalendar();
 	}
 
 	async setActiveCalendar() {
-		for (const [name, btn] of Object.entries(this.buttons)) {
-			btn.classList.remove("btn-default", "btn-primary-light");
-			if (name === this.mode) {
+		Object.keys(this.buttons).forEach((key) => {
+			const btn = this.buttons[key];
+			if (key === this.mode) {
 				btn.classList.add("btn-primary-light");
+				btn.classList.remove("btn-default");
 			} else {
+				btn.classList.remove("btn-primary-light");
 				btn.classList.add("btn-default");
 			}
-		}
+		});
 
 		await this.rebuildCalendar();
 	}
 
 	async rebuildCalendar() {
 		this.update_url_with_filters();
-		this.calendar?.destroy?.();
+		if (this.calendar?.destroy) {
+			this.calendar.destroy();
+		}
+
 		this.legendContainer.innerHTML = "";
 
-		// Always hide filters
-		this.page.hide_form();
-		if (this.mode == "assign" && this.doctype === "Task Assignment") {
-			// unless we are in the "assign" mode and the view's doctype is Task Assignment
-			this.page.show_form();
-		}
+		let CalendarClass = this.mode === "assign" ? PMViewCalendar_Assignments : PMViewCalendar_Timelog;
 
-		let C = PMViewCalendar_Assignments;
-		if (this.mode === "schedule") {
-			throw new Error("Not implemented"); // create tasks
-		} else if (this.mode === "assign") {
-			C = PMViewCalendar_Assignments; // assign task assignments
-		} else if (this.mode === "log") {
-			C = PMViewCalendar_Timelog; // create timesheets
-		}
-
-		this.calendar = new C({
+		this.calendar = new CalendarClass({
 			page: this.page,
 			view: this,
 			parent: this.$result,
 		});
-		this.calendar.setupLegend?.(this.legendContainer);
+
+		if (this.calendar.setupLegend) {
+			this.calendar.setupLegend(this.legendContainer);
+		}
+
 		await this.calendar.make();
 
-		if (this._date) {
-			this.calendar.fullcalendar.gotoDate(this._date);
-			this.calendar.fullcalendar.on("datesSet", (info) => {
-				this._date = info.startStr.slice(0, 10);
-				this.update_url_with_filters();
-			});
-		}
-	}
-
-	pm_setup_sidebar() {
-		if (!this.list_sidebar || this.pmSidebar) return;
-
-		this.list_sidebar.sidebar.html("");
-		/** @type {HTMLElement} */
-		this.pmSidebar = $(`<div class="taskview-sidebar">`).appendTo(this.list_sidebar.sidebar).get(0);
-
-		this.pm_setup_buttons();
-		this.pm_setup_legend();
-	}
-
-	pm_setup_buttons() {
-		const buttonsContainer = $('<div class="flex flex-column" style="gap:var(--margin-md);"></div>').get(
-			0
-		);
-		this.pmSidebar.appendChild(buttonsContainer);
-
-		const makeButton = (mode, label, icon) => {
-			const html = `<button class="btn btn-default btn-lg p-2 text-left">
-				<span class="float-left mr-2">${icon ? frappe.utils.icon(icon) : ""}</span>
-				<span></span>
-			</button>`;
-
-			/** @type {HTMLButtonElement} */
-			const button = $(html).appendTo(buttonsContainer).get(0);
-
-			const labelEl = button.querySelector("span:last-child");
-			labelEl.innerText = label;
-
-			button.addEventListener("click", () => {
-				this.mode = mode;
-			});
-
-			return button;
-		};
-
-		this.buttons = {
-			// Schedule Tasks - create projects and tasks
-			// schedule: makeButton("schedule"),
-
-			// Assign People - create task assignments
-			assign: makeButton("assign", __("Assign", null, "PM Sidebar"), "es-line-add-people"),
-
-			// Log Time - create timesheets
-			log: makeButton("log", __("Log Time", null, "PM Sidebar"), "es-line-time"),
-		};
-
-		const title = frappe.utils.icon("es-line-add") + "<span>" + __("Add") + "</span>";
-		this.page.set_primary_action(title, () => {
+		const btn_label = this.mode === "assign" ? __("Add Assignment") : __("Add Entry");
+		this.page.set_primary_action(btn_label, () => {
 			this.calendar.eventSources[0].doGuiCreateDocument();
 		});
-	}
-
-	pm_setup_legend() {
-		/** @type {HTMLElement} */
-		this.legendContainer = $(
-			'<div class="flex flex-column py-4" style="gap: var(--margin-sm);"></div>'
-		).get(0);
-		this.legendContainer.classList.add("fc--project-management-view");
-		this.pmSidebar.appendChild(this.legendContainer);
-	}
-
-	getFilters() {
-		return this.filter_area?.get() || [];
 	}
 }
 

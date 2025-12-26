@@ -8,6 +8,8 @@
  "document_type": "Setup",
  "engine": "InnoDB",
  "field_order": [
+  "dashboard_tab",
+  "détails_tab",
   "naming_series",
   "project_name",
   "status",
@@ -25,9 +27,6 @@
   "customer",
   "column_break_14",
   "sales_order",
-  "users_section",
-  "users",
-  "copied_from",
   "section_break0",
   "notes",
   "section_break_18",
@@ -35,6 +34,13 @@
   "actual_time",
   "column_break_20",
   "actual_end_date",
+  "tasks_tab",
+  "tasks_html",
+  "portal_tab",
+  "users_section",
+  "users",
+  "copied_from",
+  "financial_information_tab",
   "project_details",
   "estimated_costing",
   "total_costing_amount",
@@ -50,6 +56,7 @@
   "gross_margin",
   "column_break_37",
   "per_gross_margin",
+  "progress_monitoring_tab",
   "monitor_progress",
   "collect_progress",
   "holiday_list",
@@ -203,7 +210,6 @@
    "options": "Sales Order"
   },
   {
-   "collapsible": 1,
    "fieldname": "users_section",
    "fieldtype": "Section Break",
    "label": "Users"
@@ -268,7 +274,6 @@
    "read_only": 1
   },
   {
-   "collapsible": 1,
    "fieldname": "project_details",
    "fieldtype": "Section Break",
    "label": "Costing and Billing",
@@ -338,7 +343,6 @@
    "options": "Cost Center"
   },
   {
-   "collapsible": 1,
    "fieldname": "margin",
    "fieldtype": "Section Break",
    "label": "Margin",
@@ -367,7 +371,6 @@
    "read_only": 1
   },
   {
-   "collapsible": 1,
    "fieldname": "monitor_progress",
    "fieldtype": "Section Break",
    "label": "Monitor Progress"
@@ -464,13 +467,49 @@
    "fieldtype": "Data",
    "label": "Subject",
    "mandatory_depends_on": "collect_progress"
+  },
+  {
+   "fieldname": "dashboard_tab",
+   "fieldtype": "Tab Break",
+   "label": "Dashboard",
+   "show_dashboard": 1
+  },
+  {
+   "fieldname": "détails_tab",
+   "fieldtype": "Tab Break",
+   "label": "Détails"
+  },
+  {
+   "fieldname": "portal_tab",
+   "fieldtype": "Tab Break",
+   "label": "Portal"
+  },
+  {
+   "fieldname": "financial_information_tab",
+   "fieldtype": "Tab Break",
+   "label": "Financial Information"
+  },
+  {
+   "fieldname": "progress_monitoring_tab",
+   "fieldtype": "Tab Break",
+   "label": "Progress Monitoring"
+  },
+  {
+   "fieldname": "tasks_tab",
+   "fieldtype": "Tab Break",
+   "label": "Tasks"
+  },
+  {
+   "fieldname": "tasks_html",
+   "fieldtype": "HTML",
+   "label": "Tasks HTML"
   }
  ],
  "icon": "fa fa-puzzle-piece",
  "idx": 29,
  "links": [],
  "max_attachments": 4,
- "modified": "2025-08-21 17:57:58.314809",
+ "modified": "2025-12-26 16:17:40.487804",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",

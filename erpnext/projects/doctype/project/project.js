@@ -1,5 +1,8 @@
 // Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 // License: GNU General Public License v3. See license.txt
+
+frappe.provide("erpnext.ui");
+
 frappe.ui.form.on("Project", {
 	setup(frm) {
 		frm.make_methods = {
@@ -75,6 +78,8 @@ frappe.ui.form.on("Project", {
 			frm.trigger("show_dashboard");
 		}
 		frm.trigger("set_custom_buttons");
+		frm.trigger("setup_project_ui"); // @dokos
+		frm.trigger("render_financial_cards"); //@dokos
 	},
 
 	set_custom_buttons: function (frm) {
@@ -237,6 +242,139 @@ frappe.ui.form.on("Project", {
 	collect_progress: function (frm) {
 		if (frm.doc.collect_progress && !frm.doc.subject) {
 			frm.set_value("subject", __("For project {0}, update your status", [frm.doc.name]));
+		}
+	},
+
+	setup_project_ui: async function (frm) {
+		if (frm.is_new()) {
+			return;
+		}
+
+		await frappe.require("project.bundle.js");
+		const wrapper = frm.get_field("tasks_html").$wrapper[0];
+		frm.task_manager = new erpnext.ui.project_task_manager({
+			wrapper: wrapper,
+			frm: frm,
+		});
+	},
+
+	render_financial_cards(frm) {
+		frm.dashboard.stats_area_row.empty();
+
+		const kpis = [
+			// Revenue Category
+			{
+				label: __("Sales Amount"),
+				fieldname: "total_sales_amount",
+				theme: "green",
+				category: __("Revenue"),
+				link_doctype: "Sales Order",
+			},
+			{
+				label: __("Billed Amount"),
+				fieldname: "total_billed_amount",
+				theme: "blue",
+				category: __("Revenue"),
+				link_doctype: "Sales Invoice",
+			},
+			{
+				label: __("Billable Amount"),
+				fieldname: "total_billable_amount",
+				theme: "blue",
+				category: __("Revenue"),
+				link_doctype: "Timesheet",
+			},
+
+			// Costs Category
+			{
+				label: __("Estimated Cost"),
+				fieldname: "estimated_costing",
+				theme: "grey",
+				category: __("Costs"),
+			},
+			{
+				label: __("Purchase Cost"),
+				fieldname: "total_purchase_cost",
+				theme: "red",
+				category: __("Costs"),
+				link_doctype: "Purchase Invoice",
+			},
+			{
+				label: __("Timesheet Cost"),
+				fieldname: "total_costing_amount",
+				theme: "red",
+				category: __("Costs"),
+				link_doctype: "Timesheet",
+			},
+			{
+				label: __("Material Cost"),
+				fieldname: "total_consumed_material_cost",
+				theme: "orange",
+				category: __("Costs"),
+				link_doctype: "Stock Entry",
+			},
+			{
+				label: __("Expense Claims"),
+				fieldname: "total_expense_claim",
+				theme: "orange",
+				category: __("Costs"),
+				link_doctype: "Expense Claim",
+			},
+
+			// Profitability Category
+			{
+				label: __("Gross Margin"),
+				fieldname: "gross_margin",
+				theme: "green",
+				category: __("Profitability"),
+			},
+			{
+				label: __("Margin %"),
+				fieldname: "per_gross_margin",
+				theme: "yellow",
+				category: __("Profitability"),
+			},
+		];
+
+		// Grouping logic
+		const categories = [...new Set(kpis.map((item) => item.category))];
+
+		categories.forEach((cat) => {
+			const cat_wrapper = document.createElement("div");
+			cat_wrapper.className = "kpi-category-container";
+
+			cat_wrapper.innerHTML = `<div class="kpi-category-title">${cat}</div>`;
+
+			const grid = document.createElement("div");
+			grid.className = "project-financial-grid";
+
+			kpis.filter((k) => k.category === cat).forEach((kpi) => {
+				const df = frappe.meta.get_docfield("Project", kpi.fieldname);
+				const value = frm.doc[kpi.fieldname] || 0;
+				const formatted = frappe.format(value, df, { inline: 1 }, frm.doc);
+
+				const card = document.createElement("div");
+				card.className = `financial-card card-${kpi.theme} ${kpi.link_doctype ? "is-clickable" : ""}`;
+				card.innerHTML = `
+					<div class="financial-label">${kpi.label}</div>
+					<div class="financial-value">${formatted}</div>
+				`;
+
+				if (kpi.link_doctype) {
+					card.addEventListener("click", () => {
+						frappe.set_route("List", kpi.link_doctype, { project: frm.doc.name });
+					});
+				}
+				grid.appendChild(card);
+			});
+
+			cat_wrapper.appendChild(grid);
+			frm.dashboard.stats_area_row[0].appendChild(cat_wrapper);
+		});
+
+		if (kpis.length > 0) {
+			frm.dashboard.stats_area.show();
+			frm.dashboard.show();
 		}
 	},
 });
