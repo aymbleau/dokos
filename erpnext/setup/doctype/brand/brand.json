@@ -12,7 +12,12 @@
   "image",
   "description",
   "defaults",
-  "brand_defaults"
+  "brand_defaults",
+  "restrictions_tab",
+  "buying_party_section",
+  "buying_party_html",
+  "selling_party_section",
+  "selling_party_html"
  ],
  "fields": [
   {
@@ -50,13 +55,40 @@
    "fieldtype": "Attach Image",
    "hidden": 1,
    "label": "Image"
+  },
+  {
+   "fieldname": "restrictions_tab",
+   "fieldtype": "Tab Break",
+   "label": "Buying & Selling Restrictions"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "buying_party_section",
+   "fieldtype": "Section Break",
+   "label": "Buying restricted to suppliers"
+  },
+  {
+   "fieldname": "buying_party_html",
+   "fieldtype": "HTML",
+   "label": "Buying restricted to suppliers HTML"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "selling_party_section",
+   "fieldtype": "Section Break",
+   "label": "Selling restricted to customers"
+  },
+  {
+   "fieldname": "selling_party_html",
+   "fieldtype": "HTML",
+   "label": "Selling restricted to customers HTML"
   }
  ],
  "icon": "fa fa-certificate",
  "idx": 1,
  "image_field": "image",
  "links": [],
- "modified": "2024-08-20 14:10:21.377962",
+ "modified": "2025-12-26 12:19:05.419688",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Brand",
@@ -106,6 +138,7 @@
   }
  ],
  "quick_entry": 1,
+ "row_format": "Dynamic",
  "show_name_in_global_search": 1,
  "sort_field": "creation",
  "sort_order": "ASC",

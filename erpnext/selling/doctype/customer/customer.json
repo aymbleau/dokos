@@ -102,7 +102,10 @@
   "payments_tab",
   "payment_gateways_references",
   "pricing_tab",
-  "item_prices"
+  "item_prices",
+  "selling_restrictions_tab",
+  "selling_party_section",
+  "selling_party_html"
  ],
  "fields": [
   {
@@ -696,7 +699,23 @@
   },
   {
    "fieldname": "item_prices",
-   "fieldtype": "HTML"
+   "fieldtype": "HTML",
+   "label": "Item Prices HTML"
+  },
+  {
+   "fieldname": "selling_restrictions_tab",
+   "fieldtype": "Tab Break",
+   "label": "Selling Restrictions"
+  },
+  {
+   "fieldname": "selling_party_section",
+   "fieldtype": "Section Break",
+   "label": "Items restricted to this customer"
+  },
+  {
+   "fieldname": "selling_party_html",
+   "fieldtype": "HTML",
+   "label": "Items restricted to this customer HTML"
   }
  ],
  "grid_page_length": 50,
@@ -711,7 +730,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2025-12-23 13:30:56.765178",
+ "modified": "2025-12-26 12:13:47.195894",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",

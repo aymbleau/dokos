@@ -92,6 +92,8 @@
   "delivered_by_supplier",
   "column_break2",
   "supplier_items",
+  "buying_party_section",
+  "buying_party_html",
   "foreign_trade_details",
   "country_of_origin",
   "column_break_59",
@@ -105,6 +107,8 @@
   "gross_profit_calculation_rule",
   "customer_details",
   "customer_items",
+  "selling_party_section",
+  "selling_party_html",
   "item_tax_section_break",
   "taxes",
   "quality_tab",
@@ -980,6 +984,28 @@
   {
    "fieldname": "item_prices",
    "fieldtype": "HTML"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "buying_party_section",
+   "fieldtype": "Section Break",
+   "label": "Buying restricted to suppliers"
+  },
+  {
+   "fieldname": "buying_party_html",
+   "fieldtype": "HTML",
+   "label": "Buying restricted to suppliers"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "selling_party_section",
+   "fieldtype": "Section Break",
+   "label": "Selling restricted to customers"
+  },
+  {
+   "fieldname": "selling_party_html",
+   "fieldtype": "HTML",
+   "label": "Selling restricted to customers HTML"
   }
  ],
  "icon": "fa fa-tag",
@@ -987,7 +1013,7 @@
  "image_field": "image",
  "links": [],
  "make_attachments_public": 1,
- "modified": "2025-12-23 11:52:27.628740",
+ "modified": "2025-12-26 12:17:15.375679",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Item",

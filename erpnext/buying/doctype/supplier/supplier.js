@@ -147,6 +147,7 @@ frappe.ui.form.on("Supplier", {
 		});
 
 		frm.trigger("add_pricing_dashboard"); // @dokos
+		frm.trigger("add_party_item_manager"); // @dokos
 	},
 
 	get_supplier_group_details: function (frm) {
@@ -269,5 +270,13 @@ frappe.ui.form.on("Supplier", {
 	add_pricing_dashboard: function (frm) {
 		// @dokos
 		new erpnext.ui.pricing_dashboard(frm, frm.get_field("item_prices").wrapper);
+	},
+
+	add_party_item_manager: function (frm) {
+		// @dokos
+		if (!frm.is_new() && frm.fields_dict["buying_party_html"]) {
+			let wrapper = frm.get_field("buying_party_html").$wrapper[0];
+			frm.party_manager = new erpnext.ui.party_item_manager(wrapper, frm, "Supplier");
+		}
 	},
 });

@@ -42,5 +42,6 @@ import "./sales_trends_filters.js";
 import "./purchase_trends_filters.js";
 import "./controllers/taxes_table_ui.js";
 import "./utils/item_pricing_dashboard.js"; // @dokos
+import "./utils/party_item_manager.js"; // @dokos
 
 // import { sum } from 'frappe/public/utils/util.js'

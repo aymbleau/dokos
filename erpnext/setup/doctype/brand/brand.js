@@ -68,4 +68,18 @@ frappe.ui.form.on("Brand", {
 			};
 		});
 	},
+
+	refresh(frm) {
+		frm.trigger("add_party_item_manager"); // @dokos
+	},
+
+	add_party_item_manager: function (frm) {
+		if (frm.fields_dict["buying_party_html"]) {
+			new erpnext.ui.party_item_manager(frm.fields_dict["buying_party_html"].wrapper, frm, "Supplier");
+		}
+
+		if (frm.fields_dict["selling_party_html"]) {
+			new erpnext.ui.party_item_manager(frm.fields_dict["selling_party_html"].wrapper, frm, "Customer");
+		}
+	},
 });

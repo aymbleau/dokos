@@ -88,6 +88,8 @@ frappe.ui.form.on("Item Group", {
 				frappe.set_route("List", "Item", { item_group: frm.doc.name });
 			});
 		}
+
+		frm.trigger("add_party_item_manager"); // @dokos
 	},
 
 	set_root_readonly: function (frm) {
@@ -96,6 +98,16 @@ frappe.ui.form.on("Item Group", {
 		if (!frm.doc.parent_item_group && !frm.doc.__islocal) {
 			frm.set_read_only();
 			frm.set_intro(__("This is a root item group and cannot be edited."), true);
+		}
+	},
+
+	add_party_item_manager: function (frm) {
+		if (frm.fields_dict["buying_party_html"]) {
+			new erpnext.ui.party_item_manager(frm.fields_dict["buying_party_html"].wrapper, frm, "Supplier");
+		}
+
+		if (frm.fields_dict["selling_party_html"]) {
+			new erpnext.ui.party_item_manager(frm.fields_dict["selling_party_html"].wrapper, frm, "Customer");
 		}
 	},
 

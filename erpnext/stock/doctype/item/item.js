@@ -236,6 +236,7 @@ frappe.ui.form.on("Item", {
 		}
 
 		frm.trigger("add_pricing_dashboard"); // @dokos
+		frm.trigger("add_party_item_manager"); // @dokos
 
 		frm.toggle_reqd("customer", frm.doc.is_customer_provided_item ? 1 : 0);
 		frm.set_query("item_group", () => {
@@ -314,6 +315,17 @@ frappe.ui.form.on("Item", {
 	add_pricing_dashboard: function (frm) {
 		// @dokos
 		new erpnext.ui.pricing_dashboard(frm, frm.get_field("item_prices").wrapper);
+	},
+
+	add_party_item_manager: function (frm) {
+		// @dokos
+		if (frm.fields_dict["buying_party_html"]) {
+			new erpnext.ui.party_item_manager(frm.fields_dict["buying_party_html"].wrapper, frm, "Supplier");
+		}
+
+		if (frm.fields_dict["selling_party_html"]) {
+			new erpnext.ui.party_item_manager(frm.fields_dict["selling_party_html"].wrapper, frm, "Customer");
+		}
 	},
 });
 

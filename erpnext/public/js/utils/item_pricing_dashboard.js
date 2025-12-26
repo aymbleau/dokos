@@ -4,7 +4,7 @@ frappe.provide("erpnext.ui");
  * Data Service to handle API interactions
  */
 class PricingDataService {
-	static async getPriceLists(doctype, doc) {
+	static async getPriceLists(doctype, doc, start = 0) {
 		let filters = { enabled: 1 };
 		if (doctype === "Supplier") filters.buying = 1;
 		if (doctype === "Customer") filters.selling = 1;
@@ -22,6 +22,8 @@ class PricingDataService {
 				doctype: "Price List",
 				filters: filters,
 				fields: ["name", "currency", "buying", "selling"],
+				limit_start: start,
+				limit_page_length: 20,
 			},
 		});
 		return res.message || [];
@@ -54,19 +56,35 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 		this.price_lists = [];
 		this.groupedPrices = {};
 		this.can_delete = frappe.model.can_delete("Item Price");
+		this.start = 0;
 		this.init();
 	}
 
 	async init() {
-		this.price_lists = await PricingDataService.getPriceLists(this.doctype, this.frm.doc);
-		const allPrices = await PricingDataService.getPrices(
-			this.doctype,
-			this.frm.doc.name,
-			this.frm.doc.item_code
-		);
+		this.price_lists = [];
+		this.groupedPrices = {};
+		this.start = 0;
+		await this.loadData();
+	}
 
-		this.processPrices(allPrices);
-		this.render();
+	async loadData() {
+		// Fetch the next 20 Price Lists
+		const newPriceLists = await PricingDataService.getPriceLists(this.doctype, this.frm.doc, this.start);
+
+		if (newPriceLists.length > 0) {
+			this.price_lists = this.price_lists.concat(newPriceLists);
+
+			// Fetch prices for context (Note: You might want to filter this by newPriceLists)
+			const allPrices = await PricingDataService.getPrices(
+				this.doctype,
+				this.frm.doc.name,
+				this.frm.doc.item_code
+			);
+			this.processPrices(allPrices);
+
+			this.start += 20;
+			this.render();
+		}
 	}
 
 	processPrices(prices) {
@@ -90,7 +108,24 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 			})
 			.join("");
 
-		this.container.innerHTML = `<div class="dk-pricing-wrapper">${sections}</div>`;
+		// Show "More" only if the current count is a multiple of 20
+		const showMore = this.price_lists.length > 0 && this.price_lists.length % 20 === 0;
+
+		this.container.innerHTML = `
+			<div class="dk-pricing-wrapper">
+				${sections}
+				${
+					showMore
+						? `
+					<div class="text-center margin-top">
+						<button class="btn btn-default btn-sm btn-load-more">
+							${__("More")}...
+						</button>
+					</div>`
+						: ""
+				}
+			</div>`;
+
 		this.bindEvents();
 	}
 
@@ -215,6 +250,15 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 
 	bindEvents() {
 		const find = (selector) => this.container.querySelectorAll(selector);
+
+		const moreBtn = this.container.querySelector(".btn-load-more");
+		if (moreBtn) {
+			moreBtn.onclick = async (e) => {
+				const $btn = $(e.currentTarget);
+				$btn.prop("disabled", true).text(__("Loading..."));
+				await this.loadData();
+			};
+		}
 
 		find(".btn-delete-price").forEach(
 			(el) => (el.onclick = (e) => this.handleDelete(this.getRowData(e).name))

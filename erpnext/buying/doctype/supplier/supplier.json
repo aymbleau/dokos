@@ -84,7 +84,10 @@
   "portal_users",
   "column_break_1mqv",
   "pricing_tab",
-  "item_prices"
+  "item_prices",
+  "buying_restrictions_tab",
+  "buying_party_section",
+  "buying_party_html"
  ],
  "fields": [
   {
@@ -542,7 +545,23 @@
   },
   {
    "fieldname": "item_prices",
-   "fieldtype": "HTML"
+   "fieldtype": "HTML",
+   "label": "Item Prices HTML"
+  },
+  {
+   "fieldname": "buying_restrictions_tab",
+   "fieldtype": "Tab Break",
+   "label": "Buying Restrictions"
+  },
+  {
+   "fieldname": "buying_party_section",
+   "fieldtype": "Section Break",
+   "label": "Items restricted to this supplier"
+  },
+  {
+   "fieldname": "buying_party_html",
+   "fieldtype": "HTML",
+   "label": "Items restricted to this supplier HTML"
   }
  ],
  "grid_page_length": 50,
@@ -556,7 +575,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2025-12-23 13:30:52.092427",
+ "modified": "2025-12-26 12:12:58.796258",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier",
