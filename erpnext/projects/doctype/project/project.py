@@ -33,7 +33,7 @@ class Project(Document):
 		actual_start_date: DF.Date | None
 		actual_time: DF.Float
 		collect_progress: DF.Check
-		company: DF.Link
+		company: DF.Link | None
 		copied_from: DF.Data | None
 		cost_center: DF.Link | None
 		customer: DF.Link | None

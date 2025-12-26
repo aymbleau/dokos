@@ -1,5 +1,8 @@
 // Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 // License: GNU General Public License v3. See license.txt
+
+frappe.provide("erpnext.ui");
+
 frappe.ui.form.on("Project", {
 	setup(frm) {
 		frm.make_methods = {
@@ -75,6 +78,7 @@ frappe.ui.form.on("Project", {
 			frm.trigger("show_dashboard");
 		}
 		frm.trigger("set_custom_buttons");
+		frm.trigger("setup_project_ui");
 	},
 
 	set_custom_buttons: function (frm) {
@@ -238,6 +242,19 @@ frappe.ui.form.on("Project", {
 		if (frm.doc.collect_progress && !frm.doc.subject) {
 			frm.set_value("subject", __("For project {0}, update your status", [frm.doc.name]));
 		}
+	},
+
+	setup_project_ui: async function (frm) {
+		if (frm.is_new()) {
+			return;
+		}
+
+		await frappe.require("project.bundle.js");
+		const wrapper = frm.get_field("tasks_html").$wrapper[0];
+		frm.task_manager = new erpnext.ui.project_task_manager({
+			wrapper: wrapper,
+			frm: frm,
+		});
 	},
 });
 
