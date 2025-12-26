@@ -210,7 +210,6 @@
    "options": "Sales Order"
   },
   {
-   "collapsible": 1,
    "fieldname": "users_section",
    "fieldtype": "Section Break",
    "label": "Users"
@@ -275,7 +274,6 @@
    "read_only": 1
   },
   {
-   "collapsible": 1,
    "fieldname": "project_details",
    "fieldtype": "Section Break",
    "label": "Costing and Billing",
@@ -345,7 +343,6 @@
    "options": "Cost Center"
   },
   {
-   "collapsible": 1,
    "fieldname": "margin",
    "fieldtype": "Section Break",
    "label": "Margin",
@@ -374,7 +371,6 @@
    "read_only": 1
   },
   {
-   "collapsible": 1,
    "fieldname": "monitor_progress",
    "fieldtype": "Section Break",
    "label": "Monitor Progress"
@@ -513,7 +509,7 @@
  "idx": 29,
  "links": [],
  "max_attachments": 4,
- "modified": "2025-12-26 13:58:56.759032",
+ "modified": "2025-12-26 16:17:40.487804",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",
