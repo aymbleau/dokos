@@ -1790,6 +1790,7 @@ class PurchaseInvoice(BuyingController):
 			"Unreconcile Payment",
 			"Unreconcile Payment Entries",
 			"Payment Ledger Entry",
+			"Archived Document",  # @dokos
 			"Serial and Batch Bundle",
 			"Tax Withholding Entry",
 		)
