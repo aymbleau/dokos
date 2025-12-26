@@ -22,7 +22,12 @@
   "taxes",
   "lft",
   "old_parent",
-  "rgt"
+  "rgt",
+  "restrictions_tab",
+  "buying_party_section",
+  "buying_party_html",
+  "selling_party_section",
+  "selling_party_html"
  ],
  "fields": [
   {
@@ -128,6 +133,33 @@
    "options": "Item Group",
    "print_hide": 1,
    "report_hide": 1
+  },
+  {
+   "fieldname": "restrictions_tab",
+   "fieldtype": "Tab Break",
+   "label": "Buying & Selling Restrictions"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "buying_party_section",
+   "fieldtype": "Section Break",
+   "label": "Buying restricted to suppliers"
+  },
+  {
+   "fieldname": "buying_party_html",
+   "fieldtype": "HTML",
+   "label": "Buying restricted to suppliers HTML"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "selling_party_section",
+   "fieldtype": "Section Break",
+   "label": "Selling restricted to customers"
+  },
+  {
+   "fieldname": "selling_party_html",
+   "fieldtype": "HTML",
+   "label": "Selling restricted to customers HTML"
   }
  ],
  "icon": "fa fa-sitemap",
@@ -136,7 +168,7 @@
  "is_tree": 1,
  "links": [],
  "max_attachments": 3,
- "modified": "2025-12-02 13:58:30.018021",
+ "modified": "2025-12-26 12:20:43.517856",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Item Group",

@@ -1,0 +1,103 @@
+.party-specific-container {
+	margin: var(--margin-md) 0;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	background-color: var(--card-bg);
+	overflow: hidden;
+
+	.party-specific-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: var(--padding-sm) var(--padding-md);
+		background-color: var(--bg-light-gray);
+		border-bottom: 1px solid var(--border-color);
+
+		.header-title {
+			font-weight: 600;
+			font-size: var(--text-md);
+			color: var(--text-color);
+		}
+	}
+
+	.party-table-row {
+		display: flex;
+		align-items: center;
+		padding: var(--padding-sm) var(--padding-md);
+		border-bottom: 1px solid var(--border-color);
+		gap: var(--margin-md);
+
+		&:last-child {
+			border-bottom: none;
+		}
+
+		.col-main {
+			flex: 2;
+		}
+		.col-type {
+			flex: 1;
+			text-align: left;
+		}
+		.col-actions {
+			flex: 1;
+			text-align: right;
+		}
+	}
+
+	.party-table-head {
+		background-color: var(--bg-surface-color);
+		font-size: var(--text-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--text-muted);
+		font-weight: 700;
+	}
+
+	.party-data-row {
+		background-color: var(--card-bg);
+		transition: background-color 0.2s ease;
+
+		&:hover {
+			background-color: var(--bg-light-gray);
+		}
+
+		.party-id-link {
+			font-weight: 500;
+			color: var(--primary-color);
+			cursor: pointer;
+			text-decoration: none;
+
+			&:hover {
+				text-decoration: underline;
+			}
+		}
+	}
+
+	.pill-type {
+		display: inline-flex;
+		align-items: center;
+		padding: 2px 10px;
+		border-radius: var(--border-radius-full, 999px);
+		font-size: var(--text-xs);
+		background-color: var(--bg-gray);
+		color: var(--text-muted);
+		border: 1px solid var(--border-color);
+		white-space: nowrap;
+	}
+
+	.btn-delete-row {
+		color: var(--text-muted);
+
+		&:hover {
+			color: var(--red-500);
+			background-color: var(--red-50);
+		}
+	}
+
+	.party-empty-state {
+		padding: var(--padding-xl);
+		text-align: center;
+		color: var(--text-muted);
+		background-color: var(--card-bg);
+	}
+}
