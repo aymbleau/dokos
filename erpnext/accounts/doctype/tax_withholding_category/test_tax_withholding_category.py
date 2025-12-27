@@ -3560,7 +3560,7 @@ class TestTaxWithholdingCategory(IntegrationTestCase):
 		pi.save()
 
 		self.assertTrue(len(pi.tax_withholding_entries) > 0)
-		pi.reload().cancel()  # @dokos
+		pi.delete()
 
 	def test_tds_rounding_with_decimal_amounts(self):
 		"""Test TDS rounding when round_off_tax_amount is enabled in category"""
