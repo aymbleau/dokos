@@ -667,6 +667,7 @@ class TestTaxWithholdingCategory(IntegrationTestCase):
 				withholding_name=pe.name,
 			)
 		]
+		pe.reload()  # @dokos
 		self.validate_tax_withholding_entries("Payment Entry", pe.name, payment_expected_entries)
 
 		si = create_sales_invoice(customer="Test TCS Customer", rate=50000)
@@ -722,6 +723,7 @@ class TestTaxWithholdingCategory(IntegrationTestCase):
 				withholding_name=pe.name,
 			),
 		]
+		si.reload()  # @dokos
 		self.validate_tax_withholding_entries("Sales Invoice", si.name, invoice_expected_entries)
 
 		self.cleanup_invoices(vouchers)
