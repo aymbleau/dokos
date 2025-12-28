@@ -636,6 +636,8 @@ class TestTaxWithholdingCategory(IntegrationTestCase):
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_tcs_on_allocated_advance_payments(self):
+		frappe.clear_cache()  # @dokos
+
 		self.setup_party_with_category("Customer", "Test TCS Customer", "Cumulative Threshold TCS")
 
 		vouchers = []
@@ -652,6 +654,7 @@ class TestTaxWithholdingCategory(IntegrationTestCase):
 		vouchers.append(pe)
 
 		# Validate payment entry tax withholding entries
+		pe.reload()  # @dokos
 		payment_expected_entries = [
 			self.get_tax_withholding_entry(
 				tax_withholding_category="Cumulative Threshold TCS",
@@ -667,7 +670,6 @@ class TestTaxWithholdingCategory(IntegrationTestCase):
 				withholding_name=pe.name,
 			)
 		]
-		pe.reload()  # @dokos
 		self.validate_tax_withholding_entries("Payment Entry", pe.name, payment_expected_entries)
 
 		si = create_sales_invoice(customer="Test TCS Customer", rate=50000)
