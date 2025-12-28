@@ -310,7 +310,7 @@ class AccountsController(TransactionBase):
 		):
 			apply_pricing_rule_on_transaction(self)
 
-		self.set_total_in_words()
+		self.run_method("set_total_in_words")  # dokos: method executed in child classes
 		self.set_default_letter_head()
 		self.validate_company_in_accounting_dimension()
 		self.validate_party_address_and_contact()

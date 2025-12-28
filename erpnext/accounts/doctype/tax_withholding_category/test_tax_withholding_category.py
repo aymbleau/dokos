@@ -692,6 +692,7 @@ class TestTaxWithholdingCategory(IntegrationTestCase):
 		self.assertEqual(tcs_charged, 0)
 
 		# Validate invoice tax withholding entries
+		si.reload()  # @dokos
 		invoice_expected_entries = [
 			# Main invoice entry
 			self.get_tax_withholding_entry(
@@ -723,7 +724,6 @@ class TestTaxWithholdingCategory(IntegrationTestCase):
 				withholding_name=pe.name,
 			),
 		]
-		si.reload()  # @dokos
 		self.validate_tax_withholding_entries("Sales Invoice", si.name, invoice_expected_entries)
 
 		self.cleanup_invoices(vouchers)
