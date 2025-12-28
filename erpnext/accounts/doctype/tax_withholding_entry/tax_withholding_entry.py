@@ -1077,6 +1077,10 @@ class TaxWithholdingController:
 			entry.validate_tax_withheld_amount()
 
 	def on_submit(self):
+		tax_withholding_entries = self.doc._load_child_table_from_db(
+			"tax_withholding_entries", "Tax Withholding Entry"
+		)  # @dokos: Handle doc renaming after submit
+		self.doc.set("tax_withholding_entries", tax_withholding_entries or [])
 		for entry in self.doc.tax_withholding_entries:
 			entry: TaxWithholdingEntry
 			entry._process_tax_withholding_adjustments()
