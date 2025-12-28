@@ -1077,9 +1077,6 @@ class TaxWithholdingController:
 			entry.validate_tax_withheld_amount()
 
 	def on_submit(self):
-		if frappe.get_cached_value("DocType", self.doc.doctype, "name_after_submit"):  # @dokos
-			self.doc.reload()
-
 		for entry in self.doc.tax_withholding_entries:
 			entry: TaxWithholdingEntry
 			entry._process_tax_withholding_adjustments()
