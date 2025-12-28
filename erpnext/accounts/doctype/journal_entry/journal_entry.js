@@ -261,6 +261,8 @@ frappe.ui.form.on("Journal Entry", {
 			// @dokos
 			erpnext.set_accounting_journal(frm);
 		}
+
+		frm.clear_table("tax_withholding_entries");
 	},
 
 	voucher_type: function (frm) {
@@ -314,11 +316,16 @@ frappe.ui.form.on("Journal Entry", {
 	},
 
 	accounting_journal: function (frm) {
+		// @dokos
 		if (frm.doc.accounting_journal) {
 			frm.doc.accounts.forEach((a) => {
 				frappe.model.set_value(a.doctype, a.name, "accounting_journal", frm.doc.accounting_journal);
 			});
 		}
+	},
+
+	apply_tds: function (frm) {
+		frm.clear_table("tax_withholding_entries");
 	},
 });
 

@@ -70,9 +70,10 @@
   "tax_tab",
   "taxation_section",
   "tax_id",
-  "column_break_21",
   "tax_category",
+  "column_break_21",
   "tax_withholding_category",
+  "tax_withholding_group",
   "accounting_tab",
   "credit_limit_section",
   "mode_of_payment",
@@ -716,6 +717,12 @@
    "fieldname": "selling_party_html",
    "fieldtype": "HTML",
    "label": "Items restricted to this customer HTML"
+  },
+  {
+   "fieldname": "tax_withholding_group",
+   "fieldtype": "Link",
+   "label": "Tax Withholding Group",
+   "options": "Tax Withholding Group"
   }
  ],
  "grid_page_length": 50,

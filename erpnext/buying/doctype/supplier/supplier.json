@@ -61,6 +61,7 @@
   "column_break_27",
   "tax_category",
   "tax_withholding_category",
+  "tax_withholding_group",
   "accounting_tab",
   "mode_of_payment",
   "payment_terms",
@@ -491,17 +492,6 @@
    "options": "Customer Number At Supplier"
   },
   {
-   "fieldname": "mode_of_payment",
-   "fieldtype": "Link",
-   "label": "Default Mode of Payment",
-   "options": "Mode of Payment"
-  },
-  {
-   "fieldname": "détails_tab",
-   "fieldtype": "Tab Break",
-   "label": "Détails"
-  },
-  {
    "fieldname": "activities_tab",
    "fieldtype": "Tab Break",
    "label": "Activities"
@@ -522,6 +512,7 @@
    "label": "All Activities HTML"
   },
   {
+   "depends_on": "eval:!doc.__islocal",
    "fieldname": "notes_tab",
    "fieldtype": "Tab Break",
    "label": "Notes"
@@ -537,6 +528,17 @@
    "hidden": 1,
    "label": "Notes",
    "options": "CRM Note"
+  },
+  {
+   "fieldname": "mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Default Mode of Payment",
+   "options": "Mode of Payment"
+  },
+  {
+   "fieldname": "détails_tab",
+   "fieldtype": "Tab Break",
+   "label": "Détails"
   },
   {
    "fieldname": "pricing_tab",
@@ -562,6 +564,12 @@
    "fieldname": "buying_party_html",
    "fieldtype": "HTML",
    "label": "Items restricted to this supplier HTML"
+  },
+  {
+   "fieldname": "tax_withholding_group",
+   "fieldtype": "Link",
+   "label": "Tax Withholding Group",
+   "options": "Tax Withholding Group"
   }
  ],
  "grid_page_length": 50,
