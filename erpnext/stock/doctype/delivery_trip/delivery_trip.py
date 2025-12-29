@@ -25,6 +25,10 @@ class DeliveryTrip(Document):
 			"value",
 		)
 
+	def on_discard(self):
+		self.update_status()
+		self.update_delivery_notes(delete=True)
+
 	def validate(self):
 		if self._action == "submit" and not self.driver:
 			frappe.throw(_("A driver must be set to submit."))
@@ -55,9 +59,7 @@ class DeliveryTrip(Document):
 				stop.customer_address = get_address_display(frappe.get_doc("Address", stop.address).as_dict())
 
 	def validate_delivery_note_not_draft(self):
-		delivery_notes = list(
-			set(stop.delivery_note for stop in self.delivery_stops if stop.delivery_note)
-		)
+		delivery_notes = list(set(stop.delivery_note for stop in self.delivery_stops if stop.delivery_note))
 		draft_delivery_notes = frappe.get_all(
 			"Delivery Note",
 			{"docstatus": 0, "name": ["in", delivery_notes]},
@@ -92,9 +94,7 @@ class DeliveryTrip(Document):
 		        delete (bool, optional): Defaults to `False`. `True` if driver details need to be emptied, else `False`.
 		"""
 
-		delivery_notes = list(
-			set(stop.delivery_note for stop in self.delivery_stops if stop.delivery_note)
-		)
+		delivery_notes = list(set(stop.delivery_note for stop in self.delivery_stops if stop.delivery_note))
 
 		update_fields = {
 			"driver": self.driver,
@@ -121,9 +121,7 @@ class DeliveryTrip(Document):
 				note_doc.flags.ignore_validate_update_after_submit = True
 				note_doc.save()
 
-		delivery_notes_updated = [
-			get_link_to_form("Delivery Note", note) for note in delivery_notes_updated
-		]
+		delivery_notes_updated = [get_link_to_form("Delivery Note", note) for note in delivery_notes_updated]
 		frappe.msgprint(_("Delivery Notes {0} updated").format(", ".join(delivery_notes_updated)))
 
 	@frappe.whitelist()
@@ -349,15 +347,12 @@ def get_contact_display(contact):
 		"Contact", contact, ["first_name", "last_name", "phone", "mobile_no"], as_dict=1
 	)
 
-	contact_info.html = (
-		""" <b>%(first_name)s %(last_name)s</b> <br> %(phone)s <br> %(mobile_no)s"""
-		% {
-			"first_name": contact_info.first_name,
-			"last_name": contact_info.last_name or "",
-			"phone": contact_info.phone or "",
-			"mobile_no": contact_info.mobile_no or "",
-		}
-	)
+	contact_info.html = """ <b>%(first_name)s %(last_name)s</b> <br> %(phone)s <br> %(mobile_no)s""" % {
+		"first_name": contact_info.first_name,
+		"last_name": contact_info.last_name or "",
+		"phone": contact_info.phone or "",
+		"mobile_no": contact_info.mobile_no or "",
+	}
 
 	return contact_info.html
 

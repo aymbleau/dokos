@@ -98,8 +98,10 @@ class PaymentRequest(Document):
 		subject: DF.Data | None
 		subscription: DF.Link | None
 		transaction_date: DF.Date | None
-		transaction_reference: DF.Data | None
+
 	# end: auto-generated types
+	def on_discard(self):
+		self.db_set("status", "Cancelled")
 
 	def before_insert(self):
 		self.payment_key = None
