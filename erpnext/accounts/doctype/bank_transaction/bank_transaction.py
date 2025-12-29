@@ -65,6 +65,9 @@ class BankTransaction(StatusUpdater):
 		self.check_similar_entries()  # @dokos
 		self.check_transaction_references()  # @dokos
 
+	def on_discard(self):
+		self.db_set("status", "Cancelled")
+
 	def validate(self):
 		# @dokos: Keep for backward compatibility
 		if not (self.debit or self.credit) and (self.deposit or self.withdrawal):

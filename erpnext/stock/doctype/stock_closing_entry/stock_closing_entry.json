@@ -37,7 +37,7 @@
    "in_list_view": 1,
    "in_preview": 1,
    "label": "Status",
-   "options": "Draft\nQueued\nIn Progress\nCompleted\nFailed\nCanceled",
+   "options": "Draft\nQueued\nIn Progress\nCompleted\nFailed\nCancelled",
    "read_only": 1
   },
   {
@@ -69,7 +69,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-04-11 15:21:39.334297",
+ "modified": "2025-12-29 10:35:32.507988",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Stock Closing Entry",
