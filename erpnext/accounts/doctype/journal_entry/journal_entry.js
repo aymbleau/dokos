@@ -152,19 +152,6 @@ frappe.ui.form.on("Journal Entry", {
 			);
 		}
 
-		if (frm.doc.docstatus === 1) {
-			frm.add_custom_button(
-				__("Accounting Journal Adjustment"),
-				() => {
-					frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
-						new erpnext.journalAdjustment({ doctype: frm.doctype, docnames: [frm.docname] });
-					});
-				},
-				__("Actions"),
-				true
-			);
-		}
-
 		erpnext.accounts.unreconcile_payment.add_unreconcile_btn(frm);
 
 		$.each(frm.doc.accounts || [], function (i, row) {

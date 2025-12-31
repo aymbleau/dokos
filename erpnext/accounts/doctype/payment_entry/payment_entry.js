@@ -256,17 +256,6 @@ frappe.ui.form.on("Payment Entry", {
 
 		// @dokos
 		if (frm.doc.docstatus === 1) {
-			frm.add_custom_button(
-				__("Accounting Journal Adjustment"),
-				() => {
-					frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
-						new erpnext.journalAdjustment({ doctype: frm.doctype, docnames: [frm.docname] });
-					});
-				},
-				__("Actions"),
-				true
-			);
-
 			if (frm.doc.unreconciled_amount > 0) {
 				frm.add_custom_button(
 					__("Set as reconciled"),

@@ -215,19 +215,6 @@ frappe.ui.form.on("Asset", {
 				});
 			}
 		}
-
-		if (frm.doc.docstatus === 1) {
-			frm.add_custom_button(
-				__("Accounting Journal Adjustment"),
-				() => {
-					frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
-						new erpnext.journalAdjustment({ doctype: frm.doctype, docnames: [frm.docname] });
-					});
-				},
-				__("Create"),
-				true
-			);
-		}
 	},
 
 	set_depr_posting_failure_alert: function (frm) {

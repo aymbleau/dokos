@@ -205,20 +205,6 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 
 		// @dokos
 		if (me.frm.doc.docstatus === 1) {
-			me.frm.add_custom_button(
-				__("Accounting Journal Adjustment"),
-				() => {
-					frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
-						new erpnext.journalAdjustment({
-							doctype: me.frm.doctype,
-							docnames: [me.frm.docname],
-						});
-					});
-				},
-				__("Create"),
-				true
-			);
-
 			if (doc.is_return && doc.status == "Return" && doc.return_against) {
 				frappe.db.get_value("Sales Invoice", doc.return_against, "status", (r) => {
 					if (r.status !== "Credit Note Issued") {

@@ -10,9 +10,6 @@ from frappe.tests.utils import make_test_objects
 from frappe.utils import nowdate
 
 import erpnext.accounts.doctype.journal_entry.journal_entry
-from erpnext.accounts.doctype.accounting_journal.accounting_journal import (
-	accounting_journal_adjustment,
-)
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 
 
@@ -74,8 +71,6 @@ class TestAccountingJournal(IntegrationTestCase):
 		)
 		accounting_journal = next(iter(set(gl.accounting_journal for gl in pe_gl_entries)))
 		self.assertEqual(accounting_journal, "BQ - _TC")
-
-		accounting_journal_adjustment("Payment Entry", [pe.name], "MD - _TC")
 
 		pe_gl_entries = frappe.get_all(
 			"GL Entry",
