@@ -158,15 +158,15 @@ def get_data(
 		f"""select lft, rgt from tabAccount
 			where {root_type_query} and ifnull(parent_account, '') = ''""",
 		as_dict=1,
-	):
+	):  # type: ignore
 		set_gl_entries_by_account(
-			company,
-			period_list[-1]["year_start_date"] if only_current_fiscal_year else None,
-			period_list[0]["to_date"],
-			root.lft,
-			root.rgt,
-			filters,
-			gl_entries_by_account,
+			company=company,
+			from_date=period_list[-1]["year_start_date"] if only_current_fiscal_year else None,
+			to_date=period_list[0]["to_date"],
+			filters=filters,
+			gl_entries_by_account=gl_entries_by_account,
+			root_lft=root.lft,
+			root_rgt=root.rgt,
 			ignore_closing_entries=ignore_closing_entries,
 		)
 
