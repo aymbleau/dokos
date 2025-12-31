@@ -46,6 +46,7 @@ class TestTimesheet(ERPNextTestSuite):
 				"from_time": now_datetime(),
 				"to_time": now_datetime() + datetime.timedelta(hours=1),
 				"company": "_Test Company",
+				"hours": 1,  # @dokos
 			},
 		)
 
