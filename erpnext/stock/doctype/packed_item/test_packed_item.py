@@ -75,6 +75,7 @@ class TestPackedItem(ERPNextTestSuite):
 
 		self.assertEqual(len(so.packed_items), 0)
 
+	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_multiple_items": 1})
 	def test_recurring_bundle_item(self):
 		"Test impact on packed items if same bundle item is added and removed."
 		so_items = []
@@ -132,6 +133,7 @@ class TestPackedItem(ERPNextTestSuite):
 			"Product Bundle", {"new_item_code": self.bundle}, "editable_bundle_item_rates", 0
 		)  # @dokos
 
+	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_multiple_items": 1})
 	def test_newly_mapped_doc_packed_items(self):
 		"Test impact on packed items in newly mapped DN from SO."
 		so_items = []
