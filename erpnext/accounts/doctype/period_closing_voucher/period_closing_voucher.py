@@ -28,6 +28,8 @@ class PeriodClosingVoucher(AccountsController):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		accounting_journal_for_closing_voucher: DF.Link
+		accounting_journal_for_opening_entry: DF.Link | None
 		amended_from: DF.Link | None
 		closing_account_head: DF.Link
 		company: DF.Link
@@ -228,6 +230,7 @@ class PeriodClosingVoucher(AccountsController):
 				"fiscal_year": self.fiscal_year,
 				"remarks": self.remarks,
 				"is_opening": "No",
+				"accounting_journal": self.accounting_journal_for_closing_voucher,
 			}
 		)
 		self.update_default_dimensions(gl_entry, dimensions)
@@ -256,6 +259,7 @@ class PeriodClosingVoucher(AccountsController):
 				"fiscal_year": self.fiscal_year,
 				"remarks": self.remarks,
 				"is_opening": "No",
+				"accounting_journal": self.accounting_journal_for_closing_voucher,
 			}
 		)
 		self.update_default_dimensions(gl_entry, dimensions)
