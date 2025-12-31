@@ -26,6 +26,9 @@ def execute():
 		for doctype in doctypes:
 			frappe.delete_doc("DocType", doctype, ignore_missing=True, force=True)
 
+	frappe.reload_doc("desk", "doctype", "Workspace")
+	frappe.reload_doc("desk", "doctype", "Desktop Icon")
+	frappe.reload_doc("desk", "doctype", "Workspace Sidebar")
 	frappe.delete_doc("Workspace", "Venue", ignore_missing=True, force=True)
 
 	frappe.delete_doc("Module Def", "Venue", ignore_missing=True, force=True)
