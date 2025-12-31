@@ -36,7 +36,8 @@ def generate_ecriturenum(doc):
 		sorted(gl_entries, key=lambda x: x.accounting_journal or ""),
 		lambda x: x.accounting_journal,
 	)
-	for _, values in entries_by_journal:
+
+	for _dummy, values in entries_by_journal:
 		values = sorted(values, key=lambda x: x.accounting_entry_number)
 		for index, folio in enumerate(groupby(values, lambda x: x.accounting_entry_number)):
 			for entry in folio[1]:
@@ -64,3 +65,31 @@ def generate_fec_report(doc):
 			}
 		)
 		return _file.insert(ignore_if_duplicate=True)
+
+
+def generate_carry_forward_entry(doc):
+	if not doc.accounting_journal_for_opening_entry:
+		frappe.throw(
+			_("Please setup an accounting journal for Carry Forward/Opening entries for company {0}").format(
+				doc.company
+			)
+		)
+
+	doc.get_pcv_gl_entries()
+	bs_closing_entries = doc.get_closing_entries_for_balance_sheet_accounts()
+	closing_entries_for_closing_account = doc.get_closing_entries_for_closing_account()
+	gl_entries = bs_closing_entries + closing_entries_for_closing_account
+
+	opening_entries = []
+	for gl_entry in gl_entries:
+		opening_entry = copy.deepcopy(gl_entry)
+		opening_entry["posting_date"] = add_days(doc.transaction_date, 1)
+		opening_entry["accounting_journal"] = doc.accounting_journal_for_opening_entry
+		opening_entry["voucher_type"] = "Period Closing Voucher"
+		opening_entry["voucher_no"] = doc.name
+		opening_entry["is_opening"] = "Yes"
+		opening_entry["fiscal_year"] = None
+		opening_entries.append(opening_entry)
+
+	if opening_entries:
+		make_gl_entries(opening_entries, merge_entries=False)

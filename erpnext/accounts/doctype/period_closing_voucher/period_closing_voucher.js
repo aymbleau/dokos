@@ -10,12 +10,12 @@ frappe.ui.form.on('Period Closing Voucher', {
 		frm.set_query("closing_account_head", function() {
 			return {
 				filters: [
-					['Account', 'company', '=', frm.doc.company],
-					['Account', 'is_group', '=', '0'],
-					['Account', 'freeze_account', '=', 'No'],
-					['Account', 'root_type', 'in', 'Liability, Equity']
-				]
-			}
+					["Account", "company", "=", frm.doc.company],
+					["Account", "is_group", "=", 0],
+					["Account", "freeze_account", "=", "No"],
+					["Account", "root_type", "in", ["Liability", "Equity"]],
+				],
+			};
 		});
 	},
 

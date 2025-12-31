@@ -15,6 +15,28 @@ from erpnext.controllers.accounts_controller import AccountsController
 
 
 class PeriodClosingVoucher(AccountsController):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		accounting_journal_for_closing_voucher: DF.Link
+		accounting_journal_for_opening_entry: DF.Link | None
+		amended_from: DF.Link | None
+		closing_account_head: DF.Link
+		company: DF.Link
+		error_message: DF.Text | None
+		fiscal_year: DF.Link
+		gle_processing_status: DF.Literal["In Progress", "Completed", "Failed"]
+		period_end_date: DF.Date
+		period_start_date: DF.Date
+		remarks: DF.SmallText
+		transaction_date: DF.Date | None
+	# end: auto-generated types
+
 	def validate(self):
 		self.validate_account_head()
 		self.validate_posting_date()
@@ -210,8 +232,13 @@ class PeriodClosingVoucher(AccountsController):
 				if flt(acc.bal_in_company_currency) > 0
 				else 0,
 				"is_period_closing_voucher_entry": 1,
-			},
-			item=acc,
+				"voucher_type": "Period Closing Voucher",
+				"voucher_no": self.name,
+				"fiscal_year": self.fiscal_year,
+				"remarks": self.remarks,
+				"is_opening": "No",
+				"accounting_journal": self.accounting_journal_for_closing_voucher,
+			}
 		)
 		self.update_default_dimensions(gl_entry, acc)
 		return gl_entry
@@ -236,8 +263,13 @@ class PeriodClosingVoucher(AccountsController):
 				if flt(acc.bal_in_company_currency) < 0
 				else 0,
 				"is_period_closing_voucher_entry": 1,
-			},
-			item=acc,
+				"voucher_type": "Period Closing Voucher",
+				"voucher_no": self.name,
+				"fiscal_year": self.fiscal_year,
+				"remarks": self.remarks,
+				"is_opening": "No",
+				"accounting_journal": self.accounting_journal_for_closing_voucher,
+			}
 		)
 		self.update_default_dimensions(gl_entry, acc)
 		return gl_entry
