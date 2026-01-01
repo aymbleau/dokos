@@ -12,12 +12,6 @@ frappe.query_reports["General Ledger"] = {
 			reqd: 1,
 		},
 		{
-			fieldname: "finance_book",
-			label: __("Finance Book"),
-			fieldtype: "Link",
-			options: "Finance Book",
-		},
-		{
 			fieldname: "accounting_journal",
 			label: __("Accounting Journal"),
 			fieldtype: "Link",
@@ -180,6 +174,12 @@ frappe.query_reports["General Ledger"] = {
 					company: frappe.query_report.get_filter_value("company"),
 				});
 			},
+		},
+		{
+			fieldname: "finance_book",
+			label: __("Finance Book"),
+			fieldtype: "Link",
+			options: "Finance Book",
 		},
 		{
 			fieldname: "include_dimensions",
