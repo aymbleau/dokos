@@ -15,8 +15,8 @@ add_to_apps_screen = [
 	{
 		"name": app_name,
 		"logo": "/assets/erpnext/images/dokos_logo.svg",
-		"title": "Tools",
-		"route": "/app",
+		"title": "Dokos",
+		"route": "/desk",
 		"has_permission": "erpnext.check_app_permission",
 		"modules": "erpnext.get_modules",
 		"workspaces": "erpnext.get_workspaces",

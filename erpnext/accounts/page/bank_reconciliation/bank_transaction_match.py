@@ -465,10 +465,13 @@ def get_statement_chart(account, start_date, end_date):
 			"bank_account": account,
 		},
 		fields=[
-			"sum(credit)-sum(debit) as amount",
+			{
+				"SUB": [{"SUM": "credit"}, {"SUM": "debit"}],
+				"as": "amount",
+			},
 			"date",
 			"currency",
-			"sum(unallocated_amount) as unallocated_amount",
+			{"SUM": "unallocated_amount", "as": "unallocated_amount"},
 		],
 		group_by="date",
 		order_by="date ASC",
