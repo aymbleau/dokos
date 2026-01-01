@@ -210,6 +210,12 @@ class PeriodClosingVoucher(AccountsController):
 				if flt(acc.bal_in_company_currency) > 0
 				else 0,
 				"is_period_closing_voucher_entry": 1,
+				"voucher_type": "Period Closing Voucher",
+				"voucher_no": self.name,
+				"fiscal_year": self.fiscal_year,
+				"remarks": self.remarks,
+				"is_opening": "No",
+				"accounting_journal": self.accounting_journal_for_closing_voucher,
 			},
 			item=acc,
 		)
@@ -236,6 +242,12 @@ class PeriodClosingVoucher(AccountsController):
 				if flt(acc.bal_in_company_currency) < 0
 				else 0,
 				"is_period_closing_voucher_entry": 1,
+				"voucher_type": "Period Closing Voucher",
+				"voucher_no": self.name,
+				"fiscal_year": self.fiscal_year,
+				"remarks": self.remarks,
+				"is_opening": "No",
+				"accounting_journal": self.accounting_journal_for_closing_voucher,
 			},
 			item=acc,
 		)

@@ -15,7 +15,11 @@
   "closing_account_head",
   "remarks",
   "gle_processing_status",
-  "error_message"
+  "error_message",
+  "accounting_journals_section",
+  "accounting_journal_for_closing_voucher",
+  "column_break_cxmo",
+  "accounting_journal_for_opening_entry"
  ],
  "fields": [
   {
@@ -105,18 +109,42 @@
   {
    "fieldname": "year_start_date",
    "fieldtype": "Date",
-   "label": "Year Start Date"
+   "label": "Year Start Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "accounting_journals_section",
+   "fieldtype": "Section Break",
+   "label": "Accounting Journals"
+  },
+  {
+   "fieldname": "accounting_journal_for_closing_voucher",
+   "fieldtype": "Link",
+   "label": "Accounting Journal for closing voucher",
+   "options": "Accounting Journal",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_cxmo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Only applicable for implemented countries",
+   "fieldname": "accounting_journal_for_opening_entry",
+   "fieldtype": "Link",
+   "label": "Accounting Journal for opening entry",
+   "options": "Accounting Journal"
   }
  ],
  "icon": "uil uil-file-alt",
  "idx": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-09-11 20:19:11.810533",
+ "modified": "2025-12-31 17:19:30.427011",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Period Closing Voucher",
- "naming_rule": "Expression (old style)",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
@@ -148,7 +176,7 @@
    "write": 1
   }
  ],
- "search_fields": "posting_date, fiscal_year",
+ "search_fields": "fiscal_year, period_start_date, period_end_date",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

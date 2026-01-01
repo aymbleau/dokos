@@ -1498,6 +1498,9 @@ def create_fiscal_year(company, year_start_date, year_end_date):
 
 def make_period_closing_voucher(company, cost_center, posting_date=None, submit=True):
 	from erpnext.accounts.doctype.account.test_account import create_account
+	from erpnext.accounts.doctype.period_closing_voucher.test_period_closing_voucher import (
+		create_accounting_journal,
+	)
 
 	parent_account = frappe.db.get_value(
 		"Account", {"company": company, "account_name": "Current Liabilities", "is_group": 1}, "name"
@@ -1512,6 +1515,8 @@ def make_period_closing_voucher(company, cost_center, posting_date=None, submit=
 		parent_account=parent_account,
 		doctype="Account",
 	)
+
+	accounting_journal = create_accounting_journal(company)  # @dokos
 	pcv = frappe.get_doc(
 		{
 			"doctype": "Period Closing Voucher",
@@ -1522,6 +1527,7 @@ def make_period_closing_voucher(company, cost_center, posting_date=None, submit=
 			"cost_center": cost_center,
 			"closing_account_head": surplus_account,
 			"remarks": "test",
+			"accounting_journal_for_closing_voucher": accounting_journal,  # @dokos
 		}
 	)
 	pcv.insert()
