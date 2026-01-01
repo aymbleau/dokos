@@ -229,20 +229,6 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 
 		// @dokos
 		if (this.frm.doc.docstatus === 1) {
-			this.frm.add_custom_button(
-				__("Accounting Journal Adjustment"),
-				() => {
-					frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
-						new erpnext.journalAdjustment({
-							doctype: this.frm.doctype,
-							docnames: [this.frm.docname],
-						});
-					});
-				},
-				__("Create"),
-				true
-			);
-
 			if (doc.is_return && doc.status == "Return" && doc.return_against) {
 				frappe.db.get_value("Purchase Invoice", doc.return_against, "status", (r) => {
 					if (r.status !== "Debit Note Issued") {

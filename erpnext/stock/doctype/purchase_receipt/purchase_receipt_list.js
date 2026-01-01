@@ -26,17 +26,6 @@ frappe.listview_settings["Purchase Receipt"] = {
 		}
 	},
 	onload: function (list_view) {
-		frappe.require("assets/erpnext/js/accounting_journal_adjustment.js", () => {
-			list_view.page.add_actions_menu_item(
-				__("Accounting Journal Adjustment"),
-				() => {
-					const docnames = list_view.get_checked_items(true);
-					new erpnext.journalAdjustment({ doctype: list_view.doctype, docnames: docnames });
-				},
-				true
-			);
-		});
-
 		list_view.page.add_action_item(__("Purchase Invoice"), () => {
 			erpnext.bulk_transaction_processing.create(list_view, "Purchase Receipt", "Purchase Invoice");
 		});
