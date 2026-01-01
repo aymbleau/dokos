@@ -324,7 +324,6 @@ class TestPeriodClosingVoucher(unittest.TestCase):
 	def make_period_closing_voucher(self, posting_date=None, submit=True):
 		surplus_account = create_account()
 		cost_center = create_cost_center("Test Cost Center 1")
-		fy = get_fiscal_year(posting_date, company="Test PCV Company")
 		accounting_journal = create_accounting_journal()  # @dokos
 		pcv = frappe.get_doc(
 			{
@@ -398,4 +397,5 @@ def create_accounting_journal(company=None):  # @dokos
 	return doc.name
 
 
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Customer", "Cost Center"]
+test_dependencies = ["Customer", "Cost Center"]
+test_records = frappe.get_test_records("Period Closing Voucher")

@@ -1515,7 +1515,7 @@ def make_period_closing_voucher(company, cost_center, posting_date=None, submit=
 		parent_account=parent_account,
 		doctype="Account",
 	)
-	fy = get_fiscal_year(posting_date, company=company)
+
 	accounting_journal = create_accounting_journal(company)  # @dokos
 	pcv = frappe.get_doc(
 		{

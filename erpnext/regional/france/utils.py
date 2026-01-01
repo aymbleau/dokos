@@ -1,10 +1,15 @@
 # Copyright (c) 2018, Frappe Technologies and contributors
 # For license information, please see license.txt
 
+import copy
 from itertools import groupby
 
 import frappe
+from frappe import _
+from frappe.utils import add_days
 
+from erpnext.accounts.general_ledger import make_gl_entries
+from erpnext.accounts.utils import get_fiscal_year
 from erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables import (
 	export_report,
 )
@@ -17,16 +22,21 @@ def test_method():
 
 
 def on_closing_voucher_submission(doc, method):
-	generate_ecriturenum(doc)
-	generate_fec_report(doc)
+	if frappe.db.get_value("Company", doc.company, "country") != "France":
+		return
+
+	fiscal_year = get_fiscal_year(fiscal_year=doc.fiscal_year, as_dict=True)
+	generate_ecriturenum(doc, fiscal_year)
+	generate_fec_report(doc, fiscal_year)
+	generate_carry_forward_entry(doc)
 
 
-def generate_ecriturenum(doc):
+def generate_ecriturenum(doc, fiscal_year):
 	gl_entries = frappe.get_all(
 		"GL Entry",
 		filters={
 			"fiscal_year": doc.fiscal_year,
-			"posting_date": ("between", [doc.year_start_date, doc.posting_date]),
+			"posting_date": ("between", [fiscal_year.year_start_date, doc.transaction_date]),
 		},
 		fields=["name", "accounting_entry_number", "posting_date", "accounting_journal"],
 		order_by="accounting_journal, posting_date ASC",
@@ -44,15 +54,15 @@ def generate_ecriturenum(doc):
 				frappe.db.set_value("GL Entry", entry.name, "ecriturenum", index + 1)
 
 
-def generate_fec_report(doc):
+def generate_fec_report(doc, fiscal_year):
 	if frappe.db.get_value("Company", doc.company, "country") == "France":
 		filters = {
 			"company": doc.company,
 			"fiscal_year": doc.fiscal_year,
-			"from_date": doc.year_start_date,
-			"to_date": doc.posting_date,
+			"from_date": fiscal_year.year_start_date,
+			"to_date": doc.transaction_date,
 		}
-		fec_file, title = export_report(filters, return_file=True)
+		fec_file, title = export_report(filters, return_file=True)  # type: ignore
 
 		_file = frappe.get_doc(
 			{
