@@ -36,7 +36,7 @@ def generate_ecriturenum(doc, fiscal_year):
 		"GL Entry",
 		filters={
 			"fiscal_year": doc.fiscal_year,
-			"posting_date": ("between", [fiscal_year.year_start_date, doc.transaction_date]),
+			"posting_date": ("between", [fiscal_year.year_start_date, doc.posting_date]),
 		},
 		fields=["name", "accounting_entry_number", "posting_date", "accounting_journal"],
 		order_by="accounting_journal, posting_date ASC",
@@ -60,7 +60,7 @@ def generate_fec_report(doc, fiscal_year):
 			"company": doc.company,
 			"fiscal_year": doc.fiscal_year,
 			"from_date": fiscal_year.year_start_date,
-			"to_date": doc.transaction_date,
+			"to_date": doc.posting_date,
 		}
 		fec_file, title = export_report(filters, return_file=True)  # type: ignore
 
@@ -93,7 +93,7 @@ def generate_carry_forward_entry(doc):
 	opening_entries = []
 	for gl_entry in gl_entries:
 		opening_entry = copy.deepcopy(gl_entry)
-		opening_entry["posting_date"] = add_days(doc.transaction_date, 1)
+		opening_entry["posting_date"] = add_days(doc.posting_date, 1)
 		opening_entry["accounting_journal"] = doc.accounting_journal_for_opening_entry
 		opening_entry["voucher_type"] = "Period Closing Voucher"
 		opening_entry["voucher_no"] = doc.name
