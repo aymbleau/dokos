@@ -26,6 +26,7 @@ class TestRepostAccountingLedger(AccountsTestMixin, IntegrationTestCase):
 		self.create_company()
 		self.create_customer()
 		self.create_item()
+		self.create_accounting_journal()  # @dokos
 		update_repost_settings()
 
 	def tearDown(self):
@@ -148,6 +149,7 @@ class TestRepostAccountingLedger(AccountsTestMixin, IntegrationTestCase):
 				"cost_center": self.cost_center,
 				"closing_account_head": self.retained_earnings,
 				"remarks": "test",
+				"accounting_journal_for_closing_voucher": self.accounting_journal,  # @dokos
 			}
 		)
 		pcv.save().submit()
