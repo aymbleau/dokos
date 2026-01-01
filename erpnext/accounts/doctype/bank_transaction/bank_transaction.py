@@ -573,7 +573,13 @@ def get_bank_transaction_balance_on(bank_account, date):
 	balance_query = frappe.get_all(
 		"Bank Transaction",
 		filters={"date": ("<=", getdate(date)), "docstatus": 1, "bank_account": bank_account},
-		fields=["SUM(credit)-SUM(debit) as balance", "currency"],
+		fields=[
+			{
+				"SUB": [{"SUM": "credit"}, {"SUM": "debit"}],
+				"as": "balance",
+			},
+			"currency",
+		],
 	)
 
 	balance = balance_query[0].get("balance") if balance_query[0].get("balance") else 0
