@@ -141,6 +141,7 @@ class Project(Document):
 			color=task_details.color,
 			template_task=task_details.name,
 			priority=task_details.priority,
+			duration=task_details.duration,  # @dokos
 		).insert()
 
 	def calculate_start_date(self, task_details):

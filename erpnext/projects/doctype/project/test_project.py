@@ -276,7 +276,7 @@ def get_project(name, template):
 		project_template=template.name,
 		expected_start_date=nowdate(),
 		company="_Test Company",
-	).insert()
+	).insert(ignore_if_duplicate=True)  # @dokos
 
 	return project
 
