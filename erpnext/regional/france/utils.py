@@ -46,6 +46,7 @@ def generate_ecriturenum(doc, fiscal_year):
 		sorted(gl_entries, key=lambda x: x.accounting_journal or ""),
 		lambda x: x.accounting_journal,
 	)
+
 	for _dummy, values in entries_by_journal:
 		values = sorted(values, key=lambda x: x.accounting_entry_number)
 		for index, folio in enumerate(groupby(values, lambda x: x.accounting_entry_number)):
@@ -77,11 +78,7 @@ def generate_fec_report(doc, fiscal_year):
 
 
 def generate_carry_forward_entry(doc):
-	carry_forward_journal = frappe.db.get_value(
-		"Accounting Journal", dict(type="Opening", disabled=0, company=doc.company)
-	)
-
-	if not carry_forward_journal:
+	if not doc.accounting_journal_for_opening_entry:
 		frappe.throw(
 			_("Please setup an accounting journal for Carry Forward/Opening entries for company {0}").format(
 				doc.company
@@ -97,7 +94,7 @@ def generate_carry_forward_entry(doc):
 	for gl_entry in gl_entries:
 		opening_entry = copy.deepcopy(gl_entry)
 		opening_entry["posting_date"] = add_days(doc.transaction_date, 1)
-		opening_entry["accounting_journal"] = carry_forward_journal
+		opening_entry["accounting_journal"] = doc.accounting_journal_for_opening_entry
 		opening_entry["voucher_type"] = "Period Closing Voucher"
 		opening_entry["voucher_no"] = doc.name
 		opening_entry["is_opening"] = "Yes"
