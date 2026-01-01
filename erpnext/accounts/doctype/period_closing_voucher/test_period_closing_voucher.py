@@ -3,6 +3,7 @@
 
 
 import unittest
+from typing import TYPE_CHECKING
 
 import frappe
 from frappe.utils import today
@@ -11,6 +12,9 @@ from erpnext.accounts.doctype.finance_book.test_finance_book import create_finan
 from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.accounts.utils import get_fiscal_year
+
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.accounting_journal.accounting_journal import AccountingJournal
 
 
 class TestPeriodClosingVoucher(unittest.TestCase):
@@ -320,6 +324,8 @@ class TestPeriodClosingVoucher(unittest.TestCase):
 	def make_period_closing_voucher(self, posting_date=None, submit=True):
 		surplus_account = create_account()
 		cost_center = create_cost_center("Test Cost Center 1")
+		fy = get_fiscal_year(posting_date, company="Test PCV Company")
+		accounting_journal = create_accounting_journal()  # @dokos
 		pcv = frappe.get_doc(
 			{
 				"doctype": "Period Closing Voucher",
@@ -330,6 +336,7 @@ class TestPeriodClosingVoucher(unittest.TestCase):
 				"cost_center": cost_center,
 				"closing_account_head": surplus_account,
 				"remarks": "test",
+				"accounting_journal_for_closing_voucher": accounting_journal,  # @dokos
 			}
 		)
 		pcv.insert()
@@ -381,5 +388,14 @@ def create_cost_center(cc_name):
 	return costcenter.name
 
 
-test_dependencies = ["Customer", "Cost Center"]
-test_records = frappe.get_test_records("Period Closing Voucher")
+def create_accounting_journal(company=None):  # @dokos
+	doc: AccountingJournal = frappe.new_doc("Accounting Journal")  # type: ignore
+	doc.company = company or "Test PCV Company"
+	doc.journal_code = "OD"
+	doc.journal_name = "Miscellaneous Operation"
+	doc.type = "Miscellaneous"
+	doc.insert(ignore_if_duplicate=True)
+	return doc.name
+
+
+EXTRA_TEST_RECORD_DEPENDENCIES = ["Customer", "Cost Center"]
