@@ -5,7 +5,7 @@ import re
 from typing import TYPE_CHECKING
 
 import frappe
-from payments.payment_gateways.doctype.stancer_settings.api import StancerPaymentsAPI, StancerPayoutsAPI
+from frappe import _
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
 
@@ -52,22 +52,54 @@ def _reconcile_stancer_payouts(bank_transactions, stancer_accounts):
 	for stancer_account in stancer_accounts:
 		stancer_settings = frappe.get_doc("Stancer Settings", stancer_account)
 
+		all_payouts = fetch_all_stancer_payouts(stancer_settings)
+
 		for bank_transaction in bank_transactions:
 			if bank_transaction.get("name") not in reconciled_transactions:
-				bank_reconciliation = StancerReconciliation(stancer_settings, bank_transaction)
-				bank_reconciliation.reconcile()
-				if bank_reconciliation.documents:
-					reconciled_transactions.append(bank_transaction.get("name"))
+				try:
+					bank_reconciliation = StancerReconciliation(
+						stancer_settings, bank_transaction, payouts_pool=all_payouts
+					)
+					bank_reconciliation.reconcile()
+					if bank_reconciliation.documents:
+						reconciled_transactions.append(bank_transaction.get("name"))
+				except Exception:
+					frappe.log_error(_("Stancer Reconciliation Error"))
+					continue
+
+
+def fetch_all_stancer_payouts(stancer_settings):
+	"""Récupère l'intégralité des payouts avec gestion de la pagination."""
+	payouts_api = stancer_settings.get_payouts_api()
+	all_payouts = []
+	start_id = None
+
+	while True:
+		params = {"limit": 100}
+		if start_id:
+			params["start"] = start_id
+
+		response = payouts_api.get_list(params=params)
+		current_batch = response.get("payouts", [])
+		all_payouts.extend(current_batch)
+
+		if not response.get("has_more") or not current_batch:
+			break
+
+		start_id = current_batch[-1].get("id")
+
+	return all_payouts
 
 
 class StancerReconciliation:
-	def __init__(self, stancer_settings, bank_transaction):
+	def __init__(self, stancer_settings, bank_transaction, payouts_pool=None):
 		self.stancer_settings = stancer_settings
 		self.bank_transaction = bank_transaction
+		self.payouts_pool = payouts_pool or []
 		self.date = self.bank_transaction.get("date")
 		self.payments = []
-		self.filtered_payout = {}
 		self.documents = []
+		self.payment_references = {}
 
 	def reconcile(self):
 		self.get_unreconciled_payments()
@@ -83,42 +115,43 @@ class StancerReconciliation:
 			filters={"docstatus": 1, "unreconciled_amount": (">", 0)},
 			fields=["name", "reference_no"],
 		)
-		filtered_payments = [p for p in payments if p.reference_no.startswith("paym_")]
-		self.payment_references = {p.reference_no: p.name for p in filtered_payments}
+		self.payment_references = {
+			p.reference_no: p.name for p in payments if p.reference_no.startswith("paym_")
+		}
 
 	def get_payouts_and_transactions(self):
-		payout_number = None
-		found_reference = re.search(
-			r"Ild78-Trans-(?:.*?)Stancer (?:.*?)No(.*?)of", self.bank_transaction.get("description")
-		)
-		payments_api = self.stancer_settings.get_payments_api()
-		if found_reference:
-			reference = found_reference.group(1).strip()
-			payouts_api = self.stancer_settings.get_payouts_api()
-			for payment_reference in self.payment_references:
-				payouts = payouts_api.get_list(params={"payment": payment_reference})
-				for payout in payouts.get("payouts", []):
-					if payout.get("reference") == reference:
-						payout_number = payout.get("id")
-						break
+		description = self.bank_transaction.get("description") or ""
+		# Reference capture (ex: No 123456 of)
+		found_reference = re.search(r"Stancer .*? No\s*(\S+)\s*of", description)
 
-		if payout_number:
-			payments = payments_api.get_list(params={"payout": payout_number, "limit": 100})
+		if not found_reference:
+			return
 
-			for payment in payments.get("payments"):
-				self.payments.append(
-					{"id": payment.get("id"), "amount": payment.get("amount"), "fees": payment.get("fees")}
-				)
+		target_ref = found_reference.group(1).strip()
+		payout_id = next((p.get("id") for p in self.payouts_pool if p.get("reference") == target_ref), None)
+
+		if payout_id:
+			payments_api = self.stancer_settings.get_payments_api()
+			resp = payments_api.get_list(params={"payout": payout_id, "limit": 100})
+
+			for p in resp.get("payments", []):
+				self.payments.append({"id": p.get("id"), "amount": p.get("amount"), "fees": p.get("fee")})
 
 	def get_payment_references(self):
 		for payment in self.payments:
-			if docname := frappe.db.get_value(
-				"Payment Entry", dict(docstatus=1, reference_no=self.payment_references[payment]("id"))
-			):
-				doc: PaymentEntry = frappe.get_doc("Payment Entry", docname)  # type: ignore
-				if doc.paid_amount == self.payment_references[payment]("amount") and self.payment_references[
-					payment
-				]("fees"):
-					doc = self.stancer_settings.amend_payment_with_fees(doc.name)
+			pe_name = self.payment_references.get(payment["id"])
+			if not pe_name:
+				continue
 
-				self.documents.append(frappe.get_doc("Payment Entry", docname).as_dict())  # type: ignore
+			doc: PaymentEntry = frappe.get_doc("Payment Entry", pe_name)  # type: ignore
+
+			stancer_fees = (payment.get("fees") or 0) / 100.0
+			current_fees = doc.total_allocated_amount - doc.paid_amount
+
+			if stancer_fees > 0 and abs(current_fees - stancer_fees) > 0.001:
+				try:
+					doc = self.stancer_settings.amend_payment_with_fees(docname=doc.name)
+				except Exception:
+					frappe.log_error(_("Stancer Reconciliation Error on {0}").format(doc.name))
+
+			self.documents.append(doc.as_dict())
