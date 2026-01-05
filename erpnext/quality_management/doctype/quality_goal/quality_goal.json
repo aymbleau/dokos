@@ -5,36 +5,33 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "details_tab",
+  "procedure_tab",
   "goal",
-  "cb_00",
+  "section_break_uuzw",
+  "procedure_builder_html",
+  "objectives_tab",
+  "objectives_cards_html",
+  "objectives",
+  "reviews_tab",
+  "quality_reviews_html",
+  "risks_tab",
+  "risks_html",
+  "section_break_mfcp",
+  "risks",
+  "monitoring_tab",
   "frequency",
   "sb_schedule",
   "weekday",
   "date",
-  "procedure",
-  "procedure_tab",
-  "procedure_builder_html",
-  "objectives_tab",
-  "objectives_cards_html",
-  "objectives"
+  "procedure"
  ],
  "fields": [
-  {
-   "fieldname": "details_tab",
-   "fieldtype": "Tab Break",
-   "label": "Details"
-  },
   {
    "fieldname": "goal",
    "fieldtype": "Data",
    "label": "Goal",
    "reqd": 1,
    "unique": 1
-  },
-  {
-   "fieldname": "cb_00",
-   "fieldtype": "Column Break"
   },
   {
    "default": "None",
@@ -73,7 +70,7 @@
   {
    "fieldname": "procedure_tab",
    "fieldtype": "Tab Break",
-   "label": "Procedure Builder"
+   "label": "Procedures"
   },
   {
    "fieldname": "procedure_builder_html",
@@ -81,6 +78,7 @@
    "label": "Procedure Canvas"
   },
   {
+   "depends_on": "eval:!doc.__islocal",
    "fieldname": "objectives_tab",
    "fieldtype": "Tab Break",
    "label": "Objectives"
@@ -96,13 +94,58 @@
    "hidden": 1,
    "label": "Objectives Table",
    "options": "Quality Goal Objective"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "reviews_tab",
+   "fieldtype": "Tab Break",
+   "label": "Reviews"
+  },
+  {
+   "fieldname": "quality_reviews_html",
+   "fieldtype": "HTML",
+   "label": "Quality Reviews"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "monitoring_tab",
+   "fieldtype": "Tab Break",
+   "label": "Monitoring"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "section_break_uuzw",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "risks_tab",
+   "fieldtype": "Tab Break",
+   "label": "Risks"
+  },
+  {
+   "fieldname": "risks_html",
+   "fieldtype": "HTML",
+   "label": "Risks HTML"
+  },
+  {
+   "fieldname": "section_break_mfcp",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "risks",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Risks",
+   "options": "Quality Goal Risks"
   }
  ],
  "index_web_pages_for_search": 1,
- "modified": "2025-05-07 15:00:00.000000",
+ "links": [],
+ "modified": "2026-01-05 14:14:17.726952",
  "modified_by": "Administrator",
  "module": "Quality Management",
  "name": "Quality Goal",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -130,5 +173,9 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }
