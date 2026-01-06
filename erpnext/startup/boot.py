@@ -64,7 +64,9 @@ def boot_session(bootinfo):
 		if fiscal_year:
 			bootinfo.current_fiscal_year = fiscal_year[0]
 
-		bootinfo.sysdefaults.demo_company = frappe.db.get_single_value("Global Defaults", "demo_company")
+		frappe.cache().hdel("shopping_cart_party", frappe.session.user)  # @dokos
+
+		# bootinfo.sysdefaults.demo_company = frappe.db.get_single_value("Global Defaults", "demo_company")
 		bootinfo.sysdefaults.default_ageing_range = frappe.db.get_single_value(
 			"Accounts Settings", "default_ageing_range"
 		)
