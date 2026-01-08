@@ -99,6 +99,16 @@ erpnext.PointOfSale.ItemSelector = class {
 			this.$items_container.addClass(this.item_display_class);
 		}
 
+		if (!items?.length) {
+			this.set_items_not_found_banner();
+			return;
+		}
+
+		if (this.$items_container.hasClass("items-not-found")) {
+			this.$items_container.removeClass("items-not-found");
+			this.$items_container.addClass(this.item_display_class);
+		}
+
 		if (this.hide_images) {
 			this.$items_container.append(this.render_item_list_column_header());
 		}
@@ -122,6 +132,12 @@ erpnext.PointOfSale.ItemSelector = class {
 				this.render_item_list(res?.message?.items, true);
 			});
 		}
+	}
+
+	set_items_not_found_banner() {
+		this.$items_container.removeClass(this.item_display_class);
+		this.$items_container.addClass("items-not-found");
+		this.$items_container.html(__("Items not found."));
 	}
 
 	set_items_not_found_banner() {
@@ -280,6 +296,16 @@ erpnext.PointOfSale.ItemSelector = class {
 		$(this.item_group_field.$wrapper.find(".btn-open")).css("display", "none");
 	}
 
+	set_item_selector_filter_label(value) {
+		const $filter_label = this.$component.find(".label");
+
+		$filter_label.html(value ? __(value) : __("All Items"));
+	}
+
+	hide_open_link_btn() {
+		$(this.item_group_field.$wrapper.find(".btn-open")).css("display", "none");
+	}
+
 	attach_clear_btn() {
 		this.search_field.$wrapper.find(".control-input").append(
 			`<span class="link-btn">
@@ -306,13 +332,6 @@ erpnext.PointOfSale.ItemSelector = class {
 		this.$clear_item_group_btn.on("click", () => {
 			$(this.item_group_field.$input[0]).val("").trigger("input");
 			this.item_group_field.set_focus();
-		});
-	}
-
-	bind_clear_group_on_focus() {
-		// @dokos
-		this.item_group_field.$wrapper.on("focusin", () => {
-			this.item_group_field.$input?.val?.("")?.trigger?.("input");
 		});
 	}
 
