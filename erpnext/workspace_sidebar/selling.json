@@ -687,10 +687,11 @@
    "type": "Link"
   }
  ],
- "modified": "2026-01-02 17:44:08.721891",
+ "modified": "2026-01-08 18:49:11.973725",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Selling",
  "owner": "Administrator",
+ "standard": 1,
  "title": "Selling"
 }

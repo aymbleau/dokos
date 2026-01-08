@@ -192,10 +192,11 @@
    "type": "Link"
   }
  ],
- "modified": "2026-01-02 13:53:50.930215",
+ "modified": "2026-01-08 18:49:11.808066",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Banking",
  "owner": "Administrator",
+ "standard": 1,
  "title": "Banking"
 }

@@ -258,10 +258,15 @@
    "url": ""
   }
  ],
+<<<<<<< HEAD
  "modified": "2026-01-02 14:54:20.640887",
+=======
+ "modified": "2026-01-08 18:49:12.152039",
+>>>>>>> bfbc2957b9 (chore: export sidebars for new schema)
  "modified_by": "Administrator",
  "module": "Assets",
  "name": "Assets",
  "owner": "Administrator",
+ "standard": 1,
  "title": "Assets"
 }
