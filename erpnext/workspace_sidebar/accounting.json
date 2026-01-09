@@ -571,11 +571,10 @@
    "type": "Link"
   }
  ],
- "modified": "2026-01-08 18:49:12.169163",
+ "modified": "2026-01-08 15:04:31.767795",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounting",
  "owner": "Administrator",
- "standard": 1,
  "title": "Accounting"
 }
