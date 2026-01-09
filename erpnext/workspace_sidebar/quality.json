@@ -158,10 +158,11 @@
    "type": "Link"
   }
  ],
- "modified": "2026-01-02 17:39:50.641254",
+ "modified": "2026-01-08 18:49:12.000467",
  "modified_by": "Administrator",
  "module": "Quality Management",
  "name": "Quality",
  "owner": "Administrator",
+ "standard": 1,
  "title": "Quality"
 }
