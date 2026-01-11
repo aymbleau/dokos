@@ -99,7 +99,9 @@
   "payment_request_section",
   "create_pr_in_draft_status",
   "budget_section",
-  "use_legacy_budget_controller"
+  "use_legacy_budget_controller",
+  "france_section",
+  "use_supplier_invoice_number_in_fec"
  ],
  "fields": [
   {
@@ -485,6 +487,24 @@
    "default": "1",
    "description": "Payment Requests made from Sales / Purchase Invoice will be put in Draft explicitly",
    "fieldname": "create_pr_in_draft_status",
+   "label": "Create in Draft Status"
+  },
+  {
+   "fieldname": "france_section",
+   "fieldtype": "Section Break",
+   "label": "France - Fichier des Ecritures Comptables"
+  },
+  {
+   "default": "0",
+   "description": "If checked, the supplier invoice will be added as a reference in purchase invoice. If missing, the purchase invoice number will be used.",
+   "fieldname": "use_supplier_invoice_number_in_fec",
+   "fieldtype": "Check",
+   "label": "Use supplier invoice number in FEC"
+  },
+  {
+   "default": "0",
+   "description": "If checked, the supplier invoice will be added as a reference in purchase invoice. If missing, the purchase invoice number will be used.",
+   "fieldname": "use_supplier_invoice_number_in_fec",
    "fieldtype": "Check",
    "label": "Use supplier invoice number in FEC"
   },
