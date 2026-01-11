@@ -11,7 +11,6 @@
   "holiday_list_name",
   "from_date",
   "to_date",
-  "replaces_holiday_list",
   "column_break_4",
   "total_holidays",
   "add_weekly_holidays",
@@ -149,18 +148,12 @@
    "fieldname": "is_half_day",
    "fieldtype": "Check",
    "label": "Is Half Day"
-  },
-  {
-   "fieldname": "replaces_holiday_list",
-   "fieldtype": "Link",
-   "label": "Replaces holiday list",
-   "options": "Holiday List"
   }
  ],
  "icon": "fa fa-calendar",
  "idx": 1,
  "links": [],
- "modified": "2025-08-28 15:17:05.313383",
+ "modified": "2026-01-10 15:17:05.313383",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Holiday List",

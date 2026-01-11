@@ -231,36 +231,3 @@ def local_country_name(country_code: str) -> str:
 	from babel import Locale
 
 	return Locale.parse(frappe.local.lang, sep="-").territories.get(country_code, country_code)
-
-
-# @Dokos
-def replace_expired_holiday_lists():
-	applicable_holiday_lists = {
-		x.replaces_holiday_list: x.name
-		for x in frappe.get_all(
-			"Holiday List",
-			filters={"from_date": ("<=", nowdate()), "to_date": (">=", nowdate())},
-			fields=["name", "replaces_holiday_list"],
-		)
-		if x.replaces_holiday_list is not None
-	}
-	for dt in frappe.get_all(
-		"DocField",
-		filters={"fieldtype": "Link", "options": "Holiday List", "parent": ("!=", "Holiday List")},
-		fields=["parent", "fieldname"],
-	):
-		if not frappe.model.meta.is_single(dt.parent):
-			for doc in frappe.get_all(
-				dt.parent, filters={dt.fieldname: ("in", applicable_holiday_lists.keys())}
-			):
-				frappe.db.set_value(
-					dt.parent, doc.name, dt.fieldname, applicable_holiday_lists.get(doc.get(dt.fieldname))
-				)
-
-		elif (
-			frappe.model.meta.is_single(dt.parent)
-			and frappe.db.get_single_value(dt.parent, dt.fieldname) in applicable_holiday_lists.keys()
-		):
-			frappe.db.set_value(
-				dt.parent, doc.name, dt.fieldname, applicable_holiday_lists.get(doc.get(dt.fieldname))
-			)
