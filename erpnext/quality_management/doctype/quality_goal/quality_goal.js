@@ -728,7 +728,7 @@ class ProcedureEditor {
 			fields: [
 				{
 					label: __("Procedure Name"),
-					fieldname: "procedure_name",
+					fieldname: "quality_procedure_name",
 					fieldtype: "Data",
 					reqd: 1,
 					default: `${this.frm.doc.name || __("New")} Procedure`,
@@ -738,7 +738,7 @@ class ProcedureEditor {
 			primary_action: (values) => {
 				this.frm.temp_procedure = {
 					doctype: "Quality Procedure",
-					procedure_name: values.procedure_name,
+					quality_procedure_name: values.quality_procedure_name,
 					processes: [],
 				};
 				this.is_dirty = true;
@@ -854,9 +854,7 @@ class ProcedureEditor {
 			<div class="step-content">
 				<div class="step-main">
 					<div class="step-index">${index + 1}</div>
-					<div class="step-description">${frappe.utils.escape_html(
-						process.process_description || __("No description")
-					)}</div>
+					<div class="step-description">${process.process_description || __("No description")}</div>
 				</div>
 				${
 					process.procedure
@@ -865,7 +863,7 @@ class ProcedureEditor {
 						<svg class="icon icon-xs">
 							<use href="#icon-link"></use>
 						</svg>
-						<span>${frappe.utils.escape_html(process.procedure)}</span>
+						<span>${process.procedure}</span>
 					</div>
 				`
 						: ""

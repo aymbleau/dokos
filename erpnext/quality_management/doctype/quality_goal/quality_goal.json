@@ -118,6 +118,7 @@
    "fieldtype": "Section Break"
   },
   {
+   "depends_on": "eval:!doc.__islocal",
    "fieldname": "risks_tab",
    "fieldtype": "Tab Break",
    "label": "Risks"
@@ -141,7 +142,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-01-05 14:14:17.726952",
+ "modified": "2026-01-12 21:02:45.965478",
  "modified_by": "Administrator",
  "module": "Quality Management",
  "name": "Quality Goal",
