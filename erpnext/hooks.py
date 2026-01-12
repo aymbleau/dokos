@@ -4,12 +4,9 @@ app_publisher = "Dokos SAS"
 app_description = """ERP made simple"""
 app_email = "hello@dokos.io"
 app_license = "GNU General Public License (v3)"
-source_link = "https://gitlab.com/dokos/dokos"
-app_logo_url = "/assets/erpnext/images/dokos_logo.svg"
-
-develop_version = "3.x.x-develop"
-required_apps = ["payments"]
-
+source_link = "https://github.com/frappe/erpnext"
+app_logo_url = "/assets/erpnext/images/erpnext-logo.svg"
+app_home = "/desk"
 
 add_to_apps_screen = [
 	{
