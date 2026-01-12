@@ -13,12 +13,8 @@
   "hide_currency_symbol",
   "disable_rounded_total",
   "disable_in_words",
-  "pappers_tab",
-  "pappers_help",
-  "enable_pappers",
-  "section_break_cdgg",
-  "pappers_api_key",
-  "pappers_update_interval"
+  "use_posting_datetime_for_naming_documents",
+  "demo_company"
  ],
  "fields": [
   {
@@ -79,38 +75,19 @@
    "label": "Disable In Words"
   },
   {
-   "depends_on": "eval:doc.country == \"France\"",
-   "fieldname": "pappers_tab",
-   "fieldtype": "Tab Break",
-   "label": "Pappers"
-  },
-  {
-   "fieldname": "pappers_help",
-   "fieldtype": "HTML",
-   "label": "Pappers Help"
-  },
-  {
-   "depends_on": "eval:doc.enable_pappers",
-   "fieldname": "pappers_api_key",
-   "fieldtype": "Password",
-   "label": "API Key"
-  },
-  {
-   "default": "90",
-   "depends_on": "eval:doc.enable_pappers",
-   "fieldname": "pappers_update_interval",
-   "fieldtype": "Int",
-   "label": "Update data every (Days)"
+   "fieldname": "demo_company",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Demo Company",
+   "options": "Company",
+   "read_only": 1
   },
   {
    "default": "0",
-   "fieldname": "enable_pappers",
+   "description": "When checked, the system will use the posting datetime of the document for naming the document instead of the creation datetime of the document.",
+   "fieldname": "use_posting_datetime_for_naming_documents",
    "fieldtype": "Check",
-   "label": "Enable Pappers"
-  },
-  {
-   "fieldname": "section_break_cdgg",
-   "fieldtype": "Section Break"
+   "label": "Use Posting Datetime for Naming Documents"
   }
  ],
  "grid_page_length": 50,
@@ -120,7 +97,7 @@
  "in_create": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-01-02 18:13:13.421866",
+ "modified": "2026-01-12 09:45:59.819161",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Global Defaults",
