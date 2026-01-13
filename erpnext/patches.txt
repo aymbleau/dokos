@@ -279,6 +279,7 @@ erpnext.patches.dokos.v4_0.move_payment_gateway_to_mop_accounts
 erpnext.patches.dokos.v5_0.migrate_venue_module
 erpnext.patches.dokos.v4_0.migrate_shipping_tax_to_item_tax_template
 erpnext.patches.dokos.v4_0.update_pappers_fields #2025-06-10
+erpnext.patches.dokos.v5_0.remove_siren_number_custom_field
 
 
 [post_model_sync]
