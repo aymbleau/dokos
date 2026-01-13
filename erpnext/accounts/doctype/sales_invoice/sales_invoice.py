@@ -488,6 +488,8 @@ class SalesInvoice(SellingController):
 			self.update_stock_reservation_entries()
 			self.update_stock_ledger()
 
+		self.render_remarks()  # @dokos
+
 		self.split_asset_based_on_sale_qty()
 
 		self.process_asset_depreciation()
