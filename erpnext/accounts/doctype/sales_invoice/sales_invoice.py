@@ -522,6 +522,8 @@ class SalesInvoice(SellingController):
 
 		self.update_time_sheet(None if (self.is_return and self.return_against) else self.name)
 
+		self.update_unreconciled_amount()  # @dokos
+
 		if frappe.get_single_value("Selling Settings", "sales_update_frequency") == "Each Transaction":
 			update_company_current_month_sales(self.company)
 			self.update_project()
