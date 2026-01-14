@@ -39,14 +39,20 @@ class BookingCreditLedger(Document):
 			.where(booking_credit.status == "Active")
 			.where(booking_credit.docstatus == 1)
 			.where(booking_credit.date <= getdate(self.date))
+			.where((booking_credit.expiration_date.isnull()) | (booking_credit.expiration_date >= getdate(self.date)))
 			.orderby(booking_credit.expiration_date)
 			.orderby(booking_credit.date)
 		)
 
 		if self.user:
-			query = query.where(booking_credit.user.isnull() | (booking_credit.user == self.user))
+			query = query.where(
+				booking_credit.user.isnull()
+				| (booking_credit.user == "")
+				| (booking_credit.user == self.user)
+			)
+
 		else:
-			query = query.where(booking_credit.user == "")
+			query = query.where(booking_credit.user.isnull() | (booking_credit.user == ""))
 
 		booking_credits = query.run(as_dict=True)
 
@@ -54,13 +60,18 @@ class BookingCreditLedger(Document):
 			frappe.throw(_("Please add some booking credits before making a deduction"))
 
 		total_credits = cint(self.credits) * -1
+		remaining = total_credits
 		for bc in booking_credits:
-			remaining = self.set_fifo_balance(bc, total_credits)
+			remaining = self.set_fifo_balance(bc, remaining)
 			if not remaining:
 				break
 
-	def set_fifo_balance(self, booking_credit, total_credits):
-		usable_balance = min(cint(booking_credit.balance), total_credits)
+		if remaining:
+			frappe.throw(_("Please add some booking credits before making a deduction"))
+
+	def set_fifo_balance(self, booking_credit, credits_needed):
+		usable_balance = min(cint(booking_credit.balance), credits_needed)
+
 
 		doc = frappe.get_doc("Booking Credit", booking_credit.name)
 		doc.append(
@@ -72,8 +83,7 @@ class BookingCreditLedger(Document):
 		doc.flags.ignore_mandatory = True
 		doc.save()
 
-		total_credits -= usable_balance
-		return total_credits
+		return credits_needed - usable_balance
 
 
 def create_ledger_entry(**kwargs):
