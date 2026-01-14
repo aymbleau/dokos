@@ -13,6 +13,7 @@
   "no_overlap_per_item",
   "sync_with_google_calendar",
   "allow_event_cancellation",
+  "check_credits_valid_at_booking_date",
   "display_subscriptions_in_calendar",
   "cancellation_delay",
   "refund_credit",
@@ -210,11 +211,17 @@
    "fieldtype": "Link",
    "label": "Day UOM",
    "options": "UOM"
+  },
+  {
+   "default": "0",
+   "fieldname": "check_credits_valid_at_booking_date",
+   "fieldtype": "Check",
+   "label": "Credits must be valid on booking start date"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2024-03-24 15:25:05.173966",
+ "modified": "2025-01-14 15:25:05.173966",
  "modified_by": "Administrator",
  "module": "Venue",
  "name": "Venue Settings",
