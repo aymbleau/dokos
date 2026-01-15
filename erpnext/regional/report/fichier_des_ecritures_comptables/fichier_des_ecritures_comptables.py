@@ -34,7 +34,7 @@ def validate_filters(filters):
 	if getdate(filters.get("to_date")) < getdate(filters.get("from_date")):
 		frappe.throw(_("From date must be before To date"))
 
-	fiscal_year = get_fiscal_year(filters.get("fiscal_year"))
+	fiscal_year = get_fiscal_year(fiscal_year=filters.get("fiscal_year"))
 	if not (fiscal_year[1] <= getdate(filters.get("from_date")) <= fiscal_year[2]):
 		frappe.throw(_("From date must be within fiscal year {0}").format(fiscal_year[0]))
 
