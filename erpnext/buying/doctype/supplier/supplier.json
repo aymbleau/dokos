@@ -397,7 +397,7 @@
   },
   {
    "fieldname": "primary_address",
-   "fieldtype": "Text",
+   "fieldtype": "Text Editor",
    "label": "Primary Address",
    "read_only": 1
   },
@@ -583,7 +583,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2025-12-26 12:12:58.796258",
+ "modified": "2026-01-16 15:56:31.139206",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier",
