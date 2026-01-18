@@ -813,6 +813,8 @@ def get_profit_and_loss_summary(filters=None):
 	from frappe.desk.query_report import run
 	# @dokos
 
+	indexes = {"Income": 0, "Expense": 1, "Profit": 2}
+
 	value = 0.0
 	if filters:
 		filters = frappe.parse_json(filters)
@@ -828,8 +830,7 @@ def get_profit_and_loss_summary(filters=None):
 		result = run(report_name="Profit and Loss Statement", filters=report_filters)
 		summary = result.get("report_summary")
 
-		indicator = filters.get("indicator")
-		index = 0 if indicator == "Income" else (2 if indicator == "Expense" else 4)
+		index = indexes[filters.get("indicator")]
 		value = summary[index].get("value")
 
 	return {
