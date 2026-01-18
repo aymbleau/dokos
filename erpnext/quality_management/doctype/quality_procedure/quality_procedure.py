@@ -47,30 +47,29 @@ class QualityProcedure(NestedSet):
 		self.set_parent()
 		self.add_child_to_parent()
 
-	def on_trash(self):
+	def on_trash(self, allow_root_deletion=True):  # @dokos
 		# clear from child table (sub procedures)
-		frappe.db.sql(
-			"""update `tabQuality Procedure Process`
-			set `procedure`='' where `procedure`=%s""",
-			self.name,
-		)
-		NestedSet.on_trash(self, allow_root_deletion=True)
+		for process in frappe.get_all("Quality Procedure Process", filters={"procedure": self.name}):
+			frappe.db.set_value("Quality Procedure Process", process.name, "procedure", None)
+
+		super().on_trash(allow_root_deletion=allow_root_deletion)  # @dokos
 
 	def check_for_incorrect_child(self):
 		for process in self.processes:
 			if process.procedure:
 				self.is_group = 1
 				# Check if any child process belongs to another parent.
-				parent_quality_procedure = frappe.db.get_value(
-					"Quality Procedure", process.procedure, "parent_quality_procedure"
-				)
-				if parent_quality_procedure and parent_quality_procedure != self.name:
-					frappe.throw(
-						_("{0} already has a Parent Procedure {1}.").format(
-							frappe.bold(process.procedure), frappe.bold(parent_quality_procedure)
-						),
-						title=_("Invalid Child Procedure"),
-					)
+				# @dokos: do not enforce a single link between parent and child procedures
+				# parent_quality_procedure = frappe.db.get_value(
+				# 	"Quality Procedure", process.procedure, "parent_quality_procedure"
+				# )
+				# if parent_quality_procedure and parent_quality_procedure != self.name:
+				# 	frappe.throw(
+				# 		_("{0} already has a Parent Procedure {1}.").format(
+				# 			frappe.bold(process.procedure), frappe.bold(parent_quality_procedure)
+				# 		),
+				# 		title=_("Invalid Child Procedure"),
+				# 	)
 
 	def set_parent(self):
 		"""Set `Parent Procedure` in `Child Procedures`"""
@@ -95,9 +94,15 @@ class QualityProcedure(NestedSet):
 					old_child_procedures.difference(current_child_procedures)
 				):
 					for child_procedure in removed_child_procedures:
-						frappe.db.set_value(
-							"Quality Procedure", child_procedure, "parent_quality_procedure", None
-						)
+						if (
+							frappe.db.get_value(
+								"Quality Procedure", child_procedure, "parent_quality_procedure"
+							)
+							== self.name
+						):  # @dokos
+							frappe.db.set_value(
+								"Quality Procedure", child_procedure, "parent_quality_procedure", None
+							)
 
 	def add_child_to_parent(self):
 		"""Add `Child Procedure` to `Parent Procedure`"""
