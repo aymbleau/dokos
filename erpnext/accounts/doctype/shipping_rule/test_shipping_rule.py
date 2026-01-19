@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
-import unittest
+
+import unittest  # @dokos
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -126,7 +127,7 @@ class TestShippingRule(IntegrationTestCase):
 		self.assertEqual(si.total_taxes_and_charges, 10.0)
 		self.assertEqual(si.grand_total, 110.0)
 
-	@unittest.skip("Not working yet.")
+	@unittest.skip("Not working yet.")  # @dokos
 	def test_complex_custom_formula(self):
 		shipping_rule = frappe.copy_doc(self.globalTestRecords["Shipping Rule"][0])
 		shipping_rule.conditions = []

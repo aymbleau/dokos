@@ -1,7 +1,7 @@
 import json
 
 import frappe
-from frappe import _
+from frappe import _  # @dokos
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 

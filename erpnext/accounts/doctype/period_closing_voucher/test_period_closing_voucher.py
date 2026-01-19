@@ -1,7 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
-import unittest
-from typing import TYPE_CHECKING
+
+from typing import TYPE_CHECKING  # @dokos
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -12,7 +12,7 @@ from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journ
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.accounts.utils import get_fiscal_year
 
-if TYPE_CHECKING:
+if TYPE_CHECKING:  # @dokos
 	from erpnext.accounts.doctype.accounting_journal.accounting_journal import AccountingJournal
 
 

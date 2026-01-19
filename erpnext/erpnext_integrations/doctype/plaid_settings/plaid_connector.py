@@ -2,7 +2,6 @@
 # For license information, please see license.txt
 
 import frappe
-import requests
 from frappe import _
 from plaid import Client
 from plaid.errors import APIError, InvalidRequestError, ItemError

@@ -4,7 +4,6 @@
 # For license information, please see license.txt
 import copy
 import json
-import math
 
 import frappe
 from frappe import _, bold

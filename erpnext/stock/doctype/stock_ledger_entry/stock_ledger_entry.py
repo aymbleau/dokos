@@ -5,7 +5,7 @@
 from datetime import date
 
 import frappe
-from frappe import _, bold
+from frappe import _
 from frappe.core.doctype.role.role import get_users
 from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
@@ -15,7 +15,6 @@ from erpnext.accounts.utils import get_fiscal_year
 from erpnext.controllers.item_variant import ItemTemplateCannotHaveStock
 from erpnext.stock.doctype.inventory_dimension.inventory_dimension import get_inventory_dimensions
 from erpnext.stock.serial_batch_bundle import SerialBatchBundle
-from erpnext.stock.stock_ledger import get_previous_sle
 
 
 class StockFreezeError(frappe.ValidationError):
@@ -319,12 +318,10 @@ class StockLedgerEntry(Document):
 					where docstatus = 1 and is_cancelled = 0 and item_code = %s
 					and warehouse = %s""",
 					(self.item_code, self.warehouse),
-				)[0][0]
+				)[0][0]  # type: ignore
 
-				cur_doc_posting_datetime = "%s %s" % (
-					self.posting_date,
-					self.get("posting_time") or "00:00:00",
-				)
+				posting_time = self.get("posting_time") or "00:00:00"  # @dokos
+				cur_doc_posting_datetime = f"{self.posting_date} {posting_time}"  # @dokos
 
 				if last_transaction_time and get_datetime(cur_doc_posting_datetime) < get_datetime(
 					last_transaction_time
