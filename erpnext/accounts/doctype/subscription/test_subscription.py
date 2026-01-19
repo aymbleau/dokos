@@ -10,8 +10,6 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils.data import (
 	add_days,
 	add_months,
-	add_to_date,
-	cint,
 	date_diff,
 	getdate,
 	nowdate,

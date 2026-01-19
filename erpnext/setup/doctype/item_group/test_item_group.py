@@ -125,7 +125,7 @@ class TestItem(IntegrationTestCase):
 	def test_delete_leaf(self):
 		# for checking later
 		parent_item_group = frappe.db.get_value("Item Group", "_Test Item Group B - 3", "parent_item_group")
-		rgt = frappe.db.get_value("Item Group", parent_item_group, "rgt")
+		frappe.db.get_value("Item Group", parent_item_group, "rgt")  # @dokos
 
 		ancestors = get_ancestors_of("Item Group", "_Test Item Group B - 3")
 		ancestors = frappe.db.sql(

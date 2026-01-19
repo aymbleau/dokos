@@ -4,7 +4,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import add_to_date, cint, flt, get_datetime, getdate
+from frappe.utils import add_to_date, cint, flt, get_date_str, get_datetime, getdate  # @dokos
 from pypika import functions as fn
 
 from erpnext.deprecation_dumpster import deprecated

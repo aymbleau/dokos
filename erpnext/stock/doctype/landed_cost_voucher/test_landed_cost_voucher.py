@@ -430,7 +430,7 @@ class TestLandedCostVoucher(IntegrationTestCase):
 			do_not_save=True,
 		)
 		pr.items[0].cost_center = "Main - TCP1"
-		for x in range(2):
+		for _ in range(2):  # @dokos
 			pr.append(
 				"items",
 				{

@@ -318,12 +318,10 @@ class StockLedgerEntry(Document):
 					where docstatus = 1 and is_cancelled = 0 and item_code = %s
 					and warehouse = %s""",
 					(self.item_code, self.warehouse),
-				)[0][0]
+				)[0][0]  # type: ignore
 
-				cur_doc_posting_datetime = "%s %s" % (
-					self.posting_date,
-					self.get("posting_time") or "00:00:00",
-				)
+				posting_time = self.get("posting_time") or "00:00:00"  # @dokos
+				cur_doc_posting_datetime = f"{self.posting_date} {posting_time}"  # @dokos
 
 				if last_transaction_time and get_datetime(cur_doc_posting_datetime) < get_datetime(
 					last_transaction_time

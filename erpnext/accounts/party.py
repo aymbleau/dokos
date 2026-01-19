@@ -11,12 +11,14 @@ from frappe.query_builder.functions import Abs, Date, Sum
 from frappe.utils import (
 	add_days,
 	add_months,
+	add_years,  # @dokos
 	cint,
 	cstr,
 	date_diff,
 	flt,
 	formatdate,
 	get_last_day,
+	get_timestamp,  # @dokos
 	getdate,
 	nowdate,
 )

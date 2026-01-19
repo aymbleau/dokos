@@ -32,7 +32,7 @@ class TestSalesPaymentSummary(IntegrationTestCase):
 	def test_get_mode_of_payments(self):
 		filters = get_filters()
 
-		for dummy in range(2):
+		for _ in range(2):  # @dokos
 			si = create_sales_invoice_record()
 			si.insert()
 			si.submit()
@@ -52,8 +52,8 @@ class TestSalesPaymentSummary(IntegrationTestCase):
 			pe.submit()
 
 		mop = get_mode_of_payments(filters)
-		self.assertTrue("Credit Card" in list(mop.values())[0])
-		self.assertTrue("Cash" in list(mop.values())[0])
+		self.assertTrue("Credit Card" in next(iter(mop.values())))  # @dokos
+		self.assertTrue("Cash" in next(iter(mop.values())))  # @dokos
 
 		# Cancel all Cash payment entry and check if this mode of payment is still fetched.
 		payment_entries = frappe.get_all(
@@ -66,13 +66,13 @@ class TestSalesPaymentSummary(IntegrationTestCase):
 			pe.cancel()
 
 		mop = get_mode_of_payments(filters)
-		self.assertTrue("Credit Card" in list(mop.values())[0])
-		self.assertTrue("Cash" not in list(mop.values())[0])
+		self.assertTrue("Credit Card" in next(iter(mop.values())))  # @dokos
+		self.assertTrue("Cash" not in next(iter(mop.values())))  # @dokos
 
 	def test_get_mode_of_payments_details(self):
 		filters = get_filters()
 
-		for dummy in range(2):
+		for _ in range(2):  # @dokos
 			si = create_sales_invoice_record()
 			si.insert()
 			si.submit()
@@ -93,7 +93,7 @@ class TestSalesPaymentSummary(IntegrationTestCase):
 
 		mopd = get_mode_of_payment_details(filters)
 
-		mopd_values = list(mopd.values())[0]
+		mopd_values = next(iter(mopd.values()))
 		for mopd_value in mopd_values:
 			if mopd_value[0] == "Credit Card":
 				cc_init_amount = mopd_value[1]
@@ -109,7 +109,7 @@ class TestSalesPaymentSummary(IntegrationTestCase):
 			pe.cancel()
 
 		mopd = get_mode_of_payment_details(filters)
-		mopd_values = list(mopd.values())[0]
+		mopd_values = next(iter(mopd.values()))
 		for mopd_value in mopd_values:
 			if mopd_value[0] == "Credit Card":
 				cc_final_amount = mopd_value[1]
