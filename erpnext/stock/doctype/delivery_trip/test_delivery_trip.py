@@ -2,7 +2,6 @@
 # See license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, flt, now_datetime, nowdate
 
 import erpnext
@@ -10,10 +9,10 @@ from erpnext.stock.doctype.delivery_trip.delivery_trip import (
 	get_contact_and_address,
 	notify_customers,
 )
-from erpnext.tests.utils import create_test_contact_and_address
+from erpnext.tests.utils import ERPNextTestSuite, create_test_contact_and_address
 
 
-class TestDeliveryTrip(IntegrationTestCase):
+class TestDeliveryTrip(ERPNextTestSuite):
 	def setUp(self):
 		super().setUp()
 		driver = create_driver()
