@@ -8,7 +8,7 @@ source_link = "https://gitlab.com/dokos/dokos"
 app_logo_url = "/assets/erpnext/images/dokos_logo.svg"
 app_home = "/desk"
 
-develop_version = "3.x.x-develop"
+develop_version = "5.x.x-develop"
 required_apps = ["payments"]
 
 add_to_apps_screen = [
@@ -22,8 +22,6 @@ add_to_apps_screen = [
 		"workspaces": "erpnext.get_workspaces",
 	},
 ]
-
-develop_version = "17.x.x-develop"
 
 app_include_js = "erpnext.bundle.js"
 app_include_css = "erpnext.bundle.css"
