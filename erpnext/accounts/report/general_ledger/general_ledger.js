@@ -235,7 +235,7 @@ frappe.query_reports["General Ledger"] = {
 		},
 	],
 	collapsible_filters: true,
-	seperate_check_filters: true,
+	separate_check_filters: true,
 	formatter: function (value, row, column, data, default_formatter) {
 		// @dokos
 		if (
