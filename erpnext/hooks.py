@@ -8,7 +8,7 @@ source_link = "https://gitlab.com/dokos/dokos"
 app_logo_url = "/assets/erpnext/images/dokos_logo.svg"
 app_home = "/desk"
 
-develop_version = "5.x.x-develop"
+develop_version = "6.x.x-develop"
 required_apps = ["payments"]
 
 add_to_apps_screen = [
