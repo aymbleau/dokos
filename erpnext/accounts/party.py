@@ -927,6 +927,7 @@ def get_dashboard_info(party_type, party, loyalty_program=None):
 		doctype,
 		filters={
 			"docstatus": 1,
+			"is_down_payment_invoice": 0,  # @dokos: Exclude down-payments from dashboard total
 			party_type.lower(): party,
 			"posting_date": (
 				"between",
