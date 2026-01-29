@@ -24,6 +24,9 @@ class TestPartySpecificItem(IntegrationTestCase):
 		self.supplier = frappe.get_last_doc("Supplier")
 		self.item = frappe.get_last_doc("Item")
 
+	def tearDown(self):
+		frappe.db.delete("Party Specific Item")
+
 	def test_item_query_for_customer(self):
 		create_party_specific_item(
 			party_type="Customer",
