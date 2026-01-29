@@ -1,5 +1,4 @@
 # Dokos
-
 Dokos is a 100% open-source management software that is based on ERPNext.
 It is distributed under the GPLv3 license.
 
