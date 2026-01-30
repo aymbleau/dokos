@@ -23,10 +23,6 @@ class TestUtils(ERPNextTestSuite):
 		make_test_objects("Address", ADDRESS_RECORDS)
 		frappe.db.delete("Stock Ledger Entry")
 
-	@classmethod
-	def tearDownClass(cls):
-		frappe.db.rollback()
-
 	def test_get_party_shipping_address(self):
 		address = get_party_shipping_address("Customer", "_Test Customer 1")
 		self.assertEqual(address, "_Test Billing Address 2 Title-Billing")
