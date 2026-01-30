@@ -27,6 +27,33 @@ class TestSubscription(ERPNextTestSuite):
 		reset_settings()
 		frappe.db.set_value("Company", "_Test Company", "accounts_frozen_till_date", None)
 
+	def test_create_subscription_with_trial_with_correct_period(self):
+		subscription = create_subscription(
+			trial_period_start=nowdate(), trial_period_end=add_months(nowdate(), 1)
+		)
+		self.assertEqual(subscription.trial_period_start, nowdate())
+		self.assertEqual(subscription.trial_period_end, add_months(nowdate(), 1))
+		self.assertEqual(
+			add_days(subscription.trial_period_end, 1), get_date_str(subscription.current_invoice_start)
+		)
+		self.assertEqual(
+			add_to_date(subscription.current_invoice_start, months=1, days=-1),
+			get_date_str(subscription.current_invoice_end),
+		)
+		self.assertEqual(subscription.invoices, [])
+		self.assertEqual(subscription.status, "Trialing")
+
+	def test_create_subscription_without_trial_with_correct_period(self):
+		subscription = create_subscription()
+		self.assertEqual(subscription.trial_period_start, None)
+		self.assertEqual(subscription.trial_period_end, None)
+		self.assertEqual(subscription.current_invoice_start, nowdate())
+		self.assertEqual(subscription.current_invoice_end, add_to_date(nowdate(), months=1, days=-1))
+		# No invoice is created
+		self.assertEqual(len(subscription.invoices), 0)
+		self.assertEqual(subscription.status, "Active")
+
+	def test_create_subscription_trial_with_wrong_dates(self):
 		subscription = create_subscription(
 			**{
 				"start": current_date,
