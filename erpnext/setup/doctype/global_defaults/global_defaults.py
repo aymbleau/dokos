@@ -39,6 +39,8 @@ class GlobalDefaults(Document):
 		disable_rounded_total: DF.Check
 		enable_pappers: DF.Check
 		hide_currency_symbol: DF.Literal["", "No", "Yes"]
+		pappers_api_key: DF.Password | None
+		pappers_update_interval: DF.Int
 		use_posting_datetime_for_naming_documents: DF.Check
 	# end: auto-generated types
 
