@@ -14,7 +14,12 @@
   "disable_rounded_total",
   "disable_in_words",
   "use_posting_datetime_for_naming_documents",
-  "demo_company"
+  "pappers_tab",
+  "pappers_help",
+  "enable_pappers",
+  "section_break_cdgg",
+  "pappers_api_key",
+  "pappers_update_interval"
  ],
  "fields": [
   {
@@ -75,13 +80,39 @@
    "label": "Disable In Words"
   },
   {
-   "fieldname": "demo_company",
-   "fieldtype": "Link",
-   "hidden": 1,
-   "label": "Demo Company",
-   "options": "Company",
-   "read_only": 1
+   "depends_on": "eval:doc.country == \"France\"",
+   "fieldname": "pappers_tab",
+   "fieldtype": "Tab Break",
+   "label": "Pappers"
   },
+  {
+   "fieldname": "pappers_help",
+   "fieldtype": "HTML",
+   "label": "Pappers Help"
+  },
+  {
+   "depends_on": "eval:doc.enable_pappers",
+   "fieldname": "pappers_api_key",
+   "fieldtype": "Password",
+   "label": "API Key"
+  },
+  {
+   "default": "90",
+   "depends_on": "eval:doc.enable_pappers",
+   "fieldname": "pappers_update_interval",
+   "fieldtype": "Int",
+   "label": "Update data every (Days)"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_pappers",
+   "fieldtype": "Check",
+   "label": "Enable Pappers"
+  },
+  {
+   "fieldname": "section_break_cdgg",
+   "fieldtype": "Section Break"
+  }, 
   {
    "default": "0",
    "description": "When checked, the system will use the posting datetime of the document for naming the document instead of the creation datetime of the document.",
