@@ -40,7 +40,9 @@ class QuotationItem(Document):
 		distributed_discount_amount: DF.Currency
 		grant_commission: DF.Check
 		gross_profit: DF.Currency
-		gross_profit_calculation_rule: DF.Literal["Valuation Rate", "Last Purchase Rate", "Supplier Cost Price"]
+		gross_profit_calculation_rule: DF.Literal[
+			"Valuation Rate", "Last Purchase Rate", "Supplier Cost Price"
+		]
 		gross_profit_percentage: DF.Percent
 		has_alternative_item: DF.Check
 		image: DF.Attach | None
@@ -58,6 +60,7 @@ class QuotationItem(Document):
 		markup_percentage: DF.Percent
 		net_amount: DF.Currency
 		net_rate: DF.Currency
+		ordered_qty: DF.Float
 		page_break: DF.Check
 		parent: DF.Data
 		parentfield: DF.Data
@@ -84,4 +87,3 @@ class QuotationItem(Document):
 		weight_per_unit: DF.Float
 		weight_uom: DF.Link | None
 	# end: auto-generated types
-
