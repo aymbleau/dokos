@@ -2511,10 +2511,12 @@ class TestAccountsController(IntegrationTestCase):
 		si.set_posting_time = 1
 		si.posting_date = "2025-12-31"
 		si.save()
+		si.submit()  # @dokos
 		self.assertEqual(si.name, "SI-12-2025-00001")
 
 		si = create_sales_invoice(do_not_save=True)
 		si.set_posting_time = 1
 		si.posting_date = "2026-01-01"
 		si.save()
+		si.submit()  # @dokos
 		self.assertEqual(si.name, "SI-01-2026-00002")
