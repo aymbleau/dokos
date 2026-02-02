@@ -27,6 +27,11 @@ class TestPappers(IntegrationTestCase):
 		frappe.flags.country = "France"
 		setup_custom_fields()
 
+	@classmethod
+	def tearDownClass(cls) -> None:
+		super().tearDownClass()
+		frappe.flags.country = None
+
 	def setUp(self):
 		super().setUp()
 
