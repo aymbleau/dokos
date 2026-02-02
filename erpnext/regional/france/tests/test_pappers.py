@@ -29,8 +29,8 @@ class TestPappers(IntegrationTestCase):
 
 	@classmethod
 	def tearDownClass(cls) -> None:
-		super().tearDownClass()
 		frappe.flags.country = None
+		frappe.delete_doc("Custom Field", "Company-siren_number")
 
 	def setUp(self):
 		super().setUp()
