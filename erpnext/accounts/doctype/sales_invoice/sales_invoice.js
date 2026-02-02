@@ -45,6 +45,7 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 			"Serial and Batch Bundle",
 			"Archived Document",
 			"Bank Transaction",
+			"Packing Slip",
 		];
 
 		if (!this.frm.doc.__islocal && !this.frm.doc.customer && this.frm.doc.debit_to) {
