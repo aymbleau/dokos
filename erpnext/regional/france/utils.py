@@ -157,7 +157,6 @@ def generate_carry_forward_entry(doc):
 		opening_entries.append(opening_entry)
 
 	if opening_entries:
-		print("opening_entries", opening_entries)
 		make_gl_entries(opening_entries, merge_entries=False)
 
 
