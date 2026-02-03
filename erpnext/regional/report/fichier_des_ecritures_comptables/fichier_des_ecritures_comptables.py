@@ -4,11 +4,17 @@
 import io
 import zipfile
 
+from collections import defaultdict
+
 import frappe
 from frappe import _
+from frappe import qb
+from frappe.query_builder.functions import Max
 from frappe.utils import cstr, format_date, format_datetime, get_datetime, getdate, sbool
 
 from erpnext.accounts.utils import get_fiscal_year
+
+from erpnext.accounts.doctype.account_closing_balance.account_closing_balance import get_previous_closing_entries
 
 
 def execute(filters=None):
@@ -86,8 +92,8 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 
 	debit = frappe.query_builder.functions.Sum(gle.debit).as_("debit")
 	credit = frappe.query_builder.functions.Sum(gle.credit).as_("credit")
-	debit_currency = frappe.query_builder.functions.Sum(gle.debit_in_account_currency).as_("debitCurr")
-	credit_currency = frappe.query_builder.functions.Sum(gle.credit_in_account_currency).as_("creditCurr")
+	debit_currency = frappe.query_builder.functions.Sum(gle.debit_in_transaction_currency).as_("debitCurr")
+	credit_currency = frappe.query_builder.functions.Sum(gle.credit_in_transaction_currency).as_("creditCurr")
 
 	query = (
 		frappe.qb.from_(gle)
@@ -121,6 +127,7 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 			gle.against_voucher_type,
 			gle.against_voucher,
 			gle.account_currency,
+			gle.transaction_currency,
 			gle.against,
 			gle.party_type,
 			gle.party,
@@ -149,10 +156,10 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 		.where(
 			(gle.company == company)
 			& (gle.fiscal_year == fiscal_year)
-			& (gle.voucher_type != "Period Closing Voucher")
+			& ((gle.voucher_type != "Period Closing Voucher") | (gle.is_opening == "Yes"))
 		)
 		.groupby(gle.voucher_type, gle.voucher_no, gle.account, gle.name, gle.ecriturenum)
-		.orderby(gle.accounting_journal, gle.ecriturenum, gle.posting_date)
+		.orderby(gle.posting_date, gle.ecriturenum)
 	)
 
 	if from_date:
@@ -177,7 +184,7 @@ def get_result(company, fiscal_year, from_date, to_date):
 	company_currency = frappe.get_cached_value("Company", company, "default_currency")
 	accounts = frappe.get_all(
 		"Account",
-		filters={"Company": company},
+		filters={"company": company},
 		fields=["name", "account_number", "account_name"],
 	)
 	journal_codes = {
@@ -189,13 +196,11 @@ def get_result(company, fiscal_year, from_date, to_date):
 		for j in frappe.get_all("Accounting Journal", fields=["journal_code", "journal_name"])
 	}
 
-	party_data = [x for x in data if x.get("against_voucher")]
-
 	for d in data:
 		JournalCode = journal_codes.get(
 			d.get("accounting_journal")
 		)  # or re.split("-|/|[0-9]", d.get("voucher_no"))[0]
-		EcritureNum = d.get("ecriturenum") or d.get("accounting_entry_number")
+		EcritureNum = d.get("ecriturenum") or ""
 
 		EcritureDate = format_datetime(d.get("GlPostDate"), "yyyyMMdd")
 
@@ -271,10 +276,11 @@ def get_result(company, fiscal_year, from_date, to_date):
 		if d.debit == d.credit == 0:
 			continue
 
-		Idevise = d.get("account_currency")
+		Idevise = d.get("transaction_currency")
 
-		DateLet = get_date_let(d, party_data) if d.get("against_voucher") else None
-		EcritureLet = d.get("against_voucher", "") if DateLet else ""
+		lettrage = get_let(d)
+		DateLet = lettrage.get("datelet")
+		EcritureLet = lettrage.get("ecriturelet")
 
 		Montantdevise = None
 		if Idevise != company_currency:
@@ -311,32 +317,42 @@ def get_result(company, fiscal_year, from_date, to_date):
 	return result
 
 
-def get_date_let(d, data):
-	let_dates = [
-		x.get("GlPostDate")
-		for x in data
-		if (
-			x.get("against_voucher") == d.get("against_voucher")
-			and x.get("against_voucher_type") == d.get("against_voucher_type")
-			and x.get("party") == d.get("party")
+def get_let(d):
+	ple = qb.DocType("Payment Ledger Entry")
+	query = (
+		qb.from_(ple)
+		.select(
+			Max(ple.posting_date).as_("posting_date"),
+			ple.voucher_no,
+			ple.voucher_type,
 		)
-	]
-
-	if not let_dates or len(let_dates) == 1:
-		let_vouchers = frappe.get_all(
-			"GL Entry",
-			filters={
-				"against_voucher": d.get("against_voucher"),
-				"against_voucher_type": d.get("against_voucher_type"),
-				"party": d.get("party"),
-			},
-			fields=["posting_date"],
+		.where(ple.delinked == 0)
+		.where(
+			(
+				(ple.against_voucher_type == d.get("voucher_type")) &
+				(ple.against_voucher_no == d.get("voucher_no")) &
+				(ple.voucher_no != d.get("voucher_no"))
+			) | (
+				(ple.voucher_type == d.get("voucher_type")) &
+				(ple.against_voucher_no != d.get("voucher_no")) &
+				(ple.voucher_no == d.get("voucher_no"))
+			)
 		)
+	)
 
-		if len(let_vouchers) > 1:
-			return format_datetime(max([x.get("posting_date") for x in let_vouchers]), "yyyyMMdd")
+	let = query.run(as_dict=True)
 
-	return format_datetime(max(let_dates), "yyyyMMdd") if len(let_dates) > 1 else None
+	if not let or not let[0].posting_date:
+		return {
+			"datelet": None,
+			"ecriturelet": ""
+		}
+
+
+	return {
+		"datelet": format_datetime(let[0].posting_date, "yyyyMMdd"),
+		"ecriturelet": f"{let[0].voucher_type}::{let[0].voucher_no}"
+	}
 
 
 def order_data(data):
