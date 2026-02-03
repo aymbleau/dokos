@@ -8,13 +8,14 @@
  "engine": "InnoDB",
  "field_order": [
   "customer_section",
+  "company",
+  "company_tax_id",
   "naming_series",
   "company",
   "company_tax_id",
   "customer",
   "customer_name",
   "tax_id",
-  "tax_category",
   "column_break1",
   "posting_date",
   "posting_time",
@@ -2055,7 +2056,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2026-01-29 21:22:30.074645",
+ "modified": "2026-02-03 14:09:44.347133",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
