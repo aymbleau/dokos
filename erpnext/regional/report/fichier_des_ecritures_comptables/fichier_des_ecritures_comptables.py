@@ -156,10 +156,10 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 		.where(
 			(gle.company == company)
 			& (gle.fiscal_year == fiscal_year)
-			& (gle.voucher_type != "Period Closing Voucher")
+			& ((gle.voucher_type != "Period Closing Voucher") | (gle.is_opening == "Yes"))
 		)
 		.groupby(gle.voucher_type, gle.voucher_no, gle.account, gle.name, gle.ecriturenum)
-		.orderby(gle.accounting_journal, gle.ecriturenum, gle.posting_date)
+		.orderby(gle.posting_date, gle.ecriturenum)
 	)
 
 	if from_date:
@@ -184,7 +184,7 @@ def get_result(company, fiscal_year, from_date, to_date):
 	company_currency = frappe.get_cached_value("Company", company, "default_currency")
 	accounts = frappe.get_all(
 		"Account",
-		filters={"Company": company},
+		filters={"company": company},
 		fields=["name", "account_number", "account_name"],
 	)
 	journal_codes = {
@@ -200,7 +200,7 @@ def get_result(company, fiscal_year, from_date, to_date):
 		JournalCode = journal_codes.get(
 			d.get("accounting_journal")
 		)  # or re.split("-|/|[0-9]", d.get("voucher_no"))[0]
-		EcritureNum = d.get("ecriturenum")
+		EcritureNum = d.get("ecriturenum") or ""
 
 		EcritureDate = format_datetime(d.get("GlPostDate"), "yyyyMMdd")
 
