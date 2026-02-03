@@ -14,6 +14,7 @@
   "customer",
   "customer_name",
   "tax_id",
+  "tax_category",
   "column_break1",
   "posting_date",
   "posting_time",
