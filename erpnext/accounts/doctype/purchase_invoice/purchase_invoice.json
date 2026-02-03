@@ -9,7 +9,6 @@
  "email_append_to": 1,
  "engine": "InnoDB",
  "field_order": [
-  "company",
   "title",
   "naming_series",
   "company",

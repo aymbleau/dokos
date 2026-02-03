@@ -22,6 +22,7 @@
   "customer",
   "customer_name",
   "tax_id",
+  "tax_category",
   "po_no",
   "po_date",
   "skip_delivery_note",

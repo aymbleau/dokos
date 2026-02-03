@@ -23,6 +23,7 @@
   "supplier",
   "is_subcontracted",
   "supplier_name",
+  "tax_category",
   "has_unit_price_items",
   "supplier_warehouse",
   "amended_from",

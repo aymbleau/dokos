@@ -8,8 +8,6 @@
  "engine": "InnoDB",
  "field_order": [
   "customer_section",
-  "company",
-  "company_tax_id",
   "naming_series",
   "company",
   "company_tax_id",
