@@ -168,6 +168,7 @@ def get_chart_data(filters, columns, income, expense, net_profit_loss, currency)
 
 	income_data, expense_data, net_profit = [], [], []
 
+	precision = get_currency_precision() or 2
 	for p in columns[4:]:
 		if income:
 			income_data.append(flt(income[-2].get(p.get("fieldname")), precision))
