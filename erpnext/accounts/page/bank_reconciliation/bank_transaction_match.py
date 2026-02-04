@@ -490,7 +490,7 @@ def get_statement_chart(account, start_date, end_date):
 	previous_unallocation = frappe.get_all(
 		"Bank Transaction",
 		filters={"docstatus": 1, "date": ("<", getdate(start_date)), "bank_account": account},
-		fields=["sum(unallocated_amount) as unallocated_amount"],
+		fields=[{"SUM": "unallocated_amount", "as": "unallocated_amount"}],
 	)
 
 	dates = [add_days(getdate(start_date), -1)]
