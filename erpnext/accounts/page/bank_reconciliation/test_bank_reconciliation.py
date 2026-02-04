@@ -36,15 +36,16 @@ class TestBankReconciliation(IntegrationTestCase):
 			return bank_account.name
 		return "_Test Bank Account"
 
-	def create_bank_transaction(self, amount, date="2026-02-04", unallocated_amount=None):
+	def create_bank_transaction(self, amount, date="2026-02-04"):
 		transaction = frappe.get_doc(
 			{
 				"doctype": "Bank Transaction",
 				"bank_account": self.bank_account,
 				"date": date,
-				"amount": amount,
-				"unallocated_amount": unallocated_amount if unallocated_amount is not None else amount,
+				"debit": amount if amount > 0 else 0,
+				"credit": amount if amount < 0 else 0,
 				"reference_number": frappe.generate_hash(length=10),
+				"currency": "INR",
 			}
 		).insert(ignore_if_duplicate=True)
 		return transaction
@@ -100,3 +101,56 @@ class TestBankReconciliation(IntegrationTestCase):
 		]
 		br = BankReconciliation(bank_transactions, documents)
 		self.assertRaises(frappe.ValidationError, br.check_field_uniqueness, "company", "company")
+
+	def test_reconcile_multiple_transactions_with_one_payment_entry(self):
+		# Create a payment entry for 100
+		pe = frappe.new_doc("Payment Entry")
+		pe.payment_type = "Pay"
+		pe.party_type = "Supplier"
+		pe.company = self.company
+		pe.party = "_Test Supplier"
+		pe.posting_date = "2026-02-04"
+		pe.paid_from = "_Test Bank - _TC"
+		pe.paid_to = "Debtors - _TC"
+		pe.paid_amount = 100
+		pe.received_amount = 100
+		pe.reference_no = "Test"
+		pe.reference_date = frappe.utils.nowdate()
+		pe.insert()
+		pe.submit()
+
+		bt1 = self.create_bank_transaction(-50).submit()
+		bt2 = self.create_bank_transaction(-50).submit()
+		bt3 = self.create_bank_transaction(-50).submit()
+		bt4 = self.create_bank_transaction(-50).submit()
+
+		bank_transactions = [
+			{"name": bt1.name, "unallocated_amount": -50},
+			{"name": bt2.name, "unallocated_amount": -50},
+			{"name": bt3.name, "unallocated_amount": -50},
+			{"name": bt4.name, "unallocated_amount": -50},
+		]
+
+		documents = [
+			{
+				"doctype": pe.doctype,
+				"name": pe.name,
+				"unreconciled_amount": 100,
+				"reference_date": "2026-02-04",
+			}
+		]
+
+		br = BankReconciliation(bank_transactions, documents)
+		br.reconcile()
+
+		bt1.reload()
+		bt2.reload()
+		bt3.reload()
+		bt4.reload()
+
+		self.assertEqual(len(bt1.payment_entries), 1)
+		self.assertEqual(bt1.payment_entries[0].allocated_amount, 50)
+		self.assertEqual(len(bt2.payment_entries), 1)
+		self.assertEqual(bt2.payment_entries[0].allocated_amount, 50)
+		self.assertEqual(len(bt3.payment_entries), 0)
+		self.assertEqual(len(bt4.payment_entries), 0)
