@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING, Any
+
 import frappe
 from frappe import _
 from frappe.contacts.doctype.address.address import get_default_address
@@ -6,16 +8,19 @@ from frappe.utils import cint, date_diff, nowdate
 from erpnext.regional.france.pappers.entreprise import PappersEntreprise
 from erpnext.regional.france.pappers.recherche import PappersRecherche
 
+if TYPE_CHECKING:
+	from erpnext.buying.doctype.supplier.supplier import Supplier
 
-def validate(doc, method):
+
+def validate(doc: Supplier, method: str | None = None) -> None:
 	update_public_data(doc)
 
 
-def after_insert(doc, method):
+def on_update(doc: Supplier, method: str | None = None) -> None:
 	update_billing_address(doc)
 
 
-def update_public_data(doc):
+def update_public_data(doc: Supplier) -> None:
 	meta = frappe.get_meta(doc.doctype)
 	if meta.has_field("siren_number"):
 		if doc.tax_id and not doc.get("siren_number"):
@@ -23,11 +28,11 @@ def update_public_data(doc):
 		get_info_from_pappers(doc)
 
 
-def get_siren_from_tax_id(tax_id):
+def get_siren_from_tax_id(tax_id: str) -> str:
 	return tax_id[4:]
 
 
-def get_info_from_pappers(doc):
+def get_info_from_pappers(doc: Supplier) -> None:
 	global_defauts = frappe.get_single("Global Defaults")
 	if not global_defauts.enable_pappers or not global_defauts.pappers_api_key:
 		return
@@ -47,16 +52,14 @@ def get_info_from_pappers(doc):
 			if meta.has_field(key):
 				doc.set(key, value)
 
-		update_billing_address(doc, data)
-
 		doc.last_pappers_update = nowdate()
 
 
-def get_pappers_data(doc):
+def get_pappers_data(doc: Supplier) -> dict[str, Any]:
 	return PappersEntreprise().get({"siren": doc.siren_number or get_siren_from_tax_id(doc.tax_id)})
 
 
-def update_tax_id(doc, vat_number):
+def update_tax_id(doc: Supplier, vat_number: str) -> None:
 	if not doc.tax_id:
 		doc.tax_id = vat_number
 
@@ -70,7 +73,7 @@ def update_tax_id(doc, vat_number):
 		)
 
 
-def update_billing_address(doc, pappers_data=None):
+def update_billing_address(doc: Supplier, pappers_data: dict[str, Any] | None = None) -> None:
 	if not doc.name:
 		return
 
@@ -107,7 +110,7 @@ def update_billing_address(doc, pappers_data=None):
 
 
 @frappe.whitelist()
-def company_query(txt):
+def company_query(txt: str) -> list[dict[str, str]]:
 	if txt and len(txt) > 3:
 		if txt.startswith("FR") and len(txt) == 13 and txt[4:].isdigit():
 			if res := get_company_by_siren(get_siren_from_tax_id(txt)):
@@ -139,13 +142,13 @@ def company_query(txt):
 	return []
 
 
-def get_company_by_siren(siren):
+def get_company_by_siren(siren: str) -> list[dict[str, str]]:
 	res = PappersEntreprise().get({"siren": siren})
 	if not res.get("statusCode"):
 		return list(
 			[
 				{
-					"label": res.get("nom_entreprise") + " · " + res.get("numero_tva_intracommunautaire"),
+					"label": get_company_label(res),
 					"value": res.get("numero_tva_intracommunautaire"),
 					"description": f"SIREN: {res.get('siren_formate')}<br>{res.get('siege', {}).get('adresse_ligne_1', '')} {res.get('siege', {}).get('code_postal', '')} {res.get('siege', {}).get('ville', '')}",
 				}
@@ -155,7 +158,18 @@ def get_company_by_siren(siren):
 	return []
 
 
-def calculated_vat_number(siren):
+def get_company_label(res: dict[str, Any]) -> str:
+	if res.get("nom_entreprise") and res.get("numero_tva_intracommunautaire"):
+		return res.get("nom_entreprise") + " · " + res.get("numero_tva_intracommunautaire")
+	elif res.get("nom_entreprise"):
+		return res.get("nom_entreprise")
+	elif res.get("numero_tva_intracommunautaire"):
+		return res.get("numero_tva_intracommunautaire")
+	else:
+		return str(res.get("siren_formate"))
+
+
+def calculated_vat_number(siren: str) -> str:
 	key = str((12 + 3 * int(siren) % 97) % 97)
 	if len(key) == 1:
 		key = f"0{key}"

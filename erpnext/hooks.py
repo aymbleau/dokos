@@ -441,11 +441,11 @@ doc_events = {
 		"after_insert": "erpnext.crm.doctype.email_campaign.email_campaign.unsubscribe_recipient"
 	},
 	"Supplier": {
-		"after_insert": "erpnext.regional.france.extensions.supplier.after_insert",
+		"on_update": "erpnext.regional.france.extensions.supplier.on_update",
 		"validate": "erpnext.regional.france.extensions.supplier.validate",
 	},
 	"Customer": {
-		"after_insert": "erpnext.regional.france.extensions.customer.after_insert",
+		"on_update": "erpnext.regional.france.extensions.customer.on_update",
 		"validate": "erpnext.regional.france.extensions.customer.validate",
 	},
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
