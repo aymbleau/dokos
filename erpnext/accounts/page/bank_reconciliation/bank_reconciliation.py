@@ -2,12 +2,17 @@
 # For license information, please see license.txt
 
 
+from typing import TYPE_CHECKING, Any
+
 import frappe
 from frappe import _
 from frappe.utils import cint, flt, getdate
 from frappe.utils.dateutils import parse_date
 
 from erpnext.accounts.doctype.bank_account.bank_account import get_party_bank_account
+
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
 from erpnext.accounts.doctype.invoice_discounting.invoice_discounting import (
 	get_party_account_based_on_invoice_discounting,
 )
@@ -29,13 +34,24 @@ PARTY_TYPES = {
 
 
 @frappe.whitelist()
-def reconcile(bank_transactions, documents):
+def reconcile(bank_transactions: str | list[dict[str, Any]], documents: str | list[dict[str, Any]]) -> None:
 	bank_reconciliation = BankReconciliation(bank_transactions, documents)
 	bank_reconciliation.reconcile()
 
 
 class BankReconciliation:
-	def __init__(self, bank_transactions, documents):
+	bank_transactions: list[dict[str, Any]]
+	documents: list[dict[str, Any]]
+	reconciliation_doctype: str
+	party: str | None
+	party_account: str | None
+	party_type: str | None
+	company: str | None
+	cost_center: str | None
+	mode_of_payment: str | None
+	payment_entries: list["PaymentEntry"]
+
+	def __init__(self, bank_transactions: str | list[dict[str, Any]], documents: str | list[dict[str, Any]]):
 		self.bank_transactions = frappe.parse_json(bank_transactions)
 		self.documents = frappe.parse_json(documents)
 
@@ -51,21 +67,22 @@ class BankReconciliation:
 		self.mode_of_payment = None
 		self.payment_entries = []
 
-	def check_unique_values(self):
+	def check_unique_values(self) -> None:
 		self.check_party()
 		self.check_party_account()
 		self.check_field_uniqueness("company", _("company"))
 		self.check_field_uniqueness("cost_center", _("cost center"))
 		self.check_field_uniqueness("mode_of_payment", _("mode of payment"))
 
-	def check_party(self):
+	def check_party(self) -> None:
 		party = set([x.get(PARTY_FIELD.get(self.reconciliation_doctype)) for x in self.documents])
 		if not party or len(party) > 1:
 			frappe.throw(_("Please select documents linked to the same party"))
 		else:
 			self.party = next(iter(party))
 
-	def check_party_account(self):
+	def check_party_account(self) -> None:
+		party_account: set[str] = set()
 		if self.reconciliation_doctype == "Sales Invoice":
 			party_account = set(
 				[
@@ -85,7 +102,7 @@ class BankReconciliation:
 		else:
 			self.party_account = next(iter(party_account))
 
-	def check_field_uniqueness(self, fielname, label):
+	def check_field_uniqueness(self, fielname: str, label: str) -> None:
 		value = set([x.get(fielname) for x in self.documents])
 
 		if not value or len(value) > 1:
@@ -93,7 +110,7 @@ class BankReconciliation:
 		else:
 			setattr(self, fielname, next(iter(value)))
 
-	def reconcile(self):
+	def reconcile(self) -> None:
 		if self.reconciliation_doctype in [
 			"Sales Invoice",
 			"Purchase Invoice",
@@ -108,11 +125,11 @@ class BankReconciliation:
 		elif len(self.documents) >= 1:
 			self.reconcile_one_transaction_with_multiple_documents()
 
-	def reconcile_multiple_transactions_with_one_document(self):
+	def reconcile_multiple_transactions_with_one_document(self) -> None:
 		reconciled_amount = 0
-		for bank_transaction in self.bank_transactions:
+		for transaction_entry in self.bank_transactions:
 			if abs(self.documents[0]["unreconciled_amount"]) > reconciled_amount:
-				bank_transaction = frappe.get_doc("Bank Transaction", bank_transaction.get("name"))
+				bank_transaction = frappe.get_doc("Bank Transaction", transaction_entry.get("name"))
 				allocated_amount = min(
 					max(abs(bank_transaction.unallocated_amount), 0),
 					abs(self.documents[0]["unreconciled_amount"]),
@@ -136,7 +153,7 @@ class BankReconciliation:
 					reconciled_amount += allocated_amount
 					bank_transaction.save()
 
-	def reconcile_one_transaction_with_multiple_documents(self):
+	def reconcile_one_transaction_with_multiple_documents(self) -> None:
 		for document in self.documents:
 			bank_transaction = frappe.get_doc("Bank Transaction", self.bank_transactions[0]["name"])
 			date_value = document.get("reference_date") or document.get("date")
@@ -160,7 +177,7 @@ class BankReconciliation:
 
 				bank_transaction.save()
 
-	def reconcile_created_payments(self):
+	def reconcile_created_payments(self) -> None:
 		for transaction, payment in zip(self.bank_transactions, self.payment_entries, strict=False):
 			bank_transaction = frappe.get_doc("Bank Transaction", transaction.get("name"))
 			date_value = payment.get("reference_date")
@@ -182,7 +199,7 @@ class BankReconciliation:
 
 			bank_transaction.save()
 
-	def make_payment_entries(self):
+	def make_payment_entries(self) -> None:
 		if self.documents:
 			for transaction in self.bank_transactions:
 				payment_entry = self.get_payment_entry(transaction)
@@ -191,7 +208,7 @@ class BankReconciliation:
 				frappe.db.commit()
 				self.payment_entries.append(payment_entry)
 
-	def get_payment_entry(self, transaction):
+	def get_payment_entry(self, transaction: dict[str, Any]) -> "PaymentEntry":
 		party_account_currency = get_account_currency(self.party_account)
 
 		# payment type
@@ -325,23 +342,29 @@ class BankReconciliation:
 
 
 @frappe.whitelist()
-def make_journal_entry_and_reconcile(template, bank_account, transactions):
+def make_journal_entry_and_reconcile(
+	template: str | dict[str, Any], bank_account: str, transactions: str | list[dict[str, Any]]
+) -> None:
 	if not transactions:
 		return
 
 	template_data = frappe.parse_json(template)
-	transactions = frappe.parse_json(transactions)
+	parsed_transactions = frappe.parse_json(transactions)
 
-	bank_account = frappe.db.get_value("Bank Account", bank_account, ["company", "is_card"], as_dict=True)
+	bank_account_data = frappe.db.get_value(
+		"Bank Account", bank_account, ["company", "is_card"], as_dict=True
+	)
 
-	posting_date = min(transaction.get("date") for transaction in transactions)
+	posting_date = min(transaction.get("date") for transaction in parsed_transactions)
 	journal_entry = frappe.new_doc("Journal Entry")
-	journal_entry.voucher_type = "Credit Card Entry" if cint(bank_account.is_card) else "Bank Entry"
-	journal_entry.company = bank_account.company
+	journal_entry.voucher_type = "Credit Card Entry" if cint(bank_account_data.is_card) else "Bank Entry"
+	journal_entry.company = bank_account_data.company
 	journal_entry.posting_date = posting_date
-	journal_entry.cheque_no = " | ".join([transaction.get("name") for transaction in transactions])[:140]
+	journal_entry.cheque_no = " | ".join([transaction.get("name") for transaction in parsed_transactions])[
+		:140
+	]
 	journal_entry.cheque_date = posting_date
-	journal_entry.user_remark = transactions[0].get("description")
+	journal_entry.user_remark = parsed_transactions[0].get("description")
 
 	for row in template_data.get("journal_entry_preview", []):
 		journal_entry.append(
@@ -360,4 +383,4 @@ def make_journal_entry_and_reconcile(template, bank_account, transactions):
 	journal_entry.insert()
 	journal_entry.submit()
 
-	return reconcile(transactions, [journal_entry.as_dict()])
+	return reconcile(parsed_transactions, [journal_entry.as_dict()])
