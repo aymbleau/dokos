@@ -381,22 +381,22 @@ class BankTransaction(StatusUpdater):
 		frappe.get_doc(payment.payment_document, payment.payment_entry).set_status()
 
 	def set_allocation_in_bank_transaction(self):
-		allocated_amount = sum(
-			[
-				flt(x.get("allocated_amount", 0)) * (1 if x.get("payment_type") == "Debit" else -1)
-				for x in self.payment_entries
-			]
-		)
+		allocated_amount = 0
+		for x in self.payment_entries:
+			allocated_amount += flt(x.get("allocated_amount", 0))
 
 		transaction_amount = flt(self.credit) - flt(self.debit)
 
-		self.allocated_amount = allocated_amount
+		self.allocated_amount = abs(allocated_amount)
 
 		self.unallocated_amount = transaction_amount - allocated_amount
 
 		self.round_floats_in(self, ["allocated_amount", "unallocated_amount"])
 
 	def check_reconciliation_amounts(self):
+		if self.flags.skip_reconciliation_amounts_check:
+			return
+
 		for payment_entry in self.payment_entries:
 			unreconciled_amount = get_unreconciled_amount(payment_entry)
 

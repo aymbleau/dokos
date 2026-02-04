@@ -42,8 +42,8 @@ class TestBankReconciliation(IntegrationTestCase):
 				"doctype": "Bank Transaction",
 				"bank_account": self.bank_account,
 				"date": date,
-				"debit": amount if amount > 0 else 0,
-				"credit": amount if amount < 0 else 0,
+				"debit": abs(amount) if amount > 0 else 0,
+				"credit": abs(amount) if amount < 0 else 0,
 				"reference_number": frappe.generate_hash(length=10),
 				"currency": "INR",
 			}
@@ -109,11 +109,11 @@ class TestBankReconciliation(IntegrationTestCase):
 		pe.party_type = "Supplier"
 		pe.company = self.company
 		pe.party = "_Test Supplier"
-		pe.posting_date = "2026-02-04"
+		pe.posting_date = frappe.utils.nowdate()
 		pe.paid_from = "_Test Bank - _TC"
 		pe.paid_to = "Debtors - _TC"
-		pe.paid_amount = 100
-		pe.received_amount = 100
+		pe.paid_amount = 200
+		pe.received_amount = 200
 		pe.reference_no = "Test"
 		pe.reference_date = frappe.utils.nowdate()
 		pe.insert()
@@ -125,10 +125,10 @@ class TestBankReconciliation(IntegrationTestCase):
 		bt4 = self.create_bank_transaction(-50).submit()
 
 		bank_transactions = [
-			{"name": bt1.name, "unallocated_amount": -50},
-			{"name": bt2.name, "unallocated_amount": -50},
-			{"name": bt3.name, "unallocated_amount": -50},
-			{"name": bt4.name, "unallocated_amount": -50},
+			{"name": bt1.name, "credit": 50, "unallocated_amount": 50, "amount": -50},
+			{"name": bt2.name, "credit": 50, "unallocated_amount": 50, "amount": -50},
+			{"name": bt3.name, "credit": 50, "unallocated_amount": 50, "amount": -50},
+			{"name": bt4.name, "credit": 50, "unallocated_amount": 50, "amount": -50},
 		]
 
 		documents = [
@@ -143,6 +143,8 @@ class TestBankReconciliation(IntegrationTestCase):
 		br = BankReconciliation(bank_transactions, documents)
 		br.reconcile()
 
+		frappe.db.commit()
+
 		bt1.reload()
 		bt2.reload()
 		bt3.reload()
@@ -154,3 +156,51 @@ class TestBankReconciliation(IntegrationTestCase):
 		self.assertEqual(bt2.payment_entries[0].allocated_amount, 50)
 		self.assertEqual(len(bt3.payment_entries), 0)
 		self.assertEqual(len(bt4.payment_entries), 0)
+
+	def test_reconcile_mixed_transactions_with_one_payment_entry(self):
+		pe = frappe.new_doc("Payment Entry")
+		pe.payment_type = "Pay"
+		pe.party_type = "Supplier"
+		pe.company = self.company
+		pe.party = "_Test Supplier"
+		pe.posting_date = frappe.utils.nowdate()
+		pe.paid_from = "_Test Bank - _TC"
+		pe.paid_to = "Debtors - _TC"
+		pe.paid_amount = 100
+		pe.received_amount = 100
+		pe.reference_no = "Test"
+		pe.reference_date = frappe.utils.nowdate()
+		pe.insert()
+		pe.submit()
+
+		bt_debits = [self.create_bank_transaction(-50).submit() for _ in range(4)]
+		bt_credit = self.create_bank_transaction(100).submit()
+
+		bank_transactions = [
+			{"name": bt.name, "credit": 50, "unallocated_amount": 50, "amount": -50} for bt in bt_debits
+		]
+		bank_transactions.append(
+			{"name": bt_credit.name, "credit": 100, "unallocated_amount": 100, "amount": 100}
+		)
+
+		documents = [
+			{
+				"doctype": pe.doctype,
+				"name": pe.name,
+				"unreconciled_amount": 100,
+				"reference_date": pe.posting_date,
+			}
+		]
+
+		br = BankReconciliation(bank_transactions, documents)
+		br.reconcile()
+
+		for bt in bt_debits:
+			bt.reload()
+			self.assertEqual(len(bt.payment_entries), 1)
+			self.assertEqual(bt.payment_entries[0].allocated_amount, 50)
+			self.assertEqual(bt.unallocated_amount, 0.0)
+
+		bt_credit.reload()
+		self.assertEqual(len(bt_credit.payment_entries), 1)
+		self.assertEqual(bt_credit.payment_entries[0].allocated_amount, -100)

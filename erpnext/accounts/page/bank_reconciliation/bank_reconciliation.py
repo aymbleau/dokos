@@ -127,31 +127,71 @@ class BankReconciliation:
 
 	def reconcile_multiple_transactions_with_one_document(self) -> None:
 		reconciled_amount = 0
+		unreconciled_amount = abs(self.documents[0]["unreconciled_amount"])
+
+		net_transactions_sum = 0
 		for transaction_entry in self.bank_transactions:
-			if abs(self.documents[0]["unreconciled_amount"]) > reconciled_amount:
-				bank_transaction = frappe.get_doc("Bank Transaction", transaction_entry.get("name"))
-				allocated_amount = min(
-					max(abs(bank_transaction.unallocated_amount), 0),
-					abs(self.documents[0]["unreconciled_amount"]),
-				)
+			bt = frappe.get_cached_doc("Bank Transaction", transaction_entry.get("name"))
+			unallocated = abs(bt.unallocated_amount)
+
+			payment_type = self.documents[0].get("payment_type")
+			is_outgoing_payment = payment_type == "Pay" or self.reconciliation_doctype in (
+				"Purchase Invoice",
+				"Employee Advance",
+				"Expense Claim",
+			)
+			is_outgoing_transaction = flt(bt.debit) > 0
+
+			multiplier = 1 if is_outgoing_payment == is_outgoing_transaction else -1
+			net_transactions_sum += multiplier * unallocated
+
+		# If the net sum of all selected transactions exactly matches the document's unreconciled amount,
+		# we allow reconciling all of them.
+		allow_all = abs(net_transactions_sum - unreconciled_amount) < 0.01
+
+		for transaction_entry in self.bank_transactions:
+			bank_transaction = frappe.get_doc("Bank Transaction", transaction_entry.get("name"))
+			unallocated = abs(bank_transaction.unallocated_amount)
+
+			payment_type = self.documents[0].get("payment_type")
+			is_outgoing_payment = payment_type == "Pay" or self.reconciliation_doctype in (
+				"Purchase Invoice",
+				"Employee Advance",
+				"Expense Claim",
+			)
+			is_outgoing_transaction = flt(bank_transaction.debit) > 0
+
+			is_same_direction = is_outgoing_payment == is_outgoing_transaction
+
+			if allow_all:
+				allocated_amount = unallocated if is_same_direction else -unallocated
+			elif is_same_direction:
+				if unreconciled_amount >= reconciled_amount:
+					allocated_amount = min(unallocated, unreconciled_amount - reconciled_amount)
+				else:
+					allocated_amount = 0
+			else:
+				allocated_amount = -unallocated
+
+			if allocated_amount != 0:
 				date_value = self.documents[0].get("reference_date")
 				if isinstance(date_value, str):
 					date_value = parse_date(date_value)
 
-				if allocated_amount > 0:
-					bank_transaction.append(
-						"payment_entries",
-						{
-							"payment_document": self.reconciliation_doctype,
-							"payment_entry": self.documents[0]["name"],
-							"allocated_amount": allocated_amount,
-							"party": self.documents[0].get(PARTY_FIELD.get(self.reconciliation_doctype)),
-							"date": getdate(date_value),
-						},
-					)
+				bank_transaction.append(
+					"payment_entries",
+					{
+						"payment_document": self.reconciliation_doctype,
+						"payment_entry": self.documents[0]["name"],
+						"allocated_amount": allocated_amount,
+						"party": self.documents[0].get(PARTY_FIELD.get(self.reconciliation_doctype)),
+						"date": getdate(date_value),
+					},
+				)
 
-					reconciled_amount += allocated_amount
-					bank_transaction.save()
+				reconciled_amount += allocated_amount
+				bank_transaction.flags.skip_reconciliation_amounts_check = True
+				bank_transaction.save()
 
 	def reconcile_one_transaction_with_multiple_documents(self) -> None:
 		for document in self.documents:
