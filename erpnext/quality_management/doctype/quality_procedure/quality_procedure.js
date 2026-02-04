@@ -19,11 +19,13 @@ frappe.ui.form.on("Quality Procedure", {
 				: [frm.name];
 			return {
 				filters: {
-					name: ["not in", filters],
+					name:
+						frm.parent_quality_procedure == null
+							? ["!=", frm.name]
+							: ["not in", [frm.name, frm.parent_quality_procedure]],
 				},
 			};
 		});
-
 		frm.set_query("parent_quality_procedure", function () {
 			return {
 				filters: {
