@@ -962,18 +962,11 @@
    "options": "currency"
   },
   {
-   "depends_on": "eval:doc.customer",
-   "fieldname": "totals",
-   "fieldtype": "Section Break",
-   "label": "Totals",
-   "oldfieldtype": "Section Break",
-   "options": "uil uil-money-bill",
-   "print_hide": 1
-  },
-  {
    "fieldname": "base_grand_total",
    "fieldtype": "Currency",
-   "label": "Grand Total (Company Currency)",
+   "hide_days": 1,
+   "hide_seconds": 1,
+   "label": "Grand Total",
    "oldfieldname": "grand_total",
    "oldfieldtype": "Currency",
    "options": "Company:company:default_currency",
@@ -2055,7 +2048,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2026-02-03 14:09:44.347133",
+ "modified": "2026-02-05 12:53:35.316061",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
