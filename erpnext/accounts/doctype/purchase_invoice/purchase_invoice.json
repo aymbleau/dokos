@@ -11,7 +11,6 @@
  "field_order": [
   "title",
   "naming_series",
-  "company",
   "supplier",
   "supplier_name",
   "tax_category",
