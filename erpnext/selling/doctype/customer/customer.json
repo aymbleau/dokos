@@ -102,6 +102,13 @@
   "customer_details",
   "supplier_numbers_section",
   "supplier_numbers",
+  "payments_tab",
+  "payment_gateways_references",
+  "pricing_tab",
+  "item_prices",
+  "selling_restrictions_tab",
+  "selling_party_section",
+  "selling_party_html",
   "connections_tab"
  ],
  "fields": [

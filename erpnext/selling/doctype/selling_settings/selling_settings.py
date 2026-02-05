@@ -191,6 +191,26 @@ class SellingSettings(Document):
 			)
 
 
+def toggle_item_price_calculation_rule(self):  # @dokos
+	read_only_field = "gross_profit_percentage"
+	displayed_field = "markup_percentage"
+	if self.calculate_item_price_based_on == "Margin Percentage":
+		read_only_field = "markup_percentage"
+		displayed_field = "gross_profit_percentage"
+
+	for dt in ("Quotation Item", "Sales Order Item"):
+		delete_property_setter(dt, "read_only", displayed_field)
+
+		make_property_setter(
+			dt,
+			read_only_field,
+			"read_only",
+			1,
+			"Check",
+			validate_fields_for_doctype=False,
+		)
+
+
 def toggle_tracking_sales_commissions_section(hide):
 	from erpnext.accounts.doctype.accounts_settings.accounts_settings import (
 		SELLING_DOCTYPES,
