@@ -1426,6 +1426,9 @@ def _get_booking_subscriptions_between(
 
 	# Update subscriptions to strip the time component in the datetime
 	for s in subscriptions:
+		if not s.booked_item:
+			continue
+
 		if abs(round(s["qty"]) - s["qty"]) > 1e-6:
 			raise ValueError("Non integer quantity of booked slots.")
 		s["start"] = getdate(s["start"])
