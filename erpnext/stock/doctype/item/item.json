@@ -92,6 +92,7 @@
   "lead_time_days",
   "last_purchase_rate",
   "is_customer_provided_item",
+  "customer",
   "supplier_details",
   "delivered_by_supplier",
   "column_break2",
@@ -137,7 +138,12 @@
   "customer_code",
   "column_break_vipt",
   "default_manufacturer_part_no",
-  "default_item_manufacturer"
+  "default_item_manufacturer",
+  "subscription_tab",
+  "is_recurring_item",
+  "recurrence_periods",
+  "pricing_tab",
+  "item_prices"
  ],
  "fields": [
   {
@@ -923,18 +929,10 @@
    "label": "Subscriptions"
   },
   {
-   "fieldname": "column_break_jsfc",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "0",
    "fieldname": "is_recurring_item",
    "fieldtype": "Check",
    "label": "Is Recurring Item"
-  },
-  {
-   "fieldname": "column_break_tnep",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "deferred_accounting_section",
@@ -998,6 +996,50 @@
    "fieldname": "inventory_valuation_section",
    "fieldtype": "Section Break",
    "label": "Inventory Valuation"
+  },
+  {
+   "fieldname": "recurrence_periods",
+   "fieldtype": "Table MultiSelect",
+   "label": "Recurrence Periods for this Item",
+   "options": "Item Recurrence Periods"
+  },
+  {
+   "default": "Valuation Rate",
+   "fieldname": "gross_profit_calculation_rule",
+   "fieldtype": "Select",
+   "label": "Gross Profit Calculation in Quotations and Sales Orders Based On",
+   "options": "Valuation Rate\nLast Purchase Rate\nSupplier Cost Price"
+  },
+  {
+   "fieldname": "pricing_tab",
+   "fieldtype": "Tab Break",
+   "label": "Pricing"
+  },
+  {
+   "fieldname": "item_prices",
+   "fieldtype": "HTML"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "buying_party_section",
+   "fieldtype": "Section Break",
+   "label": "Buying restricted to suppliers"
+  },
+  {
+   "fieldname": "buying_party_html",
+   "fieldtype": "HTML",
+   "label": "Buying restricted to suppliers"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "selling_party_section",
+   "fieldtype": "Section Break",
+   "label": "Selling restricted to customers"
+  },
+  {
+   "fieldname": "selling_party_html",
+   "fieldtype": "HTML",
+   "label": "Selling restricted to customers HTML"
   },
   {
    "fieldname": "section_break_gjns",
