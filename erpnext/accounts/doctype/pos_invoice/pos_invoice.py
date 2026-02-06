@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors and contributors
 # For license information, please see license.txt
 
+from typing import TYPE_CHECKING
 
 import frappe
 from frappe import _, bold
@@ -27,6 +28,10 @@ from erpnext.stock.stock_ledger import is_negative_stock_allowed
 class ProductBundleStockValidationError(frappe.ValidationError):
 	pass
 
+
+if TYPE_CHECKING:
+	from erpnext.selling.doctype.customer.customer import Customer
+	from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
 
 class POSInvoice(SalesInvoice):
 	# begin: auto-generated types
@@ -806,9 +811,9 @@ class POSInvoice(SalesInvoice):
 				if not self.contact_mobile:
 					frappe.throw(_("Please enter the phone number first"))
 
-				pay_req = self.get_existing_payment_request(pay)
+				pay_req: PaymentRequest | None = self.get_existing_payment_request(pay) # type: ignore
 				if not pay_req:
-					pay_req = self.get_new_payment_request(pay)
+					pay_req: PaymentRequest = self.get_new_payment_request(pay)
 					pay_req.submit()
 				else:
 					pay_req.request_phone_payment()
@@ -820,17 +825,17 @@ class POSInvoice(SalesInvoice):
 					frappe.throw(_("Payment amount cannot be less than or equal to 0")) # @dokos
 
 
-				pay_req = self.get_existing_payment_request(pay) # @dokos
+				pay_req: PaymentRequest | None = self.get_existing_payment_request(pay) # type: ignore # @dokos
 				if not pay_req: # @dokos
-					pay_req = self.get_new_payment_request(pay) # @dokos
+					pay_req: PaymentRequest = self.get_new_payment_request(pay) # @dokos
 					pay_req.submit() # @dokos
 
 				from payments.payment_gateways.doctype.sumup_settings.sumup_settings import get_sumup_app_link  # @dokos
-				customer = frappe.db.get_value("Customer", self.customer, ["mobile_no", "email_id"], as_dict=True)  # @dokos
+				customer: Customer = frappe.db.get_value("Customer", self.customer, ["mobile_no", "email_id"], as_dict=True)  # type: ignore # @dokos
 				return get_sumup_app_link( # @dokos
 					total=pay_req.grand_total,
 					currency=self.currency,
-					title=self.title,
+					title=pay_req.subject,
 					reference_name=pay_req.reference_name,
 					reference_doctype=self.doctype,
 					mobile_no=customer.mobile_no,
