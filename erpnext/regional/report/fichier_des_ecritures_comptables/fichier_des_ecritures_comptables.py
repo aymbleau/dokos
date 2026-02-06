@@ -7,6 +7,7 @@ import zipfile
 import frappe
 from frappe import _
 from frappe.utils import cstr, format_date, format_datetime, get_datetime, getdate, sbool
+from frappe.utils.data import get_url
 
 from erpnext.accounts.utils import get_fiscal_year
 
@@ -417,6 +418,9 @@ def schedule_fec_export(title, fec_csv_file, report, user):
 	files = [{"file_name": f"{title}.txt", "content": fec_csv_file}]
 
 	sales_invoice_default_print_format = frappe.get_meta("Sales Invoice").default_print_format
+	purchase_invoice_meta = frappe.get_meta("Purchase Invoice")
+	ocr_is_installed = purchase_invoice_meta.has_field("ocr_original_file")
+
 	references_added = []
 	for line in report[1]:
 		merger = PdfMerger()
@@ -450,6 +454,14 @@ def schedule_fec_export(title, fec_csv_file, report, user):
 							line.get("PieceRefType"), line.get("PieceRef")
 						),
 						str(e),
+					)
+
+			if not attached_files and line.get("PieceRefType") == "Purchase Invoice" and ocr_is_installed:
+				if ocr_file := frappe.db.get_value(
+					"Purchase Invoice", line.get("PieceRef"), "ocr_original_file"
+				):
+					attached_files.append(
+						frappe.db.get_value("File", ocr_file, ["name", "file_name", "file_url"], as_dict=True)
 					)
 
 			for attached_file in attached_files:
@@ -498,7 +510,7 @@ def send_email(file, user):
 	msg += "<br>"
 	msg = f"<p>{_('Your FEC is ready to be downloaded.')}</p>"
 	msg += "<br>"
-	msg += f"{_('[Download your file]({0})').format(file.get_full_path())}"
+	msg += f"<a href='{get_url(file.file_url)}'>{_('Download your file')}</a>"
 
 	subject = _("Your FEC is ready - {0}").format(file.file_name)
 
