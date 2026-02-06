@@ -335,11 +335,21 @@ frappe.ui.form.on("Journal Entry", {
 var update_jv_details = function (doc, r) {
 	$.each(r, function (i, d) {
 		var row = frappe.model.add_child(doc, "Journal Entry Account", "accounts");
-		frappe.model.set_value(row.doctype, row.name, "account", d.account);
-		frappe.model.set_value(row.doctype, row.name, "party_type", d.party_type);
-		frappe.model.set_value(row.doctype, row.name, "party", d.party);
-		frappe.model.set_value(row.doctype, row.name, "project", d.project);
-		frappe.model.set_value(row.doctype, row.name, "cost_center", d.cost_center);
+		const {
+			idx,
+			name,
+			owner,
+			parent,
+			parenttype,
+			parentfield,
+			creation,
+			modified,
+			modified_by,
+			doctype,
+			docstatus,
+			...fields
+		} = d;
+		frappe.model.set_value(row.doctype, row.name, fields);
 	});
 	refresh_field("accounts");
 };
