@@ -44,7 +44,7 @@ def setup_custom_fields():
 			fieldname="public_information_tab",
 			label="Public Information",
 			fieldtype="Tab Break",
-			insert_after="dashboard_tab",
+			insert_after="connections_tab",
 		),
 		dict(
 			fieldname="general_info_section",
