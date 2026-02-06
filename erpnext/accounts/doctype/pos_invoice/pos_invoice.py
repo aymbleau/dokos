@@ -815,6 +815,28 @@ class POSInvoice(SalesInvoice):
 
 				return pay_req
 
+			if pay.type == "Bank" and self.is_sumup_payment(pay):  # @dokos
+				if pay.amount <= 0: # @dokos
+					frappe.throw(_("Payment amount cannot be less than or equal to 0")) # @dokos
+
+
+				pay_req = self.get_existing_payment_request(pay) # @dokos
+				if not pay_req: # @dokos
+					pay_req = self.get_new_payment_request(pay) # @dokos
+					pay_req.submit() # @dokos
+
+				from payments.payment_gateways.doctype.sumup_settings.sumup_settings import get_sumup_app_link  # @dokos
+				customer = frappe.db.get_value("Customer", self.customer, ["mobile_no", "email_id"], as_dict=True)  # @dokos
+				return get_sumup_app_link( # @dokos
+					total=pay_req.grand_total,
+					currency=self.currency,
+					title=self.title,
+					reference_name=pay_req.reference_name,
+					reference_doctype=self.doctype,
+					mobile_no=customer.mobile_no,
+					email=customer.email_id,
+				)
+
 	def get_new_payment_request(self, mop):
 		payment_gateway_account = frappe.db.get_value(
 			"Payment Gateway Account",
@@ -898,6 +920,14 @@ class POSInvoice(SalesInvoice):
 
 		self.set_status(update=True)
 
+	def is_sumup_payment(self, payment_row):
+		mop = frappe.get_cached_doc("Mode of Payment", payment_row.mode_of_payment)
+		company_row = mop.get("accounts", {"company": self.company}) or []
+
+		if company_row and next(iter(company_row)).get("payment_gateway"):
+			if frappe.db.get_value("Payment Gateway", next(iter(company_row)).get("payment_gateway"), "gateway_settings") == "Sumup Settings":
+				return True
+		return False
 
 @frappe.whitelist()
 def get_stock_availability(item_code, warehouse):
