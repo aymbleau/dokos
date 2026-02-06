@@ -1100,7 +1100,7 @@ def get_amount(ref_doc, payment_account=None):
 				grand_total = flt(flt(ref_doc.outstanding_amount) / ref_doc.conversion_rate)
 	elif dt == "POS Invoice":
 		for pay in ref_doc.payments:
-			if pay.type == "Phone" and pay.account == payment_account:
+			if pay.type == "Phone" and pay.account == payment_account or ref_doc.is_sumup_payment(pay): # @dokos
 				grand_total = pay.amount
 				break
 	elif dt == "Fees":
