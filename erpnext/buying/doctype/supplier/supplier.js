@@ -137,17 +137,6 @@ frappe.ui.form.on("Supplier", {
 			frm.trigger("show_notes"); // @dokos
 			frm.trigger("show_activities"); // @dokos
 		}
-
-		frm.set_query("supplier_group", () => {
-			return {
-				filters: {
-					is_group: 0,
-				},
-			};
-		});
-
-		frm.trigger("add_pricing_dashboard"); // @dokos
-		frm.trigger("add_party_item_manager"); // @dokos
 	},
 
 	get_supplier_group_details: function (frm) {
