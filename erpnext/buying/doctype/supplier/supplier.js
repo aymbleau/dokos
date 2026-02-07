@@ -133,9 +133,6 @@ frappe.ui.form.on("Supplier", {
 
 			// indicators
 			erpnext.utils.set_party_dashboard_indicators(frm);
-
-			frm.trigger("show_notes"); // @dokos
-			frm.trigger("show_activities"); // @dokos
 		}
 	},
 
