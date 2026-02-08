@@ -110,11 +110,13 @@ class BankTransactionDashboard {
 
 		const reportTitle = document.createElement("div");
 		reportTitle.classList.add("text-center", "small", "text-muted", "bold", "pt-2");
-		reportTitle.innerText = __(
-			"{0} on {1}",
-			[this.data.bank_account, frappe.datetime.str_to_user(this.data.date)],
-			"Bank Transaction List"
-		);
+		reportTitle.innerText = this.data.bank_account
+			? __(
+					"{0} on {1}",
+					[this.data.bank_account, frappe.datetime.str_to_user(this.data.date)],
+					"Bank Transaction List"
+			  )
+			: __("Filter on a bank account");
 		this.page_toolbar.appendChild(reportTitle);
 
 		this.page_toolbar.appendChild(report_summary);

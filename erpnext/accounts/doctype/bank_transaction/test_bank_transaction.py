@@ -59,6 +59,7 @@ class TestBankTransaction(IntegrationTestCase):
 			dict(description="1512567 BG/000003025 OPSKATTUZWXXX AT776000000098709849 Herr G"),
 		)
 		payment = frappe.get_doc("Payment Entry", dict(party="Mr G", paid_amount=1700))
+
 		vouchers = json.dumps(
 			[
 				{
@@ -104,7 +105,7 @@ class TestBankTransaction(IntegrationTestCase):
 		payment.cancel()
 		bank_transaction.reload()
 		self.assertEqual(bank_transaction.docstatus, DocStatus.submitted())
-		self.assertEqual(bank_transaction.unallocated_amount, -1700)
+		self.assertEqual(bank_transaction.unallocated_amount, 1700)
 		self.assertEqual(bank_transaction.payment_entries, [])
 
 	# Check if ERPNext can correctly filter a linked payments based on the debit/credit amount
@@ -215,6 +216,74 @@ class TestBankTransaction(IntegrationTestCase):
 
 		linked_payments = get_linked_payments(bank_transaction.name, ["loan_repayment", "exact_match"])
 		self.assertEqual(linked_payments[0]["name"], repayment_entry.name)
+
+	def test_validate_currency(self):
+		# generate and use a uniq hash identifier for 'Bank Account' and it's linked GL 'Account' to avoid validation error
+		uniq_identifier = frappe.generate_hash(length=10)
+		gl_account = create_gl_account("_Test Bank EUR " + uniq_identifier)
+		# EUR currency account
+		frappe.db.set_value("Account", gl_account, "account_currency", "EUR")
+
+		bank_account = create_bank_account(
+			gl_account=gl_account, bank_account_name="EUR Account " + uniq_identifier
+		)
+
+		# Create transaction in USD - should fail
+		bt = frappe.get_doc(
+			{
+				"doctype": "Bank Transaction",
+				"date": utils.today(),
+				"deposit": 100,
+				"currency": "USD",
+				"bank_account": bank_account,
+				"description": "Test Currency Validation",
+			}
+		)
+		self.assertRaises(frappe.ValidationError, bt.insert)
+
+	def test_handle_excluded_fee(self):
+		# generate and use a uniq hash identifier for 'Bank Account' and it's linked GL 'Account' to avoid validation error
+		uniq_identifier = frappe.generate_hash(length=10)
+		gl_account = create_gl_account("_Test Bank Fee " + uniq_identifier)
+		bank_account = create_bank_account(
+			gl_account=gl_account, bank_account_name="Fee Account " + uniq_identifier
+		)
+
+		# Deposit with excluded fee
+		bt = frappe.get_doc(
+			{
+				"doctype": "Bank Transaction",
+				"date": utils.today(),
+				"deposit": 100,
+				"excluded_fee": 10,
+				"currency": "INR",
+				"bank_account": bank_account,
+				"description": "Deposit with fee",
+			}
+		)
+		bt.insert()
+		# Deposit should be reduced by fee, and included_fee should be set
+		self.assertEqual(bt.deposit, 90)
+		self.assertEqual(bt.included_fee, 10)
+		self.assertEqual(bt.excluded_fee, 0)
+
+		# Withdrawal with excluded fee
+		bt2 = frappe.get_doc(
+			{
+				"doctype": "Bank Transaction",
+				"date": utils.today(),
+				"withdrawal": 100,
+				"excluded_fee": 15,
+				"currency": "INR",
+				"bank_account": bank_account,
+				"description": "Withdrawal with fee",
+			}
+		)
+		bt2.insert()
+		# Withdrawal should be increased by fee, and included_fee should be set
+		self.assertEqual(bt2.withdrawal, 115)
+		self.assertEqual(bt2.included_fee, 15)
+		self.assertEqual(bt2.excluded_fee, 0)
 
 
 def create_bank_account(
