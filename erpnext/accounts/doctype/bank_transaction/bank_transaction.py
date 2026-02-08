@@ -389,7 +389,7 @@ class BankTransaction(StatusUpdater):
 
 		self.allocated_amount = abs(allocated_amount)
 
-		self.unallocated_amount = transaction_amount - allocated_amount
+		self.unallocated_amount = abs(transaction_amount) - allocated_amount
 
 		self.round_floats_in(self, ["allocated_amount", "unallocated_amount"])
 

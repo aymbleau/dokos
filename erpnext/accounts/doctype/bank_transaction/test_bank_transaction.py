@@ -59,6 +59,7 @@ class TestBankTransaction(IntegrationTestCase):
 			dict(description="1512567 BG/000003025 OPSKATTUZWXXX AT776000000098709849 Herr G"),
 		)
 		payment = frappe.get_doc("Payment Entry", dict(party="Mr G", paid_amount=1700))
+
 		vouchers = json.dumps(
 			[
 				{
@@ -104,7 +105,7 @@ class TestBankTransaction(IntegrationTestCase):
 		payment.cancel()
 		bank_transaction.reload()
 		self.assertEqual(bank_transaction.docstatus, DocStatus.submitted())
-		self.assertEqual(bank_transaction.unallocated_amount, -1700)
+		self.assertEqual(bank_transaction.unallocated_amount, 1700)
 		self.assertEqual(bank_transaction.payment_entries, [])
 
 	# Check if ERPNext can correctly filter a linked payments based on the debit/credit amount

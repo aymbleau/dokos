@@ -143,8 +143,6 @@ class TestBankReconciliation(IntegrationTestCase):
 		br = BankReconciliation(bank_transactions, documents)
 		br.reconcile()
 
-		frappe.db.commit()
-
 		bt1.reload()
 		bt2.reload()
 		bt3.reload()
