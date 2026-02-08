@@ -166,8 +166,6 @@ class Supplier(TransactionBase, CRMNote):
 		if doc.payment_terms:
 			self.payment_terms = doc.payment_terms
 
-		self.save()
-
 	def validate_internal_supplier(self):
 		internal_supplier = frappe.db.get_value(
 			"Supplier",

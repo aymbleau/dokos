@@ -13,8 +13,8 @@
   "dashboard_tab",
   "détails_tab",
   "naming_series",
-  "supplier_name",
   "supplier_type",
+  "supplier_name",
   "gender",
   "column_break0",
   "supplier_group",
@@ -26,11 +26,6 @@
   "default_bank_account",
   "column_break_10",
   "default_price_list",
-  "internal_supplier_section",
-  "is_internal_supplier",
-  "represents_company",
-  "column_break_16",
-  "companies",
   "column_break2",
   "supplier_details",
   "column_break_30",
@@ -50,32 +45,32 @@
   "supplier_primary_contact",
   "mobile_no",
   "email_id",
-  "activities_tab",
-  "open_activities_html",
-  "all_activities_section",
-  "all_activities_html",
-  "notes_tab",
-  "notes_html",
-  "notes",
   "tax_tab",
   "tax_id",
-  "column_break_27",
   "tax_category",
+  "column_break_27",
   "tax_withholding_category",
   "tax_withholding_group",
   "accounting_tab",
   "mode_of_payment",
   "payment_terms",
   "accounts",
+  "internal_supplier_section",
+  "is_internal_supplier",
+  "represents_company",
+  "column_break_16",
+  "companies",
   "settings_tab",
   "allow_purchase_invoice_creation_without_purchase_order",
   "allow_purchase_invoice_creation_without_purchase_receipt",
   "column_break_54",
   "disabled",
   "is_frozen",
+  "rfq_and_purchase_order_settings_section",
   "warn_rfqs",
-  "warn_pos",
   "prevent_rfqs",
+  "column_break_oxjw",
+  "warn_pos",
   "prevent_pos",
   "block_supplier_section",
   "on_hold",
@@ -84,11 +79,7 @@
   "release_date",
   "portal_users_tab",
   "portal_users",
-  "pricing_tab",
-  "item_prices",
-  "buying_restrictions_tab",
-  "buying_party_section",
-  "buying_party_html"
+  "dashboard_tab"
  ],
  "fields": [
   {
@@ -412,7 +403,7 @@
   {
    "fieldname": "dashboard_tab",
    "fieldtype": "Tab Break",
-   "label": "Dashboard",
+   "label": "Connections",
    "show_dashboard": 1
   },
   {
@@ -444,7 +435,7 @@
    "collapsible": 1,
    "fieldname": "internal_supplier_section",
    "fieldtype": "Section Break",
-   "label": "Internal Supplier"
+   "label": "Internal Supplier Accounting"
   },
   {
    "fieldname": "column_break_16",
@@ -574,6 +565,15 @@
    "fieldtype": "Link",
    "label": "Gender",
    "options": "Gender"
+  },
+  {
+   "fieldname": "rfq_and_purchase_order_settings_section",
+   "fieldtype": "Section Break",
+   "label": "RFQ and Purchase Order Settings"
+  },
+  {
+   "fieldname": "column_break_oxjw",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
@@ -587,7 +587,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2026-02-06 12:58:01.398824",
+ "modified": "2026-02-08 20:28:01.101808",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier",
