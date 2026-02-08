@@ -14,6 +14,9 @@ from erpnext.accounts.doctype.financial_report_template.test_financial_report_te
 	FinancialReportTemplateTestCase,
 )
 from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
+from erpnext.accounts.doctype.period_closing_voucher.test_period_closing_voucher import (
+	create_accounting_journal,
+)
 from erpnext.accounts.utils import get_currency_precision, get_fiscal_year
 
 # On IntegrationTestCase, the doctype test records and all
@@ -1813,6 +1816,7 @@ class TestFinancialQueryBuilder(FinancialReportTemplateTestCase):
 
 			frappe.db.set_single_value("Accounts Settings", "use_legacy_controller_for_pcv", 1)
 
+			accounting_journal = create_accounting_journal(company=company)  # @dokos
 			pcv = frappe.get_doc(
 				{
 					"doctype": "Period Closing Voucher",
@@ -1824,6 +1828,7 @@ class TestFinancialQueryBuilder(FinancialReportTemplateTestCase):
 					"cost_center": "_Test Cost Center - _TC",
 					"closing_account_head": closing_account,
 					"remarks": "Test Period Closing",
+					"accounting_journal_for_closing_voucher": accounting_journal,  # @dokos
 				}
 			)
 			pcv.insert()
