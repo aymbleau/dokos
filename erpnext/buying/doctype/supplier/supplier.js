@@ -133,7 +133,13 @@ frappe.ui.form.on("Supplier", {
 
 			// indicators
 			erpnext.utils.set_party_dashboard_indicators(frm);
+
+			frm.trigger("show_notes"); // @dokos
+			frm.trigger("show_activities"); // @dokos
 		}
+
+		frm.trigger("add_pricing_dashboard"); // @dokos
+		frm.trigger("add_party_item_manager"); // @dokos
 	},
 
 	get_supplier_group_details: function (frm) {
