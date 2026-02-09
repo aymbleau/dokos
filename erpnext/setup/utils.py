@@ -223,23 +223,7 @@ def set_defaults_for_tests():
 		frappe.db.set_default(key, value)
 	frappe.db.set_single_value("Stock Settings", "auto_insert_price_list_rate_if_missing", 0)
 
-	system_settings = frappe.get_single("System Settings")
-	system_settings.float_precision = 2
-	system_settings.currency_precision = 2
-	system_settings.save()
-
-	# Set default value for Item.is_stock_item to 1
-	frappe.get_doc(
-		{
-			"doctype": "Property Setter",
-			"doctype_or_field": "DocField",
-			"doc_type": "Item",
-			"field_name": "is_stock_item",
-			"property": "default",
-			"property_type": "Check",
-			"value": "1",
-		}
-	).insert(ignore_permissions=True)
+	frappe.db.set_single_value("Stock Settings", "enable_serial_and_batch_no_for_item", 1)
 
 
 def insert_record(records):
