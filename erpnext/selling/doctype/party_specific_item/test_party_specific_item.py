@@ -36,7 +36,13 @@ class TestPartySpecificItem(IntegrationTestCase):
 		)
 		filters = {"is_sales_item": 1, "customer": self.customer.name}
 		items = item_query(
-			doctype="Item", txt="", searchfield="name", start=0, page_len=20, filters=filters, as_dict=False
+			doctype="Item",
+			txt=self.item.name[:3],
+			searchfield="name",
+			start=0,
+			page_len=20,
+			filters=filters,
+			as_dict=False,
 		)
 		self.assertTrue(self.item.name in flatten(items))
 
@@ -49,7 +55,13 @@ class TestPartySpecificItem(IntegrationTestCase):
 		)
 		filters = {"supplier": self.supplier.name, "is_purchase_item": 1}
 		items = item_query(
-			doctype="Item", txt="", searchfield="name", start=0, page_len=20, filters=filters, as_dict=False
+			doctype="Item",
+			txt=self.item.name[:3],
+			searchfield="name",
+			start=0,
+			page_len=20,
+			filters=filters,
+			as_dict=False,
 		)
 		self.assertTrue(self.item.item_group in flatten(items))
 
