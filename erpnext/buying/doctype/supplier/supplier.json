@@ -10,7 +10,6 @@
  "document_type": "Setup",
  "engine": "InnoDB",
  "field_order": [
-  "dashboard_tab",
   "détails_tab",
   "naming_series",
   "supplier_type",
