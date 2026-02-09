@@ -22,7 +22,10 @@ class TestPartySpecificItem(IntegrationTestCase):
 	def setUp(self):
 		self.customer = frappe.get_last_doc("Customer")
 		self.supplier = frappe.get_last_doc("Supplier")
-		self.item = frappe.get_last_doc("Item")
+		self.item = frappe.get_last_doc("Item", filters={"disabled": False, "is_sales_item": True})
+
+	def tearDown(self):
+		frappe.db.delete("Party Specific Item")
 
 	def test_item_query_for_customer(self):
 		create_party_specific_item(
@@ -33,10 +36,15 @@ class TestPartySpecificItem(IntegrationTestCase):
 		)
 		filters = {"is_sales_item": 1, "customer": self.customer.name}
 		items = item_query(
-			doctype="Item", txt="", searchfield="name", start=0, page_len=20, filters=filters, as_dict=False
+			doctype="Item",
+			txt=self.item.name[:3],  # @dokos
+			searchfield="name",
+			start=0,
+			page_len=20,
+			filters=filters,
+			as_dict=False,
 		)
-		for item in items:
-			self.assertEqual(item[0], self.item.name)
+		self.assertTrue(self.item.name in flatten(items))
 
 	def test_item_query_for_supplier(self):
 		create_party_specific_item(
@@ -47,7 +55,22 @@ class TestPartySpecificItem(IntegrationTestCase):
 		)
 		filters = {"supplier": self.supplier.name, "is_purchase_item": 1}
 		items = item_query(
-			doctype="Item", txt="", searchfield="name", start=0, page_len=20, filters=filters, as_dict=False
+			doctype="Item",
+			txt=self.item.name[:3],  # @dokos
+			searchfield="name",
+			start=0,
+			page_len=20,
+			filters=filters,
+			as_dict=False,
 		)
-		for item in items:
-			self.assertEqual(item[2], self.item.item_group)
+		self.assertTrue(self.item.item_group in flatten(items))
+
+
+def flatten(lst):
+	result = []
+	for item in lst:
+		if isinstance(item, tuple):
+			result.extend(flatten(item))
+		else:
+			result.append(item)
+	return result
