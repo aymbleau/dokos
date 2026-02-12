@@ -1571,6 +1571,20 @@
    "label": "Additional Info"
   },
   {
+   "fieldname": "subscription",
+   "fieldtype": "Link",
+   "label": "Subscription",
+   "options": "Subscription"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "external_reference",
+   "fieldtype": "Data",
+   "label": "External Reference",
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
    "fieldname": "incoterm",
    "fieldtype": "Link",
    "label": "Incoterm",

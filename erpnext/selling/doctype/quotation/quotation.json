@@ -139,6 +139,10 @@
   "opportunity",
   "enq_det",
   "supplier_quotation",
+  "margin_section",
+  "markup_percentage",
+  "column_break_htdb",
+  "gross_profit_percentage",
   "connections_tab"
  ],
  "fields": [
