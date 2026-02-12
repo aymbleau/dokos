@@ -25,6 +25,11 @@ class PartialPaymentValidationError(frappe.ValidationError):
 	pass
 
 
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
+	from erpnext.selling.doctype.customer.customer import Customer
+
+
 class POSInvoice(SalesInvoice):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
@@ -675,9 +680,11 @@ class POSInvoice(SalesInvoice):
 				if not self.contact_mobile:
 					frappe.throw(_("Please enter the phone number first"))
 
-				pay_req = self.get_existing_payment_request(pay)
+				pay_req: PaymentRequest | None = self.get_existing_payment_request(pay)  # type: ignore
 				if not pay_req:
-					pay_req = self.get_new_payment_request(pay)
+					pay_req: PaymentRequest = self.get_new_payment_request(
+						pay, recipient=self.contact_mobile
+					)  # @dokos
 					pay_req.submit()
 				else:
 					pay_req.request_phone_payment()
@@ -685,28 +692,37 @@ class POSInvoice(SalesInvoice):
 				return pay_req
 
 			if pay.type == "Bank" and self.is_sumup_payment(pay):  # @dokos
-				if pay.amount <= 0: # @dokos
-					frappe.throw(_("Payment amount cannot be less than or equal to 0")) # @dokos
+				if pay.amount <= 0:  # @dokos
+					frappe.throw(_("Payment amount cannot be less than or equal to 0"))  # @dokos
 
+				customer: Customer = frappe.db.get_value(
+					"Customer", self.customer, ["mobile_no", "email_id"], as_dict=True
+				)  # type: ignore # @dokos
+				if not customer.email_id:
+					frappe.throw(_("Please add an email address for this customer"))
 
-				pay_req = self.get_existing_payment_request(pay) # @dokos
-				if not pay_req: # @dokos
-					pay_req = self.get_new_payment_request(pay) # @dokos
-					pay_req.submit() # @dokos
+				pay_req: PaymentRequest | None = self.get_existing_payment_request(pay)  # type: ignore # @dokos
+				if not pay_req:  # @dokos
+					pay_req: PaymentRequest = self.get_new_payment_request(
+						pay, recipient=customer.email_id
+					)  # @dokos
+					pay_req.submit()  # @dokos
 
-				from payments.payment_gateways.doctype.sumup_settings.sumup_settings import get_sumup_app_link  # @dokos
-				customer = frappe.db.get_value("Customer", self.customer, ["mobile_no", "email_id"], as_dict=True)  # @dokos
-				return get_sumup_app_link( # @dokos
+				from payments.payment_gateways.doctype.sumup_settings.sumup_settings import (
+					get_sumup_app_link,  # @dokos
+				)
+
+				return get_sumup_app_link(  # @dokos
 					total=pay_req.grand_total,
 					currency=self.currency,
-					title=self.title,
-					reference_name=pay_req.reference_name,
-					reference_doctype=self.doctype,
+					title=pay_req.subject,
+					reference_name=pay_req.name,
+					reference_doctype=pay_req.doctype,
 					mobile_no=customer.mobile_no,
 					email=customer.email_id,
 				)
 
-	def get_new_payment_request(self, mop):
+	def get_new_payment_request(self, mop, recipient=None):
 		payment_gateway_account = frappe.db.get_value(
 			"Payment Gateway Account",
 			{
@@ -718,7 +734,7 @@ class POSInvoice(SalesInvoice):
 		args = {
 			"dt": "POS Invoice",
 			"dn": self.name,
-			"recipient_id": self.contact_mobile,
+			"recipient_id": recipient,
 			"mode_of_payment": mop.mode_of_payment,
 			"payment_gateway_account": payment_gateway_account,
 			"payment_request_type": "Inward",
@@ -752,9 +768,15 @@ class POSInvoice(SalesInvoice):
 		company_row = mop.get("accounts", {"company": self.company}) or []
 
 		if company_row and next(iter(company_row)).get("payment_gateway"):
-			if frappe.db.get_value("Payment Gateway", next(iter(company_row)).get("payment_gateway"), "gateway_settings") == "Sumup Settings":
+			if (
+				frappe.db.get_value(
+					"Payment Gateway", next(iter(company_row)).get("payment_gateway"), "gateway_settings"
+				)
+				== "Sumup Settings"
+			):
 				return True
 		return False
+
 
 @frappe.whitelist()
 def get_stock_availability(item_code, warehouse, product_bundle_name=""):
