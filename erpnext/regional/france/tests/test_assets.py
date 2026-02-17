@@ -24,6 +24,18 @@ class TestAssetForFrance(IntegrationTestCase):
 
 		if not frappe.db.exists("Asset Category", "Computers"):
 			create_asset_category()
+		category = frappe.get_doc("Asset Category", "Computers")
+		if not [row for row in category.accounts if row.company_name == "_Test French Company"]:
+			category.append(
+				"accounts",
+				{
+					"company_name": "_Test French Company",
+					"fixed_asset_account": f"Fixed Asset - {company.abbr}",
+					"accumulated_depreciation_account": f"Accumulated Depreciations - {company.abbr}",
+					"depreciation_expense_account": f"Depreciation - {company.abbr}",
+				},
+			)
+			category.save()
 		if not frappe.db.exists("Item", "Macbook Pro"):
 			create_fixed_asset_item()
 
