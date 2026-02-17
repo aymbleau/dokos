@@ -153,11 +153,13 @@ def create_print_setting_custom_fields():
 
 
 def create_marketing_campaign_custom_fields():
+	# For translations
+	__ = _("Messaging CRM Campagin")
 	create_custom_fields(
 		{
 			"UTM Campaign": [
 				{
-					"label": _("Messaging CRM Campaign"),
+					"label": "Messaging CRM Campaign",
 					"fieldname": "crm_campaign",
 					"fieldtype": "Link",
 					"options": "Campaign",
