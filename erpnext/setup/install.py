@@ -25,7 +25,7 @@ def after_install():
 
 	set_single_defaults()
 	create_print_setting_custom_fields()
-	create_marketgin_campagin_custom_fields()
+	create_marketing_campaign_custom_fields()
 	create_custom_company_links()
 	add_all_roles_to("Administrator")
 	for role in ["Customer", "Supplier"]:  # @dokos
@@ -152,19 +152,18 @@ def create_print_setting_custom_fields():
 	)
 
 
-def create_marketgin_campagin_custom_fields():
+def create_marketing_campaign_custom_fields():
 	# For translations
 	__ = _("Messaging CRM Campagin")
-
 	create_custom_fields(
 		{
 			"UTM Campaign": [
 				{
-					"label": "Messaging CRM Campagin",
+					"label": "Messaging CRM Campaign",
 					"fieldname": "crm_campaign",
 					"fieldtype": "Link",
 					"options": "Campaign",
-					"insert_after": "campaign_decription",
+					"insert_after": "campaign_description",
 				},
 			]
 		}
