@@ -30,13 +30,9 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestPurchaseReceipt(ERPNextTestSuite):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-		cls.load_test_records("Purchase Receipt")
-
 	def setUp(self):
 		frappe.local.future_sle = {}
+		self.load_test_records("Purchase Receipt")
 
 	def test_purchase_receipt_skips_validation(self):
 		"""
