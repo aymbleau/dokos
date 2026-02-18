@@ -9,6 +9,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint
+from frappe.utils.data import get_system_timezone
 from pyyoutube import Api
 
 
@@ -83,7 +84,7 @@ def get_formatted_ids(video_list):
 
 
 @frappe.whitelist()
-def get_id_from_url(url):
+def get_id_from_url(url: str):
 	"""
 	Returns video id from url
 	:param youtube url: String URL
