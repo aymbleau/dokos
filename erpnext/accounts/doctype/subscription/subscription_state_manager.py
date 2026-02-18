@@ -303,7 +303,7 @@ class SubscriptionStateManager:
 		if self.is_cancelled() or (not self.sales_order and not self.sales_invoice):
 			return False
 
-		if flt(self.sales_order.per_billed) < 100.0:
+		if self.sales_order and flt(self.sales_order.per_billed) < 100.0:
 			if self.sales_order.status == "Closed":
 				return False
 
