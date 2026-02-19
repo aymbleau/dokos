@@ -139,9 +139,9 @@ def get_items(
 	pos_profile: str,
 	search_term: str = "",
 ):
-	warehouse, hide_unavailable_items = frappe.db.get_value(
-		"POS Profile", pos_profile, ["warehouse", "hide_unavailable_items"]
-	)
+	warehouse, hide_unavailable_items, company = frappe.db.get_value( # @dokos
+		"POS Profile", pos_profile, ["warehouse", "hide_unavailable_items", "company"]
+	) # @dokos
 
 	result = []
 

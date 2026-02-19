@@ -45,6 +45,7 @@ from erpnext.stock.get_item_details import (
 	get_price_list_rate,
 )
 from erpnext.stock.stock_balance import get_reserved_qty, update_bin_qty
+from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 
@@ -1929,8 +1930,6 @@ def set_delivery_date(items, sales_order):
 
 
 def is_product_bundle(item_code="", *, product_bundle_name=""):
-	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
-
 	return get_product_bundle_name(item_code, product_bundle_name=product_bundle_name)
 
 
