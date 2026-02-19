@@ -153,8 +153,13 @@ class BankTransaction(StatusUpdater):
 		self.payment_entries = []
 
 	def on_cancel(self):
-		self.remove_payment_entries(cancel=True)
-		self.set_status(update=True)
+		self.ignore_linked_doctypes = ["GL Entry"]
+
+		self.remove_payment_entries(cancel=True) # @dokos
+		self.set_status(update=True) # @dokos
+
+		for payment_entry in self.payment_entries:
+			self.delink_payment_entry(payment_entry)
 
 	def add_payment_entries(self, vouchers):  # @dokos: keep for compatibility with ERPNext
 		"Add the vouchers with zero allocation. Save() will perform the allocations and clearance"
