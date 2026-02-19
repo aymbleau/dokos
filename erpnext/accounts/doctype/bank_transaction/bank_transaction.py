@@ -139,9 +139,11 @@ class BankTransaction(StatusUpdater):
 		self.check_payment_types()
 		self.calculate_totals()
 
-		self.check_reconciliation_amounts()
-		self.set_allocation_in_linked_docs()
-		self.set_allocation_in_bank_transaction()
+	def on_cancel(self):
+		self.ignore_linked_doctypes = ["GL Entry"]
+
+		for payment_entry in self.payment_entries:
+			self.delink_payment_entry(payment_entry)
 
 	def on_update_after_submit(self):
 		self.set_payment_entries_clearance_date()
