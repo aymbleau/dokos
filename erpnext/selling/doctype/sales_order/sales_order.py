@@ -1929,7 +1929,7 @@ def set_delivery_date(items, sales_order):
 
 
 def is_product_bundle(item_code="", *, product_bundle_name=""):
-		from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
+	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
 
 	return get_product_bundle_name(item_code, product_bundle_name=product_bundle_name)
 
