@@ -214,67 +214,8 @@ def refresh_scorecards():
 		as_dict=1,
 	)
 	for sc in scorecards:
-		# Check to see if any new scorecard periods are created
-		if make_all_scorecards(sc.name) > 0:
-			# Save the scorecard to update the score and standings
-			frappe.get_doc("Supplier Scorecard", sc.name).save()
-
-
-@frappe.whitelist()
-def make_all_scorecards(docname: str):
-	sc = frappe.get_doc("Supplier Scorecard", docname)
-	supplier = frappe.get_doc("Supplier", sc.supplier)
-
-	start_date = getdate(supplier.creation)
-	end_date = get_scorecard_date(sc.period, start_date)
-	todays = getdate(nowdate())
-
-	scp_count = 0
-	first_start_date = todays
-	last_end_date = todays
-
-	while (start_date < todays) and (end_date <= todays):
-		# check to make sure there is no scorecard period already created
-		scorecards = frappe.db.sql(
-			"""
-			SELECT
-				scp.name
-			FROM
-				`tabSupplier Scorecard Period` scp
-			WHERE
-				scp.scorecard = %(sc)s
-				AND scp.docstatus = 1
-				AND (
-					(scp.start_date > %(end_date)s
-					AND scp.end_date < %(start_date)s)
-				OR
-					(scp.start_date < %(end_date)s
-					AND scp.end_date > %(start_date)s))
-			ORDER BY
-				scp.end_date DESC""",
-			{"sc": docname, "start_date": start_date, "end_date": end_date},
-			as_dict=1,
-		)
-		if len(scorecards) == 0:
-			period_card = make_supplier_scorecard(docname, None)
-			period_card.start_date = start_date
-			period_card.end_date = end_date
-			period_card.insert(ignore_permissions=True)
-			period_card.submit()
-			scp_count = scp_count + 1
-			if start_date < first_start_date:
-				first_start_date = start_date
-			last_end_date = end_date
-
-		start_date = getdate(add_days(end_date, 1))
-		end_date = get_scorecard_date(sc.period, start_date)
-	if scp_count > 0:
-		frappe.msgprint(
-			_("Created {0} scorecards for {1} between:").format(scp_count, sc.supplier)
-			+ " "
-			+ str(first_start_date)
-			+ " - "
-			+ str(last_end_date)
+		frappe.enqueue_doc(
+			"Supplier Scorecard", sc.name, "make_all_scorecards", queue="long", timeout=3600
 		)
 
 
