@@ -5,7 +5,7 @@ restricted_fields:
     - inspection_required_before_delivery
 
 modules:
-  - Quality
+  - Quality Management
 
 restricted_roles:
   - Quality Manager
