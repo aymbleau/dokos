@@ -860,7 +860,12 @@ frappe.ui.form.on("Sales Invoice", {
 	onload: function (frm) {
 		frm.redemption_conversion_factor = null;
 
-		if (frm.is_new() && !(frm.doc.pos_profile || frm.doc.is_pos)) {
+		console.log(frm.doc.__run_link_triggers);
+		if (
+			frm.is_new() &&
+			frm.doc.__run_link_triggers !== false &&
+			!(frm.doc.pos_profile || frm.doc.is_pos)
+		) {
 			// @dokos
 			frm.trigger("display_setup_options");
 		}
