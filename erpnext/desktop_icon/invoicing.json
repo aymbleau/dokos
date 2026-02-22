@@ -10,11 +10,11 @@
  "label": "Invoicing",
  "link_to": "Invoicing",
  "link_type": "Workspace Sidebar",
- "modified": "2026-01-23 15:17:23.564795",
+ "modified": "2026-02-22 12:13:31.181947",
  "modified_by": "Administrator",
  "name": "Invoicing",
  "owner": "Administrator",
- "parent_icon": "Accounting",
+ "parent_icon": "Dokos",
  "restrict_removal": 0,
  "roles": [],
  "standard": 1
