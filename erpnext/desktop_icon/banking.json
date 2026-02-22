@@ -10,11 +10,11 @@
  "label": "Banking",
  "link_to": "Banking",
  "link_type": "Workspace Sidebar",
- "modified": "2026-01-12 12:29:48.687545",
+ "modified": "2026-02-22 12:13:31.187069",
  "modified_by": "Administrator",
  "name": "Banking",
  "owner": "Administrator",
- "parent_icon": "Accounting",
+ "parent_icon": "Dokos",
  "restrict_removal": 0,
  "roles": [],
  "standard": 1
