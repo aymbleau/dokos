@@ -860,7 +860,6 @@ frappe.ui.form.on("Sales Invoice", {
 	onload: function (frm) {
 		frm.redemption_conversion_factor = null;
 
-		console.log(frm.doc.__run_link_triggers);
 		if (
 			frm.is_new() &&
 			frm.doc.__run_link_triggers !== false &&
