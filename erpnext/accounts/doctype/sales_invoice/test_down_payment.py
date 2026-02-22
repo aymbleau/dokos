@@ -287,7 +287,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 					{
 						**self.get_accounting_params(),
 						"doctype": "Sales Invoice Item",
-						"item_code": "999-Down Payment",
+						"item_name": "999-Down Payment",
 						"qty": 1,
 						"rate": sales_order.grand_total * percentage,
 						"delivery_date": "2020-01-01",
