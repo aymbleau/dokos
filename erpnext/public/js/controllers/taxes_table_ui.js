@@ -126,7 +126,18 @@ class TaxesTableUI {
 			this.toggleStandardTable();
 		});
 
-		footer.append(toggleTableButton);
+		if (
+			this.frm.doc.docstatus == 0 ||
+			(this.frm.doc.docstatus == 1 && this.frm.doc.taxes && this.frm.doc.taxes.length)
+		) {
+			footer.append(toggleTableButton);
+		} else {
+			const message = document.createElement("div");
+			message.classList.add("text-muted", "small", "font-italic", "flex", "align-center");
+			message.textContent = __("This invoice has no taxes");
+			footer.append(message);
+		}
+
 		if (this.frm.doc.docstatus == 0) {
 			footer.append(addTemplateButton);
 		}
