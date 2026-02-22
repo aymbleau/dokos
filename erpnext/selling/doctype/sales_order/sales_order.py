@@ -49,7 +49,7 @@ from erpnext.stock.stock_balance import get_reserved_qty, update_bin_qty
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 
 if TYPE_CHECKING:
-	from erpnext.stock.doctype.item.item import Item
+	from erpnext.setup.doctype.company.company import Company
 
 
 class WarehouseRequired(frappe.ValidationError):
@@ -1408,31 +1408,53 @@ def make_sales_invoice(
 		return has_unit_price_items and source.qty == 0
 
 	def postprocess(source, target):
-		if "is_down_payment_invoice" in (frappe.flags.args or {}):
+		if (frappe.flags.args or {}).get("is_down_payment_invoice"):  # @dokos
 			target.is_down_payment_invoice = True
-			down_payment_item: Item = frappe.db.get_value(
-				"Item",
-				filters={"is_down_payment_item": 1},
-				order_by="down_payment_percentage DESC",
-				as_dict=True,
-				fieldname=["name", "down_payment_percentage"],
-			)  # type: ignore
-			target.items = []
-			target.append(
-				"items",
-				{
-					"sales_order": source.name,
-					"item_code": down_payment_item.name,
-					"price_list_rate": down_payment_item.down_payment_percentage / 100 * source.total,
-					"base_rate": down_payment_item.down_payment_percentage / 100 * source.base_total,
-					"rate": down_payment_item.down_payment_percentage / 100 * source.total,
-				},
-			)
+			company: Company = frappe.get_cached_doc("Company", target.company)  # type: ignore
 
-			if not target.additional_discount_percentage and target.discount_amount:
-				target.discount_amount = (
-					target.discount_amount * flt(down_payment_item.down_payment_percentage) / 100.0
+			tax_breakdown = {}
+			for line in source.items:
+				rate = line.tax_rate or 0
+				base_amt = flt(line.base_net_amount) or 0.0
+				net_amt = flt(line.net_amount) or 0.0
+
+				if rate not in tax_breakdown:
+					tax_breakdown[rate] = {"base_net_amount": 0.0, "net_amount": 0.0}
+
+				tax_breakdown[rate]["base_net_amount"] += base_amt
+				tax_breakdown[rate]["net_amount"] += net_amt
+
+			target.items = []
+
+			dp_percentage = flt(company.default_advance_received_percentage)
+			dp_label = company.default_advance_received_label
+
+			for tax_rate, totals in tax_breakdown.items():
+				# Calculate values based on the breakdown per tax rate
+				down_payment_base = (dp_percentage / 100.0) * totals["base_net_amount"]
+				down_payment_actual = (dp_percentage / 100.0) * totals["net_amount"]
+
+				target.append(
+					"items",
+					{
+						"qty": 1,
+						"uom": company.default_advance_received_uom,
+						"item_name": dp_label,
+						"description": dp_label,
+						"down_payment_rate": dp_percentage,
+						"sales_order": source.name,
+						"income_account": company.default_advance_received_account,
+						"price_list_rate": down_payment_actual,
+						"base_net_rate": down_payment_base,
+						"base_rate": down_payment_base,
+						"rate": down_payment_actual,
+						"amount": down_payment_actual,
+						"tax_rate": tax_rate,
+					},
 				)
+
+			if not target.additional_discount_percentage and flt(target.discount_amount) > 0:
+				target.discount_amount = flt(target.discount_amount) * (dp_percentage / 100.0)
 
 		set_missing_values(source, target)
 		# Get the advance paid Journal Entries in Sales Invoice Advance
