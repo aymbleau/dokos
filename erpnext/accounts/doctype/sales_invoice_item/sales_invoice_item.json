@@ -876,15 +876,6 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:parent.is_return && parent.update_stock && !parent.return_against",
-   "fieldname": "incoming_rate",
-   "fieldtype": "Currency",
-   "label": "Incoming Rate (Costing)",
-   "no_copy": 1,
-   "options": "Company:company:default_currency",
-   "print_hide": 1
-  },
-  {
    "allow_on_submit": 1,
    "fieldname": "discount_account",
    "fieldtype": "Link",
