@@ -1,17 +1,21 @@
 import unittest
+from typing import TYPE_CHECKING, Any
 
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import flt, nowdate
 
+if TYPE_CHECKING:
+	from frappe.model.document import Document
+
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 from erpnext.setup.utils import get_exchange_rate
 
-global_test_dependencies = ["Journal Entry", "Contact", "Address", "Account"]
+global_test_dependencies: list[str] = ["Journal Entry", "Contact", "Address", "Account"]
 
 
 class TestDownPayment(IntegrationTestCase):
-	def setUp(self):
+	def setUp(self) -> None:
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
@@ -19,7 +23,14 @@ class TestDownPayment(IntegrationTestCase):
 			"_Test Down Payment - _TC",
 		)
 
-	def make(self, is_return=False, return_against=None):
+		frappe.db.set_value(
+			"Account",
+			"_Test Down Payment - _TC",
+			"account_type",
+			"Payable",
+		)
+
+	def make(self, is_return: bool = False, return_against: str | None = None) -> "Document":
 		test_records = self.globalTestRecords["Purchase Invoice"]
 		test_record = [r for r in test_records if r.get("title") == "Down Payment Invoice"]
 		dp_invoice = frappe.copy_doc(test_record[0])
@@ -35,7 +46,7 @@ class TestDownPayment(IntegrationTestCase):
 		dp_invoice.submit()
 		return dp_invoice
 
-	def test_down_payment_gl_entries(self):
+	def test_down_payment_gl_entries(self) -> None:
 		dp_invoice = self.make()
 		self.assertTrue(dp_invoice.items[0].expense_account == "_Test Down Payment - _TC")
 		self.assertTrue(flt(dp_invoice.outstanding_amount) == 500)
@@ -47,7 +58,7 @@ class TestDownPayment(IntegrationTestCase):
 		)
 		self.assertListEqual(gl_entries, ["_Test Down Payment - _TC", "Creditors - _TC"])
 
-	def test_outstanding_amount_for_advances(self):
+	def test_outstanding_amount_for_advances(self) -> None:
 		dp_invoice_1 = self.make()
 		dp_invoice_2 = self.make()
 
@@ -90,7 +101,7 @@ class TestDownPayment(IntegrationTestCase):
 			flt(dp_invoice_2.outstanding_amount) == 0
 		)  # 2023-08-29: Credit Note don't change the outstanding amount of the source invoice anymore
 
-	def test_outstanding_amount_for_payment_entries(self):
+	def test_outstanding_amount_for_payment_entries(self) -> None:
 		dp_invoice = self.make()
 		pe = get_payment_entry("Purchase Invoice", dp_invoice.name, bank_account="_Test Bank - _TC")
 		pe.reference_no = "1"
@@ -108,7 +119,7 @@ class TestDownPayment(IntegrationTestCase):
 		dp_invoice.reload()
 		self.assertTrue(flt(dp_invoice.outstanding_amount) == 0)
 
-	def test_outstanding_amount_for_credit_notes(self):
+	def test_outstanding_amount_for_credit_notes(self) -> None:
 		dp_invoice = self.make()
 		pe = get_payment_entry("Purchase Invoice", dp_invoice.name, bank_account="_Test Bank - _TC")
 		pe.reference_no = "1"
@@ -148,7 +159,7 @@ class TestDownPayment(IntegrationTestCase):
 		return_invoice.reload()
 		self.assertTrue(flt(return_invoice.outstanding_amount) == 0)
 
-	def test_gl_entries_for_final_invoice(self):
+	def test_gl_entries_for_final_invoice(self) -> None:
 		dp_invoice = self.make()
 		pe = get_payment_entry("Purchase Invoice", dp_invoice.name, bank_account="_Test Bank - _TC")
 		pe.reference_no = "1"
@@ -208,7 +219,7 @@ class TestDownPayment(IntegrationTestCase):
 
 
 class TestDownPaymentMultiplePayments(IntegrationTestCase):
-	def setUp(self):
+	def setUp(self) -> None:
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
@@ -216,7 +227,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			"_Test Down Payment USD - _TC",
 		)
 
-	def get_accounting_params(self):
+	def get_accounting_params(self) -> dict[str, Any]:
 		return {
 			"company": "_Test Company",
 			"cost_center": "_Test Cost Center - _TC",
@@ -228,7 +239,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			"conversion_rate": get_exchange_rate("USD", "INR"),
 		}
 
-	def create_purchase_order(self, amount: float):
+	def create_purchase_order(self, amount: float) -> "Document":
 		return frappe.get_doc(
 			{
 				"doctype": "Purchase Order",
@@ -250,7 +261,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			}
 		)
 
-	def create_purchase_invoice(self, purchase_order: "frappe.Document"):
+	def create_purchase_invoice(self, purchase_order: "Document") -> "Document":
 		return frappe.get_doc(
 			{
 				"doctype": "Purchase Invoice",
@@ -277,8 +288,8 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 		)
 
 	def create_down_payment_purchase_invoice(
-		self, purchase_order: "frappe.Document", percentage: float = 0.3
-	):
+		self, purchase_order: "Document", percentage: float = 0.3
+	) -> "Document":
 		return frappe.get_doc(
 			{
 				"doctype": "Purchase Invoice",
@@ -302,7 +313,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			}
 		)
 
-	def create_payment_entry(self, voucher: "frappe.Document", amount: float):
+	def create_payment_entry(self, voucher: "Document", amount: float) -> "Document":
 		return frappe.get_doc(
 			{
 				"doctype": "Payment Entry",
@@ -329,7 +340,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			}
 		)
 
-	def get_advance_for_payment_entry(self, pe: "frappe.Document"):
+	def get_advance_for_payment_entry(self, pe: "Document") -> dict[str, Any]:
 		return {
 			"reference_name": pe.name,
 			"reference_type": "Payment Entry",
@@ -338,7 +349,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			"ref_exchange_rate": self.get_accounting_params()["conversion_rate"],
 		}
 
-	def test_down_payment_full(self):
+	def test_down_payment_full(self) -> None:
 		# Create a Sales Order
 		so = self.create_purchase_order(amount=10_000)
 		so.submit().reload()
@@ -386,7 +397,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 		dp_si.reload()
 		self.assertEqual(dp_si.status, "Paid")
 
-	def test_down_payment_partial(self):
+	def test_down_payment_partial(self) -> None:
 		so = self.create_purchase_order(amount=10_000).submit()
 
 		dp_si = self.create_down_payment_purchase_invoice(purchase_order=so, percentage=0.3)
@@ -418,7 +429,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 		self.assertEqual(dp_si.outstanding_amount, 3000 - 100)
 		self.assertEqual(dp_si.status, "Partly Paid")
 
-	def test_down_payment_partial_two_decimal_places(self):
+	def test_down_payment_partial_two_decimal_places(self) -> None:
 		so = self.create_purchase_order(amount=10_000.50).submit()
 		dp_si = self.create_down_payment_purchase_invoice(purchase_order=so, percentage=0.3)
 		dp_si.submit()
@@ -452,7 +463,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 	@unittest.skip(
 		"Not working yet because rounding is not supported for outstanding amount: si.precision('outstanding_amount') is 2."
 	)
-	def test_down_payment_not_rounded(self):
+	def test_down_payment_not_rounded(self) -> None:
 		so = self.create_purchase_order(amount=10_000.410)
 		so.disable_rounded_total = 1
 		so.submit()
