@@ -42,72 +42,8 @@ def upload_csv_bank_statement():
 
 
 @frappe.whitelist()
-def upload_ofx_bank_statement():
-	ofx_parser = OFXTree()
-	columns = [
-		{
-			"field": "id",
-			"label": "ID",
-		},
-		{"field": "type", "label": _("Type")},
-		{
-			"field": "date",
-			"label": _("Date"),
-			"type": "date",
-			"width": "100%",
-			"dateInputFormat": "yyyy-MM-dd",
-			"dateOutputFormat": frappe.db.get_default("date_format")
-			.replace("Y", "y")
-			.replace("m", "M")
-			.replace("D", "d")
-			or "yyyy-MM-dd",
-		},
-		{"field": "description", "label": _("Description")},
-		{"field": "debit", "label": _("Debit"), "type": "decimal"},
-		{"field": "credit", "label": _("Credit"), "type": "decimal"},
-		{"field": "currency", "label": _("Currency")},
-	]
-	data = []
-	try:
-		from io import BytesIO
-
-		with BytesIO(frappe.local.uploaded_file) as file:
-			ofx_parser.parse(file)
-			ofx = ofx_parser.convert()
-			stmts = ofx.statements
-
-			for stmt in stmts:
-				txs = stmt.transactions or []
-				for transaction in txs:
-					data.append(make_transaction_row(stmt, transaction, stmt.curdef))
-
-		return {"columns": columns, "data": data}
-	except Exception:
-		frappe.log_error(_("OFX Parser Error"))
-		frappe.throw(_("OFX Parser Error. Please check your error logs."))
-
-
-def make_transaction_row(stmt, transaction, currency=None):
-	return {
-		"id": transaction.fitid,
-		"type": transaction.trntype,
-		"date": formatdate(transaction.dtposted, "YYYY-MM-dd"),
-		"description": (transaction.name or "") + " | " + (transaction.memo or ""),
-		"debit": abs(transaction.trnamt) if flt(transaction.trnamt) < 0 else 0,
-		"credit": transaction.trnamt if flt(transaction.trnamt) > 0 else 0,
-		"currency": currency,
-		"statement": "Bank" if type(stmt) == STMTRS else "Credit Card",
-	}
-
-
-@frappe.whitelist()
-def create_bank_entries(columns, data, bank_account, upload_type=None):
-	if not upload_type:
-		frappe.throw(_("Please upload a file first"))
-
-	header_map = get_header_mapping(columns, bank_account, upload_type)
-	if not header_map:
-		return {"status": "Missing header map"}
+def create_bank_entries(columns: str, data: str, bank_account: str):
+	header_map = get_header_mapping(columns, bank_account)
 
 	success = 0
 	errors = 0
