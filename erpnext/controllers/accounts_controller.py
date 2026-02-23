@@ -3330,8 +3330,11 @@ def get_tax_rate(account_head: str):
 
 @frappe.whitelist()
 def get_default_taxes_and_charges(
-	master_doctype: str, tax_template: str | None = None, company: str | None = None
-):
+	master_doctype: str,
+	tax_template: str | None = None,
+	company: str | None = None,
+	tax_category: str | None = None,
+):  # @dokos
 	if not company:
 		return {}
 
