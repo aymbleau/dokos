@@ -241,6 +241,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 						"qty": 1,
 						"rate": amount,
 						"schedule_date": "2020-01-01",
+						"expense_account": "_Test Account Cost for Goods Sold - _TC",
 					}
 				],
 				"transaction_date": "2020-01-01",
@@ -292,6 +293,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 						"rate": purchase_order.grand_total * percentage,
 						"delivery_date": "2020-01-01",
 						"purchase_order": purchase_order.name,
+						"expense_account": "_Test Account Cost for Goods Sold - _TC",
 					}
 				],
 				"taxes_and_charges": "",
