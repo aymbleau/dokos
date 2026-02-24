@@ -5722,7 +5722,7 @@ msgstr "A la date du"
 #: erpnext/accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.js:15
 #: erpnext/accounts/report/received_items_to_be_billed/received_items_to_be_billed.js:15
 msgid "As on Date"
-msgstr "Comme à la date"
+msgstr "A la date du"
 
 #. Description of the 'Finished Good Quantity' (Float) field in DocType 'Stock
 #. Entry'

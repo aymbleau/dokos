@@ -3,6 +3,13 @@ frappe.provide("frappe.ui.document_timeline_settings"); // @dokos
 frappe.ui.document_timeline_settings["Purchase Invoice"] = [
 	// @dokos
 	{
+		doctype: "Material Request",
+		fields: ["workflow_state", "status"],
+		timeline_date: "transaction_date",
+		link_field: "material_request",
+		link_field_doctype: "Purchase Invoice Item",
+	},
+	{
 		doctype: "Purchase Order",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",
@@ -23,5 +30,21 @@ frappe.ui.document_timeline_settings["Purchase Invoice"] = [
 		fields: ["workflow_state", "status"],
 		timeline_date: "posting_date",
 		timeline_amount: "total",
+	},
+	{
+		doctype: "Payment Entry",
+		fields: ["status"],
+		timeline_date: "posting_date",
+		timeline_amount: "paid_amount",
+		link_field: "reference_name",
+		link_field_doctype: "Payment Entry Reference",
+	},
+	{
+		doctype: "Journal Entry",
+		fields: ["status"],
+		timeline_date: "posting_date",
+		timeline_amount: "total_amount",
+		link_field: "reference_name",
+		link_field_doctype: "Journal Entry Account",
 	},
 ];

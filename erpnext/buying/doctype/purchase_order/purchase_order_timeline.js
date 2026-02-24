@@ -45,4 +45,20 @@ frappe.ui.document_timeline_settings["Purchase Order"] = [
 		link_field_doctype: "Purchase Invoice Item",
 		timeline_amount: "net_total",
 	},
+	{
+		doctype: "Payment Entry",
+		fields: ["status"],
+		timeline_date: "posting_date",
+		timeline_amount: "paid_amount",
+		link_field: "reference_name",
+		link_field_doctype: "Payment Entry Reference",
+	},
+	{
+		doctype: "Journal Entry",
+		fields: ["status"],
+		timeline_date: "posting_date",
+		timeline_amount: "total_amount",
+		link_field: "reference_name",
+		link_field_doctype: "Journal Entry Account",
+	},
 ];
