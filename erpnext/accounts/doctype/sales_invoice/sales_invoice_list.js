@@ -42,5 +42,55 @@ frappe.listview_settings["Sales Invoice"] = {
 				erpnext.bulk_transaction_processing.create(listview, "Sales Invoice", "Payment Entry");
 			});
 		}
+
+		listview.dashboard = new frappe.ui.ListDashboard({
+			// @dokos
+			list_view: listview,
+			settings: {
+				method: "frappe.desk.reportview.get_list_dashboard_data",
+				args: {
+					doctype: "Sales Invoice",
+					group_by: "status",
+					aggregate_field: "base_net_total",
+				},
+				cards: [
+					{
+						field: "status",
+						value: "Draft",
+						label: __("To Submit"),
+						color: "#2563eb",
+						bg: "#dbeafe",
+						icon: "edit",
+					},
+					{
+						field: "status",
+						value: "Unpaid",
+						label: __("Unpaid"),
+						color: "#ea580c",
+						bg: "#ffedd5",
+						icon: "clock",
+					},
+					{
+						field: "status",
+						value: "Overdue",
+						label: __("Overdue"),
+						color: "#dc2626",
+						bg: "#fee2e2",
+						icon: "triangle-alert",
+					},
+					{
+						field: "status",
+						value: "Paid",
+						label: __("Paid"),
+						color: "#16a34a",
+						bg: "#dcfce7",
+						icon: "check-check",
+					},
+				],
+			},
+		});
+	},
+	refresh: function (listview) {
+		listview.dashboard.refresh();
 	},
 };
