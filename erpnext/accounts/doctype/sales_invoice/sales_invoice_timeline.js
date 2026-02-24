@@ -2,6 +2,17 @@ frappe.provide("frappe.ui.document_timeline_settings");
 
 frappe.ui.document_timeline_settings["Sales Invoice"] = [
 	{
+		doctype: "Quotation",
+		fields: ["workflow_state", "status"],
+		timeline_date: "transaction_date",
+		timeline_amount: "net_total",
+		link_field: "sales_order",
+		link_field_doctype: "Sales Order Item",
+		link_source_doctype: "Sales Invoice Item",
+		link_source_field: "prevdoc_docname",
+		link_direction: "reverse",
+	},
+	{
 		doctype: "Purchase Order",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",

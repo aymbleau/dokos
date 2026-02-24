@@ -7,6 +7,13 @@ frappe.ui.document_timeline_settings["Material Request"] = [
 		timeline_date: "transaction_date",
 	},
 	{
+		doctype: "Request for Quotation",
+		fields: ["workflow_state", "status"],
+		timeline_date: "transaction_date",
+		link_field: "material_request",
+		link_field_doctype: "Request for Quotation Item",
+	},
+	{
 		doctype: "Supplier Quotation",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",

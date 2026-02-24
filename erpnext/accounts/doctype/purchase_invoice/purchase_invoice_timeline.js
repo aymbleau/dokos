@@ -10,6 +10,17 @@ frappe.ui.document_timeline_settings["Purchase Invoice"] = [
 		link_field_doctype: "Purchase Invoice Item",
 	},
 	{
+		doctype: "Supplier Quotation",
+		fields: ["workflow_state", "status"],
+		timeline_date: "transaction_date",
+		timeline_amount: "net_total",
+		link_field: "purchase_order",
+		link_field_doctype: "Purchase Order Item",
+		link_source_doctype: "Purchase Invoice Item",
+		link_source_field: "supplier_quotation",
+		link_direction: "reverse",
+	},
+	{
 		doctype: "Purchase Order",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",

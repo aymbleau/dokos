@@ -9,6 +9,17 @@ frappe.ui.document_timeline_settings["Delivery Note"] = [
 		link_field_doctype: "Delivery Note Item",
 	},
 	{
+		doctype: "Quotation",
+		fields: ["workflow_state", "status"],
+		timeline_date: "transaction_date",
+		timeline_amount: "net_total",
+		link_field: "against_sales_order",
+		link_field_doctype: "Sales Order Item",
+		link_source_doctype: "Delivery Note Item",
+		link_source_field: "prevdoc_docname",
+		link_direction: "reverse",
+	},
+	{
 		doctype: "Purchase Order",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",

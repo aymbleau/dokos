@@ -22,6 +22,34 @@ frappe.ui.document_timeline_settings["Quotation"] = [
 		link_field: "prevdoc_docname",
 		link_field_doctype: "Sales Order Item",
 	},
+	{
+		doctype: "Delivery Note",
+		fields: ["workflow_state", "status"],
+		timeline_date: "posting_date",
+		timeline_amount: "net_total",
+		link_field: "against_sales_order",
+		link_field_doctype: "Delivery Note Item",
+		link_source_doctype: "Sales Order Item",
+		link_source_field: "prevdoc_docname",
+	},
+	{
+		doctype: "Sales Invoice",
+		fields: ["workflow_state", "status"],
+		timeline_date: "posting_date",
+		timeline_amount: "net_total",
+		link_field: "sales_order",
+		link_field_doctype: "Sales Invoice Item",
+		link_source_doctype: "Sales Order Item",
+		link_source_field: "prevdoc_docname",
+	},
+	{
+		doctype: "Payment Entry",
+		fields: ["status"],
+		timeline_date: "posting_date",
+		timeline_amount: "paid_amount",
+		link_field: "reference_name",
+		link_field_doctype: "Payment Entry Reference",
+		link_source_doctype: "Sales Order Item",
+		link_source_field: "prevdoc_docname",
+	},
 ];
-
-// TODO: Add quotation to all sales documents: DN and SI
