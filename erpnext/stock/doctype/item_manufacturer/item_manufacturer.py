@@ -41,7 +41,9 @@ class ItemManufacturer(Document):
 			# if unchecked and default in Item master, clear it.
 			if default_manufacturer == self.manufacturer and default_part_no == self.manufacturer_part_no:
 				frappe.db.set_value(
-					"Item", item.name, {"default_item_manufacturer": None, "default_manufacturer_part_no": None}
+					"Item",
+					item.name,
+					{"default_item_manufacturer": None, "default_manufacturer_part_no": None},
 				)
 
 		elif self.is_default:
@@ -68,7 +70,7 @@ class ItemManufacturer(Document):
 
 
 @frappe.whitelist()
-def get_item_manufacturer_part_no(item_code, manufacturer):
+def get_item_manufacturer_part_no(item_code: str, manufacturer: str):
 	return frappe.db.get_value(
 		"Item Manufacturer",
 		{"item_code": item_code, "manufacturer": manufacturer},
