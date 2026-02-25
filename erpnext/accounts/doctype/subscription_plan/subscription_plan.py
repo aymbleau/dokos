@@ -1,7 +1,6 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-from datetime import date
 
 # import frappe
 # from frappe import _
@@ -17,54 +16,8 @@ class SubscriptionPlan(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		billing_interval: DF.Literal["Day", "Week", "Month", "Year"]
-		billing_interval_count: DF.Int
-		cost: DF.Currency
-		cost_center: DF.Link | None
-		currency: DF.Link
-		item: DF.Link
-		payment_gateway: DF.Link | None
-		plan_name: DF.Data
-		price_determination: DF.Literal["", "Fixed Rate", "Based On Price List", "Monthly Rate"]
-		price_list: DF.Link | None
-		product_price_id: DF.Data | None
-	# end: auto-generated types
-
-	def validate(self):
-		self.validate_interval_count()
-
-	def validate_interval_count(self):
-		if self.billing_interval_count < 1:
-			frappe.throw(_("Billing Interval Count cannot be less than 1"))
-
-
-@frappe.whitelist()
-def get_plan_rate(
-	plan: str,
-	quantity: int = 1,
-	customer: str | None = None,
-	start_date: str | date | None = None,
-	end_date: str | date | None = None,
-	prorate_factor: float = 1,
-	party: str | None = None,
-):
-	plan = frappe.get_doc("Subscription Plan", plan)
-	if plan.price_determination == "Fixed Rate":
-		return plan.cost * prorate_factor
-
-	elif plan.price_determination == "Based On Price List":
-		if customer:
-			customer_group = frappe.db.get_value("Customer", customer, "customer_group")
-		else:
-			customer_group = None
-
-		price = get_price(
-			item_code=plan.item,
-			price_list=plan.price_list,
-			customer_group=customer_group,
-			company=None,
-			qty=quantity,
-			party=party,
+		from erpnext.accounts.doctype.subscription_plan_detail.subscription_plan_detail import (
+			SubscriptionPlanDetail,
 		)
 
 		disabled: DF.Check
@@ -74,3 +27,33 @@ def get_plan_rate(
 		subscription_plans_template: DF.Table[SubscriptionPlanDetail]
 	# end: auto-generated types
 	pass
+
+
+# @frappe.whitelist() @dokos
+# def get_plan_rate(
+# 	plan: str,
+# 	quantity: int = 1,
+# 	customer: str | None = None,
+# 	start_date: str | date | None = None,
+# 	end_date: str | date | None = None,
+# 	prorate_factor: float = 1,
+# 	party: str | None = None,
+# ):
+# 	plan = frappe.get_doc("Subscription Plan", plan)
+# 	if plan.price_determination == "Fixed Rate":
+# 		return plan.cost * prorate_factor
+
+# 	elif plan.price_determination == "Based On Price List":
+# 		if customer:
+# 			customer_group = frappe.db.get_value("Customer", customer, "customer_group")
+# 		else:
+# 			customer_group = None
+
+# 		price = get_price(
+# 			item_code=plan.item,
+# 			price_list=plan.price_list,
+# 			customer_group=customer_group,
+# 			company=None,
+# 			qty=quantity,
+# 			party=party,
+# 		)

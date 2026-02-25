@@ -136,6 +136,10 @@ def get_chart(chart_template: str | None, existing_company: str | None = None):
 
 @frappe.whitelist()
 def get_charts_for_country(country: str, with_standard: bool = False):
+	# For translations
+	__ = _("Standard")
+	__ = _("Standard with Numbers")
+
 	charts = []
 
 	def _get_chart_name(content):

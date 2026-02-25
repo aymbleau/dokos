@@ -2827,7 +2827,14 @@ def get_negative_outstanding_invoices(
 
 
 @frappe.whitelist()
-def get_party_details(company: str, party_type: str, party: str, date: str, cost_center: str | None = None):
+def get_party_details(
+	company: str,
+	party_type: str,
+	party: str,
+	date: str,
+	cost_center: str | None = None,
+	down_payment: bool | None = None,
+):  # @dokos
 	bank_account = ""
 	party_bank_account = ""
 

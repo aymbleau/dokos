@@ -1235,7 +1235,9 @@ def get_print_format_list(ref_doctype: str):
 
 @frappe.whitelist()
 def resend_payment_email(docname: str):
-	return frappe.get_doc("Payment Request", docname).send_email()
+	doc = frappe.get_doc("Payment Request", docname)  # @dokos
+	communication = doc.make_communication_entry()
+	return doc.send_email(communication)
 
 
 @frappe.whitelist()
@@ -1365,19 +1367,24 @@ def get_message(doc, template):
 
 
 @frappe.whitelist()
-def get_subscription_details(reference_doctype: str, reference_name: str):
-	if reference_doctype == "Sales Invoice":
-		subscriptions = frappe.db.sql(
-			"""SELECT parent as sub_name FROM `tabSubscription Invoice` WHERE invoice=%s""",
-			reference_name,
-			as_dict=1,
-		)
-		subscription_plans = []
-		for subscription in subscriptions:
-			plans = frappe.get_doc("Subscription", subscription.sub_name).plans
-			for plan in plans:
-				subscription_plans.append(plan)
-		return subscription_plans
+def check_if_immediate_payment_is_autorized(payment_request: str):
+	return frappe.get_doc("Payment Request", payment_request).check_if_immediate_payment_is_autorized()
+
+
+# @frappe.whitelist() @dokos: disabled
+# def get_subscription_details(reference_doctype: str, reference_name: str):
+# 	if reference_doctype == "Sales Invoice":
+# 		subscriptions = frappe.db.sql(
+# 			"""SELECT parent as sub_name FROM `tabSubscription Invoice` WHERE invoice=%s""",
+# 			reference_name,
+# 			as_dict=1,
+# 		)
+# 		subscription_plans = []
+# 		for subscription in subscriptions:
+# 			plans = frappe.get_doc("Subscription", subscription.sub_name).plans
+# 			for plan in plans:
+# 				subscription_plans.append(plan)
+# 		return subscription_plans
 
 
 @frappe.whitelist()

@@ -417,7 +417,11 @@ def set_account_and_due_date(party, account, party_type, company, posting_date, 
 
 @frappe.whitelist()
 def get_party_account(
-	party_type: str, party: str | None = None, company: str | None = None, include_advance: bool = False
+	party_type: str,
+	party: str | None = None,
+	company: str | None = None,
+	include_advance: bool = False,
+	tax_category: str | None = None,  # @dokos
 ):
 	"""Returns the account for the given `party`.
 	Will first search in party (Customer / Supplier) record, if not found,
@@ -774,6 +778,7 @@ def set_taxes(
 	billing_address: str | None = None,
 	shipping_address: str | None = None,
 	use_for_shopping_cart: int | None = None,
+	doctype: str | None = None,  # @dokos
 ):
 	from erpnext.accounts.doctype.tax_rule.tax_rule import get_party_details, get_tax_template
 	from erpnext.controllers.accounts_controller import get_default_taxes_and_charges
@@ -908,8 +913,8 @@ def get_timeline_data(doctype, name, included_doctypes=None):
 
 	timeline_items = dict(data)
 
-	for date, count in timeline_items.items():
-		timestamp = get_timestamp(date)
+	for timeline_date, count in timeline_items.items():  # @dokos
+		timestamp = get_timestamp(timeline_date)  # @dokos
 		out.update({timestamp: count})
 
 	return out
