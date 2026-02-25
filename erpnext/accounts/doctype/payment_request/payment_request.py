@@ -59,9 +59,6 @@ class PaymentRequest(Document):
 		from frappe.types import DF
 
 		from erpnext.accounts.doctype.payment_reference.payment_reference import PaymentReference
-		from erpnext.accounts.doctype.subscription_plan_detail.subscription_plan_detail import (
-			SubscriptionPlanDetail,
-		)
 
 		account: DF.ReadOnly | None
 		amended_from: DF.Link | None
@@ -89,6 +86,7 @@ class PaymentRequest(Document):
 		payment_channel: DF.Literal["Email", "Phone", "Other"]
 		payment_gateway: DF.Link | None
 		payment_gateway_account: DF.Link | None
+		payment_key: DF.Data | None
 		payment_order: DF.Link | None
 		payment_reference: DF.Table[PaymentReference]
 		payment_request_type: DF.Literal["Outward", "Inward"]
@@ -938,7 +936,11 @@ def make_payment_request(**args):
 	if not args.get("company"):
 		args.company = ref_doc.company
 
-	gateway_account = get_gateway_details(args) or frappe._dict()
+	gateway_account = {}  # @dokos
+	if (
+		args.get("payment_gateway") or args.get("payment_gateway_account") or args.get("mode_of_payment")
+	):  # @dokos
+		gateway_account = get_gateway_details(args) or frappe._dict()  # @dokos
 
 	# Schedule-based PRs are allowed only if no Payment Entry exists for this document.
 	# Any existing Payment Entry forces legacy (amount-based) flow.
@@ -1181,6 +1183,12 @@ def get_existing_payment_entry(ref_docname):
 	)
 
 	return existing_pe
+
+
+@frappe.whitelist()
+def get_reference_amount(doctype, docname):
+	ref_doc = frappe.get_doc(doctype, docname)
+	return get_amount(ref_doc)
 
 
 def get_amount(ref_doc, payment_account=None):
@@ -1582,6 +1590,30 @@ def get_irequests_of_payment_request(doc: str | None = None) -> list:
 			},
 		)
 	return res
+
+
+def get_mode_of_payment_for_company(company, payment_gateway):
+	mode_of_payment = frappe.qb.DocType("Mode of Payment")
+	mode_of_payment_account = frappe.qb.DocType("Mode of Payment Account")
+	payment_gateway_dt = frappe.qb.DocType("Payment Gateway")
+	query = (
+		frappe.qb.from_(mode_of_payment_account)
+		.left_join(mode_of_payment)
+		.on(mode_of_payment_account.parent == mode_of_payment.name)
+		.left_join(payment_gateway_dt)
+		.on(mode_of_payment_account.payment_gateway == payment_gateway_dt.name)
+		.select(mode_of_payment.name)
+		.where(
+			mode_of_payment.enabled
+			& (mode_of_payment_account.company == company)
+			& (mode_of_payment_account.payment_gateway == payment_gateway)
+			& (payment_gateway_dt.disabled == 0)
+		)
+	)
+
+	mode_of_payments = query.run(as_dict=True, pluck=True)
+
+	return mode_of_payments[0] if mode_of_payments else None
 
 
 @frappe.whitelist()
