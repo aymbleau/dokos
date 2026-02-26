@@ -199,7 +199,7 @@ class Subscription(Document):
 		except Exception:
 			frappe.log_error(_("Subscription update error for subscription {0}").format(self.name))
 
-	def generate_sales_invoice_upfront(self, sales_order: SalesOrder) -> None:
+	def generate_sales_invoice_upfront(self, sales_order: "SalesOrder") -> None:
 		if flt(sales_order.per_billed) >= 100.0:
 			return
 
@@ -209,13 +209,13 @@ class Subscription(Document):
 		self.generate_invoice(sales_order)
 		SubscriptionStateManager(self).set_status()
 
-	def generate_sales_order(self) -> SalesOrder:
+	def generate_sales_order(self) -> "SalesOrder":
 		if not (sales_order := self.get_state_value("sales_order")):
 			return SubscriptionSalesOrderGenerator(self).create_sales_order()
 
 		return frappe.get_doc("Sales Order", sales_order)
 
-	def generate_invoice(self, sales_order: SalesOrder) -> SalesInvoice | None:
+	def generate_invoice(self, sales_order: "SalesOrder"):
 		if sales_invoice := self.get_state_value("sales_invoice"):
 			return sales_invoice
 
@@ -273,7 +273,7 @@ class Subscription(Document):
 	def get_next_invoice_date(self) -> str | None:
 		return SubscriptionPeriod(self).get_next_invoice_date()
 
-	def create_payment(self) -> PaymentEntry:
+	def create_payment(self) -> "PaymentEntry":
 		return SubscriptionPaymentEntryGenerator(self).create_payment()
 
 	def create_payment_request(self) -> dict:
@@ -403,7 +403,7 @@ def get_subscription_updates(name: str) -> None:
 
 
 @frappe.whitelist()
-def get_payment_entry(name: str) -> PaymentEntry:
+def get_payment_entry(name: str) -> "PaymentEntry":
 	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
 	return SubscriptionPaymentEntryGenerator(subscription).create_payment()
 
@@ -570,7 +570,7 @@ def get_subscriptions_list(
 		return []
 
 
-def update_subscription_state(doc: SalesInvoice, method: str | None = None) -> None:
+def update_subscription_state(doc: "SalesInvoice", method: str | None = None) -> None:
 	if doc.subscription:
 		subscription = frappe.get_doc("Subscription", doc.subscription)
 		if (
