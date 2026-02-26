@@ -2841,7 +2841,7 @@ def get_party_details(
 	if not frappe.db.exists(party_type, party):
 		frappe.throw(_("{0} {1} does not exist").format(_(party_type), party))
 
-	party_account = get_party_account(party_type, party, company, down_payment)
+	party_account = get_party_account(party_type, party, company, bool(down_payment))  # @dokos
 	account_currency = get_account_currency(party_account)
 	_party_name = "title" if party_type == "Shareholder" else party_type.lower() + "_name"
 	party_name = frappe.db.get_value(party_type, party, _party_name)
