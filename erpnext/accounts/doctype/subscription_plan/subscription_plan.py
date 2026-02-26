@@ -27,3 +27,33 @@ class SubscriptionPlan(Document):
 		subscription_plans_template: DF.Table[SubscriptionPlanDetail]
 	# end: auto-generated types
 	pass
+
+
+# @frappe.whitelist() @dokos
+# def get_plan_rate(
+# 	plan: str,
+# 	quantity: int = 1,
+# 	customer: str | None = None,
+# 	start_date: str | date | None = None,
+# 	end_date: str | date | None = None,
+# 	prorate_factor: float = 1,
+# 	party: str | None = None,
+# ):
+# 	plan = frappe.get_doc("Subscription Plan", plan)
+# 	if plan.price_determination == "Fixed Rate":
+# 		return plan.cost * prorate_factor
+
+# 	elif plan.price_determination == "Based On Price List":
+# 		if customer:
+# 			customer_group = frappe.db.get_value("Customer", customer, "customer_group")
+# 		else:
+# 			customer_group = None
+
+# 		price = get_price(
+# 			item_code=plan.item,
+# 			price_list=plan.price_list,
+# 			customer_group=customer_group,
+# 			company=None,
+# 			qty=quantity,
+# 			party=party,
+# 		)
