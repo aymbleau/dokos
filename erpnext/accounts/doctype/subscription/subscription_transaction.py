@@ -1,6 +1,8 @@
 # Copyright (c) 2021, Dokos SAS and Contributors
 # For license information, please see license.txt
 
+from typing import TYPE_CHECKING
+
 import frappe
 from frappe import _
 from frappe.utils.data import cint, date_diff, flt, getdate, nowdate
@@ -22,9 +24,14 @@ from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import (
 	get_terms_and_conditions,
 )
 
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
+	from erpnext.accounts.doctype.subscription.subscription import Subscription
+	from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
+
 
 class SubscriptionTransactionBase:
-	def __init__(self, subscription):
+	def __init__(self, subscription: Subscription) -> None:
 		self.subscription = subscription
 		self.start_date = self.get_start_date()
 		self.end_date = self.get_end_date()
@@ -38,6 +45,11 @@ class SubscriptionTransactionBase:
 
 	def get_start_date(self):
 		if self.subscription.order_generation_days_before_period:
+			if self.subscription.current_invoice_start and getdate(
+				self.subscription.current_invoice_start
+			) >= getdate(nowdate()):  # type: ignore
+				return self.subscription.current_invoice_start
+
 			if start := SubscriptionPeriod(self.subscription).get_next_period_start():
 				return start
 
@@ -45,12 +57,13 @@ class SubscriptionTransactionBase:
 
 	def get_end_date(self):
 		if self.subscription.order_generation_days_before_period:
-			if end := SubscriptionPeriod(self.subscription).get_next_period_end():
-				return end
+			return SubscriptionPeriod(self.subscription).get_next_period_end(self.start_date)
 
 		return self.subscription.current_invoice_end
 
-	def set_subscription_invoicing_details(self, document):
+	def set_subscription_invoicing_details(
+		self, document: SalesInvoice | SalesOrder
+	) -> SalesInvoice | SalesOrder:
 		document_meta = frappe.get_meta(document.doctype)
 
 		restricted_fieldtypes = [
@@ -85,7 +98,7 @@ class SubscriptionTransactionBase:
 
 		document.customer_group, document.territory = frappe.db.get_value(
 			"Customer", self.subscription.customer, ["customer_group", "territory"]
-		)
+		)  # type: ignore
 		document.letter_head = frappe.db.get_value(
 			"Company", self.subscription.company, "default_letter_head"
 		)
@@ -167,7 +180,7 @@ class SubscriptionTransactionBase:
 
 		return document
 
-	def get_plans_pricing_rules(self):
+	def get_plans_pricing_rules(self) -> set[str]:
 		rules = set()
 		for plan in self.subscription.plans:
 			if plan.status == "Active":
@@ -175,17 +188,21 @@ class SubscriptionTransactionBase:
 
 		return rules
 
-	def add_subscription_dates(self, document):
+	def add_subscription_dates(self, document: SalesInvoice | SalesOrder) -> None:
 		document.from_date = self.start_date
 		document.to_date = self.end_date
 
-	def get_items_from_plans(self, plans, document):
+	def get_items_from_plans(self, plans: list, document: SalesInvoice | SalesOrder) -> list[dict]:
 		prorata_factor = self.get_prorata_factor()
-		date = document.posting_date if document.doctype == "Sales Invoice" else document.transaction_date
+		date = (
+			document.get("posting_date")
+			if document.doctype == "Sales Invoice"
+			else document.get("transaction_date")
+		)
 		items = []
 		for plan in plans:
 			rate = (
-				SubscriptionPlansManager(self.subscription).get_plan_rate(plan, getdate(date))
+				flt(SubscriptionPlansManager(self.subscription).get_plan_rate(plan, getdate(date)))
 				* prorata_factor
 			)
 			items.append(
@@ -203,7 +220,7 @@ class SubscriptionTransactionBase:
 
 		return items
 
-	def get_prorata_factor(self):
+	def get_prorata_factor(self) -> float:
 		prorate = cint(self.subscription.prorate_last_invoice) and (
 			self.end_date == self.subscription.cancellation_date
 		)
@@ -211,7 +228,19 @@ class SubscriptionTransactionBase:
 		plan_days = flt(date_diff(self.end_date, self.start_date) + 1) or 1
 		prorata_factor = consumed / plan_days
 
-		return prorata_factor if prorate else 1
+		return prorata_factor if prorate else 1.0
+
+	def update_subscription_period(self) -> None:
+		if self.subscription.order_generation_days_before_period and getdate(self.start_date) > getdate(
+			self.subscription.current_invoice_start or self.subscription.start
+		):
+			self.subscription.set_state("previous_period_start", self.subscription.current_invoice_start)
+			self.subscription.set_state("previous_period_end", self.subscription.current_invoice_end)
+
+			self.subscription.current_invoice_start = self.start_date
+			self.subscription.current_invoice_end = self.end_date
+			self.subscription.db_set("current_invoice_start", self.start_date, update_modified=False)
+			self.subscription.db_set("current_invoice_end", self.end_date, update_modified=False)
 
 
 class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
@@ -242,6 +271,9 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 
 		invoice.flags.ignore_mandatory = True
 		invoice.set_missing_values()
+
+		self.update_subscription_period()
+
 		return invoice
 
 	def get_simulation(self) -> float | None:
@@ -264,12 +296,10 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 
 class SubscriptionSalesOrderGenerator(SubscriptionTransactionBase):
 	def create_sales_order(self):
-		sales_order = frappe.new_doc("Sales Order")
+		sales_order: SalesOrder = frappe.new_doc("Sales Order")  # type: ignore
 		sales_order.flags.ignore_permissions = True
 		sales_order.transaction_date = nowdate()
-		sales_order.delivery_date = (
-			self.start_date if self.subscription.generate_invoice_at_period_start else self.end_date
-		)
+		sales_order.delivery_date = self.end_date
 		sales_order = self.set_subscription_invoicing_details(sales_order)
 		sales_order.currency = self.subscription.currency
 		sales_order.order_type = "Sales"
@@ -281,6 +311,7 @@ class SubscriptionSalesOrderGenerator(SubscriptionTransactionBase):
 		sales_order.submit()
 
 		self.subscription.set_state("sales_order", sales_order.name)
+		self.update_subscription_period()
 
 		return sales_order
 

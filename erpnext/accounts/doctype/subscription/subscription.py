@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 import copy
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import frappe
 from frappe import _
@@ -26,6 +26,7 @@ from erpnext.accounts.doctype.subscription.subscription_transaction import (
 from erpnext.accounts.party import get_default_contact
 
 if TYPE_CHECKING:
+	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
 	from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
 	from erpnext.accounts.doctype.subscription_plan.subscription_plan import SubscriptionPlan
 	from erpnext.selling.doctype.customer.customer import Customer
@@ -99,10 +100,10 @@ class Subscription(Document):
 		trial_period_end: DF.Date | None
 	# end: auto-generated types
 
-	def onload(self):
+	def onload(self) -> None:
 		SubscriptionPlansManager(self).set_plans_rates()
 
-	def validate(self):
+	def validate(self) -> None:
 		self.set_invoicing_day()
 		self.get_billing_contact()
 		self.validate_trial_period()
@@ -113,10 +114,10 @@ class Subscription(Document):
 		self.calculate_grand_total()
 		self.calculate_discounts()
 
-	def on_update(self):
+	def on_update(self) -> None:
 		self.set_customer_status()
 
-	def validate_trial_period(self):
+	def validate_trial_period(self) -> None:
 		if (
 			self.trial_period_end
 			and self.current_invoice_start
@@ -124,7 +125,7 @@ class Subscription(Document):
 		):
 			frappe.throw(_("Trial end date cannot be after the current invoice start date."))
 
-	def validate_end_date(self):
+	def validate_end_date(self) -> None:
 		if (
 			self.current_invoice_end
 			and self.current_invoice_start
@@ -132,25 +133,37 @@ class Subscription(Document):
 		):
 			frappe.throw(_("End date cannot be before start date"))
 
-	def calculate_total(self):
+	def calculate_total(self) -> None:
 		self.total = SubscriptionPlansManager(self).get_plans_total()
 
-	def calculate_grand_total(self):
+	def calculate_grand_total(self) -> None:
 		self.grand_total = SubscriptionInvoiceGenerator(self).get_simulation() or 0.0
 
-	def calculate_discounts(self):
-		if self.apply_additional_discount:
-			total = self.total if self.apply_additional_discount == "Net Total" else self.grand_total
-			if self.additional_discount_percentage:
-				self.additional_discount_amount = (
-					flt(total) * flt(self.additional_discount_percentage) / 100.0
-				)
-			elif self.additional_discount_amount:
-				self.additional_discount_percentage = (
-					flt(self.additional_discount_amount) / flt(total) * 100.0
-				)
+	def calculate_discounts(self) -> None:
+		if not self.apply_additional_discount:
+			self.additional_discount_percentage = 0.0
+			self.additional_discount_amount = 0.0
+			return
 
-	def process(self):
+		base_amount = (
+			flt(self.total) if self.apply_additional_discount == "Net Total" else flt(self.grand_total)
+		)
+
+		if base_amount <= 0:
+			return
+
+		if self.additional_discount_percentage:
+			self.additional_discount_amount = flt(
+				base_amount * self.additional_discount_percentage / 100.0,
+				self.precision("additional_discount_amount"),
+			)
+		elif self.additional_discount_amount:
+			self.additional_discount_percentage = flt(
+				(self.additional_discount_amount / base_amount) * 100.0,
+				self.precision("additional_discount_percentage"),
+			)
+
+	def process(self) -> None:
 		SubscriptionPeriod(self).validate()
 		SubscriptionPlansManager(self).set_plans_status()
 		SubscriptionPlansManager(self).set_plans_rates()
@@ -161,7 +174,7 @@ class Subscription(Document):
 		self.set_customer_status()
 		self.run_method("on_process")
 
-	def process_order_and_payment(self):
+	def process_order_and_payment(self) -> None:
 		try:
 			if self.status in BILLING_STATUS:
 				sales_order: SalesOrder = self.generate_sales_order()
@@ -183,7 +196,7 @@ class Subscription(Document):
 		except Exception:
 			frappe.log_error(_("Subscription update error for subscription {0}").format(self.name))
 
-	def generate_sales_invoice_upfront(self, sales_order):
+	def generate_sales_invoice_upfront(self, sales_order: SalesOrder) -> None:
 		if flt(sales_order.per_billed) >= 100.0:
 			return
 
@@ -193,13 +206,13 @@ class Subscription(Document):
 		self.generate_invoice(sales_order)
 		SubscriptionStateManager(self).set_status()
 
-	def generate_sales_order(self) -> "SalesOrder":
+	def generate_sales_order(self) -> SalesOrder:
 		if not (sales_order := self.get_state_value("sales_order")):
 			return SubscriptionSalesOrderGenerator(self).create_sales_order()
 
 		return frappe.get_doc("Sales Order", sales_order)  # type: ignore
 
-	def generate_invoice(self, sales_order):
+	def generate_invoice(self, sales_order: SalesOrder) -> SalesInvoice | None:
 		if sales_invoice := self.get_state_value("sales_invoice"):
 			return sales_invoice
 
@@ -215,12 +228,12 @@ class Subscription(Document):
 			self.reload()
 			frappe.throw(_("Invoicing error for subscription {0}: {1}").format(self.name, e))
 
-	def cancel_subscription(self, **kwargs):
+	def cancel_subscription(self, **kwargs) -> None:
 		self.cancellation_date = kwargs.get("cancellation_date") or self.current_invoice_end
 		self.prorate_last_invoice = kwargs.get("prorate_last_invoice")
 		self.save(ignore_permissions=kwargs.get("ignore_permissions"))
 
-	def restart_subscription(self):
+	def restart_subscription(self) -> None:
 		self.status = "Active"
 		self.current_invoice_start = (
 			add_days(self.cancellation_date, 1) if self.cancellation_date else nowdate()
@@ -229,18 +242,18 @@ class Subscription(Document):
 		self.prorate_last_invoice = 0
 		self.save()
 
-	def add_plan(self, plan):
+	def add_plan(self, plan: str) -> None:
 		plan_doc: SubscriptionPlan = frappe.get_doc("Subscription Plan", plan)  # type: ignore
 		for plan_line in plan_doc.subscription_plans_template:
 			line = copy.deepcopy(plan_line)
 			self.append("plans", dict(line.as_dict(), **{"from_date": nowdate(), "name": None}))
 
-	def remove_plan(self, line):
+	def remove_plan(self, line: str) -> None:
 		for plan_line in self.plans:
 			if plan_line.name == line:
 				plan_line.to_date = nowdate()
 
-	def update_outstanding(self):
+	def update_outstanding(self) -> None:
 		outstanding = sum(
 			[
 				x.outstanding_amount
@@ -254,20 +267,20 @@ class Subscription(Document):
 		self.db_set("outstanding_amount", outstanding)
 		SubscriptionStateManager(self).set_status()
 
-	def get_next_invoice_date(self):
+	def get_next_invoice_date(self) -> str | None:
 		return SubscriptionPeriod(self).get_next_invoice_date()
 
-	def create_payment(self):
+	def create_payment(self) -> PaymentEntry:
 		return SubscriptionPaymentEntryGenerator(self).create_payment()
 
-	def create_payment_request(self):
+	def create_payment_request(self) -> dict:
 		return SubscriptionPaymentRequestGenerator(self).create_payment_request()
 
 	@frappe.whitelist()
-	def link_sales_invoice(self, sales_invoice):
+	def link_sales_invoice(self, sales_invoice: str) -> None:
 		frappe.db.set_value("Sales Invoice", sales_invoice, "subscription", self.name)
 
-	def set_customer_status(self):
+	def set_customer_status(self) -> None:
 		customer: Customer = frappe.get_doc("Customer", self.customer)  # type: ignore
 		customer.set_status(update=True, update_modified=False)
 		if (
@@ -278,13 +291,13 @@ class Subscription(Document):
 			customer.role_profile_name = self.role_profile_name
 			customer.save()
 
-	def get_billing_contact(self):
+	def get_billing_contact(self) -> None:
 		if self.customer and not self.contact_person:
 			self.contact_person = get_default_contact("Customer", self.customer)
 		if self.contact_person:
 			self.contact_email = str(frappe.db.get_value("Contact", self.contact_person, "email_id"))
 
-	def get_customer_details(self, ignore_permissions=False):
+	def get_customer_details(self, ignore_permissions: bool = False) -> dict:
 		from erpnext.accounts.party import _get_party_details
 
 		return _get_party_details(
@@ -295,7 +308,7 @@ class Subscription(Document):
 			posting_date=nowdate(),
 		)
 
-	def set_invoicing_day(self):
+	def set_invoicing_day(self) -> None:
 		if not self.invoicing_day or getdate(self.trial_period_end) > getdate(nowdate()):  # type: ignore
 			self.invoicing_day = (
 				getdate(add_days(self.trial_period_end, 1)).day  # type: ignore
@@ -308,7 +321,7 @@ class Subscription(Document):
 		) != self.recurrence_period and self.current_invoice_end:
 			self.invoicing_day = add_days(getdate(self.current_invoice_end), 1).day  # type: ignore
 
-	def set_state(self, key=None, value=None):
+	def set_state(self, key: str | None = None, value: Any = None) -> None:
 		"""
 		State values:
 		{
@@ -330,19 +343,21 @@ class Subscription(Document):
 
 		self.db_set("subscription_state", self.subscription_state)
 
-	def get_state_value(self, key):
-		state = self.get_state()
-		return state.get(key)
+	def get_state_value(self, key: str) -> str:
+		state: frappe._dict = self.get_state()
+		return state.get(key)  # type: ignore
 
-	def get_state(self):
-		return frappe._dict(frappe.parse_json(self.subscription_state or "{}"))
+	def get_state(self) -> frappe._dict:
+		return frappe._dict(
+			frappe.parse_json(self.subscription_state or "{}")  # type: ignore
+		)  # type: ignore
 
-	def clear_period_state(self):
+	def clear_period_state(self) -> None:
 		for key in ["sales_order", "sales_invoice", "payment_request"]:
 			self.set_state(key, "")
 
 
-def update_grand_total():
+def update_grand_total() -> None:
 	subscriptions = frappe.get_all(
 		"Subscription", filters={"status": ("!=", "Cancelled")}, fields=["name", "grand_total"]
 	)
@@ -357,7 +372,7 @@ def update_grand_total():
 			sub.save()
 
 
-def process_all():
+def process_all() -> None:
 	subscriptions = frappe.get_all("Subscription", filters={"status": ("!=", "Cancelled")})
 	for subscription in subscriptions:
 		subscription: Subscription = frappe.get_doc("Subscription", subscription.name)  # type: ignore
@@ -366,38 +381,38 @@ def process_all():
 
 
 @frappe.whitelist()
-def cancel_subscription(**kwargs):
+def cancel_subscription(**kwargs) -> None:
 	subscription: Subscription = frappe.get_doc("Subscription", kwargs.get("name"))  # type: ignore
 	subscription.cancel_subscription(**kwargs)
 
 
 @frappe.whitelist()
-def restart_subscription(name):
+def restart_subscription(name: str) -> None:
 	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
 	subscription.restart_subscription()
 
 
 @frappe.whitelist()
-def get_subscription_updates(name):
+def get_subscription_updates(name: str) -> None:
 	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
 	subscription.process()
 	frappe.db.commit()
 
 
 @frappe.whitelist()
-def get_payment_entry(name):
+def get_payment_entry(name: str) -> PaymentEntry:
 	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
 	return SubscriptionPaymentEntryGenerator(subscription).create_payment()
 
 
 @frappe.whitelist()
-def get_payment_request(name):
+def get_payment_request(name: str) -> dict:
 	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
 	return SubscriptionPaymentRequestGenerator(subscription).create_payment_request()
 
 
 @frappe.whitelist()
-def get_subscription_plan(plan):
+def get_subscription_plan(plan: str) -> list[dict]:
 	plan = frappe.get_doc("Subscription Plan", plan)
 	meta = frappe.get_meta("Subscription Plan Detail")
 	fields = [f.fieldname for f in meta.fields if f.fieldtype not in no_value_fields + default_fields]
@@ -405,14 +420,14 @@ def get_subscription_plan(plan):
 
 
 @frappe.whitelist()
-def get_chart_data(title, doctype, docname):
+def get_chart_data(title: str, doctype: str, docname: str) -> dict:
 	from statistics import fmean
 
 	invoices = frappe.get_all(
 		"Sales Invoice",
 		filters={"subscription": docname, "docstatus": 1},
 		fields=["name", "outstanding_amount", "grand_total", "posting_date", "currency"],
-		group_by="posting_date DESC",
+		order_by="posting_date DESC",
 		limit=20,
 	)
 
@@ -453,7 +468,7 @@ def get_chart_data(title, doctype, docname):
 
 
 @frappe.whitelist()
-def subscription_headline(name):
+def subscription_headline(name: str) -> str:
 	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
 
 	if subscription.cancellation_date and getdate(subscription.cancellation_date) > getdate(nowdate()):  # type: ignore
@@ -478,7 +493,7 @@ def subscription_headline(name):
 
 
 @frappe.whitelist()
-def new_invoice_end(subscription, end_date):
+def new_invoice_end(subscription: str, end_date: str) -> None:
 	new_date = getdate(end_date)
 	doc: Subscription = frappe.get_doc("Subscription", subscription)  # type: ignore
 
@@ -486,7 +501,7 @@ def new_invoice_end(subscription, end_date):
 	doc.save()
 
 
-def get_list_context(context=None):
+def get_list_context(context: dict | None = None) -> None:
 	if not context:
 		context = {}
 
@@ -505,8 +520,14 @@ def get_list_context(context=None):
 
 
 def get_subscriptions_list(
-	doctype, txt, filters, limit_start, limit_page_length=20, order_by=None, ignore_permissions=False
-):
+	doctype: str,
+	txt: str,
+	filters: list,
+	limit_start: int,
+	limit_page_length: int = 20,
+	order_by: str | None = None,
+	ignore_permissions: bool = False,
+) -> list[dict]:
 	from frappe.www.list import get_list
 
 	from erpnext.controllers.website_list_for_contact import get_customers_suppliers
@@ -545,7 +566,7 @@ def get_subscriptions_list(
 		return []
 
 
-def update_subscription_state(doc, method=None):
+def update_subscription_state(doc: SalesInvoice, method: str | None = None) -> None:
 	if doc.subscription:
 		subscription: Subscription = frappe.get_doc("Subscription", doc.subscription)  # type: ignore
 		if (

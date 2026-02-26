@@ -19,6 +19,7 @@ from frappe.utils.data import (
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 
 if TYPE_CHECKING:
+	from erpnext.accounts.doctype.subscription.subscription import Subscription
 	from erpnext.selling.doctype.sales_order.sales_order import Item
 
 PLANS = [
@@ -116,14 +117,14 @@ class TestSubscription(IntegrationTestCase):
 					invoicing_day = month_max_no_of_days - 1
 				current_invoice_end = subscription.current_invoice_end
 
-			self.assertEqual(subscription.trial_period_end, getdate(add_days(current_date, 5)))
-			if getdate(frappe.flags.current_date) <= subscription.trial_period_end:
+			self.assertEqual(getdate(subscription.trial_period_end), getdate(add_days(current_date, 5)))
+			if getdate(frappe.flags.current_date) <= getdate(subscription.trial_period_end):
 				self.assertEqual(subscription.current_invoice_start, None)
 				self.assertEqual(subscription.current_invoice_end, None)
 				self.assertEqual(subscription.status, "Trial")
-			elif getdate(frappe.flags.current_date) <= add_months(subscription.trial_period_end, 1):
+			elif getdate(frappe.flags.current_date) <= getdate(add_months(subscription.trial_period_end, 1)):
 				self.assertEqual(
-					subscription.current_invoice_start, add_days(subscription.trial_period_end, 5)
+					subscription.current_invoice_start, getdate(add_days(subscription.trial_period_end, 5))
 				)
 				self.assertEqual(
 					subscription.current_invoice_end,
@@ -286,7 +287,9 @@ class TestSubscription(IntegrationTestCase):
 		"""
 		When invoicing occurs at the end of the period, the sales order should be generated at the beginning of the next period.
 		"""
-		subscription = create_subscription(**{"start": today(), "recurrence_period": "Monthly EOP"})
+		subscription: Subscription = create_subscription(
+			**{"start": today(), "recurrence_period": "Monthly EOP"}
+		)
 		subscription.process()
 		from_date = subscription.current_invoice_start
 		to_date = subscription.current_invoice_end
@@ -301,47 +304,8 @@ class TestSubscription(IntegrationTestCase):
 		self.assertEqual(len(sales_orders), 1)
 		sales_order = frappe.get_doc("Sales Order", sales_orders[0].name)
 		self.assertEqual(sales_order.transaction_date, frappe.flags.current_date)
-		self.assertEqual(sales_order.from_date, from_date)
-		self.assertEqual(sales_order.to_date, to_date)
-
-	def test_generate_order_x_days_before_period(self):
-		subscription = create_subscription(
-			**{"start": today(), "recurrence_period": "Monthly Generate 10 Days Before"}
-		)
-
-		for i in range(1, 5):
-			subscription.process()
-
-			sales_orders = frappe.get_all(
-				"Sales Order",
-				filters={"subscription": subscription.name, "status": ("!=", "Closed")},
-				fields=["delivery_date", "transaction_date", "name"],
-			)
-			self.assertEqual(len(sales_orders), 1)
-			self.assertEqual(
-				sales_orders[0].transaction_date,
-				getdate(today()) if i == 1 else add_days(subscription.current_invoice_end, -10),
-			)
-			self.assertEqual(sales_orders[0].delivery_date, subscription.current_invoice_start)
-			frappe.db.set_value("Sales Order", sales_orders[0].name, "status", "Closed")
-
-			frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
-			subscription.process()
-
-			sales_orders = frappe.get_all(
-				"Sales Order", filters={"subscription": subscription.name, "status": ("!=", "Closed")}
-			)
-			frappe.db.set_value("Sales Order", sales_orders[0].name, "status", "Closed")
-
-			frappe.flags.current_date = add_days(subscription.current_invoice_end, 1)
-			subscription.process()
-
-			sales_orders = frappe.get_all(
-				"Sales Order", filters={"subscription": subscription.name, "status": ("!=", "Closed")}
-			)
-
-			self.assertEqual(len(sales_orders), 0)
-			frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
+		self.assertEqual(sales_order.from_date, getdate(from_date))
+		self.assertEqual(sales_order.to_date, getdate(to_date))
 
 	def test_create_past_subscription(self):
 		subscription = create_subscription(
@@ -436,6 +400,105 @@ class TestSubscription(IntegrationTestCase):
 
 		for _, value in combinations.items():
 			self.assertEqual(len(set(value)), 1)
+
+	def test_order_generation_with_buffer_days_1(self):
+		subscription: Subscription = create_subscription(
+			**{"start": today(), "recurrence_period": "Monthly Generate 10 Days Before"}
+		)
+
+		for i in range(1, 5):
+			expected_transaction_date = (
+				getdate(today()) if i == 1 else add_days(subscription.current_invoice_end, -10)
+			)
+			subscription.process()
+
+			sales_orders = frappe.get_all(
+				"Sales Order",
+				filters={"subscription": subscription.name, "status": ("!=", "Closed")},
+				fields=["delivery_date", "transaction_date", "name"],
+			)
+			self.assertEqual(len(sales_orders), 1)
+			self.assertEqual(
+				sales_orders[0].transaction_date,
+				expected_transaction_date,
+			)
+			self.assertEqual(sales_orders[0].delivery_date, getdate(subscription.current_invoice_end))
+			frappe.db.set_value("Sales Order", sales_orders[0].name, "status", "Closed")
+
+			frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
+			subscription.process()
+
+			sales_orders = frappe.get_all(
+				"Sales Order", filters={"subscription": subscription.name, "status": ("!=", "Closed")}
+			)
+			frappe.db.set_value("Sales Order", sales_orders[0].name, "status", "Closed")
+
+			frappe.flags.current_date = add_days(subscription.current_invoice_end, 1)
+			subscription.process()
+
+			sales_orders = frappe.get_all(
+				"Sales Order", filters={"subscription": subscription.name, "status": ("!=", "Closed")}
+			)
+
+			self.assertEqual(len(sales_orders), 0)
+			frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
+
+	def test_order_generation_with_buffer_days_2(self):
+		# Creates a new subscription with generate_invoice_at_period_start and order_generation_days_before_period = 5
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Monthly Generate 5 Days Before",
+				"billing_interval": "Month",
+				"periodicity": "Month",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 1,
+				"order_generation_days_before_period": 5,
+			}
+		).insert(ignore_if_duplicate=True)
+
+		# Add the new recurrence period to the item
+		item = frappe.get_doc("Item", "_Test Non Stock Item")
+		if not any(d.recurrence_period == "Monthly Generate 5 Days Before" for d in item.recurrence_periods):
+			item.append("recurrence_periods", {"recurrence_period": "Monthly Generate 5 Days Before"})
+			item.save()
+
+		subscription: Subscription = create_subscription(
+			**{"start": today(), "recurrence_period": "Monthly Generate 5 Days Before"}
+		)  # type: ignore
+
+		# Generates the first order.
+		subscription.process()
+		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_orders), 1)
+
+		# Makes the corresponding payment
+		payment_request = frappe.get_doc("Payment Request", subscription.get_state_value("payment_request"))
+		payment_request.run_method("set_as_paid")
+
+		# Checks that another is not generated in the first period
+		subscription.process()
+		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_orders), 1)
+
+		# Generates a seconde order 5 days before the next period.
+		# Note: order_can_be_generated_before_period_start uses current_invoice_end - order_generation_days_before_period
+		current_invoice_end = subscription.current_invoice_end
+		frappe.flags.current_date = add_days(current_invoice_end, -5)
+
+		subscription.process()
+
+		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_orders), 2)
+
+		payment_request = frappe.get_doc("Payment Request", subscription.get_state_value("payment_request"))
+		payment_request.run_method("set_as_paid")
+
+		# Checks that no other order is generated
+		subscription.process()
+
+		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_orders), 2)
 
 
 def create_subscription(*args, **kwargs):
