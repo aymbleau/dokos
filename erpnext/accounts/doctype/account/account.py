@@ -482,7 +482,7 @@ class Account(NestedSet):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_parent_account(doctype, txt, searchfield, start, page_len, filters):
+def get_parent_account(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
 	return frappe.db.sql(
 		"""select name from tabAccount
 		where is_group = 1 and docstatus != 2 and company = {}
@@ -566,11 +566,11 @@ def get_title(account_name, account_number):
 
 @frappe.whitelist()
 def update_account_number(
-	name,
-	account_name,
-	account_number=None,
-	do_not_show_account_number_in_reports=False,
-	from_descendant=False,
+	name: str,
+	account_name: str,
+	account_number: str | None = None,
+	from_descendant: bool = False,
+	do_not_show_account_number_in_reports: bool = False,  # @dokos
 ):
 	_ensure_idle_system()
 	account = frappe.get_cached_doc("Account", name)
@@ -639,7 +639,7 @@ def update_account_number(
 
 
 @frappe.whitelist()
-def merge_account(old, new):
+def merge_account(old: str, new: str):
 	_ensure_idle_system()
 	# Validate properties before merging
 	new_account = frappe.get_cached_doc("Account", new)
@@ -676,7 +676,7 @@ def merge_account(old, new):
 
 
 @frappe.whitelist()
-def get_root_company(company):
+def get_root_company(company: str):
 	# return the topmost company in the hierarchy
 	ancestors = get_ancestors_of("Company", company, "lft asc")
 	return [ancestors[0]] if ancestors else []

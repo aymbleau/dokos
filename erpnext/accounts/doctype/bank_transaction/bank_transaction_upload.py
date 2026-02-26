@@ -12,37 +12,7 @@ from ofxtools.Parser import OFXTree
 
 
 @frappe.whitelist()
-def upload_csv_bank_statement():
-	if frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith(b"csv"):
-		from frappe.utils.csvutils import read_csv_content
-
-		rows = read_csv_content(frappe.local.uploaded_file)
-
-	elif frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith(b"xlsx"):
-		from frappe.utils.xlsxutils import read_xlsx_file_from_attached_file
-
-		rows = read_xlsx_file_from_attached_file(fcontent=frappe.local.uploaded_file)
-
-	elif frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith(b"xls"):
-		from frappe.utils.xlsxutils import read_xls_file_from_attached_file
-
-		rows = read_xls_file_from_attached_file(frappe.local.uploaded_file)
-
-	else:
-		frappe.throw(_("Please upload a csv, xls or xlsx file"))
-
-	column_row = rows[0]
-	columns = [{"field": x, "label": x} for x in column_row]
-	rows.pop(0)
-	data = []
-	for row in rows:
-		data.append(dict(zip(column_row, row, strict=False)))
-
-	return {"columns": columns, "data": data}
-
-
-@frappe.whitelist()
-def upload_ofx_bank_statement():
+def upload_ofx_bank_statement() -> dict | None:  # @dokos
 	ofx_parser = OFXTree()
 	columns = [
 		{
@@ -87,7 +57,7 @@ def upload_ofx_bank_statement():
 		frappe.throw(_("OFX Parser Error. Please check your error logs."))
 
 
-def make_transaction_row(stmt, transaction, currency=None):
+def make_transaction_row(stmt, transaction, currency=None):  # @dokos
 	return {
 		"id": transaction.fitid,
 		"type": transaction.trntype,
@@ -101,11 +71,41 @@ def make_transaction_row(stmt, transaction, currency=None):
 
 
 @frappe.whitelist()
-def create_bank_entries(columns, data, bank_account, upload_type=None):
+def upload_csv_bank_statement() -> dict:
+	if frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith(b"csv"):
+		from frappe.utils.csvutils import read_csv_content
+
+		rows = read_csv_content(frappe.local.uploaded_file)
+
+	elif frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith(b"xlsx"):
+		from frappe.utils.xlsxutils import read_xlsx_file_from_attached_file
+
+		rows = read_xlsx_file_from_attached_file(fcontent=frappe.local.uploaded_file)
+
+	elif frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith(b"xls"):
+		from frappe.utils.xlsxutils import read_xls_file_from_attached_file
+
+		rows = read_xls_file_from_attached_file(frappe.local.uploaded_file)
+
+	else:
+		frappe.throw(_("Please upload a csv, xls or xlsx file"))
+
+	column_row = rows[0]
+	columns = [{"field": x, "label": x} for x in column_row]
+	rows.pop(0)
+	data = []
+	for row in rows:
+		data.append(dict(zip(column_row, row, strict=False)))
+
+	return {"columns": columns, "data": data}
+
+
+@frappe.whitelist()
+def create_bank_entries(columns: str, data: str, bank_account: str, upload_type: str | None = None):
 	if not upload_type:
 		frappe.throw(_("Please upload a file first"))
 
-	header_map = get_header_mapping(columns, bank_account, upload_type)
+	header_map = get_header_mapping(columns, bank_account, upload_type)  # @dokos
 	if not header_map:
 		return {"status": "Missing header map"}
 
