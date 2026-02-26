@@ -7,64 +7,76 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "naming_series",
+  "details_tab",
+  "customer_section",
   "customer",
+  "company",
+  "column_break_1",
   "contact_person",
   "contact_email",
-  "cb_1",
-  "company",
   "currency",
-  "status",
-  "subscription_period",
-  "start",
-  "invoicing_day",
-  "trial_period_end",
-  "cancellation_date",
-  "prorate_last_invoice",
-  "column_break_11",
-  "current_invoice_start",
-  "current_invoice_end",
-  "modify_current_invoicing_end_date",
-  "subscription_state",
-  "settings_section",
-  "column_break_18",
+  "subscription_overview_section",
+  "subscription_overview_html",
+  "plans_section",
+  "select_subscription_plan",
+  "plans",
+  "settings_tab",
+  "billing_settings_section",
   "recurrence_period",
-  "column_break_fhqv",
+  "invoicing_day",
+  "column_break_18",
   "generate_invoice_at_period_start",
   "generate_invoice_before_payment",
   "order_generation_days_before_period",
+  "prorate_last_invoice",
+  "taxes_and_shipping_section",
+  "tax_template",
+  "column_break_21",
+  "shipping_rule",
+  "discounts_section",
+  "apply_additional_discount",
+  "cb_2",
+  "additional_discount_percentage",
+  "additional_discount_amount",
+  "payment_tab",
+  "payment_settings_section",
+  "mode_of_payment",
+  "no_automatic_payment",
+  "column_break_wwir",
+  "email_template",
+  "print_format",
   "references_section",
   "po_no",
   "po_date",
   "column_break_ddqc",
   "external_reference",
-  "sb_4",
-  "select_subscription_plan",
-  "plans",
-  "sb_1",
-  "tax_template",
-  "column_break_21",
-  "shipping_rule",
-  "sb_2",
-  "apply_additional_discount",
-  "cb_2",
-  "additional_discount_percentage",
-  "additional_discount_amount",
-  "total_section",
-  "total",
-  "column_break_25",
-  "grand_total",
-  "outstanding_amount",
   "terms_and_conditions_tab",
   "terms_and_conditions",
-  "payment_tab",
-  "mode_of_payment",
-  "email_template",
-  "print_format",
-  "no_automatic_payment",
-  "column_break_wwir"
+  "naming_series",
+  "start",
+  "trial_period_end",
+  "column_break_11",
+  "current_invoice_start",
+  "current_invoice_end",
+  "modify_current_invoicing_end_date",
+  "cancellation_date",
+  "status",
+  "subscription_state",
+  "total",
+  "grand_total",
+  "outstanding_amount"
  ],
  "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "customer_section",
+   "fieldtype": "Section Break",
+   "label": "Customer"
+  },
   {
    "fieldname": "customer",
    "fieldtype": "Link",
@@ -75,70 +87,60 @@
    "reqd": 1
   },
   {
-   "allow_on_submit": 1,
-   "fieldname": "cb_1",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "Pending",
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "hidden": 1,
+   "fieldname": "company",
+   "fieldtype": "Link",
    "in_standard_filter": 1,
-   "label": "Status",
-   "options": "\nTrial\nActive\nCancelled\nUnpaid\nPaid\nBillable\nBilling failed\nPayable\nDraft invoices\nCancelled and billable\nPending"
-  },
-  {
-   "fieldname": "subscription_period",
-   "fieldtype": "Section Break",
-   "label": "Subscription Period"
-  },
-  {
-   "fieldname": "start",
-   "fieldtype": "Date",
-   "label": "Subscription Start Date",
+   "label": "Company",
+   "options": "Company",
+   "print_hide": 1,
+   "remember_last_selected_value": 1,
    "reqd": 1,
-   "set_only_once": 1
+   "search_index": 1
   },
   {
-   "fieldname": "trial_period_end",
-   "fieldtype": "Date",
-   "label": "Trial Period End Date",
-   "read_only_depends_on": "eval:doc.trial_period_end && doc.current_period_start && doc.trial_period_end<=doc.current_period_start"
-  },
-  {
-   "fieldname": "column_break_11",
+   "fieldname": "column_break_1",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "current_invoice_start",
-   "fieldtype": "Date",
-   "label": "Current Invoicing Period Start Date",
-   "no_copy": 1,
+   "fieldname": "contact_person",
+   "fieldtype": "Link",
+   "label": "Billing Contact",
+   "options": "Contact"
+  },
+  {
+   "fetch_from": "contact_person.email_id",
+   "fieldname": "contact_email",
+   "fieldtype": "Data",
+   "label": "Contact Email",
    "read_only": 1
   },
   {
-   "fieldname": "current_invoice_end",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Current Invoicing Period End Date",
-   "no_copy": 1,
-   "read_only": 1
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "reqd": 1
   },
   {
-   "default": "0",
-   "fetch_from": "recurrence_period.generate_invoice_at_period_start",
-   "fieldname": "generate_invoice_at_period_start",
-   "fieldtype": "Check",
-   "label": "Generate the invoice at beginning of period",
-   "read_only": 1,
-   "set_only_once": 1
+   "fieldname": "subscription_overview_section",
+   "fieldtype": "Section Break",
+   "label": "Overview",
+   "hide_border": 1
   },
   {
-   "allow_on_submit": 1,
-   "fieldname": "sb_4",
+   "fieldname": "subscription_overview_html",
+   "fieldtype": "HTML",
+   "label": "Subscription Overview"
+  },
+  {
+   "fieldname": "plans_section",
    "fieldtype": "Section Break",
    "label": "Plans"
+  },
+  {
+   "fieldname": "select_subscription_plan",
+   "fieldtype": "Button",
+   "label": "Select a Plan"
   },
   {
    "allow_on_submit": 1,
@@ -149,9 +151,70 @@
    "reqd": 1
   },
   {
-   "fieldname": "sb_1",
+   "fieldname": "settings_tab",
+   "fieldtype": "Tab Break",
+   "label": "Settings"
+  },
+  {
+   "fieldname": "billing_settings_section",
    "fieldtype": "Section Break",
-   "label": "Taxes"
+   "label": "Billing Configuration"
+  },
+  {
+   "fieldname": "recurrence_period",
+   "fieldtype": "Link",
+   "label": "Recurrence Period",
+   "options": "Recurrence Period",
+   "reqd": 1
+  },
+  {
+   "fieldname": "invoicing_day",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Invoicing Day",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_18",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fetch_from": "recurrence_period.generate_invoice_at_period_start",
+   "fieldname": "generate_invoice_at_period_start",
+   "fieldtype": "Check",
+   "label": "Generate Invoice at Period Start",
+   "read_only": 1,
+   "set_only_once": 1
+  },
+  {
+   "default": "0",
+   "fetch_from": "recurrence_period.generate_invoice_before_payment",
+   "fetch_if_empty": 1,
+   "fieldname": "generate_invoice_before_payment",
+   "fieldtype": "Check",
+   "label": "Generate Invoice Before Payment"
+  },
+  {
+   "fetch_from": "recurrence_period.order_generation_days_before_period",
+   "fetch_if_empty": 1,
+   "fieldname": "order_generation_days_before_period",
+   "fieldtype": "Int",
+   "label": "Order Generation Days Before"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.prorate_invoice",
+   "fieldname": "prorate_last_invoice",
+   "fieldtype": "Check",
+   "label": "Prorate Last Invoice",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "taxes_and_shipping_section",
+   "fieldtype": "Section Break",
+   "label": "Taxes & Shipping"
   },
   {
    "fieldname": "tax_template",
@@ -170,7 +233,7 @@
    "options": "Shipping Rule"
   },
   {
-   "fieldname": "sb_2",
+   "fieldname": "discounts_section",
    "fieldtype": "Section Break",
    "label": "Discounts"
   },
@@ -187,153 +250,13 @@
   {
    "fieldname": "additional_discount_percentage",
    "fieldtype": "Percent",
-   "label": "Additional DIscount Percentage"
+   "label": "Additional Discount Percentage"
   },
   {
    "collapsible": 1,
    "fieldname": "additional_discount_amount",
    "fieldtype": "Currency",
-   "label": "Additional DIscount Amount"
-  },
-  {
-   "default": "ACC-SUB-.YYYY.-.#####",
-   "fieldname": "naming_series",
-   "fieldtype": "Select",
-   "hidden": 1,
-   "label": "Naming Series",
-   "options": "ACC-SUB-.YYYY.-.#####"
-  },
-  {
-   "fieldname": "terms_and_conditions",
-   "fieldtype": "Link",
-   "label": "Terms and conditions",
-   "options": "Terms and Conditions"
-  },
-  {
-   "fieldname": "settings_section",
-   "fieldtype": "Section Break",
-   "label": "Settings"
-  },
-  {
-   "fieldname": "column_break_18",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "cancellation_date",
-   "fieldtype": "Date",
-   "label": "Subscription End Date",
-   "no_copy": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "total",
-   "fieldtype": "Currency",
-   "label": "Plans total",
-   "read_only": 1
-  },
-  {
-   "fieldname": "company",
-   "fieldtype": "Link",
-   "in_standard_filter": 1,
-   "label": "Company",
-   "options": "Company",
-   "print_hide": 1,
-   "remember_last_selected_value": 1,
-   "reqd": 1,
-   "search_index": 1
-  },
-  {
-   "fieldname": "column_break_25",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "grand_total",
-   "fieldtype": "Currency",
-   "in_list_view": 1,
-   "label": "Simulated grand total",
-   "read_only": 1
-  },
-  {
-   "fieldname": "total_section",
-   "fieldtype": "Section Break",
-   "label": "Total"
-  },
-  {
-   "fieldname": "currency",
-   "fieldtype": "Link",
-   "label": "Currency",
-   "options": "Currency",
-   "reqd": 1
-  },
-  {
-   "fieldname": "outstanding_amount",
-   "fieldtype": "Currency",
-   "label": "Outstanding Amount",
-   "read_only": 1
-  },
-  {
-   "default": "0",
-   "depends_on": "eval:doc.prorate_invoice",
-   "fieldname": "prorate_last_invoice",
-   "fieldtype": "Check",
-   "label": "Prorate last invoice",
-   "no_copy": 1,
-   "read_only": 1
-  },
-  {
-   "depends_on": "eval:doc.current_invoice_end",
-   "fieldname": "modify_current_invoicing_end_date",
-   "fieldtype": "Button",
-   "label": "Modify Current Invoicing End Date"
-  },
-  {
-   "fieldname": "email_template",
-   "fieldtype": "Link",
-   "label": "Email Template",
-   "options": "Email Template"
-  },
-  {
-   "fetch_from": "contact_person.email_id",
-   "fieldname": "contact_email",
-   "fieldtype": "Data",
-   "label": "Contact Email",
-   "read_only": 1
-  },
-  {
-   "fieldname": "contact_person",
-   "fieldtype": "Link",
-   "label": "Billing Contact",
-   "options": "Contact"
-  },
-  {
-   "fieldname": "print_format",
-   "fieldtype": "Link",
-   "label": "Invoice Print Format",
-   "options": "Print Format"
-  },
-  {
-   "fieldname": "invoicing_day",
-   "fieldtype": "Int",
-   "hidden": 1,
-   "label": "Invoicing Day",
-   "read_only": 1
-  },
-  {
-   "fieldname": "recurrence_period",
-   "fieldtype": "Link",
-   "label": "Recurrence Period",
-   "options": "Recurrence Period",
-   "reqd": 1
-  },
-  {
-   "fieldname": "select_subscription_plan",
-   "fieldtype": "Button",
-   "label": "Select a subscription plan"
-  },
-  {
-   "fieldname": "terms_and_conditions_tab",
-   "fieldtype": "Tab Break",
-   "label": "Terms and Conditions"
+   "label": "Additional Discount Amount"
   },
   {
    "fieldname": "payment_tab",
@@ -341,20 +264,9 @@
    "label": "Payment"
   },
   {
-   "fieldname": "column_break_fhqv",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "column_break_wwir",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "0",
-   "fetch_from": "recurrence_period.generate_invoice_before_payment",
-   "fetch_if_empty": 1,
-   "fieldname": "generate_invoice_before_payment",
-   "fieldtype": "Check",
-   "label": "Generate the invoice before receiving the payment"
+   "fieldname": "payment_settings_section",
+   "fieldtype": "Section Break",
+   "label": "Payment & Printing"
   },
   {
    "fetch_from": "customer.mode_of_payment",
@@ -365,23 +277,26 @@
    "options": "Mode of Payment"
   },
   {
-   "fieldname": "subscription_state",
-   "fieldtype": "JSON",
-   "hidden": 1,
-   "label": "Subscription State"
-  },
-  {
-   "fetch_from": "recurrence_period.order_generation_days_before_period",
-   "fetch_if_empty": 1,
-   "fieldname": "order_generation_days_before_period",
-   "fieldtype": "Int",
-   "label": "Generate order x days before posting date"
-  },
-  {
    "default": "0",
    "fieldname": "no_automatic_payment",
    "fieldtype": "Check",
-   "label": "Do not process payment automatically"
+   "label": "Disable Automatic Payment"
+  },
+  {
+   "fieldname": "column_break_wwir",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email_template",
+   "fieldtype": "Link",
+   "label": "Email Template",
+   "options": "Email Template"
+  },
+  {
+   "fieldname": "print_format",
+   "fieldtype": "Link",
+   "label": "Invoice Print Format",
+   "options": "Print Format"
   },
   {
    "fieldname": "references_section",
@@ -406,6 +321,114 @@
    "fieldname": "external_reference",
    "fieldtype": "Data",
    "label": "External Reference"
+  },
+  {
+   "fieldname": "terms_and_conditions_tab",
+   "fieldtype": "Tab Break",
+   "label": "Terms and Conditions"
+  },
+  {
+   "fieldname": "terms_and_conditions",
+   "fieldtype": "Link",
+   "label": "Terms and conditions",
+   "options": "Terms and Conditions"
+  },
+  {
+   "default": "ACC-SUB-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "ACC-SUB-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "start",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Subscription Start Date",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "trial_period_end",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Trial Period End Date",
+   "read_only_depends_on": "eval:doc.trial_period_end && doc.current_period_start && doc.trial_period_end<=doc.current_period_start"
+  },
+  {
+   "fieldname": "column_break_11",
+   "fieldtype": "Column Break",
+   "hidden": 1
+  },
+  {
+   "fieldname": "current_invoice_start",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Current Period Start",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "current_invoice_end",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "in_list_view": 1,
+   "label": "Current Period End",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.current_invoice_end",
+   "fieldname": "modify_current_invoicing_end_date",
+   "fieldtype": "Button",
+   "hidden": 1,
+   "label": "Modify End Date"
+  },
+  {
+   "fieldname": "cancellation_date",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Cancellation Date",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "\nTrial\nActive\nCancelled\nUnpaid\nPaid\nBillable\nBilling failed\nPayable\nDraft invoices\nCancelled and billable\nPending"
+  },
+  {
+   "fieldname": "subscription_state",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Subscription State"
+  },
+  {
+   "fieldname": "total",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Plans Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "in_list_view": 1,
+   "label": "Grand Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "outstanding_amount",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Outstanding Amount",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
