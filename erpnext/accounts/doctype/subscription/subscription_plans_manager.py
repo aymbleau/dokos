@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 
 class SubscriptionPlansManager:
-	def __init__(self, subscription: Subscription) -> None:
+	def __init__(self, subscription: "Subscription") -> None:
 		self.subscription = subscription
 
 	def set_plans_status(self) -> None:
@@ -68,7 +68,7 @@ class SubscriptionPlansManager:
 
 		return total
 
-	def get_plan_rate(self, plan: SubscriptionPlanDetail, date: str | date | None = None) -> float:
+	def get_plan_rate(self, plan: "SubscriptionPlanDetail", date: str | date | None = None) -> float:
 		date = date or nowdate()
 
 		if plan.price_determination == "Fixed rate":

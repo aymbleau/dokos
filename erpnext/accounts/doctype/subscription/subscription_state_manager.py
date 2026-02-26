@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 
 class SubscriptionPeriod:
-	def __init__(self, subscription: Subscription, start: str | None = None, end: str | None = None) -> None:
+	def __init__(self, subscription: "Subscription", start: str | None = None, end: str | None = None) -> None:
 		self.subscription = subscription
 		self.recurrence_period = frappe.get_cached_doc(
 			"Recurrence Period",
@@ -151,7 +151,7 @@ class SubscriptionPeriod:
 
 
 class SubscriptionStateManager:
-	def __init__(self, subscription: Subscription) -> None:
+	def __init__(self, subscription: "Subscription") -> None:
 		self.subscription: Subscription = subscription
 
 		self.subscription_state = self.subscription.get_state()

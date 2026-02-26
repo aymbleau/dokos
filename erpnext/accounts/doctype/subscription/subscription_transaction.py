@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
 
 class SubscriptionTransactionBase:
-	def __init__(self, subscription: Subscription) -> None:
+	def __init__(self, subscription: "Subscription") -> None:
 		self.subscription = subscription
 		self.start_date = self.get_start_date()
 		self.end_date = self.get_end_date()
@@ -61,8 +61,8 @@ class SubscriptionTransactionBase:
 		return self.subscription.current_invoice_end
 
 	def set_subscription_invoicing_details(
-		self, document: SalesInvoice | SalesOrder
-	) -> SalesInvoice | SalesOrder:
+		self, document: "SalesInvoice" | "SalesOrder"
+	) -> "SalesInvoice" | "SalesOrder":
 		document_meta = frappe.get_meta(document.doctype)
 
 		restricted_fieldtypes = [
@@ -187,11 +187,11 @@ class SubscriptionTransactionBase:
 
 		return rules
 
-	def add_subscription_dates(self, document: SalesInvoice | SalesOrder) -> None:
+	def add_subscription_dates(self, document: "SalesInvoice" | "SalesOrder") -> None:
 		document.from_date = self.start_date
 		document.to_date = self.end_date
 
-	def get_items_from_plans(self, plans: list, document: SalesInvoice | SalesOrder) -> list[dict]:
+	def get_items_from_plans(self, plans: list, document: "SalesInvoice" | "SalesOrder") -> list[dict]:
 		prorata_factor = self.get_prorata_factor()
 		date = (
 			document.get("posting_date")
