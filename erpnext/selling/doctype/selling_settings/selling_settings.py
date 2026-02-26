@@ -41,7 +41,6 @@ class SellingSettings(Document):
 		allow_sales_order_creation_for_expired_quotation: DF.Check
 		allow_zero_qty_in_quotation: DF.Check
 		allow_zero_qty_in_sales_order: DF.Check
-		automatically_fetch_payment_terms_from_quotation: DF.Check
 		blanket_order_allowance: DF.Float
 		calculate_item_price_based_on: DF.Literal["Mark-up Percentage", "Margin Percentage"]
 		create_tasks_from_sales_order: DF.Check
