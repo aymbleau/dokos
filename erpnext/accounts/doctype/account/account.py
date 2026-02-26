@@ -566,7 +566,11 @@ def get_title(account_name, account_number):
 
 @frappe.whitelist()
 def update_account_number(
-	name: str, account_name: str, account_number: str | None = None, from_descendant: bool = False
+	name: str,
+	account_name: str,
+	account_number: str | None = None,
+	from_descendant: bool = False,
+	do_not_show_account_number_in_reports: bool = False,  # @dokos
 ):
 	_ensure_idle_system()
 	account = frappe.get_cached_doc("Account", name)

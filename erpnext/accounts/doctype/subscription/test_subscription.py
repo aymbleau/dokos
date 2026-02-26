@@ -71,6 +71,45 @@ class TestSubscription(IntegrationTestCase):
 	def tearDown(self) -> None:
 		frappe.flags.current_date = today()
 
+	def test_subscription_order_generation_before_period(self):
+		current_date = today()
+		frappe.flags.current_date = current_date
+
+		# Creates a new subscription with generate_invoice_at_period_start and order_generation_days_before_period = 5
+		subscription = create_subscription(
+			**{
+				"start": current_date,
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+		subscription.order_generation_days_before_period = 5
+		subscription.save()
+
+		# Generates the first order.
+		subscription.process()
+
+		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_orders), 1)
+
+		# Checks that another is not generated in the first period
+		subscription.process()
+		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_orders), 1)
+
+		# Generates a second order 5 days before the next period.
+		next_period_start = add_days(subscription.current_invoice_end, 1)
+		frappe.flags.current_date = add_days(next_period_start, -5)
+
+		subscription.process()
+		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_orders), 2)
+
+		# Checks that no other order is generated
+		subscription.process()
+		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_orders), 2)
+
 	def test_period_update_with_trial(self):
 		current_date = today()
 		frappe.flags.current_date = today()
