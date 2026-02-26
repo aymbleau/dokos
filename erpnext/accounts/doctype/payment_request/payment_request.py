@@ -1351,7 +1351,7 @@ def get_payment_gateway_account(args):
 
 
 @frappe.whitelist()
-def get_print_format_list(ref_doctype):
+def get_print_format_list(ref_doctype: str):
 	print_format_list = ["Standard"]
 
 	print_format_list.extend(
@@ -1362,14 +1362,14 @@ def get_print_format_list(ref_doctype):
 
 
 @frappe.whitelist()
-def resend_payment_email(docname):
-	doc = frappe.get_doc("Payment Request", docname)
+def resend_payment_email(docname: str):
+	doc = frappe.get_doc("Payment Request", docname)  # @dokos
 	communication = doc.make_communication_entry()
 	return doc.send_email(communication)
 
 
 @frappe.whitelist()
-def make_payment_entry(docname):
+def make_payment_entry(docname: str):
 	doc = frappe.get_doc("Payment Request", docname)
 	return doc.create_payment_entry(submit=False, reference_no=doc.transaction_reference).as_dict()
 
@@ -1495,12 +1495,28 @@ def get_message(doc, template):
 
 
 @frappe.whitelist()
-def check_if_immediate_payment_is_autorized(payment_request):
+def check_if_immediate_payment_is_autorized(payment_request: str):
 	return frappe.get_doc("Payment Request", payment_request).check_if_immediate_payment_is_autorized()
 
 
+# @frappe.whitelist() @dokos: disabled
+# def get_subscription_details(reference_doctype: str, reference_name: str):
+# 	if reference_doctype == "Sales Invoice":
+# 		subscriptions = frappe.db.sql(
+# 			"""SELECT parent as sub_name FROM `tabSubscription Invoice` WHERE invoice=%s""",
+# 			reference_name,
+# 			as_dict=1,
+# 		)
+# 		subscription_plans = []
+# 		for subscription in subscriptions:
+# 			plans = frappe.get_doc("Subscription", subscription.sub_name).plans
+# 			for plan in plans:
+# 				subscription_plans.append(plan)
+# 		return subscription_plans
+
+
 @frappe.whitelist()
-def make_payment_order(source_name, target_doc=None):
+def make_payment_order(source_name: str, target_doc: str | Document | None = None):
 	from frappe.model.mapper import get_mapped_doc
 
 	def set_missing_values(source, target):
@@ -1551,7 +1567,9 @@ def validate_payment(doc, method=None):
 
 
 @frappe.whitelist()
-def get_open_payment_requests_query(doctype, txt, searchfield, start, page_len, filters):
+def get_open_payment_requests_query(
+	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict
+):
 	# permission checks in `get_list()`
 	filters = frappe._dict(filters)
 
