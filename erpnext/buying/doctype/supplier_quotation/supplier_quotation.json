@@ -815,21 +815,25 @@
    "label": "Quotation Number"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "address_and_contact_tab",
    "fieldtype": "Tab Break",
    "label": "Address & Contact"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "terms_tab",
    "fieldtype": "Tab Break",
    "label": "Terms"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "more_info_tab",
    "fieldtype": "Tab Break",
    "label": "More Info"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "connections_tab",
    "fieldtype": "Tab Break",
    "label": "Connections",
@@ -957,7 +961,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-01-29 21:23:13.778468",
+ "modified": "2026-02-27 15:39:14.141037",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier Quotation",

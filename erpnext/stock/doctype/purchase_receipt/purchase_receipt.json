@@ -1161,21 +1161,25 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "address_and_contact_tab",
    "fieldtype": "Tab Break",
    "label": "Address & Contact"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "terms_tab",
    "fieldtype": "Tab Break",
    "label": "Terms"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "more_info_tab",
    "fieldtype": "Tab Break",
    "label": "More Info"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "connections_tab",
    "fieldtype": "Tab Break",
    "label": "Connections",
@@ -1290,11 +1294,13 @@
    "options": "Item Wise Tax Detail"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "totals_section",
    "fieldtype": "Section Break",
    "label": "Totals"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "base_totals_section",
    "fieldtype": "Section Break",
    "label": "Totals (Company Currency)",
@@ -1310,7 +1316,7 @@
  "idx": 261,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-23 16:56:41.075091",
+ "modified": "2026-02-27 15:41:10.174714",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Purchase Receipt",

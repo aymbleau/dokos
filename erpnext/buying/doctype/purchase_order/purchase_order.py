@@ -108,7 +108,6 @@ class PurchaseOrder(BuyingController):
 		item_wise_tax_details: DF.Table[ItemWiseTaxDetail]
 		items: DF.Table[PurchaseOrderItem]
 		language: DF.Data | None
-		last_scanned_warehouse: DF.Link | None
 		letter_head: DF.Link | None
 		mps: DF.Link | None
 		named_place: DF.Data | None
