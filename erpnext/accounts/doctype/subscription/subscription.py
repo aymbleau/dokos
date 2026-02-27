@@ -25,6 +25,8 @@ from erpnext.accounts.doctype.subscription.subscription_transaction import (
 )
 from erpnext.accounts.party import get_default_contact
 
+from erpnext.venue.doctype.booking_credit.booking_credit import automatic_booking_credit_allocation
+
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
 	from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
