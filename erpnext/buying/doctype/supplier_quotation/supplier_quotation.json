@@ -418,8 +418,7 @@
    "fieldtype": "Section Break",
    "hide_border": 1,
    "label": "Taxes and Charges",
-   "oldfieldtype": "Section Break",
-   "options": "uil uil-money-bill"
+   "oldfieldtype": "Section Break"
   },
   {
    "depends_on": "eval:doc.supplier",
@@ -477,8 +476,7 @@
    "depends_on": "eval:doc.supplier",
    "fieldname": "totals",
    "fieldtype": "Section Break",
-   "oldfieldtype": "Section Break",
-   "options": "uil uil-money-bill"
+   "oldfieldtype": "Section Break"
   },
   {
    "fieldname": "base_taxes_and_charges_added",
@@ -961,7 +959,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-27 15:39:14.141037",
+ "modified": "2026-02-27 15:50:16.828735",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier Quotation",

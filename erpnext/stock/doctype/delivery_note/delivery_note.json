@@ -630,8 +630,7 @@
    "fieldtype": "Section Break",
    "hide_border": 1,
    "label": "Taxes and Charges",
-   "oldfieldtype": "Section Break",
-   "options": "uil uil-money-bill"
+   "oldfieldtype": "Section Break"
   },
   {
    "depends_on": "eval:doc.customer",
@@ -1135,7 +1134,6 @@
    "fieldtype": "Section Break",
    "label": "Commission",
    "oldfieldtype": "Section Break",
-   "options": "uil uil-users-alt",
    "print_hide": 1
   },
   {
@@ -1461,11 +1459,11 @@
    "fieldtype": "Column Break"
   }
  ],
- "icon": "fa fa-truck",
+ "icon": "truck",
  "idx": 146,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-27 15:38:13.313242",
+ "modified": "2026-02-27 15:57:34.769210",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Delivery Note",

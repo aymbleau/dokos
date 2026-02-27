@@ -642,8 +642,7 @@
    "depends_on": "eval:doc.supplier",
    "fieldname": "totals",
    "fieldtype": "Section Break",
-   "oldfieldtype": "Section Break",
-   "options": "uil uil-money-bill"
+   "oldfieldtype": "Section Break"
   },
   {
    "depends_on": "base_taxes_and_charges_added",
@@ -1327,7 +1326,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-27 15:40:19.620760",
+ "modified": "2026-02-27 15:50:00.159652",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Purchase Order",

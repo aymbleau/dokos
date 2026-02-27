@@ -76,11 +76,11 @@
    "options": "Tax Category"
   }
  ],
- "icon": "uil uil-money-bill",
+ "icon": "book-dashed",
  "idx": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-03-27 13:10:38.343481",
+ "modified": "2026-02-27 15:49:35.663295",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Taxes and Charges Template",
@@ -124,6 +124,7 @@
    "select": 1
   }
  ],
+ "row_format": "Dynamic",
  "show_title_field_in_link": 1,
  "sort_field": "creation",
  "sort_order": "ASC",

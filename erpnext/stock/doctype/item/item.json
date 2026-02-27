@@ -741,8 +741,7 @@
    "fieldname": "item_tax_section_break",
    "fieldtype": "Tab Break",
    "label": "Tax",
-   "oldfieldtype": "Section Break",
-   "options": "uil uil-money-bill"
+   "oldfieldtype": "Section Break"
   },
   {
    "description": "Will also apply for variants",
@@ -1062,12 +1061,12 @@
    "fieldtype": "Column Break"
   }
  ],
- "icon": "fa fa-tag",
+ "icon": "package-search",
  "idx": 2,
  "image_field": "image",
  "links": [],
  "make_attachments_public": 1,
- "modified": "2026-02-05 17:20:35.605734",
+ "modified": "2026-02-27 15:58:13.770942",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Item",

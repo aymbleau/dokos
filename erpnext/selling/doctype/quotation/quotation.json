@@ -439,7 +439,7 @@
   },
   {
    "collapsible": 1,
-   "depends_on": "eval:doc.party_name",
+   "depends_on": "eval:doc.items.length&&doc.items[0].item_name",
    "fieldname": "pricing_rule_details",
    "fieldtype": "Section Break",
    "label": "Pricing Rules"
@@ -452,7 +452,7 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:doc.party_name",
+   "depends_on": "eval:doc.items.length&&doc.items[0].item_name",
    "fieldname": "sec_break23",
    "fieldtype": "Section Break"
   },
@@ -509,13 +509,12 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:doc.party_name",
+   "depends_on": "eval:doc.items.length&&doc.items[0].item_name",
    "fieldname": "taxes_section",
    "fieldtype": "Section Break",
    "hide_border": 1,
    "label": "Taxes and Charges",
-   "oldfieldtype": "Section Break",
-   "options": "uil uil-money-bill"
+   "oldfieldtype": "Section Break"
   },
   {
    "depends_on": "eval:doc.party_name",
@@ -556,7 +555,7 @@
   },
   {
    "collapsible": 1,
-   "depends_on": "eval:doc.party_name",
+   "depends_on": "eval:doc.items.length&&doc.items[0].item_name",
    "fieldname": "sec_tax_breakup",
    "fieldtype": "Section Break",
    "label": "Tax Breakup"
@@ -571,7 +570,7 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:doc.party_name",
+   "depends_on": "eval:doc.items.length&&doc.items[0].item_name",
    "fieldname": "section_break_39",
    "fieldtype": "Section Break"
   },
@@ -1138,13 +1137,13 @@
   },
   {
    "collapsible": 1,
-   "depends_on": "eval:doc.party_name",
+   "depends_on": "eval:doc.items.length&&doc.items[0].item_name",
    "fieldname": "additional_discount_section",
    "fieldtype": "Section Break",
    "label": "Additional Discount"
   },
   {
-   "depends_on": "eval:doc.party_name",
+   "depends_on": "eval:doc.items.length&&doc.items[0].item_name",
    "fieldname": "totals_section",
    "fieldtype": "Section Break",
    "label": "Totals",
@@ -1153,7 +1152,7 @@
    "print_hide": 1
   },
   {
-   "depends_on": "eval:doc.party_name",
+   "depends_on": "eval:doc.items.length&&doc.items[0].item_name",
    "fieldname": "base_totals_section",
    "fieldtype": "Section Break",
    "label": "Totals (Company Currency)"
@@ -1177,11 +1176,11 @@
    "label": "UTM Analytics"
   }
  ],
- "icon": "fa fa-shopping-cart",
+ "icon": "scroll-text",
  "idx": 82,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-27 15:34:37.943687",
+ "modified": "2026-02-27 15:55:37.942109",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation",

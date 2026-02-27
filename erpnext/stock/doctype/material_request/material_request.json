@@ -373,11 +373,11 @@
    "read_only": 1
   }
  ],
- "icon": "uil uil-ticket",
+ "icon": "combine",
  "idx": 70,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-01-21 12:48:40.792323",
+ "modified": "2026-02-27 15:58:57.156526",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Material Request",

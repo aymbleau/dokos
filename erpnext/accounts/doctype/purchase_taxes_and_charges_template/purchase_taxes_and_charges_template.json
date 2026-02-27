@@ -74,10 +74,10 @@
    "options": "Tax Category"
   }
  ],
- "icon": "uil uil-money-bill",
+ "icon": "book-dashed",
  "idx": 1,
  "links": [],
- "modified": "2025-05-26 15:34:42.701554",
+ "modified": "2026-02-27 15:49:07.594091",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Taxes and Charges Template",
