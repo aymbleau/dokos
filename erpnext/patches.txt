@@ -280,7 +280,6 @@ erpnext.patches.dokos.v5_0.migrate_venue_module
 erpnext.patches.dokos.v4_0.migrate_shipping_tax_to_item_tax_template
 erpnext.patches.dokos.v4_0.update_pappers_fields #2025-06-10
 erpnext.patches.dokos.v5_0.remove_siren_number_custom_field
-erpnext.patches.dokos.v5_0.set_vat_tax_type_on_445_accounts
 
 
 [post_model_sync]
@@ -402,6 +401,7 @@ erpnext.patches.dokos.v4_0.suspense_accounts_for_vat_on_payments
 erpnext.patches.dokos.v4_0.move_bundle_price_determination_to_bundle
 execute:frappe.delete_doc_if_exists("Page", "booking-credits")
 erpnext.patches.dokos.v4_0.add_down_payment_invoice_heading
+erpnext.patches.dokos.v5_0.set_vat_tax_type_on_445_accounts
 # @dokos
 
 
