@@ -1429,15 +1429,23 @@ def make_sales_invoice(
 				tax_breakdown[rate]["tax_amount"] += tax_amount
 
 			target.items = []
-			target.taxes = []  # VAT is already embedded in each item's gross amount
 
 			dp_percentage = flt(company.default_advance_received_percentage)
 			dp_label = company.default_advance_received_label
 
-			for tax_rate, totals in tax_breakdown.items():
-				# Calculate gross down payment amount (taxable + tax) for each VAT rate group
-				dp_gross = (dp_percentage / 100.0) * (totals["taxable_amount"] + totals["tax_amount"])
+			# Fall back to net_total when item_wise_tax_details cannot be used:
+			# - table is empty (no tax details computed)
+			# - foreign currency SO (amounts stored in base currency only, not transaction currency)
+			# - item-level discounts present (base_total != base_net_total)
+			use_fallback = (
+				not tax_breakdown
+				or source.currency != source.company_currency
+				or flt(source.base_total, 2) != flt(source.base_net_total, 2)
+			)
 
+			if use_fallback:
+				# Single line on net_total; taxes are preserved so VAT is re-computed on the SI
+				dp_amount = (dp_percentage / 100.0) * flt(source.net_total)
 				target.append(
 					"items",
 					{
@@ -1448,14 +1456,38 @@ def make_sales_invoice(
 						"down_payment_rate": dp_percentage,
 						"sales_order": source.name,
 						"income_account": company.default_advance_received_account,
-						"price_list_rate": dp_gross,
-						"base_net_rate": dp_gross,
-						"base_rate": dp_gross,
-						"rate": dp_gross,
-						"amount": dp_gross,
-						"tax_rate": tax_rate,
+						"price_list_rate": dp_amount,
+						"base_net_rate": dp_amount,
+						"base_rate": dp_amount,
+						"rate": dp_amount,
+						"amount": dp_amount,
 					},
 				)
+			else:
+				target.taxes = []  # VAT is already embedded in each item's gross amount
+
+				for tax_rate, totals in tax_breakdown.items():
+					# Calculate gross down payment amount (taxable + tax) for each VAT rate group
+					dp_gross = (dp_percentage / 100.0) * (totals["taxable_amount"] + totals["tax_amount"])
+
+					target.append(
+						"items",
+						{
+							"qty": 1,
+							"uom": company.default_advance_received_uom,
+							"item_name": dp_label,
+							"description": dp_label,
+							"down_payment_rate": dp_percentage,
+							"sales_order": source.name,
+							"income_account": company.default_advance_received_account,
+							"price_list_rate": dp_gross,
+							"base_net_rate": dp_gross,
+							"base_rate": dp_gross,
+							"rate": dp_gross,
+							"amount": dp_gross,
+							"tax_rate": tax_rate,
+						},
+					)
 
 			if not target.additional_discount_percentage and flt(target.discount_amount) > 0:
 				target.discount_amount = flt(target.discount_amount) * (dp_percentage / 100.0)

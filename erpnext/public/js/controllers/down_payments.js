@@ -26,12 +26,20 @@ erpnext.down_payment.set_down_payment_lines = async (frm, company, data) => {
 		return acc;
 	}, {});
 
+	// Fall back to net_total when item_wise_tax_details cannot be used:
+	// - table is empty (no tax details computed)
+	// - transaction currency differs from company currency (amounts are in base currency only)
+	// - item-level discounts are present (base_total !== base_net_total)
+	const use_fallback =
+		Object.keys(tax_breakdown).length === 0 ||
+		order.currency !== company.default_currency ||
+		flt(order.base_total) !== flt(order.base_net_total);
+
+	console.log("tax_breakdown", tax_breakdown);
 	frm.set_value("items", []);
-	frm.set_value("taxes", []); // VAT is embedded in each item's gross amount
-	Object.keys(tax_breakdown).forEach((tax_rate) => {
-		const taxable_amount = tax_breakdown[tax_rate]["taxable_amount"];
-		const tax_amount = tax_breakdown[tax_rate]["tax_amount"];
-		const gross_amount = taxable_amount + tax_amount;
+
+	if (use_fallback) {
+		// Fallback: create a single line on net_total; taxes are preserved so VAT is re-computed
 		const d = frm.add_child("items");
 		d.qty = 1;
 		d.uom = company.default_advance_received_uom;
@@ -46,13 +54,41 @@ erpnext.down_payment.set_down_payment_lines = async (frm, company, data) => {
 			d.expense_account = company.default_advance_paid_account;
 		}
 
-		const dp_gross = (flt(data.down_payment_percentage) / 100.0) * flt(gross_amount);
-		d.price_list_rate = dp_gross;
-		d.base_net_rate = dp_gross;
-		d.base_rate = dp_gross;
-		d.rate = dp_gross;
-		d.amount = dp_gross;
-	});
+		const dp_amount = (flt(data.down_payment_percentage) / 100.0) * flt(order.net_total);
+		d.price_list_rate = dp_amount;
+		d.base_net_rate = dp_amount;
+		d.base_rate = dp_amount;
+		d.rate = dp_amount;
+		d.amount = dp_amount;
+	} else {
+		frm.set_value("taxes", []); // VAT is embedded in each item's gross amount
+		Object.keys(tax_breakdown).forEach((tax_rate) => {
+			const taxable_amount = tax_breakdown[tax_rate]["taxable_amount"];
+			const tax_amount = tax_breakdown[tax_rate]["tax_amount"];
+			//const gross_amount = taxable_amount + tax_amount;
+			const d = frm.add_child("items");
+			d.qty = 1;
+			d.uom = company.default_advance_received_uom;
+			d.item_name = data.down_payment_label;
+			d.item_description = data.down_payment_label;
+			d.down_payment_rate = data.down_payment_percentage;
+			d[reference_fieldname] = order_id;
+
+			if (frm.doc.doctype === "Sales Invoice") {
+				d.income_account = company.default_advance_received_account;
+			} else {
+				d.expense_account = company.default_advance_paid_account;
+			}
+
+			const dp_gross = (flt(data.down_payment_percentage) / 100.0) * flt(taxable_amount);
+			console.log(data.down_payment_percentage, taxable_amount, tax_rate);
+			d.price_list_rate = dp_gross;
+			d.base_net_rate = dp_gross;
+			d.base_rate = dp_gross;
+			d.rate = dp_gross;
+			d.amount = dp_gross;
+		});
+	}
 
 	frm.refresh_field("items");
 

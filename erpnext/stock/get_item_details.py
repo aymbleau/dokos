@@ -670,9 +670,9 @@ def get_barcode_data(items_list=None, item_code=None):
 def get_item_tax_info(
 	doc: Document | str | None,
 	tax_category: str,
-	item_codes: list,
-	item_rates: dict | None = None,
-	item_tax_templates: dict | None = None,
+	item_codes: list | str,  # @dokos
+	item_rates: dict | None | str = None,  # @dokos
+	item_tax_templates: dict | None | str = None,
 ):
 	out = {}
 
@@ -1543,8 +1543,14 @@ def get_projected_qty(item_code: str, warehouse: str):
 
 @frappe.whitelist()
 def get_bin_details(
-	item_code: str, warehouse: str | None, company: str | None = None, include_child_warehouses: bool = False
+	item_code: str | None,
+	warehouse: str | None,
+	company: str | None = None,
+	include_child_warehouses: bool = False,
 ):
+	if not item_code:
+		return {}
+
 	bin_details = {"projected_qty": 0, "actual_qty": 0, "reserved_qty": 0}
 
 	if warehouse:

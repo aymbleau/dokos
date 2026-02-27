@@ -316,7 +316,8 @@ class SalesInvoice(SellingController):
 			self.so_dn_required()
 
 		if (
-			cint(self.get("is_down_payment_invoice")) and len([x.sales_order for x in self.get("items")]) > 1
+			cint(self.get("is_down_payment_invoice"))
+			and len(set(x.sales_order for x in self.get("items"))) > 1
 		):  # @dokos
 			frappe.throw(_("Down payment invoices can only be made against a single sales order."))
 
