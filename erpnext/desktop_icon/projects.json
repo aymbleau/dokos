@@ -10,11 +10,11 @@
  "label": "Projects",
  "link_to": "Projects",
  "link_type": "Workspace Sidebar",
- "modified": "2026-01-01 20:07:01.226383",
+ "modified": "2026-02-27 14:56:42.419449",
  "modified_by": "Administrator",
  "name": "Projects",
  "owner": "Administrator",
- "parent_icon": "ERPNext",
+ "parent_icon": "Dokos",
  "restrict_removal": 0,
  "roles": [],
  "standard": 1

@@ -10,11 +10,11 @@
  "label": "Manufacturing",
  "link_to": "Manufacturing",
  "link_type": "Workspace Sidebar",
- "modified": "2026-01-01 20:07:01.246693",
+ "modified": "2026-02-27 14:56:42.436252",
  "modified_by": "Administrator",
  "name": "Manufacturing",
  "owner": "Administrator",
- "parent_icon": "ERPNext",
+ "parent_icon": "Dokos",
  "restrict_removal": 0,
  "roles": [],
  "standard": 1
