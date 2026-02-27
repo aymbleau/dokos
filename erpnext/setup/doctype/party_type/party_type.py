@@ -15,9 +15,8 @@ class PartyType(Document):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_party_type(doctype, txt, searchfield, start, page_len, filters):  # @dokos
-	query_filter = {}
-	or_filters = {}
+def get_party_type(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
+	cond = ""
 	account_type = None
 
 	if filters and filters.get("account"):
