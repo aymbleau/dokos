@@ -15,6 +15,7 @@
   "included_in_paid_amount",
   "col_break1",
   "account_head",
+  "tax_type",
   "description",
   "is_tax_withholding_account",
   "set_by_item_tax_template",
@@ -279,13 +280,20 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "Title"
+  },
+  {
+   "fetch_from": "account_head.tax_type",
+   "fieldname": "tax_type",
+   "fieldtype": "Data",
+   "label": "Tax Type",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-11-24 18:22:56.886010",
+ "modified": "2026-02-27 17:06:51.672431",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Taxes and Charges",

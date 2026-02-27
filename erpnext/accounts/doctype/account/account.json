@@ -25,6 +25,7 @@
   "account_category",
   "account_type",
   "tax_rate",
+  "tax_type",
   "freeze_account",
   "balance_must_be",
   "lft",
@@ -126,6 +127,7 @@
    "search_index": 1
   },
   {
+   "depends_on": "eval:doc.account_type == \"Tax\"",
    "description": "Rate at which this tax is applied",
    "fieldname": "tax_rate",
    "fieldtype": "Float",
@@ -205,6 +207,14 @@
    "fieldtype": "Link",
    "label": "Account Category",
    "options": "Account Category"
+  },
+  {
+   "depends_on": "eval:doc.account_type == \"Tax\"",
+   "fieldname": "tax_type",
+   "fieldtype": "Select",
+   "label": "Tax Type",
+   "mandatory_depends_on": "eval:doc.account_type == \"Tax\"",
+   "options": "VAT\nGST\nCustoms\nExcise Duty\nEco-contribution\nEco-tax"
   }
  ],
  "icon": "accounting",
@@ -212,7 +222,7 @@
  "index_web_pages_for_search": 1,
  "is_tree": 1,
  "links": [],
- "modified": "2025-08-02 06:26:44.657146",
+ "modified": "2026-02-27 17:03:26.534400",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Account",

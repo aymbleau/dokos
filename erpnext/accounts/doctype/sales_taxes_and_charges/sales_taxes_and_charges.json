@@ -9,6 +9,7 @@
   "charge_type",
   "row_id",
   "account_head",
+  "tax_type",
   "col_break_1",
   "description",
   "included_in_print_rate",
@@ -256,13 +257,20 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "Title"
+  },
+  {
+   "fetch_from": "account_head.tax_type",
+   "fieldname": "tax_type",
+   "fieldtype": "Data",
+   "label": "Tax Type",
+   "read_only": 1
   }
  ],
  "idx": 1,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-07-24 15:08:34.381704",
+ "modified": "2026-02-27 17:06:27.604356",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Taxes and Charges",

@@ -33,7 +33,7 @@ class Account(NestedSet):
 
 		account_category: DF.Link | None
 		account_currency: DF.Link | None
-		account_name: DF.Data
+		account_name: DF.SmallText
 		account_number: DF.Data | None
 		account_type: DF.Literal[
 			"",
@@ -72,6 +72,7 @@ class Account(NestedSet):
 		balance_must_be: DF.Literal["", "Debit", "Credit"]
 		company: DF.Link
 		disabled: DF.Check
+		do_not_show_account_number: DF.Check
 		freeze_account: DF.Literal["No", "Yes"]
 		include_in_gross: DF.Check
 		is_group: DF.Check
@@ -82,6 +83,8 @@ class Account(NestedSet):
 		rgt: DF.Int
 		root_type: DF.Literal["", "Asset", "Liability", "Income", "Expense", "Equity"]
 		tax_rate: DF.Float
+		tax_type: DF.Literal["VAT", "GST", "Customs", "Excise Duty", "Eco-contribution", "Eco-tax"]
+		title: DF.SmallText | None
 	# end: auto-generated types
 
 	nsm_parent_field = "parent_account"
