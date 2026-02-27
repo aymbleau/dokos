@@ -1,6 +1,8 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+from typing import TYPE_CHECKING
+
 from calendar import monthrange
 from collections import defaultdict
 
