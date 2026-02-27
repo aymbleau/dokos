@@ -12,6 +12,7 @@
   "customer",
   "company",
   "column_break_1",
+  "status",
   "contact_person",
   "contact_email",
   "currency",
@@ -21,6 +22,20 @@
   "select_subscription_plan",
   "plans",
   "settings_tab",
+  "dates_section",
+  "naming_series",
+  "start",
+  "trial_period_end",
+  "cancellation_date",
+  "column_break_mnkn",
+  "current_invoice_start",
+  "current_invoice_end",
+  "modify_current_invoicing_end_date",
+  "references_section",
+  "po_no",
+  "po_date",
+  "column_break_ddqc",
+  "external_reference",
   "billing_settings_section",
   "recurrence_period",
   "invoicing_day",
@@ -38,6 +53,14 @@
   "cb_2",
   "additional_discount_percentage",
   "additional_discount_amount",
+  "totals_section",
+  "outstanding_amount",
+  "column_break_bvzk",
+  "total",
+  "column_break_czaq",
+  "grand_total",
+  "state_section",
+  "subscription_state",
   "payment_tab",
   "payment_settings_section",
   "mode_of_payment",
@@ -45,26 +68,9 @@
   "column_break_wwir",
   "email_template",
   "print_format",
-  "references_section",
-  "po_no",
-  "po_date",
-  "column_break_ddqc",
-  "external_reference",
   "terms_and_conditions_tab",
   "terms_and_conditions",
-  "naming_series",
-  "start",
-  "trial_period_end",
-  "column_break_11",
-  "current_invoice_start",
-  "current_invoice_end",
-  "modify_current_invoicing_end_date",
-  "cancellation_date",
-  "status",
-  "subscription_state",
-  "total",
-  "grand_total",
-  "outstanding_amount"
+  "column_break_11"
  ],
  "fields": [
   {
@@ -124,8 +130,8 @@
   {
    "fieldname": "subscription_overview_section",
    "fieldtype": "Section Break",
-   "label": "Overview",
-   "hide_border": 1
+   "hide_border": 1,
+   "label": "Overview"
   },
   {
    "fieldname": "subscription_overview_html",
@@ -134,8 +140,7 @@
   },
   {
    "fieldname": "plans_section",
-   "fieldtype": "Section Break",
-   "label": "Plans"
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "select_subscription_plan",
@@ -342,6 +347,7 @@
    "options": "ACC-SUB-.YYYY.-.#####"
   },
   {
+   "default": "Today",
    "fieldname": "start",
    "fieldtype": "Date",
    "hidden": 1,
@@ -429,11 +435,40 @@
    "hidden": 1,
    "label": "Outstanding Amount",
    "read_only": 1
+  },
+  {
+   "fieldname": "dates_section",
+   "fieldtype": "Section Break",
+   "hidden": 1,
+   "label": "Dates"
+  },
+  {
+   "fieldname": "column_break_mnkn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "hidden": 1,
+   "label": "Totals"
+  },
+  {
+   "fieldname": "column_break_bvzk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "column_break_czaq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "state_section",
+   "fieldtype": "Section Break",
+   "label": "State"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-02-17 14:25:25.942139",
+ "modified": "2026-02-27 15:16:22.617806",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
@@ -477,6 +512,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "show_preview_popup": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
