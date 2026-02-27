@@ -449,14 +449,10 @@
 						},
 						"Taxes sur le chiffre d'affaires à décaisser": {
 							"TVA à décaisser": {
-								"account_number": "44551",
-								"account_type": "Tax",
-								"tax_type": "VAT"
+								"account_number": "44551"
 							},
 							"Taxes assimilées à la TVA": {
-								"account_number": "44558",
-								"account_type": "Tax",
-								"tax_type": "VAT"
+								"account_number": "44558"
 							},
 							"account_number": "4455"
 						},
