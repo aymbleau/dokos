@@ -135,7 +135,6 @@ class SalesOrder(SellingController):
 		item_wise_tax_details: DF.Table[ItemWiseTaxDetail]
 		items: DF.Table[SalesOrderItem]
 		language: DF.Link | None
-		last_scanned_warehouse: DF.Link | None
 		letter_head: DF.Link | None
 		loyalty_amount: DF.Currency
 		loyalty_points: DF.Int

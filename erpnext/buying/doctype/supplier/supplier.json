@@ -588,7 +588,7 @@
   }
  ],
  "grid_page_length": 50,
- "icon": "fa fa-user",
+ "icon": "user-round-cog",
  "idx": 370,
  "image_field": "image",
  "links": [
@@ -598,7 +598,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2026-02-08 20:28:01.101808",
+ "modified": "2026-02-27 15:53:38.264324",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier",

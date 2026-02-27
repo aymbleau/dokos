@@ -122,11 +122,11 @@
    "label": "Disabled"
   }
  ],
- "icon": "uil uil-money-bill",
+ "icon": "building-2",
  "idx": 1,
  "is_tree": 1,
  "links": [],
- "modified": "2025-01-22 10:46:42.904001",
+ "modified": "2026-02-27 15:44:32.102843",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Cost Center",
@@ -175,6 +175,7 @@
    "share": 1
   }
  ],
+ "row_format": "Dynamic",
  "search_fields": "parent_cost_center, is_group",
  "show_name_in_global_search": 1,
  "sort_field": "creation",

@@ -81,7 +81,8 @@
   "column_break3",
   "remark",
   "mode_of_payment",
-  "party_not_required"
+  "party_not_required",
+  "unreconciled_amount"
  ],
  "fields": [
   {
@@ -675,7 +676,7 @@
    "label": "Tax Withholding"
   }
  ],
- "icon": "uil uil-file-alt",
+ "icon": "between-horizontal-start",
  "idx": 176,
  "is_submittable": 1,
  "links": [
@@ -688,7 +689,7 @@
    "table_fieldname": "payment_entries"
   }
  ],
- "modified": "2026-02-16 16:06:10.468482",
+ "modified": "2026-02-27 15:45:33.899761",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Journal Entry",

@@ -15,6 +15,7 @@
   "naming_series",
   "customer",
   "customer_name",
+  "tax_category",
   "column_break_7",
   "order_type",
   "transaction_date",
@@ -353,7 +354,7 @@
   },
   {
    "collapsible": 1,
-   "depends_on": "customer",
+   "depends_on": "eval:doc.customer",
    "fieldname": "contact_info",
    "fieldtype": "Tab Break",
    "hide_days": 1,
@@ -1039,6 +1040,7 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "payment_schedule_section",
    "fieldtype": "Tab Break",
    "hide_days": 1,
@@ -1097,6 +1099,7 @@
   {
    "collapsible": 1,
    "collapsible_depends_on": "project",
+   "depends_on": "eval:doc.customer",
    "fieldname": "more_info",
    "fieldtype": "Tab Break",
    "hide_days": 1,
@@ -1528,6 +1531,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "connections_tab",
    "fieldtype": "Tab Break",
    "label": "Connections",
@@ -1626,6 +1630,7 @@
    "options": "Recurrence Period"
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "subscription__auto_repeat_tab",
    "fieldtype": "Tab Break",
    "label": "Subscription / Auto Repeat"
@@ -1738,6 +1743,7 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "totals_section",
    "fieldtype": "Section Break",
    "hide_days": 1,
@@ -1748,6 +1754,7 @@
    "print_hide": 1
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "base_totals_section",
    "fieldtype": "Section Break",
    "label": "Totals (Company Currency)"
@@ -1761,11 +1768,13 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "section_break_efew",
    "fieldtype": "Section Break"
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:doc.customer",
    "fieldname": "additional_discount_section",
    "fieldtype": "Section Break",
    "hide_days": 1,
@@ -1788,7 +1797,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-23 13:25:56.665392",
+ "modified": "2026-02-27 15:29:32.712829",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",

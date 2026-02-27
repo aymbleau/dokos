@@ -630,8 +630,7 @@
    "fieldtype": "Section Break",
    "hide_border": 1,
    "label": "Taxes and Charges",
-   "oldfieldtype": "Section Break",
-   "options": "uil uil-money-bill"
+   "oldfieldtype": "Section Break"
   },
   {
    "depends_on": "eval:doc.customer",
@@ -1135,7 +1134,6 @@
    "fieldtype": "Section Break",
    "label": "Commission",
    "oldfieldtype": "Section Break",
-   "options": "uil uil-users-alt",
    "print_hide": 1
   },
   {
@@ -1287,21 +1285,25 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "address_and_contact_tab",
    "fieldtype": "Tab Break",
    "label": "Address & Contact"
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "terms_tab",
    "fieldtype": "Tab Break",
    "label": "Terms"
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "more_info_tab",
    "fieldtype": "Tab Break",
    "label": "More Info"
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "connections_tab",
    "fieldtype": "Tab Break",
    "label": "Connections",
@@ -1438,6 +1440,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "totals_section",
    "fieldtype": "Section Break",
    "label": "Totals",
@@ -1445,6 +1448,7 @@
    "options": "fa fa-money"
   },
   {
+   "depends_on": "eval:doc.customer",
    "fieldname": "base_totals_section",
    "fieldtype": "Section Break",
    "label": "Totals (Company Currency)",
@@ -1455,11 +1459,11 @@
    "fieldtype": "Column Break"
   }
  ],
- "icon": "fa fa-truck",
+ "icon": "truck",
  "idx": 146,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-23 23:04:39.097097",
+ "modified": "2026-02-27 15:57:34.769210",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Delivery Note",

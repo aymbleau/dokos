@@ -10,7 +10,6 @@
  "document_type": "Setup",
  "engine": "InnoDB",
  "field_order": [
-  "dashboard_tab",
   "details_tab",
   "basic_info",
   "naming_series",
@@ -109,7 +108,8 @@
   "selling_restrictions_tab",
   "selling_party_section",
   "selling_party_html",
-  "connections_tab"
+  "connections_tab",
+  "status"
  ],
  "fields": [
   {
@@ -511,8 +511,7 @@
    "fieldname": "sales_team_tab",
    "fieldtype": "Tab Break",
    "label": "Sales Team",
-   "oldfieldtype": "Section Break",
-   "options": "uil uil-users-alt"
+   "oldfieldtype": "Section Break"
   },
   {
    "fieldname": "column_break_66",
@@ -740,7 +739,7 @@
   }
  ],
  "grid_page_length": 50,
- "icon": "fa fa-user",
+ "icon": "user-star",
  "idx": 363,
  "image_field": "image",
  "index_web_pages_for_search": 1,
@@ -751,7 +750,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2026-02-02 15:39:55.920831",
+ "modified": "2026-02-27 15:53:13.148395",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",

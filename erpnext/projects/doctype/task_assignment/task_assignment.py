@@ -48,9 +48,7 @@ def compute_daily_duration(start_time: DF.Time | None, end_time: DF.Time | None)
 
 
 @frappe.whitelist()
-def compute_total_duration(
-	start_date: DF.Date | None, end_date: DF.Date | None, duration: DF.Duration
-):
+def compute_total_duration(start_date: DF.Date | None, end_date: DF.Date | None, duration: DF.Duration):
 	"""
 	NOTE: The total duration is computed by multiplying the daily duration (end_time - start_time)
 	by the number of days between start_date and end_date. This can be wrong for some cases, e.g.
@@ -73,16 +71,12 @@ def compute_durations(
 	daily_duration = compute_daily_duration(start_time=start_time, end_time=end_time)
 	return {
 		"daily": daily_duration,
-		"total": compute_total_duration(
-			start_date=start_date, end_date=end_date, duration=daily_duration
-		),
+		"total": compute_total_duration(start_date=start_date, end_date=end_date, duration=daily_duration),
 	}
 
 
 @frappe.whitelist()
-def compute_end_time(
-	start_time: DF.Time | datetime.timedelta | None, duration: DF.Duration | None
-):
+def compute_end_time(start_time: DF.Time | datetime.timedelta | None, duration: DF.Duration | None):
 	d = datetime.timedelta(seconds=duration or 0)
 	t = start_time and gettime(start_time)
 	if d and t:

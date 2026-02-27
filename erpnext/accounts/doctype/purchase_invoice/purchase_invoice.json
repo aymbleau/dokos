@@ -209,7 +209,9 @@
   "inter_company_invoice_reference",
   "is_old_subcontracting_flow",
   "remarks",
-  "connections_tab"
+  "connections_tab",
+  "tax_withholding_net_total",
+  "base_tax_withholding_net_total"
  ],
  "fields": [
   {
@@ -740,8 +742,7 @@
    "fieldtype": "Section Break",
    "hide_border": 1,
    "label": "Taxes and Charges",
-   "oldfieldtype": "Section Break",
-   "options": "uil uil-money-bill"
+   "oldfieldtype": "Section Break"
   },
   {
    "depends_on": "eval:doc.supplier",
@@ -799,8 +800,7 @@
    "depends_on": "eval:doc.supplier",
    "fieldname": "totals",
    "fieldtype": "Section Break",
-   "oldfieldtype": "Section Break",
-   "options": "uil uil-money-bill"
+   "oldfieldtype": "Section Break"
   },
   {
    "fieldname": "base_taxes_and_charges_added",
@@ -1138,7 +1138,6 @@
    "fieldtype": "Section Break",
    "label": "Advance Payments",
    "oldfieldtype": "Section Break",
-   "options": "uil uil-money-bill",
    "print_hide": 1
   },
   {
@@ -1497,26 +1496,31 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "payments_tab",
    "fieldtype": "Tab Break",
    "label": "Payments"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "address_and_contact_tab",
    "fieldtype": "Tab Break",
    "label": "Address & Contact"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "terms_tab",
    "fieldtype": "Tab Break",
    "label": "Terms"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "more_info_tab",
    "fieldtype": "Tab Break",
    "label": "More Info"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "connections_tab",
    "fieldtype": "Tab Break",
    "label": "Connections",
@@ -1748,6 +1752,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "section_break_ttrv",
    "fieldtype": "Section Break"
   },
@@ -1756,11 +1761,13 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "base_totals_section",
    "fieldtype": "Section Break",
    "label": "Totals (Company Currency)"
   },
   {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "totals_section",
    "fieldtype": "Section Break",
    "label": "Totals"
@@ -1772,7 +1779,7 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-23 13:23:57.269770",
+ "modified": "2026-02-27 15:48:07.214344",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
