@@ -556,7 +556,8 @@
          "account_name": "TVA 20% Collectée",
          "account_number": "445720",
          "root_type": "Liability",
-         "tax_rate": 20.0
+         "tax_rate": 20.0,
+         "tax_type": "VAT"
         },
         "description": "TVA 20%",
         "rate": 20
@@ -571,7 +572,8 @@
          "account_name": "TVA collectée sur encaissements - 20%",
          "account_number": "445742",
          "root_type": "Liability",
-         "tax_rate": 20.0
+         "tax_rate": 20.0,
+         "tax_type": "VAT"
         },
         "description": "TVA 20%",
         "rate": 20
@@ -586,7 +588,8 @@
          "account_name": "TVA 10% Collectée",
          "account_number": "445710",
          "root_type": "Liability",
-         "tax_rate": 10.0
+         "tax_rate": 10.0,
+         "tax_type": "VAT"
         },
         "description": "TVA 10%",
         "rate": 10
@@ -601,7 +604,8 @@
          "account_name": "TVA 5.5% Collectée",
          "account_number": "445755",
          "root_type": "Liability",
-         "tax_rate": 5.5
+         "tax_rate": 5.5,
+         "tax_type": "VAT"
         },
         "description": "TVA 5.5%",
         "rate": 5.5
@@ -616,7 +620,8 @@
          "account_name": "TVA 2.1% Collectée",
          "account_number": "445721",
          "root_type": "Liability",
-         "tax_rate": 2.1
+         "tax_rate": 2.1,
+         "tax_type": "VAT"
         },
         "description": "TVA 2.1%",
         "rate": 2.1
@@ -633,7 +638,8 @@
          "account_name": "TVA 20% Déductible",
          "account_number": "445620",
          "root_type": "Asset",
-         "tax_rate": 20.0
+         "tax_rate": 20.0,
+         "tax_type": "VAT"
         },
         "description": "TVA 20%",
         "rate": 20
@@ -648,7 +654,8 @@
          "account_name": "TVA déductible sur encaissements - 20%",
          "account_number": "445642",
          "root_type": "Asset",
-         "tax_rate": 20.0
+         "tax_rate": 20.0,
+         "tax_type": "VAT"
         },
         "description": "TVA 20%",
         "rate": 20
@@ -663,7 +670,8 @@
          "account_name": "TVA 10% Déductible",
          "account_number": "445610",
          "root_type": "Asset",
-         "tax_rate": 10.0
+         "tax_rate": 10.0,
+         "tax_type": "VAT"
         },
         "description": "TVA 10%",
         "rate": 10
@@ -678,7 +686,8 @@
          "account_name": "TVA 5.5% Déductible",
          "account_number": "445655",
          "root_type": "Asset",
-         "tax_rate": 5.5
+         "tax_rate": 5.5,
+         "tax_type": "VAT"
         },
         "description": "TVA 5.5%",
         "rate": 5.5
@@ -693,7 +702,8 @@
          "account_name": "TVA 20% Déductible",
          "account_number": "445620",
          "root_type": "Asset",
-         "tax_rate": 20.0
+         "tax_rate": 20.0,
+         "tax_type": "VAT"
         },
         "included_in_print_rate": 1,
         "description": "TVA 20%",
@@ -709,7 +719,8 @@
          "account_name": "TVA 10% Déductible",
          "account_number": "445610",
          "root_type": "Asset",
-         "tax_rate": 10.0
+         "tax_rate": 10.0,
+         "tax_type": "VAT"
         },
         "included_in_print_rate": 1,
         "description": "TVA 10%",
@@ -725,7 +736,8 @@
          "account_name": "TVA 5.5% Déductible",
          "account_number": "445655",
          "root_type": "Asset",
-         "tax_rate": 5.5
+         "tax_rate": 5.5,
+         "tax_type": "VAT"
         },
         "included_in_print_rate": 1,
         "description": "TVA 5.5%",
@@ -741,7 +753,8 @@
          "account_name": "TVA 2.1% Déductible",
          "account_number": "445621",
          "root_type": "Asset",
-         "tax_rate": 2.1
+         "tax_rate": 2.1,
+         "tax_type": "VAT"
         },
         "description": "TVA 2.1%",
         "rate": 2.1
@@ -758,7 +771,8 @@
          "account_number": "445662",
          "root_type": "Asset",
          "tax_rate": 20.0,
-         "add_deduct_tax": "Add"
+         "add_deduct_tax": "Add",
+         "tax_type": "VAT"
         },
         "description": "TVA déductible sur acquisition intracommunautaires",
         "rate": 20
@@ -769,7 +783,8 @@
          "account_number": "445200",
          "root_type": "Asset",
          "tax_rate": 20.0,
-         "add_deduct_tax": "Deduct"
+         "add_deduct_tax": "Deduct",
+         "tax_type": "VAT"
         },
         "description": "TVA due intracommunautaire",
         "rate": 20

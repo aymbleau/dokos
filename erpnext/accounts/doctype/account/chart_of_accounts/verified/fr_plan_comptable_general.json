@@ -445,14 +445,18 @@
 					"État - Taxes sur le chiffre d'affaires": {
 						"TVA due intracommunautaire": {
 							"account_number": "4452",
-							"account_type": "Tax"
+							"is_group": 1
 						},
 						"Taxes sur le chiffre d'affaires à décaisser": {
 							"TVA à décaisser": {
-								"account_number": "44551"
+								"account_number": "44551",
+								"account_type": "Tax",
+								"tax_type": "VAT"
 							},
 							"Taxes assimilées à la TVA": {
-								"account_number": "44558"
+								"account_number": "44558",
+								"account_type": "Tax",
+								"tax_type": "VAT"
 							},
 							"account_number": "4455"
 						},
