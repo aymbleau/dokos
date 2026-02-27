@@ -8,25 +8,30 @@ erpnext.down_payment.set_down_payment_lines = async (frm, company, data) => {
 	await frappe.model.with_doc(reference_dt, order_id);
 	const order = await frappe.db.get_doc(reference_dt, order_id);
 
-	const tax_breakdown = order.items.reduce((acc, line) => {
-		const rate = line.tax_rate || 0;
-		const base_net_amount = line.base_net_amount || 0;
-		const net_amount = line.net_amount || 0;
+	// Use item_wise_tax_details to group amounts by VAT rate  // @dokos
+	const tax_breakdown = (order.item_wise_tax_details || []).reduce((acc, detail) => {
+		const rate = detail.rate || 0;
+		if (!rate) return acc; // Skip entries with no tax rate (e.g. Actual charges)
+
+		const taxable_amount = detail.taxable_amount || 0;
+		const tax_amount = detail.amount || 0;
 
 		if (!acc[rate]) {
-			acc[rate] = { base_net_amount: 0.0, net_amount: 0.0 };
+			acc[rate] = { taxable_amount: 0.0, tax_amount: 0.0 };
 		}
 
-		acc[rate]["base_net_amount"] += base_net_amount;
-		acc[rate]["net_amount"] += net_amount;
+		acc[rate]["taxable_amount"] += taxable_amount;
+		acc[rate]["tax_amount"] += tax_amount;
 
 		return acc;
 	}, {});
 
 	frm.set_value("items", []);
+	frm.set_value("taxes", []); // VAT is embedded in each item's gross amount
 	Object.keys(tax_breakdown).forEach((tax_rate) => {
-		const base_net_amount = tax_breakdown[tax_rate]["base_net_amount"];
-		const net_amount = tax_breakdown[tax_rate]["net_amount"];
+		const taxable_amount = tax_breakdown[tax_rate]["taxable_amount"];
+		const tax_amount = tax_breakdown[tax_rate]["tax_amount"];
+		const gross_amount = taxable_amount + tax_amount;
 		const d = frm.add_child("items");
 		d.qty = 1;
 		d.uom = company.default_advance_received_uom;
@@ -41,13 +46,12 @@ erpnext.down_payment.set_down_payment_lines = async (frm, company, data) => {
 			d.expense_account = company.default_advance_paid_account;
 		}
 
-		const down_payment_base_amount = (flt(data.down_payment_percentage) / 100.0) * flt(base_net_amount);
-		const down_payment_amount = (flt(data.down_payment_percentage) / 100.0) * flt(net_amount);
-		d.price_list_rate = down_payment_amount;
-		d.base_net_rate = down_payment_base_amount;
-		d.base_rate = down_payment_base_amount;
-		d.rate = down_payment_amount;
-		d.amount = down_payment_amount;
+		const dp_gross = (flt(data.down_payment_percentage) / 100.0) * flt(gross_amount);
+		d.price_list_rate = dp_gross;
+		d.base_net_rate = dp_gross;
+		d.base_rate = dp_gross;
+		d.rate = dp_gross;
+		d.amount = dp_gross;
 	});
 
 	frm.refresh_field("items");

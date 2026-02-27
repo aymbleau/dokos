@@ -1412,27 +1412,31 @@ def make_sales_invoice(
 			target.is_down_payment_invoice = True
 			company: Company = frappe.get_cached_doc("Company", target.company)  # type: ignore
 
+			# Build tax breakdown using item_wise_tax_details grouped by rate  # @dokos
 			tax_breakdown = {}
-			for line in source.items:
-				rate = line.tax_rate or 0
-				base_amt = flt(line.base_net_amount) or 0.0
-				net_amt = flt(line.net_amount) or 0.0
+			for detail in source.item_wise_tax_details:
+				rate = flt(detail.rate)
+				if not rate:
+					continue  # Skip entries with no tax rate (e.g. Actual charges)
+
+				taxable_amount = flt(detail.taxable_amount)
+				tax_amount = flt(detail.amount)
 
 				if rate not in tax_breakdown:
-					tax_breakdown[rate] = {"base_net_amount": 0.0, "net_amount": 0.0}
+					tax_breakdown[rate] = {"taxable_amount": 0.0, "tax_amount": 0.0}
 
-				tax_breakdown[rate]["base_net_amount"] += base_amt
-				tax_breakdown[rate]["net_amount"] += net_amt
+				tax_breakdown[rate]["taxable_amount"] += taxable_amount
+				tax_breakdown[rate]["tax_amount"] += tax_amount
 
 			target.items = []
+			target.taxes = []  # VAT is already embedded in each item's gross amount
 
 			dp_percentage = flt(company.default_advance_received_percentage)
 			dp_label = company.default_advance_received_label
 
 			for tax_rate, totals in tax_breakdown.items():
-				# Calculate values based on the breakdown per tax rate
-				down_payment_base = (dp_percentage / 100.0) * totals["base_net_amount"]
-				down_payment_actual = (dp_percentage / 100.0) * totals["net_amount"]
+				# Calculate gross down payment amount (taxable + tax) for each VAT rate group
+				dp_gross = (dp_percentage / 100.0) * (totals["taxable_amount"] + totals["tax_amount"])
 
 				target.append(
 					"items",
@@ -1444,11 +1448,11 @@ def make_sales_invoice(
 						"down_payment_rate": dp_percentage,
 						"sales_order": source.name,
 						"income_account": company.default_advance_received_account,
-						"price_list_rate": down_payment_actual,
-						"base_net_rate": down_payment_base,
-						"base_rate": down_payment_base,
-						"rate": down_payment_actual,
-						"amount": down_payment_actual,
+						"price_list_rate": dp_gross,
+						"base_net_rate": dp_gross,
+						"base_rate": dp_gross,
+						"rate": dp_gross,
+						"amount": dp_gross,
 						"tax_rate": tax_rate,
 					},
 				)
