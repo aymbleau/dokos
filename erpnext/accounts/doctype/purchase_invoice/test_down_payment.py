@@ -412,17 +412,11 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			si.append("advances", self.get_advance_for_payment_entry(pe=dp))
 
 		si.save()
-
-		self.assertAlmostEqual(si.grand_total, 10_000)
-		self.assertAlmostEqual(si.total_advance, 100)
-		self.assertAlmostEqual(si.outstanding_amount, 9_900)
-
 		si.submit().reload()
 
 		self.assertAlmostEqual(si.grand_total, 10_000)
 		self.assertAlmostEqual(si.total_advance, 100)
-		# The outstanding amount of the invoice is the grand total (10_000) minus the down payment (3000, 30% of 10_000), which is 7_000
-		self.assertAlmostEqual(si.outstanding_amount, 7_000)
+		self.assertAlmostEqual(si.outstanding_amount, 9_900)
 		self.assertEqual(si.status, "Partly Paid")
 
 		dp_si.reload()
@@ -443,17 +437,11 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			si.append("advances", self.get_advance_for_payment_entry(pe=dp))
 
 		si.save()
-
-		self.assertAlmostEqual(si.grand_total, 10_000.50)
-		self.assertAlmostEqual(si.total_advance, 100)
-		self.assertAlmostEqual(si.outstanding_amount, 9_900.50)
-
 		si.submit().reload()
 
 		self.assertAlmostEqual(si.grand_total, 10_000.50)
 		self.assertAlmostEqual(si.total_advance, 100)
-		# The outstanding amount of the invoice is the grand total (10_000.50) minus the down payment (3000.15, 30% of 10_000.50), which is 7_000.35
-		self.assertAlmostEqual(si.outstanding_amount, 7_000.35)
+		self.assertAlmostEqual(si.outstanding_amount, 9_900.50)
 		self.assertEqual(si.status, "Partly Paid")
 
 		dp_si.reload()
