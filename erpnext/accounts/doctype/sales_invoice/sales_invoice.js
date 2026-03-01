@@ -1205,6 +1205,7 @@ frappe.ui.form.on("Sales Invoice", {
 			});
 		}
 
+		let multiStep;
 		const steps = [
 			{
 				title: __("Select an invoice type"),
@@ -1231,9 +1232,43 @@ frappe.ui.form.on("Sales Invoice", {
 						fieldname: "down_payment_percentage",
 						label: __("Down Payment Percentage"),
 						fieldtype: "Percent",
-						reqd: true,
 						placeholder: __("Set the percentage..."),
 						default: company.default_advance_received_percentage,
+						onchange: function () {
+							const controls = multiStep?.step_controls;
+							if (!controls || controls?.down_payment_percentage?._from_amount) return;
+							controls.down_payment_amount.set_value(0);
+						},
+					},
+					{
+						fieldname: "down_payment_separator",
+						fieldtype: "HTML",
+						default: `<span>${__("or")}</span>`,
+					},
+					{
+						fieldname: "down_payment_amount",
+						label: __("Down Payment Amount"),
+						fieldtype: "Currency",
+						placeholder: __("Set the amount..."),
+						onchange: function () {
+							const controls = multiStep?.step_controls;
+							if (!controls) return;
+							const amount = flt(this.get_value());
+							if (amount > 0) {
+								controls.down_payment_percentage._from_amount = true;
+								controls.down_payment_percentage.set_value(0);
+								controls.down_payment_separator.df.hidden = 1;
+								controls.down_payment_separator.refresh?.();
+								controls.down_payment_percentage.df.hidden = 1;
+								controls.down_payment_percentage.refresh?.();
+							} else {
+								controls.down_payment_percentage._from_amount = false;
+								controls.down_payment_separator.df.hidden = 0;
+								controls.down_payment_separator.refresh?.();
+								controls.down_payment_percentage.df.hidden = 0;
+								controls.down_payment_percentage.refresh?.();
+							}
+						},
 					},
 				],
 				condition: (data) => data.invoice_type === "is_down_payment_invoice",
@@ -1275,7 +1310,7 @@ frappe.ui.form.on("Sales Invoice", {
 				}
 			},
 		};
-		new frappe.ui.form.MultiStepOptionsDialog(multiStepOptions);
+		multiStep = new frappe.ui.form.MultiStepOptionsDialog(multiStepOptions);
 	},
 });
 

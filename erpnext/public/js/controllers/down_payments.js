@@ -8,6 +8,9 @@ erpnext.down_payment.set_down_payment_lines = async (frm, company, data) => {
 	await frappe.model.with_doc(reference_dt, order_id);
 	const order = await frappe.db.get_doc(reference_dt, order_id);
 
+	const use_percentage = flt(data.down_payment_percentage) > 0;
+	const down_payment_amount = flt(data.down_payment_amount);
+
 	// Use item_wise_tax_details to group amounts by VAT rate  // @dokos
 	const tax_breakdown = (order.item_wise_tax_details || []).reduce((acc, detail) => {
 		const rate = detail.rate || 0;
@@ -44,7 +47,6 @@ erpnext.down_payment.set_down_payment_lines = async (frm, company, data) => {
 		d.uom = company.default_advance_received_uom;
 		d.item_name = data.down_payment_label;
 		d.item_description = data.down_payment_label;
-		d.down_payment_rate = data.down_payment_percentage;
 		d[reference_fieldname] = order_id;
 
 		if (frm.doc.doctype === "Sales Invoice") {
@@ -53,7 +55,14 @@ erpnext.down_payment.set_down_payment_lines = async (frm, company, data) => {
 			d.expense_account = company.default_advance_paid_account;
 		}
 
-		const dp_amount = (flt(data.down_payment_percentage) / 100.0) * flt(order.net_total);
+		let dp_amount;
+		if (use_percentage) {
+			d.down_payment_rate = data.down_payment_percentage;
+			dp_amount = (flt(data.down_payment_percentage) / 100.0) * flt(order.net_total);
+		} else {
+			dp_amount = down_payment_amount;
+		}
+
 		d.price_list_rate = dp_amount;
 		d.base_net_rate = dp_amount;
 		d.base_rate = dp_amount;
@@ -61,16 +70,16 @@ erpnext.down_payment.set_down_payment_lines = async (frm, company, data) => {
 		d.amount = dp_amount;
 	} else {
 		frm.set_value("taxes", []); // VAT is embedded in each item's gross amount
+
+		const total_taxable = Object.values(tax_breakdown).reduce((sum, v) => sum + v.taxable_amount, 0);
+
 		Object.keys(tax_breakdown).forEach((tax_rate) => {
 			const taxable_amount = tax_breakdown[tax_rate]["taxable_amount"];
-			const tax_amount = tax_breakdown[tax_rate]["tax_amount"];
-			//const gross_amount = taxable_amount + tax_amount;
 			const d = frm.add_child("items");
 			d.qty = 1;
 			d.uom = company.default_advance_received_uom;
 			d.item_name = data.down_payment_label;
 			d.item_description = data.down_payment_label;
-			d.down_payment_rate = data.down_payment_percentage;
 			d[reference_fieldname] = order_id;
 
 			if (frm.doc.doctype === "Sales Invoice") {
@@ -79,8 +88,17 @@ erpnext.down_payment.set_down_payment_lines = async (frm, company, data) => {
 				d.expense_account = company.default_advance_paid_account;
 			}
 
-			const dp_gross = (flt(data.down_payment_percentage) / 100.0) * flt(taxable_amount);
-			console.log(data.down_payment_percentage, taxable_amount, tax_rate);
+			let dp_gross;
+			if (use_percentage) {
+				d.down_payment_rate = data.down_payment_percentage;
+				dp_gross = (flt(data.down_payment_percentage) / 100.0) * flt(taxable_amount);
+				console.log(data.down_payment_percentage, taxable_amount, tax_rate);
+			} else {
+				// Distribute the fixed amount proportionally across tax buckets
+				dp_gross =
+					total_taxable > 0 ? flt(down_payment_amount) * (taxable_amount / total_taxable) : 0;
+			}
+
 			d.price_list_rate = dp_gross;
 			d.base_net_rate = dp_gross;
 			d.base_rate = dp_gross;
