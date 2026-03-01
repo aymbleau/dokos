@@ -710,8 +710,7 @@
    "fieldtype": "Table",
    "label": "Time Sheets",
    "options": "Sales Invoice Timesheet",
-   "print_hide": 1,
-   "read_only": 1
+   "print_hide": 1
   },
   {
    "default": "0",
@@ -2105,7 +2104,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2026-02-27 15:48:28.890970",
+ "modified": "2026-02-28 17:58:56.453076",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
