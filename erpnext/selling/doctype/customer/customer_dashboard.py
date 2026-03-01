@@ -26,7 +26,7 @@ def get_data():
 				"items": ["Sales Order", "Delivery Note", "Sales Invoice"],
 				"summary_fields": {  # @dokos
 					"Sales Invoice": {
-						"field": "grand_total",
+						"field": "net_total",
 						"label": _("Total Billed"),
 						"fieldtype": "Currency",
 						"open_field": "outstanding_amount",
