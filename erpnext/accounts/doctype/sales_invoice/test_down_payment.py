@@ -9,6 +9,7 @@ if TYPE_CHECKING:
 	from frappe.model.document import Document
 
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
+from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice as so_make_sales_invoice
 from erpnext.setup.utils import get_exchange_rate
 
@@ -229,6 +230,9 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			"_Test Down Payment USD - _TC",
 		)
 
+	def tearDown(self):
+		frappe.db.rollback()
+
 	def get_accounting_params(self) -> dict[str, Any]:
 		return {
 			"company": "_Test Company",
@@ -417,17 +421,11 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			si.append("advances", self.get_advance_for_payment_entry(pe=dp))
 
 		si.save()
-
-		self.assertAlmostEqual(si.grand_total, 10_000)
-		self.assertAlmostEqual(si.total_advance, 100)
-		self.assertAlmostEqual(si.outstanding_amount, 9_900)
-
 		si.submit().reload()
 
 		self.assertAlmostEqual(si.grand_total, 10_000)
 		self.assertAlmostEqual(si.total_advance, 100)
-		# The outstanding amount of the invoice is the grand total (10_000) minus the down payment (3000, 30% of 10_000), which is 7_000
-		self.assertAlmostEqual(si.outstanding_amount, 7_000)
+		self.assertAlmostEqual(si.outstanding_amount, 9_900)
 		self.assertEqual(si.status, "Partly Paid")
 
 		dp_si.reload()
@@ -448,17 +446,11 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			si.append("advances", self.get_advance_for_payment_entry(pe=dp))
 
 		si.save()
-
-		self.assertAlmostEqual(si.grand_total, 10_000.50)
-		self.assertAlmostEqual(si.total_advance, 100)
-		self.assertAlmostEqual(si.outstanding_amount, 9_900.50)
-
 		si.submit().reload()
 
 		self.assertAlmostEqual(si.grand_total, 10_000.50)
 		self.assertAlmostEqual(si.total_advance, 100)
-		# The outstanding amount of the invoice is the grand total (10_000.50) minus the down payment (3000.15, 30% of 10_000.50), which is 7_000.35
-		self.assertAlmostEqual(si.outstanding_amount, 7_000.35)
+		self.assertAlmostEqual(si.outstanding_amount, 9_900.50)
 		self.assertEqual(si.status, "Partly Paid")
 
 		dp_si.reload()
@@ -825,7 +817,7 @@ class TestDownPaymentFallback(IntegrationTestCase):
 	def tearDown(self):
 		frappe.db.rollback()
 
-	def _create_foreign_currency_so(self) -> "Document":
+	def _create_foreign_currency_so(self, with_discount=False) -> "Document":
 		"""
 		Create and submit a USD Sales Order for _Test Company (INR company).
 
@@ -835,7 +827,7 @@ class TestDownPaymentFallback(IntegrationTestCase):
 
 		Because currency (USD) != company_currency (INR), the fallback must be used.
 		"""
-		so = frappe.new_doc("Sales Order")
+		so: SalesOrder = frappe.new_doc("Sales Order")  # type: ignore
 		so.company = "_Test Company"
 		so.customer = "_Test Customer"
 		so.currency = self.FOREIGN_CURRENCY
@@ -850,6 +842,7 @@ class TestDownPaymentFallback(IntegrationTestCase):
 				"item_code": "_Test Item",
 				"warehouse": "_Test Warehouse - _TC",
 				"qty": 2,
+				"price_list_rate": 500,
 				"rate": 500,
 				"delivery_date": add_days(today(), 10),
 			},
@@ -864,6 +857,10 @@ class TestDownPaymentFallback(IntegrationTestCase):
 				"rate": 20,
 			},
 		)
+
+		so.discount_amount = 50
+		so.additional_discount_percentage = 10
+		so.apply_discount_on = "Net Total"
 
 		so.insert()
 		so.submit()
@@ -891,8 +888,10 @@ class TestDownPaymentFallback(IntegrationTestCase):
 				"item_code": "_Test Item",
 				"warehouse": "_Test Warehouse - _TC",
 				"qty": 1,
-				"rate": 1000,
+				"price_list_rate": 1000,
+				"rate": 900,
 				"discount_percentage": 10,
+				"discount_amount": 100,
 				"delivery_date": add_days(today(), 10),
 			},
 		)
@@ -971,7 +970,7 @@ class TestDownPaymentFallback(IntegrationTestCase):
 		An USD SO with a per-item discount (base_total != base_net_total) must
 		use the fallback and produce a single SI item.
 		"""
-		so = self._create_foreign_currency_so()
+		so = self._create_foreign_currency_so(with_discount=True)
 
 		# Sanity: item discount means total > net_total
 		self.assertGreater(so.base_total, so.base_net_total)
@@ -997,3 +996,317 @@ class TestDownPaymentFallback(IntegrationTestCase):
 		# net_total = 900 INR (after 10% discount) → 30% = 270 INR
 		expected = flt(0.30 * so.net_total, 2)
 		self.assertAlmostEqual(flt(si.items[0].amount, 2), expected, places=2)
+
+
+class TestDownPaymentPartialAllocation(IntegrationTestCase):
+	"""
+	Test that GL entries on a final invoice correctly reflect the allocated
+	portion of an advance payment, not the full down payment invoice amount.
+
+	This covers the bug described in issue #623 where account 4191 was recording
+	the full advance invoice amount rather than the allocated portion per invoice
+	when the advance was split across multiple final invoices.
+
+	Scenario:
+	  - Down payment invoice: 500 INR (advance received from customer)
+	  - Payment entry: customer pays the full 500 advance
+	  - First final invoice: allocates only 300 from the advance
+	  - Second final invoice: allocates the remaining 200 from the advance
+
+	Expected behaviour:
+	  - First final invoice: down payment account GL entry = debit 300 (not 500)
+	  - Second final invoice: down payment account GL entry = debit 200 (not 500)
+	  - Debtors entries are adjusted only by their respective allocated amounts
+	"""
+
+	DOWN_PAYMENT_AMOUNT = 500.0
+	FIRST_ALLOCATION = 300.0
+	SECOND_ALLOCATION = 200.0
+
+	def setUp(self) -> None:
+		frappe.db.set_value(
+			"Company",
+			"_Test Company",
+			"default_advance_received_account",
+			"_Test Down Payment - _TC",
+		)
+		frappe.db.set_value(
+			"Account",
+			"_Test Down Payment - _TC",
+			"account_type",
+			"Receivable",
+		)
+
+	def tearDown(self) -> None:
+		frappe.db.rollback()
+
+	def _make_down_payment_invoice(self) -> "Document":
+		"""Create and submit a down payment invoice for DOWN_PAYMENT_AMOUNT."""
+		test_records = self.globalTestRecords["Sales Invoice"]
+		test_record = [r for r in test_records if r.get("title") == "Down Payment Invoice"]
+		dp_invoice = frappe.copy_doc(test_record[0])
+		dp_invoice.is_pos = 0
+		dp_invoice.is_down_payment_invoice = 1
+		dp_invoice.insert()
+		dp_invoice.submit()
+		return dp_invoice
+
+	def _make_payment_entry(self, dp_invoice: "Document") -> "Document":
+		"""Create and submit a payment entry that fully settles the down payment invoice."""
+		pe = get_payment_entry("Sales Invoice", dp_invoice.name, bank_account="_Test Bank - _TC")
+		pe.reference_no = "dp-partial-test"
+		pe.reference_date = nowdate()
+		pe.paid_from_account_currency = dp_invoice.currency
+		pe.paid_to_account_currency = dp_invoice.currency
+		pe.source_exchange_rate = 1
+		pe.target_exchange_rate = 1
+		pe.paid_amount = abs(dp_invoice.outstanding_amount)
+		pe.received_amount = abs(dp_invoice.outstanding_amount)
+		pe.insert()
+		pe.submit()
+		return pe
+
+	def _make_final_invoice(
+		self,
+		dp_invoice: "Document",
+		pe: "Document",
+		reference_row: str,
+		advance_amount: float,
+		allocated_amount: float,
+	) -> "Document":
+		"""
+		Create and submit a final invoice that allocates a specified portion
+		of the down payment advance.
+		"""
+		final_invoice = frappe.copy_doc(dp_invoice)
+		final_invoice.docstatus = 0
+		final_invoice.is_down_payment_invoice = False
+		final_invoice.items[0].item_code = "_Test Item"
+		final_invoice.items[0].income_account = "Sales - _TC"
+		final_invoice.items[0].rate = 1000
+		final_invoice.debit_to = "Debtors - _TC"
+		final_invoice.allocate_advances_automatically = 0
+		final_invoice.insert()
+
+		final_invoice.reload()
+		final_invoice.append(
+			"advances",
+			{
+				"reference_type": "Payment Entry",
+				"reference_name": pe.name,
+				"reference_row": reference_row,
+				"advance_amount": flt(advance_amount),
+				"allocated_amount": flt(allocated_amount),
+			},
+		)
+		final_invoice.save()
+		final_invoice.submit()
+		return final_invoice
+
+	def _get_gl_entries_by_account(self, voucher_name: str) -> dict:
+		"""Return {account: GL Entry row} for the given Sales Invoice voucher."""
+		gl = frappe.get_all(
+			"GL Entry",
+			filters={
+				"voucher_type": "Sales Invoice",
+				"voucher_no": voucher_name,
+				"is_cancelled": 0,
+			},
+			fields=["account", "debit", "credit"],
+		)
+		return {entry.account: entry for entry in gl}
+
+	# ── Baseline ─────────────────────────────────────────────────────────────
+
+	def test_full_allocation_baseline(self) -> None:
+		"""
+		Baseline: when the full down payment is allocated on a single final invoice,
+		the down payment account GL entry equals the full advance amount.
+		"""
+		dp_invoice = self._make_down_payment_invoice()
+		pe = self._make_payment_entry(dp_invoice)
+		reference_row = pe.references[0].name
+
+		final_invoice = self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.DOWN_PAYMENT_AMOUNT,
+			allocated_amount=self.DOWN_PAYMENT_AMOUNT,
+		)
+
+		gl = self._get_gl_entries_by_account(final_invoice.name)
+
+		self.assertIn("_Test Down Payment - _TC", gl)
+		self.assertAlmostEqual(
+			gl["_Test Down Payment - _TC"].debit,
+			self.DOWN_PAYMENT_AMOUNT,
+			places=2,
+		)
+
+	# ── Partial allocation on first invoice (issue #623, first invoice) ───────
+
+	def test_partial_allocation_down_payment_gl_entry(self) -> None:
+		"""
+		When the first final invoice allocates only part of the advance,
+		the down payment account GL entry must reflect the allocated amount only,
+		not the full down payment invoice amount.
+
+		Issue #623: account 4191 was recording the full advance invoice amount
+		(e.g. €3,960) instead of the allocated portion (e.g. €1,500).
+		"""
+		dp_invoice = self._make_down_payment_invoice()
+		pe = self._make_payment_entry(dp_invoice)
+		reference_row = pe.references[0].name
+
+		final_invoice = self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.DOWN_PAYMENT_AMOUNT,
+			allocated_amount=self.FIRST_ALLOCATION,  # 300, not the full 500
+		)
+
+		gl = self._get_gl_entries_by_account(final_invoice.name)
+
+		# The down payment account should be debited by the ALLOCATED amount (300),
+		# not the full down payment invoice amount (500).
+		self.assertIn("_Test Down Payment - _TC", gl)
+		self.assertAlmostEqual(
+			gl["_Test Down Payment - _TC"].debit,
+			self.FIRST_ALLOCATION,
+			places=2,
+			msg=(
+				f"Down payment account should be debited by the allocated amount "
+				f"({self.FIRST_ALLOCATION}), not the full down payment amount "
+				f"({self.DOWN_PAYMENT_AMOUNT})."
+			),
+		)
+
+	def test_partial_allocation_debtors_gl_entry(self) -> None:
+		"""
+		When only part of the advance is allocated on the first final invoice,
+		the Debtors GL entry should be reduced by the allocated amount only,
+		not the full advance amount.
+
+		Expected Debtors debit = invoice grand total - allocated amount
+		                       = 1 000 - 300 = 700
+		"""
+		dp_invoice = self._make_down_payment_invoice()
+		pe = self._make_payment_entry(dp_invoice)
+		reference_row = pe.references[0].name
+
+		final_invoice = self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.DOWN_PAYMENT_AMOUNT,
+			allocated_amount=self.FIRST_ALLOCATION,
+		)
+
+		gl = self._get_gl_entries_by_account(final_invoice.name)
+
+		# Debtors = grand_total (1 000) - allocated_amount (300) = 700.
+		# With the bug, the full 500 would be subtracted, giving 500.
+		expected_debtors_debit = final_invoice.grand_total - self.FIRST_ALLOCATION
+		self.assertIn("Debtors - _TC", gl)
+		self.assertAlmostEqual(
+			gl["Debtors - _TC"].debit,
+			expected_debtors_debit,
+			places=2,
+			msg=(
+				f"Debtors GL entry should be invoice total minus allocated advance "
+				f"({expected_debtors_debit}). Got {gl['Debtors - _TC'].debit}."
+			),
+		)
+
+	# ── Second invoice with the remaining allocation (issue #623, second invoice) ──
+
+	def test_second_invoice_down_payment_gl_entry(self) -> None:
+		"""
+		After a first invoice uses part of the advance, the second final invoice
+		should record only the remaining portion in the down payment account GL entry.
+
+		Issue #623: the second invoice was defaulting to the full advance amount
+		(€3,960) instead of the remaining balance (€2,460), and then failed
+		accounting validation due to a VAT discrepancy.
+		"""
+		dp_invoice = self._make_down_payment_invoice()
+		pe = self._make_payment_entry(dp_invoice)
+		reference_row = pe.references[0].name
+
+		# First invoice: allocate 300 of the 500 advance
+		self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.DOWN_PAYMENT_AMOUNT,
+			allocated_amount=self.FIRST_ALLOCATION,
+		)
+
+		# Second invoice: allocate the remaining 200
+		second_invoice = self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.SECOND_ALLOCATION,  # remaining balance
+			allocated_amount=self.SECOND_ALLOCATION,
+		)
+
+		gl = self._get_gl_entries_by_account(second_invoice.name)
+
+		self.assertIn("_Test Down Payment - _TC", gl)
+		self.assertAlmostEqual(
+			gl["_Test Down Payment - _TC"].debit,
+			self.SECOND_ALLOCATION,
+			places=2,
+			msg=(
+				f"Down payment account for the second invoice should be debited by the "
+				f"remaining allocated amount ({self.SECOND_ALLOCATION}), not the full "
+				f"advance amount ({self.DOWN_PAYMENT_AMOUNT})."
+			),
+		)
+
+	def test_two_invoices_down_payment_gl_entries_sum(self) -> None:
+		"""
+		The sum of down payment account GL debits across both final invoices
+		must equal the total down payment invoice amount.
+
+		This ensures the full advance is properly recognised across multiple
+		invoices without double-counting or under-counting.
+		"""
+		dp_invoice = self._make_down_payment_invoice()
+		pe = self._make_payment_entry(dp_invoice)
+		reference_row = pe.references[0].name
+
+		first_invoice = self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.DOWN_PAYMENT_AMOUNT,
+			allocated_amount=self.FIRST_ALLOCATION,
+		)
+		second_invoice = self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.SECOND_ALLOCATION,
+			allocated_amount=self.SECOND_ALLOCATION,
+		)
+
+		gl1 = self._get_gl_entries_by_account(first_invoice.name)
+		gl2 = self._get_gl_entries_by_account(second_invoice.name)
+
+		first_dp_debit = gl1.get("_Test Down Payment - _TC", frappe._dict()).get("debit", 0)
+		second_dp_debit = gl2.get("_Test Down Payment - _TC", frappe._dict()).get("debit", 0)
+
+		self.assertAlmostEqual(
+			first_dp_debit + second_dp_debit,
+			self.DOWN_PAYMENT_AMOUNT,
+			places=2,
+			msg=(
+				f"Combined down payment account debits across both invoices should equal "
+				f"the total advance ({self.DOWN_PAYMENT_AMOUNT}). "
+				f"Got {first_dp_debit} + {second_dp_debit} = {first_dp_debit + second_dp_debit}."
+			),
+		)

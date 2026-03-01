@@ -35,7 +35,6 @@ erpnext.down_payment.set_down_payment_lines = async (frm, company, data) => {
 		order.currency !== company.default_currency ||
 		flt(order.base_total) !== flt(order.base_net_total);
 
-	console.log("tax_breakdown", tax_breakdown);
 	frm.set_value("items", []);
 
 	if (use_fallback) {
