@@ -611,12 +611,12 @@ class PurchaseInvoice(BuyingController):
 						)
 				item.expense_account = account
 
-			elif self.is_down_payment_invoice and item.is_down_payment_item:
+			elif self.is_down_payment_invoice and item.down_payment_rate:
 				credit_to = get_party_account(
 					"Supplier",
 					self.supplier,
 					self.company,
-					self.is_down_payment_invoice,
+					bool(self.is_down_payment_invoice),
 					tax_category=self.get("tax_category"),  # @dokos
 				)
 
@@ -1204,7 +1204,7 @@ class PurchaseInvoice(BuyingController):
 							item=item,
 						)
 
-						if item.get("is_down_payment_item"):  # @dokos
+						if self.get("is_down_payment_invoice") and item.get("down_payment_rate"):  # @dokos
 							gl_dict.update({"party_type": "Supplier", "party": self.supplier})
 
 						gl_entries.append(gl_dict)

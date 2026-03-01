@@ -872,12 +872,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 								},
 								() => {
 									const d = locals[cdt][cdn];
-									if (d.is_down_payment_item) {
-										me.frm.script_manager.trigger(
-											"is_down_payment_item",
-											d.doctype,
-											d.name
-										);
+									if (me.frm.is_down_payment_invoice && d.down_payment_rate) {
+										me.frm.script_manager.trigger("down_payment_rate", d.doctype, d.name);
 									}
 								},
 							]);

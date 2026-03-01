@@ -2,6 +2,7 @@
 // License: GNU General Public License v3. See license.txt
 
 frappe.provide("erpnext.accounts");
+frappe.provide("erpnext.down_payment"); // @dokos
 
 cur_frm.cscript.tax_table = "Sales Taxes and Charges";
 
@@ -860,6 +861,15 @@ frappe.ui.form.on("Sales Invoice", {
 	onload: function (frm) {
 		frm.redemption_conversion_factor = null;
 
+		if (
+			frm.is_new() &&
+			frm.doc.__run_link_triggers !== false &&
+			!(frm.doc.pos_profile || frm.doc.is_pos)
+		) {
+			// @dokos
+			frm.trigger("display_setup_options");
+		}
+
 		if (frm.doc.__onload && frm.doc.customer) {
 			if (frm.is_new()) {
 				frm.doc.apply_tds = frm.doc.__onload.apply_tds ? 1 : 0;
@@ -1167,44 +1177,11 @@ frappe.ui.form.on("Sales Invoice", {
 		frm.toggle_display("update_stock", !frm.doc.has_subcontracted);
 	},
 
-	is_down_payment_invoice: function (frm) {
-		if (frm.doc.is_down_payment_invoice) {
-			const so = [
-				...new Set(
-					frm.doc.items.map((line) => {
-						return line.sales_order;
-					})
-				),
-			];
-			frm.set_value("items", []);
-			so.map((value) => {
-				const d = frm.add_child("items");
-				d.sales_order = value;
-			});
-			frm.refresh_field("items");
+	async display_setup_options(frm) {
+		// @dokos
+		await frappe.model.with_doc("Company", frm.doc.company);
+		const company = await frappe.get_doc("Company", frm.doc.company);
 
-			frappe.db
-				.get_list("Item", {
-					filters: { is_down_payment_item: 1 },
-					order_by: "down_payment_percentage DESC",
-					fields: ["name", "down_payment_percentage"],
-				})
-				.then((r) => {
-					if (!r.exc && r.length) {
-						frm.doc.items.forEach((i) => {
-							frappe.model.set_value(i.doctype, i.name, "item_code", r[0].name).then(() => {
-								const line = locals[i.doctype][i.name];
-								calculate_down_payment(line);
-							});
-						});
-
-						adjust_discount_amount(frm, r[0].down_payment_percentage);
-					}
-				});
-		}
-	},
-
-	display_setup_options(frm) {
 		const invoice_type_options = [
 			{
 				label: __("Sales Invoice"),
@@ -1218,7 +1195,9 @@ frappe.ui.form.on("Sales Invoice", {
 			},
 		];
 
-		if (frm.doc.items.every((item) => item.so_detail)) {
+		const can_be_down_payment = frm.doc.items.every((item) => item.so_detail);
+
+		if (can_be_down_payment) {
 			invoice_type_options.push({
 				label: __("Down Payment Invoice"),
 				value: "is_down_payment_invoice",
@@ -1226,6 +1205,7 @@ frappe.ui.form.on("Sales Invoice", {
 			});
 		}
 
+		let multiStep;
 		const steps = [
 			{
 				title: __("Select an invoice type"),
@@ -1235,6 +1215,66 @@ frappe.ui.form.on("Sales Invoice", {
 			},
 		];
 
+		if (can_be_down_payment) {
+			steps.push({
+				title: __("Down Payment Options"),
+				type: "form",
+				fields: [
+					{
+						fieldname: "down_payment_label",
+						label: __("Down Payment Label"),
+						fieldtype: "Data",
+						reqd: true,
+						placeholder: __("Set the label..."),
+						default: company.default_advance_received_label,
+					},
+					{
+						fieldname: "down_payment_percentage",
+						label: __("Down Payment Percentage"),
+						fieldtype: "Percent",
+						placeholder: __("Set the percentage..."),
+						default: company.default_advance_received_percentage,
+						onchange: function () {
+							const controls = multiStep?.step_controls;
+							if (!controls || controls?.down_payment_percentage?._from_amount) return;
+							controls.down_payment_amount.set_value(0);
+						},
+					},
+					{
+						fieldname: "down_payment_separator",
+						fieldtype: "HTML",
+						default: `<span>${__("or")}</span>`,
+					},
+					{
+						fieldname: "down_payment_amount",
+						label: __("Down Payment Amount"),
+						fieldtype: "Currency",
+						placeholder: __("Set the amount..."),
+						onchange: function () {
+							const controls = multiStep?.step_controls;
+							if (!controls) return;
+							const amount = flt(this.get_value());
+							if (amount > 0) {
+								controls.down_payment_percentage._from_amount = true;
+								controls.down_payment_percentage.set_value(0);
+								controls.down_payment_separator.df.hidden = 1;
+								controls.down_payment_separator.refresh?.();
+								controls.down_payment_percentage.df.hidden = 1;
+								controls.down_payment_percentage.refresh?.();
+							} else {
+								controls.down_payment_percentage._from_amount = false;
+								controls.down_payment_separator.df.hidden = 0;
+								controls.down_payment_separator.refresh?.();
+								controls.down_payment_percentage.df.hidden = 0;
+								controls.down_payment_percentage.refresh?.();
+							}
+						},
+					},
+				],
+				condition: (data) => data.invoice_type === "is_down_payment_invoice",
+			});
+		}
+
 		if (!frm.doc.customer) {
 			steps.push({
 				title: __("Customer Selection"),
@@ -1242,7 +1282,7 @@ frappe.ui.form.on("Sales Invoice", {
 				fields: [
 					{
 						fieldname: "customer",
-						label: "Client",
+						label: __("Customer"),
 						fieldtype: "Link",
 						options: "Customer",
 						reqd: true,
@@ -1264,62 +1304,33 @@ frappe.ui.form.on("Sales Invoice", {
 				if (data.customer) {
 					frm.set_value("customer", data.customer);
 				}
+
+				if (data.invoice_type == "is_down_payment_invoice") {
+					erpnext.down_payment.set_down_payment_lines(frm, company, data);
+				}
 			},
 		};
-		new frappe.ui.form.MultiStepOptionsDialog(multiStepOptions);
+		multiStep = new frappe.ui.form.MultiStepOptionsDialog(multiStepOptions);
 	},
 });
 
 frappe.ui.form.on("Sales Invoice Item", {
-	sales_order: function (frm, cdt, cdn) {
-		calculate_down_payment(locals[cdt][cdn]);
-	},
-	is_down_payment_item: function (frm, cdt, cdn) {
-		calculate_down_payment(locals[cdt][cdn]);
-	},
-	down_payment_rate: function (frm, cdt, cdn) {
-		calculate_down_payment(locals[cdt][cdn]);
+	async down_payment_rate(frm, cdt, cdn) {
+		// @dokos
+		await frappe.model.with_doc("Company", frm.doc.company);
+		const company = await frappe.get_doc("Company", frm.doc.company);
+
+		const row = locals[cdt][cdn];
+
+		erpnext.down_payment.set_down_payment_lines(frm, company, {
+			down_payment_label: row.item_name,
+			down_payment_percentage: row.down_payment_percentage,
+		});
 	},
 	timesheets_remove(frm) {
 		frm.trigger("calculate_timesheet_totals");
 	},
 });
-
-const calculate_down_payment = (line) => {
-	if (line.sales_order && line.is_down_payment_item) {
-		frappe.db.get_value("Sales Order", line.sales_order, ["base_total", "total"], (r) => {
-			frappe.model.set_value(
-				line.doctype,
-				line.name,
-				"price_list_rate",
-				(flt(line.down_payment_rate) / 100.0) * flt(r.total)
-			);
-			frappe.model.set_value(
-				line.doctype,
-				line.name,
-				"base_rate",
-				(flt(line.down_payment_rate) / 100.0) * flt(r.base_total)
-			);
-			frappe.model.set_value(
-				line.doctype,
-				line.name,
-				"rate",
-				(flt(line.down_payment_rate) / 100.0) * flt(r.total)
-			);
-		});
-	}
-};
-
-const adjust_discount_amount = (frm, down_payment_percentage) => {
-	if (frm.doc.is_down_payment_invoice) {
-		if (frm.doc.additional_discount_percentage === 0.0 && frm.doc.discount_amount > 0.0) {
-			frm.set_value(
-				"discount_amount",
-				(flt(down_payment_percentage) / 100.0) * flt(frm.doc.discount_amount)
-			);
-		}
-	}
-};
 
 frappe.ui.form.on("Sales Invoice Payment", {
 	mode_of_payment: function (frm) {

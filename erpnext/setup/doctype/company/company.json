@@ -81,6 +81,9 @@
   "reconciliation_takes_effect_on",
   "column_break_purq",
   "default_advance_received_account",
+  "default_advance_received_label",
+  "default_advance_received_percentage",
+  "default_advance_received_uom",
   "default_advance_paid_account",
   "discounts_section",
   "discount_allowed_account",
@@ -1018,15 +1021,34 @@
   {
    "fieldname": "accounts_closing_section",
    "fieldtype": "Section Break"
+  },
+  {
+   "description": "This label will be added by default when creating a down payment invoice",
+   "fieldname": "default_advance_received_label",
+   "fieldtype": "Data",
+   "label": "Default Advance Received Label"
+  },
+  {
+   "default": "30",
+   "fieldname": "default_advance_received_percentage",
+   "fieldtype": "Percent",
+   "label": "Default Advance Received Percentage"
+  },
+  {
+   "default": "Unit",
+   "fieldname": "default_advance_received_uom",
+   "fieldtype": "Link",
+   "label": "Default Advance Received UOM",
+   "options": "UOM"
   }
  ],
  "grid_page_length": 50,
- "icon": "fa fa-building",
+ "icon": "building",
  "idx": 1,
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2025-11-16 16:51:27.624096",
+ "modified": "2026-02-27 12:44:50.785312",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",

@@ -481,14 +481,5 @@
   "item_group": "_Test Item Group",
   "item_name": "138-CMS Shoe",
   "stock_uom": "_Test UOM"
- },
- {
-  "description": "_Test",
-  "doctype": "Item",
-  "is_down_payment_item": 1,
-  "item_code": "999-Down Payment",
-  "item_group": "_Test Item Group",
-  "item_name": "999-Down Payment",
-  "stock_uom": "_Test UOM"
  }
 ]

@@ -49,7 +49,7 @@ from erpnext.stock.stock_balance import get_reserved_qty, update_bin_qty
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 
 if TYPE_CHECKING:
-	from erpnext.stock.doctype.item.item import Item
+	from erpnext.setup.doctype.company.company import Company
 
 
 class WarehouseRequired(frappe.ValidationError):
@@ -1408,31 +1408,89 @@ def make_sales_invoice(
 		return has_unit_price_items and source.qty == 0
 
 	def postprocess(source, target):
-		if "is_down_payment_invoice" in (frappe.flags.args or {}):
+		if (frappe.flags.args or {}).get("is_down_payment_invoice"):  # @dokos
 			target.is_down_payment_invoice = True
-			down_payment_item: Item = frappe.db.get_value(
-				"Item",
-				filters={"is_down_payment_item": 1},
-				order_by="down_payment_percentage DESC",
-				as_dict=True,
-				fieldname=["name", "down_payment_percentage"],
-			)  # type: ignore
+			company: Company = frappe.get_cached_doc("Company", target.company)  # type: ignore
+
+			# Build tax breakdown using item_wise_tax_details grouped by rate  # @dokos
+			tax_breakdown = {}
+			for detail in source.item_wise_tax_details:
+				rate = flt(detail.rate)
+				if not rate:
+					continue  # Skip entries with no tax rate (e.g. Actual charges)
+
+				taxable_amount = flt(detail.taxable_amount)
+				tax_amount = flt(detail.amount)
+
+				if rate not in tax_breakdown:
+					tax_breakdown[rate] = {"taxable_amount": 0.0, "tax_amount": 0.0}
+
+				tax_breakdown[rate]["taxable_amount"] += taxable_amount
+				tax_breakdown[rate]["tax_amount"] += tax_amount
+
 			target.items = []
-			target.append(
-				"items",
-				{
-					"sales_order": source.name,
-					"item_code": down_payment_item.name,
-					"price_list_rate": down_payment_item.down_payment_percentage / 100 * source.total,
-					"base_rate": down_payment_item.down_payment_percentage / 100 * source.base_total,
-					"rate": down_payment_item.down_payment_percentage / 100 * source.total,
-				},
+
+			dp_percentage = flt(company.default_advance_received_percentage)
+			dp_label = company.default_advance_received_label
+
+			# Fall back to net_total when item_wise_tax_details cannot be used:
+			# - table is empty (no tax details computed)
+			# - foreign currency SO (amounts stored in base currency only, not transaction currency)
+			# - item-level discounts present (base_total != base_net_total)
+			use_fallback = (
+				not tax_breakdown
+				or source.currency != source.company_currency
+				or flt(source.base_total, 2) != flt(source.base_net_total, 2)
 			)
 
-			if not target.additional_discount_percentage and target.discount_amount:
-				target.discount_amount = (
-					target.discount_amount * flt(down_payment_item.down_payment_percentage) / 100.0
+			if use_fallback:
+				# Single line on net_total; taxes are preserved so VAT is re-computed on the SI
+				dp_amount = (dp_percentage / 100.0) * flt(source.net_total)
+				target.append(
+					"items",
+					{
+						"qty": 1,
+						"uom": company.default_advance_received_uom,
+						"item_name": dp_label,
+						"description": dp_label,
+						"down_payment_rate": dp_percentage,
+						"sales_order": source.name,
+						"income_account": company.default_advance_received_account,
+						"price_list_rate": dp_amount,
+						"base_net_rate": dp_amount,
+						"base_rate": dp_amount,
+						"rate": dp_amount,
+						"amount": dp_amount,
+					},
 				)
+			else:
+				target.taxes = []  # VAT is already embedded in each item's gross amount
+
+				for tax_rate, totals in tax_breakdown.items():
+					# Calculate gross down payment amount (taxable + tax) for each VAT rate group
+					dp_gross = (dp_percentage / 100.0) * (totals["taxable_amount"] + totals["tax_amount"])
+
+					target.append(
+						"items",
+						{
+							"qty": 1,
+							"uom": company.default_advance_received_uom,
+							"item_name": dp_label,
+							"description": dp_label,
+							"down_payment_rate": dp_percentage,
+							"sales_order": source.name,
+							"income_account": company.default_advance_received_account,
+							"price_list_rate": dp_gross,
+							"base_net_rate": dp_gross,
+							"base_rate": dp_gross,
+							"rate": dp_gross,
+							"amount": dp_gross,
+							"tax_rate": tax_rate,
+						},
+					)
+
+			if not target.additional_discount_percentage and flt(target.discount_amount) > 0:
+				target.discount_amount = flt(target.discount_amount) * (dp_percentage / 100.0)
 
 		set_missing_values(source, target)
 		# Get the advance paid Journal Entries in Sales Invoice Advance

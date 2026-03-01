@@ -517,8 +517,6 @@ def get_basic_details(ctx: ItemDetailsCtx, item, overwrite_warehouse=True) -> It
 			"weight_per_unit": ctx.weight_per_unit or item.get("weight_per_unit"),
 			"weight_uom": ctx.weight_uom or item.get("weight_uom"),
 			"grant_commission": item.get("grant_commission"),
-			"is_down_payment_item": item.get("is_down_payment_item"),
-			"down_payment_rate": item.get("down_payment_percentage"),
 			"gross_profit_calculation_rule": item.get("gross_profit_calculation_rule"),
 		}
 	)
@@ -671,9 +669,9 @@ def get_barcode_data(items_list=None, item_code=None):
 def get_item_tax_info(
 	doc: Document | str | None,
 	tax_category: str,
-	item_codes: list,
-	item_rates: dict | None = None,
-	item_tax_templates: dict | None = None,
+	item_codes: list | str,  # @dokos
+	item_rates: dict | None | str = None,  # @dokos
+	item_tax_templates: dict | None | str = None,
 ):
 	out = {}
 
@@ -1544,8 +1542,14 @@ def get_projected_qty(item_code: str, warehouse: str):
 
 @frappe.whitelist()
 def get_bin_details(
-	item_code: str, warehouse: str | None, company: str | None = None, include_child_warehouses: bool = False
+	item_code: str | None,
+	warehouse: str | None,
+	company: str | None = None,
+	include_child_warehouses: bool = False,
 ):
+	if not item_code:
+		return {}
+
 	bin_details = {"projected_qty": 0, "actual_qty": 0, "reserved_qty": 0}
 
 	if warehouse:

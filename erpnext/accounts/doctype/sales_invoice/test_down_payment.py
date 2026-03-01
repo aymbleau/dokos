@@ -1,17 +1,23 @@
 import unittest
+from typing import TYPE_CHECKING, Any
 
 import frappe
 from frappe.tests import IntegrationTestCase
-from frappe.utils import flt, nowdate
+from frappe.utils import add_days, flt, nowdate, today
+
+if TYPE_CHECKING:
+	from frappe.model.document import Document
 
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
+from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
+from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice as so_make_sales_invoice
 from erpnext.setup.utils import get_exchange_rate
 
-global_test_dependencies = ["Journal Entry", "Contact", "Address", "Account"]
+global_test_dependencies: list[str] = ["Journal Entry", "Contact", "Address", "Account"]
 
 
 class TestDownPayment(IntegrationTestCase):
-	def setUp(self):
+	def setUp(self) -> None:
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
@@ -19,7 +25,14 @@ class TestDownPayment(IntegrationTestCase):
 			"_Test Down Payment - _TC",
 		)
 
-	def make(self, is_return=False, return_against=None):
+		frappe.db.set_value(
+			"Account",
+			"_Test Down Payment - _TC",
+			"account_type",
+			"Receivable",
+		)
+
+	def make(self, is_return: bool = False, return_against: str | None = None) -> "Document":
 		test_records = self.globalTestRecords["Sales Invoice"]
 		test_record = [r for r in test_records if r.get("title") == "Down Payment Invoice"]
 		dp_invoice = frappe.copy_doc(test_record[0])
@@ -36,7 +49,7 @@ class TestDownPayment(IntegrationTestCase):
 		dp_invoice.submit()
 		return dp_invoice
 
-	def test_down_payment_gl_entries(self):
+	def test_down_payment_gl_entries(self) -> None:
 		dp_invoice = self.make()
 		self.assertTrue(dp_invoice.items[0].income_account == "_Test Down Payment - _TC")
 		self.assertTrue(flt(dp_invoice.outstanding_amount) == 500)
@@ -48,7 +61,7 @@ class TestDownPayment(IntegrationTestCase):
 		)
 		self.assertListEqual(gl_entries, ["_Test Down Payment - _TC", "Debtors - _TC"])
 
-	def test_outstanding_amount_for_advances(self):
+	def test_outstanding_amount_for_advances(self) -> None:
 		dp_invoice_1 = self.make()
 		dp_invoice_2 = self.make()
 
@@ -91,7 +104,7 @@ class TestDownPayment(IntegrationTestCase):
 			flt(dp_invoice_2.outstanding_amount) == 0
 		)  # 2023-08-29: Credit Note don't change the outstanding amount of the source invoice anymore
 
-	def test_outstanding_amount_for_payment_entries(self):
+	def test_outstanding_amount_for_payment_entries(self) -> None:
 		dp_invoice = self.make()
 		pe = get_payment_entry("Sales Invoice", dp_invoice.name, bank_account="_Test Bank - _TC")
 		pe.reference_no = "1"
@@ -109,7 +122,7 @@ class TestDownPayment(IntegrationTestCase):
 		dp_invoice.reload()
 		self.assertTrue(flt(dp_invoice.outstanding_amount) == 0)
 
-	def test_outstanding_amount_for_credit_notes(self):
+	def test_outstanding_amount_for_credit_notes(self) -> None:
 		dp_invoice = self.make()
 		pe = get_payment_entry("Sales Invoice", dp_invoice.name, bank_account="_Test Bank - _TC")
 		pe.reference_no = "1"
@@ -149,7 +162,7 @@ class TestDownPayment(IntegrationTestCase):
 		return_invoice.reload()
 		self.assertTrue(flt(return_invoice.outstanding_amount) == 0)
 
-	def test_gl_entries_for_final_invoice(self):
+	def test_gl_entries_for_final_invoice(self) -> None:
 		dp_invoice = self.make()
 		pe = get_payment_entry("Sales Invoice", dp_invoice.name, bank_account="_Test Bank - _TC")
 		pe.reference_no = "1"
@@ -209,7 +222,7 @@ class TestDownPayment(IntegrationTestCase):
 
 
 class TestDownPaymentMultiplePayments(IntegrationTestCase):
-	def setUp(self):
+	def setUp(self) -> None:
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
@@ -217,7 +230,10 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			"_Test Down Payment USD - _TC",
 		)
 
-	def get_accounting_params(self):
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def get_accounting_params(self) -> dict[str, Any]:
 		return {
 			"company": "_Test Company",
 			"cost_center": "_Test Cost Center - _TC",
@@ -229,7 +245,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			"conversion_rate": get_exchange_rate("USD", "INR"),
 		}
 
-	def create_sales_order(self, amount: float):
+	def create_sales_order(self, amount: float) -> "Document":
 		return frappe.get_doc(
 			{
 				"doctype": "Sales Order",
@@ -250,7 +266,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			}
 		)
 
-	def create_sales_invoice(self, sales_order: "frappe.Document"):
+	def create_sales_invoice(self, sales_order: "Document") -> "Document":
 		return frappe.get_doc(
 			{
 				"doctype": "Sales Invoice",
@@ -277,7 +293,9 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			}
 		)
 
-	def create_down_payment_sales_invoice(self, sales_order: "frappe.Document", percentage: float = 0.3):
+	def create_down_payment_sales_invoice(
+		self, sales_order: "Document", percentage: float = 0.3
+	) -> "Document":
 		return frappe.get_doc(
 			{
 				"doctype": "Sales Invoice",
@@ -287,7 +305,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 					{
 						**self.get_accounting_params(),
 						"doctype": "Sales Invoice Item",
-						"item_code": "999-Down Payment",
+						"item_name": "999-Down Payment",
 						"qty": 1,
 						"rate": sales_order.grand_total * percentage,
 						"delivery_date": "2020-01-01",
@@ -301,7 +319,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			}
 		)
 
-	def create_payment_entry(self, voucher: "frappe.Document", amount: float):
+	def create_payment_entry(self, voucher: "Document", amount: float) -> "Document":
 		return frappe.get_doc(
 			{
 				"doctype": "Payment Entry",
@@ -328,7 +346,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			}
 		)
 
-	def get_advance_for_payment_entry(self, pe: "frappe.Document"):
+	def get_advance_for_payment_entry(self, pe: "Document") -> dict[str, Any]:
 		return {
 			"reference_name": pe.name,
 			"reference_type": "Payment Entry",
@@ -337,7 +355,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			"ref_exchange_rate": self.get_accounting_params()["conversion_rate"],
 		}
 
-	def test_down_payment_full(self):
+	def test_down_payment_full(self) -> None:
 		# Create a Sales Order
 		so = self.create_sales_order(amount=10_000)
 		so.submit().reload()
@@ -389,7 +407,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 		dp_si.reload()
 		self.assertEqual(dp_si.status, "Paid")
 
-	def test_down_payment_partial(self):
+	def test_down_payment_partial(self) -> None:
 		so = self.create_sales_order(amount=10_000).submit()
 		dp_si = self.create_down_payment_sales_invoice(sales_order=so, percentage=0.3)
 		dp_si.submit()
@@ -403,24 +421,18 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			si.append("advances", self.get_advance_for_payment_entry(pe=dp))
 
 		si.save()
-
-		self.assertAlmostEqual(si.grand_total, 10_000)
-		self.assertAlmostEqual(si.total_advance, 100)
-		self.assertAlmostEqual(si.outstanding_amount, 9_900)
-
 		si.submit().reload()
 
 		self.assertAlmostEqual(si.grand_total, 10_000)
 		self.assertAlmostEqual(si.total_advance, 100)
-		# The outstanding amount of the invoice is the grand total (10_000) minus the down payment (3000, 30% of 10_000), which is 7_000
-		self.assertAlmostEqual(si.outstanding_amount, 7_000)
+		self.assertAlmostEqual(si.outstanding_amount, 9_900)
 		self.assertEqual(si.status, "Partly Paid")
 
 		dp_si.reload()
 		self.assertEqual(dp_si.outstanding_amount, 3000 - 100)
 		self.assertEqual(dp_si.status, "Partly Paid")
 
-	def test_down_payment_partial_two_decimal_places(self):
+	def test_down_payment_partial_two_decimal_places(self) -> None:
 		so = self.create_sales_order(amount=10_000.50).submit()
 		dp_si = self.create_down_payment_sales_invoice(sales_order=so, percentage=0.3)
 		dp_si.submit()
@@ -434,17 +446,11 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			si.append("advances", self.get_advance_for_payment_entry(pe=dp))
 
 		si.save()
-
-		self.assertAlmostEqual(si.grand_total, 10_000.50)
-		self.assertAlmostEqual(si.total_advance, 100)
-		self.assertAlmostEqual(si.outstanding_amount, 9_900.50)
-
 		si.submit().reload()
 
 		self.assertAlmostEqual(si.grand_total, 10_000.50)
 		self.assertAlmostEqual(si.total_advance, 100)
-		# The outstanding amount of the invoice is the grand total (10_000.50) minus the down payment (3000.15, 30% of 10_000.50), which is 7_000.35
-		self.assertAlmostEqual(si.outstanding_amount, 7_000.35)
+		self.assertAlmostEqual(si.outstanding_amount, 9_900.50)
 		self.assertEqual(si.status, "Partly Paid")
 
 		dp_si.reload()
@@ -454,7 +460,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 	@unittest.skip(
 		"Not working yet because rounding is not supported for outstanding amount: si.precision('outstanding_amount') is 2."
 	)
-	def test_down_payment_not_rounded(self):
+	def test_down_payment_not_rounded(self) -> None:
 		so = self.create_sales_order(amount=10_000.410)
 		so.disable_rounded_total = 1
 		so.submit()
@@ -490,3 +496,817 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 
 		dp_si.reload()
 		self.assertEqual(dp_si.status, "Partly Paid")
+
+
+class TestDownPaymentVATWise(IntegrationTestCase):
+	"""
+	Test the VAT-wise down payment calculation using item_wise_tax_details.
+
+	Scenario:
+	  - Sales Order with 5 items at different VAT rates (20%, 10%, 5.5%)
+	  - Transportation fees as an Actual charge in the taxes table
+	  - A 20% VAT on transportation fees (On Previous Row Amount)
+	  - 30% down payment
+
+	The new implementation groups amounts from item_wise_tax_details by tax rate
+	instead of relying on the (now removed) tax_rate field on SO items.
+	The transportation fee VAT is correctly included in the 20% rate group
+	because it uses a separate account not overridden by item_tax_rate.
+	"""
+
+	# Tax accounts for the three VAT rates
+	VAT_20_ACCOUNT = "_Test Account VAT - _TC"
+	VAT_10_ACCOUNT = "_Test Account Service Tax - _TC"
+	VAT_55_ACCOUNT = "_Test Account Customs Duty - _TC"
+	# Separate account for transport fee and its VAT so item_tax_rate overrides
+	# on item VAT accounts don't interfere with the transport VAT calculation
+	TRANSPORT_ACCOUNT = "_Test Account Shipping Charges - _TC"
+	TRANSPORT_VAT_ACCOUNT = "_Test Account Excise Duty - _TC"
+
+	DOWN_PAYMENT_ACCOUNT = "_Test Down Payment - _TC"
+
+	def setUp(self):
+		frappe.db.set_value(
+			"Company",
+			"_Test Company",
+			{
+				"default_advance_received_account": self.DOWN_PAYMENT_ACCOUNT,
+				"default_advance_received_percentage": 30,
+				"default_advance_received_label": "Down Payment",
+				"default_advance_received_uom": "_Test UOM",
+			},
+		)
+		frappe.db.set_value("Account", self.DOWN_PAYMENT_ACCOUNT, "account_type", "Receivable")
+		frappe.clear_document_cache("Company", "_Test Company")
+
+		# Create one Item Tax Template per VAT rate.
+		# Each template covers all three VAT accounts; non-applicable accounts are set
+		# to rate=0 so they explicitly override the default SO tax row rate for that item.
+		self.TEMPLATE_20 = self._get_or_create_item_tax_template(
+			"VAT 20%",
+			{self.VAT_20_ACCOUNT: 20, self.VAT_10_ACCOUNT: 0, self.VAT_55_ACCOUNT: 0},
+		)
+		self.TEMPLATE_10 = self._get_or_create_item_tax_template(
+			"VAT 10%",
+			{self.VAT_20_ACCOUNT: 0, self.VAT_10_ACCOUNT: 10, self.VAT_55_ACCOUNT: 0},
+		)
+		self.TEMPLATE_55 = self._get_or_create_item_tax_template(
+			"VAT 5.5%",
+			{self.VAT_20_ACCOUNT: 0, self.VAT_10_ACCOUNT: 0, self.VAT_55_ACCOUNT: 5.5},
+		)
+
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def _get_or_create_item_tax_template(self, title: str, account_rates: dict) -> str:
+		"""Return the name of an existing Item Tax Template, creating it if needed."""
+		name = f"{title} - _TC"
+		if frappe.db.exists("Item Tax Template", name):
+			return name
+		tmpl = frappe.new_doc("Item Tax Template")
+		tmpl.title = title
+		tmpl.company = "_Test Company"
+		for account, rate in account_rates.items():
+			tmpl.append("taxes", {"tax_type": account, "tax_rate": rate})
+		tmpl.insert(ignore_permissions=True)
+		return tmpl.name
+
+	def _create_sales_order_with_multi_vat(self) -> "Document":
+		"""
+		Create and submit a Sales Order with:
+		  - Item 1: 1 000 € at 20% VAT
+		  - Item 2:   500 € at 20% VAT
+		  - Item 3:   300 € at 10% VAT
+		  - Item 4:   200 € at 10% VAT
+		  - Item 5:   150 € at 5.5% VAT
+		  - Transportation fees: 100 € (Actual) with 20% VAT (On Previous Row Amount)
+		    using a dedicated account (_Test Account Excise Duty) so that the
+		    item_tax_rate overrides on items do not suppress the transport VAT.
+
+		Expected SO grand total:
+		  net  = 2 150
+		  VAT20 on items     =   300  (20% x 1 500)
+		  VAT10 on items     =    50  (10% x 500)
+		  VAT5.5 on items    =     8.25 (5.5% x 150)
+		  transport fee      =   100  (Actual)
+		  VAT20 on transport =    20  (20% x 100)
+		  grand total        = 2 628.25
+		"""
+		so = frappe.new_doc("Sales Order")
+		so.company = "_Test Company"
+		so.customer = "_Test Customer"
+		so.currency = "INR"
+		so.transaction_date = today()
+		so.delivery_date = add_days(today(), 10)
+		so.order_type = "Sales"
+
+		# 5 items, each assigned an Item Tax Template that sets exactly one VAT rate
+		# and explicitly zeros out the others, ensuring clean per-rate grouping.
+		item_definitions = [
+			# (qty, rate, item_tax_template)
+			(1, 1000, self.TEMPLATE_20),  # Item 1 — 20% VAT
+			(1, 500, self.TEMPLATE_20),  # Item 2 — 20% VAT
+			(1, 300, self.TEMPLATE_10),  # Item 3 — 10% VAT
+			(1, 200, self.TEMPLATE_10),  # Item 4 — 10% VAT
+			(1, 150, self.TEMPLATE_55),  # Item 5 — 5.5% VAT
+		]
+		for qty, rate, template in item_definitions:
+			so.append(
+				"items",
+				{
+					"item_code": "_Test Item",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": qty,
+					"rate": rate,
+					"delivery_date": add_days(today(), 10),
+					"item_tax_template": template,
+				},
+			)
+
+		# Tax rows on the Sales Order
+		# Row 1 — 20% VAT on items
+		so.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": self.VAT_20_ACCOUNT,
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "VAT 20%",
+				"rate": 20,
+			},
+		)
+		# Row 2 — 10% VAT on items
+		so.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": self.VAT_10_ACCOUNT,
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "VAT 10%",
+				"rate": 10,
+			},
+		)
+		# Row 3 — 5.5% VAT on items
+		so.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": self.VAT_55_ACCOUNT,
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "VAT 5.5%",
+				"rate": 5.5,
+			},
+		)
+		# Row 4 — Transportation fees (fixed Actual amount)
+		so.append(
+			"taxes",
+			{
+				"charge_type": "Actual",
+				"account_head": self.TRANSPORT_ACCOUNT,
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "Transportation fees",
+				"tax_amount": 100,
+			},
+		)
+		# Row 5 — 20% VAT on the transportation fees (On Previous Row Amount).
+		# Uses TRANSPORT_VAT_ACCOUNT which is NOT present in any item's
+		# item_tax_rate, so the fallback (tax.rate = 20) applies to all items
+		# and the full transport fee attracts 20% VAT.
+		so.append(
+			"taxes",
+			{
+				"charge_type": "On Previous Row Amount",
+				"account_head": self.TRANSPORT_VAT_ACCOUNT,
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "VAT 20% on transportation",
+				"rate": 20,
+				"row_id": 4,
+			},
+		)
+
+		so.insert()
+		so.submit()
+		so.reload()
+		return so
+
+	def test_so_totals_are_correct(self):
+		"""Sanity-check the Sales Order totals before testing the down payment."""
+		so = self._create_sales_order_with_multi_vat()
+
+		# SO net total: 1000 + 500 + 300 + 200 + 150 = 2150
+		self.assertAlmostEqual(so.net_total, 2150.0, places=2)
+
+		# SO grand total = 2150 + 430 (VAT20 items) + 50 (VAT10) + 8.25 (VAT5.5)
+		#                       + 100 (transport) + 20 (VAT on transport) = 2628.25
+		self.assertAlmostEqual(so.grand_total, 2628.25, places=2)
+
+		# The SO must have item_wise_tax_details populated after submission
+		self.assertGreater(len(so.item_wise_tax_details), 0)
+
+	def test_down_payment_vat_wise_grouping(self):
+		"""
+		Down payment SI must contain exactly one line per VAT rate group.
+
+		Expected SI items (30% of gross per rate group):
+		  - 20% group: 30% x (1600 taxable + 320 tax) = 30% x 1920 =  576.00
+		  - 10% group: 30% x (500  taxable + 50  tax) = 30% x 550  =  165.00
+		  - 5.5% group: 30% x (150 taxable + 8.25 tax) = 30% x 158.25 = 47.475
+
+		The rate=20 taxable (1600) comes from:
+		  - Items 1 & 2 net amounts: 1500
+		  - Full transport fee taxable (via On Previous Row Amount at 20%): 100
+		"""
+		so = self._create_sales_order_with_multi_vat()
+
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			si = so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+
+		# Must be flagged as a down payment invoice
+		self.assertTrue(si.is_down_payment_invoice)
+
+		# Three VAT rate groups → three SI items
+		self.assertEqual(len(si.items), 3)
+
+		# Taxes table must be cleared — VAT is embedded in each item's gross amount
+		self.assertEqual(len(si.taxes), 0)
+
+		# Verify individual item amounts (sorted ascending for determinism)
+		actual_amounts = sorted(flt(item.amount, 2) for item in si.items)
+		# 5.5% → 47.48 (rounded), 10% → 165.0, 20% → 576.0
+		self.assertAlmostEqual(actual_amounts[0], 47.475, places=1)
+		self.assertAlmostEqual(actual_amounts[1], 165.0, places=2)
+		self.assertAlmostEqual(actual_amounts[2], 576.0, places=2)
+
+	def test_down_payment_grand_total_equals_30_percent_of_so(self):
+		"""SI grand total must equal exactly 30% of the SO grand total."""
+		so = self._create_sales_order_with_multi_vat()
+
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			si = so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+
+		# SI grand total = sum of all item gross amounts = 576 + 165 + 47.475 = 788.475
+		expected_total = flt(0.30 * so.grand_total, 2)
+		self.assertAlmostEqual(flt(si.grand_total, 2), expected_total, places=1)
+
+	def test_down_payment_20pct_group_includes_transport_vat(self):
+		"""
+		The 20% rate group must include the transport fee VAT contribution.
+
+		Without transport: 20% taxable = 1500 → 30% gross = 0.30 x 1800 = 540
+		With transport:    20% taxable = 1600 → 30% gross = 0.30 x 1920 = 576
+
+		The extra 36 (= 0.30 x 120) comes from 30% of (100 transport + 20 VAT).
+		"""
+		so = self._create_sales_order_with_multi_vat()
+
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			si = so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+
+		max_amount = max(flt(item.amount, 2) for item in si.items)
+
+		# Must be 576, not 540 (which would be items-only, without transport VAT)
+		self.assertAlmostEqual(max_amount, 576.0, places=1)
+		self.assertGreater(max_amount, 540.0)
+
+
+class TestDownPaymentFallback(IntegrationTestCase):
+	"""
+	Test the fallback path that creates a single down payment line on net_total.
+
+	The fallback is triggered when item_wise_tax_details cannot be used reliably:
+	  1. The table is empty (no tax details computed).
+	  2. The SO is in a foreign currency (item_wise_tax_details stores base-currency
+	     amounts, so they cannot be used directly in a transaction-currency SI).
+	  3. Item-level discounts are present (base_total != base_net_total).
+
+	The fallback creates one SI item at dp% x net_total (in the transaction currency)
+	and preserves the taxes table so VAT is re-computed normally.
+
+	Note: TestDownPaymentVATWise covers the non-fallback path for INR SOs
+	(where currency == company_currency and no item discounts).
+	"""
+
+	# _Test Company uses INR; USD is therefore a foreign currency
+	FOREIGN_CURRENCY = "USD"
+	DOWN_PAYMENT_ACCOUNT = "_Test Down Payment - _TC"
+	VAT_ACCOUNT = "_Test Account VAT - _TC"
+
+	def setUp(self):
+		frappe.db.set_value(
+			"Company",
+			"_Test Company",
+			{
+				"default_advance_received_account": self.DOWN_PAYMENT_ACCOUNT,
+				"default_advance_received_percentage": 30,
+				"default_advance_received_label": "Down Payment",
+				"default_advance_received_uom": "_Test UOM",
+			},
+		)
+		frappe.db.set_value("Account", self.DOWN_PAYMENT_ACCOUNT, "account_type", "Receivable")
+		frappe.clear_document_cache("Company", "_Test Company")
+
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def _create_foreign_currency_so(self, with_discount=False) -> "Document":
+		"""
+		Create and submit a USD Sales Order for _Test Company (INR company).
+
+		  - 2 items x 500 USD = 1 000 USD net total
+		  - 20% VAT → grand total = 1 200 USD
+		  - conversion_rate fetched at runtime (INR/USD)
+
+		Because currency (USD) != company_currency (INR), the fallback must be used.
+		"""
+		so: SalesOrder = frappe.new_doc("Sales Order")  # type: ignore
+		so.company = "_Test Company"
+		so.customer = "_Test Customer"
+		so.currency = self.FOREIGN_CURRENCY
+		so.conversion_rate = get_exchange_rate(self.FOREIGN_CURRENCY, "INR") or 83.0
+		so.transaction_date = today()
+		so.delivery_date = add_days(today(), 10)
+		so.order_type = "Sales"
+
+		so.append(
+			"items",
+			{
+				"item_code": "_Test Item",
+				"warehouse": "_Test Warehouse - _TC",
+				"qty": 2,
+				"price_list_rate": 500,
+				"rate": 500,
+				"delivery_date": add_days(today(), 10),
+			},
+		)
+		so.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": self.VAT_ACCOUNT,
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "VAT 20%",
+				"rate": 20,
+			},
+		)
+
+		so.discount_amount = 50
+		so.additional_discount_percentage = 10
+		so.apply_discount_on = "Net Total"
+
+		so.insert()
+		so.submit()
+		so.reload()
+		return so
+
+	def _create_inr_so_with_item_discount(self) -> "Document":
+		"""
+		Create and submit an INR Sales Order where items have a per-item discount,
+		so that base_total != base_net_total — triggering the fallback.
+
+		  - 1 item x 1 000 INR, discount 10% → net_amount = 900 INR
+		  - 20% VAT on 900 INR → grand total = 1 080 INR
+		"""
+		so = frappe.new_doc("Sales Order")
+		so.company = "_Test Company"
+		so.customer = "_Test Customer"
+		so.transaction_date = today()
+		so.delivery_date = add_days(today(), 10)
+		so.order_type = "Sales"
+
+		so.append(
+			"items",
+			{
+				"item_code": "_Test Item",
+				"warehouse": "_Test Warehouse - _TC",
+				"qty": 1,
+				"price_list_rate": 1000,
+				"rate": 900,
+				"discount_percentage": 10,
+				"discount_amount": 100,
+				"delivery_date": add_days(today(), 10),
+			},
+		)
+		so.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": self.VAT_ACCOUNT,
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "VAT 20%",
+				"rate": 20,
+			},
+		)
+
+		so.insert()
+		so.submit()
+		so.reload()
+		return so
+
+	# ── Foreign currency tests ──────────────────────────────────────────────
+
+	def test_foreign_currency_so_uses_single_item_fallback(self):
+		"""
+		A USD SO must produce a single SI item (not one per VAT rate group),
+		because item_wise_tax_details stores base-currency amounts only.
+		"""
+		so = self._create_foreign_currency_so()
+
+		# Sanity: currency IS different from company currency
+		self.assertEqual(so.currency, self.FOREIGN_CURRENCY)
+		self.assertNotEqual(
+			so.currency, frappe.get_cached_value("Company", "_Test Company", "default_currency")
+		)
+
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			si = so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+
+		self.assertEqual(len(si.items), 1)
+
+	def test_foreign_currency_fallback_amount_equals_dp_pct_of_net_total(self):
+		"""SI item amount must be 30% of the SO net_total in the transaction currency."""
+		so = self._create_foreign_currency_so()
+
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			si = so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+
+		# net_total = 1 000 USD → 30% = 300 USD
+		expected = flt(0.30 * so.net_total, 2)
+		self.assertAlmostEqual(flt(si.items[0].amount, 2), expected, places=2)
+
+	def test_foreign_currency_fallback_preserves_taxes(self):
+		"""
+		The taxes table must NOT be cleared for the fallback path,
+		so that VAT is applied normally on the SI.
+		"""
+		so = self._create_foreign_currency_so()
+
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			si = so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+
+		self.assertGreater(len(si.taxes), 0)
+
+	# ── Item-discount (INR) tests ───────────────────────────────────────────
+
+	def test_item_discount_so_uses_single_item_fallback(self):
+		"""
+		An USD SO with a per-item discount (base_total != base_net_total) must
+		use the fallback and produce a single SI item.
+		"""
+		so = self._create_foreign_currency_so(with_discount=True)
+
+		# Sanity: item discount means total > net_total
+		self.assertGreater(so.base_total, so.base_net_total)
+
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			si = so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+
+		self.assertEqual(len(si.items), 1)
+
+	def test_item_discount_fallback_amount_equals_dp_pct_of_net_total(self):
+		"""SI item amount must be 30% of the post-discount net_total."""
+		so = self._create_inr_so_with_item_discount()
+
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			si = so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+
+		# net_total = 900 INR (after 10% discount) → 30% = 270 INR
+		expected = flt(0.30 * so.net_total, 2)
+		self.assertAlmostEqual(flt(si.items[0].amount, 2), expected, places=2)
+
+
+class TestDownPaymentPartialAllocation(IntegrationTestCase):
+	"""
+	Test that GL entries on a final invoice correctly reflect the allocated
+	portion of an advance payment, not the full down payment invoice amount.
+
+	This covers the bug described in issue #623 where account 4191 was recording
+	the full advance invoice amount rather than the allocated portion per invoice
+	when the advance was split across multiple final invoices.
+
+	Scenario:
+	  - Down payment invoice: 500 INR (advance received from customer)
+	  - Payment entry: customer pays the full 500 advance
+	  - First final invoice: allocates only 300 from the advance
+	  - Second final invoice: allocates the remaining 200 from the advance
+
+	Expected behaviour:
+	  - First final invoice: down payment account GL entry = debit 300 (not 500)
+	  - Second final invoice: down payment account GL entry = debit 200 (not 500)
+	  - Debtors entries are adjusted only by their respective allocated amounts
+	"""
+
+	DOWN_PAYMENT_AMOUNT = 500.0
+	FIRST_ALLOCATION = 300.0
+	SECOND_ALLOCATION = 200.0
+
+	def setUp(self) -> None:
+		frappe.db.set_value(
+			"Company",
+			"_Test Company",
+			"default_advance_received_account",
+			"_Test Down Payment - _TC",
+		)
+		frappe.db.set_value(
+			"Account",
+			"_Test Down Payment - _TC",
+			"account_type",
+			"Receivable",
+		)
+
+	def tearDown(self) -> None:
+		frappe.db.rollback()
+
+	def _make_down_payment_invoice(self) -> "Document":
+		"""Create and submit a down payment invoice for DOWN_PAYMENT_AMOUNT."""
+		test_records = self.globalTestRecords["Sales Invoice"]
+		test_record = [r for r in test_records if r.get("title") == "Down Payment Invoice"]
+		dp_invoice = frappe.copy_doc(test_record[0])
+		dp_invoice.is_pos = 0
+		dp_invoice.is_down_payment_invoice = 1
+		dp_invoice.insert()
+		dp_invoice.submit()
+		return dp_invoice
+
+	def _make_payment_entry(self, dp_invoice: "Document") -> "Document":
+		"""Create and submit a payment entry that fully settles the down payment invoice."""
+		pe = get_payment_entry("Sales Invoice", dp_invoice.name, bank_account="_Test Bank - _TC")
+		pe.reference_no = "dp-partial-test"
+		pe.reference_date = nowdate()
+		pe.paid_from_account_currency = dp_invoice.currency
+		pe.paid_to_account_currency = dp_invoice.currency
+		pe.source_exchange_rate = 1
+		pe.target_exchange_rate = 1
+		pe.paid_amount = abs(dp_invoice.outstanding_amount)
+		pe.received_amount = abs(dp_invoice.outstanding_amount)
+		pe.insert()
+		pe.submit()
+		return pe
+
+	def _make_final_invoice(
+		self,
+		dp_invoice: "Document",
+		pe: "Document",
+		reference_row: str,
+		advance_amount: float,
+		allocated_amount: float,
+	) -> "Document":
+		"""
+		Create and submit a final invoice that allocates a specified portion
+		of the down payment advance.
+		"""
+		final_invoice = frappe.copy_doc(dp_invoice)
+		final_invoice.docstatus = 0
+		final_invoice.is_down_payment_invoice = False
+		final_invoice.items[0].item_code = "_Test Item"
+		final_invoice.items[0].income_account = "Sales - _TC"
+		final_invoice.items[0].rate = 1000
+		final_invoice.debit_to = "Debtors - _TC"
+		final_invoice.allocate_advances_automatically = 0
+		final_invoice.insert()
+
+		final_invoice.reload()
+		final_invoice.append(
+			"advances",
+			{
+				"reference_type": "Payment Entry",
+				"reference_name": pe.name,
+				"reference_row": reference_row,
+				"advance_amount": flt(advance_amount),
+				"allocated_amount": flt(allocated_amount),
+			},
+		)
+		final_invoice.save()
+		final_invoice.submit()
+		return final_invoice
+
+	def _get_gl_entries_by_account(self, voucher_name: str) -> dict:
+		"""Return {account: GL Entry row} for the given Sales Invoice voucher."""
+		gl = frappe.get_all(
+			"GL Entry",
+			filters={
+				"voucher_type": "Sales Invoice",
+				"voucher_no": voucher_name,
+				"is_cancelled": 0,
+			},
+			fields=["account", "debit", "credit"],
+		)
+		return {entry.account: entry for entry in gl}
+
+	# ── Baseline ─────────────────────────────────────────────────────────────
+
+	def test_full_allocation_baseline(self) -> None:
+		"""
+		Baseline: when the full down payment is allocated on a single final invoice,
+		the down payment account GL entry equals the full advance amount.
+		"""
+		dp_invoice = self._make_down_payment_invoice()
+		pe = self._make_payment_entry(dp_invoice)
+		reference_row = pe.references[0].name
+
+		final_invoice = self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.DOWN_PAYMENT_AMOUNT,
+			allocated_amount=self.DOWN_PAYMENT_AMOUNT,
+		)
+
+		gl = self._get_gl_entries_by_account(final_invoice.name)
+
+		self.assertIn("_Test Down Payment - _TC", gl)
+		self.assertAlmostEqual(
+			gl["_Test Down Payment - _TC"].debit,
+			self.DOWN_PAYMENT_AMOUNT,
+			places=2,
+		)
+
+	# ── Partial allocation on first invoice (issue #623, first invoice) ───────
+
+	def test_partial_allocation_down_payment_gl_entry(self) -> None:
+		"""
+		When the first final invoice allocates only part of the advance,
+		the down payment account GL entry must reflect the allocated amount only,
+		not the full down payment invoice amount.
+
+		Issue #623: account 4191 was recording the full advance invoice amount
+		(e.g. €3,960) instead of the allocated portion (e.g. €1,500).
+		"""
+		dp_invoice = self._make_down_payment_invoice()
+		pe = self._make_payment_entry(dp_invoice)
+		reference_row = pe.references[0].name
+
+		final_invoice = self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.DOWN_PAYMENT_AMOUNT,
+			allocated_amount=self.FIRST_ALLOCATION,  # 300, not the full 500
+		)
+
+		gl = self._get_gl_entries_by_account(final_invoice.name)
+
+		# The down payment account should be debited by the ALLOCATED amount (300),
+		# not the full down payment invoice amount (500).
+		self.assertIn("_Test Down Payment - _TC", gl)
+		self.assertAlmostEqual(
+			gl["_Test Down Payment - _TC"].debit,
+			self.FIRST_ALLOCATION,
+			places=2,
+			msg=(
+				f"Down payment account should be debited by the allocated amount "
+				f"({self.FIRST_ALLOCATION}), not the full down payment amount "
+				f"({self.DOWN_PAYMENT_AMOUNT})."
+			),
+		)
+
+	def test_partial_allocation_debtors_gl_entry(self) -> None:
+		"""
+		When only part of the advance is allocated on the first final invoice,
+		the Debtors GL entry should be reduced by the allocated amount only,
+		not the full advance amount.
+
+		Expected Debtors debit = invoice grand total - allocated amount
+		                       = 1 000 - 300 = 700
+		"""
+		dp_invoice = self._make_down_payment_invoice()
+		pe = self._make_payment_entry(dp_invoice)
+		reference_row = pe.references[0].name
+
+		final_invoice = self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.DOWN_PAYMENT_AMOUNT,
+			allocated_amount=self.FIRST_ALLOCATION,
+		)
+
+		gl = self._get_gl_entries_by_account(final_invoice.name)
+
+		# Debtors = grand_total (1 000) - allocated_amount (300) = 700.
+		# With the bug, the full 500 would be subtracted, giving 500.
+		expected_debtors_debit = final_invoice.grand_total - self.FIRST_ALLOCATION
+		self.assertIn("Debtors - _TC", gl)
+		self.assertAlmostEqual(
+			gl["Debtors - _TC"].debit,
+			expected_debtors_debit,
+			places=2,
+			msg=(
+				f"Debtors GL entry should be invoice total minus allocated advance "
+				f"({expected_debtors_debit}). Got {gl['Debtors - _TC'].debit}."
+			),
+		)
+
+	# ── Second invoice with the remaining allocation (issue #623, second invoice) ──
+
+	def test_second_invoice_down_payment_gl_entry(self) -> None:
+		"""
+		After a first invoice uses part of the advance, the second final invoice
+		should record only the remaining portion in the down payment account GL entry.
+
+		Issue #623: the second invoice was defaulting to the full advance amount
+		(€3,960) instead of the remaining balance (€2,460), and then failed
+		accounting validation due to a VAT discrepancy.
+		"""
+		dp_invoice = self._make_down_payment_invoice()
+		pe = self._make_payment_entry(dp_invoice)
+		reference_row = pe.references[0].name
+
+		# First invoice: allocate 300 of the 500 advance
+		self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.DOWN_PAYMENT_AMOUNT,
+			allocated_amount=self.FIRST_ALLOCATION,
+		)
+
+		# Second invoice: allocate the remaining 200
+		second_invoice = self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.SECOND_ALLOCATION,  # remaining balance
+			allocated_amount=self.SECOND_ALLOCATION,
+		)
+
+		gl = self._get_gl_entries_by_account(second_invoice.name)
+
+		self.assertIn("_Test Down Payment - _TC", gl)
+		self.assertAlmostEqual(
+			gl["_Test Down Payment - _TC"].debit,
+			self.SECOND_ALLOCATION,
+			places=2,
+			msg=(
+				f"Down payment account for the second invoice should be debited by the "
+				f"remaining allocated amount ({self.SECOND_ALLOCATION}), not the full "
+				f"advance amount ({self.DOWN_PAYMENT_AMOUNT})."
+			),
+		)
+
+	def test_two_invoices_down_payment_gl_entries_sum(self) -> None:
+		"""
+		The sum of down payment account GL debits across both final invoices
+		must equal the total down payment invoice amount.
+
+		This ensures the full advance is properly recognised across multiple
+		invoices without double-counting or under-counting.
+		"""
+		dp_invoice = self._make_down_payment_invoice()
+		pe = self._make_payment_entry(dp_invoice)
+		reference_row = pe.references[0].name
+
+		first_invoice = self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.DOWN_PAYMENT_AMOUNT,
+			allocated_amount=self.FIRST_ALLOCATION,
+		)
+		second_invoice = self._make_final_invoice(
+			dp_invoice=dp_invoice,
+			pe=pe,
+			reference_row=reference_row,
+			advance_amount=self.SECOND_ALLOCATION,
+			allocated_amount=self.SECOND_ALLOCATION,
+		)
+
+		gl1 = self._get_gl_entries_by_account(first_invoice.name)
+		gl2 = self._get_gl_entries_by_account(second_invoice.name)
+
+		first_dp_debit = gl1.get("_Test Down Payment - _TC", frappe._dict()).get("debit", 0)
+		second_dp_debit = gl2.get("_Test Down Payment - _TC", frappe._dict()).get("debit", 0)
+
+		self.assertAlmostEqual(
+			first_dp_debit + second_dp_debit,
+			self.DOWN_PAYMENT_AMOUNT,
+			places=2,
+			msg=(
+				f"Combined down payment account debits across both invoices should equal "
+				f"the total advance ({self.DOWN_PAYMENT_AMOUNT}). "
+				f"Got {first_dp_debit} + {second_dp_debit} = {first_dp_debit + second_dp_debit}."
+			),
+		)

@@ -95,7 +95,6 @@ class Item(Document):
 		delivered_by_supplier: DF.Check
 		description: DF.TextEditor | None
 		disabled: DF.Check
-		down_payment_percentage: DF.Percent
 		enable_deferred_expense: DF.Check
 		enable_deferred_revenue: DF.Check
 		end_of_life: DF.Date | None
@@ -112,7 +111,6 @@ class Item(Document):
 		inspection_required_before_delivery: DF.Check
 		inspection_required_before_purchase: DF.Check
 		is_customer_provided_item: DF.Check
-		is_down_payment_item: DF.Check
 		is_fixed_asset: DF.Check
 		is_grouped_asset: DF.Check
 		is_purchase_item: DF.Check

@@ -56,7 +56,6 @@ class SalesInvoiceItem(Document):
 		image: DF.Attach | None
 		income_account: DF.Link
 		incoming_rate: DF.Currency
-		is_down_payment_item: DF.Check
 		is_fixed_asset: DF.Check
 		is_free_item: DF.Check
 		item_code: DF.Link | None

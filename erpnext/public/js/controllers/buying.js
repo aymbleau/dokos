@@ -106,10 +106,6 @@ erpnext.buying = {
 							is_purchase_item: 1,
 							has_variants: 0,
 						}; // @dokos
-						if (me.frm.doc.is_down_payment_invoice) {
-							// @dokos
-							filters["is_down_payment_item"] = 1;
-						}
 						return {
 							query: "erpnext.controllers.queries.item_query",
 							filters: filters, // @dokos
