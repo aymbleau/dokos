@@ -21,8 +21,34 @@ def get_data():
 		},
 		"transactions": [
 			{"label": _("Pre Sales"), "items": ["Opportunity", "Quotation", "Contract"]},
-			{"label": _("Orders"), "items": ["Sales Order", "Delivery Note", "Sales Invoice"]},
-			{"label": _("Payments"), "items": ["Payment Entry", "Bank Account", "Dunning"]},
+			{
+				"label": _("Orders"),
+				"items": ["Sales Order", "Delivery Note", "Sales Invoice"],
+				"summary_fields": {  # @dokos
+					"Sales Invoice": {
+						"field": "grand_total",
+						"label": _("Total Billed"),
+						"fieldtype": "Currency",
+						"open_field": "outstanding_amount",
+						"open_label": _("Outstanding"),
+						"open_filters": {"docstatus": 1, "outstanding_amount": [">", 0]},
+					},
+				},
+			},
+			{
+				"label": _("Payments"),
+				"items": ["Payment Entry", "Bank Account", "Dunning"],
+				"summary_fields": {  # @dokos
+					"Payment Entry": {
+						"field": "paid_amount",
+						"label": _("Total Paid"),
+						"fieldtype": "Currency",
+						"open_field": "unallocated_amount",
+						"open_label": _("Unallocated"),
+						"open_filters": {"docstatus": 1, "unallocated_amount": [">", 0]},
+					},
+				},
+			},
 			{
 				"label": _("Support"),
 				"items": ["Issue", "Maintenance Visit", "Installation Note", "Warranty Claim"],
