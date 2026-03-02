@@ -219,11 +219,12 @@
   "select_print_heading",
   "language",
   "subscription_section",
-  "from_date",
   "subscription",
-  "auto_repeat",
   "column_break_140",
+  "from_date",
   "to_date",
+  "automation_section",
+  "auto_repeat",
   "update_auto_repeat_reference",
   "utm_analytics_section",
   "utm_source",
@@ -2117,13 +2118,10 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "margin_section",
+   "collapsible": 1,
+   "fieldname": "automation_section",
    "fieldtype": "Section Break",
-   "label": "Margin / Markup"
-  },
-  {
-   "fieldname": "column_break_xnep",
-   "fieldtype": "Column Break"
+   "label": "Automation"
   }
  ],
  "grid_page_length": 50,
