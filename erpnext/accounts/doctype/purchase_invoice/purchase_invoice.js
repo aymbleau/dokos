@@ -117,7 +117,13 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 			}
 		}
 
-		if (doc.docstatus == 1 && doc.outstanding_amount != 0 && !doc.on_hold) {
+		if (doc.docstatus == 1 && doc.outstanding_amount > 0 && !doc.on_hold) {
+			// @dokos
+			// Quick panel for normal payment; full form accessible from inside the panel
+			this.frm.add_custom_button(__("Payment"), () => this.open_quick_payment_panel(), __("Create"));
+			this.frm.page.set_inner_btn_group_as_primary(__("Create"));
+		} else if (doc.docstatus == 1 && doc.outstanding_amount < 0 && !doc.on_hold) {
+			// Negative outstanding (overpayment / debit note): go straight to full form
 			this.frm.add_custom_button(__("Payment"), () => this.make_payment_entry(), __("Create"));
 			this.frm.page.set_inner_btn_group_as_primary(__("Create"));
 		}
@@ -490,6 +496,17 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 			method: "erpnext.accounts.doctype.purchase_invoice.purchase_invoice.make_debit_note",
 			frm: this.frm,
 		});
+	}
+
+	open_quick_payment_panel() {
+		// @dokos
+		if (!this._quick_payment_panel) {
+			this._quick_payment_panel = new erpnext.accounts.QuickPaymentPanel({
+				frm: this.frm,
+				make_payment_entry_fn: this.make_payment_entry.bind(this),
+			});
+		}
+		this._quick_payment_panel.show();
 	}
 };
 

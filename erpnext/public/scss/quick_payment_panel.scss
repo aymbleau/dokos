@@ -1,0 +1,99 @@
+// Quick Payment Panel – form-view side panel for recording payments on Sales Invoice. // @dokos
+// The panel itself is rendered by frappe.views.list_overlay (base_overlay.js).
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+.qpp-header-meta {
+	flex: 1;
+	min-width: 0;
+}
+
+.qpp-invoice-ref {
+	font-size: 0.7rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--text-muted);
+}
+
+.qpp-party-name {
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--text-color);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.qpp-outstanding-badge {
+	font-size: 0.8rem;
+	font-weight: 700;
+	background: var(--bg-green);
+	color: var(--text-on-green);
+	padding: 0.2rem 0.65rem;
+	border-radius: var(--border-radius-full, 9999px);
+	white-space: nowrap;
+}
+
+// ── Body ──────────────────────────────────────────────────────────────────────
+
+.qpp-section-title {
+	font-size: 1rem;
+	font-weight: 700;
+	color: var(--text-color);
+	margin-bottom: 0.25rem;
+}
+
+.qpp-field {
+	display: flex;
+	flex-direction: column;
+
+	.frappe-control {
+		margin-bottom: 0;
+	}
+
+	.control-label {
+		font-size: 0.7rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--text-muted);
+		margin-bottom: 0.3rem;
+	}
+
+	.form-group {
+		margin-bottom: 0;
+	}
+
+	.form-control,
+	.input-with-feedback {
+		border-radius: var(--border-radius-md);
+		border-color: var(--border-color);
+		font-size: 0.925rem;
+		transition: border-color 0.15s, box-shadow 0.15s;
+
+		&:focus {
+			border-color: var(--primary);
+			box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
+			outline: none;
+		}
+	}
+}
+
+// ── Footer ────────────────────────────────────────────────────────────────────
+
+.qpp-submit-btn,
+.qpp-full-form-btn {
+	width: 100%;
+	padding: 0.6rem 1.25rem;
+	font-size: 0.925rem;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	border-radius: var(--border-radius-md);
+	transition: opacity 0.15s;
+
+	&:disabled {
+		opacity: 0.65;
+		cursor: wait;
+	}
+}

@@ -1,6 +1,8 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+from typing import TYPE_CHECKING
+
 import frappe
 import frappe.utils
 from frappe import _, msgprint, throw
@@ -54,6 +56,9 @@ from erpnext.setup.doctype.company.company import update_company_current_month_s
 from erpnext.stock.doctype.delivery_note.delivery_note import update_billed_amount_based_on_so
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
+
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
 
 
 class PartialPaymentValidationError(frappe.ValidationError):
@@ -3272,3 +3277,17 @@ def check_if_return_invoice_linked_with_payment_entry(self):
 			message += " " + ", ".join(payment_entries_link) + " "
 			message += _("to unallocate the amount of this Return Invoice before cancelling it.")
 			frappe.throw(message)
+
+
+@frappe.whitelist()
+def make_quick_payment_entry(  # @dokos
+	sales_invoice: str,
+	posting_date: str,
+	paid_amount: float | None = None,
+	mode_of_payment: str | None = None,
+	reference_no: str | None = None,
+) -> dict:
+	"""Create and submit a Payment Entry for a Sales Invoice from the quick payment panel."""
+	from erpnext.accounts.utils import make_quick_payment_entry as _make
+
+	return _make("Sales Invoice", sales_invoice, posting_date, paid_amount, mode_of_payment, reference_no)
