@@ -85,18 +85,19 @@ class MaterialRequest(BuyingController):
 
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
-		self.status_updater = [
-			{
-				"source_dt": "Material Request Item",
-				"target_dt": "Sales Order Item",
-				"target_field": "requested_qty",
-				"target_parent_dt": "Sales Order",
-				"target_parent_field": "",
-				"join_field": "sales_order_item",
-				"target_ref_field": "stock_qty",
-				"source_field": "stock_qty",
-			}
-		]
+		# @dokos: This validation is too restrictive
+		# self.status_updater = [
+		# 	{
+		# 		"source_dt": "Material Request Item",
+		# 		"target_dt": "Sales Order Item",
+		# 		"target_field": "requested_qty",
+		# 		"target_parent_dt": "Sales Order",
+		# 		"target_parent_field": "",
+		# 		"join_field": "sales_order_item",
+		# 		"target_ref_field": "stock_qty",
+		# 		"source_field": "stock_qty",
+		# 	}
+		# ]
 
 	def check_if_already_pulled(self):
 		pass
