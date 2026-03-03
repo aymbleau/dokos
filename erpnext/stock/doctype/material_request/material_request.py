@@ -85,6 +85,7 @@ class MaterialRequest(BuyingController):
 
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
+		self.status_updater = []
 		# @dokos: This validation is too restrictive
 		# self.status_updater = [
 		# 	{
