@@ -104,7 +104,13 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 			erpnext.accounts.ledger_preview.show_stock_ledger_preview(this.frm);
 		}
 
-		if (doc.docstatus == 1 && doc.outstanding_amount != 0) {
+		if (doc.docstatus == 1 && doc.outstanding_amount > 0) {
+			// @dokos
+			// Quick panel for normal payment receipt; full form accessible from inside the panel
+			this.frm.add_custom_button(__("Payment"), () => this.open_quick_payment_panel(), __("Create"));
+			this.frm.page.set_inner_btn_group_as_primary(__("Create"));
+		} else if (doc.docstatus == 1 && doc.outstanding_amount < 0) {
+			// Negative outstanding (e.g. overpayment / credit note): go straight to full form
 			this.frm.add_custom_button(__("Payment"), () => this.make_payment_entry(), __("Create"));
 			this.frm.page.set_inner_btn_group_as_primary(__("Create"));
 		}
@@ -643,6 +649,17 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 
 	apply_tds(frm) {
 		this.frm.clear_table("tax_withholding_entries");
+	}
+
+	open_quick_payment_panel() {
+		// @dokos
+		if (!this._quick_payment_panel) {
+			this._quick_payment_panel = new erpnext.accounts.QuickPaymentPanel({
+				frm: this.frm,
+				make_payment_entry_fn: this.make_payment_entry.bind(this),
+			});
+		}
+		this._quick_payment_panel.show();
 	}
 };
 

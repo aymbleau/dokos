@@ -2667,3 +2667,47 @@ def build_qb_match_conditions(doctype, user=None) -> list:
 
 def is_immutable_ledger_enabled():
 	return False  # frappe.get_single_value("Accounts Settings", "enable_immutable_ledger") # @dokos
+
+
+def make_quick_payment_entry(  # @dokos
+	doctype: str,
+	docname: str,
+	posting_date: str,
+	paid_amount: float | None = None,
+	mode_of_payment: str | None = None,
+	reference_no: str | None = None,
+) -> dict:
+	"""Create and submit a Payment Entry from the quick payment panel.
+
+	Supports any invoice doctype handled by ``get_payment_entry``
+	(e.g. "Sales Invoice", "Purchase Invoice").
+	"""
+	from erpnext.accounts.doctype.journal_entry.journal_entry import get_default_bank_cash_account
+	from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+
+	doc = frappe.get_doc(doctype, docname)
+
+	# Resolve the bank/cash GL account from mode_of_payment so get_payment_entry
+	# can build a fully-formed PE without navigating to the full form.
+	bank_gl = None
+	if mode_of_payment:
+		bank = get_default_bank_cash_account(doc.company, "Bank", mode_of_payment=mode_of_payment)
+		if not bank:
+			bank = get_default_bank_cash_account(doc.company, "Cash", mode_of_payment=mode_of_payment)
+		if bank:
+			bank_gl = bank.account
+
+	pe = get_payment_entry(
+		doctype, docname, party_amount=flt(paid_amount) if paid_amount else None, bank_account=bank_gl
+	)
+
+	pe.posting_date = posting_date
+	if mode_of_payment:
+		pe.mode_of_payment = mode_of_payment
+	pe.reference_no = reference_no or docname
+	pe.reference_date = posting_date
+
+	pe.insert()
+	pe.submit()
+
+	return {"name": pe.name, "doctype": "Payment Entry"}
