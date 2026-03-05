@@ -8006,7 +8006,7 @@ msgstr "Rapprochement bancaire"
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:1
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.json
 msgid "Bank Reconciliation Statement"
-msgstr "Relevé de rapprochement bancaire"
+msgstr "Etat de rapprochement bancaire"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json
@@ -23015,7 +23015,7 @@ msgstr "Tableau de bord de rapprochement bancaire"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/bank_reconciliation.js:128
 msgid "Go to Bank Reconciliation Statement"
-msgstr "Relevé de rapprochement bancaire"
+msgstr "Etat de rapprochement bancaire"
 
 #. Label of a Card Break in the Quality Workspace
 #: erpnext/quality_management/workspace/quality/quality.json

@@ -1,44 +1,55 @@
 <h2 class="text-center">{%= __("Bank Reconciliation Statement") %}</h2>
-<h4 class="text-center">{%= filters.account && (filters.account + ", "+filters.report_date)  || "" %} {%= filters.company %}</h4>
+<h4 class="text-center">{%= filters.account && (filters.account + ", " + filters.report_date) || "" %} {%= filters.company %}</h4>
 <hr>
 <table class="table table-bordered">
 	<thead>
 		<tr>
-			<th style="width: 15%">{%= __("Posting Date") %}</th>
-			<th style="width: 15%">{%= __("Payment Entry") %}</th>
-			<th style="width: 40%">{%= __("Reference") %}</th>
+			<th style="width: 12%">{%= __("Posting Date") %}</th>
+			<th style="width: 14%">{%= __("Payment Entry") %}</th>
+			<th style="width: 32%">{%= __("Reference") %}</th>
+			<th style="width: 12%">{%= __("Clearance Date") %}</th>
 			<th style="width: 15%; text-align: right;">{%= __("Debit") %}</th>
 			<th style="width: 15%; text-align: right;">{%= __("Credit") %}</th>
 		</tr>
 	</thead>
 	<tbody>
 		{% for(var i=0, l=data.length; i<l; i++) { %}
-			{% if (data[i]["posting_date"]) { %}
-			<tr>
+			{% if (data[i]["is_section_header"]) { %}
+			<tr style="background-color: #f0f0f0;">
+				<td colspan="6" style="font-weight: bold; padding: 8px 6px;">{%= data[i]["payment_entry"] %}</td>
+			</tr>
+			{% } else if (data[i]["is_card_subheader"]) { %}
+			<tr style="background-color: #dbeafe;">
+				<td colspan="6" style="font-style: italic; font-weight: bold; padding: 6px 12px;">&#x1F4B3; {%= data[i]["payment_entry"] %}</td>
+			</tr>
+			{% } else if (data[i]["posting_date"]) { %}
+			<tr{% if (data[i]["is_card_adjustment"]) { %} style="background-color: #fef9c3;"{% } else if (data[i]["is_card"]) { %} style="background-color: #eff6ff;"{% } %}>
 				<td>{%= frappe.datetime.str_to_user(data[i]["posting_date"]) %}</td>
 				<td>{%= data[i]["payment_entry"] %}</td>
-				<td>{%= __("Against") %}: {%= data[i]["against_account"] %}
+				<td>
+					{% if (data[i]["against_account"]) { %}
+						{%= __("Against") %}: {%= data[i]["against_account"] %}
+					{% } %}
 					{% if (data[i]["reference_no"]) { %}
 						<br>{%= __("Reference") %}: {%= data[i]["reference_no"] %}
 						{% if (data[i]["ref_date"]) { %}
-							<br>{%= __("Reference Date") %}: {%= frappe.datetime.str_to_user(data[i]["ref_date"]) %}
+							<br>{%= __("Ref Date") %}: {%= frappe.datetime.str_to_user(data[i]["ref_date"]) %}
 						{% } %}
 					{% } %}
-					{% if (data[i]["clearance_date"]) { %}
-						<br>{%= __("Clearance Date") %}: {%= frappe.datetime.str_to_user(data[i]["clearance_date"]) %}
-					{% } %}
 				</td>
-				<td style="text-align: right">{%= format_currency(data[i]["debit"]) %}</td>
-				<td style="text-align: right">{%= format_currency(data[i]["credit"]) %}</td>
+				<td>{%= data[i]["clearance_date"] ? frappe.datetime.str_to_user(data[i]["clearance_date"]) : "" %}</td>
+				<td style="text-align: right">{%= data[i]["debit"] ? format_currency(data[i]["debit"]) : "" %}</td>
+				<td style="text-align: right">{%= data[i]["credit"] ? format_currency(data[i]["credit"]) : "" %}</td>
+			</tr>
+			{% } else if (data[i]["payment_entry"]) { %}
+			<tr style="font-weight: bold; border-top: 1px solid #aaa;">
+				<td colspan="3" style="text-align: right; padding-right: 10px;">{%= data[i]["payment_entry"] %}</td>
+				<td></td>
+				<td style="text-align: right">{%= data[i]["debit"] ? format_currency(data[i]["debit"]) : "" %}</td>
+				<td style="text-align: right">{%= data[i]["credit"] ? format_currency(data[i]["credit"]) : "" %}</td>
 			</tr>
 			{% } else { %}
-			<tr>
-				<td></td>
-				<td></td>
-				<td>{%= data[i]["payment_entry"] %}</td>
-				<td style="text-align: right">{%= format_currency(data[i]["debit"]) %}</td>
-				<td style="text-align: right">{%= format_currency(data[i]["credit"]) %}</td>
-			</tr>
+			<tr><td colspan="6" style="border: none; padding: 4px;"></td></tr>
 			{% } %}
 		{% } %}
 	</tbody>

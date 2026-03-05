@@ -49,7 +49,9 @@ class BankTransaction(StatusUpdater):
 		party_type: DF.Link | None
 		payment_entries: DF.Table[BankTransactionPayments]
 		reference_number: DF.SmallText | None
-		status: DF.Literal["", "Pending", "Settled", "Unreconciled", "Reconciled", "Cancelled"]
+		status: DF.Literal["", "Pending", "Settled", "Unreconciled", "Reconciled", "Cancelled", "Closed"]
+		total_credit: DF.Currency
+		total_debit: DF.Currency
 		transaction_id: DF.Data | None
 		transaction_type: DF.Data | None
 		unallocated_amount: DF.Currency
@@ -155,8 +157,8 @@ class BankTransaction(StatusUpdater):
 	def on_cancel(self):
 		self.ignore_linked_doctypes = ["GL Entry"]
 
-		self.remove_payment_entries(cancel=True) # @dokos
-		self.set_status(update=True) # @dokos
+		self.remove_payment_entries(cancel=True)  # @dokos
+		self.set_status(update=True)  # @dokos
 
 		for payment_entry in self.payment_entries:
 			self.delink_payment_entry(payment_entry)

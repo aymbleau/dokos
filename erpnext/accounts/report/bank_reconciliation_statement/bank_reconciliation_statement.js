@@ -33,6 +33,35 @@ frappe.query_reports["Bank Reconciliation Statement"] = {
 			fieldtype: "Date",
 			default: frappe.datetime.get_today(),
 			reqd: 1,
+			on_change: function () {
+				const d = frappe.query_report.get_filter_value("report_date");
+				frappe.query_report.set_filter_value("card_expenses_date", d);
+			},
+		},
+		{
+			fieldname: "include_pos_transactions",
+			label: __("Include POS Transactions"),
+			fieldtype: "Check",
+			default: 0,
+		},
+		{
+			fieldname: "include_card_accounts",
+			label: __("Include Card Account Transactions"),
+			fieldtype: "Check",
+			default: 0,
+			description: __(
+				"Show transactions from debit/credit card accounts linked to this bank account (informational only, does not affect the reconciliation)"
+			),
+		},
+		{
+			fieldname: "card_expenses_date",
+			label: __("Card Expenses Up To"),
+			fieldtype: "Date",
+			default: frappe.datetime.get_today(),
+			depends_on: "eval:doc.include_card_accounts == 1",
+			description: __(
+				"Only show card charges linked to a card bank transaction up to this date. Leave blank to show all outstanding card entries."
+			),
 		},
 	],
 	onload: (report) => {
@@ -42,20 +71,41 @@ frappe.query_reports["Bank Reconciliation Statement"] = {
 			});
 		});
 	},
-	formatter: function (value, row, column, data, default_formatter, filter) {
-		if (column.fieldname == "payment_entry" && value == __("Cheques and Deposits incorrectly cleared")) {
-			column.link_onclick =
-				"frappe.query_reports['Bank Reconciliation Statement'].open_utility_report()";
+	formatter: function (value, row, column, data, default_formatter) {
+		if (!value) {
+			value = "";
+		} else {
+			value = default_formatter(value, row, column, data);
 		}
-		return default_formatter(value, row, column, data);
-	},
-	open_utility_report: function () {
-		frappe.route_options = {
-			company: frappe.query_report.get_filter_value("company"),
-			account: frappe.query_report.get_filter_value("account"),
-			report_date: frappe.query_report.get_filter_value("report_date"),
-		};
-		frappe.open_in_new_tab = true;
-		frappe.set_route("query-report", "Cheques and Deposits Incorrectly cleared");
+
+		// Section header rows – grey background
+		if (data && data.is_section_header) {
+			value = `<span style="font-weight: bold;">${value}</span>`;
+			row.forEach((cell) => {
+				cell.style = "background-color: #f5f5f5;";
+			});
+		}
+
+		// Card sub-header rows (one per card account) – blue-tinted header
+		if (data && data.is_card_subheader && column.fieldname == "payment_entry") {
+			value = `<span style="font-style: italic;">&#x1F4B3; ${value}</span>`;
+			row.forEach((cell) => {
+				cell.style = "background-color: #dbeafe; font-weight: bold;";
+			});
+		}
+
+		// Card entries beyond the cutoff date – amber tint (will be reversed in calculation)
+		if (data && data.is_card_adjustment) {
+			row.forEach((cell) => {
+				cell.style = "background-color: #fef9c3;";
+			});
+			// Confirmed card entry rows – light blue tint
+		} else if (data && data.is_card && !data.is_card_subheader) {
+			row.forEach((cell) => {
+				cell.style = "background-color: #eff6ff;";
+			});
+		}
+
+		return value;
 	},
 };
