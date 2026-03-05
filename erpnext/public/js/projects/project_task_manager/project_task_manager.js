@@ -14,7 +14,7 @@ erpnext.ui.project_task_manager = class ProjectTaskManager {
 		this.setup_layout();
 		await frappe.require([
 			"assets/frappe/node_modules/frappe-gantt/dist/frappe-gantt.css",
-			"assets/frappe/node_modules/frappe-gantt/dist/frappe-gantt.min.js",
+			"assets/frappe/node_modules/frappe-gantt/dist/frappe-gantt.umd.js",
 		]);
 		await this.refresh();
 	}

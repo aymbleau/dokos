@@ -8,19 +8,17 @@
  "document_type": "Setup",
  "engine": "InnoDB",
  "field_order": [
-  "dashboard_tab",
-  "détails_tab",
   "naming_series",
   "project_name",
   "status",
   "project_type",
+  "is_active",
   "percent_complete_method",
+  "percent_complete",
   "column_break_5",
   "project_template",
   "priority",
   "department",
-  "is_active",
-  "percent_complete",
   "section_break_18",
   "expected_start_date",
   "actual_start_date",
@@ -28,6 +26,8 @@
   "column_break_20",
   "expected_end_date",
   "actual_end_date",
+  "tasks_tab",
+  "tasks_html",
   "costing_tab",
   "project_details",
   "estimated_costing",
@@ -210,7 +210,7 @@
   {
    "fieldname": "users_section",
    "fieldtype": "Section Break",
-   "label": "Users"
+   "label": "Users (Portal Access)"
   },
   {
    "description": "Project will be accessible on the website to these users",
@@ -463,7 +463,7 @@
   {
    "fieldname": "costing_tab",
    "fieldtype": "Tab Break",
-   "label": "Costing"
+   "label": "Financial Information"
   },
   {
    "fieldname": "monitor_progress_tab",
@@ -480,13 +480,23 @@
    "fieldtype": "Tab Break",
    "label": "Connections",
    "show_dashboard": 1
+  },
+  {
+   "fieldname": "tasks_tab",
+   "fieldtype": "Tab Break",
+   "label": "Tasks"
+  },
+  {
+   "fieldname": "tasks_html",
+   "fieldtype": "HTML",
+   "label": "Tasks"
   }
  ],
  "icon": "puzzle",
  "idx": 29,
  "links": [],
  "max_attachments": 4,
- "modified": "2026-03-04 11:09:55.253367",
+ "modified": "2026-03-05 16:33:52.777358",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",
