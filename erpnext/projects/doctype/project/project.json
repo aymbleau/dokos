@@ -8,8 +8,6 @@
  "document_type": "Setup",
  "engine": "InnoDB",
  "field_order": [
-  "dashboard_tab",
-  "détails_tab",
   "naming_series",
   "project_name",
   "status",
@@ -19,28 +17,18 @@
   "percent_complete",
   "column_break_5",
   "project_template",
-  "expected_start_date",
-  "expected_end_date",
   "priority",
   "department",
-  "customer_details",
-  "customer",
-  "column_break_14",
-  "sales_order",
-  "section_break0",
-  "notes",
   "section_break_18",
+  "expected_start_date",
   "actual_start_date",
   "actual_time",
   "column_break_20",
+  "expected_end_date",
   "actual_end_date",
   "tasks_tab",
   "tasks_html",
-  "portal_tab",
-  "users_section",
-  "users",
-  "copied_from",
-  "financial_information_tab",
+  "costing_tab",
   "project_details",
   "estimated_costing",
   "total_costing_amount",
@@ -56,8 +44,7 @@
   "gross_margin",
   "column_break_37",
   "per_gross_margin",
-  "progress_monitoring_tab",
-  "monitor_progress",
+  "monitor_progress_tab",
   "collect_progress",
   "holiday_list",
   "frequency",
@@ -70,7 +57,18 @@
   "weekly_time_to_send",
   "column_break_45",
   "subject",
-  "message"
+  "message",
+  "more_info_tab",
+  "customer_details",
+  "customer",
+  "column_break_14",
+  "sales_order",
+  "users_section",
+  "users",
+  "copied_from",
+  "section_break0",
+  "notes",
+  "connections_tab"
  ],
  "fields": [
   {
@@ -212,7 +210,7 @@
   {
    "fieldname": "users_section",
    "fieldtype": "Section Break",
-   "label": "Users"
+   "label": "Users (Portal Access)"
   },
   {
    "description": "Project will be accessible on the website to these users",
@@ -247,7 +245,7 @@
    "collapsible": 1,
    "fieldname": "section_break_18",
    "fieldtype": "Section Break",
-   "label": "Start and End Dates"
+   "label": "Timeline"
   },
   {
    "fieldname": "actual_start_date",
@@ -370,11 +368,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "monitor_progress",
-   "fieldtype": "Section Break",
-   "label": "Monitor Progress"
-  },
-  {
    "default": "0",
    "fieldname": "collect_progress",
    "fieldtype": "Check",
@@ -468,30 +461,25 @@
    "mandatory_depends_on": "collect_progress"
   },
   {
-   "fieldname": "dashboard_tab",
-   "fieldtype": "Tab Break",
-   "label": "Dashboard",
-   "show_dashboard": 1
-  },
-  {
-   "fieldname": "détails_tab",
-   "fieldtype": "Tab Break",
-   "label": "Détails"
-  },
-  {
-   "fieldname": "portal_tab",
-   "fieldtype": "Tab Break",
-   "label": "Portal"
-  },
-  {
-   "fieldname": "financial_information_tab",
+   "fieldname": "costing_tab",
    "fieldtype": "Tab Break",
    "label": "Financial Information"
   },
   {
-   "fieldname": "progress_monitoring_tab",
+   "fieldname": "monitor_progress_tab",
    "fieldtype": "Tab Break",
-   "label": "Progress Monitoring"
+   "label": "Progress"
+  },
+  {
+   "fieldname": "more_info_tab",
+   "fieldtype": "Tab Break",
+   "label": "More Info"
+  },
+  {
+   "fieldname": "connections_tab",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
   },
   {
    "fieldname": "tasks_tab",
@@ -501,14 +489,14 @@
   {
    "fieldname": "tasks_html",
    "fieldtype": "HTML",
-   "label": "Tasks HTML"
+   "label": "Tasks"
   }
  ],
  "icon": "puzzle",
  "idx": 29,
  "links": [],
  "max_attachments": 4,
- "modified": "2026-02-27 15:52:32.442435",
+ "modified": "2026-03-05 16:33:52.777358",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",
