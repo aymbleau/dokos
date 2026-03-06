@@ -10,11 +10,11 @@
  "label": "Organization",
  "link_to": "Organization",
  "link_type": "Workspace Sidebar",
- "modified": "2026-02-24 17:59:39.885360",
+ "modified": "2026-03-06 18:54:58.271079",
  "modified_by": "Administrator",
  "name": "Organization",
  "owner": "Administrator",
- "parent_icon": "",
+ "parent_icon": "Dokos",
  "restrict_removal": 0,
  "roles": [],
  "standard": 1
