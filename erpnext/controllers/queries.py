@@ -957,10 +957,8 @@ def get_payment_terms_for_references(
 
 
 @frappe.whitelist()
-@frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-@frappe.validate_and_sanitize_search_inputs
-def get_uoms(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
+def get_uoms(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):  # @dokos
 	UOM = frappe.qb.DocType("UOM")
 	uom_list = []
 
