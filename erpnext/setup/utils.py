@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+from typing import TYPE_CHECKING
 
 import frappe
 from frappe import _
@@ -9,6 +10,9 @@ from frappe.utils.data import now_datetime
 from frappe.utils.nestedset import get_root_of
 
 from erpnext import get_default_company
+
+if TYPE_CHECKING:
+	from frappe.core.doctype.system_settings.system_settings import SystemSettings
 
 
 def before_tests():
@@ -222,6 +226,24 @@ def set_defaults_for_tests():
 	for key, value in defaults.items():
 		frappe.db.set_default(key, value)
 	frappe.db.set_single_value("Stock Settings", "auto_insert_price_list_rate_if_missing", 0)
+
+	system_settings: SystemSettings = frappe.get_single("System Settings")  # type: ignore # @dokos
+	system_settings.float_precision = "2"
+	system_settings.currency_precision = "2"
+	system_settings.save()
+
+	# Set default value for Item.is_stock_item to 1
+	frappe.get_doc(  # @dokos
+		{
+			"doctype": "Property Setter",
+			"doctype_or_field": "DocField",
+			"doc_type": "Item",
+			"field_name": "is_stock_item",
+			"property": "default",
+			"property_type": "Check",
+			"value": "1",
+		}
+	).insert(ignore_permissions=True)
 
 	frappe.db.set_single_value("Stock Settings", "enable_serial_and_batch_no_for_item", 1)
 
