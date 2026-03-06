@@ -189,7 +189,7 @@ class TestQuotation(IntegrationTestCase):
 
 		quotation.insert()
 
-		self.assertFalse(quotation.get("payment_schedule"))  # @dokos
+		self.assertTrue(quotation.payment_schedule)
 
 	@IntegrationTestCase.change_settings(
 		"Accounts Settings",
@@ -206,7 +206,7 @@ class TestQuotation(IntegrationTestCase):
 
 		sales_order = make_sales_order(quotation.name)
 
-		self.assertFalse(sales_order.get("payment_schedule"))
+		self.assertTrue(sales_order.get("payment_schedule"))
 
 	def test_do_not_add_ordered_items_in_new_sales_order(self):
 		from erpnext.selling.doctype.quotation.quotation import make_sales_order
