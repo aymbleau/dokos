@@ -11,11 +11,11 @@
  "label": "Payments",
  "link_to": "Payments",
  "link_type": "Workspace Sidebar",
- "modified": "2026-01-27 18:31:59.617181",
+ "modified": "2026-03-08 12:00:36.359750",
  "modified_by": "Administrator",
  "name": "Payments",
  "owner": "Administrator",
- "parent_icon": "Accounting",
+ "parent_icon": "Dokos",
  "restrict_removal": 0,
  "roles": [],
  "standard": 1

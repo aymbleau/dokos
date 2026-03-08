@@ -1,0 +1,75 @@
+{
+ "button_view": "New",
+ "creation": "2026-03-08 00:00:00",
+ "docstatus": 0,
+ "doctype": "Summary Card",
+ "dt": "Purchase Invoice",
+ "icon": "liabilities",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Purchase Invoices",
+ "modified": "2026-03-08 15:28:52.536787",
+ "modified_by": "Administrator",
+ "module": "Buying",
+ "name": "Purchase Invoices",
+ "owner": "Administrator",
+ "rows": [
+  {
+   "collapsible": 0,
+   "color": "#e74c3c",
+   "counter_format": "#",
+   "filters_code": "[\n['Purchase Invoice', 'docstatus', '=', 1],\n['Purchase Invoice', 'is_return', '=', 0],\n]",
+   "icon_first": 0,
+   "label": "Payables",
+   "type": "Section Break"
+  },
+  {
+   "collapsible": 0,
+   "color": "#f39c12",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Purchase Invoice', 'outstanding_amount', '>', 0],\n]",
+   "icon_first": 0,
+   "label": "Unpaid",
+   "type": "Count"
+  },
+  {
+   "collapsible": 0,
+   "color": "#e74c3c",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Purchase Invoice', 'status', '=', 'Overdue'],\n]",
+   "icon_first": 0,
+   "label": "Overdue",
+   "type": "Count"
+  },
+  {
+   "collapsible": 1,
+   "color": "#2ecc71",
+   "counter_format": "#",
+   "filters_code": "[\n['Purchase Invoice', 'docstatus', '=', 1],\n['Purchase Invoice', 'is_return', '=', 0],\n['Purchase Invoice', 'posting_date', '>=', month_start],\n['Purchase Invoice', 'posting_date', '<=', month_end],\n]",
+   "icon_first": 0,
+   "label": "This Month",
+   "type": "Section Break"
+  },
+  {
+   "collapsible": 0,
+   "color": "#2ecc71",
+   "counter_format": "#",
+   "filters_code": "parent_filters",
+   "icon_first": 0,
+   "label": "Invoiced",
+   "type": "Count"
+  },
+  {
+   "collapsible": 0,
+   "color": "#27ae60",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Purchase Invoice', 'outstanding_amount', '=', 0],\n]",
+   "icon_first": 0,
+   "label": "Fully Paid",
+   "type": "Count"
+  }
+ ],
+ "show_assigned_to_me": 0,
+ "show_liked_by_me": 0
+}

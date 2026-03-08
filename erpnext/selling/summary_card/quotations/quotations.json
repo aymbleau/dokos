@@ -1,0 +1,75 @@
+{
+ "button_view": "New",
+ "creation": "2026-03-08 00:00:00",
+ "docstatus": 0,
+ "doctype": "Summary Card",
+ "dt": "Quotation",
+ "icon": "shopping-cart",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Quotations",
+ "modified": "2026-03-08 15:29:10.786180",
+ "modified_by": "Administrator",
+ "module": "Selling",
+ "name": "Quotations",
+ "owner": "Administrator",
+ "rows": [
+  {
+   "collapsible": 0,
+   "color": "#f39c12",
+   "counter_format": "#",
+   "filters_code": "[\n['Quotation', 'docstatus', '=', 1],\n['Quotation', 'status', '=', 'Open'],\n]",
+   "icon_first": 0,
+   "label": "Open Pipeline",
+   "type": "Section Break"
+  },
+  {
+   "collapsible": 0,
+   "color": "#f39c12",
+   "counter_format": "#",
+   "filters_code": "parent_filters",
+   "icon_first": 0,
+   "label": "Total Open",
+   "type": "Count"
+  },
+  {
+   "collapsible": 0,
+   "color": "#e74c3c",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Quotation', 'valid_till', '>=', month_start],\n['Quotation', 'valid_till', '<=', month_end],\n]",
+   "icon_first": 0,
+   "label": "Expiring This Month",
+   "type": "Count"
+  },
+  {
+   "collapsible": 1,
+   "color": "#2ecc71",
+   "counter_format": "#",
+   "filters_code": "[\n['Quotation', 'docstatus', '=', 1],\n['Quotation', 'transaction_date', '>=', month_start],\n['Quotation', 'transaction_date', '<=', month_end],\n]",
+   "icon_first": 0,
+   "label": "This Month Outcome",
+   "type": "Section Break"
+  },
+  {
+   "collapsible": 0,
+   "color": "#2ecc71",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Quotation', 'status', '=', 'Ordered'],\n]",
+   "icon_first": 0,
+   "label": "Ordered",
+   "type": "Count"
+  },
+  {
+   "collapsible": 0,
+   "color": "#e74c3c",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Quotation', 'status', '=', 'Expired'],\n]",
+   "icon_first": 0,
+   "label": "Expired",
+   "type": "Count"
+  }
+ ],
+ "show_assigned_to_me": 1,
+ "show_liked_by_me": 0
+}

@@ -1,5 +1,6 @@
 {
  "aggregate_function_based_on": "base_net_total",
+ "background_color": "",
  "color": "#B4CD29",
  "creation": "2020-07-20 21:01:02.367127",
  "docstatus": 0,
@@ -12,11 +13,12 @@
  "is_public": 1,
  "is_standard": 1,
  "label": "Annual Purchase",
- "modified": "2024-12-05 12:00:00.000000",
+ "modified": "2026-03-08 15:06:37.783301",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Annual Purchase",
  "owner": "Administrator",
+ "show_full_number": 0,
  "show_percentage_stats": 1,
  "stats_time_interval": "Monthly",
  "type": "Document Type"
