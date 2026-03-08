@@ -1,0 +1,75 @@
+{
+ "button_view": "New",
+ "creation": "2026-03-08 00:00:00",
+ "docstatus": 0,
+ "doctype": "Summary Card",
+ "dt": "Material Request",
+ "icon": "box",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Material Requests",
+ "modified": "2026-03-08 15:27:32.579189",
+ "modified_by": "Administrator",
+ "module": "Buying",
+ "name": "Material Requests",
+ "owner": "Administrator",
+ "rows": [
+  {
+   "collapsible": 0,
+   "color": "#f39c12",
+   "counter_format": "#",
+   "filters_code": "[\n['Material Request', 'docstatus', '=', 1],\n['Material Request', 'status', 'not in', ['Stopped', 'Cancelled', 'Ordered']],\n]",
+   "icon_first": 0,
+   "label": "Pending Procurement",
+   "type": "Section Break"
+  },
+  {
+   "collapsible": 0,
+   "color": "#f39c12",
+   "counter_format": "#",
+   "filters_code": "parent_filters",
+   "icon_first": 0,
+   "label": "Total Open",
+   "type": "Count"
+  },
+  {
+   "collapsible": 0,
+   "color": "#e67e22",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Material Request', 'status', '=', 'Partially Ordered'],\n]",
+   "icon_first": 0,
+   "label": "Partially Ordered",
+   "type": "Count"
+  },
+  {
+   "collapsible": 1,
+   "color": "#2ecc71",
+   "counter_format": "#",
+   "filters_code": "[\n['Material Request', 'docstatus', '=', 1],\n['Material Request', 'transaction_date', '>=', month_start],\n['Material Request', 'transaction_date', '<=', month_end],\n]",
+   "icon_first": 0,
+   "label": "This Month",
+   "type": "Section Break"
+  },
+  {
+   "collapsible": 0,
+   "color": "#2ecc71",
+   "counter_format": "#",
+   "filters_code": "parent_filters",
+   "icon_first": 0,
+   "label": "Requested",
+   "type": "Count"
+  },
+  {
+   "collapsible": 0,
+   "color": "#27ae60",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Material Request', 'status', '=', 'Ordered'],\n]",
+   "icon_first": 0,
+   "label": "Fulfilled",
+   "type": "Count"
+  }
+ ],
+ "show_assigned_to_me": 1,
+ "show_liked_by_me": 0
+}

@@ -1,0 +1,75 @@
+{
+ "button_view": "New",
+ "creation": "2026-03-08 00:00:00",
+ "docstatus": 0,
+ "doctype": "Summary Card",
+ "dt": "Purchase Order",
+ "icon": "buying",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Purchase Orders",
+ "modified": "2026-03-08 15:27:52.980730",
+ "modified_by": "Administrator",
+ "module": "Buying",
+ "name": "Purchase Orders",
+ "owner": "Administrator",
+ "rows": [
+  {
+   "collapsible": 0,
+   "color": "#f39c12",
+   "counter_format": "#",
+   "filters_code": "[\n['Purchase Order', 'docstatus', '=', 1],\n]",
+   "icon_first": 0,
+   "label": "Active Orders",
+   "type": "Section Break"
+  },
+  {
+   "collapsible": 0,
+   "color": "#e67e22",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Purchase Order', 'status', '=', 'To Receive and Bill'],\n]",
+   "icon_first": 0,
+   "label": "To Receive and Bill",
+   "type": "Count"
+  },
+  {
+   "collapsible": 0,
+   "color": "#3498db",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Purchase Order', 'status', '=', 'To Receive'],\n]",
+   "icon_first": 0,
+   "label": "To Receive",
+   "type": "Count"
+  },
+  {
+   "collapsible": 0,
+   "color": "#9b59b6",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Purchase Order', 'status', '=', 'To Bill'],\n]",
+   "icon_first": 0,
+   "label": "To Bill",
+   "type": "Count"
+  },
+  {
+   "collapsible": 1,
+   "color": "#2ecc71",
+   "counter_format": "#",
+   "filters_code": "[\n['Purchase Order', 'docstatus', '=', 1],\n['Purchase Order', 'transaction_date', '>=', month_start],\n['Purchase Order', 'transaction_date', '<=', month_end],\n]",
+   "icon_first": 0,
+   "label": "This Month",
+   "type": "Section Break"
+  },
+  {
+   "collapsible": 0,
+   "color": "#2ecc71",
+   "counter_format": "#",
+   "filters_code": "parent_filters",
+   "icon_first": 0,
+   "label": "Confirmed",
+   "type": "Count"
+  }
+ ],
+ "show_assigned_to_me": 1,
+ "show_liked_by_me": 0
+}

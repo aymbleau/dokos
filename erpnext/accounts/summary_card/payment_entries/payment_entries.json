@@ -1,0 +1,75 @@
+{
+ "button_view": "New",
+ "creation": "2026-03-08 00:00:00",
+ "docstatus": 0,
+ "doctype": "Summary Card",
+ "dt": "Payment Entry",
+ "icon": "credit-card",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Payment Entries",
+ "modified": "2026-03-08 15:28:16.339097",
+ "modified_by": "Administrator",
+ "module": "Accounts",
+ "name": "Payment Entries",
+ "owner": "Administrator",
+ "rows": [
+  {
+   "collapsible": 0,
+   "color": "#f39c12",
+   "counter_format": "#",
+   "filters_code": "[\n['Payment Entry', 'docstatus', '=', 1],\n['Payment Entry', 'unallocated_amount', '>', 0],\n]",
+   "icon_first": 0,
+   "label": "Unallocated",
+   "type": "Section Break"
+  },
+  {
+   "collapsible": 0,
+   "color": "#2ecc71",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Payment Entry', 'payment_type', '=', 'Receive'],\n]",
+   "icon_first": 0,
+   "label": "Incoming to Allocate",
+   "type": "Count"
+  },
+  {
+   "collapsible": 0,
+   "color": "#e74c3c",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Payment Entry', 'payment_type', '=', 'Pay'],\n]",
+   "icon_first": 0,
+   "label": "Outgoing to Allocate",
+   "type": "Count"
+  },
+  {
+   "collapsible": 1,
+   "color": "#3498db",
+   "counter_format": "#",
+   "filters_code": "[\n['Payment Entry', 'docstatus', '=', 1],\n['Payment Entry', 'posting_date', '>=', month_start],\n['Payment Entry', 'posting_date', '<=', month_end],\n]",
+   "icon_first": 0,
+   "label": "This Month",
+   "type": "Section Break"
+  },
+  {
+   "collapsible": 0,
+   "color": "#2ecc71",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Payment Entry', 'payment_type', '=', 'Receive'],\n]",
+   "icon_first": 0,
+   "label": "Received",
+   "type": "Count"
+  },
+  {
+   "collapsible": 0,
+   "color": "#e74c3c",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Payment Entry', 'payment_type', '=', 'Pay'],\n]",
+   "icon_first": 0,
+   "label": "Paid",
+   "type": "Count"
+  }
+ ],
+ "show_assigned_to_me": 1,
+ "show_liked_by_me": 0
+}

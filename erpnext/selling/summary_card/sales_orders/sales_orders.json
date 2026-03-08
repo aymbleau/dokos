@@ -1,0 +1,75 @@
+{
+ "button_view": "New",
+ "creation": "2026-03-08 00:00:00",
+ "docstatus": 0,
+ "doctype": "Summary Card",
+ "dt": "Sales Order",
+ "icon": "sell",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Sales Orders",
+ "modified": "2026-03-08 15:29:21.694245",
+ "modified_by": "Administrator",
+ "module": "Selling",
+ "name": "Sales Orders",
+ "owner": "Administrator",
+ "rows": [
+  {
+   "collapsible": 0,
+   "color": "#f39c12",
+   "counter_format": "#",
+   "filters_code": "[\n['Sales Order', 'docstatus', '=', 1],\n]",
+   "icon_first": 0,
+   "label": "Active Orders",
+   "type": "Section Break"
+  },
+  {
+   "collapsible": 0,
+   "color": "#e67e22",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Sales Order', 'status', '=', 'To Deliver and Bill'],\n]",
+   "icon_first": 0,
+   "label": "To Deliver and Bill",
+   "type": "Count"
+  },
+  {
+   "collapsible": 0,
+   "color": "#3498db",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Sales Order', 'status', '=', 'To Deliver'],\n]",
+   "icon_first": 0,
+   "label": "To Deliver",
+   "type": "Count"
+  },
+  {
+   "collapsible": 0,
+   "color": "#9b59b6",
+   "counter_format": "#",
+   "filters_code": "parent_filters + [\n['Sales Order', 'status', '=', 'To Bill'],\n]",
+   "icon_first": 0,
+   "label": "To Bill",
+   "type": "Count"
+  },
+  {
+   "collapsible": 1,
+   "color": "#2ecc71",
+   "counter_format": "#",
+   "filters_code": "[\n['Sales Order', 'docstatus', '=', 1],\n['Sales Order', 'transaction_date', '>=', month_start],\n['Sales Order', 'transaction_date', '<=', month_end],\n]",
+   "icon_first": 0,
+   "label": "This Month",
+   "type": "Section Break"
+  },
+  {
+   "collapsible": 0,
+   "color": "#2ecc71",
+   "counter_format": "#",
+   "filters_code": "parent_filters",
+   "icon_first": 0,
+   "label": "Confirmed",
+   "type": "Count"
+  }
+ ],
+ "show_assigned_to_me": 1,
+ "show_liked_by_me": 0
+}

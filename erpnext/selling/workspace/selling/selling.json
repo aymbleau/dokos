@@ -1,16 +1,7 @@
 {
  "app": "erpnext",
- "charts": [
-  {
-   "chart_name": "Top Selling Groups",
-   "label": "Top Selling Groups"
-  },
-  {
-   "chart_name": "Top Selling Items",
-   "label": "Top Selling Items"
-  }
- ],
- "content": "[{\"id\":\"vBSf8Vi9U8\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Sales Order Trends\",\"col\":12}},{\"id\":\"aW2i5R5GRP\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"43fzlS1qZg\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales Orders\",\"col\":4}},{\"id\":\"jhtxl-XOGi\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Sales Amount\",\"col\":4}},{\"id\":\"0Ioq-P11FP\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Order Value\",\"col\":4}},{\"id\":\"1it3dCOnm6\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Quick Access</b></span>\",\"col\":12}},{\"id\":\"0BcePLg0g1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Reports &amp; Masters</b></span>\",\"col\":12}},{\"id\":\"uze5dJ1ipL\",\"type\":\"card\",\"data\":{\"card_name\":\"Selling\",\"col\":4}},{\"id\":\"3j2fYwMAkq\",\"type\":\"card\",\"data\":{\"card_name\":\"Point of Sale\",\"col\":4}},{\"id\":\"xImm8NepFt\",\"type\":\"card\",\"data\":{\"card_name\":\"Items and Pricing\",\"col\":4}},{\"id\":\"6MjIe7KCQo\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}},{\"id\":\"lBu2EKgmJF\",\"type\":\"card\",\"data\":{\"card_name\":\"Key Reports\",\"col\":4}},{\"id\":\"1ARHrjg4kI\",\"type\":\"card\",\"data\":{\"card_name\":\"Other Reports\",\"col\":4}}]",
+ "charts": [],
+ "content": "[{\"id\":\"hdr_pipeline\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Sales Pipeline</b></span>\",\"col\":12}},{\"id\":\"nc_open_quotations\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Open Quotations\",\"col\":4}},{\"id\":\"nc_exp_quotations\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Quotations Expiring This Month\",\"col\":4}},{\"id\":\"nc_active_customers\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Active Customers\",\"col\":4}},{\"id\":\"hdr_fulfillment\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Order Fulfillment</b></span>\",\"col\":12}},{\"id\":\"nc_to_deliver\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales Orders to Deliver\",\"col\":4}},{\"id\":\"nc_to_bill\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales Orders to Bill\",\"col\":4}},{\"id\":\"nc_orders_count\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales Orders Count\",\"col\":4}},{\"id\":\"hdr_revenue\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Revenue</b></span>\",\"col\":12}},{\"id\":\"nc_monthly_revenue\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Invoiced This Month\",\"col\":4}},{\"id\":\"nc_annual_sales\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Annual Sales\",\"col\":4}},{\"id\":\"nc_avg_order_value\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Sales Order Value\",\"col\":4}},{\"id\":\"nc_outstanding\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Outstanding Receivables\",\"col\":12}},{\"id\":\"spacer_1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"hdr_documents\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Documents</b></span>\",\"col\":12}},{\"id\":\"sc_quotations\",\"type\":\"summary_card\",\"data\":{\"summary_card_name\":\"Quotations\",\"col\":4}},{\"id\":\"sc_sales_orders\",\"type\":\"summary_card\",\"data\":{\"summary_card_name\":\"Sales Orders\",\"col\":4}},{\"id\":\"sc_sales_invoices\",\"type\":\"summary_card\",\"data\":{\"summary_card_name\":\"Sales Invoices\",\"col\":4}}]",
  "creation": "2020-01-28 11:49:12.092882",
  "custom_blocks": [],
  "docstatus": 0,
@@ -324,22 +315,50 @@
    "type": "Link"
   }
  ],
- "modified": "2026-01-02 17:42:20.131214",
+ "modified": "2026-03-08 14:56:45.333653",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Selling",
  "number_cards": [
   {
-   "label": "Total Sales Amount",
-   "number_card_name": "Total Sales Amount"
+   "label": "Open Quotations",
+   "number_card_name": "Open Quotations"
   },
   {
-   "label": "Sales Orders",
+   "label": "Quotations Expiring This Month",
+   "number_card_name": "Quotations Expiring This Month"
+  },
+  {
+   "label": "Active Customers",
+   "number_card_name": "Active Customers"
+  },
+  {
+   "label": "Sales Orders to Deliver",
+   "number_card_name": "Sales Orders to Deliver"
+  },
+  {
+   "label": "Sales Orders to Bill",
+   "number_card_name": "Sales Orders to Bill"
+  },
+  {
+   "label": "Sales Orders Count",
    "number_card_name": "Sales Orders Count"
   },
   {
-   "label": "Average Order Value",
+   "label": "Invoiced This Month",
+   "number_card_name": "Invoiced This Month"
+  },
+  {
+   "label": "Annual Sales",
+   "number_card_name": "Annual Sales"
+  },
+  {
+   "label": "Average Sales Order Value",
    "number_card_name": "Average Sales Order Value"
+  },
+  {
+   "label": "Outstanding Receivables",
+   "number_card_name": "Outstanding Receivables"
   }
  ],
  "owner": "Administrator",

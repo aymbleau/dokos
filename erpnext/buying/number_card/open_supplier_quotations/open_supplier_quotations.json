@@ -1,0 +1,22 @@
+{
+ "color": "#3498db",
+ "creation": "2026-03-08 00:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Supplier Quotation",
+ "dynamic_filters_json": "[[\"Supplier Quotation\",\"company\",\"=\",\"frappe.defaults.get_user_default(\\\"Company\\\")\"]]",
+ "filters_json": "[[\"Supplier Quotation\",\"docstatus\",\"=\",\"1\"],[\"Supplier Quotation\",\"status\",\"not in\",[\"Ordered\",\"Expired\",\"Lost\"]]]",
+ "function": "Count",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Open Supplier Quotations",
+ "modified": "2026-03-08 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Buying",
+ "name": "Open Supplier Quotations",
+ "owner": "Administrator",
+ "show_percentage_stats": 1,
+ "stats_time_interval": "Weekly",
+ "type": "Document Type"
+}

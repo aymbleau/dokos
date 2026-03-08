@@ -1,16 +1,7 @@
 {
  "app": "erpnext",
- "charts": [
-  {
-   "chart_name": "Top Purchasing Groups",
-   "label": "Top Purchasing Groups"
-  },
-  {
-   "chart_name": "Top Purchased Items",
-   "label": "Top Purchased Items"
-  }
- ],
- "content": "[{\"id\":\"j3dJGo8Ok6\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Purchase Order Trends\",\"col\":12}},{\"id\":\"k75jSq2D6Z\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Purchase Orders Count\",\"col\":4}},{\"id\":\"UPXys0lQLj\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Purchase Amount\",\"col\":4}},{\"id\":\"yQGK3eb2hg\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Order Values\",\"col\":4}},{\"id\":\"oN7lXSwQji\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"Xe2GVLOq8J\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Reports &amp; Masters</b></span>\",\"col\":12}},{\"id\":\"QwqyG6XuUt\",\"type\":\"card\",\"data\":{\"card_name\":\"Buying\",\"col\":4}},{\"id\":\"bTPjOxC_N_\",\"type\":\"card\",\"data\":{\"card_name\":\"Items & Pricing\",\"col\":4}},{\"id\":\"87ht0HIneb\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}},{\"id\":\"EDOsBOmwgw\",\"type\":\"card\",\"data\":{\"card_name\":\"Supplier\",\"col\":4}},{\"id\":\"oWNNIiNb2i\",\"type\":\"card\",\"data\":{\"card_name\":\"Supplier Scorecard\",\"col\":4}},{\"id\":\"7F_13-ihHB\",\"type\":\"card\",\"data\":{\"card_name\":\"Key Reports\",\"col\":4}},{\"id\":\"pfwiLvionl\",\"type\":\"card\",\"data\":{\"card_name\":\"Other Reports\",\"col\":4}},{\"id\":\"8ySDy6s4qn\",\"type\":\"card\",\"data\":{\"card_name\":\"Regional\",\"col\":4}}]",
+ "charts": [],
+ "content": "[{\"id\":\"hdr_pipeline\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Procurement Pipeline</b></span>\",\"col\":12}},{\"id\":\"nc_open_mr\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Open Material Requests\",\"col\":4}},{\"id\":\"nc_open_sq\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Open Supplier Quotations\",\"col\":4}},{\"id\":\"nc_active_suppliers\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Active Suppliers\",\"col\":4}},{\"id\":\"hdr_fulfillment\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Order Fulfillment</b></span>\",\"col\":12}},{\"id\":\"nc_to_receive\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Purchase Orders to Receive\",\"col\":4}},{\"id\":\"nc_to_bill\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Purchase Orders to Bill\",\"col\":4}},{\"id\":\"nc_orders_count\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Purchase Orders Count\",\"col\":4}},{\"id\":\"hdr_spend\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Spend</b></span>\",\"col\":12}},{\"id\":\"nc_invoiced_month\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Invoiced This Month\",\"col\":4}},{\"id\":\"nc_annual_purchase\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Annual Purchase\",\"col\":4}},{\"id\":\"nc_avg_order\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Average Order Values\",\"col\":4}},{\"id\":\"nc_payables\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Outstanding Payables\",\"col\":12}},{\"id\":\"spacer_1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"hdr_documents\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Documents</b></span>\",\"col\":12}},{\"id\":\"sc_material_requests\",\"type\":\"summary_card\",\"data\":{\"summary_card_name\":\"Material Requests\",\"col\":4}},{\"id\":\"sc_purchase_orders\",\"type\":\"summary_card\",\"data\":{\"summary_card_name\":\"Purchase Orders\",\"col\":4}},{\"id\":\"sc_purchase_invoices\",\"type\":\"summary_card\",\"data\":{\"summary_card_name\":\"Purchase Invoices\",\"col\":4}}]",
  "creation": "2020-01-28 11:50:26.195467",
  "custom_blocks": [],
  "docstatus": 0,
@@ -360,22 +351,50 @@
    "type": "Link"
   }
  ],
- "modified": "2026-01-02 14:55:59.078773",
+ "modified": "2026-03-08 15:12:00.000000",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Buying",
  "number_cards": [
   {
+   "label": "Open Material Requests",
+   "number_card_name": "Open Material Requests"
+  },
+  {
+   "label": "Open Supplier Quotations",
+   "number_card_name": "Open Supplier Quotations"
+  },
+  {
+   "label": "Active Suppliers",
+   "number_card_name": "Active Suppliers"
+  },
+  {
+   "label": "Purchase Orders to Receive",
+   "number_card_name": "Purchase Orders to Receive"
+  },
+  {
+   "label": "Purchase Orders to Bill",
+   "number_card_name": "Purchase Orders to Bill"
+  },
+  {
    "label": "Purchase Orders Count",
    "number_card_name": "Purchase Orders Count"
   },
   {
-   "label": "Total Purchase Amount",
-   "number_card_name": "Total Purchase Amount"
+   "label": "Invoiced This Month",
+   "number_card_name": "Invoiced This Month"
+  },
+  {
+   "label": "Annual Purchase",
+   "number_card_name": "Annual Purchase"
   },
   {
    "label": "Average Order Values",
    "number_card_name": "Average Order Values"
+  },
+  {
+   "label": "Outstanding Payables",
+   "number_card_name": "Outstanding Payables"
   }
  ],
  "owner": "Administrator",
