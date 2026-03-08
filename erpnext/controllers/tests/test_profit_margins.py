@@ -1,0 +1,657 @@
+# Copyright (c) 2026, Dokos SAS and contributors
+# For license information, please see license.txt
+
+"""
+Tests for profit margin and markup percentage calculations across the selling flow.
+
+Covers:
+- set_gross_profit()  - item-level gross profit using different cost rules
+- set_profit_margins() - item-level and header-level percentage calculations
+- Supported doctypes: Quotation, Sales Order, Sales Invoice
+- Calculation rules: Valuation Rate, Last Purchase Rate, Supplier Cost Price
+- unit_cost_price override behaviour
+- additional_costs_amount included in unit cost
+"""
+
+import frappe
+from frappe.tests import IntegrationTestCase
+from frappe.utils import flt, nowdate
+
+from erpnext.stock.doctype.item.test_item import make_item
+from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+COMPANY = "_Test Company"
+WAREHOUSE = "_Test Warehouse - _TC"
+CUSTOMER = "_Test Customer"
+
+
+def _si_in_memory(items_data: list[dict]) -> "frappe.Document":
+	"""Return an unsaved Sales Invoice with the given item rows.
+
+	The document is initialised enough for set_gross_profit / set_profit_margins
+	to work (meta, precision, company currency available).
+	"""
+	si = frappe.new_doc("Sales Invoice")
+	si.company = COMPANY
+	si.customer = CUSTOMER
+	si.posting_date = nowdate()
+	si.currency = "INR"
+	si.conversion_rate = 1.0
+
+	defaults = {
+		"income_account": "Sales - _TC",
+		"expense_account": "Cost of Goods Sold - _TC",
+		"cost_center": "_Test Cost Center - _TC",
+		"warehouse": WAREHOUSE,
+		"qty": 1,
+		"stock_qty": 1,
+		"conversion_factor": 1,
+		"uom": "Nos",
+		"stock_uom": "Nos",
+	}
+
+	for row in items_data:
+		merged = {**defaults, **row}
+		# Align derived fields so calculations are predictable
+		merged.setdefault("stock_uom_rate", merged.get("rate", 0))
+		merged.setdefault("base_rate", merged.get("rate", 0))
+		merged.setdefault("base_amount", merged.get("rate", 0) * merged.get("qty", 1))
+		# In Sales Invoices the stock cost is stored in incoming_rate (not valuation_rate).
+		# Keep both in sync so the "Valuation Rate" calculation rule can read valuation_rate
+		# while remaining consistent with what a real saved SI would contain.
+		if "valuation_rate" in merged and "incoming_rate" not in merged:
+			merged["incoming_rate"] = merged["valuation_rate"]
+		elif "incoming_rate" in merged and "valuation_rate" not in merged:
+			merged["valuation_rate"] = merged["incoming_rate"]
+		si.append("items", merged)
+
+	return si
+
+
+# ---------------------------------------------------------------------------
+# set_gross_profit tests
+# ---------------------------------------------------------------------------
+
+
+class TestSetGrossProfit(IntegrationTestCase):
+	"""Unit-level tests for SellingController.set_gross_profit().
+
+	These tests exercise the method directly on in-memory documents so that
+	they run without any stock / accounting side-effects.
+	"""
+
+	# --- Valuation Rate rule ---------------------------------------------------
+
+	def test_gross_profit_valuation_rate_rule(self):
+		"""Gross profit = (selling_rate - valuation_rate) x qty when rule is 'Valuation Rate'."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 300,
+					"qty": 2,
+					"stock_qty": 2,
+					"stock_uom_rate": 300,
+					"gross_profit_calculation_rule": "Valuation Rate",
+					"valuation_rate": 100,
+				}
+			]
+		)
+		si.set_gross_profit()
+
+		item = si.items[0]
+		expected = flt((300 - 100) * 2, si.precision("amount", item))
+		self.assertEqual(item.gross_profit, expected)  # 400
+
+	def test_gross_profit_valuation_rate_is_default_rule(self):
+		"""When gross_profit_calculation_rule is not set, valuation_rate is the default."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 500,
+					"stock_uom_rate": 500,
+					"valuation_rate": 200,
+					# no gross_profit_calculation_rule
+				}
+			]
+		)
+		si.set_gross_profit()
+		expected = flt((500 - 200) * 1, si.precision("amount", si.items[0]))
+		self.assertEqual(si.items[0].gross_profit, expected)  # 300
+
+	# --- Last Purchase Rate rule -----------------------------------------------
+
+	def test_gross_profit_last_purchase_rate_rule(self):
+		"""Gross profit uses last_purchase_rate as cost when that rule is selected."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 400,
+					"qty": 3,
+					"stock_qty": 3,
+					"stock_uom_rate": 400,
+					"gross_profit_calculation_rule": "Last Purchase Rate",
+					"last_purchase_rate": 150,
+					"valuation_rate": 999,  # should be ignored
+				}
+			]
+		)
+		si.set_gross_profit()
+		item = si.items[0]
+		expected = flt((400 - 150) * 3, si.precision("amount", item))
+		self.assertEqual(item.gross_profit, expected)  # 750
+
+	# --- Supplier Cost Price rule ----------------------------------------------
+
+	def test_gross_profit_supplier_cost_price_rule(self):
+		"""Gross profit uses supplier_unit_cost_price when that rule is selected."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 600,
+					"qty": 1,
+					"stock_qty": 1,
+					"stock_uom_rate": 600,
+					"gross_profit_calculation_rule": "Supplier Cost Price",
+					"supplier_unit_cost_price": 250,
+					"valuation_rate": 999,  # should be ignored
+					"last_purchase_rate": 999,  # should be ignored
+				}
+			]
+		)
+		si.set_gross_profit()
+		item = si.items[0]
+		expected = flt((600 - 250) * 1, si.precision("amount", item))
+		self.assertEqual(item.gross_profit, expected)  # 350
+
+	# --- unit_cost_price override ---------------------------------------------
+
+	def test_unit_cost_price_overrides_calculation_rule(self):
+		"""When unit_cost_price is explicitly set it takes precedence over the rule field."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 500,
+					"stock_uom_rate": 500,
+					"gross_profit_calculation_rule": "Valuation Rate",
+					"valuation_rate": 999,  # should be ignored
+					"unit_cost_price": 200,  # explicit override
+				}
+			]
+		)
+		si.set_gross_profit()
+		item = si.items[0]
+		expected = flt((500 - 200) * 1, si.precision("amount", item))
+		self.assertEqual(item.gross_profit, expected)  # 300
+
+	# --- Sales Invoice cost field invariant -----------------------------------
+
+	def test_si_incoming_rate_equals_valuation_rate(self):
+		"""In a Sales Invoice, incoming_rate is the stock cost field and must equal valuation_rate.
+
+		The helper mirrors the value automatically; this test verifies that invariant
+		holds on the item rows that set_gross_profit will later consume.
+		"""
+		si = _si_in_memory(
+			[
+				{"item_code": "_Test Item", "rate": 300, "valuation_rate": 120},
+				{"item_code": "_Test Item", "rate": 400, "incoming_rate": 150},
+			]
+		)
+		items = si.get("items")
+		# Row provided with valuation_rate only → incoming_rate must be mirrored
+		self.assertEqual(items[0].get("incoming_rate"), items[0].get("valuation_rate"))
+		# Row provided with incoming_rate only → valuation_rate must be mirrored
+		self.assertEqual(items[1].get("valuation_rate"), items[1].get("incoming_rate"))
+
+	# --- Multi-item document --------------------------------------------------
+
+	def test_gross_profit_computed_independently_per_item(self):
+		"""Each item row gets its own gross profit calculation."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 300,
+					"qty": 2,
+					"stock_qty": 2,
+					"stock_uom_rate": 300,
+					"valuation_rate": 100,
+				},
+				{
+					"item_code": "_Test Item",
+					"rate": 500,
+					"qty": 1,
+					"stock_qty": 1,
+					"stock_uom_rate": 500,
+					"valuation_rate": 200,
+				},
+			]
+		)
+		si.set_gross_profit()
+
+		self.assertEqual(
+			si.items[0].gross_profit, flt((300 - 100) * 2, si.precision("amount", si.items[0]))
+		)  # 400
+		self.assertEqual(
+			si.items[1].gross_profit, flt((500 - 200) * 1, si.precision("amount", si.items[1]))
+		)  # 300
+
+
+# ---------------------------------------------------------------------------
+# set_profit_margins tests
+# ---------------------------------------------------------------------------
+
+
+class TestSetProfitMargins(IntegrationTestCase):
+	"""Unit-level tests for SellingController.set_profit_margins()."""
+
+	def _make_si_with_margins(self, rate, unit_cost_price, qty=1, extra_items=None):
+		"""Build an in-memory SI with gross_profit already set (as set_gross_profit would)."""
+		rows = [
+			{
+				"item_code": "_Test Item",
+				"rate": rate,
+				"qty": qty,
+				"stock_qty": qty,
+				"stock_uom_rate": rate,
+				"base_rate": rate,
+				"base_amount": rate * qty,
+				"unit_cost_price": unit_cost_price,
+				"gross_profit": (rate - unit_cost_price) * qty,
+			}
+		]
+		if extra_items:
+			rows.extend(extra_items)
+		return _si_in_memory(rows)
+
+	# --- Item-level percentages -----------------------------------------------
+
+	def test_item_gross_profit_percentage(self):
+		"""item.gross_profit_percentage = gross_profit / (unit_cost_price x qty) x 100."""
+		# rate=300, cost=100, qty=2 → gp=400, gp%=400/(100x2)x100=200
+		si = self._make_si_with_margins(rate=300, unit_cost_price=100, qty=2)
+		si.set_profit_margins()
+		item = si.items[0]
+		expected = flt(400 / 200 * 100, si.precision("amount", item))
+		self.assertEqual(item.gross_profit_percentage, expected)  # 200 %
+
+	def test_item_markup_percentage(self):
+		"""item.markup_percentage = (base_rate - unit_cost_price) / base_rate x 100."""
+		# rate=300, cost=100 → markup=(300-100)/300x100=66.67
+		si = self._make_si_with_margins(rate=300, unit_cost_price=100)
+		si.set_profit_margins()
+		item = si.items[0]
+		expected = flt((300 - 100) / 300 * 100, si.precision("amount", item))
+		self.assertAlmostEqual(item.markup_percentage, expected, places=2)
+
+	def test_item_percentages_skipped_when_no_unit_cost_price(self):
+		"""Percentage fields stay zero/None when unit_cost_price is absent."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 300,
+					"stock_uom_rate": 300,
+					"gross_profit": 0,
+					# no unit_cost_price
+				}
+			]
+		)
+		si.set_profit_margins()
+		item = si.items[0]
+
+		self.assertFalse(item.get("gross_profit_percentage"))
+		self.assertEqual(item.get("markup_percentage"), 100.0)
+
+	# --- Header-level percentages ---------------------------------------------
+
+	def test_header_gross_profit_percentage(self):
+		"""Header gp% = total_gross_profit / total_cost x 100 across all items."""
+		# item 1: rate=300, cost=100, qty=2 → gp=400, cost=200
+		# item 2: rate=500, cost=200, qty=1 → gp=300, cost=200
+		# total gp=700, total cost=400 → gp%=175
+		si = self._make_si_with_margins(
+			rate=300,
+			unit_cost_price=100,
+			qty=2,
+			extra_items=[
+				{
+					"item_code": "_Test Item",
+					"rate": 500,
+					"qty": 1,
+					"stock_qty": 1,
+					"base_rate": 500,
+					"base_amount": 500,
+					"unit_cost_price": 200,
+					"gross_profit": 300,
+				}
+			],
+		)
+		si.set_profit_margins()
+
+		expected = flt(700 / 400 * 100, si.precision("gross_profit_percentage"))
+		self.assertEqual(si.gross_profit_percentage, expected)  # 175 %
+
+	def test_header_markup_percentage(self):
+		"""Header markup% = (total_selling - total_cost) / total_selling x 100."""
+		# item 1: rate=300, cost=100, qty=2 → selling=600, cost=200
+		# item 2: rate=500, cost=200, qty=1 → selling=500, cost=200
+		# total selling=1100, total cost=400 → markup=700/1100x100≈63.64
+		si = self._make_si_with_margins(
+			rate=300,
+			unit_cost_price=100,
+			qty=2,
+			extra_items=[
+				{
+					"item_code": "_Test Item",
+					"rate": 500,
+					"qty": 1,
+					"stock_qty": 1,
+					"base_rate": 500,
+					"base_amount": 500,
+					"unit_cost_price": 200,
+					"gross_profit": 300,
+				}
+			],
+		)
+		si.set_profit_margins()
+
+		expected = flt(700 / 1100 * 100, si.precision("markup_percentage"))
+		self.assertAlmostEqual(si.markup_percentage, expected, places=2)
+
+	def test_header_percentages_zero_when_no_cost(self):
+		"""Header percentages are 0 when total_cost is 0 (avoids division by zero)."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 300,
+					"base_amount": 300,
+					"gross_profit": 0,
+					# no unit_cost_price → total_cost stays 0
+				}
+			]
+		)
+		si.set_profit_margins()
+		self.assertEqual(si.gross_profit_percentage, 0)
+
+	def test_header_markup_zero_when_no_selling_amount(self):
+		"""Header markup% is 0 when total_selling_amount is 0."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 0,
+					"base_rate": 0,
+					"base_amount": 0,
+					"unit_cost_price": 100,
+					"gross_profit": -100,
+				}
+			]
+		)
+		si.set_profit_margins()
+		self.assertEqual(si.markup_percentage, 0)
+
+
+# ---------------------------------------------------------------------------
+# Doctype guard tests
+# ---------------------------------------------------------------------------
+
+
+class TestProfitMarginsDocTypeSupport(IntegrationTestCase):
+	"""Verify that all three selling doctypes run the profit margin calculations."""
+
+	SUPPORTED_DOCTYPES = ("Quotation", "Sales Order", "Sales Invoice")
+
+	def test_all_selling_doctypes_run_set_gross_profit(self):
+		"""set_gross_profit computes item.gross_profit for every supported doctype."""
+		for doctype in self.SUPPORTED_DOCTYPES:
+			with self.subTest(doctype=doctype):
+				doc = frappe.new_doc(doctype)
+				doc.company = COMPANY
+				doc.posting_date = nowdate()
+				if doctype == "Quotation":
+					doc.party_name = CUSTOMER
+				else:
+					doc.customer = CUSTOMER
+				if doctype == "Sales Invoice":
+					doc.currency = "INR"
+					doc.conversion_rate = 1.0
+
+				doc.append(
+					"items",
+					{
+						"item_code": "_Test Item",
+						"qty": 2,
+						"stock_qty": 2,
+						"rate": 400,
+						"stock_uom_rate": 400,
+						"base_rate": 400,
+						"valuation_rate": 150,
+						"incoming_rate": 150,
+						"gross_profit_calculation_rule": "Valuation Rate",
+						"uom": "Nos",
+						"stock_uom": "Nos",
+						"conversion_factor": 1,
+					},
+				)
+
+				doc.set_gross_profit()
+				expected = flt((400 - 150) * 2, doc.precision("amount", doc.items[0]))
+				self.assertEqual(
+					doc.items[0].gross_profit,
+					expected,
+					msg=f"{doctype}: expected gross_profit {expected}, got {doc.items[0].gross_profit}",
+				)
+
+	def test_all_selling_doctypes_run_set_profit_margins(self):
+		"""set_profit_margins populates header percentages for every supported doctype."""
+		for doctype in self.SUPPORTED_DOCTYPES:
+			with self.subTest(doctype=doctype):
+				doc = frappe.new_doc(doctype)
+				doc.company = COMPANY
+				doc.posting_date = nowdate()
+				if doctype == "Quotation":
+					doc.party_name = CUSTOMER
+				else:
+					doc.customer = CUSTOMER
+				if doctype == "Sales Invoice":
+					doc.currency = "INR"
+					doc.conversion_rate = 1.0
+
+				doc.append(
+					"items",
+					{
+						"item_code": "_Test Item",
+						"qty": 1,
+						"stock_qty": 1,
+						"rate": 300,
+						"base_rate": 300,
+						"base_amount": 300,
+						"unit_cost_price": 100,
+						"gross_profit": 200,
+						"uom": "Nos",
+						"stock_uom": "Nos",
+						"conversion_factor": 1,
+					},
+				)
+
+				doc.set_profit_margins()
+
+				self.assertGreater(
+					doc.gross_profit_percentage,
+					0,
+					msg=f"{doctype}: gross_profit_percentage should be > 0",
+				)
+				self.assertGreater(
+					doc.markup_percentage,
+					0,
+					msg=f"{doctype}: markup_percentage should be > 0",
+				)
+
+
+# ---------------------------------------------------------------------------
+# Integration test - full document save
+# ---------------------------------------------------------------------------
+
+
+class TestProfitMarginsIntegration(IntegrationTestCase):
+	"""End-to-end tests that create real stock and documents."""
+
+	def _make_stocked_item(self, item_name, cost):
+		"""Create a stock item and put stock at the given valuation rate."""
+		item = make_item(item_name, {"is_stock_item": 1})
+		# item.gross_profit_calculation_rule = "Valuation Rate":
+		# item.save()
+
+		make_stock_entry(item_code=item.name, qty=10, rate=cost, target=WAREHOUSE)
+		return item
+
+	def test_sales_invoice_profit_margins_via_full_save(self):
+		"""Saving a Sales Invoice populates item and header profit margin fields."""
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		item = self._make_stocked_item("_Test SI Profit Margin Item", cost=100)
+
+		si = create_sales_invoice(
+			item=item.name,
+			rate=300,
+			qty=2,
+			update_stock=1,
+			warehouse=WAREHOUSE,
+			do_not_submit=True,
+		)
+
+		item_row = si.items[0]
+
+		# unit_cost_price should equal valuation_rate (no additional costs)
+		self.assertGreater(item_row.unit_cost_price, 0, "unit_cost_price must be populated")
+		self.assertGreater(item_row.gross_profit, 0, "gross_profit must be populated")
+
+		# Header percentages
+		self.assertGreater(si.gross_profit_percentage, 0, "header gross_profit_percentage must be > 0")
+		self.assertGreater(si.markup_percentage, 0, "header markup_percentage must be > 0")
+
+	def test_markup_and_gross_profit_formulas_match_expected_values(self):
+		"""Numerical verification: cost=100, selling=300, qty=1 → expected percentages."""
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		item = self._make_stocked_item("_Test SI GP Formula Item", cost=100)
+
+		si = create_sales_invoice(
+			item=item.name,
+			rate=300,
+			qty=1,
+			update_stock=1,
+			warehouse=WAREHOUSE,
+			do_not_submit=True,
+		)
+
+		item_row = si.items[0]
+
+		# gross_profit = (300 - 100) * 1 = 200
+		self.assertAlmostEqual(item_row.gross_profit, 200, delta=1)
+
+		# item.gross_profit_percentage = 200 / (100 * 1) * 100 = 200 %
+		self.assertAlmostEqual(item_row.gross_profit_percentage, 200, delta=1)
+
+		# item.markup_percentage = (300 - 100) / 300 * 100 ≈ 66.67 %
+		self.assertAlmostEqual(item_row.markup_percentage, flt(200 / 300 * 100, 2), delta=1)
+
+		# header values match item values (single item)
+		self.assertAlmostEqual(si.gross_profit_percentage, item_row.gross_profit_percentage, delta=1)
+		self.assertAlmostEqual(si.markup_percentage, item_row.markup_percentage, delta=1)
+
+	def test_different_calculation_rules_produce_different_gross_profits(self):
+		"""Last Purchase Rate rule gives a different gross profit than Valuation Rate rule."""
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		item = self._make_stocked_item("_Test SI Calc Rule Item", cost=100)
+
+		# Set a last_purchase_rate that differs from the stock valuation_rate
+		frappe.db.set_value("Item", item.name, "last_purchase_rate", 80)
+		frappe.clear_cache(doctype="Item")
+
+		# Sales Invoice using Valuation Rate rule (default)
+		si_vr = create_sales_invoice(
+			item=item.name, rate=300, qty=1, update_stock=1, warehouse=WAREHOUSE, do_not_submit=True
+		)
+
+		# Manually test last_purchase_rate path via in-memory doc
+		si_lpr = _si_in_memory(
+			[
+				{
+					"item_code": item.name,
+					"rate": 300,
+					"qty": 1,
+					"stock_qty": 1,
+					"stock_uom_rate": 300,
+					"gross_profit_calculation_rule": "Last Purchase Rate",
+					"last_purchase_rate": 80,
+				}
+			]
+		)
+		si_lpr.set_gross_profit()
+
+		# With last_purchase_rate=80 (cheaper cost) gross profit must be higher
+		# than with valuation_rate=100
+		self.assertGreater(
+			si_lpr.items[0].gross_profit,
+			si_vr.items[0].gross_profit,
+			"Lower cost (LPR=80) should yield higher gross profit than valuation_rate=100",
+		)
+
+	def test_quotation_and_sales_invoice_produce_consistent_margins(self):
+		"""Quotation and Sales Invoice with identical rates produce consistent header margin %."""
+		from erpnext.selling.doctype.quotation.test_quotation import make_quotation
+
+		item = self._make_stocked_item("_Test Consistent Margin Item", cost=100)
+
+		quotation = make_quotation(
+			item_code=item.name,
+			qty=1,
+			rate=300,
+			do_not_submit=True,
+		)
+		# Quotation: set cost data manually then run margins
+		quotation.items[0].unit_cost_price = 100
+		quotation.items[0].gross_profit = 200
+		quotation.set_profit_margins()
+
+		si = _si_in_memory(
+			[
+				{
+					"item_code": item.name,
+					"rate": 300,
+					"qty": 1,
+					"stock_qty": 1,
+					"base_rate": 300,
+					"base_amount": 300,
+					"unit_cost_price": 100,
+					"gross_profit": 200,
+				}
+			]
+		)
+		si.set_profit_margins()
+
+		self.assertAlmostEqual(
+			quotation.gross_profit_percentage,
+			si.gross_profit_percentage,
+			places=2,
+			msg="Quotation and Sales Invoice should produce the same gross_profit_percentage",
+		)
+		self.assertAlmostEqual(
+			quotation.markup_percentage,
+			si.markup_percentage,
+			places=2,
+			msg="Quotation and Sales Invoice should produce the same markup_percentage",
+		)

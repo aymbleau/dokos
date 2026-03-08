@@ -1836,6 +1836,14 @@ def get_supplier_cost(out):
 		price_list_args["price_list"] = buying_price_list
 
 	supplier_unit_cost_price = get_price_list_rate_for(price_list_args, price_list_args.get("item_code"))
+	if out.get("supplier") and not supplier_unit_cost_price:
+		return out.update(
+			{
+				"supplier_unit_cost_price": 0.0,
+				"additional_costs_percentage": 0.0,
+				"additional_costs_amount": 0.0,
+			}
+		)
 
 	if not supplier_unit_cost_price:
 		price_list_args["supplier"] = None
