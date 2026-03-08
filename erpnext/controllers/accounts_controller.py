@@ -62,6 +62,7 @@ from erpnext.accounts.utils import (
 from erpnext.buying.utils import update_last_purchase_rate
 from erpnext.controllers.print_settings import (
 	set_print_templates_for_item_table,
+	set_print_templates_for_quotation_with_alternatives,
 	set_print_templates_for_taxes,
 )
 from erpnext.controllers.sales_and_purchase_return import validate_return
@@ -707,6 +708,7 @@ class AccountsController(TransactionBase):
 				df.set("print_hide", 1)
 
 		set_print_templates_for_item_table(self, settings)
+		set_print_templates_for_quotation_with_alternatives(self, settings)
 		set_print_templates_for_taxes(self, settings)
 
 	def calculate_paid_amount(self):

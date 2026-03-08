@@ -1,6 +1,49 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+import frappe
+
+
+def _derive_alternative_item_palette(hex_color: str) -> dict:
+	"""Return a palette of inline-style-safe colors derived from *hex_color*.
+
+	All tints are computed by linear interpolation toward white or black so the
+	result is always print-friendly regardless of the chosen base color.
+	"""
+	hex_color = (hex_color or "#9ca3af").strip()
+	# Normalise shorthand (#abc → #aabbcc)
+	if hex_color.startswith("#") and len(hex_color) == 4:
+		hex_color = "#" + "".join(c * 2 for c in hex_color[1:])
+	if not (hex_color.startswith("#") and len(hex_color) == 7):
+		hex_color = "#9ca3af"
+
+	r = int(hex_color[1:3], 16)
+	g = int(hex_color[3:5], 16)
+	b = int(hex_color[5:7], 16)
+
+	def tint(weight):
+		"""Blend toward white; weight 0 → white, 1 → original."""
+		tr = int(r * weight + 255 * (1 - weight))
+		tg = int(g * weight + 255 * (1 - weight))
+		tb = int(b * weight + 255 * (1 - weight))
+		return f"#{tr:02x}{tg:02x}{tb:02x}"
+
+	def shade(weight):
+		"""Blend toward black; weight 0 → black, 1 → original."""
+		sr = int(r * weight)
+		sg = int(g * weight)
+		sb = int(b * weight)
+		return f"#{sr:02x}{sg:02x}{sb:02x}"
+
+	return {
+		"row_bg": tint(0.08),  # very light wash for the data rows
+		"badge_bg": tint(0.15),  # badge fill
+		"badge_border": tint(0.40),  # badge outline
+		"badge_text": shade(0.55),  # readable label text
+		"amount_text": shade(0.60),  # amount cell value
+		"note_text": shade(0.50),  # "not included in total" note
+	}
+
 
 def set_print_templates_for_item_table(doc, settings):
 	doc.print_templates = {
@@ -27,6 +70,22 @@ def set_print_templates_for_item_table(doc, settings):
 			"description"
 		] = "templates/print_formats/includes/item_table_description.html"
 		doc.flags.format_columns = format_columns
+
+
+def set_print_templates_for_quotation_with_alternatives(doc, settings):
+	"""Override the items table template when the Quotation contains alternative item lines,
+	so that alternative rows are visually distinguished from the main items and clearly
+	labelled as not contributing to the document total."""
+	if doc.doctype != "Quotation":
+		return
+
+	if not any(getattr(row, "is_alternative", False) for row in doc.get("items") or []):
+		return
+
+	hex_color = frappe.get_single_value("Print Settings", "alternative_item_color") or "#9ca3af"
+	doc.flags.alternative_item_palette = _derive_alternative_item_palette(hex_color)
+
+	doc.print_templates["items"] = "templates/print_formats/includes/quotation_items_with_alternatives.html"
 
 
 def set_print_templates_for_taxes(doc, settings):
