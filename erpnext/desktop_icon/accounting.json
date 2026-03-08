@@ -1,5 +1,6 @@
 {
  "app": "erpnext",
+ "bg_color": "blue",
  "creation": "2026-01-27 17:02:43.440221",
  "docstatus": 0,
  "doctype": "Desktop Icon",
@@ -10,7 +11,7 @@
  "label": "Accounting",
  "link_to": "",
  "link_type": "Workspace Sidebar",
- "modified": "2026-03-04 09:22:27.821445",
+ "modified": "2026-03-06 22:10:26.993341",
  "modified_by": "Administrator",
  "name": "Accounting",
  "owner": "Administrator",

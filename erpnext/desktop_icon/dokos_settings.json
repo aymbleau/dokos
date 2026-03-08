@@ -1,5 +1,6 @@
 {
  "app": "erpnext",
+ "bg_color": "blue",
  "creation": "2026-01-09 12:48:25.524807",
  "docstatus": 0,
  "doctype": "Desktop Icon",
@@ -11,7 +12,7 @@
  "link_to": "Dokos Settings",
  "link_type": "Workspace Sidebar",
  "logo_url": "",
- "modified": "2026-02-22 12:11:19.932893",
+ "modified": "2026-03-06 22:10:16.135035",
  "modified_by": "Administrator",
  "name": "Dokos Settings",
  "owner": "Administrator",
