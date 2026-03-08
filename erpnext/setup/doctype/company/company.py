@@ -1102,25 +1102,26 @@ def get_billing_shipping_address(
 
 @frappe.whitelist()
 def create_transaction_deletion_request(company: str):
-	frappe.only_for("System Manager")
+	return
+	# frappe.only_for("System Manager") @dokos
 
-	from erpnext.setup.doctype.transaction_deletion_record.transaction_deletion_record import (
-		is_deletion_doc_running,
-	)
+	# from erpnext.setup.doctype.transaction_deletion_record.transaction_deletion_record import (
+	# 	is_deletion_doc_running,
+	# )
 
-	is_deletion_doc_running(company)
+	# is_deletion_doc_running(company)
 
-	tdr = frappe.get_doc({"doctype": "Transaction Deletion Record", "company": company})
-	tdr.insert()
+	# tdr = frappe.get_doc({"doctype": "Transaction Deletion Record", "company": company})
+	# tdr.insert()
 
-	tdr.generate_to_delete_list()
-	tdr.reload()
+	# tdr.generate_to_delete_list()
+	# tdr.reload()
 
-	tdr.submit()
-	tdr.start_deletion_tasks()
+	# tdr.submit()
+	# tdr.start_deletion_tasks()
 
-	frappe.msgprint(
-		_("Transaction Deletion Document {0} has been triggered for company {1}").format(
-			get_link_to_form("Transaction Deletion Record", tdr.name), frappe.bold(company)
-		)
-	)
+	# frappe.msgprint(
+	# 	_("Transaction Deletion Document {0} has been triggered for company {1}").format(
+	# 		get_link_to_form("Transaction Deletion Record", tdr.name), frappe.bold(company)
+	# 	)
+	# )
