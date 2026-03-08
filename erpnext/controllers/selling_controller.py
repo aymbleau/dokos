@@ -789,7 +789,7 @@ class SellingController(StockController):
 			]
 
 	def set_gross_profit(self):
-		if self.doctype in ["Sales Order", "Quotation"]:
+		if self.doctype in ["Sales Order", "Quotation", "Sales Invoice"]:
 			for item in self.items:
 				gross_profit_calculation_rule = (
 					item.get("gross_profit_calculation_rule") or "Valuation Rate"
@@ -809,7 +809,7 @@ class SellingController(StockController):
 				)
 
 	def set_profit_margins(self):
-		if self.doctype in ("Quotation", "Sales Order"):
+		if self.doctype in ("Quotation", "Sales Order", "Sales Invoice"):
 			total_gross_profit = 0.0
 			total_cost = 0.0
 			total_selling_amount = 0.0

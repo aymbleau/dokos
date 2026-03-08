@@ -20,6 +20,8 @@ class SalesInvoiceItem(Document):
 
 		actual_batch_qty: DF.Float
 		actual_qty: DF.Float
+		additional_costs_amount: DF.Currency
+		additional_costs_percentage: DF.Percent
 		allow_zero_valuation_rate: DF.Check
 		amount: DF.Currency
 		apply_tds: DF.Check
@@ -31,6 +33,7 @@ class SalesInvoiceItem(Document):
 		base_price_list_rate: DF.Currency
 		base_rate: DF.Currency
 		base_rate_with_margin: DF.Currency
+		base_unit_cost_price: DF.Currency
 		batch_no: DF.Link | None
 		brand: DF.Data | None
 		company_total_stock: DF.Float
@@ -52,6 +55,11 @@ class SalesInvoiceItem(Document):
 		expense_account: DF.Link | None
 		finance_book: DF.Link | None
 		grant_commission: DF.Check
+		gross_profit: DF.Currency
+		gross_profit_calculation_rule: DF.Literal[
+			"", "Valuation Rate", "Last Purchase Rate", "Supplier Cost Price"
+		]
+		gross_profit_percentage: DF.Percent
 		has_item_scanned: DF.Check
 		image: DF.Attach | None
 		income_account: DF.Link
@@ -63,8 +71,10 @@ class SalesInvoiceItem(Document):
 		item_name: DF.Data
 		item_tax_rate: DF.SmallText | None
 		item_tax_template: DF.Link | None
+		last_purchase_rate: DF.Currency
 		margin_rate_or_amount: DF.Float
 		margin_type: DF.Literal["", "Percentage", "Amount"]
+		markup_percentage: DF.Percent
 		net_amount: DF.Currency
 		net_rate: DF.Currency
 		page_break: DF.Check
@@ -95,11 +105,15 @@ class SalesInvoiceItem(Document):
 		stock_qty: DF.Float
 		stock_uom: DF.Link | None
 		stock_uom_rate: DF.Currency
+		supplier: DF.Link | None
+		supplier_unit_cost_price: DF.Currency
 		target_warehouse: DF.Link | None
 		tax_withholding_category: DF.Link | None
 		total_weight: DF.Float
+		unit_cost_price: DF.Currency
 		uom: DF.Link
 		use_serial_batch_fields: DF.Check
+		valuation_rate: DF.Currency
 		warehouse: DF.Link | None
 		weight_per_unit: DF.Float
 		weight_uom: DF.Link | None

@@ -145,6 +145,7 @@ class SalesInvoice(SellingController):
 		external_reference: DF.Data | None
 		from_date: DF.Date | None
 		grand_total: DF.Currency
+		gross_profit_percentage: DF.Percent
 		group_same_items: DF.Check
 		has_subcontracted: DF.Check
 		ignore_default_payment_terms_template: DF.Check
@@ -172,6 +173,7 @@ class SalesInvoice(SellingController):
 		loyalty_program: DF.Link | None
 		loyalty_redemption_account: DF.Link | None
 		loyalty_redemption_cost_center: DF.Link | None
+		markup_percentage: DF.Percent
 		named_place: DF.Data | None
 		naming_series: DF.Literal["ACC-SINV-.YYYY.-", "ACC-SINV-RET-.YYYY.-"]
 		net_total: DF.Currency
