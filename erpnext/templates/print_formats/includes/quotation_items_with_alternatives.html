@@ -1,0 +1,88 @@
+{%- if data -%}
+	{%- set visible_columns = get_visible_columns(doc.get(df.fieldname),
+		table_meta, df) -%}
+
+	{#- Resolve the color palette (set by set_print_templates_for_quotation_with_alternatives).
+	    Fall back to neutral greys so the template is safe even without the flag. -#}
+	{%- set palette = doc.flags.get("alternative_item_palette") or {} -%}
+	{%- set c_row_bg      = palette.get("row_bg",       "#f9fafb") -%}
+	{%- set c_badge_bg    = palette.get("badge_bg",     "#f3f4f6") -%}
+	{%- set c_badge_bdr   = palette.get("badge_border", "#d1d5db") -%}
+	{%- set c_badge_text  = palette.get("badge_text",   "#374151") -%}
+	{%- set c_amount_text = palette.get("amount_text",  "#4b5563") -%}
+	{%- set c_note_text   = palette.get("note_text",    "#6b7280") -%}
+
+	<div {{ fieldmeta(df) }}>
+		<table class="table table-bordered table-condensed">
+			<thead>
+				<tr>
+					<th style="width: 40px" class="table-sr">{{ _("Sr") }}</th>
+					{% for tdf in visible_columns %}
+					{% if (data and not print_settings.compact_item_print) or tdf.fieldname in doc.flags.compact_item_fields %}
+						<th style="width: {{ get_width(tdf) }};" class="{{ get_align_class(tdf) }}" {{ fieldmeta(df) }}>
+							{{ _(tdf.label) }}</th>
+					{% endif %}
+					{% endfor %}
+				</tr>
+			</thead>
+			<tbody>
+				{% for d in data %}
+					{%- set prev = data[loop.index0 - 1] if loop.index0 > 0 else None -%}
+					{%- set is_first_alternative = d.is_alternative and (not prev or not prev.is_alternative) -%}
+
+					{% if is_first_alternative %}
+					<tr>
+						<td class="table-sr" style="border-top: none; padding-top: 2px; padding-bottom: 2px;"></td>
+						<td colspan="{{ visible_columns|length }}"
+							style="border-top: none; padding: 3px 8px; background-color: {{ c_row_bg }};">
+							<span style="
+								display: inline-block;
+								font-size: 0.75em;
+								font-weight: 600;
+								text-transform: uppercase;
+								letter-spacing: 0.05em;
+								color: {{ c_badge_text }};
+								background-color: {{ c_badge_bg }};
+								border: 1px solid {{ c_badge_bdr }};
+								border-radius: 3px;
+								padding: 1px 6px;
+							">{{ _("Alternative option") }}</span>
+						</td>
+					</tr>
+					{% endif %}
+
+					{% if d.title or d.print_title %}
+					<tr>
+						<td class="table-sr"></td>
+						<td class="bold print-title" colspan="{{ data|length }}" {{ fieldmeta(df) }}>{{ d.title or d.print_title or "" }}</td>
+					</tr>
+					{% endif %}
+
+					<tr{% if d.is_alternative %} style="background-color: {{ c_row_bg }};"{% endif %}>
+						<td class="table-sr">{{ d.idx }}</td>
+						{% for tdf in visible_columns %}
+						{% if not print_settings.compact_item_print or tdf.fieldname in doc.flags.compact_item_fields %}
+							<td class="{{ get_align_class(tdf) }}" {{ fieldmeta(df) }}
+								{%- if d.is_alternative and tdf.fieldname in ("amount", "net_amount") %}
+								style="color: {{ c_amount_text }};"
+								{%- endif %}>
+							{% if doc.child_print_templates %}
+								{%- set child_templates = doc.child_print_templates.get(df.fieldname) %}
+								<div class="value">{{ print_value(tdf, d, doc, visible_columns, child_templates) }}</div>
+							{% else %}
+								<div class="value">{{ print_value(tdf, d, doc, visible_columns) }}</div>
+							{% endif %}
+							{%- if d.is_alternative and tdf.fieldname in ("amount", "net_amount") and d.get(tdf.fieldname) %}
+							<div style="font-size: 0.7em; color: {{ c_note_text }}; font-style: italic; white-space: nowrap;">
+								{{ _("not included in total") }}
+							</div>
+							{%- endif %}
+							</td>
+						{% endif %}
+						{% endfor %}
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+{%- endif -%}

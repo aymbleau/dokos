@@ -123,6 +123,8 @@ def create_print_setting_custom_fields():
 	__ = _("Compact Item Print")
 	__ = _("Print UOM after Quantity")
 	__ = _("Print taxes with zero amount")
+	__ = _("Quotation Settings")
+	__ = _("Alternative Item Highlight Color")
 
 	create_custom_fields(
 		{
@@ -147,6 +149,20 @@ def create_print_setting_custom_fields():
 					"fieldtype": "Check",
 					"default": "0",
 					"insert_after": "allow_print_for_cancelled",
+				},
+				{
+					"label": "Quotation Settings",
+					"fieldname": "quotation_settings_section",
+					"fieldtype": "Section Break",
+					"insert_after": "font_size",
+				},
+				{
+					"label": "Alternative Item Highlight Color",
+					"fieldname": "alternative_item_color",
+					"fieldtype": "Color",
+					"default": "#9ca3af",
+					"description": "Accent color used to highlight alternative item rows in Quotation print formats. A neutral grey is recommended for print.",
+					"insert_after": "quotation_settings_section",
 				},
 			]
 		}
