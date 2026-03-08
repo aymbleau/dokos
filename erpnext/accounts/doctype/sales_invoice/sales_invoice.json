@@ -240,6 +240,10 @@
   "represents_company",
   "inter_company_invoice_reference",
   "is_discounted",
+  "margin_section",
+  "markup_percentage",
+  "column_break_xnep",
+  "gross_profit_percentage",
   "connections_tab"
  ],
  "fields": [
@@ -1665,6 +1669,20 @@
    "label": "Disable Rounded Total"
   },
   {
+   "fieldname": "markup_percentage",
+   "fieldtype": "Percent",
+   "label": "Markup Percentage",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "gross_profit_percentage",
+   "fieldtype": "Percent",
+   "label": "Gross Profit Percentage",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
    "allow_on_submit": 1,
    "fieldname": "additional_discount_account",
    "fieldtype": "Link",
@@ -2089,6 +2107,15 @@
   {
    "fieldname": "column_break_rdks",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "margin_section",
+   "fieldtype": "Section Break",
+   "label": "Margin / Markup"
+  },
+  {
+   "fieldname": "column_break_xnep",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
@@ -2104,7 +2131,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2026-02-28 17:58:56.453076",
+ "modified": "2026-03-08 17:28:28.135035",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",

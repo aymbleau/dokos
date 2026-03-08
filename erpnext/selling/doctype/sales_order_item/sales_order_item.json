@@ -1046,6 +1046,7 @@
    "fieldname": "last_purchase_rate",
    "fieldtype": "Currency",
    "label": "Last Purchase Rate",
+   "options": "Company:company:default_currency",
    "print_hide": 1,
    "read_only": 1
   },
@@ -1135,7 +1136,7 @@
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-02-20 14:18:00.736068",
+ "modified": "2026-03-08 17:43:45.366125",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order Item",

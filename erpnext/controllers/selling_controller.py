@@ -789,27 +789,33 @@ class SellingController(StockController):
 			]
 
 	def set_gross_profit(self):
-		if self.doctype in ["Sales Order", "Quotation"]:
+		if self.doctype in ["Sales Order", "Quotation", "Sales Invoice"]:
 			for item in self.items:
+				if self.doctype == "Sales Invoice":  # @dokos: standardize fields between documents
+					item.valuation_rate = item.incoming_rate
+
 				gross_profit_calculation_rule = (
 					item.get("gross_profit_calculation_rule") or "Valuation Rate"
 				)  # @dokos
 				gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(
 					gross_profit_calculation_rule
 				)  # @dokos
+
+				unit_cost_price = 0.0
+				if item.get("unit_cost_price"):
+					unit_cost_price = item.get("unit_cost_price")
+				elif item.get(gross_profit_calculation_field):
+					unit_cost_price = item.get(gross_profit_calculation_field)
+					item.unit_cost_price = item.get(gross_profit_calculation_field)
+					# Set unit_cost_price to allow further margin/markup calculation
+
 				item.gross_profit = flt(
-					(
-						(
-							flt(item.stock_uom_rate)
-							- flt(item.get("unit_cost_price") or item.get(gross_profit_calculation_field))
-						)
-						* item.stock_qty
-					),  # @dokos
+					((flt(item.stock_uom_rate) - unit_cost_price) * item.stock_qty),  # @dokos
 					self.precision("amount", item),
 				)
 
 	def set_profit_margins(self):
-		if self.doctype in ("Quotation", "Sales Order"):
+		if self.doctype in ("Quotation", "Sales Order", "Sales Invoice"):
 			total_gross_profit = 0.0
 			total_cost = 0.0
 			total_selling_amount = 0.0
@@ -825,7 +831,7 @@ class SellingController(StockController):
 
 				if item.base_rate:
 					item.markup_percentage = flt(
-						(item.base_rate - item.unit_cost_price) / item.base_rate * 100.0,
+						(item.base_rate - (item.unit_cost_price or 0.0)) / item.base_rate * 100.0,
 						self.precision("amount", item),
 					)
 
