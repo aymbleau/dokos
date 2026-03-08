@@ -1,5 +1,6 @@
 {
  "action_type": "Anonymize",
+ "disabled": 1,
  "data_retention_period": 1825,
  "doc_type": "Driver",
  "doctype": "Data Retention Policy",

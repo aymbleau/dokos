@@ -1,5 +1,6 @@
 {
  "action_type": "Anonymize",
+ "disabled": 1,
  "data_retention_period": 1095,
  "doc_type": "Lead",
  "doctype": "Data Retention Policy",
