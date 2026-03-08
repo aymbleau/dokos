@@ -20,7 +20,7 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 		this.make_payment_entry_fn = make_payment_entry_fn;
 		this.controls = {};
 
-		this.overlay = new frappe.views.list_overlay({
+		this.overlay = new frappe.views.dodock_drawer({
 			animation_type: "slide",
 			backdrop: true,
 			open_width: frappe.is_mobile() ? "100vw" : "380px",
