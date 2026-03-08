@@ -1635,7 +1635,7 @@ def get_mode_of_payment_for_company(company, payment_gateway):
 
 
 @frappe.whitelist()
-def get_available_payment_schedules(reference_doctype, reference_name):
+def get_available_payment_schedules(reference_doctype: str, reference_name: str):
 	ref_doc = frappe.get_doc(reference_doctype, reference_name)
 
 	if not hasattr(ref_doc, "payment_schedule") or not ref_doc.payment_schedule:
