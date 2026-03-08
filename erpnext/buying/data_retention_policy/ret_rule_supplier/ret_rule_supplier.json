@@ -1,0 +1,11 @@
+{
+ "action_type": "Anonymize",
+ "data_retention_period": 3650,
+ "doc_type": "Supplier",
+ "doctype": "Data Retention Policy",
+ "is_standard": 1,
+ "module": "Buying",
+ "name": "RET-RULE-SUPPLIER",
+ "naming_series": "RET-RULE-.YYYY.-",
+ "reference_date": "Document Last Modification"
+}

@@ -136,6 +136,7 @@
    "fieldname": "iban",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "IBAN",
    "length": 34,
    "options": "IBAN"
@@ -148,6 +149,7 @@
    "fieldname": "bank_account_no",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "Bank Account No",
    "length": 30
   },

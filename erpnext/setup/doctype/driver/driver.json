@@ -38,6 +38,7 @@
    "fieldname": "full_name",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "is_personal_identification_data": 1,
    "label": "Full Name",
    "reqd": 1
   },
@@ -71,6 +72,7 @@
   {
    "fieldname": "cell_number",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Cellphone Number"
   },
   {
@@ -81,6 +83,7 @@
   {
    "fieldname": "license_number",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "License Number"
   },
   {
@@ -90,6 +93,7 @@
   {
    "fieldname": "issuing_date",
    "fieldtype": "Date",
+   "is_personal_identification_data": 1,
    "label": "Issuing Date"
   },
   {
@@ -99,6 +103,7 @@
   {
    "fieldname": "expiry_date",
    "fieldtype": "Date",
+   "is_personal_identification_data": 1,
    "label": "Expiry Date"
   },
   {

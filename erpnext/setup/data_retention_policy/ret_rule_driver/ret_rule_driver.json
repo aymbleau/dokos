@@ -1,0 +1,11 @@
+{
+ "action_type": "Anonymize",
+ "data_retention_period": 1825,
+ "doc_type": "Driver",
+ "doctype": "Data Retention Policy",
+ "is_standard": 1,
+ "module": "Setup",
+ "name": "RET-RULE-DRIVER",
+ "naming_series": "RET-RULE-.YYYY.-",
+ "reference_date": "Document Last Modification"
+}

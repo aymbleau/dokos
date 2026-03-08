@@ -1,0 +1,11 @@
+{
+ "action_type": "Anonymize",
+ "data_retention_period": 1095,
+ "doc_type": "Lead",
+ "doctype": "Data Retention Policy",
+ "is_standard": 1,
+ "module": "CRM",
+ "name": "RET-RULE-LEAD",
+ "naming_series": "RET-RULE-.YYYY.-",
+ "reference_date": "Document Last Modification"
+}
