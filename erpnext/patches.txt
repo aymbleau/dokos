@@ -404,6 +404,7 @@ erpnext.patches.dokos.v4_0.add_down_payment_invoice_heading
 erpnext.patches.dokos.v5_0.set_vat_tax_type_on_445_accounts
 erpnext.patches.dokos.v5_0.refactor_down_payments
 erpnext.patches.dokos.v5_0.add_quotation_print_settings_custom_fields
+erpnext.patches.dokos.v5_0.delete_old_module_onboarding
 # @dokos
 
 

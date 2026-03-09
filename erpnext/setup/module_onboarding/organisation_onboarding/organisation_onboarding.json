@@ -1,0 +1,52 @@
+{
+ "allow_roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Sales Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Manufacturing Manager"
+  },
+  {
+   "role": "Stock Manager"
+  }
+ ],
+ "creation": "2026-03-09 00:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Module Onboarding",
+ "documentation_url": "https://doc.dokos.io/dokos/parametres",
+ "idx": 0,
+ "is_complete": 0,
+ "language": "fr",
+ "modified": "2026-03-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Setup",
+ "name": "Organisation",
+ "owner": "Administrator",
+ "reference_module_onboarding": "Organization Onboarding",
+ "steps": [
+  {
+   "step": "Configurer la société"
+  },
+  {
+   "step": "Inviter des utilisateurs"
+  },
+  {
+   "step": "Configurer la messagerie"
+  },
+  {
+   "step": "Gérer les permissions"
+  },
+  {
+   "step": "Paramètres système"
+  }
+ ],
+ "subtitle": "Société, utilisateurs, permissions et plus.",
+ "success_message": "Votre organisation est configurée !",
+ "title": "Configurer l’organisation"
+}

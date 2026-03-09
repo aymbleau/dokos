@@ -1,0 +1,40 @@
+{
+ "allow_roles": [
+  {
+   "role": "Projects Manager"
+  },
+  {
+   "role": "Projects User"
+  }
+ ],
+ "creation": "2026-03-09 00:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Module Onboarding",
+ "documentation_url": "https://doc.dokos.io/dokos/projets",
+ "idx": 0,
+ "is_complete": 0,
+ "language": "fr",
+ "modified": "2026-03-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Projects",
+ "name": "Projets",
+ "owner": "Administrator",
+ "reference_module_onboarding": "Projects Onboarding",
+ "steps": [
+  {
+   "step": "Créer un projet"
+  },
+  {
+   "step": "Créer des tâches"
+  },
+  {
+   "step": "Créer une feuille de temps"
+  },
+  {
+   "step": "Résumé des projets"
+  }
+ ],
+ "subtitle": "Projets, tâches, feuilles de temps et plus.",
+ "success_message": "Vous êtes prêt à utiliser le module des projets !",
+ "title": "Configurer les projets"
+}
