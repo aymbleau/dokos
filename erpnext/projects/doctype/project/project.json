@@ -124,7 +124,7 @@
    "bold": 1,
    "fieldname": "percent_complete",
    "fieldtype": "Percent",
-   "in_preview": 1,
+   "in_list_view": 1,
    "label": "% Completed",
    "no_copy": 1,
    "read_only_depends_on": "eval:doc.percent_complete_method != \"Manual\""
@@ -145,7 +145,7 @@
    "bold": 1,
    "fieldname": "expected_start_date",
    "fieldtype": "Date",
-   "in_preview": 1,
+   "in_list_view": 1,
    "label": "Expected Start Date",
    "oldfieldname": "project_start_date",
    "oldfieldtype": "Date"
@@ -496,7 +496,7 @@
  "idx": 29,
  "links": [],
  "max_attachments": 4,
- "modified": "2026-03-05 16:33:52.777358",
+ "modified": "2026-03-09 17:15:24.426294",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",

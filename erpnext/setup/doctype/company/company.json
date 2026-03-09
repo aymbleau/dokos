@@ -178,6 +178,7 @@
    "default": "0",
    "fieldname": "is_group",
    "fieldtype": "Check",
+   "in_list_view": 1,
    "label": "Is Group"
   },
   {
@@ -194,7 +195,6 @@
    "fieldname": "parent_company",
    "fieldtype": "Link",
    "ignore_user_permissions": 1,
-   "in_list_view": 1,
    "label": "Parent Company",
    "options": "Company"
   },
@@ -252,6 +252,7 @@
    "fieldname": "default_currency",
    "fieldtype": "Link",
    "ignore_user_permissions": 1,
+   "in_list_view": 1,
    "label": "Default Currency",
    "options": "Currency",
    "reqd": 1
@@ -476,6 +477,7 @@
    "default": "0",
    "fieldname": "enable_perpetual_inventory",
    "fieldtype": "Check",
+   "in_list_view": 1,
    "label": "Enable Perpetual Inventory"
   },
   {
@@ -999,7 +1001,6 @@
    "description": "Accounting entries are frozen up to this date. Only users with the specified role can create or modify entries before this date.",
    "fieldname": "accounts_frozen_till_date",
    "fieldtype": "Date",
-   "in_list_view": 1,
    "label": "Accounts Frozen Till Date"
   },
   {
@@ -1014,7 +1015,6 @@
   {
    "fieldname": "role_allowed_for_frozen_entries",
    "fieldtype": "Link",
-   "in_list_view": 1,
    "label": "Roles Allowed to Set and Edit Frozen Account Entries",
    "options": "Role"
   },
@@ -1048,7 +1048,7 @@
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2026-02-27 12:44:50.785312",
+ "modified": "2026-03-09 17:15:33.819426",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",

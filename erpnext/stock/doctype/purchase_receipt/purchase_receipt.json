@@ -938,6 +938,7 @@
   {
    "fieldname": "per_billed",
    "fieldtype": "Percent",
+   "in_list_view": 1,
    "label": "% Amount Billed",
    "no_copy": 1,
    "print_hide": 1,
@@ -1316,7 +1317,7 @@
  "idx": 261,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-27 15:41:10.174714",
+ "modified": "2026-03-09 17:15:28.602690",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Purchase Receipt",
