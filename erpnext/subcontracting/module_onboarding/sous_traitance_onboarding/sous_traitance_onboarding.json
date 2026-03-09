@@ -1,0 +1,52 @@
+{
+ "allow_roles": [
+  {
+   "role": "Purchase Manager"
+  },
+  {
+   "role": "Purchase User"
+  },
+  {
+   "role": "Purchase Master Manager"
+  }
+ ],
+ "creation": "2026-03-09 00:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Module Onboarding",
+ "documentation_url": "https://doc.dokos.io/dokos/sous-traitance",
+ "idx": 0,
+ "is_complete": 0,
+ "language": "fr",
+ "modified": "2026-03-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Subcontracting",
+ "name": "Sous-traitance",
+ "owner": "Administrator",
+ "reference_module_onboarding": "Subcontracting Onboarding",
+ "steps": [
+  {
+   "step": "Découvrir la sous-traitance"
+  },
+  {
+   "step": "Créer un article de service"
+  },
+  {
+   "step": "Créer un article sous-traité"
+  },
+  {
+   "step": "Créer des matières premières"
+  },
+  {
+   "step": "Créer une nomenclature"
+  },
+  {
+   "step": "Créer une commande de sous-traitance"
+  },
+  {
+   "step": "Créer un ordre de sous-traitance"
+  }
+ ],
+ "subtitle": "Articles sous-traités, nomenclatures et plus.",
+ "success_message": "Vous êtes prêt à utiliser le module de sous-traitance !",
+ "title": "Configurer la sous-traitance"
+}

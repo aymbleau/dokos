@@ -1,0 +1,49 @@
+{
+ "allow_roles": [
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "Quality Manager"
+  }
+ ],
+ "creation": "2026-03-09 00:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Module Onboarding",
+ "documentation_url": "https://doc.dokos.io/dokos/actifs",
+ "idx": 0,
+ "is_complete": 0,
+ "language": "fr",
+ "modified": "2026-03-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Assets",
+ "name": "Actifs",
+ "owner": "Administrator",
+ "reference_module_onboarding": "Asset Onboarding",
+ "steps": [
+  {
+   "step": "Découvrir les actifs"
+  },
+  {
+   "step": "Créer une catégorie d’actif"
+  },
+  {
+   "step": "Créer un article immobilisé"
+  },
+  {
+   "step": "Créer un emplacement"
+  },
+  {
+   "step": "Créer un actif existant"
+  },
+  {
+   "step": "Voir le bilan"
+  }
+ ],
+ "subtitle": "Immobilisations, amortissements et plus.",
+ "success_message": "Vous êtes prêt à utiliser le module des actifs !",
+ "title": "Configurer les actifs"
+}

@@ -1,0 +1,46 @@
+{
+ "allow_roles": [
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Accounts User"
+  }
+ ],
+ "creation": "2026-03-09 00:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Module Onboarding",
+ "documentation_url": "https://doc.dokos.io/dokos/comptabilite",
+ "idx": 0,
+ "is_complete": 0,
+ "language": "fr",
+ "modified": "2026-03-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Accounts",
+ "name": "Comptabilité",
+ "owner": "Administrator",
+ "reference_module_onboarding": "Accounting Onboarding",
+ "steps": [
+  {
+   "step": "Plan comptable"
+  },
+  {
+   "step": "Configurer les taxes de vente"
+  },
+  {
+   "step": "Créer une facture de vente"
+  },
+  {
+   "step": "Créer un paiement"
+  },
+  {
+   "step": "Voir le bilan"
+  },
+  {
+   "step": "Paramètres comptables"
+  }
+ ],
+ "subtitle": "Facturation, taxes, paiements et plus.",
+ "success_message": "Vous êtes prêt à utiliser le module de comptabilité !",
+ "title": "Configurer la comptabilité"
+}

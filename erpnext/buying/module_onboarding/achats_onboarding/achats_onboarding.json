@@ -1,0 +1,46 @@
+{
+ "allow_roles": [
+  {
+   "role": "Purchase Manager"
+  },
+  {
+   "role": "Purchase User"
+  }
+ ],
+ "creation": "2026-03-09 00:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Module Onboarding",
+ "documentation_url": "https://doc.dokos.io/dokos/achats",
+ "idx": 0,
+ "is_complete": 0,
+ "language": "fr",
+ "modified": "2026-03-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Buying",
+ "name": "Achats",
+ "owner": "Administrator",
+ "reference_module_onboarding": "Buying Onboarding",
+ "steps": [
+  {
+   "step": "Créer un fournisseur"
+  },
+  {
+   "step": "Créer un article"
+  },
+  {
+   "step": "Créer une commande d’achat"
+  },
+  {
+   "step": "Créer une facture d’achat"
+  },
+  {
+   "step": "Analyse des commandes d’achat"
+  },
+  {
+   "step": "Paramètres des achats"
+  }
+ ],
+ "subtitle": "Fournisseurs, commandes, factures et plus.",
+ "success_message": "Vous êtes prêt à utiliser le module des achats !",
+ "title": "Configurer les achats"
+}
