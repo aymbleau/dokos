@@ -1,0 +1,12 @@
+{
+ "action_type": "Anonymize",
+ "disabled": 1,
+ "data_retention_period": 3650,
+ "doc_type": "Customer",
+ "doctype": "Data Retention Policy",
+ "is_standard": 1,
+ "module": "Selling",
+ "name": "RET-RULE-CUSTOMER",
+ "naming_series": "RET-RULE-.YYYY.-",
+ "reference_date": "Document Last Modification"
+}

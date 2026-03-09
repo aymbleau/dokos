@@ -142,6 +142,7 @@
    "depends_on": "eval:doc.customer_type == 'Individual'",
    "fieldname": "gender",
    "fieldtype": "Link",
+   "is_personal_identification_data": 1,
    "label": "Gender",
    "options": "Gender"
   },
@@ -177,6 +178,7 @@
    "fieldname": "image",
    "fieldtype": "Attach Image",
    "hidden": 1,
+   "is_personal_identification_data": 1,
    "label": "Image",
    "print_hide": 1
   },
@@ -218,6 +220,7 @@
    "allow_in_quick_entry": 1,
    "fieldname": "tax_id",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Tax ID"
   },
   {
@@ -328,6 +331,7 @@
    "fetch_from": "customer_primary_contact.mobile_no",
    "fieldname": "mobile_no",
    "fieldtype": "Read Only",
+   "is_personal_identification_data": 1,
    "label": "Mobile No",
    "options": "Mobile"
   },
@@ -335,6 +339,7 @@
    "fetch_from": "customer_primary_contact.email_id",
    "fieldname": "email_id",
    "fieldtype": "Read Only",
+   "is_personal_identification_data": 1,
    "label": "Email Id",
    "options": "Email"
   },
@@ -619,6 +624,7 @@
    "fieldname": "first_name",
    "fieldtype": "Read Only",
    "hidden": 1,
+   "is_personal_identification_data": 1,
    "label": "First Name"
   },
   {
@@ -626,6 +632,7 @@
    "fieldname": "last_name",
    "fieldtype": "Read Only",
    "hidden": 1,
+   "is_personal_identification_data": 1,
    "label": "Last Name"
   },
   {

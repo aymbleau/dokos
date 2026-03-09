@@ -98,6 +98,7 @@
    "fieldname": "lead_name",
    "fieldtype": "Data",
    "in_global_search": 1,
+   "is_personal_identification_data": 1,
    "label": "Full Name",
    "oldfieldname": "lead_name",
    "oldfieldtype": "Data",
@@ -117,6 +118,7 @@
   {
    "fieldname": "email_id",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Email",
    "oldfieldname": "email_id",
    "oldfieldtype": "Data",
@@ -162,6 +164,7 @@
    "fieldname": "gender",
    "fieldtype": "Link",
    "in_preview": 1,
+   "is_personal_identification_data": 1,
    "label": "Gender",
    "options": "Gender"
   },
@@ -179,6 +182,7 @@
    "fieldname": "image",
    "fieldtype": "Attach Image",
    "hidden": 1,
+   "is_personal_identification_data": 1,
    "label": "Image",
    "print_hide": 1
   },
@@ -208,6 +212,7 @@
    "fieldname": "phone",
    "fieldtype": "Data",
    "in_preview": 1,
+   "is_personal_identification_data": 1,
    "label": "Phone",
    "oldfieldname": "contact_no",
    "oldfieldtype": "Data",
@@ -217,6 +222,7 @@
    "fieldname": "mobile_no",
    "fieldtype": "Data",
    "in_preview": 1,
+   "is_personal_identification_data": 1,
    "label": "Mobile No",
    "oldfieldname": "mobile_no",
    "oldfieldtype": "Data",
@@ -225,6 +231,7 @@
   {
    "fieldname": "fax",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Fax",
    "oldfieldname": "fax",
    "oldfieldtype": "Data"
@@ -317,17 +324,20 @@
   {
    "fieldname": "first_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "First Name",
    "mandatory_depends_on": "eval: !(doc.company_name)"
   },
   {
    "fieldname": "middle_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Middle Name"
   },
   {
    "fieldname": "last_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Last Name"
   },
   {
@@ -343,6 +353,7 @@
   {
    "fieldname": "whatsapp_no",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "WhatsApp",
    "options": "Phone"
   },

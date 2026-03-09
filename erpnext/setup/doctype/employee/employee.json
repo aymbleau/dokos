@@ -157,6 +157,7 @@
   {
    "fieldname": "first_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "First Name",
    "reqd": 1
   },
@@ -164,12 +165,14 @@
    "allow_in_quick_entry": 1,
    "fieldname": "middle_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Middle Name"
   },
   {
    "allow_in_quick_entry": 1,
    "fieldname": "last_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Last Name"
   },
   {
@@ -178,6 +181,7 @@
    "in_global_search": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
+   "is_personal_identification_data": 1,
    "label": "Full Name",
    "oldfieldname": "employee_name",
    "oldfieldtype": "Data",
@@ -187,6 +191,7 @@
    "fieldname": "image",
    "fieldtype": "Attach Image",
    "hidden": 1,
+   "is_personal_identification_data": 1,
    "label": "Image",
    "no_copy": 1
   },
@@ -227,6 +232,7 @@
   {
    "fieldname": "gender",
    "fieldtype": "Link",
+   "is_personal_identification_data": 1,
    "label": "Gender",
    "oldfieldname": "gender",
    "oldfieldtype": "Select",
@@ -236,6 +242,7 @@
   {
    "fieldname": "date_of_birth",
    "fieldtype": "Date",
+   "is_personal_identification_data": 1,
    "label": "Date of Birth",
    "oldfieldname": "date_of_birth",
    "oldfieldtype": "Date",
@@ -259,6 +266,7 @@
    "bold": 1,
    "fieldname": "emergency_phone_number",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Emergency Phone",
    "options": "Phone"
   },
@@ -266,6 +274,7 @@
    "bold": 1,
    "fieldname": "person_to_be_contacted",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Emergency Contact Name"
   },
   {
@@ -414,6 +423,7 @@
    "depends_on": "eval:doc.salary_mode == 'Bank'",
    "fieldname": "bank_name",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Bank Name",
    "oldfieldname": "bank_name",
    "oldfieldtype": "Link"
@@ -422,6 +432,7 @@
    "depends_on": "eval:doc.salary_mode == 'Bank'",
    "fieldname": "bank_ac_no",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Bank A/C No.",
    "oldfieldname": "bank_ac_no",
    "oldfieldtype": "Data"
@@ -435,6 +446,7 @@
   {
    "fieldname": "cell_number",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Mobile",
    "options": "Phone"
   },
@@ -447,6 +459,7 @@
   {
    "fieldname": "prefered_email",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Preferred Email",
    "options": "Email",
    "read_only": 1
@@ -455,6 +468,7 @@
    "description": "Provide Email Address registered in company",
    "fieldname": "company_email",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Company Email",
    "oldfieldname": "company_email",
    "oldfieldtype": "Data",
@@ -463,6 +477,7 @@
   {
    "fieldname": "personal_email",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Personal Email",
    "options": "Email"
   },
@@ -486,6 +501,7 @@
   {
    "fieldname": "permanent_address",
    "fieldtype": "Small Text",
+   "is_personal_identification_data": 1,
    "label": "Permanent Address"
   },
   {
@@ -497,12 +513,14 @@
   {
    "fieldname": "current_address",
    "fieldtype": "Small Text",
+   "is_personal_identification_data": 1,
    "label": "Current Address"
   },
   {
    "description": "Short biography for website and other publications.",
    "fieldname": "bio",
    "fieldtype": "Text Editor",
+   "is_personal_identification_data": 1,
    "label": "Bio / Cover Letter"
   },
   {
@@ -514,21 +532,25 @@
   {
    "fieldname": "passport_number",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Passport Number"
   },
   {
    "fieldname": "date_of_issue",
    "fieldtype": "Date",
+   "is_personal_identification_data": 1,
    "label": "Date of Issue"
   },
   {
    "fieldname": "valid_upto",
    "fieldtype": "Date",
+   "is_personal_identification_data": 1,
    "label": "Valid Up To"
   },
   {
    "fieldname": "place_of_issue",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Place of Issue"
   },
   {
@@ -539,12 +561,14 @@
   {
    "fieldname": "marital_status",
    "fieldtype": "Select",
+   "is_personal_identification_data": 1,
    "label": "Marital Status",
    "options": "\nSingle\nMarried\nDivorced\nWidowed"
   },
   {
    "fieldname": "blood_group",
    "fieldtype": "Select",
+   "is_personal_identification_data": 1,
    "label": "Blood Group",
    "options": "\nA+\nA-\nB+\nB-\nAB+\nAB-\nO+\nO-"
   },
@@ -552,12 +576,14 @@
    "description": "Here you can maintain family details like name and occupation of parent, spouse and children",
    "fieldname": "family_background",
    "fieldtype": "Small Text",
+   "is_personal_identification_data": 1,
    "label": "Family Background"
   },
   {
    "description": "Here you can maintain height, weight, allergies, medical concerns etc",
    "fieldname": "health_details",
    "fieldtype": "Small Text",
+   "is_personal_identification_data": 1,
    "label": "Health Details"
   },
   {
@@ -696,6 +722,7 @@
   {
    "fieldname": "attendance_device_id",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "Attendance Device ID (Biometric/RF tag ID)",
    "no_copy": 1,
    "unique": 1
@@ -723,6 +750,7 @@
   {
    "fieldname": "ctc",
    "fieldtype": "Currency",
+   "is_personal_identification_data": 1,
    "label": "Cost to Company (CTC)",
    "options": "salary_currency"
   },
@@ -816,6 +844,7 @@
    "depends_on": "eval:doc.salary_mode == 'Bank'",
    "fieldname": "iban",
    "fieldtype": "Data",
+   "is_personal_identification_data": 1,
    "label": "IBAN",
    "options": "IBAN"
   },
