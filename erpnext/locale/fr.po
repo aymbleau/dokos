@@ -49624,7 +49624,7 @@ msgstr "Cherchez par code d'article, numéro de série ou code barre"
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Second"
-msgstr "Envoyer"
+msgstr "Seconde"
 
 #. Label of the second_email (Time) field in DocType 'Project'
 #: erpnext/projects/doctype/project/project.json
