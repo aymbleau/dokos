@@ -2,7 +2,15 @@
 	<div class="transactions-table">
 		<div class="text-center">
 			<div class="text-center section-title">
-				<h4>{{ __("Bank Transactions") }}</h4>
+				<h4>
+					{{ __("Bank Transactions") }}
+					<ColumnPicker
+						v-if="currentVisibleFields"
+						:allColumns="ALL_COLUMNS"
+						:visibleFields="currentVisibleFields"
+						@update:visibleFields="onColumnsChanged"
+					/>
+				</h4>
 			</div>
 			<div>
 				<div class="btn-group" role="group" aria-label="...">
@@ -45,8 +53,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { TabulatorFull as Tabulator } from "tabulator-tables";
+import ColumnPicker from "./ColumnPicker.vue";
+import { useColumnPreferences } from "./useColumnPreferences";
 
 const props = defineProps({
 	bank_account: {
@@ -71,6 +81,133 @@ const transactionslist = ref(null);
 const tabulator = ref(null);
 const tableData = ref([]);
 const list_filter = ref("Unreconciled");
+
+const {
+	visibleFields,
+	loadPreferences,
+	setVisibleFields,
+	setColumnWidth,
+	buildColumns,
+} = useColumnPreferences("TransactionList");
+
+const formatDate = (cell) => {
+	const value = cell.getValue();
+	return value ? frappe.datetime.str_to_user(value) : null;
+};
+
+const formatCurrency = (cell) => {
+	const value = cell.getValue();
+	if (!value) return null;
+	const row = cell.getRow().getData();
+	return format_currency(value, row.currency);
+};
+
+const ALL_COLUMNS = [
+	{
+		field: "date",
+		title: __("Date"),
+		visible: true,
+		widthGrow: 2,
+		formatter: formatDate,
+	},
+	{
+		field: "description",
+		title: __("Description"),
+		visible: true,
+		widthGrow: 6,
+		formatter: "html",
+		headerFilter: "input",
+		headerSort: false,
+		headerFilterPlaceholder: __("Description"),
+		titleFormatter: () => "",
+	},
+	{
+		field: "amount",
+		title: __("Amount"),
+		visible: true,
+		widthGrow: 2,
+		formatter: formatCurrency,
+	},
+	{
+		field: "debit",
+		title: __("Debit"),
+		visible: false,
+		widthGrow: 2,
+		formatter: formatCurrency,
+	},
+	{
+		field: "credit",
+		title: __("Credit"),
+		visible: false,
+		widthGrow: 2,
+		formatter: formatCurrency,
+	},
+	{
+		field: "allocated_amount",
+		title: __("Allocated Amount"),
+		visible: false,
+		widthGrow: 2,
+		formatter: formatCurrency,
+	},
+	{
+		field: "reference_number",
+		title: __("Reference Number"),
+		visible: false,
+		widthGrow: 2,
+		headerFilter: "input",
+		headerSort: false,
+		headerFilterPlaceholder: __("Reference Number"),
+		titleFormatter: () => "",
+	},
+	{
+		field: "bank_party_name",
+		title: __("Bank Party Name"),
+		visible: false,
+		widthGrow: 3,
+		headerFilter: "input",
+		headerSort: false,
+		headerFilterPlaceholder: __("Bank Party Name"),
+		titleFormatter: () => "",
+	},
+];
+
+const FIXED_START_COLUMNS = [
+	{
+		formatter: "rowSelection",
+		titleFormatter: "rowSelection",
+		cssClass: "text-center",
+		titleFormatterParams: { rowRange: "active" },
+		hozAlign: "center",
+		headerSort: false,
+	},
+];
+
+const FIXED_END_COLUMNS = [
+	{
+		title: __("Link"),
+		field: "link",
+		headerSort: false,
+		formatter(cell) {
+			const value = cell.getValue();
+			if (!value) return null;
+			return `<a href="${value}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`;
+		},
+	},
+];
+
+const currentVisibleFields = computed(() => {
+	if (visibleFields.value) return visibleFields.value;
+	return ALL_COLUMNS.filter((col) => col.visible !== false).map((col) => col.field);
+});
+
+function onColumnsChanged(fields) {
+	setVisibleFields(fields);
+	if (tabulator.value) {
+		tabulator.value.setColumns(
+			buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS)
+		);
+	}
+}
 
 function get_transaction_list() {
 	if (props.bank_account && props.start_date && props.end_date) {
@@ -100,6 +237,8 @@ function get_transaction_list() {
 					"allocated_amount",
 					"unallocated_amount",
 					"bank_account",
+					"reference_number",
+					"bank_party_name",
 				],
 				filters: query_filters,
 				limit_page_length: 500,
@@ -341,78 +480,14 @@ function onSelectedRowsChange() {
 	emit("transactionsChange", selectedData);
 }
 
-const columns = [
-	{
-		formatter: "rowSelection",
-		titleFormatter: "rowSelection",
-		cssClass: "text-center",
-		titleFormatterParams: {
-			rowRange: "active",
-		},
-		hozAlign: "center",
-		headerSort: false,
-	},
-	{
-		widthGrow: 2,
-		title: __("Date"),
-		field: "date",
-		formatter(cell, formatterParams, onRendered) {
-			const cellValue = cell.getValue();
+onMounted(async () => {
+	await loadPreferences();
 
-			if (!cellValue) {
-				return null;
-			}
-
-			return frappe.datetime.str_to_user(cellValue);
-		},
-	},
-	{
-		widthGrow: 6,
-		title: __("Description"),
-		field: "description",
-		formatter: "html",
-		headerFilter: "input",
-		headerSort: false,
-		headerFilterPlaceholder: __("Description"),
-		titleFormatter: () => "",
-	},
-	{
-		widthGrow: 2,
-		title: __("Amount"),
-		field: "amount",
-		formatter(cell, formatterParams, onRendered) {
-			const cellValue = cell.getValue();
-			const row = cell.getRow();
-			const cellRowData = row.getData();
-
-			if (!cellValue) {
-				return null;
-			}
-
-			return format_currency(cellValue, cellRowData.currency);
-		},
-	},
-	{
-		title: __("Link"),
-		field: "link",
-		headerSort: false,
-		formatter(cell, formatterParams, onRendered) {
-			const cellValue = cell.getValue();
-
-			if (!cellValue) {
-				return null;
-			}
-
-			return `<a href="${cellValue}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`;
-		},
-	},
-];
-
-onMounted(() => {
 	const tabulatorInstance = new Tabulator(transactionslist.value, {
 		data: tableData.value,
-		columns: columns,
+		columns: buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS),
 		selectable: true,
+		resizableColumns: true,
 		pagination: true,
 		paginationSize: 20,
 		paginationSizeSelector: [10, 20, 50, 100, true],
@@ -450,6 +525,13 @@ onMounted(() => {
 		onSelectedRowsChange();
 	});
 
+	tabulatorInstance.on("columnResized", function (column) {
+		const field = column.getField();
+		if (field) {
+			setColumnWidth(field, column.getWidth());
+		}
+	});
+
 	get_transaction_list();
 });
 
@@ -478,6 +560,13 @@ defineExpose({
 		border-bottom: 1px solid #d1d8dd;
 		margin-bottom: 10px;
 		text-transform: uppercase;
+
+		h4 {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.5rem;
+		}
 	}
 }
 
