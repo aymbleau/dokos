@@ -8,6 +8,7 @@ export function useColumnPreferences(tableKey) {
 	const columnWidths = ref({});
 
 	let saveTimeout = null;
+	let ignoreResize = false;
 
 	async function loadPreferences() {
 		if (settingsLoaded) {
@@ -52,8 +53,17 @@ export function useColumnPreferences(tableKey) {
 	}
 
 	function setColumnWidth(field, width) {
+		if (ignoreResize) return;
 		columnWidths.value[field] = width;
 		savePreferences();
+	}
+
+	function withResizeGuard(fn) {
+		ignoreResize = true;
+		fn();
+		// Tabulator fires columnResized synchronously during setColumns,
+		// but use nextTick-style delay to be safe
+		setTimeout(() => { ignoreResize = false; }, 0);
 	}
 
 	function buildColumns(allColumns, fixedStart = [], fixedEnd = []) {
@@ -69,13 +79,16 @@ export function useColumnPreferences(tableKey) {
 			visible.sort((a, b) => fields.indexOf(a.field) - fields.indexOf(b.field));
 		}
 
-		// Apply saved widths
+		// Build Tabulator column defs: strip our internal `visible` flag
+		// (it's a Tabulator reserved property that would hide columns)
+		// and apply saved widths
 		const withWidths = visible.map((col) => {
-			if (widths[col.field]) {
-				const { widthGrow, ...rest } = col;
-				return { ...rest, width: widths[col.field] };
+			const { visible: _visible, ...def } = col;
+			if (widths[def.field]) {
+				const { widthGrow, ...rest } = def;
+				return { ...rest, width: widths[def.field] };
 			}
-			return { ...col };
+			return def;
 		});
 
 		return [...fixedStart, ...withWidths, ...fixedEnd];
@@ -88,5 +101,6 @@ export function useColumnPreferences(tableKey) {
 		setVisibleFields,
 		setColumnWidth,
 		buildColumns,
+		withResizeGuard,
 	};
 }

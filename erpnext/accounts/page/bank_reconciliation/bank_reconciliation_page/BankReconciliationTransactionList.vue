@@ -2,15 +2,7 @@
 	<div class="transactions-table">
 		<div class="text-center">
 			<div class="text-center section-title">
-				<h4>
-					{{ __("Bank Transactions") }}
-					<ColumnPicker
-						v-if="currentVisibleFields"
-						:allColumns="ALL_COLUMNS"
-						:visibleFields="currentVisibleFields"
-						@update:visibleFields="onColumnsChanged"
-					/>
-				</h4>
+				<h4>{{ __("Bank Transactions") }}</h4>
 			</div>
 			<div>
 				<div class="btn-group" role="group" aria-label="...">
@@ -32,6 +24,14 @@
 			</div>
 		</div>
 		<div class="transactions-table">
+			<div class="table-toolbar">
+				<ColumnPicker
+					v-if="currentVisibleFields"
+					:allColumns="ALL_COLUMNS"
+					:visibleFields="currentVisibleFields"
+					@update:visibleFields="onColumnsChanged"
+				/>
+			</div>
 			<div ref="transactionslist"></div>
 		</div>
 		<div class="text-center document-options">
@@ -88,6 +88,7 @@ const {
 	setVisibleFields,
 	setColumnWidth,
 	buildColumns,
+	withResizeGuard,
 } = useColumnPreferences("TransactionList");
 
 const formatDate = (cell) => {
@@ -203,9 +204,11 @@ const currentVisibleFields = computed(() => {
 function onColumnsChanged(fields) {
 	setVisibleFields(fields);
 	if (tabulator.value) {
-		tabulator.value.setColumns(
-			buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS)
-		);
+		withResizeGuard(() => {
+			tabulator.value.setColumns(
+				buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS)
+			);
+		});
 	}
 }
 
@@ -560,13 +563,12 @@ defineExpose({
 		border-bottom: 1px solid #d1d8dd;
 		margin-bottom: 10px;
 		text-transform: uppercase;
+	}
 
-		h4 {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			gap: 0.5rem;
-		}
+	.table-toolbar {
+		display: flex;
+		justify-content: flex-end;
+		margin-bottom: 0.25rem;
 	}
 }
 
