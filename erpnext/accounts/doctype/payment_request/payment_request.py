@@ -1371,28 +1371,8 @@ def resend_payment_email(docname: str):
 @frappe.whitelist()
 def make_payment_entry(docname: str):
 	doc = frappe.get_doc("Payment Request", docname)
-	return doc.create_payment_entry(submit=False, reference_no=doc.transaction_reference).as_dict()
-
-
-def make_status_as_paid(doc, method):
-	warnings.warn(
-		"make_status_as_paid will be deprecated since it is error prone.", FutureWarning, stacklevel=2
-	)
-	for ref in doc.references:
-		payment_request_name = frappe.db.get_value(
-			"Payment Request",
-			{
-				"reference_doctype": ref.reference_doctype,
-				"reference_name": ref.reference_name,
-				"docstatus": 1,
-			},
-		)
-
-		if payment_request_name:
-			doc = frappe.get_doc("Payment Request", payment_request_name)
-			if doc.status != "Paid":
-				doc.db_set("status", "Paid")
-				frappe.db.commit()
+	doc.check_permission("read")
+	return doc.create_payment_entry(submit=False).as_dict()
 
 
 def update_payment_requests_as_per_pe_references(references=None, cancel=False):
