@@ -1363,16 +1363,16 @@ def get_print_format_list(ref_doctype: str):
 
 @frappe.whitelist()
 def resend_payment_email(docname: str):
-	doc = frappe.get_doc("Payment Request", docname)  # @dokos
+	doc: PaymentRequest = frappe.get_doc("Payment Request", docname)  # @dokos
 	communication = doc.make_communication_entry()
 	return doc.send_email(communication)
 
 
 @frappe.whitelist()
 def make_payment_entry(docname: str):
-	doc = frappe.get_doc("Payment Request", docname)
+	doc: PaymentRequest = frappe.get_doc("Payment Request", docname)
 	doc.check_permission("read")
-	return doc.create_payment_entry(submit=False).as_dict()
+	return doc.create_payment_entry(submit=False, reference_no=doc.transaction_reference).as_dict()  # @dokos
 
 
 def update_payment_requests_as_per_pe_references(references=None, cancel=False):
