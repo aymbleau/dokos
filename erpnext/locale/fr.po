@@ -23469,6 +23469,11 @@ msgid "Half-Yearly"
 msgstr "Semestriel"
 
 #. Name of a UOM
+#: erpnext/setup/setup_wizard/data/uom_conversion_data.json
+msgid "Half-day"
+msgstr "Demi-journée"
+
+#. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Hand"
 msgstr "et"
