@@ -989,3 +989,64 @@ class TestPaymentRequest(IntegrationTestCase):
 				return_doc=True,
 				schedules=schedules,
 			)
+
+	def _get_portal_user(self):
+		"""Get or create a portal user with no accounting roles."""
+		email = "test_portal_pr@example.com"
+		if not frappe.db.exists("User", email):
+			user = frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": "Test Portal",
+					"user_type": "Website User",
+				}
+			)
+			user.insert(ignore_permissions=True)
+		else:
+			user = frappe.get_doc("User", email)
+
+		user.roles = [r for r in user.roles if r.role not in ("Accounts User", "Accounts Manager")]
+		user.save(ignore_permissions=True)
+		return email
+
+	def test_shopping_cart_payment_request_skips_permission_check(self):
+		"""Portal users (Customer role) should be able to create Payment Requests
+		via the Shopping Cart flow without needing explicit Payment Request permissions."""
+		so = make_sales_order(currency="INR", do_not_save=True)
+		so.disable_rounded_total = 1
+		so.save()
+		so.submit()
+
+		frappe.set_user(self._get_portal_user())
+		try:
+			pr = make_payment_request(
+				dt="Sales Order",
+				dn=so.name,
+				order_type="Shopping Cart",
+				submit_doc=1,
+				return_doc=1,
+			)
+			self.assertEqual(pr.reference_name, so.name)
+			self.assertEqual(pr.docstatus, 1)
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_non_cart_payment_request_enforces_permissions(self):
+		"""Non-Shopping Cart Payment Requests should still enforce permissions."""
+		so = make_sales_order(currency="INR", do_not_save=True)
+		so.disable_rounded_total = 1
+		so.save()
+		so.submit()
+
+		frappe.set_user(self._get_portal_user())
+		try:
+			with self.assertRaises(frappe.PermissionError):
+				make_payment_request(
+					dt="Sales Order",
+					dn=so.name,
+					submit_doc=1,
+					return_doc=1,
+				)
+		finally:
+			frappe.set_user("Administrator")
