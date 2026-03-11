@@ -8629,7 +8629,7 @@ msgstr "Facturer les quantités rejetées dans les factures d'achat"
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:700
 #: erpnext/workspace_sidebar/subcontracting.json
 msgid "Bill of Materials"
-msgstr "Liste de matériaux"
+msgstr "Nomenclatures"
 
 #. Option for the 'Status' (Select) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json
@@ -31815,7 +31815,7 @@ msgstr "Millimètre de mercure"
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Millimeter Of Water"
-msgstr "Liste de matériaux"
+msgstr "Millimètre d'eau"
 
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
@@ -33115,7 +33115,7 @@ msgstr "Aucun article avec nomenclature à fabriquer ou tous les articles ont d�
 
 #: erpnext/selling/doctype/sales_order/sales_order.js:1417
 msgid "No Items with Bill of Materials."
-msgstr "Aucun article associé à une liste de matériel"
+msgstr "Aucun article associé à une nomenclature"
 
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:15
 msgid "No Matching Bank Transactions Found"
@@ -49705,7 +49705,7 @@ msgstr "Sélectionner la nomenclature et la Qté pour la Production"
 
 #: erpnext/selling/doctype/sales_order/sales_order.js:1440
 msgid "Select BOM, Qty and For Warehouse"
-msgstr "Sélectionnez une liste de matériel, la quantité et un entrepôt"
+msgstr "Sélectionnez une nomenclature, la quantité et un entrepôt"
 
 #: erpnext/assets/doctype/asset_repair/asset_repair.js:234
 #: erpnext/public/js/utils/sales_common.js:452

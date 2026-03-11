@@ -16,9 +16,11 @@
  "icon": "organization",
  "idx": 2,
  "is_hidden": 0,
+ "is_standard": 1,
  "label": "Subcontracting",
  "links": [
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Reports",
@@ -28,6 +30,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 1,
@@ -39,6 +42,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 1,
    "label": "Subcontracted Item To Be Received",
@@ -49,6 +53,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 1,
@@ -60,6 +65,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Subcontracting Inward Order",
@@ -69,6 +75,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Sales Order",
@@ -79,6 +86,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Subcontracting Inward Order",
@@ -89,6 +97,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Subcontracting Delivery",
@@ -99,6 +108,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Subcontracting Outward Order",
@@ -108,6 +118,7 @@
    "type": "Card Break"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Purchase Order",
@@ -118,6 +129,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Subcontracting Outward Order",
@@ -128,6 +140,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "hidden": 0,
    "is_query_report": 0,
    "label": "Subcontracting Receipt",
@@ -138,8 +151,8 @@
    "type": "Link"
   }
  ],
- "modified": "2025-12-19 16:50:25.976741",
- "modified_by": "Administrator",
+ "modified": "2026-03-11 14:59:25.420270",
+ "modified_by": "thierry@dokos.io",
  "module": "Subcontracting",
  "name": "Subcontracting",
  "number_cards": [

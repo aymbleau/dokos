@@ -70,7 +70,6 @@ erpnext.patches.v12_0.stock_entry_enhancements
 erpnext.patches.v12_0.make_item_manufacturer
 erpnext.patches.v12_0.move_item_tax_to_item_tax_template
 erpnext.patches.v11_1.set_variant_based_on
-erpnext.patches.v11_1.woocommerce_set_creation_user
 execute:frappe.delete_doc("Report", "Inactive Items")
 erpnext.patches.v11_1.delete_scheduling_tool
 erpnext.patches.v12_0.rename_tolerance_fields
