@@ -11,9 +11,11 @@
  "icon": "setting",
  "idx": 0,
  "is_hidden": 0,
+ "is_standard": 1,
  "label": "Dokos Settings",
  "links": [
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -25,6 +27,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -36,6 +39,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -47,6 +51,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -58,6 +63,7 @@
    "type": "Link"
   },
   {
+   "columns": 0,
    "dependencies": "",
    "hidden": 0,
    "is_query_report": 0,
@@ -69,8 +75,8 @@
    "type": "Link"
   }
  ],
- "modified": "2026-01-09 13:05:08.007297",
- "modified_by": "Administrator",
+ "modified": "2026-03-11 14:59:23.298095",
+ "modified_by": "thierry@dokos.io",
  "module": "Setup",
  "name": "Dokos Settings",
  "number_cards": [],
