@@ -55,10 +55,11 @@ def validate_filters(filters):
 
 
 def get_data(filters, period_list):
+	# All subscription invoices are loaded (no date filter) so that historical MRR
+	# from cancelled subscriptions remains visible. Per-period filtering happens in Python.
 	invoices = frappe.get_all(
 		"Sales Invoice",
 		filters={
-			# "posting_date": ("between", (filters.period_start_date, filters.period_end_date)),
 			"subscription": ("is", "set"),
 			"docstatus": 1,
 		},
@@ -78,11 +79,9 @@ def get_data(filters, period_list):
 		],
 	)
 
-	filtered_invoices = []
-	for subscription in subscriptions:
-		filtered_invoices.extend([x for x in invoices if x.subscription == subscription.name])
-
-	customers = list(set([x.customer for x in filtered_invoices] + [x.customer for x in subscriptions]))
+	# Include customers from all invoices (even cancelled subscriptions) for historical MRR.
+	# Active subscriptions are added for future period projections.
+	customers = list(set([x.customer for x in invoices] + [x.customer for x in subscriptions]))
 
 	result = []
 	precision = get_currency_precision() or 2
@@ -96,7 +95,7 @@ def get_data(filters, period_list):
 			"currency": frappe.get_cached_value("Company", filters.company, "default_currency"),
 		}
 		for _index, period in enumerate(period_list):
-			total = get_invoices_mrr([x for x in filtered_invoices if x.customer == customer], period)
+			total = get_invoices_mrr([x for x in invoices if x.customer == customer], period)
 			customer_subscriptions = [x for x in subscriptions if x.customer == customer]
 			if not total and period.to_date >= getdate(nowdate()):
 				total = get_subscription_mrr(customer_subscriptions, period)
