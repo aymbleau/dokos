@@ -174,7 +174,7 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 	getBulkMenuHtml(plName) {
 		return `
 			<div class="dropdown inline-block">
-				<button class="btn btn-xs btn-secondary dropdown-toggle" data-toggle="dropdown">
+				<button class="btn btn-xs btn-default dropdown-toggle" data-toggle="dropdown">
 					${__("Bulk Actions")} <span class="caret"></span>
 				</button>
 				<ul class="dropdown-menu dropdown-menu-right">

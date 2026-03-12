@@ -69,7 +69,6 @@
 		background-color: var(--subtle-fg);
 		color: var(--text-muted);
 		font-weight: 600;
-		text-transform: uppercase;
 		font-size: var(--text-xs);
 		padding: var(--padding-sm) var(--padding-md);
 		border-bottom: 1px solid var(--border-color);
@@ -124,26 +123,6 @@
 
 // --- 4. Dropdowns & Menus ---
 .dropdown-menu {
-	background-color: var(--modal-bg, var(--fg-color)) !important;
-	border: 1px solid var(--border-color);
-	box-shadow: var(--shadow-lg);
-	z-index: 1070;
-
-	.dropdown-item {
-		color: var(--text-color) !important;
-		&:hover {
-			background-color: var(--bg-light-gray);
-			color: var(--primary) !important;
-		}
-	}
-
-	.divider {
-		height: 1px;
-		margin: var(--margin-xs) 0;
-		background-color: var(--border-color);
-	}
-
-	// Special Action: Bulk Close
 	.btn-bulk-close {
 		color: var(--orange-600);
 		&:hover {
