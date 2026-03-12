@@ -670,8 +670,8 @@ def get_item_tax_info(
 	doc: Document | str | None,
 	tax_category: str,
 	item_codes: list | str,
-	item_rates: dict | None | str = None,  # @dokos
-	item_tax_templates: dict | None | str = None,
+	item_rates: dict | str | None = None,
+	item_tax_templates: dict | str | None = None,
 ):
 	out = {}
 
