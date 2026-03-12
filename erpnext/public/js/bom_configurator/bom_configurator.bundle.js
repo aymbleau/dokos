@@ -99,7 +99,7 @@ class BOMConfigurator {
 							min-width: 128px;
 							border: 1px solid var(--bg-gray);
 						">
-							<div style="padding-right:5px" data-bom-qty-docname="${docname}">${qty} ${uom}</div>
+							<div style="padding-right:5px" data-bom-qty-docname="${docname}">${qty} ${__(uom)}</div>
 							<div class="fg-item-amt" style="padding-left:12px; border-left:1px solid var(--bg-gray)">
 								${amount}
 							</div>
@@ -111,7 +111,7 @@ class BOMConfigurator {
 				this.frm?.doc.docstatus === 0
 					? [
 							{
-								label: __(frappe.utils.icon("edit", "sm") + " BOM"),
+								label: frappe.utils.icon("edit", "sm") + " " + __("BOM"),
 								click: function (node) {
 									let view = frappe.views.trees["BOM Configurator"];
 									view.events.edit_bom(node, view);
@@ -119,7 +119,7 @@ class BOMConfigurator {
 								btnClass: "hidden-xs",
 							},
 							{
-								label: __(frappe.utils.icon("add", "sm") + " Raw Material"),
+								label: frappe.utils.icon("add", "sm") + " " + __("Raw Material"),
 								click: function (node) {
 									let view = frappe.views.trees["BOM Configurator"];
 									view.events.add_item(node, view);
@@ -130,7 +130,7 @@ class BOMConfigurator {
 								btnClass: "hidden-xs",
 							},
 							{
-								label: __(frappe.utils.icon("add", "sm") + " Sub Assembly"),
+								label: frappe.utils.icon("add", "sm") + " " + __("Sub Assembly"),
 								click: function (node) {
 									let view = frappe.views.trees["BOM Configurator"];
 									view.events.add_sub_assembly(node, view);
@@ -141,7 +141,7 @@ class BOMConfigurator {
 								btnClass: "hidden-xs",
 							},
 							{
-								label: __(frappe.utils.icon("add", "sm") + " Phantom Item"),
+								label: frappe.utils.icon("add", "sm") + " " + __("Phantom Item"),
 								click: function (node) {
 									let view = frappe.views.trees["BOM Configurator"];
 									view.events.add_sub_assembly(node, view, true);
@@ -171,7 +171,7 @@ class BOMConfigurator {
 								btnClass: "hidden-xs expand-all-btn",
 							},
 							{
-								label: __(frappe.utils.icon("move", "sm") + " Sub Assembly"),
+								label: frappe.utils.icon("move", "sm") + " " + __("Sub Assembly"),
 								click: function (node) {
 									let view = frappe.views.trees["BOM Configurator"];
 									view.events.convert_to_sub_assembly(node, view);
@@ -182,7 +182,7 @@ class BOMConfigurator {
 								btnClass: "hidden-xs",
 							},
 							{
-								label: __(frappe.utils.icon("move", "sm") + " Phantom Item"),
+								label: frappe.utils.icon("move", "sm") + " " + __("Phantom Item"),
 								click: function (node) {
 									let view = frappe.views.trees["BOM Configurator"];
 									view.events.convert_to_sub_assembly(node, view, true);
@@ -193,7 +193,7 @@ class BOMConfigurator {
 								btnClass: "hidden-xs",
 							},
 							{
-								label: __(frappe.utils.icon("delete", "sm") + " Item"),
+								label: frappe.utils.icon("delete", "sm") + " " + __("Item"),
 								click: function (node) {
 									let view = frappe.views.trees["BOM Configurator"];
 									view.events.delete_node(node, view);
@@ -520,7 +520,7 @@ class BOMConfigurator {
 						let uom = node.data.uom || this.frm.doc.uom;
 						$(node.parent.get(0))
 							.find(`[data-bom-qty-docname='${docname}']`)
-							.html(data.qty + " " + uom);
+							.html(data.qty + " " + __(uom));
 						view.events.load_tree(r, node);
 					},
 				});
@@ -535,7 +535,7 @@ class BOMConfigurator {
 
 		main_div.style.marginBottom = "15px";
 		$(main_div).find(".tree-children")[0].style.minHeight = "370px";
-		$(main_div).find(".tree-children")[0].style.maxHeight = "370px";
+		//$(main_div).find(".tree-children")[0].style.maxHeight = "370px";
 		$(main_div).find(".tree-children")[0].style.overflowY = "auto";
 	}
 
