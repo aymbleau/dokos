@@ -2034,7 +2034,7 @@ def offset_linked_bookings(args):
 			doc.save()
 		except ExceptionTooManyBookings:
 			frappe.msgprint(
-				msg=_("Booking for {0} ({1}) could not be offset because it overlaps with existing bookings on the same slot").format(doc.booking_resource, doc.name),
+				msg=_("Booking for {0} ({1}) could not be offset because it overlaps with existing bookings on the same slot").format(doc.item_name, doc.name),
 				alert=True,
 				indicator="red",
 				realtime=True
