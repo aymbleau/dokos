@@ -924,6 +924,7 @@ class ProductionPlan(Document):
 
 		wo = frappe.new_doc("Work Order")
 		wo.update(item)
+
 		if not wo.source_warehouse:
 			wo.source_warehouse = item.get("fg_warehouse")
 
