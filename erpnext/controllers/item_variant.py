@@ -365,17 +365,17 @@ def copy_attributes_to_variant(item, variant):
 	if "description" not in allow_fields:
 		if not variant.description:
 			variant.description = ""
-		else:
-			if item.variant_based_on == "Item Attribute":
-				if variant.attributes:
-					attributes_description = item.description + " "
-					for d in variant.attributes:
-						attributes_description += (
-							"<div>" + d.attribute + ": " + cstr(d.attribute_value) + "</div>"
-						)
+	else:
+		if item.variant_based_on == "Item Attribute":
+			if variant.attributes:
+				attributes_description = item.description or ""
+				for d in variant.attributes:
+					attributes_description += (
+						"<div>" + d.attribute + ": " + cstr(d.attribute_value) + "</div>"
+					)
 
-					if attributes_description not in variant.description:
-						variant.description = attributes_description
+				if attributes_description not in (variant.description or ""):
+					variant.description = attributes_description
 
 
 def make_variant_item_code(template_item_code, template_item_name, variant):
