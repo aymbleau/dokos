@@ -52,6 +52,9 @@ def insert_into_job_card():
 
 
 def insert_into_subcontracting_inward():
+	if not frappe.db.exists("DocType", "Subcontracting Inward Order Scrap Item"):
+		return
+
 	fields = [
 		"item_code",
 		"fg_item_code",
