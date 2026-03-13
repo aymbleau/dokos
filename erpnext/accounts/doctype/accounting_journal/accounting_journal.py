@@ -73,12 +73,12 @@ def get_entries(doctype, docnames):
 
 
 @frappe.whitelist()
-def get_accounting_journal(doc: str | dict) -> str | None:  # @dokos
-	if isinstance(doc, str):
-		parsed_doc: dict = frappe.parse_json(doc)  # type: ignore
+def get_accounting_journal(doc: str | dict | "Document") -> str | None:  # @dokos
+	if isinstance(doc, str | dict):
+		parsed_doc: frappe._dict = frappe.parse_json(doc)  # type: ignore
 
 	else:
-		parsed_doc = doc
+		parsed_doc = doc  # type: ignore
 
 	applicable_rules = []
 	query_filters = {
