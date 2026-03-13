@@ -514,7 +514,7 @@ def rename_temporarily_named_docs(doctype):
 
 
 @frappe.whitelist()
-def bulk_update_journal(docnames, new_journal):  # @dokos
+def bulk_update_journal(docnames: str | list, new_journal: str):  # @dokos
 	from erpnext.accounts.general_ledger import check_freezing_date
 
 	if not frappe.has_permission("GL Entry", "write"):

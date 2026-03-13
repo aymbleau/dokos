@@ -73,19 +73,25 @@ def get_entries(doctype, docnames):
 
 
 @frappe.whitelist()
-def get_accounting_journal(doc):
-	doc = frappe.parse_json(doc)
+def get_accounting_journal(doc: str | dict | "Document") -> str | None:  # @dokos
+	if isinstance(doc, str | dict):
+		parsed_doc: frappe._dict = frappe.parse_json(doc)  # type: ignore
+
+	else:
+		parsed_doc = doc  # type: ignore
 
 	applicable_rules = []
 	query_filters = {
-		"company": doc.get("company"),
+		"company": parsed_doc.get("company"),
 		"disabled": 0,
-		"document_type": doc.get("doctype"),
+		"document_type": parsed_doc.get("doctype"),
 	}
 
-	if doc.get("doctype") == "Payment Entry":
+	if parsed_doc.get("doctype") == "Payment Entry":
 		query_filters["account"] = (
-			doc.get("paid_to") if doc.get("payment_type") == "Receive" else doc.get("paid_from")
+			parsed_doc.get("paid_to")
+			if parsed_doc.get("payment_type") == "Receive"
+			else parsed_doc.get("paid_from")
 		)
 
 	applicable_rules = frappe.get_all(
@@ -104,7 +110,7 @@ def get_accounting_journal(doc):
 		if frappe.safe_eval(
 			condition.condition,
 			None,
-			{"doc": doc},
+			{"doc": parsed_doc},
 		):
 			return condition.name
 

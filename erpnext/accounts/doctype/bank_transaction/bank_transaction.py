@@ -501,7 +501,7 @@ class BankTransaction(StatusUpdater):
 		self.reference_number = f"""{formatdate(self.date, "YYYYMMDD")}-{frappe.generate_hash("", 10)}"""
 
 	@frappe.whitelist()
-	def remove_payment_entries(self, cancel=False):
+	def remove_payment_entries(self: "BankTransaction", cancel: bool = False) -> None:
 		self.set_payment_entries_clearance_date(clear=True)
 		for payment_entry in self.payment_entries:
 			self.remove(payment_entry)

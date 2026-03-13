@@ -479,7 +479,7 @@ class PaymentRequest(Document):
 		)
 
 	@frappe.whitelist()
-	def set_as_paid(self, reference_no=None):
+	def set_as_paid(self: "PaymentRequest", reference_no: str | None = None) -> "PaymentRequest":
 		payment_entry = None
 		if reference_no and (
 			existing_pe := frappe.db.get_value(

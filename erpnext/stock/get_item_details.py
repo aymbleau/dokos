@@ -1820,7 +1820,7 @@ def get_blanket_order_details(ctx: ItemDetailsCtx):
 
 
 @frappe.whitelist()
-def get_supplier_cost(out):
+def get_supplier_cost(out: dict | str) -> dict:
 	if isinstance(out, str):
 		out = frappe.parse_json(out)
 
