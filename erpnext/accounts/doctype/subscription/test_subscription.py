@@ -500,6 +500,63 @@ class TestSubscription(IntegrationTestCase):
 		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
 		self.assertEqual(len(sales_orders), 2)
 
+	def test_invoice_generation_with_credit_note(self):
+		"""
+		Create a subscription generating monthly invoices, produce 3 invoices,
+		issue a credit note against the first one, then generate the fourth month invoice.
+		"""
+		from erpnext.controllers.sales_and_purchase_return import make_return_doc
+
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": add_months(today(), -4),
+				"recurrence_period": "Monthly",
+				"generate_invoice_before_payment": 1,
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+
+		# Generate 3 monthly invoices by processing one period at a time
+		for i in range(1, 4):
+			subscription.process()
+			subscription.reload()
+			invoices = frappe.get_all(
+				"Sales Invoice",
+				filters={"subscription": subscription.name, "is_return": 0},
+				order_by="creation asc",
+			)
+			self.assertEqual(len(invoices), i)
+
+		# Confirm 3 invoices exist and grab the first one
+		invoices = frappe.get_all(
+			"Sales Invoice",
+			filters={"subscription": subscription.name, "is_return": 0},
+			order_by="creation asc",
+			fields=["name"],
+		)
+		self.assertEqual(len(invoices), 3)
+
+		first_invoice_name = invoices[0].name
+
+		# Create a credit note against the first invoice
+		credit_note = make_return_doc("Sales Invoice", first_invoice_name)
+		credit_note.save()
+		credit_note.submit()
+
+		self.assertEqual(credit_note.is_return, 1)
+		self.assertEqual(credit_note.return_against, first_invoice_name)
+
+		# Generate the fourth month invoice
+		subscription.process()
+		subscription.reload()
+
+		invoices = frappe.get_all(
+			"Sales Invoice",
+			filters={"subscription": subscription.name, "is_return": 0},
+			order_by="creation asc",
+		)
+		self.assertEqual(len(invoices), 4)
+
 
 def create_subscription(*args, **kwargs):
 	subscription = frappe.new_doc("Subscription")
