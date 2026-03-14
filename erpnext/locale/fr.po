@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-03-13 18:18+0009\n"
+"POT-Creation-Date: 2026-03-14 18:02+0009\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language: fr\n"
@@ -2485,6 +2485,11 @@ msgstr "Comptes manquants dans le rapport"
 msgid "Accounts Payable"
 msgstr "Comptes fournisseurs"
 
+#. Name of the Dashboard Chart'Accounts Payable Ageing'
+#: erpnext/accounts/dashboard_chart/accounts_payable_ageing/accounts_payable_ageing.json
+msgid "Accounts Payable Ageing"
+msgstr "Balance âgée des comptes fournisseurs"
+
 #. Name of a report
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:174
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.json
@@ -2520,6 +2525,11 @@ msgstr "Comptes clients"
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Accounts Receivable / Payable Tuning"
 msgstr "Paramètres des comptes clients/fournisseurs"
+
+#. Name of the Dashboard Chart'Accounts Receivable Ageing'
+#: erpnext/accounts/dashboard_chart/accounts_receivable_ageing/accounts_receivable_ageing.json
+msgid "Accounts Receivable Ageing"
+msgstr "Balance âgée des comptes clients"
 
 #. Label of the accounts_receivable_credit (Link) field in DocType 'Invoice
 #. Discounting'
@@ -2880,7 +2890,9 @@ msgstr "Actions effectuées"
 msgid "Activate the Pappers API to automatically fetch information about your customers and suppliers."
 msgstr "Activez l'API Pappers pour récupérer automatiquement des informations concernant vos clients et fournisseurs."
 
+#. Name of the Number Card'Active Customers'
 #. Label of a number card in the Selling Workspace
+#: erpnext/selling/number_card/active_customers/active_customers.json
 #: erpnext/selling/workspace/selling/selling.json
 msgid "Active Customers"
 msgstr "Clients actifs"
@@ -2900,12 +2912,16 @@ msgstr "Commandes actives"
 msgid "Active Status"
 msgstr "Statut actif"
 
+#. Name of the Number Card'Active Subcontracted Items'
 #. Label of a number card in the Subcontracting Workspace
+#: erpnext/subcontracting/number_card/active_subcontracted_items/active_subcontracted_items.json
 #: erpnext/subcontracting/workspace/subcontracting/subcontracting.json
 msgid "Active Subcontracted Items"
 msgstr "Articles sous-traités actifs"
 
+#. Name of the Number Card'Active Suppliers'
 #. Label of a number card in the Buying Workspace
+#: erpnext/buying/number_card/active_suppliers/active_suppliers.json
 #: erpnext/buying/workspace/buying/buying.json
 msgid "Active Suppliers"
 msgstr "Fournisseurs actifs"
@@ -4535,7 +4551,7 @@ msgstr "Tous les articles ont déjà été demandés."
 msgid "All items have already been Invoiced/Returned"
 msgstr "Tous les articles ont déjà été facturés/rendus"
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:1236
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:1240
 msgid "All items have already been received"
 msgstr "Tous les articles ont déjà été facturés"
 
@@ -5622,7 +5638,9 @@ msgstr "Dépenses annuelles"
 msgid "Annual Income"
 msgstr "Revenu annuel"
 
+#. Name of the Number Card'Annual Purchase'
 #. Label of a number card in the Buying Workspace
+#: erpnext/buying/number_card/annual_purchase/annual_purchase.json
 #: erpnext/buying/workspace/buying/buying.json
 msgid "Annual Purchase"
 msgstr "Achats annuels"
@@ -5636,7 +5654,9 @@ msgstr "Achats annuels"
 msgid "Annual Revenue"
 msgstr "Revenu annuel"
 
+#. Name of the Number Card'Annual Sales'
 #. Label of a number card in the Selling Workspace
+#: erpnext/selling/number_card/annual_sales/annual_sales.json
 #: erpnext/selling/workspace/selling/selling.json
 msgid "Annual Sales"
 msgstr "Ventes annuelles"
@@ -6525,9 +6545,11 @@ msgstr "Type d'actif"
 
 #. Label of the asset_value (Currency) field in DocType 'Asset Capitalization
 #. Asset Item'
+#. Name of the Number Card'Asset Value'
 #: erpnext/assets/dashboard_fixtures.py:180
 #: erpnext/assets/doctype/asset/asset.js:512
 #: erpnext/assets/doctype/asset_capitalization_asset_item/asset_capitalization_asset_item.json
+#: erpnext/assets/number_card/asset_value/asset_value.json
 #: erpnext/assets/report/fixed_asset_register/fixed_asset_register.py:208
 #: erpnext/assets/report/fixed_asset_register/fixed_asset_register.py:459
 #: erpnext/assets/report/fixed_asset_register/fixed_asset_register.py:506
@@ -6549,7 +6571,9 @@ msgstr "Ajustement de la valeur des actifs"
 msgid "Asset Value Adjustment cannot be posted before Asset's purchase date <b>{0}</b>."
 msgstr "L'ajustement de valeur de l'actif ne peut pas être posté avant la date d'achat de l'actif <b>{0}</b>."
 
+#. Name of the Dashboard Chart'Asset Value Analytics'
 #. Label of a chart in the Assets Workspace
+#: erpnext/assets/dashboard_chart/asset_value_analytics/asset_value_analytics.json
 #: erpnext/assets/dashboard_fixtures.py:56
 #: erpnext/assets/workspace/assets/assets.json
 msgid "Asset Value Analytics"
@@ -7438,7 +7462,9 @@ msgstr "Statut d'avancement moyen"
 msgid "Average Discount"
 msgstr "Remise moyenne"
 
+#. Name of the Number Card'Average Order Values'
 #. Label of a number card in the Buying Workspace
+#: erpnext/buying/number_card/average_order_values/average_order_values.json
 #: erpnext/buying/workspace/buying/buying.json
 msgid "Average Order Values"
 msgstr "Valeurs moyennes des commandes"
@@ -7452,10 +7478,17 @@ msgstr "Prix moyen"
 msgid "Average Response Time"
 msgstr "Temps de réponse moyen"
 
+#. Name of the Number Card'Average Sales Order Value'
 #. Label of a number card in the Selling Workspace
+#: erpnext/selling/number_card/average_sales_order_value/average_sales_order_value.json
 #: erpnext/selling/workspace/selling/selling.json
 msgid "Average Sales Order Value"
 msgstr "Valeur moyenne des commandes de vente"
+
+#. Name of the Number Card'Average Share Rate'
+#: erpnext/accounts/number_card/average_share_rate/average_share_rate.json
+msgid "Average Share Rate"
+msgstr "Taux moyen par action"
 
 #: erpnext/accounts/doctype/subscription/subscription.py:460
 msgid "Average invoicing"
@@ -8192,7 +8225,9 @@ msgstr "Le compte bancaire {} dans la transaction bancaire {} ne correspond pas 
 msgid "Bank Accounts"
 msgstr "Comptes Bancaires"
 
+#. Name of the Dashboard Chart'Bank Balance'
 #. Label of the bank_balance (Check) field in DocType 'Email Digest'
+#: erpnext/accounts/dashboard_chart/bank_balance/bank_balance.json
 #: erpnext/accounts/page/bank_reconciliation/bank_transaction_match.py:509
 #: erpnext/accounts/page/bank_reconciliation/bank_transaction_match.py:512
 #: erpnext/setup/doctype/email_digest/email_digest.json
@@ -8316,6 +8351,11 @@ msgstr "Outil de rapprochement bancaire"
 msgid "Bank Statement"
 msgstr "Relevé bancaire"
 
+#. Name of the Dashboard Chart'Bank Statement Balance'
+#: erpnext/accounts/dashboard_chart/bank_statement_balance/bank_statement_balance.json
+msgid "Bank Statement Balance"
+msgstr "Solde du relevé bancaire"
+
 #. Name of a DocType
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json
 msgid "Bank Statement Import"
@@ -8351,6 +8391,11 @@ msgstr "Transactions bancaires par catégorie"
 msgid "Bank Transaction Category"
 msgstr "Transactions bancaires par catégorie"
 
+#. Name of the Dashboard Chart'Bank Transaction Expenses by Category'
+#: erpnext/accounts/dashboard_chart/bank_transaction_expenses_by_category/bank_transaction_expenses_by_category.json
+msgid "Bank Transaction Expenses by Category"
+msgstr "Dépenses des transactions bancaires par catégorie"
+
 #. Label of the bank_transaction_mapping (Table) field in DocType 'Bank'
 #. Name of a DocType
 #: erpnext/accounts/doctype/bank/bank.json
@@ -8362,6 +8407,11 @@ msgstr "Mapping des transactions bancaires"
 #: erpnext/accounts/doctype/bank_transaction_payments/bank_transaction_payments.json
 msgid "Bank Transaction Payments"
 msgstr "Paiements des transactions bancaires"
+
+#. Name of the Dashboard Chart'Bank Transaction Revenues by Category'
+#: erpnext/accounts/dashboard_chart/bank_transaction_revenues_by_category/bank_transaction_revenues_by_category.json
+msgid "Bank Transaction Revenues by Category"
+msgstr "Revenus des transactions bancaires par catégorie"
 
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:449
 msgid "Bank Transaction Total"
@@ -9607,7 +9657,9 @@ msgstr "Liste budgétaire"
 msgid "Budget Start Date"
 msgstr "Date de début du budget"
 
+#. Name of the Dashboard Chart'Budget Variance'
 #. Label of a Workspace Sidebar Item
+#: erpnext/accounts/dashboard_chart/budget_variance/budget_variance.json
 #: erpnext/workspace_sidebar/budget.json
 msgid "Budget Variance"
 msgstr "Variance du budget"
@@ -10886,6 +10938,8 @@ msgstr "Catégoriser"
 msgid "Category Details"
 msgstr "Détails de la catégorie"
 
+#. Name of the Dashboard Chart'Category-wise Asset Value'
+#: erpnext/assets/dashboard_chart/category_wise_asset_value/category_wise_asset_value.json
 #: erpnext/assets/dashboard_fixtures.py:93
 msgid "Category-wise Asset Value"
 msgstr "Valeur de l'actif par catégorie"
@@ -12587,7 +12641,14 @@ msgstr "Complétée le"
 msgid "Completed On cannot be greater than Today"
 msgstr "La date de fin ne peut pas être supérieure à aujourd'hui"
 
+#. Name of the Dashboard Chart'Completed Operation'
+#: erpnext/manufacturing/dashboard_chart/completed_operation/completed_operation.json
+msgid "Completed Operation"
+msgstr "Opération terminée"
+
+#. Name of the Dashboard Chart'Completed Projects'
 #. Label of a chart in the Projects Workspace
+#: erpnext/projects/dashboard_chart/completed_projects/completed_projects.json
 #: erpnext/projects/workspace/projects/projects.json
 msgid "Completed Projects"
 msgstr "Projets terminés"
@@ -15018,6 +15079,16 @@ msgstr "Dettes Actuelles"
 #: erpnext/accounts/doctype/account/account.json
 msgid "Current Liability"
 msgstr "Passif courant"
+
+#. Name of the Number Card'Current Month Incoming Bills'
+#: erpnext/accounts/number_card/current_month_incoming_bills/current_month_incoming_bills.json
+msgid "Current Month Incoming Bills"
+msgstr "Factures d'achat du mois en cours"
+
+#. Name of the Number Card'Current Month Outgoing Bills'
+#: erpnext/accounts/number_card/current_month_outgoing_bills/current_month_outgoing_bills.json
+msgid "Current Month Outgoing Bills"
+msgstr "Factures de vente du mois en cours"
 
 #. Label of the current_node (Link) field in DocType 'Bisect Accounting
 #. Statements'
@@ -17555,6 +17626,11 @@ msgstr "Livraison à"
 #: erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.js:125
 msgid "Delivery To Date"
 msgstr "Livraison jusqu'au"
+
+#. Name of the Dashboard Chart'Delivery Trends'
+#: erpnext/stock/dashboard_chart/delivery_trends/delivery_trends.json
+msgid "Delivery Trends"
+msgstr "Tendances des livraisons"
 
 #. Label of the delivery_trip (Link) field in DocType 'Delivery Note'
 #. Name of a DocType
@@ -20891,6 +20967,11 @@ msgstr "Note de frais"
 #: erpnext/projects/doctype/project/project.js:317
 msgid "Expense Claims"
 msgstr "Notes de Frais"
+
+#. Name of the Dashboard Chart'Expense Details'
+#: erpnext/accounts/dashboard_chart/expense_details/expense_details.json
+msgid "Expense Details"
+msgstr "Détails des dépenses"
 
 #. Label of the expense_account (Link) field in DocType 'Purchase Invoice Item'
 #: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
@@ -25708,6 +25789,11 @@ msgstr "produits"
 msgid "Income Account"
 msgstr "Compte de produits"
 
+#. Name of the Dashboard Chart'Income Details'
+#: erpnext/accounts/dashboard_chart/income_details/income_details.json
+msgid "Income Details"
+msgstr "Détails des revenus"
+
 #. Label of the income_and_expense_account (Section Break) field in DocType
 #. 'POS Profile'
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
@@ -25723,6 +25809,11 @@ msgstr "Produits ou Charges"
 msgid "Incoming Bills"
 msgstr "Factures entrantes"
 
+#. Name of the Dashboard Chart'Incoming Bills (Purchase Invoice)'
+#: erpnext/accounts/dashboard_chart/incoming_bills_(purchase_invoice)/incoming_bills_(purchase_invoice).json
+msgid "Incoming Bills (Purchase Invoice)"
+msgstr "Factures entrantes (Facture d'achat)"
+
 #. Name of a DocType
 #: erpnext/telephony/doctype/incoming_call_handling_schedule/incoming_call_handling_schedule.json
 msgid "Incoming Call Handling Schedule"
@@ -25732,6 +25823,11 @@ msgstr "Calendrier de gestion des appels entrants"
 #: erpnext/telephony/doctype/incoming_call_settings/incoming_call_settings.json
 msgid "Incoming Call Settings"
 msgstr "Paramètres des appels entrants"
+
+#. Name of the Dashboard Chart'Incoming Leads'
+#: erpnext/crm/dashboard_chart/incoming_leads/incoming_leads.json
+msgid "Incoming Leads"
+msgstr "Prospects entrants"
 
 #. Label of a number card in the Invoicing Workspace
 #: erpnext/accounts/workspace/invoicing/invoicing.json
@@ -26865,9 +26961,12 @@ msgstr "Montant facturé"
 msgid "Invoiced Qty"
 msgstr "Qté facturée"
 
+#. Name of the Number Card'Invoiced This Month'
 #. Label of a number card in the Buying Workspace
 #. Label of a number card in the Selling Workspace
+#: erpnext/buying/number_card/invoiced_this_month/invoiced_this_month.json
 #: erpnext/buying/workspace/buying/buying.json
+#: erpnext/selling/number_card/invoiced_this_month/invoiced_this_month.json
 #: erpnext/selling/workspace/selling/selling.json
 msgid "Invoiced This Month"
 msgstr "Facturé ce mois-ci"
@@ -28633,6 +28732,11 @@ msgstr "No de série de l'article"
 msgid "Item Shortage Report"
 msgstr "Articles en pénurie"
 
+#. Name of the Dashboard Chart'Item Shortage Summary'
+#: erpnext/stock/dashboard_chart/item_shortage_summary/item_shortage_summary.json
+msgid "Item Shortage Summary"
+msgstr "Récapitulatif des ruptures de stock"
+
 #. Name of a DocType
 #: erpnext/stock/doctype/item_supplier/item_supplier.json
 msgid "Item Supplier"
@@ -29057,6 +29161,11 @@ msgstr "L'article {} n'existe pas."
 msgid "Item {} ignored since it is not a stock item"
 msgstr "L'article {0} est ignoré puisqu'il n'est pas stocké"
 
+#. Name of the Dashboard Chart'Item-wise Annual Sales'
+#: erpnext/selling/dashboard_chart/item_wise_annual_sales/item_wise_annual_sales.json
+msgid "Item-wise Annual Sales"
+msgstr "Ventes annuelles par article"
+
 #. Name of a report
 #: erpnext/stock/report/item_wise_price_list_rate/item_wise_price_list_rate.json
 msgid "Item-wise Price List Rate"
@@ -29271,6 +29380,11 @@ msgstr "Capacité de la carte"
 #: erpnext/workspace_sidebar/manufacturing.json
 msgid "Job Card"
 msgstr "Carte de travail"
+
+#. Name of the Dashboard Chart'Job Card Analysis'
+#: erpnext/manufacturing/dashboard_chart/job_card_analysis/job_card_analysis.json
+msgid "Job Card Analysis"
+msgstr "Analyse des cartes de travail"
 
 #. Name of a DocType
 #. Label of the job_card_item (Data) field in DocType 'Material Request Item'
@@ -29793,6 +29907,21 @@ msgstr "La dernière mise à jour de l'entrée de Grand Livre a été effectuée
 msgid "Last Integration Date"
 msgstr "Date de dernière intégration"
 
+#. Name of the Dashboard Chart'Last Month Downtime Analysis'
+#: erpnext/manufacturing/dashboard_chart/last_month_downtime_analysis/last_month_downtime_analysis.json
+msgid "Last Month Downtime Analysis"
+msgstr "Analyse des temps d'arrêt du mois dernier"
+
+#. Name of the Number Card'Last Month Incoming Bills'
+#: erpnext/accounts/number_card/last_month_incoming_bills/last_month_incoming_bills.json
+msgid "Last Month Incoming Bills"
+msgstr "Factures d'achat du mois dernier"
+
+#. Name of the Number Card'Last Month Outgoing Bills'
+#: erpnext/accounts/number_card/last_month_outgoing_bills/last_month_outgoing_bills.json
+msgid "Last Month Outgoing Bills"
+msgstr "Factures de vente du mois dernier"
+
 #: erpnext/selling/report/inactive_customers/inactive_customers.py:81
 msgid "Last Order Amount"
 msgstr "Montant de la Dernière Commande"
@@ -29811,6 +29940,7 @@ msgstr "Dernière page"
 #. Invoice Item'
 #. Label of the last_purchase_rate (Currency) field in DocType 'Sales Invoice
 #. Item'
+#. Name of the Dashboard Chart'Last Purchase Rate'
 #. Label of the last_purchase_rate (Currency) field in DocType 'Purchase Order
 #. Option for the 'Rate Of Materials Based On' (Select) field in DocType 'BOM'
 #. Option for the 'Rate Of Materials Based On' (Select) field in DocType 'BOM
@@ -29823,6 +29953,7 @@ msgstr "Dernière page"
 #. Option for the 'Gross Profit Calculation in Quotations and Sales Orders
 #. Based On' (Select) field in DocType 'Item'
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
+#: erpnext/buying/dashboard_chart/last_purchase_rate/last_purchase_rate.json
 #: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
 #: erpnext/manufacturing/doctype/bom/bom.json
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
@@ -29986,8 +30117,10 @@ msgstr "Efficacité des commerciaux"
 msgid "Lead Owner cannot be same as the Lead Email Address"
 msgstr "Le responsable de la piste ne peut pas être identique à l'adresse email de la piste"
 
+#. Name of the Dashboard Chart'Lead Source'
 #. Label of a Link in the CRM Workspace
 #. Label of a Workspace Sidebar Item
+#: erpnext/crm/dashboard_chart/lead_source/lead_source.json
 #: erpnext/crm/workspace/crm/crm.json erpnext/workspace_sidebar/crm.json
 msgid "Lead Source"
 msgstr "Source de la piste"
@@ -30481,6 +30614,11 @@ msgstr "Détails de l'emplacement"
 #: erpnext/assets/doctype/location/location.json
 msgid "Location Name"
 msgstr "Nom du lieux"
+
+#. Name of the Dashboard Chart'Location-wise Asset Value'
+#: erpnext/assets/dashboard_chart/location_wise_asset_value/location_wise_asset_value.json
+msgid "Location-wise Asset Value"
+msgstr "Valeur des actifs par emplacement"
 
 #. Label of the locked (Check) field in DocType 'Delivery Stop'
 #: erpnext/stock/doctype/delivery_stop/delivery_stop.json
@@ -31289,7 +31427,9 @@ msgstr "Production"
 msgid "Manufacture against Material Request"
 msgstr "Production liée à une demande de matériel"
 
+#. Name of the Number Card'Manufactured Items Value'
 #. Label of a number card in the Manufacturing Workspace
+#: erpnext/manufacturing/number_card/manufactured_items_value/manufactured_items_value.json
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json
 msgid "Manufactured Items Value"
 msgstr "Valeur des articles fabriqués"
@@ -31822,6 +31962,11 @@ msgstr "Réception Matériel"
 #: erpnext/workspace_sidebar/buying.json erpnext/workspace_sidebar/stock.json
 msgid "Material Request"
 msgstr "Demande de matériel"
+
+#. Name of the Dashboard Chart'Material Request Analysis'
+#: erpnext/buying/dashboard_chart/material_request_analysis/material_request_analysis.json
+msgid "Material Request Analysis"
+msgstr "Analyse des demandes de matériel"
 
 #. Label of the material_request_date (Date) field in DocType 'Production Plan
 #. Material Request'
@@ -32804,6 +32949,11 @@ msgstr "Montantdevise"
 msgid "Month(s) after the end of the invoice month"
 msgstr "Mois (s) après la fin du mois de la facture"
 
+#. Name of the Number Card'Monthly Completed Work Order'
+#: erpnext/manufacturing/number_card/monthly_completed_work_order/monthly_completed_work_order.json
+msgid "Monthly Completed Work Order"
+msgstr "Ordres de fabrication terminés par mois"
+
 #. Name of a DocType
 #. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/cost_center/cost_center_tree.js:69
@@ -32822,7 +32972,19 @@ msgstr "Pourcentage de Répartition Mensuelle"
 msgid "Monthly Distribution Percentages"
 msgstr "Pourcentages de Répartition Mensuelle"
 
+#. Name of the Number Card'Monthly Incoming Bills'
+#: erpnext/accounts/number_card/monthly_incoming_bills/monthly_incoming_bills.json
+msgid "Monthly Incoming Bills"
+msgstr "Factures d'achat mensuelles"
+
+#. Name of the Number Card'Monthly Quality Inspection'
+#: erpnext/manufacturing/number_card/monthly_quality_inspection/monthly_quality_inspection.json
+msgid "Monthly Quality Inspection"
+msgstr "Contrôle qualité mensuel"
+
+#. Name of the Dashboard Chart'Monthly Recurring Revenue'
 #. Name of a report
+#: erpnext/accounts/dashboard_chart/monthly_recurring_revenue/monthly_recurring_revenue.json
 #: erpnext/accounts/report/monthly_recurring_revenue/monthly_recurring_revenue.json
 #: erpnext/accounts/report/monthly_recurring_revenue/monthly_recurring_revenue.py:192
 msgid "Monthly Recurring Revenue"
@@ -32833,6 +32995,11 @@ msgstr "Revenu mensuel récurrent"
 #: erpnext/setup/doctype/company/company.json
 msgid "Monthly Sales Target"
 msgstr "Objectif de vente mensuel"
+
+#. Name of the Number Card'Monthly Total Work Order'
+#: erpnext/manufacturing/number_card/monthly_total_work_order/monthly_total_work_order.json
+msgid "Monthly Total Work Order"
+msgstr "Total des ordres de fabrication par mois"
 
 #. Option for the 'Book Deferred Entries Based On' (Select) field in DocType
 #. 'Accounts Settings'
@@ -33396,7 +33563,9 @@ msgstr "Nom du nouveau compte"
 msgid "New Asset Value"
 msgstr "Nouvelle valeur de l'actif"
 
+#. Name of the Number Card'New Assets (This Year)'
 #: erpnext/assets/dashboard_fixtures.py:169
+#: erpnext/assets/number_card/new_assets_(this_year)/new_assets_(this_year).json
 msgid "New Assets (This Year)"
 msgstr "Nouveaux actifs (cette année)"
 
@@ -33486,7 +33655,9 @@ msgstr "Nouvelle facture"
 msgid "New Journal Entry will be posted for the difference amount. The Posting Date can be modified."
 msgstr "Une nouvelle écriture de journal sera publiée pour le montant de différence. La date de publication peut être modifiée."
 
+#. Name of the Number Card'New Lead (Last 1 Month)'
 #. Label of a number card in the CRM Workspace
+#: erpnext/crm/number_card/new_lead_(last_1_month)/new_lead_(last_1_month).json
 #: erpnext/crm/workspace/crm/crm.json
 msgid "New Lead (Last 1 Month)"
 msgstr "Nouveau prospect (dernier mois)"
@@ -33503,7 +33674,9 @@ msgstr "Nouvelle Note"
 msgid "New Objective"
 msgstr "Nouvel objectif"
 
+#. Name of the Number Card'New Opportunity (Last 1 Month)'
 #. Label of a number card in the CRM Workspace
+#: erpnext/crm/number_card/new_opportunity_(last_1_month)/new_opportunity_(last_1_month).json
 #: erpnext/crm/workspace/crm/crm.json
 msgid "New Opportunity (Last 1 Month)"
 msgstr "Nouvelle opportunité (dernier mois)"
@@ -34127,7 +34300,9 @@ msgstr "Nombre d'employés"
 msgid "No. of parallel job cards which can be allowed on this workstation. Example: 2 would mean this workstation can process production for two Work Orders at a time."
 msgstr "Nombre de cartes de travail parallèles qui peuvent être autorisées sur ce poste de travail. Exemple : 2 signifie que ce poste de travail peut traiter la production de deux bons de travail à la fois."
 
+#. Name of the Number Card'Non Completed Tasks'
 #. Label of a number card in the Projects Workspace
+#: erpnext/projects/number_card/non_completed_tasks/non_completed_tasks.json
 #: erpnext/projects/workspace/projects/projects.json
 msgid "Non Completed Tasks"
 msgstr "Tâches non terminées"
@@ -34593,6 +34768,11 @@ msgstr "Contrepartie pour les dimensions analytiques"
 msgid "Old Parent"
 msgstr "Grand Parent"
 
+#. Name of the Dashboard Chart'Oldest Items'
+#: erpnext/stock/dashboard_chart/oldest_items/oldest_items.json
+msgid "Oldest Items"
+msgstr "Articles les plus anciens"
+
 #. Option for the 'Reconciliation Takes Effect On' (Select) field in DocType
 #. 'Company'
 #. Default value of the reconciliation_takes_effect_on (Select) field in
@@ -34725,6 +34905,11 @@ msgstr "One-off"
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json
 msgid "Ongoing"
 msgstr "En cours"
+
+#. Name of the Number Card'Ongoing Job Card'
+#: erpnext/manufacturing/number_card/ongoing_job_card/ongoing_job_card.json
+msgid "Ongoing Job Card"
+msgstr "Carte de travail en cours"
 
 #: erpnext/setup/setup_wizard/data/industry_type.txt:35
 msgid "Online Auctions"
@@ -34900,7 +35085,9 @@ msgstr "Tickets ouverts"
 msgid "Open Item {0}"
 msgstr "Ouvrir l'Article {0}"
 
+#. Name of the Number Card'Open Material Requests'
 #. Label of a number card in the Buying Workspace
+#: erpnext/buying/number_card/open_material_requests/open_material_requests.json
 #: erpnext/buying/workspace/buying/buying.json
 msgid "Open Material Requests"
 msgstr "Demandes de matériel ouvertes"
@@ -34910,6 +35097,11 @@ msgstr "Demandes de matériel ouvertes"
 #: erpnext/setup/doctype/email_digest/templates/default.html:154
 msgid "Open Notifications"
 msgstr "Notifications ouvertes"
+
+#. Name of the Number Card'Open Opportunity'
+#: erpnext/crm/number_card/open_opportunity/open_opportunity.json
+msgid "Open Opportunity"
+msgstr "Opportunité ouverte"
 
 #. Label of the open_orders_section (Section Break) field in DocType 'Master
 #. Production Schedule'
@@ -34922,8 +35114,10 @@ msgstr "Commandes ouvertes"
 msgid "Open Pipeline"
 msgstr "Pipeline ouvert"
 
+#. Name of the Number Card'Open Projects'
 #. Label of a number card in the Projects Workspace
 #. Label of the project (Check) field in DocType 'Email Digest'
+#: erpnext/projects/number_card/open_projects/open_projects.json
 #: erpnext/projects/workspace/projects/projects.json
 #: erpnext/setup/doctype/email_digest/email_digest.json
 msgid "Open Projects"
@@ -34933,8 +35127,10 @@ msgstr "Projets ouverts"
 msgid "Open Projects "
 msgstr "Projets ouverts"
 
+#. Name of the Number Card'Open Quotations'
 #. Label of a number card in the Selling Workspace
 #. Label of the pending_quotations (Check) field in DocType 'Email Digest'
+#: erpnext/selling/number_card/open_quotations/open_quotations.json
 #: erpnext/selling/workspace/selling/selling.json
 #: erpnext/setup/doctype/email_digest/email_digest.json
 msgid "Open Quotations"
@@ -34944,7 +35140,9 @@ msgstr "Citations ouvertes"
 msgid "Open Sales Orders"
 msgstr "Ouvrir une commande de vente"
 
+#. Name of the Number Card'Open Supplier Quotations'
 #. Label of a number card in the Buying Workspace
+#: erpnext/buying/number_card/open_supplier_quotations/open_supplier_quotations.json
 #: erpnext/buying/workspace/buying/buying.json
 msgid "Open Supplier Quotations"
 msgstr "Devis fournisseurs ouverts"
@@ -34972,8 +35170,10 @@ msgstr "To Do ouvertes"
 msgid "Open Work Order {0}"
 msgstr "Ouvrir une commande de travail {0}"
 
+#. Name of the Number Card'Open Work Orders'
 #. Name of a report
 #. Label of a number card in the Manufacturing Workspace
+#: erpnext/manufacturing/number_card/open_work_orders/open_work_orders.json
 #: erpnext/manufacturing/report/open_work_orders/open_work_orders.json
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json
 msgid "Open Work Orders"
@@ -35366,6 +35566,11 @@ msgstr "Opportunités par moyen"
 msgid "Opportunities by Source"
 msgstr "Opportunités par source"
 
+#. Name of the Dashboard Chart'Opportunities via Campaigns'
+#: erpnext/crm/dashboard_chart/opportunities_via_campaigns/opportunities_via_campaigns.json
+msgid "Opportunities via Campaigns"
+msgstr "Opportunités via les campagnes"
+
 #. Label of the opportunity (Link) field in DocType 'Request for Quotation'
 #. Label of the opportunity (Link) field in DocType 'Supplier Quotation'
 #. Label of the opportunity_section (Section Break) field in DocType 'CRM
@@ -35464,6 +35669,11 @@ msgstr "Récapitulatif des opportunités par stade de vente"
 #: erpnext/crm/report/opportunity_summary_by_sales_stage/opportunity_summary_by_sales_stage.json
 msgid "Opportunity Summary by Sales Stage "
 msgstr "Récapitulatif des opportunités par stade de vente"
+
+#. Name of the Dashboard Chart'Opportunity Trends'
+#: erpnext/crm/dashboard_chart/opportunity_trends/opportunity_trends.json
+msgid "Opportunity Trends"
+msgstr "Tendances des opportunités"
 
 #. Label of the opportunity_type (Link) field in DocType 'Opportunity'
 #. Name of a DocType
@@ -35845,6 +36055,11 @@ msgstr "Flux sortant"
 msgid "Outgoing Bills"
 msgstr "Factures sortantes"
 
+#. Name of the Dashboard Chart'Outgoing Bills (Sales Invoice)'
+#: erpnext/accounts/dashboard_chart/outgoing_bills_(sales_invoice)/outgoing_bills_(sales_invoice).json
+msgid "Outgoing Bills (Sales Invoice)"
+msgstr "Factures sortantes (Facture de vente)"
+
 #. Label of a number card in the Invoicing Workspace
 #: erpnext/accounts/workspace/invoicing/invoicing.json
 msgid "Outgoing Payment"
@@ -35920,12 +36135,16 @@ msgstr "Montant en suspens"
 msgid "Outstanding Cheques and Deposits to Clear"
 msgstr "Chèques et dépôts en suspens à compenser"
 
+#. Name of the Number Card'Outstanding Payables'
 #. Label of a number card in the Buying Workspace
+#: erpnext/buying/number_card/outstanding_payables/outstanding_payables.json
 #: erpnext/buying/workspace/buying/buying.json
 msgid "Outstanding Payables"
 msgstr "Fournisseurs en suspens"
 
+#. Name of the Number Card'Outstanding Receivables'
 #. Label of a number card in the Selling Workspace
+#: erpnext/selling/number_card/outstanding_receivables/outstanding_receivables.json
 #: erpnext/selling/workspace/selling/selling.json
 msgid "Outstanding Receivables"
 msgstr "Clients en suspens"
@@ -38303,6 +38522,11 @@ msgstr "Articles commandés en attente pour demande d'achat"
 #: erpnext/accounts/doctype/sepa_mandate/sepa_mandate.json
 msgid "Pending Submission"
 msgstr "En attente de validation"
+
+#. Name of the Dashboard Chart'Pending Work Order'
+#: erpnext/manufacturing/dashboard_chart/pending_work_order/pending_work_order.json
+msgid "Pending Work Order"
+msgstr "Ordre de fabrication en attente"
 
 #: erpnext/setup/doctype/email_digest/email_digest.py:135
 msgid "Pending activities for today"
@@ -41759,8 +41983,10 @@ msgstr "Qté produite / reçue"
 msgid "Produced Qty"
 msgstr "Quantité produite"
 
+#. Name of the Dashboard Chart'Produced Quantity'
 #. Label of a chart in the Manufacturing Workspace
 #. Label of the produced_qty (Float) field in DocType 'Sales Order Item'
+#: erpnext/manufacturing/dashboard_chart/produced_quantity/produced_quantity.json
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
 msgid "Produced Quantity"
@@ -42038,6 +42264,7 @@ msgstr "Résultat"
 msgid "Profit This Year"
 msgstr "Bénéfice cette année"
 
+#. Name of the Dashboard Chart'Profit and Loss'
 #. Option for the 'Report Type' (Select) field in DocType 'Account'
 #. Option for the 'Report Type' (Select) field in DocType 'Process Period
 #. Closing Voucher Detail'
@@ -42045,6 +42272,7 @@ msgstr "Bénéfice cette année"
 #. Label of a chart in the Financial Reports Workspace
 #. Label of a chart in the Invoicing Workspace
 #. Label of a Workspace Sidebar Item
+#: erpnext/accounts/dashboard_chart/profit_and_loss/profit_and_loss.json
 #: erpnext/accounts/doctype/account/account.json
 #: erpnext/accounts/doctype/process_period_closing_voucher_detail/process_period_closing_voucher_detail.json
 #: erpnext/accounts/workspace/financial_reports/financial_reports.json
@@ -42147,9 +42375,11 @@ msgstr "Date de Début du Projet"
 msgid "Project Status"
 msgstr "Statut du Projet"
 
+#. Name of the Dashboard Chart'Project Summary'
 #. Name of a report
 #. Label of a Link in the Projects Workspace
 #. Label of a Workspace Sidebar Item
+#: erpnext/projects/dashboard_chart/project_summary/project_summary.json
 #: erpnext/projects/report/project_summary/project_summary.json
 #: erpnext/projects/workspace/projects/projects.json
 #: erpnext/workspace_sidebar/projects.json
@@ -42802,10 +43032,12 @@ msgstr "Montant de la commande fournisseur"
 msgid "Purchase Order Amount(Company Currency)"
 msgstr "Montant de la commande fournisseur(Devise société)"
 
+#. Name of the Dashboard Chart'Purchase Order Analysis'
 #. Name of a report
 #. Label of a Link in the Buying Workspace
 #. Label of a Link in the Stock Workspace
 #. Label of a Workspace Sidebar Item
+#: erpnext/buying/dashboard_chart/purchase_order_analysis/purchase_order_analysis.json
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.json
 #: erpnext/buying/workspace/buying/buying.json
 #: erpnext/stock/workspace/stock/stock.json
@@ -42872,9 +43104,11 @@ msgstr "Commande fournisseur requise pour les factures d'achat et les création 
 msgid "Purchase Order Required for item {}"
 msgstr "Bon de commande fournisseur requis pour l'article {}"
 
+#. Name of the Dashboard Chart'Purchase Order Trends'
 #. Name of a report
 #. Label of a Link in the Buying Workspace
 #. Label of a Workspace Sidebar Item
+#: erpnext/buying/dashboard_chart/purchase_order_trends/purchase_order_trends.json
 #: erpnext/buying/report/purchase_order_trends/purchase_order_trends.json
 #: erpnext/buying/workspace/buying/buying.json
 #: erpnext/workspace_sidebar/buying.json
@@ -42906,7 +43140,9 @@ msgstr "La commande fournisseur {0} n'est pas soumis"
 msgid "Purchase Orders"
 msgstr "Commandes fournisseur"
 
+#. Name of the Number Card'Purchase Orders Count'
 #. Label of a number card in the Buying Workspace
+#: erpnext/buying/number_card/purchase_orders_count/purchase_orders_count.json
 #: erpnext/buying/workspace/buying/buying.json
 msgid "Purchase Orders Count"
 msgstr "Nombre de bons de commande d'achat"
@@ -42922,16 +43158,20 @@ msgstr "Articles de commandes d'achat en retard"
 msgid "Purchase Orders are not allowed for {0} due to a scorecard standing of {1}."
 msgstr "Les Bons de Commande ne sont pas autorisés pour {0} en raison d'une note sur la fiche d'évaluation de {1}."
 
+#. Name of the Number Card'Purchase Orders to Bill'
 #. Label of a number card in the Buying Workspace
 #. Label of the purchase_orders_to_bill (Check) field in DocType 'Email Digest'
+#: erpnext/buying/number_card/purchase_orders_to_bill/purchase_orders_to_bill.json
 #: erpnext/buying/workspace/buying/buying.json
 #: erpnext/setup/doctype/email_digest/email_digest.json
 msgid "Purchase Orders to Bill"
 msgstr "Commandes d'achat à facturer"
 
+#. Name of the Number Card'Purchase Orders to Receive'
 #. Label of a number card in the Buying Workspace
 #. Label of the purchase_orders_to_receive (Check) field in DocType 'Email
 #. Digest'
+#: erpnext/buying/number_card/purchase_orders_to_receive/purchase_orders_to_receive.json
 #: erpnext/buying/workspace/buying/buying.json
 #: erpnext/setup/doctype/email_digest/email_digest.json
 msgid "Purchase Orders to Receive"
@@ -43033,10 +43273,12 @@ msgid "Purchase Receipt Required for item {}"
 msgstr "Réception requise pour l'article {}"
 
 #. Label of a Link in the Buying Workspace
+#. Name of the Dashboard Chart'Purchase Receipt Trends'
 #. Name of a report
 #. Label of a Link in the Stock Workspace
 #. Label of a Workspace Sidebar Item
 #: erpnext/buying/workspace/buying/buying.json
+#: erpnext/stock/dashboard_chart/purchase_receipt_trends/purchase_receipt_trends.json
 #: erpnext/stock/report/purchase_receipt_trends/purchase_receipt_trends.json
 #: erpnext/stock/workspace/stock/stock.json
 #: erpnext/workspace_sidebar/stock.json
@@ -43191,6 +43433,11 @@ msgstr "Achats"
 #: erpnext/stock/doctype/item/item.json
 msgid "Purchasing"
 msgstr "Achat"
+
+#. Name of the Number Card'Purchasing Price Lists'
+#: erpnext/buying/number_card/purchasing_price_lists/purchasing_price_lists.json
+msgid "Purchasing Price Lists"
+msgstr "Listes de prix d'achat"
 
 #. Label of the purpose (Select) field in DocType 'Asset Movement'
 #. Label of the material_request_type (Select) field in DocType 'Material
@@ -43689,6 +43936,11 @@ msgstr "Risques des objectifs qualité"
 msgid "Quality Inspection"
 msgstr "Inspection de la Qualité"
 
+#. Name of the Dashboard Chart'Quality Inspection Analysis'
+#: erpnext/manufacturing/dashboard_chart/quality_inspection_analysis/quality_inspection_analysis.json
+msgid "Quality Inspection Analysis"
+msgstr "Analyse des contrôles qualité"
+
 #. Name of a DocType
 #: erpnext/stock/doctype/quality_inspection_parameter/quality_inspection_parameter.json
 msgid "Quality Inspection Parameter"
@@ -43767,7 +44019,9 @@ msgstr "L'inspection de qualité {0} est rejetée pour l'article : {1}"
 msgid "Quality Inspection(s)"
 msgstr "Inspection(s) de la qualité"
 
+#. Name of the Dashboard Chart'Quality Inspections'
 #. Label of a chart in the Quality Workspace
+#: erpnext/quality_management/dashboard_chart/quality_inspections/quality_inspections.json
 #: erpnext/quality_management/workspace/quality/quality.json
 msgid "Quality Inspections"
 msgstr "Inspections de qualité"
@@ -44175,7 +44429,9 @@ msgstr "Le devis {0} n'est pas du type {1}"
 msgid "Quotations"
 msgstr "Devis"
 
+#. Name of the Number Card'Quotations Expiring This Month'
 #. Label of a number card in the Selling Workspace
+#: erpnext/selling/number_card/quotations_expiring_this_month/quotations_expiring_this_month.json
 #: erpnext/selling/workspace/selling/selling.json
 msgid "Quotations Expiring This Month"
 msgstr "Devis expirant ce mois-ci"
@@ -49497,9 +49753,11 @@ msgstr "Opportunités de vente par source"
 msgid "Sales Order"
 msgstr "Commande client"
 
+#. Name of the Dashboard Chart'Sales Order Analysis'
 #. Name of a report
 #. Label of a Link in the Stock Workspace
 #. Label of a Workspace Sidebar Item
+#: erpnext/selling/dashboard_chart/sales_order_analysis/sales_order_analysis.json
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.json
 #: erpnext/stock/workspace/stock/stock.json
 #: erpnext/workspace_sidebar/selling.json
@@ -49574,8 +49832,10 @@ msgstr "Planning de commande client"
 msgid "Sales Order Status"
 msgstr "Statut de la commande client"
 
+#. Name of the Dashboard Chart'Sales Order Trends'
 #. Name of a report
 #. Label of a Workspace Sidebar Item
+#: erpnext/selling/dashboard_chart/sales_order_trends/sales_order_trends.json
 #: erpnext/selling/report/sales_order_trends/sales_order_trends.json
 #: erpnext/workspace_sidebar/selling.json
 msgid "Sales Order Trends"
@@ -49621,7 +49881,9 @@ msgstr "Commande client {0} est {1}"
 msgid "Sales Orders"
 msgstr "Commandes clients"
 
+#. Name of the Number Card'Sales Orders Count'
 #. Label of a number card in the Selling Workspace
+#: erpnext/selling/number_card/sales_orders_count/sales_orders_count.json
 #: erpnext/selling/workspace/selling/selling.json
 msgid "Sales Orders Count"
 msgstr "Nombre de commandes de vente"
@@ -49630,15 +49892,19 @@ msgstr "Nombre de commandes de vente"
 msgid "Sales Orders Required"
 msgstr "Commandes client requises."
 
+#. Name of the Number Card'Sales Orders to Bill'
 #. Label of a number card in the Selling Workspace
 #. Label of the sales_orders_to_bill (Check) field in DocType 'Email Digest'
+#: erpnext/selling/number_card/sales_orders_to_bill/sales_orders_to_bill.json
 #: erpnext/selling/workspace/selling/selling.json
 #: erpnext/setup/doctype/email_digest/email_digest.json
 msgid "Sales Orders to Bill"
 msgstr "Commandes de vente à facture"
 
+#. Name of the Number Card'Sales Orders to Deliver'
 #. Label of a number card in the Selling Workspace
 #. Label of the sales_orders_to_deliver (Check) field in DocType 'Email Digest'
+#: erpnext/selling/number_card/sales_orders_to_deliver/sales_orders_to_deliver.json
 #: erpnext/selling/workspace/selling/selling.json
 #: erpnext/setup/doctype/email_digest/email_digest.json
 msgid "Sales Orders to Deliver"
@@ -51061,6 +51327,11 @@ msgstr "Montant vendu"
 #: erpnext/stock/report/item_price_stock/item_price_stock.py:48
 msgid "Selling Price List"
 msgstr "Liste de prix de vente"
+
+#. Name of the Number Card'Selling Price Lists'
+#: erpnext/buying/number_card/selling_price_lists/selling_price_lists.json
+msgid "Selling Price Lists"
+msgstr "Listes de prix de vente"
 
 #: erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py:36
 #: erpnext/stock/report/item_price_stock/item_price_stock.py:54
@@ -52525,6 +52796,11 @@ msgstr "Type de partage"
 #: erpnext/workspace_sidebar/share_management.json
 msgid "Shareholder"
 msgstr "Actionnaire"
+
+#. Name of the Number Card'Shareholders'
+#: erpnext/accounts/number_card/shareholders/shareholders.json
+msgid "Shareholders"
+msgstr "Actionnaires"
 
 #. Label of the shelf_life_in_days (Int) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
@@ -54556,7 +54832,9 @@ msgstr "Validation des stocks"
 msgid "Stock Value"
 msgstr "Valeur du stock"
 
+#. Name of the Dashboard Chart'Stock Value by Item Group'
 #. Label of a chart in the Stock Workspace
+#: erpnext/stock/dashboard_chart/stock_value_by_item_group/stock_value_by_item_group.json
 #: erpnext/stock/workspace/stock/stock.json
 msgid "Stock Value by Item Group"
 msgstr "Valeur du stock par groupe d'articles"
@@ -54923,7 +55201,9 @@ msgstr "Entrée de sous-traitance"
 msgid "Subcontracting Inward Order"
 msgstr "Commande de sous-traitance entrante"
 
+#. Name of the Number Card'Subcontracting Inward Order Count'
 #. Label of a number card in the Subcontracting Workspace
+#: erpnext/subcontracting/number_card/subcontracting_inward_order_count/subcontracting_inward_order_count.json
 #: erpnext/subcontracting/workspace/subcontracting/subcontracting.json
 msgid "Subcontracting Inward Order Count"
 msgstr "Nombre de commandes de sous-traitance entrantes"
@@ -54966,6 +55246,7 @@ msgstr "Sous-traitance entrante et sortante"
 #. Label of the subcontracting_order (Link) field in DocType 'Stock Entry'
 #. Option for the 'Voucher Type' (Select) field in DocType 'Stock Reservation
 #. Entry'
+#. Name of the Dashboard Chart'Subcontracting Order'
 #. Name of a DocType
 #. Label of the subcontracting_order (Link) field in DocType 'Subcontracting
 #. Receipt Item'
@@ -54976,6 +55257,7 @@ msgstr "Sous-traitance entrante et sortante"
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
+#: erpnext/subcontracting/dashboard_chart/subcontracting_order/subcontracting_order.json
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js:141
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
@@ -55022,7 +55304,9 @@ msgstr "L'ordre de sous-traitance {0} a été créé."
 msgid "Subcontracting Outward Order"
 msgstr "Commande de sous-traitance sortante"
 
+#. Name of the Number Card'Subcontracting Outward Order Count'
 #. Label of a number card in the Subcontracting Workspace
+#: erpnext/subcontracting/number_card/subcontracting_outward_order_count/subcontracting_outward_order_count.json
 #: erpnext/subcontracting/workspace/subcontracting/subcontracting.json
 msgid "Subcontracting Outward Order Count"
 msgstr "Nombre de commandes de sous-traitance sortantes"
@@ -57415,6 +57699,16 @@ msgstr "Objectifs Régionaux"
 msgid "Territory Tree"
 msgstr "Arbre des territoires"
 
+#. Name of the Dashboard Chart'Territory Wise Opportunity Count'
+#: erpnext/crm/dashboard_chart/territory_wise_opportunity_count/territory_wise_opportunity_count.json
+msgid "Territory Wise Opportunity Count"
+msgstr "Nombre d'opportunités par territoire"
+
+#. Name of the Dashboard Chart'Territory Wise Sales'
+#: erpnext/crm/dashboard_chart/territory_wise_sales/territory_wise_sales.json
+msgid "Territory Wise Sales"
+msgstr "Ventes par territoire"
+
 #. Name of a report
 #: erpnext/selling/report/territory_wise_sales/territory_wise_sales.json
 msgid "Territory-wise Sales"
@@ -58628,6 +58922,11 @@ msgstr "Coût de la feuille de temps"
 msgid "Timesheet Detail"
 msgstr "Détails de la feuille de temps"
 
+#. Name of the Number Card'Timesheet Working Hours'
+#: erpnext/projects/number_card/timesheet_working_hours/timesheet_working_hours.json
+msgid "Timesheet Working Hours"
+msgstr "Heures de travail des feuilles de temps"
+
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:930
 msgid "Timesheet {0} cannot be invoiced in its current state"
 msgstr "La feuille de temps {0} ne peut pas être facturée dans son état actuel"
@@ -59068,6 +59367,46 @@ msgstr "Tonne-Force (métrique)"
 msgid "Too many columns. Export the report and print it using a spreadsheet application."
 msgstr "Trop de colonnes. Exportez le rapport et imprimez-le à l'aide d'un tableur."
 
+#. Name of the Dashboard Chart'Top Customers'
+#: erpnext/selling/dashboard_chart/top_customers/top_customers.json
+msgid "Top Customers"
+msgstr "Meilleurs clients"
+
+#. Name of the Dashboard Chart'Top Customers based on Sales Invoices'
+#: erpnext/selling/dashboard_chart/top_customers_based_on_sales_invoices/top_customers_based_on_sales_invoices.json
+msgid "Top Customers based on Sales Invoices"
+msgstr "Meilleurs clients selon les factures de vente"
+
+#. Name of the Dashboard Chart'Top Purchased Items'
+#: erpnext/buying/dashboard_chart/top_purchased_items/top_purchased_items.json
+msgid "Top Purchased Items"
+msgstr "Articles les plus achetés"
+
+#. Name of the Dashboard Chart'Top Purchasing Groups'
+#: erpnext/buying/dashboard_chart/top_purchasing_groups/top_purchasing_groups.json
+msgid "Top Purchasing Groups"
+msgstr "Principaux groupes d'achat"
+
+#. Name of the Dashboard Chart'Top Selling Groups'
+#: erpnext/buying/dashboard_chart/top_selling_groups/top_selling_groups.json
+msgid "Top Selling Groups"
+msgstr "Principaux groupes de vente"
+
+#. Name of the Dashboard Chart'Top Selling Items'
+#: erpnext/buying/dashboard_chart/top_selling_items/top_selling_items.json
+msgid "Top Selling Items"
+msgstr "Articles les plus vendus"
+
+#. Name of the Dashboard Chart'Top Suppliers based on Purchase Invoices'
+#: erpnext/buying/dashboard_chart/top_suppliers_based_on_purchase_invoices/top_suppliers_based_on_purchase_invoices.json
+msgid "Top Suppliers based on Purchase Invoices"
+msgstr "Meilleurs fournisseurs selon les factures d'achat"
+
+#. Name of the Dashboard Chart'Top Suppliers based on Receipts'
+#: erpnext/buying/dashboard_chart/top_suppliers_based_on_receipts/top_suppliers_based_on_receipts.json
+msgid "Top Suppliers based on Receipts"
+msgstr "Meilleurs fournisseurs selon les reçus"
+
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Torr"
@@ -59117,6 +59456,16 @@ msgstr "Heures totales (T)"
 #: erpnext/selling/report/sales_partner_target_variance_based_on_item_group/item_group_wise_sales_target_variance.py:137
 msgid "Total Achieved"
 msgstr "Total obtenu"
+
+#. Name of the Number Card'Total Active Items'
+#: erpnext/stock/number_card/total_active_items/total_active_items.json
+msgid "Total Active Items"
+msgstr "Total des articles actifs"
+
+#. Name of the Number Card'Total Active Stock Items'
+#: erpnext/stock/number_card/total_active_stock_items/total_active_stock_items.json
+msgid "Total Active Stock Items"
+msgstr "Total des articles en stock actifs"
 
 #: erpnext/accounts/report/budget_variance_report/budget_variance_report.py:359
 msgid "Total Actual"
@@ -59216,7 +59565,9 @@ msgstr "Total de l'actif"
 msgid "Total Asset Cost"
 msgstr "Coût total de l'immobilisation"
 
+#. Name of the Number Card'Total Assets'
 #: erpnext/assets/dashboard_fixtures.py:158
+#: erpnext/assets/number_card/total_assets/total_assets.json
 msgid "Total Assets"
 msgstr "Total des actifs"
 
@@ -59409,6 +59760,8 @@ msgstr "Distance totale estimée"
 msgid "Total Expense"
 msgstr "Dépenses totales"
 
+#. Name of the Number Card'Total Expense This Year'
+#: erpnext/accounts/number_card/total_expense_this_year/total_expense_this_year.json
 #: erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py:119
 msgid "Total Expense This Year"
 msgstr "Total des dépenses de l'année"
@@ -59451,9 +59804,21 @@ msgstr "Total des jours fériés"
 msgid "Total Income"
 msgstr "Revenus totaux"
 
+#. Name of the Number Card'Total Income This Year'
+#: erpnext/accounts/number_card/total_income_this_year/total_income_this_year.json
 #: erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py:118
 msgid "Total Income This Year"
 msgstr "Total des revenus de l'année"
+
+#. Name of the Number Card'Total Incoming Bills'
+#: erpnext/accounts/number_card/total_incoming_bills/total_incoming_bills.json
+msgid "Total Incoming Bills"
+msgstr "Total des factures entrantes"
+
+#. Name of the Number Card'Total Incoming Payment'
+#: erpnext/accounts/number_card/total_incoming_payment/total_incoming_payment.json
+msgid "Total Incoming Payment"
+msgstr "Total des paiements entrants"
 
 #. Label of the total_incoming_value (Currency) field in DocType 'Stock Entry'
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
@@ -59483,6 +59848,16 @@ msgstr "Total des tickets"
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:92
 msgid "Total Items"
 msgstr "Total des articles"
+
+#. Name of the Number Card'Total Items allowed for Purchasing'
+#: erpnext/stock/number_card/total_items_allowed_for_purchasing/total_items_allowed_for_purchasing.json
+msgid "Total Items allowed for Purchasing"
+msgstr "Total des articles autorisés à l'achat"
+
+#. Name of the Number Card'Total Items allowed for Selling'
+#: erpnext/stock/number_card/total_items_allowed_for_selling/total_items_allowed_for_selling.json
+msgid "Total Items allowed for Selling"
+msgstr "Total des articles autorisés à la vente"
 
 #: erpnext/stock/report/landed_cost_report/landed_cost_report.py:24
 msgid "Total Landed Cost"
@@ -59583,6 +59958,16 @@ msgstr "Total des autres charges"
 msgid "Total Outgoing"
 msgstr "Total Sortant"
 
+#. Name of the Number Card'Total Outgoing Bills'
+#: erpnext/accounts/number_card/total_outgoing_bills/total_outgoing_bills.json
+msgid "Total Outgoing Bills"
+msgstr "Total des factures sortantes"
+
+#. Name of the Number Card'Total Outgoing Payment'
+#: erpnext/accounts/number_card/total_outgoing_payment/total_outgoing_payment.json
+msgid "Total Outgoing Payment"
+msgstr "Total des paiements sortants"
+
 #. Label of the total_outgoing_value (Currency) field in DocType 'Stock Entry'
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
 msgid "Total Outgoing Value (Consumption)"
@@ -59643,16 +60028,25 @@ msgstr "Quantité totale prévue"
 msgid "Total Produced Qty"
 msgstr "Quantité totale produite"
 
+#. Name of the Number Card'Total Profit This Year'
+#: erpnext/accounts/number_card/total_profit_this_year/total_profit_this_year.json
+msgid "Total Profit This Year"
+msgstr "Bénéfice total cette année"
+
 #. Label of the total_projected_qty (Float) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
 msgid "Total Projected Qty"
 msgstr "Qté Totale Prévue"
 
+#. Name of the Number Card'Total Projected Quantity in Stock'
 #. Label of a number card in the Stock Workspace
+#: erpnext/stock/number_card/total_projected_quantity_in_stock/total_projected_quantity_in_stock.json
 #: erpnext/stock/workspace/stock/stock.json
 msgid "Total Projected Quantity in Stock"
 msgstr "Quantité projetée totale en stock"
 
+#. Name of the Number Card'Total Purchase Amount'
+#: erpnext/buying/number_card/total_purchase_amount/total_purchase_amount.json
 #: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:272
 #: erpnext/startup/leaderboard.py:37 erpnext/startup/leaderboard.py:55
 msgid "Total Purchase Amount"
@@ -59709,7 +60103,9 @@ msgstr "Qté totale vendue"
 msgid "Total Quantity"
 msgstr "Quantité totale"
 
+#. Name of the Number Card'Total Quantity in Stock'
 #. Label of a number card in the Stock Workspace
+#: erpnext/stock/number_card/total_quantity_in_stock/total_quantity_in_stock.json
 #: erpnext/stock/workspace/stock/stock.json
 msgid "Total Quantity in Stock"
 msgstr "Quantité totale en stock"
@@ -59733,6 +60129,8 @@ msgstr "Décompte des re-comptabilisations"
 msgid "Total Revenue"
 msgstr "Revenu Total"
 
+#. Name of the Number Card'Total Sales Amount'
+#: erpnext/selling/number_card/total_sales_amount/total_sales_amount.json
 #: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:262
 #: erpnext/startup/leaderboard.py:14 erpnext/startup/leaderboard.py:31
 #: erpnext/startup/leaderboard.py:72 erpnext/startup/leaderboard.py:81
@@ -59744,12 +60142,24 @@ msgstr "Montant total des ventes"
 msgid "Total Sales Amount (via Sales Order)"
 msgstr "Montant total des ventes (via les commandes client)"
 
+#. Name of the Number Card'Total Share Amount'
+#: erpnext/accounts/number_card/total_share_amount/total_share_amount.json
+msgid "Total Share Amount"
+msgstr "Montant total des actions"
+
+#. Name of the Number Card'Total Shares'
+#: erpnext/accounts/number_card/total_shares/total_shares.json
+msgid "Total Shares"
+msgstr "Total des actions"
+
 #. Name of a report
 #: erpnext/stock/report/total_stock_summary/total_stock_summary.json
 msgid "Total Stock Summary"
 msgstr "Solde total des stock"
 
+#. Name of the Number Card'Total Stock Value'
 #. Label of a number card in the Stock Workspace
+#: erpnext/stock/number_card/total_stock_value/total_stock_value.json
 #: erpnext/stock/workspace/stock/stock.json
 msgid "Total Stock Value"
 msgstr "Valeur totale des stocks"
@@ -59871,6 +60281,11 @@ msgstr "Variance Totale"
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json
 msgid "Total Vendor Invoices Cost (Company Currency)"
 msgstr "Coût total des factures fournisseur (Devise de la société)"
+
+#. Name of the Number Card'Total Warehouses'
+#: erpnext/stock/number_card/total_warehouses/total_warehouses.json
+msgid "Total Warehouses"
+msgstr "Total des entrepôts"
 
 #. Label of the total_weight (Float) field in DocType 'POS Invoice Item'
 #. Label of the total_weight (Float) field in DocType 'Purchase Invoice Item'
@@ -62095,6 +62510,11 @@ msgstr "Le Taux de valorisation est obligatoire si un Stock Initial est entré"
 msgid "Valuation Rate required for Item {0} at row {1}"
 msgstr "Le taux de valorisation est requis pour l'article {0} à la ligne {1}"
 
+#. Name of the Dashboard Chart'Valuation Rate vs Purchase Rate for Stock Items'
+#: erpnext/stock/dashboard_chart/valuation_rate_vs_purchase_rate_for_stock_items/valuation_rate_vs_purchase_rate_for_stock_items.json
+msgid "Valuation Rate vs Purchase Rate for Stock Items"
+msgstr "Taux de valorisation vs taux d'achat pour les articles en stock"
+
 #. Option for the 'Consider Tax or Charge for' (Select) field in DocType
 #. 'Purchase Taxes and Charges'
 #: erpnext/accounts/doctype/purchase_taxes_and_charges/purchase_taxes_and_charges.json
@@ -62803,7 +63223,9 @@ msgstr "Entrepôt de travaux en cours"
 msgid "WIP Warehouse"
 msgstr "Entrepôt (Travaux en Cours)"
 
+#. Name of the Number Card'WIP Work Orders'
 #. Label of a number card in the Manufacturing Workspace
+#: erpnext/manufacturing/number_card/wip_work_orders/wip_work_orders.json
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json
 msgid "WIP Work Orders"
 msgstr "Ordres de fabrication en cours (WIP)"
@@ -62929,6 +63351,11 @@ msgstr "L'entrepôt est obligatoire pour l'article du stock {0}"
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.json
 msgid "Warehouse wise Item Balance Age and Value"
 msgstr "Solde de l'âge et de la valeur des articles par entrepôt"
+
+#. Name of the Dashboard Chart'Warehouse wise Stock Value'
+#: erpnext/stock/dashboard_chart/warehouse_wise_stock_value/warehouse_wise_stock_value.json
+msgid "Warehouse wise Stock Value"
+msgstr "Valeur du stock par entrepôt"
 
 #: erpnext/stock/doctype/warehouse/warehouse.py:96
 #, python-brace-format
@@ -63450,12 +63877,16 @@ msgstr "Type de document de prélèvement"
 msgid "Without category"
 msgstr "Sans catégorie"
 
+#. Name of the Dashboard Chart'Won Opportunities'
 #. Label of a chart in the CRM Workspace
+#: erpnext/crm/dashboard_chart/won_opportunities/won_opportunities.json
 #: erpnext/crm/workspace/crm/crm.json
 msgid "Won Opportunities"
 msgstr "Opportunités gagnées"
 
+#. Name of the Number Card'Won Opportunity (Last 1 Month)'
 #. Label of a number card in the CRM Workspace
+#: erpnext/crm/number_card/won_opportunity_(last_1_month)/won_opportunity_(last_1_month).json
 #: erpnext/crm/workspace/crm/crm.json
 msgid "Won Opportunity (Last 1 Month)"
 msgstr "Opportunité gagnée (dernier mois)"
@@ -63529,6 +63960,11 @@ msgstr "Ordre de travail"
 msgid "Work Order / Subcontract PO"
 msgstr "Ordre de travail / Commande de sous-traitance"
 
+#. Name of the Dashboard Chart'Work Order Analysis'
+#: erpnext/manufacturing/dashboard_chart/work_order_analysis/work_order_analysis.json
+msgid "Work Order Analysis"
+msgstr "Analyse des ordres de fabrication"
+
 #. Name of a report
 #. Label of a Link in the Manufacturing Workspace
 #. Label of a Workspace Sidebar Item
@@ -63555,6 +63991,11 @@ msgstr "Opération d'ordre de travail"
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.json
 msgid "Work Order Qty"
 msgstr "Qté de l'ordre de travail"
+
+#. Name of the Dashboard Chart'Work Order Qty Analysis'
+#: erpnext/manufacturing/dashboard_chart/work_order_qty_analysis/work_order_qty_analysis.json
+msgid "Work Order Qty Analysis"
+msgstr "Analyse des quantités des ordres de fabrication"
 
 #. Name of a report
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.json
@@ -65448,6 +65889,10 @@ msgstr "{supplier_name}"
 #: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.json
 msgid "{total_score} * max( 0, min ( 1 , (12 - {period_number}) / 12) )"
 msgstr "{total_score} * max( 0, min ( 1 , (12 - {period_number}) / 12) )"
+
+#: erpnext/assets/report/fixed_asset_register/fixed_asset_register.py:431
+msgid "{}"
+msgstr "{}"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2236
 #, python-brace-format
