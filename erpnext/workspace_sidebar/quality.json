@@ -145,9 +145,31 @@
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Quality Risk",
+   "link_to": "Quality Risk",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Quality Risk Category",
+   "link_to": "Quality Risk Category",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
   }
  ],
- "modified": "2026-01-12 12:59:09.607272",
+ "modified": "2026-03-15 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Quality Management",
  "name": "Quality",

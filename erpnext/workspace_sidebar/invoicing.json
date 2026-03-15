@@ -10,6 +10,7 @@
   {
    "child": 0,
    "collapsible": 1,
+   "doc_view": "",
    "icon": "home",
    "indent": 0,
    "keep_closed": 0,
@@ -22,6 +23,7 @@
   {
    "child": 0,
    "collapsible": 1,
+   "doc_view": "",
    "icon": "chart",
    "indent": 0,
    "keep_closed": 0,
@@ -34,6 +36,7 @@
   {
    "child": 0,
    "collapsible": 1,
+   "doc_view": "",
    "icon": "list-tree",
    "indent": 0,
    "keep_closed": 0,
@@ -46,6 +49,7 @@
   {
    "child": 0,
    "collapsible": 1,
+   "doc_view": "",
    "icon": "arrow-left-to-line",
    "indent": 1,
    "keep_closed": 0,
@@ -57,6 +61,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "icon": "",
    "indent": 0,
    "keep_closed": 0,
@@ -69,6 +74,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
    "label": "Sales Invoice",
@@ -80,6 +86,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "filters": "[[\"Sales Invoice\",\"is_return\",\"=\",1]]",
    "icon": "",
    "indent": 0,
@@ -94,6 +101,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
    "label": "Accounts Receivable",
@@ -103,8 +111,21 @@
    "type": "Link"
   },
   {
+   "child": 1,
+   "collapsible": 1,
+   "doc_view": "",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Invoice Discounting",
+   "link_to": "Invoice Discounting",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
    "child": 0,
    "collapsible": 1,
+   "doc_view": "",
    "icon": "arrow-right-from-line",
    "indent": 1,
    "keep_closed": 0,
@@ -116,6 +137,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "icon": "",
    "indent": 0,
    "keep_closed": 0,
@@ -128,6 +150,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
    "label": "Purchase Invoice",
@@ -139,6 +162,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "filters": "[[\"Purchase Invoice\",\"is_return\",\"=\",1]]",
    "indent": 0,
    "keep_closed": 0,
@@ -151,6 +175,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
    "label": "Accounts Payable",
@@ -162,6 +187,7 @@
   {
    "child": 0,
    "collapsible": 1,
+   "doc_view": "",
    "icon": "money-coins-1",
    "indent": 1,
    "keep_closed": 0,
@@ -173,6 +199,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
    "label": "Payment Entry",
@@ -184,6 +211,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
    "label": "Journal Entry",
@@ -195,6 +223,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
    "label": "Payment Request",
@@ -206,6 +235,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
    "label": "Payment Order",
@@ -217,6 +247,19 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Bank Transaction",
+   "link_to": "Bank Transaction",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
    "label": "Payment Reconciliaition",
@@ -228,50 +271,19 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
-   "label": "Unreconcile Payment",
-   "link_to": "Unreconcile Payment",
-   "link_type": "DocType",
-   "show_arrow": 0,
-   "type": "Link"
-  },
-  {
-   "child": 1,
-   "collapsible": 1,
-   "indent": 0,
-   "keep_closed": 0,
-   "label": "Process Payment Reconciliation",
-   "link_to": "Process Payment Reconciliation",
-   "link_type": "DocType",
-   "show_arrow": 0,
-   "type": "Link"
-  },
-  {
-   "child": 1,
-   "collapsible": 1,
-   "indent": 0,
-   "keep_closed": 0,
-   "label": "Repost Accounting Ledger",
-   "link_to": "Repost Accounting Ledger",
-   "link_type": "DocType",
-   "show_arrow": 0,
-   "type": "Link"
-  },
-  {
-   "child": 1,
-   "collapsible": 1,
-   "indent": 0,
-   "keep_closed": 0,
-   "label": "Repost Payment Ledger",
-   "link_to": "Repost Payment Ledger",
-   "link_type": "DocType",
+   "label": "Bank Reconciliation",
+   "link_to": "bank-reconciliation",
+   "link_type": "Page",
    "show_arrow": 0,
    "type": "Link"
   },
   {
    "child": 0,
    "collapsible": 1,
+   "doc_view": "",
    "icon": "sheet",
    "indent": 1,
    "keep_closed": 0,
@@ -283,6 +295,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
    "label": "General Ledger",
@@ -294,6 +307,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
    "label": "Trial Balance",
@@ -305,6 +319,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
    "label": "Financial Reports",
@@ -316,6 +331,7 @@
   {
    "child": 0,
    "collapsible": 1,
+   "doc_view": "",
    "icon": "settings",
    "indent": 0,
    "keep_closed": 0,
@@ -326,7 +342,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-02-23 19:50:17.815817",
+ "modified": "2026-03-15 09:42:13.269426",
  "modified_by": "Administrator",
  "module": "Accounts",
  "module_onboarding": "Accounting Onboarding",

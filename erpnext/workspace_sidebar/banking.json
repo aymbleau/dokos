@@ -25,8 +25,8 @@
    "indent": 0,
    "keep_closed": 0,
    "label": "Bank Reconciliation",
-   "link_to": "Bank Reconciliation Tool",
-   "link_type": "DocType",
+   "link_to": "bank-reconciliation",
+   "link_type": "Page",
    "show_arrow": 0,
    "type": "Link"
   },
@@ -55,7 +55,7 @@
    "type": "Link"
   },
   {
-   "child": 1,
+   "child": 0,
    "collapsible": 1,
    "icon": "link",
    "indent": 0,
@@ -147,6 +147,28 @@
    "type": "Link"
   },
   {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Bank Statement Import",
+   "link_to": "Bank Statement Import",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Bank Transaction Category",
+   "link_to": "Bank Transaction Category",
+   "link_type": "DocType",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
    "child": 0,
    "collapsible": 1,
    "icon": "scroll-text",
@@ -180,7 +202,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-01-10 00:06:13.017457",
+ "modified": "2026-03-15 09:53:31.154144",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Banking",
