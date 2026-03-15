@@ -209,17 +209,6 @@
    "collapsible": 1,
    "indent": 0,
    "keep_closed": 0,
-   "label": "Sales Taxes",
-   "link_to": "Sales Taxes and Charges Template",
-   "link_type": "DocType",
-   "show_arrow": 0,
-   "type": "Link"
-  },
-  {
-   "child": 1,
-   "collapsible": 1,
-   "indent": 0,
-   "keep_closed": 0,
    "label": "Party Link",
    "link_to": "Party Link",
    "link_type": "DocType",
@@ -387,7 +376,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-03-15 00:00:00.000000",
+ "modified": "2026-03-15 11:27:26.126259",
  "modified_by": "Administrator",
  "module": "Accounts",
  "module_onboarding": "Accounting Onboarding",

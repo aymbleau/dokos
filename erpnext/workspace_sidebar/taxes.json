@@ -93,6 +93,7 @@
   {
    "child": 1,
    "collapsible": 1,
+   "icon": "group",
    "indent": 0,
    "keep_closed": 0,
    "label": "Tax Withholding Group",
@@ -192,7 +193,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-03-15 09:50:01.726036",
+ "modified": "2026-03-15 11:28:09.620842",
  "modified_by": "Administrator",
  "module": "Accounts",
  "module_onboarding": "Accounting Onboarding",
