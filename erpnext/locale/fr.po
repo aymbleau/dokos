@@ -9819,7 +9819,7 @@ msgstr "Acheteur de biens et services."
 #: erpnext/stock/doctype/price_list/price_list.json
 #: erpnext/workspace_sidebar/buying.json
 msgid "Buying"
-msgstr "Achat"
+msgstr "Achats"
 
 #. Label of the restrictions_tab (Tab Break) field in DocType 'Brand'
 #. Label of the restrictions_tab (Tab Break) field in DocType 'Item Group'
@@ -51318,7 +51318,7 @@ msgstr "La quantité de vente doit être supérieure à zéro"
 #: erpnext/stock/doctype/price_list/price_list.json
 #: erpnext/workspace_sidebar/selling.json
 msgid "Selling"
-msgstr "Vente"
+msgstr "Ventes"
 
 #: erpnext/accounts/report/gross_profit/gross_profit.py:361
 msgid "Selling Amount"
