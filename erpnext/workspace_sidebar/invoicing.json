@@ -214,18 +214,6 @@
    "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
-   "label": "Journal Entry",
-   "link_to": "Journal Entry",
-   "link_type": "DocType",
-   "show_arrow": 0,
-   "type": "Link"
-  },
-  {
-   "child": 1,
-   "collapsible": 1,
-   "doc_view": "",
-   "indent": 0,
-   "keep_closed": 0,
    "label": "Payment Request",
    "link_to": "Payment Request",
    "link_type": "DocType",
@@ -342,7 +330,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-03-15 09:42:13.269426",
+ "modified": "2026-03-15 11:51:06.768132",
  "modified_by": "Administrator",
  "module": "Accounts",
  "module_onboarding": "Accounting Onboarding",
