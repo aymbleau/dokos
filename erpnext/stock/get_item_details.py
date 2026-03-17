@@ -10,8 +10,8 @@ from frappe.model import child_table_fields, default_fields
 from frappe.model.document import Document
 from frappe.model.meta import get_field_precision
 from frappe.model.utils import get_fetch_values
-from frappe.query_builder.functions import IfNull, Sum
-from frappe.utils import add_days, add_months, cint, cstr, flt, get_link_to_form, getdate, parse_json
+from frappe.query_builder.functions import IfNull, Min, Sum
+from frappe.utils import add_days, add_months, cint, cstr, flt, get_link_to_form, getdate, parse_json, strip_html
 
 import erpnext
 from erpnext import get_company_currency
