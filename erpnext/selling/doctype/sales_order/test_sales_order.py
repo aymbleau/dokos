@@ -67,6 +67,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 			"_Test Product Bundle Item", ["_Test Item", "_Test Item Home Desktop 100"]
 		)
 		so = make_sales_order(item_code=product_bundle.name, qty=2)
+
 		mr = make_material_request(so.name)
 		mr.items[0].qty = 4
 		mr.items[1].qty = 2
@@ -77,16 +78,17 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		mr.reload()
 		self.assertEqual(mr.items[0].qty, 4)
 		mr = make_material_request(so.name)
-		self.assertEqual(mr.items[0].qty, 6)
+		self.assertEqual(mr.items[0].qty, 10)  # @dokos
 
-	def test_sales_order_with_full_material_request(self):
-		so = make_sales_order(item_code="_Test Item", qty=5, do_not_submit=True)
-		so.submit()
-		mr = make_material_request(so.name)
-		mr.save()
-		mr.submit()
-		mr.reload()
-		self.assertRaises(frappe.ValidationError, make_material_request, so.name)
+	# @dokos: Too restrictive: a material request should be initiated even if everything has already been ordered
+	# def test_sales_order_with_full_material_request(self):
+	# 	so = make_sales_order(item_code="_Test Item", qty=5, do_not_submit=True)
+	# 	so.submit()
+	# 	mr = make_material_request(so.name)
+	# 	mr.save()
+	# 	mr.submit()
+	# 	mr.reload()
+	# 	self.assertRaises(frappe.ValidationError, make_material_request, so.name)
 
 	def test_sales_order_skip_delivery_note(self):
 		so = make_sales_order(do_not_submit=True)
