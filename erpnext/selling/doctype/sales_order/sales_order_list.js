@@ -61,6 +61,69 @@ frappe.listview_settings["Sales Order"] = {
 		}
 	},
 	onload: function (listview) {
+		// @dokos
+		listview.dashboard = new frappe.ui.ListDashboard({
+			list_view: listview,
+			settings: {
+				method: "frappe.desk.reportview.get_list_dashboard_data",
+				args: {
+					doctype: "Sales Order",
+					group_by: "status",
+					aggregate_field: "base_net_total",
+				},
+				cards: [
+					{
+						field: "status",
+						value: "Draft",
+						label: __("To Submit"),
+						color: "#2563eb",
+						bg: "#dbeafe",
+						icon: "edit",
+					},
+					{
+						id: "to_deliver",
+						label: __("To Deliver"),
+						color: "#ea580c",
+						bg: "#ffedd5",
+						icon: "package",
+						filters: [
+							["Sales Order", "status", "in", ["To Deliver", "To Deliver and Bill"]],
+							["Sales Order", "delivery_date", ">=", frappe.datetime.nowdate()],
+						],
+					},
+					{
+						field: "status",
+						value: "To Bill",
+						label: __("To Bill"),
+						color: "#ea580c",
+						bg: "#ffedd5",
+						icon: "clock",
+					},
+					{
+						id: "overdue",
+						label: __("Overdue"),
+						color: "#dc2626",
+						bg: "#fee2e2",
+						icon: "triangle-alert",
+						filters: [
+							["Sales Order", "per_delivered", "<", 100],
+							["Sales Order", "delivery_date", "<", frappe.datetime.nowdate()],
+							["Sales Order", "status", "!=", "Closed"],
+							["Sales Order", "docstatus", "=", 1],
+						],
+					},
+					{
+						field: "status",
+						value: "Completed",
+						label: __("Completed"),
+						color: "#16a34a",
+						bg: "#dcfce7",
+						icon: "check-check",
+					},
+				],
+			},
+		});
+
 		var method = "erpnext.selling.doctype.sales_order.sales_order.close_or_unclose_sales_orders";
 
 		listview.page.add_action_item(__("Close"), function () {
@@ -123,5 +186,9 @@ frappe.listview_settings["Sales Order"] = {
 				erpnext.bulk_transaction_processing.create(listview, "Sales Order", "Payment Entry");
 			});
 		}
+	},
+	// @dokos
+	refresh: function (listview) {
+		listview.dashboard.refresh();
 	},
 };
