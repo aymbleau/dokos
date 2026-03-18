@@ -23,6 +23,57 @@ frappe.listview_settings["Quotation"] = {
 				erpnext.bulk_transaction_processing.create(listview, "Quotation", "Sales Invoice");
 			});
 		}
+
+		// @dokos
+		listview.dashboard = new frappe.ui.ListDashboard({
+			list_view: listview,
+			settings: {
+				method: "frappe.desk.reportview.get_list_dashboard_data",
+				args: {
+					doctype: "Quotation",
+					group_by: "status",
+					aggregate_field: "base_net_total",
+				},
+				cards: [
+					{
+						field: "status",
+						value: "Draft",
+						label: __("To Submit"),
+						color: "#2563eb",
+						bg: "#dbeafe",
+						icon: "edit",
+					},
+					{
+						field: "status",
+						value: "Open",
+						label: __("Open"),
+						color: "#ea580c",
+						bg: "#ffedd5",
+						icon: "clock",
+					},
+					{
+						field: "status",
+						value: "Ordered",
+						label: __("Ordered"),
+						color: "#16a34a",
+						bg: "#dcfce7",
+						icon: "check-check",
+					},
+					{
+						field: "status",
+						value: "Lost",
+						label: __("Lost"),
+						color: "#64748b",
+						bg: "#f1f5f9",
+						icon: "x",
+					},
+				],
+			},
+		});
+	},
+	// @dokos
+	refresh: function (listview) {
+		listview.dashboard.refresh();
 	},
 
 	get_indicator: function (doc) {
