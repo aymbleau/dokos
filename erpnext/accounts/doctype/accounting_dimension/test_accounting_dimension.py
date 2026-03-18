@@ -78,6 +78,16 @@ class TestAccountingDimension(ERPNextTestSuite):
 		si.save()
 		self.assertRaises(frappe.ValidationError, si.submit)
 
+		location = frappe.get_doc("Accounting Dimension", "Location")  # @dokos
+		location.dimension_defaults[0].mandatory_for_bs = False  # @dokos
+		location.save()  # @dokos
+
+	@classmethod
+	def tearDownClass(cls):
+		disable_dimension()
+		frappe.flags.accounting_dimensions_details = None
+		frappe.flags.dimension_filter_map = None
+
 
 def create_dimension():
 	frappe.set_user("Administrator")

@@ -618,9 +618,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 		# cancel invoices to avoid clashing
 		self.cleanup_invoices(invoices)
 
-	@IntegrationTestCase.change_settings(
-		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
-	)
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1})
 	def test_tcs_on_allocated_advance_payments(self):
 		frappe.clear_cache()  # @dokos
 
@@ -716,7 +714,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 
 		self.cleanup_invoices(vouchers)
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_tds_multiple_payments_adjust_only_linked(self):
@@ -824,9 +822,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 		self.validate_tax_withholding_entries("Purchase Invoice", pi.name, invoice_expected_entries)
 		self.cleanup_invoices(vouchers)
 
-	@IntegrationTestCase.change_settings(
-		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
-	)
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1})
 	def test_tds_multiple_payments_with_unused_threshold(self):
 		"""
 		Test multiple payment entries with unused threshold (tax_on_excess_amount enabled).
@@ -953,9 +949,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 		self.validate_tax_withholding_entries("Purchase Invoice", pi.name, invoice_expected_entries)
 		self.cleanup_invoices(vouchers)
 
-	@IntegrationTestCase.change_settings(
-		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
-	)
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1})
 	def test_tds_withholding_group_different_rates(self):
 		"""
 		Test that Tax Withholding Group applies different rates for different groups
@@ -1021,7 +1015,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 
 		self.cleanup_invoices(invoices)
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_tds_calculation_on_net_total(self):
@@ -1053,6 +1047,9 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 
 		self.cleanup_invoices(invoices)
 
+	@ERPNextTestSuite.change_settings(  # @dokos
+		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
+	)
 	@ERPNextTestSuite.change_settings("Buying Settings", {"allow_multiple_items": 1})
 	def test_tds_calculation_on_net_total_partial_tds(self):
 		self.setup_party_with_category("Supplier", "Test TDS Supplier4", "Cumulative Threshold TDS")
@@ -1189,9 +1186,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 		payment.save().submit()
 		self.assertEqual(payment.taxes[0].tax_amount, 4800)
 
-	@IntegrationTestCase.change_settings(
-		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
-	)
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1})
 	def test_multi_category_single_supplier(self):
 		self.setup_party_with_category("Supplier", "Test TDS Supplier5", "Test Service Category")
 		invoices = []
@@ -1217,7 +1212,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 
 		self.cleanup_invoices(invoices)
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_tds_deductions_with_payment_entries(self):
@@ -1467,7 +1462,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 
 		self.cleanup_invoices(invoices)
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_tds_deduction_with_partial_payment_adjustment(self):
@@ -1582,7 +1577,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 		self.validate_tax_withholding_entries("Payment Entry", pe.name, expected_entries)
 		self.cleanup_invoices(invoices)
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_lower_deduction_certificate_application(self):
@@ -1658,7 +1653,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 		self.assertEqual(pi2.taxes[0].tax_amount, 3500)
 		self.cleanup_invoices([pi1, pi2])
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_payment_entry_with_ldc_and_invoice_adjustment(self):
@@ -1821,7 +1816,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 
 		self.cleanup_invoices(invoices)
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_payment_entry_with_ldc_and_partial_invoice_adjustment(self):
@@ -2089,7 +2084,10 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 		self.assertEqual(pi2.taxes, [])
 		self.assertEqual(payment.taxes[0].tax_amount, 6000)
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"delete_linked_ledger_entries": 1})
+	# @ERPNextTestSuite.change_settings("Accounts Settings", {"delete_linked_ledger_entries": 1})
+	@ERPNextTestSuite.change_settings(  # @dokos
+		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
+	)
 	def test_tds_payment_entry_cancellation(self):
 		"""
 		Test payment entry cancellation clears withholding references from matched entries
@@ -2479,7 +2477,8 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 		self.assertEqual(pi_return.taxes_and_charges_deducted, -4000)
 		self.cleanup_invoices([pi, pi_return])
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	# @ERPNextTestSuite.change_settings("Accounts Settings", {"delete_linked_ledger_entries": 1})
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_tds_purchase_invoice_cancellation_and_adjustment(self):
@@ -2746,7 +2745,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 
 		self.cleanup_invoices(invoices)
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_manual_tax_withholding_validation(self):
@@ -3000,7 +2999,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 
 		self.validate_tax_withholding_entries("Payment Entry", pe.name, expected_entries)
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_manual_tax_adjustment_with_zero_rate(self):
@@ -3244,7 +3243,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 		]
 		self.validate_tax_withholding_entries("Journal Entry", jv.name, expected_entries)
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_tds_with_multi_currency_invoice(self):
@@ -3351,7 +3350,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 		self.cleanup_invoices(invoices)
 		frappe.db.set_value("Supplier", "_Test Supplier USD", "tax_withholding_category", "")
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_journal_entry_with_adjustment_in_invoice(self):
@@ -3430,7 +3429,7 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 
 		self.cleanup_invoices(invoices)
 
-	@IntegrationTestCase.change_settings(  # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
 		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
 	)
 	def test_journal_entry_negative_amount_debit_note(self):

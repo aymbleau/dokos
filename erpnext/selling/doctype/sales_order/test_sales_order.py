@@ -2120,7 +2120,7 @@ class TestSalesOrder(AccountsTestMixin, ERPNextTestSuite):
 		self.assertEqual(len(dn.packed_items), 1)
 		self.assertEqual(dn.items[0].item_code, "_Test Product Bundle Item Partial 2")
 
-	@ERPNextTestSuite.change_settings("Selling Settings", {"editable_bundle_item_rates": 1})
+	# @ERPNextTestSuite.change_settings("Selling Settings", {"editable_bundle_item_rates": 1}) @dokos
 	def test_expired_rate_for_packed_item(self):
 		bundle = "_Test Product Bundle 1"
 		packed_item = "_Packed Item 1"

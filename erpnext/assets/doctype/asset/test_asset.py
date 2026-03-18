@@ -43,6 +43,12 @@ class AssetSetup(ERPNextTestSuite):
 		set_depreciation_settings_in_company()
 		enable_cwip_accounting("Computers")
 		make_purchase_receipt(item_code="Macbook Pro", qty=1, rate=100000.0, location="Test Location")
+		set_system_settings(3)  # @dokos
+
+	@classmethod
+	def tearDownClass(cls):
+		frappe.db.rollback()
+		set_system_settings()  # @dokos
 
 
 class TestAsset(AssetSetup):
