@@ -18,7 +18,9 @@ from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_orde
 from erpnext.setup.utils import get_exchange_rate
 from erpnext.tests.utils import ERPNextTestSuite
 
-PAYMENT_URL = "https://example.com/payment"
+PAYMENT_URL = (
+	"https://example.com/payments?link=bd09cace3f926b11146cffff619751c60a76b8298981e71215bf341ca2ff6f78bd3a21"
+)
 
 payment_gateways = [
 	{"doctype": "Payment Gateway", "gateway": "_Test Gateway"},

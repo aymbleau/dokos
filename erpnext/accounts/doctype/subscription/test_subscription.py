@@ -15,45 +15,67 @@ from frappe.utils.data import (
 	today,
 )
 
-from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
-from erpnext.accounts.doctype.subscription.subscription import get_prorata_factor
+from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.tests.utils import ERPNextTestSuite
+
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.subscription.subscription import Subscription
+	from erpnext.selling.doctype.sales_order.sales_order import Item
+
+PLANS = [
+	{
+		"item": "_Test Non Stock Item",
+		"qty": 1,
+		"uom": "Unit",
+		"fixed_rate": 150,
+		"description": "Test Item",
+		"price_determination": "Fixed rate",
+	}
+]
+EXTRA_TEST_RECORD_DEPENDENCIES = ("UOM", "Item Group", "Item")
 
 
 class TestSubscription(ERPNextTestSuite):
-	def setUp(self):
-		make_plans()
-		create_parties()
-		reset_settings()
-		frappe.db.set_value("Company", "_Test Company", "accounts_frozen_till_date", None)
+	@classmethod
+	def setUpClass(cls) -> None:
+		super().setUpClass()
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Monthly EOP",
+				"billing_interval": "Month",
+				"periodicity": "Month",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 0,
+			}
+		).insert(ignore_if_duplicate=True)
 
-	def test_create_subscription_with_trial_with_correct_period(self):
-		subscription = create_subscription(
-			trial_period_start=nowdate(), trial_period_end=add_months(nowdate(), 1)
-		)
-		self.assertEqual(subscription.trial_period_start, nowdate())
-		self.assertEqual(subscription.trial_period_end, add_months(nowdate(), 1))
-		self.assertEqual(
-			add_days(subscription.trial_period_end, 1), get_date_str(subscription.current_invoice_start)
-		)
-		self.assertEqual(
-			add_to_date(subscription.current_invoice_start, months=1, days=-1),
-			get_date_str(subscription.current_invoice_end),
-		)
-		self.assertEqual(subscription.invoices, [])
-		self.assertEqual(subscription.status, "Trialing")
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Monthly Generate 10 Days Before",
+				"billing_interval": "Month",
+				"periodicity": "Month",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 1,
+				"order_generation_days_before_period": 10,
+			}
+		).insert(ignore_if_duplicate=True)
 
-	def test_create_subscription_without_trial_with_correct_period(self):
-		subscription = create_subscription()
-		self.assertEqual(subscription.trial_period_start, None)
-		self.assertEqual(subscription.trial_period_end, None)
-		self.assertEqual(subscription.current_invoice_start, nowdate())
-		self.assertEqual(subscription.current_invoice_end, add_to_date(nowdate(), months=1, days=-1))
-		# No invoice is created
-		self.assertEqual(len(subscription.invoices), 0)
-		self.assertEqual(subscription.status, "Active")
+		item: Item = frappe.get_doc("Item", "_Test Non Stock Item")
+		item.is_recurring_item = True
 
-	def test_create_subscription_trial_with_wrong_dates(self):
+		for period in ["Daily", "Monthly", "Monthly EOP", "Monthly Generate 10 Days Before"]:
+			item.append("recurrence_periods", {"recurrence_period": period})
+		item.save()
+
+	def tearDown(self) -> None:
+		frappe.flags.current_date = today()
+
+	def test_period_update_with_trial(self):
+		current_date = today()
+		frappe.flags.current_date = today()
+
 		subscription = create_subscription(
 			**{
 				"start": current_date,
@@ -326,26 +348,34 @@ class TestSubscription(ERPNextTestSuite):
 			}
 		)
 
-		subscription.process(posting_date="2018-01-01")
-		self.assertEqual(len(subscription.invoices), 1)
-		self.assertEqual(subscription.status, "Unpaid")
+		combinations = defaultdict(list)
 
-		# Check the currency of the created invoice
-		currency = frappe.db.get_value("Sales Invoice", subscription.invoices[0].name, "currency")
-		self.assertEqual(currency, "USD")
+		for _i in range(1, 10):
+			subscription1.process()
+			subscription1.process()
+			subscription1.reload()
+			generated_payment_requests = frappe.get_all(
+				"Payment Request",
+				filters={"subscription": subscription1.name},
+				fields=["name", "reference_name", "reference_doctype"],
+				order_by="creation desc",
+			)
+			combinations[subscription1.get_state_value("sales_invoice")].append(
+				generated_payment_requests[0].name
+			)
+			self.assertEqual(
+				generated_payment_requests[0].name, subscription1.get_state_value("payment_request")
+			)
+			self.assertEqual(generated_payment_requests[0].reference_doctype, "Sales Invoice")
 
-	@ERPNextTestSuite.change_settings(
-		"Accounts Settings",
-		{"allow_multi_currency_invoices_against_single_party_account": 1},
-	)
-	def test_multi_currency_subscription_with_default_company_currency(self):
-		party = "Test Subscription Customer Multi Currency"
-		frappe.db.set_value("Customer", party, "default_currency", "USD")
-		subscription = create_subscription(
-			start_date="2018-01-01",
-			generate_invoice_at="Beginning of the current subscription period",
-			plans=[{"plan": "_Test Plan Multicurrency", "qty": 1, "currency": "USD"}],
-			party=party,
+			frappe.flags.current_date = add_days(nowdate(), 15)
+
+		subscription2 = create_subscription(
+			**{
+				"start": current_date,
+				"generate_invoice_before_payment": 0,
+				"generate_invoice_at_period_start": 1,
+			}
 		)
 
 		frappe.flags.current_date = current_date

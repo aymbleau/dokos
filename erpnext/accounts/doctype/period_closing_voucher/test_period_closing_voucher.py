@@ -12,6 +12,9 @@ from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sal
 from erpnext.accounts.utils import get_fiscal_year
 from erpnext.tests.utils import ERPNextTestSuite
 
+if TYPE_CHECKING:  # @dokos
+	from erpnext.accounts.doctype.accounting_journal.accounting_journal import AccountingJournal
+
 
 class TestPeriodClosingVoucher(ERPNextTestSuite):
 	def setUp(self):
@@ -394,3 +397,13 @@ def create_cost_center(cc_name):
 	)
 	costcenter.insert(ignore_if_duplicate=True)
 	return costcenter.name
+
+
+def create_accounting_journal(company=None):  # @dokos
+	doc: AccountingJournal = frappe.new_doc("Accounting Journal")  # type: ignore
+	doc.company = company or "Test PCV Company"
+	doc.journal_code = "OD"
+	doc.journal_name = "Miscellaneous Operation"
+	doc.type = "Miscellaneous"
+	doc.insert(ignore_if_duplicate=True)
+	return doc.name
