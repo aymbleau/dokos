@@ -5,6 +5,8 @@ const doctype_list = [
 	"Purchase Order",
 	"Purchase Invoice",
 	"POS Invoice",
+	"Quotation",
+	"Request for Quotation",
 ];
 const allowed_print_formats = [
 	"Sales Order Standard",
