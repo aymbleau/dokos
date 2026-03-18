@@ -11,7 +11,7 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 class TestTaxRule(ERPNextTestSuite):
 	def setUp(self):
-		frappe.db.set_single_value("Shopping Cart Settings", "enabled", 0)
+		frappe.db.set_single_value("Webshop Settings", "enabled", 0)
 
 	def test_conflict(self):
 		tax_rule1 = make_tax_rule(
