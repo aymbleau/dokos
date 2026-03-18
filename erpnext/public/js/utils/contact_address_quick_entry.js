@@ -29,7 +29,7 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 			if (m.fieldname == "company_search") {
 				m.get_query = () => {
 					return {
-						query: "erpnext.buying.doctype.supplier.supplier.company_query",
+						query: "erpnext.regional.france.extensions.supplier.company_query",
 					};
 				};
 
@@ -63,7 +63,7 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 				if (original_df) {
 					const default_value = frappe.defaults.get_default(fieldname);
 					Object.assign(m, {
-						hidden: m.hidden ? 1 : (m.depends_on ? 0 : original_df.hidden),
+						hidden: m.hidden ? 1 : m.depends_on ? 0 : original_df.hidden,
 						default: default_value,
 					});
 
