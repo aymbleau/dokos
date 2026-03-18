@@ -11,9 +11,6 @@ from frappe.utils.nestedset import get_root_of
 
 from erpnext import get_default_company
 
-if TYPE_CHECKING:
-	from frappe.core.doctype.system_settings.system_settings import SystemSettings
-
 
 def get_pegged_currencies():
 	pegged_currencies = frappe.get_all(

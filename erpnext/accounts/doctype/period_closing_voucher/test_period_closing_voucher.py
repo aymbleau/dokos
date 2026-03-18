@@ -12,9 +12,6 @@ from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sal
 from erpnext.accounts.utils import get_fiscal_year
 from erpnext.tests.utils import ERPNextTestSuite
 
-if TYPE_CHECKING:  # @dokos
-	from erpnext.accounts.doctype.accounting_journal.accounting_journal import AccountingJournal
-
 
 class TestPeriodClosingVoucher(ERPNextTestSuite):
 	def setUp(self):
