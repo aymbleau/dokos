@@ -517,3 +517,4 @@ execute:frappe.delete_doc_if_exists("Workspace Sidebar", "Accounting") #@dokos
 erpnext.patches.v16_0.enable_serial_batch_setting
 erpnext.patches.v16_0.co_by_product_patch
 erpnext.patches.v16_0.update_requested_qty_packed_item
+erpnext.patches.v16_0.remove_payables_receivables_workspace
