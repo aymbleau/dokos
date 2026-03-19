@@ -125,14 +125,6 @@ const ALL_COLUMNS = [
 		titleFormatter: () => "",
 	},
 	{
-		field: "amount",
-		title: __("Amount"),
-		visible: true,
-		required: true,
-		widthGrow: 2,
-		formatter: formatCurrency,
-	},
-	{
 		field: "debit",
 		title: __("Debit"),
 		visible: false,
@@ -172,6 +164,14 @@ const ALL_COLUMNS = [
 		headerSort: false,
 		headerFilterPlaceholder: __("Bank Party Name"),
 		titleFormatter: () => "",
+	},
+	{
+		field: "amount",
+		title: __("Amount"),
+		visible: true,
+		required: true,
+		widthGrow: 2,
+		formatter: formatCurrency,
 	},
 ];
 
