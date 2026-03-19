@@ -638,7 +638,7 @@ def add_time_log(values: str | dict):
 
 
 @frappe.whitelist()
-def update_time_log(values: str | dict, delete=False):
+def update_time_log(values: str | dict, delete: bool = False):
 	values = frappe.parse_json(values)
 	try:
 		tl = frappe.get_doc("Timesheet Detail", values.name)
