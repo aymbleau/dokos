@@ -1,5 +1,4 @@
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils import nowdate
 
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
@@ -7,9 +6,10 @@ from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.regional.france.setup import setup_suspense_accounts
 from erpnext.regional.france.tests.test_assets import create_company
+from erpnext.tests.utils import ERPNextTestSuite
 
 
-class TestVATForFrance(IntegrationTestCase):
+class TestVATForFrance(ERPNextTestSuite):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
@@ -95,7 +95,7 @@ class TestVATForFrance(IntegrationTestCase):
 		for row in company.suspense_accounts_settings:
 			self.assertEqual(row.vat_suspense_account[:4], row.vat_control_account[:4])
 
-	@IntegrationTestCase.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_vat_on_sales_payments(self):
 		company = frappe.get_doc("Company", TestVATForFrance.company)
 		company.suspense_accounts_settings = []
@@ -153,7 +153,7 @@ class TestVATForFrance(IntegrationTestCase):
 		self.assertTrue(len(result), 2)
 		self.assertEqual(result[0], result[1])
 
-	@IntegrationTestCase.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_multiple_vat_on_sales_payments(self):
 		company = frappe.get_doc("Company", TestVATForFrance.company)
 
@@ -223,7 +223,7 @@ class TestVATForFrance(IntegrationTestCase):
 		self.assertEqual(result[0], result[1])
 		self.assertEqual(result[2], result[3])
 
-	@IntegrationTestCase.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_vat_on_purchase_payments(self):
 		company = frappe.get_doc("Company", TestVATForFrance.company)
 

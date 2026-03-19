@@ -467,7 +467,7 @@ class TestAccountsController(ERPNextTestSuite):
 				self.assertEqual(exc_je_for_si, [])
 				self.assertEqual(exc_je_for_pe, [])
 
-	@IntegrationTestCase.change_settings(
+	@ERPNextTestSuite.change_settings(
 		"Accounts Settings",
 		{"unlink_payment_on_cancellation_of_invoice": 1},
 	)  # @dokos
@@ -523,7 +523,7 @@ class TestAccountsController(ERPNextTestSuite):
 				self.assertEqual(exc_je_for_si, [])
 				self.assertEqual(exc_je_for_adv, [])
 
-	@IntegrationTestCase.change_settings(
+	@ERPNextTestSuite.change_settings(
 		"Accounts Settings",
 		{"unlink_payment_on_cancellation_of_invoice": 1},
 	)  # @dokos
@@ -1055,7 +1055,7 @@ class TestAccountsController(ERPNextTestSuite):
 		self.assertEqual(exc_je_for_si, [])
 		self.assertEqual(exc_je_for_je, [])
 
-	@IntegrationTestCase.change_settings(
+	@ERPNextTestSuite.change_settings(
 		"Accounts Settings",
 		{"unlink_payment_on_cancellation_of_invoice": 1},
 	)  # @dokos
@@ -1332,7 +1332,7 @@ class TestAccountsController(ERPNextTestSuite):
 		self.assertEqual(exc_je_for_si, [])
 		self.assertEqual(exc_je_for_je, [])
 
-	@IntegrationTestCase.change_settings(
+	@ERPNextTestSuite.change_settings(
 		"Accounts Settings",
 		{"unlink_payment_on_cancellation_of_invoice": 1},
 	)  # @dokos
@@ -1390,7 +1390,7 @@ class TestAccountsController(ERPNextTestSuite):
 		self.assertEqual(len(exc_je_for_si2), 1)
 		self.assertEqual(len(exc_je_for_je), 1)
 
-	@IntegrationTestCase.change_settings(
+	@ERPNextTestSuite.change_settings(
 		"Accounts Settings",
 		{"unlink_payment_on_cancellation_of_invoice": 1},
 	)  # @dokos
