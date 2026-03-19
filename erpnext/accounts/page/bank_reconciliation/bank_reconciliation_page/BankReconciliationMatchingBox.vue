@@ -107,18 +107,6 @@ const ALL_COLUMNS = [
 		titleFormatter: () => "",
 	},
 	{
-		field: "amount",
-		title: __("Amount"),
-		visible: true,
-		required: true,
-		widthGrow: 2,
-		headerFilter: "input",
-		headerSort: false,
-		headerFilterPlaceholder: __("Amount"),
-		titleFormatter: () => "",
-		formatter: formatCurrency,
-	},
-	{
 		field: "reference_string",
 		title: __("Reference"),
 		visible: true,
@@ -150,6 +138,18 @@ const ALL_COLUMNS = [
 		title: __("Document ID"),
 		visible: false,
 		widthGrow: 2,
+	},
+	{
+		field: "amount",
+		title: __("Amount"),
+		visible: true,
+		required: true,
+		widthGrow: 2,
+		headerFilter: "input",
+		headerSort: false,
+		headerFilterPlaceholder: __("Amount"),
+		titleFormatter: () => "",
+		formatter: formatCurrency,
 	},
 ];
 
