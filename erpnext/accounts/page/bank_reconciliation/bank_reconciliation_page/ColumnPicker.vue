@@ -13,10 +13,12 @@
 				v-for="col in allColumns"
 				:key="col.field"
 				class="column-picker-item"
+				:class="{ 'column-picker-item--disabled': col.required }"
 			>
 				<input
 					type="checkbox"
 					:checked="isVisible(col.field)"
+					:disabled="col.required"
 					@change="toggleColumn(col.field, $event.target.checked)"
 				/>
 				<span>{{ col.title }}</span>
@@ -113,6 +115,11 @@ onBeforeUnmount(() => {
 
 	&:hover {
 		background: var(--bg-color);
+	}
+
+	&--disabled {
+		opacity: 0.5;
+		cursor: default;
 	}
 
 	input[type="checkbox"] {

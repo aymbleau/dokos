@@ -79,11 +79,10 @@ export function useColumnPreferences(tableKey) {
 			visible.sort((a, b) => fields.indexOf(a.field) - fields.indexOf(b.field));
 		}
 
-		// Build Tabulator column defs: strip our internal `visible` flag
-		// (it's a Tabulator reserved property that would hide columns)
-		// and apply saved widths
+		// Build Tabulator column defs: strip internal flags (`visible`, `required`)
+		// that are not Tabulator properties, and apply saved widths
 		const withWidths = visible.map((col) => {
-			const { visible: _visible, ...def } = col;
+			const { visible: _visible, required: _required, ...def } = col;
 			if (widths[def.field]) {
 				const { widthGrow, ...rest } = def;
 				return { ...rest, width: widths[def.field] };
