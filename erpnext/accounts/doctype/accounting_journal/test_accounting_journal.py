@@ -5,8 +5,7 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.tests import IntegrationTestCase
-from frappe.tests.utils import make_test_objects
+from frappe.tests.utils import ERPNextTestSuite, make_test_objects
 from frappe.utils import nowdate
 
 import erpnext.accounts.doctype.journal_entry.journal_entry
@@ -14,7 +13,7 @@ from erpnext.accounts.doctype.gl_entry.gl_entry import bulk_update_journal
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 
 
-class TestAccountingJournal(IntegrationTestCase):
+class TestAccountingJournal(ERPNextTestSuite):
 	@classmethod
 	def setUpClass(cls):
 		frappe.get_doc(
@@ -109,7 +108,7 @@ class TestAccountingJournal(IntegrationTestCase):
 			}
 		)
 
-	@IntegrationTestCase.change_settings("Accounts Settings", {"force_unique_journal_in_transaction": 1})
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"force_unique_journal_in_transaction": 1})
 	def test_force_unique_journal_in_journal_entry(self):
 		with self.assertRaisesRegex(
 			frappe.ValidationError,
@@ -117,7 +116,7 @@ class TestAccountingJournal(IntegrationTestCase):
 		):
 			self.make_journal_entry_multi_journals().insert()
 
-	@IntegrationTestCase.change_settings("Accounts Settings", {"force_unique_journal_in_transaction": 1})
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"force_unique_journal_in_transaction": 1})
 	@patch.object(
 		erpnext.accounts.doctype.journal_entry.journal_entry.JournalEntry,
 		"validate_accounting_journals",

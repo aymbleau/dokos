@@ -4093,7 +4093,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 		]
 		self.assertEqual(expected, actual)
 
-	@IntegrationTestCase.change_settings("Selling Settings", {"validate_project_in_so_si": 1})
+	@ERPNextTestSuite.change_settings("Selling Settings", {"validate_project_in_so_si": 1})
 	def test_project_validation_in_so_si(self):
 		from erpnext.projects.doctype.project.test_project import make_project
 		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
@@ -4137,7 +4137,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 
 		self.assertRaises(frappe.exceptions.ValidationError, sales_invoice.submit)
 
-		with IntegrationTestCase.change_settings("Selling Settings", {"validate_project_in_so_si": 0}):
+		with ERPNextTestSuite.change_settings("Selling Settings", {"validate_project_in_so_si": 0}):
 			sales_invoice.submit()
 
 	def test_pos_returns_without_update_outstanding_for_self(self):

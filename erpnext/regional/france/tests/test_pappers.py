@@ -1,7 +1,6 @@
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests import IntegrationTestCase
 
 from erpnext.regional.france.extensions.supplier import (
 	calculated_vat_number,
@@ -14,9 +13,10 @@ from erpnext.regional.france.pappers.entreprise import PappersEntreprise
 from erpnext.regional.france.pappers.jetons import PappersJetons
 from erpnext.regional.france.pappers.recherche import PappersRecherche
 from erpnext.regional.france.tests.test_assets import create_company
+from erpnext.tests.utils import ERPNextTestSuite
 
 
-class TestPappers(IntegrationTestCase):
+class TestPappers(ERPNextTestSuite):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
