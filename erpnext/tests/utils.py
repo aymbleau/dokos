@@ -168,6 +168,12 @@ class BootStrapTestData:
 
 			if not frappe.db.exists(dt, dn):
 				doc = frappe.get_doc(x)
+
+				# @dokos: ignore mandatory for root
+				parent_link_field = "parent_" + frappe.scrub(doc.doctype)
+				if doc.meta.get_field(parent_link_field) and not doc.get(parent_link_field):
+					doc.flags.ignore_mandatory = True
+
 				doc.insert()
 
 		add_uom_data()
