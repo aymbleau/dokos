@@ -686,7 +686,7 @@ def delete_time_log(values: str | dict):
 
 
 @frappe.whitelist()
-def get_time_logs(start, end, filters=None):
+def get_time_logs(start: str, end: str, filters: str | dict | None = None):
 	# @dokos
 	filters = json.loads(filters) if filters else []
 
