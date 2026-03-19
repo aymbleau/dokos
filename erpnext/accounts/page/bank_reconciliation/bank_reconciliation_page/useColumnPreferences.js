@@ -58,6 +58,16 @@ export function useColumnPreferences(tableKey) {
 		savePreferences();
 	}
 
+	function setColumnOrder(allColumns, tabulatorColumns) {
+		// Extract the new field order from Tabulator, keeping only user-configurable columns
+		const allFields = new Set(allColumns.map((col) => col.field));
+		const newOrder = tabulatorColumns
+			.map((col) => col.getField())
+			.filter((f) => f && allFields.has(f));
+		visibleFields.value = newOrder;
+		savePreferences();
+	}
+
 	function withResizeGuard(fn) {
 		ignoreResize = true;
 		fn();
@@ -99,6 +109,7 @@ export function useColumnPreferences(tableKey) {
 		loadPreferences,
 		setVisibleFields,
 		setColumnWidth,
+		setColumnOrder,
 		buildColumns,
 		withResizeGuard,
 	};

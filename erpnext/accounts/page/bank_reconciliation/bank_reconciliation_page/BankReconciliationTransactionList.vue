@@ -87,6 +87,7 @@ const {
 	loadPreferences,
 	setVisibleFields,
 	setColumnWidth,
+	setColumnOrder,
 	buildColumns,
 	withResizeGuard,
 } = useColumnPreferences("TransactionList");
@@ -493,6 +494,7 @@ onMounted(async () => {
 		columns: buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS),
 		selectable: true,
 		resizableColumns: true,
+		movableColumns: true,
 		pagination: true,
 		paginationSize: 20,
 		paginationSizeSelector: [10, 20, 50, 100, true],
@@ -535,6 +537,10 @@ onMounted(async () => {
 		if (field) {
 			setColumnWidth(field, column.getWidth());
 		}
+	});
+
+	tabulatorInstance.on("columnMoved", function () {
+		setColumnOrder(ALL_COLUMNS, tabulatorInstance.getColumns());
 	});
 
 	get_transaction_list();
