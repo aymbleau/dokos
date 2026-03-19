@@ -20,6 +20,14 @@
 			</div>
 		</div>
 		<div class="documents-table">
+			<div class="table-toolbar">
+				<ColumnPicker
+					v-if="currentVisibleFields"
+					:allColumns="ALL_COLUMNS"
+					:visibleFields="currentVisibleFields"
+					@update:visibleFields="onColumnsChanged"
+				/>
+			</div>
 			<div ref="matchingbox"></div>
 		</div>
 		<div
@@ -39,8 +47,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { TabulatorFull as Tabulator } from "tabulator-tables";
+import ColumnPicker from "./ColumnPicker.vue";
+import { useColumnPreferences } from "./useColumnPreferences";
 
 const props = defineProps({
 	transactions: {
@@ -55,91 +65,132 @@ const tableData = ref([]);
 
 const document_type = ref("Payment Entry");
 
-const columns = [
+const {
+	visibleFields,
+	loadPreferences,
+	setVisibleFields,
+	setColumnWidth,
+	setColumnOrder,
+	buildColumns,
+	withResizeGuard,
+} = useColumnPreferences("MatchingBox");
+
+const formatDate = (cell) => {
+	const value = cell.getValue();
+	return value ? frappe.datetime.str_to_user(value) : null;
+};
+
+const formatCurrency = (cell) => {
+	const value = cell.getValue();
+	if (!value) return null;
+	const row = cell.getRow().getData();
+	return format_currency(value, row.currency);
+};
+
+const ALL_COLUMNS = [
 	{
-		formatter: "rowSelection",
-		titleFormatter: "rowSelection",
-		titleFormatterParams: {
-			rowRange: "active",
-		},
-		hozAlign: "center",
-		headerSort: false,
-	},
-	{
-		title: __("Date"),
 		field: "date",
-		formatter: function (cell, formatterParams, onRendered) {
-			const cellValue = cell.getValue();
-
-			if (!cellValue) {
-				return null;
-			}
-
-			return frappe.datetime.str_to_user(cellValue);
-		},
+		title: __("Date"),
+		visible: true,
+		required: true,
+		widthGrow: 2,
+		formatter: formatDate,
 	},
 	{
-		title: __("Party"),
 		field: "party",
-		width: 200,
+		title: __("Party"),
+		visible: true,
+		widthGrow: 3,
 		headerFilter: "input",
 		headerSort: false,
 		headerFilterPlaceholder: __("Party"),
 		titleFormatter: () => "",
 	},
 	{
-		title: __("Amount"),
-		field: "amount",
-		width: "20%",
-		headerFilter: "input",
-		headerSort: false,
-		headerFilterPlaceholder: __("Amount"),
-		titleFormatter: () => "",
-		formatter: function (cell, formatterParams, onRendered) {
-			const cellValue = cell.getValue();
-			const row = cell.getRow();
-			const cellRowData = row.getData();
-
-			if (!cellValue) {
-				return null;
-			}
-
-			return format_currency(cellValue, cellRowData.currency);
-		},
-	},
-	{
-		title: __("Reference"),
 		field: "reference_string",
-		width: 300,
+		title: __("Reference"),
+		visible: true,
+		widthGrow: 3,
 		headerFilter: "input",
 		headerSort: false,
 		headerFilterPlaceholder: __("Reference"),
 		titleFormatter: () => "",
 	},
 	{
-		title: __("Mode of payment"),
 		field: "mode_of_payment",
-		width: 250,
+		title: __("Mode of payment"),
+		visible: true,
+		widthGrow: 2,
 		headerFilter: "input",
 		headerSort: false,
 		headerFilterPlaceholder: __("Mode of payment"),
 		titleFormatter: () => "",
 	},
-	{ title: __("Reference Date"), field: "reference_date" },
+	{
+		field: "reference_date",
+		title: __("Reference Date"),
+		visible: true,
+		widthGrow: 2,
+		formatter: formatDate,
+	},
+	{
+		field: "name",
+		title: __("Document ID"),
+		visible: false,
+		widthGrow: 2,
+	},
+	{
+		field: "amount",
+		title: __("Amount"),
+		visible: true,
+		required: true,
+		widthGrow: 2,
+		headerFilter: "input",
+		headerSort: false,
+		headerFilterPlaceholder: __("Amount"),
+		titleFormatter: () => "",
+		formatter: formatCurrency,
+	},
+];
+
+const FIXED_START_COLUMNS = [
+	{
+		formatter: "rowSelection",
+		titleFormatter: "rowSelection",
+		titleFormatterParams: { rowRange: "active" },
+		hozAlign: "center",
+		headerSort: false,
+	},
+];
+
+const FIXED_END_COLUMNS = [
 	{
 		title: __("Link"),
 		field: "link",
-		formatter: function (cell, formatterParams, onRendered) {
-			const cellValue = cell.getValue();
-
-			if (!cellValue) {
-				return null;
-			}
-
-			return `<a href="${cellValue}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`;
+		headerSort: false,
+		formatter(cell) {
+			const value = cell.getValue();
+			if (!value) return null;
+			return `<a href="${value}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`;
 		},
 	},
 ];
+
+const currentVisibleFields = computed(() => {
+	if (visibleFields.value) return visibleFields.value;
+	return ALL_COLUMNS.filter((col) => col.visible !== false).map((col) => col.field);
+});
+
+function onColumnsChanged(fields) {
+	setVisibleFields(fields);
+	if (tabulator.value) {
+		withResizeGuard(() => {
+			tabulator.value.setColumns(
+				buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS)
+			);
+		});
+	}
+}
 
 const matching_documents = {
 	"Payment Entry": [],
@@ -199,11 +250,15 @@ function create_new_document() {
 	}
 }
 
-onMounted(() => {
+onMounted(async () => {
+	await loadPreferences();
+
 	tabulator.value = new Tabulator(matchingbox.value, {
 		data: tableData.value,
-		columns: columns,
+		columns: buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS),
 		selectable: true,
+		resizableColumns: true,
+		movableColumns: true,
 		placeholder: function () {
 			return !props.transactions.length
 				? __("Select a bank transaction to find matching transactions")
@@ -213,6 +268,7 @@ onMounted(() => {
 		paginationSize: 20,
 		paginationSizeSelector: [20, 50, 100, true],
 		locale: true,
+		layout: "fitColumns",
 		langs: {
 			default: {
 				pagination: {
@@ -241,6 +297,17 @@ onMounted(() => {
 	tabulator.value.on("rowSelectionChanged", function (data, rows, selected, deselected) {
 		onSelectedRowsChange();
 	});
+
+	tabulator.value.on("columnResized", function (column) {
+		const field = column.getField();
+		if (field) {
+			setColumnWidth(field, column.getWidth());
+		}
+	});
+
+	tabulator.value.on("columnMoved", function () {
+		setColumnOrder(ALL_COLUMNS, tabulator.value.getColumns());
+	});
 });
 
 watch(
@@ -261,6 +328,12 @@ watch(tableData, (newData, oldData) => {
 		border-bottom: 1px solid #d1d8dd;
 		margin-bottom: 10px;
 		text-transform: uppercase;
+	}
+
+	.table-toolbar {
+		display: flex;
+		justify-content: flex-end;
+		margin-bottom: 0.25rem;
 	}
 
 	table.vgt-table {
