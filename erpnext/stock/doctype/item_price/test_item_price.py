@@ -196,14 +196,16 @@ class TestItemPrice(ERPNextTestSuite):
 		self.assertEqual(price, 21)
 
 	def test_filter_by_company(self):  # @dokos
-		frappe.db.delete("Item Price", {"item_code": test_records[0].get("item_code")})
+		frappe.db.delete(
+			"Item Price", {"item_code": self.globalTestRecords["Item Price"][0].get("item_code")}
+		)
 
-		doc = frappe.copy_doc(test_records[0])
+		doc = frappe.copy_doc(self.globalTestRecords["Item Price"][0])
 		doc.price_list_rate = 10
 		doc.company = ""
 		doc.insert()
 
-		doc = frappe.copy_doc(test_records[0])
+		doc = frappe.copy_doc(self.globalTestRecords["Item Price"][0])
 		doc.price_list_rate = 20
 		doc.company = "_Test Company 2"
 		doc.insert()
@@ -229,9 +231,11 @@ class TestItemPrice(ERPNextTestSuite):
 		"""
 		If no company is passed in filters, return only prices not specifically linked to a company
 		"""
-		frappe.db.delete("Item Price", {"item_code": test_records[0].get("item_code")})
+		frappe.db.delete(
+			"Item Price", {"item_code": self.globalTestRecords["Item Price"][0].get("item_code")}
+		)
 
-		doc = frappe.copy_doc(test_records[0])
+		doc = frappe.copy_doc(self.globalTestRecords["Item Price"][0])
 		doc.price_list_rate = 40
 		doc.company = "_Test Company 2"
 		doc.insert()
@@ -247,7 +251,7 @@ class TestItemPrice(ERPNextTestSuite):
 		price = get_price_list_rate_for(args, doc.item_code)
 		self.assertIsNone(price)
 
-		doc = frappe.copy_doc(test_records[0])
+		doc = frappe.copy_doc(self.globalTestRecords["Item Price"][0])
 		doc.price_list_rate = 60
 		doc.insert()
 
@@ -255,6 +259,3 @@ class TestItemPrice(ERPNextTestSuite):
 		self.assertEqual(price, 60)
 
 		frappe.db.rollback()
-
-
-test_records = frappe.get_test_records("Item Price")
