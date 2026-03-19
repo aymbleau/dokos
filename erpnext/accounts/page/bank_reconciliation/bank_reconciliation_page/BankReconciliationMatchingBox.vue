@@ -70,6 +70,7 @@ const {
 	loadPreferences,
 	setVisibleFields,
 	setColumnWidth,
+	setColumnOrder,
 	buildColumns,
 	withResizeGuard,
 } = useColumnPreferences("MatchingBox");
@@ -257,6 +258,7 @@ onMounted(async () => {
 		columns: buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS),
 		selectable: true,
 		resizableColumns: true,
+		movableColumns: true,
 		placeholder: function () {
 			return !props.transactions.length
 				? __("Select a bank transaction to find matching transactions")
@@ -301,6 +303,10 @@ onMounted(async () => {
 		if (field) {
 			setColumnWidth(field, column.getWidth());
 		}
+	});
+
+	tabulator.value.on("columnMoved", function () {
+		setColumnOrder(ALL_COLUMNS, tabulator.value.getColumns());
 	});
 });
 
