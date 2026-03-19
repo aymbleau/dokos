@@ -12,7 +12,7 @@ from frappe.model.document import Document
 from frappe.utils import cint, flt, get_year_start, getdate
 from frappe.utils.csvutils import read_csv_content
 
-FIELD_DELIMITERS = {"Semicolon": ";", "Comma": ",", "Tab": "\t", "Space": " "}
+FIELD_DELIMITERS = {"Semicolon": ";", "Comma": ",", "Tab": "\t", "Space": " ", "Pipe": "|"}
 
 
 class FECImport(Document):

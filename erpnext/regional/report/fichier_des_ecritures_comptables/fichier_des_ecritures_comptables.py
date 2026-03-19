@@ -362,7 +362,7 @@ def order_data(data):
 
 
 @frappe.whitelist()
-def export_report(filters, with_files=False, return_file=False):
+def export_report(filters: str | dict, with_files: bool = False, return_file: bool = False) -> None:
 	from frappe.utils.csvutils import to_csv
 
 	filters = frappe._dict(frappe.parse_json(filters))
