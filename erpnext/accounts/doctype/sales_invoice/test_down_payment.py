@@ -2,8 +2,9 @@ import unittest
 from typing import TYPE_CHECKING, Any
 
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, flt, nowdate, today
+
+from erpnext.tests.utils import ERPNextTestSuite
 
 if TYPE_CHECKING:
 	from frappe.model.document import Document
@@ -16,7 +17,7 @@ from erpnext.setup.utils import get_exchange_rate
 global_test_dependencies: list[str] = ["Journal Entry", "Contact", "Address", "Account"]
 
 
-class TestDownPayment(IntegrationTestCase):
+class TestDownPayment(ERPNextTestSuite):
 	def setUp(self) -> None:
 		frappe.db.set_value(
 			"Company",
@@ -221,7 +222,7 @@ class TestDownPayment(IntegrationTestCase):
 		self.assertTrue(any(x.get("account") == "Debtors - _TC" for x in gl if x.is_cancelled == 0))
 
 
-class TestDownPaymentMultiplePayments(IntegrationTestCase):
+class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 	def setUp(self) -> None:
 		frappe.db.set_value(
 			"Company",
@@ -498,7 +499,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 		self.assertEqual(dp_si.status, "Partly Paid")
 
 
-class TestDownPaymentVATWise(IntegrationTestCase):
+class TestDownPaymentVATWise(ERPNextTestSuite):
 	"""
 	Test the VAT-wise down payment calculation using item_wise_tax_details.
 
@@ -778,7 +779,7 @@ class TestDownPaymentVATWise(IntegrationTestCase):
 		self.assertGreater(max_amount, 540.0)
 
 
-class TestDownPaymentFallback(IntegrationTestCase):
+class TestDownPaymentFallback(ERPNextTestSuite):
 	"""
 	Test the fallback path that creates a single down payment line on net_total.
 
@@ -998,7 +999,7 @@ class TestDownPaymentFallback(IntegrationTestCase):
 		self.assertAlmostEqual(flt(si.items[0].amount, 2), expected, places=2)
 
 
-class TestDownPaymentPartialAllocation(IntegrationTestCase):
+class TestDownPaymentPartialAllocation(ERPNextTestSuite):
 	"""
 	Test that GL entries on a final invoice correctly reflect the allocated
 	portion of an advance payment, not the full down payment invoice amount.

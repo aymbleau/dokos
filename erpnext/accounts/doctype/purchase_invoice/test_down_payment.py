@@ -2,8 +2,9 @@ import unittest
 from typing import TYPE_CHECKING, Any
 
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils import flt, nowdate
+
+from erpnext.tests.utils import ERPNextTestSuite
 
 if TYPE_CHECKING:
 	from frappe.model.document import Document
@@ -14,7 +15,7 @@ from erpnext.setup.utils import get_exchange_rate
 global_test_dependencies: list[str] = ["Journal Entry", "Contact", "Address", "Account"]
 
 
-class TestDownPayment(IntegrationTestCase):
+class TestDownPayment(ERPNextTestSuite):
 	def setUp(self) -> None:
 		frappe.db.set_value(
 			"Company",
@@ -218,7 +219,7 @@ class TestDownPayment(IntegrationTestCase):
 		self.assertTrue(any(x.get("account") == "Creditors - _TC" for x in gl if x.is_cancelled == 0))
 
 
-class TestDownPaymentMultiplePayments(IntegrationTestCase):
+class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 	def setUp(self) -> None:
 		frappe.db.set_value(
 			"Company",

@@ -2,18 +2,18 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils import add_months, getdate, nowdate
 
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.accounts.report.monthly_recurring_revenue.monthly_recurring_revenue import execute
 from erpnext.accounts.test.accounts_mixin import AccountsTestMixin
+from erpnext.tests.utils import ERPNextTestSuite
 
 # Dedicated customer to avoid interference from other test suites' subscription data
 MRR_TEST_CUSTOMER = "_Test MRR Report Customer"
 
 
-class TestMonthlyRecurringRevenue(AccountsTestMixin, IntegrationTestCase):
+class TestMonthlyRecurringRevenue(AccountsTestMixin, ERPNextTestSuite):
 	def setUp(self):
 		self.create_company()
 		self.create_customer(MRR_TEST_CUSTOMER)
@@ -109,8 +109,12 @@ class TestMonthlyRecurringRevenue(AccountsTestMixin, IntegrationTestCase):
 		self.assertIsNotNone(customer_row, "Customer with cancelled subscription should appear in report")
 
 		# Period keys follow the format "mon_yyyy" (e.g. "mar_2025")
-		self.assertGreater(customer_row.get("mar_2025", 0), 0, "March MRR should include cancelled subscription's invoice")
-		self.assertGreater(customer_row.get("apr_2025", 0), 0, "April MRR should include cancelled subscription's invoice")
+		self.assertGreater(
+			customer_row.get("mar_2025", 0), 0, "March MRR should include cancelled subscription's invoice"
+		)
+		self.assertGreater(
+			customer_row.get("apr_2025", 0), 0, "April MRR should include cancelled subscription's invoice"
+		)
 
 	def test_cancelled_subscription_excluded_from_future_projection(self):
 		"""Cancelled subscriptions should NOT project MRR into future periods."""

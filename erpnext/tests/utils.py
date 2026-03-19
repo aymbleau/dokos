@@ -223,6 +223,7 @@ class BootStrapTestData:
 		self.make_item_attribute()
 		self.make_asset_maintenance_team()
 		self.make_asset_category()
+		self.update_stock_settings()  # @dokos
 		self.make_item()
 		self.make_product_bundle()
 		self.make_location()
@@ -247,7 +248,7 @@ class BootStrapTestData:
 		self.make_activity_type()
 		self.make_address()
 		self.update_selling_settings()
-		self.update_stock_settings()
+		# self.update_stock_settings() # @dokos
 		self.update_system_settings()
 
 		frappe.db.commit()
