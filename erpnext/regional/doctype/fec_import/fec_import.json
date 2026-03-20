@@ -116,7 +116,7 @@
    "fieldname": "field_delimiter",
    "fieldtype": "Select",
    "label": "Field Delimiter",
-   "options": "Tab\nComma\nSemicolon\nSpace"
+   "options": "Tab\nComma\nSemicolon\nSpace\nPipe"
   },
   {
    "fieldname": "column_break_lbqk",
@@ -148,7 +148,7 @@
    "link_fieldname": "fec_import"
   }
  ],
- "modified": "2023-12-02 22:20:22.136460",
+ "modified": "2026-03-18 22:20:22.136460",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "FEC Import",
