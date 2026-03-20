@@ -510,28 +510,5 @@ def rename_temporarily_named_docs(doctype):
 				for hook in frappe.get_hooks(hook_type):
 					frappe.call(hook, newname=newname, oldname=oldname)
 
-		frappe.db.commit()
-
-
-@frappe.whitelist()
-def bulk_update_journal(docnames: str | list, new_journal: str):  # @dokos
-	from erpnext.accounts.general_ledger import check_freezing_date
-
-	if not frappe.has_permission("GL Entry", "write"):
-		frappe.throw(_("You do not have permission to modify GL Entries."), frappe.PermissionError)
-
-	# Parse docnames if sent as string (common in JS calls)
-	import json
-
-	if isinstance(docnames, str):
-		docnames = json.loads(docnames)
-
-	count = 0
-	for name in docnames:
-		gl_entry: GLEntry = frappe.db.get_value("GL Entry", name, ["posting_date", "company"], as_dict=True)  # type: ignore
-		check_freezing_date(gl_entry.posting_date, gl_entry.company)
-
-		frappe.db.set_value("GL Entry", name, "accounting_journal", new_journal)
-		count += 1
-
-	return count
+		if not frappe.in_test:
+			frappe.db.commit()
