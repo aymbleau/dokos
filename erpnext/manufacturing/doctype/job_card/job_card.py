@@ -1251,7 +1251,7 @@ class JobCard(Document):
 			)
 
 	@frappe.whitelist()
-	def pause_job(self, **kwargs):
+	def pause_job(self, **kwargs: Any):
 		if isinstance(kwargs, dict):
 			kwargs = frappe._dict(kwargs)
 
@@ -1259,7 +1259,7 @@ class JobCard(Document):
 		self.add_time_logs(to_time=kwargs.end_time, completed_qty=0.0, employees=self.employee)
 
 	@frappe.whitelist()
-	def resume_job(self, **kwargs):
+	def resume_job(self, **kwargs: Any):
 		if isinstance(kwargs, dict):
 			kwargs = frappe._dict(kwargs)
 
@@ -1431,7 +1431,7 @@ class JobCard(Document):
 			return
 
 	@frappe.whitelist()
-	def start_timer(self, **kwargs):
+	def start_timer(self, **kwargs: Any):
 		if isinstance(kwargs, dict):
 			kwargs = frappe._dict(kwargs)
 
@@ -1442,7 +1442,7 @@ class JobCard(Document):
 			self.add_time_logs(from_time=kwargs.start_time, employees=kwargs.employees)
 
 	@frappe.whitelist()
-	def complete_job_card(self, **kwargs):
+	def complete_job_card(self, **kwargs: Any):
 		if isinstance(kwargs, dict):
 			kwargs = frappe._dict(kwargs)
 

@@ -52,12 +52,12 @@ class AccountingJournal(Document):
 
 
 @frappe.whitelist()
-def get_entries(doctype, docnames):
+def get_entries(doctype: str, docnames: str | list):
 	return frappe.get_list(
 		"GL Entry",
 		filters={
 			"voucher_type": doctype,
-			"voucher_no": ("in", frappe.parse_json(docnames)),
+			"voucher_no": ("in", frappe.parse_json(docnames) if isinstance(docnames, str) else docnames),
 			"is_cancelled": 0,
 		},
 		fields=[

@@ -2259,7 +2259,7 @@ def get_serial_and_batch_ledger(**kwargs):
 
 
 @frappe.whitelist()
-def get_auto_data(**kwargs):
+def get_auto_data(**kwargs: Any):
 	kwargs = frappe._dict(kwargs)
 	if cint(kwargs.has_serial_no):
 		return get_serial_nos_from_sre(kwargs) if kwargs.scio_detail else get_available_serial_nos(kwargs)

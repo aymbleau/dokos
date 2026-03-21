@@ -2,7 +2,7 @@
 # See license.txt
 
 
-from typing import TYPE_CHECKING, Optional, overload
+from typing import TYPE_CHECKING, Any, Optional, overload
 
 import frappe
 from frappe.utils import cint, flt, today
@@ -36,7 +36,7 @@ def make_stock_entry(
 
 
 @frappe.whitelist()
-def make_stock_entry(**args):
+def make_stock_entry(**args: Any):
 	"""Helper function to make a Stock Entry
 
 	:item_code: Item to be moved

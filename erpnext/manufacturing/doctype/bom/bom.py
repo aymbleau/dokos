@@ -5,6 +5,7 @@ import functools
 import re
 from collections import deque
 from operator import itemgetter
+from typing import Any
 
 import frappe
 from frappe import _, bold
@@ -1548,7 +1549,7 @@ def validate_bom_no(item, bom_no):
 
 
 @frappe.whitelist()
-def get_children(parent: str | None = None, is_root: bool = False, **filters):
+def get_children(parent: str | None = None, is_root: bool = False, **filters: Any):
 	if not parent or parent == "BOM":
 		frappe.msgprint(_("Please select a BOM"))
 		return
