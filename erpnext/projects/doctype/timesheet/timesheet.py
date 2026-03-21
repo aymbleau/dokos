@@ -3,7 +3,7 @@
 
 
 import json
-from typing import Any, Literal
+from typing import Literal
 
 import frappe
 from frappe import _
@@ -762,8 +762,8 @@ def get_time_logs(start: str, end: str, filters: str | dict | None = None):
 
 @frappe.whitelist()
 def get_timesheet_details(
-	dt_start: Any = "",
-	dt_end: Any = "",
+	dt_start: str = "",
+	dt_end: str = "",
 	range: Literal[
 		"",
 		"last week",

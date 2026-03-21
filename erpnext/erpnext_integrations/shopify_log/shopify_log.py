@@ -1,9 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-
 import json
-from typing import Any
 
 import frappe
 from frappe.model.document import Document
@@ -81,7 +79,7 @@ def dump_request_data(data, event="create/order"):
 
 
 @frappe.whitelist()
-def resync(method: Any, name: Any, request_data: Any):
+def resync(method: str, name: str, request_data: str):
 	frappe.db.set_value("Shopify Log", name, "status", "Queued", update_modified=False)
 	frappe.enqueue(
 		method=method,

@@ -3,7 +3,6 @@
 
 import datetime
 from collections import defaultdict
-from typing import Any
 
 import frappe
 from frappe import _
@@ -29,7 +28,7 @@ class AdjustmentEntry(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
-	from typing import TYPE_CHECKING, Any
+	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
 		from frappe.types import DF
@@ -195,7 +194,7 @@ class AdjustmentEntry(Document):
 
 
 @frappe.whitelist()
-def get_documents(entry_type: Any, date: Any, company: Any):
+def get_documents(entry_type: str, date: str, company: str):
 	doctype = ENTRYTYPES.get(entry_type)
 
 	if not doctype:

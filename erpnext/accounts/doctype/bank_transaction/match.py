@@ -21,9 +21,11 @@ PARTY_TYPES = {
 
 
 @frappe.whitelist()
-def get_payments(bank_transactions: Any, document_type: Any, from_date: Any, to_date: Any):
+def get_payments(bank_transactions: str | list, document_type: str, from_date: str, to_date: str):
 	payments = []
-	for bank_transaction in frappe.parse_json(bank_transactions):
+	for bank_transaction in (
+		frappe.parse_json(bank_transactions) if isinstance(bank_transactions, str) else bank_transactions
+	):
 		payments.extend(
 			get_linked_payments(
 				bank_transaction_name=bank_transaction["name"],  # type: ignore

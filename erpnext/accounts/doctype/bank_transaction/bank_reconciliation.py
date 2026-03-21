@@ -1,9 +1,6 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-
-from typing import Any
-
 import frappe
 from frappe import _, _dict
 from frappe.utils import cint, flt, getdate
@@ -30,15 +27,17 @@ PARTY_TYPES = {
 
 
 @frappe.whitelist()
-def reconcile(bank_transactions: Any, documents: Any):
+def reconcile(bank_transactions: str | list, documents: str | list):
 	bank_reconciliation = BankReconciliation(bank_transactions, documents)
 	bank_reconciliation.reconcile()
 
 
 class BankReconciliation:
-	def __init__(self, bank_transactions, documents):
-		self.bank_transactions = frappe.parse_json(bank_transactions)
-		self.documents = frappe.parse_json(documents)
+	def __init__(self, bank_transactions: str | list, documents: str | list):
+		self.bank_transactions = (
+			frappe.parse_json(bank_transactions) if isinstance(bank_transactions, str) else bank_transactions
+		)
+		self.documents = frappe.parse_json(documents) if isinstance(documents, str) else documents
 
 		if not self.bank_transactions or not self.documents:
 			frappe.throw(_("Please select at least one bank transaction and one document to reconcile"))
@@ -324,12 +323,14 @@ class BankReconciliation:
 
 
 @frappe.whitelist()
-def make_journal_entry_and_reconcile(template: Any, bank_account: Any, transactions: Any):
+def make_journal_entry_and_reconcile(template: str | dict, bank_account: str, transactions: str | list):
 	if not transactions:
 		return
 
-	template_data: dict = frappe.parse_json(template)  # type: ignore
-	parsed_transactions: dict = frappe.parse_json(transactions)  # type: ignore
+	template_data: dict = frappe.parse_json(template) if isinstance(template, str) else template  # type: ignore
+	parsed_transactions: list = (
+		frappe.parse_json(transactions) if isinstance(transactions, str) else transactions
+	)  # type: ignore
 
 	bank_account_details: BankAccount = frappe.db.get_value(
 		"Bank Account", bank_account, ["company", "is_card"], as_dict=True
@@ -337,7 +338,7 @@ def make_journal_entry_and_reconcile(template: Any, bank_account: Any, transacti
 
 	posting_date = min(transaction.get("date") for transaction in parsed_transactions)
 	journal_entry: JournalEntry = frappe.new_doc("Journal Entry")  # type: ignore
-	journal_entry.from_template = template
+	journal_entry.from_template = template_data.get("journal_entry_template")
 	journal_entry.voucher_type = "Credit Card Entry" if cint(bank_account_details.is_card) else "Bank Entry"
 	journal_entry.company = bank_account_details.company  # type: ignore
 	journal_entry.posting_date = posting_date
