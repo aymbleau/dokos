@@ -700,7 +700,7 @@ class TestSubcontractingOrder(ERPNextTestSuite):
 		sco = get_subcontracting_order(service_items=service_items)
 		sco.reload()
 
-		self.assertEqual(sco.supplied_items[0].required_qty, 210.15)  # @dokos
+		self.assertEqual(sco.supplied_items[0].required_qty, 210.149)
 
 	def test_stock_reservation(self):
 		from erpnext.stock.doctype.stock_reservation_entry.stock_reservation_entry import (

@@ -10,17 +10,15 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestVATForFrance(ERPNextTestSuite):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
 		company = "_Test French Company 3"
-		cls.company = create_company(
+		self.company = create_company(
 			company_name=company, country="France", currency="EUR", chart_of_accounts="Plan Comptable Général"
 		)
 		frappe.flags.country = "France"
 
-		cls.debit_account = frappe.new_doc("Account")
-		cls.debit_account.update(
+		self.debit_account = frappe.new_doc("Account")
+		self.debit_account.update(
 			{
 				"account_name": "_Test Receivable EUR",
 				"parent_account": "C - Créances" + " - " + frappe.db.get_value("Company", company, "abbr"),
@@ -30,10 +28,10 @@ class TestVATForFrance(ERPNextTestSuite):
 				"account_currency": "EUR",
 			}
 		)
-		cls.debit_account.insert(ignore_if_duplicate=True)
+		self.debit_account.insert(ignore_if_duplicate=True)
 
-		cls.credit_account = frappe.new_doc("Account")
-		cls.credit_account.update(
+		self.credit_account = frappe.new_doc("Account")
+		self.credit_account.update(
 			{
 				"account_name": "_Test Payables EUR",
 				"parent_account": "F - Dettes fournisseurs et comptes rattachés - Liability"
@@ -45,10 +43,10 @@ class TestVATForFrance(ERPNextTestSuite):
 				"account_currency": "EUR",
 			}
 		)
-		cls.credit_account.insert(ignore_if_duplicate=True)
+		self.credit_account.insert(ignore_if_duplicate=True)
 
-		cls.customer = frappe.new_doc("Customer")
-		cls.customer.update(
+		self.customer = frappe.new_doc("Customer")
+		self.customer.update(
 			{
 				"customer_group": "_Test Customer Group",
 				"customer_name": "_Test Customer EUR",
@@ -57,10 +55,10 @@ class TestVATForFrance(ERPNextTestSuite):
 				"default_currency": "EUR",
 			}
 		)
-		cls.customer.insert(ignore_if_duplicate=True)
+		self.customer.insert(ignore_if_duplicate=True)
 
-		cls.supplier = frappe.new_doc("Supplier")
-		cls.supplier.update(
+		self.supplier = frappe.new_doc("Supplier")
+		self.supplier.update(
 			{
 				"supplier_group": "_Test Supplier Group",
 				"supplier_name": "_Test Supplier EUR",
@@ -68,7 +66,7 @@ class TestVATForFrance(ERPNextTestSuite):
 				"default_currency": "EUR",
 			}
 		)
-		cls.supplier.insert(ignore_if_duplicate=True)
+		self.supplier.insert(ignore_if_duplicate=True)
 
 		if tax_template := frappe.db.get_value(
 			"Sales Taxes and Charges Template", dict(company=company, is_default=True)
