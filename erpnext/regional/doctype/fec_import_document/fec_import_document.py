@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import datetime
+from typing import Any
 
 import frappe
 from frappe import _
@@ -81,7 +82,7 @@ class FECImportDocument(Document):
 	def set_pieceref(self):
 		references = set(line.pieceref for line in self.gl_entries if line.pieceref)
 		if len(references) == 1:
-			self.pieceref = list(references)[0]
+			self.pieceref = next(iter(references))
 
 	def get_accounting_journal(self, row):
 		if row.accounting_journal:
@@ -372,7 +373,9 @@ class FECImportDocument(Document):
 
 				meta = frappe.get_meta(linked_document_type)
 				if meta.has_field("outstanding_amount"):
-					outstanding = frappe.db.get_value(linked_document_type, linked_document, "outstanding_amount")
+					outstanding = frappe.db.get_value(
+						linked_document_type, linked_document, "outstanding_amount"
+					)
 					if outstanding >= abs(line.debit - line.credit):
 						reference_type, reference_name = linked_document_type, linked_document
 
@@ -509,7 +512,9 @@ class FECImportDocument(Document):
 						if transaction.doctype == "Sales Invoice"
 						else (line.debit or line.credit * -1),
 						"income_account": line.account if transaction.doctype == "Sales Invoice" else None,
-						"expense_account": line.account if transaction.doctype == "Purchase Invoice" else None,
+						"expense_account": line.account
+						if transaction.doctype == "Purchase Invoice"
+						else None,
 						"remarks": line.ecriturelib,
 					},
 				)
@@ -557,8 +562,8 @@ class FECImportDocument(Document):
 
 
 @frappe.whitelist()
-def bulk_process(docnames):
-	docnames = frappe.parse_json(docnames)
+def bulk_process(docnames: str | list):
+	docnames = frappe.parse_json(docnames) if isinstance(docnames, str) else docnames
 	for docname in docnames:
 		doc = frappe.get_doc("FEC Import Document", docname)
 		if doc.status != "Completed":

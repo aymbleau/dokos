@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 from collections import OrderedDict
+from typing import Any
 
 import frappe
 from frappe import _, bold
@@ -380,7 +381,7 @@ class BOMCreator(Document):
 
 
 @frappe.whitelist()
-def get_children(doctype: str | None = None, parent: str | None = None, **kwargs):
+def get_children(doctype: str | None = None, parent: str | None = None, **kwargs: Any):
 	if isinstance(kwargs, str):
 		kwargs = frappe.parse_json(kwargs)
 
@@ -415,7 +416,7 @@ def get_children(doctype: str | None = None, parent: str | None = None, **kwargs
 
 
 @frappe.whitelist()
-def add_item(**kwargs):
+def add_item(**kwargs: Any):
 	if isinstance(kwargs, str):
 		kwargs = frappe.parse_json(kwargs)
 
@@ -447,7 +448,7 @@ def add_item(**kwargs):
 
 
 @frappe.whitelist()
-def add_sub_assembly(**kwargs):
+def add_sub_assembly(**kwargs: Any):
 	if isinstance(kwargs, str):
 		kwargs = frappe.parse_json(kwargs)
 
@@ -536,7 +537,7 @@ def get_parent_row_no(doc, name):
 
 
 @frappe.whitelist()
-def delete_node(**kwargs):
+def delete_node(**kwargs: Any):
 	if isinstance(kwargs, str):
 		kwargs = frappe.parse_json(kwargs)
 

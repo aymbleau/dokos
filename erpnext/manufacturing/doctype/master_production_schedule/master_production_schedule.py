@@ -13,7 +13,7 @@ class MasterProductionSchedule(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
-	from typing import TYPE_CHECKING
+	from typing import TYPE_CHECKING, Any
 
 	if TYPE_CHECKING:
 		from frappe.types import DF
@@ -309,7 +309,7 @@ class MasterProductionSchedule(Document):
 		return items
 
 	@frappe.whitelist()
-	def fetch_materials_requests(self, **data):
+	def fetch_materials_requests(self, **data: Any):
 		if isinstance(data, str):
 			data = parse_json(data)
 
@@ -365,7 +365,7 @@ class MasterProductionSchedule(Document):
 		return query.run(as_dict=True)
 
 	@frappe.whitelist()
-	def fetch_sales_orders(self, **data):
+	def fetch_sales_orders(self, **data: Any):
 		if isinstance(data, str):
 			data = parse_json(data)
 
