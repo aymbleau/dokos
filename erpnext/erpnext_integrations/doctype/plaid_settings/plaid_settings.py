@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import json
+from typing import Any
 
 import frappe
 from frappe import _
@@ -184,7 +185,7 @@ def add_account_subtype(account_subtype):
 
 
 @frappe.whitelist()
-def sync_transactions(bank, bank_account):
+def sync_transactions(bank: Any, bank_account: Any):
 	"""Sync transactions based on the last integration date as the start date, after sync is completed
 	add the transaction date of the oldest transaction as the last integration date."""
 	last_transaction_date = frappe.db.get_value("Bank Account", bank_account, "last_integration_date")
