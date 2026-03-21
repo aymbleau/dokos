@@ -334,6 +334,7 @@ def add_transactions(bank_account="_Test Bank - _TC"):
 			"withdrawal": 1200,  # @dokos
 			"currency": "INR",
 			"bank_account": bank_account,
+			"company": "Test Company",
 		}
 	).insert()
 	doc.submit()
@@ -346,6 +347,7 @@ def add_transactions(bank_account="_Test Bank - _TC"):
 			"withdrawal": 1700,  # @dokos
 			"currency": "INR",
 			"bank_account": bank_account,
+			"company": "Test Company",
 		}
 	).insert()
 	doc.submit()
@@ -358,6 +360,7 @@ def add_transactions(bank_account="_Test Bank - _TC"):
 			"withdrawal": 690,
 			"currency": "INR",
 			"bank_account": bank_account,
+			"company": "Test Company",
 		}
 	).insert()
 	doc.submit()
@@ -370,6 +373,7 @@ def add_transactions(bank_account="_Test Bank - _TC"):
 			"deposit": 3900,
 			"currency": "INR",
 			"bank_account": bank_account,
+			"company": "Test Company",
 		}
 	).insert()
 	doc.submit()
@@ -382,6 +386,7 @@ def add_transactions(bank_account="_Test Bank - _TC"):
 			"deposit": 109080,  # @dokos
 			"currency": "INR",
 			"bank_account": bank_account,
+			"company": "Test Company",
 		}
 	).insert()
 	doc.submit()

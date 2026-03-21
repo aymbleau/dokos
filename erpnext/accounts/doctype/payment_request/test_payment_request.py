@@ -121,7 +121,7 @@ class TestPaymentRequest(ERPNextTestSuite):
 		si_usd = create_sales_invoice(
 			currency="USD",
 			conversion_rate=conversion_rate,
-			customer="_Test Customer 4",
+			customer="_Test Customer 3",
 			debit_to="_Test Receivable USD - _TC",
 		)
 		pr = make_payment_request(
