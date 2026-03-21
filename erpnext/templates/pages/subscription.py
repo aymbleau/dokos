@@ -1,12 +1,11 @@
 # Copyright (c) 2020, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
 
-from typing import Any
-
 import frappe
 from frappe import _
 from frappe.utils import cint, get_url
 
+from erpnext.accounts.doctype.subscription.subscription import Subscription
 from erpnext.utilities import webshop_app_import_guard
 
 
@@ -115,26 +114,26 @@ def get_open_payment_requests_for_subscription(subscription):
 
 
 @frappe.whitelist()
-def add_plan(subscription: Any, plan: Any):
-	subscription = frappe.get_doc("Subscription", subscription)
+def add_plan(subscription: str, plan: str):
+	subscription_doc: Subscription = frappe.get_doc("Subscription", subscription)  # type: ignore
 	enforce_customer_permission(subscription)
-	subscription.add_plan(plan)
-	return subscription.save(ignore_permissions=True)
+	subscription_doc.add_plan(plan)
+	return subscription_doc.save(ignore_permissions=True)
 
 
 @frappe.whitelist()
-def remove_subscription_line(subscription: Any, line: Any):
-	subscription = frappe.get_doc("Subscription", subscription)
+def remove_subscription_line(subscription: str, line: str):
+	subscription_doc: Subscription = frappe.get_doc("Subscription", subscription)  # type: ignore
 	enforce_customer_permission(subscription)
-	subscription.remove_plan(line)
-	return subscription.save(ignore_permissions=True)
+	subscription_doc.remove_plan(line)
+	return subscription_doc.save(ignore_permissions=True)
 
 
 @frappe.whitelist()
-def cancel_subscription(subscription: Any):
-	subscription = frappe.get_doc("Subscription", subscription)
+def cancel_subscription(subscription: str):
+	subscription_doc: Subscription = frappe.get_doc("Subscription", subscription)  # type: ignore
 	enforce_customer_permission(subscription)
-	if subscription.current_invoice_end:
-		return subscription.cancel_subscription(ignore_permissions=True)
+	if subscription_doc.current_invoice_end:
+		return subscription_doc.cancel_subscription(ignore_permissions=True)
 	else:
-		return frappe.delete_doc("Subscription", subscription.name, ignore_permissions=True)
+		return frappe.delete_doc("Subscription", subscription_doc.name, ignore_permissions=True)

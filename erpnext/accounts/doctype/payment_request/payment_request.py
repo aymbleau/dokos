@@ -1190,7 +1190,7 @@ def get_existing_payment_entry(ref_docname):
 
 
 @frappe.whitelist()
-def get_reference_amount(doctype: Any, docname: Any):
+def get_reference_amount(doctype: str, docname: str):
 	ref_doc = frappe.get_doc(doctype, docname)
 	return get_amount(ref_doc)
 
@@ -1445,12 +1445,12 @@ def update_payment_requests_as_per_pe_references(references=None, cancel=False):
 
 
 @frappe.whitelist()
-def make_status_as_completed(name: Any):
+def make_status_as_completed(name: str):
 	frappe.db.set_value("Payment Request", name, "status", "Completed")
 
 
 @frappe.whitelist()
-def get_message(doc: Any, template: Any):
+def get_message(doc: str, template: str):
 	"""return message with payment gateway link"""
 	payment_can_be_processed_immediately = None
 

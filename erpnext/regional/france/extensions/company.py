@@ -1,5 +1,3 @@
-from typing import Any
-
 import frappe
 from frappe import _
 
@@ -7,7 +5,7 @@ from erpnext.regional.france.pappers.document import PappersDocument
 
 
 @frappe.whitelist()
-def get_extrait_pappers(siren: Any):
+def get_extrait_pappers(siren: str):
 	response = PappersDocument().get_extrait_pappers(siren)
 
 	if response.status_code == 401:
@@ -25,7 +23,7 @@ def get_extrait_pappers(siren: Any):
 
 
 @frappe.whitelist()
-def get_extrait_inpi(siren: Any):
+def get_extrait_inpi(siren: str):
 	response = PappersDocument().get_extrait_inpi(siren)
 
 	if response.status_code == 401:
@@ -43,7 +41,7 @@ def get_extrait_inpi(siren: Any):
 
 
 @frappe.whitelist()
-def get_extrait_insee(siren: Any):
+def get_extrait_insee(siren: str):
 	response = PappersDocument().get_extrait_insee(siren)
 
 	if response.status_code == 401:

@@ -2,14 +2,12 @@
 # MIT License. See license.txt
 
 
-from typing import Any
-
 import frappe
 from frappe import _
 
 
 @frappe.whitelist()
-def get_all_nodes(method: Any, company: Any):
+def get_all_nodes(method: str, company: str):
 	"""Recursively gets all data from nodes"""
 	method = frappe.get_attr(method)
 
