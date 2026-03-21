@@ -194,7 +194,7 @@ class AdjustmentEntry(Document):
 
 
 @frappe.whitelist()
-def get_documents(entry_type, date, company):
+def get_documents(entry_type: str, date: str, company: str):
 	doctype = ENTRYTYPES.get(entry_type)
 
 	if not doctype:

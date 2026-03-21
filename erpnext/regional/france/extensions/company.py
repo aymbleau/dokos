@@ -5,7 +5,7 @@ from erpnext.regional.france.pappers.document import PappersDocument
 
 
 @frappe.whitelist()
-def get_extrait_pappers(siren):
+def get_extrait_pappers(siren: str):
 	response = PappersDocument().get_extrait_pappers(siren)
 
 	if response.status_code == 401:
@@ -23,7 +23,7 @@ def get_extrait_pappers(siren):
 
 
 @frappe.whitelist()
-def get_extrait_inpi(siren):
+def get_extrait_inpi(siren: str):
 	response = PappersDocument().get_extrait_inpi(siren)
 
 	if response.status_code == 401:
@@ -41,7 +41,7 @@ def get_extrait_inpi(siren):
 
 
 @frappe.whitelist()
-def get_extrait_insee(siren):
+def get_extrait_insee(siren: str):
 	response = PappersDocument().get_extrait_insee(siren)
 
 	if response.status_code == 401:

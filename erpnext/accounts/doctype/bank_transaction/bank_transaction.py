@@ -600,7 +600,7 @@ def get_bank_transaction_balance_on(bank_account, date):
 
 
 @frappe.whitelist()
-def make_new_document(document_type, transactions=None):
+def make_new_document(document_type: str, transactions: str | list | None = None):
 	if document_type == "Payment Entry":
 		return make_payment_entry(transactions)
 
@@ -822,7 +822,7 @@ def get_clearance_details(transaction, payment_entry, bt_allocations, gl_entries
 
 
 @frappe.whitelist()
-def get_balances(filters=None):
+def get_balances(filters: str | list | dict | None = None):
 	from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import get_account_balance
 
 	if not filters:

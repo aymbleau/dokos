@@ -1864,7 +1864,7 @@ def make_reverse_journal_entry(source_name: str, target_doc: str | Document | No
 
 
 @frappe.whitelist()
-def set_journal_entry_as_reconciled(journal_entry):
+def set_journal_entry_as_reconciled(journal_entry: str):
 	je = frappe.get_doc("Journal Entry", journal_entry)
 
 	for line in je.accounts:
