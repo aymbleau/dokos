@@ -293,7 +293,11 @@ erpnext.company.setup_queries = function (frm) {
 					{ root_type: "Liability", account_type: "Stock Received But Not Billed" },
 				],
 				[
-					"default_provisional_account",
+					"stock_delivered_but_not_billed",
+					{ root_type: "Liability", account_type: "Stock Delivered But Not Billed" },
+				],
+				[
+					"service_received_but_not_billed",
 					{ root_type: "Liability", account_type: "Service Received But Not Billed" },
 				],
 			],
