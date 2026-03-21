@@ -15,8 +15,7 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestAccountingJournal(ERPNextTestSuite):
-	@classmethod
-	def setUpClass(cls):
+	def setUp(self):
 		frappe.get_doc(
 			{
 				"doctype": "Accounting Journal",

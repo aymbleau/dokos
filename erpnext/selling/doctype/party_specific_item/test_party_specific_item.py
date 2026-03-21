@@ -17,6 +17,9 @@ def create_party_specific_item(**args):
 
 
 class TestPartySpecificItem(ERPNextTestSuite):
+	def setUp(self):
+		self.item = frappe.get_last_doc("Item", filters={"disabled": False, "is_sales_item": True})
+
 	def test_item_query_for_customer(self):
 		customer = "_Test Customer With Template"
 		item = "_Test Item"
@@ -30,7 +33,7 @@ class TestPartySpecificItem(ERPNextTestSuite):
 		filters = {"is_sales_item": 1, "customer": customer}
 		items = item_query(
 			doctype="Item",
-			txt=self.item.name[:3],  # @dokos
+			txt=self.item.name[:3] if self.item else "",  # @dokos
 			searchfield="name",
 			start=0,
 			page_len=20,
@@ -52,7 +55,7 @@ class TestPartySpecificItem(ERPNextTestSuite):
 		filters = {"supplier": supplier, "is_purchase_item": 1}
 		items = item_query(
 			doctype="Item",
-			txt=self.item.name[:3],  # @dokos
+			txt=self.item.name[:3] if self.item else "",  # @dokos
 			searchfield="name",
 			start=0,
 			page_len=20,

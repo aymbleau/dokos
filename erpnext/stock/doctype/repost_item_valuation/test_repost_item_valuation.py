@@ -410,7 +410,7 @@ class TestRepostItemValuation(ERPNextTestSuite, StockTestMixin):
 			company="_Test Company with perpetual inventory",
 			warehouse="Stores - TCP1",
 			get_multiple_items=True,
-			posting_time=nowtime(),  # @dokos
+			posting_time=frappe.utils.nowtime(),  # @dokos
 		)
 
 		self.assertTrue(pr.docstatus == 1)

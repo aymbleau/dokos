@@ -1291,6 +1291,7 @@ class TestWorkOrder(ERPNextTestSuite):
 		create_nested_bom(bom_tree, prefix="")
 
 		item = frappe.get_doc("Item", fg_item)
+		item.is_stock_item = 1  # @dokos
 		item.has_serial_no = 1
 		item.serial_no_series = f"{item.name}.#####"
 		item.save()
@@ -1329,6 +1330,7 @@ class TestWorkOrder(ERPNextTestSuite):
 			{
 				"has_serial_no": 1,
 				"has_batch_no": 1,
+				"is_stock_item": 1,  # @dokos
 				"serial_no_series": f"SN-TEST-{item.name}.#####",
 				"create_new_batch": 1,
 				"batch_number_series": f"BATCH-TEST-{item.name}.#####",

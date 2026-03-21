@@ -58,7 +58,7 @@ class TestCompany(ERPNextTestSuite):
 			self.assertTrue(templates)
 
 			for company in frappe.db.get_all("Company", {"company_name": ["in", templates]}):
-				frappe.delete_doc("Company", company.name)
+				frappe.delete_doc("Company", company.name, force=True)
 
 			for template in templates:
 				try:

@@ -1682,6 +1682,7 @@ class TestProductionPlan(ERPNextTestSuite):
 		parent_bom = create_nested_bom(bom_tree, prefix="")
 		if not frappe.db.exists("UOM Conversion Detail", {"parent": "Test RM Item INK", "uom": "Kg"}):
 			doc = frappe.get_doc("Item", "Test RM Item INK")
+			doc.is_stock_item = 1  # @dokos
 			doc.purchase_uom = "Kg"
 			doc.append("uoms", {"uom": "Kg", "conversion_factor": 0.5})
 			doc.save()
