@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+from typing import Any
 
 import frappe
 from frappe import _, bold
@@ -102,9 +103,6 @@ class Workstation(Document):
 				self.total_working_hours += row.hours
 
 	def validate_working_hours(self, row):
-		if not (row.start_time and row.end_time):
-			frappe.throw(_("Row #{0}: Start Time and End Time are required").format(row.idx))
-
 		if get_time(row.start_time) >= get_time(row.end_time):
 			frappe.throw(_("Row #{0}: Start Time must be before End Time").format(row.idx))
 
@@ -461,7 +459,7 @@ def check_workstation_for_holiday(workstation, from_datetime, to_datetime):
 
 
 @frappe.whitelist()
-def get_workstations(**kwargs):
+def get_workstations(**kwargs: Any):
 	kwargs = frappe._dict(kwargs)
 	_workstation = frappe.qb.DocType("Workstation")
 
@@ -519,7 +517,7 @@ def get_color_map():
 
 
 @frappe.whitelist()
-def update_job_card(job_card: str, method: str, **kwargs):
+def update_job_card(job_card: str, method: str, **kwargs: Any):
 	if isinstance(kwargs, dict):
 		kwargs = frappe._dict(kwargs)
 

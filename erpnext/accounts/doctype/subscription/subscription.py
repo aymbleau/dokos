@@ -381,7 +381,7 @@ def process_all() -> None:
 
 
 @frappe.whitelist()
-def cancel_subscription(**kwargs) -> None:
+def cancel_subscription(**kwargs: Any) -> None:
 	subscription: Subscription = frappe.get_doc("Subscription", kwargs.get("name"))  # type: ignore
 	subscription.cancel_subscription(**kwargs)
 

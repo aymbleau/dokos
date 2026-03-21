@@ -107,7 +107,7 @@ class Contract(Document):
 
 
 @frappe.whitelist()
-def get_contract_template(template_name, doc):
+def get_contract_template(template_name: str, doc: str):  # @dokos
 	"""Returns the processed HTML of a email template with the given doc"""
 	if isinstance(doc, str):
 		doc = json.loads(doc)
