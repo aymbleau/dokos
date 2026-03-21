@@ -1,12 +1,12 @@
 # Copyright (c) 2019, Frappe Technologies and contributors
 # For license information, please see license.txt
 
-
 import csv
 import io
 import json
 import re
 from datetime import date, datetime
+from typing import Any
 
 import frappe
 import mt940
@@ -27,7 +27,7 @@ class BankStatementImport(DataImport):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
-	from typing import TYPE_CHECKING
+	from typing import TYPE_CHECKING, Any
 
 	if TYPE_CHECKING:
 		from frappe.types import DF
@@ -408,7 +408,7 @@ def get_import_logs(docname: str):
 
 
 @frappe.whitelist()
-def upload_bank_statement(**args):
+def upload_bank_statement(**args: Any):
 	args = frappe._dict(args)
 	bsi = frappe.new_doc("Bank Statement Import")
 

@@ -3,6 +3,7 @@
 
 
 import json
+from typing import Any
 
 import frappe
 from frappe.model.document import Document
@@ -75,17 +76,17 @@ def dump_request_data(data, event="create/order"):
 		queue="short",
 		timeout=300,
 		is_async=True,
-		**{"order": data, "request_id": log.name}
+		**{"order": data, "request_id": log.name},
 	)
 
 
 @frappe.whitelist()
-def resync(method, name, request_data):
+def resync(method: Any, name: Any, request_data: Any):
 	frappe.db.set_value("Shopify Log", name, "status", "Queued", update_modified=False)
 	frappe.enqueue(
 		method=method,
 		queue="short",
 		timeout=300,
 		is_async=True,
-		**{"order": json.loads(request_data), "request_id": name}
+		**{"order": json.loads(request_data), "request_id": name},
 	)

@@ -1,3 +1,5 @@
+from typing import Any
+
 import frappe
 from frappe import _
 
@@ -19,7 +21,7 @@ PARTY_TYPES = {
 
 
 @frappe.whitelist()
-def get_payments(bank_transactions, document_type, from_date, to_date):
+def get_payments(bank_transactions: Any, document_type: Any, from_date: Any, to_date: Any):
 	payments = []
 	for bank_transaction in frappe.parse_json(bank_transactions):
 		payments.extend(

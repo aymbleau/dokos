@@ -806,7 +806,7 @@ def compute_margin_view_data(data, columns, accumulated_values):
 
 
 @frappe.whitelist()
-def get_profit_and_loss_summary(filters=None):
+def get_profit_and_loss_summary(filters: str | list | dict | None = None):
 	from frappe.desk.query_report import run
 	# @dokos
 
@@ -814,7 +814,7 @@ def get_profit_and_loss_summary(filters=None):
 
 	value = 0.0
 	if filters:
-		filters = frappe.parse_json(filters)
+		filters = frappe.parse_json(filters) if isinstance(filters, str) else filters
 
 		report_filters = {
 			"company": filters.get("company") or frappe.db.get_default("Company"),

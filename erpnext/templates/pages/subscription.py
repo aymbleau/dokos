@@ -1,6 +1,8 @@
 # Copyright (c) 2020, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
 
+from typing import Any
+
 import frappe
 from frappe import _
 from frappe.utils import cint, get_url
@@ -113,7 +115,7 @@ def get_open_payment_requests_for_subscription(subscription):
 
 
 @frappe.whitelist()
-def add_plan(subscription, plan):
+def add_plan(subscription: Any, plan: Any):
 	subscription = frappe.get_doc("Subscription", subscription)
 	enforce_customer_permission(subscription)
 	subscription.add_plan(plan)
@@ -121,7 +123,7 @@ def add_plan(subscription, plan):
 
 
 @frappe.whitelist()
-def remove_subscription_line(subscription, line):
+def remove_subscription_line(subscription: Any, line: Any):
 	subscription = frappe.get_doc("Subscription", subscription)
 	enforce_customer_permission(subscription)
 	subscription.remove_plan(line)
@@ -129,7 +131,7 @@ def remove_subscription_line(subscription, line):
 
 
 @frappe.whitelist()
-def cancel_subscription(subscription):
+def cancel_subscription(subscription: Any):
 	subscription = frappe.get_doc("Subscription", subscription)
 	enforce_customer_permission(subscription)
 	if subscription.current_invoice_end:

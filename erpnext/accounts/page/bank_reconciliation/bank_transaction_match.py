@@ -30,14 +30,18 @@ PARTY_TYPES = {
 
 
 @frappe.whitelist()
-def get_linked_payments(bank_transactions, document_type, match=True):
+def get_linked_payments(bank_transactions: str | list, document_type: str, match: bool = True):
 	bank_transaction_match = BankTransactionMatch(bank_transactions, document_type, match)
 	return bank_transaction_match.get_linked_payments()
 
 
 class BankTransactionMatch:
 	def __init__(self, bank_transactions, document_type, match=True):
-		self.bank_transactions = frappe.parse_json(bank_transactions) or []
+		self.bank_transactions = (
+			(frappe.parse_json(bank_transactions) or [])
+			if isinstance(bank_transactions, str)
+			else bank_transactions
+		)
 		self.document_type = document_type
 		self.match = False if match == "false" else True
 		self.amount = sum([x.get("amount") for x in self.bank_transactions]) or 0
@@ -456,7 +460,7 @@ def get_reconciled_bank_transactions():
 
 
 @frappe.whitelist()
-def get_statement_chart(account, start_date, end_date):
+def get_statement_chart(account: str, start_date: str, end_date: str):
 	transactions = frappe.get_all(
 		"Bank Transaction",
 		filters={
@@ -523,10 +527,10 @@ def get_statement_chart(account, start_date, end_date):
 
 
 @frappe.whitelist()
-def get_initial_balance(account, start_date):
+def get_initial_balance(account: str, start_date: str):
 	return get_bank_transaction_balance_on(account, add_days(getdate(start_date), -1))
 
 
 @frappe.whitelist()
-def get_final_balance(account, end_date):
+def get_final_balance(account: str, end_date: str):
 	return get_bank_transaction_balance_on(account, getdate(end_date))

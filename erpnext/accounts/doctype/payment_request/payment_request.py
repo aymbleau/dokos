@@ -3,7 +3,7 @@
 
 import json
 import warnings
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import frappe
 from frappe import _
@@ -892,7 +892,7 @@ class PaymentRequest(Document):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_or_make_payment_request(*args, **kwargs):
+def get_or_make_payment_request(*args: Any, **kwargs: Any):
 	if kwargs.get("order_type") == "Shopping Cart":
 		if existing_payment_request := frappe.db.get_value(
 			"Payment Request",
@@ -919,7 +919,7 @@ def get_or_make_payment_request(*args, **kwargs):
 
 
 @frappe.whitelist()
-def make_payment_request(**args):
+def make_payment_request(**args: Any):
 	"""Make payment request"""
 
 	args = frappe._dict(args)
@@ -1190,7 +1190,7 @@ def get_existing_payment_entry(ref_docname):
 
 
 @frappe.whitelist()
-def get_reference_amount(doctype, docname):
+def get_reference_amount(doctype: Any, docname: Any):
 	ref_doc = frappe.get_doc(doctype, docname)
 	return get_amount(ref_doc)
 
@@ -1445,12 +1445,12 @@ def update_payment_requests_as_per_pe_references(references=None, cancel=False):
 
 
 @frappe.whitelist()
-def make_status_as_completed(name):
+def make_status_as_completed(name: Any):
 	frappe.db.set_value("Payment Request", name, "status", "Completed")
 
 
 @frappe.whitelist()
-def get_message(doc, template):
+def get_message(doc: Any, template: Any):
 	"""return message with payment gateway link"""
 	payment_can_be_processed_immediately = None
 

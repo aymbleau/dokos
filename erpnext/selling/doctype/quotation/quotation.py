@@ -19,7 +19,7 @@ class Quotation(SellingController):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
-	from typing import TYPE_CHECKING
+	from typing import TYPE_CHECKING, Any
 
 	if TYPE_CHECKING:
 		from frappe.types import DF
@@ -344,7 +344,7 @@ class Quotation(SellingController):
 		return rows_with_alternatives
 
 	@frappe.whitelist()
-	def extend_validity(self, date):
+	def extend_validity(self, date: Any):
 		self.flags.ignore_validate_update_after_submit = True
 		self.valid_till = date
 		self.set_status()

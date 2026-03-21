@@ -2,6 +2,8 @@
 # For license information, please see license.txt
 
 
+from typing import Any
+
 import frappe
 from frappe import _, _dict
 from frappe.utils import cint, flt, getdate
@@ -28,7 +30,7 @@ PARTY_TYPES = {
 
 
 @frappe.whitelist()
-def reconcile(bank_transactions, documents):
+def reconcile(bank_transactions: Any, documents: Any):
 	bank_reconciliation = BankReconciliation(bank_transactions, documents)
 	bank_reconciliation.reconcile()
 
@@ -322,7 +324,7 @@ class BankReconciliation:
 
 
 @frappe.whitelist()
-def make_journal_entry_and_reconcile(template, bank_account, transactions):
+def make_journal_entry_and_reconcile(template: Any, bank_account: Any, transactions: Any):
 	if not transactions:
 		return
 
