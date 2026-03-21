@@ -762,8 +762,8 @@ def get_time_logs(start: str, end: str, filters: str | dict | None = None):
 
 @frappe.whitelist()
 def get_timesheet_details(
-	dt_start="",
-	dt_end="",
+	dt_start: str = "",
+	dt_end: str = "",
 	range: Literal[
 		"",
 		"last week",

@@ -20,12 +20,14 @@ from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import BankRe
 
 
 @frappe.whitelist()
-def auto_reconcile(bank_transactions):
+def auto_reconcile(bank_transactions: str | list):
 	_reconcile_transactions(bank_transactions)
 
 
-def _reconcile_transactions(bank_transactions):
-	bank_transactions = frappe.parse_json(bank_transactions) or []
+def _reconcile_transactions(bank_transactions: str | list):
+	if isinstance(bank_transactions, str):
+		bank_transactions = frappe.parse_json(bank_transactions) or []
+
 	if not bank_transactions:
 		frappe.throw(_("Please select a period with at least one transaction to reconcile"))
 

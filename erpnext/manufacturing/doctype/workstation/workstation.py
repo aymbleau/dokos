@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+from typing import Any
 
 import frappe
 from frappe import _, bold
@@ -458,7 +459,7 @@ def check_workstation_for_holiday(workstation, from_datetime, to_datetime):
 
 
 @frappe.whitelist()
-def get_workstations(**kwargs):
+def get_workstations(**kwargs: Any):
 	kwargs = frappe._dict(kwargs)
 	_workstation = frappe.qb.DocType("Workstation")
 
@@ -516,7 +517,7 @@ def get_color_map():
 
 
 @frappe.whitelist()
-def update_job_card(job_card: str, method: str, **kwargs):
+def update_job_card(job_card: str, method: str, **kwargs: Any):
 	if isinstance(kwargs, dict):
 		kwargs = frappe._dict(kwargs)
 
