@@ -3,7 +3,7 @@
 
 
 import frappe
-from frappe import _
+from frappe import _, query_builder
 from frappe.query_builder import Case
 from frappe.query_builder.custom import ConstantColumn
 from frappe.query_builder.functions import Coalesce, Sum
@@ -432,11 +432,11 @@ def get_incorrectly_cleared_entries(filters):
 
 
 def _get_incorrectly_cleared_je(filters):
-	je = qb.DocType("Journal Entry")
-	jea = qb.DocType("Journal Entry Account")
+	je = frappe.qb.DocType("Journal Entry")
+	jea = frappe.qb.DocType("Journal Entry Account")
 
 	return (
-		qb.from_(je)
+		frappe.qb.from_(je)
 		.inner_join(jea)
 		.on(je.name == jea.parent)
 		.select(
@@ -464,11 +464,11 @@ def _get_incorrectly_cleared_je(filters):
 
 
 def _get_incorrectly_cleared_pe(filters):
-	ifelse = CustomFunction("IF", ["condition", "then", "else"])
-	pe = qb.DocType("Payment Entry")
+	ifelse = query_builder.CustomFunction("IF", ["condition", "then", "else"])
+	pe = frappe.qb.DocType("Payment Entry")
 
 	return (
-		qb.from_(pe)
+		frappe.qb.from_(pe)
 		.select(
 			ConstantColumn("Payment Entry").as_("payment_document"),
 			pe.name.as_("payment_entry"),
@@ -509,11 +509,11 @@ def get_all_card_linked_entries(card_account_name, card_gl_account, report_date,
 	with date <= report_date.  The clearance_date on each row is used by
 	execute() to classify the entry as confirmed or requiring adjustment.
 	"""
-	bt = qb.DocType("Bank Transaction")
-	btp = qb.DocType("Bank Transaction Payments")
+	bt = frappe.qb.DocType("Bank Transaction")
+	btp = frappe.qb.DocType("Bank Transaction Payments")
 
 	linked = (
-		qb.from_(bt)
+		frappe.qb.from_(bt)
 		.inner_join(btp)
 		.on(bt.name == btp.parent)
 		.select(btp.payment_document, btp.payment_entry)
@@ -535,10 +535,10 @@ def get_all_card_linked_entries(card_account_name, card_gl_account, report_date,
 	entries = []
 
 	if je_names:
-		je = qb.DocType("Journal Entry")
-		jea = qb.DocType("Journal Entry Account")
+		je = frappe.qb.DocType("Journal Entry")
+		jea = frappe.qb.DocType("Journal Entry Account")
 		entries += (
-			qb.from_(je)
+			frappe.qb.from_(je)
 			.inner_join(jea)
 			.on(je.name == jea.parent)
 			.select(
@@ -558,10 +558,10 @@ def get_all_card_linked_entries(card_account_name, card_gl_account, report_date,
 		)
 
 	if pe_names:
-		ifelse = CustomFunction("IF", ["condition", "then", "else"])
-		pe = qb.DocType("Payment Entry")
+		ifelse = query_builder.CustomFunction("IF", ["condition", "then", "else"])
+		pe = frappe.qb.DocType("Payment Entry")
 		entries += (
-			qb.from_(pe)
+			frappe.qb.from_(pe)
 			.select(
 				ConstantColumn("Payment Entry").as_("payment_document"),
 				pe.name.as_("payment_entry"),
@@ -591,9 +591,9 @@ def get_balance_as_per_gl(account: str, date: str, company: str) -> float:
 	explicitly excluding Period Closing Voucher entries which do not
 	represent actual bank movements.
 	"""
-	gle = qb.DocType("GL Entry")
+	gle = frappe.qb.DocType("GL Entry")
 	result = (
-		qb.from_(gle)
+		frappe.qb.from_(gle)
 		.select(Sum(gle.debit_in_account_currency) - Sum(gle.credit_in_account_currency))
 		.where(
 			(gle.account == account)
@@ -612,9 +612,9 @@ def get_bank_statement_balance_from_transactions(filters) -> float:
 	Returns the net balance from Bank Transaction entries up to the report date.
 	credit = Deposit (money in), debit = Withdrawal (money out).
 	"""
-	bt = qb.DocType("Bank Transaction")
+	bt = frappe.qb.DocType("Bank Transaction")
 	result = (
-		qb.from_(bt)
+		frappe.qb.from_(bt)
 		.select(Sum(bt.credit) - Sum(bt.debit))
 		.where(
 			bt.bank_account.eq(filters.bank_account) & bt.date.lte(filters.report_date) & bt.docstatus.eq(1)
