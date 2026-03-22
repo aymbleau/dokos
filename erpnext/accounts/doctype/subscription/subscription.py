@@ -377,7 +377,8 @@ def process_all() -> None:
 	for subscription in subscriptions:
 		subscription: Subscription = frappe.get_doc("Subscription", subscription.name)  # type: ignore
 		subscription.process()
-		frappe.db.commit()
+		if not frappe.in_test:
+			frappe.db.commit()
 
 
 @frappe.whitelist()
@@ -396,7 +397,8 @@ def restart_subscription(name: str) -> None:
 def get_subscription_updates(name: str) -> None:
 	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
 	subscription.process()
-	frappe.db.commit()
+	if not frappe.in_test:
+		frappe.db.commit()
 
 
 @frappe.whitelist()

@@ -32,7 +32,8 @@ def make_shopify_log(status="Queued", exception=None, rollback=False):
 	log.traceback = frappe.get_traceback()
 	log.status = status
 	log.save(ignore_permissions=True)
-	frappe.db.commit()
+	if not frappe.in_test:
+		frappe.db.commit()
 
 
 def get_message(exception):
@@ -68,7 +69,8 @@ def dump_request_data(data, event="create/order"):
 		}
 	).insert(ignore_permissions=True)
 
-	frappe.db.commit()
+	if not frappe.in_test:
+		frappe.db.commit()
 	frappe.enqueue(
 		method=event_mapper[event],
 		queue="short",
