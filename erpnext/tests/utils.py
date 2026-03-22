@@ -110,17 +110,6 @@ def if_lending_app_installed(function):
 	return wrapper
 
 
-def if_lending_app_not_installed(function):
-	"""Decorator to check if lending app is not installed"""
-
-	def wrapper(*args, **kwargs):
-		if "lending" not in frappe.get_installed_apps():
-			return function(*args, **kwargs)
-		return
-
-	return wrapper
-
-
 class BootStrapTestData:
 	def __init__(self):
 		self.make_presets()
@@ -140,7 +129,10 @@ class BootStrapTestData:
 
 		records = get_preset_records("India")
 
-		from erpnext.setup.setup_wizard.operations.install_fixtures import read_lines
+		from erpnext.setup.setup_wizard.operations.install_fixtures import (
+			read_lines,
+			update_item_variant_settings,
+		)
 
 		for doctype, title_field, filename in (("UTM Source", "name", "marketing_source.txt"),):
 			records += [{"doctype": doctype, title_field: title} for title in read_lines(filename)]
@@ -195,6 +187,8 @@ class BootStrapTestData:
 			x["doctype"] = "Supplier Scorecard Standing"
 			if not frappe.db.exists("Supplier Scorecard Standing", {"name": x.get("standing_name")}):
 				frappe.get_doc(x).insert()
+
+		update_item_variant_settings()  # @dokos
 
 		frappe.db.commit()
 
