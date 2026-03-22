@@ -93,7 +93,7 @@ class TestPlaidSettings(ERPNextTestSuite):
 			"date": "2017-12-22",
 			"category_id": "13005000",
 			"pending": False,
-			"iso_currency_code": "USD",
+			"iso_currency_code": "INR",  # @dokos
 		}
 
 		new_bank_transaction(transactions)
