@@ -85,7 +85,7 @@ class TestVATForFrance(ERPNextTestSuite):
 		self.assertIn("445742", all_accounts)
 		self.assertIn("445642", all_accounts)
 
-		company = frappe.get_doc("Company", TestVATForFrance.company)
+		company = frappe.get_doc("Company", self.company)
 		company.suspense_accounts_settings = []
 		company.save()
 		setup_suspense_accounts(company.name)
@@ -95,17 +95,17 @@ class TestVATForFrance(ERPNextTestSuite):
 
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_vat_on_sales_payments(self):
-		company = frappe.get_doc("Company", TestVATForFrance.company)
+		company = frappe.get_doc("Company", self.company)
 		company.suspense_accounts_settings = []
 		company.save()
 		setup_suspense_accounts(company.name)
 		company_abbr = company.abbr
 
 		si = create_sales_invoice(
-			company=TestVATForFrance.company,
+			company=self.company,
 			currency="EUR",
-			customer=TestVATForFrance.customer.name,
-			debit_to=TestVATForFrance.debit_account.name,
+			customer=self.customer.name,
+			debit_to=self.debit_account.name,
 			cost_center=f"Main - {company_abbr}",
 			income_account=f"701 - Ventes de produits finis - {company_abbr}",
 			do_not_save=1,
@@ -153,7 +153,7 @@ class TestVATForFrance(ERPNextTestSuite):
 
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_multiple_vat_on_sales_payments(self):
-		company = frappe.get_doc("Company", TestVATForFrance.company)
+		company = frappe.get_doc("Company", self.company)
 
 		create_sales_tax_templates(company)
 		create_test_items(company)
@@ -162,10 +162,10 @@ class TestVATForFrance(ERPNextTestSuite):
 		setup_suspense_accounts(company.name)
 
 		si = create_sales_invoice(
-			company=TestVATForFrance.company,
+			company=self.company,
 			currency="EUR",
-			customer=TestVATForFrance.customer.name,
-			debit_to=TestVATForFrance.debit_account.name,
+			customer=self.customer.name,
+			debit_to=self.debit_account.name,
 			cost_center=f"Main - {company.abbr}",
 			income_account=f"701 - Ventes de produits finis - {company.abbr}",
 			do_not_save=1,
@@ -223,7 +223,7 @@ class TestVATForFrance(ERPNextTestSuite):
 
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_vat_on_purchase_payments(self):
-		company = frappe.get_doc("Company", TestVATForFrance.company)
+		company = frappe.get_doc("Company", self.company)
 
 		create_purchase_tax_templates(company)
 
@@ -233,10 +233,10 @@ class TestVATForFrance(ERPNextTestSuite):
 		company_abbr = company.abbr
 
 		pi = make_purchase_invoice(
-			company=TestVATForFrance.company,
+			company=self.company,
 			currency="EUR",
-			supplier=TestVATForFrance.supplier.name,
-			credit_to=TestVATForFrance.credit_account.name,
+			supplier=self.supplier.name,
+			credit_to=self.credit_account.name,
 			cost_center=f"Main - {company_abbr}",
 			warehouse=frappe.db.get_value("Warehouse", dict(is_group=0, company=company.name)),
 			expense_account=f"600 - Achats - {company_abbr}",
