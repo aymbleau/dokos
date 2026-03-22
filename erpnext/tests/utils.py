@@ -110,6 +110,17 @@ def if_lending_app_installed(function):
 	return wrapper
 
 
+def if_lending_app_not_installed(function):
+	"""Decorator to check if lending app is not installed"""
+
+	def wrapper(*args, **kwargs):
+		if "lending" not in frappe.get_installed_apps():
+			return function(*args, **kwargs)
+		return
+
+	return wrapper
+
+
 class BootStrapTestData:
 	def __init__(self):
 		self.make_presets()
