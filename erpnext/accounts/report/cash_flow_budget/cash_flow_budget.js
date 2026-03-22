@@ -90,7 +90,7 @@ frappe.query_reports["Cash Flow Budget"] = {
 			}
 
 			if (data.can_be_deleted) {
-				formattedValue = `${value}   ${frappe.utils.icon("delete", "xs")}`;
+				formattedValue = `${value}   ${frappe.utils.icon("trash", "xs")}`;
 			}
 
 			onRendered(function () {

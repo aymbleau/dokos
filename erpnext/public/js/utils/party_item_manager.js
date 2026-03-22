@@ -77,8 +77,10 @@ erpnext.ui.party_item_manager = class PartyItemManager {
 						<span class="pill-type">${__(typeLabel)}</span>
 					</div>
 					<div class="col-actions">
-						<button class="btn btn-xs btn-ghost btn-delete-row btn-remove-party-specific" data-docname="${row.name}">
-							<i class="fa fa-trash-o"></i>
+						<button class="btn btn-xs btn-ghost btn-delete-row btn-remove-party-specific" data-docname="${
+							row.name
+						}" title="${__("Delete")}">
+							${frappe.utils.icon("trash", "sm")}
 						</button>
 					</div>
 				</div>
