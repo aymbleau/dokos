@@ -374,7 +374,8 @@ class FECImport(Document):
 								)
 							)
 							pr.reconcile()
-							frappe.db.commit()
+							if not frappe.in_test:
+								frappe.db.commit()
 						except Exception:
 							frappe.log_error(_("FEC reconciliation error"))
 
