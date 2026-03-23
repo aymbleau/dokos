@@ -34,10 +34,25 @@ class TestDownPayment(ERPNextTestSuite):
 		)
 
 	def make(self, is_return: bool = False, return_against: str | None = None) -> "Document":
-		test_records = self.globalTestRecords["Purchase Invoice"]
-		test_record = [r for r in test_records if r.get("title") == "Down Payment Invoice"]
-		dp_invoice = frappe.copy_doc(test_record[0])
+		dp_invoice = frappe.new_doc("Purchase Invoice")
+		dp_invoice.company = "_Test Company"
+		dp_invoice.currency = "INR"
+		dp_invoice.conversion_rate = 1.0
+		dp_invoice.supplier = "_Test Supplier"
+		dp_invoice.credit_to = "Creditors - _TC"
 		dp_invoice.is_down_payment_invoice = 1
+		dp_invoice.append(
+			"items",
+			{
+				"item_name": "999-Down Payment",
+				"expense_account": "_Test Down Payment - _TC",
+				"qty": 1,
+				"rate": 500,
+				"uom": "_Test UOM",
+				"cost_center": "_Test Cost Center - _TC",
+			},
+		)
+
 		if is_return:
 			dp_invoice.is_return = True
 			dp_invoice.return_against = return_against
