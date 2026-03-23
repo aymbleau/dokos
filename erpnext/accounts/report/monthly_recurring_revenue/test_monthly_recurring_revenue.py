@@ -38,6 +38,8 @@ class TestMonthlyRecurringRevenue(AccountsTestMixin, ERPNextTestSuite):
 
 	def _ensure_recurrence_period(self):
 		name = "Monthly"
+		if not frappe.db.exists("UOM", "Month"):  # @dokos
+			frappe.get_doc({"doctype": "UOM", "uom_name": "Month"}).insert(ignore_permissions=True)
 		if not frappe.db.exists("Recurrence Period", name):
 			frappe.get_doc(
 				{

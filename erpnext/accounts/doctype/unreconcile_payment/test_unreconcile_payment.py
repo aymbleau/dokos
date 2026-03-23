@@ -23,7 +23,7 @@ class TestUnreconcilePayment(AccountsTestMixin, ERPNextTestSuite):
 		self.create_item()
 		self.clear_old_entries()
 
-	def create_sales_invoice(self, do_not_submit=False):
+	def create_sales_invoice(self, do_not_submit=False, do_not_save=False):  # @dokos
 		si = create_sales_invoice(
 			item=self.item,
 			company=self.company,

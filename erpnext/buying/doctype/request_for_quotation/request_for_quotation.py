@@ -505,8 +505,11 @@ def create_supplier_quotation(doc: str | Document | dict):
 
 
 def add_items(sq_doc, supplier, items):
+	allow_zero_qty = frappe.db.get_single_value(
+		"Buying Settings", "allow_zero_qty_in_supplier_quotation"
+	)  # @dokos
 	for data in items:
-		if data.get("qty") > 0:
+		if data.get("qty") > 0 or allow_zero_qty:  # @dokos
 			if isinstance(data, dict):
 				data = frappe._dict(data)
 

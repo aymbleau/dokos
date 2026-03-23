@@ -39,6 +39,8 @@ class TestAssetMovement(ERPNextTestSuite):
 		if asset.docstatus == 0:
 			asset.submit()
 
+		asset.reload()  # @dokos
+
 		# check asset movement is created
 		if not frappe.db.exists("Location", "Test Location 2"):
 			frappe.get_doc({"doctype": "Location", "location_name": "Test Location 2"}).insert()
@@ -49,7 +51,7 @@ class TestAssetMovement(ERPNextTestSuite):
 			assets=[
 				{
 					"asset": asset.name,
-					"source_location": "Test Location",
+					"source_location": asset.location,  # @dokos
 					"target_location": "Test Location 2",
 				}
 			],
@@ -121,19 +123,22 @@ class TestAssetMovement(ERPNextTestSuite):
 		if asset.docstatus == 0:
 			asset.submit()
 
+		asset.reload()  # @dokos
+
 		if not frappe.db.exists("Location", "Test Location 2"):
 			frappe.get_doc({"doctype": "Location", "location_name": "Test Location 2"}).insert()
 
 		movement = frappe.get_doc({"doctype": "Asset Movement", "reference_name": pr.name})
 		self.assertRaises(frappe.ValidationError, movement.cancel)
 
+		location_before_movement1 = frappe.db.get_value("Asset", asset.name, "location")  # @dokos
 		movement1 = create_asset_movement(
 			purpose="Transfer",
 			company=asset.company,
 			assets=[
 				{
 					"asset": asset.name,
-					"source_location": "Test Location",
+					"source_location": location_before_movement1,  # @dokos
 					"target_location": "Test Location 2",
 				}
 			],
@@ -143,7 +148,9 @@ class TestAssetMovement(ERPNextTestSuite):
 		self.assertEqual(frappe.db.get_value("Asset", asset.name, "location"), "Test Location 2")
 
 		movement1.cancel()
-		self.assertEqual(frappe.db.get_value("Asset", asset.name, "location"), "Test Location")
+		self.assertEqual(
+			frappe.db.get_value("Asset", asset.name, "location"), location_before_movement1
+		)  # @dokos
 
 	def test_movement_transaction_date(self):
 		asset = create_asset(item_code="Macbook Pro", do_not_save=1)
