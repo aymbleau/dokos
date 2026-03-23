@@ -117,10 +117,244 @@ def if_lending_app_not_installed(function):
 	return wrapper
 
 
-class ERPNextTestSuite(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+class BootStrapTestData:
+	def __init__(self):
+		self.make_presets()
+		self.make_master_data()
+
+	def make_presets(self):
+		from frappe.desk.page.setup_wizard.install_fixtures import update_genders, update_salutations
+
+		from erpnext.setup.setup_wizard.operations.install_fixtures import (
+			add_uom_data,
+			get_preset_records,
+			get_sale_stages,
+		)
+
+		update_genders()
+		update_salutations()
+
+		records = get_preset_records("India")
+
+		from erpnext.setup.setup_wizard.operations.install_fixtures import read_lines
+
+		for doctype, title_field, filename in (("UTM Source", "name", "marketing_source.txt"),):
+			records += [{"doctype": doctype, title_field: title} for title in read_lines(filename)]
+
+		presets_primary_key_map = {
+			"Address Template": "country",
+			"Item Group": "item_group_name",
+			"Territory": "territory_name",
+			"Customer Group": "customer_group_name",
+			"Supplier Group": "supplier_group_name",
+			"Sales Person": "sales_person_name",
+			"Mode of Payment": "mode_of_payment",
+			"Activity Type": "activity_type",
+			"Item Attribute": "attribute_name",
+			"Party Type": "party_type",
+			"Project Type": "project_type",
+			"Print Heading": "print_heading",
+			"Share Type": "title",
+			"Market Segment": "market_segment",
+			"Workstation Operating Component": "component_name",
+		}
+		for x in records:
+			dt = x.get("doctype")
+			dn = x.get("name") or x.get(presets_primary_key_map.get(dt))
+
+			if not frappe.db.exists(dt, dn):
+				doc = frappe.get_doc(x)
+				doc.insert()
+
+		add_uom_data()
+		# add sale stages
+		for sales_stage in get_sale_stages():
+			if not frappe.db.exists("Sales Stage", {"stage_name": sales_stage.get("stage_name")}):
+				frappe.get_doc(sales_stage).insert()
+
+		from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import (
+			get_default_scorecard_standing,
+			get_default_scorecard_variables,
+		)
+
+		for x in get_default_scorecard_variables():
+			x["doctype"] = "Supplier Scorecard Variable"
+			if not frappe.db.exists("Supplier Scorecard Variable", {"name": x.get("variable_label")}):
+				frappe.get_doc(x).insert()
+		for x in get_default_scorecard_standing():
+			x["doctype"] = "Supplier Scorecard Standing"
+			if not frappe.db.exists("Supplier Scorecard Standing", {"name": x.get("standing_name")}):
+				frappe.get_doc(x).insert()
+
+		frappe.db.commit()  # nosemgrep
+
+	def make_master_data(self):
+		self.make_fiscal_year()
+		self.make_holiday_list()
+		self.make_company()
+		self.make_test_account()
+		self.make_supplier_group()
+		self.make_payment_term()
+		self.make_payment_terms_template()
+		self.make_tax_category()
+		self.make_account()
+		self.make_supplier()
+		self.make_role()
+		self.make_department()
+		self.make_territory()
+		self.make_customer_group()
+		self.make_customer()
+		self.make_user()
+		self.make_cost_center()
+		self.make_warehouse()
+		self.make_uom()
+		self.make_item_tax_template()
+		self.make_item_group()
+		self.make_item_attribute()
+		self.make_asset_maintenance_team()
+		self.make_asset_category()
+		self.make_item()
+		self.make_product_bundle()
+		self.make_location()
+		self.make_price_list()
+		self.make_item_price()
+		self.make_loyalty_program()
+		self.make_shareholder()
+		self.make_sales_taxes_template()
+		self.make_workstation()
+		self.make_operation()
+		self.make_bom()
+		self.make_quality_inspection_param()
+		self.make_quality_inspection_template()
+		self.make_employees()
+		self.make_brand()
+		self.make_monthly_distribution()
+		self.make_projects()
+		self.make_dunning_type()
+		self.make_finance_book()
+		self.make_leads()
+		self.make_sales_person()
+		self.make_activity_type()
+		self.make_address()
+		self.update_selling_settings()
+		self.update_stock_settings()
+		self.update_system_settings()
+
+		frappe.db.commit()  # nosemgrep
+
+		# custom doctype
+		# DDL commands have implicit commit
+		self.make_custom_doctype()
+
+	def update_system_settings(self):
+		system_settings = frappe.get_doc("System Settings")
+		system_settings.time_zone = "Asia/Kolkata"
+		system_settings.language = "en"
+		system_settings.currency_precision = system_settings.float_precision = 2
+		system_settings.rounding_method = "Banker's Rounding"
+		system_settings.save()
+
+	def update_selling_settings(self):
+		selling_settings = frappe.get_doc("Selling Settings")
+		selling_settings.selling_price_list = "Standard Selling"
+		selling_settings.save()
+
+	def update_stock_settings(self):
+		stock_settings = frappe.get_doc("Stock Settings")
+		stock_settings.item_naming_by = "Item Code"
+		stock_settings.valuation_method = "FIFO"
+		stock_settings.default_warehouse = frappe.db.get_value("Warehouse", {"warehouse_name": _("Stores")})
+		stock_settings.stock_uom = "Nos"
+		stock_settings.auto_indent = 1
+		stock_settings.auto_insert_price_list_rate_if_missing = 1
+		stock_settings.update_price_list_based_on = "Rate"
+		stock_settings.set_qty_in_transactions_based_on_serial_no_input = 1
+		stock_settings.enable_serial_and_batch_no_for_item = 1
+		stock_settings.save()
+
+	def make_records(self, key, records):
+		doctype = records[0].get("doctype")
+
+		def get_filters(record):
+			filters = {}
+			for x in key:
+				filters[x] = record.get(x)
+			return filters
+
+		for x in records:
+			filters = get_filters(x)
+			if not frappe.db.exists(doctype, filters):
+				frappe.get_doc(x).insert()
+
+	def make_price_list(self):
+		records = [
+			{
+				"doctype": "Price List",
+				"price_list_name": _("Standard Buying"),
+				"enabled": 1,
+				"buying": 1,
+				"selling": 0,
+				"currency": "INR",
+			},
+			{
+				"doctype": "Price List",
+				"price_list_name": _("Standard Selling"),
+				"enabled": 1,
+				"buying": 0,
+				"selling": 1,
+				"currency": "INR",
+			},
+			{
+				"buying": 1,
+				"currency": "INR",
+				"doctype": "Price List",
+				"enabled": 1,
+				"price_not_uom_dependant": 1,
+				"price_list_name": "_Test Price List",
+				"selling": 1,
+			},
+			{
+				"buying": 1,
+				"currency": "INR",
+				"doctype": "Price List",
+				"enabled": 1,
+				"price_list_name": "_Test Price List 2",
+				"selling": 1,
+			},
+			{
+				"buying": 1,
+				"currency": "INR",
+				"doctype": "Price List",
+				"enabled": 1,
+				"price_list_name": "_Test Price List India",
+				"selling": 1,
+			},
+			{
+				"buying": 1,
+				"currency": "USD",
+				"doctype": "Price List",
+				"enabled": 1,
+				"price_list_name": "_Test Price List Rest of the World",
+				"selling": 1,
+			},
+			{
+				"buying": 0,
+				"currency": "USD",
+				"doctype": "Price List",
+				"enabled": 1,
+				"price_list_name": "_Test Selling Price List",
+				"selling": 1,
+			},
+			{
+				"buying": 1,
+				"currency": "USD",
+				"doctype": "Price List",
+				"enabled": 1,
+				"price_list_name": "_Test Buying Price List",
+				"selling": 0,
+			},
+		]
+		self.make_records(["price_list_name", "enabled", "selling", "buying", "currency"], records)
 
 	@classmethod
 	def make_monthly_distribution(cls):
