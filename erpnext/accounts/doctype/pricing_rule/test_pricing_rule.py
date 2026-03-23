@@ -1469,6 +1469,11 @@ class TestPricingRule(ERPNextTestSuite):
 		}
 		frappe.get_doc(test_record.copy()).insert()
 
+		frappe.db.delete(  # @dokos
+			"Item Price",
+			{"item_code": "_Test Item", "price_list": "Standard Selling", "uom": "_Test UOM"},
+		)
+
 		item_price = frappe.new_doc("Item Price")
 		item_price.item_code = "_Test Item"
 		item_price.uom = "_Test UOM"

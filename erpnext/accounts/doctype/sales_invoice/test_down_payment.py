@@ -19,6 +19,8 @@ global_test_dependencies: list[str] = ["Journal Entry", "Contact", "Address", "A
 
 class TestDownPayment(ERPNextTestSuite):
 	def setUp(self) -> None:
+		self.load_test_records("Sales Invoice")
+
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
