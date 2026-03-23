@@ -21,6 +21,7 @@ class TestRepostAccountingLedger(AccountsTestMixin, ERPNextTestSuite):
 		self.create_company()
 		self.create_customer()
 		self.create_item()
+		self.create_accounting_journal()  # @dokos
 		frappe.db.set_single_value("Selling Settings", "validate_selling_price", 0)
 		update_repost_settings()
 
