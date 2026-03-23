@@ -39,6 +39,10 @@ class TestSubscription(ERPNextTestSuite):
 	@classmethod
 	def setUpClass(cls) -> None:
 		super().setUpClass()
+		if not frappe.db.exists("UOM", "Month"):  # @dokos
+			frappe.get_doc({"doctype": "UOM", "uom_name": "Month"}).insert(  # @dokos
+				ignore_permissions=True  # @dokos
+			)  # @dokos
 		frappe.get_doc(
 			{
 				"doctype": "Recurrence Period",
