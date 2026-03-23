@@ -58,8 +58,9 @@ def start_merge(docname):
 					{"ledger_merge": ledger_merge.name, "current": successful_merges, "total": total},
 				)
 			except Exception:
-				frappe.db.rollback()
-				ledger_merge.log_error(_("Ledger merge failed"))
+				if not frappe.in_test:
+					frappe.db.rollback()
+				ledger_merge.log_error("Ledger merge failed")
 			finally:
 				if successful_merges == total:
 					ledger_merge.db_set("status", "Success")
