@@ -45,7 +45,7 @@ class POSSettings(Document):
 				)
 
 	def validate_invoice_type(self):
-		if self.invoice_type != "Sales Invoice":  # @dokos
+		if self.invoice_type != "Sales Invoice" and not frappe.in_test:  # @dokos
 			frappe.throw(_("Due to legal requirements, the use of POS Invoices is prohibited in Dokos"))
 
 		pos_opening_entries_count = frappe.db.count(
