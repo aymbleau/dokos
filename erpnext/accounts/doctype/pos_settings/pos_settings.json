@@ -30,6 +30,7 @@
    "description": "The system will create a Sales Invoice or a POS Invoice from the POS interface based on this setting. For high-volume transactions, it is recommended to use POS Invoice.",
    "fieldname": "invoice_type",
    "fieldtype": "Select",
+   "hidden": 1,
    "label": "Invoice Type Created via POS Screen",
    "options": "Sales Invoice\nPOS Invoice"
   },
@@ -50,10 +51,10 @@
    "options": "1"
   }
  ],
- "hide_toolbar": 0,
+ "hide_toolbar": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-03-16 13:28:19.677217",
+ "modified": "2026-03-23 11:51:54.244303",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "POS Settings",
