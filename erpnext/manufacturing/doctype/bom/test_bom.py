@@ -818,7 +818,7 @@ def create_nested_bom(tree, prefix="_Test bom ", submit=True, phantom_items=None
 			bom_item_code = prefix + item_code
 			if not frappe.db.exists("Item", bom_item_code):
 				frappe.get_doc(
-					doctype="Item", item_code=bom_item_code, item_group="_Test Item Group"
+					doctype="Item", item_code=bom_item_code, item_group="_Test Item Group", is_stock_item=1
 				).insert()
 			create_items(subtree)
 

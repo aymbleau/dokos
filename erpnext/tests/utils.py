@@ -201,7 +201,7 @@ class BootStrapTestData:
 
 		update_item_variant_settings()  # @dokos
 
-		frappe.db.commit()
+		frappe.db.commit()  # nosemgrep
 
 	def make_master_data(self):
 		self.make_fiscal_year()
@@ -256,7 +256,7 @@ class BootStrapTestData:
 		# self.update_stock_settings() # @dokos
 		self.update_system_settings()
 
-		frappe.db.commit()
+		frappe.db.commit()  # nosemgrep
 
 		# custom doctype
 		# DDL commands have implicit commit

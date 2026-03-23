@@ -44,6 +44,7 @@ def start_merge(docname):
 	total = len(ledger_merge.merge_accounts)
 	for row in ledger_merge.merge_accounts:
 		if not row.merged:
+			frappe.db.savepoint("before_ledger_merge_row")  # @dokos
 			try:
 				merge_account(
 					row.account,
@@ -58,7 +59,7 @@ def start_merge(docname):
 					{"ledger_merge": ledger_merge.name, "current": successful_merges, "total": total},
 				)
 			except Exception:
-				frappe.db.rollback()
+				frappe.db.rollback(save_point="before_ledger_merge_row")  # @dokos
 				ledger_merge.log_error(_("Ledger merge failed"))
 			finally:
 				if successful_merges == total:
