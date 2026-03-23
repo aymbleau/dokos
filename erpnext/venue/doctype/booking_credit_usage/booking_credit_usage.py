@@ -74,6 +74,7 @@ def add_booking_credit_usage(doc, method):
 		used_on_datetime = booking_start
 
 
+	usage = None
 	bct = get_booking_credit_types_for_item(doc.item, doc.uom)
 	for bc in bct:
 		credits = get_booking_credits_for_customer(doc.party_name, bc)
@@ -92,7 +93,8 @@ def add_booking_credit_usage(doc, method):
 			).insert(ignore_permissions=True)
 			break
 
-	return usage.submit()
+	if usage:
+		return usage.submit()
 
 
 def cancel_booking_credit_usage(doc, method):
