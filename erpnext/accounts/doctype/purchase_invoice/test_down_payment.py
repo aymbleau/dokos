@@ -9,6 +9,7 @@ from erpnext.tests.utils import ERPNextTestSuite
 if TYPE_CHECKING:
 	from frappe.model.document import Document
 
+from erpnext.accounts.doctype.account.test_account import create_account  # @dokos
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 from erpnext.setup.utils import get_exchange_rate
 
@@ -18,6 +19,13 @@ global_test_dependencies: list[str] = ["Journal Entry", "Contact", "Address", "A
 class TestDownPayment(ERPNextTestSuite):
 	def setUp(self) -> None:
 		self.load_test_records("Purchase Invoice")
+
+		create_account(  # @dokos
+			account_name="_Test Down Payment",  # @dokos
+			parent_account="Current Assets - _TC",  # @dokos
+			company="_Test Company",  # @dokos
+			account_type="Payable",  # @dokos
+		)  # @dokos
 
 		frappe.db.set_value(
 			"Company",

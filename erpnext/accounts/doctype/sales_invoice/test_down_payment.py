@@ -9,6 +9,7 @@ from erpnext.tests.utils import ERPNextTestSuite
 if TYPE_CHECKING:
 	from frappe.model.document import Document
 
+from erpnext.accounts.doctype.account.test_account import create_account
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice as so_make_sales_invoice
@@ -20,6 +21,13 @@ global_test_dependencies: list[str] = ["Journal Entry", "Contact", "Address", "A
 class TestDownPayment(ERPNextTestSuite):
 	def setUp(self) -> None:
 		self.load_test_records("Sales Invoice")
+
+		create_account(
+			account_name="_Test Down Payment",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Receivable",
+		)
 
 		frappe.db.set_value(
 			"Company",
