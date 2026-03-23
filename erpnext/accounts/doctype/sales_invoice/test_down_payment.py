@@ -565,6 +565,9 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		)
 		frappe.db.set_value("Account", self.DOWN_PAYMENT_ACCOUNT, "account_type", "Receivable")
 		frappe.clear_document_cache("Company", "_Test Company")
+		frappe.db.set_single_value(  # @dokos
+			"Selling Settings", "allow_item_to_be_added_multiple_times_in_a_transaction", 1
+		)  # @dokos
 
 		# Create one Item Tax Template per VAT rate.
 		# Each template covers all three VAT accounts; non-applicable accounts are set
