@@ -222,7 +222,7 @@
  "index_web_pages_for_search": 1,
  "is_tree": 1,
  "links": [],
- "modified": "2026-02-27 17:03:26.534400",
+ "modified": "2026-03-24 12:43:45.708738",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Account",
@@ -280,6 +280,11 @@
    "select": 1,
    "share": 1,
    "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "HR User"
   }
  ],
  "row_format": "Dynamic",
