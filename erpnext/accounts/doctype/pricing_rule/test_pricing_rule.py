@@ -1471,18 +1471,23 @@ class TestPricingRule(ERPNextTestSuite):
 
 		frappe.db.delete(  # @dokos
 			"Item Price",
-			{"item_code": "_Test Item", "price_list": "Standard Selling", "uom": "_Test UOM"},
+			{"item_code": "_Test Item", "price_list": "_Test Selling Price List", "uom": "_Test UOM"},
 		)
 
 		item_price = frappe.new_doc("Item Price")
 		item_price.item_code = "_Test Item"
 		item_price.uom = "_Test UOM"
-		item_price.price_list = "Standard Selling"
+		item_price.price_list = "_Test Selling Price List"
 		item_price.price_list_rate = 100.0
 		item_price.insert()
 
 		quotation = make_quotation(
-			company="_Test Company", currency="USD", item="_Test Item", uom="_Test UOM", do_not_submit=True
+			company="_Test Company",
+			currency="USD",
+			selling_price_list="_Test Selling Price List",
+			item="_Test Item",
+			uom="_Test UOM",
+			do_not_submit=True,
 		)
 
 		self.assertEqual(quotation.items[0].rate, 90.0)
