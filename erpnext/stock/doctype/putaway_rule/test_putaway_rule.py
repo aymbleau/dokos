@@ -428,6 +428,7 @@ class TestPutawayRule(ERPNextTestSuite):
 			purpose="Material Receipt",
 			apply_putaway_rule=1,
 			do_not_submit=1,
+			basic_rate=50,
 		)
 
 		stock_entry_item = stock_entry.get("items")[0]
