@@ -23,13 +23,6 @@ class TestTaxWithholdingCategory(IntegrationTestCase):
 		create_records()
 		create_tax_withholding_category_records()
 
-	def setUp(self) -> None:
-		frappe.db.savepoint("savepoint")
-		super().setUp()
-
-	def tearDown(self):
-		frappe.db.rollback()
-
 	def validate_tax_withholding_entries(self, doctype, docname, expected_entries):
 		"""Validate tax withholding entries for a document"""
 		entries = frappe.get_all(
