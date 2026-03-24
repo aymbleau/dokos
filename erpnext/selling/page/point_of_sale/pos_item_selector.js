@@ -70,9 +70,6 @@ erpnext.PointOfSale.ItemSelector = class {
 	}
 
 	get_items({ start = 0, page_length = 40, search_term = "" }) {
-		if (this.page_length) {
-			page_length = this.page_length;
-		}
 		const doc = this.events.get_frm().doc;
 		const price_list = (doc && doc.selling_price_list) || this.price_list;
 		let { item_group, pos_profile } = this;
@@ -84,20 +81,8 @@ erpnext.PointOfSale.ItemSelector = class {
 		});
 	}
 
-	render_item_list(items, append = false) {
-		if (!append) {
-			this.$items_container.html("");
-		}
-
-		if (!items?.length) {
-			this.set_items_not_found_banner();
-			return;
-		}
-
-		if (this.$items_container.hasClass("items-not-found")) {
-			this.$items_container.removeClass("items-not-found");
-			this.$items_container.addClass(this.item_display_class);
-		}
+	render_item_list(items) {
+		this.$items_container.html("");
 
 		if (!items?.length) {
 			this.set_items_not_found_banner();
@@ -117,27 +102,6 @@ erpnext.PointOfSale.ItemSelector = class {
 			const item_html = this.get_item_html(item);
 			this.$items_container.append(item_html);
 		});
-
-		if (items?.length >= (this.page_length || 40)) {
-			// @dokos
-			const $load_more_btn = $(
-				'<button class="load-more-btn btn btn-primary-light btn-lg" style="grid-column: span 4;">'
-			);
-			$load_more_btn.text(__("Load More"));
-			this.$items_container.append($load_more_btn);
-			$load_more_btn.on("click", async () => {
-				$load_more_btn.remove();
-				const item_count = this.$items_container.find(".item-wrapper").length;
-				const res = await this.get_items({ start: item_count });
-				this.render_item_list(res?.message?.items, true);
-			});
-		}
-	}
-
-	set_items_not_found_banner() {
-		this.$items_container.removeClass(this.item_display_class);
-		this.$items_container.addClass("items-not-found");
-		this.$items_container.html(__("Items not found."));
 	}
 
 	set_items_not_found_banner() {
@@ -161,7 +125,6 @@ erpnext.PointOfSale.ItemSelector = class {
 		const { item_image, serial_no, batch_no, barcode, actual_qty, uom, price_list_rate } = item;
 		const precision = flt(price_list_rate, 2) % 1 != 0 ? 2 : 0;
 		let indicator_color;
-
 		let qty_to_display = actual_qty;
 
 		if (item.is_stock_item) {
@@ -236,7 +199,6 @@ erpnext.PointOfSale.ItemSelector = class {
 		this.$component.find(".item-group-field").html("");
 
 		this.search_field = frappe.ui.form.make_control({
-			only_input: true,
 			df: {
 				label: __("Search"),
 				fieldtype: "Data",
@@ -246,8 +208,6 @@ erpnext.PointOfSale.ItemSelector = class {
 			render_input: true,
 		});
 		this.item_group_field = frappe.ui.form.make_control({
-			only_input: true,
-			no_icon: true,
 			df: {
 				label: __("Item Group"),
 				fieldtype: "Link",
@@ -255,10 +215,6 @@ erpnext.PointOfSale.ItemSelector = class {
 				placeholder: __("Select item group"),
 				only_select: true,
 				onchange: function () {
-					this.$input?.blur?.();
-					if (me.item_group === this.value) {
-						return;
-					}
 					me.item_group = this.value;
 					!me.item_group && (me.item_group = me.parent_item_group);
 					me.filter_items();
@@ -283,17 +239,6 @@ erpnext.PointOfSale.ItemSelector = class {
 
 		this.hide_open_link_btn();
 		this.attach_clear_btn();
-		this.bind_clear_group_on_focus();
-	}
-
-	set_item_selector_filter_label(value) {
-		const $filter_label = this.$component.find(".label");
-
-		$filter_label.html(value ? __(value) : __("All Items"));
-	}
-
-	hide_open_link_btn() {
-		$(this.item_group_field.$wrapper.find(".btn-open")).css("display", "none");
 	}
 
 	set_item_selector_filter_label(value) {
