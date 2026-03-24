@@ -5,19 +5,17 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestTaxTemplatesForFrance(ERPNextTestSuite):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
 		company = "_Test French Company 2"
 		create_company(
 			company_name=company, country="France", currency="EUR", chart_of_accounts="Plan Comptable Général"
 		)
 		frappe.flags.country = "France"
 
-	@classmethod
-	def tearDownClass(cls):
+	def tearDown(self):
 		frappe.flags.country = None
-		frappe.delete_doc("Custom Field", "Company-siren_number")
+		frappe.delete_doc("Custom Field", "Company-siren_number", ignore_missing=True)
+		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
 
 	def test_france_tax_templates(self):
 		self.assertListEqual(
