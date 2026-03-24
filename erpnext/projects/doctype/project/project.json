@@ -496,7 +496,7 @@
  "idx": 29,
  "links": [],
  "max_attachments": 4,
- "modified": "2026-03-09 17:15:24.426294",
+ "modified": "2026-03-24 12:52:03.156389",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",
@@ -540,6 +540,10 @@
    "role": "Employee",
    "select": 1,
    "share": 1
+  },
+  {
+   "read": 1,
+   "role": "HR User"
   }
  ],
  "quick_entry": 1,
