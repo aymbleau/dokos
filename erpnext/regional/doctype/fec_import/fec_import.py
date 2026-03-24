@@ -5,6 +5,7 @@ import codecs
 import datetime
 import hashlib
 from collections import defaultdict
+from typing import TYPE_CHECKING
 
 import frappe
 from frappe import _
@@ -12,7 +13,13 @@ from frappe.model.document import Document
 from frappe.utils import cint, flt, get_year_start, getdate
 from frappe.utils.csvutils import read_csv_content
 
+from erpnext.accounts.doctype.account.account import Account
+
 FIELD_DELIMITERS = {"Semicolon": ";", "Comma": ",", "Tab": "\t", "Space": " ", "Pipe": "|"}
+
+
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.accounting_journal.accounting_journal import AccountingJournal
 
 
 class FECImport(Document):
@@ -154,7 +161,7 @@ class FECImport(Document):
 			if journal in bank_journals:
 				journal_type = "Bank"
 				account_number = next(
-					list(
+					iter(
 						{
 							l["CompteNum"]
 							for l in self.get_data()
@@ -168,7 +175,7 @@ class FECImport(Document):
 			elif journal in cash_journals:
 				journal_type = "Cash"
 				account_number = next(
-					list(
+					iter(
 						{
 							l["CompteNum"]
 							for l in self.get_data()
@@ -184,7 +191,7 @@ class FECImport(Document):
 			elif journal in purchase_journals:
 				journal_type = "Purchase"
 
-			doc = frappe.new_doc("Accounting Journal")
+			doc: AccountingJournal = frappe.new_doc("Accounting Journal")
 			doc.company = self.company
 			doc.journal_code = journal
 			doc.journal_name = journals[journal]
@@ -225,15 +232,15 @@ class FECImport(Document):
 				},
 			)
 			if not frappe.db.exists("Account", dict(account_number=account, company=self.company)):
-				doc = frappe.new_doc("Account")
-				doc.company = self.company
+				doc: Account = frappe.new_doc("Account")  # type: ignore
+				doc.company = self.company  # type: ignore
 				doc.account_name = accounts[account]
 				doc.account_number = account
-				doc.parent_account = self.get_parent_account(account_groups_with_numbers, account)
-				doc.account_type = self.get_account_type(account)
+				doc.parent_account = self.get_parent_account(account_groups_with_numbers, account)  # type: ignore
+				doc.account_type = self.get_account_type(account)  # type: ignore
 				doc.insert(ignore_if_duplicate=True)
 
-	def get_parent_account(self, account_groups, account):
+	def get_parent_account(self, account_groups, account) -> str | None:
 		if frappe.db.exists(
 			"Account", dict(account_number=str(account)[:-1], disabled=0, company=self.company)
 		) and account_groups.get(account[:-1]):
@@ -265,9 +272,9 @@ class FECImport(Document):
 				company=self.company,
 				parent_account=("is", "not set"),
 			),
-		)
+		)  # type: ignore
 
-	def get_account_type(self, account_number):
+	def get_account_type(self, account_number) -> str | None:
 		if cint(account_number[:3]) in range(400, 409):
 			return "Payable"
 
