@@ -73,10 +73,11 @@ class TestVATForFrance(ERPNextTestSuite):
 		):
 			frappe.db.set_value("Sales Taxes and Charges Template", tax_template, "is_default", False)
 
-	@classmethod
-	def tearDownClass(cls):
+	def tearDown(self):
 		frappe.flags.country = None
 		frappe.delete_doc("Custom Field", "Company-siren_number")
+		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
+		frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 0)
 
 	def test_accounts_are_created(self):
 		all_accounts = frappe.get_all(
