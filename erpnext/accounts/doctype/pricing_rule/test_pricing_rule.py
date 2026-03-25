@@ -1510,6 +1510,7 @@ class TestPricingRule(ERPNextTestSuite):
 		quotation.reload()
 		self.assertEqual(quotation.items[0].rate, 90.0)
 
+		frappe.db.set_single_value("Selling Settings", "allow_multiple_items", 1)
 		quotation.append(
 			"items",
 			{
@@ -1519,6 +1520,7 @@ class TestPricingRule(ERPNextTestSuite):
 			},
 		)
 		quotation.save()
+		frappe.db.set_single_value("Selling Settings", "allow_multiple_items", 0)
 		self.assertEqual(quotation.items[1].rate, 90.0)
 
 		frappe.delete_doc("Item Price", item_price.name, force=True)
