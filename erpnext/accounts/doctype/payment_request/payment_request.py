@@ -1132,9 +1132,9 @@ def make_payment_request(**args: Any):
 			pr.insert(ignore_permissions=True)
 			pr.submit()
 
-	if args.order_type == "Shopping Cart" and not args.return_doc:
-		pr.set_payment_url()
-		frappe.db.commit()
+	if args.order_type == "Shopping Cart":
+		if not frappe.in_test:
+			frappe.db.commit()
 		frappe.local.response["type"] = "redirect"
 		frappe.local.response["location"] = pr.payment_url
 

@@ -484,95 +484,12 @@ def subscription_headline(name: str) -> str:
 			"This subscription is not active yet.<br>You can activate it by clicking on 'Fetch Subscription Updates' or wait until the next automatic update (once an hour)."
 		)
 
-	next_invoice_date = SubscriptionPeriod(subscription).get_next_invoice_date()
-	return (
-		_("The next invoice will be generated on {0}").format(global_date_format(next_invoice_date))
-		if next_invoice_date
-		else ""
-	)
-
-
-@frappe.whitelist()
-def new_invoice_end(subscription: str, end_date: str) -> None:
-	new_date = getdate(end_date)
-	doc: Subscription = frappe.get_doc("Subscription", subscription)  # type: ignore
-
-	doc.current_invoice_end = new_date
-	doc.save()
-
-
-def get_list_context(context: dict | None = None) -> None:
-	if not context:
-		context = {}
-
-	context.update(
-		{
-			"show_sidebar": True,
-			"show_search": True,
-			"no_breadcrumbs": True,
-			"title": _("Subscriptions"),
-			"get_list": get_subscriptions_list,
-			"row_template": "accounts/doctype/subscription/templates/subscription_row.html",
-			"list_template": "accounts/doctype/subscription/templates/subscription_list.html",
-			"base_scripts": ["dialog.bundle.js", "controls.bundle.js"],
-		}
-	)
-
-
-def get_subscriptions_list(
-	doctype: str,
-	txt: str,
-	filters: list,
-	limit_start: int,
-	limit_page_length: int = 20,
-	order_by: str | None = None,
-	ignore_permissions: bool = False,
-) -> list[dict]:
-	from frappe.www.list import get_list
-
-	from erpnext.controllers.website_list_for_contact import get_customers_suppliers
-
-	customers, _ = get_customers_suppliers(doctype, frappe.session.user)
-
-	if customers and not ignore_permissions:
-		ignore_permissions = True
-
-	if not filters:
-		filters = []
-
-	filters.extend([("customer", "in", customers)])
-
-	try:
-		return get_list(
-			doctype,
-			txt,
-			filters=filters,
-			fields=[
-				"name",
-				"status",
-				"start",
-				"cancellation_date",
-				"current_invoice_start",
-				"current_invoice_end",
-				"recurrence_period",
-				"grand_total",
-			],
-			limit_start=limit_start,
-			limit_page_length=limit_page_length,
-			ignore_permissions=ignore_permissions,
-			order_by="modified desc",
-		)
-	except frappe.PermissionError:
-		return []
-
-
-def update_subscription_state(doc: SalesInvoice, method: str | None = None) -> None:
-	if doc.subscription:
-		subscription: Subscription = frappe.get_doc("Subscription", doc.subscription)  # type: ignore
-		if (
-			doc.name
-			and doc.docstatus == 1
-			and getdate(doc.from_date) == getdate(subscription.current_invoice_start)
-			and getdate(doc.to_date) == getdate(subscription.current_invoice_end)
-		):
-			subscription.set_state("sales_invoice", doc.name)
+	for subscription_name in subscription:
+		try:
+			subscription = frappe.get_doc("Subscription", subscription_name)
+			subscription.process(posting_date)
+			if not frappe.in_test:
+				frappe.db.commit()
+		except frappe.ValidationError:
+			frappe.db.rollback()
+			subscription.log_error("Subscription failed")
