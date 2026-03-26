@@ -45,6 +45,28 @@ class TestSubscription(ERPNextTestSuite):
 		frappe.get_doc(
 			{
 				"doctype": "Recurrence Period",
+				"title": "Daily",
+				"billing_interval": "Day",
+				"periodicity": "Day",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 1,
+			}
+		).insert(ignore_if_duplicate=True)
+
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Monthly",
+				"billing_interval": "Month",
+				"periodicity": "Month",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 0,
+			}
+		).insert(ignore_if_duplicate=True)
+
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
 				"title": "Monthly EOP",
 				"billing_interval": "Month",
 				"periodicity": "Month",
