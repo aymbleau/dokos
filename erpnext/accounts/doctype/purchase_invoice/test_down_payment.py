@@ -259,6 +259,7 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 			"cost_center": "_Test Cost Center - _TC",
 			"warehouse": "_Test Warehouse - _TC",
 			"currency": "USD",
+			"credit_to": "_Test Payable USD - _TC",
 			"party_account_currency": "USD",
 			"price_list_currency": "USD",
 			"buying_price_list": "Standard Buying",
@@ -271,6 +272,7 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 				"doctype": "Purchase Order",
 				"supplier": "_Test Supplier USD",
 				**self.get_accounting_params(),
+				"credit_to": "_Test Payable USD - _TC",
 				"items": [
 					{
 						**self.get_accounting_params(),
@@ -293,6 +295,7 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 				"doctype": "Purchase Invoice",
 				"supplier": purchase_order.supplier,
 				**self.get_accounting_params(),
+				"credit_to": "_Test Payable USD - _TC",
 				"items": [
 					{
 						**self.get_accounting_params(),
@@ -321,6 +324,7 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 				"doctype": "Purchase Invoice",
 				"supplier": purchase_order.supplier,
 				**self.get_accounting_params(),
+				"credit_to": "_Test Payable USD - _TC",
 				"items": [
 					{
 						**self.get_accounting_params(),
@@ -330,7 +334,7 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 						"rate": purchase_order.grand_total * percentage,
 						"delivery_date": "2020-01-01",
 						"purchase_order": purchase_order.name,
-						"expense_account": "_Test Account Cost for Goods Sold - _TC",
+						"expense_account": "_Test Down Payment USD - _TC",
 					}
 				],
 				"taxes_and_charges": "",
@@ -353,6 +357,8 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 				"paid_to_account_currency": "USD",
 				"paid_amount": amount,
 				"received_amount": amount,
+				"source_exchange_rate": 1,
+				"target_exchange_rate": 1,
 				"reference_no": "123",
 				"reference_date": "2020-01-01",
 				"references": [
@@ -398,6 +404,8 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 		advances = []
 		for v in [100, 900, 2000]:
 			pe = self.create_payment_entry(voucher=dp_si, amount=v)
+			pe.paid_from_account_currency = "USD"
+			pe.paid_to_account_currency = "USD"
 			pe.submit().reload()
 			advances.append(pe)
 
@@ -431,7 +439,10 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 
 		advances = []
 		for v in [10, 90]:
-			advances.append(self.create_payment_entry(voucher=dp_si, amount=v).submit())
+			pe = self.create_payment_entry(voucher=dp_si, amount=v)
+			pe.paid_from_account_currency = "USD"
+			pe.paid_to_account_currency = "USD"
+			advances.append(pe.submit())
 
 		si = self.create_purchase_invoice(purchase_order=so)
 		for dp in advances:
@@ -456,7 +467,10 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 
 		advances = []
 		for v in [10, 90]:
-			advances.append(self.create_payment_entry(voucher=dp_si, amount=v).submit())
+			pe = self.create_payment_entry(voucher=dp_si, amount=v)
+			pe.paid_from_account_currency = "USD"
+			pe.paid_to_account_currency = "USD"
+			advances.append(pe.submit())
 
 		si = self.create_purchase_invoice(purchase_order=so)
 		for dp in advances:
@@ -488,7 +502,10 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 
 		advances = []
 		for v in [10, 90]:
-			advances.append(self.create_payment_entry(voucher=dp_si, amount=v).submit())
+			pe = self.create_payment_entry(voucher=dp_si, amount=v)
+			pe.paid_from_account_currency = "USD"
+			pe.paid_to_account_currency = "USD"
+			advances.append(pe.submit())
 
 		si = self.create_purchase_invoice(purchase_order=so)
 		si.disable_rounded_total = 1
