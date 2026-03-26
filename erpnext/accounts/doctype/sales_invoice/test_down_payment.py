@@ -1053,6 +1053,7 @@ class TestDownPaymentPartialAllocation(ERPNextTestSuite):
 	SECOND_ALLOCATION = 200.0
 
 	def setUp(self) -> None:
+		self.load_test_records("Sales Invoice")
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
