@@ -17,25 +17,14 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestPappers(ERPNextTestSuite):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 		company = "_Test French Company for Pappers"
 		create_company(
 			company_name=company, country="France", currency="EUR", chart_of_accounts="Plan Comptable Général"
 		)
 		frappe.flags.country = "France"
 		setup_custom_fields()
-
-	@classmethod
-	def tearDownClass(cls) -> None:
-		frappe.flags.country = None
-		frappe.delete_doc("Custom Field", "Company-siren_number")
-		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
-		frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 0)
-
-	def setUp(self):
-		super().setUp()
 
 		# Set up Global Defaults for Pappers
 		self.global_defaults = frappe.get_single("Global Defaults")
@@ -44,9 +33,12 @@ class TestPappers(ERPNextTestSuite):
 		self.global_defaults.pappers_update_interval = 0
 		self.global_defaults.save()
 
-	def tearDown(self):
+	def tearDown(self) -> None:
+		frappe.flags.country = None
+		frappe.delete_doc("Custom Field", "Company-siren_number")
+		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
+		frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 0)
 		super().tearDown()
-		frappe.db.rollback()
 
 	@patch("requests.Session.get")
 	def test_pappers_entreprise_api(self, mock_get):

@@ -14,9 +14,8 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestAssetForFrance(ERPNextTestSuite):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setUp(self):
+		super().setUp()
 		company = "_Test French Company"
 		create_company(**dict(company_name=company, country="France", currency="EUR"))
 		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
@@ -51,9 +50,9 @@ class TestAssetForFrance(ERPNextTestSuite):
 		)
 		frappe.flags.country = "France"
 
-	@classmethod
-	def tearDownClass(cls):
+	def tearDown(self):
 		frappe.flags.country = None
+		super().tearDown()
 		frappe.delete_doc("Custom Field", "Company-siren_number")
 
 	def test_schedule_for_prorated_straight_line_method(self):

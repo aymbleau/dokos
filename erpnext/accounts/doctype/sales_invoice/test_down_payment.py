@@ -265,9 +265,6 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 			"_Test Down Payment USD - _TC",
 		)
 
-	def tearDown(self):
-		frappe.db.rollback()
-
 	def get_accounting_params(self) -> dict[str, Any]:
 		return {
 			"company": "_Test Company",
@@ -593,9 +590,6 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 			{self.VAT_20_ACCOUNT: 0, self.VAT_10_ACCOUNT: 0, self.VAT_55_ACCOUNT: 5.5},
 		)
 
-	def tearDown(self):
-		frappe.db.rollback()
-
 	def _get_or_create_item_tax_template(self, title: str, account_rates: dict) -> str:
 		"""Return the name of an existing Item Tax Template, creating it if needed."""
 		name = f"{title} - _TC"
@@ -852,9 +846,6 @@ class TestDownPaymentFallback(ERPNextTestSuite):
 		frappe.db.set_value("Account", self.DOWN_PAYMENT_ACCOUNT, "account_type", "Receivable")
 		frappe.clear_document_cache("Company", "_Test Company")
 
-	def tearDown(self):
-		frappe.db.rollback()
-
 	def _create_foreign_currency_so(self, with_discount=False) -> "Document":
 		"""
 		Create and submit a USD Sales Order for _Test Company (INR company).
@@ -1074,9 +1065,6 @@ class TestDownPaymentPartialAllocation(ERPNextTestSuite):
 			"account_type",
 			"Receivable",
 		)
-
-	def tearDown(self) -> None:
-		frappe.db.rollback()
 
 	def _make_down_payment_invoice(self) -> "Document":
 		"""Create and submit a down payment invoice for DOWN_PAYMENT_AMOUNT."""

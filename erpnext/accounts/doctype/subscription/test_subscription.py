@@ -36,9 +36,8 @@ EXTRA_TEST_RECORD_DEPENDENCIES = ("UOM", "Item Group", "Item")
 
 
 class TestSubscription(ERPNextTestSuite):
-	@classmethod
-	def setUpClass(cls) -> None:
-		super().setUpClass()
+	def setUp(self) -> None:
+		super().setUp()
 		if not frappe.db.exists("UOM", "Month"):  # @dokos
 			frappe.get_doc({"doctype": "UOM", "uom_name": "Month"}).insert(  # @dokos
 				ignore_permissions=True  # @dokos
@@ -75,6 +74,7 @@ class TestSubscription(ERPNextTestSuite):
 
 	def tearDown(self) -> None:
 		frappe.flags.current_date = today()
+		super().tearDown()
 
 	def test_period_update_with_trial(self):
 		current_date = today()
