@@ -33,9 +33,6 @@ class TestMonthlyRecurringRevenue(AccountsTestMixin, ERPNextTestSuite):
 			}
 		)
 
-	def tearDown(self):
-		frappe.db.rollback()
-
 	def _ensure_recurrence_period(self):
 		name = "Monthly"
 		if not frappe.db.exists("UOM", "Month"):  # @dokos
