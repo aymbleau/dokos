@@ -1952,14 +1952,15 @@ def get_stock_ledger_entries(
 
 
 def get_sle_by_voucher_detail_no(voucher_detail_no):
-	return frappe.get_all(
+	return frappe.db.get_value(
 		"Stock Ledger Entry",
-		filters={
+		{
 			"voucher_detail_no": voucher_detail_no,
 			"is_cancelled": 0,
 			"dependant_sle_voucher_detail_no": ("is", "not set"),
 		},
-		fields=["item_code", "warehouse", "posting_date", "posting_time", "posting_datetime", "creation"],
+		["*"],
+		as_dict=1,
 	)
 
 
