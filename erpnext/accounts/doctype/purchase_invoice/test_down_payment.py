@@ -246,6 +246,14 @@ class TestDownPayment(ERPNextTestSuite):
 
 class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 	def setUp(self) -> None:
+		create_account(
+			account_name="_Test Down Payment USD",
+			parent_account="Temporary Accounts - _TC",
+			company="_Test Company",
+			account_type="Payable",
+			account_currency="USD",
+		)
+
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
