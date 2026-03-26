@@ -1069,11 +1069,26 @@ class TestDownPaymentPartialAllocation(ERPNextTestSuite):
 
 	def _make_down_payment_invoice(self) -> "Document":
 		"""Create and submit a down payment invoice for DOWN_PAYMENT_AMOUNT."""
-		test_records = self.globalTestRecords["Sales Invoice"]
-		test_record = [r for r in test_records if r.get("title") == "Down Payment Invoice"]
-		dp_invoice = frappe.copy_doc(test_record[0])
+		dp_invoice = frappe.new_doc("Sales Invoice")
+		dp_invoice.company = "_Test Company"
+		dp_invoice.currency = "INR"
+		dp_invoice.conversion_rate = 1.0
+		dp_invoice.customer = "_Test Customer"
+		dp_invoice.debit_to = "Debtors - _TC"
 		dp_invoice.is_pos = 0
 		dp_invoice.is_down_payment_invoice = 1
+		dp_invoice.append(
+			"items",
+			{
+				"item_name": "999-Down Payment",
+				"income_account": "_Test Down Payment - _TC",
+				"expense_account": "_Test Down Payment - _TC",
+				"qty": 1,
+				"rate": self.DOWN_PAYMENT_AMOUNT,
+				"uom": "_Test UOM",
+				"cost_center": "_Test Cost Center - _TC",
+			},
+		)
 		dp_invoice.insert()
 		dp_invoice.submit()
 		return dp_invoice
