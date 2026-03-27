@@ -1054,6 +1054,14 @@ class TestDownPaymentPartialAllocation(ERPNextTestSuite):
 
 	def setUp(self) -> None:
 		self.load_test_records("Sales Invoice")
+
+		create_account(
+			account_name="_Test Down Payment",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Receivable",
+		)
+
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
