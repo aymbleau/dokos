@@ -48,5 +48,4 @@ def get_party_type(doctype: str, txt: str, searchfield: str, start: int, page_le
 		result = [row for row in result if test_str in frappe._(row[0]).lower()]
 		result = result[start : start + page_len]
 
-	output = [[v] for v in party_types if re.search(txt + ".*", _(v), re.IGNORECASE)]
-	return output
+	return result or []
