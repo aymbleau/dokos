@@ -590,6 +590,10 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 			{self.VAT_20_ACCOUNT: 0, self.VAT_10_ACCOUNT: 0, self.VAT_55_ACCOUNT: 5.5},
 		)
 
+		frappe.db.set_single_value(
+			"Selling Settings", "allow_item_to_be_added_multiple_times_in_a_transaction", 1
+		)
+
 	def _get_or_create_item_tax_template(self, title: str, account_rates: dict) -> str:
 		"""Return the name of an existing Item Tax Template, creating it if needed."""
 		name = f"{title} - _TC"
