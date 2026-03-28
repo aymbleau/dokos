@@ -12621,7 +12621,7 @@ msgstr "Concurrents"
 #: erpnext/manufacturing/doctype/job_card/job_card.js:269
 #: erpnext/manufacturing/doctype/workstation/workstation.js:151
 msgid "Complete Job"
-msgstr "Job complet"
+msgstr "Terminer le travail"
 
 #: erpnext/selling/page/point_of_sale/pos_payment.js:24
 msgid "Complete Order"
@@ -22260,7 +22260,7 @@ msgstr "Pour Fournisseur"
 #: erpnext/stock/doctype/material_request/material_request.js:360
 #: erpnext/templates/form_grid/material_request_grid.html:36
 msgid "For Warehouse"
-msgstr "Pour l'entrepôt"
+msgstr "Entrepôt Source"
 
 #: erpnext/public/js/utils/serial_no_batch_selector.js:125
 msgid "For Work Order"
@@ -37543,7 +37543,7 @@ msgstr "Le type de tiers et le tiers sont obligatoires pour le compte {0}"
 
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:166
 msgid "Party Type and Party is required for Receivable / Payable account {0}"
-msgstr "Le type de partie et la partie sont requis pour le compte créance / dette {0}"
+msgstr "Le type de tiers et le tiers sont requis pour le compte créance / dette {0}"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:547
 #: erpnext/accounts/party.py:431
@@ -37601,7 +37601,7 @@ msgstr "Pause"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:255
 msgid "Pause Job"
-msgstr "Pause du travail"
+msgstr "Mettre le suivi de temps en pause"
 
 #. Name of a DocType
 #: erpnext/support/doctype/pause_sla_on_status/pause_sla_on_status.json
@@ -47055,7 +47055,7 @@ msgstr "Reprendre"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:239
 msgid "Resume Job"
-msgstr "Travail de CV"
+msgstr "Redémarrer le suivi de temps"
 
 #: erpnext/accounts/doctype/subscription/subscription.js:67
 msgid "Resume Subscription"
@@ -55014,7 +55014,7 @@ msgstr "Sous-opération"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/doctype/operation/operation.json
 msgid "Sub Operations"
-msgstr "Opérations de sous-traitance"
+msgstr "Sous-Opérations"
 
 #. Label of the procedure (Link) field in DocType 'Quality Procedure Process'
 #: erpnext/quality_management/doctype/quality_procedure/quality_procedure.js:535
@@ -56586,7 +56586,7 @@ msgstr "L'entrepôt cible pour le produit fini doit être identique à l'entrep�
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:777
 msgid "Target Warehouse is required before Submit"
-msgstr "Pour l'Entrepôt est requis avant de Valider"
+msgstr "L'entrepôt cible doit être renseigné avant de valider"
 
 #: erpnext/controllers/selling_controller.py:940
 msgid "Target Warehouse is set for some items but the customer is not an internal customer."
