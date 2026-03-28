@@ -43,6 +43,8 @@ class TestDownPayment(ERPNextTestSuite):
 			"Receivable",
 		)
 
+		frappe.db.set_single_value("Selling Settings", "allow_multiple_items", 1)
+
 	def make(self, is_return: bool = False, return_against: str | None = None) -> "Document":
 		dp_invoice = frappe.new_doc("Sales Invoice")
 		dp_invoice.company = "_Test Company"
@@ -639,18 +641,18 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		# 5 items, each assigned an Item Tax Template that sets exactly one VAT rate
 		# and explicitly zeros out the others, ensuring clean per-rate grouping.
 		item_definitions = [
-			# (qty, rate, item_tax_template)
-			(1, 1000, self.TEMPLATE_20),  # Item 1 — 20% VAT
-			(1, 500, self.TEMPLATE_20),  # Item 2 — 20% VAT
-			(1, 300, self.TEMPLATE_10),  # Item 3 — 10% VAT
-			(1, 200, self.TEMPLATE_10),  # Item 4 — 10% VAT
-			(1, 150, self.TEMPLATE_55),  # Item 5 — 5.5% VAT
+			# (qty, rate, item_tax_template, item_code)
+			(1, 1000, self.TEMPLATE_20, "_Test Item 0"),  # Item 1 — 20% VAT
+			(1, 500, self.TEMPLATE_20, "_Test Item 1"),  # Item 2 — 20% VAT
+			(1, 300, self.TEMPLATE_10, "_Test Item 2"),  # Item 3 — 10% VAT
+			(1, 200, self.TEMPLATE_10, "_Test Item 3"),  # Item 4 — 10% VAT
+			(1, 150, self.TEMPLATE_55, "_Test Item 4"),  # Item 5 — 5.5% VAT
 		]
-		for qty, rate, template in item_definitions:
+		for qty, rate, template, item_code in item_definitions:
 			so.append(
 				"items",
 				{
-					"item_code": "_Test Item",
+					"item_code": item_code,
 					"warehouse": "_Test Warehouse - _TC",
 					"qty": qty,
 					"rate": rate,

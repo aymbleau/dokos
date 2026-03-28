@@ -20,12 +20,12 @@ class TestDownPayment(ERPNextTestSuite):
 	def setUp(self) -> None:
 		self.load_test_records("Purchase Invoice")
 
-		create_account(  # @dokos
-			account_name="_Test Down Payment",  # @dokos
-			parent_account="Current Assets - _TC",  # @dokos
-			company="_Test Company",  # @dokos
-			account_type="Payable",  # @dokos
-		)  # @dokos
+		create_account(
+			account_name="_Test Down Payment",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Payable",
+		)
 
 		frappe.db.set_value(
 			"Company",
