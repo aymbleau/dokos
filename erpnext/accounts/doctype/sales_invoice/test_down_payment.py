@@ -14,6 +14,7 @@ from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_paymen
 from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice as so_make_sales_invoice
 from erpnext.setup.utils import get_exchange_rate
+from erpnext.stock.doctype.item.test_item import make_item
 
 global_test_dependencies: list[str] = ["Journal Entry", "Contact", "Address", "Account"]
 
@@ -575,6 +576,9 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		frappe.db.set_single_value(  # @dokos
 			"Selling Settings", "allow_item_to_be_added_multiple_times_in_a_transaction", 1
 		)  # @dokos
+
+		for item_code in ["_Test Item 0", "_Test Item 1", "_Test Item 2", "_Test Item 3", "_Test Item 4"]:
+			make_item(item_code, {"is_stock_item": 1, "stock_uom": "Nos"})
 
 		# Create one Item Tax Template per VAT rate.
 		# Each template covers all three VAT accounts; non-applicable accounts are set
