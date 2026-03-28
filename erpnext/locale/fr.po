@@ -39242,7 +39242,7 @@ msgstr "Tableau de bord de l'usine"
 #: erpnext/public/js/plant_floor_visual/visual_plant.js:53
 #: erpnext/workspace_sidebar/manufacturing.json
 msgid "Plant Floor"
-msgstr "Atelier d'usine"
+msgstr "Atelier"
 
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:57
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:97
