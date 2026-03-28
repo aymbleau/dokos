@@ -158,6 +158,10 @@ frappe.ui.form.on("BOM Creator", {
 			frm.add_custom_button(__("Rebuild Tree"), () => {
 				frm.trigger("build_tree");
 			});
+
+			frm.add_custom_button(__("Duplicate"), () => {
+				frm.copy_doc();
+			});
 		}
 
 		if (frm.doc.docstatus === 1 && frm.doc.status !== "Completed") {
