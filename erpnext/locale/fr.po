@@ -54991,7 +54991,7 @@ msgstr "Un article est obligatoire pour créer un sous-assemblage"
 #. Plan'
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
 msgid "Sub Assembly Items"
-msgstr "Articles de sous-ensemble"
+msgstr "Sous-assemblages"
 
 #. Label of the sub_assembly_warehouse (Link) field in DocType 'Production
 #. Plan'
@@ -63745,9 +63745,7 @@ msgstr "Roues"
 #. 'Production Plan'
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
 msgid "When a parent warehouse is chosen, the system conducts Project Qty checks against the associated child warehouses"
-msgstr ""
-"Lorsqu'un entrepôt parent est choisi, le système effectue des vérifications de qté projetée par rapport aux entrepôts enfants associés Lorsque vous choisissez un entrepôt parent, le système effectue des contrôles de quantité de projet contre les entrepôts enfants associés.\n"
-"   : Les contrôles de quantité de projet sont effectués sur les entrepôts enfants associés lorsque vous choisissez un entrepôt parent."
+msgstr "Lorsque vous choisissez un entrepôt parent, le système effectue des contrôles de quantité projetées sur les entrepôts enfants associés."
 
 #. Description of the 'Disable Transaction Threshold' (Check) field in DocType
 #. 'Tax Withholding Category'
