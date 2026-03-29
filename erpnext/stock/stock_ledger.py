@@ -112,7 +112,7 @@ def make_sl_entries(sl_entries, allow_negative_stock=False, via_landed_cost_vouc
 				update_bin_qty(bin_name, args)
 			else:
 				frappe.msgprint(
-					_("Item {} ignored since it is not a stock item").format(args.get("item_code"))
+					_("Item {0} ignored since it is not a stock item").format(args.get("item_code"))
 				)
 
 
@@ -260,8 +260,6 @@ def repost_future_sle(
 		repost_affected_transaction.update(obj.repost_affected_transaction)
 		update_args_in_repost_item_valuation(doc, index, items_to_be_repost, repost_affected_transaction)
 
-				data.sle_changed = False
-		i += 1
 
 def update_args_in_repost_item_valuation(
 	doc,
@@ -277,15 +275,6 @@ def update_args_in_repost_item_valuation(
 	if not item_wh_wise_last_posted_sle:
 		item_wh_wise_last_posted_sle = {}
 
-	if doc.reposting_data_file:
-		has_file = True
-
-
-def update_args_in_repost_item_valuation(
-	doc, index, items_to_be_repost, repost_affected_transaction, only_affected_transaction=False
-):
-	file_name = ""
-	has_file = False
 	if doc.reposting_data_file:
 		has_file = True
 
@@ -406,25 +395,15 @@ def get_items_to_be_repost(voucher_type=None, voucher_no=None, doc=None, reposti
 	return items_to_be_repost or []
 
 
-def get_distinct_item_warehouse(args=None, doc=None, reposting_data=None):
+def get_affected_transactions(doc, reposting_data=None) -> set[tuple[str, str]]:
 	if not reposting_data and doc and doc.reposting_data_file:
 		reposting_data = get_reposting_data(doc.reposting_data_file)
 
-	if reposting_data and reposting_data.distinct_item_and_warehouse:
-		return parse_distinct_items_and_warehouses(reposting_data.distinct_item_and_warehouse)
+	if reposting_data and reposting_data.repost_affected_transaction:
+		return {tuple(transaction) for transaction in reposting_data.repost_affected_transaction}
 
-	distinct_item_warehouses = {}
+	return set()
 
-	if doc and doc.distinct_item_and_warehouse:
-		distinct_item_warehouses = json.loads(doc.distinct_item_and_warehouse)
-		distinct_item_warehouses = {
-			frappe.safe_eval(k): frappe._dict(v) for k, v in distinct_item_warehouses.items()
-		}
-	else:
-		for i, d in enumerate(args):
-			distinct_item_warehouses.setdefault(
-				(d.item_code, d.warehouse), frappe._dict({"reposting_status": False, "sle": d, "args_idx": i})
-			)
 
 def get_item_wh_wise_last_posted_sle_from_reposting_data(doc, reposting_data=None):
 	if not reposting_data and doc and doc.reposting_data_file:
@@ -434,37 +413,6 @@ def get_item_wh_wise_last_posted_sle_from_reposting_data(doc, reposting_data=Non
 		return frappe._dict(reposting_data.item_wh_wise_last_posted_sle)
 
 	return frappe._dict()
-
-
-def get_reposting_data(file_path) -> dict:
-	file_name = frappe.db.get_value(
-		"File",
-		{
-			"file_url": file_path,
-			"attached_to_field": "reposting_data_file",
-		},
-		"name",
-	)
-
-
-def parse_distinct_items_and_warehouses(distinct_items_and_warehouses):
-	new_dict = frappe._dict({})
-
-	# convert string keys to tuple
-	for k, v in distinct_items_and_warehouses.items():
-		new_dict[frappe.safe_eval(k)] = frappe._dict(v)
-
-	return new_dict
-
-
-def get_affected_transactions(doc, reposting_data=None) -> set[tuple[str, str]]:
-	if not reposting_data and doc and doc.reposting_data_file:
-		reposting_data = get_reposting_data(doc.reposting_data_file)
-
-	if reposting_data and reposting_data.repost_affected_transaction:
-		return {tuple(transaction) for transaction in reposting_data.repost_affected_transaction}
-
-	return set()
 
 
 def get_reposting_data(file_path) -> dict:
@@ -708,8 +656,8 @@ class update_entries_after:
 			# To avoid duplicate reposting of same sle in case of multiple dependant sle
 			self.distinct_sles.add(sle.name)
 
-			# if i % 1000 == 0:
-			self.update_data_in_repost(len(self._sles), i)
+			if i % 1000 == 0:
+				self.update_data_in_repost(len(self._sles), i)
 
 	def sort_sles(self, sles):
 		return sorted(
@@ -805,8 +753,8 @@ class update_entries_after:
 	def get_future_entries_to_repost(self, kwargs):
 		return get_stock_ledger_entries(kwargs, ">=", "asc", for_update=True, check_serial_no=False)
 
-	def update_distinct_item_warehouses_for_repack(self, sle):
-		sles = (
+	def get_sles_for_repack(self, sle):
+		return (
 			frappe.get_all(
 				"Stock Ledger Entry",
 				filters={
@@ -1757,13 +1705,15 @@ class update_entries_after:
 				exceptions[0]["voucher_type"],
 				exceptions[0]["voucher_no"],
 			) in frappe.local.flags.currently_saving:
-				msg = _("{} units of {} needed in {} to complete this transaction.").format(
+				msg = _("{0} units of {1} needed in {2} to complete this transaction.").format(
 					frappe.bold(abs(deficiency)),
 					frappe.get_desk_link("Item", exceptions[0]["item_code"], show_title_with_name=True),
 					frappe.get_desk_link("Warehouse", warehouse),
 				)
 			else:
-				msg = _("{} units of {} needed in {} on {} {} for {} to complete this transaction.").format(
+				msg = _(
+					"{0} units of {1} needed in {2} on {3} {4} for {5} to complete this transaction."
+				).format(
 					frappe.bold(abs(deficiency)),
 					frappe.get_desk_link("Item", exceptions[0]["item_code"], show_title_with_name=True),
 					frappe.get_desk_link("Warehouse", warehouse),
@@ -2094,14 +2044,14 @@ def get_valuation_rate(
 	):
 		form_link = get_link_to_form("Item", item_code)
 
-		message = _("Valuation Rate for the Item {}, is required to do accounting entries for {} {}.").format(
-			form_link, voucher_type, voucher_no
-		)
+		message = _(
+			"Valuation Rate for the Item {0}, is required to do accounting entries for {1} {2}."
+		).format(form_link, voucher_type, voucher_no)
 		message += "<br><br>" + _("Here are the options to proceed:")
 		solutions = (
 			"<li>"
 			+ _(
-				"If the item is transacting as a Zero Valuation Rate item in this entry, please enable 'Allow Zero Valuation Rate' in the {} Item table."
+				"If the item is transacting as a Zero Valuation Rate item in this entry, please enable 'Allow Zero Valuation Rate' in the {0} Item table."
 			).format(voucher_type)
 			+ "</li>"
 		)
@@ -2257,7 +2207,7 @@ def validate_negative_qty_in_future_sle(args, allow_negative_stock=False):
 	neg_sle = get_future_sle_with_negative_qty(args)
 
 	if is_negative_with_precision(neg_sle):
-		message = _("{} units of {} needed in {} on {} {} for {} to complete this transaction.").format(
+		message = _("{0} units of {1} needed in {2} on {3} {4} for {5} to complete this transaction.").format(
 			abs(neg_sle[0]["qty_after_transaction"]),
 			frappe.get_desk_link("Item", args.item_code, show_title_with_name=True),
 			frappe.get_desk_link("Warehouse", args.warehouse),
@@ -2271,7 +2221,9 @@ def validate_negative_qty_in_future_sle(args, allow_negative_stock=False):
 	if args.batch_no:
 		neg_batch_sle = get_future_sle_with_negative_batch_qty(args)
 		if is_negative_with_precision(neg_batch_sle, is_batch=True):
-			message = _("{} units of {} needed in {} on {} {} for {} to complete this transaction.").format(
+			message = _(
+				"{0} units of {1} needed in {2} on {3} {4} for {5} to complete this transaction."
+			).format(
 				abs(neg_batch_sle[0]["cumulative_total"]),
 				frappe.get_desk_link("Batch", args.batch_no),
 				frappe.get_desk_link("Warehouse", args.warehouse),
@@ -2356,7 +2308,7 @@ def validate_reserved_stock(kwargs):
 
 	diff = flt(balance_qty - kwargs.get("reserved_stock", 0), precision)
 	if diff < 0 and abs(diff) > 0.0001:
-		msg = _("{} units of {} needed in {} on {} {} to complete this transaction.").format(
+		msg = _("{0} units of {1} needed in {2} on {3} {4} to complete this transaction.").format(
 			abs(diff),
 			frappe.get_desk_link("Item", kwargs.item_code, show_title_with_name=True),
 			frappe.get_desk_link("Warehouse", kwargs.warehouse),
@@ -2373,7 +2325,7 @@ def validate_reserved_serial_nos(item_code, warehouse, serial_nos):
 				"Serial Nos are reserved in Stock Reservation Entries, you need to unreserve them before proceeding."
 			)
 			msg += "<br />"
-			msg += _("Example: Serial No {} reserved in {1}.").format(
+			msg += _("Example: Serial No {0} reserved in {1}.").format(
 				frappe.bold(common_serial_nos[0]),
 				frappe.get_desk_link(
 					"Stock Reservation Entry", reserved_serial_nos_details[common_serial_nos[0]]
@@ -2401,7 +2353,7 @@ def validate_reserved_batch_nos(item_code, warehouse, batch_nos):
 				available_batches_map.get(batch_no, 0) - reserved_batches_map.get(batch_no, 0), precision
 			)
 			if diff < 0 and abs(diff) > 0.0001:
-				msg = _("{} units of {} needed in {} on {} {} to complete this transaction.").format(
+				msg = _("{0} units of {1} needed in {2} on {3} {4} to complete this transaction.").format(
 					abs(diff),
 					frappe.get_desk_link("Batch", batch_no),
 					frappe.get_desk_link("Warehouse", warehouse),
