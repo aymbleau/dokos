@@ -60,7 +60,7 @@ class TestSubscription(ERPNextTestSuite):
 				"billing_interval": "Month",
 				"periodicity": "Month",
 				"billing_interval_count": 1,
-				"generate_invoice_at_period_start": 0,
+				"generate_invoice_at_period_start": 1,
 			}
 		).insert(ignore_if_duplicate=True)
 
@@ -126,6 +126,7 @@ class TestSubscription(ERPNextTestSuite):
 				self.assertEqual(subscription.current_invoice_end, getdate(add_days(current_date, i)))
 				self.assertEqual(subscription.status, "Payable")
 
+		subscription = frappe.get_doc("Subscription", subscription.name)
 		subscription.recurrence_period = "Monthly"
 		subscription.save()
 		invoicing_day = None
@@ -177,6 +178,7 @@ class TestSubscription(ERPNextTestSuite):
 			self.assertEqual(subscription.current_invoice_end, getdate(add_days(current_date, i)))
 			self.assertEqual(subscription.status, "Payable")
 
+		subscription = frappe.get_doc("Subscription", subscription.name)
 		subscription.recurrence_period = "Monthly"
 		subscription.save()
 
@@ -340,11 +342,13 @@ class TestSubscription(ERPNextTestSuite):
 
 		for _i in range(1, 5):
 			subscription.process()
+			subscription.reload()  # Added reload
 			generated_orders = frappe.get_all(
 				"Sales Order",
 				filters={"subscription": subscription.name},
 				fields=["name", "transaction_date", "from_date", "to_date"],
 			)
+			self.assertTrue(len(generated_orders) > 0)  # Added check
 			self.assertTrue(generated_orders[0].from_date <= getdate(nowdate()))
 
 	def test_payment_sales_order_generation_for_unpaid_subscription(self):
