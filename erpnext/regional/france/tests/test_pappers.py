@@ -35,10 +35,10 @@ class TestPappers(ERPNextTestSuite):
 
 	def tearDown(self) -> None:
 		frappe.flags.country = None
+		super().tearDown()
 		frappe.delete_doc("Custom Field", "Company-siren_number")
 		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
 		frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 0)
-		super().tearDown()
 
 	@patch("requests.Session.get")
 	def test_pappers_entreprise_api(self, mock_get):
