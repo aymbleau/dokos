@@ -1,6 +1,7 @@
 import frappe
 
 from erpnext.regional.france.tests.test_assets import create_company
+from erpnext.regional.france.tests.utils import clear_france_regional_settings
 from erpnext.tests.utils import ERPNextTestSuite
 
 
@@ -13,11 +14,8 @@ class TestTaxTemplatesForFrance(ERPNextTestSuite):
 		frappe.flags.country = "France"
 
 	def tearDown(self):
-		frappe.flags.country = None
+		clear_france_regional_settings()
 		super().tearDown()
-		frappe.delete_doc("Custom Field", "Company-siren_number", ignore_missing=True)
-		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
-		frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 0)
 
 	def test_france_tax_templates(self):
 		self.assertListEqual(
