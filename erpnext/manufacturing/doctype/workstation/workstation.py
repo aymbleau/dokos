@@ -358,9 +358,9 @@ def get_raw_materials(job_card: str):
 		row.warehouse = warehouse
 
 		row.material_availability_status = 0
-		if row.skip_material_transfer and row.stock_qty >= row.required_qty:
+		if row.skip_material_transfer and (row.stock_qty or 0.0) >= (row.required_qty or 0.0):  # @dokos
 			row.material_availability_status = 1
-		elif row.transferred_qty >= row.required_qty:
+		elif (row.transferred_qty or 0.0) >= (row.required_qty or 0.0):  # @dokos
 			row.material_availability_status = 1
 
 	return raw_materials
@@ -378,6 +378,7 @@ def get_time_logs(job_cards):
 			"from_time",
 			"to_time",
 			"time_in_mins",
+			"operation",  # @dokos
 		],
 		filters={"parent": ["in", job_cards], "parentfield": "time_logs"},
 		order_by="parent, idx",
@@ -518,6 +519,7 @@ def get_color_map():
 
 @frappe.whitelist()
 def update_job_card(job_card: str, method: str, **kwargs: Any):
+	print(kwargs)
 	if isinstance(kwargs, dict):
 		kwargs = frappe._dict(kwargs)
 
