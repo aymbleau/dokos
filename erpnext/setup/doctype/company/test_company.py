@@ -14,6 +14,12 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestCompany(ERPNextTestSuite):
+	def tearDown(self):
+		super().tearDown()
+		frappe.delete_doc("Custom Field", "Company-siren_number")
+		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
+		frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 0)
+
 	def test_coa_based_on_existing_company(self):
 		company = frappe.new_doc("Company")
 		company.company_name = "COA from Existing Company"
