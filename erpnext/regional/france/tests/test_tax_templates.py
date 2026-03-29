@@ -14,8 +14,8 @@ class TestTaxTemplatesForFrance(ERPNextTestSuite):
 		frappe.flags.country = "France"
 
 	def tearDown(self):
-		clear_france_regional_settings()
 		super().tearDown()
+		clear_france_regional_settings()
 
 	def test_france_tax_templates(self):
 		self.assertListEqual(

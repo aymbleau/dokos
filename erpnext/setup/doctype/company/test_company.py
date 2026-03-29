@@ -9,6 +9,7 @@ from frappe.utils import random_string
 from erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts import (
 	get_charts_for_country,
 )
+from erpnext.regional.france.tests.utils import clear_france_regional_settings  # @dokos
 from erpnext.setup.doctype.company.company import get_default_company_address
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -16,9 +17,7 @@ from erpnext.tests.utils import ERPNextTestSuite
 class TestCompany(ERPNextTestSuite):
 	def tearDown(self):
 		super().tearDown()
-		frappe.delete_doc("Custom Field", "Company-siren_number")
-		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
-		frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 0)
+		clear_france_regional_settings()  # @dokos
 
 	def test_coa_based_on_existing_company(self):
 		company = frappe.new_doc("Company")

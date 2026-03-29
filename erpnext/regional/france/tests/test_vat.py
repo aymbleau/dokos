@@ -74,9 +74,11 @@ class TestVATForFrance(ERPNextTestSuite):
 		):
 			frappe.db.set_value("Sales Taxes and Charges Template", tax_template, "is_default", False)
 
+		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
+
 	def tearDown(self):
-		clear_france_regional_settings()
 		super().tearDown()
+		clear_france_regional_settings()
 
 	def test_accounts_are_created(self):
 		all_accounts = frappe.get_all(
@@ -93,7 +95,6 @@ class TestVATForFrance(ERPNextTestSuite):
 		for row in company.suspense_accounts_settings:
 			self.assertEqual(row.vat_suspense_account[:4], row.vat_control_account[:4])
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_vat_on_sales_payments(self):
 		company = frappe.get_doc("Company", self.company)
 		company.suspense_accounts_settings = []
@@ -151,7 +152,6 @@ class TestVATForFrance(ERPNextTestSuite):
 		self.assertTrue(len(result), 2)
 		self.assertEqual(result[0], result[1])
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_multiple_vat_on_sales_payments(self):
 		company = frappe.get_doc("Company", self.company)
 
@@ -221,7 +221,6 @@ class TestVATForFrance(ERPNextTestSuite):
 		self.assertEqual(result[0], result[1])
 		self.assertEqual(result[2], result[3])
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_vat_on_purchase_payments(self):
 		company = frappe.get_doc("Company", self.company)
 
