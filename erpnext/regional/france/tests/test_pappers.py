@@ -13,6 +13,7 @@ from erpnext.regional.france.pappers.entreprise import PappersEntreprise
 from erpnext.regional.france.pappers.jetons import PappersJetons
 from erpnext.regional.france.pappers.recherche import PappersRecherche
 from erpnext.regional.france.tests.test_assets import create_company
+from erpnext.regional.france.tests.utils import clear_france_regional_settings
 from erpnext.tests.utils import ERPNextTestSuite
 
 
@@ -34,11 +35,8 @@ class TestPappers(ERPNextTestSuite):
 		self.global_defaults.save()
 
 	def tearDown(self) -> None:
-		frappe.flags.country = None
+		clear_france_regional_settings()
 		super().tearDown()
-		frappe.delete_doc("Custom Field", "Company-siren_number")
-		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
-		frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 0)
 
 	@patch("requests.Session.get")
 	def test_pappers_entreprise_api(self, mock_get):

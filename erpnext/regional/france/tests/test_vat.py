@@ -6,6 +6,7 @@ from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.regional.france.setup import setup_suspense_accounts
 from erpnext.regional.france.tests.test_assets import create_company
+from erpnext.regional.france.tests.utils import clear_france_regional_settings
 from erpnext.tests.utils import ERPNextTestSuite
 
 
@@ -74,11 +75,8 @@ class TestVATForFrance(ERPNextTestSuite):
 			frappe.db.set_value("Sales Taxes and Charges Template", tax_template, "is_default", False)
 
 	def tearDown(self):
-		frappe.flags.country = None
+		clear_france_regional_settings()
 		super().tearDown()
-		frappe.delete_doc("Custom Field", "Company-siren_number")
-		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
-		frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 0)
 
 	def test_accounts_are_created(self):
 		all_accounts = frappe.get_all(

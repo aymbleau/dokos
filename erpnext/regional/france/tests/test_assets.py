@@ -9,6 +9,7 @@ from erpnext.assets.doctype.asset.test_asset import (
 from erpnext.assets.doctype.asset_depreciation_schedule.asset_depreciation_schedule import (
 	get_depr_schedule,
 )
+from erpnext.regional.france.tests.utils import clear_france_regional_settings
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -50,11 +51,8 @@ class TestAssetForFrance(ERPNextTestSuite):
 		frappe.flags.country = "France"
 
 	def tearDown(self):
-		frappe.flags.country = None
+		clear_france_regional_settings()
 		super().tearDown()
-		frappe.delete_doc("Custom Field", "Company-siren_number")
-		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
-		frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 0)
 
 	def test_schedule_for_prorated_straight_line_method(self):
 		asset = create_asset(
