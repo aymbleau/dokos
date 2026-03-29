@@ -38,4 +38,31 @@ frappe.ui.document_timeline_settings["Material Request"] = [
 		link_field: "material_request",
 		link_field_doctype: "Purchase Invoice Item",
 	},
+	{
+		doctype: "Production Plan",
+		fields: ["workflow_state", "status"],
+		timeline_date: "posting_date",
+		link_field: "production_plan",
+		link_field_doctype: "Material Request Item",
+	},
+	{
+		doctype: "Stock Entry",
+		fields: ["workflow_state", "status"],
+		timeline_date: "posting_date",
+		link_field: "material_request",
+		link_field_doctype: "Stock Entry Detail",
+	},
+	{
+		doctype: "Work Order",
+		fields: ["workflow_state", "status"],
+		timeline_date: "planned_start_date",
+		link_field: "material_request",
+	},
+	{
+		doctype: "Sales Order",
+		fields: ["workflow_state", "status"],
+		timeline_date: "transaction_date",
+		link_field: "sales_order",
+		link_field_doctype: "Material Request Item",
+	},
 ];
