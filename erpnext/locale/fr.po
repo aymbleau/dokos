@@ -40893,7 +40893,7 @@ msgstr "Héritage de la date de comptabilisation pour les gains / pertes de chan
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:271
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:143
 msgid "Posting Date cannot be future date"
-msgstr "La Date de Publication ne peut pas être une date future"
+msgstr "La date de comptabilisation ne peut pas être dans le futur"
 
 #: erpnext/public/js/controllers/transaction.js:1116
 msgid "Posting Date will change to today's date as Edit Posting Date and Time is unchecked. Are you sure want to proceed?"
