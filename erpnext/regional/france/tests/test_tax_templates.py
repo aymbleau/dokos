@@ -14,8 +14,8 @@ class TestTaxTemplatesForFrance(ERPNextTestSuite):
 
 	def tearDown(self):
 		frappe.flags.country = None
-		frappe.delete_doc("Custom Field", "Company-siren_number", ignore_missing=True)
 		super().tearDown()
+		frappe.delete_doc("Custom Field", "Company-siren_number", ignore_missing=True)
 		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
 		frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 0)
 
