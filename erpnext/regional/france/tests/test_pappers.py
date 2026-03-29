@@ -35,8 +35,8 @@ class TestPappers(ERPNextTestSuite):
 		self.global_defaults.save()
 
 	def tearDown(self) -> None:
-		clear_france_regional_settings()
 		super().tearDown()
+		clear_france_regional_settings()
 
 	@patch("requests.Session.get")
 	def test_pappers_entreprise_api(self, mock_get):
