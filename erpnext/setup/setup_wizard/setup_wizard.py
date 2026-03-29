@@ -29,14 +29,14 @@ def get_setup_stages(args=None):
 		},
 	]
 
-	if args.get("setup_demo"):
-		stages.append(
-			{
-				"status": _("Creating demo data"),
-				"fail_msg": _("Failed to create demo data"),
-				"tasks": [{"fn": setup_demo, "args": args, "fail_msg": _("Failed to create demo data")}],
-			}
-		)
+	# if args.get("setup_demo"): @dokos
+	# 	stages.append(
+	# 		{
+	# 			"status": _("Creating demo data"),
+	# 			"fail_msg": _("Failed to create demo data"),
+	# 			"tasks": [{"fn": setup_demo, "args": args, "fail_msg": _("Failed to create demo data")}],
+	# 		}
+	# 	)
 
 	return stages
 
@@ -53,8 +53,8 @@ def setup_defaults(args):
 	fixtures.install_defaults(frappe._dict(args))
 
 
-def setup_demo(args):  # nosemgrep
-	setup_demo_data(args.get("company_name"))
+# def setup_demo(args):  # nosemgrep @dokos
+# 	setup_demo_data(args.get("company_name"))
 
 
 # Only for programmatical use
