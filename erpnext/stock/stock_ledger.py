@@ -260,26 +260,6 @@ def repost_future_sle(
 		repost_affected_transaction.update(obj.repost_affected_transaction)
 		update_args_in_repost_item_valuation(doc, index, items_to_be_repost, repost_affected_transaction)
 
-				data.sle_changed = False
-		i += 1
-
-def update_args_in_repost_item_valuation(
-	doc,
-	index,
-	items_to_be_repost,
-	repost_affected_transaction,
-	item_wh_wise_last_posted_sle=None,
-	only_affected_transaction=False,
-):
-	file_name = ""
-	has_file = False
-
-	if not item_wh_wise_last_posted_sle:
-		item_wh_wise_last_posted_sle = {}
-
-	if doc.reposting_data_file:
-		has_file = True
-
 
 def update_args_in_repost_item_valuation(
 	doc,
@@ -413,57 +393,6 @@ def get_items_to_be_repost(voucher_type=None, voucher_no=None, doc=None, reposti
 		)
 
 	return items_to_be_repost or []
-
-
-def get_distinct_item_warehouse(args=None, doc=None, reposting_data=None):
-	if not reposting_data and doc and doc.reposting_data_file:
-		reposting_data = get_reposting_data(doc.reposting_data_file)
-
-	if reposting_data and reposting_data.distinct_item_and_warehouse:
-		return parse_distinct_items_and_warehouses(reposting_data.distinct_item_and_warehouse)
-
-	distinct_item_warehouses = {}
-
-	if doc and doc.distinct_item_and_warehouse:
-		distinct_item_warehouses = json.loads(doc.distinct_item_and_warehouse)
-		distinct_item_warehouses = {
-			frappe.safe_eval(k): frappe._dict(v) for k, v in distinct_item_warehouses.items()
-		}
-	else:
-		for i, d in enumerate(args):
-			distinct_item_warehouses.setdefault(
-				(d.item_code, d.warehouse), frappe._dict({"reposting_status": False, "sle": d, "args_idx": i})
-			)
-
-def get_item_wh_wise_last_posted_sle_from_reposting_data(doc, reposting_data=None):
-	if not reposting_data and doc and doc.reposting_data_file:
-		reposting_data = get_reposting_data(doc.reposting_data_file)
-
-	if reposting_data and reposting_data.item_wh_wise_last_posted_sle:
-		return frappe._dict(reposting_data.item_wh_wise_last_posted_sle)
-
-	return frappe._dict()
-
-
-def get_reposting_data(file_path) -> dict:
-	file_name = frappe.db.get_value(
-		"File",
-		{
-			"file_url": file_path,
-			"attached_to_field": "reposting_data_file",
-		},
-		"name",
-	)
-
-
-def parse_distinct_items_and_warehouses(distinct_items_and_warehouses):
-	new_dict = frappe._dict({})
-
-	# convert string keys to tuple
-	for k, v in distinct_items_and_warehouses.items():
-		new_dict[frappe.safe_eval(k)] = frappe._dict(v)
-
-	return new_dict
 
 
 def get_affected_transactions(doc, reposting_data=None) -> set[tuple[str, str]]:
@@ -727,8 +656,8 @@ class update_entries_after:
 			# To avoid duplicate reposting of same sle in case of multiple dependant sle
 			self.distinct_sles.add(sle.name)
 
-			# if i % 1000 == 0:
-			self.update_data_in_repost(len(self._sles), i)
+			if i % 1000 == 0:
+				self.update_data_in_repost(len(self._sles), i)
 
 	def sort_sles(self, sles):
 		return sorted(
@@ -824,8 +753,8 @@ class update_entries_after:
 	def get_future_entries_to_repost(self, kwargs):
 		return get_stock_ledger_entries(kwargs, ">=", "asc", for_update=True, check_serial_no=False)
 
-	def update_distinct_item_warehouses_for_repack(self, sle):
-		sles = (
+	def get_sles_for_repack(self, sle):
+		return (
 			frappe.get_all(
 				"Stock Ledger Entry",
 				filters={
