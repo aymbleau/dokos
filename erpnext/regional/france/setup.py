@@ -222,6 +222,9 @@ def default_accounts_mapping(accounts, company):
 
 
 def setup_accounts_settings():
+	if frappe.flags.in_test:
+		return
+
 	frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 1)
 	frappe.db.set_single_value("Accounts Settings", "force_unique_journal_in_transaction", 1)
 
