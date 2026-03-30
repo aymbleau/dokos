@@ -566,8 +566,32 @@ class update_entries_after:
 		if self.exceptions:
 			self.raise_exceptions()
 
-	def get_sles_to_repost(self):
-		self.distinct_item_wh_sles = frappe._dict()
+	def initialize_reposting(self):
+		self._sles = []
+		self.distinct_sles = set()
+		self.distinct_dependant_item_wh = set()
+		self.prev_sle_dict = frappe._dict({})
+
+	def get_item_wh_wise_last_posted_sle(self):
+		if self.args and self.args.get("item_wh_wise_last_posted_sle"):
+			_sles = {}
+			for key, sle in self.args.get("item_wh_wise_last_posted_sle").items():
+				_sles[frappe.safe_eval(key)] = frappe._dict(sle)
+
+			return _sles
+
+		return {
+			(self.args.item_code, self.args.warehouse): frappe._dict(
+				{
+					"item_code": self.args.item_code,
+					"warehouse": self.args.warehouse,
+					"posting_datetime": get_combine_datetime(self.args.posting_date, self.args.posting_time),
+					"posting_date": self.args.posting_date,
+					"posting_time": self.args.posting_time,
+					"creation": self.args.creation,
+				}
+			)
+		}
 
 		sle_dict = self.get_items_to_be_repost()
 		self.prepare_sles_to_repost(sle_dict)
@@ -589,27 +613,50 @@ class update_entries_after:
 				prev_sle = get_previous_sle_of_current_voucher(sle)
 				self.prev_sle_dict[item_wh_key] = prev_sle
 
-			key = (sle.item_code, sle.warehouse, sle.voucher_detail_no, sle.name)
-			if key not in self.distinct_item_wh_sles:
-				self.distinct_item_wh_sles.setdefault(key, []).append(sle)
+			self.repost_stock_ledger_entry(sle)
 
-				if sle.dependant_sle_voucher_detail_no:
-					self.prepare_dependent_sles_to_repost(sle)
+			# To avoid duplicate reposting of same sle in case of multiple dependant sle
+			self.distinct_sles.add(sle.name)
 
-	def prepare_dependent_sles_to_repost(self, sle):
+			if sle.dependant_sle_voucher_detail_no:
+				self.include_dependant_sle_in_reposting(sle)
+				self.update_item_wh_wise_last_posted_sle(sle)
+
+			if i % 1000 == 0:
+				self.update_data_in_repost(len(self._sles), i)
+
+	def sort_sles(self, sles):
+		return sorted(
+			sles,
+			key=lambda d: (
+				get_datetime(d.posting_datetime),
+				get_datetime(d.creation),
+			),
+		)
+
+	def include_dependant_sle_in_reposting(self, sle):
+		repost_dependant_sle = False
 		if sle.voucher_type == "Stock Entry" and is_repack_entry(sle.voucher_no):
-			sles = self.get_sles_for_repack(sle)
-			for repack_sle in sles:
-				key = (
-					repack_sle.item_code,
-					repack_sle.warehouse,
-					repack_sle.voucher_detail_no,
-					repack_sle.name,
-				)
-				if key not in self.distinct_item_wh_sles:
-					self.distinct_item_wh_sles.setdefault(key, []).append(repack_sle)
+			repack_sles = self.get_sles_for_repack(sle)
+			for repack_sle in repack_sles:
+				if (repack_sle.item_code, repack_sle.warehouse) in self.distinct_dependant_item_wh:
+					continue
 
-				self.prepare_sles_to_repost(repack_sle)
+				repost_dependant_sle = True
+				self.distinct_dependant_item_wh.add((repack_sle.item_code, repack_sle.warehouse))
+				self._sles.extend(self.get_future_entries_to_repost(repack_sle))
+		else:
+			dependant_sles = get_sle_by_voucher_detail_no(sle.dependant_sle_voucher_detail_no)
+			for depend_sle in dependant_sles:
+				if (depend_sle.item_code, depend_sle.warehouse) in self.distinct_dependant_item_wh:
+					continue
+
+				repost_dependant_sle = True
+				self.distinct_dependant_item_wh.add((depend_sle.item_code, depend_sle.warehouse))
+				self._sles.extend(self.get_future_entries_to_repost(depend_sle))
+
+		if repost_dependant_sle:
+			self._sles = deque(self.sort_sles(self._sles))
 
 		elif sle.dependant_sle_voucher_detail_no:
 			dependant_sle = get_sle_by_voucher_detail_no(sle.dependant_sle_voucher_detail_no)
