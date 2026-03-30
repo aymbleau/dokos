@@ -17,6 +17,7 @@
   "column_break_13",
   "invoicing_features_section",
   "check_supplier_invoice_uniqueness",
+  "default_payment_days",
   "automatically_fetch_payment_terms",
   "enable_subscription",
   "column_break_17",

@@ -2118,6 +2118,15 @@
    "fieldtype": "Column Break"
   },
   {
+   "fieldname": "margin_section",
+   "fieldtype": "Section Break",
+   "label": "Margin / Markup"
+  },
+  {
+   "fieldname": "column_break_xnep",
+   "fieldtype": "Column Break"
+  },
+  {
    "collapsible": 1,
    "fieldname": "automation_section",
    "fieldtype": "Section Break",
