@@ -74,8 +74,6 @@ class TestVATForFrance(ERPNextTestSuite):
 		):
 			frappe.db.set_value("Sales Taxes and Charges Template", tax_template, "is_default", False)
 
-		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
-
 	def tearDown(self):
 		super().tearDown()
 		clear_france_regional_settings()
