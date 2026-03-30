@@ -187,6 +187,7 @@ class PurchaseReceipt(BuyingController):
 				"target_ref_field": "stock_qty",
 				"source_field": "stock_qty",
 				"percent_join_field": "material_request",
+				"validate_qty": False,
 			},
 			{
 				"source_dt": "Purchase Receipt Item",
@@ -1581,7 +1582,7 @@ def make_purchase_return(source_name: str, target_doc: str | Document | None = N
 
 @frappe.whitelist()
 def update_purchase_receipt_status(docname: str, status: str):
-	pr = frappe.get_lazy_doc("Purchase Receipt", docname, check_permission="write")
+	pr = frappe.get_lazy_doc("Purchase Receipt", docname, check_permission="submit")
 	pr.update_status(status)
 
 

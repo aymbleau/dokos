@@ -14,7 +14,7 @@ from frappe.query_builder.functions import IfNull, Max, Min, Sum
 from frappe.utils import (
 	add_days,
 	add_to_date,
-	cint,
+	cint,  # @dokos
 	flt,
 	get_datetime,
 	get_link_to_form,
@@ -1464,7 +1464,7 @@ class JobCard(Document):
 			self.add_time_logs(completed_qty=kwargs.qty, employees=self.employee)
 			self.save()
 
-		if kwargs.auto_submit:
+		if cint(kwargs.auto_submit):  # @dokos
 			self.submit()
 
 			if not self.finished_good:

@@ -202,7 +202,8 @@ class WorkstationDashboard {
 					data.transferred_qty >= data.for_quantity + data.process_loss_qty ||
 					!data.finished_good)
 			) {
-				if (!data.time_logs?.length) {
+				if (this.should_show_start_button(data)) {
+					// @dokos
 					$(me.menu_btns).find(".btn-start").show();
 				} else if (data.is_paused) {
 					$(me.menu_btns).find(".btn-start").hide();
@@ -290,28 +291,60 @@ class WorkstationDashboard {
 	}
 
 	complete_job(job_card, for_quantity) {
-		frappe.prompt(
-			{
-				fieldname: "qty",
-				label: __("Completed Quantity"),
-				fieldtype: "Float",
-				reqd: 1,
-				default: flt(for_quantity || 0),
-			},
-			(data) => {
-				if (flt(data.qty) <= 0) {
-					frappe.throw(__("Quantity should be greater than 0"));
-				}
+		frappe.db.get_doc("Job Card", job_card).then((doc) => {
+			// @dokos
+			let fields = [
+				{
+					fieldname: "qty",
+					label: __("Completed Quantity"),
+					fieldtype: "Float",
+					reqd: 1,
+					default: flt(for_quantity || 0),
+				},
+			];
 
-				this.update_job_card(job_card, "complete_job_card", {
-					qty: flt(data.qty),
-					end_time: frappe.datetime.now_datetime(),
-					auto_submit: 1,
+			if (doc.sub_operations?.length) {
+				fields.push({
+					fieldtype: "Link",
+					label: __("Sub Operation"),
+					fieldname: "sub_operation",
+					options: "Operation",
+					get_query() {
+						let non_completed = doc.sub_operations.filter((d) => d.status === "Pending");
+						return {
+							filters: {
+								name: ["in", non_completed.map((d) => d.sub_operation)],
+							},
+						};
+					},
+					reqd: 1,
 				});
-			},
-			__("Enter Value"),
-			__("Submit")
-		);
+			}
+
+			frappe.prompt(
+				fields,
+				(data) => {
+					if (flt(data.qty) <= 0) {
+						frappe.throw(__("Quantity should be greater than 0"));
+					}
+
+					let pending_sub_ops = (doc.sub_operations || []).filter((d) => d.status === "Pending");
+					let is_last_sub_op =
+						!pending_sub_ops.length ||
+						(pending_sub_ops.length === 1 &&
+							pending_sub_ops[0].sub_operation === data.sub_operation);
+
+					this.update_job_card(job_card, "complete_job_card", {
+						qty: flt(data.qty),
+						end_time: frappe.datetime.now_datetime(),
+						auto_submit: is_last_sub_op ? 1 : 0,
+						sub_operation: data.sub_operation || "", // @dokos
+					});
+				},
+				__("Enter Value"),
+				__("Submit")
+			);
+		});
 	}
 
 	get_fields_for_employee() {
@@ -380,6 +413,7 @@ class WorkstationDashboard {
 				end_time: data.end_time || "",
 				qty: data.qty || 0,
 				auto_submit: data.auto_submit || 0,
+				sub_operation: data.sub_operation || "",
 			},
 			callback: () => {
 				$.each(me.timer_job_cards, (index, value) => {
@@ -608,5 +642,16 @@ class WorkstationDashboard {
 
 	get_seconds_diff(d1, d2) {
 		return moment(d1).diff(d2, "seconds");
+	}
+
+	should_show_start_button(data) {
+		// @dokos
+		if (!data.time_logs?.length) {
+			return true;
+		}
+
+		return data.time_logs.every((log) => {
+			return log.operation && log.from_time && log.to_time && log.time_in_mins;
+		});
 	}
 }
