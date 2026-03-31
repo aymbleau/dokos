@@ -36,6 +36,8 @@ class TestPutawayRule(ERPNextTestSuite):
 			new_uom.uom_name = "Bag"
 			new_uom.save()
 
+		frappe.local.enable_perpetual_inventory["_Test Company"] = 0  # @dokos
+
 	def assertUnchangedItemsOnResave(self, doc):
 		"""Check if same items remain even after reapplication of rules.
 
@@ -435,6 +437,7 @@ class TestPutawayRule(ERPNextTestSuite):
 		frappe.db.delete("Stock Ledger Entry", dict(voucher_type="Stock Entry", voucher_no=stock_entry.name))
 
 		stock_entry.delete()
+
 		pr.cancel()
 		rule_1.delete()
 		rule_2.delete()
