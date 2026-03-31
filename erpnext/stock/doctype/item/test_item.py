@@ -1075,6 +1075,7 @@ def make_item_variant():
 		variant = create_variant("_Test Variant Item", """{"Test Size": "Small"}""")
 		variant.item_code = "_Test Variant Item-S"
 		variant.item_name = "_Test Variant Item-S"
+		variant.is_stock_item = frappe.db.get_value("Item", "_Test Variant Item", "is_stock_item")
 		variant.save()
 
 
