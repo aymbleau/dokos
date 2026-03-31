@@ -1434,11 +1434,13 @@ def make_sales_invoice(
 			# Fall back to net_total when item_wise_tax_details cannot be used:
 			# - table is empty (no tax details computed)
 			# - foreign currency SO (amounts stored in base currency only, not transaction currency)
-			# - item-level discounts present (base_total != base_net_total)
+			# - item-level discounts present (item.amount already reflects discount, so base_total == base_net_total)
 			use_fallback = (
 				not tax_breakdown
 				or source.currency != source.company_currency
-				or flt(source.base_total, 2) != flt(source.base_net_total, 2)
+				or any(
+					flt(item.discount_percentage) or flt(item.discount_amount) for item in source.items
+				)  # @dokos
 			)
 
 			if use_fallback:

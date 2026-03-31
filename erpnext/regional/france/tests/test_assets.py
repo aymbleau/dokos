@@ -1,5 +1,4 @@
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils import cstr, flt
 
 from erpnext.assets.doctype.asset.test_asset import (
@@ -10,16 +9,16 @@ from erpnext.assets.doctype.asset.test_asset import (
 from erpnext.assets.doctype.asset_depreciation_schedule.asset_depreciation_schedule import (
 	get_depr_schedule,
 )
+from erpnext.regional.france.tests.utils import clear_france_regional_settings
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
+from erpnext.tests.utils import ERPNextTestSuite
 
 
-class TestAssetForFrance(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+class TestAssetForFrance(ERPNextTestSuite):
+	def setUp(self):
+		super().setUp()
 		company = "_Test French Company"
 		create_company(**dict(company_name=company, country="France", currency="EUR"))
-		frappe.db.set_single_value("Accounts Settings", "mandatory_accounting_journal", 0)
 		set_depreciation_settings_in_company(company)
 
 		if not frappe.db.exists("Asset Category", "Computers"):
@@ -51,10 +50,9 @@ class TestAssetForFrance(IntegrationTestCase):
 		)
 		frappe.flags.country = "France"
 
-	@classmethod
-	def tearDownClass(cls):
-		frappe.flags.country = None
-		frappe.delete_doc("Custom Field", "Company-siren_number")
+	def tearDown(self):
+		clear_france_regional_settings()
+		super().tearDown()
 
 	def test_schedule_for_prorated_straight_line_method(self):
 		asset = create_asset(
