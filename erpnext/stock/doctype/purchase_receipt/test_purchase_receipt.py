@@ -2676,6 +2676,9 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 			"Stock In Hand - _TC",
 		)
 
+		# @dokos: ensure cost center is the standard one expected by GL assertions
+		frappe.db.set_value("Company", "_Test Company", "cost_center", "Main - _TC")
+
 		pr = make_purchase_receipt(qty=10, rate=1000, do_not_submit=1)
 		pr.append(
 			"taxes",
