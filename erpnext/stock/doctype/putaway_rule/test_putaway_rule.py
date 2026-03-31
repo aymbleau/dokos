@@ -286,7 +286,7 @@ class TestPutawayRule(ERPNextTestSuite):
 		make_stock_entry(  # @dokos
 			item_code="_Rice",
 			target=self.warehouse_1,
-			qty=300,
+			qty=100,
 			rate=50,
 			purpose="Material Receipt",
 		)
