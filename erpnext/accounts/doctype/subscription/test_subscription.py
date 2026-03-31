@@ -6,7 +6,6 @@ from collections import defaultdict
 from typing import TYPE_CHECKING
 
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils.data import (
 	add_days,
 	add_months,
@@ -17,6 +16,7 @@ from frappe.utils.data import (
 )
 
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+from erpnext.tests.utils import ERPNextTestSuite
 
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.subscription.subscription import Subscription
@@ -35,10 +35,35 @@ PLANS = [
 EXTRA_TEST_RECORD_DEPENDENCIES = ("UOM", "Item Group", "Item")
 
 
-class TestSubscription(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls) -> None:
-		super().setUpClass()
+class TestSubscription(ERPNextTestSuite):
+	def setUp(self) -> None:
+		super().setUp()
+		if not frappe.db.exists("UOM", "Month"):  # @dokos
+			frappe.get_doc({"doctype": "UOM", "uom_name": "Month"}).insert(  # @dokos
+				ignore_permissions=True  # @dokos
+			)  # @dokos
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Daily",
+				"billing_interval": "Day",
+				"periodicity": "Day",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 1,
+			}
+		).insert(ignore_if_duplicate=True)
+
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Monthly",
+				"billing_interval": "Month",
+				"periodicity": "Month",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 1,
+			}
+		).insert(ignore_if_duplicate=True)
+
 		frappe.get_doc(
 			{
 				"doctype": "Recurrence Period",
@@ -71,6 +96,7 @@ class TestSubscription(IntegrationTestCase):
 
 	def tearDown(self) -> None:
 		frappe.flags.current_date = today()
+		super().tearDown()
 
 	def test_period_update_with_trial(self):
 		current_date = today()
@@ -100,6 +126,7 @@ class TestSubscription(IntegrationTestCase):
 				self.assertEqual(subscription.current_invoice_end, getdate(add_days(current_date, i)))
 				self.assertEqual(subscription.status, "Payable")
 
+		subscription = frappe.get_doc("Subscription", subscription.name)
 		subscription.recurrence_period = "Monthly"
 		subscription.save()
 		invoicing_day = None
@@ -151,6 +178,7 @@ class TestSubscription(IntegrationTestCase):
 			self.assertEqual(subscription.current_invoice_end, getdate(add_days(current_date, i)))
 			self.assertEqual(subscription.status, "Payable")
 
+		subscription = frappe.get_doc("Subscription", subscription.name)
 		subscription.recurrence_period = "Monthly"
 		subscription.save()
 
@@ -314,11 +342,13 @@ class TestSubscription(IntegrationTestCase):
 
 		for _i in range(1, 5):
 			subscription.process()
+			subscription.reload()  # Added reload
 			generated_orders = frappe.get_all(
 				"Sales Order",
 				filters={"subscription": subscription.name},
 				fields=["name", "transaction_date", "from_date", "to_date"],
 			)
+			self.assertTrue(len(generated_orders) > 0)  # Added check
 			self.assertTrue(generated_orders[0].from_date <= getdate(nowdate()))
 
 	def test_payment_sales_order_generation_for_unpaid_subscription(self):

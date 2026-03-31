@@ -2,20 +2,31 @@ import unittest
 from typing import TYPE_CHECKING, Any
 
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils import flt, nowdate
+
+from erpnext.tests.utils import ERPNextTestSuite
 
 if TYPE_CHECKING:
 	from frappe.model.document import Document
 
+from erpnext.accounts.doctype.account.test_account import create_account  # @dokos
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 from erpnext.setup.utils import get_exchange_rate
 
 global_test_dependencies: list[str] = ["Journal Entry", "Contact", "Address", "Account"]
 
 
-class TestDownPayment(IntegrationTestCase):
+class TestDownPayment(ERPNextTestSuite):
 	def setUp(self) -> None:
+		self.load_test_records("Purchase Invoice")
+
+		create_account(
+			account_name="_Test Down Payment",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Payable",
+		)
+
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
@@ -31,10 +42,25 @@ class TestDownPayment(IntegrationTestCase):
 		)
 
 	def make(self, is_return: bool = False, return_against: str | None = None) -> "Document":
-		test_records = self.globalTestRecords["Purchase Invoice"]
-		test_record = [r for r in test_records if r.get("title") == "Down Payment Invoice"]
-		dp_invoice = frappe.copy_doc(test_record[0])
+		dp_invoice = frappe.new_doc("Purchase Invoice")
+		dp_invoice.company = "_Test Company"
+		dp_invoice.currency = "INR"
+		dp_invoice.conversion_rate = 1.0
+		dp_invoice.supplier = "_Test Supplier"
+		dp_invoice.credit_to = "Creditors - _TC"
 		dp_invoice.is_down_payment_invoice = 1
+		dp_invoice.append(
+			"items",
+			{
+				"item_name": "999-Down Payment",
+				"expense_account": "_Test Down Payment - _TC",
+				"qty": 1,
+				"rate": 500,
+				"uom": "_Test UOM",
+				"cost_center": "_Test Cost Center - _TC",
+			},
+		)
+
 		if is_return:
 			dp_invoice.is_return = True
 			dp_invoice.return_against = return_against
@@ -218,8 +244,16 @@ class TestDownPayment(IntegrationTestCase):
 		self.assertTrue(any(x.get("account") == "Creditors - _TC" for x in gl if x.is_cancelled == 0))
 
 
-class TestDownPaymentMultiplePayments(IntegrationTestCase):
+class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 	def setUp(self) -> None:
+		create_account(
+			account_name="_Test Down Payment USD",
+			parent_account="Temporary Accounts - _TC",
+			company="_Test Company",
+			account_type="Payable",
+			account_currency="USD",
+		)
+
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
@@ -233,6 +267,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 			"cost_center": "_Test Cost Center - _TC",
 			"warehouse": "_Test Warehouse - _TC",
 			"currency": "USD",
+			"credit_to": "_Test Payable USD - _TC",
 			"party_account_currency": "USD",
 			"price_list_currency": "USD",
 			"buying_price_list": "Standard Buying",
@@ -245,6 +280,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 				"doctype": "Purchase Order",
 				"supplier": "_Test Supplier USD",
 				**self.get_accounting_params(),
+				"credit_to": "_Test Payable USD - _TC",
 				"items": [
 					{
 						**self.get_accounting_params(),
@@ -267,6 +303,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 				"doctype": "Purchase Invoice",
 				"supplier": purchase_order.supplier,
 				**self.get_accounting_params(),
+				"credit_to": "_Test Payable USD - _TC",
 				"items": [
 					{
 						**self.get_accounting_params(),
@@ -295,6 +332,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 				"doctype": "Purchase Invoice",
 				"supplier": purchase_order.supplier,
 				**self.get_accounting_params(),
+				"credit_to": "_Test Payable USD - _TC",
 				"items": [
 					{
 						**self.get_accounting_params(),
@@ -304,7 +342,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 						"rate": purchase_order.grand_total * percentage,
 						"delivery_date": "2020-01-01",
 						"purchase_order": purchase_order.name,
-						"expense_account": "_Test Account Cost for Goods Sold - _TC",
+						"expense_account": "_Test Down Payment USD - _TC",
 					}
 				],
 				"taxes_and_charges": "",
@@ -327,6 +365,8 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 				"paid_to_account_currency": "USD",
 				"paid_amount": amount,
 				"received_amount": amount,
+				"source_exchange_rate": 1,
+				"target_exchange_rate": 1,
 				"reference_no": "123",
 				"reference_date": "2020-01-01",
 				"references": [
@@ -372,6 +412,8 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 		advances = []
 		for v in [100, 900, 2000]:
 			pe = self.create_payment_entry(voucher=dp_si, amount=v)
+			pe.paid_from_account_currency = "USD"
+			pe.paid_to_account_currency = "USD"
 			pe.submit().reload()
 			advances.append(pe)
 
@@ -405,7 +447,10 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 
 		advances = []
 		for v in [10, 90]:
-			advances.append(self.create_payment_entry(voucher=dp_si, amount=v).submit())
+			pe = self.create_payment_entry(voucher=dp_si, amount=v)
+			pe.paid_from_account_currency = "USD"
+			pe.paid_to_account_currency = "USD"
+			advances.append(pe.submit())
 
 		si = self.create_purchase_invoice(purchase_order=so)
 		for dp in advances:
@@ -430,7 +475,10 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 
 		advances = []
 		for v in [10, 90]:
-			advances.append(self.create_payment_entry(voucher=dp_si, amount=v).submit())
+			pe = self.create_payment_entry(voucher=dp_si, amount=v)
+			pe.paid_from_account_currency = "USD"
+			pe.paid_to_account_currency = "USD"
+			advances.append(pe.submit())
 
 		si = self.create_purchase_invoice(purchase_order=so)
 		for dp in advances:
@@ -462,7 +510,10 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 
 		advances = []
 		for v in [10, 90]:
-			advances.append(self.create_payment_entry(voucher=dp_si, amount=v).submit())
+			pe = self.create_payment_entry(voucher=dp_si, amount=v)
+			pe.paid_from_account_currency = "USD"
+			pe.paid_to_account_currency = "USD"
+			advances.append(pe.submit())
 
 		si = self.create_purchase_invoice(purchase_order=so)
 		si.disable_rounded_total = 1

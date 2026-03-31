@@ -2,7 +2,6 @@
 # License: GNU General Public License v3. See license.txt
 
 
-import json
 from math import ceil
 
 import frappe
@@ -192,7 +191,7 @@ def get_item_warehouse_projected_qty(items_to_consider):
 
 	for item_code, warehouse, projected_qty in frappe.db.sql(
 		"""select item_code, warehouse, projected_qty
-		from tabBin where item_code in ({0})
+		from tabBin where item_code in ({})
 			and (warehouse != '' and warehouse is not null)""".format(
 			", ".join(["%s"] * len(items_to_consider))
 		),

@@ -232,6 +232,15 @@ class SubscriptionStateManager:
 		):
 			return False
 
+		if (
+			self.subscription.status == "Pending"
+			and (self.subscription.current_invoice_start or self.subscription.start)
+			and not self.subscription.trial_period_end
+		):
+			if self.subscription.generate_invoice_at_period_start:
+				return True
+			return getdate(nowdate()) >= getdate(add_days(self.subscription.current_invoice_end, 1))
+
 		if self.sales_order or self.sales_invoice:
 			doc = self.sales_order or self.sales_invoice
 			# If we already have an order/invoice for the future period, we're not billable
@@ -268,6 +277,9 @@ class SubscriptionStateManager:
 			return False
 
 		elif self.order_can_be_generated_before_period_end():
+			return True
+
+		elif getdate(nowdate()) >= getdate(add_days(self.subscription.current_invoice_end, 1)):
 			return True
 
 		elif self.subscription_state.previous_period_end and getdate(nowdate()) >= getdate(
