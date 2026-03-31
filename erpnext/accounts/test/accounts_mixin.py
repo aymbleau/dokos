@@ -230,3 +230,12 @@ class AccountsTestMixin:
 		]
 		for doctype in doctype_list:
 			qb.from_(qb.DocType(doctype)).delete().where(qb.DocType(doctype).company == self.company).run()
+
+	def create_accounting_journal(self):  # @dokos
+		doc: AccountingJournal = frappe.new_doc("Accounting Journal")  # type: ignore
+		doc.company = self.company
+		doc.journal_code = "OD"
+		doc.journal_name = "Miscellaneous Operation"
+		doc.type = "Miscellaneous"
+		doc.insert(ignore_if_duplicate=True)
+		self.accounting_journal = doc.name
