@@ -17,13 +17,6 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 class TestRepostAccountingLedger(ERPNextTestSuite):
 	def setUp(self):
-<<<<<<< HEAD
-		self.create_company()
-		self.create_customer()
-		self.create_item()
-		self.create_accounting_journal()  # @dokos
-=======
->>>>>>> e1fcafac6b (refactor(test): move logic from AccountsTestMixin to ERPNextTestSuite)
 		frappe.db.set_single_value("Selling Settings", "validate_selling_price", 0)
 		update_repost_settings()
 
