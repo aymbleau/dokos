@@ -696,6 +696,13 @@ def get_columns(filters):
 			"sticky": True,
 		},
 		{
+			"label": _("Account Number"),  # @dokos
+			"fieldname": "account_number",
+			"fieldtype": "Data",
+			"width": 120,
+			"hidden": 1,
+		},
+		{
 			"label": _("Account"),
 			"fieldname": "account",
 			"fieldtype": "Link",
