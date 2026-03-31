@@ -238,6 +238,15 @@ class TestPutawayRule(ERPNextTestSuite):
 
 	def test_putaway_rule_on_stock_entry_material_transfer(self):
 		"""Test if source warehouse is considered while applying rules."""
+		# seed stock in the source warehouse so valuation rate exists
+		make_stock_entry(  # @dokos
+			item_code="_Rice",
+			target=self.warehouse_1,
+			qty=200,
+			rate=50,
+			purpose="Material Receipt",
+		)
+
 		rule_1 = create_putaway_rule(
 			item_code="_Rice", warehouse=self.warehouse_1, capacity=200, uom="Kg"
 		)  # higher priority
@@ -271,6 +280,22 @@ class TestPutawayRule(ERPNextTestSuite):
 
 	def test_putaway_rule_on_stock_entry_material_transfer_reoccuring_item(self):
 		"""Test if reoccuring item is correctly considered."""
+		# seed stock in both source warehouses so valuation rates exist
+		make_stock_entry(  # @dokos
+			item_code="_Rice",
+			target=self.warehouse_1,
+			qty=300,
+			rate=50,
+			purpose="Material Receipt",
+		)
+		make_stock_entry(  # @dokos
+			item_code="_Rice",
+			target=self.warehouse_2,
+			qty=200,
+			rate=50,
+			purpose="Material Receipt",
+		)
+
 		rule_1 = create_putaway_rule(item_code="_Rice", warehouse=self.warehouse_1, capacity=300, uom="Kg")
 		rule_2 = create_putaway_rule(
 			item_code="_Rice", warehouse=self.warehouse_2, capacity=600, uom="Kg", priority=2
