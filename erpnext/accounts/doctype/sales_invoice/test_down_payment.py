@@ -2,22 +2,34 @@ import unittest
 from typing import TYPE_CHECKING, Any
 
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, flt, nowdate, today
+
+from erpnext.tests.utils import ERPNextTestSuite
 
 if TYPE_CHECKING:
 	from frappe.model.document import Document
 
+from erpnext.accounts.doctype.account.test_account import create_account
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice as so_make_sales_invoice
 from erpnext.setup.utils import get_exchange_rate
+from erpnext.stock.doctype.item.test_item import make_item
 
 global_test_dependencies: list[str] = ["Journal Entry", "Contact", "Address", "Account"]
 
 
-class TestDownPayment(IntegrationTestCase):
+class TestDownPayment(ERPNextTestSuite):
 	def setUp(self) -> None:
+		self.load_test_records("Sales Invoice")
+
+		create_account(
+			account_name="_Test Down Payment",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Receivable",
+		)
+
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
@@ -32,12 +44,30 @@ class TestDownPayment(IntegrationTestCase):
 			"Receivable",
 		)
 
+		frappe.db.set_single_value("Selling Settings", "allow_multiple_items", 1)
+
 	def make(self, is_return: bool = False, return_against: str | None = None) -> "Document":
-		test_records = self.globalTestRecords["Sales Invoice"]
-		test_record = [r for r in test_records if r.get("title") == "Down Payment Invoice"]
-		dp_invoice = frappe.copy_doc(test_record[0])
+		dp_invoice = frappe.new_doc("Sales Invoice")
+		dp_invoice.company = "_Test Company"
+		dp_invoice.currency = "INR"
+		dp_invoice.conversion_rate = 1.0
+		dp_invoice.customer = "_Test Customer"
+		dp_invoice.debit_to = "Debtors - _TC"
 		dp_invoice.is_pos = 0
 		dp_invoice.is_down_payment_invoice = 1
+		dp_invoice.append(
+			"items",
+			{
+				"item_name": "999-Down Payment",
+				"income_account": "_Test Down Payment - _TC",
+				"expense_account": "_Test Down Payment - _TC",
+				"qty": 1,
+				"rate": 500,
+				"uom": "_Test UOM",
+				"cost_center": "_Test Cost Center - _TC",
+			},
+		)
+
 		if is_return:
 			dp_invoice.is_return = True
 			dp_invoice.return_against = return_against
@@ -221,17 +251,22 @@ class TestDownPayment(IntegrationTestCase):
 		self.assertTrue(any(x.get("account") == "Debtors - _TC" for x in gl if x.is_cancelled == 0))
 
 
-class TestDownPaymentMultiplePayments(IntegrationTestCase):
+class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 	def setUp(self) -> None:
+		create_account(
+			account_name="_Test Down Payment USD",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Receivable",
+			account_currency="USD",
+		)
+
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
 			"default_advance_received_account",
 			"_Test Down Payment USD - _TC",
 		)
-
-	def tearDown(self):
-		frappe.db.rollback()
 
 	def get_accounting_params(self) -> dict[str, Any]:
 		return {
@@ -498,7 +533,7 @@ class TestDownPaymentMultiplePayments(IntegrationTestCase):
 		self.assertEqual(dp_si.status, "Partly Paid")
 
 
-class TestDownPaymentVATWise(IntegrationTestCase):
+class TestDownPaymentVATWise(ERPNextTestSuite):
 	"""
 	Test the VAT-wise down payment calculation using item_wise_tax_details.
 
@@ -538,6 +573,12 @@ class TestDownPaymentVATWise(IntegrationTestCase):
 		)
 		frappe.db.set_value("Account", self.DOWN_PAYMENT_ACCOUNT, "account_type", "Receivable")
 		frappe.clear_document_cache("Company", "_Test Company")
+		frappe.db.set_single_value(  # @dokos
+			"Selling Settings", "allow_item_to_be_added_multiple_times_in_a_transaction", 1
+		)  # @dokos
+
+		for item_code in ["_Test Item 0", "_Test Item 1", "_Test Item 2", "_Test Item 3", "_Test Item 4"]:
+			make_item(item_code, {"is_stock_item": 1, "stock_uom": "Nos"})
 
 		# Create one Item Tax Template per VAT rate.
 		# Each template covers all three VAT accounts; non-applicable accounts are set
@@ -555,8 +596,9 @@ class TestDownPaymentVATWise(IntegrationTestCase):
 			{self.VAT_20_ACCOUNT: 0, self.VAT_10_ACCOUNT: 0, self.VAT_55_ACCOUNT: 5.5},
 		)
 
-	def tearDown(self):
-		frappe.db.rollback()
+		frappe.db.set_single_value(
+			"Selling Settings", "allow_item_to_be_added_multiple_times_in_a_transaction", 1
+		)
 
 	def _get_or_create_item_tax_template(self, title: str, account_rates: dict) -> str:
 		"""Return the name of an existing Item Tax Template, creating it if needed."""
@@ -603,18 +645,18 @@ class TestDownPaymentVATWise(IntegrationTestCase):
 		# 5 items, each assigned an Item Tax Template that sets exactly one VAT rate
 		# and explicitly zeros out the others, ensuring clean per-rate grouping.
 		item_definitions = [
-			# (qty, rate, item_tax_template)
-			(1, 1000, self.TEMPLATE_20),  # Item 1 — 20% VAT
-			(1, 500, self.TEMPLATE_20),  # Item 2 — 20% VAT
-			(1, 300, self.TEMPLATE_10),  # Item 3 — 10% VAT
-			(1, 200, self.TEMPLATE_10),  # Item 4 — 10% VAT
-			(1, 150, self.TEMPLATE_55),  # Item 5 — 5.5% VAT
+			# (qty, rate, item_tax_template, item_code)
+			(1, 1000, self.TEMPLATE_20, "_Test Item 0"),  # Item 1 — 20% VAT
+			(1, 500, self.TEMPLATE_20, "_Test Item 1"),  # Item 2 — 20% VAT
+			(1, 300, self.TEMPLATE_10, "_Test Item 2"),  # Item 3 — 10% VAT
+			(1, 200, self.TEMPLATE_10, "_Test Item 3"),  # Item 4 — 10% VAT
+			(1, 150, self.TEMPLATE_55, "_Test Item 4"),  # Item 5 — 5.5% VAT
 		]
-		for qty, rate, template in item_definitions:
+		for qty, rate, template, item_code in item_definitions:
 			so.append(
 				"items",
 				{
-					"item_code": "_Test Item",
+					"item_code": item_code,
 					"warehouse": "_Test Warehouse - _TC",
 					"qty": qty,
 					"rate": rate,
@@ -778,7 +820,7 @@ class TestDownPaymentVATWise(IntegrationTestCase):
 		self.assertGreater(max_amount, 540.0)
 
 
-class TestDownPaymentFallback(IntegrationTestCase):
+class TestDownPaymentFallback(ERPNextTestSuite):
 	"""
 	Test the fallback path that creates a single down payment line on net_total.
 
@@ -813,9 +855,6 @@ class TestDownPaymentFallback(IntegrationTestCase):
 		)
 		frappe.db.set_value("Account", self.DOWN_PAYMENT_ACCOUNT, "account_type", "Receivable")
 		frappe.clear_document_cache("Company", "_Test Company")
-
-	def tearDown(self):
-		frappe.db.rollback()
 
 	def _create_foreign_currency_so(self, with_discount=False) -> "Document":
 		"""
@@ -998,7 +1037,7 @@ class TestDownPaymentFallback(IntegrationTestCase):
 		self.assertAlmostEqual(flt(si.items[0].amount, 2), expected, places=2)
 
 
-class TestDownPaymentPartialAllocation(IntegrationTestCase):
+class TestDownPaymentPartialAllocation(ERPNextTestSuite):
 	"""
 	Test that GL entries on a final invoice correctly reflect the allocated
 	portion of an advance payment, not the full down payment invoice amount.
@@ -1024,6 +1063,15 @@ class TestDownPaymentPartialAllocation(IntegrationTestCase):
 	SECOND_ALLOCATION = 200.0
 
 	def setUp(self) -> None:
+		self.load_test_records("Sales Invoice")
+
+		create_account(
+			account_name="_Test Down Payment",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Receivable",
+		)
+
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
@@ -1037,16 +1085,28 @@ class TestDownPaymentPartialAllocation(IntegrationTestCase):
 			"Receivable",
 		)
 
-	def tearDown(self) -> None:
-		frappe.db.rollback()
-
 	def _make_down_payment_invoice(self) -> "Document":
 		"""Create and submit a down payment invoice for DOWN_PAYMENT_AMOUNT."""
-		test_records = self.globalTestRecords["Sales Invoice"]
-		test_record = [r for r in test_records if r.get("title") == "Down Payment Invoice"]
-		dp_invoice = frappe.copy_doc(test_record[0])
+		dp_invoice = frappe.new_doc("Sales Invoice")
+		dp_invoice.company = "_Test Company"
+		dp_invoice.currency = "INR"
+		dp_invoice.conversion_rate = 1.0
+		dp_invoice.customer = "_Test Customer"
+		dp_invoice.debit_to = "Debtors - _TC"
 		dp_invoice.is_pos = 0
 		dp_invoice.is_down_payment_invoice = 1
+		dp_invoice.append(
+			"items",
+			{
+				"item_name": "999-Down Payment",
+				"income_account": "_Test Down Payment - _TC",
+				"expense_account": "_Test Down Payment - _TC",
+				"qty": 1,
+				"rate": self.DOWN_PAYMENT_AMOUNT,
+				"uom": "_Test UOM",
+				"cost_center": "_Test Cost Center - _TC",
+			},
+		)
 		dp_invoice.insert()
 		dp_invoice.submit()
 		return dp_invoice

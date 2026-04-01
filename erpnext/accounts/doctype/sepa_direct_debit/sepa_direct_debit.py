@@ -289,7 +289,8 @@ class SepaDirectDebit(Document):
 					payment_entry.reference_date = open_invoice.due_date
 					payment_entry.insert()
 					payment_entry.submit()
-					frappe.db.commit()
+					if not frappe.in_test:
+						frappe.db.commit()
 
 			return "Success"
 		except Exception:
@@ -323,7 +324,8 @@ class SepaDirectDebit(Document):
 					payment_entry.reference_date = open_invoice.due_date
 					payment_entry.insert()
 					payment_entry.submit()
-					frappe.db.commit()
+					if not frappe.in_test:
+						frappe.db.commit()
 
 			return "Success"
 		except Exception:

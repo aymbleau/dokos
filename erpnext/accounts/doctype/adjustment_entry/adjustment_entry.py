@@ -186,7 +186,8 @@ class AdjustmentEntry(Document):
 				make_gl_entries(
 					gl_entries, cancel=(self.docstatus == 2), merge_entries=True, update_outstanding="False"
 				)
-				frappe.db.commit()
+				if not frappe.in_test:
+					frappe.db.commit()
 			except Exception:
 				frappe.db.rollback()
 				traceback = frappe.get_traceback()

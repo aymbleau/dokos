@@ -5,7 +5,7 @@
 from collections import defaultdict
 
 import frappe
-from frappe.tests import IntegrationTestCase, timeout
+from frappe.tests import timeout
 from frappe.utils import add_days, add_months, add_to_date, cint, flt, now, today
 
 from erpnext.manufacturing.doctype.job_card.job_card import JobCardCancelError
@@ -33,19 +33,14 @@ from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
 from erpnext.stock.doctype.stock_entry import test_stock_entry
 from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 from erpnext.stock.utils import get_bin
+from erpnext.tests.utils import ERPNextTestSuite
 
-EXTRA_TEST_RECORD_DEPENDENCIES = ["BOM"]
 
-
-class TestWorkOrder(IntegrationTestCase):
+class TestWorkOrder(ERPNextTestSuite):
 	def setUp(self):
 		self.warehouse = "_Test Warehouse 2 - _TC"
 		self.item = "_Test Item"
 		prepare_data_for_backflush_based_on_materials_transferred()
-
-	def tearDown(self):
-		frappe.local.future_sle = {}
-		frappe.db.rollback()
 
 	def check_planned_qty(self):
 		planned0 = (
@@ -461,8 +456,9 @@ class TestWorkOrder(IntegrationTestCase):
 	@timeout(seconds=60)
 	def test_job_card(self):
 		stock_entries = []
-		bom = frappe.get_doc("BOM", {"docstatus": 1, "with_operations": 1, "company": "_Test Company"})
-
+		bom = frappe.get_doc(
+			"BOM", {"docstatus": 1, "with_operations": 1, "company": "_Test Company", "has_variants": 0}
+		)
 		work_order = make_wo_order_test_record(
 			item=bom.item, qty=1, bom_no=bom.name, source_warehouse="_Test Warehouse - _TC"
 		)
@@ -720,6 +716,7 @@ class TestWorkOrder(IntegrationTestCase):
 		work_order1.save()
 		self.assertEqual(work_order1.operations[0].time_in_mins, 40.0)
 
+	@ERPNextTestSuite.change_settings("Global Defaults", {"default_company": "_Test Company"})
 	def test_batch_size_for_fg_item(self):
 		fg_item = "Test Batch Size Item For BOM 3"
 		rm1 = "Test Batch Size Item RM 1 For BOM 3"
@@ -977,7 +974,11 @@ class TestWorkOrder(IntegrationTestCase):
 		bom_no = f"BOM-{fg_item_non_whole.item_code}-001"
 		if not frappe.db.exists("BOM", bom_no):
 			bom_doc = create_bom_with_process_loss_item(
-				fg_item_non_whole, bom_item, fg_qty=1, process_loss_percentage=10
+				fg_item_non_whole,
+				bom_item,
+				fg_qty=1,
+				process_loss_percentage=10,
+				company="_Test Company",
 			)
 			bom_doc.submit()
 
@@ -1164,6 +1165,7 @@ class TestWorkOrder(IntegrationTestCase):
 				"is_active": 1,
 				"is_default": 1,
 				"quantity": 1.0,
+				"company": "_Test Company",
 				"with_operations": 1,
 				"operations": [
 					{
@@ -1255,9 +1257,7 @@ class TestWorkOrder(IntegrationTestCase):
 
 		frappe.db.set_single_value("Manufacturing Settings", "backflush_raw_materials_based_on", "BOM")
 
-	@IntegrationTestCase.change_settings(
-		"Manufacturing Settings", {"make_serial_no_batch_from_work_order": 1}
-	)
+	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"make_serial_no_batch_from_work_order": 1})
 	def test_auto_batch_creation(self):
 		from erpnext.manufacturing.doctype.bom.test_bom import create_nested_bom
 
@@ -1278,9 +1278,8 @@ class TestWorkOrder(IntegrationTestCase):
 		except frappe.MandatoryError:
 			self.fail("Batch generation causing failing in Work Order")
 
-	@IntegrationTestCase.change_settings(
-		"Manufacturing Settings", {"make_serial_no_batch_from_work_order": 1}
-	)
+	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"make_serial_no_batch_from_work_order": 1})
+	@ERPNextTestSuite.change_settings("Global Defaults", {"default_company": "_Test Company"})
 	def test_auto_serial_no_creation(self):
 		from erpnext.manufacturing.doctype.bom.test_bom import create_nested_bom
 
@@ -1292,6 +1291,7 @@ class TestWorkOrder(IntegrationTestCase):
 		create_nested_bom(bom_tree, prefix="")
 
 		item = frappe.get_doc("Item", fg_item)
+		item.is_stock_item = 1  # @dokos
 		item.has_serial_no = 1
 		item.serial_no_series = f"{item.name}.#####"
 		item.save()
@@ -1313,9 +1313,8 @@ class TestWorkOrder(IntegrationTestCase):
 		except frappe.MandatoryError:
 			self.fail("Batch generation causing failing in Work Order")
 
-	@IntegrationTestCase.change_settings(
-		"Manufacturing Settings", {"make_serial_no_batch_from_work_order": 1}
-	)
+	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"make_serial_no_batch_from_work_order": 1})
+	@ERPNextTestSuite.change_settings("Global Defaults", {"default_company": "_Test Company"})
 	def test_auto_serial_no_batch_creation(self):
 		from erpnext.manufacturing.doctype.bom.test_bom import create_nested_bom
 
@@ -1331,6 +1330,7 @@ class TestWorkOrder(IntegrationTestCase):
 			{
 				"has_serial_no": 1,
 				"has_batch_no": 1,
+				"is_stock_item": 1,  # @dokos
 				"serial_no_series": f"SN-TEST-{item.name}.#####",
 				"create_new_batch": 1,
 				"batch_number_series": f"BATCH-TEST-{item.name}.#####",
@@ -1367,7 +1367,7 @@ class TestWorkOrder(IntegrationTestCase):
 
 		return serial_nos
 
-	@IntegrationTestCase.change_settings(
+	@ERPNextTestSuite.change_settings(
 		"Manufacturing Settings",
 		{"backflush_raw_materials_based_on": "Material Transferred for Manufacture"},
 	)
@@ -1397,7 +1397,7 @@ class TestWorkOrder(IntegrationTestCase):
 		for index, row in enumerate(ste_manu.get("items"), start=1):
 			self.assertEqual(index, row.idx)
 
-	@IntegrationTestCase.change_settings(
+	@ERPNextTestSuite.change_settings(
 		"Manufacturing Settings",
 		{"backflush_raw_materials_based_on": "Material Transferred for Manufacture"},
 	)
@@ -1903,6 +1903,7 @@ class TestWorkOrder(IntegrationTestCase):
 
 		self.assertEqual(wo_doc.status, "Completed")
 		return_ste_doc = make_stock_return_entry(wo_doc.name)
+		return_ste_doc.company = wo_doc.company
 		return_ste_doc.save()
 
 		self.assertTrue(return_ste_doc.is_return)
@@ -2187,7 +2188,7 @@ class TestWorkOrder(IntegrationTestCase):
 			"Manufacturing Settings", "set_op_cost_and_secondary_items_from_sub_assemblies", 0
 		)
 
-	@IntegrationTestCase.change_settings(
+	@ERPNextTestSuite.change_settings(
 		"Manufacturing Settings", {"material_consumption": 1, "get_rm_cost_from_consumption_entry": 1}
 	)
 	def test_get_rm_cost_from_consumption_entry(self):
