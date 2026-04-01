@@ -1,5 +1,4 @@
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils import nowdate
 
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
@@ -7,20 +6,20 @@ from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.regional.france.setup import setup_suspense_accounts
 from erpnext.regional.france.tests.test_assets import create_company
+from erpnext.regional.france.tests.utils import clear_france_regional_settings
+from erpnext.tests.utils import ERPNextTestSuite
 
 
-class TestVATForFrance(IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+class TestVATForFrance(ERPNextTestSuite):
+	def setUp(self):
 		company = "_Test French Company 3"
-		cls.company = create_company(
+		self.company = create_company(
 			company_name=company, country="France", currency="EUR", chart_of_accounts="Plan Comptable Général"
 		)
 		frappe.flags.country = "France"
 
-		cls.debit_account = frappe.new_doc("Account")
-		cls.debit_account.update(
+		self.debit_account = frappe.new_doc("Account")
+		self.debit_account.update(
 			{
 				"account_name": "_Test Receivable EUR",
 				"parent_account": "C - Créances" + " - " + frappe.db.get_value("Company", company, "abbr"),
@@ -30,10 +29,10 @@ class TestVATForFrance(IntegrationTestCase):
 				"account_currency": "EUR",
 			}
 		)
-		cls.debit_account.insert(ignore_if_duplicate=True)
+		self.debit_account.insert(ignore_if_duplicate=True)
 
-		cls.credit_account = frappe.new_doc("Account")
-		cls.credit_account.update(
+		self.credit_account = frappe.new_doc("Account")
+		self.credit_account.update(
 			{
 				"account_name": "_Test Payables EUR",
 				"parent_account": "F - Dettes fournisseurs et comptes rattachés - Liability"
@@ -45,10 +44,10 @@ class TestVATForFrance(IntegrationTestCase):
 				"account_currency": "EUR",
 			}
 		)
-		cls.credit_account.insert(ignore_if_duplicate=True)
+		self.credit_account.insert(ignore_if_duplicate=True)
 
-		cls.customer = frappe.new_doc("Customer")
-		cls.customer.update(
+		self.customer = frappe.new_doc("Customer")
+		self.customer.update(
 			{
 				"customer_group": "_Test Customer Group",
 				"customer_name": "_Test Customer EUR",
@@ -57,10 +56,10 @@ class TestVATForFrance(IntegrationTestCase):
 				"default_currency": "EUR",
 			}
 		)
-		cls.customer.insert(ignore_if_duplicate=True)
+		self.customer.insert(ignore_if_duplicate=True)
 
-		cls.supplier = frappe.new_doc("Supplier")
-		cls.supplier.update(
+		self.supplier = frappe.new_doc("Supplier")
+		self.supplier.update(
 			{
 				"supplier_group": "_Test Supplier Group",
 				"supplier_name": "_Test Supplier EUR",
@@ -68,17 +67,16 @@ class TestVATForFrance(IntegrationTestCase):
 				"default_currency": "EUR",
 			}
 		)
-		cls.supplier.insert(ignore_if_duplicate=True)
+		self.supplier.insert(ignore_if_duplicate=True)
 
 		if tax_template := frappe.db.get_value(
 			"Sales Taxes and Charges Template", dict(company=company, is_default=True)
 		):
 			frappe.db.set_value("Sales Taxes and Charges Template", tax_template, "is_default", False)
 
-	@classmethod
-	def tearDownClass(cls):
-		frappe.flags.country = None
-		frappe.delete_doc("Custom Field", "Company-siren_number")
+	def tearDown(self):
+		super().tearDown()
+		clear_france_regional_settings()
 
 	def test_accounts_are_created(self):
 		all_accounts = frappe.get_all(
@@ -87,7 +85,7 @@ class TestVATForFrance(IntegrationTestCase):
 		self.assertIn("445742", all_accounts)
 		self.assertIn("445642", all_accounts)
 
-		company = frappe.get_doc("Company", TestVATForFrance.company)
+		company = frappe.get_doc("Company", self.company)
 		company.suspense_accounts_settings = []
 		company.save()
 		setup_suspense_accounts(company.name)
@@ -95,19 +93,18 @@ class TestVATForFrance(IntegrationTestCase):
 		for row in company.suspense_accounts_settings:
 			self.assertEqual(row.vat_suspense_account[:4], row.vat_control_account[:4])
 
-	@IntegrationTestCase.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_vat_on_sales_payments(self):
-		company = frappe.get_doc("Company", TestVATForFrance.company)
+		company = frappe.get_doc("Company", self.company)
 		company.suspense_accounts_settings = []
 		company.save()
 		setup_suspense_accounts(company.name)
 		company_abbr = company.abbr
 
 		si = create_sales_invoice(
-			company=TestVATForFrance.company,
+			company=self.company,
 			currency="EUR",
-			customer=TestVATForFrance.customer.name,
-			debit_to=TestVATForFrance.debit_account.name,
+			customer=self.customer.name,
+			debit_to=self.debit_account.name,
 			cost_center=f"Main - {company_abbr}",
 			income_account=f"701 - Ventes de produits finis - {company_abbr}",
 			do_not_save=1,
@@ -153,9 +150,8 @@ class TestVATForFrance(IntegrationTestCase):
 		self.assertTrue(len(result), 2)
 		self.assertEqual(result[0], result[1])
 
-	@IntegrationTestCase.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_multiple_vat_on_sales_payments(self):
-		company = frappe.get_doc("Company", TestVATForFrance.company)
+		company = frappe.get_doc("Company", self.company)
 
 		create_sales_tax_templates(company)
 		create_test_items(company)
@@ -164,10 +160,10 @@ class TestVATForFrance(IntegrationTestCase):
 		setup_suspense_accounts(company.name)
 
 		si = create_sales_invoice(
-			company=TestVATForFrance.company,
+			company=self.company,
 			currency="EUR",
-			customer=TestVATForFrance.customer.name,
-			debit_to=TestVATForFrance.debit_account.name,
+			customer=self.customer.name,
+			debit_to=self.debit_account.name,
 			cost_center=f"Main - {company.abbr}",
 			income_account=f"701 - Ventes de produits finis - {company.abbr}",
 			do_not_save=1,
@@ -223,9 +219,8 @@ class TestVATForFrance(IntegrationTestCase):
 		self.assertEqual(result[0], result[1])
 		self.assertEqual(result[2], result[3])
 
-	@IntegrationTestCase.change_settings("Accounts Settings", {"mandatory_accounting_journal": 0})
 	def test_vat_on_purchase_payments(self):
-		company = frappe.get_doc("Company", TestVATForFrance.company)
+		company = frappe.get_doc("Company", self.company)
 
 		create_purchase_tax_templates(company)
 
@@ -235,10 +230,10 @@ class TestVATForFrance(IntegrationTestCase):
 		company_abbr = company.abbr
 
 		pi = make_purchase_invoice(
-			company=TestVATForFrance.company,
+			company=self.company,
 			currency="EUR",
-			supplier=TestVATForFrance.supplier.name,
-			credit_to=TestVATForFrance.credit_account.name,
+			supplier=self.supplier.name,
+			credit_to=self.credit_account.name,
 			cost_center=f"Main - {company_abbr}",
 			warehouse=frappe.db.get_value("Warehouse", dict(is_group=0, company=company.name)),
 			expense_account=f"600 - Achats - {company_abbr}",

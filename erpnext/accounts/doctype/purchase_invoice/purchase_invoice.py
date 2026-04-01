@@ -1205,7 +1205,7 @@ class PurchaseInvoice(BuyingController):
 							item=item,
 						)
 
-						if self.get("is_down_payment_invoice") and item.get("down_payment_rate"):  # @dokos
+						if self.get("is_down_payment_invoice"):  # @dokos
 							gl_dict.update({"party_type": "Supplier", "party": self.supplier})
 
 						gl_entries.append(gl_dict)

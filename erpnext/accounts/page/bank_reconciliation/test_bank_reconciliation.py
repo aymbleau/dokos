@@ -2,12 +2,12 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
+from erpnext.tests.utils import ERPNextTestSuite
 
 
-class TestBankReconciliation(IntegrationTestCase):
+class TestBankReconciliation(ERPNextTestSuite):
 	def setUp(self):
 		super().setUp()
 		self.company = "_Test Company"
