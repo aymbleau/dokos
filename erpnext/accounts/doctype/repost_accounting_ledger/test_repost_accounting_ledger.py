@@ -1,6 +1,8 @@
 # Copyright (c) 2023, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+from typing import TYPE_CHECKING
+
 import frappe
 from frappe import qb
 from frappe.query_builder.functions import Sum
@@ -14,11 +16,15 @@ from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import get_gl_entries, make_purchase_receipt
 from erpnext.tests.utils import ERPNextTestSuite
 
+if TYPE_CHECKING:  # @dokos
+	from erpnext.accounts.doctype.accounting_journal.accounting_journal import AccountingJournal
+
 
 class TestRepostAccountingLedger(ERPNextTestSuite):
 	def setUp(self):
 		frappe.db.set_single_value("Selling Settings", "validate_selling_price", 0)
 		update_repost_settings()
+		self.accounting_journal = create_accounting_journal()  # @dokos
 
 	def test_01_basic_functions(self):
 		si = create_sales_invoice(
@@ -281,3 +287,13 @@ def update_repost_settings():
 	for x in allowed_types:
 		repost_settings.append("allowed_types", {"document_type": x, "allowed": True})
 		repost_settings.save()
+
+
+def create_accounting_journal(company=None):  # @dokos
+	doc: AccountingJournal = frappe.new_doc("Accounting Journal")  # type: ignore
+	doc.company = company or "Test PCV Company"
+	doc.journal_code = "OD"
+	doc.journal_name = "Miscellaneous Operation"
+	doc.type = "Miscellaneous"
+	doc.insert(ignore_if_duplicate=True)
+	return doc.name
