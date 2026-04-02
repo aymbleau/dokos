@@ -10,7 +10,6 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "connections_tab",
   "basic_details_tab",
   "basic_information",
   "employee",
