@@ -122,6 +122,8 @@
   "column_break_92",
   "company_contact_person",
   "payment_schedule_section",
+  "bank_informations_section",
+  "bank_account",
   "payment_terms_section",
   "ignore_default_payment_terms_template",
   "payment_terms_template",
@@ -1651,165 +1653,15 @@
    "read_only": 1
   },
   {
-   "fieldname": "column_break_yvzv",
-   "fieldtype": "Column Break"
+   "fieldname": "bank_informations_section",
+   "fieldtype": "Section Break",
+   "label": "Bank Details"
   },
   {
-   "fieldname": "utm_medium",
+   "fieldname": "bank_account",
    "fieldtype": "Link",
-   "label": "Medium",
-   "options": "UTM Medium",
-   "print_hide": 1
-  },
-  {
-   "fieldname": "utm_content",
-   "fieldtype": "Data",
-   "label": "Content",
-   "print_hide": 1
-  },
-  {
-   "fieldname": "utm_source",
-   "fieldtype": "Link",
-   "hide_days": 1,
-   "hide_seconds": 1,
-   "label": "Source",
-   "oldfieldname": "source",
-   "oldfieldtype": "Select",
-   "options": "UTM Source",
-   "print_hide": 1
-  },
-  {
-   "fieldname": "utm_campaign",
-   "fieldtype": "Link",
-   "hide_days": 1,
-   "hide_seconds": 1,
-   "label": "Campaign",
-   "oldfieldname": "campaign",
-   "oldfieldtype": "Link",
-   "options": "UTM Campaign",
-   "print_hide": 1
-  },
-  {
-   "fieldname": "company_contact_person",
-   "fieldtype": "Link",
-   "label": "Company Contact Person",
-   "options": "Contact",
-   "print_hide": 1
-  },
-  {
-   "default": "0",
-   "fieldname": "has_unit_price_items",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Has Unit Price Items",
-   "no_copy": 1
-  },
-  {
-   "depends_on": "eval: doc.last_scanned_warehouse",
-   "fieldname": "last_scanned_warehouse",
-   "fieldtype": "Data",
-   "is_virtual": 1,
-   "label": "Last Scanned Warehouse"
-  },
-  {
-   "collapsible": 1,
-   "depends_on": "eval:doc.customer",
-   "fieldname": "shipping_section",
-   "fieldtype": "Section Break",
-   "label": "Shipping"
-  },
-  {
-   "default": "0",
-   "fieldname": "is_subcontracted",
-   "fieldtype": "Check",
-   "label": "Is Subcontracted",
-   "print_hide": 1
-  },
-  {
-   "fieldname": "item_wise_tax_details",
-   "fieldtype": "Table",
-   "hidden": 1,
-   "label": "Item Wise Tax Details",
-   "no_copy": 1,
-   "options": "Item Wise Tax Detail",
-   "print_hide": 1
-  },
-  {
-   "depends_on": "eval:doc.customer",
-   "fieldname": "totals_section",
-   "fieldtype": "Section Break",
-   "hide_days": 1,
-   "hide_seconds": 1,
-   "label": "Totals",
-   "oldfieldtype": "Section Break",
-   "options": "fa fa-money",
-   "print_hide": 1
-  },
-  {
-   "depends_on": "eval:doc.customer",
-   "fieldname": "base_totals_section",
-   "fieldtype": "Section Break",
-   "label": "Totals (Company Currency)"
-  },
-  {
-   "fieldname": "column_break_nuxg",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "column_break_bgfw",
-   "fieldtype": "Column Break"
-  },
-  {
-   "depends_on": "eval:doc.customer",
-   "fieldname": "section_break_efew",
-   "fieldtype": "Section Break"
-  },
-  {
-   "collapsible": 1,
-   "depends_on": "eval:doc.customer",
-   "fieldname": "additional_discount_section",
-   "fieldtype": "Section Break",
-   "hide_days": 1,
-   "hide_seconds": 1,
-   "label": "Additional Discount"
-  },
-  {
-   "fieldname": "column_break_ijxt",
-   "fieldtype": "Column Break"
-  },
-  {
-   "collapsible": 1,
-   "fieldname": "utm_analytics_section",
-   "fieldtype": "Section Break",
-   "label": "UTM Analytics"
-  },
-  {
-   "default": "Now",
-   "depends_on": "is_internal_customer",
-   "fieldname": "transaction_time",
-   "fieldtype": "Time",
-   "label": "Time",
-   "mandatory_depends_on": "is_internal_customer"
-  },
-  {
-   "default": "0",
-   "fieldname": "ignore_default_payment_terms_template",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Ignore Default Payment Terms Template",
-   "read_only": 1
-  },
-  {
-   "allow_on_submit": 1,
-   "collapsible": 1,
-   "fieldname": "auto_repeat_section",
-   "fieldtype": "Section Break",
-   "hide_days": 1,
-   "hide_seconds": 1,
-   "label": "Auto Repeat",
-   "no_copy": 1,
-   "print_hide": 1,
-   "read_only": 1
+   "label": "Bank Account",
+   "options": "Bank Account"
   }
  ],
  "grid_page_length": 50,
@@ -1817,7 +1669,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-03-04 18:04:05.873483",
+ "modified": "2026-04-03 16:18:54.248676",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",
