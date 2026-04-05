@@ -67,6 +67,8 @@ class PartialPaymentValidationError(frappe.ValidationError):
 
 class SalesInvoice(SellingController):
 	# begin: auto-generated types
+	# ruff: noqa
+
 	# This code is auto-generated. Do not modify anything in this block.
 
 	from typing import TYPE_CHECKING
@@ -89,6 +91,7 @@ class SalesInvoice(SellingController):
 		from erpnext.accounts.doctype.tax_withholding_entry.tax_withholding_entry import TaxWithholdingEntry
 		from erpnext.selling.doctype.sales_team.sales_team import SalesTeam
 		from erpnext.stock.doctype.packed_item.packed_item import PackedItem
+		from frappe.types import DF
 
 		account_for_change_amount: DF.Link | None
 		accounting_journal: DF.Link | None
@@ -103,6 +106,7 @@ class SalesInvoice(SellingController):
 		apply_discount_on: DF.Literal["", "Grand Total", "Net Total"]
 		apply_tds: DF.Check
 		auto_repeat: DF.Link | None
+		bank_account: DF.Link | None
 		base_change_amount: DF.Currency
 		base_discount_amount: DF.Currency
 		base_grand_total: DF.Currency
@@ -265,6 +269,7 @@ class SalesInvoice(SellingController):
 		write_off_amount: DF.Currency
 		write_off_cost_center: DF.Link | None
 		write_off_outstanding_amount_automatically: DF.Check
+	# ruff: noqa
 	# end: auto-generated types
 
 	def __init__(self, *args, **kwargs):

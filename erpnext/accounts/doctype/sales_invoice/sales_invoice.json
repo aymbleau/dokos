@@ -127,6 +127,7 @@
   "total_billing_amount",
   "payments_tab",
   "payments_section",
+  "bank_account",
   "cash_bank_account",
   "payments",
   "section_break_84",
@@ -2131,6 +2132,12 @@
    "fieldname": "automation_section",
    "fieldtype": "Section Break",
    "label": "Automation"
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Bank Account",
+   "options": "Bank Account"
   }
  ],
  "grid_page_length": 50,
@@ -2146,7 +2153,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2026-03-09 17:15:30.931929",
+ "modified": "2026-04-03 16:21:39.045232",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
