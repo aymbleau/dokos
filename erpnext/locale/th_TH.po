@@ -2,21 +2,24 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: hello@frappe.io\n"
-"POT-Creation-Date: 2025-03-16 09:34+0000\n"
-"PO-Revision-Date: 2025-03-16 11:07\n"
+"POT-Creation-Date: 2026-04-05 09:49+0000\n"
+"PO-Revision-Date: 2026-04-05 09:49+0000\n"
 "Last-Translator: hello@frappe.io\n"
 "Language-Team: Thai\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.13.1\n"
-"Plural-Forms: nplurals=1; plural=0;\n"
-"X-Crowdin-Project: frappe\n"
-"X-Crowdin-Project-ID: 639578\n"
-"X-Crowdin-Language: th\n"
-"X-Crowdin-File: /[frappe.erpnext] develop/erpnext/locale/main.pot\n"
-"X-Crowdin-File-ID: 46\n"
-"Language: th_TH\n"
+"Generated-By: Babel 2.16.0\n"
+
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1591
+msgid ""
+"\n"
+"\t\t\tThe Batch {0} of an item {1} has negative stock in the warehouse {2}{3}.\n"
+"\t\t\tPlease add a stock quantity of {4} to proceed with this entry.\n"
+"\t\t\tIf it is not possible to make an adjustment entry, please enable 'Allow Negative Stock for Batch' in Stock Settings to proceed.\n"
+"\t\t\tHowever, enabling this setting may lead to negative stock in the system.\n"
+"\t\t\tSo please ensure the stock levels are adjusted as soon as possible to maintain the correct valuation rate."
+msgstr ""
 
 #. Label of the column_break_32 (Column Break) field in DocType 'Email Digest'
 #: erpnext/setup/doctype/email_digest/email_digest.json
@@ -137,7 +140,20 @@ msgstr ""
 msgid "% Completed"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:886
+#. Label of the cost_allocation_per (Percent) field in DocType 'BOM'
+#: erpnext/manufacturing/doctype/bom/bom.json
+msgid "% Cost Allocation"
+msgstr ""
+
+#. Label of the per_delivered (Percent) field in DocType 'Pick List'
+#. Label of the per_delivered (Percent) field in DocType 'Subcontracting Inward
+#. Order'
+#: erpnext/stock/doctype/pick_list/pick_list.json
+#: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json
+msgid "% Delivered"
+msgstr ""
+
+#: erpnext/manufacturing/doctype/bom/bom.js:1017
 #, python-format
 msgid "% Finished Item Quantity"
 msgstr ""
@@ -527,7 +543,16 @@ msgstr ""
 msgid "90 Above"
 msgstr ""
 
-#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:61
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1340
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1341
+msgid "<0"
+msgstr ""
+
+#: erpnext/assets/doctype/asset/asset.py:545
+msgid "<b>Cannot create asset.</b><br><br>You're trying to create <b>{0} asset(s)</b> from {2} {3}.<br>However, only <b>{1} item(s)</b> were purchased and <b>{4} asset(s)</b> already exist against {5}."
+msgstr ""
+
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:59
 msgid "<b>From Time</b> cannot be later than <b>To Time</b> for {0}"
 msgstr ""
 
@@ -835,7 +860,7 @@ msgstr ""
 msgid "A - C"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:312
+#: erpnext/selling/doctype/customer/customer.py:355
 msgid "A Customer Group exists with same name please change the Customer name or rename the Customer Group"
 msgstr ""
 
@@ -997,13 +1022,8 @@ msgstr ""
 msgid "Abbreviation: {0} must appear only once"
 msgstr ""
 
-#. Label of a Link in the Settings Workspace
-#: erpnext/setup/workspace/settings/settings.json
-msgid "About Us Settings"
-msgstr ""
-
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:37
-msgid "About {0} minute remaining"
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1337
+msgid "Above"
 msgstr ""
 
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:38
@@ -1063,8 +1083,7 @@ msgid "Accepted Qty in Stock UOM"
 msgstr ""
 
 #. Label of the qty (Float) field in DocType 'Purchase Receipt Item'
-#. Label of the qty (Float) field in DocType 'Subcontracting Receipt Item'
-#: erpnext/public/js/controllers/transaction.js:2328
+#: erpnext/public/js/controllers/transaction.js:2918
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Accepted Quantity"
@@ -2468,8 +2487,8 @@ msgstr ""
 #: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
 #: erpnext/stock/doctype/packed_item/packed_item.json
-#: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:96
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:136
+#: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:95
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:143
 msgid "Actual Qty"
 msgstr ""
 
@@ -2573,11 +2592,7 @@ msgstr ""
 msgid "Add / Edit Prices"
 msgstr ""
 
-#: erpnext/accounts/doctype/account/account_tree.js:243
-msgid "Add Child"
-msgstr ""
-
-#: erpnext/accounts/report/general_ledger/general_ledger.js:202
+#: erpnext/accounts/report/general_ledger/general_ledger.js:208
 msgid "Add Columns in Transaction Currency"
 msgstr ""
 
@@ -2669,7 +2684,7 @@ msgid "Add Quote"
 msgstr ""
 
 #. Label of the add_raw_materials (Button) field in DocType 'BOM Operation'
-#: erpnext/manufacturing/doctype/bom/bom.js:914
+#: erpnext/manufacturing/doctype/bom/bom.js:1045
 #: erpnext/manufacturing/doctype/bom_operation/bom_operation.json
 msgid "Add Raw Materials"
 msgstr ""
@@ -2748,8 +2763,8 @@ msgstr ""
 msgid "Add details"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.js:78
-#: erpnext/stock/doctype/pick_list/pick_list.py:825
+#: erpnext/stock/doctype/pick_list/pick_list.js:86
+#: erpnext/stock/doctype/pick_list/pick_list.py:934
 msgid "Add items in the Item Locations table"
 msgstr ""
 
@@ -2943,6 +2958,10 @@ msgstr ""
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
 msgid "Additional Discount Amount (Company Currency)"
+msgstr ""
+
+#: erpnext/controllers/taxes_and_totals.py:833
+msgid "Additional Discount Amount ({discount_amount}) cannot exceed the total before such discount ({total_before_discount})"
 msgstr ""
 
 #. Label of the additional_discount_percentage (Float) field in DocType 'POS
@@ -3283,7 +3302,7 @@ msgstr ""
 #. Label of the advance_amount (Currency) field in DocType 'Purchase Invoice
 #. Advance'
 #: erpnext/accounts/doctype/purchase_invoice_advance/purchase_invoice_advance.json
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:163
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:165
 msgid "Advance Amount"
 msgstr ""
 
@@ -3362,7 +3381,7 @@ msgstr ""
 msgid "Advance amount"
 msgstr ""
 
-#: erpnext/controllers/taxes_and_totals.py:821
+#: erpnext/controllers/taxes_and_totals.py:970
 msgid "Advance amount cannot be greater than {0} {1}"
 msgstr ""
 
@@ -3421,9 +3440,9 @@ msgstr ""
 #. Label of the against_account (Text) field in DocType 'Journal Entry Account'
 #: erpnext/accounts/doctype/bank_clearance_detail/bank_clearance_detail.json
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
-#: erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py:39
-#: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:91
-#: erpnext/accounts/report/general_ledger/general_ledger.py:683
+#: erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py:42
+#: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:95
+#: erpnext/accounts/report/general_ledger/general_ledger.py:757
 msgid "Against Account"
 msgstr ""
 
@@ -3535,7 +3554,7 @@ msgstr ""
 
 #. Label of the against_voucher (Dynamic Link) field in DocType 'GL Entry'
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
-#: erpnext/accounts/report/general_ledger/general_ledger.py:703
+#: erpnext/accounts/report/general_ledger/general_ledger.py:790
 msgid "Against Voucher"
 msgstr ""
 
@@ -3559,8 +3578,8 @@ msgstr ""
 #: erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.json
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.json
-#: erpnext/accounts/report/general_ledger/general_ledger.py:701
-#: erpnext/accounts/report/payment_ledger/payment_ledger.py:177
+#: erpnext/accounts/report/general_ledger/general_ledger.py:788
+#: erpnext/accounts/report/payment_ledger/payment_ledger.py:183
 msgid "Against Voucher Type"
 msgstr ""
 
@@ -3573,11 +3592,11 @@ msgstr ""
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:152
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:133
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1094
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1271
 msgid "Age (Days)"
 msgstr ""
 
-#: erpnext/stock/report/stock_ageing/stock_ageing.py:218
+#: erpnext/stock/report/stock_ageing/stock_ageing.py:223
 msgid "Age ({0})"
 msgstr ""
 
@@ -3873,7 +3892,7 @@ msgstr ""
 msgid "All items have already been transferred for this Work Order."
 msgstr ""
 
-#: erpnext/public/js/controllers/transaction.js:2431
+#: erpnext/public/js/controllers/transaction.js:3027
 msgid "All items in this document already have a linked Quality Inspection."
 msgstr ""
 
@@ -4087,16 +4106,6 @@ msgstr ""
 msgid "Allow Lead Duplication based on Emails"
 msgstr ""
 
-#. Label of the allow_from_dn (Check) field in DocType 'Stock Settings'
-#: erpnext/stock/doctype/stock_settings/stock_settings.json
-msgid "Allow Material Transfer from Delivery Note to Sales Invoice"
-msgstr ""
-
-#. Label of the allow_from_pr (Check) field in DocType 'Stock Settings'
-#: erpnext/stock/doctype/stock_settings/stock_settings.json
-msgid "Allow Material Transfer from Purchase Receipt to Purchase Invoice"
-msgstr ""
-
 #: erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.js:9
 msgid "Allow Multiple Material Consumption"
 msgstr ""
@@ -4114,8 +4123,8 @@ msgstr ""
 #: erpnext/stock/doctype/item/item.json
 #: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:185
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:197
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:215
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:227
 msgid "Allow Negative Stock"
 msgstr ""
 
@@ -4339,7 +4348,37 @@ msgstr ""
 msgid "Allows to keep aside a specific quantity of inventory for a particular order."
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:967
+#. Description of the 'Allow Purchase Order with Zero Quantity' (Check) field
+#. in DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Allows users to submit Purchase Orders with zero quantity. Useful when rates are fixed but the quantities are not. Eg. Rate Contracts."
+msgstr ""
+
+#. Description of the 'Allow Quotation with Zero Quantity' (Check) field in
+#. DocType 'Selling Settings'
+#: erpnext/selling/doctype/selling_settings/selling_settings.json
+msgid "Allows users to submit Quotations with zero quantity. Useful when rates are fixed but the quantities are not. Eg. Rate Contracts."
+msgstr ""
+
+#. Description of the 'Allow Request for Quotation with Zero Quantity' (Check)
+#. field in DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Allows users to submit Request for Quotations with zero quantity. Useful when rates are fixed but the quantities are not. Eg. Rate Contracts."
+msgstr ""
+
+#. Description of the 'Allow Sales Order with Zero Quantity' (Check) field in
+#. DocType 'Selling Settings'
+#: erpnext/selling/doctype/selling_settings/selling_settings.json
+msgid "Allows users to submit Sales Orders with zero quantity. Useful when rates are fixed but the quantities are not. Eg. Rate Contracts."
+msgstr ""
+
+#. Description of the 'Allow Supplier Quotation with Zero Quantity' (Check)
+#. field in DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Allows users to submit Supplier Quotations with zero quantity. Useful when rates are fixed but the quantities are not. Eg. Rate Contracts."
+msgstr ""
+
+#: erpnext/stock/doctype/pick_list/pick_list.py:1083
 msgid "Already Picked"
 msgstr ""
 
@@ -4351,11 +4390,15 @@ msgstr ""
 msgid "Already set default in pos profile {0} for user {1}, kindly disabled default"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:200
-#: erpnext/manufacturing/doctype/work_order/work_order.js:140
-#: erpnext/manufacturing/doctype/work_order/work_order.js:155
-#: erpnext/public/js/utils.js:503
-#: erpnext/stock/doctype/stock_entry/stock_entry.js:253
+#: erpnext/stock/doctype/item/item.js:20
+msgid "Also you can't switch back to FIFO after setting the valuation method to Moving Average for this item."
+msgstr ""
+
+#: erpnext/manufacturing/doctype/bom/bom.js:288
+#: erpnext/manufacturing/doctype/work_order/work_order.js:165
+#: erpnext/manufacturing/doctype/work_order/work_order.js:180
+#: erpnext/public/js/utils.js:587
+#: erpnext/stock/doctype/stock_entry/stock_entry.js:288
 msgid "Alternate Item"
 msgstr ""
 
@@ -4689,7 +4732,7 @@ msgstr ""
 #: erpnext/buying/doctype/purchase_order_item_supplied/purchase_order_item_supplied.json
 #: erpnext/buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json
 #: erpnext/buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:72
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:74
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:275
 #: erpnext/crm/doctype/opportunity_item/opportunity_item.json
 #: erpnext/crm/doctype/prospect_opportunity/prospect_opportunity.json
@@ -4698,11 +4741,12 @@ msgstr ""
 #: erpnext/manufacturing/doctype/bom_item/bom_item.json
 #: erpnext/manufacturing/doctype/bom_scrap_item/bom_scrap_item.json
 #: erpnext/manufacturing/doctype/work_order_item/work_order_item.json
-#: erpnext/selling/doctype/quotation/quotation.js:287
+#: erpnext/public/js/controllers/transaction.js:510
+#: erpnext/selling/doctype/quotation/quotation.js:316
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:46
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:52
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:52
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:53
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.py:290
 #: erpnext/selling/report/sales_partner_commission_summary/sales_partner_commission_summary.py:46
 #: erpnext/selling/report/sales_partner_transaction_summary/sales_partner_transaction_summary.py:69
@@ -4912,12 +4956,14 @@ msgstr ""
 msgid "Analyst"
 msgstr ""
 
-#. Label of the section_break_analytics (Section Break) field in DocType 'Lead'
-#. Label of the section_break_analytics (Section Break) field in DocType
-#. 'Opportunity'
-#: erpnext/crm/doctype/lead/lead.json
-#: erpnext/crm/doctype/opportunity/opportunity.json
-msgid "Analytics"
+#. Label of the analytics_section (Section Break) field in DocType 'Accounts
+#. Settings'
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+msgid "Analytical Accounting"
+msgstr ""
+
+#: erpnext/public/js/utils.js:184
+msgid "Annual Billing: {0}"
 msgstr ""
 
 #: erpnext/accounts/doctype/budget/budget.py:235
@@ -5407,11 +5453,7 @@ msgstr ""
 msgid "As there are existing submitted transactions against item {0}, you can not change the value of {1}."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:216
-msgid "As there are negative stock, you can not enable {0}."
-msgstr ""
-
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:230
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:240
 msgid "As there are reserved stock, you cannot disable {0}."
 msgstr ""
 
@@ -5419,12 +5461,12 @@ msgstr ""
 msgid "As there are sufficient Sub Assembly Items, Work Order is not required for Warehouse {0}."
 msgstr ""
 
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1698
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1839
 msgid "As there are sufficient raw materials, Material Request is not required for Warehouse {0}."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:184
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:196
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:214
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:226
 msgid "As {0} is enabled, you can not enable {1}."
 msgstr ""
 
@@ -5935,7 +5977,7 @@ msgstr ""
 msgid "Asset {0} must be submitted"
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:816
+#: erpnext/controllers/buying_controller.py:1034
 msgid "Asset {assets_link} created for {item_code}"
 msgstr ""
 
@@ -5965,11 +6007,16 @@ msgstr ""
 msgid "Assets"
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:834
+#. Title of the Module Onboarding 'Asset Onboarding'
+#: erpnext/assets/module_onboarding/asset_onboarding/asset_onboarding.json
+msgid "Assets Setup"
+msgstr ""
+
+#: erpnext/controllers/buying_controller.py:1052
 msgid "Assets not created for {item_code}. You will have to create asset manually."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:821
+#: erpnext/controllers/buying_controller.py:1039
 msgid "Assets {assets_link} created for {item_code}"
 msgstr ""
 
@@ -6011,15 +6058,19 @@ msgstr ""
 msgid "Associate"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:101
+#: erpnext/stock/doctype/pick_list/pick_list.py:137
 msgid "At Row #{0}: The picked quantity {1} for the item {2} is greater than available stock {3} for the batch {4} in the warehouse {5}. Please restock the item."
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:124
+#: erpnext/stock/doctype/pick_list/pick_list.py:162
 msgid "At Row #{0}: The picked quantity {1} for the item {2} is greater than available stock {3} in the warehouse {4}."
 msgstr ""
 
-#: erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py:84
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1436
+msgid "At Row {0}: In Serial and Batch Bundle {1} must have docstatus as 1 and not 0"
+msgstr ""
+
+#: erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py:85
 msgid "At least one account with exchange gain or loss is required"
 msgstr ""
 
@@ -6056,7 +6107,11 @@ msgstr ""
 msgid "At row #{0}: the sequence id {1} cannot be less than previous row sequence id {2}"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:845
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:736
+msgid "At row #{0}: you have selected the Difference Account {1}, which is a Cost of Goods Sold type account. Please select a different account"
+msgstr ""
+
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1184
 msgid "At row {0}: Batch No is mandatory for Item {1}"
 msgstr ""
 
@@ -6064,11 +6119,11 @@ msgstr ""
 msgid "At row {0}: Parent Row No cannot be set for item {1}"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:830
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1169
 msgid "At row {0}: Qty is mandatory for the batch {1}"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:837
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1176
 msgid "At row {0}: Serial No is mandatory for Item {1}"
 msgstr ""
 
@@ -6383,6 +6438,14 @@ msgstr ""
 msgid "Auto Reserve Stock for Sales Order on Purchase"
 msgstr ""
 
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.py:191
+msgid "Auto Tax Settings Error"
+msgstr ""
+
+#: erpnext/setup/doctype/employee/employee.py:170
+msgid "Auto User Creation Error"
+msgstr ""
+
 #. Description of the 'Close Replied Opportunity After Days' (Int) field in
 #. DocType 'CRM Settings'
 #: erpnext/crm/doctype/crm_settings/crm_settings.json
@@ -6486,10 +6549,12 @@ msgstr ""
 #. Label of the available_qty_section (Section Break) field in DocType
 #. 'Delivery Note Item'
 #: erpnext/manufacturing/doctype/workstation/workstation.js:505
-#: erpnext/manufacturing/report/bom_stock_calculated/bom_stock_calculated.py:80
-#: erpnext/public/js/utils.js:563
+#: erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py:118
+#: erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py:175
+#: erpnext/public/js/utils.js:647
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
-#: erpnext/stock/report/stock_ageing/stock_ageing.py:167
+#: erpnext/stock/doctype/pick_list_item/pick_list_item.json
+#: erpnext/stock/report/stock_ageing/stock_ageing.py:172
 msgid "Available Qty"
 msgstr ""
 
@@ -6583,9 +6648,9 @@ msgstr ""
 msgid "Available-for-use Date should be after purchase date"
 msgstr ""
 
-#: erpnext/stock/report/stock_ageing/stock_ageing.py:168
-#: erpnext/stock/report/stock_ageing/stock_ageing.py:202
-#: erpnext/stock/report/stock_balance/stock_balance.py:516
+#: erpnext/stock/report/stock_ageing/stock_ageing.py:173
+#: erpnext/stock/report/stock_ageing/stock_ageing.py:207
+#: erpnext/stock/report/stock_balance/stock_balance.py:594
 msgid "Average Age"
 msgstr ""
 
@@ -7026,7 +7091,7 @@ msgstr ""
 msgid "Balance (Dr - Cr)"
 msgstr ""
 
-#: erpnext/accounts/report/general_ledger/general_ledger.py:636
+#: erpnext/accounts/report/general_ledger/general_ledger.py:709
 msgid "Balance ({0})"
 msgstr ""
 
@@ -7042,10 +7107,11 @@ msgstr ""
 msgid "Balance In Base Currency"
 msgstr ""
 
-#: erpnext/stock/report/available_batch_report/available_batch_report.py:63
-#: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:90
-#: erpnext/stock/report/stock_balance/stock_balance.py:444
-#: erpnext/stock/report/stock_ledger/stock_ledger.py:250
+#: erpnext/stock/report/available_batch_report/available_batch_report.py:62
+#: erpnext/stock/report/available_serial_no/available_serial_no.py:126
+#: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:84
+#: erpnext/stock/report/stock_balance/stock_balance.py:520
+#: erpnext/stock/report/stock_ledger/stock_ledger.py:314
 msgid "Balance Qty"
 msgstr ""
 
@@ -7084,8 +7150,15 @@ msgstr ""
 msgid "Balance Stock Value"
 msgstr ""
 
-#: erpnext/stock/report/stock_balance/stock_balance.py:451
-#: erpnext/stock/report/stock_ledger/stock_ledger.py:307
+#. Label of the balance_type (Select) field in DocType 'Financial Report Row'
+#: erpnext/accounts/doctype/financial_report_row/financial_report_row.json
+msgid "Balance Type"
+msgstr ""
+
+#: erpnext/stock/report/available_serial_no/available_serial_no.py:174
+#: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:86
+#: erpnext/stock/report/stock_balance/stock_balance.py:528
+#: erpnext/stock/report/stock_ledger/stock_ledger.py:371
 msgid "Balance Value"
 msgstr ""
 
@@ -7679,9 +7752,9 @@ msgstr ""
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:89
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:115
-#: erpnext/public/js/controllers/transaction.js:2354
-#: erpnext/public/js/utils/barcode_scanner.js:260
-#: erpnext/public/js/utils/serial_no_batch_selector.js:438
+#: erpnext/public/js/controllers/transaction.js:2944
+#: erpnext/public/js/utils/barcode_scanner.js:281
+#: erpnext/public/js/utils/serial_no_batch_selector.js:439
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
 #: erpnext/stock/doctype/item_price/item_price.json
 #: erpnext/stock/doctype/packed_item/packed_item.json
@@ -7706,11 +7779,11 @@ msgstr ""
 msgid "Batch No"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:848
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1187
 msgid "Batch No is mandatory"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2564
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:3484
 msgid "Batch No {0} does not exists"
 msgstr ""
 
@@ -7718,7 +7791,7 @@ msgstr ""
 msgid "Batch No {0} is linked with Item {1} which has serial no. Please scan serial no instead."
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:344
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:491
 msgid "Batch No {0} is not present in the original {1} {2}, hence you can't return it against the {1} {2}"
 msgstr ""
 
@@ -7733,7 +7806,7 @@ msgstr ""
 msgid "Batch Nos"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1402
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2009
 msgid "Batch Nos are created successfully"
 msgstr ""
 
@@ -7836,7 +7909,7 @@ msgstr ""
 #. Label of the bill_date (Date) field in DocType 'Journal Entry'
 #. Label of the bill_date (Date) field in DocType 'Subcontracting Receipt'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1079
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1256
 #: erpnext/accounts/report/purchase_register/purchase_register.py:214
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Bill Date"
@@ -7845,7 +7918,7 @@ msgstr ""
 #. Label of the bill_no (Data) field in DocType 'Journal Entry'
 #. Label of the bill_no (Data) field in DocType 'Subcontracting Receipt'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1078
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1255
 #: erpnext/accounts/report/purchase_register/purchase_register.py:213
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Bill No"
@@ -7877,10 +7950,10 @@ msgstr ""
 #: erpnext/accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.py:51
 #: erpnext/accounts/report/received_items_to_be_billed/received_items_to_be_billed.py:51
 #: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:125
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:127
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:189
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:283
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:107
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:108
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.py:209
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.py:298
 msgid "Billed Amount"
@@ -8440,7 +8513,7 @@ msgstr ""
 msgid "Brokerage"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:143
+#: erpnext/manufacturing/doctype/bom/bom.js:231
 msgid "Browse BOM"
 msgstr ""
 
@@ -9043,7 +9116,8 @@ msgstr ""
 msgid "Can refer row only if the charge type is 'On Previous Row Amount' or 'Previous Row Total'"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:151
+#: erpnext/setup/doctype/company/company.py:206
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:181
 msgid "Can't change the valuation method, as there are transactions against some items which do not have its own valuation method"
 msgstr ""
 
@@ -9246,7 +9320,15 @@ msgstr ""
 msgid "Cannot cancel the transaction. Reposting of item valuation on submission is not completed yet."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:924
+#: erpnext/controllers/subcontracting_inward_controller.py:592
+msgid "Cannot cancel this Manufacturing Stock Entry as quantity of Finished Good produced cannot be less than quantity delivered in the linked Subcontracting Inward Order."
+msgstr ""
+
+#: erpnext/accounts/doctype/journal_entry/journal_entry.py:576
+msgid "Cannot cancel this document as it is linked with the submitted Asset Value Adjustment <b>{0}</b>. Please cancel the Asset Value Adjustment to continue."
+msgstr ""
+
+#: erpnext/controllers/buying_controller.py:1141
 msgid "Cannot cancel this document as it is linked with the submitted asset {asset_link}. Please cancel the asset to continue."
 msgstr ""
 
@@ -9302,8 +9384,8 @@ msgstr ""
 msgid "Cannot create Stock Reservation Entries for future dated Purchase Receipts."
 msgstr ""
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:1670
-#: erpnext/stock/doctype/pick_list/pick_list.py:182
+#: erpnext/selling/doctype/sales_order/sales_order.py:1900
+#: erpnext/stock/doctype/pick_list/pick_list.py:257
 msgid "Cannot create a pick list for Sales Order {0} because it has reserved stock. Please unreserve the stock in order to create a pick list."
 msgstr ""
 
@@ -9336,12 +9418,28 @@ msgstr ""
 msgid "Cannot disable batch wise valuation for FIFO valuation method."
 msgstr ""
 
-#: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:101
-msgid "Cannot enqueue multi docs for one company. {0} is already queued/running for company: {1}"
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:146
+msgid "Cannot disable Serial and Batch No for Item, as there are existing records for serial / batch."
 msgstr ""
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:685
-#: erpnext/selling/doctype/sales_order/sales_order.py:708
+#: erpnext/setup/doctype/company/company.py:560
+msgid "Cannot disable perpetual inventory, as there are existing Stock Ledger Entries for the company {0}. Please cancel the stock transactions first and try again."
+msgstr ""
+
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:127
+msgid "Cannot disable {0} as it may lead to incorrect stock valuation."
+msgstr ""
+
+#: erpnext/manufacturing/doctype/work_order/work_order.py:711
+msgid "Cannot disassemble more than produced quantity."
+msgstr ""
+
+#: erpnext/setup/doctype/company/company.py:222
+msgid "Cannot enable Item-wise Inventory Account, as there are existing Stock Ledger Entries for the company {0} with Warehouse-wise Inventory Account. Please cancel the stock transactions first and try again."
+msgstr ""
+
+#: erpnext/selling/doctype/sales_order/sales_order.py:785
+#: erpnext/selling/doctype/sales_order/sales_order.py:808
 msgid "Cannot ensure delivery by Serial No as Item {0} is added with and without Ensure Delivery by Serial No."
 msgstr ""
 
@@ -9391,12 +9489,16 @@ msgstr ""
 msgid "Cannot retrieve link token. Check Error Log for more information"
 msgstr ""
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1467
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1646
-#: erpnext/accounts/doctype/payment_entry/payment_entry.py:1876
-#: erpnext/controllers/accounts_controller.py:2892
-#: erpnext/public/js/controllers/accounts.js:94
-#: erpnext/public/js/controllers/taxes_and_totals.js:457
+#: erpnext/selling/doctype/customer/customer.py:368
+msgid "Cannot select a Group type Customer Group. Please select a non-group Customer Group."
+msgstr ""
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1523
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1701
+#: erpnext/accounts/doctype/payment_entry/payment_entry.py:1827
+#: erpnext/controllers/accounts_controller.py:3196
+#: erpnext/public/js/controllers/accounts.js:112
+#: erpnext/public/js/controllers/taxes_and_totals.js:531
 msgid "Cannot select charge type as 'On Previous Row Amount' or 'On Previous Row Total' for first row"
 msgstr ""
 
@@ -9631,9 +9733,46 @@ msgstr ""
 msgid "Catch All"
 msgstr ""
 
-#. Label of the category (Link) field in DocType 'UOM Conversion Factor'
-#: erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.json
-msgid "Category"
+#. Label of the categorize_by (Select) field in DocType 'Process Statement Of
+#. Accounts'
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
+msgid "Categorize By"
+msgstr ""
+
+#: erpnext/accounts/report/general_ledger/general_ledger.js:117
+#: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:80
+msgid "Categorize by"
+msgstr ""
+
+#: erpnext/accounts/report/general_ledger/general_ledger.js:130
+msgid "Categorize by Account"
+msgstr ""
+
+#: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:84
+msgid "Categorize by Item"
+msgstr ""
+
+#: erpnext/accounts/report/general_ledger/general_ledger.js:134
+msgid "Categorize by Party"
+msgstr ""
+
+#: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:83
+#: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:86
+msgid "Categorize by Supplier"
+msgstr ""
+
+#. Option for the 'Categorize By' (Select) field in DocType 'Process Statement
+#. Of Accounts'
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
+#: erpnext/accounts/report/general_ledger/general_ledger.js:122
+msgid "Categorize by Voucher"
+msgstr ""
+
+#. Option for the 'Categorize By' (Select) field in DocType 'Process Statement
+#. Of Accounts'
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
+#: erpnext/accounts/report/general_ledger/general_ledger.js:126
+msgid "Categorize by Voucher (Consolidated)"
 msgstr ""
 
 #. Label of the category_details_section (Section Break) field in DocType 'Tax
@@ -9976,7 +10115,7 @@ msgstr ""
 
 #. Label of the reference_date (Date) field in DocType 'Payment Entry'
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
-#: erpnext/public/js/controllers/transaction.js:2265
+#: erpnext/public/js/controllers/transaction.js:2855
 msgid "Cheque/Reference Date"
 msgstr ""
 
@@ -10024,7 +10163,7 @@ msgstr ""
 
 #. Label of the child_row_reference (Data) field in DocType 'Quality
 #. Inspection'
-#: erpnext/public/js/controllers/transaction.js:2360
+#: erpnext/public/js/controllers/transaction.js:2950
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Child Row Reference"
 msgstr ""
@@ -10780,7 +10919,7 @@ msgstr ""
 #: erpnext/buying/doctype/supplier/supplier.json
 #: erpnext/buying/doctype/supplier_quotation/supplier_quotation.json
 #: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.js:8
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:132
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:134
 #: erpnext/buying/report/procurement_tracker/procurement_tracker.js:8
 #: erpnext/buying/report/purchase_analytics/purchase_analytics.js:49
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.js:8
@@ -10843,7 +10982,7 @@ msgstr ""
 #: erpnext/selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.js:16
 #: erpnext/selling/report/customer_credit_balance/customer_credit_balance.js:8
 #: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.js:8
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:114
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:115
 #: erpnext/selling/report/lost_quotations/lost_quotations.js:8
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.js:8
 #: erpnext/selling/report/pending_so_items_for_purchase_request/pending_so_items_for_purchase_request.py:46
@@ -10913,7 +11052,7 @@ msgstr ""
 #: erpnext/stock/report/stock_analytics/stock_analytics.js:41
 #: erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.js:7
 #: erpnext/stock/report/stock_balance/stock_balance.js:8
-#: erpnext/stock/report/stock_balance/stock_balance.py:505
+#: erpnext/stock/report/stock_balance/stock_balance.py:583
 #: erpnext/stock/report/stock_ledger/stock_ledger.js:8
 #: erpnext/stock/report/stock_ledger/stock_ledger.py:357
 #: erpnext/stock/report/stock_ledger_variance/stock_ledger_variance.js:18
@@ -11493,7 +11632,7 @@ msgstr ""
 msgid "Connections"
 msgstr ""
 
-#: erpnext/accounts/report/general_ledger/general_ledger.js:175
+#: erpnext/accounts/report/general_ledger/general_ledger.js:176
 msgid "Consider Accounting Dimensions"
 msgstr ""
 
@@ -12077,7 +12216,8 @@ msgstr ""
 #: erpnext/manufacturing/doctype/bom_creator_item/bom_creator_item.json
 #: erpnext/manufacturing/doctype/bom_item/bom_item.json
 #: erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
-#: erpnext/public/js/utils.js:803
+#: erpnext/public/js/utils.js:902
+#: erpnext/selling/doctype/delivery_schedule_item/delivery_schedule_item.json
 #: erpnext/stock/doctype/packed_item/packed_item.json
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.json
@@ -12322,13 +12462,13 @@ msgstr ""
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:28
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:40
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:30
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1065
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:40
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1242
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:47
 #: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.js:42
-#: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:197
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:97
-#: erpnext/accounts/report/general_ledger/general_ledger.js:153
-#: erpnext/accounts/report/general_ledger/general_ledger.py:696
+#: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:204
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:98
+#: erpnext/accounts/report/general_ledger/general_ledger.js:154
+#: erpnext/accounts/report/general_ledger/general_ledger.py:783
 #: erpnext/accounts/report/gross_profit/gross_profit.js:68
 #: erpnext/accounts/report/gross_profit/gross_profit.py:364
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:307
@@ -12922,7 +13062,15 @@ msgstr ""
 msgid "Create Payment Entry"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:723
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:860
+msgid "Create Payment Entry for Consolidated POS Invoices."
+msgstr ""
+
+#: erpnext/public/js/controllers/transaction.js:517
+msgid "Create Payment Request"
+msgstr ""
+
+#: erpnext/manufacturing/doctype/work_order/work_order.js:794
 msgid "Create Pick List"
 msgstr ""
 
@@ -13035,7 +13183,7 @@ msgstr ""
 msgid "Create a variant with the template image."
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1868
+#: erpnext/stock/stock_ledger.py:2072
 msgid "Create an incoming stock transaction for the Item."
 msgstr ""
 
@@ -13122,7 +13270,11 @@ msgstr ""
 msgid "Creating User..."
 msgstr ""
 
-#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:284
+#: erpnext/setup/setup_wizard/setup_wizard.py:36
+msgid "Creating demo data"
+msgstr ""
+
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:305
 msgid "Creating {} out of {} {}"
 msgstr ""
 
@@ -13168,11 +13320,11 @@ msgstr ""
 msgid "Credit"
 msgstr ""
 
-#: erpnext/accounts/report/general_ledger/general_ledger.py:653
+#: erpnext/accounts/report/general_ledger/general_ledger.py:727
 msgid "Credit (Transaction)"
 msgstr ""
 
-#: erpnext/accounts/report/general_ledger/general_ledger.py:630
+#: erpnext/accounts/report/general_ledger/general_ledger.py:702
 msgid "Credit ({0})"
 msgstr ""
 
@@ -13243,7 +13395,7 @@ msgstr ""
 msgid "Credit Limit"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:557
+#: erpnext/selling/doctype/customer/customer.py:643
 msgid "Credit Limit Crossed"
 msgstr ""
 
@@ -13288,9 +13440,9 @@ msgstr ""
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:174
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:147
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1088
-#: erpnext/controllers/sales_and_purchase_return.py:362
-#: erpnext/setup/setup_wizard/operations/install_fixtures.py:288
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1265
+#: erpnext/controllers/sales_and_purchase_return.py:453
+#: erpnext/setup/setup_wizard/operations/install_fixtures.py:303
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:89
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
 msgid "Credit Note"
@@ -13332,16 +13484,16 @@ msgstr ""
 msgid "Credit in Company Currency"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:523
-#: erpnext/selling/doctype/customer/customer.py:578
+#: erpnext/selling/doctype/customer/customer.py:609
+#: erpnext/selling/doctype/customer/customer.py:666
 msgid "Credit limit has been crossed for customer {0} ({1}/{2})"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:341
+#: erpnext/selling/doctype/customer/customer.py:395
 msgid "Credit limit is already defined for the Company {0}"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:577
+#: erpnext/selling/doctype/customer/customer.py:665
 msgid "Credit limit reached for customer {0}"
 msgstr ""
 
@@ -13392,7 +13544,7 @@ msgstr ""
 msgid "Criteria weights must add up to 100%"
 msgstr ""
 
-#: erpnext/accounts/doctype/accounts_settings/accounts_settings.py:133
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.py:178
 msgid "Cron Interval should be between 1 and 59 Min"
 msgstr ""
 
@@ -13932,7 +14084,7 @@ msgstr ""
 #: erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.js:7
 #: erpnext/selling/report/inactive_customers/inactive_customers.py:74
 #: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.js:47
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:72
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:73
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.js:37
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:19
 #: erpnext/selling/report/pending_so_items_for_purchase_request/pending_so_items_for_purchase_request.py:41
@@ -14035,7 +14187,7 @@ msgstr ""
 #. Label of the customer_contact_display (Small Text) field in DocType
 #. 'Purchase Order'
 #. Label of the customer_contact (Small Text) field in DocType 'Delivery Stop'
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1059
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1236
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
 #: erpnext/stock/doctype/delivery_stop/delivery_stop.json
 msgid "Customer Contact"
@@ -14130,14 +14282,14 @@ msgstr ""
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/tax_rule/tax_rule.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:100
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1116
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:81
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:185
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:55
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:171
-#: erpnext/accounts/report/gross_profit/gross_profit.py:392
-#: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:210
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:104
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1293
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:85
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:187
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:56
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:163
+#: erpnext/accounts/report/gross_profit/gross_profit.py:423
+#: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:208
 #: erpnext/accounts/report/sales_register/sales_register.js:27
 #: erpnext/accounts/report/sales_register/sales_register.py:202
 #: erpnext/crm/doctype/opportunity/opportunity.json
@@ -14151,7 +14303,7 @@ msgstr ""
 #: erpnext/selling/doctype/quotation/quotation.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/selling/report/inactive_customers/inactive_customers.py:77
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:80
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:81
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.js:30
 #: erpnext/selling/workspace/selling/selling.json
 #: erpnext/setup/doctype/customer_group/customer_group.json
@@ -14194,7 +14346,7 @@ msgstr ""
 msgid "Customer Items"
 msgstr ""
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1107
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1284
 msgid "Customer LPO"
 msgstr ""
 
@@ -14240,9 +14392,9 @@ msgstr ""
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/process_statement_of_accounts_customer/process_statement_of_accounts_customer.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1049
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:156
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:91
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1225
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:157
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:92
 #: erpnext/accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.py:35
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:230
 #: erpnext/accounts/report/sales_register/sales_register.py:193
@@ -14257,7 +14409,7 @@ msgstr ""
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 #: erpnext/selling/report/customer_credit_balance/customer_credit_balance.py:74
 #: erpnext/selling/report/inactive_customers/inactive_customers.py:75
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:78
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:79
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/stock/doctype/item_customer_detail/item_customer_detail.json
 #: erpnext/stock/doctype/pick_list/pick_list.json
@@ -14850,11 +15002,11 @@ msgstr ""
 msgid "Debit"
 msgstr ""
 
-#: erpnext/accounts/report/general_ledger/general_ledger.py:646
+#: erpnext/accounts/report/general_ledger/general_ledger.py:720
 msgid "Debit (Transaction)"
 msgstr ""
 
-#: erpnext/accounts/report/general_ledger/general_ledger.py:624
+#: erpnext/accounts/report/general_ledger/general_ledger.py:695
 msgid "Debit ({0})"
 msgstr ""
 
@@ -14891,10 +15043,11 @@ msgstr ""
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:176
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:147
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1091
-#: erpnext/controllers/sales_and_purchase_return.py:366
-#: erpnext/setup/setup_wizard/operations/install_fixtures.py:289
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.js:61
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1268
+#: erpnext/controllers/sales_and_purchase_return.py:457
+#: erpnext/setup/setup_wizard/operations/install_fixtures.py:304
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.js:45
+#: erpnext/workspace_sidebar/invoicing.json
 msgid "Debit Note"
 msgstr ""
 
@@ -15769,7 +15922,12 @@ msgstr ""
 msgid "Delivered Qty"
 msgstr ""
 
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:101
+#. Label of the delivered_qty (Float) field in DocType 'Pick List Item'
+#: erpnext/stock/doctype/pick_list_item/pick_list_item.json
+msgid "Delivered Qty (in Stock UOM)"
+msgstr ""
+
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:102
 msgid "Delivered Quantity"
 msgstr ""
 
@@ -15790,8 +15948,13 @@ msgstr ""
 
 #. Label of the delivery_date (Date) field in DocType 'Sales Order'
 #. Label of the delivery_date (Date) field in DocType 'Sales Order Item'
-#: erpnext/public/js/utils.js:796
-#: erpnext/selling/doctype/sales_order/sales_order.js:1072
+#: erpnext/manufacturing/doctype/master_production_schedule_item/master_production_schedule_item.json
+#: erpnext/manufacturing/doctype/sales_forecast_item/sales_forecast_item.json
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1066
+#: erpnext/public/js/utils.js:895
+#: erpnext/selling/doctype/delivery_schedule_item/delivery_schedule_item.json
+#: erpnext/selling/doctype/sales_order/sales_order.js:624
+#: erpnext/selling/doctype/sales_order/sales_order.js:1490
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.py:321
@@ -15887,7 +16050,7 @@ msgstr ""
 msgid "Delivery Note {0} is not submitted"
 msgstr ""
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1111
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1288
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:73
 msgid "Delivery Notes"
 msgstr ""
@@ -16577,7 +16740,7 @@ msgstr ""
 #: erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 #: erpnext/accounts/doctype/bisect_nodes/bisect_nodes.json
 #: erpnext/accounts/doctype/pos_closing_entry_detail/pos_closing_entry_detail.json
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:171
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:173
 #: erpnext/public/js/bank_reconciliation_tool/number_card.js:30
 #: erpnext/stock/report/incorrect_balance_qty_after_transaction/incorrect_balance_qty_after_transaction.py:130
 #: erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py:35
@@ -17361,6 +17524,10 @@ msgstr ""
 msgid "Do Not Use Batch-wise Valuation"
 msgstr ""
 
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:128
+msgid "Do Not Use Batchwise Valuation"
+msgstr ""
+
 #. Description of the 'Hide Currency Symbol' (Select) field in DocType 'Global
 #. Defaults'
 #: erpnext/setup/doctype/global_defaults/global_defaults.json
@@ -18024,11 +18191,11 @@ msgstr ""
 msgid "Each Transaction"
 msgstr ""
 
-#: erpnext/stock/report/stock_ageing/stock_ageing.py:174
+#: erpnext/stock/report/stock_ageing/stock_ageing.py:179
 msgid "Earliest"
 msgstr ""
 
-#: erpnext/stock/report/stock_balance/stock_balance.py:517
+#: erpnext/stock/report/stock_balance/stock_balance.py:595
 msgid "Earliest Age"
 msgstr ""
 
@@ -18910,7 +19077,7 @@ msgstr ""
 msgid "Enter the opening stock units."
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:859
+#: erpnext/manufacturing/doctype/bom/bom.js:990
 msgid "Enter the quantity of the Item that will be manufactured from this Bill of Materials."
 msgstr ""
 
@@ -18997,27 +19164,7 @@ msgstr ""
 msgid "Error Description"
 msgstr ""
 
-#. Label of the error_log (Long Text) field in DocType 'Process Payment
-#. Reconciliation'
-#. Label of the error_log (Text) field in DocType 'BOM Creator'
-#. Label of the error_log (Link) field in DocType 'BOM Update Log'
-#. Label of the error_log (Long Text) field in DocType 'Transaction Deletion
-#. Record'
-#. Label of the error_log (Long Text) field in DocType 'Repost Item Valuation'
-#: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
-#: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.json
-#: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json
-#: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json
-msgid "Error Log"
-msgstr ""
-
-#. Label of the error_message (Text) field in DocType 'Period Closing Voucher'
-#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.json
-msgid "Error Message"
-msgstr ""
-
-#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:274
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:295
 msgid "Error Occurred"
 msgstr ""
 
@@ -19123,7 +19270,7 @@ msgstr ""
 msgid "Example: ABCD.#####. If series is set and Batch No is not mentioned in transactions, then automatic batch number will be created based on this series. If you always want to explicitly mention Batch No for this item, leave this blank. Note: this setting will take priority over the Naming Series Prefix in Stock Settings."
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:2155
+#: erpnext/stock/stock_ledger.py:2335
 msgid "Example: Serial No {0} reserved in {1}."
 msgstr ""
 
@@ -19554,23 +19701,9 @@ msgstr ""
 msgid "Expenses Included In Valuation"
 msgstr ""
 
-#. Label of the experimental_section (Section Break) field in DocType 'Selling
-#. Settings'
-#: erpnext/selling/doctype/selling_settings/selling_settings.json
-msgid "Experimental"
-msgstr ""
-
-#. Option for the 'Status' (Select) field in DocType 'Supplier Quotation'
-#. Option for the 'Status' (Select) field in DocType 'Quotation'
-#. Option for the 'Status' (Select) field in DocType 'Serial No'
-#: erpnext/buying/doctype/supplier_quotation/supplier_quotation.json
-#: erpnext/buying/doctype/supplier_quotation/supplier_quotation_list.js:9
-#: erpnext/selling/doctype/quotation/quotation.json
-#: erpnext/selling/doctype/quotation/quotation_list.js:38
-#: erpnext/stock/doctype/batch/batch_list.js:11
-#: erpnext/stock/doctype/item/item_list.js:18
-#: erpnext/stock/doctype/serial_no/serial_no.json
-msgid "Expired"
+#: erpnext/stock/doctype/pick_list/pick_list.py:309
+#: erpnext/stock/doctype/stock_entry/stock_entry.js:409
+msgid "Expired Batches"
 msgstr ""
 
 #: erpnext/stock/doctype/pick_list/pick_list.py:233
@@ -19877,6 +20010,12 @@ msgstr ""
 msgid "Fetch Overdue Payments"
 msgstr ""
 
+#. Label of the fetch_payment_schedule_in_payment_request (Check) field in
+#. DocType 'Accounts Settings'
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+msgid "Fetch Payment Schedule In Payment Request"
+msgstr ""
+
 #: erpnext/accounts/doctype/subscription/subscription.js:36
 msgid "Fetch Subscription Updates"
 msgstr ""
@@ -19917,7 +20056,7 @@ msgid "Fetching Error"
 msgstr ""
 
 #: erpnext/accounts/doctype/dunning/dunning.js:135
-#: erpnext/public/js/controllers/transaction.js:1215
+#: erpnext/public/js/controllers/transaction.js:1597
 msgid "Fetching exchange rates ..."
 msgstr ""
 
@@ -20191,7 +20330,8 @@ msgstr ""
 
 #. Label of the fg_item (Link) field in DocType 'Subcontracting Order Service
 #. Item'
-#: erpnext/public/js/utils.js:822
+#: erpnext/public/js/utils.js:921
+#: erpnext/subcontracting/doctype/subcontracting_inward_order_service_item/subcontracting_inward_order_service_item.json
 #: erpnext/subcontracting/doctype/subcontracting_order_service_item/subcontracting_order_service_item.json
 msgid "Finished Good Item"
 msgstr ""
@@ -20200,7 +20340,7 @@ msgstr ""
 msgid "Finished Good Item Code"
 msgstr ""
 
-#: erpnext/public/js/utils.js:840
+#: erpnext/public/js/utils.js:939
 msgid "Finished Good Item Qty"
 msgstr ""
 
@@ -20533,7 +20673,7 @@ msgstr ""
 msgid "Following Material Requests have been raised automatically based on Item's re-order level"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:748
+#: erpnext/selling/doctype/customer/customer.py:836
 msgid "Following fields are mandatory to create address:"
 msgstr ""
 
@@ -20679,7 +20819,11 @@ msgstr ""
 msgid "For individual supplier"
 msgstr ""
 
-#: erpnext/controllers/status_updater.py:272
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:376
+msgid "For item <b>{0}</b>, only <b>{1}</b> asset have been created or linked to <b>{2}</b>. Please create or link <b>{3}</b> more asset with the respective document."
+msgstr ""
+
+#: erpnext/controllers/status_updater.py:287
 msgid "For item {0}, rate must be a positive number. To Allow negative rates, enable {1} in {2}"
 msgstr ""
 
@@ -20718,7 +20862,12 @@ msgstr ""
 msgid "For the item {0}, the quantity should be {1} according to the BOM {2}."
 msgstr ""
 
-#: erpnext/controllers/stock_controller.py:302
+#: erpnext/public/js/controllers/transaction.js:1407
+msgctxt "Clear payment terms template and/or payment schedule when due date is changed"
+msgid "For the new {0} to take effect, would you like to clear the current {1}?"
+msgstr ""
+
+#: erpnext/controllers/stock_controller.py:442
 msgid "For the {0}, no stock is available for the return in the warehouse {1}."
 msgstr ""
 
@@ -21440,14 +21589,14 @@ msgstr ""
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:186
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:155
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1103
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:177
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1280
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:179
 msgid "Future Payment Amount"
 msgstr ""
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:185
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:154
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1102
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1279
 msgid "Future Payment Ref"
 msgstr ""
 
@@ -21465,8 +21614,12 @@ msgstr ""
 msgid "G - D"
 msgstr ""
 
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:170
-#: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:238
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:16
+msgid "GENERAL LEDGER"
+msgstr ""
+
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:172
+#: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:250
 msgid "GL Balance"
 msgstr ""
 
@@ -22295,7 +22448,7 @@ msgstr ""
 msgid "Group Same Items"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:130
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:156
 msgid "Group Warehouses cannot be used in transactions. Please change the value of {0}"
 msgstr ""
 
@@ -22636,7 +22789,7 @@ msgstr ""
 msgid "Here are the error logs for the aforementioned failed depreciation entries: {0}"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1853
+#: erpnext/stock/stock_ledger.py:2057
 msgid "Here are the options to proceed:"
 msgstr ""
 
@@ -23117,8 +23270,26 @@ msgstr ""
 msgid "If more than one package of the same type (for print)"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1863
+#: erpnext/accounts/doctype/pricing_rule/pricing_rule.js:103
+msgid "If multiple Pricing Rules continue to prevail, users are asked to set Priority manually to resolve conflict."
+msgstr ""
+
+#. Description of the 'Automatically Add Taxes from Taxes and Charges Template'
+#. (Check) field in DocType 'Accounts Settings'
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+msgid "If no taxes are set, and Taxes and Charges Template is selected, the system will automatically apply the taxes from the chosen template."
+msgstr ""
+
+#: erpnext/stock/stock_ledger.py:2067
 msgid "If not, you can Cancel / Submit this entry"
+msgstr ""
+
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:197
+msgid "If party does not exist, create it using the Customer Name field."
+msgstr ""
+
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:198
+msgid "If party does not exist, create it using the Supplier Name field."
 msgstr ""
 
 #. Description of the 'Free Item Rate' (Currency) field in DocType 'Pricing
@@ -23142,7 +23313,7 @@ msgstr ""
 msgid "If the account is frozen, entries are allowed to restricted users."
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1856
+#: erpnext/stock/stock_ledger.py:2060
 msgid "If the item is transacting as a Zero Valuation Rate item in this entry, please enable 'Allow Zero Valuation Rate' in the {0} Item table."
 msgstr ""
 
@@ -23239,7 +23410,7 @@ msgstr ""
 msgid "If you still want to proceed, please disable 'Skip Available Sub Assembly Items' checkbox."
 msgstr ""
 
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1703
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1844
 msgid "If you still want to proceed, please enable {0}."
 msgstr ""
 
@@ -23311,15 +23482,15 @@ msgstr ""
 #. Label of the ignore_exchange_rate_revaluation_journals (Check) field in
 #. DocType 'Process Statement Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
-#: erpnext/accounts/report/general_ledger/general_ledger.js:212
-msgid "Ignore Exchange Rate Revaluation Journals"
+#: erpnext/accounts/report/general_ledger/general_ledger.js:218
+msgid "Ignore Exchange Rate Revaluation and Gain / Loss Journals"
 msgstr ""
 
 #: erpnext/selling/doctype/sales_order/sales_order.js:976
 msgid "Ignore Existing Ordered Qty"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1695
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1836
 msgid "Ignore Existing Projected Quantity"
 msgstr ""
 
@@ -23362,7 +23533,8 @@ msgstr ""
 #. Label of the ignore_cr_dr_notes (Check) field in DocType 'Process Statement
 #. Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
-#: erpnext/accounts/report/general_ledger/general_ledger.js:217
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:120
+#: erpnext/accounts/report/general_ledger/general_ledger.js:223
 msgid "Ignore System Generated Credit / Debit Notes"
 msgstr ""
 
@@ -23676,33 +23848,10 @@ msgstr ""
 msgid "In Production"
 msgstr ""
 
-#. Option for the 'GL Entry Processing Status' (Select) field in DocType
-#. 'Period Closing Voucher'
-#. Option for the 'Status' (Select) field in DocType 'Email Campaign'
-#. Option for the 'Status' (Select) field in DocType 'BOM Creator'
-#. Option for the 'Status' (Select) field in DocType 'BOM Update Log'
-#. Option for the 'Status' (Select) field in DocType 'Repost Item Valuation'
-#. Option for the 'Tracking Status' (Select) field in DocType 'Shipment'
-#. Option for the 'Status' (Select) field in DocType 'Stock Closing Entry'
-#. Option for the 'Status' (Select) field in DocType 'Call Log'
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:52
-#: erpnext/accounts/doctype/ledger_merge/ledger_merge.js:19
-#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:45
-#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.json
-#: erpnext/crm/doctype/email_campaign/email_campaign.json
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
-#: erpnext/manufacturing/doctype/bom_creator/bom_creator_list.js:7
-#: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.json
-#: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json
-#: erpnext/stock/doctype/shipment/shipment.json
-#: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.json
-#: erpnext/telephony/doctype/call_log/call_log.json
-msgid "In Progress"
-msgstr ""
-
-#: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:88
-#: erpnext/stock/report/stock_balance/stock_balance.py:472
-#: erpnext/stock/report/stock_ledger/stock_ledger.py:236
+#: erpnext/stock/report/available_serial_no/available_serial_no.py:112
+#: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:82
+#: erpnext/stock/report/stock_balance/stock_balance.py:550
+#: erpnext/stock/report/stock_ledger/stock_ledger.py:300
 msgid "In Qty"
 msgstr ""
 
@@ -23733,7 +23882,7 @@ msgstr ""
 msgid "In Transit Warehouse"
 msgstr ""
 
-#: erpnext/stock/report/stock_balance/stock_balance.py:478
+#: erpnext/stock/report/stock_balance/stock_balance.py:556
 msgid "In Value"
 msgstr ""
 
@@ -23923,9 +24072,11 @@ msgstr ""
 #: erpnext/accounts/report/balance_sheet/balance_sheet.js:29
 #: erpnext/accounts/report/cash_flow/cash_flow.js:19
 #: erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.js:131
-#: erpnext/accounts/report/general_ledger/general_ledger.js:186
-#: erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.js:30
-#: erpnext/accounts/report/trial_balance/trial_balance.js:104
+#: erpnext/accounts/report/consolidated_trial_balance/consolidated_trial_balance.js:85
+#: erpnext/accounts/report/custom_financial_statement/custom_financial_statement.js:29
+#: erpnext/accounts/report/general_ledger/general_ledger.js:187
+#: erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.js:46
+#: erpnext/accounts/report/trial_balance/trial_balance.js:105
 msgid "Include Default FB Entries"
 msgstr ""
 
@@ -24133,6 +24284,14 @@ msgstr ""
 msgid "Incoming call from {0}"
 msgstr ""
 
+#: erpnext/stock/doctype/stock_settings/stock_settings.js:68
+msgid "Incompatible Setting Detected"
+msgstr ""
+
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:197
+msgid "Incorrect Account"
+msgstr ""
+
 #. Name of a report
 #: erpnext/stock/report/incorrect_balance_qty_after_transaction/incorrect_balance_qty_after_transaction.json
 msgid "Incorrect Balance Qty After Transaction"
@@ -24146,7 +24305,11 @@ msgstr ""
 msgid "Incorrect Check in (group) Warehouse for Reorder"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:762
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:145
+msgid "Incorrect Company"
+msgstr ""
+
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:988
 msgid "Incorrect Component Quantity"
 msgstr ""
 
@@ -24155,7 +24318,7 @@ msgstr ""
 msgid "Incorrect Date"
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:120
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:160
 msgid "Incorrect Invoice"
 msgstr ""
 
@@ -24168,7 +24331,7 @@ msgstr ""
 msgid "Incorrect Payment Type"
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:93
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:116
 msgid "Incorrect Reference Document (Purchase Receipt Item)"
 msgstr ""
 
@@ -24195,8 +24358,9 @@ msgstr ""
 msgid "Incorrect Type of Transaction"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:150
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:133
+#: erpnext/stock/doctype/pick_list/pick_list.py:189
+#: erpnext/stock/doctype/pick_list/pick_list.py:213
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:159
 msgid "Incorrect Warehouse"
 msgstr ""
 
@@ -24459,16 +24623,17 @@ msgstr ""
 msgid "Insufficient Permissions"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:111
-#: erpnext/stock/doctype/pick_list/pick_list.py:127
-#: erpnext/stock/doctype/pick_list/pick_list.py:975
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:737
-#: erpnext/stock/serial_batch_bundle.py:978 erpnext/stock/stock_ledger.py:1550
-#: erpnext/stock/stock_ledger.py:2023
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:463
+#: erpnext/stock/doctype/pick_list/pick_list.py:147
+#: erpnext/stock/doctype/pick_list/pick_list.py:165
+#: erpnext/stock/doctype/pick_list/pick_list.py:1090
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:960
+#: erpnext/stock/serial_batch_bundle.py:1206 erpnext/stock/stock_ledger.py:1748
+#: erpnext/stock/stock_ledger.py:2226
 msgid "Insufficient Stock"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:2038
+#: erpnext/stock/stock_ledger.py:2241
 msgid "Insufficient Stock for Batch"
 msgstr ""
 
@@ -24571,12 +24736,6 @@ msgstr ""
 msgid "Inter Transfer Reference"
 msgstr ""
 
-#. Label of the inter_warehouse_transfer_settings_section (Section Break) field
-#. in DocType 'Stock Settings'
-#: erpnext/stock/doctype/stock_settings/stock_settings.json
-msgid "Inter Warehouse Transfer Settings"
-msgstr ""
-
 #. Label of the interest (Currency) field in DocType 'Overdue Payment'
 #: erpnext/accounts/doctype/overdue_payment/overdue_payment.json
 msgid "Interest"
@@ -24602,7 +24761,7 @@ msgstr ""
 msgid "Internal Customer"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:221
+#: erpnext/selling/doctype/customer/customer.py:256
 msgid "Internal Customer for company {0} already exists"
 msgstr ""
 
@@ -24710,7 +24869,7 @@ msgstr ""
 msgid "Invalid Barcode. There is no Item attached to this barcode."
 msgstr ""
 
-#: erpnext/public/js/controllers/transaction.js:2597
+#: erpnext/public/js/controllers/transaction.js:3211
 msgid "Invalid Blanket Order for the selected Customer and Item"
 msgstr ""
 
@@ -24728,19 +24887,23 @@ msgstr ""
 msgid "Invalid Cost Center"
 msgstr ""
 
-#: erpnext/utilities/doctype/video_settings/video_settings.py:35
-msgid "Invalid Credentials"
+#: erpnext/selling/doctype/customer/customer.py:369
+msgid "Invalid Customer Group"
+msgstr ""
+
+#: erpnext/selling/doctype/sales_order/sales_order.py:418
+msgid "Invalid Delivery Date"
 msgstr ""
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:340
 msgid "Invalid Delivery Date"
 msgstr ""
 
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:395
-msgid "Invalid Discount"
+#: erpnext/controllers/taxes_and_totals.py:840
+msgid "Invalid Discount Amount"
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:107
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:132
 msgid "Invalid Document"
 msgstr ""
 
@@ -24820,6 +24983,10 @@ msgstr ""
 msgid "Invalid Quantity"
 msgstr ""
 
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:483
+msgid "Invalid Query"
+msgstr ""
+
 #: erpnext/selling/page/point_of_sale/pos_past_order_summary.js:198
 msgid "Invalid Return"
 msgstr ""
@@ -24871,10 +25038,14 @@ msgstr ""
 msgid "Invalid result key. Response:"
 msgstr ""
 
-#: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py:110
-#: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py:120
-#: erpnext/accounts/general_ledger.py:791
-#: erpnext/accounts/general_ledger.py:801
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:483
+msgid "Invalid search query"
+msgstr ""
+
+#: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py:109
+#: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py:119
+#: erpnext/accounts/general_ledger.py:864
+#: erpnext/accounts/general_ledger.py:874
 msgid "Invalid value {0} for {1} against account {2}"
 msgstr ""
 
@@ -24965,7 +25136,11 @@ msgstr ""
 msgid "Invoice Discounting"
 msgstr ""
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1083
+#: erpnext/accounts/doctype/pos_settings/pos_settings.py:56
+msgid "Invoice Document Type Selection Error"
+msgstr ""
+
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1260
 msgid "Invoice Grand Total"
 msgstr ""
 
@@ -25058,9 +25233,9 @@ msgstr ""
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:169
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:144
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1085
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:164
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:109
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1262
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:166
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:194
 msgid "Invoiced Amount"
 msgstr ""
 
@@ -25733,11 +25908,11 @@ msgstr ""
 msgid "It can take upto few hours for accurate stock values to be visible after merging items."
 msgstr ""
 
-#: erpnext/public/js/controllers/transaction.js:2041
+#: erpnext/public/js/controllers/transaction.js:2612
 msgid "It is needed to fetch Item Details."
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:156
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:217
 msgid "It's not possible to distribute charges equally when total amount is zero, please set 'Distribute Charges Based On' as 'Quantity'"
 msgstr ""
 
@@ -25783,9 +25958,9 @@ msgstr ""
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:33
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py:202
 #: erpnext/buying/workspace/buying/buying.json
-#: erpnext/controllers/taxes_and_totals.py:1098
+#: erpnext/controllers/taxes_and_totals.py:1249
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.json
-#: erpnext/manufacturing/doctype/bom/bom.js:938
+#: erpnext/manufacturing/doctype/bom/bom.js:1083
 #: erpnext/manufacturing/doctype/bom/bom.json
 #: erpnext/manufacturing/doctype/plant_floor/plant_floor.js:109
 #: erpnext/manufacturing/doctype/workstation/workstation_job_card.html:25
@@ -26058,11 +26233,11 @@ msgstr ""
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.js:27
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:86
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:119
-#: erpnext/projects/doctype/timesheet/timesheet.js:213
-#: erpnext/public/js/controllers/transaction.js:2316
-#: erpnext/public/js/stock_reservation.js:99
-#: erpnext/public/js/stock_reservation.js:292 erpnext/public/js/utils.js:495
-#: erpnext/public/js/utils.js:651
+#: erpnext/projects/doctype/timesheet/timesheet.js:214
+#: erpnext/public/js/controllers/transaction.js:2906
+#: erpnext/public/js/stock_reservation.js:112
+#: erpnext/public/js/stock_reservation.js:318 erpnext/public/js/utils.js:579
+#: erpnext/public/js/utils.js:736
 #: erpnext/regional/doctype/import_supplier_invoice/import_supplier_invoice.json
 #: erpnext/selling/doctype/installation_note_item/installation_note_item.json
 #: erpnext/selling/doctype/quotation/quotation.js:269
@@ -26252,7 +26427,7 @@ msgstr ""
 #: erpnext/buying/doctype/request_for_quotation_item/request_for_quotation_item.json
 #: erpnext/buying/doctype/supplier_quotation_item/supplier_quotation_item.json
 #: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.js:30
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:39
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:40
 #: erpnext/buying/workspace/buying/buying.json
 #: erpnext/crm/doctype/opportunity_item/opportunity_item.json
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
@@ -26266,7 +26441,7 @@ msgstr ""
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
 #: erpnext/selling/page/point_of_sale/pos_item_selector.js:161
 #: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.js:30
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:35
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:36
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.js:54
 #: erpnext/selling/report/sales_partner_target_variance_based_on_item_group/item_group_wise_sales_target_variance.py:89
 #: erpnext/selling/report/sales_partner_transaction_summary/sales_partner_transaction_summary.js:41
@@ -26296,16 +26471,16 @@ msgstr ""
 #: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.js:20
 #: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:55
 #: erpnext/stock/report/product_bundle_balance/product_bundle_balance.js:37
-#: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:100
-#: erpnext/stock/report/stock_ageing/stock_ageing.py:139
+#: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:99
+#: erpnext/stock/report/stock_ageing/stock_ageing.py:143
 #: erpnext/stock/report/stock_analytics/stock_analytics.js:8
 #: erpnext/stock/report/stock_analytics/stock_analytics.py:38
 #: erpnext/stock/report/stock_balance/stock_balance.js:32
-#: erpnext/stock/report/stock_balance/stock_balance.py:408
-#: erpnext/stock/report/stock_ledger/stock_ledger.js:53
-#: erpnext/stock/report/stock_ledger/stock_ledger.py:264
+#: erpnext/stock/report/stock_balance/stock_balance.py:482
+#: erpnext/stock/report/stock_ledger/stock_ledger.js:71
+#: erpnext/stock/report/stock_ledger/stock_ledger.py:328
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.js:39
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:108
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:114
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.js:33
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:99
 #: erpnext/stock/workspace/stock/stock.json
@@ -26466,7 +26641,7 @@ msgstr ""
 #: erpnext/buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json
 #: erpnext/buying/doctype/request_for_quotation_item/request_for_quotation_item.json
 #: erpnext/buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:33
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:34
 #: erpnext/buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py:204
 #: erpnext/crm/doctype/opportunity_item/opportunity_item.json
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.js:101
@@ -26495,13 +26670,13 @@ msgstr ""
 #: erpnext/manufacturing/report/production_plan_summary/production_plan_summary.py:153
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:359
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:92
-#: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.py:134
-#: erpnext/public/js/controllers/transaction.js:2322
-#: erpnext/public/js/utils.js:739
+#: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.py:138
+#: erpnext/public/js/controllers/transaction.js:2912
+#: erpnext/public/js/utils.js:831
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
 #: erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py:35
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:33
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:34
 #: erpnext/selling/report/pending_so_items_for_purchase_request/pending_so_items_for_purchase_request.py:25
 #: erpnext/stock/doctype/batch/batch.json
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
@@ -26530,12 +26705,14 @@ msgstr ""
 #: erpnext/stock/report/item_prices/item_prices.py:51
 #: erpnext/stock/report/item_shortage_report/item_shortage_report.py:143
 #: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:54
-#: erpnext/stock/report/serial_and_batch_summary/serial_and_batch_summary.py:131
-#: erpnext/stock/report/stock_ageing/stock_ageing.py:136
-#: erpnext/stock/report/stock_analytics/stock_analytics.py:31
-#: erpnext/stock/report/stock_balance/stock_balance.py:406
-#: erpnext/stock/report/stock_ledger/stock_ledger.py:212
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:105
+#: erpnext/stock/report/serial_and_batch_summary/serial_and_batch_summary.py:133
+#: erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py:440
+#: erpnext/stock/report/stock_ageing/stock_ageing.py:140
+#: erpnext/stock/report/stock_analytics/stock_analytics.py:45
+#: erpnext/stock/report/stock_balance/stock_balance.py:480
+#: erpnext/stock/report/stock_ledger/stock_ledger.py:276
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:111
+#: erpnext/stock/report/stock_qty_vs_batch_qty/stock_qty_vs_batch_qty.py:31
 #: erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py:32
 #: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.py:58
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:98
@@ -26619,7 +26796,12 @@ msgstr ""
 msgid "Item Reorder"
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:130
+#. Label of the item_row (Data) field in DocType 'Item Wise Tax Detail'
+#: erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.json
+msgid "Item Row"
+msgstr ""
+
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:170
 msgid "Item Row {0}: {1} {2} does not exist in above '{1}' table"
 msgstr ""
 
@@ -26811,10 +26993,32 @@ msgstr ""
 msgid "Item Wise Tax Detail"
 msgstr ""
 
-#. Label of the item_wise_tax_detail (Code) field in DocType 'Purchase Taxes
-#. and Charges'
-#: erpnext/accounts/doctype/purchase_taxes_and_charges/purchase_taxes_and_charges.json
-msgid "Item Wise Tax Detail "
+#. Label of the item_wise_tax_details (Table) field in DocType 'POS Invoice'
+#. Label of the item_wise_tax_details (Table) field in DocType 'Purchase
+#. Invoice'
+#. Label of the item_wise_tax_details (Table) field in DocType 'Sales Invoice'
+#. Label of the item_wise_tax_details (Table) field in DocType 'Purchase Order'
+#. Label of the item_wise_tax_details (Table) field in DocType 'Supplier
+#. Quotation'
+#. Label of the item_wise_tax_details (Table) field in DocType 'Quotation'
+#. Label of the item_wise_tax_details (Table) field in DocType 'Sales Order'
+#. Label of the item_wise_tax_details (Table) field in DocType 'Delivery Note'
+#. Label of the item_wise_tax_details (Table) field in DocType 'Purchase
+#. Receipt'
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
+#: erpnext/buying/doctype/purchase_order/purchase_order.json
+#: erpnext/buying/doctype/supplier_quotation/supplier_quotation.json
+#: erpnext/selling/doctype/quotation/quotation.json
+#: erpnext/selling/doctype/sales_order/sales_order.json
+#: erpnext/stock/doctype/delivery_note/delivery_note.json
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
+msgid "Item Wise Tax Details"
+msgstr ""
+
+#: erpnext/controllers/taxes_and_totals.py:559
+msgid "Item Wise Tax Details do not match with Taxes and Charges at the following rows:"
 msgstr ""
 
 #. Option for the 'Based On' (Select) field in DocType 'Repost Item Valuation'
@@ -26843,7 +27047,7 @@ msgstr ""
 msgid "Item is removed since no serial / batch no selected."
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:126
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:166
 msgid "Item must be added using 'Get Items from Purchase Receipts' button"
 msgstr ""
 
@@ -27742,11 +27946,11 @@ msgstr ""
 msgid "Last transacted"
 msgstr ""
 
-#: erpnext/stock/report/stock_ageing/stock_ageing.py:175
+#: erpnext/stock/report/stock_ageing/stock_ageing.py:180
 msgid "Latest"
 msgstr ""
 
-#: erpnext/stock/report/stock_balance/stock_balance.py:518
+#: erpnext/stock/report/stock_balance/stock_balance.py:596
 msgid "Latest Age"
 msgstr ""
 
@@ -28518,7 +28722,7 @@ msgstr ""
 msgid "Loyalty Points will be calculated from the spent done (via the Sales Invoice), based on collection factor mentioned."
 msgstr ""
 
-#: erpnext/public/js/utils.js:109
+#: erpnext/public/js/utils.js:200
 msgid "Loyalty Points: {0}"
 msgstr ""
 
@@ -29281,7 +29485,7 @@ msgstr ""
 msgid "Mapping Subcontracting Order ..."
 msgstr ""
 
-#: erpnext/public/js/utils.js:967
+#: erpnext/public/js/utils.js:1066
 msgid "Mapping {0} ..."
 msgstr ""
 
@@ -29897,7 +30101,7 @@ msgstr ""
 msgid "Megawatt"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1869
+#: erpnext/stock/stock_ledger.py:2073
 msgid "Mention Valuation Rate in the Item master."
 msgstr ""
 
@@ -29946,7 +30150,7 @@ msgstr ""
 msgid "Merge Similar Account Heads"
 msgstr ""
 
-#: erpnext/public/js/utils.js:999
+#: erpnext/public/js/utils.js:1098
 msgid "Merge taxes from multiple documents"
 msgstr ""
 
@@ -30292,7 +30496,7 @@ msgstr ""
 msgid "Miscellaneous Expenses"
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:516
+#: erpnext/controllers/buying_controller.py:706
 msgid "Mismatch"
 msgstr ""
 
@@ -30350,8 +30554,12 @@ msgstr ""
 msgid "Missing Serial No Bundle"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:751
-msgid "Missing Values Required"
+#: erpnext/stock/doctype/pick_list/pick_list.py:173
+msgid "Missing Warehouse"
+msgstr ""
+
+#: erpnext/assets/doctype/asset_category/asset_category.py:156
+msgid "Missing account configuration for company <b>{0}</b>."
 msgstr ""
 
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:154
@@ -30805,7 +31013,7 @@ msgstr ""
 msgid "Multi-level BOM Creator"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:382
+#: erpnext/selling/doctype/customer/customer.py:440
 msgid "Multiple Loyalty Programs found for Customer {}. Please select manually."
 msgstr ""
 
@@ -31026,7 +31234,12 @@ msgstr ""
 msgid "Negative Quantity is not allowed"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:572
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1608
+#: erpnext/stock/serial_batch_bundle.py:1529
+msgid "Negative Stock Error"
+msgstr ""
+
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:632
 msgid "Negative Valuation Rate is not allowed"
 msgstr ""
 
@@ -31455,7 +31668,7 @@ msgstr ""
 msgid "New Task"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:156
+#: erpnext/manufacturing/doctype/bom/bom.js:244
 msgid "New Version"
 msgstr ""
 
@@ -31468,7 +31681,7 @@ msgstr ""
 msgid "New Workplace"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:351
+#: erpnext/selling/doctype/customer/customer.py:405
 msgid "New credit limit is less than current outstanding amount for the customer. Credit limit has to be atleast {0}"
 msgstr ""
 
@@ -31852,7 +32065,11 @@ msgstr ""
 msgid "No pending Material Requests found to link for the given items."
 msgstr ""
 
-#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:435
+#: erpnext/public/js/controllers/transaction.js:472
+msgid "No pending payment schedules available."
+msgstr ""
+
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:504
 msgid "No primary email found for customer: {0}"
 msgstr ""
 
@@ -32842,7 +33059,7 @@ msgstr ""
 msgid "Opening Entry can not be created after Period Closing Voucher is created."
 msgstr ""
 
-#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:283
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:304
 msgid "Opening Invoice Creation In Progress"
 msgstr ""
 
@@ -32861,7 +33078,7 @@ msgstr ""
 msgid "Opening Invoice Creation Tool Item"
 msgstr ""
 
-#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:100
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:106
 msgid "Opening Invoice Item"
 msgstr ""
 
@@ -32891,8 +33108,8 @@ msgstr ""
 msgid "Opening Purchase Invoices have been created."
 msgstr ""
 
-#: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:87
-#: erpnext/stock/report/stock_balance/stock_balance.py:458
+#: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:81
+#: erpnext/stock/report/stock_balance/stock_balance.py:536
 msgid "Opening Qty"
 msgstr ""
 
@@ -32912,7 +33129,7 @@ msgstr ""
 msgid "Opening Time"
 msgstr ""
 
-#: erpnext/stock/report/stock_balance/stock_balance.py:465
+#: erpnext/stock/report/stock_balance/stock_balance.py:543
 msgid "Opening Value"
 msgstr ""
 
@@ -33384,7 +33601,7 @@ msgstr ""
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
 #: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/packed_item/packed_item.json
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:157
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:164
 msgid "Ordered Qty"
 msgstr ""
 
@@ -33523,13 +33740,14 @@ msgstr ""
 msgid "Ounce/Gallon (US)"
 msgstr ""
 
-#: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:89
-#: erpnext/stock/report/stock_balance/stock_balance.py:480
-#: erpnext/stock/report/stock_ledger/stock_ledger.py:243
+#: erpnext/stock/report/available_serial_no/available_serial_no.py:119
+#: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:83
+#: erpnext/stock/report/stock_balance/stock_balance.py:558
+#: erpnext/stock/report/stock_ledger/stock_ledger.py:307
 msgid "Out Qty"
 msgstr ""
 
-#: erpnext/stock/report/stock_balance/stock_balance.py:486
+#: erpnext/stock/report/stock_balance/stock_balance.py:564
 msgid "Out Value"
 msgstr ""
 
@@ -33547,7 +33765,7 @@ msgstr ""
 msgid "Out of Order"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:540
+#: erpnext/stock/doctype/pick_list/pick_list.py:632
 msgid "Out of Stock"
 msgstr ""
 
@@ -33616,8 +33834,8 @@ msgstr ""
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:149
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1092
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:167
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1269
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:169
 #: erpnext/accounts/report/purchase_register/purchase_register.py:289
 #: erpnext/accounts/report/sales_register/sales_register.py:319
 msgid "Outstanding Amount"
@@ -34176,9 +34394,9 @@ msgstr ""
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:146
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1086
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:165
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:116
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1263
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:167
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:201
 #: erpnext/accounts/report/pos_register/pos_register.py:209
 #: erpnext/selling/page/point_of_sale/pos_payment.js:603
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:56
@@ -34637,7 +34855,7 @@ msgstr ""
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:147
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:228
 #: erpnext/accounts/report/general_ledger/general_ledger.js:74
-#: erpnext/accounts/report/general_ledger/general_ledger.py:685
+#: erpnext/accounts/report/general_ledger/general_ledger.py:759
 #: erpnext/accounts/report/payment_ledger/payment_ledger.js:51
 #: erpnext/accounts/report/payment_ledger/payment_ledger.py:155
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.js:46
@@ -34658,7 +34876,7 @@ msgstr ""
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/party_account/party_account.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1034
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1209
 msgid "Party Account"
 msgstr ""
 
@@ -34732,7 +34950,8 @@ msgstr ""
 #. Label of the party (Dynamic Link) field in DocType 'Party Specific Item'
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/accounts/doctype/payment_request/payment_request.json
-#: erpnext/accounts/report/general_ledger/general_ledger.js:110
+#: erpnext/accounts/report/general_ledger/general_ledger.js:111
+#: erpnext/accounts/report/general_ledger/general_ledger.py:768
 #: erpnext/crm/doctype/contract/contract.json
 #: erpnext/selling/doctype/party_specific_item/party_specific_item.json
 #: erpnext/selling/report/address_and_contacts/address_and_contacts.js:22
@@ -34791,7 +35010,7 @@ msgstr ""
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:141
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:219
 #: erpnext/accounts/report/general_ledger/general_ledger.js:65
-#: erpnext/accounts/report/general_ledger/general_ledger.py:684
+#: erpnext/accounts/report/general_ledger/general_ledger.py:758
 #: erpnext/accounts/report/payment_ledger/payment_ledger.js:41
 #: erpnext/accounts/report/payment_ledger/payment_ledger.py:151
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.js:35
@@ -34925,9 +35144,9 @@ msgstr ""
 msgid "Payable"
 msgstr ""
 
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:42
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1032
-#: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:211
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:39
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1207
+#: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:209
 #: erpnext/accounts/report/purchase_register/purchase_register.py:194
 #: erpnext/accounts/report/purchase_register/purchase_register.py:235
 msgid "Payable Account"
@@ -35359,6 +35578,14 @@ msgstr ""
 msgid "Payment Schedule"
 msgstr ""
 
+#: erpnext/accounts/doctype/payment_request/payment_request.py:589
+msgid "Payment Schedule based Payment Requests cannot be created because a Payment Entry already exists for this document."
+msgstr ""
+
+#: erpnext/public/js/controllers/transaction.js:482
+msgid "Payment Schedules"
+msgstr ""
+
 #: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:123
 msgid "Payment Status"
 msgstr ""
@@ -35375,9 +35602,10 @@ msgstr ""
 #: erpnext/accounts/doctype/payment_schedule/payment_schedule.json
 #: erpnext/accounts/doctype/payment_term/payment_term.json
 #: erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1082
-#: erpnext/accounts/report/gross_profit/gross_profit.py:412
-#: erpnext/accounts/workspace/accounting/accounting.json
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1259
+#: erpnext/accounts/report/gross_profit/gross_profit.py:449
+#: erpnext/accounts/workspace/invoicing/invoicing.json
+#: erpnext/public/js/controllers/transaction.js:496
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:30
 msgid "Payment Term"
 msgstr ""
@@ -35988,7 +36216,7 @@ msgstr ""
 msgid "Pick List"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:194
+#: erpnext/stock/doctype/pick_list/pick_list.py:269
 msgid "Pick List Incomplete"
 msgstr ""
 
@@ -36220,7 +36448,7 @@ msgstr ""
 #. Label of the planned_qty (Float) field in DocType 'Bin'
 #: erpnext/manufacturing/doctype/production_plan_item/production_plan_item.json
 #: erpnext/stock/doctype/bin/bin.json
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:143
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:150
 msgid "Planned Qty"
 msgstr ""
 
@@ -36284,7 +36512,7 @@ msgstr ""
 msgid "Plants and Machineries"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:537
+#: erpnext/stock/doctype/pick_list/pick_list.py:629
 msgid "Please Restock Items and Update the Pick List to continue. To discontinue, cancel the Pick List."
 msgstr ""
 
@@ -36310,7 +36538,7 @@ msgstr ""
 msgid "Please Set Priority"
 msgstr ""
 
-#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:155
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:171
 msgid "Please Set Supplier Group in Buying Settings."
 msgstr ""
 
@@ -36326,7 +36554,11 @@ msgstr ""
 msgid "Please add Mode of payments and opening balance details."
 msgstr ""
 
-#: erpnext/buying/doctype/request_for_quotation/request_for_quotation.py:168
+#: erpnext/manufacturing/doctype/bom/bom.js:39
+msgid "Please add Operations first."
+msgstr ""
+
+#: erpnext/buying/doctype/request_for_quotation/request_for_quotation.py:213
 msgid "Please add Request for Quotation to the sidebar in Portal Settings."
 msgstr ""
 
@@ -36334,7 +36566,7 @@ msgstr ""
 msgid "Please add Root Account for - {0}"
 msgstr ""
 
-#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:299
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:320
 msgid "Please add a Temporary Opening account in Chart of Accounts"
 msgstr ""
 
@@ -36387,7 +36619,7 @@ msgstr ""
 msgid "Please check Process Deferred Accounting {0} and submit manually after resolving errors."
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:84
+#: erpnext/manufacturing/doctype/bom/bom.js:120
 msgid "Please check either with operations or FG Based Operating Cost."
 msgstr ""
 
@@ -36416,7 +36648,7 @@ msgstr ""
 msgid "Please click on 'Generate Schedule' to get schedule"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:549
+#: erpnext/selling/doctype/customer/customer.py:635
 msgid "Please contact any of the following users to extend the credit limits for {0}: {1}"
 msgstr ""
 
@@ -36424,7 +36656,7 @@ msgstr ""
 msgid "Please contact any of the following users to {} this transaction."
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:542
+#: erpnext/selling/doctype/customer/customer.py:628
 msgid "Please contact your administrator to extend the credit limits for {0}."
 msgstr ""
 
@@ -36436,7 +36668,7 @@ msgstr ""
 msgid "Please create Customer from Lead {0}."
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:117
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:157
 msgid "Please create Landed Cost Vouchers against Invoices that have 'Update Stock' enabled."
 msgstr ""
 
@@ -36472,7 +36704,7 @@ msgstr ""
 msgid "Please enable Applicable on Purchase Order and Applicable on Booking Actual Expenses"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:244
+#: erpnext/stock/doctype/pick_list/pick_list.py:320
 msgid "Please enable Use Old Serial / Batch Fields to make_bundle"
 msgstr ""
 
@@ -36544,7 +36776,7 @@ msgstr ""
 msgid "Please enter Item Code to get Batch Number"
 msgstr ""
 
-#: erpnext/public/js/controllers/transaction.js:2469
+#: erpnext/public/js/controllers/transaction.js:3068
 msgid "Please enter Item Code to get batch no"
 msgstr ""
 
@@ -36572,7 +36804,7 @@ msgstr ""
 msgid "Please enter Purchase Receipt first"
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:98
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:121
 msgid "Please enter Receipt Document"
 msgstr ""
 
@@ -36649,7 +36881,7 @@ msgstr ""
 msgid "Please enter the phone number first"
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:972
+#: erpnext/controllers/buying_controller.py:1189
 msgid "Please enter the {schedule_date}."
 msgstr ""
 
@@ -36751,8 +36983,8 @@ msgstr ""
 msgid "Please select <b>Template Type</b> to download template"
 msgstr ""
 
-#: erpnext/controllers/taxes_and_totals.py:718
-#: erpnext/public/js/controllers/taxes_and_totals.js:705
+#: erpnext/controllers/taxes_and_totals.py:846
+#: erpnext/public/js/controllers/taxes_and_totals.js:796
 msgid "Please select Apply Discount On"
 msgstr ""
 
@@ -36764,7 +36996,7 @@ msgstr ""
 msgid "Please select BOM for Item in Row {0}"
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:443
+#: erpnext/controllers/buying_controller.py:640
 msgid "Please select BOM in BOM field for Item {item_code}."
 msgstr ""
 
@@ -36870,15 +37102,16 @@ msgstr ""
 msgid "Please select a BOM"
 msgstr ""
 
-#: erpnext/accounts/party.py:391
+#: erpnext/accounts/party.py:420
+#: erpnext/stock/doctype/pick_list/pick_list.py:1703
 msgid "Please select a Company"
 msgstr ""
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:267
-#: erpnext/manufacturing/doctype/bom/bom.js:597
-#: erpnext/manufacturing/doctype/bom/bom.py:261
-#: erpnext/public/js/controllers/accounts.js:249
-#: erpnext/public/js/controllers/transaction.js:2719
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:268
+#: erpnext/manufacturing/doctype/bom/bom.js:727
+#: erpnext/manufacturing/doctype/bom/bom.py:279
+#: erpnext/public/js/controllers/accounts.js:277
+#: erpnext/public/js/controllers/transaction.js:3367
 msgid "Please select a Company first."
 msgstr ""
 
@@ -36955,7 +37188,31 @@ msgstr ""
 msgid "Please select an item code before setting the warehouse."
 msgstr ""
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.py:1628
+#: erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py:43
+msgid "Please select at least one filter: Item Code, Batch, or Serial No."
+msgstr ""
+
+#: erpnext/stock/report/incorrect_serial_and_batch_bundle/incorrect_serial_and_batch_bundle.js:33
+msgid "Please select at least one row to fix"
+msgstr ""
+
+#: erpnext/stock/report/stock_qty_vs_batch_qty/stock_qty_vs_batch_qty.js:51
+msgid "Please select at least one row with difference value"
+msgstr ""
+
+#: erpnext/public/js/controllers/transaction.js:524
+msgid "Please select at least one schedule."
+msgstr ""
+
+#: erpnext/selling/doctype/sales_order/sales_order.js:1296
+msgid "Please select atleast one item to continue"
+msgstr ""
+
+#: erpnext/manufacturing/doctype/work_order/work_order.js:381
+msgid "Please select atleast one operation to create Job Card"
+msgstr ""
+
+#: erpnext/accounts/doctype/journal_entry/journal_entry.py:1732
 msgid "Please select correct account"
 msgstr ""
 
@@ -36995,7 +37252,7 @@ msgstr ""
 msgid "Please select rows to create Reposting Entries"
 msgstr ""
 
-#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:92
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:98
 msgid "Please select the Company"
 msgstr ""
 
@@ -37225,7 +37482,7 @@ msgstr ""
 msgid "Please set one of the following:"
 msgstr ""
 
-#: erpnext/public/js/controllers/transaction.js:2171
+#: erpnext/public/js/controllers/transaction.js:2755
 msgid "Please set recurring after saving"
 msgstr ""
 
@@ -37233,7 +37490,7 @@ msgstr ""
 msgid "Please set the Customer Address"
 msgstr ""
 
-#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:170
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:187
 msgid "Please set the Default Cost Center in {0} company."
 msgstr ""
 
@@ -37504,11 +37761,11 @@ msgstr ""
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:61
 #: erpnext/accounts/report/billed_items_to_be_received/billed_items_to_be_received.py:66
 #: erpnext/accounts/report/cheques_and_deposits_incorrectly_cleared/cheques_and_deposits_incorrectly_cleared.py:151
-#: erpnext/accounts/report/general_ledger/general_ledger.py:615
-#: erpnext/accounts/report/gross_profit/gross_profit.py:269
-#: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:183
-#: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:202
-#: erpnext/accounts/report/payment_ledger/payment_ledger.py:137
+#: erpnext/accounts/report/general_ledger/general_ledger.py:680
+#: erpnext/accounts/report/gross_profit/gross_profit.py:300
+#: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:181
+#: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:200
+#: erpnext/accounts/report/payment_ledger/payment_ledger.py:143
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py:94
 #: erpnext/accounts/report/pos_register/pos_register.py:172
 #: erpnext/accounts/report/purchase_register/purchase_register.py:169
@@ -37555,6 +37812,14 @@ msgstr ""
 msgid "Posting Date cannot be future date"
 msgstr ""
 
+#: erpnext/public/js/controllers/transaction.js:1112
+msgid "Posting Date will change to today's date as Edit Posting Date and Time is unchecked. Are you sure want to proceed?"
+msgstr ""
+
+#. Label of the posting_datetime (Datetime) field in DocType 'Serial and Batch
+#. Bundle'
+#. Label of the posting_datetime (Datetime) field in DocType 'Serial and Batch
+#. Entry'
 #. Label of the posting_datetime (Datetime) field in DocType 'Stock Closing
 #. Balance'
 #. Label of the posting_datetime (Datetime) field in DocType 'Stock Ledger
@@ -39233,7 +39498,7 @@ msgstr ""
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
 #: erpnext/stock/doctype/packed_item/packed_item.json
 #: erpnext/stock/report/item_shortage_report/item_shortage_report.py:73
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:199
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:206
 #: erpnext/templates/emails/reorder_item.html:12
 msgid "Projected Qty"
 msgstr ""
@@ -39658,12 +39923,12 @@ msgstr ""
 #: erpnext/buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json
 #: erpnext/buying/doctype/supplier_quotation/supplier_quotation.js:26
 #: erpnext/buying/doctype/supplier_quotation/supplier_quotation_list.js:15
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:79
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:81
 #: erpnext/buying/report/procurement_tracker/procurement_tracker.py:82
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.js:48
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:203
 #: erpnext/buying/workspace/buying/buying.json
-#: erpnext/controllers/buying_controller.py:710
+#: erpnext/controllers/buying_controller.py:922
 #: erpnext/crm/doctype/contract/contract.json
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.js:54
 #: erpnext/manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
@@ -39777,7 +40042,7 @@ msgstr ""
 msgid "Purchase Order {0} is not submitted"
 msgstr ""
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:872
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:892
 msgid "Purchase Orders"
 msgstr ""
 
@@ -40128,7 +40393,7 @@ msgstr ""
 #: erpnext/controllers/trends.py:238 erpnext/controllers/trends.py:250
 #: erpnext/controllers/trends.py:255
 #: erpnext/crm/doctype/opportunity_item/opportunity_item.json
-#: erpnext/manufacturing/doctype/bom/bom.js:958
+#: erpnext/manufacturing/doctype/bom/bom.js:1103
 #: erpnext/manufacturing/doctype/bom_creator_item/bom_creator_item.json
 #: erpnext/manufacturing/doctype/bom_item/bom_item.json
 #: erpnext/manufacturing/doctype/bom_scrap_item/bom_scrap_item.json
@@ -40138,13 +40403,14 @@ msgstr ""
 #: erpnext/manufacturing/doctype/production_plan_item_reference/production_plan_item_reference.json
 #: erpnext/manufacturing/doctype/work_order_item/work_order_item.json
 #: erpnext/manufacturing/doctype/workstation/workstation_job_card.html:28
-#: erpnext/manufacturing/report/bom_explorer/bom_explorer.py:58
-#: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:213
-#: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:307
-#: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:372
-#: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:470
-#: erpnext/public/js/stock_reservation.js:121
-#: erpnext/public/js/stock_reservation.js:310 erpnext/public/js/utils.js:776
+#: erpnext/manufacturing/report/bom_explorer/bom_explorer.py:69
+#: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:235
+#: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:333
+#: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:398
+#: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:499
+#: erpnext/public/js/stock_reservation.js:134
+#: erpnext/public/js/stock_reservation.js:336 erpnext/public/js/utils.js:869
+#: erpnext/selling/doctype/delivery_schedule_item/delivery_schedule_item.json
 #: erpnext/selling/doctype/product_bundle_item/product_bundle_item.json
 #: erpnext/selling/doctype/sales_order/sales_order.js:371
 #: erpnext/selling/doctype/sales_order/sales_order.js:475
@@ -40239,7 +40505,7 @@ msgstr ""
 
 #. Label of the for_quantity (Float) field in DocType 'Job Card'
 #. Label of the qty (Float) field in DocType 'Work Order'
-#: erpnext/manufacturing/doctype/bom/bom.js:309
+#: erpnext/manufacturing/doctype/bom/bom.js:405
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 #: erpnext/manufacturing/report/process_loss_report/process_loss_report.py:82
@@ -40321,7 +40587,7 @@ msgstr ""
 msgid "Qty of Finished Goods Item"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:585
+#: erpnext/stock/doctype/pick_list/pick_list.py:676
 msgid "Qty of Finished Goods Item should be greater than 0."
 msgstr ""
 
@@ -40487,7 +40753,7 @@ msgstr ""
 #: erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json
 #: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
-#: erpnext/manufacturing/doctype/bom/bom.js:186
+#: erpnext/manufacturing/doctype/bom/bom.js:274
 #: erpnext/manufacturing/doctype/bom/bom.json
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/quality_management/workspace/quality/quality.json
@@ -40673,12 +40939,12 @@ msgstr ""
 #: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
 #: erpnext/buying/doctype/request_for_quotation_item/request_for_quotation_item.json
 #: erpnext/buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:52
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:54
 #: erpnext/buying/report/procurement_tracker/procurement_tracker.py:66
 #: erpnext/buying/report/purchase_analytics/purchase_analytics.js:28
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py:211
 #: erpnext/manufacturing/doctype/blanket_order_item/blanket_order_item.json
-#: erpnext/manufacturing/doctype/bom/bom.js:394
+#: erpnext/manufacturing/doctype/bom/bom.js:493
 #: erpnext/manufacturing/doctype/bom/bom.json
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.js:68
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
@@ -40689,8 +40955,8 @@ msgstr ""
 #: erpnext/public/js/utils/serial_no_batch_selector.js:485
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
-#: erpnext/selling/page/point_of_sale/pos_item_cart.js:46
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:42
+#: erpnext/selling/page/point_of_sale/pos_item_cart.js:51
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:43
 #: erpnext/selling/report/sales_analytics/sales_analytics.js:44
 #: erpnext/selling/report/sales_partner_transaction_summary/sales_partner_transaction_summary.py:67
 #: erpnext/stock/dashboard/item_dashboard.js:245
@@ -40920,7 +41186,7 @@ msgstr ""
 msgid "Query Route String"
 msgstr ""
 
-#: erpnext/accounts/doctype/accounts_settings/accounts_settings.py:137
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.py:182
 msgid "Queue Size should be between 5 and 100"
 msgstr ""
 
@@ -41176,7 +41442,7 @@ msgstr ""
 #: erpnext/buying/doctype/purchase_order_item_supplied/purchase_order_item_supplied.json
 #: erpnext/buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json
 #: erpnext/buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:65
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:67
 #: erpnext/crm/doctype/opportunity_item/opportunity_item.json
 #: erpnext/manufacturing/doctype/blanket_order_item/blanket_order_item.json
 #: erpnext/manufacturing/doctype/bom_creator_item/bom_creator_item.json
@@ -41184,11 +41450,11 @@ msgstr ""
 #: erpnext/manufacturing/doctype/bom_item/bom_item.json
 #: erpnext/manufacturing/doctype/bom_scrap_item/bom_scrap_item.json
 #: erpnext/manufacturing/doctype/work_order_item/work_order_item.json
-#: erpnext/public/js/utils.js:786
+#: erpnext/public/js/utils.js:879
 #: erpnext/selling/doctype/product_bundle_item/product_bundle_item.json
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:45
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:46
 #: erpnext/selling/report/sales_partner_transaction_summary/sales_partner_transaction_summary.py:68
 #: erpnext/stock/dashboard/item_dashboard.js:252
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
@@ -41490,8 +41756,8 @@ msgstr ""
 #. Label of the materials_section (Section Break) field in DocType 'BOM'
 #. Label of the section_break_8 (Section Break) field in DocType 'Job Card'
 #. Label of the mr_items (Table) field in DocType 'Production Plan'
-#: erpnext/manufacturing/doctype/bom/bom.js:347
-#: erpnext/manufacturing/doctype/bom/bom.js:932
+#: erpnext/manufacturing/doctype/bom/bom.js:446
+#: erpnext/manufacturing/doctype/bom/bom.js:1076
 #: erpnext/manufacturing/doctype/bom/bom.json
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
@@ -41739,9 +42005,9 @@ msgstr ""
 msgid "Receivable / Payable Account"
 msgstr ""
 
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:71
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1030
-#: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:243
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:68
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1205
+#: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:241
 #: erpnext/accounts/report/sales_register/sales_register.py:217
 #: erpnext/accounts/report/sales_register/sales_register.py:271
 msgid "Receivable Account"
@@ -41856,9 +42122,7 @@ msgid "Received Qty in Stock UOM"
 msgstr ""
 
 #. Label of the received_qty (Float) field in DocType 'Purchase Receipt Item'
-#. Label of the received_qty (Float) field in DocType 'Subcontracting Receipt
-#. Item'
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:119
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:121
 #: erpnext/buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py:50
 #: erpnext/manufacturing/notification/material_request_receipt_notification/material_request_receipt_notification.html:9
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
@@ -42213,14 +42477,7 @@ msgstr ""
 msgid "Reference #{0} dated {1}"
 msgstr ""
 
-#. Label of the cheque_date (Date) field in DocType 'Journal Entry'
-#: erpnext/accounts/doctype/journal_entry/journal_entry.json
-#: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:27
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:119
-msgid "Reference Date"
-msgstr ""
-
-#: erpnext/public/js/controllers/transaction.js:2277
+#: erpnext/public/js/controllers/transaction.js:2868
 msgid "Reference Date for Early Payment Discount"
 msgstr ""
 
@@ -42534,16 +42791,7 @@ msgstr ""
 msgid "Regular"
 msgstr ""
 
-#. Option for the 'Status' (Select) field in DocType 'Quality Inspection'
-#. Option for the 'Status' (Select) field in DocType 'Quality Inspection
-#. Reading'
-#: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:45
-#: erpnext/stock/doctype/quality_inspection/quality_inspection.json
-#: erpnext/stock/doctype/quality_inspection_reading/quality_inspection_reading.json
-msgid "Rejected"
-msgstr ""
-
-#: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:202
+#: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:201
 msgid "Rejected "
 msgstr ""
 
@@ -42643,8 +42891,8 @@ msgstr ""
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:187
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:156
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1104
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:178
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1281
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:180
 msgid "Remaining Balance"
 msgstr ""
 
@@ -42694,11 +42942,12 @@ msgstr ""
 #: erpnext/accounts/print_format/payment_receipt_voucher/payment_receipt_voucher.html:11
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:142
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:159
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:198
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:269
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1136
-#: erpnext/accounts/report/general_ledger/general_ledger.html:112
-#: erpnext/accounts/report/general_ledger/general_ledger.py:714
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:204
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:275
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1313
+#: erpnext/accounts/report/general_ledger/general_ledger.html:90
+#: erpnext/accounts/report/general_ledger/general_ledger.html:116
+#: erpnext/accounts/report/general_ledger/general_ledger.py:801
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py:112
 #: erpnext/accounts/report/purchase_register/purchase_register.py:296
 #: erpnext/accounts/report/sales_register/sales_register.py:335
@@ -42794,11 +43043,13 @@ msgid "Reopen"
 msgstr ""
 
 #: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:64
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:206
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:213
 msgid "Reorder Level"
 msgstr ""
 
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:213
+#. Label of the reorder_qty (Float) field in DocType 'Material Request Item'
+#: erpnext/stock/doctype/material_request_item/material_request_item.json
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:220
 msgid "Reorder Qty"
 msgstr ""
 
@@ -43076,7 +43327,13 @@ msgstr ""
 msgid "Reqd By Date"
 msgstr ""
 
-#: erpnext/public/js/utils.js:796
+#. Label of the required_bom_qty (Float) field in DocType 'Material Request
+#. Plan Item'
+#: erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
+msgid "Reqd Qty (BOM)"
+msgstr ""
+
+#: erpnext/public/js/utils.js:895
 msgid "Reqd by date"
 msgstr ""
 
@@ -43173,7 +43430,8 @@ msgstr ""
 #: erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
 #: erpnext/selling/report/pending_so_items_for_purchase_request/pending_so_items_for_purchase_request.py:44
 #: erpnext/stock/doctype/bin/bin.json
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:150
+#: erpnext/stock/doctype/packed_item/packed_item.json
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:157
 msgid "Requested Qty"
 msgstr ""
 
@@ -43363,7 +43621,8 @@ msgstr ""
 #: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
 #: erpnext/stock/report/reserved_stock/reserved_stock.py:124
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:164
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:171
+#: erpnext/subcontracting/doctype/subcontracting_order_supplied_item/subcontracting_order_supplied_item.json
 msgid "Reserved Qty"
 msgstr ""
 
@@ -43413,7 +43672,7 @@ msgstr ""
 msgid "Reserved Quantity for Production"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:2161
+#: erpnext/stock/stock_ledger.py:2341
 msgid "Reserved Serial No."
 msgstr ""
 
@@ -43428,32 +43687,42 @@ msgstr ""
 #: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/pick_list/pick_list.js:153
 #: erpnext/stock/report/reserved_stock/reserved_stock.json
-#: erpnext/stock/report/stock_balance/stock_balance.py:498
-#: erpnext/stock/stock_ledger.py:2145
+#: erpnext/stock/report/stock_balance/stock_balance.py:576
+#: erpnext/stock/stock_ledger.py:2325
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:205
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:333
 msgid "Reserved Stock"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:2191
+#: erpnext/stock/stock_ledger.py:2370
 msgid "Reserved Stock for Batch"
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:452
+#: erpnext/manufacturing/doctype/production_plan/production_plan.js:301
+msgid "Reserved Stock for Raw Materials"
+msgstr ""
+
+#: erpnext/manufacturing/doctype/production_plan/production_plan.js:275
+msgid "Reserved Stock for Sub-assembly"
+msgstr ""
+
+#: erpnext/controllers/buying_controller.py:649
 msgid "Reserved Warehouse is mandatory for the Item {item_code} in Raw Materials supplied."
 msgstr ""
 
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:192
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:199
 msgid "Reserved for POS Transactions"
 msgstr ""
 
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:171
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:178
 msgid "Reserved for Production"
 msgstr ""
 
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:178
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:185
 msgid "Reserved for Production Plan"
 msgstr ""
 
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:185
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:192
 msgid "Reserved for Sub Contracting"
 msgstr ""
 
@@ -44683,7 +44952,7 @@ msgstr ""
 msgid "Row #{0}: {1} is not a valid reading field. Please refer to the field description."
 msgstr ""
 
-#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:115
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:131
 msgid "Row #{0}: {1} is required to create the Opening {2} Invoices"
 msgstr ""
 
@@ -44699,23 +44968,23 @@ msgstr ""
 msgid "Row #{idx}: Cannot select Supplier Warehouse while suppling raw materials to subcontractor."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:382
+#: erpnext/controllers/buying_controller.py:580
 msgid "Row #{idx}: Item rate has been updated as per valuation rate since its an internal stock transfer."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:846
+#: erpnext/controllers/buying_controller.py:1064
 msgid "Row #{idx}: Please enter a location for the asset item {item_code}."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:513
+#: erpnext/controllers/buying_controller.py:703
 msgid "Row #{idx}: Received Qty must be equal to Accepted + Rejected Qty for Item {item_code}."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:526
+#: erpnext/controllers/buying_controller.py:716
 msgid "Row #{idx}: {field_label} can not be negative for item {item_code}."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:472
+#: erpnext/controllers/buying_controller.py:669
 msgid "Row #{idx}: {field_label} is mandatory."
 msgstr ""
 
@@ -44727,7 +44996,7 @@ msgstr ""
 msgid "Row #{idx}: {from_warehouse_field} and {to_warehouse_field} cannot be same."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:964
+#: erpnext/controllers/buying_controller.py:1181
 msgid "Row #{idx}: {schedule_date} cannot be before {transaction_date}."
 msgstr ""
 
@@ -44735,8 +45004,8 @@ msgstr ""
 msgid "Row #{}: Currency of {} - {} doesn't matches company currency."
 msgstr ""
 
-#: erpnext/assets/doctype/asset/asset.py:341
-msgid "Row #{}: Finance Book should not be empty since you're using multiple."
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:113
+msgid "Row #{}: Either Party ID or Party Name is required"
 msgstr ""
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:355
@@ -44755,7 +45024,11 @@ msgstr ""
 msgid "Row #{}: POS Invoice {} is not submitted yet"
 msgstr ""
 
-#: erpnext/assets/doctype/asset_maintenance/asset_maintenance.py:41
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:123
+msgid "Row #{}: Party ID is required"
+msgstr ""
+
+#: erpnext/assets/doctype/asset_maintenance/asset_maintenance.py:43
 msgid "Row #{}: Please assign task to a member."
 msgstr ""
 
@@ -44779,7 +45052,7 @@ msgstr ""
 msgid "Row #{}: You cannot add positive quantities in a return invoice. Please remove item {} to complete the return."
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:161
+#: erpnext/stock/doctype/pick_list/pick_list.py:236
 msgid "Row #{}: item {} has been picked already."
 msgstr ""
 
@@ -44787,7 +45060,7 @@ msgstr ""
 msgid "Row #{}: {}"
 msgstr ""
 
-#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:110
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:126
 msgid "Row #{}: {} {} does not exist."
 msgstr ""
 
@@ -44811,7 +45084,7 @@ msgstr ""
 msgid "Row {0} : Operation is required against the raw material item {1}"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:191
+#: erpnext/stock/doctype/pick_list/pick_list.py:266
 msgid "Row {0} picked quantity is less than the required quantity, additional {1} {2} required."
 msgstr ""
 
@@ -44871,7 +45144,7 @@ msgstr ""
 msgid "Row {0}: Cost Center {1} does not belong to Company {2}"
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:137
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:177
 msgid "Row {0}: Cost center is required for an item {1}"
 msgstr ""
 
@@ -44903,8 +45176,8 @@ msgstr ""
 msgid "Row {0}: Either Delivery Note Item or Packed Item reference is mandatory."
 msgstr ""
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.py:963
-#: erpnext/controllers/taxes_and_totals.py:1178
+#: erpnext/accounts/doctype/journal_entry/journal_entry.py:1019
+#: erpnext/controllers/taxes_and_totals.py:1372
 msgid "Row {0}: Exchange Rate is mandatory"
 msgstr ""
 
@@ -44912,7 +45185,15 @@ msgstr ""
 msgid "Row {0}: Expected Value After Useful Life must be less than Gross Purchase Amount"
 msgstr ""
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:522
+#: erpnext/assets/doctype/asset/asset.py:616
+msgid "Row {0}: Expected Value After Useful Life must be less than Net Purchase Amount"
+msgstr ""
+
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:189
+msgid "Row {0}: Expense Account {1} is linked to company {2}. Please select an account belonging to company {3}."
+msgstr ""
+
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:534
 msgid "Row {0}: Expense Head changed to {1} as no Purchase Receipt is created against Item {2}."
 msgstr ""
 
@@ -45033,7 +45314,7 @@ msgstr ""
 msgid "Row {0}: Project must be same as the one set in the Timesheet: {1}."
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:114
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:154
 msgid "Row {0}: Purchase Invoice {1} has no stock impact."
 msgstr ""
 
@@ -45093,8 +45374,16 @@ msgstr ""
 msgid "Row {0}: UOM Conversion Factor is mandatory"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1054
-#: erpnext/manufacturing/doctype/work_order/work_order.py:245
+#: erpnext/stock/doctype/pick_list/pick_list.py:172
+msgid "Row {0}: Warehouse is required"
+msgstr ""
+
+#: erpnext/stock/doctype/pick_list/pick_list.py:181
+msgid "Row {0}: Warehouse {1} is linked to company {2}. Please select a warehouse belonging to company {3}."
+msgstr ""
+
+#: erpnext/manufacturing/doctype/bom/bom.py:1247
+#: erpnext/manufacturing/doctype/work_order/work_order.py:415
 msgid "Row {0}: Workstation or Workstation Type is mandatory for an operation {1}"
 msgstr ""
 
@@ -45118,7 +45407,11 @@ msgstr ""
 msgid "Row {0}: {1} {2} does not match with {3}"
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:87
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:136
+msgid "Row {0}: {1} {2} is linked to company {3}. Please select a document belonging to company {4}."
+msgstr ""
+
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:110
 msgid "Row {0}: {2} Item {1} does not exist in {2} {3}"
 msgstr ""
 
@@ -45126,7 +45419,7 @@ msgstr ""
 msgid "Row {1}: Quantity ({0}) cannot be a fraction. To allow this, disable '{2}' in UOM {3}."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:828
+#: erpnext/controllers/buying_controller.py:1046
 msgid "Row {idx}: Asset Naming Series is mandatory for the auto creation of assets for item {item_code}."
 msgstr ""
 
@@ -45222,7 +45515,7 @@ msgstr ""
 msgid "SLA Paused On"
 msgstr ""
 
-#: erpnext/public/js/utils.js:1160
+#: erpnext/public/js/utils.js:1259
 msgid "SLA is on hold since {0}"
 msgstr ""
 
@@ -45605,7 +45898,7 @@ msgstr ""
 #: erpnext/selling/doctype/quotation/quotation_dashboard.py:11
 #: erpnext/selling/doctype/quotation/quotation_list.js:16
 #: erpnext/selling/doctype/sales_order/sales_order.json
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:59
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:60
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:13
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.js:41
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.py:222
@@ -45762,11 +46055,11 @@ msgstr ""
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:115
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1125
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:99
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:194
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:73
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:119
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1302
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:103
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:196
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:74
 #: erpnext/selling/doctype/customer/customer.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/selling/doctype/sms_center/sms_center.json
@@ -45860,11 +46153,11 @@ msgstr ""
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:156
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:137
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:121
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1122
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:105
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:191
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:79
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:125
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1299
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:109
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:193
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:80
 #: erpnext/accounts/report/gross_profit/gross_profit.js:50
 #: erpnext/accounts/report/gross_profit/gross_profit.py:371
 #: erpnext/crm/workspace/crm/crm.json
@@ -46162,7 +46455,7 @@ msgstr ""
 
 #. Label of the sample_size (Float) field in DocType 'Quality Inspection'
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:93
-#: erpnext/public/js/controllers/transaction.js:2335
+#: erpnext/public/js/controllers/transaction.js:2925
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Sample Size"
 msgstr ""
@@ -46307,14 +46600,8 @@ msgstr ""
 msgid "Schedule Date"
 msgstr ""
 
-#. Option for the 'Status' (Select) field in DocType 'Email Campaign'
-#. Option for the 'Maintenance Type' (Select) field in DocType 'Maintenance
-#. Visit'
-#. Option for the 'Status' (Select) field in DocType 'Delivery Trip'
-#: erpnext/crm/doctype/email_campaign/email_campaign.json
-#: erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.json
-#: erpnext/stock/doctype/delivery_trip/delivery_trip.json
-msgid "Scheduled"
+#: erpnext/public/js/controllers/transaction.js:490
+msgid "Schedule Name"
 msgstr ""
 
 #. Label of the scheduled_date (Date) field in DocType 'Maintenance Schedule
@@ -46586,7 +46873,7 @@ msgstr ""
 msgid "Select Accounting Dimension."
 msgstr ""
 
-#: erpnext/public/js/utils.js:471
+#: erpnext/public/js/utils.js:555
 msgid "Select Alternate Item"
 msgstr ""
 
@@ -46688,7 +46975,7 @@ msgstr ""
 msgid "Select Items based on Delivery Date"
 msgstr ""
 
-#: erpnext/public/js/controllers/transaction.js:2371
+#: erpnext/public/js/controllers/transaction.js:2964
 msgid "Select Items for Quality Inspection"
 msgstr ""
 
@@ -46714,7 +47001,11 @@ msgstr ""
 msgid "Select Loyalty Program"
 msgstr ""
 
-#: erpnext/buying/doctype/request_for_quotation/request_for_quotation.js:367
+#: erpnext/public/js/controllers/transaction.js:477
+msgid "Select Payment Schedule"
+msgstr ""
+
+#: erpnext/buying/doctype/request_for_quotation/request_for_quotation.js:411
 msgid "Select Possible Supplier"
 msgstr ""
 
@@ -46837,7 +47128,7 @@ msgstr ""
 msgid "Select item group"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:374
+#: erpnext/manufacturing/doctype/bom/bom.js:473
 msgid "Select template item"
 msgstr ""
 
@@ -46854,7 +47145,7 @@ msgstr ""
 msgid "Select the Item to be manufactured."
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:852
+#: erpnext/manufacturing/doctype/bom/bom.js:983
 msgid "Select the Item to be manufactured. The Item name, UoM, Company, and Currency will be fetched automatically."
 msgstr ""
 
@@ -46875,11 +47166,11 @@ msgstr ""
 msgid "Select the date and your timezone"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:871
+#: erpnext/manufacturing/doctype/bom/bom.js:1002
 msgid "Select the raw materials (Items) required to manufacture the Item"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:429
+#: erpnext/manufacturing/doctype/bom/bom.js:528
 msgid "Select variant item code for the template item {0}"
 msgstr ""
 
@@ -46982,7 +47273,9 @@ msgstr ""
 #. Label of a shortcut in the Settings Workspace
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 #: erpnext/selling/workspace/selling/selling.json
-#: erpnext/setup/workspace/settings/settings.json
+#: erpnext/setup/workspace/erpnext_settings/erpnext_settings.json
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:258
+#: erpnext/workspace_sidebar/erpnext_settings.json
 msgid "Selling Settings"
 msgstr ""
 
@@ -47047,7 +47340,7 @@ msgid "Send Now"
 msgstr ""
 
 #. Label of the send_sms (Button) field in DocType 'SMS Center'
-#: erpnext/public/js/controllers/transaction.js:495
+#: erpnext/public/js/controllers/transaction.js:696
 #: erpnext/selling/doctype/sms_center/sms_center.json
 msgid "Send SMS"
 msgstr ""
@@ -47154,7 +47447,7 @@ msgstr ""
 msgid "Serial / Batch No"
 msgstr ""
 
-#: erpnext/public/js/utils.js:126
+#: erpnext/public/js/utils.js:217
 msgid "Serial / Batch Nos"
 msgstr ""
 
@@ -47205,8 +47498,8 @@ msgstr ""
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:74
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:114
-#: erpnext/public/js/controllers/transaction.js:2348
-#: erpnext/public/js/utils/serial_no_batch_selector.js:421
+#: erpnext/public/js/controllers/transaction.js:2938
+#: erpnext/public/js/utils/serial_no_batch_selector.js:422
 #: erpnext/selling/doctype/installation_note_item/installation_note_item.json
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
 #: erpnext/stock/doctype/packed_item/packed_item.json
@@ -47250,7 +47543,7 @@ msgstr ""
 msgid "Serial No Range"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1868
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2686
 msgid "Serial No Reserved"
 msgstr ""
 
@@ -47295,7 +47588,7 @@ msgstr ""
 msgid "Serial No and Batch for Finished Good"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:840
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1179
 msgid "Serial No is mandatory"
 msgstr ""
 
@@ -47324,7 +47617,7 @@ msgstr ""
 msgid "Serial No {0} does not exist"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2558
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:3478
 msgid "Serial No {0} does not exists"
 msgstr ""
 
@@ -47332,7 +47625,11 @@ msgstr ""
 msgid "Serial No {0} is already added"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:337
+#: erpnext/controllers/selling_controller.py:103
+msgid "Serial No {0} is already assigned to customer {1}. Can only be returned against the customer {1}"
+msgstr ""
+
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:484
 msgid "Serial No {0} is not present in the {1} {2}, hence you can't return it against the {1} {2}"
 msgstr ""
 
@@ -47369,11 +47666,11 @@ msgstr ""
 msgid "Serial Nos and Batches"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1351
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1958
 msgid "Serial Nos are created successfully"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:2151
+#: erpnext/stock/stock_ledger.py:2331
 msgid "Serial Nos are reserved in Stock Reservation Entries, you need to unreserve them before proceeding."
 msgstr ""
 
@@ -47446,11 +47743,11 @@ msgstr ""
 msgid "Serial and Batch Bundle"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1579
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2194
 msgid "Serial and Batch Bundle created"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1645
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2266
 msgid "Serial and Batch Bundle updated"
 msgstr ""
 
@@ -47802,12 +48099,12 @@ msgid "Service Stop Date"
 msgstr ""
 
 #: erpnext/accounts/deferred_revenue.py:44
-#: erpnext/public/js/controllers/transaction.js:1391
+#: erpnext/public/js/controllers/transaction.js:1779
 msgid "Service Stop Date cannot be after Service End Date"
 msgstr ""
 
 #: erpnext/accounts/deferred_revenue.py:41
-#: erpnext/public/js/controllers/transaction.js:1388
+#: erpnext/public/js/controllers/transaction.js:1776
 msgid "Service Stop Date cannot be before Service Start Date"
 msgstr ""
 
@@ -47903,7 +48200,7 @@ msgstr ""
 msgid "Set Posting Date"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:898
+#: erpnext/manufacturing/doctype/bom/bom.js:1029
 msgid "Set Process Loss Item Quantity"
 msgstr ""
 
@@ -48018,7 +48315,7 @@ msgstr ""
 msgid "Set fieldname from which you want to fetch the data from the parent form."
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:888
+#: erpnext/manufacturing/doctype/bom/bom.js:1019
 msgid "Set quantity of process loss item:"
 msgstr ""
 
@@ -48523,7 +48820,17 @@ msgstr ""
 msgid "Short biography for website and other publications."
 msgstr ""
 
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:220
+#: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:35
+#: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:55
+msgid "Short-term Investments"
+msgstr ""
+
+#: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:175
+#: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:296
+msgid "Short-term Provisions"
+msgstr ""
+
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:227
 msgid "Shortage Qty"
 msgstr ""
 
@@ -48542,12 +48849,16 @@ msgstr ""
 msgid "Show Barcode Field in Stock Transactions"
 msgstr ""
 
-#: erpnext/accounts/report/general_ledger/general_ledger.js:192
+#: erpnext/accounts/report/general_ledger/general_ledger.js:193
 msgid "Show Cancelled Entries"
 msgstr ""
 
 #: erpnext/templates/pages/projects.js:61
 msgid "Show Completed"
+msgstr ""
+
+#: erpnext/accounts/report/general_ledger/general_ledger.js:203
+msgid "Show Credit / Debit in Company Currency"
 msgstr ""
 
 #: erpnext/accounts/report/budget_variance_report/budget_variance_report.js:106
@@ -48616,7 +48927,7 @@ msgstr ""
 #. Label of the show_net_values_in_party_account (Check) field in DocType
 #. 'Process Statement Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
-#: erpnext/accounts/report/general_ledger/general_ledger.js:197
+#: erpnext/accounts/report/general_ledger/general_ledger.js:198
 msgid "Show Net Values in Party Account"
 msgstr ""
 
@@ -48624,7 +48935,7 @@ msgstr ""
 msgid "Show Open"
 msgstr ""
 
-#: erpnext/accounts/report/general_ledger/general_ledger.js:181
+#: erpnext/accounts/report/general_ledger/general_ledger.js:182
 msgid "Show Opening Entries"
 msgstr ""
 
@@ -48655,9 +48966,9 @@ msgstr ""
 #. Label of the show_remarks (Check) field in DocType 'Process Statement Of
 #. Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:121
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:158
-#: erpnext/accounts/report/general_ledger/general_ledger.js:207
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:125
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:162
+#: erpnext/accounts/report/general_ledger/general_ledger.js:213
 msgid "Show Remarks"
 msgstr ""
 
@@ -49017,7 +49328,7 @@ msgstr ""
 #. Label of the s_warehouse (Link) field in DocType 'Stock Entry Detail'
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/manufacturing/doctype/bom/bom.js:401
+#: erpnext/manufacturing/doctype/bom/bom.js:500
 #: erpnext/manufacturing/doctype/bom_explosion_item/bom_explosion_item.json
 #: erpnext/manufacturing/doctype/bom_item/bom_item.json
 #: erpnext/manufacturing/doctype/bom_operation/bom_operation.json
@@ -49209,7 +49520,7 @@ msgstr ""
 msgid "Stale Days"
 msgstr ""
 
-#: erpnext/accounts/doctype/accounts_settings/accounts_settings.py:103
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.py:152
 msgid "Stale Days should start from 1."
 msgstr ""
 
@@ -49226,9 +49537,10 @@ msgstr ""
 msgid "Standard Rated Expenses"
 msgstr ""
 
-#: erpnext/setup/setup_wizard/operations/defaults_setup.py:69
-#: erpnext/setup/setup_wizard/operations/install_fixtures.py:465
-#: erpnext/stock/doctype/item/item.py:243
+#: erpnext/setup/setup_wizard/operations/defaults_setup.py:70
+#: erpnext/setup/setup_wizard/operations/install_fixtures.py:493
+#: erpnext/stock/doctype/item/item.py:280 erpnext/tests/utils.py:324
+#: erpnext/tests/utils.py:2522
 msgid "Standard Selling"
 msgstr ""
 
@@ -49877,7 +50189,7 @@ msgstr ""
 msgid "Stock Entry Type"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:1320
+#: erpnext/stock/doctype/pick_list/pick_list.py:1512
 msgid "Stock Entry has been already created against this Pick List"
 msgstr ""
 
@@ -50114,10 +50426,14 @@ msgstr ""
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1270
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1287
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:185
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:197
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:217
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:231
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:215
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:227
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:241
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:182
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:195
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:207
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:220
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order_dashboard.py:14
 msgid "Stock Reservation"
 msgstr ""
 
@@ -50125,8 +50441,10 @@ msgstr ""
 msgid "Stock Reservation Entries Cancelled"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1535
-#: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1348
+#: erpnext/controllers/subcontracting_inward_controller.py:1021
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:2259
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2126
+#: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1777
 msgid "Stock Reservation Entries Created"
 msgstr ""
 
@@ -50271,8 +50589,11 @@ msgstr ""
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
 #: erpnext/stock/report/batch_item_expiry_status/batch_item_expiry_status.py:35
 #: erpnext/stock/report/reserved_stock/reserved_stock.py:110
-#: erpnext/stock/report/stock_balance/stock_balance.py:437
-#: erpnext/stock/report/stock_ledger/stock_ledger.py:214
+#: erpnext/stock/report/stock_balance/stock_balance.py:513
+#: erpnext/stock/report/stock_ledger/stock_ledger.py:278
+#: erpnext/subcontracting/doctype/subcontracting_inward_order_item/subcontracting_inward_order_item.json
+#: erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.json
+#: erpnext/subcontracting/doctype/subcontracting_inward_order_secondary_item/subcontracting_inward_order_secondary_item.json
 #: erpnext/subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Stock UOM"
@@ -50707,7 +51028,7 @@ msgstr ""
 msgid "Subcontracting Order Supplied Item"
 msgstr ""
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:908
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:935
 msgid "Subcontracting Order {0} created."
 msgstr ""
 
@@ -50755,41 +51076,8 @@ msgstr ""
 msgid "Subdivision"
 msgstr ""
 
-#. Label of the subject (Data) field in DocType 'Payment Request'
-#. Label of the subject (Data) field in DocType 'Process Statement Of Accounts'
-#. Label of the subject (Small Text) field in DocType 'Asset Activity'
-#. Label of the subject (Read Only) field in DocType 'Project Template Task'
-#. Label of the subject (Data) field in DocType 'Task'
-#. Label of the subject (Text) field in DocType 'Task Depends On'
-#. Label of the subject (Data) field in DocType 'Non Conformance'
-#. Label of the subject (Data) field in DocType 'Issue'
-#: erpnext/accounts/doctype/payment_request/payment_request.json
-#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
-#: erpnext/assets/doctype/asset_activity/asset_activity.json
-#: erpnext/buying/doctype/request_for_quotation/request_for_quotation.js:237
-#: erpnext/projects/doctype/project_template_task/project_template_task.json
-#: erpnext/projects/doctype/task/task.json
-#: erpnext/projects/doctype/task/task_tree.js:65
-#: erpnext/projects/doctype/task_depends_on/task_depends_on.json
-#: erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py:91
-#: erpnext/quality_management/doctype/non_conformance/non_conformance.json
-#: erpnext/support/doctype/issue/issue.js:108
-#: erpnext/support/doctype/issue/issue.json
-#: erpnext/templates/pages/task_info.html:44
-msgid "Subject"
-msgstr ""
-
-#: erpnext/accounts/doctype/payment_order/payment_order.js:139
-#: erpnext/manufacturing/doctype/workstation/workstation.js:313
-#: erpnext/public/js/payment/payments.js:30
-#: erpnext/selling/page/point_of_sale/pos_controller.js:119
-#: erpnext/templates/pages/task_info.html:101
-#: erpnext/www/book_appointment/index.html:59
-msgid "Submit"
-msgstr ""
-
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:904
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:808
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:931
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1091
 msgid "Submit Action Failed"
 msgstr ""
 
@@ -51225,7 +51513,7 @@ msgstr ""
 #: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.json
 #: erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.json
 #: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.js:47
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:92
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:94
 #: erpnext/buying/report/procurement_tracker/procurement_tracker.py:89
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:211
 #: erpnext/buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.js:15
@@ -51329,17 +51617,17 @@ msgstr ""
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/supplier_group_item/supplier_group_item.json
 #: erpnext/accounts/doctype/tax_rule/tax_rule.json
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:104
-#: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:87
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1129
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:198
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:181
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:108
+#: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:91
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1306
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:200
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:178
 #: erpnext/accounts/report/purchase_register/purchase_register.js:27
 #: erpnext/accounts/report/purchase_register/purchase_register.py:186
 #: erpnext/accounts/report/supplier_ledger_summary/supplier_ledger_summary.js:55
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.js:459
 #: erpnext/buying/doctype/supplier/supplier.json
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:105
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:107
 #: erpnext/buying/workspace/buying/buying.json
 #: erpnext/public/js/purchase_trends_filters.js:51
 #: erpnext/regional/doctype/import_supplier_invoice/import_supplier_invoice.json
@@ -51385,9 +51673,9 @@ msgstr ""
 #: erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:59
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
-#: erpnext/accounts/report/general_ledger/general_ledger.html:106
-#: erpnext/accounts/report/general_ledger/general_ledger.py:709
-#: erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py:210
+#: erpnext/accounts/report/general_ledger/general_ledger.html:110
+#: erpnext/accounts/report/general_ledger/general_ledger.py:796
+#: erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py:139
 msgid "Supplier Invoice No"
 msgstr ""
 
@@ -51431,9 +51719,9 @@ msgstr ""
 #. Label of the supplier_name (Data) field in DocType 'Purchase Receipt'
 #. Label of the supplier_name (Data) field in DocType 'Stock Entry'
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1046
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:156
-#: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:198
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1222
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:157
+#: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:196
 #: erpnext/accounts/report/purchase_register/purchase_register.py:177
 #: erpnext/accounts/report/received_items_to_be_billed/received_items_to_be_billed.py:35
 #: erpnext/accounts/report/supplier_ledger_summary/supplier_ledger_summary.js:73
@@ -51442,7 +51730,7 @@ msgstr ""
 #: erpnext/buying/doctype/request_for_quotation_supplier/request_for_quotation_supplier.json
 #: erpnext/buying/doctype/supplier/supplier.json
 #: erpnext/buying/doctype/supplier_quotation/supplier_quotation.json
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:99
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:101
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.json
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
@@ -52409,8 +52697,8 @@ msgstr ""
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:85
-#: erpnext/accounts/report/general_ledger/general_ledger.js:141
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:86
+#: erpnext/accounts/report/general_ledger/general_ledger.js:142
 #: erpnext/accounts/report/purchase_register/purchase_register.py:192
 #: erpnext/accounts/report/sales_register/sales_register.py:215
 #: erpnext/accounts/report/supplier_ledger_summary/supplier_ledger_summary.js:67
@@ -52589,10 +52877,11 @@ msgstr ""
 msgid "Tax will be withheld only for amount exceeding the cumulative threshold"
 msgstr ""
 
-#. Label of the taxable_amount (Currency) field in DocType 'Tax Withheld
-#. Vouchers'
-#: erpnext/accounts/doctype/tax_withheld_vouchers/tax_withheld_vouchers.json
-#: erpnext/controllers/taxes_and_totals.py:1098
+#. Label of the taxable_amount (Currency) field in DocType 'Item Wise Tax
+#. Detail'
+#: erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.json
+#: erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py:157
+#: erpnext/controllers/taxes_and_totals.py:1249
 msgid "Taxable Amount"
 msgstr ""
 
@@ -52778,16 +53067,7 @@ msgstr ""
 msgid "Television"
 msgstr ""
 
-#. Option for the 'Status' (Select) field in DocType 'Task'
-#. Label of the template (Link) field in DocType 'Quality Feedback'
-#: erpnext/manufacturing/doctype/bom/bom_list.js:5
-#: erpnext/projects/doctype/task/task.json
-#: erpnext/quality_management/doctype/quality_feedback/quality_feedback.json
-#: erpnext/stock/doctype/item/item_list.js:20
-msgid "Template"
-msgstr ""
-
-#: erpnext/manufacturing/doctype/bom/bom.js:353
+#: erpnext/manufacturing/doctype/bom/bom.js:452
 msgid "Template Item"
 msgstr ""
 
@@ -53016,13 +53296,13 @@ msgstr ""
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/territory_item/territory_item.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:127
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1113
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:93
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:182
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:67
-#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:164
-#: erpnext/accounts/report/gross_profit/gross_profit.py:399
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:131
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1290
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:97
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:184
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:68
+#: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:169
+#: erpnext/accounts/report/gross_profit/gross_profit.py:436
 #: erpnext/accounts/report/inactive_sales_items/inactive_sales_items.js:8
 #: erpnext/accounts/report/inactive_sales_items/inactive_sales_items.py:21
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:261
@@ -53044,7 +53324,7 @@ msgstr ""
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py:103
 #: erpnext/selling/report/inactive_customers/inactive_customers.py:76
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:87
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:88
 #: erpnext/selling/report/pending_so_items_for_purchase_request/pending_so_items_for_purchase_request.py:42
 #: erpnext/selling/report/sales_partner_commission_summary/sales_partner_commission_summary.js:46
 #: erpnext/selling/report/sales_partner_commission_summary/sales_partner_commission_summary.py:39
@@ -53157,7 +53437,7 @@ msgstr ""
 msgid "The Payment Term at row {0} is possibly a duplicate."
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:268
+#: erpnext/stock/doctype/pick_list/pick_list.py:344
 msgid "The Pick List having Stock Reservation Entries cannot be updated. If you need to make changes, we recommend canceling the existing Stock Reservation Entries before updating the Pick List."
 msgstr ""
 
@@ -53169,11 +53449,11 @@ msgstr ""
 msgid "The Sales Person is linked with {0}"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:147
+#: erpnext/stock/doctype/pick_list/pick_list.py:210
 msgid "The Serial No at Row #{0}: {1} is not available in warehouse {2}."
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1865
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2683
 msgid "The Serial No {0} is reserved against the {1} {2} and cannot be used for any other transaction."
 msgstr ""
 
@@ -53252,7 +53532,7 @@ msgstr ""
 msgid "The following assets have failed to automatically post depreciation entries: {0}"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:232
+#: erpnext/stock/doctype/pick_list/pick_list.py:308
 msgid "The following batches are expired, please restock them: <br> {0}"
 msgstr ""
 
@@ -53281,7 +53561,7 @@ msgstr ""
 msgid "The holiday on {0} is not between From Date and To Date"
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:1031
+#: erpnext/controllers/buying_controller.py:1248
 msgid "The item {item} is not marked as {type_of} item. You can enable it as {type_of} item from its Item master."
 msgstr ""
 
@@ -53289,7 +53569,7 @@ msgstr ""
 msgid "The items {0} and {1} are present in the following {2} :"
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:1024
+#: erpnext/controllers/buying_controller.py:1241
 msgid "The items {items} are not marked as {type_of} item. You can enable them as {type_of} item from their Item masters."
 msgstr ""
 
@@ -53363,7 +53643,7 @@ msgstr ""
 msgid "The percentage you are allowed to transfer more against the quantity ordered. For example, if you have ordered 100 units, and your Allowance is 10%, then you are allowed transfer 110 units."
 msgstr ""
 
-#: erpnext/public/js/utils.js:868
+#: erpnext/public/js/utils.js:967
 msgid "The reserved stock will be released when you update items. Are you certain you wish to proceed?"
 msgstr ""
 
@@ -53412,7 +53692,7 @@ msgstr ""
 msgid "The shares don't exist with the {0}"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:785
+#: erpnext/stock/stock_ledger.py:813
 msgid "The stock for the item {0} in the {1} warehouse was negative on the {2}. You should create a positive entry {3} before the date {4} and time {5} to post the correct valuation rate. For more details, please read the <a href='https://docs.erpnext.com/docs/user/manual/en/stock-adjustment-cogs-with-negative-stock'>documentation<a>."
 msgstr ""
 
@@ -53483,7 +53763,15 @@ msgstr ""
 msgid "The {0} ({1}) must be equal to {2} ({3})"
 msgstr ""
 
-#: erpnext/stock/doctype/material_request/material_request.py:861
+#: erpnext/public/js/controllers/transaction.js:3407
+msgid "The {0} contains Unit Price Items."
+msgstr ""
+
+#: erpnext/stock/doctype/item/item.py:459
+msgid "The {0} prefix '{1}' already exists. Please change the Serial No Series, otherwise you will get a Duplicate Entry error."
+msgstr ""
+
+#: erpnext/stock/doctype/material_request/material_request.py:878
 msgid "The {0} {1} created successfully"
 msgstr ""
 
@@ -53602,8 +53890,8 @@ msgstr ""
 msgid "This Month's Summary"
 msgstr ""
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:917
-msgid "This PO has been fully subcontracted."
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:944
+msgid "This Purchase Order has been fully subcontracted."
 msgstr ""
 
 #: erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.js:31
@@ -53644,7 +53932,11 @@ msgstr ""
 msgid "This filter will be applied to Journal Entry."
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:219
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:866
+msgid "This invoice has already been paid."
+msgstr ""
+
+#: erpnext/manufacturing/doctype/bom/bom.js:307
 msgid "This is a Template BOM and will be used to make the work order for {0} of the item {1}"
 msgstr ""
 
@@ -54480,7 +54772,7 @@ msgstr ""
 msgid "To Warehouse (Optional)"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:866
+#: erpnext/manufacturing/doctype/bom/bom.js:997
 msgid "To add Operations tick the 'With Operations' checkbox."
 msgstr ""
 
@@ -54796,12 +55088,16 @@ msgstr ""
 msgid "Total Amount Currency"
 msgstr ""
 
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:176
+msgid "Total Amount Due"
+msgstr ""
+
 #. Label of the total_amount_in_words (Data) field in DocType 'Journal Entry'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 msgid "Total Amount in Words"
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:210
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:264
 msgid "Total Applicable Charges in Purchase Receipt Items table must be same as Total Taxes and Charges"
 msgstr ""
 
@@ -55189,7 +55485,9 @@ msgstr ""
 msgid "Total Projected Qty"
 msgstr ""
 
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:272
+#. Label of a number card in the Buying Workspace
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:274
+#: erpnext/buying/workspace/buying/buying.json
 msgid "Total Purchase Amount"
 msgstr ""
 
@@ -55259,7 +55557,9 @@ msgstr ""
 msgid "Total Revenue"
 msgstr ""
 
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:256
+#. Label of a number card in the Selling Workspace
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:257
+#: erpnext/selling/workspace/selling/selling.json
 msgid "Total Sales Amount"
 msgstr ""
 
@@ -55379,7 +55679,7 @@ msgstr ""
 msgid "Total Time in Mins"
 msgstr ""
 
-#: erpnext/public/js/utils.js:102
+#: erpnext/public/js/utils.js:193
 msgid "Total Unpaid: {0}"
 msgstr ""
 
@@ -55451,7 +55751,7 @@ msgstr ""
 msgid "Total allocated percentage for sales team should be 100"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:160
+#: erpnext/selling/doctype/customer/customer.py:194
 msgid "Total contribution percentage should be equal to 100"
 msgstr ""
 
@@ -55475,7 +55775,7 @@ msgstr ""
 msgid "Total {0} ({1})"
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:191
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:245
 msgid "Total {0} for all items is zero, may be you should change 'Distribute Charges Based On'"
 msgstr ""
 
@@ -55576,6 +55876,7 @@ msgstr ""
 #. Label of the currency (Link) field in DocType 'Payment Request'
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
 #: erpnext/accounts/doctype/payment_request/payment_request.json
+#: erpnext/accounts/report/general_ledger/general_ledger.py:734
 msgid "Transaction Currency"
 msgstr ""
 
@@ -55590,9 +55891,9 @@ msgstr ""
 #: erpnext/accounts/doctype/payment_request/payment_request.json
 #: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.json
 #: erpnext/assets/doctype/asset_movement/asset_movement.json
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:86
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:88
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.json
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:66
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:67
 #: erpnext/selling/report/territory_wise_sales/territory_wise_sales.js:9
 #: erpnext/stock/doctype/material_request/material_request.json
 msgid "Transaction Date"
@@ -56085,7 +56386,7 @@ msgstr ""
 #: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
 #: erpnext/buying/doctype/request_for_quotation_item/request_for_quotation_item.json
 #: erpnext/buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:58
+#: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:60
 #: erpnext/buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py:207
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py:210
 #: erpnext/crm/doctype/opportunity_item/opportunity_item.json
@@ -56099,14 +56400,14 @@ msgstr ""
 #: erpnext/manufacturing/doctype/workstation/workstation.js:480
 #: erpnext/manufacturing/report/bom_explorer/bom_explorer.py:59
 #: erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py:110
-#: erpnext/public/js/stock_analytics.js:94 erpnext/public/js/utils.js:747
+#: erpnext/public/js/stock_analytics.js:94 erpnext/public/js/utils.js:840
 #: erpnext/quality_management/doctype/quality_goal_objective/quality_goal_objective.json
 #: erpnext/quality_management/doctype/quality_review_objective/quality_review_objective.json
 #: erpnext/selling/doctype/product_bundle_item/product_bundle_item.json
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order/sales_order.js:1221
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
-#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:43
+#: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:44
 #: erpnext/selling/report/sales_analytics/sales_analytics.py:138
 #: erpnext/setup/doctype/uom/uom.json erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
@@ -56123,10 +56424,10 @@ msgstr ""
 #: erpnext/stock/doctype/uom_conversion_detail/uom_conversion_detail.json
 #: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:91
 #: erpnext/stock/report/item_prices/item_prices.py:55
-#: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:94
-#: erpnext/stock/report/stock_ageing/stock_ageing.py:176
-#: erpnext/stock/report/stock_analytics/stock_analytics.py:45
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:129
+#: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:93
+#: erpnext/stock/report/stock_ageing/stock_ageing.py:181
+#: erpnext/stock/report/stock_analytics/stock_analytics.py:59
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:136
 #: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.py:60
 #: erpnext/templates/emails/reorder_item.html:11
 #: erpnext/templates/includes/rfq/rfq_items.html:17
@@ -56639,7 +56940,7 @@ msgstr ""
 #. Option for the 'Update Type' (Select) field in DocType 'BOM Update Log'
 #. Label of the update_cost_section (Section Break) field in DocType 'BOM
 #. Update Tool'
-#: erpnext/manufacturing/doctype/bom/bom.js:135
+#: erpnext/manufacturing/doctype/bom/bom.js:223
 #: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.json
 #: erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json
 msgid "Update Cost"
@@ -56660,15 +56961,12 @@ msgstr ""
 msgid "Update Existing Price List Rate"
 msgstr ""
 
-#. Option for the 'Import Type' (Select) field in DocType 'Bank Statement
-#. Import'
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json
-msgid "Update Existing Records"
-msgstr ""
-
-#: erpnext/buying/doctype/purchase_order/purchase_order.js:336
-#: erpnext/public/js/utils.js:847
-#: erpnext/selling/doctype/sales_order/sales_order.js:50
+#: erpnext/buying/doctype/purchase_order/purchase_order.js:324
+#: erpnext/buying/doctype/supplier_quotation/supplier_quotation.js:43
+#: erpnext/public/js/utils.js:946
+#: erpnext/selling/doctype/quotation/quotation.js:135
+#: erpnext/selling/doctype/sales_order/sales_order.js:82
+#: erpnext/selling/doctype/sales_order/sales_order.js:940
 msgid "Update Items"
 msgstr ""
 
@@ -56841,7 +57139,7 @@ msgstr ""
 
 #. Label of the use_multi_level_bom (Check) field in DocType 'Work Order'
 #. Label of the use_multi_level_bom (Check) field in DocType 'Stock Entry'
-#: erpnext/manufacturing/doctype/bom/bom.js:336
+#: erpnext/manufacturing/doctype/bom/bom.js:434
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
 msgid "Use Multi-Level BOM"
@@ -57291,8 +57589,8 @@ msgstr ""
 #: erpnext/stock/doctype/stock_reconciliation_item/stock_reconciliation_item.json
 #: erpnext/stock/report/item_prices/item_prices.py:57
 #: erpnext/stock/report/serial_no_ledger/serial_no_ledger.py:67
-#: erpnext/stock/report/stock_balance/stock_balance.py:488
-#: erpnext/stock/report/stock_ledger/stock_ledger.py:297
+#: erpnext/stock/report/stock_balance/stock_balance.py:566
+#: erpnext/stock/report/stock_ledger/stock_ledger.py:361
 msgid "Valuation Rate"
 msgstr ""
 
@@ -57300,11 +57598,11 @@ msgstr ""
 msgid "Valuation Rate (In / Out)"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1872
+#: erpnext/stock/stock_ledger.py:2076
 msgid "Valuation Rate Missing"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1850
+#: erpnext/stock/stock_ledger.py:2054
 msgid "Valuation Rate for the Item {0}, is required to do accounting entries for {1} {2}."
 msgstr ""
 
@@ -57372,7 +57670,7 @@ msgstr ""
 msgid "Value (G - D)"
 msgstr ""
 
-#: erpnext/stock/report/stock_ageing/stock_ageing.py:219
+#: erpnext/stock/report/stock_ageing/stock_ageing.py:224
 msgid "Value ({0})"
 msgstr ""
 
@@ -57498,7 +57796,7 @@ msgstr ""
 msgid "Variant Attributes"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:176
+#: erpnext/manufacturing/doctype/bom/bom.js:264
 msgid "Variant BOM"
 msgstr ""
 
@@ -57520,8 +57818,8 @@ msgstr ""
 msgid "Variant Field"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:291
-#: erpnext/manufacturing/doctype/bom/bom.js:368
+#: erpnext/manufacturing/doctype/bom/bom.js:387
+#: erpnext/manufacturing/doctype/bom/bom.js:467
 msgid "Variant Item"
 msgstr ""
 
@@ -57820,11 +58118,11 @@ msgstr ""
 #: erpnext/accounts/doctype/repost_accounting_ledger_items/repost_accounting_ledger_items.json
 #: erpnext/accounts/doctype/repost_payment_ledger_items/repost_payment_ledger_items.json
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1068
-#: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.js:42
-#: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:209
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1245
+#: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.js:56
+#: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:221
 #: erpnext/accounts/report/general_ledger/general_ledger.js:49
-#: erpnext/accounts/report/general_ledger/general_ledger.py:677
+#: erpnext/accounts/report/general_ledger/general_ledger.py:751
 #: erpnext/accounts/report/invalid_ledger_entries/invalid_ledger_entries.js:41
 #: erpnext/accounts/report/invalid_ledger_entries/invalid_ledger_entries.py:33
 #: erpnext/accounts/report/payment_ledger/payment_ledger.js:65
@@ -57851,7 +58149,7 @@ msgstr ""
 msgid "Voucher No"
 msgstr ""
 
-#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1068
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1419
 msgid "Voucher No is mandatory"
 msgstr ""
 
@@ -57863,7 +58161,7 @@ msgstr ""
 
 #. Label of the voucher_subtype (Small Text) field in DocType 'GL Entry'
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
-#: erpnext/accounts/report/general_ledger/general_ledger.py:671
+#: erpnext/accounts/report/general_ledger/general_ledger.py:745
 msgid "Voucher Subtype"
 msgstr ""
 
@@ -57893,9 +58191,9 @@ msgstr ""
 #: erpnext/accounts/doctype/repost_payment_ledger_items/repost_payment_ledger_items.json
 #: erpnext/accounts/doctype/tax_withheld_vouchers/tax_withheld_vouchers.json
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.json
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1066
-#: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:200
-#: erpnext/accounts/report/general_ledger/general_ledger.py:669
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1243
+#: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:212
+#: erpnext/accounts/report/general_ledger/general_ledger.py:743
 #: erpnext/accounts/report/invalid_ledger_entries/invalid_ledger_entries.py:31
 #: erpnext/accounts/report/payment_ledger/payment_ledger.py:159
 #: erpnext/accounts/report/purchase_register/purchase_register.py:158
@@ -58386,7 +58684,7 @@ msgstr ""
 msgid "Warning - Row {0}: Billing Hours are more than Actual Hours"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:795
+#: erpnext/stock/stock_ledger.py:823
 msgid "Warning on Negative Stock"
 msgstr ""
 
@@ -58859,7 +59157,8 @@ msgstr ""
 #. Entry'
 #. Option for the 'From Voucher Type' (Select) field in DocType 'Stock
 #. Reservation Entry'
-#: erpnext/manufacturing/doctype/bom/bom.js:167
+#. Label of a Workspace Sidebar Item
+#: erpnext/manufacturing/doctype/bom/bom.js:255
 #: erpnext/manufacturing/doctype/bom/bom.json
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/doctype/work_order/work_order.json
@@ -59368,7 +59667,7 @@ msgstr ""
 msgid "You are not authorized to set Frozen value"
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:449
+#: erpnext/stock/doctype/pick_list/pick_list.py:515
 msgid "You are picking more than required quantity for the item {0}. Check if there is any other pick list created for the sales order {1}."
 msgstr ""
 
@@ -59425,7 +59724,7 @@ msgstr ""
 msgid "You can't redeem Loyalty Points having more value than the Rounded Total."
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:647
+#: erpnext/manufacturing/doctype/bom/bom.js:773
 msgid "You cannot change the rate if BOM is mentioned against any Item."
 msgstr ""
 
@@ -59453,7 +59752,15 @@ msgstr ""
 msgid "You cannot edit root node."
 msgstr ""
 
-#: erpnext/selling/page/point_of_sale/pos_payment.js:549
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.py:187
+msgid "You cannot enable both the settings '{0}' and '{1}'."
+msgstr ""
+
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:168
+msgid "You cannot outward following {0} as either they are Delivered, Inactive or located in a different warehouse."
+msgstr ""
+
+#: erpnext/selling/page/point_of_sale/pos_payment.js:625
 msgid "You cannot redeem more than {0}."
 msgstr ""
 
@@ -59489,16 +59796,24 @@ msgstr ""
 msgid "You don't have enough points to redeem."
 msgstr ""
 
-#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:270
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:291
 msgid "You had {} errors while creating opening invoices. Check {} for more details"
 msgstr ""
 
-#: erpnext/public/js/utils.js:947
+#: erpnext/public/js/utils.js:1046
 msgid "You have already selected items from {0} {1}"
 msgstr ""
 
 #: erpnext/projects/doctype/project/project.py:360
 msgid "You have been invited to collaborate on the project {0}."
+msgstr ""
+
+#: erpnext/stock/doctype/stock_settings/stock_settings.py:253
+msgid "You have enabled {0} and {1} in {2}. This can lead to prices from the default price list being inserted in the transaction price list."
+msgstr ""
+
+#: erpnext/selling/doctype/selling_settings/selling_settings.py:110
+msgid "You have enabled {0} and {1} in {2}. This can lead to prices from the default price list being inserted into the transaction price list."
 msgstr ""
 
 #: erpnext/stock/doctype/shipment/shipment.js:442
@@ -59603,7 +59918,7 @@ msgstr ""
 msgid "`Allow Negative rates for Items`"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1864
+#: erpnext/stock/stock_ledger.py:2068
 msgid "after"
 msgstr ""
 
@@ -59623,8 +59938,12 @@ msgstr ""
 msgid "as Title"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:890
+#: erpnext/manufacturing/doctype/bom/bom.js:1021
 msgid "as a percentage of finished item quantity"
+msgstr ""
+
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1589
+msgid "as of {0}"
 msgstr ""
 
 #: erpnext/www/book_appointment/index.html:43
@@ -59793,7 +60112,7 @@ msgstr ""
 msgid "paid to"
 msgstr ""
 
-#: erpnext/public/js/utils.js:390
+#: erpnext/public/js/utils.js:463
 msgid "payments app is not installed. Please install it from {0} or {1}"
 msgstr ""
 
@@ -59825,7 +60144,7 @@ msgstr ""
 msgid "per hour"
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1865
+#: erpnext/stock/stock_ledger.py:2069
 msgid "performing either one below:"
 msgstr ""
 
@@ -59951,7 +60270,7 @@ msgstr ""
 msgid "{0} ({1}) cannot be greater than planned quantity ({2}) in Work Order {3}"
 msgstr ""
 
-#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:288
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:387
 msgid "{0} <b>{1}</b> has submitted Assets. Remove Item <b>{2}</b> from table to continue."
 msgstr ""
 
@@ -60048,8 +60367,10 @@ msgstr ""
 msgid "{0} cannot be zero"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:844
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:956
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:922
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1038
+#: erpnext/stock/doctype/pick_list/pick_list.py:1332
+#: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py:323
 msgid "{0} created"
 msgstr ""
 
@@ -60145,7 +60466,11 @@ msgstr ""
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}."
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:202
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1813
+msgid "{0} is not a CSV file."
+msgstr ""
+
+#: erpnext/selling/doctype/customer/customer.py:236
 msgid "{0} is not a company bank account"
 msgstr ""
 
@@ -60228,28 +60553,28 @@ msgstr ""
 msgid "{0} units are reserved for Item {1} in Warehouse {2}, please un-reserve the same to {3} the Stock Reconciliation."
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:972
+#: erpnext/stock/doctype/pick_list/pick_list.py:1087
 msgid "{0} units of Item {1} is not available in any of the warehouses."
 msgstr ""
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:964
-msgid "{0} units of Item {1} is picked in another Pick List."
+#: erpnext/stock/doctype/pick_list/pick_list.py:1080
+msgid "{0} units of Item {1} is not available in any of the warehouses. Other Pick Lists exist for this item."
 msgstr ""
 
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:142
 msgid "{0} units of {1} are required in {2} with the inventory dimension: {3} ({4}) on {5} {6} for {7} to complete the transaction."
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1523 erpnext/stock/stock_ledger.py:2014
-#: erpnext/stock/stock_ledger.py:2028
+#: erpnext/stock/stock_ledger.py:1721 erpnext/stock/stock_ledger.py:2217
+#: erpnext/stock/stock_ledger.py:2231
 msgid "{0} units of {1} needed in {2} on {3} {4} for {5} to complete this transaction."
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:2138 erpnext/stock/stock_ledger.py:2184
+#: erpnext/stock/stock_ledger.py:2318 erpnext/stock/stock_ledger.py:2363
 msgid "{0} units of {1} needed in {2} on {3} {4} to complete this transaction."
 msgstr ""
 
-#: erpnext/stock/stock_ledger.py:1517
+#: erpnext/stock/stock_ledger.py:1715
 msgid "{0} units of {1} needed in {2} to complete this transaction."
 msgstr ""
 
@@ -60496,8 +60821,8 @@ msgstr ""
 msgid "{field_label} is mandatory for sub-contracted {doctype}."
 msgstr ""
 
-#: erpnext/controllers/stock_controller.py:1601
-msgid "{item_name}'s Sample Size ({sample_size}) cannot be greater than the Accepted Quantity ({accepted_quantity})"
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1402
+msgid "{0}: {1} does not exist"
 msgstr ""
 
 #: erpnext/controllers/buying_controller.py:539
@@ -60513,23 +60838,16 @@ msgstr ""
 msgid "{}  Available"
 msgstr ""
 
-#. Count format of shortcut in the Selling Workspace
-#: erpnext/selling/workspace/selling/selling.json
-msgid "{}  To Deliver"
+#: erpnext/controllers/buying_controller.py:1023
+msgid "{count} Assets created for {item_code}"
 msgstr ""
 
-#. Count format of shortcut in the Buying Workspace
-#: erpnext/buying/workspace/buying/buying.json
-msgid "{}  To Receive"
+#: erpnext/controllers/buying_controller.py:921
+msgid "{doctype} {name} is cancelled or closed."
 msgstr ""
 
-#. Count format of shortcut in the CRM Workspace
-#. Count format of shortcut in the Projects Workspace
-#. Count format of shortcut in the Support Workspace
-#: erpnext/crm/workspace/crm/crm.json
-#: erpnext/projects/workspace/projects/projects.json
-#: erpnext/support/workspace/support/support.json
-msgid "{} Assigned"
+#: erpnext/controllers/buying_controller.py:632
+msgid "{field_label} is mandatory for sub-contracted {doctype}."
 msgstr ""
 
 #. Count format of shortcut in the Buying Workspace
@@ -60539,15 +60857,8 @@ msgstr ""
 msgid "{} Available"
 msgstr ""
 
-#. Count format of shortcut in the CRM Workspace
-#. Count format of shortcut in the Projects Workspace
-#. Count format of shortcut in the Quality Workspace
-#. Count format of shortcut in the Selling Workspace
-#: erpnext/crm/workspace/crm/crm.json
-#: erpnext/projects/workspace/projects/projects.json
-#: erpnext/quality_management/workspace/quality/quality.json
-#: erpnext/selling/workspace/selling/selling.json
-msgid "{} Open"
+#: erpnext/controllers/buying_controller.py:729
+msgid "{ref_doctype} {ref_name} is {status}."
 msgstr ""
 
 #. Count format of shortcut in the Buying Workspace
