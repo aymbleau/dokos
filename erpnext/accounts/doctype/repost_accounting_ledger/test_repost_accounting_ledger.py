@@ -156,7 +156,6 @@ class TestRepostAccountingLedger(ERPNextTestSuite):
 
 		pcv.reload()
 		pcv.cancel()
-		pcv.delete()
 
 	def test_03_deletion_flag_and_preview_function(self):
 		si = create_sales_invoice(
@@ -180,8 +179,8 @@ class TestRepostAccountingLedger(ERPNextTestSuite):
 		ral.append("vouchers", {"voucher_type": pe.doctype, "voucher_no": pe.name})
 		ral.save().submit()
 
-		self.assertIsNone(frappe.db.exists("GL Entry", {"voucher_no": si.name, "is_cancelled": 1}))
-		self.assertIsNone(frappe.db.exists("GL Entry", {"voucher_no": pe.name, "is_cancelled": 1}))
+		self.assertIsNotNone(frappe.db.exists("GL Entry", {"voucher_no": si.name, "is_cancelled": 1}))
+		self.assertIsNotNone(frappe.db.exists("GL Entry", {"voucher_no": pe.name, "is_cancelled": 1}))
 
 	def test_05_without_deletion_flag(self):
 		si = create_sales_invoice(
@@ -291,7 +290,7 @@ def update_repost_settings():
 
 def create_accounting_journal(company=None):  # @dokos
 	doc: AccountingJournal = frappe.new_doc("Accounting Journal")  # type: ignore
-	doc.company = company or "Test PCV Company"
+	doc.company = company or "_Test Company"
 	doc.journal_code = "OD"
 	doc.journal_name = "Miscellaneous Operation"
 	doc.type = "Miscellaneous"

@@ -178,7 +178,7 @@ class BootStrapTestData:
 				if doc.meta.get_field(parent_link_field) and not doc.get(parent_link_field):
 					doc.flags.ignore_mandatory = True
 
-				doc.insert()
+				doc.insert(ignore_if_duplicate=True)
 
 		add_uom_data()
 		# add sale stages
