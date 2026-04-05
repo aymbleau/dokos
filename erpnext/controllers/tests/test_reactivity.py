@@ -2,23 +2,36 @@ import frappe
 from frappe import qb
 from frappe.utils import today
 
+from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestReactivity(ERPNextTestSuite):
 	def test_01_basic_item_details(self):
+		item = make_item("Test Reactivity Item")
+
 		# set Item Price
-		frappe.get_doc(
-			{
-				"doctype": "Item Price",
-				"item_code": "_Test Item",
-				"price_list": "Standard Selling",
-				"price_list_rate": 90,
-				"selling": True,
-				"rate": 90,
-				"valid_from": today(),
-			}
-		).insert()
+		existing_price = frappe.db.get_value(
+			"Item Price",
+			{"item_code": item.name, "price_list": "Standard Selling", "valid_from": today()},
+			"name",
+		)
+
+		if existing_price:
+			price = frappe.get_doc("Item Price", existing_price)
+			price.price_list_rate = 90
+			price.save()
+		else:
+			frappe.get_doc(
+				{
+					"doctype": "Item Price",
+					"item_code": item.name,
+					"price_list": "Standard Selling",
+					"price_list_rate": 90,
+					"selling": True,
+					"valid_from": today(),
+				}
+			).insert()
 
 		si = frappe.get_doc(
 			{
@@ -34,7 +47,7 @@ class TestReactivity(ERPNextTestSuite):
 			}
 		)
 		itm = si.append("items")
-		itm.item_code = "_Test Item"
+		itm.item_code = item.name
 		si.process_item_selection(itm.idx)
 		self.assertEqual(itm.rate, 90)
 
