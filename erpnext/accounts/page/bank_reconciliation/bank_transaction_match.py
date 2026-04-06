@@ -377,7 +377,11 @@ class BankTransactionMatch:
 	def get_similar_transactions_based_on_history(self, references):
 		descriptions = self.get_description_and_party(references)
 
-		query_filters = {descriptions.get("party_field"): ["in", descriptions.get("party")]}
+		query_filters = (
+			{descriptions.get("party_field"): ["in", descriptions.get("party")]}
+			if descriptions.get("party")
+			else {}
+		)
 
 		return self.get_linked_documents(unreconciled=True, filters=query_filters)
 
