@@ -14,6 +14,7 @@ variables:
 tests:
   image: $DOCLI_IMAGE
   stage: Test
+  parallel: 4
 
   rules:
     - if: $SKIP_TESTS == "true"
@@ -58,7 +59,7 @@ tests:
     - wait $build_pid
 
   script:
-    - bench --site test_site run-parallel-tests --app erpnext --lightmode --build-number [1, 2, 3, 4]
+    - bench --site test_site run-parallel-tests --app erpnext --lightmode --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL
 
   after_script:
     - bench generate-pot-file --app erpnext
