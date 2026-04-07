@@ -58,7 +58,7 @@ tests:
     - wait $build_pid
 
   script:
-    - bench --site test_site run-parallel-tests --app erpnext --lightmode
+    - bench --site test_site run-parallel-tests --app erpnext --lightmode --build-number 3
 
   after_script:
     - bench generate-pot-file --app erpnext
