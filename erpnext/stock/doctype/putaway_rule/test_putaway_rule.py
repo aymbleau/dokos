@@ -2,7 +2,6 @@
 # See license.txt
 
 import frappe
-from frappe.tests import IntegrationTestCase
 
 from erpnext.stock.doctype.batch.test_batch import make_new_batch
 from erpnext.stock.doctype.item.test_item import make_item
@@ -14,9 +13,10 @@ from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle 
 from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
 from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 from erpnext.stock.get_item_details import get_conversion_factor
+from erpnext.tests.utils import ERPNextTestSuite
 
 
-class TestPutawayRule(IntegrationTestCase):
+class TestPutawayRule(ERPNextTestSuite):
 	def setUp(self):
 		if not frappe.db.exists("Item", "_Rice"):
 			make_item(
@@ -35,6 +35,8 @@ class TestPutawayRule(IntegrationTestCase):
 			new_uom = frappe.new_doc("UOM")
 			new_uom.uom_name = "Bag"
 			new_uom.save()
+
+		frappe.local.enable_perpetual_inventory["_Test Company"] = 0  # @dokos
 
 	def assertUnchangedItemsOnResave(self, doc):
 		"""Check if same items remain even after reapplication of rules.
@@ -238,6 +240,15 @@ class TestPutawayRule(IntegrationTestCase):
 
 	def test_putaway_rule_on_stock_entry_material_transfer(self):
 		"""Test if source warehouse is considered while applying rules."""
+		# seed stock in the source warehouse so valuation rate exists
+		make_stock_entry(  # @dokos
+			item_code="_Rice",
+			target=self.warehouse_1,
+			qty=200,
+			rate=50,
+			purpose="Material Receipt",
+		)
+
 		rule_1 = create_putaway_rule(
 			item_code="_Rice", warehouse=self.warehouse_1, capacity=200, uom="Kg"
 		)  # higher priority
@@ -271,6 +282,22 @@ class TestPutawayRule(IntegrationTestCase):
 
 	def test_putaway_rule_on_stock_entry_material_transfer_reoccuring_item(self):
 		"""Test if reoccuring item is correctly considered."""
+		# seed stock in both source warehouses so valuation rates exist
+		make_stock_entry(  # @dokos
+			item_code="_Rice",
+			target=self.warehouse_1,
+			qty=100,
+			rate=50,
+			purpose="Material Receipt",
+		)
+		make_stock_entry(  # @dokos
+			item_code="_Rice",
+			target=self.warehouse_2,
+			qty=200,
+			rate=50,
+			purpose="Material Receipt",
+		)
+
 		rule_1 = create_putaway_rule(item_code="_Rice", warehouse=self.warehouse_1, capacity=300, uom="Kg")
 		rule_2 = create_putaway_rule(
 			item_code="_Rice", warehouse=self.warehouse_2, capacity=600, uom="Kg", priority=2
@@ -410,6 +437,7 @@ class TestPutawayRule(IntegrationTestCase):
 		frappe.db.delete("Stock Ledger Entry", dict(voucher_type="Stock Entry", voucher_no=stock_entry.name))
 
 		stock_entry.delete()
+
 		pr.cancel()
 		rule_1.delete()
 		rule_2.delete()
@@ -428,6 +456,7 @@ class TestPutawayRule(IntegrationTestCase):
 			purpose="Material Receipt",
 			apply_putaway_rule=1,
 			do_not_submit=1,
+			basic_rate=50,
 		)
 
 		stock_entry_item = stock_entry.get("items")[0]

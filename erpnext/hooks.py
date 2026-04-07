@@ -353,8 +353,6 @@ has_website_permission = {
 	"Project": "erpnext.controllers.website_list_for_contact.has_website_permission",
 }
 
-before_tests = "erpnext.setup.utils.before_tests"
-
 
 period_closing_doctypes = [
 	"Sales Invoice",
@@ -634,7 +632,8 @@ accounting_dimension_doctypes = [
 	"Advance Taxes and Charges",
 ]
 
-# get matching queries for Bank Reconciliation
+subscription_doctypes = ["Sales Invoice", "Purchase Invoice", "Payment Request", "POS Invoice"]
+
 get_matching_queries = (
 	"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.get_matching_queries"
 )

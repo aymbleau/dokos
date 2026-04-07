@@ -128,7 +128,8 @@ def create_bank_entries(columns: str, data: str, bank_account: str, upload_type:
 			bank_transaction.insert()
 			bank_transaction.submit()
 			success += 1
-			frappe.db.commit()
+			if not frappe.in_test:
+				frappe.db.commit()
 		except frappe.UniqueValidationError:
 			duplicates += 1
 			frappe.clear_messages()

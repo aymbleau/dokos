@@ -58,6 +58,8 @@ class WarehouseRequired(frappe.ValidationError):
 
 class SalesOrder(SellingController):
 	# begin: auto-generated types
+	# ruff: noqa
+
 	# This code is auto-generated. Do not modify anything in this block.
 
 	from typing import TYPE_CHECKING
@@ -74,17 +76,16 @@ class SalesOrder(SellingController):
 		from erpnext.selling.doctype.sales_order_item.sales_order_item import SalesOrderItem
 		from erpnext.selling.doctype.sales_team.sales_team import SalesTeam
 		from erpnext.stock.doctype.packed_item.packed_item import PackedItem
+		from frappe.types import DF
 
 		additional_discount_percentage: DF.Float
 		address_display: DF.TextEditor | None
 		advance_paid: DF.Currency
-		advance_payment_status: DF.Literal[
-			"Not Requested", "Requested", "Partially Paid", "Fully Paid", "Pending", "Failed"
-		]
 		amended_from: DF.Link | None
 		amount_eligible_for_commission: DF.Currency
 		apply_discount_on: DF.Literal["", "Grand Total", "Net Total"]
 		auto_repeat: DF.Link | None
+		bank_account: DF.Link | None
 		base_discount_amount: DF.Currency
 		base_grand_total: DF.Currency
 		base_in_words: DF.Data | None
@@ -1434,11 +1435,13 @@ def make_sales_invoice(
 			# Fall back to net_total when item_wise_tax_details cannot be used:
 			# - table is empty (no tax details computed)
 			# - foreign currency SO (amounts stored in base currency only, not transaction currency)
-			# - item-level discounts present (base_total != base_net_total)
+			# - item-level discounts present (item.amount already reflects discount, so base_total == base_net_total)
 			use_fallback = (
 				not tax_breakdown
 				or source.currency != source.company_currency
-				or flt(source.base_total, 2) != flt(source.base_net_total, 2)
+				or any(
+					flt(item.discount_percentage) or flt(item.discount_amount) for item in source.items
+				)  # @dokos
 			)
 
 			if use_fallback:

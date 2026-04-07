@@ -4,19 +4,19 @@
 from typing import TYPE_CHECKING  # @dokos
 
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils import today
 
 from erpnext.accounts.doctype.finance_book.test_finance_book import create_finance_book
 from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.accounts.utils import get_fiscal_year
+from erpnext.tests.utils import ERPNextTestSuite
 
 if TYPE_CHECKING:  # @dokos
 	from erpnext.accounts.doctype.accounting_journal.accounting_journal import AccountingJournal
 
 
-class TestPeriodClosingVoucher(IntegrationTestCase):
+class TestPeriodClosingVoucher(ERPNextTestSuite):
 	def setUp(self):
 		super().setUp()
 		frappe.db.set_single_value("Accounts Settings", "use_legacy_controller_for_pcv", 1)
@@ -407,6 +407,3 @@ def create_accounting_journal(company=None):  # @dokos
 	doc.type = "Miscellaneous"
 	doc.insert(ignore_if_duplicate=True)
 	return doc.name
-
-
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Customer", "Cost Center"]

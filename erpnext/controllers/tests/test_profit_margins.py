@@ -14,11 +14,11 @@ Covers:
 """
 
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils import flt, nowdate
 
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
+from erpnext.tests.utils import ERPNextTestSuite
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -77,7 +77,7 @@ def _si_in_memory(items_data: list[dict]) -> "frappe.Document":
 # ---------------------------------------------------------------------------
 
 
-class TestSetGrossProfit(IntegrationTestCase):
+class TestSetGrossProfit(ERPNextTestSuite):
 	"""Unit-level tests for SellingController.set_gross_profit().
 
 	These tests exercise the method directly on in-memory documents so that
@@ -251,7 +251,7 @@ class TestSetGrossProfit(IntegrationTestCase):
 # ---------------------------------------------------------------------------
 
 
-class TestSetProfitMargins(IntegrationTestCase):
+class TestSetProfitMargins(ERPNextTestSuite):
 	"""Unit-level tests for SellingController.set_profit_margins()."""
 
 	def _make_si_with_margins(self, rate, unit_cost_price, qty=1, extra_items=None):
@@ -407,7 +407,7 @@ class TestSetProfitMargins(IntegrationTestCase):
 # ---------------------------------------------------------------------------
 
 
-class TestProfitMarginsDocTypeSupport(IntegrationTestCase):
+class TestProfitMarginsDocTypeSupport(ERPNextTestSuite):
 	"""Verify that all three selling doctypes run the profit margin calculations."""
 
 	SUPPORTED_DOCTYPES = ("Quotation", "Sales Order", "Sales Invoice")
@@ -504,7 +504,7 @@ class TestProfitMarginsDocTypeSupport(IntegrationTestCase):
 # ---------------------------------------------------------------------------
 
 
-class TestProfitMarginsIntegration(IntegrationTestCase):
+class TestProfitMarginsIntegration(ERPNextTestSuite):
 	"""End-to-end tests that create real stock and documents."""
 
 	def _make_stocked_item(self, item_name, cost):

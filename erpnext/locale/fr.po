@@ -4800,7 +4800,7 @@ msgstr "Autoriser les articles à être ajoutés plusieurs fois dans un même tr
 #. Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Allow Item to be Added Multiple Times in a Transaction"
-msgstr "Permettre l'ajout d'un élément plusieurs fois dans une transaction"
+msgstr "Permettre l'ajout d'un article plusieurs fois dans une transaction"
 
 #. Label of the allow_lead_duplication_based_on_emails (Check) field in DocType
 #. 'CRM Settings'
@@ -40893,7 +40893,7 @@ msgstr "Héritage de la date de comptabilisation pour les gains / pertes de chan
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:271
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:143
 msgid "Posting Date cannot be future date"
-msgstr "La Date de Publication ne peut pas être une date future"
+msgstr "La date de comptabilisation ne peut pas être dans le futur"
 
 #: erpnext/public/js/controllers/transaction.js:1116
 msgid "Posting Date will change to today's date as Edit Posting Date and Time is unchecked. Are you sure want to proceed?"

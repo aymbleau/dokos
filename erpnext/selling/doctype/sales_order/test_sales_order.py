@@ -7,10 +7,9 @@ from unittest.mock import patch
 import frappe
 import frappe.permissions
 from frappe.core.doctype.user_permission.test_user_permission import create_user
-from frappe.tests import IntegrationTestCase, change_settings
+from frappe.tests import change_settings
 from frappe.utils import add_days, flt, nowdate, today
 
-from erpnext.accounts.test.accounts_mixin import AccountsTestMixin
 from erpnext.controllers.accounts_controller import InvalidQtyError, get_due_date, update_child_qty_rate
 from erpnext.maintenance.doctype.maintenance_schedule.test_maintenance_schedule import (
 	make_maintenance_schedule,
@@ -32,37 +31,11 @@ from erpnext.selling.doctype.sales_order.sales_order import (
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 from erpnext.stock.get_item_details import get_bin_details
+from erpnext.tests.utils import ERPNextTestSuite
 
 
-class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-		cls.unlink_setting = int(
-			frappe.db.get_single_value("Accounts Settings", "unlink_advance_payment_on_cancelation_of_order")
-		)
-		frappe.conf.mute_notifications = 1  # @dokos
-		frappe.db.delete("Tax Rule")
-
-	@classmethod
-	def tearDownClass(cls) -> None:
-		# reset config to previous state
-		frappe.db.set_single_value(
-			"Accounts Settings",
-			"unlink_advance_payment_on_cancelation_of_order",
-			cls.unlink_setting,
-		)
-		frappe.conf.mute_notifications = 0
-		super().tearDownClass()
-
-	def setUp(self):
-		self.create_customer("_Test Customer Credit")
-
-	def tearDown(self):
-		frappe.db.rollback()
-		frappe.set_user("Administrator")
-
-	@IntegrationTestCase.change_settings(
+class TestSalesOrder(ERPNextTestSuite):
+	@ERPNextTestSuite.change_settings(
 		"Stock Settings",
 		{
 			"auto_insert_price_list_rate_if_missing": 1,
@@ -150,7 +123,9 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		so.reload()
 		self.assertEqual(so.status, "Completed")
 
-	@IntegrationTestCase.change_settings("Selling Settings", {"allow_negative_rates_for_items": 1})
+	@ERPNextTestSuite.change_settings(
+		"Selling Settings", {"allow_multiple_items": 1, "allow_negative_rates_for_items": 1}
+	)
 	def test_sales_order_with_negative_rate(self):
 		"""
 		Test if negative rate is allowed in Sales Order via doc submission and update items
@@ -180,6 +155,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		)
 		update_child_qty_rate("Sales Order", trans_item, so.name)
 
+	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_multiple_items": 1})
 	def test_sales_order_qty(self):
 		so = make_sales_order(qty=1, do_not_save=True)
 
@@ -271,7 +247,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		so.load_from_db()
 		self.assertEqual(so.per_billed, 0)
 
-	@IntegrationTestCase.change_settings(
+	@ERPNextTestSuite.change_settings(
 		"Accounts Settings", {"automatically_fetch_payment_terms": 1}
 	)  # Enable auto fetch
 	def test_make_sales_invoice_with_terms(self):
@@ -302,7 +278,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		si1 = make_sales_invoice(so.name)
 		self.assertEqual(len(si1.get("items")), 0)
 
-	@IntegrationTestCase.change_settings(
+	@ERPNextTestSuite.change_settings(
 		"Accounts Settings", {"automatically_fetch_payment_terms": 1}
 	)  # Enable auto fetch
 	def test_auto_fetch_terms_enable(self):
@@ -318,7 +294,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		si.insert()
 		si.submit()
 
-	@IntegrationTestCase.change_settings(
+	@ERPNextTestSuite.change_settings(
 		"Accounts Settings", {"automatically_fetch_payment_terms": 0}
 	)  # Disable auto fetch
 	def test_auto_fetch_terms_disable(self):
@@ -829,6 +805,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		# reserved qty in packed item should increase after changing bundle item uom
 		self.assertEqual(get_reserved_qty("_Packed Item"), existing_reserved_qty + 8)
 
+	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_multiple_items": 1})
 	def test_update_child_with_tax_template(self):
 		"""
 		Test Action: Create a SO with one item having its tax account head already in the SO.
@@ -1491,6 +1468,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		si.insert()
 		self.assertTrue(si.get("payment_schedule"))
 
+	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_multiple_items": 1})
 	def test_make_work_order(self):
 		from erpnext.selling.doctype.sales_order.sales_order import get_work_order_items
 
@@ -1551,7 +1529,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 
 		self.assertRaises(frappe.LinkExistsError, so_doc.cancel)
 
-	@IntegrationTestCase.change_settings(
+	@ERPNextTestSuite.change_settings(
 		"Accounts Settings", {"unlink_advance_payment_on_cancelation_of_order": 1}
 	)
 	def test_advance_paid_upon_payment_cancellation(self):
@@ -1808,7 +1786,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		so.load_from_db()
 		self.assertRaises(frappe.LinkExistsError, so.cancel)
 
-	@IntegrationTestCase.change_settings("Accounts Settings", {"automatically_fetch_payment_terms": 1})
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"automatically_fetch_payment_terms": 1})
 	def test_payment_terms_are_fetched_when_creating_sales_invoice(self):
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import (
 			create_payment_terms_template,
@@ -1832,7 +1810,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 
 		so = make_sales_order(uom="Nos", do_not_save=1)
-		so.items[0].rate = 0
+		so.items[0].rate = so.items[0].price_list_rate = 0
 		so.save()
 		so.submit()
 
@@ -2138,7 +2116,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		self.assertEqual(len(dn.packed_items), 1)
 		self.assertEqual(dn.items[0].item_code, "_Test Product Bundle Item Partial 2")
 
-	# @IntegrationTestCase.change_settings("Selling Settings", {"editable_bundle_item_rates": 1}) @dokos
+	# @ERPNextTestSuite.change_settings("Selling Settings", {"editable_bundle_item_rates": 1}) @dokos
 	def test_expired_rate_for_packed_item(self):
 		bundle = "_Test Product Bundle 1"
 		packed_item = "_Packed Item 1"
@@ -2396,7 +2374,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 
 		frappe.db.set_single_value("Stock Settings", "auto_insert_price_list_rate_if_missing", 1)
 		so = make_sales_order(
-			item_code=item.name, currency="USD", qty=1, rate=100, price_list_rate=100, do_not_submit=True
+			item_code=item.name, currency="INR", qty=1, rate=100, price_list_rate=100, do_not_submit=True
 		)
 		so.save()
 
@@ -2404,7 +2382,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		self.assertEqual(item_price, 100)
 
 		so = make_sales_order(
-			item_code=item.name, currency="USD", qty=1, rate=200, price_list_rate=100, do_not_submit=True
+			item_code=item.name, currency="INR", qty=1, rate=200, price_list_rate=100, do_not_submit=True
 		)
 		so.save()
 
@@ -2413,7 +2391,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 
 		frappe.db.set_single_value("Stock Settings", "update_existing_price_list_rate", 1)
 		so = make_sales_order(
-			item_code=item.name, currency="USD", qty=1, rate=200, price_list_rate=200, do_not_submit=True
+			item_code=item.name, currency="INR", qty=1, rate=200, price_list_rate=200, do_not_submit=True
 		)
 		so.save()
 
@@ -2465,7 +2443,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 	def test_credit_limit_on_so_reopning(self):
 		# set credit limit
 		company = "_Test Company"
-		customer = frappe.get_doc("Customer", self.customer)
+		customer = frappe.get_doc("Customer", "_Test Customer")
 		customer.credit_limits = []
 		customer.append(
 			"credit_limits", {"company": company, "credit_limit": 1000, "bypass_credit_limit_check": False}
@@ -2473,35 +2451,33 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		customer.save()
 
 		so1 = make_sales_order(qty=9, rate=100, do_not_submit=True)
-		so1.customer = self.customer
+		so1.customer = customer.name
 		so1.save().submit()
 
 		so1.update_status("Closed")
 
 		so2 = make_sales_order(qty=9, rate=100, do_not_submit=True)
-		so2.customer = self.customer
+		so2.customer = customer.name
 		so2.save().submit()
 
 		self.assertRaises(frappe.ValidationError, so1.update_status, "Draft")
 
-	@IntegrationTestCase.change_settings("Stock Settings", {"enable_stock_reservation": True})
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": True})
 	def test_warehouse_mapping_based_on_stock_reservation(self):
-		self.create_company(company_name="Glass Ceiling", abbr="GC")
-		self.create_item("Lamy Safari 2", True, self.warehouse_stores, self.company, 2000)
-		self.create_customer()
-		self.clear_old_entries()
+		warehouse = "Stores - _TC"
+		warehouse_finished = "Finished Goods - _TC"
 
 		so = frappe.new_doc("Sales Order")
-		so.company = self.company
-		so.customer = self.customer
+		so.company = "_Test Company"
+		so.customer = "_Test Customer"
 		so.transaction_date = today()
 		so.append(
 			"items",
 			{
-				"item_code": self.item,
+				"item_code": "_Test Item",
 				"qty": 10,
 				"rate": 2000,
-				"warehouse": self.warehouse_stores,
+				"warehouse": "Stores - _TC",
 				"delivery_date": today(),
 			},
 		)
@@ -2511,12 +2487,12 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		se = frappe.get_doc(
 			{
 				"doctype": "Stock Entry",
-				"company": self.company,
+				"company": "_Test Company",
 				"stock_entry_type": "Material Receipt",
 				"posting_date": today(),
 				"items": [
-					{"item_code": self.item, "t_warehouse": self.warehouse_stores, "qty": 5},
-					{"item_code": self.item, "t_warehouse": self.warehouse_finished_goods, "qty": 5},
+					{"item_code": "_Test Item", "t_warehouse": warehouse, "qty": 5},
+					{"item_code": "_Test Item", "t_warehouse": warehouse_finished, "qty": 5},
 				],
 			}
 		)
@@ -2529,7 +2505,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 				{
 					"sales_order_item": itm.name,
 					"item_code": itm.item_code,
-					"warehouse": self.warehouse_stores,
+					"warehouse": warehouse,
 					"qty_to_reserve": 2,
 				}
 			]
@@ -2539,7 +2515,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 				{
 					"sales_order_item": itm.name,
 					"item_code": itm.item_code,
-					"warehouse": self.warehouse_finished_goods,
+					"warehouse": warehouse_finished,
 					"qty_to_reserve": 3,
 				}
 			]
@@ -2549,31 +2525,31 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		dn = make_delivery_note(so.name, kwargs={"for_reserved_stock": True})
 		self.assertEqual(2, len(dn.items))
 		self.assertEqual(dn.items[0].qty, 2)
-		self.assertEqual(dn.items[0].warehouse, self.warehouse_stores)
+		self.assertEqual(dn.items[0].warehouse, warehouse)
 		self.assertEqual(dn.items[1].qty, 3)
-		self.assertEqual(dn.items[1].warehouse, self.warehouse_finished_goods)
+		self.assertEqual(dn.items[1].warehouse, warehouse_finished)
 
 		from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 
-		warehouse = create_warehouse("Test Warehouse 1", company=self.company)
+		warehouse = create_warehouse("Test Warehouse 1", company="_Test Company")
 
 		make_stock_entry(
-			item_code=self.item,
+			item_code="_Test Item",
 			target=warehouse,
 			qty=5,
-			company=self.company,
+			company="_Test Company",
 		)
 
 		so = frappe.new_doc("Sales Order")
 		so.reserve_stock = 1
-		so.company = self.company
-		so.customer = self.customer
+		so.company = "_Test Company"
+		so.customer = "_Test Customer"
 		so.transaction_date = today()
 		so.currency = "INR"
 		so.append(
 			"items",
 			{
-				"item_code": self.item,
+				"item_code": "_Test Item",
 				"qty": 5,
 				"rate": 2000,
 				"warehouse": warehouse,
@@ -2598,7 +2574,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		sre_doc.reload()
 		self.assertTrue(sre_doc.status == "Delivered")
 
-	@IntegrationTestCase.change_settings("Selling Settings", {"allow_zero_qty_in_sales_order": 1})
+	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_zero_qty_in_sales_order": 1})
 	def test_deliver_zero_qty_purchase_order(self):
 		"""
 		Test the flow of a Unit Price SO and DN creation against it until completion.
@@ -2646,7 +2622,7 @@ class TestSalesOrder(AccountsTestMixin, IntegrationTestCase):
 		self.assertEqual(so.per_delivered, 100.0)
 		self.assertEqual(so.status, "To Bill")
 
-	@IntegrationTestCase.change_settings("Selling Settings", {"allow_zero_qty_in_sales_order": 1})
+	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_zero_qty_in_sales_order": 1})
 	def test_bill_zero_qty_sales_order(self):
 		so = make_sales_order(qty=0)
 
@@ -2845,9 +2821,6 @@ def create_dn_against_so(so, delivered_qty=0, do_not_submit=False):
 
 def get_reserved_qty(item_code="_Test Item", warehouse="_Test Warehouse - _TC"):
 	return flt(frappe.db.get_value("Bin", {"item_code": item_code, "warehouse": warehouse}, "reserved_qty"))
-
-
-EXTRA_TEST_RECORD_DEPENDENCIES = ["Currency Exchange"]
 
 
 def make_sales_order_workflow():

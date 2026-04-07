@@ -214,9 +214,7 @@ def refresh_scorecards():
 		as_dict=1,
 	)
 	for sc in scorecards:
-		frappe.enqueue_doc(
-			"Supplier Scorecard", sc.name, "make_all_scorecards", queue="long", timeout=3600
-		)
+		frappe.enqueue_doc("Supplier Scorecard", sc.name, "make_all_scorecards", queue="long", timeout=3600)
 
 
 def get_scorecard_date(period, start_date):
@@ -229,8 +227,8 @@ def get_scorecard_date(period, start_date):
 	return end_date
 
 
-def make_default_records():
-	install_variable_docs = [
+def get_default_scorecard_variables():
+	return [
 		{
 			"param_name": "total_accepted_items",
 			"variable_label": "Total Accepted Items",
@@ -337,7 +335,10 @@ def make_default_records():
 			"path": "get_invoiced_qty",
 		},
 	]
-	install_standing_docs = [
+
+
+def get_default_scorecard_standing():
+	return [
 		{
 			"min_grade": 0.0,
 			"prevent_rfqs": 1,
@@ -388,12 +389,17 @@ def make_default_records():
 		},
 	]
 
+
+def make_default_records():
+	install_variable_docs = get_default_scorecard_variables()
 	for d in install_variable_docs:
 		try:
 			d["doctype"] = "Supplier Scorecard Variable"
 			frappe.get_doc(d).insert()
 		except frappe.NameError:
 			pass
+
+	install_standing_docs = get_default_scorecard_standing()
 	for d in install_standing_docs:
 		try:
 			d["doctype"] = "Supplier Scorecard Standing"

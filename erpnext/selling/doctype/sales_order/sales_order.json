@@ -122,6 +122,8 @@
   "column_break_92",
   "company_contact_person",
   "payment_schedule_section",
+  "bank_informations_section",
+  "bank_account",
   "payment_terms_section",
   "ignore_default_payment_terms_template",
   "payment_terms_template",
@@ -177,7 +179,7 @@
   "column_break_zpzm",
   "gross_profit_percentage",
   "subscription__auto_repeat_tab",
-  "subscription_section",
+  "auto_repeat_section",
   "from_date",
   "to_date",
   "column_break_108",
@@ -1380,16 +1382,6 @@
   },
   {
    "allow_on_submit": 1,
-   "fieldname": "subscription_section",
-   "fieldtype": "Section Break",
-   "hide_days": 1,
-   "hide_seconds": 1,
-   "no_copy": 1,
-   "print_hide": 1,
-   "read_only": 1
-  },
-  {
-   "allow_on_submit": 1,
    "fieldname": "from_date",
    "fieldtype": "Date",
    "hide_days": 1,
@@ -1808,6 +1800,29 @@
    "hidden": 1,
    "label": "Ignore Default Payment Terms Template",
    "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "collapsible": 1,
+   "fieldname": "auto_repeat_section",
+   "fieldtype": "Section Break",
+   "hide_days": 1,
+   "hide_seconds": 1,
+   "label": "Auto Repeat",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "bank_informations_section",
+   "fieldtype": "Section Break",
+   "label": "Bank Details"
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Bank Account",
+   "options": "Bank Account"
   }
  ],
  "grid_page_length": 50,
@@ -1815,7 +1830,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-03-04 18:04:05.873483",
+ "modified": "2026-04-03 16:18:54.248676",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",

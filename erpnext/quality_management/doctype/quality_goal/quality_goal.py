@@ -52,7 +52,7 @@ class QualityGoal(Document):
 			"29",
 			"30",
 		]
-		frequency: DF.Literal["None", "Daily", "Weekly", "Monthly", "Quarterly"]
+		frequency: DF.Literal["None", "Daily", "Weekly", "Monthly", "Quarterly", "Annually"]
 		goal: DF.Data
 		objectives: DF.Table[QualityGoalObjective]
 		procedure: DF.Link | None

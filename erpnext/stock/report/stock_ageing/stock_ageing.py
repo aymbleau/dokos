@@ -131,6 +131,7 @@ def get_columns(filters: Filters) -> list[dict]:
 			"fieldtype": "Link",
 			"options": "Item",
 			"width": 100,
+			"sticky": "True",
 		},
 		{
 			"label": _("Item Name"),
@@ -168,6 +169,7 @@ def get_columns(filters: Filters) -> list[dict]:
 				"fieldtype": "Link",
 				"options": "Warehouse",
 				"width": 100,
+				"sticky": "True",
 			}
 		]
 

@@ -418,7 +418,9 @@ def _make_sales_order(source_name, target_doc=None, ignore_permissions=False, ar
 	customer = _make_customer(source_name, ignore_permissions)
 	ordered_items = get_ordered_items(source_name)
 
-	selected_rows = [x.get("name") for x in frappe.flags.get("args", {}).get("selected_items", [])]
+	selected_rows = [
+		x.get("name") for x in (frappe.flags.get("args") or {}).get("selected_items", [])
+	]  # @dokos
 
 	# 0 qty is accepted, as the qty uncertain for some items
 	has_unit_price_items = frappe.db.get_value("Quotation", source_name, "has_unit_price_items")
