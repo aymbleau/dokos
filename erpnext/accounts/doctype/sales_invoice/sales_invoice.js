@@ -741,6 +741,17 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 	is_return() {
 		this.toggle_get_items();
 	}
+
+	open_quick_payment_panel() {
+		// @dokos
+		if (!this._quick_payment_panel) {
+			this._quick_payment_panel = new erpnext.accounts.QuickPaymentPanel({
+				frm: this.frm,
+				make_payment_entry_fn: this.make_payment_entry.bind(this),
+			});
+		}
+		this._quick_payment_panel.show();
+	}
 };
 
 // for backward compatibility: combine new and previous states
