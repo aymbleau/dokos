@@ -1148,12 +1148,6 @@ class SalesInvoice(SellingController):
 				if self.po_date:
 					self.remarks += " " + _("dated {0}").format(formatdate(self.po_date))
 
-			else:
-				customer = self.customer
-				if self.customer_name != self.customer:
-					customer = f"{self.customer_name} ({self.customer})"
-				self.remarks = f'{_("Sales Invoice")}: {{{{ doc.name }}}} / {_("Customer")}: {customer}'
-
 	def validate_auto_set_posting_time(self):
 		# Don't auto set the posting date and time if invoice is amended
 		if self.is_new() and self.amended_from:
