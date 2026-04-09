@@ -2,25 +2,25 @@
 // License: See license.txt
 
 frappe.listview_settings["Payment Entry"] = {
+	add_fields: ["unallocated_amount", "docstatus"],
 	get_indicator: function (doc) {
-		if (doc.docstatus == 1) {
-			return [
-				__(doc.status, null, "Payment Entry"),
-				doc.status === "Reconciled" ? "green" : "orange",
-				`status,==,${doc.status}`,
-			];
-		} else if (doc.docstatus == 0) {
-			return [
-				__(doc.status, null, "Payment Entry"),
-				doc.status === "Draft" ? "red" : "blue",
-				`status,==,${doc.status}`,
-			];
+		if (doc.docstatus === 2) {
+			return [__("Cancelled"), "red", "docstatus,=,2"];
 		}
+
+		if (doc.docstatus === 0) {
+			return [__("Draft"), "orange", "docstatus,=,0"];
+		}
+
+		if (flt(doc.unallocated_amount) > 0) {
+			return [__("Unreconciled"), "orange", "docstatus,=,1|unallocated_amount,>,0"];
+		}
+
+		return [__("Reconciled"), "green", "docstatus,=,1|unallocated_amount,=,0"];
 	},
-	has_indicator_for_draft: true,
-	onload: function (list_view) {
-		if (list_view.page.fields_dict.party_type) {
-			list_view.page.fields_dict.party_type.get_query = function () {
+	onload: function (listview) {
+		if (listview.page.fields_dict.party_type) {
+			listview.page.fields_dict.party_type.get_query = function () {
 				return {
 					filters: {
 						name: ["in", Object.keys(frappe.boot.party_account_types)],
