@@ -393,7 +393,7 @@
  "icon": "bug",
  "idx": 7,
  "links": [],
- "modified": "2026-02-27 15:59:18.760089",
+ "modified": "2026-04-09 19:14:57.692236",
  "modified_by": "Administrator",
  "module": "Support",
  "name": "Issue",
@@ -413,9 +413,11 @@
    "write": 1
   },
   {
-   "if_owner": 1,
-   "read": 1,
-   "role": "Customer",
+   "role": "HR Manager",
+   "select": 1
+  },
+  {
+   "role": "HR User",
    "select": 1
   }
  ],
