@@ -36,6 +36,8 @@
   "is_created_using_pos",
   "pos_closing_entry",
   "has_subcontracted",
+  "section_break_sgnf",
+  "title",
   "accounting_dimensions_section",
   "cost_center",
   "dimension_col_break",
@@ -2134,10 +2136,16 @@
    "label": "Automation"
   },
   {
-   "fieldname": "bank_account",
-   "fieldtype": "Link",
-   "label": "Bank Account",
-   "options": "Bank Account"
+   "fieldname": "section_break_sgnf",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "no_copy": 1,
+   "print_hide": 1
   }
  ],
  "grid_page_length": 50,
@@ -2153,7 +2161,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2026-04-03 16:21:39.045232",
+ "modified": "2026-03-30 12:17:16.201016",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
