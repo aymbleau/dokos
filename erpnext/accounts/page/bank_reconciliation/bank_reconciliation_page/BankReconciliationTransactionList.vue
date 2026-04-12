@@ -208,9 +208,7 @@ function onColumnsChanged(fields) {
 	setVisibleFields(fields);
 	if (tabulator.value) {
 		withResizeGuard(() => {
-			tabulator.value.setColumns(
-				buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS)
-			);
+			tabulator.value.setColumns(buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS));
 		});
 	}
 }
@@ -239,6 +237,8 @@ function get_transaction_list() {
 					"currency",
 					"debit",
 					"credit",
+					"total_debit",
+					"total_credit",
 					"description",
 					"allocated_amount",
 					"unallocated_amount",
@@ -253,7 +253,10 @@ function get_transaction_list() {
 			.then((r) => {
 				const mapped_transactions = r.map((transaction) => ({
 					...transaction,
-					amount: transaction.unallocated_amount,
+					amount:
+						transaction.credit -
+						transaction.total_debit -
+						(transaction.debit - transaction.total_credit),
 					link: frappe.utils.get_form_link("Bank Transaction", transaction.name),
 				}));
 
