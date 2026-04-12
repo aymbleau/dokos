@@ -1816,6 +1816,17 @@
    "read_only": 1
   },
   {
+   "fieldname": "bank_informations_section",
+   "fieldtype": "Section Break",
+   "label": "Bank Details"
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Bank Account",
+   "options": "Bank Account"
+  },
+  {
    "fieldname": "section_break_umok",
    "fieldtype": "Section Break"
   },

@@ -2136,6 +2136,12 @@
    "label": "Automation"
   },
   {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Bank Account",
+   "options": "Bank Account"
+  },
+  {
    "fieldname": "section_break_sgnf",
    "fieldtype": "Section Break"
   },
