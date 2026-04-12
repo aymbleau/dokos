@@ -78,6 +78,11 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 
 	refresh(doc) {
 		const me = this;
+		// @dokos – destroy the cached panel so it is rebuilt fresh for each document
+		if (this._quick_payment_panel) {
+			this._quick_payment_panel.destroy();
+			this._quick_payment_panel = null;
+		}
 		super.refresh();
 
 		hide_fields(this.frm.doc);
