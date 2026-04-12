@@ -107,4 +107,7 @@ class StancerReconciliation:
 
 	def get_payment_references(self):
 		for payment in self.payments:
-			self.documents.append(frappe.get_doc("Payment Entry", self.payment_references[payment]).as_dict())
+			if payment in self.payment_references:
+				self.documents.append(
+					frappe.get_doc("Payment Entry", self.payment_references[payment]).as_dict()
+				)
