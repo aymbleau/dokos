@@ -76,6 +76,11 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 
 	refresh(doc, dt, dn) {
 		const me = this;
+		// @dokos – destroy the cached panel so it is rebuilt fresh for each document
+		if (this._quick_payment_panel) {
+			this._quick_payment_panel.destroy();
+			this._quick_payment_panel = null;
+		}
 		super.refresh();
 		if (this.frm?.msgbox && this.frm.msgbox.$wrapper.is(":visible")) {
 			// hide new msgbox
