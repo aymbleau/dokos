@@ -10,14 +10,14 @@
  "doctype": "Website Theme",
  "font_properties": "",
  "google_font": "",
- "idx": 0,
+ "idx": 3,
  "ignored_apps": [],
- "modified": "2023-11-03 13:17:23.537454",
+ "modified": "2026-04-12 09:09:21.862910",
  "modified_by": "Administrator",
  "module": "Portal",
  "name": "Dokos",
  "owner": "Administrator",
  "theme": "Dokos",
- "theme_scss": "$enable-shadows: false;\n$enable-gradients: false;\n$enable-rounded: true;\n\n// Bootstrap Variable Overrides\n\n\n// Import themes from installed apps\n@import \"frappe/public/scss/website.bundle\";\n@import \"erpnext/public/scss/website\";\n\n\n\n// Custom Theme\n\n\n:root {\n\t--web-sidebar-bg: #{$sidebar-bg};\n\t--web-sidebar-bg-alpha: 1;\n\t}",
+ "theme_scss": "$enable-shadows: false;\n$enable-gradients: false;\n$enable-rounded: true;\n\n// Bootstrap Variable Overrides\n\n\n// Import themes from installed apps\n@import \"frappe/public/scss/website.bundle\";\n@import \"erpnext/public/scss/website\";\n\n\n\n// Custom Theme\n\n\n:root {\n\t}",
  "theme_url": "/files/website_theme/dokos_style.css"
 }

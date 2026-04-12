@@ -40,17 +40,18 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 		this.overlay.titleSection.textContent = "";
 		this.overlay.titleSection.classList.add("qpp-header-meta");
 
-		const ref = document.createElement("div");
-		ref.className = "qpp-invoice-ref";
-		ref.textContent = doc.name;
+		this._refEl = document.createElement("div");
+		this._refEl.className = "qpp-invoice-ref";
+		this._refEl.textContent = doc.name;
 
 		// Works for both Sales Invoice (customer) and Purchase Invoice (supplier)
-		const party = document.createElement("div");
-		party.className = "qpp-party-name";
-		party.textContent = doc.customer_name || doc.customer || doc.supplier_name || doc.supplier || "";
+		this._partyEl = document.createElement("div");
+		this._partyEl.className = "qpp-party-name";
+		this._partyEl.textContent =
+			doc.customer_name || doc.customer || doc.supplier_name || doc.supplier || "";
 
-		this.overlay.titleSection.appendChild(ref);
-		this.overlay.titleSection.appendChild(party);
+		this.overlay.titleSection.appendChild(this._refEl);
+		this.overlay.titleSection.appendChild(this._partyEl);
 
 		this._badgeEl = document.createElement("span");
 		this._badgeEl.className = "qpp-outstanding-badge";
@@ -155,18 +156,17 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 	// ── Visibility ────────────────────────────────────────────────────────
 
 	show() {
-		const outstanding = this.frm.doc.outstanding_amount;
-		this.controls.paid_amount?.set_value(outstanding);
-		if (this._badgeEl) {
-			this._badgeEl.textContent = format_currency(outstanding, this.frm.doc.currency);
-		}
-
 		this.overlay.open();
 		this.controls.paid_amount?.$input?.focus();
 	}
 
 	hide() {
 		this.overlay.close();
+	}
+
+	destroy() {
+		this.overlay.close();
+		$(this.overlay.wrapper).remove();
 	}
 
 	// ── Submit ────────────────────────────────────────────────────────────
