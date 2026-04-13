@@ -2,7 +2,9 @@
 // License: See license.txt
 
 frappe.listview_settings["Payment Entry"] = {
+	add_fields: ["unallocated_amount", "docstatus"],
 	get_indicator: function (doc) {
+		// @dokos
 		if (doc.docstatus == 1) {
 			return [
 				__(doc.status, null, "Payment Entry"),
@@ -12,15 +14,15 @@ frappe.listview_settings["Payment Entry"] = {
 		} else if (doc.docstatus == 0) {
 			return [
 				__(doc.status, null, "Payment Entry"),
-				doc.status === "Draft" ? "red" : "blue",
+				doc.status === "Draft" ? "blue" : "red",
 				`status,==,${doc.status}`,
 			];
 		}
 	},
 	has_indicator_for_draft: true,
-	onload: function (list_view) {
-		if (list_view.page.fields_dict.party_type) {
-			list_view.page.fields_dict.party_type.get_query = function () {
+	onload: function (listview) {
+		if (listview.page.fields_dict.party_type) {
+			listview.page.fields_dict.party_type.get_query = function () {
 				return {
 					filters: {
 						name: ["in", Object.keys(frappe.boot.party_account_types)],
@@ -30,8 +32,8 @@ frappe.listview_settings["Payment Entry"] = {
 		}
 
 		// @dokos
-		list_view.dashboard = new frappe.ui.ListDashboard({
-			list_view: list_view,
+		listview.dashboard = new frappe.ui.ListDashboard({
+			list_view: listview,
 			settings: {
 				method: "frappe.desk.reportview.get_list_dashboard_data",
 				args: {
