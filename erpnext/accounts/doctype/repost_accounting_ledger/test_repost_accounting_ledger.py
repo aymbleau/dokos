@@ -287,17 +287,8 @@ def update_repost_settings():
 		"Journal Entry",
 		"Purchase Receipt",
 	]
-	repost_settings = frappe.get_doc("Repost Accounting Ledger Settings")
-	for x in allowed_types:
-		repost_settings.append("allowed_types", {"document_type": x, "allowed": True})
-		repost_settings.save()
-
-
-def create_accounting_journal(company=None):  # @dokos
-	doc: AccountingJournal = frappe.new_doc("Accounting Journal")  # type: ignore
-	doc.company = company or "_Test Company"
-	doc.journal_code = "OD"
-	doc.journal_name = "Miscellaneous Operation"
-	doc.type = "Miscellaneous"
-	doc.insert(ignore_if_duplicate=True)
-	return doc.name
+	settings = frappe.get_doc("Accounts Settings")
+	for _type in allowed_types:
+		if _type not in [x.document_type for x in settings.repost_allowed_types]:
+			settings.append("repost_allowed_types", {"document_type": _type})
+	settings.save()
