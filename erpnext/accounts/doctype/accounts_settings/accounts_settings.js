@@ -2,11 +2,19 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Accounts Settings", {
-	refresh: function (frm) {},
-	// enable_immutable_ledger: function (frm) { @dokos
-	// 	if (!frm.doc.enable_immutable_ledger) {
-	// 		return;
-	// 	}
+	refresh: function (frm) {
+		frm.set_query("document_type", "repost_allowed_types", function (doc, cdt, cdn) {
+			return {
+				filters: {
+					name: ["in", frappe.boot.sysdefaults.repost_allowed_doctypes],
+				},
+			};
+		});
+	},
+	enable_immutable_ledger: function (frm) {
+		if (!frm.doc.enable_immutable_ledger) {
+			return;
+		}
 
 	// 	let msg = __("Enabling this will change the way how cancelled transactions are handled.");
 	// 	msg += " ";
