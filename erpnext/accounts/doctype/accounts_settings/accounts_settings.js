@@ -11,10 +11,10 @@ frappe.ui.form.on("Accounts Settings", {
 			};
 		});
 	},
-	enable_immutable_ledger: function (frm) {
-		if (!frm.doc.enable_immutable_ledger) {
-			return;
-		}
+	// enable_immutable_ledger: function (frm) {
+	// 	if (!frm.doc.enable_immutable_ledger) {
+	// 		return;
+	// 	}
 
 	// 	let msg = __("Enabling this will change the way how cancelled transactions are handled.");
 	// 	msg += " ";
