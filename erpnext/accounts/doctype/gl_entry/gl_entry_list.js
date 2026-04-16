@@ -33,7 +33,7 @@ frappe.listview_settings["GL Entry"] = {
 					dialog.get_primary_btn().prop("disabled", true);
 
 					frappe.call({
-						method: "path.to.your.api.bulk_update_journal", // Update this path
+						method: "erpnext.accounts.doctype.gl_entry.gl_entry.bulk_update_journal",
 						args: {
 							docnames: docnames,
 							new_journal: values.target_journal,
