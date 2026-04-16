@@ -11,7 +11,7 @@ frappe.ui.form.on("Accounts Settings", {
 			};
 		});
 	},
-	// enable_immutable_ledger: function (frm) {
+	// enable_immutable_ledger: function (frm) { @dokos
 	// 	if (!frm.doc.enable_immutable_ledger) {
 	// 		return;
 	// 	}
