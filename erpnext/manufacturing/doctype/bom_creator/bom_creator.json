@@ -13,6 +13,7 @@
   "details_tab",
   "section_break_ylsl",
   "item_code",
+  "is_phantom",
   "item_name",
   "item_group",
   "column_break_ikj7",
@@ -292,6 +293,13 @@
    "fieldtype": "Link",
    "label": "Routing",
    "options": "Routing"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_phantom",
+   "fieldtype": "Check",
+   "label": "Is Phantom Item",
+   "read_only": 1
   }
  ],
  "hide_toolbar": 1,
@@ -337,7 +345,6 @@
    "write": 1
   }
  ],
- "restrict_to_domain": "Manufacturing",
  "row_format": "Dynamic",
  "show_name_in_global_search": 1,
  "sort_field": "creation",
