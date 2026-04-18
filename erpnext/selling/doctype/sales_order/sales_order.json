@@ -1821,6 +1821,7 @@
    "allow_on_submit": 1,
    "fieldname": "title",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Title",
    "no_copy": 1,
    "print_hide": 1
@@ -1831,7 +1832,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-03-30 12:19:27.522646",
+ "modified": "2026-04-18 11:14:14.465872",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",
