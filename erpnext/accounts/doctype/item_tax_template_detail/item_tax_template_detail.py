@@ -18,6 +18,7 @@ class ItemTaxTemplateDetail(Document):
 		add_deduct_tax: DF.Literal["Add", "Deduct"]
 		description: DF.TextEditor | None
 		included_in_print_rate: DF.Check
+		not_applicable: DF.Check
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
