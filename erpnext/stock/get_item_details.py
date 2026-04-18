@@ -49,6 +49,12 @@ purchase_doctypes = [
 	"Purchase Invoice",
 ]
 
+GROSS_PROFIT_CALCULATION_RULES = {
+	"Valuation Rate": "valuation_rate",
+	"Last Purchase Rate": "last_purchase_rate",
+	"Supplier Cost Price": "supplier_unit_cost_price",
+}
+
 NOT_APPLICABLE_TAX = "N/A"
 
 
@@ -868,6 +874,11 @@ def is_within_valid_range(ctx: ItemDetailsCtx, tax) -> bool:
 
 @frappe.whitelist()
 def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = None, as_json: bool = True):
+	# @dokos: ERPNext stores item_tax_map as dict {account_head: rate}.
+	# Dokos uses list[dict] to carry extra fields (add_deduct_tax, description,
+	# included_in_print_rate) needed for automatic tax row creation.
+	# Shape: [{"account": str, "rate": float|"N/A", "add_deduct_tax": str,
+	#           "description": str, "included_in_print_rate": int}]
 	doc = parse_json(doc)
 	item_tax_map = []
 	added_tax_accounts = set()
@@ -894,10 +905,34 @@ def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = N
 		template = frappe.get_cached_doc("Item Tax Template", tax_template)
 		for d in template.taxes:
 			if frappe.get_cached_value("Account", d.tax_type, "company") == doc.get("company"):
-				if d.get("not_applicable"):
-					item_tax_map[d.tax_type] = NOT_APPLICABLE_TAX
+				# @dokos: store NOT_APPLICABLE_TAX as the rate value (not as the dict key like ERPNext)
+				rate = NOT_APPLICABLE_TAX if d.get("not_applicable") else d.tax_rate
+
+				if d.tax_type in added_tax_accounts:  # @dokos
+					for tax_map in item_tax_map:
+						if tax_map["account"] == d.tax_type:
+							tax_map.update(
+								{
+									"account": d.tax_type,
+									"rate": rate,
+									"add_deduct_tax": d.add_deduct_tax,
+									"description": strip_html(d.description or ""),
+									"included_in_print_rate": d.get("included_in_print_rate", 0),
+								}
+							)
+							break
+
 				else:
-					item_tax_map[d.tax_type] = d.tax_rate
+					item_tax_map.append(  # @dokos
+						{
+							"account": d.tax_type,
+							"rate": rate,
+							"add_deduct_tax": d.add_deduct_tax,
+							"description": strip_html(d.description or ""),
+							"included_in_print_rate": d.get("included_in_print_rate", 0),
+						}
+					)
+					added_tax_accounts.add(d.tax_type)
 
 	return json.dumps(item_tax_map) if as_json else item_tax_map
 

@@ -401,15 +401,18 @@ class TransactionBase(StatusUpdater):
 			self.set_rate_based_on_price_list(item_obj, item_details)
 
 	def add_taxes_from_item_template(self, item_obj: object, item_details: dict) -> None:
+		# @dokos: item_tax_rate is JSON-encoded list[dict] (not dict like ERPNext).
+		# Each entry: {"account": str, "rate": float|"N/A", "add_deduct_tax": str,
+		#              "description": str, "included_in_print_rate": int}
 		if item_details.item_tax_rate and frappe.get_single_value(
 			"Accounts Settings", "add_taxes_from_item_tax_template"
 		):
 			item_tax_template = frappe.json.loads(item_details.item_tax_rate)
-			for tax_head, _rate in item_tax_template.items():
-				if _rate == NOT_APPLICABLE_TAX:
+			for item_tax_template_row in item_tax_template:
+				if item_tax_template_row.get("rate") == NOT_APPLICABLE_TAX:
 					continue
 
-				found = [x for x in self.taxes if x.account_head == tax_head]
+				found = [x for x in self.taxes if x.account_head == item_tax_template_row["account"]]
 				if not found:
 					tax_row = item_tax_template_row.copy()
 					tax_row.update(
