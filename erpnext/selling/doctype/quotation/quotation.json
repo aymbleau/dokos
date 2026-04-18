@@ -1186,6 +1186,7 @@
    "allow_on_submit": 1,
    "fieldname": "title",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Title",
    "no_copy": 1,
    "print_hide": 1
@@ -1195,7 +1196,7 @@
  "idx": 82,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-03-30 12:19:04.589592",
+ "modified": "2026-04-18 11:13:09.588212",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation",
