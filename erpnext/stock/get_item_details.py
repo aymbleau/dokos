@@ -11,7 +11,17 @@ from frappe.model.document import Document
 from frappe.model.meta import get_field_precision
 from frappe.model.utils import get_fetch_values
 from frappe.query_builder.functions import IfNull, Min, Sum
-from frappe.utils import add_days, add_months, cint, cstr, flt, get_link_to_form, getdate, parse_json, strip_html
+from frappe.utils import (
+	add_days,
+	add_months,
+	cint,
+	cstr,
+	flt,
+	get_link_to_form,
+	getdate,
+	parse_json,
+	strip_html,
+)
 
 import erpnext
 from erpnext import get_company_currency
@@ -39,11 +49,7 @@ purchase_doctypes = [
 	"Purchase Invoice",
 ]
 
-GROSS_PROFIT_CALCULATION_RULES = {
-	"Valuation Rate": "valuation_rate",
-	"Last Purchase Rate": "last_purchase_rate",
-	"Supplier Cost Price": "supplier_unit_cost_price",
-}
+NOT_APPLICABLE_TAX = "N/A"
 
 
 def _preprocess_ctx(ctx):
@@ -888,31 +894,10 @@ def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = N
 		template = frappe.get_cached_doc("Item Tax Template", tax_template)
 		for d in template.taxes:
 			if frappe.get_cached_value("Account", d.tax_type, "company") == doc.get("company"):
-				if d.tax_type in added_tax_accounts:  # @dokos
-					for tax_map in item_tax_map:
-						if tax_map["account"] == d.tax_type:
-							tax_map.update(
-								{
-									"account": d.tax_type,
-									"rate": d.tax_rate,
-									"add_deduct_tax": d.add_deduct_tax,
-									"description": strip_html(d.description or ""),
-									"included_in_print_rate": d.get("included_in_print_rate", 0),
-								}
-							)
-							break
-
+				if d.get("not_applicable"):
+					item_tax_map[d.tax_type] = NOT_APPLICABLE_TAX
 				else:
-					item_tax_map.append(  # @dokos
-						{
-							"account": d.tax_type,
-							"rate": d.tax_rate,
-							"add_deduct_tax": d.add_deduct_tax,
-							"description": strip_html(d.description or ""),
-							"included_in_print_rate": d.get("included_in_print_rate", 0),
-						}
-					)
-					added_tax_accounts.add(d.tax_type)
+					item_tax_map[d.tax_type] = d.tax_rate
 
 	return json.dumps(item_tax_map) if as_json else item_tax_map
 
