@@ -10,7 +10,7 @@ from frappe.utils import cint, flt, format_datetime, get_datetime, get_time, now
 
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
 from erpnext.controllers.status_updater import StatusUpdater
-from erpnext.stock.get_item_details import get_item_details
+from erpnext.stock.get_item_details import NOT_APPLICABLE_TAX, get_item_details
 from erpnext.stock.utils import get_incoming_rate
 
 
@@ -405,8 +405,11 @@ class TransactionBase(StatusUpdater):
 			"Accounts Settings", "add_taxes_from_item_tax_template"
 		):
 			item_tax_template = frappe.json.loads(item_details.item_tax_rate)
-			for item_tax_template_row in item_tax_template:
-				found = [x for x in self.taxes if x.account_head == item_tax_template_row["account"]]
+			for tax_head, _rate in item_tax_template.items():
+				if _rate == NOT_APPLICABLE_TAX:
+					continue
+
+				found = [x for x in self.taxes if x.account_head == tax_head]
 				if not found:
 					tax_row = item_tax_template_row.copy()
 					tax_row.update(
