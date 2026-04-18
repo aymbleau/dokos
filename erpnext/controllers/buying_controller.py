@@ -526,7 +526,7 @@ class BuyingController(SubcontractingController):
 				if tax.get("account") not in tax_accounts:
 					continue
 
-				if rate == NOT_APPLICABLE_TAX:
+				if tax.get("rate") == NOT_APPLICABLE_TAX:
 					continue
 
 				net_rate = item.base_net_amount

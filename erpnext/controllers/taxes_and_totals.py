@@ -390,12 +390,16 @@ class calculate_taxes_and_totals:
 		return current_tax_fraction, inclusive_tax_amount_per_qty
 
 	def _get_tax_rate(self, tax, item_tax_map):
-		if tax.account_head in item_tax_map:
-			rate = item_tax_map[tax.account_head]
-			if rate == NOT_APPLICABLE_TAX:
-				return NOT_APPLICABLE_TAX
-			return flt(rate, self.doc.precision("rate", tax))
+		# @dokos: item_tax_map is list[dict] with "account" and "rate" keys,
+		# vs ERPNext dict {account_head: rate} looked up with `if account_head in item_tax_map`.
+		for tax_map in item_tax_map:
+			if isinstance(tax_map, str):
+				return flt(item_tax_map.get(tax_map), self.doc.precision("rate", tax))
 
+			if tax_map.get("account") == tax.account_head:
+				if tax_map.get("rate") == NOT_APPLICABLE_TAX:
+					return NOT_APPLICABLE_TAX
+				return flt(tax_map.get("rate"), self.doc.precision("rate", tax))
 		return tax.rate
 
 	def calculate_net_total(self):
@@ -616,10 +620,11 @@ class calculate_taxes_and_totals:
 			current_tax_amount = item.net_amount * actual / self.doc.net_total if self.doc.net_total else 0.0
 
 		elif tax.charge_type == "On Net Total":
-			for tax_map in item_tax_map:  # @dokos
-				if tax.account_head in tax_map["account"]:
-					current_net_amount = item.net_amount
-				current_tax_amount = (tax_rate / 100.0) * item.net_amount
+			# @dokos: ERPNext checks `if account_head in item_tax_map` (key lookup in dict);
+			# Dokos uses list[dict] so we search by "account" field.
+			if any(tm["account"] == tax.account_head for tm in item_tax_map):
+				current_net_amount = item.net_amount
+			current_tax_amount = (tax_rate / 100.0) * item.net_amount
 		elif tax.charge_type == "On Previous Row Amount":
 			current_net_amount = self.doc.get("taxes")[cint(tax.row_id) - 1].tax_amount_for_current_item
 			current_tax_amount = (tax_rate / 100.0) * current_net_amount
