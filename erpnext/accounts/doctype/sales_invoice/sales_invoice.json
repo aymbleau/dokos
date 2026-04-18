@@ -2149,6 +2149,7 @@
    "allow_on_submit": 1,
    "fieldname": "title",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Title",
    "no_copy": 1,
    "print_hide": 1
@@ -2167,7 +2168,7 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2026-03-30 12:17:16.201016",
+ "modified": "2026-04-18 11:15:21.580255",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
