@@ -175,6 +175,7 @@
    "allow_on_submit": 1,
    "fieldname": "title",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Title",
    "no_copy": 1,
    "print_hide": 1
@@ -1338,7 +1339,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-03-30 12:17:43.342204",
+ "modified": "2026-04-18 11:24:11.395434",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Purchase Order",
