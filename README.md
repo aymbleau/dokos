@@ -2,15 +2,22 @@
 Dokos is a 100% open-source management software that is based on ERPNext.
 It is distributed under the GPLv3 license.
 
-The 100% web architecture of Dokos allows you to use it in a public cloud as well as in a private cloud.
-You can install it on your own servers.
+<div align="center">
+    <a href="https://frappe.io/erpnext">
+	<img src="./erpnext/public/images/v16/erpnext.svg" alt="ERPNext Logo" height="80px" width="80px"/>
+    </a>
+    <h2>ERPNext</h2>
+    <div align="center">
+        <p>Powerful, Intuitive and Open-Source ERP</p>
+    </div>
 
 The Dodock framework on which Dokos is installed also allows the installation of other applications. You can thus develop your own customizations, host them on your server and make them evolve in parallel with Dokos, without modifying its source code.
 
 ## :hammer_and_wrench: How the Dokos directory works
 
-Full-stack web application framework that uses Python and MariaDB on the server side and a tightly integrated client side library.
-<br>Based on ERPnext.
+<div align="center">
+	<img src="./erpnext/public/images/v16/hero_image.png" alt="ERPNext Hero Image"/>
+</div>
 
 We are of course at your disposal for any suggestion.
 
@@ -50,7 +57,14 @@ We are of course at your disposal for any suggestion.
 
 5. If a documentation is needed, it must be created on the wiki before the Merge Request is sent for validation
 
-:point_right: Link to submit a ticket: **[Here](https://gitlab.com/dokos/dokos/-/issues)**
+<div>
+	<a href="https://erpnext-demo.frappe.cloud/app/home" target="_blank" rel="noopener noreferrer">
+		<picture>
+			<source media="(prefers-color-scheme: dark)" srcset="https://frappe.io/files/try-on-fc-white.png">
+			<img src="https://frappe.io/files/try-on-fc-black.png" alt="Try on Frappe Cloud" height="28" />
+		</picture>
+	</a>
+</div>
 
 ### :link: Useful links
 
