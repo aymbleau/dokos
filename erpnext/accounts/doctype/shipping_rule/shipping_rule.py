@@ -54,6 +54,11 @@ class ShippingRule(Document):
 				raise frappe.MandatoryError(f'{self!r}: {_("Custom Formula")}')
 
 	def validate_from_to_values(self):
+		if self.calculate_based_on == "Fixed":
+			if self.conditions:
+				self.set("conditions", [])
+			return
+
 		zero_to_values = []
 
 		for d in self.get("conditions"):
