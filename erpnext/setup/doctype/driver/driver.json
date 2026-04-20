@@ -134,7 +134,7 @@
  ],
  "icon": "fa fa-user",
  "links": [],
- "modified": "2024-01-23 21:47:12.507540",
+ "modified": "2026-03-26 14:45:09.568829",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Driver",
@@ -149,30 +149,6 @@
    "report": 1,
    "role": "Fleet Manager",
    "share": 1
-  },
-  {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "HR User",
-   "share": 1,
-   "write": 1
-  },
-  {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "HR Manager",
-   "share": 1,
-   "write": 1
   },
   {
    "print": 1,
@@ -192,6 +168,7 @@
   }
  ],
  "quick_entry": 1,
+ "row_format": "Dynamic",
  "search_fields": "full_name",
  "show_name_in_global_search": 1,
  "sort_field": "creation",
