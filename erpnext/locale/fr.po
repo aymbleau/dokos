@@ -6,12 +6,12 @@ msgstr ""
 "POT-Creation-Date: 2026-03-14 18:02+0009\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
-"Language: fr\n"
 "Language-Team: hello@dokos.io\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Generated-By: Babel 2.16.0\n"
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1525
@@ -470,7 +470,8 @@ msgstr "0-30 Jours"
 #. Default value of the ordered_qty (Float) field in DocType 'Bin'
 #. Default value of the indented_qty (Float) field in DocType 'Bin'
 #. Default value of the min_order_qty (Float) field in DocType 'Item'
-#: erpnext/stock/doctype/bin/bin.json erpnext/stock/doctype/item/item.json
+#: erpnext/stock/doctype/bin/bin.json
+#: erpnext/stock/doctype/item/item.json
 msgid "0.00"
 msgstr "0.00"
 
@@ -4374,7 +4375,8 @@ msgstr "Algorithme"
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js:180
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js:200
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:155
-#: erpnext/accounts/utils.py:1654 erpnext/public/js/setup_wizard.js:197
+#: erpnext/accounts/utils.py:1654
+#: erpnext/public/js/setup_wizard.js:197
 msgid "All Accounts"
 msgstr "Tous les comptes"
 
@@ -5377,7 +5379,8 @@ msgstr "Amortissements - Dépréciations"
 #: erpnext/templates/form_grid/item_grid.html:9
 #: erpnext/templates/form_grid/stock_entry_grid.html:11
 #: erpnext/templates/includes/subscriptions/subscription_table.html:7
-#: erpnext/templates/pages/order.html:104 erpnext/templates/pages/rfq.html:46
+#: erpnext/templates/pages/order.html:104
+#: erpnext/templates/pages/rfq.html:46
 #: erpnext/templates/pages/subscription.html:65
 msgid "Amount"
 msgstr "Montant"
@@ -5555,7 +5558,8 @@ msgstr "Ampère-Minute"
 msgid "Ampere-Second"
 msgstr "Ampère-Seconde"
 
-#: erpnext/controllers/trends.py:272 erpnext/controllers/trends.py:284
+#: erpnext/controllers/trends.py:272
+#: erpnext/controllers/trends.py:284
 #: erpnext/controllers/trends.py:293
 msgid "Amt"
 msgstr "Nb"
@@ -6754,7 +6758,8 @@ msgstr "La valeur de l'actif a été ajustée après la validation de l'ajusteme
 #: erpnext/accounts/report/balance_sheet/balance_sheet.py:252
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.json
 #: erpnext/assets/doctype/asset_movement/asset_movement.json
-#: erpnext/assets/workspace/assets/assets.json erpnext/desktop_icon/assets.json
+#: erpnext/assets/workspace/assets/assets.json
+#: erpnext/desktop_icon/assets.json
 #: erpnext/regional/france/report/balance_sheet/balance_sheet.py:503
 #: erpnext/workspace_sidebar/assets.json
 msgid "Assets"
@@ -9589,7 +9594,8 @@ msgstr "Taille du compartiment"
 #: erpnext/accounts/report/budget_variance_report/budget_variance_report.py:331
 #: erpnext/accounts/report/budget_variance_report/budget_variance_report.py:341
 #: erpnext/accounts/report/budget_variance_report/budget_variance_report.py:466
-#: erpnext/desktop_icon/budget.json erpnext/workspace_sidebar/budget.json
+#: erpnext/desktop_icon/budget.json
+#: erpnext/workspace_sidebar/budget.json
 msgid "Budget"
 msgstr "Budget"
 
@@ -9811,7 +9817,8 @@ msgstr "Acheteur de biens et services."
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.json
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.json
-#: erpnext/buying/workspace/buying/buying.json erpnext/desktop_icon/buying.json
+#: erpnext/buying/workspace/buying/buying.json
+#: erpnext/desktop_icon/buying.json
 #: erpnext/public/js/utils/item_pricing_dashboard.js:158
 #: erpnext/setup/doctype/incoterm/incoterm.json
 #: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.json
@@ -9957,7 +9964,8 @@ msgstr "CORE"
 #. Name of a Workspace
 #. Label of a Desktop Icon
 #. Title of a Workspace Sidebar
-#: erpnext/crm/workspace/crm/crm.json erpnext/desktop_icon/crm.json
+#: erpnext/crm/workspace/crm/crm.json
+#: erpnext/desktop_icon/crm.json
 #: erpnext/workspace_sidebar/crm.json
 msgid "CRM"
 msgstr "CRM"
@@ -10192,7 +10200,8 @@ msgstr "Durée de l'appel en secondes"
 #. Label of a Link in the CRM Workspace
 #. Label of a Workspace Sidebar Item
 #: erpnext/crm/report/campaign_efficiency/campaign_efficiency.json
-#: erpnext/crm/workspace/crm/crm.json erpnext/workspace_sidebar/crm.json
+#: erpnext/crm/workspace/crm/crm.json
+#: erpnext/workspace_sidebar/crm.json
 msgid "Campaign Efficiency"
 msgstr "Efficacité des campagnes"
 
@@ -11145,7 +11154,8 @@ msgstr "Arbre du plan comptable"
 #: erpnext/public/js/setup_wizard.js:49
 #: erpnext/setup/doctype/company/company.js:122
 #: erpnext/setup/doctype/company/company.js:132
-#: erpnext/setup/doctype/company/company.json erpnext/startup/boot.py:78
+#: erpnext/setup/doctype/company/company.json
+#: erpnext/startup/boot.py:78
 #: erpnext/workspace_sidebar/accounts_setup.json
 #: erpnext/workspace_sidebar/invoicing.json
 msgid "Chart of Accounts"
@@ -11166,7 +11176,8 @@ msgstr "Modèle de plan comptable"
 #. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/account/account_tree.js:194
 #: erpnext/accounts/doctype/cost_center/cost_center.js:41
-#: erpnext/startup/boot.py:79 erpnext/workspace_sidebar/accounts_setup.json
+#: erpnext/startup/boot.py:79
+#: erpnext/workspace_sidebar/accounts_setup.json
 msgid "Chart of Cost Centers"
 msgstr "Tableau des centres de coûts"
 
@@ -11786,7 +11797,8 @@ msgstr "Type de moyen de communication"
 
 #. Label of a standard help item
 #. Type: Route
-#: erpnext/hooks.py erpnext/setup/install.py:246
+#: erpnext/hooks.py
+#: erpnext/setup/install.py:246
 msgid "Community"
 msgstr "Communauté"
 
@@ -12173,7 +12185,8 @@ msgstr "Sociétés"
 #: erpnext/public/js/financial_statements.js:370
 #: erpnext/public/js/purchase_trends_filters.js:8
 #: erpnext/public/js/sales_trends_filters.js:51
-#: erpnext/public/js/utils/party.js:95 erpnext/public/js/utils/party.js:224
+#: erpnext/public/js/utils/party.js:95
+#: erpnext/public/js/utils/party.js:224
 #: erpnext/regional/doctype/fec_import/fec_import.json
 #: erpnext/regional/doctype/fec_import_document/fec_import_document.json
 #: erpnext/regional/doctype/fec_import_settings/fec_import_settings.json
@@ -12223,7 +12236,8 @@ msgstr "Sociétés"
 #: erpnext/setup/doctype/employee/employee.json
 #: erpnext/setup/doctype/employee/employee_tree.js:8
 #: erpnext/setup/doctype/employee_external_work_history/employee_external_work_history.json
-#: erpnext/setup/doctype/vehicle/vehicle.json erpnext/setup/install.py:208
+#: erpnext/setup/doctype/vehicle/vehicle.json
+#: erpnext/setup/install.py:208
 #: erpnext/setup/install.py:217
 #: erpnext/stock/dashboard_chart_source/stock_value_by_item_group/stock_value_by_item_group.js:8
 #: erpnext/stock/dashboard_chart_source/warehouse_wise_stock_value/warehouse_wise_stock_value.js:8
@@ -12432,7 +12446,8 @@ msgid "Company Fiscal Regime"
 msgstr "Régime fiscal de la société"
 
 #. Label of the company_logo (Attach Image) field in DocType 'Company'
-#: erpnext/public/js/print.js:75 erpnext/setup/doctype/company/company.js:594
+#: erpnext/public/js/print.js:75
+#: erpnext/setup/doctype/company/company.js:594
 #: erpnext/setup/doctype/company/company.json
 msgid "Company Logo"
 msgstr "Logo de la société"
@@ -14182,7 +14197,8 @@ msgstr "Créer Format d'Impression"
 msgid "Create Project"
 msgstr "Créer un projet"
 
-#: erpnext/crm/doctype/lead/lead.js:121 erpnext/crm/doctype/lead/lead_list.js:8
+#: erpnext/crm/doctype/lead/lead.js:121
+#: erpnext/crm/doctype/lead/lead_list.js:8
 msgid "Create Prospect"
 msgstr "Créer un prospect"
 
@@ -15400,7 +15416,8 @@ msgstr "Délimiteurs personnalisés"
 #: erpnext/support/web_form/issues/issues.json
 #: erpnext/telephony/doctype/call_log/call_log.json
 #: erpnext/templates/pages/subscription.html:12
-#: erpnext/workspace_sidebar/crm.json erpnext/workspace_sidebar/invoicing.json
+#: erpnext/workspace_sidebar/crm.json
+#: erpnext/workspace_sidebar/invoicing.json
 #: erpnext/workspace_sidebar/selling.json
 #: erpnext/workspace_sidebar/subscription.json
 msgid "Customer"
@@ -15609,7 +15626,8 @@ msgstr "Code fiscal du client"
 #: erpnext/stock/report/delayed_order_report/delayed_order_report.js:42
 #: erpnext/support/doctype/service_level_agreement/service_level_agreement.json
 #: erpnext/support/doctype/warranty_claim/warranty_claim.json
-#: erpnext/workspace_sidebar/crm.json erpnext/workspace_sidebar/selling.json
+#: erpnext/workspace_sidebar/crm.json
+#: erpnext/workspace_sidebar/selling.json
 msgid "Customer Group"
 msgstr "Groupe de clients"
 
@@ -18856,7 +18874,8 @@ msgstr "Le document n'est pas disponible"
 
 #. Label of a standard help item
 #. Type: Route
-#: erpnext/hooks.py erpnext/setup/install.py:240
+#: erpnext/hooks.py
+#: erpnext/setup/install.py:240
 msgid "Documentation"
 msgstr "Documentation"
 
@@ -19344,11 +19363,16 @@ msgstr "Détails"
 msgid "E-Invoicing"
 msgstr "E-Facturation"
 
-#: erpnext/regional/italy/utils.py:228 erpnext/regional/italy/utils.py:248
-#: erpnext/regional/italy/utils.py:258 erpnext/regional/italy/utils.py:266
-#: erpnext/regional/italy/utils.py:273 erpnext/regional/italy/utils.py:277
-#: erpnext/regional/italy/utils.py:284 erpnext/regional/italy/utils.py:293
-#: erpnext/regional/italy/utils.py:318 erpnext/regional/italy/utils.py:325
+#: erpnext/regional/italy/utils.py:228
+#: erpnext/regional/italy/utils.py:248
+#: erpnext/regional/italy/utils.py:258
+#: erpnext/regional/italy/utils.py:266
+#: erpnext/regional/italy/utils.py:273
+#: erpnext/regional/italy/utils.py:277
+#: erpnext/regional/italy/utils.py:284
+#: erpnext/regional/italy/utils.py:293
+#: erpnext/regional/italy/utils.py:318
+#: erpnext/regional/italy/utils.py:325
 #: erpnext/regional/italy/utils.py:430
 msgid "E-Invoicing Information Missing"
 msgstr "Informations d'e-Facturation manquantes"
@@ -21925,7 +21949,8 @@ msgstr "Délai de première réponse aux tickets"
 #. Label of a Link in the CRM Workspace
 #. Label of a Workspace Sidebar Item
 #: erpnext/crm/report/first_response_time_for_opportunity/first_response_time_for_opportunity.json
-#: erpnext/crm/workspace/crm/crm.json erpnext/workspace_sidebar/crm.json
+#: erpnext/crm/workspace/crm/crm.json
+#: erpnext/workspace_sidebar/crm.json
 msgid "First Response Time for Opportunity"
 msgstr "Délai de première réponse aux opportunités"
 
@@ -26231,7 +26256,8 @@ msgstr "Autorisations insuffisantes"
 #: erpnext/stock/doctype/pick_list/pick_list.py:155
 #: erpnext/stock/doctype/pick_list/pick_list.py:1035
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:963
-#: erpnext/stock/serial_batch_bundle.py:1222 erpnext/stock/stock_ledger.py:1708
+#: erpnext/stock/serial_batch_bundle.py:1222
+#: erpnext/stock/stock_ledger.py:1708
 #: erpnext/stock/stock_ledger.py:2167
 msgid "Insufficient Stock"
 msgstr "Stock Insuffisant"
@@ -26730,7 +26756,8 @@ msgid "Invalid {0}: {1}"
 msgstr "Invalide {0} : {1}"
 
 #. Label of the inventory_section (Tab Break) field in DocType 'Item'
-#: erpnext/setup/install.py:412 erpnext/stock/doctype/item/item.json
+#: erpnext/setup/install.py:412
+#: erpnext/stock/doctype/item/item.json
 msgid "Inventory"
 msgstr "Inventaire"
 
@@ -27815,7 +27842,8 @@ msgstr "Texte en italique pour les sous-totaux ou notes"
 #: erpnext/selling/workspace/selling/selling.json
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.json
 #: erpnext/stock/dashboard/item_dashboard.js:223
-#: erpnext/stock/doctype/batch/batch.json erpnext/stock/doctype/item/item.json
+#: erpnext/stock/doctype/batch/batch.json
+#: erpnext/stock/doctype/item/item.json
 #: erpnext/stock/doctype/pick_list_item/pick_list_item.json
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.json
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.py:304
@@ -27857,10 +27885,12 @@ msgstr "Texte en italique pour les sous-totaux ou notes"
 #: erpnext/templates/form_grid/stock_entry_grid.html:8
 #: erpnext/templates/generators/bom.html:19
 #: erpnext/templates/pages/material_request_info.html:42
-#: erpnext/templates/pages/order.html:95 erpnext/workspace_sidebar/assets.json
+#: erpnext/templates/pages/order.html:95
+#: erpnext/workspace_sidebar/assets.json
 #: erpnext/workspace_sidebar/buying.json
 #: erpnext/workspace_sidebar/manufacturing.json
-#: erpnext/workspace_sidebar/selling.json erpnext/workspace_sidebar/stock.json
+#: erpnext/workspace_sidebar/selling.json
+#: erpnext/workspace_sidebar/stock.json
 #: erpnext/workspace_sidebar/subcontracting.json
 #: erpnext/workspace_sidebar/subscription.json
 msgid "Item"
@@ -28067,7 +28097,8 @@ msgstr "Article du Panier"
 #: erpnext/projects/doctype/timesheet/timesheet.js:221
 #: erpnext/public/js/controllers/transaction.js:2966
 #: erpnext/public/js/stock_reservation.js:112
-#: erpnext/public/js/stock_reservation.js:318 erpnext/public/js/utils.js:562
+#: erpnext/public/js/stock_reservation.js:318
+#: erpnext/public/js/utils.js:562
 #: erpnext/public/js/utils.js:719
 #: erpnext/regional/doctype/import_supplier_invoice/import_supplier_invoice.json
 #: erpnext/selling/doctype/delivery_schedule_item/delivery_schedule_item.json
@@ -28335,7 +28366,8 @@ msgstr "Détails de l'article"
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.js:33
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:105
 #: erpnext/stock/workspace/stock/stock.json
-#: erpnext/workspace_sidebar/selling.json erpnext/workspace_sidebar/stock.json
+#: erpnext/workspace_sidebar/selling.json
+#: erpnext/workspace_sidebar/stock.json
 msgid "Item Group"
 msgstr "Groupe d'article"
 
@@ -28349,7 +28381,8 @@ msgstr "Groupe d'articles par défaut"
 msgid "Item Group Name"
 msgstr "Nom du Groupe d'article"
 
-#: erpnext/setup/doctype/item_group/item_group.js:82 erpnext/startup/boot.py:80
+#: erpnext/setup/doctype/item_group/item_group.js:82
+#: erpnext/startup/boot.py:80
 msgid "Item Group Tree"
 msgstr "Arborescence de Groupe d'article"
 
@@ -28396,7 +28429,8 @@ msgstr "Localisation des articles"
 #. Name of a role
 #: erpnext/setup/doctype/brand/brand.json
 #: erpnext/setup/doctype/item_group/item_group.json
-#: erpnext/setup/doctype/uom/uom.json erpnext/stock/doctype/batch/batch.json
+#: erpnext/setup/doctype/uom/uom.json
+#: erpnext/stock/doctype/batch/batch.json
 #: erpnext/stock/doctype/item/item.json
 #: erpnext/stock/doctype/item_alternative/item_alternative.json
 #: erpnext/stock/doctype/item_attribute/item_attribute.json
@@ -30062,7 +30096,8 @@ msgstr "Latitude"
 #: erpnext/crm/report/prospects_engaged_but_not_converted/prospects_engaged_but_not_converted.py:28
 #: erpnext/public/js/communication.js:25
 #: erpnext/selling/doctype/customer/customer.json
-#: erpnext/support/doctype/issue/issue.json erpnext/workspace_sidebar/crm.json
+#: erpnext/support/doctype/issue/issue.json
+#: erpnext/workspace_sidebar/crm.json
 msgid "Lead"
 msgstr "Piste"
 
@@ -30070,7 +30105,8 @@ msgstr "Piste"
 msgid "Lead -> Prospect"
 msgstr "Piste -> Prospect"
 
-#: erpnext/public/js/utils/party.js:181 erpnext/public/js/utils/party.js:231
+#: erpnext/public/js/utils/party.js:181
+#: erpnext/public/js/utils/party.js:231
 msgid "Lead / Customer / Supplier"
 msgstr "Veuillez sélectionner le client ou le fournisseur."
 
@@ -30088,7 +30124,8 @@ msgstr "Nombre de pistes"
 #. Label of a Link in the CRM Workspace
 #. Label of a Workspace Sidebar Item
 #: erpnext/crm/report/lead_details/lead_details.json
-#: erpnext/crm/workspace/crm/crm.json erpnext/workspace_sidebar/crm.json
+#: erpnext/crm/workspace/crm/crm.json
+#: erpnext/workspace_sidebar/crm.json
 msgid "Lead Details"
 msgstr "Détails des pistes"
 
@@ -30109,7 +30146,8 @@ msgstr "Responsable de la piste"
 #. Label of a Link in the CRM Workspace
 #. Label of a Workspace Sidebar Item
 #: erpnext/crm/report/lead_owner_efficiency/lead_owner_efficiency.json
-#: erpnext/crm/workspace/crm/crm.json erpnext/workspace_sidebar/crm.json
+#: erpnext/crm/workspace/crm/crm.json
+#: erpnext/workspace_sidebar/crm.json
 msgid "Lead Owner Efficiency"
 msgstr "Efficacité des commerciaux"
 
@@ -30121,7 +30159,8 @@ msgstr "Le responsable de la piste ne peut pas être identique à l'adresse emai
 #. Label of a Link in the CRM Workspace
 #. Label of a Workspace Sidebar Item
 #: erpnext/crm/dashboard_chart/lead_source/lead_source.json
-#: erpnext/crm/workspace/crm/crm.json erpnext/workspace_sidebar/crm.json
+#: erpnext/crm/workspace/crm/crm.json
+#: erpnext/workspace_sidebar/crm.json
 msgid "Lead Source"
 msgstr "Source de la piste"
 
@@ -30973,7 +31012,8 @@ msgstr "Est un article en stock"
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:315
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
 #: erpnext/support/workspace/support/support.json
-#: erpnext/workspace_sidebar/assets.json erpnext/workspace_sidebar/crm.json
+#: erpnext/workspace_sidebar/assets.json
+#: erpnext/workspace_sidebar/crm.json
 msgid "Maintenance"
 msgstr "Entretien"
 
@@ -31037,7 +31077,8 @@ msgstr "Rôle de maintenance"
 #: erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.json
 #: erpnext/selling/doctype/sales_order/sales_order.js:1145
 #: erpnext/support/workspace/support/support.json
-#: erpnext/workspace_sidebar/crm.json erpnext/workspace_sidebar/support.json
+#: erpnext/workspace_sidebar/crm.json
+#: erpnext/workspace_sidebar/support.json
 msgid "Maintenance Schedule"
 msgstr "Échéancier d'Entretien"
 
@@ -31157,7 +31198,8 @@ msgstr "Chargé de maintenance"
 #: erpnext/selling/doctype/sales_order/sales_order.js:1138
 #: erpnext/support/doctype/warranty_claim/warranty_claim.js:47
 #: erpnext/support/workspace/support/support.json
-#: erpnext/workspace_sidebar/crm.json erpnext/workspace_sidebar/support.json
+#: erpnext/workspace_sidebar/crm.json
+#: erpnext/workspace_sidebar/support.json
 msgid "Maintenance Visit"
 msgstr "Visite d'Entretien"
 
@@ -31517,9 +31559,11 @@ msgstr "Fabricants utilisés dans les Articles"
 #: erpnext/manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json
 #: erpnext/selling/doctype/sales_order/sales_order_dashboard.py:29
-#: erpnext/setup/doctype/company/company.json erpnext/setup/install.py:417
+#: erpnext/setup/doctype/company/company.json
+#: erpnext/setup/install.py:417
 #: erpnext/setup/setup_wizard/data/industry_type.txt:31
-#: erpnext/stock/doctype/batch/batch.json erpnext/stock/doctype/item/item.json
+#: erpnext/stock/doctype/batch/batch.json
+#: erpnext/stock/doctype/item/item.json
 #: erpnext/stock/doctype/item_lead_time/item_lead_time.json
 #: erpnext/stock/doctype/material_request/material_request_dashboard.py:18
 #: erpnext/stock/doctype/pick_list/pick_list_dashboard.py:20
@@ -31959,7 +32003,8 @@ msgstr "Réception Matériel"
 #: erpnext/stock/workspace/stock/stock.json
 #: erpnext/subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json
 #: erpnext/subcontracting/doctype/subcontracting_order_service_item/subcontracting_order_service_item.json
-#: erpnext/workspace_sidebar/buying.json erpnext/workspace_sidebar/stock.json
+#: erpnext/workspace_sidebar/buying.json
+#: erpnext/workspace_sidebar/stock.json
 msgid "Material Request"
 msgstr "Demande de matériel"
 
@@ -32765,7 +32810,8 @@ msgstr "Article manquant"
 msgid "Missing Parameter"
 msgstr "Paramètre manquant"
 
-#: erpnext/utilities/__init__.py:50 erpnext/utilities/__init__.py:60
+#: erpnext/utilities/__init__.py:50
+#: erpnext/utilities/__init__.py:60
 msgid "Missing Payments App"
 msgstr "Application Payments manquante"
 
@@ -34344,7 +34390,8 @@ msgid "None of the items have any change in quantity or value."
 msgstr "Aucun des Articles n'a de changement en quantité ou en valeur."
 
 #. Name of a UOM
-#: erpnext/setup/setup_wizard/data/uom_data.json erpnext/stock/utils.py:686
+#: erpnext/setup/setup_wizard/data/uom_data.json
+#: erpnext/stock/utils.py:686
 #: erpnext/stock/utils.py:688
 msgid "Nos"
 msgstr "N°"
@@ -35346,7 +35393,8 @@ msgstr "Les factures d'à-nouveaux de vente ont été créées."
 
 #. Label of the opening_stock (Float) field in DocType 'Item'
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Reconciliation'
-#: erpnext/stock/doctype/item/item.json erpnext/stock/doctype/item/item.py:356
+#: erpnext/stock/doctype/item/item.json
+#: erpnext/stock/doctype/item/item.py:356
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.json
 msgid "Opening Stock"
 msgstr "Stock d'Ouverture"
@@ -35586,7 +35634,8 @@ msgstr "Opportunités via les campagnes"
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.json
 #: erpnext/buying/doctype/supplier_quotation/supplier_quotation.json
 #: erpnext/crm/doctype/crm_settings/crm_settings.json
-#: erpnext/crm/doctype/lead/lead.js:33 erpnext/crm/doctype/lead/lead.json
+#: erpnext/crm/doctype/lead/lead.js:33
+#: erpnext/crm/doctype/lead/lead.json
 #: erpnext/crm/doctype/opportunity/opportunity.json
 #: erpnext/crm/doctype/prospect/prospect.js:20
 #: erpnext/crm/doctype/prospect_lead/prospect_lead.json
@@ -35661,7 +35710,8 @@ msgstr "Source de l'opportunité"
 
 #. Label of a Link in the CRM Workspace
 #. Label of a Workspace Sidebar Item
-#: erpnext/crm/workspace/crm/crm.json erpnext/workspace_sidebar/crm.json
+#: erpnext/crm/workspace/crm/crm.json
+#: erpnext/workspace_sidebar/crm.json
 msgid "Opportunity Summary by Sales Stage"
 msgstr "Récapitulatif des opportunités par stade de vente"
 
@@ -36123,7 +36173,8 @@ msgstr "Encours Total (Devise société)"
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:167
 #: erpnext/accounts/report/purchase_register/purchase_register.py:289
 #: erpnext/accounts/report/sales_register/sales_register.py:319
-#: erpnext/startup/leaderboard.py:20 erpnext/startup/leaderboard.py:61
+#: erpnext/startup/leaderboard.py:20
+#: erpnext/startup/leaderboard.py:61
 msgid "Outstanding Amount"
 msgstr "Montant restant dû"
 
@@ -38866,7 +38917,8 @@ msgstr "Téléphone Ext."
 
 #. Label of the phone_no (Data) field in DocType 'Company'
 #. Label of the phone_no (Data) field in DocType 'Warehouse'
-#: erpnext/public/js/print.js:77 erpnext/setup/doctype/company/company.js:613
+#: erpnext/public/js/print.js:77
+#: erpnext/setup/doctype/company/company.js:613
 #: erpnext/setup/doctype/company/company.json
 #: erpnext/stock/doctype/warehouse/warehouse.json
 msgid "Phone No"
@@ -40554,8 +40606,10 @@ msgstr "Veuillez configurer un planning de campagne pour la campagne {0}"
 msgid "Please set {0}"
 msgstr "Veuillez définir {0}"
 
-#: erpnext/public/js/queries.js:34 erpnext/public/js/queries.js:49
-#: erpnext/public/js/queries.js:82 erpnext/public/js/queries.js:103
+#: erpnext/public/js/queries.js:34
+#: erpnext/public/js/queries.js:49
+#: erpnext/public/js/queries.js:82
+#: erpnext/public/js/queries.js:103
 #: erpnext/public/js/queries.js:130
 #, python-brace-format
 msgid "Please set {0} first."
@@ -40762,7 +40816,8 @@ msgstr "Clé du titre du message"
 msgid "Postal Expenses"
 msgstr "Frais Postaux"
 
-#: erpnext/public/js/utils/party.js:84 erpnext/public/js/utils/party.js:192
+#: erpnext/public/js/utils/party.js:84
+#: erpnext/public/js/utils/party.js:192
 #: erpnext/public/js/utils/party.js:242
 msgid "Posting / Transaction Date"
 msgstr "Date de la transaction"
@@ -41233,7 +41288,8 @@ msgstr "Règles de remise sur le prix"
 #: erpnext/stock/doctype/price_list/price_list.json
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
 #: erpnext/stock/workspace/stock/stock.json
-#: erpnext/workspace_sidebar/buying.json erpnext/workspace_sidebar/selling.json
+#: erpnext/workspace_sidebar/buying.json
+#: erpnext/workspace_sidebar/selling.json
 msgid "Price List"
 msgstr "Liste de prix"
 
@@ -42611,7 +42667,8 @@ msgstr "Facturer la dernière période au prorata"
 #. Label of a Link in the CRM Workspace
 #. Label of the prospect_name (Link) field in DocType 'Customer'
 #. Label of a Workspace Sidebar Item
-#: erpnext/crm/doctype/lead/lead.js:36 erpnext/crm/doctype/lead/lead.js:62
+#: erpnext/crm/doctype/lead/lead.js:36
+#: erpnext/crm/doctype/lead/lead.js:62
 #: erpnext/crm/doctype/prospect/prospect.json
 #: erpnext/crm/workspace/crm/crm.json
 #: erpnext/selling/doctype/customer/customer.json
@@ -42652,7 +42709,8 @@ msgstr "Prospection"
 #. Label of a Link in the CRM Workspace
 #. Label of a Workspace Sidebar Item
 #: erpnext/crm/report/prospects_engaged_but_not_converted/prospects_engaged_but_not_converted.json
-#: erpnext/crm/workspace/crm/crm.json erpnext/workspace_sidebar/crm.json
+#: erpnext/crm/workspace/crm/crm.json
+#: erpnext/workspace_sidebar/crm.json
 msgid "Prospects Engaged But Not Converted"
 msgstr "Prospects engagés et non convertis"
 
@@ -42747,7 +42805,8 @@ msgstr "Édition"
 #: erpnext/accounts/doctype/tax_rule/tax_rule.json
 #: erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
 #: erpnext/projects/doctype/project/project_dashboard.py:16
-#: erpnext/setup/doctype/company/company.py:474 erpnext/setup/install.py:431
+#: erpnext/setup/doctype/company/company.py:474
+#: erpnext/setup/install.py:431
 #: erpnext/stock/doctype/item/item.json
 #: erpnext/stock/doctype/item_lead_time/item_lead_time.json
 #: erpnext/stock/doctype/item_reorder/item_reorder.json
@@ -43384,7 +43443,8 @@ msgstr "Temps d'achat"
 #: erpnext/setup/doctype/item_group/item_group.json
 #: erpnext/setup/doctype/supplier_group/supplier_group.json
 #: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.json
-#: erpnext/stock/doctype/bin/bin.json erpnext/stock/doctype/item/item.json
+#: erpnext/stock/doctype/bin/bin.json
+#: erpnext/stock/doctype/item/item.json
 #: erpnext/stock/doctype/material_request/material_request.json
 #: erpnext/stock/doctype/price_list/price_list.json
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
@@ -43522,7 +43582,8 @@ msgstr "Une règle d'inventaire existe déjà pour l'article {0} dans l'entrepô
 #: erpnext/assets/doctype/asset_capitalization_service_item/asset_capitalization_service_item.json
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:242
 #: erpnext/buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py:226
-#: erpnext/controllers/trends.py:271 erpnext/controllers/trends.py:283
+#: erpnext/controllers/trends.py:271
+#: erpnext/controllers/trends.py:283
 #: erpnext/controllers/trends.py:288
 #: erpnext/crm/doctype/opportunity_item/opportunity_item.json
 #: erpnext/manufacturing/doctype/bom/bom.js:1058
@@ -43541,7 +43602,8 @@ msgstr "Une règle d'inventaire existe déjà pour l'article {0} dans l'entrepô
 #: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:398
 #: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:499
 #: erpnext/public/js/stock_reservation.js:134
-#: erpnext/public/js/stock_reservation.js:336 erpnext/public/js/utils.js:852
+#: erpnext/public/js/stock_reservation.js:336
+#: erpnext/public/js/utils.js:852
 #: erpnext/selling/doctype/delivery_schedule_item/delivery_schedule_item.json
 #: erpnext/selling/doctype/product_bundle_item/product_bundle_item.json
 #: erpnext/selling/doctype/sales_order/sales_order.js:391
@@ -43568,7 +43630,8 @@ msgstr "Une règle d'inventaire existe déjà pour l'article {0} dans l'entrepô
 #: erpnext/templates/form_grid/item_grid.html:7
 #: erpnext/templates/form_grid/material_request_grid.html:9
 #: erpnext/templates/form_grid/stock_entry_grid.html:10
-#: erpnext/templates/generators/bom.html:50 erpnext/templates/pages/rfq.html:40
+#: erpnext/templates/generators/bom.html:50
+#: erpnext/templates/pages/rfq.html:40
 msgid "Qty"
 msgstr "Qté"
 
@@ -43932,7 +43995,8 @@ msgstr "Risques des objectifs qualité"
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
 #: erpnext/stock/workspace/stock/stock.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
-#: erpnext/workspace_sidebar/quality.json erpnext/workspace_sidebar/stock.json
+#: erpnext/workspace_sidebar/quality.json
+#: erpnext/workspace_sidebar/stock.json
 msgid "Quality Inspection"
 msgstr "Inspection de la Qualité"
 
@@ -43990,7 +44054,8 @@ msgstr "Récapitulatif des inspections de qualité"
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 #: erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.json
 #: erpnext/stock/workspace/stock/stock.json
-#: erpnext/workspace_sidebar/quality.json erpnext/workspace_sidebar/stock.json
+#: erpnext/workspace_sidebar/quality.json
+#: erpnext/workspace_sidebar/stock.json
 msgid "Quality Inspection Template"
 msgstr "Modèle d'inspection de la qualité"
 
@@ -44343,7 +44408,8 @@ msgstr "Devis / Prospects &#37;"
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.html:20
 #: erpnext/crm/doctype/contract/contract.json
 #: erpnext/crm/doctype/crm_settings/crm_settings.json
-#: erpnext/crm/doctype/lead/lead.js:34 erpnext/crm/doctype/lead/lead.json
+#: erpnext/crm/doctype/lead/lead.js:34
+#: erpnext/crm/doctype/lead/lead.json
 #: erpnext/crm/doctype/opportunity/opportunity.js:108
 #: erpnext/crm/doctype/opportunity/opportunity.json
 #: erpnext/crm/doctype/prospect_lead/prospect_lead.json
@@ -44592,7 +44658,8 @@ msgstr "Créé par (Email)"
 #: erpnext/subcontracting/doctype/subcontracting_receipt_supplied_item/subcontracting_receipt_supplied_item.json
 #: erpnext/templates/form_grid/item_grid.html:8
 #: erpnext/templates/includes/subscriptions/subscription_table.html:6
-#: erpnext/templates/pages/order.html:101 erpnext/templates/pages/rfq.html:43
+#: erpnext/templates/pages/order.html:101
+#: erpnext/templates/pages/rfq.html:43
 msgid "Rate"
 msgstr "Prix unitaire"
 
@@ -46170,7 +46237,8 @@ msgstr "Le Type de Rapport est nécessaire"
 
 #. Label of a standard help item
 #. Type: Route
-#: erpnext/hooks.py erpnext/setup/install.py:252
+#: erpnext/hooks.py
+#: erpnext/setup/install.py:252
 msgid "Report an issue"
 msgstr "Signaler un problème"
 
@@ -49236,7 +49304,8 @@ msgid "SF.YY.-.######"
 msgstr "SF.YY.-.######"
 
 #. Label of the siren_number (Data) field in DocType 'Company'
-#: erpnext/public/js/setup_wizard.js:42 erpnext/regional/france/setup.py:43
+#: erpnext/public/js/setup_wizard.js:42
+#: erpnext/regional/france/setup.py:43
 #: erpnext/setup/doctype/company/company.json
 msgid "SIREN Number"
 msgstr "Numéro de SIREN"
@@ -49382,7 +49451,8 @@ msgstr "Montant des ventes"
 #. Name of a report
 #. Label of a Workspace Sidebar Item
 #: erpnext/selling/report/sales_analytics/sales_analytics.json
-#: erpnext/workspace_sidebar/crm.json erpnext/workspace_sidebar/selling.json
+#: erpnext/workspace_sidebar/crm.json
+#: erpnext/workspace_sidebar/selling.json
 msgid "Sales Analytics"
 msgstr "Analyse des ventes"
 
@@ -49419,7 +49489,8 @@ msgstr "Article de prévisions de ventes"
 #: erpnext/crm/workspace/crm/crm.json
 #: erpnext/selling/page/sales_funnel/sales_funnel.js:7
 #: erpnext/selling/page/sales_funnel/sales_funnel.js:49
-#: erpnext/workspace_sidebar/crm.json erpnext/workspace_sidebar/selling.json
+#: erpnext/workspace_sidebar/crm.json
+#: erpnext/workspace_sidebar/selling.json
 msgid "Sales Funnel"
 msgstr "Entonnoir de Vente"
 
@@ -49626,7 +49697,8 @@ msgstr "Article vendu"
 #: erpnext/setup/doctype/sales_partner/sales_partner.json
 #: erpnext/setup/doctype/sales_person/sales_person.json
 #: erpnext/setup/doctype/territory/territory.json
-#: erpnext/setup/doctype/uom/uom.json erpnext/stock/doctype/bin/bin.json
+#: erpnext/setup/doctype/uom/uom.json
+#: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/packing_slip/packing_slip.json
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json
@@ -50054,7 +50126,8 @@ msgstr "Récapitulatif des paiements des ventes"
 #: erpnext/selling/report/sales_person_wise_transaction_summary/sales_person_wise_transaction_summary.py:116
 #: erpnext/selling/workspace/selling/selling.json
 #: erpnext/setup/doctype/sales_person/sales_person.json
-#: erpnext/workspace_sidebar/crm.json erpnext/workspace_sidebar/selling.json
+#: erpnext/workspace_sidebar/crm.json
+#: erpnext/workspace_sidebar/selling.json
 msgid "Sales Person"
 msgstr "Vendeur"
 
@@ -50109,7 +50182,8 @@ msgstr "Pipeline de Ventes"
 #. Label of a Link in the CRM Workspace
 #. Label of a Workspace Sidebar Item
 #: erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.json
-#: erpnext/crm/workspace/crm/crm.json erpnext/workspace_sidebar/crm.json
+#: erpnext/crm/workspace/crm/crm.json
+#: erpnext/workspace_sidebar/crm.json
 msgid "Sales Pipeline Analytics"
 msgstr "Analyse du pipeline de vente"
 
@@ -50146,7 +50220,8 @@ msgstr "Retour de Ventes"
 #: erpnext/crm/doctype/sales_stage/sales_stage.json
 #: erpnext/crm/report/lost_opportunity/lost_opportunity.py:51
 #: erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.py:69
-#: erpnext/crm/workspace/crm/crm.json erpnext/workspace_sidebar/crm.json
+#: erpnext/crm/workspace/crm/crm.json
+#: erpnext/workspace_sidebar/crm.json
 msgid "Sales Stage"
 msgstr "Stade de vente"
 
@@ -50278,7 +50353,8 @@ msgstr "Fréquence de mise à jour des ventes dans la société et le projet"
 #: erpnext/setup/doctype/sales_person/sales_person.json
 #: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.json
 #: erpnext/setup/doctype/territory/territory.json
-#: erpnext/setup/doctype/uom/uom.json erpnext/stock/doctype/bin/bin.json
+#: erpnext/setup/doctype/uom/uom.json
+#: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/stock/doctype/item/item.json
 #: erpnext/stock/doctype/packing_slip/packing_slip.json
@@ -52982,7 +53058,8 @@ msgstr "Comté de Livraison"
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
 #: erpnext/stock/workspace/stock/stock.json
-#: erpnext/workspace_sidebar/selling.json erpnext/workspace_sidebar/stock.json
+#: erpnext/workspace_sidebar/selling.json
+#: erpnext/workspace_sidebar/stock.json
 msgid "Shipping Rule"
 msgstr "Règle de livraison"
 
@@ -54378,7 +54455,8 @@ msgstr "Passif du Stock"
 #: erpnext/selling/doctype/product_bundle/product_bundle.json
 #: erpnext/setup/doctype/incoterm/incoterm.json
 #: erpnext/setup/doctype/item_group/item_group.json
-#: erpnext/setup/doctype/uom/uom.json erpnext/stock/doctype/bin/bin.json
+#: erpnext/setup/doctype/uom/uom.json
+#: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/customs_tariff_number/customs_tariff_number.json
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.json
@@ -54781,7 +54859,8 @@ msgstr "Mise à jour du stock non autorisée"
 #: erpnext/setup/doctype/item_group/item_group.json
 #: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.json
 #: erpnext/setup/doctype/territory/territory.json
-#: erpnext/setup/doctype/uom/uom.json erpnext/stock/doctype/bin/bin.json
+#: erpnext/setup/doctype/uom/uom.json
+#: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/customs_tariff_number/customs_tariff_number.json
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.json
@@ -56730,7 +56809,8 @@ msgstr "Compte de taxes"
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:534
 #: erpnext/regional/doctype/france_tax_declaration_preparation/tax_details.html:8
-#: erpnext/regional/france/setup.py:41 erpnext/regional/italy/setup.py:28
+#: erpnext/regional/france/setup.py:41
+#: erpnext/regional/italy/setup.py:28
 #: erpnext/regional/united_arab_emirates/setup.py:34
 msgid "Tax Amount"
 msgstr "Montant des taxes"
@@ -56934,7 +57014,8 @@ msgstr "Numéro de TVA: {0}"
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:514
 #: erpnext/regional/doctype/france_tax_declaration_preparation/tax_details.html:6
 #: erpnext/regional/doctype/france_tax_declaration_preparation_details/france_tax_declaration_preparation_details.json
-#: erpnext/regional/france/setup.py:40 erpnext/regional/italy/setup.py:27
+#: erpnext/regional/france/setup.py:40
+#: erpnext/regional/italy/setup.py:27
 #: erpnext/regional/united_arab_emirates/setup.py:33
 msgid "Tax Rate"
 msgstr "Taux de taxe"
@@ -57199,7 +57280,8 @@ msgstr "Type de document imposable"
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/setup/doctype/company/company.json
 #: erpnext/setup/doctype/item_group/item_group.json
-#: erpnext/stock/doctype/item/item.json erpnext/workspace_sidebar/taxes.json
+#: erpnext/stock/doctype/item/item.json
+#: erpnext/workspace_sidebar/taxes.json
 msgid "Taxes"
 msgstr "Taxes"
 
@@ -57663,7 +57745,8 @@ msgstr "Termes et conditions utilisées par défaut dans les transactions de ven
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/support/doctype/service_level_agreement/service_level_agreement.json
 #: erpnext/support/doctype/warranty_claim/warranty_claim.json
-#: erpnext/workspace_sidebar/crm.json erpnext/workspace_sidebar/selling.json
+#: erpnext/workspace_sidebar/crm.json
+#: erpnext/workspace_sidebar/selling.json
 msgid "Territory"
 msgstr "Région"
 
@@ -59527,7 +59610,8 @@ msgstr "Allocations totales"
 #: erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.json
-#: erpnext/regional/france/setup.py:42 erpnext/regional/italy/setup.py:29
+#: erpnext/regional/france/setup.py:42
+#: erpnext/regional/italy/setup.py:29
 #: erpnext/regional/united_arab_emirates/setup.py:35
 #: erpnext/selling/page/sales_funnel/sales_funnel.py:168
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
@@ -60048,7 +60132,8 @@ msgstr "Quantité projetée totale en stock"
 #. Name of the Number Card'Total Purchase Amount'
 #: erpnext/buying/number_card/total_purchase_amount/total_purchase_amount.json
 #: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:272
-#: erpnext/startup/leaderboard.py:37 erpnext/startup/leaderboard.py:55
+#: erpnext/startup/leaderboard.py:37
+#: erpnext/startup/leaderboard.py:55
 msgid "Total Purchase Amount"
 msgstr "Montant total des achats"
 
@@ -60064,11 +60149,13 @@ msgstr "Coût d'Achat Total (via les factures d'achat)"
 msgid "Total Qty"
 msgstr "Qté Totale"
 
-#: erpnext/startup/leaderboard.py:39 erpnext/startup/leaderboard.py:57
+#: erpnext/startup/leaderboard.py:39
+#: erpnext/startup/leaderboard.py:57
 msgid "Total Qty Purchased"
 msgstr "Qté total achetée"
 
-#: erpnext/startup/leaderboard.py:16 erpnext/startup/leaderboard.py:33
+#: erpnext/startup/leaderboard.py:16
+#: erpnext/startup/leaderboard.py:33
 msgid "Total Qty Sold"
 msgstr "Qté totale vendue"
 
@@ -60132,8 +60219,10 @@ msgstr "Revenu Total"
 #. Name of the Number Card'Total Sales Amount'
 #: erpnext/selling/number_card/total_sales_amount/total_sales_amount.json
 #: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:262
-#: erpnext/startup/leaderboard.py:14 erpnext/startup/leaderboard.py:31
-#: erpnext/startup/leaderboard.py:72 erpnext/startup/leaderboard.py:81
+#: erpnext/startup/leaderboard.py:14
+#: erpnext/startup/leaderboard.py:31
+#: erpnext/startup/leaderboard.py:72
+#: erpnext/startup/leaderboard.py:81
 msgid "Total Sales Amount"
 msgstr "Montant total des ventes"
 
@@ -60392,11 +60481,13 @@ msgstr "Total {0} ({1})"
 msgid "Total {0} for all items is zero, may be you should change 'Distribute Charges Based On'"
 msgstr "Le Total {0} pour tous les articles est nul, peut-être devriez-vous modifier ‘Distribuez les Frais sur la Base de'"
 
-#: erpnext/controllers/trends.py:23 erpnext/controllers/trends.py:30
+#: erpnext/controllers/trends.py:23
+#: erpnext/controllers/trends.py:30
 msgid "Total(Amt)"
 msgstr "Total (Mnt)"
 
-#: erpnext/controllers/trends.py:23 erpnext/controllers/trends.py:30
+#: erpnext/controllers/trends.py:23
+#: erpnext/controllers/trends.py:30
 msgid "Total(Qty)"
 msgstr "Total (Qté)"
 
@@ -61009,7 +61100,8 @@ msgstr "Paramètres de TVA UAE"
 #: erpnext/manufacturing/doctype/workstation/workstation.js:480
 #: erpnext/manufacturing/report/bom_explorer/bom_explorer.py:70
 #: erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py:110
-#: erpnext/public/js/stock_analytics.js:95 erpnext/public/js/utils.js:823
+#: erpnext/public/js/stock_analytics.js:95
+#: erpnext/public/js/utils.js:823
 #: erpnext/public/js/utils/item_pricing_dashboard.js:346
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:125
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:556
@@ -61022,7 +61114,8 @@ msgstr "Paramètres de TVA UAE"
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
 #: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:43
 #: erpnext/selling/report/sales_analytics/sales_analytics.py:138
-#: erpnext/setup/doctype/uom/uom.json erpnext/stock/doctype/bin/bin.json
+#: erpnext/setup/doctype/uom/uom.json
+#: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
 #: erpnext/stock/doctype/delivery_stop/delivery_stop.json
 #: erpnext/stock/doctype/item_barcode/item_barcode.json
@@ -62471,7 +62564,8 @@ msgstr "Méthode de valorisation"
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
-#: erpnext/stock/doctype/bin/bin.json erpnext/stock/doctype/item/item.json
+#: erpnext/stock/doctype/bin/bin.json
+#: erpnext/stock/doctype/item/item.json
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 #: erpnext/stock/doctype/serial_and_batch_entry/serial_and_batch_entry.json
 #: erpnext/stock/doctype/stock_closing_balance/stock_closing_balance.json
@@ -63542,7 +63636,8 @@ msgstr "Garantie / Statut AMC"
 #: erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.js:103
 #: erpnext/support/doctype/warranty_claim/warranty_claim.json
 #: erpnext/support/workspace/support/support.json
-#: erpnext/workspace_sidebar/crm.json erpnext/workspace_sidebar/support.json
+#: erpnext/workspace_sidebar/crm.json
+#: erpnext/workspace_sidebar/support.json
 msgid "Warranty Claim"
 msgstr "Réclamation de garantie"
 
@@ -65912,13 +66007,15 @@ msgstr "{} est une filiale."
 msgid "{} units are reserved for Item {} in Warehouse {}, please un-reserve the same to {} the Stock Reconciliation."
 msgstr "{0} unités sont réservées pour l'article {1} dans l'entrepôt {2}, veuillez libérer cet article pour {3} la réconciliation de stock."
 
-#: erpnext/stock/stock_ledger.py:1683 erpnext/stock/stock_ledger.py:2158
+#: erpnext/stock/stock_ledger.py:1683
+#: erpnext/stock/stock_ledger.py:2158
 #: erpnext/stock/stock_ledger.py:2172
 #, python-brace-format
 msgid "{} units of {} needed in {} on {} {} for {} to complete this transaction."
 msgstr "{0} unités de {1} nécessaires dans {2} sur {3} {4} pour {5} pour compléter cette transaction."
 
-#: erpnext/stock/stock_ledger.py:2257 erpnext/stock/stock_ledger.py:2302
+#: erpnext/stock/stock_ledger.py:2257
+#: erpnext/stock/stock_ledger.py:2302
 #, python-brace-format
 msgid "{} units of {} needed in {} on {} {} to complete this transaction."
 msgstr "{0} unités de {1} sont nécessaires dans l'entrepôt {2} le {3} {4} pour compléter cette transaction."
@@ -65943,3 +66040,1739 @@ msgstr "{} {} est déjà lié avec {} {}"
 msgid "{} {} is not affecting bank account {}"
 msgstr "{} {} n'affecte pas le compte bancaire {}"
 
+msgid ",;\\t|"
+msgstr ",;\\t|"
+
+msgid "100"
+msgstr "100"
+
+msgid "15"
+msgstr "15"
+
+msgid "30"
+msgstr "30"
+
+msgid "5"
+msgstr "5"
+
+msgid "50"
+msgstr "50"
+
+msgid "60"
+msgstr "60"
+
+msgid "7"
+msgstr "7"
+
+msgid "<h5 class=\"text-muted uppercase\">Or</h5>"
+msgstr "<h5 class=\"text-muted uppercase\">Ou</h5>"
+
+msgid "A4"
+msgstr "A4"
+
+msgid "API Endpoint"
+msgstr "Point de terminaison API"
+
+msgid "API Key"
+msgstr "Clé API"
+
+msgid "About {0} minute remaining"
+msgstr "Environ {0} minute restante"
+
+msgid "About {0} minutes remaining"
+msgstr "Environ {0} minutes restantes"
+
+msgid "About {0} seconds remaining"
+msgstr "Environ {0} secondes restantes"
+
+msgid "Accepted"
+msgstr "Accepté"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Account filter not set!"
+msgstr "Filtre de compte non défini !"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Activity"
+msgstr "Activité"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Add Child"
+msgstr "Ajouter un enfant"
+
+msgid "Add Sub-task"
+msgstr "Ajouter une sous-tâche"
+
+msgid "Added {0} ({1})"
+msgstr "Ajouté {0} ({1})"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Address Line 1"
+msgstr "Ligne d'adresse 1"
+
+msgid "Address Line 2"
+msgstr "Ligne d'adresse 2"
+
+msgid "Address Title"
+msgstr "Intitulé de l'adresse"
+
+msgid "Address Type"
+msgstr "Type d'adresse"
+
+msgid "Adjust the current billing cycle end date"
+msgstr "Ajuster la date de fin du cycle de facturation en cours"
+
+msgid "Administrator"
+msgstr "Administrateur"
+
+msgid "Advanced Settings"
+msgstr "Paramètres avancés"
+
+msgid "All"
+msgstr "Tous"
+
+msgid "All Day"
+msgstr "Toute la journée"
+
+msgid "Allow"
+msgstr "Autoriser"
+
+msgid "Amended From"
+msgstr "Modifié depuis"
+
+msgid "Analytics"
+msgstr "Analytiques"
+
+msgid "Annual"
+msgstr "Annuel"
+
+msgid "Annually"
+msgstr "Annuellement"
+
+msgid "Applicable For"
+msgstr "Applicable pour"
+
+msgid "Assign To"
+msgstr "Assigner à"
+
+msgid "Assigned"
+msgstr "Assigné"
+
+msgid "Assigned By"
+msgstr "Assigné par"
+
+msgid "Assigned To"
+msgstr "Assigné à"
+
+msgid "Auto Name"
+msgstr "Nom automatique"
+
+msgid "Auto Repeat"
+msgstr "Répétition automatique"
+
+msgid "Auto User Creation Error"
+msgstr "Erreur de création automatique d'utilisateur"
+
+msgid "Automation"
+msgstr "Automatisation"
+
+msgid "Average"
+msgstr "Moyenne"
+
+msgid "BOM Stock Analysis"
+msgstr "Analyse des stocks de nomenclature"
+
+msgid "Bank Party Name"
+msgstr "Nom de la partie bancaire"
+
+msgid "Barcode"
+msgstr "Code-barres"
+
+msgid "Based On"
+msgstr "Basé sur"
+
+msgid "Billing"
+msgstr "Facturation"
+
+msgid "Billing Contact"
+msgstr "Contact de facturation"
+
+msgid "Birthday"
+msgstr "Anniversaire"
+
+msgid "Blue"
+msgstr "Bleu"
+
+msgid "Brand"
+msgstr "Marque"
+
+msgid "CANCELLED"
+msgstr "ANNULÉ"
+
+msgid "CC"
+msgstr "CC"
+
+msgid "Campaign"
+msgstr "Campagne"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Cancelled"
+msgstr "Annulé"
+
+msgid "Cannot select a Group type Customer Group. Please select a non-group Customer Group."
+msgstr "Impossible de sélectionner un groupe de clients de type Groupe. Veuillez sélectionner un groupe de clients non-groupe."
+
+msgid "Category"
+msgstr "Catégorie"
+
+msgid "Category Name"
+msgstr "Nom de la catégorie"
+
+msgid "Changes"
+msgstr "Modifications"
+
+msgid "Chart"
+msgstr "Graphique"
+
+msgid "Chart Preview"
+msgstr "Aperçu du graphique"
+
+msgid "Chat"
+msgstr "Discussion"
+
+msgid "Check if this tax is not applicable to items (distinct from 0% rate)"
+msgstr "Cocher si cette taxe ne s'applique pas aux articles (distinct d'un taux à 0%)"
+
+msgid "City"
+msgstr "Ville"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "Clear Last Scanned Warehouse"
+msgstr "Effacer le dernier entrepôt scanné"
+
+msgid "Clear Link"
+msgstr "Effacer le lien"
+
+msgid "Client"
+msgstr "Client"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Closed"
+msgstr "Clôturé"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Collapse All"
+msgstr "Tout réduire"
+
+msgid "Color"
+msgstr "Couleur"
+
+msgid "Column Break"
+msgstr "Saut de colonne"
+
+msgid "Column {0}"
+msgstr "Colonne {0}"
+
+msgid "Comments"
+msgstr "Commentaires"
+
+msgid "Company Address is missing. You don't have permission to create an Address. Please contact your System Manager."
+msgstr "L'adresse de la société est manquante. Vous n'avez pas la permission de créer une adresse. Veuillez contacter votre administrateur système."
+
+msgid "Company Name"
+msgstr "Nom de la société"
+
+msgid "Company and account filters not set!"
+msgstr "Les filtres société et compte ne sont pas définis !"
+
+msgid "Company filter not set!"
+msgstr "Le filtre société n'est pas défini !"
+
+msgid "Company or Personal Email is mandatory when 'Create User Automatically' is enabled"
+msgstr "L'e-mail professionnel ou personnel est obligatoire lorsque « Créer un utilisateur automatiquement » est activé"
+
+msgid "Company {0} is not in South Africa."
+msgstr "La société {0} n'est pas en Afrique du Sud."
+
+msgid "Complete"
+msgstr "Terminer"
+
+msgid "Completed"
+msgstr "Terminé"
+
+msgid "Condition"
+msgstr "Condition"
+
+msgid "Conditions"
+msgstr "Conditions"
+
+msgid "Configuration"
+msgstr "Configuration"
+
+msgid "Configure columns"
+msgstr "Configurer les colonnes"
+
+msgid "Confirm"
+msgstr "Confirmer"
+
+msgid "Confirmed"
+msgstr "Confirmé"
+
+msgid "Connections"
+msgstr ""
+
+msgid "Contact"
+msgstr ""
+
+msgid "Contact Details"
+msgstr ""
+
+msgid "Contact Email"
+msgstr ""
+
+msgid "Contacts"
+msgstr ""
+
+msgid "Content"
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+msgid "Convert to Group"
+msgstr ""
+
+msgid "Country"
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "Create New"
+msgstr ""
+
+msgid "Create User Automatically"
+msgstr ""
+
+msgid "Create a new {0}"
+msgstr ""
+
+msgid "Created"
+msgstr ""
+
+msgid "Created On"
+msgstr ""
+
+msgid "Creates a User account for this employee using the Preferred, Company, or Personal email."
+msgstr ""
+
+msgid "Currency"
+msgstr ""
+
+msgid "Custom"
+msgstr ""
+
+msgid "Custom?"
+msgstr ""
+
+msgid "Daily"
+msgstr ""
+
+msgid "Dashboard"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Date Format"
+msgstr ""
+
+msgid "Date Range"
+msgstr ""
+
+msgid "Day"
+msgstr ""
+
+msgid "Day of Week"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Default Letter Head"
+msgstr ""
+
+msgid "Default Value"
+msgstr ""
+
+msgid "Defaults"
+msgstr ""
+
+msgid "Delayed"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delivery Status"
+msgstr ""
+
+msgid "Demo Data creation failed."
+msgstr ""
+
+msgid "Demo data creation failed. Check notifications for more info."
+msgstr ""
+
+msgid "Department"
+msgstr ""
+
+msgid "Dependencies"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Designation"
+msgstr ""
+
+msgid "Desk User"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Disable"
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "Doctype"
+msgstr ""
+
+msgid "Document"
+msgstr ""
+
+msgid "Document ID"
+msgstr ""
+
+msgid "Document Name"
+msgstr ""
+
+msgid "Document Type"
+msgstr ""
+
+msgid "Dokos"
+msgstr ""
+
+msgid "Don't Send Emails"
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Download PDF"
+msgstr ""
+
+msgid "Download Template"
+msgstr ""
+
+msgid "Dr"
+msgstr ""
+
+msgid "Draft"
+msgstr ""
+
+msgid "Due Date Based On"
+msgstr ""
+
+msgid "Due to legal requirements, the use of POS Invoices is prohibited in Dokos"
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+msgid "Duration"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Edit Full Form"
+msgstr ""
+
+msgid "Edit {0}"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Email Group"
+msgstr ""
+
+msgid "Email ID"
+msgstr ""
+
+msgid "Email Id"
+msgstr ""
+
+msgid "Email Sent"
+msgstr ""
+
+msgid "Email Settings"
+msgstr ""
+
+msgid "Email Template"
+msgstr ""
+
+msgid "Email is required to create a user"
+msgstr ""
+
+msgid "Email is required to create a user."
+msgstr ""
+
+msgid "Email not sent to {0} (unsubscribed / disabled)"
+msgstr ""
+
+msgid "Employee {0} already has a linked user"
+msgstr ""
+
+msgid "Enable Subscription"
+msgstr ""
+
+msgid "Enable Subscription tracking in invoice"
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "End Date"
+msgstr ""
+
+msgid "Entity Type"
+msgstr ""
+
+msgid "Error"
+msgstr ""
+
+msgid "Error Log"
+msgstr ""
+
+msgid "Error Message"
+msgstr ""
+
+msgid "Errors"
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Exit"
+msgstr ""
+
+msgid "Expand All"
+msgstr ""
+
+msgid "Experimental"
+msgstr ""
+
+msgid "Expired"
+msgstr ""
+
+msgid "Export"
+msgstr ""
+
+msgid "Export Errored Rows"
+msgstr ""
+
+msgid "Export Import Log"
+msgstr ""
+
+msgid "FG Items to Make"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Failure"
+msgstr ""
+
+msgid "Fax"
+msgstr ""
+
+msgid "Feedback"
+msgstr ""
+
+msgid "Fetch Payment Schedule In Payment Request"
+msgstr ""
+
+msgid "Field"
+msgstr ""
+
+msgid "Fieldname"
+msgstr ""
+
+msgid "Fieldtype"
+msgstr ""
+
+msgid "File Type"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "Filters"
+msgstr ""
+
+msgid "First"
+msgstr ""
+
+msgid "First Name"
+msgstr ""
+
+msgid "Float"
+msgstr ""
+
+msgid "Frequency"
+msgstr ""
+
+msgid "Friday"
+msgstr ""
+
+msgid "From"
+msgstr ""
+
+msgid "From Date"
+msgstr ""
+
+msgid "Full Name"
+msgstr ""
+
+msgid "Gantt"
+msgstr ""
+
+msgid "Gender"
+msgstr ""
+
+msgid "Generated"
+msgstr ""
+
+msgid "Get Items"
+msgstr ""
+
+msgid "Go to {0} List"
+msgstr ""
+
+msgid "Goal"
+msgstr ""
+
+msgid "Green"
+msgstr ""
+
+msgid "Group"
+msgstr ""
+
+msgid "Group By"
+msgstr ""
+
+msgid "Half Yearly"
+msgstr ""
+
+msgid "Half-yearly"
+msgstr ""
+
+msgid "Heatmap"
+msgstr ""
+
+msgid "Hello"
+msgstr ""
+
+msgid "Hello,"
+msgstr ""
+
+msgid "Help"
+msgstr ""
+
+msgid "Help Article"
+msgstr ""
+
+msgid "High"
+msgstr ""
+
+msgid "Hourly"
+msgstr ""
+
+msgid "ID"
+msgstr ""
+
+msgid "IP Address"
+msgstr ""
+
+msgid "If party does not exist, create it using the Customer Name field."
+msgstr ""
+
+msgid "If party does not exist, create it using the Supplier Name field."
+msgstr ""
+
+msgid "If your CSV uses a different delimiter, add that character here, ensuring no spaces or additional characters are included."
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+msgid "Image View"
+msgstr ""
+
+msgid "Import"
+msgstr ""
+
+msgid "Import Employees"
+msgstr ""
+
+msgid "Import File"
+msgstr ""
+
+msgid "Import File Errors and Warnings"
+msgstr ""
+
+msgid "Import Log"
+msgstr ""
+
+msgid "Import Log Preview"
+msgstr ""
+
+msgid "Import Preview"
+msgstr ""
+
+msgid "Import Progress"
+msgstr ""
+
+msgid "Import Type"
+msgstr ""
+
+msgid "Import Warnings"
+msgstr ""
+
+msgid "Import from Google Sheets"
+msgstr ""
+
+msgid "Importing Code Lists from remote URLs is not allowed."
+msgstr ""
+
+msgid "Importing {0} of {1}, {2}"
+msgstr ""
+
+msgid "In Minutes"
+msgstr ""
+
+msgid "In Progress"
+msgstr ""
+
+msgid "Inactive"
+msgstr ""
+
+msgid "Incoming"
+msgstr ""
+
+msgid "Indent"
+msgstr ""
+
+msgid "Insert New Records"
+msgstr ""
+
+msgid "Int"
+msgstr ""
+
+msgid "Invalid"
+msgstr ""
+
+msgid "Invalid Customer Group"
+msgstr ""
+
+msgid "Invalid Filter"
+msgstr ""
+
+msgid "Invalid Upload"
+msgstr ""
+
+msgid "Is Active"
+msgstr ""
+
+msgid "Is Default"
+msgstr ""
+
+msgid "Is Group"
+msgstr ""
+
+msgid "Is Primary Address"
+msgstr ""
+
+msgid "Is Primary Contact"
+msgstr ""
+
+msgid "Is System Generated"
+msgstr ""
+
+msgid "Items"
+msgstr ""
+
+msgid "Kanban Board"
+msgstr ""
+
+msgid "Key"
+msgstr ""
+
+msgid "Label"
+msgstr ""
+
+msgid "Landscape"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Last"
+msgstr ""
+
+msgid "Last Month"
+msgstr ""
+
+msgid "Last Name"
+msgstr ""
+
+msgid "Last Year"
+msgstr ""
+
+msgid "Ledger"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Legal"
+msgstr ""
+
+msgid "Length"
+msgstr ""
+
+msgid "Letter Head"
+msgstr ""
+
+msgid "Level"
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid "Linked Documents"
+msgstr ""
+
+msgid "Links"
+msgstr ""
+
+msgid "List"
+msgstr ""
+
+msgid "Loading"
+msgstr ""
+
+msgid "Loading import file..."
+msgstr ""
+
+msgid "Loading..."
+msgstr ""
+
+msgid "Location"
+msgstr ""
+
+msgid "Low"
+msgstr ""
+
+msgid "Make a call"
+msgstr ""
+
+msgid "Mandatory"
+msgstr ""
+
+msgid "Mask"
+msgstr ""
+
+msgid "Master"
+msgstr ""
+
+msgid "Material Request already created for the ordered quantity"
+msgstr ""
+
+msgid "Maximum Producible Items"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
+
+msgid "Meeting"
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "Merge with existing"
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "Message Examples"
+msgstr ""
+
+msgid "Message Sent"
+msgstr ""
+
+msgid "Middle Name"
+msgstr ""
+
+msgid "Missing Values Required"
+msgstr ""
+
+msgid "Mobile"
+msgstr ""
+
+msgid "Mobile No"
+msgstr ""
+
+msgid "Mobile Number"
+msgstr ""
+
+msgid "Monday"
+msgstr ""
+
+msgid "Month"
+msgstr ""
+
+msgid "Monthly"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "More Info"
+msgstr ""
+
+msgid "More Information"
+msgstr ""
+
+msgid "Move"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Naming Series"
+msgstr ""
+
+msgid "New"
+msgstr ""
+
+msgid "New Event"
+msgstr ""
+
+msgid "New {0}"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "No Data"
+msgstr ""
+
+msgid "No data to export"
+msgstr ""
+
+msgid "No description"
+msgstr ""
+
+msgid "No failed logs"
+msgstr ""
+
+msgid "No file uploaded or URL provided."
+msgstr ""
+
+msgid "No rows selected"
+msgstr ""
+
+msgid "No stock available"
+msgstr ""
+
+msgid "Non-phantom BOM cannot be created for non-stock item {0}."
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Not Allowed"
+msgstr ""
+
+msgid "Not Found"
+msgstr ""
+
+msgid "Not Permitted"
+msgstr ""
+
+msgid "Not Specified"
+msgstr ""
+
+msgid "Not active"
+msgstr ""
+
+msgid "Not permitted"
+msgstr ""
+
+msgid "Note"
+msgstr ""
+
+msgid "Nothing to show"
+msgstr ""
+
+msgid "Now"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "On Hold"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Operation"
+msgstr ""
+
+msgid "Optional. Select a specific manufacture entry to reverse."
+msgstr ""
+
+msgid "Options"
+msgstr ""
+
+msgid "Orange"
+msgstr ""
+
+msgid "Orientation"
+msgstr ""
+
+msgid "Other"
+msgstr ""
+
+msgid "Outgoing"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Owner"
+msgstr ""
+
+msgid "Page Break"
+msgstr ""
+
+msgid "Page Size"
+msgstr ""
+
+msgid "Page {0} of {1}"
+msgstr ""
+
+msgid "Parameter"
+msgstr ""
+
+msgid "Parameters"
+msgstr ""
+
+msgid "Partial Success"
+msgstr ""
+
+msgid "Party ID"
+msgstr ""
+
+msgid "Past Events"
+msgstr ""
+
+msgid "Path"
+msgstr ""
+
+msgid "Payment methods refreshed. Please review before proceeding."
+msgstr ""
+
+msgid "Pending"
+msgstr ""
+
+msgid "Percent"
+msgstr ""
+
+msgid "Percentage"
+msgstr ""
+
+msgid "Period"
+msgstr ""
+
+msgid "Phantom BOM cannot be created for stock item {0}."
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Pipe"
+msgstr ""
+
+msgid "Planning"
+msgstr ""
+
+msgid "Please enable pop-ups"
+msgstr ""
+
+msgid "Please select {0}"
+msgstr ""
+
+msgid "Please specify"
+msgstr ""
+
+msgid "Portal"
+msgstr ""
+
+msgid "Portrait"
+msgstr ""
+
+msgid "Postal Code"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Primary Address"
+msgstr ""
+
+msgid "Primary Contact"
+msgstr ""
+
+msgid "Print"
+msgstr ""
+
+msgid "Print Format"
+msgstr ""
+
+msgid "Print Heading"
+msgstr ""
+
+msgid "Print Language"
+msgstr ""
+
+msgid "Print Settings"
+msgstr ""
+
+msgid "Priority"
+msgstr ""
+
+msgid "Profile"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Project"
+msgstr ""
+
+msgid "Provider"
+msgstr ""
+
+msgid "Purple"
+msgstr ""
+
+msgid "Quantity"
+msgstr ""
+
+msgid "Quarterly"
+msgstr ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Quick Entry"
+msgstr ""
+
+msgid "Random"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+msgid "Rating"
+msgstr ""
+
+msgid "Read Only"
+msgstr ""
+
+msgid "Rebuild Tree"
+msgstr ""
+
+msgid "Received"
+msgstr ""
+
+msgid "Recipient"
+msgstr ""
+
+msgid "Recipients"
+msgstr ""
+
+msgid "Red"
+msgstr ""
+
+msgid "Reference"
+msgstr ""
+
+msgid "Reference Date"
+msgstr ""
+
+msgid "Reference DocType"
+msgstr ""
+
+msgid "Reference Doctype"
+msgstr ""
+
+msgid "Reference Document"
+msgstr ""
+
+msgid "Reference Document Name"
+msgstr ""
+
+msgid "Reference Document Type"
+msgstr ""
+
+msgid "Reference Name"
+msgstr ""
+
+msgid "Reference Type"
+msgstr ""
+
+msgid "References"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Refresh Google Sheet"
+msgstr ""
+
+msgid "Rejected"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Remove Procedure"
+msgstr ""
+
+msgid "Reopen"
+msgstr ""
+
+msgid "Repeat"
+msgstr ""
+
+msgid "Replied"
+msgstr ""
+
+msgid "Report"
+msgstr ""
+
+msgid "Report Filters"
+msgstr ""
+
+msgid "Report Type"
+msgstr ""
+
+msgid "Report View"
+msgstr ""
+
+msgid "Reports"
+msgstr ""
+
+msgid "Repost"
+msgstr ""
+
+msgid "Request Timeout"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+msgid "Retry"
+msgstr ""
+
+msgid "Returned Quantity"
+msgstr ""
+
+msgid "Right"
+msgstr ""
+
+msgid "Role Profile"
+msgstr ""
+
+msgid "Route"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
+msgid "Row #{0}:"
+msgstr ""
+
+msgid "Row #{0}: Item {1} has zero rate but '{2}' is not enabled."
+msgstr ""
+
+msgid "Row #{}: Either Party ID or Party Name is required"
+msgstr ""
+
+msgid "Row #{}: Party ID is required"
+msgstr ""
+
+msgid "Row Number"
+msgstr ""
+
+msgid "Row {0}"
+msgstr ""
+
+msgid "Row {0}: Operation time should be greater than 0 for operation {1}"
+msgstr ""
+
+msgid "Sales Order {0} is not available for production"
+msgstr ""
+
+msgid "Salutation"
+msgstr ""
+
+msgid "Saturday"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Scheduled"
+msgstr ""
+
+msgid "Scheduled Date"
+msgstr ""
+
+msgid "Scheduler Inactive"
+msgstr ""
+
+msgid "Scheduler is inactive. Cannot import data."
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Section"
+msgstr ""
+
+msgid "Section Break"
+msgstr ""
+
+msgid "Select"
+msgstr ""
+
+msgid "Select or drag across time slots to create a new event."
+msgstr ""
+
+msgid "Send"
+msgstr ""
+
+msgid "Send Now"
+msgstr ""
+
+msgid "Sender"
+msgstr ""
+
+msgid "Sending"
+msgstr ""
+
+msgid "Sent"
+msgstr ""
+
+msgid "Sequence Id"
+msgstr ""
+
+msgid "Service"
+msgstr ""
+
+msgid "Set Password"
+msgstr ""
+
+msgid "Set Quantity"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Setup"
+msgstr ""
+
+msgid "Shipping"
+msgstr ""
+
+msgid "Shipping Address"
+msgstr ""
+
+msgid "Show Traceback"
+msgstr ""
+
+msgid "Show availability of exploded items"
+msgstr ""
+
+msgid "Skipping {0} of {1}, {2}"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Source Manufacture Entry"
+msgstr ""
+
+msgid "Spacer"
+msgstr ""
+
+msgid "Sr"
+msgstr ""
+
+msgid "Standard"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Start Date"
+msgstr ""
+
+msgid "Start Import"
+msgstr ""
+
+msgid "Start Time"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "State/Province"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
+msgid "Subject"
+msgstr ""
+
+msgid "Submit"
+msgstr ""
+
+msgid "Submit After Import"
+msgstr ""
+
+msgid "Submitted"
+msgstr ""
+
+msgid "Success"
+msgstr ""
+
+msgid "Successfully imported {0}"
+msgstr ""
+
+msgid "Successfully updated {0}"
+msgstr ""
+
+msgid "Summary"
+msgstr ""
+
+msgid "Sunday"
+msgstr ""
+
+msgid "System Manager"
+msgstr ""
+
+msgid "Tab"
+msgstr ""
+
+msgid "Tag"
+msgstr ""
+
+msgid "Target"
+msgstr ""
+
+msgid "Task"
+msgstr ""
+
+msgid "Tasks"
+msgstr ""
+
+msgid "Template"
+msgstr ""
+
+msgid "Template Options"
+msgstr ""
+
+msgid "Template Warnings"
+msgstr ""
+
+msgid "The Condition '{0}' is invalid"
+msgstr ""
+
+msgid "The company {0} is not in South Africa. VAT Audit Report is only available for companies in South Africa."
+msgstr ""
+
+msgid "The uploaded file could not be parsed as a genericode XML document."
+msgstr ""
+
+msgid "There were errors while sending email. Please try again."
+msgstr ""
+
+msgid "This Month"
+msgstr ""
+
+msgid "This Year"
+msgstr ""
+
+msgid "Thursday"
+msgstr ""
+
+msgid "Time"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "To"
+msgstr ""
+
+msgid "To Date"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "Tools"
+msgstr ""
+
+msgid "Total"
+msgstr ""
+
+msgid "Totals"
+msgstr ""
+
+msgid "Transaction Date"
+msgstr ""
+
+msgid "Tuesday"
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Unreconciled successfully"
+msgstr ""
+
+msgid "Unsubscribed"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Update Existing Records"
+msgstr ""
+
+msgid "Updated successfully"
+msgstr ""
+
+msgid "Updating {0} of {1}, {2}"
+msgstr ""
+
+msgid "Use HTML"
+msgstr ""
+
+msgid "User"
+msgstr ""
+
+msgid "User Details"
+msgstr ""
+
+msgid "User ID"
+msgstr ""
+
+msgid "Users"
+msgstr ""
+
+msgid "Validity"
+msgstr ""
+
+msgid "Value"
+msgstr ""
+
+msgid "Values Changed"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "View"
+msgstr ""
+
+msgid "View Report"
+msgstr ""
+
+msgid "Warehouse"
+msgstr ""
+
+msgid "Warehouse is required to get producible FG Items"
+msgstr ""
+
+msgid "Warning"
+msgstr ""
+
+msgid "Website"
+msgstr ""
+
+msgid "Website Manager"
+msgstr ""
+
+msgid "Wednesday"
+msgstr ""
+
+msgid "Week"
+msgstr ""
+
+msgid "Weekly"
+msgstr ""
+
+msgid "Weight"
+msgstr ""
+
+msgid "Welcome email sent"
+msgstr ""
+
+msgid "Welcome to {0}"
+msgstr ""
+
+msgid "Year"
+msgstr ""
+
+msgid "Yearly"
+msgstr ""
+
+msgid "Yellow"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "You don't have permission to create a Company Address. Please contact your System Manager."
+msgstr ""
+
+msgid "You don't have permission to update Company details. Please contact your System Manager."
+msgstr ""
+
+msgid "You don't have permission to update this document. Please contact your System Manager."
+msgstr ""
+
+msgid "Your Shortcuts"
+msgstr ""
+
+msgid "and"
+msgstr ""
+
+msgid "doctype"
+msgstr ""
+
+msgid "lft"
+msgstr ""
+
+msgid "now"
+msgstr ""
+
+msgid "of"
+msgstr ""
+
+msgid "old_parent"
+msgstr ""
+
+msgid "or"
+msgstr ""
+
+msgid "rgt"
+msgstr ""
+
+msgid "{0}"
+msgstr ""
+
+msgid "{0} Year Work Anniversary"
+msgstr ""
+
+msgid "{0} Years Work Anniversary"
+msgstr ""
+
+msgid "{0} can be either {1} or {2}."
+msgstr ""
+
+msgid "{0} is mandatory"
+msgstr ""
+
+msgid "{0} is required"
+msgstr ""
+
+msgid "{0} to {1}"
+msgstr ""
+
+msgid "{0} {1}"
+msgstr ""
+
+msgid "{0} {1} not allowed to be reposted. You can enable it by adding it '{2}' table in {3}."
+msgstr ""
+
+msgid "{0}: {1}"
+msgstr ""
