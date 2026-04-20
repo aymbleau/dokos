@@ -413,9 +413,24 @@ def create_letter_head():
 					"source": "HTML",
 					"content": content,
 					"is_default": 1 if name == "Company Letterhead - Grey" else 0,
+					"letter_head_for": "DocType",
 				}
 			)
 			doc.insert(ignore_permissions=True)
+
+	if not frappe.db.exists("Letter Head", "Standard"):  # @dokos
+		content = frappe.read_file(os.path.join(base_path, "company_letterhead.html"))
+		doc = frappe.get_doc(
+			{
+				"doctype": "Letter Head",
+				"letter_head_name": "Standard",
+				"source": "HTML",
+				"content": content,
+				"is_default": 0,
+				"letter_head_for": "Report",
+			}
+		)
+		doc.insert(ignore_permissions=True)
 
 
 DEFAULT_ROLE_PROFILES = {
