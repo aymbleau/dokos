@@ -214,6 +214,7 @@ class SalesPartnerSummaryReportTestMixin(ERPNextTestSuite):
 
 		self.cancelled_doc.save()
 		self.cancelled_doc.submit()
+		self.cancelled_doc.reload()  # @dokos
 		self.cancelled_doc.cancel()
 
 	def transaction_doc_returned(self):
