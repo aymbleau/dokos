@@ -66341,304 +66341,304 @@ msgid "Confirmed"
 msgstr "Confirmé"
 
 msgid "Connections"
-msgstr ""
+msgstr "Connexions"
 
 msgid "Contact"
-msgstr ""
+msgstr "Contact"
 
 msgid "Contact Details"
-msgstr ""
+msgstr "Coordonnées"
 
 msgid "Contact Email"
-msgstr ""
+msgstr "E-mail du contact"
 
 msgid "Contacts"
-msgstr ""
+msgstr "Contacts"
 
 msgid "Content"
-msgstr ""
+msgstr "Contenu"
 
 msgid "Continue"
-msgstr ""
+msgstr "Continuer"
 
 msgid "Convert to Group"
-msgstr ""
+msgstr "Convertir en groupe"
 
 msgid "Country"
-msgstr ""
+msgstr "Pays"
 
 msgid "Create"
-msgstr ""
+msgstr "Créer"
 
 msgid "Create New"
-msgstr ""
+msgstr "Créer nouveau"
 
 msgid "Create User Automatically"
-msgstr ""
+msgstr "Créer un utilisateur automatiquement"
 
 msgid "Create a new {0}"
-msgstr ""
+msgstr "Créer un nouveau {0}"
 
 msgid "Created"
-msgstr ""
+msgstr "Créé"
 
 msgid "Created On"
-msgstr ""
+msgstr "Créé le"
 
 msgid "Creates a User account for this employee using the Preferred, Company, or Personal email."
-msgstr ""
+msgstr "Crée un compte utilisateur pour cet employé en utilisant l'e-mail préféré, professionnel ou personnel."
 
 msgid "Currency"
-msgstr ""
+msgstr "Devise"
 
 msgid "Custom"
-msgstr ""
+msgstr "Personnalisé"
 
 msgid "Custom?"
-msgstr ""
+msgstr "Personnalisé ?"
 
 msgid "Daily"
-msgstr ""
+msgstr "Quotidien"
 
 msgid "Dashboard"
-msgstr ""
+msgstr "Tableau de bord"
 
 msgid "Date"
-msgstr ""
+msgstr "Date"
 
 msgid "Date Format"
-msgstr ""
+msgstr "Format de date"
 
 msgid "Date Range"
-msgstr ""
+msgstr "Plage de dates"
 
 msgid "Day"
-msgstr ""
+msgstr "Jour"
 
 msgid "Day of Week"
-msgstr ""
+msgstr "Jour de la semaine"
 
 msgid "Default"
-msgstr ""
+msgstr "Par défaut"
 
 msgid "Default Letter Head"
-msgstr ""
+msgstr "En-tête de lettre par défaut"
 
 msgid "Default Value"
-msgstr ""
+msgstr "Valeur par défaut"
 
 msgid "Defaults"
-msgstr ""
+msgstr "Paramètres par défaut"
 
 msgid "Delayed"
-msgstr ""
+msgstr "Retardé"
 
 msgid "Delete"
-msgstr ""
+msgstr "Supprimer"
 
 msgid "Delivery Status"
-msgstr ""
+msgstr "Statut de livraison"
 
 msgid "Demo Data creation failed."
-msgstr ""
+msgstr "La création des données de démonstration a échoué."
 
 msgid "Demo data creation failed. Check notifications for more info."
-msgstr ""
+msgstr "La création des données de démonstration a échoué. Consultez les notifications pour plus d'informations."
 
 msgid "Department"
-msgstr ""
+msgstr "Département"
 
 msgid "Dependencies"
-msgstr ""
+msgstr "Dépendances"
 
 msgid "Description"
-msgstr ""
+msgstr "Description"
 
 msgid "Designation"
-msgstr ""
+msgstr "Fonction"
 
 msgid "Desk User"
-msgstr ""
+msgstr "Utilisateur bureau"
 
 msgid "Details"
-msgstr ""
+msgstr "Détails"
 
 msgid "Disable"
-msgstr ""
+msgstr "Désactiver"
 
 msgid "Disabled"
-msgstr ""
+msgstr "Désactivé"
 
 msgid "Doctype"
-msgstr ""
+msgstr "Doctype"
 
 msgid "Document"
-msgstr ""
+msgstr "Document"
 
 msgid "Document ID"
-msgstr ""
+msgstr "ID du document"
 
 msgid "Document Name"
-msgstr ""
+msgstr "Nom du document"
 
 msgid "Document Type"
-msgstr ""
+msgstr "Type de document"
 
 msgid "Dokos"
-msgstr ""
+msgstr "Dokos"
 
 msgid "Don't Send Emails"
-msgstr ""
+msgstr "Ne pas envoyer d'e-mails"
 
 msgid "Done"
-msgstr ""
+msgstr "Terminé"
 
 msgid "Download"
-msgstr ""
+msgstr "Télécharger"
 
 msgid "Download PDF"
-msgstr ""
+msgstr "Télécharger le PDF"
 
 msgid "Download Template"
-msgstr ""
+msgstr "Télécharger le modèle"
 
 msgid "Dr"
-msgstr ""
+msgstr "Dr"
 
 msgid "Draft"
-msgstr ""
+msgstr "Brouillon"
 
 msgid "Due Date Based On"
-msgstr ""
+msgstr "Date d'échéance basée sur"
 
 msgid "Due to legal requirements, the use of POS Invoices is prohibited in Dokos"
-msgstr ""
+msgstr "Pour des raisons légales, l'utilisation des factures de point de vente est interdite dans Dokos"
 
 msgid "Duplicate"
-msgstr ""
+msgstr "Dupliquer"
 
 msgid "Duration"
-msgstr ""
+msgstr "Durée"
 
 msgid "Edit"
-msgstr ""
+msgstr "Modifier"
 
 msgid "Edit Full Form"
-msgstr ""
+msgstr "Modifier le formulaire complet"
 
 msgid "Edit {0}"
-msgstr ""
+msgstr "Modifier {0}"
 
 msgid "Email"
-msgstr ""
+msgstr "E-mail"
 
 msgid "Email Group"
-msgstr ""
+msgstr "Groupe d'e-mails"
 
 msgid "Email ID"
-msgstr ""
+msgstr "Adresse e-mail"
 
 msgid "Email Id"
-msgstr ""
+msgstr "Adresse e-mail"
 
 msgid "Email Sent"
-msgstr ""
+msgstr "E-mail envoyé"
 
 msgid "Email Settings"
-msgstr ""
+msgstr "Paramètres e-mail"
 
 msgid "Email Template"
-msgstr ""
+msgstr "Modèle d'e-mail"
 
 msgid "Email is required to create a user"
-msgstr ""
+msgstr "L'e-mail est requis pour créer un utilisateur"
 
 msgid "Email is required to create a user."
-msgstr ""
+msgstr "L'e-mail est requis pour créer un utilisateur."
 
 msgid "Email not sent to {0} (unsubscribed / disabled)"
-msgstr ""
+msgstr "E-mail non envoyé à {0} (désabonné / désactivé)"
 
 msgid "Employee {0} already has a linked user"
-msgstr ""
+msgstr "L'employé {0} a déjà un utilisateur lié"
 
 msgid "Enable Subscription"
-msgstr ""
+msgstr "Activer l'abonnement"
 
 msgid "Enable Subscription tracking in invoice"
-msgstr ""
+msgstr "Activer le suivi d'abonnement dans la facture"
 
 msgid "Enabled"
-msgstr ""
+msgstr "Activé"
 
 msgid "End Date"
-msgstr ""
+msgstr "Date de fin"
 
 msgid "Entity Type"
-msgstr ""
+msgstr "Type d'entité"
 
 msgid "Error"
-msgstr ""
+msgstr "Erreur"
 
 msgid "Error Log"
-msgstr ""
+msgstr "Journal des erreurs"
 
 msgid "Error Message"
-msgstr ""
+msgstr "Message d'erreur"
 
 msgid "Errors"
-msgstr ""
+msgstr "Erreurs"
 
 msgid "Event"
-msgstr ""
+msgstr "Événement"
 
 msgid "Exit"
-msgstr ""
+msgstr "Quitter"
 
 msgid "Expand All"
-msgstr ""
+msgstr "Tout développer"
 
 msgid "Experimental"
-msgstr ""
+msgstr "Expérimental"
 
 msgid "Expired"
-msgstr ""
+msgstr "Expiré"
 
 msgid "Export"
-msgstr ""
+msgstr "Exporter"
 
 msgid "Export Errored Rows"
-msgstr ""
+msgstr "Exporter les lignes en erreur"
 
 msgid "Export Import Log"
-msgstr ""
+msgstr "Journal d'import/export"
 
 msgid "FG Items to Make"
-msgstr ""
+msgstr "Articles PF à fabriquer"
 
 msgid "Failed"
-msgstr ""
+msgstr "Échoué"
 
 msgid "Failure"
-msgstr ""
+msgstr "Échec"
 
 msgid "Fax"
-msgstr ""
+msgstr "Fax"
 
 msgid "Feedback"
-msgstr ""
+msgstr "Retour"
 
 msgid "Fetch Payment Schedule In Payment Request"
-msgstr ""
+msgstr "Récupérer le calendrier de paiement dans la demande de paiement"
 
 msgid "Field"
-msgstr ""
+msgstr "Champ"
 
 msgid "Fieldname"
-msgstr ""
+msgstr "Nom du champ"
 
 msgid "Fieldtype"
-msgstr ""
+msgstr "Type de champ"
 
 msgid "File Type"
 msgstr ""
@@ -67775,4 +67775,34 @@ msgid "{0} {1} not allowed to be reposted. You can enable it by adding it '{2}' 
 msgstr ""
 
 msgid "{0}: {1}"
+msgstr ""
+
+msgid "BOM Configuration"
+msgstr ""
+
+msgid "Components"
+msgstr ""
+
+msgid "Consume Components"
+msgstr ""
+
+msgid "Controls how raw materials are consumed during the ‘Manufacture’ stock entry."
+msgstr ""
+
+msgid "Cost Allocation / Process Loss"
+msgstr ""
+
+msgid "Custom Remark"
+msgstr ""
+
+msgid "How many units of the final product this BOM makes."
+msgstr ""
+
+msgid "Quantity (Output Qty)"
+msgstr ""
+
+msgid "The final item that will be produced using this BOM."
+msgstr ""
+
+msgid "Unit Of Measure"
 msgstr ""
