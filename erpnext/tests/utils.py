@@ -162,6 +162,7 @@ class BootStrapTestData:
 		frappe.db.commit()  # nosemgrep
 
 	def make_master_data(self):
+		self.update_system_settings()
 		self.make_fiscal_year()
 		self.make_holiday_list()
 		self.make_company()
@@ -214,8 +215,7 @@ class BootStrapTestData:
 		self.make_contact()
 		self.update_support_settings()
 		self.update_selling_settings()
-		# self.update_stock_settings() # @dokos
-		self.update_system_settings()
+		self.update_stock_settings()
 
 		frappe.db.commit()  # nosemgrep
 
