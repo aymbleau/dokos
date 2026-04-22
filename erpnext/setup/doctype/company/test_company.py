@@ -99,7 +99,12 @@ class TestCompany(ERPNextTestSuite):
 
 						self.assertTrue(has_matching_accounts, msg=error_message)
 				finally:
+					self.delete_accounting_journals(template)  # @dokos
 					frappe.delete_doc("Company", template)
+
+	def delete_accounting_journals(self, company):  # @dokos
+		for journal in frappe.get_all("Accounting Journal", filters={"company": company}):
+			frappe.delete_doc("Accounting Journal", journal.name, force=True)
 
 	def test_basic_tree(self, records=None):
 		self.load_test_records("Company")
