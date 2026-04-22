@@ -103,15 +103,21 @@ def make_purchase_invoice():
 	from erpnext.accounts.doctype.cost_center.test_cost_center import create_cost_center
 	from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 
-	gst_acc = create_account(
+	create_account(  # @dokos
 		account_name="GST",
 		account_type="Tax",
 		parent_account="Duties and Taxes - _TC6",
 		company="_Test Company 6",
 		account_currency="INR",
 	)
-	create_warehouse(warehouse_name="_Test Warehouse - _TC6", company="_Test Company 6")
-	create_cost_center(cost_center_name="_Test Cost Center", company="_Test Company 6")
+	create_warehouse(
+		warehouse_name="_Test Warehouse",  # @dokos
+		company="_Test Company 6",
+	)
+	create_cost_center(
+		cost_center_name="_Test Cost Center",
+		company="_Test Company 6",
+	)
 	pi = create_purchase_invoice_with_taxes()
 	pi.submit()
 	return pi
