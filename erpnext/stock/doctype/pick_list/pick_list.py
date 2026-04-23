@@ -1300,37 +1300,44 @@ def get_available_item_locations_for_other_item(
 def create_delivery_note(source_name: str, target_doc: str | Document | None = None):
 	pick_list = frappe.get_doc("Pick List", source_name)
 	validate_item_locations(pick_list)
-	sales_dict = dict()
-	sales_orders = []
+	sales_dict = {}  # @dokos
 	delivery_notes = []
-	for location in pick_list.locations:
-		if location.sales_order:
-			sales_orders.append(
-				frappe.db.get_value(
-					"Sales Order",
-					location.sales_order,
-					[
-						"customer",
-						"name as sales_order",
-						"company_address",
-						"dispatch_address_name",
-						"shipping_address_name",
-						"customer_address",
-					],
-					as_dict=True,
-				)
+	sales_order_names = list(
+		set(location.sales_order for location in pick_list.locations if location.sales_order)
+	)  # @dokos
+
+	if sales_order_names:  # @dokos
+		sales_orders = frappe.get_all(
+			"Sales Order",
+			filters={"name": ["in", sales_order_names]},
+			fields=[
+				"customer",
+				"name as sales_order",
+				"company",
+				"currency",
+				"company_address",
+				"dispatch_address_name",
+				"shipping_address_name",
+				"customer_address",
+			],
+		)
+
+		def group_key(so):
+			return (
+				so["customer"],
+				so["company"],
+				so["currency"],
+				so["company_address"] or "",
+				so["dispatch_address_name"] or "",
+				so["shipping_address_name"] or "",
+				so["customer_address"] or "",
 			)
 
-	group_key = lambda so: (  # noqa
-		so["customer"],
-		so["company_address"] or "",
-		so["dispatch_address_name"] or "",
-		so["shipping_address_name"] or "",
-		so["customer_address"] or "",
-	)
-	for key, rows in groupby(sorted(sales_orders, key=group_key), key=group_key):
-		sales_dict[key] = {row.sales_order for row in rows}
-
+		for so in sales_orders:
+			key = group_key(so)
+			if key not in sales_dict:
+				sales_dict[key] = set()
+			sales_dict[key].add(so.sales_order)
 	if sales_dict:
 		delivery_notes.extend(create_dn_with_so(sales_dict, pick_list))
 
