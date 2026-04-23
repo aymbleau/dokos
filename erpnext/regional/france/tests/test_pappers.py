@@ -196,7 +196,12 @@ class TestPappers(ERPNextTestSuite):
 
 		pappers_data = {
 			"denomination": "GOOGLE FRANCE",
-			"siege": {"adresse_ligne_1": "8 RUE DE LONDRES", "ville": "PARIS 9", "pays": "France"},
+			"siege": {
+				"adresse_ligne_1": "8 RUE DE LONDRES",
+				"code_postal": "75009",
+				"ville": "PARIS 9",
+				"pays": "France",
+			},
 		}
 
 		if not frappe.db.exists("Country", "France"):
@@ -216,6 +221,7 @@ class TestPappers(ERPNextTestSuite):
 
 		address = frappe.get_doc("Address", address_name)
 		self.assertEqual(address.address_title, "GOOGLE FRANCE")
+		self.assertEqual(address.pincode, "75009")
 		self.assertEqual(len(address.links), 1)
 		self.assertEqual(address.links[0].link_doctype, "Supplier")
 		self.assertEqual(address.links[0].link_name, supplier.name)
