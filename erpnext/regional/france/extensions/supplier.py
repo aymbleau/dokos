@@ -102,6 +102,7 @@ def update_billing_address(doc: Supplier, pappers_data: dict[str, Any] | None = 
 				"address_line1": data.get("adresse_ligne_1"),
 				"address_line2": data.get("adresse_ligne_2"),
 				"city": data.get("ville"),
+				"pincode": data.get("code_postal"),
 				"country": data.get("pays"),
 			}
 		)
