@@ -66641,304 +66641,304 @@ msgid "Fieldtype"
 msgstr "Type de champ"
 
 msgid "File Type"
-msgstr ""
+msgstr "Type de fichier"
 
 msgid "Filter"
-msgstr ""
+msgstr "Filtre"
 
 msgid "Filters"
-msgstr ""
+msgstr "Filtres"
 
 msgid "First"
-msgstr ""
+msgstr "Premier"
 
 msgid "First Name"
-msgstr ""
+msgstr "Prénom"
 
 msgid "Float"
-msgstr ""
+msgstr "Décimal"
 
 msgid "Frequency"
-msgstr ""
+msgstr "Fréquence"
 
 msgid "Friday"
-msgstr ""
+msgstr "Vendredi"
 
 msgid "From"
-msgstr ""
+msgstr "De"
 
 msgid "From Date"
-msgstr ""
+msgstr "Date de début"
 
 msgid "Full Name"
-msgstr ""
+msgstr "Nom complet"
 
 msgid "Gantt"
-msgstr ""
+msgstr "Gantt"
 
 msgid "Gender"
-msgstr ""
+msgstr "Genre"
 
 msgid "Generated"
-msgstr ""
+msgstr "Généré"
 
 msgid "Get Items"
-msgstr ""
+msgstr "Obtenir les articles"
 
 msgid "Go to {0} List"
-msgstr ""
+msgstr "Aller à la liste {0}"
 
 msgid "Goal"
-msgstr ""
+msgstr "Objectif"
 
 msgid "Green"
-msgstr ""
+msgstr "Vert"
 
 msgid "Group"
-msgstr ""
+msgstr "Groupe"
 
 msgid "Group By"
-msgstr ""
+msgstr "Regrouper par"
 
 msgid "Half Yearly"
-msgstr ""
+msgstr "Semestriel"
 
 msgid "Half-yearly"
-msgstr ""
+msgstr "Semestriel"
 
 msgid "Heatmap"
-msgstr ""
+msgstr "Carte de chaleur"
 
 msgid "Hello"
-msgstr ""
+msgstr "Bonjour"
 
 msgid "Hello,"
-msgstr ""
+msgstr "Bonjour,"
 
 msgid "Help"
-msgstr ""
+msgstr "Aide"
 
 msgid "Help Article"
-msgstr ""
+msgstr "Article d'aide"
 
 msgid "High"
-msgstr ""
+msgstr "Élevé"
 
 msgid "Hourly"
-msgstr ""
+msgstr "Toutes les heures"
 
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 msgid "IP Address"
-msgstr ""
+msgstr "Adresse IP"
 
 msgid "If party does not exist, create it using the Customer Name field."
-msgstr ""
+msgstr "Si le tiers n'existe pas, créez-le à l'aide du champ Nom du client."
 
 msgid "If party does not exist, create it using the Supplier Name field."
-msgstr ""
+msgstr "Si le tiers n'existe pas, créez-le à l'aide du champ Nom du fournisseur."
 
 msgid "If your CSV uses a different delimiter, add that character here, ensuring no spaces or additional characters are included."
-msgstr ""
+msgstr "Si votre fichier CSV utilise un délimiteur différent, ajoutez ce caractère ici, en vous assurant qu'il n'y a pas d'espaces ni de caractères supplémentaires."
 
 msgid "Image"
-msgstr ""
+msgstr "Image"
 
 msgid "Image View"
-msgstr ""
+msgstr "Vue Image"
 
 msgid "Import"
-msgstr ""
+msgstr "Importer"
 
 msgid "Import Employees"
-msgstr ""
+msgstr "Importer des employés"
 
 msgid "Import File"
-msgstr ""
+msgstr "Fichier d'import"
 
 msgid "Import File Errors and Warnings"
-msgstr ""
+msgstr "Erreurs et avertissements du fichier d'import"
 
 msgid "Import Log"
-msgstr ""
+msgstr "Journal d'import"
 
 msgid "Import Log Preview"
-msgstr ""
+msgstr "Aperçu du journal d'import"
 
 msgid "Import Preview"
-msgstr ""
+msgstr "Aperçu de l'import"
 
 msgid "Import Progress"
-msgstr ""
+msgstr "Progression de l'import"
 
 msgid "Import Type"
-msgstr ""
+msgstr "Type d'import"
 
 msgid "Import Warnings"
-msgstr ""
+msgstr "Avertissements d'import"
 
 msgid "Import from Google Sheets"
-msgstr ""
+msgstr "Importer depuis Google Sheets"
 
 msgid "Importing Code Lists from remote URLs is not allowed."
-msgstr ""
+msgstr "L'importation de listes de codes depuis des URL distantes n'est pas autorisée."
 
 msgid "Importing {0} of {1}, {2}"
-msgstr ""
+msgstr "Importation de {0} sur {1}, {2}"
 
 msgid "In Minutes"
-msgstr ""
+msgstr "En minutes"
 
 msgid "In Progress"
-msgstr ""
+msgstr "En cours"
 
 msgid "Inactive"
-msgstr ""
+msgstr "Inactif"
 
 msgid "Incoming"
-msgstr ""
+msgstr "Entrant"
 
 msgid "Indent"
-msgstr ""
+msgstr "Indentation"
 
 msgid "Insert New Records"
-msgstr ""
+msgstr "Insérer de nouveaux enregistrements"
 
 msgid "Int"
-msgstr ""
+msgstr "Entier"
 
 msgid "Invalid"
-msgstr ""
+msgstr "Invalide"
 
 msgid "Invalid Customer Group"
-msgstr ""
+msgstr "Groupe de clients invalide"
 
 msgid "Invalid Filter"
-msgstr ""
+msgstr "Filtre invalide"
 
 msgid "Invalid Upload"
-msgstr ""
+msgstr "Import invalide"
 
 msgid "Is Active"
-msgstr ""
+msgstr "Est actif"
 
 msgid "Is Default"
-msgstr ""
+msgstr "Par défaut"
 
 msgid "Is Group"
-msgstr ""
+msgstr "Est un groupe"
 
 msgid "Is Primary Address"
-msgstr ""
+msgstr "Est l'adresse principale"
 
 msgid "Is Primary Contact"
-msgstr ""
+msgstr "Est le contact principal"
 
 msgid "Is System Generated"
-msgstr ""
+msgstr "Généré par le système"
 
 msgid "Items"
-msgstr ""
+msgstr "Articles"
 
 msgid "Kanban Board"
-msgstr ""
+msgstr "Tableau Kanban"
 
 msgid "Key"
-msgstr ""
+msgstr "Clé"
 
 msgid "Label"
-msgstr ""
+msgstr "Libellé"
 
 msgid "Landscape"
-msgstr ""
+msgstr "Paysage"
 
 msgid "Language"
-msgstr ""
+msgstr "Langue"
 
 msgid "Last"
-msgstr ""
+msgstr "Dernier"
 
 msgid "Last Month"
-msgstr ""
+msgstr "Mois dernier"
 
 msgid "Last Name"
-msgstr ""
+msgstr "Nom de famille"
 
 msgid "Last Year"
-msgstr ""
+msgstr "Année dernière"
 
 msgid "Ledger"
-msgstr ""
+msgstr "Grand livre"
 
 msgid "Left"
-msgstr ""
+msgstr "Gauche"
 
 msgid "Legal"
-msgstr ""
+msgstr "Juridique"
 
 msgid "Length"
-msgstr ""
+msgstr "Longueur"
 
 msgid "Letter Head"
-msgstr ""
+msgstr "En-tête de lettre"
 
 msgid "Level"
-msgstr ""
+msgstr "Niveau"
 
 msgid "Link"
-msgstr ""
+msgstr "Lien"
 
 msgid "Linked Documents"
-msgstr ""
+msgstr "Documents liés"
 
 msgid "Links"
-msgstr ""
+msgstr "Liens"
 
 msgid "List"
-msgstr ""
+msgstr "Liste"
 
 msgid "Loading"
-msgstr ""
+msgstr "Chargement"
 
 msgid "Loading import file..."
-msgstr ""
+msgstr "Chargement du fichier d'import..."
 
 msgid "Loading..."
-msgstr ""
+msgstr "Chargement..."
 
 msgid "Location"
-msgstr ""
+msgstr "Emplacement"
 
 msgid "Low"
-msgstr ""
+msgstr "Faible"
 
 msgid "Make a call"
-msgstr ""
+msgstr "Passer un appel"
 
 msgid "Mandatory"
-msgstr ""
+msgstr "Obligatoire"
 
 msgid "Mask"
-msgstr ""
+msgstr "Masque"
 
 msgid "Master"
-msgstr ""
+msgstr "Maître"
 
 msgid "Material Request already created for the ordered quantity"
-msgstr ""
+msgstr "Demande de matériel déjà créée pour la quantité commandée"
 
 msgid "Maximum Producible Items"
-msgstr ""
+msgstr "Quantité maximum productible"
 
 msgid "Medium"
-msgstr ""
+msgstr "Moyen"
 
 msgid "Meeting"
-msgstr ""
+msgstr "Réunion"
 
 msgid "Menu"
-msgstr ""
+msgstr "Menu"
 
 msgid "Merge with existing"
 msgstr ""
