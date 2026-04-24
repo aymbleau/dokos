@@ -2228,7 +2228,10 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 		)
 		self.cleanup_invoices(invoices)
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"delete_linked_ledger_entries": 1})
+	# @ERPNextTestSuite.change_settings("Accounts Settings", {"delete_linked_ledger_entries": 1}) # @dokos
+	@ERPNextTestSuite.change_settings(  # @dokos
+		"Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1}
+	)
 	def test_tds_payment_entry_cancellation(self):
 		"""
 		Test payment entry cancellation clears withholding references from matched entries
