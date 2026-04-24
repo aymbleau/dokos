@@ -136,6 +136,7 @@ def company_query(txt: str) -> list[dict[str, str]]:
 					+ (r.get("numero_tva_intracommunautaire") or calculated_vat_number(r.get("siren"))),
 					"value": r.get("numero_tva_intracommunautaire") or calculated_vat_number(r.get("siren")),
 					"description": f"SIREN: {r.get('siren_formate')}<br>{r.get('siege', {}).get('adresse_ligne_1', '')} {r.get('siege', {}).get('code_postal', '')} {r.get('siege', {}).get('ville', '')}",
+					**_address_fields_from_siege(r.get("siege", {})),
 				}
 				for r in res.get("resultats_nom_entreprise", [])
 			)
@@ -152,11 +153,23 @@ def get_company_by_siren(siren: str) -> list[dict[str, str]]:
 					"label": get_company_label(res),
 					"value": res.get("numero_tva_intracommunautaire"),
 					"description": f"SIREN: {res.get('siren_formate')}<br>{res.get('siege', {}).get('adresse_ligne_1', '')} {res.get('siege', {}).get('code_postal', '')} {res.get('siege', {}).get('ville', '')}",
+					**_address_fields_from_siege(res.get("siege", {})),
 				}
 			]
 		)
 
 	return []
+
+
+def _address_fields_from_siege(siege: dict[str, Any]) -> dict[str, str | None]:
+	country = siege.get("pays")
+	return {
+		"address_line1": siege.get("adresse_ligne_1"),
+		"address_line2": siege.get("adresse_ligne_2"),
+		"pincode": siege.get("code_postal"),
+		"city": siege.get("ville"),
+		"country": country if country and frappe.db.exists("Country", country) else None,
+	}
 
 
 def get_company_label(res: dict[str, Any]) -> str:
