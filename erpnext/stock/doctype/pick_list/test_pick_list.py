@@ -1718,9 +1718,16 @@ class TestPickList(ERPNextTestSuite):
 			}
 		).insert()
 
-		sales_order1 = make_sales_order(item_code=item1, qty=1)
+		sales_order1 = make_sales_order(item_code=item1, qty=1, do_not_save=True)
+		sales_order1.shipping_address_name = customer_shipping_address_1.name
+		sales_order1.insert()
+		sales_order1.submit()
 		make_stock_entry(item=item1, to_warehouse=warehouse, qty=1)
-		sales_order2 = make_sales_order(item_code=item2, qty=1)
+
+		sales_order2 = make_sales_order(item_code=item2, qty=1, do_not_save=True)
+		sales_order2.shipping_address_name = customer_shipping_address_1.name
+		sales_order2.insert()
+		sales_order2.submit()
 		make_stock_entry(item=item2, to_warehouse=warehouse, qty=1)
 		sales_order3 = make_sales_order(item_code=item3, qty=1, do_not_submit=True)
 
