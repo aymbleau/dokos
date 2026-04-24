@@ -66941,304 +66941,304 @@ msgid "Menu"
 msgstr "Menu"
 
 msgid "Merge with existing"
-msgstr ""
+msgstr "Fusionner avec l'existant"
 
 msgid "Message"
-msgstr ""
+msgstr "Message"
 
 msgid "Message Examples"
-msgstr ""
+msgstr "Exemples de messages"
 
 msgid "Message Sent"
-msgstr ""
+msgstr "Message envoyé"
 
 msgid "Middle Name"
-msgstr ""
+msgstr "Deuxième prénom"
 
 msgid "Missing Values Required"
-msgstr ""
+msgstr "Valeurs requises manquantes"
 
 msgid "Mobile"
-msgstr ""
+msgstr "Mobile"
 
 msgid "Mobile No"
-msgstr ""
+msgstr "N° mobile"
 
 msgid "Mobile Number"
-msgstr ""
+msgstr "Numéro de mobile"
 
 msgid "Monday"
-msgstr ""
+msgstr "Lundi"
 
 msgid "Month"
-msgstr ""
+msgstr "Mois"
 
 msgid "Monthly"
-msgstr ""
+msgstr "Mensuel"
 
 msgid "More"
-msgstr ""
+msgstr "Plus"
 
 msgid "More Info"
-msgstr ""
+msgstr "Plus d'infos"
 
 msgid "More Information"
-msgstr ""
+msgstr "Plus d'informations"
 
 msgid "Move"
-msgstr ""
+msgstr "Déplacer"
 
 msgid "Name"
-msgstr ""
+msgstr "Nom"
 
 msgid "Naming Series"
-msgstr ""
+msgstr "Série de nommage"
 
 msgid "New"
-msgstr ""
+msgstr "Nouveau"
 
 msgid "New Event"
-msgstr ""
+msgstr "Nouvel événement"
 
 msgid "New {0}"
-msgstr ""
+msgstr "Nouveau {0}"
 
 msgid "Next"
-msgstr ""
+msgstr "Suivant"
 
 msgid "No"
-msgstr ""
+msgstr "Non"
 
 msgid "No Data"
-msgstr ""
+msgstr "Aucune donnée"
 
 msgid "No data to export"
-msgstr ""
+msgstr "Aucune donnée à exporter"
 
 msgid "No description"
-msgstr ""
+msgstr "Aucune description"
 
 msgid "No failed logs"
-msgstr ""
+msgstr "Aucun journal d'échec"
 
 msgid "No file uploaded or URL provided."
-msgstr ""
+msgstr "Aucun fichier téléversé ou URL fournie."
 
 msgid "No rows selected"
-msgstr ""
+msgstr "Aucune ligne sélectionnée"
 
 msgid "No stock available"
-msgstr ""
+msgstr "Aucun stock disponible"
 
 msgid "Non-phantom BOM cannot be created for non-stock item {0}."
-msgstr ""
+msgstr "Une nomenclature non-fantôme ne peut pas être créée pour l'article hors stock {0}."
 
 msgid "None"
-msgstr ""
+msgstr "Aucun"
 
 msgid "Not Allowed"
-msgstr ""
+msgstr "Non autorisé"
 
 msgid "Not Found"
-msgstr ""
+msgstr "Introuvable"
 
 msgid "Not Permitted"
-msgstr ""
+msgstr "Non autorisé"
 
 msgid "Not Specified"
-msgstr ""
+msgstr "Non spécifié"
 
 msgid "Not active"
-msgstr ""
+msgstr "Inactif"
 
 msgid "Not permitted"
-msgstr ""
+msgstr "Non autorisé"
 
 msgid "Note"
-msgstr ""
+msgstr "Note"
 
 msgid "Nothing to show"
-msgstr ""
+msgstr "Rien à afficher"
 
 msgid "Now"
-msgstr ""
+msgstr "Maintenant"
 
 msgid "Off"
-msgstr ""
+msgstr "Désactivé"
 
 msgid "On Hold"
-msgstr ""
+msgstr "En attente"
 
 msgid "Open"
-msgstr ""
+msgstr "Ouvert"
 
 msgid "Operation"
-msgstr ""
+msgstr "Opération"
 
 msgid "Optional. Select a specific manufacture entry to reverse."
-msgstr ""
+msgstr "Facultatif. Sélectionnez une écriture de fabrication spécifique à contrepasser."
 
 msgid "Options"
-msgstr ""
+msgstr "Options"
 
 msgid "Orange"
-msgstr ""
+msgstr "Orange"
 
 msgid "Orientation"
-msgstr ""
+msgstr "Orientation"
 
 msgid "Other"
-msgstr ""
+msgstr "Autre"
 
 msgid "Outgoing"
-msgstr ""
+msgstr "Sortant"
 
 msgid "Overview"
-msgstr ""
+msgstr "Vue d'ensemble"
 
 msgid "Owner"
-msgstr ""
+msgstr "Propriétaire"
 
 msgid "Page Break"
-msgstr ""
+msgstr "Saut de page"
 
 msgid "Page Size"
-msgstr ""
+msgstr "Taille de la page"
 
 msgid "Page {0} of {1}"
-msgstr ""
+msgstr "Page {0} sur {1}"
 
 msgid "Parameter"
-msgstr ""
+msgstr "Paramètre"
 
 msgid "Parameters"
-msgstr ""
+msgstr "Paramètres"
 
 msgid "Partial Success"
-msgstr ""
+msgstr "Succès partiel"
 
 msgid "Party ID"
-msgstr ""
+msgstr "ID du tiers"
 
 msgid "Past Events"
-msgstr ""
+msgstr "Événements passés"
 
 msgid "Path"
-msgstr ""
+msgstr "Chemin"
 
 msgid "Payment methods refreshed. Please review before proceeding."
-msgstr ""
+msgstr "Méthodes de paiement actualisées. Veuillez vérifier avant de continuer."
 
 msgid "Pending"
-msgstr ""
+msgstr "En attente"
 
 msgid "Percent"
-msgstr ""
+msgstr "Pourcentage"
 
 msgid "Percentage"
-msgstr ""
+msgstr "Pourcentage"
 
 msgid "Period"
-msgstr ""
+msgstr "Période"
 
 msgid "Phantom BOM cannot be created for stock item {0}."
-msgstr ""
+msgstr "La nomenclature fantôme ne peut pas être créée pour l'article de stock {0}."
 
 msgid "Phone"
-msgstr ""
+msgstr "Téléphone"
 
 msgid "Pipe"
-msgstr ""
+msgstr "Pipe"
 
 msgid "Planning"
-msgstr ""
+msgstr "Planification"
 
 msgid "Please enable pop-ups"
-msgstr ""
+msgstr "Veuillez activer les pop-ups"
 
 msgid "Please select {0}"
-msgstr ""
+msgstr "Veuillez sélectionner {0}"
 
 msgid "Please specify"
-msgstr ""
+msgstr "Veuillez préciser"
 
 msgid "Portal"
-msgstr ""
+msgstr "Portail"
 
 msgid "Portrait"
-msgstr ""
+msgstr "Portrait"
 
 msgid "Postal Code"
-msgstr ""
+msgstr "Code postal"
 
 msgid "Preview"
-msgstr ""
+msgstr "Aperçu"
 
 msgid "Primary Address"
-msgstr ""
+msgstr "Adresse principale"
 
 msgid "Primary Contact"
-msgstr ""
+msgstr "Contact principal"
 
 msgid "Print"
-msgstr ""
+msgstr "Imprimer"
 
 msgid "Print Format"
-msgstr ""
+msgstr "Format d'impression"
 
 msgid "Print Heading"
-msgstr ""
+msgstr "En-tête d'impression"
 
 msgid "Print Language"
-msgstr ""
+msgstr "Langue d'impression"
 
 msgid "Print Settings"
-msgstr ""
+msgstr "Paramètres d'impression"
 
 msgid "Priority"
-msgstr ""
+msgstr "Priorité"
 
 msgid "Profile"
-msgstr ""
+msgstr "Profil"
 
 msgid "Progress"
-msgstr ""
+msgstr "Progression"
 
 msgid "Project"
-msgstr ""
+msgstr "Projet"
 
 msgid "Provider"
-msgstr ""
+msgstr "Fournisseur"
 
 msgid "Purple"
-msgstr ""
+msgstr "Violet"
 
 msgid "Quantity"
-msgstr ""
+msgstr "Quantité"
 
 msgid "Quarterly"
-msgstr ""
+msgstr "Trimestriel"
 
 msgid "Queued"
-msgstr ""
+msgstr "En file d'attente"
 
 msgid "Quick Entry"
-msgstr ""
+msgstr "Saisie rapide"
 
 msgid "Random"
-msgstr ""
+msgstr "Aléatoire"
 
 msgid "Range"
-msgstr ""
+msgstr "Plage"
 
 msgid "Rating"
-msgstr ""
+msgstr "Évaluation"
 
 msgid "Read Only"
-msgstr ""
+msgstr "Lecture seule"
 
 msgid "Rebuild Tree"
-msgstr ""
+msgstr "Reconstruire l'arborescence"
 
 msgid "Received"
 msgstr ""
@@ -67805,4 +67805,16 @@ msgid "The final item that will be produced using this BOM."
 msgstr ""
 
 msgid "Unit Of Measure"
+msgstr ""
+
+msgid "DocType can be one of them {0}"
+msgstr ""
+
+msgid "From Date cannot be greater than To Date."
+msgstr ""
+
+msgid "Please select a company."
+msgstr ""
+
+msgid "Please select the document type first."
 msgstr ""
