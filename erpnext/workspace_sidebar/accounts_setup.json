@@ -14,6 +14,7 @@
    "keep_closed": 0,
    "label": "Setup",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Section Break"
   },
@@ -25,6 +26,7 @@
    "label": "Chart of Accounts",
    "link_to": "Account",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -36,6 +38,7 @@
    "label": "Chart of Cost Centers",
    "link_to": "Cost Center",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -47,6 +50,7 @@
    "label": "Account Category",
    "link_to": "Account Category",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -58,6 +62,7 @@
    "label": "Accounting Dimension",
    "link_to": "Accounting Dimension",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -69,6 +74,7 @@
    "label": "Accounting Dimension Filter",
    "link_to": "Accounting Dimension Filter",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -80,6 +86,7 @@
    "label": "Currency",
    "link_to": "Currency",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -91,6 +98,7 @@
    "label": "Currency Exchange",
    "link_to": "Currency Exchange",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -102,6 +110,7 @@
    "label": "Pegged Currencies",
    "link_to": "Pegged Currencies",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -113,6 +122,7 @@
    "label": "Finance Book",
    "link_to": "Finance Book",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -124,6 +134,7 @@
    "label": "Mode of Payment",
    "link_to": "Mode of Payment",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -135,6 +146,7 @@
    "label": "Payment Term",
    "link_to": "Payment Term",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -146,6 +158,7 @@
    "label": "Payment Terms Template",
    "link_to": "Payment Terms Template",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -157,6 +170,7 @@
    "label": "Cheque Print Template",
    "link_to": "Cheque Print Template",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -168,6 +182,7 @@
    "label": "Journal Entry Template",
    "link_to": "Journal Entry Template",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -179,6 +194,7 @@
    "label": "Terms and Conditions",
    "link_to": "Terms and Conditions",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -190,6 +206,7 @@
    "label": "Company",
    "link_to": "Company",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -201,6 +218,7 @@
    "label": "Fiscal Year",
    "link_to": "Fiscal Year",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -212,6 +230,7 @@
    "label": "Party Link",
    "link_to": "Party Link",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -223,6 +242,7 @@
    "keep_closed": 0,
    "label": "Opening & Closing",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Section Break"
   },
@@ -235,6 +255,7 @@
    "label": "COA Importer",
    "link_to": "Chart of Accounts Importer",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -247,6 +268,7 @@
    "label": "Opening Invoice Tool",
    "link_to": "Opening Invoice Creation Tool",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -259,6 +281,7 @@
    "label": "Accounting Period",
    "link_to": "Accounting Period",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -271,6 +294,7 @@
    "label": "FX Revaluation",
    "link_to": "Exchange Rate Revaluation",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -283,6 +307,7 @@
    "label": "Period Closing Voucher",
    "link_to": "Period Closing Voucher",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -294,6 +319,7 @@
    "label": "Ledger Merge",
    "link_to": "Ledger Merge",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -305,6 +331,7 @@
    "label": "Process Deferred Accounting",
    "link_to": "Process Deferred Accounting",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -316,6 +343,7 @@
    "label": "Process Period Closing Voucher",
    "link_to": "Process Period Closing Voucher",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -327,6 +355,7 @@
    "label": "Process Statement Of Accounts",
    "link_to": "Process Statement Of Accounts",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -338,6 +367,7 @@
    "keep_closed": 0,
    "label": "Settings",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Section Break"
   },
@@ -350,6 +380,7 @@
    "label": "Accounts Settings",
    "link_to": "Accounts Settings",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   },
@@ -361,11 +392,12 @@
    "label": "Currency Exchange Settings",
    "link_to": "Currency Exchange Settings",
    "link_type": "DocType",
+   "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   }
  ],
- "modified": "2026-03-15 11:27:26.126259",
+ "modified": "2026-04-25 17:15:19.313103",
  "modified_by": "Administrator",
  "module": "Accounts",
  "module_onboarding": "Accounting Onboarding",
