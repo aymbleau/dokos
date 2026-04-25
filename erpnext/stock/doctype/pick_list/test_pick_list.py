@@ -1705,36 +1705,52 @@ class TestPickList(ERPNextTestSuite):
 		item2 = make_item().name
 		item3 = make_item().name
 
+		customer = frappe.new_doc("Customer")  # @dokos
+		customer.customer_name = "_Test Customer " + frappe.generate_hash(length=8)
+		customer.customer_group = "_Test Customer Group"
+		customer.insert()
+
 		customer_shipping_address_1 = frappe.get_doc(
 			{
 				"doctype": "Address",
-				"address_title": "Customer Shipping Address",
+				"address_title": customer.customer_name,  # @dokos
 				"address_type": "Shipping",
 				"address_line1": "123, ABC Street",
 				"city": "Mumbai",
 				"country": "India",
-				"links": [{"link_doctype": "Customer", "link_name": "_Test Customer"}],
+				"links": [{"link_doctype": "Customer", "link_name": customer.name}],
 				"is_shipping_address": 1,
 			}
 		).insert()
 
-		sales_order1 = make_sales_order(item_code=item1, qty=1)
+		sales_order1 = make_sales_order(item_code=item1, qty=1, customer=customer.name, do_not_save=True)
+		sales_order1.shipping_address_name = customer_shipping_address_1.name  # @dokos
+		sales_order1.insert()
+		sales_order1.submit()
 		make_stock_entry(item=item1, to_warehouse=warehouse, qty=1)
-		sales_order2 = make_sales_order(item_code=item2, qty=1)
+
+		sales_order2 = make_sales_order(item_code=item2, qty=1, customer=customer.name, do_not_save=True)
+		sales_order2.shipping_address_name = customer_shipping_address_1.name  # @dokos
+		sales_order2.insert()
+		sales_order2.submit()
 		make_stock_entry(item=item2, to_warehouse=warehouse, qty=1)
-		sales_order3 = make_sales_order(item_code=item3, qty=1, do_not_submit=True)
 
 		customer_shipping_address_2 = frappe.get_doc(
 			{
 				"doctype": "Address",
-				"address_title": "Customer Shipping Address",
+				"address_title": customer.customer_name,  # @dokos
 				"address_type": "Shipping",
-				"address_line1": "123, ABC Street",
+				"address_line1": "456, DEF Street",
 				"city": "Mumbai",
 				"country": "India",
-				"links": [{"link_doctype": "Customer", "link_name": "_Test Customer"}],
+				"links": [{"link_doctype": "Customer", "link_name": customer.name}],
+				"is_shipping_address": 1,
 			}
 		).insert()
+
+		sales_order3 = make_sales_order(
+			item_code=item3, qty=1, customer=customer.name, do_not_submit=True
+		)  # @dokos
 		sales_order3.shipping_address_name = customer_shipping_address_2.name
 		sales_order3.submit()
 		make_stock_entry(item=item3, to_warehouse=warehouse, qty=1)
