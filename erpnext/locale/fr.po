@@ -67241,304 +67241,304 @@ msgid "Rebuild Tree"
 msgstr "Reconstruire l'arborescence"
 
 msgid "Received"
-msgstr ""
+msgstr "Reçu"
 
 msgid "Recipient"
-msgstr ""
+msgstr "Destinataire"
 
 msgid "Recipients"
-msgstr ""
+msgstr "Destinataires"
 
 msgid "Red"
-msgstr ""
+msgstr "Rouge"
 
 msgid "Reference"
-msgstr ""
+msgstr "Référence"
 
 msgid "Reference Date"
-msgstr ""
+msgstr "Date de référence"
 
 msgid "Reference DocType"
-msgstr ""
+msgstr "DocType de référence"
 
 msgid "Reference Doctype"
-msgstr ""
+msgstr "DocType de référence"
 
 msgid "Reference Document"
-msgstr ""
+msgstr "Document de référence"
 
 msgid "Reference Document Name"
-msgstr ""
+msgstr "Nom du document de référence"
 
 msgid "Reference Document Type"
-msgstr ""
+msgstr "Type de document de référence"
 
 msgid "Reference Name"
-msgstr ""
+msgstr "Nom de référence"
 
 msgid "Reference Type"
-msgstr ""
+msgstr "Type de référence"
 
 msgid "References"
-msgstr ""
+msgstr "Références"
 
 msgid "Refresh"
-msgstr ""
+msgstr "Actualiser"
 
 msgid "Refresh Google Sheet"
-msgstr ""
+msgstr "Actualiser Google Sheet"
 
 msgid "Rejected"
-msgstr ""
+msgstr "Rejeté"
 
 msgid "Remove"
-msgstr ""
+msgstr "Supprimer"
 
 msgid "Remove Procedure"
-msgstr ""
+msgstr "Supprimer la procédure"
 
 msgid "Reopen"
-msgstr ""
+msgstr "Rouvrir"
 
 msgid "Repeat"
-msgstr ""
+msgstr "Répéter"
 
 msgid "Replied"
-msgstr ""
+msgstr "Répondu"
 
 msgid "Report"
-msgstr ""
+msgstr "Rapport"
 
 msgid "Report Filters"
-msgstr ""
+msgstr "Filtres du rapport"
 
 msgid "Report Type"
-msgstr ""
+msgstr "Type de rapport"
 
 msgid "Report View"
-msgstr ""
+msgstr "Vue rapport"
 
 msgid "Reports"
-msgstr ""
+msgstr "Rapports"
 
 msgid "Repost"
-msgstr ""
+msgstr "Republier"
 
 msgid "Request Timeout"
-msgstr ""
+msgstr "Délai d'expiration de la requête"
 
 msgid "Reset"
-msgstr ""
+msgstr "Réinitialiser"
 
 msgid "Retry"
-msgstr ""
+msgstr "Réessayer"
 
 msgid "Returned Quantity"
-msgstr ""
+msgstr "Quantité retournée"
 
 msgid "Right"
-msgstr ""
+msgstr "Droite"
 
 msgid "Role Profile"
-msgstr ""
+msgstr "Profil de rôle"
 
 msgid "Route"
-msgstr ""
+msgstr "Route"
 
 msgid "Row"
-msgstr ""
+msgstr "Ligne"
 
 msgid "Row #{0}:"
-msgstr ""
+msgstr "Ligne #{0} :"
 
 msgid "Row #{0}: Item {1} has zero rate but '{2}' is not enabled."
-msgstr ""
+msgstr "Ligne #{0} : L'article {1} a un taux nul mais '{2}' n'est pas activé."
 
 msgid "Row #{}: Either Party ID or Party Name is required"
-msgstr ""
+msgstr "Ligne #{} : L'identifiant ou le nom du tiers est obligatoire"
 
 msgid "Row #{}: Party ID is required"
-msgstr ""
+msgstr "Ligne #{} : L'identifiant du tiers est obligatoire"
 
 msgid "Row Number"
-msgstr ""
+msgstr "Numéro de ligne"
 
 msgid "Row {0}"
-msgstr ""
+msgstr "Ligne {0}"
 
 msgid "Row {0}: Operation time should be greater than 0 for operation {1}"
-msgstr ""
+msgstr "Ligne {0} : Le temps d'opération doit être supérieur à 0 pour l'opération {1}"
 
 msgid "Sales Order {0} is not available for production"
-msgstr ""
+msgstr "La commande client {0} n'est pas disponible pour la production"
 
 msgid "Salutation"
-msgstr ""
+msgstr "Civilité"
 
 msgid "Saturday"
-msgstr ""
+msgstr "Samedi"
 
 msgid "Save"
-msgstr ""
+msgstr "Enregistrer"
 
 msgid "Saved"
-msgstr ""
+msgstr "Enregistré"
 
 msgid "Scheduled"
-msgstr ""
+msgstr "Planifié"
 
 msgid "Scheduled Date"
-msgstr ""
+msgstr "Date planifiée"
 
 msgid "Scheduler Inactive"
-msgstr ""
+msgstr "Planificateur inactif"
 
 msgid "Scheduler is inactive. Cannot import data."
-msgstr ""
+msgstr "Le planificateur est inactif. Impossible d'importer les données."
 
 msgid "Search"
-msgstr ""
+msgstr "Rechercher"
 
 msgid "Section"
-msgstr ""
+msgstr "Section"
 
 msgid "Section Break"
-msgstr ""
+msgstr "Saut de section"
 
 msgid "Select"
-msgstr ""
+msgstr "Sélectionner"
 
 msgid "Select or drag across time slots to create a new event."
-msgstr ""
+msgstr "Sélectionnez ou faites glisser sur des créneaux horaires pour créer un nouvel événement."
 
 msgid "Send"
-msgstr ""
+msgstr "Envoyer"
 
 msgid "Send Now"
-msgstr ""
+msgstr "Envoyer maintenant"
 
 msgid "Sender"
-msgstr ""
+msgstr "Expéditeur"
 
 msgid "Sending"
-msgstr ""
+msgstr "Envoi en cours"
 
 msgid "Sent"
-msgstr ""
+msgstr "Envoyé"
 
 msgid "Sequence Id"
-msgstr ""
+msgstr "Identifiant de séquence"
 
 msgid "Service"
-msgstr ""
+msgstr "Service"
 
 msgid "Set Password"
-msgstr ""
+msgstr "Définir le mot de passe"
 
 msgid "Set Quantity"
-msgstr ""
+msgstr "Définir la quantité"
 
 msgid "Settings"
-msgstr ""
+msgstr "Paramètres"
 
 msgid "Setup"
-msgstr ""
+msgstr "Configuration"
 
 msgid "Shipping"
-msgstr ""
+msgstr "Livraison"
 
 msgid "Shipping Address"
-msgstr ""
+msgstr "Adresse de livraison"
 
 msgid "Show Traceback"
-msgstr ""
+msgstr "Afficher la trace"
 
 msgid "Show availability of exploded items"
-msgstr ""
+msgstr "Afficher la disponibilité des articles décomposés"
 
 msgid "Skipping {0} of {1}, {2}"
-msgstr ""
+msgstr "Ignorer {0} sur {1}, {2}"
 
 msgid "Source"
-msgstr ""
+msgstr "Source"
 
 msgid "Source Manufacture Entry"
-msgstr ""
+msgstr "Entrée de fabrication source"
 
 msgid "Spacer"
-msgstr ""
+msgstr "Espaceur"
 
 msgid "Sr"
-msgstr ""
+msgstr "N°"
 
 msgid "Standard"
-msgstr ""
+msgstr "Standard"
 
 msgid "Start"
-msgstr ""
+msgstr "Démarrer"
 
 msgid "Start Date"
-msgstr ""
+msgstr "Date de début"
 
 msgid "Start Import"
-msgstr ""
+msgstr "Démarrer l'import"
 
 msgid "Start Time"
-msgstr ""
+msgstr "Heure de début"
 
 msgid "State"
-msgstr ""
+msgstr "État"
 
 msgid "State/Province"
-msgstr ""
+msgstr "État/Province"
 
 msgid "Status"
-msgstr ""
+msgstr "Statut"
 
 msgid "Stop"
-msgstr ""
+msgstr "Arrêter"
 
 msgid "Stopped"
-msgstr ""
+msgstr "Arrêté"
 
 msgid "Subject"
-msgstr ""
+msgstr "Sujet"
 
 msgid "Submit"
-msgstr ""
+msgstr "Valider"
 
 msgid "Submit After Import"
-msgstr ""
+msgstr "Valider après import"
 
 msgid "Submitted"
-msgstr ""
+msgstr "Validé"
 
 msgid "Success"
-msgstr ""
+msgstr "Succès"
 
 msgid "Successfully imported {0}"
-msgstr ""
+msgstr "Import de {0} réussi"
 
 msgid "Successfully updated {0}"
-msgstr ""
+msgstr "Mise à jour de {0} réussie"
 
 msgid "Summary"
-msgstr ""
+msgstr "Récapitulatif"
 
 msgid "Sunday"
-msgstr ""
+msgstr "Dimanche"
 
 msgid "System Manager"
-msgstr ""
+msgstr "Gestionnaire système"
 
 msgid "Tab"
-msgstr ""
+msgstr "Onglet"
 
 msgid "Tag"
-msgstr ""
+msgstr "Étiquette"
 
 msgid "Target"
-msgstr ""
+msgstr "Cible"
 
 msgid "Task"
 msgstr ""
@@ -67817,4 +67817,16 @@ msgid "Please select a company."
 msgstr ""
 
 msgid "Please select the document type first."
+msgstr ""
+
+msgid "All Parties"
+msgstr ""
+
+msgid "Statement Of Accounts"
+msgstr ""
+
+msgid "Statement Period"
+msgstr ""
+
+msgid "Voucher Details"
 msgstr ""
