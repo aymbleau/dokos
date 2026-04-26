@@ -67541,292 +67541,409 @@ msgid "Target"
 msgstr "Cible"
 
 msgid "Task"
-msgstr ""
+msgstr "Tâche"
 
 msgid "Tasks"
-msgstr ""
+msgstr "Tâches"
 
 msgid "Template"
-msgstr ""
+msgstr "Modèle"
 
 msgid "Template Options"
-msgstr ""
+msgstr "Options du modèle"
 
 msgid "Template Warnings"
-msgstr ""
+msgstr "Avertissements du modèle"
 
 msgid "The Condition '{0}' is invalid"
-msgstr ""
+msgstr "La condition '{0}' est invalide"
 
 msgid "The company {0} is not in South Africa. VAT Audit Report is only available for companies in South Africa."
-msgstr ""
+msgstr "La société {0} n'est pas en Afrique du Sud. Le rapport d'audit TVA est uniquement disponible pour les sociétés situées en Afrique du Sud."
 
 msgid "The uploaded file could not be parsed as a genericode XML document."
-msgstr ""
+msgstr "Le fichier téléchargé n'a pas pu être analysé en tant que document XML genericode."
 
 msgid "There were errors while sending email. Please try again."
-msgstr ""
+msgstr "Des erreurs se sont produites lors de l'envoi de l'e-mail. Veuillez réessayer."
 
 msgid "This Month"
-msgstr ""
+msgstr "Ce mois-ci"
 
 msgid "This Year"
-msgstr ""
+msgstr "Cette année"
 
 msgid "Thursday"
-msgstr ""
+msgstr "Jeudi"
 
 msgid "Time"
-msgstr ""
+msgstr "Heure"
 
 msgid "Title"
-msgstr ""
+msgstr "Titre"
 
 msgid "To"
-msgstr ""
+msgstr "À"
 
 msgid "To Date"
-msgstr ""
+msgstr "À la date"
 
 msgid "Today"
-msgstr ""
+msgstr "Aujourd'hui"
 
 msgid "Tools"
-msgstr ""
+msgstr "Outils"
 
 msgid "Total"
-msgstr ""
+msgstr "Total"
 
 msgid "Totals"
-msgstr ""
+msgstr "Totaux"
 
 msgid "Transaction Date"
-msgstr ""
+msgstr "Date de transaction"
 
 msgid "Tuesday"
-msgstr ""
+msgstr "Mardi"
 
 msgid "Type"
-msgstr ""
+msgstr "Type"
 
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
 msgid "Unknown"
-msgstr ""
+msgstr "Inconnu"
 
 msgid "Unreconciled successfully"
-msgstr ""
+msgstr "Délettrage effectué avec succès"
 
 msgid "Unsubscribed"
-msgstr ""
+msgstr "Désabonné"
 
 msgid "Update"
-msgstr ""
+msgstr "Mettre à jour"
 
 msgid "Update Existing Records"
-msgstr ""
+msgstr "Mettre à jour les enregistrements existants"
 
 msgid "Updated successfully"
-msgstr ""
+msgstr "Mis à jour avec succès"
 
 msgid "Updating {0} of {1}, {2}"
-msgstr ""
+msgstr "Mise à jour de {0} sur {1}, {2}"
 
 msgid "Use HTML"
-msgstr ""
+msgstr "Utiliser le HTML"
 
 msgid "User"
-msgstr ""
+msgstr "Utilisateur"
 
 msgid "User Details"
-msgstr ""
+msgstr "Détails de l'utilisateur"
 
 msgid "User ID"
-msgstr ""
+msgstr "Identifiant utilisateur"
 
 msgid "Users"
-msgstr ""
+msgstr "Utilisateurs"
 
 msgid "Validity"
-msgstr ""
+msgstr "Validité"
 
 msgid "Value"
-msgstr ""
+msgstr "Valeur"
 
 msgid "Values Changed"
-msgstr ""
+msgstr "Valeurs modifiées"
 
 msgid "Version"
-msgstr ""
+msgstr "Version"
 
 msgid "View"
-msgstr ""
+msgstr "Voir"
 
 msgid "View Report"
-msgstr ""
+msgstr "Voir le rapport"
 
 msgid "Warehouse"
-msgstr ""
+msgstr "Entrepôt"
 
 msgid "Warehouse is required to get producible FG Items"
-msgstr ""
+msgstr "L'entrepôt est requis pour obtenir les articles finis productibles"
 
 msgid "Warning"
-msgstr ""
+msgstr "Avertissement"
 
 msgid "Website"
-msgstr ""
+msgstr "Site web"
 
 msgid "Website Manager"
-msgstr ""
+msgstr "Gestionnaire de site web"
 
 msgid "Wednesday"
-msgstr ""
+msgstr "Mercredi"
 
 msgid "Week"
-msgstr ""
+msgstr "Semaine"
 
 msgid "Weekly"
-msgstr ""
+msgstr "Hebdomadaire"
 
 msgid "Weight"
-msgstr ""
+msgstr "Poids"
 
 msgid "Welcome email sent"
-msgstr ""
+msgstr "E-mail de bienvenue envoyé"
 
 msgid "Welcome to {0}"
-msgstr ""
+msgstr "Bienvenue sur {0}"
 
 msgid "Year"
-msgstr ""
+msgstr "Année"
 
 msgid "Yearly"
-msgstr ""
+msgstr "Annuel"
 
 msgid "Yellow"
-msgstr ""
+msgstr "Jaune"
 
 msgid "Yes"
-msgstr ""
+msgstr "Oui"
 
 msgid "You don't have permission to create a Company Address. Please contact your System Manager."
-msgstr ""
+msgstr "Vous n'avez pas la permission de créer une adresse de société. Veuillez contacter votre administrateur système."
 
 msgid "You don't have permission to update Company details. Please contact your System Manager."
-msgstr ""
+msgstr "Vous n'avez pas la permission de mettre à jour les informations de la société. Veuillez contacter votre administrateur système."
 
 msgid "You don't have permission to update this document. Please contact your System Manager."
-msgstr ""
+msgstr "Vous n'avez pas la permission de mettre à jour ce document. Veuillez contacter votre administrateur système."
 
 msgid "Your Shortcuts"
-msgstr ""
+msgstr "Vos raccourcis"
 
 msgid "and"
-msgstr ""
+msgstr "et"
 
 msgid "doctype"
-msgstr ""
+msgstr "doctype"
 
 msgid "lft"
-msgstr ""
+msgstr "lft"
 
 msgid "now"
-msgstr ""
+msgstr "maintenant"
 
 msgid "of"
-msgstr ""
+msgstr "de"
 
 msgid "old_parent"
-msgstr ""
+msgstr "old_parent"
 
 msgid "or"
-msgstr ""
+msgstr "ou"
 
 msgid "rgt"
-msgstr ""
+msgstr "rgt"
 
 msgid "{0}"
-msgstr ""
+msgstr "{0}"
 
 msgid "{0} Year Work Anniversary"
-msgstr ""
+msgstr "Anniversaire de {0} an de travail"
 
 msgid "{0} Years Work Anniversary"
-msgstr ""
+msgstr "Anniversaire de {0} ans de travail"
 
 msgid "{0} can be either {1} or {2}."
-msgstr ""
+msgstr "{0} peut être soit {1} soit {2}."
 
 msgid "{0} is mandatory"
-msgstr ""
+msgstr "{0} est obligatoire"
 
 msgid "{0} is required"
-msgstr ""
+msgstr "{0} est requis"
 
 msgid "{0} to {1}"
-msgstr ""
+msgstr "{0} à {1}"
 
 msgid "{0} {1}"
-msgstr ""
+msgstr "{0} {1}"
 
 msgid "{0} {1} not allowed to be reposted. You can enable it by adding it '{2}' table in {3}."
-msgstr ""
+msgstr "{0} {1} ne peut pas être republié. Vous pouvez l'activer en l'ajoutant dans le tableau '{2}' dans {3}."
 
 msgid "{0}: {1}"
-msgstr ""
+msgstr "{0} : {1}"
 
 msgid "BOM Configuration"
-msgstr ""
+msgstr "Configuration de la nomenclature"
 
 msgid "Components"
-msgstr ""
+msgstr "Composants"
 
 msgid "Consume Components"
-msgstr ""
+msgstr "Consommer les composants"
 
 msgid "Controls how raw materials are consumed during the ‘Manufacture’ stock entry."
-msgstr ""
+msgstr "Contrôle la manière dont les matières premières sont consommées lors de l'entrée en stock 'Fabrication'."
 
 msgid "Cost Allocation / Process Loss"
-msgstr ""
+msgstr "Allocation des coûts / Perte de processus"
 
 msgid "Custom Remark"
-msgstr ""
+msgstr "Remarque personnalisée"
 
 msgid "How many units of the final product this BOM makes."
-msgstr ""
+msgstr "Nombre d'unités du produit final que cette nomenclature produit."
 
 msgid "Quantity (Output Qty)"
-msgstr ""
+msgstr "Quantité (Qté produite)"
 
 msgid "The final item that will be produced using this BOM."
-msgstr ""
+msgstr "L'article final qui sera produit à partir de cette nomenclature."
 
 msgid "Unit Of Measure"
-msgstr ""
+msgstr "Unité de mesure"
 
 msgid "DocType can be one of them {0}"
-msgstr ""
+msgstr "Le DocType peut être l'un d'eux {0}"
 
 msgid "From Date cannot be greater than To Date."
-msgstr ""
+msgstr "La date de début ne peut pas être postérieure à la date de fin."
 
 msgid "Please select a company."
-msgstr ""
+msgstr "Veuillez sélectionner une société."
 
 msgid "Please select the document type first."
-msgstr ""
+msgstr "Veuillez d'abord sélectionner le type de document."
 
 msgid "All Parties"
-msgstr ""
+msgstr "Toutes les parties"
 
 msgid "Statement Of Accounts"
-msgstr ""
+msgstr "Relevé de comptes"
 
 msgid "Statement Period"
-msgstr ""
+msgstr "Période du relevé"
 
 msgid "Voucher Details"
+msgstr "Détails du justificatif"
+
+msgid "Action if same rate is not maintained throughout sales cycle"
+msgstr "Action si le même tarif n'est pas maintenu tout au long du cycle de vente"
+
+msgid "Advanced Features"
+msgstr "Fonctionnalités avancées"
+
+msgid "Allow Quotation with zero quantity"
+msgstr "Autoriser les devis avec une quantité nulle"
+
+msgid "Allow Sales Order creation for expired Quotation"
+msgstr ""
+
+msgid "Allow Sales Order with zero quantity"
+msgstr ""
+
+msgid "Allow delivery of overproduced quantity"
+msgstr ""
+
+msgid "Allow editing Price List rate in transactions"
+msgstr ""
+
+msgid "Allow multiple Sales Orders against a customer's Purchase Order"
+msgstr ""
+
+msgid "Allow negative rates for Items"
+msgstr ""
+
+msgid "Allow sales transactions with zero quantities if the rate is fixed but the quantities are not. e.g. Rate Contracts"
+msgstr ""
+
+msgid "Allow same Item to be added multiple times in a transaction"
+msgstr ""
+
+msgid "Blanket Orders"
+msgstr ""
+
+msgid "Calculate Product Bundle price based on child Item's rates"
+msgstr ""
+
+msgid "Deliver secondary Items"
+msgstr ""
+
+msgid "Don't reserve Sales Order qty on sales return"
+msgstr ""
+
+msgid "Enable cut-off date on creating bulk Delivery Notes"
+msgstr ""
+
+msgid "Enable discount accounting for selling"
+msgstr ""
+
+msgid "Enable this option to permit the use of negative rates for items in sales transactions. This setting is useful for applying substantial discounts, processing refunds or returns, and handling special promotional pricing."
+msgstr ""
+
+msgid "Enable this to block transactions where the selling price is less than the purchase or valuation rate"
+msgstr ""
+
+msgid ""
+"Enabling this will do the following:\n"
+"<ul style=\"padding-left:16px\">\n"
+"<li>Make the rate column of all Packed/Bundle Items tables editable.</li>\n"
+"<li>Calculate the prices of all <a href=\"/desk/product-bundle\" rel=\"noopener noreferrer\">Product Bundles</a> in the Items table, based on the prices of its child Items, specified in the Packed/Bundle Items table. </li>\n"
+"</ul>\n"
+"Note: If this is enabled, updating the rate of the Product Bundle in the Items table will not change its price. It will get reset to the price based on its Child Items on saving the doc.<br>In Dokos, this option is determined at the bundle level."
+msgstr ""
+
+msgid "Hide Customer's Tax ID from sales transactions"
+msgstr ""
+
+msgid "How often should sales data be updated in Company/Project?"
+msgstr ""
+
+msgid "If no Item Price is found for an item in the Price List set in the transaction, prices from the Default Price List will be fetched."
+msgstr ""
+
+msgid "Is Delivery Note required to create Sales Invoice?"
+msgstr ""
+
+msgid "Is Sales Order required to create Sales Invoice/Delivery Note?"
+msgstr ""
+
+msgid "Maintain same rate throughout sales cycle"
+msgstr ""
+
+msgid "Most Customers have a unique Tax ID that is fetched into selling transactions. Enable this setting if you do not want Customer Tax IDs to appear in sales transactions."
+msgstr ""
+
+msgid "Prevents the automatic reservation of stock quantities from sales orders when processing sales returns."
+msgstr ""
+
+msgid "Role allowed to override stop action"
+msgstr ""
+
+msgid "Set incoming rate as zero for expired Batch"
+msgstr ""
+
+msgid "The frequency at which project progress and company transaction details will be updated. Set it to daily or monthly if you post a lot of transactions."
+msgstr ""
+
+msgid "This allows creation of sales orders from quotations that have passed their expiration date, providing flexibility in processing orders despite outdated quotes."
+msgstr ""
+
+msgid "Use prices from Default Price List as fallback"
+msgstr ""
+
+msgid "Validate selling price for Item against purchase or valuation rate"
+msgstr ""
+
+msgid "Warn or stop if Item rate is changed in Delivery Notes and Sales Invoices generated from a Sales Order."
+msgstr ""
+
+msgid "When enabled, it adds a cutoff date filter to Delivery Notes created in bulk from Sales Orders. This allows you to process orders only with a transaction date up to the specified cutoff date, which is useful for period-end processing and batch fulfillment."
+msgstr ""
+
+msgid "Zero-Quantity Line Items"
 msgstr ""
