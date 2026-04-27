@@ -45,6 +45,11 @@ frappe.ui.form.ContactAddressQuickEntryForm = class ContactAddressQuickEntryForm
 							supplier_name: selected_company.label.split(" ·", 1)[0],
 							siren_number: selected_company.value.substring(4),
 							tax_id: selected_company.value,
+							address_line1: selected_company.address_line1,
+							address_line2: selected_company.address_line2,
+							pincode: selected_company.pincode,
+							city: selected_company.city,
+							country_address: selected_company.country,
 						});
 						me.dialog.refresh();
 					}
