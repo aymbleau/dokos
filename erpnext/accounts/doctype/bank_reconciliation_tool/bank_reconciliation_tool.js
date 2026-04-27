@@ -34,12 +34,15 @@ async function resolve_default_bank_account(company) {
 
 	const remembered = get_remembered_bank_account(company);
 	if (remembered) {
-		const r = await frappe.db.get_value(
-			"Bank Account",
-			{ name: remembered, company: company, is_company_account: 1, disabled: 0 },
-			"name"
-		);
-		if (r?.message?.name) return remembered;
+		const r = await frappe.db.get_value("Bank Account", remembered, [
+			"company",
+			"is_company_account",
+			"disabled",
+		]);
+		const ba = r?.message;
+		if (ba && ba.company === company && cint(ba.is_company_account) && !cint(ba.disabled)) {
+			return remembered;
+		}
 	}
 
 	const r = await frappe.db.get_value(
