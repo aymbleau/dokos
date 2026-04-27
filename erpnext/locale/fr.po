@@ -67841,52 +67841,52 @@ msgid "Allow Quotation with zero quantity"
 msgstr "Autoriser les devis avec une quantité nulle"
 
 msgid "Allow Sales Order creation for expired Quotation"
-msgstr ""
+msgstr "Autoriser la création de commandes client à partir de devis expirés"
 
 msgid "Allow Sales Order with zero quantity"
-msgstr ""
+msgstr "Autoriser les commandes client avec une quantité nulle"
 
 msgid "Allow delivery of overproduced quantity"
-msgstr ""
+msgstr "Autoriser la livraison d'une quantité surproduite"
 
 msgid "Allow editing Price List rate in transactions"
-msgstr ""
+msgstr "Autoriser la modification du tarif de la liste de prix dans les transactions"
 
 msgid "Allow multiple Sales Orders against a customer's Purchase Order"
-msgstr ""
+msgstr "Autoriser plusieurs commandes client pour le bon de commande d'un client"
 
 msgid "Allow negative rates for Items"
-msgstr ""
+msgstr "Autoriser les tarifs négatifs pour les articles"
 
 msgid "Allow sales transactions with zero quantities if the rate is fixed but the quantities are not. e.g. Rate Contracts"
-msgstr ""
+msgstr "Autoriser les transactions de vente avec des quantités nulles si le tarif est fixé mais pas les quantités. Ex. : contrats à tarif fixe"
 
 msgid "Allow same Item to be added multiple times in a transaction"
-msgstr ""
+msgstr "Autoriser l'ajout multiple d'un même article dans une transaction"
 
 msgid "Blanket Orders"
-msgstr ""
+msgstr "Commandes ouvertes"
 
 msgid "Calculate Product Bundle price based on child Item's rates"
-msgstr ""
+msgstr "Calculer le prix du lot d'articles en fonction des tarifs des articles enfants"
 
 msgid "Deliver secondary Items"
-msgstr ""
+msgstr "Livrer les articles secondaires"
 
 msgid "Don't reserve Sales Order qty on sales return"
-msgstr ""
+msgstr "Ne pas réserver la quantité des commandes client lors d'un retour sur vente"
 
 msgid "Enable cut-off date on creating bulk Delivery Notes"
-msgstr ""
+msgstr "Activer la date de clôture lors de la création de bons de livraison en masse"
 
 msgid "Enable discount accounting for selling"
-msgstr ""
+msgstr "Activer la comptabilisation des remises pour les ventes"
 
 msgid "Enable this option to permit the use of negative rates for items in sales transactions. This setting is useful for applying substantial discounts, processing refunds or returns, and handling special promotional pricing."
-msgstr ""
+msgstr "Activez cette option pour permettre l'utilisation de tarifs négatifs pour les articles dans les transactions de vente. Ce paramètre est utile pour appliquer des remises importantes, traiter des remboursements ou des retours, et gérer des tarifs promotionnels spéciaux."
 
 msgid "Enable this to block transactions where the selling price is less than the purchase or valuation rate"
-msgstr ""
+msgstr "Activez cette option pour bloquer les transactions dont le prix de vente est inférieur au tarif d'achat ou d'évaluation"
 
 msgid ""
 "Enabling this will do the following:\n"
@@ -67896,54 +67896,60 @@ msgid ""
 "</ul>\n"
 "Note: If this is enabled, updating the rate of the Product Bundle in the Items table will not change its price. It will get reset to the price based on its Child Items on saving the doc.<br>In Dokos, this option is determined at the bundle level."
 msgstr ""
+"L'activation de cette option effectuera les actions suivantes :\n"
+"<ul style=\"padding-left:16px\">\n"
+"<li>Rendre la colonne tarif de toutes les tables d'articles groupés/en lot modifiable.</li>\n"
+"<li>Calculer les prix de tous les <a href=\"/desk/product-bundle\" rel=\"noopener noreferrer\">lots d'articles</a> dans la table des articles, en fonction des prix de leurs articles enfants, spécifiés dans la table des articles groupés/en lot. </li>\n"
+"</ul>\n"
+"Remarque : Si cette option est activée, la mise à jour du tarif du lot d'articles dans la table des articles ne modifiera pas son prix. Il sera réinitialisé au prix basé sur ses articles enfants lors de l'enregistrement du document.<br>Dans Dokos, cette option est déterminée au niveau du lot."
 
 msgid "Hide Customer's Tax ID from sales transactions"
-msgstr ""
+msgstr "Masquer le numéro d'identification fiscale du client dans les transactions de vente"
 
 msgid "How often should sales data be updated in Company/Project?"
-msgstr ""
+msgstr "À quelle fréquence les données de vente doivent-elles être mises à jour dans la société/le projet ?"
 
 msgid "If no Item Price is found for an item in the Price List set in the transaction, prices from the Default Price List will be fetched."
-msgstr ""
+msgstr "Si aucun prix d'article n'est trouvé pour un article dans la liste de prix définie dans la transaction, les prix de la liste de prix par défaut seront récupérés."
 
 msgid "Is Delivery Note required to create Sales Invoice?"
-msgstr ""
+msgstr "Un bon de livraison est-il requis pour créer une facture de vente ?"
 
 msgid "Is Sales Order required to create Sales Invoice/Delivery Note?"
-msgstr ""
+msgstr "Une commande client est-elle requise pour créer une facture de vente / un bon de livraison ?"
 
 msgid "Maintain same rate throughout sales cycle"
-msgstr ""
+msgstr "Maintenir le même tarif tout au long du cycle de vente"
 
 msgid "Most Customers have a unique Tax ID that is fetched into selling transactions. Enable this setting if you do not want Customer Tax IDs to appear in sales transactions."
-msgstr ""
+msgstr "La plupart des clients possèdent un numéro d'identification fiscale unique qui est récupéré dans les transactions de vente. Activez ce paramètre si vous ne souhaitez pas que les numéros d'identification fiscale des clients apparaissent dans les transactions de vente."
 
 msgid "Prevents the automatic reservation of stock quantities from sales orders when processing sales returns."
-msgstr ""
+msgstr "Empêche la réservation automatique des quantités en stock issues des commandes client lors du traitement des retours sur vente."
 
 msgid "Role allowed to override stop action"
-msgstr ""
+msgstr "Rôle autorisé à contourner l'action de blocage"
 
 msgid "Set incoming rate as zero for expired Batch"
-msgstr ""
+msgstr "Définir le tarif entrant à zéro pour les lots expirés"
 
 msgid "The frequency at which project progress and company transaction details will be updated. Set it to daily or monthly if you post a lot of transactions."
-msgstr ""
+msgstr "La fréquence à laquelle l'avancement du projet et les détails des transactions de la société seront mis à jour. Définissez-la sur quotidienne ou mensuelle si vous enregistrez un grand nombre de transactions."
 
 msgid "This allows creation of sales orders from quotations that have passed their expiration date, providing flexibility in processing orders despite outdated quotes."
-msgstr ""
+msgstr "Cela permet la création de commandes client à partir de devis dont la date d'expiration est dépassée, offrant ainsi une flexibilité dans le traitement des commandes malgré des devis obsolètes."
 
 msgid "Use prices from Default Price List as fallback"
-msgstr ""
+msgstr "Utiliser les prix de la liste de prix par défaut comme solution de repli"
 
 msgid "Validate selling price for Item against purchase or valuation rate"
-msgstr ""
+msgstr "Valider le prix de vente de l'article par rapport au tarif d'achat ou d'évaluation"
 
 msgid "Warn or stop if Item rate is changed in Delivery Notes and Sales Invoices generated from a Sales Order."
-msgstr ""
+msgstr "Avertir ou bloquer si le tarif d'un article est modifié dans les bons de livraison et les factures de vente générés à partir d'une commande client."
 
 msgid "When enabled, it adds a cutoff date filter to Delivery Notes created in bulk from Sales Orders. This allows you to process orders only with a transaction date up to the specified cutoff date, which is useful for period-end processing and batch fulfillment."
-msgstr ""
+msgstr "Lorsqu'elle est activée, cette option ajoute un filtre de date de clôture aux bons de livraison créés en masse à partir de commandes client. Cela vous permet de traiter uniquement les commandes dont la date de transaction est antérieure ou égale à la date de clôture spécifiée, ce qui est utile pour le traitement de fin de période et l'exécution par lots."
 
 msgid "Zero-Quantity Line Items"
-msgstr ""
+msgstr "Lignes d'articles à quantité nulle"
