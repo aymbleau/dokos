@@ -2,6 +2,57 @@
 // For license information, please see license.txt
 frappe.provide("erpnext.accounts.bank_reconciliation");
 
+const last_bank_account_storage_key = () =>
+	`bank_reconciliation_tool:last_bank_account:${frappe.session.user}`;
+
+function get_remembered_bank_account(company) {
+	try {
+		const raw = localStorage.getItem(last_bank_account_storage_key());
+		if (!raw) return null;
+		const stored = JSON.parse(raw);
+		return stored[company] ?? null;
+	} catch (e) {
+		return null;
+	}
+}
+
+function remember_bank_account(company, bank_account) {
+	if (!company || !bank_account) return;
+	try {
+		const key = last_bank_account_storage_key();
+		const raw = localStorage.getItem(key);
+		const stored = raw ? JSON.parse(raw) : {};
+		stored[company] = bank_account;
+		localStorage.setItem(key, JSON.stringify(stored));
+	} catch (e) {
+		// localStorage unavailable or quota exceeded — non-critical, ignore
+	}
+}
+
+async function resolve_default_bank_account(company) {
+	if (!company) return null;
+
+	const remembered = get_remembered_bank_account(company);
+	if (remembered) {
+		const r = await frappe.db.get_value("Bank Account", remembered, [
+			"company",
+			"is_company_account",
+			"disabled",
+		]);
+		const ba = r?.message;
+		if (ba && ba.company === company && cint(ba.is_company_account) && !cint(ba.disabled)) {
+			return remembered;
+		}
+	}
+
+	const r = await frappe.db.get_value(
+		"Bank Account",
+		{ company: company, is_default: 1, is_company_account: 1, disabled: 0 },
+		"name"
+	);
+	return r?.message?.name || null;
+}
+
 frappe.ui.form.on("Bank Reconciliation Tool", {
 	setup: function (frm) {
 		frm.set_query("bank_account", function () {
@@ -18,17 +69,37 @@ frappe.ui.form.on("Bank Reconciliation Tool", {
 		set_field_options("no_bank_transactions", no_bank_transactions_text);
 	},
 
-	onload: function (frm) {
+	onload: async function (frm) {
+		// Suppress the company handler's resolve while we drive it from onload —
+		// otherwise set_value("company") below races with onload's own resolve.
+		frm._suppress_default_bank_account = true;
 		if (!frm.doc.company) {
 			frm.set_value("company", frappe.defaults.get_default("company"));
 		}
+		frm._suppress_default_bank_account = false;
 
 		// Set default filter dates
 		let today = frappe.datetime.get_today();
 		frm.doc.bank_statement_from_date = frappe.datetime.add_months(today, -1);
 		frm.doc.bank_statement_to_date = today;
 
+		if (!frm.doc.bank_account && frm.doc.company) {
+			const default_bank_account = await resolve_default_bank_account(frm.doc.company);
+			if (default_bank_account) {
+				// set_value triggers the bank_account handler — no need to trigger again.
+				frm.set_value("bank_account", default_bank_account);
+				return;
+			}
+		}
+
 		frm.trigger("bank_account");
+	},
+
+	company: async function (frm) {
+		if (!frm.doc.company || frm._suppress_default_bank_account) return;
+		const default_bank_account = await resolve_default_bank_account(frm.doc.company);
+		// Set in one step (empty if no default) so the bank_account handler fires only once.
+		frm.set_value("bank_account", default_bank_account || "");
 	},
 
 	filter_by_reference_date: function (frm) {
@@ -88,6 +159,8 @@ frappe.ui.form.on("Bank Reconciliation Tool", {
 	},
 
 	bank_account: function (frm) {
+		if (!frm.doc.bank_account) return;
+		remember_bank_account(frm.doc.company, frm.doc.bank_account);
 		frappe.db.get_value("Bank Account", frm.doc.bank_account, "account", (r) => {
 			frappe.db.get_value("Account", r.account, "account_currency", (r) => {
 				frm.doc.account_currency = r.account_currency;
