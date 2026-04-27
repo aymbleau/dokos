@@ -166,15 +166,23 @@ class TestPappers(ERPNextTestSuite):
 						"adresse_ligne_1": "8 RUE DE LONDRES",
 						"code_postal": "75009",
 						"ville": "PARIS 9",
+						"pays": "France",
 					},
 				}
 			]
 		}
 
+		if not frappe.db.exists("Country", "France"):
+			frappe.get_doc({"doctype": "Country", "country_name": "France"}).insert()
+
 		res = company_query("google")
 		self.assertEqual(len(res), 1)
 		self.assertEqual(res[0]["value"], "FR64443061841")
 		self.assertIn("GOOGLE FRANCE", res[0]["label"])
+		self.assertEqual(res[0]["address_line1"], "8 RUE DE LONDRES")
+		self.assertEqual(res[0]["pincode"], "75009")
+		self.assertEqual(res[0]["city"], "PARIS 9")
+		self.assertEqual(res[0]["country"], "France")
 
 	@patch("erpnext.regional.france.pappers.entreprise.PappersEntreprise.get")
 	def test_get_company_by_siren(self, mock_pappers_get):
@@ -183,12 +191,24 @@ class TestPappers(ERPNextTestSuite):
 			"siren_formate": "443 061 841",
 			"nom_entreprise": "GOOGLE FRANCE",
 			"numero_tva_intracommunautaire": "FR64443061841",
-			"siege": {"adresse_ligne_1": "8 RUE DE LONDRES", "code_postal": "75009", "ville": "PARIS 9"},
+			"siege": {
+				"adresse_ligne_1": "8 RUE DE LONDRES",
+				"code_postal": "75009",
+				"ville": "PARIS 9",
+				"pays": "France",
+			},
 		}
+
+		if not frappe.db.exists("Country", "France"):
+			frappe.get_doc({"doctype": "Country", "country_name": "France"}).insert()
 
 		res = get_company_by_siren("443061841")
 		self.assertEqual(len(res), 1)
 		self.assertEqual(res[0]["value"], "FR64443061841")
+		self.assertEqual(res[0]["address_line1"], "8 RUE DE LONDRES")
+		self.assertEqual(res[0]["pincode"], "75009")
+		self.assertEqual(res[0]["city"], "PARIS 9")
+		self.assertEqual(res[0]["country"], "France")
 
 	@patch("erpnext.regional.france.pappers.entreprise.PappersEntreprise.get")
 	def test_update_billing_address(self, mock_pappers_get):
@@ -196,7 +216,12 @@ class TestPappers(ERPNextTestSuite):
 
 		pappers_data = {
 			"denomination": "GOOGLE FRANCE",
-			"siege": {"adresse_ligne_1": "8 RUE DE LONDRES", "ville": "PARIS 9", "pays": "France"},
+			"siege": {
+				"adresse_ligne_1": "8 RUE DE LONDRES",
+				"code_postal": "75009",
+				"ville": "PARIS 9",
+				"pays": "France",
+			},
 		}
 
 		if not frappe.db.exists("Country", "France"):
@@ -216,6 +241,7 @@ class TestPappers(ERPNextTestSuite):
 
 		address = frappe.get_doc("Address", address_name)
 		self.assertEqual(address.address_title, "GOOGLE FRANCE")
+		self.assertEqual(address.pincode, "75009")
 		self.assertEqual(len(address.links), 1)
 		self.assertEqual(address.links[0].link_doctype, "Supplier")
 		self.assertEqual(address.links[0].link_name, supplier.name)
