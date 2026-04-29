@@ -129,6 +129,8 @@
   "gross_profit_calculation_rule",
   "customer_details",
   "customer_items",
+  "selling_party_section",
+  "selling_party_html",
   "manufacturing",
   "include_item_in_manufacturing",
   "is_sub_contracted_item",
@@ -146,6 +148,11 @@
   "inspection_required_before_delivery",
   "column_break_pxjh",
   "quality_inspection_template",
+  "subscription_tab",
+  "is_recurring_item",
+  "recurrence_periods",
+  "pricing_tab",
+  "item_prices",
   "dashboard_tab"
  ],
  "fields": [
@@ -666,7 +673,7 @@
   {
    "fieldname": "supplier_items",
    "fieldtype": "Table",
-   "label": "Item Supplier",
+   "label": "Supplier Items",
    "options": "Item Supplier"
   },
   {
