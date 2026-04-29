@@ -67953,3 +67953,9 @@ msgstr "Lorsqu'elle est activée, cette option ajoute un filtre de date de clôt
 
 msgid "Zero-Quantity Line Items"
 msgstr "Lignes d'articles à quantité nulle"
+
+msgid "Missing Required Filter"
+msgstr "Filtre obligatoire manquant"
+
+msgid "Unsupported Feature"
+msgstr "Fonctionnalité non prise en charge"
