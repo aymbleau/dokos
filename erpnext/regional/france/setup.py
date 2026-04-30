@@ -85,7 +85,7 @@ def make_custom_fields(update=True):
 				insert_after="include_in_gross",
 				depends_on='eval:doc.report_type=="Balance Sheet" && !doc.is_group',
 				description="Balance is debit for asset or credit for liability accounts",
-				default=1,
+				default="1",
 			),
 			dict(
 				fieldname="balance_sheet_alternative_category",
