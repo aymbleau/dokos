@@ -67946,4 +67946,82 @@ msgid "When enabled, it adds a cutoff date filter to Delivery Notes created in b
 msgstr ""
 
 msgid "Zero-Quantity Line Items"
-msgstr ""
+msgstr "Lignes d'articles à quantité nulle"
+
+msgid "Missing Required Filter"
+msgstr "Filtre obligatoire manquant"
+
+msgid "Unsupported Feature"
+msgstr "Fonctionnalité non prise en charge"
+
+msgid "Add Series Prefix"
+msgstr "Ajouter un préfixe de série"
+
+msgid "Allowed special characters are '/' and '-'"
+msgstr "Les caractères spéciaux autorisés sont '/' et '-'"
+
+msgid "Company Abbreviation (requires ERPNext to be installed)"
+msgstr "Abréviation de la société (nécessite l'installation d'ERPNext)"
+
+msgid "Configure Series"
+msgstr "Configurer les séries"
+
+msgid "Current Series"
+msgstr "Série actuelle"
+
+msgid "Day of month"
+msgstr "Jour du mois"
+
+msgid "Document Naming"
+msgstr "Nommage des documents"
+
+msgid "Fiscal Year (requires ERPNext to be installed)"
+msgstr "Exercice fiscal (nécessite l'installation d'ERPNext)"
+
+msgid "Naming Series for {0}"
+msgstr "Séries de nommage pour {0}"
+
+msgid "Naming Series options"
+msgstr "Options de séries de nommage"
+
+msgid "Naming Series updated"
+msgstr "Séries de nommage mises à jour"
+
+msgid "No naming series defined"
+msgstr "Aucune série de nommage définie"
+
+msgid "Not configured"
+msgstr "Non configuré"
+
+msgid "Optionally, set the number of digits in the series using dot (.) followed by hashes (#). For example, '.####' means that the series will have four digits. Default is five digits."
+msgstr "Optionnellement, définissez le nombre de chiffres dans la série en utilisant un point (.) suivi de dièses (#). Par exemple, '.####' signifie que la série comportera quatre chiffres. La valeur par défaut est cinq chiffres."
+
+msgid "Please add at least one naming series."
+msgstr "Veuillez ajouter au moins une série de nommage."
+
+msgid "Please select a transaction."
+msgstr "Veuillez sélectionner une transaction."
+
+msgid "Rules for configuring series"
+msgstr "Règles de configuration des séries"
+
+msgid "Supported Variables:"
+msgstr "Variables disponibles :"
+
+msgid "Week of the year"
+msgstr "Semaine de l'année"
+
+msgid "Year in 2 digits"
+msgstr "Année en 2 chiffres"
+
+msgid "Year in 4 digits"
+msgstr "Année en 4 chiffres"
+
+msgid "You can also use variables in the series name by putting them between (.) dots"
+msgstr "Vous pouvez également utiliser des variables dans le nom de la série en les plaçant entre des points (.)"
+
+msgid "fieldname on the document e.g."
+msgstr "Nom du champ dans le document, par ex."
+
+msgid "{0} Naming Series"
+msgstr "Séries de nommage {0}"
