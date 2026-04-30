@@ -2065,6 +2065,8 @@ class TestFinancialQueryBuilder(FinancialReportTemplateTestCase):
 
 			frappe.db.set_single_value("Accounts Settings", "use_legacy_controller_for_pcv", 1)
 
+			accounting_journal = create_accounting_journal(company=company)  # @dokos
+
 			accounts = [
 				frappe._dict(
 					{
@@ -2096,6 +2098,7 @@ class TestFinancialQueryBuilder(FinancialReportTemplateTestCase):
 					"cost_center": "_Test Cost Center - _TC",
 					"closing_account_head": closing_account,
 					"remarks": "Test PCV FY 2024",
+					"accounting_journal_for_closing_voucher": accounting_journal,  # @dokos
 				}
 			)
 			pcv_2024.insert()
@@ -2145,6 +2148,7 @@ class TestFinancialQueryBuilder(FinancialReportTemplateTestCase):
 					"cost_center": "_Test Cost Center - _TC",
 					"closing_account_head": closing_account,
 					"remarks": "Test PCV FY 2025",
+					"accounting_journal_for_closing_voucher": accounting_journal,  # @dokos
 				}
 			)
 			pcv_2025.insert()
