@@ -159,7 +159,7 @@ def make_custom_fields(update=True):
 			)
 		],
 	}
-
+	print("CREATE CUSTOM FIELDS")
 	create_custom_fields(custom_fields, ignore_validate=frappe.flags.in_patch, update=update)  # type: ignore
 
 
