@@ -12,6 +12,9 @@ from erpnext.controllers.accounts_controller import InvalidQtyError, update_chil
 from erpnext.selling.doctype.quotation.quotation import make_sales_order
 from erpnext.tests.utils import ERPNextTestSuite
 
+if TYPE_CHECKING:
+	from erpnext.selling.doctype.quotation.quotation import Quotation
+
 
 class TestQuotation(ERPNextTestSuite):
 	def setUp(self):
