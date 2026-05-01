@@ -2857,8 +2857,24 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 	}
 
 	make_quality_inspection() {
+		// @dokos
+		const me = this;
 		let data = [];
+
+		const inspection_type = ["Purchase Receipt", "Purchase Invoice", "Subcontracting Receipt"].includes(
+			this.frm.doc.doctype
+		)
+			? "Incoming"
+			: "Outgoing";
+
 		const fields = [
+			{
+				fieldtype: "HTML",
+				fieldname: "selection_hint",
+				options: `<p class="text-muted small" style="margin:0 0 var(--margin-sm)">
+					${__("Check the rows you want to inspect, then click Create.")}
+				</p>`,
+			},
 			{
 				label: "Items",
 				fieldtype: "Table",
@@ -2866,15 +2882,9 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				cannot_add_rows: true,
 				in_place_edit: true,
 				data: data,
-				get_data: () => {
-					return data;
-				},
+				get_data: () => data,
 				fields: [
-					{
-						fieldtype: "Data",
-						fieldname: "docname",
-						hidden: true,
-					},
+					{ fieldtype: "Data", fieldname: "docname", hidden: true },
 					{
 						fieldtype: "Read Only",
 						fieldname: "item_code",
@@ -2901,24 +2911,9 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 						reqd: true,
 						in_list_view: true,
 					},
-					{
-						fieldtype: "Data",
-						fieldname: "description",
-						label: __("Description"),
-						hidden: true,
-					},
-					{
-						fieldtype: "Data",
-						fieldname: "serial_no",
-						label: __("Serial No"),
-						hidden: true,
-					},
-					{
-						fieldtype: "Data",
-						fieldname: "batch_no",
-						label: __("Batch No"),
-						hidden: true,
-					},
+					{ fieldtype: "Data", fieldname: "description", label: __("Description"), hidden: true },
+					{ fieldtype: "Data", fieldname: "serial_no", label: __("Serial No"), hidden: true },
+					{ fieldtype: "Data", fieldname: "batch_no", label: __("Batch No"), hidden: true },
 					{
 						fieldtype: "Data",
 						fieldname: "child_row_reference",
@@ -2929,47 +2924,45 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			},
 		];
 
-		const me = this;
-		const inspection_type = ["Purchase Receipt", "Purchase Invoice", "Subcontracting Receipt"].includes(
-			this.frm.doc.doctype
-		)
-			? "Incoming"
-			: "Outgoing";
 		const dialog = new frappe.ui.Dialog({
 			title: __("Select Items for Quality Inspection"),
 			size: "extra-large",
 			fields: fields,
 			primary_action: function () {
-				const data = dialog.get_values();
-				const selected_data = data.items.filter((item) => item?.__checked == 1);
+				const values = dialog.get_values();
+				const selected = (values.items || []).filter((item) => item?.__checked == 1);
+				if (!selected.length) return;
+
 				frappe.call({
 					method: "erpnext.controllers.stock_controller.make_quality_inspections",
 					args: {
 						company: me.frm.doc.company,
 						doctype: me.frm.doc.doctype,
 						docname: me.frm.doc.name,
-						items: selected_data,
+						items: selected,
 						inspection_type: inspection_type,
 					},
 					freeze: true,
 					callback: function (r) {
-						if (r.message.length > 0) {
-							if (r.message.length === 1) {
-								frappe.set_route("Form", "Quality Inspection", r.message[0]);
-							} else {
-								frappe.route_options = {
-									reference_type: me.frm.doc.doctype,
-									reference_name: me.frm.doc.name,
-								};
-								frappe.set_route("List", "Quality Inspection");
-							}
-						}
 						dialog.hide();
+						if (r.message?.length) {
+							erpnext.show_quality_inspection_dialog(r.message, me.frm); // @dokos
+						}
 					},
 				});
 			},
 			primary_action_label: __("Create"),
 		});
+
+		// @dokos — keep Create button label and disabled state in sync with row selection
+		const sync_create_btn = () => {
+			const rows = dialog.fields_dict.items?.df?.data || [];
+			const count = rows.filter((r) => r.__checked).length;
+			dialog
+				.get_primary_btn()
+				.prop("disabled", count === 0)
+				.text(count > 0 ? __("Create {0} Inspection(s)", [count]) : __("Create"));
+		};
 
 		frappe.call({
 			method: "erpnext.controllers.stock_controller.check_item_quality_inspection",
@@ -2981,7 +2974,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			callback: function (r) {
 				r.message.forEach((item) => {
 					if (me.has_inspection_required(item)) {
-						let dialog_items = dialog.fields_dict.items;
+						const dialog_items = dialog.fields_dict.items;
 						dialog_items.df.data.push({
 							item_code: item.item_code,
 							item_name: item.item_name,
@@ -3003,6 +2996,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 					);
 				} else {
 					dialog.show();
+					sync_create_btn(); // disabled on open — nothing selected yet
+					dialog.fields_dict.items.grid.wrapper.on("click", () => setTimeout(sync_create_btn, 0));
 				}
 			},
 		});

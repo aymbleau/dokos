@@ -11,6 +11,7 @@ import "./templates/visual_plant_floor_template.html";
 import "./plant_floor_visual/visual_plant";
 import "./controllers/taxes_and_totals";
 import "./controllers/transaction";
+import "./controllers/quality_inspection_dialog";
 import "./templates/item_selector.html";
 import "./templates/booking_credit_dashboard.html";
 import "./utils/item_selector";
