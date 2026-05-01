@@ -399,6 +399,30 @@ class BOM(WebsiteGenerator):
 	def on_submit(self):
 		self.manage_default_bom()
 		self.update_bom_creator_status()
+		self._notify_parent_boms()  # @dokos
+
+	def _notify_parent_boms(self) -> None:  # @dokos
+		"""Show an informational message when parent BOMs reference this BOM."""
+		parent_boms = frappe.get_all(
+			"BOM Item",
+			filters={"bom_no": self.name, "docstatus": 1, "parenttype": "BOM"},
+			fields=["parent"],
+			distinct=True,
+			pluck="parent",
+		)
+
+		if not parent_boms:
+			return
+
+		bom_links = ", ".join(get_link_to_form("BOM", bom) for bom in parent_boms)
+		frappe.msgprint(
+			_(
+				"This BOM is used in the following parent BOMs: {0}. "
+				"Please review them if this change affects their structure or quantities."
+			).format(bom_links),
+			title=_("Parent BOMs to Review"),
+			indicator="orange",
+		)
 
 	def on_cancel(self):
 		self.db_set("is_active", 0)

@@ -85,17 +85,17 @@ def get_chart_data(data, filters):
 
 
 def get_chart_based_on_status(data):
-	labels = frappe.get_meta("Work Order").get_options("status").split("\n")
-	if "" in labels:
-		labels.remove("")
+	raw_labels = frappe.get_meta("Work Order").get_options("status").split("\n")
+	if "" in raw_labels:
+		raw_labels.remove("")
 
 	status_wise_data = defaultdict(int)
 
 	for d in data:
 		status_wise_data[d.status] += 1
 
-	labels = [_(label) for label in labels]
-	values = [status_wise_data[label] for label in labels]
+	labels = [_(label) for label in raw_labels]
+	values = [status_wise_data[label] for label in raw_labels]
 
 	chart = {
 		"data": {"labels": labels, "datasets": [{"name": "Qty Wise Chart", "values": values}]},
