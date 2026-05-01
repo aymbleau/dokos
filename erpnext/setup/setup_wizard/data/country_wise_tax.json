@@ -1080,7 +1080,8 @@
          "tax_rate": 7.0
         },
         "description": "Umsatzsteuer 7 %",
-        "rate": 0.0
+        "rate": 0.0,
+        "not_applicable": 1
        }
       ]
      },
@@ -1475,6 +1476,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1493,6 +1495,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1511,6 +1514,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1529,6 +1533,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1547,6 +1552,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1565,6 +1571,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1587,6 +1594,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1605,6 +1613,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1623,6 +1632,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1641,6 +1651,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1659,6 +1670,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1677,6 +1689,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1708,6 +1721,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1717,6 +1731,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1726,6 +1741,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1735,6 +1751,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1744,6 +1761,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1753,6 +1771,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1762,6 +1781,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1771,6 +1791,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1780,6 +1801,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1789,6 +1811,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1798,6 +1821,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1807,6 +1831,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -1815,6 +1840,7 @@
          "account_number": "1433",
          "root_type": "Asset"
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        }
       ]
@@ -2238,6 +2264,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2256,6 +2283,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2274,6 +2302,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2292,6 +2321,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2310,6 +2340,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2328,6 +2359,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2350,6 +2382,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2368,6 +2401,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2386,6 +2420,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2404,6 +2439,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2422,6 +2458,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2440,6 +2477,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2471,6 +2509,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2480,6 +2519,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2489,6 +2529,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2498,6 +2539,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2507,6 +2549,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2516,6 +2559,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2525,6 +2569,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2534,6 +2579,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2543,6 +2589,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2552,6 +2599,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2561,6 +2609,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2570,6 +2619,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -2578,6 +2628,7 @@
          "account_number": "1588",
          "root_type": "Asset"
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        }
       ]
@@ -3001,6 +3052,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3019,6 +3071,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3037,6 +3090,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3055,6 +3109,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3064,6 +3119,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 19.0
        },
        {
@@ -3073,6 +3129,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3091,6 +3148,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3113,6 +3171,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3131,6 +3190,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3167,6 +3227,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3185,6 +3246,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3203,6 +3265,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3234,6 +3297,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3243,6 +3307,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3252,6 +3317,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3261,6 +3327,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3270,6 +3337,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3279,6 +3347,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3288,6 +3357,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3297,6 +3367,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3306,6 +3377,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3315,6 +3387,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3324,6 +3397,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3333,6 +3407,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3341,6 +3416,7 @@
          "account_number": "1550",
          "root_type": "Asset"
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        }
       ]
@@ -3733,6 +3809,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3749,6 +3826,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3765,6 +3843,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3781,6 +3860,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3797,6 +3877,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3813,6 +3894,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3833,6 +3915,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3849,6 +3932,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3865,6 +3949,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3881,6 +3966,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3897,6 +3983,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3913,6 +4000,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3941,6 +4029,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3949,6 +4038,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3957,6 +4047,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3965,6 +4056,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3973,6 +4065,7 @@
          "root_type": "Liability",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3981,6 +4074,7 @@
          "root_type": "Liability",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3989,6 +4083,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -3997,6 +4092,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -4005,6 +4101,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -4013,6 +4110,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -4021,6 +4119,7 @@
          "root_type": "Asset",
          "tax_rate": 19.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -4029,6 +4128,7 @@
          "root_type": "Asset",
          "tax_rate": 7.0
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        },
        {
@@ -4036,6 +4136,7 @@
          "account_name": "Entstandene Einfuhrumsatzsteuer",
          "root_type": "Asset"
         },
+        "not_applicable": 1,
         "tax_rate": 0.0
        }
       ]
