@@ -68025,3 +68025,33 @@ msgstr "Nom du champ dans le document, par ex."
 
 msgid "{0} Naming Series"
 msgstr "Séries de nommage {0}"
+
+msgid "Check the rows you want to inspect, then click Create."
+msgstr "Cochez les lignes que vous souhaitez inspecter, puis cliquez sur Créer."
+
+msgid "Create {0} Inspection(s)"
+msgstr "Créer {0} inspection(s)"
+
+msgid "Overall Status"
+msgstr "Statut général"
+
+msgid "Parent BOMs to Review"
+msgstr "Nomenclatures parentes à réviser"
+
+msgid "Quality Inspection {0} / {1}"
+msgstr "Contrôle qualité {0} / {1}"
+
+msgid "Reading"
+msgstr "Lecture"
+
+msgid "Skip"
+msgstr "Ignorer"
+
+msgid "Submit & Next"
+msgstr "Valider & Suivant"
+
+msgid "This BOM is used in the following parent BOMs: {0}. Please review them if this change affects their structure or quantities."
+msgstr "Cette nomenclature est utilisée dans les nomenclatures parentes suivantes : {0}. Veuillez les vérifier si cette modification affecte leur structure ou leurs quantités."
+
+msgid "{0} submitted"
+msgstr "{0} validé(e)"
