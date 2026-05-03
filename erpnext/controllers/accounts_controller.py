@@ -4219,6 +4219,11 @@ def get_child_item_change_state(parent_doctype: str, child_item, new_data) -> fr
 		flt(new_data.get("conversion_factor")),
 	)
 
+	# @dokos: Handle cases where item is set later
+	if item_code_set := bool(not child_item.item_code and new_data.get("item_code")):
+		child_item.item_code = new_data.get("item_code")
+	# @dokos
+
 	if parent_doctype == "Sales Order":
 		prev_date, new_date = child_item.get("delivery_date"), new_data.get("delivery_date")
 	elif parent_doctype == "Purchase Order":
@@ -4241,6 +4246,7 @@ def get_child_item_change_state(parent_doctype: str, child_item, new_data) -> fr
 		conversion_factor_unchanged=prev_con_fac == new_con_fac,
 		date_unchanged=date_unchanged,
 		description_unchanged=child_item.get("description") == new_data.get("description"),
+		item_code_set=item_code_set,
 	)
 
 
@@ -4253,6 +4259,7 @@ def is_child_item_unchanged(change_state: frappe._dict) -> bool:
 		and change_state.uom_unchanged
 		and change_state.date_unchanged
 		and change_state.description_unchanged
+		and not change_state.item_code_set  # @dokos
 	)
 
 
