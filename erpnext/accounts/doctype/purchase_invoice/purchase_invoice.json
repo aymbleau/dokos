@@ -1,6 +1,6 @@
 {
  "actions": [],
- "allow_auto_repeat": 1,
+ "allow_bulk_edit": 1,
  "allow_import": 1,
  "autoname": "naming_series:",
  "creation": "2013-05-21 16:16:39",
@@ -209,7 +209,6 @@
   "payment_order_status",
   "column_break_147",
   "inter_company_invoice_reference",
-  "is_old_subcontracting_flow",
   "remarks",
   "connections_tab",
   "tax_withholding_net_total",
@@ -1492,15 +1491,12 @@
    "fieldtype": "Column Break"
   },
   {
-   "default": "0",
-   "fieldname": "is_old_subcontracting_flow",
-   "fieldtype": "Check",
-   "hidden": 1,
-   "label": "Is Old Subcontracting Flow",
-   "read_only": 1
+   "fieldname": "subscription",
+   "fieldtype": "Link",
+   "label": "Subscription",
+   "options": "Subscription"
   },
   {
-   "depends_on": "eval:doc.supplier",
    "fieldname": "payments_tab",
    "fieldtype": "Tab Break",
    "label": "Payments"
@@ -1794,7 +1790,7 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-04-18 11:24:41.758171",
+ "modified": "2026-05-04 10:10:11.717131",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
