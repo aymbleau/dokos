@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_auto_repeat": 1,
  "allow_bulk_edit": 1,
  "allow_import": 1,
  "autoname": "naming_series:",
@@ -1491,12 +1492,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "subscription",
-   "fieldtype": "Link",
-   "label": "Subscription",
-   "options": "Subscription"
-  },
-  {
+   "depends_on": "eval:doc.supplier",
    "fieldname": "payments_tab",
    "fieldtype": "Tab Break",
    "label": "Payments"

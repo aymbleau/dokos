@@ -810,6 +810,7 @@ class PurchaseInvoice(BuyingController):
 			self.make_bundle_using_old_serial_batch_fields()
 			self.update_stock_ledger()
 
+		self.render_remarks()
 		# this sequence because outstanding may get -negative
 		self.make_gl_entries()
 
