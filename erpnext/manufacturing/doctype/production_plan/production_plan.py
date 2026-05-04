@@ -814,7 +814,8 @@ class ProductionPlan(Document):
 				continue
 
 			work_order_data = {
-				"source_warehouse": frappe.get_value("BOM", row.bom_no, "default_source_warehouse"),
+				"source_warehouse": frappe.get_value("BOM", row.bom_no, "default_source_warehouse")
+				or self.for_warehouse,  # @dokos: it default source warehouse is not set, use the source warehouse of the plan
 				"wip_warehouse": default_warehouses.get("wip_warehouse"),
 				"fg_warehouse": default_warehouses.get("fg_warehouse"),
 				"scrap_warehouse": default_warehouses.get("scrap_warehouse"),
