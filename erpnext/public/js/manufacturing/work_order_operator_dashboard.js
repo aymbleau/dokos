@@ -46,23 +46,20 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		const qty = flt(doc.qty);
 		const transferred = flt(doc.material_transferred_for_manufacturing);
 		const progressPct = qty > 0 ? Math.min(100, Math.round((produced / qty) * 100)) : 0;
-		const { bg: statusBg, color: statusColor } = this._statusStyle(doc.status);
+		const statusClass = this._statusClass(doc.status);
 
-		const materialsHtml = this._buildMaterialsHTML(doc, transferred);
+		const materialsHtml = this._buildMaterialsHTML(doc);
 		const jobCardsHtml = this._buildJobCardsHTML(jobCards);
 		const actionsHtml = this._buildActionsHTML(doc, transferred, produced);
 
 		return `
-<div style="padding:20px 4px; font-family:var(--font-stack); background:#F8FAFC; min-height:200px;">
+<div class="wo-operator-dashboard">
 
-	<!-- Summary Card -->
-	<div style="background:#fff; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,0.08); padding:20px 24px; margin-bottom:16px;">
-		<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;">
+	<div class="wo-card">
+		<div class="wo-header-row">
 			<div>
-				<div style="font-size:18px; font-weight:700; color:#1E293B; margin-bottom:2px;">
-					${frappe.utils.escape_html(doc.item_name || doc.production_item)}
-				</div>
-				<div style="font-size:13px; color:#64748B;">
+				<div class="wo-title">${frappe.utils.escape_html(doc.item_name || doc.production_item)}</div>
+				<div class="wo-meta">
 					${frappe.utils.escape_html(doc.production_item)}
 					${doc.bom_no ? ` &nbsp;·&nbsp; BOM: ${frappe.utils.escape_html(doc.bom_no)}` : ""}
 					${
@@ -73,29 +70,18 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					${doc.planned_end_date ? ` → ${frappe.format(doc.planned_end_date, { fieldtype: "Date" })}` : ""}
 				</div>
 			</div>
-			<span style="background:${statusBg}; color:${statusColor}; font-size:12px; font-weight:600;
-				padding:4px 12px; border-radius:20px; white-space:nowrap; flex-shrink:0;">
-				${frappe.utils.escape_html(doc.status)}
-			</span>
+			<span class="indicator-pill ${statusClass}">${frappe.utils.escape_html(doc.status)}</span>
 		</div>
 
-		<div style="margin-top:16px;">
-			<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-				<span style="font-size:13px; color:#475569; font-weight:500;">Production Progress</span>
-				<span style="font-size:13px; font-weight:700; color:#1E293B;">${produced} / ${qty} ${frappe.utils.escape_html(
-			doc.stock_uom || ""
-		)}</span>
-			</div>
-			${this._progressBar(produced, qty, "#22C55E")}
+		<div class="wo-progress-header">
+			<span class="wo-progress-label">${__("Production Progress")}</span>
+			<span class="wo-progress-value">${produced} / ${qty} ${frappe.utils.escape_html(doc.stock_uom || "")}</span>
 		</div>
+		${this._progressBar(produced, qty, "var(--surface-blue-3)")}
 
-		<div style="margin-top:12px; display:flex; gap:24px; flex-wrap:wrap;">
-			<div style="font-size:12px; color:#64748B;">
-				<span style="font-weight:600; color:#1E293B;">${transferred}</span> / ${qty} transferred
-			</div>
-			<div style="font-size:12px; color:#64748B;">
-				<span style="font-weight:600; color:#1E293B;">${progressPct}%</span> complete
-			</div>
+		<div class="wo-progress-stats">
+			<span><strong>${transferred}</strong> / ${qty} ${__("transferred")}</span>
+			<span><strong>${progressPct}%</strong> ${__("complete")}</span>
 		</div>
 	</div>
 
@@ -106,7 +92,7 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 </div>`;
 	}
 
-	_buildMaterialsHTML(doc, transferred) {
+	_buildMaterialsHTML(doc) {
 		if (!doc.required_items || !doc.required_items.length) return "";
 
 		const showTransferBtn =
@@ -117,34 +103,42 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 				const req = flt(item.required_qty);
 				const trans = flt(item.transferred_qty);
 				const pct = req > 0 ? Math.min(100, Math.round((trans / req) * 100)) : 0;
-				const color = pct >= 100 ? "#22C55E" : pct > 0 ? "#F97316" : "#94A3B8";
+				const fillColor =
+					pct >= 100
+						? "var(--surface-green-3)"
+						: pct > 0
+						? "var(--surface-amber-3)"
+						: "var(--surface-gray-4)";
 				return `
-			<div style="display:grid; grid-template-columns:1fr auto 200px auto; gap:12px; align-items:center;
-				padding:8px 0; border-bottom:1px solid #F1F5F9;">
-				<div style="font-size:13px; color:#1E293B; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+			<div class="wo-material-row">
+				<div class="wo-material-name">
 					${frappe.utils.escape_html(item.item_name || item.item_code)}
-					<span style="font-size:11px; color:#94A3B8; margin-left:4px;">${frappe.utils.escape_html(
-						item.item_code
-					)}</span>
+					<span class="wo-material-code">${frappe.utils.escape_html(item.item_code)}</span>
 				</div>
-				<div style="font-size:12px; color:#64748B; white-space:nowrap;">${req} req</div>
-				<div>${this._progressBar(trans, req, color)}</div>
-				<div style="font-size:12px; font-weight:600; color:${color}; white-space:nowrap; text-align:right;">${trans} / ${req}</div>
+				<div class="wo-material-qty">${req} ${__("req")}</div>
+				<div>${this._progressBar(trans, req, fillColor)}</div>
+				<div class="wo-material-ratio">${trans} / ${req}</div>
 			</div>`;
 			})
 			.join("");
 
 		return `
-	<div style="background:#fff; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,0.08); padding:20px 24px; margin-bottom:16px;">
-		<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-			<h4 style="margin:0; font-size:14px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.05em;">
-				Raw Materials
-			</h4>
+	<div class="wo-card">
+		<div class="wo-section-header">
+			<h4 class="wo-section-title">${__("Raw Materials")}</h4>
 			${
 				showTransferBtn
-					? `<button class="btn btn-sm btn-primary wo-transfer-btn" style="border-radius:8px; font-size:12px; font-weight:600;">
-					Transfer Materials
-				</button>`
+					? `<div class="btn-group wo-transfer-group">
+						<button class="btn btn-sm btn-primary wo-transfer-btn">${__("Transfer Materials")}</button>
+						<button class="btn btn-sm btn-primary dropdown-toggle dropdown-toggle-split wo-transfer-toggle"
+							data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+						</button>
+						<div class="dropdown-menu dropdown-menu-right">
+							<a class="dropdown-item wo-transfer-manual-btn" href="#">
+								${__("Open Stock Entry to Complete Manually")}
+							</a>
+						</div>
+					</div>`
 					: ""
 			}
 		</div>
@@ -155,69 +149,61 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 	_buildJobCardsHTML(jobCards) {
 		if (!jobCards.length) {
 			return `
-		<div style="background:#fff; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,0.08); padding:20px 24px; margin-bottom:16px;">
-			<h4 style="margin:0 0 12px; font-size:14px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.05em;">
-				Job Cards
-			</h4>
-			<p style="color:#94A3B8; font-size:13px; margin:0;">No job cards yet.</p>
+		<div class="wo-card">
+			<h4 class="wo-section-title">${__("Job Cards")}</h4>
+			<p class="wo-empty">${__("No job cards yet.")}</p>
 		</div>`;
 		}
 
 		const cards = jobCards
 			.map((jc) => {
-				const { bg, color } = this._statusStyle(jc.status);
+				const statusClass = this._statusClass(jc.status);
 				const done = flt(jc.total_completed_qty);
 				const forQty = flt(jc.for_quantity);
 				const timeActual = flt(jc.total_time_in_mins);
 				const timePlanned = flt(jc.time_required);
 				const canComplete = !["Completed", "Cancelled"].includes(jc.status);
+				const fillColor =
+					done >= forQty && forQty > 0
+						? "var(--surface-green-3)"
+						: done > 0
+						? "var(--surface-amber-3)"
+						: "var(--surface-gray-4)";
 
 				return `
-			<div style="background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:10px; min-width:200px;">
-				<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-					<div style="font-size:14px; font-weight:700; color:#1E293B; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${frappe.utils.escape_html(
-						jc.operation
-					)}">
+			<div class="wo-job-card">
+				<div class="wo-job-card-header">
+					<div class="wo-job-card-title" title="${frappe.utils.escape_html(jc.operation)}">
 						${frappe.utils.escape_html(jc.operation)}
 					</div>
-					<span style="background:${bg}; color:${color}; font-size:10px; font-weight:700; padding:3px 8px; border-radius:20px; white-space:nowrap; flex-shrink:0;">
+					<span class="indicator-pill ${statusClass}" style="flex-shrink:0;">
 						${frappe.utils.escape_html(jc.status)}
 					</span>
 				</div>
-				${
-					jc.workstation
-						? `<div style="font-size:12px; color:#64748B;">${frappe.utils.escape_html(
-								jc.workstation
-						  )}</div>`
-						: ""
-				}
+				${jc.workstation ? `<div class="wo-job-card-ws">${frappe.utils.escape_html(jc.workstation)}</div>` : ""}
 
 				<div>
-					<div style="display:flex; justify-content:space-between; font-size:11px; color:#94A3B8; margin-bottom:4px;">
-						<span>Qty</span><span style="font-weight:600; color:#1E293B;">${done} / ${forQty}</span>
+					<div class="wo-job-card-qty-row">
+						<span>${__("Qty")}</span>
+						<span class="wo-job-card-qty-value">${done} / ${forQty}</span>
 					</div>
-					${this._progressBar(done, forQty, color)}
+					${this._progressBar(done, forQty, fillColor)}
 				</div>
 
-				<div style="font-size:11px; color:#64748B;">
-					⏱ ${timeActual} / ${timePlanned} min
-				</div>
+				<div class="wo-job-card-time">⏱ ${timeActual} / ${timePlanned} ${__("min")}</div>
 
-				<div style="display:flex; gap:8px; margin-top:4px;">
+				<div class="wo-job-card-actions">
 					<a href="/app/job-card/${encodeURIComponent(jc.name)}" target="_blank"
-						style="font-size:12px; font-weight:500; color:#3B82F6; text-decoration:none; padding:6px 10px;
-						border:1px solid #BFDBFE; border-radius:6px; background:#EFF6FF; white-space:nowrap; flex:1; text-align:center;">
-						View ↗
+						class="btn btn-sm btn-default" style="flex:1; text-align:center;">
+						${__("View")} ↗
 					</a>
 					${
 						canComplete
-							? `<button class="btn-complete-jc" data-jc="${frappe.utils.escape_html(
-									jc.name
-							  )}" data-qty="${forQty}"
-						style="font-size:12px; font-weight:600; color:#fff; background:#22C55E; border:none; border-radius:6px;
-						padding:6px 10px; cursor:pointer; white-space:nowrap; flex:1;">
-						✓ Complete
-					</button>`
+							? `<button class="btn btn-sm btn-success btn-complete-jc"
+							data-jc="${frappe.utils.escape_html(jc.name)}" data-qty="${forQty}"
+							style="flex:1;">
+							✓ ${__("Complete")}
+						</button>`
 							: ""
 					}
 				</div>
@@ -226,13 +212,9 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 			.join("");
 
 		return `
-	<div style="background:#F8FAFC; border-radius:12px; border:1px solid #E2E8F0; padding:20px 24px; margin-bottom:16px;">
-		<h4 style="margin:0 0 16px; font-size:14px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.05em;">
-			Job Cards
-		</h4>
-		<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px;">
-			${cards}
-		</div>
+	<div class="wo-card">
+		<h4 class="wo-section-title">${__("Job Cards")}</h4>
+		<div class="wo-job-cards-grid">${cards}</div>
 	</div>`;
 	}
 
@@ -241,11 +223,20 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		if (!canFinish) return "";
 
 		return `
-	<div style="display:flex; justify-content:flex-end; padding:4px 0 8px;">
-		<button class="wo-finish-btn" style="background:#7C3AED; color:#fff; border:none; border-radius:8px;
-			padding:10px 20px; font-size:13px; font-weight:600; cursor:pointer;">
-			Create Finished Goods →
-		</button>
+	<div class="wo-actions-footer">
+		<div class="btn-group wo-finish-group">
+			<button class="btn btn-primary wo-finish-btn">
+				${__("Create Finished Goods")} →
+			</button>
+			<button class="btn btn-primary dropdown-toggle dropdown-toggle-split wo-finish-toggle"
+				data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+			</button>
+			<div class="dropdown-menu dropdown-menu-right">
+				<a class="dropdown-item wo-finish-manual-btn" href="#">
+					${__("Open Stock Entry to Complete Manually")}
+				</a>
+			</div>
+		</div>
 	</div>`;
 	}
 
@@ -253,8 +244,16 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		const frm = this.frm;
 		const wrapper = $(frm.fields_dict.operator_dashboard_html.wrapper);
 
-		wrapper.find(".wo-transfer-btn").on("click", () => this._transferMaterials());
-		wrapper.find(".wo-finish-btn").on("click", () => this._createFinishedGoods());
+		wrapper.find(".wo-transfer-btn").on("click", () => this._transferMaterialsInBackground());
+		wrapper.find(".wo-transfer-manual-btn").on("click", (e) => {
+			e.preventDefault();
+			this._transferMaterialsManually();
+		});
+		wrapper.find(".wo-finish-btn").on("click", () => this._createFinishedGoodsInBackground());
+		wrapper.find(".wo-finish-manual-btn").on("click", (e) => {
+			e.preventDefault();
+			this._createFinishedGoodsManually();
+		});
 
 		wrapper.find(".btn-complete-jc").on("click", (e) => {
 			const btn = $(e.currentTarget);
@@ -314,33 +313,78 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		}
 	}
 
-	_transferMaterials() {
+	_transferMaterialsInBackground() {
+		erpnext.work_order
+			.show_prompt_for_qty_input(this.frm, "Material Transfer for Manufacture")
+			.then(async (data) => {
+				frappe.show_progress(__("Transferring Materials…"), 0, 100, __("Please wait"));
+				try {
+					const name = await frappe.xcall(
+						"erpnext.manufacturing.doctype.work_order.work_order.quick_transfer_raw_materials",
+						{ work_order_id: this.doc.name, qty: data.qty }
+					);
+					frappe.hide_progress();
+					frappe.show_alert({
+						message: __("Materials transferred: {0}", [name]),
+						indicator: "green",
+					});
+					await this.frm.reload_doc();
+					await this.render();
+				} catch (e) {
+					frappe.hide_progress();
+				}
+			});
+	}
+
+	_transferMaterialsManually() {
 		erpnext.work_order.make_se(this.frm, "Material Transfer for Manufacture");
 	}
 
-	_createFinishedGoods() {
+	_createFinishedGoodsInBackground() {
+		erpnext.work_order.show_prompt_for_qty_input(this.frm, "Manufacture").then(async (data) => {
+			frappe.show_progress(__("Creating Finished Goods…"), 0, 100, __("Please wait"));
+			try {
+				const name = await frappe.xcall(
+					"erpnext.manufacturing.doctype.work_order.work_order.quick_create_finished_goods",
+					{ work_order_id: this.doc.name, qty: data.qty }
+				);
+				frappe.hide_progress();
+				frappe.show_alert({
+					message: __("Finished goods entry created: {0}", [name]),
+					indicator: "green",
+				});
+				await this.frm.reload_doc();
+				await this.render();
+			} catch (e) {
+				frappe.hide_progress();
+			}
+		});
+	}
+
+	_createFinishedGoodsManually() {
 		erpnext.work_order.make_se(this.frm, "Manufacture");
 	}
 
-	_statusStyle(status) {
+	_statusClass(status) {
 		const map = {
-			Open: { bg: "#EFF6FF", color: "#3B82F6" },
-			"Work In Progress": { bg: "#FFF7ED", color: "#F97316" },
-			"Material Transferred": { bg: "#FAF5FF", color: "#A855F7" },
-			"In Process": { bg: "#FFF7ED", color: "#F97316" },
-			Completed: { bg: "#F0FDF4", color: "#16A34A" },
-			Cancelled: { bg: "#FEF2F2", color: "#EF4444" },
-			Stopped: { bg: "#FEF2F2", color: "#EF4444" },
-			Draft: { bg: "#F1F5F9", color: "#64748B" },
+			Open: "blue",
+			"Work In Progress": "orange",
+			"Material Transferred": "purple",
+			"In Process": "orange",
+			Completed: "green",
+			Cancelled: "red",
+			Stopped: "red",
+			Draft: "gray",
+			"Not Started": "gray",
 		};
-		return map[status] || { bg: "#F1F5F9", color: "#64748B" };
+		return map[status] || "gray";
 	}
 
-	_progressBar(value, total, color) {
+	_progressBar(value, total, fillColor) {
 		const pct = total > 0 ? Math.min(100, Math.round((flt(value) / flt(total)) * 100)) : 0;
 		return `
-		<div style="background:#E2E8F0; border-radius:4px; height:6px; overflow:hidden; width:100%;">
-			<div style="background:${color}; width:${pct}%; height:100%; border-radius:4px; transition:width 0.4s ease;"></div>
+		<div class="wo-progress-track">
+			<div class="wo-progress-fill" style="background:${fillColor}; width:${pct}%;"></div>
 		</div>`;
 	}
 };

@@ -2461,6 +2461,26 @@ def make_stock_entry(
 	return stock_entry.as_dict()
 
 
+@frappe.whitelist()  # @dokos
+def quick_transfer_raw_materials(work_order_id: str, qty: float | None = None) -> str:
+	"""Create and immediately submit a Material Transfer for Manufacture stock entry."""
+	se_dict = make_stock_entry(work_order_id, "Material Transfer for Manufacture", qty)
+	se = frappe.get_doc(se_dict)
+	se.insert()
+	se.submit()
+	return se.name
+
+
+@frappe.whitelist()  # @dokos
+def quick_create_finished_goods(work_order_id: str, qty: float | None = None) -> str:
+	"""Create and immediately submit a Manufacture stock entry."""
+	se_dict = make_stock_entry(work_order_id, "Manufacture", qty)
+	se = frappe.get_doc(se_dict)
+	se.insert()
+	se.submit()
+	return se.name
+
+
 @frappe.whitelist()
 def get_disassembly_available_qty(stock_entry_name: str, current_se_name: str | None = None) -> float:
 	se = frappe.db.get_value("Stock Entry", stock_entry_name, ["fg_completed_qty"], as_dict=True)
