@@ -1806,9 +1806,15 @@ def make_corrective_job_card(
 
 
 @frappe.whitelist()
-def quick_complete_job_card(job_card, completed_qty, time_in_mins=None, end_time=None):
+def quick_complete_job_card(
+	job_card: str, completed_qty: float, time_in_mins: float | None = None, end_time: str | None = None
+):  # @dokos
 	"""Complete a Job Card from the Work Order operator dashboard with minimal inputs."""
 	doc = frappe.get_doc("Job Card", job_card)
+
+	if doc.docstatus == 1:
+		frappe.throw(frappe._("Job Card {0} is already submitted").format(job_card))
+
 	completed_qty = flt(completed_qty)
 	time_in_mins = flt(time_in_mins) if time_in_mins else 0
 	end_time = end_time or now_datetime()
@@ -1833,5 +1839,6 @@ def quick_complete_job_card(job_card, completed_qty, time_in_mins=None, end_time
 		qty=completed_qty,
 		for_quantity=doc.for_quantity,
 		end_time=end_time,
+		auto_submit=True,
 	)
 	return doc.status
