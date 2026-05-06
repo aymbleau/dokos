@@ -23,6 +23,9 @@ def get_chart_data(data, filters):
 		return []
 
 	labels, datapoints = [], []
+	# `get_data` appends a totals row whose first cell is f"'{_('Total')}'"; drop it before charting.
+	total_label = f"'{_('Total')}'"
+	data = [row for row in data if row[0] != total_label]
 
 	if filters.get("group_by"):
 		# consider only consolidated row
