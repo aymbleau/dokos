@@ -31,6 +31,7 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 				order_by: "creation asc",
 				limit: 200,
 			},
+			freeze: false,
 		});
 		return r.message || [];
 	}
@@ -96,7 +97,9 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		if (!doc.required_items || !doc.required_items.length) return "";
 
 		const showTransferBtn =
-			flt(doc.material_transferred_for_manufacturing) < flt(doc.qty) && !doc.skip_transfer;
+			doc.docstatus === 1 &&
+			flt(doc.material_transferred_for_manufacturing) < flt(doc.qty) &&
+			!doc.skip_transfer;
 
 		const rows = doc.required_items
 			.map((item) => {
@@ -160,9 +163,10 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 				const statusClass = this._statusClass(jc.status);
 				const done = flt(jc.total_completed_qty);
 				const forQty = flt(jc.for_quantity);
-				const timeActual = flt(jc.total_time_in_mins);
+				const timeActual = flt(jc.total_time_in_mins, 2);
 				const timePlanned = flt(jc.time_required);
-				const canComplete = !["Completed", "Cancelled"].includes(jc.status);
+				const canComplete =
+					this.doc.docstatus === 1 && !["Completed", "Cancelled"].includes(jc.status);
 				const fillColor =
 					done >= forQty && forQty > 0
 						? "var(--surface-green-3)"
@@ -200,7 +204,7 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					${
 						canComplete
 							? `<button class="btn btn-sm btn-success btn-complete-jc"
-							data-jc="${frappe.utils.escape_html(jc.name)}" data-qty="${forQty}"
+							data-jc="${frappe.utils.escape_html(jc.name)}" data-qty="${forQty}" data-time="${timeActual}"
 							style="flex:1;">
 							✓ ${__("Complete")}
 						</button>`
@@ -219,7 +223,8 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 	}
 
 	_buildActionsHTML(doc, transferred, produced) {
-		const canFinish = produced < transferred || (doc.skip_transfer && produced < flt(doc.qty));
+		const canFinish =
+			doc.docstatus === 1 && (produced < transferred || (doc.skip_transfer && produced < flt(doc.qty)));
 		if (!canFinish) return "";
 
 		return `
@@ -259,25 +264,52 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 			const btn = $(e.currentTarget);
 			const jcName = btn.data("jc");
 			const forQty = flt(btn.data("qty"));
-			this._openCompleteDialog(jcName, forQty);
+			const totalTimeInMins = flt(btn.data("time"));
+			this._openCompleteDialog(jcName, forQty, totalTimeInMins);
 		});
 	}
 
-	_openCompleteDialog(jcName, forQty) {
+	_openCompleteDialog(jcName, forQty, totalTimeInMins) {
+		const alreadySpent = flt(totalTimeInMins, 2);
+		const timeInfoHTML = `
+			<div style="padding: 8px 12px; margin-bottom: 4px; background: var(--alert-bg-warning, #fff8e1);
+				border-left: 3px solid var(--yellow-400, #ffc107); border-radius: 4px; font-size: 13px;">
+				${
+					alreadySpent > 0
+						? `⏱ ${__("Already recorded for this job card")}: <strong>${alreadySpent} ${__(
+								"min"
+						  )}</strong><br>
+						   <span style="color: var(--text-muted);">${__(
+								"The duration you enter below will be added to this total."
+							)}</span>`
+						: `⏱ ${__("No time recorded yet for this job card.")}<br>
+						   <span style="color: var(--text-muted);">${__("Enter the duration to record for this session.")}</span>`
+				}
+			</div>`;
+
 		frappe.prompt(
 			[
 				{
 					fieldtype: "Float",
-					label: "Completed Qty",
+					label: __("Completed Qty"),
 					fieldname: "completed_qty",
 					reqd: 1,
 					default: forQty,
 				},
 				{
+					fieldtype: "HTML",
+					fieldname: "time_info_html",
+					options: timeInfoHTML,
+				},
+				{
 					fieldtype: "Float",
-					label: "Time Spent (minutes)",
+					label: __("Additional Time (minutes)"),
 					fieldname: "time_in_mins",
 					reqd: 0,
+					description:
+						alreadySpent > 0
+							? __("Adds to the {0} min already recorded", [alreadySpent])
+							: __("Duration of this session"),
 				},
 			],
 			(data) => {
@@ -305,10 +337,11 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 				},
 				freeze: false,
 			});
-			frappe.hide_progress();
 			await this.frm.reload_doc();
 			await this.render();
 		} catch (e) {
+			frappe.msgprint(__("Error completing job card: {0}", [e.message]));
+		} finally {
 			frappe.hide_progress();
 		}
 	}
@@ -323,7 +356,6 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 						"erpnext.manufacturing.doctype.work_order.work_order.quick_transfer_raw_materials",
 						{ work_order_id: this.doc.name, qty: data.qty }
 					);
-					frappe.hide_progress();
 					frappe.show_alert({
 						message: __("Materials transferred: {0}", [name]),
 						indicator: "green",
@@ -331,6 +363,8 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					await this.frm.reload_doc();
 					await this.render();
 				} catch (e) {
+					frappe.msgprint(__("Error transferring materials: {0}", [e.message]));
+				} finally {
 					frappe.hide_progress();
 				}
 			});
@@ -348,7 +382,6 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					"erpnext.manufacturing.doctype.work_order.work_order.quick_create_finished_goods",
 					{ work_order_id: this.doc.name, qty: data.qty }
 				);
-				frappe.hide_progress();
 				frappe.show_alert({
 					message: __("Finished goods entry created: {0}", [name]),
 					indicator: "green",
@@ -356,6 +389,8 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 				await this.frm.reload_doc();
 				await this.render();
 			} catch (e) {
+				frappe.msgprint(__("Error creating finished goods: {0}", [e.message]));
+			} finally {
 				frappe.hide_progress();
 			}
 		});
