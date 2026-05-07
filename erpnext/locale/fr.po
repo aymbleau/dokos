@@ -68055,3 +68055,9 @@ msgstr "Cette nomenclature est utilisée dans les nomenclatures parentes suivant
 
 msgid "{0} submitted"
 msgstr "{0} validé(e)"
+
+msgid "Delivered by Supplier"
+msgstr "Livré par le fournisseur"
+
+msgid "Is Packed Item"
+msgstr "Est un article conditionné"
