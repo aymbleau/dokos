@@ -7,6 +7,8 @@
  "document_type": "Setup",
  "engine": "InnoDB",
  "field_order": [
+  "operator_dashboard_tab",
+  "operator_dashboard_html",
   "item",
   "company",
   "naming_series",
@@ -91,6 +93,16 @@
   "connections_tab"
  ],
  "fields": [
+  {
+   "fieldname": "operator_dashboard_tab",
+   "fieldtype": "Tab Break",
+   "label": "Dashboard"
+  },
+  {
+   "fieldname": "operator_dashboard_html",
+   "fieldtype": "HTML",
+   "label": "Operator Dashboard"
+  },
   {
    "fieldname": "item",
    "fieldtype": "Tab Break",
