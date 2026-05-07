@@ -42,6 +42,7 @@ doctype_js = {
 	"Newsletter": "public/js/newsletter.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
+	"Work Order": "public/js/manufacturing/work_order_operator_dashboard.js",
 }
 doctype_list_js = {
 	"Code List": [
