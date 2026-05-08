@@ -68067,3 +68067,105 @@ msgstr "Livré par le fournisseur"
 
 msgid "Is Packed Item"
 msgstr "Est un article conditionné"
+
+msgid "Additional Time (minutes)"
+msgstr "Temps supplémentaire (minutes)"
+
+msgid "Adds to the {0} min already recorded"
+msgstr "S'ajoute aux {0} min déjà enregistrées"
+
+msgid "Already recorded for this job card"
+msgstr "Déjà enregistré pour cette fiche de travail"
+
+msgid "Complete Job Card"
+msgstr "Terminer la fiche de travail"
+
+msgid "Completed Qty must be greater than 0"
+msgstr "La quantité complétée doit être supérieure à 0"
+
+msgid "Completing Job Card…"
+msgstr "Finalisation de la fiche de travail…"
+
+msgid "Creating Finished Goods…"
+msgstr "Création des produits finis…"
+
+msgid "Credit limit warning — submission may be blocked: {0}"
+msgstr "Avertissement limite de crédit — la validation peut être bloquée : {0}"
+
+msgid "Duration of this session"
+msgstr "Durée de cette session"
+
+msgid "Enter the duration to record for this session."
+msgstr "Saisissez la durée à enregistrer pour cette session."
+
+msgid "Error completing job card: {0}"
+msgstr "Erreur lors de la finalisation de la fiche de travail : {0}"
+
+msgid "Error creating finished goods: {0}"
+msgstr "Erreur lors de la création des produits finis : {0}"
+
+msgid "Error transferring materials: {0}"
+msgstr "Erreur lors du transfert des matières : {0}"
+
+msgid "Finished goods entry created: {0}"
+msgstr "Écriture de produits finis créée : {0}"
+
+msgid "Job Card {0} is already submitted"
+msgstr "La fiche de travail {0} est déjà validée"
+
+msgid "Materials transferred: {0}"
+msgstr "Matières transférées : {0}"
+
+msgid "No job cards yet."
+msgstr "Aucune fiche de travail pour l'instant."
+
+msgid "No time recorded yet for this job card."
+msgstr "Aucun temps enregistré pour cette fiche de travail."
+
+msgid "Open Stock Entry to Complete Manually"
+msgstr "Ouvrir l'écriture de stock pour compléter manuellement"
+
+msgid "Operator Dashboard"
+msgstr "Tableau de bord opérateur"
+
+msgid "Please wait"
+msgstr "Veuillez patienter"
+
+msgid "Pre-Submit Warning"
+msgstr "Avertissement avant validation"
+
+msgid "Pre-Submit Warning: Credit Limit"
+msgstr "Avertissement avant validation : Limite de crédit"
+
+msgid "Pre-Submit Warning: Packed Qty"
+msgstr "Avertissement avant validation : Quantité emballée"
+
+msgid "Preview Mode"
+msgstr "Mode aperçu"
+
+msgid "Production Progress"
+msgstr "Avancement de la production"
+
+msgid "Quantity must be greater than 0"
+msgstr "La quantité doit être supérieure à 0"
+
+msgid "Runs a preview check on save before submission without making any actual changes."
+msgstr "Effectue une vérification en aperçu à l'enregistrement avant validation, sans apporter de modifications réelles."
+
+msgid "The duration you enter below will be added to this total."
+msgstr "La durée que vous saisissez ci-dessous sera ajoutée à ce total."
+
+msgid "Transferring Materials…"
+msgstr "Transfert des matières…"
+
+msgid "complete"
+msgstr "terminé"
+
+msgid "min"
+msgstr "min"
+
+msgid "req"
+msgstr "req"
+
+msgid "transferred"
+msgstr "transféré"
