@@ -42,6 +42,12 @@ def _get_payment_gateway_controller(*args, **kwargs):
 	return get_payment_gateway_controller(*args, **kwargs)
 
 
+def _get_shopping_cart_settings():  # @dokos
+	with webshop_app_import_guard():
+		from webshop.webshop.shopping_cart.cart import get_shopping_cart_settings
+	return get_shopping_cart_settings()
+
+
 def _is_v2_gateway(payment_gateway):
 	"""Check if a payment gateway implements the new PaymentController interface.
 
@@ -263,7 +269,7 @@ class PaymentRequest(Document):
 			if _is_v2_gateway(self.payment_gateway):
 				# New PaymentController flow (v2 gateways)
 				self._process_v2_gateway()
-			elif self.payment_channel == "Phone":
+			elif self.get("payment_channel") == "Phone":  # @dokos
 				# Legacy v1 phone payment - phone payments do not generate email/link
 				# communications as the payment is initiated directly via phone channel
 				self.request_phone_payment()
@@ -271,6 +277,8 @@ class PaymentRequest(Document):
 			else:
 				# Legacy v1 URL payment
 				self.set_payment_request_url()
+				if not self.message:  # @dokos
+					self.mute_email = True
 
 			if not (self.mute_email or self.flags.mute_email):
 				self.send_email()
@@ -733,7 +741,9 @@ class PaymentRequest(Document):
 				if reference_no
 				else (self.transaction_reference or self.name),  # @dokos
 				"reference_date": nowdate(),
-				"remarks": f"Payment Entry against {self.reference_doctype} {self.reference_name} via Payment Request {self.name}",
+				"remarks": _("Payment Entry against {0} {1} via Payment Request {2}").format(
+					self.reference_doctype, self.reference_name, self.name
+				),
 			}
 		)
 
