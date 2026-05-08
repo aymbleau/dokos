@@ -468,35 +468,12 @@ class Customer(TransactionBase, CRMNote):
 				)
 			)
 
-	def has_active_subscription(self) -> bool:
-		"""
-		Checks if the customer has an active subscription
-		"""
-		return bool(
-			frappe.db.exists(
-				"Subscription", dict(status=("not in", ("Cancelled", "Trial")), customer=self.name)
-			)
-		)
+	def get_notification_email(self):
+		"""Hook to return the target email address for notifications."""
+		if self.account_manager:
+			return frappe.db.get_value("User", self.account_manager, "email")
 
-
-def make_customer_from_contact(contact_doc, ignore_permissions=False):
-	customer_name = " ".join(
-		str(contact_doc.get(k, ""))
-		for k in ("first_name", "middle_name", "last_name")
-		if contact_doc.get(k, "")
-	)
-	customer = frappe.get_doc(
-		{
-			"doctype": "Customer",
-			"customer_name": customer_name,
-			"salutation": contact_doc.get("salutation"),
-			"gender": contact_doc.get("gender"),
-			"name": contact_doc.get("customer_primary_contact"),
-			"customer_type": "Individual",
-		}
-	)
-	customer.insert(ignore_permissions=ignore_permissions)
-	return customer
+		return None
 
 
 @frappe.whitelist()
