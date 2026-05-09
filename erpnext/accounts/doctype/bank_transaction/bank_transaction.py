@@ -44,6 +44,8 @@ class BankTransaction(StatusUpdater):
 		description: DF.SmallText | None
 		excluded_fee: DF.Currency
 		included_fee: DF.Currency
+		is_rule_evaluated: DF.Check
+		matched_transaction_rule: DF.Link | None
 		naming_series: DF.Literal["ACC-BTN-.YYYY.-"]
 		party: DF.DynamicLink | None
 		party_type: DF.Link | None
@@ -163,9 +165,16 @@ class BankTransaction(StatusUpdater):
 		for payment_entry in self.payment_entries:
 			self.delink_payment_entry(payment_entry)
 
-	def add_payment_entries(self, vouchers):  # @dokos: keep for compatibility with ERPNext
-		"Add the vouchers with zero allocation. Save() will perform the allocations and clearance"
-		if 0.0 == self.unallocated_amount:
+		self.set_status()
+
+	def add_payment_entries(self, vouchers, is_new_voucher: bool = False):
+		"""
+		Add the vouchers with zero allocation. Save() will perform the allocations and clearance
+
+		is_new_voucher - is used to set the reonciliation type - whether the voucher was added as a result of "Matching" or a new voucher was created.
+		Used in bank reconciliation
+		"""
+		if 0.0 >= self.unallocated_amount:
 			frappe.throw(_("Bank Transaction {0} is already fully reconciled").format(self.name))
 
 		for voucher in vouchers:
@@ -175,6 +184,7 @@ class BankTransaction(StatusUpdater):
 					"payment_document": voucher["payment_doctype"],
 					"payment_entry": voucher["payment_name"],
 					"allocated_amount": 0.0,  # Temporary
+					"reconciliation_type": "Voucher Created" if is_new_voucher else "Matched",
 				},
 			)
 
@@ -574,6 +584,65 @@ def get_unreconciled_amount(payment_entry):
 	return frappe.db.get_value(
 		payment_entry.payment_document, payment_entry.payment_entry, "unreconciled_amount"
 	)
+
+
+@frappe.whitelist()
+def unreconcile_transaction(transaction_name: str | int):
+	"""
+	Unreconcile an entire bank transaction - this does not handle individual entries but clears the entire transaction
+
+	If the individual entries in the bank transaction are matched, just remove the payment entries
+	Else, cancel the individual entries
+	"""
+	transaction = frappe.get_doc("Bank Transaction", transaction_name)
+
+	vouchers_to_cancel = []
+
+	for entry in transaction.payment_entries:
+		if entry.reconciliation_type == "Voucher Created":
+			vouchers_to_cancel.append(
+				{
+					"doctype": entry.payment_document,
+					"name": entry.payment_entry,
+				}
+			)
+
+	transaction.remove_payment_entries()
+
+	# Any accounting vouchers that were created as a result of bank reconciliation will be cancelled
+
+	for voucher in vouchers_to_cancel:
+		frappe.get_doc(voucher["doctype"], voucher["name"]).cancel()
+
+
+@frappe.whitelist()
+def unreconcile_transaction_entry(bank_transaction_id: str | int, voucher_type: str, voucher_id: str | int):
+	"""
+	Removes a single payment entry from a bank transaction - for example only undoing one voucher instead of undoing the entire transaction
+	"""
+
+	bank_transaction = frappe.get_doc("Bank Transaction", bank_transaction_id)
+
+	# Find the voucher in the bank transaction and depending on the action, either remove it or cancel the voucher
+	for entry in bank_transaction.payment_entries:
+		if entry.payment_document == voucher_type and entry.payment_entry == voucher_id:
+			if entry.reconciliation_type == "Voucher Created":
+				frappe.get_doc(voucher_type, voucher_id).cancel()
+			else:
+				bank_transaction.remove_payment_entry(entry)
+				bank_transaction.save()
+
+	return {"success": True}
+
+
+def get_clearance_details(transaction, payment_entry, bt_allocations, gl_entries, gl_bank_account):
+	"""
+	There should only be one bank gl entry for a voucher, except for JE.
+	For JE, there can be multiple bank gl entries for the same account.
+	In this case, the allocable_amount will be the sum of amounts of all gl entries of the account.
+	There will be no gl entry for a Bank Transaction so return the unallocated amount.
+	Should only clear the voucher if all bank gl entries are allocated.
+	"""
 
 
 def get_bank_transaction_balance_on(bank_account, date):

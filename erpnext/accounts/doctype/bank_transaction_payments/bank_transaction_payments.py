@@ -22,7 +22,7 @@ class BankTransactionPayments(Document):
 		party: DF.Data | None
 		payment_document: DF.Link
 		payment_entry: DF.DynamicLink
-		payment_type: DF.Literal["Credit", "Debit"]
+		reconciliation_type: DF.Literal["Matched", "Voucher Created"]
 	# end: auto-generated types
 
 	pass
