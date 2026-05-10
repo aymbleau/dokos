@@ -77,6 +77,14 @@ class CodeList(Document):
 		self.publisher_id = getattr(root.find(".//Identification/Agency/Identifier"), "text", None)
 		self.url = getattr(root.find(".//Identification/LocationUri"), "text", None)
 
+	def from_peppol(self, root: "Element"):  # @dokos
+		"""Extract Code List details from Peppol XML"""
+		self.title = f"Peppol Participant Identifier Schemes v{root.get('version')}"
+		self.version = root.get("version")
+		self.canonical_uri = f"https://peppol.eu/code-lists/participant-identifier-schemes/{self.version}"
+		self.publisher = "OpenPeppol"
+		self.url = "https://docs.peppol.eu/edelivery/codelists/"
+
 
 def get_codes_for(code_list: str, doctype: str, name: str) -> tuple[str]:
 	"""Return the common code for a given record"""
