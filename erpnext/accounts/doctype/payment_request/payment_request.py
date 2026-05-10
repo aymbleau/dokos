@@ -142,9 +142,14 @@ class PaymentRequest(Document):
 		self.validate_payment_request_amount()
 		if self.payment_request_type == "Inward":
 			self.set_customer()
-			if self.get("payment_channel") != "Phone":  # @dokos
-				self.set_payment_url()
 			self.set_payment_gateway_from_mode_of_payment()
+			if (
+				self.payment_gateway
+				and not self.payment_url  # @dokos
+				and not _is_v2_gateway(self.payment_gateway)
+				and self.get("payment_channel") != "Phone"
+			):
+				self.set_payment_url()
 
 		if self.payment_request_type == "Outward":
 			self.set_supplier()
@@ -274,7 +279,7 @@ class PaymentRequest(Document):
 				# communications as the payment is initiated directly via phone channel
 				self.request_phone_payment()
 				return
-			else:
+			elif not self.payment_url:  # @dokos
 				# Legacy v1 URL payment
 				self.set_payment_request_url()
 				if not self.message:  # @dokos
@@ -531,6 +536,9 @@ class PaymentRequest(Document):
 	def set_payment_url(self):
 		# Keep for compatibility
 		self.set_payment_request_url()
+
+		if not self.payment_url:  # @dokos
+			self.payment_url = self.get_payment_request_base_url()  # @dokos
 
 	@property
 	def customer(self):
