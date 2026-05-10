@@ -11,6 +11,7 @@ import "./templates/visual_plant_floor_template.html";
 import "./plant_floor_visual/visual_plant";
 import "./controllers/taxes_and_totals";
 import "./controllers/transaction";
+import "./controllers/quality_inspection_dialog";
 import "./templates/item_selector.html";
 import "./templates/booking_credit_dashboard.html";
 import "./utils/item_selector";
@@ -40,10 +41,11 @@ import "./financial_statements.js";
 import "./projects/pm/ProjectManagementView.js";
 import "./sales_trends_filters.js";
 import "./purchase_trends_filters.js";
-import "./controllers/taxes_table_ui.js";
+import "./controllers/taxes_table_ui.js"; // @dokos
 import "./utils/item_pricing_dashboard.js"; // @dokos
 import "./utils/party_item_manager.js"; // @dokos
 import "./controllers/down_payments.js"; // @dokos
 import "./accounts/quick_payment_panel.js"; // @dokos
+import "./utils/naming_series_dialog.js";
 
 // import { sum } from 'frappe/public/utils/util.js'

@@ -186,6 +186,10 @@ frappe.ui.form.on("Work Order", {
 		erpnext.work_order.set_custom_buttons(frm);
 		frm.set_intro("");
 
+		if (!frm.is_new()) {
+			new erpnext.manufacturing.WorkOrderOperatorDashboard(frm).render();
+		}
+
 		frm.toggle_enable("use_multi_level_bom", !frm.doc.track_semi_finished_goods);
 
 		if (frm.doc.docstatus === 0 && !frm.is_new()) {

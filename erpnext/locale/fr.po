@@ -67946,4 +67946,220 @@ msgid "When enabled, it adds a cutoff date filter to Delivery Notes created in b
 msgstr ""
 
 msgid "Zero-Quantity Line Items"
-msgstr ""
+msgstr "Lignes d'articles à quantité nulle"
+
+msgid "Missing Required Filter"
+msgstr "Filtre obligatoire manquant"
+
+msgid "Unsupported Feature"
+msgstr "Fonctionnalité non prise en charge"
+
+msgid "Add Series Prefix"
+msgstr "Ajouter un préfixe de série"
+
+msgid "Allowed special characters are '/' and '-'"
+msgstr "Les caractères spéciaux autorisés sont '/' et '-'"
+
+msgid "Company Abbreviation (requires ERPNext to be installed)"
+msgstr "Abréviation de la société (nécessite l'installation d'ERPNext)"
+
+msgid "Configure Series"
+msgstr "Configurer les séries"
+
+msgid "Current Series"
+msgstr "Série actuelle"
+
+msgid "Day of month"
+msgstr "Jour du mois"
+
+msgid "Document Naming"
+msgstr "Nommage des documents"
+
+msgid "Fiscal Year (requires ERPNext to be installed)"
+msgstr "Exercice fiscal (nécessite l'installation d'ERPNext)"
+
+msgid "Naming Series for {0}"
+msgstr "Séries de nommage pour {0}"
+
+msgid "Naming Series options"
+msgstr "Options de séries de nommage"
+
+msgid "Naming Series updated"
+msgstr "Séries de nommage mises à jour"
+
+msgid "No naming series defined"
+msgstr "Aucune série de nommage définie"
+
+msgid "Not configured"
+msgstr "Non configuré"
+
+msgid "Optionally, set the number of digits in the series using dot (.) followed by hashes (#). For example, '.####' means that the series will have four digits. Default is five digits."
+msgstr "Optionnellement, définissez le nombre de chiffres dans la série en utilisant un point (.) suivi de dièses (#). Par exemple, '.####' signifie que la série comportera quatre chiffres. La valeur par défaut est cinq chiffres."
+
+msgid "Please add at least one naming series."
+msgstr "Veuillez ajouter au moins une série de nommage."
+
+msgid "Please select a transaction."
+msgstr "Veuillez sélectionner une transaction."
+
+msgid "Rules for configuring series"
+msgstr "Règles de configuration des séries"
+
+msgid "Supported Variables:"
+msgstr "Variables disponibles :"
+
+msgid "Week of the year"
+msgstr "Semaine de l'année"
+
+msgid "Year in 2 digits"
+msgstr "Année en 2 chiffres"
+
+msgid "Year in 4 digits"
+msgstr "Année en 4 chiffres"
+
+msgid "You can also use variables in the series name by putting them between (.) dots"
+msgstr "Vous pouvez également utiliser des variables dans le nom de la série en les plaçant entre des points (.)"
+
+msgid "fieldname on the document e.g."
+msgstr "Nom du champ dans le document, par ex."
+
+msgid "{0} Naming Series"
+msgstr "Séries de nommage {0}"
+
+msgid "Check the rows you want to inspect, then click Create."
+msgstr "Cochez les lignes que vous souhaitez inspecter, puis cliquez sur Créer."
+
+msgid "Create {0} Inspection(s)"
+msgstr "Créer {0} inspection(s)"
+
+msgid "Overall Status"
+msgstr "Statut général"
+
+msgid "Parent BOMs to Review"
+msgstr "Nomenclatures parentes à réviser"
+
+msgid "Quality Inspection {0} / {1}"
+msgstr "Contrôle qualité {0} / {1}"
+
+msgid "Reading"
+msgstr "Lecture"
+
+msgid "Skip"
+msgstr "Ignorer"
+
+msgid "Submit & Next"
+msgstr "Valider & Suivant"
+
+msgid "This BOM is used in the following parent BOMs: {0}. Please review them if this change affects their structure or quantities."
+msgstr "Cette nomenclature est utilisée dans les nomenclatures parentes suivantes : {0}. Veuillez les vérifier si cette modification affecte leur structure ou leurs quantités."
+
+msgid "{0} submitted"
+msgstr "{0} validé(e)"
+
+msgid "Delivered by Supplier"
+msgstr "Livré par le fournisseur"
+
+msgid "Is Packed Item"
+msgstr "Est un article conditionné"
+
+msgid "Additional Time (minutes)"
+msgstr "Temps supplémentaire (minutes)"
+
+msgid "Adds to the {0} min already recorded"
+msgstr "S'ajoute aux {0} min déjà enregistrées"
+
+msgid "Already recorded for this job card"
+msgstr "Déjà enregistré pour cette fiche de travail"
+
+msgid "Complete Job Card"
+msgstr "Terminer la fiche de travail"
+
+msgid "Completed Qty must be greater than 0"
+msgstr "La quantité complétée doit être supérieure à 0"
+
+msgid "Completing Job Card…"
+msgstr "Finalisation de la fiche de travail…"
+
+msgid "Creating Finished Goods…"
+msgstr "Création des produits finis…"
+
+msgid "Credit limit warning — submission may be blocked: {0}"
+msgstr "Avertissement limite de crédit — la validation peut être bloquée : {0}"
+
+msgid "Duration of this session"
+msgstr "Durée de cette session"
+
+msgid "Enter the duration to record for this session."
+msgstr "Saisissez la durée à enregistrer pour cette session."
+
+msgid "Error completing job card: {0}"
+msgstr "Erreur lors de la finalisation de la fiche de travail : {0}"
+
+msgid "Error creating finished goods: {0}"
+msgstr "Erreur lors de la création des produits finis : {0}"
+
+msgid "Error transferring materials: {0}"
+msgstr "Erreur lors du transfert des matières : {0}"
+
+msgid "Finished goods entry created: {0}"
+msgstr "Écriture de produits finis créée : {0}"
+
+msgid "Job Card {0} is already submitted"
+msgstr "La fiche de travail {0} est déjà validée"
+
+msgid "Materials transferred: {0}"
+msgstr "Matières transférées : {0}"
+
+msgid "No job cards yet."
+msgstr "Aucune fiche de travail pour l'instant."
+
+msgid "No time recorded yet for this job card."
+msgstr "Aucun temps enregistré pour cette fiche de travail."
+
+msgid "Open Stock Entry to Complete Manually"
+msgstr "Ouvrir l'écriture de stock pour compléter manuellement"
+
+msgid "Operator Dashboard"
+msgstr "Tableau de bord opérateur"
+
+msgid "Please wait"
+msgstr "Veuillez patienter"
+
+msgid "Pre-Submit Warning"
+msgstr "Avertissement avant validation"
+
+msgid "Pre-Submit Warning: Credit Limit"
+msgstr "Avertissement avant validation : Limite de crédit"
+
+msgid "Pre-Submit Warning: Packed Qty"
+msgstr "Avertissement avant validation : Quantité emballée"
+
+msgid "Preview Mode"
+msgstr "Mode aperçu"
+
+msgid "Production Progress"
+msgstr "Avancement de la production"
+
+msgid "Quantity must be greater than 0"
+msgstr "La quantité doit être supérieure à 0"
+
+msgid "Runs a preview check on save before submission without making any actual changes."
+msgstr "Effectue une vérification en aperçu à l'enregistrement avant validation, sans apporter de modifications réelles."
+
+msgid "The duration you enter below will be added to this total."
+msgstr "La durée que vous saisissez ci-dessous sera ajoutée à ce total."
+
+msgid "Transferring Materials…"
+msgstr "Transfert des matières…"
+
+msgid "complete"
+msgstr "terminé"
+
+msgid "min"
+msgstr "min"
+
+msgid "req"
+msgstr "req"
+
+msgid "transferred"
+msgstr "transféré"

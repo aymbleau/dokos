@@ -468,7 +468,7 @@ class Customer(TransactionBase, CRMNote):
 				)
 			)
 
-	def has_active_subscription(self) -> bool:
+	def has_active_subscription(self) -> bool:  # @dokos
 		"""
 		Checks if the customer has an active subscription
 		"""
@@ -478,8 +478,15 @@ class Customer(TransactionBase, CRMNote):
 			)
 		)
 
+	def get_notification_email(self):
+		"""Hook to return the target email address for notifications."""
+		if self.account_manager:
+			return frappe.db.get_value("User", self.account_manager, "email")
 
-def make_customer_from_contact(contact_doc, ignore_permissions=False):
+		return None
+
+
+def make_customer_from_contact(contact_doc, ignore_permissions=False):  # @dokos
 	customer_name = " ".join(
 		str(contact_doc.get(k, ""))
 		for k in ("first_name", "middle_name", "last_name")
