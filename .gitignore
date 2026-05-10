@@ -22,6 +22,10 @@ erpnext/public/node_modules
 # Aider AI Chat
 .aider*
 
+# Translations
+*.mo
+*.pot
+
 # Banking SPA
 erpnext/public/banking
 erpnext/www/banking.html
