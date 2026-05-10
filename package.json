@@ -1,6 +1,6 @@
 {
  "name": "erpnext",
- "description": "Open Source ERP System",
+ "description": "Open Source ERP System powered by the Dodock Framework",
  "repository": {
   "type": "git",
   "url": "git+https://gitlab.com/dokos/dokos.git"
@@ -11,9 +11,13 @@
  "bugs": {
   "url": "https://gitlab.com/dokos/dokos/issues"
  },
+ "scripts": {
+  "postinstall": "cd banking && yarn install",
+  "dev": "cd banking && yarn dev",
+  "build": "cd banking && yarn build"
+ },
  "devDependencies": {},
  "dependencies": {
   "onscan.js": "^1.5.2"
- },
- "scripts": {}
+ }
 }
