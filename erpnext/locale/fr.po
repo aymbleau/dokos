@@ -68169,3 +68169,1326 @@ msgstr "req"
 
 msgid "transferred"
 msgstr "transféré"
+
+msgid "1 invoice"
+msgstr "1 facture"
+
+msgid "3"
+msgstr "3"
+
+msgid "Accept Matching Rule"
+msgstr "Accepter la règle de correspondance"
+
+msgid "Accept the rule for the selected transaction"
+msgstr "Accepter la règle pour la transaction sélectionnée"
+
+msgid "Accepting the suggestion will reconcile both transactions."
+msgstr "Accepter la suggestion permettra de rapprocher les deux transactions."
+
+msgid "Account company does not match with the rule company."
+msgstr "La société du compte ne correspond pas à la société de la règle."
+
+msgid "Account is required"
+msgstr "Le compte est obligatoire"
+
+msgid "Action Type"
+msgstr "Type d'action"
+
+msgid "Add Row"
+msgstr "Ajouter une ligne"
+
+msgid "Add Rule"
+msgstr "Ajouter une règle"
+
+msgid "Add a charge to the payment entry with the difference amount"
+msgstr "Ajouter une charge à l'écriture de paiement avec le montant de la différence"
+
+msgid "Add a charge to the payment entry with the unallocated amount"
+msgstr "Ajouter une charge à l'écriture de paiement avec le montant non alloué"
+
+msgid "Add a row with the difference amount"
+msgstr "Ajouter une ligne avec le montant de la différence"
+
+msgid "Add all accounts that you want to split the transaction into."
+msgstr "Ajoutez tous les comptes dans lesquels vous souhaitez ventiler la transaction."
+
+msgid "Amount column has \"CR\"/\"DR\" values"
+msgstr "La colonne montant contient des valeurs \"CR\"/\"DR\""
+
+msgid "Amount column has positive/negative values"
+msgstr "La colonne montant contient des valeurs positives/négatives"
+
+msgid "Amount does not match the selected transaction"
+msgstr "Le montant ne correspond pas à la transaction sélectionnée"
+
+msgid "Amount matches the selected transaction"
+msgstr "Le montant correspond à la transaction sélectionnée"
+
+msgid "Any"
+msgstr "Tout"
+
+msgid "Any debit transaction with the keyword 'Bank Fee'."
+msgstr "Toute transaction de débit avec le mot-clé 'Frais bancaires'."
+
+msgid "Applies to deposits"
+msgstr "S'applique aux dépôts"
+
+msgid "Applies to withdrawals"
+msgstr "S'applique aux retraits"
+
+msgid "Applies to withdrawals and deposits"
+msgstr "S'applique aux retraits et aux dépôts"
+
+msgid "Are you sure you want to cancel this {} {}?"
+msgstr "Êtes-vous sûr de vouloir annuler ce {} {} ?"
+
+msgid "Are you sure you want to unmatch the voucher from this transaction?"
+msgstr "Êtes-vous sûr de vouloir dissocier le justificatif de cette transaction ?"
+
+msgid "Are you sure you want to unreconcile this transaction?"
+msgstr "Êtes-vous sûr de vouloir annuler le rapprochement de cette transaction ?"
+
+msgctxt "Do MMM YYYY"
+msgid "As of {0}"
+msgstr "Au {0}"
+
+msgid "Attachments"
+msgstr "Pièces jointes"
+
+msgid "Automatically run rules on unreconciled transactions"
+msgstr "Appliquer automatiquement les règles aux transactions non rapprochées"
+
+msgid "Back"
+msgstr "Retour"
+
+msgctxt "Do MMM YYYY"
+msgid "Balances as per bank statement before {0}"
+msgstr "Soldes du relevé bancaire avant le {0}"
+
+msgid "Bank Account Balance"
+msgstr "Solde du compte bancaire"
+
+msgid "Bank Charges, Salary, etc."
+msgstr "Frais bancaires, salaires, etc."
+
+msgid "Bank Entries Created"
+msgstr "Écritures bancaires créées"
+
+msgid "Bank Entry Created"
+msgstr "Écriture bancaire créée"
+
+msgid "Bank Entry Type"
+msgstr "Type d'écriture bancaire"
+
+msgid "Bank Fee, Salary, etc."
+msgstr "Frais bancaires, salaires, etc."
+
+msgid "Bank Statement Balance as per General Ledger"
+msgstr "Solde du relevé bancaire selon le grand livre"
+
+msgid "Bank Statement Import Log"
+msgstr "Journal d'import de relevé bancaire"
+
+msgid "Bank Statement Import Log Column Map"
+msgstr "Correspondance des colonnes du journal d'import de relevé bancaire"
+
+msgid "Bank Transaction Rule"
+msgstr "Règle de transaction bancaire"
+
+msgid "Bank Transaction Rule Accounts"
+msgstr "Comptes de la règle de transaction bancaire"
+
+msgid "Bank Transaction Rule Description Conditions"
+msgstr "Conditions de description de la règle de transaction bancaire"
+
+msgid "Bank account credit for withdrawal"
+msgstr "Crédit du compte bancaire pour un retrait"
+
+msgid "Bank account debit for deposit"
+msgstr "Débit du compte bancaire pour un dépôt"
+
+msgid "Bank statement imported."
+msgstr "Relevé bancaire importé."
+
+msgid "Based on the above entries, the balance amount (debit or credit) will be set for the last row to balance the journal entry."
+msgstr "Sur la base des écritures ci-dessus, le montant de solde (débit ou crédit) sera défini sur la dernière ligne pour équilibrer l'écriture de journal."
+
+msgid "Below is a list of all accounting entries posted against the bank account {0} between {1} and {2}."
+msgstr "Vous trouverez ci-dessous la liste de toutes les écritures comptables enregistrées sur le compte bancaire {0} entre le {1} et le {2}."
+
+msgid "Below is a list of all bank transactions imported in the system for the bank account {0} between {1} and {2}."
+msgstr "Vous trouverez ci-dessous la liste de toutes les transactions bancaires importées dans le système pour le compte bancaire {0} entre le {1} et le {2}."
+
+msgid "Below is a list of all entries posted against the bank account {0} which have not been cleared till {1}."
+msgstr "Vous trouverez ci-dessous la liste de toutes les écritures enregistrées sur le compte bancaire {0} qui n'ont pas été pointées jusqu'au {1}."
+
+msgid "Beta"
+msgstr "Bêta"
+
+msgid "Bulk Bank Entry"
+msgstr "Écriture bancaire groupée"
+
+msgid "Bulk Payment"
+msgstr "Paiement groupé"
+
+msgid "Bulk Transfer"
+msgstr "Virement groupé"
+
+msgid "Calculated Bank Statement Balance"
+msgstr "Solde bancaire calculé"
+
+msgid "Cannot set quantity less than delivered quantity."
+msgstr "Impossible de définir une quantité inférieure à la quantité livrée."
+
+msgid "Cannot set quantity less than received quantity."
+msgstr "Impossible de définir une quantité inférieure à la quantité reçue."
+
+msgid "Check"
+msgstr "Chèque"
+
+msgid "Checks and Deposits incorrectly cleared"
+msgstr "Chèques et dépôts incorrectement compensés"
+
+msgid "Cheque/Reference Number"
+msgstr "Numéro de chèque/référence"
+
+msgid "Classify As"
+msgstr "Classer comme"
+
+msgid "Clearance date updated"
+msgstr "Date de rapprochement mise à jour"
+
+msgid "Cleared"
+msgstr "Lettré"
+
+msgid "Click to pay in full."
+msgstr "Cliquez pour payer en totalité."
+
+msgid "Click to set the closing balance as per statement"
+msgstr "Cliquez pour définir le solde de clôture selon le relevé"
+
+msgctxt "Do MMMM YYYY"
+msgid "Closing Balance as of {}"
+msgstr "Solde de clôture au {}"
+
+msgid "Closing Balance as per statement"
+msgstr "Solde de clôture selon le relevé"
+
+msgid "Closing Balance as per system"
+msgstr "Solde de clôture selon le système"
+
+msgid "Closing balance as per system"
+msgstr "Solde de clôture selon le système"
+
+msgid "Closing balance deleted."
+msgstr "Solde de clôture supprimé."
+
+msgid "Closing balance is required."
+msgstr "Le solde de clôture est requis."
+
+msgctxt "Do MMM YYYY"
+msgid "Closing balance on bank statement as of {0}"
+msgstr "Solde de clôture sur le relevé bancaire au {0}"
+
+msgid "Closing balance set."
+msgstr "Solde de clôture défini."
+
+msgid "Column Mapping"
+msgstr "Correspondance des colonnes"
+
+msgid "Column Name"
+msgstr "Nom de la colonne"
+
+msgid "Company is required"
+msgstr "La société est requise"
+
+msgid "Complete Match"
+msgstr "Correspondance complète"
+
+msgid "Configure Accounts"
+msgstr "Configurer les comptes"
+
+msgid "Configure Accounts for Bank Entry"
+msgstr "Configurer les comptes pour l'écriture bancaire"
+
+msgid "Configure Bank Accounts"
+msgstr "Configurer les comptes bancaires"
+
+msgid "Configure match filters for vouchers"
+msgstr "Configurer les filtres de correspondance pour les pièces justificatives"
+
+msgid "Configure rules to save time when reconciling transactions."
+msgstr "Configurez des règles pour gagner du temps lors du rapprochement des transactions."
+
+msgid "Configure settings for the banking module"
+msgstr "Configurer les paramètres du module bancaire"
+
+msgid "Conflicting Transactions"
+msgstr "Transactions conflictuelles"
+
+msgid "Contains"
+msgstr "Contient"
+
+msgid "Copied to clipboard"
+msgstr "Copié dans le presse-papiers"
+
+msgid "Cost Center is required"
+msgstr "Le centre de coût est requis"
+
+msgid "Create Bank Entry against"
+msgstr "Créer une écriture bancaire pour"
+
+msgid "Create New {0}"
+msgstr "Créer un(e) nouveau/nouvelle {0}"
+
+msgid "Create a journal entry for expenses, income or split transactions"
+msgstr "Créer une écriture de journal pour les dépenses, les revenus ou les transactions fractionnées"
+
+msgid "Create a new entry based on the rule"
+msgstr "Créer une nouvelle écriture basée sur la règle"
+
+msgid "Create a new rule to automatically classify transactions."
+msgstr "Créer une nouvelle règle pour classer automatiquement les transactions."
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Debit/Credit"
+msgstr "Débit/Crédit"
+
+msgid "Debits"
+msgstr "Débits"
+
+msgid "Deleting closing balance..."
+msgstr "Suppression du solde de clôture..."
+
+msgid "Deleting rule..."
+msgstr "Suppression de la règle..."
+
+msgid "Deliver (Dropship)"
+msgstr "Livrer (livraison directe)"
+
+msgid "Delivered Qty cannot be increased by more than {0} for item {1}"
+msgstr "La quantité livrée ne peut pas être augmentée de plus de {0} pour l'article {1}"
+
+msgid "Delivered Qty cannot be reduced by more than {0} for item {1}"
+msgstr "La quantité livrée ne peut pas être réduite de plus de {0} pour l'article {1}"
+
+msgid "Description Rules"
+msgstr ""
+
+msgid "Detected Amount Format"
+msgstr ""
+
+msgid "Detected Date Format"
+msgstr ""
+
+msgid "Detected Header Index"
+msgstr ""
+
+msgid "Detected Transaction Ending Index"
+msgstr ""
+
+msgid "Detected Transaction Starting Index"
+msgstr ""
+
+msgid "Disabled Bank Account"
+msgstr ""
+
+msgid "Do not import"
+msgstr ""
+
+msgid "Drag to reorder"
+msgstr ""
+
+msgid "Drop a file here, or click to select a file"
+msgstr ""
+
+msgid "Drop some files here, or click to select files"
+msgstr ""
+
+msgid "Edit this rule"
+msgstr ""
+
+msgid "Enable automatic party matching"
+msgstr ""
+
+msgid "Enable party name/description fuzzy matching"
+msgstr ""
+
+msgid "Ends With"
+msgstr ""
+
+msgid "Ends with"
+msgstr ""
+
+msgctxt "Do MMM YYYY"
+msgid "Enter the closing balance you see in your bank statement for {0} as of the {1}"
+msgstr ""
+
+msgid "Entries below have a posting date after {0} but the clearance date is before {1}."
+msgstr ""
+
+msgid "Error uploading attachments"
+msgstr ""
+
+msgid "Example"
+msgstr ""
+
+msgid "Example: If the transaction amount is 200, then this will be calculated as {} = {}"
+msgstr ""
+
+msgid "Existing transactions in the system belonging to the same bank account and date range"
+msgstr ""
+
+msgid "Failed to delete closing balance."
+msgstr ""
+
+msgid "Failed to delete rule."
+msgstr ""
+
+msgid "Failed to run rules evaluation"
+msgstr ""
+
+msgid "Failed to update auto classify transactions settings"
+msgstr ""
+
+msgid "Failed to update rule priorities"
+msgstr ""
+
+msgid "File"
+msgstr ""
+
+msgid "Filter by amount"
+msgstr ""
+
+msgid "For example, if set to 4, the system will try to find matching transactions in other banks 4 days before and after the transaction date. This is because transactions can clear on different days on different bank accounts."
+msgstr ""
+
+msgid "For example, if set to 4, the system will try to find matching transfer transactions in other banks 4 days before and after the transaction date. This is because transactions can clear on different days on different bank accounts."
+msgstr ""
+
+msgid "Force Clear"
+msgstr ""
+
+msgid "Force Clear Voucher"
+msgstr ""
+
+msgid "Force evaluate all"
+msgstr ""
+
+msgid "Force re-evaluate all unreconciled transactions, even if they were previously evaluated"
+msgstr ""
+
+msgid "GL Account"
+msgstr ""
+
+msgid "Get around the system quickly with keyboard shortcuts"
+msgstr ""
+
+msgid "Go to <a href='/banking/statement-importer' target='_blank' style='text-decoration: underline;'>Bank Statement Importer</a> in the Banking module to use this importer."
+msgstr ""
+
+msgid "Go to Desktop"
+msgstr ""
+
+msgid "Go to the <a href='/banking' target='_blank' style='text-decoration: underline;'>Banking module</a> to setup this rule."
+msgstr ""
+
+msgid "Header Text"
+msgstr ""
+
+msgid "If a party cannot be matched by account number or IBAN, the system will try fuzzy matching using the party name and transaction description."
+msgstr ""
+
+msgid "If checked, journal entries made using bank reconciliation will be of type \"Credit Card Entry\""
+msgstr ""
+
+msgid "If enabled, rule matching algorithm will run every hour"
+msgstr ""
+
+msgid "If rule matches, then:"
+msgstr ""
+
+msgid "If your bank statement shows a different closing balance, it is because all transactions have not reconciled yet."
+msgstr ""
+
+msgid "Import Bank Statement"
+msgstr ""
+
+msgid "Import template should be of type .csv, .xlsx or .xls"
+msgstr ""
+
+msgid "Import your bank statement to get started."
+msgstr ""
+
+msgid "Import {0} transactions"
+msgstr ""
+
+msgid "Imported On"
+msgstr ""
+
+msgid "Importing {0} transactions"
+msgstr ""
+
+msgid "Importing..."
+msgstr ""
+
+msgid "In this case, the amount will be calculated as 25% of the transaction amount. If the transaction amount is 200, then this will be calculated as 200 * 0.25 = 50."
+msgstr ""
+
+msgid "Incorrectly Cleared Entries"
+msgstr ""
+
+msgid "Incorrectly cleared entries as per the report."
+msgstr ""
+
+msgid "Index"
+msgstr ""
+
+msgid "Invalid Bank Account"
+msgstr ""
+
+msgid "Invalid File Type"
+msgstr ""
+
+msgid "Invalid regex pattern."
+msgstr ""
+
+msgid "Invoice No"
+msgstr ""
+
+msgid "Is Credit Card"
+msgstr ""
+
+msgid "Is Rule Evaluated"
+msgstr ""
+
+msgid "It takes into account all the transactions that have been posted and subtracts the transactions that have not cleared yet."
+msgstr ""
+
+msgid "It's all good!"
+msgstr ""
+
+msgid "Item {0} has no changes in delivered quantity. Please unselect the row if you do not wish to update its quantity."
+msgstr ""
+
+msgid "Journal Template Accounts"
+msgstr ""
+
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+msgid "Last Fiscal Year"
+msgstr ""
+
+msgid "Last Quarter"
+msgstr ""
+
+msgid "Last Synced Transaction"
+msgstr ""
+
+msgid "Last Week"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Maps To"
+msgstr ""
+
+msgid "Match"
+msgstr ""
+
+msgid "Match and Reconcile"
+msgstr ""
+
+msgid "Match or Create"
+msgstr ""
+
+msgid "Match transfers within 'N' days"
+msgstr ""
+
+msgid "Matched"
+msgstr ""
+
+msgid "Matched Transaction Rule"
+msgstr ""
+
+msgid "Matched by rule"
+msgstr ""
+
+msgid "Matching Rules"
+msgstr ""
+
+msgid "Maximum Amount"
+msgstr ""
+
+msgid "Min amount cannot be greater than max amount."
+msgstr ""
+
+msgid "Minimum Amount"
+msgstr ""
+
+msgid "Multiple Accounts"
+msgstr ""
+
+msgid "Multiple Accounts (Journal Template)"
+msgstr ""
+
+msgid "New Rule"
+msgstr ""
+
+msgid "No Match"
+msgstr ""
+
+msgid "No accounts configured"
+msgstr ""
+
+msgid "No accounts found."
+msgstr ""
+
+msgid "No bank accounts found"
+msgstr ""
+
+msgid "No bank statements imported yet"
+msgstr ""
+
+msgid "No bank transactions found"
+msgstr ""
+
+msgid "No company found."
+msgstr ""
+
+msgid "No entries found"
+msgstr ""
+
+msgid "No entries with a payment document in this list."
+msgstr ""
+
+msgid "No invoice linked"
+msgstr ""
+
+msgid "No reconciliation actions found"
+msgstr ""
+
+msgid "No results found."
+msgstr ""
+
+msgid "No rows to display."
+msgstr ""
+
+msgid "No rules setup yet"
+msgstr ""
+
+msgid "No transaction selected"
+msgstr ""
+
+msgid "No transactions found for the given filters."
+msgstr ""
+
+msgid "No unreconciled transactions found"
+msgstr ""
+
+msgid "No vouchers found for this transaction"
+msgstr ""
+
+msgid "Not Cleared"
+msgstr ""
+
+msgid "Not Reconciled"
+msgstr ""
+
+msgid "Number of Transactions"
+msgstr ""
+
+msgid "Number of days to consider for matching transfers across bank accounts"
+msgstr ""
+
+msgid "Number of days to match transfers"
+msgstr ""
+
+msgid "Open the settings dialog"
+msgstr ""
+
+msgid "Open {0} in a new tab"
+msgstr ""
+
+msgid "Outstanding Checks and Deposits to clear"
+msgstr ""
+
+msgid "Paid From"
+msgstr ""
+
+msgid "Paid From (GL Account)"
+msgstr ""
+
+msgid "Paid To"
+msgstr ""
+
+msgid "Paid To (GL Account)"
+msgstr ""
+
+msgid "Paid to"
+msgstr ""
+
+msgid "Partial Match"
+msgstr ""
+
+msgid "Party Account No."
+msgstr ""
+
+msgid "Party IBAN"
+msgstr ""
+
+msgid "Party Name/Account Holder"
+msgstr ""
+
+msgid "Party account is required to create a payment entry."
+msgstr ""
+
+msgid "Party is required"
+msgstr ""
+
+msgid "Party is required create a payment entry."
+msgstr ""
+
+msgid "Party type is required to create a payment entry."
+msgstr ""
+
+msgid "Payment Details"
+msgstr ""
+
+msgid "Payment Entry Created"
+msgstr ""
+
+msgid "Payment Recorded"
+msgstr ""
+
+msgid "Permission Denied"
+msgstr ""
+
+msgid "Please add an account for the Bank Entry rule."
+msgstr ""
+
+msgid "Please configure accounts for the Bank Entry rule."
+msgstr ""
+
+msgid "Please review the details below and click the 'Import' button to proceed."
+msgstr ""
+
+msgid "Please select a bank account to view the bank clearance summary."
+msgstr ""
+
+msgid "Please select a bank account to view the bank reconciliation statement."
+msgstr ""
+
+msgid "Please select a bank and set the date range"
+msgstr ""
+
+msgid "Please select at least one item to update delivered quantity."
+msgstr ""
+
+msgid "Please select dates to view the bank clearance summary."
+msgstr ""
+
+msgid "Please select dates to view the bank reconciliation statement."
+msgstr ""
+
+msgid "Posted On"
+msgstr ""
+
+msgid "Posting date does not match the selected transaction"
+msgstr ""
+
+msgid "Posting date matches the selected transaction"
+msgstr ""
+
+msgid "Preferences"
+msgstr ""
+
+msgid "Preferences updated"
+msgstr ""
+
+msgid "Preview Transactions"
+msgstr ""
+
+msgid "Previous Imports"
+msgstr ""
+
+msgid "Q1"
+msgstr ""
+
+msgid "Q2"
+msgstr ""
+
+msgid "Q3"
+msgstr ""
+
+msgid "Q4"
+msgstr ""
+
+msgid "Quantities updated successfully."
+msgstr ""
+
+msgid "Received from"
+msgstr ""
+
+msgid "Recommended Action"
+msgstr ""
+
+msgid "Reconciliation History"
+msgstr ""
+
+msgid "Reconciliation Type"
+msgstr ""
+
+msgid "Reconciling"
+msgstr ""
+
+msgid "Record a bank journal entry for expenses, income or split transactions"
+msgstr ""
+
+msgid "Record a journal entry for expenses, income or split transactions"
+msgstr ""
+
+msgid "Record a journal entry for expenses, income or split transactions."
+msgstr ""
+
+msgid "Record a payment against a customer or supplier"
+msgstr ""
+
+msgid "Record a payment entry against a customer or supplier"
+msgstr ""
+
+msgid "Record a transfer between two bank accounts"
+msgstr ""
+
+msgid "Record an internal transfer to another bank/credit card/cash account"
+msgstr ""
+
+msgid "Record an internal transfer to another bank/credit card/cash account."
+msgstr ""
+
+msgid "Ref"
+msgstr ""
+
+msgid "Ref."
+msgstr ""
+
+msgid "Reference #"
+msgstr ""
+
+msgid "Reference Date is required"
+msgstr ""
+
+msgid "Reference date does not match the selected transaction"
+msgstr ""
+
+msgid "Reference date matches the selected transaction"
+msgstr ""
+
+msgid "Reference does not match the selected transaction"
+msgstr ""
+
+msgid "Reference is required"
+msgstr ""
+
+msgid "Reference matches the selected transaction"
+msgstr ""
+
+msgid "Reference matches the selected transaction partially"
+msgstr ""
+
+msgid "Regex"
+msgstr ""
+
+msgid "Reset Clearing Date"
+msgstr ""
+
+msgid "Rule Name"
+msgstr ""
+
+msgid "Rule created successfully"
+msgstr ""
+
+msgid "Rule deleted."
+msgstr ""
+
+msgid "Rule matched based on transaction description and other criteria."
+msgstr ""
+
+msgid "Rule name is required"
+msgstr ""
+
+msgid "Rule priorities updated"
+msgstr ""
+
+msgid "Rule updated."
+msgstr ""
+
+msgid "Rules evaluation completed"
+msgstr ""
+
+msgid "Rules evaluation started"
+msgstr ""
+
+msgid "Rules to match against the transaction description"
+msgstr ""
+
+msgid "Run Rules"
+msgstr ""
+
+msgid "Run on new transactions"
+msgstr ""
+
+msgid "Run rules automatically"
+msgstr ""
+
+msgid "Run rules on unreconciled transactions that haven't been evaluated yet"
+msgstr ""
+
+msgid "Running..."
+msgstr ""
+
+msgid "Same day"
+msgstr ""
+
+msgid "Save the currently opened form"
+msgstr ""
+
+msgid "Scheduled job disabled. Transactions will not be auto classified."
+msgstr ""
+
+msgid "Scheduled job enabled. Transactions will be auto classified."
+msgstr ""
+
+msgid "Search Results"
+msgstr ""
+
+msgid "Search account..."
+msgstr ""
+
+msgid "Search company..."
+msgstr ""
+
+msgid "Search transactions"
+msgstr ""
+
+msgid "Select Account"
+msgstr ""
+
+msgid "Select a bank account to reconcile"
+msgstr ""
+
+msgid "Select a transaction to match and reconcile with vouchers"
+msgstr ""
+
+msgid "Select all"
+msgstr ""
+
+msgid "Select date"
+msgstr ""
+
+msgid "Select number of days"
+msgstr ""
+
+msgid "Select row {0}"
+msgstr ""
+
+msgid "Separate columns for withdrawal and deposit"
+msgstr ""
+
+msgid "Set Dropship Items Delivered Quantity"
+msgstr ""
+
+msgid "Set closing balance as per bank statement"
+msgstr ""
+
+msgid "Set the clearance date for this voucher without reconciling with a bank transaction."
+msgstr ""
+
+msgid "Set up rules to automatically classify transactions. Drag and drop rules to reorder their priority."
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
+
+msgid "Show Only Exact Amount"
+msgstr ""
+
+msgid "Single Account"
+msgstr ""
+
+msgid "Spent"
+msgstr ""
+
+msgid "Split across {} accounts"
+msgstr ""
+
+msgid "Starts With"
+msgstr ""
+
+msgid "Starts with"
+msgstr ""
+
+msgid "Statement Details"
+msgstr ""
+
+msgid "Statement File"
+msgstr ""
+
+msgid "Statement Format"
+msgstr ""
+
+msgid "Statement Import Instructions"
+msgstr ""
+
+msgid "Suggest creating a"
+msgstr ""
+
+msgid "Suggested"
+msgstr ""
+
+msgid "Suggested Transfer to {0}"
+msgstr ""
+
+msgid "Switch between light, dark, or system theme"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "The amount format detected in the statement file. This is used to parse the deposit and withdrawal values from each row."
+msgstr ""
+
+msgid "The bank account is disabled. Please enable it"
+msgstr ""
+
+msgid "The bank account is not a company account. Please select a company account"
+msgstr ""
+
+msgid "The date format detected in the statement file. This is used to parse the date values."
+msgstr ""
+
+msgid "The date of the transaction"
+msgstr ""
+
+msgid "The description of the transaction"
+msgstr ""
+
+msgid "The document has been created and reconciled. Uploading attachments..."
+msgstr ""
+
+msgid "The file should contain the following columns with a distinct header row. You can upload most bank statements as is without changing the columns."
+msgstr ""
+
+msgid "The invoice is not fully allocated as there is a difference of {0}."
+msgstr ""
+
+msgid "The last account row must not have any debit or credit amounts set."
+msgstr ""
+
+msgid "The opening balance might not match your bank statement. Would you like to reconcile them?"
+msgstr ""
+
+msgid "The reference number of the transaction"
+msgstr ""
+
+msgid "The system found a mirror transaction ({0}) in another account with the same amount and date."
+msgstr ""
+
+msgid "The system will attempt to automatically match a party to a bank transaction based on account number or IBAN."
+msgstr ""
+
+msgid "The withdrawal or deposit amounts - only required if there's no amount column."
+msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "There are no accounting entries in the system for the selected account and dates."
+msgstr ""
+
+msgid "There are no entries in the system where the clearance date is before the posting date."
+msgstr ""
+
+msgid "There are no transactions in the system for the selected bank account and dates that match the filters."
+msgstr ""
+
+msgid "There are {0} unreconciled transactions before {1}."
+msgstr ""
+
+msgid "There is one unreconciled transaction before {0}."
+msgstr ""
+
+msgid "There was an error while importing the bank statement."
+msgstr ""
+
+msgid "There was an error while performing the action."
+msgstr ""
+
+msgid "This Fiscal Year"
+msgstr ""
+
+msgid "This Quarter"
+msgstr ""
+
+msgid "This Week"
+msgstr ""
+
+msgid "This can contain \"CR\"/\"DR\" values or positive/negative values. You could also have a separate column for CR/DR."
+msgstr ""
+
+msgid "This is a formula based value."
+msgstr ""
+
+msgid "This is auto computed to balance the journal entry."
+msgstr ""
+
+msgid "This is not a valid formula. Check the variable used in the formula."
+msgstr ""
+
+msgid "This is required"
+msgstr ""
+
+msgid "This is the bank account entry. You cannot edit it."
+msgstr ""
+
+msgid "This is the last row. It will be auto populated based on the bank transaction."
+msgstr ""
+
+msgid "This is the row for the bank account. It will be auto populated based on the bank transaction."
+msgstr ""
+
+msgid "This is what the system expects the closing balance to be in your bank statement."
+msgstr ""
+
+msgid "This report shows all entries in the system where the <strong>clearance date is before the posting date</strong> which is incorrect."
+msgstr ""
+
+msgid "This screen is not supported on mobile devices."
+msgstr ""
+
+msgid "This transaction has been reconciled with the following document(s):"
+msgstr ""
+
+msgid "This will automatically run transaction matching rules on unreconciled transactions every hour."
+msgstr ""
+
+msgid "This will be auto-populated if not set."
+msgstr ""
+
+msgid "This will just suggest creating a new entry, and will not automatically create it."
+msgstr ""
+
+msgid "To select more than one transaction at a time, press and hold the shift key."
+msgstr ""
+
+msgid "Total Credit Transactions"
+msgstr ""
+
+msgid "Total Credits"
+msgstr ""
+
+msgid "Total Debit Transactions"
+msgstr ""
+
+msgid "Total Debits"
+msgstr ""
+
+msgid "Transaction Dates"
+msgstr ""
+
+msgid "Transaction Matching Rules"
+msgstr ""
+
+msgid "Transaction Unreconciled"
+msgstr ""
+
+msgid "Transaction actions work when one or more unreconciled transactions are selected."
+msgstr ""
+
+msgid "Transaction type column has \"C\"/\"D\" values"
+msgstr ""
+
+msgid "Transaction type column has \"CR\"/\"DR\" values"
+msgstr ""
+
+msgid "Transaction type column has \"Deposit\"/\"Withdrawal\" values"
+msgstr ""
+
+msgid "Transactions to be imported into the system"
+msgstr ""
+
+msgid "Transfer Account"
+msgstr ""
+
+msgid "Transfer Recorded"
+msgstr ""
+
+msgid "Transferred Out"
+msgstr ""
+
+msgid "Transferred from"
+msgstr ""
+
+msgid "Transferred to"
+msgstr ""
+
+msgid "Try adjusting your search or filter criteria."
+msgstr ""
+
+msgid "Try the {0} for a better experience."
+msgstr ""
+
+msgid "Type of check"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Undo Transaction Reconciliation"
+msgstr ""
+
+msgid "Undo {}?"
+msgstr ""
+
+msgid "Unmatch Transaction?"
+msgstr ""
+
+msgid "Unmatched"
+msgstr ""
+
+msgid "Unreconcile"
+msgstr ""
+
+msgid "Unreconciled Transactions"
+msgstr ""
+
+msgid "Updating..."
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
+msgid "Upload your bank statement file to start the import process. We support CSV, and XLSX files."
+msgstr ""
+
+msgid "Uploading..."
+msgstr ""
+
+msgid "Use Suggestion"
+msgstr ""
+
+msgid "Variable"
+msgstr ""
+
+msgid "View Instructions"
+msgstr ""
+
+msgid "View all reconciliation actions taken in this session"
+msgstr ""
+
+msgid "View all reconciliation actions taken in this session."
+msgstr ""
+
+msgid "View older transaction"
+msgstr ""
+
+msgid "View older transactions"
+msgstr ""
+
+msgid "View transaction"
+msgstr ""
+
+msgid "View transactions"
+msgstr ""
+
+msgid "Voucher Created"
+msgstr ""
+
+msgid "Voucher Name"
+msgstr ""
+
+msgid "We support uploading CSV, XLSX and XLS files. Please make sure the file contains the correct columns."
+msgstr ""
+
+msgid "We've auto-detected the details of the statement file."
+msgstr ""
+
+msgid "We've found 1 existing transaction in the system that conflicts with the transactions in the statement file. Are you sure you want to proceed with the import?"
+msgstr ""
+
+msgid "We've found 1 transaction in the statement file that will be imported into the system. Please review the details below and click the 'Import' button to proceed."
+msgstr ""
+
+msgid "We've found {0} existing transactions in the system that conflict with the transactions in the statement file. Are you sure you want to proceed with the import?"
+msgstr ""
+
+msgid "Will be auto-populated"
+msgstr ""
+
+msgid "Within 1 day"
+msgstr ""
+
+msgid "Within 2 days"
+msgstr ""
+
+msgid "Within 3 days"
+msgstr ""
+
+msgid "Within 4 days"
+msgstr ""
+
+msgid "Within 5 days"
+msgstr ""
+
+msgid "You can also add credit or debit values to pre-fill - these support both static values (like 200) or formulas (like transaction_amount * 0.25)."
+msgstr ""
+
+msgid "You can reset the clearing dates of these entries here."
+msgstr ""
+
+msgid "You can set up the rule to split the transaction across multiple accounts."
+msgstr ""
+
+msgid "You do not have permission to import and submit bank transactions"
+msgstr ""
+
+msgid "You do not have permission to import bank transactions"
+msgstr ""
+
+msgid "You have not added any bank accounts to your company."
+msgstr ""
+
+msgid "You have not performed any reconciliations in this session yet."
+msgstr ""
+
+msgid "e.g. Bank Charges"
+msgstr ""
+
+msgid "reconciled"
+msgstr ""
+
+msgid "transaction"
+msgstr ""
+
+msgid "transaction selected"
+msgstr ""
+
+msgid "transactions"
+msgstr ""
+
+msgid "transactions selected"
+msgstr ""
+
+msgctxt "Do MMMM YYYY"
+msgid "{0} to {1}"
+msgstr ""
+
+msgid "{0} transactions will be imported into the system. Please review the details below and click the 'Import' button to proceed."
+msgstr ""
+
+msgid "{} invoices"
+msgstr ""
