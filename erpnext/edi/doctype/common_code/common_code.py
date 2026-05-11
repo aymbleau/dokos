@@ -81,6 +81,27 @@ class CommonCode(Document):
 
 		self.additional_data = etree.tostring(xml_element, encoding="unicode", pretty_print=True)
 
+	def from_peppol(self, column_map: dict, xml_element: "etree.Element"):  # @dokos
+		"""Populate the Common Code document from a Peppol XML element"""
+		title_column = column_map.get("title")
+		code_column = column_map["code"]
+		description_column = column_map.get("description")
+
+		def get_val(col):
+			return xml_element.get(col) or getattr(xml_element.find(f"./{col}"), "text", None)
+
+		self.common_code = get_val(code_column)
+
+		if title_column:
+			self.title = get_val(title_column) or self.common_code
+		else:
+			self.title = self.common_code
+
+		if description_column:
+			self.description = get_val(description_column)
+
+		self.additional_data = etree.tostring(xml_element, encoding="unicode", pretty_print=True)
+
 
 def simple_hash(input_string, length=6):
 	return hashlib.blake2b(input_string.encode(), digest_size=length // 2).hexdigest()
@@ -92,21 +113,33 @@ def import_genericode(code_list: str, file_name: str, column_map: dict, filters:
 	file_doc.check_permission("read")
 	root = parse_genericode_content(file_doc.get_content(encodings=()))
 
-	# Construct the XPath expression
-	xpath_expr = ".//SimpleCodeList/Row"
-	filter_conditions = [
-		f"Value[@ColumnRef='{column_ref}']/SimpleValue='{value}'"
-		for column_ref, value in (filters or {}).items()
-	]
-	if filter_conditions:
-		xpath_expr += "[" + " and ".join(filter_conditions) + "]"
+	if root.tag == "participant-identifier-schemes":  # @dokos
+		xpath_expr = ".//participant-identifier-scheme"
+		filter_conditions = []
+		for column_ref, value in (filters or {}).items():
+			filter_conditions.append(f"(@{column_ref}='{value}' or {column_ref}='{value}')")
+
+		if filter_conditions:
+			xpath_expr += "[" + " and ".join(filter_conditions) + "]"
+	else:
+		# Construct the XPath expression
+		xpath_expr = ".//SimpleCodeList/Row"
+		filter_conditions = [
+			f"Value[@ColumnRef='{column_ref}']/SimpleValue='{value}'"
+			for column_ref, value in (filters or {}).items()
+		]
+		if filter_conditions:
+			xpath_expr += "[" + " and ".join(filter_conditions) + "]"
 
 	elements = root.xpath(xpath_expr)
 	total_elements = len(elements)
 	for i, xml_element in enumerate(elements, start=1):
 		common_code: CommonCode = frappe.new_doc("Common Code")
 		common_code.code_list = code_list
-		common_code.from_genericode(column_map, xml_element)
+		if root.tag == "participant-identifier-schemes":  # @dokos
+			common_code.from_peppol(column_map, xml_element)
+		else:
+			common_code.from_genericode(column_map, xml_element)
 		common_code.save()
 		frappe.publish_progress(i / total_elements * 100, title=_("Importing Common Codes"))
 
