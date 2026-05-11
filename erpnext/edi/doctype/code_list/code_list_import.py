@@ -103,7 +103,14 @@ def import_genericode_content(
 	root = parse_genericode_content(content)
 
 	# Extract the name (CanonicalVersionUri) from the parsed XML
-	name = root.find(".//CanonicalVersionUri").text
+	name_element = root.find(".//CanonicalVersionUri")
+	if name_element is not None:
+		name = name_element.text
+	elif root.tag == "participant-identifier-schemes":  # @dokos
+		name = f"Peppol Participant Identifier Schemes v{root.get('version')}"
+	else:
+		frappe.throw(_("The uploaded file could not be recognized as a valid code list format."))
+
 	docname = docname or name
 
 	if frappe.db.exists(doctype, docname):
@@ -114,20 +121,27 @@ def import_genericode_content(
 		# Create a new Code List document with the extracted name
 		code_list = frappe.new_doc(doctype)
 		code_list.name = name
+	if root.tag == "participant-identifier-schemes":  # @dokos
+		code_list.from_peppol(root)
+	else:
+		code_list.from_genericode(root)
 
-	code_list.from_genericode(root)
 	code_list.save()
 
 	file_doc = save_file(
-		fname=file_name,
-		content=content,
-		dt=doctype,
-		dn=code_list.name,
+		docname,
+		content,
+		doctype,
+		code_list.name,
 		is_private=1,
+		decode=False,
 	)
 
 	# Get available columns and example values
-	columns, example_values, filterable_columns = get_genericode_columns_and_examples(root)
+	if root.tag == "participant-identifier-schemes":  # @dokos
+		columns, example_values, filterable_columns = get_peppol_columns_and_examples(root)
+	else:
+		columns, example_values, filterable_columns = get_genericode_columns_and_examples(root)
 
 	return {
 		"code_list": code_list.name,
@@ -202,6 +216,48 @@ def get_genericode_columns_and_examples(root):
 				continue
 
 			example_values[column_id].append(escape_html(simple_value.text))
+
+	filterable_columns = {k: list(v) for k, v in filterable_columns.items() if len(v) <= 5}
+
+	return columns, example_values, filterable_columns
+
+
+def get_peppol_columns_and_examples(root):  # @dokos
+	columns = [
+		"schemeid",
+		"iso6523",
+		"country",
+		"scheme-name",
+		"issuing-agency",
+		"initial-release",
+		"state",
+		"deprecation-release",
+		"removal-date",
+		"structure",
+		"display",
+		"examples",
+		"validation-rules",
+		"usage",
+		"registrable",
+	]
+	example_values = {col: [] for col in columns}
+	filterable_columns = {col: set() for col in columns}
+
+	schemes = root.findall(".//participant-identifier-scheme")
+
+	# Get all values and count unique occurrences
+	for scheme in schemes:
+		for col in columns:
+			val = scheme.get(col) or getattr(scheme.find(f"./{col}"), "text", None)
+			if val:
+				filterable_columns[col].add(escape_html(val))
+
+	# Get example values (up to 3)
+	for scheme in schemes[:3]:
+		for col in columns:
+			val = scheme.get(col) or getattr(scheme.find(f"./{col}"), "text", None)
+			if val:
+				example_values[col].append(escape_html(val))
 
 	filterable_columns = {k: list(v) for k, v in filterable_columns.items() if len(v) <= 5}
 
