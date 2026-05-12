@@ -68469,305 +68469,305 @@ msgid "Delivered Qty cannot be reduced by more than {0} for item {1}"
 msgstr "La quantité livrée ne peut pas être réduite de plus de {0} pour l'article {1}"
 
 msgid "Description Rules"
-msgstr ""
+msgstr "Règles de description"
 
 msgid "Detected Amount Format"
-msgstr ""
+msgstr "Format de montant détecté"
 
 msgid "Detected Date Format"
-msgstr ""
+msgstr "Format de date détecté"
 
 msgid "Detected Header Index"
-msgstr ""
+msgstr "Index d'en-tête détecté"
 
 msgid "Detected Transaction Ending Index"
-msgstr ""
+msgstr "Index de fin de transaction détecté"
 
 msgid "Detected Transaction Starting Index"
-msgstr ""
+msgstr "Index de début de transaction détecté"
 
 msgid "Disabled Bank Account"
-msgstr ""
+msgstr "Compte bancaire désactivé"
 
 msgid "Do not import"
-msgstr ""
+msgstr "Ne pas importer"
 
 msgid "Drag to reorder"
-msgstr ""
+msgstr "Glisser pour réordonner"
 
 msgid "Drop a file here, or click to select a file"
-msgstr ""
+msgstr "Déposez un fichier ici, ou cliquez pour sélectionner un fichier"
 
 msgid "Drop some files here, or click to select files"
-msgstr ""
+msgstr "Déposez des fichiers ici, ou cliquez pour sélectionner des fichiers"
 
 msgid "Edit this rule"
-msgstr ""
+msgstr "Modifier cette règle"
 
 msgid "Enable automatic party matching"
-msgstr ""
+msgstr "Activer la correspondance automatique des tiers"
 
 msgid "Enable party name/description fuzzy matching"
-msgstr ""
+msgstr "Activer la correspondance approximative par nom de tiers/description"
 
 msgid "Ends With"
-msgstr ""
+msgstr "Se termine par"
 
 msgid "Ends with"
-msgstr ""
+msgstr "Se termine par"
 
 msgctxt "Do MMM YYYY"
 msgid "Enter the closing balance you see in your bank statement for {0} as of the {1}"
-msgstr ""
+msgstr "Saisissez le solde de clôture que vous voyez dans votre relevé bancaire pour {0} au {1}"
 
 msgid "Entries below have a posting date after {0} but the clearance date is before {1}."
-msgstr ""
+msgstr "Les écritures ci-dessous ont une date de comptabilisation postérieure au {0} mais la date de rapprochement est antérieure au {1}."
 
 msgid "Error uploading attachments"
-msgstr ""
+msgstr "Erreur lors du téléchargement des pièces jointes"
 
 msgid "Example"
-msgstr ""
+msgstr "Exemple"
 
 msgid "Example: If the transaction amount is 200, then this will be calculated as {} = {}"
-msgstr ""
+msgstr "Exemple : Si le montant de la transaction est 200, alors il sera calculé comme {} = {}"
 
 msgid "Existing transactions in the system belonging to the same bank account and date range"
-msgstr ""
+msgstr "Transactions existantes dans le système appartenant au même compte bancaire et à la même plage de dates"
 
 msgid "Failed to delete closing balance."
-msgstr ""
+msgstr "Échec de la suppression du solde de clôture."
 
 msgid "Failed to delete rule."
-msgstr ""
+msgstr "Échec de la suppression de la règle."
 
 msgid "Failed to run rules evaluation"
-msgstr ""
+msgstr "Échec de l'évaluation des règles"
 
 msgid "Failed to update auto classify transactions settings"
-msgstr ""
+msgstr "Échec de la mise à jour des paramètres de classification automatique des transactions"
 
 msgid "Failed to update rule priorities"
-msgstr ""
+msgstr "Échec de la mise à jour des priorités des règles"
 
 msgid "File"
-msgstr ""
+msgstr "Fichier"
 
 msgid "Filter by amount"
-msgstr ""
+msgstr "Filtrer par montant"
 
 msgid "For example, if set to 4, the system will try to find matching transactions in other banks 4 days before and after the transaction date. This is because transactions can clear on different days on different bank accounts."
-msgstr ""
+msgstr "Par exemple, si la valeur est 4, le système tentera de trouver des transactions correspondantes dans d'autres banques 4 jours avant et après la date de transaction. En effet, les transactions peuvent être compensées à des jours différents selon les comptes bancaires."
 
 msgid "For example, if set to 4, the system will try to find matching transfer transactions in other banks 4 days before and after the transaction date. This is because transactions can clear on different days on different bank accounts."
-msgstr ""
+msgstr "Par exemple, si la valeur est 4, le système tentera de trouver des transactions de virement correspondantes dans d'autres banques 4 jours avant et après la date de transaction. En effet, les transactions peuvent être compensées à des jours différents selon les comptes bancaires."
 
 msgid "Force Clear"
-msgstr ""
+msgstr "Forcer le rapprochement"
 
 msgid "Force Clear Voucher"
-msgstr ""
+msgstr "Forcer le rapprochement de la pièce"
 
 msgid "Force evaluate all"
-msgstr ""
+msgstr "Forcer l'évaluation de tout"
 
 msgid "Force re-evaluate all unreconciled transactions, even if they were previously evaluated"
-msgstr ""
+msgstr "Forcer la réévaluation de toutes les transactions non rapprochées, même si elles ont déjà été évaluées"
 
 msgid "GL Account"
-msgstr ""
+msgstr "Compte général"
 
 msgid "Get around the system quickly with keyboard shortcuts"
-msgstr ""
+msgstr "Naviguez rapidement dans le système grâce aux raccourcis clavier"
 
 msgid "Go to <a href='/banking/statement-importer' target='_blank' style='text-decoration: underline;'>Bank Statement Importer</a> in the Banking module to use this importer."
-msgstr ""
+msgstr "Accédez à <a href='/banking/statement-importer' target='_blank' style='text-decoration: underline;'>l'Importateur de relevés bancaires</a> dans le module Bancaire pour utiliser cet importateur."
 
 msgid "Go to Desktop"
-msgstr ""
+msgstr "Aller au bureau"
 
 msgid "Go to the <a href='/banking' target='_blank' style='text-decoration: underline;'>Banking module</a> to setup this rule."
-msgstr ""
+msgstr "Accédez au <a href='/banking' target='_blank' style='text-decoration: underline;'>module Bancaire</a> pour configurer cette règle."
 
 msgid "Header Text"
-msgstr ""
+msgstr "Texte d'en-tête"
 
 msgid "If a party cannot be matched by account number or IBAN, the system will try fuzzy matching using the party name and transaction description."
-msgstr ""
+msgstr "Si un tiers ne peut pas être associé par numéro de compte ou IBAN, le système tentera une correspondance approximative en utilisant le nom du tiers et la description de la transaction."
 
 msgid "If checked, journal entries made using bank reconciliation will be of type \"Credit Card Entry\""
-msgstr ""
+msgstr "Si coché, les écritures de journal créées via le rapprochement bancaire seront de type « Écriture carte de crédit »"
 
 msgid "If enabled, rule matching algorithm will run every hour"
-msgstr ""
+msgstr "Si activé, l'algorithme de correspondance des règles s'exécutera toutes les heures"
 
 msgid "If rule matches, then:"
-msgstr ""
+msgstr "Si la règle correspond, alors :"
 
 msgid "If your bank statement shows a different closing balance, it is because all transactions have not reconciled yet."
-msgstr ""
+msgstr "Si votre relevé bancaire affiche un solde de clôture différent, c'est parce que toutes les transactions n'ont pas encore été rapprochées."
 
 msgid "Import Bank Statement"
-msgstr ""
+msgstr "Importer un relevé bancaire"
 
 msgid "Import template should be of type .csv, .xlsx or .xls"
-msgstr ""
+msgstr "Le modèle d'import doit être de type .csv, .xlsx ou .xls"
 
 msgid "Import your bank statement to get started."
-msgstr ""
+msgstr "Importez votre relevé bancaire pour commencer."
 
 msgid "Import {0} transactions"
-msgstr ""
+msgstr "Importer {0} transactions"
 
 msgid "Imported On"
-msgstr ""
+msgstr "Importé le"
 
 msgid "Importing {0} transactions"
-msgstr ""
+msgstr "Importation de {0} transactions"
 
 msgid "Importing..."
-msgstr ""
+msgstr "Importation en cours..."
 
 msgid "In this case, the amount will be calculated as 25% of the transaction amount. If the transaction amount is 200, then this will be calculated as 200 * 0.25 = 50."
-msgstr ""
+msgstr "Dans ce cas, le montant sera calculé à hauteur de 25% du montant de la transaction. Si le montant de la transaction est 200, il sera calculé comme suit : 200 * 0,25 = 50."
 
 msgid "Incorrectly Cleared Entries"
-msgstr ""
+msgstr "Écritures incorrectement lettrées"
 
 msgid "Incorrectly cleared entries as per the report."
-msgstr ""
+msgstr "Écritures incorrectement lettrées selon le rapport."
 
 msgid "Index"
-msgstr ""
+msgstr "Index"
 
 msgid "Invalid Bank Account"
-msgstr ""
+msgstr "Compte bancaire invalide"
 
 msgid "Invalid File Type"
-msgstr ""
+msgstr "Type de fichier invalide"
 
 msgid "Invalid regex pattern."
-msgstr ""
+msgstr "Expression régulière invalide."
 
 msgid "Invoice No"
-msgstr ""
+msgstr "N° de facture"
 
 msgid "Is Credit Card"
-msgstr ""
+msgstr "Est une carte de crédit"
 
 msgid "Is Rule Evaluated"
-msgstr ""
+msgstr "Règle évaluée"
 
 msgid "It takes into account all the transactions that have been posted and subtracts the transactions that have not cleared yet."
-msgstr ""
+msgstr "Il prend en compte toutes les transactions comptabilisées et soustrait les transactions qui n'ont pas encore été lettrées."
 
 msgid "It's all good!"
-msgstr ""
+msgstr "Tout est en ordre !"
 
 msgid "Item {0} has no changes in delivered quantity. Please unselect the row if you do not wish to update its quantity."
-msgstr ""
+msgstr "L'article {0} ne présente aucune modification de quantité livrée. Veuillez décocher la ligne si vous ne souhaitez pas mettre à jour sa quantité."
 
 msgid "Journal Template Accounts"
-msgstr ""
+msgstr "Comptes du modèle d'écriture"
 
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "Raccourcis clavier"
 
 msgid "Last Fiscal Year"
-msgstr ""
+msgstr "Dernier exercice fiscal"
 
 msgid "Last Quarter"
-msgstr ""
+msgstr "Dernier trimestre"
 
 msgid "Last Synced Transaction"
-msgstr ""
+msgstr "Dernière transaction synchronisée"
 
 msgid "Last Week"
-msgstr ""
+msgstr "Semaine dernière"
 
 msgid "Light"
-msgstr ""
+msgstr "Clair"
 
 msgid "Maps To"
-msgstr ""
+msgstr "Correspond à"
 
 msgid "Match"
-msgstr ""
+msgstr "Rapprocher"
 
 msgid "Match and Reconcile"
-msgstr ""
+msgstr "Rapprocher et lettrer"
 
 msgid "Match or Create"
-msgstr ""
+msgstr "Rapprocher ou créer"
 
 msgid "Match transfers within 'N' days"
-msgstr ""
+msgstr "Rapprocher les transferts dans un délai de 'N' jours"
 
 msgid "Matched"
-msgstr ""
+msgstr "Rapproché"
 
 msgid "Matched Transaction Rule"
-msgstr ""
+msgstr "Règle de transaction rapprochée"
 
 msgid "Matched by rule"
-msgstr ""
+msgstr "Rapproché par règle"
 
 msgid "Matching Rules"
-msgstr ""
+msgstr "Règles de rapprochement"
 
 msgid "Maximum Amount"
-msgstr ""
+msgstr "Montant maximum"
 
 msgid "Min amount cannot be greater than max amount."
-msgstr ""
+msgstr "Le montant minimum ne peut pas être supérieur au montant maximum."
 
 msgid "Minimum Amount"
-msgstr ""
+msgstr "Montant minimum"
 
 msgid "Multiple Accounts"
-msgstr ""
+msgstr "Comptes multiples"
 
 msgid "Multiple Accounts (Journal Template)"
-msgstr ""
+msgstr "Comptes multiples (modèle d'écriture)"
 
 msgid "New Rule"
-msgstr ""
+msgstr "Nouvelle règle"
 
 msgid "No Match"
-msgstr ""
+msgstr "Aucune correspondance"
 
 msgid "No accounts configured"
-msgstr ""
+msgstr "Aucun compte configuré"
 
 msgid "No accounts found."
-msgstr ""
+msgstr "Aucun compte trouvé."
 
 msgid "No bank accounts found"
-msgstr ""
+msgstr "Aucun compte bancaire trouvé"
 
 msgid "No bank statements imported yet"
-msgstr ""
+msgstr "Aucun relevé bancaire importé"
 
 msgid "No bank transactions found"
-msgstr ""
+msgstr "Aucune transaction bancaire trouvée"
 
 msgid "No company found."
-msgstr ""
+msgstr "Aucune société trouvée."
 
 msgid "No entries found"
-msgstr ""
+msgstr "Aucune écriture trouvée"
 
 msgid "No entries with a payment document in this list."
-msgstr ""
+msgstr "Aucune écriture avec un document de paiement dans cette liste."
 
 msgid "No invoice linked"
-msgstr ""
+msgstr "Aucune facture liée"
 
 msgid "No reconciliation actions found"
-msgstr ""
+msgstr "Aucune action de rapprochement trouvée"
 
 msgid "No results found."
-msgstr ""
+msgstr "Aucun résultat trouvé."
 
 msgid "No rows to display."
 msgstr ""
@@ -69485,4 +69485,25 @@ msgid "{0} transactions will be imported into the system. Please review the deta
 msgstr ""
 
 msgid "{} invoices"
+msgstr ""
+
+msgid "Failed to initiate payment with {0}. Please try again or contact support."
+msgstr ""
+
+msgid "Item with name {0} not found in the Purchase Order"
+msgstr ""
+
+msgid "Item {0} is not a drop ship item. Only drop ship items can have Delivered Qty updated."
+msgstr ""
+
+msgid "Payment Initialization Failed"
+msgstr ""
+
+msgid "Payment gateway {0} failed to create a payment session"
+msgstr ""
+
+msgid "The uploaded file could not be recognized as a valid code list format."
+msgstr ""
+
+msgid "You don't have permission to update Received Qty DocField for item {0}"
 msgstr ""
