@@ -68770,304 +68770,304 @@ msgid "No results found."
 msgstr "Aucun résultat trouvé."
 
 msgid "No rows to display."
-msgstr ""
+msgstr "Aucune ligne à afficher."
 
 msgid "No rules setup yet"
-msgstr ""
+msgstr "Aucune règle configurée"
 
 msgid "No transaction selected"
-msgstr ""
+msgstr "Aucune transaction sélectionnée"
 
 msgid "No transactions found for the given filters."
-msgstr ""
+msgstr "Aucune transaction trouvée pour les filtres indiqués."
 
 msgid "No unreconciled transactions found"
-msgstr ""
+msgstr "Aucune transaction non rapprochée trouvée"
 
 msgid "No vouchers found for this transaction"
-msgstr ""
+msgstr "Aucun justificatif trouvé pour cette transaction"
 
 msgid "Not Cleared"
-msgstr ""
+msgstr "Non compensé"
 
 msgid "Not Reconciled"
-msgstr ""
+msgstr "Non rapproché"
 
 msgid "Number of Transactions"
-msgstr ""
+msgstr "Nombre de transactions"
 
 msgid "Number of days to consider for matching transfers across bank accounts"
-msgstr ""
+msgstr "Nombre de jours à prendre en compte pour faire correspondre les virements entre comptes bancaires"
 
 msgid "Number of days to match transfers"
-msgstr ""
+msgstr "Nombre de jours pour faire correspondre les virements"
 
 msgid "Open the settings dialog"
-msgstr ""
+msgstr "Ouvrir le dialogue des paramètres"
 
 msgid "Open {0} in a new tab"
-msgstr ""
+msgstr "Ouvrir {0} dans un nouvel onglet"
 
 msgid "Outstanding Checks and Deposits to clear"
-msgstr ""
+msgstr "Chèques et dépôts en attente de compensation"
 
 msgid "Paid From"
-msgstr ""
+msgstr "Payé depuis"
 
 msgid "Paid From (GL Account)"
-msgstr ""
+msgstr "Payé depuis (compte GL)"
 
 msgid "Paid To"
-msgstr ""
+msgstr "Payé à"
 
 msgid "Paid To (GL Account)"
-msgstr ""
+msgstr "Payé à (compte GL)"
 
 msgid "Paid to"
-msgstr ""
+msgstr "Payé à"
 
 msgid "Partial Match"
-msgstr ""
+msgstr "Correspondance partielle"
 
 msgid "Party Account No."
-msgstr ""
+msgstr "N° de compte du tiers"
 
 msgid "Party IBAN"
-msgstr ""
+msgstr "IBAN du tiers"
 
 msgid "Party Name/Account Holder"
-msgstr ""
+msgstr "Nom du tiers / Titulaire du compte"
 
 msgid "Party account is required to create a payment entry."
-msgstr ""
+msgstr "Le compte du tiers est requis pour créer une écriture de paiement."
 
 msgid "Party is required"
-msgstr ""
+msgstr "Le tiers est requis"
 
 msgid "Party is required create a payment entry."
-msgstr ""
+msgstr "Le tiers est requis pour créer une écriture de paiement."
 
 msgid "Party type is required to create a payment entry."
-msgstr ""
+msgstr "Le type de tiers est requis pour créer une écriture de paiement."
 
 msgid "Payment Details"
-msgstr ""
+msgstr "Détails du paiement"
 
 msgid "Payment Entry Created"
-msgstr ""
+msgstr "Écriture de paiement créée"
 
 msgid "Payment Recorded"
-msgstr ""
+msgstr "Paiement enregistré"
 
 msgid "Permission Denied"
-msgstr ""
+msgstr "Autorisation refusée"
 
 msgid "Please add an account for the Bank Entry rule."
-msgstr ""
+msgstr "Veuillez ajouter un compte pour la règle d'écriture bancaire."
 
 msgid "Please configure accounts for the Bank Entry rule."
-msgstr ""
+msgstr "Veuillez configurer les comptes pour la règle d'écriture bancaire."
 
 msgid "Please review the details below and click the 'Import' button to proceed."
-msgstr ""
+msgstr "Veuillez vérifier les informations ci-dessous et cliquer sur le bouton « Importer » pour continuer."
 
 msgid "Please select a bank account to view the bank clearance summary."
-msgstr ""
+msgstr "Veuillez sélectionner un compte bancaire pour afficher le récapitulatif de rapprochement bancaire."
 
 msgid "Please select a bank account to view the bank reconciliation statement."
-msgstr ""
+msgstr "Veuillez sélectionner un compte bancaire pour afficher le relevé de rapprochement bancaire."
 
 msgid "Please select a bank and set the date range"
-msgstr ""
+msgstr "Veuillez sélectionner une banque et définir la plage de dates"
 
 msgid "Please select at least one item to update delivered quantity."
-msgstr ""
+msgstr "Veuillez sélectionner au moins un article pour mettre à jour la quantité livrée."
 
 msgid "Please select dates to view the bank clearance summary."
-msgstr ""
+msgstr "Veuillez sélectionner des dates pour afficher le récapitulatif de rapprochement bancaire."
 
 msgid "Please select dates to view the bank reconciliation statement."
-msgstr ""
+msgstr "Veuillez sélectionner des dates pour afficher le relevé de rapprochement bancaire."
 
 msgid "Posted On"
-msgstr ""
+msgstr "Publié le"
 
 msgid "Posting date does not match the selected transaction"
-msgstr ""
+msgstr "La date de comptabilisation ne correspond pas à la transaction sélectionnée"
 
 msgid "Posting date matches the selected transaction"
-msgstr ""
+msgstr "La date de comptabilisation correspond à la transaction sélectionnée"
 
 msgid "Preferences"
-msgstr ""
+msgstr "Préférences"
 
 msgid "Preferences updated"
-msgstr ""
+msgstr "Préférences mises à jour"
 
 msgid "Preview Transactions"
-msgstr ""
+msgstr "Aperçu des transactions"
 
 msgid "Previous Imports"
-msgstr ""
+msgstr "Importations précédentes"
 
 msgid "Q1"
-msgstr ""
+msgstr "T1"
 
 msgid "Q2"
-msgstr ""
+msgstr "T2"
 
 msgid "Q3"
-msgstr ""
+msgstr "T3"
 
 msgid "Q4"
-msgstr ""
+msgstr "T4"
 
 msgid "Quantities updated successfully."
-msgstr ""
+msgstr "Quantités mises à jour avec succès."
 
 msgid "Received from"
-msgstr ""
+msgstr "Reçu de"
 
 msgid "Recommended Action"
-msgstr ""
+msgstr "Action recommandée"
 
 msgid "Reconciliation History"
-msgstr ""
+msgstr "Historique de rapprochement"
 
 msgid "Reconciliation Type"
-msgstr ""
+msgstr "Type de rapprochement"
 
 msgid "Reconciling"
-msgstr ""
+msgstr "Rapprochement en cours"
 
 msgid "Record a bank journal entry for expenses, income or split transactions"
-msgstr ""
+msgstr "Enregistrer une écriture de journal bancaire pour des dépenses, des revenus ou des transactions fractionnées"
 
 msgid "Record a journal entry for expenses, income or split transactions"
-msgstr ""
+msgstr "Enregistrer une écriture de journal pour des dépenses, des revenus ou des transactions fractionnées"
 
 msgid "Record a journal entry for expenses, income or split transactions."
-msgstr ""
+msgstr "Enregistrer une écriture de journal pour des dépenses, des revenus ou des transactions fractionnées."
 
 msgid "Record a payment against a customer or supplier"
-msgstr ""
+msgstr "Enregistrer un paiement pour un client ou un fournisseur"
 
 msgid "Record a payment entry against a customer or supplier"
-msgstr ""
+msgstr "Enregistrer une écriture de paiement pour un client ou un fournisseur"
 
 msgid "Record a transfer between two bank accounts"
-msgstr ""
+msgstr "Enregistrer un virement entre deux comptes bancaires"
 
 msgid "Record an internal transfer to another bank/credit card/cash account"
-msgstr ""
+msgstr "Enregistrer un virement interne vers un autre compte bancaire/carte de crédit/caisse"
 
 msgid "Record an internal transfer to another bank/credit card/cash account."
-msgstr ""
+msgstr "Enregistrer un virement interne vers un autre compte bancaire/carte de crédit/caisse."
 
 msgid "Ref"
-msgstr ""
+msgstr "Réf"
 
 msgid "Ref."
-msgstr ""
+msgstr "Réf."
 
 msgid "Reference #"
-msgstr ""
+msgstr "Référence #"
 
 msgid "Reference Date is required"
-msgstr ""
+msgstr "La date de référence est obligatoire"
 
 msgid "Reference date does not match the selected transaction"
-msgstr ""
+msgstr "La date de référence ne correspond pas à la transaction sélectionnée"
 
 msgid "Reference date matches the selected transaction"
-msgstr ""
+msgstr "La date de référence correspond à la transaction sélectionnée"
 
 msgid "Reference does not match the selected transaction"
-msgstr ""
+msgstr "La référence ne correspond pas à la transaction sélectionnée"
 
 msgid "Reference is required"
-msgstr ""
+msgstr "La référence est obligatoire"
 
 msgid "Reference matches the selected transaction"
-msgstr ""
+msgstr "La référence correspond à la transaction sélectionnée"
 
 msgid "Reference matches the selected transaction partially"
-msgstr ""
+msgstr "La référence correspond partiellement à la transaction sélectionnée"
 
 msgid "Regex"
-msgstr ""
+msgstr "Regex"
 
 msgid "Reset Clearing Date"
-msgstr ""
+msgstr "Réinitialiser la date de rapprochement"
 
 msgid "Rule Name"
-msgstr ""
+msgstr "Nom de la règle"
 
 msgid "Rule created successfully"
-msgstr ""
+msgstr "Règle créée avec succès"
 
 msgid "Rule deleted."
-msgstr ""
+msgstr "Règle supprimée."
 
 msgid "Rule matched based on transaction description and other criteria."
-msgstr ""
+msgstr "Règle appliquée sur la base de la description de la transaction et d'autres critères."
 
 msgid "Rule name is required"
-msgstr ""
+msgstr "Le nom de la règle est obligatoire"
 
 msgid "Rule priorities updated"
-msgstr ""
+msgstr "Priorités des règles mises à jour"
 
 msgid "Rule updated."
-msgstr ""
+msgstr "Règle mise à jour."
 
 msgid "Rules evaluation completed"
-msgstr ""
+msgstr "Évaluation des règles terminée"
 
 msgid "Rules evaluation started"
-msgstr ""
+msgstr "Évaluation des règles démarrée"
 
 msgid "Rules to match against the transaction description"
-msgstr ""
+msgstr "Règles à faire correspondre avec la description de la transaction"
 
 msgid "Run Rules"
-msgstr ""
+msgstr "Exécuter les règles"
 
 msgid "Run on new transactions"
-msgstr ""
+msgstr "Exécuter sur les nouvelles transactions"
 
 msgid "Run rules automatically"
-msgstr ""
+msgstr "Exécuter les règles automatiquement"
 
 msgid "Run rules on unreconciled transactions that haven't been evaluated yet"
-msgstr ""
+msgstr "Exécuter les règles sur les transactions non rapprochées qui n'ont pas encore été évaluées"
 
 msgid "Running..."
-msgstr ""
+msgstr "En cours d'exécution..."
 
 msgid "Same day"
-msgstr ""
+msgstr "Même jour"
 
 msgid "Save the currently opened form"
-msgstr ""
+msgstr "Enregistrer le formulaire actuellement ouvert"
 
 msgid "Scheduled job disabled. Transactions will not be auto classified."
-msgstr ""
+msgstr "Tâche planifiée désactivée. Les transactions ne seront pas classifiées automatiquement."
 
 msgid "Scheduled job enabled. Transactions will be auto classified."
-msgstr ""
+msgstr "Tâche planifiée activée. Les transactions seront classifiées automatiquement."
 
 msgid "Search Results"
-msgstr ""
+msgstr "Résultats de recherche"
 
 msgid "Search account..."
-msgstr ""
+msgstr "Rechercher un compte..."
 
 msgid "Search company..."
-msgstr ""
+msgstr "Rechercher une société..."
 
 msgid "Search transactions"
-msgstr ""
+msgstr "Rechercher des transactions"
 
 msgid "Select Account"
 msgstr ""
@@ -69506,4 +69506,7 @@ msgid "The uploaded file could not be recognized as a valid code list format."
 msgstr ""
 
 msgid "You don't have permission to update Received Qty DocField for item {0}"
+msgstr ""
+
+msgid "Item Wise Consumption"
 msgstr ""
