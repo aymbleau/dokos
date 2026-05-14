@@ -16,13 +16,16 @@
   "country",
   "is_group",
   "cb0",
-  "default_letter_head",
   "tax_id",
   "siren_number",
   "date_of_establishment",
   "parent_company",
   "default_holiday_list",
   "reporting_currency",
+  "section_break_soma",
+  "default_letter_head",
+  "column_break_zqmp",
+  "default_letter_head_report",
   "company_info",
   "company_logo",
   "date_of_incorporation",
@@ -260,7 +263,7 @@
   {
    "fieldname": "default_letter_head",
    "fieldtype": "Link",
-   "label": "Default Letter Head",
+   "label": "Default Letter Head (DocType)",
    "options": "Letter Head"
   },
   {
@@ -1023,23 +1026,18 @@
    "fieldtype": "Section Break"
   },
   {
-   "description": "This label will be added by default when creating a down payment invoice",
-   "fieldname": "default_advance_received_label",
-   "fieldtype": "Data",
-   "label": "Default Advance Received Label"
-  },
-  {
-   "default": "30",
-   "fieldname": "default_advance_received_percentage",
-   "fieldtype": "Percent",
-   "label": "Default Advance Received Percentage"
-  },
-  {
-   "default": "Unit",
-   "fieldname": "default_advance_received_uom",
+   "fieldname": "default_letter_head_report",
    "fieldtype": "Link",
-   "label": "Default Advance Received UOM",
-   "options": "UOM"
+   "label": "Default Letter Head (Report)",
+   "options": "Letter Head"
+  },
+  {
+   "fieldname": "section_break_soma",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_zqmp",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
@@ -1048,7 +1046,7 @@
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2026-04-17 17:11:46.586135",
+ "modified": "2026-05-14 16:50:34.132345",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",
