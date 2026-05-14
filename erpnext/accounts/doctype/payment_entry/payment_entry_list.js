@@ -2,7 +2,6 @@
 // License: See license.txt
 
 frappe.listview_settings["Payment Entry"] = {
-	add_fields: ["unallocated_amount", "docstatus"],
 	get_indicator: function (doc) {
 		// @dokos
 		if (doc.docstatus == 1) {
