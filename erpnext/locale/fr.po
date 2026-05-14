@@ -90026,3 +90026,67 @@ msgstr "{0} a été décalée après la tâche dont elle dépend. {1}"
 #: erpnext/projects/doctype/task/task.py
 msgid "Schedule Conflict"
 msgstr "Conflit de planning"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Is Purchase Order required for Purchase Invoice & Receipt creation?"
+msgstr "Un bon de commande est-il requis pour la création d'une facture d'achat et d'un reçu ?"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Is Purchase Receipt required for Purchase Invoice creation?"
+msgstr "Un reçu d'achat est-il requis pour la création d'une facture d'achat ?"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Maintain same rate throughout the purchase  cycle"
+msgstr "Maintenir le même tarif tout au long du cycle d'achat"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Warn or stop if Item rate is changed in Purchase Invoice or Purchase Receipt generated from a Purchase Order."
+msgstr "Avertir ou bloquer si le prix de l'article est modifié dans une facture d'achat ou un reçu d'achat généré à partir d'un bon de commande."
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Allow Item to be added multiple times in a transaction"
+msgstr "Autoriser l'ajout multiple d'un article dans une transaction"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Backflush raw materials of subcontract based on"
+msgstr "Rétroconsommation des matières premières de sous-traitance basée sur"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Action if same rate is not maintained"
+msgstr "Action si le même tarif n'est pas maintenu"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Bill for rejected quantity in Purchase Invoice"
+msgstr "Facturer la quantité rejetée dans la facture d'achat"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Disable last purchase rate"
+msgstr "Désactiver le dernier prix d'achat"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Prevents the system from automatically using the rate from the last purchase transaction when creating new purchase orders or transactions."
+msgstr "Empêche le système d'utiliser automatiquement le tarif de la dernière transaction d'achat lors de la création de nouveaux bons de commande ou transactions."
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Show pay button in Purchase Order portal"
+msgstr "Afficher le bouton de paiement dans le portail des bons de commande"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Auto create Subcontracting Order"
+msgstr "Créer automatiquement un ordre de sous-traitance"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Auto create Purchase Receipt"
+msgstr "Créer automatiquement un Reçu d'Achat"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "How often should project be updated of Total Purchase Cost ?"
+msgstr "À quelle fréquence le projet doit-il être mis à jour concernant le coût total d'achat ?"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Set valuation rate for rejected Materials"
+msgstr "Définir le taux de valorisation pour les matériaux rejetés"
+
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Validate consumed quantity (as per BOM)"
+msgstr "Valider la quantité consommée (selon la nomenclature)"
