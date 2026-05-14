@@ -1806,6 +1806,34 @@ def make_corrective_job_card(
 	return doclist
 
 
+@frappe.whitelist()  # @dokos
+def get_job_card_items_for_operator_dashboard(work_order: str) -> list:
+	"""Return all Job Card Item rows for a work order's job cards (for the operator dashboard)."""
+	jc_names = frappe.get_all("Job Card", {"work_order": work_order}, pluck="name")
+	if not jc_names:
+		return []
+	return frappe.get_all(
+		"Job Card Item",
+		filters={"parent": ["in", jc_names]},
+		fields=["parent", "item_code", "item_name", "required_qty", "transferred_qty"],
+	)
+
+
+@frappe.whitelist()  # @dokos
+def quick_transfer_job_card_materials(job_card: str) -> str:
+	"""Create and immediately submit a Material Transfer for Manufacture stock entry for a Job Card."""
+	from erpnext.stock.stock_ledger import NegativeStockError
+
+	se_dict = make_stock_entry(job_card)
+	se = frappe.get_doc(se_dict)
+	se.insert()
+	try:
+		se.submit()
+	except NegativeStockError:
+		frappe.message_log.pop()
+	return se.name
+
+
 @frappe.whitelist()
 def quick_complete_job_card(
 	job_card: str, completed_qty: float, time_in_mins: float | None = None, end_time: str | None = None
