@@ -120,6 +120,9 @@ class SalesInvoiceItem(Document):
 	# end: auto-generated types
 
 	def validate_cost_center(self, company: str):
+		if not self.cost_center:  # @dokos
+			return
+
 		cost_center_company = frappe.get_cached_value("Cost Center", self.cost_center, "company")
 		if cost_center_company != company:
 			frappe.throw(
