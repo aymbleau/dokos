@@ -1,6 +1,3 @@
-// Copyright (c) 2019, Dokos SAS and Contributors
-// License: See license.txt
-
 frappe.listview_settings["Payment Entry"] = {
 	onload: function (listview) {
 		if (listview.page.fields_dict.party_type) {
