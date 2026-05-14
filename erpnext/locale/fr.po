@@ -69070,304 +69070,304 @@ msgid "Search transactions"
 msgstr "Rechercher des transactions"
 
 msgid "Select Account"
-msgstr ""
+msgstr "Sélectionner un compte"
 
 msgid "Select a bank account to reconcile"
-msgstr ""
+msgstr "Sélectionner un compte bancaire à rapprocher"
 
 msgid "Select a transaction to match and reconcile with vouchers"
-msgstr ""
+msgstr "Sélectionner une transaction à associer et rapprocher avec des pièces comptables"
 
 msgid "Select all"
-msgstr ""
+msgstr "Tout sélectionner"
 
 msgid "Select date"
-msgstr ""
+msgstr "Sélectionner une date"
 
 msgid "Select number of days"
-msgstr ""
+msgstr "Sélectionner le nombre de jours"
 
 msgid "Select row {0}"
-msgstr ""
+msgstr "Sélectionner la ligne {0}"
 
 msgid "Separate columns for withdrawal and deposit"
-msgstr ""
+msgstr "Colonnes séparées pour les retraits et les dépôts"
 
 msgid "Set Dropship Items Delivered Quantity"
-msgstr ""
+msgstr "Définir la quantité livrée des articles en dropshipping"
 
 msgid "Set closing balance as per bank statement"
-msgstr ""
+msgstr "Définir le solde de clôture selon le relevé bancaire"
 
 msgid "Set the clearance date for this voucher without reconciling with a bank transaction."
-msgstr ""
+msgstr "Définir la date de rapprochement pour cette pièce comptable sans la rapprocher d'une transaction bancaire."
 
 msgid "Set up rules to automatically classify transactions. Drag and drop rules to reorder their priority."
-msgstr ""
+msgstr "Définir des règles pour classifier automatiquement les transactions. Faites glisser les règles pour réordonner leur priorité."
 
 msgid "Shortcut"
-msgstr ""
+msgstr "Raccourci"
 
 msgid "Show Only Exact Amount"
-msgstr ""
+msgstr "Afficher uniquement le montant exact"
 
 msgid "Single Account"
-msgstr ""
+msgstr "Compte unique"
 
 msgid "Spent"
-msgstr ""
+msgstr "Dépensé"
 
 msgid "Split across {} accounts"
-msgstr ""
+msgstr "Réparti sur {} comptes"
 
 msgid "Starts With"
-msgstr ""
+msgstr "Commence par"
 
 msgid "Starts with"
-msgstr ""
+msgstr "Commence par"
 
 msgid "Statement Details"
-msgstr ""
+msgstr "Détails du relevé"
 
 msgid "Statement File"
-msgstr ""
+msgstr "Fichier de relevé"
 
 msgid "Statement Format"
-msgstr ""
+msgstr "Format du relevé"
 
 msgid "Statement Import Instructions"
-msgstr ""
+msgstr "Instructions d'import du relevé"
 
 msgid "Suggest creating a"
-msgstr ""
+msgstr "Suggérer la création d'un"
 
 msgid "Suggested"
-msgstr ""
+msgstr "Suggéré"
 
 msgid "Suggested Transfer to {0}"
-msgstr ""
+msgstr "Virement suggéré vers {0}"
 
 msgid "Switch between light, dark, or system theme"
-msgstr ""
+msgstr "Basculer entre le thème clair, sombre ou système"
 
 msgid "System"
-msgstr ""
+msgstr "Système"
 
 msgid "The amount format detected in the statement file. This is used to parse the deposit and withdrawal values from each row."
-msgstr ""
+msgstr "Le format de montant détecté dans le fichier de relevé. Il est utilisé pour analyser les valeurs de dépôt et de retrait de chaque ligne."
 
 msgid "The bank account is disabled. Please enable it"
-msgstr ""
+msgstr "Le compte bancaire est désactivé. Veuillez l'activer"
 
 msgid "The bank account is not a company account. Please select a company account"
-msgstr ""
+msgstr "Le compte bancaire n'est pas un compte d'entreprise. Veuillez sélectionner un compte d'entreprise"
 
 msgid "The date format detected in the statement file. This is used to parse the date values."
-msgstr ""
+msgstr "Le format de date détecté dans le fichier de relevé. Il est utilisé pour analyser les valeurs de date."
 
 msgid "The date of the transaction"
-msgstr ""
+msgstr "La date de la transaction"
 
 msgid "The description of the transaction"
-msgstr ""
+msgstr "La description de la transaction"
 
 msgid "The document has been created and reconciled. Uploading attachments..."
-msgstr ""
+msgstr "Le document a été créé et rapproché. Téléchargement des pièces jointes en cours…"
 
 msgid "The file should contain the following columns with a distinct header row. You can upload most bank statements as is without changing the columns."
-msgstr ""
+msgstr "Le fichier doit contenir les colonnes suivantes avec une ligne d'en-tête distincte. Vous pouvez importer la plupart des relevés bancaires tels quels sans modifier les colonnes."
 
 msgid "The invoice is not fully allocated as there is a difference of {0}."
-msgstr ""
+msgstr "La facture n'est pas entièrement allouée car il y a une différence de {0}."
 
 msgid "The last account row must not have any debit or credit amounts set."
-msgstr ""
+msgstr "La dernière ligne de compte ne doit pas avoir de montants débit ou crédit renseignés."
 
 msgid "The opening balance might not match your bank statement. Would you like to reconcile them?"
-msgstr ""
+msgstr "Le solde d'ouverture pourrait ne pas correspondre à votre relevé bancaire. Souhaitez-vous les rapprocher ?"
 
 msgid "The reference number of the transaction"
-msgstr ""
+msgstr "Le numéro de référence de la transaction"
 
 msgid "The system found a mirror transaction ({0}) in another account with the same amount and date."
-msgstr ""
+msgstr "Le système a trouvé une transaction miroir ({0}) dans un autre compte avec le même montant et la même date."
 
 msgid "The system will attempt to automatically match a party to a bank transaction based on account number or IBAN."
-msgstr ""
+msgstr "Le système tentera d'associer automatiquement un tiers à une transaction bancaire en se basant sur le numéro de compte ou l'IBAN."
 
 msgid "The withdrawal or deposit amounts - only required if there's no amount column."
-msgstr ""
+msgstr "Les montants de retrait ou de dépôt — requis uniquement s'il n'y a pas de colonne de montant."
 
 msgid "Theme"
-msgstr ""
+msgstr "Thème"
 
 msgid "There are no accounting entries in the system for the selected account and dates."
-msgstr ""
+msgstr "Il n'y a aucune écriture comptable dans le système pour le compte et les dates sélectionnés."
 
 msgid "There are no entries in the system where the clearance date is before the posting date."
-msgstr ""
+msgstr "Il n'y a aucune écriture dans le système dont la date de rapprochement est antérieure à la date de comptabilisation."
 
 msgid "There are no transactions in the system for the selected bank account and dates that match the filters."
-msgstr ""
+msgstr "Il n'y a aucune transaction dans le système pour le compte bancaire et les dates sélectionnés correspondant aux filtres."
 
 msgid "There are {0} unreconciled transactions before {1}."
-msgstr ""
+msgstr "Il y a {0} transactions non rapprochées avant le {1}."
 
 msgid "There is one unreconciled transaction before {0}."
-msgstr ""
+msgstr "Il y a une transaction non rapprochée avant le {0}."
 
 msgid "There was an error while importing the bank statement."
-msgstr ""
+msgstr "Une erreur s'est produite lors de l'import du relevé bancaire."
 
 msgid "There was an error while performing the action."
-msgstr ""
+msgstr "Une erreur s'est produite lors de l'exécution de l'action."
 
 msgid "This Fiscal Year"
-msgstr ""
+msgstr "Cet exercice fiscal"
 
 msgid "This Quarter"
-msgstr ""
+msgstr "Ce trimestre"
 
 msgid "This Week"
-msgstr ""
+msgstr "Cette semaine"
 
 msgid "This can contain \"CR\"/\"DR\" values or positive/negative values. You could also have a separate column for CR/DR."
-msgstr ""
+msgstr "Ceci peut contenir des valeurs \"CR\"/\"DR\" ou des valeurs positives/négatives. Vous pouvez également avoir une colonne séparée pour CR/DR."
 
 msgid "This is a formula based value."
-msgstr ""
+msgstr "Il s'agit d'une valeur basée sur une formule."
 
 msgid "This is auto computed to balance the journal entry."
-msgstr ""
+msgstr "Calculé automatiquement pour équilibrer l'écriture de journal."
 
 msgid "This is not a valid formula. Check the variable used in the formula."
-msgstr ""
+msgstr "Ce n'est pas une formule valide. Vérifiez la variable utilisée dans la formule."
 
 msgid "This is required"
-msgstr ""
+msgstr "Ce champ est obligatoire"
 
 msgid "This is the bank account entry. You cannot edit it."
-msgstr ""
+msgstr "Il s'agit de l'écriture du compte bancaire. Vous ne pouvez pas la modifier."
 
 msgid "This is the last row. It will be auto populated based on the bank transaction."
-msgstr ""
+msgstr "Il s'agit de la dernière ligne. Elle sera renseignée automatiquement en fonction de la transaction bancaire."
 
 msgid "This is the row for the bank account. It will be auto populated based on the bank transaction."
-msgstr ""
+msgstr "Il s'agit de la ligne du compte bancaire. Elle sera renseignée automatiquement en fonction de la transaction bancaire."
 
 msgid "This is what the system expects the closing balance to be in your bank statement."
-msgstr ""
+msgstr "C'est ce que le système prévoit comme solde de clôture dans votre relevé bancaire."
 
 msgid "This report shows all entries in the system where the <strong>clearance date is before the posting date</strong> which is incorrect."
-msgstr ""
+msgstr "Ce rapport affiche toutes les entrées du système où la <strong>date de rapprochement est antérieure à la date de comptabilisation</strong>, ce qui est incorrect."
 
 msgid "This screen is not supported on mobile devices."
-msgstr ""
+msgstr "Cet écran n'est pas pris en charge sur les appareils mobiles."
 
 msgid "This transaction has been reconciled with the following document(s):"
-msgstr ""
+msgstr "Cette transaction a été rapprochée avec le(s) document(s) suivant(s) :"
 
 msgid "This will automatically run transaction matching rules on unreconciled transactions every hour."
-msgstr ""
+msgstr "Ceci exécutera automatiquement les règles de correspondance des transactions sur les transactions non rapprochées toutes les heures."
 
 msgid "This will be auto-populated if not set."
-msgstr ""
+msgstr "Ce champ sera renseigné automatiquement s'il n'est pas défini."
 
 msgid "This will just suggest creating a new entry, and will not automatically create it."
-msgstr ""
+msgstr "Ceci suggérera uniquement la création d'une nouvelle écriture, sans la créer automatiquement."
 
 msgid "To select more than one transaction at a time, press and hold the shift key."
-msgstr ""
+msgstr "Pour sélectionner plusieurs transactions à la fois, maintenez la touche Maj enfoncée."
 
 msgid "Total Credit Transactions"
-msgstr ""
+msgstr "Total des transactions au crédit"
 
 msgid "Total Credits"
-msgstr ""
+msgstr "Total des crédits"
 
 msgid "Total Debit Transactions"
-msgstr ""
+msgstr "Total des transactions au débit"
 
 msgid "Total Debits"
-msgstr ""
+msgstr "Total des débits"
 
 msgid "Transaction Dates"
-msgstr ""
+msgstr "Dates des transactions"
 
 msgid "Transaction Matching Rules"
-msgstr ""
+msgstr "Règles de correspondance des transactions"
 
 msgid "Transaction Unreconciled"
-msgstr ""
+msgstr "Transaction non rapprochée"
 
 msgid "Transaction actions work when one or more unreconciled transactions are selected."
-msgstr ""
+msgstr "Les actions sur les transactions fonctionnent lorsqu'une ou plusieurs transactions non rapprochées sont sélectionnées."
 
 msgid "Transaction type column has \"C\"/\"D\" values"
-msgstr ""
+msgstr "La colonne de type de transaction contient des valeurs \"C\"/\"D\""
 
 msgid "Transaction type column has \"CR\"/\"DR\" values"
-msgstr ""
+msgstr "La colonne de type de transaction contient des valeurs \"CR\"/\"DR\""
 
 msgid "Transaction type column has \"Deposit\"/\"Withdrawal\" values"
-msgstr ""
+msgstr "La colonne de type de transaction contient des valeurs \"Deposit\"/\"Withdrawal\""
 
 msgid "Transactions to be imported into the system"
-msgstr ""
+msgstr "Transactions à importer dans le système"
 
 msgid "Transfer Account"
-msgstr ""
+msgstr "Compte de transfert"
 
 msgid "Transfer Recorded"
-msgstr ""
+msgstr "Transfert enregistré"
 
 msgid "Transferred Out"
-msgstr ""
+msgstr "Transféré"
 
 msgid "Transferred from"
-msgstr ""
+msgstr "Transféré depuis"
 
 msgid "Transferred to"
-msgstr ""
+msgstr "Transféré vers"
 
 msgid "Try adjusting your search or filter criteria."
-msgstr ""
+msgstr "Essayez d'ajuster vos critères de recherche ou de filtrage."
 
 msgid "Try the {0} for a better experience."
-msgstr ""
+msgstr "Essayez {0} pour une meilleure expérience."
 
 msgid "Type of check"
-msgstr ""
+msgstr "Type de vérification"
 
 msgid "Undo"
-msgstr ""
+msgstr "Annuler"
 
 msgid "Undo Transaction Reconciliation"
-msgstr ""
+msgstr "Annuler le rapprochement de la transaction"
 
 msgid "Undo {}?"
-msgstr ""
+msgstr "Annuler {} ?"
 
 msgid "Unmatch Transaction?"
-msgstr ""
+msgstr "Dissocier la transaction ?"
 
 msgid "Unmatched"
-msgstr ""
+msgstr "Non associé"
 
 msgid "Unreconcile"
-msgstr ""
+msgstr "Dé-rapprocher"
 
 msgid "Unreconciled Transactions"
-msgstr ""
+msgstr "Transactions non rapprochées"
 
 msgid "Updating..."
-msgstr ""
+msgstr "Mise à jour en cours..."
 
 msgid "Upload"
-msgstr ""
+msgstr "Importer"
 
 msgid "Upload your bank statement file to start the import process. We support CSV, and XLSX files."
-msgstr ""
+msgstr "Importez votre fichier de relevé bancaire pour démarrer le processus d'importation. Nous prenons en charge les fichiers CSV et XLSX."
 
 msgid "Uploading..."
 msgstr ""
