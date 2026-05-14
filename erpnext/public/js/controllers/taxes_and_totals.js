@@ -334,6 +334,18 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 	}
 
 	_get_tax_rate(tax, item_tax_map) {
+		if (Array.isArray(item_tax_map)) {
+			// @dokos: list format [{"account": ..., "rate": ...}]
+			const item_tax = item_tax_map.filter((f) => f.account === tax.account_head);
+			if (item_tax.length) {
+				const rate = item_tax[0].rate;
+				if (rate === NOT_APPLICABLE_TAX) {
+					return NOT_APPLICABLE_TAX;
+				}
+				return flt(rate, precision("rate", tax));
+			}
+			return tax.rate;
+		}
 		if (tax.account_head in item_tax_map) {
 			let rate = item_tax_map[tax.account_head];
 			if (rate === NOT_APPLICABLE_TAX) {
@@ -384,23 +396,38 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 				item_tax_map = JSON.parse(item_tax_map);
 			}
 
-			$.each(item_tax_map, function (tax, rate) {
-				if (rate === NOT_APPLICABLE_TAX) {
-					return;
-				}
+			if (Array.isArray(item_tax_map)) {
+				// @dokos: list format [{"account": ..., "rate": ..., "add_deduct_tax": ..., ...}]
+				item_tax_map.forEach((tax) => {
+					let found = (me.frm.doc.taxes || []).find((d) => d.account_head === tax.account);
+					if (!found) {
+						let child = frappe.model.add_child(me.frm.doc, "taxes");
+						child.charge_type = "On Net Total";
+						child.add_deduct_tax = tax.add_deduct_tax;
+						child.account_head = tax.account;
+						child.description = tax.description;
+						child.rate = 0;
+						child.included_in_print_rate = tax.included_in_print_rate;
+						child.set_by_item_tax_template = true;
+					}
+				});
+			} else {
+				$.each(item_tax_map, function (tax, rate) {
+					if (rate === NOT_APPLICABLE_TAX) {
+						return;
+					}
 
-				let found = (me.frm.doc.taxes || []).find((d) => d.account_head === tax);
-				if (!found) {
-					let child = frappe.model.add_child(me.frm.doc, "taxes");
-					child.charge_type = "On Net Total";
-					child.add_deduct_tax = tax.add_deduct_tax; // @dokos
-					child.account_head = tax.account;
-					child.description = tax.description;
-					child.rate = 0;
-					child.included_in_print_rate = tax.included_in_print_rate;
-					child.set_by_item_tax_template = true;
-				}
-			});
+					let found = (me.frm.doc.taxes || []).find((d) => d.account_head === tax);
+					if (!found) {
+						let child = frappe.model.add_child(me.frm.doc, "taxes");
+						child.charge_type = "On Net Total";
+						child.account_head = tax;
+						child.description = tax;
+						child.rate = 0;
+						child.set_by_item_tax_template = true;
+					}
+				});
+			}
 		}
 	}
 
@@ -573,7 +600,11 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 				? (item.net_amount / this.frm.doc.net_total) * actual
 				: 0.0;
 		} else if (tax.charge_type == "On Net Total") {
-			if (tax.account_head in item_tax_map) {
+			// @dokos: handle list format [{"account": ...}] alongside ERPNext dict format
+			const inMap = Array.isArray(item_tax_map)
+				? item_tax_map.some((f) => f.account === tax.account_head)
+				: tax.account_head in item_tax_map;
+			if (inMap) {
 				current_net_amount = item.net_amount;
 			}
 			current_tax_amount = (tax_rate / 100.0) * item.net_amount;
