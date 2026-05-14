@@ -147,7 +147,7 @@
 	// Job cards grid
 	.wo-job-cards-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
 		gap: var(--margin-sm);
 	}
 
@@ -203,6 +203,51 @@
 		display: flex;
 		gap: var(--margin-xs);
 		margin-top: var(--margin-xs);
+	}
+
+	// Per-job-card material rows (compact, fits inside a 220px+ card)
+	.wo-jc-materials {
+		border-top: 1px solid var(--surface-gray-2);
+		padding-top: var(--margin-xs);
+		margin-top: var(--margin-xs);
+	}
+
+	.wo-jc-material-item {
+		padding: 4px 0;
+		border-bottom: 1px solid var(--surface-gray-2);
+
+		&:last-child {
+			border-bottom: none;
+		}
+	}
+
+	.wo-jc-material-name {
+		font-size: var(--text-xs);
+		font-weight: 500;
+		color: var(--text-color);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		margin-bottom: 3px;
+	}
+
+	.wo-jc-material-bar {
+		display: flex;
+		align-items: center;
+		gap: var(--margin-xs);
+
+		.wo-progress-track {
+			flex: 1;
+		}
+	}
+
+	.wo-jc-material-ratio {
+		font-size: var(--text-xs);
+		font-weight: 600;
+		color: var(--text-muted);
+		white-space: nowrap;
+		min-width: 36px;
+		text-align: right;
 	}
 
 	// Empty state
