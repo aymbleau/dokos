@@ -8,6 +8,7 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 
 	async render() {
 		const jobCards = await this._fetchJobCards();
+		this._itemsByJc = await this._fetchJobCardItems(jobCards);
 		this._renderHTML(jobCards);
 		this._bindEvents(jobCards);
 	}
@@ -27,6 +28,8 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					"total_completed_qty",
 					"time_required",
 					"total_time_in_mins",
+					"transferred_qty",
+					"skip_material_transfer",
 				],
 				order_by: "creation asc",
 				limit: 200,
@@ -34,6 +37,22 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 			freeze: false,
 		});
 		return r.message || [];
+	}
+
+	async _fetchJobCardItems(jobCards) {
+		if (!jobCards.length) return {};
+		const r = await frappe.call({
+			method: "erpnext.manufacturing.doctype.job_card.job_card.get_job_card_items_for_operator_dashboard",
+			args: { work_order: this.doc.name },
+			freeze: false,
+		});
+		const items = r.message || [];
+		const byJc = {};
+		for (const item of items) {
+			if (!byJc[item.parent]) byJc[item.parent] = [];
+			byJc[item.parent].push(item);
+		}
+		return byJc;
 	}
 
 	_renderHTML(jobCards) {
@@ -158,6 +177,8 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		</div>`;
 		}
 
+		const isJobCardTransfer = this.doc.transfer_material_against === "Job Card";
+
 		const cards = jobCards
 			.map((jc) => {
 				const statusClass = this._statusClass(jc.status);
@@ -165,14 +186,26 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 				const forQty = flt(jc.for_quantity);
 				const timeActual = flt(jc.total_time_in_mins, 2);
 				const timePlanned = flt(jc.time_required);
-				const canComplete =
-					this.doc.docstatus === 1 && !["Completed", "Cancelled"].includes(jc.status);
+				const isActive = !["Completed", "Cancelled"].includes(jc.status);
+				const canComplete = this.doc.docstatus === 1 && isActive;
+				const canTransfer =
+					this.doc.docstatus === 1 &&
+					isJobCardTransfer &&
+					isActive &&
+					!jc.skip_material_transfer &&
+					flt(jc.transferred_qty) < flt(jc.for_quantity);
 				const fillColor =
 					done >= forQty && forQty > 0
 						? "var(--surface-green-3)"
 						: done > 0
 						? "var(--surface-amber-3)"
 						: "var(--surface-gray-4)";
+
+				const jcItems = (this._itemsByJc || {})[jc.name] || [];
+				const itemsHtml =
+					isJobCardTransfer && !jc.skip_material_transfer && jcItems.length
+						? this._buildJobCardItemsHTML(jcItems)
+						: "";
 
 				return `
 			<div class="wo-job-card">
@@ -194,6 +227,8 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					${this._progressBar(done, forQty, fillColor)}
 				</div>
 
+				${itemsHtml}
+
 				<div class="wo-job-card-time">⏱ ${timeActual} / ${timePlanned} ${__("min")}</div>
 
 				<div class="wo-job-card-actions">
@@ -201,6 +236,25 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 						class="btn btn-sm btn-default" style="flex:1; text-align:center;">
 						${__("View")} ↗
 					</a>
+					${
+						canTransfer
+							? `<div class="btn-group" style="flex:1;">
+								<button class="btn btn-sm btn-primary btn-transfer-jc"
+									data-jc="${frappe.utils.escape_html(jc.name)}" style="flex:1;">
+									↑ ${__("Transfer")}
+								</button>
+								<button class="btn btn-sm btn-primary dropdown-toggle dropdown-toggle-split btn-transfer-jc-toggle"
+									data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+								</button>
+								<div class="dropdown-menu dropdown-menu-right">
+									<a class="dropdown-item btn-transfer-jc-manual" href="#"
+										data-jc="${frappe.utils.escape_html(jc.name)}">
+										${__("Open Stock Entry to Complete Manually")}
+									</a>
+								</div>
+							</div>`
+							: ""
+					}
 					${
 						canComplete
 							? `<button class="btn btn-sm btn-success btn-complete-jc"
@@ -220,6 +274,33 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		<h4 class="wo-section-title">${__("Job Cards")}</h4>
 		<div class="wo-job-cards-grid">${cards}</div>
 	</div>`;
+	}
+
+	_buildJobCardItemsHTML(items) {
+		const rows = items
+			.map((item) => {
+				const req = flt(item.required_qty);
+				const trans = flt(item.transferred_qty);
+				const fillColor =
+					req > 0 && trans >= req
+						? "var(--surface-green-3)"
+						: trans > 0
+						? "var(--surface-amber-3)"
+						: "var(--surface-gray-4)";
+				return `
+				<div class="wo-jc-material-item">
+					<div class="wo-jc-material-name">
+						${frappe.utils.escape_html(item.item_name || item.item_code)}
+						<span class="wo-material-code">${frappe.utils.escape_html(item.item_code)}</span>
+					</div>
+					<div class="wo-jc-material-bar">
+						${this._progressBar(trans, req, fillColor)}
+						<span class="wo-jc-material-ratio">${trans} / ${req}</span>
+					</div>
+				</div>`;
+			})
+			.join("");
+		return `<div class="wo-jc-materials">${rows}</div>`;
 	}
 
 	_buildActionsHTML(doc, transferred, produced) {
@@ -266,6 +347,17 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 			const forQty = flt(btn.data("qty"));
 			const totalTimeInMins = flt(btn.data("time"));
 			this._openCompleteDialog(jcName, forQty, totalTimeInMins);
+		});
+
+		wrapper.find(".btn-transfer-jc").on("click", (e) => {
+			const jcName = $(e.currentTarget).data("jc");
+			this._transferJobCardMaterialsInBackground(jcName);
+		});
+
+		wrapper.find(".btn-transfer-jc-manual").on("click", (e) => {
+			e.preventDefault();
+			const jcName = $(e.currentTarget).data("jc");
+			this._transferJobCardMaterialsManually(jcName);
 		});
 	}
 
@@ -344,6 +436,34 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		} finally {
 			frappe.hide_progress();
 		}
+	}
+
+	async _transferJobCardMaterialsInBackground(jcName) {
+		frappe.show_progress(__("Transferring Materials…"), 0, 100, __("Please wait"));
+		try {
+			const name = await frappe.xcall(
+				"erpnext.manufacturing.doctype.job_card.job_card.quick_transfer_job_card_materials",
+				{ job_card: jcName }
+			);
+			frappe.show_alert({
+				message: __("Materials transferred: {0}", [name]),
+				indicator: "green",
+			});
+			await this.frm.reload_doc();
+			await this.render();
+		} catch (e) {
+			frappe.msgprint(__("Error transferring materials: {0}", [e.message]));
+		} finally {
+			frappe.hide_progress();
+		}
+	}
+
+	async _transferJobCardMaterialsManually(jcName) {
+		const se = await frappe.xcall("erpnext.manufacturing.doctype.job_card.job_card.make_stock_entry", {
+			source_name: jcName,
+		});
+		frappe.model.sync(se);
+		frappe.set_route("Form", "Stock Entry", se.name);
 	}
 
 	_transferMaterialsInBackground() {
