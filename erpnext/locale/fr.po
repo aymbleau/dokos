@@ -69370,143 +69370,200 @@ msgid "Upload your bank statement file to start the import process. We support C
 msgstr "Importez votre fichier de relevé bancaire pour démarrer le processus d'importation. Nous prenons en charge les fichiers CSV et XLSX."
 
 msgid "Uploading..."
-msgstr ""
+msgstr "Téléchargement en cours..."
 
 msgid "Use Suggestion"
-msgstr ""
+msgstr "Utiliser la suggestion"
 
 msgid "Variable"
-msgstr ""
+msgstr "Variable"
 
 msgid "View Instructions"
-msgstr ""
+msgstr "Voir les instructions"
 
 msgid "View all reconciliation actions taken in this session"
-msgstr ""
+msgstr "Voir toutes les actions de rapprochement effectuées dans cette session"
 
 msgid "View all reconciliation actions taken in this session."
-msgstr ""
+msgstr "Voir toutes les actions de rapprochement effectuées dans cette session."
 
 msgid "View older transaction"
-msgstr ""
+msgstr "Voir la transaction précédente"
 
 msgid "View older transactions"
-msgstr ""
+msgstr "Voir les transactions précédentes"
 
 msgid "View transaction"
-msgstr ""
+msgstr "Voir la transaction"
 
 msgid "View transactions"
-msgstr ""
+msgstr "Voir les transactions"
 
 msgid "Voucher Created"
-msgstr ""
+msgstr "Pièce créée"
 
 msgid "Voucher Name"
-msgstr ""
+msgstr "Nom de la pièce"
 
 msgid "We support uploading CSV, XLSX and XLS files. Please make sure the file contains the correct columns."
-msgstr ""
+msgstr "Nous prenons en charge les fichiers CSV, XLSX et XLS. Veuillez vous assurer que le fichier contient les colonnes correctes."
 
 msgid "We've auto-detected the details of the statement file."
-msgstr ""
+msgstr "Nous avons détecté automatiquement les détails du fichier de relevé."
 
 msgid "We've found 1 existing transaction in the system that conflicts with the transactions in the statement file. Are you sure you want to proceed with the import?"
-msgstr ""
+msgstr "Nous avons trouvé 1 transaction existante dans le système qui entre en conflit avec les transactions du fichier de relevé. Êtes-vous sûr de vouloir poursuivre l'import ?"
 
 msgid "We've found 1 transaction in the statement file that will be imported into the system. Please review the details below and click the 'Import' button to proceed."
-msgstr ""
+msgstr "Nous avons trouvé 1 transaction dans le fichier de relevé qui sera importée dans le système. Veuillez vérifier les détails ci-dessous et cliquer sur le bouton 'Importer' pour continuer."
 
 msgid "We've found {0} existing transactions in the system that conflict with the transactions in the statement file. Are you sure you want to proceed with the import?"
-msgstr ""
+msgstr "Nous avons trouvé {0} transactions existantes dans le système qui entrent en conflit avec les transactions du fichier de relevé. Êtes-vous sûr de vouloir poursuivre l'import ?"
 
 msgid "Will be auto-populated"
-msgstr ""
+msgstr "Sera rempli automatiquement"
 
 msgid "Within 1 day"
-msgstr ""
+msgstr "Sous 1 jour"
 
 msgid "Within 2 days"
-msgstr ""
+msgstr "Sous 2 jours"
 
 msgid "Within 3 days"
-msgstr ""
+msgstr "Sous 3 jours"
 
 msgid "Within 4 days"
-msgstr ""
+msgstr "Sous 4 jours"
 
 msgid "Within 5 days"
-msgstr ""
+msgstr "Sous 5 jours"
 
 msgid "You can also add credit or debit values to pre-fill - these support both static values (like 200) or formulas (like transaction_amount * 0.25)."
-msgstr ""
+msgstr "Vous pouvez également ajouter des valeurs de crédit ou de débit pour pré-remplir — celles-ci prennent en charge aussi bien les valeurs statiques (comme 200) que les formules (comme transaction_amount * 0.25)."
 
 msgid "You can reset the clearing dates of these entries here."
-msgstr ""
+msgstr "Vous pouvez réinitialiser les dates de compensation de ces écritures ici."
 
 msgid "You can set up the rule to split the transaction across multiple accounts."
-msgstr ""
+msgstr "Vous pouvez configurer la règle pour répartir la transaction sur plusieurs comptes."
 
 msgid "You do not have permission to import and submit bank transactions"
-msgstr ""
+msgstr "Vous n'avez pas la permission d'importer et de valider des transactions bancaires"
 
 msgid "You do not have permission to import bank transactions"
-msgstr ""
+msgstr "Vous n'avez pas la permission d'importer des transactions bancaires"
 
 msgid "You have not added any bank accounts to your company."
-msgstr ""
+msgstr "Vous n'avez ajouté aucun compte bancaire à votre société."
 
 msgid "You have not performed any reconciliations in this session yet."
-msgstr ""
+msgstr "Vous n'avez effectué aucun rapprochement dans cette session."
 
 msgid "e.g. Bank Charges"
-msgstr ""
+msgstr "ex. Frais bancaires"
 
 msgid "reconciled"
-msgstr ""
+msgstr "rapproché"
 
 msgid "transaction"
-msgstr ""
+msgstr "transaction"
 
 msgid "transaction selected"
-msgstr ""
+msgstr "transaction sélectionnée"
 
 msgid "transactions"
-msgstr ""
+msgstr "transactions"
 
 msgid "transactions selected"
-msgstr ""
+msgstr "transactions sélectionnées"
 
 msgctxt "Do MMMM YYYY"
 msgid "{0} to {1}"
-msgstr ""
+msgstr "{0} au {1}"
 
 msgid "{0} transactions will be imported into the system. Please review the details below and click the 'Import' button to proceed."
-msgstr ""
+msgstr "{0} transactions seront importées dans le système. Veuillez vérifier les détails ci-dessous et cliquer sur le bouton 'Importer' pour continuer."
 
 msgid "{} invoices"
-msgstr ""
+msgstr "{} factures"
 
 msgid "Failed to initiate payment with {0}. Please try again or contact support."
-msgstr ""
+msgstr "Échec de l'initialisation du paiement avec {0}. Veuillez réessayer ou contacter le support."
 
 msgid "Item with name {0} not found in the Purchase Order"
-msgstr ""
+msgstr "Article avec le nom {0} introuvable dans la Commande Fournisseur"
 
 msgid "Item {0} is not a drop ship item. Only drop ship items can have Delivered Qty updated."
-msgstr ""
+msgstr "L'article {0} n'est pas un article en drop shipping. Seuls les articles en drop shipping peuvent avoir la Qté livrée mise à jour."
 
 msgid "Payment Initialization Failed"
-msgstr ""
+msgstr "Échec de l'initialisation du paiement"
 
 msgid "Payment gateway {0} failed to create a payment session"
-msgstr ""
+msgstr "La passerelle de paiement {0} n'a pas réussi à créer une session de paiement"
 
 msgid "The uploaded file could not be recognized as a valid code list format."
-msgstr ""
+msgstr "Le fichier téléchargé n'a pas pu être reconnu comme un format de liste de codes valide."
 
 msgid "You don't have permission to update Received Qty DocField for item {0}"
-msgstr ""
+msgstr "Vous n'avez pas la permission de mettre à jour le champ Qté reçue pour l'article {0}"
 
 msgid "Item Wise Consumption"
-msgstr ""
+msgstr "Consommation par article"
+
+msgid "Action if same rate is not maintained"
+msgstr "Action si le même tarif n'est pas maintenu"
+
+msgid "Allow Item to be added multiple times in a transaction"
+msgstr "Autoriser l'ajout multiple d'un article dans une transaction"
+
+msgid "Auto create Purchase Receipt"
+msgstr "Créer automatiquement un Reçu d'Achat"
+
+msgid "Auto create Subcontracting Order"
+msgstr "Créer automatiquement un ordre de sous-traitance"
+
+msgid "Backflush raw materials of subcontract based on"
+msgstr "Rétroconsommation des matières premières de sous-traitance basée sur"
+
+msgid "Bill for rejected quantity in Purchase Invoice"
+msgstr "Facturer la quantité rejetée dans la facture d'achat"
+
+msgid "Disable last purchase rate"
+msgstr "Désactiver le dernier prix d'achat"
+
+msgid "How often should project be updated of Total Purchase Cost ?"
+msgstr "À quelle fréquence le projet doit-il être mis à jour concernant le coût total d'achat ?"
+
+msgid "Is Purchase Order required for Purchase Invoice & Receipt creation?"
+msgstr "Un bon de commande est-il requis pour la création d'une facture d'achat et d'un reçu ?"
+
+msgid "Is Purchase Receipt required for Purchase Invoice creation?"
+msgstr "Un reçu d'achat est-il requis pour la création d'une facture d'achat ?"
+
+msgid "Maintain same rate throughout the purchase  cycle"
+msgstr "Maintenir le même tarif tout au long du cycle d'achat"
+
+msgid "Prevents the system from automatically using the rate from the last purchase transaction when creating new purchase orders or transactions."
+msgstr "Empêche le système d'utiliser automatiquement le tarif de la dernière transaction d'achat lors de la création de nouveaux bons de commande ou transactions."
+
+msgid "Purchase Invoice Settings"
+msgstr "Paramètres de la facture d'achat"
+
+msgid "Set valuation rate for rejected Materials"
+msgstr "Définir le taux de valorisation pour les matériaux rejetés"
+
+msgid "Show pay button in Purchase Order portal"
+msgstr "Afficher le bouton de paiement dans le portail des bons de commande"
+
+msgid "Supplier Defaults"
+msgstr "Paramètres par défaut du fournisseur"
+
+msgid "Validate consumed quantity (as per BOM)"
+msgstr "Valider la quantité consommée (selon la nomenclature)"
+
+msgid "Warn or stop if Item rate is changed in Purchase Invoice or Purchase Receipt generated from a Purchase Order."
+msgstr "Avertir ou bloquer si le prix de l'article est modifié dans une facture d'achat ou un reçu d'achat généré à partir d'un bon de commande."
+
+msgid "updated delivered quantity for item {0} to {1}"
+msgstr "quantité livrée mise à jour pour l'article {0} à {1}"
