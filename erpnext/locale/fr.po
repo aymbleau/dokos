@@ -69567,3 +69567,6 @@ msgstr "Avertir ou bloquer si le prix de l'article est modifié dans une facture
 
 msgid "updated delivered quantity for item {0} to {1}"
 msgstr "quantité livrée mise à jour pour l'article {0} à {1}"
+
+msgid "Disable Opening Balance Calculation"
+msgstr "Désactiver le calcul du solde d'ouverture"
