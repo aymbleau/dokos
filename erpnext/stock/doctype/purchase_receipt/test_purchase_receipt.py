@@ -8,7 +8,7 @@ from pypika import functions as fn
 import erpnext
 import erpnext.controllers
 import erpnext.controllers.status_updater
-from erpnext.accounts.doctype.account.test_account import get_inventory_account
+from erpnext.accounts.doctype.account.test_account import create_account, get_inventory_account
 from erpnext.buying.doctype.supplier.test_supplier import create_supplier
 from erpnext.controllers.accounts_controller import InvalidQtyError
 from erpnext.controllers.buying_controller import QtyMismatchError
@@ -5407,6 +5407,9 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 			}
 		).insert()
 
+		setup_asset_rbnb(company.name)
+		company.reload()
+
 		stock_accounts = (
 			company.default_inventory_account,
 			company.stock_adjustment_account,
@@ -5462,6 +5465,9 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 				"default_currency": "INR",
 			}
 		).insert()
+
+		setup_asset_rbnb(company.name)
+		company.reload()
 
 		asset_category = create_asset_category_for_pr_test()
 		asset_item = create_fixed_asset_item(
@@ -5534,6 +5540,42 @@ def create_asset_category_for_pr_test():
 		}
 	).insert()
 	return asset_category
+
+
+def setup_asset_rbnb(company_name):
+	company = frappe.get_doc("Company", company_name)
+	company.enable_perpetual_inventory = 1
+
+	abbr = company.abbr
+
+	if not company.asset_received_but_not_billed:
+		rbnb_account = create_account(
+			account_name="Asset Received But Not Billed",
+			parent_account=f"Current Liabilities - {abbr}",
+			company=company.name,
+			account_type="Asset Received But Not Billed",
+		)
+		company.asset_received_but_not_billed = rbnb_account
+
+	if not company.stock_received_but_not_billed:
+		stock_rbnb = create_account(
+			account_name="Stock Received But Not Billed",
+			parent_account=f"Current Liabilities - {abbr}",
+			company=company.name,
+			account_type="Stock Received But Not Billed",
+		)
+		company.stock_received_but_not_billed = stock_rbnb
+
+	if not company.default_inventory_account:
+		inventory_account = create_account(
+			account_name="Stock In Hand",
+			parent_account=f"Current Assets - {abbr}",
+			company=company.name,
+			account_type="Stock",
+		)
+		company.default_inventory_account = inventory_account
+
+	company.save()
 
 
 def prepare_data_for_internal_transfer():
