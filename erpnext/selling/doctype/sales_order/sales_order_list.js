@@ -187,8 +187,4 @@ frappe.listview_settings["Sales Order"] = {
 			});
 		}
 	},
-	// @dokos
-	refresh: function (listview) {
-		listview.dashboard.refresh();
-	},
 };
