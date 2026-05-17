@@ -90,7 +90,4 @@ frappe.listview_settings["Sales Invoice"] = {
 			},
 		});
 	},
-	refresh: function (listview) {
-		listview.dashboard.refresh();
-	},
 };

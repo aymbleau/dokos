@@ -104,7 +104,4 @@ frappe.listview_settings["Purchase Invoice"] = {
 			},
 		});
 	},
-	refresh: function (listview) {
-		listview.dashboard.refresh();
-	},
 };
