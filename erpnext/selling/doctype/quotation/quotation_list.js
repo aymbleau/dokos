@@ -71,10 +71,6 @@ frappe.listview_settings["Quotation"] = {
 			},
 		});
 	},
-	// @dokos
-	refresh: function (listview) {
-		listview.dashboard.refresh();
-	},
 
 	get_indicator: function (doc) {
 		if (doc.status === "Open") {

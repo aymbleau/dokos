@@ -69,8 +69,4 @@ frappe.listview_settings["Payment Entry"] = {
 			},
 		});
 	},
-	// @dokos
-	refresh: function (list_view) {
-		list_view.dashboard.refresh();
-	},
 };
