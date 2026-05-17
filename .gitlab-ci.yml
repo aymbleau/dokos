@@ -87,8 +87,8 @@ docker:
     - echo "Building image $IMAGE_NAME"
     - git clone https://github.com/frappe/frappe_docker.git
     - cd frappe_docker
-    - |-
-      export APPS_JSON=$(cat <<-EOF
+    - |
+      cat > apps.json <<EOF
       [
         { "url": "https://gitlab.com/dokos/payments", "branch": "${PAYMENTS_BRANCH:-$APPS_BRANCH}" },
         { "url": "https://gitlab.com/dokos/hrms", "branch": "${HRMS_BRANCH:-$APPS_BRANCH}" },
@@ -96,16 +96,18 @@ docker:
         { "url": "https://gitlab.com/dokos/dokos", "branch": "${DOKOS_BRANCH:-$CI_COMMIT_REF_NAME}" }
       ]
       EOF
-      )
-    - echo "${APPS_JSON}"
-    - export APPS_JSON_BASE64=$(echo "${APPS_JSON}" | base64 -w 0)
-    - >
+
+    - echo "apps.json created:"
+    - cat apps.json
+
+    - echo "Building Docker image..."
+    - |
       docker build \
         --build-arg=FRAPPE_PATH=https://gitlab.com/dokos/dodock \
         --build-arg=FRAPPE_BRANCH=${FRAPPE_BRANCH:-${DODOCK_BRANCH:-$APPS_BRANCH}} \
         --build-arg=PYTHON_VERSION=${PYTHON_VERSION} \
         --build-arg=NODE_VERSION=${NODE_VERSION} \
-        --build-arg=APPS_JSON_BASE64="$APPS_JSON_BASE64" \
+        --secret=id=apps_json,src=apps.json \
         --tag=$IMAGE_NAME \
         --file=images/custom/Containerfile .
 
