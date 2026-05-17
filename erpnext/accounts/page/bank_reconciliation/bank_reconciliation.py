@@ -140,6 +140,17 @@ class BankReconciliation:
 				"Employee Advance",
 				"Expense Claim",
 			)
+			if not is_outgoing_payment and self.reconciliation_doctype == "Journal Entry":
+				bank_account = frappe.db.get_value("Bank Account", bt.bank_account, "account")
+				je_accounts = frappe.db.get_all(
+					"Journal Entry Account",
+					filters={"parent": self.documents[0].get("name"), "account": bank_account},
+					fields=["debit", "credit"],
+				)
+				total_debit = sum(flt(d.debit) for d in je_accounts)
+				total_credit = sum(flt(d.credit) for d in je_accounts)
+				is_outgoing_payment = total_credit > total_debit
+
 			is_outgoing_transaction = flt(bt.debit) > 0
 
 			multiplier = 1 if is_outgoing_payment == is_outgoing_transaction else -1
@@ -159,6 +170,17 @@ class BankReconciliation:
 				"Employee Advance",
 				"Expense Claim",
 			)
+			if not is_outgoing_payment and self.reconciliation_doctype == "Journal Entry":
+				bank_account = frappe.db.get_value("Bank Account", bank_transaction.bank_account, "account")
+				je_accounts = frappe.db.get_all(
+					"Journal Entry Account",
+					filters={"parent": self.documents[0].get("name"), "account": bank_account},
+					fields=["debit", "credit"],
+				)
+				total_debit = sum(flt(d.debit) for d in je_accounts)
+				total_credit = sum(flt(d.credit) for d in je_accounts)
+				is_outgoing_payment = total_credit > total_debit
+
 			is_outgoing_transaction = flt(bank_transaction.debit) > 0
 
 			is_same_direction = is_outgoing_payment == is_outgoing_transaction
