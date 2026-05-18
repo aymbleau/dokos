@@ -1104,8 +1104,7 @@ def create_transaction_deletion_request(company: str):
 	# tdr.generate_to_delete_list()
 	# tdr.reload()
 
-	# tdr.submit()
-	# tdr.start_deletion_tasks()
+	tdr.submit()
 
 	# frappe.msgprint(
 	# 	_("Transaction Deletion Document {0} has been triggered for company {1}").format(
