@@ -62,22 +62,41 @@ class PaymentOrder(Document):
 		self.db_set("status", "Payment Ordered" if not cancel else "")
 
 	@frappe.whitelist()
-	def check_execution_status(self):  # @dokos
+	def check_execution_status(self) -> str | None:  # @dokos
+		"""
+		Update the Payment Order status based on bank reconciliation state.
+
+		- If Payment Entries exist for this order: check PE.unreconciled_amount
+		  (handles both make_payments_in_batch flow and PE-first SEPA flow)
+		- Otherwise: check unreconciled_amount on the referenced documents directly
+		  (direct SEPA flow where no PE was created before reconciliation)
+		"""
 		if self.payment_order_type not in ("Purchase Invoice", "Payment Entry"):
-			return
+			return None
 
-		balance_field = (
-			"outstanding_amount" if self.payment_order_type == "Purchase Invoice" else "unreconciled_amount"
+		linked_pes = frappe.get_all(
+			"Payment Entry",
+			filters={"payment_order": self.name, "docstatus": 1},
+			pluck="name",
 		)
-		total = len(self.references)
-		if not total:
-			return
 
-		settled = sum(
-			1
-			for ref in self.references
-			if flt(frappe.db.get_value(ref.reference_doctype, ref.reference_name, balance_field)) <= 0
-		)
+		if linked_pes:
+			total = len(linked_pes)
+			settled = sum(
+				1
+				for pe_name in linked_pes
+				if flt(frappe.db.get_value("Payment Entry", pe_name, "unreconciled_amount")) <= 0
+			)
+		else:
+			total = len(self.references)
+			if not total:
+				return None
+			settled = sum(
+				1
+				for ref in self.references
+				if flt(frappe.db.get_value(ref.reference_doctype, ref.reference_name, "unreconciled_amount"))
+				<= 0
+			)
 
 		if settled == 0:
 			new_status = "Payment Ordered"
