@@ -282,6 +282,27 @@ class TestBankTransaction(ERPNextTestSuite):
 		self.assertEqual(bt2.included_fee, 15)
 		self.assertEqual(bt2.excluded_fee, 0)
 
+	def test_check_transaction_references_case_insensitive(self):
+		# A bank can render the invoice number in a different case than the stored
+		# Series prefix (e.g. structured remittance lines often lowercase the reference).
+		# Matching must be case-insensitive so the invoice still gets auto-reconciled.
+		from erpnext.accounts.doctype.bank_transaction.auto_reconciliation import (
+			AutoBankReconciliation,
+		)
+
+		reconciler = AutoBankReconciliation.__new__(AutoBankReconciliation)
+		reconciler.bank_transaction = frappe._dict(
+			reference_number=None,
+			description=(
+				"VERSEMENT DE BE00 0000 0000 0000 JOHN DOE "
+				"fac-2605-0006 VERS BE99 9999 9999 9999 ACME"
+			),
+		)
+
+		matches = set()
+		reconciler.check_transaction_references(["FAC-2605-"], matches)
+		self.assertIn("fac-2605-0006", matches)
+
 
 def create_bank_account(
 	bank_name="Citi Bank", gl_account="_Test Bank - _TC", bank_account_name="Checking Account"
