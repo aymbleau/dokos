@@ -32,13 +32,7 @@
 				</label>
 			</div>
 			<div class="d-flex align-items-center gap-2">
-				<input
-					v-model="payment_order_name"
-					type="text"
-					class="form-control form-control-sm"
-					:placeholder="__('Payment Order', null, 'Bank Transaction')"
-					style="max-width: 200px"
-				/>
+				<div ref="po_field_ref" class="payment-order-link-field"></div>
 				<button
 					type="button"
 					:class="
@@ -56,7 +50,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 
 const emit = defineEmits(["resetList"]);
 
@@ -76,6 +70,38 @@ const btn_clicked = ref(false);
 // @dokos: Reconcile from Payment Order
 const payment_order_name = ref("");
 const po_btn_clicked = ref(false);
+const po_field_ref = ref(null);
+let po_control = null;
+
+onMounted(() => {
+	if (!po_field_ref.value) return;
+	po_control = frappe.ui.form.make_control({
+		df: {
+			fieldtype: "Link",
+			fieldname: "payment_order_input",
+			options: "Payment Order",
+			label: __("Payment Order", null, "Bank Transaction"),
+			get_query: () => ({
+				filters: {
+					docstatus: 1,
+					payment_order_type: ["in", ["Purchase Invoice", "Payment Entry"]],
+				},
+			}),
+		},
+		parent: po_field_ref.value,
+		only_input: false,
+	});
+	po_control.refresh();
+	po_control.$input.on("change awesomplete-selectcomplete", () => {
+		payment_order_name.value = po_control.get_value();
+	});
+});
+
+onUnmounted(() => {
+	if (po_control?.$input) {
+		po_control.$input.off("change awesomplete-selectcomplete");
+	}
+});
 
 function get_transactions_amount() {
 	return Math.abs(
