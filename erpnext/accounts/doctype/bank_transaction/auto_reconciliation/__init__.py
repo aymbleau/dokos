@@ -100,7 +100,7 @@ class AutoBankReconciliation:
 				if reference:
 					# TODO: get multiple references separated by a comma or a space
 					search_regex = rf"{re.escape(prefix)}[^ ]*"
-					match = re.findall(search_regex, reference)
+					match = re.findall(search_regex, reference, flags=re.IGNORECASE)
 					if match:
 						for m in match:
 							output.add(m)
