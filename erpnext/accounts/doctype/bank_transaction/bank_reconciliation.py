@@ -32,6 +32,47 @@ def reconcile(bank_transactions: str | list, documents: str | list):
 	bank_reconciliation.reconcile()
 
 
+@frappe.whitelist()
+def reconcile_from_payment_order(bank_transaction_name: str, payment_order_name: str) -> None:  # @dokos
+	import json
+
+	from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+		reconcile_vouchers,
+	)
+
+	payment_order = frappe.get_doc("Payment Order", payment_order_name)
+
+	if payment_order.docstatus != 1:
+		frappe.throw(_("Payment Order {0} must be submitted").format(frappe.bold(payment_order_name)))
+
+	if payment_order.payment_order_type not in ("Purchase Invoice", "Payment Entry"):
+		frappe.throw(_("Unsupported Payment Order type: {0}").format(payment_order.payment_order_type))
+
+	bank_transaction = frappe.get_doc("Bank Transaction", bank_transaction_name)
+	total_amount = flt(sum(flt(ref.amount) for ref in payment_order.references))
+
+	if flt(bank_transaction.unallocated_amount) < total_amount:
+		frappe.throw(
+			_("Unallocated amount ({0}) is less than Payment Order total ({1})").format(
+				bank_transaction.unallocated_amount, total_amount
+			)
+		)
+
+	vouchers = [
+		{
+			"payment_doctype": ref.reference_doctype,
+			"payment_name": ref.reference_name,
+			"amount": flt(ref.amount),
+		}
+		for ref in payment_order.references
+	]
+
+	reconcile_vouchers(bank_transaction_name, json.dumps(vouchers))
+
+	payment_order.reload()
+	payment_order.check_execution_status()
+
+
 class BankReconciliation:
 	def __init__(self, bank_transactions: str | list, documents: str | list):
 		self.bank_transactions = (

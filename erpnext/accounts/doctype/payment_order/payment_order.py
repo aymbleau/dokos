@@ -34,6 +34,7 @@ class PaymentOrder(Document):
 		payment_order_type: DF.Literal["", "Payment Request", "Payment Entry", "Purchase Invoice"]
 		posting_date: DF.Date | None
 		references: DF.Table[PaymentOrderReference]
+		status: DF.Literal["", "Payment Ordered", "Partially Executed", "Executed"]
 	# end: auto-generated types
 
 	def on_submit(self):
@@ -56,6 +57,37 @@ class PaymentOrder(Document):
 
 		for d in self.references:
 			frappe.db.set_value(self.payment_order_type, d.get(ref_doc_field), ref_field, status)
+
+		# @dokos: mettre à jour le statut de l'ordre lui-même
+		self.db_set("status", "Payment Ordered" if not cancel else "")
+
+	@frappe.whitelist()
+	def check_execution_status(self):  # @dokos
+		if self.payment_order_type not in ("Purchase Invoice", "Payment Entry"):
+			return
+
+		balance_field = (
+			"outstanding_amount" if self.payment_order_type == "Purchase Invoice" else "unreconciled_amount"
+		)
+		total = len(self.references)
+		if not total:
+			return
+
+		settled = sum(
+			1
+			for ref in self.references
+			if flt(frappe.db.get_value(ref.reference_doctype, ref.reference_name, balance_field)) <= 0
+		)
+
+		if settled == 0:
+			new_status = "Payment Ordered"
+		elif settled < total:
+			new_status = "Partially Executed"
+		else:
+			new_status = "Executed"
+
+		self.db_set("status", new_status)
+		return new_status
 
 	@frappe.whitelist()
 	def make_payments_in_batch(self):

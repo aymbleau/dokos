@@ -248,6 +248,33 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 
 		this.header_actions_section.appendChild(section);
 		this.header_actions_section.appendChild(dates_section);
+
+		// @dokos: Reconcile from Payment Order
+		const po_section = document.createElement("div");
+		po_section.classList.add("text-center", "my-2", "pt-2");
+		const po_input = frappe.ui.form.make_control({
+			df: {
+				fieldtype: "Link",
+				fieldname: "payment_order",
+				options: "Payment Order",
+				label: __("Reconcile from Payment Order", null, "Bank Transaction"),
+				get_query: () => ({
+					filters: {
+						docstatus: 1,
+						payment_order_type: ["in", ["Purchase Invoice", "Payment Entry"]],
+					},
+				}),
+				change: () => {
+					const po_name = po_input.get_value();
+					if (po_name) {
+						this.reconcile_from_payment_order(po_name);
+					}
+				},
+			},
+			parent: po_section,
+		});
+		po_input.refresh();
+		this.header_actions_section.appendChild(po_section);
 	}
 
 	clear_new_document_div() {
@@ -534,6 +561,31 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 						indicator: "green",
 					});
 					this.render_transaction_list();
+					this.list_view.refresh();
+				}
+			},
+		});
+	}
+
+	reconcile_from_payment_order(payment_order_name) {
+		// @dokos
+		if (this.checked_items.length !== 1) {
+			frappe.msgprint(__("Please select exactly one Bank Transaction", null, "Bank Transaction"));
+			return;
+		}
+
+		frappe.call({
+			method: "erpnext.accounts.doctype.bank_transaction.bank_reconciliation.reconcile_from_payment_order",
+			args: {
+				bank_transaction_name: this.checked_items[0].name,
+				payment_order_name: payment_order_name,
+			},
+			callback: (r) => {
+				if (!r.exc) {
+					frappe.show_alert({
+						message: __("Reconciliation successful", null, "Bank Transaction"),
+						indicator: "green",
+					});
 					this.list_view.refresh();
 				}
 			},

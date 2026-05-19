@@ -24,6 +24,34 @@
 				<i v-show="!btn_clicked" class="uil uil-check"></i>
 			</button>
 		</div>
+		<!-- @dokos: Reconcile from Payment Order -->
+		<div class="flex flex-wrap justify-center align-center mt-3">
+			<div class="w-100 text-center mb-2">
+				<label class="text-muted small">
+					{{ __("Or reconcile from Payment Order", null, "Bank Transaction") }}
+				</label>
+			</div>
+			<div class="d-flex align-items-center gap-2">
+				<input
+					v-model="payment_order_name"
+					type="text"
+					class="form-control form-control-sm"
+					:placeholder="__('Payment Order', null, 'Bank Transaction')"
+					style="max-width: 200px"
+				/>
+				<button
+					type="button"
+					:class="
+						!payment_order_name || !selected_transactions.length || po_btn_clicked
+							? 'btn btn-default btn-sm disabled'
+							: 'btn btn-default btn-sm'
+					"
+					@click="reconcile_from_payment_order"
+				>
+					{{ po_btn_clicked ? __("In progress...") : __("Reconcile", null, "Bank Transaction") }}
+				</button>
+			</div>
+		</div>
 	</div>
 </template>
 
@@ -44,6 +72,10 @@ const props = defineProps({
 });
 
 const btn_clicked = ref(false);
+
+// @dokos: Reconcile from Payment Order
+const payment_order_name = ref("");
+const po_btn_clicked = ref(false);
 
 function get_transactions_amount() {
 	return Math.abs(
@@ -112,6 +144,31 @@ function reconcile_entries() {
 		);
 		btn_clicked.value = false;
 	}
+}
+
+// @dokos
+function reconcile_from_payment_order() {
+	if (!payment_order_name.value || !props.selected_transactions.length || po_btn_clicked.value) {
+		return;
+	}
+	po_btn_clicked.value = true;
+	frappe
+		.xcall("erpnext.accounts.doctype.bank_transaction.bank_reconciliation.reconcile_from_payment_order", {
+			bank_transaction_name: props.selected_transactions[0].name,
+			payment_order_name: payment_order_name.value,
+		})
+		.then(() => {
+			po_btn_clicked.value = false;
+			payment_order_name.value = "";
+			emit("resetList");
+			frappe.show_alert({
+				message: __("Reconciliation successful", null, "Bank Transaction"),
+				indicator: "green",
+			});
+		})
+		.catch(() => {
+			po_btn_clicked.value = false;
+		});
 }
 
 function call_reconciliation() {
