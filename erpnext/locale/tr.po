@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: hello@frappe.io\n"
-"POT-Creation-Date: 2026-05-10 10:00+0000\n"
-"PO-Revision-Date: 2026-05-10 18:21\n"
+"POT-Creation-Date: 2026-05-17 10:04+0000\n"
+"PO-Revision-Date: 2026-05-18 20:21\n"
 "Last-Translator: hello@frappe.io\n"
 "Language-Team: Turkish\n"
 "MIME-Version: 1.0\n"
@@ -95,15 +95,15 @@ msgstr " Alt Montaj"
 msgid " Summary"
 msgstr " Özet"
 
-#: erpnext/stock/doctype/item/item.py:278
+#: erpnext/stock/doctype/item/item.py:279
 msgid "\"Customer Provided Item\" cannot be Purchase Item also"
 msgstr "\"Müşterinin Tedarik Ettiği Ürün\" aynı zamanda Satın Alma Ürünü olamaz."
 
-#: erpnext/stock/doctype/item/item.py:280
+#: erpnext/stock/doctype/item/item.py:281
 msgid "\"Customer Provided Item\" cannot have Valuation Rate"
 msgstr "\"Müşterinin Tedarik Ettiği Ürün\" Değerleme Oranına sahip olamaz."
 
-#: erpnext/stock/doctype/item/item.py:383
+#: erpnext/stock/doctype/item/item.py:384
 msgid "\"Is Fixed Asset\" cannot be unchecked, as Asset record exists against the item"
 msgstr "Varlık kaydı yapıldığından, 'Sabit Varlık' seçimi kaldırılamaz."
 
@@ -302,7 +302,7 @@ msgstr "'Başlangıç Tarihi' alanı zorunlu"
 msgid "'From Date' must be after 'To Date'"
 msgstr "Başlangıç Tarihi Bitiş Tarihinden önce olmalıdır"
 
-#: erpnext/stock/doctype/item/item.py:466
+#: erpnext/stock/doctype/item/item.py:467
 msgid "'Has Serial No' can not be 'Yes' for non-stock item"
 msgstr "Stokta olmayan ürünün 'Seri No' değeri 'Evet' olamaz."
 
@@ -338,7 +338,7 @@ msgstr "'Stok Güncelle' seçilemez çünkü ürünler {0} ile teslim edilmemiş
 msgid "'Update Stock' cannot be checked for fixed asset sale"
 msgstr "'Stoğu Güncelle' sabit varlık satışları için kullanılamaz"
 
-#: erpnext/accounts/doctype/bank_account/bank_account.py:79
+#: erpnext/accounts/doctype/bank_account/bank_account.py:78
 msgid "'{0}' account is already used by {1}. Use another account."
 msgstr "'{0}' hesabı zaten {1} tarafından kullanılıyor. Başka bir hesap kullanın."
 
@@ -1099,7 +1099,7 @@ msgstr "Göndermek için bir sürücü ayarlanmalıdır."
 msgid "A logical Warehouse against which stock entries are made."
 msgstr "Stok girişlerinin yapıldığı mantıksal bir Depo."
 
-#: erpnext/stock/serial_batch_bundle.py:1474
+#: erpnext/stock/serial_batch_bundle.py:1480
 msgid "A naming series conflict occurred while creating serial numbers. Please change the naming series for the item {0}."
 msgstr ""
 
@@ -1311,7 +1311,7 @@ msgstr "Servis Sağlayıcı için Erişim Anahtarı gereklidir: {0}"
 msgid "According to CEFACT/ICG/2010/IC013 or CEFACT/ICG/2010/IC010"
 msgstr "CEFACT/ICG/2010/IC013 veya CEFACT/ICG/2010/IC010 Standartına Göre"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1076
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1075
 msgid "According to the BOM {0}, the Item '{1}' is missing in the stock entry."
 msgstr "{0} Ürün Ağacı, ‘{1}’ ürünü stok girişinde eksik."
 
@@ -1981,8 +1981,8 @@ msgstr "Muhasebe Girişleri"
 msgid "Accounting Entry for Asset"
 msgstr "Varlık İçin Muhasebe Girişi"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:2039
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:2059
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:2038
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:2058
 msgid "Accounting Entry for LCV in Stock Entry {0}"
 msgstr ""
 
@@ -1990,7 +1990,7 @@ msgstr ""
 msgid "Accounting Entry for Landed Cost Voucher for SCR {0}"
 msgstr ""
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:855
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:848
 msgid "Accounting Entry for Service"
 msgstr "Hizmet için Muhasebe Girişi"
 
@@ -2003,16 +2003,16 @@ msgstr "Hizmet için Muhasebe Girişi"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1236
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1472
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1494
-#: erpnext/controllers/stock_controller.py:732
-#: erpnext/controllers/stock_controller.py:749
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:948
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1984
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1998
+#: erpnext/controllers/stock_controller.py:733
+#: erpnext/controllers/stock_controller.py:750
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:941
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1983
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1997
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:778
 msgid "Accounting Entry for Stock"
 msgstr "Stok İçin Muhasebe Girişi"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:752
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:745
 msgid "Accounting Entry for {0}"
 msgstr "{0} için Muhasebe Girişi"
 
@@ -2310,12 +2310,6 @@ msgstr "Kalite Belgesinin Gönderilmemesi Durumunda Yapılacak İşlem"
 msgid "Action If Quality Inspection Is Rejected"
 msgstr "Kalite Denetimi Reddedilirse Yapılacak İşlem"
 
-#. Label of the maintain_same_rate_action (Select) field in DocType 'Buying
-#. Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Action If Same Rate is Not Maintained"
-msgstr "Fiyat Uyuşmazlığında Yapılacak İşlem"
-
 #: erpnext/quality_management/doctype/quality_review/quality_review_list.js:7
 msgid "Action Initialised"
 msgstr "İşlem Başlatıldı"
@@ -2372,6 +2366,12 @@ msgstr "Yıllık Bütçenin Toplam Gider Üzerinden Aşılması Durumunda Yapıl
 #. Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Action if Same Rate is Not Maintained Throughout  Internal Transaction"
+msgstr ""
+
+#. Label of the maintain_same_rate_action (Select) field in DocType 'Buying
+#. Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Action if same rate is not maintained"
 msgstr ""
 
 #. Label of the maintain_same_rate_action (Select) field in DocType 'Selling
@@ -2641,7 +2641,7 @@ msgstr "Toplam Saat (Zaman Çizgelgesi)"
 msgid "Actual qty in stock"
 msgstr "Güncel Stok Miktarı"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1545
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1527
 #: erpnext/public/js/controllers/accounts.js:197
 msgid "Actual type tax cannot be included in Item rate in row {0}"
 msgstr "Gerçek tip vergi satırda Ürün fiyatına dahil edilemez {0}"
@@ -2655,7 +2655,7 @@ msgstr ""
 msgid "Add / Edit Prices"
 msgstr "Fiyat Ekle / Düzenle"
 
-#: erpnext/accounts/report/general_ledger/general_ledger.js:208
+#: erpnext/accounts/report/general_ledger/general_ledger.js:214
 msgid "Add Columns in Transaction Currency"
 msgstr "İşlem Para Birimini Ekle"
 
@@ -2809,7 +2809,7 @@ msgstr "Seri / Parti No Ekle"
 msgid "Add Serial / Batch No (Rejected Qty)"
 msgstr "Seri / Parti No Ekle (Reddedilen Miktar)"
 
-#: erpnext/public/js/utils/naming_series_dialog.js:26
+#: erpnext/public/js/utils/naming_series.js:26
 msgid "Add Series Prefix"
 msgstr ""
 
@@ -3054,7 +3054,7 @@ msgstr "Ek İndirim Tutarı"
 msgid "Additional Discount Amount (Company Currency)"
 msgstr "Ek İndirim Tutarı"
 
-#: erpnext/controllers/taxes_and_totals.py:850
+#: erpnext/controllers/taxes_and_totals.py:833
 msgid "Additional Discount Amount ({discount_amount}) cannot exceed the total before such discount ({total_before_discount})"
 msgstr ""
 
@@ -3339,7 +3339,7 @@ msgstr ""
 msgid "Adjustment Against"
 msgstr "Karşılığına Yapılan Düzenleme"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:677
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:670
 msgid "Adjustment based on Purchase Invoice rate"
 msgstr "Satın Alma Faturası oranına göre düzeltme"
 
@@ -3452,7 +3452,7 @@ msgstr ""
 msgid "Advance amount"
 msgstr "Avans Tutarı"
 
-#: erpnext/controllers/taxes_and_totals.py:987
+#: erpnext/controllers/taxes_and_totals.py:970
 msgid "Advance amount cannot be greater than {0} {1}"
 msgstr "{0} Avans miktarı {1} tutarından fazla olamaz."
 
@@ -3521,7 +3521,7 @@ msgstr "Karşılığında"
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
 #: erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py:42
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:95
-#: erpnext/accounts/report/general_ledger/general_ledger.py:757
+#: erpnext/accounts/report/general_ledger/general_ledger.py:774
 msgid "Against Account"
 msgstr "Hesap"
 
@@ -3639,7 +3639,7 @@ msgstr "Tedarikçi Faturasına Karşı {0}"
 
 #. Label of the against_voucher (Dynamic Link) field in DocType 'GL Entry'
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
-#: erpnext/accounts/report/general_ledger/general_ledger.py:790
+#: erpnext/accounts/report/general_ledger/general_ledger.py:807
 msgid "Against Voucher"
 msgstr "Fatura"
 
@@ -3663,7 +3663,7 @@ msgstr "İlgili Belge No"
 #: erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.json
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.json
-#: erpnext/accounts/report/general_ledger/general_ledger.py:788
+#: erpnext/accounts/report/general_ledger/general_ledger.py:805
 #: erpnext/accounts/report/payment_ledger/payment_ledger.py:183
 msgid "Against Voucher Type"
 msgstr "Fatura Türü"
@@ -3948,7 +3948,7 @@ msgstr "Bu ve bunun üzerindeki tüm iletişimler yeni Sayıya taşınacaktır."
 msgid "All items are already requested"
 msgstr "Tüm ürünler zaten talep edildi"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1501
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1494
 msgid "All items have already been Invoiced/Returned"
 msgstr "Tüm ürünler zaten Faturalandırıldı/İade Edildi"
 
@@ -3956,7 +3956,7 @@ msgstr "Tüm ürünler zaten Faturalandırıldı/İade Edildi"
 msgid "All items have already been received"
 msgstr "Tüm ürünler zaten alındı"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:3320
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:3319
 msgid "All items have already been transferred for this Work Order."
 msgstr "Bu İş Emri için tüm öğeler zaten aktarıldı."
 
@@ -4005,7 +4005,7 @@ msgstr "Ayrılan"
 msgid "Allocate Advances Automatically (FIFO)"
 msgstr "Avansları Otomatik Olarak Tahsis Et (FIFO)"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:935
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:917
 msgid "Allocate Payment Amount"
 msgstr "Ayrılan Ödeme Tutarı"
 
@@ -4015,7 +4015,7 @@ msgstr "Ayrılan Ödeme Tutarı"
 msgid "Allocate Payment Based On Payment Terms"
 msgstr "Ödeme Koşullarına Göre Ödeme Tahsis Edin"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1735
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1717
 msgid "Allocate Payment Request"
 msgstr "Ödeme Talebini Tahsis Et"
 
@@ -4045,7 +4045,7 @@ msgstr "Ayrılan"
 #. Payment Entries'
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/bank_transaction_payments/bank_transaction_payments.json
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1726
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1708
 #: erpnext/accounts/doctype/payment_reconciliation_allocation/payment_reconciliation_allocation.json
 #: erpnext/accounts/doctype/process_payment_reconciliation_log_allocations/process_payment_reconciliation_log_allocations.json
 #: erpnext/accounts/doctype/purchase_invoice_advance/purchase_invoice_advance.json
@@ -4166,14 +4166,14 @@ msgstr "İadelere İzin Ver"
 msgid "Allow Internal Transfers at Arm's Length Price"
 msgstr "İç Transferlerde Piyasa Fiyatına İzin Ver"
 
-#. Label of the allow_multiple_items (Check) field in DocType 'Buying Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Allow Item To Be Added Multiple Times in a Transaction"
-msgstr "Bir İşlemde Öğenin Birden Fazla Kez Eklenmesine İzin Ver"
-
 #: erpnext/controllers/selling_controller.py:858
 msgid "Allow Item to Be Added Multiple Times in a Transaction"
 msgstr "Öğenin Bir İşlemde Birden Fazla Kez Eklenmesine İzin Verin"
+
+#. Label of the allow_multiple_items (Check) field in DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Allow Item to be added multiple times in a transaction"
+msgstr ""
 
 #. Label of the allow_lead_duplication_based_on_emails (Check) field in DocType
 #. 'CRM Settings'
@@ -4202,12 +4202,6 @@ msgstr "Eksi Stoğa İzin Ver"
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "Allow Negative Stock for Batch"
 msgstr ""
-
-#. Label of the allow_negative_rates_for_items (Check) field in DocType 'Buying
-#. Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Allow Negative rates for Items"
-msgstr "Ürünler için Negatif oranlara izin ver"
 
 #. Label of the allow_or_restrict (Select) field in DocType 'Accounting
 #. Dimension Filter'
@@ -4421,8 +4415,11 @@ msgstr "Tek Bir Cari Hesap İçin Çoklu Para Birimi Faturalarına İzin Ver"
 msgid "Allow multiple Sales Orders against a customer's Purchase Order"
 msgstr ""
 
+#. Label of the allow_negative_rates_for_items (Check) field in DocType 'Buying
+#. Settings'
 #. Label of the allow_negative_rates_for_items (Check) field in DocType
 #. 'Selling Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Allow negative rates for Items"
 msgstr ""
@@ -4514,7 +4511,7 @@ msgstr "İşlem Yapma Yetkileri"
 msgid "Allowed primary roles are 'Customer' and 'Supplier'. Please select one of these roles only."
 msgstr "İzin verilen birincil roller 'Müşteri' ve 'Tedarikçi'dir. Lütfen yalnızca bu rollerden birini seçin."
 
-#: erpnext/public/js/utils/naming_series_dialog.js:81
+#: erpnext/public/js/utils/naming_series.js:81
 msgid "Allowed special characters are '/' and '-'"
 msgstr ""
 
@@ -4711,7 +4708,7 @@ msgstr "Her Zaman Sor"
 #: erpnext/accounts/doctype/bank_statement_import_log_column_map/bank_statement_import_log_column_map.json
 #: erpnext/accounts/doctype/budget_distribution/budget_distribution.json
 #: erpnext/accounts/doctype/cashier_closing_payments/cashier_closing_payments.json
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:623
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:627
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.json
@@ -4741,7 +4738,6 @@ msgstr "Her Zaman Sor"
 #: erpnext/accounts/doctype/share_balance/share_balance.json
 #: erpnext/accounts/doctype/share_transfer/share_transfer.json
 #: erpnext/accounts/print_format/payment_receipt_voucher/payment_receipt_voucher.html:10
-#: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:93
 #: erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py:48
 #: erpnext/accounts/report/billed_items_to_be_received/billed_items_to_be_received.py:79
 #: erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.py:411
@@ -4910,10 +4906,6 @@ msgstr ""
 #: erpnext/accounts/report/payment_ledger/payment_ledger.py:212
 msgid "Amount in Account Currency"
 msgstr "Hesap Para Birimindeki Tutar"
-
-#: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:119
-msgid "Amount in Words"
-msgstr "Yazı ile Tutar"
 
 #. Description of the 'Outstanding Amount' (Currency) field in DocType 'Payment
 #. Request'
@@ -5534,7 +5526,7 @@ msgstr "{0} alanı etkinleştirildiğinden, {1} alanı zorunludur."
 msgid "As the field {0} is enabled, the value of the field {1} should be more than 1."
 msgstr "{0} alanı etkinleştirildiğinden, {1} alanının değeri 1'den fazla olmalıdır."
 
-#: erpnext/stock/doctype/item/item.py:1068
+#: erpnext/stock/doctype/item/item.py:1106
 msgid "As there are existing submitted transactions against item {0}, you can not change the value of {1}."
 msgstr "{0} Ürününe karşı mevcut gönderilmiş işlemler olduğundan, {1} değerini değiştiremezsiniz."
 
@@ -5684,7 +5676,7 @@ msgstr "Varlık Kategorisi Hesabı"
 msgid "Asset Category Name"
 msgstr "Varlık Kategorisi Adı"
 
-#: erpnext/stock/doctype/item/item.py:375
+#: erpnext/stock/doctype/item/item.py:376
 msgid "Asset Category is mandatory for Fixed Asset item"
 msgstr "Duran Varlık için Varlık Kategorisi zorunludur"
 
@@ -6080,7 +6072,7 @@ msgstr ""
 msgid "Asset {0} must be submitted"
 msgstr "Varlık {0} kaydedilmelidir"
 
-#: erpnext/controllers/buying_controller.py:1002
+#: erpnext/controllers/buying_controller.py:992
 msgid "Asset {assets_link} created for {item_code}"
 msgstr ""
 
@@ -6118,11 +6110,11 @@ msgstr "Varlıklar"
 msgid "Assets Setup"
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:1020
+#: erpnext/controllers/buying_controller.py:1010
 msgid "Assets not created for {item_code}. You will have to create asset manually."
 msgstr "{item_code} için varlıklar oluşturulamadı. Varlığı manuel olarak oluşturmanız gerekecek."
 
-#: erpnext/controllers/buying_controller.py:1007
+#: erpnext/controllers/buying_controller.py:997
 msgid "Assets {assets_link} created for {item_code}"
 msgstr ""
 
@@ -6195,7 +6187,7 @@ msgstr ""
 msgid "At least one row is required for a financial report template"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:877
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:876
 msgid "At least one warehouse is mandatory"
 msgstr "En az bir Depo zorunludur"
 
@@ -6227,7 +6219,7 @@ msgstr "Satır {0}: {1} partisi için miktar zorunludur"
 msgid "At row {0}: Serial No is mandatory for Item {1}"
 msgstr "Satır {0}: Seri No, {1} Ürünü için zorunludur"
 
-#: erpnext/controllers/stock_controller.py:680
+#: erpnext/controllers/stock_controller.py:681
 msgid "At row {0}: Serial and Batch Bundle {1} has already created. Please remove the values from the serial no or batch no fields."
 msgstr "Satır {0}: Seri ve Toplu Paket {1} zaten oluşturuldu. Lütfen seri no veya toplu no alanlarından değerleri kaldırın."
 
@@ -6291,7 +6283,11 @@ msgstr "Özellik İsmi"
 msgid "Attribute Value"
 msgstr "Özellik Değeri"
 
-#: erpnext/stock/doctype/item/item.py:1004
+#: erpnext/stock/doctype/item/item.py:896
+msgid "Attribute Value {0} is not valid for the selected attribute {1}."
+msgstr ""
+
+#: erpnext/stock/doctype/item/item.py:1042
 msgid "Attribute table is mandatory"
 msgstr "Özellik tablosu zorunludur"
 
@@ -6299,11 +6295,19 @@ msgstr "Özellik tablosu zorunludur"
 msgid "Attribute value: {0} must appear only once"
 msgstr "Özellik değeri: {0} yalnızca bir kez görünmelidir"
 
-#: erpnext/stock/doctype/item/item.py:1008
+#: erpnext/stock/doctype/item/item.py:890
+msgid "Attribute {0} is disabled."
+msgstr ""
+
+#: erpnext/stock/doctype/item/item.py:878
+msgid "Attribute {0} is not valid for the selected template."
+msgstr ""
+
+#: erpnext/stock/doctype/item/item.py:1046
 msgid "Attribute {0} selected multiple times in Attributes Table"
 msgstr "Özellik {0}, Özellikler Tablosunda birden çok kez seçilmiş"
 
-#: erpnext/stock/doctype/item/item.py:936
+#: erpnext/stock/doctype/item/item.py:974
 msgid "Attributes"
 msgstr "Özellikler"
 
@@ -6363,23 +6367,11 @@ msgstr "Yetkilendirilmiş Değer"
 msgid "Auto Create Exchange Rate Revaluation"
 msgstr "Otomatik Döviz Kuru Değerleme Oluştur"
 
-#. Label of the auto_create_purchase_receipt (Check) field in DocType 'Buying
-#. Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Auto Create Purchase Receipt"
-msgstr "İrsaliyeyi Otomatik Oluştur"
-
 #. Label of the auto_create_serial_and_batch_bundle_for_outward (Check) field
 #. in DocType 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "Auto Create Serial and Batch Bundle For Outward"
 msgstr "Dışarıya Yönelik Otomatik Seri ve Toplu Paket Oluşturma"
-
-#. Label of the auto_create_subcontracting_order (Check) field in DocType
-#. 'Buying Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Auto Create Subcontracting Order"
-msgstr "Alt Yüklenici Siparişini Otomatik Oluştur"
 
 #. Label of the auto_created (Check) field in DocType 'Fiscal Year'
 #: erpnext/accounts/doctype/fiscal_year/fiscal_year.json
@@ -6498,6 +6490,18 @@ msgstr ""
 #: erpnext/crm/doctype/crm_settings/crm_settings.json
 msgid "Auto close Opportunity Replied after the no. of days mentioned above"
 msgstr "Yukarıda belirtilen gün sayısından sonra Yanıtlanan Fırsatı Otomatik Kapat"
+
+#. Label of the auto_create_purchase_receipt (Check) field in DocType 'Buying
+#. Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Auto create Purchase Receipt"
+msgstr ""
+
+#. Label of the auto_create_subcontracting_order (Check) field in DocType
+#. 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Auto create Subcontracting Order"
+msgstr ""
 
 #. Label of the auto_create_assets (Check) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
@@ -6716,7 +6720,7 @@ msgstr ""
 msgid "Available for use date is required"
 msgstr "Kullanıma Hazır Tarihi gereklidir"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1040
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1039
 msgid "Available quantity is {0}, you need {1}"
 msgstr "Mevcut miktar {0}, gereken {1}"
 
@@ -6815,7 +6819,7 @@ msgstr "Genişlik Öncelikli Arama"
 msgid "BIN Qty"
 msgstr "Ürün Ağacı Miktarı"
 
-#. Option for the 'Backflush Raw Materials of Subcontract Based On' (Select)
+#. Option for the 'Backflush raw materials of subcontract based on' (Select)
 #. field in DocType 'Buying Settings'
 #. Label of the bom (Link) field in DocType 'Purchase Order Item'
 #. Name of a DocType
@@ -7088,7 +7092,7 @@ msgstr "Ürün Ağacı Web Sitesi Ürünü"
 msgid "BOM Website Operation"
 msgstr "Ürün Ağacı Web Sitesi Operasyonu"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:2431
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:2430
 msgid "BOM and Finished Good Quantity is mandatory for Disassembly"
 msgstr ""
 
@@ -7179,8 +7183,8 @@ msgstr "İşlemdeki Depodan Hammaddeleri Otomatik Kullan"
 #. Label of the backflush_raw_materials_of_subcontract_based_on (Select) field
 #. in DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Backflush Raw Materials of Subcontract Based On"
-msgstr "Alt Yükleniciye Dayalı Hammadde Maliyetini Şuna göre yap"
+msgid "Backflush raw materials of subcontract based on"
+msgstr ""
 
 #. Label of the balance (Currency) field in DocType 'Bank Account Balance'
 #. Option for the 'Maps To' (Select) field in DocType 'Bank Statement Import
@@ -7200,7 +7204,7 @@ msgstr "Bakiye"
 msgid "Balance (Dr - Cr)"
 msgstr "Bakiye (Borç - Alacak)"
 
-#: erpnext/accounts/report/general_ledger/general_ledger.py:709
+#: erpnext/accounts/report/general_ledger/general_ledger.py:726
 msgid "Balance ({0})"
 msgstr "Bakiye ({0})"
 
@@ -7731,11 +7735,11 @@ msgstr "Banka İşlemleri"
 msgid "Barcode Type"
 msgstr "Barkod Türü"
 
-#: erpnext/stock/doctype/item/item.py:543
+#: erpnext/stock/doctype/item/item.py:544
 msgid "Barcode {0} already used in Item {1}"
 msgstr "{0} barkodu zaten {1} ürününde kullanılmış"
 
-#: erpnext/stock/doctype/item/item.py:558
+#: erpnext/stock/doctype/item/item.py:559
 msgid "Barcode {0} is not a valid {1} code"
 msgstr "Barkod {0}, geçerli bir {1} kodu değil"
 
@@ -8106,12 +8110,12 @@ msgstr "Parti {0} ve Depo"
 msgid "Batch {0} is not available in warehouse {1}"
 msgstr "{0} partisi {1} deposunda mevcut değil"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:3504
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:3503
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:289
 msgid "Batch {0} of Item {1} has expired."
 msgstr "{0} partisindeki {1} ürününün ömrü doldu."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:3510
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:3509
 msgid "Batch {0} of Item {1} is disabled."
 msgstr "{0} partisindeki {1} isimli ürün devre dışı bırakıldı."
 
@@ -8184,8 +8188,8 @@ msgstr "Fatura No"
 #. Label of the bill_for_rejected_quantity_in_purchase_invoice (Check) field in
 #. DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Bill for Rejected Quantity in Purchase Invoice"
-msgstr "Alış Faturasındaki Reddedilen Miktar için Fatura"
+msgid "Bill for rejected quantity in Purchase Invoice"
+msgstr ""
 
 #. Label of a Card Break in the Manufacturing Workspace
 #. Label of a Link in the Manufacturing Workspace
@@ -8525,8 +8529,11 @@ msgstr "Açık Sipariş Ürünü"
 msgid "Blanket Order Rate"
 msgstr "Genel Sipariş Fiyatı"
 
+#. Label of the blanket_order_section (Section Break) field in DocType 'Buying
+#. Settings'
 #. Label of the blanket_orders_section (Section Break) field in DocType
 #. 'Selling Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Blanket Orders"
 msgstr ""
@@ -9041,7 +9048,7 @@ msgstr "Alış ve Satış"
 msgid "Buying must be checked, if Applicable For is selected as {0}"
 msgstr "Eğer uygulanabilir {0} olarak seçilirse, Satın Alma işaretlenmelidir"
 
-#: erpnext/buying/doctype/buying_settings/buying_settings.js:13
+#: erpnext/buying/doctype/buying_settings/buying_settings.js:62
 msgid "By default, the Supplier Name is set as per the Supplier Name entered. If you want Suppliers to be named by a <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Naming Series</a> choose the 'Naming Series' option."
 msgstr "Varsayılan olarak Tedarikçi Adı, girilen Tedarikçi Adına göre ayarlanır. Tedarikçilerin <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Adlandırma Serisi</a> ile adlandırılmasını istiyorsanız 'Seri Adlandırma' seçeneğini seçin."
 
@@ -9406,7 +9413,7 @@ msgstr "Belgelerle gruplandırılmışsa, Belge No ile filtreleme yapılamaz."
 msgid "Can only make payment against unbilled {0}"
 msgstr "Sadece faturalandırılmamış ödemeler yapılabilir {0}"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1517
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1499
 #: erpnext/controllers/accounts_controller.py:3196
 #: erpnext/public/js/controllers/accounts.js:103
 msgid "Can refer row only if the charge type is 'On Previous Row Amount' or 'Previous Row Total'"
@@ -9462,9 +9469,9 @@ msgstr ""
 msgid "Cannot Create Return"
 msgstr "İade Oluşturulamıyor"
 
-#: erpnext/stock/doctype/item/item.py:698
-#: erpnext/stock/doctype/item/item.py:711
-#: erpnext/stock/doctype/item/item.py:725
+#: erpnext/stock/doctype/item/item.py:699
+#: erpnext/stock/doctype/item/item.py:712
+#: erpnext/stock/doctype/item/item.py:726
 msgid "Cannot Merge"
 msgstr "Birleştirilemez"
 
@@ -9492,7 +9499,7 @@ msgstr "{0} {1} değiştirilemiyor, lütfen bunu düzenlemek yerine yeni bir tan
 msgid "Cannot apply TDS against multiple parties in one entry"
 msgstr "Bir girişte birden fazla tarafa karşı Stopaj Vergisi uygulanamaz"
 
-#: erpnext/stock/doctype/item/item.py:378
+#: erpnext/stock/doctype/item/item.py:379
 msgid "Cannot be a fixed asset item as Stock Ledger is created."
 msgstr "Stok Defterine girişi olan bir kalem Sabit Varlık olarak ayarlanamaz."
 
@@ -9528,7 +9535,7 @@ msgstr ""
 msgid "Cannot cancel this document as it is linked with the submitted Asset Value Adjustment <b>{0}</b>. Please cancel the Asset Value Adjustment to continue."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:1109
+#: erpnext/controllers/buying_controller.py:1099
 msgid "Cannot cancel this document as it is linked with the submitted asset {asset_link}. Please cancel the asset to continue."
 msgstr ""
 
@@ -9536,7 +9543,7 @@ msgstr ""
 msgid "Cannot cancel transaction for Completed Work Order."
 msgstr "Tamamlanan İş Emri için işlem iptal edilemez."
 
-#: erpnext/stock/doctype/item/item.py:956
+#: erpnext/stock/doctype/item/item.py:994
 msgid "Cannot change Attributes after stock transaction. Make a new Item and transfer stock to the new Item"
 msgstr "Stok işlemi sonrasında Özellikler değiştirilemez. Yeni bir Ürün oluşturun ve stoğu yeni Ürüne aktarmayı deneyin."
 
@@ -9548,7 +9555,7 @@ msgstr "Referans Belge Türü değiştirilemiyor."
 msgid "Cannot change Service Stop Date for item in row {0}"
 msgstr "{0} satırındaki öğe için Hizmet Durdurma Tarihi değiştirilemiyor"
 
-#: erpnext/stock/doctype/item/item.py:947
+#: erpnext/stock/doctype/item/item.py:985
 msgid "Cannot change Variant properties after stock transaction. You will have to make a new Item to do this."
 msgstr "Stok işlemi sonrasında Varyant özellikleri değiştirilemez. Bunu yapmak için yeni bir Ürün oluşturmanız gerekecektir."
 
@@ -9576,11 +9583,11 @@ msgstr "Hesap Türü seçili olduğundan Gruba dönüştürülemiyor."
 msgid "Cannot covert to Group because Account Type is selected."
 msgstr "Hesap Türü seçili olduğundan Gruba dönüştürülemiyor."
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1029
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1022
 msgid "Cannot create Stock Reservation Entries for future dated Purchase Receipts."
 msgstr "İleri tarihli Alış İrsaliyeleri için Stok Rezervasyon Girişleri oluşturulamıyor."
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:2029
+#: erpnext/selling/doctype/sales_order/sales_order.py:2023
 #: erpnext/stock/doctype/pick_list/pick_list.py:257
 msgid "Cannot create a pick list for Sales Order {0} because it has reserved stock. Please unreserve the stock in order to create a pick list."
 msgstr "Rezerve stok olduğundan {0} Satış Siparişi için bir Çekme Listesi oluşturulamıyor. Çekme Listesi oluşturmak için lütfen stok rezervini kaldırın."
@@ -9606,7 +9613,7 @@ msgstr "Kayıp olarak belirtilemez, çünkü Fiyat Teklifi verilmiş."
 msgid "Cannot deduct when category is for 'Valuation' or 'Valuation and Total'"
 msgstr "'Değerleme' veya 'Değerleme ve Toplam' kategorisi için çıkarma işlemi yapılamaz."
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1832
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1814
 msgid "Cannot delete Exchange Gain/Loss row"
 msgstr "Kur Farkı Satırı Silinemiyor"
 
@@ -9643,7 +9650,7 @@ msgstr ""
 msgid "Cannot disassemble more than produced quantity."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:920
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:919
 msgid "Cannot disassemble {0} qty against Stock Entry {1}. Only {2} qty available to disassemble."
 msgstr ""
 
@@ -9651,8 +9658,8 @@ msgstr ""
 msgid "Cannot enable Item-wise Inventory Account, as there are existing Stock Ledger Entries for the company {0} with Warehouse-wise Inventory Account. Please cancel the stock transactions first and try again."
 msgstr ""
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:789
-#: erpnext/selling/doctype/sales_order/sales_order.py:812
+#: erpnext/selling/doctype/sales_order/sales_order.py:783
+#: erpnext/selling/doctype/sales_order/sales_order.py:806
 msgid "Cannot ensure delivery by Serial No as Item {0} is added with and without Ensure Delivery by Serial No."
 msgstr "{0} Ürünü Seri No ile \"Teslimatı Sağla ile ve Seri No ile Teslimatı Sağla\" olmadan eklendiğinden, Seri No ile teslimat sağlanamaz."
 
@@ -9696,7 +9703,7 @@ msgstr "Negatif bakiye karşılığında müşteriden teslim alınamıyor"
 msgid "Cannot reduce quantity than ordered or purchased quantity"
 msgstr ""
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1530
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1512
 #: erpnext/controllers/accounts_controller.py:3211
 #: erpnext/public/js/controllers/accounts.js:120
 msgid "Cannot refer row number greater than or equal to current row number for this Charge type"
@@ -9714,8 +9721,8 @@ msgstr "Güncelleme için bağlantı token'ı alınamıyor. Daha fazla bilgi iç
 msgid "Cannot select a Group type Customer Group. Please select a non-group Customer Group."
 msgstr ""
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1523
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1701
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1505
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1683
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:1827
 #: erpnext/controllers/accounts_controller.py:3201
 #: erpnext/public/js/controllers/accounts.js:112
@@ -9731,7 +9738,7 @@ msgstr "Satış Siparişi verildiği için Kayıp olarak ayarlanamaz."
 msgid "Cannot set authorization on basis of Discount for {0}"
 msgstr "{0} için İndirim bazında yetkilendirme ayarlanamıyor"
 
-#: erpnext/stock/doctype/item/item.py:789
+#: erpnext/stock/doctype/item/item.py:790
 msgid "Cannot set multiple Item Defaults for a company."
 msgstr "Bir şirket için birden fazla Ürün Varsayılanı belirlenemez."
 
@@ -10652,7 +10659,7 @@ msgstr "Kapanış Alacağı"
 msgid "Closing (Dr)"
 msgstr "Kapanış Borcu"
 
-#: erpnext/accounts/report/general_ledger/general_ledger.py:397
+#: erpnext/accounts/report/general_ledger/general_ledger.py:405
 msgid "Closing (Opening + Total)"
 msgstr "Kapanış (Açılış + Toplam)"
 
@@ -11113,7 +11120,7 @@ msgstr "Şirketler"
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
 #: erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json
 #: erpnext/accounts/doctype/item_tax_template/item_tax_template.json
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:157
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:161
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/ledger_health_monitor_company/ledger_health_monitor_company.json
@@ -11395,7 +11402,7 @@ msgstr "Şirket"
 msgid "Company Abbreviation"
 msgstr "Şirket Kısaltması"
 
-#: erpnext/public/js/utils/naming_series_dialog.js:101
+#: erpnext/public/js/utils/naming_series.js:101
 msgid "Company Abbreviation (requires ERPNext to be installed)"
 msgstr ""
 
@@ -11408,7 +11415,7 @@ msgstr "Şirket Kısaltması 5 karakterden uzun olamaz"
 msgid "Company Account"
 msgstr "Şirket Hesabı"
 
-#: erpnext/accounts/doctype/bank_account/bank_account.py:70
+#: erpnext/accounts/doctype/bank_account/bank_account.py:69
 msgid "Company Account is mandatory"
 msgstr ""
 
@@ -11584,7 +11591,7 @@ msgstr ""
 msgid "Company is mandatory"
 msgstr "Şirket zorunludur"
 
-#: erpnext/accounts/doctype/bank_account/bank_account.py:67
+#: erpnext/accounts/doctype/bank_account/bank_account.py:66
 msgid "Company is mandatory for company account"
 msgstr "Şirket hesabı için şirket zorunludur"
 
@@ -11855,7 +11862,7 @@ msgstr ""
 msgid "Configure Accounts for Bank Entry"
 msgstr ""
 
-#: banking/src/components/features/BankReconciliation/BankPicker.tsx:59
+#: banking/src/components/features/BankReconciliation/BankPicker.tsx:69
 msgid "Configure Bank Accounts"
 msgstr ""
 
@@ -11868,7 +11875,9 @@ msgstr ""
 msgid "Configure Product Assembly"
 msgstr "Ürün Montajını Yapılandırma"
 
+#. Label of the configure (Button) field in DocType 'Buying Settings'
 #. Label of the configure (Button) field in DocType 'Selling Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Configure Series"
 msgstr ""
@@ -11886,13 +11895,13 @@ msgstr ""
 msgid "Configure settings for the banking module"
 msgstr ""
 
-#. Description of the 'Action If Same Rate is Not Maintained' (Select) field in
+#. Description of the 'Action if same rate is not maintained' (Select) field in
 #. DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Configure the action to stop the transaction or just warn if the same rate is not maintained."
 msgstr "İşlemi durdurmak için eylemi yapılandırın veya aynı oran korunmazsa sadece uyarı verin."
 
-#: erpnext/buying/doctype/buying_settings/buying_settings.js:20
+#: erpnext/buying/doctype/buying_settings/buying_settings.js:69
 msgid "Configure the default Price List when creating a new Purchase transaction. Item prices will be fetched from this Price List."
 msgstr "Yeni bir Satın Alma işlemi oluştururken varsayılan Fiyat Listesini yapılandırın. Ürün fiyatları bu Fiyat Listesinden alınacaktır."
 
@@ -12070,7 +12079,7 @@ msgstr ""
 msgid "Consumed"
 msgstr "Tüketilen"
 
-#: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.py:62
+#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:62
 msgid "Consumed Amount"
 msgstr "Tüketilen Miktar"
 
@@ -12114,7 +12123,7 @@ msgstr ""
 #: erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py:59
 #: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.py:146
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
-#: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.py:61
+#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:61
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.json
 #: erpnext/subcontracting/doctype/subcontracting_order_supplied_item/subcontracting_order_supplied_item.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_supplied_item/subcontracting_receipt_supplied_item.json
@@ -12286,10 +12295,6 @@ msgstr ""
 #: erpnext/accounts/letterhead/company_letterhead_grey.html:119
 msgid "Contact:"
 msgstr "Kişi:"
-
-#: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:55
-msgid "Contact: "
-msgstr "Kişi: "
 
 #. Option for the 'Check' (Select) field in DocType 'Bank Transaction Rule
 #. Description Conditions'
@@ -12468,7 +12473,7 @@ msgstr "Dönüşüm Faktörü"
 msgid "Conversion Rate"
 msgstr "Dönüşüm Oranı"
 
-#: erpnext/stock/doctype/item/item.py:461
+#: erpnext/stock/doctype/item/item.py:462
 msgid "Conversion factor for default Unit of Measure must be 1 in row {0}"
 msgstr "Varsayılan Ölçü Birimi için dönüşüm faktörü {0} satırında 1 olmalıdır"
 
@@ -12740,7 +12745,7 @@ msgstr ""
 #: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:204
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:98
 #: erpnext/accounts/report/general_ledger/general_ledger.js:154
-#: erpnext/accounts/report/general_ledger/general_ledger.py:783
+#: erpnext/accounts/report/general_ledger/general_ledger.py:800
 #: erpnext/accounts/report/gross_profit/gross_profit.js:68
 #: erpnext/accounts/report/gross_profit/gross_profit.py:395
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:305
@@ -12835,7 +12840,7 @@ msgid "Cost Center is required"
 msgstr ""
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1437
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:914
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:907
 msgid "Cost Center is required in row {0} in Taxes table for type {1}"
 msgstr "{1} türü için Vergiler tablosundaki {0} satırında Maliyet Merkezi gereklidir"
 
@@ -13178,7 +13183,7 @@ msgstr ""
 msgid "Create Grouped Asset"
 msgstr "Gruplandırılmış Varlık Oluştur"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:119
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:123
 msgid "Create Inter Company Journal Entry"
 msgstr "Şirketler Arası Defter Girişi Oluştur"
 
@@ -13551,7 +13556,7 @@ msgstr "{0} {1} oluştur?"
 msgid "Created By Migration"
 msgstr ""
 
-#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:250
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:245
 msgid "Created {0} scorecards for {1} between:"
 msgstr "{1} için, şu tarih aralığında {0} adet puan kartı oluşturuldu:\n"
 
@@ -13694,15 +13699,15 @@ msgstr "{0} oluşturulması kısmen başarılı.\n"
 msgid "Credit"
 msgstr "Alacak"
 
-#: erpnext/accounts/report/general_ledger/general_ledger.py:727
+#: erpnext/accounts/report/general_ledger/general_ledger.py:744
 msgid "Credit (Transaction)"
 msgstr "Alacak (İşlem)"
 
-#: erpnext/accounts/report/general_ledger/general_ledger.py:702
+#: erpnext/accounts/report/general_ledger/general_ledger.py:719
 msgid "Credit ({0})"
 msgstr "Alacak ({0})"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:637
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:641
 msgid "Credit Account"
 msgstr "Alacak Hesabı"
 
@@ -13897,7 +13902,7 @@ msgstr ""
 msgid "Creditors"
 msgstr "Alacaklılar"
 
-#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:389
+#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:392
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:210
 msgid "Credits"
 msgstr ""
@@ -14195,7 +14200,7 @@ msgstr "Mevcut Seri / Parti Paketi"
 msgid "Current Serial No"
 msgstr "Güncel Seri No"
 
-#: erpnext/public/js/utils/naming_series_dialog.js:222
+#: erpnext/public/js/utils/naming_series.js:223
 msgid "Current Series"
 msgstr ""
 
@@ -14396,7 +14401,7 @@ msgstr "Özel Ayırıcılar"
 #: erpnext/selling/doctype/sales_order/sales_order.js:1237
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/selling/doctype/sales_order/sales_order_calendar.js:19
-#: erpnext/selling/doctype/selling_settings/selling_settings.js:64
+#: erpnext/selling/doctype/selling_settings/selling_settings.js:48
 #: erpnext/selling/doctype/sms_center/sms_center.json
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:320
 #: erpnext/selling/report/customer_credit_balance/customer_credit_balance.js:16
@@ -15177,7 +15182,7 @@ msgstr ""
 msgid "Day Of Week"
 msgstr "Haftanın günü"
 
-#: erpnext/public/js/utils/naming_series_dialog.js:94
+#: erpnext/public/js/utils/naming_series.js:94
 msgid "Day of month"
 msgstr ""
 
@@ -15293,11 +15298,11 @@ msgstr "Aracı"
 msgid "Debit"
 msgstr "Borç"
 
-#: erpnext/accounts/report/general_ledger/general_ledger.py:720
+#: erpnext/accounts/report/general_ledger/general_ledger.py:737
 msgid "Debit (Transaction)"
 msgstr "Borç (İşlem)"
 
-#: erpnext/accounts/report/general_ledger/general_ledger.py:695
+#: erpnext/accounts/report/general_ledger/general_ledger.py:712
 msgid "Debit ({0})"
 msgstr "Borç ({0})"
 
@@ -15307,7 +15312,7 @@ msgstr "Borç ({0})"
 msgid "Debit / Credit Note Posting Date"
 msgstr ""
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:627
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:631
 msgid "Debit Account"
 msgstr "Borç Hesabı"
 
@@ -15418,7 +15423,7 @@ msgstr "Borç-Alacak uyuşmazlığı"
 msgid "Debit/Credit"
 msgstr ""
 
-#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:388
+#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:391
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:209
 msgid "Debits"
 msgstr ""
@@ -15560,7 +15565,7 @@ msgstr ""
 msgid "Default BOM"
 msgstr "Varsayılan Ürün Ağacı"
 
-#: erpnext/stock/doctype/item/item.py:504
+#: erpnext/stock/doctype/item/item.py:505
 msgid "Default BOM ({0}) must be active for this item or its template"
 msgstr "Bu ürün veya şablonu için varsayılan Ürün Ağacı ({0}) aktif olmalıdır"
 
@@ -15917,15 +15922,15 @@ msgstr "Varsayılan Bölge"
 msgid "Default Unit of Measure"
 msgstr "Varsayılan Ölçü Birimi"
 
-#: erpnext/stock/doctype/item/item.py:1351
+#: erpnext/stock/doctype/item/item.py:1389
 msgid "Default Unit of Measure for Item {0} cannot be changed directly because you have already made some transaction(s) with another UOM. You need to either cancel the linked documents or create a new Item."
 msgstr "{0} Ürünü için Varsayılan Ölçü Birimi doğrudan değiştirilemez çünkü zaten başka bir Ölçü Birimi ile bazı işlemler yaptınız. Ya bağlantılı belgeleri iptal etmeniz ya da yeni bir Ürün oluşturmanız gerekir."
 
-#: erpnext/stock/doctype/item/item.py:1334
+#: erpnext/stock/doctype/item/item.py:1372
 msgid "Default Unit of Measure for Item {0} cannot be changed directly because you have already made some transaction(s) with another UOM. You will need to create a new Item to use a different Default UOM."
 msgstr "Ürün {0} için Varsayılan Ölçü Birimi doğrudan değiştirilemez çünkü başka bir ölçü birimiyle işlem yapılmıştır. Farklı bir Varsayılan Ölçü Birimi kullanmak için yeni bir Ürün oluşturmanız gerekecek."
 
-#: erpnext/stock/doctype/item/item.py:982
+#: erpnext/stock/doctype/item/item.py:1020
 msgid "Default Unit of Measure for Variant '{0}' must be same as in Template '{1}'"
 msgstr "Değişiklik için varsayılan ölçü birimi '{0}' şablondaki ile aynı olmalıdır '{1}'"
 
@@ -16226,7 +16231,7 @@ msgstr ""
 msgid "Delivered"
 msgstr "Teslim Edildi"
 
-#: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.py:64
+#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:64
 msgid "Delivered Amount"
 msgstr "Teslim Edilen Miktar"
 
@@ -16296,8 +16301,8 @@ msgstr "Teslim Edilmiş Faturalandırılacak Ürünler"
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.py:262
 #: erpnext/stock/doctype/serial_and_batch_entry/serial_and_batch_entry.json
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
+#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:63
 #: erpnext/stock/report/reserved_stock/reserved_stock.py:131
-#: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.py:63
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_item/subcontracting_inward_order_item.json
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_secondary_item/subcontracting_inward_order_secondary_item.json
 msgid "Delivered Qty"
@@ -16308,11 +16313,11 @@ msgstr "Teslim Edilen Miktar"
 msgid "Delivered Qty (in Stock UOM)"
 msgstr ""
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.js:806
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:597
 msgid "Delivered Qty cannot be increased by more than {0} for item {1}"
 msgstr ""
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.js:798
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:590
 msgid "Delivered Qty cannot be reduced by more than {0} for item {1}"
 msgstr ""
 
@@ -16401,7 +16406,7 @@ msgstr "Sevkiyat Yöneticisi"
 #: erpnext/accounts/report/sales_register/sales_register.py:245
 #: erpnext/selling/doctype/sales_order/sales_order.js:1086
 #: erpnext/selling/doctype/sales_order/sales_order_list.js:81
-#: erpnext/selling/doctype/selling_settings/selling_settings.js:68
+#: erpnext/selling/doctype/selling_settings/selling_settings.js:52
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.json
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 #: erpnext/stock/doctype/delivery_stop/delivery_stop.json
@@ -16926,7 +16931,7 @@ msgstr "Kalemler Tablosundaki Fark Hesabı"
 msgid "Difference Account must be a Asset/Liability type account (Temporary Opening), since this Stock Entry is an Opening Entry"
 msgstr "Bu Stok Mutabakatı bir Hesap Açılış Kaydı olduğundan farklı hesabının aktif ya da pasif bir hesap tipi olması gerekmektedir"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:990
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:991
 msgid "Difference Account must be a Asset/Liability type account, since this Stock Reconciliation is an Opening Entry"
 msgstr "Fark Hesabı, bu Stok Mutabakatı bir Açılış Girişi olduğundan Varlık/Yükümlülük türü bir hesap olmalıdır"
 
@@ -17090,11 +17095,9 @@ msgstr ""
 msgid "Disable In Words"
 msgstr "Yazı ile Alanını Devre Dışı Bırak"
 
-#. Label of the disable_last_purchase_rate (Check) field in DocType 'Buying
-#. Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Disable Last Purchase Rate"
-msgstr "Son Alış Fiyatını Devre Dışı Bırak"
+#: erpnext/accounts/report/general_ledger/general_ledger.js:182
+msgid "Disable Opening Balance Calculation"
+msgstr ""
 
 #. Label of the disable_rounded_total (Check) field in DocType 'POS Profile'
 #. Label of the disable_rounded_total (Check) field in DocType 'Purchase
@@ -17133,6 +17136,12 @@ msgstr "Seri No ve Parti Seçiciyi Devre Dışı Bırak"
 #. Withholding Category'
 #: erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.json
 msgid "Disable Transaction Threshold"
+msgstr ""
+
+#. Label of the disable_last_purchase_rate (Check) field in DocType 'Buying
+#. Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Disable last purchase rate"
 msgstr ""
 
 #. Description of the 'Disabled' (Check) field in DocType 'Financial Report
@@ -17191,7 +17200,7 @@ msgstr "Sök"
 msgid "Disassemble Order"
 msgstr "Sökme Emri"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:2373
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:2372
 msgid "Disassemble Qty cannot be less than or equal to 0."
 msgstr ""
 
@@ -17716,6 +17725,12 @@ msgstr "Toplu Değerleme Kullanma"
 msgid "Do Not Use Batchwise Valuation"
 msgstr ""
 
+#. Label of the do_not_fetch_incoming_rate_from_serial_no (Check) field in
+#. DocType 'Stock Reposting Settings'
+#: erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.json
+msgid "Do not fetch incoming rate from Serial No"
+msgstr ""
+
 #. Option for the 'Maps To' (Select) field in DocType 'Bank Statement Import
 #. Log Column Map'
 #: erpnext/accounts/doctype/bank_statement_import_log_column_map/bank_statement_import_log_column_map.json
@@ -17806,9 +17821,12 @@ msgstr "Belgeleri Ara"
 msgid "Document Count"
 msgstr ""
 
+#. Label of the document_naming_tab (Tab Break) field in DocType 'Buying
+#. Settings'
 #. Label of the default_naming_tab (Tab Break) field in DocType 'Selling
 #. Settings'
-#: erpnext/public/js/utils/naming_series_dialog.js:7
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+#: erpnext/public/js/utils/naming_series.js:7
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Document Naming"
 msgstr ""
@@ -17825,6 +17843,10 @@ msgstr "Belge Türü"
 #: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:65
 msgid "Document Type already used as a dimension"
 msgstr "Belge Türü zaten bir boyut olarak kullanılıyor"
+
+#: erpnext/setup/install.py:198
+msgid "Documentation"
+msgstr "Dökümantasyon"
 
 #. Description of the 'Reconciliation Queue Size' (Int) field in DocType
 #. 'Accounts Settings'
@@ -18130,7 +18152,7 @@ msgstr "Projeyi Görevlerle Çoğalt"
 msgid "Duplicate Sales Invoices found"
 msgstr "Yinelenen Satış Faturaları bulundu"
 
-#: erpnext/stock/serial_batch_bundle.py:1477
+#: erpnext/stock/serial_batch_bundle.py:1483
 msgid "Duplicate Serial Number Error"
 msgstr ""
 
@@ -18250,8 +18272,8 @@ msgstr "ERP Kullanıcı ID"
 msgid "ERPNext will make a stock ledger entry for each transaction of this item. Keep unchecked for non-stock or service items."
 msgstr ""
 
-#. Option for the 'Update frequency of Project' (Select) field in DocType
-#. 'Buying Settings'
+#. Option for the 'How often should project be updated of Total Purchase Cost
+#. ?' (Select) field in DocType 'Buying Settings'
 #. Option for the 'How often should sales data be updated in Company/Project?'
 #. (Select) field in DocType 'Selling Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
@@ -18474,7 +18496,7 @@ msgstr "E-posta Makbuzu"
 msgid "Email Sent to Supplier {0}"
 msgstr "Tedarikçiye E-posta Gönderildi {0}"
 
-#: erpnext/setup/doctype/employee/employee.py:433
+#: erpnext/setup/doctype/employee/employee.py:434
 msgid "Email is required to create a user"
 msgstr ""
 
@@ -18664,7 +18686,7 @@ msgstr "Personel Kullanıcı ID"
 msgid "Employee cannot report to himself."
 msgstr "Personel kendisini rapor edemez."
 
-#: erpnext/setup/doctype/employee/employee.py:573
+#: erpnext/setup/doctype/employee/employee.py:574
 msgid "Employee is required"
 msgstr ""
 
@@ -18672,7 +18694,7 @@ msgstr ""
 msgid "Employee is required while issuing Asset {0}"
 msgstr "Varlık {0} verilirken personel seçimi gerekli"
 
-#: erpnext/setup/doctype/employee/employee.py:430
+#: erpnext/setup/doctype/employee/employee.py:431
 msgid "Employee {0} already has a linked user"
 msgstr ""
 
@@ -18685,7 +18707,7 @@ msgstr ""
 msgid "Employee {0} is currently working on another workstation. Please assign another employee."
 msgstr ""
 
-#: erpnext/setup/doctype/employee/employee.py:598
+#: erpnext/setup/doctype/employee/employee.py:599
 msgid "Employee {0} not found"
 msgstr ""
 
@@ -18728,7 +18750,7 @@ msgstr "Randevu Zamanlamayı Etkinleştirme"
 msgid "Enable Auto Email"
 msgstr "Otomatik E-postayı Etkinleştir"
 
-#: erpnext/stock/doctype/item/item.py:1143
+#: erpnext/stock/doctype/item/item.py:1181
 msgid "Enable Auto Re-Order"
 msgstr "Otomatik Yeniden Siparişi Etkinleştir"
 
@@ -19329,7 +19351,7 @@ msgstr "Hata: Bu varlık için zaten {0} amortisman dönemi ayrılmıştır.\n"
 "\t\t\t\t\tAmortisman başlangıç tarihi, `kullanıma hazır` tarihinden en az {1} dönem sonra olmalıdır.\n"
 "\t\t\t\t\tLütfen tarihleri buna göre düzeltin."
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:987
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:969
 msgid "Error: {0} is mandatory field"
 msgstr "Hata: {0} zorunlu bir alandır"
 
@@ -19375,7 +19397,7 @@ msgstr "Fabrika Teslim "
 msgid "Example URL"
 msgstr "Örnek URL"
 
-#: erpnext/stock/doctype/item/item.py:1074
+#: erpnext/stock/doctype/item/item.py:1112
 msgid "Example of a linked document: {0}"
 msgstr "Bağlantılı bir döküman örneği: {0}"
 
@@ -19405,7 +19427,7 @@ msgstr "Örnek: Seri No {0} {1} adresinde ayrılmıştır."
 msgid "Exception Budget Approver Role"
 msgstr "İstisna Bütçe Onaylayıcı Rolü"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:927
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:926
 msgid "Excess Disassembly"
 msgstr ""
 
@@ -19764,7 +19786,7 @@ msgstr "Kullanım Ömrü Sonrası Beklenen Değer"
 msgid "Expense"
 msgstr "Gider"
 
-#: erpnext/controllers/stock_controller.py:946
+#: erpnext/controllers/stock_controller.py:947
 msgid "Expense / Difference account ({0}) must be a 'Profit or Loss' account"
 msgstr "Gider / Fark hesabı ({0}) bir ‘Kar veya Zarar’ hesabı olmalıdır"
 
@@ -19812,7 +19834,7 @@ msgstr "Gider / Fark hesabı ({0}) bir ‘Kar veya Zarar’ hesabı olmalıdır"
 msgid "Expense Account"
 msgstr "Gider Hesabı"
 
-#: erpnext/controllers/stock_controller.py:926
+#: erpnext/controllers/stock_controller.py:927
 msgid "Expense Account Missing"
 msgstr "Gider Hesabı Eksik"
 
@@ -20275,7 +20297,7 @@ msgstr "Toplam Sıfır Miktarı Filtrele"
 msgid "Filter by Reference Date"
 msgstr "Referans Tarihine Göre Filtrele"
 
-#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:348
+#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:351
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:163
 msgid "Filter by amount"
 msgstr ""
@@ -20605,7 +20627,7 @@ msgstr "Ürün Kabul Deposu"
 msgid "Finished Goods based Operating Cost"
 msgstr "Bitmiş Ürün Operasyon Maliyeti"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1750
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1749
 msgid "Finished Item {0} does not match with Work Order {1}"
 msgstr "Bitmiş Ürün {0} İş Emri {1} ile eşleşmiyor"
 
@@ -20700,7 +20722,7 @@ msgstr "Vergi Sistemi zorunludur, lütfen {0} şirketinde vergi sistemini ayarla
 msgid "Fiscal Year"
 msgstr "Mali Yıl"
 
-#: erpnext/public/js/utils/naming_series_dialog.js:100
+#: erpnext/public/js/utils/naming_series.js:100
 msgid "Fiscal Year (requires ERPNext to be installed)"
 msgstr ""
 
@@ -20764,7 +20786,7 @@ msgstr "Sabit Varlık Hesabı"
 msgid "Fixed Asset Defaults"
 msgstr "Sabit Varlık Varsayılanları"
 
-#: erpnext/stock/doctype/item/item.py:372
+#: erpnext/stock/doctype/item/item.py:373
 msgid "Fixed Asset Item must be a non-stock item."
 msgstr "Sabit Varlık Kalemi stok dışı bir kalem olmalıdır."
 
@@ -20914,7 +20936,7 @@ msgstr "Şirket Seçimi"
 msgid "For Item"
 msgstr "Ürün için"
 
-#: erpnext/controllers/stock_controller.py:1605
+#: erpnext/controllers/stock_controller.py:1606
 msgid "For Item {0} cannot be received more than {1} qty against the {2} {3}"
 msgstr "{0} Ürünü için {2} {3} karşılığında {1} miktarından fazla alınamaz."
 
@@ -20945,7 +20967,7 @@ msgstr "Fiyat Listesi Seçimi"
 msgid "For Production"
 msgstr "Üretim için"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:894
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:893
 msgid "For Quantity (Manufactured Qty) is mandatory"
 msgstr "Üretim Miktarı zorunludur"
 
@@ -21029,6 +21051,12 @@ msgstr ""
 msgid "For item {0}, rate must be a positive number. To Allow negative rates, enable {1} in {2}"
 msgstr "{0} Ürünü için oran pozitif bir sayı olmalıdır. Negatif oranlara izin vermek için {2} sayfasında {1} ayarını etkinleştirin"
 
+#. Description of the 'Do not fetch incoming rate from Serial No' (Check) field
+#. in DocType 'Stock Reposting Settings'
+#: erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.json
+msgid "For legacy serial nos, do not fetch incoming rate from serial no and calculate it based on the inward transaction"
+msgstr ""
+
 #: erpnext/manufacturing/doctype/bom/bom.py:369
 msgid "For operation {0} at row {1}, please add raw materials or set a BOM against it."
 msgstr ""
@@ -21050,7 +21078,7 @@ msgstr ""
 msgid "For projected and forecast quantities, the system will consider all child warehouses under the selected parent warehouse."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1782
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1781
 msgid "For quantity {0} should not be greater than allowed quantity {1}"
 msgstr "{0} Miktarı izin verilen {1} miktarından büyük olmamalıdır"
 
@@ -21059,7 +21087,7 @@ msgstr "{0} Miktarı izin verilen {1} miktarından büyük olmamalıdır"
 msgid "For reference"
 msgstr "Referans İçin"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1552
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1534
 #: erpnext/public/js/controllers/accounts.js:204
 msgid "For row {0} in {1}. To include {2} in Item rate, rows {3} must also be included"
 msgstr "Satır {0} için {1} belgesi. Ürün fiyatına {2} masrafı dahil etmek için, satır {3} de dahil edilmelidir."
@@ -21083,7 +21111,7 @@ msgstr "‘Başka Bir Kurala Uygula’ koşulu için {0} alanı zorunludur."
 msgid "For the convenience of customers, these codes can be used in print formats like Invoices and Delivery Notes"
 msgstr "Müşterilere kolaylık sağlamak için bu kodlar Fatura ve İrsaliye gibi basılı formatlarda kullanılabilir"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1065
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1064
 msgid "For the item {0}, the consumed quantity should be {1} according to the BOM {2}."
 msgstr ""
 
@@ -21092,7 +21120,7 @@ msgctxt "Clear payment terms template and/or payment schedule when due date is c
 msgid "For the new {0} to take effect, would you like to clear the current {1}?"
 msgstr ""
 
-#: erpnext/controllers/stock_controller.py:447
+#: erpnext/controllers/stock_controller.py:448
 msgid "For the {0}, no stock is available for the return in the warehouse {1}."
 msgstr "{0} için {1} deposunda iade için stok bulunmamaktadır."
 
@@ -21715,7 +21743,7 @@ msgstr "G - D"
 msgid "GENERAL LEDGER"
 msgstr ""
 
-#: banking/src/components/features/BankReconciliation/BankPicker.tsx:117
+#: banking/src/components/features/BankReconciliation/BankPicker.tsx:127
 #: banking/src/components/features/BankReconciliation/SelectedTransactionDetails.tsx:64
 msgid "GL Account"
 msgstr ""
@@ -21727,7 +21755,7 @@ msgstr "Genel Muhasebe Bakiyesi"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
-#: erpnext/accounts/report/general_ledger/general_ledger.py:673
+#: erpnext/accounts/report/general_ledger/general_ledger.py:690
 msgid "GL Entry"
 msgstr "Genel Muhasebe Girişi"
 
@@ -22242,7 +22270,7 @@ msgstr "Taşıma Halindeki Ürünler"
 msgid "Goods Transferred"
 msgstr "Transfer Edilen Mallar"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:2300
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:2299
 msgid "Goods are already received against the outward entry {0}"
 msgstr "{0} numaralı çıkış kaydına karşılık mallar zaten alınmış"
 
@@ -22425,7 +22453,7 @@ msgstr ""
 msgid "Grant Commission"
 msgstr "Komisyona İzin Ver"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:906
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:888
 msgid "Greater Than Amount"
 msgstr "Tutardan Büyük"
 
@@ -23070,11 +23098,11 @@ msgstr "Sıklık"
 msgid "How many units of the final product this BOM makes."
 msgstr ""
 
-#. Description of the 'Update frequency of Project' (Select) field in DocType
-#. 'Buying Settings'
+#. Label of the project_update_frequency (Select) field in DocType 'Buying
+#. Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "How often should Project be updated of Total Purchase Cost ?"
-msgstr "Projenin Toplam Satın Alma Maliyeti Güncelleme Sıklığı"
+msgid "How often should project be updated of Total Purchase Cost ?"
+msgstr ""
 
 #. Label of the sales_update_frequency (Select) field in DocType 'Selling
 #. Settings'
@@ -23229,7 +23257,7 @@ msgstr "Bir operasyon alt operasyonlara bölünmüşse buraya eklenebilir."
 msgid "If blank, parent Warehouse Account or company default will be considered in transactions"
 msgstr "Boş bırakılırsa, işlemlerde Ana Depo Hesabı veya Şirket Varsayılanı dikkate alınacaktır."
 
-#. Description of the 'Bill for Rejected Quantity in Purchase Invoice' (Check)
+#. Description of the 'Bill for rejected quantity in Purchase Invoice' (Check)
 #. field in DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "If checked, Rejected Quantity will be included while making Purchase Invoice from Purchase Receipt."
@@ -23412,7 +23440,7 @@ msgstr ""
 msgid "If enabled, the system will allow users to edit the raw materials and their quantities in the Work Order. The system will not reset the quantities as per the BOM, if the user has changed them."
 msgstr ""
 
-#. Description of the 'Set Valuation Rate for Rejected Materials' (Check) field
+#. Description of the 'Set valuation rate for rejected Materials' (Check) field
 #. in DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "If enabled, the system will generate an accounting entry for materials rejected in the Purchase Receipt."
@@ -23584,11 +23612,11 @@ msgstr "Eğer bu istenmiyorsa lütfen ilgili Ödeme Girişini iptal edin."
 msgid "If this item has variants, then it cannot be selected in sales orders etc."
 msgstr "Bu ürünün varyantları varsa, satış siparişlerinde vb. seçilemez."
 
-#: erpnext/buying/doctype/buying_settings/buying_settings.js:27
+#: erpnext/buying/doctype/buying_settings/buying_settings.js:76
 msgid "If this option is configured 'Yes', ERPNext will prevent you from creating a Purchase Invoice or Receipt without creating a Purchase Order first. This configuration can be overridden for a particular supplier by enabling the 'Allow Purchase Invoice Creation Without Purchase Order' checkbox in the Supplier master."
 msgstr "Bu seçenek 'Evet' olarak yapılandırılırsa, ERPNext önce bir Satınalma Siparişi oluşturmadan Satınalma Faturası veya Fişi oluşturmanızı engelleyecektir. Bu yapılandırma, Tedarikçi ana verisinde 'Satınalma Siparişi Olmadan Satınalma Faturası Oluşturulmasına İzin Ver' onay kutusunu etkinleştirerek belirli bir tedarikçi için geçersiz kılınabilir."
 
-#: erpnext/buying/doctype/buying_settings/buying_settings.js:34
+#: erpnext/buying/doctype/buying_settings/buying_settings.js:83
 msgid "If this option is configured 'Yes', ERPNext will prevent you from creating a Purchase Invoice without creating a Purchase Receipt first. This configuration can be overridden for a particular supplier by enabling the 'Allow Purchase Invoice Creation Without Purchase Receipt' checkbox in the Supplier master."
 msgstr "Bu seçenek 'Evet' olarak yapılandırılırsa, ERPNext önce bir Satınalma Makbuzu oluşturmadan bir Satınalma Faturası oluşturmanızı engelleyecektir. Bu yapılandırma, Tedarikçi ana verisinde 'Satınalma Makbuzu Olmadan Satınalma Faturası Oluşturulmasına İzin Ver' onay kutusunu etkinleştirerek belirli bir tedarikçi için geçersiz kılınabilir."
 
@@ -23704,7 +23732,7 @@ msgstr "Boş Stoku Yoksay"
 #. Label of the ignore_exchange_rate_revaluation_journals (Check) field in
 #. DocType 'Process Statement Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
-#: erpnext/accounts/report/general_ledger/general_ledger.js:218
+#: erpnext/accounts/report/general_ledger/general_ledger.js:224
 msgid "Ignore Exchange Rate Revaluation and Gain / Loss Journals"
 msgstr ""
 
@@ -23756,7 +23784,7 @@ msgstr "Fiyatlandırma Kuralını Yoksay etkinleştirildi. Kupon kodu uygulanam�
 #. Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:120
-#: erpnext/accounts/report/general_ledger/general_ledger.js:223
+#: erpnext/accounts/report/general_ledger/general_ledger.js:229
 msgid "Ignore System Generated Credit / Debit Notes"
 msgstr "Otomatik Oluşturulan Alacak ve Borçları Yoksay"
 
@@ -23799,7 +23827,7 @@ msgstr "İş İstasyonu Zaman Çakışmasını Yoksay"
 msgid "Ignores legacy Is Opening field in GL Entry that allows adding opening balance post the system is in use while generating reports"
 msgstr "Raporlar oluşturulurken sistemin kullanımda olduğu açılış bakiyesi sonrası eklemeye izin veren Defter Girişindeki eski Açılış mı alanını yok sayar"
 
-#: erpnext/stock/doctype/item/item.py:266
+#: erpnext/stock/doctype/item/item.py:267
 msgid "Image in the description has been removed. To disable this behavior, uncheck \"{0}\" in {1}."
 msgstr ""
 
@@ -23813,6 +23841,7 @@ msgid "Implementation Partner"
 msgstr "Uygulama Ortağı"
 
 #: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:258
+#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:294
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:251
 #: banking/src/pages/BankStatementImporterContainer.tsx:27
 msgid "Import Bank Statement"
@@ -24166,7 +24195,7 @@ msgstr "Varsayılan FD Varlıklarını Dahil Et"
 #: erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.js:131
 #: erpnext/accounts/report/consolidated_trial_balance/consolidated_trial_balance.js:85
 #: erpnext/accounts/report/custom_financial_statement/custom_financial_statement.js:29
-#: erpnext/accounts/report/general_ledger/general_ledger.js:187
+#: erpnext/accounts/report/general_ledger/general_ledger.js:193
 #: erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.js:46
 #: erpnext/accounts/report/trial_balance/trial_balance.js:105
 msgid "Include Default FB Entries"
@@ -24420,7 +24449,7 @@ msgstr "İşlem Sonrası Yanlış Bakiye Miktarı"
 msgid "Incorrect Batch Consumed"
 msgstr "Yanlış Parti Tüketildi"
 
-#: erpnext/stock/doctype/item/item.py:600
+#: erpnext/stock/doctype/item/item.py:601
 msgid "Incorrect Check in (group) Warehouse for Reorder"
 msgstr "Yeniden Sipariş İçin Depoda Yanlış Giriş (grup)"
 
@@ -24428,7 +24457,7 @@ msgstr "Yeniden Sipariş İçin Depoda Yanlış Giriş (grup)"
 msgid "Incorrect Company"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1072
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1071
 msgid "Incorrect Component Quantity"
 msgstr "Yanlış Bileşen Miktarı"
 
@@ -24638,14 +24667,14 @@ msgstr "Başlatıldı"
 msgid "Inspected By"
 msgstr "Kontrol Eden"
 
-#: erpnext/controllers/stock_controller.py:1499
+#: erpnext/controllers/stock_controller.py:1500
 #: erpnext/manufacturing/doctype/job_card/job_card.py:833
 msgid "Inspection Rejected"
 msgstr "Kalite Kontrol Rededildi"
 
 #. Label of the inspection_required (Check) field in DocType 'Stock Entry'
-#: erpnext/controllers/stock_controller.py:1469
-#: erpnext/controllers/stock_controller.py:1471
+#: erpnext/controllers/stock_controller.py:1470
+#: erpnext/controllers/stock_controller.py:1472
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
 msgid "Inspection Required"
 msgstr "Kalite Kontrol Gerekli"
@@ -24662,7 +24691,7 @@ msgstr "Teslim Almadan Önce Kontrol Gerekli"
 msgid "Inspection Required before Purchase"
 msgstr "Satın Almadan Önce Kontrol Gerekli"
 
-#: erpnext/controllers/stock_controller.py:1484
+#: erpnext/controllers/stock_controller.py:1485
 #: erpnext/manufacturing/doctype/job_card/job_card.py:814
 msgid "Inspection Submission"
 msgstr "Kontrol Gönderimi"
@@ -24744,8 +24773,8 @@ msgstr "Yetersiz Yetki"
 #: erpnext/stock/doctype/pick_list/pick_list.py:147
 #: erpnext/stock/doctype/pick_list/pick_list.py:165
 #: erpnext/stock/doctype/pick_list/pick_list.py:1092
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1044
-#: erpnext/stock/serial_batch_bundle.py:1220 erpnext/stock/stock_ledger.py:1747
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1043
+#: erpnext/stock/serial_batch_bundle.py:1226 erpnext/stock/stock_ledger.py:1747
 #: erpnext/stock/stock_ledger.py:2225
 msgid "Insufficient Stock"
 msgstr "Yetersiz Stok"
@@ -24965,7 +24994,7 @@ msgstr "İç Transferler"
 msgid "Internal Work History"
 msgstr "Firma İçindeki Geçmişi"
 
-#: erpnext/controllers/stock_controller.py:1566
+#: erpnext/controllers/stock_controller.py:1567
 msgid "Internal transfers can only be done in company's default currency"
 msgstr "Hesaplar arası transfer yalnızca şirketin varsayılan para biriminde yapılabilir"
 
@@ -25058,7 +25087,7 @@ msgstr "Geçersiz Teslimat Tarihi"
 msgid "Invalid Discount"
 msgstr "Geçersiz İndirim"
 
-#: erpnext/controllers/taxes_and_totals.py:857
+#: erpnext/controllers/taxes_and_totals.py:840
 msgid "Invalid Discount Amount"
 msgstr ""
 
@@ -25088,7 +25117,7 @@ msgstr "Geçersiz Gruplama Ölçütü"
 msgid "Invalid Item"
 msgstr "Geçersiz Öğe"
 
-#: erpnext/stock/doctype/item/item.py:1489
+#: erpnext/stock/doctype/item/item.py:1527
 msgid "Invalid Item Defaults"
 msgstr "Geçersiz Ürün Varsayılanları"
 
@@ -25174,12 +25203,12 @@ msgstr "Geçersiz Program"
 msgid "Invalid Selling Price"
 msgstr "Geçersiz Satış Fiyatı"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1825
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1824
 msgid "Invalid Serial and Batch Bundle"
 msgstr "Geçersiz Seri ve Parti"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1106
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1128
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1105
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1127
 msgid "Invalid Source and Target Warehouse"
 msgstr ""
 
@@ -25216,7 +25245,7 @@ msgstr ""
 msgid "Invalid lost reason {0}, please create a new lost reason"
 msgstr "Geçersiz kayıp nedeni {0}, lütfen yeni bir kayıp nedeni oluşturun"
 
-#: erpnext/stock/doctype/item/item.py:476
+#: erpnext/stock/doctype/item/item.py:477
 msgid "Invalid naming series (. missing) for {0}"
 msgstr "{0} için geçersiz adlandırma serisi (. eksik)"
 
@@ -25345,7 +25374,6 @@ msgstr "Fatura İptali"
 #. Label of the invoice_date (Date) field in DocType 'Payment Reconciliation
 #. Invoice'
 #: erpnext/accounts/doctype/payment_reconciliation_invoice/payment_reconciliation_invoice.json
-#: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:68
 msgid "Invoice Date"
 msgstr "Fatura Tarihi"
 
@@ -25365,10 +25393,6 @@ msgstr ""
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1268
 msgid "Invoice Grand Total"
 msgstr "Fatura Genel Toplamı"
-
-#: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:64
-msgid "Invoice ID"
-msgstr "Fatura No"
 
 #. Label of the invoice_limit (Int) field in DocType 'Payment Reconciliation'
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json
@@ -25891,13 +25915,13 @@ msgstr ""
 
 #. Label of the po_required (Select) field in DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Is Purchase Order Required for Purchase Invoice & Receipt Creation?"
-msgstr "Alış Faturası ve İrsaliye oluşturmak için Satın Alma Siparişi gerekli mi?"
+msgid "Is Purchase Order required for Purchase Invoice & Receipt creation?"
+msgstr ""
 
 #. Label of the pr_required (Select) field in DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Is Purchase Receipt Required for Purchase Invoice Creation?"
-msgstr "Alış Faturası oluşturmak için İrsaliye gerekli mi?"
+msgid "Is Purchase Receipt required for Purchase Invoice creation?"
+msgstr ""
 
 #. Label of the is_debit_note (Check) field in DocType 'Sales Invoice'
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
@@ -26169,7 +26193,7 @@ msgstr "Sorunlar"
 msgid "Issuing Date"
 msgstr "Veriliş Tarihi"
 
-#: erpnext/stock/doctype/item/item.py:657
+#: erpnext/stock/doctype/item/item.py:658
 msgid "It can take upto few hours for accurate stock values to be visible after merging items."
 msgstr "Ürünlerin birleştirilmesinden sonra doğru stok değerlerinin görünür hale gelmesi birkaç saat sürebilir."
 
@@ -26239,7 +26263,7 @@ msgstr ""
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:33
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py:202
 #: erpnext/buying/workspace/buying/buying.json
-#: erpnext/controllers/taxes_and_totals.py:1266
+#: erpnext/controllers/taxes_and_totals.py:1249
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.json
 #: erpnext/manufacturing/doctype/bom/bom.js:1085
 #: erpnext/manufacturing/doctype/plant_floor/plant_floor.js:109
@@ -26286,6 +26310,7 @@ msgstr ""
 #: erpnext/stock/report/item_prices/item_prices.py:50
 #: erpnext/stock/report/item_shortage_report/item_shortage_report.py:88
 #: erpnext/stock/report/item_variant_details/item_variant_details.js:10
+#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:57
 #: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:53
 #: erpnext/stock/report/product_bundle_balance/product_bundle_balance.js:24
 #: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:81
@@ -26301,7 +26326,6 @@ msgstr ""
 #: erpnext/stock/report/stock_ledger_variance/stock_ledger_variance.py:51
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.js:28
 #: erpnext/stock/report/stock_qty_vs_batch_qty/stock_qty_vs_batch_qty.js:8
-#: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.py:57
 #: erpnext/stock/report/total_stock_summary/total_stock_summary.py:21
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.js:40
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:97
@@ -27065,6 +27089,7 @@ msgstr "Üretici Firma"
 #: erpnext/stock/report/item_price_stock/item_price_stock.py:24
 #: erpnext/stock/report/item_prices/item_prices.py:51
 #: erpnext/stock/report/item_shortage_report/item_shortage_report.py:143
+#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:58
 #: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:54
 #: erpnext/stock/report/serial_and_batch_summary/serial_and_batch_summary.py:133
 #: erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py:440
@@ -27075,7 +27100,6 @@ msgstr "Üretici Firma"
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:111
 #: erpnext/stock/report/stock_qty_vs_batch_qty/stock_qty_vs_batch_qty.py:31
 #: erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py:32
-#: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.py:58
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:98
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_item/subcontracting_inward_order_item.json
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_service_item/subcontracting_inward_order_service_item.json
@@ -27335,11 +27359,11 @@ msgstr "Ürün Varyant Ayarları"
 msgid "Item Variant {0} already exists with same attributes"
 msgstr "Öğe Varyantı {0} aynı niteliklerle zaten mevcut"
 
-#: erpnext/stock/doctype/item/item.py:852
+#: erpnext/stock/doctype/item/item.py:853
 msgid "Item Variants updated"
 msgstr "Ürün Varyantları Güncellendi"
 
-#: erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py:86
+#: erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.py:87
 msgid "Item Warehouse based reposting has been enabled."
 msgstr "Ürün Deposu bazlı yeniden gönderim etkinleştirildi."
 
@@ -27378,6 +27402,15 @@ msgstr "Ürün Web Sitesi Özellikleri"
 msgid "Item Weight Details"
 msgstr "Ürünün Ağırlığı"
 
+#. Label of a Link in the Buying Workspace
+#. Name of a report
+#. Label of a Workspace Sidebar Item
+#: erpnext/buying/workspace/buying/buying.json
+#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.json
+#: erpnext/workspace_sidebar/buying.json
+msgid "Item Wise Consumption"
+msgstr ""
+
 #. Name of a DocType
 #: erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.json
 msgid "Item Wise Tax Detail"
@@ -27407,7 +27440,7 @@ msgstr "Ürün bazında Vergi Detayları"
 msgid "Item Wise Tax Details"
 msgstr ""
 
-#: erpnext/controllers/taxes_and_totals.py:573
+#: erpnext/controllers/taxes_and_totals.py:556
 msgid "Item Wise Tax Details do not match with Taxes and Charges at the following rows:"
 msgstr ""
 
@@ -27427,11 +27460,11 @@ msgstr "Ürün ve Depo"
 msgid "Item and Warranty Details"
 msgstr "Ürün ve Garanti Detayları"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:3483
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:3482
 msgid "Item for row {0} does not match Material Request"
 msgstr "{0} satırındaki Kalem Malzeme Talebi ile eşleşmiyor"
 
-#: erpnext/stock/doctype/item/item.py:869
+#: erpnext/stock/doctype/item/item.py:907
 msgid "Item has variants."
 msgstr "Ürünün varyantları mevcut."
 
@@ -27461,7 +27494,7 @@ msgstr "Operasyon"
 msgid "Item qty can not be updated as raw materials are already processed."
 msgstr "Ürün miktarı güncellenemez çünkü hammaddeler zaten işlenmiş durumda."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1243
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1242
 msgid "Item rate has been updated to zero as Allow Zero Valuation Rate is checked for item {0}"
 msgstr "Aşağıdaki kalemler için Sıfır Değerlemeye İzin Ver işaretlendiğinden, fiyat sıfır olarak güncellenmiştir: {0}"
 
@@ -27480,9 +27513,13 @@ msgstr "Ürün değerleme oranı, indirilmiş maliyet kuponu tutarı dikkate al�
 msgid "Item valuation reposting in progress. Report might show incorrect item valuation."
 msgstr "Ürün değerlemesi yeniden yapılıyor. Rapor geçici olarak yanlış değerleme gösterebilir."
 
-#: erpnext/stock/doctype/item/item.py:1026
+#: erpnext/stock/doctype/item/item.py:1064
 msgid "Item variant {0} exists with same attributes"
 msgstr "Öğe Varyantı {0} aynı niteliklerle zaten mevcut"
+
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:564
+msgid "Item with name {0} not found in the Purchase Order"
+msgstr ""
 
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:99
 msgid "Item {0} added multiple times under the same parent item {1} at rows {2} and {3}"
@@ -27497,7 +27534,7 @@ msgid "Item {0} cannot be ordered more than {1} against Blanket Order {2}."
 msgstr "Ürün {0}, Toplu Sipariş {2} kapsamında {1} miktarından daha fazla sipariş edilemez."
 
 #: erpnext/assets/doctype/asset/asset.py:344
-#: erpnext/stock/doctype/item/item.py:703
+#: erpnext/stock/doctype/item/item.py:704
 msgid "Item {0} does not exist"
 msgstr "{0} ürünü mevcut değil"
 
@@ -27505,7 +27542,7 @@ msgstr "{0} ürünü mevcut değil"
 msgid "Item {0} does not exist in the system or has expired"
 msgstr "{0} Ürünü sistemde mevcut değil veya süresi dolmuş"
 
-#: erpnext/controllers/stock_controller.py:561
+#: erpnext/controllers/stock_controller.py:562
 msgid "Item {0} does not exist."
 msgstr "{0} ürünü mevcut değil."
 
@@ -27521,15 +27558,15 @@ msgstr "Ürün {0} zaten iade edilmiş"
 msgid "Item {0} has been disabled"
 msgstr "Ürün {0} Devre dışı bırakılmış"
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:796
+#: erpnext/selling/doctype/sales_order/sales_order.py:790
 msgid "Item {0} has no Serial No. Only serialized items can have delivery based on Serial No"
 msgstr "{0} Ürününe ait Seri Numarası yoktur. Yalnızca serileştirilmiş Ürünler Seri Numarasına göre teslimat yapılabilir"
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.js:790
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:583
 msgid "Item {0} has no changes in delivered quantity. Please unselect the row if you do not wish to update its quantity."
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:1205
+#: erpnext/stock/doctype/item/item.py:1243
 msgid "Item {0} has reached its end of life on {1}"
 msgstr "Ürün {0} {1} tarihinde kullanım süresinin sonuna gelmiştir."
 
@@ -27541,19 +27578,23 @@ msgstr "{0} Stok Kalemi olmadığından, ürün yok sayılır"
 msgid "Item {0} is already reserved/delivered against Sales Order {1}."
 msgstr "Ürün {0} zaten {1} Satış Siparişi karşılığında rezerve edilmiş/teslim edilmiştir."
 
-#: erpnext/stock/doctype/item/item.py:1225
+#: erpnext/stock/doctype/item/item.py:1263
 msgid "Item {0} is cancelled"
 msgstr "Ürün {0} iptal edildi"
 
-#: erpnext/stock/doctype/item/item.py:1209
+#: erpnext/stock/doctype/item/item.py:1247
 msgid "Item {0} is disabled"
 msgstr "{0} ürünü devre dışı bırakıldı"
+
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:569
+msgid "Item {0} is not a drop ship item. Only drop ship items can have Delivered Qty updated."
+msgstr ""
 
 #: erpnext/selling/doctype/installation_note/installation_note.py:79
 msgid "Item {0} is not a serialized Item"
 msgstr "Ürün {0} bir serileştirilmiş Ürün değildir"
 
-#: erpnext/stock/doctype/item/item.py:1217
+#: erpnext/stock/doctype/item/item.py:1255
 msgid "Item {0} is not a stock Item"
 msgstr "Ürün {0} bir stok ürünü değildir"
 
@@ -27561,7 +27602,11 @@ msgstr "Ürün {0} bir stok ürünü değildir"
 msgid "Item {0} is not a subcontracted item"
 msgstr "{0} Ürünü Alt Yüklenici Kalemi olmalıdır"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:2212
+#: erpnext/stock/doctype/item/item.py:870
+msgid "Item {0} is not a template item."
+msgstr ""
+
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:2211
 msgid "Item {0} is not active or end of life has been reached"
 msgstr "Ürün {0} aktif değil veya kullanım süresinin sonuna gelindi"
 
@@ -27577,7 +27622,7 @@ msgstr "Ürün {0} Stokta Olmayan Ürün olmalıdır"
 msgid "Item {0} must be a non-stock item"
 msgstr "{0} kalemi stok dışı bir ürün olmalıdır"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1576
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1575
 msgid "Item {0} not found in 'Raw Materials Supplied' table in {1} {2}"
 msgstr "Ürün {0}, {1} {2} içindeki ‘Tedarik Edilen Ham Maddeler’ tablosunda bulunamadı."
 
@@ -27593,7 +27638,7 @@ msgstr "{0} ürünü {1} adetten daha az sipariş edilemez. Bu ayar ürün sayfa
 msgid "Item {0}: {1} qty produced. "
 msgstr "{0} Ürünü {1} adet üretildi. "
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1461
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1462
 msgid "Item {} does not exist."
 msgstr "{0} Ürünü mevcut değil."
 
@@ -27703,7 +27748,7 @@ msgstr "Hammadde Talebi için Ürünler"
 msgid "Items not found."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1239
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1238
 msgid "Items rate has been updated to zero as Allow Zero Valuation Rate is checked for the following items: {0}"
 msgstr "Aşağıdaki kalemler için Sıfır Değerleme Oranına İzin Ver işaretlendiğinden kalem oranı sıfır olarak güncellenmiştir: {0}"
 
@@ -28336,7 +28381,7 @@ msgstr ""
 msgid "Last Stock Transaction for item {0} under warehouse {1} was on {2}."
 msgstr "{1} deposundaki {0} adlı ürün için son Stok İşlemi {2} tarihinde gerçekleşti."
 
-#: banking/src/components/features/BankReconciliation/BankPicker.tsx:118
+#: banking/src/components/features/BankReconciliation/BankPicker.tsx:128
 msgid "Last Synced Transaction"
 msgstr ""
 
@@ -28615,7 +28660,7 @@ msgstr "Defter"
 msgid "Length (cm)"
 msgstr "Uzunluk (cm)"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:911
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:893
 msgid "Less Than Amount"
 msgstr "Tutardan Az"
 
@@ -28756,7 +28801,7 @@ msgstr "Bağlı Faturalar"
 msgid "Linked Location"
 msgstr "Bağlantılı Konum"
 
-#: erpnext/stock/doctype/item/item.py:1078
+#: erpnext/stock/doctype/item/item.py:1116
 msgid "Linked with submitted documents"
 msgstr "Gönderilen belgelerle bağlantılı"
 
@@ -29151,11 +29196,6 @@ msgstr "Varlık Bakımı"
 msgid "Maintain Same Rate Throughout Internal Transaction"
 msgstr ""
 
-#. Label of the maintain_same_rate (Check) field in DocType 'Buying Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Maintain Same Rate Throughout the Purchase Cycle"
-msgstr "Satın Alma Süreci Boyunca Aynı Fiyatı Koru"
-
 #. Label of the is_stock_item (Check) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
 msgid "Maintain Stock"
@@ -29165,6 +29205,11 @@ msgstr "Stok Yönetimi"
 #. Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Maintain same rate throughout sales cycle"
+msgstr ""
+
+#. Label of the maintain_same_rate (Check) field in DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Maintain same rate throughout the purchase  cycle"
 msgstr ""
 
 #. Group in Asset's connections
@@ -29363,7 +29408,7 @@ msgid "Major/Optional Subjects"
 msgstr "Bölüm"
 
 #. Label of the make (Data) field in DocType 'Vehicle'
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:123
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:127
 #: erpnext/manufacturing/doctype/job_card/job_card.js:550
 #: erpnext/manufacturing/doctype/work_order/work_order.js:857
 #: erpnext/manufacturing/doctype/work_order/work_order.js:891
@@ -29532,8 +29577,8 @@ msgstr "Zorunlu Bölüm"
 #. Depreciation Schedule'
 #. Option for the 'Depreciation Method' (Select) field in DocType 'Asset
 #. Finance Book'
-#. Option for the 'Update frequency of Project' (Select) field in DocType
-#. 'Buying Settings'
+#. Option for the 'How often should project be updated of Total Purchase Cost
+#. ?' (Select) field in DocType 'Buying Settings'
 #. Option for the '% Complete Method' (Select) field in DocType 'Project'
 #: erpnext/assets/doctype/asset/asset.json
 #: erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.json
@@ -29592,8 +29637,8 @@ msgstr "Manuel giriş oluşturulamaz! Hesap ayarlarında ertelenmiş muhasebe i�
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1320
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1336
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1319
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1335
 #: erpnext/stock/doctype/stock_entry_type/stock_entry_type.json
 #: erpnext/subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
@@ -29742,7 +29787,7 @@ msgstr "Üretim Tarihi"
 msgid "Manufacturing Manager"
 msgstr "Üretim Müdürü"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:2570
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:2569
 msgid "Manufacturing Quantity is mandatory"
 msgstr "Üretim Miktarı zorunludur"
 
@@ -30018,7 +30063,7 @@ msgstr "Malzeme Tüketimi"
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Entry Type'
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:114
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1321
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1320
 #: erpnext/stock/doctype/stock_entry_type/stock_entry_type.json
 msgid "Material Consumption for Manufacture"
 msgstr "Üretim İçin Malzeme Tüketimi"
@@ -30089,6 +30134,7 @@ msgstr "Stok Girişi"
 #. Service Item'
 #. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
+#: erpnext/buying/doctype/buying_settings/buying_settings.js:45
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:492
 #: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.js:361
@@ -30195,11 +30241,11 @@ msgstr "Malzeme Talebi Planı Ürünü"
 msgid "Material Request Type"
 msgstr "Malzeme Talep Türü"
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:1164
+#: erpnext/selling/doctype/sales_order/sales_order.py:1158
 msgid "Material Request already created for the ordered quantity"
 msgstr ""
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:1975
+#: erpnext/selling/doctype/sales_order/sales_order.py:1969
 msgid "Material Request not created, as quantity for Raw Materials already available."
 msgstr "Hammaddeler için miktar zaten mevcut olduğundan Malzeme Talebi oluşturulmadı."
 
@@ -30314,7 +30360,7 @@ msgstr "Üretim İçin Transfer Edilen Hammadde"
 msgid "Material Transferred for Manufacturing"
 msgstr "Üretim için Aktarılan Hammadde"
 
-#. Option for the 'Backflush Raw Materials of Subcontract Based On' (Select)
+#. Option for the 'Backflush raw materials of subcontract based on' (Select)
 #. field in DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Material Transferred for Subcontract"
@@ -30443,11 +30489,11 @@ msgstr "Maksimum Ödeme Tutarı"
 msgid "Maximum Producible Items"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:4089
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:4088
 msgid "Maximum Samples - {0} can be retained for Batch {1} and Item {2}."
 msgstr "Maksimum Numuneler - {0} Parti {1} ve Ürün {2} için saklanabilir."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:4080
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:4079
 msgid "Maximum Samples - {0} have already been retained for Batch {1} and Item {2} in Batch {3}."
 msgstr "Maksimum Numuneler - {0} zaten {1} Partisi ve {3}Partisi için {2} Ürünü için saklandı."
 
@@ -30891,11 +30937,11 @@ msgstr ""
 msgid "Miscellaneous Expenses"
 msgstr "Çeşitli Giderler"
 
-#: erpnext/controllers/buying_controller.py:679
+#: erpnext/controllers/buying_controller.py:669
 msgid "Mismatch"
 msgstr "Uyuşmazlık"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1462
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1463
 msgid "Missing"
 msgstr "Eksik"
 
@@ -30933,7 +30979,7 @@ msgstr ""
 msgid "Missing Finance Book"
 msgstr "Kayıp Finans Kitabı"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1760
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1759
 msgid "Missing Finished Good"
 msgstr "Eksik Bitmiş Ürün"
 
@@ -30941,11 +30987,11 @@ msgstr "Eksik Bitmiş Ürün"
 msgid "Missing Formula"
 msgstr "Eksik Formül"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1079
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1078
 msgid "Missing Item"
 msgstr "Eksik Ürünler"
 
-#: erpnext/setup/doctype/employee/employee.py:573
+#: erpnext/setup/doctype/employee/employee.py:574
 msgid "Missing Parameter"
 msgstr ""
 
@@ -30988,10 +31034,6 @@ msgstr "Eksik Değer"
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 msgid "Mixed Conditions"
 msgstr "Karışık Koşullar"
-
-#: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:58
-msgid "Mobile: "
-msgstr "Cep Telefonu: "
 
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:216
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:248
@@ -31261,7 +31303,7 @@ msgstr ""
 msgid "Multiple fiscal years exist for the date {0}. Please set company in Fiscal Year"
 msgstr "{0} tarihi için birden fazla mali yıl var. Lütfen Mali Yıl'da şirketi ayarlayın"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1767
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1766
 msgid "Multiple items cannot be marked as finished item"
 msgstr "Birden fazla ürün bitmiş ürün olarak işaretlenemez"
 
@@ -31340,27 +31382,20 @@ msgstr "İsimlendirilmiş Yer"
 msgid "Naming Series Prefix"
 msgstr "Seri Öneki Adlandırma"
 
-#. Label of the supplier_and_price_defaults_section (Tab Break) field in
-#. DocType 'Buying Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Naming Series and Price Defaults"
-msgstr "Adlandırma Serisi ve Fiyatlar"
-
-#: erpnext/selling/doctype/selling_settings/selling_settings.js:38
-msgid "Naming Series for {0}"
-msgstr ""
-
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:95
 msgid "Naming Series is mandatory"
 msgstr ""
 
+#. Label of the naming_series_details (Small Text) field in DocType 'Buying
+#. Settings'
 #. Label of the naming_series_details (Small Text) field in DocType 'Selling
 #. Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Naming Series options"
 msgstr ""
 
-#: erpnext/public/js/utils/naming_series_dialog.js:196
+#: erpnext/public/js/utils/naming_series.js:196
 msgid "Naming Series updated"
 msgstr ""
 
@@ -31408,16 +31443,16 @@ msgstr "İhtiyaç Analizi"
 msgid "Negative Batch Report"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:627
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:628
 msgid "Negative Quantity is not allowed"
 msgstr "Negatif Miktara izin verilmez"
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1608
-#: erpnext/stock/serial_batch_bundle.py:1543
+#: erpnext/stock/serial_batch_bundle.py:1549
 msgid "Negative Stock Error"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:632
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:633
 msgid "Negative Valuation Rate is not allowed"
 msgstr "Negatif Değerleme Oranına izin verilmez"
 
@@ -32031,7 +32066,7 @@ msgstr "POS Profili bulunamadı. Lütfen önce Yeni bir POS Profili oluşturun"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1597
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1657
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1678
-#: erpnext/stock/doctype/item/item.py:1450
+#: erpnext/stock/doctype/item/item.py:1488
 msgid "No Permission"
 msgstr "İzin yok"
 
@@ -32044,7 +32079,7 @@ msgstr "Hiçbir Satın Alma Siparişi oluşturulmadı"
 msgid "No Records for these settings."
 msgstr "Bu ayarlar için Kayıt Yok."
 
-#: erpnext/public/js/utils/unreconcile.js:148
+#: erpnext/public/js/utils/unreconcile.js:147
 msgid "No Selection"
 msgstr "Seçim Yok"
 
@@ -32089,7 +32124,7 @@ msgstr "Bu Cari için Uzlaşılmamış Ödeme bulunamadı"
 msgid "No Work Orders were created"
 msgstr "Hiçbir İş Emri oluşturulmadı"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:844
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:837
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:930
 msgid "No accounting entries for the following warehouses"
 msgstr "Aşağıdaki depolar için muhasebe kaydı yok"
@@ -32102,7 +32137,7 @@ msgstr ""
 msgid "No accounts found."
 msgstr ""
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:802
+#: erpnext/selling/doctype/sales_order/sales_order.py:796
 msgid "No active BOM found for item {0}. Delivery by Serial No cannot be ensured"
 msgstr "{0} ürünü için aktif bir Ürün Ağacı bulunamadı. Seri No'ya göre teslimat sağlanamaz"
 
@@ -32114,7 +32149,7 @@ msgstr "Ek alan mevcut değil"
 msgid "No available quantity to reserve for item {0} in warehouse {1}"
 msgstr ""
 
-#: banking/src/components/features/BankReconciliation/BankPicker.tsx:53
+#: banking/src/components/features/BankReconciliation/BankPicker.tsx:63
 msgid "No bank accounts found"
 msgstr ""
 
@@ -32122,7 +32157,7 @@ msgstr ""
 msgid "No bank statements imported yet"
 msgstr ""
 
-#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:289
+#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:288
 msgid "No bank transactions found"
 msgstr ""
 
@@ -32216,7 +32251,7 @@ msgstr "Solda başka alt öğe yok"
 msgid "No more children on Right"
 msgstr "Sağda başka alt öğe yok"
 
-#: erpnext/selling/doctype/selling_settings/selling_settings.js:56
+#: erpnext/public/js/utils/naming_series.js:385
 msgid "No naming series defined"
 msgstr ""
 
@@ -32391,7 +32426,7 @@ msgstr ""
 msgid "No stock available for this batch."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:809
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:810
 msgid "No stock ledger entries were created. Please set the quantity or valuation rate for the items properly and try again."
 msgstr ""
 
@@ -32483,7 +32518,7 @@ msgstr "Sıfır Olmayanlar"
 msgid "Non-phantom BOM cannot be created for non-stock item {0}."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:561
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:562
 msgid "None of the items have any change in quantity or value."
 msgstr "Ürünlerin hiçbirinde miktar veya değer değişikliği yoktur."
 
@@ -32587,7 +32622,7 @@ msgstr "{0} limitleri aştığı için yetkilendirilmedi"
 msgid "Not authorized to edit frozen Account {0}"
 msgstr "Dondurulmuş Hesabın düzenleme yetkisi yok {0}"
 
-#: erpnext/public/js/utils/naming_series_dialog.js:301
+#: erpnext/public/js/utils/naming_series.js:326
 msgid "Not configured"
 msgstr ""
 
@@ -32633,7 +32668,7 @@ msgstr "Not: 'Nakit veya Banka Hesabı' belirtilmediği için Ödeme Girişi olu
 msgid "Note: This Cost Center is a Group. Cannot make accounting entries against groups."
 msgstr "Not: Bu Maliyet Merkezi bir Gruptur. Gruplara karşı muhasebe girişleri yapılamaz."
 
-#: erpnext/stock/doctype/item/item.py:694
+#: erpnext/stock/doctype/item/item.py:695
 msgid "Note: To merge the items, create a separate Stock Reconciliation for the old item {0}"
 msgstr "Kalemleri birleştirmek istiyorsanız, eski kalem {0} için ayrı bir Stok Mutabakatı oluşturun"
 
@@ -33110,7 +33145,7 @@ msgstr ""
 msgid "Only one operation can have 'Is Final Finished Good' checked when 'Track Semi Finished Goods' is enabled."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1335
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1334
 msgid "Only one {0} entry can be created against the Work Order {1}"
 msgstr "İş Emri {1} için yalnızca bir {0} girişi oluşturulabilir"
 
@@ -33262,7 +33297,7 @@ msgstr ""
 msgid "Open {0} in a new tab"
 msgstr ""
 
-#: erpnext/accounts/report/general_ledger/general_ledger.py:395
+#: erpnext/accounts/report/general_ledger/general_ledger.py:403
 #: erpnext/public/js/stock_analytics.js:97
 msgid "Opening"
 msgstr "Açılış"
@@ -33421,16 +33456,16 @@ msgstr "Açılış Satış Faturaları oluşturuldu."
 
 #. Label of the opening_stock (Float) field in DocType 'Item'
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Reconciliation'
-#: erpnext/stock/doctype/item/item.json erpnext/stock/doctype/item/item.py:351
+#: erpnext/stock/doctype/item/item.json erpnext/stock/doctype/item/item.py:352
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.json
 msgid "Opening Stock"
 msgstr "Açılış Stoku"
 
-#: erpnext/stock/doctype/item/item.py:356
+#: erpnext/stock/doctype/item/item.py:357
 msgid "Opening Stock entry created with zero valuation rate: {0}"
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:364
+#: erpnext/stock/doctype/item/item.py:365
 msgid "Opening Stock entry created: {0}"
 msgstr ""
 
@@ -33787,7 +33822,7 @@ msgstr "İsteğe bağlı. Bu ayar, çeşitli işlemlerde filtreleme yapmak için
 msgid "Optional. Used with Financial Report Template"
 msgstr ""
 
-#: erpnext/public/js/utils/naming_series_dialog.js:83
+#: erpnext/public/js/utils/naming_series.js:83
 msgid "Optionally, set the number of digits in the series using dot (.) followed by hashes (#). For example, '.####' means that the series will have four digits. Default is five digits."
 msgstr ""
 
@@ -33921,7 +33956,7 @@ msgstr "Sipariş Miktarı"
 
 #: erpnext/buying/doctype/supplier/supplier_dashboard.py:11
 #: erpnext/selling/doctype/customer/customer_dashboard.py:20
-#: erpnext/selling/doctype/sales_order/sales_order.py:1011
+#: erpnext/selling/doctype/sales_order/sales_order.py:1005
 #: erpnext/setup/doctype/company/company_dashboard.py:23
 msgid "Orders"
 msgstr "Siparişler"
@@ -34129,7 +34164,7 @@ msgstr ""
 #: erpnext/accounts/doctype/cashier_closing/cashier_closing.json
 #: erpnext/accounts/doctype/discounted_invoice/discounted_invoice.json
 #: erpnext/accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.json
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:903
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:885
 #: erpnext/accounts/doctype/payment_reconciliation_invoice/payment_reconciliation_invoice.json
 #: erpnext/accounts/doctype/payment_request/payment_request.json
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.js:300
@@ -34187,7 +34222,7 @@ msgstr ""
 msgid "Over Billing Allowance (%)"
 msgstr "Fazla Fatura Ödeneği (%)"
 
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1356
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1349
 msgid "Over Billing Allowance exceeded for Purchase Receipt Item {0} ({1}) by {2}%"
 msgstr ""
 
@@ -34205,7 +34240,7 @@ msgstr "Fazla Teslimat/Alınan Ürün Ödeneği (%)"
 msgid "Over Picking Allowance"
 msgstr "Fazla Seçim İzni"
 
-#: erpnext/controllers/stock_controller.py:1736
+#: erpnext/controllers/stock_controller.py:1737
 msgid "Over Receipt"
 msgstr "Fazla Teslim Alma"
 
@@ -34448,7 +34483,6 @@ msgstr "POS Alanı"
 #: erpnext/accounts/doctype/pos_settings/pos_settings.json
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
 #: erpnext/accounts/report/pos_register/pos_register.py:174
-#: erpnext/selling/doctype/selling_settings/selling_settings.js:70
 #: erpnext/workspace_sidebar/selling.json
 msgid "POS Invoice"
 msgstr "POS Faturası"
@@ -34719,7 +34753,7 @@ msgstr "Paketli Ürün"
 msgid "Packed Items"
 msgstr "Paketli Ürünler"
 
-#: erpnext/controllers/stock_controller.py:1570
+#: erpnext/controllers/stock_controller.py:1571
 msgid "Packed Items cannot be transferred internally"
 msgstr "Paketlenmiş Ürünler dahili olarak transfer edilemez"
 
@@ -35167,7 +35201,7 @@ msgstr "Kısmen Alındı"
 #. Option for the 'Status' (Select) field in DocType 'Process Payment
 #. Reconciliation Log'
 #: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:133
-#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:412
+#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:415
 #: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json
 #: erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json
 msgid "Partially Reconciled"
@@ -35303,7 +35337,7 @@ msgstr "Milyonda Parça Sayısı"
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.js:49
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:240
 #: erpnext/accounts/report/general_ledger/general_ledger.js:74
-#: erpnext/accounts/report/general_ledger/general_ledger.py:759
+#: erpnext/accounts/report/general_ledger/general_ledger.py:776
 #: erpnext/accounts/report/payment_ledger/payment_ledger.js:51
 #: erpnext/accounts/report/payment_ledger/payment_ledger.py:161
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.js:46
@@ -35429,7 +35463,7 @@ msgstr ""
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/accounts/doctype/payment_request/payment_request.json
 #: erpnext/accounts/report/general_ledger/general_ledger.js:111
-#: erpnext/accounts/report/general_ledger/general_ledger.py:768
+#: erpnext/accounts/report/general_ledger/general_ledger.py:785
 #: erpnext/crm/doctype/contract/contract.json
 #: erpnext/selling/doctype/party_specific_item/party_specific_item.json
 #: erpnext/selling/report/address_and_contacts/address_and_contacts.js:22
@@ -35515,7 +35549,7 @@ msgstr "Partiye Özel Ürün"
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.js:42
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:231
 #: erpnext/accounts/report/general_ledger/general_ledger.js:65
-#: erpnext/accounts/report/general_ledger/general_ledger.py:758
+#: erpnext/accounts/report/general_ledger/general_ledger.py:775
 #: erpnext/accounts/report/payment_ledger/payment_ledger.js:41
 #: erpnext/accounts/report/payment_ledger/payment_ledger.py:157
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.js:35
@@ -35818,7 +35852,6 @@ msgstr "Ödeme Girişleri {0} bağlantısı kaldırıldı"
 #: erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py:32
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:8
 #: erpnext/accounts/workspace/invoicing/invoicing.json
-#: erpnext/selling/doctype/selling_settings/selling_settings.js:69
 #: erpnext/workspace_sidebar/invoicing.json
 #: erpnext/workspace_sidebar/payments.json
 msgid "Payment Entry"
@@ -36076,7 +36109,7 @@ msgstr "Ödeme Referansları"
 #. Name of a DocType
 #. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1726
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1708
 #: erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json
 #: erpnext/accounts/doctype/payment_order/payment_order.js:19
 #: erpnext/accounts/doctype/payment_order/payment_order.json
@@ -36154,10 +36187,6 @@ msgstr ""
 #: erpnext/public/js/controllers/transaction.js:483
 msgid "Payment Schedules"
 msgstr ""
-
-#: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:123
-msgid "Payment Status"
-msgstr "Ödeme Durumu"
 
 #. Label of the payment_term (Link) field in DocType 'Overdue Payment'
 #. Label of the payment_term (Link) field in DocType 'Payment Entry Reference'
@@ -37178,7 +37207,7 @@ msgstr "Lütfen Önceliği Belirleyin"
 msgid "Please Set Supplier Group in Buying Settings."
 msgstr "Lütfen Satın Alma Ayarlarında Tedarikçi Grubunu Ayarlayın."
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1897
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1879
 msgid "Please Specify Account"
 msgstr "Lütfen Hesap Belirtin"
 
@@ -37210,11 +37239,11 @@ msgstr "Lütfen Hesap Planına bir Geçici Açılış hesabı ekleyin"
 msgid "Please add an account for the Bank Entry rule."
 msgstr ""
 
-#: erpnext/public/js/utils/naming_series_dialog.js:170
+#: erpnext/public/js/utils/naming_series.js:170
 msgid "Please add at least one naming series."
 msgstr ""
 
-#: erpnext/public/js/utils/serial_no_batch_selector.js:661
+#: erpnext/public/js/utils/serial_no_batch_selector.js:663
 msgid "Please add atleast one Serial No / Batch No"
 msgstr "Lütfen en az bir Seri No / Parti No ekleyin"
 
@@ -37234,7 +37263,7 @@ msgstr "Lütfen hesabın kök bölgesindeki Şirkete ekleyin - {}"
 msgid "Please add {1} role to user {0}."
 msgstr "Lütfen {0} kullanıcısına {1} rolünü ekleyin."
 
-#: erpnext/controllers/stock_controller.py:1747
+#: erpnext/controllers/stock_controller.py:1748
 msgid "Please adjust the qty or edit {0} to proceed."
 msgstr "Lütfen miktarı ayarlayın veya devam etmek için {0} öğesini düzenleyin."
 
@@ -37341,7 +37370,7 @@ msgstr "Lütfen satın alma işlemini dahili satış veya teslimat belgesinin ke
 msgid "Please create purchase receipt or purchase invoice for the item {0}"
 msgstr "Lütfen {0} ürünü için alış irsaliyesi veya alış faturası alın"
 
-#: erpnext/stock/doctype/item/item.py:722
+#: erpnext/stock/doctype/item/item.py:723
 msgid "Please delete Product Bundle {0}, before merging {1} into {2}"
 msgstr "Lütfen {1} adresini {2} adresiyle birleştirmeden önce {0} Ürün Paketini silin"
 
@@ -37410,11 +37439,11 @@ msgstr "Değişim Miktarı Hesabı girin"
 msgid "Please enter Approving Role or Approving User"
 msgstr "Lütfen Onaylayan Rolü veya Onaylayan Kullanıcıyı girin"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:682
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:683
 msgid "Please enter Batch No"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:975
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:976
 msgid "Please enter Cost Center"
 msgstr "Lütfen maliyet merkezini girin"
 
@@ -37426,7 +37455,7 @@ msgstr "Lütfen Teslimat Tarihini giriniz"
 msgid "Please enter Employee Id of this sales person"
 msgstr "Lütfen bu satış elemanının Personel Kimliğini girin"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:984
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:985
 msgid "Please enter Expense Account"
 msgstr "Lütfen Gider Hesabını girin"
 
@@ -37471,7 +37500,7 @@ msgstr "Lütfen Referans tarihini giriniz"
 msgid "Please enter Root Type for account- {0}"
 msgstr "Lütfen hesap için Kök Türünü girin- {0}"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:684
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:685
 msgid "Please enter Serial No"
 msgstr ""
 
@@ -37548,7 +37577,7 @@ msgstr ""
 msgid "Please enter the phone number first"
 msgstr "Lütfen önce telefon numaranızı giriniz"
 
-#: erpnext/controllers/buying_controller.py:1157
+#: erpnext/controllers/buying_controller.py:1147
 msgid "Please enter the {schedule_date}."
 msgstr ""
 
@@ -37662,12 +37691,12 @@ msgstr ""
 msgid "Please select <b>Template Type</b> to download template"
 msgstr "Şablonu indirmek için lütfen <b>Şablon Türünü</b> seçin"
 
-#: erpnext/controllers/taxes_and_totals.py:863
+#: erpnext/controllers/taxes_and_totals.py:846
 #: erpnext/public/js/controllers/taxes_and_totals.js:813
 msgid "Please select Apply Discount On"
 msgstr "Lütfen indirim uygula seçeneğini belirleyin"
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:1890
+#: erpnext/selling/doctype/sales_order/sales_order.py:1884
 msgid "Please select BOM against item {0}"
 msgstr "Lütfen {0} Ürününe karşı Ürün Ağacını Seçin"
 
@@ -37683,13 +37712,13 @@ msgstr "Lütfen Banka Hesabını Seçin"
 msgid "Please select Category first"
 msgstr "Lütfen önce Kategoriyi seçin"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1508
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1490
 #: erpnext/public/js/controllers/accounts.js:94
 #: erpnext/public/js/controllers/accounts.js:145
 msgid "Please select Charge Type first"
 msgstr "Lütfen önce vergi türünü seçin"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:490
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:494
 msgid "Please select Company"
 msgstr "Lütfen Şirket Seçin"
 
@@ -37698,7 +37727,7 @@ msgstr "Lütfen Şirket Seçin"
 msgid "Please select Company and Posting Date to getting entries"
 msgstr "Girişleri almak için lütfen Şirket ve Gönderi Tarihini seçin"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:738
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:742
 #: erpnext/manufacturing/doctype/plant_floor/plant_floor.js:28
 msgid "Please select Company first"
 msgstr "Lütfen önce Şirketi seçin"
@@ -37747,7 +37776,7 @@ msgstr ""
 msgid "Please select Posting Date before selecting Party"
 msgstr "Cariyi seçmeden önce Gönderme Tarihi seçiniz"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:739
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:743
 msgid "Please select Posting Date first"
 msgstr "Lütfen önce Gönderi Tarihini seçin"
 
@@ -37755,11 +37784,11 @@ msgstr "Lütfen önce Gönderi Tarihini seçin"
 msgid "Please select Price List"
 msgstr "Lütfen Fiyat Listesini Seçin"
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:1892
+#: erpnext/selling/doctype/sales_order/sales_order.py:1886
 msgid "Please select Qty against item {0}"
 msgstr "Lütfen {0} ürünü için miktar seçin"
 
-#: erpnext/stock/doctype/item/item.py:388
+#: erpnext/stock/doctype/item/item.py:389
 msgid "Please select Sample Retention Warehouse in Stock Settings first"
 msgstr "Lütfen önce Stok Ayarlarında Numune Saklama Deposunu seçin"
 
@@ -37812,7 +37841,7 @@ msgstr "Lütfen bir Alt Yüklenici Siparişi seçin."
 msgid "Please select a Supplier"
 msgstr "Lütfen bir Tedarikçi Seçin"
 
-#: erpnext/public/js/utils/serial_no_batch_selector.js:665
+#: erpnext/public/js/utils/serial_no_batch_selector.js:667
 msgid "Please select a Warehouse"
 msgstr "Lütfen bir Depo seçin"
 
@@ -37873,7 +37902,7 @@ msgstr "Yeniden Yayınlama Girişi oluşturmak için lütfen bir satır seçin"
 msgid "Please select a supplier for fetching payments."
 msgstr "Lütfen ödemeleri almak için bir tedarikçi seçin."
 
-#: erpnext/public/js/utils/naming_series_dialog.js:165
+#: erpnext/public/js/utils/naming_series.js:165
 msgid "Please select a transaction."
 msgstr ""
 
@@ -37893,7 +37922,7 @@ msgstr "Depoyu ayarlamadan önce lütfen bir ürün kodu seçin."
 msgid "Please select at least one filter: Item Code, Batch, or Serial No."
 msgstr ""
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.js:782
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:557
 msgid "Please select at least one item to update delivered quantity."
 msgstr ""
 
@@ -38000,7 +38029,7 @@ msgstr "Lütfen geçerli belge türünü seçin."
 msgid "Please select weekly off day"
 msgstr "Haftalık izin süresini seçin"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1226
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1208
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py:618
 msgid "Please select {0} first"
 msgstr "Lütfen Önce {0} Seçin"
@@ -38140,7 +38169,7 @@ msgstr ""
 msgid "Please set an Address on the Company '%s'"
 msgstr "Lütfen Şirket için bir Adres belirleyin '%s'"
 
-#: erpnext/controllers/stock_controller.py:921
+#: erpnext/controllers/stock_controller.py:922
 msgid "Please set an Expense Account in the Items table"
 msgstr "Lütfen Ürünler tablosunda bir Gider Hesabı ayarlayın"
 
@@ -38184,7 +38213,7 @@ msgstr "Lütfen Şirket {0} adresinde varsayılan Gider Hesabını ayarlayın"
 msgid "Please set default UOM in Stock Settings"
 msgstr "Lütfen Stok Ayarlarında varsayılan Ölçü Birimini ayarlayın"
 
-#: erpnext/controllers/stock_controller.py:780
+#: erpnext/controllers/stock_controller.py:781
 msgid "Please set default cost of goods sold account in company {0} for booking rounding gain and loss during stock transfer"
 msgstr "Stok transferi sırasında yuvarlama kazancı ve kaybını kaydetmek için lütfen {0} şirketinde varsayılan satılan malın maliyeti hesabını ayarlayın"
 
@@ -38303,7 +38332,7 @@ msgstr "Lütfen önce bir {0} belirtin."
 msgid "Please specify at least one attribute in the Attributes table"
 msgstr "Lütfen Özellikler tablosunda en az bir özelliği belirtin"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:622
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:623
 msgid "Please specify either Quantity or Valuation Rate or both"
 msgstr "Miktar veya Birim Fiyatı ya da her ikisini de belirtiniz"
 
@@ -38474,7 +38503,7 @@ msgstr "Yayınlama Tarihi"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/loyalty_point_entry/loyalty_point_entry.json
 #: erpnext/accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.json
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:890
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:872
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.json
 #: erpnext/accounts/doctype/payment_order/payment_order.json
@@ -38499,7 +38528,7 @@ msgstr "Yayınlama Tarihi"
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:65
 #: erpnext/accounts/report/billed_items_to_be_received/billed_items_to_be_received.py:66
 #: erpnext/accounts/report/cheques_and_deposits_incorrectly_cleared/cheques_and_deposits_incorrectly_cleared.py:151
-#: erpnext/accounts/report/general_ledger/general_ledger.py:680
+#: erpnext/accounts/report/general_ledger/general_ledger.py:697
 #: erpnext/accounts/report/gross_profit/gross_profit.py:300
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:181
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:200
@@ -38614,7 +38643,7 @@ msgstr "Gönderim Tarih ve Saati"
 msgid "Posting Time"
 msgstr "Gönderme Saati"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:2520
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:2519
 msgid "Posting date and posting time is mandatory"
 msgstr "Gönderi tarihi ve gönderi saati zorunludur"
 
@@ -38795,6 +38824,12 @@ msgstr "Önleyici Bakım"
 #. field in DocType 'Selling Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Prevents the automatic reservation of stock quantities from sales orders when processing sales returns."
+msgstr ""
+
+#. Description of the 'Disable last purchase rate' (Check) field in DocType
+#. 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Prevents the system from automatically using the rate from the last purchase transaction when creating new purchase orders or transactions."
 msgstr ""
 
 #. Label of the preview (Button) field in DocType 'Request for Quotation'
@@ -39090,7 +39125,9 @@ msgstr "Fiyat veya ürün indirim dilimleri gereklidir"
 msgid "Price per Unit (Stock UOM)"
 msgstr "Birim Fiyat (Stok Birimi)"
 
+#. Label of the pricing_tab (Tab Break) field in DocType 'Buying Settings'
 #. Label of the item_price_tab (Tab Break) field in DocType 'Selling Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
 #: erpnext/buying/doctype/supplier/supplier_dashboard.py:13
 #: erpnext/selling/doctype/customer/customer_dashboard.py:27
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
@@ -40449,6 +40486,7 @@ msgstr ""
 #: erpnext/accounts/report/billed_items_to_be_received/billed_items_to_be_received.py:53
 #: erpnext/assets/doctype/asset/asset.json
 #: erpnext/assets/doctype/asset_repair_purchase_invoice/asset_repair_purchase_invoice.json
+#: erpnext/buying/doctype/buying_settings/buying_settings.js:48
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:381
 #: erpnext/buying/doctype/purchase_order/purchase_order_list.js:63
 #: erpnext/buying/doctype/supplier_quotation/supplier_quotation_list.js:21
@@ -40484,6 +40522,12 @@ msgstr "Alış Faturası Peşinatı"
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "Purchase Invoice Item"
 msgstr "Alış Faturası Ürünü"
+
+#. Label of the purchase_invoice_settings_section (Section Break) field in
+#. DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Purchase Invoice Settings"
+msgstr ""
 
 #. Name of a report
 #. Label of a Link in the Financial Reports Workspace
@@ -40536,6 +40580,7 @@ msgstr "Alış Faturaları"
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:237
 #: erpnext/accounts/report/purchase_register/purchase_register.py:216
+#: erpnext/buying/doctype/buying_settings/buying_settings.js:47
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
 #: erpnext/buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json
 #: erpnext/buying/doctype/supplier_quotation/supplier_quotation.js:39
@@ -40545,7 +40590,7 @@ msgstr "Alış Faturaları"
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.js:48
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:203
 #: erpnext/buying/workspace/buying/buying.json
-#: erpnext/controllers/buying_controller.py:892
+#: erpnext/controllers/buying_controller.py:882
 #: erpnext/crm/doctype/contract/contract.json
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.js:54
 #: erpnext/manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
@@ -40662,7 +40707,7 @@ msgstr ""
 msgid "Purchase Order {0} is not submitted"
 msgstr "Satın Alma Emri {0} kaydedilmedi"
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:864
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:922
 msgid "Purchase Orders"
 msgstr "Satın Alma Siparişleri"
 
@@ -40725,6 +40770,7 @@ msgstr "Satın Alma Fiyat Listesi"
 #: erpnext/accounts/report/received_items_to_be_billed/received_items_to_be_billed.js:22
 #: erpnext/accounts/report/received_items_to_be_billed/received_items_to_be_billed.py:21
 #: erpnext/assets/doctype/asset/asset.json
+#: erpnext/buying/doctype/buying_settings/buying_settings.js:49
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:360
 #: erpnext/buying/doctype/purchase_order/purchase_order_list.js:69
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.json
@@ -40739,7 +40785,7 @@ msgstr "Satın Alma Fiyat Listesi"
 msgid "Purchase Receipt"
 msgstr "Alış İrsaliyesi"
 
-#. Description of the 'Auto Create Purchase Receipt' (Check) field in DocType
+#. Description of the 'Auto create Purchase Receipt' (Check) field in DocType
 #. 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Purchase Receipt (Draft) will be auto-created on submission of Subcontracting Receipt."
@@ -41005,7 +41051,6 @@ msgstr ""
 #. DocType 'Subcontracting Receipt'
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.json
 #: erpnext/accounts/doctype/promotional_scheme_product_discount/promotional_scheme_product_discount.json
-#: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:91
 #: erpnext/accounts/report/gross_profit/gross_profit.py:345
 #: erpnext/assets/doctype/asset_capitalization_service_item/asset_capitalization_service_item.json
 #: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py:240
@@ -41593,7 +41638,7 @@ msgstr "İnceleme"
 msgid "Quality Review Objective"
 msgstr "Kalite Hedefi Amaçları"
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.js:830
+#: erpnext/buying/doctype/purchase_order/purchase_order.js:796
 msgid "Quantities updated successfully."
 msgstr ""
 
@@ -41654,7 +41699,7 @@ msgstr ""
 #: erpnext/manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
 #: erpnext/public/js/controllers/buying.js:618
 #: erpnext/public/js/stock_analytics.js:50
-#: erpnext/public/js/utils/serial_no_batch_selector.js:498
+#: erpnext/public/js/utils/serial_no_batch_selector.js:500
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:51
@@ -41848,7 +41893,7 @@ msgstr "Sorgu Rota Dizesi"
 msgid "Queue Size should be between 5 and 100"
 msgstr "Kuyruk Boyutu 5 ile 100 arasında olmalıdır"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:621
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:625
 msgid "Quick Journal Entry"
 msgstr "Hızlı Defter Girişi"
 
@@ -41903,7 +41948,7 @@ msgstr "Teklif/Müşteri Adayı %"
 #: erpnext/selling/doctype/quotation/quotation.json
 #: erpnext/selling/doctype/sales_order/sales_order.js:1229
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
-#: erpnext/selling/doctype/selling_settings/selling_settings.js:65
+#: erpnext/selling/doctype/selling_settings/selling_settings.js:49
 #: erpnext/selling/workspace/selling/selling.json
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.json
 #: erpnext/workspace_sidebar/selling.json
@@ -42066,7 +42111,6 @@ msgstr "Talep eden (Email)"
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
 #: erpnext/accounts/doctype/share_balance/share_balance.json
 #: erpnext/accounts/doctype/share_transfer/share_transfer.json
-#: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:92
 #: erpnext/accounts/report/billed_items_to_be_received/billed_items_to_be_received.py:78
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:266
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:320
@@ -42476,8 +42520,8 @@ msgstr ""
 msgid "Raw SQL"
 msgstr ""
 
-#. Description of the 'Validate Consumed Qty (as per BOM)' (Check) field in
-#. DocType 'Buying Settings'
+#. Description of the 'Validate consumed quantity (as per BOM)' (Check) field
+#. in DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Raw materials consumed qty will be validated based on FG BOM required qty"
 msgstr ""
@@ -42885,11 +42929,10 @@ msgstr "Banka İşlemlerinin Mutabakatını Yapın"
 #. Label of the reconciled (Check) field in DocType 'Process Payment
 #. Reconciliation Log Allocations'
 #: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:140
-#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:410
+#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:413
 #: banking/src/components/features/BankReconciliation/utils.ts:259
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction_list.js:10
-#: erpnext/accounts/doctype/payment_entry/payment_entry_list.js:16
 #: erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json
 #: erpnext/accounts/doctype/process_payment_reconciliation_log_allocations/process_payment_reconciliation_log_allocations.json
 msgid "Reconciled"
@@ -43413,7 +43456,7 @@ msgstr "Reddedilen Seri ve Parti"
 msgid "Rejected Warehouse"
 msgstr "Red Deposu"
 
-#: erpnext/public/js/utils/serial_no_batch_selector.js:669
+#: erpnext/public/js/utils/serial_no_batch_selector.js:671
 msgid "Rejected Warehouse and Accepted Warehouse cannot be same."
 msgstr "Red Deposu ile Kabul Deposu aynı olamaz."
 
@@ -43463,7 +43506,7 @@ msgid "Remaining Balance"
 msgstr "Kalan Bakiye"
 
 #. Label of the remark (Small Text) field in DocType 'Journal Entry'
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:651
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:655
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/selling/page/point_of_sale/pos_payment.js:489
 msgid "Remark"
@@ -43517,7 +43560,7 @@ msgstr "Açıklama"
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:136
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1321
 #: erpnext/accounts/report/general_ledger/general_ledger.html:163
-#: erpnext/accounts/report/general_ledger/general_ledger.py:801
+#: erpnext/accounts/report/general_ledger/general_ledger.py:818
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py:112
 #: erpnext/accounts/report/purchase_register/purchase_register.py:296
 #: erpnext/accounts/report/sales_register/sales_register.py:335
@@ -43556,7 +43599,7 @@ msgstr ""
 msgid "Remove item if charges is not applicable to that item"
 msgstr "Ürüne uygulanamayan masraflar varsa ürünü kaldırın."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:568
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:569
 msgid "Removed items with no change in quantity or value."
 msgstr "Miktarında veya değerinde değişiklik olmayan ürünler kaldırıldı."
 
@@ -43960,6 +44003,7 @@ msgstr "Bilgi Talebi"
 #. Quotation Item'
 #. Label of a Link in the Buying Workspace
 #. Label of a Workspace Sidebar Item
+#: erpnext/buying/doctype/buying_settings/buying_settings.js:46
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.json
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.py:328
@@ -44233,7 +44277,7 @@ msgstr ""
 msgid "Reserved"
 msgstr "Ayrılmış"
 
-#: erpnext/controllers/stock_controller.py:1328
+#: erpnext/controllers/stock_controller.py:1329
 msgid "Reserved Batch Conflict"
 msgstr ""
 
@@ -44846,7 +44890,7 @@ msgstr ""
 msgid "Reversal Of"
 msgstr "Ters Kayıt"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:96
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:100
 msgid "Reverse Journal Entry"
 msgstr "Yevmyie Kaydını Geri Al"
 
@@ -44995,10 +45039,7 @@ msgstr "Rolün Fazla Teslim/Alma İzni Var"
 
 #. Label of the role_to_override_stop_action (Link) field in DocType 'Accounts
 #. Settings'
-#. Label of the role_to_override_stop_action (Link) field in DocType 'Buying
-#. Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Role Allowed to Override Stop Action"
 msgstr "Durdurma Eylemini Geçersiz Kılma İzni Olan Rol"
 
@@ -45013,8 +45054,11 @@ msgstr "Kredi Limitini aşmasına izin verilen rol"
 msgid "Role allowed to bypass period restrictions."
 msgstr ""
 
+#. Label of the role_to_override_stop_action (Link) field in DocType 'Buying
+#. Settings'
 #. Label of the role_to_override_stop_action (Link) field in DocType 'Selling
 #. Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Role allowed to override stop action"
 msgstr ""
@@ -45215,8 +45259,8 @@ msgstr "Yuvarlama Kaybı Karşılığı"
 msgid "Rounding Loss Allowance should be between 0 and 1"
 msgstr "Yuvarlama Kaybı Karşılığı 0 ile 1 arasında olmalıdır."
 
-#: erpnext/controllers/stock_controller.py:792
-#: erpnext/controllers/stock_controller.py:807
+#: erpnext/controllers/stock_controller.py:793
+#: erpnext/controllers/stock_controller.py:808
 msgid "Rounding gain/loss Entry for Stock Transfer"
 msgstr "Stok Transferi için Yuvarlama Kazanç/Kayıp Girişi"
 
@@ -45243,11 +45287,11 @@ msgstr "Rota İsmi"
 msgid "Row # {0}: Cannot return more than {1} for Item {2}"
 msgstr "Satır # {0}: Ürün {2} için {1} miktarından fazlası iade edilemez"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:190
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:191
 msgid "Row # {0}: Please add Serial and Batch Bundle for Item {1}"
 msgstr "Satır # {0}: Lütfen {1} ürünü için Seri ve Parti Paketi ekleyin"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:209
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:210
 msgid "Row # {0}: Please enter quantity for Item {1} as it is not zero."
 msgstr ""
 
@@ -45273,7 +45317,7 @@ msgstr "Satır #{0} (Ödeme Tablosu): Tutar negatif olmalıdır"
 msgid "Row #{0} (Payment Table): Amount must be positive"
 msgstr "Satır #{0} (Ödeme Tablosu): Tutar pozitif olmalıdır"
 
-#: erpnext/stock/doctype/item/item.py:581
+#: erpnext/stock/doctype/item/item.py:582
 msgid "Row #{0}: A reorder entry already exists for warehouse {1} with reorder type {2}."
 msgstr "Satır #{0}: {1} deposu için {2} yeniden sipariş türüyle zaten yeniden bir sipariş girişi mevcut."
 
@@ -45474,7 +45518,7 @@ msgstr "Satır #{0}: Referanslarda yinelenen giriş {1} {2}"
 msgid "Row #{0}: Expected Delivery Date cannot be before Purchase Order Date"
 msgstr "Satır #{0}: Beklenen Teslimat Tarihi Satın Alma Siparişi Tarihinden önce olamaz"
 
-#: erpnext/controllers/stock_controller.py:923
+#: erpnext/controllers/stock_controller.py:924
 msgid "Row #{0}: Expense Account not set for the Item {1}. {2}"
 msgstr "Satır #{0}: Gider Hesabı {1} Öğesi için ayarlanmadı. {2}"
 
@@ -45534,7 +45578,7 @@ msgstr ""
 msgid "Row #{0}: Item added"
 msgstr "Satır # {0}: Ürün eklendi"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1630
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1629
 msgid "Row #{0}: Item {1} cannot be transferred more than {2} against {3} {4}"
 msgstr ""
 
@@ -45562,7 +45606,7 @@ msgstr ""
 msgid "Row #{0}: Item {1} is not a Customer Provided Item."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:765
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:766
 msgid "Row #{0}: Item {1} is not a Serialized/Batched Item. It cannot have a Serial No/Batch No against it."
 msgstr "Satır #{0}: Ürün {1}, Serili/Partili bir ürün değil. Seri No/Parti No’su atanamaz."
 
@@ -45615,7 +45659,7 @@ msgstr "Satır #{0}: Yalnızca {1} Öğesi {2} için rezerve edilebilir"
 msgid "Row #{0}: Opening Accumulated Depreciation must be less than or equal to {1}"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:956
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:955
 msgid "Row #{0}: Operation {1} is not completed for {2} qty of finished goods in Work Order {3}. Please update operation status via Job Card {4}."
 msgstr "Satır #{0}: {1} Operasyonu {3} İş Emrindeki {2} adet için tamamlanamadı. Lütfen önce {4} İş Kartındaki operasyon durumunu güncelleyin."
 
@@ -45640,7 +45684,7 @@ msgstr ""
 msgid "Row #{0}: Please select the Sub Assembly Warehouse"
 msgstr "Satır #{0}: Lütfen Alt Montaj Deposunu seçin"
 
-#: erpnext/stock/doctype/item/item.py:588
+#: erpnext/stock/doctype/item/item.py:589
 msgid "Row #{0}: Please set reorder quantity"
 msgstr "Satır #{0}: Lütfen yeniden sipariş miktarını ayarlayın"
 
@@ -45666,15 +45710,15 @@ msgstr "Satır #{0}: Miktar pozitif bir sayı olmalıdır"
 msgid "Row #{0}: Qty should be less than or equal to Available Qty to Reserve (Actual Qty - Reserved Qty) {1} for Iem {2} against Batch {3} in Warehouse {4}."
 msgstr "Satır #{0}: Miktar, {4} deposunda {3} Partisi için {2} ürününe karşı Rezerve Edilebilir Miktar'dan (Gerçek Miktar - Rezerve Edilen Miktar) {1} küçük veya eşit olmalıdır."
 
-#: erpnext/controllers/stock_controller.py:1465
+#: erpnext/controllers/stock_controller.py:1466
 msgid "Row #{0}: Quality Inspection is required for Item {1}"
 msgstr "Satır #{0}: {1} ürünü için Kalite Kontrol gereklidir"
 
-#: erpnext/controllers/stock_controller.py:1480
+#: erpnext/controllers/stock_controller.py:1481
 msgid "Row #{0}: Quality Inspection {1} is not submitted for the item: {2}"
 msgstr "Satır #{0}: {1} Kalite Kontrol {2} Ürünü için gönderilmemiş"
 
-#: erpnext/controllers/stock_controller.py:1495
+#: erpnext/controllers/stock_controller.py:1496
 msgid "Row #{0}: Quality Inspection {1} was rejected for item {2}"
 msgstr "Satır #{0}: {1} Kalite Kontrolü {2} Ürünü için reddedildi"
 
@@ -45705,11 +45749,11 @@ msgstr "Satır #{0}: {1} Kalemi için rezerve edilecek miktar 0'dan büyük olma
 msgid "Row #{0}: Rate must be same as {1}: {2} ({3} / {4})"
 msgstr "Satır #{0}: {1} işlemindeki fiyat ile aynı olmalıdır: {2} ({3} / {4})"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1258
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1240
 msgid "Row #{0}: Reference Document Type must be one of Purchase Order, Purchase Invoice or Journal Entry"
 msgstr "Satır #{0}: Referans Belge Türü Satın Alma Emri, Satın Alma Faturası veya Defter Girişi'nden biri olmalıdır"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1244
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1226
 msgid "Row #{0}: Reference Document Type must be one of Sales Order, Sales Invoice, Journal Entry or Dunning"
 msgstr "Satır #{0}: Referans Belge Türü, Satış Siparişi, Satış Faturası, Yevmiye Kaydı veya Takip Uyarısı’ndan biri olmalıdır"
 
@@ -45752,7 +45796,7 @@ msgstr ""
 msgid "Row #{0}: Sequence ID must be {1} or {2} for Operation {3}."
 msgstr ""
 
-#: erpnext/controllers/stock_controller.py:307
+#: erpnext/controllers/stock_controller.py:308
 msgid "Row #{0}: Serial No {1} does not belong to Batch {2}"
 msgstr "Satır #{0}: Seri No {1} , Parti {2}'ye ait değil"
 
@@ -45800,11 +45844,11 @@ msgstr ""
 msgid "Row #{0}: Source Warehouse {1} for item {2} must be same as Source Warehouse {3} in the Work Order."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1103
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1102
 msgid "Row #{0}: Source and Target Warehouse cannot be the same for Material Transfer"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1125
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1124
 msgid "Row #{0}: Source, Target Warehouse and Inventory Dimensions cannot be the exact same for Material Transfer"
 msgstr ""
 
@@ -45857,11 +45901,11 @@ msgstr ""
 msgid "Row #{0}: Target Warehouse must be same as Customer Warehouse {1} from the linked Subcontracting Inward Order"
 msgstr ""
 
-#: erpnext/controllers/stock_controller.py:320
+#: erpnext/controllers/stock_controller.py:321
 msgid "Row #{0}: The batch {1} has already expired."
 msgstr "Satır #{0}: {1} grubu zaten sona erdi."
 
-#: erpnext/stock/doctype/item/item.py:597
+#: erpnext/stock/doctype/item/item.py:598
 msgid "Row #{0}: The warehouse {1} is not a child warehouse of a group warehouse {2}"
 msgstr "Satır #{0}: {1} deposu, {2} grup deposunun alt deposu değildir."
 
@@ -45889,7 +45933,7 @@ msgstr ""
 msgid "Row #{0}: Work Order exists against full or partial quantity of Item {1}"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:103
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:104
 msgid "Row #{0}: You cannot use the inventory dimension '{1}' in Stock Reconciliation to modify the quantity or valuation rate. Stock reconciliation with inventory dimensions is intended solely for performing opening entries."
 msgstr "Satır #{0}: Envanter boyutu ‘{1}’ Stok Sayımı miktarı veya değerleme oranını değiştirmek için kullanılamaz. Envanter boyutlarıyla yapılan stok doğrulaması yalnızca açılış kayıtları için kullanılmalıdır."
 
@@ -45925,23 +45969,23 @@ msgstr "Satır #{1}: {0} Stok Ürünü için Depo zorunludur"
 msgid "Row #{idx}: Cannot select Supplier Warehouse while suppling raw materials to subcontractor."
 msgstr "Satır #{idx}: Alt yükleniciye hammadde tedarik ederken Tedarikçi Deposu seçilemez."
 
-#: erpnext/controllers/buying_controller.py:583
+#: erpnext/controllers/buying_controller.py:573
 msgid "Row #{idx}: Item rate has been updated as per valuation rate since its an internal stock transfer."
 msgstr "Satır #{idx}: Ürün oranı, dahili bir stok transferi olduğu için değerleme oranına göre güncellenmiştir."
 
-#: erpnext/controllers/buying_controller.py:1032
+#: erpnext/controllers/buying_controller.py:1022
 msgid "Row #{idx}: Please enter a location for the asset item {item_code}."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:676
+#: erpnext/controllers/buying_controller.py:666
 msgid "Row #{idx}: Received Qty must be equal to Accepted + Rejected Qty for Item {item_code}."
 msgstr "Satır #{idx}: Alınan Miktar, {item_code} Kalemi için Kabul Edilen + Reddedilen Miktara eşit olmalıdır."
 
-#: erpnext/controllers/buying_controller.py:689
+#: erpnext/controllers/buying_controller.py:679
 msgid "Row #{idx}: {field_label} can not be negative for item {item_code}."
 msgstr "Satır #{idx}: {field_label} kalemi {item_code} için negatif olamaz."
 
-#: erpnext/controllers/buying_controller.py:642
+#: erpnext/controllers/buying_controller.py:632
 msgid "Row #{idx}: {field_label} is mandatory."
 msgstr ""
 
@@ -45949,7 +45993,7 @@ msgstr ""
 msgid "Row #{idx}: {from_warehouse_field} and {to_warehouse_field} cannot be same."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:1149
+#: erpnext/controllers/buying_controller.py:1139
 msgid "Row #{idx}: {schedule_date} cannot be before {transaction_date}."
 msgstr ""
 
@@ -46014,7 +46058,7 @@ msgstr "Satır #{}: {}"
 msgid "Row #{}: {} {} does not exist."
 msgstr "Satır #{}: {} {} mevcut değil."
 
-#: erpnext/stock/doctype/item/item.py:1482
+#: erpnext/stock/doctype/item/item.py:1520
 msgid "Row #{}: {} {} doesn't belong to Company {}. Please select valid {}."
 msgstr "Satır #{}: {} {}, {} Şirketine ait değil. Lütfen geçerli {} seçin."
 
@@ -46030,7 +46074,7 @@ msgstr "Satır {0} : Hammadde öğesine karşı işlem gerekiyor {1}"
 msgid "Row {0} picked quantity is less than the required quantity, additional {1} {2} required."
 msgstr "Satır {0}: Seçilen miktar gereken miktardan daha az, ek olarak {1} {2} gerekli."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1654
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1653
 msgid "Row {0}# Item {1} not found in 'Raw Materials Supplied' table in {2} {3}"
 msgstr "Satır {0}#: Ürün {1}, {2} {3} içindeki ‘Tedarik Edilen Ham Maddeler’ tablosunda bulunamadı."
 
@@ -46062,7 +46106,7 @@ msgstr "Satır {0}: Tahsis edilen tutar {1}, fatura kalan tutarı {2}’den az v
 msgid "Row {0}: Allocated amount {1} must be less than or equal to remaining payment amount {2}"
 msgstr "Satır {0}: Tahsis edilen tutar {1}, kalan ödeme tutarı {2} değerinden az veya ona eşit olmalıdır."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1315
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1314
 msgid "Row {0}: As {1} is enabled, raw materials cannot be added to {2} entry. Use {3} entry to consume raw materials."
 msgstr "Satır {0}: {1} etkin olduğu için, ham maddeler {2} girişine eklenemez. Ham maddeleri tüketmek için {3} girişini kullanın."
 
@@ -46120,7 +46164,7 @@ msgid "Row {0}: Either Delivery Note Item or Packed Item reference is mandatory.
 msgstr "Satır {0}: Ya İrsaliye Kalemi ya da Paketlenmiş Kalem referansı zorunludur."
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1023
-#: erpnext/controllers/taxes_and_totals.py:1390
+#: erpnext/controllers/taxes_and_totals.py:1373
 msgid "Row {0}: Exchange Rate is mandatory"
 msgstr "Satır {0}: Döviz Kuru zorunludur"
 
@@ -46161,7 +46205,7 @@ msgstr "Satır {0}: Başlangıç Saati ve Bitiş Saati zorunludur."
 msgid "Row {0}: From Time and To Time of {1} is overlapping with {2}"
 msgstr "Satır {0}: {1} için Başlangıç ve Bitiş Saatleri {2} ile çakışıyor"
 
-#: erpnext/controllers/stock_controller.py:1561
+#: erpnext/controllers/stock_controller.py:1562
 msgid "Row {0}: From Warehouse is mandatory for internal transfers"
 msgstr "Satır {0}: İç transferler için Gönderen Depo zorunludur."
 
@@ -46285,7 +46329,7 @@ msgstr "Satır {0}: Miktar Sıfırdan büyük olmalıdır."
 msgid "Row {0}: Quantity cannot be negative."
 msgstr "Satır {0}: Miktar negatif olamaz."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1030
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1029
 msgid "Row {0}: Quantity not available for {4} in warehouse {1} at posting time of the entry ({2} {3})"
 msgstr "Satır {0}: Girişin kayıt zamanında ({2} {3}) depo {1} için {4} miktarı mevcut değil"
 
@@ -46297,11 +46341,11 @@ msgstr ""
 msgid "Row {0}: Shift cannot be changed since the depreciation has already been processed"
 msgstr "Satır {0}: Amortisman zaten işlenmiş olduğundan vardiya değiştirilemez"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1667
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1666
 msgid "Row {0}: Subcontracted Item is mandatory for the raw material {1}"
 msgstr "Satır {0}: Hammadde {1} için alt yüklenici kalemi zorunludur"
 
-#: erpnext/controllers/stock_controller.py:1552
+#: erpnext/controllers/stock_controller.py:1553
 msgid "Row {0}: Target Warehouse is mandatory for internal transfers"
 msgstr "Satır {0}: İç transferler için Hedef Depo zorunludur."
 
@@ -46325,7 +46369,7 @@ msgstr "Satır {0}: {3} Hesabı {1} {2} şirketine ait değildir"
 msgid "Row {0}: To set {1} periodicity, difference between from and to date must be greater than or equal to {2}"
 msgstr "Satır {0}: {1} periyodunu ayarlamak için başlangıç ve bitiş tarihleri arasındaki fark {2} değerinden büyük veya eşit olmalıdır."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:3578
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:3577
 msgid "Row {0}: Transferred quantity cannot be greater than the requested quantity."
 msgstr ""
 
@@ -46378,7 +46422,7 @@ msgstr "Satır {0}: {2} Öğe {1} {2} {3} içinde mevcut değil"
 msgid "Row {1}: Quantity ({0}) cannot be a fraction. To allow this, disable '{2}' in UOM {3}."
 msgstr "Satır {1}: Miktar ({0}) kesirli olamaz. Bunu etkinleştirmek için, {3} Ölçü Biriminde ‘{2}’ seçeneğini devre dışı bırakın."
 
-#: erpnext/controllers/buying_controller.py:1014
+#: erpnext/controllers/buying_controller.py:1004
 msgid "Row {idx}: Asset Naming Series is mandatory for the auto creation of assets for item {item_code}."
 msgstr ""
 
@@ -46408,7 +46452,7 @@ msgstr "Aynı Hesap Başlığına sahip satırlar, Muhasebe Defterinde birleşti
 msgid "Rows with duplicate due dates in other rows were found: {0}"
 msgstr "Diğer satırlardaki yinelenen teslim dosyalarına sahip satırlar bulundu: {0}"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:144
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:148
 msgid "Rows: {0} have 'Payment Entry' as reference_type. This should not be set manually."
 msgstr "Satırlar: {0} referans_türü olarak 'Ödeme Girişi'ne sahiptir. Bu manuel olarak ayarlanmamalıdır."
 
@@ -46474,7 +46518,7 @@ msgstr ""
 msgid "Rules evaluation started"
 msgstr ""
 
-#: erpnext/public/js/utils/naming_series_dialog.js:54
+#: erpnext/public/js/utils/naming_series.js:54
 msgid "Rules for configuring series"
 msgstr ""
 
@@ -46771,7 +46815,7 @@ msgstr "Satış Gelen Oranı"
 #: erpnext/selling/doctype/quotation/quotation_list.js:22
 #: erpnext/selling/doctype/sales_order/sales_order.js:1115
 #: erpnext/selling/doctype/sales_order/sales_order_list.js:75
-#: erpnext/selling/doctype/selling_settings/selling_settings.js:67
+#: erpnext/selling/doctype/selling_settings/selling_settings.js:51
 #: erpnext/selling/workspace/selling/selling.json
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.json
 #: erpnext/setup/workspace/home/home.json
@@ -46945,7 +46989,7 @@ msgstr "Kaynağa Göre Satış Fırsatları"
 #: erpnext/selling/doctype/quotation/quotation_dashboard.py:11
 #: erpnext/selling/doctype/quotation/quotation_list.js:16
 #: erpnext/selling/doctype/sales_order/sales_order.json
-#: erpnext/selling/doctype/selling_settings/selling_settings.js:66
+#: erpnext/selling/doctype/selling_settings/selling_settings.js:50
 #: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:60
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:13
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.js:41
@@ -47068,8 +47112,8 @@ msgstr "Ürün için Satış Siparişi gerekli {0}"
 msgid "Sales Order {0} already exists against Customer's Purchase Order {1}. To allow multiple Sales Orders, Enable {2} in {3}"
 msgstr "Satış Siparişi {0} Müşterinin Satın Alma Siparişi {1} ile zaten mevcut. Birden fazla Satış Siparişine izin vermek için {2} adresini {3} adresinde etkinleştirin"
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:1927
-#: erpnext/selling/doctype/sales_order/sales_order.py:1940
+#: erpnext/selling/doctype/sales_order/sales_order.py:1921
+#: erpnext/selling/doctype/sales_order/sales_order.py:1934
 msgid "Sales Order {0} is not available for production"
 msgstr ""
 
@@ -47480,7 +47524,7 @@ msgstr "Aynı Ürün"
 msgid "Same day"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:604
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:605
 msgid "Same item and warehouse combination already entered."
 msgstr "Aynı Ürün ve Depo kombinasyonu zaten girilmiş."
 
@@ -47517,7 +47561,7 @@ msgstr "Numune Saklama Deposu"
 msgid "Sample Size"
 msgstr "Numune Boyutu"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:4071
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:4070
 msgid "Sample quantity {0} cannot be more than received quantity {1}"
 msgstr "Numune miktarı {0} alınan miktardan fazla olamaz {1}"
 
@@ -47808,7 +47852,7 @@ msgstr "Ürün kodu, seri numarası veya barkoda göre arama"
 msgid "Search company..."
 msgstr ""
 
-#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:335
+#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:338
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:146
 msgid "Search transactions"
 msgstr ""
@@ -47953,7 +47997,7 @@ msgstr "Marka Seçin..."
 msgid "Select Columns and Filters"
 msgstr "Sütunları ve Filtreleri Seçin"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:152
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:156
 msgid "Select Company"
 msgstr "Şirket Seç"
 
@@ -48649,7 +48693,7 @@ msgstr "Seri No Aralığı"
 msgid "Serial No Reserved"
 msgstr "Seri No Ayrılmış"
 
-#: erpnext/stock/doctype/item/item.py:494
+#: erpnext/stock/doctype/item/item.py:495
 msgid "Serial No Series Overlap"
 msgstr ""
 
@@ -48710,7 +48754,7 @@ msgstr "Seri No zorunludur"
 msgid "Serial No is mandatory for Item {0}"
 msgstr "Ürün {0} için Seri no zorunludur"
 
-#: erpnext/public/js/utils/serial_no_batch_selector.js:602
+#: erpnext/public/js/utils/serial_no_batch_selector.js:604
 msgid "Serial No {0} already exists"
 msgstr "Seri No {0} zaten mevcut"
 
@@ -48996,7 +49040,7 @@ msgstr ""
 #: erpnext/accounts/doctype/budget/budget.json
 #: erpnext/accounts/doctype/cashier_closing/cashier_closing.json
 #: erpnext/accounts/doctype/dunning/dunning.json
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:655
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:659
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
@@ -49022,7 +49066,7 @@ msgstr ""
 #: erpnext/projects/doctype/project/project.json
 #: erpnext/projects/doctype/project_update/project_update.json
 #: erpnext/projects/doctype/timesheet/timesheet.json
-#: erpnext/public/js/utils/naming_series_dialog.js:34
+#: erpnext/public/js/utils/naming_series.js:34
 #: erpnext/selling/doctype/customer/customer.json
 #: erpnext/selling/doctype/installation_note/installation_note.json
 #: erpnext/selling/doctype/quotation/quotation.json
@@ -49420,12 +49464,6 @@ msgstr "Hedef Depo"
 msgid "Set Valuation Rate Based on Source Warehouse"
 msgstr "Değerleme Oranını Kaynak Depoya Göre Ayarla"
 
-#. Label of the set_valuation_rate_for_rejected_materials (Check) field in
-#. DocType 'Buying Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Set Valuation Rate for Rejected Materials"
-msgstr "Reddedilen Malzemeler için Değerleme Oranı Belirleyin"
-
 #: erpnext/selling/doctype/sales_order/sales_order.js:254
 msgid "Set Warehouse"
 msgstr "Hedef Depo"
@@ -49529,6 +49567,12 @@ msgstr ""
 
 #: banking/src/components/features/Settings/MatchingRules.tsx:37
 msgid "Set up rules to automatically classify transactions. Drag and drop rules to reorder their priority."
+msgstr ""
+
+#. Label of the set_valuation_rate_for_rejected_materials (Check) field in
+#. DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Set valuation rate for rejected Materials"
 msgstr ""
 
 #: erpnext/assets/doctype/asset/asset.py:901
@@ -50029,7 +50073,7 @@ msgstr "Hesap Planında Bakiyeleri Göster"
 msgid "Show Barcode Field in Stock Transactions"
 msgstr "Stok İşlemlerinde Barkod Alanını Göster"
 
-#: erpnext/accounts/report/general_ledger/general_ledger.js:193
+#: erpnext/accounts/report/general_ledger/general_ledger.js:199
 msgid "Show Cancelled Entries"
 msgstr "İptal Edilen Girişleri Göster"
 
@@ -50037,7 +50081,7 @@ msgstr "İptal Edilen Girişleri Göster"
 msgid "Show Completed"
 msgstr "Tamamlananları Göster"
 
-#: erpnext/accounts/report/general_ledger/general_ledger.js:203
+#: erpnext/accounts/report/general_ledger/general_ledger.js:209
 msgid "Show Credit / Debit in Company Currency"
 msgstr ""
 
@@ -50120,7 +50164,7 @@ msgstr "Bağlı İrsaliyeleri Göster"
 #. Label of the show_net_values_in_party_account (Check) field in DocType
 #. 'Process Statement Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
-#: erpnext/accounts/report/general_ledger/general_ledger.js:198
+#: erpnext/accounts/report/general_ledger/general_ledger.js:204
 msgid "Show Net Values in Party Account"
 msgstr "Cari Hesabındaki Net Değerleri Göster"
 
@@ -50132,7 +50176,7 @@ msgstr ""
 msgid "Show Open"
 msgstr "Açık Olanlar"
 
-#: erpnext/accounts/report/general_ledger/general_ledger.js:182
+#: erpnext/accounts/report/general_ledger/general_ledger.js:187
 msgid "Show Opening Entries"
 msgstr "Açılış Girişlerini Göster"
 
@@ -50144,11 +50188,6 @@ msgstr ""
 #: erpnext/manufacturing/doctype/bom/bom.json
 msgid "Show Operations"
 msgstr "Operasyonları Göster"
-
-#. Label of the show_pay_button (Check) field in DocType 'Buying Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Show Pay Button in Purchase Order Portal"
-msgstr "Satın Alma Siparişi Portalında Ödeme Butonunu Göster"
 
 #: erpnext/accounts/report/sales_payment_summary/sales_payment_summary.js:40
 msgid "Show Payment Details"
@@ -50165,7 +50204,7 @@ msgstr "Ödeme Planını Göster"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:136
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:173
-#: erpnext/accounts/report/general_ledger/general_ledger.js:213
+#: erpnext/accounts/report/general_ledger/general_ledger.js:219
 msgid "Show Remarks"
 msgstr "Açıklamaları Göster"
 
@@ -50231,6 +50270,11 @@ msgstr "Sadece POS'u göster"
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.js:107
 msgid "Show only the Immediate Upcoming Term"
 msgstr "Yalnızca Hemen Yaklaşan Dönemi Göster"
+
+#. Label of the show_pay_button (Check) field in DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Show pay button in Purchase Order portal"
+msgstr ""
 
 #: erpnext/stock/utils.py:569
 msgid "Show pending entries"
@@ -50520,11 +50564,11 @@ msgstr ""
 msgid "Source Stock Entry (Manufacture)"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:908
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:907
 msgid "Source Stock Entry {0} belongs to Work Order {1}, not {2}. Please use a manufacture entry from the same Work Order."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:2353
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:2352
 msgid "Source Stock Entry {0} has no finished goods quantity"
 msgstr ""
 
@@ -50590,7 +50634,7 @@ msgstr ""
 msgid "Source and Target Location cannot be same"
 msgstr "Kaynak ve Hedef Konum aynı olamaz"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:874
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:873
 msgid "Source and target warehouse cannot be same for row {0}"
 msgstr "{0} nolu satırda Kaynak ve Hedef Depo aynı olamaz"
 
@@ -50604,8 +50648,8 @@ msgid "Source of Funds (Liabilities)"
 msgstr "Fon Kaynakları (Borçlar)"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:840
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:857
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:864
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:856
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:863
 msgid "Source warehouse is mandatory for row {0}"
 msgstr "{0} satırı için Kaynak Depo zorunludur"
 
@@ -50770,8 +50814,8 @@ msgstr "Standart Oranlı Giderler"
 
 #: erpnext/setup/setup_wizard/operations/defaults_setup.py:70
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:493
-#: erpnext/stock/doctype/item/item.py:288 erpnext/tests/utils.py:283
-#: erpnext/tests/utils.py:2504
+#: erpnext/stock/doctype/item/item.py:289 erpnext/tests/utils.py:283
+#: erpnext/tests/utils.py:2518
 msgid "Standard Selling"
 msgstr "Standart Satış"
 
@@ -51104,7 +51148,7 @@ msgstr "Stok Kapanış Günlüğü"
 msgid "Stock Details"
 msgstr "Stok Detayları"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:998
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:997
 msgid "Stock Entries already created for Work Order {0}: {1}"
 msgstr "Stok Girişleri İş Emri için zaten oluşturuldu {0}: {1}"
 
@@ -51375,7 +51419,7 @@ msgstr "Faturalanmamış Alınan Stok"
 #. Label of a Link in the Stock Workspace
 #. Label of a Workspace Sidebar Item
 #: erpnext/setup/workspace/home/home.json
-#: erpnext/stock/doctype/item/item.py:685
+#: erpnext/stock/doctype/item/item.py:686
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.json
 #: erpnext/stock/workspace/stock/stock.json
 #: erpnext/workspace_sidebar/stock.json
@@ -51387,7 +51431,7 @@ msgstr "Stok Sayımı"
 msgid "Stock Reconciliation Item"
 msgstr "Stok Sayımı Kalemi"
 
-#: erpnext/stock/doctype/item/item.py:685
+#: erpnext/stock/doctype/item/item.py:686
 msgid "Stock Reconciliations"
 msgstr "Stok Sayımı"
 
@@ -51425,7 +51469,7 @@ msgstr "Stok Yeniden Gönderim Ayarları"
 #: erpnext/stock/doctype/pick_list/pick_list.js:170
 #: erpnext/stock/doctype/pick_list/pick_list.js:175
 #: erpnext/stock/doctype/stock_entry/stock_entry_dashboard.py:12
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:742
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:743
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:680
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1246
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1653
@@ -51453,7 +51497,7 @@ msgstr "Stok Rezervasyon Girişleri İptal Edildi"
 #: erpnext/controllers/subcontracting_inward_controller.py:1021
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:2259
 #: erpnext/manufacturing/doctype/work_order/work_order.py:2148
-#: erpnext/selling/doctype/sales_order/sales_order.py:880
+#: erpnext/selling/doctype/sales_order/sales_order.py:874
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1786
 msgid "Stock Reservation Entries Created"
 msgstr "Stok Rezervasyon Girişleri Oluşturuldu"
@@ -51835,7 +51879,7 @@ msgstr "Durdurulan İş Emri iptal edilemez, iptal etmek için önce durdurmayı
 #: erpnext/setup/doctype/company/company.py:383
 #: erpnext/setup/setup_wizard/operations/defaults_setup.py:33
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:537
-#: erpnext/stock/doctype/item/item.py:329 erpnext/tests/utils.py:248
+#: erpnext/stock/doctype/item/item.py:330 erpnext/tests/utils.py:248
 msgid "Stores"
 msgstr "Mağazalar"
 
@@ -51912,10 +51956,6 @@ msgstr "Alt Operasyonlar"
 #: erpnext/quality_management/doctype/quality_procedure_process/quality_procedure_process.json
 msgid "Sub Procedure"
 msgstr "Alt Prosedür"
-
-#: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:129
-msgid "Sub Total"
-msgstr "Ara Toplam"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:625
 msgid "Sub assembly item references are missing. Please fetch the sub assemblies and raw materials again."
@@ -52133,7 +52173,7 @@ msgstr ""
 msgid "Subcontracting Order"
 msgstr "Alt Yüklenici Siparişi"
 
-#. Description of the 'Auto Create Subcontracting Order' (Check) field in
+#. Description of the 'Auto create Subcontracting Order' (Check) field in
 #. DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Subcontracting Order (Draft) will be auto-created on submission of Purchase Order."
@@ -52159,7 +52199,7 @@ msgstr "Alt Yüklenici Sipariş Kalemi"
 msgid "Subcontracting Order Supplied Item"
 msgstr "Alt Yüklenici Siparişi Tedarik Edilen Ürün"
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:907
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:965
 msgid "Subcontracting Order {0} created."
 msgstr "Alt Sözleşme Siparişi {0} oluşturuldu."
 
@@ -52248,7 +52288,7 @@ msgstr ""
 msgid "Subdivision"
 msgstr "Alt Bölüm"
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:903
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:961
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1122
 msgid "Submit Action Failed"
 msgstr "Gönderim Eylemi Başarısız Oldu"
@@ -52423,7 +52463,7 @@ msgstr "Başarıyla Uzlaştırıldı"
 msgid "Successfully Set Supplier"
 msgstr "Tedarikçi Başarıyla Ayarlandı"
 
-#: erpnext/stock/doctype/item/item.py:407
+#: erpnext/stock/doctype/item/item.py:408
 msgid "Successfully changed Stock UOM, please redefine conversion factors for new UOM."
 msgstr "Stok Ölçü Birimi başarıyla değiştirildi, lütfen yeni Ölçü Birimi için dönüşüm faktörlerini yeniden tanımlayın."
 
@@ -52579,6 +52619,7 @@ msgstr "Tedarik Edilen Miktar"
 #: erpnext/accounts/report/received_items_to_be_billed/received_items_to_be_billed.py:29
 #: erpnext/accounts/report/supplier_ledger_summary/supplier_ledger_summary.js:37
 #: erpnext/assets/doctype/asset/asset.json
+#: erpnext/buying/doctype/buying_settings/buying_settings.js:44
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.js:185
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.js:270
@@ -52620,8 +52661,8 @@ msgstr "Tedarik Edilen Miktar"
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
 #: erpnext/stock/doctype/shipment/shipment.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
+#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.js:8
 #: erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py:524
-#: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.js:8
 #: erpnext/workspace_sidebar/buying.json erpnext/workspace_sidebar/home.json
 #: erpnext/workspace_sidebar/invoicing.json
 #: erpnext/workspace_sidebar/subscription.json
@@ -52668,6 +52709,12 @@ msgstr "Tedarikçi Adresleri ve Kişiler"
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
 msgid "Supplier Contact"
 msgstr "İlgili Kişi"
+
+#. Label of the supplier_defaults_section (Section Break) field in DocType
+#. 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Supplier Defaults"
+msgstr ""
 
 #. Label of the supplier_delivery_note (Data) field in DocType 'Purchase
 #. Receipt'
@@ -52763,7 +52810,7 @@ msgstr "Tedarikçi Fatura Tarihi"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:58
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/report/general_ledger/general_ledger.html:202
-#: erpnext/accounts/report/general_ledger/general_ledger.py:796
+#: erpnext/accounts/report/general_ledger/general_ledger.py:813
 #: erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py:226
 msgid "Supplier Invoice No"
 msgstr "Tedarikçi Fatura No"
@@ -53043,18 +53090,9 @@ msgstr "Ürün veya Hizmet Tedarikçisi."
 msgid "Supplier {0} not found in {1}"
 msgstr "Tedarikçi {0} {1} konumunda bulunamadı"
 
-#: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.py:67
+#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:67
 msgid "Supplier(s)"
 msgstr "Tedarikçiler"
-
-#. Label of a Link in the Buying Workspace
-#. Name of a report
-#. Label of a Workspace Sidebar Item
-#: erpnext/buying/workspace/buying/buying.json
-#: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.json
-#: erpnext/workspace_sidebar/buying.json
-msgid "Supplier-Wise Sales Analytics"
-msgstr "Tedarikçi Satış Analizi"
 
 #. Label of the suppliers (Table) field in DocType 'Request for Quotation'
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.json
@@ -53117,7 +53155,7 @@ msgstr "Destek Ekibi"
 msgid "Support Tickets"
 msgstr "Destek Talepleri"
 
-#: erpnext/public/js/utils/naming_series_dialog.js:89
+#: erpnext/public/js/utils/naming_series.js:89
 msgid "Supported Variables:"
 msgstr ""
 
@@ -53376,8 +53414,8 @@ msgid "Target Warehouse {0} must be same as Delivery Warehouse {1} in the Subcon
 msgstr ""
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:846
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:853
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:868
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:852
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:867
 msgid "Target warehouse is mandatory for row {0}"
 msgstr "{0} satırı için Hedef Depo zorunlu"
 
@@ -53846,7 +53884,7 @@ msgstr ""
 #. Detail'
 #: erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.json
 #: erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py:239
-#: erpnext/controllers/taxes_and_totals.py:1266
+#: erpnext/controllers/taxes_and_totals.py:1249
 msgid "Taxable Amount"
 msgstr "Vergilendirilebilir Tutar"
 
@@ -54007,7 +54045,7 @@ msgstr "Çıkarılan Vergiler"
 msgid "Taxes and Charges Deducted (Company Currency)"
 msgstr "Düşülen Vergi ve Harçlar (Şirket Para Biriminde)"
 
-#: erpnext/stock/doctype/item/item.py:420
+#: erpnext/stock/doctype/item/item.py:421
 msgid "Taxes row #{0}: {1} cannot be smaller than {2}"
 msgstr "Vergi Satırı #{0}: {1} değeri {2} değerinden küçük olamaz"
 
@@ -54197,7 +54235,6 @@ msgstr "Şartlar Şablonu"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/accounts/print_format/sales_invoice_print/sales_invoice_print.html:155
 #: erpnext/accounts/workspace/invoicing/invoicing.json
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.json
@@ -54389,7 +54426,7 @@ msgstr "Portaldan Teklif İsteğine Erişim Devre Dışı Bırakıldı. Erişime
 msgid "The BOM which will be replaced"
 msgstr "Değiştirilecek Ürün Ağacı"
 
-#: erpnext/stock/serial_batch_bundle.py:1540
+#: erpnext/stock/serial_batch_bundle.py:1546
 msgid "The Batch {0} has negative batch quantity {1}. To fix this, go to the batch and click on Recalculate Batch Qty. If the issue still persists, create an inward entry."
 msgstr ""
 
@@ -54433,7 +54470,7 @@ msgstr "{0} satırındaki Ödeme Süresi muhtemelen bir tekrardır."
 msgid "The Pick List having Stock Reservation Entries cannot be updated. If you need to make changes, we recommend canceling the existing Stock Reservation Entries before updating the Pick List."
 msgstr "Stok Rezervasyon Girişleri olan Seçim Listesi güncellenemez. Değişiklik yapmanız gerekiyorsa, Seçim Listesini güncellemeden önce mevcut Stok Rezervasyon Girişlerini iptal etmenizi öneririz."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:2805
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:2804
 msgid "The Process Loss Qty has reset as per job cards Process Loss Qty"
 msgstr "Proses Kaybı Miktarı, iş kartlarındaki Proses Kaybı Miktarına göre sıfırlandı."
 
@@ -54449,7 +54486,7 @@ msgstr "Satır #{0}: {1} Seri Numarası, {2} deposunda mevcut değil."
 msgid "The Serial No {0} is reserved against the {1} {2} and cannot be used for any other transaction."
 msgstr "Seri No {0} , {1} {2} için ayrılmıştır ve başka bir işlem için kullanılamaz."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1822
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1821
 msgid "The Serial and Batch Bundle {0} is not valid for this transaction. The 'Type of Transaction' should be 'Outward' instead of 'Inward' in Serial and Batch Bundle {0}"
 msgstr "Seri ve Parti Paketi {0}, bu işlem için geçerli değil. Seri ve Parti Paketi {0} içinde ‘İşlem Türü’ ‘Giriş’ yerine ‘Çıkış’ olmalıdır."
 
@@ -54485,7 +54522,7 @@ msgstr ""
 msgid "The bank account is not a company account. Please select a company account"
 msgstr ""
 
-#: erpnext/controllers/stock_controller.py:1317
+#: erpnext/controllers/stock_controller.py:1318
 msgid "The batch {0} is already reserved in {1} {2}. So, cannot proceed with the {3} {4}, which is created against the {5} {6}."
 msgstr ""
 
@@ -54591,7 +54628,7 @@ msgstr ""
 msgid "The following cancelled repost entries exist for <b>{0}</b>:<br><br>{1}<br><br>Kindly delete these entries before continuing."
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:923
+#: erpnext/stock/doctype/item/item.py:961
 msgid "The following deleted attributes exist in Variants but not in the Template. You can either delete the Variants or keep the attribute(s) in template."
 msgstr "Aşağıdaki silinmiş nitelikler Varyantlarda mevcuttur ancak Şablonda mevcut değildir. Varyantları silebilir veya nitelikleri şablonda tutabilirsiniz."
 
@@ -54635,15 +54672,15 @@ msgstr "{0} tarihindeki tatil Başlangıç Tarihi ile Bitiş Tarihi arasında de
 msgid "The invoice is not fully allocated as there is a difference of {0}."
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:1213
+#: erpnext/controllers/buying_controller.py:1203
 msgid "The item {item} is not marked as {type_of} item. You can enable it as {type_of} item from its Item master."
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:687
+#: erpnext/stock/doctype/item/item.py:688
 msgid "The items {0} and {1} are present in the following {2} :"
 msgstr "Ürünler {0} ve {1}, aşağıdaki {2} içinde bulunmaktadır:"
 
-#: erpnext/controllers/buying_controller.py:1206
+#: erpnext/controllers/buying_controller.py:1196
 msgid "The items {items} are not marked as {type_of} item. You can enable them as {type_of} item from their Item masters."
 msgstr ""
 
@@ -54799,7 +54836,7 @@ msgstr "{0} ile paylaşımlar mevcut değil"
 msgid "The stock for the item {0} in the {1} warehouse was negative on the {2}. You should create a positive entry {3} before the date {4} and time {5} to post the correct valuation rate. For more details, please read the <a href='https://docs.erpnext.com/docs/user/manual/en/stock-adjustment-cogs-with-negative-stock'>documentation<a>."
 msgstr "{1} deposundaki {0} ürünü için stok, {2} tarihinde negatife düştü. Bu durumu düzeltmek için {4} tarihi ve {5} saatinden önce {3} işlemiyle pozitif bir stok girişi oluşturmalısınız. Aksi takdirde, sistem doğru değerleme oranını hesaplayamaz."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:736
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:737
 msgid "The stock has been reserved for the following Items and Warehouses, un-reserve the same to {0} the Stock Reconciliation: <br /><br /> {1}"
 msgstr "Stok aşağıdaki Ürünler ve Depolar için rezerve edilmiştir, Stok Sayımı {0} için rezerve edilmeyen hale getirin: <br /><br /> {1}"
 
@@ -54821,11 +54858,11 @@ msgstr ""
 msgid "The system will create a Sales Invoice or a POS Invoice from the POS interface based on this setting. For high-volume transactions, it is recommended to use POS Invoice."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1031
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1032
 msgid "The task has been enqueued as a background job. In case there is any issue on processing in background, the system will add a comment about the error on this Stock Reconciliation and revert to the Draft stage"
 msgstr "Görev arka plan işi olarak sıraya alındı. Arka planda işlemede herhangi bir sorun olması durumunda, sistem bu Stok Sayımı hata hakkında bir yorum ekleyecek ve Taslak aşamasına geri dönecektir."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1042
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1043
 msgid "The task has been enqueued as a background job. In case there is any issue on processing in background, the system will add a comment about the error on this Stock Reconciliation and revert to the Submitted stage"
 msgstr "Görev arka plan işi olarak kuyruğa alındı. Arka planda işlem yapılmasında herhangi bir sorun olması durumunda sistem bu Stok Sayımı hata hakkında yorum ekleyecek ve Gönderildi aşamasına geri dönecektir."
 
@@ -54897,7 +54934,7 @@ msgstr "{0} ({1}) ile {2} ({3}) eşit olmalıdır"
 msgid "The {0} contains Unit Price Items."
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:491
+#: erpnext/stock/doctype/item/item.py:492
 msgid "The {0} prefix '{1}' already exists. Please change the Serial No Series, otherwise you will get a Duplicate Entry error."
 msgstr ""
 
@@ -54950,7 +54987,7 @@ msgstr ""
 msgid "There are no slots available on this date"
 msgstr "Bu tarihte boş yer bulunmamaktadır"
 
-#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:290
+#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:289
 msgid "There are no transactions in the system for the selected bank account and dates that match the filters."
 msgstr ""
 
@@ -54994,7 +55031,7 @@ msgstr "{0} için grup bulunamadı: {1}"
 msgid "There is one unreconciled transaction before {0}."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1759
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1758
 msgid "There must be atleast 1 Finished Good in this Stock Entry"
 msgstr "Bu Stok Girişinde en az 1 Bitmiş Ürün bulunmalıdır"
 
@@ -55050,11 +55087,11 @@ msgstr "Bu Ürün <b>{0}</b> Kodlu Ürünün Bir Varyantıdır."
 msgid "This Month's Summary"
 msgstr "Bu Ayın Özeti"
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:916
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:974
 msgid "This Purchase Order has been fully subcontracted."
 msgstr ""
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:2193
+#: erpnext/selling/doctype/sales_order/sales_order.py:2187
 msgid "This Sales Order has been fully subcontracted."
 msgstr ""
 
@@ -55855,7 +55892,7 @@ msgstr ""
 msgid "To include tax in row {0} in Item rate, taxes in rows {1} must also be included"
 msgstr "{0} nolu satırdaki verginin ürün fiyatına dahil edilebilmesi için, {1} satırındaki vergiler de dahil edilmelidir"
 
-#: erpnext/stock/doctype/item/item.py:709
+#: erpnext/stock/doctype/item/item.py:710
 msgid "To merge, following properties must be same for both items"
 msgstr "Birleştirmek için, aşağıdaki özellikler her iki öğe için de aynı olmalıdır"
 
@@ -55890,7 +55927,7 @@ msgstr "Farklı bir finans defteri kullanmak için lütfen 'Varsayılan FD Varl�
 
 #: erpnext/accounts/doctype/financial_report_template/financial_report_engine.py:748
 #: erpnext/accounts/report/financial_statements.py:621
-#: erpnext/accounts/report/general_ledger/general_ledger.py:310
+#: erpnext/accounts/report/general_ledger/general_ledger.py:318
 #: erpnext/accounts/report/trial_balance/trial_balance.py:310
 msgid "To use a different finance book, please uncheck 'Include Default FB Entries'"
 msgstr "Farklı bir finans defteri kullanmak için lütfen 'Varsayılan FD Girişlerini Dahil Et' seçeneğinin işaretini kaldırın"
@@ -56041,7 +56078,7 @@ msgstr "Toplam Tahsisler"
 #: erpnext/selling/page/sales_funnel/sales_funnel.py:167
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
-#: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.py:66
+#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:66
 #: erpnext/templates/includes/order/order_taxes.html:54
 msgid "Total Amount"
 msgstr "Toplam Tutar"
@@ -56464,7 +56501,7 @@ msgstr "Toplam Ödeme Talebi tutarı {0} tutarından büyük olamaz"
 msgid "Total Payments"
 msgstr "Toplam Ödemeler"
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:730
+#: erpnext/selling/doctype/sales_order/sales_order.py:724
 msgid "Total Picked Quantity {0} is more than ordered qty {1}. You can set the Over Picking Allowance in Stock Settings."
 msgstr "Toplam Toplanan Miktar {0} sipariş edilen {1} miktardan fazladır. Fazla Toplama Ödeneğini Stok Ayarlarında ayarlayabilirsiniz."
 
@@ -56496,7 +56533,7 @@ msgstr "Toplam Satınalma Maliyeti (Satınalma Fatura üzerinden)"
 
 #. Label of the total_qty (Float) field in DocType 'Serial and Batch Bundle'
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
-#: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.py:65
+#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:65
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:139
 msgid "Total Qty"
 msgstr "Toplam Miktar"
@@ -56882,7 +56919,7 @@ msgstr "İzleme Bağlantısı"
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.json
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/manufacturing/doctype/workstation/workstation_dashboard.py:10
-#: erpnext/public/js/utils/naming_series_dialog.js:218
+#: erpnext/public/js/utils/naming_series.js:219
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.json
 #: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json
@@ -56893,7 +56930,7 @@ msgstr "İşlem"
 #. Label of the currency (Link) field in DocType 'Payment Request'
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
 #: erpnext/accounts/doctype/payment_request/payment_request.json
-#: erpnext/accounts/report/general_ledger/general_ledger.py:734
+#: erpnext/accounts/report/general_ledger/general_ledger.py:751
 msgid "Transaction Currency"
 msgstr "İşlem Para Birimi"
 
@@ -57565,11 +57602,11 @@ msgstr "BAE KDV Ayarları"
 #: erpnext/stock/report/available_serial_no/available_serial_no.py:101
 #: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:87
 #: erpnext/stock/report/item_prices/item_prices.py:55
+#: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:60
 #: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:93
 #: erpnext/stock/report/stock_ageing/stock_ageing.py:186
 #: erpnext/stock/report/stock_analytics/stock_analytics.py:59
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:136
-#: erpnext/stock/report/supplier_wise_sales_analytics/supplier_wise_sales_analytics.py:60
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_service_item/subcontracting_inward_order_service_item.json
 #: erpnext/templates/emails/reorder_item.html:11
 #: erpnext/templates/includes/rfq/rfq_items.html:17
@@ -57641,7 +57678,7 @@ msgstr "Ölçü Birimi Dönüşüm faktörü {0} satırında gereklidir"
 msgid "UOM Name"
 msgstr "Ölçü Birimi Adı"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:3993
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:3992
 msgid "UOM conversion factor required for UOM: {0} in Item: {1}"
 msgstr "Ürünü içinde: {1} ölçü birimi için: {0} dönüştürme faktörü gereklidir"
 
@@ -57717,7 +57754,7 @@ msgstr "{0} ile başlayan puan bulunamadı. 0 ile 100 arasında değişen sabit 
 msgid "Unable to find the time slot in the next {0} days for the operation {1}. Please increase the 'Capacity Planning For (Days)' in the {2}."
 msgstr "Önümüzdeki {0} gün içinde {1} operasyonu için zaman aralığı bulunamıyor. Lütfen {2} sayfasındaki 'Kapasite Planlama' alanının değerini artırın."
 
-#: erpnext/buying/doctype/supplier_scorecard_criteria/supplier_scorecard_criteria.py:98
+#: erpnext/buying/doctype/supplier_scorecard_criteria/supplier_scorecard_criteria.py:91
 msgid "Unable to find variable:"
 msgstr "Değişken bulunamadı:"
 
@@ -57836,7 +57873,7 @@ msgstr "Ölçü Birimi"
 msgid "Unit of Measure (UOM)"
 msgstr "Ölçü Birimi"
 
-#: erpnext/stock/doctype/item/item.py:452
+#: erpnext/stock/doctype/item/item.py:453
 msgid "Unit of Measure {0} has been entered more than once in Conversion Factor Table"
 msgstr "Ölçü Birimi {0} Dönüşüm Faktörü Tablosuna birden fazla girildi"
 
@@ -57956,10 +57993,9 @@ msgid "Unreconcile Transaction"
 msgstr "Uzlaştırılmamış İşlem"
 
 #. Option for the 'Status' (Select) field in DocType 'Bank Transaction'
-#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:411
+#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:414
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction_list.js:12
-#: erpnext/accounts/doctype/payment_entry/payment_entry_list.js:13
 msgid "Unreconciled"
 msgstr "Uzlaşılmamış"
 
@@ -57980,10 +58016,6 @@ msgstr "Mutabık Olunmayan Girişler"
 
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:57
 msgid "Unreconciled Transactions"
-msgstr ""
-
-#: erpnext/public/js/utils/unreconcile.js:175
-msgid "Unreconciled successfully"
 msgstr ""
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:952
@@ -58031,7 +58063,7 @@ msgstr "planlanmamış"
 msgid "Unsecured Loans"
 msgstr "Teminatsız Krediler"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1730
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1712
 msgid "Unset Matched Payment Request"
 msgstr "Eşleşen Ödeme Talebini Ayarla"
 
@@ -58246,12 +58278,6 @@ msgstr "Stok Güncelle"
 msgid "Update Type"
 msgstr "Güncelleme Türü"
 
-#. Label of the project_update_frequency (Select) field in DocType 'Buying
-#. Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Update frequency of Project"
-msgstr "Projenin güncelleme sıklığı"
-
 #. Label of the update_latest_price_in_all_boms (Button) field in DocType 'BOM
 #. Update Tool'
 #: erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json
@@ -58292,7 +58318,7 @@ msgstr ""
 msgid "Updating Costing and Billing fields against this Project..."
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:1466
+#: erpnext/stock/doctype/item/item.py:1504
 msgid "Updating Variants..."
 msgstr "Varyantlar Güncelleniyor..."
 
@@ -58750,12 +58776,6 @@ msgstr "Uygulanan Kuralı Doğrula"
 msgid "Validate Components and Quantities Per BOM"
 msgstr "Ürün Ağacı Başına Bileşen Miktarlarını Doğrula"
 
-#. Label of the validate_consumed_qty (Check) field in DocType 'Buying
-#. Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Validate Consumed Qty (as per BOM)"
-msgstr ""
-
 #. Label of the validate_material_transfer_warehouses (Check) field in DocType
 #. 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
@@ -58778,6 +58798,12 @@ msgstr "Fiyatlandırma Kuralını Doğrula"
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
 msgid "Validate Stock on Save"
 msgstr "Stokları Kaydederken Doğrula"
+
+#. Label of the validate_consumed_qty (Check) field in DocType 'Buying
+#. Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Validate consumed quantity (as per BOM)"
+msgstr ""
 
 #. Label of the validate_selling_price (Check) field in DocType 'Selling
 #. Settings'
@@ -58885,11 +58911,11 @@ msgstr "Değerleme Fiyatı Eksik"
 msgid "Valuation Rate for the Item {0}, is required to do accounting entries for {1} {2}."
 msgstr "Ürün {0} için Değerleme Oranı, {1} {2} muhasebe kayıtlarını yapmak için gereklidir."
 
-#: erpnext/stock/doctype/item/item.py:313
+#: erpnext/stock/doctype/item/item.py:314
 msgid "Valuation Rate is mandatory if Opening Stock entered"
 msgstr "Açılış Stoku girilirse Değerleme Oranı zorunludur"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:788
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:789
 msgid "Valuation Rate required for Item {0} at row {1}"
 msgstr "{1} nolu satırdaki {0} Ürünü için Değerleme Oranı gereklidir"
 
@@ -58899,7 +58925,7 @@ msgstr "{1} nolu satırdaki {0} Ürünü için Değerleme Oranı gereklidir"
 msgid "Valuation and Total"
 msgstr "Değerleme ve Toplam"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1008
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1009
 msgid "Valuation rate for customer provided items has been set to zero."
 msgstr "Müşteri tarafından sağlanan ürünler için değerleme oranı sıfır olarak ayarlandı."
 
@@ -59049,7 +59075,7 @@ msgstr "Varyans ({})"
 msgid "Variant"
 msgstr "Varyant"
 
-#: erpnext/stock/doctype/item/item.py:938
+#: erpnext/stock/doctype/item/item.py:976
 msgid "Variant Attribute Error"
 msgstr "Varyant Özelliği Hatası"
 
@@ -59068,7 +59094,7 @@ msgstr "Varyant Ürün Ağacı"
 msgid "Variant Based On"
 msgstr "Varyant Referansı"
 
-#: erpnext/stock/doctype/item/item.py:966
+#: erpnext/stock/doctype/item/item.py:1004
 msgid "Variant Based On cannot be changed"
 msgstr "Varyant Tabanlı değiştirilemez"
 
@@ -59086,7 +59112,7 @@ msgstr "Varyant Alanı"
 msgid "Variant Item"
 msgstr "Varyant Ürün"
 
-#: erpnext/stock/doctype/item/item.py:936
+#: erpnext/stock/doctype/item/item.py:974
 msgid "Variant Items"
 msgstr "Varyant Ürünler"
 
@@ -59467,7 +59493,7 @@ msgstr "Belge Adı"
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.js:56
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:221
 #: erpnext/accounts/report/general_ledger/general_ledger.js:49
-#: erpnext/accounts/report/general_ledger/general_ledger.py:751
+#: erpnext/accounts/report/general_ledger/general_ledger.py:768
 #: erpnext/accounts/report/invalid_ledger_entries/invalid_ledger_entries.js:41
 #: erpnext/accounts/report/invalid_ledger_entries/invalid_ledger_entries.py:33
 #: erpnext/accounts/report/payment_ledger/payment_ledger.js:65
@@ -59507,7 +59533,7 @@ msgstr "Belge Miktarı"
 
 #. Label of the voucher_subtype (Small Text) field in DocType 'GL Entry'
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
-#: erpnext/accounts/report/general_ledger/general_ledger.py:745
+#: erpnext/accounts/report/general_ledger/general_ledger.py:762
 msgid "Voucher Subtype"
 msgstr "Giriş Türü"
 
@@ -59539,7 +59565,7 @@ msgstr "Giriş Türü"
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1251
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:212
-#: erpnext/accounts/report/general_ledger/general_ledger.py:743
+#: erpnext/accounts/report/general_ledger/general_ledger.py:760
 #: erpnext/accounts/report/invalid_ledger_entries/invalid_ledger_entries.py:31
 #: erpnext/accounts/report/payment_ledger/payment_ledger.py:165
 #: erpnext/accounts/report/purchase_register/purchase_register.py:158
@@ -59774,7 +59800,7 @@ msgstr ""
 msgid "Warehouse {0} is not allowed for Sales Order {1}, it should be {2}"
 msgstr "Depo {0}, Satış Siparişi {1} için kullanılamaz. Kullanılması gereken depo {2} şeklinde ayarlanmalı"
 
-#: erpnext/controllers/stock_controller.py:820
+#: erpnext/controllers/stock_controller.py:821
 msgid "Warehouse {0} is not linked to any account, please mention the account in the warehouse record or set default inventory account in company {1}."
 msgstr "{0} Deposu herhangi bir hesaba bağlı değil, lütfen depo kaydında hesabı belirtin veya {1} Şirketinde varsayılan stok hesabını ayarlayın."
 
@@ -59821,7 +59847,7 @@ msgstr "Mevcut işlemi olan depolar deftere dönüştürülemez."
 #. (Select) field in DocType 'Budget'
 #. Option for the 'Action if Accumulative Monthly Budget Exceeded on Cumulative
 #. Expense' (Select) field in DocType 'Budget'
-#. Option for the 'Action If Same Rate is Not Maintained' (Select) field in
+#. Option for the 'Action if same rate is not maintained' (Select) field in
 #. DocType 'Buying Settings'
 #. Option for the 'Action if same rate is not maintained throughout sales
 #. cycle' (Select) field in DocType 'Selling Settings'
@@ -59875,6 +59901,12 @@ msgstr "Yeni Fiyat Teklifi Talebi için Uyar"
 #. in DocType 'Selling Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Warn or stop if Item rate is changed in Delivery Notes and Sales Invoices generated from a Sales Order."
+msgstr ""
+
+#. Description of the 'Maintain same rate throughout the purchase  cycle'
+#. (Check) field in DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "Warn or stop if Item rate is changed in Purchase Invoice or Purchase Receipt generated from a Purchase Order."
 msgstr ""
 
 #: erpnext/projects/doctype/timesheet_detail/timesheet_detail.py:134
@@ -60060,7 +60092,7 @@ msgstr "Web Sitesi Özellikleri"
 msgid "Website:"
 msgstr "Website:"
 
-#: erpnext/public/js/utils/naming_series_dialog.js:95
+#: erpnext/public/js/utils/naming_series.js:95
 msgid "Week of the year"
 msgstr ""
 
@@ -60434,7 +60466,7 @@ msgstr "İş Emri Tüketilen Malzemeler"
 msgid "Work Order Item"
 msgstr "İş Emri Ürünü"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:911
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:910
 msgid "Work Order Mismatch"
 msgstr ""
 
@@ -60496,11 +60528,11 @@ msgstr "İş Emri oluşturulmadı"
 msgid "Work Order {0} created"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:2369
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:2368
 msgid "Work Order {0} has no produced qty"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:948
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:947
 msgid "Work Order {0}: Job Card not found for the operation {1}"
 msgstr "İş Emri {0}: {1} operasyonu için İş Kartı bulunamadı"
 
@@ -60816,11 +60848,11 @@ msgstr "Yıl"
 msgid "Year Start Date"
 msgstr "Başlangıç"
 
-#: erpnext/public/js/utils/naming_series_dialog.js:92
+#: erpnext/public/js/utils/naming_series.js:92
 msgid "Year in 2 digits"
 msgstr ""
 
-#: erpnext/public/js/utils/naming_series_dialog.js:91
+#: erpnext/public/js/utils/naming_series.js:91
 msgid "Year in 4 digits"
 msgstr ""
 
@@ -60873,7 +60905,7 @@ msgstr "Bu bağlantıyı kopyalayıp tarayıcınıza da yapıştırabilirsiniz"
 msgid "You can also set default CWIP account in Company {}"
 msgstr "Ayrıca, Şirket içinde genel Sermaye Devam Eden İşler hesabını da ayarlayabilirsiniz {}"
 
-#: erpnext/public/js/utils/naming_series_dialog.js:87
+#: erpnext/public/js/utils/naming_series.js:87
 msgid "You can also use variables in the series name by putting them between (.) dots"
 msgstr ""
 
@@ -61027,6 +61059,10 @@ msgstr ""
 msgid "You don't have permission to update Company details. Please contact your System Manager."
 msgstr ""
 
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:576
+msgid "You don't have permission to update Received Qty DocField for item {0}"
+msgstr ""
+
 #: erpnext/controllers/accounts_controller.py:4440
 msgid "You don't have permission to update this document. Please contact your System Manager."
 msgstr ""
@@ -61055,7 +61091,7 @@ msgstr ""
 msgid "You have entered a duplicate Delivery Note on Row"
 msgstr "Satırda tekrarlayan bir İrsaliye girdiniz"
 
-#: banking/src/components/features/BankReconciliation/BankPicker.tsx:54
+#: banking/src/components/features/BankReconciliation/BankPicker.tsx:64
 msgid "You have not added any bank accounts to your company."
 msgstr ""
 
@@ -61063,7 +61099,7 @@ msgstr ""
 msgid "You have not performed any reconciliations in this session yet."
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:1142
+#: erpnext/stock/doctype/item/item.py:1180
 msgid "You have to enable auto re-order in Stock Settings to maintain re-order levels."
 msgstr "Yeniden sipariş seviyelerini korumak için Stok Ayarlarında otomatik yeniden siparişi etkinleştirmeniz gerekir."
 
@@ -61134,8 +61170,11 @@ msgstr "Sıfır Değerinde"
 msgid "Zero quantity"
 msgstr "Sıfır Adet"
 
+#. Label of the zero_quantity_line_items_section (Section Break) field in
+#. DocType 'Buying Settings'
 #. Label of the section_break_zero_qty (Section Break) field in DocType
 #. 'Selling Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Zero-Quantity Line Items"
 msgstr ""
@@ -61247,7 +61286,7 @@ msgstr "exchangerate.host"
 msgid "fieldname"
 msgstr "alan"
 
-#: erpnext/public/js/utils/naming_series_dialog.js:97
+#: erpnext/public/js/utils/naming_series.js:97
 msgid "fieldname on the document e.g."
 msgstr ""
 
@@ -61465,6 +61504,10 @@ msgstr ""
 msgid "unique e.g. SAVE20  To be used to get discount"
 msgstr "Benzersiz bir olmalı: INDIRIM20 İndirim almak için kullanılacak."
 
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:606
+msgid "updated delivered quantity for item {0} to {1}"
+msgstr ""
+
 #: erpnext/accounts/report/budget_variance_report/budget_variance_report.js:9
 msgid "variance"
 msgstr "sapma"
@@ -61523,7 +61566,8 @@ msgstr "{0} Kupon kullanıldı {1}. İzin verilen miktar tükendi"
 msgid "{0} Digest"
 msgstr "{0} Özeti"
 
-#: erpnext/public/js/utils/naming_series_dialog.js:247
+#: erpnext/public/js/utils/naming_series.js:263
+#: erpnext/public/js/utils/naming_series.js:403
 msgid "{0} Naming Series"
 msgstr ""
 
@@ -61543,7 +61587,7 @@ msgstr "{0} Operasyonlar: {1}"
 msgid "{0} Request for {1}"
 msgstr "{1} için {0} Talebi"
 
-#: erpnext/stock/doctype/item/item.py:391
+#: erpnext/stock/doctype/item/item.py:392
 msgid "{0} Retain Sample is based on batch, please check Has Batch No to retain sample of item"
 msgstr "{0} Numune Saklama partiye dayalıdır, lütfen Ürünün numunesini saklamak için Parti Numarası Var seçeneğini işaretleyin"
 
@@ -61656,7 +61700,7 @@ msgid "{0} entered twice in Item Tax"
 msgstr "{0} iki kere ürün vergisi girildi"
 
 #: erpnext/setup/doctype/item_group/item_group.py:47
-#: erpnext/stock/doctype/item/item.py:522
+#: erpnext/stock/doctype/item/item.py:523
 msgid "{0} entered twice {1} in Item Taxes"
 msgstr "{1} Ürün Vergilerinde iki kez {0} olarak girildi"
 
@@ -61824,7 +61868,7 @@ msgstr "{0} parametresi geçersiz"
 msgid "{0} payment entries can not be filtered by {1}"
 msgstr "{0} ödeme girişleri {1} ile filtrelenemez"
 
-#: erpnext/controllers/stock_controller.py:1739
+#: erpnext/controllers/stock_controller.py:1740
 msgid "{0} qty of Item {1} is being received into Warehouse {2} with capacity {3}."
 msgstr "{1} ürününden {0} miktarı, {3} kapasiteli {2} deposuna alınmaktadır."
 
@@ -61837,7 +61881,7 @@ msgstr "{0} ile {1}"
 msgid "{0} transactions will be imported into the system. Please review the details below and click the 'Import' button to proceed."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:726
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:727
 msgid "{0} units are reserved for Item {1} in Warehouse {2}, please un-reserve the same to {3} the Stock Reconciliation."
 msgstr "{0} birim {1} Ürünü için {2} Deposunda rezerve edilmiştir, lütfen Stok Doğrulamasını {3} yapabilmek için stok rezevini kaldırın."
 
@@ -62039,7 +62083,7 @@ msgstr "{0} {1}: Hesap {2} etkin değil"
 msgid "{0} {1}: Accounting Entry for {2} can only be made in currency: {3}"
 msgstr "{0} {1}: {2} için muhasebe kaydı yalnızca bu para birimi ile yapılabilir: {3}"
 
-#: erpnext/controllers/stock_controller.py:952
+#: erpnext/controllers/stock_controller.py:953
 msgid "{0} {1}: Cost Center is mandatory for Item {2}"
 msgstr "{0} {1}: Maliyet Merkezi {2} öğesi için zorunludur"
 
@@ -62125,23 +62169,23 @@ msgstr "{0}: {1} mevcut değil"
 msgid "{0}: {1} is a group account."
 msgstr ""
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:993
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:975
 msgid "{0}: {1} must be less than {2}"
 msgstr "{0}: {1} {2} değerinden küçük olmalıdır"
 
-#: erpnext/controllers/buying_controller.py:991
+#: erpnext/controllers/buying_controller.py:981
 msgid "{count} Assets created for {item_code}"
 msgstr ""
 
-#: erpnext/controllers/buying_controller.py:891
+#: erpnext/controllers/buying_controller.py:881
 msgid "{doctype} {name} is cancelled or closed."
 msgstr "{doctype} {name} iptal edildi veya kapatıldı."
 
-#: erpnext/controllers/stock_controller.py:2146
+#: erpnext/controllers/stock_controller.py:2147
 msgid "{item_name}'s Sample Size ({sample_size}) cannot be greater than the Accepted Quantity ({accepted_quantity})"
 msgstr "{item_name} için Numune Boyutu ({sample_size}) Kabul Edilen Miktardan ({accepted_quantity}) büyük olamaz"
 
-#: erpnext/controllers/buying_controller.py:702
+#: erpnext/controllers/buying_controller.py:692
 msgid "{ref_doctype} {ref_name} is {status}."
 msgstr ""
 
