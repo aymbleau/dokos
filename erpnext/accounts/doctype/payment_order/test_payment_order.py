@@ -68,6 +68,8 @@ class TestPaymentOrderStatus(ERPNextTestSuite):
 
 		# Create PE but do not reconcile with bank transaction
 		pe = get_payment_entry("Purchase Invoice", invoice.name, bank_account=self.gl_account)
+		pe.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe.reference_date = nowdate()
 		pe.payment_order = po.name
 		pe.insert()
 		pe.submit()
@@ -85,6 +87,8 @@ class TestPaymentOrderStatus(ERPNextTestSuite):
 		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
 
 		pe = get_payment_entry("Purchase Invoice", invoice.name, bank_account=self.gl_account)
+		pe.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe.reference_date = nowdate()
 		pe.payment_order = po.name
 		pe.insert()
 		pe.submit()
@@ -111,11 +115,15 @@ class TestPaymentOrderStatus(ERPNextTestSuite):
 
 		# Create and reconcile only the first PE
 		pe1 = get_payment_entry("Purchase Invoice", invoice1.name, bank_account=self.gl_account)
+		pe1.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe1.reference_date = nowdate()
 		pe1.payment_order = po.name
 		pe1.insert()
 		pe1.submit()
 
 		pe2 = get_payment_entry("Purchase Invoice", invoice2.name, bank_account=self.gl_account)
+		pe2.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe2.reference_date = nowdate()
 		pe2.payment_order = po.name
 		pe2.insert()
 		pe2.submit()
@@ -151,6 +159,8 @@ class TestReconcileFromPaymentOrder(ERPNextTestSuite):
 		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
 
 		pe = get_payment_entry("Purchase Invoice", invoice.name, bank_account=self.gl_account)
+		pe.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe.reference_date = nowdate()
 		pe.payment_order = po.name
 		pe.insert()
 		pe.submit()
@@ -211,6 +221,7 @@ class TestReconcileFromPaymentOrder(ERPNextTestSuite):
 				"reference_name": invoice.name,
 				"supplier": inv.supplier,
 				"amount": inv.outstanding_amount,
+				"bank_account": self.bank_account,
 			},
 		)
 		po.insert()  # Saved but NOT submitted
@@ -246,6 +257,8 @@ class TestReconcileFromPaymentOrder(ERPNextTestSuite):
 		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
 
 		pe = get_payment_entry("Purchase Invoice", invoice.name, bank_account=self.gl_account)
+		pe.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe.reference_date = nowdate()
 		pe.payment_order = po.name
 		pe.insert()
 		pe.submit()
@@ -270,6 +283,8 @@ class TestReconcileFromPaymentOrder(ERPNextTestSuite):
 		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
 
 		pe = get_payment_entry("Purchase Invoice", invoice.name, bank_account=self.gl_account)
+		pe.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe.reference_date = nowdate()
 		pe.payment_order = po.name
 		pe.insert()
 		pe.submit()
@@ -321,6 +336,7 @@ def create_payment_order_against_purchase_invoice(invoice_name: str, bank_accoun
 			"reference_name": invoice_name,
 			"supplier": inv.supplier,
 			"amount": inv.outstanding_amount,
+			"bank_account": bank_account,
 		},
 	)
 	po.insert()
@@ -344,6 +360,7 @@ def create_payment_order_with_multiple_invoices(invoice_names: list[str], bank_a
 				"reference_name": name,
 				"supplier": inv.supplier,
 				"amount": inv.outstanding_amount,
+				"bank_account": bank_account,
 			},
 		)
 	po.insert()
@@ -353,7 +370,8 @@ def create_payment_order_with_multiple_invoices(invoice_names: list[str], bank_a
 
 def create_test_bank_transaction(bank_account: str, amount: float):
 	"""Create and submit a bank transaction (withdrawal) for the given amount."""
-	currency = frappe.db.get_value("Bank Account", bank_account, "account_currency") or "EUR"
+	account = frappe.db.get_value("Bank Account", bank_account, "account")
+	currency = frappe.db.get_value("Account", account, "account_currency") or "EUR"
 	bt = frappe.new_doc("Bank Transaction")
 	bt.bank_account = bank_account
 	bt.date = nowdate()

@@ -100,10 +100,13 @@ class PaymentOrderReconciliation:  # @dokos
 				"Purchase Invoice",
 				refs[0].reference_name,
 				party_amount=sum(flt(r.amount) for r in refs),
+				bank_account=self.payment_order.account,
 				reference_date=self.payment_order.posting_date,
 			)
 			supplier_doc = frappe.get_cached_doc("Supplier", supplier)
 			pe.mode_of_payment = supplier_doc.mode_of_payment
+			pe.reference_no = self.payment_order.name
+			pe.reference_date = self.payment_order.posting_date
 
 			for ref in refs[1:]:
 				pe.append(
