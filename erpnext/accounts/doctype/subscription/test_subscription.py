@@ -251,6 +251,26 @@ class TestSubscription(ERPNextTestSuite):
 		sales_invoice = frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})
 		self.assertEqual(len(sales_invoice), 0)
 
+	def test_no_upfront_invoice_for_future_period(self):
+		"""A subscription whose first period starts in the future must not
+		generate an invoice upfront, even with generate_invoice_before_payment
+		and trigger_sales_invoice_generation set (e.g. booking contract validated
+		ahead of contract_start_date — dokos/bookings#160)."""
+		future_start = add_days(today(), 30)
+		subscription = create_subscription(
+			**{
+				"start": future_start,
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+			}
+		)
+		subscription.flags.trigger_sales_invoice_generation = True
+		subscription.process()
+
+		invoices = frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})
+		self.assertEqual(len(invoices), 0)
+
 	def test_generate_subscription_from_sales_order(self):
 		sales_order = make_sales_order(do_not_save=True)
 		sales_order.recurrence_period = "Monthly"
