@@ -117,10 +117,18 @@ docker:
     - echo "Pushing image $IMAGE_NAME"
     - docker push $IMAGE_NAME
 
+    # Push major version tag if the commit is tagged with a semver tag
+    - |
+      MAJOR_VERSION=$(echo "$CI_COMMIT_TAG" | sed -nE 's/^v([0-9]+)\.[0-9]+\.[0-9]+$/v\1/p')
+      if [ -n "$MAJOR_VERSION" ]; then
+        N=$(/tmp/build.sh get-image-name "$MAJOR_VERSION");
+        echo "Pushing image $N"; docker tag "$IMAGE_NAME" "$N"; docker push "$N";
+      fi
+
     # Push latest tag if the commit is tagged and is the latest release (across all major versions)
     - if /tmp/build.sh is-latest-release $CI_COMMIT_TAG; then
         N=$(/tmp/build.sh get-image-name latest);
-        echo "Pushing image $N"; docker tag $IMAGE_NAME $N; docker push $N;
+        echo "Pushing image $N"; docker tag "$IMAGE_NAME" "$N"; docker push "$N";
       fi
 
 
