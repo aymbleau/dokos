@@ -812,22 +812,8 @@ def set_taxes(
 	else:
 		args.update({"tax_type": "Purchase"})
 
-	# @dokos
-	args.update({"use_for_shopping_cart": bool(use_for_shopping_cart)})
-
-	# 1. Check if a tax rule exists
-	tax_template = get_tax_template(posting_date, args)
-
-	# 2. Retrieve default taxes and charges for this party
-	doctype = doctype or frappe.form_dict.get("doctype")
-	if not tax_template and doctype:
-		taxes_and_charges_field = frappe.get_meta(doctype).get_field("taxes_and_charges")
-		if taxes_and_charges_field:
-			tax_template_details = get_default_taxes_and_charges(
-				master_doctype=taxes_and_charges_field.options, company=company, tax_category=tax_category
-			)
-			if tax_template_details:
-				tax_template = tax_template_details.get("taxes_and_charges")
+	if use_for_shopping_cart:
+		args.update({"use_for_shopping_cart": cint(use_for_shopping_cart)})
 
 	return tax_template
 
