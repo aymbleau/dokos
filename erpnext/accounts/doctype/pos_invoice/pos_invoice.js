@@ -439,6 +439,10 @@ frappe.ui.form.on("POS Invoice", {
 					frappe.msgprint(__("Payment request failed"));
 				})
 				.then(({ message }) => {
+					if (message && message.payment_app_url) {
+						// @dokos - open SumUp app
+						window.location = message.payment_app_url;
+					}
 					const payment_request_name = message.name;
 					setTimeout(() => {
 						frappe.db

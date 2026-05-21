@@ -55,9 +55,20 @@ erpnext.PointOfSale.Payment = class {
 	make_invoice_field_dialog() {
 		const me = this;
 		if (!me.invoice_fields.length) return;
+
+		// @dokos — render Button fields directly in the payment section (no dialog needed)
+		const btn_fields = me.invoice_fields.filter((f) => f.fieldtype === "Button");
+		const other_fields = me.invoice_fields.filter((f) => f.fieldtype !== "Button");
+
+		if (btn_fields.length) {
+			me.render_direct_action_buttons(btn_fields);
+		}
+
+		if (!other_fields.length) return;
+
 		me.addl_dlg = new frappe.ui.Dialog({
 			title: __("Additional Information"),
-			fields: me.invoice_fields,
+			fields: other_fields,
 			size: "small",
 			primary_action_label: __("Save"),
 			primary_action(values) {
@@ -71,9 +82,31 @@ erpnext.PointOfSale.Payment = class {
 		me.addl_dlg.$wrapper.on("hide.bs.modal", function () {
 			me.addl_dlg.complete_order = false;
 		});
-		me.add_btn_field_click_listener();
 		me.set_value_on_dialog_fields();
 		me.make_addl_info_dialog_btn_visible();
+	}
+
+	render_direct_action_buttons(btn_fields) {
+		// @dokos — show POS action buttons directly in the payment section
+		const me = this;
+		const frm = this.events.get_frm();
+		const container = this.$invoice_fields_section;
+
+		btn_fields.forEach((df) => {
+			const $btn = $(
+				`<button class="btn btn-default btn-sm btn-shadow pos-action-btn" data-fieldname="${
+					df.fieldname
+				}">
+					${__(df.label)}
+				</button>`
+			);
+			$btn.on("click", function () {
+				if (frm.script_manager.has_handlers(df.fieldname, frm.doc.doctype)) {
+					frm.script_manager.trigger(df.fieldname, frm.doc.doctype, frm.doc.docname);
+				}
+			});
+			container.append($btn);
+		});
 	}
 
 	set_values_to_frm(values) {
