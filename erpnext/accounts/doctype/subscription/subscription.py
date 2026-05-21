@@ -203,6 +203,10 @@ class Subscription(Document):
 		if not self.generate_invoice_before_payment:
 			return
 
+		period_start = self.current_invoice_start or self.start
+		if period_start and getdate(period_start) > getdate(nowdate()):
+			return
+
 		self.generate_invoice(sales_order)
 		SubscriptionStateManager(self).set_status()
 
