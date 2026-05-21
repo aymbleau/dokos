@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-05-20 02:40+0000\n"
+"POT-Creation-Date: 2026-05-21 02:51+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -137,7 +137,7 @@ msgstr "% de matériel facturé sur cette commande client"
 msgid "% of materials delivered against this Sales Order"
 msgstr "% de matériel livré sur cette commande client"
 
-#: erpnext/controllers/accounts_controller.py:2496
+#: erpnext/controllers/accounts_controller.py:2497
 #, python-brace-format
 msgid "'Account' in the Accounting section of Customer {0}"
 msgstr "'Compte' dans la section comptabilité du client {0}"
@@ -154,7 +154,7 @@ msgstr "'Basé sur' et 'Groupé par' ne peuvent pas être identiques"
 msgid "'Days Since Last Order' must be greater than or equal to zero"
 msgstr "'Jours Depuis La Dernière Commande' doit être supérieur ou égal à zéro"
 
-#: erpnext/controllers/accounts_controller.py:2501
+#: erpnext/controllers/accounts_controller.py:2502
 #, python-brace-format
 msgid "'Default {0} Account' in Company {1}"
 msgstr "'Compte {0} par défaut' dans la société {1}"
@@ -803,7 +803,7 @@ msgstr "<label class=\"control-label\" style=\"margin-bottom: 0px;\">Paramètres
 msgid "<li>Clearance date must be after cheque date for row(s): {0}</li>"
 msgstr "<li>La date de compensation doit être postérieure à la date du chèque pour la ou les ligne(s) : {0}</li>"
 
-#: erpnext/controllers/accounts_controller.py:2379
+#: erpnext/controllers/accounts_controller.py:2380
 #, python-brace-format
 msgid "<li>Item {0} in row(s) {1} billed more than {2}</li>"
 msgstr "<li>Article {0} dans la ou les ligne(s) {1} facturé plus de {2}</li>"
@@ -823,7 +823,7 @@ msgstr "<li>Document de paiement requis pour la ou les ligne(s) : {0}</li>"
 msgid "<li>{}</li>"
 msgstr "<li>{}</li>"
 
-#: erpnext/controllers/accounts_controller.py:2376
+#: erpnext/controllers/accounts_controller.py:2377
 msgid "<p>Cannot overbill for the following Items:</p>"
 msgstr "<p>Impossible de surfacturer pour les articles suivants :</p>"
 
@@ -886,7 +886,7 @@ msgstr "<p>Veuillez corriger la ou les ligne(s) suivante(s) :</p><ul>"
 msgid "<p>Posting Date {0} cannot be before Purchase Order date for the following:</p><ul>"
 msgstr "<p>La date de publication {0} ne peut pas être antérieure à la date du bon de commande pour ce qui suit :</p><ul>"
 
-#: erpnext/controllers/accounts_controller.py:2388
+#: erpnext/controllers/accounts_controller.py:2389
 msgid "<p>To allow over-billing, please set allowance in Accounts Settings.</p>"
 msgstr "<p>Pour autoriser la surfacturation, veuillez définir une tolérance dans les paramètres de comptes.</p>"
 
@@ -954,7 +954,7 @@ msgstr "Une tâche de réconciliation {0} est en cours d'exécution pour ces fil
 msgid "A Reverse Journal Entry {0} already exists for this Journal Entry."
 msgstr "Une écriture de journal d'annulation {0} existe déjà pour cette écriture de journal."
 
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:310
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:324
 msgid "A bank transaction exists already with the same reference number for this bank account"
 msgstr "Une transaction bancaire existe déjà avec le même numéro de référénce pour ce compte bancaire."
 
@@ -1252,7 +1252,7 @@ msgstr "Veuillez saisir une clé d'accès pour le fournisseur de service: {0}"
 #: erpnext/accounts/report/payment_ledger/payment_ledger.py:152
 #: erpnext/accounts/report/trial_balance/trial_balance.py:481
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.js:70
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:580
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:632
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:504
 #: erpnext/regional/doctype/france_tax_declaration_preparation/tax_details.html:5
@@ -1365,7 +1365,7 @@ msgid "Account Manager"
 msgstr "Responsable du compte"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1049
-#: erpnext/controllers/accounts_controller.py:2505
+#: erpnext/controllers/accounts_controller.py:2506
 msgid "Account Missing"
 msgstr "Compte manquant"
 
@@ -1601,7 +1601,7 @@ msgstr "Le compte {0} est désactivé."
 msgid "Account {0} is frozen"
 msgstr "Le compte {0} est gelé"
 
-#: erpnext/controllers/accounts_controller.py:1506
+#: erpnext/controllers/accounts_controller.py:1507
 #, python-brace-format
 msgid "Account {0} is invalid. Account Currency must be {1}"
 msgstr "Le compte {0} est invalide. La Devise du Compte doit être {1}"
@@ -1651,7 +1651,7 @@ msgstr "Le compte {0} peut uniquement être mis à jour via des transactions de 
 msgid "Account: {0} is not permitted under Payment Entry"
 msgstr "Compte : {0} n'est pas autorisé dans les écritures de paiement"
 
-#: erpnext/controllers/accounts_controller.py:3626
+#: erpnext/controllers/accounts_controller.py:3620
 #, python-brace-format
 msgid "Account: {0} with currency: {1} can not be selected"
 msgstr "Compte : {0} avec la devise : {1} ne peut pas être sélectionné"
@@ -1880,7 +1880,7 @@ msgstr "Ecriture comptable pour l'actif"
 msgid "Accounting Entry for Stock"
 msgstr "Écriture Comptable pour Stock"
 
-#: erpnext/controllers/accounts_controller.py:2546
+#: erpnext/controllers/accounts_controller.py:2547
 #, python-brace-format
 msgid "Accounting Entry for {0}: {1} can only be made in currency: {2}"
 msgstr "Écriture Comptable pour {0} : {1} ne peut être effectuée qu'en devise: {2}"
@@ -2024,7 +2024,7 @@ msgstr "Les journaux comptables ont été créés.<br>Veuillez leur associer un 
 #: erpnext/setup/doctype/customer_group/customer_group.json
 #: erpnext/setup/doctype/email_digest/email_digest.json
 #: erpnext/setup/doctype/incoterm/incoterm.json
-#: erpnext/setup/install.py:463
+#: erpnext/setup/install.py:495
 msgid "Accounts"
 msgstr "Comptes"
 
@@ -3669,7 +3669,7 @@ msgstr "Statut du paiement de l'avance"
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/controllers/accounts_controller.py:289
+#: erpnext/controllers/accounts_controller.py:290
 #: erpnext/setup/doctype/company/company.json
 msgid "Advance Payments"
 msgstr "Acomptes et avances"
@@ -4230,7 +4230,7 @@ msgstr "Le montant alloué ne peut pas être supérieur au montant du document"
 msgid "Allocated amount cannot be negative"
 msgstr "Le montant alloué ne peut pas être négatif"
 
-#: erpnext/controllers/accounts_controller.py:3265
+#: erpnext/controllers/accounts_controller.py:3259
 #, python-brace-format
 msgid "Allocated amount {0} for payment {1} exceeds the remaining down payment balance of {2}."
 msgstr "Le montant alloué {0} pour le paiement {1} dépasse le solde restant de l'acompte de {2}."
@@ -4313,7 +4313,7 @@ msgstr "Autoriser la conversion de devise indexée implicite"
 msgid "Allow In Returns"
 msgstr "Autoriser dans les retours"
 
-#: erpnext/controllers/selling_controller.py:916
+#: erpnext/controllers/selling_controller.py:917
 msgid "Allow Item to Be Added Multiple Times in a Transaction"
 msgstr "Autoriser les articles à être ajoutés plusieurs fois dans un même transaction"
 
@@ -4567,6 +4567,11 @@ msgstr "Permet aux utilisateurs de soumettre des demandes de devis avec une quan
 msgid "Allows users to submit Supplier Quotations with zero quantity. Useful when rates are fixed but the quantities are not. Eg. Rate Contracts."
 msgstr "Permet aux utilisateurs de soumettre des devis fournisseurs avec une quantité nulle. Utile lorsque les prix unitaires sont fixés mais que les quantités ne le sont pas. Par exemple, les contrats tarifaires."
 
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:136
+#, python-brace-format
+msgid "Already fully reconciled: {0}"
+msgstr "Déjà entièrement lettré : {0}"
+
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:371
 msgid "Already recorded for this job card"
 msgstr "Déjà enregistré pour cette fiche de travail"
@@ -4583,7 +4588,7 @@ msgstr "Déjà défini par défaut dans le profil de point de vente {0} pour l'u
 msgid "Alternate Item"
 msgstr "Article alternatif"
 
-#: erpnext/setup/install.py:136
+#: erpnext/setup/install.py:137
 msgid "Alternative Item Highlight Color"
 msgstr "Couleur de mise en évidence de l'article alternatif"
 
@@ -5584,7 +5589,7 @@ msgstr "Comme le champ {0} est activé, la valeur du champ {1} doit être supér
 msgid "As there are sufficient Sub Assembly Items, Work Order is not required for Warehouse {0}."
 msgstr "Comme il y a suffisamment de matières premières, une demande de matériel n'est pas requise pour l'entrepôt {0}"
 
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1855
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1857
 #, python-brace-format
 msgid "As there are sufficient raw materials, Material Request is not required for Warehouse {0}."
 msgstr "Comme il y a suffisamment de matières premières, une demande de matériel n'est pas requise pour l'entrepôt {0}"
@@ -6472,11 +6477,11 @@ msgstr "Rapprocher automatiquement"
 msgid "Automatic reconciliation"
 msgstr "Réconciliation automatique"
 
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:533
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:560
 msgid "Automatic reconciliation completed"
 msgstr "Rapprochement automatique terminé"
 
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:523
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:550
 msgid "Automatic reconciliation in progress"
 msgstr "Rapprochement automatique en cours"
 
@@ -7295,7 +7300,7 @@ msgstr "Sous-type de compte bancaire"
 msgid "Bank Account Type"
 msgstr "Type de compte bancaire"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:854
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:858
 #, python-brace-format
 msgid "Bank Account {} in Bank Transaction {} is not matching with Bank Account {}"
 msgstr "Le compte bancaire {} dans la transaction bancaire {} ne correspond pas au compte bancaire {}"
@@ -7555,7 +7560,7 @@ msgstr "Comptes de la règle de transaction bancaire"
 msgid "Bank Transaction Rule Description Conditions"
 msgstr "Conditions de description de la règle de transaction bancaire"
 
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:449
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:476
 msgid "Bank Transaction Total"
 msgstr "Total des transactions bancaires"
 
@@ -7574,7 +7579,7 @@ msgstr "Transaction bancaire {0} ajoutée comme écriture de journal"
 msgid "Bank Transaction {0} added as Payment Entry"
 msgstr "Transaction bancaire {0} ajoutée comme écriture de paiement"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:178
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:192
 #, python-brace-format
 msgid "Bank Transaction {0} is already fully reconciled"
 msgstr "La transaction bancaire {0} est déjà entièrement rapprochée"
@@ -8061,7 +8066,7 @@ msgstr "Adresse de facturation"
 msgid "Billing Address Details"
 msgstr "Détails de l'adresse de facturation"
 
-#: erpnext/controllers/accounts_controller.py:581
+#: erpnext/controllers/accounts_controller.py:582
 #, python-brace-format
 msgid "Billing Address does not belong to the {0}"
 msgstr "Adresse de facturation n'appartient pas à {0}"
@@ -9046,7 +9051,7 @@ msgid "Can only make payment against unbilled {0}"
 msgstr "Le paiement n'est possible qu'avec les {0} non facturés"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1529
-#: erpnext/controllers/accounts_controller.py:3535
+#: erpnext/controllers/accounts_controller.py:3529
 #: erpnext/public/js/controllers/accounts.js:123
 msgid "Can refer row only if the charge type is 'On Previous Row Amount' or 'Previous Row Total'"
 msgstr "Peut se référer à ligne seulement si le type de charge est 'Montant de la ligne précedente' ou 'Total des lignes précedente'"
@@ -9246,7 +9251,7 @@ msgstr "Impossible d'annuler ce document car il est lié à l'ajustement de vale
 msgid "Cannot cancel this document as it is linked with the submitted asset {asset_link}. Please cancel the asset to continue."
 msgstr "Impossible de supprimer ce document car il est lié à un actif validé {asset_link}. Veuillez annuler l'actif pour continuer."
 
-#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:73
+#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:74
 msgid "Cannot change Reference Document Type."
 msgstr "Impossible de changer le type de document de référence"
 
@@ -9313,7 +9318,7 @@ msgstr "Déduction impossible lorsque la catégorie est pour 'Évaluation' ou 'V
 msgid "Cannot delete Exchange Gain/Loss row"
 msgstr "Impossible de supprimer la ligne de gain / perte de change"
 
-#: erpnext/controllers/accounts_controller.py:4155
+#: erpnext/controllers/accounts_controller.py:4161
 msgid "Cannot delete an item which has been ordered"
 msgstr "Impossible de supprimer un article qui a été commandé"
 
@@ -9349,7 +9354,7 @@ msgstr "Impossible de trouver l'article ou l'entrepôt avec ce code-barres"
 msgid "Cannot find Item with this Barcode"
 msgstr "Impossible de trouver un article avec ce code barre"
 
-#: erpnext/controllers/accounts_controller.py:4108
+#: erpnext/controllers/accounts_controller.py:4114
 #, python-brace-format
 msgid "Cannot find a default warehouse for item {0}. Please set one in the Item Master or in Stock Settings."
 msgstr "Impossible de trouver une entrepôt par défaut pour l'article {0}. Veuillez en sélectionner un dans les données de l'article ou dans les paramètres des stocks."
@@ -9378,12 +9383,12 @@ msgstr "Impossible de produire plus de {0} articles pour {1}."
 msgid "Cannot receive from customer against negative outstanding"
 msgstr "Impossible de recevoir un client avec un encours négatif"
 
-#: erpnext/controllers/accounts_controller.py:4436
+#: erpnext/controllers/accounts_controller.py:4442
 msgid "Cannot reduce quantity than ordered or purchased quantity"
 msgstr "Impossible de réduire la quantité en dessous de la quantité commandée ou achetée"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1542
-#: erpnext/controllers/accounts_controller.py:3550
+#: erpnext/controllers/accounts_controller.py:3544
 #: erpnext/public/js/controllers/accounts.js:140
 msgid "Cannot refer row number greater than or equal to current row number for this Charge type"
 msgstr "Impossible de se référer au numéro de la ligne supérieure ou égale au numéro de la ligne courante pour ce type de Charge"
@@ -9403,7 +9408,7 @@ msgstr "Impossible de sélectionner un groupe de clients de type Groupe. Veuille
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1535
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1713
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:1945
-#: erpnext/controllers/accounts_controller.py:3541
+#: erpnext/controllers/accounts_controller.py:3535
 #: erpnext/public/js/controllers/accounts.js:132
 #: erpnext/public/js/controllers/taxes_and_totals.js:586
 msgid "Cannot select charge type as 'On Previous Row Amount' or 'On Previous Row Total' for first row"
@@ -9422,15 +9427,15 @@ msgstr "Impossible de définir l'autorisation sur la base des Prix Réduits pour
 msgid "Cannot set multiple account rows for the same company"
 msgstr "Impossible de définir plusieurs lignes de compte pour la même société"
 
-#: erpnext/controllers/accounts_controller.py:4402
+#: erpnext/controllers/accounts_controller.py:4408
 msgid "Cannot set quantity less than delivered quantity."
 msgstr "Impossible de définir une quantité inférieure à la quantité livrée."
 
-#: erpnext/controllers/accounts_controller.py:4403
+#: erpnext/controllers/accounts_controller.py:4409
 msgid "Cannot set quantity less than received quantity."
 msgstr "Impossible de définir une quantité inférieure à la quantité reçue."
 
-#: erpnext/controllers/accounts_controller.py:4431
+#: erpnext/controllers/accounts_controller.py:4437
 #, python-brace-format
 msgid "Cannot update rate as item {0} is already ordered or purchased against this quotation"
 msgstr "Impossible de mettre à jour le tarif car l'article {0} a déjà été commandé ou acheté sur ce devis"
@@ -9812,7 +9817,7 @@ msgid "Channel Partner"
 msgstr "Partenaire de canal"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2412
-#: erpnext/controllers/accounts_controller.py:3603
+#: erpnext/controllers/accounts_controller.py:3597
 #, python-brace-format
 msgid "Charge of type 'Actual' in row {0} cannot be included in Item Rate or Paid Amount"
 msgstr "Les frais de type \"réel\" dans la ligne {0} ne peuvent pas être inclus dans le taux de l'article ou le montant payé."
@@ -10645,7 +10650,7 @@ msgstr "Créneaux horaires par moyen de communication"
 msgid "Communication Medium Type"
 msgstr "Type de moyen de communication"
 
-#: erpnext/setup/install.py:255
+#: erpnext/setup/install.py:287
 msgid "Community"
 msgstr "Communauté"
 
@@ -10659,7 +10664,7 @@ msgstr "CompAuxLib"
 msgid "CompAuxNum"
 msgstr "CompAuxNum"
 
-#: erpnext/setup/install.py:132
+#: erpnext/setup/install.py:133
 msgid "Compact Item Print"
 msgstr "Impression compacte des articles"
 
@@ -11058,8 +11063,8 @@ msgstr "Sociétés"
 #: erpnext/setup/doctype/employee/employee.json
 #: erpnext/setup/doctype/employee/employee_tree.js:8
 #: erpnext/setup/doctype/employee_external_work_history/employee_external_work_history.json
-#: erpnext/setup/install.py:217
-#: erpnext/setup/install.py:226
+#: erpnext/setup/install.py:249
+#: erpnext/setup/install.py:258
 msgid "Company"
 msgstr "Société"
 
@@ -11125,11 +11130,11 @@ msgstr "Affichage de l'adresse de la société"
 msgid "Company Address Name"
 msgstr "Nom de l'adresse de la société"
 
-#: erpnext/controllers/accounts_controller.py:4783
+#: erpnext/controllers/accounts_controller.py:4771
 msgid "Company Address is missing. You don't have permission to create an Address. Please contact your System Manager."
 msgstr "L'adresse de la société est manquante. Vous n'avez pas la permission de créer une adresse. Veuillez contacter votre administrateur système."
 
-#: erpnext/controllers/accounts_controller.py:4771
+#: erpnext/controllers/accounts_controller.py:4759
 msgid "Company Address is missing. You don't have permission to update it. Please contact your System Manager."
 msgstr "L'adresse de la société est manquante. Vous n'avez pas la permission de la mettre à jour. Veuillez contacter votre gestionnaire système."
 
@@ -11316,7 +11321,7 @@ msgstr "Compagnie {0} ajoutée plusieurs fois"
 msgid "Company {0} does not exist"
 msgstr "Société {0} n'existe pas"
 
-#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:83
+#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:105
 #, python-brace-format
 msgid "Company {0} is added more than once"
 msgstr "La société {0} est ajoutée plus d'une fois"
@@ -12149,7 +12154,7 @@ msgstr "N° du contact"
 msgid "Contact Person"
 msgstr "Personne de contact"
 
-#: erpnext/controllers/accounts_controller.py:593
+#: erpnext/controllers/accounts_controller.py:594
 #, python-brace-format
 msgid "Contact Person does not belong to the {0}"
 msgstr "La personne de contact ne fait pas partie de {0}"
@@ -12332,15 +12337,15 @@ msgstr "Taux de Conversion"
 msgid "Conversion factor for item {0} has been reset to 1.0 as the uom {1} is same as stock uom {2}."
 msgstr "Le facteur de conversion pour l'article {0} a été réinitialisé à 1.0 car l'unité de mesure {1} est identique à l'unité de mesure de stock {2}."
 
-#: erpnext/controllers/accounts_controller.py:3090
+#: erpnext/controllers/accounts_controller.py:3084
 msgid "Conversion rate cannot be 0"
 msgstr "Le taux de conversion ne peut pas être nul"
 
-#: erpnext/controllers/accounts_controller.py:3097
+#: erpnext/controllers/accounts_controller.py:3091
 msgid "Conversion rate is 1.00, but document currency is different from company currency"
 msgstr "Taux de conversion est de 1,00 mais la devise du document est différente de la devise de l'entreprise"
 
-#: erpnext/controllers/accounts_controller.py:3093
+#: erpnext/controllers/accounts_controller.py:3087
 msgid "Conversion rate must be 1.00 if document currency is same as company currency"
 msgstr "Taux de conversion doit être de 1,00 si la devise du document est la même que la devise de la société"
 
@@ -12584,7 +12589,7 @@ msgstr "Calcul des coûts"
 #: erpnext/buying/doctype/supplier_quotation_item/supplier_quotation_item.json
 #: erpnext/buying/report/procurement_tracker/procurement_tracker.js:15
 #: erpnext/buying/report/procurement_tracker/procurement_tracker.py:32
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:608
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:660
 #: erpnext/public/js/financial_statements.js:467
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
@@ -13352,7 +13357,7 @@ msgid "Create a prospect when creating an opportunity from a lead"
 msgstr "Créer un prospect quand on crée une opportunité depuis une piste"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:395
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:653
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:705
 msgid "Create and reconcile"
 msgstr "Créer et réconcilier"
 
@@ -13445,7 +13450,7 @@ msgstr "Création d'un bon de livraison..."
 msgid "Creating Delivery Schedule..."
 msgstr "Création du planning de livraison..."
 
-#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:140
+#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:162
 msgid "Creating Dimensions..."
 msgstr "Création des dimensions"
 
@@ -13535,7 +13540,7 @@ msgstr "Date de Création"
 #: erpnext/accounts/report/trial_balance/trial_balance.py:530
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py:212
 #: erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py:34
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:623
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:675
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 msgid "Credit"
 msgstr "Crédit"
@@ -13699,7 +13704,7 @@ msgstr "La note de crédit mettra à jour son propre encours, même si l'option 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:391
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:399
-#: erpnext/controllers/accounts_controller.py:2485
+#: erpnext/controllers/accounts_controller.py:2486
 msgid "Credit To"
 msgstr "À Créditer"
 
@@ -15228,7 +15233,7 @@ msgstr "Responsable de l'opportunité"
 #: erpnext/accounts/report/trial_balance/trial_balance.py:523
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py:205
 #: erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py:27
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:614
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:666
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 msgid "Debit"
 msgstr "Débit"
@@ -15319,7 +15324,7 @@ msgstr ""
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1053
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1064
-#: erpnext/controllers/accounts_controller.py:2485
+#: erpnext/controllers/accounts_controller.py:2486
 msgid "Debit To"
 msgstr "Compte débiteur"
 
@@ -15543,7 +15548,7 @@ msgstr "Plage de vieillissement par défaut"
 msgid "Default BOM for {0} not found"
 msgstr "nomenclature par défaut {0} introuvable"
 
-#: erpnext/controllers/accounts_controller.py:4474
+#: erpnext/controllers/accounts_controller.py:4462
 #, python-brace-format
 msgid "Default BOM not found for FG Item {0}"
 msgstr "Aucune nomenclature par défaut n'a été trouvée pour le produit fini {0}"
@@ -16303,11 +16308,6 @@ msgstr "Chargé de livraisons"
 msgid "Delivery date"
 msgstr "Date de livraison"
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:473
-#, python-brace-format
-msgid "Delivery warehouse required for stock item {0}"
-msgstr "Entrepôt de Livraison requis pour article du stock {0}"
-
 #. Label of the sales_orders_and_material_requests_tab (Tab Break) field in
 #. DocType 'Master Production Schedule'
 #: erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.json
@@ -16793,7 +16793,7 @@ msgstr "Élimination de l'amortissement réalisée par rétrocession"
 #: erpnext/projects/doctype/task_type/task_type.json
 #: erpnext/projects/doctype/timesheet_detail/timesheet_detail.json
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:179
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:397
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:424
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:55
 #: erpnext/public/js/controllers/transaction.js:2913
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:190
@@ -17240,12 +17240,12 @@ msgstr "Compte désactivé sélectionné"
 msgid "Disabled Bank Account"
 msgstr "Compte bancaire désactivé"
 
-#: erpnext/controllers/accounts_controller.py:917
+#: erpnext/controllers/accounts_controller.py:918
 #, python-brace-format
 msgid "Disabled pricing rules since this {} is an internal transfer"
 msgstr "Règles de tarification désactivées car ce {} est un transfert interne."
 
-#: erpnext/controllers/accounts_controller.py:931
+#: erpnext/controllers/accounts_controller.py:932
 #, python-brace-format
 msgid "Disabled tax included prices since this {} is an internal transfer"
 msgstr "Les taxes inclues dans le prix ont été désactivées puisque ce {} est un transfert interne"
@@ -17801,7 +17801,7 @@ msgstr "Nommage des documents"
 msgid "Document Type"
 msgstr "Type de document"
 
-#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:65
+#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:66
 msgid "Document Type already used as a dimension"
 msgstr "Type de document déjà utilisé en tant que dimension"
 
@@ -17811,7 +17811,7 @@ msgstr "Type de document déjà utilisé en tant que dimension"
 msgid "Document Unavailable"
 msgstr "Le document n'est pas disponible"
 
-#: erpnext/setup/install.py:249
+#: erpnext/setup/install.py:281
 msgid "Documentation"
 msgstr "Documentation"
 
@@ -19519,7 +19519,7 @@ msgstr "Erreur lors de la création des produits finis : {0}"
 msgid "Error evaluating the criteria formula"
 msgstr "Erreur lors de l'évaluation de la formule du critère"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:541
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:555
 #, python-brace-format
 msgid "Error in party matching for Bank Transaction {0}"
 msgstr "Erreur lors de la détermination du tiers pour la transaction bancaire {0}"
@@ -19675,8 +19675,8 @@ msgstr "Gain ou perte de change"
 msgid "Exchange Gain/Loss"
 msgstr "Gains / pertes de change"
 
-#: erpnext/controllers/accounts_controller.py:1879
-#: erpnext/controllers/accounts_controller.py:1964
+#: erpnext/controllers/accounts_controller.py:1880
+#: erpnext/controllers/accounts_controller.py:1965
 #, python-brace-format
 msgid "Exchange Gain/Loss amount has been booked through {0}"
 msgstr "Le montant de gain/perte de change a été comptabilisé via cette {0}"
@@ -19798,6 +19798,11 @@ msgstr "Frais exclus"
 #: erpnext/regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:283
 msgid "Excédent Brut d'Exploitation (EBE)"
 msgstr "Résultat d'exploitation"
+
+#. Option for the 'Status' (Select) field in DocType 'Payment Order'
+#: erpnext/accounts/doctype/payment_order/payment_order.json
+msgid "Executed"
+msgstr "Exécuté"
 
 #: erpnext/regional/report/uae_vat_201/uae_vat_201.py:79
 msgid "Exempt Supplies"
@@ -19992,7 +19997,7 @@ msgstr "Compte de charges manquant"
 #. Option for the 'Reference Type' (Select) field in DocType 'Journal Entry
 #. Account'
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:298
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:325
 msgid "Expense Claim"
 msgstr "Note de frais"
 
@@ -20519,6 +20524,15 @@ msgstr "Champ dans la transaction bancaire"
 msgid "Fieldname"
 msgstr "Nom du champ"
 
+#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:95
+msgid "Fieldname Conflict"
+msgstr "Conflit de nom de champ"
+
+#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:88
+#, python-brace-format
+msgid "Fieldname {0} already exists in the following doctypes: {1}. A separate dimension field will not be added to these doctypes. GL Entries will use the value of the existing field as the dimension value."
+msgstr "Le nom de champ {0} existe déjà dans les DocTypes suivants : {1}. Un champ de dimension séparé ne sera pas ajouté à ces DocTypes. Les écritures comptables utiliseront la valeur du champ existant comme valeur de dimension."
+
 #. Label of the fieldtype (Data) field in DocType 'POS Field'
 #: erpnext/accounts/doctype/pos_field/pos_field.json
 msgid "Fieldtype"
@@ -20802,17 +20816,17 @@ msgstr "Code de l'article du produit fini"
 msgid "Finished Good Item Qty"
 msgstr "Qté d'article de produit fini"
 
-#: erpnext/controllers/accounts_controller.py:4460
+#: erpnext/controllers/accounts_controller.py:4448
 #, python-brace-format
 msgid "Finished Good Item is not specified for service item {0}"
 msgstr "Aucun produit fini n'a été associé au service {0}"
 
-#: erpnext/controllers/accounts_controller.py:4477
+#: erpnext/controllers/accounts_controller.py:4465
 #, python-brace-format
 msgid "Finished Good Item {0} Qty can not be zero"
 msgstr "La qté de produit fini {0} ne peut être égale à zéro"
 
-#: erpnext/controllers/accounts_controller.py:4471
+#: erpnext/controllers/accounts_controller.py:4459
 #, python-brace-format
 msgid "Finished Good Item {0} must be a sub-contracted item"
 msgstr "Le produit fini {0} doit être un article sous-traité"
@@ -21175,7 +21189,7 @@ msgstr "Pour la production"
 msgid "For Raw Materials"
 msgstr "Pour Matières premières"
 
-#: erpnext/controllers/accounts_controller.py:1478
+#: erpnext/controllers/accounts_controller.py:1479
 #, python-brace-format
 msgid "For Return Invoices with Stock effect, '0' qty Items are not allowed. Following rows are affected: {0}"
 msgstr "Pour les factures d'avoir avec impact sur le stocks, les lignes avec une quantité de 0 ne sont pas autorisées. Les lignes suivantes sont concernées: {0}"
@@ -21277,7 +21291,7 @@ msgstr "Pour les quantités projetées et prévues, le système considérera tou
 msgid "For row {0} in {1}. To include {2} in Item rate, rows {3} must also be included"
 msgstr "Pour la ligne {0} dans {1}. Pour inclure {2} dans le prix de l'article, les lignes {3} doivent également être incluses"
 
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1738
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1740
 #, python-brace-format
 msgid "For row {0}: Enter Planned Qty"
 msgstr "A la ligne {0}: Entrez la quantité planifiée"
@@ -23607,7 +23621,7 @@ msgstr "Si vous avez besoin de réconcilier certaines transactions entre elles, 
 msgid "If you still want to proceed, please disable 'Skip Available Sub Assembly Items' checkbox."
 msgstr "Si vous souhaitez tout de même continuer, veuillez décocher la case « Ignorer les sous-ensembles disponibles »."
 
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1859
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1861
 #, python-brace-format
 msgid "If you still want to proceed, please enable {0}."
 msgstr "Si vous voulez continuer, activez {0}."
@@ -23697,7 +23711,7 @@ msgstr "Ignorer la réévaluation du taux de change et les journaux de gain/pert
 msgid "Ignore Existing Ordered Qty"
 msgstr "Ignorer la quantité commandée existante"
 
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1851
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1853
 msgid "Ignore Existing Projected Quantity"
 msgstr "Ignorer les quantités projetées en cours"
 
@@ -24201,6 +24215,7 @@ msgid "In minutes"
 msgstr "En Minutes"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:22
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:45
 msgid "In progress..."
 msgstr "En cours..."
 
@@ -24394,7 +24409,7 @@ msgstr "Inclure dans le calcul de la marge brute"
 msgid "Included Fee"
 msgstr "Frais inclus"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:556
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:570
 msgid "Included fee is bigger than the withdrawal itself."
 msgstr "Les frais inclus sont plus élevés que le retrait lui-même."
 
@@ -24754,11 +24769,11 @@ msgstr "Instructions"
 msgid "Instrument"
 msgstr "Instrument"
 
-#: erpnext/controllers/accounts_controller.py:4361
-#: erpnext/controllers/accounts_controller.py:4385
-#: erpnext/controllers/accounts_controller.py:4812
-#: erpnext/controllers/accounts_controller.py:4818
-#: erpnext/controllers/accounts_controller.py:4840
+#: erpnext/controllers/accounts_controller.py:4367
+#: erpnext/controllers/accounts_controller.py:4391
+#: erpnext/controllers/accounts_controller.py:4800
+#: erpnext/controllers/accounts_controller.py:4806
+#: erpnext/controllers/accounts_controller.py:4828
 msgid "Insufficient Permissions"
 msgstr "Autorisations insuffisantes"
 
@@ -24913,7 +24928,7 @@ msgstr "Un client interne existe déjà pour la société {0}"
 msgid "Internal Purchase Order"
 msgstr "Bon de commande interne"
 
-#: erpnext/controllers/accounts_controller.py:817
+#: erpnext/controllers/accounts_controller.py:818
 msgid "Internal Sale or Delivery Reference missing."
 msgstr "Référence interne de vente ou livraison manquante."
 
@@ -24921,7 +24936,7 @@ msgstr "Référence interne de vente ou livraison manquante."
 msgid "Internal Sales Order"
 msgstr "Commande client interne"
 
-#: erpnext/controllers/accounts_controller.py:819
+#: erpnext/controllers/accounts_controller.py:820
 msgid "Internal Sales Reference Missing"
 msgstr "Référence interne de vente manquante"
 
@@ -24948,7 +24963,7 @@ msgstr "Un fournisseur interne existe déjà pour la société {0}"
 msgid "Internal Transfer"
 msgstr "Transfert Interne"
 
-#: erpnext/controllers/accounts_controller.py:828
+#: erpnext/controllers/accounts_controller.py:829
 msgid "Internal Transfer Reference Missing"
 msgstr "Référence de transfert interne manquante"
 
@@ -24981,8 +24996,8 @@ msgstr "Invalide"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1069
 #: erpnext/assets/doctype/asset_category/asset_category.py:69
 #: erpnext/assets/doctype/asset_category/asset_category.py:100
-#: erpnext/controllers/accounts_controller.py:3564
-#: erpnext/controllers/accounts_controller.py:3572
+#: erpnext/controllers/accounts_controller.py:3558
+#: erpnext/controllers/accounts_controller.py:3566
 msgid "Invalid Account"
 msgstr "Compte invalide"
 
@@ -25003,7 +25018,7 @@ msgstr "Montant invalide"
 msgid "Invalid Attribute"
 msgstr "Attribut Invalide"
 
-#: erpnext/controllers/accounts_controller.py:633
+#: erpnext/controllers/accounts_controller.py:634
 msgid "Invalid Auto Repeat Date"
 msgstr "Date de répétition automatique invalide"
 
@@ -25022,7 +25037,7 @@ msgstr "Société invalide pour une transaction inter-société"
 
 #: erpnext/assets/doctype/asset/asset.py:362
 #: erpnext/assets/doctype/asset/asset.py:369
-#: erpnext/controllers/accounts_controller.py:3587
+#: erpnext/controllers/accounts_controller.py:3581
 msgid "Invalid Cost Center"
 msgstr "Centre de coût non valide"
 
@@ -25103,12 +25118,12 @@ msgstr "Configuration des pertes du processus invalide"
 msgid "Invalid Purchase Invoice"
 msgstr "Facture d'achat invalide"
 
-#: erpnext/controllers/accounts_controller.py:4398
-#: erpnext/controllers/accounts_controller.py:4412
+#: erpnext/controllers/accounts_controller.py:4404
+#: erpnext/controllers/accounts_controller.py:4418
 msgid "Invalid Qty"
 msgstr "Qté non valide"
 
-#: erpnext/controllers/accounts_controller.py:1495
+#: erpnext/controllers/accounts_controller.py:1496
 msgid "Invalid Quantity"
 msgstr "Quantité invalide"
 
@@ -25137,7 +25152,7 @@ msgstr "Import invalide"
 msgid "Invalid Value"
 msgstr "Valeur invalide"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:871
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:875
 #, python-brace-format
 msgid "Invalid amount in accounting entries of {} {} for Account {}: {}"
 msgstr "Montant invalide dans les écritures comptables de {} {} pour le compte {} : {}"
@@ -25191,7 +25206,7 @@ msgstr "{0} invalide pour une transaction inter-société"
 msgid "Invalid {0}: {1}"
 msgstr "Invalide {0} : {1}"
 
-#: erpnext/setup/install.py:453
+#: erpnext/setup/install.py:485
 msgid "Inventory"
 msgstr "Inventaire"
 
@@ -25497,6 +25512,7 @@ msgstr "Est facturable"
 
 #. Label of the is_billing_contact (Check) field in DocType 'Contact'
 #: erpnext/accounts/custom/contact.json
+#: erpnext/setup/install.py:221
 msgid "Is Billing Contact"
 msgstr "Est un contact de facturation"
 
@@ -25932,8 +25948,7 @@ msgstr "Est un modèle"
 msgid "Is Transporter"
 msgstr "Est transporteur"
 
-#. Label of the is_your_company_address (Check) field in DocType 'Address'
-#: erpnext/accounts/custom/address.json
+#: erpnext/setup/install.py:212
 msgid "Is Your Company Address"
 msgstr "Est l'adresse de la société"
 
@@ -26700,10 +26715,6 @@ msgstr "Nom de l'article"
 msgid "Item operation"
 msgstr "Opération de l'article"
 
-#: erpnext/controllers/accounts_controller.py:4452
-msgid "Item qty can not be updated as raw materials are already processed."
-msgstr "La qté de matériel ne peut pas être mise à jour car les matières premières ont déjà été utilisées."
-
 #. Label of the item (Link) field in DocType 'BOM'
 #. Label of the finished_good (Link) field in DocType 'Job Card'
 #: erpnext/manufacturing/doctype/bom/bom.json
@@ -26746,7 +26757,7 @@ msgstr "L'article {0} n'existe pas dans le système ou a expiré"
 msgid "Item {0} does not exist."
 msgstr "L'article {0} n'existe pas."
 
-#: erpnext/controllers/selling_controller.py:913
+#: erpnext/controllers/selling_controller.py:914
 #, python-brace-format
 msgid "Item {0} entered multiple times."
 msgstr "L'article {0} a été entré plusieurs fois"
@@ -26786,7 +26797,7 @@ msgstr "L'article {0} n'est pas un article avec un numéro de série"
 msgid "Item {0} is not a subcontracted item"
 msgstr "L'article {0} n'est pas un article de sous-traitance"
 
-#: erpnext/controllers/selling_controller.py:974
+#: erpnext/controllers/selling_controller.py:975
 #, python-brace-format
 msgid "Item {0} is not compatible with recurrence period {1}"
 msgstr "L'article {0} n'est pas compatible avec la période de récurrence {1}"
@@ -26885,7 +26896,7 @@ msgstr "Article : {0} n'existe pas dans le système"
 msgid "Items"
 msgstr "Articles"
 
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1700
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1702
 #: erpnext/selling/doctype/sales_order/sales_order.js:1790
 msgid "Items Required"
 msgstr "Articles demandés"
@@ -26895,11 +26906,11 @@ msgstr "Articles demandés"
 msgid "Items To Be Requested"
 msgstr "Projection des commandes d'articles"
 
-#: erpnext/controllers/accounts_controller.py:4616
+#: erpnext/controllers/accounts_controller.py:4604
 msgid "Items cannot be updated as Subcontracting Inward Order(s) exist against this Subcontracted Sales Order."
 msgstr "Les articles ne peuvent pas être mis à jour car des commandes de sous-traitance entrantes existent pour cette commande client sous-traitée."
 
-#: erpnext/controllers/accounts_controller.py:4609
+#: erpnext/controllers/accounts_controller.py:4597
 #, python-brace-format
 msgid "Items cannot be updated as Subcontracting Order is created against the Purchase Order {0}."
 msgstr "Les articles ne peuvent pas être mis à jour car une commande de sous-traitance a été créée pour la commande fournisseur {0}."
@@ -26934,7 +26945,7 @@ msgstr "Articles limités à ce fournisseur"
 msgid "Items restricted to this supplier HTML"
 msgstr "Articles limités à ce fournisseur HTML"
 
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1699
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1701
 msgid "Items to Manufacture are required to pull the Raw Materials associated with it."
 msgstr "Des articles à produire son nécessaires pour pouvoir récupérer les matières premières associées."
 
@@ -27115,8 +27126,8 @@ msgstr "Les écritures de journal associées ({0}) on été déliées"
 #: erpnext/assets/doctype/asset/asset.json
 #: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.json
 #: erpnext/assets/doctype/depreciation_schedule/depreciation_schedule.json
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:283
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:569
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:310
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:621
 msgid "Journal Entry"
 msgstr "Écriture de journal"
 
@@ -27130,7 +27141,7 @@ msgstr "Compte d'Écriture de journal"
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:295
 #: erpnext/accounts/workspace/invoicing/invoicing.json
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:553
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:605
 msgid "Journal Entry Template"
 msgstr "Modèle d'écriture de journal"
 
@@ -28613,7 +28624,7 @@ msgid "Make a call"
 msgstr "Passer un appel"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:394
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:652
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:704
 msgid "Make a new entry and reconcile it"
 msgstr "Faire une nouvelle entrée et la rapprocher"
 
@@ -28795,7 +28806,7 @@ msgstr "Le numéro d'élément du fabricant <b>{0}</b> est invalide"
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json
 #: erpnext/selling/doctype/sales_order/sales_order_dashboard.py:29
 #: erpnext/setup/doctype/company/company.json
-#: erpnext/setup/install.py:458
+#: erpnext/setup/install.py:490
 msgid "Manufacturing"
 msgstr "Production"
 
@@ -29575,7 +29586,7 @@ msgstr "Un message sera envoyé aux utilisateurs pour leur donner le statut du p
 msgid "Messages greater than 160 characters will be split into multiple messages"
 msgstr "Message de plus de 160 caractères sera découpé en plusieurs messages"
 
-#: erpnext/setup/install.py:183
+#: erpnext/setup/install.py:184
 msgid "Messaging CRM Campagin"
 msgstr "Campagne de messages CRM"
 
@@ -30240,7 +30251,7 @@ msgid "Multiple accounting journals found in the same transaction: {0}"
 msgstr "Impossible d'utiliser des journaux comptables différents dans la même transaction : {0}"
 
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.py:134
-#: erpnext/controllers/accounts_controller.py:1341
+#: erpnext/controllers/accounts_controller.py:1342
 #, python-brace-format
 msgid "Multiple fiscal years exist for the date {0}. Please set company in Fiscal Year"
 msgstr "Plusieurs Exercices existent pour la date {0}. Veuillez définir la société dans l'Exercice"
@@ -30653,7 +30664,7 @@ msgstr "Total HT:"
 msgid "Net Weight"
 msgstr "Poids net"
 
-#: erpnext/controllers/accounts_controller.py:1768
+#: erpnext/controllers/accounts_controller.py:1769
 msgid "Net total calculation precision loss"
 msgstr "Perte calculée liée à une différence de précision"
 
@@ -30896,7 +30907,7 @@ msgstr "La nouvelle date de fin de mise en attente doit être dans le futur"
 msgid "New revised budget created successfully"
 msgstr "Nouveau budget révisé créé avec succès"
 
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:263
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:290
 #: erpnext/public/js/projects/pm/PMTaskAssignmentQuickEntryForm.js:27
 #, python-brace-format
 msgid "New {0}"
@@ -31238,7 +31249,7 @@ msgstr "Aucune correspondance trouvée via le rapprochement automatique"
 msgid "No matching document found for your selection"
 msgstr "Aucun document correspondant à votre sélection n'a été trouvé"
 
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:355
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:382
 msgid "No matching transaction to display"
 msgstr "Aucune transaction correspondante à afficher"
 
@@ -31610,7 +31621,7 @@ msgstr "Impossible de trouver l'exercice fiscal le plus ancien pour la société
 msgid "Not active"
 msgstr "Inactif"
 
-#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:59
+#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:60
 #, python-brace-format
 msgid "Not allowed to create accounting dimension for {0}"
 msgstr "Création d'une dimension analytique pour {0} non autorisée"
@@ -31648,7 +31659,7 @@ msgstr "Non autorisé à créer des commandes d'achat"
 #: erpnext/crm/doctype/crm_note/crm_note.json
 #: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py:103
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:1103
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1861
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1863
 #: erpnext/projects/doctype/timesheet/timesheet.json
 #: erpnext/public/js/controllers/buying.js:542
 #: erpnext/selling/doctype/customer/customer.py:170
@@ -31681,7 +31692,7 @@ msgstr "Pour utiliser l'article fini {0} comme matière première, cochez la cas
 msgid "Note: Item {0} added multiple times"
 msgstr "Note: Article {0} ajouté plusieurs fois"
 
-#: erpnext/controllers/accounts_controller.py:726
+#: erpnext/controllers/accounts_controller.py:727
 msgid "Note: Payment Entry will not be created since 'Cash or Bank Account' was not specified"
 msgstr "Remarque : Écriture de Paiement ne sera pas créée car le compte 'Compte bancaire ou de Caisse' n'a pas été spécifié"
 
@@ -31735,6 +31746,11 @@ msgstr "Notes"
 #: erpnext/accounts/report/gross_and_net_profit_report/gross_and_net_profit_report.py:61
 msgid "Nothing is included in gross"
 msgstr "Aucun compte défini comme inclus dans la marge brute"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:174
+#, python-brace-format
+msgid "Nothing to reconcile for Payment Order {0}"
+msgstr "Rien à lettrer pour l'ordre de paiement {0}"
 
 #: erpnext/accounts/doctype/subscription/templates/subscription_list.html:7
 msgid "Nothing to show"
@@ -32157,7 +32173,7 @@ msgstr "Uniquement les actifs existants"
 msgid "Only leaf nodes are allowed in transaction"
 msgstr "Seuls les noeuds feuilles sont autorisés dans une transaction"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:571
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:585
 msgid "Only one of Deposit or Withdrawal should be non-zero when applying an Excluded Fee."
 msgstr "Seul le dépôt ou le retrait doit être non nul lors de l'application de frais exclus."
 
@@ -32959,6 +32975,11 @@ msgstr "Optionnellement, définissez le nombre de chiffres dans la série en uti
 msgid "Options"
 msgstr "Options"
 
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:31
+msgctxt "Bank Transaction"
+msgid "Or reconcile from Payment Order"
+msgstr "Ou lettrer depuis un ordre de paiement"
+
 #. Option for the 'Color' (Select) field in DocType 'Supplier Scorecard Scoring
 #. Standing'
 #. Option for the 'Color' (Select) field in DocType 'Supplier Scorecard
@@ -33367,7 +33388,7 @@ msgstr "Statut général"
 msgid "Overbilling of {0} {1} ignored for item {2} because you have {3} role."
 msgstr "La sur-facturation de {0} {1} a été ignorée pour l'article {2} car vous avez le rôle {3}."
 
-#: erpnext/controllers/accounts_controller.py:2293
+#: erpnext/controllers/accounts_controller.py:2294
 #, python-brace-format
 msgid "Overbilling of {} ignored because you have {} role."
 msgstr "La surfacturation de {} a été ignorée parce que vous avez le rôle {}."
@@ -34194,6 +34215,11 @@ msgstr "Partiellement Complété"
 msgid "Partially Depreciated"
 msgstr "Partiellement déprécié"
 
+#. Option for the 'Status' (Select) field in DocType 'Payment Order'
+#: erpnext/accounts/doctype/payment_order/payment_order.json
+msgid "Partially Executed"
+msgstr "Partiellement exécuté"
+
 #. Option for the 'Fulfilment Status' (Select) field in DocType 'Contract'
 #: erpnext/crm/doctype/contract/contract.json
 msgid "Partially Fulfilled"
@@ -34359,7 +34385,7 @@ msgstr "Partenariat"
 #: erpnext/crm/doctype/opportunity/opportunity.json
 #: erpnext/crm/report/lost_opportunity/lost_opportunity.js:55
 #: erpnext/crm/report/lost_opportunity/lost_opportunity.py:37
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:594
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:646
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:50
 #: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:135
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
@@ -34403,7 +34429,7 @@ msgstr "N° de compte du tiers"
 msgid "Party Account No. (Bank Statement)"
 msgstr "Compte bancaire du tiers (Relevé bancaire)"
 
-#: erpnext/controllers/accounts_controller.py:2577
+#: erpnext/controllers/accounts_controller.py:2578
 #, python-brace-format
 msgid "Party Account {0} currency ({1}) and document currency ({2}) should be same"
 msgstr "La devise ({1}) du compte de tiers {0} et la devise du document ({2}) doivent être identiques"
@@ -34569,7 +34595,7 @@ msgstr "Articles liés au tiers"
 #: erpnext/accounts/report/tds_computation_summary/tds_computation_summary.js:15
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.js:49
 #: erpnext/crm/doctype/contract/contract.json
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:587
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:639
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:45
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 #: erpnext/selling/doctype/party_specific_item/party_specific_item.json
@@ -34888,6 +34914,7 @@ msgstr "Les écritures de paiement associées ({0}) on été déliées"
 #. Label of a Link in the Invoicing Workspace
 #: banking/src/components/features/BankReconciliation/Rules/RuleForm.tsx:270
 #: erpnext/accounts/doctype/bank_clearance_detail/bank_clearance_detail.json
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:83
 #: erpnext/accounts/doctype/bank_transaction_payments/bank_transaction_payments.json
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
@@ -34900,7 +34927,7 @@ msgstr "Les écritures de paiement associées ({0}) on été déliées"
 #: erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py:28
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:8
 #: erpnext/accounts/workspace/invoicing/invoicing.json
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:278
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:305
 msgid "Payment Entry"
 msgstr "Écriture de paiement"
 
@@ -34932,7 +34959,7 @@ msgstr "L'écriture de paiement a été modifiée après son ajout dans le table
 msgid "Payment Entry is already created"
 msgstr "L'Écriture de Paiement est déjà créée"
 
-#: erpnext/controllers/accounts_controller.py:1720
+#: erpnext/controllers/accounts_controller.py:1721
 #, python-brace-format
 msgid "Payment Entry {0} is linked against Order {1}, check if it should be pulled as advance in this invoice."
 msgstr "L'Écriture de paiement {0} est liée à la Commande {1}, vérifiez si elle doit être récupérée en avance dans cette facture."
@@ -35052,6 +35079,11 @@ msgstr "Options de paiement"
 msgid "Payment Order"
 msgstr "Ordre de paiement"
 
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:83
+msgctxt "Bank Transaction"
+msgid "Payment Order"
+msgstr "Ordre de paiement"
+
 #. Label of the references (Table) field in DocType 'Payment Order'
 #. Name of a DocType
 #: erpnext/accounts/doctype/payment_order/payment_order.json
@@ -35072,11 +35104,18 @@ msgstr "Statut de l'ordre de payment"
 msgid "Payment Order Type"
 msgstr "Type d'ordre de paiement"
 
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:59
+#, python-brace-format
+msgid "Payment Order {0} must be submitted before reconciliation"
+msgstr "L'ordre de paiement {0} doit être validé avant le lettrage"
+
 #. Option for the 'Payment Order Status' (Select) field in DocType 'Payment
 #. Entry'
+#. Option for the 'Status' (Select) field in DocType 'Payment Order'
 #. Option for the 'Payment Order Status' (Select) field in DocType 'Purchase
 #. Invoice'
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
+#: erpnext/accounts/doctype/payment_order/payment_order.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 msgid "Payment Ordered"
 msgstr "Paiement commandé"
@@ -35232,7 +35271,7 @@ msgstr "Les demandes de paiement effectuées à partir des factures de vente / d
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
-#: erpnext/controllers/accounts_controller.py:2857
+#: erpnext/controllers/accounts_controller.py:2858
 #: erpnext/selling/doctype/quotation/quotation.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
 msgid "Payment Schedule"
@@ -36483,16 +36522,16 @@ msgstr "Veuillez créer des <a href='/app/List/Sepa Direct Debit Settings/List'>
 msgid "Please create Customer from Lead {0}."
 msgstr "Veuillez créer un client depuis le prospect {0}"
 
-#: erpnext/accounts/doctype/payment_order/payment_order.py:100
+#: erpnext/accounts/doctype/payment_order/payment_order.py:151
 #, python-brace-format
 msgid "Please create a <a href='{0}'>Sepa Direct Debit Settings</a> document to configure the generation of your XML file"
 msgstr "Veuillez créer un document {0} pour configurer la génération de votre fichier XML"
 
-#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:74
+#: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:75
 msgid "Please create a new Accounting Dimension if required."
 msgstr "Veuillez créer une nouvelle dimension analytique si nécessaire."
 
-#: erpnext/controllers/accounts_controller.py:818
+#: erpnext/controllers/accounts_controller.py:819
 msgid "Please create purchase from internal sale or delivery document itself"
 msgstr "Veuillez créer l'achat depuis le document de vente ou de livraison interne"
 
@@ -36535,7 +36574,7 @@ msgstr "Veuillez activer les options : Applicable sur la base des bons de comman
 msgid "Please enable pop-ups"
 msgstr "Veuillez activer les pop-ups"
 
-#: erpnext/controllers/selling_controller.py:915
+#: erpnext/controllers/selling_controller.py:916
 #, python-brace-format
 msgid "Please enable {} in {} to allow same item in multiple rows"
 msgstr "Veuillez activer {} dans les {} pour permettre d'ajouter le même article dans plusieurs lignes"
@@ -36632,7 +36671,7 @@ msgstr "Veuillez saisir au moins une date et une quantité de livraison"
 msgid "Please enter company name first"
 msgstr "Veuillez d'abord entrer le nom de l'entreprise"
 
-#: erpnext/controllers/accounts_controller.py:3087
+#: erpnext/controllers/accounts_controller.py:3081
 msgid "Please enter default currency in Company Master"
 msgstr "Veuillez entrer la devise par défaut dans les Données de Base de la Société"
 
@@ -36886,7 +36925,7 @@ msgstr "Veuillez sélectionner la Date de Début et Date de Fin pour l'Article {
 msgid "Please select Stock Asset Account"
 msgstr "Veuillez sélectionner le compte d'actif de stock"
 
-#: erpnext/controllers/accounts_controller.py:2933
+#: erpnext/controllers/accounts_controller.py:2934
 #, python-brace-format
 msgid "Please select Unrealized Profit / Loss account or add default Unrealized Profit / Loss account account for company {0}"
 msgstr "Veuilez sélectionner un compte de bénéfice/perte non réalisé ou ajoutez-en un pour la société {0}"
@@ -37019,7 +37058,7 @@ msgstr "Veuillez sélectionner des paramètres d'import de FEC"
 msgid "Please select an item code before setting the warehouse."
 msgstr "Veuillez sélectionner un code article avant de sélectionner l'entrepôt."
 
-#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:43
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:199
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:59
 msgid "Please select at least one bank transaction and one document to reconcile"
 msgstr "Veuillez sélectionner au moins une transaction bancaire et un document à rapprocher"
@@ -37073,21 +37112,26 @@ msgstr "Veuillez sélectionner des dates pour afficher le récapitulatif de rapp
 msgid "Please select dates to view the bank reconciliation statement."
 msgstr "Veuillez sélectionner des dates pour afficher le relevé de rapprochement bancaire."
 
-#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:64
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:220
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:80
 msgid "Please select documents linked to the same party"
 msgstr "Veuillez sélectionner des documents liés au même tiers"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:81
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:237
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:101
 msgid "Please select documents linked to the same party account"
 msgstr "Veuillez sélectionner des documents liés au même compte de tiers"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:89
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:245
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:109
 #, python-brace-format
 msgid "Please select documents linked to the same {0}"
 msgstr "Veuillez sélectionner des documents liés au·à la même {0}"
+
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:573
+msgctxt "Bank Transaction"
+msgid "Please select exactly one Bank Transaction"
+msgstr "Veuillez sélectionner exactement une transaction bancaire"
 
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:229
 msgid "Please select item code"
@@ -37364,7 +37408,7 @@ msgstr "Veuillez définir {0} par défaut dans la Société {1}"
 msgid "Please set different account for VAT Suspense Account and VAT Control Account"
 msgstr "Veuillez définir des comptes différents pour le compte de TVA en attente et le compte de TVA collectée/déductible"
 
-#: erpnext/controllers/accounts_controller.py:2493
+#: erpnext/controllers/accounts_controller.py:2494
 msgid "Please set one of the following:"
 msgstr "Veuillez définir l'un des éléments suivants:"
 
@@ -37436,7 +37480,7 @@ msgstr "Veuillez définir {0} dans l'éditeur de nomenclature {1}"
 msgid "Please set {0} in Company {1} to account for Exchange Gain / Loss"
 msgstr "Veuillez définir {0} dans la société {1} pour le compte de gains / pertes de change"
 
-#: erpnext/controllers/accounts_controller.py:602
+#: erpnext/controllers/accounts_controller.py:603
 #, python-brace-format
 msgid "Please set {0} to {1}, the same account that was used in the original invoice {2}."
 msgstr "Veuillez mettre {1} dans {0}, soit le compte qui a été utilisé dans la facture originale {2}."
@@ -37470,7 +37514,7 @@ msgstr "Veuillez préciser"
 msgid "Please specify Company to proceed"
 msgstr "Veuillez spécifier la Société pour continuer"
 
-#: erpnext/controllers/accounts_controller.py:3546
+#: erpnext/controllers/accounts_controller.py:3540
 #: erpnext/public/js/controllers/accounts.js:137
 #, python-brace-format
 msgid "Please specify a valid Row ID for row {0} in table {1}"
@@ -38419,7 +38463,7 @@ msgstr "Imprimer le reçu lorsque la commande est complétée"
 msgid "Print Settings"
 msgstr "Paramètres d'impression"
 
-#: erpnext/setup/install.py:133
+#: erpnext/setup/install.py:134
 msgid "Print UOM after Quantity"
 msgstr "Imprimer l'unité de mesure après la quantité"
 
@@ -38432,7 +38476,7 @@ msgstr "Impression et Papeterie"
 msgid "Print settings updated in respective print format"
 msgstr "Paramètres d'impression mis à jour avec le format d'impression indiqué"
 
-#: erpnext/setup/install.py:134
+#: erpnext/setup/install.py:135
 msgid "Print taxes with zero amount"
 msgstr "Impression de taxes avec un montant nul"
 
@@ -39172,7 +39216,7 @@ msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.js:46
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py:25
 #: erpnext/projects/web_form/tasks/tasks.json
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:601
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:653
 #: erpnext/public/js/financial_statements.js:478
 #: erpnext/public/js/projects/timer.js:14
 #: erpnext/public/js/purchase_trends_filters.js:52
@@ -39499,7 +39543,7 @@ msgstr "Identifiant de l'Éditeur"
 #: erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
 #: erpnext/projects/doctype/project/project_dashboard.py:16
 #: erpnext/setup/doctype/company/company.py:474
-#: erpnext/setup/install.py:472
+#: erpnext/setup/install.py:504
 msgid "Purchase"
 msgstr "Achat"
 
@@ -39595,7 +39639,7 @@ msgstr "Dépense d'achat pour l'article {0}"
 #: erpnext/buying/doctype/supplier_quotation/supplier_quotation_list.js:21
 #: erpnext/buying/workspace/buying/buying.json
 #: erpnext/crm/doctype/contract/contract.json
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:293
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:320
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.json
 msgid "Purchase Invoice"
 msgstr "Facture d'achat"
@@ -39836,7 +39880,7 @@ msgstr "Commandes d'achat à facturer"
 msgid "Purchase Orders to Receive"
 msgstr "Commandes d'achat à recevoir"
 
-#: erpnext/controllers/accounts_controller.py:2124
+#: erpnext/controllers/accounts_controller.py:2125
 #, python-brace-format
 msgid "Purchase Orders {0} are un-linked"
 msgstr "Les bons de commande {0} ne sont pas liés."
@@ -40796,7 +40840,7 @@ msgstr "Lignes de devis"
 msgid "Quotation Number"
 msgstr "Numéro de devis"
 
-#: erpnext/setup/install.py:135
+#: erpnext/setup/install.py:136
 msgid "Quotation Settings"
 msgstr "Paramètres du devis"
 
@@ -41060,7 +41104,7 @@ msgstr "Taux auquel la devise client est convertie en devise client de base"
 msgid "Rate at which this tax is applied"
 msgstr "Taux auquel cette taxe est appliquée"
 
-#: erpnext/controllers/accounts_controller.py:4278
+#: erpnext/controllers/accounts_controller.py:4284
 #, python-brace-format
 msgid "Rate of '{}' items cannot be changed"
 msgstr "Le taux des articles '{}' ne peut pas être modifié"
@@ -41469,11 +41513,12 @@ msgstr "Action recommandée"
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.js:94
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.js:95
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:485
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:512
 msgid "Reconcile"
 msgstr "Réconcilier"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:22
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:45
 msgctxt "Bank Transaction"
 msgid "Reconcile"
 msgstr "Rapprocher"
@@ -41487,6 +41532,11 @@ msgstr "Effet de la réconciliation le"
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.js:351
 msgid "Reconcile Entries"
 msgstr "Réconcilier les entrées"
+
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:260
+msgctxt "Bank Transaction"
+msgid "Reconcile from Payment Order"
+msgstr "Lettrer depuis un ordre de paiement"
 
 #. Label of the reconcile_on_advance_payment_date (Check) field in DocType
 #. 'Payment Entry'
@@ -41590,9 +41640,19 @@ msgstr "Type de rapprochement"
 msgid "Reconciliation completed."
 msgstr "Réconciliation terminée."
 
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:66
+msgid "Reconciliation from Payment Order is only supported for Purchase Invoice and Payment Entry types"
+msgstr "Le lettrage depuis un ordre de paiement est uniquement pris en charge pour les types Facture d'achat et Écriture de paiement"
+
 #: erpnext/regional/doctype/fec_import/fec_import.js:138
 msgid "Reconciliation started"
 msgstr "Réconciliation lancée."
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:191
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:586
+msgctxt "Bank Transaction"
+msgid "Reconciliation successful"
+msgstr "Lettrage effectué avec succès"
 
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:871
 msgid "Reconciling"
@@ -42551,7 +42611,7 @@ msgstr "Le Type de Rapport est nécessaire"
 msgid "Report View"
 msgstr "Vue rapport"
 
-#: erpnext/setup/install.py:261
+#: erpnext/setup/install.py:293
 msgid "Report an issue"
 msgstr "Signaler un problème"
 
@@ -43657,7 +43717,7 @@ msgstr "Ligne #{0} (Table de paiement): Le montant doit être positif"
 
 #: erpnext/assets/doctype/asset_repair/asset_repair.py:108
 #: erpnext/assets/doctype/asset_repair/asset_repair.py:134
-#: erpnext/controllers/accounts_controller.py:4410
+#: erpnext/controllers/accounts_controller.py:4416
 #, python-brace-format
 msgid "Row #{0}:"
 msgstr "Ligne #{0} :"
@@ -43667,7 +43727,7 @@ msgstr "Ligne #{0} :"
 msgid "Row #{0}: Accepted Warehouse and Rejected Warehouse cannot be same"
 msgstr "Ligne #{0} : L'entrepôt de réception et l'entrepôt pour les rejets ne peuvent pas être identiques"
 
-#: erpnext/controllers/accounts_controller.py:1329
+#: erpnext/controllers/accounts_controller.py:1330
 #, python-brace-format
 msgid "Row #{0}: Account {1} does not belong to company {2}"
 msgstr "Ligne # {0}: le compte {1} n'appartient pas à la société {2}"
@@ -43738,32 +43798,32 @@ msgstr "Ligne #{0} : Impossible d'annuler cette entrée de stock car la quantit�
 msgid "Row #{0}: Cannot create entry with different taxable AND withholding document links."
 msgstr "Ligne #{0} : Impossible de créer une écriture avec des liens vers des documents imposables ET de prélèvement différents."
 
-#: erpnext/controllers/accounts_controller.py:4148
+#: erpnext/controllers/accounts_controller.py:4154
 #, python-brace-format
 msgid "Row #{0}: Cannot delete item {1} which has already been billed."
 msgstr "Ligne #{0} : Impossible de supprimer l'article {1} déjà facturé."
 
-#: erpnext/controllers/accounts_controller.py:4122
+#: erpnext/controllers/accounts_controller.py:4128
 #, python-brace-format
 msgid "Row #{0}: Cannot delete item {1} which has already been delivered"
 msgstr "Ligne #{0} : Impossible de supprimer l'article {1} déjà livré."
 
-#: erpnext/controllers/accounts_controller.py:4141
+#: erpnext/controllers/accounts_controller.py:4147
 #, python-brace-format
 msgid "Row #{0}: Cannot delete item {1} which has already been received"
 msgstr "Ligne #{0} : Impossible de supprimer l'article {1} déjà reçu."
 
-#: erpnext/controllers/accounts_controller.py:4128
+#: erpnext/controllers/accounts_controller.py:4134
 #, python-brace-format
 msgid "Row #{0}: Cannot delete item {1} which has work order assigned to it."
 msgstr "Ligne #{0} : Impossible de supprimer l'article {1} lié à un ordre de travail."
 
-#: erpnext/controllers/accounts_controller.py:4135
+#: erpnext/controllers/accounts_controller.py:4141
 #, python-brace-format
 msgid "Row #{0}: Cannot delete item {1} which is already ordered against this Sales Order."
 msgstr "Ligne #{0} : Impossible de supprimer l'article {1} qui est déjà commandé pour cette commande client."
 
-#: erpnext/controllers/accounts_controller.py:4290
+#: erpnext/controllers/accounts_controller.py:4296
 #, python-brace-format
 msgid "Row #{0}: Cannot set Rate if the billed amount is greater than the amount for Item {1}."
 msgstr "Ligne #{0} : Il n'est pas possible de définir le taux si le montant facturé est supérieur au montant pour l'article {1}."
@@ -44062,7 +44122,7 @@ msgstr "Ligne #{0} : Veuillez sélectionner l'article de produit fini contre leq
 msgid "Row #{0}: Please select the Sub Assembly Warehouse"
 msgstr "Ligne #{0} : Veuillez sélectionner l'entrepôt de sous-assemblage"
 
-#: erpnext/controllers/accounts_controller.py:625
+#: erpnext/controllers/accounts_controller.py:626
 #, python-brace-format
 msgid "Row #{0}: Please update deferred revenue/expense account in item row or default account in company master"
 msgstr "Ligne #{0} : Veuillez mettre à jour le compte de produits/charges différés dans la ligne des articles ou le compte par défaut dans la base de données de l'entreprise."
@@ -44103,7 +44163,7 @@ msgstr "Ligne #{0} : L'inspection de la qualité {1} a été rejetée pour l'art
 msgid "Row #{0}: Quantity cannot be a non-positive number. Please increase the quantity or remove the Item {1}"
 msgstr "Ligne #{0} : La quantité ne peut pas être un nombre non positif. Veuillez augmenter la quantité ou supprimer l'article {1}"
 
-#: erpnext/controllers/accounts_controller.py:1492
+#: erpnext/controllers/accounts_controller.py:1493
 #, python-brace-format
 msgid "Row #{0}: Quantity for Item {1} cannot be zero."
 msgstr "Ligne #{0} : La quantité associée à l'article {1} ne peut pas être égale à zéro."
@@ -44118,8 +44178,8 @@ msgstr "Ligne #{0} : La quantité de l'article {1} ne peut pas être supérieure
 msgid "Row #{0}: Quantity should be greater than 0 for {1} Item {2}"
 msgstr "Ligne #{0} : La quantité doit être supérieure à 0 pour {1} article {2}"
 
-#: erpnext/controllers/accounts_controller.py:885
-#: erpnext/controllers/accounts_controller.py:897
+#: erpnext/controllers/accounts_controller.py:886
+#: erpnext/controllers/accounts_controller.py:898
 #, python-brace-format
 msgid "Row #{0}: Rate must be same as {1}: {2} ({3} / {4})"
 msgstr "Ligne #{0} : le prix unitaire doit être identique à {1} : {2} ({3} / {4})"
@@ -44183,17 +44243,17 @@ msgstr "Ligne #{0} : Le numéro de série {1} n'appartient pas au lot {2}"
 msgid "Row #{0}: Serial No(s) {1} are not a part of the linked Subcontracting Inward Order. Please select valid Serial No(s)."
 msgstr "Ligne #{0} : Le(s) N° de série {1} ne font pas partie de la commande de sous-traitance entrante liée. Veuillez sélectionner des N° de série valides."
 
-#: erpnext/controllers/accounts_controller.py:652
+#: erpnext/controllers/accounts_controller.py:653
 #, python-brace-format
 msgid "Row #{0}: Service End Date cannot be before Invoice Posting Date"
 msgstr "Ligne #{0} : La date de fin du service ne peut pas être avant la date de comptabilisation"
 
-#: erpnext/controllers/accounts_controller.py:646
+#: erpnext/controllers/accounts_controller.py:647
 #, python-brace-format
 msgid "Row #{0}: Service Start Date cannot be greater than Service End Date"
 msgstr "Ligne #{0} : La date de début du service ne peut pas être plus grande que la date de fin du service"
 
-#: erpnext/controllers/accounts_controller.py:640
+#: erpnext/controllers/accounts_controller.py:641
 #, python-brace-format
 msgid "Row #{0}: Service Start and End Date is required for deferred accounting"
 msgstr "Ligne #{0} : La date de début et la date de fin sont nécessaires pour la comptabilisation différée"
@@ -44303,7 +44363,7 @@ msgstr "Ligne #{0} : {1} est requis pour créer les factures {2} d'à-nouveau"
 msgid "Row #{0}: {1} of {2} should be {3}. Please update the {1} or select a different account."
 msgstr "Ligne #{0} : {1} sur {2} devrait être {3}. Veuillez modifier {1} ou sélectionner un compte différent."
 
-#: erpnext/controllers/accounts_controller.py:4395
+#: erpnext/controllers/accounts_controller.py:4401
 #, python-brace-format
 msgid "Row #{0}:Quantity for Item {1} cannot be zero."
 msgstr "Ligne #{0} : La quantité pour l'article {1} ne peut pas être zéro."
@@ -44483,7 +44543,7 @@ msgstr "Ligne {0}: Les valeurs au débit et au crédit ne peuvent pas être tout
 msgid "Row {0}: Conversion Factor is mandatory"
 msgstr "Ligne {0} : Le Facteur de Conversion est obligatoire"
 
-#: erpnext/controllers/accounts_controller.py:3584
+#: erpnext/controllers/accounts_controller.py:3578
 #, python-brace-format
 msgid "Row {0}: Cost Center {1} does not belong to Company {2}"
 msgstr "Ligne {0} : Le Centre de coût {1} n'appartient pas à la Société {2}"
@@ -44503,7 +44563,7 @@ msgstr "Ligne {0} : La devise de la nomenclature #{1} doit être égale à la de
 msgid "Row {0}: Debit entry can not be linked with a {1}"
 msgstr "Ligne {0} : L'Écriture de Débit ne peut pas être lié à un {1}"
 
-#: erpnext/controllers/selling_controller.py:938
+#: erpnext/controllers/selling_controller.py:939
 #, python-brace-format
 msgid "Row {0}: Delivery Warehouse ({1}) and Customer Warehouse ({2}) can not be same"
 msgstr "Ligne {0}: L'entrepôt de livraison ({1}) et l'entrepôt client ({2}) ne peuvent être les mêmes"
@@ -44513,7 +44573,7 @@ msgstr "Ligne {0}: L'entrepôt de livraison ({1}) et l'entrepôt client ({2}) ne
 msgid "Row {0}: Delivery Warehouse cannot be same as Customer Warehouse for Item {1}."
 msgstr "Ligne {0} : L'entrepôt de livraison ne peut pas être identique à l'entrepôt client pour l'article {1}."
 
-#: erpnext/controllers/accounts_controller.py:2845
+#: erpnext/controllers/accounts_controller.py:2846
 #, python-brace-format
 msgid "Row {0}: Due Date in the Payment Terms table cannot be before Posting Date"
 msgstr "Ligne {0}: La date d'échéance dans la table de termes de paiement ne peut pas être avant la date de comptabilisation"
@@ -44590,7 +44650,7 @@ msgstr "Ligne {0} : Référence {1} non valide"
 msgid "Row {0}: Item Tax template updated as per validity and rate applied"
 msgstr "Rangée {0} : Modèle de taxe d'article mis à jour selon la validité et le taux appliqué"
 
-#: erpnext/controllers/selling_controller.py:652
+#: erpnext/controllers/selling_controller.py:653
 #, python-brace-format
 msgid "Row {0}: Item rate has been updated as per valuation rate since its an internal stock transfer"
 msgstr "Ligne {0}: Le prix unitaire a été mis à jour sur la base du taux de valorisation car il s'agit d'un transfert de stock interne"
@@ -44710,7 +44770,7 @@ msgstr "Ligne {0} : La tâche {1} n'appartient pas au projet {2}."
 msgid "Row {0}: The entire expense amount for account {1} in {2} has already been allocated."
 msgstr "Ligne {0} : La totalité du montant des frais pour le compte {1} dans {2} a déjà été allouée."
 
-#: erpnext/controllers/accounts_controller.py:3561
+#: erpnext/controllers/accounts_controller.py:3555
 #, python-brace-format
 msgid "Row {0}: The {3} Account {1} does not belong to the company {2}"
 msgstr "Ligne #{0} : Le compte de {3} {1} n'appartient pas à la société {2}"
@@ -44726,7 +44786,7 @@ msgstr "Rangée {0} : Pour définir la périodicité {1}, la différence entre l
 msgid "Row {0}: Workstation or Workstation Type is mandatory for an operation {1}"
 msgstr "Ligne #{0} : La station de travail ou le type de station de travail est obligatoire pour l'opération {1}"
 
-#: erpnext/controllers/accounts_controller.py:1199
+#: erpnext/controllers/accounts_controller.py:1200
 #, python-brace-format
 msgid "Row {0}: user has not applied the rule {1} on the item {2}"
 msgstr "Ligne #{0} : L'utilisateur n'a pas appliqué la règle {1} sur l'article {2}"
@@ -44741,7 +44801,7 @@ msgstr "Ligne {0}: compte {1} déjà utilisé pour la dimension analytique {2}"
 msgid "Row {0}: {1} must be greater than 0"
 msgstr "Ligne {0} : {1} doit être supérieure à 0"
 
-#: erpnext/controllers/accounts_controller.py:795
+#: erpnext/controllers/accounts_controller.py:796
 #, python-brace-format
 msgid "Row {0}: {1} {2} cannot be same as {3} (Party Account) {4}"
 msgstr "Ligne {0} : {1} {2} ne peut pas ête identique à {3} (Compte de tiers) {4}"
@@ -44782,7 +44842,7 @@ msgstr "Lignes supprimées dans {0}"
 msgid "Rows with Same Account heads will be merged on Ledger"
 msgstr "Les lignes associées aux mêmes comptes comptables seront fusionnées dans le grand livre"
 
-#: erpnext/controllers/accounts_controller.py:2856
+#: erpnext/controllers/accounts_controller.py:2857
 #, python-brace-format
 msgid "Rows with duplicate due dates in other rows were found: {0}"
 msgstr "Des lignes avec des dates d'échéance en double dans les autres lignes ont été trouvées: {0}"
@@ -44792,7 +44852,7 @@ msgstr "Des lignes avec des dates d'échéance en double dans les autres lignes 
 msgid "Rows: {0} have 'Payment Entry' as reference_type. This should not be set manually."
 msgstr "Les lignes {0} ont comme type de référence: 'Ecriture de paiement'. Ce type de référence ne doit pas être saisi manuellement."
 
-#: erpnext/controllers/accounts_controller.py:286
+#: erpnext/controllers/accounts_controller.py:287
 #, python-brace-format
 msgid "Rows: {0} in {1} section are Invalid. Reference Name should point to a valid Payment Entry or Journal Entry."
 msgstr "Les lignes {0} de la section {1} sont invalides. Le nom de référence doit être lié avec une écriture de paiement ou une écriture de journal valide."
@@ -45058,7 +45118,7 @@ msgstr "Mode de Rémunération"
 #: erpnext/setup/doctype/company/company.py:468
 #: erpnext/setup/doctype/company/company.py:661
 #: erpnext/setup/doctype/company/company_dashboard.py:9
-#: erpnext/setup/install.py:467
+#: erpnext/setup/install.py:499
 msgid "Sales"
 msgstr "Ventes"
 
@@ -45144,7 +45204,7 @@ msgstr "Prix de vente entrant"
 #: erpnext/crm/doctype/contract/contract.json
 #: erpnext/projects/doctype/timesheet/timesheet.json
 #: erpnext/projects/doctype/timesheet_detail/timesheet_detail.json
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:288
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:315
 #: erpnext/selling/doctype/quotation/quotation_list.js:22
 #: erpnext/selling/doctype/sales_order/sales_order.js:1146
 #: erpnext/selling/doctype/sales_order/sales_order_list.js:138
@@ -46567,7 +46627,7 @@ msgstr "Sélectionnez d'abord la société"
 msgid "Select date"
 msgstr "Sélectionner une date"
 
-#: erpnext/controllers/accounts_controller.py:3108
+#: erpnext/controllers/accounts_controller.py:3102
 #, python-brace-format
 msgid "Select finance book for the item {0} at row {1}"
 msgstr "Sélectionner un livre comptable pour l'article {0} à la ligne {1}"
@@ -46669,7 +46729,7 @@ msgstr "Sélectionnez votre jour de congé hebdomadaire"
 msgid "Select, to make the customer searchable with these fields"
 msgstr "Sélectionnez, pour rendre le client recherchable avec ces champs"
 
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:459
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:486
 msgid "Selected Documents Total"
 msgstr "Total des documents sélectionnés"
 
@@ -47797,7 +47857,7 @@ msgstr "Détails de l'adresse d'envoi"
 msgid "Shipping Address Name"
 msgstr "Nom de l'Adresse de livraison"
 
-#: erpnext/controllers/accounts_controller.py:583
+#: erpnext/controllers/accounts_controller.py:584
 #, python-brace-format
 msgid "Shipping Address does not belong to the {0}"
 msgstr "Adresse de livraison n'appartient pas au {0}"
@@ -48332,7 +48392,7 @@ msgstr "Soldes Intermédiaires de Gestion"
 msgid "Solvency Ratios"
 msgstr "Ratios de solvabilité"
 
-#: erpnext/controllers/accounts_controller.py:4763
+#: erpnext/controllers/accounts_controller.py:4751
 msgid "Some required Company details are missing. You don't have permission to update them. Please contact your System Manager."
 msgstr "Certains détails requis de la société sont manquants. Vous n'avez pas la permission de les mettre à jour. Veuillez contacter votre gestionnaire système."
 
@@ -48419,6 +48479,11 @@ msgstr "Les localisations source et cible ne peuvent pas être identiques"
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:266
 msgid "Source of Funds (Liabilities)"
 msgstr "Source des Fonds (Passif)"
+
+#: erpnext/selling/doctype/sales_order/sales_order.py:473
+#, python-brace-format
+msgid "Source warehouse required for stock item {0}"
+msgstr "Entrepôt source requis pour l'article en stock {0}"
 
 #. Label of the sourced_by_supplier (Check) field in DocType 'BOM Creator Item'
 #. Label of the sourced_by_supplier (Check) field in DocType 'BOM Explosion
@@ -48815,6 +48880,7 @@ msgstr "Période du relevé"
 #. Label of the status (Select) field in DocType 'Invoice Discounting'
 #. Label of the status (Select) field in DocType 'Ledger Merge'
 #. Label of the status (Select) field in DocType 'Payment Entry'
+#. Label of the status (Select) field in DocType 'Payment Order'
 #. Label of the status (Select) field in DocType 'Payment Request'
 #. Label of the status (Select) field in DocType 'POS Closing Entry'
 #. Label of the status (Select) field in DocType 'POS Invoice'
@@ -48899,6 +48965,7 @@ msgstr "Période du relevé"
 #: erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.json
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
+#: erpnext/accounts/doctype/payment_order/payment_order.json
 #: erpnext/accounts/doctype/payment_request/payment_request.json
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
@@ -49202,7 +49269,7 @@ msgid "Stock Reservation"
 msgstr "Réservation de stock"
 
 #: erpnext/controllers/subcontracting_inward_controller.py:1021
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:2274
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:2276
 #: erpnext/manufacturing/doctype/work_order/work_order.py:2148
 #: erpnext/selling/doctype/sales_order/sales_order.py:897
 msgid "Stock Reservation Entries Created"
@@ -50778,7 +50845,7 @@ msgstr ""
 msgid "System will fetch all the entries if limit value is zero."
 msgstr "Le système va récupérer toutes les écritures si la valeur limite est zéro"
 
-#: erpnext/controllers/accounts_controller.py:2339
+#: erpnext/controllers/accounts_controller.py:2340
 #, python-brace-format
 msgid "System will not check over billing since amount for Item {0} in {1} is zero"
 msgstr "Le système ne vérifiera pas la surfacturation puisque le montant de l'article {0} dans {1} est égal à zéro."
@@ -50942,7 +51009,7 @@ msgstr "L'entrepôt cible pour le produit fini doit être identique à l'entrep�
 msgid "Target Warehouse is required before Submit"
 msgstr "L'entrepôt cible doit être renseigné avant de valider"
 
-#: erpnext/controllers/selling_controller.py:943
+#: erpnext/controllers/selling_controller.py:944
 msgid "Target Warehouse is set for some items but the customer is not an internal customer."
 msgstr "L'entrepôt cible est défini pour certains articles mais le client n'est pas un client interne."
 
@@ -51155,7 +51222,6 @@ msgstr "Actifs d'Impôts"
 msgid "Tax Breakup"
 msgstr "Répartition des Taxes"
 
-#. Label of the tax_category (Link) field in DocType 'Address'
 #. Label of the tax_category (Link) field in DocType 'POS Invoice'
 #. Label of the tax_category (Link) field in DocType 'POS Profile'
 #. Label of the tax_category (Link) field in DocType 'Purchase Invoice'
@@ -51173,7 +51239,6 @@ msgstr "Répartition des Taxes"
 #. Label of the tax_category (Link) field in DocType 'Customer'
 #. Label of the tax_category (Link) field in DocType 'Quotation'
 #. Label of the tax_category (Link) field in DocType 'Sales Order'
-#: erpnext/accounts/custom/address.json
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
@@ -51189,6 +51254,7 @@ msgstr "Répartition des Taxes"
 #: erpnext/selling/doctype/customer/customer.json
 #: erpnext/selling/doctype/quotation/quotation.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
+#: erpnext/setup/install.py:205
 msgid "Tax Category"
 msgstr "Catégorie de taxe"
 
@@ -52002,7 +52068,7 @@ msgstr "La société {0} des prévisions de ventes {1} ne correspond pas à la s
 msgid "The Condition '{0}' is invalid"
 msgstr "La condition '{0}' est invalide"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:566
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:580
 msgid "The Excluded Fee is bigger than the Deposit it is deducted from."
 msgstr "Les frais exclus sont plus élevés que le dépôt dont ils sont déduits."
 
@@ -52043,7 +52109,7 @@ msgstr "Le numéro de TVA enregistré dans ce document ne correspond pas au num�
 msgid "The account head under Liability or Equity, in which Profit/Loss will be booked"
 msgstr "Le titre du compte de Passif ou de Capitaux propres, dans lequel les Bénéfices/Pertes seront comptabilisés"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:424
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:438
 #, python-brace-format
 msgid "The allocated amount ({0}) is greater than the unreconciled amount ({1}) for {2} {3}."
 msgstr "Le montant alloué ({0} est supérieur au montant non rapproché ({1}) pour {2} {3}"
@@ -52175,7 +52241,7 @@ msgstr "Les factures d'achat suivantes ne sont pas validées :"
 msgid "The following assets have failed to automatically post depreciation entries: {0}"
 msgstr "La comptabilisation automatique des écritures d'amortissement des actifs suivants a échoué: {0}"
 
-#: erpnext/controllers/accounts_controller.py:434
+#: erpnext/controllers/accounts_controller.py:435
 #, python-brace-format
 msgid "The following cancelled repost entries exist for <b>{0}</b>:<br><br>{1}<br><br>Kindly delete these entries before continuing."
 msgstr "Les écritures de repostage annulées suivantes existent pour <b>{0}</b> :<br><br>{1}<br><br>Veuillez supprimer ces écritures avant de continuer."
@@ -52185,7 +52251,7 @@ msgstr "Les écritures de repostage annulées suivantes existent pour <b>{0}</b>
 msgid "The following employees are currently still reporting to {0}:"
 msgstr "Les employés suivants rapportent encore à {0}:"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:300
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:314
 #, python-brace-format
 msgid "The following entries exist already with the same date, debit, credit and currency:<br>{0}"
 msgstr "Les écritures suivantes existent déjà avec la même date, débit, crédit et devise:<br>{0}"
@@ -52285,7 +52351,7 @@ msgstr "L'opération {0} ne peut pas être une sous-opération."
 msgid "The original invoice should be consolidated before or along with the return invoice."
 msgstr "La facture originale doit être consolidée avant ou avec la facture d'avoir."
 
-#: erpnext/controllers/accounts_controller.py:208
+#: erpnext/controllers/accounts_controller.py:209
 #, python-brace-format
 msgid "The outstanding amount {0} in {1} is lesser than {2}. Updating the outstanding to this invoice."
 msgstr "Le montant restant dû {0} dans {1} est inférieur à {2}. Mise à jour du reste à payer pour cette facture."
@@ -52629,7 +52695,7 @@ msgstr "Récapitulatif de la semaine"
 msgid "This Year"
 msgstr "Cette année"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:99
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:157
 msgid "This action will create a new payment entry. Do you confirm ?"
 msgstr "Cette action va créer un nouvelle écriture de paiement. La confirmez-vous ?"
 
@@ -52648,8 +52714,8 @@ msgid "This asset category is marked as non-depreciable. Please disable deprecia
 msgstr "Cette catégorie d'actifs est marquée comme non amortissable. Veuillez désactiver le calcul de l'amortissement ou choisir une autre catégorie."
 
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.js:90
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:345
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:482
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:359
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:496
 msgid "This bank account could not be found on the selected payment document"
 msgstr "Ce compte bancaire n'a pas pu être trouvé dans le document de paiement sélectionné"
 
@@ -52962,7 +53028,7 @@ msgstr "Cela limitera l'accès des utilisateurs aux données des autres employé
 msgid "This will update the Journal field for"
 msgstr "Cela mettra à jour le champ Journal pour"
 
-#: erpnext/controllers/selling_controller.py:944
+#: erpnext/controllers/selling_controller.py:945
 #, python-brace-format
 msgid "This {} will be treated as material transfer."
 msgstr "Ce {} sera traité comme un transfert de matériel."
@@ -53403,7 +53469,7 @@ msgstr "Devise Finale"
 msgid "To Date"
 msgstr "À la date"
 
-#: erpnext/controllers/accounts_controller.py:633
+#: erpnext/controllers/accounts_controller.py:634
 #: erpnext/setup/doctype/holiday_list/holiday_list.py:121
 msgid "To Date cannot be before From Date"
 msgstr "La date de fin ne peut pas être avant la date de début"
@@ -53656,7 +53722,7 @@ msgid "To include sub-assembly costs and secondary items in Finished Goods on a 
 msgstr "Pour inclure les coûts de sous-assemblage et les articles secondaires dans les produits finis d'un ordre de fabrication sans utiliser de bon de travail, lorsque l'option 'Utiliser la nomenclature multi-niveaux' est activée."
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2403
-#: erpnext/controllers/accounts_controller.py:3594
+#: erpnext/controllers/accounts_controller.py:3588
 #, python-brace-format
 msgid "To include tax in row {0} in Item rate, taxes in rows {1} must also be included"
 msgstr "Pour inclure la taxe de la ligne {0} dans le prix de l'Article, les taxes des lignes {1} doivent également être incluses"
@@ -54089,7 +54155,7 @@ msgstr "Montant total des coûts (via feuilles de temps)"
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:390
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:648
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:700
 msgid "Total Credit"
 msgstr "Total Crédit"
 
@@ -54116,7 +54182,7 @@ msgstr "Total des crédits"
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:380
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:638
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:690
 msgid "Total Debit"
 msgstr "Total Débit"
 
@@ -54358,7 +54424,7 @@ msgstr "Total payé"
 msgid "Total Paid Amount"
 msgstr "Montant Total Payé"
 
-#: erpnext/controllers/accounts_controller.py:2910
+#: erpnext/controllers/accounts_controller.py:2911
 msgid "Total Payment Amount in Payment Schedule must be equal to Grand / Rounded Total"
 msgstr "Le montant total du paiement dans l'échéancier doit être égal au Total Général / Total Arrondi"
 
@@ -54588,7 +54654,7 @@ msgstr "Pourcentage total attribué à l'équipe commerciale devrait être de 10
 msgid "Total contribution percentage should be equal to 100"
 msgstr "Le pourcentage total de contribution doit être égal à 100"
 
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:661
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:713
 msgid "Total debit should be equal to total credit"
 msgstr "Le débit total doit être égal au crédit total"
 
@@ -54874,7 +54940,7 @@ msgstr "La transaction n'est pas autorisée pour l'ordre de travail arrêté {0}
 msgid "Transaction reference no {0} dated {1}"
 msgstr "Référence de la transaction n° {0} datée du {1}"
 
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:512
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:539
 msgid "Transaction successfully reconciled"
 msgstr "Transaction rapprochée avec succès"
 
@@ -55340,7 +55406,7 @@ msgstr "Unité de mesure"
 msgid "UOM Conversion Factor"
 msgstr "Facteur de conversion"
 
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1478
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1480
 #, python-brace-format
 msgid "UOM Conversion factor ({0} -> {1}) not found for item: {2}"
 msgstr "Facteur de conversion d'unité de mesure ({0} -> {1}) introuvable pour l'article: {2}"
@@ -55440,6 +55506,11 @@ msgstr "Non alloué"
 msgid "Unallocated Amount"
 msgstr "Montant non alloué"
 
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:180
+#, python-brace-format
+msgid "Unallocated amount ({0}) is less than voucher total ({1})"
+msgstr "Le montant non alloué ({0}) est inférieur au total du justificatif ({1})"
+
 #: erpnext/accounts/doctype/budget/budget.py:647
 msgid "Unbilled Orders"
 msgstr "Commandes non facturées"
@@ -55520,7 +55591,7 @@ msgstr "Prix de revient unitaire"
 msgid "Unit Of Measure"
 msgstr "Unité de mesure"
 
-#: erpnext/controllers/accounts_controller.py:4278
+#: erpnext/controllers/accounts_controller.py:4284
 msgid "Unit Price"
 msgstr "Prix unitaire"
 
@@ -55964,7 +56035,7 @@ msgstr "Mettre à jour le journal"
 #. Invoice'
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/controllers/accounts_controller.py:200
+#: erpnext/controllers/accounts_controller.py:201
 msgid "Update Outstanding for Self"
 msgstr "Mettre à jour le montant restant dû de cet avoir"
 
@@ -56662,7 +56733,7 @@ msgid "Valuation rate for the item as per Sales Invoice (Only for Internal Trans
 msgstr "Taux de valorisation de l'article d'après la facture de vente (Seulement pour les transferts internes)"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2427
-#: erpnext/controllers/accounts_controller.py:3618
+#: erpnext/controllers/accounts_controller.py:3612
 msgid "Valuation type charges can not be marked as Inclusive"
 msgstr "Les charges de type Valorisation ne peuvent pas avoir de taxe incluse dans leur prix"
 
@@ -57125,11 +57196,11 @@ msgstr "Sous-type de référence"
 msgid "Voucher Type"
 msgstr "Type de document de référence"
 
-#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:678
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:730
 msgid "Voucher created and automatically reconciled"
 msgstr "Bon créé et automatiquement rapproché"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:248
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:262
 #, python-brace-format
 msgid "Voucher {0} is over-allocated by {1}"
 msgstr "Le bon {0} est sur-alloué de {1}"
@@ -57405,8 +57476,8 @@ msgid "Warn or stop if Item rate is changed in Purchase Invoice or Purchase Rece
 msgstr "Avertir ou bloquer si le prix de l'article est modifié dans une facture d'achat ou un reçu d'achat généré à partir d'un bon de commande."
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:787
-#: erpnext/controllers/accounts_controller.py:906
-#: erpnext/controllers/accounts_controller.py:2341
+#: erpnext/controllers/accounts_controller.py:907
+#: erpnext/controllers/accounts_controller.py:2342
 msgid "Warning"
 msgstr "Avertissement"
 
@@ -57444,7 +57515,7 @@ msgstr "Avertissements"
 msgid "Warranty Claim"
 msgstr "Réclamation de garantie"
 
-#: erpnext/controllers/accounts_controller.py:196
+#: erpnext/controllers/accounts_controller.py:197
 #, python-brace-format
 msgid "We can see {0} is made against {1}. If you want {1}'s outstanding to be updated, uncheck the '{2}' checkbox."
 msgstr "Nous pouvons voir que {0} est fait par rapport à {1}. Si vous souhaitez que le reste à payer de {1} soit mis à jour, décochez la case '{2}'."
@@ -58340,7 +58411,7 @@ msgstr ""
 "Vous importez des données pour la liste de codes : Vous importez des données pour la liste de codes :\n"
 "   Importation de données pour la liste de codes : Liste de codes en cours d'importation"
 
-#: erpnext/controllers/accounts_controller.py:4382
+#: erpnext/controllers/accounts_controller.py:4388
 #, python-brace-format
 msgid "You are not allowed to update as per the conditions set in {} Workflow."
 msgstr "Vous n'êtes pas autorisé à mettre à jour d'après les conditions définies dans le flux de travail {}"
@@ -58388,7 +58459,7 @@ msgstr "Vous pouvez lier votre journal avec des transaction spécifiques et ajou
 msgid "You can not enter current voucher in 'Against Journal Entry' column"
 msgstr "Vous ne pouvez pas entrer le bon actuel dans la colonne 'Pour l'Écriture de journal'"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:109
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:167
 msgid "You can only reconcile one bank transaction with several documents or several bank transactions with one document."
 msgstr "Vous pouvez rapprocher une transaction bancaire avec plusieurs document ou plusieurs transactions bancaires avec un document."
 
@@ -58419,7 +58490,7 @@ msgstr "Vous pouvez le définir comme un nom de machine ou un type d'opération.
 msgid "You can set up the rule to split the transaction across multiple accounts."
 msgstr "Vous pouvez configurer la règle pour répartir la transaction sur plusieurs comptes."
 
-#: erpnext/controllers/accounts_controller.py:216
+#: erpnext/controllers/accounts_controller.py:217
 #, python-brace-format
 msgid "You can use {0} to reconcile against {1} later."
 msgstr "Vous pouvez utiliser {0} pour effectuer le rapprochement par rapport à {1} plus tard."
@@ -58498,7 +58569,7 @@ msgstr "Vous n'avez pas la permission d'importer des transactions bancaires"
 msgid "You do not have permission to modify GL Entries."
 msgstr "Vous n'avez pas la permission de modifier les écritures du grand livre."
 
-#: erpnext/controllers/accounts_controller.py:4358
+#: erpnext/controllers/accounts_controller.py:4364
 #, python-brace-format
 msgid "You do not have permissions to {} items in a {}."
 msgstr "Vous n'avez pas l'autorisation de {} des articles dans un·e {}"
@@ -58511,11 +58582,11 @@ msgstr "Vous n'avez pas assez de points de fidélité à échanger"
 msgid "You don't have enough points to redeem."
 msgstr "Vous n'avez pas assez de points disponibles"
 
-#: erpnext/controllers/accounts_controller.py:4838
+#: erpnext/controllers/accounts_controller.py:4826
 msgid "You don't have permission to create a Company Address. Please contact your System Manager."
 msgstr "Vous n'avez pas la permission de créer une adresse de société. Veuillez contacter votre administrateur système."
 
-#: erpnext/controllers/accounts_controller.py:4817
+#: erpnext/controllers/accounts_controller.py:4805
 msgid "You don't have permission to update Company details. Please contact your System Manager."
 msgstr "Vous n'avez pas la permission de mettre à jour les informations de la société. Veuillez contacter votre administrateur système."
 
@@ -58524,7 +58595,7 @@ msgstr "Vous n'avez pas la permission de mettre à jour les informations de la s
 msgid "You don't have permission to update Received Qty DocField for item {0}"
 msgstr "Vous n'avez pas la permission de mettre à jour le champ Qté reçue pour l'article {0}"
 
-#: erpnext/controllers/accounts_controller.py:4811
+#: erpnext/controllers/accounts_controller.py:4799
 msgid "You don't have permission to update this document. Please contact your System Manager."
 msgstr "Vous n'avez pas la permission de mettre à jour ce document. Veuillez contacter votre administrateur système."
 
@@ -58575,7 +58646,7 @@ msgstr "Vous devez sélectionner un client avant d'ajouter un article."
 msgid "You need to cancel POS Closing Entry {} to be able to cancel this document."
 msgstr "Vous devez annuler l'écriture de clôture de point de vente {} afin de pouvoir annuler ce document."
 
-#: erpnext/controllers/accounts_controller.py:3570
+#: erpnext/controllers/accounts_controller.py:3564
 #, python-brace-format
 msgid "You selected the account group {1} as {2} Account in row {0}. Please select a single account."
 msgstr "Vous avez sélectionné le groupe de comptes {1} comme compte de {2} à la ligne {0}. Veuillez sélectionner un compte final."
@@ -58704,7 +58775,7 @@ msgstr "par {}"
 msgid "cannot be greater than 100"
 msgstr "ne peut pas être supérieure à 100"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:57
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:213
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:73
 msgid "company"
 msgstr "société"
@@ -58713,7 +58784,7 @@ msgstr "société"
 msgid "complete"
 msgstr "terminé"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:58
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:214
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:74
 msgid "cost center"
 msgstr "centre de coût"
@@ -58826,7 +58897,7 @@ msgstr "article_demande_de_materiel"
 msgid "min"
 msgstr "min"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:59
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:215
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:75
 msgid "mode of payment"
 msgstr "Mode de paiement"
@@ -58877,7 +58948,7 @@ msgid "old_parent"
 msgstr "old_parent"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:1298
-#: erpnext/controllers/accounts_controller.py:1507
+#: erpnext/controllers/accounts_controller.py:1508
 msgid "or"
 msgstr "ou"
 
@@ -58991,7 +59062,7 @@ msgctxt "Pricing Rule"
 msgid "sale"
 msgstr "vente"
 
-#: erpnext/controllers/selling_controller.py:951
+#: erpnext/controllers/selling_controller.py:952
 msgid "sales"
 msgstr "Ventes"
 
@@ -59097,7 +59168,7 @@ msgstr "Vous devez sélectionner un compte d'immobilisations en cours dans le ta
 msgid "{0}"
 msgstr "{0}"
 
-#: erpnext/controllers/accounts_controller.py:1321
+#: erpnext/controllers/accounts_controller.py:1322
 #, python-brace-format
 msgid "{0} '{1}' is disabled"
 msgstr "{0} '{1}' est désactivé(e)"
@@ -59112,7 +59183,7 @@ msgstr "{0} '{1}' n'est pas dans l'exercice {2}"
 msgid "{0} ({1}) cannot be greater than planned quantity ({2}) in Work Order {3}"
 msgstr "{0} ({1}) ne peut pas être supérieur à la quantité planifiée ({2}) dans l'ordre de travail {3}"
 
-#: erpnext/controllers/accounts_controller.py:2492
+#: erpnext/controllers/accounts_controller.py:2493
 #, python-brace-format
 msgid "{0} Account not found against Customer {1}."
 msgstr "Compte {0} non trouvé pour le client {1}."
@@ -59275,7 +59346,7 @@ msgstr "{0} est actuellement associé avec une fiche d'évaluation fournisseur {
 msgid "{0} currently has a {1} Supplier Scorecard standing, and RFQs to this supplier should be issued with caution."
 msgstr "{0} est actuellement associée avec une fiche d'évaluation fournisseur {1}. Les appels d'offres pour ce fournisseur doivent être édités avec précaution."
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:126
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:209
 #, python-brace-format
 msgid "{0} documents reconciled"
 msgstr "{0} documents rapprochés"
@@ -59285,7 +59356,7 @@ msgstr "{0} documents rapprochés"
 msgid "{0} does not belong to Company {1}"
 msgstr "{0} n'appartient pas à la Société {1}"
 
-#: erpnext/controllers/accounts_controller.py:359
+#: erpnext/controllers/accounts_controller.py:360
 #, python-brace-format
 msgid "{0} does not belong to the Company {1}."
 msgstr "{0} n'appartient pas à la société {1}."
@@ -59331,7 +59402,7 @@ msgstr "{0} a été utilisé {1} fois. La quantité autorisée est dépassée."
 msgid "{0} hours"
 msgstr "{0} heures"
 
-#: erpnext/controllers/accounts_controller.py:2850
+#: erpnext/controllers/accounts_controller.py:2851
 #, python-brace-format
 msgid "{0} in row {1}"
 msgstr "{0} dans la ligne {1}"
@@ -59348,7 +59419,7 @@ msgstr "{0} est une dimension analytique obligatoire. <br>Veuillez définir une 
 msgid "{0} is added multiple times on rows: {1}"
 msgstr "{0} a été ajouté plusieurs fois aux lignes: {1}"
 
-#: erpnext/controllers/accounts_controller.py:177
+#: erpnext/controllers/accounts_controller.py:178
 #, python-brace-format
 msgid "{0} is blocked so this transaction cannot proceed"
 msgstr "{0} est bloqué donc cette transaction ne peut pas continuer"
@@ -59386,7 +59457,7 @@ msgstr "{0} est obligatoire pour le compte {1}"
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}"
 msgstr "{0} est obligatoire. Peut-être que l'enregistrement de devise n'est pas créé pour {1} à {2}"
 
-#: erpnext/controllers/accounts_controller.py:3526
+#: erpnext/controllers/accounts_controller.py:3520
 #, python-brace-format
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}."
 msgstr "{0} est obligatoire. Peut-être qu'un enregistrement de Taux de change n'est pas créé pour {1} et {2}."
@@ -59553,7 +59624,7 @@ msgstr "{0} {1} Manuallement"
 msgid "{0} {1} Partially Reconciled"
 msgstr "{0} {1} partiellement rapproché(e)"
 
-#: erpnext/accounts/doctype/payment_order/payment_order.py:185
+#: erpnext/accounts/doctype/payment_order/payment_order.py:236
 #, python-brace-format
 msgid "{0} {1} created"
 msgstr "{0} {1} créé"
@@ -59590,6 +59661,11 @@ msgstr "{0} {1} a été modifié. Veuillez actualiser."
 #, python-brace-format
 msgid "{0} {1} is allocated twice in this Bank Transaction"
 msgstr "{0} {1} est alloué deux fois dans cette transaction bancaire"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:82
+#, python-brace-format
+msgid "{0} {1} is already allocated in Bank Transaction {2}"
+msgstr "{0} {1} est déjà alloué dans la transaction bancaire {2}"
 
 #: erpnext/edi/doctype/common_code/common_code.py:54
 #, python-brace-format
@@ -59777,7 +59853,7 @@ msgstr "{0}: Seul le Parent peut être de type {1}"
 msgid "{0}: {1}"
 msgstr "{0} : {1}"
 
-#: erpnext/controllers/accounts_controller.py:550
+#: erpnext/controllers/accounts_controller.py:551
 #, python-brace-format
 msgid "{0}: {1} does not belong to the Company: {2}"
 msgstr "{0} : {1} n'appartient pas à la Société {2}"
@@ -59871,7 +59947,7 @@ msgstr "{} {} est déjà lié à un autre {}"
 msgid "{} {} is already linked with {} {}"
 msgstr "{} {} est déjà lié avec {} {}"
 
-#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:863
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:867
 #, python-brace-format
 msgid "{} {} is not affecting bank account {}"
 msgstr "{} {} n'affecte pas le compte bancaire {}"
