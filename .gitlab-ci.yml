@@ -102,14 +102,17 @@ docker:
 
     - echo "Building Docker image..."
     - |
-      docker build \
+      docker buildx build \
         --build-arg=FRAPPE_PATH=https://gitlab.com/dokos/dodock \
         --build-arg=FRAPPE_BRANCH=${FRAPPE_BRANCH:-${DODOCK_BRANCH:-$APPS_BRANCH}} \
         --build-arg=PYTHON_VERSION=${PYTHON_VERSION} \
         --build-arg=NODE_VERSION=${NODE_VERSION} \
         --secret=id=apps_json,src=apps.json \
         --tag=$IMAGE_NAME \
-        --file=images/custom/Containerfile .
+        --file=images/custom/Containerfile . \
+        > /tmp/docker-build.log 2>&1
+    - head -n 100 /tmp/docker-build.log
+    - tail -n 100 /tmp/docker-build.log
 
     - echo "Logging in to registry $CI_REGISTRY"
     - /tmp/build.sh login
@@ -130,6 +133,12 @@ docker:
         N=$(/tmp/build.sh get-image-name latest);
         echo "Pushing image $N"; docker tag "$IMAGE_NAME" "$N"; docker push "$N";
       fi
+
+  artifacts:
+    paths:
+      - /tmp/docker-build.log
+    expire_in: 1 month
+  timeout: 2h
 
 
 semgrep:
