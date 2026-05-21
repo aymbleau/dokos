@@ -152,6 +152,14 @@ class BankTransaction(StatusUpdater):
 		self.set_status(update=True)
 
 	def before_cancel(self):
+		# @dokos: collect linked payment orders before clearing entries
+		self._payment_order_names_to_update: set[str] = set()
+		for entry in self.payment_entries:
+			if entry.payment_document == "Payment Entry":
+				po_name = frappe.db.get_value("Payment Entry", entry.payment_entry, "payment_order")
+				if po_name:
+					self._payment_order_names_to_update.add(po_name)
+
 		for entry in self.payment_entries:
 			self.set_unreconciled_amount(entry, False)
 		self.payment_entries = []
@@ -166,6 +174,12 @@ class BankTransaction(StatusUpdater):
 			self.delink_payment_entry(payment_entry)
 
 		self.set_status()
+		self._update_linked_payment_orders()  # @dokos
+
+	def _update_linked_payment_orders(self) -> None:  # @dokos
+		for po_name in getattr(self, "_payment_order_names_to_update", set()):
+			po = frappe.get_doc("Payment Order", po_name)
+			po.check_execution_status()
 
 	def add_payment_entries(self, vouchers, is_new_voucher: bool = False):
 		"""
@@ -633,16 +647,6 @@ def unreconcile_transaction_entry(bank_transaction_id: str | int, voucher_type: 
 				bank_transaction.save()
 
 	return {"success": True}
-
-
-def get_clearance_details(transaction, payment_entry, bt_allocations, gl_entries, gl_bank_account):
-	"""
-	There should only be one bank gl entry for a voucher, except for JE.
-	For JE, there can be multiple bank gl entries for the same account.
-	In this case, the allocable_amount will be the sum of amounts of all gl entries of the account.
-	There will be no gl entry for a Bank Transaction so return the unallocated amount.
-	Should only clear the voucher if all bank gl entries are allocated.
-	"""
 
 
 def get_bank_transaction_balance_on(bank_account, date):
