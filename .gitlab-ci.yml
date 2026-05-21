@@ -65,6 +65,12 @@ tests:
     - bench generate-pot-file --app erpnext
     - bench update-po-files --app erpnext --locale fr
 
+  artifacts:
+    when: always
+    paths:
+      - bench_start.log
+    expire_in: 1 week
+
 docker:
   stage: Build
   rules:
@@ -148,6 +154,7 @@ semgrep:
   before_script:
     - git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
   script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
+  needs: []
 
   rules:
   - if: $CI_MERGE_REQUEST_IID
