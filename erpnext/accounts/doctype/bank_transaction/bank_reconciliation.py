@@ -32,6 +32,162 @@ def reconcile(bank_transactions: str | list, documents: str | list):
 	bank_reconciliation.reconcile()
 
 
+@frappe.whitelist()
+def reconcile_from_payment_order(bank_transaction_name: str, payment_order_name: str) -> None:  # @dokos
+	PaymentOrderReconciliation(bank_transaction_name, payment_order_name).reconcile()
+
+
+class PaymentOrderReconciliation:  # @dokos
+	"""
+	Reconcile all vouchers linked to a Payment Order with a Bank Transaction.
+
+	Flow:
+	  - If Payment Entries already exist for the order (created via make_payments_in_batch),
+	    reconcile those PEs with the bank transaction.
+	  - If no PEs exist (direct SEPA flow), create a PE per supplier group, then reconcile.
+	Warns if some vouchers are already fully reconciled; errors on double-allocation.
+	"""
+
+	def __init__(self, bank_transaction_name: str, payment_order_name: str) -> None:
+		self.payment_order = frappe.get_doc("Payment Order", payment_order_name)
+		self.bank_transaction = frappe.get_doc("Bank Transaction", bank_transaction_name)
+		self._validate()
+
+	def _validate(self) -> None:
+		if self.payment_order.docstatus != 1:
+			frappe.throw(
+				_("Payment Order {0} must be submitted before reconciliation").format(
+					frappe.bold(self.payment_order.name)
+				)
+			)
+		if self.payment_order.payment_order_type not in ("Purchase Invoice", "Payment Entry"):
+			frappe.throw(
+				_(
+					"Reconciliation from Payment Order is only supported for Purchase Invoice and Payment Entry types"
+				)
+			)
+
+	def _get_existing_payment_entries(self) -> list[dict]:
+		return frappe.get_all(
+			"Payment Entry",
+			filters={"payment_order": self.payment_order.name, "docstatus": 1},
+			fields=["name", "paid_amount", "unreconciled_amount"],
+		)
+
+	def _check_double_allocation(self, voucher_names: list[str]) -> None:
+		already_in_bt = {row.payment_entry for row in self.bank_transaction.payment_entries}
+		duplicates = [v for v in voucher_names if v in already_in_bt]
+		if duplicates:
+			frappe.throw(
+				_("{0} {1} is already allocated in Bank Transaction {2}").format(
+					_("Payment Entry"),
+					", ".join(duplicates),
+					frappe.bold(self.bank_transaction.name),
+				)
+			)
+
+	def _create_payment_entries_for_invoices(self) -> list:
+		from itertools import groupby
+
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+
+		created = []
+		sorted_refs = sorted(self.payment_order.references, key=lambda r: r.supplier or "")
+
+		for supplier, group in groupby(sorted_refs, key=lambda r: r.supplier):
+			refs = list(group)
+			pe = get_payment_entry(
+				"Purchase Invoice",
+				refs[0].reference_name,
+				party_amount=sum(flt(r.amount) for r in refs),
+				bank_account=self.payment_order.account,
+				reference_date=self.payment_order.posting_date,
+			)
+			supplier_doc = frappe.get_cached_doc("Supplier", supplier)
+			pe.mode_of_payment = supplier_doc.mode_of_payment
+			pe.reference_no = self.payment_order.name
+			pe.reference_date = self.payment_order.posting_date
+
+			for ref in refs[1:]:
+				pe.append(
+					"references",
+					{
+						"reference_doctype": ref.reference_doctype,
+						"reference_name": ref.reference_name,
+						"allocated_amount": ref.amount,
+					},
+				)
+
+			pe.payment_order = self.payment_order.name
+			pe.insert()
+			pe.submit()
+			pe.reload()
+			created.append(pe)
+
+		return created
+
+	def _build_vouchers(self) -> list[dict]:
+		existing_pes = self._get_existing_payment_entries()
+
+		if existing_pes:
+			already_reconciled = [pe.name for pe in existing_pes if flt(pe.unreconciled_amount) <= 0]
+			if already_reconciled:
+				frappe.msgprint(
+					_("Already fully reconciled: {0}").format(", ".join(already_reconciled)),
+					alert=True,
+				)
+
+			to_reconcile = [pe for pe in existing_pes if flt(pe.unreconciled_amount) > 0]
+			self._check_double_allocation([pe.name for pe in to_reconcile])
+
+			return [
+				{
+					"payment_doctype": "Payment Entry",
+					"payment_name": pe.name,
+					"amount": flt(pe.unreconciled_amount),
+				}
+				for pe in to_reconcile
+			]
+		else:
+			created_pes = self._create_payment_entries_for_invoices()
+			self._check_double_allocation([pe.name for pe in created_pes])
+
+			return [
+				{
+					"payment_doctype": "Payment Entry",
+					"payment_name": pe.name,
+					"amount": flt(pe.paid_amount),
+				}
+				for pe in created_pes
+			]
+
+	def reconcile(self) -> None:
+		import json
+
+		from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+			reconcile_vouchers,
+		)
+
+		vouchers = self._build_vouchers()
+		if not vouchers:
+			frappe.throw(
+				_("Nothing to reconcile for Payment Order {0}").format(frappe.bold(self.payment_order.name))
+			)
+
+		total_amount = sum(flt(v["amount"]) for v in vouchers)
+		if flt(self.bank_transaction.unallocated_amount) < total_amount:
+			frappe.throw(
+				_("Unallocated amount ({0}) is less than voucher total ({1})").format(
+					self.bank_transaction.unallocated_amount, total_amount
+				)
+			)
+
+		reconcile_vouchers(self.bank_transaction.name, json.dumps(vouchers))
+
+		self.payment_order.reload()
+		self.payment_order.check_execution_status()
+
+
 class BankReconciliation:
 	def __init__(self, bank_transactions: str | list, documents: str | list):
 		self.bank_transactions = (
