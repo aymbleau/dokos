@@ -201,7 +201,7 @@ class PaymentRequest(Document):
 
 		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 		if not hasattr(ref_doc, "order_type") or ref_doc.order_type != "Shopping Cart":
-			ref_amount = get_amount(ref_doc, self.payment_account)  # @dokos
+			ref_amount = get_amount(ref_doc, self.get_payment_account())  # @dokos
 			if not ref_amount:
 				frappe.throw(_("Payment Entry is already created"))
 
