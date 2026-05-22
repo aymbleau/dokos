@@ -561,6 +561,13 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 	DOWN_PAYMENT_ACCOUNT = "_Test Down Payment - _TC"
 
 	def setUp(self):
+		self.load_test_records("Sales Invoice")
+		create_account(
+			account_name="_Test Down Payment",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Receivable",
+		)
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
@@ -819,6 +826,105 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		self.assertAlmostEqual(max_amount, 576.0, places=1)
 		self.assertGreater(max_amount, 540.0)
 
+	def test_down_payment_subsequent_suggestions(self):
+		"""
+		Issue 3: When down payment is partially allocated on a progress invoice,
+		only the remaining balance should be suggested on subsequent invoices.
+		Once fully allocated, it shouldn't be suggested at all.
+		"""
+		so = self._create_sales_order_with_multi_vat()
+
+		# Create down payment Sales Invoice (30% of Grand Total)
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			dp_si = so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+
+		dp_si.insert()
+		dp_si.submit()
+
+		# Pay it fully
+		pe = get_payment_entry("Sales Invoice", dp_si.name, bank_account="_Test Bank - _TC")
+		pe.reference_no = "dp-subsequent-test"
+		pe.reference_date = nowdate()
+		pe.paid_from_account_currency = dp_si.currency
+		pe.paid_to_account_currency = dp_si.currency
+		pe.source_exchange_rate = 1
+		pe.target_exchange_rate = 1
+		pe.paid_amount = abs(dp_si.outstanding_amount)
+		pe.received_amount = abs(dp_si.outstanding_amount)
+		pe.insert()
+		pe.submit()
+
+		# Create progress invoice 1
+		pi1 = so_make_sales_invoice(so.name)
+		pi1.allocate_advances_automatically = 0
+		pi1.items = pi1.items[:2]  # Keep first 2 items
+		pi1.insert()
+
+		# Get suggested advances
+		pi1.reload()
+		advance_entries = pi1.get_advance_entries()
+		self.assertEqual(len(advance_entries), 1)
+		adv = advance_entries[0]
+
+		# Allocate only part of it (e.g., 200 out of total grand_total of dp_si)
+		total_dp_amount = flt(adv.amount)
+		self.assertGreater(total_dp_amount, 200.0)
+
+		pi1.append(
+			"advances",
+			{
+				"reference_type": adv.reference_type,
+				"reference_name": adv.reference_name,
+				"reference_row": adv.reference_row,
+				"advance_amount": total_dp_amount,
+				"allocated_amount": 200.0,
+			},
+		)
+		pi1.save()
+		pi1.submit()
+
+		# Create progress invoice 2
+		pi2 = so_make_sales_invoice(so.name)
+		pi2.allocate_advances_automatically = 0
+		pi2.items = pi2.items[:2]  # Keep next 2 items
+		pi2.insert()
+
+		pi2.reload()
+		advance_entries_2 = pi2.get_advance_entries()
+		self.assertEqual(len(advance_entries_2), 1)
+		adv2 = advance_entries_2[0]
+
+		# The suggested amount should be total_dp_amount - 200
+		self.assertAlmostEqual(flt(adv2.amount), total_dp_amount - 200.0, places=2)
+
+		# Allocate the remaining amount
+		remaining_amount = total_dp_amount - 200.0
+		pi2.append(
+			"advances",
+			{
+				"reference_type": adv2.reference_type,
+				"reference_name": adv2.reference_name,
+				"reference_row": adv2.reference_row,
+				"advance_amount": remaining_amount,
+				"allocated_amount": remaining_amount,
+			},
+		)
+		pi2.save()
+		pi2.submit()
+
+		# Create progress invoice 3
+		pi3 = so_make_sales_invoice(so.name)
+		pi3.allocate_advances_automatically = 0
+		pi3.insert()
+
+		pi3.reload()
+		advance_entries_3 = pi3.get_advance_entries()
+		# The down payment is fully allocated, so it should not be proposed anymore!
+		self.assertEqual(len(advance_entries_3), 0)
+
 
 class TestDownPaymentFallback(ERPNextTestSuite):
 	"""
@@ -843,6 +949,12 @@ class TestDownPaymentFallback(ERPNextTestSuite):
 	VAT_ACCOUNT = "_Test Account VAT - _TC"
 
 	def setUp(self):
+		create_account(
+			account_name="_Test Down Payment",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Receivable",
+		)
 		frappe.db.set_value(
 			"Company",
 			"_Test Company",
@@ -917,6 +1029,7 @@ class TestDownPaymentFallback(ERPNextTestSuite):
 		so = frappe.new_doc("Sales Order")
 		so.company = "_Test Company"
 		so.customer = "_Test Customer"
+		so.currency = "INR"
 		so.transaction_date = today()
 		so.delivery_date = add_days(today(), 10)
 		so.order_type = "Sales"
@@ -1035,6 +1148,61 @@ class TestDownPaymentFallback(ERPNextTestSuite):
 		# net_total = 900 INR (after 10% discount) → 30% = 270 INR
 		expected = flt(0.30 * so.net_total, 2)
 		self.assertAlmostEqual(flt(si.items[0].amount, 2), expected, places=2)
+
+	def test_down_payment_with_vat_validation(self):
+		"""
+		Issue 1: When submitting a final invoice with a VAT down payment,
+		it should not fail validation with "Allocated amount exceeds the remaining down payment balance".
+		"""
+		so = self._create_inr_so_with_item_discount()
+
+		# Create a down payment Sales Invoice against the Sales Order
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			dp_si = so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+
+		dp_si.insert()
+		dp_si.submit()
+
+		# Pay the down payment invoice fully
+		pe = get_payment_entry("Sales Invoice", dp_si.name, bank_account="_Test Bank - _TC")
+		pe.reference_no = "dp-vat-test"
+		pe.reference_date = nowdate()
+		pe.paid_from_account_currency = dp_si.currency
+		pe.paid_to_account_currency = dp_si.currency
+		pe.source_exchange_rate = 1
+		pe.target_exchange_rate = 1
+		pe.paid_amount = abs(dp_si.outstanding_amount)
+		pe.received_amount = abs(dp_si.outstanding_amount)
+		pe.insert()
+		pe.submit()
+
+		# Create a final Sales Invoice from the Sales Order
+		final_si = so_make_sales_invoice(so.name)
+		final_si.allocate_advances_automatically = 0
+		final_si.insert()
+
+		# Retrieve the advances (which should suggest the payment entry)
+		final_si.reload()
+		advance_entries = final_si.get_advance_entries()
+		self.assertEqual(len(advance_entries), 1)
+
+		adv = advance_entries[0]
+		final_si.append(
+			"advances",
+			{
+				"reference_type": adv.reference_type,
+				"reference_name": adv.reference_name,
+				"reference_row": adv.reference_row,
+				"advance_amount": adv.amount,
+				"allocated_amount": adv.amount,
+			},
+		)
+		final_si.save()
+		# This should submit successfully and NOT raise an error!
+		final_si.submit()
 
 
 class TestDownPaymentPartialAllocation(ERPNextTestSuite):
@@ -1370,3 +1538,170 @@ class TestDownPaymentPartialAllocation(ERPNextTestSuite):
 				f"Got {first_dp_debit} + {second_dp_debit} = {first_dp_debit + second_dp_debit}."
 			),
 		)
+
+
+class TestDownPaymentInclusiveExclusive(ERPNextTestSuite):
+	DOWN_PAYMENT_ACCOUNT = "_Test Down Payment - _TC"
+	VAT_ACCOUNT = "_Test Account VAT - _TC"
+
+	def setUp(self) -> None:
+		self.load_test_records("Sales Invoice")
+		create_account(
+			account_name="_Test Down Payment",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Receivable",
+		)
+		frappe.db.set_value(
+			"Company",
+			"_Test Company",
+			{
+				"default_advance_received_account": self.DOWN_PAYMENT_ACCOUNT,
+				"default_advance_received_percentage": 30,
+				"default_advance_received_label": "Down Payment",
+				"default_advance_received_uom": "_Test UOM",
+			},
+		)
+		frappe.db.set_value("Account", self.DOWN_PAYMENT_ACCOUNT, "account_type", "Receivable")
+		frappe.clear_document_cache("Company", "_Test Company")
+
+		make_item("_Test Taxable Item", {"is_stock_item": 1, "stock_uom": "Nos"})
+
+		self.TEMPLATE_20 = self._get_or_create_item_tax_template(
+			"VAT 20% IE",
+			{self.VAT_ACCOUNT: 20},
+		)
+
+	def _get_or_create_item_tax_template(self, title: str, account_rates: dict) -> str:
+		name = f"{title} - _TC"
+		if frappe.db.exists("Item Tax Template", name):
+			return name
+		tmpl = frappe.new_doc("Item Tax Template")
+		tmpl.title = title
+		tmpl.company = "_Test Company"
+		for account, rate in account_rates.items():
+			tmpl.append("taxes", {"tax_type": account, "tax_rate": rate})
+		tmpl.insert(ignore_permissions=True)
+		return tmpl.name
+
+	def _create_sales_order(self, inclusive: bool, with_discount: bool = False) -> "Document":
+		so = frappe.new_doc("Sales Order")
+		so.company = "_Test Company"
+		so.customer = "_Test Customer"
+		so.currency = "INR"
+		so.transaction_date = today()
+		so.delivery_date = add_days(today(), 10)
+		so.order_type = "Sales"
+
+		item_rate = 1200.0 if inclusive else 1000.0
+		discount_percentage = 10.0 if with_discount else 0.0
+		discount_amount = 120.0 if (with_discount and inclusive) else (100.0 if with_discount else 0.0)
+		rate_after_discount = (
+			1080.0 if (with_discount and inclusive) else (900.0 if with_discount else item_rate)
+		)
+
+		so.append(
+			"items",
+			{
+				"item_code": "_Test Taxable Item",
+				"warehouse": "_Test Warehouse - _TC",
+				"qty": 1,
+				"price_list_rate": item_rate,
+				"rate": rate_after_discount,
+				"discount_percentage": discount_percentage,
+				"discount_amount": discount_amount,
+				"delivery_date": add_days(today(), 10),
+				"item_tax_template": self.TEMPLATE_20,
+			},
+		)
+
+		so.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": self.VAT_ACCOUNT,
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "VAT 20%",
+				"rate": 20,
+				"included_in_print_rate": 1 if inclusive else 0,
+			},
+		)
+
+		so.insert()
+		so.submit()
+		so.reload()
+		return so
+
+	def _test_flow(self, inclusive: bool, with_discount: bool) -> None:
+		so = self._create_sales_order(inclusive=inclusive, with_discount=with_discount)
+
+		# Make down payment invoice
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			dp_si = so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+
+		dp_si.insert()
+		dp_si.submit()
+
+		expected_grand_total = 324.0 if with_discount else 360.0
+		self.assertAlmostEqual(flt(dp_si.grand_total, 2), expected_grand_total, places=2)
+
+		# Pay down payment invoice fully
+		pe = get_payment_entry("Sales Invoice", dp_si.name, bank_account="_Test Bank - _TC")
+		pe.reference_no = f"dp-test-{'inc' if inclusive else 'exc'}-{'disc' if with_discount else 'nodisc'}"
+		pe.reference_date = nowdate()
+		pe.paid_from_account_currency = dp_si.currency
+		pe.paid_to_account_currency = dp_si.currency
+		pe.source_exchange_rate = 1
+		pe.target_exchange_rate = 1
+		pe.paid_amount = abs(dp_si.outstanding_amount)
+		pe.received_amount = abs(dp_si.outstanding_amount)
+		pe.insert()
+		pe.submit()
+
+		# Create a final Sales Invoice from the Sales Order
+		final_si = so_make_sales_invoice(so.name)
+		final_si.allocate_advances_automatically = 0
+		final_si.insert()
+
+		final_si.reload()
+		advance_entries = final_si.get_advance_entries()
+		self.assertEqual(len(advance_entries), 1)
+
+		adv = advance_entries[0]
+		self.assertAlmostEqual(flt(adv.amount), expected_grand_total, places=2)
+
+		final_si.append(
+			"advances",
+			{
+				"reference_type": adv.reference_type,
+				"reference_name": adv.reference_name,
+				"reference_row": adv.reference_row,
+				"advance_amount": adv.amount,
+				"allocated_amount": adv.amount,
+			},
+		)
+		final_si.save()
+		final_si.submit()
+
+		# Verify final invoice outstanding amount
+		# Expected final invoice grand total = 1080.0 if with_discount else 1200.0
+		# Allocated advance = 324.0 if with_discount else 360.0
+		# Outstanding = 756.0 if with_discount else 840.0
+		expected_final_outstanding = 756.0 if with_discount else 840.0
+		final_si.reload()
+		self.assertAlmostEqual(flt(final_si.outstanding_amount, 2), expected_final_outstanding, places=2)
+
+	def test_down_payment_exclusive_tax_no_discount(self) -> None:
+		self._test_flow(inclusive=False, with_discount=False)
+
+	def test_down_payment_exclusive_tax_with_discount(self) -> None:
+		self._test_flow(inclusive=False, with_discount=True)
+
+	def test_down_payment_inclusive_tax_no_discount(self) -> None:
+		self._test_flow(inclusive=True, with_discount=False)
+
+	def test_down_payment_inclusive_tax_with_discount(self) -> None:
+		self._test_flow(inclusive=True, with_discount=True)

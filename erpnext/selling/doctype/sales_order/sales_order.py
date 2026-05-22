@@ -1479,7 +1479,11 @@ def make_sales_invoice(
 
 			if use_fallback:
 				# Single line on net_total; taxes are preserved so VAT is re-computed on the SI
-				dp_amount = (dp_percentage / 100.0) * flt(source.net_total)
+				# But if there are inclusive taxes, the item rate in the SI includes the tax, so we must base it on grand_total
+				if any(tax.included_in_print_rate for tax in source.get("taxes") or []):
+					dp_amount = (dp_percentage / 100.0) * flt(source.grand_total)
+				else:
+					dp_amount = (dp_percentage / 100.0) * flt(source.net_total)
 				target.append(
 					"items",
 					{
