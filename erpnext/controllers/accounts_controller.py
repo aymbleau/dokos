@@ -1685,6 +1685,46 @@ class AccountsController(TransactionBase):
 					res.append(down_payments_pe)
 		# @dokos
 
+		# @dokos: Down payments filtering for already allocated amounts on other submitted invoices
+		if self.doctype in ("Sales Invoice", "Purchase Invoice"):
+			for entry in res:
+				if (
+					entry.get("reference_type") == "Payment Entry"
+					and entry.get("against_order")
+					and frappe.db.get_value(
+						self.doctype, entry.get("against_order"), "is_down_payment_invoice"
+					)
+				):
+					# It is a down payment payment entry!
+					# Query already allocated amounts on other submitted invoices of the same doctype
+					advance_table = (
+						"Sales Invoice Advance"
+						if self.doctype == "Sales Invoice"
+						else "Purchase Invoice Advance"
+					)
+					allocated_table = frappe.qb.DocType(advance_table)
+					parent_table = frappe.qb.DocType(self.doctype)
+
+					query = (
+						frappe.qb.from_(allocated_table)
+						.inner_join(parent_table)
+						.on(allocated_table.parent == parent_table.name)
+						.select(Sum(allocated_table.allocated_amount))
+						.where(allocated_table.reference_name == entry.get("reference_name"))
+						.where(allocated_table.reference_type == "Payment Entry")
+						.where(allocated_table.reference_row == entry.get("reference_row"))
+						.where(parent_table.docstatus == 1)
+					)
+					if self.name:
+						query = query.where(parent_table.name != self.name)
+
+					already_allocated = flt(query.run()[0][0] or 0)
+					entry["amount"] = flt(entry.get("amount", 0)) - already_allocated
+
+			# Filter out any entries that are fully allocated (remaining amount <= 0)
+			res = [entry for entry in res if flt(entry.get("amount", 0)) > 0.005]
+		# @dokos
+
 		return res
 
 	def is_inclusive_tax(self):
@@ -3218,16 +3258,22 @@ class AccountsController(TransactionBase):
 			if not down_payment_accounts:
 				continue
 
-			# Total amounts recorded on the down payment account in the down payment invoice
+			# Total amounts recorded on the party account (which is always TTC)
 			total_dp_amount_acc = sum(
-				flt(entry[dp_acc_cur_field])
+				flt(
+					entry[
+						"debit_in_account_currency"
+						if self.doctype == "Sales Invoice"
+						else "credit_in_account_currency"
+					]
+				)
 				for entry in dp_invoice_gl_entries
-				if entry["account"] in down_payment_accounts
+				if entry["account"] == party_account
 			)
 			total_dp_amount_comp = sum(
-				flt(entry[dp_comp_cur_field])
+				flt(entry["debit" if self.doctype == "Sales Invoice" else "credit"])
 				for entry in dp_invoice_gl_entries
-				if entry["account"] in down_payment_accounts
+				if entry["account"] == party_account
 			)
 
 			if not total_dp_amount_acc:
