@@ -818,6 +818,7 @@ class POSInvoice(SalesInvoice):
 					pay_req: PaymentRequest = self.get_new_payment_request(
 						pay, recipient=self.contact_mobile
 					)  # @dokos
+					pay_req.insert(ignore_permissions=True)  # @dokos
 					pay_req.submit()
 				else:
 					pay_req.request_phone_payment()
@@ -839,6 +840,7 @@ class POSInvoice(SalesInvoice):
 					pay_req: PaymentRequest = self.get_new_payment_request(
 						pay, recipient=customer.email_id
 					)  # @dokos
+					pay_req.insert(ignore_permissions=True)  # @dokos
 					pay_req.submit()  # @dokos
 
 				from payments.payment_gateways.doctype.sumup_settings.sumup_settings import (
