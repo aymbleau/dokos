@@ -201,7 +201,7 @@ class PaymentRequest(Document):
 
 		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 		if not hasattr(ref_doc, "order_type") or ref_doc.order_type != "Shopping Cart":
-			ref_amount = get_amount(ref_doc)
+			ref_amount = get_amount(ref_doc, self.payment_account)  # @dokos
 			if not ref_amount:
 				frappe.throw(_("Payment Entry is already created"))
 
@@ -1520,8 +1520,11 @@ def get_gateway_details(args):  # nosemgrep @dokos
 
 def get_payment_gateway_account(args):
 	return frappe.db.get_value(
-		"Payment Gateway Account", args, ["name", "payment_gateway", "payment_channel"], as_dict=1
-	)
+		"Payment Gateway Account",
+		args,
+		["name", "payment_gateway", "payment_channel", "payment_account"],
+		as_dict=1,
+	)  # @dokos
 
 
 @frappe.whitelist()
