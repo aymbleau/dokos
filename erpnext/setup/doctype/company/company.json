@@ -1038,6 +1038,25 @@
   {
    "fieldname": "column_break_zqmp",
    "fieldtype": "Column Break"
+  },
+  {
+   "description": "This label will be added by default when creating a down payment invoice",
+   "fieldname": "default_advance_received_label",
+   "fieldtype": "Data",
+   "label": "Default Advance Received Label"
+  },
+  {
+   "default": "30",
+   "fieldname": "default_advance_received_percentage",
+   "fieldtype": "Percent",
+   "label": "Default Advance Received Percentage"
+  },
+  {
+   "default": "Unit",
+   "fieldname": "default_advance_received_uom",
+   "fieldtype": "Link",
+   "label": "Default Advance Received UOM",
+   "options": "UOM"
   }
  ],
  "grid_page_length": 50,
