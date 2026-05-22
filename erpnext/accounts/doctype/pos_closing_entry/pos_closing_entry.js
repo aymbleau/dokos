@@ -148,8 +148,8 @@ function add_to_sales_invoice_transaction(d, frm) {
 	});
 }
 
-function refresh_payments(d, frm, is_new) {
-	d.payments.forEach((p) => {
+function refresh_payments(payments, frm, is_new) {
+	payments.forEach((p) => {
 		const payment = frm.doc.payment_reconciliation.find(
 			(pay) => pay.mode_of_payment === p.mode_of_payment
 		);
