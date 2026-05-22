@@ -813,12 +813,12 @@ def set_taxes(
 		args.update({"tax_type": "Purchase"})
 
 	# @dokos
-	args.update({"use_for_shopping_cart": bool(use_for_shopping_cart)})
+	args.update({"use_for_shopping_cart": cint(use_for_shopping_cart)})  # type: ignore
 
-	# 1. Check if a tax rule exists
+	# 1. Check if a tax rule exists @dokos
 	tax_template = get_tax_template(posting_date, args)
 
-	# 2. Retrieve default taxes and charges for this party
+	# 2. Retrieve default taxes and charges for this party @dokos
 	doctype = doctype or frappe.form_dict.get("doctype")
 	if not tax_template and doctype:
 		taxes_and_charges_field = frappe.get_meta(doctype).get_field("taxes_and_charges")
