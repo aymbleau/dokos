@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-05-21 02:51+0000\n"
+"POT-Creation-Date: 2026-05-22 01:40+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -6709,7 +6709,7 @@ msgstr "Valeur moyenne des commandes de vente"
 msgid "Average Share Rate"
 msgstr "Taux moyen par action"
 
-#: erpnext/accounts/doctype/subscription/subscription.py:462
+#: erpnext/accounts/doctype/subscription/subscription.py:466
 msgid "Average invoicing"
 msgstr "Facturation moyenne"
 
@@ -16246,7 +16246,7 @@ msgstr "Responsable des livraisons"
 #: erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:150
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:460
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:35
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:44
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
 #: erpnext/accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.js:22
 #: erpnext/accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.py:22
@@ -16544,7 +16544,7 @@ msgstr "Options d'amortissement"
 msgid "Depreciation Posting Date"
 msgstr "Date de comptabilisation de l'amortissement"
 
-#: erpnext/assets/doctype/asset/asset.js:917
+#: erpnext/assets/doctype/asset/asset.js:919
 msgid "Depreciation Posting Date cannot be before Available-for-use Date"
 msgstr "La date de comptabilisation de l'amortissement ne peut pas être avant la date de mise en service"
 
@@ -17705,7 +17705,7 @@ msgstr "Ne pas afficher le numéro de compte dans les rapports"
 msgid "Do not show any symbol like $ etc next to currencies."
 msgstr "Ne pas afficher de symbole comme $ à côté des devises."
 
-#: erpnext/assets/doctype/asset/asset.js:955
+#: erpnext/assets/doctype/asset/asset.js:957
 msgid "Do you really want to restore this scrapped asset?"
 msgstr "Voulez-vous vraiment restaurer cet actif mis au rebut ?"
 
@@ -19348,7 +19348,7 @@ msgstr "Entrez l'email du client"
 msgid "Enter customer's phone number"
 msgstr "Entrez le numéro de téléphone du client"
 
-#: erpnext/assets/doctype/asset/asset.js:926
+#: erpnext/assets/doctype/asset/asset.js:928
 msgid "Enter date to scrap asset"
 msgstr "Saisissez une date de mise au rebut"
 
@@ -25377,7 +25377,7 @@ msgid "Invoice can't be made for zero billing hour"
 msgstr "La facture ne peut pas être faite pour une heure facturée à zéro"
 
 #. Label of a Summary Card Row'Invoiced'
-#: erpnext/accounts/doctype/subscription/subscription.py:457
+#: erpnext/accounts/doctype/subscription/subscription.py:461
 #: erpnext/buying/summary_card/purchase_invoices/purchase_invoices.json
 #: erpnext/selling/summary_card/sales_invoices/sales_invoices.json
 msgid "Invoiced"
@@ -25449,7 +25449,7 @@ msgstr "Jour de facturation"
 msgid "Invoicing Features"
 msgstr "Caractéristiques de la facturation"
 
-#: erpnext/accounts/doctype/subscription/subscription.py:229
+#: erpnext/accounts/doctype/subscription/subscription.py:233
 #, python-brace-format
 msgid "Invoicing error for subscription {0}: {1}"
 msgstr "Erreur de facturation pour l'abonnement {0} : {1}"
@@ -31527,8 +31527,8 @@ msgstr "Aucun"
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:290
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:595
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:607
-#: erpnext/assets/doctype/asset/asset.js:751
-#: erpnext/assets/doctype/asset/asset.js:766
+#: erpnext/assets/doctype/asset/asset.js:753
+#: erpnext/assets/doctype/asset/asset.js:768
 #: erpnext/controllers/buying_controller.py:288
 #: erpnext/selling/doctype/product_bundle/product_bundle.py:78
 msgid "Not Allowed"
@@ -31580,7 +31580,7 @@ msgstr "Introuvable"
 msgid "Not Initiated"
 msgstr "Non initié"
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:820
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:829
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.py:488
 msgid "Not Permitted"
 msgstr "Non autorisé"
@@ -31640,7 +31640,7 @@ msgstr "Vous n'êtes pas autorisé à modifier le compte gelé {0}"
 msgid "Not configured"
 msgstr "Non configuré"
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:718
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:727
 #: erpnext/manufacturing/doctype/work_order/work_order.py:2300
 #: erpnext/manufacturing/doctype/work_order/work_order.py:2535
 #: erpnext/manufacturing/doctype/work_order/work_order.py:2604
@@ -33301,7 +33301,7 @@ msgstr "Encours Total (Devise société)"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/subscription/subscription.json
-#: erpnext/accounts/doctype/subscription/subscription.py:458
+#: erpnext/accounts/doctype/subscription/subscription.py:462
 #: erpnext/accounts/report/accounts_payable/accounts_payable.html:140
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:141
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1201
@@ -33408,7 +33408,7 @@ msgstr "La surfacturation de {} a été ignorée parce que vous avez le rôle {}
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js:90
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:300
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:76
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:85
 #: erpnext/assets/doctype/asset_maintenance_log/asset_maintenance_log.json
 #: erpnext/assets/doctype/asset_maintenance_task/asset_maintenance_task.json
 #: erpnext/buying/summary_card/purchase_invoices/purchase_invoices.json
@@ -33922,7 +33922,7 @@ msgstr "Page {0} sur {1}"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js:98
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:306
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:84
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:93
 #: erpnext/accounts/doctype/subscription/subscription.json
 #: erpnext/accounts/doctype/subscription/subscription_list.js:10
 #: erpnext/accounts/summary_card/payment_entries/payment_entries.json
@@ -34788,7 +34788,7 @@ msgstr "Paramètres du Payeur"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:115
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:119
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice_dashboard.py:26
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:41
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:50
 #: erpnext/accounts/doctype/subscription/subscription.json
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:393
 #: erpnext/buying/doctype/purchase_order/purchase_order_dashboard.py:24
@@ -36878,8 +36878,8 @@ msgstr "Veuillez commencer par sélectionner un client"
 msgid "Please select Existing Company for creating Chart of Accounts"
 msgstr "Veuillez sélectionner une Société Existante pour créer un Plan de Compte"
 
-#: erpnext/assets/doctype/asset/asset.js:752
-#: erpnext/assets/doctype/asset/asset.js:767
+#: erpnext/assets/doctype/asset/asset.js:754
+#: erpnext/assets/doctype/asset/asset.js:769
 msgid "Please select Item Code first"
 msgstr "Veuillez d'abord sélectionner un code d'article"
 
@@ -39838,7 +39838,7 @@ msgstr "La commande fournisseur {0} n'est pas soumis"
 
 #. Name of the Summary Card'Purchase Orders'
 #. Label of the Summary Card'Purchase Orders'
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:933
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:942
 #: erpnext/buying/summary_card/purchase_orders/purchase_orders.json
 msgid "Purchase Orders"
 msgstr "Commandes fournisseur"
@@ -46686,7 +46686,7 @@ msgstr "Sélectionner l'entrepôt"
 msgid "Select the customer or supplier."
 msgstr "Veuillez sélectionner le client ou le fournisseur."
 
-#: erpnext/assets/doctype/asset/asset.js:929
+#: erpnext/assets/doctype/asset/asset.js:931
 msgid "Select the date"
 msgstr "Sélectionner la date"
 
@@ -46769,20 +46769,20 @@ msgstr "Le document sélectionné doit être en état de soumission"
 msgid "Selection error"
 msgstr "Erreur de sélection"
 
-#: erpnext/assets/doctype/asset/asset.js:640
+#: erpnext/assets/doctype/asset/asset.js:642
 msgid "Sell"
 msgstr "Vendre"
 
 #: erpnext/assets/doctype/asset/asset.js:171
-#: erpnext/assets/doctype/asset/asset.js:629
+#: erpnext/assets/doctype/asset/asset.js:631
 msgid "Sell Asset"
 msgstr "Vendre l'actif"
 
-#: erpnext/assets/doctype/asset/asset.js:634
+#: erpnext/assets/doctype/asset/asset.js:636
 msgid "Sell Qty"
 msgstr "Qté de vente"
 
-#: erpnext/assets/doctype/asset/asset.js:650
+#: erpnext/assets/doctype/asset/asset.js:652
 msgid "Sell quantity cannot exceed the asset quantity"
 msgstr "La quantité de vente ne peut pas dépasser la quantité de l'actif"
 
@@ -46791,7 +46791,7 @@ msgstr "La quantité de vente ne peut pas dépasser la quantité de l'actif"
 msgid "Sell quantity cannot exceed the asset quantity. Asset {0} has only {1} item(s)."
 msgstr "La quantité de vente ne peut pas dépasser la quantité de l'actif. L'actif {0} ne possède que {1} article(s)."
 
-#: erpnext/assets/doctype/asset/asset.js:646
+#: erpnext/assets/doctype/asset/asset.js:648
 msgid "Sell quantity must be greater than zero"
 msgstr "La quantité de vente doit être supérieure à zéro"
 
@@ -47679,6 +47679,10 @@ msgstr "Paramètres pour le module Vente"
 msgid "Settled"
 msgstr "Réglé"
 
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:33
+msgid "Settled with Credit Note"
+msgstr "Réglé avec une note de crédit"
+
 #. Option for the 'Status' (Select) field in DocType 'Workstation'
 #: erpnext/manufacturing/doctype/workstation/workstation.json
 msgid "Setup"
@@ -48540,12 +48544,12 @@ msgstr "Les dépenses pour le compte {0} ({1}) entre {2} et {3} ont déjà dépa
 msgid "Spent"
 msgstr "Dépensé"
 
-#: erpnext/assets/doctype/asset/asset.js:690
+#: erpnext/assets/doctype/asset/asset.js:692
 msgid "Split"
 msgstr "Fractionner"
 
 #: erpnext/assets/doctype/asset/asset.js:147
-#: erpnext/assets/doctype/asset/asset.js:674
+#: erpnext/assets/doctype/asset/asset.js:676
 msgid "Split Asset"
 msgstr "Diviser l'article"
 
@@ -48560,7 +48564,7 @@ msgstr "Diviser la perte liées à un paiement anticipé entre un produit et une
 msgid "Split From"
 msgstr "Diviser depuis"
 
-#: erpnext/assets/doctype/asset/asset.js:680
+#: erpnext/assets/doctype/asset/asset.js:682
 msgid "Split Qty"
 msgstr "Qté à diviser"
 
@@ -49695,7 +49699,7 @@ msgstr "Commande de sous-traitance"
 msgid "Subcontracting Order (Draft) will be auto-created on submission of Purchase Order."
 msgstr "Les commandes de sous-traitance (Brouillon) seront créées automatiquement à la validation de la commande fournisseur."
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:976
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:985
 #, python-brace-format
 msgid "Subcontracting Order {0} created."
 msgstr "L'ordre de sous-traitance {0} a été créé."
@@ -49766,7 +49770,7 @@ msgstr "Valider"
 msgid "Submit & Next"
 msgstr "Valider & Suivant"
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:972
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:981
 msgid "Submit Action Failed"
 msgstr "L'action de validation a échoué"
 
@@ -49921,7 +49925,7 @@ msgstr "L'abonnement est à jour"
 msgid "Subscription update error for subscription {0}"
 msgstr "Erreur de génération d'un bon de commande pour l'abonnement {0}"
 
-#: erpnext/accounts/doctype/subscription/subscription.py:515
+#: erpnext/accounts/doctype/subscription/subscription.py:519
 #: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:233
 #: erpnext/selling/doctype/customer/customer_dashboard.py:58
 msgid "Subscriptions"
@@ -52324,7 +52328,7 @@ msgstr "Le niveau le plus bas doit avoir un montant minimum dépensé de 0. Les 
 msgid "The new BOM after replacement"
 msgstr "La nouvelle nomenclature après remplacement"
 
-#: erpnext/accounts/doctype/subscription/subscription.py:491
+#: erpnext/accounts/doctype/subscription/subscription.py:495
 #, python-brace-format
 msgid "The next invoice will be generated on {0}"
 msgstr "La prochaine facture sera générée le {0}"
@@ -52416,7 +52420,7 @@ msgstr "Le compte de rendu de monnaie {} n'appartient pas à la société {}"
 msgid "The selected prices will no longer be active after this date."
 msgstr "Les prix sélectionnés ne seront plus actifs après cette date."
 
-#: erpnext/assets/doctype/asset/asset.js:655
+#: erpnext/assets/doctype/asset/asset.js:657
 msgid "The sell quantity is less than the total asset quantity. The remaining quantity will be split into a new asset. This action cannot be undone. <br><br><b>Do you want to continue?</b>"
 msgstr "La quantité de vente est inférieure à la quantité totale de l'actif. La quantité restante sera divisée dans un nouvel actif. Cette action ne peut pas être annulée. <br><br><b>Voulez-vous continuer ?</b>"
 
@@ -52670,7 +52674,7 @@ msgstr "Résultat du mois en cours"
 msgid "This Month's Summary"
 msgstr "Rapport mensuel"
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:985
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:994
 msgid "This Purchase Order has been fully subcontracted."
 msgstr "Ce bon de commande a été entièrement sous-traité."
 
@@ -52983,16 +52987,16 @@ msgstr "Cet écran n'est pas pris en charge sur les appareils mobiles."
 msgid "This section allows the user to set the Body and Closing text of the Dunning Letter for the Dunning Type based on language, which can be used in Print."
 msgstr "Cette section permet à l'utilisateur de définir le corps du texte et la conclusion de la lettre de relance."
 
-#: erpnext/accounts/doctype/subscription/subscription.py:481
+#: erpnext/accounts/doctype/subscription/subscription.py:485
 #, python-brace-format
 msgid "This subscription has been cancelled on {0}"
 msgstr "Cet abonnement a été annulé le {0}"
 
-#: erpnext/accounts/doctype/subscription/subscription.py:486
+#: erpnext/accounts/doctype/subscription/subscription.py:490
 msgid "This subscription is not active yet.<br>You can activate it by clicking on 'Fetch Subscription Updates' or wait until the next automatic update (once an hour)."
 msgstr "Cet abonnement n'est pas encore actif.<br>Vous pouvez l'activer en cliquant sur 'Vérifier si l'abonnement est à jour' ou attendre jusqu'à la prochaine mise à jour automatique (toutes les heures)."
 
-#: erpnext/accounts/doctype/subscription/subscription.py:477
+#: erpnext/accounts/doctype/subscription/subscription.py:481
 #, python-brace-format
 msgid "This subscription will be cancelled on {0}"
 msgstr "Cet abonnement sera annulé le {0}"
@@ -53624,7 +53628,7 @@ msgstr "A l'actionnaire"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry_list.js:47
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js:73
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:60
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:69
 #: erpnext/selling/doctype/quotation/quotation_list.js:41
 #: erpnext/selling/doctype/sales_order/sales_order_list.js:78
 msgid "To Submit"
@@ -53685,8 +53689,8 @@ msgstr "Pour autoriser la sur-réception/sur-livraison, mettez à jour  la 'Tol�
 #. Label of the delivered_by_supplier (Check) field in DocType 'Purchase Order
 #. Item'
 #: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
-msgid "To be delivered to customer"
-msgstr "À livrer à la clientèle"
+msgid "To be Delivered to Customer"
+msgstr "À livrer au client"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:591
 #, python-brace-format
@@ -55656,7 +55660,7 @@ msgstr "Risque sans nom"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js:81
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:297
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:68
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js:77
 #: erpnext/accounts/doctype/subscription/subscription.json
 #: erpnext/buying/summary_card/purchase_invoices/purchase_invoices.json
 #: erpnext/selling/summary_card/sales_invoices/sales_invoices.json
