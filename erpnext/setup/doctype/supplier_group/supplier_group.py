@@ -16,8 +16,9 @@ class SupplierGroup(NestedSet):
 	from typing import TYPE_CHECKING
 
 	if TYPE_CHECKING:
-		from erpnext.accounts.doctype.party_account.party_account import PartyAccount
 		from frappe.types import DF
+
+		from erpnext.accounts.doctype.party_account.party_account import PartyAccount
 
 		accounts: DF.Table[PartyAccount]
 		is_group: DF.Check
@@ -74,7 +75,7 @@ class SupplierGroup(NestedSet):
 		NestedSet.validate_if_child_exists(self)
 		frappe.utils.nestedset.update_nsm(self)
 
-	def update_user_role(self):
+	def update_user_role(self):  # @dokos
 		supplier_has_role_profile = frappe.get_meta("Supplier").has_field("role_profile_name")
 		fields = ["name", "role_profile_name"] if supplier_has_role_profile else ["name"]
 		for supplier in frappe.get_all(
@@ -88,3 +89,13 @@ class SupplierGroup(NestedSet):
 				if supplier_has_role_profile
 				else self.role_profile_name,
 			)
+
+
+def get_parent_supplier_groups(supplier_group):
+	lft, rgt = frappe.db.get_value("Supplier Group", supplier_group, ["lft", "rgt"])
+	return frappe.get_all(
+		"Supplier Group",
+		filters=[["lft", "<=", lft], ["rgt", ">=", rgt]],
+		fields=["name"],
+		order_by="lft asc",
+	)
