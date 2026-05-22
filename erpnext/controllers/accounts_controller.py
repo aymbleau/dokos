@@ -1687,42 +1687,71 @@ class AccountsController(TransactionBase):
 
 		# @dokos: Down payments filtering for already allocated amounts on other submitted invoices
 		if self.doctype in ("Sales Invoice", "Purchase Invoice"):
-			for entry in res:
-				if (
-					entry.get("reference_type") == "Payment Entry"
-					and entry.get("against_order")
-					and frappe.db.get_value(
-						self.doctype, entry.get("against_order"), "is_down_payment_invoice"
-					)
-				):
-					# It is a down payment payment entry!
-					# Query already allocated amounts on other submitted invoices of the same doctype
-					advance_table = (
-						"Sales Invoice Advance"
-						if self.doctype == "Sales Invoice"
-						else "Purchase Invoice Advance"
-					)
-					allocated_table = frappe.qb.DocType(advance_table)
-					parent_table = frappe.qb.DocType(self.doctype)
+			advance_table_name = (
+				"Sales Invoice Advance" if self.doctype == "Sales Invoice" else "Purchase Invoice Advance"
+			)
 
-					query = (
-						frappe.qb.from_(allocated_table)
-						.inner_join(parent_table)
-						.on(allocated_table.parent == parent_table.name)
-						.select(Sum(allocated_table.allocated_amount))
-						.where(allocated_table.reference_name == entry.get("reference_name"))
-						.where(allocated_table.reference_type == "Payment Entry")
-						.where(allocated_table.reference_row == entry.get("reference_row"))
-						.where(parent_table.docstatus == 1)
+			# Batch check which against_order values point to down payment invoices of this doctype.
+			# Covers both Payment Entry and Journal Entry advances (fixes JE gap).
+			candidate_orders = {
+				entry.get("against_order")
+				for entry in res
+				if entry.get("against_order")
+				and entry.get("reference_type") in ("Payment Entry", "Journal Entry")
+			}
+			dp_invoice_set: set = set()
+			if candidate_orders:
+				_dt = frappe.qb.DocType(self.doctype)
+				dp_invoice_set = set(
+					frappe.qb.from_(_dt)
+					.select(_dt.name)
+					.where(_dt.name.isin(list(candidate_orders)))
+					.where(_dt.is_down_payment_invoice == 1)
+					.run(pluck="name")
+				)
+
+			dp_entries = [
+				entry
+				for entry in res
+				if entry.get("against_order") in dp_invoice_set
+				and entry.get("reference_type") in ("Payment Entry", "Journal Entry")
+			]
+
+			# Single batched query: sum allocated_amount per (reference_type, reference_name, reference_row)
+			# across all already-submitted invoices. Using the advance table directly keeps amounts
+			# TTC-consistent regardless of when those invoices were submitted.
+			already_allocated_map: dict = {}
+			if dp_entries:
+				ref_names = list({e.get("reference_name") for e in dp_entries})
+				_adv_dt = frappe.qb.DocType(advance_table_name)
+				_par_dt = frappe.qb.DocType(self.doctype)
+				agg_query = (
+					frappe.qb.from_(_adv_dt)
+					.inner_join(_par_dt)
+					.on(_adv_dt.parent == _par_dt.name)
+					.select(
+						_adv_dt.reference_type,
+						_adv_dt.reference_name,
+						_adv_dt.reference_row,
+						Sum(_adv_dt.allocated_amount).as_("total"),
 					)
-					if self.name:
-						query = query.where(parent_table.name != self.name)
+					.where(_adv_dt.reference_name.isin(ref_names))
+					.where(_par_dt.docstatus == 1)
+					.groupby(_adv_dt.reference_type, _adv_dt.reference_name, _adv_dt.reference_row)
+				)
+				if self.name:
+					agg_query = agg_query.where(_par_dt.name != self.name)
+				for row in agg_query.run(as_dict=True):
+					key = (row.reference_type, row.reference_name, row.reference_row)
+					already_allocated_map[key] = flt(row.total)
 
-					already_allocated = flt(query.run()[0][0] or 0)
-					entry["amount"] = flt(entry.get("amount", 0)) - already_allocated
+			for entry in dp_entries:
+				key = (entry.get("reference_type"), entry.get("reference_name"), entry.get("reference_row"))
+				entry["amount"] = flt(entry.get("amount", 0)) - already_allocated_map.get(key, 0.0)
 
-			# Filter out any entries that are fully allocated (remaining amount <= 0)
-			res = [entry for entry in res if flt(entry.get("amount", 0)) > 0.005]
+			# Filter out fully allocated entries; use the document's currency precision.
+			precision = self.precision("grand_total")
+			res = [entry for entry in res if flt(entry.get("amount", 0), precision) > 0]
 		# @dokos
 
 		return res
@@ -3203,12 +3232,6 @@ class AccountsController(TransactionBase):
 		advance_table = (
 			"Sales Invoice Advance" if self.doctype == "Sales Invoice" else "Purchase Invoice Advance"
 		)
-		# On the down payment account entry: Sales Invoice uses credit side, Purchase Invoice debit side
-		dp_acc_cur_field = (
-			"credit_in_account_currency" if self.doctype == "Sales Invoice" else "debit_in_account_currency"
-		)
-		dp_comp_cur_field = "credit" if self.doctype == "Sales Invoice" else "debit"
-
 		# Per-account accumulated deltas — applied to gl_entries after all advances are processed.
 		# {account: {"debit": Δ, "debit_in_account_currency": Δ, "credit": Δ, "credit_in_account_currency": Δ}}
 		account_deltas: dict[str, dict] = {}
@@ -3227,7 +3250,6 @@ class AccountsController(TransactionBase):
 			gl_entry_dt = frappe.qb.DocType("GL Entry")
 
 			# Fetch GL entries from the down payment invoice(s) referenced by the payment entry
-			dp_invoice_names = [ref.reference_name for ref in payment_entry.references]
 			dp_invoice_gl_entries = []
 			for ref in payment_entry.references:
 				dp_invoice_gl_entries.extend(
@@ -3279,23 +3301,24 @@ class AccountsController(TransactionBase):
 			if not total_dp_amount_acc:
 				continue
 
-			# Check remaining balance: total minus what has already been applied to other
-			# final invoices that reference the same payment entry
-			gle = frappe.qb.DocType("GL Entry")
-			adv = frappe.qb.DocType(advance_table)
-			already_allocated_acc = (
-				frappe.qb.from_(gle)
-				.inner_join(adv)
-				.on(adv.parent == gle.voucher_no)
-				.select(Sum(gle.debit_in_account_currency) - Sum(gle.credit_in_account_currency))
-				.where(gle.account.isin(down_payment_accounts))
-				.where(gle.voucher_type == self.doctype)
-				.where(gle.voucher_no.notin(dp_invoice_names))
-				.where(gle.voucher_no != self.name)
-				.where(gle.is_cancelled == 0)
-				.where(adv.reference_name == d.reference_name)
-				.where(adv.reference_type == "Payment Entry")
-			).run()[0][0] or 0
+			# Check remaining balance using the advance table directly.
+			# This keeps amounts TTC-consistent (same basis as total_dp_amount_acc) and
+			# covers both PE and JE advances without going through GL entries.
+			adv_dt = frappe.qb.DocType(advance_table)
+			par_dt = frappe.qb.DocType(self.doctype)
+			adv_query = (
+				frappe.qb.from_(adv_dt)
+				.inner_join(par_dt)
+				.on(adv_dt.parent == par_dt.name)
+				.select(Sum(adv_dt.allocated_amount))
+				.where(adv_dt.reference_name == d.reference_name)
+				.where(adv_dt.reference_type == d.reference_type)
+				.where(par_dt.docstatus == 1)
+				.where(par_dt.name != self.name)
+			)
+			if d.get("reference_row"):
+				adv_query = adv_query.where(adv_dt.reference_row == d.reference_row)
+			already_allocated_acc = flt(adv_query.run()[0][0] or 0)
 
 			remaining_balance = flt(total_dp_amount_acc) - flt(already_allocated_acc)
 
@@ -3316,9 +3339,18 @@ class AccountsController(TransactionBase):
 			# the not-allocated portion and the exchange rate of the down payment GL entry.
 			allocated_acc = flt(d.allocated_amount)
 			remaining_acc = flt(total_dp_amount_acc) - allocated_acc
-			dp_entry = next((e for e in dp_invoice_gl_entries if e["account"] in down_payment_accounts), None)
-			if dp_entry and flt(dp_entry[dp_acc_cur_field]):
-				exchange_rate = flt(dp_entry[dp_comp_cur_field]) / flt(dp_entry[dp_acc_cur_field])
+			# Derive exchange rate from the party account entry (TTC amounts), consistent with the
+			# TTC-based total_dp_amount_acc/comp. Using the dp_account (NET) would introduce a
+			# systematic error in foreign-currency invoices.
+			_party_acc_field = (
+				"debit_in_account_currency"
+				if self.doctype == "Sales Invoice"
+				else "credit_in_account_currency"
+			)
+			_party_comp_field = "debit" if self.doctype == "Sales Invoice" else "credit"
+			party_entry = next((e for e in dp_invoice_gl_entries if e["account"] == party_account), None)
+			if party_entry and flt(party_entry[_party_acc_field]):
+				exchange_rate = flt(party_entry[_party_comp_field]) / flt(party_entry[_party_acc_field])
 			else:
 				exchange_rate = 1.0
 			remaining_comp = remaining_acc * exchange_rate
