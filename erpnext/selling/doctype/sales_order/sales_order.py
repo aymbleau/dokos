@@ -1484,6 +1484,7 @@ def make_sales_invoice(
 					dp_amount = (dp_percentage / 100.0) * flt(source.grand_total)
 				else:
 					dp_amount = (dp_percentage / 100.0) * flt(source.net_total)
+				base_dp_amount = flt(dp_amount) * flt(source.conversion_rate or 1)
 				target.append(
 					"items",
 					{
@@ -1495,8 +1496,8 @@ def make_sales_invoice(
 						"sales_order": source.name,
 						"income_account": company.default_advance_received_account,
 						"price_list_rate": dp_amount,
-						"base_net_rate": dp_amount,
-						"base_rate": dp_amount,
+						"base_net_rate": base_dp_amount,
+						"base_rate": base_dp_amount,
 						"rate": dp_amount,
 						"amount": dp_amount,
 					},
