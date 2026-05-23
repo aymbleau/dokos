@@ -18,10 +18,11 @@ from pypika.functions import Coalesce, Sum
 import erpnext
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
 from erpnext.accounts.doctype.bank_account.bank_account import (
-	get_bank_account_details,
 	get_default_company_bank_account,
 	get_party_bank_account,
 )
+
+# @dokos
 from erpnext.accounts.doctype.invoice_discounting.invoice_discounting import (
 	get_party_account_based_on_invoice_discounting,
 )
@@ -355,7 +356,9 @@ class PaymentEntry(AccountsController):
 		if not self.bank_account:
 			return
 
-		bank_data = get_bank_account_details(self.bank_account)
+		bank_data = frappe.get_cached_value(
+			"Bank Account", self.bank_account, ["account", "bank", "bank_account_no"], as_dict=1
+		)  # @dokos
 
 		field = "paid_from" if self.payment_type == "Pay" else "paid_to"
 
