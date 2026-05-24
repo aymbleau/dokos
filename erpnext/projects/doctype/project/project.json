@@ -190,6 +190,7 @@
    "in_global_search": 1,
    "in_preview": 1,
    "label": "Customer",
+   "no_copy": 1,
    "oldfieldname": "customer",
    "oldfieldtype": "Link",
    "options": "Customer",
@@ -205,6 +206,7 @@
    "fieldtype": "Link",
    "in_preview": 1,
    "label": "Sales Order",
+   "no_copy": 1,
    "options": "Sales Order"
   },
   {
@@ -496,7 +498,7 @@
  "idx": 29,
  "links": [],
  "max_attachments": 4,
- "modified": "2026-04-14 18:17:40.676750",
+ "modified": "2026-05-22 16:45:50.762759",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",
