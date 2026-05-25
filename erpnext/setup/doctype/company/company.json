@@ -1054,6 +1054,13 @@
    "label": "Default Advance Received Percentage"
   },
   {
+   "default": "Unit",
+   "fieldname": "default_advance_received_uom",
+   "fieldtype": "Link",
+   "label": "Default Advance Received UOM",
+   "options": "UOM"
+  },
+  {
    "fieldname": "column_break_zqmp",
    "fieldtype": "Column Break"
   },
