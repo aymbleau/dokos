@@ -1,6 +1,8 @@
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+import unittest  # @dokos
+
 import frappe
 from frappe import qb
 from frappe.query_builder.functions import Count, Sum
@@ -552,10 +554,7 @@ class TestPaymentLedgerEntry(ERPNextTestSuite):
 		so.delete()
 		self.assertRaises(frappe.DoesNotExistError, frappe.get_doc, so.doctype, so.name)
 
-	# @ERPNextTestSuite.change_settings(
-	# 	"Accounts Settings",
-	# 	{"enable_immutable_ledger": 1},
-	# ) @dokos
+	@unittest.skip("Not implemented in Dokos")  # @dokos
 	def test_reverse_entries_on_cancel_for_immutable_ledger(self):
 		invoice_posting_date = add_days(nowdate(), -5)
 		gle = qb.DocType("GL Entry")
