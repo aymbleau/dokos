@@ -747,14 +747,21 @@ class PaymentEntry(AccountsController):
 							title=_("Invalid Purchase Invoice"),
 						)
 
-				if ref_doc.docstatus != 1:
+				if ref_doc.docstatus != 1 and d.reference_doctype != "POS Invoice":
 					frappe.throw(
 						_("{0} {1} must be submitted").format(_(d.reference_doctype), d.reference_name)
 					)
 
 	def get_valid_reference_doctypes(self):
 		if self.party_type == "Customer":
-			return ("Sales Order", "Sales Invoice", "Journal Entry", "Dunning", "Payment Entry")
+			return (
+				"Sales Order",
+				"Sales Invoice",
+				"Journal Entry",
+				"Dunning",
+				"Payment Entry",
+				"POS Invoice",
+			)
 		elif self.party_type in ["Shareholder", "Employee"]:
 			return ("Journal Entry",)
 		elif self.party_type == "Supplier":
@@ -3394,7 +3401,7 @@ def get_bank_cash_account(doc, bank_account):
 
 
 def set_party_type(dt):
-	if dt in ("Sales Invoice", "Sales Order", "Dunning"):
+	if dt in ("Sales Invoice", "Sales Order", "Dunning", "POS Invoice"):
 		party_type = "Customer"
 	elif dt in ("Purchase Invoice", "Purchase Order"):
 		party_type = "Supplier"

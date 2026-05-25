@@ -1404,7 +1404,9 @@ def get_amount(ref_doc, payment_account=None):
 	elif dt == "POS Invoice":
 		for pay in ref_doc.payments:
 			if (
-				pay.type == "Phone" and pay.account == payment_account or ref_doc.is_sumup_payment(pay)
+				pay.type == "Phone"
+				and (not payment_account or pay.account == payment_account)
+				or ref_doc.is_sumup_payment(pay)
 			):  # @dokos
 				grand_total = pay.amount
 				break
@@ -1520,7 +1522,10 @@ def get_gateway_details(args):  # nosemgrep @dokos
 
 def get_payment_gateway_account(args):
 	return frappe.db.get_value(
-		"Payment Gateway Account", args, ["name", "payment_gateway", "payment_channel"], as_dict=1
+		"Payment Gateway Account",
+		args,
+		["name", "payment_gateway", "payment_channel", "payment_account"],
+		as_dict=1,
 	)
 
 
