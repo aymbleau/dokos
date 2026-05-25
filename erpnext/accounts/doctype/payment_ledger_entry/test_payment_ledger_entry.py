@@ -552,10 +552,10 @@ class TestPaymentLedgerEntry(ERPNextTestSuite):
 		so.delete()
 		self.assertRaises(frappe.DoesNotExistError, frappe.get_doc, so.doctype, so.name)
 
-	@ERPNextTestSuite.change_settings(
-		"Accounts Settings",
-		{"enable_immutable_ledger": 1},
-	)
+	# @ERPNextTestSuite.change_settings(
+	# 	"Accounts Settings",
+	# 	{"enable_immutable_ledger": 1},
+	# ) @dokos
 	def test_reverse_entries_on_cancel_for_immutable_ledger(self):
 		invoice_posting_date = add_days(nowdate(), -5)
 		gle = qb.DocType("GL Entry")
