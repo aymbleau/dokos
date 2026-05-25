@@ -1330,6 +1330,7 @@ class TestPurchaseOrder(ERPNextTestSuite):
 		self.assertEqual(pi.items[0].rate, 500)
 
 		pi.items[0].qty = 5
+		pi.set_posting_time = 1
 		pi.submit()
 
 		self.assertEqual(pi.grand_total, 2500)
