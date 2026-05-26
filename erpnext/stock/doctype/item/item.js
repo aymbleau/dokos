@@ -283,24 +283,6 @@ frappe.ui.form.on("Item", {
 			frm.set_df_property(fieldname, "read_only", stock_exists);
 		});
 		frm.set_df_property("is_fixed_asset", "read_only", frm.doc.__onload?.asset_exists ? 1 : 0);
-		frm.toggle_reqd("customer", frm.doc.is_customer_provided_item ? 1 : 0);
-
-		if (!frm.doc.is_fixed_asset) {
-			// @dokos
-			erpnext.item.make_dashboard(frm);
-		}
-
-		frm.trigger("add_pricing_dashboard"); // @dokos
-		frm.trigger("add_party_item_manager"); // @dokos
-
-		frm.toggle_reqd("customer", frm.doc.is_customer_provided_item ? 1 : 0);
-		frm.set_query("item_group", () => {
-			return {
-				filters: {
-					is_group: 0,
-				},
-			};
-		});
 	},
 
 	validate: function (frm) {
@@ -309,10 +291,6 @@ frappe.ui.form.on("Item", {
 
 	image: function () {
 		refresh_field("image_view");
-	},
-
-	is_customer_provided_item: function (frm) {
-		frm.toggle_reqd("customer", frm.doc.is_customer_provided_item ? 1 : 0);
 	},
 
 	is_fixed_asset: function (frm) {
