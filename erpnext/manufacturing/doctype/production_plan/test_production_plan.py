@@ -522,6 +522,22 @@ class TestProductionPlan(ERPNextTestSuite):
 			create_subcontracting_bom,
 		)
 
+		for from_curr, to_curr in [("INR", "USD"), ("USD", "INR")]:
+			if not frappe.db.exists(
+				"Currency Exchange", {"from_currency": from_curr, "to_currency": to_curr}
+			):
+				frappe.get_doc(
+					{
+						"doctype": "Currency Exchange",
+						"date": nowdate(),
+						"from_currency": from_curr,
+						"to_currency": to_curr,
+						"exchange_rate": 0.012 if from_curr == "INR" else 80,
+						"for_buying": 1,
+						"for_selling": 1,
+					}
+				).insert()
+
 		def make_purchase_receipt_from_po(po_doc):
 			from erpnext.buying.doctype.purchase_order.purchase_order import make_subcontracting_order
 			from erpnext.controllers.subcontracting_controller import make_rm_stock_entry

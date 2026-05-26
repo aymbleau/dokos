@@ -378,6 +378,9 @@
     "Passifs de stock": {
      "Stock reçu non facturé": {
       "account_type": "Stock Received But Not Billed"
+     },
+     "Stock livré non facturé": {
+      "account_type": "Stock Delivered But Not Billed"
      }
     },
     "Provision pour vacances et congés": {},
