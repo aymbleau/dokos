@@ -514,7 +514,13 @@ def make_quotation(source_name: str, target_doc: str | Document | None = None):
 	target_doc = get_mapped_doc(
 		"Customer",
 		source_name,
-		{"Customer": {"doctype": "Quotation", "field_map": {"name": "party_name"}}},
+		{
+			"Customer": {
+				"doctype": "Quotation",
+				"field_map": {"name": "party_name"},
+				"field_no_map": ["status"],  # @dokos
+			}
+		},
 		target_doc,
 		set_missing_values,
 	)
@@ -550,6 +556,7 @@ def make_opportunity(source_name: str, target_doc: str | Document | None = None)
 					"name": "party_name",
 					"doctype": "opportunity_from",
 				},
+				"field_no_map": ["status"],  # @dokos
 			}
 		},
 		target_doc,
@@ -573,6 +580,7 @@ def make_payment_entry(source_name: str, target_doc: str | Document | None = Non
 				"field_map": {
 					"name": "party",
 				},
+				"field_no_map": ["status"],  # @dokos
 			}
 		},
 		target_doc,
