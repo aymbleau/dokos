@@ -406,7 +406,7 @@ def get_subscription_updates(name: str) -> None:
 
 
 @frappe.whitelist()
-def get_payment_entry(name: str) -> PaymentEntry:
+def get_payment_entry(name: str) -> "PaymentEntry":
 	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
 	return SubscriptionPaymentEntryGenerator(subscription).create_payment()
 
