@@ -283,6 +283,14 @@ frappe.ui.form.on("Item", {
 			frm.set_df_property(fieldname, "read_only", stock_exists);
 		});
 		frm.set_df_property("is_fixed_asset", "read_only", frm.doc.__onload?.asset_exists ? 1 : 0);
+
+		if (!frm.doc.is_fixed_asset) {
+			// @dokos
+			erpnext.item.make_dashboard(frm);
+		}
+
+		frm.trigger("add_pricing_dashboard"); // @dokos
+		frm.trigger("add_party_item_manager"); // @dokos
 	},
 
 	validate: function (frm) {
