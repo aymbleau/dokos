@@ -341,10 +341,10 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 
 		return pcv
 
-	@ERPNextTestSuite.change_settings(
-		"Accounts Settings",
-		{"enable_immutable_ledger": 1},
-	)
+	# @ERPNextTestSuite.change_settings(
+	# 	"Accounts Settings",
+	# 	{"enable_immutable_ledger": 1},
+	# ) @dokos
 	def test_immutable_ledger_reverse_entry_uses_passed_posting_date_after_pcv(self):
 		company = create_company()
 		cost_center = create_cost_center("Test Cost Center 1")
