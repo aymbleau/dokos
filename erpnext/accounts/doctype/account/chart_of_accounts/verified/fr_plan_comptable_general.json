@@ -244,7 +244,7 @@
 						},
 						"Clients - Produits non encore facturés": {
 							"account_number": "418",
-							"account_type": "Receivable"
+							"account_type": "Stock Delivered But Not Billed"
 						},
 						"account_number": "41"
 					},
