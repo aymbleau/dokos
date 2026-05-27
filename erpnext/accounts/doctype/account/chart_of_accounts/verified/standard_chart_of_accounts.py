@@ -35,6 +35,10 @@ def get():
 				_("Short-term Investments"): {"account_category": "Short-term Investments"},
 				_("Stock Assets"): {
 					_("Stock In Hand"): {"account_type": "Stock", "account_category": "Stock Assets"},
+					_("Stock Delivered But Not Billed"): {
+						"account_type": "Stock Delivered But Not Billed",
+						"account_category": "Stock Assets",
+					},
 					"account_type": "Stock",
 					"account_category": "Stock Assets",
 				},
@@ -124,7 +128,10 @@ def get():
 				_("Print and Stationery"): {"account_category": "Operating Expenses"},
 				_("Round Off"): {"account_type": "Round Off", "account_category": "Operating Expenses"},
 				_("Salary"): {"account_category": "Operating Expenses"},
-				_("Sales Expenses"): {"account_category": "Operating Expenses", "account_type": "Expense Account"},
+				_("Sales Expenses"): {
+					"account_category": "Operating Expenses",
+					"account_type": "Expense Account",
+				},
 				_("Telephone Expenses"): {"account_category": "Operating Expenses"},
 				_("Travel Expenses"): {"account_category": "Operating Expenses"},
 				_("Utility Expenses"): {"account_category": "Operating Expenses"},
@@ -141,7 +148,10 @@ def get():
 		_("Income"): {
 			_("Direct Income"): {
 				_("Sales"): {"account_type": "Income Account", "account_category": "Revenue from Operations"},
-				_("Service"): {"account_type": "Income Account", "account_category": "Revenue from Operations"},
+				_("Service"): {
+					"account_type": "Income Account",
+					"account_category": "Revenue from Operations",
+				},
 			},
 			_("Indirect Income"): {
 				_("Interest Income"): {"account_category": "Investment Income"},

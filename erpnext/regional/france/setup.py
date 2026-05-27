@@ -204,6 +204,7 @@ def default_accounts_mapping(accounts, company):
 		"default_inventory_account": 310,
 		"stock_adjustment_account": 603,
 		"stock_received_but_not_billed": 4081,
+		"stock_delivered_but_not_billed": 418,
 		"default_provisional_account": 4081,
 		"accumulated_depreciation_account": 281,
 		"depreciation_expense_account": 681,
