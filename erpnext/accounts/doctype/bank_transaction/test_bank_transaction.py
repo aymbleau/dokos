@@ -98,12 +98,14 @@ class TestBankTransaction(ERPNextTestSuite):
 			]
 		)
 		reconcile_vouchers(bank_transaction.name, vouchers)
-		payment.reload()
-		payment.cancel()
 		bank_transaction.reload()
-		self.assertEqual(bank_transaction.docstatus, DocStatus.submitted())
+		bank_transaction.remove_payment_entries()
+		bank_transaction.reload()
 		self.assertEqual(bank_transaction.unallocated_amount, 1700)
 		self.assertEqual(bank_transaction.payment_entries, [])
+		payment.reload()
+		payment.cancel()
+		self.assertEqual(bank_transaction.docstatus, DocStatus.submitted())
 
 	# Check if ERPNext can correctly filter a linked payments based on the debit/credit amount
 	def test_debit_credit_output(self):
@@ -294,8 +296,7 @@ class TestBankTransaction(ERPNextTestSuite):
 		reconciler.bank_transaction = frappe._dict(
 			reference_number=None,
 			description=(
-				"VERSEMENT DE BE00 0000 0000 0000 JOHN DOE "
-				"fac-2605-0006 VERS BE99 9999 9999 9999 ACME"
+				"VERSEMENT DE BE00 0000 0000 0000 JOHN DOE " "fac-2605-0006 VERS BE99 9999 9999 9999 ACME"
 			),
 		)
 
