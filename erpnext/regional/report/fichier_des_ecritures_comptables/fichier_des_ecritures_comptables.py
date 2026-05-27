@@ -6,7 +6,7 @@ import zipfile
 
 import frappe
 from frappe import _
-from frappe.utils import cstr, format_date, format_datetime, get_datetime, getdate, sbool
+from frappe.utils import cstr, flt, format_date, format_datetime, get_datetime, getdate, sbool
 from frappe.utils.data import get_url
 
 from erpnext.accounts.utils import get_fiscal_year
@@ -173,8 +173,6 @@ def get_result(company, fiscal_year, from_date, to_date):
 	data = get_gl_entries(company, fiscal_year, from_date, to_date)
 	data = order_data(data)
 
-	result = []
-
 	company_currency = frappe.get_cached_value("Company", company, "default_currency")
 	accounts = frappe.get_all(
 		"Account",
@@ -189,6 +187,14 @@ def get_result(company, fiscal_year, from_date, to_date):
 		j.journal_code: j.journal_name
 		for j in frappe.get_all("Accounting Journal", fields=["journal_code", "journal_name"])
 	}
+
+	fiscal_year_start_date = frappe.db.get_value("Fiscal Year", fiscal_year, "year_start_date")
+	if getdate(from_date) == getdate(fiscal_year_start_date):
+		result = get_opening_entries_for_fec(
+			company, fiscal_year, fiscal_year_start_date, accounts, journal_codes, journals, company_currency
+		)
+	else:
+		result = []
 
 	party_data = [x for x in data if x.get("against_voucher")]
 
@@ -310,6 +316,85 @@ def get_result(company, fiscal_year, from_date, to_date):
 		result.append(row)
 
 	return result
+
+
+def get_opening_entries_for_fec(
+	company, fiscal_year, fiscal_year_start_date, accounts, journal_codes, journals, company_currency
+):
+	"""
+	Dynamically compute à-nouveaux from Account Closing Balance of the previous Period Closing Voucher.
+	Physical carry-forward GL entries (voucher_type='Period Closing Voucher') are excluded from the FEC
+	query, so opening balances must be reconstructed here to stay DGFiP-compliant.
+	"""
+	previous_pcv = frappe.db.get_value(
+		"Period Closing Voucher",
+		{"company": company, "period_end_date": ("<", fiscal_year_start_date), "docstatus": 1},
+		"name",
+		order_by="period_end_date desc",
+	)
+	if not previous_pcv:
+		return []
+
+	closing_balances = frappe.get_all(
+		"Account Closing Balance",
+		filters={"period_closing_voucher": previous_pcv, "company": company},
+		fields=["account", "debit", "credit", "account_currency"],
+	)
+
+	# Aggregate across analytical dimensions — FEC is account-level only
+	balances_by_account = {}
+	for b in closing_balances:
+		entry = balances_by_account.setdefault(
+			b.account, {"debit": 0.0, "credit": 0.0, "account_currency": b.account_currency}
+		)
+		entry["debit"] += flt(b.debit)
+		entry["credit"] += flt(b.credit)
+
+	opening_journal = frappe.db.get_value("Accounting Journal", {"type": "Opening"}, "name")
+	opening_journal_code = journal_codes.get(opening_journal) if opening_journal else None
+	opening_journal_lib = journals.get(opening_journal_code) if opening_journal_code else None
+	date_str = format_datetime(getdate(fiscal_year_start_date), "yyyyMMdd")
+	accounts_map = {a.name: a for a in accounts if a.account_number}
+
+	rows = []
+	for account, bal in balances_by_account.items():
+		net = flt(bal["debit"]) - flt(bal["credit"])
+		if not net:
+			continue
+
+		account_info = accounts_map.get(account)
+		if not account_info:
+			continue
+
+		debit_val = max(net, 0)
+		credit_val = max(-net, 0)
+		Idevise = bal["account_currency"]
+
+		rows.append(
+			{
+				"JournalCode": opening_journal_code,
+				"JournalLib": opening_journal_lib,
+				"EcritureNum": f"AN-{fiscal_year}",
+				"EcritureDate": date_str,
+				"CompteNum": account_info.account_number,
+				"CompteLib": account_info.account_name.strip(),
+				"CompAuxNum": "",
+				"CompAuxLib": "",
+				"PieceRefType": "Opening Entry",
+				"PieceRef": f"AN-{fiscal_year}",
+				"PieceDate": date_str,
+				"EcritureLib": _("Opening Entry"),
+				"Debit": f"{debit_val:.2f}".replace(".", ","),
+				"Credit": f"{credit_val:.2f}".replace(".", ","),
+				"EcritureLet": "",
+				"DateLet": "",
+				"ValidDate": date_str,
+				"Montantdevise": None,
+				"Idevise": Idevise if Idevise != company_currency else None,
+			}
+		)
+
+	return rows
 
 
 def get_date_let(d, data):
