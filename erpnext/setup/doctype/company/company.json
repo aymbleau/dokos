@@ -1061,10 +1061,6 @@
    "options": "UOM"
   },
   {
-   "fieldname": "column_break_zqmp",
-   "fieldtype": "Column Break"
-  },
-  {
    "default": "0",
    "fieldname": "disable_sdbnb_in_sr",
    "fieldtype": "Check",
