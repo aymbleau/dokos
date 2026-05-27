@@ -1724,7 +1724,7 @@ def make_stock_entry(source_name: str, target_doc: Document | str | None = None)
 					"name": "job_card_item",
 				},
 				"postprocess": update_item,
-				"condition": lambda doc: flt(doc.required_qty) - flt(doc.transferred_qty) > 0,
+				"condition": lambda doc: doc.required_qty > 0,
 			},
 		},
 		target_doc,
