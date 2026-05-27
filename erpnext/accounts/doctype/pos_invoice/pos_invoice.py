@@ -896,7 +896,7 @@ class POSInvoice(SalesInvoice):
 		}
 		pr = frappe.db.get_value("Payment Request", filters=filters)
 		if pr:
-			return frappe.get_doc("Payment Request", pr[0][0])
+			return frappe.get_doc("Payment Request", pr)
 
 	@frappe.whitelist()
 	def update_payments(self, payments: list):
