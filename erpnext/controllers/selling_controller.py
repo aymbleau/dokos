@@ -873,6 +873,8 @@ class SellingController(StockController):
 			return
 		if self.doctype == "POS Invoice":
 			return
+		if self.get("is_down_payment_invoice"):  # @dokos
+			return
 
 		items = [item.item_code for item in self.get("items")]
 		item_stock_map = frappe._dict(
