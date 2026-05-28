@@ -7,6 +7,7 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 	}
 
 	async render() {
+		this.doc = this.frm.doc;
 		const jobCards = await this._fetchJobCards();
 		this._itemsByJc = await this._fetchJobCardItems(jobCards);
 		this._renderHTML(jobCards);
@@ -118,7 +119,8 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		const showTransferBtn =
 			doc.docstatus === 1 &&
 			flt(doc.material_transferred_for_manufacturing) < flt(doc.qty) &&
-			!doc.skip_transfer;
+			!doc.skip_transfer &&
+			doc.transfer_material_against !== "Job Card";
 
 		const rows = doc.required_items
 			.map((item) => {
