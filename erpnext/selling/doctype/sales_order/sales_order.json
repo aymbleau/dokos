@@ -28,8 +28,6 @@
   "has_unit_price_items",
   "is_subcontracted",
   "amended_from",
-  "section_break_umok",
-  "title",
   "accounting_dimensions_section",
   "cost_center",
   "dimension_col_break",
@@ -170,6 +168,7 @@
   "po_no",
   "po_date",
   "represents_company",
+  "title",
   "column_break_yvzv",
   "inter_company_order_reference",
   "external_reference",
@@ -1816,10 +1815,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "section_break_umok",
-   "fieldtype": "Section Break"
-  },
-  {
    "allow_on_submit": 1,
    "fieldname": "title",
    "fieldtype": "Data",
@@ -1834,7 +1829,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-05-01 02:37:30.937916",
+ "modified": "2026-05-28 11:41:11.823034",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",
