@@ -1,5 +1,6 @@
 # @dokos
 import frappe
+from frappe.utils import now
 
 
 def execute():
@@ -9,32 +10,31 @@ def execute():
 	are excluded from the FEC query, making the FEC non-compliant with DGFiP requirements.
 	Opening balances are now computed dynamically from Account Closing Balance at FEC export time.
 	"""
-	french_companies = frappe.get_all("Company", filters={"country": "France"}, pluck="name")
+	Company = frappe.qb.DocType("Company")
+	GL = frappe.qb.DocType("GL Entry")
+
+	french_companies = (frappe.qb.from_(Company).select(Company.name).where(Company.country == "France")).run(
+		pluck="name"
+	)
+
 	if not french_companies:
 		return
 
-	entries = frappe.get_all(
-		"GL Entry",
-		filters={
-			"company": ["in", french_companies],
-			"voucher_type": "Period Closing Voucher",
-			"is_opening": "Yes",
-			"is_cancelled": 0,
-		},
-		pluck="name",
-	)
+	entries = (
+		frappe.qb.from_(GL)
+		.select(GL.name)
+		.where(
+			(GL.company.isin(french_companies))
+			& (GL.voucher_type == "Period Closing Voucher")
+			& (GL.is_opening == "Yes")
+			& (GL.is_cancelled == 0)
+		)
+	).run(pluck="name")
 
 	if not entries:
 		return
 
-	frappe.db.sql(
-		"""
-		UPDATE `tabGL Entry`
-		SET is_cancelled = 1, modified = NOW()
-		WHERE name IN %(entries)s
-		""",
-		{"entries": entries},
-	)
+	(frappe.qb.update(GL).set(GL.is_cancelled, 1).set(GL.modified, now()).where(GL.name.isin(entries))).run()
 
 	frappe.logger().info(
 		f"[France compliance] Cancelled {len(entries)} incorrect carry-forward opening GL entries"
