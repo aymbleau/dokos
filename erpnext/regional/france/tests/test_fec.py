@@ -46,6 +46,7 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 				"journal_code": code,
 				"journal_name": name,
 				"type": journal_type,
+				"company": COMPANY,
 			}
 		)
 		doc.insert(ignore_if_duplicate=True)
