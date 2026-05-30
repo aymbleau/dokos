@@ -547,6 +547,17 @@
    "label": "Détails"
   },
   {
+   "fieldname": "france_section",
+   "fieldtype": "Section Break",
+   "label": "France"
+  },
+  {
+   "fieldname": "is_das2_relevant",
+   "fieldtype": "Check",
+   "label": "Inclure dans la DAS2",
+   "description": "Cocher si ce fournisseur doit être inclus dans la déclaration DAS2 (honoraires, commissions, etc.)"
+  },
+  {
    "fieldname": "pricing_tab",
    "fieldtype": "Tab Break",
    "label": "Pricing"
