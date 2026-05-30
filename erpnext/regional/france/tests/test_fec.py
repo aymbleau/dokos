@@ -6,6 +6,7 @@ from erpnext.accounts.utils import get_fiscal_year
 from erpnext.regional.france.tests.test_assets import create_company
 from erpnext.regional.france.tests.utils import clear_france_regional_settings
 from erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables import (
+	get_fec_anomalies,
 	get_opening_entries_for_fec,
 	get_result,
 )
@@ -289,3 +290,100 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 			[],
 			"Period Closing Voucher GL entries must be excluded from the FEC body",
 		)
+
+	# -------------------------------------------------------------------------
+	# Tests — get_fec_anomalies
+	# -------------------------------------------------------------------------
+
+	def _make_row(self, **kwargs):
+		"""Build a minimal valid FEC row, overriding any field via kwargs."""
+		base = {
+			"JournalCode": "VTE",
+			"JournalLib": "Ventes",
+			"EcritureNum": "VTE-2024-001",
+			"EcritureDate": "20240115",
+			"CompteNum": "512000",
+			"CompteLib": "Banque",
+			"CompAuxNum": "",
+			"CompAuxLib": "",
+			"PieceRef": "SINV-0001",
+			"PieceDate": "20240115",
+			"EcritureLib": "Test entry",
+			"Debit": "1000,00",
+			"Credit": "0,00",
+			"EcritureLet": "",
+			"DateLet": "",
+			"ValidDate": "20240115",
+			"Montantdevise": None,
+			"Idevise": None,
+		}
+		base.update(kwargs)
+		return base
+
+	def test_get_fec_anomalies_clean(self):
+		"""Balanced rows with all required fields produce no anomalies."""
+		rows = [
+			self._make_row(PieceRef="SINV-0001", Debit="1000,00", Credit="0,00"),
+			self._make_row(
+				PieceRef="SINV-0001",
+				CompteNum="411000",
+				CompAuxNum="CUST-0001",
+				Debit="0,00",
+				Credit="1000,00",
+			),
+		]
+		self.assertEqual(get_fec_anomalies(rows), [])
+
+	def test_get_fec_anomalies_missing_journal_code(self):
+		"""Rows with no JournalCode produce an error anomaly."""
+		rows = [self._make_row(JournalCode=None)]
+		anomalies = get_fec_anomalies(rows)
+		fields = [a["field"] for a in anomalies]
+		self.assertIn("JournalCode", fields)
+		jc = next(a for a in anomalies if a["field"] == "JournalCode")
+		self.assertEqual(jc["type"], "error")
+		self.assertEqual(jc["count"], 1)
+
+	def test_get_fec_anomalies_missing_ecriture_num(self):
+		"""Rows with no EcritureNum produce an error anomaly."""
+		rows = [self._make_row(EcritureNum=None)]
+		anomalies = get_fec_anomalies(rows)
+		fields = [a["field"] for a in anomalies]
+		self.assertIn("EcritureNum", fields)
+
+	def test_get_fec_anomalies_collective_account_no_aux(self):
+		"""A 40x account without CompAuxNum produces a warning anomaly."""
+		rows = [self._make_row(CompteNum="401000", CompAuxNum="")]
+		anomalies = get_fec_anomalies(rows)
+		fields = [a["field"] for a in anomalies]
+		self.assertIn("CompAuxNum", fields)
+		aux = next(a for a in anomalies if a["field"] == "CompAuxNum")
+		self.assertEqual(aux["type"], "warning")
+
+	def test_get_fec_anomalies_collective_account_with_aux_is_clean(self):
+		"""A 41x account WITH CompAuxNum does not trigger a CompAuxNum anomaly."""
+		rows = [self._make_row(CompteNum="411000", CompAuxNum="CUST-0001")]
+		anomalies = get_fec_anomalies(rows)
+		self.assertNotIn("CompAuxNum", [a["field"] for a in anomalies])
+
+	def test_get_fec_anomalies_unbalanced_voucher(self):
+		"""A voucher where debit != credit produces a balance error."""
+		rows = [
+			self._make_row(PieceRef="SINV-UNBAL", Debit="1000,00", Credit="0,00"),
+			self._make_row(PieceRef="SINV-UNBAL", Debit="0,00", Credit="900,00"),
+		]
+		anomalies = get_fec_anomalies(rows)
+		fields = [a["field"] for a in anomalies]
+		self.assertIn("balance", fields)
+		bal = next(a for a in anomalies if a["field"] == "balance")
+		self.assertEqual(bal["type"], "error")
+		self.assertIn("SINV-UNBAL", bal["message"])
+
+	def test_get_fec_anomalies_balanced_voucher_is_clean(self):
+		"""A perfectly balanced voucher (debit == credit) triggers no balance anomaly."""
+		rows = [
+			self._make_row(PieceRef="SINV-BAL", Debit="500,00", Credit="0,00"),
+			self._make_row(PieceRef="SINV-BAL", Debit="0,00", Credit="500,00"),
+		]
+		anomalies = get_fec_anomalies(rows)
+		self.assertNotIn("balance", [a["field"] for a in anomalies])
