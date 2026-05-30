@@ -671,6 +671,7 @@ regional_overrides = {
 	"France": {
 		"erpnext.tests.test_regional.test_method": "erpnext.regional.france.utils.test_method",
 		"erpnext.accounts.report.balance_sheet.balance_sheet.execute": "erpnext.regional.france.report.balance_sheet.balance_sheet.execute",
+		"erpnext.accounts.report.profit_and_loss_statement.profit_and_loss_statement.execute": "erpnext.regional.france.report.profit_and_loss.profit_and_loss.execute",
 		"erpnext.accounts.doctype.payment_entry.payment_entry.add_regional_taxes": "erpnext.regional.france.extensions.payment_entry.add_regional_taxes",
 		"erpnext.assets.doctype.asset_depreciation_schedule.deppreciation_schedule_controller.regional_get_total_days": "erpnext.regional.france.assets.get_total_days",
 		"erpnext.assets.doctype.asset_depreciation_schedule.deppreciation_schedule_controller.regional_get_pro_rata_amt": "erpnext.regional.france.assets.get_pro_rata_amt",

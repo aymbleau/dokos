@@ -3,12 +3,17 @@
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import add_days, flt, getdate
 
+from erpnext.accounts.doctype.financial_report_template.financial_report_engine import (
+	FinancialReportEngine,
+	get_xlsx_styles,  #! DO NOT REMOVE - hook for styling
+)
 from erpnext.accounts.report.balance_sheet.balance_sheet import check_opening_balance
 from erpnext.accounts.report.financial_statements import (
 	accumulate_values_into_parents,
 	add_total_row,
+	compute_growth_view_data,
 	filter_out_zero_value_rows,
 	get_appropriate_currency,
 	get_period_list,
@@ -20,15 +25,30 @@ DEPRECIATION_ACCOUNT_TYPES = ["Accumulated Depreciation", "Depreciation"]
 
 
 def execute(filters=None):
-	period_list = get_period_list(
-		filters.from_fiscal_year,
-		filters.to_fiscal_year,
-		filters.period_start_date,
-		filters.period_end_date,
-		filters.filter_based_on,
-		filters.periodicity,
-		company=filters.company,
-	)
+	if filters and filters.report_template:
+		return FinancialReportEngine().execute(filters)
+
+	# When comparing multiple fiscal years at yearly granularity, build one period per
+	# fiscal year using its actual dates. get_period_list uses fixed 12-month windows
+	# which creates wrong periods when a short year (is_short_year) is involved.
+	if (
+		filters.get("filter_based_on") == "Fiscal Year"
+		and filters.get("periodicity") == "Yearly"
+		and filters.get("from_fiscal_year") != filters.get("to_fiscal_year")
+	):
+		period_list = _get_fiscal_year_period_list(
+			filters.from_fiscal_year, filters.to_fiscal_year, filters.company
+		)
+	else:
+		period_list = get_period_list(
+			filters.from_fiscal_year,
+			filters.to_fiscal_year,
+			filters.period_start_date,
+			filters.period_end_date,
+			filters.filter_based_on,
+			filters.periodicity,
+			company=filters.company,
+		)
 
 	additional_columns = []
 	for index, period in enumerate(period_list):
@@ -120,11 +140,65 @@ def execute(filters=None):
 
 	chart = get_chart_data(filters, columns, asset, liability, equity)
 
-	report_summary = get_report_summary(
+	report_summary, primitive_summary = get_report_summary(
 		period_list, asset, liability, equity, provisional_profit_loss, currency, filters
 	)
 
-	return columns, data, message, chart, report_summary
+	if filters.get("selected_view") == "Growth":
+		compute_growth_view_data(data, period_list)
+
+	return columns, data, message, chart, report_summary, primitive_summary
+
+
+def _get_fiscal_year_period_list(from_fiscal_year, to_fiscal_year, company=None):
+	"""Return one period per fiscal year between from_fiscal_year and to_fiscal_year.
+
+	The standard get_period_list uses fixed 12-month windows which misaligns when a
+	short fiscal year (is_short_year=1) is part of the range — e.g. a 14-month first
+	year followed by a 12-month year would generate three 12-month slices instead of
+	two fiscal-year-aligned periods.
+
+	This function queries each fiscal year in the range and creates one period using
+	the year's actual year_start_date and year_end_date.
+	"""
+	from_start = getdate(frappe.get_cached_value("Fiscal Year", from_fiscal_year, "year_start_date"))
+	to_end = getdate(frappe.get_cached_value("Fiscal Year", to_fiscal_year, "year_end_date"))
+
+	FY = frappe.qb.DocType("Fiscal Year")
+	fiscal_years = (
+		frappe.qb.from_(FY)
+		.where(FY.year_start_date >= from_start)
+		.where(FY.year_end_date <= to_end)
+		.where(FY.disabled == 0)
+		.orderby(FY.year_start_date)
+		.select(FY.name, FY.year_start_date, FY.year_end_date, FY.is_short_year)
+	).run(as_dict=True)
+
+	period_list = []
+	for fy in fiscal_years:
+		from_date = getdate(fy.year_start_date)
+		to_date = getdate(fy.year_end_date)
+		# Stable key: use end date formatted as month_year
+		key = to_date.strftime("%b_%Y").lower().replace("-", "_")
+
+		period_list.append(
+			frappe._dict(
+				{
+					"from_date": from_date,
+					"to_date": to_date,
+					"key": key,
+					"label": fy.name,
+					# Shared global range — used by set_gl_entries_by_account
+					"year_start_date": from_start,
+					"year_end_date": to_end,
+					"to_date_fiscal_year": fy.name,
+					"from_date_fiscal_year_start_date": from_date,
+					"is_short_year": fy.is_short_year,
+				}
+			)
+		)
+
+	return period_list
 
 
 def get_data(
@@ -481,7 +555,7 @@ def get_report_summary(
 			"datatype": "Currency",
 			"currency": currency,
 		},
-	]
+	], net_provisional_profit_loss
 
 
 def get_chart_data(filters, columns, asset, liability, equity):
