@@ -49,6 +49,10 @@ frappe.query_reports["Fichier des Ecritures Comptables"] = {
 			fec_export(query_report, true);
 		});
 
+		query_report.page.add_inner_button(__("Validate FEC"), function () {
+			fec_validate(query_report);
+		});
+
 		query_report.add_chart_buttons_to_toolbar = function () {
 			//
 		};
@@ -61,6 +65,37 @@ frappe.query_reports["Fichier des Ecritures Comptables"] = {
 			fec_export(query_report);
 		};
 	},
+};
+
+const fec_validate = function (query_report) {
+	frappe.show_alert({ message: __("Validating FEC…"), indicator: "blue" });
+	frappe.call({
+		method: "erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables.get_fec_validation_report",
+		args: { filters: query_report.get_values() },
+		callback: function (r) {
+			const anomalies = r.message || [];
+			if (!anomalies.length) {
+				frappe.msgprint({
+					title: __("FEC Validation"),
+					message: __("No anomalies detected. The FEC appears compliant with DGFiP requirements."),
+					indicator: "green",
+				});
+				return;
+			}
+			const rows = anomalies.map((a) => {
+				const color = a.type === "error" ? "#e74c3c" : "#e67e22";
+				const icon = a.type === "error" ? "✖" : "⚠";
+				return `<li style="margin-bottom:6px"><span style="color:${color};font-weight:bold">${icon} ${__(
+					a.field
+				)}</span> — ${a.message}</li>`;
+			});
+			frappe.msgprint({
+				title: __("FEC Anomalies Detected"),
+				message: `<ul style="padding-left:1.2em">${rows.join("")}</ul>`,
+				indicator: "orange",
+			});
+		},
+	});
 };
 
 const fec_export = function (query_report, with_files = false) {

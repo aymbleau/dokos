@@ -89,6 +89,8 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 	credit = frappe.query_builder.functions.Sum(gle.credit).as_("credit")
 	debit_currency = frappe.query_builder.functions.Sum(gle.debit_in_account_currency).as_("debitCurr")
 	credit_currency = frappe.query_builder.functions.Sum(gle.credit_in_account_currency).as_("creditCurr")
+	gl_creation = frappe.query_builder.functions.Max(gle.creation).as_("GlCreation")
+	bill_date = frappe.query_builder.functions.Max(purchase_invoice.bill_date).as_("BillDate")
 
 	query = (
 		frappe.qb.from_(gle)
@@ -115,6 +117,7 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 			credit,
 			debit_currency,
 			credit_currency,
+			gl_creation,
 			gle.accounting_entry_number,
 			gle.ecriturenum,
 			gle.voucher_type,
@@ -134,6 +137,7 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 			purchase_invoice.name.as_("PurName"),
 			purchase_invoice.title.as_("PurTitle"),
 			purchase_invoice.posting_date.as_("PurPostDate"),
+			bill_date,
 			journal_entry.cheque_no.as_("JnlRef"),
 			journal_entry.posting_date.as_("JnlPostDate"),
 			journal_entry.title.as_("JnlTitle"),
@@ -237,7 +241,11 @@ def get_result(company, fiscal_year, from_date, to_date):
 			CompAuxNum = ""
 			CompAuxLib = ""
 
-		ValidDate = format_datetime(d.get("GlPostDate"), "yyyyMMdd")
+		# ValidDate = date the entry was submitted/validated, not the accounting date
+		ValidDate = format_datetime(
+			getdate(d.get("GlCreation")) if d.get("GlCreation") else d.get("GlPostDate"),
+			"yyyyMMdd",
+		)
 
 		PieceRef = ""
 		if use_supplier_invoice_number_in_fec:
@@ -251,10 +259,9 @@ def get_result(company, fiscal_year, from_date, to_date):
 
 		PieceRefType = d.get("voucher_type") or "Sans Reference"
 
-		# EcritureLib is the reference title unless it is an opening entry
 		if d.get("is_opening") == "Yes":
 			EcritureLib = _("Opening Entry Journal")
-		if d.get("remarks") and d.get("remarks").lower() not in ("no remarks", _("no remarks")):
+		elif d.get("remarks") and d.get("remarks").lower() not in ("no remarks", _("no remarks").lower()):
 			EcritureLib = d.get("remarks")
 		elif d.get("voucher_type") == "Sales Invoice":
 			EcritureLib = d.get("InvTitle")
@@ -269,7 +276,19 @@ def get_result(company, fiscal_year, from_date, to_date):
 
 		EcritureLib = " ".join(EcritureLib.splitlines()) if EcritureLib else ""
 
-		PieceDate = format_datetime(d.get("GlPostDate"), "yyyyMMdd")
+		# PieceDate = date of the source document; for purchase invoices use bill_date
+		# (the date on the supplier's invoice) when it differs from the posting date
+		if d.get("voucher_type") == "Purchase Invoice":
+			piece_date_raw = d.get("BillDate") or d.get("PurPostDate") or d.get("GlPostDate")
+		elif d.get("voucher_type") == "Sales Invoice":
+			piece_date_raw = d.get("InvPostDate") or d.get("GlPostDate")
+		elif d.get("voucher_type") == "Journal Entry":
+			piece_date_raw = d.get("JnlPostDate") or d.get("GlPostDate")
+		elif d.get("voucher_type") == "Payment Entry":
+			piece_date_raw = d.get("PayPostDate") or d.get("GlPostDate")
+		else:
+			piece_date_raw = d.get("GlPostDate")
+		PieceDate = format_datetime(piece_date_raw, "yyyyMMdd")
 
 		debit = "{:.2f}".format(d.get("debit")).replace(".", ",")
 
@@ -395,6 +414,97 @@ def get_opening_entries_for_fec(
 		)
 
 	return rows
+
+
+def get_fec_anomalies(rows):
+	"""Return a list of DGFiP compliance anomalies found in prepared FEC rows.
+
+	Each entry: {"type": "error"|"warning", "field": str, "count": int, "message": str}.
+	Does not block export — caller decides how to surface the results.
+	"""
+
+	def _amt(s):
+		try:
+			return float(str(s or "0").replace(",", "."))
+		except (ValueError, TypeError):
+			return 0.0
+
+	anomalies = []
+
+	no_journal = [r for r in rows if not r.get("JournalCode")]
+	if no_journal:
+		anomalies.append(
+			{
+				"type": "error",
+				"field": "JournalCode",
+				"count": len(no_journal),
+				"message": _(
+					"{0} row(s) have no JournalCode — accounting journal is missing on the GL entry"
+				).format(len(no_journal)),
+			}
+		)
+
+	no_enum = [r for r in rows if not r.get("EcritureNum")]
+	if no_enum:
+		anomalies.append(
+			{
+				"type": "error",
+				"field": "EcritureNum",
+				"count": len(no_enum),
+				"message": _("{0} row(s) have no EcritureNum").format(len(no_enum)),
+			}
+		)
+
+	def _is_collective(compte_num):
+		return bool(compte_num) and (
+			compte_num.startswith("40") or compte_num.startswith("41") or compte_num.startswith("42")
+		)
+
+	missing_aux = [r for r in rows if _is_collective(r.get("CompteNum")) and not r.get("CompAuxNum")]
+	if missing_aux:
+		anomalies.append(
+			{
+				"type": "warning",
+				"field": "CompAuxNum",
+				"count": len(missing_aux),
+				"message": _(
+					"{0} row(s) on collective accounts (40x/41x/42x) have no CompAuxNum — the counterparty identifier is required by the DGFiP spec"
+				).format(len(missing_aux)),
+			}
+		)
+
+	voucher_totals = {}
+	for r in rows:
+		ref = r.get("PieceRef") or ""
+		if ref in ("Sans Reference", ""):
+			continue
+		voucher_totals.setdefault(ref, 0.0)
+		voucher_totals[ref] += _amt(r.get("Debit")) - _amt(r.get("Credit"))
+
+	unbalanced = [k for k, v in voucher_totals.items() if abs(v) > 0.01]
+	if unbalanced:
+		anomalies.append(
+			{
+				"type": "error",
+				"field": "balance",
+				"count": len(unbalanced),
+				"message": _("{0} voucher(s) have unbalanced debit/credit: {1}").format(
+					len(unbalanced), ", ".join(unbalanced[:5])
+				),
+			}
+		)
+
+	return anomalies
+
+
+@frappe.whitelist()
+def get_fec_validation_report(filters: str | dict) -> list:
+	"""Return DGFiP compliance anomalies for the given FEC filters (called from the UI)."""
+	filters = frappe._dict(frappe.parse_json(filters))
+	report = execute(filters=filters)
+	if not report or not report[1]:
+		return []
+	return get_fec_anomalies(report[1])
 
 
 def get_date_let(d, data):
