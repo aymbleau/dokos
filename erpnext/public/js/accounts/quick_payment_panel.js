@@ -205,7 +205,7 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 				frappe.show_alert(
 					{
 						message: __("Payment Entry {0} saved", [
-							`<a href="/app/payment-entry/${result.name}">${result.name}</a>`,
+							`<a href="/desk/payment-entry/${result.name}">${result.name}</a>`,
 						]),
 						indicator: "green",
 					},
