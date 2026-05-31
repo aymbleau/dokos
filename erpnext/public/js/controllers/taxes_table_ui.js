@@ -176,6 +176,16 @@ class TaxesTableUI {
 		/** @type {{ name: string; taxes: TaxesAndCharges[]; }} */
 		const templateDoc = await frappe.db.get_doc(this.tax_template_type, templateName);
 
+		// Remove empty tax rows before adding new ones
+		const taxes = this.getTaxesAndCharges();
+		for (let i = taxes.length - 1; i >= 0; i--) {
+			const row = taxes[i];
+			// A row is considered empty if account_head is not set
+			if (!row.account_head) {
+				this.frm.get_field("taxes").grid.grid_rows[i].remove();
+			}
+		}
+
 		let offset = this.getTaxesAndCharges().length;
 		for (const tax of templateDoc.taxes) {
 			const row = this.frm.add_child("taxes");
