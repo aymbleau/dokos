@@ -586,9 +586,12 @@ def update_account_number(
 	do_not_show_account_number_in_reports: bool = False,  # @dokos
 ):
 	_ensure_idle_system()
-	account = frappe.get_cached_doc("Account", name)
-	company, root_type = account.company, account.root_type
+	account: Account = frappe.get_cached_doc("Account", name)  # type: ignore
+	account.check_permission("write")
+	if not account:
+		return
 
+	company, root_type = account.company, account.root_type  # @dokos
 	if not (company and root_type):
 		return
 
