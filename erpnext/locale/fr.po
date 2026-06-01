@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-05-31 01:38+0000\n"
+"POT-Creation-Date: 2026-06-01 01:56+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -2005,7 +2005,6 @@ msgstr "Les journaux comptables ont été créés.<br>Veuillez leur associer un 
 #. Category'
 #. Label of the accounts (Table) field in DocType 'Asset Category'
 #. Label of the accounts (Table) field in DocType 'Supplier'
-#. Label of the accounts (Table) field in DocType 'Customer'
 #. Label of the accounts_tab (Tab Break) field in DocType 'Company'
 #. Label of the accounts (Table) field in DocType 'Customer Group'
 #. Label of the accounts (Section Break) field in DocType 'Email Digest'
@@ -2018,7 +2017,6 @@ msgstr "Les journaux comptables ont été créés.<br>Veuillez leur associer un 
 #: erpnext/assets/doctype/asset_category/asset_category.json
 #: erpnext/buying/doctype/supplier/supplier.json
 #: erpnext/overrides/payment_gateway.py:6
-#: erpnext/selling/doctype/customer/customer.json
 #: erpnext/setup/doctype/company/company.json
 #: erpnext/setup/doctype/company/company.py:458
 #: erpnext/setup/doctype/customer_group/customer_group.json
@@ -2565,8 +2563,8 @@ msgstr "Action sur la nouvelle facture"
 #: erpnext/regional/doctype/fec_import/fec_import.js:82
 #: erpnext/regional/doctype/fec_import/fec_import.js:106
 #: erpnext/regional/doctype/fec_import/fec_import.js:153
-#: erpnext/selling/doctype/customer/customer.js:194
-#: erpnext/selling/doctype/customer/customer.js:206
+#: erpnext/selling/doctype/customer/customer.js:195
+#: erpnext/selling/doctype/customer/customer.js:208
 msgid "Actions"
 msgstr "Actions"
 
@@ -3377,11 +3375,6 @@ msgid ""
 "\t\t\t\t\tin Manufacturing Settings."
 msgstr "La quantité transférée supplémentaire {0}\\n\\t\\t\\t\\t\\tne peut pas être supérieure à {1}.\\n\\t\\t\\t\\t\\tPour corriger cela, augmentez la valeur du pourcentage\\n\\t\\t\\t\\t\\tdu champ 'Transférer des matières premières supplémentaires vers les travaux en cours'\\n\\t\\t\\t\\t\\tdans les paramètres de fabrication."
 
-#. Description of the 'Customer Details' (Text) field in DocType 'Customer'
-#: erpnext/selling/doctype/customer/customer.json
-msgid "Additional information regarding the customer."
-msgstr "Informations additionnelles concernant le client."
-
 #. Label of the address_display (Text Editor) field in DocType 'Dunning'
 #. Label of the address_display (Text Editor) field in DocType 'POS Invoice'
 #. Label of the address_display (Text Editor) field in DocType 'Purchase
@@ -4100,6 +4093,11 @@ msgstr "Tous les allocations ont été réconciliées avec succès"
 msgid "All bank transactions have been created"
 msgstr "Toutes les transactions bancaires ont été créées"
 
+#. Description of the 'Billing Currency' (Link) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "All invoices and orders for this customer will be created in this currency."
+msgstr "Toutes les factures et commandes pour ce client seront créées dans cette devise."
+
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:974
 msgid "All items are already requested"
 msgstr "Tous les articles ont déjà été demandés."
@@ -4386,16 +4384,6 @@ msgstr ""
 "Autoriser la demande de devis avec quantité nulleAutoriser la demande de devis avec quantité nulle Demande de devis avec une quantité nulle : Allow Request for Quotation with Zero Quantity\n"
 "   La demande de devis peut être soumise même si la quantité est zéro."
 
-#. Label of the dn_required (Check) field in DocType 'Customer'
-#: erpnext/selling/doctype/customer/customer.json
-msgid "Allow Sales Invoice Creation Without Delivery Note"
-msgstr "Autoriser la création de factures de ventes sans bons de livraison"
-
-#. Label of the so_required (Check) field in DocType 'Customer'
-#: erpnext/selling/doctype/customer/customer.json
-msgid "Allow Sales Invoice Creation Without Sales Order"
-msgstr "Autoriser la création de factures de vente sans commandes client"
-
 #. Label of the allow_sales_order_creation_for_expired_quotation (Check) field
 #. in DocType 'Selling Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
@@ -4491,6 +4479,16 @@ msgstr "Autoriser les tarifs négatifs pour les articles"
 msgid "Allow remove on portal"
 msgstr "Autoriser la suppression sur le portail"
 
+#. Label of the dn_required (Check) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Allow sales invoice creation without delivery note"
+msgstr "Autoriser la création de factures de vente sans bon de livraison"
+
+#. Label of the so_required (Check) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Allow sales invoice creation without sales order"
+msgstr "Autoriser la création de factures de vente sans commande client"
+
 #. Description of the 'Zero-Quantity Line Items' (Section Break) field in
 #. DocType 'Selling Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
@@ -4529,10 +4527,8 @@ msgstr "Articles autorisés"
 
 #. Name of a DocType
 #. Label of the companies (Table) field in DocType 'Supplier'
-#. Label of the companies (Table) field in DocType 'Customer'
 #: erpnext/accounts/doctype/allowed_to_transact_with/allowed_to_transact_with.json
 #: erpnext/buying/doctype/supplier/supplier.json
-#: erpnext/selling/doctype/customer/customer.json
 msgid "Allowed To Transact With"
 msgstr "Autorisé à faire affaire avec"
 
@@ -4543,6 +4539,11 @@ msgstr "Les rôles primaires autorisés sont 'Client' et 'Fournisseur'. Veuillez
 #: erpnext/public/js/utils/naming_series.js:81
 msgid "Allowed special characters are '/' and '-'"
 msgstr "Les caractères spéciaux autorisés sont '/' et '-'"
+
+#. Label of the companies (Table) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Allowed to transact with"
+msgstr "Autorisé à effectuer des transactions avec"
 
 #. Description of the 'Allow Purchase Order with Zero Quantity' (Check) field
 #. in DocType 'Buying Settings'
@@ -8303,6 +8304,16 @@ msgstr "Bloquer la facture"
 msgid "Block Supplier"
 msgstr "Bloquer le fournisseur"
 
+#. Description of the 'Is Frozen' (Check) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Blocks all further accounting entries on this customer's account. Only users with the frozen-entries role can override.\n"
+msgstr "Bloque toutes les écritures comptables ultérieures sur le compte de ce client. Seuls les utilisateurs ayant le rôle d'entrées gelées peuvent passer outre.\n"
+
+#. Description of the 'Disabled' (Check) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Blocks this customer from being used on any new transaction."
+msgstr "Empêche l'utilisation de ce client sur toute nouvelle transaction."
+
 #. Label of the blog_subscriber (Check) field in DocType 'Lead'
 #: erpnext/crm/doctype/lead/lead.json
 msgid "Blog Subscriber"
@@ -8768,15 +8779,15 @@ msgstr "Par défaut l'identifiant unique du client correspond au nom du client. 
 msgid "By-Product"
 msgstr "Sous-produit"
 
-#. Label of the bypass_credit_limit_check (Check) field in DocType 'Customer
-#. Credit Limit'
-#: erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json
-msgid "Bypass Credit Limit Check at Sales Order"
-msgstr "Contourner les vérifications de limites de crédit dans les commandes clients"
-
 #: erpnext/selling/report/customer_credit_balance/customer_credit_balance.py:68
 msgid "Bypass credit check at Sales Order"
 msgstr "Contourner le contrôle du crédit à la commande"
+
+#. Label of the bypass_credit_limit_check (Check) field in DocType 'Customer
+#. Credit Limit'
+#: erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json
+msgid "Bypass credit limit check at sales order"
+msgstr "Ignorer la vérification du plafond de crédit lors de la commande client"
 
 #. Label of the cc (Link) field in DocType 'Process Statement Of Accounts CC'
 #: erpnext/accounts/doctype/process_statement_of_accounts_cc/process_statement_of_accounts_cc.json
@@ -10093,6 +10104,11 @@ msgstr "Classe / Pourcentage"
 msgid "Classify As"
 msgstr "Classer comme"
 
+#. Description of the 'Market Segment' (Link) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Classify the type of market this customer belongs to, used for sales analysis and targeting."
+msgstr "Classifiez le type de marché auquel appartient ce client, utilisé pour l'analyse et le ciblage des ventes."
+
 #. Label of the more_information (Text Editor) field in DocType 'Bank
 #. Guarantee'
 #: erpnext/accounts/doctype/bank_guarantee/bank_guarantee.json
@@ -10639,6 +10655,12 @@ msgstr "Taux de commission (%)"
 msgid "Commission on Sales"
 msgstr "Commission sur les ventes"
 
+#. Description of the 'Sales Partner' (Section Break) field in DocType
+#. 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Commission paid to the Sales Partner on transactions with this customer."
+msgstr "Commission versée au partenaire commercial sur les transactions avec ce client."
+
 #. Name of a DocType
 #. Label of the common_code (Data) field in DocType 'Common Code'
 #: erpnext/edi/doctype/common_code/common_code.json
@@ -11158,8 +11180,10 @@ msgstr "L'adresse de la société est manquante. Vous n'avez pas la permission d
 
 #. Label of the bank_account (Link) field in DocType 'Payment Entry'
 #. Label of the company_bank_account (Link) field in DocType 'Payment Order'
+#. Label of the default_bank_account (Link) field in DocType 'Customer'
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/accounts/doctype/payment_order/payment_order.json
+#: erpnext/selling/doctype/customer/customer.json
 msgid "Company Bank Account"
 msgstr "Compte bancaire de la société"
 
@@ -12319,6 +12343,11 @@ msgstr "Action de contrôle pour dépenses accumulées"
 msgid "Controls how raw materials are consumed during the ‘Manufacture’ stock entry."
 msgstr "Contrôle la manière dont les matières premières sont consommées lors de l'entrée en stock 'Fabrication'."
 
+#. Description of the 'Tax Category' (Link) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Controls which tax template is auto-applied when this customer is selected on a transaction."
+msgstr "Détermine quel modèle de taxe est appliqué automatiquement lorsque ce client est sélectionné sur une transaction."
+
 #. Label of the conversion_factor (Float) field in DocType 'Loyalty Program'
 #. Label of the conversion_factor (Float) field in DocType 'Purchase Receipt
 #. Item Supplied'
@@ -13139,7 +13168,7 @@ msgid "Create Ledger Entries for Change Amount"
 msgstr "Créer des écritures de journal pour le montant du rendu de monnaie"
 
 #: erpnext/buying/doctype/supplier/supplier.js:223
-#: erpnext/selling/doctype/customer/customer.js:294
+#: erpnext/selling/doctype/customer/customer.js:296
 msgid "Create Link"
 msgstr "Créer un lien"
 
@@ -13658,12 +13687,6 @@ msgstr "Limite de crédit dépassée"
 msgid "Credit Limit Settings"
 msgstr "Paramètres de limites de crédit"
 
-#. Label of the credit_limit_section (Section Break) field in DocType
-#. 'Customer'
-#: erpnext/selling/doctype/customer/customer.json
-msgid "Credit Limit and Payment Terms"
-msgstr "Limites de crédit et termes de paiement"
-
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:50
 msgid "Credit Limit:"
 msgstr "Limite de crédit:"
@@ -14152,6 +14175,11 @@ msgstr "Statut actuel"
 #: erpnext/buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json
 msgid "Current Stock"
 msgstr "Stock Actuel"
+
+#. Description of the 'Loyalty Program Tier' (Data) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Current tier based on accumulated points. Updated automatically on each invoice."
+msgstr "Niveau actuel basé sur les points accumulés. Mis à jour automatiquement à chaque facture."
 
 #: erpnext/selling/report/sales_analytics/sales_analytics.js:90
 msgid "Curves"
@@ -15513,8 +15541,7 @@ msgstr "Par défaut"
 msgid "Default Account"
 msgstr "Compte par défaut"
 
-#. Label of the default_receivable_accounts (Section Break) field in DocType
-#. 'Customer'
+#. Label of the accounts (Table) field in DocType 'Customer'
 #. Label of the default_settings (Section Break) field in DocType 'Company'
 #. Label of the default_receivable_account (Section Break) field in DocType
 #. 'Customer Group'
@@ -15632,9 +15659,7 @@ msgid "Default Company"
 msgstr "Société par défaut"
 
 #. Label of the default_bank_account (Link) field in DocType 'Supplier'
-#. Label of the default_bank_account (Link) field in DocType 'Customer'
 #: erpnext/buying/doctype/supplier/supplier.json
-#: erpnext/selling/doctype/customer/customer.json
 msgid "Default Company Bank Account"
 msgstr "Compte bancaire de la société par défaut"
 
@@ -15794,21 +15819,17 @@ msgid "Default Payment Request Message"
 msgstr "Message dans les demandes de paiement par défaut"
 
 #. Label of the payment_terms (Link) field in DocType 'Supplier'
-#. Label of the payment_terms (Link) field in DocType 'Customer'
 #. Label of the payment_terms (Link) field in DocType 'Company'
 #. Label of the payment_terms (Link) field in DocType 'Customer Group'
 #: erpnext/buying/doctype/supplier/supplier.json
-#: erpnext/selling/doctype/customer/customer.json
 #: erpnext/setup/doctype/company/company.js:532
 #: erpnext/setup/doctype/company/company.json
 #: erpnext/setup/doctype/customer_group/customer_group.json
 msgid "Default Payment Terms Template"
 msgstr "Modèle de termes de paiement par défaut"
 
-#. Label of the default_price_list (Link) field in DocType 'Customer'
 #. Label of the selling_price_list (Link) field in DocType 'Selling Settings'
 #. Label of the default_price_list (Link) field in DocType 'Customer Group'
-#: erpnext/selling/doctype/customer/customer.json
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 #: erpnext/setup/doctype/customer_group/customer_group.json
 msgid "Default Price List"
@@ -16039,7 +16060,7 @@ msgstr "Par défaut: 10 minutes"
 #. Label of the supplier_and_price_defaults_section (Tab Break) field in
 #. DocType 'Buying Settings'
 #. Label of the defaults_section (Section Break) field in DocType 'Supplier'
-#. Label of the defaults_tab (Section Break) field in DocType 'Customer'
+#. Label of the section_break_hwkr (Section Break) field in DocType 'Customer'
 #. Label of the defaults (Section Break) field in DocType 'Brand'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 #: erpnext/buying/doctype/supplier/supplier.json
@@ -16122,6 +16143,12 @@ msgstr "Charges constatées d'avance"
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
 msgid "Deferred income"
 msgstr "Produit constaté d'avance"
+
+#. Description of the 'Payment Terms Template' (Link) field in DocType
+#. 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Defines when payment is due (e.g. Net 30, 50% advance). Applied automatically on invoices for this customer."
+msgstr "Définit la date d'échéance du paiement (ex. : Net 30, 50 % d'avance). Appliqué automatiquement sur les factures de ce client."
 
 #: erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py:129
 msgid "Delay (In Days)"
@@ -16928,7 +16955,6 @@ msgstr "Raison détaillée"
 #. Declaration Preparation'
 #. Label of the collected_details (Text Editor) field in DocType 'France Tax
 #. Declaration Preparation'
-#. Label of the details_tab (Tab Break) field in DocType 'Customer'
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
 #: erpnext/accounts/doctype/subscription/subscription.json
 #: erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.json
@@ -16938,7 +16964,6 @@ msgstr "Raison détaillée"
 #: erpnext/projects/web_form/tasks/tasks.json
 #: erpnext/quality_management/doctype/non_conformance/non_conformance.json
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
-#: erpnext/selling/doctype/customer/customer.json
 msgid "Details"
 msgstr "Détails"
 
@@ -20517,6 +20542,11 @@ msgstr "Récupérer les mises à jour"
 msgid "Fetch Valuation Rate for Internal Transaction"
 msgstr "Récupérer le taux de valorisation pour la transaction interne"
 
+#. Description of the 'Price List' (Link) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Fetched automatically on sales orders and invoices for this customer."
+msgstr "Récupéré automatiquement sur les commandes clients et les factures de ce client."
+
 #: erpnext/selling/page/point_of_sale/pos_item_details.js:462
 #, python-brace-format
 msgid "Fetched only {0} available serial numbers."
@@ -22266,7 +22296,7 @@ msgstr "Obtenir le solde"
 msgid "Get Collected VAT"
 msgstr "Obtenir la TVA collectée"
 
-#: erpnext/selling/doctype/customer/customer.js:190
+#: erpnext/selling/doctype/customer/customer.js:191
 msgid "Get Customer Group Details"
 msgstr "Obtenir les détails du groupe de clients"
 
@@ -23584,6 +23614,11 @@ msgstr "Si la règle correspond, alors :"
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.js:51
 msgid "If selected Pricing Rule is made for 'Rate', it will overwrite Price List. Pricing Rule rate is the final rate, so no further discount should be applied. Hence, in transactions like Sales Order, Purchase Order etc, it will be fetched in 'Rate' field, rather than 'Price List Rate' field."
 msgstr "Si la règle de tarification sélectionnée est faite pour 'Taux', elle remplacera la liste de prix. Le taux de la règle de tarification est le taux final, donc aucune autre remise ne doit être appliquée. Par conséquent, dans les transactions comme les commandes client, bons de commande, etc., il sera récupéré dans le champ 'Taux' plutôt que dans le champ 'Taux de liste de prix'."
+
+#. Description of the 'Default Accounts' (Table) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "If set, accounting entries for this customer will post to these accounts instead of the company default."
+msgstr "Si défini, les écritures comptables de ce client seront imputées sur ces comptes plutôt que sur les comptes par défaut de la société."
 
 #. Description of the 'Fixed Outgoing Email Account' (Link) field in DocType
 #. 'Buying Settings'
@@ -25043,6 +25078,11 @@ msgstr "Transferts internes"
 #: erpnext/setup/doctype/employee/employee.json
 msgid "Internal Work History"
 msgstr "Historique de Travail Interne"
+
+#. Description of the 'Customer Details' (Text) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Internal notes about this customer. Not visible on transactions or the portal."
+msgstr "Notes internes concernant ce client. Non visibles sur les transactions ou le portail."
 
 #: erpnext/controllers/stock_controller.py:1568
 msgid "Internal transfers can only be done in company's default currency"
@@ -26633,7 +26673,7 @@ msgstr "Référence de l'article"
 msgid "Item Row"
 msgstr "Ligne d'article"
 
-#: erpnext/public/js/controllers/taxes_table_ui.js:246
+#: erpnext/public/js/controllers/taxes_table_ui.js:256
 msgid "Item Tax"
 msgstr "Taxe sur l'Article"
 
@@ -27952,7 +27992,7 @@ msgstr "Lien vers les demandes de matériel"
 msgid "Link with Customer"
 msgstr "Lien avec le client"
 
-#: erpnext/selling/doctype/customer/customer.js:202
+#: erpnext/selling/doctype/customer/customer.js:204
 msgid "Link with Supplier"
 msgstr "Lien avec le fournisseur"
 
@@ -27994,7 +28034,7 @@ msgid "Linked account"
 msgstr "Compte lié"
 
 #: erpnext/buying/doctype/supplier/supplier.js:217
-#: erpnext/selling/doctype/customer/customer.js:288
+#: erpnext/selling/doctype/customer/customer.js:290
 msgid "Linking Failed"
 msgstr "Échec de la liaison"
 
@@ -28002,7 +28042,7 @@ msgstr "Échec de la liaison"
 msgid "Linking to Customer Failed. Please try again."
 msgstr "La liaison avec le client a échoué. Veuillez réessayer."
 
-#: erpnext/selling/doctype/customer/customer.js:287
+#: erpnext/selling/doctype/customer/customer.js:289
 msgid "Linking to Supplier Failed. Please try again."
 msgstr "La liaison avec le fournisseur a échoué. Veuillez réessayer."
 
@@ -28334,6 +28374,11 @@ msgstr "Echelon de programme de fidélité"
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.json
 msgid "Loyalty Program Type"
 msgstr "Type de programme de fidélité"
+
+#. Description of the 'Loyalty Program' (Link) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Loyalty scheme this customer earns points under. Auto-assigned if a matching program exists."
+msgstr "Programme de fidélité sous lequel ce client accumule des points. Attribué automatiquement si un programme correspondant existe."
 
 #. Default value of the naming_series (Select) field in DocType 'Production
 #. Plan'
@@ -29052,6 +29097,12 @@ msgstr "État Civil"
 msgid "Mark As Closed"
 msgstr "Fermer"
 
+#. Description of the 'Is Internal Customer' (Check) field in DocType
+#. 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Mark if this customer represents an internal company. Enables inter-company transactions."
+msgstr "Cochez si ce client représente une société interne. Active les transactions intersociétés."
+
 #. Option for the 'Calculate item price based on' (Select) field in DocType
 #. 'Selling Settings'
 #. Default value of the calculate_item_price_based_on (Select) field in DocType
@@ -29536,11 +29587,6 @@ msgstr "Moyen"
 #: erpnext/quality_management/workspace/quality/quality.json
 msgid "Meeting"
 msgstr "Réunion"
-
-#. Description of the 'Accounts' (Table) field in DocType 'Customer'
-#: erpnext/selling/doctype/customer/customer.json
-msgid "Mention if non-standard Receivable account"
-msgstr "Renseignez si ce n'est pas le compte client par défaut"
 
 #. Description of the 'Accounts' (Table) field in DocType 'Supplier'
 #: erpnext/buying/doctype/supplier/supplier.json
@@ -30338,7 +30384,7 @@ msgstr "Doit être un nombre entier"
 msgid "Must be a publicly accessible Google Sheets URL and adding Bank Account column is necessary for importing via Google Sheets"
 msgstr "Doit être une URL Google Sheets accessible publiquement et l'ajout d'une colonne Compte bancaire est nécessaire pour l'importation via Google Sheets"
 
-#: erpnext/controllers/queries.py:1058
+#: erpnext/controllers/queries.py:1062
 msgid "Must be a whole number"
 msgstr "Doit être un nombre entier"
 
@@ -31969,6 +32015,11 @@ msgstr "Numéro du nouveau Centre de coûts, qui sera le préfixe du nom du Cent
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:380
 msgid "Number of root accounts cannot be less than 4"
 msgstr "Le nombre de comptes racines ne peut pas être inférieur à 4"
+
+#. Description of the 'Supplier Numbers' (Table) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Numbers this customer uses to identify your company in their own system."
+msgstr "Numéros utilisés par ce client pour identifier votre société dans son propre système."
 
 #: erpnext/regional/doctype/import_supplier_invoice/import_supplier_invoice.py:88
 msgid "Numero has not set in the XML file"
@@ -35450,6 +35501,7 @@ msgstr "Statut des conditions de paiement pour les commandes client"
 #. Invoice'
 #. Label of the payment_terms_template (Link) field in DocType 'Sales Invoice'
 #. Label of the payment_terms_template (Link) field in DocType 'Purchase Order'
+#. Label of the payment_terms (Link) field in DocType 'Customer'
 #. Label of the payment_terms_template (Link) field in DocType 'Quotation'
 #. Label of the payment_terms_template (Link) field in DocType 'Sales Order'
 #: erpnext/accounts/doctype/payment_terms_template/payment_terms_template.json
@@ -35464,6 +35516,7 @@ msgstr "Statut des conditions de paiement pour les commandes client"
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.js:62
 #: erpnext/accounts/report/supplier_ledger_summary/supplier_ledger_summary.js:61
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
+#: erpnext/selling/doctype/customer/customer.json
 #: erpnext/selling/doctype/quotation/quotation.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
 msgid "Payment Terms Template"
@@ -37936,6 +37989,11 @@ msgstr "Avertissement avant validation : Limite de crédit"
 msgid "Pre-Submit Warning: Packed Qty"
 msgstr "Avertissement avant validation : Quantité emballée"
 
+#. Description of the 'Company Bank Account' (Link) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Pre-filled on payment entries for this customer. Must be a company account."
+msgstr "Pré-rempli sur les écritures de paiement pour ce client. Doit être un compte de la société."
+
 #: banking/src/components/features/Settings/Preferences.tsx:43
 #: banking/src/components/features/Settings/Settings.tsx:51
 msgid "Preferences"
@@ -38135,6 +38193,7 @@ msgstr "Règles de remise sur le prix"
 #. Option for the 'Rate Of Materials Based On' (Select) field in DocType 'BOM
 #. Creator'
 #. Label of the buying_price_list (Link) field in DocType 'BOM Creator'
+#. Label of the default_price_list (Link) field in DocType 'Customer'
 #. Label of the selling_price_list (Link) field in DocType 'Quotation'
 #. Label of the selling_price_list (Link) field in DocType 'Sales Order'
 #. Label of a Link in the Selling Workspace
@@ -38149,6 +38208,7 @@ msgstr "Règles de remise sur le prix"
 #: erpnext/manufacturing/doctype/bom/bom.json
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
 #: erpnext/public/js/utils/item_pricing_dashboard.js:297
+#: erpnext/selling/doctype/customer/customer.json
 #: erpnext/selling/doctype/quotation/quotation.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py:44
@@ -45722,6 +45782,7 @@ msgstr "Commandes de vente à livrer"
 #. Label of the sales_partner (Link) field in DocType 'Sales Invoice'
 #. Label of the sales_partner (Link) field in DocType 'Sales Partner Item'
 #. Label of the default_sales_partner (Link) field in DocType 'Customer'
+#. Label of the sales_team_section (Section Break) field in DocType 'Customer'
 #. Label of the sales_partner (Link) field in DocType 'Sales Order'
 #. Label of the sales_partner (Link) field in DocType 'SMS Center'
 #. Label of a Link in the Selling Workspace
@@ -46684,7 +46745,7 @@ msgstr "Sélectionner une facture de vente"
 msgid "Select a Sales Invoice to link to this subscription"
 msgstr "Sélectionner une facture de vente à lier à cet abonnement"
 
-#: erpnext/selling/doctype/customer/customer.js:258
+#: erpnext/selling/doctype/customer/customer.js:260
 msgid "Select a Supplier"
 msgstr "Sélectionnez un fournisseur"
 
@@ -46822,6 +46883,12 @@ msgstr "Veuillez sélectionner le client ou le fournisseur."
 #: erpnext/assets/doctype/asset/asset.js:931
 msgid "Select the date"
 msgstr "Sélectionner la date"
+
+#. Description of the 'Tax Withholding Group' (Link) field in DocType
+#. 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Select the group first to filter the applicable withholding categories below."
+msgstr "Sélectionnez d'abord le groupe pour filtrer les catégories de retenue à la source applicables ci-dessous."
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1936
 msgid "Select the mode of payment used to make this payment."
@@ -48714,6 +48781,11 @@ msgstr "Quantité de division doit être inférieure à la quantité de l'actif"
 msgid "Split across {} accounts"
 msgstr "Réparti sur {} comptes"
 
+#. Description of the 'Sales Team' (Table) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Split commission credit across multiple sales persons."
+msgstr "Répartir le crédit de commission entre plusieurs commerciaux."
+
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2622
 #, python-brace-format
 msgid "Splitting {0} {1} into {2} rows as per Payment Terms"
@@ -50156,7 +50228,7 @@ msgstr "{0} enregistrements importés avec succès."
 msgid "Successfully linked to Customer"
 msgstr "Succès de la liaison avec le client"
 
-#: erpnext/selling/doctype/customer/customer.js:280
+#: erpnext/selling/doctype/customer/customer.js:282
 msgid "Successfully linked to Supplier"
 msgstr "Succès de la liaison avec le fournisseur"
 
@@ -50348,7 +50420,7 @@ msgstr "Qté Fournie"
 #: erpnext/public/js/utils/item_pricing_dashboard.js:495
 #: erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.json
 #: erpnext/regional/report/irs_1099/irs_1099.py:77
-#: erpnext/selling/doctype/customer/customer.js:262
+#: erpnext/selling/doctype/customer/customer.js:264
 #: erpnext/selling/doctype/party_specific_item/party_specific_item.json
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order/sales_order.js:188
@@ -50562,8 +50634,6 @@ msgid "Supplier Number At Customer"
 msgstr "Numéro du fournisseur chez le Client"
 
 #. Label of the supplier_numbers (Table) field in DocType 'Customer'
-#. Label of the supplier_numbers_section (Section Break) field in DocType
-#. 'Customer'
 #: erpnext/selling/doctype/customer/customer.json
 msgid "Supplier Numbers"
 msgstr "Numéros du Fournisseur"
@@ -50730,11 +50800,6 @@ msgstr "Fournisseur livre au Client"
 #: erpnext/selling/doctype/sales_order/sales_order.js:1797
 msgid "Supplier is required for all selected Items"
 msgstr "Le fournisseur est requis pour tous les articles sélectionnés"
-
-#. Description of the 'Supplier Numbers' (Table) field in DocType 'Customer'
-#: erpnext/selling/doctype/customer/customer.json
-msgid "Supplier numbers assigned by the customer"
-msgstr "Numéros de fournisseur attribués par le client"
 
 #. Description of a DocType
 #: erpnext/buying/doctype/supplier/supplier.json
@@ -51026,6 +51091,12 @@ msgstr "Impôt à la source déduit"
 msgid "TDS Payable"
 msgstr "Impôt à la source exigible"
 
+#. Description of the 'Tax Withholding Category' (Link) field in DocType
+#. 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "TDS/TCS is calculated at the rate defined here on every payment from this customer."
+msgstr "La TDS/TCS est calculée au taux défini ici sur chaque paiement reçu de ce client."
+
 #. Default value of the naming_series (Select) field in DocType 'France Tax
 #. Declaration Preparation'
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
@@ -51299,7 +51370,7 @@ msgstr "Taux de marge commerciale"
 #: erpnext/accounts/doctype/item_tax_template_detail/item_tax_template_detail.json
 #: erpnext/accounts/report/account_balance/account_balance.js:60
 #: erpnext/buying/doctype/supplier/supplier.json
-#: erpnext/public/js/controllers/taxes_table_ui.js:257
+#: erpnext/public/js/controllers/taxes_table_ui.js:267
 #: erpnext/selling/doctype/customer/customer.json
 msgid "Tax"
 msgstr "Taxe"
@@ -51319,8 +51390,8 @@ msgstr "Compte de taxes"
 #: erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.json
 #: erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py:244
 #: erpnext/accounts/report/tds_computation_summary/tds_computation_summary.py:91
-#: erpnext/public/js/controllers/taxes_table_ui.js:270
-#: erpnext/public/js/controllers/taxes_table_ui.js:272
+#: erpnext/public/js/controllers/taxes_table_ui.js:280
+#: erpnext/public/js/controllers/taxes_table_ui.js:282
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:534
 #: erpnext/regional/doctype/france_tax_declaration_preparation/tax_details.html:8
@@ -51502,7 +51573,7 @@ msgstr "Numéro de TVA: {0}"
 #: erpnext/accounts/doctype/purchase_taxes_and_charges/purchase_taxes_and_charges.json
 #: erpnext/accounts/doctype/suspense_vat_accounts/suspense_vat_accounts.json
 #: erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.json
-#: erpnext/public/js/controllers/taxes_table_ui.js:262
+#: erpnext/public/js/controllers/taxes_table_ui.js:272
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:514
 #: erpnext/regional/doctype/france_tax_declaration_preparation/tax_details.html:6
 #: erpnext/regional/doctype/france_tax_declaration_preparation_details/france_tax_declaration_preparation_details.json
@@ -55154,6 +55225,11 @@ msgstr "Récapitulatif des taxes liées aux transactions"
 msgid "Transactions against the company already exist! Chart Of accounts can be imported for company with no transactions"
 msgstr "Des transactions existent déjà pour cette société ! Le plan comptable ne peut être importé que pour une société sans transactions"
 
+#. Description of the 'Credit Limit' (Table) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Transactions are blocked or warned when outstanding balance exceeds this amount."
+msgstr "Les transactions sont bloquées ou font l'objet d'un avertissement lorsque le solde impayé dépasse ce montant."
+
 #: banking/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:230
 msgid "Transactions to be imported into the system"
 msgstr "Transactions à importer dans le système"
@@ -56592,6 +56668,11 @@ msgstr "Cochez cette case si vous souhaitez ajuster le coût (provenant de la r�
 #: erpnext/manufacturing/doctype/bom/bom.json
 msgid "Users can make manufacture entry against Job Cards"
 msgstr "Les utilisateurs peuvent effectuer une saisie de fabrication à partir des fiches de travail"
+
+#. Description of the 'Portal Users' (Tab Break) field in DocType 'Customer'
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Users listed here can log into the customer portal to view their orders, invoices, and deliveries."
+msgstr "Les utilisateurs répertoriés ici peuvent se connecter au portail client pour consulter leurs commandes, factures et livraisons."
 
 #. Description of the 'Role Allowed to Over Bill ' (Link) field in DocType
 #. 'Accounts Settings'
