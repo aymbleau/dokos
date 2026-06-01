@@ -2,6 +2,7 @@
 # See license.txt
 
 import frappe
+from frappe.query_builder.functions import Sum
 from frappe.utils import flt, today
 
 from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
@@ -74,23 +75,22 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		assert the delta its own entries contribute instead of absolute balances.
 		The DB may already hold unrelated entries on `date` for these accounts.
 		"""
-		rows = frappe.db.get_all(
-			"GL Entry",
-			filters={
-				"company": self.company,
-				"account": account,
-				"cost_center": cost_center,
-				"posting_date": date,
-				"is_opening": is_opening,
-				"is_cancelled": 0,
-			},
-			fields=[
-				"sum(debit) as debit",
-				"sum(credit) as credit",
-				"sum(debit_in_account_currency) as debit_in_account_currency",
-				"sum(credit_in_account_currency) as credit_in_account_currency",
-			],
-		)
+		gle = frappe.qb.DocType("GL Entry")
+		rows = (
+			frappe.qb.from_(gle)
+			.select(
+				Sum(gle.debit).as_("debit"),
+				Sum(gle.credit).as_("credit"),
+				Sum(gle.debit_in_account_currency).as_("debit_in_account_currency"),
+				Sum(gle.credit_in_account_currency).as_("credit_in_account_currency"),
+			)
+			.where(gle.company == self.company)
+			.where(gle.account == account)
+			.where(gle.cost_center == cost_center)
+			.where(gle.posting_date == date)
+			.where(gle.is_opening == is_opening)
+			.where(gle.is_cancelled == 0)
+		).run(as_dict=True)
 		row = rows[0] if rows else {}
 		return {
 			k: flt(row.get(k))
