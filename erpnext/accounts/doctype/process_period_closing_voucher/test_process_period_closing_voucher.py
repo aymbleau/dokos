@@ -149,6 +149,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 			self.get_processing_date_closing_balance(today(), ppcv.name, rpt_type, parentfield)
 		)
 		self.assertEqual(len(bal), 2)
+		company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
 		opening_cash = next(x for x in bal if x["account"] == "Cash - _TC")
 		expected_opening_cash = {
 			"account": "Cash - _TC",
@@ -157,7 +158,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 			"credit": 0.0,
 			"debit_in_account_currency": 10.0,
 			"credit_in_account_currency": 0.0,
-			"account_currency": "INR",
+			"account_currency": company_currency,
 		}
 		for k in expected_opening_cash.keys():
 			with self.subTest(k):
@@ -171,7 +172,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 			"credit": 10.0,
 			"debit_in_account_currency": 0.0,
 			"credit_in_account_currency": 10.0,
-			"account_currency": "INR",
+			"account_currency": company_currency,
 		}
 		for k in expected_opening_debtors.keys():
 			with self.subTest(k):
