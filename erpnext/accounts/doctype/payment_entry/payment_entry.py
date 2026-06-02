@@ -3769,3 +3769,16 @@ def set_payment_entry_as_reconciled(payment_entry: str):  # @dokos
 def get_party_mode_of_payment(party_type, party):  # @dokos
 	if frappe.db.has_column(party_type, "mode_of_payment"):
 		return frappe.db.get_value(party_type, party, "mode_of_payment")
+
+
+@frappe.whitelist()
+def get_linked_bank_transactions(payment_entry: str) -> list:
+	frappe.has_permission("Payment Entry", ptype="read", doc=payment_entry, throw=True)
+	return frappe.get_all(
+		"Bank Transaction Payments",
+		filters={
+			"payment_document": "Payment Entry",
+			"payment_entry": payment_entry,
+		},
+		pluck="parent",
+	)
