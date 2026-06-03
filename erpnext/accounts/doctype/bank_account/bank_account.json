@@ -27,7 +27,7 @@
   "swift_number",
   "column_break_12",
   "bank_account_no",
-  "branch_code",
+  "statement_password",
   "address_and_contact",
   "address_html",
   "website",
@@ -151,6 +151,12 @@
    "is_personal_identification_data": 1,
    "label": "Bank Account No",
    "length": 30
+  },
+  {
+   "description": "Password used to open password-protected PDF statements for this account. Stored encrypted.",
+   "fieldname": "statement_password",
+   "fieldtype": "Password",
+   "label": "Statement PDF Password"
   },
   {
    "fieldname": "address_and_contact",
