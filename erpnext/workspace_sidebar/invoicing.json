@@ -235,8 +235,8 @@
    "doc_view": "",
    "indent": 0,
    "keep_closed": 0,
-   "label": "Bank Transaction",
-   "link_to": "Bank Transaction",
+   "label": "Payment Reconciliation",
+   "link_to": "Payment Reconciliation",
    "link_type": "DocType",
    "show_arrow": 0,
    "type": "Link"
@@ -327,7 +327,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-03-15 11:51:06.768132",
+ "modified": "2026-06-03 19:50:17.815817",
  "modified_by": "Administrator",
  "module": "Accounts",
  "module_onboarding": "Accounting Onboarding",
