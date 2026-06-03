@@ -25,7 +25,6 @@
   "default_bank_account",
   "column_break_yvyu",
   "default_price_list",
-  "mode_of_payment",
   "payment_terms",
   "loyalty_points_tab",
   "loyalty_program",
@@ -46,13 +45,6 @@
   "email_id",
   "first_name",
   "last_name",
-  "activities_tab",
-  "open_activities_html",
-  "all_activities_section",
-  "all_activities_html",
-  "notes_tab",
-  "notes_html",
-  "notes",
   "accounting_tab",
   "default_receivable_accounts",
   "default_accounts_column",
@@ -586,14 +578,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "default": "Enabled",
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "hidden": 1,
-   "label": "Status",
-   "options": "Subscriber\nEnabled\nDisabled"
-  },
-  {
    "description": "Users listed here can log into the customer portal to view their orders, invoices, and deliveries.",
    "fieldname": "portal_users_tab",
    "fieldtype": "Tab Break",
@@ -659,69 +643,6 @@
    "fieldtype": "Table",
    "label": "Supplier Numbers",
    "options": "Supplier Number At Customer"
-  },
-  {
-   "fieldname": "activities_tab",
-   "fieldtype": "Tab Break",
-   "label": "Activities"
-  },
-  {
-   "fieldname": "open_activities_html",
-   "fieldtype": "HTML",
-   "label": "Open Activities HTML"
-  },
-  {
-   "fieldname": "all_activities_section",
-   "fieldtype": "Section Break",
-   "label": "All Activities"
-  },
-  {
-   "fieldname": "all_activities_html",
-   "fieldtype": "HTML",
-   "label": "All Activities HTML"
-  },
-  {
-   "depends_on": "eval:!doc.__islocal",
-   "fieldname": "notes_tab",
-   "fieldtype": "Tab Break",
-   "label": "Notes"
-  },
-  {
-   "fieldname": "notes_html",
-   "fieldtype": "HTML",
-   "label": "Notes HTML"
-  },
-  {
-   "fieldname": "notes",
-   "fieldtype": "Table",
-   "hidden": 1,
-   "label": "Notes",
-   "options": "CRM Note"
-  },
-  {
-   "fieldname": "pricing_tab",
-   "fieldtype": "Tab Break",
-   "label": "Pricing"
-  },
-  {
-   "fieldname": "item_prices",
-   "fieldtype": "HTML",
-   "label": "Item Prices HTML"
-  },
-  {
-   "fieldname": "selling_restrictions_tab",
-   "fieldtype": "Tab Break",
-   "label": "Selling Restrictions"
-  },
-  {
-   "fieldname": "selling_party_section",
-   "fieldtype": "Section Break",
-   "label": "Items restricted to this customer"
-  },
-  {
-   "fieldname": "selling_party_html",
-   "fieldtype": "HTML",
-   "label": "Items restricted to this customer HTML"
   },
   {
    "description": "Select the group first to filter the applicable withholding categories below.",

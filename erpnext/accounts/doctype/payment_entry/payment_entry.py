@@ -3429,23 +3429,6 @@ def add_regional_gl_entries(gl_entries, doc):
 	return
 
 
-@erpnext.allow_regional
-def add_regional_taxes(doc):
-	return
-
-
-@frappe.whitelist()
-def set_payment_entry_as_reconciled(payment_entry: str):  # @dokos
-	for field in ["unreconciled_from_amount", "unreconciled_to_amount", "unreconciled_amount"]:
-		frappe.db.set_value("Payment Entry", payment_entry, field, 0)
-	frappe.get_doc("Payment Entry", payment_entry).set_status()
-
-
-def get_party_mode_of_payment(party_type, party):  # @dokos
-	if frappe.db.has_column(party_type, "mode_of_payment"):
-		return frappe.db.get_value(party_type, party, "mode_of_payment")
-
-
 @frappe.whitelist()
 def get_linked_bank_transactions(payment_entry: str) -> list:
 	frappe.has_permission("Payment Entry", ptype="read", doc=payment_entry, throw=True)

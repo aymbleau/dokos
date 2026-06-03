@@ -2,13 +2,9 @@
 # See license.txt
 
 import frappe
-from frappe.query_builder.functions import Sum
-from frappe.utils import flt, today
+from frappe.utils import today
 
 from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
-from erpnext.accounts.doctype.period_closing_voucher.test_period_closing_voucher import (
-	create_accounting_journal,
-)
 from erpnext.accounts.doctype.process_period_closing_voucher.process_period_closing_voucher import (
 	process_individual_date,
 )
@@ -23,7 +19,6 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 
 	def make_period_closing_voucher(self, posting_date, submit=True):
 		fy = get_fiscal_year(posting_date, company="_Test Company")
-		accounting_journal = create_accounting_journal(self.company)
 		pcv = frappe.get_doc(
 			{
 				"doctype": "Period Closing Voucher",
@@ -34,7 +29,6 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 				"fiscal_year": fy[0],
 				"closing_account_head": "Retained Earnings - _TC",
 				"remarks": "closing",
-				"accounting_journal_for_closing_voucher": accounting_journal,
 			}
 		)
 		pcv.insert()
@@ -69,49 +63,9 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 			"closing_balance",
 		)
 
-	def gle_balance(self, account, date, is_opening, cost_center="_Test Cost Center - _TC"):
-		"""
-		Sum GL entries the same way `process_individual_date` does, so the test can
-		assert the delta its own entries contribute instead of absolute balances.
-		The DB may already hold unrelated entries on `date` for these accounts.
-		"""
-		gle = frappe.qb.DocType("GL Entry")
-		rows = (
-			frappe.qb.from_(gle)
-			.select(
-				Sum(gle.debit).as_("debit"),
-				Sum(gle.credit).as_("credit"),
-				Sum(gle.debit_in_account_currency).as_("debit_in_account_currency"),
-				Sum(gle.credit_in_account_currency).as_("credit_in_account_currency"),
-			)
-			.where(gle.company == self.company)
-			.where(gle.account == account)
-			.where(gle.cost_center == cost_center)
-			.where(gle.posting_date == date)
-			.where(gle.is_opening == is_opening)
-			.where(gle.is_cancelled == 0)
-		).run(as_dict=True)
-		row = rows[0] if rows else {}
-		return {
-			k: flt(row.get(k))
-			for k in ("debit", "credit", "debit_in_account_currency", "credit_in_account_currency")
-		}
-
-	def get_balance_row(self, bal, account, cost_center="_Test Cost Center - _TC"):
-		return next((x for x in bal if x["account"] == account and x["cost_center"] == cost_center), None)
-
 	def test_opening_balance_double_counting(self):
 		ppcv = self.make_process_pcv()
 		self.assertEqual(self.pcv.is_first_period_closing_voucher(), True)
-		company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
-
-		# The test DB may already contain unrelated entries on `today()` for these
-		# accounts. Capture the baseline so we can assert the delta our own JVs add.
-		base_sales_pl = self.gle_balance("Sales - _TC", today(), "No")
-		base_debtors_bs = self.gle_balance("Debtors - _TC", today(), "No")
-		base_cash_opening = self.gle_balance("Cash - _TC", today(), "Yes")
-		base_debtors_opening = self.gle_balance("Debtors - _TC", today(), "Yes")
-
 		opening_jv = make_journal_entry(
 			posting_date=today(),
 			amount=10,
@@ -139,7 +93,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		jv.save()
 		jv.submit()
 
-		# P&L balance: Sales picks up the non-opening JV credit of 120
+		# P&L balance
 		parentfield = "normal_balances"
 		rpt_type = "Profit and Loss"
 		# status has to be set to 'Running' for logic to run
@@ -148,40 +102,40 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		bal = frappe.parse_json(
 			self.get_processing_date_closing_balance(today(), ppcv.name, rpt_type, parentfield)
 		)
-		sales = self.get_balance_row(bal, "Sales - _TC")
-		self.assertIsNotNone(sales)
+		self.assertEqual(len(bal), 1)
 		expected_pl = {
-			"debit": base_sales_pl["debit"],
-			"credit": base_sales_pl["credit"] + 120.0,
-			"debit_in_account_currency": base_sales_pl["debit_in_account_currency"],
-			"credit_in_account_currency": base_sales_pl["credit_in_account_currency"] + 120.0,
+			"account": "Sales - _TC",
+			"cost_center": "_Test Cost Center - _TC",
+			"debit": 0.0,
+			"credit": 120.0,
+			"debit_in_account_currency": 0.0,
+			"credit_in_account_currency": 120.0,
 		}
 		for k in expected_pl.keys():
 			with self.subTest(k):
-				self.assertEqual(expected_pl[k], sales[k])
+				self.assertEqual(expected_pl[k], bal[0][k])
 
-		# Balance sheet balance: Debtors only reflects the non-opening leg (debit 120).
-		# The opening JV's Debtors credit of 10 must NOT be subtracted here, otherwise
-		# the opening balance would be double counted.
+		# Balance sheet balance
 		rpt_type = "Balance Sheet"
 		self.set_processing_date_status(today(), ppcv.name, rpt_type, parentfield, "Running")
 		process_individual_date(ppcv.name, today(), rpt_type, parentfield)
 		bal = frappe.parse_json(
 			self.get_processing_date_closing_balance(today(), ppcv.name, rpt_type, parentfield)
 		)
-		debtors = self.get_balance_row(bal, "Debtors - _TC")
-		self.assertIsNotNone(debtors)
+		self.assertEqual(len(bal), 1)
 		expected_bs = {
-			"debit": base_debtors_bs["debit"] + 120.0,
-			"credit": base_debtors_bs["credit"],
-			"debit_in_account_currency": base_debtors_bs["debit_in_account_currency"] + 120.0,
-			"credit_in_account_currency": base_debtors_bs["credit_in_account_currency"],
+			"account": "Debtors - _TC",
+			"cost_center": "_Test Cost Center - _TC",
+			"debit": 120.0,
+			"credit": 0.0,
+			"debit_in_account_currency": 120.0,
+			"credit_in_account_currency": 0.0,
 		}
 		for k in expected_bs.keys():
 			with self.subTest(k):
-				self.assertEqual(expected_bs[k], debtors[k])
+				self.assertEqual(expected_bs[k], bal[0][k])
 
-		# Opening balance: only the is_opening="Yes" JV is considered here
+		# Opening balance
 		parentfield = "z_opening_balances"
 		rpt_type = "Balance Sheet"
 		self.set_processing_date_status(today(), ppcv.name, rpt_type, parentfield, "Running")
@@ -189,27 +143,30 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		bal = frappe.parse_json(
 			self.get_processing_date_closing_balance(today(), ppcv.name, rpt_type, parentfield)
 		)
-		opening_cash = self.get_balance_row(bal, "Cash - _TC")
-		self.assertIsNotNone(opening_cash)
+		self.assertEqual(len(bal), 2)
+		opening_cash = next(x for x in bal if x["account"] == "Cash - _TC")
 		expected_opening_cash = {
-			"debit": base_cash_opening["debit"] + 10.0,
-			"credit": base_cash_opening["credit"],
-			"debit_in_account_currency": base_cash_opening["debit_in_account_currency"] + 10.0,
-			"credit_in_account_currency": base_cash_opening["credit_in_account_currency"],
-			"account_currency": company_currency,
+			"account": "Cash - _TC",
+			"cost_center": "_Test Cost Center - _TC",
+			"debit": 10.0,
+			"credit": 0.0,
+			"debit_in_account_currency": 10.0,
+			"credit_in_account_currency": 0.0,
+			"account_currency": "INR",
 		}
 		for k in expected_opening_cash.keys():
 			with self.subTest(k):
 				self.assertEqual(expected_opening_cash[k], opening_cash[k])
 
-		opening_debtors = self.get_balance_row(bal, "Debtors - _TC")
-		self.assertIsNotNone(opening_debtors)
+		opening_debtors = next(x for x in bal if x["account"] == "Debtors - _TC")
 		expected_opening_debtors = {
-			"debit": base_debtors_opening["debit"],
-			"credit": base_debtors_opening["credit"] + 10.0,
-			"debit_in_account_currency": base_debtors_opening["debit_in_account_currency"],
-			"credit_in_account_currency": base_debtors_opening["credit_in_account_currency"] + 10.0,
-			"account_currency": company_currency,
+			"account": "Debtors - _TC",
+			"cost_center": "_Test Cost Center - _TC",
+			"debit": 0.0,
+			"credit": 10.0,
+			"debit_in_account_currency": 0.0,
+			"credit_in_account_currency": 10.0,
+			"account_currency": "INR",
 		}
 		for k in expected_opening_debtors.keys():
 			with self.subTest(k):
