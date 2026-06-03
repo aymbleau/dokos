@@ -43,8 +43,7 @@ class BankAccount(Document):
 		mask: DF.Data | None
 		party: DF.DynamicLink | None
 		party_type: DF.Link | None
-		swift_number: DF.Data | None
-		website: DF.Data | None
+		statement_password: DF.Password | None
 	# end: auto-generated types
 
 	def onload(self):
