@@ -100,7 +100,7 @@ def make_purchase_invoice_from_portal(purchase_order_name: str):
 		frappe.throw(_("Not Permitted"), frappe.PermissionError)
 	doc.save()
 	if not frappe.in_test:
-		frappe.db.commit()
+		frappe.db.commit()  # nosemgrep
 	frappe.response["type"] = "redirect"
 	frappe.response.location = "/purchase-invoices/" + doc.name
 
