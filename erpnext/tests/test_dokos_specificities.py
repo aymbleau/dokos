@@ -612,6 +612,15 @@ Putaway rule (erpnext/stock/doctype/putaway_rule/putaway_rule.py, upstream #6026
   Receipt and Stock Entry before_validate must assign it back to `items` (upstream
   mutates in place and drops the assignment)                                 -> HERE (TestDokosPutawayRuleAssignment)
 
+Sales Invoice from Pick List (upstream PR #55635 port)
+- Sales Invoice Item keeps the dokos Cost Calculation fields next to the new
+  against_pick_list / pick_list_item fields (develop's port of #55594 re-imported the
+  doctype and dropped them, 35f3a0e3e3); gross profit on a pick-list invoice
+                                                    -> HERE (TestDokosPickListInvoice) + pick_list/test_pick_list.py
+- create_delivery groups Sales Orders by company and currency as well, and the
+  bundle row reads the (item_code, product_bundle_name) qty map key
+                                                    -> HERE (TestDokosPickListInvoice)
+
 Stock ledger: attributes ported from develop-only features (erpnext/stock/stock_ledger.py)
 - `update_entries_after` only reads attributes this branch defines. The Moving Average   -> HERE (TestDokosStockLedgerInstanceAttributes)
   purchase-return port (#60369, !12813) copied upstream's condition
@@ -9155,6 +9164,39 @@ class TestDokosPerpetualInventoryDefault(ERPNextTestSuite):
 			"re-import brought upstream's default back on, silently enabling stock GL posting "
 			"and the period-closing stock validations for every new dokos company.",
 		)
+
+
+class TestDokosPickListInvoice(ERPNextTestSuite):
+	"""@dokos: Pick List -> Delivery Note / Sales Invoice mapping (upstream #55635) on top of the
+	fork's Sales Invoice Item and pick list grouping."""
+
+	def test_sales_invoice_item_keeps_cost_calculation_fields(self):
+		path = frappe.get_app_path(
+			"erpnext", "accounts", "doctype", "sales_invoice_item", "sales_invoice_item.json"
+		)
+		schema = json.loads(Path(path).read_text())
+		defined = {df["fieldname"] for df in schema["fields"]}
+		for fieldname in (
+			"cost_calculation_section",
+			"valuation_rate",
+			"last_purchase_rate",
+			"supplier",
+			"product_bundle_name",
+			"against_pick_list",
+			"pick_list_item",
+		):
+			self.assertIn(fieldname, defined, f"Sales Invoice Item.{fieldname} has no field definition")
+			self.assertIn(fieldname, schema["field_order"], f"Sales Invoice Item.{fieldname} not placed")
+
+	def test_delivery_grouping_and_bundle_key(self):
+		from erpnext.stock.doctype.pick_list import pick_list
+
+		create_delivery = inspect.getsource(pick_list.create_delivery)
+		for field in ('"company"', '"currency"', 'so["company"]', 'so["currency"]'):
+			self.assertIn(field, create_delivery, "Sales Orders must be grouped by company and currency")
+
+		bundles = inspect.getsource(pick_list.add_product_bundles_to_target)
+		self.assertIn("(value.item_code, value.product_bundle_name)", bundles)
 
 
 class TestDokosPutawayRuleAssignment(ERPNextTestSuite):
