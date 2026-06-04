@@ -79,7 +79,13 @@ def get_advance_entries(doc, include_unallocated: bool = True) -> list:
 		order_doctype = "Purchase Order"
 		party_account.append(doc.credit_to)
 
-	party_accounts = get_party_account(party_type, party=party, company=doc.company, include_advance=True)
+	party_accounts = get_party_account(
+		party_type,
+		party=party,
+		company=doc.company,
+		include_advance=True,
+		tax_category=doc.get("tax_category"),  # @dokos
+	)
 
 	if party_accounts:
 		party_account.append(party_accounts[0])
@@ -101,7 +107,115 @@ def get_advance_entries(doc, include_unallocated: bool = True) -> list:
 		include_unallocated,
 	)
 
-	return journal_entries + payment_entries
+	res = journal_entries + payment_entries
+
+	# @dokos: Down payments — surface advances booked against down payment invoices for the same orders
+	included_references = [(r.get("reference_type"), r.get("reference_name")) for r in res]
+	if doc.doctype in ("Sales Invoice", "Purchase Invoice") and order_list:
+		dp_amount_field = (
+			"credit_in_account_currency" if doc.doctype == "Sales Invoice" else "debit_in_account_currency"
+		)
+
+		def get_invoice_list(orders, field):
+			doc_type = frappe.qb.DocType(doc.doctype)
+			doc_type_item = frappe.qb.DocType(f"{doc.doctype} Item")
+			return (
+				frappe.qb.from_(doc_type)
+				.left_join(doc_type_item)
+				.on(doc_type.name == doc_type_item.parent)
+				.select(doc_type.name)
+				.where((doc_type.is_down_payment_invoice == 1) & (doc_type_item[field].isin(orders)))
+				.distinct()
+				.run(pluck="name")
+			)
+
+		comparaison_field = "purchase_order" if doc.doctype == "Purchase Invoice" else "sales_order"
+		invoice_list = get_invoice_list(order_list, comparaison_field)
+
+		for down_payments_je in get_advance_journal_entries(
+			party_type, party, party_account, dp_amount_field, doc.doctype, invoice_list, include_unallocated
+		):
+			if (
+				down_payments_je.get("reference_type"),
+				down_payments_je.get("reference_name"),
+			) not in included_references:
+				res.append(down_payments_je)
+
+		for down_payments_pe in get_advance_payment_entries(
+			party_type, party, party_account, doc.doctype, invoice_list, include_unallocated
+		):
+			if (
+				down_payments_pe.get("reference_type"),
+				down_payments_pe.get("reference_name"),
+			) not in included_references:
+				res.append(down_payments_pe)
+
+	# @dokos: Down payments filtering for already allocated amounts on other submitted invoices
+	if doc.doctype in ("Sales Invoice", "Purchase Invoice"):
+		advance_table_name = (
+			"Sales Invoice Advance" if doc.doctype == "Sales Invoice" else "Purchase Invoice Advance"
+		)
+
+		# Which against_order values point to down payment invoices of this doctype (PE + JE).
+		candidate_orders = {
+			entry.get("against_order")
+			for entry in res
+			if entry.get("against_order")
+			and entry.get("reference_type") in ("Payment Entry", "Journal Entry")
+		}
+		dp_invoice_set: set = set()
+		if candidate_orders:
+			_dt = frappe.qb.DocType(doc.doctype)
+			dp_invoice_set = set(
+				frappe.qb.from_(_dt)
+				.select(_dt.name)
+				.where(_dt.name.isin(list(candidate_orders)))
+				.where(_dt.is_down_payment_invoice == 1)
+				.run(pluck="name")
+			)
+
+		dp_entries = [
+			entry
+			for entry in res
+			if entry.get("against_order") in dp_invoice_set
+			and entry.get("reference_type") in ("Payment Entry", "Journal Entry")
+		]
+
+		# Sum allocated_amount per (reference_type, reference_name, reference_row) across submitted invoices.
+		already_allocated_map: dict = {}
+		if dp_entries:
+			ref_names = list({e.get("reference_name") for e in dp_entries})
+			_adv_dt = frappe.qb.DocType(advance_table_name)
+			_par_dt = frappe.qb.DocType(doc.doctype)
+			agg_query = (
+				frappe.qb.from_(_adv_dt)
+				.inner_join(_par_dt)
+				.on(_adv_dt.parent == _par_dt.name)
+				.select(
+					_adv_dt.reference_type,
+					_adv_dt.reference_name,
+					_adv_dt.reference_row,
+					Sum(_adv_dt.allocated_amount).as_("total"),
+				)
+				.where(_adv_dt.reference_name.isin(ref_names))
+				.where(_par_dt.docstatus == 1)
+				.groupby(_adv_dt.reference_type, _adv_dt.reference_name, _adv_dt.reference_row)
+			)
+			if doc.name:
+				agg_query = agg_query.where(_par_dt.name != doc.name)
+			for row in agg_query.run(as_dict=True):
+				key = (row.reference_type, row.reference_name, row.reference_row)
+				already_allocated_map[key] = flt(row.total)
+
+		for entry in dp_entries:
+			key = (entry.get("reference_type"), entry.get("reference_name"), entry.get("reference_row"))
+			entry["amount"] = flt(entry.get("amount", 0)) - already_allocated_map.get(key, 0.0)
+
+		# Filter out fully allocated entries; use the document's currency precision.
+		precision = doc.precision("grand_total")
+		res = [entry for entry in res if flt(entry.get("amount", 0), precision) > 0]
+
+	return res
 
 
 def validate_advance_entries(doc) -> None:

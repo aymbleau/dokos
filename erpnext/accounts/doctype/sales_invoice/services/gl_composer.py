@@ -8,6 +8,7 @@ from frappe.utils import cint, cstr, flt, get_link_to_form
 import erpnext
 from erpnext.accounts.general_ledger import get_round_off_account_and_cost_center
 from erpnext.accounts.services.base_gl_composer import BaseGLComposer
+from erpnext.accounts.services.down_payment import DownPaymentService  # @dokos
 from erpnext.accounts.services.taxes import TaxService
 from erpnext.accounts.utils import get_account_currency
 from erpnext.assets.doctype.asset.depreciation import (
@@ -40,6 +41,8 @@ class SalesInvoiceGLComposer(BaseGLComposer):
 
 		self.make_precision_loss_gl_entry(gl_entries)
 		self.make_discount_gl_entries(gl_entries)
+
+		DownPaymentService(doc).make_final_invoice_entries(gl_entries)  # @dokos
 
 		gl_entries = make_regional_gl_entries(gl_entries, doc)
 
@@ -364,25 +367,30 @@ class SalesInvoiceGLComposer(BaseGLComposer):
 					)
 
 					account_currency = get_account_currency(income_account)
-					gl_entries.append(
-						self.get_gl_dict(
-							{
-								"account": income_account,
-								"against": doc.customer,
-								"credit": flt(base_amount, item.precision("base_net_amount")),
-								"credit_in_account_currency": (
-									flt(base_amount, item.precision("base_net_amount"))
-									if account_currency == doc.company_currency
-									else flt(amount, item.precision("net_amount"))
-								),
-								"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
-								"cost_center": item.cost_center,
-								"project": item.project or doc.project,
-							},
-							account_currency,
-							item=item,
-						)
+					gl_dict = self.get_gl_dict(
+						{
+							"account": income_account,
+							"against": doc.customer,
+							"credit": flt(base_amount, item.precision("base_net_amount")),
+							"credit_in_account_currency": (
+								flt(base_amount, item.precision("base_net_amount"))
+								if account_currency == doc.company_currency
+								else flt(amount, item.precision("net_amount"))
+							),
+							"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
+							"cost_center": item.cost_center,
+							"project": item.project or doc.project,
+						},
+						account_currency,
+						item=item,
 					)
+
+					# @dokos: down payment invoices book income on a receivable account,
+					# which requires a party on the GL entry.
+					if doc.get("is_down_payment_invoice") or DownPaymentService(doc).is_down_payment_return():
+						gl_dict.update({"party_type": "Customer", "party": doc.customer})
+
+					gl_entries.append(gl_dict)
 
 		# expense account gl entries
 		if cint(doc.update_stock) and erpnext.is_perpetual_inventory_enabled(doc.company):

@@ -8,6 +8,7 @@ from frappe.utils import cint, flt, get_link_to_form
 import erpnext
 from erpnext.accounts.general_ledger import get_round_off_account_and_cost_center
 from erpnext.accounts.services.base_gl_composer import BaseGLComposer
+from erpnext.accounts.services.down_payment import DownPaymentService  # @dokos
 from erpnext.accounts.services.taxes import TaxService
 from erpnext.accounts.utils import get_account_currency
 
@@ -37,6 +38,8 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 		self.make_tax_gl_entries(gl_entries)
 		self.make_internal_transfer_gl_entries(gl_entries)
 		self.make_gl_entries_for_tax_withholding(gl_entries)
+
+		DownPaymentService(doc).make_final_invoice_entries(gl_entries)  # @dokos
 
 		gl_entries = make_regional_gl_entries(gl_entries, doc)
 		gl_entries = merge_similar_entries(gl_entries)
@@ -329,20 +332,25 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 						self.make_provisional_gl_entry(gl_entries, item)
 
 					if not doc.is_internal_transfer():
-						gl_entries.append(
-							self.get_gl_dict(
-								{
-									"account": expense_account,
-									"against": doc.supplier,
-									"debit": base_amount,
-									"debit_in_transaction_currency": amount,
-									"cost_center": item.cost_center,
-									"project": item.project or doc.project,
-								},
-								account_currency,
-								item=item,
-							)
+						gl_dict = self.get_gl_dict(
+							{
+								"account": expense_account,
+								"against": doc.supplier,
+								"debit": base_amount,
+								"debit_in_transaction_currency": amount,
+								"cost_center": item.cost_center,
+								"project": item.project or doc.project,
+							},
+							account_currency,
+							item=item,
 						)
+
+						# @dokos: down payment invoices book the expense on a payable account,
+						# which requires a party on the GL entry.
+						if doc.get("is_down_payment_invoice"):
+							gl_dict.update({"party_type": "Supplier", "party": doc.supplier})
+
+						gl_entries.append(gl_dict)
 
 						# check if the exchange rate has changed
 						if (

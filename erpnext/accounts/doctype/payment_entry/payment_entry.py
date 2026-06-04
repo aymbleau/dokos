@@ -3435,6 +3435,7 @@ def add_regional_taxes(doc):
 
 @frappe.whitelist()
 def set_payment_entry_as_reconciled(payment_entry: str):  # @dokos
+	frappe.has_permission("Payment Entry", ptype="write", doc=payment_entry, throw=True)
 	for field in ["unreconciled_from_amount", "unreconciled_to_amount", "unreconciled_amount"]:
 		frappe.db.set_value("Payment Entry", payment_entry, field, 0)
 	frappe.get_doc("Payment Entry", payment_entry).set_status()

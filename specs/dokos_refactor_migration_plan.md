@@ -267,8 +267,25 @@ regression classes are cleared. Remaining failures are **per-feature logic** wor
 **11/16 critical suites now green** (purchase_invoice, payment_entry, journal_entry, quotation,
 customer, delivery_note, stock_reconciliation, sales_invoice, sales_order, purchase_receipt, pick_list).
 
+### Down-payment redesign ✅ DONE (§4.1) — SI 29/29, PI 9/9 green
+Re-homed onto the new service layer as `accounts/services/down_payment.py` `DownPaymentService`
+(shared SI/PI), rather than scattered controller methods:
+- `DownPaymentService.is_down_payment_return()` and `make_final_invoice_entries(gl_entries)`
+  (the per-account-delta knock-off of the allocated down-payment portion).
+- SI/PI GL composers: call `make_final_invoice_entries` (after discount/withholding, before
+  regional) and add the party on the receivable/payable income/expense GL dict for DP invoices.
+- SI controller: re-wired the dropped `set_income_account_for_down_payments()` /
+  `set_print_heading()` calls in `validate`.
+- SO→SI mapper (`make_sales_invoice`): restored the DP mapping block — `item_wise_tax_details`
+  VAT-rate grouping, net-total/grand-total fallback (empty table / foreign currency / item
+  discounts), `down_payment_rate`, and `tax_category` on `debit_to`.
+- `services/advances.py get_advance_entries`: restored the two DP blocks (surface DP-invoice
+  JE/PE advances by order; filter already-allocated amounts across submitted invoices) and the
+  `tax_category` arg.
+- Security: added a write-permission check to the restored whitelisted
+  `set_payment_entry_as_reconciled` (commit-review finding).
+
 ### Confirmed-regression backlog (fail in isolation, need per-feature work — NOT one-liners)
-1. **Down payments (SI + PI)** — §4.1 redesign; largest block, expected red.
 2. **Subscription** (3) — invoice / payment-request generation flow.
 3. **stock_entry** `test_work_order_manufacture_with_material_consumption` — `NonNegativeError`
    on `basic_rate` in the manufacture-with-consumption **valuation** path (the 132-line deletion

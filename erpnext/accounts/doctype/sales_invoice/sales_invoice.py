@@ -323,6 +323,8 @@ class SalesInvoice(SellingController):
 		self.clear_unallocated_advances("Sales Invoice Advance", "advances")
 		FixedAssetService(self).validate_fixed_asset()
 		FixedAssetService(self).set_income_account_for_fixed_assets()
+		self.set_income_account_for_down_payments()  # @dokos
+		self.set_print_heading()  # @dokos
 		self.validate_item_cost_centers()
 		self.check_conversion_rate()
 		self.validate_accounts()
