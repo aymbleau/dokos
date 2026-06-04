@@ -157,48 +157,10 @@ class Subscription(Document):
 				base_amount * self.additional_discount_percentage / 100.0,
 				self.precision("additional_discount_amount"),
 			)
-			if tax_withholding_category or tax_withholding_group:
-				invoice.apply_tds = 1
-
-		# Add currency to invoice
-		invoice.currency = frappe.db.get_value("Subscription Plan", {"name": self.plans[0].plan}, "currency")
-
-		# Add dimensions in invoice for subscription:
-		accounting_dimensions = get_accounting_dimensions()
-
-		for dimension in accounting_dimensions:
-			if self.get(dimension):
-				invoice.update({dimension: self.get(dimension)})
-
-		# Subscription is better suited for service items. I won't update `update_stock`
-		# for that reason
-		items_list = self.get_items_from_plans(self.plans, is_prorate())
-
-		for item in items_list:
-			invoice.append("items", item)
-
-		# Taxes
-		tax_template = ""
-
-		if self.invoice_document_type == "Sales Invoice" and self.sales_tax_template:
-			tax_template = self.sales_tax_template
-		if self.invoice_document_type == "Purchase Invoice" and self.purchase_tax_template:
-			tax_template = self.purchase_tax_template
-
-		if tax_template:
-			from erpnext.accounts.services.taxes import TaxService
-
-			invoice.taxes_and_charges = tax_template
-			TaxService(invoice).set_taxes()
-
-		# Due date
-		if self.days_until_due:
-			invoice.append(
-				"payment_schedule",
-				{
-					"due_date": add_days(invoice.posting_date, cint(self.days_until_due)),
-					"invoice_portion": 100,
-				},
+		elif self.additional_discount_amount:
+			self.additional_discount_percentage = flt(
+				(self.additional_discount_amount / base_amount) * 100.0,
+				self.precision("additional_discount_percentage"),
 			)
 
 	def process(self) -> None:

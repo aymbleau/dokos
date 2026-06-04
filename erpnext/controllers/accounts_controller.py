@@ -1436,6 +1436,12 @@ class AccountsController(TransactionBase):
 	def get_advance_payment_doctypes(self, payment_type=None) -> list:
 		return _get_advance_payment_doctypes(payment_type=payment_type)
 
+	def set_accounting_journal(self):  # @dokos
+		# @dokos: explicit per-voucher accounting journal assignment; general_ledger
+		# back-fills any entry still missing one (rule-based fallback).
+		if self.meta.has_field("accounting_journal") and not self.accounting_journal:
+			self.accounting_journal = get_accounting_journal(self)
+
 	def set_transaction_currency_and_rate_in_gl_map(self, gl_entries: list) -> None:
 		from erpnext.accounts.services.exchange_gain_loss import set_transaction_currency_and_rate_in_gl_map
 

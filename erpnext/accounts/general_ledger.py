@@ -6,6 +6,7 @@ import copy
 import frappe
 from frappe import _
 from frappe.model.meta import get_field_precision
+from frappe.model.naming import make_autoname  # @dokos: accounting entry numbering
 from frappe.utils import cint, flt, get_link_to_form, getdate, now
 from frappe.utils.caching import request_cache
 
@@ -403,6 +404,66 @@ def validate_unique_accounting_journal(gl_map):
 			_("Multiple accounting journals found in the same transaction: {0}").format(
 				", ".join(sorted(accounting_journals))
 			)
+		)
+
+
+def get_accounting_journal_rules(company: str):  # @dokos
+	return frappe.get_all(
+		"Accounting Journal",
+		filters={"company": company, "disabled": 0},
+		fields=[
+			"name",
+			"type",
+			"account",
+			"`tabAccounting Journal Rule`.document_type",
+			"`tabAccounting Journal Rule`.condition",
+		],
+	)
+
+
+def get_accounting_journal(entry):  # @dokos
+	# @dokos: per-GL-entry fallback used by make_gl_entries when no journal was set
+	# explicitly on the voucher. Mutates `entry["accounting_journal"]` in place.
+	# The doc-level resolver lives in accounting_journal.get_accounting_journal.
+	applicable_rules = []
+	rules = get_accounting_journal_rules(entry.get("company"))
+
+	applicable_rules = [rule for rule in rules if (rule.account in (entry.account, entry.against, None))]
+	if applicable_rules:
+		applicable_rules = sorted(
+			[rule for rule in applicable_rules if rule.document_type in (entry.voucher_type, None)],
+			key=lambda r: r.get("document_type") or "",
+			reverse=True,
+		)
+	else:
+		applicable_rules = [rule for rule in rules if rule.document_type == entry.voucher_type]
+
+	for condition in [rule for rule in applicable_rules if rule.condition]:
+		if frappe.safe_eval(
+			condition.condition,
+			None,
+			{"doc": frappe.get_doc(entry.get("voucher_type"), entry.get("voucher_no")).as_dict()},
+		):
+			entry["accounting_journal"] = condition.name
+			break
+
+	if not entry.get("accounting_journal") and [rule for rule in applicable_rules if not rule.condition]:
+		entry["accounting_journal"] = next(rule for rule in applicable_rules if not rule.condition).name
+
+	if not entry.get("accounting_journal"):
+		entry["accounting_journal"] = frappe.db.get_value(
+			"GL Entry",
+			dict(accounting_entry_number=entry.get("accounting_entry_number")),
+			"accounting_journal",
+		)
+
+	if not entry.get("accounting_journal") and cint(
+		frappe.db.get_single_value("Accounts Settings", "mandatory_accounting_journal")
+	):
+		frappe.throw(
+			_(
+				"Please configure an accounting journal for this transaction type and account: {0} - {1}"
+			).format(_(entry.voucher_type), entry.get("account"))
 		)
 
 

@@ -1168,11 +1168,19 @@ class SalesInvoice(SellingController):
 			self.validate_for_repost()
 			self.repost_accounting_entries()
 
+	def update_unreconciled_amount(self):  # @dokos
+		if self.is_pos and self.paid_amount:
+			self.db_set(
+				"unreconciled_amount",
+				(flt(self.grand_total) - flt(self.outstanding_amount)),
+				update_modified=False,
+			)
+
 	def set_status(self, update=False, status=None, update_modified=True):
 		StatusService(self).set_status(update, status, update_modified)
 
-			if self.subscription:
-				frappe.get_doc("Subscription", self.subscription).update_outstanding()
+		if self.subscription:
+			frappe.get_doc("Subscription", self.subscription).update_outstanding()
 
 	@frappe.whitelist()
 	def is_subcontracted(self):
@@ -1223,8 +1231,6 @@ def get_loyalty_programs(customer: str) -> list:
 	from .services.loyalty import get_loyalty_programs as _get
 
 	return _get(customer)
-
-	return query.run(as_dict=1)
 
 
 def check_if_return_invoice_linked_with_payment_entry(self):

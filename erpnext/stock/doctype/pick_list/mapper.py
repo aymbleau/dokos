@@ -232,7 +232,8 @@ def add_product_bundles_to_delivery_note(pick_list, delivery_note, item_mapper, 
 
 		dn_bundle_item = map_child_doc(sales_order_item, delivery_note, item_mapper)
 		dn_bundle_item.qty = pick_list._compute_picked_qty_for_bundle(
-			so_row, product_bundle_qty_map[value.item_code]
+			so_row,
+			product_bundle_qty_map[(value.item_code, value.product_bundle_name)],  # @dokos
 		)
 		dn_bundle_item.pick_list_item = value.pick_list_item
 		dn_bundle_item.against_pick_list = pick_list.name

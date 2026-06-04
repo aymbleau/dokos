@@ -12,7 +12,7 @@ from frappe.model.utils import get_fetch_values
 from frappe.query_builder.functions import Sum
 from frappe.utils import add_days, cint, flt, nowdate, strip_html
 
-from erpnext.accounts.party import get_party_account
+from erpnext.accounts.party import CROSS_PARTY_FIELD_NO_MAP, get_party_account
 from erpnext.manufacturing.doctype.production_plan.production_plan import (
 	get_items_for_material_requests,
 	get_sales_orders,
@@ -737,15 +737,8 @@ def make_purchase_order(
 				"Sales Order": {
 					"doctype": "Purchase Order",
 					"field_no_map": [
-						"address_display",
-						"contact_display",
-						"contact_mobile",
-						"contact_email",
-						"contact_person",
-						"taxes_and_charges",
-						"shipping_address",
-						"dispatch_address",
-					],
+						*CROSS_PARTY_FIELD_NO_MAP
+					],  # @dokos: don't leak party fields cross-party
 					"validation": {"docstatus": ["=", 1]},
 				},
 				"Sales Order Item": {
@@ -850,6 +843,51 @@ def make_work_orders(items: str, sales_order: str, company: str, project: str | 
 		out.append(work_order)
 
 	return [p.name for p in out]
+
+
+def make_subscription(source_name, target_doc=None, ignore_permissions=False):  # @dokos
+	def postprocess(source, target_doc):
+		plans_linked_to_recurrence = []
+		for plan in target_doc.plans:
+			plan.price_determination = "Fixed rate"
+			if frappe.db.exists(
+				"Item Recurrence Periods",
+				dict(parent=plan.item, parenttype="Item", recurrence_period=target_doc.recurrence_period),
+			):
+				plans_linked_to_recurrence.append(plan)
+		target_doc.plans = plans_linked_to_recurrence
+
+	doclist = get_mapped_doc(
+		"Sales Order",
+		source_name,
+		{
+			"Sales Order": {
+				"doctype": "Subscription",
+				"validation": {"docstatus": ["=", 1]},
+				"field_map": [
+					["from_date", "start"],
+					["taxes_and_charges", "tax_template"],
+					["name", "sales_order_item"],
+					["external_reference", "external_reference"],
+				],
+			},
+			"Sales Order Item": {
+				"doctype": "Subscription Plan Detail",
+				"field_map": [
+					["item_code", "item"],
+					["parent", "sales_order"],
+					["name", "sales_order_item"],
+					["rate", "fixed_rate"],
+				],
+				"condition": lambda doc: doc.item_code and doc.is_recurring_item,
+			},
+		},
+		target_doc,
+		postprocess,
+		ignore_permissions=ignore_permissions,
+	)
+
+	return doclist
 
 
 @frappe.whitelist()

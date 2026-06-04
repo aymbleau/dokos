@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal
 import frappe
 import frappe.utils
 from frappe import _, qb
+from frappe.automation.doctype.auto_repeat.auto_repeat import AutoRepeatScheduler  # @dokos
 from frappe.desk.notifications import clear_doctype_notifications
 from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
@@ -922,6 +923,8 @@ class SalesOrder(SellingController):
 		self.run_method("validate_subscription_creation")
 
 		# Make a subscription from the Sales Order
+		from erpnext.selling.doctype.sales_order.mapper import make_subscription  # @dokos
+
 		subscription = make_subscription(self.name, ignore_permissions=True)
 		subscription.set_state("sales_order", self.name)
 		subscription.insert(ignore_permissions=True)
@@ -1226,3 +1229,8 @@ def get_work_order_items(sales_order: str, for_raw_material_request: int = 0):
 @frappe.whitelist()
 def get_stock_reservation_status():
 	return frappe.get_single_value("Stock Settings", "enable_stock_reservation")
+
+
+# Backward-compat: make_sales_invoice moved to mapper.py during the refactor; several callers
+# (incl. subscription_transaction) still import it from here.
+from erpnext.selling.doctype.sales_order.mapper import make_sales_invoice

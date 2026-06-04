@@ -74,6 +74,7 @@ class JournalEntryGLComposer(BaseGLComposer):
 					"voucher_detail_no": d.reference_detail_no,
 					"cost_center": d.cost_center,
 					"project": d.project,
+					"accounting_journal": d.accounting_journal,  # @dokos
 					"finance_book": doc.finance_book,
 					"advance_voucher_type": d.advance_voucher_type,
 					"advance_voucher_no": d.advance_voucher_no,

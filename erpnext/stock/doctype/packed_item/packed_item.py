@@ -132,6 +132,11 @@ def get_product_bundle_name(item_code="", *, product_bundle_name="") -> str:
 	return ""
 
 
+def is_product_bundle(item_code="", *, product_bundle_name="") -> bool:  # @dokos
+	# @dokos: supports lookup by product_bundle_name in addition to item_code
+	return bool(get_product_bundle_name(item_code, product_bundle_name=product_bundle_name))
+
+
 def get_product_bundle(item_code="", *, product_bundle_name="") -> "ProductBundle | None":
 	try:
 		if item_code and product_bundle_name:

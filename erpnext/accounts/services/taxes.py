@@ -70,31 +70,37 @@ class TaxService:
 				tax_master_doctype = doc.meta.get_field("taxes_and_charges").options
 			doc.extend("taxes", get_taxes_and_charges(tax_master_doctype, doc.get("taxes_and_charges")))
 
-	def append_taxes_from_item_tax_template(self) -> None:
+	def append_taxes_from_item_tax_template(self) -> None:  # @dokos
 		doc = self.doc
 		if not frappe.get_single_value("Accounts Settings", "add_taxes_from_item_tax_template"):
 			return
 
-		for row in doc.items:
-			item_tax_rate = row.get("item_tax_rate")
-			if not item_tax_rate:
-				continue
+		for item in doc.get("items", []):
+			# @dokos: Dokos stores item_tax_rate as a list of tax rows
+			# (account / charge_type / add_deduct_tax / description), not a {account: rate} dict.
+			item_tax_rate = item.get("item_tax_rate") or []
+			if not item_tax_rate and item.get("item_tax_template"):
+				item_tax_rate = (
+					get_item_tax_map(doc=doc, tax_template=item.item_tax_template, as_json=True) or []
+				)
 
 			if isinstance(item_tax_rate, str):
 				item_tax_rate = parse_json(item_tax_rate)
 
-			for account_head, _rate in item_tax_rate.items():
+			for row in item_tax_rate or []:
+				account_head = row.get("account")  # @dokos
 				if not self.get_tax_row(account_head):
 					doc.append(
 						"taxes",
 						{
-							"charge_type": "On Net Total",
+							"charge_type": row.get("charge_type") or "On Net Total",  # @dokos
+							"add_deduct_tax": row.get("add_deduct_tax") or "Add",  # @dokos
 							"account_head": account_head,
 							"rate": 0,
-							"description": account_head,
+							"description": row.get("description") or account_head,  # @dokos
+							"included_in_print_rate": row.get("included_in_print_rate", 0),
 							"set_by_item_tax_template": 1,
 							"category": "Total",
-							"add_deduct_tax": "Add",
 						},
 					)
 
@@ -183,7 +189,10 @@ def get_tax_rate(account_head: str) -> dict:
 
 @frappe.whitelist()
 def get_default_taxes_and_charges(
-	master_doctype: str, tax_template: str | None = None, company: str | None = None
+	master_doctype: str,
+	tax_template: str | None = None,
+	company: str | None = None,
+	tax_category: str | None = None,  # @dokos
 ) -> dict | None:
 	if not company:
 		return {}
@@ -193,7 +202,16 @@ def get_default_taxes_and_charges(
 		if tax_template_company == company:
 			return
 
-	default_tax = frappe.db.get_value(master_doctype, {"is_default": 1, "company": company})
+	default_tax = None
+	if tax_category:  # @dokos: prefer a template matching the tax category
+		default_tax = frappe.db.get_value(
+			master_doctype, {"tax_category": tax_category, "company": company, "disabled": 0}
+		)
+
+	if not default_tax:
+		default_tax = frappe.db.get_value(
+			master_doctype, {"is_default": 1, "company": company, "disabled": 0}
+		)
 
 	return {
 		"taxes_and_charges": default_tax,
@@ -378,22 +396,28 @@ def add_taxes_from_tax_template(child_item, parent_doc, db_insert: bool = True) 
 	)
 
 	if child_item.get("item_tax_rate") and add_taxes_from_item_tax_template:
+		# @dokos: tax_map is list[dict] with "account", "rate", "add_deduct_tax", "description",
+		# "included_in_print_rate" — vs ERPNext dict {account_head: rate}.
+		# NOT_APPLICABLE_TAX must be checked before flt() which would coerce "N/A" to 0.
 		tax_map = json.loads(child_item.get("item_tax_rate"))
-		for tax_type, tax_rate in tax_map.items():
-			if tax_rate == NOT_APPLICABLE_TAX:
+		for tax_type in tax_map:
+			if tax_type.get("rate") == NOT_APPLICABLE_TAX:
 				continue
 
-			tax_rate = flt(tax_rate)
+			tax_rate = flt(tax_type["rate"])  # @dokos
+
 			taxes = parent_doc.get("taxes") or []
-			found = any(tax.account_head == tax_type for tax in taxes)
+			found = any(tax.account_head == tax_type["account"] for tax in taxes)
 			if not found:
 				tax_row = parent_doc.append("taxes", {})
 				tax_row.update(
 					{
-						"description": str(tax_type).split(" - ")[0],
+						"description": tax_type["description"] or tax_type["account"],
+						"add_deduct_tax": tax_type["add_deduct_tax"] or "Add",
 						"charge_type": "On Net Total",
-						"account_head": tax_type,
+						"account_head": tax_type["account"],
 						"rate": tax_rate,
+						"included_in_print_rate": tax_type.get("included_in_print_rate", 0),
 						"set_by_item_tax_template": 1,
 					}
 				)
