@@ -100,8 +100,213 @@ class Subscription(Document):
 		trial_period_end: DF.Date | None
 	# end: auto-generated types
 
-	def onload(self) -> None:
-		SubscriptionPlansManager(self).set_plans_rates()
+	def before_insert(self):
+		# update start just before the subscription doc is created
+		self.update_subscription_period(self.start_date)
+
+	def update_subscription_period(self, date: DateTimeLikeObject | None = None):
+		"""
+		Subscription period is the period to be billed. This method updates the
+		beginning of the billing period and end of the billing period.
+		The beginning of the billing period is represented in the doctype as
+		`current_invoice_start` and the end of the billing period is represented
+		as `current_invoice_end`.
+		"""
+		self.current_invoice_start = self.get_current_invoice_start(date)
+		self.current_invoice_end = self.get_current_invoice_end(self.current_invoice_start)
+
+	def _get_subscription_period(self, date: DateTimeLikeObject | None = None):
+		_current_invoice_start = self.get_current_invoice_start(date)
+		_current_invoice_end = self.get_current_invoice_end(_current_invoice_start)
+
+		return _current_invoice_start, _current_invoice_end
+
+	def get_current_invoice_start(self, date: DateTimeLikeObject | None = None) -> DateTimeLikeObject:
+		"""
+		This returns the date of the beginning of the current billing period.
+		If the `date` parameter is not given , it will be automatically set as today's
+		date.
+		"""
+		_current_invoice_start = None
+
+		if self.trial_period_end and getdate(self.trial_period_end) > getdate(self.start_date):
+			_current_invoice_start = add_days(self.trial_period_end, 1)
+		elif date:
+			_current_invoice_start = date
+		elif self.trial_period_start and self.is_trialling():
+			_current_invoice_start = self.trial_period_start
+		else:
+			_current_invoice_start = nowdate()
+
+		return _current_invoice_start
+
+	def get_current_invoice_end(self, date: DateTimeLikeObject | None = None) -> DateTimeLikeObject:
+		"""
+		This returns the date of the end of the current billing period.
+		If the subscription is in trial period, it will be set as the end of the
+		trial period.
+		If is not in a trial period, it will be `x` days from the beginning of the
+		current billing period where `x` is the billing interval from the
+		`Subscription Plan` in the `Subscription`.
+		"""
+		_current_invoice_end = None
+
+		if self.is_trialling() and getdate(date) < getdate(self.trial_period_end):
+			_current_invoice_end = self.trial_period_end
+		else:
+			billing_cycle_info = self.get_billing_cycle_data()
+			if billing_cycle_info:
+				if getdate(self.start_date) < getdate(date):
+					_current_invoice_end = add_to_date(self.start_date, **billing_cycle_info)
+
+					# For cases where trial period is for an entire billing interval
+					if getdate(self.current_invoice_end) < getdate(date):
+						_current_invoice_end = add_to_date(date, **billing_cycle_info)
+				else:
+					_current_invoice_end = add_to_date(date, **billing_cycle_info)
+			else:
+				_current_invoice_end = get_last_day(date)
+
+			if self.follow_calendar_months:
+				# Sets the end date
+				# eg if date is 17-Feb-2022, the invoice will be generated per month ie
+				# the invoice will be created from 17 Feb to 28 Feb
+				billing_info = self.get_billing_cycle_and_interval()
+				billing_interval_count = billing_info[0]["billing_interval_count"]
+				_end = add_months(getdate(date), billing_interval_count - 1)
+				_current_invoice_end = get_last_day(_end)
+
+			if self.end_date and getdate(_current_invoice_end) > getdate(self.end_date):
+				_current_invoice_end = self.end_date
+
+		return _current_invoice_end
+
+	@staticmethod
+	def validate_plans_billing_cycle(billing_cycle_data: list[dict[str, str]]) -> None:
+		"""
+		Makes sure that all `Subscription Plan` in the `Subscription` have the
+		same billing interval
+		"""
+		if billing_cycle_data and len(billing_cycle_data) != 1:
+			frappe.throw(_("You can only have Plans with the same billing cycle in a Subscription"))
+
+	def get_billing_cycle_and_interval(self) -> list[dict[str, str]]:
+		"""
+		Returns a dict representing the billing interval and cycle for this `Subscription`.
+		You shouldn't need to call this directly. Use `get_billing_cycle` instead.
+		"""
+		plan_names = [plan.plan for plan in self.plans]
+
+		subscription_plan = frappe.qb.DocType("Subscription Plan")
+		billing_info = (
+			frappe.qb.from_(subscription_plan)
+			.select(subscription_plan.billing_interval, subscription_plan.billing_interval_count)
+			.distinct()
+			.where(subscription_plan.name.isin(plan_names))
+		).run(as_dict=1)
+
+		return billing_info
+
+	def get_billing_cycle_data(self) -> dict[str, int]:
+		"""
+		Returns dict contain the billing cycle data.
+		You shouldn't need to call this directly. Use `get_billing_cycle` instead.
+		"""
+		billing_info = self.get_billing_cycle_and_interval()
+		if not billing_info:
+			return None
+
+		data = dict()
+		interval = billing_info[0]["billing_interval"]
+		interval_count = billing_info[0]["billing_interval_count"]
+
+		if interval not in ["Day", "Week"]:
+			data["days"] = -1
+
+		if interval == "Day":
+			data["days"] = interval_count - 1
+		elif interval == "Week":
+			data["days"] = interval_count * 7 - 1
+		elif interval == "Month":
+			data["months"] = interval_count
+		elif interval == "Year":
+			data["years"] = interval_count
+
+		return data
+
+	def set_subscription_status(self, posting_date: DateTimeLikeObject | None = None) -> None:
+		"""
+		Sets the status of the `Subscription`
+		"""
+		if self.is_trialling():
+			self.status = "Trialing"
+		elif (
+			not self.has_outstanding_invoice()
+			and self.end_date
+			and getdate(posting_date) > getdate(self.end_date)
+		):
+			self.status = "Completed"
+		elif self.is_past_grace_period():
+			self.status = self.get_status_for_past_grace_period()
+			self.cancelation_date = getdate(posting_date) if self.status == "Cancelled" else None
+		elif self.current_invoice_is_past_due() and not self.is_past_grace_period():
+			self.status = "Grace Period"
+		elif not self.has_outstanding_invoice():
+			self.status = "Active"
+
+	def is_trialling(self) -> bool:
+		"""
+		Returns `True` if the `Subscription` is in trial period.
+		"""
+		return not self.period_has_passed(self.trial_period_end)
+
+	@staticmethod
+	def period_has_passed(
+		end_date: DateTimeLikeObject, posting_date: DateTimeLikeObject | None = None
+	) -> bool:
+		"""
+		Returns true if the given `end_date` has passed
+		"""
+		# todo: test for illegal time
+		if not end_date:
+			return True
+
+		return getdate(posting_date) > getdate(end_date)
+
+	def get_status_for_past_grace_period(self) -> str:
+		cancel_after_grace = cint(frappe.get_value("Subscription Settings", None, "cancel_after_grace"))
+		status = "Unpaid"
+
+		if cancel_after_grace:
+			status = "Cancelled"
+
+		return status
+
+	def is_past_grace_period(self, posting_date: DateTimeLikeObject | None = None) -> bool:
+		"""
+		Returns `True` if the grace period for the `Subscription` has passed
+		"""
+		if not self.current_invoice_is_past_due():
+			return False
+
+		grace_period = cint(frappe.get_value("Subscription Settings", None, "grace_period"))
+		return getdate(posting_date) >= getdate(add_days(self.current_invoice.due_date, grace_period))
+
+	def current_invoice_is_past_due(self, posting_date: DateTimeLikeObject | None = None) -> bool:
+		"""
+		Returns `True` if the current generated invoice is overdue
+		"""
+		if not self.current_invoice or self.is_paid(self.current_invoice):
+			return False
+
+		if not self.current_invoice.due_date:
+			return False
+
+		return getdate(posting_date) >= getdate(self.current_invoice.due_date)
+
+	@property
+	def invoice_document_type(self) -> str:
+		return "Sales Invoice" if self.party_type == "Customer" else "Purchase Invoice"
 
 	def validate(self) -> None:
 		self.set_invoicing_day()
@@ -126,12 +331,14 @@ class Subscription(Document):
 			frappe.throw(_("Trial end date cannot be after the current invoice start date."))
 
 	def validate_end_date(self) -> None:
-		if (
-			self.current_invoice_end
-			and self.current_invoice_start
-			and getdate(self.current_invoice_end) < getdate(self.current_invoice_start)  # type: ignore
-		):
-			frappe.throw(_("End date cannot be before start date"))
+		if not self.plans:
+			return
+
+		billing_cycle_info = self.get_billing_cycle_data()
+		if not billing_cycle_info:
+			return
+
+		end_date = add_to_date(self.start_date, **billing_cycle_info)
 
 	def calculate_total(self) -> None:
 		self.total = SubscriptionPlansManager(self).get_plans_total()
@@ -196,9 +403,61 @@ class Subscription(Document):
 		except Exception:
 			frappe.log_error(_("Subscription update error for subscription {0}").format(self.name))
 
-	def generate_sales_invoice_upfront(self, sales_order: SalesOrder) -> None:
-		if flt(sales_order.per_billed) >= 100.0:
-			return
+	def get_items_from_plans(self, plans: list[dict[str, str]], prorate: int = 0) -> list[dict]:
+		"""
+		Returns the `Item`s linked to `Subscription Plan`
+		"""
+
+		prorate_factor = 1
+		if prorate:
+			prorate_factor = get_prorata_factor(
+				self.current_invoice_end,
+				self.current_invoice_start,
+				cint(
+					self.generate_invoice_at
+					in [
+						"Beginning of the current subscription period",
+						"Days before the current subscription period",
+					]
+				),
+			)
+
+		items = []
+		party = self.party
+		for plan in plans:
+			plan_doc = frappe.get_doc("Subscription Plan", plan.plan)
+
+			item_code = plan_doc.item
+
+			if self.party_type == "Customer":
+				deferred_field = "enable_deferred_revenue"
+			else:
+				deferred_field = "enable_deferred_expense"
+
+			deferred = frappe.db.get_value("Item", item_code, deferred_field)
+
+			item = {
+				"item_code": item_code,
+				"qty": plan.qty,
+				"rate": get_plan_rate(
+					plan.plan,
+					plan.qty,
+					party,
+					self.current_invoice_start,
+					self.current_invoice_end,
+					prorate_factor,
+				),
+				"cost_center": plan_doc.cost_center,
+			}
+
+			if deferred:
+				item.update(
+					{
+						deferred_field: deferred,
+						"service_start_date": self.current_invoice_start,
+						"service_end_date": self.current_invoice_end,
+					}
+				)
 
 		if not self.generate_invoice_before_payment:
 			return
@@ -246,33 +505,83 @@ class Subscription(Document):
 		self.prorate_last_invoice = 0
 		self.save()
 
-	def add_plan(self, plan: str) -> None:
-		plan_doc: SubscriptionPlan = frappe.get_doc("Subscription Plan", plan)  # type: ignore
-		for plan_line in plan_doc.subscription_plans_template:
-			line = copy.deepcopy(plan_line)
-			self.append("plans", dict(line.as_dict(), **{"from_date": nowdate(), "name": None}))
+	def can_generate_new_invoice(self, posting_date: DateTimeLikeObject | None = None) -> bool:
+		if self.cancelation_date:
+			return False
 
-	def remove_plan(self, line: str) -> None:
-		for plan_line in self.plans:
-			if plan_line.name == line:
-				plan_line.to_date = nowdate()
+		if self.has_outstanding_invoice() and not self.generate_new_invoices_past_due_date:
+			return False
 
-	def update_outstanding(self) -> None:
-		outstanding = sum(
-			[
-				x.outstanding_amount
-				for x in frappe.get_all(
-					"Sales Invoice",
-					filters={"subscription": self.name, "docstatus": 1},
-					fields=["outstanding_amount"],
-				)
-			]
+		posting = getdate(posting_date)
+
+		if self.generate_invoice_at == "Beginning of the current subscription period":
+			trigger = getdate(self.current_invoice_start)
+		elif self.generate_invoice_at == "Days before the current subscription period":
+			trigger = getdate(add_days(self.current_invoice_start, -1 * self.number_of_days))
+		else:
+			trigger = getdate(self.current_invoice_end)
+
+		if posting < trigger:
+			return False
+
+		# Cap the late-fire window at one billing cycle past the period end so a
+		# multi-year gap doesn't retroactively bill cycle after cycle in one call.
+		billing_cycle_info = self.get_billing_cycle_data()
+		if billing_cycle_info:
+			upper = getdate(add_to_date(self.current_invoice_end, **billing_cycle_info))
+		else:
+			upper = getdate(self.current_invoice_end)
+
+		return posting <= upper
+
+	def is_current_invoice_generated(
+		self,
+		_current_start_date: DateTimeLikeObject | None = None,
+		_current_end_date: DateTimeLikeObject | None = None,
+	) -> bool:
+		if not (_current_start_date and _current_end_date):
+			_current_start_date, _current_end_date = self._get_subscription_period(
+				date=add_days(self.current_invoice_end, 1)
+			)
+
+		if self.current_invoice and getdate(_current_start_date) <= getdate(
+			self.current_invoice.posting_date
+		) <= getdate(_current_end_date):
+			return True
+
+		return False
+
+	@property
+	def current_invoice(self) -> Document | None:
+		"""
+		Adds property for accessing the current_invoice
+		"""
+		return self.get_current_invoice()
+
+	def get_current_invoice(self) -> Document | None:
+		"""
+		Returns the most recent generated invoice.
+		"""
+		invoice = frappe.get_all(
+			self.invoice_document_type,
+			{"subscription": self.name, "docstatus": ("<", 2)},
+			limit=1,
+			order_by="to_date desc",
+			pluck="name",
 		)
 		self.db_set("outstanding_amount", outstanding)
 		SubscriptionStateManager(self).set_status()
 
-	def get_next_invoice_date(self) -> str | None:
-		return SubscriptionPeriod(self).get_next_invoice_date()
+		if invoice:
+			return frappe.get_doc(self.invoice_document_type, invoice[0])
+
+	@property
+	def invoices(self) -> list[dict]:
+		return frappe.get_all(
+			self.invoice_document_type,
+			filters={"subscription": self.name},
+			order_by="from_date asc",
+		)
 
 	def create_payment(self) -> PaymentEntry:
 		return SubscriptionPaymentEntryGenerator(self).create_payment()
@@ -312,13 +621,20 @@ class Subscription(Document):
 			posting_date=nowdate(),
 		)
 
-	def set_invoicing_day(self) -> None:
-		if not self.invoicing_day or getdate(self.trial_period_end) > getdate(nowdate()):  # type: ignore
-			self.invoicing_day = (
-				getdate(add_days(self.trial_period_end, 1)).day  # type: ignore
-				if self.trial_period_end
-				else (getdate(self.start).day if self.start else None)
-			)
+		if to_generate_invoice and getdate(self.cancelation_date) >= getdate(self.current_invoice_start):
+			self.generate_invoice(self.current_invoice_start, self.cancelation_date)
+
+		self.save()
+
+	@frappe.whitelist()
+	def restart_subscription(self, posting_date: DateTimeLikeObject | None = None) -> None:
+		"""
+		This sets the subscription as active. The subscription will be made to be like a new
+		subscription and the `Subscription` will lose all the history of generated invoices
+		it has.
+		"""
+		if self.status != "Cancelled":
+			frappe.throw(_("You cannot restart a Subscription that is not cancelled."), InvoiceNotCancelled)
 
 		elif (self.get_doc_before_save() or {}).get(
 			"recurrence_period"
@@ -340,10 +656,25 @@ class Subscription(Document):
 		if not self.subscription_state:
 			self.subscription_state = "{}"
 
-		if key:
-			state = frappe.parse_json(self.subscription_state)
-			state[key] = value
-			self.subscription_state = frappe.as_json(state)
+		# Don't process future subscriptions
+		if getdate(nowdate()) < getdate(self.current_invoice_start):
+			frappe.msgprint(_("Subscription for Future dates cannot be processed."))
+			return
+
+		processing_date = None
+		if self.generate_invoice_at == "Beginning of the current subscription period":
+			processing_date = self.current_invoice_start
+		elif self.generate_invoice_at == "End of the current subscription period":
+			processing_date = self.current_invoice_end
+		elif self.generate_invoice_at == "Days before the current subscription period":
+			processing_date = add_days(self.current_invoice_start, -self.number_of_days)
+
+		self.process(posting_date=processing_date)
+
+
+def is_prorate() -> int:
+	return cint(frappe.db.get_single_value("Subscription Settings", "prorate"))
+
 
 		self.db_set("subscription_state", self.subscription_state)
 
@@ -490,95 +821,12 @@ def subscription_headline(name: str) -> str:
 			"This subscription is not active yet.<br>You can activate it by clicking on 'Fetch Subscription Updates' or wait until the next automatic update (once an hour)."
 		)
 
-	next_invoice_date = SubscriptionPeriod(subscription).get_next_invoice_date()
-	return (
-		_("The next invoice will be generated on {0}").format(global_date_format(next_invoice_date))
-		if next_invoice_date
-		else ""
-	)
-
-
-@frappe.whitelist()
-def new_invoice_end(subscription: str, end_date: str) -> None:
-	new_date = getdate(end_date)
-	doc: Subscription = frappe.get_doc("Subscription", subscription)  # type: ignore
-
-	doc.current_invoice_end = new_date
-	doc.save()
-
-
-def get_list_context(context: dict | None = None) -> None:
-	if not context:
-		context = {}
-
-	context.update(
-		{
-			"show_sidebar": True,
-			"show_search": True,
-			"no_breadcrumbs": True,
-			"title": _("Subscriptions"),
-			"get_list": get_subscriptions_list,
-			"row_template": "accounts/doctype/subscription/templates/subscription_row.html",
-			"list_template": "accounts/doctype/subscription/templates/subscription_list.html",
-			"base_scripts": ["dialog.bundle.js", "controls.bundle.js"],
-		}
-	)
-
-
-def get_subscriptions_list(
-	doctype: str,
-	txt: str,
-	filters: list,
-	limit_start: int,
-	limit_page_length: int = 20,
-	order_by: str | None = None,
-	ignore_permissions: bool = False,
-) -> list[dict]:
-	from frappe.www.list import get_list
-
-	from erpnext.controllers.website_list_for_contact import get_customers_suppliers
-
-	customers, _ = get_customers_suppliers(doctype, frappe.session.user)
-
-	if customers and not ignore_permissions:
-		ignore_permissions = True
-
-	if not filters:
-		filters = []
-
-	filters.extend([("customer", "in", customers)])
-
-	try:
-		return get_list(
-			doctype,
-			txt,
-			filters=filters,
-			fields=[
-				"name",
-				"status",
-				"start",
-				"cancellation_date",
-				"current_invoice_start",
-				"current_invoice_end",
-				"recurrence_period",
-				"grand_total",
-			],
-			limit_start=limit_start,
-			limit_page_length=limit_page_length,
-			ignore_permissions=ignore_permissions,
-			order_by="modified desc",
-		)
-	except frappe.PermissionError:
-		return []
-
-
-def update_subscription_state(doc: SalesInvoice, method: str | None = None) -> None:
-	if doc.subscription:
-		subscription: Subscription = frappe.get_doc("Subscription", doc.subscription)  # type: ignore
-		if (
-			doc.name
-			and doc.docstatus == 1
-			and getdate(doc.from_date) == getdate(subscription.current_invoice_start)
-			and getdate(doc.to_date) == getdate(subscription.current_invoice_end)
-		):
-			subscription.set_state("sales_invoice", doc.name)
+	for subscription_name in subscription:
+		try:
+			sub = frappe.get_doc("Subscription", subscription_name)
+			sub.process(posting_date)
+			if not frappe.in_test:
+				frappe.db.commit()
+		except frappe.ValidationError:
+			frappe.db.rollback()
+			sub.log_error("Subscription failed")
