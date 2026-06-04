@@ -407,6 +407,7 @@
    "fetch_from": "supplier_primary_contact.mobile_no",
    "fieldname": "mobile_no",
    "fieldtype": "Read Only",
+   "is_personal_identification_data": 1,
    "label": "Mobile No",
    "no_copy": 1
   },

@@ -630,6 +630,7 @@
    "fieldname": "first_name",
    "fieldtype": "Read Only",
    "hidden": 1,
+   "is_personal_identification_data": 1,
    "label": "First Name",
    "no_copy": 1
   },
@@ -638,6 +639,7 @@
    "fieldname": "last_name",
    "fieldtype": "Read Only",
    "hidden": 1,
+   "is_personal_identification_data": 1,
    "label": "Last Name",
    "no_copy": 1
   },
