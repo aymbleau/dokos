@@ -35233,6 +35233,11 @@ msgstr ""
 msgid "Payment Received"
 msgstr ""
 
+#. Label of a Workspace Sidebar Item
+#: erpnext/workspace_sidebar/invoicing.json
+msgid "Payment Reconciliation"
+msgstr ""
+
 #. Name of a DocType
 #. Label of the payment_reconciliation (Table) field in DocType 'POS Closing
 #. Entry'
