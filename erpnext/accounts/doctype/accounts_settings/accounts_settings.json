@@ -43,6 +43,8 @@
   "add_taxes_from_taxes_and_charges_template",
   "book_tax_discount_loss",
   "round_row_wise_tax",
+  "france_section",
+  "use_supplier_invoice_number_in_fec",
   "print_settings",
   "show_inclusive_tax_in_print",
   "show_taxes_as_table_in_print",
