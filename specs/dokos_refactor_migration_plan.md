@@ -298,6 +298,8 @@ Re-homed onto the new service layer as `accounts/services/down_payment.py` `Down
    valuation, so the failures are **stock-ledger state on the heavily-reused `test` site**, not the
    migration. Expected to pass on a clean site (as they do on develop CI); confirm with a fresh
    erpnext reinstall if certainty is needed.
+   **✅ CONFIRMED:** after a fresh test-site reinstall both tests pass — they were site stock-ledger
+   state, not the migration.
 
 ### Status
 Phase 1 de-risked and largely done for the import/schema/tax/mapper classes: the app installs,
