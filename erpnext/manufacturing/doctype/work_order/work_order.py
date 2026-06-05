@@ -1011,8 +1011,11 @@ def quick_transfer_raw_materials(work_order_id: str, qty: float | None = None) -
 	"""Create and immediately submit a Material Transfer for Manufacture stock entry."""
 	from erpnext.stock.stock_ledger import NegativeStockError
 
+	frappe.get_doc("Work Order", work_order_id).check_permission("write")
+
 	se_dict = make_stock_entry(work_order_id, "Material Transfer for Manufacture", qty)
 	se = frappe.get_doc(se_dict)
+	se.check_permission("submit")
 	se.insert()
 	try:
 		se.submit()
@@ -1028,8 +1031,11 @@ def quick_create_finished_goods(work_order_id: str, qty: float | None = None) ->
 	"""Create and immediately submit a Manufacture stock entry."""
 	from erpnext.stock.stock_ledger import NegativeStockError
 
+	frappe.get_doc("Work Order", work_order_id).check_permission("write")
+
 	se_dict = make_stock_entry(work_order_id, "Manufacture", qty)
 	se = frappe.get_doc(se_dict)
+	se.check_permission("submit")
 	se.insert()
 	try:
 		se.submit()

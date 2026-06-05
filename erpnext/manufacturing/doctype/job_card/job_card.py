@@ -1649,10 +1649,11 @@ def get_job_details(start: Any, end: Any, filters: str | dict | None = None):
 @frappe.whitelist()  # @dokos
 def get_job_card_items_for_operator_dashboard(work_order: str) -> list:
 	"""Return all Job Card Item rows for a work order's job cards (for the operator dashboard)."""
-	jc_names = frappe.get_all("Job Card", {"work_order": work_order}, pluck="name")
+	frappe.get_doc("Work Order", work_order).check_permission("read")
+	jc_names = frappe.get_list("Job Card", {"work_order": work_order}, pluck="name")
 	if not jc_names:
 		return []
-	return frappe.get_all(
+	return frappe.get_list(
 		"Job Card Item",
 		filters={"parent": ["in", jc_names]},
 		fields=["parent", "item_code", "item_name", "required_qty", "transferred_qty"],
@@ -1664,8 +1665,11 @@ def quick_transfer_job_card_materials(job_card: str) -> str:
 	"""Create and immediately submit a Material Transfer for Manufacture stock entry for a Job Card."""
 	from erpnext.stock.stock_ledger import NegativeStockError
 
+	frappe.get_doc("Job Card", job_card).check_permission("write")
+
 	se_dict = make_stock_entry(job_card)
 	se = frappe.get_doc(se_dict)
+	se.check_permission("submit")
 	se.insert()
 	try:
 		se.submit()
@@ -1680,6 +1684,8 @@ def quick_complete_job_card(
 ):  # @dokos
 	"""Complete a Job Card from the Work Order operator dashboard with minimal inputs."""
 	doc = frappe.get_doc("Job Card", job_card)
+	doc.check_permission("write")
+	doc.check_permission("submit")
 
 	if doc.docstatus == 1:
 		frappe.throw(frappe._("Job Card {0} is already submitted").format(job_card))
@@ -1702,7 +1708,7 @@ def quick_complete_job_card(
 				"completed_qty": completed_qty,
 			},
 		)
-		doc.save(ignore_permissions=True)
+		doc.save()
 
 	doc.complete_job_card(
 		qty=completed_qty,
