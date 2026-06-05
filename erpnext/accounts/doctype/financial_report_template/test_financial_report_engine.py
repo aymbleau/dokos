@@ -2004,6 +2004,9 @@ class TestFinancialQueryBuilder(FinancialReportTemplateTestCase):
 					"cost_center": cc_1,
 					"closing_account_head": "Deferred Revenue - _TC",
 					"remarks": "Test multi-dim PCV",
+					"accounting_journal_for_closing_voucher": create_accounting_journal(
+						company=company
+					),  # @dokos
 				}
 			)
 			pcv.insert()

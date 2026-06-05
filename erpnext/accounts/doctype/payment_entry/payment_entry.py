@@ -3429,6 +3429,7 @@ def add_regional_gl_entries(gl_entries, doc):
 	return
 
 
+@erpnext.allow_regional
 def add_regional_taxes(doc):
 	return
 

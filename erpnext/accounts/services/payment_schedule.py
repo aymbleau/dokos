@@ -353,12 +353,13 @@ def get_payment_term_details(
 	term_details.outstanding = term_details.payment_amount
 	term_details.base_outstanding = term_details.base_payment_amount
 
+	has_discount = flt(term.get("discount"))  # @dokos: no discount_date without a discount
 	if bill_date:
 		term_details.due_date = get_due_date(term, bill_date)
-		term_details.discount_date = get_discount_date(term, bill_date)
+		term_details.discount_date = get_discount_date(term, bill_date) if has_discount else None
 	elif posting_date:
 		term_details.due_date = get_due_date(term, posting_date)
-		term_details.discount_date = get_discount_date(term, posting_date)
+		term_details.discount_date = get_discount_date(term, posting_date) if has_discount else None
 
 	if posting_date and getdate(term_details.due_date) < getdate(posting_date):
 		term_details.due_date = posting_date

@@ -4,6 +4,7 @@ from frappe.utils import nowdate
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+from erpnext.accounts.services.taxes import TaxService
 from erpnext.regional.france.setup import setup_suspense_accounts
 from erpnext.regional.france.tests.test_assets import create_company
 from erpnext.regional.france.tests.utils import clear_france_regional_settings
@@ -111,7 +112,7 @@ class TestVATForFrance(ERPNextTestSuite):
 		)
 		si.taxes_and_charges = f"TVA collectée sur encaissements - 20% - {company_abbr}"
 		si.set_missing_values()
-		si.set_taxes()
+		TaxService(si).set_taxes()
 		si.calculate_taxes_and_totals()
 		si.insert()
 		si.submit()
@@ -173,7 +174,7 @@ class TestVATForFrance(ERPNextTestSuite):
 			si.append("items", {"item_code": item, "rate": 100})
 
 		si.set_missing_values()
-		si.set_taxes()
+		TaxService(si).set_taxes()
 		si.calculate_taxes_and_totals()
 		si.insert()
 		si.submit()
@@ -241,7 +242,7 @@ class TestVATForFrance(ERPNextTestSuite):
 		)
 		pi.taxes_and_charges = f"TVA déductible sur encaissements - 20% - {company_abbr}"
 		pi.set_missing_values()
-		pi.set_taxes()
+		TaxService(pi).set_taxes()
 		pi.calculate_taxes_and_totals()
 		pi.insert()
 		pi.submit()
