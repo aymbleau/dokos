@@ -53,6 +53,11 @@ Payment Entry extras
 Other
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
 - Regional override resolution (France)                     -> tests/test_regional.py
+
+Structural guards (cheap signals that would have caught the original drops)
+- general_ledger re-exports the accounting-journal fallback  -> HERE (TestDokosStructuralGuards)
+- CROSS_PARTY_FIELD_NO_MAP includes the party fields         -> HERE (TestDokosStructuralGuards)
+- Customer/Supplier @dokos schema fields/tabs present        -> HERE (TestDokosStructuralGuards)
 """
 
 import contextlib
@@ -179,6 +184,39 @@ class TestDokosPaymentEntryExtras(ERPNextTestSuite):
 
 		# party type without the column must not raise
 		self.assertIsNone(get_party_mode_of_payment("Account", "_Test Account VAT - _TC"))
+
+
+class TestDokosStructuralGuards(ERPNextTestSuite):
+	"""Cheap, deterministic guards for the regression *classes* the refactor hit:
+	a lost module-level export (broke install), a partially-hardcoded constant, and
+	stripped DocType fields. Each of these would have caught the original drop instantly."""
+
+	def test_general_ledger_exports_accounting_journal_helpers(self):
+		# adjustment_entry imports these from general_ledger; the refactor moved the
+		# definitions out without re-exporting, so the app failed to install.
+		from erpnext.accounts import general_ledger
+
+		for name in ("get_accounting_journal", "get_accounting_journal_rules", "get_accounting_number"):
+			self.assertTrue(callable(getattr(general_ledger, name, None)), f"{name} missing")
+
+	def test_cross_party_field_no_map_includes_party_fields(self):
+		# the inter-company mappers spread *CROSS_PARTY_FIELD_NO_MAP; the refactor
+		# hardcoded a partial subset, leaking tax_category / language / payment_terms.
+		from erpnext.accounts.party import CROSS_PARTY_FIELD_NO_MAP
+
+		for field in ("tax_category", "tax_id", "payment_terms_template", "language", "taxes_and_charges"):
+			self.assertIn(field, CROSS_PARTY_FIELD_NO_MAP)
+
+	def test_customer_and_supplier_dokos_fields_present(self):
+		# the refactor merge stripped these @dokos fields/tabs (restored from develop);
+		# Customer.status missing broke subscription invoicing at runtime.
+		customer_meta = frappe.get_meta("Customer")
+		for field in ("status", "notes", "item_prices"):
+			self.assertTrue(customer_meta.has_field(field), f"Customer.{field} missing")
+
+		supplier_meta = frappe.get_meta("Supplier")
+		for field in ("activities_tab", "notes_tab", "pricing_tab"):
+			self.assertTrue(supplier_meta.has_field(field), f"Supplier.{field} missing")
 
 
 class TestDokosSubscriptionMapping(ERPNextTestSuite):
