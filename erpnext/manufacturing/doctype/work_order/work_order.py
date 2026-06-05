@@ -65,6 +65,8 @@ from erpnext.stock.doctype.serial_no.serial_no import get_available_serial_nos
 from erpnext.stock.utils import validate_warehouse_company
 from erpnext.utilities.transaction_base import validate_uom_is_integer
 
+from .mapper import make_stock_entry  # @dokos
+
 
 class OverProductionError(frappe.ValidationError):
 	pass
