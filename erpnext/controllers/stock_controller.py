@@ -32,6 +32,14 @@ from erpnext.setup.doctype.item_group.item_group import get_item_group_defaults
 from erpnext.stock import get_warehouse_account_map
 from erpnext.stock.doctype.item.item import get_item_defaults
 from erpnext.stock.services.internal_transfer import StockInternalTransferService
+
+# Re-exported for backward compatibility; canonical home is erpnext.stock.exceptions.
+from erpnext.stock.exceptions import (
+	BatchExpiredError,
+	QualityInspectionNotSubmittedError,
+	QualityInspectionRejectedError,
+	QualityInspectionRequiredError,
+)
 from erpnext.stock.stock_ledger import get_items_to_be_repost
 
 
