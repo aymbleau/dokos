@@ -3784,6 +3784,14 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 			self.assertTrue(row.serial_and_batch_bundle)
 
 		inter_transfer_pr = make_inter_company_purchase_receipt(inter_transfer_dn.name)
+		# @dokos: pin the receipt to the source delivery's posting datetime so it can never be
+		# backdated before the inward transfer it draws from. In CI, leaked global state (a stray
+		# set_posting_time/in_import flag from an earlier test) can otherwise give the mapped PR a
+		# near-midnight posting_time, which excludes the DN's inward entry from the negative-batch
+		# check and raises a spurious BatchNegativeStockError.
+		inter_transfer_pr.set_posting_time = 1
+		inter_transfer_pr.posting_date = inter_transfer_dn.posting_date
+		inter_transfer_pr.posting_time = inter_transfer_dn.posting_time
 		for row in inter_transfer_pr.items:
 			row.from_warehouse = "Work In Progress - TCP1"
 			row.warehouse = "Stores - TCP1"
@@ -3900,6 +3908,11 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 			self.assertTrue(row.serial_and_batch_bundle)
 
 		inter_transfer_pr = make_inter_company_purchase_receipt(inter_transfer_dn.name)
+		# @dokos: pin the receipt to the source delivery's posting datetime so it can never be
+		# backdated before the inward transfer it draws from (see the non-USBF variant above).
+		inter_transfer_pr.set_posting_time = 1
+		inter_transfer_pr.posting_date = inter_transfer_dn.posting_date
+		inter_transfer_pr.posting_time = inter_transfer_dn.posting_time
 		for row in inter_transfer_pr.items:
 			row.from_warehouse = "Work In Progress - TCP1"
 			row.warehouse = "Stores - TCP1"
