@@ -18,6 +18,10 @@ class TestConsolidatedTrialBalance(ERPNextTestSuite):
 	def setUp(self):
 		from erpnext.accounts.utils import get_fiscal_year
 
+		# @dokos: create a static USD -> INR rate so the report does not depend on
+		# the live exchange-rate API (unavailable/non-deterministic in CI)
+		create_exchange_rate("USD", "INR", rate=80.0)
+
 		create_journal_entry(
 			company="Parent Group Company India",
 			acc1="Marketing Expenses - PGCI",
@@ -81,6 +85,29 @@ class TestConsolidatedTrialBalance(ERPNextTestSuite):
 		self.assertNotEqual(total_row["closing_credit"], ccu_total_credit)
 
 		self.assertEqual(total_row["closing_credit"], flt(100000 + ccu_total_credit))
+
+
+# @dokos
+def create_exchange_rate(from_currency, to_currency, rate, date="2000-01-01"):
+	"""Create a static Currency Exchange record so reports relying on
+	get_exchange_rate stay deterministic and do not call the live API."""
+	if frappe.db.exists(
+		"Currency Exchange",
+		{"date": date, "from_currency": from_currency, "to_currency": to_currency},
+	):
+		return
+
+	frappe.get_doc(
+		{
+			"doctype": "Currency Exchange",
+			"date": date,
+			"from_currency": from_currency,
+			"to_currency": to_currency,
+			"exchange_rate": rate,
+			"for_buying": 1,
+			"for_selling": 1,
+		}
+	).insert(ignore_permissions=True)
 
 
 def create_journal_entry(**args):
