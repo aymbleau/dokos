@@ -1411,6 +1411,47 @@ class TestProductionPlan(ERPNextTestSuite):
 		for item_code in mr_items:
 			self.assertIn(item_code, validate_mr_items)
 
+	def test_material_request_items_carry_sales_order_item(self):  # @dokos
+		"""@dokos: when a Production Plan is sourced from a Sales Order, the originating
+		sales_order_item must be propagated to the Material Request items so the
+		requirement stays linked to the exact sales order line."""
+		from erpnext.manufacturing.doctype.bom.test_bom import create_nested_bom
+
+		fg_item = "Test FG SO MR Item"
+		rm_item = "Test RM SO MR Item"
+		create_nested_bom({fg_item: {rm_item: {}}}, prefix="")
+
+		so = make_sales_order(item_code=fg_item, qty=10)
+		so_item_row = so.items[0].name
+
+		pln = frappe.new_doc("Production Plan")
+		pln.company = so.company
+		pln.get_items_from = "Sales Order"
+		pln.append(
+			"sales_orders",
+			{
+				"sales_order": so.name,
+				"sales_order_date": so.transaction_date,
+				"customer": so.customer,
+				"grand_total": so.grand_total,
+			},
+		)
+		pln.get_so_items()
+
+		# Sanity check: the sourced po_items keep the sales order line reference
+		self.assertEqual(pln.po_items[0].sales_order_item, so_item_row)
+
+		pln.ignore_existing_ordered_qty = 1
+		pln.save()
+
+		items = get_items_for_material_requests(pln.as_dict())
+
+		rm_items = [d for d in items if d.get("item_code") == rm_item]
+		self.assertTrue(rm_items, "Expected a Material Request item for the raw material")
+		for d in rm_items:
+			self.assertEqual(d.get("sales_order"), so.name)
+			self.assertEqual(d.get("sales_order_item"), so_item_row)
+
 	def test_reserved_qty_for_production_plan_for_material_requests(self):
 		from erpnext.stock.utils import get_or_make_bin
 

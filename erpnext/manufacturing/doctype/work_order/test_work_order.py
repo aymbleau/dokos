@@ -103,6 +103,75 @@ class TestWorkOrder(ERPNextTestSuite):
 
 		self.assertRaises(StockOverProductionError, s.submit)
 
+	def test_quick_transfer_raw_materials(self):  # @dokos
+		"""@dokos: quick_transfer_raw_materials creates and submits a
+		Material Transfer for Manufacture stock entry in a single step."""
+		from erpnext.manufacturing.doctype.work_order.work_order import quick_transfer_raw_materials
+
+		source = "_Test Warehouse - _TC"
+		test_stock_entry.make_stock_entry(item_code="_Test Item", target=source, qty=100, basic_rate=100)
+		test_stock_entry.make_stock_entry(
+			item_code="_Test Item Home Desktop 100", target=source, qty=100, basic_rate=100
+		)
+
+		wo_order = make_wo_order_test_record(item="_Test FG Item", qty=2, source_warehouse=source)
+
+		se_name = quick_transfer_raw_materials(wo_order.name)
+		se = frappe.get_doc("Stock Entry", se_name)
+
+		self.assertEqual(se.purpose, "Material Transfer for Manufacture")
+		self.assertEqual(se.work_order, wo_order.name)
+		self.assertEqual(se.docstatus, 1)
+
+	def test_quick_create_finished_goods(self):  # @dokos
+		"""@dokos: quick_create_finished_goods creates and submits a Manufacture
+		stock entry, updating the produced quantity on the Work Order."""
+		from erpnext.manufacturing.doctype.work_order.work_order import (
+			quick_create_finished_goods,
+			quick_transfer_raw_materials,
+		)
+
+		source = "_Test Warehouse - _TC"
+		test_stock_entry.make_stock_entry(item_code="_Test Item", target=source, qty=100, basic_rate=100)
+		test_stock_entry.make_stock_entry(
+			item_code="_Test Item Home Desktop 100", target=source, qty=100, basic_rate=100
+		)
+
+		wo_order = make_wo_order_test_record(item="_Test FG Item", qty=2, source_warehouse=source)
+
+		quick_transfer_raw_materials(wo_order.name)
+		se_name = quick_create_finished_goods(wo_order.name)
+		se = frappe.get_doc("Stock Entry", se_name)
+
+		self.assertEqual(se.purpose, "Manufacture")
+		self.assertEqual(se.docstatus, 1)
+		self.assertEqual(frappe.db.get_value("Work Order", wo_order.name, "produced_qty"), 2)
+
+	def test_quick_transfer_keeps_draft_on_insufficient_stock(self):  # @dokos
+		"""@dokos: when there is not enough stock to transfer, the stock entry is kept
+		as a draft for manual review instead of letting NegativeStockError propagate."""
+		from unittest.mock import patch
+
+		from erpnext.manufacturing.doctype.work_order.work_order import quick_transfer_raw_materials
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+		from erpnext.stock.stock_ledger import NegativeStockError
+
+		wo_order = make_wo_order_test_record(
+			item="_Test FG Item", qty=2, source_warehouse="_Test Warehouse - _TC"
+		)
+
+		def raise_negative_stock(self, *args, **kwargs):
+			# Mimic the framework: an error message is logged before the exception is raised.
+			frappe.msgprint("Negative stock error")
+			raise NegativeStockError
+
+		with patch.object(StockEntry, "submit", raise_negative_stock):
+			# Must not raise: the dokos wrapper swallows NegativeStockError.
+			se_name = quick_transfer_raw_materials(wo_order.name)
+
+		se = frappe.get_doc("Stock Entry", se_name)
+		self.assertEqual(se.docstatus, 0)
+
 	def test_planned_operating_cost(self):
 		wo_order = make_wo_order_test_record(
 			item="_Test FG Item 2", planned_start_date=now(), qty=1, do_not_save=True
