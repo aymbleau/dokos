@@ -13,6 +13,15 @@ frappe.ui.form.on("Item Price", {
 				},
 			};
 		});
+
+		frm._price_list_filters = {};
+		frm.set_query("price_list", () => ({ filters: frm._price_list_filters }));
+	},
+
+	refresh(frm) {
+		if (frm.doc.item_code) {
+			frm.trigger("item_code");
+		}
 	},
 
 	onload(frm) {
@@ -41,25 +50,19 @@ frappe.ui.form.on("Item Price", {
 		});
 	},
 
-	additional_costs_percentage(frm) {
-		if (frm.no_recalculation) {
-			frm.no_recalculation = false;
-		} else {
-			const amount = (frm.doc.price_list_rate * frm.doc.additional_costs_percentage) / 100.0;
-			frm.no_recalculation = true;
-			frm.set_value("additional_costs_amount", amount);
-		}
-	},
-
-	additional_costs_amount(frm) {
-		if (frm.no_recalculation) {
-			frm.no_recalculation = false;
-		} else {
-			const percent = frm.doc.price_list_rate
-				? (frm.doc.additional_costs_amount / frm.doc.price_list_rate) * 100.0
-				: 0;
-			frm.no_recalculation = true;
-			frm.set_value("additional_costs_percentage", percent);
+	item_code(frm) {
+		frm._price_list_filters = {};
+		if (frm.doc.item_code) {
+			frappe.db
+				.get_value("Item", frm.doc.item_code, ["is_sales_item", "is_purchase_item"])
+				.then((r) => {
+					if (!r.message) return;
+					if (r.message.is_sales_item && !r.message.is_purchase_item) {
+						frm._price_list_filters.selling = 1;
+					} else if (r.message.is_purchase_item && !r.message.is_sales_item) {
+						frm._price_list_filters.buying = 1;
+					}
+				});
 		}
 	},
 });
