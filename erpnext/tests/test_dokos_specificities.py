@@ -12,7 +12,8 @@ Coverage catalog — every identified @dokos specificity and where it is guarded
 (these are the tests used to validate the migration).
 
 Accounting / GL
-- Per-entry accounting journal fallback + numbering        -> accounting_journal/test_accounting_journal.py
+- Per-entry accounting journal fallback                    -> accounting_journal/test_accounting_journal.py
+- Accounting-entry numbering (AEN- series)                 -> HERE (TestDokosAccountingJournal)
 - Explicit per-voucher accounting_journal assignment       -> accounting_journal/test_accounting_journal.py
 - Unique-journal-in-transaction validation                 -> accounting_journal/test_accounting_journal.py
 - "No deletion allowed" on submitted vouchers              -> controllers/tests/test_accounts_controller.py
@@ -26,6 +27,7 @@ Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 
 Down payments (acompte)
 - is_down_payment_return helper                             -> HERE (TestDokosDownPayment)
+- set_print_heading ("Down Payment Invoice")                -> HERE (TestDokosDownPayment)
 - Income on receivable / expense on payable + party on GL   -> {sales,purchase}_invoice/test_down_payment.py
 - Final-invoice knock-off of allocated portion              -> {sales,purchase}_invoice/test_down_payment.py
 - Surface DP-invoice advances + filter already allocated    -> {sales,purchase}_invoice/test_down_payment.py
@@ -239,6 +241,25 @@ class TestDokosDownPayment(ERPNextTestSuite):
 
 		doc = frappe._dict(doctype="Sales Invoice", is_return=0, return_against=None)
 		self.assertFalse(DownPaymentService(doc).is_down_payment_return())
+
+	def test_set_print_heading_for_down_payment(self):
+		"""@dokos: down payment invoices get the 'Down Payment Invoice' print heading."""
+		from frappe import _
+
+		_ensure("Print Heading", {"print_heading": _("Down Payment Invoice")})
+		si = frappe.get_doc({"doctype": "Sales Invoice", "is_down_payment_invoice": 1})
+		si.set_print_heading()
+		self.assertEqual(si.select_print_heading, _("Down Payment Invoice"))
+
+
+class TestDokosAccountingJournal(ERPNextTestSuite):
+	def test_get_accounting_number_uses_aen_series(self):
+		"""@dokos: every GL transaction gets a successive accounting-entry number
+		from the AEN- naming series (Dokos accounting numbering)."""
+		from erpnext.accounts.general_ledger import get_accounting_number
+
+		number = get_accounting_number({"fiscal_year": "_Test Fiscal Year 2026", "company": "_Test Company"})
+		self.assertTrue(str(number).startswith("AEN-"), number)
 
 
 # --------------------------------------------------------------------------------------
