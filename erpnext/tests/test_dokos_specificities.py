@@ -20,11 +20,12 @@ Accounting / GL
 Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 - get_item_tax_map returns list[dict] with "account"       -> HERE (TestDokosTaxModel)
 - get_default_taxes_and_charges prefers tax_category        -> HERE (TestDokosTaxModel)
-- append_taxes_from_item_tax_template consumes the list     -> sales_order/test_sales_order.py (item tax flow)
-- add_taxes_from_tax_template consumes the list             -> sales_order/test_sales_order.py (child item update)
+- append_taxes_from_item_tax_template consumes the list     -> HERE (TestDokosTaxModel)
+- add_taxes_from_tax_template consumes the list + NOT_APPLICABLE -> HERE (TestDokosTaxModel)
 - tax_category threaded into party/advance accounts         -> {sales,purchase}_invoice/test_down_payment.py
 
 Down payments (acompte)
+- is_down_payment_return helper                             -> HERE (TestDokosDownPayment)
 - Income on receivable / expense on payable + party on GL   -> {sales,purchase}_invoice/test_down_payment.py
 - Final-invoice knock-off of allocated portion              -> {sales,purchase}_invoice/test_down_payment.py
 - Surface DP-invoice advances + filter already allocated    -> {sales,purchase}_invoice/test_down_payment.py
@@ -33,7 +34,7 @@ Down payments (acompte)
 
 Mapping / inter-company
 - Cross-party field no-map (don't leak party fields)        -> {sales_invoice,sales_order,purchase_receipt} tests
-- make_subscription (SO -> Subscription)                    -> subscription/test_subscription.py
+- make_subscription (SO -> Subscription)                    -> HERE (TestDokosSubscriptionMapping)
 - Relaxed material-request validations                      -> sales_order/test_sales_order.py
 
 Subscription
@@ -53,6 +54,8 @@ Other
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
 - Regional override resolution (France)                     -> tests/test_regional.py
 """
+
+import contextlib
 
 import frappe
 
@@ -100,6 +103,48 @@ class TestDokosTaxModel(ERPNextTestSuite):
 		)
 		self.assertEqual(res_default["taxes_and_charges"], default_tpl)
 
+	def test_append_taxes_from_item_tax_template_consumes_dokos_list(self):
+		"""@dokos: TaxService must iterate item_tax_rate as a list[dict] of tax rows.
+		The refactor assumed ERPNext's dict and raised 'list' object has no attribute
+		'items' on every transaction with item-level taxes."""
+		from erpnext.accounts.services.taxes import TaxService
+
+		vat = "_Test Account VAT - _TC"
+		with _setting("add_taxes_from_item_tax_template", 1):
+			quotation = _quotation_with_item_tax_rate(
+				[{"account": vat, "rate": 10, "add_deduct_tax": "Add", "description": "VAT"}]
+			)
+			TaxService(quotation).append_taxes_from_item_tax_template()
+
+		added = [t for t in quotation.get("taxes") if t.account_head == vat]
+		self.assertTrue(added, "Dokos list[dict] item_tax_rate should add a tax row")
+		self.assertEqual(added[0].charge_type, "On Net Total")
+
+	def test_add_taxes_from_tax_template_consumes_dokos_list(self):
+		"""@dokos: add_taxes_from_tax_template (child-item update path) consumes the
+		list[dict] format and checks NOT_APPLICABLE_TAX as the *rate value*."""
+		from erpnext.accounts.services.taxes import add_taxes_from_tax_template
+
+		vat = "_Test Account VAT - _TC"
+		parent = frappe.get_doc(
+			{"doctype": "Sales Order", "company": "_Test Company", "currency": "INR", "taxes": []}
+		)
+		child = frappe._dict(
+			item_tax_rate=frappe.as_json(
+				[
+					{"account": vat, "rate": 18, "add_deduct_tax": "Add", "description": "VAT"},
+					{"account": "_Test Account Service Tax - _TC", "rate": "N/A"},
+				]
+			)
+		)
+		with _setting("add_taxes_from_item_tax_template", 1):
+			add_taxes_from_tax_template(child, parent, db_insert=False)
+
+		account_heads = [t.account_head for t in parent.get("taxes")]
+		self.assertIn(vat, account_heads)
+		# @dokos: NOT_APPLICABLE_TAX ("N/A") rows are skipped, not booked at rate 0
+		self.assertNotIn("_Test Account Service Tax - _TC", account_heads)
+
 
 class TestDokosProductBundle(ERPNextTestSuite):
 	def test_is_product_bundle_by_item_code_and_name(self):
@@ -136,9 +181,64 @@ class TestDokosPaymentEntryExtras(ERPNextTestSuite):
 		self.assertIsNone(get_party_mode_of_payment("Account", "_Test Account VAT - _TC"))
 
 
+class TestDokosSubscriptionMapping(ERPNextTestSuite):
+	def test_make_subscription_maps_sales_order(self):
+		"""@dokos: make_subscription maps a submitted Sales Order onto a Subscription
+		(restored to sales_order/mapper.py during the migration)."""
+		from erpnext.selling.doctype.sales_order.mapper import make_subscription
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		sales_order = make_sales_order()
+		subscription = make_subscription(sales_order.name)
+		self.assertEqual(subscription.doctype, "Subscription")
+		self.assertEqual(subscription.customer, sales_order.customer)
+
+
+class TestDokosDownPayment(ERPNextTestSuite):
+	def test_is_down_payment_return_negative_path(self):
+		"""@dokos: is_down_payment_return is False for a regular (non-return) invoice."""
+		from erpnext.accounts.services.down_payment import DownPaymentService
+
+		doc = frappe._dict(doctype="Sales Invoice", is_return=0, return_against=None)
+		self.assertFalse(DownPaymentService(doc).is_down_payment_return())
+
+
 # --------------------------------------------------------------------------------------
 # helpers
 # --------------------------------------------------------------------------------------
+
+
+@contextlib.contextmanager
+def _setting(fieldname: str, value):
+	"""Temporarily set an Accounts Settings single value, restoring it afterwards."""
+	settings = frappe.get_single("Accounts Settings")
+	previous = settings.get(fieldname)
+	settings.db_set(fieldname, value)
+	try:
+		yield
+	finally:
+		settings.db_set(fieldname, previous)
+
+
+def _quotation_with_item_tax_rate(item_tax_rate: list[dict]):
+	return frappe.get_doc(
+		{
+			"doctype": "Quotation",
+			"quotation_to": "Customer",
+			"party_name": "_Test Customer",
+			"company": "_Test Company",
+			"currency": "INR",
+			"items": [
+				{
+					"item_code": "_Test Item",
+					"qty": 1,
+					"rate": 100,
+					# @dokos: list[dict] format, not {account_head: rate}
+					"item_tax_rate": frappe.as_json(item_tax_rate),
+				}
+			],
+		}
+	)
 
 
 def _ensure(doctype: str, key: dict, defaults: dict | None = None) -> str:
