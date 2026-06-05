@@ -1181,7 +1181,9 @@ class SalesInvoice(SellingController):
 	def set_status(self, update=False, status=None, update_modified=True):
 		StatusService(self).set_status(update, status, update_modified)
 
-		if self.subscription:
+		# @dokos: only for persisted invoices — during subscription simulation the invoice
+		# (and its subscription) are not yet saved, so loading the Subscription would throw.
+		if self.subscription and not self.is_new():
 			frappe.get_doc("Subscription", self.subscription).update_outstanding()
 
 	@frappe.whitelist()
