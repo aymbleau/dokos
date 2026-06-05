@@ -301,11 +301,16 @@ Re-homed onto the new service layer as `accounts/services/down_payment.py` `Down
    **✅ CONFIRMED:** after a fresh test-site reinstall both tests pass — they were site stock-ledger
    state, not the migration.
 
-### Status
-Phase 1 de-risked and largely done for the import/schema/tax/mapper classes: the app installs,
-imports clean, schema restored, tax model ported, cross-party mappers fixed — **11/16 critical
-suites green**. Remaining is genuine per-feature migration: down-payment redesign (§4.1), the
-subscription flow, and the two confirmed-regression singletons (valuation + POS bundle).
+### Status — ✅ COMPLETE (clean-site full baseline)
+On a freshly reinstalled `test` site, all 14 critical modules pass — **~683 tests, 0 failures,
+0 errors**: sales_invoice (130), purchase_invoice (81), payment_entry (53), journal_entry (18),
+SI down_payment (29), PI down_payment (9), subscription (14), sales_order (84), quotation (39),
+delivery_note (71), purchase_receipt (102), pick_list (36), stock_entry (91), pos_invoice (26).
+
+The dropped `@dokos` customizations from the erpnext-refactoring PR are migrated onto the new
+composer/service/mapper structure and validated. Commits on `ft-pr-55327`:
+`bb23833afe` (Phase 0.5 + tax + schema + mappers), `c7335a5dcc` (down-payment redesign),
+`3b70ea975d` (subscription guard), plus doc commits.
 
 ## 7. Immediate next step — rebase ✅ DONE
 - ✅ Snapshot at `backup/ft-pr-55327-prerebase` (pre-rebase `2e16c4bf95`).
