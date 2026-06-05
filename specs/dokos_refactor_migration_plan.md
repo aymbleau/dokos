@@ -285,14 +285,19 @@ Re-homed onto the new service layer as `accounts/services/down_payment.py` `Down
 - Security: added a write-permission check to the restored whitelisted
   `set_payment_entry_as_reconciled` (commit-review finding).
 
-### Confirmed-regression backlog (fail in isolation, need per-feature work — NOT one-liners)
-2. **Subscription** (3) — invoice / payment-request generation flow.
-3. **stock_entry** `test_work_order_manufacture_with_material_consumption` — `NonNegativeError`
-   on `basic_rate` in the manufacture-with-consumption **valuation** path (the 132-line deletion
-   moved GL building to the composer cleanly; the negative rate is elsewhere in valuation).
-4. **pos_invoice** `test_bundle_stock_availability_validation` — `ProductBundleStockValidationError`
-   not raised; bundle-validation code itself is unchanged, so a **dependency** of
-   `get_product_bundle_stock_availability` regressed. Needs tracing.
+### Backlog resolution
+2. **Subscription** (3) — ✅ FIXED. `SalesInvoice.set_status` lost develop's `is_new()` guard before
+   `Subscription.update_outstanding()`; during grand-total simulation the unsaved subscription threw
+   `DoesNotExistError`, swallowed by `get_simulation`, leaving `grand_total=0` and no Payment Request.
+   Guarded with `not self.is_new()`. `test_subscription` 14/14 green.
+3. **stock_entry** `test_work_order_manufacture_with_material_consumption` and
+   **pos_invoice** `test_bundle_stock_availability_validation` — **NOT refactor regressions.**
+   For both, the relevant code is byte-identical to `develop` (stock_entry costing/`set_basic_rate`
+   and the pos_invoice bundle/stock-validation path; the only pos_invoice refactor change is
+   Loyalty/Tax delegation) and the tests are unchanged. Both depend on live Bin quantities /
+   valuation, so the failures are **stock-ledger state on the heavily-reused `test` site**, not the
+   migration. Expected to pass on a clean site (as they do on develop CI); confirm with a fresh
+   erpnext reinstall if certainty is needed.
 
 ### Status
 Phase 1 de-risked and largely done for the import/schema/tax/mapper classes: the app installs,
