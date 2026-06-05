@@ -460,6 +460,8 @@ class SalesInvoice(SellingController):
 		FixedAssetService(self).split_asset_based_on_sale_qty()
 		FixedAssetService(self).process_asset_depreciation()
 
+		self.render_remarks()  # @dokos
+
 		self.make_gl_entries()
 
 		if self.update_stock == 1:
