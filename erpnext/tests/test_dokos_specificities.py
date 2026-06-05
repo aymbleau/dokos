@@ -53,6 +53,7 @@ Payment Entry extras
 - set_payment_entry_as_reconciled (write-permission gated)  -> hardening from commit security review
 
 Other
+- make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
 - Regional override resolution (France)                     -> tests/test_regional.py
 
@@ -250,6 +251,26 @@ class TestDokosDownPayment(ERPNextTestSuite):
 		si = frappe.get_doc({"doctype": "Sales Invoice", "is_down_payment_invoice": 1})
 		si.set_print_heading()
 		self.assertEqual(si.select_print_heading, _("Down Payment Invoice"))
+
+
+class TestDokosQuickPayment(ERPNextTestSuite):
+	def test_make_quick_payment_entry_pays_sales_invoice(self):
+		"""@dokos: make_quick_payment_entry creates and submits a Payment Entry that
+		fully settles the Sales Invoice (quick payment panel)."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		si = create_sales_invoice(rate=500)
+		if si.docstatus == 0:
+			si.submit()
+
+		make_quick_payment_entry(si.name, nowdate())
+
+		self.assertTrue(frappe.db.exists("Payment Entry Reference", {"reference_name": si.name}))
+		si.reload()
+		self.assertEqual(flt(si.outstanding_amount), 0.0)
 
 
 class TestDokosAccountingJournal(ERPNextTestSuite):
