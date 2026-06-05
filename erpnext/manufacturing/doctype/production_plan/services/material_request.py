@@ -231,7 +231,13 @@ def _collect_item_details(doc, po_items):
 		item_details = _item_details_for_row(
 			doc, data, company, sub_assembly_items, existing_sub_assembly_items
 		)
-		_accumulate_so_items(so_item_details, data.get("sales_order"), item_details, qty_precision)
+		_accumulate_so_items(
+			so_item_details,
+			data.get("sales_order"),
+			item_details,
+			qty_precision,
+			data.get("sales_order_item"),  # @dokos
+		)
 	return so_item_details
 
 
@@ -342,7 +348,7 @@ def _plain_item_details(doc, data, planned_qty):
 	}
 
 
-def _accumulate_so_items(so_item_details, sales_order, item_details, qty_precision):
+def _accumulate_so_items(so_item_details, sales_order, item_details, qty_precision, sales_order_item=None):
 	for key, details in item_details.items():
 		details.qty = flt(details.qty, qty_precision)
 		so_item_details.setdefault(sales_order, frappe._dict())
@@ -351,6 +357,9 @@ def _accumulate_so_items(so_item_details, sales_order, item_details, qty_precisi
 			existing["qty"] = existing.get("qty", 0) + flt(details.qty)
 		else:
 			so_item_details[sales_order][key] = details
+
+		if sales_order_item:  # @dokos
+			so_item_details[sales_order][key]["sales_order_item"] = sales_order_item  # @dokos
 
 
 def _build_mr_items(doc, so_item_details, ignore_ordered_qty):
@@ -518,6 +527,7 @@ def _material_request_item_row(
 		"sales_order": sales_order,
 		"description": row.get("description"),
 		"uom": row.get("purchase_uom") or row.get("stock_uom"),
+		"sales_order_item": row.get("sales_order_item"),  # @dokos
 		"main_item_code": row.get("main_bom_item"),
 		"from_bom": row.get("main_bom"),
 	}

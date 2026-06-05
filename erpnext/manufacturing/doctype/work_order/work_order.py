@@ -1004,6 +1004,40 @@ def set_work_order_ops(name: str):
 	po.save()
 
 
+@frappe.whitelist()  # @dokos
+def quick_transfer_raw_materials(work_order_id: str, qty: float | None = None) -> str:
+	"""Create and immediately submit a Material Transfer for Manufacture stock entry."""
+	from erpnext.stock.stock_ledger import NegativeStockError
+
+	se_dict = make_stock_entry(work_order_id, "Material Transfer for Manufacture", qty)
+	se = frappe.get_doc(se_dict)
+	se.insert()
+	try:
+		se.submit()
+	except NegativeStockError:
+		# If insufficient stock, keep as draft for manual review
+		frappe.message_log.pop()  # Remove the error message from log
+		pass
+	return se.name
+
+
+@frappe.whitelist()  # @dokos
+def quick_create_finished_goods(work_order_id: str, qty: float | None = None) -> str:
+	"""Create and immediately submit a Manufacture stock entry."""
+	from erpnext.stock.stock_ledger import NegativeStockError
+
+	se_dict = make_stock_entry(work_order_id, "Manufacture", qty)
+	se = frappe.get_doc(se_dict)
+	se.insert()
+	try:
+		se.submit()
+	except NegativeStockError:
+		# If insufficient stock, keep as draft for manual review
+		frappe.message_log.pop()  # Remove the error message from log
+		pass
+	return se.name
+
+
 @frappe.whitelist()
 def get_disassembly_available_qty(stock_entry_name: str, current_se_name: str | None = None) -> float:
 	se = frappe.db.get_value("Stock Entry", stock_entry_name, ["fg_completed_qty"], as_dict=True)

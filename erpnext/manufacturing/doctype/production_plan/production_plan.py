@@ -377,6 +377,14 @@ class ProductionPlan(Document):
 	def get_production_items(self, *args, **kwargs):
 		return WorkOrderCreationService(self).get_production_items(*args, **kwargs)
 
+	def check_production_items(self):
+		if self.get_items_from != "Material Request":
+			return
+		items_data = self.get_production_items()
+		for idx, item in enumerate(items_data.values(), start=1):
+			if not item["material_request"]:
+				frappe.throw(_("Row #{0}: This item must be linked to a Material Request").format(idx))
+
 	@frappe.whitelist()
 	def make_work_order(self):
 		return WorkOrderCreationService(self).make_work_order()
