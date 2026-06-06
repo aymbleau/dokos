@@ -7,7 +7,7 @@ from frappe.utils import flt, today
 
 from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
 from erpnext.accounts.doctype.period_closing_voucher.test_period_closing_voucher import (
-	create_accounting_journal,
+	create_accounting_journal,  # @dokos
 )
 from erpnext.accounts.doctype.process_period_closing_voucher.process_period_closing_voucher import (
 	process_individual_date,
@@ -23,7 +23,6 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 
 	def make_period_closing_voucher(self, posting_date, submit=True):
 		fy = get_fiscal_year(posting_date, company="_Test Company")
-		accounting_journal = create_accounting_journal(self.company)
 		pcv = frappe.get_doc(
 			{
 				"doctype": "Period Closing Voucher",
@@ -34,7 +33,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 				"fiscal_year": fy[0],
 				"closing_account_head": "Retained Earnings - _TC",
 				"remarks": "closing",
-				"accounting_journal_for_closing_voucher": accounting_journal,
+				"accounting_journal_for_closing_voucher": create_accounting_journal(self.company),  # @dokos
 			}
 		)
 		pcv.insert()

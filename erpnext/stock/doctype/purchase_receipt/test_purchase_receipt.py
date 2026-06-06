@@ -14,8 +14,8 @@ from erpnext.controllers.accounts_controller import InvalidQtyError
 from erpnext.controllers.buying_controller import QtyMismatchError
 from erpnext.stock import get_warehouse_account_map
 from erpnext.stock.doctype.item.test_item import create_item, make_item
-from erpnext.stock.doctype.material_request.material_request import make_purchase_order
-from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice
+from erpnext.stock.doctype.material_request.mapper import make_purchase_order
+from erpnext.stock.doctype.purchase_receipt.mapper import make_purchase_invoice
 from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import (
 	SerialNoDuplicateError,
 	SerialNoExistsInFutureTransactionError,
@@ -707,10 +707,10 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		2. PO -> PI
 		3. PO -> PR2.
 		"""
-		from erpnext.buying.doctype.purchase_order.purchase_order import (
+		from erpnext.buying.doctype.purchase_order.mapper import (
 			make_purchase_invoice as make_purchase_invoice_from_po,
 		)
-		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
+		from erpnext.buying.doctype.purchase_order.mapper import make_purchase_receipt
 		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 
 		frappe.flags.print_test_messages = False
@@ -861,7 +861,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		pr.cancel()
 
 	def test_purchase_return_with_submitted_asset(self):
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_return
+		from erpnext.stock.doctype.purchase_receipt.mapper import make_purchase_return
 
 		pr = make_purchase_receipt(item_code="Test Asset Item", qty=1)
 
@@ -1011,7 +1011,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		pr1.cancel()
 
 	def test_stock_transfer_from_purchase_receipt(self):
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 
 		prepare_data_for_internal_transfer()
@@ -1056,7 +1056,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		"""
 		Party-derived fields on DN (from Customer) must not leak into the mapped PR.
 		"""
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 
 		prepare_data_for_internal_transfer()
@@ -1087,7 +1087,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		self.assertEqual(pr.language or None, supplier.language or None)
 
 	def test_lcv_for_internal_transfer(self):
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 		from erpnext.stock.doctype.landed_cost_voucher.test_landed_cost_voucher import (
 			make_landed_cost_voucher,
@@ -1183,7 +1183,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		self.assertEqual(new_inward_sabb[0], inward_sabb[0])
 
 	def test_stock_transfer_from_purchase_receipt_with_valuation(self):
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 		from erpnext.stock.doctype.stock_reconciliation.test_stock_reconciliation import (
 			create_stock_reconciliation,
@@ -1340,7 +1340,8 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		- Create PI from PO and submit
 		- Create PR from PO and submit
 		"""
-		from erpnext.buying.doctype.purchase_order import purchase_order, test_purchase_order
+		from erpnext.buying.doctype.purchase_order import mapper as purchase_order
+		from erpnext.buying.doctype.purchase_order import test_purchase_order
 
 		po = test_purchase_order.create_purchase_order()
 
@@ -1361,7 +1362,8 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		- Create partial PI from PO and submit
 		- Create PR from PO and submit
 		"""
-		from erpnext.buying.doctype.purchase_order import purchase_order, test_purchase_order
+		from erpnext.buying.doctype.purchase_order import mapper as purchase_order
+		from erpnext.buying.doctype.purchase_order import test_purchase_order
 
 		po = test_purchase_order.create_purchase_order()
 
@@ -1383,7 +1385,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		self.assertAlmostEqual(pr.per_billed, 50.0, places=2)
 
 	def test_purchase_receipt_with_exchange_rate_difference(self):
-		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import (
+		from erpnext.accounts.doctype.purchase_invoice.mapper import (
 			make_purchase_receipt as create_purchase_receipt,
 		)
 		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import (
@@ -1490,7 +1492,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 				self.assertEqual(gle.credit, 50)
 
 	def test_backdated_transaction_for_internal_transfer(self):
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 
 		prepare_data_for_internal_transfer()
@@ -1578,7 +1580,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 	def test_backdated_transaction_for_internal_transfer_in_trasit_warehouse_for_purchase_receipt(
 		self,
 	):
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 
 		prepare_data_for_internal_transfer()
@@ -1688,7 +1690,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import (
 			make_purchase_invoice as make_purchase_invoice_for_si,
 		)
-		from erpnext.accounts.doctype.sales_invoice.sales_invoice import (
+		from erpnext.accounts.doctype.sales_invoice.mapper import (
 			make_inter_company_purchase_invoice,
 		)
 		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
@@ -1916,7 +1918,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		)
 
 		# Step 4: Create Internal Purchase Receipt
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 
 		pr = make_inter_company_purchase_receipt(dn.name)
 		pr.set_posting_time = 1
@@ -1948,7 +1950,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		frappe.db.set_single_value("Stock Settings", "over_delivery_receipt_allowance", 0)
 
 	def test_internal_pr_gl_entries(self):
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 		from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
 		from erpnext.stock.doctype.stock_reconciliation.test_stock_reconciliation import (
@@ -2064,7 +2066,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		)
 
 		# Step 4: Create Internal Purchase Receipt
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 
 		pr = make_inter_company_purchase_receipt(dn.name)
 		pr.inter_company_reference = ""
@@ -2114,7 +2116,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		)
 
 		# Step 3: Create Purchase Return for 2 qty
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_return
+		from erpnext.stock.doctype.purchase_receipt.mapper import make_purchase_return
 
 		pr_return = make_purchase_return(pr.name)
 		pr_return.items[0].qty = 2 * -1
@@ -2133,7 +2135,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		self.assertEqual(abs(data["stock_value_difference"]), 400.00)
 
 	def test_return_from_rejected_warehouse(self):
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
+		from erpnext.stock.doctype.purchase_receipt.mapper import (
 			make_purchase_return_against_rejected_warehouse,
 		)
 
@@ -2713,8 +2715,8 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		)
 
 	def test_pr_billed_amount_against_return_entry(self):
-		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import make_debit_note
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
+		from erpnext.accounts.doctype.purchase_invoice.mapper import make_debit_note
+		from erpnext.stock.doctype.purchase_receipt.mapper import (
 			make_purchase_invoice as make_pi_from_pr,
 		)
 
@@ -2891,7 +2893,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 
 	def test_internal_transfer_with_serial_batch_items_and_their_valuation(self):
 		from erpnext.controllers.sales_and_purchase_return import make_return_doc
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 
 		prepare_data_for_internal_transfer()
@@ -3028,7 +3030,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 
 	def test_internal_transfer_with_serial_batch_items_without_use_serial_batch_fields(self):
 		from erpnext.controllers.sales_and_purchase_return import make_return_doc
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 
 		frappe.db.set_single_value("Stock Settings", "use_serial_batch_fields", 0)
@@ -3246,7 +3248,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 			self.assertEqual(row.incoming_rate, 0)
 
 	def test_purchase_return_from_accepted_and_rejected_warehouse(self):
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
+		from erpnext.stock.doctype.purchase_receipt.mapper import (
 			make_purchase_return,
 		)
 
@@ -3324,7 +3326,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		self.assertEqual(batch.expiry_date, getdate(add_days(today(), 5)))
 
 	def test_purchase_return_from_rejected_warehouse(self):
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
+		from erpnext.stock.doctype.purchase_receipt.mapper import (
 			make_purchase_return_against_rejected_warehouse,
 		)
 
@@ -3364,7 +3366,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 			create_purchase_order,
 			make_pr_against_po,
 		)
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice
+		from erpnext.stock.doctype.purchase_receipt.mapper import make_purchase_invoice
 
 		# @dokos: avoid conflict with other tests
 		frappe.db.delete("Stock Ledger Entry")
@@ -3506,6 +3508,110 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		lcv.save().submit()
 		return lcv
 
+	def test_tax_account_heads_on_item_repost_without_lcv(self):
+		"""
+		PO -> PR -> PI
+		Backdated `Repost Item valuation` should not merge tax account heads into stock_rbnb if Purchase Receipt was created first
+		This scenario is without LCV
+		"""
+		from erpnext.accounts.doctype.account.test_account import create_account
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import (
+			create_purchase_order,
+			make_pr_against_po,
+		)
+		from erpnext.stock.doctype.purchase_receipt.mapper import make_purchase_invoice
+
+		stock_rbnb = "Stock Received But Not Billed - _TC"
+		stock_in_hand = "Stock In Hand - _TC"
+		test_cc = "_Test Cost Center - _TC"
+		test_company = "_Test Company"
+		creditors = "Creditors - _TC"
+
+		company_doc = frappe.get_doc("Company", test_company)
+		company_doc.enable_perpetual_inventory = True
+		company_doc.stock_received_but_not_billed = stock_rbnb
+		company_doc.default_inventory_account = stock_in_hand
+		company_doc.save()
+
+		packaging_charges_account = create_account(
+			account_name="Packaging Charges",
+			parent_account="Indirect Expenses - _TC",
+			company=test_company,
+			account_type="Tax",
+		)
+
+		po = create_purchase_order(qty=10, rate=100, do_not_save=1)
+		po.taxes = []
+		po.append(
+			"taxes",
+			{
+				"category": "Valuation and Total",
+				"account_head": packaging_charges_account,
+				"cost_center": test_cc,
+				"description": "Test",
+				"add_deduct_tax": "Add",
+				"charge_type": "Actual",
+				"tax_amount": 250,
+			},
+		)
+		po.save().submit()
+
+		pr = make_pr_against_po(po.name, received_qty=10)
+		pr_gl_entries = get_gl_entries(pr.doctype, pr.name, skip_cancelled=True)
+		expected_pr_gles = [
+			{"account": stock_rbnb, "debit": 0.0, "credit": 1000.0, "cost_center": test_cc},
+			{"account": stock_in_hand, "debit": 1250.0, "credit": 0.0, "cost_center": test_cc},
+			{"account": packaging_charges_account, "debit": 0.0, "credit": 250.0, "cost_center": test_cc},
+		]
+		self.assertEqual(expected_pr_gles, pr_gl_entries)
+
+		# Make PI against Purchase Receipt
+		pi = make_purchase_invoice(pr.name).save().submit()
+		pi_gl_entries = get_gl_entries(pi.doctype, pi.name, skip_cancelled=True)
+		expected_pi_gles = [
+			{"account": stock_rbnb, "debit": 1000.0, "credit": 0.0, "cost_center": test_cc},
+			{"account": packaging_charges_account, "debit": 250.0, "credit": 0.0, "cost_center": test_cc},
+			{"account": creditors, "debit": 0.0, "credit": 1250.0, "cost_center": None},
+		]
+		self.assertEqual(expected_pi_gles, pi_gl_entries)
+
+		# Trigger Repost Item Valudation on a older date
+		repost_doc = frappe.get_doc(
+			{
+				"doctype": "Repost Item Valuation",
+				"based_on": "Item and Warehouse",
+				"item_code": pr.items[0].item_code,
+				"warehouse": pr.items[0].warehouse,
+				"posting_date": add_days(pr.posting_date, -1),
+				"posting_time": "00:00:00",
+				"company": pr.company,
+				"allow_negative_stock": 1,
+				"via_landed_cost_voucher": 0,
+				"allow_zero_rate": 0,
+			}
+		)
+		repost_doc.save().submit()
+
+		pr_gles_after_repost = get_gl_entries(pr.doctype, pr.name, skip_cancelled=True)
+		expected_pr_gles_after_repost = [
+			{"account": stock_rbnb, "debit": 0.0, "credit": 1000.0, "cost_center": test_cc},
+			{"account": stock_in_hand, "debit": 1250.0, "credit": 0.0, "cost_center": test_cc},
+			{"account": packaging_charges_account, "debit": 0.0, "credit": 250.0, "cost_center": test_cc},
+		]
+		self.assertEqual(len(pr_gles_after_repost), len(expected_pr_gles_after_repost))
+		self.assertEqual(expected_pr_gles_after_repost, pr_gles_after_repost)
+
+		# teardown
+		pi.reload()
+		pi.cancel()
+		pr.reload()
+		pr.cancel()
+
+		company_doc.enable_perpetual_inventory = False
+		company_doc.stock_received_but_not_billed = None
+		company_doc.default_inventory_account = None
+		company_doc.save()
+
 	def test_do_not_use_batchwise_valuation_rate(self):
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 
@@ -3582,7 +3688,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		self.assertEqual(pr.status, "Completed")
 
 	def test_internal_transfer_for_batch_items_with_cancel(self):
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 
 		frappe.db.set_single_value("Stock Settings", "use_serial_batch_fields", 0)
@@ -3678,6 +3784,14 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 			self.assertTrue(row.serial_and_batch_bundle)
 
 		inter_transfer_pr = make_inter_company_purchase_receipt(inter_transfer_dn.name)
+		# @dokos: pin the receipt to the source delivery's posting datetime so it can never be
+		# backdated before the inward transfer it draws from. In CI, leaked global state (a stray
+		# set_posting_time/in_import flag from an earlier test) can otherwise give the mapped PR a
+		# near-midnight posting_time, which excludes the DN's inward entry from the negative-batch
+		# check and raises a spurious BatchNegativeStockError.
+		inter_transfer_pr.set_posting_time = 1
+		inter_transfer_pr.posting_date = inter_transfer_dn.posting_date
+		inter_transfer_pr.posting_time = inter_transfer_dn.posting_time
 		for row in inter_transfer_pr.items:
 			row.from_warehouse = "Work In Progress - TCP1"
 			row.warehouse = "Stores - TCP1"
@@ -3697,7 +3811,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		frappe.db.set_single_value("Stock Settings", "use_serial_batch_fields", 1)
 
 	def test_internal_transfer_for_batch_items_with_cancel_use_serial_batch_fields(self):
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 
 		frappe.db.set_single_value("Stock Settings", "use_serial_batch_fields", 1)
@@ -3794,6 +3908,11 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 			self.assertTrue(row.serial_and_batch_bundle)
 
 		inter_transfer_pr = make_inter_company_purchase_receipt(inter_transfer_dn.name)
+		# @dokos: pin the receipt to the source delivery's posting datetime so it can never be
+		# backdated before the inward transfer it draws from (see the non-USBF variant above).
+		inter_transfer_pr.set_posting_time = 1
+		inter_transfer_pr.posting_date = inter_transfer_dn.posting_date
+		inter_transfer_pr.posting_time = inter_transfer_dn.posting_time
 		for row in inter_transfer_pr.items:
 			row.from_warehouse = "Work In Progress - TCP1"
 			row.warehouse = "Stores - TCP1"
@@ -3892,7 +4011,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		self.assertEqual(pr.items[0].conversion_factor, 1.0)
 
 	def test_purchase_receipt_return_valuation_without_use_serial_batch_field(self):
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_return
+		from erpnext.stock.doctype.purchase_receipt.mapper import make_purchase_return
 
 		batch_item = make_item(
 			"_Test Purchase Receipt Return Valuation Batch Item",
@@ -3996,7 +4115,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 					self.assertEqual(incoming_rate, 0)
 
 	def test_purchase_receipt_return_valuation_with_use_serial_batch_field(self):
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_return
+		from erpnext.stock.doctype.purchase_receipt.mapper import make_purchase_return
 
 		batch_item = make_item(
 			"_Test Purchase Receipt Return Valuation With Batch Item",
@@ -4205,7 +4324,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		frappe.db.set_single_value("Stock Settings", "allow_existing_serial_no", 1)
 
 	def test_seral_no_return_validation(self):
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
+		from erpnext.stock.doctype.purchase_receipt.mapper import (
 			make_purchase_return,
 		)
 
@@ -4237,7 +4356,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		sn_return.submit()
 
 	def test_batch_no_return_validation(self):
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
+		from erpnext.stock.doctype.purchase_receipt.mapper import (
 			make_purchase_return,
 		)
 
@@ -4270,10 +4389,10 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		batch_return.submit()
 
 	def test_pr_status_based_on_invoices_with_update_stock(self):
-		from erpnext.buying.doctype.purchase_order.purchase_order import (
+		from erpnext.buying.doctype.purchase_order.mapper import (
 			make_purchase_invoice as _make_purchase_invoice,
 		)
-		from erpnext.buying.doctype.purchase_order.purchase_order import (
+		from erpnext.buying.doctype.purchase_order.mapper import (
 			make_purchase_receipt as _make_purchase_receipt,
 		)
 		from erpnext.buying.doctype.purchase_order.test_purchase_order import (
@@ -4376,7 +4495,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		self.assertRaises(frappe.ValidationError, repost_doc.save)
 
 	def test_internal_pr_qty_change_only_single_batch(self):
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 
 		prepare_data_for_internal_transfer()
@@ -4893,10 +5012,10 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 	)
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"over_billing_allowance": 100})
 	def test_set_lcv_from_pi_created_against_po(self):
-		from erpnext.buying.doctype.purchase_order.purchase_order import (
+		from erpnext.buying.doctype.purchase_order.mapper import (
 			make_purchase_invoice as make_pi_against_po,
 		)
-		from erpnext.buying.doctype.purchase_order.purchase_order import (
+		from erpnext.buying.doctype.purchase_order.mapper import (
 			make_purchase_receipt as make_pr_against_po,
 		)
 		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
@@ -4926,10 +5045,10 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 			self.assertEqual(row.amount_difference_with_purchase_invoice, amt_diff)
 
 	def test_purchase_return_with_and_without_return_against_rejected_qty(self):
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
+		from erpnext.stock.doctype.purchase_receipt.mapper import (
 			make_purchase_return as _make_purchase_return,
 		)
-		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
+		from erpnext.stock.doctype.purchase_receipt.mapper import (
 			make_purchase_return_against_rejected_warehouse,
 		)
 
@@ -5168,7 +5287,7 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		"""
 		To test inter branch transaction incoming rate calculation with lcv after item reposting
 		"""
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
+		from erpnext.stock.doctype.delivery_note.mapper import make_inter_company_purchase_receipt
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 
 		prepare_data_for_internal_transfer()

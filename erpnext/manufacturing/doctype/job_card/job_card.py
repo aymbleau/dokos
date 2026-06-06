@@ -8,7 +8,6 @@ from typing import Any
 import frappe
 from frappe import _, bold
 from frappe.model.document import Document
-from frappe.model.mapper import get_mapped_doc
 from frappe.query_builder import Criterion
 from frappe.query_builder.functions import IfNull, Max, Min, Sum
 from frappe.utils import (
@@ -36,6 +35,10 @@ from erpnext.manufacturing.doctype.manufacturing_settings.manufacturing_settings
 from erpnext.manufacturing.doctype.workstation_type.workstation_type import get_workstations
 from erpnext.subcontracting.doctype.subcontracting_bom.subcontracting_bom import (
 	get_subcontracting_boms_for_finished_goods,
+)
+
+from .mapper import (
+	make_stock_entry,
 )
 
 
@@ -1549,47 +1552,6 @@ class JobCard(Document):
 
 
 @frappe.whitelist()
-def make_subcontracting_po(source_name: str, target_doc: Document | str | None = None):
-	def set_missing_values(source, target):
-		_item_details = get_subcontracting_boms_for_finished_goods(source.finished_good)
-
-		pending_qty = source.for_quantity - source.manufactured_qty
-		service_item_qty = flt(_item_details.service_item_qty) or 1.0
-		fg_item_qty = flt(_item_details.finished_good_qty) or 1.0
-
-		target.is_subcontracted = 1
-		target.supplier_warehouse = source.wip_warehouse
-		target.append(
-			"items",
-			{
-				"item_code": _item_details.service_item,
-				"fg_item": source.finished_good,
-				"uom": _item_details.service_item_uom,
-				"stock_uom": _item_details.service_item_uom,
-				"conversion_factor": _item_details.conversion_factor or 1,
-				"item_name": _item_details.service_item,
-				"qty": pending_qty * service_item_qty / fg_item_qty,
-				"fg_item_qty": pending_qty,
-				"job_card": source.name,
-				"bom": source.semi_fg_bom,
-				"warehouse": source.target_warehouse,
-			},
-		)
-
-	doclist = get_mapped_doc(
-		"Job Card",
-		source_name,
-		{
-			"Job Card": {"doctype": "Purchase Order", "field_no_map": ["naming_series"]},
-		},
-		target_doc,
-		set_missing_values,
-	)
-
-	return doclist
-
-
-@frappe.whitelist()
 def make_time_log(kwargs: str | dict):
 	if isinstance(kwargs, str):
 		kwargs = json.loads(kwargs)
@@ -1630,105 +1592,6 @@ def get_operations(doctype: str, txt: str, searchfield: str, start: int, page_le
 		as_list=1,
 		distinct=True,
 	)
-
-
-@frappe.whitelist()
-def make_material_request(source_name: str, target_doc: Document | str | None = None):
-	def update_item(obj, target, source_parent):
-		target.warehouse = source_parent.wip_warehouse
-
-	def set_missing_values(source, target):
-		target.material_request_type = "Material Transfer"
-
-	doclist = get_mapped_doc(
-		"Job Card",
-		source_name,
-		{
-			"Job Card": {
-				"doctype": "Material Request",
-				"field_map": {
-					"name": "job_card",
-				},
-			},
-			"Job Card Item": {
-				"doctype": "Material Request Item",
-				"field_map": {"required_qty": "qty", "uom": "stock_uom", "name": "job_card_item"},
-				"postprocess": update_item,
-			},
-		},
-		target_doc,
-		set_missing_values,
-	)
-
-	return doclist
-
-
-@frappe.whitelist()
-def make_stock_entry(source_name: str, target_doc: Document | str | None = None):
-	def update_item(source, target, source_parent):
-		target.t_warehouse = source_parent.wip_warehouse
-
-		if not target.conversion_factor:
-			target.conversion_factor = 1
-
-		pending_rm_qty = flt(source.required_qty) - flt(source.transferred_qty)
-		if pending_rm_qty > 0:
-			target.qty = pending_rm_qty
-
-	def set_missing_values(source, target):
-		if source.finished_good and not source.target_warehouse:
-			frappe.throw(_("Please set the Target Warehouse in the Job Card"))
-
-		if not source.skip_material_transfer or source.backflush_from_wip_warehouse:
-			if not source.wip_warehouse:
-				frappe.throw(_("Please set the WIP Warehouse in the Job Card"))
-
-		target.purpose = "Material Transfer for Manufacture"
-		target.from_bom = 1
-
-		if source.semi_fg_bom:
-			target.bom_no = source.semi_fg_bom
-
-		# avoid negative 'For Quantity'
-		pending_fg_qty = flt(source.get("for_quantity", 0)) - flt(source.get("transferred_qty", 0))
-		target.fg_completed_qty = pending_fg_qty if pending_fg_qty > 0 else 0
-
-		target.set_missing_values()
-		target.set_stock_entry_type()
-
-		wo_allows_alternate_item = frappe.db.get_value(
-			"Work Order", target.work_order, "allow_alternative_item"
-		)
-		for item in target.items:
-			item.allow_alternative_item = int(
-				wo_allows_alternate_item
-				and frappe.get_cached_value("Item", item.item_code, "allow_alternative_item")
-			)
-
-	doclist = get_mapped_doc(
-		"Job Card",
-		source_name,
-		{
-			"Job Card": {
-				"doctype": "Stock Entry",
-				"field_map": {"name": "job_card", "for_quantity": "fg_completed_qty"},
-			},
-			"Job Card Item": {
-				"doctype": "Stock Entry Detail",
-				"field_map": {
-					"source_warehouse": "s_warehouse",
-					"required_qty": "qty",
-					"name": "job_card_item",
-				},
-				"postprocess": update_item,
-				"condition": lambda doc: doc.required_qty > 0,
-			},
-		},
-		target_doc,
-		set_missing_values,
-	)
-
-	return doclist
 
 
 def time_diff_in_minutes(string_ed_date, string_st_date):
@@ -1783,50 +1646,14 @@ def get_job_details(start: Any, end: Any, filters: str | dict | None = None):
 	return events
 
 
-@frappe.whitelist()
-def make_corrective_job_card(
-	source_name: str,
-	operation: str | None = None,
-	for_operation: str | None = None,
-	target_doc: Document | str | None = None,
-):
-	def set_missing_values(source, target):
-		target.is_corrective_job_card = 1
-		target.operation = operation
-		target.for_operation = for_operation
-
-		target.set("time_logs", [])
-		target.set("employee", [])
-		target.set("items", [])
-		target.set("sub_operations", [])
-		target.set_sub_operations()
-		target.get_required_items()
-
-	doclist = get_mapped_doc(
-		"Job Card",
-		source_name,
-		{
-			"Job Card": {
-				"doctype": "Job Card",
-				"field_map": {
-					"name": "for_job_card",
-				},
-			}
-		},
-		target_doc,
-		set_missing_values,
-	)
-
-	return doclist
-
-
 @frappe.whitelist()  # @dokos
 def get_job_card_items_for_operator_dashboard(work_order: str) -> list:
 	"""Return all Job Card Item rows for a work order's job cards (for the operator dashboard)."""
-	jc_names = frappe.get_all("Job Card", {"work_order": work_order}, pluck="name")
+	frappe.get_doc("Work Order", work_order).check_permission("read")
+	jc_names = frappe.get_list("Job Card", {"work_order": work_order}, pluck="name")
 	if not jc_names:
 		return []
-	return frappe.get_all(
+	return frappe.get_list(
 		"Job Card Item",
 		filters={"parent": ["in", jc_names]},
 		fields=["parent", "item_code", "item_name", "required_qty", "transferred_qty"],
@@ -1838,8 +1665,11 @@ def quick_transfer_job_card_materials(job_card: str) -> str:
 	"""Create and immediately submit a Material Transfer for Manufacture stock entry for a Job Card."""
 	from erpnext.stock.stock_ledger import NegativeStockError
 
+	frappe.get_doc("Job Card", job_card).check_permission("write")
+
 	se_dict = make_stock_entry(job_card)
 	se = frappe.get_doc(se_dict)
+	se.check_permission("submit")
 	se.insert()
 	try:
 		se.submit()
@@ -1854,6 +1684,8 @@ def quick_complete_job_card(
 ):  # @dokos
 	"""Complete a Job Card from the Work Order operator dashboard with minimal inputs."""
 	doc = frappe.get_doc("Job Card", job_card)
+	doc.check_permission("write")
+	doc.check_permission("submit")
 
 	if doc.docstatus == 1:
 		frappe.throw(frappe._("Job Card {0} is already submitted").format(job_card))
@@ -1876,7 +1708,7 @@ def quick_complete_job_card(
 				"completed_qty": completed_qty,
 			},
 		)
-		doc.save(ignore_permissions=True)
+		doc.save()
 
 	doc.complete_job_card(
 		qty=completed_qty,

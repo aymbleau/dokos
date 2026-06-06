@@ -1993,7 +1993,6 @@ class TestFinancialQueryBuilder(FinancialReportTemplateTestCase):
 
 			fy_2023 = get_fiscal_year("2023-06-15", company=company)
 
-			accounting_journal = create_accounting_journal(company=company)  # @dokos
 			pcv = frappe.get_doc(
 				{
 					"doctype": "Period Closing Voucher",
@@ -2005,7 +2004,9 @@ class TestFinancialQueryBuilder(FinancialReportTemplateTestCase):
 					"cost_center": cc_1,
 					"closing_account_head": "Deferred Revenue - _TC",
 					"remarks": "Test multi-dim PCV",
-					"accounting_journal_for_closing_voucher": accounting_journal,  # @dokos
+					"accounting_journal_for_closing_voucher": create_accounting_journal(
+						company=company
+					),  # @dokos
 				}
 			)
 			pcv.insert()
