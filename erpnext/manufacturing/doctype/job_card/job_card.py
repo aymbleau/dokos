@@ -1539,7 +1539,7 @@ class JobCard(Document):
 
 		self.add_completion_time_logs(kwargs)
 
-		if kwargs.auto_submit:
+		if cint(kwargs.auto_submit):  # @dokos
 			self.auto_submit_job_card(kwargs.auto_submit)
 
 	def validate_complete_job_card_qty(self, kwargs):
@@ -1815,3 +1815,76 @@ def get_calendar_event(d):
 		"subject": "\n".join(subject_data),
 		"color": color if color else "#89bcde",
 	}
+
+
+@frappe.whitelist()  # @dokos
+def get_job_card_items_for_operator_dashboard(work_order: str) -> list:
+	"""Return all Job Card Item rows for a work order's job cards (for the operator dashboard)."""
+	frappe.get_doc("Work Order", work_order).check_permission("read")
+	jc_names = frappe.get_list("Job Card", {"work_order": work_order}, pluck="name")
+	if not jc_names:
+		return []
+	return frappe.get_list(
+		"Job Card Item",
+		filters={"parent": ["in", jc_names]},
+		fields=["parent", "item_code", "item_name", "required_qty", "transferred_qty"],
+	)
+
+
+@frappe.whitelist()  # @dokos
+def quick_transfer_job_card_materials(job_card: str) -> str:
+	"""Create and immediately submit a Material Transfer for Manufacture stock entry for a Job Card."""
+	from erpnext.stock.stock_ledger import NegativeStockError
+
+	frappe.get_doc("Job Card", job_card).check_permission("write")
+
+	se_dict = make_stock_entry(job_card)
+	se = frappe.get_doc(se_dict)
+	se.check_permission("submit")
+	se.insert()
+	try:
+		se.submit()
+	except NegativeStockError:
+		frappe.message_log.pop()
+	return se.name
+
+
+@frappe.whitelist()
+def quick_complete_job_card(
+	job_card: str, completed_qty: float, time_in_mins: float | None = None, end_time: str | None = None
+):  # @dokos
+	"""Complete a Job Card from the Work Order operator dashboard with minimal inputs."""
+	doc = frappe.get_doc("Job Card", job_card)
+	doc.check_permission("write")
+	doc.check_permission("submit")
+
+	if doc.docstatus == 1:
+		frappe.throw(frappe._("Job Card {0} is already submitted").format(job_card))
+
+	completed_qty = flt(completed_qty)
+	time_in_mins = flt(time_in_mins) if time_in_mins else 0
+	end_time = end_time or now_datetime()
+
+	if completed_qty <= 0:
+		frappe.throw(frappe._("Completed Qty must be greater than 0"))
+
+	if time_in_mins > 0:
+		from_time = add_to_date(end_time, minutes=-time_in_mins)
+		doc.append(
+			"time_logs",
+			{
+				"from_time": from_time,
+				"to_time": end_time,
+				"time_in_mins": time_in_mins,
+				"completed_qty": completed_qty,
+			},
+		)
+		doc.save()
+
+	doc.complete_job_card(
+		qty=completed_qty,
+		for_quantity=doc.for_quantity,
+		end_time=end_time,
+		auto_submit=True,
+	)
+	return doc.status
