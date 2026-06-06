@@ -95,9 +95,19 @@ def get_item_group_defaults(item, company, tax_category=None):
 		if d.company == company:
 			row = d.as_dict(no_private_properties=True)
 			row.pop("name")
-			return row
+			out = row
+			break
 
-	return frappe._dict()
+	# @dokos
+	if tax_category:
+		for d in item_group.taxes:
+			if d.company == company and d.tax_category == tax_category:
+				if d.income_account:
+					out["income_account"] = d.income_account
+				if d.expense_account:
+					out["expense_account"] = d.expense_account
+
+	return out
 
 
 @frappe.whitelist()
