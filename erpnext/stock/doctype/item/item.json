@@ -143,8 +143,12 @@
   "inspection_required_before_delivery",
   "column_break_pxjh",
   "quality_inspection_template",
+  "subscription_tab",
+  "is_recurring_item",
+  "recurrence_periods",
   "pricing_tab",
   "item_prices_column",
+  "item_prices",
   "prices_html",
   "dashboard_tab"
  ],
@@ -1130,6 +1134,7 @@
   {
    "fieldname": "prices_html",
    "fieldtype": "HTML",
+   "hidden": 1,
    "label": "Prices HTML",
    "options": "<div id=\\\"item-prices-container\\\"></div>"
   },

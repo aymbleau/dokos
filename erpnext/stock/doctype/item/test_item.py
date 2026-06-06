@@ -20,6 +20,7 @@ from erpnext.stock.doctype.item.item import (
 	InvalidBarcode,
 	StockExistsForTemplate,
 	get_item_attribute,
+	get_item_prices,
 	get_timeline_data,
 	get_uom_conv_factor,
 	validate_is_stock_item,
@@ -1120,3 +1121,172 @@ def create_item(
 	else:
 		item = frappe.get_doc("Item", item_code)
 	return item
+
+
+# @dokos
+class TestItemPricesDokos(ERPNextTestSuite):
+	"""Cover Dokos pricing-dashboard specifics that the upstream #54853 port must not regress.
+
+	See plan: the upstream "item prices list view" PR clobbered the Subscriptions tab and
+	introduced a second pricing UI. These tests guard the restored layout, the shared
+	permission-checked ``get_item_prices`` backend, and the recurring-item feature.
+	"""
+
+	@classmethod
+	def make_price_list(cls, name, *, selling=0, buying=0, currency):
+		if not frappe.db.exists("Price List", name):
+			frappe.get_doc(
+				{
+					"doctype": "Price List",
+					"price_list_name": name,
+					"currency": currency,
+					"enabled": 1,
+					"selling": selling,
+					"buying": buying,
+				}
+			).insert(ignore_permissions=True)
+
+	@classmethod
+	def make_item_price(cls, **kwargs):
+		kwargs.setdefault("doctype", "Item Price")
+		return frappe.get_doc(kwargs).insert(ignore_permissions=True)
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.addCleanup(frappe.set_user, "Administrator")
+
+		self.currency = frappe.get_cached_value("Price List", "_Test Price List", "currency")
+		self.item = make_item(properties={"is_stock_item": 0, "is_sales_item": 1, "is_purchase_item": 1})
+		self.uom = self.item.stock_uom
+
+		self.make_price_list("_Test Dokos Selling A", selling=1, currency=self.currency)
+		self.make_price_list("_Test Dokos Selling B", selling=1, currency=self.currency)
+		self.make_price_list("_Test Dokos Buying", buying=1, currency=self.currency)
+
+		# Two current selling prices on distinct price lists
+		self.make_item_price(
+			item_code=self.item.name,
+			price_list="_Test Dokos Selling A",
+			price_list_rate=100,
+			uom=self.uom,
+			selling=1,
+			valid_from=today(),
+		)
+		self.make_item_price(
+			item_code=self.item.name,
+			price_list="_Test Dokos Selling B",
+			price_list_rate=110,
+			uom=self.uom,
+			selling=1,
+			valid_from=today(),
+		)
+		# An expired price that must be excluded
+		self.make_item_price(
+			item_code=self.item.name,
+			price_list="_Test Dokos Selling A",
+			price_list_rate=90,
+			uom=self.uom,
+			selling=1,
+			valid_from=add_days(today(), -10),
+			valid_upto=add_days(today(), -1),
+		)
+
+	# --- Layout-regression guard (the clobber) ------------------------------------------------
+	def test_item_layout_keeps_dokos_fields(self):
+		# Read the schema file directly: the upstream port dropped these from `field_order`
+		# (field definitions survived), so this is exactly what a regression must catch.
+		path = frappe.get_app_path("erpnext", "stock", "doctype", "item", "item.json")
+		with open(path) as f:
+			schema = json.load(f)
+		field_order = schema["field_order"]
+
+		for field in ("subscription_tab", "is_recurring_item", "recurrence_periods"):
+			self.assertIn(field, field_order, f"Dokos Subscriptions field '{field}' dropped from layout")
+
+		self.assertIn("item_prices", field_order, "Dokos pricing-dashboard mount field missing")
+		self.assertIn("prices_html", field_order)
+
+		prices_html = next(df for df in schema["fields"] if df["fieldname"] == "prices_html")
+		self.assertTrue(prices_html.get("hidden"), "Upstream prices_html view should be hidden")
+
+	# --- get_item_prices backend --------------------------------------------------------------
+	def test_get_item_prices_returns_only_valid(self):
+		result = get_item_prices(item_code=self.item.name)
+		rates = sorted(p.price_list_rate for p in result["prices"])
+		self.assertEqual(rates, [100, 110], "expired price should be excluded")
+		self.assertFalse(result["has_more"])
+
+	def test_get_item_prices_limit_and_has_more(self):
+		limited = get_item_prices(item_code=self.item.name, limit=1)
+		self.assertEqual(len(limited["prices"]), 1)
+		self.assertTrue(limited["has_more"])
+
+		full = get_item_prices(item_code=self.item.name, limit=10)
+		self.assertEqual(len(full["prices"]), 2)
+		self.assertFalse(full["has_more"])
+
+	def test_get_item_prices_requires_item_code_for_item(self):
+		self.assertRaises(frappe.ValidationError, get_item_prices)
+
+	def test_get_item_prices_filters_by_customer_and_supplier(self):
+		customer = frappe.db.get_value("Customer", {}, "name") or "_Test Customer"
+		supplier = frappe.db.get_value("Supplier", {}, "name") or "_Test Supplier"
+
+		self.make_item_price(
+			item_code=self.item.name,
+			price_list="_Test Dokos Selling B",
+			price_list_rate=200,
+			uom=self.uom,
+			selling=1,
+			customer=customer,
+			valid_from=today(),
+		)
+		self.make_item_price(
+			item_code=self.item.name,
+			price_list="_Test Dokos Buying",
+			price_list_rate=80,
+			uom=self.uom,
+			buying=1,
+			supplier=supplier,
+			valid_from=today(),
+		)
+
+		cust_prices = get_item_prices(doctype="Customer", docname=customer)["prices"]
+		self.assertTrue(cust_prices)
+		self.assertTrue(all(p.customer == customer and p.selling for p in cust_prices))
+
+		supp_prices = get_item_prices(doctype="Supplier", docname=supplier)["prices"]
+		self.assertTrue(supp_prices)
+		self.assertTrue(all(p.supplier == supplier and p.buying for p in supp_prices))
+
+	def test_get_item_prices_requires_read_permission(self):
+		user = "test_no_item_price@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": user,
+					"first_name": "No Item Price",
+					"send_welcome_email": 0,
+					"roles": [],
+				}
+			).insert(ignore_permissions=True)
+
+		frappe.set_user(user)
+		if frappe.has_permission("Item Price", "read"):
+			self.skipTest("test user unexpectedly has Item Price read permission")
+		self.assertRaises(frappe.PermissionError, get_item_prices, item_code=self.item.name)
+
+	# --- Recurring-item (subscription) feature still wired ------------------------------------
+	def test_recurring_item_validation_runs(self):
+		# Marking an item recurring must still save cleanly (validate_subscription_prices runs).
+		self.item.is_recurring_item = 1
+		recurrence = frappe.db.get_value("Recurrence Period", {}, "name")
+		if recurrence:
+			self.item.append("recurrence_periods", {"recurrence_period": recurrence})
+		self.item.save()
+
+		reloaded = frappe.get_doc("Item", self.item.name)
+		self.assertTrue(reloaded.is_recurring_item)
+		if recurrence:
+			self.assertEqual(reloaded.recurrence_periods[0].recurrence_period, recurrence)

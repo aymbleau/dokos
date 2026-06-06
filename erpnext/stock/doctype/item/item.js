@@ -276,10 +276,6 @@ frappe.ui.form.on("Item", {
 
 		erpnext.item.toggle_attributes(frm);
 
-		if (!frm.doc.is_fixed_asset) {
-			erpnext.item.make_dashboard(frm);
-		}
-
 		erpnext.item.render_item_prices(frm);
 
 		frm.add_custom_button(__("Duplicate"), function () {
@@ -854,6 +850,9 @@ $.extend(erpnext.item, {
 
 	render_item_prices: function (frm) {
 		if (frm.doc.__islocal) return;
+		// @dokos: the Dokos pricing dashboard (add_pricing_dashboard) is the visible UI; this
+		// upstream view is kept but its field is hidden, so skip the redundant fetch/render.
+		if (frm.fields_dict["prices_html"].df.hidden) return;
 		const requested_item = frm.doc.name;
 		const container = frm.fields_dict["prices_html"].$wrapper;
 
@@ -863,7 +862,7 @@ $.extend(erpnext.item, {
 
 		frappe.call({
 			method: "erpnext.stock.doctype.item.item.get_item_prices",
-			args: { item_code: requested_item },
+			args: { item_code: requested_item, limit: 10 },
 
 			callback: function (r) {
 				if (requested_item !== frm.doc.name) return;
