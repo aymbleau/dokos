@@ -4,7 +4,7 @@
 import frappe
 from frappe.utils import add_to_date, nowdate
 
-from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+from erpnext.selling.doctype.sales_order.mapper import make_delivery_note
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import get_gl_entries
@@ -194,7 +194,7 @@ class TestPackedItem(ERPNextTestSuite):
 			self.assertEqual(sent.qty, -1 * ret.qty)
 
 	def test_returning_full_bundles(self):
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_return
+		from erpnext.stock.doctype.delivery_note.mapper import make_sales_return
 
 		item_list = [
 			{
@@ -223,7 +223,7 @@ class TestPackedItem(ERPNextTestSuite):
 		self.assertReturns(dn.packed_items, dn_ret.packed_items)
 
 	def test_returning_partial_bundles(self):
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_return
+		from erpnext.stock.doctype.delivery_note.mapper import make_sales_return
 
 		item_list = [
 			{
@@ -260,7 +260,7 @@ class TestPackedItem(ERPNextTestSuite):
 		self.assertReturns(expected_returns, dn_ret.packed_items)
 
 	def test_returning_partial_bundle_qty(self):
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_return
+		from erpnext.stock.doctype.delivery_note.mapper import make_sales_return
 
 		so = make_sales_order(item_code=self.bundle, warehouse=self.warehouse, qty=2)
 

@@ -62,6 +62,8 @@ class TestSerialNo(ERPNextTestSuite):
 			serial_no=[serial_nos[0]],
 			company="_Test Company 1",
 			warehouse=wh,
+			# receive in the company's own currency to avoid an INR->USD exchange rate lookup
+			currency="USD",
 		)
 
 		serial_no.reload()
@@ -102,6 +104,8 @@ class TestSerialNo(ERPNextTestSuite):
 			serial_no=[serial_nos[0]],
 			company="_Test Company 1",
 			warehouse=wh,
+			# receive in the company's own currency to avoid an INR->USD exchange rate lookup
+			currency="USD",
 		)
 		sn_doc.reload()
 
@@ -118,6 +122,8 @@ class TestSerialNo(ERPNextTestSuite):
 			company="_Test Company 1",
 			warehouse=wh,
 			cost_center="_Test Company 1 - _TC1",
+			# deliver in the company's own currency to avoid an INR->USD exchange rate lookup
+			currency="USD",
 		)
 		sn_doc.reload()
 
@@ -154,6 +160,8 @@ class TestSerialNo(ERPNextTestSuite):
 			company="_Test Company 1",
 			warehouse=wh,
 			cost_center="_Test Company 1 - _TC1",
+			# receive in the company's own currency to avoid an INR->USD exchange rate lookup
+			currency="USD",
 		)
 
 		# Delivery from second company
@@ -164,6 +172,8 @@ class TestSerialNo(ERPNextTestSuite):
 			company="_Test Company 1",
 			warehouse=wh,
 			cost_center="_Test Company 1 - _TC1",
+			# deliver in the company's own currency to avoid an INR->USD exchange rate lookup
+			currency="USD",
 		)
 		sn_doc.reload()
 

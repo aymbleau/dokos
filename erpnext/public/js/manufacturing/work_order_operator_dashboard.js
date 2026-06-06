@@ -461,7 +461,7 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 	}
 
 	async _transferJobCardMaterialsManually(jcName) {
-		const se = await frappe.xcall("erpnext.manufacturing.doctype.job_card.job_card.make_stock_entry", {
+		const se = await frappe.xcall("erpnext.manufacturing.doctype.job_card.mapper.make_stock_entry", {
 			source_name: jcName,
 		});
 		frappe.model.sync(se);

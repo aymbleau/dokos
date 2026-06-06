@@ -40243,10 +40243,6 @@ msgstr "ارائه دهنده"
 msgid "Provisional Account"
 msgstr ""
 
-#: setup/doctype/company/company.py:447
-msgid "Provisional Account"
-msgstr ""
-
 #. Label of the provisional_expense_account (Link) field in DocType 'Purchase
 #. Receipt Item'
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
