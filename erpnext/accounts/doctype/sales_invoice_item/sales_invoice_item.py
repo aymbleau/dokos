@@ -20,6 +20,8 @@ class SalesInvoiceItem(Document):
 
 		actual_batch_qty: DF.Float
 		actual_qty: DF.Float
+		additional_costs_amount: DF.Currency
+		additional_costs_percentage: DF.Percent
 		against_pick_list: DF.Link | None
 		allow_zero_valuation_rate: DF.Check
 		amount: DF.Currency

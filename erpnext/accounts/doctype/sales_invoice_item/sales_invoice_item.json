@@ -120,6 +120,7 @@
   "so_detail",
   "sales_invoice_item",
   "pick_list_item",
+  "product_bundle_name",
   "column_break_74",
   "delivery_note",
   "dn_detail",
@@ -1108,6 +1109,34 @@
    "label": "Consider for Tax Withholding",
    "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "cost_calculation_section",
+   "fieldtype": "Section Break",
+   "label": "Cost Calculation"
+  },
+  {
+   "fieldname": "valuation_rate",
+   "fieldtype": "Currency",
+   "label": "Valuation Rate",
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "last_purchase_rate",
+   "fieldtype": "Currency",
+   "label": "Last Purchase Rate",
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "column_break_chwz",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier"
   },
   {
    "fieldname": "against_pick_list",

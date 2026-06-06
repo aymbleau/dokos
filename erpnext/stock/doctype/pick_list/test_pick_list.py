@@ -964,6 +964,36 @@ class TestPickList(ERPNextTestSuite):
 			sales_invoice.save,
 		)
 
+	def test_sales_invoice_from_pick_list_preserves_dokos_cost_fields(self):  # @dokos
+		# @dokos: porting upstream #55594 (create Sales Invoice from Pick List) re-imported the
+		# stock Sales Invoice Item doctype, which dropped the dokos "Cost Calculation" fields.
+		# SellingController.set_gross_profit() writes `valuation_rate` on Sales Invoice items, so
+		# these fields must keep existing and persisting on invoices created from a pick list.
+		meta_fields = {df.fieldname for df in frappe.get_meta("Sales Invoice Item").fields}
+		for fieldname in ("cost_calculation_section", "valuation_rate", "last_purchase_rate", "supplier"):
+			self.assertIn(
+				fieldname, meta_fields, f"dokos field '{fieldname}' missing from Sales Invoice Item"
+			)
+
+		warehouse = "_Test Warehouse - _TC"
+		item = make_item().name
+
+		make_stock_entry(item=item, to_warehouse=warehouse, qty=5, basic_rate=60)
+		sales_order = make_sales_order(item_code=item, warehouse=warehouse, qty=5, rate=100)
+
+		pick_list = create_pick_list(sales_order.name)
+		pick_list.submit()
+
+		sales_invoice = create_delivery(pick_list.name, target="Sales Invoice")
+		sales_invoice.submit()
+		sales_invoice.reload()
+
+		si_item = sales_invoice.items[0]
+		# @dokos: set_gross_profit standardises valuation_rate = incoming_rate; both the field and
+		# the computed gross_profit must survive on a pick-list-sourced invoice.
+		self.assertEqual(si_item.valuation_rate, si_item.incoming_rate)
+		self.assertGreater(si_item.gross_profit, 0)
+
 	def test_picklist_reserved_qty_validation(self):
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 
