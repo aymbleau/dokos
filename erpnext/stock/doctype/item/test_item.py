@@ -730,10 +730,16 @@ class TestItem(ERPNextTestSuite):
 
 		now = time.time()
 		one_year_ago = now - 366 * 24 * 60 * 60
+		# @dokos
+		# Heatmap keys are the midnight timestamp of a posting_date (a calendar day).
+		# When the system timezone is ahead of UTC, "today" can already be the next
+		# calendar day, so its midnight timestamp lands slightly ahead of `now`.
+		# Allow a day of slack on the upper bound to keep the assertion timezone-stable.
+		upper_bound = now + 24 * 60 * 60
 
 		for timestamp, count in data.items():
 			self.assertIsInstance(timestamp, int)
-			self.assertTrue(one_year_ago <= timestamp <= now)
+			self.assertTrue(one_year_ago <= timestamp <= upper_bound)
 			self.assertIsInstance(count, int)
 			self.assertGreaterEqual(count, 0)
 
