@@ -51,9 +51,15 @@ class SubcontractingService:
 		if not doc.is_subcontracted:
 			return
 
-		finished_goods_without_service_item = {
-			d.fg_item for d in doc.items if (not d.item_code and d.fg_item)
-		}
+		# @dokos: must be a list, not a set. get_subcontracting_boms_for_finished_goods
+		# branches on isinstance(fg_items, list): a list returns a {finished_good: bom}
+		# mapping (what the loop below relies on via `item.fg_item in subcontracting_boms`),
+		# while a non-list (set) falls into the single-string branch and returns one bom.
+		finished_goods_without_service_item = list(
+			{  # @dokos
+				d.fg_item for d in doc.items if (not d.item_code and d.fg_item)
+			}
+		)
 
 		if subcontracting_boms := get_subcontracting_boms_for_finished_goods(
 			finished_goods_without_service_item
