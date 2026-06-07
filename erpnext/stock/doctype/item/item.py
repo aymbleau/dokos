@@ -1621,7 +1621,7 @@ def get_child_warehouses(warehouse):
 
 @frappe.whitelist()
 def get_item_prices(
-	item_code: str | None = None, doctype: str = "Item", docname: str | None = None, limit=None
+	item_code: str | None = None, doctype: str = "Item", docname: str | None = None, limit: int | None = None
 ):
 	"""Fetch valid item prices for the pricing tab.
 
