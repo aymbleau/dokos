@@ -1139,12 +1139,6 @@
    "options": "<div id=\\\"item-prices-container\\\"></div>"
   },
   {
-   "depends_on": "eval:!doc.__islocal",
-   "fieldname": "pricing_tab",
-   "fieldtype": "Tab Break",
-   "label": "Pricing"
-  },
-  {
    "fieldname": "item_prices_column",
    "fieldtype": "Column Break",
    "label": "Item Prices"
