@@ -1,0 +1,434 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Regression guard for Dokos-specific (``@dokos``) customizations.
+
+The erpnext-refactoring PR silently dropped a number of ``@dokos`` customizations
+when it rewrote the GL/mapper/service layer from a standard-ERPNext base. This module
+asserts the *behaviour* of those customizations directly, so a future refactor cannot
+drop them again without a red test.
+
+Coverage catalog — every identified @dokos specificity and where it is guarded.
+"HERE" = a test in this module; otherwise the existing test file that exercises it
+(these are the tests used to validate the migration).
+
+Accounting / GL
+- Per-entry accounting journal fallback                    -> accounting_journal/test_accounting_journal.py
+- Accounting-entry numbering (AEN- series)                 -> HERE (TestDokosAccountingJournal)
+- Explicit per-voucher accounting_journal assignment       -> accounting_journal/test_accounting_journal.py
+- Unique-journal-in-transaction validation                 -> accounting_journal/test_accounting_journal.py
+- "No deletion allowed" on submitted vouchers              -> controllers/tests/test_accounts_controller.py
+
+Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
+- get_item_tax_map returns list[dict] with "account"       -> HERE (TestDokosTaxModel)
+- get_default_taxes_and_charges prefers tax_category        -> HERE (TestDokosTaxModel)
+- append_taxes_from_item_tax_template consumes the list     -> HERE (TestDokosTaxModel)
+- add_taxes_from_tax_template consumes the list + NOT_APPLICABLE -> HERE (TestDokosTaxModel)
+- tax_category threaded into party/advance accounts         -> {sales,purchase}_invoice/test_down_payment.py
+
+Down payments (acompte)
+- is_down_payment_return helper                             -> HERE (TestDokosDownPayment)
+- set_print_heading ("Down Payment Invoice")                -> HERE (TestDokosDownPayment)
+- Income on receivable / expense on payable + party on GL   -> {sales,purchase}_invoice/test_down_payment.py
+- Final-invoice knock-off of allocated portion              -> {sales,purchase}_invoice/test_down_payment.py
+- Surface DP-invoice advances + filter already allocated    -> {sales,purchase}_invoice/test_down_payment.py
+- VAT-rate grouping / fallback in SO->SI mapping            -> sales_invoice/test_down_payment.py
+- Exclude down-payments from dashboard total                -> covered by down_payment outstanding tests
+
+Mapping / inter-company
+- Cross-party field no-map (don't leak party fields)        -> {sales_invoice,sales_order,purchase_receipt} tests
+- make_subscription (SO -> Subscription)                    -> HERE (TestDokosSubscriptionMapping)
+- Relaxed material-request validations                      -> sales_order/test_sales_order.py
+
+Subscription
+- Simulation guard (no Subscription load while unsaved)     -> subscription/test_subscription.py
+- Payment schedule / pro-rata temporis                     -> subscription/test_subscription.py
+
+Stock / product bundle
+- is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
+- POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
+- pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
+
+Payment Entry extras
+- get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
+- set_payment_entry_as_reconciled (write-permission gated)  -> hardening from commit security review
+
+Other
+- make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
+- update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
+- Regional override resolution (France)                     -> tests/test_regional.py
+
+Structural guards (cheap signals that would have caught the original drops)
+- general_ledger re-exports the accounting-journal fallback  -> HERE (TestDokosStructuralGuards)
+- CROSS_PARTY_FIELD_NO_MAP includes the party fields         -> HERE (TestDokosStructuralGuards)
+- Customer/Supplier @dokos schema fields/tabs present        -> HERE (TestDokosStructuralGuards)
+
+Regional / France (VAT on payments — TVA sur encaissements)
+- add_regional_taxes stays @erpnext.allow_regional          -> HERE (TestDokosFranceRegional)
+- France VAT-on-payments templates in country_wise_tax.json  -> HERE (TestDokosFranceRegional)
+- End-to-end France VAT-on-payments GL                       -> regional/france/tests/test_vat.py
+"""
+
+import contextlib
+
+import frappe
+
+from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosTaxModel(ERPNextTestSuite):
+	"""Dokos stores ``item_tax_rate`` as a JSON ``list[dict]`` ({account, rate,
+	add_deduct_tax, description, ...}), NOT ERPNext's ``{account_head: rate}`` dict.
+	NOT_APPLICABLE_TAX is stored as the *rate value*, not the dict key."""
+
+	def test_get_item_tax_map_returns_list_of_dicts(self):
+		from erpnext.stock.get_item_details import get_item_tax_map
+
+		template = _make_item_tax_template("_Test Dokos ITT", {"_Test Account VAT - _TC": 10})
+		tax_map = get_item_tax_map(
+			doc={"doctype": "Sales Invoice", "company": "_Test Company"},
+			tax_template=template,
+			as_json=True,
+		)
+		parsed = frappe.parse_json(tax_map)
+		# @dokos: list[dict] with an "account" key, not a {account_head: rate} dict
+		self.assertIsInstance(parsed, list)
+		self.assertTrue(parsed)
+		self.assertIn("account", parsed[0])
+		self.assertEqual(parsed[0]["account"], "_Test Account VAT - _TC")
+
+	def test_get_default_taxes_and_charges_prefers_tax_category(self):
+		"""@dokos: get_default_taxes_and_charges accepts a tax_category and prefers a
+		template matching it over the is_default one."""
+		from erpnext.accounts.services.taxes import get_default_taxes_and_charges
+
+		category = _ensure("Tax Category", {"title": "_Test Dokos Category"})
+		default_tpl = _make_sales_taxes_template("_Test Dokos Default Taxes", is_default=1)
+		cat_tpl = _make_sales_taxes_template("_Test Dokos Category Taxes", tax_category=category)
+
+		res = get_default_taxes_and_charges(
+			"Sales Taxes and Charges Template", company="_Test Company", tax_category=category
+		)
+		self.assertEqual(res["taxes_and_charges"], cat_tpl)
+
+		# without a tax category it falls back to the is_default template
+		res_default = get_default_taxes_and_charges(
+			"Sales Taxes and Charges Template", company="_Test Company"
+		)
+		self.assertEqual(res_default["taxes_and_charges"], default_tpl)
+
+	def test_append_taxes_from_item_tax_template_consumes_dokos_list(self):
+		"""@dokos: TaxService must iterate item_tax_rate as a list[dict] of tax rows.
+		The refactor assumed ERPNext's dict and raised 'list' object has no attribute
+		'items' on every transaction with item-level taxes."""
+		from erpnext.accounts.services.taxes import TaxService
+
+		vat = "_Test Account VAT - _TC"
+		with _setting("add_taxes_from_item_tax_template", 1):
+			quotation = _quotation_with_item_tax_rate(
+				[{"account": vat, "rate": 10, "add_deduct_tax": "Add", "description": "VAT"}]
+			)
+			TaxService(quotation).append_taxes_from_item_tax_template()
+
+		added = [t for t in quotation.get("taxes") if t.account_head == vat]
+		self.assertTrue(added, "Dokos list[dict] item_tax_rate should add a tax row")
+		self.assertEqual(added[0].charge_type, "On Net Total")
+
+	def test_add_taxes_from_tax_template_consumes_dokos_list(self):
+		"""@dokos: add_taxes_from_tax_template (child-item update path) consumes the
+		list[dict] format and checks NOT_APPLICABLE_TAX as the *rate value*."""
+		from erpnext.accounts.services.taxes import add_taxes_from_tax_template
+
+		vat = "_Test Account VAT - _TC"
+		parent = frappe.get_doc(
+			{"doctype": "Sales Order", "company": "_Test Company", "currency": "INR", "taxes": []}
+		)
+		child = frappe._dict(
+			item_tax_rate=frappe.as_json(
+				[
+					{"account": vat, "rate": 18, "add_deduct_tax": "Add", "description": "VAT"},
+					{"account": "_Test Account Service Tax - _TC", "rate": "N/A"},
+				]
+			)
+		)
+		with _setting("add_taxes_from_item_tax_template", 1):
+			add_taxes_from_tax_template(child, parent, db_insert=False)
+
+		account_heads = [t.account_head for t in parent.get("taxes")]
+		self.assertIn(vat, account_heads)
+		# @dokos: NOT_APPLICABLE_TAX ("N/A") rows are skipped, not booked at rate 0
+		self.assertNotIn("_Test Account Service Tax - _TC", account_heads)
+
+
+class TestDokosProductBundle(ERPNextTestSuite):
+	def test_is_product_bundle_by_item_code_and_name(self):
+		"""@dokos: is_product_bundle supports lookup by product_bundle_name in
+		addition to item_code (delegates to get_product_bundle_name)."""
+		from erpnext.stock.doctype.packed_item.packed_item import is_product_bundle
+
+		bundle_item = _ensure_item("_Test Dokos Bundle Item", is_stock_item=0)
+		component = _ensure_item("_Test Dokos Bundle Component")
+		bundle = _ensure(
+			"Product Bundle",
+			{"new_item_code": bundle_item},
+			defaults={"items": [{"item_code": component, "qty": 1}]},
+		)
+
+		self.assertTrue(is_product_bundle(bundle_item))
+		# @dokos: product_bundle_name disambiguates when supplied alongside the item code
+		self.assertTrue(is_product_bundle(bundle_item, product_bundle_name=bundle))
+		self.assertFalse(is_product_bundle("_Test Dokos Bundle Component"))
+
+
+class TestDokosPaymentEntryExtras(ERPNextTestSuite):
+	def test_get_party_mode_of_payment(self):
+		"""@dokos: get_party_mode_of_payment returns a party's default mode of payment."""
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_party_mode_of_payment
+
+		mop = _ensure("Mode of Payment", {"mode_of_payment": "_Test Dokos MOP"})
+		customer = frappe.get_doc("Customer", "_Test Customer")
+		if customer.meta.has_field("mode_of_payment"):
+			customer.db_set("mode_of_payment", mop)
+			self.assertEqual(get_party_mode_of_payment("Customer", "_Test Customer"), mop)
+
+		# party type without the column must not raise
+		self.assertIsNone(get_party_mode_of_payment("Account", "_Test Account VAT - _TC"))
+
+
+class TestDokosStructuralGuards(ERPNextTestSuite):
+	"""Cheap, deterministic guards for the regression *classes* the refactor hit:
+	a lost module-level export (broke install), a partially-hardcoded constant, and
+	stripped DocType fields. Each of these would have caught the original drop instantly."""
+
+	def test_general_ledger_exports_accounting_journal_helpers(self):
+		# adjustment_entry imports these from general_ledger; the refactor moved the
+		# definitions out without re-exporting, so the app failed to install.
+		from erpnext.accounts import general_ledger
+
+		for name in ("get_accounting_journal", "get_accounting_journal_rules", "get_accounting_number"):
+			self.assertTrue(callable(getattr(general_ledger, name, None)), f"{name} missing")
+
+	def test_cross_party_field_no_map_includes_party_fields(self):
+		# the inter-company mappers spread *CROSS_PARTY_FIELD_NO_MAP; the refactor
+		# hardcoded a partial subset, leaking tax_category / language / payment_terms.
+		from erpnext.accounts.party import CROSS_PARTY_FIELD_NO_MAP
+
+		for field in ("tax_category", "tax_id", "payment_terms_template", "language", "taxes_and_charges"):
+			self.assertIn(field, CROSS_PARTY_FIELD_NO_MAP)
+
+	def test_customer_and_supplier_dokos_fields_present(self):
+		# the refactor merge stripped these @dokos fields/tabs (restored from develop);
+		# Customer.status missing broke subscription invoicing at runtime.
+		customer_meta = frappe.get_meta("Customer")
+		for field in ("status", "notes", "item_prices"):
+			self.assertTrue(customer_meta.has_field(field), f"Customer.{field} missing")
+
+		supplier_meta = frappe.get_meta("Supplier")
+		for field in ("activities_tab", "notes_tab", "pricing_tab"):
+			self.assertTrue(supplier_meta.has_field(field), f"Supplier.{field} missing")
+
+
+class TestDokosSubscriptionMapping(ERPNextTestSuite):
+	def test_make_subscription_maps_sales_order(self):
+		"""@dokos: make_subscription maps a submitted Sales Order onto a Subscription
+		(restored to sales_order/mapper.py during the migration)."""
+		from erpnext.selling.doctype.sales_order.mapper import make_subscription
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		sales_order = make_sales_order()
+		subscription = make_subscription(sales_order.name)
+		self.assertEqual(subscription.doctype, "Subscription")
+		self.assertEqual(subscription.customer, sales_order.customer)
+
+
+class TestDokosDownPayment(ERPNextTestSuite):
+	def test_is_down_payment_return_negative_path(self):
+		"""@dokos: is_down_payment_return is False for a regular (non-return) invoice."""
+		from erpnext.accounts.services.down_payment import DownPaymentService
+
+		doc = frappe._dict(doctype="Sales Invoice", is_return=0, return_against=None)
+		self.assertFalse(DownPaymentService(doc).is_down_payment_return())
+
+	def test_set_print_heading_for_down_payment(self):
+		"""@dokos: down payment invoices get the 'Down Payment Invoice' print heading."""
+		from frappe import _
+
+		_ensure("Print Heading", {"print_heading": _("Down Payment Invoice")})
+		si = frappe.get_doc({"doctype": "Sales Invoice", "is_down_payment_invoice": 1})
+		si.set_print_heading()
+		self.assertEqual(si.select_print_heading, _("Down Payment Invoice"))
+
+
+class TestDokosQuickPayment(ERPNextTestSuite):
+	def test_make_quick_payment_entry_pays_sales_invoice(self):
+		"""@dokos: make_quick_payment_entry creates and submits a Payment Entry that
+		fully settles the Sales Invoice (quick payment panel)."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		si = create_sales_invoice(rate=500)
+		if si.docstatus == 0:
+			si.submit()
+
+		make_quick_payment_entry(si.name, nowdate())
+
+		self.assertTrue(frappe.db.exists("Payment Entry Reference", {"reference_name": si.name}))
+		si.reload()
+		self.assertEqual(flt(si.outstanding_amount), 0.0)
+
+
+class TestDokosAccountingJournal(ERPNextTestSuite):
+	def test_get_accounting_number_uses_aen_series(self):
+		"""@dokos: every GL transaction gets a successive accounting-entry number
+		from the AEN- naming series (Dokos accounting numbering)."""
+		from erpnext.accounts.general_ledger import get_accounting_number
+
+		number = get_accounting_number({"fiscal_year": "_Test Fiscal Year 2026", "company": "_Test Company"})
+		self.assertTrue(str(number).startswith("AEN-"), number)
+
+
+class TestDokosFranceRegional(ERPNextTestSuite):
+	"""France VAT-on-payments (TVA sur encaissements) regional behaviour."""
+
+	def test_add_regional_taxes_is_regionally_overridable(self):
+		"""@dokos: payment_entry.add_regional_taxes must keep @erpnext.allow_regional
+		so the France VAT-on-payments override fires. Dropping the decorator silently
+		disabled the France VAT GL (the suspense->control transfer at payment time)."""
+		from erpnext.accounts.doctype.payment_entry import payment_entry
+
+		# @erpnext.allow_regional wraps the function via functools.wraps -> __wrapped__
+		self.assertTrue(
+			hasattr(payment_entry.add_regional_taxes, "__wrapped__"),
+			"add_regional_taxes lost its @erpnext.allow_regional decorator",
+		)
+		france_overrides = frappe.get_hooks("regional_overrides", {}).get("France", {})
+		self.assertIn(
+			"erpnext.accounts.doctype.payment_entry.payment_entry.add_regional_taxes",
+			france_overrides,
+		)
+
+	def test_country_wise_tax_has_france_vat_on_payments(self):
+		"""@dokos: the France VAT-on-payments templates (keyed by the
+		'Plan Comptable Général' chart) must survive in country_wise_tax.json — an
+		upstream merge once renamed the chart key and dropped them, breaking French
+		company setup."""
+		import json
+
+		path = frappe.get_app_path("erpnext", "setup", "setup_wizard", "data", "country_wise_tax.json")
+		with open(path) as f:
+			data = json.load(f)
+
+		pcg = data["France"]["chart_of_accounts"]["Plan Comptable Général"]
+		sales_titles = [t["title"] for t in pcg.get("sales_tax_templates", [])]
+		purchase_titles = [t["title"] for t in pcg.get("purchase_tax_templates", [])]
+		self.assertIn("TVA collectée sur encaissements - 20%", sales_titles)
+		self.assertIn("TVA déductible sur encaissements - 20%", purchase_titles)
+
+
+# --------------------------------------------------------------------------------------
+# helpers
+# --------------------------------------------------------------------------------------
+
+
+@contextlib.contextmanager
+def _setting(fieldname: str, value):
+	"""Temporarily set an Accounts Settings single value, restoring it afterwards."""
+	settings = frappe.get_single("Accounts Settings")
+	previous = settings.get(fieldname)
+	settings.db_set(fieldname, value)
+	try:
+		yield
+	finally:
+		settings.db_set(fieldname, previous)
+
+
+def _quotation_with_item_tax_rate(item_tax_rate: list[dict]):
+	return frappe.get_doc(
+		{
+			"doctype": "Quotation",
+			"quotation_to": "Customer",
+			"party_name": "_Test Customer",
+			"company": "_Test Company",
+			"currency": "INR",
+			"items": [
+				{
+					"item_code": "_Test Item",
+					"qty": 1,
+					"rate": 100,
+					# @dokos: list[dict] format, not {account_head: rate}
+					"item_tax_rate": frappe.as_json(item_tax_rate),
+				}
+			],
+		}
+	)
+
+
+def _ensure(doctype: str, key: dict, defaults: dict | None = None) -> str:
+	existing = frappe.db.exists(doctype, key)
+	if existing:
+		return existing
+	doc = frappe.new_doc(doctype)
+	doc.update(key)
+	doc.update(defaults or {})
+	doc.insert(ignore_permissions=True)
+	return doc.name
+
+
+def _ensure_item(item_code: str, is_stock_item: int = 1) -> str:
+	if frappe.db.exists("Item", item_code):
+		return item_code
+	frappe.get_doc(
+		{
+			"doctype": "Item",
+			"item_code": item_code,
+			"item_name": item_code,
+			"item_group": "_Test Item Group",
+			"is_stock_item": is_stock_item,
+			"stock_uom": "_Test UOM",
+		}
+	).insert(ignore_permissions=True)
+	return item_code
+
+
+def _make_item_tax_template(title: str, rates: dict) -> str:
+	name = f"{title} - _TC"
+	if frappe.db.exists("Item Tax Template", name):
+		return name
+	doc = frappe.get_doc(
+		{
+			"doctype": "Item Tax Template",
+			"title": title,
+			"company": "_Test Company",
+			"taxes": [{"tax_type": acc, "tax_rate": rate} for acc, rate in rates.items()],
+		}
+	).insert(ignore_permissions=True)
+	return doc.name
+
+
+def _make_sales_taxes_template(title: str, is_default: int = 0, tax_category: str | None = None) -> str:
+	name = f"{title} - _TC"
+	if frappe.db.exists("Sales Taxes and Charges Template", name):
+		doc = frappe.get_doc("Sales Taxes and Charges Template", name)
+		doc.is_default = is_default
+		doc.tax_category = tax_category
+		doc.save(ignore_permissions=True)
+		return name
+	doc = frappe.get_doc(
+		{
+			"doctype": "Sales Taxes and Charges Template",
+			"title": title,
+			"company": "_Test Company",
+			"is_default": is_default,
+			"tax_category": tax_category,
+			"taxes": [
+				{
+					"charge_type": "On Net Total",
+					"account_head": "_Test Account VAT - _TC",
+					"description": "VAT",
+					"rate": 10,
+				}
+			],
+		}
+	).insert(ignore_permissions=True)
+	return doc.name
