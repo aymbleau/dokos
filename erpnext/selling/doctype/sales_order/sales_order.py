@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal
 import frappe
 import frappe.utils
 from frappe import _, qb
+from frappe.automation.doctype.auto_repeat.auto_repeat import AutoRepeatScheduler  # @dokos
 from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
 from frappe.utils import cint, flt, get_link_to_form, getdate
@@ -478,6 +479,11 @@ class SalesOrder(SellingController):
 		if self.get("reserve_stock") and not self.get("is_subcontracted"):
 			self.create_stock_reservation_entries()
 
+		if self.base_grand_total == 0.0 and not frappe.flags.in_test:  # @dokos
+			self.update_status("Closed")
+
+		self.make_subscription()  # @dokos
+
 	def on_cancel(self):
 		self.ignore_linked_doctypes = (
 			"GL Entry",
@@ -678,6 +684,39 @@ class SalesOrder(SellingController):
 	def cancel_stock_reservation_entries(self, sre_list: list | None = None, notify: bool = True) -> None:
 		"""Cancel Stock Reservation Entries for Sales Order Items."""
 		StockReservationService(self).cancel_stock_reservation_entries(sre_list, notify)
+
+	def validate_subscription_dates(self):  # @dokos
+		if self.recurrence_period:
+			recurrence_period = frappe.get_cached_doc("Recurrence Period", self.recurrence_period)
+
+			if not self.from_date:
+				self.from_date = recurrence_period.get_start_date(self.delivery_date or self.transaction_date)
+
+			self.to_date = recurrence_period.get_end_date(self.from_date)
+
+	def make_subscription(self):  # @dokos
+		if (not self.recurrence_period) or self.get("subscription"):
+			return
+
+		self.run_method("validate_subscription_creation")
+
+		# Make a subscription from the Sales Order
+		from erpnext.selling.doctype.sales_order.mapper import make_subscription  # @dokos
+
+		subscription = make_subscription(self.name, ignore_permissions=True)
+		subscription.set_state("sales_order", self.name)
+		subscription.insert(ignore_permissions=True)
+
+		# Link the Sales Order to the Subscription
+		self.subscription = subscription.name
+		frappe.db.set_value(self.doctype, self.name, "subscription", subscription.name)
+
+		# NOTE: Because the process method will reset the subscription state,
+		# which means it will lose track the Sales Order, that was just made,
+		# we have to add this flag to avoid the creation of a duplicate Order
+		subscription.flags.is_new_subscription = True
+		subscription.flags.trigger_sales_invoice_generation = self.flags.trigger_sales_invoice_generation
+		subscription.run_method("process")
 
 	def set_missing_values(self, for_validate=False):
 		super().set_missing_values(for_validate)

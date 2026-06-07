@@ -42,6 +42,10 @@ Mapping / inter-company
 Subscription
 - Simulation guard (no Subscription load while unsaved)     -> subscription/test_subscription.py
 - Payment schedule / pro-rata temporis                     -> subscription/test_subscription.py
+- SalesOrder.validate_subscription_dates (recurrence window) -> HERE (TestDokosSalesOrderSubscription)
+- SalesOrder.make_subscription + on_submit auto-create       -> HERE (TestDokosSalesOrderSubscription)
+- AutoRepeatScheduler import used by SO.on_recurring          -> HERE (TestDokosSalesOrderSubscription)
+- End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
@@ -238,6 +242,67 @@ class TestDokosSubscriptionMapping(ERPNextTestSuite):
 		subscription = make_subscription(sales_order.name)
 		self.assertEqual(subscription.doctype, "Subscription")
 		self.assertEqual(subscription.customer, sales_order.customer)
+
+
+class TestDokosSalesOrderSubscription(ERPNextTestSuite):
+	"""@dokos: the Sales Order service-extraction refactor (PR #55684) ported an
+	upstream-ERPNext base that has no subscription/recurrence customizations, silently
+	dropping ``validate_subscription_dates``, ``make_subscription``, the on_submit
+	auto-create block and the ``AutoRepeatScheduler`` import — while leaving the call
+	sites in place. The first three drops break *every* Sales Order save/submit, and the
+	last breaks recurring-order generation. These guard the restored behaviour."""
+
+	def test_sales_order_defines_subscription_methods(self):
+		# validate() calls self.validate_subscription_dates() and on_submit calls
+		# self.make_subscription(); the refactor removed both bodies but kept the calls,
+		# so every SO save/submit raised AttributeError.
+		from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
+
+		for name in ("validate_subscription_dates", "make_subscription"):
+			self.assertTrue(callable(getattr(SalesOrder, name, None)), f"SalesOrder.{name} missing")
+
+	def test_auto_repeat_scheduler_imported_in_sales_order(self):
+		# on_recurring() builds the next delivery date via AutoRepeatScheduler; the
+		# refactor dropped the module-level import, so recurring generation raised NameError.
+		from erpnext.selling.doctype.sales_order import sales_order as so_module
+
+		self.assertTrue(callable(getattr(so_module, "AutoRepeatScheduler", None)))
+
+	def test_make_subscription_is_noop_without_recurrence_period(self):
+		# make_subscription() must early-return (create/link nothing) for a non-recurring
+		# SO; guards both the guard clause and that the method still exists.
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		sales_order = make_sales_order(do_not_save=True)
+		sales_order.recurrence_period = None
+		self.assertIsNone(sales_order.make_subscription())
+		self.assertFalse(sales_order.get("subscription"))
+
+	def test_validate_subscription_dates_sets_period_window(self):
+		# validate_subscription_dates() fills from_date/to_date from the Recurrence Period
+		# for a recurring SO; it is called from validate(), so a drop fails every save.
+		from frappe.utils import add_days, getdate, nowdate
+
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		_ensure("UOM", {"uom_name": "Month"})
+		_ensure(
+			"Recurrence Period",
+			{"title": "_Test Dokos Monthly"},
+			{"billing_interval": "Month", "periodicity": "Month", "billing_interval_count": 1},
+		)
+
+		sales_order = make_sales_order(do_not_save=True)
+		sales_order.recurrence_period = "_Test Dokos Monthly"
+		sales_order.from_date = None
+		sales_order.to_date = None
+		sales_order.delivery_date = add_days(nowdate(), 10)
+
+		sales_order.validate_subscription_dates()
+
+		self.assertTrue(sales_order.from_date, "from_date not set from Recurrence Period")
+		self.assertTrue(sales_order.to_date, "to_date not set from Recurrence Period")
+		self.assertGreater(getdate(sales_order.to_date), getdate(sales_order.from_date))
 
 
 class TestDokosDownPayment(ERPNextTestSuite):
