@@ -65,4 +65,28 @@ frappe.ui.form.on("Item Price", {
 				});
 		}
 	},
+
+	// @dokos
+	additional_costs_percentage(frm) {
+		if (frm.no_recalculation) {
+			frm.no_recalculation = false;
+		} else {
+			const amount = (frm.doc.price_list_rate * frm.doc.additional_costs_percentage) / 100.0;
+			frm.no_recalculation = true;
+			frm.set_value("additional_costs_amount", amount);
+		}
+	},
+
+	// @dokos
+	additional_costs_amount(frm) {
+		if (frm.no_recalculation) {
+			frm.no_recalculation = false;
+		} else {
+			const percent = frm.doc.price_list_rate
+				? (frm.doc.additional_costs_amount / frm.doc.price_list_rate) * 100.0
+				: 0;
+			frm.no_recalculation = true;
+			frm.set_value("additional_costs_percentage", percent);
+		}
+	},
 });
