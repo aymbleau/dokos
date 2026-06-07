@@ -377,6 +377,7 @@ class ProductionPlan(Document):
 	def get_production_items(self):
 		return WorkOrderCreationService(self).get_production_items()
 
+	# @dokos
 	def check_production_items(self):
 		if self.get_items_from != "Material Request":
 			return
