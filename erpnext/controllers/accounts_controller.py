@@ -556,9 +556,14 @@ class AccountsController(TransactionBase):
 		ps.validate_payment_schedule_dates()
 		ps.set_due_date()
 		ps.set_payment_schedule()
+		# @dokos: the basic "due date cannot be before posting date" check must run
+		# regardless of ignore_default_payment_terms_template, otherwise an invoice with
+		# a payment terms template could be saved with a due date earlier than the posting
+		# date. The template-specific credit-days check stays gated behind the flag to avoid
+		# false positives when payment terms are fetched from a linked order.
+		self.validate_due_date(validate_template=not self.get("ignore_default_payment_terms_template"))
 		if not self.get("ignore_default_payment_terms_template"):
 			ps.validate_payment_schedule_amount()
-			self.validate_due_date()
 		self.validate_advance_entries()
 
 	def validate_non_invoice_documents_schedule(self):
@@ -669,7 +674,7 @@ class AccountsController(TransactionBase):
 					self,
 				)
 
-	def validate_due_date(self):
+	def validate_due_date(self, validate_template=True):  # @dokos: validate_template flag
 		if self.get("is_pos") or self.doctype not in ["Sales Invoice", "Purchase Invoice"]:
 			return
 
@@ -692,6 +697,7 @@ class AccountsController(TransactionBase):
 				bill_date=bill_date,
 				template_name=self.payment_terms_template,
 				doctype=self.doctype,
+				validate_template=validate_template,  # @dokos
 			)
 
 	def set_price_list_currency(self, buying_or_selling):
