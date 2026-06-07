@@ -1617,3 +1617,65 @@ def get_child_warehouses(warehouse):
 	from erpnext.stock.doctype.warehouse.warehouse import get_child_warehouses
 
 	return get_child_warehouses(warehouse)
+
+
+@frappe.whitelist()
+def get_item_prices(
+	item_code: str | None = None, doctype: str = "Item", docname: str | None = None, limit: int | None = None
+):
+	"""Fetch valid item prices for the pricing tab.
+
+	Shared backend for both the upstream item-prices view (Item only, called with a ``limit``)
+	and the Dokos pricing dashboard, which reuses it across Item, Customer and Supplier forms
+	(called without a limit). Routing the dashboard through this method gives an explicit
+	``Item Price`` read-permission check instead of an unrestricted client query. # @dokos
+	"""
+	if not frappe.has_permission("Item Price", "read"):
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+	today = getdate()
+
+	ItemPrice = frappe.qb.DocType("Item Price")
+
+	query = (
+		frappe.qb.from_(ItemPrice)
+		.select(
+			ItemPrice.name,
+			ItemPrice.item_code,
+			ItemPrice.item_name,
+			ItemPrice.price_list,
+			ItemPrice.price_list_rate,
+			ItemPrice.currency,
+			ItemPrice.uom,
+			ItemPrice.packing_unit,
+			ItemPrice.customer,
+			ItemPrice.supplier,
+			ItemPrice.batch_no,
+			ItemPrice.company,
+			ItemPrice.buying,
+			ItemPrice.selling,
+			ItemPrice.valid_from,
+			ItemPrice.valid_upto,
+		)
+		.where(ItemPrice.docstatus != 2)
+		.where((ItemPrice.valid_upto.isnull()) | (ItemPrice.valid_upto >= today))
+	)
+
+	# @dokos: filter by the owning document so the shared dashboard can drive Item/Customer/Supplier.
+	if doctype == "Supplier" and docname:
+		query = query.where((ItemPrice.supplier == docname) & (ItemPrice.buying == 1))
+	elif doctype == "Customer" and docname:
+		query = query.where((ItemPrice.customer == docname) & (ItemPrice.selling == 1))
+	else:
+		if not item_code:
+			frappe.throw(_("Item Code is required"))
+		query = query.where(ItemPrice.item_code == item_code)
+
+	query = query.orderby(ItemPrice.price_list).orderby(ItemPrice.valid_from, order=Order.desc)
+
+	if limit:
+		limit = cint(limit)
+		prices = query.limit(limit + 1).run(as_dict=True)
+		return {"prices": prices[:limit], "has_more": len(prices) > limit}
+
+	prices = query.run(as_dict=True)
+	return {"prices": prices, "has_more": False}

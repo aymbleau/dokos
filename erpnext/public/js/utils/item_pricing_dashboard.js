@@ -30,21 +30,14 @@ class PricingDataService {
 	}
 
 	static async getPrices(doctype, docName, itemCode) {
-		let filters = {};
-		if (doctype === "Item") filters = { item_code: itemCode };
-		else if (doctype === "Supplier") filters = { supplier: docName, buying: 1 };
-		else if (doctype === "Customer") filters = { customer: docName, selling: 1 };
-
+		// @dokos: use the whitelisted, permission-checked endpoint instead of an unrestricted
+		// client query. It applies the Item/Supplier/Customer filters server-side and excludes
+		// expired/cancelled prices.
 		const response = await frappe.call({
-			method: "frappe.client.get_list",
-			args: {
-				doctype: "Item Price",
-				filters: filters,
-				fields: ["*"], // Fetching all needed fields including UOM, etc.
-				order_by: "valid_from desc",
-			},
+			method: "erpnext.stock.doctype.item.item.get_item_prices",
+			args: { doctype: doctype, docname: docName, item_code: itemCode },
 		});
-		return response.message || [];
+		return (response.message && response.message.prices) || [];
 	}
 }
 
@@ -617,7 +610,6 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 				<label class="control-label">${__("New Rates Preview")}</label>
 				<ul class="list-unstyled">`;
 
-			console.log(sorted_prices);
 			sorted_prices
 				.filter((p) => selected.includes(p.name))
 				.forEach((p) => {
