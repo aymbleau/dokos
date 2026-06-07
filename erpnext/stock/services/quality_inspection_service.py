@@ -10,7 +10,7 @@ inspection have a present / submitted / non-rejected Quality Inspection.
 import frappe
 from frappe import _
 
-from erpnext.exceptions import (
+from erpnext.stock.exceptions import (
 	QualityInspectionNotSubmittedError,
 	QualityInspectionRejectedError,
 	QualityInspectionRequiredError,
