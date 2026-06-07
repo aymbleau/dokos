@@ -36,7 +36,7 @@ from erpnext.assets.doctype.asset_category.asset_category import get_asset_categ
 from erpnext.buying.utils import check_on_hold_or_closed_status
 from erpnext.controllers.accounts_controller import validate_account_head
 from erpnext.controllers.buying_controller import BuyingController
-from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
+from erpnext.stock.doctype.purchase_receipt.services.billing_status import (
 	update_billed_amount_based_on_po,
 )
 
@@ -1058,7 +1058,9 @@ class PurchaseInvoice(BuyingController):
 		)
 
 		for pr in set(updated_pr):
-			from erpnext.stock.doctype.purchase_receipt.purchase_receipt import update_billing_percentage
+			from erpnext.stock.doctype.purchase_receipt.services.billing_status import (
+				update_billing_percentage,
+			)
 
 			pr_doc = frappe.get_lazy_doc("Purchase Receipt", pr)
 			update_billing_percentage(
