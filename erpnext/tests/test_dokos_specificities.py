@@ -27,6 +27,7 @@ Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 
 Down payments (acompte)
 - is_down_payment_return helper                             -> HERE (TestDokosDownPayment)
+- PaymentEntry.is_down_payment present (run_method callers)  -> HERE (TestDokosSubscriptionEngine)
 - set_print_heading ("Down Payment Invoice")                -> HERE (TestDokosDownPayment)
 - Income on receivable / expense on payable + party on GL   -> {sales,purchase}_invoice/test_down_payment.py
 - Final-invoice knock-off of allocated portion              -> {sales,purchase}_invoice/test_down_payment.py
@@ -46,6 +47,8 @@ Subscription
 - SalesOrder.make_subscription + on_submit auto-create       -> HERE (TestDokosSalesOrderSubscription)
 - AutoRepeatScheduler import used by SO.on_recurring          -> HERE (TestDokosSalesOrderSubscription)
 - End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
+- Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
+- onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
@@ -391,6 +394,55 @@ class TestDokosSalesOrderSubscription(ERPNextTestSuite):
 		self.assertTrue(sales_order.from_date, "from_date not set from Recurrence Period")
 		self.assertTrue(sales_order.to_date, "to_date not set from Recurrence Period")
 		self.assertGreater(getdate(sales_order.to_date), getdate(sales_order.from_date))
+
+
+class TestDokosSubscriptionEngine(ERPNextTestSuite):
+	"""@dokos: the dokos Subscription controller bills through its own engine
+	(``SubscriptionPeriod`` / ``SubscriptionStateManager`` / ``SubscriptionInvoiceGenerator``
+	+ Sales Orders), *not* ERPNext's field-based billing-cycle engine. PR #55615 grafted
+	the whole upstream-ERPNext engine on top: it referenced fields that don't exist in dokos
+	(``start_date``, ``end_date``, ``generate_invoice_at``, ``party_type`` ...) and an
+	unimported ``DateTimeLikeObject`` annotation, so the module raised ``NameError`` on import
+	(subscriptions dead), deleted ``set_invoicing_day`` while ``validate()`` still called it,
+	and deleted ``PaymentEntry.is_down_payment`` (still called via ``run_method`` in 3 places,
+	silently breaking acompte detection). These guard the restored dokos engine."""
+
+	def test_subscription_module_imports_and_keeps_dokos_methods(self):
+		# The graft used `DateTimeLikeObject` in annotations with no `from __future__ import
+		# annotations`, so importing the module raised NameError. It also dropped `onload`
+		# and `set_invoicing_day` (the latter still called from validate()).
+		from erpnext.accounts.doctype.subscription.subscription import Subscription
+
+		for name in ("onload", "set_invoicing_day", "process"):
+			self.assertTrue(callable(getattr(Subscription, name, None)), f"Subscription.{name} missing")
+
+	def test_subscription_does_not_carry_erpnext_billing_cycle_engine(self):
+		# These are upstream-ERPNext billing-cycle methods that operate on fields dokos does
+		# not have. Their presence means the foreign engine has been re-grafted on top of the
+		# dokos Sales-Order engine — exactly the PR #55615 regression.
+		from erpnext.accounts.doctype.subscription.subscription import Subscription
+
+		for name in (
+			"set_subscription_status",
+			"get_billing_cycle_data",
+			"can_generate_new_invoice",
+			"generate_invoices_till_date",
+		):
+			self.assertFalse(
+				hasattr(Subscription, name),
+				f"Subscription.{name} is the ERPNext billing-cycle engine; dokos uses its own",
+			)
+
+	def test_payment_entry_defines_is_down_payment(self):
+		# PR #55615 deleted is_down_payment() to make room for a subscription helper, but it is
+		# still called via run_method("is_down_payment") in down_payment.py, payment_entry.py and
+		# accounts_controller.py. run_method on a missing method returns None -> every down
+		# payment silently treated as a regular payment.
+		from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
+
+		self.assertTrue(callable(getattr(PaymentEntry, "is_down_payment", None)))
+		pe = frappe.new_doc("Payment Entry")
+		self.assertFalse(pe.is_down_payment(), "is_down_payment must be False with no references")
 
 
 class TestDokosDownPayment(ERPNextTestSuite):
