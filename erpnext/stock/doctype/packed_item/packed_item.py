@@ -139,17 +139,10 @@ def is_product_bundle(item_code="", *, product_bundle_name="") -> bool:  # @doko
 	return bool(get_product_bundle_name(item_code, product_bundle_name=product_bundle_name))
 
 
-def get_product_bundle(item_code="", *, product_bundle_name="") -> ProductBundle | None:
-	try:
-		if item_code and product_bundle_name:
-			return frappe.get_last_doc(
-				"Product Bundle", {"name": product_bundle_name, "new_item_code": item_code, "disabled": 0}
-			)  # type: ignore
-		elif item_code:
-			return frappe.get_last_doc("Product Bundle", {"new_item_code": item_code, "disabled": 0})  # type: ignore
-	except frappe.exceptions.DoesNotExistError:
-		frappe.clear_last_message()
-		return None
+def is_product_bundle(item_code: str) -> bool:
+	from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
+
+	return bool(get_active_product_bundle(item_code))
 
 
 def get_indexed_packed_items_table(doc):
@@ -221,8 +214,11 @@ def get_product_bundle_items(item_code="", *, product_bundle_name=""):
 			product_bundle_item.description,
 			product_bundle.editable_bundle_item_rates,
 		)
-		.where((product_bundle.new_item_code == item_code) & (product_bundle.disabled == 0))
-		.where(product_bundle.name == product_bundle_name)
+		.where(
+			(product_bundle.new_item_code == item_code)
+			& (product_bundle.is_active == 1)
+			& (product_bundle.docstatus == 1)
+		)
 		.orderby(product_bundle_item.idx)
 	)
 

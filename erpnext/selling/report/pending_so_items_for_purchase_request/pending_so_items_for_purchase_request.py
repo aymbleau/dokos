@@ -127,7 +127,9 @@ def get_data():
 						"description": item.description,
 						"sales_order_no": so.name,
 						"date": so.transaction_date,
-						"material_request": ",".join(material_requests_against_so.get("material_requests", [])),
+						"material_request": ",".join(
+							material_requests_against_so.get("material_requests", [])
+						),
 						"customer": so.customer,
 						"territory": so.territory,
 						"so_qty": item.qty,
@@ -141,10 +143,10 @@ def get_data():
 
 
 def get_items_with_product_bundle(item_list):
-	return frappe.get_all(
+	bundled_items = frappe.get_all(
 		"Product Bundle",
-		filters=[("new_item_code", "IN", item_list)],
-		pluck="new_item_code",
+		filters=[("new_item_code", "IN", item_list), ("is_active", "=", 1), ("docstatus", "=", 1)],
+		fields=["new_item_code"],
 	)
 
 
