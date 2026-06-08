@@ -698,6 +698,35 @@ def make_quality_inspections(
 	return inspections
 
 
+# @dokos — submit a draft Quality Inspection from the guided inspection dialog
+@frappe.whitelist()
+def submit_quality_inspection(
+	qi_name: str, status: str, readings: str | list | None = None, remarks: str | None = None
+):
+	if isinstance(readings, str):
+		readings = json.loads(readings)
+
+	doc = frappe.get_doc("Quality Inspection", qi_name)
+
+	# Apply the per-row readings/status edited in the dialog (rows are sent in table order)
+	for idx, row in enumerate(readings or []):
+		if idx >= len(doc.readings):
+			break
+		reading = doc.readings[idx]
+		if "reading_1" in row:
+			reading.reading_1 = row.get("reading_1")
+		if row.get("status"):
+			reading.status = row.get("status")
+
+	doc.status = status
+	if remarks is not None:
+		doc.remarks = remarks
+
+	doc.submit()
+
+	return doc.name
+
+
 def is_reposting_pending():
 	return frappe.db.exists(
 		"Repost Item Valuation", {"docstatus": 1, "status": ["in", ["Queued", "In Progress"]]}
