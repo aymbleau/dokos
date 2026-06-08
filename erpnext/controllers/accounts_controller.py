@@ -1819,7 +1819,7 @@ class AccountsController(TransactionBase):
 		(
 			round_off_account,
 			round_off_cost_center,
-			round_off_for_opening,
+			_round_off_for_opening,
 		) = get_round_off_account_and_cost_center(
 			self.company, "Purchase Invoice", self.name, self.use_company_roundoff_cost_center
 		)
@@ -3693,7 +3693,7 @@ def validate_inclusive_tax(tax, doc):
 			[cint(t.included_in_print_rate) for t in doc.get("taxes")[: cint(tax.row_id) - 1]]
 		):
 			# all rows about the referred tax should be inclusive
-			_on_previous_row_error("1 - %d" % (tax.row_id,))
+			_on_previous_row_error(f"1 - {tax.row_id}")
 		elif tax.get("category") == "Valuation":
 			frappe.throw(_("Valuation type charges can not be marked as Inclusive"))
 
