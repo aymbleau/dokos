@@ -33,6 +33,7 @@ Down payments (acompte)
 - Surface DP-invoice advances + filter already allocated    -> {sales,purchase}_invoice/test_down_payment.py
 - VAT-rate grouping / fallback in SO->SI mapping            -> sales_invoice/test_down_payment.py
 - Exclude down-payments from dashboard total                -> covered by down_payment outstanding tests
+- PI DP item expense routed to party payable account         -> HERE (TestDokosPurchaseInvoiceExpenseAccount)
 
 Mapping / inter-company
 - Cross-party field no-map (don't leak party fields)        -> {sales_invoice,sales_order,purchase_receipt} tests
@@ -409,6 +410,55 @@ class TestDokosDownPayment(ERPNextTestSuite):
 		si = frappe.get_doc({"doctype": "Sales Invoice", "is_down_payment_invoice": 1})
 		si.set_print_heading()
 		self.assertEqual(si.select_print_heading, _("Down Payment Invoice"))
+
+
+class TestDokosPurchaseInvoiceExpenseAccount(ERPNextTestSuite):
+	def test_down_payment_item_routes_expense_to_party_account(self):
+		"""@dokos: ExpenseAccountService.set_expense_account must route a down-payment
+		(acompte) invoice's items to the supplier *payable* party account — resolved
+		through tax_category so VAT-on-payments down payments hit the right account
+		(FR market) — instead of a P&L expense head.
+
+		The PI ExpenseAccountService extraction (PR #55688) dropped the
+		`is_down_payment_invoice and item.down_payment_rate` branch entirely while keeping
+		the call site. With it gone, a down-payment item carrying no expense_account falls
+		through to the `not item.expense_account` guard and raises "Expense account is
+		mandatory", and any item that *did* carry one would book the down payment against a
+		P&L head instead of the supplier payable account."""
+		from erpnext.accounts.doctype.purchase_invoice.services.expense_account import (
+			ExpenseAccountService,
+		)
+
+		doc = types.SimpleNamespace(
+			company="_Test Company",
+			supplier="_Test Supplier",
+			is_down_payment_invoice=1,
+			update_stock=0,
+			is_opening="No",
+			asset_received_but_not_billed=None,
+			tax_category=None,
+			items=[
+				types.SimpleNamespace(
+					item_code="_Test Item",
+					item_name="_Test Item",
+					is_fixed_asset=0,
+					down_payment_rate=30,
+					expense_account=None,
+					po_detail=None,
+					warehouse=None,
+					from_warehouse=None,
+				)
+			],
+		)
+		doc.get = lambda key, default=None: getattr(doc, key, default)
+
+		with patch("erpnext.is_perpetual_inventory_enabled", return_value=False), patch(
+			"erpnext.accounts.doctype.purchase_invoice.services.expense_account.get_party_account",
+			return_value="_Test Payable - _TC",
+		):
+			ExpenseAccountService(doc).set_expense_account(for_validate=True)
+
+		self.assertEqual(doc.items[0].expense_account, "_Test Payable - _TC")
 
 
 class TestDokosQuickPayment(ERPNextTestSuite):
