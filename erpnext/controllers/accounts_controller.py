@@ -4526,6 +4526,28 @@ def update_child_qty_rate(
 				if flt(new_data.get("qty")) < qty_to_check:
 					frappe.throw(_("Cannot reduce quantity than ordered or purchased quantity"))
 
+	# @dokos: restored after upstream PR #55089 ("set weight in update items") deleted this
+	# helper while leaving its call site intact below. Upstream had already removed the old
+	# subcontracting-flow call site in a separate refactor we have not ported, so the deletion
+	# left a dangling reference (NameError). Keep this helper as long as the call site exists.
+	def should_update_supplied_items(doc) -> bool:
+		"""Subcontracted PO can allow following changes *after submit*:
+
+		1. Change rate of subcontracting - regardless of other changes.
+		2. Change qty and/or add new items and/or remove items
+		        Exception: Transfer/Consumption is already made, qty change not allowed.
+		"""
+
+		supplied_items_processed = any(
+			item.supplied_qty or item.consumed_qty or item.returned_qty for item in doc.supplied_items
+		)
+
+		update_supplied_items = any_qty_changed or items_added_or_removed or any_conversion_factor_changed
+		if update_supplied_items and supplied_items_processed:
+			frappe.throw(_("Item qty can not be updated as raw materials are already processed."))
+
+		return update_supplied_items
+
 	def validate_fg_item_for_subcontracting(new_data, is_new):
 		if is_new:
 			if not new_data.get("fg_item"):
