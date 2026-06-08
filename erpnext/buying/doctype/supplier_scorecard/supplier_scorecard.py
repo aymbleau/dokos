@@ -181,7 +181,13 @@ def daterange(start_date, end_date):
 def refresh_scorecards():
 	scorecards = frappe.get_list("Supplier Scorecard", fields=["name"], pluck="name", limit_page_length=0)
 	for sc_name in scorecards:
-		# Check to see if any new scorecard periods are created
+		# @dokos: generate each supplier's scorecard periods in a background job (long queue)
+		# instead of synchronously. refresh_scorecards runs in the daily_maintenance scheduler;
+		# replaying the full historical loop inline for every supplier can exceed the scheduler
+		# job timeout and starve the other daily_maintenance tasks. make_all_scorecards is a
+		# Document method (also @dokos) that persists the recomputed score via self.save().
+		# PR #55709 (upstream auth-checks port) reverted this to a synchronous module-level
+		# function; keep the backgrounded enqueue and do not reintroduce the duplicate.
 		frappe.enqueue_doc("Supplier Scorecard", sc_name, "make_all_scorecards", queue="long", timeout=3600)
 
 

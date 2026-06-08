@@ -17,6 +17,7 @@ Accounting / GL
 - Explicit per-voucher accounting_journal assignment       -> accounting_journal/test_accounting_journal.py
 - Unique-journal-in-transaction validation                 -> accounting_journal/test_accounting_journal.py
 - "No deletion allowed" on submitted vouchers              -> controllers/tests/test_accounts_controller.py
+- update_cost_center skips number validation on merge       -> HERE (TestDokosCostCenterMerge)
 
 Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 - get_item_tax_map returns list[dict] with "account"       -> HERE (TestDokosTaxModel)
@@ -68,6 +69,7 @@ Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
 - Regional override resolution (France)                     -> tests/test_regional.py
+- refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
 
 Structural guards (cheap signals that would have caught the original drops)
 - general_ledger re-exports the accounting-journal fallback  -> HERE (TestDokosStructuralGuards)
@@ -579,6 +581,70 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 		purchase_titles = [t["title"] for t in pcg.get("purchase_tax_templates", [])]
 		self.assertIn("TVA collectée sur encaissements - 20%", sales_titles)
 		self.assertIn("TVA déductible sur encaissements - 20%", purchase_titles)
+
+
+class TestDokosCostCenterMerge(ERPNextTestSuite):
+	"""@dokos: accounts.utils.update_cost_center must skip validate_field_number
+	when merge=True. During a merge the target cost center already carries this
+	cost_center_number, so the duplicate-number validation would always raise
+	DuplicateAccountNumberError and make cost-center merging impossible. PR #55709
+	(the upstream auth-checks port) dropped the `if not merge:` guard while adding
+	the write-permission check; this asserts the guard stays."""
+
+	def test_merge_skips_duplicate_number_validation(self):
+		from erpnext.accounts import utils
+
+		with patch.object(utils, "validate_field_number") as vfn, patch.object(
+			utils, "get_autoname_with_number", return_value="_Dokos CC"
+		), patch.object(utils.frappe.db, "set_value"), patch.object(
+			utils.frappe, "has_permission", return_value=True
+		):
+			# merge=True -> validation skipped so the merge target's shared number passes
+			utils.update_cost_center("_Dokos CC", "CC", "1", "_Test Company", merge=True)
+			vfn.assert_not_called()
+
+			# merge=False -> validation still runs (control, proving the call site is live)
+			utils.update_cost_center("_Dokos CC", "CC", "1", "_Test Company", merge=False)
+			vfn.assert_called_once()
+
+
+class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
+	"""@dokos: supplier_scorecard.make_all_scorecards is a Document *method* (so it can be
+	enqueued and called from on_update), and refresh_scorecards (a daily_maintenance scheduler
+	task) generates each supplier's scorecard periods in a *background* job on the long queue
+	rather than synchronously. Replaying the full historical loop inline for every supplier can
+	exceed the scheduler job timeout and starve the other daily_maintenance tasks.
+
+	PR #55709 (the upstream auth-checks port) reverted refresh_scorecards to call a synchronous,
+	duplicate module-level make_all_scorecards function. This guards that the backgrounded
+	enqueue stays and the confusing duplicate is not reintroduced."""
+
+	def test_refresh_scorecards_enqueues_the_method_on_the_long_queue(self):
+		from erpnext.buying.doctype.supplier_scorecard import supplier_scorecard as scmod
+
+		with patch.object(scmod.frappe, "get_list", return_value=["_Test Scorecard"]), patch.object(
+			scmod.frappe, "enqueue_doc"
+		) as enqueue_doc, patch.object(scmod.frappe, "get_doc") as get_doc:
+			scmod.refresh_scorecards()
+
+			# work is backgrounded on the long queue, not run inline in the scheduler tick
+			enqueue_doc.assert_called_once_with(
+				"Supplier Scorecard", "_Test Scorecard", "make_all_scorecards", queue="long", timeout=3600
+			)
+			# the synchronous module-level path must not be used
+			get_doc.assert_not_called()
+
+	def test_make_all_scorecards_is_a_method_not_a_duplicate_module_function(self):
+		from erpnext.buying.doctype.supplier_scorecard import supplier_scorecard as scmod
+		from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import SupplierScorecard
+
+		# the @dokos divergence: it lives on the class so it can be enqueued / called from on_update
+		self.assertTrue(callable(getattr(SupplierScorecard, "make_all_scorecards", None)))
+		# and there is no shadowing module-level duplicate (the PR #55709 regression)
+		self.assertFalse(
+			"make_all_scorecards" in vars(scmod),
+			"a module-level make_all_scorecards duplicates the @dokos Document method",
+		)
 
 
 # --------------------------------------------------------------------------------------
