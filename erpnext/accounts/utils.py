@@ -1562,7 +1562,10 @@ def update_cost_center(
 	all transaction where it was present.
 	"""
 	frappe.has_permission("Cost Center", "write", doc=docname, throw=True)
-	validate_field_number("Cost Center", docname, cost_center_number, company, "cost_center_number")
+	# @dokos: skip the duplicate-number validation during a merge — the merge target already
+	# carries this cost_center_number, so validate_field_number would always falsely throw.
+	if not merge:
+		validate_field_number("Cost Center", docname, cost_center_number, company, "cost_center_number")
 
 	if cost_center_number:
 		frappe.db.set_value("Cost Center", docname, "cost_center_number", cost_center_number.strip())
