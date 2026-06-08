@@ -8,6 +8,7 @@ from frappe import _, throw
 from frappe.utils import get_link_to_form
 
 import erpnext
+from erpnext.accounts.party import get_party_account  # @dokos
 from erpnext.assets.doctype.asset.asset import is_cwip_accounting_enabled
 from erpnext.assets.doctype.asset_category.asset_category import get_asset_category_account
 from erpnext.controllers.accounts_controller import validate_account_head
@@ -161,6 +162,23 @@ class ExpenseAccountService:
 							title=_("Missing Account"),
 						)
 				item.expense_account = account
+			# @dokos: a down-payment (acompte) invoice books the expense on the supplier
+			# payable account, not a P&L expense head. The party account is resolved through
+			# tax_category so VAT-on-payments down payments hit the right account (FR market).
+			elif doc.is_down_payment_invoice and item.down_payment_rate:  # @dokos
+				credit_to = get_party_account(
+					"Supplier",
+					doc.supplier,
+					doc.company,
+					bool(doc.is_down_payment_invoice),
+					tax_category=doc.get("tax_category"),
+				)
+
+				if isinstance(credit_to, list):
+					credit_to = credit_to[-1]
+
+				for d in doc.get("items"):
+					d.expense_account = credit_to
 			elif not item.expense_account and for_validate:
 				throw(_("Expense account is mandatory for item {0}").format(item.item_code or item.item_name))
 
