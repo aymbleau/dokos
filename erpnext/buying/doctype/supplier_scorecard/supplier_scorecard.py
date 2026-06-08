@@ -182,7 +182,60 @@ def refresh_scorecards():
 	scorecards = frappe.get_list("Supplier Scorecard", fields=["name"], pluck="name", limit_page_length=0)
 	for sc_name in scorecards:
 		# Check to see if any new scorecard periods are created
-		frappe.enqueue_doc("Supplier Scorecard", sc_name, "make_all_scorecards", queue="long", timeout=3600)
+		if make_all_scorecards(sc_name) > 0:
+			# Save the scorecard to update the score and standings
+			frappe.get_doc("Supplier Scorecard", sc_name).save()
+
+
+@frappe.whitelist()
+def make_all_scorecards(docname: str):
+	sc = frappe.get_doc("Supplier Scorecard", docname)
+	supplier = frappe.get_doc("Supplier", sc.supplier)
+	supplier.check_permission("write")
+
+	start_date = getdate(supplier.creation)
+	end_date = get_scorecard_date(sc.period, start_date)
+	todays = getdate(nowdate())
+
+	scp_count = 0
+	first_start_date = todays
+	last_end_date = todays
+
+	while (start_date < todays) and (end_date <= todays):
+		# check to make sure there is no scorecard period already created
+		scorecards = frappe.get_all(
+			"Supplier Scorecard Period",
+			fields=["name"],
+			filters={
+				"scorecard": docname,
+				"docstatus": 1,
+				"start_date": ["<", end_date],
+				"end_date": [">", start_date],
+			},
+			order_by="end_date desc",
+		)
+		if len(scorecards) == 0:
+			period_card = make_supplier_scorecard(docname, None)
+			period_card.start_date = start_date
+			period_card.end_date = end_date
+			period_card.insert(ignore_permissions=True)
+			period_card.submit()
+			scp_count = scp_count + 1
+			if start_date < first_start_date:
+				first_start_date = start_date
+			last_end_date = end_date
+
+		start_date = getdate(add_days(end_date, 1))
+		end_date = get_scorecard_date(sc.period, start_date)
+	if scp_count > 0:
+		frappe.msgprint(
+			_("Created {0} scorecards for {1} between:").format(scp_count, sc.supplier)
+			+ " "
+			+ str(first_start_date)
+			+ " - "
+			+ str(last_end_date)
+		)
+	return scp_count
 
 
 def get_scorecard_date(period, start_date):
