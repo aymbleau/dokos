@@ -2,6 +2,8 @@
 # See license.txt
 
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, Any, Optional, overload
 
 import frappe
@@ -31,7 +33,7 @@ def make_stock_entry(
 	do_not_save: bool = False,
 	do_not_submit: bool = False,
 	inspection_required: bool = False,
-) -> "StockEntry":
+) -> StockEntry:
 	...
 
 

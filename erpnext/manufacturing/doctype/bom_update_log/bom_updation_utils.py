@@ -1,6 +1,8 @@
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
+from __future__ import annotations
+
 import copy
 import json
 from collections import defaultdict
@@ -43,7 +45,7 @@ def replace_bom(boms: dict, log_name: str) -> None:
 		bom_obj.save_version()
 
 
-def update_cost_in_level(doc: "BOMUpdateLog", bom_list: list[str], batch_name: int | str) -> None:
+def update_cost_in_level(doc: BOMUpdateLog, bom_list: list[str], batch_name: int | str) -> None:
 	"Updates Cost for BOMs within a given level. Runs via background jobs."
 
 	try:
@@ -220,7 +222,7 @@ def set_values_in_log(log_name: str, values: dict[str, Any], commit: bool = Fals
 		frappe.db.commit()  # nosemgrep
 
 
-def handle_exception(doc: "BOMUpdateLog") -> None:
+def handle_exception(doc: BOMUpdateLog) -> None:
 	"Rolls back and fails BOM Update Log."
 
 	frappe.db.rollback()

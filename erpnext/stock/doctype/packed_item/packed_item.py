@@ -4,6 +4,8 @@
 # For license information, please see license.txt
 
 
+from __future__ import annotations
+
 import json
 from typing import TYPE_CHECKING
 
@@ -93,7 +95,7 @@ def make_packing_list(doc):
 			item_row.item_code, product_bundle_name=product_bundle_name
 		)
 		if product_bundle_name:
-			bundle: "ProductBundle" = frappe.get_cached_doc("Product Bundle", product_bundle_name)  # type: ignore
+			bundle: ProductBundle = frappe.get_cached_doc("Product Bundle", product_bundle_name)  # type: ignore
 			for bundle_item in bundle.items:
 				pi_row = add_packed_item_row(
 					doc=doc,
@@ -137,7 +139,7 @@ def is_product_bundle(item_code="", *, product_bundle_name="") -> bool:  # @doko
 	return bool(get_product_bundle_name(item_code, product_bundle_name=product_bundle_name))
 
 
-def get_product_bundle(item_code="", *, product_bundle_name="") -> "ProductBundle | None":
+def get_product_bundle(item_code="", *, product_bundle_name="") -> ProductBundle | None:
 	try:
 		if item_code and product_bundle_name:
 			return frappe.get_last_doc(
