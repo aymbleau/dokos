@@ -669,9 +669,14 @@ class AccountsController(TransactionBase):
 		self.validate_payment_schedule_dates()
 		self.set_due_date()
 		self.set_payment_schedule()
+		# @dokos: the basic "due date cannot be before posting date" check must run
+		# regardless of ignore_default_payment_terms_template, otherwise an invoice with
+		# a payment terms template could be saved with a due date earlier than the posting
+		# date. The template-specific credit-days check stays gated behind the flag to avoid
+		# false positives when payment terms are fetched from a linked order.
+		self.validate_due_date(validate_template=not self.get("ignore_default_payment_terms_template"))
 		if not self.get("ignore_default_payment_terms_template"):
 			self.validate_payment_schedule_amount()
-			self.validate_due_date()
 		self.validate_advance_entries()
 
 	def validate_non_invoice_documents_schedule(self):
@@ -935,7 +940,7 @@ class AccountsController(TransactionBase):
 					alert=1,
 				)
 
-	def validate_due_date(self):
+	def validate_due_date(self, validate_template=True):  # @dokos: validate_template flag
 		if self.get("is_pos") or self.doctype not in ["Sales Invoice", "Purchase Invoice"]:
 			return
 
@@ -958,6 +963,7 @@ class AccountsController(TransactionBase):
 				bill_date=bill_date,
 				template_name=self.payment_terms_template,
 				doctype=self.doctype,
+				validate_template=validate_template,  # @dokos
 			)
 
 	def set_price_list_currency(self, buying_or_selling):
@@ -1813,7 +1819,7 @@ class AccountsController(TransactionBase):
 		(
 			round_off_account,
 			round_off_cost_center,
-			round_off_for_opening,
+			_round_off_for_opening,
 		) = get_round_off_account_and_cost_center(
 			self.company, "Purchase Invoice", self.name, self.use_company_roundoff_cost_center
 		)
@@ -3687,7 +3693,7 @@ def validate_inclusive_tax(tax, doc):
 			[cint(t.included_in_print_rate) for t in doc.get("taxes")[: cint(tax.row_id) - 1]]
 		):
 			# all rows about the referred tax should be inclusive
-			_on_previous_row_error("1 - %d" % (tax.row_id,))
+			_on_previous_row_error(f"1 - {tax.row_id}")
 		elif tax.get("category") == "Valuation":
 			frappe.throw(_("Valuation type charges can not be marked as Inclusive"))
 
@@ -4519,6 +4525,28 @@ def update_child_qty_rate(
 
 				if flt(new_data.get("qty")) < qty_to_check:
 					frappe.throw(_("Cannot reduce quantity than ordered or purchased quantity"))
+
+	# @dokos: restored after upstream PR #55089 ("set weight in update items") deleted this
+	# helper while leaving its call site intact below. Upstream had already removed the old
+	# subcontracting-flow call site in a separate refactor we have not ported, so the deletion
+	# left a dangling reference (NameError). Keep this helper as long as the call site exists.
+	def should_update_supplied_items(doc) -> bool:
+		"""Subcontracted PO can allow following changes *after submit*:
+
+		1. Change rate of subcontracting - regardless of other changes.
+		2. Change qty and/or add new items and/or remove items
+		        Exception: Transfer/Consumption is already made, qty change not allowed.
+		"""
+
+		supplied_items_processed = any(
+			item.supplied_qty or item.consumed_qty or item.returned_qty for item in doc.supplied_items
+		)
+
+		update_supplied_items = any_qty_changed or items_added_or_removed or any_conversion_factor_changed
+		if update_supplied_items and supplied_items_processed:
+			frappe.throw(_("Item qty can not be updated as raw materials are already processed."))
+
+		return update_supplied_items
 
 	def validate_fg_item_for_subcontracting(new_data, is_new):
 		if is_new:
