@@ -471,16 +471,12 @@ class TransactionBase(StatusUpdater):
 
 				found = [x for x in self.taxes if x.account_head == item_tax_template_row["account"]]
 				if not found:
-					tax_row = item_tax_template_row.copy()
-					tax_row.update(
-						{
-							"category": "Total",
-							"charge_type": "On Net Total",
-							"account_head": item_tax_template_row["account"],
-							"rate": 0,
-						}
-					)
-					self.append("taxes", tax_row)
+					child_doctype = self.get_table_field_doctype("taxes")
+					child = frappe.new_doc(child_doctype, parent_doc=self, parentfield="taxes")
+					child.charge_type = "On Net Total"
+					child.account_head = tax_head
+					child.rate = 0
+					self.append("taxes", child)
 
 	def set_rate_based_on_price_list(self, item_obj: object, item_details: dict) -> None:
 		if item_obj.price_list_rate and item_obj.discount_percentage:
