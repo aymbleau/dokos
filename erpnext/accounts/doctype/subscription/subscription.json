@@ -7,9 +7,12 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "details_tab",
-  "customer_section",
-  "customer",
+  "billing_history_section",
+  "billing_heatmap",
+  "section_break_jznv",
+  "party_type",
+  "party",
+  "cb_1",
   "company",
   "column_break_1",
   "status",
@@ -26,29 +29,26 @@
   "naming_series",
   "start",
   "trial_period_end",
-  "cancellation_date",
-  "column_break_mnkn",
+  "follow_calendar_months",
+  "generate_new_invoices_past_due_date",
+  "submit_invoice",
+  "column_break_11",
+  "days_until_due",
+  "generate_invoice_at",
+  "number_of_days",
+  "cancel_at_period_end",
+  "billing_period_section",
   "current_invoice_start",
   "current_invoice_end",
-  "modify_current_invoicing_end_date",
-  "references_section",
-  "po_no",
-  "po_date",
-  "column_break_ddqc",
-  "external_reference",
-  "billing_settings_section",
-  "recurrence_period",
-  "invoicing_day",
-  "column_break_18",
-  "generate_invoice_at_period_start",
-  "generate_invoice_before_payment",
-  "order_generation_days_before_period",
-  "prorate_last_invoice",
-  "taxes_and_shipping_section",
-  "tax_template",
-  "column_break_21",
-  "shipping_rule",
-  "discounts_section",
+  "billing_period_cb",
+  "next_billing_period_start",
+  "next_billing_period_end",
+  "sb_4",
+  "plans",
+  "sb_1",
+  "sales_tax_template",
+  "purchase_tax_template",
+  "sb_2",
   "apply_additional_discount",
   "cb_2",
   "additional_discount_percentage",
@@ -108,16 +108,11 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "contact_person",
-   "fieldtype": "Link",
-   "label": "Billing Contact",
-   "options": "Contact"
-  },
-  {
-   "fetch_from": "contact_person.email_id",
-   "fieldname": "contact_email",
-   "fieldtype": "Data",
-   "label": "Contact Email",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "no_copy": 1,
+   "options": "\nTrialing\nActive\nGrace Period\nCancelled\nUnpaid\nCompleted\nRefunded",
    "read_only": 1
   },
   {
@@ -166,17 +161,40 @@
    "label": "Billing Configuration"
   },
   {
-   "fieldname": "recurrence_period",
-   "fieldtype": "Link",
-   "label": "Recurrence Period",
-   "options": "Recurrence Period",
-   "reqd": 1
+   "fieldname": "billing_period_section",
+   "fieldtype": "Section Break",
+   "label": "Billing Period"
   },
   {
-   "fieldname": "invoicing_day",
-   "fieldtype": "Int",
-   "hidden": 1,
-   "label": "Invoicing Day",
+   "fieldname": "current_invoice_start",
+   "fieldtype": "Date",
+   "label": "Current Invoice Start",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "current_invoice_end",
+   "fieldtype": "Date",
+   "label": "Current Invoice End",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "billing_period_cb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "next_billing_period_start",
+   "fieldtype": "Date",
+   "label": "Next Billing Period Start",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "next_billing_period_end",
+   "fieldtype": "Date",
+   "label": "Next Billing Period End",
+   "no_copy": 1,
    "read_only": 1
   },
   {
@@ -212,9 +230,18 @@
    "depends_on": "eval:doc.prorate_invoice",
    "fieldname": "prorate_last_invoice",
    "fieldtype": "Check",
-   "label": "Prorate Last Invoice",
-   "no_copy": 1,
-   "read_only": 1
+   "label": "Cancel When Period Ends"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "billing_history_section",
+   "fieldtype": "Section Break",
+   "label": "Billing History"
+  },
+  {
+   "fieldname": "billing_heatmap",
+   "fieldtype": "HTML",
+   "label": "Billing Heatmap"
   },
   {
    "fieldname": "taxes_and_shipping_section",
@@ -309,9 +336,11 @@
    "label": "References"
   },
   {
-   "fieldname": "po_no",
-   "fieldtype": "Data",
-   "label": "Customer's Purchase Order"
+   "default": "0",
+   "description": "New invoices will be generated as per schedule even if current invoices are unpaid or past due date",
+   "fieldname": "generate_new_invoices_past_due_date",
+   "fieldtype": "Check",
+   "label": "Bill Even If Previous Invoice Unpaid"
   },
   {
    "fieldname": "po_date",
@@ -376,72 +405,27 @@
    "read_only": 1
   },
   {
-   "fieldname": "current_invoice_end",
-   "fieldtype": "Date",
-   "hidden": 1,
-   "in_list_view": 1,
-   "label": "Current Period End",
-   "no_copy": 1,
-   "read_only": 1
-  },
-  {
-   "depends_on": "eval:doc.current_invoice_end",
-   "fieldname": "modify_current_invoicing_end_date",
-   "fieldtype": "Button",
-   "hidden": 1,
-   "label": "Modify End Date"
-  },
-  {
-   "fieldname": "cancellation_date",
-   "fieldtype": "Date",
-   "hidden": 1,
-   "label": "Cancellation Date",
-   "no_copy": 1,
-   "read_only": 1
-  },
-  {
-   "default": "Pending",
-   "fieldname": "status",
+   "default": "Postpaid (bill at period end)",
+   "fieldname": "generate_invoice_at",
    "fieldtype": "Select",
-   "hidden": 1,
-   "in_standard_filter": 1,
-   "label": "Status",
-   "options": "\nTrial\nActive\nCancelled\nUnpaid\nPaid\nBillable\nBilling failed\nPayable\nDraft invoices\nCancelled and billable\nPending"
+   "label": "Generate Invoice At",
+   "options": "Postpaid (bill at period end)\nPrepaid (bill at period start)\nBill N days before period start",
+   "reqd": 1
   },
   {
-   "fieldname": "subscription_state",
-   "fieldtype": "JSON",
-   "hidden": 1,
-   "label": "Subscription State"
+   "depends_on": "eval:doc.generate_invoice_at === \"Bill N days before period start\"",
+   "fieldname": "number_of_days",
+   "fieldtype": "Int",
+   "label": "Number of Days",
+   "mandatory_depends_on": "eval:doc.generate_invoice_at === \"Bill N days before period start\""
   },
   {
-   "fieldname": "total",
-   "fieldtype": "Currency",
-   "hidden": 1,
-   "label": "Plans Total",
-   "read_only": 1
-  },
-  {
-   "fieldname": "grand_total",
-   "fieldtype": "Currency",
-   "hidden": 1,
-   "in_list_view": 1,
-   "label": "Grand Total",
-   "read_only": 1
-  },
-  {
-   "fieldname": "outstanding_amount",
-   "fieldtype": "Currency",
-   "hidden": 1,
-   "label": "Outstanding Amount",
-   "read_only": 1
-  },
-  {
-   "fieldname": "dates_section",
-   "fieldtype": "Section Break",
-   "hidden": 1,
-   "label": "Dates"
-  },
+   "fieldname": "section_break_jznv",
+   "fieldtype": "Section Break"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [
   {
    "fieldname": "column_break_mnkn",
    "fieldtype": "Column Break"
@@ -466,13 +450,11 @@
    "label": "State"
   }
  ],
- "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2026-02-27 15:16:22.617806",
+ "modified": "2026-06-04 07:21:15.938170",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
- "naming_rule": "By \"Naming Series\" field",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
