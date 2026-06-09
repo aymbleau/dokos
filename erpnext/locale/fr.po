@@ -1514,6 +1514,11 @@ msgstr "Compte introuvable"
 msgid "Account number for account {0} is not available.<br> Please setup your Chart of Accounts correctly."
 msgstr "Le numéro de compte du compte {0} n'est pas disponible. <br> Veuillez configurer votre plan de comptes correctement."
 
+#. Description of the purchase_expense_account (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Account to record additional purchase expenses like freight or customs"
+msgstr "Compte pour enregistrer les dépenses d'achat supplémentaires telles que le fret ou les douanes"
+
 #: erpnext/setup/doctype/company/company.js:430
 msgid "Account to use as default bank account in accounting transactions."
 msgstr "Compte bancaire par défaut dans les transactions comptables"
@@ -1525,6 +1530,21 @@ msgstr "Compte de caisse par défaut dans les transactions comptables"
 #: erpnext/setup/doctype/company/company.js:440
 msgid "Account to use as default inter-bank transfer account in internal transfer payment entries."
 msgstr "Compte de virement interne utilisé dans les écritures de paiement."
+
+#. Description of the default_cogs_account (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Account where cost of goods sold will be posted when this item is sold"
+msgstr "Compte sur lequel le coût des marchandises vendues sera comptabilisé lors de la vente de cet article"
+
+#. Description of the income_account (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Account where revenue from selling this item will be credited"
+msgstr "Compte sur lequel les revenus de la vente de cet article seront crédités"
+
+#. Description of the expense_account (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Account where the cost of this item will be debited on purchase"
+msgstr "Compte sur lequel le coût de cet article sera débité lors de l'achat"
 
 #: erpnext/accounts/doctype/account/account.py:445
 msgid "Account with child nodes cannot be converted to ledger"
@@ -8757,6 +8777,12 @@ msgstr "Paramètres d'achats & de ventes"
 msgid "Buying Amount"
 msgstr "Montant acheté"
 
+#. Label of the buying_cost_center (Link) field in DocType 'Item Default'
+#. Label of the vf_buying_cost_center (Read Only) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Buying Cost Center"
+msgstr "Centre de coûts à l'achat"
+
 #. Label of the buying_restrictions_tab (Tab Break) field in DocType 'Supplier'
 #: erpnext/buying/doctype/supplier/supplier.json
 msgid "Buying Restrictions"
@@ -8824,6 +8850,12 @@ msgstr "CC"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 msgid "CC To"
 msgstr "CC à"
+
+#. Label of the default_cogs_account (Link) field in DocType 'Item Default'
+#. Label of the vf_default_cogs_account (Read Only) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "COGS Account"
+msgstr "Compte de coût des marchandises vendues"
 
 #. Option for the 'Instrument' (Select) field in DocType 'Sepa Direct Debit
 #. Settings'
@@ -12781,6 +12813,16 @@ msgstr "Prix de revient basé sur"
 msgid "Cost allocation between finished goods and secondary items should equal 100%"
 msgstr "L'allocation des coûts entre les produits finis et les articles secondaires doit être égale à 100 %"
 
+#. Description of the buying_cost_center (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Cost center used for tracking purchase expenses for this item"
+msgstr "Centre de coûts utilisé pour le suivi des dépenses d'achat de cet article"
+
+#. Description of the selling_cost_center (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Cost center used for tracking sales revenue for this item"
+msgstr "Centre de coûts utilisé pour le suivi des revenus de vente de cet article"
+
 #: erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py:42
 msgid "Cost of Delivered Items"
 msgstr "Coût des Articles Livrés"
@@ -16076,6 +16118,11 @@ msgstr "Devise par défaut de cette société. La comptabilité sera faite avec 
 msgid "Default holiday list"
 msgstr "Liste de jours fériés par défaut."
 
+#. Description of the default_price_list (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Default price list for buying or selling this item"
+msgstr "Liste de prix par défaut pour l'achat ou la vente de cet article"
+
 #: erpnext/setup/doctype/company/company.js:564
 msgid "Default provisional account"
 msgstr "Compte provisoire par défaut"
@@ -16134,6 +16181,11 @@ msgstr "Compte par défaut de gain/perte sur cession d'actifs."
 #: erpnext/setup/doctype/company/company.json
 msgid "Deferred Accounting"
 msgstr "Comptabilité différée"
+
+#. Label of the deferred_accounting_defaults_section (Section Break) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Deferred Accounting Defaults"
+msgstr "Valeurs par défaut de comptabilité différée"
 
 #. Label of the deferred_accounting_settings_section (Section Break) field in
 #. DocType 'Accounts Settings'
@@ -24866,6 +24918,11 @@ msgstr "Secteur d'Activité"
 msgid "Inflow"
 msgstr "Flux entrant"
 
+#. Label of the column_break_general (Column Break) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Inherited Default"
+msgstr "Valeur par défaut héritée"
+
 #: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:573
 msgid "Initial Balance"
 msgstr "Solde initial"
@@ -25417,6 +25474,17 @@ msgstr "Invalide {0} : {1}"
 #: erpnext/setup/install.py:446
 msgid "Inventory"
 msgstr "Inventaire"
+
+#. Label of the default_inventory_account (Link) field in DocType 'Item Default'
+#. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Inventory Account"
+msgstr "Compte de stock"
+
+#. Label of the inventory_account_currency (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Inventory Account Currency"
+msgstr "Devise du compte de stock"
 
 #: erpnext/patches/v15_0/refactor_closing_stock_balance.py:43
 msgid "Inventory Dimension"
@@ -26718,6 +26786,11 @@ msgstr "Le nom de l'article est obligatoire."
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:461
 msgid "Item Out of Stock"
 msgstr "Article en rupture de stock"
+
+#. Label of the column_break_njfg (Column Break) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Item Override"
+msgstr "Valeur spécifique à l'article"
 
 #. Label of a Link in the Buying Workspace
 #. Label of a Link in the Selling Workspace
@@ -39857,6 +39930,12 @@ msgstr "Province du bureau d'enregistrement"
 msgid "Provisional Account"
 msgstr "Compte provisionnel"
 
+#. Label of the default_provisional_account (Link) field in DocType 'Item Default'
+#. Label of the vf_default_provisional_account (Read Only) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Provisional Account (Service)"
+msgstr "Compte provisionnel (service)"
+
 #: erpnext/accounts/report/balance_sheet/balance_sheet.py:161
 #: erpnext/accounts/report/balance_sheet/balance_sheet.py:162
 #: erpnext/accounts/report/balance_sheet/balance_sheet.py:229
@@ -39865,6 +39944,11 @@ msgstr "Compte provisionnel"
 #: erpnext/regional/france/report/balance_sheet/balance_sheet.py:553
 msgid "Provisional Profit / Loss (Credit)"
 msgstr "Bénéfice / Perte (Crédit) Provisoire"
+
+#. Description of the default_provisional_account (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Provisional liability account used for service items before invoice is received"
+msgstr "Compte de passif provisionnel utilisé pour les articles de service avant la réception de la facture"
 
 #: erpnext/regional/france/pappers/api.py:33
 msgid "Public Information"
@@ -39928,6 +40012,11 @@ msgstr "Coût d'achat"
 #: erpnext/assets/report/fixed_asset_register/fixed_asset_register.py:491
 msgid "Purchase Date"
 msgstr "Date d'achat"
+
+#. Label of the purchase_defaults (Section Break) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Purchase Defaults"
+msgstr "Valeurs par défaut à l'achat"
 
 #. Label of the purchase_details_section (Section Break) field in DocType
 #. 'Asset'
@@ -43638,6 +43727,11 @@ msgstr "Surplus de ré-évaluation"
 msgid "Revenue"
 msgstr "Revenu"
 
+#. Label of the deferred_revenue_account (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Revenue Account"
+msgstr "Compte de produits constatés d'avance"
+
 #. Label of the reversal_date (Date) field in DocType 'Adjustment Entry'
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
 msgid "Reversal Date"
@@ -45475,6 +45569,11 @@ msgstr "Montant des ventes"
 msgid "Sales Analytics"
 msgstr "Analyse des ventes"
 
+#. Label of the selling_defaults (Section Break) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Sales Defaults"
+msgstr "Valeurs par défaut à la vente"
+
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:131
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:217
 msgid "Sales Expenses"
@@ -47178,6 +47277,12 @@ msgstr "Ventes"
 #: erpnext/accounts/report/gross_profit/gross_profit.py:361
 msgid "Selling Amount"
 msgstr "Montant vendu"
+
+#. Label of the selling_cost_center (Link) field in DocType 'Item Default'
+#. Label of the vf_selling_cost_center (Read Only) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Selling Cost Center"
+msgstr "Centre de coûts à la vente"
 
 #. Name of the Number Card'Selling Price Lists'
 #: erpnext/buying/number_card/selling_price_lists/selling_price_lists.json
@@ -49774,6 +49879,11 @@ msgstr "Mise à jour du stock non autorisée"
 #: erpnext/setup/doctype/incoterm/incoterm.json
 msgid "Stock User"
 msgstr "Chargé des stocks"
+
+#. Description of the default_inventory_account (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Stock account where inventory value for this item will be tracked"
+msgstr "Compte de stock où sera suivie la valeur en stock de cet article"
 
 #. Label of the stock_tab (Tab Break) field in DocType 'Company'
 #: erpnext/setup/doctype/company/company.json
@@ -53419,6 +53529,11 @@ msgstr "Cet abonnement n'est pas encore actif.<br>Vous pouvez l'activer en cliqu
 msgid "This subscription will be cancelled on {0}"
 msgstr "Cet abonnement sera annulé le {0}"
 
+#. Description of the default_supplier (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "This supplier will be auto-selected in new purchase transactions"
+msgstr "Ce fournisseur sera sélectionné automatiquement dans les nouvelles transactions d'achat"
+
 #: banking/src/components/features/BankReconciliation/BankTransactionUnreconcileModalBody.tsx:52
 msgid "This transaction has been reconciled with the following document(s):"
 msgstr "Cette transaction a été rapprochée avec le(s) document(s) suivant(s) :"
@@ -56765,6 +56880,11 @@ msgstr "Utilisé pour Plan de Production"
 #: erpnext/buying/doctype/supplier/supplier.json
 msgid "Used for inter-company transactions"
 msgstr "Utilisé pour les transactions intersociétés"
+
+#. Description of the purchase_expense_contra_account (Link) field in DocType 'Item Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Used to balance the books when recording extra purchase costs"
+msgstr "Utilisé pour équilibrer les comptes lors de l'enregistrement de coûts d'achat supplémentaires"
 
 #. Description of the 'Tax Withholding Group' (Link) field in DocType
 #. 'Supplier'
