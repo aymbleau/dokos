@@ -2,6 +2,8 @@
 # License: GNU General Public License v3. See license.txt
 
 
+from __future__ import annotations
+
 from collections import defaultdict
 from json import loads
 from typing import TYPE_CHECKING, Optional
@@ -1683,7 +1685,7 @@ def repost_gle_for_stock_vouchers(
 	posting_date: str,
 	company: str | None = None,
 	warehouse_account=None,
-	repost_doc: Optional["RepostItemValuation"] = None,
+	repost_doc: RepostItemValuation | None = None,
 ):
 	from erpnext.accounts.general_ledger import toggle_debit_credit_if_negative
 

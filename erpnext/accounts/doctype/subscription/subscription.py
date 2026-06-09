@@ -1,6 +1,8 @@
 # Copyright (c) 2021, Dokos SAS and Contributors
 # For license information, please see license.txt
 
+from __future__ import annotations
+
 import copy
 from typing import TYPE_CHECKING, Any
 
@@ -406,7 +408,7 @@ def get_subscription_updates(name: str) -> None:
 
 
 @frappe.whitelist()
-def get_payment_entry(name: str) -> "PaymentEntry":
+def get_payment_entry(name: str) -> PaymentEntry:
 	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
 	return SubscriptionPaymentEntryGenerator(subscription).create_payment()
 
