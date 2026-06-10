@@ -881,10 +881,13 @@ class ReceivablePayableReport:
 		if match_conditions := build_qb_match_conditions("Payment Ledger Entry"):
 			query = query.where(Criterion.all(match_conditions))
 
+		# @dokos: add voucher_no as a final tiebreaker so vouchers sharing the same
+		# party/posting_date (e.g. an invoice and its credit note) keep a deterministic
+		# order instead of relying on the DB's physical row order.
 		if self.filters.get("group_by_party"):
-			query = query.orderby(self.ple.party, self.ple.posting_date)
+			query = query.orderby(self.ple.party, self.ple.posting_date, self.ple.voucher_no)
 		else:
-			query = query.orderby(self.ple.posting_date, self.ple.party)
+			query = query.orderby(self.ple.posting_date, self.ple.party, self.ple.voucher_no)
 
 		self.ple_query = query
 
