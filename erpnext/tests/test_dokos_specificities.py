@@ -18,6 +18,8 @@ Accounting / GL
 - Unique-journal-in-transaction validation                 -> accounting_journal/test_accounting_journal.py
 - "No deletion allowed" on submitted vouchers              -> controllers/tests/test_accounts_controller.py
 - update_cost_center skips number validation on merge       -> HERE (TestDokosCostCenterMerge)
+- validate_accounting_journals() wired into JE.validate()   -> HERE (TestDokosJournalEntryServiceExtraction)
+- JE reference validator keeps _() i18n wrappers (FR)       -> HERE (TestDokosJournalEntryServiceExtraction)
 
 Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 - get_item_tax_map returns list[dict] with "account"       -> HERE (TestDokosTaxModel)
@@ -83,6 +85,7 @@ Regional / France (VAT on payments — TVA sur encaissements)
 """
 
 import contextlib
+import inspect
 import types
 from unittest.mock import patch
 
@@ -323,6 +326,39 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		supplier_meta = frappe.get_meta("Supplier")
 		for field in ("activities_tab", "notes_tab", "pricing_tab"):
 			self.assertTrue(supplier_meta.has_field(field), f"Supplier.{field} missing")
+
+
+class TestDokosJournalEntryServiceExtraction(ERPNextTestSuite):
+	"""@dokos: the Journal Entry service-extraction refactor (PR #55767) rewrote
+	``validate()`` and extracted reference validation into a service from a standard-ERPNext
+	base. Two @dokos behaviours were dropped: the ``validate_accounting_journals()`` call
+	was removed from ``validate()`` while the method stayed defined (Mode A — silent: the
+	unique-journal warning never fires again), and the reference validator stopped wrapping
+	the party-field labels / reference type in ``_()`` (Mode B — FR-market i18n regression,
+	origin dokos/dokos!601)."""
+
+	def test_validate_accounting_journals_wired_into_validate(self):
+		# Mode A: the method still exists but the @dokos call site in validate() was
+		# dropped, so the "entries linked to different journals" guard never ran.
+		from erpnext.accounts.doctype.journal_entry.journal_entry import JournalEntry
+
+		self.assertTrue(callable(getattr(JournalEntry, "validate_accounting_journals", None)))
+		self.assertIn(
+			"self.validate_accounting_journals()",
+			inspect.getsource(JournalEntry.validate),
+			"validate() no longer calls the @dokos validate_accounting_journals()",
+		)
+
+	def test_reference_validator_keeps_i18n_wrappers(self):
+		# Mode B: party-field labels and reference type must stay translated for the
+		# FR market; the refactor dropped the _() wrappers in the throw.
+		from erpnext.accounts.doctype.journal_entry.services.reference_validator import (
+			JournalEntryReferenceValidator,
+		)
+
+		src = inspect.getsource(JournalEntryReferenceValidator._validate_invoice_party_and_account)
+		for fragment in ("_(party_fields[0])", "_(party_fields[1])", "_(row.reference_type)"):
+			self.assertIn(fragment, src, f"i18n wrapper {fragment} dropped from reference validator")
 
 
 class TestDokosSubscriptionMapping(ERPNextTestSuite):
