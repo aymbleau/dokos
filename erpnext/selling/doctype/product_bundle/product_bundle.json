@@ -69,9 +69,12 @@
   },
   {
    "default": "0",
+   "description": "A disabled Product Bundle cannot be selected in transactions.",
    "fieldname": "disabled",
    "fieldtype": "Check",
-   "label": "Disabled"
+   "in_standard_filter": 1,
+   "label": "Disabled",
+   "no_copy": 1
   },
   {
    "fieldname": "column_break_eonk",
@@ -87,7 +90,7 @@
  "icon": "boxes",
  "idx": 1,
  "links": [],
- "modified": "2025-03-06 11:46:14.675103",
+ "modified": "2026-06-10 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Product Bundle",
