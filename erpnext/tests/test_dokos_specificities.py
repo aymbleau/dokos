@@ -24,6 +24,7 @@ Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 - get_default_taxes_and_charges prefers tax_category        -> HERE (TestDokosTaxModel)
 - append_taxes_from_item_tax_template consumes the list     -> HERE (TestDokosTaxModel)
 - add_taxes_from_tax_template consumes the list + NOT_APPLICABLE -> HERE (TestDokosTaxModel)
+- add_taxes_from_item_template preserves per-row add_deduct_tax -> HERE (TestDokosTaxModel)
 - tax_category threaded into party/advance accounts         -> {sales,purchase}_invoice/test_down_payment.py
 
 Down payments (acompte)
@@ -173,6 +174,39 @@ class TestDokosTaxModel(ERPNextTestSuite):
 		self.assertIn(vat, account_heads)
 		# @dokos: NOT_APPLICABLE_TAX ("N/A") rows are skipped, not booked at rate 0
 		self.assertNotIn("_Test Account Service Tax - _TC", account_heads)
+
+	def test_add_taxes_from_item_template_preserves_add_deduct_tax(self):
+		"""@dokos: add_taxes_from_item_template must build the tax row from the list[dict]
+		entry (account/add_deduct_tax/description/included_in_print_rate), not from upstream's
+		`tax_head` dict key. A "Deduct" line must stay "Deduct" — relying on the child-doctype
+		default would silently turn it into "Add" and flip its GL sign (FR VAT-on-payments)."""
+		vat = "_Test Account VAT - _TC"
+		pinv = frappe.new_doc("Purchase Invoice")
+		pinv.company = "_Test Company"
+		# Purchase Taxes and Charges carries add_deduct_tax (Sales does not).
+		item_details = frappe._dict(
+			item_tax_rate=frappe.as_json(
+				[
+					{
+						"account": vat,
+						"rate": 10,
+						"add_deduct_tax": "Deduct",
+						"description": "Reverse charge VAT",
+						"included_in_print_rate": 1,
+					}
+				]
+			)
+		)
+		with _setting("add_taxes_from_item_tax_template", 1):
+			pinv.add_taxes_from_item_template(frappe._dict(), item_details)
+
+		rows = [t for t in pinv.get("taxes") if t.account_head == vat]
+		self.assertTrue(rows, "Dokos list[dict] item_tax_rate should add a tax row")
+		row = rows[0]
+		self.assertEqual(row.charge_type, "On Net Total")
+		# @dokos: per-row values preserved, not reset to the child-doctype defaults
+		self.assertEqual(row.add_deduct_tax, "Deduct")
+		self.assertEqual(row.included_in_print_rate, 1)
 
 
 class TestDokosProductBundle(ERPNextTestSuite):

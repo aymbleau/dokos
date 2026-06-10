@@ -474,8 +474,19 @@ class TransactionBase(StatusUpdater):
 					child_doctype = self.get_table_field_doctype("taxes")
 					child = frappe.new_doc(child_doctype, parent_doc=self, parentfield="taxes")
 					child.charge_type = "On Net Total"
-					child.account_head = tax_head
+					# @dokos: row is a list[dict] entry keyed by "account" (not upstream's `tax_head`)
+					child.account_head = item_tax_template_row["account"]
 					child.rate = 0
+					# @dokos: item_tax_rate rows carry per-row add_deduct_tax / description /
+					# included_in_print_rate (list[dict] tax model). Preserve them instead of
+					# relying on the child-doctype default — otherwise a "Deduct" line silently
+					# becomes "Add" (flipping its GL sign, used by FR VAT-on-payments) and an
+					# inclusive tax loses its included_in_print_rate flag.
+					if item_tax_template_row.get("add_deduct_tax"):
+						child.add_deduct_tax = item_tax_template_row["add_deduct_tax"]
+					if item_tax_template_row.get("description"):
+						child.description = item_tax_template_row["description"]
+					child.included_in_print_rate = item_tax_template_row.get("included_in_print_rate", 0)
 					self.append("taxes", child)
 
 	def set_rate_based_on_price_list(self, item_obj: object, item_details: dict) -> None:
