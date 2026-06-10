@@ -49,9 +49,14 @@ frappe.ui.form.on("Subscription", {
 		frm.trigger("render_overview");
 	},
 
-	build_action_menu(frm) {
-		frm.page.clear_actions_menu();
-		if (frm.is_new()) return;
+	refresh: function (frm) {
+		if (frm.is_new()) {
+			// The field wrapper is reused across docs; clear any stale heatmap.
+			frm.get_field("billing_heatmap").$wrapper.empty();
+			return;
+		}
+
+		frm.trigger("render_billing_heatmap");
 
 		const { status, cancellation_date, name } = frm.doc;
 
@@ -335,150 +340,88 @@ frappe.ui.form.on("Subscription Plan Detail", {
 			frappe.model.set_value(cdt, cdn, "uom", item.sales_uom || item.stock_uom);
 		});
 	},
+
+	render_billing_heatmap: function (frm) {
+		frm.call("get_billing_heatmap").then((r) => {
+			if (!r.message || !r.message.length) return;
+			render_heatmap(frm.get_field("billing_heatmap").$wrapper, r.message, frm.doc);
+		});
+	},
 });
 
-function render_subscription_overview(frm) {
-	const wrapper = frm.fields_dict.subscription_overview_html?.wrapper;
-	if (!wrapper) return;
-	wrapper.innerHTML = "";
+// Status -> colour and label for the calendar heatmap. Keys are Title-case to
+// match the value frappe-charts shows in its hover tooltip.
+const HEATMAP_COLORS = {
+	Paid: "#39d353",
+	Unpaid: "#388bfd",
+	Overdue: "#f0883e",
+	Cancelled: "#f85149",
+	Refunded: "#a371f7",
+	Planned: "#87ceeb",
+};
 
-	const d = (date) => (date ? frappe.datetime.str_to_user(date) : "—");
-	const curr = (v) => format_currency(v || 0, frm.doc.currency);
+// Days inside the window but outside the subscription's active span stay faded.
+const EMPTY_COLOR = "#ebedf0";
 
-	let progress = 0;
-	let daysLeft = null;
+function title_case(status) {
+	return status.charAt(0).toUpperCase() + status.slice(1);
+}
 
-	if (frm.doc.current_invoice_start && frm.doc.current_invoice_end) {
-		const start = new Date(frm.doc.current_invoice_start);
-		const end = new Date(frm.doc.current_invoice_end);
-		const now = new Date();
-		const total = end - start;
-		const elapsed = now - start;
-		progress = Math.min(Math.max((elapsed / total) * 100, 0), 100);
+function render_heatmap($wrapper, days, doc) {
+	const data_points = {};
+	days.forEach((day) => {
+		data_points[day.date] = title_case(day.status);
+	});
 
-		const msLeft = end - now;
-		if (msLeft > 0) {
-			daysLeft = Math.ceil(msLeft / (1000 * 60 * 60 * 24));
-		}
-	}
+	$wrapper.empty();
+	const chart_el = $('<div class="subscription-billing-heatmap"></div>').appendTo($wrapper)[0];
 
-	const progressBarColor =
-		progress >= 90 ? "var(--red-500)" : progress >= 70 ? "var(--orange-500)" : "var(--blue-500)";
+	new frappe.Chart(chart_el, {
+		type: "heatmap",
+		data: {
+			dataPoints: data_points,
+			start: new Date(days[0].date),
+			end: new Date(days[days.length - 1].date),
+		},
+		discreteDomains: 1,
+		showLegend: 0,
+		// frappe-charts only does an intensity scale; we recolour each square by
+		// its own status below, so the scale colours are placeholders.
+		colors: ["#ebedf0", "#ebedf0", "#ebedf0", "#ebedf0", "#ebedf0"],
+	});
 
-	if (frm.is_new()) {
-		wrapper.innerHTML = `
-			<div class="dk-new-hint">
-				<span class="text-muted">${__("Save the subscription to see its overview.")}</span>
-			</div>`;
-		return;
-	}
+	// Paint every day square with its status colour (data-value holds the status).
+	// The chart re-renders once for its entry animation, so repaint on each redraw.
+	const within_subscription = (date) =>
+		(!doc.start_date || date >= doc.start_date) && (!doc.end_date || date <= doc.end_date);
 
-	const cancellationBanner = frm.doc.cancellation_date
-		? `
-		<div class="dk-alert dk-alert-warning">
-			<i class="fa fa-calendar-times-o"></i>
-			${__("Scheduled to cancel on")} <strong>${d(frm.doc.cancellation_date)}</strong>
-		</div>`
-		: "";
+	const paint = () =>
+		chart_el.querySelectorAll("[data-date]").forEach((square) => {
+			const status = square.getAttribute("data-value");
+			if (status === "Planned" && !within_subscription(square.getAttribute("data-date"))) {
+				// Outside the subscription's span: render blank and drop the status so the
+				// hover tooltip shows only the date, not "Planned".
+				square.setAttribute("fill", EMPTY_COLOR);
+				square.setAttribute("data-value", "");
+				return;
+			}
+			square.setAttribute("fill", HEATMAP_COLORS[status] || EMPTY_COLOR);
+		});
 
-	const trialBanner =
-		frm.doc.status === "Trial" && frm.doc.trial_period_end
-			? `
-		<div class="dk-alert dk-alert-info">
-			<i class="fa fa-hourglass-half"></i>
-			${__("Trial period ends on")} <strong>${d(frm.doc.trial_period_end)}</strong>
-		</div>`
-			: "";
+	paint();
+	new MutationObserver(paint).observe(chart_el, { childList: true, subtree: true });
 
-	const adjustBtn =
-		frm.doc.current_invoice_end && frm.doc.status !== "Cancelled"
-			? `
-		<button
-			class="btn btn-xs btn-default dk-cycle-adjust-btn"
-			onclick="cur_frm.trigger('modify_current_invoicing_end_date')"
-			title="${__("Adjust the current billing cycle end date")}">
-			<i class="fa fa-pencil"></i> ${__("Adjust Cycle End")}
-		</button>`
-			: "";
+	const legend = Object.keys(HEATMAP_COLORS)
+		.map(
+			(status) =>
+				`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px;">
+					<span style="width:11px;height:11px;border-radius:2px;background:${HEATMAP_COLORS[status]};"></span>
+					${__(status)}
+				</span>`
+		)
+		.join("");
 
-	const daysLeftLabel =
-		daysLeft !== null
-			? `
-		<span class="dk-days-left">${daysLeft} ${__("days left")}</span>`
-			: "";
-
-	const outstandingBadge =
-		frm.doc.outstanding_amount > 0
-			? `
-		<span class="indicator-pill red" style="margin-left: 8px;">
-			${__("Outstanding")}: ${curr(frm.doc.outstanding_amount)}
-		</span>`
-			: "";
-
-	wrapper.innerHTML = `
-		<div class="dk-overview-root">
-
-			${cancellationBanner}
-			${trialBanner}
-
-			<div class="dk-overview-grid dk-overview-top">
-
-				<div class="dk-overview-card dk-card-status">
-					<div class="dk-card-header">${__("Status")}</div>
-					<div class="dk-card-body" style="display:flex; align-items:center; gap:8px;">
-						<span style="font-size: var(--text-sm);">
-							${__(frm.doc.status)}
-						</span>
-						${outstandingBadge}
-					</div>
-					<div class="dk-card-sub">
-						${__("Since")} ${d(frm.doc.start)}
-					</div>
-				</div>
-
-				<div class="dk-overview-card">
-					<div class="dk-card-header">${__("Plans Total")}</div>
-					<div class="dk-card-body dk-amount">${curr(frm.doc.total)}</div>
-					<div class="dk-card-sub">${__("Before discounts & taxes")}</div>
-				</div>
-
-				<div class="dk-overview-card">
-					<div class="dk-card-header">${__("Grand Total")}</div>
-					<div class="dk-card-body dk-amount dk-amount-grand">${curr(frm.doc.grand_total)}</div>
-					<div class="dk-card-sub">${__("Per billing period")}</div>
-				</div>
-
-			</div>
-
-			<div class="dk-overview-card dk-card-cycle">
-				<div class="dk-cycle-header">
-					<div>
-						<div class="dk-card-header">${__("Current Billing Cycle")}</div>
-						<div class="dk-cycle-dates">
-							<span>${d(frm.doc.current_invoice_start)}</span>
-							<span class="dk-cycle-arrow">→</span>
-							<span>${d(frm.doc.current_invoice_end)}</span>
-						</div>
-					</div>
-					<div style="display:flex; align-items:center; gap: 12px;">
-						${daysLeftLabel}
-						${adjustBtn}
-					</div>
-				</div>
-				<div class="dk-progress-track">
-					<div
-						class="dk-progress-fill"
-						style="width:${progress}%; background:${progressBarColor};"
-						title="${Math.round(progress)}% ${__("elapsed")}">
-					</div>
-				</div>
-				<div class="dk-progress-labels">
-					<span class="dk-stat-label">${d(frm.doc.current_invoice_start)}</span>
-					<span class="dk-stat-label">${Math.round(progress)}% ${__("elapsed")}</span>
-					<span class="dk-stat-label">${d(frm.doc.current_invoice_end)}</span>
-				</div>
-			</div>
-
-		</div>
-	`;
+	$(`<div style="margin-top:8px;font-size:11px;color:var(--text-muted);">${legend}</div>`).appendTo(
+		$wrapper
+	);
 }
