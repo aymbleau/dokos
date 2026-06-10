@@ -1,6 +1,8 @@
 # Copyright (c) 2023, Dokos SAS and contributors
 # For license information, please see license.txt
 
+from __future__ import annotations
+
 import datetime
 
 import frappe.utils
