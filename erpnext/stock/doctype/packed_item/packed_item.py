@@ -503,6 +503,7 @@ def get_items_from_product_bundle(row: str):
 	parent item's active version.
 	"""
 	row, items = ItemDetailsCtx(json.loads(row)), []
+	frappe.has_permission("Product Bundle", "read", row.get("product_bundle"), throw=True)
 
 	# @dokos: the buying dialog passes the picked version's document name as
 	# ``product_bundle``; ``item_code`` stays the legacy contract, resolving the
