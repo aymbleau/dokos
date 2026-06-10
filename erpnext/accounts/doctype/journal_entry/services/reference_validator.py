@@ -99,9 +99,15 @@ class JournalEntryReferenceValidator:
 		if self.doc.voucher_type == "Exchange Gain Or Loss":
 			return
 		if against_party != cstr(row.party) or party_account != row.account:
+			# @dokos: keep the party-field labels and reference type translated
+			# (dokos/dokos!601) — the FR market needs the localized message.
 			frappe.throw(
 				_("Row {0}: Party / Account does not match with {1} / {2} in {3} {4}").format(
-					row.idx, party_fields[0], party_fields[1], row.reference_type, row.reference_name
+					row.idx,
+					_(party_fields[0]),
+					_(party_fields[1]),
+					_(row.reference_type),
+					row.reference_name,
 				)
 			)
 
