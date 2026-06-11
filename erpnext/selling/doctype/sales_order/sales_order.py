@@ -338,11 +338,12 @@ class SalesOrder(SellingController):
 			d.transaction_date = self.transaction_date
 			d.projected_qty = bin_data.get((d.item_code, d.warehouse), 0.0)
 
-	def product_bundle_has_stock_item(self, product_bundle):
-		"""Returns true if the active bundle for `product_bundle` (a parent item code) has a stock item"""
+	def product_bundle_has_stock_item(self, item_code, product_bundle_name=None):
+		"""Returns true if the bundle used for `item_code` has a stock item"""
 		from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
 
-		bundle_name = get_active_product_bundle(product_bundle)
+		# @dokos: a row can pin a specific submitted version; fall back to the active one
+		bundle_name = product_bundle_name or get_active_product_bundle(item_code)
 		if not bundle_name:
 			return False
 
@@ -415,8 +416,10 @@ class SalesOrder(SellingController):
 				(
 					frappe.get_cached_value("Item", d.item_code, "is_stock_item") == 1
 					or (
-						self.has_product_bundle(d.item_code)
-						and self.product_bundle_has_stock_item(d.product_bundle_name or d.item_code)
+						# @dokos: rows resolved by validate_items_product_bundle carry the
+						# exact bundle version in product_bundle_name
+						(d.product_bundle_name or self.has_product_bundle(d.item_code))
+						and self.product_bundle_has_stock_item(d.item_code, d.product_bundle_name)
 					)
 				)
 				and not d.warehouse
