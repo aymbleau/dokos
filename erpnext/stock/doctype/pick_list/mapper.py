@@ -268,7 +268,7 @@ def add_product_bundles_to_target(pick_list, target_doc, item_mapper, sales_orde
 	product_bundle_qty_map = pick_list._get_product_bundle_qty_map(product_bundles.values())
 
 	for so_row, value in product_bundles.items():
-		bundle_items = product_bundle_qty_map.get((value.item_code, value.product_bundle_name))  # @dokos
+		bundle_items = product_bundle_qty_map.get((value.item_code, value.product_bundle))  # @dokos
 		if not bundle_items:
 			continue
 

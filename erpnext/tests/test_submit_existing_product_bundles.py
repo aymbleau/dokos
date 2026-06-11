@@ -108,9 +108,14 @@ class TestSubmitExistingProductBundles(ERPNextTestSuite):
 		self.assertEqual(active_child, child_primary)
 
 	def test_patch_rename_updates_transaction_links(self):  # @dokos
-		"""Transaction rows reference bundles by name via the ``product_bundle_name``
-		Link field; the rename must carry those references over."""
+		"""Transaction rows referenced bundles by name via the legacy
+		``product_bundle_name`` Link field; the rename must carry those references
+		over and the patch must copy them into the new ``product_bundle`` field."""
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		if not frappe.db.has_column("Sales Order Item", "product_bundle_name"):
+			# fresh install: the legacy column never existed, nothing to migrate
+			self.skipTest("legacy product_bundle_name column not present")
 
 		parent = make_item("_Test Patch PB Link Parent", {"is_stock_item": 0, "is_sales_item": 1}).name
 		child = make_item("_Test Patch PB Link Child", {"is_stock_item": 1}).name
@@ -118,12 +123,14 @@ class TestSubmitExistingProductBundles(ERPNextTestSuite):
 
 		so = make_sales_order(item_code=child, qty=1, do_not_submit=True)
 		# recreate the legacy state straight in the DB: a row holding the bundle's name
-		frappe.db.set_value(
-			"Sales Order Item", so.items[0].name, "product_bundle_name", legacy, update_modified=False
+		frappe.db.sql(
+			"update `tabSales Order Item` set product_bundle_name = %s where name = %s",
+			(legacy, so.items[0].name),
 		)
 
 		execute()
 
-		migrated = frappe.db.get_value("Sales Order Item", so.items[0].name, "product_bundle_name")
+		# the per-row choice was copied to the new field, then followed the rename
+		migrated = frappe.db.get_value("Sales Order Item", so.items[0].name, "product_bundle")
 		self.assertTrue(migrated and migrated.startswith("PB-"))
 		self.assertEqual(frappe.db.get_value("Product Bundle", migrated, "new_item_code"), parent)

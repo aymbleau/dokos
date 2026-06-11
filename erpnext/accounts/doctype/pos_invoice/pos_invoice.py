@@ -415,7 +415,7 @@ class POSInvoice(SalesInvoice):
 			if not d.serial_and_batch_bundle:
 				# @dokos: check the bundle version selected on the row, not only the active one
 				bundle_name = get_product_bundle_name(
-					d.item_code, product_bundle_name=d.get("product_bundle_name") or ""
+					d.item_code, product_bundle_name=d.get("product_bundle") or ""
 				)
 				if bundle_name:
 					(
@@ -973,8 +973,8 @@ class POSInvoice(SalesInvoice):
 
 
 @frappe.whitelist()
-def get_stock_availability(item_code: str | None, warehouse: str, product_bundle_name: str = ""):
-	# @dokos: optional product_bundle_name selects the bundle version to check
+def get_stock_availability(item_code: str | None, warehouse: str, product_bundle: str = ""):
+	# @dokos: optional product_bundle selects the bundle version to check
 	if frappe.db.get_value("Item", item_code, "is_stock_item"):
 		is_stock_item = True
 		bin_qty = get_bin_qty(item_code, warehouse)
@@ -983,7 +983,7 @@ def get_stock_availability(item_code: str | None, warehouse: str, product_bundle
 		return bin_qty - pos_sales_qty, is_stock_item, is_negative_stock_allowed(item_code=item_code)
 	else:
 		is_stock_item = True
-		bundle_name = get_product_bundle_name(item_code, product_bundle_name=product_bundle_name or "")
+		bundle_name = get_product_bundle_name(item_code, product_bundle_name=product_bundle or "")
 		if bundle_name:
 			return (
 				get_bundle_availability(item_code, warehouse, product_bundle_name=bundle_name),

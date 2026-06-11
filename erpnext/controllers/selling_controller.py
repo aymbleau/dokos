@@ -11,7 +11,6 @@ from erpnext.controllers.accounts_controller import get_taxes_and_charges
 from erpnext.controllers.sales_and_purchase_return import get_rate_for_return, is_batch_expired
 from erpnext.controllers.stock_controller import StockController
 from erpnext.stock.doctype.item.item import set_item_default
-from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle
 from erpnext.stock.get_item_details import (
 	GROSS_PROFIT_CALCULATION_RULES,
 	get_bin_details,
@@ -64,7 +63,6 @@ class SellingController(StockController):
 	def validate(self):
 		super().validate()
 		self.validate_items()
-		self.validate_items_product_bundle()
 		if not (self.get("is_debit_note") or self.get("is_return")):
 			self.validate_max_discount()
 		self.validate_selling_price()
@@ -357,7 +355,8 @@ class SellingController(StockController):
 	def get_item_list(self):
 		il = []
 		for d in self.get("items"):
-			if d.product_bundle_name or self.has_product_bundle(d.item_code):
+			# @dokos: a row may use a non-active bundle version recorded in product_bundle
+			if d.get("product_bundle") or self.has_product_bundle(d.item_code):
 				for p in self.get("packed_items"):
 					if p.parent_detail_docname == d.name and p.parent_item == d.item_code:
 						# the packing details table's qty is already multiplied with parent's qty
@@ -951,19 +950,6 @@ class SellingController(StockController):
 		from erpnext.controllers.buying_controller import validate_item_type
 
 		validate_item_type(self, "is_sales_item", _("sales"))
-
-	def validate_items_product_bundle(self):
-		for item in self.items:
-			bundle = None
-			if item.get("product_bundle_name"):
-				# Keep an explicitly chosen submitted version (it may not be the active
-				# one); a stale or mismatched choice self-heals to the active version.
-				bundle = get_product_bundle(item.item_code, product_bundle_name=item.product_bundle_name)
-			elif self.has_product_bundle(item.item_code):
-				bundle = get_product_bundle(item.item_code)
-
-			# If there is a bundle, write its name, if not clear the field.
-			item.product_bundle_name = bundle.name if bundle else None
 
 	def validate_recurring_items(self):
 		if self.recurrence_period:
