@@ -211,33 +211,6 @@ def reset_packing_list(doc):
 	return reset_table
 
 
-def get_product_bundle_items(item_code="", *, product_bundle_name=""):
-	# @dokos: resolve to a specific submitted version when a name is given
-	product_bundle_name = get_product_bundle_name(item_code, product_bundle_name=product_bundle_name)
-	if not product_bundle_name:
-		return []
-
-	product_bundle = frappe.qb.DocType("Product Bundle")
-	product_bundle_item = frappe.qb.DocType("Product Bundle Item")
-
-	query = (
-		frappe.qb.from_(product_bundle_item)
-		.join(product_bundle)
-		.on(product_bundle_item.parent == product_bundle.name)
-		.select(
-			product_bundle_item.item_code,
-			product_bundle_item.qty,
-			product_bundle_item.uom,
-			product_bundle_item.description,
-			product_bundle.editable_bundle_item_rates,
-		)
-		.where(product_bundle.name == product_bundle_name)
-		.orderby(product_bundle_item.idx)
-	)
-
-	return query.run(as_dict=True)
-
-
 def get_product_bundle_items_by_name(bundle_name):
 	"Component rows of a specific Product Bundle version."
 	product_bundle_item = frappe.qb.DocType("Product Bundle Item")
@@ -496,19 +469,34 @@ def on_doctype_update():
 
 @frappe.whitelist()
 def get_items_from_product_bundle(row: str):
+	"""Item details for each component of a Product Bundle.
+
+	``row.product_bundle`` selects a specific version by document name (the buying
+	dialog passes this); ``row.item_code`` is the legacy contract, resolving the
+	parent item's active version.
+	"""
+	from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
+
 	row, items = ItemDetailsCtx(json.loads(row)), []
 
-	# @dokos: the dialog passes the selected bundle's document name; resolve the
-	# parent item from the (submitted) bundle version
-	bundle_name = row.get("product_bundle") or row.get("item_code")
-	bundle = frappe.db.get_value(
-		"Product Bundle", {"name": bundle_name, "docstatus": 1}, ["name", "new_item_code"], as_dict=True
-	)
-	if not bundle:
-		frappe.throw(_("Product Bundle {0} not found").format(frappe.bold(bundle_name)))
-	frappe.has_permission("Product Bundle", "read", doc=bundle.name, throw=True)
+	# @dokos: the buying dialog passes the picked version's document name as
+	# ``product_bundle``; ``item_code`` stays the legacy contract, resolving the
+	# parent item's active (submitted, enabled) version.
+	if bundle_name := row.get("product_bundle"):
+		frappe.has_permission("Product Bundle", "read", bundle_name, throw=True)
+		bundle = frappe.db.get_value("Product Bundle", bundle_name, ["docstatus", "disabled"], as_dict=True)
+		if not bundle or bundle.docstatus != 1:
+			frappe.throw(_("Product Bundle {0} is not submitted").format(frappe.bold(bundle_name)))
+		if bundle.disabled:
+			frappe.throw(
+				_("Product Bundle {0} is disabled and cannot be used in transactions.").format(
+					frappe.bold(bundle_name)
+				)
+			)
+	elif bundle_name := get_active_product_bundle(row.get("item_code")):
+		frappe.has_permission("Product Bundle", "read", bundle_name, throw=True)
 
-	bundled_items = get_product_bundle_items(bundle.new_item_code, product_bundle_name=bundle.name)
+	bundled_items = get_product_bundle_items_by_name(bundle_name) if bundle_name else []
 	for item in bundled_items:
 		row.update(
 			{
