@@ -42,12 +42,13 @@ class PackingService:
 
 	def get_product_bundle_list(self) -> list[str]:
 		items_list = [item.item_code for item in self.doc.items]
-		# @dokos: a Product Bundle's name is not its new_item_code when several bundles
-		# share one item_code (name becomes "<new_item_code>-<hash>"), so we must pluck
-		# new_item_code here -- the callers compare the result against item.item_code.
+		# @dokos: a Product Bundle's name is not its new_item_code (versioned "PB-..."
+		# names), so we must pluck new_item_code here -- the callers compare the result
+		# against item.item_code. Any submitted version counts: a row may have been
+		# packed from a version that is no longer the active one.
 		return frappe.db.get_all(
 			"Product Bundle",
-			filters={"new_item_code": ["in", set(items_list)], "disabled": 0},
+			filters={"new_item_code": ["in", set(items_list)], "docstatus": 1},
 			pluck="new_item_code",
 		)
 

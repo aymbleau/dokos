@@ -214,68 +214,63 @@ class TestDokosTaxModel(ERPNextTestSuite):
 
 
 class TestDokosProductBundle(ERPNextTestSuite):
+	@staticmethod
+	def _make_bundle_version(bundle_item, component, qty=1):
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "Product Bundle",
+					"new_item_code": bundle_item,
+					"items": [{"item_code": component, "qty": qty}],
+				}
+			)
+			.insert(ignore_permissions=True)
+			.submit()
+		)
+
 	def test_is_product_bundle_by_item_code_and_name(self):
 		"""@dokos: is_product_bundle supports lookup by product_bundle_name in
-		addition to item_code (delegates to get_product_bundle_name)."""
+		addition to item_code, resolving any *submitted* version -- not only the
+		active one -- so rows that selected a superseded version keep working."""
 		from erpnext.stock.doctype.packed_item.packed_item import is_product_bundle
 
 		bundle_item = _ensure_item("_Test Dokos Bundle Item", is_stock_item=0)
 		component = _ensure_item("_Test Dokos Bundle Component")
-		bundle = _ensure(
-			"Product Bundle",
-			{"new_item_code": bundle_item},
-			defaults={"items": [{"item_code": component, "qty": 1}]},
-		)
+		first = self._make_bundle_version(bundle_item, component, qty=1)
+		second = self._make_bundle_version(bundle_item, component, qty=2)
+
+		# submitting the second version deactivated the first one
+		self.assertEqual(frappe.db.get_value("Product Bundle", first.name, "is_active"), 0)
+		self.assertEqual(frappe.db.get_value("Product Bundle", second.name, "is_active"), 1)
 
 		self.assertTrue(is_product_bundle(bundle_item))
-		# @dokos: product_bundle_name disambiguates when supplied alongside the item code
-		self.assertTrue(is_product_bundle(bundle_item, product_bundle_name=bundle))
+		# @dokos: a non-active submitted version is still resolvable by name
+		self.assertTrue(is_product_bundle(bundle_item, product_bundle_name=first.name))
 		self.assertFalse(is_product_bundle("_Test Dokos Bundle Component"))
 
 	def test_delivery_note_packing_list_keyed_by_item_code(self):
 		"""@dokos: PackingService.get_product_bundle_list must return new_item_code
-		values, not Product Bundle names. Dokos allows several bundles per new_item_code;
-		the 2nd+ bundle is auto-named '<new_item_code>-<hash>', so plucking 'name' would
-		leak a value that never matches item.item_code -- making has_unpacked_items /
-		validate_packed_qty wrongly treat those bundle rows as plain items. Regression
-		introduced by the DN service-extraction refactor (PR #55685)."""
+		values, not Product Bundle names. Bundle names are versioned ('PB-<item>-NNN'),
+		so plucking 'name' would leak values that never match item.item_code -- making
+		has_unpacked_items / validate_packed_qty wrongly treat bundle rows as plain
+		items. Regression introduced by the DN service-extraction refactor (PR #55685)
+		and again by the versioned-bundle port (PR #55702)."""
 		from types import SimpleNamespace
 
 		from erpnext.stock.doctype.delivery_note.services.packing import PackingService
 
 		bundle_item = _ensure_item("_Test Dokos DN Bundle", is_stock_item=0)
 		component = _ensure_item("_Test Dokos DN Bundle Component")
-		# primary bundle -> name == new_item_code
-		_ensure(
-			"Product Bundle",
-			{"new_item_code": bundle_item},
-			defaults={"items": [{"item_code": component, "qty": 1}]},
-		)
-		# secondary active bundle for the same item -> name becomes "<item>-<hash>"
-		second_name = frappe.db.exists(
-			"Product Bundle", {"new_item_code": bundle_item, "name": ["!=", bundle_item]}
-		)
-		if not second_name:
-			second_name = (
-				frappe.get_doc(
-					{
-						"doctype": "Product Bundle",
-						"new_item_code": bundle_item,
-						"items": [{"item_code": component, "qty": 2}],
-					}
-				)
-				.insert(ignore_permissions=True)
-				.name
-			)
-		self.assertNotEqual(second_name, bundle_item)  # hash-named (dokos multi-bundle)
+		active = self._make_bundle_version(bundle_item, component, qty=1)
+		self.assertNotEqual(active.name, bundle_item)  # versioned name
 
 		doc = SimpleNamespace(items=[frappe._dict(item_code=bundle_item)])
 		bundle_list = PackingService(doc).get_product_bundle_list()
 
 		# the item_code is recognised as a bundle (its rows are excluded from packed-qty checks)
 		self.assertIn(bundle_item, bundle_list)
-		# the hash bundle *name* must never leak into the list (it can't match an item_code)
-		self.assertNotIn(second_name, bundle_list)
+		# the bundle *name* must never leak into the list (it can't match an item_code)
+		self.assertNotIn(active.name, bundle_list)
 
 
 class TestDokosSubcontractingService(ERPNextTestSuite):

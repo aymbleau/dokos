@@ -139,8 +139,7 @@ def get_items(filters):
 			item.brand,
 			item.stock_uom,
 		)
-		.where(IfNull(item.disabled, 0) == 0)
-		.where(IfNull(pb.disabled, 0) == 0)
+		.where((IfNull(item.disabled, 0) == 0) & (pb.is_active == 1) & (pb.docstatus == 1))
 	)
 
 	if item_code := filters.get("item_code"):
@@ -182,6 +181,7 @@ def get_items(filters):
 				pbi.uom,
 				pbi.qty,
 			)
+			# the bundles found above are already the active, submitted versions
 			.where(pb.name.isin(bundle_names))
 		).run(as_dict=1)
 
