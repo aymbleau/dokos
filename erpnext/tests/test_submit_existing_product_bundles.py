@@ -10,8 +10,13 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestSubmitExistingProductBundles(ERPNextTestSuite):
-	def _make_legacy_bundle(self, item_code, child, disabled=0):
-		"""Recreate the pre-migration shape: a draft bundle named after its parent item."""
+	def _make_legacy_bundle(self, item_code, child, disabled=0, legacy_name=None):
+		"""Recreate the pre-migration shape: a draft bundle named after its parent item.
+
+		@dokos: ``legacy_name`` recreates a secondary bundle (``<item_code>-<hash>``),
+		several of which could share one parent item.
+		"""
+		legacy_name = legacy_name or item_code
 		bundle = frappe.get_doc(
 			{
 				"doctype": "Product Bundle",
@@ -19,12 +24,12 @@ class TestSubmitExistingProductBundles(ERPNextTestSuite):
 				"items": [{"item_code": child, "qty": 1}],
 			}
 		).insert()
-		# revert to the legacy state: name == item_code, draft
-		frappe.rename_doc("Product Bundle", bundle.name, item_code, force=True, show_alert=False)
+		# revert to the legacy state: name == item_code (or a "-<hash>" variant), draft
+		frappe.rename_doc("Product Bundle", bundle.name, legacy_name, force=True, show_alert=False)
 		frappe.db.set_value(
-			"Product Bundle", item_code, {"docstatus": 0, "disabled": disabled}, update_modified=False
+			"Product Bundle", legacy_name, {"docstatus": 0, "disabled": disabled}, update_modified=False
 		)
-		return item_code
+		return legacy_name
 
 	def test_patch_renames_and_submits_legacy_bundle(self):
 		parent = make_item("_Test Patch PB Parent", {"is_stock_item": 0, "is_sales_item": 1}).name
@@ -75,3 +80,50 @@ class TestSubmitExistingProductBundles(ERPNextTestSuite):
 
 		self.assertEqual(get_active_product_bundle(parent), bundle.name)
 		self.assertEqual(frappe.db.get_value("Product Bundle", bundle.name, "docstatus"), 1)
+
+	def test_patch_multi_bundle_item_keeps_primary_active(self):  # @dokos
+		"""Several legacy bundles can share one parent item; the primary one (legacy
+		name == item code) must end up as the single active version."""
+		parent = make_item("_Test Patch PB Multi Parent", {"is_stock_item": 0, "is_sales_item": 1}).name
+		child_primary = make_item("_Test Patch PB Multi Child 1", {"is_stock_item": 1}).name
+		child_secondary = make_item("_Test Patch PB Multi Child 2", {"is_stock_item": 1}).name
+
+		# insert the secondary first so creation order cannot be what saves the test
+		self._make_legacy_bundle(parent, child_secondary, legacy_name=f"{parent}-abcd1234")
+		self._make_legacy_bundle(parent, child_primary)
+
+		execute()
+
+		versions = frappe.get_all(
+			"Product Bundle",
+			filters={"new_item_code": parent},
+			fields=["name", "is_active", "docstatus"],
+		)
+		self.assertEqual(len(versions), 2)
+		self.assertTrue(all(v.docstatus == 1 and v.name.startswith("PB-") for v in versions))
+
+		active = get_active_product_bundle(parent)
+		self.assertEqual([v.is_active for v in versions].count(1), 1)
+		active_child = frappe.db.get_value("Product Bundle Item", {"parent": active}, "item_code")
+		self.assertEqual(active_child, child_primary)
+
+	def test_patch_rename_updates_transaction_links(self):  # @dokos
+		"""Transaction rows reference bundles by name via the ``product_bundle_name``
+		Link field; the rename must carry those references over."""
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		parent = make_item("_Test Patch PB Link Parent", {"is_stock_item": 0, "is_sales_item": 1}).name
+		child = make_item("_Test Patch PB Link Child", {"is_stock_item": 1}).name
+		legacy = self._make_legacy_bundle(parent, child, legacy_name=f"{parent}-abcd1234")
+
+		so = make_sales_order(item_code=child, qty=1, do_not_submit=True)
+		# recreate the legacy state straight in the DB: a row holding the bundle's name
+		frappe.db.set_value(
+			"Sales Order Item", so.items[0].name, "product_bundle_name", legacy, update_modified=False
+		)
+
+		execute()
+
+		migrated = frappe.db.get_value("Sales Order Item", so.items[0].name, "product_bundle_name")
+		self.assertTrue(migrated and migrated.startswith("PB-"))
+		self.assertEqual(frappe.db.get_value("Product Bundle", migrated, "new_item_code"), parent)

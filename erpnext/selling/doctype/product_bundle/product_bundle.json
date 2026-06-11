@@ -13,6 +13,7 @@
   "column_break_eonk",
   "is_active",
   "disabled",
+  "editable_bundle_item_rates",
   "amended_from",
   "item_section",
   "items",
@@ -153,5 +154,6 @@
  ],
  "sort_field": "creation",
  "sort_order": "ASC",
- "states": []
+ "states": [],
+ "title_field": "new_item_code"
 }

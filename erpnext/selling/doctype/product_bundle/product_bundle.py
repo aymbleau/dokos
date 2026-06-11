@@ -12,8 +12,6 @@ from frappe.utils import cint, get_link_to_form
 
 NAME_PREFIX = "PB"
 
-from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
-
 
 class ProductBundle(Document):
 	# begin: auto-generated types
@@ -27,8 +25,9 @@ class ProductBundle(Document):
 		from erpnext.selling.doctype.product_bundle_item.product_bundle_item import ProductBundleItem
 
 		amended_from: DF.Link | None
-		description: DF.Data | None
+		description: DF.TextEditor | None
 		disabled: DF.Check
+		editable_bundle_item_rates: DF.Check
 		is_active: DF.Check
 		items: DF.Table[ProductBundleItem]
 		new_item_code: DF.Link

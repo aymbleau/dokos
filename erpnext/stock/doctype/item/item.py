@@ -736,20 +736,20 @@ class Item(Document):
 			frappe.throw(msg, title=_("Cannot Merge"), exc=DataValidationError)
 
 	def validate_duplicate_product_bundles_before_merge(self, old_name, new_name):
-		"Block merge if both old and new items have product bundles."
+		"Block merge if both old and new items have an active product bundle."
 		from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
 
 		old_bundle = get_active_product_bundle(old_name)
 		new_bundle = get_active_product_bundle(new_name)
 
-		# if old_bundle and new_bundle:
-		# 	bundle_link = get_link_to_form("Product Bundle", old_bundle)
-		# 	old_name, new_name = frappe.bold(old_name), frappe.bold(new_name)
+		if old_bundle and new_bundle:
+			bundle_link = get_link_to_form("Product Bundle", old_bundle)
+			old_name, new_name = frappe.bold(old_name), frappe.bold(new_name)
 
-		# 	msg = _("Please delete Product Bundle {0}, before merging {1} into {2}").format(
-		# 		bundle_link, old_name, new_name
-		# 	)
-		# 	frappe.throw(msg, title=_("Cannot Merge"), exc=DataValidationError)
+			msg = _("Please cancel Product Bundle {0}, before merging {1} into {2}").format(
+				bundle_link, old_name, new_name
+			)
+			frappe.throw(msg, title=_("Cannot Merge"), exc=DataValidationError)
 
 	def set_last_purchase_rate(self, new_name):
 		last_purchase_rate = get_last_purchase_details(new_name).get("base_net_rate", 0)
@@ -1178,9 +1178,7 @@ class Item(Document):
 					filters = {"item": self.name, "docstatus": 1}
 					fieldname = "name as docname"
 
-				if linked_doc := frappe.db.get_value(
-					doctype, filters, ["new_item_code as docname"], as_dict=True
-				):
+				if linked_doc := frappe.db.get_value(doctype, filters, [fieldname], as_dict=True):
 					return linked_doc.update({"doctype": doctype})
 
 			elif doctype in (

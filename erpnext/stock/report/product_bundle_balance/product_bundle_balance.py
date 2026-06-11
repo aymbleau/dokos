@@ -181,7 +181,8 @@ def get_items(filters):
 				pbi.uom,
 				pbi.qty,
 			)
-			.where(pb.new_item_code.isin(parent_items) & (pb.is_active == 1) & (pb.docstatus == 1))
+			# the bundles found above are already the active, submitted versions
+			.where(pb.name.isin(bundle_names))
 		).run(as_dict=1)
 
 	child_items = set()

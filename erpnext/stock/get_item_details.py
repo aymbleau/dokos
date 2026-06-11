@@ -196,12 +196,13 @@ def remove_standard_fields(out: ItemDetails):
 
 
 def set_valuation_rate(out: ItemDetails | dict, ctx: ItemDetailsCtx):
-	from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
+	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
 
-	active_bundle = get_active_product_bundle(ctx.item_code)
-	if active_bundle:
+	# @dokos: value the version selected on the row, falling back to the active one
+	bundle_name = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.product_bundle_name)
+	if bundle_name:
 		valuation_rate = 0.0
-		bundled_items = frappe.get_doc("Product Bundle", active_bundle)
+		product_bundle = frappe.get_cached_doc("Product Bundle", bundle_name)
 
 		for bundle_item in product_bundle.items:
 			valuation_rate += flt(

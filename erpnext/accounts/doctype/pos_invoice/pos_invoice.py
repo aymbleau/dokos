@@ -22,7 +22,10 @@ from erpnext.accounts.doctype.sales_invoice.services.loyalty import LoyaltyServi
 from erpnext.accounts.party import get_due_date, get_party_account
 from erpnext.controllers.queries import item_query as _item_query
 from erpnext.controllers.sales_and_purchase_return import get_sales_invoice_item_from_consolidated_invoice
-from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
+from erpnext.stock.doctype.packed_item.packed_item import (  # @dokos
+	get_product_bundle,
+	get_product_bundle_name,
+)
 from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
 from erpnext.stock.stock_ledger import is_negative_stock_allowed
 
@@ -410,12 +413,18 @@ class POSInvoice(SalesInvoice):
 
 		for d in self.get("items"):
 			if not d.serial_and_batch_bundle:
-				if get_active_product_bundle(d.item_code):
+				# @dokos: check the bundle version selected on the row, not only the active one
+				bundle_name = get_product_bundle_name(
+					d.item_code, product_bundle_name=d.get("product_bundle_name") or ""
+				)
+				if bundle_name:
 					(
 						availability,
 						is_stock_item,
 						is_negative_stock_allowed,
-					) = get_product_bundle_stock_availability(d.item_code, d.warehouse, d.stock_qty)
+					) = get_product_bundle_stock_availability(
+						d.item_code, d.warehouse, d.stock_qty, product_bundle_name=bundle_name
+					)
 
 				else:
 					availability, is_stock_item, is_negative_stock_allowed = get_stock_availability(
@@ -964,7 +973,8 @@ class POSInvoice(SalesInvoice):
 
 
 @frappe.whitelist()
-def get_stock_availability(item_code: str | None, warehouse: str):
+def get_stock_availability(item_code: str | None, warehouse: str, product_bundle_name: str = ""):
+	# @dokos: optional product_bundle_name selects the bundle version to check
 	if frappe.db.get_value("Item", item_code, "is_stock_item"):
 		is_stock_item = True
 		bin_qty = get_bin_qty(item_code, warehouse)
@@ -973,17 +983,22 @@ def get_stock_availability(item_code: str | None, warehouse: str):
 		return bin_qty - pos_sales_qty, is_stock_item, is_negative_stock_allowed(item_code=item_code)
 	else:
 		is_stock_item = True
-		if get_active_product_bundle(item_code):
-			return get_bundle_availability(item_code, warehouse), is_stock_item, False
+		bundle_name = get_product_bundle_name(item_code, product_bundle_name=product_bundle_name or "")
+		if bundle_name:
+			return (
+				get_bundle_availability(item_code, warehouse, product_bundle_name=bundle_name),
+				is_stock_item,
+				False,
+			)
 		else:
 			is_stock_item = False
 			# Is a service item or non_stock item
 			return 0, is_stock_item, False
 
 
-def get_product_bundle_stock_availability(item_code, warehouse, item_qty):
+def get_product_bundle_stock_availability(item_code, warehouse, item_qty, *, product_bundle_name=""):
 	is_stock_item = True
-	bundle = frappe.get_doc("Product Bundle", get_active_product_bundle(item_code))
+	bundle = get_product_bundle(item_code, product_bundle_name=product_bundle_name)  # @dokos
 	availabilities = []
 	for bundle_item in bundle.items:
 		if frappe.get_value("Item", bundle_item.item_code, "is_stock_item"):
@@ -1001,8 +1016,8 @@ def get_product_bundle_stock_availability(item_code, warehouse, item_qty):
 	return availabilities, is_stock_item, is_negative_stock_allowed(item_code=item_code)
 
 
-def get_bundle_availability(bundle_item_code, warehouse):
-	product_bundle = frappe.get_doc("Product Bundle", get_active_product_bundle(bundle_item_code))
+def get_bundle_availability(bundle_item_code, warehouse, *, product_bundle_name=""):
+	product_bundle = get_product_bundle(bundle_item_code, product_bundle_name=product_bundle_name)  # @dokos
 
 	bundle_bin_qty = 1000000
 	for item in product_bundle.items:

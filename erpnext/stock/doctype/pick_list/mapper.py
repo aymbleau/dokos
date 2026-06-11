@@ -268,14 +268,16 @@ def add_product_bundles_to_target(pick_list, target_doc, item_mapper, sales_orde
 	product_bundle_qty_map = pick_list._get_product_bundle_qty_map(product_bundles.values())
 
 	for so_row, value in product_bundles.items():
+		bundle_items = product_bundle_qty_map.get((value.item_code, value.product_bundle_name))  # @dokos
+		if not bundle_items:
+			continue
+
 		sales_order_item = frappe.get_doc("Sales Order Item", so_row)
 		if sales_order and sales_order_item.parent != sales_order:
 			continue
 
 		target_bundle_item = map_child_doc(sales_order_item, target_doc, item_mapper)
-		target_bundle_item.qty = pick_list._compute_picked_qty_for_bundle(
-			so_row, product_bundle_qty_map[(value.item_code, value.product_bundle_name)]
-		)  # @dokos
+		target_bundle_item.qty = pick_list._compute_picked_qty_for_bundle(so_row, bundle_items)
 		target_bundle_item.pick_list_item = value.pick_list_item
 		target_bundle_item.against_pick_list = pick_list.name
 		update_child_item(sales_order_item, target_bundle_item, target_doc)
