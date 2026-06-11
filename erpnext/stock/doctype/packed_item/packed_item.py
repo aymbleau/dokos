@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 import frappe
 import frappe.defaults
+from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt
 
@@ -48,6 +49,7 @@ class PackedItem(Document):
 		parenttype: DF.Data
 		picked_qty: DF.Float
 		prevdoc_doctype: DF.Data | None
+		product_bundle: DF.Link | None
 		projected_qty: DF.Float
 		qty: DF.Float
 		rate: DF.Currency
@@ -485,9 +487,17 @@ def on_doctype_update():
 def get_items_from_product_bundle(row: str):
 	row, items = ItemDetailsCtx(json.loads(row)), []
 
-	bundled_items = get_product_bundle_items(
-		row["item_code"], product_bundle_name=row.get("product_bundle_name")
+	# @dokos: the dialog passes the selected bundle's document name; resolve the
+	# parent item from the (submitted) bundle version
+	bundle_name = row.get("product_bundle") or row.get("item_code")
+	bundle = frappe.db.get_value(
+		"Product Bundle", {"name": bundle_name, "docstatus": 1}, ["name", "new_item_code"], as_dict=True
 	)
+	if not bundle:
+		frappe.throw(_("Product Bundle {0} not found").format(frappe.bold(bundle_name)))
+	frappe.has_permission("Product Bundle", "read", doc=bundle.name, throw=True)
+
+	bundled_items = get_product_bundle_items(bundle.new_item_code, product_bundle_name=bundle.name)
 	for item in bundled_items:
 		row.update(
 			{

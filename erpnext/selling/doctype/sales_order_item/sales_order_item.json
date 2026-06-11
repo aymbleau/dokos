@@ -95,7 +95,6 @@
   "target_warehouse",
   "quotation_item",
   "prevdoc_docname",
-  "product_bundle_name",
   "col_break4",
   "against_blanket_order",
   "blanket_order",
@@ -1128,14 +1127,6 @@
    "no_copy": 1,
    "non_negative": 1,
    "print_hide": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "product_bundle_name",
-   "fieldtype": "Link",
-   "hidden": 1,
-   "label": "Product Bundle",
-   "options": "Product Bundle",
    "read_only": 1
   },
   {

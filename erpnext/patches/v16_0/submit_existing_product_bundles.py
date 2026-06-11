@@ -14,14 +14,16 @@ whole patch is idempotent.
 
 @dokos: several bundles can share one parent item (the primary bundle is named
 ``new_item_code``, extras ``<new_item_code>-<hash>``), and transaction item rows
-referenced bundles by name via the legacy ``product_bundle_name`` Link fields
-(those follow ``frappe.rename_doc``). The primary bundle is migrated first so it
-gets ``-001`` and stays the single active (default) version, matching the legacy
-resolution order; extras become submitted, inactive versions still selectable per
-row. Legacy ``product_bundle_name`` values (post-rename) are copied into the new
-``product_bundle`` field -- including onto the packed rows they generated -- so
-rows that referenced a secondary bundle keep pointing at the exact version, before
-the generic by-item-code stamping fills the remaining blanks.
+referenced bundles by name via the legacy ``product_bundle_name`` Link fields.
+The primary bundle is migrated first so it gets ``-001`` and stays the single
+active (default) version, matching the legacy resolution order; extras become
+submitted, inactive versions still selectable per row. Legacy
+``product_bundle_name`` values are copied into the new ``product_bundle`` field
+-- including onto the packed rows they generated -- *before* the rename: the
+legacy field is dropped from the schema so ``frappe.rename_doc`` no longer sees
+it, while the new field is a live Link and follows the rename. This keeps rows
+that referenced a secondary bundle pointing at the exact version; the generic
+by-item-code stamping then only fills the remaining blanks.
 """
 
 import frappe
@@ -51,8 +53,10 @@ DOKOS_ROW_VERSION_TABLES = [
 
 
 def execute():
+	# @dokos: copy first -- rename_doc only updates live Link fields (product_bundle),
+	# not the dropped legacy product_bundle_name column
+	copy_dokos_row_versions()
 	submit_existing_bundles()
-	copy_dokos_row_versions()  # @dokos
 	stamp_versions_on_transactions()
 
 
@@ -100,11 +104,12 @@ def submit_existing_bundles():
 def copy_dokos_row_versions():
 	"""@dokos: carry the legacy per-row bundle choice over to the new field.
 
-	Transaction rows stored the chosen bundle's name in ``product_bundle_name``
-	(already pointing at the renamed version, since Link fields follow
-	``frappe.rename_doc``). Copy it into ``product_bundle`` -- and onto the packed
-	rows generated from each item row -- so rows that selected a secondary bundle
-	keep the exact version instead of being re-stamped with the active one.
+	Transaction rows stored the chosen bundle's name in ``product_bundle_name``.
+	Copy it into ``product_bundle`` -- and onto the packed rows generated from each
+	item row -- so rows that selected a secondary bundle keep the exact version
+	instead of being re-stamped with the active one. This runs *before* the bundles
+	are renamed: the new field is a live Link and follows ``frappe.rename_doc``,
+	the dropped legacy column would not.
 	"""
 	packed = frappe.qb.DocType("Packed Item")
 	stamp_packed_rows = frappe.db.has_column("Packed Item", "product_bundle")
