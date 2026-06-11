@@ -20,6 +20,7 @@ Accounting / GL
 - update_cost_center skips number validation on merge       -> HERE (TestDokosCostCenterMerge)
 - validate_accounting_journals() wired into JE.validate()   -> HERE (TestDokosJournalEntryServiceExtraction)
 - JE reference validator keeps _() i18n wrappers (FR)       -> HERE (TestDokosJournalEntryServiceExtraction)
+- JE GL composer threads accounting_journal into the GL dict -> HERE (TestDokosJournalEntryServiceExtraction)
 
 Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 - get_item_tax_map returns list[dict] with "account"       -> HERE (TestDokosTaxModel)
@@ -393,6 +394,20 @@ class TestDokosJournalEntryServiceExtraction(ERPNextTestSuite):
 		src = inspect.getsource(JournalEntryReferenceValidator._validate_invoice_party_and_account)
 		for fragment in ("_(party_fields[0])", "_(party_fields[1])", "_(row.reference_type)"):
 			self.assertIn(fragment, src, f"i18n wrapper {fragment} dropped from reference validator")
+
+	def test_gl_composer_threads_accounting_journal(self):
+		# @dokos: the GL dict must carry the per-entry accounting_journal so the AEN-
+		# numbering / per-journal fallback works. The gl_composer refactor (PR #55780) kept
+		# the field but dropped its @dokos marker; a future refactor reading a standard-ERPNext
+		# GL dict (which has no accounting_journal) would silently drop the value itself.
+		from erpnext.accounts.doctype.journal_entry.services.gl_composer import JournalEntryGLComposer
+
+		src = inspect.getsource(JournalEntryGLComposer._gl_row)
+		self.assertIn(
+			'"accounting_journal": d.accounting_journal',
+			src,
+			"GL composer no longer threads the @dokos accounting_journal into the GL dict",
+		)
 
 
 class TestDokosSubscriptionMapping(ERPNextTestSuite):
