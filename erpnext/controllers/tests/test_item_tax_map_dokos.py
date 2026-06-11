@@ -228,18 +228,26 @@ class TestAddTaxesFromItemTemplateDokos(unittest.TestCase):
 
 		obj = object.__new__(TransactionBase)
 		obj.taxes = existing_taxes or []
+		# @dokos: the row is built via get_table_field_doctype() + frappe.new_doc(),
+		# so stub the child-doctype lookup and hand back a fresh mock per row.
+		obj.get_table_field_doctype = lambda fieldname: "Sales Taxes and Charges"
 
 		appended = []
 
-		def fake_append(table, row_dict):
-			appended.append(row_dict)
+		def fake_append(table, row):
+			appended.append(row)
 
 		obj.append = fake_append
 
 		item_details = MagicMock()
 		item_details.item_tax_rate = json.dumps(tax_map_list)
 
-		with patch("erpnext.utilities.transaction_base.frappe.get_single_value", return_value=1):
+		with (
+			patch("erpnext.utilities.transaction_base.frappe.get_single_value", return_value=1),
+			patch(
+				"erpnext.utilities.transaction_base.frappe.new_doc", side_effect=lambda *a, **k: MagicMock()
+			),
+		):
 			obj.add_taxes_from_item_template(MagicMock(), item_details)
 
 		return appended
@@ -248,7 +256,7 @@ class TestAddTaxesFromItemTemplateDokos(unittest.TestCase):
 		tax_map = [_make_tax_entry("Tax Account - XY", 18.0)]
 		appended = self._run(tax_map)
 		self.assertEqual(len(appended), 1)
-		self.assertEqual(appended[0]["account_head"], "Tax Account - XY")
+		self.assertEqual(appended[0].account_head, "Tax Account - XY")
 
 	def test_skips_not_applicable_rate(self):
 		tax_map = [_make_tax_entry("Tax Account - XY", na=True)]
@@ -266,4 +274,4 @@ class TestAddTaxesFromItemTemplateDokos(unittest.TestCase):
 		"""Dokos uses 'account' key, not 'account_head', in item_tax_map entries."""
 		tax_map = [_make_tax_entry("Tax Account - XY", 18.0)]
 		appended = self._run(tax_map)
-		self.assertEqual(appended[0]["account_head"], "Tax Account - XY")
+		self.assertEqual(appended[0].account_head, "Tax Account - XY")
