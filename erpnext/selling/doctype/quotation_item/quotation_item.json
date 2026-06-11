@@ -777,7 +777,6 @@
    "label": "Costs Calculation"
   },
   {
-   "default": "Valuation Rate",
    "fieldname": "gross_profit_calculation_rule",
    "fieldtype": "Select",
    "label": "Cost Price Based On",

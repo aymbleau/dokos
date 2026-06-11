@@ -16,8 +16,10 @@ Covers:
 import frappe
 from frappe.utils import flt, nowdate
 
+from erpnext.selling.doctype.product_bundle.test_product_bundle import make_product_bundle
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
+from erpnext.stock.get_item_details import get_supplier_cost, set_valuation_rate
 from erpnext.tests.utils import ERPNextTestSuite
 
 # ---------------------------------------------------------------------------
@@ -655,3 +657,118 @@ class TestProfitMarginsIntegration(ERPNextTestSuite):
 			places=2,
 			msg="Quotation and Sales Invoice should produce the same markup_percentage",
 		)
+
+
+# ---------------------------------------------------------------------------
+# Buying price / supplier cost lookup (issue #666)
+# ---------------------------------------------------------------------------
+
+
+class TestSupplierCostLookup(ERPNextTestSuite):
+	"""The cost price (PRU) must resolve from a buying price even with no supplier on the row."""
+
+	def _make_buying_price(self, item_code, rate, price_list="Standard Buying"):
+		if not frappe.db.exists(
+			"Item Price", {"item_code": item_code, "price_list": price_list, "buying": 1}
+		):
+			frappe.get_doc(
+				{
+					"doctype": "Item Price",
+					"item_code": item_code,
+					"price_list": price_list,
+					"buying": 1,
+					"price_list_rate": rate,
+				}
+			).insert()
+
+	def test_buying_price_resolved_without_supplier(self):
+		"""get_supplier_cost finds the standard buying price even when no supplier is set (#666).
+
+		The row context inherits the *selling* price list; the fix re-targets the lookup at
+		the buying price list so the PRU is no longer blank until a supplier is typed.
+		"""
+		item = make_item("_Test GP Buying Price Item", {"is_stock_item": 1})
+		self._make_buying_price(item.name, 175)
+
+		out = frappe._dict(
+			{
+				"item_code": item.name,
+				"uom": "Nos",
+				"stock_uom": "Nos",
+				"company": COMPANY,
+				"transaction_date": nowdate(),
+				"qty": 1,
+				# simulate the bug context: only the selling price list is known, no supplier
+				"price_list": "Standard Selling",
+			}
+		)
+		# get_supplier_cost is whitelisted: its arg validation copies the dict, so use the return
+		out = get_supplier_cost(out)
+		self.assertEqual(flt(out.get("supplier_unit_cost_price")), 175)
+
+
+# ---------------------------------------------------------------------------
+# Product bundle cost aggregation (issue #666)
+# ---------------------------------------------------------------------------
+
+
+class TestProductBundleCost(ERPNextTestSuite):
+	"""A bundle parent's cost must aggregate its components for every cost basis."""
+
+	def _stocked(self, item_name, cost):
+		item = make_item(item_name, {"is_stock_item": 1})
+		make_stock_entry(item_code=item.name, qty=10, rate=cost, target=WAREHOUSE)
+		return item.name
+
+	def _make_buying_price(self, item_code, rate, price_list="Standard Buying"):
+		if not frappe.db.exists(
+			"Item Price", {"item_code": item_code, "price_list": price_list, "buying": 1}
+		):
+			frappe.get_doc(
+				{
+					"doctype": "Item Price",
+					"item_code": item_code,
+					"price_list": price_list,
+					"buying": 1,
+					"price_list_rate": rate,
+				}
+			).insert()
+
+	def test_bundle_valuation_rate_aggregates_components(self):
+		"""set_valuation_rate sums the components' valuation rate for a bundle parent."""
+		parent = make_item("_Test GP Bundle VR Parent", {"is_stock_item": 0, "is_sales_item": 1}).name
+		child_a = self._stocked("_Test GP Bundle VR Child A", 100)
+		child_b = self._stocked("_Test GP Bundle VR Child B", 40)
+		make_product_bundle(parent, [child_a, child_b], qty=2)
+
+		out = frappe._dict({"warehouse": WAREHOUSE})
+		ctx = frappe._dict({"item_code": parent, "company": COMPANY})
+		set_valuation_rate(out, ctx)
+
+		# 2 x 100 + 2 x 40 = 280
+		self.assertEqual(flt(out.valuation_rate), 280)
+
+	def test_bundle_supplier_cost_aggregates_components(self):
+		"""get_supplier_cost sums the components' buying price for a bundle parent (#666)."""
+		parent = make_item("_Test GP Bundle SC Parent", {"is_stock_item": 0, "is_sales_item": 1}).name
+		child_a = make_item("_Test GP Bundle SC Child A", {"is_stock_item": 1}).name
+		child_b = make_item("_Test GP Bundle SC Child B", {"is_stock_item": 1}).name
+		self._make_buying_price(child_a, 100)
+		self._make_buying_price(child_b, 30)
+		make_product_bundle(parent, [child_a, child_b], qty=2)
+
+		out = frappe._dict(
+			{
+				"item_code": parent,
+				"uom": "Nos",
+				"stock_uom": "Nos",
+				"company": COMPANY,
+				"transaction_date": nowdate(),
+				"qty": 1,
+				"price_list": "Standard Selling",
+			}
+		)
+		out = get_supplier_cost(out)
+
+		# 2 x 100 + 2 x 30 = 260
+		self.assertEqual(flt(out.get("supplier_unit_cost_price")), 260)
