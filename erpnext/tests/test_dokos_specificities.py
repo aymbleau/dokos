@@ -424,7 +424,10 @@ class TestDokosSalesOrderSubscription(ERPNextTestSuite):
 	dropping ``validate_subscription_dates``, ``make_subscription``, the on_submit
 	auto-create block and the ``AutoRepeatScheduler`` import — while leaving the call
 	sites in place. The first three drops break *every* Sales Order save/submit, and the
-	last breaks recurring-order generation. These guard the restored behaviour."""
+	last breaks recurring-order generation. The stock-reservation refactor (PR #55806)
+	regenerated the controller again and re-dropped ``validate_subscription_dates`` and
+	``make_subscription`` the same way — caught by these guards. These guard the restored
+	behaviour."""
 
 	def test_sales_order_defines_subscription_methods(self):
 		# validate() calls self.validate_subscription_dates() and on_submit calls
