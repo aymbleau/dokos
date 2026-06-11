@@ -613,8 +613,8 @@ erpnext.buying.get_items_from_product_bundle = function (frm) {
 				options: "Product Bundle",
 				reqd: 1,
 				get_query: () => {
-					// only submitted versions can be packed from
-					return { filters: { docstatus: 1 } };
+					// only submitted, enabled versions can be packed from
+					return { filters: { docstatus: 1, disabled: 0 } };
 				},
 			},
 			{
