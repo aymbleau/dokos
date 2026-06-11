@@ -189,7 +189,9 @@ def get_item_details(
 	out.is_product_bundle = 1 if row_bundle else 0
 	out.product_bundle = row_bundle or None
 
-	get_supplier_cost(out)  # @dokos
+	# @dokos: merge the return value — get_supplier_cost is @frappe.whitelist, so its argument
+	# type-validation hands it a *copied* dict and in-place mutation would be lost here (#666)
+	out.update(get_supplier_cost(out))
 	get_gross_profit(out)
 	if ctx.doctype == "Material Request":
 		out.rate = ctx.rate or out.price_list_rate
@@ -211,7 +213,11 @@ def set_valuation_rate(out: ItemDetails | dict, ctx: ItemDetailsCtx):
 	# @dokos: value the version selected on the row, falling back to the active one
 	bundle_name = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.get("product_bundle") or "")
 	if bundle_name:
+		# @dokos: a bundle parent is not stocked, so its cost is the sum of its components
+		# valued with the same basis. Aggregate every cost basis (not only valuation rate)
+		# so the gross profit works whatever gross_profit_calculation_rule is chosen (#666).
 		valuation_rate = 0.0
+		last_purchase_rate = 0.0
 		product_bundle = frappe.get_cached_doc("Product Bundle", bundle_name)
 
 		for bundle_item in product_bundle.items:
@@ -221,8 +227,11 @@ def set_valuation_rate(out: ItemDetails | dict, ctx: ItemDetailsCtx):
 				)
 				* bundle_item.qty
 			)
+			last_purchase_rate += flt(
+				frappe.get_cached_value("Item", bundle_item.item_code, "last_purchase_rate")
+			) * flt(bundle_item.qty)
 
-		out.update({"valuation_rate": valuation_rate})
+		out.update({"valuation_rate": valuation_rate, "last_purchase_rate": last_purchase_rate})
 
 	else:
 		out.update(get_valuation_rate(ctx.item_code, ctx.company, out.get("warehouse")))
@@ -555,7 +564,11 @@ def get_basic_details(ctx: ItemDetailsCtx, item, overwrite_warehouse=True) -> It
 			"weight_per_unit": ctx.weight_per_unit or item.get("weight_per_unit"),
 			"weight_uom": ctx.weight_uom or item.get("weight_uom"),
 			"grant_commission": item.get("grant_commission"),
-			"gross_profit_calculation_rule": item.get("gross_profit_calculation_rule"),
+			# @dokos: keep an existing per-row choice, else fall back to the item default,
+			# else "Valuation Rate" — so re-fetching item details never resets the rule (#666)
+			"gross_profit_calculation_rule": ctx.get("gross_profit_calculation_rule")
+			or item.get("gross_profit_calculation_rule")
+			or "Valuation Rate",
 		}
 	)
 
@@ -1929,31 +1942,83 @@ def get_blanket_order_details(ctx: ItemDetailsCtx):
 	return blanket_order_details
 
 
+def get_product_bundle_supplier_cost(out: dict) -> dict | None:
+	# @dokos: sum the supplier cost of each bundle component (valued with the same supplier
+	# context) so the "Supplier Cost Price" basis works for product bundles too (#666)
+	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
+
+	bundle_name = get_product_bundle_name(
+		out.get("item_code"), product_bundle_name=out.get("product_bundle") or ""
+	)
+	if not bundle_name:
+		return None
+
+	supplier_unit_cost_price = 0.0
+	additional_costs_amount = 0.0
+	product_bundle = frappe.get_cached_doc("Product Bundle", bundle_name)
+	for bundle_item in product_bundle.items:
+		component = {
+			"item_code": bundle_item.item_code,
+			"uom": bundle_item.uom,
+			"supplier": out.get("supplier"),
+			"transaction_date": out.get("transaction_date"),
+			"company": out.get("company"),
+			"qty": bundle_item.qty,
+		}
+		# Components are stock items, not bundles, so this does not recurse. Use the return
+		# value: the @frappe.whitelist arg validation may hand the callee a copied dict.
+		component = get_supplier_cost(component)
+		supplier_unit_cost_price += flt(component.get("supplier_unit_cost_price")) * flt(bundle_item.qty)
+		additional_costs_amount += flt(component.get("additional_costs_amount")) * flt(bundle_item.qty)
+
+	additional_costs_percentage = (
+		(additional_costs_amount / supplier_unit_cost_price * 100.0) if supplier_unit_cost_price else 0.0
+	)
+	return {
+		"supplier_unit_cost_price": supplier_unit_cost_price,
+		"additional_costs_amount": additional_costs_amount,
+		"additional_costs_percentage": additional_costs_percentage,
+	}
+
+
 @frappe.whitelist()
 def get_supplier_cost(out: dict | str) -> dict:
 	if isinstance(out, str):
 		out = frappe.parse_json(out)
 
+	# @dokos: a product bundle parent has no buying price of its own, so aggregate the
+	# supplier cost of each component instead of looking up the bundle item code (#666)
+	if bundle_cost := get_product_bundle_supplier_cost(out):
+		out.update(bundle_cost)
+		return out
+
 	price_list_args = out.copy()
 	price_list_args["customer"] = None
 
+	# @dokos: the cost must always be fetched from a *buying* price list. price_list_args
+	# inherits the selling price_list from the item-details context, so without overriding it
+	# here the standard buying price is never found unless a supplier is set on the row
+	# (issue #666). Fall back to the Buying Settings default, then to None so that
+	# get_best_buying_price() searches across all enabled buying price lists.
 	if out.get("supplier"):
-		if not (
-			buying_price_list := frappe.get_cached_value("Supplier", out["supplier"], "default_price_list")
-		):
-			buying_price_list = frappe.db.get_single_value("Buying Settings", "buying_price_list")
+		buying_price_list = frappe.get_cached_value(
+			"Supplier", out["supplier"], "default_price_list"
+		) or frappe.db.get_single_value("Buying Settings", "buying_price_list")
+	else:
+		buying_price_list = frappe.db.get_single_value("Buying Settings", "buying_price_list")
 
-		price_list_args["price_list"] = buying_price_list
+	price_list_args["price_list"] = buying_price_list
 
 	supplier_unit_cost_price = get_price_list_rate_for(price_list_args, price_list_args.get("item_code"))
 	if out.get("supplier") and not supplier_unit_cost_price:
-		return out.update(
+		out.update(
 			{
 				"supplier_unit_cost_price": 0.0,
 				"additional_costs_percentage": 0.0,
 				"additional_costs_amount": 0.0,
 			}
 		)
+		return out
 
 	if not supplier_unit_cost_price:
 		price_list_args["supplier"] = None
@@ -1975,6 +2040,17 @@ def get_supplier_cost(out: dict | str) -> dict:
 				"additional_costs_percentage": best_buying_price[0].additional_costs_percentage,
 				"additional_costs_amount": best_buying_price[0].additional_costs_amount,
 				"supplier": best_buying_price[0].supplier,
+			}
+		)
+
+	elif supplier_unit_cost_price:
+		# @dokos: get_price_list_rate_for returns a plain rate (not a tuple); without this the
+		# resolved buying price would be silently dropped, leaving the PRU blank (#666)
+		out.update(
+			{
+				"supplier_unit_cost_price": supplier_unit_cost_price,
+				"additional_costs_percentage": 0.0,
+				"additional_costs_amount": 0.0,
 			}
 		)
 
