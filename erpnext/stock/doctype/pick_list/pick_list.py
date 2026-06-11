@@ -711,7 +711,7 @@ class PickList(TransactionBase):
 		product_bundle_qty_map = self._get_product_bundle_qty_map(product_bundles.values())
 
 		for so_row, value in product_bundles.items():
-			bundle_items = product_bundle_qty_map.get((value.item_code, value.product_bundle_name))  # @dokos
+			bundle_items = product_bundle_qty_map.get((value.item_code, value.product_bundle))  # @dokos
 			if not bundle_items:
 				continue
 			picked_qty = self._compute_picked_qty_for_bundle(so_row, bundle_items)
@@ -834,24 +834,22 @@ class PickList(TransactionBase):
 		return query.run(as_dict=True)
 
 	def _get_product_bundles(self) -> dict[str, tuple[str, str | None]]:
-		# Dict[so_item_row: (item_code, product_bundle_name)]
+		# Dict[so_item_row: (item_code, product_bundle)]
 		product_bundles = {}
 		for item in self.locations:
 			if not item.product_bundle_item:
 				continue
 
+			so_item = frappe.db.get_value(
+				"Sales Order Item",
+				item.sales_order_item,
+				["item_code", "product_bundle"],
+				as_dict=True,
+			)  # @dokos: keep the bundle version recorded on the row
 			product_bundles[item.sales_order_item] = frappe._dict(
 				{
-					"item_code": frappe.db.get_value(
-						"Sales Order Item",
-						item.sales_order_item,
-						"item_code",
-					),
-					"product_bundle_name": frappe.db.get_value(
-						"Sales Order Item",
-						item.sales_order_item,
-						"product_bundle_name",
-					),  # @dokos
+					"item_code": so_item.item_code,
+					"product_bundle": so_item.product_bundle,
 					"pick_list_item": item.name,
 				}
 			)
@@ -862,10 +860,10 @@ class PickList(TransactionBase):
 	) -> dict[tuple[str, str | None], dict[str, float]]:
 		product_bundle_qty_map = {}
 		for data in bundles:  # @dokos: keyed by (item_code, version) to honour per-row versions
-			bundle = get_product_bundle(data.item_code, product_bundle_name=data.product_bundle_name)
+			bundle = get_product_bundle(data.item_code, product_bundle_name=data.product_bundle)
 			if not bundle:
 				continue
-			product_bundle_qty_map[(data.item_code, data.product_bundle_name)] = {
+			product_bundle_qty_map[(data.item_code, data.product_bundle)] = {
 				item.item_code: item.qty for item in bundle.items
 			}
 		return product_bundle_qty_map

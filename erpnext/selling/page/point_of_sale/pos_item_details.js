@@ -269,7 +269,7 @@ erpnext.PointOfSale.ItemDetails = class {
 								.get_available_stock(
 									me.item_row.item_code,
 									this.value,
-									me.item_row.product_bundle_name
+									me.item_row.product_bundle
 								)
 								.then(() => {
 									// item stock map is updated now reset warehouse

@@ -434,8 +434,8 @@ erpnext.PointOfSale.Controller = class {
 					this.cart.prev_action = null;
 					this.cart.toggle_item_highlight();
 				},
-				get_available_stock: (item_code, warehouse, product_bundle_name) =>
-					this.get_available_stock(item_code, warehouse, product_bundle_name),
+				get_available_stock: (item_code, warehouse, product_bundle) =>
+					this.get_available_stock(item_code, warehouse, product_bundle),
 			},
 		});
 	}
@@ -810,9 +810,8 @@ erpnext.PointOfSale.Controller = class {
 	}
 
 	async check_stock_availability(item_row, qty_needed, warehouse) {
-		const resp = (
-			await this.get_available_stock(item_row.item_code, warehouse, item_row.product_bundle_name)
-		).message;
+		const resp = (await this.get_available_stock(item_row.item_code, warehouse, item_row.product_bundle))
+			.message;
 		const available_qty = resp[0];
 		const is_stock_item = resp[1];
 		const is_negative_stock_allowed = resp[2];
@@ -866,14 +865,14 @@ erpnext.PointOfSale.Controller = class {
 		}
 	}
 
-	get_available_stock(item_code, warehouse, product_bundle_name) {
+	get_available_stock(item_code, warehouse, product_bundle) {
 		const me = this;
 		return frappe.call({
 			method: "erpnext.accounts.doctype.pos_invoice.pos_invoice.get_stock_availability",
 			args: {
 				item_code: item_code,
 				warehouse: warehouse,
-				product_bundle_name: product_bundle_name,
+				product_bundle: product_bundle,
 			},
 			callback(res) {
 				if (!me.item_stock_map[item_code]) me.item_stock_map[item_code] = {};

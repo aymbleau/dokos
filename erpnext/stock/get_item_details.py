@@ -179,7 +179,17 @@ def get_item_details(
 	if ctx.is_subcontracted:
 		out.bom = ctx.bom or get_default_bom(ctx.item_code)
 
-	get_supplier_cost(out)
+	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
+
+	# @dokos: honour a version explicitly picked on the row (any submitted version,
+	# not only the active one); otherwise prefill the item's active version so a
+	# freshly added bundle row defaults to it. Stale picks self-heal to the active
+	# version. The flag keeps the version field visible regardless of its value.
+	row_bundle = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.get("product_bundle") or "")
+	out.is_product_bundle = 1 if row_bundle else 0
+	out.product_bundle = row_bundle or None
+
+	get_supplier_cost(out)  # @dokos
 	get_gross_profit(out)
 	if ctx.doctype == "Material Request":
 		out.rate = ctx.rate or out.price_list_rate
@@ -199,7 +209,7 @@ def set_valuation_rate(out: ItemDetails | dict, ctx: ItemDetailsCtx):
 	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
 
 	# @dokos: value the version selected on the row, falling back to the active one
-	bundle_name = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.product_bundle_name)
+	bundle_name = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.get("product_bundle") or "")
 	if bundle_name:
 		valuation_rate = 0.0
 		product_bundle = frappe.get_cached_doc("Product Bundle", bundle_name)
