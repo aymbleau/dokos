@@ -894,6 +894,7 @@ class JobCard(Document):
 						_("Row #{0}: From Time and To Time fields are required").format(row.idx),
 					)
 
+	def validate_completed_qty_matches_for_quantity(self):
 		precision = self.precision("total_completed_qty")
 		total_completed_qty = flt(
 			flt(self.total_completed_qty, precision)
