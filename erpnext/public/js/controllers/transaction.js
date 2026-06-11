@@ -817,6 +817,9 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 							is_old_subcontracting_flow: me.frm.doc.is_old_subcontracting_flow,
 							use_serial_batch_fields: item.use_serial_batch_fields,
 							serial_and_batch_bundle: item.serial_and_batch_bundle,
+							// @dokos: carry the row's current cost basis so a per-line override is
+							// preserved across re-fetches instead of resetting to the default (#666)
+							gross_profit_calculation_rule: item.gross_profit_calculation_rule,
 						},
 					},
 
