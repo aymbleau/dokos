@@ -432,7 +432,7 @@ class SellingController(StockController):
 			row.new_item_code
 			for row in frappe.get_all(
 				"Product Bundle",
-				filters={"new_item_code": ("in", items_to_fetch), "disabled": 0},
+				filters={"new_item_code": ("in", items_to_fetch), "is_active": 1, "docstatus": 1},
 				fields="new_item_code",
 			)
 		}
@@ -955,11 +955,12 @@ class SellingController(StockController):
 	def validate_items_product_bundle(self):
 		for item in self.items:
 			bundle = None
-			if self.has_product_bundle(item.item_code):
+			if item.get("product_bundle_name"):
+				# Keep an explicitly chosen submitted version (it may not be the active
+				# one); a stale or mismatched choice self-heals to the active version.
 				bundle = get_product_bundle(item.item_code, product_bundle_name=item.product_bundle_name)
-				if not bundle or bundle.new_item_code != item.item_code:
-					# The row item and the bundle's item are mismatched, override the product_bundle_name
-					bundle = get_product_bundle(item.item_code)  # Fetch any bundle of the correct item
+			elif self.has_product_bundle(item.item_code):
+				bundle = get_product_bundle(item.item_code)
 
 			# If there is a bundle, write its name, if not clear the field.
 			item.product_bundle_name = bundle.name if bundle else None

@@ -122,15 +122,21 @@ def make_packing_list(doc):
 		doc.calculate_taxes_and_totals()
 
 
-def get_product_bundle_name(item_code="", *, product_bundle_name="") -> str:
+def get_product_bundle_name(item_code="", *, product_bundle_name="") -> str:  # @dokos
+	"""Resolve the Product Bundle version to use for ``item_code``.
+
+	A specific submitted version can be requested via ``product_bundle_name``; a
+	stale or mismatched request self-heals back to the item's active version.
+	"""
+	from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
+
 	if item_code and product_bundle_name:
 		if name := frappe.db.exists(
-			"Product Bundle", {"name": product_bundle_name, "new_item_code": item_code, "disabled": 0}
+			"Product Bundle", {"name": product_bundle_name, "new_item_code": item_code, "docstatus": 1}
 		):
 			return name  # type: ignore
-	elif item_code:
-		if name := frappe.db.exists("Product Bundle", {"new_item_code": item_code, "disabled": 0}):
-			return name  # type: ignore
+	if item_code:
+		return get_active_product_bundle(item_code) or ""
 	return ""
 
 
@@ -139,17 +145,11 @@ def is_product_bundle(item_code="", *, product_bundle_name="") -> bool:  # @doko
 	return bool(get_product_bundle_name(item_code, product_bundle_name=product_bundle_name))
 
 
-def get_product_bundle(item_code="", *, product_bundle_name="") -> ProductBundle | None:
-	try:
-		if item_code and product_bundle_name:
-			return frappe.get_last_doc(
-				"Product Bundle", {"name": product_bundle_name, "new_item_code": item_code, "disabled": 0}
-			)  # type: ignore
-		elif item_code:
-			return frappe.get_last_doc("Product Bundle", {"new_item_code": item_code, "disabled": 0})  # type: ignore
-	except frappe.exceptions.DoesNotExistError:
-		frappe.clear_last_message()
-		return None
+def get_product_bundle(item_code="", *, product_bundle_name="") -> ProductBundle | None:  # @dokos
+	# @dokos: document-returning counterpart of get_product_bundle_name, used by
+	# SellingController.validate_items_product_bundle and downstream apps
+	name = get_product_bundle_name(item_code, product_bundle_name=product_bundle_name)
+	return frappe.get_cached_doc("Product Bundle", name) if name else None  # type: ignore
 
 
 def get_indexed_packed_items_table(doc):
@@ -204,8 +204,10 @@ def reset_packing_list(doc):
 
 
 def get_product_bundle_items(item_code="", *, product_bundle_name=""):
+	# @dokos: resolve to a specific submitted version when a name is given
+	product_bundle_name = get_product_bundle_name(item_code, product_bundle_name=product_bundle_name)
 	if not product_bundle_name:
-		product_bundle_name = get_product_bundle_name(item_code)
+		return []
 
 	product_bundle = frappe.qb.DocType("Product Bundle")
 	product_bundle_item = frappe.qb.DocType("Product Bundle Item")
@@ -221,7 +223,6 @@ def get_product_bundle_items(item_code="", *, product_bundle_name=""):
 			product_bundle_item.description,
 			product_bundle.editable_bundle_item_rates,
 		)
-		.where((product_bundle.new_item_code == item_code) & (product_bundle.disabled == 0))
 		.where(product_bundle.name == product_bundle_name)
 		.orderby(product_bundle_item.idx)
 	)

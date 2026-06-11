@@ -338,10 +338,17 @@ class SalesOrder(SellingController):
 			d.transaction_date = self.transaction_date
 			d.projected_qty = bin_data.get((d.item_code, d.warehouse), 0.0)
 
-	def product_bundle_has_stock_item(self, product_bundle):
-		"""Returns true if product bundle has stock item"""
+	def product_bundle_has_stock_item(self, item_code, product_bundle_name=None):
+		"""Returns true if the bundle used for `item_code` has a stock item"""
+		from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
+
+		# @dokos: a row can pin a specific submitted version; fall back to the active one
+		bundle_name = product_bundle_name or get_active_product_bundle(item_code)
+		if not bundle_name:
+			return False
+
 		bundle_items = frappe.get_all(
-			"Product Bundle Item", filters={"parent": product_bundle}, pluck="item_code"
+			"Product Bundle Item", filters={"parent": bundle_name}, pluck="item_code"
 		)
 
 		if not bundle_items:
@@ -409,8 +416,10 @@ class SalesOrder(SellingController):
 				(
 					frappe.get_cached_value("Item", d.item_code, "is_stock_item") == 1
 					or (
-						self.has_product_bundle(d.item_code)
-						and self.product_bundle_has_stock_item(d.product_bundle_name or d.item_code)
+						# @dokos: rows resolved by validate_items_product_bundle carry the
+						# exact bundle version in product_bundle_name
+						(d.product_bundle_name or self.has_product_bundle(d.item_code))
+						and self.product_bundle_has_stock_item(d.item_code, d.product_bundle_name)
 					)
 				)
 				and not d.warehouse
@@ -857,11 +866,14 @@ def get_work_order_items(sales_order: str, for_raw_material_request: int = 0):
 
 		items = []
 		item_codes = [i.item_code for i in so.items]
-		product_bundle_parents = frappe.get_all(
-			"Product Bundle",
-			{"new_item_code": ["in", item_codes], "disabled": 0},
-			pluck="new_item_code",
-		)
+		product_bundle_parents = [
+			pb.new_item_code
+			for pb in frappe.get_all(
+				"Product Bundle",
+				{"new_item_code": ["in", item_codes], "is_active": 1, "docstatus": 1},
+				["new_item_code"],
+			)
+		]
 
 		overproduction_percentage_for_sales_order = (
 			frappe.get_single_value("Manufacturing Settings", "overproduction_percentage_for_sales_order")
