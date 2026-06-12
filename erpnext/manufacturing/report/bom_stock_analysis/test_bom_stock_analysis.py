@@ -8,6 +8,7 @@ from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import (
 	execute as bom_stock_analysis_report,
 )
 from erpnext.stock.doctype.item.test_item import make_item
+from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 from erpnext.tests.utils import ERPNextTestSuite
 
 
@@ -78,6 +79,34 @@ class TestBOMStockAnalysis(ERPNextTestSuite):
 			set(tuple(sorted(r.items())) for r in expected_data),
 		)
 		self.assertEqual(footer.get("description"), expected_min)
+
+	def test_qty_per_unit_not_inflated_by_multiple_warehouses(self):
+		"""Regression: a component stocked in several warehouses must not multiply qty_per_unit.
+
+		Without a warehouse filter the Bin join used to duplicate each BOM line once per
+		warehouse, so Sum(qty_consumed_per_unit) was multiplied by the number of bins.
+		"""
+		qty_to_make = 10
+		bom = self.boms[0]
+		rm_item = self.rm_items[0]
+
+		# rm_item already has opening stock of 100 in its default warehouse; add a second bin.
+		extra_qty = 50
+		make_stock_entry(item_code=rm_item, target="_Test Warehouse - _TC", qty=extra_qty, basic_rate=100)
+
+		raw_data = bom_stock_analysis_report(filters={"qty_to_make": qty_to_make, "bom": bom.name})[1]
+		data, _footer = split_data_and_footer(raw_data)
+		row = next(r for r in data if r["item"] == rm_item)
+
+		bom_item = next(i for i in bom.items if i.item_code == rm_item)
+		expected_qty_per_unit = float(bom_item.stock_qty / bom.quantity)
+
+		# qty_per_unit / required_qty stay at their single-BOM value, not multiplied by bin count
+		self.assertEqual(row["qty_per_unit"], fmt_qty(expected_qty_per_unit))
+		self.assertEqual(row["required_qty"], fmt_qty(qty_to_make * expected_qty_per_unit))
+
+		# available_qty is the total across both warehouses
+		self.assertEqual(row["available_qty"], fmt_qty(100 + extra_qty))
 
 
 def split_data_and_footer(raw_data):
