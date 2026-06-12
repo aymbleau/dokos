@@ -23,6 +23,9 @@ class OutstandingInvoices(CashFlowProvider):
 				"report_date": self.context.period_start,
 				"account_type": self.account_type,
 				"show_future_payments": 1,
+				# split invoices into one row per payment term so each
+				# installment is forecast at its own due date
+				"based_on_payment_terms": 1,
 			}
 		)
 		report.set_defaults()
