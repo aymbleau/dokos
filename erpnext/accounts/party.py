@@ -171,6 +171,7 @@ def _get_party_details(
 		tax_category=party_details.tax_category,
 		billing_address=party_address,
 		shipping_address=shipping_address,
+		doctype=doctype,  # @dokos: needed by the taxes template tax category fallback
 	)
 
 	if tax_template:

@@ -4,7 +4,7 @@
 from frappe.model.document import Document
 
 
-class FranceVATMigrationTaxRule(Document):
+class VATConfigurationDetermination(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -14,7 +14,9 @@ class FranceVATMigrationTaxRule(Document):
 		from frappe.types import DF
 
 		apply: DF.Check
+		current_resolution: DF.Data | None
 		existing_rule: DF.Link | None
+		mechanism: DF.Literal["Template Tax Category", "Tax Rule"]
 		needs_ttc_variant: DF.Check
 		parent: DF.Data
 		parentfield: DF.Data

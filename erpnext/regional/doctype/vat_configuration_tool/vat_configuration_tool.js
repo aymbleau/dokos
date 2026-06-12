@@ -1,9 +1,9 @@
 // Copyright (c) 2026, Dokos SAS and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on("France VAT Migration Tool", {
+frappe.ui.form.on("VAT Configuration Tool", {
 	setup(frm) {
-		frappe.realtime.on("france_vat_migration_progress", (data) => {
+		frappe.realtime.on("vat_configuration_progress", (data) => {
 			if (data.count >= data.total) {
 				frm.dashboard.hide_progress();
 				frm.page.clear_indicator();
@@ -20,7 +20,11 @@ frappe.ui.form.on("France VAT Migration Tool", {
 		frm.trigger("render_analysis_summary");
 		frm.trigger("make_dashboard");
 
-		frm.page.set_primary_action(__("Run Analysis"), () => {
+		frm.page.set_primary_action(__("Run Diagnostics"), () => {
+			frm.events.run_diagnostics(frm);
+		});
+
+		frm.add_custom_button(__("Run Analysis"), () => {
 			frm.events.call_step(frm, "run_analysis", __("Analyzing the current configuration..."));
 		});
 
@@ -80,14 +84,14 @@ frappe.ui.form.on("France VAT Migration Tool", {
 		);
 
 		frm.add_custom_button(
-			__("Propose Tax Rules"),
-			() => frm.events.call_step(frm, "propose_tax_rules"),
-			__("4. Tax Rules")
+			__("Propose Determination"),
+			() => frm.events.call_step(frm, "propose_determination"),
+			__("4. Determination")
 		);
 		frm.add_custom_button(
-			__("Create Tax Rules"),
-			() => frm.events.confirm_step(frm, "apply_tax_rules", "tax_rules", "apply"),
-			__("4. Tax Rules")
+			__("Apply Determination"),
+			() => frm.events.confirm_step(frm, "apply_determination", "determination", "apply"),
+			__("4. Determination")
 		);
 
 		frm.add_custom_button(
@@ -157,7 +161,7 @@ frappe.ui.form.on("France VAT Migration Tool", {
 			["country_mappings", __("Country Mappings")],
 			["item_tax_templates", __("Item Tax Templates")],
 			["item_group_taxes", __("Item Group Taxes")],
-			["tax_rules", __("Tax Rules")],
+			["determination", __("Determination")],
 		];
 		const badges = steps
 			.map(([key, label]) => {
@@ -175,8 +179,26 @@ frappe.ui.form.on("France VAT Migration Tool", {
 			.join("");
 
 		frm.dashboard.reset();
-		frm.dashboard.add_section(`<div style="padding: 8px 0;">${badges}</div>`, __("Migration Progress"));
+		frm.dashboard.add_section(
+			`<div style="padding: 8px 0;">${badges}</div>`,
+			__("Configuration Progress")
+		);
 		frm.dashboard.show();
+	},
+
+	run_diagnostics(frm) {
+		return frm.call({
+			doc: frm.doc,
+			method: "run_diagnostics",
+			freeze: 1,
+			freeze_message: __("Checking the configuration..."),
+			callback: (r) => {
+				if (r.message) {
+					frm.get_field("diagnostics_html").$wrapper.html(r.message);
+					frm.scroll_to_field("diagnostics_html");
+				}
+			},
+		});
 	},
 
 	generate_overview(frm) {

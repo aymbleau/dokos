@@ -1,15 +1,18 @@
 {
  "actions": [],
  "creation": "2026-06-12 10:00:00.000000",
- "description": "Analyzes the current VAT configuration and helps migrate it to item level tax determination based on tax categories, as required by the French e-invoicing reform.",
+ "description": "Diagnoses the VAT configuration and helps set up item level tax determination based on tax categories, as required by the French e-invoicing reform.",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "tab_analysis",
+  "tab_diagnostics",
   "company",
+  "column_break_diagnostics",
   "analysis_period_months",
-  "column_break_analysis",
+  "section_break_diagnostics",
+  "diagnostics_html",
+  "tab_analysis",
   "last_analysis",
   "section_break_summary",
   "analysis_summary_html",
@@ -26,12 +29,31 @@
   "item_tax_templates",
   "section_break_item_groups",
   "item_group_taxes",
-  "tab_tax_rules",
-  "tax_rules",
+  "tab_determination",
+  "determination",
   "tab_overview",
   "overview_html"
  ],
  "fields": [
+  {
+   "fieldname": "tab_diagnostics",
+   "fieldtype": "Tab Break",
+   "label": "Diagnostics"
+  },
+  {
+   "fieldname": "column_break_diagnostics",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_diagnostics",
+   "fieldtype": "Section Break",
+   "hide_border": 1
+  },
+  {
+   "fieldname": "diagnostics_html",
+   "fieldtype": "HTML",
+   "label": "Diagnostics"
+  },
   {
    "fieldname": "tab_analysis",
    "fieldtype": "Tab Break",
@@ -51,10 +73,6 @@
    "fieldname": "analysis_period_months",
    "fieldtype": "Int",
    "label": "Analysis Period (Months)"
-  },
-  {
-   "fieldname": "column_break_analysis",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "last_analysis",
@@ -88,7 +106,7 @@
    "fieldname": "tax_categories",
    "fieldtype": "Table",
    "label": "Tax Categories",
-   "options": "France VAT Migration Tax Category"
+   "options": "VAT Configuration Tax Category"
   },
   {
    "fieldname": "tab_parties",
@@ -100,7 +118,7 @@
    "fieldname": "country_mappings",
    "fieldtype": "Table",
    "label": "Country Mappings",
-   "options": "France VAT Migration Country Mapping"
+   "options": "VAT Configuration Country Mapping"
   },
   {
    "fieldname": "section_break_groups",
@@ -108,11 +126,11 @@
    "label": "VAT Inclusive Groups"
   },
   {
-   "description": "Customer or supplier groups invoiced with VAT inclusive prices. Their parties get the override tax category instead of the country default. Note: addresses always get the country based category; the party level category only applies when the address has none.",
+   "description": "Customer or supplier groups invoiced with VAT inclusive prices. Their parties and the addresses linked to them get the override tax category instead of the country default.",
    "fieldname": "group_mappings",
    "fieldtype": "Table",
    "label": "Group Mappings",
-   "options": "France VAT Migration Group Mapping"
+   "options": "VAT Configuration Group Mapping"
   },
   {
    "fieldname": "section_break_party_options",
@@ -135,7 +153,7 @@
    "fieldname": "item_tax_templates",
    "fieldtype": "Table",
    "label": "Item Tax Templates",
-   "options": "France VAT Migration Item Tax Template"
+   "options": "VAT Configuration Item Tax Template"
   },
   {
    "fieldname": "section_break_item_groups",
@@ -147,19 +165,19 @@
    "fieldname": "item_group_taxes",
    "fieldtype": "Table",
    "label": "Item Group Taxes",
-   "options": "France VAT Migration Item Group Tax"
+   "options": "VAT Configuration Item Group Tax"
   },
   {
-   "fieldname": "tab_tax_rules",
+   "fieldname": "tab_determination",
    "fieldtype": "Tab Break",
-   "label": "4. Tax Rules"
+   "label": "4. Determination"
   },
   {
-   "description": "One Tax Rule per tax category, selecting the taxes and charges template that provides the tax accounts on transactions. Item tax templates then override the rates per item.",
-   "fieldname": "tax_rules",
+   "description": "How each tax category selects its taxes and charges template (which provides the tax accounts on transactions; item tax templates then override the rates per item). The template's own tax category field is preferred; a Tax Rule is used when the same template serves several categories. Resolution order: Tax Rule, then template tax category, then the default template.",
+   "fieldname": "determination",
    "fieldtype": "Table",
-   "label": "Tax Rules",
-   "options": "France VAT Migration Tax Rule"
+   "label": "Determination",
+   "options": "VAT Configuration Determination"
   },
   {
    "fieldname": "tab_overview",
@@ -178,7 +196,7 @@
  "modified": "2026-06-12 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
- "name": "France VAT Migration Tool",
+ "name": "VAT Configuration Tool",
  "owner": "Administrator",
  "permissions": [
   {

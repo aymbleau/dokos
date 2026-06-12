@@ -113,8 +113,6 @@
   "automatically_run_rules_on_unreconciled_transactions",
   "enable_fuzzy_matching",
   "transfer_match_days",
-  "payment_request_section",
-  "create_pr_in_draft_status",
   "budget_section",
   "use_legacy_budget_controller",
   "document_naming_tab",
@@ -504,13 +502,6 @@
    "label": "Calculate daily depreciation using total days in depreciation period"
   },
   {
-   "default": "1",
-   "description": "Payment Requests made from Sales / Purchase Invoice will be put in Draft explicitly",
-   "fieldname": "create_pr_in_draft_status",
-   "label": "Create in Draft Status",
-   "hidden": 1
-  },
-  {
    "fieldname": "france_section",
    "fieldtype": "Section Break",
    "label": "France"
@@ -681,12 +672,6 @@
    "fieldname": "banking_section",
    "fieldtype": "Section Break",
    "label": "Banking"
-  },
-  {
-   "fieldname": "payment_request_section",
-   "fieldtype": "Section Break",
-   "label": "Payment Request",
-   "hidden": 1
   },
   {
    "fieldname": "budget_section",

@@ -10,7 +10,7 @@ from frappe.query_builder.functions import Count
 from frappe.utils import add_months, flt, now_datetime, nowdate
 from frappe.utils.background_jobs import enqueue, is_job_enqueued
 
-PROGRESS_EVENT = "france_vat_migration_progress"
+PROGRESS_EVENT = "vat_configuration_progress"
 
 # Invoice volume above which the analysis is executed in the background
 ANALYSIS_BACKGROUND_THRESHOLD = 50000
@@ -55,7 +55,7 @@ EU_COUNTRY_CODES = {
 FRENCH_VAT_TERRITORY = {"france", "monaco"}
 
 
-class FranceVATMigrationTool(Document):
+class VATConfigurationTool(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -64,36 +64,36 @@ class FranceVATMigrationTool(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		from erpnext.regional.doctype.france_vat_migration_country_mapping.france_vat_migration_country_mapping import (
-			FranceVATMigrationCountryMapping,
+		from erpnext.regional.doctype.vat_configuration_country_mapping.vat_configuration_country_mapping import (
+			VATConfigurationCountryMapping,
 		)
-		from erpnext.regional.doctype.france_vat_migration_group_mapping.france_vat_migration_group_mapping import (
-			FranceVATMigrationGroupMapping,
+		from erpnext.regional.doctype.vat_configuration_determination.vat_configuration_determination import (
+			VATConfigurationDetermination,
 		)
-		from erpnext.regional.doctype.france_vat_migration_item_group_tax.france_vat_migration_item_group_tax import (
-			FranceVATMigrationItemGroupTax,
+		from erpnext.regional.doctype.vat_configuration_group_mapping.vat_configuration_group_mapping import (
+			VATConfigurationGroupMapping,
 		)
-		from erpnext.regional.doctype.france_vat_migration_item_tax_template.france_vat_migration_item_tax_template import (
-			FranceVATMigrationItemTaxTemplate,
+		from erpnext.regional.doctype.vat_configuration_item_group_tax.vat_configuration_item_group_tax import (
+			VATConfigurationItemGroupTax,
 		)
-		from erpnext.regional.doctype.france_vat_migration_tax_category.france_vat_migration_tax_category import (
-			FranceVATMigrationTaxCategory,
+		from erpnext.regional.doctype.vat_configuration_item_tax_template.vat_configuration_item_tax_template import (
+			VATConfigurationItemTaxTemplate,
 		)
-		from erpnext.regional.doctype.france_vat_migration_tax_rule.france_vat_migration_tax_rule import (
-			FranceVATMigrationTaxRule,
+		from erpnext.regional.doctype.vat_configuration_tax_category.vat_configuration_tax_category import (
+			VATConfigurationTaxCategory,
 		)
 
 		analysis_period_months: DF.Int
 		analysis_results: DF.JSON | None
 		company: DF.Link
-		country_mappings: DF.Table[FranceVATMigrationCountryMapping]
-		group_mappings: DF.Table[FranceVATMigrationGroupMapping]
-		item_group_taxes: DF.Table[FranceVATMigrationItemGroupTax]
-		item_tax_templates: DF.Table[FranceVATMigrationItemTaxTemplate]
+		country_mappings: DF.Table[VATConfigurationCountryMapping]
+		determination: DF.Table[VATConfigurationDetermination]
+		group_mappings: DF.Table[VATConfigurationGroupMapping]
+		item_group_taxes: DF.Table[VATConfigurationItemGroupTax]
+		item_tax_templates: DF.Table[VATConfigurationItemTaxTemplate]
 		last_analysis: DF.Datetime | None
 		overwrite_existing_party_tax_category: DF.Check
-		tax_categories: DF.Table[FranceVATMigrationTaxCategory]
-		tax_rules: DF.Table[FranceVATMigrationTaxRule]
+		tax_categories: DF.Table[VATConfigurationTaxCategory]
 	# end: auto-generated types
 
 	def onload(self) -> None:
@@ -113,7 +113,7 @@ class FranceVATMigrationTool(Document):
 
 		if self._count_invoices() > ANALYSIS_BACKGROUND_THRESHOLD:
 			self.save()
-			job_id = "france_vat_migration::analysis"
+			job_id = "vat_configuration::analysis"
 			if not is_job_enqueued(job_id):
 				enqueue(
 					run_analysis_job,
@@ -179,7 +179,7 @@ class FranceVATMigrationTool(Document):
 			**party_data,
 		}
 		results["summary_html"] = frappe.render_template(
-			"erpnext/regional/doctype/france_vat_migration_tool/analysis_summary.html",
+			"erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html",
 			{"analysis": results},
 		)
 
@@ -707,7 +707,7 @@ class FranceVATMigrationTool(Document):
 		self._validate_company()
 		self.save()
 
-		job_id = "france_vat_migration::parties"
+		job_id = "vat_configuration::parties"
 		if not is_job_enqueued(job_id):
 			enqueue(
 				run_party_assignment_job,
@@ -731,6 +731,7 @@ class FranceVATMigrationTool(Document):
 		address_links = self._get_party_address_links()
 
 		updates: list[tuple[str, str, str]] = []
+		party_overrides: dict[tuple[str, str], str] = {}
 		for doctype, group_type, group_field in (
 			("Customer", "Customer Group", "customer_group"),
 			("Supplier", "Supplier Group", "supplier_group"),
@@ -739,26 +740,36 @@ class FranceVATMigrationTool(Document):
 				doctype, filters={"disabled": 0}, fields=["name", "tax_category", group_field]
 			)
 			for party in parties:
+				override = group_overrides.get((group_type, party.get(group_field)))
+				if override:
+					party_overrides[(doctype, party.name)] = override
 				if party.tax_category and not self.overwrite_existing_party_tax_category:
 					continue
 				country = self._resolve_party_country(address_links.get((doctype, party.name)))
-				tax_category = group_overrides.get((group_type, party.get(group_field))) or country_map.get(
-					country
-				)
+				tax_category = override or country_map.get(country)
 				if tax_category and tax_category != party.tax_category:
 					updates.append((doctype, party.name, tax_category))
 
-		seen_addresses = set()
-		for addresses in address_links.values():
+		# The address tax category takes precedence over the party's on
+		# transactions (get_address_tax_category), so addresses of parties with
+		# a group override must carry the override too
+		address_category: dict[str, str | None] = {}
+		address_current: dict[str, str | None] = {}
+		for (doctype, party_name), addresses in address_links.items():
+			override = party_overrides.get((doctype, party_name))
 			for address in addresses:
-				if address.name in seen_addresses:
-					continue
-				seen_addresses.add(address.name)
-				if address.tax_category and not self.overwrite_existing_party_tax_category:
-					continue
-				tax_category = country_map.get(address.country)
-				if tax_category and tax_category != address.tax_category:
-					updates.append(("Address", address.name, tax_category))
+				address_current[address.name] = address.tax_category
+				if override:
+					address_category[address.name] = override
+				else:
+					address_category.setdefault(address.name, country_map.get(address.country))
+
+		for address_name, tax_category in address_category.items():
+			current = address_current[address_name]
+			if current and not self.overwrite_existing_party_tax_category:
+				continue
+			if tax_category and tax_category != current:
+				updates.append(("Address", address_name, tax_category))
 
 		total = len(updates)
 		for index, (doctype, name, tax_category) in enumerate(updates):
@@ -908,7 +919,7 @@ class FranceVATMigrationTool(Document):
 		rows = [row for row in self.item_group_taxes if row.apply and row.item_tax_template]
 		if len(rows) > ITEM_GROUP_BACKGROUND_THRESHOLD:
 			self.save()
-			job_id = "france_vat_migration::item_groups"
+			job_id = "vat_configuration::item_groups"
 			if not is_job_enqueued(job_id):
 				enqueue(
 					run_item_group_taxes_job,
@@ -952,18 +963,30 @@ class FranceVATMigrationTool(Document):
 		self.save()
 
 	# ----------------------------------------------------------------------
-	# Step 4 - Tax Rules
+	# Step 4 - Determination
 	# ----------------------------------------------------------------------
 	@frappe.whitelist()
-	def propose_tax_rules(self) -> None:
+	def propose_determination(self) -> None:
+		"""Propose how each tax category selects its taxes and charges template.
+
+		Dokos resolves the template in this order: Tax Rule, then the template
+		whose own tax category matches, then the default template. Setting the
+		tax category on the template is preferred (only one template per
+		category and company); a Tax Rule is proposed when the same template
+		must serve several categories.
+		"""
 		analysis = self._get_analysis()
 		categories = self._get_managed_categories()
+		category_names = [category["tax_category"] for category in categories]
 		dominant_templates = {
 			"Sales": self._get_dominant_template(analysis, "Sales"),
 			"Purchase": self._get_dominant_template(analysis, "Purchase"),
 		}
+		resolution = self._get_live_determination(category_names)
+		existing_tags = self._get_tagged_templates()
 
-		self.set("tax_rules", [])
+		self.set("determination", [])
+		proposed_tags: set[tuple[str, str]] = set(existing_tags)
 		for category in categories:
 			for tax_type in ("Sales", "Purchase"):
 				template = dominant_templates[tax_type]
@@ -973,26 +996,31 @@ class FranceVATMigrationTool(Document):
 				template_inclusive = (
 					analysis["templates"].get(tax_type, {}).get(template, {}).get("vat_inclusive")
 				)
-				existing_rule = frappe.db.exists(
-					"Tax Rule",
-					{
-						"tax_type": tax_type,
-						"tax_category": category["tax_category"],
-						"company": self.company,
-						"use_for_shopping_cart": 0,
-					},
-				)
+				needs_ttc_variant = 1 if category["vat_inclusive"] and not template_inclusive else 0
+				live = resolution.get((category["tax_category"], tax_type)) or {}
+				already_resolved = live.get("mechanism") in ("Tax Rule", "Template Tax Category")
+
+				# The TTC variant is a dedicated copy, so it can carry its own tag
+				tag_key = (tax_type, f"{template} - TTC" if needs_ttc_variant else template)
+				if tag_key not in proposed_tags:
+					mechanism = "Template Tax Category"
+					proposed_tags.add(tag_key)
+				else:
+					mechanism = "Tax Rule"
+
 				self.append(
-					"tax_rules",
+					"determination",
 					{
 						"tax_type": tax_type,
 						"tax_category": category["tax_category"],
 						"sales_tax_template": template if tax_type == "Sales" else None,
 						"purchase_tax_template": template if tax_type == "Purchase" else None,
-						"needs_ttc_variant": 1 if category["vat_inclusive"] and not template_inclusive else 0,
-						"existing_rule": existing_rule,
-						"apply": 0 if existing_rule else 1,
-						"status": "Already exists" if existing_rule else "Proposed",
+						"mechanism": mechanism,
+						"needs_ttc_variant": needs_ttc_variant,
+						"current_resolution": self._format_resolution(live),
+						"existing_rule": live.get("rule"),
+						"apply": 0 if already_resolved else 1,
+						"status": "Already exists" if already_resolved else "Proposed",
 					},
 				)
 		self.save()
@@ -1005,12 +1033,102 @@ class FranceVATMigrationTool(Document):
 				counter[row["template"]] += row["invoices"]
 		return counter.most_common(1)[0][0] if counter else None
 
-	@frappe.whitelist()
-	def apply_tax_rules(self) -> None:
-		from erpnext.accounts.doctype.tax_rule.tax_rule import ConflictingTaxRule
+	def _get_template_doctype(self, tax_type: str) -> str:
+		return (
+			"Sales Taxes and Charges Template"
+			if tax_type == "Sales"
+			else "Purchase Taxes and Charges Template"
+		)
 
-		failures = []
-		for row in self.tax_rules:
+	def _get_tagged_templates(self) -> dict[tuple[str, str], str]:
+		"""Return {(tax_type, template): tax_category} for enabled tagged templates."""
+		tags = {}
+		for tax_type in ("Sales", "Purchase"):
+			for row in frappe.get_all(
+				self._get_template_doctype(tax_type),
+				filters={"company": self.company, "disabled": 0, "tax_category": ("is", "set")},
+				fields=["name", "tax_category"],
+			):
+				tags[(tax_type, row.name)] = row.tax_category
+		return tags
+
+	def _get_live_determination(self, categories: list[str]) -> dict:
+		"""Return how each (tax_category, tax_type) pair currently resolves.
+
+		Mirrors the resolution order of `erpnext.accounts.party.set_taxes`:
+		Tax Rule, then the taxes template whose own tax category matches
+		(`get_default_taxes_and_charges`), then the default template.
+		"""
+		rules = (
+			frappe.get_all(
+				"Tax Rule",
+				filters={
+					"company": self.company,
+					"use_for_shopping_cart": 0,
+					"tax_category": ("in", categories),
+				},
+				fields=["name", "tax_type", "tax_category", "sales_tax_template", "purchase_tax_template"],
+				order_by="priority desc",
+			)
+			if categories
+			else []
+		)
+		tagged_by_category = {
+			(tax_category, tax_type): template
+			for (tax_type, template), tax_category in self._get_tagged_templates().items()
+		}
+		defaults = {
+			tax_type: frappe.db.get_value(
+				self._get_template_doctype(tax_type),
+				{"company": self.company, "is_default": 1, "disabled": 0},
+			)
+			for tax_type in ("Sales", "Purchase")
+		}
+
+		resolution = {}
+		for category in categories:
+			for tax_type in ("Sales", "Purchase"):
+				category_rules = [
+					rule for rule in rules if rule.tax_category == category and rule.tax_type == tax_type
+				]
+				tagged = tagged_by_category.get((category, tax_type))
+				entry = {
+					"tax_category": category,
+					"tax_type": tax_type,
+					"rules": category_rules,
+					"tagged_template": tagged,
+					"default_template": defaults[tax_type],
+				}
+				if category_rules:
+					rule = category_rules[0]
+					entry.update(
+						mechanism="Tax Rule",
+						template=rule.sales_tax_template or rule.purchase_tax_template,
+						rule=rule.name,
+					)
+				elif tagged:
+					entry.update(mechanism="Template Tax Category", template=tagged)
+				elif defaults[tax_type]:
+					entry.update(mechanism="Default Template", template=defaults[tax_type])
+				else:
+					entry.update(mechanism=None, template=None)
+				resolution[(category, tax_type)] = entry
+		return resolution
+
+	def _format_resolution(self, live: dict) -> str:
+		mechanism = live.get("mechanism")
+		if mechanism == "Tax Rule":
+			return _("Tax Rule: {0}").format(live.get("template"))
+		if mechanism == "Template Tax Category":
+			return _("Template tax category: {0}").format(live.get("template"))
+		if mechanism == "Default Template":
+			return _("Default template fallback: {0}").format(live.get("template"))
+		return _("Unresolved")
+
+	@frappe.whitelist()
+	def apply_determination(self) -> None:
+		failures: list[str] = []
+		for row in self.determination:
 			if row.status in ("Already exists", "Created"):
 				continue
 			if not row.apply:
@@ -1025,35 +1143,73 @@ class FranceVATMigrationTool(Document):
 			if row.needs_ttc_variant:
 				template = self._get_or_create_ttc_variant(row.tax_type, template)
 
-			tax_rule = frappe.new_doc("Tax Rule")
-			tax_rule.tax_type = row.tax_type
-			tax_rule.tax_category = row.tax_category
-			tax_rule.company = self.company
-			tax_rule.use_for_shopping_cart = 0
-			tax_rule.priority = 1
-			if row.tax_type == "Sales":
-				tax_rule.sales_tax_template = template
+			if row.mechanism == "Template Tax Category":
+				self._tag_template(row, template, failures)
 			else:
-				tax_rule.purchase_tax_template = template
-
-			try:
-				tax_rule.insert()
-				row.existing_rule = tax_rule.name
-				row.status = "Created"
-			except ConflictingTaxRule:
-				row.status = "Failed"
-				failures.append(
-					_("Row #{0}: a conflicting Tax Rule already exists for {1} / {2}").format(
-						row.idx, _(row.tax_type), row.tax_category
-					)
-				)
+				self._create_tax_rule(row, template, failures)
 
 		self.save()
 		if failures:
 			frappe.msgprint(
 				"<br>".join(failures),
-				title=_("Conflicting Tax Rules"),
+				title=_("Determination conflicts"),
 				indicator="orange",
+			)
+
+	def _tag_template(self, row, template: str, failures: list[str]) -> None:
+		"""Set the tax category directly on the taxes and charges template."""
+		template_doc = frappe.get_doc(self._get_template_doctype(row.tax_type), template)
+		if template_doc.tax_category == row.tax_category:
+			row.status = "Already exists"
+			return
+		if template_doc.tax_category:
+			row.status = "Failed"
+			failures.append(
+				_("Row #{0}: template {1} already carries tax category {2}. Use a Tax Rule instead.").format(
+					row.idx, frappe.bold(template), frappe.bold(template_doc.tax_category)
+				)
+			)
+			return
+
+		template_doc.tax_category = row.tax_category
+		try:
+			# validate_for_tax_category enforces one template per category and company
+			template_doc.save()
+			row.status = "Created"
+		except frappe.ValidationError as exception:
+			row.status = "Failed"
+			failures.append(_("Row #{0}: {1}").format(row.idx, exception))
+
+	def _create_tax_rule(self, row, template: str, failures: list[str]) -> None:
+		from erpnext.accounts.doctype.tax_rule.tax_rule import ConflictingTaxRule
+
+		tax_rule = frappe.new_doc("Tax Rule")
+		tax_rule.tax_type = row.tax_type
+		tax_rule.tax_category = row.tax_category
+		tax_rule.company = self.company
+		tax_rule.use_for_shopping_cart = 0
+		tax_rule.priority = 1
+		if row.tax_type == "Sales":
+			tax_rule.sales_tax_template = template
+		else:
+			tax_rule.purchase_tax_template = template
+
+		try:
+			tax_rule.insert()
+			if tax_rule.use_for_shopping_cart:
+				# When the webshop is enabled it promotes the first Tax Rule to a
+				# shopping cart rule, which the strict matching would then hide
+				# from desk transactions. Keep the rules created here desk rules;
+				# the webshop falls back on the templates' tax categories.
+				frappe.db.set_value("Tax Rule", tax_rule.name, "use_for_shopping_cart", 0)
+			row.existing_rule = tax_rule.name
+			row.status = "Created"
+		except ConflictingTaxRule:
+			row.status = "Failed"
+			failures.append(
+				_("Row #{0}: a conflicting Tax Rule already exists for {1} / {2}").format(
+					row.idx, _(row.tax_type), row.tax_category
+				)
 			)
 
 	def _get_or_create_ttc_variant(self, tax_type: str, template: str) -> str:
@@ -1073,10 +1229,197 @@ class FranceVATMigrationTool(Document):
 		variant = frappe.copy_doc(source)
 		variant.title = title
 		variant.is_default = 0
+		# The copy must not inherit the source's tax category: a category can
+		# only be carried by one template, and the variant gets its own one
+		variant.tax_category = None
 		for tax in variant.taxes:
 			tax.included_in_print_rate = 1
 		variant.insert()
 		return variant.name
+
+	# ----------------------------------------------------------------------
+	# Diagnostics
+	# ----------------------------------------------------------------------
+	@frappe.whitelist()
+	def run_diagnostics(self) -> str:
+		"""Render a report of configuration issues, based on the live configuration only."""
+		self._validate_company()
+		return frappe.render_template(
+			"erpnext/regional/doctype/vat_configuration_tool/diagnostics.html",
+			self._get_diagnostics_context(),
+		)
+
+	def _get_diagnostics_context(self) -> dict:
+		categories = frappe.get_all("Tax Category", filters={"disabled": 0}, pluck="name")
+		resolution = self._get_live_determination(categories)
+
+		return {
+			"company": self.company,
+			"generated_on": frappe.format(now_datetime(), {"fieldtype": "Datetime"}),
+			"categories": categories,
+			"determination_issues": self._get_determination_issues(resolution),
+			"item_coverage": self._get_item_coverage_issues(categories),
+			"orphan_item_tax_templates": self._get_orphan_item_tax_templates(resolution),
+			"party_coverage": self._get_party_coverage_issues(),
+			"manual_taxes": {
+				"Sales": self._count_manual_taxes("Sales Invoice"),
+				"Purchase": self._count_manual_taxes("Purchase Invoice"),
+			},
+		}
+
+	def _get_determination_issues(self, resolution: dict) -> list[dict]:
+		"""Flag tax categories that resolve ambiguously or not at all."""
+		rows = []
+		for key in sorted(resolution):
+			entry = resolution[key]
+			flags = []
+			if not entry.get("mechanism"):
+				flags.append({"severity": "error", "message": _("No taxes template can be determined")})
+			elif entry["mechanism"] == "Default Template":
+				flags.append(
+					{
+						"severity": "info",
+						"message": _("Resolved only through the default template fallback"),
+					}
+				)
+			if entry.get("rules") and entry.get("tagged_template"):
+				rule_template = (
+					entry["rules"][0].sales_tax_template or entry["rules"][0].purchase_tax_template
+				)
+				if rule_template != entry["tagged_template"]:
+					flags.append(
+						{
+							"severity": "warning",
+							"message": _(
+								"A Tax Rule ({0}) and a tagged template ({1}) disagree; the Tax Rule wins"
+							).format(rule_template, entry["tagged_template"]),
+						}
+					)
+			if len(entry.get("rules") or []) > 1:
+				flags.append(
+					{
+						"severity": "warning",
+						"message": _("{0} Tax Rules match this category; priorities decide").format(
+							len(entry["rules"])
+						),
+					}
+				)
+			rows.append({**entry, "flags": flags})
+		return rows
+
+	def _get_item_coverage_issues(self, categories: list[str]) -> dict:
+		item_groups = {
+			row.item_group
+			for row in frappe.get_all(
+				"Item", filters={"disabled": 0}, fields=["item_group"], group_by="item_group"
+			)
+			if row.item_group
+		}
+
+		item_tax = frappe.qb.DocType("Item Tax")
+		covered_rows = (
+			frappe.qb.from_(item_tax)
+			.select(item_tax.parent, item_tax.tax_category)
+			.where((item_tax.parenttype == "Item Group") & (item_tax.item_tax_template.isnotnull()))
+		).run()
+		covered: dict[str, set] = {}
+		for parent, tax_category in covered_rows:
+			covered.setdefault(parent, set()).add(tax_category)
+
+		missing = [
+			{"item_group": item_group, "tax_category": category}
+			for item_group in sorted(item_groups)
+			for category in categories
+			if category not in covered.get(item_group, set())
+		]
+
+		items_with_own_taxes = (
+			frappe.qb.from_(item_tax)
+			.select(Count(item_tax.parent).distinct())
+			.where(item_tax.parenttype == "Item")
+		).run()[0][0]
+
+		return {
+			"groups_total": len(item_groups),
+			"missing": missing,
+			"items_with_own_taxes": items_with_own_taxes,
+		}
+
+	def _get_orphan_item_tax_templates(self, resolution: dict) -> list[dict] | None:
+		"""Flag item tax templates whose accounts never appear in the determination templates.
+
+		Their rates can never override anything, unless Accounts Settings adds
+		the missing tax rows automatically.
+		"""
+		if frappe.db.get_single_value("Accounts Settings", "add_taxes_from_item_tax_template"):
+			return None
+
+		determination_accounts = set()
+		for tax_type in ("Sales", "Purchase"):
+			templates = {
+				entry["template"]
+				for entry in resolution.values()
+				if entry.get("template") and entry["tax_type"] == tax_type
+			}
+			if not templates:
+				continue
+			taxes = frappe.qb.DocType(
+				"Sales Taxes and Charges" if tax_type == "Sales" else "Purchase Taxes and Charges"
+			)
+			rows = (
+				frappe.qb.from_(taxes)
+				.select(taxes.account_head)
+				.distinct()
+				.where(
+					(taxes.parenttype == self._get_template_doctype(tax_type))
+					& (taxes.parent.isin(sorted(templates)))
+				)
+			).run()
+			determination_accounts.update(row[0] for row in rows)
+
+		orphans = []
+		for template in frappe.get_all(
+			"Item Tax Template", filters={"company": self.company, "disabled": 0}, pluck="name"
+		):
+			accounts = frappe.get_all(
+				"Item Tax Template Detail",
+				filters={"parent": template, "parenttype": "Item Tax Template"},
+				pluck="tax_type",
+			)
+			unmatched = sorted(set(accounts) - determination_accounts)
+			if accounts and len(unmatched) == len(set(accounts)):
+				orphans.append({"template": template, "accounts": unmatched})
+		return orphans
+
+	def _get_party_coverage_issues(self) -> dict:
+		coverage = {}
+		for doctype, key in (("Customer", "customers"), ("Supplier", "suppliers"), ("Address", "addresses")):
+			total = frappe.db.count(doctype, {"disabled": 0})
+			with_category = frappe.db.count(doctype, {"disabled": 0, "tax_category": ("is", "set")})
+			coverage[key] = {"total": total, "missing": total - with_category}
+
+		country_defaults = {
+			row.name: row.default_tax_category
+			for row in frappe.get_all(
+				"Country",
+				filters={"default_tax_category": ("is", "set")},
+				fields=["name", "default_tax_category"],
+			)
+		}
+		drift = 0
+		countries_without_default = set()
+		for address in frappe.get_all("Address", filters={"disabled": 0}, fields=["country", "tax_category"]):
+			if not address.country:
+				continue
+			default = country_defaults.get(address.country)
+			if not default:
+				countries_without_default.add(address.country)
+			elif address.tax_category and address.tax_category != default:
+				drift += 1
+
+		coverage["address_drift"] = drift
+		coverage["countries_without_default"] = sorted(countries_without_default)
+		return coverage
 
 	# ----------------------------------------------------------------------
 	# Step 5 - Overview
@@ -1086,7 +1429,7 @@ class FranceVATMigrationTool(Document):
 		"""Render an overview of the live tax determination configuration."""
 		self._validate_company()
 		return frappe.render_template(
-			"erpnext/regional/doctype/france_vat_migration_tool/overview.html",
+			"erpnext/regional/doctype/vat_configuration_tool/overview.html",
 			self._get_overview_context(),
 		)
 
@@ -1103,13 +1446,18 @@ class FranceVATMigrationTool(Document):
 			order_by="name",
 		)
 
-		tax_rules = frappe.get_all(
-			"Tax Rule",
-			filters={"company": self.company, "use_for_shopping_cart": 0},
-			fields=["tax_type", "tax_category", "sales_tax_template", "purchase_tax_template", "priority"],
-			order_by="tax_category, tax_type",
+		resolution = self._get_live_determination(category_names)
+		determination = [resolution[key] for key in sorted(resolution)]
+		inclusive_templates = self._get_inclusive_templates(
+			{
+				tax_type: {
+					entry["template"]
+					for entry in determination
+					if entry.get("template") and entry["tax_type"] == tax_type
+				}
+				for tax_type in ("Sales", "Purchase")
+			}
 		)
-		inclusive_templates = self._get_inclusive_templates(tax_rules)
 
 		item_tax = frappe.qb.DocType("Item Tax")
 		item_group_taxes = (
@@ -1155,20 +1503,21 @@ class FranceVATMigrationTool(Document):
 			"categories": categories,
 			"category_names": category_names,
 			"countries": countries,
-			"tax_rules": tax_rules,
+			"determination": determination,
 			"inclusive_templates": inclusive_templates,
 			"matrix": dict(sorted(matrix.items())),
 			"template_rates": template_rates,
 			"coverage": coverage,
 		}
 
-	def _get_inclusive_templates(self, tax_rules: list[dict]) -> set[str]:
+	def _get_inclusive_templates(self, templates_by_type: dict[str, set]) -> set[str]:
+		"""Return the names of the given templates having a VAT inclusive row."""
 		inclusive = set()
-		for child_doctype, parent_doctype, field in (
-			("Sales Taxes and Charges", "Sales Taxes and Charges Template", "sales_tax_template"),
-			("Purchase Taxes and Charges", "Purchase Taxes and Charges Template", "purchase_tax_template"),
+		for tax_type, child_doctype, parent_doctype in (
+			("Sales", "Sales Taxes and Charges", "Sales Taxes and Charges Template"),
+			("Purchase", "Purchase Taxes and Charges", "Purchase Taxes and Charges Template"),
 		):
-			templates = sorted({rule.get(field) for rule in tax_rules if rule.get(field)})
+			templates = sorted(template for template in templates_by_type.get(tax_type, set()) if template)
 			if not templates:
 				continue
 			taxes = frappe.qb.DocType(child_doctype)
@@ -1199,7 +1548,7 @@ class FranceVATMigrationTool(Document):
 			"country_mappings": self._count_rows(self.country_mappings, ("Applied",)),
 			"item_tax_templates": self._count_rows(self.item_tax_templates, ("Created", "Already exists")),
 			"item_group_taxes": self._count_rows(self.item_group_taxes, ("Applied", "Skipped")),
-			"tax_rules": self._count_rows(self.tax_rules, ("Created", "Already exists")),
+			"determination": self._count_rows(self.determination, ("Created", "Already exists")),
 		}
 
 	def _count_rows(self, rows: list, done_statuses: tuple) -> dict:
@@ -1223,29 +1572,29 @@ class FranceVATMigrationTool(Document):
 
 def run_analysis_job() -> None:
 	"""Background job entry point for the configuration analysis."""
-	tool: FranceVATMigrationTool = frappe.get_doc("France VAT Migration Tool")  # type: ignore
+	tool: VATConfigurationTool = frappe.get_doc("VAT Configuration Tool")  # type: ignore
 	try:
 		tool._run_analysis()
 	except Exception:
-		frappe.log_error(frappe.get_traceback(), "France VAT Migration Tool - Analysis")
+		frappe.log_error(frappe.get_traceback(), "VAT Configuration Tool - Analysis")
 		raise
 
 
 def run_party_assignment_job() -> None:
 	"""Background job entry point for the bulk party tax category assignment."""
-	tool: FranceVATMigrationTool = frappe.get_doc("France VAT Migration Tool")  # type: ignore
+	tool: VATConfigurationTool = frappe.get_doc("VAT Configuration Tool")  # type: ignore
 	try:
 		tool.assign_party_tax_categories()
 	except Exception:
-		frappe.log_error(frappe.get_traceback(), "France VAT Migration Tool - Party Assignment")
+		frappe.log_error(frappe.get_traceback(), "VAT Configuration Tool - Party Assignment")
 		raise
 
 
 def run_item_group_taxes_job() -> None:
 	"""Background job entry point for the bulk item group taxes update."""
-	tool: FranceVATMigrationTool = frappe.get_doc("France VAT Migration Tool")  # type: ignore
+	tool: VATConfigurationTool = frappe.get_doc("VAT Configuration Tool")  # type: ignore
 	try:
 		tool.update_item_group_taxes()
 	except Exception:
-		frappe.log_error(frappe.get_traceback(), "France VAT Migration Tool - Item Group Taxes")
+		frappe.log_error(frappe.get_traceback(), "VAT Configuration Tool - Item Group Taxes")
 		raise

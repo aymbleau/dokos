@@ -9,9 +9,11 @@
   "apply",
   "tax_type",
   "tax_category",
+  "mechanism",
   "sales_tax_template",
   "purchase_tax_template",
   "needs_ttc_variant",
+  "current_resolution",
   "existing_rule",
   "status"
  ],
@@ -43,6 +45,17 @@
    "reqd": 1
   },
   {
+   "columns": 2,
+   "default": "Template Tax Category",
+   "description": "Template Tax Category sets the tax category directly on the taxes template (only one template per category). Tax Rule creates a separate rule, needed when the same template serves several categories.",
+   "fieldname": "mechanism",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Mechanism",
+   "options": "Template Tax Category\nTax Rule",
+   "reqd": 1
+  },
+  {
    "columns": 3,
    "depends_on": "eval:doc.tax_type==\"Sales\"",
    "fieldname": "sales_tax_template",
@@ -71,6 +84,13 @@
    "read_only": 1
   },
   {
+   "description": "How this tax category is resolved by the current configuration",
+   "fieldname": "current_resolution",
+   "fieldtype": "Data",
+   "label": "Current Resolution",
+   "read_only": 1
+  },
+  {
    "fieldname": "existing_rule",
    "fieldtype": "Link",
    "label": "Existing Tax Rule",
@@ -92,7 +112,7 @@
  "modified": "2026-06-12 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
- "name": "France VAT Migration Tax Rule",
+ "name": "VAT Configuration Determination",
  "naming_rule": "Autoincrement",
  "owner": "Administrator",
  "permissions": [],

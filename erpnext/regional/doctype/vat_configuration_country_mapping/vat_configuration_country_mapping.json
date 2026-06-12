@@ -7,10 +7,12 @@
  "engine": "InnoDB",
  "field_order": [
   "apply",
-  "item_group",
+  "country",
+  "classification",
+  "customers",
+  "suppliers",
+  "addresses",
   "tax_category",
-  "item_tax_template",
-  "already_covered",
   "status"
  ],
  "fields": [
@@ -23,13 +25,44 @@
    "label": "Apply"
   },
   {
-   "columns": 3,
-   "fieldname": "item_group",
+   "columns": 2,
+   "fieldname": "country",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Item Group",
-   "options": "Item Group",
+   "label": "Country",
+   "options": "Country",
    "reqd": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "classification",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Classification",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "customers",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Customers",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "suppliers",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Suppliers",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "addresses",
+   "fieldtype": "Int",
+   "label": "Addresses",
+   "read_only": 1
   },
   {
    "columns": 2,
@@ -37,25 +70,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Tax Category",
-   "options": "Tax Category",
-   "reqd": 1
-  },
-  {
-   "columns": 2,
-   "fieldname": "item_tax_template",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Item Tax Template",
-   "options": "Item Tax Template"
-  },
-  {
-   "columns": 1,
-   "default": "0",
-   "fieldname": "already_covered",
-   "fieldtype": "Check",
-   "in_list_view": 1,
-   "label": "Already Covered",
-   "read_only": 1
+   "options": "Tax Category"
   },
   {
    "columns": 1,
@@ -63,7 +78,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Status",
-   "options": "Proposed\nApplied\nSkipped",
+   "options": "Proposed\nApplied",
    "read_only": 1
   }
  ],
@@ -72,7 +87,7 @@
  "modified": "2026-06-12 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
- "name": "France VAT Migration Item Group Tax",
+ "name": "VAT Configuration Country Mapping",
  "naming_rule": "Autoincrement",
  "owner": "Administrator",
  "permissions": [],
