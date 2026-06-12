@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>{{ _("VAT Determination Overview") }} - {{ company }}</title>
+	<style>
+		body { font-family: sans-serif; font-size: 12px; color: #1f272e; margin: 24px; }
+		h2 { font-size: 18px; margin-bottom: 4px; }
+		h3 { font-size: 14px; margin-top: 24px; }
+		table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+		th, td { border: 1px solid #d1d8dd; padding: 4px 8px; text-align: left; }
+		th { background-color: #f5f7fa; }
+		.text-right { text-align: right; }
+		.badge { display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 10px; }
+		.badge-ttc { background-color: #fff3cd; color: #856404; }
+		.badge-ht { background-color: #d4edda; color: #155724; }
+		.missing { background-color: #f8d7da; color: #721c24; }
+		.muted { color: #8d99a6; }
+	</style>
+</head>
+<body>
+	<h2>{{ _("VAT Determination Overview") }}</h2>
+	<p class="muted">{{ _("Company") }}: {{ company }} &mdash; {{ _("Generated on") }}: {{ generated_on }}</p>
+
+	<h3>{{ _("1. Tax category by country") }}</h3>
+	<p class="muted">{{ _("The tax category of a transaction comes from the address (set from the country default), or from the customer / supplier when the address has none.") }}</p>
+	{%- if countries -%}
+	<table>
+		<thead>
+			<tr>
+				<th>{{ _("Country") }}</th>
+				<th>{{ _("Default Tax Category") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{%- for country in countries -%}
+			<tr>
+				<td>{{ country.name }}</td>
+				<td>{{ country.default_tax_category }}</td>
+			</tr>
+			{%- endfor -%}
+		</tbody>
+	</table>
+	{%- else -%}
+	<p class="missing">{{ _("No country has a default tax category yet.") }}</p>
+	{%- endif -%}
+
+	<h3>{{ _("2. Taxes template by tax category (Tax Rules)") }}</h3>
+	<p class="muted">{{ _("The taxes and charges template provides the tax accounts on the transaction. The rates are then overridden per item by the item tax templates.") }}</p>
+	{%- if tax_rules -%}
+	<table>
+		<thead>
+			<tr>
+				<th>{{ _("Tax Category") }}</th>
+				<th>{{ _("Type") }}</th>
+				<th>{{ _("Taxes and Charges Template") }}</th>
+				<th>{{ _("Prices") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{%- for rule in tax_rules -%}
+			{%- set template = rule.sales_tax_template or rule.purchase_tax_template -%}
+			<tr>
+				<td>{{ rule.tax_category or _("All") }}</td>
+				<td>{{ _(rule.tax_type) }}</td>
+				<td>{{ template or "-" }}</td>
+				<td>
+					{%- if template in inclusive_templates -%}
+					<span class="badge badge-ttc">{{ _("VAT Inclusive") }}</span>
+					{%- elif template -%}
+					<span class="badge badge-ht">{{ _("VAT Exclusive") }}</span>
+					{%- endif -%}
+				</td>
+			</tr>
+			{%- endfor -%}
+		</tbody>
+	</table>
+	{%- else -%}
+	<p class="missing">{{ _("No Tax Rule is configured yet.") }}</p>
+	{%- endif -%}
+
+	<h3>{{ _("3. Item tax template by item group and tax category") }}</h3>
+	<p class="muted">{{ _("Items inherit the taxes of their item group unless they define their own.") }}</p>
+	<table>
+		<thead>
+			<tr>
+				<th>{{ _("Item Group") }}</th>
+				{%- for category in category_names -%}
+				<th>{{ category }}</th>
+				{%- endfor -%}
+			</tr>
+		</thead>
+		<tbody>
+			{%- for item_group, taxes in matrix.items() -%}
+			<tr>
+				<td>{{ item_group }}</td>
+				{%- for category in category_names -%}
+				{%- set template = taxes.get(category) or taxes.get("") -%}
+				{%- if template -%}
+				<td>
+					{{ template }}
+					{%- if template in template_rates %} ({{ template_rates[template] }}%){% endif -%}
+				</td>
+				{%- else -%}
+				<td class="missing">{{ _("Missing") }}</td>
+				{%- endif -%}
+				{%- endfor -%}
+			</tr>
+			{%- endfor -%}
+		</tbody>
+	</table>
+
+	<h3>{{ _("4. Coverage") }}</h3>
+	<table>
+		<thead>
+			<tr>
+				<th></th>
+				<th class="text-right">{{ _("With tax category") }}</th>
+				<th class="text-right">{{ _("Total") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>{{ _("Customers") }}</td>
+				<td class="text-right">{{ coverage.customers.with_tax_category }}</td>
+				<td class="text-right">{{ coverage.customers.total }}</td>
+			</tr>
+			<tr>
+				<td>{{ _("Suppliers") }}</td>
+				<td class="text-right">{{ coverage.suppliers.with_tax_category }}</td>
+				<td class="text-right">{{ coverage.suppliers.total }}</td>
+			</tr>
+			<tr>
+				<td>{{ _("Addresses") }}</td>
+				<td class="text-right">{{ coverage.addresses.with_tax_category }}</td>
+				<td class="text-right">{{ coverage.addresses.total }}</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<h3>{{ _("Notes") }}</h3>
+	<ul>
+		<li>{{ _("Tax Rules created by this tool do not apply to the webshop. Create dedicated rules with 'Use for Shopping Cart' if needed.") }}</li>
+		<li>{{ _("Items defining their own taxes override the item group configuration.") }}</li>
+	</ul>
+</body>
+</html>

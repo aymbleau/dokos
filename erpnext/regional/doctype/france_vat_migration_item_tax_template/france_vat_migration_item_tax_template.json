@@ -1,0 +1,94 @@
+{
+ "actions": [],
+ "autoname": "autoincrement",
+ "creation": "2026-06-12 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "create",
+  "template_name",
+  "tax_rate",
+  "sales_account",
+  "purchase_account",
+  "company",
+  "existing_template",
+  "status"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "default": "1",
+   "fieldname": "create",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Create"
+  },
+  {
+   "columns": 2,
+   "fieldname": "template_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Template Name",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "tax_rate",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Tax Rate"
+  },
+  {
+   "columns": 2,
+   "fieldname": "sales_account",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Sales VAT Account",
+   "options": "Account"
+  },
+  {
+   "columns": 2,
+   "fieldname": "purchase_account",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Purchase VAT Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "existing_template",
+   "fieldtype": "Link",
+   "label": "Existing Template",
+   "options": "Item Tax Template",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Proposed\nAlready exists\nCreated\nSkipped",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-06-12 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Regional",
+ "name": "France VAT Migration Item Tax Template",
+ "naming_rule": "Autoincrement",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

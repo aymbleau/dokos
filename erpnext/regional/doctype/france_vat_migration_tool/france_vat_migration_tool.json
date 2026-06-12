@@ -1,0 +1,207 @@
+{
+ "actions": [],
+ "creation": "2026-06-12 10:00:00.000000",
+ "description": "Analyzes the current VAT configuration and helps migrate it to item level tax determination based on tax categories, as required by the French e-invoicing reform.",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_analysis",
+  "company",
+  "analysis_period_months",
+  "column_break_analysis",
+  "last_analysis",
+  "section_break_summary",
+  "analysis_summary_html",
+  "analysis_results",
+  "tab_tax_categories",
+  "tax_categories",
+  "tab_parties",
+  "country_mappings",
+  "section_break_groups",
+  "group_mappings",
+  "section_break_party_options",
+  "overwrite_existing_party_tax_category",
+  "tab_item_taxes",
+  "item_tax_templates",
+  "section_break_item_groups",
+  "item_group_taxes",
+  "tab_tax_rules",
+  "tax_rules",
+  "tab_overview",
+  "overview_html"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_analysis",
+   "fieldtype": "Tab Break",
+   "label": "Analysis"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "remember_last_selected_value": 1,
+   "reqd": 1
+  },
+  {
+   "default": "24",
+   "description": "Number of months of submitted invoices used to analyze the current configuration",
+   "fieldname": "analysis_period_months",
+   "fieldtype": "Int",
+   "label": "Analysis Period (Months)"
+  },
+  {
+   "fieldname": "column_break_analysis",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_analysis",
+   "fieldtype": "Datetime",
+   "label": "Last Analysis",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_summary",
+   "fieldtype": "Section Break",
+   "hide_border": 1
+  },
+  {
+   "fieldname": "analysis_summary_html",
+   "fieldtype": "HTML",
+   "label": "Analysis Summary"
+  },
+  {
+   "fieldname": "analysis_results",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Analysis Results"
+  },
+  {
+   "fieldname": "tab_tax_categories",
+   "fieldtype": "Tab Break",
+   "label": "1. Tax Categories"
+  },
+  {
+   "description": "Tax categories proposed from the countries of your customers and suppliers. VAT inclusive variants are proposed when both VAT inclusive and VAT exclusive invoices were found.",
+   "fieldname": "tax_categories",
+   "fieldtype": "Table",
+   "label": "Tax Categories",
+   "options": "France VAT Migration Tax Category"
+  },
+  {
+   "fieldname": "tab_parties",
+   "fieldtype": "Tab Break",
+   "label": "2. Countries & Parties"
+  },
+  {
+   "description": "The selected tax category will be set as default on each country and assigned to existing customers, suppliers and addresses from that country.",
+   "fieldname": "country_mappings",
+   "fieldtype": "Table",
+   "label": "Country Mappings",
+   "options": "France VAT Migration Country Mapping"
+  },
+  {
+   "fieldname": "section_break_groups",
+   "fieldtype": "Section Break",
+   "label": "VAT Inclusive Groups"
+  },
+  {
+   "description": "Customer or supplier groups invoiced with VAT inclusive prices. Their parties get the override tax category instead of the country default. Note: addresses always get the country based category; the party level category only applies when the address has none.",
+   "fieldname": "group_mappings",
+   "fieldtype": "Table",
+   "label": "Group Mappings",
+   "options": "France VAT Migration Group Mapping"
+  },
+  {
+   "fieldname": "section_break_party_options",
+   "fieldtype": "Section Break",
+   "hide_border": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "overwrite_existing_party_tax_category",
+   "fieldtype": "Check",
+   "label": "Overwrite tax categories already set on parties and addresses"
+  },
+  {
+   "fieldname": "tab_item_taxes",
+   "fieldtype": "Tab Break",
+   "label": "3. Item Taxes"
+  },
+  {
+   "description": "One Item Tax Template per VAT rate found in your invoices, covering both the sales and purchase VAT accounts.",
+   "fieldname": "item_tax_templates",
+   "fieldtype": "Table",
+   "label": "Item Tax Templates",
+   "options": "France VAT Migration Item Tax Template"
+  },
+  {
+   "fieldname": "section_break_item_groups",
+   "fieldtype": "Section Break",
+   "label": "Item Group Taxes"
+  },
+  {
+   "description": "An Item Tax Template per tax category will be added on each item group. Items inherit it automatically unless they define their own taxes.",
+   "fieldname": "item_group_taxes",
+   "fieldtype": "Table",
+   "label": "Item Group Taxes",
+   "options": "France VAT Migration Item Group Tax"
+  },
+  {
+   "fieldname": "tab_tax_rules",
+   "fieldtype": "Tab Break",
+   "label": "4. Tax Rules"
+  },
+  {
+   "description": "One Tax Rule per tax category, selecting the taxes and charges template that provides the tax accounts on transactions. Item tax templates then override the rates per item.",
+   "fieldname": "tax_rules",
+   "fieldtype": "Table",
+   "label": "Tax Rules",
+   "options": "France VAT Migration Tax Rule"
+  },
+  {
+   "fieldname": "tab_overview",
+   "fieldtype": "Tab Break",
+   "label": "5. Overview"
+  },
+  {
+   "fieldname": "overview_html",
+   "fieldtype": "HTML",
+   "label": "Overview"
+  }
+ ],
+ "hide_toolbar": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-06-12 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Regional",
+ "name": "France VAT Migration Tool",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
