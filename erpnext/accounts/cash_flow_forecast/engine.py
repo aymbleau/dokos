@@ -119,6 +119,9 @@ class CashFlowForecast:
 		rows = [group_row]
 		for party in sorted(by_party):
 			party_data = by_party[party]
+			if not party and not party_data["vouchers"]:
+				# nothing meaningful to show (e.g. projected payroll or taxes)
+				continue
 			vouchers = ", ".join(sorted(party_data["vouchers"]))
 			voucher_label = f"<span class='text-muted small'>| {vouchers}</span>" if vouchers else ""
 			row = {"label": f"{party} {voucher_label}".strip(), "indent": 1, "details": 1}
