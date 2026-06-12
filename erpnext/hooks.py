@@ -516,7 +516,9 @@ scheduler_events = {
 		"erpnext.accounts.doctype.subscription.subscription.process_all",  # @dokos
 		"erpnext.accounts.doctype.bank_transaction_rule.bank_transaction_rule.scheduler_run_rule_evaluation",
 	],
-	"daily": [],
+	"daily": [
+		"erpnext.accounts.cash_flow_forecast.alerts.check_thresholds",  # @dokos
+	],
 	"daily_long": [],
 	"daily_maintenance": [
 		"erpnext.support.doctype.issue.issue.auto_close_tickets",
@@ -551,6 +553,7 @@ scheduler_events = {
 	],
 	"weekly": [
 		"erpnext.accounts.utils.auto_create_exchange_rate_revaluation_weekly",
+		"erpnext.accounts.cash_flow_forecast.snapshot.take_snapshots",  # @dokos
 	],
 	"monthly_long": [
 		"erpnext.accounts.deferred_revenue.process_deferred_accounting",

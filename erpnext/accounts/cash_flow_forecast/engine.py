@@ -5,7 +5,7 @@ from collections import defaultdict
 
 import frappe
 from frappe import _
-from frappe.utils import add_months, flt, getdate, nowdate
+from frappe.utils import add_days, add_months, cint, flt, getdate, nowdate
 
 from erpnext.accounts.cash_flow_forecast.payment_behavior import PaymentBehavior
 from erpnext.accounts.cash_flow_forecast.periods import get_period_key_for_date, get_period_list
@@ -30,6 +30,12 @@ class CashFlowForecast:
 
 		self.company = self.filters.company
 		self.scenario = self.filters.scenario
+		self.scenario_doc = (
+			frappe.get_cached_doc("Cash Flow Forecast Scenario", self.scenario) if self.scenario else None
+		)
+		self.excluded_sources = self.scenario_doc.get_excluded_sources() if self.scenario_doc else set()
+		# 0 is meaningful: any negative projected balance is worth flagging
+		self.threshold = flt(self.scenario_doc.minimum_cash_threshold) if self.scenario_doc else 0.0
 		self.granularity = self.filters.granularity or "Monthly"
 		self.bank_accounts = self.filters.bank_accounts or (
 			[self.filters.bank_account] if self.filters.bank_account else None
@@ -81,10 +87,16 @@ class CashFlowForecast:
 			kpis=self._get_kpis(balance_row),
 			period_list=self.period_list,
 			opening=self.opening,
+			threshold=self.threshold,
+			alerts=self._get_alerts(balance_row),
 		)
 
 	def _get_provider_rows(self, provider_class, section):
+		if provider_class.group in self.excluded_sources:
+			return []
+
 		items = provider_class(self.context, section).get_items()
+		self._apply_scenario_assumptions(items, section, provider_class)
 
 		grouped, standalone = [], []
 		for item in items:
@@ -144,6 +156,27 @@ class CashFlowForecast:
 
 		return list(rows_by_docname.values())
 
+	def _apply_scenario_assumptions(self, items, section, provider_class):
+		"""Mutate provider items according to the selected scenario.
+
+		Manual forecast entries are explicit user predictions and are left
+		untouched (scenario-specific amounts belong on the entries themselves).
+		"""
+		if not self.scenario_doc or not getattr(provider_class, "apply_scenario_adjustments", True):
+			return
+
+		if section == "Inflow":
+			shift = cint(self.scenario_doc.customer_delay_shift)
+			factor = 1 + flt(self.scenario_doc.revenue_adjustment) / 100.0
+		else:
+			shift = cint(self.scenario_doc.supplier_delay_shift)
+			factor = 1 + flt(self.scenario_doc.expense_adjustment) / 100.0
+
+		for item in items:
+			if shift and item.party:
+				item.date = getdate(add_days(item.date, shift))
+			item.amount = flt(item.amount) * factor
+
 	def _get_balance_row(self, opening_row):
 		balance_row = {"label": _("Balance")}
 		running_balance = flt(self.opening["total"])
@@ -153,7 +186,22 @@ class CashFlowForecast:
 			running_balance += flt(self.net_flows.get(period.key))
 			balance_row[period.key] = running_balance
 
+		balance_row["threshold_breaches"] = [
+			period.key for period in self.period_list if flt(balance_row[period.key]) < self.threshold
+		]
 		return balance_row
+
+	def _get_alerts(self, balance_row):
+		return [
+			{
+				"period": period.label,
+				"key": period.key,
+				"balance": flt(balance_row[period.key]),
+				"threshold": self.threshold,
+			}
+			for period in self.period_list
+			if period.key in balance_row["threshold_breaches"]
+		]
 
 	def _get_chart(self, balance_row):
 		return {
