@@ -17,18 +17,30 @@ def get_providers():
 	)
 	from erpnext.accounts.cash_flow_forecast.providers.expense_claims import UnpaidExpenseClaims
 	from erpnext.accounts.cash_flow_forecast.providers.manual_entries import ManualForecastEntries
+	from erpnext.accounts.cash_flow_forecast.providers.orders import PurchaseOrders, SalesOrders
+	from erpnext.accounts.cash_flow_forecast.providers.payroll import PayrollProjection
 	from erpnext.accounts.cash_flow_forecast.providers.receivables_payables import Payables, Receivables
 	from erpnext.accounts.cash_flow_forecast.providers.subscriptions import Subscriptions
+	from erpnext.accounts.cash_flow_forecast.providers.taxes import TaxesPayable
 	from erpnext.accounts.cash_flow_forecast.providers.unreconciled_payments import (
 		UnreconciledPayments,
 	)
 
 	providers = {
-		"Inflow": [Receivables, Subscriptions, RepeatedSalesInvoices, ManualForecastEntries],
+		"Inflow": [
+			Receivables,
+			SalesOrders,
+			Subscriptions,
+			RepeatedSalesInvoices,
+			ManualForecastEntries,
+		],
 		"Outflow": [
 			Payables,
+			PurchaseOrders,
 			RepeatedPurchaseInvoices,
 			UnpaidExpenseClaims,
+			PayrollProjection,
+			TaxesPayable,
 			UnreconciledPayments,
 			RepeatedJournalEntries,
 			ManualForecastEntries,
