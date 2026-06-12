@@ -69,6 +69,14 @@ frappe.query_reports["Cash Flow Budget"] = {
 			value = $value.wrap("<p></p>").parent().html();
 		}
 
+		if (
+			data &&
+			Array.isArray(data.threshold_breaches) &&
+			data.threshold_breaches.includes(column.fieldname)
+		) {
+			value = `<span style="color: var(--text-on-red); font-weight: bold;">${value}</span>`;
+		}
+
 		return value;
 	},
 	get_datatable_options(options) {

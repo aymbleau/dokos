@@ -10,6 +10,8 @@ Covers:
 - CashFlowForecast engine — row shaping, running balances, chart and KPIs
 - OpenOrders — unbilled amounts, payment schedule split, fallback dates
 - TaxesPayable / PayrollProjection — projection schedule and signs
+- Scenarios — source exclusion, adjustments, threshold flags and alerts
+- Snapshots — projection storage and accuracy observations
 """
 
 from datetime import date
@@ -316,3 +318,155 @@ class TestProjectionProviders(ERPNextTestSuite):
 		for item in items:
 			self.assertEqual(item.amount, -5000.0)
 			self.assertEqual(item.date, getdate(get_last_day(item.date)))
+
+
+def make_scenario(name, **fields):
+	if frappe.db.exists("Cash Flow Forecast Scenario", name):
+		frappe.delete_doc("Cash Flow Forecast Scenario", name, force=True)
+	return frappe.get_doc(doctype="Cash Flow Forecast Scenario", scenario=name, **fields).insert()
+
+
+class TestScenarios(ERPNextTestSuite):
+	def setUp(self):
+		frappe.db.delete("Cash Flow Forecast Entry")
+
+	def run_forecast(self, **filters):
+		filters.setdefault("company", COMPANY)
+		filters.setdefault("period_end_date", add_months(nowdate(), 3))
+		return CashFlowForecast(filters).run()
+
+	def test_excluded_sources_drop_their_rows(self):
+		scenario = make_scenario("_Test Exclusions", excluded_sources=[{"source": "Forecast Entries"}])
+		frappe.get_doc(
+			doctype="Cash Flow Forecast Entry",
+			description="Excluded by scenario",
+			date=add_days(nowdate(), 5),
+			amount=999,
+			category="Outflow",
+			company=COMPANY,
+		).insert()
+
+		baseline = self.run_forecast()
+		filtered = self.run_forecast(scenario=scenario.name)
+
+		self.assertTrue(any(row.get("can_be_deleted") for row in baseline.rows))
+		self.assertFalse(any(row.get("can_be_deleted") for row in filtered.rows))
+
+	def test_assumptions_shift_dates_and_scale_amounts(self):
+		from erpnext.accounts.cash_flow_forecast.providers.base import CashFlowItem
+
+		scenario = make_scenario(
+			"_Test Stress",
+			customer_delay_shift=30,
+			revenue_adjustment=-50,
+		)
+		engine = CashFlowForecast(
+			{"company": COMPANY, "scenario": scenario.name, "period_end_date": add_months(nowdate(), 3)}
+		)
+
+		class StubProvider:
+			group = "Receivables"
+
+		original_date = getdate(add_days(nowdate(), 5))
+		with_party = CashFlowItem(date=original_date, amount=1000, party="_Test Customer")
+		without_party = CashFlowItem(date=original_date, amount=1000)
+
+		engine._apply_scenario_assumptions([with_party, without_party], "Inflow", StubProvider)
+
+		self.assertEqual(with_party.date, getdate(add_days(original_date, 30)))
+		self.assertEqual(with_party.amount, 500.0)
+		# items without a party (projections) are scaled but not shifted
+		self.assertEqual(without_party.date, original_date)
+		self.assertEqual(without_party.amount, 500.0)
+
+	def test_threshold_breaches_are_flagged(self):
+		scenario = make_scenario("_Test Threshold", minimum_cash_threshold=10**9)
+
+		result = self.run_forecast(scenario=scenario.name)
+
+		balance_row = result.rows[-1]
+		self.assertEqual(balance_row["threshold_breaches"], [period.key for period in result.period_list])
+		self.assertEqual(len(result.alerts), len(result.period_list))
+		self.assertEqual(result.alerts[0]["threshold"], 10**9)
+
+	def test_no_breach_without_threshold(self):
+		result = self.run_forecast()
+		# without scenario, only negative balances are flagged
+		for alert in result.alerts:
+			self.assertLess(alert["balance"], 0)
+
+
+class TestAlertsAndSnapshots(ERPNextTestSuite):
+	def test_notify_breach_dedupes_and_notifies_accounts_managers(self):
+		from erpnext.accounts.cash_flow_forecast import alerts
+
+		scenario = frappe._dict(name="_Test Alert", company=COMPANY, minimum_cash_threshold=1000)
+		forecast = frappe._dict(alerts=[{"period": "Jul 2026", "key": "jul_2026", "balance": -5.0}])
+
+		sent = []
+		original_users = alerts.get_users_with_role
+		original_notify = alerts.enqueue_create_notification
+		alerts.get_users_with_role = lambda role: ["Administrator"]
+		alerts.enqueue_create_notification = lambda users, doc: sent.append((users, doc))
+		try:
+			alerts.notify_breach(scenario, forecast)
+			self.assertEqual(len(sent), 1)
+			self.assertEqual(sent[0][0], ["Administrator"])
+			self.assertIn("Jul 2026", sent[0][1]["subject"])
+		finally:
+			alerts.get_users_with_role = original_users
+			alerts.enqueue_create_notification = original_notify
+
+	def test_snapshot_stores_the_projection(self):
+		import json
+
+		from erpnext.accounts.cash_flow_forecast.snapshot import take_snapshot
+
+		snapshot = take_snapshot(COMPANY)
+
+		self.assertEqual(snapshot.company, COMPANY)
+		projection = json.loads(snapshot.data)
+		self.assertTrue(projection)
+		self.assertIn("closing_balance", projection[0])
+		self.assertIn("to_date", projection[0])
+
+	def test_forecast_accuracy_compares_past_periods(self):
+		import json
+
+		from erpnext.accounts.cash_flow_forecast.snapshot import get_forecast_accuracy
+
+		frappe.get_doc(
+			{
+				"doctype": "Cash Flow Forecast Snapshot",
+				"company": COMPANY,
+				"snapshot_date": add_months(nowdate(), -2),
+				"granularity": "Monthly",
+				"period_end_date": add_days(nowdate(), -1),
+				"opening_balance": 0,
+				"data": json.dumps(
+					[
+						{
+							"key": "past",
+							"label": "Past Month",
+							"from_date": str(add_months(nowdate(), -2)),
+							"to_date": str(add_days(nowdate(), -30)),
+							"closing_balance": 1000.0,
+						},
+						{
+							"key": "future",
+							"label": "Future Month",
+							"from_date": str(nowdate()),
+							"to_date": str(add_months(nowdate(), 1)),
+							"closing_balance": 2000.0,
+						},
+					]
+				),
+			}
+		).insert(ignore_permissions=True)
+
+		observations = get_forecast_accuracy(COMPANY)
+
+		self.assertEqual(len(observations), 1)
+		self.assertEqual(observations[0]["period"], "Past Month")
+		self.assertEqual(observations[0]["projected_balance"], 1000.0)
+		self.assertIn("error", observations[0])

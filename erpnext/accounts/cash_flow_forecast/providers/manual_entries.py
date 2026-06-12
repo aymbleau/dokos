@@ -19,6 +19,8 @@ class ManualForecastEntries(CashFlowProvider):
 	"""
 
 	group = "Forecast Entries"
+	# entries are explicit user predictions: scenario adjustments don't apply
+	apply_scenario_adjustments = False
 
 	def get_items(self):
 		entry = frappe.qb.DocType("Cash Flow Forecast Entry")
