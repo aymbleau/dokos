@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-06-12 08:57+0000\n"
+"POT-Creation-Date: 2026-06-12 10:55+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -552,12 +552,15 @@ msgstr "1.0"
 msgid "1.00"
 msgstr "1.00"
 
+#. Default value of the probability (Percent) field in DocType 'Cash Flow
+#. Forecast Entry'
 #. Default value of the max_score (Float) field in DocType 'Supplier Scorecard
 #. Criteria'
 #. Default value of the max_score (Float) field in DocType 'Supplier Scorecard
 #. Scoring Criteria'
 #. Default value of the probability (Percent) field in DocType 'Opportunity'
 #. Default value of the cost_allocation_per (Percent) field in DocType 'BOM'
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/buying/doctype/supplier_scorecard_criteria/supplier_scorecard_criteria.json
 #: erpnext/buying/doctype/supplier_scorecard_scoring_criteria/supplier_scorecard_scoring_criteria.json
 #: erpnext/crm/doctype/opportunity/opportunity.json
@@ -2832,6 +2835,7 @@ msgstr "Comptes inclus dans le rapport"
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 #: erpnext/accounts/doctype/budget/budget.json
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json
 #: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.json
 #: erpnext/accounts/doctype/cost_center/cost_center.json
@@ -6921,7 +6925,7 @@ msgstr "Liste de jours fériés applicable"
 #. 'Terms and Conditions'
 #: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.json
 msgid "Applicable Modules"
-msgstr ""
+msgstr "Modules applicables"
 
 #. Label of the accounts (Table) field in DocType 'Accounting Dimension Filter'
 #. Name of a DocType
@@ -6958,7 +6962,7 @@ msgstr "Applicable à"
 #. Label of the countries (Table) field in DocType 'Price List'
 #: erpnext/stock/doctype/price_list/price_list.json
 msgid "Applicable for Countries"
-msgstr ""
+msgstr "Applicable pour les pays"
 
 #. Label of the section_break_15 (Section Break) field in DocType 'POS Profile'
 #. Label of the applicable_for_users (Table) field in DocType 'POS Profile'
@@ -7019,7 +7023,7 @@ msgstr "Emplois des Ressources (Actifs)"
 
 #: erpnext/templates/includes/order/order_taxes.html:71
 msgid "Applied Coupon Code"
-msgstr ""
+msgstr "Code promo appliqué"
 
 #. Description of the 'Minimum Value' (Float) field in DocType 'Quality
 #. Inspection Reading'
@@ -7027,11 +7031,11 @@ msgstr ""
 #. Inspection Reading'
 #: erpnext/stock/doctype/quality_inspection_reading/quality_inspection_reading.json
 msgid "Applied on each reading."
-msgstr ""
+msgstr "Appliqué à chaque lecture."
 
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.py:177
 msgid "Applied putaway rules."
-msgstr ""
+msgstr "Règles de rangement appliquées."
 
 #. Label of the applies_to (Table) field in DocType 'Common Code'
 #: erpnext/edi/doctype/common_code/common_code.json
@@ -7121,7 +7125,7 @@ msgstr "Appliquer sur"
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
 msgid "Apply Putaway Rule"
-msgstr ""
+msgstr "Appliquer la règle de rangement"
 
 #. Label of the apply_recursion_over (Float) field in DocType 'Pricing Rule'
 #. Label of the apply_recursion_over (Float) field in DocType 'Promotional
@@ -7158,7 +7162,7 @@ msgstr "Appliquer la règle sur un autre"
 #. Level Agreement'
 #: erpnext/support/doctype/service_level_agreement/service_level_agreement.json
 msgid "Apply SLA for Resolution Time"
-msgstr ""
+msgstr "Appliquer le SLA pour le temps de résolution"
 
 #. Description of the 'Enable Discounts and Margin' (Check) field in DocType
 #. 'Accounts Settings'
@@ -7176,12 +7180,12 @@ msgstr "Appliquer des restrictions sur les valeurs des dimensions"
 #. Dimension'
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.json
 msgid "Apply to All Inventory Documents"
-msgstr ""
+msgstr "Appliquer à tous les documents d'inventaire"
 
 #. Label of the document_type (Link) field in DocType 'Inventory Dimension'
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.json
 msgid "Apply to Document"
-msgstr ""
+msgstr "Appliquer au document"
 
 #. Name of a DocType
 #. Label of a Workspace Sidebar Item
@@ -7208,7 +7212,7 @@ msgstr "Confirmation de rendez-vous"
 
 #: erpnext/www/book_appointment/index.js:240
 msgid "Appointment Created Successfully"
-msgstr ""
+msgstr "Rendez-vous créé avec succès"
 
 #. Label of the appointment_details_section (Section Break) field in DocType
 #. 'Appointment Booking Settings'
@@ -7224,11 +7228,11 @@ msgstr "Durée du rendez-vous (En minutes)"
 
 #: erpnext/www/book_appointment/index.py:23
 msgid "Appointment Scheduling Disabled"
-msgstr ""
+msgstr "Prise de rendez-vous désactivée"
 
 #: erpnext/www/book_appointment/index.py:24
 msgid "Appointment Scheduling has been disabled for this site"
-msgstr ""
+msgstr "La prise de rendez-vous a été désactivée pour ce site"
 
 #. Label of the appointment_with (Link) field in DocType 'Appointment'
 #: erpnext/crm/doctype/appointment/appointment.json
@@ -7266,7 +7270,7 @@ msgstr "Trouver une correspondance approximative entre la description/le nom et 
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Are"
-msgstr ""
+msgstr "Sont"
 
 #: banking/src/components/features/ActionLog/ActionLogDialogBody.tsx:379
 #, python-brace-format
@@ -7351,13 +7355,13 @@ msgstr "Quantités à l'arrivée"
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Arshin"
-msgstr ""
+msgstr "Archine"
 
 #: erpnext/stock/report/serial_no_ledger/serial_no_ledger.js:57
 #: erpnext/stock/report/stock_ageing/stock_ageing.js:16
 #: erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.js:30
 msgid "As On Date"
-msgstr ""
+msgstr "À la date"
 
 #: banking/src/components/features/BankReconciliation/BankBalance.tsx:198
 #, python-brace-format
@@ -7377,7 +7381,7 @@ msgstr "Comme à la date"
 #. Entry'
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
 msgid "As per Stock UOM"
-msgstr ""
+msgstr "Selon l'UdM de stock"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:188
 #, python-brace-format
@@ -7392,12 +7396,12 @@ msgstr "Comme le champ {0} est activé, la valeur du champ {1} doit être supér
 #: erpnext/stock/doctype/item/item.py:1138
 #, python-brace-format
 msgid "As there are existing submitted transactions against item {0}, you can not change the value of {1}."
-msgstr ""
+msgstr "Comme il existe des transactions validées pour l'article {0}, vous ne pouvez pas modifier la valeur de {1}."
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:238
 #, python-brace-format
 msgid "As there are reserved stock, you cannot disable {0}."
-msgstr ""
+msgstr "Comme il existe un stock réservé, vous ne pouvez pas désactiver {0}."
 
 #: erpnext/manufacturing/doctype/production_plan/services/sub_assembly.py:88
 #, python-brace-format
@@ -7413,7 +7417,7 @@ msgstr "Comme il y a suffisamment de matières premières, une demande de matér
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:224
 #, python-brace-format
 msgid "As {0} is enabled, you can not enable {1}."
-msgstr ""
+msgstr "Comme {0} est activé, vous ne pouvez pas activer {1}."
 
 #. Label of the po_items (Table) field in DocType 'Production Plan'
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
@@ -7546,7 +7550,7 @@ msgstr "Nom de la catégorie d'actifs"
 
 #: erpnext/stock/doctype/item/item.py:398
 msgid "Asset Category is mandatory for Fixed Asset item"
-msgstr ""
+msgstr "La catégorie d'immobilisation est obligatoire pour un article immobilisé"
 
 #. Label of the depreciation_cost_center (Link) field in DocType 'Company'
 #: erpnext/setup/doctype/company/company.js:594
@@ -7606,7 +7610,7 @@ msgstr "Amortissements et soldes des actifs"
 #. Label of the asset_details (Section Break) field in DocType 'Serial No'
 #: erpnext/stock/doctype/serial_no/serial_no.json
 msgid "Asset Details"
-msgstr ""
+msgstr "Détails de l'immobilisation"
 
 #. Option for the 'Entry Type' (Select) field in DocType 'Journal Entry'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
@@ -7707,7 +7711,7 @@ msgstr "Nom de l'actif"
 #. Label of the asset_naming_series (Select) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
 msgid "Asset Naming Series"
-msgstr ""
+msgstr "Série de numérotation des immobilisations"
 
 #. Label of the asset_owner (Select) field in DocType 'Asset'
 #: erpnext/assets/doctype/asset/asset.json
@@ -7788,7 +7792,7 @@ msgstr "Le facteur de déplacement des actifs {0} est le facteur par défaut act
 #. Label of the asset_status (Select) field in DocType 'Serial No'
 #: erpnext/stock/doctype/serial_no/serial_no.json
 msgid "Asset Status"
-msgstr ""
+msgstr "Statut de l'immobilisation"
 
 #. Label of the asset_type (Select) field in DocType 'Asset'
 #: erpnext/assets/doctype/asset/asset.json
@@ -8071,32 +8075,32 @@ msgstr "Assigné à"
 
 #: erpnext/templates/pages/projects.html:49
 msgid "Assignment"
-msgstr ""
+msgstr "Affectation"
 
 #. Label of the filters_section (Section Break) field in DocType 'Service Level
 #. Agreement'
 #: erpnext/support/doctype/service_level_agreement/service_level_agreement.json
 msgid "Assignment Conditions"
-msgstr ""
+msgstr "Conditions d'affectation"
 
 #: erpnext/setup/setup_wizard/data/designation.txt:5
 msgid "Associate"
-msgstr ""
+msgstr "Associer"
 
 #: erpnext/stock/doctype/pick_list/pick_list.py:139
 #, python-brace-format
 msgid "At Row #{0}: The picked quantity {1} for the item {2} is greater than available stock {3} for the batch {4} in the warehouse {5}. Please restock the item."
-msgstr ""
+msgstr "À la ligne #{0} : la quantité prélevée {1} pour l'article {2} est supérieure au stock disponible {3} pour le lot {4} dans l'entrepôt {5}. Veuillez réapprovisionner l'article."
 
 #: erpnext/stock/doctype/pick_list/pick_list.py:164
 #, python-brace-format
 msgid "At Row #{0}: The picked quantity {1} for the item {2} is greater than available stock {3} in the warehouse {4}."
-msgstr ""
+msgstr "À la ligne #{0} : la quantité prélevée {1} pour l'article {2} est supérieure au stock disponible {3} dans l'entrepôt {4}."
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1445
 #, python-brace-format
 msgid "At Row {0}: In Serial and Batch Bundle {1} must have docstatus as 1 and not 0"
-msgstr ""
+msgstr "À la ligne {0} : dans le lot de numéros de série et de lots {1}, le statut du document doit être 1 et non 0"
 
 #: erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py:63
 msgid "At least one account with exchange gain or loss is required"
@@ -8121,7 +8125,7 @@ msgstr "Au moins un mode de paiement est nécessaire pour une facture de point d
 
 #: erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py:35
 msgid "At least one of the Applicable Modules should be selected"
-msgstr ""
+msgstr "Au moins un des modules applicables doit être sélectionné"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:203
 msgid "At least one of the Selling or Buying must be selected"
@@ -8130,7 +8134,7 @@ msgstr "Au moins Vente ou Achat doit être sélectionné"
 #: erpnext/stock/doctype/stock_entry/stock_entry_handler/manufacturing.py:61
 #, python-brace-format
 msgid "At least one raw material item must be present in the stock entry for the type {0}"
-msgstr ""
+msgstr "Au moins une matière première doit être présente dans l'écriture de stock pour le type {0}"
 
 #: erpnext/accounts/doctype/financial_report_template/financial_report_template.js:27
 msgid "At least one row is required for a financial report template"
@@ -8139,7 +8143,7 @@ msgstr "Au moins une ligne est requise pour un modèle de rapport financier"
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:164
 #, python-brace-format
 msgid "At row #{0}: the Difference Account must not be a Stock type account..."
-msgstr ""
+msgstr "À la ligne #{0} : le compte d'écart ne doit pas être un compte de type Stock…"
 
 #: erpnext/manufacturing/doctype/routing/routing.py:51
 #, python-brace-format
@@ -8149,12 +8153,12 @@ msgstr "A la ligne #{0}: le numéro de séquence {1} ne peut pas être inférieu
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:175
 #, python-brace-format
 msgid "At row #{0}: you have selected the Difference Account {1}..."
-msgstr ""
+msgstr "À la ligne #{0} : vous avez sélectionné le compte d'écart {1}…"
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1193
 #, python-brace-format
 msgid "At row {0}: Batch No is mandatory for Item {1}"
-msgstr ""
+msgstr "À la ligne {0} : le numéro de lot est obligatoire pour l'article {1}"
 
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:130
 #, python-brace-format
@@ -8164,17 +8168,17 @@ msgstr "Ligne #{0} : Une qté refusée ne peut pas être saisie pour l'article d
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1178
 #, python-brace-format
 msgid "At row {0}: Qty is mandatory for the batch {1}"
-msgstr ""
+msgstr "À la ligne {0} : la quantité est obligatoire pour le lot {1}"
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1185
 #, python-brace-format
 msgid "At row {0}: Serial No is mandatory for Item {1}"
-msgstr ""
+msgstr "À la ligne {0} : le numéro de série est obligatoire pour l'article {1}"
 
 #: erpnext/stock/services/serial_batch_bundle_service.py:499
 #, python-brace-format
 msgid "At row {0}: Serial and Batch Bundle {1} has already created. Please remove the values from the serial no or batch no fields."
-msgstr ""
+msgstr "À la ligne {0} : le lot de numéros de série et de lots {1} a déjà été créé. Veuillez supprimer les valeurs des champs numéro de série ou numéro de lot."
 
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:124
 #, python-brace-format
@@ -8184,12 +8188,12 @@ msgstr "Ligne {0}: Veuillez indiquer la ligne parente pour l'article {1}"
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py:227
 #, python-brace-format
 msgid "Atleast one raw material for Finished Good Item {0} should be customer provided."
-msgstr ""
+msgstr "Au moins une matière première pour l'article fini {0} doit être fournie par le client."
 
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Atmosphere"
-msgstr ""
+msgstr "Atmosphère"
 
 #: erpnext/public/js/utils/serial_no_batch_selector.js:256
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.js:73
@@ -8199,7 +8203,7 @@ msgstr "Attacher un fichier CSV"
 #. Description of the 'File to Rename' (Attach) field in DocType 'Rename Tool'
 #: erpnext/utilities/doctype/rename_tool/rename_tool.json
 msgid "Attach a comma separated .csv file with two columns, one for the old name and one for the new name."
-msgstr ""
+msgstr "Joindre un fichier .csv séparé par des virgules avec deux colonnes, une pour l'ancien nom et une pour le nouveau nom."
 
 #. Label of the import_file (Attach) field in DocType 'Chart of Accounts
 #. Importer'
@@ -8212,7 +8216,7 @@ msgstr "Déposer un plan comptable personnalisé"
 #: erpnext/support/doctype/issue/issue.json
 #: erpnext/support/web_form/issues/issues.json
 msgid "Attachment"
-msgstr ""
+msgstr "Pièce jointe"
 
 #. Label of the print_format (Select) field in DocType 'Payment Request'
 #: erpnext/accounts/doctype/payment_request/payment_request.json
@@ -8248,7 +8252,7 @@ msgstr "Attribut"
 #. Label of the attribute_name (Data) field in DocType 'Item Attribute'
 #: erpnext/stock/doctype/item_attribute/item_attribute.json
 msgid "Attribute Name"
-msgstr ""
+msgstr "Nom de l'attribut"
 
 #. Label of the attribute_value (Data) field in DocType 'Item Attribute Value'
 #. Label of the attribute_value (Data) field in DocType 'Item Variant
@@ -8256,40 +8260,40 @@ msgstr ""
 #: erpnext/stock/doctype/item_attribute_value/item_attribute_value.json
 #: erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json
 msgid "Attribute Value"
-msgstr ""
+msgstr "Valeur de l'attribut"
 
 #: erpnext/stock/doctype/item/item.py:927
 #, python-brace-format
 msgid "Attribute Value {0} is not valid for the selected attribute {1}."
-msgstr ""
+msgstr "La valeur d'attribut {0} n'est pas valide pour l'attribut sélectionné {1}."
 
 #: erpnext/stock/doctype/item/item.py:1073
 msgid "Attribute table is mandatory"
-msgstr ""
+msgstr "Le tableau des attributs est obligatoire"
 
 #: erpnext/stock/doctype/item_attribute/item_attribute.py:107
 #, python-brace-format
 msgid "Attribute value: {0} must appear only once"
-msgstr ""
+msgstr "La valeur d'attribut : {0} ne doit apparaître qu'une seule fois"
 
 #: erpnext/stock/doctype/item/item.py:916
 #, python-brace-format
 msgid "Attribute {0} is disabled."
-msgstr ""
+msgstr "L'attribut {0} est désactivé."
 
 #: erpnext/stock/doctype/item/item.py:904
 #, python-brace-format
 msgid "Attribute {0} is not valid for the selected template."
-msgstr ""
+msgstr "L'attribut {0} n'est pas valide pour le modèle sélectionné."
 
 #: erpnext/stock/doctype/item/item.py:1077
 #, python-brace-format
 msgid "Attribute {0} selected multiple times in Attributes Table"
-msgstr ""
+msgstr "L'attribut {0} est sélectionné plusieurs fois dans le tableau des attributs"
 
 #: erpnext/stock/doctype/item/item.py:1005
 msgid "Attributes"
-msgstr ""
+msgstr "Attributs"
 
 #. Name of a role
 #: erpnext/accounts/doctype/account/account.json
@@ -8360,13 +8364,13 @@ msgstr "Créer automatiquement"
 #. Request'
 #: erpnext/stock/doctype/material_request/material_request.json
 msgid "Auto Created (Reorder)"
-msgstr ""
+msgstr "Créé automatiquement (Réapprovisionnement)"
 
 #. Label of the auto_created_serial_and_batch_bundle (Check) field in DocType
 #. 'Stock Ledger Entry'
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json
 msgid "Auto Created Serial and Batch Bundle"
-msgstr ""
+msgstr "Lot de numéros de série et de lots créé automatiquement"
 
 #. Label of the auto_creation_of_contact (Check) field in DocType 'CRM
 #. Settings'
@@ -8386,11 +8390,11 @@ msgstr "Récupération automatique des numéros de série"
 #. Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "Auto Material Request"
-msgstr ""
+msgstr "Demande de matériel automatique"
 
 #: erpnext/stock/reorder_item.py:328
 msgid "Auto Material Requests Generated"
-msgstr ""
+msgstr "Demandes de matériel automatiques générées"
 
 #. Option for the 'Supplier Naming By' (Select) field in DocType 'Buying
 #. Settings'
@@ -8479,7 +8483,7 @@ msgstr "Répétition automatique"
 #. 'Subcontracting Receipt'
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Auto Repeat Detail"
-msgstr ""
+msgstr "Détail de répétition automatique"
 
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.py:201
 msgid "Auto Tax Settings Error"
@@ -8505,7 +8509,7 @@ msgstr "Créer automatiquement un Reçu d'Achat"
 #. in DocType 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "Auto create Serial and Batch Bundle for outward"
-msgstr ""
+msgstr "Créer automatiquement un lot de numéros de série et de lots pour les sorties"
 
 #. Label of the auto_create_subcontracting_order (Check) field in DocType
 #. 'Buying Settings'
@@ -8516,13 +8520,13 @@ msgstr "Créer automatiquement un ordre de sous-traitance"
 #. Label of the auto_create_assets (Check) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
 msgid "Auto create assets on purchase"
-msgstr ""
+msgstr "Créer automatiquement des immobilisations à l'achat"
 
 #. Label of the auto_insert_price_list_rate_if_missing (Check) field in DocType
 #. 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "Auto insert Item Price if missing"
-msgstr ""
+msgstr "Insérer automatiquement le prix de l'article s'il est manquant"
 
 #. Description of the 'Enable Automatic Party Matching' (Check) field in
 #. DocType 'Accounts Settings'
@@ -8533,7 +8537,7 @@ msgstr "Faire correspondre et sélectionner automatiquement le tiers dans les tr
 #. Label of the reorder_section (Section Break) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
 msgid "Auto re-order"
-msgstr ""
+msgstr "Réapprovisionnement automatique"
 
 #. Label of the auto_reconcile_payments (Check) field in DocType 'Accounts
 #. Settings'
@@ -8554,18 +8558,18 @@ msgstr "Document de répétition automatique mis à jour"
 #. Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "Auto reserve Serial and Batch Nos"
-msgstr ""
+msgstr "Réserver automatiquement les numéros de série et de lots"
 
 #. Label of the auto_reserve_stock_for_sales_order_on_purchase (Check) field in
 #. DocType 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "Auto reserve Stock for Sales Order on Purchase"
-msgstr ""
+msgstr "Réserver automatiquement le stock pour la commande client à l'achat"
 
 #. Label of the auto_reserve_stock (Check) field in DocType 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "Auto reserve stock"
-msgstr ""
+msgstr "Réserver automatiquement le stock"
 
 #. Description of the 'Write Off Limit' (Currency) field in DocType 'POS
 #. Profile'
@@ -8597,7 +8601,7 @@ msgstr "Ajouter automatiquement les articles filtrés au panier"
 #. Label of the create_new_batch (Check) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
 msgid "Automatically Create New Batch"
-msgstr ""
+msgstr "Créer automatiquement un nouveau lot"
 
 #. Label of the submit_journal_entries (Check) field in DocType 'FEC Import
 #. Settings'
@@ -8670,7 +8674,7 @@ msgstr "Automatisation"
 
 #: erpnext/setup/setup_wizard/data/industry_type.txt:7
 msgid "Automotive"
-msgstr ""
+msgstr "Automobile"
 
 #: erpnext/regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:46
 #: erpnext/regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:266
@@ -8704,12 +8708,12 @@ msgstr "Disponible"
 #. DocType 'Bin'
 #: erpnext/stock/doctype/bin/bin.json
 msgid "Available / Future Inventory"
-msgstr ""
+msgstr "Inventaire disponible / futur"
 
 #. Label of the actual_batch_qty (Float) field in DocType 'Delivery Note Item'
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
 msgid "Available Batch Qty at From Warehouse"
-msgstr ""
+msgstr "Qté de lot disponible dans l'entrepôt source"
 
 #. Label of the actual_batch_qty (Float) field in DocType 'POS Invoice Item'
 #. Label of the actual_batch_qty (Float) field in DocType 'Sales Invoice Item'
@@ -8721,7 +8725,7 @@ msgstr "Qté disponible pour ce lot dans l'entrepôt"
 #. Name of a report
 #: erpnext/stock/report/available_batch_report/available_batch_report.json
 msgid "Available Batch Report"
-msgstr ""
+msgstr "Rapport sur les lots disponibles"
 
 #: erpnext/assets/report/fixed_asset_register/fixed_asset_register.py:493
 msgid "Available For Use Date"
@@ -8783,7 +8787,7 @@ msgstr "Qté disponible dans l'entrepôt"
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
 #: erpnext/stock/report/reserved_stock/reserved_stock.py:138
 msgid "Available Qty to Reserve"
-msgstr ""
+msgstr "Qté disponible à réserver"
 
 #. Label of the available_quantity_section (Section Break) field in DocType
 #. 'Sales Invoice Item'
@@ -8802,7 +8806,7 @@ msgstr "Quantité disponible"
 #. Name of a report
 #: erpnext/stock/report/available_serial_no/available_serial_no.json
 msgid "Available Serial No"
-msgstr ""
+msgstr "Numéro de série disponible"
 
 #: erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py:38
 msgid "Available Stock"
@@ -8827,7 +8831,7 @@ msgstr "La date de mise en service est nécessaire"
 #: erpnext/stock/dashboard/item_dashboard.js:255
 #, python-brace-format
 msgid "Available {0}"
-msgstr ""
+msgstr "{0} disponible(s)"
 
 #: erpnext/assets/doctype/asset/asset.py:491
 msgid "Available-for-use Date should be after purchase date"
@@ -8841,7 +8845,7 @@ msgstr "Moyenne"
 #: erpnext/stock/report/stock_ageing/stock_ageing.py:251
 #: erpnext/stock/report/stock_balance/stock_balance.py:588
 msgid "Average Age"
-msgstr ""
+msgstr "Âge moyen"
 
 #: erpnext/projects/report/project_summary/project_summary.py:128
 msgid "Average Completion"
@@ -8868,7 +8872,7 @@ msgstr "Prix moyen"
 #. Label of the avg_response_time (Duration) field in DocType 'Issue'
 #: erpnext/support/doctype/issue/issue.json
 msgid "Average Response Time"
-msgstr ""
+msgstr "Temps de réponse moyen"
 
 #. Name of the Number Card'Average Sales Order Value'
 #. Label of a number card in the Selling Workspace
@@ -8889,29 +8893,29 @@ msgstr "Facturation moyenne"
 #. Description of the 'Lead Time in days' (Int) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
 msgid "Average time taken by the supplier to deliver"
-msgstr ""
+msgstr "Délai moyen de livraison du fournisseur"
 
 #: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:65
 msgid "Avg Daily Outgoing"
-msgstr ""
+msgstr "Sorties journalières moyennes"
 
 #. Label of the avg_rate (Float) field in DocType 'Serial and Batch Bundle'
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
 msgid "Avg Rate"
-msgstr ""
+msgstr "Taux moyen"
 
 #: erpnext/stock/report/available_serial_no/available_serial_no.py:154
 #: erpnext/stock/report/stock_ledger/stock_ledger.py:368
 msgid "Avg Rate (Balance Stock)"
-msgstr ""
+msgstr "Taux moyen (stock en solde)"
 
 #: erpnext/stock/report/item_variant_details/item_variant_details.py:96
 msgid "Avg. Buying Price List Rate"
-msgstr ""
+msgstr "Taux de liste d'achat moyen"
 
 #: erpnext/stock/report/item_variant_details/item_variant_details.py:102
 msgid "Avg. Selling Price List Rate"
-msgstr ""
+msgstr "Taux de liste de vente moyen"
 
 #: erpnext/accounts/report/gross_profit/gross_profit.py:347
 msgid "Avg. Selling Rate"
@@ -8935,13 +8939,13 @@ msgstr "B2B"
 
 #: erpnext/setup/setup_wizard/operations/company_setup.py:111
 msgid "BAN"
-msgstr ""
+msgstr "BAN"
 
 #. Default value of the naming_series_prefix (Data) field in DocType 'Stock
 #. Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "BATCH-"
-msgstr ""
+msgstr "BATCH-"
 
 #. Option for the 'Algorithm' (Select) field in DocType 'Bisect Accounting
 #. Statements'
@@ -9024,7 +9028,7 @@ msgstr "Outil de comparaison des listes de matériaux"
 
 #: erpnext/stock/report/item_where_used/item_where_used.py:178
 msgid "BOM Component"
-msgstr ""
+msgstr "Composant de nomenclature"
 
 #. Label of the bom_conf_tab (Tab Break) field in DocType 'BOM'
 #: erpnext/manufacturing/doctype/bom/bom.json
@@ -9056,7 +9060,7 @@ msgstr "Élément de l'éditeur de nomenclature"
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:544
 #, python-brace-format
 msgid "BOM Creator Item with name {0} does not exist"
-msgstr ""
+msgstr "L'élément créateur de nomenclature avec le nom {0} n'existe pas"
 
 #. Label of the bom_detail_no (Data) field in DocType 'Purchase Receipt Item
 #. Supplied'
@@ -9136,7 +9140,7 @@ msgstr "N° de nomenclature (Pour les produits sem-finis)"
 #. Description of the 'BOM No' (Link) field in DocType 'Stock Entry Detail'
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
 msgid "BOM No. for a Finished Good Item"
-msgstr ""
+msgstr "N° de nomenclature pour un article produit fini"
 
 #. Name of a DocType
 #. Label of the operations (Table) field in DocType 'Routing'
@@ -9156,18 +9160,18 @@ msgstr "Temps des opération par nomenclature"
 
 #: erpnext/stock/report/item_where_used/item_where_used.py:248
 msgid "BOM Output"
-msgstr ""
+msgstr "Sortie de nomenclature"
 
 #: erpnext/stock/report/item_prices/item_prices.py:66
 msgid "BOM Rate"
-msgstr ""
+msgstr "Taux de nomenclature"
 
 #. Name of a report
 #. Label of a Workspace Sidebar Item
 #: erpnext/stock/report/bom_search/bom_search.json
 #: erpnext/workspace_sidebar/manufacturing.json
 msgid "BOM Search"
-msgstr ""
+msgstr "Recherche de nomenclature"
 
 #. Name of a DocType
 #. Label of the bom_secondary_item (Data) field in DocType 'Stock Entry Detail'
@@ -9260,7 +9264,7 @@ msgstr "Opération de nomenclature du site internet"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry_handler/disassemble.py:250
 msgid "BOM and Finished Good Quantity is mandatory for Disassembly"
-msgstr ""
+msgstr "La nomenclature et la quantité de produit fini sont obligatoires pour le désassemblage"
 
 #. Label of the bom_and_work_order_tab (Tab Break) field in DocType
 #. 'Manufacturing Settings'
@@ -9271,7 +9275,7 @@ msgstr "Nomenclature et Production"
 #: erpnext/stock/doctype/material_request/material_request.js:385
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:848
 msgid "BOM does not contain any stock item"
-msgstr ""
+msgstr "La nomenclature ne contient aucun article en stock"
 
 #: erpnext/manufacturing/doctype/bom_update_log/bom_updation_utils.py:87
 #, python-brace-format
@@ -9332,7 +9336,7 @@ msgstr "Retour"
 
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:341
 msgid "Backdated Stock Entry"
-msgstr ""
+msgstr "Écriture de stock antidatée"
 
 #. Label of the backflush_from_wip_warehouse (Check) field in DocType 'BOM
 #. Operation'
@@ -9372,10 +9376,10 @@ msgstr "Rétroconsommation des matières premières de sous-traitance basée sur
 #. Option for the 'Maps To' (Select) field in DocType 'Bank Statement Import
 #. Log Column Map'
 #: banking/src/components/features/BankReconciliation/BankBalance.tsx:310
+#: erpnext/accounts/cash_flow_forecast/engine.py:145
 #: erpnext/accounts/doctype/bank_account_balance/bank_account_balance.json
 #: erpnext/accounts/doctype/bank_statement_import_log_column_map/bank_statement_import_log_column_map.json
 #: erpnext/accounts/report/account_balance/account_balance.py:36
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:578
 #: erpnext/accounts/report/general_ledger/general_ledger.html:168
 #: erpnext/accounts/report/purchase_register/purchase_register.py:242
 #: erpnext/accounts/report/sales_register/sales_register.py:278
@@ -9411,15 +9415,15 @@ msgstr "Solde en devise de base"
 #: erpnext/stock/report/stock_balance/stock_balance.py:514
 #: erpnext/stock/report/stock_ledger/stock_ledger.py:331
 msgid "Balance Qty"
-msgstr ""
+msgstr "Qté en solde"
 
 #: erpnext/stock/page/warehouse_capacity_summary/warehouse_capacity_summary.js:71
 msgid "Balance Qty (Stock)"
-msgstr ""
+msgstr "Qté en solde (stock)"
 
 #: erpnext/stock/report/available_serial_no/available_serial_no.py:144
 msgid "Balance Serial No"
-msgstr ""
+msgstr "Numéro de série en solde"
 
 #. Option for the 'Report Type' (Select) field in DocType 'Account'
 #. Option for the 'Report Type' (Select) field in DocType 'Financial Report
@@ -9463,14 +9467,14 @@ msgstr "Récapitulatif du bilan"
 
 #: erpnext/stock/page/warehouse_capacity_summary/warehouse_capacity_summary_header.html:13
 msgid "Balance Stock Qty"
-msgstr ""
+msgstr "Qté de stock en solde"
 
 #. Label of the stock_value (Currency) field in DocType 'Stock Closing Balance'
 #. Label of the stock_value (Currency) field in DocType 'Stock Ledger Entry'
 #: erpnext/stock/doctype/stock_closing_balance/stock_closing_balance.json
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json
 msgid "Balance Stock Value"
-msgstr ""
+msgstr "Valeur de stock en solde"
 
 #. Label of the balance_type (Select) field in DocType 'Financial Report Row'
 #: erpnext/accounts/doctype/financial_report_row/financial_report_row.json
@@ -9482,7 +9486,7 @@ msgstr "Type de solde"
 #: erpnext/stock/report/stock_balance/stock_balance.py:522
 #: erpnext/stock/report/stock_ledger/stock_ledger.py:388
 msgid "Balance Value"
-msgstr ""
+msgstr "Valeur en solde"
 
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:159
 msgid "Balance as per General Ledger"
@@ -9559,6 +9563,7 @@ msgstr "N° de compte bancaire"
 #. Label of the bank_account (Link) field in DocType 'Bank Statement Import
 #. Log'
 #. Label of the bank_account (Link) field in DocType 'Bank Transaction'
+#. Label of the bank_account (Link) field in DocType 'Cash Flow Forecast Entry'
 #. Label of the bank_account (Link) field in DocType 'Invoice Discounting'
 #. Label of the bank_account (Link) field in DocType 'Journal Entry Account'
 #. Label of the bank_account (Link) field in DocType 'Payment Order Reference'
@@ -9579,6 +9584,7 @@ msgstr "N° de compte bancaire"
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json
 #: erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.json
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
 #: erpnext/accounts/doctype/payment_order_reference/payment_order_reference.json
@@ -9638,6 +9644,11 @@ msgstr "Sous-type de compte bancaire"
 #: erpnext/workspace_sidebar/banking.json
 msgid "Bank Account Type"
 msgstr "Type de compte bancaire"
+
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.py:44
+#, python-brace-format
+msgid "Bank Account {0} does not belong to company {1}"
+msgstr "Le compte bancaire {0} n'appartient pas à la société {1}"
 
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:858
 #, python-brace-format
@@ -9709,7 +9720,7 @@ msgstr "Détails de la banque"
 
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:273
 msgid "Bank Draft"
-msgstr ""
+msgstr "Traite bancaire"
 
 #: banking/src/components/features/BankReconciliation/BankEntryModalContent.tsx:97
 msgid "Bank Entries Created"
@@ -9964,7 +9975,7 @@ msgstr "Le compte bancaire '{0}' a été synchronisé"
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:634
 #, python-brace-format
 msgid "Bank account cannot be named as {0}"
-msgstr ""
+msgstr "Le compte bancaire ne peut pas être nommé {0}"
 
 #: banking/src/components/features/BankReconciliation/BankEntryModalContent.tsx:700
 msgid "Bank account credit for withdrawal"
@@ -10024,7 +10035,7 @@ msgstr "Banque"
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Bar"
-msgstr ""
+msgstr "Bar"
 
 #. Label of the barcode (Data) field in DocType 'POS Invoice Item'
 #. Label of the barcode (Data) field in DocType 'Sales Invoice Item'
@@ -10049,7 +10060,7 @@ msgstr "Code-barres"
 #. Label of the barcode_type (Select) field in DocType 'Item Barcode'
 #: erpnext/stock/doctype/item_barcode/item_barcode.json
 msgid "Barcode Type"
-msgstr ""
+msgstr "Type de code-barres"
 
 #: erpnext/stock/doctype/item/item.py:568
 #, python-brace-format
@@ -12868,11 +12879,11 @@ msgstr "Flux de Trésorerie provenant des Opérations"
 msgid "Cash In Hand"
 msgstr "Liquidités"
 
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:49
+#: erpnext/accounts/cash_flow_forecast/engine.py:61
 msgid "Cash Inflow"
 msgstr "Trésorerie entrante"
 
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:64
+#: erpnext/accounts/cash_flow_forecast/engine.py:61
 msgid "Cash Outflow"
 msgstr "Trésorerie sortante"
 
@@ -14227,6 +14238,7 @@ msgstr "Sociétés"
 #. Label of the company (Link) field in DocType 'Bank Transaction Rule'
 #. Label of the company (Link) field in DocType 'Bisect Accounting Statements'
 #. Label of the company (Link) field in DocType 'Budget'
+#. Label of the company (Link) field in DocType 'Cash Flow Forecast Entry'
 #. Label of the company (Link) field in DocType 'Chart of Accounts Importer'
 #. Label of the company (Link) field in DocType 'Cost Center'
 #. Label of the company (Link) field in DocType 'Cost Center Allocation'
@@ -14399,6 +14411,7 @@ msgstr "Sociétés"
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 #: erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
 #: erpnext/accounts/doctype/budget/budget.json
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json
 #: erpnext/accounts/doctype/cost_center/cost_center.json
 #: erpnext/accounts/doctype/cost_center/cost_center_tree.js:9
@@ -16084,6 +16097,12 @@ msgstr "Contenu"
 #. Label of the content_type (Data) field in DocType 'Issue'
 #: erpnext/support/doctype/issue/issue.json
 msgid "Content Type"
+msgstr ""
+
+#. Label of the context_section (Section Break) field in DocType 'Cash Flow
+#. Forecast Entry'
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
+msgid "Context"
 msgstr ""
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:165
@@ -26080,7 +26099,7 @@ msgstr "Valeur attendue après la durée de vie utile"
 #: erpnext/accounts/doctype/account_category/account_category.json
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.json
 #: erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.json
-#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:187
+#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:177
 #: erpnext/accounts/report/account_balance/account_balance.js:28
 #: erpnext/accounts/report/bank_transaction_categories/bank_transaction_categories.js:40
 #: erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.js:89
@@ -26155,7 +26174,6 @@ msgstr ""
 msgid "Expense Claim"
 msgstr "Note de frais"
 
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:447
 #: erpnext/projects/doctype/project/project.js:317
 msgid "Expense Claims"
 msgstr "Notes de Frais"
@@ -26170,13 +26188,12 @@ msgstr "Détails des dépenses"
 msgid "Expense Head"
 msgstr "Compte de charges"
 
-#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:64
-#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:88
-#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:108
+#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:78
+#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:98
 msgid "Expense Head Changed"
 msgstr "Compte comptable modifié"
 
-#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:183
+#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:173
 #, python-brace-format
 msgid "Expense account is mandatory for item {0}"
 msgstr "Compte de charge est obligatoire pour l'article {0}"
@@ -29676,6 +29693,10 @@ msgstr "Le total TTC doit correspondre à la somme des références de paiement"
 msgid "Grant Commission"
 msgstr "Accorder une commission"
 
+#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.js:45
+msgid "Granularity"
+msgstr ""
+
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:922
 msgid "Greater Than Amount"
 msgstr "Montant supérieur à"
@@ -32537,7 +32558,7 @@ msgstr "Flux entrant"
 msgid "Inherited Default"
 msgstr ""
 
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:573
+#: erpnext/accounts/cash_flow_forecast/engine.py:57
 msgid "Initial Balance"
 msgstr "Solde initial"
 
@@ -40161,7 +40182,7 @@ msgstr ""
 
 #: erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py:72
 #: erpnext/accounts/doctype/pos_profile/pos_profile.py:201
-#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:162
+#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:152
 #: erpnext/accounts/doctype/sales_invoice/services/pos.py:321
 #: erpnext/accounts/doctype/sales_invoice/services/pos.py:355
 #: erpnext/assets/doctype/asset_category/asset_category.py:129
@@ -40538,6 +40559,7 @@ msgstr "Mois (s) après la fin du mois de la facture"
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/report/budget_variance_report/budget_variance_report.js:70
+#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.js:49
 #: erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.js:75
 #: erpnext/accounts/report/gross_profit/gross_profit.py:443
 #: erpnext/accounts/report/monthly_recurring_revenue/monthly_recurring_revenue.js:76
@@ -46004,6 +46026,8 @@ msgstr ""
 #. Label of the party (Dynamic Link) field in DocType 'Bank Transaction Rule'
 #. Label of the party (Dynamic Link) field in DocType 'Bank Transaction Rule
 #. Accounts'
+#. Label of the party (Dynamic Link) field in DocType 'Cash Flow Forecast
+#. Entry'
 #. Label of the party (Dynamic Link) field in DocType 'Exchange Rate
 #. Revaluation Account'
 #. Label of the party (Dynamic Link) field in DocType 'GL Entry'
@@ -46042,6 +46066,7 @@ msgstr ""
 #: erpnext/accounts/doctype/bank_transaction_payments/bank_transaction_payments.json
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 #: erpnext/accounts/doctype/bank_transaction_rule_accounts/bank_transaction_rule_accounts.json
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/exchange_rate_revaluation_account/exchange_rate_revaluation_account.json
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
@@ -46238,6 +46263,7 @@ msgstr "Articles liés au tiers"
 #. Label of the party_type (Link) field in DocType 'Bank Transaction Rule'
 #. Label of the party_type (Link) field in DocType 'Bank Transaction Rule
 #. Accounts'
+#. Label of the party_type (Link) field in DocType 'Cash Flow Forecast Entry'
 #. Label of the party_type (Link) field in DocType 'Exchange Rate Revaluation
 #. Account'
 #. Label of the party_type (Link) field in DocType 'GL Entry'
@@ -46270,6 +46296,7 @@ msgstr "Articles liés au tiers"
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 #: erpnext/accounts/doctype/bank_transaction_rule_accounts/bank_transaction_rule_accounts.json
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/exchange_rate_revaluation_account/exchange_rate_revaluation_account.json
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
@@ -46497,7 +46524,6 @@ msgstr "Comptes fournisseurs"
 #. Label of a Summary Card Row'Payables'
 #. Label of the payables (Check) field in DocType 'Email Digest'
 #. Label of a Workspace Sidebar Item
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:143
 #: erpnext/buying/summary_card/purchase_invoices/purchase_invoices.json
 #: erpnext/setup/doctype/email_digest/email_digest.json
 #: erpnext/workspace_sidebar/invoicing.json
@@ -49209,6 +49235,7 @@ msgstr "Veuillez sélectionner un compte bancaire pour afficher le relevé de ra
 msgid "Please select a bank and set the date range"
 msgstr "Veuillez sélectionner une banque et définir la plage de dates"
 
+#: erpnext/accounts/cash_flow_forecast/engine.py:29
 #: erpnext/regional/doctype/fec_import/fec_import.py:97
 msgid "Please select a company"
 msgstr "Veuillez sélectionner une société"
@@ -49565,7 +49592,7 @@ msgstr "Veuillez définir un numéro d'identification fiscal pour l'administrati
 msgid "Please set Fixed Asset Account in Asset Category {0}"
 msgstr "Veuillez définir le compte d'actif immobilisé cible dans la catégorie d'actifs {0}."
 
-#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:159
+#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:149
 #, python-brace-format
 msgid "Please set Fixed Asset Account in {} against {}."
 msgstr "Veuillez définir un compte d'immobilisation dans {} en contrepartie de {}"
@@ -51284,7 +51311,10 @@ msgstr ""
 msgid "Private Equity"
 msgstr ""
 
+#. Label of the probability (Percent) field in DocType 'Cash Flow Forecast
+#. Entry'
 #. Label of the probability (Percent) field in DocType 'Prospect Opportunity'
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/crm/doctype/prospect_opportunity/prospect_opportunity.json
 msgid "Probability"
 msgstr "Probabilité"
@@ -51293,6 +51323,10 @@ msgstr "Probabilité"
 #: erpnext/crm/doctype/opportunity/opportunity.json
 msgid "Probability (%)"
 msgstr "Probabilité (%)"
+
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.py:35
+msgid "Probability cannot exceed 100%"
+msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Workstation'
 #. Label of the problem (Long Text) field in DocType 'Quality Action
@@ -52263,6 +52297,10 @@ msgstr "Suivi des stocks par projet"
 #: erpnext/controllers/trends.py:440
 msgid "Project-wise data is not available for Quotation"
 msgstr "Les données par projet ne sont pas disponibles pour un devis"
+
+#: erpnext/accounts/cash_flow_forecast/engine.py:161
+msgid "Projected Balance"
+msgstr ""
 
 #. Label of the projected_on_hand (Float) field in DocType 'Material Request
 #. Item'
@@ -55349,7 +55387,6 @@ msgstr "Le compte client/fournisseur {0} n'est pas lié à la société {1}"
 #. Label of a Summary Card Row'Receivables'
 #. Label of the invoiced_amount (Check) field in DocType 'Email Digest'
 #. Label of a Workspace Sidebar Item
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:104
 #: erpnext/selling/summary_card/sales_invoices/sales_invoices.json
 #: erpnext/setup/doctype/email_digest/email_digest.json
 #: erpnext/workspace_sidebar/invoicing.json
@@ -56835,13 +56872,9 @@ msgstr "Clients Récurrents"
 msgid "Repeat End Date"
 msgstr "Date de fin de la répétition"
 
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:311
-msgid "Repeated Invoices"
-msgstr "Factures répétées"
-
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:376
-msgid "Repeated Journal Entries"
-msgstr "Ecritures de journal répétées"
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.py:38
+msgid "Repeat End Date cannot be before the start date"
+msgstr ""
 
 #. Label of the replace (Button) field in DocType 'BOM Update Tool'
 #: erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json
@@ -59793,17 +59826,12 @@ msgstr "Ligne {0} : La valeur attendue après la durée de vie utile doit être 
 msgid "Row {0}: Expense Account {1} is linked to company {2}. Please select an account belonging to company {3}."
 msgstr ""
 
-#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:100
+#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:90
 #, python-brace-format
 msgid "Row {0}: Expense Head changed to {1} as no Purchase Receipt is created against Item {2}."
 msgstr "Ligne {0} : Le compte comptable a été changé en {1} car aucune réception n'a été créée pour l'article {2}."
 
-#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:57
-#, python-brace-format
-msgid "Row {0}: Expense Head changed to {1} because account {2} is not linked to warehouse {3} or it is not the default inventory account"
-msgstr "Ligne {0} : Le compte comptable a été changé en {1} parce que le compte {2} n'est pas lié à l'entrepôt {3} ou qu'il ne s'agit pas du compte d'inventaire par défaut."
-
-#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:82
+#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:72
 #, python-brace-format
 msgid "Row {0}: Expense Head changed to {1} because expense is booked against this account in Purchase Receipt {2}"
 msgstr "Ligne {0} : Le compte comptable a été changé en {1} parce que la dépense est comptabilisée sur ce compte dans la réception {2}."
@@ -61677,7 +61705,7 @@ msgstr "Quantité scannée"
 #. Label of the scenario (Data) field in DocType 'Cash Flow Forecast Scenario'
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/cash_flow_forecast_scenario/cash_flow_forecast_scenario.json
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.js:45
+#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.js:56
 msgid "Scenario"
 msgstr "Scénario"
 
@@ -67904,7 +67932,6 @@ msgstr ""
 
 #. Label of the subscription_tab (Tab Break) field in DocType 'Item'
 #: erpnext/accounts/doctype/subscription/subscription.py:521
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:233
 #: erpnext/selling/doctype/customer/customer_dashboard.py:58
 #: erpnext/stock/doctype/item/item.json
 msgid "Subscriptions"
@@ -70809,6 +70836,10 @@ msgstr "Les lignes suivantes sont des doublons :"
 msgid "The following {0} were created: {1}"
 msgstr ""
 
+#: erpnext/accounts/cash_flow_forecast/periods.py:29
+msgid "The forecast end date must be in the future"
+msgstr ""
+
 #. Description of the 'How often should sales data be updated in
 #. Company/Project?' (Select) field in DocType 'Selling Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
@@ -71572,7 +71603,7 @@ msgstr "Basé sur les transactions avec ce fournisseur. Voir la chronologie ci-d
 msgid "This is considered dangerous from accounting point of view."
 msgstr ""
 
-#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:106
+#: erpnext/accounts/doctype/purchase_invoice/services/expense_account.py:96
 msgid "This is done to handle accounting for cases when Purchase Receipt is created after Purchase Invoice"
 msgstr "Cela sert à gérer comptablement les cas de réceptions créées après la facture d'achat"
 
@@ -71685,10 +71716,6 @@ msgstr "Cette commande contient des articles récurrents.<br> Un abonnement ne s
 #: erpnext/accounts/report/bank_transaction_categories/bank_transaction_categories.js:22
 msgid "This quarter"
 msgstr "Ce trimestre"
-
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:570
-msgid "This report cannot be generated without bank transactions"
-msgstr "Ce rapport ne peut pas être généré sans transactions bancaires"
 
 #: erpnext/regional/report/vat_audit_report/vat_audit_report.py:55
 #, python-brace-format
@@ -75377,10 +75404,6 @@ msgstr "Montant non rapproché"
 msgid "Unreconciled Entries"
 msgstr "Entrées non réconciliées"
 
-#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.py:480
-msgid "Unreconciled Payments"
-msgstr "Paiements non réconciliés"
-
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:57
 msgid "Unreconciled Transactions"
 msgstr "Transactions non rapprochées"
@@ -78234,6 +78257,7 @@ msgstr "Jour de la semaine"
 #: erpnext/accounts/dashboard_chart_source/bank_statement_balance/bank_statement_balance.js:38
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
+#: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.js:48
 #: erpnext/assets/doctype/asset_maintenance_task/asset_maintenance_task.json
 #: erpnext/buying/dashboard_chart_source/purchase_analytics/purchase_analytics.js:49
 #: erpnext/buying/report/purchase_analytics/purchase_analytics.js:60
@@ -78323,6 +78347,13 @@ msgstr "Poids par unité"
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "Weight UOM"
 msgstr "Unité de mesure de poids"
+
+#. Description of the 'Probability' (Percent) field in DocType 'Cash Flow
+#. Forecast Entry'
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
+#, python-format
+msgid "Weight of this entry in the forecast: 100% for certain flows, less for opportunities"
+msgstr ""
 
 #. Label of the weighting_function (Small Text) field in DocType 'Supplier
 #. Scorecard'
