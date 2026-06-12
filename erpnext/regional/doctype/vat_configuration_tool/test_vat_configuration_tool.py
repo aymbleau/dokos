@@ -10,7 +10,7 @@ COMPANY = "_Test Company VATMIG"
 ABBR = "_TVM"
 
 
-class TestFranceVATMigrationTool(ERPNextTestSuite):
+class TestVATConfigurationTool(ERPNextTestSuite):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
@@ -20,7 +20,7 @@ class TestFranceVATMigrationTool(ERPNextTestSuite):
 
 	def test_full_migration_flow(self):
 		self._make_fixtures()
-		tool = frappe.get_doc("France VAT Migration Tool")
+		tool = frappe.get_doc("VAT Configuration Tool")
 		tool.company = COMPANY
 		tool.analysis_period_months = 12
 		tool.set("tax_categories", [])
@@ -28,7 +28,7 @@ class TestFranceVATMigrationTool(ERPNextTestSuite):
 		tool.set("group_mappings", [])
 		tool.set("item_tax_templates", [])
 		tool.set("item_group_taxes", [])
-		tool.set("tax_rules", [])
+		tool.set("determination", [])
 		tool.overwrite_existing_party_tax_category = 0
 
 		# --- Analysis
@@ -104,6 +104,11 @@ class TestFranceVATMigrationTool(ERPNextTestSuite):
 		)
 		self.assertEqual(frappe.db.get_value("Supplier", self.fr_supplier, "tax_category"), "National")
 		self.assertEqual(frappe.db.get_value("Address", self.de_address, "tax_category"), "EU")
+		# Addresses of parties with a group override carry the override too,
+		# since the address tax category wins on transactions
+		self.assertEqual(
+			frappe.db.get_value("Address", self.fr_b2c_address, "tax_category"), "National - TTC"
+		)
 		# Explicit values are preserved without the overwrite flag
 		self.assertEqual(frappe.db.get_value("Address", manual_address.name, "tax_category"), manual_category)
 
@@ -169,30 +174,55 @@ class TestFranceVATMigrationTool(ERPNextTestSuite):
 		)
 		self.assertEqual(resolved, template_0)
 
-		# --- Step 4: Tax rules
-		tool.propose_tax_rules()
-		self.assertEqual(len(tool.tax_rules), 8)  # 4 categories x Sales / Purchase
-		ttc_rows = [row for row in tool.tax_rules if row.tax_category == "National - TTC"]
+		# --- Step 4: Determination
+		# Before any determination exists, diagnostics flag the unresolved categories
+		diagnostics = tool.run_diagnostics()
+		self.assertIn("No taxes template can be determined", diagnostics)
+
+		tool.propose_determination()
+		self.assertEqual(len(tool.determination), 8)  # 4 categories x Sales / Purchase
+		mechanisms = {(row.tax_category, row.tax_type): row.mechanism for row in tool.determination}
+		# One template can only carry one tax category: the dominant template is
+		# tagged for National, EU and Export get Tax Rules; the TTC variant is a
+		# dedicated copy, so it can carry its own tag.
+		self.assertEqual(mechanisms[("National", "Sales")], "Template Tax Category")
+		self.assertEqual(mechanisms[("National - TTC", "Sales")], "Template Tax Category")
+		self.assertEqual(mechanisms[("EU", "Sales")], "Tax Rule")
+		self.assertEqual(mechanisms[("Outside EU / Export", "Sales")], "Tax Rule")
+		ttc_rows = [row for row in tool.determination if row.tax_category == "National - TTC"]
 		self.assertTrue(any(row.needs_ttc_variant for row in ttc_rows if row.tax_type == "Sales"))
 
-		tool.apply_tax_rules()
-		sales_rule_template = frappe.db.get_value(
-			"Tax Rule",
-			{"tax_type": "Sales", "tax_category": "National - TTC", "company": COMPANY},
-			"sales_tax_template",
+		tool.apply_determination()
+		# National is carried by the templates themselves, without any Tax Rule
+		self.assertEqual(
+			frappe.db.get_value("Sales Taxes and Charges Template", self.sales_template_20, "tax_category"),
+			"National",
 		)
-		self.assertTrue(sales_rule_template)
-		variant = frappe.get_doc("Sales Taxes and Charges Template", sales_rule_template)
+		self.assertEqual(
+			frappe.db.get_value(
+				"Purchase Taxes and Charges Template", self.purchase_template, "tax_category"
+			),
+			"National",
+		)
+		self.assertFalse(frappe.db.exists("Tax Rule", {"tax_category": "National", "company": COMPANY}))
+		# The TTC variant is a tagged copy with VAT inclusive rows
+		variant_name = frappe.db.get_value(
+			"Sales Taxes and Charges Template",
+			{"tax_category": "National - TTC", "company": COMPANY},
+		)
+		self.assertTrue(variant_name)
+		variant = frappe.get_doc("Sales Taxes and Charges Template", variant_name)
 		self.assertTrue(variant.title.endswith(" - TTC"))
 		self.assertTrue(all(row.included_in_print_rate for row in variant.taxes))
-
+		# EU and Export share the dominant template, so they need Tax Rules
 		self.assertTrue(
-			frappe.db.exists(
-				"Tax Rule", {"tax_type": "Purchase", "tax_category": "National", "company": COMPANY}
-			)
+			frappe.db.exists("Tax Rule", {"tax_type": "Sales", "tax_category": "EU", "company": COMPANY})
 		)
 
-		# Party details now resolve the tax category and template end to end
+		# The webshop must not hijack the desk rules (use_for_shopping_cart stays 0)
+		self.assertFalse(frappe.db.exists("Tax Rule", {"company": COMPANY, "use_for_shopping_cart": 1}))
+
+		# Party details resolve the tax category and template end to end
 		from erpnext.accounts.party import _get_party_details
 
 		party_details = _get_party_details(
@@ -203,6 +233,26 @@ class TestFranceVATMigrationTool(ERPNextTestSuite):
 			doctype="Sales Invoice",
 		)
 		self.assertEqual(party_details.get("tax_category"), "EU")
+		self.assertEqual(party_details.get("taxes_and_charges"), self.sales_template_20)
+
+		# The TTC customer resolves through the template tag, without any Tax Rule
+		ttc_party_details = _get_party_details(
+			party=self.fr_b2c_customer,
+			party_type="Customer",
+			company=COMPANY,
+			posting_date=nowdate(),
+			doctype="Sales Invoice",
+		)
+		self.assertEqual(ttc_party_details.get("tax_category"), "National - TTC")
+		self.assertEqual(ttc_party_details.get("taxes_and_charges"), variant_name)
+
+		# Diagnostics no longer report unresolved categories for the managed set
+		resolution = tool._get_live_determination(["National", "EU", "Outside EU / Export", "National - TTC"])
+		issues = tool._get_determination_issues(resolution)
+		unresolved = [row for row in issues if any(flag["severity"] == "error" for flag in row["flags"])]
+		self.assertFalse(unresolved)
+		diagnostics = tool.run_diagnostics()
+		self.assertIn("Template Tax Category", diagnostics)
 
 		# --- Step 5: Overview
 		overview = tool.render_overview()
@@ -329,7 +379,9 @@ class TestFranceVATMigrationTool(ERPNextTestSuite):
 		self.fr_supplier = self._make_supplier("_Test VATMIG Supplier FR", "_Test VATMIG Fournisseurs")
 
 		self._make_address("_Test VATMIG FR Pro", "France", "Customer", self.fr_pro_customer)
-		self._make_address("_Test VATMIG FR B2C", "France", "Customer", self.fr_b2c_customer)
+		self.fr_b2c_address = self._make_address(
+			"_Test VATMIG FR B2C", "France", "Customer", self.fr_b2c_customer
+		).name
 		self.de_address = self._make_address("_Test VATMIG DE", "Germany", "Customer", self.de_customer).name
 		self._make_address("_Test VATMIG US", "United States", "Customer", self.us_customer)
 		self._make_address("_Test VATMIG Supplier FR", "France", "Supplier", self.fr_supplier)

@@ -4,7 +4,7 @@
 from frappe.model.document import Document
 
 
-class FranceVATMigrationItemGroupTax(Document):
+class VATConfigurationItemTaxTemplate(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -13,15 +13,17 @@ class FranceVATMigrationItemGroupTax(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		already_covered: DF.Check
-		apply: DF.Check
-		item_group: DF.Link
-		item_tax_template: DF.Link | None
+		company: DF.Link | None
+		create: DF.Check
+		existing_template: DF.Link | None
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
-		status: DF.Literal["Proposed", "Applied", "Skipped"]
-		tax_category: DF.Link
+		purchase_account: DF.Link | None
+		sales_account: DF.Link | None
+		status: DF.Literal["Proposed", "Already exists", "Created", "Skipped"]
+		tax_rate: DF.Float
+		template_name: DF.Data
 	# end: auto-generated types
 
 	pass

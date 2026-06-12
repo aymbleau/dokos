@@ -45,29 +45,36 @@
 	<p class="missing">{{ _("No country has a default tax category yet.") }}</p>
 	{%- endif -%}
 
-	<h3>{{ _("2. Taxes template by tax category (Tax Rules)") }}</h3>
-	<p class="muted">{{ _("The taxes and charges template provides the tax accounts on the transaction. The rates are then overridden per item by the item tax templates.") }}</p>
-	{%- if tax_rules -%}
+	<h3>{{ _("2. Taxes template by tax category") }}</h3>
+	<p class="muted">{{ _("The taxes and charges template provides the tax accounts on the transaction; item tax templates then override the rates per item. Resolution order: Tax Rule, then the template carrying the tax category, then the default template.") }}</p>
+	{%- if determination -%}
 	<table>
 		<thead>
 			<tr>
 				<th>{{ _("Tax Category") }}</th>
 				<th>{{ _("Type") }}</th>
+				<th>{{ _("Mechanism") }}</th>
 				<th>{{ _("Taxes and Charges Template") }}</th>
 				<th>{{ _("Prices") }}</th>
 			</tr>
 		</thead>
 		<tbody>
-			{%- for rule in tax_rules -%}
-			{%- set template = rule.sales_tax_template or rule.purchase_tax_template -%}
+			{%- for entry in determination -%}
 			<tr>
-				<td>{{ rule.tax_category or _("All") }}</td>
-				<td>{{ _(rule.tax_type) }}</td>
-				<td>{{ template or "-" }}</td>
+				<td>{{ entry.tax_category }}</td>
+				<td>{{ _(entry.tax_type) }}</td>
 				<td>
-					{%- if template in inclusive_templates -%}
+					{%- if entry.mechanism -%}
+					{{ _(entry.mechanism) }}
+					{%- else -%}
+					<span class="missing">{{ _("Unresolved") }}</span>
+					{%- endif -%}
+				</td>
+				<td>{{ entry.template or "-" }}</td>
+				<td>
+					{%- if entry.template in inclusive_templates -%}
 					<span class="badge badge-ttc">{{ _("VAT Inclusive") }}</span>
-					{%- elif template -%}
+					{%- elif entry.template -%}
 					<span class="badge badge-ht">{{ _("VAT Exclusive") }}</span>
 					{%- endif -%}
 				</td>
@@ -76,7 +83,7 @@
 		</tbody>
 	</table>
 	{%- else -%}
-	<p class="missing">{{ _("No Tax Rule is configured yet.") }}</p>
+	<p class="missing">{{ _("No active tax category is configured yet.") }}</p>
 	{%- endif -%}
 
 	<h3>{{ _("3. Item tax template by item group and tax category") }}</h3>
@@ -140,7 +147,7 @@
 
 	<h3>{{ _("Notes") }}</h3>
 	<ul>
-		<li>{{ _("Tax Rules created by this tool do not apply to the webshop. Create dedicated rules with 'Use for Shopping Cart' if needed.") }}</li>
+		<li>{{ _("Tax Rules created by this tool do not apply to the webshop (create dedicated rules with 'Use for Shopping Cart' if needed); tax categories carried by the templates themselves apply everywhere.") }}</li>
 		<li>{{ _("Items defining their own taxes override the item group configuration.") }}</li>
 	</ul>
 </body>

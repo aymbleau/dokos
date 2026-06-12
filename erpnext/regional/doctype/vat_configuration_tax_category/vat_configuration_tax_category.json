@@ -70,7 +70,7 @@
  "modified": "2026-06-12 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
- "name": "France VAT Migration Tax Category",
+ "name": "VAT Configuration Tax Category",
  "naming_rule": "Autoincrement",
  "owner": "Administrator",
  "permissions": [],

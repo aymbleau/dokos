@@ -84,7 +84,7 @@
  "modified": "2026-06-12 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
- "name": "France VAT Migration Item Tax Template",
+ "name": "VAT Configuration Item Tax Template",
  "naming_rule": "Autoincrement",
  "owner": "Administrator",
  "permissions": [],
