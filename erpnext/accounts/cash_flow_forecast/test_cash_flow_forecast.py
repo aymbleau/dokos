@@ -8,13 +8,15 @@ Covers:
 - periods.get_period_list — weekly and monthly grids, period bucketing
 - ManualForecastEntries — scenario filtering, probability weighting, repeats
 - CashFlowForecast engine — row shaping, running balances, chart and KPIs
+- OpenOrders — unbilled amounts, payment schedule split, fallback dates
+- TaxesPayable / PayrollProjection — projection schedule and signs
 """
 
 from datetime import date
 from itertools import pairwise
 
 import frappe
-from frappe.utils import add_days, add_months, flt, getdate, nowdate
+from frappe.utils import add_days, add_months, flt, get_last_day, getdate, nowdate
 
 from erpnext.accounts.cash_flow_forecast.engine import CashFlowForecast
 from erpnext.accounts.cash_flow_forecast.periods import get_period_key_for_date, get_period_list
@@ -208,3 +210,109 @@ class TestCashFlowForecastEngine(ERPNextTestSuite):
 		balances = [flt(result.rows[-1][period.key]) for period in result.period_list]
 		self.assertAlmostEqual(result.kpis.lowest_balance, min(balances), places=2)
 		self.assertAlmostEqual(result.kpis.closing_balance, balances[-1], places=2)
+
+
+def make_context(**overrides):
+	from erpnext.accounts.cash_flow_forecast.payment_behavior import PaymentBehavior
+
+	periods = get_period_list(add_months(nowdate(), 3))
+	context = frappe._dict(
+		company=COMPANY,
+		scenario=None,
+		period_start=periods[0].from_date,
+		period_end=periods[-1].to_date,
+		behavior=PaymentBehavior(COMPANY),
+	)
+	context.update(overrides)
+	return context
+
+
+class TestOrdersProvider(ERPNextTestSuite):
+	def test_unbilled_sales_order_is_an_inflow(self):
+		from erpnext.accounts.cash_flow_forecast.providers.orders import SalesOrders
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		# delivery date defaults to transaction date + 10 days: inside the horizon
+		sales_order = make_sales_order(company=COMPANY, qty=2, rate=500, do_not_submit=True)
+		# the provider only reads submitted orders; flip the flag at DB level so
+		# the test does not depend on the full submit machinery
+		frappe.db.set_value("Sales Order", sales_order.name, "docstatus", 1)
+
+		items = [
+			item
+			for item in SalesOrders(make_context(), "Inflow").get_items()
+			if item.voucher_no == sales_order.name
+		]
+		self.assertEqual(len(items), 1)
+		self.assertAlmostEqual(items[0].amount, flt(sales_order.base_grand_total), places=2)
+		self.assertGreater(items[0].amount, 0)
+		self.assertLess(items[0].confidence, 1)
+
+	def test_installments_follow_the_payment_schedule(self):
+		from erpnext.accounts.cash_flow_forecast.providers.orders import SalesOrders
+
+		provider = SalesOrders(make_context(), "Inflow")
+		order = frappe._dict(expected_date=None, transaction_date=getdate(nowdate()))
+		schedule = [
+			frappe._dict(due_date=add_days(nowdate(), 10), payment_amount=300),
+			frappe._dict(due_date=add_days(nowdate(), 40), payment_amount=700),
+		]
+
+		installments = provider._get_installments(order, schedule)
+		self.assertEqual(len(installments), 2)
+		self.assertAlmostEqual(installments[0][1], 0.3, places=4)
+		self.assertAlmostEqual(installments[1][1], 0.7, places=4)
+
+	def test_installments_fall_back_to_expected_date(self):
+		from erpnext.accounts.cash_flow_forecast.providers.orders import SalesOrders
+
+		provider = SalesOrders(make_context(), "Inflow")
+		expected = getdate(add_days(nowdate(), 20))
+		order = frappe._dict(expected_date=expected, transaction_date=getdate(nowdate()))
+
+		self.assertEqual(provider._get_installments(order, None), [(expected, 1.0)])
+
+
+class TestProjectionProviders(ERPNextTestSuite):
+	def test_taxes_projection_schedule_and_sign(self):
+		from erpnext.accounts.cash_flow_forecast.providers import taxes
+
+		provider = taxes.TaxesPayable(make_context(), "Outflow")
+		provider._get_vat_accounts = lambda: ["VAT - _TC"]
+		movements = {1: 300.0, 2: 150.0, 3: 150.0}
+		provider._get_net_movement = lambda accounts, months_ago: movements[months_ago]
+
+		items = provider.get_items()
+		self.assertTrue(items)
+		# first projected payment is last month's actual position
+		self.assertEqual(items[0].amount, -300.0)
+		# the following ones use the average of the history window
+		for item in items[1:]:
+			self.assertAlmostEqual(item.amount, -200.0, places=2)
+		for item in items:
+			self.assertEqual(item.date.day, 15)
+			self.assertLess(item.amount, 0)
+
+	def test_taxes_projection_skips_refund_positions(self):
+		from erpnext.accounts.cash_flow_forecast.providers import taxes
+
+		provider = taxes.TaxesPayable(make_context(), "Outflow")
+		provider._get_vat_accounts = lambda: ["VAT - _TC"]
+		provider._get_net_movement = lambda accounts, months_ago: -50.0
+
+		self.assertEqual(provider.get_items(), [])
+
+	def test_payroll_projection_is_monthly_at_month_end(self):
+		from erpnext.accounts.cash_flow_forecast.providers import payroll
+
+		if "hrms" not in frappe.get_installed_apps():
+			self.skipTest("hrms is not installed")
+
+		provider = payroll.PayrollProjection(make_context(), "Outflow")
+		provider._get_monthly_average = lambda: 5000.0
+
+		items = provider.get_items()
+		self.assertTrue(items)
+		for item in items:
+			self.assertEqual(item.amount, -5000.0)
+			self.assertEqual(item.date, getdate(get_last_day(item.date)))
