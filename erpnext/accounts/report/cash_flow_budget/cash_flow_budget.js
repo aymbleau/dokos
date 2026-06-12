@@ -41,6 +41,17 @@ frappe.query_reports["Cash Flow Budget"] = {
 			min_date: frappe.datetime.now_date(true),
 		},
 		{
+			fieldname: "granularity",
+			label: __("Granularity"),
+			fieldtype: "Select",
+			options: [
+				{ value: "Weekly", label: __("Weekly") },
+				{ value: "Monthly", label: __("Monthly") },
+			],
+			default: "Monthly",
+			reqd: 1,
+		},
+		{
 			fieldname: "scenario",
 			label: __("Scenario"),
 			fieldtype: "Link",
@@ -96,11 +107,12 @@ frappe.query_reports["Cash Flow Budget"] = {
 			onRendered(function () {
 				cell.getElement().addEventListener("click", () => {
 					if (data.can_be_edited) {
-						const category = value.split(" ");
 						const target_dt = "Cash Flow Forecast Entry";
 
 						let new_doc = frappe.model.get_new_doc(target_dt);
-						new_doc.category = category[1];
+						new_doc.category = data.category;
+						new_doc.company = frappe.query_report.get_filter_value("company");
+						new_doc.scenario = frappe.query_report.get_filter_value("scenario");
 
 						const after_insert = () => {
 							frappe.set_route("query-report", "Cash Flow Budget");

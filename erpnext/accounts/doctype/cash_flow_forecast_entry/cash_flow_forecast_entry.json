@@ -13,6 +13,13 @@
   "column_break_4",
   "category",
   "scenario",
+  "probability",
+  "context_section",
+  "company",
+  "bank_account",
+  "column_break_context",
+  "party_type",
+  "party",
   "section_break_7",
   "repeat",
   "column_break_9",
@@ -67,6 +74,51 @@
   },
   {
    "allow_in_quick_entry": 1,
+   "default": "100",
+   "description": "Weight of this entry in the forecast: 100% for certain flows, less for opportunities",
+   "fieldname": "probability",
+   "fieldtype": "Percent",
+   "label": "Probability",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "context_section",
+   "fieldtype": "Section Break",
+   "label": "Context"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Bank Account",
+   "options": "Bank Account"
+  },
+  {
+   "fieldname": "column_break_context",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "party_type",
+   "fieldtype": "Link",
+   "label": "Party Type",
+   "options": "Party Type"
+  },
+  {
+   "depends_on": "party_type",
+   "fieldname": "party",
+   "fieldtype": "Dynamic Link",
+   "label": "Party",
+   "options": "party_type"
+  },
+  {
+   "allow_in_quick_entry": 1,
    "depends_on": "eval:doc.repeat",
    "fieldname": "repeat_end_date",
    "fieldtype": "Date",
@@ -87,7 +139,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-10-26 19:17:29.440322",
+ "modified": "2026-06-12 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Cash Flow Forecast Entry",
@@ -102,6 +154,19 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
    "select": 1,
    "share": 1,
    "write": 1
