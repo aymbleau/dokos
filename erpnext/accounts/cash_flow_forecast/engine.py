@@ -60,7 +60,7 @@ class CashFlowForecast:
 		self.net_flows = defaultdict(float)
 
 		rows = []
-		opening_row = {"label": _("Initial Balance")}
+		opening_row = {"label": _("Initial Balance"), "is_total": True}
 		rows.append(opening_row)
 		rows.append({})
 
@@ -89,6 +89,7 @@ class CashFlowForecast:
 			opening=self.opening,
 			threshold=self.threshold,
 			alerts=self._get_alerts(balance_row),
+			currency=frappe.get_cached_value("Company", self.company, "default_currency"),
 		)
 
 	def _get_provider_rows(self, provider_class, section):
@@ -134,9 +135,16 @@ class CashFlowForecast:
 			if not party and not party_data["vouchers"]:
 				# nothing meaningful to show (e.g. projected payroll or taxes)
 				continue
-			vouchers = ", ".join(sorted(party_data["vouchers"]))
-			voucher_label = f"<span class='text-muted small'>| {vouchers}</span>" if vouchers else ""
-			row = {"label": f"{party} {voucher_label}".strip(), "indent": 1, "details": 1}
+			vouchers = sorted(party_data["vouchers"])
+			voucher_list = ", ".join(vouchers)
+			voucher_label = f"<span class='text-muted small'>| {voucher_list}</span>" if vouchers else ""
+			row = {
+				"label": f"{party} {voucher_label}".strip(),
+				"party": party,
+				"vouchers": vouchers,
+				"indent": 1,
+				"details": 1,
+			}
 			row.update(party_data["amounts"])
 			rows.append(row)
 
@@ -178,7 +186,7 @@ class CashFlowForecast:
 			item.amount = flt(item.amount) * factor
 
 	def _get_balance_row(self, opening_row):
-		balance_row = {"label": _("Balance")}
+		balance_row = {"label": _("Balance"), "is_total": True}
 		running_balance = flt(self.opening["total"])
 
 		for period in self.period_list:

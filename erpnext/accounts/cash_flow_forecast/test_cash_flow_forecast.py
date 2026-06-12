@@ -12,6 +12,7 @@ Covers:
 - TaxesPayable / PayrollProjection — projection schedule and signs
 - Scenarios — source exclusion, adjustments, threshold flags and alerts
 - Snapshots — projection storage and accuracy observations
+- api.get_forecast — serialization, comparison runs, permission gate
 """
 
 from datetime import date
@@ -470,3 +471,48 @@ class TestAlertsAndSnapshots(ERPNextTestSuite):
 		self.assertEqual(observations[0]["period"], "Past Month")
 		self.assertEqual(observations[0]["projected_balance"], 1000.0)
 		self.assertIn("error", observations[0])
+
+
+class TestForecastApi(ERPNextTestSuite):
+	def test_get_forecast_payload_is_serializable(self):
+		import json
+
+		from erpnext.accounts.cash_flow_forecast.api import get_forecast
+
+		payload = get_forecast(
+			frappe.as_json({"company": COMPANY, "period_end_date": str(add_months(nowdate(), 2))})
+		)
+
+		json.dumps(payload)  # must not raise
+		self.assertIn("rows", payload)
+		self.assertIn("currency", payload)
+		self.assertTrue(payload["periods"])
+		self.assertIsInstance(payload["periods"][0]["from_date"], str)
+
+	def test_get_forecast_with_comparison(self):
+		from erpnext.accounts.cash_flow_forecast.api import get_forecast
+
+		scenario = make_scenario("_Test Compare", revenue_adjustment=-10)
+
+		payload = get_forecast(
+			frappe.as_json(
+				{
+					"company": COMPANY,
+					"period_end_date": str(add_months(nowdate(), 2)),
+					"compare_scenario": scenario.name,
+				}
+			)
+		)
+
+		self.assertIn("compare", payload)
+		self.assertEqual(payload["compare"]["scenario"], scenario.name)
+
+	def test_get_forecast_requires_ledger_access(self):
+		from erpnext.accounts.cash_flow_forecast.api import get_forecast
+
+		with self.set_user("Guest"):
+			self.assertRaises(
+				frappe.PermissionError,
+				get_forecast,
+				frappe.as_json({"company": COMPANY}),
+			)
