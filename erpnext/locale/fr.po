@@ -59248,7 +59248,7 @@ msgstr ""
 #: erpnext/controllers/subcontracting_controller.py:109
 #, python-brace-format
 msgid "Row #{0}: Rejected Warehouse is mandatory for the rejected Item {1}"
-msgstr "Ligne #{0} : L'entrepôt de rejet est obligatoir pour l'article refusé {1}"
+msgstr "Ligne #{0} : L'entrepôt de rejet est obligatoire pour l'article refusé {1}"
 
 #: erpnext/assets/doctype/asset_repair/asset_repair.py:164
 #, python-brace-format
