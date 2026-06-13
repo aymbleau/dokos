@@ -251,6 +251,12 @@ class Item(Document):
 		self.validate_item_tax_net_rate_range()
 		self.validate_allow_to_set_serial_batch()
 
+		# @dokos(start)
+		from erpnext.regional.france.taxes import warn_missing_item_tax_coverage
+
+		warn_missing_item_tax_coverage(self)
+		# @dokos(end)
+
 		if not self.is_new():
 			self.old_item_group = frappe.db.get_value(self.doctype, self.name, "item_group")
 

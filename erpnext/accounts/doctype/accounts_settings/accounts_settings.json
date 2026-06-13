@@ -46,6 +46,7 @@
   "round_row_wise_tax",
   "france_section",
   "use_supplier_invoice_number_in_fec",
+  "disable_item_tax_category_alerts",
   "print_settings",
   "show_inclusive_tax_in_print",
   "show_taxes_as_table_in_print",
@@ -112,8 +113,6 @@
   "automatically_run_rules_on_unreconciled_transactions",
   "enable_fuzzy_matching",
   "transfer_match_days",
-  "payment_request_section",
-  "create_pr_in_draft_status",
   "budget_section",
   "use_legacy_budget_controller",
   "document_naming_tab",
@@ -503,16 +502,9 @@
    "label": "Calculate daily depreciation using total days in depreciation period"
   },
   {
-   "default": "1",
-   "description": "Payment Requests made from Sales / Purchase Invoice will be put in Draft explicitly",
-   "fieldname": "create_pr_in_draft_status",
-   "label": "Create in Draft Status",
-   "hidden": 1
-  },
-  {
    "fieldname": "france_section",
    "fieldtype": "Section Break",
-   "label": "France - Fichier des Ecritures Comptables"
+   "label": "France"
   },
   {
    "default": "0",
@@ -523,10 +515,10 @@
   },
   {
    "default": "0",
-   "description": "If checked, the supplier invoice will be added as a reference in purchase invoice. If missing, the purchase invoice number will be used.",
-   "fieldname": "use_supplier_invoice_number_in_fec",
+   "description": "Do not warn on Item or Item Group save when an active tax category has no Item Tax Template",
+   "fieldname": "disable_item_tax_category_alerts",
    "fieldtype": "Check",
-   "label": "Create payment requests in Draft status"
+   "label": "Disable Item Tax Template coverage alerts"
   },
   {
    "fieldname": "column_break_yuug",
@@ -682,12 +674,6 @@
    "label": "Banking"
   },
   {
-   "fieldname": "payment_request_section",
-   "fieldtype": "Section Break",
-   "label": "Payment Request",
-   "hidden": 1
-  },
-  {
    "fieldname": "budget_section",
    "fieldtype": "Section Break",
    "label": "Budget"
@@ -803,7 +789,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-06-03 13:11:54.721495",
+ "modified": "2026-06-12 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounts Settings",
