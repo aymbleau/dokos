@@ -1,6 +1,7 @@
 import json
 
 import frappe
+from frappe import _
 from frappe.utils import flt
 
 from erpnext.controllers.taxes_and_totals import get_itemised_tax
@@ -73,3 +74,62 @@ def update_itemised_tax_data(doc):
 				for d, tax in (item_specific_rates or valid_itemised_tax.get(row.item_code, {}).items())
 			]
 		)
+
+
+def warn_missing_item_tax_coverage(doc) -> None:
+	"""Warn when an Item or Item Group has no Item Tax Template for an active tax category.
+
+	With tax categories in use, item tax template rows are matched strictly per
+	tax category (see `_get_item_tax_template`), so each active category needs a
+	row on the item or one of its item group ancestors. The alert is non blocking
+	and can be disabled in Accounts Settings.
+	"""
+	if frappe.flags.in_migrate or frappe.flags.in_import or frappe.flags.in_patch or frappe.flags.in_install:
+		return
+
+	if doc.doctype == "Item" and (doc.disabled or not (doc.is_sales_item or doc.is_purchase_item)):
+		return
+
+	if frappe.db.get_single_value("Accounts Settings", "disable_item_tax_category_alerts"):
+		return
+
+	active_categories = frappe.get_all("Tax Category", filters={"disabled": 0}, pluck="name")
+	if not active_categories:
+		return
+
+	# Only alert when tax categories actually drive the tax determination
+	if not frappe.db.exists("Tax Rule", {"tax_category": ("is", "set")}):
+		return
+
+	covered = {row.tax_category for row in doc.get("taxes", []) if row.tax_category}
+	covered.update(_get_item_group_tax_categories(doc))
+
+	missing = [category for category in active_categories if category not in covered]
+	if not missing:
+		return
+
+	frappe.msgprint(
+		_("No Item Tax Template is defined for the following tax categories: {0}").format(
+			", ".join(frappe.bold(category) for category in missing)
+		),
+		title=_("Tax categories without Item Tax Template"),
+		indicator="orange",
+	)
+
+
+def _get_item_group_tax_categories(doc) -> set:
+	"""Return the tax categories covered by the item group ancestors of the document."""
+	from frappe.utils.nestedset import get_ancestors_of
+
+	if doc.doctype == "Item":
+		if not doc.item_group:
+			return set()
+		groups = [doc.item_group, *get_ancestors_of("Item Group", doc.item_group)]
+	else:
+		groups = get_ancestors_of("Item Group", doc.name) if not doc.is_new() else []
+
+	categories = set()
+	for group in groups:
+		group_doc = frappe.get_cached_doc("Item Group", group)
+		categories.update(row.tax_category for row in group_doc.get("taxes", []) if row.tax_category)
+	return categories
