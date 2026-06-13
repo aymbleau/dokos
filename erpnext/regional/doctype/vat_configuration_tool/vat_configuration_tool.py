@@ -914,9 +914,44 @@ class VATConfigurationTool(Document):
 				)
 		self.save()
 
+	def _check_item_group_tree(self, item_groups: list[str]) -> None:
+		"""Pre-flight guard for a corrupt Item Group tree.
+
+		Saving an Item Group re-runs ``validate_one_root``, which raises
+		``NestedSetMultipleRootsError`` when the group has no parent and the
+		tree already contains more than one root node. That is pre-existing
+		data corruption unrelated to the tax change, but it would otherwise
+		surface as a cryptic crash deep inside ``on_update`` (and, on the
+		background path, only in the error log). Detect it here and fail with
+		an actionable message before mutating anything.
+		"""
+		roots = [
+			ig.name
+			for ig in frappe.get_all("Item Group", fields=["name", "parent_item_group"])
+			if not ig.parent_item_group
+		]
+		if len(roots) <= 1:
+			return
+
+		affected = sorted(set(item_groups) & set(roots))
+		if not affected:
+			return
+
+		frappe.throw(
+			_(
+				"The Item Group tree has several root nodes ({0}), which prevents saving "
+				"these groups: {1}. Re-parent the extra root groups under a single root, "
+				"then rebuild the tree before applying item group taxes "
+				"(bench execute frappe.utils.nestedset.rebuild_tree --kwargs "
+				"\"{{'doctype':'Item Group','parent_field':'parent_item_group'}}\")."
+			).format(", ".join(sorted(roots)), ", ".join(affected)),
+			title=_("Item Group tree is broken"),
+		)
+
 	@frappe.whitelist()
 	def apply_item_group_taxes(self) -> dict:
 		rows = [row for row in self.item_group_taxes if row.apply and row.item_tax_template]
+		self._check_item_group_tree([row.item_group for row in rows])
 		if len(rows) > ITEM_GROUP_BACKGROUND_THRESHOLD:
 			self.save()
 			job_id = "vat_configuration::item_groups"
@@ -938,6 +973,8 @@ class VATConfigurationTool(Document):
 		for row in self.item_group_taxes:
 			if row.apply and row.item_tax_template:
 				rows_by_group[row.item_group].append(row)
+
+		self._check_item_group_tree(list(rows_by_group))
 
 		total = len(rows_by_group)
 		for index, (item_group, rows) in enumerate(rows_by_group.items()):

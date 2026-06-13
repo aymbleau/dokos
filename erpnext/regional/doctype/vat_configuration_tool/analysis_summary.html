@@ -1,8 +1,8 @@
 <div class="france-vat-migration-summary">
-	<div class="row">
-		<div class="col-sm-6">
-			<h5>{{ _("Taxes and Charges Templates in use") }}</h5>
-			<table class="table table-bordered table-sm">
+	<div class="vat-summary-grid">
+		<div class="vat-summary-card">
+			<h5 class="vat-summary-card-title">{{ _("Taxes and Charges Templates in use") }}</h5>
+			<table class="table table-sm vat-data-table">
 				<thead>
 					<tr>
 						<th>{{ _("Template") }}</th>
@@ -27,35 +27,17 @@
 				</tbody>
 			</table>
 			{%- if analysis.manual_taxes.Sales or analysis.manual_taxes.Purchase -%}
-			<p class="text-warning">
-				{{ _("{0} sales and {1} purchase invoices have taxes without a template. They were ignored in the analysis.").format(
-					analysis.manual_taxes.Sales, analysis.manual_taxes.Purchase) }}
-			</p>
+			<div class="vat-callout vat-callout--info">
+				<span class="vat-callout-icon">i</span>
+				<span>{{ _("{0} sales and {1} purchase invoices have taxes without a template. They were ignored in the analysis.").format(
+					analysis.manual_taxes.Sales, analysis.manual_taxes.Purchase) }}</span>
+			</div>
 			{%- endif -%}
-
-			<h5>{{ _("VAT Rates found") }}</h5>
-			<table class="table table-bordered table-sm">
-				<thead>
-					<tr>
-						<th class="text-right">{{ _("Rate") }}</th>
-						<th>{{ _("Sales VAT Account") }}</th>
-						<th>{{ _("Purchase VAT Account") }}</th>
-					</tr>
-				</thead>
-				<tbody>
-					{%- for rate in analysis.vat_rates -%}
-					<tr>
-						<td class="text-right">{{ rate.rate }}%</td>
-						<td>{{ rate.sales_account or "-" }}</td>
-						<td>{{ rate.purchase_account or "-" }}</td>
-					</tr>
-					{%- endfor -%}
-				</tbody>
-			</table>
 		</div>
-		<div class="col-sm-6">
-			<h5>{{ _("Customer and Supplier Countries") }}</h5>
-			<table class="table table-bordered table-sm">
+
+		<div class="vat-summary-card">
+			<h5 class="vat-summary-card-title">{{ _("Customer and Supplier Countries") }}</h5>
+			<table class="table table-sm vat-data-table">
 				<thead>
 					<tr>
 						<th>{{ _("Country") }}</th>
@@ -78,15 +60,40 @@
 				</tbody>
 			</table>
 			{%- if analysis.parties_without_address.customers or analysis.parties_without_address.suppliers -%}
-			<p class="text-warning">
-				{{ _("{0} customers and {1} suppliers have no address and cannot be classified by country.").format(
-					analysis.parties_without_address.customers, analysis.parties_without_address.suppliers) }}
-			</p>
+			<div class="vat-callout vat-callout--info">
+				<span class="vat-callout-icon">i</span>
+				<span>{{ _("{0} customers and {1} suppliers have no address and cannot be classified by country.").format(
+					analysis.parties_without_address.customers, analysis.parties_without_address.suppliers) }}</span>
+			</div>
 			{%- endif -%}
+		</div>
 
-			{%- if analysis.group_ttc -%}
-			<h5>{{ _("VAT Inclusive invoicing by group") }}</h5>
-			<table class="table table-bordered table-sm">
+		<div class="vat-summary-card">
+			<h5 class="vat-summary-card-title">{{ _("VAT Rates found") }}</h5>
+			<table class="table table-sm vat-data-table">
+				<thead>
+					<tr>
+						<th class="text-right">{{ _("Rate") }}</th>
+						<th>{{ _("Sales VAT Account") }}</th>
+						<th>{{ _("Purchase VAT Account") }}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{%- for rate in analysis.vat_rates -%}
+					<tr>
+						<td class="text-right">{{ rate.rate }}%</td>
+						<td>{{ rate.sales_account or "" }}</td>
+						<td>{{ rate.purchase_account or "" }}</td>
+					</tr>
+					{%- endfor -%}
+				</tbody>
+			</table>
+		</div>
+
+		{%- if analysis.group_ttc -%}
+		<div class="vat-summary-card">
+			<h5 class="vat-summary-card-title">{{ _("VAT Inclusive invoicing by group") }}</h5>
+			<table class="table table-sm vat-data-table">
 				<thead>
 					<tr>
 						<th>{{ _("Group") }}</th>
@@ -104,10 +111,12 @@
 					{%- endfor -%}
 				</tbody>
 			</table>
-			{%- endif -%}
+		</div>
+		{%- endif -%}
 
-			<h5>{{ _("Item Groups") }}</h5>
-			<table class="table table-bordered table-sm">
+		<div class="vat-summary-card">
+			<h5 class="vat-summary-card-title">{{ _("Item Groups") }}</h5>
+			<table class="table table-sm vat-data-table">
 				<thead>
 					<tr>
 						<th>{{ _("Item Group") }}</th>

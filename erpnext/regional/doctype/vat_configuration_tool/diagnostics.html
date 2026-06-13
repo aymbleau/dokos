@@ -1,5 +1,8 @@
 <div class="vat-configuration-diagnostics">
-	<p class="text-muted">{{ _("Company") }}: {{ company }} &mdash; {{ _("Generated on") }}: {{ generated_on }}</p>
+	<div class="vat-meta">
+		<span><b>{{ _("Company") }}</b> {{ company }}</span>
+		<span><b>{{ _("Generated on") }}</b> {{ generated_on }}</span>
+	</div>
 
 	{%- if not categories -%}
 	<div class="alert alert-warning">
@@ -9,7 +12,7 @@
 
 	<h5>{{ _("Taxes template determination by tax category") }}</h5>
 	<p class="text-muted">{{ _("Resolution order: Tax Rule, then the template carrying the tax category, then the default template.") }}</p>
-	<table class="table table-bordered table-sm">
+	<table class="table table-sm vat-data-table">
 		<thead>
 			<tr>
 				<th>{{ _("Tax Category") }}</th>
@@ -24,8 +27,8 @@
 			<tr>
 				<td>{{ row.tax_category }}</td>
 				<td>{{ _(row.tax_type) }}</td>
-				<td>{{ _(row.mechanism) if row.mechanism else "-" }}</td>
-				<td>{{ row.template or "-" }}</td>
+				<td>{{ _(row.mechanism) if row.mechanism else "" }}</td>
+				<td>{{ row.template or "" }}</td>
 				<td>
 					{%- if not row.flags -%}
 					<span class="indicator-pill green">{{ _("OK") }}</span>
@@ -52,7 +55,7 @@
 			{{ _("{0} item group / tax category combinations have no Item Tax Template").format(item_coverage.missing | length) }}
 		</span>
 	</p>
-	<table class="table table-bordered table-sm">
+	<table class="table table-sm vat-data-table">
 		<thead>
 			<tr><th>{{ _("Item Group") }}</th><th>{{ _("Tax Category") }}</th></tr>
 		</thead>
@@ -88,7 +91,7 @@
 	{%- endif -%}
 
 	<h5>{{ _("Customers, suppliers and addresses") }}</h5>
-	<table class="table table-bordered table-sm">
+	<table class="table table-sm vat-data-table">
 		<thead>
 			<tr><th></th><th class="text-right">{{ _("Without tax category") }}</th><th class="text-right">{{ _("Total") }}</th></tr>
 		</thead>
