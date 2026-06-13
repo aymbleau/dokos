@@ -6,6 +6,7 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "wizard_html",
   "tab_diagnostics",
   "company",
   "column_break_diagnostics",
@@ -35,6 +36,11 @@
   "overview_html"
  ],
  "fields": [
+  {
+   "fieldname": "wizard_html",
+   "fieldtype": "HTML",
+   "label": "Wizard"
+  },
   {
    "fieldname": "tab_diagnostics",
    "fieldtype": "Tab Break",
