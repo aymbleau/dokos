@@ -223,7 +223,7 @@ class Workstation(Document):
 		doc.check_permission("write")
 
 		doc.append("time_logs", {"from_time": from_time, "employee": employee})
-		doc.save(ignore_permissions=True)
+		doc.save()
 
 		return doc
 
@@ -237,7 +237,7 @@ class Workstation(Document):
 				row.to_time = to_time
 				row.completed_qty = qty
 
-		doc.save(ignore_permissions=True)
+		doc.save()
 		doc.submit()
 
 		return doc
