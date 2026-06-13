@@ -1,0 +1,93 @@
+{
+ "actions": [],
+ "autoname": "autoincrement",
+ "creation": "2026-06-12 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "apply",
+  "group_type",
+  "party_group",
+  "ttc_share",
+  "vat_inclusive",
+  "tax_category_override",
+  "status"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "default": "1",
+   "fieldname": "apply",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Apply"
+  },
+  {
+   "columns": 2,
+   "fieldname": "group_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Group Type",
+   "options": "Customer Group\nSupplier Group",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "party_group",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Group",
+   "options": "group_type",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "description": "Share of historical invoices for this group using a VAT inclusive taxes template",
+   "fieldname": "ttc_share",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "VAT Inclusive Share",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "fieldname": "vat_inclusive",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "VAT Inclusive"
+  },
+  {
+   "columns": 2,
+   "depends_on": "vat_inclusive",
+   "description": "Takes precedence over the country based tax category for parties of this group",
+   "fieldname": "tax_category_override",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Tax Category Override",
+   "options": "Tax Category"
+  },
+  {
+   "columns": 1,
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Proposed\nApplied",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-06-12 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Regional",
+ "name": "VAT Configuration Group Mapping",
+ "naming_rule": "Autoincrement",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
