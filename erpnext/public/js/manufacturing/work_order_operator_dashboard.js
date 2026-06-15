@@ -419,7 +419,6 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 	}
 
 	async _submitCompletion(jcName, completedQty, timeInMins) {
-		frappe.show_progress(__("Completing Job Card…"), 0, 100, __("Please wait"));
 		try {
 			await frappe.call({
 				method: "erpnext.manufacturing.doctype.job_card.job_card.quick_complete_job_card",
@@ -429,23 +428,23 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					time_in_mins: timeInMins || 0,
 					end_time: frappe.datetime.now_datetime(),
 				},
-				freeze: false,
+				freeze: true,
+				freeze_message: __("Completing Job Card…"),
 			});
 			await this.frm.reload_doc();
 			await this.render();
 		} catch (e) {
 			frappe.msgprint(__("Error completing job card: {0}", [e.message]));
-		} finally {
-			frappe.hide_progress();
 		}
 	}
 
 	async _transferJobCardMaterialsInBackground(jcName) {
-		frappe.show_progress(__("Transferring Materials…"), 0, 100, __("Please wait"));
 		try {
 			const name = await frappe.xcall(
 				"erpnext.manufacturing.doctype.job_card.job_card.quick_transfer_job_card_materials",
-				{ job_card: jcName }
+				{ job_card: jcName },
+				"POST",
+				{ freeze: true, freeze_message: __("Transferring Materials…") }
 			);
 			frappe.show_alert({
 				message: __("Materials transferred: {0}", [name]),
@@ -455,8 +454,6 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 			await this.render();
 		} catch (e) {
 			frappe.msgprint(__("Error transferring materials: {0}", [e.message]));
-		} finally {
-			frappe.hide_progress();
 		}
 	}
 
@@ -472,11 +469,12 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		erpnext.work_order
 			.show_prompt_for_qty_input(this.frm, "Material Transfer for Manufacture")
 			.then(async (data) => {
-				frappe.show_progress(__("Transferring Materials…"), 0, 100, __("Please wait"));
 				try {
 					const name = await frappe.xcall(
 						"erpnext.manufacturing.doctype.work_order.work_order.quick_transfer_raw_materials",
-						{ work_order_id: this.doc.name, qty: data.qty }
+						{ work_order_id: this.doc.name, qty: data.qty },
+						"POST",
+						{ freeze: true, freeze_message: __("Transferring Materials…") }
 					);
 					frappe.show_alert({
 						message: __("Materials transferred: {0}", [name]),
@@ -486,8 +484,6 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					await this.render();
 				} catch (e) {
 					frappe.msgprint(__("Error transferring materials: {0}", [e.message]));
-				} finally {
-					frappe.hide_progress();
 				}
 			});
 	}
@@ -498,11 +494,12 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 
 	_createFinishedGoodsInBackground() {
 		erpnext.work_order.show_prompt_for_qty_input(this.frm, "Manufacture").then(async (data) => {
-			frappe.show_progress(__("Creating Finished Goods…"), 0, 100, __("Please wait"));
 			try {
 				const name = await frappe.xcall(
 					"erpnext.manufacturing.doctype.work_order.work_order.quick_create_finished_goods",
-					{ work_order_id: this.doc.name, qty: data.qty }
+					{ work_order_id: this.doc.name, qty: data.qty },
+					"POST",
+					{ freeze: true, freeze_message: __("Creating Finished Goods…") }
 				);
 				frappe.show_alert({
 					message: __("Finished goods entry created: {0}", [name]),
@@ -512,8 +509,6 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 				await this.render();
 			} catch (e) {
 				frappe.msgprint(__("Error creating finished goods: {0}", [e.message]));
-			} finally {
-				frappe.hide_progress();
 			}
 		});
 	}

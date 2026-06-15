@@ -2160,6 +2160,7 @@ def check_item_quality_inspection(doctype: str, docstatus: str | int, items: str
 		"Subcontracting Receipt": "inspection_required_before_purchase",
 		"Sales Invoice": "inspection_required_before_delivery",
 		"Delivery Note": "inspection_required_before_delivery",
+		"Stock Entry": "inspection_required_before_delivery", # @dokos
 	}
 
 	inspection_fieldname = inspection_fieldname_map.get(doctype)

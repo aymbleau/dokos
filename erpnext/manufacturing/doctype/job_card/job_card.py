@@ -360,7 +360,10 @@ class JobCard(Document):
 
 		time_logs.extend(self.get_time_logs(args, "Job Card Time Log"))
 
-		time_logs.extend(self.get_time_logs(args, "Job Card Scheduled Time", open_job_cards=open_job_cards))
+		if not self.flags.get("ignore_scheduled_time_overlap"):  # @dokos
+			time_logs.extend(
+				self.get_time_logs(args, "Job Card Scheduled Time", open_job_cards=open_job_cards)
+			)
 
 		if not time_logs:
 			return {}
@@ -1511,9 +1514,7 @@ class JobCard(Document):
 		if flt(kwargs.pending_qty) and flt(kwargs.pending_qty) > self.for_quantity:
 			frappe.throw(_("Pending quantity cannot be greater than the for quantity."))
 
-		self.pending_qty = flt(kwargs.pending_qty)
-		self.process_loss_qty = flt(kwargs.process_loss_qty)
-
+	def add_completion_time_logs(self, kwargs):  # @dokos
 		if kwargs.end_time:
 			self.add_time_logs(
 				to_time=kwargs.end_time,
@@ -1528,16 +1529,16 @@ class JobCard(Document):
 			self.add_time_logs(completed_qty=kwargs.qty, employees=self.employee)
 			self.save()
 
-		if cint(kwargs.auto_submit):  # @dokos
-			self.submit()
+	def auto_submit_job_card(self, auto_submit):  # @dokos
+		self.submit()
 
-			if not self.finished_good:
-				return
+		if not self.finished_good:
+			return
 
-			self.make_stock_entry_for_semi_fg_item(kwargs.auto_submit)
-			frappe.msgprint(
-				_("Job Card {0} has been completed").format(get_link_to_form("Job Card", self.name))
-			)
+		self.make_stock_entry_for_semi_fg_item(auto_submit)
+		frappe.msgprint(
+			_("Job Card {0} has been completed").format(get_link_to_form("Job Card", self.name))
+		)
 
 	@frappe.whitelist()
 	def make_stock_entry_for_semi_fg_item(self, auto_submit: bool = False):
@@ -1901,6 +1902,8 @@ def quick_complete_job_card(
 ):  # @dokos
 	"""Complete a Job Card from the Work Order operator dashboard with minimal inputs."""
 	doc = frappe.get_doc("Job Card", job_card)
+	# Operator reports completion retroactively; don't block on other jobs' planned time slots.
+	doc.flags.ignore_scheduled_time_overlap = True  # @dokos
 
 	if doc.docstatus == 1:
 		frappe.throw(frappe._("Job Card {0} is already submitted").format(job_card))
@@ -1920,6 +1923,19 @@ def quick_complete_job_card(
 				"from_time": from_time,
 				"to_time": end_time,
 				"time_in_mins": time_in_mins,
+				"completed_qty": completed_qty,
+			},
+		)
+		doc.save(ignore_permissions=True)
+	elif not doc.time_logs:
+		# No time entered and no prior/open time log to close. Time logs are required on submit
+		# (validate_time_logs_present), so record a zero-duration log carrying the completed qty.
+		doc.append(
+			"time_logs",
+			{
+				"from_time": end_time,
+				"to_time": end_time,
+				"time_in_mins": 0,
 				"completed_qty": completed_qty,
 			},
 		)
