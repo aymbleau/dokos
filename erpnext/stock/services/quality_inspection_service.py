@@ -24,6 +24,7 @@ INSPECTION_FIELDNAME_MAP = {
 	"Subcontracting Receipt": "inspection_required_before_purchase",
 	"Sales Invoice": "inspection_required_before_delivery",
 	"Delivery Note": "inspection_required_before_delivery",
+	"Stock Entry": "inspection_required_before_delivery",  # @dokos
 }
 
 
