@@ -2,6 +2,8 @@
 # License: GNU General Public License v3. See license.txt
 
 
+from __future__ import annotations
+
 import frappe
 from frappe import _, bold
 from frappe.model.document import Document
@@ -248,6 +250,12 @@ class Item(Document):
 		self.cant_change()
 		self.validate_item_tax_net_rate_range()
 		self.validate_allow_to_set_serial_batch()
+
+		# @dokos(start)
+		from erpnext.regional.france.taxes import warn_missing_item_tax_coverage
+
+		warn_missing_item_tax_coverage(self)
+		# @dokos(end)
 
 		if not self.is_new():
 			self.old_item_group = frappe.db.get_value(self.doctype, self.name, "item_group")

@@ -171,6 +171,7 @@ def _get_party_details(
 		tax_category=party_details.tax_category,
 		billing_address=party_address,
 		shipping_address=shipping_address,
+		doctype=doctype,  # @dokos: needed by the taxes template tax category fallback
 	)
 
 	if tax_template:
@@ -729,7 +730,9 @@ def get_due_date_from_template(template_name, posting_date, bill_date):
 	return due_date
 
 
-def validate_due_date(posting_date, due_date, bill_date=None, template_name=None, doctype=None):
+def validate_due_date(
+	posting_date, due_date, bill_date=None, template_name=None, doctype=None, validate_template=True
+):  # @dokos: validate_template flag
 	if getdate(due_date) < getdate(posting_date):
 		doctype_date = "Date"
 		if doctype == "Purchase Invoice":
@@ -739,7 +742,7 @@ def validate_due_date(posting_date, due_date, bill_date=None, template_name=None
 			doctype_date = _("Posting Date")
 
 		frappe.throw(_("Due Date cannot be before {0}").format(doctype_date))
-	else:
+	elif validate_template:  # @dokos
 		validate_due_date_with_template(posting_date, due_date, bill_date, template_name, doctype)
 
 

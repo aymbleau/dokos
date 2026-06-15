@@ -745,6 +745,7 @@ erpnext.sales_common = {
 							erpnext.selling.do_not_update_rate = true;
 							frappe.model.set_value(cdt, cdn, "rate", flt(rate)).then(() => {
 								erpnext.selling.do_not_update_rate = false;
+								this.set_gross_profit(item); // @dokos: refresh margin live (#666)
 							});
 						}
 					} else {
@@ -773,6 +774,7 @@ erpnext.sales_common = {
 							erpnext.selling.do_not_update_rate = true;
 							frappe.model.set_value(cdt, cdn, "rate", flt(rate)).then(() => {
 								erpnext.selling.do_not_update_rate = false;
+								this.set_gross_profit(item); // @dokos: refresh margin live (#666)
 							});
 						}
 					} else {
@@ -814,6 +816,48 @@ erpnext.sales_common = {
 					"unit_cost_price",
 					item.base_unit_cost_price + item.additional_costs_amount
 				);
+			}
+
+			set_gross_profit(item) {
+				// @dokos: base the line gross profit on the unit cost price (PRU) and refresh the
+				// line + header margins live, instead of only recomputing them on save (#666)
+				if (!["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
+					return;
+				}
+
+				const cost = flt(item.unit_cost_price) || flt(item.valuation_rate);
+				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
+				item.gross_profit = flt((rate - cost) * flt(item.stock_qty), precision("amount", item));
+				refresh_field("gross_profit", item.name, "items");
+				this.update_profit_margin_totals();
+			}
+
+			update_profit_margin_totals() {
+				// @dokos: mirror selling_controller.set_profit_margins() so the profitability KPI
+				// cards refresh while editing, not only after saving (#666)
+				const frm = this.frm;
+				if (!["Sales Order", "Quotation", "Sales Invoice"].includes(frm.doc.doctype)) {
+					return;
+				}
+
+				let total_gross_profit = 0.0;
+				let total_cost = 0.0;
+				let total_selling_amount = 0.0;
+
+				(frm.doc.items || []).forEach((item) => {
+					total_gross_profit += flt(item.gross_profit);
+					total_cost += flt(item.unit_cost_price) * flt(item.stock_qty);
+					total_selling_amount += flt(item.base_amount);
+				});
+
+				frm.doc.gross_profit_percentage = total_cost
+					? flt((total_gross_profit / total_cost) * 100.0)
+					: 0.0;
+				frm.doc.markup_percentage = total_selling_amount
+					? flt(((total_selling_amount - total_cost) / total_selling_amount) * 100.0)
+					: 0.0;
+
+				this.render_profit_margin_cards();
 			}
 
 			is_return() {

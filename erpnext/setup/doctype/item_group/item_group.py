@@ -38,6 +38,12 @@ class ItemGroup(NestedSet):
 		self.validate_item_group_defaults()
 		self.check_item_tax()
 
+		# @dokos(start)
+		from erpnext.regional.france.taxes import warn_missing_item_tax_coverage
+
+		warn_missing_item_tax_coverage(self)
+		# @dokos(end)
+
 	def check_item_tax(self):
 		"""Check whether Tax Rate is not entered twice for same Tax Type"""
 		check_list = []

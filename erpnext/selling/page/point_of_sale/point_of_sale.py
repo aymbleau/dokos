@@ -239,7 +239,7 @@ def get_items(
 				item_uom_price = sales_uom_price
 
 		if item_prices and not item_uom_price:
-			item_uom = item_prices[0].get("uom")
+			item_uom = item_prices[0].get("uom") or item.stock_uom
 			item_uom_price = item_prices[0]
 
 		item_conversion_factor = get_conversion_factor(item.item_code, item_uom).get("conversion_factor")

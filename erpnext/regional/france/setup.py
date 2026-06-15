@@ -43,6 +43,7 @@ def make_custom_fields(update=True):
 	__ = _("SIREN Number")
 	__ = _("Negative in Balance Sheet")
 	__ = _("Balance Sheet Mirror Category")
+	__ = _("Default Tax Category")
 
 	invoice_item_fields = [
 		dict(
@@ -127,7 +128,30 @@ def make_custom_fields(update=True):
 				allow_in_quick_entry=1,
 			),
 		],
+		"Country": [
+			dict(
+				fieldname="default_tax_category",
+				label="Default Tax Category",
+				fieldtype="Link",
+				options="Tax Category",
+				insert_after="code",
+				description="Used to set the tax category on addresses and parties from this country",
+				translatable=0,
+			),
+		],
 		"Address": [
+			# Adds country-based tax category determination to the field created in
+			# erpnext.setup.install.create_address_and_contact_custom_fields.
+			# Kept here so the fetch_from only exists alongside Country.default_tax_category.
+			dict(
+				fieldname="tax_category",
+				label="Tax Category",
+				fieldtype="Link",
+				options="Tax Category",
+				insert_after="fax",
+				fetch_from="country.default_tax_category",
+				fetch_if_empty=1,
+			),
 			dict(
 				fieldname="siret_number",
 				label="SIRET Number",

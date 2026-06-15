@@ -1,6 +1,8 @@
 # Copyright (c) 2021, Dokos SAS and Contributors
 # For license information, please see license.txt
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import frappe
