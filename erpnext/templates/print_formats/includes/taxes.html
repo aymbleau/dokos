@@ -41,11 +41,14 @@
 					<label>{{ charge.get_formatted("description", translated=True) }}</label></div>
 				<div class="col-xs-7 text-right">
 					{% if charge.included_in_print_rate %}
+					{# @dokos: source docfield from the real child doc (charge.meta), not the
+					   sandbox-dehydrated frappe.get_meta result, so format_value works under
+					   render/exec separation. #}
 					{{ frappe.format_value(frappe.utils.flt(charge.tax_amount_after_discount_amount),
-						table_meta.get_field("tax_amount_after_discount_amount"), doc, currency=doc.currency) }}
+						charge.meta.get_field("tax_amount_after_discount_amount"), doc, currency=doc.currency) }}
 					{% else %}
 					{{ frappe.format_value(frappe.utils.flt(charge.tax_amount),
-						table_meta.get_field("tax_amount"), doc, currency=doc.currency) }}
+						charge.meta.get_field("tax_amount"), doc, currency=doc.currency) }}
 					{% endif %}
 				</div>
 			</div>
