@@ -198,7 +198,7 @@ class Subscription(Document):
 		except Exception:
 			frappe.log_error(_("Subscription update error for subscription {0}").format(self.name))
 
-	def generate_sales_invoice_upfront(self, sales_order: SalesOrder) -> None:
+	def generate_sales_invoice_upfront(self, sales_order: "SalesOrder") -> None:
 		if flt(sales_order.per_billed) >= 100.0:
 			return
 
@@ -212,13 +212,13 @@ class Subscription(Document):
 		self.generate_invoice(sales_order)
 		SubscriptionStateManager(self).set_status()
 
-	def generate_sales_order(self) -> SalesOrder:
+	def generate_sales_order(self) -> "SalesOrder":
 		if not (sales_order := self.get_state_value("sales_order")):
 			return SubscriptionSalesOrderGenerator(self).create_sales_order()
 
 		return frappe.get_doc("Sales Order", sales_order)  # type: ignore
 
-	def generate_invoice(self, sales_order: SalesOrder) -> SalesInvoice | None:
+	def generate_invoice(self, sales_order: "SalesOrder") -> "SalesInvoice" | None:
 		if sales_invoice := self.get_state_value("sales_invoice"):
 			return sales_invoice
 
@@ -574,7 +574,7 @@ def get_subscriptions_list(
 		return []
 
 
-def update_subscription_state(doc: SalesInvoice, method: str | None = None) -> None:
+def update_subscription_state(doc: "SalesInvoice", method: str | None = None) -> None:
 	if doc.subscription:
 		subscription: Subscription = frappe.get_doc("Subscription", doc.subscription)  # type: ignore
 		if (
