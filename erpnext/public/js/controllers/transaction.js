@@ -2880,14 +2880,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 	make_quality_inspection() {
 		// @dokos
-		const me = this;
 		let data = [];
-
-		const inspection_type = ["Purchase Receipt", "Purchase Invoice", "Subcontracting Receipt"].includes(
-			this.frm.doc.doctype
-		)
-			? "Incoming"
-			: "Outgoing";
 
 		const fields = [
 			{
