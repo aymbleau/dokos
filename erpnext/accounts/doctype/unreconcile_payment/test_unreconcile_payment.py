@@ -25,7 +25,7 @@ class TestUnreconcilePayment(ERPNextTestSuite, AccountsTestMixin):
 		self.cash = "Cash - _TC"
 		self.debtors_usd = "_Test Receivable USD - _TC"
 
-	def create_sales_invoice(self, do_not_submit=False, do_not_save=False):  # @dokos
+	def create_sales_invoice(self, do_not_submit=False):
 		si = create_sales_invoice(
 			item=self.item,
 			company=self.company,
