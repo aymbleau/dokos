@@ -3,7 +3,7 @@
 
 import frappe
 from frappe import _
-from frappe.query_builder.functions import Floor, IfNull, Max, Sum
+from frappe.query_builder.functions import Floor, IfNull, Sum
 from frappe.utils import flt
 from frappe.utils.data import comma_and
 
@@ -195,11 +195,21 @@ def get_bom_data(filters):
 	bom_item = frappe.qb.DocType(bom_item_table)
 	bin = frappe.qb.DocType("Bin")
 
-	# @dokos
-	# Pre-aggregate stock per item so the bin join stays 1:1 with the BOM line.
-	# Joining Bin directly would duplicate each BOM line once per warehouse and
-	# multiply Sum(qty_consumed_per_unit) by the number of bins.
-	bin_subquery = frappe.qb.from_(bin).select(bin.item_code, Sum(bin.actual_qty).as_("actual_qty"))
+	query = (
+		frappe.qb.from_(bom_item)
+		.left_join(bin)
+		.on(bom_item.item_code == bin.item_code)
+		.select(
+			bom_item.item_code,
+			bom_item.description,
+			bom_item.parent.as_("from_bom_no"),
+			Sum(bom_item.qty_consumed_per_unit).as_("qty_per_unit"),
+			IfNull(Sum(bin.actual_qty), 0).as_("actual_qty"),
+		)
+		.where((bom_item.parent == filters.get("bom")) & (bom_item.parenttype == "BOM"))
+		.groupby(bom_item.item_code)
+		.orderby(bom_item.idx)
+	)
 
 	if filters.get("warehouse"):
 		warehouse_details = frappe.db.get_value(
@@ -214,24 +224,6 @@ def get_bom_data(filters):
 			)
 		else:
 			bin_subquery = bin_subquery.where(bin.warehouse == filters.get("warehouse"))
-
-	bin_subquery = bin_subquery.groupby(bin.item_code)
-
-	query = (
-		frappe.qb.from_(bom_item)
-		.left_join(bin_subquery)
-		.on(bom_item.item_code == bin_subquery.item_code)
-		.select(
-			bom_item.item_code,
-			bom_item.description,
-			bom_item.parent.as_("from_bom_no"),
-			Sum(bom_item.qty_consumed_per_unit).as_("qty_per_unit"),
-			IfNull(Max(bin_subquery.actual_qty), 0).as_("actual_qty"),
-		)
-		.where((bom_item.parent == filters.get("bom")) & (bom_item.parenttype == "BOM"))
-		.groupby(bom_item.item_code)
-		.orderby(bom_item.idx)
-	)
 
 	if bom_item_table == "BOM Item":
 		query = query.select(bom_item.bom_no, bom_item.is_phantom_item)

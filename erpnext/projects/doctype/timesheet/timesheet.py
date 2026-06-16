@@ -8,8 +8,7 @@ from typing import Literal
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.query_builder.functions import Coalesce, IfNull  # @dokos
-from frappe.utils import add_to_date, flt, get_datetime, getdate
+from frappe.utils import flt, get_datetime, getdate
 from frappe.utils.deprecations import deprecated
 
 from erpnext.controllers.queries import get_match_cond
