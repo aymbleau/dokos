@@ -295,6 +295,13 @@ class BankReconciliation:
 				[(flt(x.get("advance_amount")) - flt(x.get("paid_amount"))) for x in self.documents]
 			)
 
+		# Credit notes / return invoices carry a negative outstanding amount. The payment
+		# direction is already conveyed by `payment_type`, so the paid/received amounts must use
+		# the magnitude. Otherwise the Payment Entry is built with a negative paid amount while
+		# the allocated total is taken as absolute, leaving a non-zero difference amount that
+		# blocks submission and aborts the whole (auto) bank reconciliation run.
+		total_outstanding_amount = abs(total_outstanding_amount)
+
 		bank_account = frappe.get_doc("Bank Account", transaction.get("bank_account"))
 		account_currency = frappe.db.get_value("Account", bank_account.account, "account_currency")
 
@@ -376,8 +383,13 @@ class BankReconciliation:
 					grand_total = flt(doc.get("rounded_total") or doc.get("grand_total"))
 				outstanding_amount = grand_total - flt(doc.get("advance_paid"))
 
-			allocated_amount = min(
-				outstanding_amount,
+			# Clamp the allocation in magnitude space, then restore the sign. For credit notes /
+			# return invoices `outstanding_amount` is negative, so a plain `min(outstanding, cap)`
+			# never engages the remaining-amount cap and would allocate the full outstanding even
+			# on a partial refund, leaving a non-zero difference amount.
+			outstanding_sign = -1 if outstanding_amount < 0 else 1
+			allocated_amount = outstanding_sign * min(
+				abs(outstanding_amount),
 				flt(abs(transaction.get("unallocated_amount"))) - flt(total_allocated_amount),
 			)
 
@@ -394,7 +406,8 @@ class BankReconciliation:
 				},
 			)
 
-			total_allocated_amount += allocated_amount
+			# Accumulate magnitude so the remaining-amount cap above works for negative outstanding too.
+			total_allocated_amount += abs(allocated_amount)
 
 		pe.setup_party_account_field()
 		pe.set_missing_values()
