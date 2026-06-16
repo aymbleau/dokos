@@ -61,6 +61,7 @@ Stock / product bundle
 - DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
+- check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
 
 Subcontracting (Purchase Order)
 - set_service_items_for_finished_goods passes a *list*      -> HERE (TestDokosSubcontractingService)
@@ -308,6 +309,38 @@ class TestDokosSubcontractingService(ERPNextTestSuite):
 
 		self.assertIn("arg", captured)
 		self.assertIsInstance(captured["arg"], list)
+
+
+class TestDokosStockEntryQualityInspection(ERPNextTestSuite):
+	"""@dokos: dokos added ``"Stock Entry"`` to ``INSPECTION_FIELDNAME_MAP`` so that
+	QualityInspectionService validates Stock Entry rows. The upstream QI-for-all-purposes
+	port (PR #55830) wrote ``check_item_quality_inspection`` as
+	``return items if doctype == "Stock Entry" else []`` *inside* the
+	``inspection_fieldname is None`` branch — which only runs when the doctype is absent
+	from the map (standard ERPNext). For the fork that branch never fires for Stock Entry,
+	so the guided dialog silently filtered SE rows by ``inspection_required_before_delivery``
+	instead of offering QI for every row. This guards that Stock Entry returns all items
+	regardless of the item-level delivery flag, while a mapped non-SE doctype still filters."""
+
+	def test_check_item_quality_inspection_returns_all_stock_entry_rows(self):
+		from erpnext.controllers.stock_controller import check_item_quality_inspection
+		from erpnext.stock.services.quality_inspection_service import INSPECTION_FIELDNAME_MAP
+
+		# Stock Entry IS in the map (the @dokos entry that shadows the upstream branch)
+		self.assertIn("Stock Entry", INSPECTION_FIELDNAME_MAP)
+
+		# items that do NOT carry inspection_required_before_delivery
+		items = [
+			{"item_code": "_Test Item", "qty": 1},
+			{"item_code": "_Test Item Home Desktop 100", "qty": 1},
+		]
+
+		# @dokos: every Stock Entry row is returned for the guided dialog, not filtered by flag
+		se_result = check_item_quality_inspection("Stock Entry", 0, items)
+		self.assertEqual({row["item_code"] for row in se_result}, {i["item_code"] for i in items})
+
+		# a doctype not in the map and not Stock Entry still returns nothing (control)
+		self.assertEqual(check_item_quality_inspection("Material Request", 0, items), [])
 
 
 class TestDokosPaymentEntryExtras(ERPNextTestSuite):
