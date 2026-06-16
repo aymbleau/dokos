@@ -383,6 +383,50 @@ class TestSalesInvoice(ERPNextTestSuite):
 		self.assertEqual(si.net_total, 3859.65)
 		self.assertEqual(si.grand_total, 4900.00)
 
+	def test_print_renders_with_taxes(self):
+		"""Printing a taxed invoice must not raise under render/exec separation.
+
+		taxes.html resolves the tax docfield via charge.meta.get_field(...) (a real child
+		doc), not the sandbox-dehydrated frappe.get_meta result. Regression guard for the
+		"'NoneType' object is not callable" breakage of every taxed transaction print."""
+		from frappe.www.printview import get_html_and_style
+
+		si = create_sales_invoice(qty=100, rate=50, do_not_save=True)
+		si.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": "_Test Account Service Tax - _TC",
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "Service Tax",
+				"rate": 14,
+				"included_in_print_rate": 1,
+			},
+		)
+		si.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": "_Test Account Education Cess - _TC",
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "Education Cess",
+				"rate": 6,
+			},
+		)
+		si.discount_amount = 100
+		si.apply_discount_on = "Net Total"
+		si.insert()
+		si.submit()
+
+		messages_before = frappe.get_message_log()
+		ret = get_html_and_style(doc=si.as_json(), print_format="Standard", no_letterhead=1)
+		new_messages = frappe.get_message_log()[len(messages_before) :]
+
+		self.assertFalse(
+			new_messages, msg="Print view raised errors/warnings:\n" + "\n".join(map(str, new_messages))
+		)
+		self.assertTrue(bool(ret["html"]))
+
 	@ERPNextTestSuite.change_settings("System Settings", {"number_format": "#,###", "currency_precision": 0})
 	def test_inclusive_tax_zero_decimal_currency(self):
 		"""Tax-included prices in zero-decimal currencies (e.g. JPY) must not produce
