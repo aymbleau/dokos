@@ -34,20 +34,44 @@ Tax model (item_tax_rate list[dict] consumers)
 - add_taxes_from_item_template preserves per-row add_deduct_tax               -> HERE (TestDokosItemTaxRateModel)
 
 Down payments (acompte)
-- is_down_payment_return helper                                              -> HERE (TestDokosDownPayment)
-- PaymentEntry.is_down_payment present (run_method callers)                   -> HERE (TestDokosSubscriptionEngine)
-- set_print_heading ("Down Payment Invoice")                                 -> HERE (TestDokosDownPayment)
-- PI DP item expense routed to party payable account                          -> HERE (TestDokosPurchaseInvoiceExpenseAccount)
+- is_down_payment_return helper                             -> HERE (TestDokosDownPayment)
+- PaymentEntry.is_down_payment present (run_method callers)  -> HERE (TestDokosSubscriptionEngine)
+- set_print_heading ("Down Payment Invoice")                -> HERE (TestDokosDownPayment)
+- Income on receivable / expense on payable + party on GL   -> {sales,purchase}_invoice/test_down_payment.py
+- Final-invoice knock-off of allocated portion              -> {sales,purchase}_invoice/test_down_payment.py
+- Surface DP-invoice advances + filter already allocated    -> {sales,purchase}_invoice/test_down_payment.py
+- VAT-rate grouping / fallback in SO->SI mapping            -> sales_invoice/test_down_payment.py
+- Exclude down-payments from dashboard total                -> covered by down_payment outstanding tests
+- PI DP item expense routed to party payable account         -> HERE (TestDokosPurchaseInvoiceExpenseAccount)
 
-Mapping / subscription
-- make_subscription (SO -> Subscription)                                     -> HERE (TestDokosSubscriptionMapping)
-- SalesOrder.validate_subscription_dates / make_subscription / AutoRepeatScheduler -> HERE (TestDokosSalesOrderSubscription)
-- Subscription uses dokos engine, not ERPNext billing-cycle                   -> HERE (TestDokosSubscriptionEngine)
+Mapping / inter-company
+- Cross-party field no-map (don't leak party fields)        -> {sales_invoice,sales_order,purchase_receipt} tests
+- make_subscription (SO -> Subscription)                    -> HERE (TestDokosSubscriptionMapping)
+- Relaxed material-request validations                      -> sales_order/test_sales_order.py
 
-Stock / product bundle / subcontracting
-- is_product_bundle supports product_bundle_name                             -> HERE (TestDokosProductBundle)
-- DN bundle list keyed by new_item_code (multi-bundle)                       -> HERE (TestDokosProductBundle)
-- set_service_items_for_finished_goods passes a *list*                       -> HERE (TestDokosSubcontractingService)
+Subscription
+- Simulation guard (no Subscription load while unsaved)     -> subscription/test_subscription.py
+- Payment schedule / pro-rata temporis                     -> subscription/test_subscription.py
+- SalesOrder.validate_subscription_dates (recurrence window) -> HERE (TestDokosSalesOrderSubscription)
+- SalesOrder.make_subscription + on_submit auto-create       -> HERE (TestDokosSalesOrderSubscription)
+- AutoRepeatScheduler import used by SO.on_recurring          -> HERE (TestDokosSalesOrderSubscription)
+- End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
+- Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
+- onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
+
+Stock / product bundle
+- is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
+- DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
+- POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
+- pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
+- check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
+
+Subcontracting (Purchase Order)
+- set_service_items_for_finished_goods passes a *list*      -> HERE (TestDokosSubcontractingService)
+
+Payment Entry extras
+- get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
+- set_payment_entry_as_reconciled (write-permission gated)  -> hardening from commit security review
 
 Other
 - get_party_mode_of_payment                                                  -> HERE (TestDokosPaymentEntryExtras)
@@ -365,6 +389,38 @@ class TestDokosSubcontractingService(ERPNextTestSuite):
 
 		self.assertIn("arg", captured)
 		self.assertIsInstance(captured["arg"], list)
+
+
+class TestDokosStockEntryQualityInspection(ERPNextTestSuite):
+	"""@dokos: dokos added ``"Stock Entry"`` to ``INSPECTION_FIELDNAME_MAP`` so that
+	QualityInspectionService validates Stock Entry rows. The upstream QI-for-all-purposes
+	port (PR #55830) wrote ``check_item_quality_inspection`` as
+	``return items if doctype == "Stock Entry" else []`` *inside* the
+	``inspection_fieldname is None`` branch — which only runs when the doctype is absent
+	from the map (standard ERPNext). For the fork that branch never fires for Stock Entry,
+	so the guided dialog silently filtered SE rows by ``inspection_required_before_delivery``
+	instead of offering QI for every row. This guards that Stock Entry returns all items
+	regardless of the item-level delivery flag, while a mapped non-SE doctype still filters."""
+
+	def test_check_item_quality_inspection_returns_all_stock_entry_rows(self):
+		from erpnext.controllers.stock_controller import check_item_quality_inspection
+		from erpnext.stock.services.quality_inspection_service import INSPECTION_FIELDNAME_MAP
+
+		# Stock Entry IS in the map (the @dokos entry that shadows the upstream branch)
+		self.assertIn("Stock Entry", INSPECTION_FIELDNAME_MAP)
+
+		# items that do NOT carry inspection_required_before_delivery
+		items = [
+			{"item_code": "_Test Item", "qty": 1},
+			{"item_code": "_Test Item Home Desktop 100", "qty": 1},
+		]
+
+		# @dokos: every Stock Entry row is returned for the guided dialog, not filtered by flag
+		se_result = check_item_quality_inspection("Stock Entry", 0, items)
+		self.assertEqual({row["item_code"] for row in se_result}, {i["item_code"] for i in items})
+
+		# a doctype not in the map and not Stock Entry still returns nothing (control)
+		self.assertEqual(check_item_quality_inspection("Material Request", 0, items), [])
 
 
 class TestDokosPaymentEntryExtras(ERPNextTestSuite):

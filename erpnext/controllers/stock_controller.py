@@ -2154,18 +2154,20 @@ def check_item_quality_inspection(doctype: str, docstatus: str | int, items: str
 	if isinstance(items, str):
 		items = json.loads(items)
 
-	inspection_fieldname_map = {
-		"Purchase Receipt": "inspection_required_before_purchase",
-		"Purchase Invoice": "inspection_required_before_purchase",
-		"Subcontracting Receipt": "inspection_required_before_purchase",
-		"Sales Invoice": "inspection_required_before_delivery",
-		"Delivery Note": "inspection_required_before_delivery",
-		"Stock Entry": "inspection_required_before_delivery", # @dokos
-	}
+	inspection_fieldname = INSPECTION_FIELDNAME_MAP.get(doctype)
 
-	inspection_fieldname = inspection_fieldname_map.get(doctype)
+	# @dokos: Stock Entry is present in INSPECTION_FIELDNAME_MAP (the item-level
+	# `inspection_required_before_delivery` flag drives row validation in
+	# QualityInspectionService), so the upstream `inspection_fieldname is None` branch
+	# below — which assumes Stock Entry is *absent* from the map (standard ERPNext) —
+	# never fires for the fork. The guided inspection dialog must still offer QI for
+	# *every* Stock Entry row (incl. inward transfers, which validate_inspection enforces
+	# via t_warehouse), so return all items instead of filtering by the delivery flag.
+	if doctype == "Stock Entry":
+		return items
+
 	if inspection_fieldname is None:
-		return items if doctype == "Stock Entry" else []
+		return []
 
 	allow_after_transaction = cint(docstatus) == 1 and frappe.get_single_value(
 		"Stock Settings", "allow_to_make_quality_inspection_after_purchase_or_delivery"
