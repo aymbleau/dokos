@@ -202,3 +202,99 @@ class TestBankReconciliation(ERPNextTestSuite):
 		bt_credit.reload()
 		self.assertEqual(len(bt_credit.payment_entries), 1)
 		self.assertEqual(bt_credit.payment_entries[0].allocated_amount, -100)
+
+	def test_reconcile_credit_note_creates_balanced_payment_entry(self):
+		# A credit note (return invoice) carries a negative outstanding amount. Reconciling its
+		# refund used to build a Payment Entry with a negative paid amount against an absolute
+		# allocated total, leaving a non-zero difference amount that blocked submission and
+		# aborted the whole (auto) bank reconciliation run.
+		original = self.create_sales_invoice("_Test Customer", 100)
+		credit_note = frappe.get_doc(
+			{
+				"doctype": "Sales Invoice",
+				"customer": "_Test Customer",
+				"company": self.company,
+				"posting_date": "2026-02-04",
+				"debit_to": "Debtors - _TC",
+				"is_return": 1,
+				"return_against": original.name,
+				"items": [{"item_code": "_Test Item", "qty": -1, "rate": 100}],
+			}
+		)
+		credit_note.insert()
+		credit_note.submit()
+		self.assertLess(credit_note.outstanding_amount, 0)
+
+		# Outgoing bank transaction: the refund paid back to the customer for the credit note.
+		bt = self.create_bank_transaction(-100).submit()
+		bank_transactions = [
+			{
+				"name": bt.name,
+				"bank_account": self.bank_account,
+				"date": "2026-02-04",
+				"unallocated_amount": 100,
+				"amount": -100,
+			}
+		]
+
+		br = BankReconciliation(bank_transactions, [credit_note.as_dict()])
+		br.reconcile()  # must not raise "Difference Amount must be zero"
+
+		pe_name = frappe.db.get_value(
+			"Payment Entry Reference",
+			{"reference_doctype": "Sales Invoice", "reference_name": credit_note.name},
+			"parent",
+		)
+		self.assertTrue(pe_name)
+		pe = frappe.get_doc("Payment Entry", pe_name)
+		self.assertEqual(pe.docstatus, 1)
+		self.assertEqual(pe.payment_type, "Pay")
+		self.assertEqual(pe.paid_amount, 100)
+		self.assertEqual(pe.difference_amount, 0)
+
+	def test_reconcile_partial_credit_note_refund(self):
+		# A partial refund (bank transaction smaller than the credit note magnitude) must allocate
+		# only the refunded amount and still build a balanced Payment Entry. The negative
+		# outstanding previously bypassed the remaining-amount cap, allocating the full magnitude.
+		original = self.create_sales_invoice("_Test Customer", 100)
+		credit_note = frappe.get_doc(
+			{
+				"doctype": "Sales Invoice",
+				"customer": "_Test Customer",
+				"company": self.company,
+				"posting_date": "2026-02-04",
+				"debit_to": "Debtors - _TC",
+				"is_return": 1,
+				"return_against": original.name,
+				"items": [{"item_code": "_Test Item", "qty": -1, "rate": 100}],
+			}
+		)
+		credit_note.insert()
+		credit_note.submit()
+
+		# Only 60 of the 100 credit note is refunded through the bank.
+		bt = self.create_bank_transaction(-60).submit()
+		bank_transactions = [
+			{
+				"name": bt.name,
+				"bank_account": self.bank_account,
+				"date": "2026-02-04",
+				"unallocated_amount": 60,
+				"amount": -60,
+			}
+		]
+
+		br = BankReconciliation(bank_transactions, [credit_note.as_dict()])
+		br.reconcile()  # must not raise "Difference Amount must be zero"
+
+		pe_name = frappe.db.get_value(
+			"Payment Entry Reference",
+			{"reference_doctype": "Sales Invoice", "reference_name": credit_note.name},
+			"parent",
+		)
+		self.assertTrue(pe_name)
+		pe = frappe.get_doc("Payment Entry", pe_name)
+		self.assertEqual(pe.docstatus, 1)
+		self.assertEqual(pe.paid_amount, 60)
+		self.assertEqual(pe.references[0].allocated_amount, -60)
+		self.assertEqual(pe.difference_amount, 0)
