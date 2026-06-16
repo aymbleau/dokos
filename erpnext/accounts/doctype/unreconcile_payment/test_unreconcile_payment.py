@@ -25,7 +25,10 @@ class TestUnreconcilePayment(ERPNextTestSuite, AccountsTestMixin):
 		self.cash = "Cash - _TC"
 		self.debtors_usd = "_Test Receivable USD - _TC"
 
-	def create_sales_invoice(self, do_not_submit=False):
+	# @dokos: keep the do_not_save passthrough — callers below (test_03/test_04) build
+	# unsaved invoices via do_not_save=True; dropping it (upstream #55988) breaks every
+	# test in this class (NameError on do_not_save, TypeError at those call sites).
+	def create_sales_invoice(self, do_not_submit=False, do_not_save=False):  # @dokos
 		si = create_sales_invoice(
 			item=self.item,
 			company=self.company,
