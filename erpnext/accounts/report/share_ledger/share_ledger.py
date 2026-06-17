@@ -58,14 +58,13 @@ def get_columns():
 	return columns
 
 
-def get_all_transfers(date, shareholder=None):
-	share_transfer = frappe.qb.DocType("Share Transfer")
-
-	query = (
-		frappe.qb.from_(share_transfer)
-		.select("*")
-		.where(share_transfer.date <= date)
-		.where(share_transfer.docstatus == 1)
+def get_all_transfers(date, shareholder):
+	return frappe.get_all(
+		"Share Transfer",
+		filters={"date": ["<=", date], "docstatus": 1},
+		or_filters=[["from_shareholder", "=", shareholder], ["to_shareholder", "=", shareholder]],
+		fields=["*"],
+		order_by="date",
 	)
 
 	if shareholder:
