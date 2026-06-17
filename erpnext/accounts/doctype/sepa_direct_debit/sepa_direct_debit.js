@@ -95,7 +95,7 @@ frappe.ui.form.on("Sepa Direct Debit", {
 							doc: frm.doc,
 						})
 						.then((r) => {
-							if (r == "Success") {
+							if (r.message == "Success") {
 								frappe.show_alert({
 									message: __("All missing SEPA payment entries have been generated"),
 									indicator: "green",
