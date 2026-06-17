@@ -1655,20 +1655,29 @@ def get_message(doc: str, template: str):
 
 
 @frappe.whitelist()
-def get_subscription_details(reference_doctype: str, reference_name: str):
-	if reference_doctype == "Sales Invoice":
-		subscriptions = frappe.get_all(
-			"Subscription Invoice",
-			filters={"invoice": reference_name},
-			fields=["parent as sub_name"],
-			order_by="",  # match the original query (no ORDER BY); avoid get_all's default sort
-		)
-		subscription_plans = []
-		for subscription in subscriptions:
-			plans = frappe.get_doc("Subscription", subscription.sub_name).plans
-			for plan in plans:
-				subscription_plans.append(plan)
-		return subscription_plans
+def check_if_immediate_payment_is_autorized(payment_request: str):  # @dokos
+	# @dokos: whitelisted wrapper called from payment_request.js (process-immediately button);
+	# restored after the postgres port dropped it (origin: dokos ft-pr-37400).
+	return frappe.get_doc("Payment Request", payment_request).check_if_immediate_payment_is_autorized()
+
+
+# @frappe.whitelist() @dokos: disabled
+# @dokos: deliberately disabled in dokos; the postgres port resurrected it from the commented
+# block. Keep it disabled — re-enabling exposes an unused whitelisted endpoint.
+# def get_subscription_details(reference_doctype: str, reference_name: str):
+# 	if reference_doctype == "Sales Invoice":
+# 		subscriptions = frappe.get_all(
+# 			"Subscription Invoice",
+# 			filters={"invoice": reference_name},
+# 			fields=["parent as sub_name"],
+# 			order_by="",
+# 		)
+# 		subscription_plans = []
+# 		for subscription in subscriptions:
+# 			plans = frappe.get_doc("Subscription", subscription.sub_name).plans
+# 			for plan in plans:
+# 				subscription_plans.append(plan)
+# 		return subscription_plans
 
 
 @frappe.whitelist()

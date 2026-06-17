@@ -71,6 +71,11 @@ Payment Entry extras
 - get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
 - set_payment_entry_as_reconciled (write-permission gated)  -> hardening from commit security review
 
+Accounts/payments Postgres port (PR #56057)
+- check_if_immediate_payment_is_autorized whitelisted wrapper (JS xcall) -> HERE (TestDokosAccountsPostgresPort)
+- get_subscription_details stays disabled (@dokos: disabled)             -> HERE (TestDokosAccountsPostgresPort)
+- bank_transaction.py module integrity (no dup defs / StatusUpdater base) -> HERE (TestDokosAccountsPostgresPort)
+
 Test infrastructure (@dokos test helpers ported away by upstream test refactors)
 - TestUnreconcilePayment.create_sales_invoice do_not_save passthrough -> HERE (TestDokosUnreconcileTestHelper)
 
@@ -891,6 +896,65 @@ class TestDokosShareLedgerPort(ERPNextTestSuite):
 				["to_shareholder", "=", "_Test Shareholder"],
 			],
 		)
+
+
+class TestDokosAccountsPostgresPort(ERPNextTestSuite):
+	"""@dokos: the Postgres port of the accounts/payments queries (PR #56057) rewrote
+	several controllers from a standard-ERPNext base while porting raw SQL to the query
+	builder. Three @dokos specificities were hit:
+
+	- Mode A (silent): the module-level whitelisted wrapper
+	  ``payment_request.check_if_immediate_payment_is_autorized(payment_request)`` was
+	  deleted, but ``payment_request.js`` still xcalls it (process-immediately button) ->
+	  runtime "method not found". Origin dokos ft-pr-37400.
+	- Mode A (reverse drop): ``get_subscription_details`` was *deliberately disabled* in
+	  dokos (commented ``# @frappe.whitelist() @dokos: disabled``); the port resurrected it
+	  from the commented block as a live whitelisted endpoint.
+	- Corruption: ``bank_transaction.py`` was mangled by the merge (duplicated function
+	  defs, orphaned ``remove_from_bank_transaction`` body, dropped ``StatusUpdater`` import)
+	  -> the module no longer parsed/imported, taking the whole accounts module down."""
+
+	def test_immediate_payment_whitelisted_wrapper_present(self):
+		# Mode A: the JS button xcalls the *module-level* whitelisted function by dotted
+		# path; deleting it (the port did) breaks the call with no compile-time signal.
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		fn = getattr(payment_request, "check_if_immediate_payment_is_autorized", None)
+		self.assertTrue(
+			callable(fn),
+			"@dokos module-level check_if_immediate_payment_is_autorized wrapper dropped "
+			"(payment_request.js still xcalls it)",
+		)
+		self.assertIn("payment_request", inspect.signature(fn).parameters)
+
+	def test_get_subscription_details_stays_disabled(self):
+		# Mode A (reverse): dokos deliberately disabled this whitelisted endpoint; the port
+		# un-commented it. It must not be a live module attribute.
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		self.assertFalse(
+			hasattr(payment_request, "get_subscription_details"),
+			"get_subscription_details was deliberately disabled in dokos (@dokos: disabled); "
+			"the postgres port re-enabled it as a live whitelisted endpoint",
+		)
+
+	def test_bank_transaction_module_is_intact(self):
+		# Corruption guard: the module must import (it stopped parsing on the broken branch),
+		# keep the StatusUpdater base, and define each ported helper exactly once.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction as bt_mod
+		from erpnext.controllers.status_updater import StatusUpdater
+
+		self.assertTrue(issubclass(bt_mod.BankTransaction, StatusUpdater))
+		self.assertTrue(callable(getattr(bt_mod, "remove_from_bank_transaction", None)))
+		src = inspect.getsource(bt_mod)
+		for name in (
+			"get_related_bank_gl_entries",
+			"get_total_allocated_amount",
+			"remove_from_bank_transaction",
+		):
+			self.assertEqual(
+				src.count(f"\ndef {name}("), 1, f"{name} should be defined exactly once (merge duplicated it)"
+			)
 
 
 # --------------------------------------------------------------------------------------
