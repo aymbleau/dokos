@@ -880,11 +880,9 @@ class PaymentRequest(Document):
 
 	def check_if_payment_entry_exists(self):
 		if self.status == "Paid":
-			if frappe.get_all(
+			if frappe.db.exists(
 				"Payment Entry Reference",
-				filters={"reference_name": self.reference_name, "docstatus": ["<", 2]},
-				fields=["parent"],
-				limit=1,
+				{"reference_name": self.reference_name, "docstatus": ["<", 2]},
 			):
 				frappe.throw(_("A payment entry for this reference exists already"), title=_("Error"))
 
@@ -1657,17 +1655,22 @@ def get_message(doc: str, template: str):
 
 
 @frappe.whitelist()
-def check_if_immediate_payment_is_autorized(payment_request: str):
+def check_if_immediate_payment_is_autorized(payment_request: str):  # @dokos
+	# @dokos: whitelisted wrapper called from payment_request.js (process-immediately button);
+	# restored after the postgres port dropped it (origin: dokos ft-pr-37400).
 	return frappe.get_doc("Payment Request", payment_request).check_if_immediate_payment_is_autorized()
 
 
 # @frappe.whitelist() @dokos: disabled
+# @dokos: deliberately disabled in dokos; the postgres port resurrected it from the commented
+# block. Keep it disabled — re-enabling exposes an unused whitelisted endpoint.
 # def get_subscription_details(reference_doctype: str, reference_name: str):
 # 	if reference_doctype == "Sales Invoice":
-# 		subscriptions = frappe.db.sql(
-# 			"""SELECT parent as sub_name FROM `tabSubscription Invoice` WHERE invoice=%s""",
-# 			reference_name,
-# 			as_dict=1,
+# 		subscriptions = frappe.get_all(
+# 			"Subscription Invoice",
+# 			filters={"invoice": reference_name},
+# 			fields=["parent as sub_name"],
+# 			order_by="",
 # 		)
 # 		subscription_plans = []
 # 		for subscription in subscriptions:
