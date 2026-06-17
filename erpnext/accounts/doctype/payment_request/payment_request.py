@@ -880,11 +880,9 @@ class PaymentRequest(Document):
 
 	def check_if_payment_entry_exists(self):
 		if self.status == "Paid":
-			if frappe.get_all(
+			if frappe.db.exists(
 				"Payment Entry Reference",
-				filters={"reference_name": self.reference_name, "docstatus": ["<", 2]},
-				fields=["parent"],
-				limit=1,
+				{"reference_name": self.reference_name, "docstatus": ["<", 2]},
 			):
 				frappe.throw(_("A payment entry for this reference exists already"), title=_("Error"))
 
@@ -1657,24 +1655,20 @@ def get_message(doc: str, template: str):
 
 
 @frappe.whitelist()
-def check_if_immediate_payment_is_autorized(payment_request: str):
-	return frappe.get_doc("Payment Request", payment_request).check_if_immediate_payment_is_autorized()
-
-
-# @frappe.whitelist() @dokos: disabled
-# def get_subscription_details(reference_doctype: str, reference_name: str):
-# 	if reference_doctype == "Sales Invoice":
-# 		subscriptions = frappe.db.sql(
-# 			"""SELECT parent as sub_name FROM `tabSubscription Invoice` WHERE invoice=%s""",
-# 			reference_name,
-# 			as_dict=1,
-# 		)
-# 		subscription_plans = []
-# 		for subscription in subscriptions:
-# 			plans = frappe.get_doc("Subscription", subscription.sub_name).plans
-# 			for plan in plans:
-# 				subscription_plans.append(plan)
-# 		return subscription_plans
+def get_subscription_details(reference_doctype: str, reference_name: str):
+	if reference_doctype == "Sales Invoice":
+		subscriptions = frappe.get_all(
+			"Subscription Invoice",
+			filters={"invoice": reference_name},
+			fields=["parent as sub_name"],
+			order_by="",  # match the original query (no ORDER BY); avoid get_all's default sort
+		)
+		subscription_plans = []
+		for subscription in subscriptions:
+			plans = frappe.get_doc("Subscription", subscription.sub_name).plans
+			for plan in plans:
+				subscription_plans.append(plan)
+		return subscription_plans
 
 
 @frappe.whitelist()
