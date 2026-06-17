@@ -488,7 +488,11 @@ def set_customer_info(fieldname: str, customer: str, value: str = ""):
 		# setting is_primary_contact = 1 on Contact to refetch the same contact incase it's removed from Customer records.
 		contact_doc.set("is_primary_contact", 1)
 		if fieldname == "email_id":
-			set_primary_phone_no_email("email_ids", value)
+			# @dokos: only persist a syntactically valid email; silently skip an invalid one rather than
+			# writing garbage onto the Contact/Customer. The upstream rework in PR #55463 (cf085a439c)
+			# dropped the original `validate_email_address(value, throw=False)` guard.
+			if validate_email_address(value, throw=False):
+				set_primary_phone_no_email("email_ids", value)
 		elif fieldname == "mobile_no":
 			set_primary_phone_no_email("phone_nos", value)
 		# Saving contact_doc to set mobile_no and email.
