@@ -14,15 +14,15 @@ if TYPE_CHECKING:
 	from erpnext.buying.doctype.supplier.supplier import Supplier
 
 
-def validate(doc: Supplier, method: str | None = None) -> None:
+def validate(doc: "Supplier", method: str | None = None) -> None:
 	update_public_data(doc)
 
 
-def on_update(doc: Supplier, method: str | None = None) -> None:
+def on_update(doc: "Supplier", method: str | None = None) -> None:
 	update_billing_address(doc)
 
 
-def update_public_data(doc: Supplier) -> None:
+def update_public_data(doc: "Supplier") -> None:
 	meta = frappe.get_meta(doc.doctype)
 	if meta.has_field("siren_number"):
 		if doc.tax_id and not doc.get("siren_number"):
@@ -34,7 +34,7 @@ def get_siren_from_tax_id(tax_id: str) -> str:
 	return tax_id[4:]
 
 
-def get_info_from_pappers(doc: Supplier) -> None:
+def get_info_from_pappers(doc: "Supplier") -> None:
 	global_defauts = frappe.get_single("Global Defaults")
 	if not global_defauts.enable_pappers or not global_defauts.pappers_api_key:
 		return
@@ -57,11 +57,11 @@ def get_info_from_pappers(doc: Supplier) -> None:
 		doc.last_pappers_update = nowdate()
 
 
-def get_pappers_data(doc: Supplier) -> dict[str, Any]:
+def get_pappers_data(doc: "Supplier") -> dict[str, Any]:
 	return PappersEntreprise().get({"siren": doc.siren_number or get_siren_from_tax_id(doc.tax_id)})
 
 
-def update_tax_id(doc: Supplier, vat_number: str) -> None:
+def update_tax_id(doc: "Supplier", vat_number: str) -> None:
 	if not doc.tax_id:
 		doc.tax_id = vat_number
 
@@ -75,7 +75,7 @@ def update_tax_id(doc: Supplier, vat_number: str) -> None:
 		)
 
 
-def update_billing_address(doc: Supplier, pappers_data: dict[str, Any] | None = None) -> None:
+def update_billing_address(doc: "Supplier", pappers_data: dict[str, Any] | None = None) -> None:
 	if not doc.name:
 		return
 
