@@ -74,6 +74,9 @@ Payment Entry extras
 Test infrastructure (@dokos test helpers ported away by upstream test refactors)
 - TestUnreconcilePayment.create_sales_invoice do_not_save passthrough -> HERE (TestDokosUnreconcileTestHelper)
 
+Postgres query-builder port (PR #56051)
+- Share Ledger shareholder constraint stays conditional      -> HERE (TestDokosShareLedgerPort)
+
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
@@ -855,6 +858,38 @@ class TestDokosUnreconcileTestHelper(ERPNextTestSuite):
 			"do_not_save",
 			params,
 			"create_sales_invoice lost its @dokos do_not_save passthrough (callers pass do_not_save=True)",
+		)
+
+
+class TestDokosShareLedgerPort(ERPNextTestSuite):
+	"""The postgres query-builder port (PR #56051) rewrote Share Ledger's
+	``get_all_transfers`` from a conditional query to ``frappe.get_all``. The Share Ledger
+	report has no ``reqd`` on its shareholder filter, so running it with only a date must
+	list *all* transfers. The shareholder constraint must therefore stay *conditional*:
+	applying the ``or_filters`` unconditionally with ``shareholder=None`` resolves to
+	``from_shareholder IS NULL OR to_shareholder IS NULL`` and returns the wrong rows."""
+
+	def test_no_shareholder_lists_all_transfers(self):
+		from erpnext.accounts.report.share_ledger.share_ledger import get_all_transfers
+
+		with patch("frappe.get_all", return_value=[]) as mocked:
+			get_all_transfers("2026-01-01", None)
+		_, kwargs = mocked.call_args
+		# @dokos-port: no shareholder selected -> no shareholder constraint (list every transfer)
+		self.assertIsNone(kwargs.get("or_filters"))
+
+	def test_shareholder_constrains_from_or_to(self):
+		from erpnext.accounts.report.share_ledger.share_ledger import get_all_transfers
+
+		with patch("frappe.get_all", return_value=[]) as mocked:
+			get_all_transfers("2026-01-01", "_Test Shareholder")
+		_, kwargs = mocked.call_args
+		self.assertEqual(
+			kwargs.get("or_filters"),
+			[
+				["from_shareholder", "=", "_Test Shareholder"],
+				["to_shareholder", "=", "_Test Shareholder"],
+			],
 		)
 
 
