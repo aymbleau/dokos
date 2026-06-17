@@ -50,11 +50,11 @@ Stock / product bundle / subcontracting
 - set_service_items_for_finished_goods passes a *list*                       -> HERE (TestDokosSubcontractingService)
 
 Other
-- get_party_mode_of_payment                                                  -> HERE (TestDokosPaymentEntryExtras)
-- make_quick_payment_entry (SI quick payment panel)                          -> HERE (TestDokosQuickPayment)
-- AEN- accounting-entry numbering                                            -> HERE (TestDokosAccountingJournal)
-- update_cost_center skips number validation on merge                        -> HERE (TestDokosCostCenterMerge)
-- refresh_scorecards enqueues make_all_scorecards on the long queue          -> HERE (TestDokosSupplierScorecardRefresh)
+- make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
+- POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
+- update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
+- Regional override resolution (France)                     -> tests/test_regional.py
+- refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
 
 Structural guards
 - general_ledger re-exports the accounting-journal helpers                    -> HERE (TestDokosStructuralGuards)
@@ -617,6 +617,39 @@ class TestDokosQuickPayment(ERPNextTestSuite):
 		self.assertTrue(frappe.db.exists("Payment Entry Reference", {"reference_name": si.name}))
 		si.reload()
 		self.assertEqual(flt(si.outstanding_amount), 0.0)
+
+
+class TestDokosPOSCustomerEmailValidation(ERPNextTestSuite):
+	"""@dokos: point_of_sale.set_customer_info must validate an email address before
+	persisting it on the POS customer's Contact. The upstream rework in PR #55463
+	(cf085a439c) replaced the original `if fieldname == "email_id" and
+	validate_email_address(value, throw=False):` guard with an unconditional
+	set_primary_phone_no_email("email_ids", value), so an invalid string typed in the POS
+	customer panel would be written straight onto the Contact. These guard the restored
+	silent-skip-on-invalid behaviour."""
+
+	def test_invalid_email_is_not_persisted(self):
+		from erpnext.selling.page.point_of_sale.point_of_sale import set_customer_info
+
+		customer = "_Test Customer"
+		set_customer_info("email_id", customer, "not-a-valid-email")
+
+		contact = frappe.db.get_value("Customer", customer, "customer_primary_contact")
+		emails = [e.email_id for e in frappe.get_doc("Contact", contact).email_ids] if contact else []
+		# @dokos: an invalid email is silently skipped, never appended to the contact
+		self.assertNotIn("not-a-valid-email", emails)
+
+	def test_valid_email_is_persisted(self):
+		from erpnext.selling.page.point_of_sale.point_of_sale import set_customer_info
+
+		customer = "_Test Customer"
+		set_customer_info("email_id", customer, "pos-valid@example.com")
+
+		contact = frappe.db.get_value("Customer", customer, "customer_primary_contact")
+		self.assertTrue(contact, "primary contact should have been created/linked")
+		emails = [e.email_id for e in frappe.get_doc("Contact", contact).email_ids]
+		# control: a valid email still goes through (proves the guard is not over-blocking)
+		self.assertIn("pos-valid@example.com", emails)
 
 
 class TestDokosAccountingJournal(ERPNextTestSuite):
