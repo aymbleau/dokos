@@ -15,6 +15,24 @@ class TestPaymentLedger(ERPNextTestSuite):
 		self.income_account = "Sales - _TC"
 		self.expense_account = "Cost of Goods Sold - _TC"
 		self.debit_to = "Debtors - _TC"
+		# The report aggregates the whole company ledger, so wipe transactional
+		# rows leaked by other test classes that also use _Test Company.
+		self.clear_old_entries()
+
+	def clear_old_entries(self):
+		doctype_list = [
+			"Sales Invoice",
+			"Purchase Invoice",
+			"Journal Entry",
+			"Payment Entry",
+			"GL Entry",
+			"Payment Ledger Entry",
+			"Stock Entry",
+			"Stock Ledger Entry",
+			"Delivery Note",
+		]
+		for doctype in doctype_list:
+			qb.from_(qb.DocType(doctype)).delete().where(qb.DocType(doctype).company == self.company).run()
 
 	def test_unpaid_invoice_outstanding(self):
 		sinv = create_sales_invoice(
@@ -25,7 +43,7 @@ class TestPaymentLedger(ERPNextTestSuite):
 			income_account=self.income_account,
 			warehouse=self.warehouse,
 		)
-		pe = get_payment_entry(sinv.doctype, sinv.name).save().submit()
+		get_payment_entry(sinv.doctype, sinv.name).save().submit()
 
 		filters = frappe._dict({"company": self.company})
 		columns, data = execute(filters=filters)

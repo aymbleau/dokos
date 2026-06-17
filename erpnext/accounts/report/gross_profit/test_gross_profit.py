@@ -25,6 +25,9 @@ class TestGrossProfit(ERPNextTestSuite):
 		self.item2 = "_Test Item Home Desktop 100"
 		self.bundle = "_Test Product Bundle Item"
 		self.customer = "_Test Customer"
+		# The report aggregates the whole company ledger, so wipe transactional
+		# rows leaked by other test classes that also use _Test Company.
+		self.clear_old_entries()
 
 	def create_sales_invoice(
 		self,
