@@ -49,6 +49,23 @@ class QualityInspectionNotSubmittedError(frappe.ValidationError):
 	pass
 
 
+# Doctype -> the document-level "inspection required" flag, used by
+# check_item_quality_inspection (the guided dialog).
+# @dokos: dokos adds "Stock Entry" here so the guided quality-inspection dialog
+# offers QI for Stock Entry rows. On v5-dev the QI service was not yet extracted,
+# so this map lives in the controller (upstream/develop moved it to
+# erpnext/stock/services/quality_inspection_service.py — do NOT import from there
+# on this branch, that module does not exist here).
+INSPECTION_FIELDNAME_MAP = {
+	"Purchase Receipt": "inspection_required_before_purchase",
+	"Purchase Invoice": "inspection_required_before_purchase",
+	"Subcontracting Receipt": "inspection_required_before_purchase",
+	"Sales Invoice": "inspection_required_before_delivery",
+	"Delivery Note": "inspection_required_before_delivery",
+	"Stock Entry": "inspection_required_before_delivery",  # @dokos
+}
+
+
 class BatchExpiredError(frappe.ValidationError):
 	pass
 
@@ -2156,13 +2173,12 @@ def check_item_quality_inspection(doctype: str, docstatus: str | int, items: str
 
 	inspection_fieldname = INSPECTION_FIELDNAME_MAP.get(doctype)
 
-	# @dokos: Stock Entry is present in INSPECTION_FIELDNAME_MAP (the item-level
-	# `inspection_required_before_delivery` flag drives row validation in
-	# QualityInspectionService), so the upstream `inspection_fieldname is None` branch
-	# below — which assumes Stock Entry is *absent* from the map (standard ERPNext) —
-	# never fires for the fork. The guided inspection dialog must still offer QI for
-	# *every* Stock Entry row (incl. inward transfers, which validate_inspection enforces
-	# via t_warehouse), so return all items instead of filtering by the delivery flag.
+	# @dokos: Stock Entry is present in INSPECTION_FIELDNAME_MAP, so the upstream
+	# `inspection_fieldname is None` branch below — which assumes Stock Entry is *absent*
+	# from the map (standard ERPNext) — never fires for the fork. The guided inspection
+	# dialog must still offer QI for *every* Stock Entry row (incl. inward transfers, which
+	# StockController.validate_inspection enforces via t_warehouse), so return all items
+	# instead of filtering by the item-level delivery flag.
 	if doctype == "Stock Entry":
 		return items
 

@@ -392,19 +392,25 @@ class TestDokosSubcontractingService(ERPNextTestSuite):
 
 
 class TestDokosStockEntryQualityInspection(ERPNextTestSuite):
-	"""@dokos: dokos added ``"Stock Entry"`` to ``INSPECTION_FIELDNAME_MAP`` so that
-	QualityInspectionService validates Stock Entry rows. The upstream QI-for-all-purposes
-	port (PR #55830) wrote ``check_item_quality_inspection`` as
+	"""@dokos: dokos added ``"Stock Entry"`` to ``INSPECTION_FIELDNAME_MAP`` so that the
+	guided quality-inspection dialog offers QI for Stock Entry rows. The upstream
+	QI-for-all-purposes port wrote ``check_item_quality_inspection`` as
 	``return items if doctype == "Stock Entry" else []`` *inside* the
 	``inspection_fieldname is None`` branch — which only runs when the doctype is absent
 	from the map (standard ERPNext). For the fork that branch never fires for Stock Entry,
 	so the guided dialog silently filtered SE rows by ``inspection_required_before_delivery``
 	instead of offering QI for every row. This guards that Stock Entry returns all items
-	regardless of the item-level delivery flag, while a mapped non-SE doctype still filters."""
+	regardless of the item-level delivery flag, while a mapped non-SE doctype still filters.
+
+	On v5-dev the QI service was not extracted, so ``INSPECTION_FIELDNAME_MAP`` lives in
+	``erpnext.controllers.stock_controller`` (not in ``...services.quality_inspection_service``,
+	which only exists on develop). Importing it from the wrong place breaks the backport."""
 
 	def test_check_item_quality_inspection_returns_all_stock_entry_rows(self):
-		from erpnext.controllers.stock_controller import check_item_quality_inspection
-		from erpnext.stock.services.quality_inspection_service import INSPECTION_FIELDNAME_MAP
+		from erpnext.controllers.stock_controller import (
+			INSPECTION_FIELDNAME_MAP,
+			check_item_quality_inspection,
+		)
 
 		# Stock Entry IS in the map (the @dokos entry that shadows the upstream branch)
 		self.assertIn("Stock Entry", INSPECTION_FIELDNAME_MAP)
