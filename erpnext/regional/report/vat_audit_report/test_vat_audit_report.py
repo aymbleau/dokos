@@ -3,7 +3,6 @@
 
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
 from frappe.utils import today
 
 from erpnext.accounts.doctype.account.test_account import create_account
