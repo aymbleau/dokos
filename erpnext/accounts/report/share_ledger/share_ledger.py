@@ -58,18 +58,20 @@ def get_columns():
 	return columns
 
 
-def get_all_transfers(date, shareholder):
+def get_all_transfers(date, shareholder=None):
+	# Only constrain by shareholder when one is selected; the report has no `reqd` on the
+	# shareholder filter, so running it with just a date must list *all* transfers. Applying
+	# the or_filters unconditionally would resolve to `from_shareholder IS NULL OR
+	# to_shareholder IS NULL` and return the wrong set.
+	or_filters = (
+		[["from_shareholder", "=", shareholder], ["to_shareholder", "=", shareholder]]
+		if shareholder
+		else None
+	)
 	return frappe.get_all(
 		"Share Transfer",
 		filters={"date": ["<=", date], "docstatus": 1},
-		or_filters=[["from_shareholder", "=", shareholder], ["to_shareholder", "=", shareholder]],
+		or_filters=or_filters,
 		fields=["*"],
 		order_by="date",
 	)
-
-	if shareholder:
-		query.where(
-			(share_transfer.from_shareholder == shareholder) | (share_transfer.to_shareholder == shareholder)
-		)
-
-	return query.run(as_dict=True)
