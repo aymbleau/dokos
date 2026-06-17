@@ -17,6 +17,7 @@ class TestItemWiseSalesRegister(ERPNextTestSuite, AccountsTestMixin):
 		self.cost_center = "Main - _TC"
 		self.income_account = "Sales - _TC"
 		self.cash = "Cash - _TC"
+		self.clear_old_entries()
 		self.create_child_cost_center()
 
 	def create_child_cost_center(self):
