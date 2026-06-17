@@ -14,6 +14,7 @@ class TestItemWiseSalesRegister(ERPNextTestSuite, AccountsTestMixin):
 		self.item = "_Test Item"
 		self.debit_to = "Debtors - _TC"
 		self.cost_center = "Main - _TC"
+		self.clear_old_entries()
 
 	def create_sales_invoice(self, item=None, taxes=None, do_not_submit=False):
 		si = create_sales_invoice(

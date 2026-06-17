@@ -19,6 +19,7 @@ class TestProfitAndLossStatement(ERPNextTestSuite, AccountsTestMixin):
 		self.item = "_Test Item"
 		self.debit_to = "Debtors - _TC"
 		self.cost_center = "Main - _TC"
+		self.clear_old_entries()
 
 	def create_sales_invoice(self, qty=1, rate=150, no_payment_schedule=False, do_not_submit=False):
 		frappe.set_user("Administrator")
