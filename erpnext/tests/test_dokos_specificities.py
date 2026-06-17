@@ -69,6 +69,10 @@ Payment Entry extras
 - get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
 - set_payment_entry_as_reconciled (write-permission gated)  -> hardening from commit security review
 
+Projects / timesheet calendar
+- get_time_logs needs Coalesce/IfNull qb imports (@dokos)   -> HERE (TestDokosTimesheetCalendar)
+- get_timesheet_details needs add_to_date import            -> HERE (TestDokosTimesheetCalendar)
+
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
@@ -716,6 +720,34 @@ class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
 			)
 			# the synchronous module-level path must not be used
 			get_doc.assert_not_called()
+
+
+class TestDokosTimesheetCalendar(ERPNextTestSuite):
+	"""@dokos: get_time_logs / get_timesheet_details power the project-management calendar
+	view (origin commit ba33b5bb5d "fix: project management view"). They rely on three
+	imports — Coalesce, IfNull (frappe.query_builder.functions) and add_to_date
+	(frappe.utils) — only at *runtime* inside the function bodies.
+
+	PR #56008 (the MariaDB->PostgreSQL raw-SQL portability refactor) rewrote the module's
+	import block and replaced the `# @dokos`-tagged `import Coalesce, IfNull` line with the
+	upstream `import Concat, Date, Round` it newly needed, and dropped `add_to_date` from the
+	`frappe.utils` import — while the three names stayed in use (Mode A — silent: module
+	imports fine, every calendar fetch raises NameError). This guards that both endpoints run
+	without a NameError, i.e. the names stay importable in scope."""
+
+	def test_get_time_logs_runs_without_nameerror(self):
+		# exercises IfNull (filters) + Coalesce (where) — undefined if the @dokos import is dropped
+		from erpnext.projects.doctype.timesheet.timesheet import get_time_logs
+
+		events = get_time_logs(start="2026-01-01 00:00:00", end="2026-01-02 00:00:00")
+		self.assertIsInstance(events, list)
+
+	def test_get_timesheet_details_runs_without_nameerror(self):
+		# the day-by-day loop calls add_to_date — undefined if dropped from the frappe.utils import
+		from erpnext.projects.doctype.timesheet.timesheet import get_timesheet_details
+
+		out = get_timesheet_details(dt_start="2026-01-01", dt_end="2026-01-03", group_by="employee")
+		self.assertIn("2026-01-01", out)
 
 	def test_make_all_scorecards_is_a_method_not_a_duplicate_module_function(self):
 		from erpnext.buying.doctype.supplier_scorecard import supplier_scorecard as scmod
