@@ -62,6 +62,7 @@ Stock / product bundle
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
+- BOM Stock Analysis pre-aggregates Bin into a 1:1 subquery  -> HERE (TestDokosBomStockAnalysis)
 
 Subcontracting (Purchase Order)
 - set_service_items_for_finished_goods passes a *list*      -> HERE (TestDokosSubcontractingService)
@@ -345,6 +346,42 @@ class TestDokosStockEntryQualityInspection(ERPNextTestSuite):
 
 		# a doctype not in the map and not Stock Entry still returns nothing (control)
 		self.assertEqual(check_item_quality_inspection("Material Request", 0, items), [])
+
+
+class TestDokosBomStockAnalysis(ERPNextTestSuite):
+	"""@dokos: BOM Stock Analysis pre-aggregates Bin stock into a grouped subquery
+	(``bin_subquery``) before left-joining it 1:1 to the BOM line. Joining the raw Bin
+	table directly duplicates each BOM line once per warehouse and multiplies
+	``Sum(qty_consumed_per_unit)`` by the number of bins (dokos fix, marked ``# @dokos``).
+
+	The postgres strict-GROUP-BY port (PR #56036) botched the merge: it inserted a new
+	first ``query =`` block that left-joined the raw Bin directly *over* the ``bin_subquery``
+	definition, deleting it while the rest of the function still referenced ``bin_subquery``.
+	That orphaned reference raised ``NameError`` on every BOM Stock Analysis run (mode A),
+	and the inserted block also reintroduced the bin-multiplication bug (mode B)."""
+
+	def test_get_bom_data_does_not_namerror_and_returns_list(self):
+		# mode A: bin_subquery must be defined before use -- calling with a non-existent
+		# BOM builds & runs the query (returns []) without raising NameError.
+		from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import get_bom_data
+
+		result = get_bom_data(frappe._dict(bom="__nonexistent_dokos_bom__"))
+		self.assertIsInstance(result, list)
+
+	def test_get_bom_data_preaggregates_bin(self):
+		# mode B: the Bin must be pre-aggregated into a grouped subquery, not joined raw,
+		# so Sum(qty_consumed_per_unit) is not multiplied by the bin count.
+		import inspect
+
+		from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import get_bom_data
+
+		src = inspect.getsource(get_bom_data)
+		self.assertIn("bin_subquery", src)
+		self.assertIn("Sum(bin.actual_qty)", src)
+		self.assertIn(".groupby(bin.item_code)", src)
+		# the main aggregate query must join the pre-aggregated subquery, never the raw Bin
+		self.assertIn(".left_join(bin_subquery)", src)
+		self.assertNotIn(".left_join(bin)", src)
 
 
 class TestDokosPaymentEntryExtras(ERPNextTestSuite):
