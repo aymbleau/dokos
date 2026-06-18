@@ -7,7 +7,10 @@ from frappe.model.document import Document
 from frappe.model.meta import get_field_precision
 from frappe.model.naming import set_name_from_naming_options
 from frappe.query_builder.functions import Sum
-from frappe.utils import create_batch, flt, fmt_money, now
+
+# @dokos: `cint` is required by check_accounting_journal() (mandatory_accounting_journal);
+# do not drop it when refactoring this import even if upstream stops using it.
+from frappe.utils import cint, create_batch, flt, fmt_money, now
 
 import erpnext
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (

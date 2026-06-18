@@ -792,6 +792,10 @@ def make_reverse_gl_entries(
 						.where(gle.name.isin(gle_names) & (gle.is_cancelled == 0))
 					).run()
 
+		# @dokos: reverse entries reuse the source voucher's accounting-entry number; this
+		# assignment must precede the loop below (a refactor/merge dropped it, leaving the
+		# accounting_number reference dangling -> NameError on every cancellation).
+		accounting_number = get_accounting_number(gl_entries[0])
 		for entry in gl_entries:
 			new_gle = copy.deepcopy(entry)
 			new_gle["name"] = None
