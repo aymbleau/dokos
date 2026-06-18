@@ -1,0 +1,215 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-06-18 00:00:00.000000",
+ "description": "Controlled engineering change: governs a BOM revision and its propagation to parent BOMs and open Work Orders.",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "change_type",
+  "status",
+  "column_break_main",
+  "item_code",
+  "bom",
+  "new_bom",
+  "new_revision",
+  "substitution_section",
+  "current_item",
+  "column_break_sub",
+  "new_item",
+  "details_section",
+  "reason",
+  "apply_to_work_orders",
+  "result_section",
+  "bom_update_log",
+  "applied_on",
+  "column_break_result",
+  "patched_work_orders",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "ECN-.YYYY.-.####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "change_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Change Type",
+   "options": "Component Substitution\nSub-assembly Revision",
+   "reqd": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nApproved\nApplied\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Affected Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "description": "Current BOM to be superseded.",
+   "fieldname": "bom",
+   "fieldtype": "Link",
+   "label": "Current BOM",
+   "options": "BOM",
+   "reqd": 1
+  },
+  {
+   "description": "New BOM version that replaces the current one in all parent BOMs.",
+   "fieldname": "new_bom",
+   "fieldtype": "Link",
+   "label": "New BOM",
+   "options": "BOM",
+   "reqd": 1
+  },
+  {
+   "description": "New revision index/label recorded for traceability.",
+   "fieldname": "new_revision",
+   "fieldtype": "Data",
+   "label": "New Revision"
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.change_type == \"Component Substitution\"",
+   "fieldname": "substitution_section",
+   "fieldtype": "Section Break",
+   "label": "Component Substitution"
+  },
+  {
+   "description": "Reference A (replaced).",
+   "fieldname": "current_item",
+   "fieldtype": "Link",
+   "label": "Current Component",
+   "options": "Item"
+  },
+  {
+   "fieldname": "column_break_sub",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Reference B (replacement).",
+   "fieldname": "new_item",
+   "fieldtype": "Link",
+   "label": "New Component",
+   "options": "Item"
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "description": "Also swap the component on open Work Orders whose material has not yet been issued (in-assembly vehicles).",
+   "fieldname": "apply_to_work_orders",
+   "fieldtype": "Check",
+   "label": "Apply to Open Work Orders"
+  },
+  {
+   "fieldname": "result_section",
+   "fieldtype": "Section Break",
+   "label": "Result"
+  },
+  {
+   "fieldname": "bom_update_log",
+   "fieldtype": "Link",
+   "label": "BOM Update Log",
+   "no_copy": 1,
+   "options": "BOM Update Log",
+   "read_only": 1
+  },
+  {
+   "fieldname": "applied_on",
+   "fieldtype": "Datetime",
+   "label": "Applied On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_result",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Work Orders whose components were swapped on apply.",
+   "fieldname": "patched_work_orders",
+   "fieldtype": "Small Text",
+   "label": "Patched Work Orders",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Engineering Change",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-06-18 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Manufacturing",
+ "name": "Engineering Change",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Manufacturing Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Manufacturing User",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
