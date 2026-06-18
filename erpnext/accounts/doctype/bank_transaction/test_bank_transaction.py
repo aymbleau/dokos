@@ -11,6 +11,7 @@ from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool 
 	get_linked_payments,
 	reconcile_vouchers,
 )
+from erpnext.accounts.doctype.bank_transaction.bank_transaction import get_balance_date, get_balances
 from erpnext.accounts.doctype.mode_of_payment.test_mode_of_payment import (
 	set_default_account_for_mode_of_payment,
 )
@@ -293,13 +294,37 @@ class TestBankTransaction(ERPNextTestSuite):
 		reconciler.bank_transaction = frappe._dict(
 			reference_number=None,
 			description=(
-				"VERSEMENT DE BE00 0000 0000 0000 JOHN DOE " "fac-2605-0006 VERS BE99 9999 9999 9999 ACME"
+				"VERSEMENT DE BE00 0000 0000 0000 JOHN DOE fac-2605-0006 VERS BE99 9999 9999 9999 ACME"
 			),
 		)
 
 		matches = set()
 		reconciler.check_transaction_references(["FAC-2605-"], matches)
 		self.assertIn("fac-2605-0006", matches)
+
+	def test_get_balance_date_resolves_filter_operators(self):
+		# The balance dashboard reports a closing balance *as on* a single date, but the list
+		# view `date` filter may be a period token, a range or a plain date. Each must resolve
+		# to the end of the filtered window. Period tokens used to reach getdate() verbatim and
+		# raise "Invalid Date" (e.g. "this year is not a valid date string").
+		year_end = utils.get_year_ending(utils.getdate())
+		self.assertEqual(get_balance_date(("Timespan", "this year")), str(year_end))
+		self.assertEqual(get_balance_date(("Between", ["2024-01-01", "2024-12-31"])), "2024-12-31")
+		self.assertEqual(get_balance_date(("=", "2024-06-30")), "2024-06-30")
+		self.assertIsNone(get_balance_date(None))
+
+	def test_get_balances_with_timespan_filter(self):
+		# Regression: filtering the Bank Transaction list by date with the "this year" period
+		# token must not raise ("Date invalide / this year n'est pas une date valide").
+		bank_account = create_bank_account()
+		filters = json.dumps(
+			[
+				["Bank Transaction", "bank_account", "=", bank_account],
+				["Bank Transaction", "date", "Timespan", "this year"],
+			]
+		)
+		balances = get_balances(filters)
+		self.assertEqual(utils.getdate(balances["date"]), utils.get_year_ending(utils.getdate()))
 
 
 def create_bank_account(
