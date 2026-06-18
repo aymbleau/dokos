@@ -792,7 +792,6 @@ def make_reverse_gl_entries(
 						.where(gle.name.isin(gle_names) & (gle.is_cancelled == 0))
 					).run()
 
-		accounting_number = get_accounting_number(gl_entries[0])
 		for entry in gl_entries:
 			new_gle = copy.deepcopy(entry)
 			new_gle["name"] = None
