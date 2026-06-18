@@ -28,6 +28,7 @@ from erpnext.accounts.doctype.repost_accounting_ledger.repost_accounting_ledger 
 )
 from erpnext.accounts.doctype.tax_withholding_entry.tax_withholding_entry import JournalTaxWithholding
 from erpnext.accounts.party import get_party_account
+from erpnext.accounts.services.gl_validator import validate_opening_entry_against_pcv
 from erpnext.accounts.utils import (
 	cancel_exchange_gain_loss_journal,
 	get_account_currency,
@@ -37,6 +38,7 @@ from erpnext.accounts.utils import (
 )
 from erpnext.controllers.accounts_controller import AccountsController
 from erpnext.setup.utils import get_exchange_rate as _get_exchange_rate
+
 
 class StockAccountInvalidTransaction(frappe.ValidationError):
 	pass
@@ -149,6 +151,9 @@ class JournalEntry(AccountsController):
 
 		if not self.is_opening:
 			self.is_opening = "No"
+
+		if self.is_opening == "Yes":
+			validate_opening_entry_against_pcv(self.company)
 
 		self.clearance_date = None
 
