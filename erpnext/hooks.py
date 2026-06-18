@@ -47,6 +47,7 @@ doctype_js = {
 		"public/js/manufacturing/work_order_component_swap.js",
 	],
 	"BOM": "public/js/manufacturing/bom_engineering_change.js",  # @dokos
+	"Serial No": "public/js/stock/serial_no_passport.js",  # @dokos
 }
 doctype_list_js = {
 	"Code List": [
