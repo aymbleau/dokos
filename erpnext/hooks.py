@@ -42,7 +42,10 @@ doctype_js = {
 	"Newsletter": "public/js/newsletter.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
-	"Work Order": "public/js/manufacturing/work_order_operator_dashboard.js",
+	"Work Order": [  # @dokos
+		"public/js/manufacturing/work_order_operator_dashboard.js",
+		"public/js/manufacturing/work_order_component_swap.js",
+	],
 }
 doctype_list_js = {
 	"Code List": [
