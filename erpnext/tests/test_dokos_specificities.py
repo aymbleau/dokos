@@ -82,6 +82,9 @@ Test infrastructure (@dokos test helpers ported away by upstream test refactors)
 Postgres query-builder port (PR #56051)
 - Share Ledger shareholder constraint stays conditional      -> HERE (TestDokosShareLedgerPort)
 
+Item / pricing dashboard
+- get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query -> HERE (TestDokosItemPricingDashboard)
+
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
@@ -957,6 +960,79 @@ class TestDokosAccountsPostgresPort(ERPNextTestSuite):
 			)
 
 
+class TestDokosItemPricingDashboard(ERPNextTestSuite):
+	"""@dokos: get_item_prices is the shared, permission-checked backend for both the
+	upstream item-prices view (Item only, with a ``limit``) and the Dokos pricing dashboard,
+	which reuses it across Item, Customer and Supplier forms (no limit). It routes the query
+	by ``doctype``/``docname`` (Supplier -> buying prices for that supplier, Customer ->
+	selling prices for that customer, otherwise the item_code) and *runs* the query.
+
+	The opening-stock PR (#54570) merge ('fix: so many conflicts') mangled the function:
+	it dropped the @dokos doctype/docname routing block AND the query execution, leaving a
+	body that referenced an undefined ``prices`` -> ``NameError`` on every call (mode A: the
+	whole pricing tab/dashboard dead), and -- had it run -- no party routing (mode B)."""
+
+	# fixtures are built inside each test (idempotent): records created in setUpClass are not
+	# committed, so ERPNextTestSuite's per-test rollback would hide them from later tests.
+	customer = "_Test Customer"
+	supplier = "_Test Supplier"
+
+	def _make_prices(self):
+		item = _ensure_item("_Test Dokos Pricing Item")
+		selling_pl = _ensure(
+			"Price List", {"price_list_name": "_Test Dokos Selling PL"}, {"selling": 1, "currency": "INR"}
+		)
+		buying_pl = _ensure(
+			"Price List", {"price_list_name": "_Test Dokos Buying PL"}, {"buying": 1, "currency": "INR"}
+		)
+		selling_price = _ensure_item_price(item, selling_pl, 100, customer=self.customer)
+		buying_price = _ensure_item_price(item, buying_pl, 80, supplier=self.supplier)
+		return item, selling_price, buying_price
+
+	def test_get_item_prices_runs_and_returns_prices(self):
+		# mode A: the function must build *and run* the query (no undefined `prices` NameError).
+		from erpnext.stock.doctype.item.item import get_item_prices
+
+		item, selling_price, buying_price = self._make_prices()
+		result = get_item_prices(item_code=item)
+		self.assertIsInstance(result, dict)
+		self.assertIsInstance(result["prices"], list)
+		names = {p["name"] for p in result["prices"]}
+		self.assertIn(selling_price, names)
+		self.assertIn(buying_price, names)
+
+	def test_get_item_prices_routes_by_party(self):
+		# mode B: the @dokos routing must filter by the owning Customer/Supplier so the shared
+		# dashboard shows only the relevant side; dropping it leaks the other party's prices.
+		from erpnext.stock.doctype.item.item import get_item_prices
+
+		_, selling_price, buying_price = self._make_prices()
+		supplier_names = {
+			p["name"] for p in get_item_prices(doctype="Supplier", docname=self.supplier)["prices"]
+		}
+		self.assertIn(buying_price, supplier_names)
+		self.assertNotIn(selling_price, supplier_names)
+
+		customer_names = {
+			p["name"] for p in get_item_prices(doctype="Customer", docname=self.customer)["prices"]
+		}
+		self.assertIn(selling_price, customer_names)
+		self.assertNotIn(buying_price, customer_names)
+
+	def test_get_item_prices_honours_limit_and_has_more(self):
+		# the upstream item-prices view passes limit=…; the dashboard passes none. Both paths
+		# were destroyed by the merge, so guard the limit/has_more contract too.
+		from erpnext.stock.doctype.item.item import get_item_prices
+
+		item, _, _ = self._make_prices()
+		limited = get_item_prices(item_code=item, limit=1)
+		self.assertEqual(len(limited["prices"]), 1)
+		self.assertTrue(limited["has_more"])
+
+		unlimited = get_item_prices(item_code=item)
+		self.assertFalse(unlimited["has_more"])
+
+
 # --------------------------------------------------------------------------------------
 # helpers
 # --------------------------------------------------------------------------------------
@@ -1020,6 +1096,31 @@ def _ensure_item(item_code: str, is_stock_item: int = 1) -> str:
 		}
 	).insert(ignore_permissions=True)
 	return item_code
+
+
+def _ensure_item_price(item_code, price_list, rate, customer=None, supplier=None) -> str:
+	key = {"item_code": item_code, "price_list": price_list}
+	if customer:
+		key["customer"] = customer
+	if supplier:
+		key["supplier"] = supplier
+	existing = frappe.db.exists("Item Price", key)
+	if existing:
+		return existing
+	return (
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": item_code,
+				"price_list": price_list,
+				"price_list_rate": rate,
+				"customer": customer,
+				"supplier": supplier,
+			}
+		)
+		.insert(ignore_permissions=True)
+		.name
+	)
 
 
 def _make_item_tax_template(title: str, rates: dict) -> str:
