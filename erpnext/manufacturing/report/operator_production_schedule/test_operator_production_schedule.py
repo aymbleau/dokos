@@ -17,7 +17,7 @@ def _jc(name, **kwargs):
 		"expected_start_date": "2026-09-19 08:00:00",
 		"work_order": "WO-0001",
 		"production_item": "VELO-01",
-		"item_name": "Vehicle",
+		"item_name": "Finished Good",
 		"operation": "Assembly",
 		"workstation": "Bench 1",
 		"for_quantity": 1,

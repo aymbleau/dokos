@@ -2,10 +2,10 @@
 # For license information, please see license.txt
 
 # @dokos
-# Planning par monteur: what each assembler has to build, on which vehicle, on a given day.
+# Planning par monteur: what each operator has to build, on which item, on a given day.
 # Lists open Job Cards in a date window (default tomorrow), exploded by assigned operator
-# (from the Job Card time logs), so each assembler sees their vehicles/operations for the day.
-# Answers the spec need: "Je veux savoir ce que je dois monter demain sur quel véhicule".
+# (from the Job Card time logs), so each operator sees their items/operations for the day.
+# Answers the spec need: know what to assemble tomorrow and on which finished good.
 
 import frappe
 from frappe import _
@@ -151,12 +151,12 @@ def get_columns():
 		{"fieldname": "employee_name", "label": _("Operator Name"), "fieldtype": "Data", "width": 150},
 		{
 			"fieldname": "production_item",
-			"label": _("Vehicle"),
+			"label": _("Finished Good"),
 			"fieldtype": "Link",
 			"options": "Item",
 			"width": 130,
 		},
-		{"fieldname": "item_name", "label": _("Vehicle Name"), "fieldtype": "Data", "width": 160},
+		{"fieldname": "item_name", "label": _("Finished Good Name"), "fieldtype": "Data", "width": 160},
 		{
 			"fieldname": "operation",
 			"label": _("Operation"),

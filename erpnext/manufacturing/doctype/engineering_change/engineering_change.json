@@ -129,7 +129,7 @@
   },
   {
    "default": "0",
-   "description": "Also swap the component on open Work Orders whose material has not yet been issued (in-assembly vehicles).",
+   "description": "Also swap the component on open Work Orders whose material has not yet been issued.",
    "fieldname": "apply_to_work_orders",
    "fieldtype": "Check",
    "label": "Apply to Open Work Orders"
