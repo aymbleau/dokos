@@ -1672,11 +1672,25 @@ def get_item_prices(
 		.where((ItemPrice.valid_upto.isnull()) | (ItemPrice.valid_upto >= today))
 	)
 
-	has_more = len(prices) == 11
-	return {
-		"prices": prices[:10],
-		"has_more": has_more,
-	}
+	# @dokos: filter by the owning document so the shared dashboard can drive Item/Customer/Supplier.
+	if doctype == "Supplier" and docname:
+		query = query.where((ItemPrice.supplier == docname) & (ItemPrice.buying == 1))
+	elif doctype == "Customer" and docname:
+		query = query.where((ItemPrice.customer == docname) & (ItemPrice.selling == 1))
+	else:
+		if not item_code:
+			frappe.throw(_("Item Code is required"))
+		query = query.where(ItemPrice.item_code == item_code)
+
+	query = query.orderby(ItemPrice.price_list).orderby(ItemPrice.valid_from, order=Order.desc)
+
+	if limit:
+		limit = cint(limit)
+		prices = query.limit(limit + 1).run(as_dict=True)
+		return {"prices": prices[:limit], "has_more": len(prices) > limit}
+
+	prices = query.run(as_dict=True)
+	return {"prices": prices, "has_more": False}
 
 
 @frappe.whitelist()
