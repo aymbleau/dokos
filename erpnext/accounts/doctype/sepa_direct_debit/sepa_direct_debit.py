@@ -258,11 +258,11 @@ class SepaDirectDebit(Document):
 	@frappe.whitelist()
 	def create_sepa_payment_entries(self):
 		if self.schema.startswith("pain.008"):
-			self.create_sepa_direct_debit_payments()
+			return self.create_sepa_direct_debit_payments()
 		elif self.schema.startswith("pain.001") and self.payment_order:
-			self.create_sepa_credit_transfer_payments_from_payment_order()
+			return self.create_sepa_credit_transfer_payments_from_payment_order()
 		elif self.schema.startswith("pain.001"):
-			self.create_sepa_credit_transfer_payments()
+			return self.create_sepa_credit_transfer_payments()
 
 	def create_sepa_direct_debit_payments(self):
 		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
@@ -289,12 +289,15 @@ class SepaDirectDebit(Document):
 					payment_entry.reference_date = open_invoice.due_date
 					payment_entry.insert()
 					payment_entry.submit()
-					if not frappe.in_test:
-						frappe.db.commit()
 
 			return "Success"
 		except Exception:
-			payment_entry.log_error(_("SEPA payments generation error"))
+			# Committing after every entry (as this loop used to) corrupts the
+			# connection's read view, so the next ``name_after_submit`` rename
+			# deadlocks. The batch now runs in a single transaction: roll it back
+			# as a whole on failure so no half-finished entries are left behind.
+			frappe.db.rollback()
+			frappe.log_error(_("SEPA payments generation error"))
 			return "Error"
 
 	def create_sepa_credit_transfer_payments_from_payment_order(self):
