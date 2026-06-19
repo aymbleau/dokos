@@ -49,10 +49,9 @@ class QualityProcedure(NestedSet):
 
 	def on_trash(self, allow_root_deletion=True):  # @dokos
 		# clear from child table (sub procedures)
-		for process in frappe.get_all("Quality Procedure Process", filters={"procedure": self.name}):
-			frappe.db.set_value("Quality Procedure Process", process.name, "procedure", None)
-
-		super().on_trash(allow_root_deletion=allow_root_deletion)  # @dokos
+		qpp = frappe.qb.DocType("Quality Procedure Process")
+		frappe.qb.update(qpp).set(qpp["procedure"], "").where(qpp["procedure"] == self.name).run()
+		NestedSet.on_trash(self, allow_root_deletion=True)
 
 	def check_for_incorrect_child(self):
 		for process in self.processes:
