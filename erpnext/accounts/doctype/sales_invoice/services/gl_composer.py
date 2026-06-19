@@ -371,13 +371,6 @@ class SalesInvoiceGLComposer(BaseGLComposer):
 			else:
 				self._append_item_income_gl_entry(item, gl_entries, tax_service, enable_discount_accounting)
 
-					# @dokos: down payment invoices book income on a receivable account,
-					# which requires a party on the GL entry.
-					if doc.get("is_down_payment_invoice") or DownPaymentService(doc).is_down_payment_return():
-						gl_dict.update({"party_type": "Customer", "party": doc.customer})
-
-					gl_entries.append(gl_dict)
-
 		# expense account gl entries
 		if cint(doc.update_stock) and erpnext.is_perpetual_inventory_enabled(doc.company):
 			gl_entries += super(SalesInvoice, doc).get_gl_entries()
