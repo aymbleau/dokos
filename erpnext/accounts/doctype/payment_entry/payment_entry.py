@@ -1115,7 +1115,11 @@ class PaymentEntry(AccountsController):
 			return
 
 		deductions_to_consider = sum(
-			flt(d.amount) for d in self.get("deductions") if not d.is_exchange_gain_loss
+			flt(d.amount)
+			for d in self.get("deductions")
+			# @dokos: rows that absorb part of the exchange gain/loss reduce the auto FX
+			# row, not the unallocated amount, so exclude them here too.
+			if not d.is_exchange_gain_loss and not d.auto_calculate_exchange_gain_loss
 		)
 		included_taxes = self.get_included_taxes()
 
@@ -1151,8 +1155,14 @@ class PaymentEntry(AccountsController):
 			)
 
 	def set_exchange_gain_loss(self):
+		# @dokos: the auto exchange-gain/loss row holds the residual after user rows that
+		# explicitly absorb part of the FX difference, so the difference can be split across
+		# accounts (e.g. bank fees) while keeping the payment balanced.
+		absorbed_exchange_gain_loss = sum(
+			flt(d.amount) for d in self.get("deductions") if d.auto_calculate_exchange_gain_loss
+		)
 		exchange_gain_loss = flt(
-			self.base_paid_amount - self.base_received_amount,
+			self.base_paid_amount - self.base_received_amount - absorbed_exchange_gain_loss,
 			self.precision("amount", "deductions"),
 		)
 
