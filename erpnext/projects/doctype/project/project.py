@@ -241,22 +241,56 @@ class Project(Document):
 
 	def after_insert(self):
 		self.copy_from_template("after_insert")
-		if self.sales_order:
-			frappe.db.set_value("Sales Order", self.sales_order, "project", self.name)
-			if frappe.db.get_single_value("Selling Settings", "create_tasks_from_sales_order"):
-				so = frappe.get_doc("Sales Order", self.sales_order)
-				for item in so.items:
-					frappe.get_doc(
-						{
-							"doctype": "Task",
-							"project": self.name,
-							"priority": self.priority,
-							"subject": item.item_name,
-							"description": item.description,
-							"exp_start_date": self.expected_start_date,
-							"exp_end_date": item.delivery_date,
-						}
-					).insert()
+		self.link_with_sales_order()
+		self.create_tasks_from_sales_order()  # @dokos
+
+	def link_with_sales_order(self) -> None:
+		"""Back-link the source Sales Order to this project.
+
+		The link is set only when the Sales Order is not already tied to another
+		project, so projects created concurrently for the same Sales Order cannot
+		overwrite each other's reference.
+		"""
+		if not self.sales_order:
+			return
+
+		existing_project = frappe.db.get_value("Sales Order", self.sales_order, "project")
+		if existing_project and existing_project != self.name:
+			frappe.msgprint(
+				_("Sales Order {0} is already linked to Project {1}, skipping the link.").format(
+					self.sales_order, existing_project
+				),
+				alert=True,
+			)
+			return
+
+		frappe.db.set_value("Sales Order", self.sales_order, "project", self.name)
+
+	def create_tasks_from_sales_order(self) -> None:
+		# @dokos: dokos-specific feature (restored in 1eea396f12 after a previous upstream
+		# merge dropped it) — when "Create Tasks from Sales Order" is enabled in Selling
+		# Settings, populate the new project with one Task per Sales Order item. It is
+		# decoupled from link_with_sales_order() on purpose: tasks must still be created
+		# even when the back-link is skipped because the SO is already tied to another project.
+		if not self.sales_order:
+			return
+
+		if not frappe.db.get_single_value("Selling Settings", "create_tasks_from_sales_order"):
+			return
+
+		so = frappe.get_doc("Sales Order", self.sales_order)
+		for item in so.items:
+			frappe.get_doc(
+				{
+					"doctype": "Task",
+					"project": self.name,
+					"priority": self.priority,
+					"subject": item.item_name,
+					"description": item.description,
+					"exp_start_date": self.expected_start_date,
+					"exp_end_date": item.delivery_date,
+				}
+			).insert()
 
 	def on_trash(self):
 		frappe.db.set_value("Sales Order", {"project": self.name}, "project", "")

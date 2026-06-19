@@ -107,6 +107,9 @@ Other
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
 
+Projects
+- Project.create_tasks_from_sales_order (SO items -> Tasks)  -> HERE (TestDokosProjectTasksFromSalesOrder)
+
 Structural guards (cheap signals that would have caught the original drops)
 - general_ledger re-exports the accounting-journal fallback  -> HERE (TestDokosStructuralGuards)
 - make_reverse_gl_entries binds accounting_number before use  -> HERE (TestDokosStructuralGuards)
@@ -1292,6 +1295,75 @@ class TestDokosOpportunityItemDetails(ERPNextTestSuite):
 			"@dokos opportunity.get_item_details must return a 'price' key (opportunity.js maps it to row rate)",
 		)
 
+
+class TestDokosProjectTasksFromSalesOrder(ERPNextTestSuite):
+	"""@dokos: Project.create_tasks_from_sales_order() populates a project created from a
+	Sales Order with one Task per SO item, when Selling Settings
+	``create_tasks_from_sales_order`` is enabled. This is a Dokos-specific feature (added by
+	chdecultot in 1eea396f12 — itself a *restore* after an earlier upstream merge had already
+	dropped it once). Upstream PR #55897 rewrote Project.after_insert to extract
+	link_with_sales_order() and once again dropped the task-creation block (it carries no
+	@dokos marker because it predates the tagging convention). This guards that the feature
+	survives, decoupled from the back-link guard so tasks are still created when the SO is
+	already linked to another project."""
+
+	def _project(self):
+		return types.SimpleNamespace(
+			sales_order="SO-DOKOS-0001",
+			name="PROJ-DOKOS-0001",
+			priority="Medium",
+			expected_start_date="2026-01-01",
+		)
+
+	def test_tasks_are_created_from_sales_order_items(self):
+		from erpnext.projects.doctype.project import project as prjmod
+
+		so = types.SimpleNamespace(
+			items=[
+				types.SimpleNamespace(item_name="Widget", description="A widget", delivery_date="2026-01-10"),
+				types.SimpleNamespace(item_name="Gadget", description="A gadget", delivery_date="2026-01-20"),
+			]
+		)
+		created = []
+
+		class _FakeTask:
+			def __init__(self, payload):
+				self.payload = payload
+
+			def insert(self):
+				created.append(self.payload)
+
+		def fake_get_doc(arg, *args, **kwargs):
+			return so if arg == "Sales Order" else _FakeTask(arg)
+
+		with patch.object(prjmod.frappe.db, "get_single_value", return_value=1), patch.object(
+			prjmod.frappe, "get_doc", side_effect=fake_get_doc
+		):
+			prjmod.Project.create_tasks_from_sales_order(self._project())
+
+		self.assertEqual(len(created), 2, "one Task must be created per Sales Order item")
+		self.assertTrue(all(t["doctype"] == "Task" for t in created))
+		self.assertEqual({t["subject"] for t in created}, {"Widget", "Gadget"})
+		self.assertTrue(all(t["project"] == "PROJ-DOKOS-0001" for t in created))
+
+	def test_no_tasks_when_setting_disabled(self):
+		from erpnext.projects.doctype.project import project as prjmod
+
+		with patch.object(prjmod.frappe.db, "get_single_value", return_value=0), patch.object(
+			prjmod.frappe, "get_doc"
+		) as get_doc:
+			prjmod.Project.create_tasks_from_sales_order(self._project())
+			get_doc.assert_not_called()
+
+	def test_after_insert_still_invokes_task_creation(self):
+		# the call site must stay wired in after_insert (mode-A guard: dropping the call
+		# while keeping the method is just as silent a regression)
+		import inspect
+
+		from erpnext.projects.doctype.project import project as prjmod
+
+		src = inspect.getsource(prjmod.Project.after_insert)
+		self.assertIn("create_tasks_from_sales_order", src)
 
 # --------------------------------------------------------------------------------------
 # helpers
