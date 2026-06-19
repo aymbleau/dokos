@@ -14,6 +14,7 @@ Coverage catalog — every identified @dokos specificity and where it is guarded
 Accounting / GL
 - Per-entry accounting journal fallback                    -> accounting_journal/test_accounting_journal.py
 - Accounting-entry numbering (AEN- series)                 -> HERE (TestDokosAccountingJournal)
+- check_accounting_journal() cint import (mandatory journal) -> HERE (TestDokosAccountingJournal)
 - Explicit per-voucher accounting_journal assignment       -> accounting_journal/test_accounting_journal.py
 - Unique-journal-in-transaction validation                 -> accounting_journal/test_accounting_journal.py
 - "No deletion allowed" on submitted vouchers              -> controllers/tests/test_accounts_controller.py
@@ -94,6 +95,7 @@ Other
 
 Structural guards (cheap signals that would have caught the original drops)
 - general_ledger re-exports the accounting-journal fallback  -> HERE (TestDokosStructuralGuards)
+- make_reverse_gl_entries binds accounting_number before use  -> HERE (TestDokosStructuralGuards)
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields         -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier @dokos schema fields/tabs present        -> HERE (TestDokosStructuralGuards)
 
@@ -442,6 +444,21 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		for field in ("activities_tab", "notes_tab", "pricing_tab"):
 			self.assertTrue(supplier_meta.has_field(field), f"Supplier.{field} missing")
 
+	def test_make_reverse_gl_entries_binds_accounting_number(self):
+		# @dokos: reverse entries reuse the source voucher's accounting-entry number.
+		# The PR #56110 merge dropped the `accounting_number = get_accounting_number(...)`
+		# assignment but kept `new_gle["accounting_entry_number"] = accounting_number`,
+		# leaving a dangling reference -> NameError on every voucher cancellation.
+		from erpnext.accounts.general_ledger import make_reverse_gl_entries
+
+		source = inspect.getsource(make_reverse_gl_entries)
+		assign_at = source.find("accounting_number = get_accounting_number(")
+		use_at = source.find('["accounting_entry_number"] = accounting_number')
+		self.assertGreaterEqual(
+			assign_at, 0, "accounting_number assignment dropped from make_reverse_gl_entries"
+		)
+		self.assertGreater(use_at, assign_at, "accounting_number used before it is assigned")
+
 
 class TestDokosJournalEntryServiceExtraction(ERPNextTestSuite):
 	"""@dokos: the Journal Entry service-extraction refactor (PR #55767) rewrote
@@ -744,6 +761,21 @@ class TestDokosAccountingJournal(ERPNextTestSuite):
 
 		number = get_accounting_number({"fiscal_year": "_Test Fiscal Year 2026", "company": "_Test Company"})
 		self.assertTrue(str(number).startswith("AEN-"), number)
+
+	def test_check_accounting_journal_does_not_namerror_on_cint(self):
+		"""@dokos: GLEntry.check_accounting_journal() (mandatory_accounting_journal guard)
+		calls cint(). The Postgres query-builder port (PR #56110) dropped `cint` from the
+		gl_entry imports because upstream no longer used it, leaving this @dokos block with
+		a dangling reference -> NameError on every GL Entry validate() when a journal is
+		missing. With cint restored, the missing-journal case must raise the intended
+		ValidationError (frappe.throw), not NameError."""
+		from erpnext.accounts.doctype.gl_entry.gl_entry import GLEntry
+
+		# accounting_journal falsy + mandatory enabled -> cint() is evaluated and the throw fires.
+		doc = types.SimpleNamespace(accounting_journal=None)
+		with patch("frappe.db.get_single_value", return_value=1):
+			with self.assertRaises(frappe.ValidationError):
+				GLEntry.check_accounting_journal(doc)
 
 
 class TestDokosFranceRegional(ERPNextTestSuite):
