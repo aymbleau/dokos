@@ -520,6 +520,10 @@ class POSInvoice(SalesInvoice):
 			if d.get("serial_no"):
 				serial_nos = get_serial_nos(d.serial_no)
 				for sr in serial_nos:
+					# @dokos: Postgres parity. MariaDB's default collation makes the original
+					# get_all `=`/`like` case-insensitive; Postgres `=`/`LIKE` are case-sensitive.
+					# Lower() both operands (serial pre-lowered into `s`) so a returned serial still
+					# matches its original-invoice row regardless of case on either backend.
 					POI = frappe.qb.DocType("POS Invoice Item")
 					s = sr.lower()
 					serial_no_exists = (

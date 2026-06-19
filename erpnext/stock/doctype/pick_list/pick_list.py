@@ -1314,6 +1314,8 @@ def get_pending_work_orders(
 			& (wo.company == filters.get("company"))
 			& (wo.name.like(f"%{txt}%"))
 		)
+		# @dokos: Postgres parity. Lower() both Locate() operands so the search-prefix ranking is
+		# case-insensitive on Postgres (case-sensitive there) as it already is on MariaDB.
 		.orderby(
 			Case()
 			.when(Locate(Lower(txt), Lower(wo.name)) > 0, Locate(Lower(txt), Lower(wo.name)))
@@ -1389,9 +1391,9 @@ def get_pick_list_query(doctype: Any, txt: str, searchfield: Any, start: int, pa
 		.where(PICK_LIST.status.isin(["Open", "Partly Delivered"]))
 		.where(PICK_LIST.company == filters.get("company"))
 		.where(SALES_ORDER.customer == filters.get("customer"))
-		# customer is from the joined Sales Order, not Pick List's PK, so Postgres rejects it as a bare
-		# select under GROUP BY pick_list.name; it is pinned to one value by the filter above, so adding
-		# it to the GROUP BY is valid on Postgres and identical on MariaDB.
+		# @dokos: Postgres parity. customer is from the joined Sales Order, not Pick List's PK, so
+		# Postgres rejects it as a bare select under GROUP BY pick_list.name; it is pinned to one value
+		# by the filter above, so adding it to the GROUP BY is valid on Postgres and identical on MariaDB.
 		.groupby(PICK_LIST.name, SALES_ORDER.customer)
 	)
 

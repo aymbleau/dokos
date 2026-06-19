@@ -302,6 +302,8 @@ def item_query(
 		.where(item.has_variants == 0)
 		.where(date_condition)
 		.where(Criterion.any(search_conditions))
+		# @dokos: Postgres parity. Locate() is case-sensitive on Postgres but not on MariaDB, so the
+		# search-string-prefix ranking differed by backend. Lower() both operands to rank identically.
 		.orderby(
 			Case()
 			.when(
@@ -406,6 +408,7 @@ def get_project_name(
 	# ordering
 	if txt:
 		# project_name containing search string 'txt' will be given higher precedence
+		# @dokos: Lower() both operands so Locate()-based ranking is case-insensitive on Postgres too.
 		q = q.orderby(
 			ifelse(
 				Locate(Lower(txt), Lower(proj.project_name)) > 0,
