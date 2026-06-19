@@ -84,6 +84,9 @@ Test infrastructure (@dokos test helpers ported away by upstream test refactors)
 Postgres query-builder port (PR #56051)
 - Share Ledger shareholder constraint stays conditional      -> HERE (TestDokosShareLedgerPort)
 
+Postgres query-builder port (PR #56134) — Setup/Utilities/Templates/Regional
+- product.get_price keeps IfNull/DocType/nowdate imports (@dokos company/customer pricing) -> HERE (TestDokosUtilitiesProductPort)
+
 Postgres link/search query parity (PR #56105) — only manifest on Postgres
 - item_query / get_project_name Locate() ranking case-folded  -> HERE (TestDokosPostgresQueryParity)
 - pick_list pending-WO Locate() ranking case-folded            -> HERE (TestDokosPostgresQueryParity)
@@ -1014,6 +1017,48 @@ class TestDokosShareLedgerPort(ERPNextTestSuite):
 				["to_shareholder", "=", "_Test Shareholder"],
 			],
 		)
+
+
+class TestDokosUtilitiesProductPort(ERPNextTestSuite):
+	"""@dokos: the Postgres query-builder port (PR #56134) rewrote several queries in
+	``erpnext/utilities/product.py`` to ``frappe.qb`` and pruned the now-"unused" imports
+	``IfNull`` / ``DocType`` (``frappe.query_builder``) and ``nowdate`` (``frappe.utils``).
+
+	Mode A (silent until runtime): ``get_price`` still references all three at module
+	level — ``DocType("Item Price")``, ``nowdate()``, and crucially ``IfNull(...)`` inside
+	the *@dokos company/customer-aware pricing block* (``filters[IfNull(IP.company, "")]``
+	and ``filters[IfNull(IP.customer, "")]``). Dropping the imports leaves the call sites
+	in place, so the first ``get_price`` call raises ``NameError`` and the dokos price
+	selection (company-/customer-scoped Item Price + ``company desc, customer desc`` order)
+	is dead. Compiles fine; explodes on the first portal/quotation price lookup."""
+
+	def test_get_price_imports_are_bound(self):
+		from erpnext.utilities import product
+
+		# These three names are used by get_price (lines: DocType -> Item Price qb,
+		# nowdate -> valid_from/valid_upto, IfNull -> the @dokos company/customer filters).
+		for name in ("DocType", "IfNull", "nowdate"):
+			self.assertTrue(
+				hasattr(product, name),
+				f"erpnext.utilities.product.{name} import dropped by the postgres port; "
+				"get_price() (incl. the @dokos company/customer pricing block) will NameError",
+			)
+
+	def test_get_price_function_globals_resolve(self):
+		# Discriminating beyond a bare import check: confirm every global name get_price
+		# actually references is resolvable in the module namespace (catches the dropped
+		# IfNull/DocType/nowdate without needing a DB round-trip).
+		from erpnext.utilities import product
+
+		referenced = product.get_price.__code__.co_names
+		module_ns = vars(product)
+		for name in ("DocType", "IfNull", "nowdate"):
+			if name in referenced:
+				self.assertIn(
+					name,
+					module_ns,
+					f"get_price references {name} but it is not imported in erpnext.utilities.product",
+				)
 
 
 class TestDokosAccountsPostgresPort(ERPNextTestSuite):
