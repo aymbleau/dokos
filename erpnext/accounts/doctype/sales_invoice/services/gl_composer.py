@@ -386,25 +386,30 @@ class SalesInvoiceGLComposer(BaseGLComposer):
 		amount, base_amount = tax_service.get_amount_and_base_amount(item, enable_discount_accounting)
 
 		account_currency = get_account_currency(income_account)
-		gl_entries.append(
-			self.get_gl_dict(
-				{
-					"account": income_account,
-					"against": doc.customer,
-					"credit": flt(base_amount, item.precision("base_net_amount")),
-					"credit_in_account_currency": self._amount_in_account_currency(
-						account_currency,
-						flt(base_amount, item.precision("base_net_amount")),
-						flt(amount, item.precision("net_amount")),
-					),
-					"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
-					"cost_center": item.cost_center,
-					"project": item.project or doc.project,
-				},
-				account_currency,
-				item=item,
-			)
+		gl_dict = self.get_gl_dict(
+			{
+				"account": income_account,
+				"against": doc.customer,
+				"credit": flt(base_amount, item.precision("base_net_amount")),
+				"credit_in_account_currency": self._amount_in_account_currency(
+					account_currency,
+					flt(base_amount, item.precision("base_net_amount")),
+					flt(amount, item.precision("net_amount")),
+				),
+				"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
+				"cost_center": item.cost_center,
+				"project": item.project or doc.project,
+			},
+			account_currency,
+			item=item,
 		)
+
+		# @dokos: down payment invoices book income on a receivable account,
+		# which requires a party on the GL entry.
+		if doc.get("is_down_payment_invoice") or DownPaymentService(doc).is_down_payment_return():
+			gl_dict.update({"party_type": "Customer", "party": doc.customer})
+
+		gl_entries.append(gl_dict)
 
 	def get_gl_entries_for_fixed_asset(self, item, gl_entries):
 		doc = self.doc

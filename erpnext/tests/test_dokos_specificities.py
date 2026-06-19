@@ -36,6 +36,7 @@ Down payments (acompte)
 - PaymentEntry.is_down_payment present (run_method callers)  -> HERE (TestDokosSubscriptionEngine)
 - set_print_heading ("Down Payment Invoice")                -> HERE (TestDokosDownPayment)
 - Income on receivable / expense on payable + party on GL   -> {sales,purchase}_invoice/test_down_payment.py
+- SI income GL dict stamps party for down payments           -> HERE (TestDokosDownPayment)
 - Final-invoice knock-off of allocated portion              -> {sales,purchase}_invoice/test_down_payment.py
 - Surface DP-invoice advances + filter already allocated    -> {sales,purchase}_invoice/test_down_payment.py
 - VAT-rate grouping / fallback in SO->SI mapping            -> sales_invoice/test_down_payment.py
@@ -656,6 +657,68 @@ class TestDokosDownPayment(ERPNextTestSuite):
 		si = frappe.get_doc({"doctype": "Sales Invoice", "is_down_payment_invoice": 1})
 		si.set_print_heading()
 		self.assertEqual(si.select_print_heading, _("Down Payment Invoice"))
+
+	def test_income_gl_entry_stamps_party_for_down_payment(self):
+		"""@dokos: down-payment invoices book income on a receivable account, which
+		requires a party on the GL entry. SalesInvoiceGLComposer._append_item_income_gl_entry
+		must update the income GL dict with party_type/party when the invoice is a down
+		payment (or a down-payment return).
+
+		The SDBNB / change-amount decomposition refactor (PR #56086) inlined the
+		gl_entries.append() and dropped this @dokos block, leaving down-payment income
+		entries party-less. The existing down_payment GL tests only assert debit/credit
+		(_get_gl_entries_by_account does not select the party), so they did not catch it."""
+		from erpnext.accounts.doctype.sales_invoice.services.gl_composer import SalesInvoiceGLComposer
+
+		item = frappe._dict(
+			income_account="_Test Account VAT - _TC",  # any account; currency is mocked
+			enable_deferred_revenue=0,
+			cost_center=None,
+			project=None,
+			precision=lambda _f: 2,
+		)
+
+		class _FakeTaxService:
+			def get_amount_and_base_amount(self, item, enable_discount_accounting):
+				return 100.0, 100.0
+
+		def _income_gl_entry(doc):
+			composer = SalesInvoiceGLComposer(doc)
+			gl_entries = []
+			with patch.object(
+				composer, "get_gl_dict", side_effect=lambda *a, **k: frappe._dict(party_type=None, party=None)
+			), patch(
+				"erpnext.accounts.doctype.sales_invoice.services.gl_composer.get_account_currency",
+				return_value="INR",
+			):
+				composer._append_item_income_gl_entry(item, gl_entries, _FakeTaxService(), False)
+			return gl_entries[0]
+
+		# down payment invoice -> party stamped on the income GL entry
+		dp = _income_gl_entry(
+			frappe._dict(
+				doctype="Sales Invoice",
+				customer="_Test Customer",
+				is_return=0,
+				return_against=None,
+				is_down_payment_invoice=1,
+			)
+		)
+		self.assertEqual(dp.party_type, "Customer")
+		self.assertEqual(dp.party, "_Test Customer")
+
+		# regular invoice -> no party forced onto the income GL entry (control)
+		regular = _income_gl_entry(
+			frappe._dict(
+				doctype="Sales Invoice",
+				customer="_Test Customer",
+				is_return=0,
+				return_against=None,
+				is_down_payment_invoice=0,
+			)
+		)
+		self.assertIsNone(regular.party_type)
+		self.assertIsNone(regular.party)
 
 
 class TestDokosPurchaseInvoiceExpenseAccount(ERPNextTestSuite):
