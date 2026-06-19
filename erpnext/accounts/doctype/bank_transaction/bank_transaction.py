@@ -8,7 +8,7 @@ from frappe import _
 from frappe.model.docstatus import DocStatus
 from frappe.query_builder import Tuple
 from frappe.query_builder.functions import Abs, Max, Sum
-from frappe.utils import flt, fmt_money, formatdate, getdate, nowdate
+from frappe.utils import flt, fmt_money, formatdate, get_timespan_date_range, getdate, nowdate
 
 from erpnext.accounts.doctype.bank_account.bank_account import BankAccount
 from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
@@ -897,6 +897,31 @@ def get_clearance_details(transaction, payment_entry, bt_allocations, gl_entries
 	return allocable_amount, should_clear, clearance_date
 
 
+def get_balance_date(date_filter: tuple | None) -> str | None:
+	"""Resolve a list view ``date`` filter to the single date the balance dashboard reports *as on*.
+
+	A ``date`` filter can be a plain date, a range (``Between`` → ``[start, end]``, ``>=``/``<=`` → a
+	single bound) or a period token (operator ``Timespan`` with a value such as ``"this year"``).
+	The closing balance covers everything up to the end of the filtered window, so resolve to the
+	latest relevant date. Period tokens in particular must be converted here, otherwise they reach
+	``getdate()`` verbatim and raise "<token> is not a valid date string".
+	"""
+	if not date_filter:
+		return None
+
+	operator, value = date_filter
+	if (operator or "").lower() in ("timespan", "previous", "next"):
+		date_range = get_timespan_date_range(value)
+		# get_timespan_date_range yields date objects; keep the response shape a string like the others.
+		return str(getdate(date_range[1])) if date_range else None
+
+	if isinstance(value, list | tuple):
+		# Range filters (e.g. Between) carry [start, end]; report the balance as on the end.
+		return value[-1] if value else None
+
+	return value
+
+
 @frappe.whitelist()
 def get_balances(filters: str | list | dict | None = None):
 	from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import get_account_balance
@@ -904,13 +929,18 @@ def get_balances(filters: str | list | dict | None = None):
 	if not filters:
 		filters = []
 
-	parsed_filters = {f[1]: f[3] for f in frappe.parse_json(filters)}  # type: ignore
+	# Keep the operator alongside each value so the date filter can be resolved correctly below.
+	parsed_filters = {f[1]: (f[2], f[3]) for f in frappe.parse_json(filters)}  # type: ignore
 
-	company = parsed_filters.get("company") or frappe.db.get_default("Company")
-	bank_account = parsed_filters.get("bank_account") or frappe.db.get_value(
+	def selected_value(fieldname):
+		filter_entry = parsed_filters.get(fieldname)
+		return filter_entry[1] if filter_entry else None
+
+	company = selected_value("company") or frappe.db.get_default("Company")
+	bank_account = selected_value("bank_account") or frappe.db.get_value(
 		"Bank Account", dict(is_company_account=1, disabled=0)
 	)
-	date = parsed_filters.get("date") or nowdate()
+	date = get_balance_date(parsed_filters.get("date")) or nowdate()
 	currency = frappe.get_cached_value("Bank Account", bank_account, "currency")  # type: ignore
 
 	return {
