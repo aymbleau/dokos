@@ -635,6 +635,115 @@ class TestPaymentEntry(ERPNextTestSuite):
 		outstanding_amount = flt(frappe.db.get_value("Sales Invoice", si.name, "outstanding_amount"))
 		self.assertEqual(outstanding_amount, 80)
 
+	def test_payment_entry_split_exchange_gain_loss(self):
+		# @dokos: a deduction flagged `auto_calculate_exchange_gain_loss` absorbs part of the
+		# exchange difference; the auto exchange-gain/loss row keeps only the residual, so the
+		# difference can be split across two accounts (e.g. bank fees) while staying balanced.
+		si = create_sales_invoice(
+			customer="_Test Customer USD",
+			debit_to="_Test Receivable USD - _TC",
+			currency="USD",
+			conversion_rate=50,
+		)
+		pe = get_payment_entry(
+			"Sales Invoice", si.name, party_amount=20, bank_account="_Test Bank - _TC", bank_amount=900
+		)
+		pe.source_exchange_rate = 50
+		pe.set_amounts()
+
+		# Auto exchange gain/loss row carries the full 100 difference
+		self.assertEqual(pe.deductions[0].is_exchange_gain_loss, 1)
+		self.assertEqual(pe.deductions[0].amount, 100)
+		pe.deductions[0].account = "_Test Exchange Gain/Loss - _TC"
+		pe.deductions[0].cost_center = "_Test Cost Center - _TC"
+
+		# User redirects 30 of the 100 to a bank-charges account
+		pe.append(
+			"deductions",
+			{
+				"account": "_Test Write Off - _TC",
+				"cost_center": "_Test Cost Center - _TC",
+				"amount": 30,
+				"auto_calculate_exchange_gain_loss": 1,
+			},
+		)
+		pe.set_amounts()
+
+		# Auto exchange gain/loss row now holds only the residual (100 - 30)
+		fx_row = next(d for d in pe.deductions if d.is_exchange_gain_loss)
+		self.assertEqual(fx_row.amount, 70)
+		self.assertEqual(sum(flt(d.amount) for d in pe.deductions), 100)
+
+		pe.reference_no = "1"
+		pe.reference_date = "2016-01-01"
+		pe.insert()
+		self.assertEqual(pe.difference_amount, 0)
+		pe.submit()
+
+		expected_gle = dict(
+			(d[0], d)
+			for d in [
+				["_Test Receivable USD - _TC", 0, 1000, si.name],
+				["_Test Bank - _TC", 900, 0, None],
+				["_Test Exchange Gain/Loss - _TC", 70.0, 0, None],
+				["_Test Write Off - _TC", 30.0, 0, None],
+			]
+		)
+
+		self.validate_gl_entries(pe.name, expected_gle)
+
+	def test_split_exchange_gain_loss_does_not_change_unallocated(self):
+		# @dokos: a row that absorbs exchange gain/loss must not change the unallocated amount.
+		si = create_sales_invoice(
+			customer="_Test Customer USD",
+			debit_to="_Test Receivable USD - _TC",
+			currency="USD",
+			conversion_rate=50,
+		)
+		pe = get_payment_entry(
+			"Sales Invoice", si.name, party_amount=20, bank_account="_Test Bank - _TC", bank_amount=900
+		)
+		pe.source_exchange_rate = 50
+		pe.set_amounts()
+		baseline_unallocated = pe.unallocated_amount
+
+		pe.deductions[0].account = "_Test Exchange Gain/Loss - _TC"
+		pe.deductions[0].cost_center = "_Test Cost Center - _TC"
+		pe.append(
+			"deductions",
+			{
+				"account": "_Test Write Off - _TC",
+				"cost_center": "_Test Cost Center - _TC",
+				"amount": 30,
+				"auto_calculate_exchange_gain_loss": 1,
+			},
+		)
+		pe.set_amounts()
+
+		self.assertEqual(pe.unallocated_amount, baseline_unallocated)
+
+	def test_write_off_deduction_still_affects_unallocated(self):
+		# @dokos regression: an ordinary (unflagged) deduction must keep reducing the
+		# unallocated amount; only `auto_calculate_exchange_gain_loss` rows are excluded.
+		si = create_sales_invoice()
+		pe = get_payment_entry("Sales Invoice", si.name, bank_account="_Test Cash - _TC")
+		pe.received_amount = pe.paid_amount = 110
+		pe.set_amounts()
+		self.assertEqual(pe.unallocated_amount, 10)
+
+		# An ordinary deduction still feeds `deductions_to_consider`, so it changes unallocated.
+		pe.append(
+			"deductions",
+			{"account": "_Test Write Off - _TC", "cost_center": "_Test Cost Center - _TC", "amount": 5},
+		)
+		pe.set_amounts()
+		self.assertEqual(pe.unallocated_amount, 15)
+
+		# Flagging the same row to absorb exchange gain/loss excludes it, restoring unallocated.
+		pe.deductions[0].auto_calculate_exchange_gain_loss = 1
+		pe.set_amounts()
+		self.assertEqual(pe.unallocated_amount, 10)
+
 	def test_payment_entry_against_si_usd_to_usd_with_deduction_in_base_currency(self):
 		si = create_sales_invoice(
 			customer="_Test Customer USD",
