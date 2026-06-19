@@ -120,19 +120,6 @@ erpnext.PointOfSale.Payment = class {
 		});
 	}
 
-	add_btn_field_click_listener() {
-		const frm = this.events.get_frm();
-		this.addl_dlg.fields.forEach((df) => {
-			if (df.fieldtype === "Button") {
-				this.addl_dlg.fields_dict[df.fieldname].$input.on("click", function () {
-					if (frm.script_manager.has_handlers(df.fieldname, frm.doc.doctype)) {
-						frm.script_manager.trigger(df.fieldname, frm.doc.doctype, frm.doc.docname);
-					}
-				});
-			}
-		});
-	}
-
 	set_value_on_dialog_fields() {
 		const doc = this.events.get_frm().doc;
 		this.addl_dlg.fields.forEach((df) => {
@@ -754,7 +741,9 @@ erpnext.PointOfSale.Payment = class {
 	}
 
 	validate_reqd_invoice_fields() {
-		if (this.invoice_fields.length === 0) return true;
+		// @dokos — addl_dlg only exists when non-Button fields are configured; Button-only
+		// (or empty) invoice field configs have no dialog and nothing to validate here.
+		if (!this.addl_dlg) return true;
 		const doc = this.events.get_frm().doc;
 		for (const df of this.addl_dlg.fields) {
 			if (df.reqd && !doc[df.fieldname]) {
