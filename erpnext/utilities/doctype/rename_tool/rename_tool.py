@@ -30,12 +30,8 @@ class RenameTool(Document):
 @frappe.whitelist()
 @deprecated
 def get_doctypes():
-	return sorted(
-		frappe.db.sql_list(
-			"""select name from tabDocType
-		where allow_rename=1 and module!='Core' order by name"""
-		),
-		key=lambda x: _(x),
+	return frappe.get_all(
+		"DocType", filters={"allow_rename": 1, "module": ["!=", "Core"]}, order_by="name", pluck="name"
 	)
 
 
