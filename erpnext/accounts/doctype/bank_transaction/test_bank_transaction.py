@@ -319,6 +319,7 @@ class TestBankTransaction(ERPNextTestSuite):
 		bank_account = create_bank_account()
 		filters = json.dumps(
 			[
+				["Bank Transaction", "company", "=", "_Test Company"],
 				["Bank Transaction", "bank_account", "=", bank_account],
 				["Bank Transaction", "date", "Timespan", "this year"],
 			]
