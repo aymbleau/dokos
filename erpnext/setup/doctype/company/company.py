@@ -830,7 +830,9 @@ class Company(NestedSet):
 		frappe.db.delete("Employee", {"company": self.name})
 		frappe.db.delete("Department", {"company": self.name})
 		frappe.db.delete("Tax Withholding Account", {"company": self.name})
-		frappe.db.delete("Transaction Deletion Record", {"company": self.name})
+		# @dokos: the "Transaction Deletion Record" doctype is removed in Dokos (see commit
+		# cdba81bb4d "remove transaction deletion record file from Dokos"). Deleting from a
+		# non-existent table raises on every company deletion, so this upstream line is dropped.
 
 		# delete tax templates
 		frappe.db.delete("Sales Taxes and Charges Template", {"company": self.name})
