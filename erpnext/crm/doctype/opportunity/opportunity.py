@@ -372,7 +372,22 @@ class Opportunity(TransactionBase, CRMNote):
 
 
 @frappe.whitelist()
-def get_item_details(item_code: str):
+def get_item_details(
+	item_code: str, qty: float | None = 0.0, customer: str | None = None, uom: str | None = None
+):
+	# @dokos: Dokos lets Opportunity items carry a price. opportunity.js passes qty/uom
+	# (and optionally customer) and maps the returned "price" onto the row "rate".
+	# Keep the price-list resolution here — porting the Item fetch to the query builder
+	# must NOT drop the params or the "price" key, or rate auto-fill breaks silently.
+	from erpnext.accounts.party import get_default_price_list
+	from erpnext.stock.get_item_details import get_conversion_factor, get_price_list_rate_for
+
+	default_price_list = None
+	if customer:
+		default_price_list = get_default_price_list(frappe.get_doc("Customer", customer))
+	if not default_price_list:
+		default_price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list")
+
 	item = frappe.db.get_value(
 		"Item",
 		item_code,
@@ -382,11 +397,22 @@ def get_item_details(item_code: str):
 
 	return {
 		"item_name": item and item.item_name or "",
-		"uom": item and item.stock_uom or "",
+		"uom": uom or (item and item.stock_uom) or "",
 		"description": item and item.description or "",
 		"image": item and item.image or "",
 		"item_group": item and item.item_group or "",
 		"brand": item and item.brand or "",
+		"price": item
+		and get_price_list_rate_for(
+			{
+				"price_list": default_price_list,
+				"uom": uom or (item and item.stock_uom),
+				"ignore_party": not customer,
+				"qty": qty,
+				"conversion_factor": get_conversion_factor(item_code, uom).get("conversion_factor"),
+			},
+			item_code=item_code,
+		),
 	}
 
 

@@ -93,6 +93,9 @@ Postgres link/search query parity (PR #56105) — only manifest on Postgres
 Item / pricing dashboard
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query -> HERE (TestDokosItemPricingDashboard)
 
+CRM query-builder port (PR #56125)
+- opportunity.get_item_details keeps qty/customer/uom params + "price" key -> HERE (TestDokosOpportunityItemDetails)
+
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
@@ -1151,6 +1154,40 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 			"if first_contact else None",
 			src,
 			"empty first-contact result must be guarded before indexing (no IndexError)",
+		)
+
+
+class TestDokosOpportunityItemDetails(ERPNextTestSuite):
+	"""@dokos: opportunity.get_item_details resolves a price-list rate for Opportunity
+	items. opportunity.js passes qty/uom (and optionally customer) and maps the returned
+	"price" key onto the row "rate" (rate auto-fill on the Opportunity items table).
+
+	The CRM query-builder port (PR #56125) -- while legitimately porting the Item fetch
+	to frappe.db.get_value -- gutted the function back to a bare item fetch: it dropped
+	the qty/customer/uom params AND the "price" key (mode A). It still parses and the
+	JS frappe.call drops the now-unknown kwargs silently, so nothing crashes -- the item
+	rate simply stops being filled. Origin: ft-pr-37400 / 'fix: keep Dokos customizations'."""
+
+	def test_signature_keeps_pricing_params(self):
+		# mode A: opportunity.js passes qty/uom; customer is part of the @dokos contract.
+		from erpnext.crm.doctype.opportunity.opportunity import get_item_details
+
+		params = inspect.signature(get_item_details).parameters
+		for p in ("qty", "customer", "uom"):
+			self.assertIn(
+				p, params, f"@dokos opportunity.get_item_details must accept '{p}' (opportunity.js passes it)"
+			)
+
+	def test_returns_price_key(self):
+		# mode A: the JS callback maps r.message.price -> row.rate; dropping the key kills it.
+		from erpnext.crm.doctype.opportunity.opportunity import get_item_details
+
+		item = _ensure_item("_Test Dokos Opportunity Item")
+		result = get_item_details(item_code=item, qty=1, uom="_Test UOM")
+		self.assertIn(
+			"price",
+			result,
+			"@dokos opportunity.get_item_details must return a 'price' key (opportunity.js maps it to row rate)",
 		)
 
 
