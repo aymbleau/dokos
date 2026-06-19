@@ -83,6 +83,13 @@ Test infrastructure (@dokos test helpers ported away by upstream test refactors)
 Postgres query-builder port (PR #56051)
 - Share Ledger shareholder constraint stays conditional      -> HERE (TestDokosShareLedgerPort)
 
+Postgres link/search query parity (PR #56105) — only manifest on Postgres
+- item_query / get_project_name Locate() ranking case-folded  -> HERE (TestDokosPostgresQueryParity)
+- pick_list pending-WO Locate() ranking case-folded            -> HERE (TestDokosPostgresQueryParity)
+- pick_list query groups by joined SALES_ORDER.customer        -> HERE (TestDokosPostgresQueryParity)
+- POS returned-serial lookup case-folds serial_no              -> HERE (TestDokosPostgresQueryParity)
+- lead_conversion_time guards empty first-contact result       -> HERE (TestDokosPostgresQueryParity)
+
 Item / pricing dashboard
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query -> HERE (TestDokosItemPricingDashboard)
 
@@ -1063,6 +1070,88 @@ class TestDokosItemPricingDashboard(ERPNextTestSuite):
 
 		unlimited = get_item_prices(item_code=item)
 		self.assertFalse(unlimited["has_more"])
+
+
+class TestDokosPostgresQueryParity(ERPNextTestSuite):
+	"""@dokos: the Postgres port (PR #56105, continuing #56051/#56057) made several
+	link/search queries behave identically on Postgres and MariaDB. These specificities are
+	invisible to a MariaDB test site -- the bugs only manifest on Postgres, whose default
+	collation is case-sensitive and whose GROUP BY rejects bare non-key selects -- so the
+	durable guard is the inline ``# @dokos`` marker plus this source-inspection check. A
+	future upstream sync of any of these functions that drops the ``Lower()`` case-folding
+	wraps or the extended ``GROUP BY`` would silently re-break the Postgres deployment.
+
+	- queries.item_query / get_project_name: Locate() ranking wrapped in Lower() (case-fold)
+	- pick_list.get_pending_work_orders: WO-name Locate() ranking wrapped in Lower()
+	- pick_list.get_pick_list_query: joined Sales Order customer added to GROUP BY
+	- pos_invoice.validate_return_items_qty: returned-serial lookup case-folds both operands
+	- lead_conversion_time.get_communication_details: empty first-contact result guarded
+	"""
+
+	def _src(self, fn):
+		return inspect.getsource(fn)
+
+	def test_item_query_orderby_is_case_folded(self):
+		from erpnext.controllers import queries
+
+		src = self._src(queries.item_query)
+		self.assertIn(
+			"Locate(Lower(", src, "@dokos Postgres parity: item_query ranking must Lower() both operands"
+		)
+
+	def test_get_project_name_orderby_is_case_folded(self):
+		from erpnext.controllers import queries
+
+		src = self._src(queries.get_project_name)
+		self.assertIn(
+			"Locate(Lower(",
+			src,
+			"@dokos Postgres parity: get_project_name ranking must Lower() both operands",
+		)
+
+	def test_pending_work_orders_orderby_is_case_folded(self):
+		from erpnext.stock.doctype.pick_list import pick_list
+
+		src = self._src(pick_list.get_pending_work_orders)
+		self.assertIn(
+			"Locate(Lower(",
+			src,
+			"@dokos Postgres parity: get_pending_work_orders ranking must Lower() both operands",
+		)
+
+	def test_pick_list_query_groups_joined_customer(self):
+		from erpnext.stock.doctype.pick_list import pick_list
+
+		src = self._src(pick_list.get_pick_list_query)
+		# the joined Sales Order column must be in the GROUP BY, not selected bare under
+		# GROUP BY pick_list.name (Postgres rejects that).
+		self.assertIn(
+			"groupby(PICK_LIST.name, SALES_ORDER.customer)",
+			src,
+			"@dokos Postgres parity: get_pick_list_query must group by the joined SALES_ORDER.customer",
+		)
+
+	def test_pos_returned_serial_lookup_is_case_folded(self):
+		from erpnext.accounts.doctype.pos_invoice.pos_invoice import POSInvoice
+
+		src = self._src(POSInvoice.validate_return_items_qty)
+		self.assertIn(
+			"Lower(POI.serial_no)",
+			src,
+			"@dokos Postgres parity: returned-serial lookup must Lower() the stored serial_no",
+		)
+
+	def test_lead_conversion_guards_empty_first_contact(self):
+		from erpnext.crm.report.lead_conversion_time import lead_conversion_time
+
+		src = self._src(lead_conversion_time.get_communication_details)
+		# without the guard, `frappe.db.sql(...)[0][0]` raises IndexError when a contact has
+		# no Communication row -> the whole report 500s.
+		self.assertIn(
+			"if first_contact else None",
+			src,
+			"empty first-contact result must be guarded before indexing (no IndexError)",
+		)
 
 
 # --------------------------------------------------------------------------------------
