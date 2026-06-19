@@ -2423,6 +2423,11 @@ class QueryPaymentLedger:
 				Max(ple.cost_center).as_("cost_center"),
 				Sum(ple.amount).as_("amount"),
 				Sum(ple.amount_in_account_currency).as_("amount_in_account_currency"),
+				# @dokos: keep is_advance on the "vouchers" CTE — update_voucher_outstanding reads it
+				# (Table("vouchers").is_advance below) to skip the outstanding-amount update for advance
+				# vouchers. Wrapped in Max() like the other constant-per-group columns so the projection
+				# stays valid on postgres.
+				Max(ple.is_advance).as_("is_advance"),  # @dokos
 				Max(ple.remarks).as_("remarks"),
 			)
 			.where(ple.delinked == 0)

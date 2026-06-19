@@ -90,6 +90,9 @@ Postgres link/search query parity (PR #56105) — only manifest on Postgres
 - POS returned-serial lookup case-folds serial_no              -> HERE (TestDokosPostgresQueryParity)
 - lead_conversion_time guards empty first-contact result       -> HERE (TestDokosPostgresQueryParity)
 
+Accounts query-builder port (PR #56111)
+- QueryPaymentLedger projects is_advance onto outstanding rows -> HERE (TestDokosQueryPaymentLedgerIsAdvance)
+
 Item / pricing dashboard
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query -> HERE (TestDokosItemPricingDashboard)
 
@@ -997,6 +1000,42 @@ class TestDokosAccountsPostgresPort(ERPNextTestSuite):
 			self.assertEqual(
 				src.count(f"\ndef {name}("), 1, f"{name} should be defined exactly once (merge duplicated it)"
 			)
+
+
+class TestDokosQueryPaymentLedgerIsAdvance(ERPNextTestSuite):
+	"""@dokos: QueryPaymentLedger surfaces ``is_advance`` on every voucher-outstanding row so
+	``update_voucher_outstanding`` can skip the outstanding-amount update for advance vouchers
+	(utils.py: ``if outstanding.get("is_advance"): return  # @dokos``).
+
+	The accounts query-builder / postgres port (PR #56111) wrapped every constant-per-group
+	column of ``query_voucher_amount`` in ``Max()`` for postgres GROUP BY validity, but dropped
+	the ``ple.is_advance`` column entirely -- while the combining CTE still selected
+	``Table("vouchers").is_advance``. The "vouchers" CTE no longer projected that column, so the
+	query failed at runtime ("Unknown column 'vouchers.is_advance'") for every payment /
+	cancellation touching an OUTSTANDING_DOCTYPE (mode A: dropped tagged block, live call site)."""
+
+	def test_voucher_outstandings_query_runs(self):
+		# Execution guard: even with no matching ledger entries the CTE SQL is still built and
+		# run, so a dangling `vouchers.is_advance` reference raises a DB error right here. Before
+		# the fix this test errored; after it the query executes cleanly.
+		from erpnext.accounts.utils import QueryPaymentLedger
+
+		ple = frappe.qb.DocType("Payment Ledger Entry")
+		query = QueryPaymentLedger()
+		vouchers = [frappe._dict({"voucher_type": "Sales Invoice", "voucher_no": "DOKOS-NONEXISTENT-INV"})]
+		rows = query.get_voucher_outstandings(vouchers, common_filter=[ple.party_type == "Customer"])
+		# is_advance is part of the projection, so any returned row carries it for the @dokos guard
+		for row in rows:
+			self.assertIn("is_advance", row)
+
+	def test_query_voucher_amount_projects_is_advance(self):
+		# Structural guard: the "vouchers" CTE source (query_voucher_amount) must select is_advance,
+		# otherwise the Table("vouchers").is_advance reference it feeds is dangling.
+		from erpnext.accounts import utils
+
+		src = inspect.getsource(utils.QueryPaymentLedger.query_for_outstanding)
+		self.assertIn("Max(ple.is_advance)", src)
+		self.assertIn('Table("vouchers").is_advance', src)
 
 
 class TestDokosItemPricingDashboard(ERPNextTestSuite):

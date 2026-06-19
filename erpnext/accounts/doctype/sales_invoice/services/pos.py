@@ -390,7 +390,7 @@ def get_mode_of_payments_info(mode_of_payments: list, company: str) -> dict:
 	ModeOfPaymentAccount = frappe.qb.DocType("Mode of Payment Account")
 	ModeOfPayment = frappe.qb.DocType("Mode of Payment")
 
-	query = (
+	data = (
 		frappe.qb.from_(ModeOfPaymentAccount)
 		.join(ModeOfPayment)
 		.on(ModeOfPaymentAccount.parent == ModeOfPayment.name)
@@ -404,7 +404,7 @@ def get_mode_of_payments_info(mode_of_payments: list, company: str) -> dict:
 		.where(ModeOfPayment.name.isin(mode_of_payments))
 		# group by all selected columns so postgres accepts it (one row per mode of payment)
 		.groupby(ModeOfPaymentAccount.default_account, ModeOfPaymentAccount.parent, ModeOfPayment.type)
-	)
+	).run(as_dict=True)
 	return {row.get("mop"): row for row in data}
 
 
