@@ -20,7 +20,7 @@ class TestSupportIndex(ERPNextTestSuite):
 		).insert(ignore_permissions=True)
 		return category.name
 
-	def make_help_article(self, category, route, title, content, published=1):
+	def make_help_article(self, category, route, title, content, published=1, login_required=0):
 		article = frappe.get_doc(
 			{
 				"doctype": "Help Article",
@@ -29,6 +29,7 @@ class TestSupportIndex(ERPNextTestSuite):
 				"content": content,
 				"route": route,
 				"published": published,
+				"login_required": login_required,
 			}
 		).insert(ignore_permissions=True)
 		return article.name
@@ -62,7 +63,7 @@ class TestSupportIndex(ERPNextTestSuite):
 		self.seed_page_views(route_hi, 3)
 		self.seed_page_views(route_lo, 1)
 
-		results = get_favorite_articles_by_page_view()
+		results = get_favorite_articles_by_page_view(logged_in=True)
 
 		by_route = {row.route: row for row in results if row.route in (route_hi, route_lo)}
 
@@ -87,3 +88,24 @@ class TestSupportIndex(ERPNextTestSuite):
 			[route_hi, route_lo],
 			"Results not ordered by page-view count descending",
 		)
+
+	def test_login_required_articles_hidden_for_anonymous(self):
+		# A login-gated article that is heavily viewed must NOT surface for anonymous
+		# (Guest) visitors. The port had dropped the `login_required = 0` predicate,
+		# leaking gated content into the public favorites widget.
+		category = self.make_help_category()
+		route_gated = "support-gated-" + random_string(10)
+		self.make_help_article(
+			category,
+			route_gated,
+			"Gated Article",
+			"<p>Members only</p>",
+			login_required=1,
+		)
+		self.seed_page_views(route_gated, 5)
+
+		anon_routes = [row.route for row in get_favorite_articles_by_page_view(logged_in=False)]
+		self.assertNotIn(route_gated, anon_routes, "login-gated article leaked to anonymous favorites")
+
+		logged_in_routes = [row.route for row in get_favorite_articles_by_page_view(logged_in=True)]
+		self.assertIn(route_gated, logged_in_routes, "login-gated article hidden from logged-in favorites")

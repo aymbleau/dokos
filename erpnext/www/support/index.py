@@ -36,10 +36,10 @@ def get_context(context):
 	context.help_article_list = get_help_article_list(logged_in)
 
 
-def get_favorite_articles_by_page_view():
+def get_favorite_articles_by_page_view(logged_in):
 	ha = frappe.qb.DocType("Help Article")
 	wpv = frappe.qb.DocType("Web Page View")
-	return (
+	query = (
 		frappe.qb.from_(ha)
 		.inner_join(wpv)
 		.on(ha.route == wpv.path)
@@ -57,8 +57,11 @@ def get_favorite_articles_by_page_view():
 		.groupby(ha.route)
 		.orderby(Count(ha.route), order=frappe.qb.desc)
 		.limit(6)
-		.run(as_dict=True)
 	)
+	if not logged_in:
+		# anonymous visitors must not see login-gated articles in the favorites widget
+		query = query.where(ha.login_required == 0)
+	return query.run(as_dict=True)
 
 
 def get_favorite_articles(favorite_articles):
