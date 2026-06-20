@@ -134,9 +134,15 @@ class StripeReconciliation:
 				transaction["charge"] = self.stripe_settings.stripe.Charge.retrieve(transaction.get("source"))
 
 	def get_corresponding_documents(self):
+		# Expense Claim ships with the optional hrms app; skip doctypes that aren't installed
+		doctypes = [
+			d
+			for d in ["Payment Entry", "Sales Invoice", "Purchase Invoice", "Expense Claim"]
+			if frappe.db.exists("DocType", d)
+		]
 		for transaction in self.filtered_payout.get("transactions"):
 			if transaction.get("type") in RECONCILABLE_TRANSACTION_TYPES:
-				for doctype in ["Payment Entry", "Sales Invoice", "Purchase Invoice", "Expense Claim"]:
+				for doctype in doctypes:
 					reference_field = self.get_reference_field(doctype)
 					filters = {
 						"unreconciled_amount": ("!=", 0),
