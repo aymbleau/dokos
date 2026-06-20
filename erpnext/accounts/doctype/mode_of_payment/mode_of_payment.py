@@ -73,6 +73,16 @@ class ModeofPayment(Document):
 				return account.default_account
 
 
+@frappe.whitelist()
+def get_fee_account(mode_of_payment, company):  # @dokos
+	"""Return the bank charges (fee) account configured for a company on a Mode of Payment."""
+	return frappe.db.get_value(
+		"Mode of Payment Account",
+		{"parent": mode_of_payment, "company": company},
+		"fee_account",
+	)
+
+
 def get_authorized_modes_of_payment(company=None):
 	mode_of_payment = frappe.qb.DocType("Mode of Payment")
 	mode_of_payment_account = frappe.qb.DocType("Mode of Payment Account")

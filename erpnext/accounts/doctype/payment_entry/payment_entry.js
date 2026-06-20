@@ -1169,10 +1169,9 @@ frappe.ui.form.on("Payment Entry", {
 		let deductions_to_consider = 0;
 
 		for (const row of frm.doc.deductions || []) {
-			// @dokos: rows that absorb part of the exchange gain/loss reduce the auto FX
-			// row, not the unallocated amount, so exclude them here too.
-			if (!row.is_exchange_gain_loss && !row.auto_calculate_exchange_gain_loss)
-				deductions_to_consider += flt(row.amount);
+			// @dokos: only the auto exchange gain/loss row is excluded here; every other
+			// deduction (e.g. bank charges) is a real outflow that reduces unallocated.
+			if (!row.is_exchange_gain_loss) deductions_to_consider += flt(row.amount);
 		}
 		const included_taxes = get_included_taxes(frm);
 
@@ -1303,14 +1302,31 @@ frappe.ui.form.on("Payment Entry", {
 	set_exchange_gain_loss_deduction: async function (frm) {
 		// wait for allocate_party_amount_against_ref_docs to finish
 		await frappe.after_ajax();
-		const base_paid_amount = frm.doc.base_paid_amount || 0;
-		const base_received_amount = frm.doc.base_received_amount || 0;
-		// @dokos: residual after user rows that absorb part of the FX difference (e.g. bank fees)
-		const absorbed_exchange_gain_loss = (frm.doc.deductions || [])
-			.filter((d) => d.auto_calculate_exchange_gain_loss)
+		// @dokos: the exchange gain/loss row is the balancing figure -- it absorbs only the
+		// residual difference that remains after every other (non-FX) deduction such as bank
+		// charges. Mirror set_difference_amount() / the server-side set_exchange_gain_loss() so
+		// difference_amount nets to zero.
+		const base_unallocated_amount =
+			flt(frm.doc.unallocated_amount) *
+			(frm.doc.payment_type == "Receive" ? frm.doc.source_exchange_rate : frm.doc.target_exchange_rate);
+		const base_party_amount = flt(frm.doc.base_total_allocated_amount) + base_unallocated_amount;
+		const included_taxes = get_included_taxes(frm);
+
+		let difference = 0;
+		if (frm.doc.payment_type == "Receive") {
+			difference = base_party_amount - flt(frm.doc.base_received_amount) + included_taxes;
+		} else if (frm.doc.payment_type == "Pay") {
+			difference = flt(frm.doc.base_paid_amount) - base_party_amount - included_taxes;
+		} else {
+			difference = flt(frm.doc.base_paid_amount) - flt(frm.doc.base_received_amount) - included_taxes;
+		}
+
+		const non_exchange_deductions = (frm.doc.deductions || [])
+			.filter((d) => !d.is_exchange_gain_loss)
 			.reduce((total, d) => total + flt(d.amount), 0);
+
 		const exchange_gain_loss = flt(
-			base_paid_amount - base_received_amount - absorbed_exchange_gain_loss,
+			difference - non_exchange_deductions,
 			get_deduction_amount_precision()
 		);
 
@@ -1885,12 +1901,6 @@ frappe.ui.form.on("Payment Entry Deduction", {
 
 	amount: async function (frm) {
 		// @dokos: an absorbing row changing recomputes the residual FX row before unallocated
-		await frm.events.set_exchange_gain_loss_deduction(frm);
-		frm.events.set_unallocated_amount(frm);
-	},
-
-	auto_calculate_exchange_gain_loss: async function (frm) {
-		// @dokos
 		await frm.events.set_exchange_gain_loss_deduction(frm);
 		frm.events.set_unallocated_amount(frm);
 	},
