@@ -9,12 +9,13 @@ from erpnext.utilities.transaction_base import delete_events
 
 
 class TestDeleteEvents(ERPNextTestSuite):
-	def _make_event(self, reference_doctype, reference_docname):
-		# Insert a bare Event, then attach the Event Participants child row directly.
-		# reference_docname is a Dynamic Link that would otherwise be validated against a
-		# real target doc on save; db_insert keeps the test self-contained with arbitrary
-		# (random, guaranteed-unique) docnames while still populating exactly the columns
-		# delete_events joins/filters on (parent, reference_doctype, reference_docname).
+	def _make_event(self, link_doctype, link_name):
+		# Insert a bare Event, then attach the Dynamic Link child row directly.
+		# An Event references its related document through its `links` child table
+		# (a Table of "Dynamic Link", keyed by link_doctype / link_name) -- this is the
+		# exact (parent, link_doctype, link_name) shape delete_events joins/filters on.
+		# db_insert with a random, guaranteed-unique link_name keeps the test
+		# self-contained without needing a real target document.
 		event = frappe.get_doc(
 			{
 				"doctype": "Event",
@@ -24,21 +25,21 @@ class TestDeleteEvents(ERPNextTestSuite):
 			}
 		).insert(ignore_permissions=True)
 
-		participant = frappe.new_doc("Event Participants")
-		participant.name = frappe.generate_hash(length=10)
-		participant.flags.name_set = True
-		participant.parent = event.name
-		participant.parenttype = "Event"
-		participant.parentfield = "event_participants"
-		participant.idx = 1
-		participant.reference_doctype = reference_doctype
-		participant.reference_docname = reference_docname
-		participant.db_insert()
+		link = frappe.new_doc("Dynamic Link")
+		link.name = frappe.generate_hash(length=10)
+		link.flags.name_set = True
+		link.parent = event.name
+		link.parenttype = "Event"
+		link.parentfield = "links"
+		link.idx = 1
+		link.link_doctype = link_doctype
+		link.link_name = link_name
+		link.db_insert()
 
 		return event.name
 
 	def test_delete_events_removes_matching_and_keeps_others(self):
-		# Two distinct, real reference_docnames so the filter has something to discriminate on.
+		# Two distinct, real link_names so the filter has something to discriminate on.
 		match_name = "Match " + random_string(10)
 		other_name = "Other " + random_string(10)
 		event_match = self._make_event("Customer", match_name)
@@ -50,8 +51,8 @@ class TestDeleteEvents(ERPNextTestSuite):
 
 		delete_events("Customer", match_name)
 
-		# Only the Event whose participant matches BOTH reference_doctype and
-		# reference_docname must be deleted.
+		# Only the Event whose Dynamic Link matches BOTH link_doctype and
+		# link_name must be deleted.
 		self.assertFalse(frappe.db.exists("Event", event_match))
 		self.assertTrue(frappe.db.exists("Event", event_other))
 
@@ -64,8 +65,8 @@ class TestDeleteEvents(ERPNextTestSuite):
 
 		self.assertTrue(frappe.db.exists("Event", event))
 
-	def test_delete_events_distinguishes_reference_doctype(self):
-		# Same docname under two different reference_doctypes: only the queried doctype
+	def test_delete_events_distinguishes_link_doctype(self):
+		# Same link_name under two different link_doctypes: only the queried doctype
 		# is deleted, proving both predicates are ANDed together.
 		shared_name = "Shared " + random_string(10)
 		event_customer = self._make_event("Customer", shared_name)
