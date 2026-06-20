@@ -111,12 +111,10 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 
 		if (doc.docstatus == 1 && doc.outstanding_amount != 0 && frappe.model.can_create("Payment Entry")) {
 			// @dokos
-			// Quick panel for normal payment receipt; full form accessible from inside the panel
-			this.frm.add_custom_button(__("Payment"), () => this.open_quick_payment_panel(), __("Create"));
-			this.frm.page.set_inner_btn_group_as_primary(__("Create"));
-		} else if (doc.docstatus == 1 && doc.outstanding_amount < 0) {
-			// Negative outstanding (e.g. overpayment / credit note): go straight to full form
-			this.frm.add_custom_button(__("Payment"), () => this.make_payment_entry(), __("Create"));
+			// Quick panel handles both normal receipts and credit-note refunds
+			// (negative outstanding); the full form stays accessible from inside the panel.
+			const label = doc.outstanding_amount < 0 ? __("Refund") : __("Payment");
+			this.frm.add_custom_button(label, () => this.open_quick_payment_panel(), __("Create"));
 			this.frm.page.set_inner_btn_group_as_primary(__("Create"));
 		}
 
