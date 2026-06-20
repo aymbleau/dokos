@@ -120,6 +120,14 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional          -> HERE (TestDokosFranceRegional)
 - France VAT-on-payments templates in country_wise_tax.json  -> HERE (TestDokosFranceRegional)
 - End-to-end France VAT-on-payments GL                       -> regional/france/tests/test_vat.py
+
+Postgres query-builder port (PR #56178) — drift caught & fixed during the port
+- delete_events joins the Event `links` Dynamic Link child, NOT a phantom
+  "Event Participants.reference_doctype/docname" (nonexistent columns -> crash) -> utilities/test_transaction_base.py
+- support get_favorite_articles_by_page_view keeps `logged_in` (call-site arity)
+  and re-applies login_required=0 so gated articles stay hidden from Guests   -> www/support/test_support_index.py
+- QualityProcedure.on_trash forwards allow_root_deletion (re-tagged @dokos)    -> inline # @dokos in quality_management/.../quality_procedure.py
+- rename_tool get_doctypes keeps translation-aware sort (sorted key=_())       -> inline comment in utilities/doctype/rename_tool/rename_tool.py
 """
 
 import contextlib
@@ -694,11 +702,16 @@ class TestDokosDownPayment(ERPNextTestSuite):
 		def _income_gl_entry(doc):
 			composer = SalesInvoiceGLComposer(doc)
 			gl_entries = []
-			with patch.object(
-				composer, "get_gl_dict", side_effect=lambda *a, **k: frappe._dict(party_type=None, party=None)
-			), patch(
-				"erpnext.accounts.doctype.sales_invoice.services.gl_composer.get_account_currency",
-				return_value="INR",
+			with (
+				patch.object(
+					composer,
+					"get_gl_dict",
+					side_effect=lambda *a, **k: frappe._dict(party_type=None, party=None),
+				),
+				patch(
+					"erpnext.accounts.doctype.sales_invoice.services.gl_composer.get_account_currency",
+					return_value="INR",
+				),
 			):
 				composer._append_item_income_gl_entry(item, gl_entries, _FakeTaxService(), False)
 			return gl_entries[0]
@@ -770,9 +783,12 @@ class TestDokosPurchaseInvoiceExpenseAccount(ERPNextTestSuite):
 		)
 		doc.get = lambda key, default=None: getattr(doc, key, default)
 
-		with patch("erpnext.is_perpetual_inventory_enabled", return_value=False), patch(
-			"erpnext.accounts.doctype.purchase_invoice.services.expense_account.get_party_account",
-			return_value="_Test Payable - _TC",
+		with (
+			patch("erpnext.is_perpetual_inventory_enabled", return_value=False),
+			patch(
+				"erpnext.accounts.doctype.purchase_invoice.services.expense_account.get_party_account",
+				return_value="_Test Payable - _TC",
+			),
 		):
 			ExpenseAccountService(doc).set_expense_account(for_validate=True)
 
@@ -906,10 +922,11 @@ class TestDokosCostCenterMerge(ERPNextTestSuite):
 	def test_merge_skips_duplicate_number_validation(self):
 		from erpnext.accounts import utils
 
-		with patch.object(utils, "validate_field_number") as vfn, patch.object(
-			utils, "get_autoname_with_number", return_value="_Dokos CC"
-		), patch.object(utils.frappe.db, "set_value"), patch.object(
-			utils.frappe, "has_permission", return_value=True
+		with (
+			patch.object(utils, "validate_field_number") as vfn,
+			patch.object(utils, "get_autoname_with_number", return_value="_Dokos CC"),
+			patch.object(utils.frappe.db, "set_value"),
+			patch.object(utils.frappe, "has_permission", return_value=True),
 		):
 			# merge=True -> validation skipped so the merge target's shared number passes
 			utils.update_cost_center("_Dokos CC", "CC", "1", "_Test Company", merge=True)
@@ -934,9 +951,11 @@ class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
 	def test_refresh_scorecards_enqueues_the_method_on_the_long_queue(self):
 		from erpnext.buying.doctype.supplier_scorecard import supplier_scorecard as scmod
 
-		with patch.object(scmod.frappe, "get_list", return_value=["_Test Scorecard"]), patch.object(
-			scmod.frappe, "enqueue_doc"
-		) as enqueue_doc, patch.object(scmod.frappe, "get_doc") as get_doc:
+		with (
+			patch.object(scmod.frappe, "get_list", return_value=["_Test Scorecard"]),
+			patch.object(scmod.frappe, "enqueue_doc") as enqueue_doc,
+			patch.object(scmod.frappe, "get_doc") as get_doc,
+		):
 			scmod.refresh_scorecards()
 
 			# work is backgrounded on the long queue, not run inline in the scheduler tick

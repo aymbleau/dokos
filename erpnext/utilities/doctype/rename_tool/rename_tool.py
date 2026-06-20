@@ -30,9 +30,10 @@ class RenameTool(Document):
 @frappe.whitelist()
 @deprecated
 def get_doctypes():
-	return frappe.get_all(
-		"DocType", filters={"allow_rename": 1, "module": ["!=", "Core"]}, order_by="name", pluck="name"
-	)
+	doctypes = frappe.get_all("DocType", filters={"allow_rename": 1, "module": ["!=", "Core"]}, pluck="name")
+	# sort by the translated label so the dropdown is alphabetical in the user's language
+	# (an order_by="name" in the query would sort by the untranslated identifier instead)
+	return sorted(doctypes, key=lambda x: _(x))
 
 
 @frappe.whitelist()
