@@ -103,6 +103,7 @@ CRM query-builder port (PR #56125)
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
+- POS get_items keeps the @dokos validate_email_address import -> HERE (TestDokosPOSCustomerEmailValidation)
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
@@ -806,7 +807,25 @@ class TestDokosPOSCustomerEmailValidation(ERPNextTestSuite):
 	validate_email_address(value, throw=False):` guard with an unconditional
 	set_primary_phone_no_email("email_ids", value), so an invalid string typed in the POS
 	customer panel would be written straight onto the Contact. These guard the restored
-	silent-skip-on-invalid behaviour."""
+	silent-skip-on-invalid behaviour.
+
+	The postgres query-builder port of get_items (PR #56153, commit 423a3c7f43) hit the same
+	@dokos block from the other side: it dropped `validate_email_address` from the
+	`from frappe.utils import ...` line (upstream no longer needs it) while the @dokos guard at
+	the email branch still calls it -> NameError on every POS customer email save (mode A:
+	dangling reference). test_module_imports_validate_email_address guards the import cheaply."""
+
+	def test_module_imports_validate_email_address(self):
+		# mode A: set_customer_info's @dokos email guard calls validate_email_address; the
+		# postgres port dropped it from the imports, leaving a dangling reference. A name
+		# lookup in the module namespace catches the drop without any Customer/Contact fixtures.
+		from erpnext.selling.page.point_of_sale import point_of_sale
+
+		self.assertTrue(
+			callable(getattr(point_of_sale, "validate_email_address", None)),
+			"point_of_sale must import validate_email_address (# @dokos): set_customer_info "
+			"calls it to skip invalid emails; dropping the import NameErrors on email save",
+		)
 
 	def test_invalid_email_is_not_persisted(self):
 		from erpnext.selling.page.point_of_sale.point_of_sale import set_customer_info
