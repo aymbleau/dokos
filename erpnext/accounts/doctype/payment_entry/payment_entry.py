@@ -1117,9 +1117,9 @@ class PaymentEntry(AccountsController):
 		deductions_to_consider = sum(
 			flt(d.amount)
 			for d in self.get("deductions")
-			# @dokos: rows that absorb part of the exchange gain/loss reduce the auto FX
-			# row, not the unallocated amount, so exclude them here too.
-			if not d.is_exchange_gain_loss and not d.auto_calculate_exchange_gain_loss
+			# @dokos: only the auto exchange gain/loss row is excluded here; every other
+			# deduction (e.g. bank charges) is a real outflow that reduces unallocated.
+			if not d.is_exchange_gain_loss
 		)
 		included_taxes = self.get_included_taxes()
 
@@ -1157,10 +1157,10 @@ class PaymentEntry(AccountsController):
 	def set_exchange_gain_loss(self):
 		# @dokos: the auto exchange-gain/loss row is the balancing figure. It must absorb only
 		# the residual difference between cash and the settled party amount that remains *after*
-		# every other (non-FX) deduction row. This covers both plain bank charges and rows the
-		# user flags `auto_calculate_exchange_gain_loss` to split the FX difference across several
-		# accounts (e.g. bank fees) -- both are ordinary `deductions` here, so subtracting them
-		# keeps the payment balanced. Computing the row from base_paid - base_received alone
+		# every other (non-FX) deduction row, e.g. bank charges. Those rows are ordinary
+		# `deductions` here, so subtracting them keeps the payment balanced and lets the FX
+		# difference be split across accounts without any extra flag. Computing the row from
+		# base_paid - base_received alone
 		# double-counts those deductions and leaves a non-zero difference_amount, which blocks
 		# submission of multi-currency payments that carry bank charges. Mirror
 		# set_difference_amount() so the two stay consistent and difference_amount nets to zero.
