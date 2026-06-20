@@ -9,6 +9,12 @@ from frappe.utils import cint, getdate
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
 
+# Stripe emits a different balance transaction type depending on the payment method:
+# "charge" for card payments (charge id `ch_...`) and "payment" for local/bank debit
+# methods such as SEPA Direct Debit and ACH (charge id `py_...`). Both carry a charge
+# whose `payment_intent` matches the Payment Entry reference, so both must be reconciled.
+RECONCILABLE_TRANSACTION_TYPES = ("charge", "payment")
+
 
 def reconcile_stripe_payouts(bank_transactions):
 	stripe_transactions = [
@@ -124,13 +130,19 @@ class StripeReconciliation:
 
 	def get_invoices_references(self):
 		for transaction in self.filtered_payout.get("transactions"):
-			if transaction.get("type") == "charge":
+			if transaction.get("type") in RECONCILABLE_TRANSACTION_TYPES:
 				transaction["charge"] = self.stripe_settings.stripe.Charge.retrieve(transaction.get("source"))
 
 	def get_corresponding_documents(self):
+		# Expense Claim ships with the optional hrms app; skip doctypes that aren't installed
+		doctypes = [
+			d
+			for d in ["Payment Entry", "Sales Invoice", "Purchase Invoice", "Expense Claim"]
+			if frappe.db.exists("DocType", d)
+		]
 		for transaction in self.filtered_payout.get("transactions"):
-			if transaction.get("type") == "charge":
-				for doctype in ["Payment Entry", "Sales Invoice", "Purchase Invoice", "Expense Claim"]:
+			if transaction.get("type") in RECONCILABLE_TRANSACTION_TYPES:
+				for doctype in doctypes:
 					reference_field = self.get_reference_field(doctype)
 					filters = {
 						"unreconciled_amount": ("!=", 0),
