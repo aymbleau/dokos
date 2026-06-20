@@ -99,6 +99,10 @@ Postgres link/search query parity (PR #56105) — only manifest on Postgres
 Accounts query-builder port (PR #56111)
 - QueryPaymentLedger projects is_advance onto outstanding rows -> HERE (TestDokosQueryPaymentLedgerIsAdvance)
 
+patches.txt integrity (port clobber hotspot, PR #56032)
+- every patches.txt entry resolves to an importable module     -> HERE (TestDokosPatchesTxtIntegrity)
+- dokos remove_invalid_navbar_items patch stays listed         -> HERE (TestDokosPatchesTxtIntegrity)
+
 Item / pricing dashboard
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query -> HERE (TestDokosItemPricingDashboard)
 
@@ -1490,6 +1494,58 @@ class TestDokosTransactionDeletionRecordRemoved(ERPNextTestSuite):
 			os.path.exists(path),
 			"@dokos: the 'Transaction Deletion Record' controller is removed in Dokos (commit "
 			"cdba81bb4d); an upstream port re-introduced it as a dead orphan. Do not restore it.",
+		)
+
+
+class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
+	"""patches.txt is a notorious merge-conflict / port-clobber hotspot.
+
+	Porting an upstream PR (here the serial/batch index perf PR #56032) repeatedly drags
+	along *unrelated* patches.txt lines from whatever base the port was generated on, while
+	silently dropping dokos entries. On ft-pr-56032 the tail had picked up two subscription
+	patches from the still-unmerged feat #55617 (``migrate_subscription_generate_invoice_at``
+	and ``rename_subscription_billing_period_fields``) whose module files do NOT exist on
+	develop -> ``bench migrate`` crashes with ModuleNotFoundError. At the same time the dokos
+	``remove_invalid_navbar_items`` patch (file present, fixes a real label-less navbar row)
+	had its entry dropped, so it would silently stop running.
+
+	These two tests don't target one patch: they enforce the *invariant* that protects the
+	whole family of ports -- every listed patch must be importable, and the dokos navbar
+	patch must stay listed. Same clobber pattern as project_upstream_port_doctype_clobber."""
+
+	def test_every_patch_entry_resolves_to_a_module(self):
+		# mode A: a patches.txt line with no module file = ModuleNotFoundError on migrate.
+		import importlib.util
+		import os
+
+		patches_txt = os.path.join(frappe.get_app_path("erpnext"), "patches.txt")
+		missing = []
+		with open(patches_txt) as f:
+			for raw in f:
+				line = raw.split("#", 1)[0].strip()
+				if not line or line.startswith("["):
+					continue
+				# patch entries are dotted module paths (optionally "module.execute" / "module function")
+				module = line.split()[0].split(":")[0]
+				if not module.startswith("erpnext."):
+					continue
+				if importlib.util.find_spec(module) is None:
+					missing.append(module)
+		self.assertEqual(
+			missing, [], f"patches.txt references patch modules with no file (would crash migrate): {missing}"
+		)
+
+	def test_dokos_navbar_patch_still_listed(self):
+		# the dokos remove_invalid_navbar_items entry must not be dropped by a port.
+		import os
+
+		patches_txt = os.path.join(frappe.get_app_path("erpnext"), "patches.txt")
+		with open(patches_txt) as f:
+			content = f.read()
+		self.assertIn(
+			"erpnext.patches.v16_0.remove_invalid_navbar_items",
+			content,
+			"@dokos remove_invalid_navbar_items patch dropped from patches.txt by a port",
 		)
 
 # --------------------------------------------------------------------------------------
