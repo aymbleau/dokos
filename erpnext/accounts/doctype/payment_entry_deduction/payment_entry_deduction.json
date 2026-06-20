@@ -10,6 +10,7 @@
   "amount",
   "column_break_2",
   "is_exchange_gain_loss",
+  "auto_calculate_exchange_gain_loss",
   "description"
  ],
  "fields": [
@@ -55,12 +56,19 @@
    "fieldtype": "Check",
    "label": "Is Exchange Gain / Loss?",
    "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "@dokos: If checked, this deduction's amount is subtracted from the auto Exchange Gain / Loss line (instead of changing the unallocated amount), so the exchange difference can be split across several accounts (e.g. bank fees).",
+   "fieldname": "auto_calculate_exchange_gain_loss",
+   "fieldtype": "Check",
+   "label": "Auto Calculate Exchange Gain / Loss"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-03-11 14:26:11.312950",
+ "modified": "2026-06-19 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Entry Deduction",
