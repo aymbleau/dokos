@@ -84,6 +84,11 @@ Test infrastructure (@dokos test helpers ported away by upstream test refactors)
 Postgres query-builder port (PR #56051)
 - Share Ledger shareholder constraint stays conditional      -> HERE (TestDokosShareLedgerPort)
 
+Postgres query-builder port (PR #56134) — Setup/Utilities/Templates/Regional
+- product.get_price keeps IfNull/DocType/nowdate imports (@dokos company/customer pricing) -> HERE (TestDokosUtilitiesProductPort)
+- "Transaction Deletion Record" doctype stays removed in Dokos              -> HERE (TestDokosTransactionDeletionRecordRemoved)
+- Company.on_trash does not delete the removed Transaction Deletion Record  -> HERE (TestDokosTransactionDeletionRecordRemoved)
+
 Postgres link/search query parity (PR #56105) — only manifest on Postgres
 - item_query / get_project_name Locate() ranking case-folded  -> HERE (TestDokosPostgresQueryParity)
 - pick_list pending-WO Locate() ranking case-folded            -> HERE (TestDokosPostgresQueryParity)
@@ -1016,6 +1021,48 @@ class TestDokosShareLedgerPort(ERPNextTestSuite):
 		)
 
 
+class TestDokosUtilitiesProductPort(ERPNextTestSuite):
+	"""@dokos: the Postgres query-builder port (PR #56134) rewrote several queries in
+	``erpnext/utilities/product.py`` to ``frappe.qb`` and pruned the now-"unused" imports
+	``IfNull`` / ``DocType`` (``frappe.query_builder``) and ``nowdate`` (``frappe.utils``).
+
+	Mode A (silent until runtime): ``get_price`` still references all three at module
+	level — ``DocType("Item Price")``, ``nowdate()``, and crucially ``IfNull(...)`` inside
+	the *@dokos company/customer-aware pricing block* (``filters[IfNull(IP.company, "")]``
+	and ``filters[IfNull(IP.customer, "")]``). Dropping the imports leaves the call sites
+	in place, so the first ``get_price`` call raises ``NameError`` and the dokos price
+	selection (company-/customer-scoped Item Price + ``company desc, customer desc`` order)
+	is dead. Compiles fine; explodes on the first portal/quotation price lookup."""
+
+	def test_get_price_imports_are_bound(self):
+		from erpnext.utilities import product
+
+		# These three names are used by get_price (lines: DocType -> Item Price qb,
+		# nowdate -> valid_from/valid_upto, IfNull -> the @dokos company/customer filters).
+		for name in ("DocType", "IfNull", "nowdate"):
+			self.assertTrue(
+				hasattr(product, name),
+				f"erpnext.utilities.product.{name} import dropped by the postgres port; "
+				"get_price() (incl. the @dokos company/customer pricing block) will NameError",
+			)
+
+	def test_get_price_function_globals_resolve(self):
+		# Discriminating beyond a bare import check: confirm every global name get_price
+		# actually references is resolvable in the module namespace (catches the dropped
+		# IfNull/DocType/nowdate without needing a DB round-trip).
+		from erpnext.utilities import product
+
+		referenced = product.get_price.__code__.co_names
+		module_ns = vars(product)
+		for name in ("DocType", "IfNull", "nowdate"):
+			if name in referenced:
+				self.assertIn(
+					name,
+					module_ns,
+					f"get_price references {name} but it is not imported in erpnext.utilities.product",
+				)
+
+
 class TestDokosAccountsPostgresPort(ERPNextTestSuite):
 	"""@dokos: the Postgres port of the accounts/payments queries (PR #56057) rewrote
 	several controllers from a standard-ERPNext base while porting raw SQL to the query
@@ -1399,6 +1446,51 @@ class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
 
 		result = get_timesheet_details(range="today")
 		self.assertIsInstance(result, dict)
+
+
+class TestDokosTransactionDeletionRecordRemoved(ERPNextTestSuite):
+	"""@dokos: the "Transaction Deletion Record" doctype is *deliberately removed* from
+	Dokos (commit cdba81bb4d "remove transaction deletion record file from Dokos"; the
+	controller, doctype JSON and the StatusUpdater hook entry in status_updater.py were all
+	dropped, the latter left as a ``# @dokos`` comment).
+
+	The Setup/Utilities/Templates/Regional Postgres query-builder port (PR #56134) -- while
+	legitimately porting raw SQL to the query builder -- was written against a standard
+	ERPNext base and resurrected the feature (mode A, reverse drop):
+
+	- it re-created ``transaction_deletion_record.py`` (1127 lines, no JSON / no ``__init__``,
+	  so a dead orphan), and
+	- it added a live ``frappe.db.delete("Transaction Deletion Record", {"company": ...})``
+	  to ``Company.on_trash``. Since the table does not exist in Dokos, deleting *any*
+	  company raises ``ProgrammingError: table "tabTransaction Deletion Record" does not
+	  exist`` -- a hard crash, only on the fork."""
+
+	def test_company_on_trash_does_not_delete_transaction_deletion_record(self):
+		# mode A (reverse drop): the upstream delete-call targets a table Dokos doesn't have.
+		from erpnext.setup.doctype.company.company import Company
+
+		source = inspect.getsource(Company.on_trash)
+		code_lines = [line.split("#", 1)[0] for line in source.splitlines()]
+		self.assertNotIn(
+			'frappe.db.delete("Transaction Deletion Record"',
+			"\n".join(code_lines),
+			"@dokos: Company.on_trash must not delete the removed 'Transaction Deletion Record' "
+			"doctype -- the table does not exist in Dokos and the delete raises on every company "
+			"deletion (see commit cdba81bb4d).",
+		)
+
+	def test_transaction_deletion_record_controller_stays_removed(self):
+		# re-introduction guard: the orphan controller file must not come back.
+		import os
+
+		path = frappe.get_app_path(
+			"erpnext", "setup", "doctype", "transaction_deletion_record", "transaction_deletion_record.py"
+		)
+		self.assertFalse(
+			os.path.exists(path),
+			"@dokos: the 'Transaction Deletion Record' controller is removed in Dokos (commit "
+			"cdba81bb4d); an upstream port re-introduced it as a dead orphan. Do not restore it.",
+		)
 
 # --------------------------------------------------------------------------------------
 # helpers

@@ -23,19 +23,17 @@ def get_context(context):
 
 def get_supplier():
 	doctype = frappe.form_dict.doctype
-	parties_doctype = (
-		"Request for Quotation Supplier" if doctype == "Request for Quotation" else doctype
-	)
+	parties_doctype = "Request for Quotation Supplier" if doctype == "Request for Quotation" else doctype
 	customers, suppliers = get_customers_suppliers(parties_doctype, frappe.session.user)
 	return suppliers[0] if suppliers else ""
 
 
 def check_supplier_has_docname_access(supplier):
 	status = True
-	if frappe.form_dict.name not in frappe.db.sql_list(
-		"""select parent from `tabRequest for Quotation Supplier`
-		where supplier = %s""",
-		(supplier,),
+	if frappe.form_dict.name not in frappe.get_all(
+		"Request for Quotation Supplier",
+		filters={"supplier": supplier},
+		pluck="parent",
 	):
 		status = False
 	return status
@@ -52,9 +50,7 @@ def update_supplier_details(context):
 	context.doc.currency = supplier_doc.default_currency or frappe.get_cached_value(
 		"Company", context.doc.company, "default_currency"
 	)
-	context.doc.currency_symbol = frappe.db.get_value(
-		"Currency", context.doc.currency, "symbol", cache=True
-	)
+	context.doc.currency_symbol = frappe.db.get_value("Currency", context.doc.currency, "symbol", cache=True)
 	context.doc.number_format = frappe.db.get_value(
 		"Currency", context.doc.currency, "number_format", cache=True
 	)
@@ -62,15 +58,17 @@ def update_supplier_details(context):
 
 
 def get_link_quotation(supplier, rfq):
-	quotation = frappe.db.sql(
-		""" select distinct `tabSupplier Quotation Item`.parent as name,
-		`tabSupplier Quotation`.status, `tabSupplier Quotation`.transaction_date from
-		`tabSupplier Quotation Item`, `tabSupplier Quotation` where `tabSupplier Quotation`.docstatus < 2 and
-		`tabSupplier Quotation Item`.request_for_quotation =%(name)s and
-		`tabSupplier Quotation Item`.parent = `tabSupplier Quotation`.name and
-		`tabSupplier Quotation`.supplier = %(supplier)s order by `tabSupplier Quotation`.creation desc""",
-		{"name": rfq, "supplier": supplier},
-		as_dict=1,
+	sqi = frappe.qb.DocType("Supplier Quotation Item")
+	sq = frappe.qb.DocType("Supplier Quotation")
+	quotation = (
+		frappe.qb.from_(sqi)
+		.inner_join(sq)
+		.on(sqi.parent == sq.name)
+		.select(sqi.parent.as_("name"), sq.status, sq.transaction_date, sq.creation)
+		.distinct()
+		.where((sq.docstatus < 2) & (sqi.request_for_quotation == rfq) & (sq.supplier == supplier))
+		.orderby(sq.creation, order=frappe.qb.desc)
+		.run(as_dict=1)
 	)
 
 	for data in quotation:
