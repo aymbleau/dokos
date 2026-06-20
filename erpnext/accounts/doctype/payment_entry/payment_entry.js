@@ -89,6 +89,7 @@ frappe.ui.form.on("Payment Entry", {
 				filters: {
 					is_company_account: 1,
 					company: frm.doc.company,
+					disabled: 0, // @dokos
 				},
 			};
 		});
@@ -1435,7 +1436,13 @@ frappe.ui.form.on("Payment Entry", {
 				fieldname: ["name"],
 			},
 			callback: async function (r) {
-				if (r.message) await frm.set_value("bank_account", r.message.name);
+				// @dokos: keep bank account aligned with the payment account, else clear it
+				if (r.message) {
+					await frm.set_value("bank_account", r.message.name);
+				} else if (frm.doc.bank_account) {
+					await frm.set_value("bank_account", "");
+				}
+				// @dokos
 
 				frm.set_company_bank_account_based_on_coa = false;
 			},
