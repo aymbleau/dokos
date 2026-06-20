@@ -635,19 +635,16 @@ class TransactionBase(StatusUpdater):
 
 
 def delete_events(ref_type, ref_name):
+	event = frappe.qb.DocType("Event")
+	dynamic_link = frappe.qb.DocType("Dynamic Link")
 	events = (
-		frappe.db.sql_list(
-			""" SELECT
-			distinct `tabEvent`.name
-		from
-			`tabEvent`, `tabDynamic Link`
-		where
-			`tabEvent`.name = `tabDynamic Link`.parent
-			and `tabDynamic Link`.link_doctype = %s
-			and `tabDynamic Link`.link_name = %s
-		""",
-			(ref_type, ref_name),
-		)
+		frappe.qb.from_(event)
+		.inner_join(dynamic_link)
+		.on(event.name == dynamic_link.parent)
+		.select(event.name)
+		.distinct()
+		.where((dynamic_link.link_doctype == ref_type) & (dynamic_link.link_name == ref_name))
+		.run(pluck="name")
 		or []
 	)
 
