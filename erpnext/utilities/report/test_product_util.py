@@ -41,22 +41,36 @@ class TestProductUtil(ERPNextTestSuite):
 
 		frappe.db.set_value("Item", self.ITEM_CODE, "sales_uom", self.SALES_UOM)
 
-		if not frappe.db.exists("Item Price", {"item_code": self.ITEM_CODE, "price_list": self.PRICE_LIST}):
+		# get_price(party=None) filters `customer is not set`, but the bootstrap test
+		# record for this item/price-list is customer-scoped (_Test Customer). Seed a
+		# dedicated customer-less price (at the stock UOM) so the shopping-cart price
+		# lookup resolves; key the existence check on customer so we don't match the
+		# customer-scoped row.
+		self.stock_uom = frappe.db.get_value("Item", self.ITEM_CODE, "stock_uom")
+		if not frappe.db.exists(
+			"Item Price",
+			{"item_code": self.ITEM_CODE, "price_list": self.PRICE_LIST, "customer": ("is", "not set")},
+		):
 			frappe.get_doc(
 				{
 					"doctype": "Item Price",
 					"item_code": self.ITEM_CODE,
 					"price_list": self.PRICE_LIST,
+					"uom": self.stock_uom,
 					"price_list_rate": self.PRICE_LIST_RATE,
 				}
 			).insert()
 
 	def test_sales_uom_conversion_factor_applied(self):
+		# Request the sales UOM (10x) so the converted query's factor is actually
+		# applied: get_price only scales formatted_price_sales_uom when a uom is
+		# requested that differs from the matched Item Price's uom (stock UOM here).
 		price = get_price(
 			item_code=self.ITEM_CODE,
 			price_list=self.PRICE_LIST,
 			customer_group="_Test Customer Group",
 			company="_Test Company",
+			uom=self.SALES_UOM,
 		)
 
 		self.assertIsNotNone(price, msg="get_price returned no price for seeded Item Price")
@@ -93,6 +107,7 @@ class TestProductUtil(ERPNextTestSuite):
 			price_list=self.PRICE_LIST,
 			customer_group="_Test Customer Group",
 			company="_Test Company",
+			uom=self.SALES_UOM,
 		)
 
 		self.assertIsNotNone(price)

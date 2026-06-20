@@ -16,7 +16,10 @@ def get_price(item_code, price_list, customer_group, company, qty=1, uom=None, p
 		filters = {
 			"price_list": price_list,
 			"item_code": item_code,
-			"valid_from": ("<=", nowdate()),
+			IfNull(IP.valid_from, "2000-01-01"): (
+				"<=",
+				nowdate(),
+			),  # @dokos: a missing valid_from means open-ended (mirror valid_upto)
 			IfNull(IP.valid_upto, "2999-12-31"): (">=", nowdate()),
 		}
 
