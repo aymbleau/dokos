@@ -100,6 +100,10 @@ Item / pricing dashboard
 CRM query-builder port (PR #56125)
 - opportunity.get_item_details keeps qty/customer/uom params + "price" key -> HERE (TestDokosOpportunityItemDetails)
 
+Projects query-builder port (PR #56142)
+- timesheet.get_time_logs keeps Coalesce/IfNull import (calendar->timesheet) -> HERE (TestDokosTimesheetTimeLogs)
+- timesheet.get_timesheet_details keeps add_to_date import (calendar buckets)  -> HERE (TestDokosTimesheetTimeLogs)
+
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
@@ -1364,6 +1368,37 @@ class TestDokosProjectTasksFromSalesOrder(ERPNextTestSuite):
 
 		src = inspect.getsource(prjmod.Project.after_insert)
 		self.assertIn("create_tasks_from_sales_order", src)
+
+
+class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
+	"""@dokos: timesheet.get_time_logs / get_timesheet_details are the whitelisted backends
+	for the dokos calendar -> timesheet feature. get_time_logs builds its query with
+	Coalesce/IfNull (overlap window on Timesheet Detail); get_timesheet_details fills the
+	calendar day buckets with add_to_date. Both names came in via two module-level imports
+	(the @dokos-tagged ``from frappe.query_builder.functions import Coalesce, IfNull  # @dokos``
+	and ``from frappe.utils import add_to_date, ...``).
+
+	The Projects postgres query-builder port (PR #56142) rewrote both import lines for the
+	newly-ported queries (-> ``Concat, Date, Round`` and ``flt, get_datetime, getdate``),
+	dropping Coalesce/IfNull (+ the @dokos marker) and add_to_date while every call site
+	stayed in place -> NameError on every calendar -> timesheet call (mode A: dropped
+	import, live call site)."""
+
+	def test_get_time_logs_runs(self):
+		# Execution guard: with no matching timesheets the query is still built & run, so a
+		# dangling Coalesce/IfNull reference raises NameError right here. Returns a list.
+		from erpnext.projects.doctype.timesheet.timesheet import get_time_logs
+
+		result = get_time_logs(start="2026-01-01 00:00:00", end="2026-01-02 00:00:00")
+		self.assertIsInstance(result, list)
+
+	def test_get_timesheet_details_runs(self):
+		# Execution guard: the day-bucket loop calls add_to_date, so a dropped import raises
+		# NameError here. range="today" gives a one-day window that exercises the loop.
+		from erpnext.projects.doctype.timesheet.timesheet import get_timesheet_details
+
+		result = get_timesheet_details(range="today")
+		self.assertIsInstance(result, dict)
 
 # --------------------------------------------------------------------------------------
 # helpers
