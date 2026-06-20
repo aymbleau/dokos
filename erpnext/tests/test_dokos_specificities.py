@@ -662,6 +662,30 @@ class TestDokosPurchaseInvoiceExpenseAccount(ERPNextTestSuite):
 
 
 class TestDokosQuickPayment(ERPNextTestSuite):
+	def _bank_mode_of_payment(self, account="_Test Bank - _TC", fee_account=None):
+		"""@dokos: ensure a Bank-type Mode of Payment mapped to a company-currency bank
+		account exists, so the quick payment wrapper can resolve a deterministic bank GL."""
+		name = "_Test QPP " + account.split(" - ")[0]
+		company = "_Test Company"
+		if frappe.db.exists("Mode of Payment", name):
+			mop = frappe.get_doc("Mode of Payment", name)
+		else:
+			mop = frappe.new_doc("Mode of Payment")
+			mop.mode_of_payment = name
+			mop.type = "Bank"
+		mop.set("accounts", [])
+		mop.append(
+			"accounts",
+			{
+				"company": company,
+				"default_account": account,
+				"fee_account": fee_account,
+				"cost_center": "_Test Cost Center - _TC" if fee_account else None,
+			},
+		)
+		mop.save()
+		return mop.name
+
 	def test_make_quick_payment_entry_pays_sales_invoice(self):
 		"""@dokos: make_quick_payment_entry creates and submits a Payment Entry that
 		fully settles the Sales Invoice (quick payment panel)."""
@@ -679,6 +703,195 @@ class TestDokosQuickPayment(ERPNextTestSuite):
 		self.assertTrue(frappe.db.exists("Payment Entry Reference", {"reference_name": si.name}))
 		si.reload()
 		self.assertEqual(flt(si.outstanding_amount), 0.0)
+
+	def test_quick_payment_refunds_credit_note(self):
+		"""@dokos: a credit note (return Sales Invoice, negative outstanding) is refunded
+		through the quick panel as a "Pay" Payment Entry that settles it in full."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		si = create_sales_invoice(rate=500)
+		if si.docstatus == 0:
+			si.submit()
+		cr = create_sales_invoice(is_return=1, return_against=si.name, qty=-1, rate=500)
+
+		result = make_quick_payment_entry(cr.name, nowdate())
+		pe = frappe.get_doc("Payment Entry", result["name"])
+
+		self.assertEqual(pe.payment_type, "Pay")
+		self.assertTrue(frappe.db.exists("Payment Entry Reference", {"reference_name": cr.name}))
+		cr.reload()
+		self.assertEqual(flt(cr.outstanding_amount), 0.0)
+
+	def test_quick_payment_partial_refund_credit_note(self):
+		"""@dokos: a partial refund amount against a credit note leaves the remaining
+		(still negative) outstanding and allocates the negative amount to the reference."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		si = create_sales_invoice(rate=500)
+		if si.docstatus == 0:
+			si.submit()
+		cr = create_sales_invoice(is_return=1, return_against=si.name, qty=-1, rate=500)
+
+		result = make_quick_payment_entry(cr.name, nowdate(), paid_amount=200)
+		pe = frappe.get_doc("Payment Entry", result["name"])
+
+		self.assertEqual(pe.payment_type, "Pay")
+		self.assertEqual(flt(pe.references[0].allocated_amount), -200.0)
+		cr.reload()
+		self.assertEqual(flt(cr.outstanding_amount), -300.0)
+
+	def test_quick_payment_receives_debit_note(self):
+		"""@dokos: a debit note (return Purchase Invoice, negative outstanding) is received
+		through the quick panel as a "Receive" Payment Entry that settles it in full."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+
+		pi = make_purchase_invoice()
+		dn = make_purchase_invoice(is_return=1, return_against=pi.name, qty=-1)
+
+		result = make_quick_payment_entry(dn.name, nowdate())
+		pe = frappe.get_doc("Payment Entry", result["name"])
+
+		self.assertEqual(pe.payment_type, "Receive")
+		self.assertTrue(frappe.db.exists("Payment Entry Reference", {"reference_name": dn.name}))
+		dn.reload()
+		self.assertEqual(flt(dn.outstanding_amount), 0.0)
+
+	def test_quick_payment_with_bank_charges_nets_difference_to_zero(self):
+		"""@dokos: a same-currency receipt with bank charges records a non-FX deduction and
+		still balances (difference_amount nets to zero) by carving the charge out of the
+		received amount."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		mop = self._bank_mode_of_payment()
+		si = create_sales_invoice(rate=500)
+		if si.docstatus == 0:
+			si.submit()
+
+		result = make_quick_payment_entry(
+			si.name,
+			nowdate(),
+			mode_of_payment=mop,
+			bank_charges_amount=50,
+			bank_charges_account="Write Off - _TC",
+		)
+		pe = frappe.get_doc("Payment Entry", result["name"])
+
+		charges = [d for d in pe.deductions if not d.is_exchange_gain_loss]
+		self.assertEqual(len(charges), 1)
+		self.assertEqual(flt(charges[0].amount, 2), 50.0)
+		self.assertEqual(charges[0].account, "Write Off - _TC")
+		self.assertEqual(flt(pe.difference_amount, 2), 0.0)
+		si.reload()
+		self.assertEqual(flt(si.outstanding_amount), 0.0)
+
+	def test_quick_payment_bank_charges_default_account_from_mode_of_payment(self):
+		"""@dokos: when no bank charges account is passed, the wrapper defaults it from the
+		Mode of Payment's fee_account for the company."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		mop = self._bank_mode_of_payment(fee_account="Write Off - _TC")
+		si = create_sales_invoice(rate=500)
+		if si.docstatus == 0:
+			si.submit()
+
+		result = make_quick_payment_entry(si.name, nowdate(), mode_of_payment=mop, bank_charges_amount=50)
+		pe = frappe.get_doc("Payment Entry", result["name"])
+
+		charges = [d for d in pe.deductions if not d.is_exchange_gain_loss]
+		self.assertEqual(len(charges), 1)
+		self.assertEqual(charges[0].account, "Write Off - _TC")
+		self.assertEqual(flt(pe.difference_amount, 2), 0.0)
+
+	def test_quick_payment_multicurrency_receive_with_exchange_gain_loss(self):
+		"""@dokos: a foreign-currency Sales Invoice settled into a company-currency bank,
+		with the bank-currency amount entered directly, books the exchange gain/loss as a
+		deduction row and balances to zero difference."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		frappe.db.set_value(
+			"Company", "_Test Company", "exchange_gain_loss_account", "_Test Exchange Gain/Loss - _TC"
+		)
+		mop = self._bank_mode_of_payment()
+		si = create_sales_invoice(
+			customer="_Test Customer USD",
+			debit_to="_Test Receivable USD - _TC",
+			currency="USD",
+			conversion_rate=50,
+			rate=100,
+			qty=1,
+			do_not_save=1,
+		)
+		si.plc_conversion_rate = 50
+		si.save()
+		si.submit()
+
+		# Invoice booked at 5000 (100 USD * 50); bank receives 4900 -> 100 exchange loss.
+		result = make_quick_payment_entry(si.name, nowdate(), mode_of_payment=mop, bank_amount=4900)
+		pe = frappe.get_doc("Payment Entry", result["name"])
+
+		fx_rows = [d for d in pe.deductions if d.is_exchange_gain_loss]
+		self.assertEqual(len(fx_rows), 1)
+		self.assertNotEqual(flt(fx_rows[0].amount, 2), 0.0)
+		self.assertEqual(flt(pe.difference_amount, 2), 0.0)
+		si.reload()
+		self.assertEqual(flt(si.outstanding_amount), 0.0)
+
+	def test_quick_payment_multicurrency_with_bank_charges(self):
+		"""@dokos: a foreign-currency Purchase Invoice paid from a company-currency bank with
+		both a bank charge and an exchange difference records two separate deductions (one
+		non-FX, one exchange gain/loss) and still balances to zero difference."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+
+		frappe.db.set_value(
+			"Company", "_Test Company", "exchange_gain_loss_account", "_Test Exchange Gain/Loss - _TC"
+		)
+		mop = self._bank_mode_of_payment()
+		pi = make_purchase_invoice(
+			supplier="_Test Supplier USD",
+			debit_to="_Test Payable USD - _TC",
+			currency="USD",
+			conversion_rate=50,
+		)  # 250 USD -> 12500 in company currency
+
+		# Bank debited 12700: 12500 settles the payable, 100 bank charge, 100 exchange loss.
+		result = make_quick_payment_entry(
+			pi.name,
+			nowdate(),
+			mode_of_payment=mop,
+			bank_amount=12700,
+			bank_charges_amount=100,
+			bank_charges_account="Write Off - _TC",
+		)
+		pe = frappe.get_doc("Payment Entry", result["name"])
+
+		charges = [d for d in pe.deductions if not d.is_exchange_gain_loss]
+		fx_rows = [d for d in pe.deductions if d.is_exchange_gain_loss]
+		self.assertEqual(len(charges), 1)
+		self.assertEqual(flt(charges[0].amount, 2), 100.0)
+		self.assertEqual(len(fx_rows), 1)
+		self.assertEqual(flt(fx_rows[0].amount, 2), 100.0)
+		self.assertEqual(flt(pe.difference_amount, 2), 0.0)
 
 
 class TestDokosPOSCustomerEmailValidation(ERPNextTestSuite):
@@ -815,6 +1028,583 @@ class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
 		self.assertFalse(
 			"make_all_scorecards" in vars(scmod),
 			"a module-level make_all_scorecards duplicates the @dokos Document method",
+		)
+
+
+class TestDokosUnreconcileTestHelper(ERPNextTestSuite):
+	"""@dokos: TestUnreconcilePayment overrides create_sales_invoice with a do_not_save
+	passthrough so test_03/test_04 can build *unsaved* invoices (do_not_save=True). The
+	AccountsTestMixin-dropping refactor (upstream PR #55988) rewrote the helper from a
+	standard base and removed the do_not_save parameter while leaving both the body
+	(do_not_save=do_not_save -> NameError) and the call sites (do_not_save=True ->
+	TypeError) in place, breaking every test in the class. This guards the signature."""
+
+	def test_create_sales_invoice_keeps_do_not_save_param(self):
+		from erpnext.accounts.doctype.unreconcile_payment.test_unreconcile_payment import (
+			TestUnreconcilePayment,
+		)
+
+		params = inspect.signature(TestUnreconcilePayment.create_sales_invoice).parameters
+		self.assertIn(
+			"do_not_save",
+			params,
+			"create_sales_invoice lost its @dokos do_not_save passthrough (callers pass do_not_save=True)",
+		)
+
+
+class TestDokosShareLedgerPort(ERPNextTestSuite):
+	"""The postgres query-builder port (PR #56051) rewrote Share Ledger's
+	``get_all_transfers`` from a conditional query to ``frappe.get_all``. The Share Ledger
+	report has no ``reqd`` on its shareholder filter, so running it with only a date must
+	list *all* transfers. The shareholder constraint must therefore stay *conditional*:
+	applying the ``or_filters`` unconditionally with ``shareholder=None`` resolves to
+	``from_shareholder IS NULL OR to_shareholder IS NULL`` and returns the wrong rows."""
+
+	def test_no_shareholder_lists_all_transfers(self):
+		from erpnext.accounts.report.share_ledger.share_ledger import get_all_transfers
+
+		with patch("frappe.get_all", return_value=[]) as mocked:
+			get_all_transfers("2026-01-01", None)
+		_, kwargs = mocked.call_args
+		# @dokos-port: no shareholder selected -> no shareholder constraint (list every transfer)
+		self.assertIsNone(kwargs.get("or_filters"))
+
+	def test_shareholder_constrains_from_or_to(self):
+		from erpnext.accounts.report.share_ledger.share_ledger import get_all_transfers
+
+		with patch("frappe.get_all", return_value=[]) as mocked:
+			get_all_transfers("2026-01-01", "_Test Shareholder")
+		_, kwargs = mocked.call_args
+		self.assertEqual(
+			kwargs.get("or_filters"),
+			[
+				["from_shareholder", "=", "_Test Shareholder"],
+				["to_shareholder", "=", "_Test Shareholder"],
+			],
+		)
+
+
+class TestDokosUtilitiesProductPort(ERPNextTestSuite):
+	"""@dokos: the Postgres query-builder port (PR #56134) rewrote several queries in
+	``erpnext/utilities/product.py`` to ``frappe.qb`` and pruned the now-"unused" imports
+	``IfNull`` / ``DocType`` (``frappe.query_builder``) and ``nowdate`` (``frappe.utils``).
+
+	Mode A (silent until runtime): ``get_price`` still references all three at module
+	level — ``DocType("Item Price")``, ``nowdate()``, and crucially ``IfNull(...)`` inside
+	the *@dokos company/customer-aware pricing block* (``filters[IfNull(IP.company, "")]``
+	and ``filters[IfNull(IP.customer, "")]``). Dropping the imports leaves the call sites
+	in place, so the first ``get_price`` call raises ``NameError`` and the dokos price
+	selection (company-/customer-scoped Item Price + ``company desc, customer desc`` order)
+	is dead. Compiles fine; explodes on the first portal/quotation price lookup."""
+
+	def test_get_price_imports_are_bound(self):
+		from erpnext.utilities import product
+
+		# These three names are used by get_price (lines: DocType -> Item Price qb,
+		# nowdate -> valid_from/valid_upto, IfNull -> the @dokos company/customer filters).
+		for name in ("DocType", "IfNull", "nowdate"):
+			self.assertTrue(
+				hasattr(product, name),
+				f"erpnext.utilities.product.{name} import dropped by the postgres port; "
+				"get_price() (incl. the @dokos company/customer pricing block) will NameError",
+			)
+
+	def test_get_price_function_globals_resolve(self):
+		# Discriminating beyond a bare import check: confirm every global name get_price
+		# actually references is resolvable in the module namespace (catches the dropped
+		# IfNull/DocType/nowdate without needing a DB round-trip).
+		from erpnext.utilities import product
+
+		referenced = product.get_price.__code__.co_names
+		module_ns = vars(product)
+		for name in ("DocType", "IfNull", "nowdate"):
+			if name in referenced:
+				self.assertIn(
+					name,
+					module_ns,
+					f"get_price references {name} but it is not imported in erpnext.utilities.product",
+				)
+
+
+class TestDokosAccountsPostgresPort(ERPNextTestSuite):
+	"""@dokos: the Postgres port of the accounts/payments queries (PR #56057) rewrote
+	several controllers from a standard-ERPNext base while porting raw SQL to the query
+	builder. Three @dokos specificities were hit:
+
+	- Mode A (silent): the module-level whitelisted wrapper
+	  ``payment_request.check_if_immediate_payment_is_autorized(payment_request)`` was
+	  deleted, but ``payment_request.js`` still xcalls it (process-immediately button) ->
+	  runtime "method not found". Origin dokos ft-pr-37400.
+	- Mode A (reverse drop): ``get_subscription_details`` was *deliberately disabled* in
+	  dokos (commented ``# @frappe.whitelist() @dokos: disabled``); the port resurrected it
+	  from the commented block as a live whitelisted endpoint.
+	- Corruption: ``bank_transaction.py`` was mangled by the merge (duplicated function
+	  defs, orphaned ``remove_from_bank_transaction`` body, dropped ``StatusUpdater`` import)
+	  -> the module no longer parsed/imported, taking the whole accounts module down."""
+
+	def test_immediate_payment_whitelisted_wrapper_present(self):
+		# Mode A: the JS button xcalls the *module-level* whitelisted function by dotted
+		# path; deleting it (the port did) breaks the call with no compile-time signal.
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		fn = getattr(payment_request, "check_if_immediate_payment_is_autorized", None)
+		self.assertTrue(
+			callable(fn),
+			"@dokos module-level check_if_immediate_payment_is_autorized wrapper dropped "
+			"(payment_request.js still xcalls it)",
+		)
+		self.assertIn("payment_request", inspect.signature(fn).parameters)
+
+	def test_get_subscription_details_stays_disabled(self):
+		# Mode A (reverse): dokos deliberately disabled this whitelisted endpoint; the port
+		# un-commented it. It must not be a live module attribute.
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		self.assertFalse(
+			hasattr(payment_request, "get_subscription_details"),
+			"get_subscription_details was deliberately disabled in dokos (@dokos: disabled); "
+			"the postgres port re-enabled it as a live whitelisted endpoint",
+		)
+
+	def test_bank_transaction_module_is_intact(self):
+		# Corruption guard: the module must import (it stopped parsing on the broken branch),
+		# keep the StatusUpdater base, and define each ported helper exactly once.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction as bt_mod
+		from erpnext.controllers.status_updater import StatusUpdater
+
+		self.assertTrue(issubclass(bt_mod.BankTransaction, StatusUpdater))
+		self.assertTrue(callable(getattr(bt_mod, "remove_from_bank_transaction", None)))
+		src = inspect.getsource(bt_mod)
+		for name in (
+			"get_related_bank_gl_entries",
+			"get_total_allocated_amount",
+			"remove_from_bank_transaction",
+		):
+			self.assertEqual(
+				src.count(f"\ndef {name}("), 1, f"{name} should be defined exactly once (merge duplicated it)"
+			)
+
+
+class TestDokosQueryPaymentLedgerIsAdvance(ERPNextTestSuite):
+	"""@dokos: QueryPaymentLedger surfaces ``is_advance`` on every voucher-outstanding row so
+	``update_voucher_outstanding`` can skip the outstanding-amount update for advance vouchers
+	(utils.py: ``if outstanding.get("is_advance"): return  # @dokos``).
+
+	The accounts query-builder / postgres port (PR #56111) wrapped every constant-per-group
+	column of ``query_voucher_amount`` in ``Max()`` for postgres GROUP BY validity, but dropped
+	the ``ple.is_advance`` column entirely -- while the combining CTE still selected
+	``Table("vouchers").is_advance``. The "vouchers" CTE no longer projected that column, so the
+	query failed at runtime ("Unknown column 'vouchers.is_advance'") for every payment /
+	cancellation touching an OUTSTANDING_DOCTYPE (mode A: dropped tagged block, live call site)."""
+
+	def test_voucher_outstandings_query_runs(self):
+		# Execution guard: even with no matching ledger entries the CTE SQL is still built and
+		# run, so a dangling `vouchers.is_advance` reference raises a DB error right here. Before
+		# the fix this test errored; after it the query executes cleanly.
+		from erpnext.accounts.utils import QueryPaymentLedger
+
+		ple = frappe.qb.DocType("Payment Ledger Entry")
+		query = QueryPaymentLedger()
+		vouchers = [frappe._dict({"voucher_type": "Sales Invoice", "voucher_no": "DOKOS-NONEXISTENT-INV"})]
+		rows = query.get_voucher_outstandings(vouchers, common_filter=[ple.party_type == "Customer"])
+		# is_advance is part of the projection, so any returned row carries it for the @dokos guard
+		for row in rows:
+			self.assertIn("is_advance", row)
+
+	def test_query_voucher_amount_projects_is_advance(self):
+		# Structural guard: the "vouchers" CTE source (query_voucher_amount) must select is_advance,
+		# otherwise the Table("vouchers").is_advance reference it feeds is dangling.
+		from erpnext.accounts import utils
+
+		src = inspect.getsource(utils.QueryPaymentLedger.query_for_outstanding)
+		self.assertIn("Max(ple.is_advance)", src)
+		self.assertIn('Table("vouchers").is_advance', src)
+
+
+class TestDokosItemPricingDashboard(ERPNextTestSuite):
+	"""@dokos: get_item_prices is the shared, permission-checked backend for both the
+	upstream item-prices view (Item only, with a ``limit``) and the Dokos pricing dashboard,
+	which reuses it across Item, Customer and Supplier forms (no limit). It routes the query
+	by ``doctype``/``docname`` (Supplier -> buying prices for that supplier, Customer ->
+	selling prices for that customer, otherwise the item_code) and *runs* the query.
+
+	The opening-stock PR (#54570) merge ('fix: so many conflicts') mangled the function:
+	it dropped the @dokos doctype/docname routing block AND the query execution, leaving a
+	body that referenced an undefined ``prices`` -> ``NameError`` on every call (mode A: the
+	whole pricing tab/dashboard dead), and -- had it run -- no party routing (mode B)."""
+
+	# fixtures are built inside each test (idempotent): records created in setUpClass are not
+	# committed, so ERPNextTestSuite's per-test rollback would hide them from later tests.
+	customer = "_Test Customer"
+	supplier = "_Test Supplier"
+
+	def _make_prices(self):
+		item = _ensure_item("_Test Dokos Pricing Item")
+		selling_pl = _ensure(
+			"Price List", {"price_list_name": "_Test Dokos Selling PL"}, {"selling": 1, "currency": "INR"}
+		)
+		buying_pl = _ensure(
+			"Price List", {"price_list_name": "_Test Dokos Buying PL"}, {"buying": 1, "currency": "INR"}
+		)
+		selling_price = _ensure_item_price(item, selling_pl, 100, customer=self.customer)
+		buying_price = _ensure_item_price(item, buying_pl, 80, supplier=self.supplier)
+		return item, selling_price, buying_price
+
+	def test_get_item_prices_runs_and_returns_prices(self):
+		# mode A: the function must build *and run* the query (no undefined `prices` NameError).
+		from erpnext.stock.doctype.item.item import get_item_prices
+
+		item, selling_price, buying_price = self._make_prices()
+		result = get_item_prices(item_code=item)
+		self.assertIsInstance(result, dict)
+		self.assertIsInstance(result["prices"], list)
+		names = {p["name"] for p in result["prices"]}
+		self.assertIn(selling_price, names)
+		self.assertIn(buying_price, names)
+
+	def test_get_item_prices_routes_by_party(self):
+		# mode B: the @dokos routing must filter by the owning Customer/Supplier so the shared
+		# dashboard shows only the relevant side; dropping it leaks the other party's prices.
+		from erpnext.stock.doctype.item.item import get_item_prices
+
+		_, selling_price, buying_price = self._make_prices()
+		supplier_names = {
+			p["name"] for p in get_item_prices(doctype="Supplier", docname=self.supplier)["prices"]
+		}
+		self.assertIn(buying_price, supplier_names)
+		self.assertNotIn(selling_price, supplier_names)
+
+		customer_names = {
+			p["name"] for p in get_item_prices(doctype="Customer", docname=self.customer)["prices"]
+		}
+		self.assertIn(selling_price, customer_names)
+		self.assertNotIn(buying_price, customer_names)
+
+	def test_get_item_prices_honours_limit_and_has_more(self):
+		# the upstream item-prices view passes limit=…; the dashboard passes none. Both paths
+		# were destroyed by the merge, so guard the limit/has_more contract too.
+		from erpnext.stock.doctype.item.item import get_item_prices
+
+		item, _, _ = self._make_prices()
+		limited = get_item_prices(item_code=item, limit=1)
+		self.assertEqual(len(limited["prices"]), 1)
+		self.assertTrue(limited["has_more"])
+
+		unlimited = get_item_prices(item_code=item)
+		self.assertFalse(unlimited["has_more"])
+
+
+class TestDokosPostgresQueryParity(ERPNextTestSuite):
+	"""@dokos: the Postgres port (PR #56105, continuing #56051/#56057) made several
+	link/search queries behave identically on Postgres and MariaDB. These specificities are
+	invisible to a MariaDB test site -- the bugs only manifest on Postgres, whose default
+	collation is case-sensitive and whose GROUP BY rejects bare non-key selects -- so the
+	durable guard is the inline ``# @dokos`` marker plus this source-inspection check. A
+	future upstream sync of any of these functions that drops the ``Lower()`` case-folding
+	wraps or the extended ``GROUP BY`` would silently re-break the Postgres deployment.
+
+	- queries.item_query / get_project_name: Locate() ranking wrapped in Lower() (case-fold)
+	- pick_list.get_pending_work_orders: WO-name Locate() ranking wrapped in Lower()
+	- pick_list.get_pick_list_query: joined Sales Order customer added to GROUP BY
+	- pos_invoice.validate_return_items_qty: returned-serial lookup case-folds both operands
+	- lead_conversion_time.get_communication_details: empty first-contact result guarded
+	"""
+
+	def _src(self, fn):
+		return inspect.getsource(fn)
+
+	def test_item_query_orderby_is_case_folded(self):
+		from erpnext.controllers import queries
+
+		src = self._src(queries.item_query)
+		self.assertIn(
+			"Locate(Lower(", src, "@dokos Postgres parity: item_query ranking must Lower() both operands"
+		)
+
+	def test_get_project_name_orderby_is_case_folded(self):
+		from erpnext.controllers import queries
+
+		src = self._src(queries.get_project_name)
+		self.assertIn(
+			"Locate(Lower(",
+			src,
+			"@dokos Postgres parity: get_project_name ranking must Lower() both operands",
+		)
+
+	def test_pending_work_orders_orderby_is_case_folded(self):
+		from erpnext.stock.doctype.pick_list import pick_list
+
+		src = self._src(pick_list.get_pending_work_orders)
+		self.assertIn(
+			"Locate(Lower(",
+			src,
+			"@dokos Postgres parity: get_pending_work_orders ranking must Lower() both operands",
+		)
+
+	def test_pick_list_query_groups_joined_customer(self):
+		from erpnext.stock.doctype.pick_list import pick_list
+
+		src = self._src(pick_list.get_pick_list_query)
+		# the joined Sales Order column must be in the GROUP BY, not selected bare under
+		# GROUP BY pick_list.name (Postgres rejects that).
+		self.assertIn(
+			"groupby(PICK_LIST.name, SALES_ORDER.customer)",
+			src,
+			"@dokos Postgres parity: get_pick_list_query must group by the joined SALES_ORDER.customer",
+		)
+
+	def test_pos_returned_serial_lookup_is_case_folded(self):
+		from erpnext.accounts.doctype.pos_invoice.pos_invoice import POSInvoice
+
+		src = self._src(POSInvoice.validate_return_items_qty)
+		self.assertIn(
+			"Lower(POI.serial_no)",
+			src,
+			"@dokos Postgres parity: returned-serial lookup must Lower() the stored serial_no",
+		)
+
+	def test_lead_conversion_guards_empty_first_contact(self):
+		from erpnext.crm.report.lead_conversion_time import lead_conversion_time
+
+		src = self._src(lead_conversion_time.get_communication_details)
+		# without the guard, `frappe.db.sql(...)[0][0]` raises IndexError when a contact has
+		# no Communication row -> the whole report 500s.
+		self.assertIn(
+			"if first_contact else None",
+			src,
+			"empty first-contact result must be guarded before indexing (no IndexError)",
+		)
+
+
+class TestDokosOpportunityItemDetails(ERPNextTestSuite):
+	"""@dokos: opportunity.get_item_details resolves a price-list rate for Opportunity
+	items. opportunity.js passes qty/uom (and optionally customer) and maps the returned
+	"price" key onto the row "rate" (rate auto-fill on the Opportunity items table).
+
+	The CRM query-builder port (PR #56125) -- while legitimately porting the Item fetch
+	to frappe.db.get_value -- gutted the function back to a bare item fetch: it dropped
+	the qty/customer/uom params AND the "price" key (mode A). It still parses and the
+	JS frappe.call drops the now-unknown kwargs silently, so nothing crashes -- the item
+	rate simply stops being filled. Origin: ft-pr-37400 / 'fix: keep Dokos customizations'."""
+
+	def test_signature_keeps_pricing_params(self):
+		# mode A: opportunity.js passes qty/uom; customer is part of the @dokos contract.
+		from erpnext.crm.doctype.opportunity.opportunity import get_item_details
+
+		params = inspect.signature(get_item_details).parameters
+		for p in ("qty", "customer", "uom"):
+			self.assertIn(
+				p, params, f"@dokos opportunity.get_item_details must accept '{p}' (opportunity.js passes it)"
+			)
+
+	def test_returns_price_key(self):
+		# mode A: the JS callback maps r.message.price -> row.rate; dropping the key kills it.
+		from erpnext.crm.doctype.opportunity.opportunity import get_item_details
+
+		item = _ensure_item("_Test Dokos Opportunity Item")
+		result = get_item_details(item_code=item, qty=1, uom="_Test UOM")
+		self.assertIn(
+			"price",
+			result,
+			"@dokos opportunity.get_item_details must return a 'price' key (opportunity.js maps it to row rate)",
+		)
+
+
+class TestDokosProjectTasksFromSalesOrder(ERPNextTestSuite):
+	"""@dokos: Project.create_tasks_from_sales_order() populates a project created from a
+	Sales Order with one Task per SO item, when Selling Settings
+	``create_tasks_from_sales_order`` is enabled. This is a Dokos-specific feature (added by
+	chdecultot in 1eea396f12 — itself a *restore* after an earlier upstream merge had already
+	dropped it once). Upstream PR #55897 rewrote Project.after_insert to extract
+	link_with_sales_order() and once again dropped the task-creation block (it carries no
+	@dokos marker because it predates the tagging convention). This guards that the feature
+	survives, decoupled from the back-link guard so tasks are still created when the SO is
+	already linked to another project."""
+
+	def _project(self):
+		return types.SimpleNamespace(
+			sales_order="SO-DOKOS-0001",
+			name="PROJ-DOKOS-0001",
+			priority="Medium",
+			expected_start_date="2026-01-01",
+		)
+
+	def test_tasks_are_created_from_sales_order_items(self):
+		from erpnext.projects.doctype.project import project as prjmod
+
+		so = types.SimpleNamespace(
+			items=[
+				types.SimpleNamespace(item_name="Widget", description="A widget", delivery_date="2026-01-10"),
+				types.SimpleNamespace(item_name="Gadget", description="A gadget", delivery_date="2026-01-20"),
+			]
+		)
+		created = []
+
+		class _FakeTask:
+			def __init__(self, payload):
+				self.payload = payload
+
+			def insert(self):
+				created.append(self.payload)
+
+		def fake_get_doc(arg, *args, **kwargs):
+			return so if arg == "Sales Order" else _FakeTask(arg)
+
+		with patch.object(prjmod.frappe.db, "get_single_value", return_value=1), patch.object(
+			prjmod.frappe, "get_doc", side_effect=fake_get_doc
+		):
+			prjmod.Project.create_tasks_from_sales_order(self._project())
+
+		self.assertEqual(len(created), 2, "one Task must be created per Sales Order item")
+		self.assertTrue(all(t["doctype"] == "Task" for t in created))
+		self.assertEqual({t["subject"] for t in created}, {"Widget", "Gadget"})
+		self.assertTrue(all(t["project"] == "PROJ-DOKOS-0001" for t in created))
+
+	def test_no_tasks_when_setting_disabled(self):
+		from erpnext.projects.doctype.project import project as prjmod
+
+		with patch.object(prjmod.frappe.db, "get_single_value", return_value=0), patch.object(
+			prjmod.frappe, "get_doc"
+		) as get_doc:
+			prjmod.Project.create_tasks_from_sales_order(self._project())
+			get_doc.assert_not_called()
+
+	def test_after_insert_still_invokes_task_creation(self):
+		# the call site must stay wired in after_insert (mode-A guard: dropping the call
+		# while keeping the method is just as silent a regression)
+		import inspect
+
+		from erpnext.projects.doctype.project import project as prjmod
+
+		src = inspect.getsource(prjmod.Project.after_insert)
+		self.assertIn("create_tasks_from_sales_order", src)
+
+
+class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
+	"""@dokos: timesheet.get_time_logs / get_timesheet_details are the whitelisted backends
+	for the dokos calendar -> timesheet feature. get_time_logs builds its query with
+	Coalesce/IfNull (overlap window on Timesheet Detail); get_timesheet_details fills the
+	calendar day buckets with add_to_date. Both names came in via two module-level imports
+	(the @dokos-tagged ``from frappe.query_builder.functions import Coalesce, IfNull  # @dokos``
+	and ``from frappe.utils import add_to_date, ...``).
+
+	The Projects postgres query-builder port (PR #56142) rewrote both import lines for the
+	newly-ported queries (-> ``Concat, Date, Round`` and ``flt, get_datetime, getdate``),
+	dropping Coalesce/IfNull (+ the @dokos marker) and add_to_date while every call site
+	stayed in place -> NameError on every calendar -> timesheet call (mode A: dropped
+	import, live call site)."""
+
+	def test_get_time_logs_runs(self):
+		# Execution guard: with no matching timesheets the query is still built & run, so a
+		# dangling Coalesce/IfNull reference raises NameError right here. Returns a list.
+		from erpnext.projects.doctype.timesheet.timesheet import get_time_logs
+
+		result = get_time_logs(start="2026-01-01 00:00:00", end="2026-01-02 00:00:00")
+		self.assertIsInstance(result, list)
+
+	def test_get_timesheet_details_runs(self):
+		# Execution guard: the day-bucket loop calls add_to_date, so a dropped import raises
+		# NameError here. range="today" gives a one-day window that exercises the loop.
+		from erpnext.projects.doctype.timesheet.timesheet import get_timesheet_details
+
+		result = get_timesheet_details(range="today")
+		self.assertIsInstance(result, dict)
+
+
+class TestDokosTransactionDeletionRecordRemoved(ERPNextTestSuite):
+	"""@dokos: the "Transaction Deletion Record" doctype is *deliberately removed* from
+	Dokos (commit cdba81bb4d "remove transaction deletion record file from Dokos"; the
+	controller, doctype JSON and the StatusUpdater hook entry in status_updater.py were all
+	dropped, the latter left as a ``# @dokos`` comment).
+
+	The Setup/Utilities/Templates/Regional Postgres query-builder port (PR #56134) -- while
+	legitimately porting raw SQL to the query builder -- was written against a standard
+	ERPNext base and resurrected the feature (mode A, reverse drop):
+
+	- it re-created ``transaction_deletion_record.py`` (1127 lines, no JSON / no ``__init__``,
+	  so a dead orphan), and
+	- it added a live ``frappe.db.delete("Transaction Deletion Record", {"company": ...})``
+	  to ``Company.on_trash``. Since the table does not exist in Dokos, deleting *any*
+	  company raises ``ProgrammingError: table "tabTransaction Deletion Record" does not
+	  exist`` -- a hard crash, only on the fork."""
+
+	def test_company_on_trash_does_not_delete_transaction_deletion_record(self):
+		# mode A (reverse drop): the upstream delete-call targets a table Dokos doesn't have.
+		from erpnext.setup.doctype.company.company import Company
+
+		source = inspect.getsource(Company.on_trash)
+		code_lines = [line.split("#", 1)[0] for line in source.splitlines()]
+		self.assertNotIn(
+			'frappe.db.delete("Transaction Deletion Record"',
+			"\n".join(code_lines),
+			"@dokos: Company.on_trash must not delete the removed 'Transaction Deletion Record' "
+			"doctype -- the table does not exist in Dokos and the delete raises on every company "
+			"deletion (see commit cdba81bb4d).",
+		)
+
+	def test_transaction_deletion_record_controller_stays_removed(self):
+		# re-introduction guard: the orphan controller file must not come back.
+		import os
+
+		path = frappe.get_app_path(
+			"erpnext", "setup", "doctype", "transaction_deletion_record", "transaction_deletion_record.py"
+		)
+		self.assertFalse(
+			os.path.exists(path),
+			"@dokos: the 'Transaction Deletion Record' controller is removed in Dokos (commit "
+			"cdba81bb4d); an upstream port re-introduced it as a dead orphan. Do not restore it.",
+		)
+
+
+class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
+	"""patches.txt is a notorious merge-conflict / port-clobber hotspot.
+
+	Porting an upstream PR (here the serial/batch index perf PR #56032) repeatedly drags
+	along *unrelated* patches.txt lines from whatever base the port was generated on, while
+	silently dropping dokos entries. On ft-pr-56032 the tail had picked up two subscription
+	patches from the still-unmerged feat #55617 (``migrate_subscription_generate_invoice_at``
+	and ``rename_subscription_billing_period_fields``) whose module files do NOT exist on
+	develop -> ``bench migrate`` crashes with ModuleNotFoundError. At the same time the dokos
+	``remove_invalid_navbar_items`` patch (file present, fixes a real label-less navbar row)
+	had its entry dropped, so it would silently stop running.
+
+	These two tests don't target one patch: they enforce the *invariant* that protects the
+	whole family of ports -- every listed patch must be importable, and the dokos navbar
+	patch must stay listed. Same clobber pattern as project_upstream_port_doctype_clobber."""
+
+	def test_every_patch_entry_resolves_to_a_module(self):
+		# mode A: a patches.txt line with no module file = ModuleNotFoundError on migrate.
+		import importlib.util
+		import os
+
+		patches_txt = os.path.join(frappe.get_app_path("erpnext"), "patches.txt")
+		missing = []
+		with open(patches_txt) as f:
+			for raw in f:
+				line = raw.split("#", 1)[0].strip()
+				if not line or line.startswith("["):
+					continue
+				# patch entries are dotted module paths (optionally "module.execute" / "module function")
+				module = line.split()[0].split(":")[0]
+				if not module.startswith("erpnext."):
+					continue
+				if importlib.util.find_spec(module) is None:
+					missing.append(module)
+		self.assertEqual(
+			missing, [], f"patches.txt references patch modules with no file (would crash migrate): {missing}"
+		)
+
+	def test_dokos_navbar_patch_still_listed(self):
+		# the dokos remove_invalid_navbar_items entry must not be dropped by a port.
+		import os
+
+		patches_txt = os.path.join(frappe.get_app_path("erpnext"), "patches.txt")
+		with open(patches_txt) as f:
+			content = f.read()
+		self.assertIn(
+			"erpnext.patches.v16_0.remove_invalid_navbar_items",
+			content,
+			"@dokos remove_invalid_navbar_items patch dropped from patches.txt by a port",
 		)
 
 

@@ -3429,8 +3429,23 @@ def make_quick_payment_entry(  # @dokos
 	paid_amount: float | None = None,
 	mode_of_payment: str | None = None,
 	reference_no: str | None = None,
+	bank_amount: float | None = None,
+	exchange_rate: float | None = None,
+	bank_charges_amount: float | None = None,
+	bank_charges_account: str | None = None,
 ) -> dict:
 	"""Create and submit a Payment Entry for a Sales Invoice from the quick payment panel."""
 	from erpnext.accounts.utils import make_quick_payment_entry as _make
 
-	return _make("Sales Invoice", sales_invoice, posting_date, paid_amount, mode_of_payment, reference_no)
+	return _make(
+		"Sales Invoice",
+		sales_invoice,
+		posting_date,
+		paid_amount,
+		mode_of_payment,
+		reference_no,
+		bank_amount,
+		exchange_rate,
+		bank_charges_amount,
+		bank_charges_account,
+	)
