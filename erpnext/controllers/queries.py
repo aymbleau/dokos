@@ -966,7 +966,9 @@ def get_purchase_receipts(doctype: str, txt: str, searchfield: str, start: int, 
 		frappe.qb.from_(pr)
 		.inner_join(pr_item)
 		.on(pr_item.parent == pr.name)
-		.select(pr.name)
+		# title + posting_date are the link-dropdown description (Asset form); keep them.
+		# All three are parent-level fields, so DISTINCT still collapses to one row per receipt.
+		.select(pr.name, pr.title, pr.posting_date)
 		.distinct()  # one row per receipt, not per matching item line
 		.where((pr.docstatus == 1) & pr.name.like(f"%{txt}%"))
 	)
@@ -986,7 +988,9 @@ def get_purchase_invoices(doctype: str, txt: str, searchfield: str, start: int, 
 		frappe.qb.from_(pi)
 		.inner_join(pi_item)
 		.on(pi_item.parent == pi.name)
-		.select(pi.name)
+		# title + posting_date are the link-dropdown description (Asset form); keep them.
+		# All three are parent-level fields, so DISTINCT still collapses to one row per invoice.
+		.select(pi.name, pi.title, pi.posting_date)
 		.distinct()  # one row per invoice, not per matching item line
 		.where((pi.docstatus == 1) & pi.name.like(f"%{txt}%"))
 	)
