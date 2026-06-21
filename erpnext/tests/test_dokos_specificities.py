@@ -142,6 +142,12 @@ Postgres query-builder port (PR #56178) — drift caught & fixed during the port
   and re-applies login_required=0 so gated articles stay hidden from Guests   -> www/support/test_support_index.py
 - QualityProcedure.on_trash forwards allow_root_deletion (re-tagged @dokos)    -> inline # @dokos in quality_management/.../quality_procedure.py
 - rename_tool get_doctypes keeps translation-aware sort (sorted key=_())       -> inline comment in utilities/doctype/rename_tool/rename_tool.py
+
+Journal Entry client refactor (PR #56141) — JS-only @dokos accounting-journal wiring
+- set_accounting_journal called on load + on company change                    -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
+- accounting_journal header value propagated to every account row              -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
+- accounting_journal link queries scoped to company (header + rows)            -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
+- from_template copies the template's accounting_journal                       -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
 """
 
 import contextlib

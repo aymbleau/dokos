@@ -25,6 +25,12 @@ frappe.ui.form.on("Journal Entry", {
 		erpnext.journal_entry.load_defaults(frm);
 		erpnext.journal_entry.setup_queries(frm);
 		erpnext.accounts.dimensions.setup_dimension_filters(frm, frm.doctype);
+
+		// @dokos: a defaulted company doesn't fire the `company` event, so set the
+		// accounting journal explicitly on load (set_accounting_journal guards docstatus == 0)
+		if (frm.doc.company) {
+			erpnext.set_accounting_journal(frm);
+		}
 	},
 
 	refresh(frm) {
@@ -70,6 +76,10 @@ frappe.ui.form.on("Journal Entry", {
 
 		erpnext.accounts.dimensions.update_dimension(frm, frm.doctype);
 		erpnext.utils.set_letter_head(frm);
+
+		// @dokos
+		erpnext.set_accounting_journal(frm);
+
 		frm.clear_table("tax_withholding_entries");
 	},
 
@@ -117,6 +127,7 @@ frappe.ui.form.on("Journal Entry", {
 				naming_series: template.naming_series,
 				is_opening: template.is_opening,
 				multi_currency: template.multi_currency,
+				accounting_journal: template.accounting_journal, // @dokos
 			});
 			erpnext.journal_entry.update_jv_details(frm, template.accounts);
 		});
@@ -124,6 +135,14 @@ frappe.ui.form.on("Journal Entry", {
 
 	apply_tds(frm) {
 		frm.clear_table("tax_withholding_entries");
+	},
+
+	accounting_journal(frm) {
+		// @dokos: propagate the header accounting journal to every account row
+		if (!frm.doc.accounting_journal) return;
+		(frm.doc.accounts || []).forEach((row) =>
+			frappe.model.set_value(row.doctype, row.name, "accounting_journal", frm.doc.accounting_journal)
+		);
 	},
 
 	get_balance(frm) {
@@ -509,6 +528,15 @@ Object.assign(erpnext.journal_entry, {
 	},
 
 	setup_queries(frm) {
+		// @dokos: scope the accounting journal (header + rows) to the document company
+		frm.set_query("accounting_journal", () => {
+			return { filters: { company: frm.doc.company } };
+		});
+
+		frm.set_query("accounting_journal", "accounts", () => {
+			return { filters: { company: frm.doc.company } };
+		});
+
 		frm.set_query("periodic_entry_difference_account", () => {
 			return { filters: { is_group: 0, company: frm.doc.company } };
 		});
