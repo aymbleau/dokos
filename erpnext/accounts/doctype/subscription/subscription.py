@@ -95,6 +95,7 @@ class Subscription(Document):
 			"Cancelled and billable",
 			"Pending",
 		]
+		submit_invoice: DF.Check
 		subscription_state: DF.JSON | None
 		tax_template: DF.Link | None
 		terms_and_conditions: DF.Link | None
@@ -225,7 +226,8 @@ class Subscription(Document):
 		try:
 			invoice: SalesInvoice = SubscriptionInvoiceGenerator(self).create_invoice(sales_order)
 			invoice.save()
-			invoice.submit()
+			if self.submit_invoice:
+				invoice.submit()
 			self.set_state("sales_invoice", invoice.name)
 			return invoice
 		except Exception as e:
