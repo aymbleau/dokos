@@ -1,0 +1,597 @@
+// @dokos
+// Payment Entry simplified guided wizard — styles for the bespoke step form rendered in
+// the Overview tab (step nav, field rows, selectable type cards, inline allocation list,
+// footer) plus the shared balance bar, status pills and FX chips. Every colour resolves to
+// a desk CSS variable (the same tokens frappe-ui exposes), so it tracks the active theme
+// and dark mode with no hard-coded hex. The distinctiveness is in layout & interaction —
+// the live balance bar and the tactile type cards — not colour. Monetary figures use
+// tabular-lining numerals so columns stay aligned as values recompute live.
+
+// ── wizard shell ─────────────────────────────────────────────────────────────
+// Centred single column of three stacked cards: step nav, step content, footer.
+.pe-wiz {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	max-width: 720px;
+	margin: 0 auto;
+	padding: 12px 0;
+
+	b {
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+	}
+}
+
+// Step nav — circles connected by hairlines (a real sequence), in a card.
+.pe-wiz-nav {
+	display: flex;
+	align-items: center;
+	gap: 0;
+	padding: 16px 20px;
+	background: var(--fg-color);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+}
+
+.pe-wiz-step {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	min-width: 72px;
+	padding: 0;
+	border: none;
+	background: none;
+	cursor: pointer;
+
+	&:hover .pe-wiz-circle {
+		border-color: var(--primary);
+	}
+}
+
+.pe-wiz-circle {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 999px;
+	border: 2px solid var(--border-color);
+	background: var(--fg-color);
+	color: var(--text-muted);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1;
+	transition: border-color 0.15s, background 0.15s, color 0.15s;
+
+	svg.icon use {
+		stroke: currentColor;
+	}
+}
+
+.pe-wiz-step-label {
+	font-size: 11px;
+	font-weight: 500;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.pe-wiz-step.is-active {
+	.pe-wiz-circle {
+		border-color: var(--primary);
+		background: var(--primary);
+		color: white;
+	}
+	.pe-wiz-step-label {
+		color: var(--primary);
+		font-weight: 600;
+	}
+}
+
+.pe-wiz-step.is-done {
+	.pe-wiz-circle {
+		border-color: var(--green-500);
+		background: var(--green-500);
+		color: white;
+	}
+	.pe-wiz-step-label {
+		color: var(--green-600, var(--green-500));
+	}
+}
+
+.pe-wiz-sep {
+	flex: 1;
+	height: 1px;
+	background: var(--border-color);
+	margin: 0 8px;
+	// align the connector to the circle centre, not the label
+	margin-bottom: 17px;
+}
+
+// Step content — a bordered card.
+.pe-wiz-content {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding: 24px;
+	background: var(--fg-color);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+}
+
+.pe-wiz-head {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--border-color);
+}
+
+.pe-wiz-title {
+	margin: 0;
+	font-size: var(--text-lg, 16px);
+	font-weight: 700;
+	color: var(--text-color);
+}
+
+.pe-wiz-sub {
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+}
+
+// Footer — a card with the navigation/save actions.
+.pe-wiz-footer {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 20px;
+	background: var(--fg-color);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+}
+
+.pe-wiz-spacer {
+	flex: 1;
+}
+
+// ── field rows ───────────────────────────────────────────────────────────────
+.pe-field {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+
+	// Tame the embedded native control: hide its (blanked) label, keep the input.
+	.form-group {
+		margin-bottom: 0;
+	}
+	.clearfix,
+	.help-box {
+		display: none;
+	}
+}
+
+.pe-field-label {
+	margin: 0;
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--text-color);
+}
+
+.pe-field-help {
+	margin: 0;
+	font-size: var(--text-xs, 11px);
+	color: var(--text-muted);
+}
+
+// The headline amount input gets extra weight.
+.pe-field-control.pe-amount input {
+	font-size: var(--text-lg);
+	font-weight: 700;
+	height: auto;
+	padding: 8px 12px;
+}
+
+.pe-hint {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+}
+
+// ── selectable type cards ──────────────────────────────────────────────────────
+.pe-cards {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.pe-card {
+	flex: 1 1 0;
+	min-width: 120px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 16px 12px;
+	border: 2px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+	background: var(--fg-color);
+	color: var(--text-muted);
+	cursor: pointer;
+	transition: border-color 0.15s, color 0.15s, background 0.15s;
+
+	&:hover {
+		border-color: var(--primary);
+		background: var(--bg-blue, var(--control-bg));
+		color: var(--text-color);
+	}
+
+	&.is-selected {
+		border-color: var(--primary);
+		background: var(--bg-blue, var(--control-bg));
+		color: var(--primary);
+
+		.pe-card-icon {
+			color: var(--primary);
+		}
+	}
+}
+
+.pe-card-icon {
+	color: var(--text-muted);
+}
+
+// Party-type cards: many possible types — wrap them in a responsive grid.
+.pe-cards-sm {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	gap: 10px;
+
+	.pe-card {
+		flex-direction: row;
+		justify-content: center;
+		padding: 11px 12px;
+		min-width: 0;
+	}
+}
+
+.pe-card-icon svg {
+	width: 22px;
+	height: 22px;
+	display: block;
+}
+
+.pe-card-name {
+	font-size: var(--text-sm);
+	font-weight: 600;
+}
+
+// ── inline allocation list ─────────────────────────────────────────────────────
+.pe-refs {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.pe-ref-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 10px;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+	background: var(--fg-color);
+}
+
+.pe-ref-name {
+	flex: 1;
+	font-weight: 600;
+	color: var(--text-color);
+}
+
+.pe-ref-out {
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.pe-ref-alloc {
+	width: 120px;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.pe-ref-rm {
+	border: none;
+	background: none;
+	padding: 2px;
+	color: var(--text-muted);
+	cursor: pointer;
+
+	&:hover {
+		color: var(--red-500);
+	}
+}
+
+.pe-empty {
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+	padding: 6px 2px;
+}
+
+// Money figures align in columns and don't jitter as they update.
+.pe-paid,
+.pe-balance b,
+.pe-ref-summary b,
+.pe-chip,
+.pe-pill b {
+	font-variant-numeric: tabular-nums;
+}
+
+// ── balance bar (signature) ──────────────────────────────────────────────────
+.pe-balance {
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+	background: var(--fg-color);
+	padding: 14px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	position: sticky;
+	top: 0;
+	z-index: 5;
+}
+
+.pe-balance-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.pe-balance-title {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.pe-eyebrow {
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.pe-party {
+	font-weight: 600;
+	color: var(--text-color);
+}
+
+.pe-paid {
+	font-size: var(--text-lg);
+	font-weight: 700;
+	color: var(--text-color);
+}
+
+.pe-balance-meta {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.pe-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: var(--text-sm);
+	font-weight: 600;
+
+	&.pe-status-ok {
+		color: var(--green-600, var(--green-500));
+	}
+	&.pe-status-warn {
+		color: var(--yellow-700, var(--yellow-600));
+	}
+
+	.pe-status-dot {
+		display: inline-block;
+		width: 8px;
+		height: 8px;
+		border-radius: 999px;
+		background: currentColor;
+	}
+}
+
+// the stacked allocation meter
+.pe-bar {
+	display: flex;
+	width: 100%;
+	height: 12px;
+	border-radius: 999px;
+	overflow: hidden;
+	background: var(--gray-200, var(--control-bg));
+}
+
+.pe-seg {
+	height: 100%;
+	transition: flex-basis 0.4s ease;
+
+	&.pe-seg-allocated {
+		background: var(--green-500);
+	}
+	&.pe-seg-explained {
+		background: var(--yellow-500);
+	}
+	&.pe-seg-unallocated {
+		background: var(--red-500);
+	}
+}
+
+.pe-legend {
+	display: flex;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.pe-key {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	border: none;
+	background: none;
+	padding: 0;
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+	cursor: pointer;
+
+	&:hover {
+		color: var(--text-color);
+	}
+
+	b {
+		color: var(--text-color);
+	}
+
+	.pe-dot {
+		width: 9px;
+		height: 9px;
+		border-radius: 999px;
+		display: inline-block;
+	}
+
+	&.pe-key-allocated .pe-dot {
+		background: var(--green-500);
+	}
+	&.pe-key-explained .pe-dot {
+		background: var(--yellow-500);
+	}
+	&.pe-key-unallocated .pe-dot {
+		background: var(--red-500);
+	}
+}
+
+// ── chips (FX / deductions explainer) ────────────────────────────────────────
+.pe-chips {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.pe-chip {
+	display: inline-flex;
+	align-items: center;
+	font-size: 12px;
+	padding: 2px 9px;
+	border-radius: 999px;
+	background: var(--yellow-100, var(--control-bg));
+	color: var(--yellow-800, var(--text-color));
+	border: 1px solid var(--yellow-300, var(--border-color));
+}
+
+// ── pills (status / reconcile) ───────────────────────────────────────────────
+.pe-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 3px 10px;
+	border-radius: 999px;
+	border: 1px solid transparent;
+	line-height: 1.4;
+
+	&.pe-pill-green {
+		background: var(--green-100);
+		color: var(--green-700, var(--green-600));
+	}
+	&.pe-pill-amber {
+		background: var(--yellow-100);
+		color: var(--yellow-800, var(--yellow-700));
+	}
+	&.pe-pill-blue {
+		background: var(--blue-100);
+		color: var(--blue-600);
+	}
+	&.pe-pill-red {
+		background: var(--red-100);
+		color: var(--red-600);
+	}
+	&.pe-pill-gray {
+		background: var(--gray-200, var(--control-bg));
+		color: var(--text-muted);
+	}
+}
+
+button.pe-pill {
+	cursor: pointer;
+}
+button.pe-reconcile:hover {
+	filter: brightness(0.97);
+}
+
+// ── references command-strip ─────────────────────────────────────────────────
+.pe-ref-strip {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding: 10px 12px;
+	margin-bottom: 10px;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+	background: var(--subtle-fg, var(--fg-color));
+
+	&.is-empty {
+		border-style: dashed;
+	}
+}
+
+.pe-ref-summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+}
+
+.pe-ref-empty {
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+}
+
+.pe-ref-dot {
+	color: var(--gray-400);
+}
+
+.pe-ref-actions {
+	display: flex;
+	gap: 8px;
+}
+
+@media (max-width: 768px) {
+	.pe-balance-head {
+		flex-direction: column;
+	}
+	.pe-ref-strip {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pe-seg,
+	.pe-card,
+	.pe-wiz-circle {
+		transition: none;
+		animation: none;
+	}
+}
