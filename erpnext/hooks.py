@@ -43,6 +43,7 @@ doctype_js = {
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
 	"Work Order": "public/js/manufacturing/work_order_operator_dashboard.js",
+	"Payment Entry": "public/js/overrides/payment_entry.js",  # @dokos: balance-bar UX layer
 }
 doctype_list_js = {
 	"Code List": [
