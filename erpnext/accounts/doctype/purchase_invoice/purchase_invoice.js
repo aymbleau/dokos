@@ -739,8 +739,16 @@ frappe.ui.form.on("Purchase Invoice", {
 	},
 
 	onload: function (frm) {
-		if (frm.is_new() && frm.doc.__run_link_triggers !== false) {
-			// @dokos
+		if (
+			frm.is_new() &&
+			frm.doc.__run_link_triggers !== false &&
+			!frm.doc.is_return &&
+			!frm.doc.return_against &&
+			!frm.doc.amended_from &&
+			!(frm.doc.items && frm.doc.items.length)
+		) {
+			// @dokos: only assist a genuinely blank new invoice, not a
+			// duplicate (#619), a credit note / return (#661) or an amendment
 			frm.trigger("display_setup_options");
 		}
 
