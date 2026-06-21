@@ -8,14 +8,8 @@ from typing import Literal
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.query_builder.functions import (  # @dokos: Coalesce/IfNull used by get_time_logs (calendar->timesheet)
-	Coalesce,
-	Concat,
-	Date,
-	IfNull,
-	Round,
-)
-from frappe.utils import add_to_date, flt, get_datetime, getdate
+from frappe.query_builder.functions import Coalesce, Concat, Date, Round
+from frappe.utils import flt, get_datetime, getdate
 from frappe.utils.deprecations import deprecated
 
 from erpnext.setup.utils import get_exchange_rate
@@ -569,7 +563,7 @@ def get_timesheets_list(doctype, txt, filters, limit_start, limit_page_length=20
 				child_table.activity_type,
 				table.status,
 				child_table.billing_hours,
-				(table.sales_invoice | child_table.sales_invoice).as_("sales_invoice"),
+				Coalesce(table.sales_invoice, child_table.sales_invoice).as_("sales_invoice"),
 				child_table.project,
 			)
 			.orderby(table.end_date)
