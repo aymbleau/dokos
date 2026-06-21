@@ -1506,6 +1506,9 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 	- pick_list.get_pick_list_query: joined Sales Order customer added to GROUP BY
 	- pos_invoice.validate_return_items_qty: returned-serial lookup case-folds both operands
 	- lead_conversion_time.get_communication_details: empty first-contact result guarded
+	- queries.get_purchase_receipts / get_purchase_invoices: keep name + title + posting_date
+	  in the SELECT (the Asset-form link-dropdown description); the qb conversion (PR #56249)
+	  reduced both to name-only while adding DISTINCT -- a silent description regression.
 	"""
 
 	def _src(self, fn):
@@ -1560,6 +1563,26 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 			src,
 			"@dokos Postgres parity: returned-serial lookup must Lower() the stored serial_no",
 		)
+
+	def test_purchase_receipt_invoice_queries_keep_description_columns(self):
+		# The link-dropdown description on the Asset form (purchase_receipt / purchase_invoice
+		# fields) comes from the extra SELECT columns. The qb conversion dropped title +
+		# posting_date down to name-only; restore + guard so a future refactor can't re-drop
+		# them. parent-level fields, so DISTINCT still collapses to one row per document.
+		from erpnext.controllers import queries
+
+		for fn in (queries.get_purchase_receipts, queries.get_purchase_invoices):
+			src = self._src(fn)
+			self.assertIn(
+				".title",
+				src,
+				f"{fn.__name__} must select title for the link-dropdown description",
+			)
+			self.assertIn(
+				".posting_date",
+				src,
+				f"{fn.__name__} must select posting_date for the link-dropdown description",
+			)
 
 	def test_lead_conversion_guards_empty_first_contact(self):
 		from erpnext.crm.report.lead_conversion_time import lead_conversion_time
