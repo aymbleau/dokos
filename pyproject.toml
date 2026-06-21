@@ -31,9 +31,6 @@ dependencies = [
 	# MT940 parser for bank statements
 	"mt-940>=4.26.0",
 
-	# @dokos: Export de F.E.C.
-	"PyPDF2~=3.0.1",
-
 	# PDF bank statement table extraction + page rasterization.
 	# Pulls pdfminer.six (parsing), Pillow, and pypdfium2 (render backend for
 	# Page.to_image) - all pure-Python wheels, no system binaries required.

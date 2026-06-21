@@ -608,7 +608,7 @@ def export_report(filters: str | dict, with_files: bool = False, return_file: bo
 
 
 def schedule_fec_export(title, fec_csv_file, report, user):
-	from PyPDF2 import PdfMerger, PdfReader
+	from pypdf import PdfReader, PdfWriter
 
 	files = [{"file_name": f"{title}.txt", "content": fec_csv_file}]
 
@@ -618,7 +618,7 @@ def schedule_fec_export(title, fec_csv_file, report, user):
 
 	references_added = []
 	for line in report[1]:
-		merger = PdfMerger()
+		merger = PdfWriter()
 		if (
 			line.get("PieceRef")
 			and line.get("PieceRef") not in references_added
