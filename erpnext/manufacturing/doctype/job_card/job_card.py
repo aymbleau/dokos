@@ -1176,7 +1176,7 @@ class JobCard(Document):
 
 		self.set_status(update_status=True)
 
-	def get_job_card_items_transferred_qty(self, ste_doc):
+	def set_transferred_qty(self, update_status=False):
 		from frappe.query_builder.functions import Sum
 
 		stock_entry = frappe.qb.DocType("Stock Entry")
