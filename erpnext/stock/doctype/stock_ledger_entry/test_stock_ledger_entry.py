@@ -7,7 +7,7 @@ from uuid import uuid4
 
 import frappe
 from frappe.core.page.permission_manager.permission_manager import reset
-from frappe.query_builder.functions import Timestamp
+from frappe.query_builder.functions import CombineDatetime
 from frappe.utils import add_days, add_to_date, flt, today
 
 from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
@@ -1323,7 +1323,7 @@ class TestStockLedgerEntry(ERPNextTestSuite, StockTestMixin):
 			.where(sle.voucher_no == transfer.name)
 			.where(sle.voucher_type == transfer.doctype)
 			.where(sle.is_cancelled == 0)
-			.orderby(Timestamp(sle.posting_date, sle.posting_time))
+			.orderby(CombineDatetime(sle.posting_date, sle.posting_time))
 			.orderby(sle.creation)
 			.run(as_dict=True)
 		)
@@ -1579,17 +1579,12 @@ def create_delivery_note_entries_for_batchwise_item_valuation_test(dn_entry_list
 
 
 def fetch_sle_details_for_doc_list(doc_list, columns, as_dict=1):
-	return frappe.db.sql(
-		f"""
-		SELECT { ', '.join(columns)}
-		FROM `tabStock Ledger Entry`
-		WHERE
-			voucher_no IN %(voucher_nos)s
-			and docstatus = 1
-		ORDER BY timestamp(posting_date, posting_time) ASC, CREATION ASC
-	""",
-		dict(voucher_nos=[doc.name for doc in doc_list]),
-		as_dict=as_dict,
+	return frappe.get_all(
+		"Stock Ledger Entry",
+		filters={"voucher_no": ["in", [doc.name for doc in doc_list]], "docstatus": 1},
+		fields=columns,
+		order_by="posting_datetime asc, creation asc",
+		as_list=not as_dict,
 	)
 
 
