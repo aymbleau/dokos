@@ -112,12 +112,17 @@ def get_party_bank_account(party_type, party):
 def get_default_company_bank_account(company, party_type, party):
 	default_company_bank_account = frappe.db.get_value(party_type, party, "default_bank_account")
 	if default_company_bank_account:
-		if company != frappe.get_cached_value("Bank Account", default_company_bank_account, "company"):
+		bank_account = frappe.get_cached_value(
+			"Bank Account", default_company_bank_account, ["company", "disabled"], as_dict=True
+		)
+		# @dokos: ignore a default that belongs to another company or is disabled
+		if not bank_account or bank_account.company != company or bank_account.disabled:
 			default_company_bank_account = None
 
 	if not default_company_bank_account:
 		default_company_bank_account = frappe.db.get_value(
-			"Bank Account", {"company": company, "is_company_account": 1, "is_default": 1}
+			"Bank Account",
+			{"company": company, "is_company_account": 1, "is_default": 1, "disabled": 0},  # @dokos
 		)
 
 	return default_company_bank_account
