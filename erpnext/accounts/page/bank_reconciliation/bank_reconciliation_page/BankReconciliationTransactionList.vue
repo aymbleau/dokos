@@ -1,62 +1,55 @@
 <template>
 	<div class="transactions-table">
-		<div class="text-center">
-			<div class="text-center section-title">
-				<h4>{{ __("Bank Transactions") }}</h4>
+		<div class="rec-panel-head">
+			<div class="rec-panel-head__titles">
+				<h4 class="rec-panel-head__title">{{ __("Bank Transactions") }}</h4>
+				<p class="rec-panel-head__subtitle">
+					{{ __("Select one or more lines to reconcile") }}
+				</p>
 			</div>
-			<div>
-				<div class="btn-group" role="group" aria-label="...">
-					<button
-						v-for="(filter, i) in [
-							{ value: 'All', label: __('All') },
-							{ value: 'Unreconciled', label: __('Unreconciled') },
-							{ value: 'Reconciled', label: __('Reconciled') },
-						]"
-						:key="i"
-						type="button"
-						class="btn"
-						:class="list_filter == filter.value ? 'btn-secondary-dark' : 'btn-default'"
-						@click="change_filter(filter)"
-					>
-						{{ filter.label }}
-					</button>
-				</div>
-			</div>
-		</div>
-		<div class="transactions-table">
-			<div class="table-toolbar">
-				<ColumnPicker
-					v-if="currentVisibleFields"
-					:allColumns="ALL_COLUMNS"
-					:visibleFields="currentVisibleFields"
-					@update:visibleFields="onColumnsChanged"
-				/>
-			</div>
-			<div ref="transactionslist"></div>
-		</div>
-		<div class="text-center document-options">
-			<div class="btn-group" role="group" aria-label="Bank Transactions Options">
-				<button type="button" class="btn btn-default" @click="auto_reconciliation">
-					{{ __("Automatic reconciliation") }}
-				</button>
+			<div class="rec-segmented" role="group" :aria-label="__('Filter transactions')">
 				<button
-					v-if="selected_transactions.length"
+					v-for="(filter, i) in filters"
+					:key="i"
 					type="button"
-					class="btn btn-primary"
-					@click="make_journal_entry"
+					class="rec-segmented__btn"
+					:class="{ 'rec-segmented__btn--active': list_filter == filter.value }"
+					@click="change_filter(filter)"
 				>
-					{{ __("Match with a new journal entry") }}
+					{{ filter.label }}
 				</button>
 			</div>
+		</div>
+
+		<ReconciliationTable
+			:rows="tableData"
+			:columns="columns"
+			selectable
+			:search-fields="['description', 'reference_number', 'bank_party_name']"
+			:search-placeholder="__('Search description, reference or party')"
+			:placeholder="__('No data available for this period')"
+			@update:selection="onSelectionChange"
+		/>
+
+		<div class="rec-panel-actions">
+			<button type="button" class="btn btn-default btn-sm" @click="auto_reconciliation">
+				{{ __("Automatic reconciliation") }}
+			</button>
+			<button
+				v-if="selected_transactions.length"
+				type="button"
+				class="btn btn-primary btn-sm"
+				@click="make_journal_entry"
+			>
+				{{ __("Match with a new journal entry") }}
+			</button>
 		</div>
 	</div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from "vue";
-import { TabulatorFull as Tabulator } from "tabulator-tables";
-import ColumnPicker from "./ColumnPicker.vue";
-import { useColumnPreferences } from "./useColumnPreferences";
+import { ref, watch, onMounted } from "vue";
+import ReconciliationTable from "./ReconciliationTable.vue";
 
 const props = defineProps({
 	bank_account: {
@@ -77,141 +70,27 @@ const props = defineProps({
 	},
 });
 
-const transactionslist = ref(null);
-const tabulator = ref(null);
 const tableData = ref([]);
 const list_filter = ref("Unreconciled");
 
-const {
-	visibleFields,
-	loadPreferences,
-	setVisibleFields,
-	setColumnWidth,
-	setColumnOrder,
-	buildColumns,
-	withResizeGuard,
-} = useColumnPreferences("TransactionList");
-
-const formatDate = (cell) => {
-	const value = cell.getValue();
-	return value ? frappe.datetime.str_to_user(value) : null;
-};
-
-const formatCurrency = (cell) => {
-	const value = cell.getValue();
-	if (!value) return null;
-	const row = cell.getRow().getData();
-	return format_currency(value, row.currency);
-};
-
-const ALL_COLUMNS = [
-	{
-		field: "date",
-		title: __("Date"),
-		visible: true,
-		required: true,
-		widthGrow: 2,
-		formatter: formatDate,
-	},
-	{
-		field: "description",
-		title: __("Description"),
-		visible: true,
-		widthGrow: 6,
-		formatter: "html",
-		headerFilter: "input",
-		headerSort: false,
-		headerFilterPlaceholder: __("Description"),
-		titleFormatter: () => "",
-	},
-	{
-		field: "debit",
-		title: __("Debit"),
-		visible: false,
-		widthGrow: 2,
-		formatter: formatCurrency,
-	},
-	{
-		field: "credit",
-		title: __("Credit"),
-		visible: false,
-		widthGrow: 2,
-		formatter: formatCurrency,
-	},
-	{
-		field: "allocated_amount",
-		title: __("Allocated Amount"),
-		visible: false,
-		widthGrow: 2,
-		formatter: formatCurrency,
-	},
-	{
-		field: "reference_number",
-		title: __("Reference Number"),
-		visible: false,
-		widthGrow: 2,
-		headerFilter: "input",
-		headerSort: false,
-		headerFilterPlaceholder: __("Reference Number"),
-		titleFormatter: () => "",
-	},
-	{
-		field: "bank_party_name",
-		title: __("Bank Party Name"),
-		visible: false,
-		widthGrow: 3,
-		headerFilter: "input",
-		headerSort: false,
-		headerFilterPlaceholder: __("Bank Party Name"),
-		titleFormatter: () => "",
-	},
-	{
-		field: "amount",
-		title: __("Amount"),
-		visible: true,
-		required: true,
-		widthGrow: 2,
-		formatter: formatCurrency,
-	},
+const filters = [
+	{ value: "All", label: __("All") },
+	{ value: "Unreconciled", label: __("Unreconciled") },
+	{ value: "Reconciled", label: __("Reconciled") },
 ];
 
-const FIXED_START_COLUMNS = [
-	{
-		formatter: "rowSelection",
-		titleFormatter: "rowSelection",
-		cssClass: "text-center",
-		titleFormatterParams: { rowRange: "active" },
-		hozAlign: "center",
-		headerSort: false,
-	},
+const formatDate = (value) => (value ? frappe.datetime.str_to_user(value) : "");
+const formatAmount = (value, row) => (value ? format_currency(value, row.currency) : "");
+const formatLink = (value) =>
+	value ? `<a href="${value}" target="_blank"><i class='uil uil-external-link-alt'></i></a>` : "";
+
+const columns = [
+	{ field: "date", label: __("Date"), format: formatDate },
+	{ field: "bank_party_name", label: __("Party"), primary: true },
+	{ field: "description", label: __("Description"), html: true },
+	{ field: "amount", label: __("Amount"), align: "right", numeric: true, format: formatAmount },
+	{ field: "link", label: "", align: "center", html: true, noSelect: true, format: formatLink },
 ];
-
-const FIXED_END_COLUMNS = [
-	{
-		title: __("Link"),
-		field: "link",
-		headerSort: false,
-		formatter(cell) {
-			const value = cell.getValue();
-			if (!value) return null;
-			return `<a href="${value}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`;
-		},
-	},
-];
-
-const currentVisibleFields = computed(() => {
-	if (visibleFields.value) return visibleFields.value;
-	return ALL_COLUMNS.filter((col) => col.visible !== false).map((col) => col.field);
-});
-
-function onColumnsChanged(fields) {
-	setVisibleFields(fields);
-	if (tabulator.value) {
-		withResizeGuard(() => {
-			tabulator.value.setColumns(buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS));
-		});
-	}
-}
 
 function get_transaction_list() {
 	if (props.bank_account && props.start_date && props.end_date) {
@@ -484,70 +363,9 @@ async function make_journal_entry() {
 }
 
 const emit = defineEmits(["transactionsChange"]);
-function onSelectedRowsChange() {
-	var selectedData = tabulator.value.getSelectedData();
-	emit("transactionsChange", selectedData);
+function onSelectionChange(selection) {
+	emit("transactionsChange", selection);
 }
-
-onMounted(async () => {
-	await loadPreferences();
-
-	const tabulatorInstance = new Tabulator(transactionslist.value, {
-		data: tableData.value,
-		columns: buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS),
-		selectable: true,
-		resizableColumns: true,
-		movableColumns: true,
-		pagination: true,
-		paginationSize: 20,
-		paginationSizeSelector: [10, 20, 50, 100, true],
-		placeholder: __("No data available for this period"),
-		locale: true,
-		layout: "fitColumns",
-		langs: {
-			default: {
-				pagination: {
-					page_size: __("Page Size"),
-					page_title: __("Show Page"),
-					first: __("First"),
-					first_title: __("First Page"),
-					last: __("Last"),
-					last_title: __("Last Page"),
-					prev: __("Prev"),
-					prev_title: __("Prev Page"),
-					next: __("Next"),
-					next_title: __("Next Page"),
-					all: __("All"),
-					counter: {
-						showing: __("Showing"),
-						of: __("of"),
-						rows: __("rows"),
-						pages: __("pages"),
-					},
-				},
-			},
-		},
-	});
-
-	tabulator.value = tabulatorInstance;
-
-	tabulatorInstance.on("rowSelectionChanged", function (data, rows, selected, deselected) {
-		onSelectedRowsChange();
-	});
-
-	tabulatorInstance.on("columnResized", function (column) {
-		const field = column.getField();
-		if (field) {
-			setColumnWidth(field, column.getWidth());
-		}
-	});
-
-	tabulatorInstance.on("columnMoved", function () {
-		setColumnOrder(ALL_COLUMNS, tabulatorInstance.getColumns());
-	});
-
-	get_transaction_list();
-});
 
 watch(
 	() => [props.bank_account, props.start_date, props.end_date],
@@ -556,8 +374,8 @@ watch(
 	}
 );
 
-watch(tableData, (newData, oldData) => {
-	tabulator.value.replaceData(newData);
+onMounted(() => {
+	get_transaction_list();
 });
 
 defineExpose({
@@ -569,22 +387,69 @@ defineExpose({
 .transactions-table {
 	margin-bottom: 50px;
 	margin-top: 1rem;
+}
 
-	.section-title {
-		border-bottom: 1px solid #d1d8dd;
-		margin-bottom: 10px;
-		text-transform: uppercase;
+.rec-panel-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding-bottom: 12px;
+	margin-bottom: 12px;
+	border-bottom: 1px solid var(--border-color);
+
+	&__title {
+		font-size: 16px;
+		font-weight: 600;
+		margin: 0 0 2px;
 	}
 
-	.table-toolbar {
-		display: flex;
-		justify-content: flex-end;
-		margin-bottom: 0.25rem;
+	&__subtitle {
+		font-size: 12px;
+		color: var(--text-muted);
+		margin: 0;
 	}
 }
 
-.no-data {
-	margin: 25px;
-	height: 150px;
+.rec-segmented {
+	display: inline-flex;
+	gap: 4px;
+	padding: 3px;
+	background: var(--bg-color);
+	border: 1px solid var(--border-color);
+	border-radius: 999px;
+
+	&__btn {
+		border: none;
+		background: transparent;
+		color: var(--text-muted);
+		font-size: 12px;
+		font-weight: 600;
+		padding: 4px 12px;
+		border-radius: 999px;
+		cursor: pointer;
+		transition: all 0.15s;
+
+		&:hover {
+			color: var(--text-color);
+		}
+
+		&--active {
+			background: var(--primary);
+			color: white;
+
+			&:hover {
+				color: white;
+			}
+		}
+	}
+}
+
+.rec-panel-actions {
+	display: flex;
+	justify-content: center;
+	gap: 8px;
+	margin-top: 16px;
 }
 </style>

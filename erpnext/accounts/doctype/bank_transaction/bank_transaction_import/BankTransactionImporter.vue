@@ -26,8 +26,21 @@
 			:allow_multiple="false"
 			:method="method"
 		/>
-		<div class="transactions-table">
-			<div ref="datatable"></div>
+		<div v-show="showData" class="transactions-table">
+			<div class="bti-preview__scroll">
+				<table class="bti-preview__table">
+					<thead>
+						<tr>
+							<th v-for="col in previewColumns" :key="col">{{ col }}</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="(row, i) in tableData" :key="i">
+							<td v-for="col in previewColumns" :key="col">{{ row[col] }}</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 		</div>
 		<div v-show="submitted" class="flex flex-wrap info-section justify-center align-center">
 			<div class="text-muted">
@@ -43,9 +56,8 @@
 <script setup>
 import FileUploader from "../../../../../../frappe/frappe/public/js/frappe/file_uploader/FileUploader.vue";
 import BankAccountPreview from "./BankAccountPreview.vue";
-import { TabulatorFull as Tabulator } from "tabulator-tables";
 
-import { ref } from "vue";
+import { ref, computed } from "vue";
 
 const props = defineProps({
 	upload_type: {
@@ -58,9 +70,10 @@ const props = defineProps({
 	},
 });
 
-const datatable = ref(null);
-const tabulator = ref(null);
 const tableData = ref([]);
+
+// Derive preview headers from the parsed rows, as the previous auto-columns did.
+const previewColumns = computed(() => (tableData.value.length ? Object.keys(tableData.value[0]) : []));
 
 let columns = [];
 const method =
@@ -84,12 +97,6 @@ function onSuccess(attachment, r) {
 			erpnext.bank_transaction.trigger("add_credit_card", credit_card_entries.length);
 		}
 		erpnext.bank_transaction.trigger("add_primary_action");
-
-		tabulator.value = new Tabulator(datatable.value, {
-			data: tableData.value,
-			autoColumns: true,
-			selectable: true,
-		});
 	}
 }
 
@@ -188,6 +195,44 @@ erpnext.bank_transaction.on("synchronize_via_plaid", () => {
 <style lang="scss">
 .account-preview {
 	margin-bottom: 20px;
+}
+
+.bti-preview__scroll {
+	max-height: 420px;
+	overflow: auto;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	background: var(--fg-color);
+	margin-top: 12px;
+}
+
+.bti-preview__table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+
+	th {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		text-align: left;
+		font-size: 11px;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		color: var(--text-muted);
+		background: var(--bg-color);
+		padding: 8px 12px;
+		border-bottom: 1px solid var(--border-color);
+		white-space: nowrap;
+	}
+
+	td {
+		padding: 8px 12px;
+		border-bottom: 1px solid var(--border-color);
+		color: var(--text-color);
+		white-space: nowrap;
+	}
 }
 
 .info-section {
