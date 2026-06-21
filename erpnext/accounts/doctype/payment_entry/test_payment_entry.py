@@ -246,6 +246,57 @@ class TestPaymentEntry(ERPNextTestSuite):
 		outstanding_amount = flt(frappe.db.get_value("Sales Invoice", pi.name, "outstanding_amount"))
 		self.assertEqual(outstanding_amount, 0)
 
+	def test_multicurrency_payment_with_bank_charges_nets_to_zero_difference(self):
+		"""A multi-currency Pay that also carries a non-FX deduction (e.g. bank charges)
+		must still net difference_amount to zero.
+
+		The exchange gain/loss row is a balancing figure: it should absorb only the residual
+		FX difference that remains *after* the explicit bank charges, not the full
+		base_paid - base_received gap. Computing it from base_paid - base_received alone
+		double-counts the charge and leaves difference_amount = -<bank charge>, which blocks
+		submission. Regression for set_exchange_gain_loss().
+		"""
+		pi = make_purchase_invoice(
+			supplier="_Test Supplier USD",
+			debit_to="_Test Payable USD - _TC",
+			currency="USD",
+			conversion_rate=50,
+		)  # 250 USD -> 12500 in company currency
+
+		frappe.db.set_value(
+			"Company", pi.company, "exchange_gain_loss_account", "_Test Exchange Gain/Loss - _TC"
+		)
+
+		# Pay the USD payable from a company-currency bank account
+		pe = get_payment_entry("Purchase Invoice", pi.name, bank_account="_Test Bank - _TC")
+		pe.reference_no = "1"
+		pe.reference_date = "2016-01-01"
+		pe.target_exchange_rate = 50
+		# Bank actually debited 12700 (200 more than the 12500 booked value of the invoice).
+		# Of that, 100 is a bank charge and the remaining 100 is an exchange loss.
+		pe.paid_amount = 12700
+		pe.append(
+			"deductions",
+			{
+				"account": "Write Off - _TC",
+				"cost_center": "_Test Cost Center - _TC",
+				"amount": 100,
+			},
+		)
+		pe.set_amounts()
+
+		# Invoice fully allocated, nothing left unallocated
+		self.assertEqual(flt(pe.unallocated_amount, 2), 0.0)
+		self.assertEqual(pe.references[0].allocated_amount, 250)
+
+		bank_charge = next(d for d in pe.deductions if not d.is_exchange_gain_loss)
+		exchange_row = next(d for d in pe.deductions if d.is_exchange_gain_loss)
+		self.assertEqual(flt(bank_charge.amount, 2), 100.0)
+		# Exchange row absorbs only the residual FX (200 gap - 100 bank charge), not the full 200
+		self.assertEqual(flt(exchange_row.amount, 2), 100.0)
+		# Fully allocated => difference is zero and the entry is submittable
+		self.assertEqual(flt(pe.difference_amount, 2), 0.0)
+
 	def test_payment_against_sales_invoice_to_check_status(self):
 		si = create_sales_invoice(
 			customer="_Test Customer USD",
@@ -635,96 +686,9 @@ class TestPaymentEntry(ERPNextTestSuite):
 		outstanding_amount = flt(frappe.db.get_value("Sales Invoice", si.name, "outstanding_amount"))
 		self.assertEqual(outstanding_amount, 80)
 
-	def test_payment_entry_split_exchange_gain_loss(self):
-		# @dokos: a deduction flagged `auto_calculate_exchange_gain_loss` absorbs part of the
-		# exchange difference; the auto exchange-gain/loss row keeps only the residual, so the
-		# difference can be split across two accounts (e.g. bank fees) while staying balanced.
-		si = create_sales_invoice(
-			customer="_Test Customer USD",
-			debit_to="_Test Receivable USD - _TC",
-			currency="USD",
-			conversion_rate=50,
-		)
-		pe = get_payment_entry(
-			"Sales Invoice", si.name, party_amount=20, bank_account="_Test Bank - _TC", bank_amount=900
-		)
-		pe.source_exchange_rate = 50
-		pe.set_amounts()
-
-		# Auto exchange gain/loss row carries the full 100 difference
-		self.assertEqual(pe.deductions[0].is_exchange_gain_loss, 1)
-		self.assertEqual(pe.deductions[0].amount, 100)
-		pe.deductions[0].account = "_Test Exchange Gain/Loss - _TC"
-		pe.deductions[0].cost_center = "_Test Cost Center - _TC"
-
-		# User redirects 30 of the 100 to a bank-charges account
-		pe.append(
-			"deductions",
-			{
-				"account": "_Test Write Off - _TC",
-				"cost_center": "_Test Cost Center - _TC",
-				"amount": 30,
-				"auto_calculate_exchange_gain_loss": 1,
-			},
-		)
-		pe.set_amounts()
-
-		# Auto exchange gain/loss row now holds only the residual (100 - 30)
-		fx_row = next(d for d in pe.deductions if d.is_exchange_gain_loss)
-		self.assertEqual(fx_row.amount, 70)
-		self.assertEqual(sum(flt(d.amount) for d in pe.deductions), 100)
-
-		pe.reference_no = "1"
-		pe.reference_date = "2016-01-01"
-		pe.insert()
-		self.assertEqual(pe.difference_amount, 0)
-		pe.submit()
-
-		expected_gle = dict(
-			(d[0], d)
-			for d in [
-				["_Test Receivable USD - _TC", 0, 1000, si.name],
-				["_Test Bank - _TC", 900, 0, None],
-				["_Test Exchange Gain/Loss - _TC", 70.0, 0, None],
-				["_Test Write Off - _TC", 30.0, 0, None],
-			]
-		)
-
-		self.validate_gl_entries(pe.name, expected_gle)
-
-	def test_split_exchange_gain_loss_does_not_change_unallocated(self):
-		# @dokos: a row that absorbs exchange gain/loss must not change the unallocated amount.
-		si = create_sales_invoice(
-			customer="_Test Customer USD",
-			debit_to="_Test Receivable USD - _TC",
-			currency="USD",
-			conversion_rate=50,
-		)
-		pe = get_payment_entry(
-			"Sales Invoice", si.name, party_amount=20, bank_account="_Test Bank - _TC", bank_amount=900
-		)
-		pe.source_exchange_rate = 50
-		pe.set_amounts()
-		baseline_unallocated = pe.unallocated_amount
-
-		pe.deductions[0].account = "_Test Exchange Gain/Loss - _TC"
-		pe.deductions[0].cost_center = "_Test Cost Center - _TC"
-		pe.append(
-			"deductions",
-			{
-				"account": "_Test Write Off - _TC",
-				"cost_center": "_Test Cost Center - _TC",
-				"amount": 30,
-				"auto_calculate_exchange_gain_loss": 1,
-			},
-		)
-		pe.set_amounts()
-
-		self.assertEqual(pe.unallocated_amount, baseline_unallocated)
-
 	def test_write_off_deduction_still_affects_unallocated(self):
-		# @dokos regression: an ordinary (unflagged) deduction must keep reducing the
-		# unallocated amount; only `auto_calculate_exchange_gain_loss` rows are excluded.
+		# @dokos regression: every deduction other than the auto exchange gain/loss row is a
+		# real outflow that reduces the unallocated amount.
 		si = create_sales_invoice()
 		pe = get_payment_entry("Sales Invoice", si.name, bank_account="_Test Cash - _TC")
 		pe.received_amount = pe.paid_amount = 110
@@ -738,11 +702,6 @@ class TestPaymentEntry(ERPNextTestSuite):
 		)
 		pe.set_amounts()
 		self.assertEqual(pe.unallocated_amount, 15)
-
-		# Flagging the same row to absorb exchange gain/loss excludes it, restoring unallocated.
-		pe.deductions[0].auto_calculate_exchange_gain_loss = 1
-		pe.set_amounts()
-		self.assertEqual(pe.unallocated_amount, 10)
 
 	def test_payment_entry_against_si_usd_to_usd_with_deduction_in_base_currency(self):
 		si = create_sales_invoice(
