@@ -1,16 +1,22 @@
 <template>
-	<div class="actions-wrapper border rounded">
-		<div class="flex flex-wrap justify-center align-center">
+	<div class="actions-wrapper">
+		<div class="actions-amounts">
 			<div class="amount-recap">
-				<h4>{{ __("Bank Transactions") }}</h4>
-				<p class="strong">{{ transactions_formatted_amount }}</p>
+				<span class="amount-recap__label">{{ __("Bank Transactions") }}</span>
+				<span class="amount-recap__value">{{ transactions_formatted_amount }}</span>
+			</div>
+			<div class="amount-recap amount-recap--diff" :class="diff_class">
+				<span class="amount-recap__label">
+					{{ is_balanced ? __("Balanced") : __("Difference") }}
+				</span>
+				<span class="amount-recap__value">{{ difference_formatted_amount }}</span>
 			</div>
 			<div class="amount-recap">
-				<h4>{{ __("Documents") }}</h4>
-				<p class="strong">{{ documents_formatted_amount }}</p>
+				<span class="amount-recap__label">{{ __("Documents") }}</span>
+				<span class="amount-recap__value">{{ documents_formatted_amount }}</span>
 			</div>
 		</div>
-		<div class="flex flex-wrap justify-center align-center">
+		<div class="actions-primary">
 			<button
 				type="submit"
 				:class="
@@ -25,12 +31,10 @@
 			</button>
 		</div>
 		<!-- @dokos: Reconcile from Payment Order -->
-		<div class="flex flex-wrap justify-center align-center mt-3">
-			<div class="w-100 text-center mb-2">
-				<label class="text-muted small">
-					{{ __("Or reconcile from Payment Order", null, "Bank Transaction") }}
-				</label>
-			</div>
+		<div class="actions-payment-order">
+			<label class="text-muted small">
+				{{ __("Or reconcile from Payment Order", null, "Bank Transaction") }}
+			</label>
 			<div class="d-flex align-items-center gap-2">
 				<div ref="po_field_ref" class="payment-order-link-field"></div>
 				<button
@@ -139,6 +143,28 @@ const documents_formatted_amount = computed(() => {
 	return format_currency(get_documents_amount(), get_currency());
 });
 
+const difference = computed(() => {
+	return get_transactions_amount() - get_documents_amount();
+});
+
+const is_balanced = computed(() => {
+	const precision = cint(frappe.boot.sysdefaults && frappe.boot.sysdefaults.currency_precision) || 2;
+	return (
+		get_transactions_amount() > 0 && get_documents_amount() > 0 && flt(difference.value, precision) === 0
+	);
+});
+
+const difference_formatted_amount = computed(() => {
+	return format_currency(Math.abs(difference.value), get_currency());
+});
+
+const diff_class = computed(() => {
+	if (!props.selected_transactions.length || !props.selected_documents.length) {
+		return "amount-recap--neutral";
+	}
+	return is_balanced.value ? "amount-recap--balanced" : "amount-recap--unbalanced";
+});
+
 function reconcile_entries() {
 	if (is_reconciliation_disabled.value || btn_clicked.value) {
 		return;
@@ -216,20 +242,86 @@ function call_reconciliation() {
 </script>
 
 <style lang="scss" scoped>
-.amount-recap {
-	margin: 20px;
-	text-align: center;
-	padding: 0 20px 0 20px;
+.actions-wrapper {
+	width: 60%;
+	max-width: 640px;
+	margin: 24px auto 0;
+	padding: 20px 24px;
+	background-color: var(--fg-color);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+
+	@media (max-width: 768px) {
+		width: 100%;
+	}
 }
 
-.actions-wrapper {
-	padding: 15px;
-	width: 50%;
-	margin: 0 auto;
+.actions-amounts {
+	display: flex;
+	align-items: stretch;
+	justify-content: center;
+	gap: 8px;
+}
 
-	background-color: var(--fg-color);
-	// position: sticky;
-	// top: var(--navbar-height);
-	// z-index: 99;
+.amount-recap {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 10px 12px;
+	text-align: center;
+	border-radius: var(--border-radius);
+
+	&__label {
+		font-size: 11px;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		color: var(--text-muted);
+	}
+
+	&__value {
+		font-size: 16px;
+		font-weight: 600;
+		color: var(--text-color);
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.amount-recap--diff {
+	background: var(--bg-color);
+
+	&.amount-recap--balanced {
+		background: var(--bg-green);
+		.amount-recap__label,
+		.amount-recap__value {
+			color: var(--green-600);
+		}
+	}
+
+	&.amount-recap--unbalanced {
+		background: var(--bg-orange);
+		.amount-recap__label,
+		.amount-recap__value {
+			color: var(--orange-600);
+		}
+	}
+}
+
+.actions-primary {
+	display: flex;
+	justify-content: center;
+	margin-top: 16px;
+}
+
+.actions-payment-order {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	margin-top: 16px;
+	padding-top: 16px;
+	border-top: 1px solid var(--border-color);
 }
 </style>
