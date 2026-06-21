@@ -1,5 +1,5 @@
 <template>
-	<div v-show="bank_account && start_date && end_date">
+	<div v-show="bank_account && start_date && end_date" class="bank-reconciliation-page">
 		<BankReconciliationChart
 			ref="reconciliationChart"
 			:bank_account="bank_account"
@@ -110,6 +110,14 @@ function reset_list() {
 </script>
 
 <style lang="scss">
+.bank-reconciliation-page {
+	padding: 0 24px;
+
+	@media (max-width: 768px) {
+		padding: 0 12px;
+	}
+}
+
 .reconciliation-dashboard {
 	margin-top: 30px;
 }

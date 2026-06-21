@@ -1,7 +1,7 @@
 <template>
 	<div class="rec-table">
-		<div v-if="searchFields.length" class="rec-table__toolbar">
-			<div class="rec-search">
+		<div v-if="searchFields.length || togglableColumns.length" class="rec-table__toolbar">
+			<div v-if="searchFields.length" class="rec-search">
 				<input
 					v-model="searchQuery"
 					type="text"
@@ -9,6 +9,28 @@
 					:placeholder="searchPlaceholder || __('Search')"
 					:aria-label="searchPlaceholder || __('Search')"
 				/>
+			</div>
+			<div v-if="togglableColumns.length" ref="columnsMenuRef" class="rec-columns">
+				<button
+					type="button"
+					class="rec-columns__btn"
+					:aria-label="__('Configure columns')"
+					:aria-expanded="columnsMenuOpen"
+					@click.stop="columnsMenuOpen = !columnsMenuOpen"
+				>
+					<i class="uil uil-setting"></i>
+					<span>{{ __("Columns") }}</span>
+				</button>
+				<div v-if="columnsMenuOpen" class="rec-columns__menu" role="menu">
+					<label v-for="col in togglableColumns" :key="col.field" class="rec-columns__item">
+						<input
+							type="checkbox"
+							:checked="!hiddenFields.has(col.field)"
+							@change="toggleColumn(col.field)"
+						/>
+						<span>{{ col.label }}</span>
+					</label>
+				</div>
 			</div>
 		</div>
 
@@ -26,21 +48,32 @@
 							/>
 						</th>
 						<th
-							v-for="col in columns"
+							v-for="col in visibleColumns"
 							:key="col.field"
 							:class="[
 								'rec-table__th',
 								col.align === 'right' && 'rec-table__cell--right',
 								col.align === 'center' && 'rec-table__cell--center',
+								col.sortable && 'rec-table__th--sortable',
 							]"
+							:aria-sort="col.sortable ? ariaSort(col.field) : undefined"
 						>
-							{{ col.label }}
+							<button
+								v-if="col.sortable"
+								type="button"
+								class="rec-table__sort"
+								@click="toggleSort(col.field)"
+							>
+								<span>{{ col.label }}</span>
+								<i class="uil rec-table__sort-icon" :class="sortIconClass(col.field)"></i>
+							</button>
+							<template v-else>{{ col.label }}</template>
 						</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr
-						v-for="row in filteredRows"
+						v-for="row in sortedRows"
 						:key="row[rowKey]"
 						:class="['rec-table__row', isSelected(row) && 'rec-table__row--selected']"
 						:aria-selected="selectable ? isSelected(row) : undefined"
@@ -55,7 +88,7 @@
 							/>
 						</td>
 						<td
-							v-for="col in columns"
+							v-for="col in visibleColumns"
 							:key="col.field"
 							:class="[
 								'rec-table__td',
@@ -70,8 +103,8 @@
 							<span v-else>{{ renderCell(col, row) }}</span>
 						</td>
 					</tr>
-					<tr v-if="!filteredRows.length">
-						<td :colspan="columns.length + (selectable ? 1 : 0)" class="rec-table__empty">
+					<tr v-if="!sortedRows.length">
+						<td :colspan="visibleColumns.length + (selectable ? 1 : 0)" class="rec-table__empty">
 							{{ emptyMessage }}
 						</td>
 					</tr>
@@ -80,20 +113,20 @@
 		</div>
 
 		<div v-if="rows.length" class="rec-table__footer">
-			{{ __("Showing {0} of {1}", [filteredRows.length, rows.length]) }}
+			{{ __("Showing {0} of {1}", [sortedRows.length, rows.length]) }}
 		</div>
 	</div>
 </template>
 
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 
 const props = defineProps({
 	rows: {
 		type: Array,
 		default: () => [],
 	},
-	// [{ field, label, align, format(value, row), html, primary, numeric, noSelect }]
+	// [{ field, label, align, format(value, row), html, primary, numeric, noSelect, sortable, fixed }]
 	columns: {
 		type: Array,
 		default: () => [],
@@ -125,6 +158,48 @@ const emit = defineEmits(["update:selection"]);
 const searchQuery = ref("");
 const selectedKeys = ref(new Set());
 
+// Column visibility (session only). A column can be hidden unless it is `fixed`
+// (e.g. the trailing link column) or has no label.
+const hiddenFields = ref(new Set(props.columns.filter((col) => col.hidden).map((col) => col.field)));
+const columnsMenuOpen = ref(false);
+const columnsMenuRef = ref(null);
+
+const togglableColumns = computed(() => props.columns.filter((col) => col.label && !col.fixed));
+const visibleColumns = computed(() => props.columns.filter((col) => !hiddenFields.value.has(col.field)));
+
+function toggleColumn(field) {
+	const next = new Set(hiddenFields.value);
+	if (next.has(field)) {
+		next.delete(field);
+	} else {
+		next.add(field);
+	}
+	hiddenFields.value = next;
+}
+
+// Client-side sorting on the already-loaded rows.
+const sortField = ref(null);
+const sortDir = ref("asc");
+
+function toggleSort(field) {
+	if (sortField.value === field) {
+		sortDir.value = sortDir.value === "asc" ? "desc" : "asc";
+	} else {
+		sortField.value = field;
+		sortDir.value = "asc";
+	}
+}
+
+function ariaSort(field) {
+	if (sortField.value !== field) return "none";
+	return sortDir.value === "asc" ? "ascending" : "descending";
+}
+
+function sortIconClass(field) {
+	if (sortField.value !== field) return "uil-sort";
+	return sortDir.value === "asc" ? "uil-angle-up" : "uil-angle-down";
+}
+
 const emptyMessage = computed(() => {
 	if (props.rows.length && searchQuery.value) return __("No match for your search");
 	return props.placeholder || __("No data available");
@@ -139,6 +214,43 @@ const filteredRows = computed(() => {
 			return value != null && String(value).toLowerCase().includes(q);
 		})
 	);
+});
+
+const sortedRows = computed(() => {
+	if (!sortField.value) return filteredRows.value;
+	const field = sortField.value;
+	const col = props.columns.find((c) => c.field === field);
+	const numeric = col?.numeric;
+	const dir = sortDir.value === "asc" ? 1 : -1;
+	return [...filteredRows.value].sort((a, b) => {
+		const va = a[field];
+		const vb = b[field];
+		if (va == null && vb == null) return 0;
+		if (va == null) return 1;
+		if (vb == null) return -1;
+		if (numeric) return (Number(va) - Number(vb)) * dir;
+		return String(va).localeCompare(String(vb)) * dir;
+	});
+});
+
+function onDocumentClick(event) {
+	if (columnsMenuRef.value && !columnsMenuRef.value.contains(event.target)) {
+		columnsMenuOpen.value = false;
+	}
+}
+
+function onKeydown(event) {
+	if (event.key === "Escape") columnsMenuOpen.value = false;
+}
+
+onMounted(() => {
+	document.addEventListener("click", onDocumentClick);
+	document.addEventListener("keydown", onKeydown);
+});
+
+onUnmounted(() => {
+	document.removeEventListener("click", onDocumentClick);
+	document.removeEventListener("keydown", onKeydown);
 });
 
 function renderCell(col, row) {
@@ -205,7 +317,69 @@ watch(
 
 .rec-table__toolbar {
 	display: flex;
-	justify-content: flex-end;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.rec-columns {
+	position: relative;
+	margin-left: auto;
+}
+
+.rec-columns__btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 10px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-muted);
+	background: var(--fg-color);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	cursor: pointer;
+	transition: color 0.15s, border-color 0.15s;
+
+	&:hover {
+		color: var(--text-color);
+		border-color: var(--text-muted);
+	}
+}
+
+.rec-columns__menu {
+	position: absolute;
+	top: calc(100% + 4px);
+	right: 0;
+	z-index: 10;
+	min-width: 180px;
+	max-height: 300px;
+	overflow-y: auto;
+	padding: 6px;
+	background: var(--fg-color);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+}
+
+.rec-columns__item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	margin: 0;
+	font-size: 13px;
+	font-weight: 400;
+	color: var(--text-color);
+	border-radius: var(--border-radius);
+	cursor: pointer;
+
+	&:hover {
+		background: var(--bg-blue);
+	}
+
+	input {
+		cursor: pointer;
+	}
 }
 
 .rec-search {
@@ -273,6 +447,46 @@ watch(
 	padding: 8px 12px;
 	border-bottom: 1px solid var(--border-color);
 	white-space: nowrap;
+}
+
+.rec-table__th--sortable {
+	padding: 0;
+
+	&.rec-table__cell--right .rec-table__sort {
+		justify-content: flex-end;
+	}
+
+	&.rec-table__cell--center .rec-table__sort {
+		justify-content: center;
+	}
+}
+
+.rec-table__sort {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	width: 100%;
+	padding: 8px 12px;
+	font: inherit;
+	text-transform: inherit;
+	letter-spacing: inherit;
+	color: inherit;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+
+	&:hover {
+		color: var(--text-color);
+	}
+}
+
+.rec-table__sort-icon {
+	font-size: 14px;
+	opacity: 0.7;
+
+	&.uil-sort {
+		opacity: 0.4;
+	}
 }
 
 .rec-table__row {

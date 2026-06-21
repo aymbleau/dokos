@@ -1,7 +1,7 @@
 <template>
 	<div class="flex flex-wrap justify-center align-center">
 		<div class="balance-info-card">
-			<div class="text-center border rounded w-shadow bg-white">
+			<div class="text-center balance-info-box">
 				<div class="balance-info">
 					<p class="strong">{{ transaction_initial_balance }}</p>
 					<p>{{ __("Initial balance") }}</p>
@@ -9,7 +9,7 @@
 			</div>
 		</div>
 		<div class="balance-info-card">
-			<div class="text-center border rounded w-shadow bg-white">
+			<div class="text-center balance-info-box">
 				<div class="balance-info">
 					<p class="strong">{{ transaction_final_balance }}</p>
 					<p>{{ __("Final balance") }}</p>
@@ -105,14 +105,20 @@ export default {
 	position: relative;
 	margin: 5px;
 
+	.balance-info-box {
+		background: var(--fg-color);
+		border: 1px solid var(--border-color);
+		border-radius: var(--border-radius-md);
+	}
+
 	.balance-info {
 		p {
 			margin: 5px 0px;
 		}
-	}
 
-	.w-shadow {
-		box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+		p.strong {
+			font-variant-numeric: tabular-nums;
+		}
 	}
 }
 </style>

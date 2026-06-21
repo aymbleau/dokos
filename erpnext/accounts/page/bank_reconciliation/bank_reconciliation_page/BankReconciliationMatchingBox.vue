@@ -62,12 +62,27 @@ const formatLink = (value) =>
 	value ? `<a href="${value}" target="_blank"><i class='uil uil-external-link-alt'></i></a>` : "";
 
 const columns = [
-	{ field: "date", label: __("Date"), format: formatDate },
+	{ field: "date", label: __("Date"), format: formatDate, sortable: true },
 	{ field: "party", label: __("Party"), primary: true },
 	{ field: "reference_string", label: __("Reference") },
 	{ field: "mode_of_payment", label: __("Mode of payment") },
-	{ field: "amount", label: __("Amount"), align: "right", numeric: true, format: formatAmount },
-	{ field: "link", label: "", align: "center", html: true, noSelect: true, format: formatLink },
+	{
+		field: "amount",
+		label: __("Amount"),
+		align: "right",
+		numeric: true,
+		format: formatAmount,
+		sortable: true,
+	},
+	{
+		field: "link",
+		label: "",
+		align: "center",
+		html: true,
+		noSelect: true,
+		fixed: true,
+		format: formatLink,
+	},
 ];
 
 const matching_documents = {

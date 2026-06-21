@@ -85,11 +85,51 @@ const formatLink = (value) =>
 	value ? `<a href="${value}" target="_blank"><i class='uil uil-external-link-alt'></i></a>` : "";
 
 const columns = [
-	{ field: "date", label: __("Date"), format: formatDate },
+	{ field: "date", label: __("Date"), format: formatDate, sortable: true },
 	{ field: "bank_party_name", label: __("Party"), primary: true },
 	{ field: "description", label: __("Description"), html: true },
-	{ field: "amount", label: __("Amount"), align: "right", numeric: true, format: formatAmount },
-	{ field: "link", label: "", align: "center", html: true, noSelect: true, format: formatLink },
+	{
+		field: "debit",
+		label: __("Debit"),
+		align: "right",
+		numeric: true,
+		format: formatAmount,
+		hidden: true,
+	},
+	{
+		field: "credit",
+		label: __("Credit"),
+		align: "right",
+		numeric: true,
+		format: formatAmount,
+		hidden: true,
+	},
+	{
+		field: "allocated_amount",
+		label: __("Allocated Amount"),
+		align: "right",
+		numeric: true,
+		format: formatAmount,
+		hidden: true,
+	},
+	{ field: "reference_number", label: __("Reference Number"), hidden: true },
+	{
+		field: "amount",
+		label: __("Amount"),
+		align: "right",
+		numeric: true,
+		format: formatAmount,
+		sortable: true,
+	},
+	{
+		field: "link",
+		label: "",
+		align: "center",
+		html: true,
+		noSelect: true,
+		fixed: true,
+		format: formatLink,
+	},
 ];
 
 function get_transaction_list() {
