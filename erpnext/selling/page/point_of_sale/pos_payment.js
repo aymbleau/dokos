@@ -591,14 +591,21 @@ erpnext.PointOfSale.Payment = class {
 	}
 
 	async unset_grand_total_to_default_mop() {
-		const doc = this.events.get_frm().doc;
-		let r = await frappe.db.get_value(
-			"POS Profile",
-			doc.pos_profile,
-			"disable_grand_total_to_default_mop"
-		);
+		const frm = this.events.get_frm();
 
-		if (!r.message.disable_grand_total_to_default_mop) {
+		// Prefer the POS Profile settings already cached on the frm at startup
+		// (see pos_controller.set_pos_profile_data) to avoid an extra DB round-trip.
+		let disable_grand_total_to_default_mop = frm._pos_profile_settings?.disable_grand_total_to_default_mop;
+		if (disable_grand_total_to_default_mop === undefined) {
+			let r = await frappe.db.get_value(
+				"POS Profile",
+				frm.doc.pos_profile,
+				"disable_grand_total_to_default_mop"
+			);
+			disable_grand_total_to_default_mop = r.message.disable_grand_total_to_default_mop;
+		}
+
+		if (!disable_grand_total_to_default_mop) {
 			this.focus_on_default_mop();
 		}
 	}
