@@ -829,6 +829,7 @@ class TestItem(ERPNextTestSuite):
 
 		now = time.time()
 		one_year_ago = now - 366 * 24 * 60 * 60
+		# @dokos: keep this upper-bound slack (deviates from upstream's bare `<= now`).
 		# posting_date is a calendar date; its midnight unix timestamp (taken in the database
 		# session timezone) can sit up to a day ahead of the precise current instant when the app
 		# timezone is ahead of UTC, so allow a day of slack on the upper bound.

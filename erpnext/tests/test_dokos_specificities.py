@@ -148,6 +148,10 @@ Journal Entry client refactor (PR #56141) — JS-only @dokos accounting-journal 
 - accounting_journal header value propagated to every account row              -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
 - accounting_journal link queries scoped to company (header + rows)            -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
 - from_template copies the template's accounting_journal                       -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
+
+Postgres portability fixes (PR #56251)
+- item heatmap test keeps a day of upper-bound slack (deviates from upstream's
+  bare `<= now`; timezone-stable on Postgres)                                  -> inline # @dokos in stock/doctype/item/test_item.py
 """
 
 import contextlib
