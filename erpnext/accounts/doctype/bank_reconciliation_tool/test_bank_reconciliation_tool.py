@@ -9,6 +9,8 @@ from frappe.utils import add_days, today
 from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
 	auto_reconcile_vouchers,
 	get_bank_transactions,
+	get_mode_of_payment_fee_account,
+	reset_multicurrency_exchange_rates,
 )
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_entry
 from erpnext.accounts.test.accounts_mixin import AccountsTestMixin
@@ -96,3 +98,52 @@ class TestBankReconciliationTool(ERPNextTestSuite, AccountsTestMixin):
 		# assert API output post reconciliation
 		transactions = get_bank_transactions(self.bank_account, from_date, to_date)
 		self.assertEqual(len(transactions), 0)
+
+	def test_get_mode_of_payment_fee_account(self):
+		# @dokos: the helper resolves the bank-fee account configured on a Mode of Payment.
+		mop = frappe.get_doc(
+			{
+				"doctype": "Mode of Payment",
+				"mode_of_payment": "_Test MOP With Fee",
+				"type": "Bank",
+				"accounts": [
+					{"company": self.company, "default_account": self.bank, "fee_account": self.bank}
+				],
+			}
+		).insert(ignore_if_duplicate=True)
+
+		self.assertEqual(get_mode_of_payment_fee_account(mop.name, self.company), self.bank)
+		# No fee account configured / unknown mode of payment / missing args -> None
+		self.assertIsNone(get_mode_of_payment_fee_account("Cash", self.company))
+		self.assertIsNone(get_mode_of_payment_fee_account(None, self.company))
+		self.assertIsNone(get_mode_of_payment_fee_account(mop.name, None))
+
+	def test_reset_multicurrency_exchange_rates(self):
+		# @dokos: a foreign-currency payment must have its (client-defaulted) rates zeroed so the
+		# server recomputes them; a same-currency payment keeps its rate untouched.
+		def make_pe(paid_from_currency, paid_to_currency):
+			pe = frappe.new_doc("Payment Entry")
+			pe.company = self.company  # company currency is INR
+			pe.paid_from_account_currency = paid_from_currency
+			pe.paid_to_account_currency = paid_to_currency
+			pe.source_exchange_rate = 1
+			pe.target_exchange_rate = 1
+			return pe
+
+		# Foreign invoice paid into a company-currency bank account
+		pe = make_pe("USD", "INR")
+		reset_multicurrency_exchange_rates(pe)
+		self.assertEqual(pe.source_exchange_rate, 0)
+		self.assertEqual(pe.target_exchange_rate, 0)
+
+		# Foreign invoice and foreign bank account sharing a currency that differs from the company
+		pe = make_pe("USD", "USD")
+		reset_multicurrency_exchange_rates(pe)
+		self.assertEqual(pe.source_exchange_rate, 0)
+		self.assertEqual(pe.target_exchange_rate, 0)
+
+		# Pure company-currency payment: rates left as-is
+		pe = make_pe("INR", "INR")
+		reset_multicurrency_exchange_rates(pe)
+		self.assertEqual(pe.source_exchange_rate, 1)
+		self.assertEqual(pe.target_exchange_rate, 1)

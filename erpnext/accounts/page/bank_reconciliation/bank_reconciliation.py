@@ -9,7 +9,11 @@ from frappe import _
 from frappe.utils import cint, flt, getdate
 from frappe.utils.dateutils import parse_date
 
+from erpnext import get_default_cost_center  # @dokos
 from erpnext.accounts.doctype.bank_account.bank_account import get_party_bank_account
+from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (  # @dokos
+	get_mode_of_payment_fee_account,
+)
 
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
@@ -34,8 +38,15 @@ PARTY_TYPES = {
 
 
 @frappe.whitelist()
-def reconcile(bank_transactions: str | list[dict[str, Any]], documents: str | list[dict[str, Any]]) -> None:
-	bank_reconciliation = BankReconciliation(bank_transactions, documents)
+def reconcile(
+	bank_transactions: str | list[dict[str, Any]],
+	documents: str | list[dict[str, Any]],
+	bank_charges: float | str | None = None,  # @dokos
+	bank_charges_account: str | None = None,  # @dokos
+) -> None:
+	bank_reconciliation = BankReconciliation(
+		bank_transactions, documents, bank_charges=bank_charges, bank_charges_account=bank_charges_account
+	)
 	bank_reconciliation.reconcile()
 
 
@@ -50,8 +61,16 @@ class BankReconciliation:
 	cost_center: str | None
 	mode_of_payment: str | None
 	payment_entries: list["PaymentEntry"]
+	bank_charges: float  # @dokos
+	bank_charges_account: str | None  # @dokos
 
-	def __init__(self, bank_transactions: str | list[dict[str, Any]], documents: str | list[dict[str, Any]]):
+	def __init__(
+		self,
+		bank_transactions: str | list[dict[str, Any]],
+		documents: str | list[dict[str, Any]],
+		bank_charges: float | str | None = None,  # @dokos
+		bank_charges_account: str | None = None,  # @dokos
+	):
 		self.bank_transactions = frappe.parse_json(bank_transactions)
 		self.documents = frappe.parse_json(documents)
 
@@ -66,6 +85,8 @@ class BankReconciliation:
 		self.cost_center = None
 		self.mode_of_payment = None
 		self.payment_entries = []
+		self.bank_charges = flt(bank_charges)  # @dokos
+		self.bank_charges_account = bank_charges_account  # @dokos
 
 	def check_unique_values(self) -> None:
 		self.check_party()
@@ -409,12 +430,45 @@ class BankReconciliation:
 			# Accumulate magnitude so the remaining-amount cap above works for negative outstanding too.
 			total_allocated_amount += abs(allocated_amount)
 
+		self.add_bank_charges(pe)  # @dokos
+
 		pe.setup_party_account_field()
 		pe.set_missing_values()
 		if self.party_account and bank_account:
 			pe.set_exchange_rate()
 			pe.set_amounts()
 		return pe
+
+	def add_bank_charges(self, pe: "PaymentEntry") -> None:  # @dokos
+		"""Book bank fees against the payment method's fee account.
+
+		The charge is a per-transaction cost, so it is added once per Payment Entry. The amount
+		(in company currency) is netted against the exchange gain/loss row by
+		PaymentEntry.set_exchange_gain_loss(), so the entry still balances to a zero difference.
+		"""
+		if not self.bank_charges:
+			return
+
+		account = self.bank_charges_account or get_mode_of_payment_fee_account(
+			self.mode_of_payment, pe.company
+		)
+		if not account:
+			frappe.throw(
+				_("Please set a bank charges account or a Fee Account on the Mode of Payment {0}").format(
+					frappe.bold(self.mode_of_payment or "")
+				)
+			)
+
+		pe.append(
+			"deductions",
+			{
+				"account": account,
+				"cost_center": self.cost_center or get_default_cost_center(pe.company),
+				"amount": self.bank_charges,
+				"is_exchange_gain_loss": 0,
+				"description": _("Bank Charges"),
+			},
+		)
 
 
 @frappe.whitelist()

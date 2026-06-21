@@ -123,6 +123,87 @@ function get_currency() {
 	return props.selected_transactions[0]?.currency;
 }
 
+// @dokos: decide whether to ask for bank fees, then reconcile. The invoice is "foreign" when its
+// currency differs from the company currency, in which case Payment Entry books an exchange
+// gain/loss and the user may also owe bank fees.
+async function handle_payment_creation() {
+	const company = props.selected_documents[0]?.company;
+	const document_currency = props.selected_documents[0]?.currency;
+	let company_currency = document_currency;
+
+	if (company) {
+		const r = await frappe.db.get_value("Company", company, "default_currency");
+		company_currency = (r.message && r.message.default_currency) || document_currency;
+	}
+
+	const is_foreign_currency = !!document_currency && document_currency !== company_currency;
+
+	if (is_foreign_currency) {
+		prompt_bank_charges((bank_charges, bank_charges_account) => {
+			btn_clicked.value = true;
+			call_reconciliation(bank_charges, bank_charges_account);
+		});
+	} else {
+		frappe.confirm(__("This action will create a new payment entry. Do you confirm ?"), () => {
+			btn_clicked.value = true;
+			call_reconciliation();
+		});
+	}
+}
+
+// @dokos: ask for bank fees when reconciling a foreign-currency invoice. The charges account
+// defaults to the Fee Account configured on the documents' Mode of Payment.
+function prompt_bank_charges(callback) {
+	const company = props.selected_documents[0]?.company;
+	const mode_of_payment = props.selected_documents[0]?.mode_of_payment;
+
+	const dialog = new frappe.ui.Dialog({
+		title: __("Bank Charges"),
+		fields: [
+			{
+				fieldtype: "HTML",
+				options: `<p class="text-muted">${__(
+					"This invoice is in a foreign currency. Enter any bank fees (in company currency); the exchange gain or loss is computed automatically."
+				)}</p>`,
+			},
+			{
+				fieldname: "bank_charges",
+				fieldtype: "Currency",
+				label: __("Bank Charges (Company Currency)"),
+				default: 0,
+			},
+			{
+				fieldname: "bank_charges_account",
+				fieldtype: "Link",
+				label: __("Charges Account"),
+				options: "Account",
+				get_query: () => ({ filters: { company: company, is_group: 0 } }),
+			},
+		],
+		primary_action_label: __("Reconcile"),
+		primary_action(values) {
+			dialog.hide();
+			callback(values.bank_charges, values.bank_charges_account);
+		},
+	});
+
+	if (mode_of_payment && company) {
+		frappe.db
+			.get_value(
+				"Mode of Payment Account",
+				{ parent: mode_of_payment, company: company },
+				"fee_account"
+			)
+			.then((r) => {
+				if (r.message && r.message.fee_account) {
+					dialog.set_value("bank_charges_account", r.message.fee_account);
+				}
+			});
+	}
+
+	dialog.show();
+}
+
 const is_reconciliation_disabled = computed(() => {
 	return get_transactions_amount() == 0 || get_documents_amount() == 0;
 });
@@ -154,10 +235,9 @@ function reconcile_entries() {
 			) &&
 			!is_pos().length
 		) {
-			frappe.confirm(__("This action will create a new payment entry. Do you confirm ?"), () => {
-				btn_clicked.value = true;
-				call_reconciliation();
-			});
+			// @dokos: for a foreign-currency invoice, ask for bank fees (booked against the
+			// payment method's fee account); the exchange gain/loss is computed server-side.
+			handle_payment_creation();
 		} else {
 			btn_clicked.value = true;
 			call_reconciliation();
@@ -197,11 +277,13 @@ function reconcile_from_payment_order() {
 		});
 }
 
-function call_reconciliation() {
+function call_reconciliation(bank_charges, bank_charges_account) {
 	frappe
 		.xcall("erpnext.accounts.page.bank_reconciliation.bank_reconciliation.reconcile", {
 			bank_transactions: props.selected_transactions,
 			documents: !is_pos().length ? props.selected_documents : is_pos(),
+			bank_charges: bank_charges, // @dokos
+			bank_charges_account: bank_charges_account, // @dokos
 		})
 		.then(() => {
 			emit("resetList");
