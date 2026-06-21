@@ -573,6 +573,11 @@ erpnext.PointOfSale.Controller = class {
 		}
 		this.frm.doc.set_warehouse = this.settings.warehouse;
 
+		// Expose the loaded POS Profile settings on the frm so the cscript controller
+		// (taxes_and_totals) can read flags like disable_grand_total_to_default_mop
+		// synchronously, without an extra DB round-trip during amount calculation.
+		this.frm._pos_profile_settings = this.settings;
+
 		if (!this.frm.doc.company) return;
 
 		return this.frm.trigger("set_pos_data");

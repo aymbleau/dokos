@@ -892,13 +892,14 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 		this.frm.refresh_fields();
 	}
 
-	async set_default_payment(total_amount_to_pay, update_paid_amount) {
+	set_default_payment(total_amount_to_pay, update_paid_amount) {
 		var me = this;
 		var payment_status = true;
 		if(this.frm.doc.is_pos && (update_paid_amount===undefined || update_paid_amount)) {
-			let r = await frappe.db.get_value("POS Profile", this.frm.doc.pos_profile, "disable_grand_total_to_default_mop");
-
-			if (r.message.disable_grand_total_to_default_mop) {
+			// Read the flag synchronously from the POS Profile settings cached on the frm
+			// at POS startup (see pos_controller.set_pos_profile_data). Keeping this method
+			// synchronous preserves the calculation ordering the POS payment screen relies on.
+			if (this.frm._pos_profile_settings?.disable_grand_total_to_default_mop) {
 				return;
 			}
 
