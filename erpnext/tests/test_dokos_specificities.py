@@ -1684,7 +1684,12 @@ class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
 	newly-ported queries (-> ``Concat, Date, Round`` and ``flt, get_datetime, getdate``),
 	dropping Coalesce/IfNull (+ the @dokos marker) and add_to_date while every call site
 	stayed in place -> NameError on every calendar -> timesheet call (mode A: dropped
-	import, live call site)."""
+	import, live call site).
+
+	Recurrence: the Coalesce-not-bitwise-OR portal fix (PR #56233, commit fcf4a592c6) again
+	collapsed the multi-line query-builder import to one line and re-dropped IfNull (and
+	add_to_date from frappe.utils) -- same mode A drop, same live call sites. Restored with
+	the marker; both call sites now also carry an inline ``# @dokos:`` note on the imports."""
 
 	def test_get_time_logs_runs(self):
 		# Execution guard: with no matching timesheets the query is still built & run, so a
