@@ -42,6 +42,7 @@
   "column_break_18",
   "generate_invoice_at_period_start",
   "generate_invoice_before_payment",
+  "submit_invoice",
   "order_generation_days_before_period",
   "prorate_last_invoice",
   "taxes_and_shipping_section",
@@ -199,6 +200,13 @@
    "fieldname": "generate_invoice_before_payment",
    "fieldtype": "Check",
    "label": "Generate Invoice Before Payment"
+  },
+  {
+   "default": "1",
+   "description": "If unchecked, generated sales invoices are left as draft instead of being submitted automatically.",
+   "fieldname": "submit_invoice",
+   "fieldtype": "Check",
+   "label": "Submit Invoice Automatically"
   },
   {
    "fetch_from": "recurrence_period.order_generation_days_before_period",
