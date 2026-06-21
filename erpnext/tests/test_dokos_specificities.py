@@ -1191,12 +1191,13 @@ class TestDokosQueryPaymentLedgerIsAdvance(ERPNextTestSuite):
 	``update_voucher_outstanding`` can skip the outstanding-amount update for advance vouchers
 	(utils.py: ``if outstanding.get("is_advance"): return  # @dokos``).
 
-	The accounts query-builder / postgres port (PR #56111) wrapped every constant-per-group
-	column of ``query_voucher_amount`` in ``Max()`` for postgres GROUP BY validity, but dropped
-	the ``ple.is_advance`` column entirely -- while the combining CTE still selected
-	``Table("vouchers").is_advance``. The "vouchers" CTE no longer projected that column, so the
-	query failed at runtime ("Unknown column 'vouchers.is_advance'") for every payment /
-	cancellation touching an OUTSTANDING_DOCTYPE (mode A: dropped tagged block, live call site)."""
+	The risk is that a develop sync of ``query_voucher_amount`` drops the ``ple.is_advance``
+	column from the "vouchers" CTE while the combining CTE still selects
+	``Table("vouchers").is_advance`` -- the query then fails at runtime ("Unknown column
+	'vouchers.is_advance'") for every payment / cancellation touching an OUTSTANDING_DOCTYPE
+	(mode A: dropped tagged block, live call site). On develop the column is wrapped in ``Max()``
+	for the postgres GROUP BY port (PR #56111); v5-dev predates that port and projects it bare, so
+	the guard asserts only that the column is projected, not the wrapping."""
 
 	def test_voucher_outstandings_query_runs(self):
 		# Execution guard: even with no matching ledger entries the CTE SQL is still built and
@@ -1218,7 +1219,10 @@ class TestDokosQueryPaymentLedgerIsAdvance(ERPNextTestSuite):
 		from erpnext.accounts import utils
 
 		src = inspect.getsource(utils.QueryPaymentLedger.query_for_outstanding)
-		self.assertIn("Max(ple.is_advance)", src)
+		# v5-dev predates develop's Max()-wrapping GROUP BY port (PR #56111), so the column is
+		# projected bare as `ple.is_advance`; what matters for the @dokos guard is that the
+		# "vouchers" CTE projects it at all, feeding the Table("vouchers").is_advance reference.
+		self.assertIn("ple.is_advance", src)
 		self.assertIn('Table("vouchers").is_advance', src)
 
 

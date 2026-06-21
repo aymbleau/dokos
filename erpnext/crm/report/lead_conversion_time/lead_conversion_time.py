@@ -124,13 +124,18 @@ def get_communication_details(filters):
 				FROM
 					`tabCommunication`
 				WHERE
-					recipients  = %s
+					recipients  = %s AND communication_date IS NOT NULL
 				ORDER BY
 					communication_date
 				LIMIT 1
 			""",
 			(d.contact_email),
-		)[0][0]
+		)
+		# @dokos: this query filters on `recipients` while the count above filters on `sender`, so it
+		# can legitimately return no rows; guard before indexing or `[0][0]` raises IndexError and the
+		# whole report 500s. (The IS NOT NULL keeps the earliest *real* contact date identical on
+		# Postgres, whose NULLs sort last, and MariaDB, whose NULLs sort first.)
+		first_contact = first_contact[0][0] if first_contact else None
 
 		duration = flt(date_diff(invoice[0][0], first_contact))
 
