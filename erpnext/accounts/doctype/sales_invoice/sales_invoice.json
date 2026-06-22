@@ -246,6 +246,9 @@
   "markup_percentage",
   "column_break_xnep",
   "gross_profit_percentage",
+  "dokos_payment_collection_tab",
+  "dokos_payment_request_section",
+  "dokos_payment_request_status",
   "connections_tab"
  ],
  "fields": [
@@ -1776,6 +1779,20 @@
    "fieldname": "more_info_tab",
    "fieldtype": "Tab Break",
    "label": "More Info"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "dokos_payment_collection_tab",
+   "fieldtype": "Tab Break",
+   "label": "Payment Collection"
+  },
+  {
+   "fieldname": "dokos_payment_request_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "dokos_payment_request_status",
+   "fieldtype": "HTML"
   },
   {
    "depends_on": "eval:doc.customer",

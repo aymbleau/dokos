@@ -9,7 +9,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
-from frappe.utils import flt, get_url, nowdate
+from frappe.utils import cint, flt, get_url, nowdate
 from frappe.utils.background_jobs import enqueue
 from payments.utils.utils import can_make_immediate_payment
 
@@ -1652,6 +1652,210 @@ def get_message(doc: str, template: str):
 		"subject": frappe.render_template(email_template.subject, context),
 		"message": frappe.render_template(email_template.response, context),
 	}
+
+
+# @dokos: "Request Payment" UX — a functional one-step flow that lets a user ask a
+# customer to pay online directly from a Sales Invoice / Sales Order / Subscription,
+# without ever opening the technical Payment Request form. See the two whitelisted
+# entry points below (get_payment_request_context + create_and_submit_payment_request).
+
+
+def resolve_payment_reference(reference_doctype: str, reference_name: str):  # @dokos
+	"""Resolve the document a payment should actually be requested against.
+
+	Subscription is not a direct Payment Request reference (see
+	ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST); the request targets the subscription's
+	current Sales Invoice (preferred) or Sales Order, mirroring
+	SubscriptionPaymentRequestGenerator.
+	"""
+	if reference_doctype == "Subscription":
+		subscription = frappe.get_doc("Subscription", reference_name)
+		if invoice := subscription.get_state_value("sales_invoice"):
+			return "Sales Invoice", invoice
+		if order := subscription.get_state_value("sales_order"):
+			return "Sales Order", order
+		return None, None
+
+	return reference_doctype, reference_name
+
+
+def _get_payment_requests_for_reference(reference_doctype: str, reference_name: str):  # @dokos
+	return frappe.get_all(
+		"Payment Request",
+		filters={
+			"reference_doctype": reference_doctype,
+			"reference_name": reference_name,
+			"docstatus": ["<", 2],
+		},
+		fields=[
+			"name",
+			"status",
+			"docstatus",
+			"payment_url",
+			"email_to",
+			"grand_total",
+			"outstanding_amount",
+			"currency",
+			"mute_email",
+			"creation",
+		],
+		order_by="creation desc",
+	)
+
+
+@frappe.whitelist()
+def get_payment_request_context(reference_doctype: str, reference_name: str):  # @dokos
+	"""Single round-trip powering the "Request Payment" drawer and lifecycle section.
+
+	Returns the resolved target document, the amount due, sensible defaults for the
+	composer, and the existing payment requests for that target.
+	"""
+	frappe.has_permission(reference_doctype, "read", reference_name, throw=True)
+
+	target_doctype, target_name = resolve_payment_reference(reference_doctype, reference_name)
+	if not target_doctype:
+		# Subscription with no invoice/order yet — nothing to request against.
+		return {"eligible": False, "payment_requests": []}
+
+	ref_doc = frappe.get_doc(target_doctype, target_name)
+	amount_due = get_amount(ref_doc)
+
+	gateway = (
+		get_gateway_details(frappe._dict(company=ref_doc.company, currency=ref_doc.currency))
+		or frappe._dict()
+	)
+
+	available_schedules = get_available_payment_schedules(target_doctype, target_name)
+	fetch_schedules = frappe.db.get_single_value(
+		"Accounts Settings", "fetch_payment_schedule_in_payment_request"
+	)
+
+	return {
+		"eligible": True,
+		"reference_doctype": target_doctype,
+		"reference_name": target_name,
+		"company": ref_doc.company,
+		"currency": ref_doc.currency,
+		"amount_due": amount_due,
+		"party_name": ref_doc.get("customer_name") or ref_doc.get("customer"),
+		"email_to": ref_doc.get("contact_email"),
+		"default_payment_gateway": gateway.get("payment_gateway"),
+		"has_schedules": bool(available_schedules) and bool(fetch_schedules),
+		"default_print_format": frappe.get_meta(target_doctype).default_print_format or "Standard",
+		"can_create": frappe.has_permission("Payment Request", "create"),
+		"payment_requests": _get_payment_requests_for_reference(target_doctype, target_name),
+	}
+
+
+def _append_payment_link(message: str, payment_url: str) -> str:  # @dokos
+	"""Ensure the email body carries a working "Pay now" link with the real URL."""
+	if not payment_url or payment_url in (message or ""):
+		return message or ""
+
+	cta = (
+		'<p style="margin-top:1rem">'
+		f'<a href="{payment_url}" '
+		'style="display:inline-block;padding:8px 16px;background:#2490ef;color:#fff;'
+		'border-radius:6px;text-decoration:none">'
+		f"{_('Pay now')}</a></p>"
+	)
+	return (message or "") + cta
+
+
+@frappe.whitelist()
+def create_and_submit_payment_request(
+	reference_doctype: str,
+	reference_name: str,
+	recipient_id: str | None = None,
+	mode_of_payment: str | None = None,
+	payment_gateway: str | None = None,
+	subject: str | None = None,
+	message: str | None = None,
+	print_format: str | None = None,
+	schedules: str | None = None,
+	send_email: bool | int = 1,
+):  # @dokos
+	"""Create and submit a Payment Request in one step, then email the payment link.
+
+	This is the backend for the "Request Payment" drawer: it hides the technical
+	Payment Request document. The wrapper owns the email (always muted at the doc
+	level) so the link is guaranteed live before sending — regardless of gateway.
+	"""
+	send_email = cint(send_email)
+	frappe.has_permission("Payment Request", "create", throw=True)
+
+	target_doctype, target_name = resolve_payment_reference(reference_doctype, reference_name)
+	if not target_doctype:
+		frappe.throw(_("No invoice or order is available to request payment for."))
+
+	frappe.has_permission(target_doctype, "read", target_name, throw=True)
+
+	pr = make_payment_request(
+		dt=target_doctype,
+		dn=target_name,
+		recipient_id=recipient_id,
+		mode_of_payment=mode_of_payment,
+		payment_gateway=payment_gateway,
+		print_format=print_format,
+		schedules=schedules,
+		mute_email=1,  # the wrapper sends the email itself, with a guaranteed-live link
+		return_doc=1,
+	)
+
+	# Re-resolve the gateway when the user picked a method in the drawer, so an
+	# existing draft is updated to the chosen gateway too.
+	if mode_of_payment or payment_gateway:
+		gateway = (
+			get_gateway_details(
+				frappe._dict(
+					company=pr.company,
+					currency=pr.currency,
+					mode_of_payment=mode_of_payment,
+					payment_gateway=payment_gateway,
+				)
+			)
+			or frappe._dict()
+		)
+		pr.mode_of_payment = mode_of_payment
+		pr.payment_gateway = gateway.get("payment_gateway")
+		pr.payment_gateway_account = gateway.get("name")
+		pr.payment_account = gateway.get("payment_account")
+		pr.payment_channel = gateway.get("payment_channel")
+
+	if recipient_id:
+		pr.email_to = recipient_id
+	if subject:
+		pr.subject = subject
+	if message:
+		pr.message = message
+	if print_format:
+		pr.print_format = print_format
+
+	pr.mute_email = 1
+	pr.flags.mute_email = True
+
+	if pr.is_new():
+		pr.insert()
+	else:
+		pr.save()
+
+	pr.submit()
+	pr.reload()
+
+	if send_email and pr.email_to:
+		if not pr.payment_url:
+			pr.set_payment_url()
+
+		default_message = _("Please find below the link to pay {0}.").format(pr.reference_name)
+		body = _append_payment_link(pr.message or default_message, pr.payment_url)
+		if body != pr.message:
+			pr.db_set("message", body)
+			pr.reload()
+
+		communication = pr.make_communication_entry()
+		pr.send_email(communication)
+
+	return {"name": pr.name, "status": pr.status, "payment_url": pr.payment_url}
 
 
 @frappe.whitelist()

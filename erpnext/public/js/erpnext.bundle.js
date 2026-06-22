@@ -50,5 +50,7 @@ import "./controllers/down_payments.js"; // @dokos
 import "./accounts/quick_payment_panel.js"; // @dokos
 // @dokos: keep these 5 entry-point imports — PR #56309 (naming series → framework) dropped them
 // alongside the legitimate removal of the naming_series entry, orphaning the bundled features.
+import "./accounts/payment_request_panel.js"; // @dokos
+import "./accounts/payment_collection.js"; // @dokos
 
 // import { sum } from 'frappe/public/utils/util.js'

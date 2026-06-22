@@ -11,7 +11,11 @@ from frappe.utils import add_days, nowdate
 
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_terms_template
-from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+from erpnext.accounts.doctype.payment_request.payment_request import (
+	create_and_submit_payment_request,
+	get_payment_request_context,
+	make_payment_request,
+)
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
@@ -100,6 +104,62 @@ class TestPaymentRequest(ERPNextTestSuite):
 		)
 		self._get_payment_gateway_controller = _get_payment_gateway_controller.start()
 		self.addCleanup(_get_payment_gateway_controller.stop)
+
+	def test_request_payment_flow_creates_and_submits(self):
+		# @dokos: the "Request Payment" drawer one-step flow (create + submit + email).
+		si = create_sales_invoice()
+		self.send_email.reset_mock()
+
+		result = create_and_submit_payment_request(
+			reference_doctype="Sales Invoice",
+			reference_name=si.name,
+			recipient_id="hello@dokos.io",
+			subject="Pay invoice now",
+			message="<p>Please settle your invoice.</p>",
+			send_email=1,
+		)
+
+		pr = frappe.get_doc("Payment Request", result["name"])
+		self.assertEqual(pr.docstatus, 1)
+		self.assertEqual(pr.status, "Requested")
+		self.assertEqual(pr.subject, "Pay invoice now")
+		self.assertTrue(pr.payment_url)
+		# the live payment link is guaranteed appended to the email body
+		self.assertIn(pr.payment_url, pr.message)
+		self.assertTrue(self.send_email.called)
+
+	def test_request_payment_without_sending_mutes_email(self):
+		# @dokos: "Create without Sending" submits the request but never emails.
+		si = create_sales_invoice()
+		self.send_email.reset_mock()
+
+		result = create_and_submit_payment_request(
+			reference_doctype="Sales Invoice",
+			reference_name=si.name,
+			recipient_id="hello@dokos.io",
+			send_email=0,
+		)
+
+		pr = frappe.get_doc("Payment Request", result["name"])
+		self.assertEqual(pr.docstatus, 1)
+		self.assertTrue(pr.mute_email)
+		self.assertFalse(self.send_email.called)
+
+	def test_get_payment_request_context_returns_latest(self):
+		# @dokos: single round-trip powering the drawer + lifecycle section.
+		si = create_sales_invoice()
+		create_and_submit_payment_request(
+			reference_doctype="Sales Invoice",
+			reference_name=si.name,
+			recipient_id="hello@dokos.io",
+			send_email=0,
+		)
+
+		ctx = get_payment_request_context("Sales Invoice", si.name)
+		self.assertTrue(ctx["eligible"])
+		self.assertEqual(ctx["reference_doctype"], "Sales Invoice")
+		self.assertGreaterEqual(len(ctx["payment_requests"]), 1)
+		self.assertEqual(ctx["payment_requests"][0]["status"], "Requested")
 
 	def test_payment_request_linkings(self):
 		so_inr = make_sales_order(currency="INR", do_not_save=True)
