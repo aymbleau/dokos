@@ -4,10 +4,7 @@
 import frappe
 from frappe.utils import add_days, getdate, nowdate
 
-from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import (
-	get_scorecard_date,
-	make_all_scorecards,
-)
+from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import get_scorecard_date
 from erpnext.tests.utils import ERPNextTestSuite
 
 
@@ -86,7 +83,9 @@ class TestSupplierScorecard(ERPNextTestSuite):
 
 		created = frappe.db.count("Supplier Scorecard Period", {"scorecard": doc.name, "docstatus": 1})
 		self.assertGreater(created, 0)
-		self.assertEqual(make_all_scorecards(doc.name), 0)
+		# @dokos: make_all_scorecards is a Document method, not a module-level function
+		# (see refresh_scorecards in supplier_scorecard.py). Re-running it is a no-op.
+		self.assertEqual(doc.make_all_scorecards(), 0)
 
 
 def make_supplier_scorecard():
