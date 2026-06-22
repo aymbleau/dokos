@@ -11,15 +11,17 @@
   "add_deduct_tax",
   "charge_type",
   "row_id",
-  "allocate_full_amount_to_stock_items",
-  "included_in_print_rate",
-  "included_in_paid_amount",
   "col_break1",
   "account_head",
   "tax_type",
   "description",
-  "is_tax_withholding_account",
+  "section_break_uhfl",
   "set_by_item_tax_template",
+  "is_tax_withholding_account",
+  "allocate_full_amount_to_stock_items",
+  "column_break_zqtz",
+  "included_in_print_rate",
+  "included_in_paid_amount",
   "section_break_10",
   "rate",
   "accounting_dimensions_section",
@@ -87,7 +89,8 @@
    "description": "If checked, the entire amount (e.g. Freight) is allocated to the valuation of stock & asset items only. If unchecked, the amount is distributed across all items and the portion belonging to non-stock items is not added to valuation.",
    "fieldname": "allocate_full_amount_to_stock_items",
    "fieldtype": "Check",
-   "label": "Allocate Full Amount to Stock Items"
+   "label": "Allocate Full Amount to Stock Items",
+   "show_description_on_click": 1
   },
   {
    "default": "0",
@@ -285,24 +288,19 @@
    "read_only": 1
   },
   {
-   "fieldname": "title",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Title"
+   "fieldname": "section_break_uhfl",
+   "fieldtype": "Section Break"
   },
   {
-   "fetch_from": "account_head.tax_type",
-   "fieldname": "tax_type",
-   "fieldtype": "Data",
-   "label": "Tax Type",
-   "read_only": 1
+   "fieldname": "column_break_zqtz",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-02-27 17:06:51.672431",
+ "modified": "2026-06-21 17:13:05.586544",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Taxes and Charges",
