@@ -93,6 +93,11 @@ Postgres link/search query parity (PR #56105) — only manifest on Postgres
 - item_query / get_project_name Locate() ranking case-folded  -> HERE (TestDokosPostgresQueryParity)
 - pick_list pending-WO Locate() ranking case-folded            -> HERE (TestDokosPostgresQueryParity)
 - pick_list query groups by joined SALES_ORDER.customer        -> HERE (TestDokosPostgresQueryParity)
+
+Project portal templates (PR #56269 "escape user image url" clobber)
+- project_row keeps non-Cancelled filter / expected-dates / _("Link") i18n -> HERE (TestDokosProjectPortalTemplates)
+- project_timesheets keeps _("Link") + _(timesheet.status) i18n            -> HERE (TestDokosProjectPortalTemplates)
+- both templates still escape user image src with | e (the actual PR fix)  -> HERE (TestDokosProjectPortalTemplates)
 - POS returned-serial lookup case-folds serial_no              -> HERE (TestDokosPostgresQueryParity)
 - lead_conversion_time guards empty first-contact result       -> HERE (TestDokosPostgresQueryParity)
 
@@ -1836,6 +1841,51 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			content,
 			"@dokos remove_invalid_navbar_items patch dropped from patches.txt by a port",
 		)
+
+
+class TestDokosProjectPortalTemplates(ERPNextTestSuite):
+	"""@dokos: the project portal templates (project_row / project_timesheets) are
+	dokos-customized and carry no ``@dokos`` source marker (Jinja templates are a
+	marker-less clobber hotspot, like DocType JSON and patches.txt).
+
+	Upstream PR #56269 ("escape user image url") is a *one-line* security fix: it only
+	appends the Jinja ``| e`` filter to the user image ``src``. The dokos port of that PR
+	instead re-imported the whole upstream template for these two files, silently
+	clobbering dokos specificities:
+	  - project_row: the ``status != "Cancelled"`` portal filter (upstream shows only
+	    ``status == "Open"``), the expected start/end dates column (upstream shows the
+	    modified date), and the ``_("Link")`` i18n wrapper (upstream hardcodes "Link").
+	  - project_timesheets: the ``_("Link")`` and ``_(timesheet.status)`` i18n wrappers
+	    (upstream drops both — matters for the FR market).
+
+	These tests enforce the invariant: the dokos behaviour stays, AND the security escape
+	is present. Same clobber pattern as project_upstream_port_doctype_clobber."""
+
+	def _read(self, relpath: str) -> str:
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), relpath)
+		with open(path) as f:
+			return f.read()
+
+	def test_project_row_keeps_dokos_specificities_and_escapes_image(self):
+		content = self._read("templates/includes/projects/project_row.html")
+		# security fix from upstream PR #56269 must be present
+		self.assertIn("user_details.user_image | e", content, "user image src not escaped (PR #56269)")
+		# dokos portal filter: all non-cancelled projects, not only Open
+		self.assertIn('doc.status!="Cancelled"', content, "@dokos non-Cancelled portal filter clobbered")
+		self.assertNotIn(
+			'doc.status == "Open"', content, "upstream 'Open'-only filter re-imported over dokos"
+		)
+		# dokos expected-dates column + i18n Link
+		self.assertIn("project-expected-dates", content, "@dokos expected-dates column clobbered")
+		self.assertIn('{{ _("Link") }}', content, "@dokos i18n _() wrapper on Link dropped")
+
+	def test_project_timesheets_keeps_i18n_and_escapes_image(self):
+		content = self._read("templates/includes/projects/project_timesheets.html")
+		self.assertIn("user_details.user_image | e", content, "user image src not escaped (PR #56269)")
+		self.assertIn('{{ _("Link") }}', content, "@dokos i18n _() wrapper on Link dropped")
+		self.assertIn("_(timesheet.status)", content, "@dokos i18n _() wrapper on timesheet status dropped")
 
 
 # --------------------------------------------------------------------------------------
