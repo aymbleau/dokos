@@ -2033,3 +2033,705 @@ frappe.tour["Payment Entry"] = [
 		description: __("The reference date will also be used in the bank reconciliation process."),
 	},
 ];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// @dokos — Payment Entry simplified guided wizard
+//
+// Everything below this banner is dokos-specific. It renders a simplified, multi-step
+// entry form into the `pe_ux_html` field — the HTML field of the front "Overview" tab
+// declared in payment_entry.json. It is a PARALLEL UI: the native fields stay untouched
+// in the Details/Taxes/More Information/Subscription tabs, and the wizard's own controls
+// (built with frappe.ui.form.make_control) bind to the same doc fields via frm.set_value,
+// so every native cascade and server call keeps working. Handlers register via additional
+// `frappe.ui.form.on(...)` calls, which Frappe MERGES with the upstream events above.
+//
+// What it adds:
+//   1. Step nav        — Payment → Party → Amount → Allocate & review (Party skipped for
+//                        Internal Transfer); Back / Next / Save / Submit footer
+//   2. Bespoke fields  — payment/party type as icon cards; make_control for the rest,
+//                        reusing each native field's df + get_query for identical filters
+//   3. Balance Bar     — a live reconciliation meter, pinned above every step (signature)
+//   4. References       — "Get invoices" + an inline allocation list (full reconcile here)
+//   5. FX/deduction chips + status pills + one-click reconcile
+//
+// All colour comes from desk CSS variables (the tokens frappe-ui exposes in the desk), so
+// it matches frappe-ui and respects dark mode automatically.
+// ─────────────────────────────────────────────────────────────────────────────
+
+frappe.provide("erpnext.dokos");
+
+// @dokos: a bespoke, simplified, multi-step entry form for Payment Entry, rendered into
+// the `pe_ux_html` field of the front "Overview" tab. It is a PARALLEL UI — the native
+// fields stay untouched in the Details/Taxes/More Information/Subscription tabs. The
+// wizard builds its own controls with `frappe.ui.form.make_control(...)` (reusing each
+// native field's df + registered get_query for consistent filters) and writes back via
+// `frm.set_value`, so every native cascade (accounts, currency, party balance, allocation)
+// still fires. One instance is cached on `frm._pe_ux`; field/child events drive a light
+// `sync()` that refreshes values in place (skipping the focused input) so typing is never
+// interrupted. Modelled on conectt's AssignmentRuleWizard.
+erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
+	static get EPS() {
+		return 0.005;
+	}
+
+	// Small inline icons for the payment-type cards (self-contained, currentColor).
+	static get TYPE_ICONS() {
+		return {
+			Receive: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>`,
+			Pay: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>`,
+			"Internal Transfer": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg>`,
+		};
+	}
+
+	constructor(frm) {
+		this.frm = frm;
+		this.current_step = 0;
+		this._scheduled = null;
+		this._last_type = null;
+		this._refs_count = -1;
+		this.controls = {};
+	}
+
+	// Steps are dynamic: Internal Transfer has no party.
+	get steps() {
+		const internal = this.frm.doc.payment_type === "Internal Transfer";
+		return [
+			{ key: "payment", label: () => __("Payment") },
+			...(internal ? [] : [{ key: "party", label: () => __("Party") }]),
+			{ key: "amount", label: () => __("Amount") },
+			{ key: "allocate", label: () => __("Allocate & review") },
+		];
+	}
+
+	step_index(key) {
+		return this.steps.findIndex((s) => s.key === key);
+	}
+
+	// ── lifecycle ────────────────────────────────────────────────────────────────
+	refresh() {
+		this.schedule_render();
+	}
+
+	schedule_render() {
+		if (this._scheduled) clearTimeout(this._scheduled);
+		this._scheduled = setTimeout(() => {
+			this._scheduled = null;
+			if (this.frm && this.frm.doc) this.update();
+		}, 120);
+	}
+
+	// Decide between a full redraw (structural change / first paint) and a light sync.
+	update() {
+		const $host = this.host();
+		if (!$host) return; // HTML field not mounted (e.g. non-classic renderer)
+		if (!this.$shell || !this.$shell.parent().length || this.frm.doc.payment_type !== this._last_type) {
+			this.render();
+		} else {
+			this.sync();
+		}
+	}
+
+	host() {
+		const field = this.frm.get_field("pe_ux_html");
+		if (!field || !field.$wrapper) return null;
+		return field.$wrapper;
+	}
+
+	// Full redraw. Triggered on first paint, payment_type change, and step change — never
+	// from typing, so rebuilding controls here can't steal focus.
+	render() {
+		try {
+			const $host = this.host();
+			if (!$host) return;
+			this._last_type = this.frm.doc.payment_type;
+			this.clamp_step();
+			this.controls = {};
+			this._refs_count = -1;
+			$host.empty();
+			this.$shell = $('<div class="pe-wiz"></div>').appendTo($host);
+			this.$balance = $('<div class="pe-wiz-balance"></div>').appendTo(this.$shell);
+			this.render_nav();
+			this.$content = $('<div class="pe-wiz-content"></div>').appendTo(this.$shell);
+			this.render_step();
+			this.render_footer();
+			this.refresh_balance();
+		} catch (e) {
+			console.error("[payment_entry_wizard] render failed", e); // eslint-disable-line no-console
+		}
+	}
+
+	// Light update: refresh control values (skip the focused one) + the live widgets.
+	sync() {
+		try {
+			const active = document.activeElement;
+			Object.keys(this.controls).forEach((fieldname) => {
+				const ctrl = this.controls[fieldname];
+				if (!ctrl || !ctrl.$input) return;
+				if (ctrl.$input.get(0) === active) return; // never clobber what's being typed
+				const val = this.frm.doc[fieldname];
+				if (ctrl.get_value() !== val) ctrl.set_input(val == null ? "" : val);
+			});
+			this.refresh_balance();
+			if (this.steps[this.current_step].key === "allocate") this.refresh_refs_if_changed();
+			this.update_nav_state();
+		} catch (e) {
+			console.error("[payment_entry_wizard] sync failed", e); // eslint-disable-line no-console
+		}
+	}
+
+	clamp_step() {
+		const n = this.steps.length;
+		this.current_step = Math.max(0, Math.min(n - 1, this.current_step));
+	}
+
+	go_to_step(idx) {
+		const n = this.steps.length;
+		this.current_step = Math.max(0, Math.min(n - 1, idx));
+		this.render();
+	}
+
+	// ── chrome ───────────────────────────────────────────────────────────────────
+	render_nav() {
+		const steps = this.steps;
+		const $nav = $('<nav class="pe-wiz-nav" aria-label="' + __("Payment steps") + '"></nav>');
+		steps.forEach((step, idx) => {
+			const $item = $(`
+				<button type="button" class="pe-wiz-step ${idx === this.current_step ? "is-active" : ""} ${
+				idx < this.current_step ? "is-done" : ""
+			}">
+					<span class="pe-wiz-circle">${idx < this.current_step ? frappe.utils.icon("tick", "xs") : idx + 1}</span>
+					<span class="pe-wiz-step-label">${step.label()}</span>
+				</button>
+			`);
+			$item.on("click", () => this.go_to_step(idx));
+			$nav.append($item);
+			if (idx < steps.length - 1) $nav.append('<span class="pe-wiz-sep"></span>');
+		});
+		this.$nav = $nav;
+		this.$shell.append($nav);
+	}
+
+	update_nav_state() {
+		if (!this.$nav) return;
+		this.$nav.find(".pe-wiz-step").each((idx, el) => {
+			$(el)
+				.toggleClass("is-active", idx === this.current_step)
+				.toggleClass("is-done", idx < this.current_step);
+		});
+	}
+
+	render_footer() {
+		const $footer = $('<div class="pe-wiz-footer"></div>');
+		const steps = this.steps;
+		const last = this.current_step === steps.length - 1;
+
+		if (this.current_step > 0) {
+			const $back = $(
+				`<button type="button" class="btn btn-default btn-sm">${frappe.utils.icon("left", "xs")} ${__(
+					"Back"
+				)}</button>`
+			);
+			$back.on("click", () => this.go_to_step(this.current_step - 1));
+			$footer.append($back);
+		}
+
+		$footer.append('<div class="pe-wiz-spacer"></div>');
+
+		if (!last) {
+			const $next = $(
+				`<button type="button" class="btn btn-primary btn-sm">${__("Next")} ${frappe.utils.icon(
+					"right",
+					"xs"
+				)}</button>`
+			);
+			$next.on("click", () => this.go_to_step(this.current_step + 1));
+			$footer.append($next);
+		} else if (this.frm.doc.docstatus === 0) {
+			const $save = $(
+				`<button type="button" class="btn btn-default btn-sm">${__("Save draft")}</button>`
+			);
+			$save.on("click", () => this.frm.save());
+			const $submit = $(
+				`<button type="button" class="btn btn-primary btn-sm">${__("Submit payment")}</button>`
+			);
+			$submit.on("click", () => this.frm.savesubmit());
+			$footer.append($save, $submit);
+		}
+		this.$shell.append($footer);
+	}
+
+	// ── step content ─────────────────────────────────────────────────────────────
+	render_step() {
+		this.$content.empty();
+		const key = this.steps[this.current_step].key;
+		({
+			payment: () => this.step_payment(),
+			party: () => this.step_party(),
+			amount: () => this.step_amount(),
+			allocate: () => this.step_allocate(),
+		}[key]());
+	}
+
+	step_payment() {
+		this.header(__("How are you paying?"), __("Pick the kind of payment, then the basics."));
+
+		const $cards = $('<div class="pe-cards"></div>').appendTo(this.$content);
+		["Receive", "Pay", "Internal Transfer"].forEach((type) => {
+			const labels = {
+				Receive: __("Receive"),
+				Pay: __("Pay"),
+				"Internal Transfer": __("Internal transfer"),
+			};
+			const $card = $(`
+				<button type="button" class="pe-card ${this.frm.doc.payment_type === type ? "is-selected" : ""}">
+					<span class="pe-card-icon">${PaymentEntryWizard.TYPE_ICONS[type]}</span>
+					<span class="pe-card-name">${labels[type]}</span>
+				</button>
+			`);
+			$card.on("click", () => this.frm.set_value("payment_type", type));
+			$cards.append($card);
+		});
+
+		this.make_field("company", { label: __("Company") });
+		this.make_field("posting_date", { label: __("Date") });
+		this.make_field("mode_of_payment", { label: __("Mode of payment") });
+	}
+
+	step_party() {
+		const receive = this.frm.doc.payment_type === "Receive";
+		this.header(
+			receive ? __("Who are you receiving from?") : __("Who are you paying?"),
+			__("Choose the party type, then the party.")
+		);
+
+		// All party types the company supports (same source the native party_type query
+		// uses), not just Customer/Supplier.
+		const party_types = Object.keys(frappe.boot.party_account_types || {});
+		if (party_types.length) {
+			const $cards = $('<div class="pe-cards pe-cards-sm"></div>').appendTo(this.$content);
+			party_types.forEach((pt) => {
+				const $card = $(
+					`<button type="button" class="pe-card ${
+						this.frm.doc.party_type === pt ? "is-selected" : ""
+					}"><span class="pe-card-name">${__(pt)}</span></button>`
+				);
+				$card.on("click", () => this.frm.set_value("party_type", pt));
+				$cards.append($card);
+			});
+		} else {
+			this.make_field("party_type", { label: __("Party type") });
+		}
+
+		this.make_field("party", { label: __("Party") });
+
+		if (this.frm.doc.party_name) {
+			$(
+				`<div class="pe-hint">${frappe.utils.icon("users", "xs")} ${this.esc(
+					this.frm.doc.party_name
+				)}</div>`
+			).appendTo(this.$content);
+		}
+	}
+
+	step_amount() {
+		this.header(__("How much?"), __("The accounts are filled in for you — adjust if needed."));
+
+		this.make_field("paid_from", { label: __("Paid from") });
+		this.make_field("paid_to", { label: __("Paid to") });
+
+		this.make_field("paid_amount", { label: __("Amount"), control_class: "pe-amount" });
+
+		// Multi-currency: surface the received amount + rate so nothing looks "lost".
+		if (
+			this.frm.doc.paid_from_account_currency &&
+			this.frm.doc.paid_to_account_currency &&
+			this.frm.doc.paid_from_account_currency !== this.frm.doc.paid_to_account_currency
+		) {
+			this.make_field("target_exchange_rate", { label: __("Exchange rate") });
+			this.make_field("received_amount", { label: __("Received amount") });
+		}
+	}
+
+	step_allocate() {
+		this.header(__("Allocate & review"), __("Match this payment to invoices, then confirm."));
+
+		if (["Receive", "Pay"].includes(this.frm.doc.payment_type) && this.frm.doc.party) {
+			this.render_references_strip(this.$content);
+			this.$refs = $('<div class="pe-refs"></div>').appendTo(this.$content);
+			this.refresh_refs();
+		}
+
+		this.make_field("reference_no", { label: __("Reference number") });
+		this.make_field("reference_date", { label: __("Reference date") });
+	}
+
+	// Inline allocation list. Rebuilt only when the row count changes, so editing an
+	// allocation amount mid-typing is never interrupted (the balance bar still updates).
+	refresh_refs_if_changed() {
+		const count = (this.frm.doc.references || []).length;
+		if (count !== this._refs_count) this.refresh_refs();
+	}
+
+	refresh_refs() {
+		if (!this.$refs) return;
+		const rows = this.frm.doc.references || [];
+		this._refs_count = rows.length;
+		this.$refs.empty();
+		if (!rows.length) {
+			this.$refs.html(`<div class="pe-empty">${__("No invoices selected yet.")}</div>`);
+			return;
+		}
+		rows.forEach((row) => {
+			const $row = $(`
+				<div class="pe-ref-item">
+					<span class="pe-ref-name">${this.esc(row.reference_name || row.reference_doctype)}</span>
+					<span class="pe-ref-out">${this.fmt(row.outstanding_amount)}</span>
+					<input type="number" class="pe-ref-alloc input-sm" value="${flt(row.allocated_amount)}" aria-label="${__(
+				"Allocated"
+			)}">
+					<button type="button" class="pe-ref-rm" title="${__("Remove")}">${frappe.utils.icon("close", "xs")}</button>
+				</div>
+			`);
+			$row.find(".pe-ref-alloc").on("change", (e) => {
+				frappe.model.set_value(row.doctype, row.name, "allocated_amount", flt(e.target.value));
+			});
+			$row.find(".pe-ref-rm").on("click", () => {
+				const refs = this.frm.doc.references || [];
+				const idx = refs.indexOf(row);
+				if (idx > -1) refs.splice(idx, 1);
+				this.frm.refresh_field("references");
+				this.frm.events.set_total_allocated_amount(this.frm);
+				this.refresh_refs();
+			});
+			this.$refs.append($row);
+		});
+	}
+
+	// ── small builders ───────────────────────────────────────────────────────────
+	header(title, subtitle) {
+		$(`
+			<div class="pe-wiz-head">
+				<h4 class="pe-wiz-title">${this.esc(title)}</h4>
+				${subtitle ? `<p class="pe-wiz-sub">${this.esc(subtitle)}</p>` : ""}
+			</div>
+		`).appendTo(this.$content);
+	}
+
+	// Build a control bound to a real field, reusing the native df + registered get_query
+	// so filters/options stay identical to the standard form. Writes back via set_value.
+	make_field(fieldname, opts = {}) {
+		const native = this.frm.fields_dict[fieldname];
+		if (!native) return null;
+		const ndf = native.df;
+
+		const $row = $('<div class="pe-field"></div>').appendTo(this.$content);
+		$(
+			`<label class="pe-field-label">${this.esc(opts.label || __(ndf.label || fieldname))}</label>`
+		).appendTo($row);
+		const $control = $(`<div class="pe-field-control ${opts.control_class || ""}"></div>`).appendTo($row);
+
+		const df = {
+			fieldtype: ndf.fieldtype,
+			fieldname: fieldname,
+			options: ndf.options,
+			precision: ndf.precision,
+			label: "",
+		};
+		if (native.get_query) df.get_query = (...a) => native.get_query.apply(this.frm, a);
+		if (ndf.fieldtype === "Dynamic Link") df.get_options = (ctrl) => ctrl.doc[ndf.options];
+
+		const ctrl = frappe.ui.form.make_control({
+			df,
+			parent: $control.get(0),
+			doc: this.frm.doc,
+			render_input: true,
+		});
+		ctrl.set_input(this.frm.doc[fieldname]);
+
+		const commit = () => {
+			const val = ctrl.get_value();
+			if (val !== this.frm.doc[fieldname]) this.frm.set_value(fieldname, val);
+		};
+		if (ctrl.$input) {
+			ctrl.$input.on("change", commit);
+			ctrl.$input.on("awesomplete-selectcomplete", commit);
+		}
+		this.controls[fieldname] = ctrl;
+		return ctrl;
+	}
+
+	// ── balance bar (reused) ───────────────────────────────────────────────────────
+	refresh_balance() {
+		if (!this.$balance) return;
+		this.$balance.empty();
+		this.render_balance_bar(this.$balance);
+	}
+
+	// ── helpers (shared with the balance bar) ─────────────────────────────────────
+	party_currency() {
+		const { doc } = this.frm;
+		if (doc.payment_type === "Receive") {
+			return doc.paid_from_account_currency || doc.paid_to_account_currency;
+		}
+		return doc.paid_to_account_currency || doc.paid_from_account_currency;
+	}
+
+	fmt(value) {
+		return format_currency(flt(value), this.party_currency());
+	}
+
+	esc(value) {
+		return frappe.utils.escape_html(String(value == null ? "" : value));
+	}
+
+	pct(part, whole) {
+		if (!whole) return 0;
+		return Math.max(0, Math.min(100, (flt(part) / flt(whole)) * 100));
+	}
+
+	deduction_breakdown() {
+		const rows = this.frm.doc.deductions || [];
+		let fx = 0;
+		let other = 0;
+		const chips = [];
+		for (const row of rows) {
+			const amount = flt(row.amount);
+			if (!amount) continue;
+			if (row.is_exchange_gain_loss) {
+				fx += amount;
+				chips.push({ kind: "fx", amount, label: __("kept as exchange gain/loss") });
+			} else {
+				other += amount;
+				const account = (row.account || "").split(" - ")[0] || __("Deduction");
+				chips.push({ kind: "deduction", amount, label: this.esc(account) });
+			}
+		}
+		return { fx, other, total: fx + other, chips };
+	}
+
+	balance_figures() {
+		const { doc } = this.frm;
+		const allocated = flt(doc.total_allocated_amount);
+		const unallocated = flt(doc.unallocated_amount);
+		const { fx, other, total: deductions, chips } = this.deduction_breakdown();
+		const explained = deductions;
+		const envelope = allocated + Math.abs(unallocated) + explained;
+		const headline = flt(doc.payment_type === "Pay" ? doc.received_amount : doc.paid_amount);
+		return {
+			allocated,
+			unallocated,
+			explained,
+			fx,
+			other,
+			chips,
+			envelope,
+			headline,
+			balanced: Math.abs(unallocated) < PaymentEntryWizard.EPS,
+		};
+	}
+
+	status_theme(status, docstatus) {
+		const s = (status || "").toLowerCase();
+		if (s.includes("reconcil") && !s.includes("un")) return "green";
+		if (s.includes("unreconcil")) return "amber";
+		if (s.includes("cancel")) return "red";
+		if (docstatus === 1) return "blue";
+		return "gray";
+	}
+
+	reconcile() {
+		frappe
+			.xcall("erpnext.accounts.doctype.payment_entry.payment_entry.set_payment_entry_as_reconciled", {
+				payment_entry: this.frm.doc.name,
+			})
+			.then(() => {
+				this.frm.reload_doc();
+				frappe.show_alert({ message: __("Entry set as reconciled"), indicator: "green" });
+			});
+	}
+
+	render_balance_bar($host) {
+		const frm = this.frm;
+		if (!frm.doc.party || !["Receive", "Pay"].includes(frm.doc.payment_type)) return;
+		const f = this.balance_figures();
+		if (!f.envelope && !f.headline) return;
+
+		const EPS = PaymentEntryWizard.EPS;
+		const status = this.esc(frm.doc.status || (frm.doc.docstatus === 1 ? __("Submitted") : __("Draft")));
+		const status_theme = this.status_theme(frm.doc.status, frm.doc.docstatus);
+
+		const reconcile_pill =
+			frm.doc.docstatus === 1 && flt(frm.doc.unreconciled_amount) > 0
+				? `<button type="button" class="pe-pill pe-pill-amber pe-reconcile" title="${__(
+						"Mark this payment as reconciled"
+				  )}">${frappe.utils.icon("tick", "xs")} ${__("Unreconciled {0} — reconcile", [
+						this.fmt(frm.doc.unreconciled_amount),
+				  ])}</button>`
+				: "";
+
+		const party_label = frm.doc.payment_type === "Receive" ? __("Receive from") : __("Pay to");
+
+		const segments = [
+			f.allocated > EPS
+				? `<div class="pe-seg pe-seg-allocated" data-jump="1" style="flex-basis:${this.pct(
+						f.allocated,
+						f.envelope
+				  )}%" title="${__("Allocated to invoices")}"></div>`
+				: "",
+			f.explained > EPS
+				? `<div class="pe-seg pe-seg-explained" data-jump="1" style="flex-basis:${this.pct(
+						f.explained,
+						f.envelope
+				  )}%" title="${__("FX & deductions")}"></div>`
+				: "",
+			Math.abs(f.unallocated) > EPS
+				? `<div class="pe-seg pe-seg-unallocated" data-jump="1" style="flex-basis:${this.pct(
+						Math.abs(f.unallocated),
+						f.envelope
+				  )}%" title="${__("Unallocated")}"></div>`
+				: "",
+		].join("");
+
+		const legend = [
+			`<button type="button" class="pe-key pe-key-allocated" data-jump="1"><span class="pe-dot"></span>${__(
+				"Allocated"
+			)} <b>${this.fmt(f.allocated)}</b></button>`,
+			Math.abs(f.unallocated) > EPS || f.balanced
+				? `<button type="button" class="pe-key pe-key-unallocated" data-jump="1"><span class="pe-dot"></span>${__(
+						"Unallocated"
+				  )} <b>${this.fmt(f.unallocated)}</b></button>`
+				: "",
+			f.explained > EPS
+				? `<button type="button" class="pe-key pe-key-explained" data-jump="1"><span class="pe-dot"></span>${__(
+						"FX / deductions"
+				  )} <b>${this.fmt(f.explained)}</b></button>`
+				: "",
+		].join("");
+
+		const status_word = f.balanced
+			? `<span class="pe-status pe-status-ok">${frappe.utils.icon("tick", "xs")} ${__(
+					"Balanced"
+			  )}</span>`
+			: `<span class="pe-status pe-status-warn"><span class="pe-status-dot"></span> ${__(
+					"Unbalanced"
+			  )}</span>`;
+
+		const chips = f.chips.length
+			? `<div class="pe-chips">${f.chips
+					.map(
+						(c) =>
+							`<span class="pe-chip pe-chip-${c.kind}">${this.fmt(c.amount)} · ${
+								c.label
+							}</span>`
+					)
+					.join("")}</div>`
+			: "";
+
+		const $bar = $(`
+			<section class="pe-balance ${f.balanced ? "is-balanced" : "is-unbalanced"}">
+				<header class="pe-balance-head">
+					<div class="pe-balance-title">
+						<span class="pe-eyebrow">${party_label}</span>
+						<span class="pe-party">${this.esc(frm.doc.party_name || frm.doc.party)}</span>
+						<span class="pe-paid">${this.fmt(f.headline)}</span>
+					</div>
+					<div class="pe-balance-meta">
+						<span class="pe-pill pe-pill-${status_theme}">${status}</span>
+						${reconcile_pill}
+						${status_word}
+					</div>
+				</header>
+				<div class="pe-bar" role="img" aria-label="${__("Payment allocation")}">${segments}</div>
+				<div class="pe-legend">${legend}</div>
+				${chips}
+			</section>
+		`);
+
+		// Any allocation figure jumps to the Allocate step.
+		$bar.on("click", "[data-jump]", () => this.go_to_step(this.step_index("allocate")));
+		$bar.find(".pe-reconcile").on("click", () => this.reconcile());
+
+		$host.append($bar);
+	}
+
+	// References command-strip: discoverable "get & allocate" + a one-line summary.
+	render_references_strip($host) {
+		const frm = this.frm;
+		if (frm.doc.docstatus !== 0) return;
+
+		const rows = frm.doc.references || [];
+		const outstanding = rows.reduce((s, r) => s + flt(r.outstanding_amount), 0);
+		const allocated = rows.reduce((s, r) => s + flt(r.allocated_amount), 0);
+
+		const cta = `<button type="button" class="btn btn-primary btn-sm pe-get-invoices">
+				${frappe.utils.icon("download", "xs")} ${__("Get invoices")}
+			</button>`;
+
+		const body = rows.length
+			? `<div class="pe-ref-summary">
+					<span>${__("{0} selected", [rows.length])}</span>
+					<span class="pe-ref-dot">·</span>
+					<span>${__("Outstanding")} <b>${this.fmt(outstanding)}</b></span>
+					<span class="pe-ref-dot">·</span>
+					<span>${__("Allocated")} <b>${this.fmt(allocated)}</b></span>
+				</div>`
+			: `<div class="pe-ref-empty">${__("No invoices selected yet.")}</div>`;
+
+		const $strip = $(`
+			<div class="pe-ref-strip ${rows.length ? "has-rows" : "is-empty"}">
+				${body}
+				<div class="pe-ref-actions">
+					${cta}
+					${
+						frm.doc.party_type === "Customer" || frm.doc.party_type === "Supplier"
+							? `<button type="button" class="btn btn-default btn-sm pe-get-orders">${__(
+									"Get orders"
+							  )}</button>`
+							: ""
+					}
+				</div>
+			</div>
+		`);
+
+		$strip.find(".pe-get-invoices").on("click", () => frm.events.get_outstanding_invoices(frm));
+		$strip.find(".pe-get-orders").on("click", () => frm.events.get_outstanding_orders(frm));
+
+		$host.append($strip);
+	}
+};
+
+// These handlers MERGE with the upstream Payment Entry events above. The wizard is
+// instantiated lazily on `refresh` and cached on `frm._pe_ux`; `onload_post_render`
+// guarantees a paint once fields exist, and the figure/child events drive the light
+// in-place sync so the wizard and the native form stay consistent both ways.
+frappe.ui.form.on("Payment Entry", {
+	refresh: function (frm) {
+		frm._pe_ux = frm._pe_ux || new erpnext.dokos.PaymentEntryWizard(frm);
+		frm._pe_ux.refresh();
+	},
+	onload_post_render: function (frm) {
+		if (frm._pe_ux) frm._pe_ux.schedule_render();
+	},
+	payment_type: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+	party_type: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+	party: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+	party_name: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+	paid_from: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+	paid_to: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+	paid_amount: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+	received_amount: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+	unallocated_amount: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+	total_allocated_amount: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+});
+
+// Re-render when allocation rows change so the bar + list stay live.
+frappe.ui.form.on("Payment Entry Reference", {
+	allocated_amount: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+	references_add: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+	references_remove: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+});
+
+frappe.ui.form.on("Payment Entry Deduction", {
+	amount: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+	deductions_remove: (frm) => frm._pe_ux && frm._pe_ux.schedule_render(),
+});
