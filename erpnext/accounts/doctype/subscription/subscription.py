@@ -226,6 +226,8 @@ class Subscription(Document):
 		try:
 			invoice: SalesInvoice = SubscriptionInvoiceGenerator(self).create_invoice(sales_order)
 			invoice.save()
+			# @dokos: submission is gated on submit_invoice so generated invoices can be
+			# left as draft (upstream ERPNext always submits). Do not drop the guard.
 			if self.submit_invoice:
 				invoice.submit()
 			self.set_state("sales_invoice", invoice.name)
