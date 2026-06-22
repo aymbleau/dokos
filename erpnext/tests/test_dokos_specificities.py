@@ -158,6 +158,11 @@ Journal Entry client refactor (PR #56141) — JS-only @dokos accounting-journal 
 Postgres portability fixes (PR #56251)
 - item heatmap test keeps a day of upper-bound slack (deviates from upstream's
   bare `<= now`; timezone-stable on Postgres)                                  -> inline # @dokos in stock/doctype/item/test_item.py
+
+Front-end bundle (PR #56309) — naming-series dialog moved to Dodock framework
+- erpnext.bundle.js keeps the 5 // @dokos entry-point imports (taxes_table_ui,
+  item_pricing_dashboard, party_item_manager, down_payments, quick_payment_panel) -> HERE (TestDokosErpnextBundleImports)
+- naming_series.js stays removed (now frappe.ui.NamingSeriesController in framework) -> HERE (TestDokosErpnextBundleImports)
 """
 
 import contextlib
@@ -1905,6 +1910,60 @@ class TestDokosProjectPortalTemplates(ERPNextTestSuite):
 		self.assertIn("user_details.user_image | e", content, "user image src not escaped (PR #56269)")
 		self.assertIn('{{ _("Link") }}', content, "@dokos i18n _() wrapper on Link dropped")
 		self.assertIn("_(timesheet.status)", content, "@dokos i18n _() wrapper on timesheet status dropped")
+
+
+class TestDokosErpnextBundleImports(ERPNextTestSuite):
+	"""@dokos: erpnext.bundle.js must keep its dokos entry-point imports.
+
+	The bundle is a marker-less clobber hotspot: it is the single place where the
+	dokos front-end features are wired into the browser, and each import line carries
+	a ``// @dokos`` marker. Upstream PR #56309 ("removing the document naming series
+	dialog and moving to framework") legitimately deleted ``./utils/naming_series.js``
+	(the controller now lives in the Dodock framework as ``frappe.ui.NamingSeriesController``),
+	but the port dropped *five* unrelated ``// @dokos`` imports in the same hunk,
+	orphaning the features on disk (they exist but are never loaded):
+	  - controllers/taxes_table_ui.js      (per-doctype taxes table UI)
+	  - utils/item_pricing_dashboard.js    (price-list dashboard)
+	  - utils/party_item_manager.js        (Party Specific Item manager)
+	  - controllers/down_payments.js       (acompte / down-payment lines)
+	  - accounts/quick_payment_panel.js    (Quick Payment side panel)
+
+	This test enforces both halves: the dokos imports stay, AND the legitimately
+	removed naming_series import does not creep back. Same clobber pattern as
+	TestDokosProjectPortalTemplates (marker-less front-end clobber)."""
+
+	REQUIRED_DOKOS_IMPORTS = (
+		"./controllers/taxes_table_ui.js",
+		"./utils/item_pricing_dashboard.js",
+		"./utils/party_item_manager.js",
+		"./controllers/down_payments.js",
+		"./accounts/quick_payment_panel.js",
+	)
+
+	def _read_bundle(self) -> str:
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), "public/js/erpnext.bundle.js")
+		with open(path) as f:
+			return f.read()
+
+	def test_bundle_keeps_dokos_entry_point_imports(self):
+		content = self._read_bundle()
+		for imp in self.REQUIRED_DOKOS_IMPORTS:
+			self.assertIn(
+				imp,
+				content,
+				f"@dokos bundle import {imp} dropped from erpnext.bundle.js (PR #56309 clobber)",
+			)
+
+	def test_bundle_does_not_resurrect_naming_series(self):
+		# naming_series.js moved to the Dodock framework; the file is deleted in dokos.
+		content = self._read_bundle()
+		self.assertNotIn(
+			"./utils/naming_series.js",
+			content,
+			"naming_series.js import resurrected (it moved to frappe.ui.NamingSeriesController)",
+		)
 
 
 # --------------------------------------------------------------------------------------
