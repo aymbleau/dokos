@@ -41,5 +41,12 @@ import "./financial_statements.js";
 import "./projects/pm/ProjectManagementView.js";
 import "./sales_trends_filters.js";
 import "./purchase_trends_filters.js";
+import "./controllers/taxes_table_ui.js"; // @dokos
+import "./utils/item_pricing_dashboard.js"; // @dokos
+import "./utils/party_item_manager.js"; // @dokos
+import "./controllers/down_payments.js"; // @dokos
+import "./accounts/quick_payment_panel.js"; // @dokos
+// @dokos: keep these 5 entry-point imports — PR #56309 (naming series → framework) dropped them
+// alongside the legitimate removal of the naming_series entry, orphaning the bundled features.
 
 // import { sum } from 'frappe/public/utils/util.js'
