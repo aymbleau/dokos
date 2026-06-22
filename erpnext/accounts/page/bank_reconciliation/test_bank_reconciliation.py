@@ -65,6 +65,45 @@ class TestBankReconciliation(ERPNextTestSuite):
 		si.submit()
 		return si
 
+	def test_add_bank_charges_books_fee_deduction(self):
+		# @dokos: reconciling with bank charges adds a deduction on the given charges account so the
+		# Payment Entry can book the fee (the exchange gain/loss row then balances the entry).
+		si = self.create_sales_invoice("_Test Customer", 100)
+		bt = self.create_bank_transaction(100).submit()
+
+		br = BankReconciliation(
+			[{"name": bt.name, "unallocated_amount": 100, "amount": 100}],
+			[si.as_dict()],
+			bank_charges=15,
+			bank_charges_account=self.bank,
+		)
+		br.cost_center = None
+
+		pe = frappe.new_doc("Payment Entry")
+		pe.company = self.company
+		br.add_bank_charges(pe)
+
+		charge_rows = [d for d in pe.deductions if not d.is_exchange_gain_loss]
+		self.assertEqual(len(charge_rows), 1)
+		self.assertEqual(charge_rows[0].account, self.bank)
+		self.assertEqual(charge_rows[0].amount, 15)
+		self.assertTrue(charge_rows[0].cost_center)
+
+	def test_add_bank_charges_noop_without_amount(self):
+		# @dokos: no charge amount -> no deduction row is added.
+		si = self.create_sales_invoice("_Test Customer", 100)
+		bt = self.create_bank_transaction(100).submit()
+
+		br = BankReconciliation(
+			[{"name": bt.name, "unallocated_amount": 100, "amount": 100}],
+			[si.as_dict()],
+		)
+		pe = frappe.new_doc("Payment Entry")
+		pe.company = self.company
+		br.add_bank_charges(pe)
+
+		self.assertEqual(len(pe.deductions), 0)
+
 	def test_initialization(self):
 		bank_transactions = [{"name": "BT0001", "amount": 100}]
 		documents = [{"doctype": "Sales Invoice", "name": "ACC-SINV-2026-0001"}]
