@@ -1410,3 +1410,31 @@ class TestItemPricesDokos(ERPNextTestSuite):
 		self.assertTrue(reloaded.is_recurring_item)
 		if recurrence:
 			self.assertEqual(reloaded.recurrence_periods[0].recurrence_period, recurrence)
+
+	# --- Opening-stock regression guard (the #54853 / "UX fixes" clobber) ---------------------
+	def test_opening_stock_is_no_copy(self):
+		# `opening_stock` stays hidden on develop (set via the post-save "Set Opening Stock"
+		# button). It must be `no_copy` so duplication doesn't carry an invisible value that
+		# `after_insert` would consume, silently creating a phantom opening Stock Reconciliation.
+		path = frappe.get_app_path("erpnext", "stock", "doctype", "item", "item.json")
+		with open(path) as f:
+			fields = {df["fieldname"]: df for df in json.load(f)["fields"]}
+
+		self.assertTrue(
+			fields["opening_stock"].get("no_copy"),
+			"Opening Stock must be no_copy so duplication doesn't carry it",
+		)
+		self.assertTrue(fields["valuation_rate"].get("no_copy"), "Valuation Rate must be no_copy")
+
+	def test_duplicate_item_drops_opening_stock(self):
+		# Duplicating an item that had an opening stock must not carry the value, otherwise
+		# `after_insert` re-creates an opening Stock Reconciliation with the source qty.
+		source = make_item(properties={"is_stock_item": 1})
+		source.db_set("opening_stock", 7)
+		source.db_set("valuation_rate", 50)
+
+		# ignore_no_copy=False mirrors the desk "Duplicate" action (create_new.js), which
+		# strips no_copy fields; frappe.copy_doc defaults to keeping them.
+		duplicate = frappe.copy_doc(frappe.get_doc("Item", source.name), ignore_no_copy=False)
+		self.assertFalse(duplicate.opening_stock, "opening_stock must not be copied to the duplicate")
+		self.assertFalse(duplicate.valuation_rate, "valuation_rate must not be copied to the duplicate")
