@@ -263,6 +263,12 @@ const PaymentEntryForm = ({ selectedTransaction, selectedBankAccount }: { select
 
     const isWithdrawal = (selectedTransaction.withdrawal && selectedTransaction.withdrawal > 0) ? true : false
 
+    // @dokos: the bank side is always in the bank account currency. The party-side currency is
+    // filled in once the party is known (PartyField). Leaving the exchange rates at 0 lets the
+    // server derive them and book any exchange gain/loss for foreign-currency invoices.
+    const companyCurrency = getCompanyCurrency(selectedTransaction.company ?? '')
+    const bankCurrency = selectedBankAccount.account_currency ?? companyCurrency
+
     const form = useForm<PaymentEntry>({
         defaultValues: {
             payment_type: isWithdrawal ? 'Pay' : 'Receive',
@@ -275,6 +281,9 @@ const PaymentEntryForm = ({ selectedTransaction, selectedBankAccount }: { select
             paid_from: isWithdrawal ? selectedBankAccount.account : (rule?.account ?? ''),
             // If the transaction is a deposit, set the paid to to the selected bank account
             paid_to: !isWithdrawal ? selectedBankAccount.account : (rule?.account ?? ''),
+            // The bank side currency is known up-front; the party side is set in PartyField.
+            paid_from_account_currency: isWithdrawal ? bankCurrency : undefined,
+            paid_to_account_currency: isWithdrawal ? undefined : bankCurrency,
             // Set the amount to the amount of the selected transaction
             paid_amount: selectedTransaction.unallocated_amount,
             base_paid_amount: selectedTransaction.unallocated_amount,
@@ -283,8 +292,8 @@ const PaymentEntryForm = ({ selectedTransaction, selectedBankAccount }: { select
             reference_date: selectedTransaction.date,
             posting_date: selectedTransaction.date,
             reference_no: (selectedTransaction.reference_number || selectedTransaction.description || '').slice(0, 140),
-            target_exchange_rate: 1,
-            source_exchange_rate: 1,
+            target_exchange_rate: 0,
+            source_exchange_rate: 0,
         }
     })
 
@@ -398,6 +407,7 @@ const PaymentEntryForm = ({ selectedTransaction, selectedBankAccount }: { select
         <form onSubmit={form.handleSubmit(onSubmit)}>
             <div className='flex flex-col gap-4'>
                 {error && <ErrorBanner error={error} />}
+                <MultiCurrencyController />{/* @dokos */}
                 <div className='grid grid-cols-2 gap-4 items-start'>
                     <SelectedTransactionDetails transaction={selectedTransaction} />
                     <div className='flex flex-col gap-2'>
@@ -494,11 +504,120 @@ const PaymentEntryForm = ({ selectedTransaction, selectedBankAccount }: { select
     </Form>
 }
 
+// @dokos: drives the multi-currency behaviour for foreign-currency invoices:
+//  - auto-adds a prefilled bank-charges deduction (account from the Mode of Payment fee account),
+//  - asks the server to compute the exchange gain/loss row + net difference for an accurate preview.
+// The server (create_payment_entry_and_reconcile) remains the source of truth on submit. The
+// single-currency path is untouched and keeps using usePaymentEntryCalculations.
+const MultiCurrencyController = () => {
+    const { control, getValues, setValue } = useFormContext<PaymentEntry>()
+    const { call } = useContext(FrappeContext) as FrappeConfig
+
+    const payment_type = useWatch({ control, name: 'payment_type' })
+    const paid_from_account_currency = useWatch({ control, name: 'paid_from_account_currency' })
+    const paid_to_account_currency = useWatch({ control, name: 'paid_to_account_currency' })
+    const company = useWatch({ control, name: 'company' })
+    const mode_of_payment = useWatch({ control, name: 'mode_of_payment' })
+    const references = useWatch({ control, name: 'references' })
+    const deductions = useWatch({ control, name: 'deductions' })
+
+    const companyCurrency = getCompanyCurrency(company ?? '')
+    const partyCurrency = payment_type === 'Receive' ? paid_from_account_currency : paid_to_account_currency
+    const isForeignCurrency = !!partyCurrency && !!companyCurrency && partyCurrency !== companyCurrency
+    const hasAllocation = (references ?? []).some((r) => flt(r.allocated_amount) !== 0)
+
+    // Auto-add a single prefilled bank-charges row once a foreign-currency invoice is allocated.
+    useEffect(() => {
+        if (!isForeignCurrency || !hasAllocation) {
+            return
+        }
+        const current = getValues('deductions') ?? []
+        const hasManualRow = current.some((d) => !d.is_exchange_gain_loss)
+        if (hasManualRow) {
+            return
+        }
+
+        const appendRow = (account?: string) => {
+            setValue('deductions', [
+                ...(getValues('deductions') ?? []),
+                {
+                    account: account ?? '',
+                    cost_center: getCompanyCostCenter(getValues('company') ?? ''),
+                    amount: 0,
+                    description: _("Bank Charges"),
+                } as PaymentEntryDeduction,
+            ])
+        }
+
+        if (mode_of_payment && company) {
+            call.get('erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.get_mode_of_payment_fee_account', {
+                mode_of_payment: mode_of_payment,
+                company: company,
+            })
+                .then((r) => appendRow(r.message))
+                .catch(() => appendRow())
+        } else {
+            appendRow()
+        }
+        // Intentionally excludes `deductions` so re-adding the row does not loop.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isForeignCurrency, hasAllocation, mode_of_payment, company])
+
+    // Ask the server to compute the exchange gain/loss + net difference for an accurate preview.
+    // The signature excludes the server-managed exchange-gain-loss row and the computed totals so
+    // writing the results back does not retrigger the effect.
+    const signature = JSON.stringify({
+        isForeignCurrency,
+        partyCurrency,
+        companyCurrency,
+        paid_amount: getValues('paid_amount'),
+        received_amount: getValues('received_amount'),
+        references: (references ?? []).map((r) => [r.reference_doctype, r.reference_name, r.allocated_amount, r.outstanding_amount]),
+        deductions: (deductions ?? []).filter((d) => !d.is_exchange_gain_loss).map((d) => [d.account, d.amount]),
+    })
+
+    useEffect(() => {
+        if (!isForeignCurrency || !hasAllocation) {
+            return
+        }
+        let cancelled = false
+        const handle = setTimeout(() => {
+            call.post('erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.preview_payment_entry', {
+                payment_entry_doc: {
+                    ...getValues(),
+                    source_exchange_rate: 0,
+                    target_exchange_rate: 0,
+                },
+            })
+                .then((r) => {
+                    if (cancelled || !r.message) {
+                        return
+                    }
+                    const pe = r.message as PaymentEntry
+                    setValue('difference_amount', pe.difference_amount)
+                    setValue('unallocated_amount', pe.unallocated_amount)
+                    setValue('base_total_allocated_amount', pe.base_total_allocated_amount)
+                    setValue('source_exchange_rate', pe.source_exchange_rate)
+                    setValue('target_exchange_rate', pe.target_exchange_rate)
+                    setValue('deductions', pe.deductions ?? [])
+                })
+                .catch(() => { /* preview is best-effort; submit recomputes server-side */ })
+        }, 500)
+        return () => {
+            cancelled = true
+            clearTimeout(handle)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [signature])
+
+    return null
+}
+
 const isUnpaidInvoicesButtonOpen = atom(false)
 
 const PartyField = () => {
 
-    const { control, setValue } = useFormContext<PaymentEntry>()
+    const { control, setValue, getValues } = useFormContext<PaymentEntry>()
 
     const party_type = useWatch({
         control,
@@ -527,10 +646,18 @@ const PartyField = () => {
                 date: today()
             }).then((res) => {
                 setValue('party_name', res.message.party_name)
+                // @dokos: record the party-side account currency so a foreign-currency invoice is
+                // detected and the server can compute the exchange gain/loss.
                 if (type === 'Pay') {
                     setValue('paid_to', res.message.party_account)
+                    setValue('paid_to_account_currency', res.message.party_account_currency)
                 } else {
                     setValue('paid_from', res.message.party_account)
+                    setValue('paid_from_account_currency', res.message.party_account_currency)
+                }
+                // Default the mode of payment so its fee account can pre-fill bank charges.
+                if (!getValues('mode_of_payment') && res.message.mode_of_payment) {
+                    setValue('mode_of_payment', res.message.mode_of_payment)
                 }
                 setIsOpen(true)
             })
@@ -539,8 +666,10 @@ const PartyField = () => {
             setValue('party_name', '')
             if (type === 'Pay') {
                 setValue('paid_to', '')
+                setValue('paid_to_account_currency', undefined as unknown as string)
             } else {
                 setValue('paid_from', '')
+                setValue('paid_from_account_currency', undefined as unknown as string)
             }
         }
 
@@ -822,6 +951,13 @@ const Summary = ({ currency }: { currency: string }) => {
         name: 'difference_amount'
     })
 
+    // @dokos: the server-computed exchange gain/loss row (read-only), shown for foreign invoices.
+    const deductionsList = useWatch({
+        control,
+        name: 'deductions'
+    })
+    const exchangeGainLoss = (deductionsList ?? []).find((d) => d.is_exchange_gain_loss)?.amount ?? 0
+
     const onAddRow = useCallback((amount?: number) => {
         if (amount) {
             const deductions = getValues('deductions') ?? []
@@ -850,6 +986,11 @@ const Summary = ({ currency }: { currency: string }) => {
             <TextComponent>{_("Allocated")}</TextComponent>
             <TextComponent>{formatCurrency(allocatedAmount, currency)}</TextComponent>
         </div>
+
+        {exchangeGainLoss && exchangeGainLoss !== 0 ? <div className="flex gap-2 justify-between">
+            <TextComponent>{_("Exchange Gain / Loss")}</TextComponent>
+            <TextComponent>{formatCurrency(exchangeGainLoss, getCompanyCurrency(getValues('company') ?? ''))}</TextComponent>
+        </div> : null}
 
         {(unallocatedAmount && unallocatedAmount !== 0) ? <div className="flex gap-2 justify-between">
             <TextComponent>{_("Unallocated")}</TextComponent>
@@ -1183,7 +1324,9 @@ const OtherChargesSection = ({ currency }: { currency: string }) => {
             </TableHeader>
             <TableBody>
                 {fields.map((field, index) => (
-                    <TableRow key={field.id}>
+                    // @dokos: the exchange gain/loss row is server-managed and shown read-only in the
+                    // summary, so it is not rendered as an editable charge row here.
+                    (field as PaymentEntryDeduction).is_exchange_gain_loss ? null : <TableRow key={field.id}>
                         <TableCell>
                             <Checkbox
                                 checked={selectedRows.includes(index)}
