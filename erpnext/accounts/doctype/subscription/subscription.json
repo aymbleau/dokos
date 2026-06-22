@@ -71,7 +71,10 @@
   "print_format",
   "terms_and_conditions_tab",
   "terms_and_conditions",
-  "column_break_11"
+  "column_break_11",
+  "dokos_payment_collection_tab",
+  "dokos_payment_request_section",
+  "dokos_payment_request_status"
  ],
  "fields": [
   {
@@ -374,6 +377,20 @@
    "fieldname": "column_break_11",
    "fieldtype": "Column Break",
    "hidden": 1
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "dokos_payment_collection_tab",
+   "fieldtype": "Tab Break",
+   "label": "Payment Collection"
+  },
+  {
+   "fieldname": "dokos_payment_request_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "dokos_payment_request_status",
+   "fieldtype": "HTML"
   },
   {
    "fieldname": "current_invoice_start",
