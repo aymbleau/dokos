@@ -1,56 +1,50 @@
 <template>
 	<div v-show="props.transactions.length" class="matching-box">
-		<div class="text-center">
-			<div class="section-title">
-				<h4>{{ __("Documents") }}</h4>
+		<div class="rec-panel-head">
+			<div class="rec-panel-head__titles">
+				<h4 class="rec-panel-head__title">{{ __("Documents") }}</h4>
+				<p class="rec-panel-head__subtitle">
+					{{ __("Pick the documents that match the selected transaction") }}
+				</p>
 			</div>
-			<div>
-				<div class="btn-group" role="group" aria-label="Document Options">
-					<button
-						v-for="(dt, i) in Object.keys(matching_documents)"
-						:key="i"
-						type="button"
-						class="btn btn-xs px-2 py-1"
-						:class="document_type == dt ? 'btn-secondary-dark' : 'btn-default'"
-						@click="change_doctype(dt)"
-					>
-						{{ __(dt) }}
-					</button>
-				</div>
-			</div>
-		</div>
-		<div class="documents-table">
-			<div class="table-toolbar">
-				<ColumnPicker
-					v-if="currentVisibleFields"
-					:allColumns="ALL_COLUMNS"
-					:visibleFields="currentVisibleFields"
-					@update:visibleFields="onColumnsChanged"
-				/>
-			</div>
-			<div ref="matchingbox"></div>
-		</div>
-		<div
-			v-show="tableData.length || (props.transactions.length && !tableData.length)"
-			class="text-center document-options"
-		>
-			<div class="btn-group" role="group" aria-label="Document Options">
-				<button type="button" class="btn btn-default" @click="get_linked_docs(false)">
-					{{ __("Show the full list") }}
-				</button>
-				<button type="button" class="btn btn-primary" @click="create_new_document">
-					{{ __("Create a new {0}", [__(document_type)]) }}
+			<div class="rec-segmented" role="group" :aria-label="__('Document type')">
+				<button
+					v-for="(dt, i) in Object.keys(matching_documents)"
+					:key="i"
+					type="button"
+					class="rec-segmented__btn"
+					:class="{ 'rec-segmented__btn--active': document_type == dt }"
+					@click="change_doctype(dt)"
+				>
+					{{ __(dt) }}
 				</button>
 			</div>
+		</div>
+
+		<ReconciliationTable
+			:rows="tableData"
+			:columns="columns"
+			selectable
+			:search-fields="['party', 'reference_string', 'mode_of_payment', 'amount']"
+			:search-placeholder="__('Search party, reference or amount')"
+			:placeholder="__('No matching document found for your selection')"
+			@update:selection="onSelectionChange"
+		/>
+
+		<div class="rec-panel-actions">
+			<button type="button" class="btn btn-default btn-sm" @click="get_linked_docs(false)">
+				{{ __("Show the full list") }}
+			</button>
+			<button type="button" class="btn btn-primary btn-sm" @click="create_new_document">
+				{{ __("Create a new {0}", [__(document_type)]) }}
+			</button>
 		</div>
 	</div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from "vue";
-import { TabulatorFull as Tabulator } from "tabulator-tables";
-import ColumnPicker from "./ColumnPicker.vue";
-import { useColumnPreferences } from "./useColumnPreferences";
+import { ref, watch } from "vue";
+import ReconciliationTable from "./ReconciliationTable.vue";
 
 const props = defineProps({
 	transactions: {
@@ -59,138 +53,37 @@ const props = defineProps({
 	},
 });
 
-const matchingbox = ref(null);
-const tabulator = ref(null);
 const tableData = ref([]);
-
 const document_type = ref("Payment Entry");
 
-const {
-	visibleFields,
-	loadPreferences,
-	setVisibleFields,
-	setColumnWidth,
-	setColumnOrder,
-	buildColumns,
-	withResizeGuard,
-} = useColumnPreferences("MatchingBox");
+const formatDate = (value) => (value ? frappe.datetime.str_to_user(value) : "");
+const formatAmount = (value, row) => (value ? format_currency(value, row.currency) : "");
+const formatLink = (value) =>
+	value ? `<a href="${value}" target="_blank"><i class='uil uil-external-link-alt'></i></a>` : "";
 
-const formatDate = (cell) => {
-	const value = cell.getValue();
-	return value ? frappe.datetime.str_to_user(value) : null;
-};
-
-const formatCurrency = (cell) => {
-	const value = cell.getValue();
-	if (!value) return null;
-	const row = cell.getRow().getData();
-	return format_currency(value, row.currency);
-};
-
-const ALL_COLUMNS = [
-	{
-		field: "date",
-		title: __("Date"),
-		visible: true,
-		required: true,
-		widthGrow: 2,
-		formatter: formatDate,
-	},
-	{
-		field: "party",
-		title: __("Party"),
-		visible: true,
-		widthGrow: 3,
-		headerFilter: "input",
-		headerSort: false,
-		headerFilterPlaceholder: __("Party"),
-		titleFormatter: () => "",
-	},
-	{
-		field: "reference_string",
-		title: __("Reference"),
-		visible: true,
-		widthGrow: 3,
-		headerFilter: "input",
-		headerSort: false,
-		headerFilterPlaceholder: __("Reference"),
-		titleFormatter: () => "",
-	},
-	{
-		field: "mode_of_payment",
-		title: __("Mode of payment"),
-		visible: true,
-		widthGrow: 2,
-		headerFilter: "input",
-		headerSort: false,
-		headerFilterPlaceholder: __("Mode of payment"),
-		titleFormatter: () => "",
-	},
-	{
-		field: "reference_date",
-		title: __("Reference Date"),
-		visible: true,
-		widthGrow: 2,
-		formatter: formatDate,
-	},
-	{
-		field: "name",
-		title: __("Document ID"),
-		visible: false,
-		widthGrow: 2,
-	},
+const columns = [
+	{ field: "date", label: __("Date"), format: formatDate, sortable: true },
+	{ field: "party", label: __("Party"), primary: true },
+	{ field: "reference_string", label: __("Reference") },
+	{ field: "mode_of_payment", label: __("Mode of payment") },
 	{
 		field: "amount",
-		title: __("Amount"),
-		visible: true,
-		required: true,
-		widthGrow: 2,
-		headerFilter: "input",
-		headerSort: false,
-		headerFilterPlaceholder: __("Amount"),
-		titleFormatter: () => "",
-		formatter: formatCurrency,
+		label: __("Amount"),
+		align: "right",
+		numeric: true,
+		format: formatAmount,
+		sortable: true,
 	},
-];
-
-const FIXED_START_COLUMNS = [
 	{
-		formatter: "rowSelection",
-		titleFormatter: "rowSelection",
-		titleFormatterParams: { rowRange: "active" },
-		hozAlign: "center",
-		headerSort: false,
-	},
-];
-
-const FIXED_END_COLUMNS = [
-	{
-		title: __("Link"),
 		field: "link",
-		headerSort: false,
-		formatter(cell) {
-			const value = cell.getValue();
-			if (!value) return null;
-			return `<a href="${value}" target="_blank"><i class='uil uil-external-link-alt'></i></a>`;
-		},
+		label: "",
+		align: "center",
+		html: true,
+		noSelect: true,
+		fixed: true,
+		format: formatLink,
 	},
 ];
-
-const currentVisibleFields = computed(() => {
-	if (visibleFields.value) return visibleFields.value;
-	return ALL_COLUMNS.filter((col) => col.visible !== false).map((col) => col.field);
-});
-
-function onColumnsChanged(fields) {
-	setVisibleFields(fields);
-	if (tabulator.value) {
-		withResizeGuard(() => {
-			tabulator.value.setColumns(
-				buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS)
-			);
-		});
-	}
-}
 
 const matching_documents = {
 	"Payment Entry": [],
@@ -204,9 +97,8 @@ if (Object.keys(frappe.boot.module_app).filter((f) => f == "hr").length) {
 }
 
 const emit = defineEmits(["documentsChange"]);
-function onSelectedRowsChange() {
-	var selectedData = tabulator.value.getSelectedData();
-	emit("documentsChange", selectedData);
+function onSelectionChange(selection) {
+	emit("documentsChange", selection);
 }
 
 function change_doctype(dt) {
@@ -250,104 +142,17 @@ function create_new_document() {
 	}
 }
 
-onMounted(async () => {
-	await loadPreferences();
-
-	tabulator.value = new Tabulator(matchingbox.value, {
-		data: tableData.value,
-		columns: buildColumns(ALL_COLUMNS, FIXED_START_COLUMNS, FIXED_END_COLUMNS),
-		selectable: true,
-		resizableColumns: true,
-		movableColumns: true,
-		placeholder: function () {
-			return !props.transactions.length
-				? __("Select a bank transaction to find matching transactions")
-				: __("No matching document found for your selection");
-		},
-		pagination: true,
-		paginationSize: 20,
-		paginationSizeSelector: [20, 50, 100, true],
-		locale: true,
-		layout: "fitColumns",
-		langs: {
-			default: {
-				pagination: {
-					page_size: __("Page Size"),
-					page_title: __("Show Page"),
-					first: __("First"),
-					first_title: __("First Page"),
-					last: __("Last"),
-					last_title: __("Last Page"),
-					prev: __("Prev"),
-					prev_title: __("Prev Page"),
-					next: __("Next"),
-					next_title: __("Next Page"),
-					all: __("All"),
-					counter: {
-						showing: __("Showing"),
-						of: __("of"),
-						rows: __("rows"),
-						pages: __("pages"),
-					},
-				},
-			},
-		},
-	});
-
-	tabulator.value.on("rowSelectionChanged", function (data, rows, selected, deselected) {
-		onSelectedRowsChange();
-	});
-
-	tabulator.value.on("columnResized", function (column) {
-		const field = column.getField();
-		if (field) {
-			setColumnWidth(field, column.getWidth());
-		}
-	});
-
-	tabulator.value.on("columnMoved", function () {
-		setColumnOrder(ALL_COLUMNS, tabulator.value.getColumns());
-	});
-});
-
 watch(
 	() => props.transactions,
 	() => {
 		get_linked_docs(true);
 	}
 );
-
-watch(tableData, (newData, oldData) => {
-	tabulator.value.replaceData(newData);
-});
 </script>
 
 <style lang="scss">
 .matching-box {
-	.section-title {
-		border-bottom: 1px solid #d1d8dd;
-		margin-bottom: 10px;
-		text-transform: uppercase;
-	}
-
-	.table-toolbar {
-		display: flex;
-		justify-content: flex-end;
-		margin-bottom: 0.25rem;
-	}
-
-	table.vgt-table {
-		font-size: 1rem;
-	}
-}
-
-.document-options {
-	margin: 20px;
-}
-
-.no-data {
-	margin: 25px;
-	height: 150px;
+	margin-top: 1rem;
 }
 
 .documents-table {
