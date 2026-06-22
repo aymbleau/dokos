@@ -102,6 +102,7 @@ Accounts query-builder port (PR #56111)
 patches.txt integrity (port clobber hotspot, PR #56032)
 - every patches.txt entry resolves to an importable module     -> HERE (TestDokosPatchesTxtIntegrity)
 - dokos remove_invalid_navbar_items patch stays listed         -> HERE (TestDokosPatchesTxtIntegrity)
+- dokos set_submit_invoice_on_subscriptions patch stays listed (PR #56261) -> HERE (TestDokosPatchesTxtIntegrity)
 
 Item / pricing dashboard
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query -> HERE (TestDokosItemPricingDashboard)
@@ -1835,6 +1836,24 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			"erpnext.patches.v16_0.remove_invalid_navbar_items",
 			content,
 			"@dokos remove_invalid_navbar_items patch dropped from patches.txt by a port",
+		)
+
+	def test_dokos_subscription_submit_invoice_patch_still_listed(self):
+		# @dokos: the set_submit_invoice_on_subscriptions patch (commit 701f4cb2ed,
+		# "option to leave generated invoices as draft") backfills existing subscriptions
+		# to submit_invoice=1, preserving the pre-feature auto-submit behaviour. The field
+		# has no JSON default (-> 0), so if this de-registers, existing subscriptions
+		# silently start leaving their invoices as drafts on migrate. PR #56261's first
+		# commit (UAE VAT) overwrote this tail line instead of appending its own.
+		import os
+
+		patches_txt = os.path.join(frappe.get_app_path("erpnext"), "patches.txt")
+		with open(patches_txt) as f:
+			content = f.read()
+		self.assertIn(
+			"erpnext.patches.v16_0.set_submit_invoice_on_subscriptions",
+			content,
+			"@dokos set_submit_invoice_on_subscriptions patch dropped from patches.txt by a port",
 		)
 
 
