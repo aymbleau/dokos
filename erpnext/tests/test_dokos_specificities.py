@@ -58,6 +58,7 @@ Subscription
 - End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
+- generate_invoice gates submit() on submit_invoice (draft opt-out) -> HERE (TestDokosSubscriptionEngine)
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
@@ -567,6 +568,29 @@ class TestDokosSubscriptionEngine(ERPNextTestSuite):
 
 		for name in ("onload", "set_invoicing_day", "process"):
 			self.assertTrue(callable(getattr(Subscription, name, None)), f"Subscription.{name} missing")
+
+	def test_generate_invoice_gates_submission_on_submit_invoice(self):
+		# @dokos: generate_invoice must gate invoice.submit() on self.submit_invoice so an
+		# invoice can be left as draft. Upstream ERPNext always submits; a port/refactor that
+		# drops the guard would force-submit every generated invoice, ignoring the field.
+		from erpnext.accounts.doctype.subscription.subscription import Subscription
+
+		src = inspect.getsource(Subscription.generate_invoice)
+		self.assertRegex(
+			src,
+			r"if\s+self\.submit_invoice\s*:\s*\n\s*invoice\.submit\(\)",
+			"generate_invoice no longer gates invoice.submit() on submit_invoice (@dokos)",
+		)
+		# the field backing the gate must stay in the doctype schema (read the JSON source of
+		# truth, not the DB meta, so the guard does not depend on the site being migrated)
+		import json
+
+		path = frappe.get_app_path(
+			"erpnext", "accounts", "doctype", "subscription", "subscription.json"
+		)
+		with open(path) as f:
+			fieldnames = {df.get("fieldname") for df in json.load(f).get("fields", [])}
+		self.assertIn("submit_invoice", fieldnames, "Subscription.submit_invoice field dropped")
 
 	def test_subscription_does_not_carry_erpnext_billing_cycle_engine(self):
 		# upstream-ERPNext billing-cycle methods operate on fields dokos does not have. Their
