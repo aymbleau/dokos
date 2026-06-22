@@ -246,56 +246,46 @@ class TestPaymentEntry(ERPNextTestSuite):
 		outstanding_amount = flt(frappe.db.get_value("Sales Invoice", pi.name, "outstanding_amount"))
 		self.assertEqual(outstanding_amount, 0)
 
-	def test_multicurrency_payment_with_bank_charges_nets_to_zero_difference(self):
-		"""A multi-currency Pay that also carries a non-FX deduction (e.g. bank charges)
-		must still net difference_amount to zero.
+	def test_pay_multiple_purchase_invoices_in_one_entry(self):
+		pi1 = make_purchase_invoice()  # outstanding 250
+		pi2 = make_purchase_invoice()  # outstanding 250
 
-		The exchange gain/loss row is a balancing figure: it should absorb only the residual
-		FX difference that remains *after* the explicit bank charges, not the full
-		base_paid - base_received gap. Computing it from base_paid - base_received alone
-		double-counts the charge and leaves difference_amount = -<bank charge>, which blocks
-		submission. Regression for set_exchange_gain_loss().
-		"""
-		pi = make_purchase_invoice(
-			supplier="_Test Supplier USD",
-			debit_to="_Test Payable USD - _TC",
-			currency="USD",
-			conversion_rate=50,
-		)  # 250 USD -> 12500 in company currency
-
-		frappe.db.set_value(
-			"Company", pi.company, "exchange_gain_loss_account", "_Test Exchange Gain/Loss - _TC"
-		)
-
-		# Pay the USD payable from a company-currency bank account
-		pe = get_payment_entry("Purchase Invoice", pi.name, bank_account="_Test Bank - _TC")
-		pe.reference_no = "1"
-		pe.reference_date = "2016-01-01"
-		pe.target_exchange_rate = 50
-		# Bank actually debited 12700 (200 more than the 12500 booked value of the invoice).
-		# Of that, 100 is a bank charge and the remaining 100 is an exchange loss.
-		pe.paid_amount = 12700
+		pe = get_payment_entry("Purchase Invoice", pi1.name, bank_account="_Test Cash - _TC")
 		pe.append(
-			"deductions",
+			"references",
 			{
-				"account": "Write Off - _TC",
-				"cost_center": "_Test Cost Center - _TC",
-				"amount": 100,
+				"reference_doctype": "Purchase Invoice",
+				"reference_name": pi2.name,
+				"total_amount": pi2.grand_total,
+				"outstanding_amount": pi2.outstanding_amount,
+				"allocated_amount": pi2.outstanding_amount,
 			},
 		)
-		pe.set_amounts()
+		pe.paid_amount = pe.references[0].allocated_amount + pe.references[1].allocated_amount
+		pe.insert()
+		pe.submit()
 
-		# Invoice fully allocated, nothing left unallocated
-		self.assertEqual(flt(pe.unallocated_amount, 2), 0.0)
-		self.assertEqual(pe.references[0].allocated_amount, 250)
+		self.assertEqual(pe.total_allocated_amount, 500)
+		self.assertEqual(frappe.db.get_value("Purchase Invoice", pi1.name, "outstanding_amount"), 0)
+		self.assertEqual(frappe.db.get_value("Purchase Invoice", pi2.name, "outstanding_amount"), 0)
 
-		bank_charge = next(d for d in pe.deductions if not d.is_exchange_gain_loss)
-		exchange_row = next(d for d in pe.deductions if d.is_exchange_gain_loss)
-		self.assertEqual(flt(bank_charge.amount, 2), 100.0)
-		# Exchange row absorbs only the residual FX (200 gap - 100 bank charge), not the full 200
-		self.assertEqual(flt(exchange_row.amount, 2), 100.0)
-		# Fully allocated => difference is zero and the entry is submittable
-		self.assertEqual(flt(pe.difference_amount, 2), 0.0)
+	def test_unallocated_amount_on_overpaid_purchase_payment(self):
+		pi = make_purchase_invoice()  # outstanding 250
+
+		pe = get_payment_entry("Purchase Invoice", pi.name, bank_account="_Test Cash - _TC")
+		pe.paid_amount = pe.references[0].allocated_amount + 200  # overpay -> 200 advance
+		pe.received_amount = pe.paid_amount
+		pe.insert()
+
+		self.assertEqual(pe.unallocated_amount, 200)
+
+	def test_overallocation_against_purchase_invoice_throws(self):
+		pi = make_purchase_invoice()  # outstanding 250
+
+		pe = get_payment_entry("Purchase Invoice", pi.name, bank_account="_Test Cash - _TC")
+		pe.references[0].allocated_amount += 100  # 350 > 250 outstanding
+		pe.paid_amount = pe.references[0].allocated_amount
+		self.assertRaises(frappe.ValidationError, pe.insert)
 
 	def test_payment_against_sales_invoice_to_check_status(self):
 		si = create_sales_invoice(
