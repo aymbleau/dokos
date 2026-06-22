@@ -41,11 +41,5 @@ import "./financial_statements.js";
 import "./projects/pm/ProjectManagementView.js";
 import "./sales_trends_filters.js";
 import "./purchase_trends_filters.js";
-import "./controllers/taxes_table_ui.js"; // @dokos
-import "./utils/item_pricing_dashboard.js"; // @dokos
-import "./utils/party_item_manager.js"; // @dokos
-import "./controllers/down_payments.js"; // @dokos
-import "./accounts/quick_payment_panel.js"; // @dokos
-import "./utils/naming_series.js";
 
 // import { sum } from 'frappe/public/utils/util.js'
