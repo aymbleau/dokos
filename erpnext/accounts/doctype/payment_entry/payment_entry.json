@@ -7,6 +7,9 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "pe_ux_tab",
+  "pe_ux_html",
+  "details_tab",
   "type_of_payment",
   "naming_series",
   "payment_type",
@@ -111,6 +114,20 @@
   "auto_repeat"
  ],
  "fields": [
+  {
+   "fieldname": "pe_ux_tab",
+   "fieldtype": "Tab Break",
+   "label": "Overview"
+  },
+  {
+   "fieldname": "pe_ux_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
   {
    "fieldname": "type_of_payment",
    "fieldtype": "Section Break",
