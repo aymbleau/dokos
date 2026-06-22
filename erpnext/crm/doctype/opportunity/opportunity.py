@@ -409,7 +409,9 @@ def get_item_details(
 				"uom": uom or (item and item.stock_uom),
 				"ignore_party": not customer,
 				"qty": qty,
-				"conversion_factor": get_conversion_factor(item_code, uom).get("conversion_factor"),
+				"conversion_factor": get_conversion_factor(item_code, uom or (item and item.stock_uom)).get(
+					"conversion_factor"
+				),
 			},
 			item_code=item_code,
 		),
