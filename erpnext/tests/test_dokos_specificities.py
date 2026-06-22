@@ -108,6 +108,7 @@ patches.txt integrity (port clobber hotspot, PR #56032)
 - every patches.txt entry resolves to an importable module     -> HERE (TestDokosPatchesTxtIntegrity)
 - dokos remove_invalid_navbar_items patch stays listed         -> HERE (TestDokosPatchesTxtIntegrity)
 - dokos set_submit_invoice_on_subscriptions patch stays listed (PR #56261) -> HERE (TestDokosPatchesTxtIntegrity)
+- add_arabic_company_name_field patch stays listed (PR #56296 tail clobber) -> HERE (TestDokosPatchesTxtIntegrity)
 
 Item / pricing dashboard
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query -> HERE (TestDokosItemPricingDashboard)
@@ -1859,6 +1860,25 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			"erpnext.patches.v16_0.set_submit_invoice_on_subscriptions",
 			content,
 			"@dokos set_submit_invoice_on_subscriptions patch dropped from patches.txt by a port",
+		)
+
+	def test_arabic_company_name_field_patch_still_listed(self):
+		# The add_arabic_company_name_field patch (UAE VAT feature, PR #56261) creates the
+		# Company.company_name_in_arabic custom field that the FTA Audit File / UAE VAT
+		# reports read. The patch *file* still ships, but PR #56296's crm fix appended its
+		# own tail line by overwriting the two trailing patch entries (this one and
+		# set_submit_invoice_on_subscriptions) instead of adding below them -- same tail
+		# clobber as test_dokos_subscription_submit_invoice_patch_still_listed. If it
+		# de-registers, the field is never created and UAE installs lose the Arabic name.
+		import os
+
+		patches_txt = os.path.join(frappe.get_app_path("erpnext"), "patches.txt")
+		with open(patches_txt) as f:
+			content = f.read()
+		self.assertIn(
+			"erpnext.patches.v16_0.add_arabic_company_name_field",
+			content,
+			"add_arabic_company_name_field patch dropped from patches.txt by a port",
 		)
 
 
