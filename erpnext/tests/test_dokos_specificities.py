@@ -85,6 +85,7 @@ Structural guards
 - general_ledger re-exports the accounting-journal helpers                    -> HERE (TestDokosStructuralGuards)
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields                          -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier @dokos schema fields/tabs present                         -> HERE (TestDokosStructuralGuards)
+- Customer/Supplier field_order has no duplicate fieldnames (alias port)      -> HERE (TestDokosPartyAliasFieldOrder)
 
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
@@ -477,6 +478,40 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		supplier_meta = frappe.get_meta("Supplier")
 		for field in ("activities_tab", "notes_tab", "pricing_tab"):
 			self.assertTrue(supplier_meta.has_field(field), f"Supplier.{field} missing")
+
+
+class TestDokosPartyAliasFieldOrder(ERPNextTestSuite):
+	"""@dokos-port: the upstream "party aliases" PR adds an ``alias`` field to Customer and
+	Supplier, inserting it right after the party-name field in ``field_order``. Upstream lists
+	``customer_name`` immediately after ``naming_series``; dokos reordered the Customer schema so
+	``customer_name`` sits after ``customer_type``. A naive port re-inserts ``customer_name`` (and
+	``alias``) after ``naming_series`` against the dokos order, leaving ``customer_name`` listed
+	*twice* in ``field_order`` — a duplicate the form builder renders ambiguously. This guards the
+	integrity of the ported layout: no fieldname may appear twice, and ``alias`` must be present.
+
+	Read the JSON source of truth (not the migrated DB meta) so the guard does not depend on the
+	site being migrated."""
+
+	def _field_order(self, doctype, module, name):
+		import json
+
+		path = frappe.get_app_path("erpnext", module, "doctype", name, f"{name}.json")
+		with open(path) as f:
+			return json.load(f).get("field_order", [])
+
+	def test_customer_field_order_has_no_duplicates_and_carries_alias(self):
+		field_order = self._field_order("Customer", "selling", "customer")
+		dupes = [fn for fn in set(field_order) if field_order.count(fn) > 1]
+		# @dokos-port: a duplicate (notably customer_name) means the alias port was applied
+		# against the upstream order instead of the dokos one.
+		self.assertEqual(dupes, [], f"Customer field_order has duplicate fieldnames: {dupes}")
+		self.assertIn("alias", field_order, "Customer.alias dropped from field_order")
+
+	def test_supplier_field_order_has_no_duplicates_and_carries_alias(self):
+		field_order = self._field_order("Supplier", "buying", "supplier")
+		dupes = [fn for fn in set(field_order) if field_order.count(fn) > 1]
+		self.assertEqual(dupes, [], f"Supplier field_order has duplicate fieldnames: {dupes}")
+		self.assertIn("alias", field_order, "Supplier.alias dropped from field_order")
 
 
 class TestDokosSubscriptionMapping(ERPNextTestSuite):
