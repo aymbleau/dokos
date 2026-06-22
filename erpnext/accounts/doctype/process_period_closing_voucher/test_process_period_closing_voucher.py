@@ -101,8 +101,6 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		return next((x for x in bal if x["account"] == account and x["cost_center"] == cost_center), None)
 
 	def test_opening_balance_double_counting(self):
-		ppcv = self.make_process_pcv()
-		self.assertEqual(self.pcv.is_first_period_closing_voucher(), True)
 		company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
 
 		# The test DB may already contain unrelated entries on `today()` for these
@@ -138,6 +136,15 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		jv.accounts[0].party = "_Test Customer"
 		jv.save()
 		jv.submit()
+
+		# Create the Process PCV only after posting the journal entries above.
+		# `generate_opening_balances_dates` derives the z_opening_balances date
+		# range from the min/max GL Entry posting_date that exist at creation
+		# time. Posting our `today()`-dated entries first guarantees `today()`
+		# falls within that range, so the opening-balance row we assert on below
+		# always exists - independent of whatever the DB already held.
+		ppcv = self.make_process_pcv()
+		self.assertEqual(self.pcv.is_first_period_closing_voucher(), True)
 
 		# P&L balance: Sales picks up the non-opening JV credit of 120
 		parentfield = "normal_balances"
