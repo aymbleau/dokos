@@ -6,6 +6,8 @@ from itertools import zip_longest
 import frappe
 from frappe import _
 from frappe.model.docstatus import DocStatus
+from frappe.query_builder import Tuple
+from frappe.query_builder.functions import Abs, Max, Sum
 from frappe.utils import flt, fmt_money, formatdate, get_timespan_date_range, getdate, nowdate
 
 from erpnext.accounts.doctype.bank_account.bank_account import BankAccount

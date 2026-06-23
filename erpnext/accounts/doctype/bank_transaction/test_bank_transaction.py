@@ -324,7 +324,7 @@ class TestBankTransaction(ERPNextTestSuite):
 		reconciler.bank_transaction = frappe._dict(
 			reference_number=None,
 			description=(
-				"VERSEMENT DE BE00 0000 0000 0000 JOHN DOE " "fac-2605-0006 VERS BE99 9999 9999 9999 ACME"
+				"VERSEMENT DE BE00 0000 0000 0000 JOHN DOE fac-2605-0006 VERS BE99 9999 9999 9999 ACME"
 			),
 		)
 
