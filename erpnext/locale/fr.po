@@ -14,6 +14,106 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Generated-By: Babel 2.18.0\n"
 
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Pre-filled on payment entries for this customer. Must be a company account."
+msgstr "Pré-rempli sur les écritures de paiement pour ce client. Doit être un compte de la société."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Controls which tax template is auto-applied when this customer is selected on a transaction."
+msgstr "Détermine quel modèle de taxe est appliqué automatiquement lorsque ce client est sélectionné sur une transaction."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Blocks this customer from being used on any new transaction."
+msgstr "Empêche l'utilisation de ce client sur toute nouvelle transaction."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Mark if this customer represents an internal company. Enables inter-company transactions."
+msgstr "Cochez si ce client représente une société interne. Active les transactions intersociétés."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "All invoices and orders for this customer will be created in this currency."
+msgstr "Toutes les factures et commandes pour ce client seront créées dans cette devise."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Fetched automatically on sales orders and invoices for this customer."
+msgstr "Récupéré automatiquement sur les commandes clients et les factures de ce client."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "If set, accounting entries for this customer will post to these accounts instead of the company default."
+msgstr "Si défini, les écritures comptables de ce client seront imputées sur ces comptes plutôt que sur les comptes par défaut de la société."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Defines when payment is due (e.g. Net 30, 50% advance). Applied automatically on invoices for this customer."
+msgstr "Définit la date d'échéance du paiement (ex. : Net 30, 50 % d'avance). Appliqué automatiquement sur les factures de ce client."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Internal notes about this customer. Not visible on transactions or the portal."
+msgstr "Notes internes concernant ce client. Non visibles sur les transactions ou le portail."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Classify the type of market this customer belongs to, used for sales analysis and targeting."
+msgstr "Classifiez le type de marché auquel appartient ce client, utilisé pour l'analyse et le ciblage des ventes."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Loyalty scheme this customer earns points under. Auto-assigned if a matching program exists."
+msgstr "Programme de fidélité sous lequel ce client accumule des points. Attribué automatiquement si un programme correspondant existe."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Current tier based on accumulated points. Updated automatically on each invoice."
+msgstr "Niveau actuel basé sur les points accumulés. Mis à jour automatiquement à chaque facture."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Commission paid to the Sales Partner on transactions with this customer."
+msgstr "Commission versée au partenaire commercial sur les transactions avec ce client."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Split commission credit across multiple sales persons."
+msgstr "Répartir le crédit de commission entre plusieurs commerciaux."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Credit & Overdue Limits"
+msgstr "Limites de crédit et d'impayés"
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Transactions are blocked when the outstanding balance exceeds the credit limit. When Restrict Customer Over Billing is enabled, new invoices are also blocked when the customer's overdue amount exceeds the Overdue Limit."
+msgstr "Les transactions sont bloquées lorsque le solde impayé dépasse la limite de crédit. Lorsque 'Restreindre la facturation client en cas de dépassement' est activé, les nouvelles factures sont également bloquées lorsque le montant en retard du client dépasse la Limite de Retard."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Allow sales invoice creation without sales order"
+msgstr "Autoriser la création de factures de vente sans commande client"
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Allow sales invoice creation without delivery note"
+msgstr "Autoriser la création de factures de vente sans bon de livraison"
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "TDS/TCS is calculated at the rate defined here on every payment from this customer."
+msgstr "La TDS/TCS est calculée au taux défini ici sur chaque paiement reçu de ce client."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Users listed here can log into the customer portal to view their orders, invoices, and deliveries."
+msgstr "Les utilisateurs répertoriés ici peuvent se connecter au portail client pour consulter leurs commandes, factures et livraisons."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Numbers this customer uses to identify your company in their own system."
+msgstr "Numéros utilisés par ce client pour identifier votre société dans son propre système."
+
+#: erpnext/selling/doctype/customer/customer.json
+msgid "Select the group first to filter the applicable withholding categories below."
+msgstr "Sélectionnez d'abord le groupe pour filtrer les catégories de retenue à la source applicables ci-dessous."
+
+#: erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json
+msgid "Overdue Limit"
+msgstr "Limite de Retard"
+
+#: erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json
+msgid "New Sales Invoices are blocked when the customer's overdue amount exceeds this. Requires 'Restrict Customer Over Billing' in Accounts Settings."
+msgstr "Les nouvelles Factures de Vente sont bloquées lorsque le montant en retard du client dépasse cette valeur. Nécessite 'Restreindre la facturation client en cas de dépassement' dans les Paramètres de Comptabilité."
+
+#: erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json
+msgid "Bypass credit limit check at sales order"
+msgstr "Ignorer la vérification du plafond de crédit lors de la commande client"
+
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1596
 #, python-brace-format
 msgid ""
