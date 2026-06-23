@@ -63,7 +63,9 @@ class TestSalesOrderAnalysis(ERPNextTestSuite):
 		expected_value = {
 			"status": "To Deliver and Bill",
 			"sales_order": so.name,
-			"delay_days": frappe.utils.date_diff(frappe.utils.datetime.date.today(), so.delivery_date),
+			"delay_days": frappe.utils.date_diff(
+				frappe.utils.nowdate(), so.delivery_date
+			),  # @dokos: use app nowdate() to match report (timezone-deterministic)
 			"qty": 10,
 			"delivered_qty": 0,
 			"pending_qty": 10,
@@ -90,7 +92,9 @@ class TestSalesOrderAnalysis(ERPNextTestSuite):
 		expected_value = {
 			"status": "To Deliver",
 			"sales_order": so.name,
-			"delay_days": frappe.utils.date_diff(frappe.utils.datetime.date.today(), so.delivery_date),
+			"delay_days": frappe.utils.date_diff(
+				frappe.utils.nowdate(), so.delivery_date
+			),  # @dokos: use app nowdate() to match report (timezone-deterministic)
 			"qty": 10,
 			"delivered_qty": 0,
 			"pending_qty": 10,
@@ -117,7 +121,9 @@ class TestSalesOrderAnalysis(ERPNextTestSuite):
 		expected_value = {
 			"status": "To Bill",
 			"sales_order": so.name,
-			"delay_days": frappe.utils.date_diff(frappe.utils.datetime.date.today(), so.delivery_date),
+			"delay_days": frappe.utils.date_diff(
+				frappe.utils.nowdate(), so.delivery_date
+			),  # @dokos: use app nowdate() to match report (timezone-deterministic)
 			"qty": 10,
 			"delivered_qty": 10,
 			"pending_qty": 0,
@@ -145,7 +151,9 @@ class TestSalesOrderAnalysis(ERPNextTestSuite):
 		expected_value = {
 			"status": "Completed",
 			"sales_order": so.name,
-			"delay_days": frappe.utils.date_diff(frappe.utils.datetime.date.today(), so.delivery_date),
+			"delay_days": frappe.utils.date_diff(
+				frappe.utils.nowdate(), so.delivery_date
+			),  # @dokos: use app nowdate() to match report (timezone-deterministic)
 			"qty": 10,
 			"delivered_qty": 10,
 			"pending_qty": 0,
@@ -207,7 +215,9 @@ class TestSalesOrderAnalysis(ERPNextTestSuite):
 		expected_value = {
 			"status": "To Deliver and Bill",
 			"sales_order": so.name,
-			"delay_days": frappe.utils.date_diff(frappe.utils.datetime.date.today(), so.delivery_date),
+			"delay_days": frappe.utils.date_diff(
+				frappe.utils.nowdate(), so.delivery_date
+			),  # @dokos: use app nowdate() to match report (timezone-deterministic)
 			"qty": 10,
 			"delivered_qty": 3,
 			"pending_qty": 7,
@@ -243,7 +253,9 @@ class TestSalesOrderAnalysis(ERPNextTestSuite):
 		expected_value = {
 			"status": "To Bill",
 			"sales_order": so.name,
-			"delay_days": frappe.utils.date_diff(frappe.utils.datetime.date.today(), so.delivery_date),
+			"delay_days": frappe.utils.date_diff(
+				frappe.utils.nowdate(), so.delivery_date
+			),  # @dokos: use app nowdate() to match report (timezone-deterministic)
 			"qty": 10,
 			"delivered_qty": 10,
 			"pending_qty": 0,

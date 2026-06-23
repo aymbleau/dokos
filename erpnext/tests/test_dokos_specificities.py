@@ -86,6 +86,9 @@ Structural guards
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields                          -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier @dokos schema fields/tabs present                         -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier field_order has no duplicate fieldnames (alias port)      -> HERE (TestDokosPartyAliasFieldOrder)
+- PI whitelisted mappers (make_inter_company_sales_invoice / make_purchase_receipt
+  / make_payment_order) kept on v5-dev; develop moved them, so a backport can drop
+  them while JS button call sites remain                                      -> HERE (TestDokosStructuralGuards)
 
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
@@ -478,6 +481,19 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		supplier_meta = frappe.get_meta("Supplier")
 		for field in ("activities_tab", "notes_tab", "pricing_tab"):
 			self.assertTrue(supplier_meta.has_field(field), f"Supplier.{field} missing")
+
+	def test_purchase_invoice_mapper_whitelists_present(self):
+		# v5-dev keeps these whitelisted mappers in purchase_invoice.py; develop moved them
+		# elsewhere, so a develop-based backport can silently delete them here while the JS
+		# button call sites stay (purchase_invoice.js make_inter_company_sales_invoice /
+		# make_purchase_receipt, payment_order.js make_payment_order, bulk_transaction.py).
+		# A drop is a runtime 404 on those buttons, not a compile error.
+		from erpnext.accounts.doctype.purchase_invoice import purchase_invoice
+
+		for name in ("make_inter_company_sales_invoice", "make_purchase_receipt", "make_payment_order"):
+			fn = getattr(purchase_invoice, name, None)
+			self.assertTrue(callable(fn), f"purchase_invoice.{name} missing")
+			self.assertIn(fn, frappe.whitelisted, f"purchase_invoice.{name} not @frappe.whitelist()")
 
 
 class TestDokosPartyAliasFieldOrder(ERPNextTestSuite):
