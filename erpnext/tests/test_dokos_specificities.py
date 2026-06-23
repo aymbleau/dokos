@@ -164,6 +164,13 @@ Front-end bundle (PR #56309) — naming-series dialog moved to Dodock framework
 - erpnext.bundle.js keeps the 5 // @dokos entry-point imports (taxes_table_ui,
   item_pricing_dashboard, party_item_manager, down_payments, quick_payment_panel) -> HERE (TestDokosErpnextBundleImports)
 - naming_series.js stays removed (now frappe.ui.NamingSeriesController in framework) -> HERE (TestDokosErpnextBundleImports)
+
+Postgres zero-divisor guards (PR #56368)
+- get_item_details.py keeps Min + strip_html imports: the NullIf reformat of the
+  import block dropped both while their call sites stayed (F821 at runtime)       -> HERE (TestDokosPostgresZeroDivisorGuards)
+- stock_ledger.get_valuation_rate batch query guards Sum(actual_qty) with NullIf:
+  twin of incorrect_serial_no_valuation, missed by the port (fully-consumed batch
+  → Sum == 0 → Postgres div-by-zero where MySQL/caller expect NULL)               -> HERE (TestDokosPostgresZeroDivisorGuards)
 """
 
 import contextlib
@@ -2007,6 +2014,46 @@ class TestDokosQuotationMapperFlagsArgs(ERPNextTestSuite):
 
 		self.assertEqual(so.doctype, "Sales Order")
 		self.assertEqual(so.items[0].prevdoc_docname, quotation.name)
+
+
+class TestDokosPostgresZeroDivisorGuards(ERPNextTestSuite):
+	"""Postgres-portability guards from PR #56368 (guard divisions against a zero divisor).
+
+	Two distinct regressions this port could (re)introduce:
+
+	1. Dropped imports — the commit that wrapped ``Sum(qty * conversion_factor)`` in
+	   ``NullIf`` also reformatted the import block of ``get_item_details.py`` and, in
+	   doing so, silently dropped ``Min`` (used by ``get_item_price``) and ``strip_html``
+	   (used by the tax-description paths). Both kept their call sites, so the module
+	   imports fine but raises ``NameError`` (F821) the moment those paths run.
+
+	2. Missed twin — ``stock_ledger.get_valuation_rate`` runs the *exact* same
+	   ``Sum(stock_value_difference) / Sum(actual_qty)`` expression that the port guarded
+	   in the incorrect-serial-no-valuation report, but on the batch-valuation branch it
+	   was left bare. A fully-consumed batch sums ``actual_qty`` to 0, which raises
+	   ``division by zero`` on Postgres where MySQL (and the ``is not None`` caller) expect
+	   NULL. The fix wraps the divisor in ``NullIf(..., 0)``."""
+
+	def test_get_item_details_keeps_min_and_strip_html_imports(self):
+		from erpnext.stock import get_item_details
+
+		for name in ("Min", "strip_html"):
+			self.assertTrue(
+				hasattr(get_item_details, name),
+				f"get_item_details.{name} import dropped by the NullIf reformat (F821 at runtime)",
+			)
+
+	def test_stock_ledger_batch_valuation_guards_zero_divisor(self):
+		import inspect
+
+		from erpnext.stock import stock_ledger
+
+		source = inspect.getsource(stock_ledger.get_valuation_rate)
+		self.assertIn(
+			"NullIf(Sum(table.actual_qty), 0)",
+			source,
+			"batch valuation-rate divisor not NullIf-guarded (Postgres div-by-zero on a fully-consumed batch)",
+		)
 
 
 # --------------------------------------------------------------------------------------
