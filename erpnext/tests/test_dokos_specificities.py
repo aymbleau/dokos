@@ -118,6 +118,7 @@ Item / pricing dashboard
 
 CRM query-builder port (PR #56125)
 - opportunity.get_item_details keeps qty/customer/uom params + "price" key -> HERE (TestDokosOpportunityItemDetails)
+- get_price() query-builder filter keys (IfNull/DocType/nowdate imports survive Postgres-fix reverts) -> HERE (TestDokosProductPriceImports)
 
 Projects query-builder port (PR #56142)
 - timesheet.get_time_logs keeps Coalesce/IfNull import (calendar->timesheet) -> HERE (TestDokosTimesheetTimeLogs)
@@ -2088,6 +2089,43 @@ class TestDokosFrappeCRMCustomFieldTranslation(ERPNextTestSuite):
 			'@dokos i18n hint _("Frappe CRM Deal") dropped — the custom-field label is no '
 			"longer extracted for translation (PR #56268 clobber of dokos commit 17d163f4e2)",
 		)
+
+
+class TestDokosProductPriceImports(ERPNextTestSuite):
+	"""erpnext.utilities.product.get_price() is a @dokos customization: it builds the Item
+	Price filters dict with query-builder keys -- IfNull(IP.valid_from/valid_upto/...) over
+	DocType("Item Price") plus nowdate() -- to get open-ended valid_from/valid_upto and
+	company/customer-aware price selection.
+
+	The case-insensitive (Lower) Postgres fix had bundled `Lower` onto the same
+	`from frappe.query_builder.functions import IfNull` line. Reverting that fix
+	(ft-pr-56393) over-reverted the whole import block and dropped IfNull / DocType /
+	nowdate too -- names the surviving @dokos get_price code still references -> NameError
+	the moment a price is looked up. (Same class of breakage as the on-develop
+	"restore validate_email_address import dropped by Postgres fix".)
+	"""
+
+	def test_get_price_query_builder_names_are_imported(self):
+		import erpnext.utilities.product as product_module
+
+		for name in ("IfNull", "DocType", "nowdate"):
+			self.assertTrue(
+				hasattr(product_module, name),
+				f"erpnext.utilities.product no longer imports `{name}` -- @dokos get_price() "
+				f"filters reference it and will raise NameError at runtime",
+			)
+
+	def test_get_price_filters_build_without_nameerror(self):
+		# Exercise the exact @dokos filter-key construction get_price() performs up front,
+		# using the module's own bindings; a dropped import surfaces as NameError here.
+		from erpnext.utilities.product import DocType, IfNull, nowdate
+
+		IP = DocType("Item Price")
+		filters = {
+			IfNull(IP.valid_from, "2000-01-01"): ("<=", nowdate()),
+			IfNull(IP.valid_upto, "2999-12-31"): (">=", nowdate()),
+		}
+		self.assertEqual(len(filters), 2)
 
 
 # --------------------------------------------------------------------------------------
