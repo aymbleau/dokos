@@ -1,8 +1,6 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-import json
-
 import frappe
 from frappe import _
 from frappe.utils import flt, formatdate, getdate
@@ -101,7 +99,9 @@ def upload_csv_bank_statement() -> dict:
 
 
 @frappe.whitelist()
-def create_bank_entries(columns: str, data: str, bank_account: str, upload_type: str | None = None):
+def create_bank_entries(columns: str, data: str | list, bank_account: str, upload_type: str | None = None):
+	# @dokos: dokos adds OFX import alongside CSV, dispatched via upload_type. Upstream has
+	# no upload_type/OFX path — do not drop this signature or the get_header_mapping dispatch.
 	if not upload_type:
 		frappe.throw(_("Please upload a file first"))
 
@@ -112,7 +112,7 @@ def create_bank_entries(columns: str, data: str, bank_account: str, upload_type:
 	success = 0
 	errors = 0
 	duplicates = 0
-	for d in json.loads(data):
+	for d in frappe.parse_json(data):
 		if all(item is None for item in d) is True:
 			continue
 		fields = {}
@@ -152,7 +152,7 @@ def get_header_mapping(columns, bank_account, upload_type):
 		return get_ofx_header_mapping(columns)
 
 
-def get_csv_header_mapping(columns, bank_account):
+def get_csv_header_mapping(columns, bank_account):  # @dokos
 	return get_bank_mapping(bank_account)
 
 

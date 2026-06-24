@@ -43,6 +43,11 @@ Down payments (acompte)
 - Exclude down-payments from dashboard total                -> covered by down_payment outstanding tests
 - PI DP item expense routed to party payable account         -> HERE (TestDokosPurchaseInvoiceExpenseAccount)
 
+Bank statement import (CSV + OFX)
+- create_bank_entries keeps upload_type param (CSV/OFX dispatch) -> HERE (TestDokosBankStatementUpload)
+- get_csv_header_mapping helper + get_header_mapping dispatch    -> HERE (TestDokosBankStatementUpload)
+- duplicates counter initialized in create_bank_entries          -> HERE (TestDokosBankStatementUpload)
+
 CRM / i18n
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> HERE (TestDokosFrappeCRMCustomFieldTranslation)
 
@@ -2259,3 +2264,56 @@ def _make_sales_taxes_template(title: str, is_default: int = 0, tax_category: st
 		}
 	).insert(ignore_permissions=True)
 	return doc.name
+
+
+class TestDokosBankStatementUpload(ERPNextTestSuite):
+	"""@dokos: bank_transaction_upload adds OFX import alongside CSV, dispatched via the
+	`upload_type` arg of create_bank_entries -> get_header_mapping(columns, bank_account,
+	upload_type). PR #56439 (native-JSON request bodies) merged the upstream shape of this
+	file, dropping the upload_type param, the get_csv_header_mapping helper, and the
+	`duplicates` counter init -> TypeError/NameError on every bank-statement import."""
+
+	def test_create_bank_entries_keeps_upload_type_param(self):
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction_upload
+
+		params = inspect.signature(bank_transaction_upload.create_bank_entries).parameters
+		self.assertIn(
+			"upload_type",
+			params,
+			"create_bank_entries lost its @dokos upload_type param (CSV/OFX dispatch broken)",
+		)
+
+	def test_get_csv_header_mapping_helper_present(self):
+		# get_header_mapping dispatches to this for upload_type == "csv"; the upstream
+		# merge deleted it while leaving the call site -> NameError on CSV import.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction_upload
+
+		self.assertTrue(
+			callable(getattr(bank_transaction_upload, "get_csv_header_mapping", None)),
+			"get_csv_header_mapping helper dropped",
+		)
+
+	def test_get_header_mapping_dispatches_to_ofx(self):
+		# The OFX branch is pure (no DB) and proves the upload_type dispatch survives.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction_upload
+
+		mapping = bank_transaction_upload.get_header_mapping([], "_does_not_matter", "ofx")
+		self.assertEqual(mapping.get("date"), "date")
+		self.assertEqual(mapping.get("id"), "reference_number")
+
+	def test_create_bank_entries_guards_missing_upload_type(self):
+		# Without upload_type the dokos guard must raise ValidationError ("Please upload a
+		# file first") *before* touching the DB -- not TypeError/NameError as the broken
+		# port did when it called get_header_mapping with the wrong arity.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction_upload
+
+		with self.assertRaises(frappe.ValidationError):
+			bank_transaction_upload.create_bank_entries("[]", "[]", "_Test Bank Account")
+
+	def test_create_bank_entries_initializes_duplicates_counter(self):
+		# `duplicates` is referenced in the except branches and the return dict; the broken
+		# port dropped its `= 0` init -> UnboundLocalError on the first duplicate row.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction_upload
+
+		source = inspect.getsource(bank_transaction_upload.create_bank_entries)
+		self.assertIn("duplicates = 0", source, "duplicates counter no longer initialized")
