@@ -1975,6 +1975,8 @@ def get_valuation_rate(
 		table = frappe.qb.DocType("Stock Ledger Entry")
 		query = (
 			frappe.qb.from_(table)
+			# NullIf guards a fully-consumed batch (Sum(actual_qty) == 0): Postgres raises
+			# on division by zero where MySQL yields NULL; the caller below handles None.
 			.select(Sum(table.stock_value_difference) / NullIf(Sum(table.actual_qty), 0))
 			.where(
 				(table.item_code == item_code)
