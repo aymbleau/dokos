@@ -468,7 +468,7 @@ def on_doctype_update():
 
 
 @frappe.whitelist()
-def get_items_from_product_bundle(row: str):
+def get_items_from_product_bundle(row: str | dict):
 	"""Item details for each component of a Product Bundle.
 
 	``row.product_bundle`` selects a specific version by document name (the buying
@@ -477,7 +477,7 @@ def get_items_from_product_bundle(row: str):
 	"""
 	from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
 
-	row, items = ItemDetailsCtx(json.loads(row)), []
+	row, items = ItemDetailsCtx(frappe.parse_json(row)), []
 
 	# @dokos: the buying dialog passes the picked version's document name as
 	# ``product_bundle``; ``item_code`` stays the legacy contract, resolving the

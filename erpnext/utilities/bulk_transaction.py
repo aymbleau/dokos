@@ -13,14 +13,9 @@ def transaction_processing(
 	frappe.has_permission(from_doctype, "read", throw=True)
 	frappe.has_permission(to_doctype, "create", throw=True)
 
-	if isinstance(data, str):
-		deserialized_data = json.loads(data)
+	deserialized_data = frappe.parse_json(data)
 
-	else:
-		deserialized_data = data
-
-	if isinstance(args, str):
-		args = frappe._dict(json.loads(args))
+	args = frappe._dict(frappe.parse_json(args))
 
 	skipped_records = [d for d in deserialized_data if d.get("status") in ("On Hold", "Closed")]
 
