@@ -1076,7 +1076,10 @@ class TestDokosPOSCustomerEmailValidation(ERPNextTestSuite):
 	@dokos block from the other side: it dropped `validate_email_address` from the
 	`from frappe.utils import ...` line (upstream no longer needs it) while the @dokos guard at
 	the email branch still calls it -> NameError on every POS customer email save (mode A:
-	dangling reference). test_module_imports_validate_email_address guards the import cheaply."""
+	dangling reference). test_module_imports_validate_email_address guards the import cheaply.
+
+	Recurred on ft-pr-56378 (POS item-price NULL ordering fix): the Coalesce import was added
+	but `validate_email_address` was accidentally dropped in the same import-line edit."""
 
 	def test_module_imports_validate_email_address(self):
 		# mode A: set_customer_info's @dokos email guard calls validate_email_address; the
