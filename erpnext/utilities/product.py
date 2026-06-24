@@ -1,7 +1,11 @@
 # Copyright (c) 2021, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 import frappe
-from frappe.query_builder.functions import IfNull, Lower
+
+# @dokos: get_price() builds Item Price filters with IfNull(...)/DocType query-builder keys
+# (open-ended valid_from/valid_upto + company/customer-aware selection). These imports are
+# unrelated to the reverted case-insensitive (Lower) fix -- only `Lower` was dropped with it.
+from frappe.query_builder.functions import IfNull
 from frappe.query_builder.utils import DocType
 from frappe.utils import cint, cstr, flt, fmt_money, nowdate
 
@@ -171,12 +175,9 @@ def get_item_codes_by_attributes(attribute_filters, template_item_code=None):
 			frappe.qb.from_(iva)
 			.select(iva.parent)
 			# attribute_value is a varchar column; cast values to str so postgres doesn't choke on
-			# `varchar = numeric` for numeric attributes (stored values are strings on both backends).
-			# Lower() both sides so matching is case-insensitive on Postgres too, matching MariaDB's
-			# default collation (MariaDB result is unchanged -- it already matches case-insensitively).
+			# `varchar = numeric` for numeric attributes (stored values are strings on both backends)
 			.where(
-				(Lower(iva.attribute) == attribute.lower())
-				& (Lower(iva.attribute_value).isin([cstr(v).lower() for v in attribute_values]))
+				(iva.attribute == attribute) & (iva.attribute_value.isin([cstr(v) for v in attribute_values]))
 			)
 			.where(iva.parent.isin(item_subquery))
 			.groupby(iva.parent)
