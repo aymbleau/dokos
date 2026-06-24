@@ -3,8 +3,6 @@ import inspect
 from typing import TypeVar
 
 import frappe
-from frappe.model.document import Document
-from frappe.utils.user import is_website_user
 
 __version__ = "5.11.4"
 
@@ -153,7 +151,9 @@ def allow_regional(fn):
 	return caller
 
 
-def check_app_permission(app_info: dict | None = None):
+def check_app_permission():
+	from frappe.utils.user import is_website_user
+
 	if frappe.session.user == "Administrator":
 		return True
 
@@ -195,6 +195,8 @@ def normalize_ctx_input(T: type) -> callable:
 	- Parsing JSON strings
 	- Casting the result to the specified type T
 	"""
+
+	from frappe.model.document import Document
 
 	def decorator(func: callable):
 		# conserve annotations for frappe.utils.typing_validations
