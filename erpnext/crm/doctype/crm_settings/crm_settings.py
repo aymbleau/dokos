@@ -64,6 +64,13 @@ class CRMSettings(Document):
 			self.allowed_users = []
 
 	def custom_fields_for_frappe_crm_data_sync(self):
+		# @dokos: register the custom-field label for translation extraction (FR market).
+		# Standard ERPNext passes the label as a plain string to create_custom_fields, so it
+		# never reaches `bench export-translations`. Without this `_()` reference the string is
+		# dropped from main.pot/fr.po. Originally in frappe_crm_api.create_custom_fields_for_frappe_crm
+		# (dokos commit 17d163f4e2); restore here since PR #56268 moved field creation to this method.
+		__ = _("Frappe CRM Deal")  # @dokos
+
 		custom_fields = {
 			"Quotation": [
 				{
