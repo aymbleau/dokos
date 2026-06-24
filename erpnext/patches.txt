@@ -538,3 +538,4 @@ erpnext.patches.v16_0.remove_invalid_navbar_items
 erpnext.patches.v16_0.drop_redundant_serial_no_index_from_sabb
 erpnext.patches.v16_0.set_submit_invoice_on_subscriptions
 erpnext.patches.v16_0.set_default_close_opportunity_after_days
+execute:frappe.db.set_single_value("Accounts Settings", "pcv_job_timeout", 3600)
