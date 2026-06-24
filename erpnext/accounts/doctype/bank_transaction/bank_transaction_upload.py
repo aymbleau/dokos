@@ -101,18 +101,12 @@ def upload_csv_bank_statement() -> dict:
 
 
 @frappe.whitelist()
-def create_bank_entries(columns: str, data: str, bank_account: str, upload_type: str | None = None):
-	if not upload_type:
-		frappe.throw(_("Please upload a file first"))
-
-	header_map = get_header_mapping(columns, bank_account, upload_type)  # @dokos
-	if not header_map:
-		return {"status": "Missing header map"}
+def create_bank_entries(columns: str, data: str | list, bank_account: str):
+	header_map = get_header_mapping(columns, bank_account)
 
 	success = 0
 	errors = 0
-	duplicates = 0
-	for d in json.loads(data):
+	for d in frappe.parse_json(data):
 		if all(item is None for item in d) is True:
 			continue
 		fields = {}
@@ -151,9 +145,10 @@ def get_header_mapping(columns, bank_account, upload_type):
 	elif upload_type == "ofx":
 		return get_ofx_header_mapping(columns)
 
-
-def get_csv_header_mapping(columns, bank_account):
-	return get_bank_mapping(bank_account)
+	header_map = {}
+	for column in frappe.parse_json(columns):
+		if column["content"] in mapping:
+			header_map.update({mapping[column["content"]]: column["colIndex"]})
 
 
 def get_ofx_header_mapping(columns):
