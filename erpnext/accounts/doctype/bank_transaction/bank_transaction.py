@@ -669,56 +669,28 @@ def get_bank_transaction_balance_on(bank_account, date):
 	balance = balance_query[0].get("balance") if balance_query[0].get("balance") else 0
 	currency = balance_query[0].get("currency") if balance_query[0].get("currency") else None
 
-	return {
-		"balance": balance,
-		"currency": currency,
-		"formatted_balance": fmt_money(amount=balance, currency=currency),
-	}
+		if bt_bank_account != gl_bank_account:
+			frappe.throw(
+				_("Bank Account {0} in Bank Transaction {1} is not matching with Bank Account {2}").format(
+					bt_bank_account, payment_entry.payment_entry, gl_bank_account
+				)
+			)
 
 
-@frappe.whitelist()
-def make_new_document(document_type: str, transactions: str | list | None = None):
-	if document_type == "Payment Entry":
-		return make_payment_entry(transactions)
-
-
-def make_payment_entry(transactions: str | list | None = None):
-	parsed_transactions: list = frappe.parse_json(transactions)  # type: ignore
-	payment_entry: PaymentEntry = frappe.new_doc("Payment Entry")  # type: ignore
-
-	if not parsed_transactions:
-		return payment_entry
-	else:
-		amount = abs(sum([x.get("unallocated_amount") for x in parsed_transactions]))
-		bank_account_name = next(iter(parsed_transactions))["bank_account"]
-		bank_account: BankAccount = frappe.get_doc("Bank Account", bank_account_name)  # type: ignore
-		first_date = next(iter(parsed_transactions))["date"]
-		currency = next(iter(parsed_transactions))["currency"]
-
-		references = (
-			[x.get("reference_number") for x in parsed_transactions if x.get("reference_number")]
-			or [x.get("description") for x in parsed_transactions if x.get("description")]
-			or [x.get("name") for x in parsed_transactions]
+	if gl_bank_account not in gl_entries:
+		frappe.throw(
+			_("{0} {1} is not affecting bank account {2}").format(
+				payment_entry.payment_document, payment_entry.payment_entry, gl_bank_account
+			)
 		)
 
-		payment_entry.posting_date = first_date
-		payment_entry.company = bank_account.company  # type: ignore
-		payment_entry.bank_account = bank_account.name
-		payment_entry.paid_amount = amount
-		payment_entry.received_amount = amount
-		payment_entry.reference_no = ",".join(references)[:140]
-		payment_entry.reference_date = first_date
-
-		if amount > 0:
-			payment_entry.payment_type = "Receive"
-			payment_entry.party_type = "Customer"
-			payment_entry.paid_to = bank_account.account  # type: ignore
-			payment_entry.paid_to_account_currency = currency
-		else:
-			payment_entry.payment_type = "Pay"
-			payment_entry.party_type = "Supplier"
-			payment_entry.paid_from = bank_account.account  # type: ignore
-			payment_entry.paid_from_account_currency = currency
+	allocable_amount = gl_entries.pop(gl_bank_account) or 0
+	if allocable_amount <= 0.0:
+		frappe.throw(
+			_("Invalid amount in accounting entries of {0} {1} for Account {2}: {3}").format(
+				payment_entry.payment_document, payment_entry.payment_entry, gl_bank_account, allocable_amount
+			)
+		)
 
 		return payment_entry
 
