@@ -2,7 +2,7 @@ from typing import Any
 
 import frappe
 from frappe import _dict
-from frappe.utils import today
+from frappe.utils import cint, today
 
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
@@ -67,7 +67,12 @@ class TestStockBalance(ERPNextTestSuite):
 			# valuation rate
 			if not row.bal_qty:
 				continue
-			self.assertAlmostEqual(row.val_rate, frappe.utils.flt(row.bal_val / row.bal_qty, 2), 3, msg)
+			# @dokos: val_rate follows the configured currency precision, so the invariant must
+			# round to that same precision (not a hard-coded 2) or it breaks under precision != 2.
+			currency_precision = cint(frappe.db.get_default("currency_precision")) or 2
+			self.assertAlmostEqual(
+				row.val_rate, frappe.utils.flt(row.bal_val / row.bal_qty, currency_precision), 3, msg
+			)
 
 	# ----------- tests
 
