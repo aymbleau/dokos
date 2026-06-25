@@ -2,7 +2,7 @@ from typing import Any
 
 import frappe
 from frappe import _dict
-from frappe.utils import today
+from frappe.utils import cint, today
 
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
@@ -67,7 +67,12 @@ class TestStockBalance(ERPNextTestSuite):
 			# valuation rate
 			if not row.bal_qty:
 				continue
-			self.assertAlmostEqual(row.val_rate, frappe.utils.flt(row.bal_val / row.bal_qty, 2), 3, msg)
+			# @dokos: val_rate follows the configured currency precision, so the invariant must
+			# round to that same precision (not a hard-coded 2) or it breaks under precision != 2.
+			currency_precision = cint(frappe.db.get_default("currency_precision")) or 2
+			self.assertAlmostEqual(
+				row.val_rate, frappe.utils.flt(row.bal_val / row.bal_qty, currency_precision), 3, msg
+			)
 
 	# ----------- tests
 
@@ -94,9 +99,34 @@ class TestStockBalance(ERPNextTestSuite):
 		)
 		self.assertInvariants(rows)
 
-	@ERPNextTestSuite.change_settings(
-		"System Settings", {"float_precision": 2, "currency_precision": 2}
-	)  # @dokos
+	def test_include_zero_stock_items(self):
+		"""Items whose balance nets to zero are hidden by default and shown only when the filter is on."""
+		self.generate_stock_ledger(
+			self.item.name,
+			[
+				_dict(qty=5, rate=10),
+				_dict(qty=5, from_warehouse="_Test Warehouse - _TC", to_warehouse=None),
+			],
+		)
+
+		self.assertEqual(stock_balance(self.filters), [])
+
+		rows = stock_balance(self.filters.update({"include_zero_stock_items": 1}))
+		self.assertEqual(rows[0].item_code, self.item.name)
+		self.assertEqual(rows[0].bal_qty, 0)
+		self.assertEqual(rows[0].bal_val, 0)
+
+	def test_show_stock_ageing_data_adds_ageing_columns(self):
+		"""The ageing columns appear only when 'show stock ageing data' is on."""
+		self.generate_stock_ledger(self.item.name, [_dict(qty=5, rate=10, posting_date="2021-01-01")])
+
+		self.assertNotIn("average_age", stock_balance(self.filters)[0])
+
+		rows = stock_balance(self.filters.update({"show_stock_ageing_data": 1}))
+		self.assertIn("average_age", rows[0])
+		self.assertGreater(rows[0].average_age, 0)  # stock has been held since 2021
+
+	@ERPNextTestSuite.change_settings("System Settings", {"float_precision": 3, "currency_precision": 3})
 	def test_opening_balance(self):
 		self.generate_stock_ledger(
 			self.item.name,
