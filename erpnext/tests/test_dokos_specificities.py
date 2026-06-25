@@ -180,6 +180,10 @@ Postgres zero-divisor guards (PR #56368)
 - stock_ledger.get_valuation_rate batch query guards Sum(actual_qty) with NullIf:
   twin of incorrect_serial_no_valuation, missed by the port (fully-consumed batch
   → Sum == 0 → Postgres div-by-zero where MySQL/caller expect NULL)               -> HERE (TestDokosPostgresZeroDivisorGuards)
+
+General Ledger synced/DuckDB report (PR #56304) — new parallel path must match @dokos normal path
+- duckdb SELECT fetches accounting_journal so the @dokos column populates       -> HERE (TestDokosGeneralLedgerSyncedReport)
+- duckdb WHERE builder applies the @dokos accounting_journal filter             -> HERE (TestDokosGeneralLedgerSyncedReport)
 """
 
 import contextlib
@@ -2317,3 +2321,39 @@ class TestDokosBankStatementUpload(ERPNextTestSuite):
 
 		source = inspect.getsource(bank_transaction_upload.create_bank_entries)
 		self.assertIn("duplicates = 0", source, "duplicates counter no longer initialized")
+
+
+class TestDokosGeneralLedgerSyncedReport(ERPNextTestSuite):
+	"""@dokos: the DuckDB / "synced report" GL path (PR #56304) must reach parity with the
+	normal report path, which carries an @dokos `accounting_journal` column + filter. The
+	synced path was a fresh reimplementation of the SQL (SELECT list + WHERE builder) written
+	against a standard-ERPNext mental model, so it silently omitted accounting_journal in both
+	places: the @dokos column rendered blank and filtering by accounting journal returned
+	unfiltered data. These guards assert the field survives both halves of the duckdb path."""
+
+	def test_duckdb_select_includes_accounting_journal(self):
+		# The Accounting Journal column (get_columns, @dokos) only populates if the duckdb
+		# SELECT fetches the field; a re-drop leaves the column permanently blank.
+		from erpnext.accounts.report.general_ledger.general_ledger import get_gl_entries_duckdb
+
+		source = inspect.getsource(get_gl_entries_duckdb)
+		self.assertIn(
+			'"accounting_journal"', source, "accounting_journal dropped from the duckdb SELECT list"
+		)
+
+	def test_duckdb_where_builder_filters_accounting_journal(self):
+		# The normal path filters `accounting_journal in (...)` (@dokos). The duckdb WHERE
+		# builder must do the same, else the synced report ignores the filter silently.
+		from erpnext.accounts.report.general_ledger.general_ledger import _build_gl_conditions_duckdb
+
+		source = inspect.getsource(_build_gl_conditions_duckdb)
+		self.assertIn(
+			'filters.get("accounting_journal")',
+			source,
+			"accounting_journal filter dropped from the duckdb WHERE builder",
+		)
+		self.assertIn(
+			"accounting_journal IN",
+			source,
+			"accounting_journal IN (...) condition dropped from the duckdb WHERE builder",
+		)
