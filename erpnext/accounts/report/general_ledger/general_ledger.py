@@ -895,6 +895,7 @@ def get_gl_entries_duckdb(filters, accounting_dimensions, conn):
 		"voucher_no",
 		"cost_center",
 		"project",
+		"accounting_journal",  # @dokos: mirror normal path so the Accounting Journal column is populated
 		"against_voucher_type",
 		"against_voucher",
 		"account_currency",
@@ -917,6 +918,7 @@ def get_gl_entries_duckdb(filters, accounting_dimensions, conn):
 		"voucher_no",
 		"cost_center",
 		"project",
+		"accounting_journal",  # @dokos: mirror normal path so the Accounting Journal column is populated
 		"against_voucher_type",
 		"against_voucher",
 		"account_currency",
@@ -1079,6 +1081,15 @@ def _build_gl_conditions_duckdb(filters):
 	if filters.get("project"):
 		conditions.append(f"project IN ({', '.join(['?'] * len(filters.project))})")
 		params.extend(filters.project)
+
+	if filters.get("accounting_journal"):  # @dokos: mirror normal path's accounting_journal filter
+		vals = (
+			filters.accounting_journal
+			if isinstance(filters.accounting_journal, list | tuple)
+			else [filters.accounting_journal]
+		)
+		conditions.append(f"accounting_journal IN ({', '.join(['?'] * len(vals))})")
+		params.extend(vals)
 
 	company_fb = filters.get("company_fb") or frappe.get_cached_value(
 		"Company", filters.company, "default_finance_book"
