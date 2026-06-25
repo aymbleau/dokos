@@ -331,7 +331,7 @@ class POSInvoiceMergeLog(Document):
 			if not dimension_value and (dimension.mandatory_for_pl or dimension.mandatory_for_bs):
 				frappe.throw(
 					_("Please set Accounting Dimension {0} in {1}").format(
-						frappe.bold(dimension.label),
+						frappe.bold(_(dimension.label)),
 						frappe.get_desk_link("POS Profile", invoice.pos_profile),
 					)
 				)

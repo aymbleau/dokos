@@ -123,7 +123,7 @@ class OpeningInvoiceCreationTool(Document):
 			if not frappe.db.exists(row.party_type, row.party):
 				frappe.throw(
 					_("Row #{0}: {1} {2} does not exist.").format(
-						row.idx, frappe.bold(row.party_type), frappe.bold(row.party)
+						row.idx, frappe.bold(_(row.party_type)), frappe.bold(row.party)
 					)
 				)
 
