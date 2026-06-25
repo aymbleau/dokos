@@ -121,6 +121,9 @@ patches.txt integrity (port clobber hotspot, PR #56032)
 Item / pricing dashboard
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query -> HERE (TestDokosItemPricingDashboard)
 
+Item rate calculation (PR #56315 "rewrite item rate calculation")
+- calculate_item_rate honours runtime flags.ignore_pricing_rule (feat d9091b7dfd) -> HERE (TestDokosIgnorePricingRuleFlag)
+
 CRM query-builder port (PR #56125)
 - opportunity.get_item_details keeps qty/customer/uom params + "price" key -> HERE (TestDokosOpportunityItemDetails)
 - get_price() query-builder filter keys (IfNull/DocType/nowdate imports survive Postgres-fix reverts) -> HERE (TestDokosProductPriceImports)
@@ -2357,3 +2360,57 @@ class TestDokosGeneralLedgerSyncedReport(ERPNextTestSuite):
 			source,
 			"accounting_journal IN (...) condition dropped from the duckdb WHERE builder",
 		)
+
+
+class TestDokosIgnorePricingRuleFlag(ERPNextTestSuite):
+	"""@dokos: ``flags.ignore_pricing_rule`` (feat d9091b7dfd, "Additional flags to ignore
+	pricing rules in transactions") is a runtime suppression path distinct from the
+	``ignore_pricing_rule`` field. PR #56315 ("rewrite item rate calculation") rebuilt
+	``calculate_item_rate`` from a standard-ERPNext base and dropped the
+	``and not self.doc.flags.ignore_pricing_rule`` guard, so margins would be re-applied
+	from pricing rules even when the flag asked to ignore them. Guard the *behaviour*:
+	when the flag is set the pricing-rule margin loop must not run.
+	"""
+
+	def _make_calculator(self, *, flag):
+		from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
+
+		# Build the calculator without the heavy __init__ (DB / company lookups).
+		calc = calculate_taxes_and_totals.__new__(calculate_taxes_and_totals)
+		calc.doc = frappe._dict(
+			ignore_pricing_rule=0,
+			flags=frappe._dict(ignore_pricing_rule=flag),
+		)
+		item = frappe._dict(
+			price_list_rate=100.0,
+			pricing_rules='["_Test Pricing Rule"]',
+			margin_type=None,
+			margin_rate_or_amount=0.0,
+			rate=0.0,
+			discount_percentage=0.0,
+			discount_amount=0.0,
+			precision=lambda _f: 2,
+		)
+		return calc, item
+
+	def test_flag_suppresses_pricing_rule_margin_loop(self):
+		import erpnext.controllers.taxes_and_totals as mod
+
+		calc, item = self._make_calculator(flag=True)
+		with patch.object(mod, "get_applied_pricing_rules") as gapr, patch.object(
+			mod, "get_rate_with_margin", return_value=100.0
+		):
+			calc.calculate_item_rate(item)
+		gapr.assert_not_called()  # flag set -> treated as having no applicable pricing rules
+
+	def test_no_flag_runs_pricing_rule_margin_loop(self):
+		# Discriminator: with the flag clear the loop *does* run (proves the assertion above
+		# is not vacuously true and the guard is the thing being tested).
+		import erpnext.controllers.taxes_and_totals as mod
+
+		calc, item = self._make_calculator(flag=False)
+		with patch.object(mod, "get_applied_pricing_rules", return_value=[]) as gapr, patch.object(
+			mod, "get_rate_with_margin", return_value=100.0
+		):
+			calc.calculate_item_rate(item)
+		gapr.assert_called_once()

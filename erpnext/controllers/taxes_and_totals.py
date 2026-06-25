@@ -172,7 +172,15 @@ class calculate_taxes_and_totals:
 			item.rate_with_margin = 0
 			return
 
-		has_pricing_rules = item.pricing_rules and not self.doc.ignore_pricing_rule
+		# @dokos: the runtime `flags.ignore_pricing_rule` is a distinct suppression path
+		# from the `ignore_pricing_rule` field (feat d9091b7dfd: "Additional flags to ignore
+		# pricing rules in transactions"). When set we must treat the item as having no
+		# applicable pricing rules so margins are not re-applied from them.
+		has_pricing_rules = (
+			item.pricing_rules
+			and not self.doc.ignore_pricing_rule
+			and not self.doc.flags.ignore_pricing_rule  # @dokos
+		)
 		if has_pricing_rules:
 			remove_margin(item)
 
