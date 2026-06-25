@@ -285,11 +285,13 @@ class TestTrialBalanceReport(ERPNextTestSuite):
 		from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
 		from erpnext.accounts.doctype.period_closing_voucher.test_period_closing_voucher import (
 			create_account,
+			create_accounting_journal,  # @dokos
 			create_cost_center,
 		)
 
 		frappe.db.set_single_value("Accounts Settings", "use_legacy_controller_for_pcv", 1)
 		cost_center = create_cost_center("TB Opening CC")
+		accounting_journal = create_accounting_journal("Test PCV Company")  # @dokos
 
 		jv = make_journal_entry(
 			"Cash - TPC", "Sales - TPC", 400, cost_center=cost_center, posting_date="2021-06-15", save=False
@@ -309,6 +311,7 @@ class TestTrialBalanceReport(ERPNextTestSuite):
 				"fiscal_year": "_Test Fiscal Year 2021",
 				"cost_center": cost_center,
 				"closing_account_head": surplus,
+				"accounting_journal_for_closing_voucher": accounting_journal,  # @dokos
 				"remarks": "test",
 			}
 		)
