@@ -315,11 +315,15 @@ def add_role_for_portal_user(portal_user, role):
 		return
 
 	if "System Manager" not in frappe.get_roles():
+		# @dokos: keep the role name translatable for the FR market; upstream #53976 dropped
+		# the _() wrapper around `role`. Role names are translatable labels, not runtime-built
+		# strings, so they must stay wrapped here and below.
 		frappe.msgprint(
-			_("Please add {1} role to user {0}.").format(portal_user.user, role),
+			_("Please add {1} role to user {0}.").format(portal_user.user, _(role)),
 			alert=True,
 		)
 		return
 
 	user_doc.add_roles(role)
-	frappe.msgprint(_("Added {1} Role to User {0}.").format(frappe.bold(user_doc.name), _(role)), alert=True)
+	# @dokos: keep the role name translatable for the FR market (upstream #53976 dropped _())
+	frappe.msgprint(_("Added {1} role to user {0}.").format(frappe.bold(user_doc.name), _(role)), alert=True)
