@@ -1112,13 +1112,19 @@ class TestQuotation(ERPNextTestSuite):
 
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"allow_pegged_currencies_exchange_rates": True})
 	def test_make_quotation_qar_to_inr(self):
+		# @dokos: seed the exchange-rate cache so the test never hits the live
+		# currency-exchange API (offline/sandboxed runs otherwise return 0.0 and
+		# the quotation fails with "Exchange Rate is mandatory"). The cached value
+		# is the raw USD->INR rate; QAR is derived from it via the /3.64 peg.
+		cache = frappe.cache()
+		key = "currency_exchange_rate_{}:{}:{}".format("2026-01-01", "QAR", "INR")
+		cache.setex(name=key, time=21600, value=flt(20.0))
+
 		quotation = make_quotation(
 			currency="QAR",
 			transaction_date="2026-01-01",
 		)
 
-		cache = frappe.cache()
-		key = "currency_exchange_rate_{}:{}:{}".format("2026-01-01", "QAR", "INR")
 		value = cache.get(key)
 		expected_rate = flt(value) / 3.64
 
