@@ -46,8 +46,10 @@ def get_site_info(site_info):
 
 @contextmanager
 def payment_app_import_guard():
-	gitlab_link = '<a href="https://gitlab.com/dokos/payments/">Gitlab</a>'
-	msg = _("payments app is not installed. Please install it from {}").format(gitlab_link)
+	# @dokos: point users to the dokos payments fork on GitLab, not the upstream
+	# frappe/payments (marketplace/github). Origin: dokos!601 / 20ae5ad9f4.
+	gitlab_link = '<a href="https://gitlab.com/dokos/payments/">Gitlab</a>'  # @dokos
+	msg = _("payments app is not installed. Please install it from {0}").format(gitlab_link)
 	try:
 		yield
 	except ImportError:
@@ -56,8 +58,11 @@ def payment_app_import_guard():
 
 @contextmanager
 def webshop_app_import_guard():
-	gitlab_link = '<a href="https://gitlab.com/dokos/webshop/">Gitlab</a>'
-	msg = _("Webshop app is not installed. Please install it from {}").format(gitlab_link)
+	# @dokos: import guard for the dokos webshop fork (used by payment_request.py and
+	# the subscription portal page). Origin: dokos!601 / 20ae5ad9f4. Upstream ERPNext
+	# has no webshop guard, so an upstream message-cleanup port deletes this whole block.
+	gitlab_link = '<a href="https://gitlab.com/dokos/webshop/">Gitlab</a>'  # @dokos
+	msg = _("Webshop app is not installed. Please install it from {0}").format(gitlab_link)
 	try:
 		yield
 	except ImportError:

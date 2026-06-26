@@ -190,6 +190,13 @@ Postgres zero-divisor guards (PR #56368)
 General Ledger synced/DuckDB report (PR #56304) — new parallel path must match @dokos normal path
 - duckdb SELECT fetches accounting_journal so the @dokos column populates       -> HERE (TestDokosGeneralLedgerSyncedReport)
 - duckdb WHERE builder applies the @dokos accounting_journal filter             -> HERE (TestDokosGeneralLedgerSyncedReport)
+
+Utilities message rewrite (PR #53976, "chore: rewrite user-facing messages")
+- webshop_app_import_guard stays defined (upstream has no webshop guard; the port
+  deleted the whole block while payment_request.py / subscription.py still import it
+  → ImportError on module load)                                                   -> HERE (TestDokosUtilitiesImportGuards)
+- both import guards point users to the dokos GitLab forks, not frappe upstream
+  (the port reverted payment_app_import_guard to frappecloud-marketplace/github)   -> HERE (TestDokosUtilitiesImportGuards)
 """
 
 import contextlib
@@ -2488,3 +2495,40 @@ class TestDokosPortalRoleMessageTranslation(ERPNextTestSuite):
 			src,
 			"`role` passed unwrapped to the 'Added ...' message -- FR i18n regression",
 		)
+class TestDokosUtilitiesImportGuards(ERPNextTestSuite):
+	"""@dokos: erpnext.utilities ships TWO import guards -- payment_app_import_guard AND
+	webshop_app_import_guard -- both pointing users to the dokos GitLab forks
+	(gitlab.com/dokos/payments, gitlab.com/dokos/webshop). Upstream ERPNext has only the
+	payments guard (pointing to frappecloud/github) and no webshop guard. PR #53976's
+	"chore: rewrite user-facing messages" ported the upstream shape of the block, which
+	(a) deleted webshop_app_import_guard wholesale -- it is still imported & used in
+	payment_request.py and templates/pages/subscription.py -> ImportError on load -- and
+	(b) reverted payment_app_import_guard's link to frappe upstream."""
+
+	def test_both_guards_importable_by_name(self):
+		# This is the exact import payment_request.py / subscription.py perform at module
+		# load; dropping webshop_app_import_guard makes this raise ImportError.
+		from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
+
+		self.assertTrue(callable(payment_app_import_guard))
+		self.assertTrue(callable(webshop_app_import_guard))
+
+	def test_call_sites_still_resolve_the_guards(self):
+		# Importing the modules that consume the guards must not blow up.
+		import erpnext.accounts.doctype.payment_request.payment_request as pr
+		import erpnext.templates.pages.subscription as sub
+
+		self.assertTrue(hasattr(pr, "webshop_app_import_guard"))
+		self.assertTrue(hasattr(pr, "payment_app_import_guard"))
+		self.assertTrue(hasattr(sub, "webshop_app_import_guard"))
+
+	def test_guards_point_to_dokos_gitlab_forks(self):
+		from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
+
+		pay_src = inspect.getsource(payment_app_import_guard)
+		web_src = inspect.getsource(webshop_app_import_guard)
+		# @dokos: dokos forks live on GitLab, not the frappe upstream marketplace/github.
+		self.assertIn("gitlab.com/dokos/payments", pay_src)
+		self.assertIn("gitlab.com/dokos/webshop", web_src)
+		self.assertNotIn("github.com/frappe", pay_src)
+		self.assertNotIn("frappecloud.com/marketplace", pay_src)
