@@ -595,7 +595,10 @@ def get_common_query(
 			if condition.get("cost_center"):
 				common_filter_conditions.append(payment_entry.cost_center == condition["cost_center"])
 			if condition.get("accounting_dimensions"):
-				apply_strict_user_permissions = frappe.get_system_settings("apply_strict_user_permissions")
+				# @dokos use the flag resolved once by the caller (Payment Reconciliation) instead of a
+				# deep frappe.get_system_settings read, which can return a stale client_cache value
+				# right after the setting is toggled.
+				apply_strict_user_permissions = condition.get("apply_strict_user_permissions")
 				for field, val in condition.get("accounting_dimensions").items():
 					if isinstance(val, list | tuple | set):
 						value_condition = payment_entry[field].isin(val)
