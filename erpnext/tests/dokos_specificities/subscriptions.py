@@ -1,0 +1,137 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Dokos regression guards — subscriptions.
+
+See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
+"""
+
+import frappe
+
+from erpnext.tests.dokos_specificities._helpers import _ensure
+from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosSubscriptionMapping(ERPNextTestSuite):
+	def test_make_subscription_maps_sales_order(self):
+		"""@dokos: make_subscription maps a submitted Sales Order onto a Subscription
+		(restored to sales_order/mapper.py during the migration)."""
+		from erpnext.selling.doctype.sales_order.mapper import make_subscription
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		sales_order = make_sales_order()
+		subscription = make_subscription(sales_order.name)
+		self.assertEqual(subscription.doctype, "Subscription")
+		self.assertEqual(subscription.customer, sales_order.customer)
+
+
+class TestDokosSalesOrderSubscription(ERPNextTestSuite):
+	"""@dokos: the Sales Order service-extraction refactor (PR #55684) ported an
+	upstream-ERPNext base that has no subscription/recurrence customizations, silently
+	dropping ``validate_subscription_dates``, ``make_subscription``, the on_submit
+	auto-create block and the ``AutoRepeatScheduler`` import — while leaving the call
+	sites in place. The first three drops break *every* Sales Order save/submit, and the
+	last breaks recurring-order generation. The stock-reservation refactor (PR #55806)
+	regenerated the controller again and re-dropped ``validate_subscription_dates`` and
+	``make_subscription`` the same way — caught by these guards. These guard the restored
+	behaviour."""
+
+	def test_sales_order_defines_subscription_methods(self):
+		# validate() calls self.validate_subscription_dates() and on_submit calls
+		# self.make_subscription(); the refactor removed both bodies but kept the calls,
+		# so every SO save/submit raised AttributeError.
+		from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
+
+		for name in ("validate_subscription_dates", "make_subscription"):
+			self.assertTrue(callable(getattr(SalesOrder, name, None)), f"SalesOrder.{name} missing")
+
+	def test_auto_repeat_scheduler_imported_in_sales_order(self):
+		# on_recurring() builds the next delivery date via AutoRepeatScheduler; the
+		# refactor dropped the module-level import, so recurring generation raised NameError.
+		from erpnext.selling.doctype.sales_order import sales_order as so_module
+
+		self.assertTrue(callable(getattr(so_module, "AutoRepeatScheduler", None)))
+
+	def test_make_subscription_is_noop_without_recurrence_period(self):
+		# make_subscription() must early-return (create/link nothing) for a non-recurring
+		# SO; guards both the guard clause and that the method still exists.
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		sales_order = make_sales_order(do_not_save=True)
+		sales_order.recurrence_period = None
+		self.assertIsNone(sales_order.make_subscription())
+		self.assertFalse(sales_order.get("subscription"))
+
+	def test_validate_subscription_dates_sets_period_window(self):
+		# validate_subscription_dates() fills from_date/to_date from the Recurrence Period
+		# for a recurring SO; it is called from validate(), so a drop fails every save.
+		from frappe.utils import add_days, getdate, nowdate
+
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		_ensure("UOM", {"uom_name": "Month"})
+		_ensure(
+			"Recurrence Period",
+			{"title": "_Test Dokos Monthly"},
+			{"billing_interval": "Month", "periodicity": "Month", "billing_interval_count": 1},
+		)
+
+		sales_order = make_sales_order(do_not_save=True)
+		sales_order.recurrence_period = "_Test Dokos Monthly"
+		sales_order.from_date = None
+		sales_order.to_date = None
+		sales_order.delivery_date = add_days(nowdate(), 10)
+
+		sales_order.validate_subscription_dates()
+
+		self.assertTrue(sales_order.from_date, "from_date not set from Recurrence Period")
+		self.assertTrue(sales_order.to_date, "to_date not set from Recurrence Period")
+		self.assertGreater(getdate(sales_order.to_date), getdate(sales_order.from_date))
+
+
+class TestDokosSubscriptionEngine(ERPNextTestSuite):
+	"""@dokos: the dokos Subscription controller bills through its own engine
+	(``SubscriptionPeriod`` / ``SubscriptionStateManager`` / ``SubscriptionInvoiceGenerator``
+	+ Sales Orders), *not* ERPNext's field-based billing-cycle engine. PR #55615 grafted
+	the whole upstream-ERPNext engine on top: it referenced fields that don't exist in dokos
+	(``start_date``, ``end_date``, ``generate_invoice_at``, ``party_type`` ...) and an
+	unimported ``DateTimeLikeObject`` annotation, so the module raised ``NameError`` on import
+	(subscriptions dead), deleted ``set_invoicing_day`` while ``validate()`` still called it,
+	and deleted ``PaymentEntry.is_down_payment`` (still called via ``run_method`` in 3 places,
+	silently breaking acompte detection). These guard the restored dokos engine."""
+
+	def test_subscription_module_imports_and_keeps_dokos_methods(self):
+		# The graft used `DateTimeLikeObject` in annotations with no `from __future__ import
+		# annotations`, so importing the module raised NameError. It also dropped `onload`
+		# and `set_invoicing_day` (the latter still called from validate()).
+		from erpnext.accounts.doctype.subscription.subscription import Subscription
+
+		for name in ("onload", "set_invoicing_day", "process"):
+			self.assertTrue(callable(getattr(Subscription, name, None)), f"Subscription.{name} missing")
+
+	def test_subscription_does_not_carry_erpnext_billing_cycle_engine(self):
+		# These are upstream-ERPNext billing-cycle methods that operate on fields dokos does
+		# not have. Their presence means the foreign engine has been re-grafted on top of the
+		# dokos Sales-Order engine — exactly the PR #55615 regression.
+		from erpnext.accounts.doctype.subscription.subscription import Subscription
+
+		for name in (
+			"set_subscription_status",
+			"get_billing_cycle_data",
+			"can_generate_new_invoice",
+			"generate_invoices_till_date",
+		):
+			self.assertFalse(
+				hasattr(Subscription, name),
+				f"Subscription.{name} is the ERPNext billing-cycle engine; dokos uses its own",
+			)
+
+	def test_payment_entry_defines_is_down_payment(self):
+		# PR #55615 deleted is_down_payment() to make room for a subscription helper, but it is
+		# still called via run_method("is_down_payment") in down_payment.py, payment_entry.py and
+		# accounts_controller.py. run_method on a missing method returns None -> every down
+		# payment silently treated as a regular payment.
+		from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
+
+		self.assertTrue(callable(getattr(PaymentEntry, "is_down_payment", None)))
+		pe = frappe.new_doc("Payment Entry")
+		self.assertFalse(pe.is_down_payment(), "is_down_payment must be False with no references")

@@ -1,0 +1,164 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Dokos regression guards — projects.
+
+See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
+"""
+
+import types
+from unittest.mock import patch
+
+import frappe
+
+from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosProjectTasksFromSalesOrder(ERPNextTestSuite):
+	"""@dokos: Project.create_tasks_from_sales_order() populates a project created from a
+	Sales Order with one Task per SO item, when Selling Settings
+	``create_tasks_from_sales_order`` is enabled. This is a Dokos-specific feature (added by
+	chdecultot in 1eea396f12 — itself a *restore* after an earlier upstream merge had already
+	dropped it once). Upstream PR #55897 rewrote Project.after_insert to extract
+	link_with_sales_order() and once again dropped the task-creation block (it carries no
+	@dokos marker because it predates the tagging convention). This guards that the feature
+	survives, decoupled from the back-link guard so tasks are still created when the SO is
+	already linked to another project."""
+
+	def _project(self):
+		return types.SimpleNamespace(
+			sales_order="SO-DOKOS-0001",
+			name="PROJ-DOKOS-0001",
+			priority="Medium",
+			expected_start_date="2026-01-01",
+		)
+
+	def test_tasks_are_created_from_sales_order_items(self):
+		from erpnext.projects.doctype.project import project as prjmod
+
+		so = types.SimpleNamespace(
+			items=[
+				types.SimpleNamespace(item_name="Widget", description="A widget", delivery_date="2026-01-10"),
+				types.SimpleNamespace(item_name="Gadget", description="A gadget", delivery_date="2026-01-20"),
+			]
+		)
+		created = []
+
+		class _FakeTask:
+			def __init__(self, payload):
+				self.payload = payload
+
+			def insert(self):
+				created.append(self.payload)
+
+		def fake_get_doc(arg, *args, **kwargs):
+			return so if arg == "Sales Order" else _FakeTask(arg)
+
+		with patch.object(prjmod.frappe.db, "get_single_value", return_value=1), patch.object(
+			prjmod.frappe, "get_doc", side_effect=fake_get_doc
+		):
+			prjmod.Project.create_tasks_from_sales_order(self._project())
+
+		self.assertEqual(len(created), 2, "one Task must be created per Sales Order item")
+		self.assertTrue(all(t["doctype"] == "Task" for t in created))
+		self.assertEqual({t["subject"] for t in created}, {"Widget", "Gadget"})
+		self.assertTrue(all(t["project"] == "PROJ-DOKOS-0001" for t in created))
+
+	def test_no_tasks_when_setting_disabled(self):
+		from erpnext.projects.doctype.project import project as prjmod
+
+		with patch.object(prjmod.frappe.db, "get_single_value", return_value=0), patch.object(
+			prjmod.frappe, "get_doc"
+		) as get_doc:
+			prjmod.Project.create_tasks_from_sales_order(self._project())
+			get_doc.assert_not_called()
+
+	def test_after_insert_still_invokes_task_creation(self):
+		# the call site must stay wired in after_insert (mode-A guard: dropping the call
+		# while keeping the method is just as silent a regression)
+		import inspect
+
+		from erpnext.projects.doctype.project import project as prjmod
+
+		src = inspect.getsource(prjmod.Project.after_insert)
+		self.assertIn("create_tasks_from_sales_order", src)
+
+
+class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
+	"""@dokos: timesheet.get_time_logs / get_timesheet_details are the whitelisted backends
+	for the dokos calendar -> timesheet feature. get_time_logs builds its query with
+	Coalesce/IfNull (overlap window on Timesheet Detail); get_timesheet_details fills the
+	calendar day buckets with add_to_date. Both names came in via two module-level imports
+	(the @dokos-tagged ``from frappe.query_builder.functions import Coalesce, IfNull  # @dokos``
+	and ``from frappe.utils import add_to_date, ...``).
+
+	The Projects postgres query-builder port (PR #56142) rewrote both import lines for the
+	newly-ported queries (-> ``Concat, Date, Round`` and ``flt, get_datetime, getdate``),
+	dropping Coalesce/IfNull (+ the @dokos marker) and add_to_date while every call site
+	stayed in place -> NameError on every calendar -> timesheet call (mode A: dropped
+	import, live call site).
+
+	Recurrence: the Coalesce-not-bitwise-OR portal fix (PR #56233, commit fcf4a592c6) again
+	collapsed the multi-line query-builder import to one line and re-dropped IfNull (and
+	add_to_date from frappe.utils) -- same mode A drop, same live call sites. Restored with
+	the marker; both call sites now also carry an inline ``# @dokos:`` note on the imports."""
+
+	def test_get_time_logs_runs(self):
+		# Execution guard: with no matching timesheets the query is still built & run, so a
+		# dangling Coalesce/IfNull reference raises NameError right here. Returns a list.
+		from erpnext.projects.doctype.timesheet.timesheet import get_time_logs
+
+		result = get_time_logs(start="2026-01-01 00:00:00", end="2026-01-02 00:00:00")
+		self.assertIsInstance(result, list)
+
+	def test_get_timesheet_details_runs(self):
+		# Execution guard: the day-bucket loop calls add_to_date, so a dropped import raises
+		# NameError here. range="today" gives a one-day window that exercises the loop.
+		from erpnext.projects.doctype.timesheet.timesheet import get_timesheet_details
+
+		result = get_timesheet_details(range="today")
+		self.assertIsInstance(result, dict)
+
+
+class TestDokosProjectPortalTemplates(ERPNextTestSuite):
+	"""@dokos: the project portal templates (project_row / project_timesheets) are
+	dokos-customized and carry no ``@dokos`` source marker (Jinja templates are a
+	marker-less clobber hotspot, like DocType JSON and patches.txt).
+
+	Upstream PR #56269 ("escape user image url") is a *one-line* security fix: it only
+	appends the Jinja ``| e`` filter to the user image ``src``. The dokos port of that PR
+	instead re-imported the whole upstream template for these two files, silently
+	clobbering dokos specificities:
+	  - project_row: the ``status != "Cancelled"`` portal filter (upstream shows only
+	    ``status == "Open"``), the expected start/end dates column (upstream shows the
+	    modified date), and the ``_("Link")`` i18n wrapper (upstream hardcodes "Link").
+	  - project_timesheets: the ``_("Link")`` and ``_(timesheet.status)`` i18n wrappers
+	    (upstream drops both — matters for the FR market).
+
+	These tests enforce the invariant: the dokos behaviour stays, AND the security escape
+	is present. Same clobber pattern as project_upstream_port_doctype_clobber."""
+
+	def _read(self, relpath: str) -> str:
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), relpath)
+		with open(path) as f:
+			return f.read()
+
+	def test_project_row_keeps_dokos_specificities_and_escapes_image(self):
+		content = self._read("templates/includes/projects/project_row.html")
+		# security fix from upstream PR #56269 must be present
+		self.assertIn("user_details.user_image | e", content, "user image src not escaped (PR #56269)")
+		# dokos portal filter: all non-cancelled projects, not only Open
+		self.assertIn('doc.status!="Cancelled"', content, "@dokos non-Cancelled portal filter clobbered")
+		self.assertNotIn(
+			'doc.status == "Open"', content, "upstream 'Open'-only filter re-imported over dokos"
+		)
+		# dokos expected-dates column + i18n Link
+		self.assertIn("project-expected-dates", content, "@dokos expected-dates column clobbered")
+		self.assertIn('{{ _("Link") }}', content, "@dokos i18n _() wrapper on Link dropped")
+
+	def test_project_timesheets_keeps_i18n_and_escapes_image(self):
+		content = self._read("templates/includes/projects/project_timesheets.html")
+		self.assertIn("user_details.user_image | e", content, "user image src not escaped (PR #56269)")
+		self.assertIn('{{ _("Link") }}', content, "@dokos i18n _() wrapper on Link dropped")
+		self.assertIn("_(timesheet.status)", content, "@dokos i18n _() wrapper on timesheet status dropped")

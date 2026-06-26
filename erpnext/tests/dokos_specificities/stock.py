@@ -1,0 +1,179 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Dokos regression guards — stock / product bundle.
+
+See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
+"""
+
+import frappe
+
+from erpnext.tests.dokos_specificities._helpers import _ensure_item
+from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosProductBundle(ERPNextTestSuite):
+	@staticmethod
+	def _make_bundle_version(bundle_item, component, qty=1):
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "Product Bundle",
+					"new_item_code": bundle_item,
+					"items": [{"item_code": component, "qty": qty}],
+				}
+			)
+			.insert(ignore_permissions=True)
+			.submit()
+		)
+
+	def test_is_product_bundle_by_item_code_and_name(self):
+		"""@dokos: is_product_bundle supports lookup by product_bundle_name in
+		addition to item_code, resolving any *submitted* version -- not only the
+		active one -- so rows that selected a superseded version keep working."""
+		from erpnext.stock.doctype.packed_item.packed_item import is_product_bundle
+
+		bundle_item = _ensure_item("_Test Dokos Bundle Item", is_stock_item=0)
+		component = _ensure_item("_Test Dokos Bundle Component")
+		first = self._make_bundle_version(bundle_item, component, qty=1)
+		second = self._make_bundle_version(bundle_item, component, qty=2)
+
+		# submitting the second version deactivated the first one
+		self.assertEqual(frappe.db.get_value("Product Bundle", first.name, "is_active"), 0)
+		self.assertEqual(frappe.db.get_value("Product Bundle", second.name, "is_active"), 1)
+
+		self.assertTrue(is_product_bundle(bundle_item))
+		# @dokos: a non-active submitted version is still resolvable by name
+		self.assertTrue(is_product_bundle(bundle_item, product_bundle_name=first.name))
+		self.assertFalse(is_product_bundle("_Test Dokos Bundle Component"))
+
+	def test_delivery_note_packing_list_keyed_by_item_code(self):
+		"""@dokos: PackingService.get_product_bundle_list must return new_item_code
+		values, not Product Bundle names. Bundle names are versioned ('PB-<item>-NNN'),
+		so plucking 'name' would leak values that never match item.item_code -- making
+		has_unpacked_items / validate_packed_qty wrongly treat bundle rows as plain
+		items. Regression introduced by the DN service-extraction refactor (PR #55685)
+		and again by the versioned-bundle port (PR #55702)."""
+		from types import SimpleNamespace
+
+		from erpnext.stock.doctype.delivery_note.services.packing import PackingService
+
+		bundle_item = _ensure_item("_Test Dokos DN Bundle", is_stock_item=0)
+		component = _ensure_item("_Test Dokos DN Bundle Component")
+		active = self._make_bundle_version(bundle_item, component, qty=1)
+		self.assertNotEqual(active.name, bundle_item)  # versioned name
+
+		doc = SimpleNamespace(items=[frappe._dict(item_code=bundle_item)])
+		bundle_list = PackingService(doc).get_product_bundle_list()
+
+		# the item_code is recognised as a bundle (its rows are excluded from packed-qty checks)
+		self.assertIn(bundle_item, bundle_list)
+		# the bundle *name* must never leak into the list (it can't match an item_code)
+		self.assertNotIn(active.name, bundle_list)
+
+
+class TestDokosStockEntryQualityInspection(ERPNextTestSuite):
+	"""@dokos: dokos added ``"Stock Entry"`` to ``INSPECTION_FIELDNAME_MAP`` so that
+	QualityInspectionService validates Stock Entry rows. The upstream QI-for-all-purposes
+	port (PR #55830) wrote ``check_item_quality_inspection`` as
+	``return items if doctype == "Stock Entry" else []`` *inside* the
+	``inspection_fieldname is None`` branch — which only runs when the doctype is absent
+	from the map (standard ERPNext). For the fork that branch never fires for Stock Entry,
+	so the guided dialog silently filtered SE rows by ``inspection_required_before_delivery``
+	instead of offering QI for every row. This guards that Stock Entry returns all items
+	regardless of the item-level delivery flag, while a mapped non-SE doctype still filters."""
+
+	def test_check_item_quality_inspection_returns_all_stock_entry_rows(self):
+		from erpnext.controllers.stock_controller import check_item_quality_inspection
+		from erpnext.stock.services.quality_inspection_service import INSPECTION_FIELDNAME_MAP
+
+		# Stock Entry IS in the map (the @dokos entry that shadows the upstream branch)
+		self.assertIn("Stock Entry", INSPECTION_FIELDNAME_MAP)
+
+		# items that do NOT carry inspection_required_before_delivery
+		items = [
+			{"item_code": "_Test Item", "qty": 1},
+			{"item_code": "_Test Item Home Desktop 100", "qty": 1},
+		]
+
+		# @dokos: every Stock Entry row is returned for the guided dialog, not filtered by flag
+		se_result = check_item_quality_inspection("Stock Entry", 0, items)
+		self.assertEqual({row["item_code"] for row in se_result}, {i["item_code"] for i in items})
+
+		# a doctype not in the map and not Stock Entry still returns nothing (control)
+		self.assertEqual(check_item_quality_inspection("Material Request", 0, items), [])
+
+
+class TestDokosBomStockAnalysis(ERPNextTestSuite):
+	"""@dokos: BOM Stock Analysis pre-aggregates Bin stock into a grouped subquery
+	(``bin_subquery``) before left-joining it 1:1 to the BOM line. Joining the raw Bin
+	table directly duplicates each BOM line once per warehouse and multiplies
+	``Sum(qty_consumed_per_unit)`` by the number of bins (dokos fix, marked ``# @dokos``).
+
+	The postgres strict-GROUP-BY port (PR #56036) botched the merge: it inserted a new
+	first ``query =`` block that left-joined the raw Bin directly *over* the ``bin_subquery``
+	definition, deleting it while the rest of the function still referenced ``bin_subquery``.
+	That orphaned reference raised ``NameError`` on every BOM Stock Analysis run (mode A),
+	and the inserted block also reintroduced the bin-multiplication bug (mode B)."""
+
+	def test_get_bom_data_does_not_namerror_and_returns_list(self):
+		# mode A: bin_subquery must be defined before use -- calling with a non-existent
+		# BOM builds & runs the query (returns []) without raising NameError.
+		from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import get_bom_data
+
+		result = get_bom_data(frappe._dict(bom="__nonexistent_dokos_bom__"))
+		self.assertIsInstance(result, list)
+
+	def test_get_bom_data_preaggregates_bin(self):
+		# mode B: the Bin must be pre-aggregated into a grouped subquery, not joined raw,
+		# so Sum(qty_consumed_per_unit) is not multiplied by the bin count.
+		import inspect
+
+		from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import get_bom_data
+
+		src = inspect.getsource(get_bom_data)
+		self.assertIn("bin_subquery", src)
+		self.assertIn("Sum(bin.actual_qty)", src)
+		self.assertIn(".groupby(bin.item_code)", src)
+		# the main aggregate query must join the pre-aggregated subquery, never the raw Bin
+		self.assertIn(".left_join(bin_subquery)", src)
+		self.assertNotIn(".left_join(bin)", src)
+
+
+class TestDokosPostgresZeroDivisorGuards(ERPNextTestSuite):
+	"""Postgres-portability guards from PR #56368 (guard divisions against a zero divisor).
+
+	Two distinct regressions this port could (re)introduce:
+
+	1. Dropped imports — the commit that wrapped ``Sum(qty * conversion_factor)`` in
+	   ``NullIf`` also reformatted the import block of ``get_item_details.py`` and, in
+	   doing so, silently dropped ``Min`` (used by ``get_item_price``) and ``strip_html``
+	   (used by the tax-description paths). Both kept their call sites, so the module
+	   imports fine but raises ``NameError`` (F821) the moment those paths run.
+
+	2. Missed twin — ``stock_ledger.get_valuation_rate`` runs the *exact* same
+	   ``Sum(stock_value_difference) / Sum(actual_qty)`` expression that the port guarded
+	   in the incorrect-serial-no-valuation report, but on the batch-valuation branch it
+	   was left bare. A fully-consumed batch sums ``actual_qty`` to 0, which raises
+	   ``division by zero`` on Postgres where MySQL (and the ``is not None`` caller) expect
+	   NULL. The fix wraps the divisor in ``NullIf(..., 0)``."""
+
+	def test_get_item_details_keeps_min_and_strip_html_imports(self):
+		from erpnext.stock import get_item_details
+
+		for name in ("Min", "strip_html"):
+			self.assertTrue(
+				hasattr(get_item_details, name),
+				f"get_item_details.{name} import dropped by the NullIf reformat (F821 at runtime)",
+			)
+
+	def test_stock_ledger_batch_valuation_guards_zero_divisor(self):
+		import inspect
+
+		from erpnext.stock import stock_ledger
+
+		source = inspect.getsource(stock_ledger.get_valuation_rate)
+		self.assertIn(
+			"NullIf(Sum(table.actual_qty), 0)",
+			source,
+			"batch valuation-rate divisor not NullIf-guarded (Postgres div-by-zero on a fully-consumed batch)",
+		)
