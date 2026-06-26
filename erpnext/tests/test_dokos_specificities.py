@@ -47,6 +47,8 @@ Bank statement import (CSV + OFX)
 - create_bank_entries keeps upload_type param (CSV/OFX dispatch) -> HERE (TestDokosBankStatementUpload)
 - get_csv_header_mapping helper + get_header_mapping dispatch    -> HERE (TestDokosBankStatementUpload)
 - duplicates counter initialized in create_bank_entries          -> HERE (TestDokosBankStatementUpload)
+- bank_transaction.py imports + make_new_document whitelisted     -> HERE (TestDokosBankTransactionRewriteIntegrity)
+- get_bank_transaction_balance_on returns balance dict           -> HERE (TestDokosBankTransactionRewriteIntegrity)
 
 CRM / i18n
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> HERE (TestDokosFrappeCRMCustomFieldTranslation)
@@ -2414,3 +2416,46 @@ class TestDokosIgnorePricingRuleFlag(ERPNextTestSuite):
 		):
 			calc.calculate_item_rate(item)
 		gapr.assert_called_once()
+class TestDokosBankTransactionRewriteIntegrity(ERPNextTestSuite):
+	"""Guard against the message-rewrite of the Accounts module (branch ft-pr-56464)
+	corrupting bank_transaction.py.
+
+	The "rewrite user-facing messages" pass misfired: a re-worded copy of
+	`get_clearance_details`'s throws was pasted into `get_bank_transaction_balance_on`,
+	clobbering its `return {...}` dict and DELETING the whitelisted `make_new_document`
+	and its helper `make_payment_entry`. Result: an IndentationError that made the whole
+	module fail to import (taking all 14 @dokos BankTransaction customizations down with
+	it), plus a dead "Create Payment Entry" button in bank reconciliation — the JS/Vue
+	front-ends (bank_transaction.js, BankReconciliationMatchingBox.vue,
+	bank_reconciliation_manager.js) xcall make_new_document and would 404."""
+
+	def test_module_imports(self):
+		# The corruption was a module-level IndentationError: importing the module at all
+		# is the discriminator -- it raised SyntaxError before any function ran.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction
+
+		self.assertTrue(hasattr(bank_transaction, "BankTransaction"))
+
+	def test_make_new_document_whitelisted_and_builds_payment_entry(self):
+		# make_new_document is xcalled from 3 front-ends; deleting it breaks the
+		# "Create Payment Entry" button. It must stay whitelisted and, for the
+		# empty-transactions case, return a fresh Payment Entry doc.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction
+
+		self.assertIn(
+			bank_transaction.make_new_document,
+			frappe.whitelisted,
+			"make_new_document is no longer whitelisted (bank-reconciliation button broken)",
+		)
+		pe = bank_transaction.make_new_document("Payment Entry", None)
+		self.assertEqual(pe.doctype, "Payment Entry")
+
+	def test_get_bank_transaction_balance_on_returns_balance_dict(self):
+		# The clobber overwrote this helper's `return {...}` with garbage referencing
+		# undefined names. Its source must still build the balance/currency/formatted_balance
+		# dict the bank-account dashboard depends on.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction
+
+		source = inspect.getsource(bank_transaction.get_bank_transaction_balance_on)
+		self.assertIn('"formatted_balance"', source)
+		self.assertNotIn("bt_bank_account", source, "garbage from the misfired rewrite is still pasted in")
