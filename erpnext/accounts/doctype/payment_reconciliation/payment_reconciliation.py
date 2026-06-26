@@ -10,7 +10,7 @@ from frappe.permissions import get_allowed_docs_for_doctype, get_user_permission
 from frappe.query_builder import Case, Criterion
 from frappe.query_builder.custom import ConstantColumn
 from frappe.query_builder.functions import IfNull
-from frappe.utils import flt, fmt_money, get_link_to_form, getdate, nowdate, today
+from frappe.utils import cint, flt, fmt_money, get_link_to_form, getdate, nowdate, today
 
 import erpnext
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
@@ -76,6 +76,16 @@ class PaymentReconciliation(Document):
 		self.ple_posting_date_filter = []
 		self.dimensions = get_dimensions(with_cost_center_and_project=True)[0]
 		self.user_permissions = get_user_permissions(frappe.session.user)
+		# @dokos Resolve the strict user-permission flag once, here, and pass it down to the
+		# voucher queries (see get_user_permission_dimension_condition / advances.get_common_query).
+		# It is read with frappe.db.get_single_value rather than frappe.get_system_settings on
+		# purpose: the latter resolves through `client_cache`, whose in-process copy is invalidated
+		# only asynchronously, so a value just written via `set_single_value` can still read stale.
+		# db.get_single_value reflects the change synchronously (its value_cache is cleared by
+		# clear_document_cache), which keeps the dimension filtering deterministic.
+		self.apply_strict_user_permissions = cint(
+			frappe.db.get_single_value("System Settings", "apply_strict_user_permissions")
+		)
 
 	def load_from_db(self):
 		# 'modified' attribute is required for `run_doc_method` to work properly.
@@ -168,7 +178,7 @@ class PaymentReconciliation(Document):
 
 	def get_user_permission_dimension_condition(self, field, allowed):
 		value_condition = field.isin(allowed)
-		if frappe.get_system_settings("apply_strict_user_permissions"):
+		if self.apply_strict_user_permissions:  # @dokos use the once-resolved flag, not a deep cached read
 			return value_condition
 		return (IfNull(field, "") == "") | value_condition
 
@@ -185,6 +195,8 @@ class PaymentReconciliation(Document):
 				"to_payment_date": self.get("to_payment_date"),
 				"maximum_payment_amount": self.get("maximum_payment_amount"),
 				"minimum_payment_amount": self.get("minimum_payment_amount"),
+				# @dokos pass the once-resolved strict flag so the service does not re-read it
+				"apply_strict_user_permissions": self.apply_strict_user_permissions,
 			}
 		)
 
