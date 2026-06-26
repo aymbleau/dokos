@@ -1,0 +1,190 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Dokos regression guards — tax model (item_tax_rate list[dict]) + pricing-rule flag.
+
+See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
+"""
+
+from unittest.mock import patch
+
+import frappe
+
+from erpnext.tests.dokos_specificities._helpers import (
+	_ensure,
+	_make_item_tax_template,
+	_make_sales_taxes_template,
+	_quotation_with_item_tax_rate,
+	_setting,
+)
+from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosTaxModel(ERPNextTestSuite):
+	"""Dokos stores ``item_tax_rate`` as a JSON ``list[dict]`` ({account, rate,
+	add_deduct_tax, description, ...}), NOT ERPNext's ``{account_head: rate}`` dict.
+	NOT_APPLICABLE_TAX is stored as the *rate value*, not the dict key."""
+
+	def test_get_item_tax_map_returns_list_of_dicts(self):
+		from erpnext.stock.get_item_details import get_item_tax_map
+
+		template = _make_item_tax_template("_Test Dokos ITT", {"_Test Account VAT - _TC": 10})
+		tax_map = get_item_tax_map(
+			doc={"doctype": "Sales Invoice", "company": "_Test Company"},
+			tax_template=template,
+			as_json=True,
+		)
+		parsed = frappe.parse_json(tax_map)
+		# @dokos: list[dict] with an "account" key, not a {account_head: rate} dict
+		self.assertIsInstance(parsed, list)
+		self.assertTrue(parsed)
+		self.assertIn("account", parsed[0])
+		self.assertEqual(parsed[0]["account"], "_Test Account VAT - _TC")
+
+	def test_get_default_taxes_and_charges_prefers_tax_category(self):
+		"""@dokos: get_default_taxes_and_charges accepts a tax_category and prefers a
+		template matching it over the is_default one."""
+		from erpnext.accounts.services.taxes import get_default_taxes_and_charges
+
+		category = _ensure("Tax Category", {"title": "_Test Dokos Category"})
+		default_tpl = _make_sales_taxes_template("_Test Dokos Default Taxes", is_default=1)
+		cat_tpl = _make_sales_taxes_template("_Test Dokos Category Taxes", tax_category=category)
+
+		res = get_default_taxes_and_charges(
+			"Sales Taxes and Charges Template", company="_Test Company", tax_category=category
+		)
+		self.assertEqual(res["taxes_and_charges"], cat_tpl)
+
+		# without a tax category it falls back to the is_default template
+		res_default = get_default_taxes_and_charges(
+			"Sales Taxes and Charges Template", company="_Test Company"
+		)
+		self.assertEqual(res_default["taxes_and_charges"], default_tpl)
+
+	def test_append_taxes_from_item_tax_template_consumes_dokos_list(self):
+		"""@dokos: TaxService must iterate item_tax_rate as a list[dict] of tax rows.
+		The refactor assumed ERPNext's dict and raised 'list' object has no attribute
+		'items' on every transaction with item-level taxes."""
+		from erpnext.accounts.services.taxes import TaxService
+
+		vat = "_Test Account VAT - _TC"
+		with _setting("add_taxes_from_item_tax_template", 1):
+			quotation = _quotation_with_item_tax_rate(
+				[{"account": vat, "rate": 10, "add_deduct_tax": "Add", "description": "VAT"}]
+			)
+			TaxService(quotation).append_taxes_from_item_tax_template()
+
+		added = [t for t in quotation.get("taxes") if t.account_head == vat]
+		self.assertTrue(added, "Dokos list[dict] item_tax_rate should add a tax row")
+		self.assertEqual(added[0].charge_type, "On Net Total")
+
+	def test_add_taxes_from_tax_template_consumes_dokos_list(self):
+		"""@dokos: add_taxes_from_tax_template (child-item update path) consumes the
+		list[dict] format and checks NOT_APPLICABLE_TAX as the *rate value*."""
+		from erpnext.accounts.services.taxes import add_taxes_from_tax_template
+
+		vat = "_Test Account VAT - _TC"
+		parent = frappe.get_doc(
+			{"doctype": "Sales Order", "company": "_Test Company", "currency": "INR", "taxes": []}
+		)
+		child = frappe._dict(
+			item_tax_rate=frappe.as_json(
+				[
+					{"account": vat, "rate": 18, "add_deduct_tax": "Add", "description": "VAT"},
+					{"account": "_Test Account Service Tax - _TC", "rate": "N/A"},
+				]
+			)
+		)
+		with _setting("add_taxes_from_item_tax_template", 1):
+			add_taxes_from_tax_template(child, parent, db_insert=False)
+
+		account_heads = [t.account_head for t in parent.get("taxes")]
+		self.assertIn(vat, account_heads)
+		# @dokos: NOT_APPLICABLE_TAX ("N/A") rows are skipped, not booked at rate 0
+		self.assertNotIn("_Test Account Service Tax - _TC", account_heads)
+
+	def test_add_taxes_from_item_template_preserves_add_deduct_tax(self):
+		"""@dokos: add_taxes_from_item_template must build the tax row from the list[dict]
+		entry (account/add_deduct_tax/description/included_in_print_rate), not from upstream's
+		`tax_head` dict key. A "Deduct" line must stay "Deduct" — relying on the child-doctype
+		default would silently turn it into "Add" and flip its GL sign (FR VAT-on-payments)."""
+		vat = "_Test Account VAT - _TC"
+		pinv = frappe.new_doc("Purchase Invoice")
+		pinv.company = "_Test Company"
+		# Purchase Taxes and Charges carries add_deduct_tax (Sales does not).
+		item_details = frappe._dict(
+			item_tax_rate=frappe.as_json(
+				[
+					{
+						"account": vat,
+						"rate": 10,
+						"add_deduct_tax": "Deduct",
+						"description": "Reverse charge VAT",
+						"included_in_print_rate": 1,
+					}
+				]
+			)
+		)
+		with _setting("add_taxes_from_item_tax_template", 1):
+			pinv.add_taxes_from_item_template(frappe._dict(), item_details)
+
+		rows = [t for t in pinv.get("taxes") if t.account_head == vat]
+		self.assertTrue(rows, "Dokos list[dict] item_tax_rate should add a tax row")
+		row = rows[0]
+		self.assertEqual(row.charge_type, "On Net Total")
+		# @dokos: per-row values preserved, not reset to the child-doctype defaults
+		self.assertEqual(row.add_deduct_tax, "Deduct")
+		self.assertEqual(row.included_in_print_rate, 1)
+
+
+class TestDokosIgnorePricingRuleFlag(ERPNextTestSuite):
+	"""@dokos: ``flags.ignore_pricing_rule`` (feat d9091b7dfd, "Additional flags to ignore
+	pricing rules in transactions") is a runtime suppression path distinct from the
+	``ignore_pricing_rule`` field. PR #56315 ("rewrite item rate calculation") rebuilt
+	``calculate_item_rate`` from a standard-ERPNext base and dropped the
+	``and not self.doc.flags.ignore_pricing_rule`` guard, so margins would be re-applied
+	from pricing rules even when the flag asked to ignore them. Guard the *behaviour*:
+	when the flag is set the pricing-rule margin loop must not run.
+	"""
+
+	def _make_calculator(self, *, flag):
+		from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
+
+		# Build the calculator without the heavy __init__ (DB / company lookups).
+		calc = calculate_taxes_and_totals.__new__(calculate_taxes_and_totals)
+		calc.doc = frappe._dict(
+			ignore_pricing_rule=0,
+			flags=frappe._dict(ignore_pricing_rule=flag),
+		)
+		item = frappe._dict(
+			price_list_rate=100.0,
+			pricing_rules='["_Test Pricing Rule"]',
+			margin_type=None,
+			margin_rate_or_amount=0.0,
+			rate=0.0,
+			discount_percentage=0.0,
+			discount_amount=0.0,
+			precision=lambda _f: 2,
+		)
+		return calc, item
+
+	def test_flag_suppresses_pricing_rule_margin_loop(self):
+		import erpnext.controllers.taxes_and_totals as mod
+
+		calc, item = self._make_calculator(flag=True)
+		with patch.object(mod, "get_applied_pricing_rules") as gapr, patch.object(
+			mod, "get_rate_with_margin", return_value=100.0
+		):
+			calc.calculate_item_rate(item)
+		gapr.assert_not_called()  # flag set -> treated as having no applicable pricing rules
+
+	def test_no_flag_runs_pricing_rule_margin_loop(self):
+		# Discriminator: with the flag clear the loop *does* run (proves the assertion above
+		# is not vacuously true and the guard is the thing being tested).
+		import erpnext.controllers.taxes_and_totals as mod
+
+		calc, item = self._make_calculator(flag=False)
+		with patch.object(mod, "get_applied_pricing_rules", return_value=[]) as gapr, patch.object(
+			mod, "get_rate_with_margin", return_value=100.0
+		):
+			calc.calculate_item_rate(item)
+		gapr.assert_called_once()

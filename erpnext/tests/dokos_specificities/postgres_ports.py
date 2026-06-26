@@ -1,0 +1,245 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Dokos regression guards — postgres query-builder ports.
+
+See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
+"""
+
+import inspect
+from unittest.mock import patch
+
+import frappe
+
+from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosShareLedgerPort(ERPNextTestSuite):
+	"""The postgres query-builder port (PR #56051) rewrote Share Ledger's
+	``get_all_transfers`` from a conditional query to ``frappe.get_all``. The Share Ledger
+	report has no ``reqd`` on its shareholder filter, so running it with only a date must
+	list *all* transfers. The shareholder constraint must therefore stay *conditional*:
+	applying the ``or_filters`` unconditionally with ``shareholder=None`` resolves to
+	``from_shareholder IS NULL OR to_shareholder IS NULL`` and returns the wrong rows."""
+
+	def test_no_shareholder_lists_all_transfers(self):
+		from erpnext.accounts.report.share_ledger.share_ledger import get_all_transfers
+
+		with patch("frappe.get_all", return_value=[]) as mocked:
+			get_all_transfers("2026-01-01", None)
+		_, kwargs = mocked.call_args
+		# @dokos-port: no shareholder selected -> no shareholder constraint (list every transfer)
+		self.assertIsNone(kwargs.get("or_filters"))
+
+	def test_shareholder_constrains_from_or_to(self):
+		from erpnext.accounts.report.share_ledger.share_ledger import get_all_transfers
+
+		with patch("frappe.get_all", return_value=[]) as mocked:
+			get_all_transfers("2026-01-01", "_Test Shareholder")
+		_, kwargs = mocked.call_args
+		self.assertEqual(
+			kwargs.get("or_filters"),
+			[
+				["from_shareholder", "=", "_Test Shareholder"],
+				["to_shareholder", "=", "_Test Shareholder"],
+			],
+		)
+
+
+class TestDokosAccountsPostgresPort(ERPNextTestSuite):
+	"""@dokos: the Postgres port of the accounts/payments queries (PR #56057) rewrote
+	several controllers from a standard-ERPNext base while porting raw SQL to the query
+	builder. Three @dokos specificities were hit:
+
+	- Mode A (silent): the module-level whitelisted wrapper
+	  ``payment_request.check_if_immediate_payment_is_autorized(payment_request)`` was
+	  deleted, but ``payment_request.js`` still xcalls it (process-immediately button) ->
+	  runtime "method not found". Origin dokos ft-pr-37400.
+	- Mode A (reverse drop): ``get_subscription_details`` was *deliberately disabled* in
+	  dokos (commented ``# @frappe.whitelist() @dokos: disabled``); the port resurrected it
+	  from the commented block as a live whitelisted endpoint.
+	- Corruption: ``bank_transaction.py`` was mangled by the merge (duplicated function
+	  defs, orphaned ``remove_from_bank_transaction`` body, dropped ``StatusUpdater`` import)
+	  -> the module no longer parsed/imported, taking the whole accounts module down."""
+
+	def test_immediate_payment_whitelisted_wrapper_present(self):
+		# Mode A: the JS button xcalls the *module-level* whitelisted function by dotted
+		# path; deleting it (the port did) breaks the call with no compile-time signal.
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		fn = getattr(payment_request, "check_if_immediate_payment_is_autorized", None)
+		self.assertTrue(
+			callable(fn),
+			"@dokos module-level check_if_immediate_payment_is_autorized wrapper dropped "
+			"(payment_request.js still xcalls it)",
+		)
+		self.assertIn("payment_request", inspect.signature(fn).parameters)
+
+	def test_get_subscription_details_stays_disabled(self):
+		# Mode A (reverse): dokos deliberately disabled this whitelisted endpoint; the port
+		# un-commented it. It must not be a live module attribute.
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		self.assertFalse(
+			hasattr(payment_request, "get_subscription_details"),
+			"get_subscription_details was deliberately disabled in dokos (@dokos: disabled); "
+			"the postgres port re-enabled it as a live whitelisted endpoint",
+		)
+
+	def test_bank_transaction_module_is_intact(self):
+		# Corruption guard: the module must import (it stopped parsing on the broken branch),
+		# keep the StatusUpdater base, and define each ported helper exactly once.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction as bt_mod
+		from erpnext.controllers.status_updater import StatusUpdater
+
+		self.assertTrue(issubclass(bt_mod.BankTransaction, StatusUpdater))
+		self.assertTrue(callable(getattr(bt_mod, "remove_from_bank_transaction", None)))
+		src = inspect.getsource(bt_mod)
+		for name in (
+			"get_related_bank_gl_entries",
+			"get_total_allocated_amount",
+			"remove_from_bank_transaction",
+		):
+			self.assertEqual(
+				src.count(f"\ndef {name}("), 1, f"{name} should be defined exactly once (merge duplicated it)"
+			)
+
+
+class TestDokosQueryPaymentLedgerIsAdvance(ERPNextTestSuite):
+	"""@dokos: QueryPaymentLedger surfaces ``is_advance`` on every voucher-outstanding row so
+	``update_voucher_outstanding`` can skip the outstanding-amount update for advance vouchers
+	(utils.py: ``if outstanding.get("is_advance"): return  # @dokos``).
+
+	The accounts query-builder / postgres port (PR #56111) wrapped every constant-per-group
+	column of ``query_voucher_amount`` in ``Max()`` for postgres GROUP BY validity, but dropped
+	the ``ple.is_advance`` column entirely -- while the combining CTE still selected
+	``Table("vouchers").is_advance``. The "vouchers" CTE no longer projected that column, so the
+	query failed at runtime ("Unknown column 'vouchers.is_advance'") for every payment /
+	cancellation touching an OUTSTANDING_DOCTYPE (mode A: dropped tagged block, live call site)."""
+
+	def test_voucher_outstandings_query_runs(self):
+		# Execution guard: even with no matching ledger entries the CTE SQL is still built and
+		# run, so a dangling `vouchers.is_advance` reference raises a DB error right here. Before
+		# the fix this test errored; after it the query executes cleanly.
+		from erpnext.accounts.utils import QueryPaymentLedger
+
+		ple = frappe.qb.DocType("Payment Ledger Entry")
+		query = QueryPaymentLedger()
+		vouchers = [frappe._dict({"voucher_type": "Sales Invoice", "voucher_no": "DOKOS-NONEXISTENT-INV"})]
+		rows = query.get_voucher_outstandings(vouchers, common_filter=[ple.party_type == "Customer"])
+		# is_advance is part of the projection, so any returned row carries it for the @dokos guard
+		for row in rows:
+			self.assertIn("is_advance", row)
+
+	def test_query_voucher_amount_projects_is_advance(self):
+		# Structural guard: the "vouchers" CTE source (query_voucher_amount) must select is_advance,
+		# otherwise the Table("vouchers").is_advance reference it feeds is dangling.
+		from erpnext.accounts import utils
+
+		src = inspect.getsource(utils.QueryPaymentLedger.query_for_outstanding)
+		self.assertIn("Max(ple.is_advance)", src)
+		self.assertIn('Table("vouchers").is_advance', src)
+
+
+class TestDokosPostgresQueryParity(ERPNextTestSuite):
+	"""@dokos: the Postgres port (PR #56105, continuing #56051/#56057) made several
+	link/search queries behave identically on Postgres and MariaDB. These specificities are
+	invisible to a MariaDB test site -- the bugs only manifest on Postgres, whose default
+	collation is case-sensitive and whose GROUP BY rejects bare non-key selects -- so the
+	durable guard is the inline ``# @dokos`` marker plus this source-inspection check. A
+	future upstream sync of any of these functions that drops the ``Lower()`` case-folding
+	wraps or the extended ``GROUP BY`` would silently re-break the Postgres deployment.
+
+	- queries.item_query / get_project_name: Locate() ranking wrapped in Lower() (case-fold)
+	- pick_list.get_pending_work_orders: WO-name Locate() ranking wrapped in Lower()
+	- pick_list.get_pick_list_query: joined Sales Order customer added to GROUP BY
+	- pos_invoice.validate_return_items_qty: returned-serial lookup case-folds both operands
+	- lead_conversion_time.get_communication_details: empty first-contact result guarded
+	- queries.get_purchase_receipts / get_purchase_invoices: keep name + title + posting_date
+	  in the SELECT (the Asset-form link-dropdown description); the qb conversion (PR #56249)
+	  reduced both to name-only while adding DISTINCT -- a silent description regression.
+	"""
+
+	def _src(self, fn):
+		return inspect.getsource(fn)
+
+	def test_item_query_orderby_is_case_folded(self):
+		from erpnext.controllers import queries
+
+		src = self._src(queries.item_query)
+		self.assertIn(
+			"Locate(Lower(", src, "@dokos Postgres parity: item_query ranking must Lower() both operands"
+		)
+
+	def test_get_project_name_orderby_is_case_folded(self):
+		from erpnext.controllers import queries
+
+		src = self._src(queries.get_project_name)
+		self.assertIn(
+			"Locate(Lower(",
+			src,
+			"@dokos Postgres parity: get_project_name ranking must Lower() both operands",
+		)
+
+	def test_pending_work_orders_orderby_is_case_folded(self):
+		from erpnext.stock.doctype.pick_list import pick_list
+
+		src = self._src(pick_list.get_pending_work_orders)
+		self.assertIn(
+			"Locate(Lower(",
+			src,
+			"@dokos Postgres parity: get_pending_work_orders ranking must Lower() both operands",
+		)
+
+	def test_pick_list_query_groups_joined_customer(self):
+		from erpnext.stock.doctype.pick_list import pick_list
+
+		src = self._src(pick_list.get_pick_list_query)
+		# the joined Sales Order column must be in the GROUP BY, not selected bare under
+		# GROUP BY pick_list.name (Postgres rejects that).
+		self.assertIn(
+			"groupby(PICK_LIST.name, SALES_ORDER.customer)",
+			src,
+			"@dokos Postgres parity: get_pick_list_query must group by the joined SALES_ORDER.customer",
+		)
+
+	def test_pos_returned_serial_lookup_is_case_folded(self):
+		from erpnext.accounts.doctype.pos_invoice.pos_invoice import POSInvoice
+
+		src = self._src(POSInvoice.validate_return_items_qty)
+		self.assertIn(
+			"Lower(POI.serial_no)",
+			src,
+			"@dokos Postgres parity: returned-serial lookup must Lower() the stored serial_no",
+		)
+
+	def test_purchase_receipt_invoice_queries_keep_description_columns(self):
+		# The link-dropdown description on the Asset form (purchase_receipt / purchase_invoice
+		# fields) comes from the extra SELECT columns. The qb conversion dropped title +
+		# posting_date down to name-only; restore + guard so a future refactor can't re-drop
+		# them. parent-level fields, so DISTINCT still collapses to one row per document.
+		from erpnext.controllers import queries
+
+		for fn in (queries.get_purchase_receipts, queries.get_purchase_invoices):
+			src = self._src(fn)
+			self.assertIn(
+				".title",
+				src,
+				f"{fn.__name__} must select title for the link-dropdown description",
+			)
+			self.assertIn(
+				".posting_date",
+				src,
+				f"{fn.__name__} must select posting_date for the link-dropdown description",
+			)
+
+	def test_lead_conversion_guards_empty_first_contact(self):
+		from erpnext.crm.report.lead_conversion_time import lead_conversion_time
+
+		src = self._src(lead_conversion_time.get_communication_details)
+		# without the guard, `frappe.db.sql(...)[0][0]` raises IndexError when a contact has
+		# no Communication row -> the whole report 500s.
+		self.assertIn(
+			"if first_contact else None",
+			src,
+			"empty first-contact result must be guarded before indexing (no IndexError)",
+		)
