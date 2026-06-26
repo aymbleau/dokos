@@ -1,0 +1,60 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Dokos regression guards — structural guards.
+
+See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
+"""
+
+import inspect
+
+import frappe
+
+from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosStructuralGuards(ERPNextTestSuite):
+	"""Cheap, deterministic guards for the regression *classes* the refactor hit:
+	a lost module-level export (broke install), a partially-hardcoded constant, and
+	stripped DocType fields. Each of these would have caught the original drop instantly."""
+
+	def test_general_ledger_exports_accounting_journal_helpers(self):
+		# adjustment_entry imports these from general_ledger; the refactor moved the
+		# definitions out without re-exporting, so the app failed to install.
+		from erpnext.accounts import general_ledger
+
+		for name in ("get_accounting_journal", "get_accounting_journal_rules", "get_accounting_number"):
+			self.assertTrue(callable(getattr(general_ledger, name, None)), f"{name} missing")
+
+	def test_cross_party_field_no_map_includes_party_fields(self):
+		# the inter-company mappers spread *CROSS_PARTY_FIELD_NO_MAP; the refactor
+		# hardcoded a partial subset, leaking tax_category / language / payment_terms.
+		from erpnext.accounts.party import CROSS_PARTY_FIELD_NO_MAP
+
+		for field in ("tax_category", "tax_id", "payment_terms_template", "language", "taxes_and_charges"):
+			self.assertIn(field, CROSS_PARTY_FIELD_NO_MAP)
+
+	def test_customer_and_supplier_dokos_fields_present(self):
+		# the refactor merge stripped these @dokos fields/tabs (restored from develop);
+		# Customer.status missing broke subscription invoicing at runtime.
+		customer_meta = frappe.get_meta("Customer")
+		for field in ("status", "notes", "item_prices"):
+			self.assertTrue(customer_meta.has_field(field), f"Customer.{field} missing")
+
+		supplier_meta = frappe.get_meta("Supplier")
+		for field in ("activities_tab", "notes_tab", "pricing_tab"):
+			self.assertTrue(supplier_meta.has_field(field), f"Supplier.{field} missing")
+
+	def test_make_reverse_gl_entries_binds_accounting_number(self):
+		# @dokos: reverse entries reuse the source voucher's accounting-entry number.
+		# The PR #56110 merge dropped the `accounting_number = get_accounting_number(...)`
+		# assignment but kept `new_gle["accounting_entry_number"] = accounting_number`,
+		# leaving a dangling reference -> NameError on every voucher cancellation.
+		from erpnext.accounts.general_ledger import make_reverse_gl_entries
+
+		source = inspect.getsource(make_reverse_gl_entries)
+		assign_at = source.find("accounting_number = get_accounting_number(")
+		use_at = source.find('["accounting_entry_number"] = accounting_number')
+		self.assertGreaterEqual(
+			assign_at, 0, "accounting_number assignment dropped from make_reverse_gl_entries"
+		)
+		self.assertGreater(use_at, assign_at, "accounting_number used before it is assigned")

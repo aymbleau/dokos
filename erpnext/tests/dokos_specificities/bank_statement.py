@@ -1,0 +1,110 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Dokos regression guards — bank statement import (CSV + OFX).
+
+See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
+"""
+
+import inspect
+
+import frappe
+
+from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosBankStatementUpload(ERPNextTestSuite):
+	"""@dokos: bank_transaction_upload adds OFX import alongside CSV, dispatched via the
+	`upload_type` arg of create_bank_entries -> get_header_mapping(columns, bank_account,
+	upload_type). PR #56439 (native-JSON request bodies) merged the upstream shape of this
+	file, dropping the upload_type param, the get_csv_header_mapping helper, and the
+	`duplicates` counter init -> TypeError/NameError on every bank-statement import."""
+
+	def test_create_bank_entries_keeps_upload_type_param(self):
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction_upload
+
+		params = inspect.signature(bank_transaction_upload.create_bank_entries).parameters
+		self.assertIn(
+			"upload_type",
+			params,
+			"create_bank_entries lost its @dokos upload_type param (CSV/OFX dispatch broken)",
+		)
+
+	def test_get_csv_header_mapping_helper_present(self):
+		# get_header_mapping dispatches to this for upload_type == "csv"; the upstream
+		# merge deleted it while leaving the call site -> NameError on CSV import.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction_upload
+
+		self.assertTrue(
+			callable(getattr(bank_transaction_upload, "get_csv_header_mapping", None)),
+			"get_csv_header_mapping helper dropped",
+		)
+
+	def test_get_header_mapping_dispatches_to_ofx(self):
+		# The OFX branch is pure (no DB) and proves the upload_type dispatch survives.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction_upload
+
+		mapping = bank_transaction_upload.get_header_mapping([], "_does_not_matter", "ofx")
+		self.assertEqual(mapping.get("date"), "date")
+		self.assertEqual(mapping.get("id"), "reference_number")
+
+	def test_create_bank_entries_guards_missing_upload_type(self):
+		# Without upload_type the dokos guard must raise ValidationError ("Please upload a
+		# file first") *before* touching the DB -- not TypeError/NameError as the broken
+		# port did when it called get_header_mapping with the wrong arity.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction_upload
+
+		with self.assertRaises(frappe.ValidationError):
+			bank_transaction_upload.create_bank_entries("[]", "[]", "_Test Bank Account")
+
+	def test_create_bank_entries_initializes_duplicates_counter(self):
+		# `duplicates` is referenced in the except branches and the return dict; the broken
+		# port dropped its `= 0` init -> UnboundLocalError on the first duplicate row.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction_upload
+
+		source = inspect.getsource(bank_transaction_upload.create_bank_entries)
+		self.assertIn("duplicates = 0", source, "duplicates counter no longer initialized")
+
+
+class TestDokosBankTransactionRewriteIntegrity(ERPNextTestSuite):
+	"""Guard against the message-rewrite of the Accounts module (branch ft-pr-56464)
+	corrupting bank_transaction.py.
+
+	The "rewrite user-facing messages" pass misfired: a re-worded copy of
+	`get_clearance_details`'s throws was pasted into `get_bank_transaction_balance_on`,
+	clobbering its `return {...}` dict and DELETING the whitelisted `make_new_document`
+	and its helper `make_payment_entry`. Result: an IndentationError that made the whole
+	module fail to import (taking all 14 @dokos BankTransaction customizations down with
+	it), plus a dead "Create Payment Entry" button in bank reconciliation — the JS/Vue
+	front-ends (bank_transaction.js, BankReconciliationMatchingBox.vue,
+	bank_reconciliation_manager.js) xcall make_new_document and would 404."""
+
+	def test_module_imports(self):
+		# The corruption was a module-level IndentationError: importing the module at all
+		# is the discriminator -- it raised SyntaxError before any function ran.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction
+
+		self.assertTrue(hasattr(bank_transaction, "BankTransaction"))
+
+	def test_make_new_document_whitelisted_and_builds_payment_entry(self):
+		# make_new_document is xcalled from 3 front-ends; deleting it breaks the
+		# "Create Payment Entry" button. It must stay whitelisted and, for the
+		# empty-transactions case, return a fresh Payment Entry doc.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction
+
+		self.assertIn(
+			bank_transaction.make_new_document,
+			frappe.whitelisted,
+			"make_new_document is no longer whitelisted (bank-reconciliation button broken)",
+		)
+		pe = bank_transaction.make_new_document("Payment Entry", None)
+		self.assertEqual(pe.doctype, "Payment Entry")
+
+	def test_get_bank_transaction_balance_on_returns_balance_dict(self):
+		# The clobber overwrote this helper's `return {...}` with garbage referencing
+		# undefined names. Its source must still build the balance/currency/formatted_balance
+		# dict the bank-account dashboard depends on.
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction
+
+		source = inspect.getsource(bank_transaction.get_bank_transaction_balance_on)
+		self.assertIn('"formatted_balance"', source)
+		self.assertNotIn("bt_bank_account", source, "garbage from the misfired rewrite is still pasted in")
