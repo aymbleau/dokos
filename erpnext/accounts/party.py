@@ -434,7 +434,7 @@ def set_account_and_due_date(party, account, party_type, company, posting_date, 
 
 @frappe.whitelist()
 def get_party_account(
-	party_type: str,
+	party_type: str | None = None,
 	party: str | None = None,
 	company: str | None = None,
 	include_advance: bool = False,
