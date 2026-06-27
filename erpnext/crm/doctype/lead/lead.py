@@ -449,7 +449,7 @@ def _set_missing_values(source, target):
 
 @frappe.whitelist()
 def get_lead_details(
-	lead: str,
+	lead: str | None = None,
 	posting_date: DateTimeLikeObject | None = None,
 	company: str | None = None,
 	doctype: str | None = None,
