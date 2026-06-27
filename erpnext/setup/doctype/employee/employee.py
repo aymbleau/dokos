@@ -567,7 +567,7 @@ def has_upload_permission(doc, ptype="read", user=None):
 
 
 @frappe.whitelist()
-def get_contact_details(employee: str) -> dict:
+def get_contact_details(employee: str | None = None) -> dict:
 	"""
 	Returns basic contact details for the given employee.
 
