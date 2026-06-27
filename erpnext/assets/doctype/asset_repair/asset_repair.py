@@ -561,7 +561,9 @@ def _get_expense_accounts_for_purchase_invoice(purchase_invoice: str) -> list[st
 
 @frappe.whitelist()
 def get_unallocated_repair_cost(
-	purchase_invoice: str, expense_account: str, exclude_asset_repair: str | None = None
+	purchase_invoice: str | None = None,
+	expense_account: str | None = None,
+	exclude_asset_repair: str | None = None,
 ):
 	"""
 	Calculate the unused repair cost for a purchase invoice and expense account.
