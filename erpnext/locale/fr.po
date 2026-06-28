@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-06-27 06:45+0000\n"
+"POT-Creation-Date: 2026-06-28 01:52+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -1790,7 +1790,7 @@ msgid "Accepted Qty in Stock UOM"
 msgstr "Qté acceptée en unité de mesure de stock"
 
 #. Label of the qty (Float) field in DocType 'Purchase Receipt Item'
-#: erpnext/public/js/controllers/transaction.js:2918
+#: erpnext/public/js/controllers/transaction.js:2913
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "Accepted Quantity"
 msgstr "Quantité Acceptée"
@@ -3798,7 +3798,7 @@ msgid "Actual qty in stock"
 msgstr "Qté réelle en stock"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1598
-#: erpnext/public/js/controllers/accounts.js:217
+#: erpnext/public/js/controllers/accounts.js:214
 #, python-brace-format
 msgid "Actual type tax cannot be included in Item rate in row {0}"
 msgstr "Le type de taxe réel ne peut pas être inclus dans le prix de l'Article à la ligne {0}"
@@ -5491,7 +5491,7 @@ msgstr "Tous les articles ont déjà été reçus"
 msgid "All items have already been transferred for this Work Order."
 msgstr "Tous les articles ont déjà été transférés pour cet ordre de travail."
 
-#: erpnext/public/js/controllers/transaction.js:3036
+#: erpnext/public/js/controllers/transaction.js:3031
 msgid "All items in this document already have a linked Quality Inspection."
 msgstr "Tous les articles dans ce document sont déjà liés avec une inspection de la qualité."
 
@@ -10609,7 +10609,7 @@ msgstr "Paramètres des articles gérés par lot"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:89
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:115
-#: erpnext/public/js/controllers/transaction.js:2931
+#: erpnext/public/js/controllers/transaction.js:2926
 #: erpnext/public/js/utils/barcode_scanner.js:281
 #: erpnext/public/js/utils/serial_no_batch_selector.js:450
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
@@ -12358,7 +12358,7 @@ msgstr "Le paiement n'est possible qu'avec les {0} non facturés"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1570
 #: erpnext/controllers/accounts_controller.py:3644
-#: erpnext/public/js/controllers/accounts.js:123
+#: erpnext/public/js/controllers/accounts.js:120
 msgid "Can refer row only if the charge type is 'On Previous Row Amount' or 'Previous Row Total'"
 msgstr "Peut se référer à ligne seulement si le type de charge est 'Montant de la ligne précedente' ou 'Total des lignes précedente'"
 
@@ -12821,7 +12821,7 @@ msgstr "Impossible de réduire la quantité en dessous de la quantité commandé
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1583
 #: erpnext/controllers/accounts_controller.py:3659
-#: erpnext/public/js/controllers/accounts.js:140
+#: erpnext/public/js/controllers/accounts.js:137
 msgid "Cannot refer row number greater than or equal to current row number for this Charge type"
 msgstr "Impossible de se référer au numéro de la ligne supérieure ou égale au numéro de la ligne courante pour ce type de Charge"
 
@@ -12841,7 +12841,7 @@ msgstr "Impossible de sélectionner un groupe de clients de type Groupe. Veuille
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1754
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:1987
 #: erpnext/controllers/accounts_controller.py:3650
-#: erpnext/public/js/controllers/accounts.js:132
+#: erpnext/public/js/controllers/accounts.js:129
 #: erpnext/public/js/controllers/taxes_and_totals.js:590
 msgid "Cannot select charge type as 'On Previous Row Amount' or 'On Previous Row Total' for first row"
 msgstr "Impossible de sélectionner le type de charge comme étant «Le Montant de la Ligne Précédente» ou «Montant Total de la Ligne Précédente» pour la première ligne"
@@ -13555,7 +13555,7 @@ msgstr "Vérifiez la ligne {0} pour le compte {1} : Le tiers n'est autorisé que
 msgid "Check the current tax configuration for ambiguities, coverage gaps and parties without a tax category. Safe to run anytime — it never changes your data."
 msgstr "Vérifiez la configuration actuelle des taxes pour détecter les ambiguïtés, les lacunes de couverture et les parties sans catégorie de taxe. Peut être exécuté à tout moment — ne modifie jamais vos données."
 
-#: erpnext/public/js/controllers/transaction.js:2890
+#: erpnext/public/js/controllers/transaction.js:2885
 msgid "Check the rows you want to inspect, then click Create."
 msgstr "Cochez les lignes que vous souhaitez inspecter, puis cliquez sur Créer."
 
@@ -13640,7 +13640,7 @@ msgstr "Largeur du chèque"
 
 #. Label of the reference_date (Date) field in DocType 'Payment Entry'
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
-#: erpnext/public/js/controllers/transaction.js:2852
+#: erpnext/public/js/controllers/transaction.js:2847
 msgid "Cheque/Reference Date"
 msgstr "Chèque/Date de Référence"
 
@@ -13691,7 +13691,7 @@ msgstr "Nom du document enfant"
 
 #. Label of the child_row_reference (Data) field in DocType 'Quality
 #. Inspection'
-#: erpnext/public/js/controllers/transaction.js:2935
+#: erpnext/public/js/controllers/transaction.js:2930
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Child Row Reference"
 msgstr "Référence de ligne enfant"
@@ -16346,7 +16346,7 @@ msgid "Content Type"
 msgstr "Type de Contenu"
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:165
-#: erpnext/public/js/controllers/transaction.js:2866
+#: erpnext/public/js/controllers/transaction.js:2861
 #: erpnext/selling/doctype/quotation/quotation.js:408
 msgid "Continue"
 msgstr "Continuer"
@@ -17349,8 +17349,8 @@ msgstr "Cr"
 #: erpnext/public/js/communication.js:31
 #: erpnext/public/js/communication.js:41
 #: erpnext/public/js/controllers/transaction.js:389
-#: erpnext/public/js/controllers/transaction.js:2977
-#: erpnext/public/js/controllers/transaction.js:2987
+#: erpnext/public/js/controllers/transaction.js:2972
+#: erpnext/public/js/controllers/transaction.js:2982
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:28
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:737
 #: erpnext/regional/doctype/vat_configuration_item_tax_template/vat_configuration_item_tax_template.json
@@ -17967,7 +17967,7 @@ msgstr "Créez votre première tâche"
 msgid "Create your first timesheet"
 msgstr "Créez votre première feuille de temps"
 
-#: erpnext/public/js/controllers/transaction.js:2987
+#: erpnext/public/js/controllers/transaction.js:2982
 #, python-brace-format
 msgid "Create {0} Inspection(s)"
 msgstr "Créer {0} inspection(s)"
@@ -22328,7 +22328,7 @@ msgstr "Élimination de l'amortissement réalisée par rétrocession"
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:179
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:424
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:55
-#: erpnext/public/js/controllers/transaction.js:2929
+#: erpnext/public/js/controllers/transaction.js:2924
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:190
 #: erpnext/public/js/utils.js:907
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:905
@@ -25149,7 +25149,7 @@ msgstr "Vide"
 msgid "Ems(Pica)"
 msgstr "Cadratins (pica)"
 
-#: erpnext/public/js/controllers/transaction.js:3008
+#: erpnext/public/js/controllers/transaction.js:3003
 #, python-brace-format
 msgid "Enable <b>{0}</b> on the Item master to proceed with {1} inspection."
 msgstr "Activez <b>{0}</b> sur la fiche article pour procéder à l'inspection {1}."
@@ -27241,7 +27241,7 @@ msgid "Fetching Sales Orders..."
 msgstr "Récupération des commandes client..."
 
 #: erpnext/accounts/doctype/dunning/dunning.js:135
-#: erpnext/public/js/controllers/transaction.js:1621
+#: erpnext/public/js/controllers/transaction.js:1616
 msgid "Fetching exchange rates ..."
 msgstr "Récupération des taux de change..."
 
@@ -28319,7 +28319,7 @@ msgid "For reference"
 msgstr "Pour référence"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1605
-#: erpnext/public/js/controllers/accounts.js:224
+#: erpnext/public/js/controllers/accounts.js:221
 #, python-brace-format
 msgid "For row {0} in {1}. To include {2} in Item rate, rows {3} must also be included"
 msgstr "Pour la ligne {0} dans {1}. Pour inclure {2} dans le prix de l'article, les lignes {3} doivent également être incluses"
@@ -28350,7 +28350,7 @@ msgstr "Pour la commodité des clients, ces codes peuvent être utilisés dans d
 msgid "For the item {0}, the consumed quantity should be {1} according to the BOM {2}."
 msgstr "Pour l'article {0}, la quantité consommée devrait être {1} selon la nomenclature {2}."
 
-#: erpnext/public/js/controllers/transaction.js:1421
+#: erpnext/public/js/controllers/transaction.js:1416
 #, python-brace-format
 msgctxt "Clear payment terms template and/or payment schedule when due date is changed"
 msgid "For the new {0} to take effect, would you like to clear the current {1}?"
@@ -28480,7 +28480,7 @@ msgstr "Opportunité Frappe CRM"
 
 #: erpnext/crm/frappe_crm_api.py:169
 msgid "Frappe CRM data synchronization is not enabled on ERPNext. Contact System Manager of ERPNext."
-msgstr ""
+msgstr "La synchronisation des données avec Frappe CRM n'est pas activée sur ERPNext. Contactez le gestionnaire système d'ERPNext."
 
 #. Title of an incoterm
 #: erpnext/setup/doctype/incoterm/incoterms.csv:4
@@ -29457,7 +29457,7 @@ msgstr "Générer la facture au début de la période"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:471
 msgid "Generate Overview"
-msgstr ""
+msgstr "Générer un aperçu"
 
 #: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.js:82
 msgid "Generate SEPA Payments"
@@ -29480,7 +29480,7 @@ msgstr "Générer un fichier XML"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:467
 msgid "Generate a printable summary of the resulting VAT configuration."
-msgstr ""
+msgstr "Générer un récapitulatif imprimable de la configuration de TVA résultante."
 
 #. Description of a DocType
 #: erpnext/stock/doctype/packing_slip/packing_slip.json
@@ -29513,7 +29513,7 @@ msgstr "Généré"
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:4
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:5
 msgid "Generated on"
-msgstr ""
+msgstr "Généré le"
 
 #: erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.js:56
 msgid "Generating Master Production Schedule..."
@@ -29804,7 +29804,7 @@ msgstr "Obtenir les documents"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2676
 msgid "Get invoices"
-msgstr ""
+msgstr "Récupérer les factures"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:188
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:419
@@ -29838,7 +29838,7 @@ msgstr "Obtenir des articles de"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2696
 msgid "Get orders"
-msgstr ""
+msgstr "Récupérer les commandes"
 
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:71
 msgid "Get stops from"
@@ -30307,7 +30307,7 @@ msgstr "Grouper par fournisseur"
 #. Tool'
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "Group Mappings"
-msgstr ""
+msgstr "Mappages de groupes"
 
 #. Label of the group_name (Data) field in DocType 'Tax Withholding Group'
 #: erpnext/accounts/doctype/tax_withholding_group/tax_withholding_group.json
@@ -30327,7 +30327,7 @@ msgstr "Groupe d'éléments identiques"
 #. Mapping'
 #: erpnext/regional/doctype/vat_configuration_group_mapping/vat_configuration_group_mapping.json
 msgid "Group Type"
-msgstr ""
+msgstr "Type de groupe"
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:155
 #, python-brace-format
@@ -30979,13 +30979,13 @@ msgstr "Comment la règle de tarification est-elle appliquée ?"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2285
 msgid "How are you paying?"
-msgstr ""
+msgstr "Comment souhaitez-vous payer ?"
 
 #. Description of the 'Determination' (Table) field in DocType 'VAT
 #. Configuration Tool'
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "How each tax category selects its taxes and charges template (which provides the tax accounts on transactions; item tax templates then override the rates per item). The template's own tax category field is preferred; a Tax Rule is used when the same template serves several categories. Resolution order: Tax Rule, then template tax category, then the default template."
-msgstr ""
+msgstr "Méthode de résolution des catégories de taxes : comment chaque catégorie de taxe sélectionne son modèle de taxes et charges (qui fournit les comptes de taxes sur les transactions ; les modèles de taxes par article remplacent ensuite les taux par article). Le champ 'Catégorie de taxe' du modèle est privilégié ; une règle de taxe est utilisée lorsque le même modèle sert plusieurs catégories. Ordre de résolution : Règle de taxe, puis catégorie de taxe du modèle, puis modèle par défaut."
 
 #. Label of the frequency (Select) field in DocType 'Email Digest'
 #: erpnext/setup/doctype/email_digest/email_digest.json
@@ -30999,7 +30999,7 @@ msgstr "Nombre d'unités du produit final que cette nomenclature produit."
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2346
 msgid "How much?"
-msgstr ""
+msgstr "Combien ?"
 
 #. Description of the 'Update frequency of Project' (Select) field in DocType
 #. 'Buying Settings'
@@ -31023,7 +31023,7 @@ msgstr "Comment cette ligne obtient ses données"
 #. Configuration Determination'
 #: erpnext/regional/doctype/vat_configuration_determination/vat_configuration_determination.json
 msgid "How this tax category is resolved by the current configuration"
-msgstr ""
+msgstr "Comment cette catégorie de taxe est-elle résolue par la configuration actuelle"
 
 #. Description of the 'Value Type' (Select) field in DocType 'Financial Report
 #. Row'
@@ -31380,7 +31380,7 @@ msgstr "Si activé, le système autorisera les écritures de stock négatives po
 #. 'Batch'
 #: erpnext/stock/doctype/batch/batch.json
 msgid "If enabled, the system will allow negative stock entries for this batch, overriding the 'Allow negative stock for Batch' setting in Stock Settings. This may lead to incorrect valuation rates, so it is recommended to avoid using this option."
-msgstr ""
+msgstr "Si activé, le système autorisera des écritures de stock négatives pour ce lot, en contournant le paramètre 'Autoriser le stock négatif pour le lot' dans les Paramètres de stock. Cela peut entraîner des taux d'évaluation incorrects, il est donc recommandé d'éviter cette option."
 
 #. Description of the 'Allow UOM with conversion rate defined in Item' (Check)
 #. field in DocType 'Stock Settings'
@@ -31607,7 +31607,7 @@ msgstr "Si deux règles de tarification ou plus sont trouvées selon les conditi
 #. 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json
 msgid "If unchecked, generated sales invoices are left as draft instead of being submitted automatically."
-msgstr ""
+msgstr "Si cette case n'est pas cochée, les factures de vente générées restent en brouillon au lieu d'être soumises automatiquement."
 
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.js:31
 msgid "If unlimited expiry for the Loyalty Points, keep the Expiry Duration empty or 0."
@@ -32044,7 +32044,7 @@ msgstr "Aperçu du journal d'import"
 #. Import'
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json
 msgid "Import MT940 Format"
-msgstr ""
+msgstr "Importer le format MT940"
 
 #. Label of the import_preview (HTML) field in DocType 'Bank Statement Import'
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json
@@ -33459,7 +33459,7 @@ msgstr "Historique de Travail Interne"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2292
 msgid "Internal transfer"
-msgstr ""
+msgstr "Transfert interne"
 
 #: erpnext/controllers/stock_controller.py:1585
 msgid "Internal transfers can only be done in company's default currency"
@@ -33526,7 +33526,7 @@ msgstr "Compte bancaire invalide"
 msgid "Invalid Barcode. There is no Item attached to this barcode."
 msgstr "Code barre invalide. Il n'y a aucun article attaché à ce code barre"
 
-#: erpnext/public/js/controllers/transaction.js:3222
+#: erpnext/public/js/controllers/transaction.js:3217
 msgid "Invalid Blanket Order for the selected Customer and Item"
 msgstr "Commande avec limites non valide pour le client et l'article sélectionnés"
 
@@ -34080,7 +34080,7 @@ msgstr "Les factures et paiements ont été récupérés et alloués"
 
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:125
 msgid "Invoices with manual taxes"
-msgstr ""
+msgstr "Factures avec taxes manuelles"
 
 #. Name of a Workspace
 #. Label of a Desktop Icon
@@ -34896,7 +34896,7 @@ msgstr "Date d'émission"
 msgid "It can take upto few hours for accurate stock values to be visible after merging items."
 msgstr "Il peut s'écouler quelques heures avant que les valeurs exactes des stocks soient visibles après la fusion des articles."
 
-#: erpnext/public/js/controllers/transaction.js:2566
+#: erpnext/public/js/controllers/transaction.js:2561
 msgid "It is needed to fetch Item Details."
 msgstr "C'est nécessaire pour récupérer les détails de l'article."
 
@@ -35290,7 +35290,7 @@ msgstr "Article du Panier"
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:86
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:119
 #: erpnext/projects/doctype/timesheet/timesheet.js:221
-#: erpnext/public/js/controllers/transaction.js:2906
+#: erpnext/public/js/controllers/transaction.js:2901
 #: erpnext/public/js/stock_reservation.js:112
 #: erpnext/public/js/stock_reservation.js:318
 #: erpnext/public/js/utils.js:599
@@ -35599,7 +35599,7 @@ msgstr "Remplacement du groupe d'articles"
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:418
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "Item Group Taxes"
-msgstr ""
+msgstr "Taxes par groupe d'articles"
 
 #: erpnext/setup/doctype/item_group/item_group.js:82
 #: erpnext/startup/boot.py:81
@@ -35613,7 +35613,7 @@ msgstr "Le Groupe d'articles n'est pas mentionné dans la fiche de l'article pou
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:948
 msgid "Item Group tree is broken"
-msgstr ""
+msgstr "L'arborescence du groupe d'articles est corrompue"
 
 #. Option for the 'Based On' (Select) field in DocType 'Authorization Rule'
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.json
@@ -35808,7 +35808,7 @@ msgstr "Fabricant d'article"
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:371
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:92
 #: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.py:138
-#: erpnext/public/js/controllers/transaction.js:2912
+#: erpnext/public/js/controllers/transaction.js:2907
 #: erpnext/public/js/utils.js:852
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order/sales_order.js:1317
@@ -36111,12 +36111,12 @@ msgstr "Détail du modèle de taxes par article"
 #. Tool'
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "Item Tax Templates"
-msgstr ""
+msgstr "Modèles de taxes par article"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:150
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:395
 msgid "Item Taxes"
-msgstr ""
+msgstr "Taxes par article"
 
 #. Label of the production_item (Link) field in DocType 'Work Order'
 #: erpnext/manufacturing/doctype/work_order/work_order.json
@@ -36305,11 +36305,11 @@ msgstr "Le taux de valorisation de l'article a été mis à 0 car la case 'Autor
 
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:51
 msgid "Item tax coverage"
-msgstr ""
+msgstr "Couverture de taxe par article"
 
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:80
 msgid "Item tax templates that never apply"
-msgstr ""
+msgstr "Modèles de taxes par article qui ne s'appliquent jamais"
 
 #. Label of the item (Link) field in DocType 'BOM'
 #. Label of the finished_good (Link) field in DocType 'Job Card'
@@ -36669,7 +36669,7 @@ msgstr "Les articles ne peuvent pas être mis à jour car une commande de sous-t
 
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:134
 msgid "Items defining their own taxes override the item group configuration."
-msgstr ""
+msgstr "Les articles définissant leurs propres taxes remplacent la configuration du groupe d'articles."
 
 #: erpnext/selling/doctype/sales_order/sales_order.js:1510
 msgid "Items for Raw Material Request"
@@ -36677,7 +36677,7 @@ msgstr "Articles pour demande de matières premières"
 
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:73
 msgid "Items inherit the taxes of their item group unless they define their own."
-msgstr ""
+msgstr "Les articles héritent des taxes de leur groupe d'articles sauf s'ils définissent leurs propres taxes."
 
 #: erpnext/selling/page/point_of_sale/pos_item_selector.js:110
 msgid "Items not found."
@@ -37354,7 +37354,7 @@ msgstr "Grand"
 #. Tool'
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "Last Analysis"
-msgstr ""
+msgstr "Dernière analyse"
 
 #. Label of the carbon_check_date (Date) field in DocType 'Vehicle'
 #: erpnext/setup/doctype/vehicle/vehicle.json
@@ -38649,7 +38649,7 @@ msgstr "Code article principal"
 
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:11
 msgid "Main VAT Rate"
-msgstr ""
+msgstr "Taux de TVA principal"
 
 #: erpnext/assets/doctype/asset/asset.js:138
 msgid "Maintain Asset"
@@ -39057,8 +39057,8 @@ msgstr "Mandat"
 #: erpnext/manufacturing/doctype/bom/bom.js:730
 #: erpnext/manufacturing/doctype/bom/bom.py:281
 #: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py:74
-#: erpnext/public/js/controllers/accounts.js:297
-#: erpnext/public/js/controllers/transaction.js:3378
+#: erpnext/public/js/controllers/accounts.js:294
+#: erpnext/public/js/controllers/transaction.js:3373
 #: erpnext/public/js/utils/party.js:344
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:162
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:204
@@ -39397,7 +39397,7 @@ msgstr "Chargé de production"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:353
 msgid "Map each country to a tax category, flag VAT inclusive groups, then assign the categories to existing customers, suppliers and addresses."
-msgstr ""
+msgstr "Associez chaque pays à une catégorie de taxe, activez les groupes TVA inclus, puis attribuez les catégories aux clients, fournisseurs et adresses existants."
 
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js:106
 msgid "Mapping Subcontracting Inward Order ..."
@@ -39528,7 +39528,7 @@ msgstr "Fermer"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2574
 msgid "Mark this payment as reconciled"
-msgstr ""
+msgstr "Marquer ce paiement comme rapproché"
 
 #. Option for the 'Calculate item price based on' (Select) field in DocType
 #. 'Selling Settings'
@@ -39660,7 +39660,7 @@ msgstr "Rapprocher ou créer"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2365
 msgid "Match this payment to invoices, then confirm."
-msgstr ""
+msgstr "Associez ce paiement aux factures, puis confirmez."
 
 #. Label of the transfer_match_days (Int) field in DocType 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
@@ -40216,7 +40216,7 @@ msgstr "Quantité maximale d'échantillon pouvant être conservée"
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:20
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:39
 msgid "Mechanism"
-msgstr ""
+msgstr "Mécanisme"
 
 #. Label of the utm_medium (Link) field in DocType 'POS Invoice'
 #. Label of the utm_medium (Link) field in DocType 'POS Profile'
@@ -41640,7 +41640,7 @@ msgstr "Nanoseconde"
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:569
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:579
 msgid "National"
-msgstr ""
+msgstr "National"
 
 #. Option for the 'Fuel Type' (Select) field in DocType 'Vehicle'
 #: erpnext/setup/doctype/vehicle/vehicle.json
@@ -41656,7 +41656,7 @@ msgstr "Analyse des besoins"
 #. Determination'
 #: erpnext/regional/doctype/vat_configuration_determination/vat_configuration_determination.json
 msgid "Needs VAT Inclusive Variant"
-msgstr ""
+msgstr "Nécessite une variante TVA incluse"
 
 #. Name of a report
 #: erpnext/stock/report/negative_batch_report/negative_batch_report.json
@@ -42302,7 +42302,7 @@ msgstr "Le prochain email sera envoyé le :"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:265
 msgid "Next →"
-msgstr ""
+msgstr "Suivant →"
 
 #. Option for the 'Frozen' (Select) field in DocType 'Account'
 #. Option for the 'Is Opening' (Select) field in DocType 'GL Entry'
@@ -42408,7 +42408,7 @@ msgstr "Aucun impact sur le grand livre comptable"
 #: erpnext/regional/france/taxes.py:112
 #, python-brace-format
 msgid "No Item Tax Template is defined for the following tax categories: {0}"
-msgstr ""
+msgstr "Aucun modèle de taxe par article n'est défini pour les catégories de taxes suivantes : {0}"
 
 #: erpnext/stock/get_item_details.py:365
 #, python-brace-format
@@ -42551,11 +42551,11 @@ msgstr "Aucune entrée de prix active pour cette liste."
 
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:69
 msgid "No active tax category is configured yet."
-msgstr ""
+msgstr "Aucune catégorie de taxe active n'est configurée pour l'instant."
 
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:9
 msgid "No active tax category is configured. Run the analysis and create tax categories (step 1) to enable item level tax determination."
-msgstr ""
+msgstr "Aucune catégorie de taxe active n'est configurée. Exécutez l'analyse et créez des catégories de taxes (étape 1) pour activer la détermination des taxes au niveau des articles."
 
 #: erpnext/stock/doctype/item_variant_settings/item_variant_settings.js:46
 msgid "No additional fields available"
@@ -42597,11 +42597,11 @@ msgstr "Aucun contact avec des identifiants de messagerie trouvés."
 
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:28
 msgid "No country has a default tax category yet."
-msgstr ""
+msgstr "Aucun pays n'a encore de catégorie de taxe par défaut."
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:205
 msgid "No data available"
-msgstr ""
+msgstr "Aucune donnée disponible"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:30
 msgid "No data available for this period"
@@ -42674,7 +42674,7 @@ msgstr "Aucune facture liée"
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2390
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2687
 msgid "No invoices selected yet."
-msgstr ""
+msgstr "Aucune facture sélectionnée pour l'instant."
 
 #: erpnext/controllers/subcontracting_controller.py:1394
 msgid "No item available for transfer."
@@ -42705,7 +42705,7 @@ msgstr "Aucune fiche de travail pour l'instant."
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:204
 msgid "No match for your search"
-msgstr ""
+msgstr "Aucun résultat trouvé pour votre recherche"
 
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1136
 msgid "No matches occurred via auto reconciliation"
@@ -42960,7 +42960,7 @@ msgstr "Aucune tâche liée à ce projet pour le moment."
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:1314
 msgid "No taxes template can be determined"
-msgstr ""
+msgstr "Aucun modèle de taxe ne peut être déterminé"
 
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:379
 msgid "No time recorded yet for this job card."
@@ -43239,7 +43239,7 @@ msgstr "Non autorisé à créer des commandes d'achat"
 
 #: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js:33
 msgid "Not used"
-msgstr ""
+msgstr "Non utilisé"
 
 #. Label of the note (Text Editor) field in DocType 'CRM Note'
 #. Label of the note (Text Editor) field in DocType 'Timesheet'
@@ -43359,7 +43359,7 @@ msgstr "Aucun compte défini comme inclus dans la marge brute"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:49
 msgid "Nothing to apply. Run the proposal step first."
-msgstr ""
+msgstr "Rien à appliquer. Exécutez d'abord l'étape de proposition."
 
 #: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:174
 #, python-brace-format
@@ -43372,7 +43372,7 @@ msgstr "Rien à afficher"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:788
 msgid "Nothing to update"
-msgstr ""
+msgstr "Rien à mettre à jour"
 
 #. Label of the notice_number_of_days (Int) field in DocType 'Employee'
 #: erpnext/setup/doctype/employee/employee.json
@@ -43523,7 +43523,7 @@ msgstr "Nombre de jours pour faire correspondre les virements"
 #. Configuration Tool'
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "Number of months of submitted invoices used to analyze the current configuration"
-msgstr ""
+msgstr "Nombre de mois de factures soumises utilisés pour analyser la configuration actuelle"
 
 #: erpnext/accounts/doctype/account/account_tree.js:132
 msgid "Number of new Account, it will be included in the account name as a prefix"
@@ -43583,7 +43583,7 @@ msgstr "Erreur de lecture du fichier OFX. Veuillez vérifier vos journaux d'erre
 
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:34
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #. Label of the objective (Text) field in DocType 'Quality Goal Objective'
 #. Label of the objective (Text) field in DocType 'Quality Review Objective'
@@ -43818,7 +43818,7 @@ msgstr "Une fois que l'ordre de travail est fermé, il ne peut pas être ré-ouv
 #. Configuration Tool'
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "One Item Tax Template per VAT rate found in your invoices, covering both the sales and purchase VAT accounts."
-msgstr ""
+msgstr "Un modèle de taxe par article pour chaque taux de TVA présent dans vos factures, couvrant à la fois les comptes de TVA ventes et achats."
 
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.js:39
 msgid "One customer can be part of only single Loyalty Program."
@@ -43960,7 +43960,7 @@ msgstr ""
 #. 'Repost Item Valuation'
 #: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json
 msgid "Only works for Purchase Receipt, Purchase Invoice and Stock Entry"
-msgstr ""
+msgstr "Fonctionne uniquement pour Réception d'achat, Facture d'achat et Entrée de stock"
 
 #: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py:43
 #, python-brace-format
@@ -45250,7 +45250,7 @@ msgstr "Sortants à allouer"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:574
 msgid "Outside EU / Export"
-msgstr ""
+msgstr "Hors UE / Export"
 
 #. Label of the outstanding (Currency) field in DocType 'Overdue Payment'
 #. Label of the outstanding_amount (Currency) field in DocType 'Payment Entry
@@ -45365,7 +45365,7 @@ msgstr "Commande sortante"
 
 #: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js:30
 msgid "Over"
-msgstr ""
+msgstr "Dépassement"
 
 #. Label of the over_billing_allowance (Currency) field in DocType 'Accounts
 #. Settings'
@@ -45542,7 +45542,7 @@ msgstr "Vue d'ensemble"
 #. 'VAT Configuration Tool'
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "Overwrite tax categories already set on parties and addresses"
-msgstr ""
+msgstr "Écraser les catégories de taxes déjà définies sur les tiers et adresses"
 
 #. Option for the 'Permanent Address Is' (Select) field in DocType 'Employee'
 #. Option for the 'Current Address Is' (Select) field in DocType 'Employee'
@@ -45584,7 +45584,7 @@ msgstr "PCV"
 #. Label of the pcv_job_timeout (Int) field in DocType 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "PCV Job Timeout (seconds)"
-msgstr ""
+msgstr "Délai d'attente de la tâche PCV (secondes)"
 
 #: erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.js:35
 msgid "PCV Paused"
@@ -46205,7 +46205,7 @@ msgstr "Le Montant payé + Montant Repris ne peut pas être supérieur au Total 
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2348
 msgid "Paid from"
-msgstr ""
+msgstr "Payé depuis"
 
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:414
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2349
@@ -46583,7 +46583,7 @@ msgstr "Partiellement réservé"
 #. Option for the 'Status' (Select) field in DocType 'Job Card'
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 msgid "Partially Transferred"
-msgstr ""
+msgstr "Partiellement transféré"
 
 #. Option for the 'Status' (Select) field in DocType 'Stock Reservation Entry'
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
@@ -47134,7 +47134,7 @@ msgstr "Payer immédiatement"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2581
 msgid "Pay to"
-msgstr ""
+msgstr "Payer à"
 
 #. Option for the 'Account Type' (Select) field in DocType 'Account'
 #. Option for the 'Account Type' (Select) field in DocType 'Payment Ledger
@@ -47857,7 +47857,7 @@ msgstr "Paiement pour {0} {1} ne peut pas être supérieur à Encours {2}"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2653
 msgid "Payment allocation"
-msgstr ""
+msgstr "Affectation du paiement"
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:814
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:833
@@ -47920,7 +47920,7 @@ msgstr "La demande paiement a échoué"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2205
 msgid "Payment steps"
-msgstr ""
+msgstr "Étapes de paiement"
 
 #: erpnext/accounts/doctype/payment_request/payment_request.js:181
 msgid "Payment successfully initialized"
@@ -48700,11 +48700,11 @@ msgstr "Sélectionner un n° de série / lot"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationMatchingBox.vue:7
 msgid "Pick the documents that match the selected transaction"
-msgstr ""
+msgstr "Sélectionnez les documents correspondant à la transaction sélectionnée"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2285
 msgid "Pick the kind of payment, then the basics."
-msgstr ""
+msgstr "Choisissez le type de paiement, puis les informations de base."
 
 #. Name of a DocType
 #: erpnext/selling/doctype/pick_up_location/pick_up_location.json
@@ -49144,7 +49144,7 @@ msgstr "Veuillez ajouter au moins un numéro de série / lot"
 
 #: erpnext/crm/doctype/crm_settings/crm_settings.py:52
 msgid "Please add atleast one user on Allowed Users to allow Data Synchronization from Frappe CRM site."
-msgstr ""
+msgstr "Veuillez ajouter au moins un utilisateur dans 'Utilisateurs autorisés' pour permettre la synchronisation des données depuis le site Frappe CRM."
 
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:519
 msgid "Please add objectives to this goal before creating a review."
@@ -49330,11 +49330,11 @@ msgstr "Veuillez créer une réception ou une facture d'achat pour l'article {0}
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:883
 msgid "Please create the Item Tax Templates first"
-msgstr ""
+msgstr "Veuillez d'abord créer les modèles de taxes sur les articles"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:636
 msgid "Please create the Tax Categories first (step 1)"
-msgstr ""
+msgstr "Veuillez d'abord créer les catégories de taxes (étape 1)"
 
 #: erpnext/accounts/doctype/subscription/subscription_transaction.py:375
 msgid "Please define a default company bank account"
@@ -49443,7 +49443,7 @@ msgstr "Veuillez entrer un Compte de Charges"
 msgid "Please enter Item Code to get Batch Number"
 msgstr "Veuillez entrer le Code d'Article pour obtenir le Numéro de Lot"
 
-#: erpnext/public/js/controllers/transaction.js:3079
+#: erpnext/public/js/controllers/transaction.js:3074
 msgid "Please enter Item Code to get batch no"
 msgstr "Veuillez entrer le Code d'Article pour obtenir n° de lot"
 
@@ -49637,7 +49637,7 @@ msgstr "Veuillez indiquer la nomenclature actuelle et la nouvelle nomenclature p
 
 #: erpnext/accounts/utils.py:2846
 msgid "Please provide a Bank Charges account to record bank charges."
-msgstr ""
+msgstr "Veuillez fournir un compte de frais bancaires pour enregistrer les frais bancaires."
 
 #: erpnext/selling/doctype/installation_note/installation_note.py:120
 msgid "Please pull items from Delivery Note"
@@ -49687,7 +49687,7 @@ msgstr "Veuillez revoir la configuration {0} et terminer toutes les activités d
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:1579
 msgid "Please run the analysis first"
-msgstr ""
+msgstr "Veuillez d'abord exécuter l'analyse"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.js:12
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.js:28
@@ -49739,8 +49739,8 @@ msgid "Please select Category first"
 msgstr "Veuillez d'abord sélectionner une Catégorie"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1561
-#: erpnext/public/js/controllers/accounts.js:114
-#: erpnext/public/js/controllers/accounts.js:165
+#: erpnext/public/js/controllers/accounts.js:111
+#: erpnext/public/js/controllers/accounts.js:162
 msgid "Please select Charge Type first"
 msgstr "Veuillez d'abord sélectionner le Type de Facturation"
 
@@ -49855,8 +49855,8 @@ msgstr "Veuillez sélectionner une Société"
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:295
 #: erpnext/manufacturing/doctype/bom/bom.js:730
 #: erpnext/manufacturing/doctype/bom/bom.py:281
-#: erpnext/public/js/controllers/accounts.js:297
-#: erpnext/public/js/controllers/transaction.js:3378
+#: erpnext/public/js/controllers/accounts.js:294
+#: erpnext/public/js/controllers/transaction.js:3373
 msgid "Please select a Company first."
 msgstr "Veuillez d'abord sélectionner une société."
 
@@ -50313,7 +50313,7 @@ msgstr "Veuillez sélectionner un centre de coûts pour l'actif ou une définir 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:457
 #, python-brace-format
 msgid "Please set a bank charges account or a Fee Account on the Mode of Payment {0}"
-msgstr ""
+msgstr "Veuillez définir un compte de frais bancaires ou un compte de frais sur le mode de paiement {0}"
 
 #: erpnext/projects/doctype/project/project.py:798
 #: erpnext/setup/doctype/employee/employee.py:391
@@ -50422,7 +50422,7 @@ msgstr "Veuillez définir l'un des éléments suivants:"
 msgid "Please set opening number of booked depreciations"
 msgstr "Veuillez saisir le nombre de d'amortissement déjà comptabilisés à la création de l'actif"
 
-#: erpnext/public/js/controllers/transaction.js:2739
+#: erpnext/public/js/controllers/transaction.js:2734
 msgid "Please set recurring after saving"
 msgstr "Veuillez définir la récurrence après avoir sauvegardé"
 
@@ -50516,7 +50516,7 @@ msgstr "Veuillez définir et activer un groupe de compte associé au type de com
 msgid "Please share this email with your support team so that they can find and fix the issue."
 msgstr "Veuillez partager cet email avec votre équipe support pour qu'ils puissent résoudre le problème."
 
-#: erpnext/public/js/controllers/transaction.js:2562
+#: erpnext/public/js/controllers/transaction.js:2557
 msgid "Please specify"
 msgstr "Veuillez préciser"
 
@@ -50531,7 +50531,7 @@ msgid "Please specify Company to proceed"
 msgstr "Veuillez spécifier la Société pour continuer"
 
 #: erpnext/controllers/accounts_controller.py:3655
-#: erpnext/public/js/controllers/accounts.js:137
+#: erpnext/public/js/controllers/accounts.js:134
 #, python-brace-format
 msgid "Please specify a valid Row ID for row {0} in table {1}"
 msgstr "Veuillez spécifier un N° de Ligne valide pour la ligne {0} de la table {1}"
@@ -51448,7 +51448,7 @@ msgstr "Prix par unité (Unité de mesure de stock)"
 
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:41
 msgid "Prices"
-msgstr ""
+msgstr "Prix"
 
 #. Label of the prices_html (HTML) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
@@ -51775,7 +51775,7 @@ msgstr "Langue d'impression"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:476
 msgid "Print Overview"
-msgstr ""
+msgstr "Aperçu de l'impression"
 
 #. Label of the preferences (Section Break) field in DocType 'Process Statement
 #. Of Accounts'
@@ -52180,7 +52180,7 @@ msgstr "Fichiers XML en cours d'analyse"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:31
 msgid "Processing..."
-msgstr ""
+msgstr "Traitement en cours..."
 
 #: erpnext/buying/doctype/supplier/supplier_dashboard.py:14
 msgid "Procurement"
@@ -53063,23 +53063,23 @@ msgstr "Proposition / devis"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:359
 msgid "Propose Country Mappings"
-msgstr ""
+msgstr "Proposer des correspondances de pays"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:450
 msgid "Propose Determination"
-msgstr ""
+msgstr "Proposer une détermination"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:421
 msgid "Propose Item Group Taxes"
-msgstr ""
+msgstr "Proposer des taxes par groupe d'articles"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:402
 msgid "Propose Item Tax Templates"
-msgstr ""
+msgstr "Proposer des modèles de taxes sur les articles"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:331
 msgid "Propose Tax Categories"
-msgstr ""
+msgstr "Proposer des catégories de taxes"
 
 #. Option for the 'Status' (Select) field in DocType 'VAT Configuration Country
 #. Mapping'
@@ -53100,13 +53100,13 @@ msgstr ""
 #: erpnext/regional/doctype/vat_configuration_item_tax_template/vat_configuration_item_tax_template.json
 #: erpnext/regional/doctype/vat_configuration_tax_category/vat_configuration_tax_category.json
 msgid "Proposed"
-msgstr ""
+msgstr "Proposé"
 
 #. Label of the proposed_name (Data) field in DocType 'VAT Configuration Tax
 #. Category'
 #: erpnext/regional/doctype/vat_configuration_tax_category/vat_configuration_tax_category.json
 msgid "Proposed Name"
-msgstr ""
+msgstr "Nom proposé"
 
 #. Label of the prorate_last_invoice (Check) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json
@@ -53969,7 +53969,7 @@ msgstr "Acheteur"
 #: erpnext/regional/doctype/vat_configuration_item_tax_template/vat_configuration_item_tax_template.json
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:78
 msgid "Purchase VAT Account"
-msgstr ""
+msgstr "Compte de TVA à l'achat"
 
 #: erpnext/buying/report/purchase_order_trends/purchase_order_trends.py:57
 msgid "Purchase Value"
@@ -54559,7 +54559,7 @@ msgstr "Inspection de la Qualité"
 msgid "Quality Inspection Analysis"
 msgstr "Analyse des contrôles qualité"
 
-#: erpnext/public/js/controllers/transaction.js:3007
+#: erpnext/public/js/controllers/transaction.js:3002
 msgid "Quality Inspection Not Configured"
 msgstr "Contrôle qualité non configuré"
 
@@ -55990,7 +55990,7 @@ msgstr "Recalculer les prix unitaires d'entrée/sortie"
 #. Item Valuation'
 #: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json
 msgid "Recalculate Valuation Rate"
-msgstr ""
+msgstr "Recalculer le taux d'évaluation"
 
 #. Option for the 'Status' (Select) field in DocType 'Asset'
 #. Option for the 'Purpose' (Select) field in DocType 'Asset Movement'
@@ -56092,7 +56092,7 @@ msgstr "Recevoir"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2581
 msgid "Receive from"
-msgstr ""
+msgstr "Reçu de"
 
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Entry'
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Entry Type'
@@ -56208,7 +56208,7 @@ msgstr "Ecritures de stocks reçus"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2360
 msgid "Received amount"
-msgstr ""
+msgstr "Montant reçu"
 
 #. Label of the received_and_accepted (Section Break) field in DocType
 #. 'Purchase Receipt Item'
@@ -56455,12 +56455,12 @@ msgstr "Enregistrer le paiement"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:134
 #: erpnext/public/js/accounts/quick_payment_panel.js:175
 msgid "Record Receipt"
-msgstr ""
+msgstr "Enregistrer la réception"
 
 #: erpnext/public/js/accounts/quick_payment_panel.js:87
 #: erpnext/public/js/accounts/quick_payment_panel.js:175
 msgid "Record Refund"
-msgstr ""
+msgstr "Enregistrer le remboursement"
 
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:476
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:569
@@ -56794,7 +56794,7 @@ msgstr "Référence #{0} datée du {1}"
 msgid "Reference Date"
 msgstr "Date de référence"
 
-#: erpnext/public/js/controllers/transaction.js:2865
+#: erpnext/public/js/controllers/transaction.js:2860
 msgid "Reference Date for Early Payment Discount"
 msgstr "Date de référence pour les remises pour paiement anticipé"
 
@@ -57023,7 +57023,7 @@ msgstr "Type de référence"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2374
 msgid "Reference date"
-msgstr ""
+msgstr "Date de référence"
 
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:906
 msgid "Reference date does not match the selected transaction"
@@ -57057,7 +57057,7 @@ msgstr "La référence correspond partiellement à la transaction sélectionnée
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2373
 msgid "Reference number"
-msgstr ""
+msgstr "Numéro de référence"
 
 #. Description of the 'Invoice Number' (Data) field in DocType 'Opening Invoice
 #. Creation Tool Item'
@@ -57142,7 +57142,7 @@ msgstr "Rafraîchir Plaid"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:116
 msgid "Refund"
-msgstr ""
+msgstr "Remboursement"
 
 #: erpnext/stock/reorder_item.py:390
 msgid "Regards,"
@@ -58488,7 +58488,7 @@ msgstr "Temps de résolution"
 
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:14
 msgid "Resolution order: Tax Rule, then the template carrying the tax category, then the default template."
-msgstr ""
+msgstr "Ordre de résolution : Règle fiscale, puis le modèle portant la catégorie de taxe, puis le modèle par défaut."
 
 #. Label of the resolutions (Table) field in DocType 'Quality Action'
 #: erpnext/quality_management/doctype/quality_action/quality_action.json
@@ -58519,7 +58519,7 @@ msgstr "Résolu Par"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:1319
 msgid "Resolved only through the default template fallback"
-msgstr ""
+msgstr "Résolu uniquement via la solution de secours du modèle par défaut"
 
 #. Label of the response_by (Datetime) field in DocType 'Issue'
 #: erpnext/support/doctype/issue/issue.json
@@ -60254,22 +60254,22 @@ msgstr "Ligne #{0} : Vous devez sélectionner un actif immobilisé pour l'articl
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:1247
 #, python-brace-format
 msgid "Row #{0}: a conflicting Tax Rule already exists for {1} / {2}"
-msgstr ""
+msgstr "Ligne #{0} : une règle fiscale conflictuelle existe déjà pour {1} / {2}"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:1205
 #, python-brace-format
 msgid "Row #{0}: template {1} already carries tax category {2}. Use a Tax Rule instead."
-msgstr ""
+msgstr "Ligne #{0} : le modèle {1} porte déjà la catégorie de taxe {2}. Utilisez une règle fiscale à la place."
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:1218
 #, python-brace-format
 msgid "Row #{0}: {1}"
-msgstr ""
+msgstr "Ligne #{0} : {1}"
 
 #: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:141
 #, python-brace-format
 msgid "Row #{0}: {1} account is not of type {2}"
-msgstr ""
+msgstr "Ligne #{0} : le compte {1} n'est pas de type {2}"
 
 #: erpnext/public/js/controllers/buying.js:270
 #, python-brace-format
@@ -60993,11 +60993,11 @@ msgstr "Règles à faire correspondre avec la description de la transaction"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:308
 msgid "Run Analysis"
-msgstr ""
+msgstr "Exécuter l'analyse"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:288
 msgid "Run Diagnostics"
-msgstr ""
+msgstr "Exécuter le diagnostic"
 
 #: banking/src/components/features/Settings/Rules/RuleList.tsx:75
 msgid "Run Rules"
@@ -61022,7 +61022,7 @@ msgstr "Exécuter les règles sur les transactions non rapprochées qui n'ont pa
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:495
 msgid "Run the analysis to get an overview of your current tax configuration."
-msgstr ""
+msgstr "Exécutez l'analyse pour obtenir un aperçu de votre configuration fiscale actuelle."
 
 #. Option for the 'Status' (Select) field in DocType 'Process Payment
 #. Reconciliation'
@@ -62220,7 +62220,7 @@ msgstr "Commercial"
 #: erpnext/regional/doctype/vat_configuration_item_tax_template/vat_configuration_item_tax_template.json
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:77
 msgid "Sales VAT Account"
-msgstr ""
+msgstr "Compte de TVA à la vente"
 
 #: erpnext/selling/report/sales_order_trends/sales_order_trends.py:55
 msgid "Sales Value"
@@ -62306,7 +62306,7 @@ msgstr "Entrepôt de stockage des échantillons"
 
 #. Label of the sample_size (Float) field in DocType 'Quality Inspection'
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:93
-#: erpnext/public/js/controllers/transaction.js:2925
+#: erpnext/public/js/controllers/transaction.js:2920
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Sample Size"
 msgstr "Taille de l'échantillon"
@@ -62376,7 +62376,7 @@ msgstr "Enregistrer l'écriture de paiement"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2260
 msgid "Save draft"
-msgstr ""
+msgstr "Enregistrer le brouillon"
 
 #: banking/src/components/features/Settings/KeyboardShortcuts.tsx:47
 msgid "Save the currently opened form"
@@ -62742,11 +62742,11 @@ msgstr "Rechercher une société..."
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:29
 msgid "Search description, reference or party"
-msgstr ""
+msgstr "Rechercher une description, référence ou tiers"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationMatchingBox.vue:29
 msgid "Search party, reference or amount"
-msgstr ""
+msgstr "Rechercher un tiers, une référence ou un montant"
 
 #: erpnext/www/support/index.html:26
 msgid "Search the docs (Press / to focus)"
@@ -62998,7 +62998,7 @@ msgstr "Sélectionner des articles"
 msgid "Select Items based on Delivery Date"
 msgstr "Sélectionnez les articles en fonction de la date de livraison"
 
-#: erpnext/public/js/controllers/transaction.js:2951
+#: erpnext/public/js/controllers/transaction.js:2946
 msgid "Select Items for Quality Inspection"
 msgstr "Sélectionnez des articles pour l'inspection de la qualité"
 
@@ -63104,12 +63104,12 @@ msgstr "Sélectionnez les entrepôts pour obtenir le stock pour la planification
 #: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js:111
 #: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js:207
 msgid "Select a BOM to load actual consumption."
-msgstr ""
+msgstr "Sélectionnez une Nomenclature pour charger la consommation réelle."
 
 #: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js:110
 #: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js:183
 msgid "Select a BOM to load the definition."
-msgstr ""
+msgstr "Sélectionnez une Nomenclature pour charger la définition."
 
 #: erpnext/public/js/communication.js:80
 msgid "Select a Company"
@@ -63797,7 +63797,7 @@ msgstr "Paramètres des articles gérés par série"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:74
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:114
-#: erpnext/public/js/controllers/transaction.js:2930
+#: erpnext/public/js/controllers/transaction.js:2925
 #: erpnext/public/js/utils/serial_no_batch_selector.js:433
 #: erpnext/selling/doctype/installation_note_item/installation_note_item.json
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
@@ -64498,12 +64498,12 @@ msgid "Service Stop Date"
 msgstr "Date d'arrêt du service"
 
 #: erpnext/accounts/deferred_revenue.py:44
-#: erpnext/public/js/controllers/transaction.js:1805
+#: erpnext/public/js/controllers/transaction.js:1800
 msgid "Service Stop Date cannot be after Service End Date"
 msgstr "La date d'arrêt du service ne peut pas être postérieure à la date de fin du service"
 
 #: erpnext/accounts/deferred_revenue.py:41
-#: erpnext/public/js/controllers/transaction.js:1802
+#: erpnext/public/js/controllers/transaction.js:1797
 msgid "Service Stop Date cannot be before Service Start Date"
 msgstr "La date d'arrêt du service ne peut pas être antérieure à la date de début du service"
 
@@ -72180,7 +72180,7 @@ msgstr "Les montants de retrait ou de dépôt — requis uniquement s'il n'y a p
 msgid "The {0} ({1}) must be equal to {2} ({3})"
 msgstr "Le {0} ({1}) doit être égal à {2} ({3})"
 
-#: erpnext/public/js/controllers/transaction.js:3436
+#: erpnext/public/js/controllers/transaction.js:3431
 #, python-brace-format
 msgid "The {0} contains Unit Price Items."
 msgstr "La {0} contient des articles à prix unitaire."
@@ -77747,7 +77747,7 @@ msgstr "Taux de valorisation de l'article d'après la facture de vente (Seulemen
 msgid "Valuation type charges can not be marked as Inclusive"
 msgstr "Les charges de type Valorisation ne peuvent pas avoir de taxe incluse dans leur prix"
 
-#: erpnext/public/js/controllers/accounts.js:251
+#: erpnext/public/js/controllers/accounts.js:248
 msgid "Valuation type charges can not marked as Inclusive"
 msgstr "Frais de type valorisation ne peuvent pas être marqués comme inclus"
 
