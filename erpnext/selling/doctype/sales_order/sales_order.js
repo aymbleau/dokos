@@ -1791,6 +1791,10 @@ erpnext.selling.SalesOrderController = class SalesOrderController extends erpnex
 		function set_po_items_data(dialog) {
 			let po_items = [];
 			me.frm.doc.items.forEach((d) => {
+				if (!d.item_code) {
+					// @dokos
+					return;
+				}
 				let ordered_qty = me.get_ordered_qty(d, me.frm.doc);
 				let pending_qty = (flt(d.stock_qty) - ordered_qty) / flt(d.conversion_factor);
 				if (pending_qty > 0) {
