@@ -26,10 +26,19 @@ OPEN_WORK_ORDER_STATUSES = ("Completed", "Stopped", "Closed")
 
 class EngineeringChange(Document):
 	def validate(self):
+		self.change_type = "Component Substitution"
 		self._set_status()
+
+		# Auto-set item_code from BOM
+		if self.bom:
+			self.item_code = frappe.db.get_value("BOM", self.bom, "item")
+
+		self._validate_substitution()
+		# Automatically duplicate old BOM and substitute component if new_bom is not yet set
+		if self.bom and self.current_item and self.new_item and not self.new_bom:
+			self._create_new_bom()
+
 		self._validate_boms()
-		if self.change_type == "Component Substitution":
-			self._validate_substitution()
 
 	def on_submit(self):
 		# Submission is the approval step.
@@ -44,6 +53,9 @@ class EngineeringChange(Document):
 		self.status = {0: "Draft", 1: "Approved", 2: "Cancelled"}.get(self.docstatus, "Draft")
 
 	def _validate_boms(self):
+		if not self.new_bom:
+			return
+
 		if self.bom == self.new_bom:
 			frappe.throw(_("The new BOM must differ from the current BOM."))
 
@@ -60,6 +72,38 @@ class EngineeringChange(Document):
 		if self.current_item == self.new_item:
 			frappe.throw(_("The new component must differ from the current one."))
 
+	def _create_new_bom(self):
+		"""Duplicate the current BOM and replace the current_item with new_item."""
+		bom_doc = frappe.get_doc("BOM", self.bom)
+		new_bom = frappe.copy_doc(bom_doc)
+
+		replaced = False
+		for item in new_bom.items:
+			if item.item_code == self.current_item:
+				item.item_code = self.new_item
+				replaced = True
+				# Fetch correct raw material details like UOM and conversion factor
+				item_details = new_bom.get_bom_material_detail(
+					{
+						"item_code": self.new_item,
+						"qty": item.qty,
+						"bom_no": "",
+						"fetch_rate": 1,
+					}
+				)
+				for key, val in item_details.items():
+					if key in item.as_dict():
+						item.set(key, val)
+
+		if not replaced:
+			frappe.throw(
+				_("Component {0} was not found inside Current BOM {1}.").format(self.current_item, self.bom)
+			)
+
+		new_bom.insert()
+		new_bom.submit()
+		self.new_bom = new_bom.name
+
 	@frappe.whitelist()
 	def apply(self):
 		"""Replace the current BOM by the new one in all parent BOMs (and open Work Orders)."""
@@ -75,7 +119,7 @@ class EngineeringChange(Document):
 		update_log = enqueue_replace_bom({"current_bom": self.bom, "new_bom": self.new_bom})
 
 		patched = []
-		if self.apply_to_work_orders and self.change_type == "Component Substitution":
+		if self.apply_to_work_orders:
 			patched = self._swap_component_on_open_work_orders()
 
 		self.db_set(
@@ -117,3 +161,25 @@ class EngineeringChange(Document):
 			patched.add(row.parent)
 
 		return sorted(patched)
+
+
+@frappe.whitelist()
+def get_bom_materials(
+	doctype: str,
+	txt: str,
+	searchfield: str,
+	start: int,
+	page_len: int,
+	filters: dict | None = None,
+):
+	bom = filters.get("bom") if filters else None
+	if not bom:
+		return []
+	return frappe.db.sql(
+		"""
+		select item_code, item_name from `tabBOM Item`
+		where parent = %s and (item_code like %s or item_name like %s)
+		order by item_code limit %s, %s
+		""",
+		(bom, f"%{txt}%", f"%{txt}%", start, page_len),
+	)

@@ -67,6 +67,30 @@ class TestEngineeringChange(ERPNextTestSuite):
 		self.assertEqual({d.item_code for d in wo.required_items}, {self.comp_b})
 		self.assertIn(wo.name, ec.patched_work_orders)
 
+	def test_automated_bom_duplication_and_substitution(self):
+		ec = frappe.get_doc(
+			{
+				"doctype": "Engineering Change",
+				"change_type": "Component Substitution",
+				"bom": self.bom_old.name,
+				"current_item": self.comp_a,
+				"new_item": self.comp_b,
+				"reason": "Automatic replacement test",
+				"apply_to_work_orders": 0,
+			}
+		)
+		ec.insert()
+		ec.reload()
+
+		# Upon insert / validate, new_bom should be automatically created and set!
+		self.assertTrue(ec.new_bom)
+		self.assertNotEqual(ec.bom, ec.new_bom)
+
+		new_bom_doc = frappe.get_doc("BOM", ec.new_bom)
+		self.assertEqual(new_bom_doc.item, self.fg)
+		# Verify that the old component was replaced by the new component in the new BOM items
+		self.assertEqual({d.item_code for d in new_bom_doc.items}, {self.comp_b})
+
 	def test_apply_requires_approval(self):
 		ec = self._make_ec()
 		self.assertRaises(frappe.ValidationError, ec.apply)
@@ -85,10 +109,11 @@ class TestEngineeringChange(ERPNextTestSuite):
 		ec = frappe.get_doc(
 			{
 				"doctype": "Engineering Change",
-				"change_type": "Sub-assembly Revision",
 				"item_code": self.fg,
 				"bom": self.bom_old.name,
 				"new_bom": other_bom.name,
+				"current_item": self.comp_a,
+				"new_item": self.comp_b,
 				"reason": "Wrong BOM",
 			}
 		)

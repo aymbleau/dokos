@@ -7,6 +7,9 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "ec_ux_tab",
+  "ec_ux_html",
+  "details_tab",
   "naming_series",
   "change_type",
   "status",
@@ -14,7 +17,6 @@
   "item_code",
   "bom",
   "new_bom",
-  "new_revision",
   "substitution_section",
   "current_item",
   "column_break_sub",
@@ -31,6 +33,20 @@
  ],
  "fields": [
   {
+   "fieldname": "ec_ux_tab",
+   "fieldtype": "Tab Break",
+   "label": "Overview"
+  },
+  {
+   "fieldname": "ec_ux_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Series",
@@ -38,8 +54,10 @@
    "reqd": 1
   },
   {
+   "default": "Component Substitution",
    "fieldname": "change_type",
    "fieldtype": "Select",
+   "hidden": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Change Type",
@@ -83,17 +101,10 @@
    "fieldtype": "Link",
    "label": "New BOM",
    "options": "BOM",
-   "reqd": 1
-  },
-  {
-   "description": "New revision index/label recorded for traceability.",
-   "fieldname": "new_revision",
-   "fieldtype": "Data",
-   "label": "New Revision"
+   "read_only": 1
   },
   {
    "collapsible": 1,
-   "depends_on": "eval:doc.change_type == \"Component Substitution\"",
    "fieldname": "substitution_section",
    "fieldtype": "Section Break",
    "label": "Component Substitution"
@@ -103,7 +114,8 @@
    "fieldname": "current_item",
    "fieldtype": "Link",
    "label": "Current Component",
-   "options": "Item"
+   "options": "Item",
+   "reqd": 1
   },
   {
    "fieldname": "column_break_sub",
@@ -114,7 +126,8 @@
    "fieldname": "new_item",
    "fieldtype": "Link",
    "label": "New Component",
-   "options": "Item"
+   "options": "Item",
+   "reqd": 1
   },
   {
    "fieldname": "details_section",
