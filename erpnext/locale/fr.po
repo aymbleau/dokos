@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-06-28 01:52+0000\n"
+"POT-Creation-Date: 2026-06-29 01:43+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -12351,7 +12351,7 @@ msgid "Can not filter based on Voucher No, if grouped by Voucher"
 msgstr "Impossible de filtrer sur le numéro de réf si groupé par réf"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1450
-#: erpnext/accounts/doctype/payment_entry/payment_entry.py:3087
+#: erpnext/accounts/doctype/payment_entry/payment_entry.py:3088
 #, python-brace-format
 msgid "Can only make payment against unbilled {0}"
 msgstr "Le paiement n'est possible qu'avec les {0} non facturés"
@@ -17914,7 +17914,7 @@ msgstr "Créer un prospect quand on crée une opportunité depuis une piste"
 msgid "Create a variant with the template image."
 msgstr "Créer une variante avec l'image du modèle."
 
-#: erpnext/stock/stock_ledger.py:2044
+#: erpnext/stock/stock_ledger.py:2024
 msgid "Create an incoming stock transaction for the Item."
 msgstr "Créer une écriture de stock entrante pour cet article"
 
@@ -18076,7 +18076,7 @@ msgstr "Création des factures de ventes ..."
 msgid "Creating Stock Entry"
 msgstr "Création d'une écriture de stock"
 
-#: erpnext/selling/doctype/sales_order/sales_order.js:1891
+#: erpnext/selling/doctype/sales_order/sales_order.js:1895
 msgid "Creating Subcontracting Inward Order ..."
 msgstr "Création de la commande de sous-traitance entrante..."
 
@@ -22640,7 +22640,7 @@ msgstr "Compte d'écart dans la table des articles"
 msgid "Difference Account must be a Asset/Liability type account (Temporary Opening), since this Stock Entry is an Opening Entry"
 msgstr "Le compte d'écart doit être un compte de type Actif/Passif (ouverture temporaire), car ce mouvement de stock est une écriture d'ouverture"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:983
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:984
 msgid "Difference Account must be a Asset/Liability type account, since this Stock Reconciliation is an Opening Entry"
 msgstr "Le Compte d'écart doit être un compte de type Actif / Passif, puisque cette Réconciliation de Stock est une écriture d'à-nouveau"
 
@@ -23256,7 +23256,7 @@ msgstr "La remise ne peut pas être supérieure à 100%"
 msgid "Discount must be less than 100"
 msgstr "La remise doit être inférieure à 100"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.py:3571
+#: erpnext/accounts/doctype/payment_entry/payment_entry.py:3572
 #, python-brace-format
 msgid "Discount of {} applied as per Payment Term"
 msgstr "Remise de {} appliquée sur la base des termes de paiement"
@@ -26092,7 +26092,7 @@ msgstr "Exemple: ABCD. #####. Si la série est définie et que le numéro de lot
 msgid "Example: If the transaction amount is 200, then this will be calculated as {} = {}"
 msgstr "Exemple : Si le montant de la transaction est 200, alors il sera calculé comme {} = {}"
 
-#: erpnext/stock/stock_ledger.py:2307
+#: erpnext/stock/stock_ledger.py:2287
 #, python-brace-format
 msgid "Example: Serial No {0} reserved in {1}."
 msgstr "Exemple: Le n° de série {0} est réservé dans {1}"
@@ -30733,7 +30733,7 @@ msgstr "**Répartition Mensuelle** vous aide à diviser le Budget / la Cible sur
 msgid "Here are the error logs for the aforementioned failed depreciation entries: {0}"
 msgstr "Voici les journaux d'erreur des écritures d'amortissement en erreur mentionnées ci-dessus: {0}"
 
-#: erpnext/stock/stock_ledger.py:2029
+#: erpnext/stock/stock_ledger.py:2009
 msgid "Here are the options to proceed:"
 msgstr "Voici les options pour procéder:"
 
@@ -31476,7 +31476,7 @@ msgstr "Si aucun prix d'article n'est trouvé pour un article dans la liste de p
 msgid "If no taxes are set, and Taxes and Charges Template is selected, the system will automatically apply the taxes from the chosen template."
 msgstr "Si aucune taxe n'est définie et qu'un modèle de taxes et frais est sélectionné, le système appliquera automatiquement les taxes du modèle choisi."
 
-#: erpnext/stock/stock_ledger.py:2039
+#: erpnext/stock/stock_ledger.py:2019
 msgid "If not, you can Cancel / Submit this entry"
 msgstr "Si non, vous pouvez annuler / valider cette entrée"
 
@@ -31523,7 +31523,7 @@ msgstr "Si la nomenclature donne lieu à un rebut, l'entrepôt de rebut doit êt
 msgid "If the account is frozen, entries are allowed to restricted users."
 msgstr "Si le compte est gelé, les écritures ne sont autorisés que pour un nombre restreint d'utilisateurs."
 
-#: erpnext/stock/stock_ledger.py:2033
+#: erpnext/stock/stock_ledger.py:2013
 #, python-brace-format
 msgid "If the item is transacting as a Zero Valuation Rate item in this entry, please enable 'Allow Zero Valuation Rate' in the {0} Item table."
 msgstr "Si l'article est considéré comme ayant un taux de valorisation à zéro, veuillez activer 'Autoriser un taux de valorisation à zéro' dans la table d'article {0}"
@@ -33216,12 +33216,12 @@ msgstr "Autorisations insuffisantes"
 #: erpnext/stock/doctype/pick_list/pick_list.py:166
 #: erpnext/stock/doctype/pick_list/pick_list.py:1106
 #: erpnext/stock/serial_batch_bundle.py:1242
-#: erpnext/stock/stock_ledger.py:1720
-#: erpnext/stock/stock_ledger.py:2198
+#: erpnext/stock/stock_ledger.py:1700
+#: erpnext/stock/stock_ledger.py:2178
 msgid "Insufficient Stock"
 msgstr "Stock Insuffisant"
 
-#: erpnext/stock/stock_ledger.py:2213
+#: erpnext/stock/stock_ledger.py:2193
 msgid "Insufficient Stock for Batch"
 msgstr "Stock insuffisant pour le lot"
 
@@ -33362,7 +33362,7 @@ msgstr "Charges d'intérêts"
 msgid "Interest Income"
 msgstr "Produits d'intérêts"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.py:3199
+#: erpnext/accounts/doctype/payment_entry/payment_entry.py:3200
 msgid "Interest and/or dunning fee"
 msgstr "Intérêts et/ou frais de relance"
 
@@ -36492,7 +36492,7 @@ msgstr "L'article {0} : Qté commandée {1} ne peut pas être inférieure à la 
 msgid "Item {0}: {1} qty produced. "
 msgstr "Article {0} : {1} qté produite"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1232
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1346
 #, python-brace-format
 msgid "Item {} does not exist."
 msgstr "L'article {} n'existe pas."
@@ -40279,7 +40279,7 @@ msgstr "Mégajoule"
 msgid "Megawatt"
 msgstr "Mégawatt"
 
-#: erpnext/stock/stock_ledger.py:2045
+#: erpnext/stock/stock_ledger.py:2025
 msgid "Mention Valuation Rate in the Item master."
 msgstr "Indiquez le taux de valorisation dans les données de base de l'article"
 
@@ -40730,7 +40730,7 @@ msgid "Mismatch"
 msgstr "Mismatch"
 
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:95
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1233
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1347
 msgid "Missing"
 msgstr "Manquant"
 
@@ -41663,7 +41663,7 @@ msgstr "Nécessite une variante TVA incluse"
 msgid "Negative Batch Report"
 msgstr "Rapport des lots négatifs"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:633
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:634
 msgid "Negative Quantity is not allowed"
 msgstr "Quantité Négative n'est pas autorisée"
 
@@ -41678,7 +41678,7 @@ msgstr "Stock négatif"
 msgid "Negative Stock Error"
 msgstr "Erreur de stock négatif"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:638
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:639
 msgid "Negative Valuation Rate is not allowed"
 msgstr "Taux de valorisation Négatif n'est pas autorisé"
 
@@ -42932,7 +42932,7 @@ msgstr "Aucun stock disponible"
 msgid "No stock available for this batch."
 msgstr "Aucun stock disponible pour ce lot."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:816
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:817
 msgid "No stock ledger entries were created. Please set the quantity or valuation rate for the items properly and try again."
 msgstr "Aucune écriture de stock n'a été créée. Veuillez définir correctement la quantité ou le taux de valorisation des articles et réessayer."
 
@@ -43060,7 +43060,7 @@ msgstr "Une nomenclature non-fantôme ne peut pas être créée pour l'article h
 msgid "None"
 msgstr "Aucun"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:564
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:565
 msgid "None of the items have any change in quantity or value."
 msgstr "Aucun des Articles n'a de changement en quantité ou en valeur."
 
@@ -43258,7 +43258,7 @@ msgstr "Non utilisé"
 #: erpnext/stock/doctype/item/item.py:690
 #: erpnext/stock/doctype/item_price/item_price.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:907
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1001
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1002
 #: erpnext/templates/pages/timelog_info.html:43
 msgid "Note"
 msgstr "Note"
@@ -49418,11 +49418,11 @@ msgstr "Veuillez entrez un compte pour enregistrer le montant de monnaie rendue"
 msgid "Please enter Approving Role or Approving User"
 msgstr "Veuillez entrer un Rôle Approbateur ou un Rôle Utilisateur"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:688
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:689
 msgid "Please enter Batch No"
 msgstr "Veuillez saisir le numéro de lot"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:967
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:968
 msgid "Please enter Cost Center"
 msgstr "Veuillez entrer un Centre de coûts"
 
@@ -49434,7 +49434,7 @@ msgstr "Entrez la Date de Livraison"
 msgid "Please enter Employee Id of this sales person"
 msgstr "Veuillez entrer l'ID Employé de ce commercial"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:976
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:977
 msgid "Please enter Expense Account"
 msgstr "Veuillez entrer un Compte de Charges"
 
@@ -49481,7 +49481,7 @@ msgstr "Veuillez entrer la date de Référence"
 msgid "Please enter Root Type for account- {0}"
 msgstr "Veuillez entrer le type de racine pour le compte - {0}"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:690
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:691
 msgid "Please enter Serial No"
 msgstr "Veuillez saisir le numéro de série"
 
@@ -50545,7 +50545,7 @@ msgstr "Veuillez spécifier un {0} d'abord."
 msgid "Please specify at least one attribute in the Attributes table"
 msgstr "Veuillez spécifier au moins un attribut dans la table Attributs"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:628
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:629
 msgid "Please specify either Quantity or Valuation Rate or both"
 msgstr "Veuillez spécifier la Quantité, le Taux de valorisation ou les deux"
 
@@ -55952,7 +55952,7 @@ msgid "Reason for Failure"
 msgstr "Raison de l'échec"
 
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:696
-#: erpnext/selling/doctype/sales_order/sales_order.js:1836
+#: erpnext/selling/doctype/sales_order/sales_order.js:1840
 msgid "Reason for Hold"
 msgstr "Raison de la mise en attente"
 
@@ -55961,7 +55961,7 @@ msgstr "Raison de la mise en attente"
 msgid "Reason for Leaving"
 msgstr "Raison du Départ"
 
-#: erpnext/selling/doctype/sales_order/sales_order.js:1851
+#: erpnext/selling/doctype/sales_order/sales_order.js:1855
 msgid "Reason for hold:"
 msgstr "Raison de la mise en attente :"
 
@@ -57446,7 +57446,7 @@ msgstr "Supprimer cette étape ?"
 msgid "Remove {0} ?"
 msgstr "Supprimer {0} ?"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:571
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:572
 msgid "Removed items with no change in quantity or value."
 msgstr "Les articles avec aucune modification de quantité ou de valeur ont étés retirés."
 
@@ -58333,7 +58333,7 @@ msgstr "Quantité réservée"
 msgid "Reserved Quantity for Production"
 msgstr "Quantité réservée pour la production"
 
-#: erpnext/stock/stock_ledger.py:2313
+#: erpnext/stock/stock_ledger.py:2293
 msgid "Reserved Serial No."
 msgstr "N° de série réservé"
 
@@ -58349,13 +58349,13 @@ msgstr "N° de série réservé"
 #: erpnext/stock/doctype/pick_list/pick_list.js:173
 #: erpnext/stock/report/reserved_stock/reserved_stock.json
 #: erpnext/stock/report/stock_balance/stock_balance.py:573
-#: erpnext/stock/stock_ledger.py:2297
+#: erpnext/stock/stock_ledger.py:2277
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:205
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:333
 msgid "Reserved Stock"
 msgstr "Stock réservé"
 
-#: erpnext/stock/stock_ledger.py:2342
+#: erpnext/stock/stock_ledger.py:2322
 msgid "Reserved Stock for Batch"
 msgstr "Stock réservé par lot"
 
@@ -59397,7 +59397,7 @@ msgstr "Nom du routage"
 msgid "Row"
 msgstr "Ligne"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:706
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:707
 msgid "Row #"
 msgstr "Ligne #"
 
@@ -59406,12 +59406,12 @@ msgstr "Ligne #"
 msgid "Row # {0}: Cannot return more than {1} for Item {2}"
 msgstr "Ligne # {0} : Vous ne pouvez pas retourner plus de {1} pour l'Article {2}"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:193
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:194
 #, python-brace-format
 msgid "Row # {0}: Please add Serial and Batch Bundle for Item {1}"
 msgstr "Ligne # {0} : Veuillez ajouter un lot série et lot pour l'article {1}"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:212
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:213
 #, python-brace-format
 msgid "Row # {0}: Please enter quantity for Item {1} as it is not zero."
 msgstr "Ligne # {0} : Veuillez saisir la quantité pour l'article {1} car elle n'est pas nulle."
@@ -59446,7 +59446,7 @@ msgstr "Ligne #{0} (Table de paiement): Le montant doit être positif"
 #: erpnext/assets/doctype/asset_repair/asset_repair.py:108
 #: erpnext/assets/doctype/asset_repair/asset_repair.py:134
 #: erpnext/controllers/accounts_controller.py:4530
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:590
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:591
 #, python-brace-format
 msgid "Row #{0}:"
 msgstr "Ligne #{0} :"
@@ -59825,7 +59825,7 @@ msgstr "Ligne #{0} : Article {1} dans l'entrepôt {2} : Disponible {3}, Requis {
 msgid "Row #{0}: Item {1} is not a Customer Provided Item."
 msgstr "Ligne #{0} : L'article {1} n'est pas un article fourni par le client."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:772
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:773
 #, python-brace-format
 msgid "Row #{0}: Item {1} is not a Serialized/Batched Item. It cannot have a Serial No/Batch No against it."
 msgstr "Ligne #{0}: L'article {1} n'est pas un article sérialisé / en lot. Il ne peut pas avoir de numéro de série / lot."
@@ -60241,7 +60241,7 @@ msgstr "Ligne #{0} : Le montant du prélèvement {1} ne correspond pas au montan
 msgid "Row #{0}: Work Order exists against full or partial quantity of Item {1}"
 msgstr "Ligne #{0} : Un ordre de travail existe pour la quantité totale ou partielle de l'article {1}"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:107
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:108
 #, python-brace-format
 msgid "Row #{0}: You cannot use the inventory dimension '{1}' in Stock Reconciliation to modify the quantity or valuation rate. Stock reconciliation with inventory dimensions is intended solely for performing opening entries."
 msgstr "Ligne #{0}: Vous ne pouvez pas utiliser la dimension d'inventaire '{1}' dans la réconciliation de stock pour modifier la quantité ou le taux de valorisation. La réconciliation de stock avec dimensions d'inventaire est prévue uniquement pour les écritures d'à-nouveaux."
@@ -62274,7 +62274,7 @@ msgstr "Article identique"
 msgid "Same day"
 msgstr "Même jour"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:610
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:611
 msgid "Same item and warehouse combination already entered."
 msgstr "Un combinaison identique d'article et entrepôt a déjà été saisie."
 
@@ -63129,7 +63129,7 @@ msgstr "Sélectionnez une priorité par défaut."
 
 #: erpnext/accounts/utils.py:2798
 msgid "Select a Mode of Payment linked to a bank/cash account to record a foreign-currency amount or bank charges."
-msgstr ""
+msgstr "Sélectionnez un mode de paiement lié à un compte bancaire/espèces pour enregistrer un montant en devise étrangère ou des frais bancaires."
 
 #: erpnext/selling/page/point_of_sale/pos_payment.js:166
 msgid "Select a Payment Method."
@@ -63254,7 +63254,7 @@ msgstr "Sélectionner le nombre de jours"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:7
 msgid "Select one or more lines to reconcile"
-msgstr ""
+msgstr "Sélectionnez une ou plusieurs lignes à rapprocher"
 
 #: erpnext/public/js/projects/pm/PMViewCalendar_Assignments.js:102
 msgid "Select or drag across time slots to create a new event."
@@ -63266,7 +63266,7 @@ msgstr "Sélectionner la procédure parente..."
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:85
 msgid "Select row"
-msgstr ""
+msgstr "Sélectionner la ligne"
 
 #: banking/src/components/features/BankReconciliation/BankEntryModalContent.tsx:605
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:828
@@ -64017,7 +64017,7 @@ msgstr "Numéros de série / lots"
 msgid "Serial Nos are created successfully"
 msgstr "Les n° de série ont été créés avec succès"
 
-#: erpnext/stock/stock_ledger.py:2304
+#: erpnext/stock/stock_ledger.py:2284
 msgid "Serial Nos are reserved in Stock Reservation Entries, you need to unreserve them before proceeding."
 msgstr "Ces numéros de série sont réservés dans des écritures de réservation de stock, vous devez les libérer avant de continuer."
 
@@ -64539,7 +64539,7 @@ msgstr "Définir le prix unitaire de base manuellement"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:364
 msgid "Set Country Defaults"
-msgstr ""
+msgstr "Définir les valeurs par défaut du pays"
 
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:180
 msgid "Set Default Supplier"
@@ -65130,7 +65130,7 @@ msgstr "Type de partage"
 #. Configuration Group Mapping'
 #: erpnext/regional/doctype/vat_configuration_group_mapping/vat_configuration_group_mapping.json
 msgid "Share of historical invoices for this group using a VAT inclusive taxes template"
-msgstr ""
+msgstr "Part des factures historiques pour ce groupe utilisant un modèle de taxes incluant la TVA"
 
 #. Name of a DocType
 #. Label of a Workspace Sidebar Item
@@ -65550,7 +65550,7 @@ msgstr "Montre la valeur totale issues des sociétés-filiales"
 
 #: erpnext/stock/report/stock_balance/stock_balance.js:115
 msgid "Show Alternate UOM Balance"
-msgstr ""
+msgstr "Afficher le solde en UOM alternatif"
 
 #: erpnext/accounts/report/general_ledger/general_ledger.js:210
 msgid "Show Cancelled Entries"
@@ -65819,7 +65819,7 @@ msgstr "Voir {0}"
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:116
 #, python-brace-format
 msgid "Showing {0} of {1}"
-msgstr ""
+msgstr "Affichage de {0} sur {1}"
 
 #. Description of the 'Description' (Text Editor) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
@@ -67570,7 +67570,7 @@ msgstr "Paramètres de réaffectation des stocks"
 #: erpnext/stock/doctype/pick_list/pick_list.js:170
 #: erpnext/stock/doctype/pick_list/pick_list.js:175
 #: erpnext/stock/doctype/stock_entry/stock_entry_dashboard.py:12
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:748
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:749
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:674
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1233
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1640
@@ -68574,7 +68574,7 @@ msgstr "Valider l'écriture de journal d'ajustement de taux de change ?"
 #. Label of the submit_invoice (Check) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json
 msgid "Submit Invoice Automatically"
-msgstr ""
+msgstr "Valider la facture automatiquement"
 
 #. Label of the submit_journal_entries (Check) field in DocType 'Accounts
 #. Settings'
@@ -68584,7 +68584,7 @@ msgstr "Valider les écritures de journal"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2264
 msgid "Submit payment"
-msgstr ""
+msgstr "Valider le paiement"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:177
 msgid "Submit this Work Order for further processing."
@@ -69980,7 +69980,7 @@ msgstr "Étiquette"
 #. Configuration Group Mapping'
 #: erpnext/regional/doctype/vat_configuration_group_mapping/vat_configuration_group_mapping.json
 msgid "Takes precedence over the country based tax category for parties of this group"
-msgstr ""
+msgstr "Prend le pas sur la catégorie de taxes basée sur le pays pour les tiers de ce groupe"
 
 #. Label of the target (Data) field in DocType 'Quality Goal Objective'
 #. Label of the target (Data) field in DocType 'Quality Review Objective'
@@ -70408,7 +70408,7 @@ msgstr "Répartition des Taxes"
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:324
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "Tax Categories"
-msgstr ""
+msgstr "Catégories de taxes"
 
 #. Label of the tax_category (Link) field in DocType 'POS Invoice'
 #. Label of the tax_category (Link) field in DocType 'POS Profile'
@@ -70470,7 +70470,7 @@ msgstr "Catégorie de taxe"
 #. Configuration Group Mapping'
 #: erpnext/regional/doctype/vat_configuration_group_mapping/vat_configuration_group_mapping.json
 msgid "Tax Category Override"
-msgstr ""
+msgstr "Remplacement de la catégorie de taxes"
 
 #: erpnext/controllers/buying_controller.py:262
 msgid "Tax Category has been changed to \"Total\" because all the Items are non-stock items"
@@ -70626,11 +70626,11 @@ msgstr "La règle de taxation est en conflit avec {0}"
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:1158
 #, python-brace-format
 msgid "Tax Rule: {0}"
-msgstr ""
+msgstr "Règle de taxe : {0}"
 
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:133
 msgid "Tax Rules created by this tool do not apply to the webshop (create dedicated rules with 'Use for Shopping Cart' if needed); tax categories carried by the templates themselves apply everywhere."
-msgstr ""
+msgstr "Les règles de taxe créées par cet outil ne s'appliquent pas à la boutique en ligne (créez des règles dédiées avec 'Utiliser pour le panier' si nécessaire) ; les catégories de taxes portées par les modèles eux-mêmes s'appliquent partout."
 
 #. Label of the tax_settings_section (Section Break) field in DocType 'Accounts
 #. Settings'
@@ -70790,17 +70790,17 @@ msgstr "Taux de déduction de taxes"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:325
 msgid "Tax categories proposed from the countries of your customers and suppliers. Review the names, tick the ones to create, then create them."
-msgstr ""
+msgstr "Catégories de taxes proposées à partir des pays de vos clients et fournisseurs. Vérifiez les noms, cochez celles à créer, puis créez-les."
 
 #. Description of the 'Tax Categories' (Table) field in DocType 'VAT
 #. Configuration Tool'
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "Tax categories proposed from the countries of your customers and suppliers. VAT inclusive variants are proposed when both VAT inclusive and VAT exclusive invoices were found."
-msgstr ""
+msgstr "Catégories de taxes proposées à partir des pays de vos clients et fournisseurs. Les variantes incluant la TVA sont proposées lorsqu'ont été détectées des factures avec et sans TVA."
 
 #: erpnext/regional/france/taxes.py:115
 msgid "Tax categories without Item Tax Template"
-msgstr ""
+msgstr "Catégories de taxes sans modèle de taxes par article"
 
 #: erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js:56
 msgid "Tax category"
@@ -71033,7 +71033,7 @@ msgstr "Modèle de taxes et frais"
 
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:4
 msgid "Taxes and Charges Templates in use"
-msgstr ""
+msgstr "Modèles de taxes et frais en cours d'utilisation"
 
 #: erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js:61
 msgid "Taxes and charges table"
@@ -71046,7 +71046,7 @@ msgstr "Ligne de taxes #{0} : {1} ne peut pas être inférieur à {2}"
 
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:13
 msgid "Taxes template determination by tax category"
-msgstr ""
+msgstr "Détermination des modèles de taxes par catégorie de taxes"
 
 #. Label of the section_break_2 (Section Break) field in DocType 'Asset
 #. Maintenance Team'
@@ -71140,13 +71140,13 @@ msgstr "Modèle de tâche"
 #. Determination'
 #: erpnext/regional/doctype/vat_configuration_determination/vat_configuration_determination.json
 msgid "Template Tax Category"
-msgstr ""
+msgstr "Catégorie de taxe du modèle"
 
 #. Description of the 'Mechanism' (Select) field in DocType 'VAT Configuration
 #. Determination'
 #: erpnext/regional/doctype/vat_configuration_determination/vat_configuration_determination.json
 msgid "Template Tax Category sets the tax category directly on the taxes template (only one template per category). Tax Rule creates a separate rule, needed when the same template serves several categories."
-msgstr ""
+msgstr "La catégorie de taxe du modèle définit directement la catégorie de taxe sur le modèle de taxes (un seul modèle par catégorie). La règle de taxe crée une règle séparée, nécessaire lorsque le même modèle sert plusieurs catégories."
 
 #. Label of the template_title (Data) field in DocType 'Journal Entry Template'
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
@@ -71170,7 +71170,7 @@ msgstr "Modèle pour le plan comptable de cette société"
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:1160
 #, python-brace-format
 msgid "Template tax category: {0}"
-msgstr ""
+msgstr "Catégorie de taxe du modèle : {0}"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js:29
 msgid "Temporarily on Hold"
@@ -71544,7 +71544,7 @@ msgstr "Les écritures de grand livre seront annulées en tâche de fond, cela p
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:942
 #, python-brace-format
 msgid "The Item Group tree has several root nodes ({0}), which prevents saving these groups: {1}. Re-parent the extra root groups under a single root, then rebuild the tree before applying item group taxes (bench execute frappe.utils.nestedset.rebuild_tree --kwargs \"{{'doctype':'Item Group','parent_field':'parent_item_group'}}\")."
-msgstr ""
+msgstr "L'arborescence des groupes d'articles contient plusieurs nœuds racines ({0}), ce qui empêche l'enregistrement de ces groupes : {1}. Re-parentez les groupes racines supplémentaires sous un seul nœud racine, puis reconstruisez l'arborescence avant d'appliquer les taxes par groupe d'articles (bench execute frappe.utils.nestedset.rebuild_tree --kwargs \"{{'doctype':'Item Group','parent_field':'parent_item_group'}}\")."
 
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.py:179
 msgid "The Loyalty Program isn't valid for the selected company"
@@ -71606,11 +71606,11 @@ msgstr "Le titre du compte de Passif ou de Capitaux propres, dans lequel les Bé
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2346
 msgid "The accounts are filled in for you — adjust if needed."
-msgstr ""
+msgstr "Les comptes sont pré-remplis pour vous — ajustez si nécessaire."
 
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:83
 msgid "The accounts of these templates do not appear in any determination template, and Accounts Settings does not add missing tax rows automatically (Add Taxes from Item Tax Template)"
-msgstr ""
+msgstr "Les comptes de ces modèles n'apparaissent dans aucun modèle de détermination, et les paramètres des comptes ne ajoutent pas automatiquement les lignes de taxes manquantes (Ajouter les taxes depuis le modèle de taxes par article)"
 
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:440
 #, python-brace-format
@@ -71884,7 +71884,7 @@ msgstr "Le solde d'ouverture pourrait ne pas correspondre à votre relevé banca
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:35
 msgid "The operation has been enqueued and runs in the background."
-msgstr ""
+msgstr "L'opération a été mise en file d'attente et s'exécute en arrière-plan."
 
 #: erpnext/manufacturing/doctype/operation/operation.py:43
 #, python-brace-format
@@ -72011,7 +72011,7 @@ msgstr "Les prix sélectionnés ne seront plus actifs après cette date."
 #. Configuration Tool'
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "The selected tax category will be set as default on each country and assigned to existing customers, suppliers and addresses from that country."
-msgstr ""
+msgstr "La catégorie de taxe sélectionnée sera définie par défaut pour chaque pays et attribuée aux clients, fournisseurs et adresses existants de ce pays."
 
 #: erpnext/assets/doctype/asset/asset.js:657
 msgid "The sell quantity is less than the total asset quantity. The remaining quantity will be split into a new asset. This action cannot be undone. <br><br><b>Do you want to continue?</b>"
@@ -72050,7 +72050,7 @@ msgstr "Les actions n'existent pas pour {0}"
 msgid "The stock for the item {0} in the {1} warehouse was negative on the {2}. You should create a positive entry {3} before the date {4} and time {5} to post the correct valuation rate. For more details, please read the <a href='https://docs.erpnext.com/docs/user/manual/en/stock-adjustment-cogs-with-negative-stock'>documentation<a>."
 msgstr "Le stock de l'article {0} dans l'entrepôt {1} était négatif le {2}. Vous devez créer une écriture positive {3} avant la date {4} et l'heure {5} pour comptabiliser le taux de valorisation correct. Pour plus de détails, veuillez lire la <a href='https://docs.erpnext.com/docs/user/manual/en/stock-adjustment-cogs-with-negative-stock'>documentation<a>."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:743
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:744
 #, python-brace-format
 msgid "The stock has been reserved for the following Items and Warehouses, un-reserve the same to {0} the Stock Reconciliation: <br /><br /> {1}"
 msgstr "Le stock a été réservé pour les articles et entrepôts suivants, libérez ceux-ci pour {0} la réconciliation de stock: <br /><br /> {1}"
@@ -72075,17 +72075,17 @@ msgstr "Le système tentera d'associer automatiquement un tiers à une transacti
 msgid "The system will create a Sales Invoice or a POS Invoice from the POS interface based on this setting. For high-volume transactions, it is recommended to use POS Invoice."
 msgstr "Le système créera une facture de vente ou une facture PDV depuis l'interface PDV en fonction de ce paramètre. Pour les transactions à volume élevé, il est recommandé d'utiliser la facture PDV."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1019
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1116
 msgid "The task has been enqueued as a background job. In case there is any issue on processing in background, the system will add a comment about the error on this Stock Reconciliation and revert to the Draft stage"
 msgstr "La tâche a été mise en file d'attente dans les tâches de fond. En cas d'erreur le système ajoutera un commentaire avec l'erreur dans cette réconciliation de stock et remettra ce document en brouillon."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1030
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1127
 msgid "The task has been enqueued as a background job. In case there is any issue on processing in background, the system will add a comment about the error on this Stock Reconciliation and revert to the Submitted stage"
 msgstr "La tâche a été mise en file d'attente en tâche de fond. En cas d'erreur lors de l'exécution de la tâche de fond, le système ajoutera un commentaire avec l'erreur dans cette réconciliation de stock qui redeviendra un brouillon à valider"
 
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:9
 msgid "The tax category of a transaction comes from the address (set from the country default), or from the customer / supplier when the address has none."
-msgstr ""
+msgstr "La catégorie de taxe d'une transaction provient de l'adresse (définie à partir du pays par défaut), ou du client/fournisseur lorsque l'adresse n'en a pas."
 
 #: erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js:57
 msgid "The tax category this template is linked to, if applicable."
@@ -72093,11 +72093,11 @@ msgstr "La catégorie de taxe à laquelle ce modèle est lié, si applicable."
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:377
 msgid "The tax category will be assigned in the background to all customers, suppliers and addresses based on their country and group. Continue?"
-msgstr ""
+msgstr "La catégorie de taxe sera attribuée en arrière-plan à tous les clients, fournisseurs et adresses en fonction de leur pays et groupe. Continuer ?"
 
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:32
 msgid "The taxes and charges template provides the tax accounts on the transaction; item tax templates then override the rates per item. Resolution order: Tax Rule, then the template carrying the tax category, then the default template."
-msgstr ""
+msgstr "Le modèle de taxes et frais fournit les comptes de taxes sur la transaction ; les modèles de taxes par article remplacent ensuite les taux par article. Ordre de résolution : Règle de taxe, puis le modèle portant la catégorie de taxe, puis le modèle par défaut."
 
 #: erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js:37
 msgid "The template's title. Should help you find it in transaction."
@@ -72493,7 +72493,7 @@ msgstr "Cette facture ne comporte pas de taxes"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:169
 msgid "This invoice is in a foreign currency. Enter any bank fees (in company currency); the exchange gain or loss is computed automatically."
-msgstr ""
+msgstr "Cette facture est en devise étrangère. Saisissez les éventuels frais bancaires (en devise de l'entreprise) ; la perte ou le gain de change est calculé automatiquement."
 
 #: erpnext/manufacturing/doctype/bom/bom.js:310
 #, python-brace-format
@@ -73051,7 +73051,7 @@ msgstr "Chronologie"
 #. 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Timeout (in seconds) for each background job enqueued by Process Period Closing Voucher"
-msgstr ""
+msgstr "Délai d'attente (en secondes) pour chaque tâche en arrière-plan lancée par le Bon de clôture de période"
 
 #: erpnext/manufacturing/doctype/workstation/workstation_job_card.html:36
 #: erpnext/public/js/projects/timer.js:5
@@ -74013,21 +74013,21 @@ msgstr "Acompte/avance total"
 
 #: erpnext/public/js/utils.js:263
 msgid "Total Advance Paid"
-msgstr ""
+msgstr "Total des acomptes versés"
 
 #: erpnext/public/js/utils.js:208
 #, python-brace-format
 msgid "Total Advance Paid: {0}"
-msgstr ""
+msgstr "Total des acomptes versés : {0}"
 
 #: erpnext/public/js/utils.js:265
 msgid "Total Advance Received"
-msgstr ""
+msgstr "Total des acomptes reçus"
 
 #: erpnext/public/js/utils.js:211
 #, python-brace-format
 msgid "Total Advance Received: {0}"
-msgstr ""
+msgstr "Total des acomptes reçus : {0}"
 
 #. Label of the total_allocated_amount (Currency) field in DocType 'Payment
 #. Entry'
@@ -74831,7 +74831,7 @@ msgstr "Temps total en minutes"
 
 #: erpnext/public/js/utils.js:266
 msgid "Total Unpaid"
-msgstr ""
+msgstr "Total non réglé"
 
 #: erpnext/public/js/utils.js:213
 #, python-brace-format
@@ -76122,7 +76122,7 @@ msgstr "Qté non assignée"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2624
 msgid "Unbalanced"
-msgstr ""
+msgstr "Déséquilibré"
 
 #: erpnext/accounts/doctype/budget/budget.py:647
 msgid "Unbilled Orders"
@@ -76143,7 +76143,7 @@ msgstr "Bénéfice / Perte (Crédit) des Exercices Non Clos"
 
 #: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js:31
 msgid "Under"
-msgstr ""
+msgstr "Inférieur"
 
 #. Option for the 'Maintenance Status' (Select) field in DocType 'Serial No'
 #. Option for the 'Warranty / AMC Status' (Select) field in DocType 'Warranty
@@ -76438,7 +76438,7 @@ msgstr "Transactions non rapprochées"
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2577
 #, python-brace-format
 msgid "Unreconciled {0} — reconcile"
-msgstr ""
+msgstr "Non rapproché {0} — rapprocher"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:938
 #: erpnext/selling/doctype/sales_order/sales_order.js:122
@@ -76837,7 +76837,7 @@ msgstr "Mise à jour des détails."
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:999
 msgid "Updating item groups"
-msgstr ""
+msgstr "Mise à jour des groupes d'articles"
 
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:46
 #, python-brace-format
@@ -77189,7 +77189,7 @@ msgstr "L'utilisateur n'a pas appliqué de règle de prix sur la facture {0}"
 
 #: erpnext/crm/frappe_crm_api.py:177
 msgid "User not allowed to synchronize data from Frappe CRM on ERPNext. Contact System Manager of ERPNext."
-msgstr ""
+msgstr "L'utilisateur n'est pas autorisé à synchroniser les données depuis Frappe CRM vers ERPNext. Contactez l'administrateur système d'ERPNext."
 
 #: erpnext/setup/doctype/employee/employee.py:298
 #, python-brace-format
@@ -77305,37 +77305,37 @@ msgstr "Exigibilité de la TVA"
 #. Name of a DocType
 #: erpnext/regional/doctype/vat_configuration_country_mapping/vat_configuration_country_mapping.json
 msgid "VAT Configuration Country Mapping"
-msgstr ""
+msgstr "Mappage des pays de configuration de la TVA"
 
 #. Name of a DocType
 #: erpnext/regional/doctype/vat_configuration_determination/vat_configuration_determination.json
 msgid "VAT Configuration Determination"
-msgstr ""
+msgstr "Détermination de la configuration de la TVA"
 
 #. Name of a DocType
 #: erpnext/regional/doctype/vat_configuration_group_mapping/vat_configuration_group_mapping.json
 msgid "VAT Configuration Group Mapping"
-msgstr ""
+msgstr "Mappage des groupes de configuration de la TVA"
 
 #. Name of a DocType
 #: erpnext/regional/doctype/vat_configuration_item_group_tax/vat_configuration_item_group_tax.json
 msgid "VAT Configuration Item Group Tax"
-msgstr ""
+msgstr "Taxes par groupe d'articles de la configuration de la TVA"
 
 #. Name of a DocType
 #: erpnext/regional/doctype/vat_configuration_item_tax_template/vat_configuration_item_tax_template.json
 msgid "VAT Configuration Item Tax Template"
-msgstr ""
+msgstr "Modèle de taxes par article de la configuration de la TVA"
 
 #. Name of a DocType
 #: erpnext/regional/doctype/vat_configuration_tax_category/vat_configuration_tax_category.json
 msgid "VAT Configuration Tax Category"
-msgstr ""
+msgstr "Catégorie de taxe de la configuration de la TVA"
 
 #. Name of a DocType
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "VAT Configuration Tool"
-msgstr ""
+msgstr "Outil de configuration de la TVA"
 
 #. Label of the vat_control_account (Dynamic Link) field in DocType 'Suspense
 #. VAT Accounts'
@@ -77354,7 +77354,7 @@ msgstr "Détails de TVA"
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:2
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:93
 msgid "VAT Determination Overview"
-msgstr ""
+msgstr "Aperçu de la détermination de la TVA"
 
 #: erpnext/regional/united_arab_emirates/setup.py:30
 msgid "VAT Emirate"
@@ -77362,7 +77362,7 @@ msgstr "Emirat pour la TVA"
 
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:61
 msgid "VAT Exclusive"
-msgstr ""
+msgstr "HT (Hors Taxes)"
 
 #. Label of the vat_inclusive (Check) field in DocType 'VAT Configuration Group
 #. Mapping'
@@ -77373,29 +77373,29 @@ msgstr ""
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:12
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:59
 msgid "VAT Inclusive"
-msgstr ""
+msgstr "TTC (Toutes Taxes Comprises)"
 
 #. Label of the section_break_groups (Section Break) field in DocType 'VAT
 #. Configuration Tool'
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:386
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "VAT Inclusive Groups"
-msgstr ""
+msgstr "Groupes TTC"
 
 #. Label of the ttc_share (Percent) field in DocType 'VAT Configuration Group
 #. Mapping'
 #: erpnext/regional/doctype/vat_configuration_group_mapping/vat_configuration_group_mapping.json
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:101
 msgid "VAT Inclusive Share"
-msgstr ""
+msgstr "Part TTC"
 
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:95
 msgid "VAT Inclusive invoicing by group"
-msgstr ""
+msgstr "Facturation TTC par groupe"
 
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:72
 msgid "VAT Rates found"
-msgstr ""
+msgstr "Taux de TVA trouvés"
 
 #. Label of the vat_suspense_account (Dynamic Link) field in DocType 'Suspense
 #. VAT Accounts'
@@ -77416,7 +77416,7 @@ msgstr "TVA sur les produits et autres sorties"
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:829
 #, python-brace-format
 msgid "VAT {0}%"
-msgstr ""
+msgstr "TVA {0}%"
 
 #: erpnext/regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:42
 #: erpnext/regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:65
@@ -77700,11 +77700,11 @@ msgstr "Taux de valorisation"
 msgid "Valuation Rate (In / Out)"
 msgstr "Taux de valorisation (entrée / sortie)"
 
-#: erpnext/stock/stock_ledger.py:2048
+#: erpnext/stock/stock_ledger.py:2028
 msgid "Valuation Rate Missing"
 msgstr "Taux de valorisation manquant"
 
-#: erpnext/stock/stock_ledger.py:2027
+#: erpnext/stock/stock_ledger.py:2007
 #, python-brace-format
 msgid "Valuation Rate for the Item {0}, is required to do accounting entries for {1} {2}."
 msgstr "Le taux de valorisation de l'article {0} est nécessaire pour saisir les écriture comptables pour {0} {1}"
@@ -77713,7 +77713,7 @@ msgstr "Le taux de valorisation de l'article {0} est nécessaire pour saisir les
 msgid "Valuation Rate is mandatory if Opening Stock entered"
 msgstr "Le Taux de valorisation est obligatoire si un Stock Initial est entré"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:794
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:795
 #, python-brace-format
 msgid "Valuation Rate required for Item {0} at row {1}"
 msgstr "Le taux de valorisation est requis pour l'article {0} à la ligne {1}"
@@ -77729,7 +77729,7 @@ msgstr "Valorisation vs Prix d'achat pour les articles stockés"
 msgid "Valuation and Total"
 msgstr "Valorisation et total"
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1000
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1001
 msgid "Valuation rate for customer provided items has been set to zero."
 msgstr "Le taux de valorisation pour les articles fournés par le client a été mis à zéro."
 
@@ -79564,11 +79564,11 @@ msgstr "Blanc"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2312
 msgid "Who are you paying?"
-msgstr ""
+msgstr "À qui effectuez-vous le paiement ?"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2312
 msgid "Who are you receiving from?"
-msgstr ""
+msgstr "De qui recevez-vous ?"
 
 #. Option for the 'Marital Status' (Select) field in DocType 'Employee'
 #: erpnext/setup/doctype/employee/employee.json
@@ -79624,7 +79624,7 @@ msgstr "Mise à jour des soldes d'ouverture"
 
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:108
 msgid "With tax category"
-msgstr ""
+msgstr "Avec catégorie de taxe"
 
 #. Option for the 'Maps To' (Select) field in DocType 'Bank Statement Import
 #. Log Column Map'
@@ -79692,12 +79692,12 @@ msgstr "Sans catégorie"
 
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:96
 msgid "Without tax category"
-msgstr ""
+msgstr "Sans catégorie de taxe"
 
 #. Label of the wizard_html (HTML) field in DocType 'VAT Configuration Tool'
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 msgid "Wizard"
-msgstr ""
+msgstr "Assistant"
 
 #. Name of the Dashboard Chart'Won Opportunities'
 #. Label of a chart in the CRM Workspace
@@ -80751,10 +80751,10 @@ msgstr "comptes créés"
 #: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js:172
 #, python-brace-format
 msgid "across {0} work orders"
-msgstr ""
+msgstr "sur {0} ordres de travail"
 
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:115
-#: erpnext/stock/stock_ledger.py:2040
+#: erpnext/stock/stock_ledger.py:2020
 msgid "after"
 msgstr "Données de base"
 
@@ -80765,7 +80765,7 @@ msgstr "et"
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:67
 #, python-brace-format
 msgid "and {0} more"
-msgstr ""
+msgstr "et {0} autres"
 
 #: erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py:253
 msgid "are"
@@ -80910,7 +80910,7 @@ msgstr "frankfurter.dev"
 #. Exchange Settings'
 #: erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.json
 msgid "frankfurter.dev - v2"
-msgstr ""
+msgstr "frankfurter.dev - v2"
 
 #: erpnext/templates/form_grid/item_grid.html:66
 #: erpnext/templates/form_grid/item_grid.html:80
@@ -80927,7 +80927,7 @@ msgstr "ISSN"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2511
 msgid "kept as exchange gain/loss"
-msgstr ""
+msgstr "conservé en gain/perte de change"
 
 #. Label of the lft (Int) field in DocType 'Cost Center'
 #. Label of the lft (Int) field in DocType 'Location'
@@ -81088,7 +81088,7 @@ msgstr "L'application Payments n'est pas installée. Veuillez l'installer depuis
 msgid "per hour"
 msgstr "par heure"
 
-#: erpnext/stock/stock_ledger.py:2041
+#: erpnext/stock/stock_ledger.py:2021
 msgid "performing either one below:"
 msgstr "effectuer l'une des actions suivantes:"
 
@@ -81375,7 +81375,7 @@ msgstr "{0} garder un échantillon est basé sur les lots. Veuillez cochez la ca
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:1339
 #, python-brace-format
 msgid "{0} Tax Rules match this category; priorities decide"
-msgstr ""
+msgstr "{0} règles de taxe correspondent à cette catégorie ; les priorités décident"
 
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1141
 #, python-brace-format
@@ -81410,7 +81410,7 @@ msgstr "Le compte {0} n'a pas pu être trouvé lors de la validation du reçu d'
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:117
 #, python-brace-format
 msgid "{0} addresses have a tax category different from their country default"
-msgstr ""
+msgstr "{0} adresses ont une catégorie de taxe différente de celle par défaut de leur pays"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1076
 #, python-brace-format
@@ -81524,7 +81524,7 @@ msgstr "{0} est actuellement associée avec une fiche d'évaluation fournisseur 
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:65
 #, python-brace-format
 msgid "{0} customers and {1} suppliers have no address and cannot be classified by country."
-msgstr ""
+msgstr "{0} clients et {1} fournisseurs n'ont pas d'adresse et ne peuvent pas être classés par pays."
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:317
 #, python-brace-format
@@ -81698,7 +81698,7 @@ msgstr "{0} n'est pas activé dans les {1}"
 msgid "{0} is not the default supplier for any items."
 msgstr "{0} n'est le fournisseur par défaut pour aucun article"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.py:3161
+#: erpnext/accounts/doctype/payment_entry/payment_entry.py:3162
 #, python-brace-format
 msgid "{0} is on hold till {1}"
 msgstr "{0} est en attente jusqu'à {1}"
@@ -81719,12 +81719,12 @@ msgstr "{0} est requis"
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:55
 #, python-brace-format
 msgid "{0} item group / tax category combinations have no Item Tax Template"
-msgstr ""
+msgstr "{0} combinaisons groupe d'articles / catégorie de taxe n'ont pas de modèle de taxe sur les articles"
 
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:76
 #, python-brace-format
 msgid "{0} items define their own taxes and override their item group configuration."
-msgstr ""
+msgstr "{0} articles définissent eux-mêmes leurs taxes et remplacent la configuration de leur groupe d'articles."
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:529
 #, python-brace-format
@@ -81774,7 +81774,7 @@ msgstr "{0} introuvable pour l'article {1}"
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:784
 #, python-brace-format
 msgid "{0} of {1} records updated"
-msgstr ""
+msgstr "{0} sur {1} enregistrements mis à jour"
 
 #: erpnext/regional/doctype/fec_import/fec_import.js:16
 #, python-brace-format
@@ -81809,17 +81809,17 @@ msgstr "{0} restrictions"
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:32
 #, python-brace-format
 msgid "{0} sales and {1} purchase invoices have taxes without a template. They were ignored in the analysis."
-msgstr ""
+msgstr "{0} factures de vente et {1} factures d'achat ont des taxes sans modèle. Elles ont été ignorées dans l'analyse."
 
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:128
 #, python-brace-format
 msgid "{0} sales and {1} purchase invoices in the analysis period have taxes without a taxes and charges template"
-msgstr ""
+msgstr "{0} factures de vente et {1} factures d'achat dans la période d'analyse ont des taxes sans modèle de taxes et charges"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2681
 #, python-brace-format
 msgid "{0} selected"
-msgstr ""
+msgstr "{0} sélectionné(s)"
 
 #: erpnext/public/js/controllers/quality_inspection_dialog.js:137
 #, python-brace-format
@@ -81852,20 +81852,20 @@ msgstr "{0} unités de l'article {1} ne sont disponibles dans aucun entrepôt. D
 msgid "{0} units of {1} are required in {2} with the inventory dimension: {3} on {4} {5} for {6} to complete the transaction."
 msgstr "{0} unités de {1} sont requises dans {2} avec la dimension d'inventaire : {3} le {4} {5} pour que {6} réalise la transaction."
 
-#: erpnext/stock/stock_ledger.py:1694
-#: erpnext/stock/stock_ledger.py:2189
-#: erpnext/stock/stock_ledger.py:2204
+#: erpnext/stock/stock_ledger.py:1674
+#: erpnext/stock/stock_ledger.py:2169
+#: erpnext/stock/stock_ledger.py:2184
 #, python-brace-format
 msgid "{0} units of {1} needed in {2} on {3} {4} for {5} to complete this transaction."
 msgstr "{0} unités de {1} nécessaires dans {2} sur {3} {4} pour {5} pour compléter cette transaction."
 
-#: erpnext/stock/stock_ledger.py:2290
-#: erpnext/stock/stock_ledger.py:2335
+#: erpnext/stock/stock_ledger.py:2270
+#: erpnext/stock/stock_ledger.py:2315
 #, python-brace-format
 msgid "{0} units of {1} needed in {2} on {3} {4} to complete this transaction."
 msgstr "{0} unités de {1} sont nécessaires dans l'entrepôt {2} le {3} {4} pour compléter cette transaction."
 
-#: erpnext/stock/stock_ledger.py:1687
+#: erpnext/stock/stock_ledger.py:1667
 #, python-brace-format
 msgid "{0} units of {1} needed in {2} to complete this transaction."
 msgstr "{0} unités de {1} nécessaires dans {2} pour compléter cette transaction."
@@ -82158,7 +82158,7 @@ msgstr "{0}, complétez l'opération {1} avant l'opération {2}."
 #: erpnext/selling/report/sales_person_wise_transaction_summary/sales_person_wise_transaction_summary.py:61
 #, python-brace-format
 msgid "{0}, {1} or {2} are the only allowed options."
-msgstr ""
+msgstr "{0}, {1} ou {2} sont les seules options autorisées."
 
 #: erpnext/accounts/doctype/account/account.py:144
 #, python-brace-format
@@ -82274,7 +82274,7 @@ msgstr "{} factures"
 msgid "{} is a child company."
 msgstr "{} est une filiale."
 
-#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:733
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:734
 #, python-brace-format
 msgid "{} units are reserved for Item {} in Warehouse {}, please un-reserve the same to {} the Stock Reconciliation."
 msgstr "{} unités sont réservées pour l'article {} dans l'entrepôt {}, veuillez les libérer pour {} le rapprochement de stock."
@@ -82297,4 +82297,4 @@ msgstr "{} {} n'affecte pas le compte bancaire {}"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:250
 msgid "← Back"
-msgstr ""
+msgstr "← Retour"
