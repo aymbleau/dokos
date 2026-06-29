@@ -98,6 +98,103 @@ class TestDokosDownPayment(ERPNextTestSuite):
 		self.assertIsNone(regular.party_type)
 		self.assertIsNone(regular.party)
 
+	def test_pi_item_expense_gl_dict_stamps_party_for_down_payment(self):
+		"""@dokos: down-payment purchase invoices book the item expense on a payable
+		account, which requires a party on the GL entry. PurchaseInvoiceGLComposer.
+		make_item_gl_entries must update the expense GL dict with party_type/party when
+		the invoice is a down payment.
+
+		The Standard Cost SRBNB-split refactor (PR #56570) replaced the
+		``gl_dict = self.get_gl_dict(...)`` assignment with a direct
+		``gl_entries.append(self.get_gl_dict(...))`` inside an if/else, but left the
+		@dokos down-payment block reading the now-undefined ``gl_dict`` and re-appending
+		it. That is an unconditional ``NameError`` on every non-internal-transfer
+		purchase-invoice item line *and* drops the down-payment party. The fix moves the
+		@dokos block back into the (non standard-cost) branch where the dict is built."""
+		from erpnext.accounts.doctype.purchase_invoice.services.gl_composer import (
+			PurchaseInvoiceGLComposer,
+		)
+
+		class _FakeTaxService:
+			def __init__(self, doc):
+				pass
+
+			def get_amount_and_base_amount(self, item, enable_discount_accounting):
+				return 100.0, 100.0
+
+		class _FakePurchaseInvoice(types.SimpleNamespace):
+			def get(self, key, default=None):
+				return getattr(self, key, default)
+
+			def get_stock_items(self):
+				return []
+
+			def get_item_account_wise_lcv_entries(self):
+				return {}
+
+			def is_internal_transfer(self):
+				return False
+
+		def _expense_gl_entries(is_down_payment):
+			doc = _FakePurchaseInvoice(
+				doctype="Purchase Invoice",
+				name="_FAKE-PINV",
+				company="_Test Company",
+				supplier="_Test Supplier",
+				update_stock=0,
+				auto_accounting_for_stock=0,
+				conversion_rate=1.0,
+				is_opening="No",
+				is_return=0,
+				is_down_payment_invoice=is_down_payment,
+				project=None,
+				taxes=[],
+				items=[
+					frappe._dict(
+						item_code="_Test Item",
+						base_net_amount=100.0,
+						expense_account="_Test Account Cost for Goods Sold - _TC",
+						enable_deferred_expense=0,
+						is_fixed_asset=0,
+						cost_center=None,
+						project=None,
+					)
+				],
+			)
+			composer = PurchaseInvoiceGLComposer(doc)
+			gl_entries = []
+			with (
+				patch.object(composer, "get_gl_dict", side_effect=lambda gl, *a, **k: frappe._dict(gl)),
+				patch(
+					"erpnext.accounts.doctype.purchase_invoice.services.gl_composer.TaxService",
+					_FakeTaxService,
+				),
+				patch(
+					"erpnext.accounts.doctype.purchase_invoice.services.gl_composer.get_account_currency",
+					return_value="EUR",
+				),
+				patch(
+					"erpnext.accounts.doctype.purchase_invoice.purchase_invoice.get_purchase_document_details",
+					return_value=({}, {}),
+				),
+				patch("frappe.get_cached_value", return_value=0),
+				patch("frappe.db.get_single_value", return_value=0),
+			):
+				composer.make_item_gl_entries(gl_entries)
+			return gl_entries
+
+		# down payment invoice -> the expense GL entry exists and carries the supplier party
+		dp = _expense_gl_entries(1)
+		self.assertEqual(len(dp), 1)
+		self.assertEqual(dp[0].party_type, "Supplier")
+		self.assertEqual(dp[0].party, "_Test Supplier")
+
+		# regular invoice -> no party forced onto the expense GL entry (control)
+		regular = _expense_gl_entries(0)
+		self.assertEqual(len(regular), 1)
+		self.assertIsNone(regular[0].get("party_type"))
+		self.assertIsNone(regular[0].get("party"))
+
 
 class TestDokosPurchaseInvoiceExpenseAccount(ERPNextTestSuite):
 	def test_down_payment_item_routes_expense_to_party_account(self):

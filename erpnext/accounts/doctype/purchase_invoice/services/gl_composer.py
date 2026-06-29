@@ -347,27 +347,27 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 							)
 
 						if not handled:
-							gl_entries.append(
-								self.get_gl_dict(
-									{
-										"account": expense_account,
-										"against": doc.supplier,
-										"debit": base_amount,
-										"debit_in_transaction_currency": amount,
-										"cost_center": item.cost_center,
-										"project": item.project or doc.project,
-									},
-									account_currency,
-									item=item,
-								)
+							gl_dict = self.get_gl_dict(
+								{
+									"account": expense_account,
+									"against": doc.supplier,
+									"debit": base_amount,
+									"debit_in_transaction_currency": amount,
+									"cost_center": item.cost_center,
+									"project": item.project or doc.project,
+								},
+								account_currency,
+								item=item,
 							)
 
-						# @dokos: down payment invoices book the expense on a payable account,
-						# which requires a party on the GL entry.
-						if doc.get("is_down_payment_invoice"):
-							gl_dict.update({"party_type": "Supplier", "party": doc.supplier})
+							# @dokos: down payment invoices book the expense on a payable account,
+							# which requires a party on the GL entry. Kept inside the `not handled`
+							# branch because the standard-cost SRBNB split (which never applies to a
+							# down payment — it has no linked purchase receipt) appends its own entries.
+							if doc.get("is_down_payment_invoice"):
+								gl_dict.update({"party_type": "Supplier", "party": doc.supplier})
 
-						gl_entries.append(gl_dict)
+							gl_entries.append(gl_dict)
 
 						# check if the exchange rate has changed
 						if (
