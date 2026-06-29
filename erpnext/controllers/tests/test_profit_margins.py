@@ -314,6 +314,27 @@ class TestSetProfitMargins(ERPNextTestSuite):
 		self.assertFalse(item.get("gross_profit_percentage"))
 		self.assertEqual(item.get("markup_percentage"), 100.0)
 
+	def test_item_gp_percentage_reset_when_cost_drops_to_zero(self):
+		"""A previously-set gross_profit_percentage is cleared when cost becomes 0."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 300,
+					"stock_uom_rate": 300,
+					"gross_profit": 300,
+					"unit_cost_price": 0,
+				}
+			]
+		)
+		# simulate a value left over from a prior non-zero cost
+		si.items[0].gross_profit_percentage = 150.0
+		si.set_profit_margins()
+		item = si.items[0]
+
+		self.assertEqual(item.gross_profit_percentage, 0.0)  # reset, not stale 150
+		self.assertEqual(item.markup_percentage, 100.0)  # base_rate 300, cost 0
+
 	# --- Header-level percentages ---------------------------------------------
 
 	def test_header_gross_profit_percentage(self):
