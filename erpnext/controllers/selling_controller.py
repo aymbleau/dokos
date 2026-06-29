@@ -845,12 +845,16 @@ class SellingController(StockController):
 						item.gross_profit / (item.unit_cost_price * item.stock_qty) * 100.0,
 						self.precision("amount", item),
 					)
+				else:
+					item.gross_profit_percentage = 0.0  # @dokos: reset when no cost basis (supplier price 0)
 
 				if item.base_rate:
 					item.markup_percentage = flt(
 						(item.base_rate - (item.unit_cost_price or 0.0)) / item.base_rate * 100.0,
 						self.precision("amount", item),
 					)
+				else:
+					item.markup_percentage = 0.0  # @dokos: no selling rate → no markup (JS parity)
 
 			self.gross_profit_percentage = flt(
 				total_gross_profit / total_cost * 100.0 if total_cost else 0.0,
