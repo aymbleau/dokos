@@ -37,6 +37,7 @@ Down payments (acompte)
 - set_print_heading ("Down Payment Invoice")                -> HERE (TestDokosDownPayment)
 - Income on receivable / expense on payable + party on GL   -> {sales,purchase}_invoice/test_down_payment.py
 - SI income GL dict stamps party for down payments           -> HERE (TestDokosDownPayment)
+- PI item expense GL dict stamps party for down payments      -> HERE (TestDokosDownPayment)
 - Final-invoice knock-off of allocated portion              -> {sales,purchase}_invoice/test_down_payment.py
 - Surface DP-invoice advances + filter already allocated    -> {sales,purchase}_invoice/test_down_payment.py
 - VAT-rate grouping / fallback in SO->SI mapping            -> sales_invoice/test_down_payment.py
