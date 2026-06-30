@@ -102,6 +102,62 @@ class TestDokosStockEntryQualityInspection(ERPNextTestSuite):
 		# a doctype not in the map and not Stock Entry still returns nothing (control)
 		self.assertEqual(check_item_quality_inspection("Material Request", 0, items), [])
 
+	def test_item_level_delivery_flag_forces_qi_on_excluded_purpose(self):
+		"""@dokos: because Stock Entry is in INSPECTION_FIELDNAME_MAP, the item-level
+		``inspection_required_before_delivery`` flag forces a Quality Inspection even for a
+		purpose the upstream purpose-based rule excludes. PR #56446 made Stock Entry QI
+		purpose-driven via ``stock_entry_row_requires_inspection`` (which returns False for
+		"Material Consumption for Manufacture"), but ``validate_inspection`` keeps the @dokos
+		item-level branch *ahead* of the purpose branch, so a flagged item must still block
+		submission. A refactor that collapses the two branches into pure purpose logic (or
+		drops the @dokos map entry) would let a flagged outgoing row submit uninspected."""
+		from erpnext.stock.exceptions import QualityInspectionRequiredError
+		from erpnext.stock.services.quality_inspection_service import (
+			QualityInspectionService,
+			stock_entry_row_requires_inspection,
+		)
+
+		flagged = _ensure_item("_Test Dokos QI Delivery Flag")
+		frappe.db.set_value("Item", flagged, "inspection_required_before_delivery", 1)
+		frappe.clear_document_cache("Item", flagged)
+
+		plain = _ensure_item("_Test Dokos QI No Flag")
+		frappe.db.set_value("Item", plain, "inspection_required_before_delivery", 0)
+		frappe.clear_document_cache("Item", plain)
+
+		purpose = "Material Consumption for Manufacture"  # excluded by the purpose-based rule
+
+		def _row(item_code):
+			return frappe._dict(
+				item_code=item_code,
+				idx=1,
+				qty=1,
+				s_warehouse="_Test Warehouse - _TC",
+				t_warehouse=None,
+				quality_inspection=None,
+			)
+
+		def _doc(item_code):
+			return frappe._dict(
+				doctype="Stock Entry",
+				purpose=purpose,
+				inspection_required=1,
+				docstatus=1,
+				items=[_row(item_code)],
+			)
+
+		# the upstream purpose-based rule alone does NOT require QI for this purpose
+		self.assertFalse(stock_entry_row_requires_inspection(purpose, _row(flagged)))
+
+		# @dokos: the item-level delivery flag still forces inspection -> submission blocked
+		self.assertRaises(
+			QualityInspectionRequiredError,
+			QualityInspectionService(_doc(flagged)).validate_inspection,
+		)
+
+		# control: same purpose, unflagged item -> no QI required, no raise
+		QualityInspectionService(_doc(plain)).validate_inspection()
+
 
 class TestDokosBomStockAnalysis(ERPNextTestSuite):
 	"""@dokos: BOM Stock Analysis pre-aggregates Bin stock into a grouped subquery
