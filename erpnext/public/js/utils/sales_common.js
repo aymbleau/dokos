@@ -828,7 +828,14 @@ erpnext.sales_common = {
 				const cost = flt(item.unit_cost_price) || flt(item.valuation_rate);
 				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
 				item.gross_profit = flt((rate - cost) * flt(item.stock_qty), precision("amount", item));
+				// @dokos: keep line percentages in sync with the PRU so a 0 supplier cost resets GP% (#666)
+				item.gross_profit_percentage = item.unit_cost_price
+					? (rate / item.unit_cost_price - 1) * 100.0
+					: 0.0;
+				item.markup_percentage = rate ? ((rate - item.unit_cost_price) / rate) * 100.0 : 0.0;
 				refresh_field("gross_profit", item.name, "items");
+				refresh_field("gross_profit_percentage", item.name, "items");
+				refresh_field("markup_percentage", item.name, "items");
 				this.update_profit_margin_totals();
 			}
 
