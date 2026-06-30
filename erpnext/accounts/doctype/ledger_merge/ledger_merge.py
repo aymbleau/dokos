@@ -44,7 +44,7 @@ def start_merge(docname):
 	total = len(ledger_merge.merge_accounts)
 	for row in ledger_merge.merge_accounts:
 		if not row.merged:
-			frappe.db.savepoint("ledger_merge_row")
+			frappe.db.savepoint("ledger_merge_row")  # @dokos: Postgres txn-recovery savepoint
 			try:
 				merge_account(
 					row.account,
@@ -59,8 +59,8 @@ def start_merge(docname):
 					{"ledger_merge": ledger_merge.name, "current": successful_merges, "total": total},
 				)
 			except Exception:
-				frappe.db.rollback(save_point="ledger_merge_row")
-				ledger_merge.log_error("Ledger merge failed")
+				frappe.db.rollback(save_point="ledger_merge_row")  # @dokos
+				ledger_merge.log_error(_("Ledger merge failed"))
 			finally:
 				if successful_merges == total:
 					ledger_merge.db_set("status", "Success")
