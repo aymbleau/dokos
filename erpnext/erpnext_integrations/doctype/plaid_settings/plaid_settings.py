@@ -53,8 +53,8 @@ def add_institution(token: str, response: str | dict):
 			)
 			bank.insert()
 		except Exception:
-			frappe.log_error(_("Plaid Link Error"))
-
+			frappe.db.rollback()
+			frappe.log_error("Plaid Link Error")
 	else:
 		bank = frappe.get_doc("Bank", response["institution"]["name"])
 		bank.plaid_access_token = access_token
@@ -141,6 +141,7 @@ def add_bank_accounts(response: str | dict, bank: str | dict, company: str):
 				)
 
 		else:
+			frappe.db.savepoint("plaid_update_account")
 			try:
 				existing_account = frappe.get_doc("Bank Account", existing_bank_account)
 				existing_account.update(
@@ -156,7 +157,8 @@ def add_bank_accounts(response: str | dict, bank: str | dict, company: str):
 				existing_account.save()
 				result.append(existing_bank_account)
 			except Exception:
-				frappe.log_error(_("Plaid Link Error"))
+				frappe.db.rollback(save_point="plaid_update_account")
+				frappe.log_error("Plaid Link Error")
 				frappe.throw(
 					_("There was an error updating Bank Account {0} while linking with Plaid.").format(
 						existing_bank_account

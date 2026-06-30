@@ -119,6 +119,7 @@ def create_bank_entries(columns: str, data: str | list, bank_account: str, uploa
 		for key, _value in header_map.items():
 			fields.update({header_map.get(key): d.get(key)})
 
+		frappe.db.savepoint("bank_entry")
 		try:
 			bank_transaction = frappe.new_doc("Bank Transaction")
 			bank_transaction.update(fields)
@@ -139,6 +140,8 @@ def create_bank_entries(columns: str, data: str | list, bank_account: str, uploa
 			frappe.clear_messages()
 
 		except Exception:
+			frappe.db.rollback(save_point="bank_entry")
+			frappe.log_error(title="Bank entry creation failed")
 			errors += 1
 			bank_transaction.log_error(_("Bank transaction creation error"))
 

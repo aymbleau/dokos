@@ -114,6 +114,10 @@ Project portal templates (PR #56269 "escape user image url" clobber)
 - POS returned-serial lookup case-folds serial_no              -> HERE (TestDokosPostgresQueryParity)
 - lead_conversion_time guards empty first-contact result       -> HERE (TestDokosPostgresQueryParity)
 
+Postgres savepoint series (PR #56630) — drift in the per-row savepoint commits
+- payment_entry.is_down_payment() returns the flag, no phantom invoice_names loop -> HERE (TestDokosPaymentEntrySavepointPort)
+- ledger_merge savepoint block keeps both # @dokos markers + _() i18n title       -> HERE (TestDokosPaymentEntrySavepointPort)
+
 Accounts query-builder port (PR #56111)
 - QueryPaymentLedger projects is_advance onto outstanding rows -> HERE (TestDokosQueryPaymentLedgerIsAdvance)
 
@@ -235,6 +239,7 @@ from erpnext.tests.dokos_specificities.payment_entry import (
 from erpnext.tests.dokos_specificities.pos import TestDokosPOSCustomerEmailValidation
 from erpnext.tests.dokos_specificities.postgres_ports import (
 	TestDokosAccountsPostgresPort,
+	TestDokosPaymentEntrySavepointPort,
 	TestDokosPostgresQueryParity,
 	TestDokosQueryPaymentLedgerIsAdvance,
 	TestDokosShareLedgerPort,
@@ -293,6 +298,7 @@ __all__ = [
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPatchesTxtIntegrity",
 	"TestDokosPaymentEntryExtras",
+	"TestDokosPaymentEntrySavepointPort",
 	"TestDokosPortalRoleMessageTranslation",
 	"TestDokosPostgresQueryParity",
 	"TestDokosPostgresZeroDivisorGuards",
