@@ -983,10 +983,12 @@ frappe.ui.form.on("Sales Invoice", {
 			!frm.doc.is_return &&
 			!frm.doc.return_against &&
 			!frm.doc.amended_from &&
-			!(frm.doc.items && frm.doc.items.length)
+			(!(frm.doc.items && frm.doc.items.length) || frm.doc.items.every((item) => item.so_detail))
 		) {
-			// @dokos: only assist a genuinely blank new invoice, not a
-			// duplicate (#619), a credit note / return (#661) or an amendment
+			// @dokos: assist a genuinely blank new invoice, or one mapped from a
+			// Sales Order (every item carries so_detail) so the down payment
+			// option stays reachable — but not a duplicate (#619), a credit
+			// note / return (#661) or an amendment
 			frm.trigger("display_setup_options");
 		}
 
