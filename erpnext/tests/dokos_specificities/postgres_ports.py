@@ -243,3 +243,43 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 			src,
 			"empty first-contact result must be guarded before indexing (no IndexError)",
 		)
+
+
+class TestDokosPaymentEntrySavepointPort(ERPNextTestSuite):
+	"""@dokos: the Postgres savepoint series (PR #56630) drifted in two files.
+
+	- Mode A (phantom-code clobber, payment_entry.py): the "savepoint subscription-status
+	  update loop" commit targeted a ``trigger_invoice_update_for_subscriptions`` loop that
+	  does not exist in dokos. The hunk landed on ``PaymentEntry.is_down_payment()`` instead,
+	  *replacing its ``return is_down_payment``* with a loop over an undefined ``invoice_names``
+	  calling a nonexistent ``refresh_subscription_status``. Result: ``is_down_payment()``
+	  raises ``NameError`` on every call (it is invoked via ``run_method("is_down_payment")``
+	  in the get_party_account / down-payment path) -- and even if reached, returns ``None``
+	  so every down payment is silently treated as a regular payment. Reverted to the plain
+	  ``return``; see also ``subscriptions.test_payment_entry_defines_is_down_payment``.
+	- Mode A/B (ledger_merge.py): the "savepoint per-row merge" commit re-tagged the dokos
+	  savepoint block from an upstream base, dropping both ``# @dokos`` markers and the
+	  ``_()`` i18n wrapper on the ``log_error`` title (FR market). The unconditional rollback
+	  is a legitimate fix and was kept; the markers + i18n were restored.
+	"""
+
+	def test_is_down_payment_returns_boolean_without_phantom_loop(self):
+		from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
+
+		# A new doc has no references -> the phantom `for ... in invoice_names` loop would
+		# raise NameError here; the correct method returns the boolean flag (False).
+		pe = frappe.new_doc("Payment Entry")
+		self.assertIs(pe.is_down_payment(), False)
+		src = inspect.getsource(PaymentEntry.is_down_payment)
+		self.assertIn("return is_down_payment", src)
+		self.assertNotIn("invoice_names", src)
+		self.assertNotIn("refresh_subscription_status", src)
+
+	def test_ledger_merge_savepoint_keeps_dokos_marker_and_i18n(self):
+		from erpnext.accounts.doctype.ledger_merge import ledger_merge
+
+		src = inspect.getsource(ledger_merge.start_merge)
+		# the savepoint/rollback are dokos Postgres-compat additions -> keep the marker
+		self.assertEqual(src.count("# @dokos"), 2)
+		# log_error title stays translated for the FR market
+		self.assertIn('_("Ledger merge failed")', src)
