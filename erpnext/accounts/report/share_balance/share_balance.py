@@ -15,15 +15,12 @@ def execute(filters=None):
 
 	columns = get_columns()
 
-	query_filters = {"is_company": 0}
-	if filters.get("shareholder"):
-		query_filters = {"name": filters.get("shareholder")}
-
 	data = []
 
 	for shareholder in frappe.get_all("Shareholder", filters=query_filters, pluck="name"):
 		share_type, no_of_shares, rate, amount = 1, 2, 3, 4
-		all_shares = get_all_shares(shareholder)
+
+		all_shares = get_all_shares(filters.get("shareholder"), filters.get("date"))
 		for share_entry in all_shares:
 			row = False
 			for datum in data:
@@ -62,5 +59,28 @@ def get_columns():
 	return columns
 
 
-def get_all_shares(shareholder):
-	return frappe.get_doc("Shareholder", shareholder).share_balance
+def get_all_shares(shareholder, date):
+	"""Share movements for the shareholder up to (and including) `date`, signed by direction:
+	shares received are positive, shares transferred/sold out are negative."""
+	transfers = frappe.get_all(
+		"Share Transfer",
+		filters={"docstatus": 1, "date": ("<=", date)},
+		fields=["share_type", "no_of_shares", "rate", "amount", "from_shareholder", "to_shareholder"],
+		order_by="date",
+	)
+
+	shares = []
+	for transfer in transfers:
+		if transfer.to_shareholder == shareholder:
+			shares.append(transfer)
+		elif transfer.from_shareholder == shareholder:
+			shares.append(
+				frappe._dict(
+					share_type=transfer.share_type,
+					no_of_shares=-transfer.no_of_shares,
+					rate=transfer.rate,
+					amount=-transfer.amount,
+				)
+			)
+
+	return shares
