@@ -2669,6 +2669,9 @@ class TestDeliveryNote(ERPNextTestSuite):
 		self.assertEqual(so.items[0].returned_qty, 0)
 
 		# Cancelling the credit note should restore the billed amount on the Sales Order.
+		# submit() bumped the invoice's modified timestamp in the DB (GL/outstanding/status
+		# db_set), so reload to avoid a stale-timestamp mismatch on cancel.
+		credit_note.reload()
 		credit_note.cancel()
 		so.load_from_db()
 		self.assertEqual(so.per_billed, 100)
