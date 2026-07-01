@@ -856,6 +856,50 @@ class TestPOSInvoice(POSInvoiceTestMixin):
 
 		self.assertRaises(BatchNegativeStockError, sn_doc.make_serial_and_batch_bundle)
 
+	def test_batchless_item_validated_when_not_last_row(self):
+		"""A batched item with no batch must be rejected even when it is NOT the last item row.
+
+		Regression for a loop bug in validate_serialised_or_batched_item where error_msg was reset
+		on every iteration, so only the last row was validated -- a batch-less earlier row slipped
+		through POS Invoice submission and only failed later at POS consolidation with
+		"Serial No / Batch No are mandatory".
+
+		The batch item is deliberately created WITHOUT stock so get_item_details cannot auto-pick a
+		batch (mimicking a lot sold before its batch stock is received) -- the row therefore reaches
+		validation with an empty batch, exactly like the field-reported POS case.
+		"""
+		from erpnext.stock.doctype.stock_reconciliation.test_stock_reconciliation import (
+			create_batch_item_with_batch,
+		)
+
+		create_batch_item_with_batch("_BATCH ITEM Validate Row", "TestBatch VR01")
+
+		# First (offending) row: batched item WITHOUT a batch / bundle. The POS front-end stamps
+		# has_batch_no / use_serial_batch_fields on the row (POS Invoice Item has no has_batch_no
+		# field, so the server never sets it) -- reproduce that here.
+		pos_inv = create_pos_invoice(item="_BATCH ITEM Validate Row", rate=300, qty=1, do_not_save=1)
+		pos_inv.items[0].has_batch_no = 1
+		pos_inv.items[0].use_serial_batch_fields = 1
+		pos_inv.items[0].batch_no = None
+		self.assertFalse(pos_inv.items[0].serial_and_batch_bundle)
+		self.assertFalse(pos_inv.items[0].batch_no)
+
+		# Second row: a plain, non-batched item added AFTER the batched row
+		pos_inv.append(
+			"items",
+			{
+				"item_code": "_Test Item",
+				"warehouse": "_Test Warehouse - _TC",
+				"qty": 1,
+				"rate": 100,
+				"income_account": "Sales - _TC",
+				"expense_account": "Cost of Goods Sold - _TC",
+				"cost_center": "_Test Cost Center - _TC",
+			},
+		)
+
+		self.assertRaises(frappe.ValidationError, pos_inv.insert)
+
 	def test_ignore_pricing_rule(self):
 		from erpnext.accounts.doctype.pricing_rule.test_pricing_rule import make_pricing_rule
 
