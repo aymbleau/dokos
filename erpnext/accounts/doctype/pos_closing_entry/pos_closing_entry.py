@@ -243,7 +243,13 @@ class POSClosingEntry(StatusUpdater):
 			)
 
 	def check_pce_is_cancellable(self):
-		if frappe.db.exists("POS Opening Entry", {"pos_profile": self.pos_profile, "status": "Open"}):
+		# @dokos — scope par utilisateur (cohérent avec check_open_pos_exists) : la
+		# clôture d'un caissier ne doit pas être bloquée par la session ouverte d'un
+		# autre caissier sur le même POS Profile.
+		if frappe.db.exists(
+			"POS Opening Entry",
+			{"pos_profile": self.pos_profile, "status": "Open", "user": self.user},
+		):
 			frappe.throw(
 				title=_("Cannot cancel POS Closing Entry"),
 				msg=_(
