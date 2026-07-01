@@ -568,8 +568,13 @@ def create_invoice_discounting(source_name: str, target_doc: str | Document | No
 
 @frappe.whitelist()
 def create_dunning(
-	source_name: str, target_doc: str | Document | None = None, ignore_permissions: bool = False
+	source_name: str, target_doc: str | Document | None = None, args: str | dict | None = None
 ):
+	# `map_docs` (multi-select "Fetch Overdue Payments" flow) passes the dialog payload as the
+	# 3rd positional arg, so this slot must be `args`, not `ignore_permissions`.
+	args = frappe.parse_json(args) if args else {}
+	filtered_children = args.get("filtered_children") or []
+
 	def postprocess_dunning(source, target):
 		from erpnext.accounts.doctype.dunning.dunning import get_dunning_letter_text
 
@@ -610,9 +615,10 @@ def create_dunning(
 			"Payment Schedule": {
 				"doctype": "Overdue Payment",
 				"field_map": {"name": "payment_schedule", "parent": "sales_invoice"},
-				"condition": lambda doc: doc.outstanding > 0 and getdate(doc.due_date) < getdate(),
+				"condition": lambda doc: doc.outstanding > 0
+				and getdate(doc.due_date) < getdate()
+				and (not filtered_children or doc.name in filtered_children),
 			},
 		},
 		postprocess=postprocess_dunning,
-		ignore_permissions=ignore_permissions,
 	)
