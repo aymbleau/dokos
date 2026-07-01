@@ -74,7 +74,7 @@ class TestItemWiseSalesHistory(ERPNextTestSuite):
 		)
 
 	def test_customer_filter(self):
-		so = make_sales_order(customer="_Test Customer 1", transaction_date="2026-06-01")
+		make_sales_order(customer="_Test Customer 1", transaction_date="2026-06-01")
 		make_sales_order(customer="_Test Customer 2", transaction_date="2026-06-01")
 
 		customers = {row["customer"] for row in self.run_report(customer="_Test Customer 1")[1]}
