@@ -148,6 +148,8 @@ Other
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
+- Supplier Scorecard on_update calls self.make_all_scorecards() method, not the
+  removed module-level make_all_scorecards(name) (PR #56703 recursion-guard port) -> HERE (TestDokosSupplierScorecardRefresh)
 
 Projects
 - Project.create_tasks_from_sales_order (SO items -> Tasks)  -> HERE (TestDokosProjectTasksFromSalesOrder)

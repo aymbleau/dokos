@@ -5,6 +5,9 @@
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import ast
+import inspect
+import textwrap
 from unittest.mock import patch
 
 import frappe
@@ -50,4 +53,39 @@ class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
 		self.assertFalse(
 			"make_all_scorecards" in vars(scmod),
 			"a module-level make_all_scorecards duplicates the @dokos Document method",
+		)
+
+	def test_on_update_calls_the_method_not_the_removed_module_function(self):
+		# @dokos: on_update must call self.make_all_scorecards() (the Document method).
+		# PR #56703 (upstream recursion-guard port) was written against upstream's module-level
+		# make_all_scorecards(docname) and emitted a bare `make_all_scorecards(self.name)` call.
+		# That module-level function was deleted in dokos (commit 10e0493e15), so the bare call
+		# raises NameError on *every* Supplier Scorecard save. The sibling guards above stay
+		# green through this bug (the method exists, no module duplicate exists), so we assert
+		# the call *shape* in on_update directly.
+		from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import SupplierScorecard
+
+		tree = ast.parse(textwrap.dedent(inspect.getsource(SupplierScorecard.on_update)))
+		bare_calls = [
+			node
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Call)
+			and isinstance(node.func, ast.Name)
+			and node.func.id == "make_all_scorecards"
+		]
+		self.assertEqual(
+			bare_calls,
+			[],
+			"on_update calls module-level make_all_scorecards() (removed in dokos) -> NameError; "
+			"it must call self.make_all_scorecards()",
+		)
+		method_calls = [
+			node
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Call)
+			and isinstance(node.func, ast.Attribute)
+			and node.func.attr == "make_all_scorecards"
+		]
+		self.assertTrue(
+			method_calls, "on_update no longer calls self.make_all_scorecards() (the @dokos method)"
 		)

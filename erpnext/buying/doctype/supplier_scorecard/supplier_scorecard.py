@@ -23,16 +23,20 @@ class SupplierScorecard(Document):
 		self.update_standing()
 
 	def on_update(self):
-		# Guard against recursion: the save() below re-enters on_update().
+		# @dokos: make_all_scorecards is a Document *method* that persists newly created
+		# periods via an internal self.save() (see below) — unlike upstream's removed
+		# module-level make_all_scorecards(docname), which only returns a count. So the
+		# upstream #56703 recursion guard must wrap the *method call itself* (the re-entrant
+		# save happens inside make_all_scorecards, before any separate re-save would run),
+		# and the call must be self.make_all_scorecards(): the module-level function was
+		# deleted in dokos (commit 10e0493e15), so make_all_scorecards(self.name) -> NameError.
 		if self.flags.in_rescore:
 			return
-		if make_all_scorecards(self.name) > 0:
-			# New periods were created; re-save to refresh score and standings.
-			self.flags.in_rescore = True
-			try:
-				self.save()
-			finally:
-				self.flags.in_rescore = False
+		self.flags.in_rescore = True
+		try:
+			self.make_all_scorecards()
+		finally:
+			self.flags.in_rescore = False
 
 	def validate_standings(self):
 		# Standings must form a continuous chain of bands covering 0 to 100 with no gaps or overlaps
