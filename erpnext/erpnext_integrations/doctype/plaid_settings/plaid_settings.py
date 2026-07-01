@@ -200,8 +200,16 @@ def sync_transactions(bank: str, bank_account: str):
 			or []
 		)
 		result = []
-		for transaction in reversed(transactions):
-			result.append(new_bank_transaction(transaction))
+		if transactions:
+			for transaction in reversed(transactions):
+				# per-transaction savepoint: a failed insert/submit must not discard the Bank
+				# Transactions already synced this run (MariaDB keeps them) nor poison the txn on Postgres
+				frappe.db.savepoint("plaid_sync_txn")
+				try:
+					result += new_bank_transaction(transaction)
+				except Exception:
+					frappe.db.rollback(save_point="plaid_sync_txn")
+					raise
 
 		if result:
 			last_transaction_date = frappe.db.get_value("Bank Transaction", result.pop(), "date")
