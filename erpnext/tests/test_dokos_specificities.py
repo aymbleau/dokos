@@ -77,6 +77,7 @@ Stock / product bundle
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
+- Item-level inspection_required_before_delivery forces QI on excluded SE purpose -> HERE (TestDokosStockEntryQualityInspection)
 - BOM Stock Analysis pre-aggregates Bin into a 1:1 subquery  -> HERE (TestDokosBomStockAnalysis)
 
 Subcontracting (Purchase Order)
