@@ -23,7 +23,13 @@ class SupplierScorecard(Document):
 		self.update_standing()
 
 	def on_update(self):
-		self.make_all_scorecards()
+		# Guard against recursion: the save() below re-enters on_update().
+		if self.flags.in_rescore:
+			return
+		if make_all_scorecards(self.name) > 0:
+			# New periods were created; re-save to refresh score and standings.
+			self.flags.in_rescore = True
+			self.save()
 
 	def validate_standings(self):
 		# Standings must form a continuous chain of bands covering 0 to 100 with no gaps or overlaps
