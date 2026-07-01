@@ -75,39 +75,6 @@ def stock_entry_row_requires_inspection(purpose, row):
 	return False
 
 
-class QualityInspectionRequiredError(frappe.ValidationError):
-	pass
-
-
-class QualityInspectionRejectedError(frappe.ValidationError):
-	pass
-
-
-class QualityInspectionNotSubmittedError(frappe.ValidationError):
-	pass
-
-
-# Doctype -> the document-level "inspection required" flag, used by
-# check_item_quality_inspection (the guided dialog).
-# @dokos: dokos adds "Stock Entry" here so the guided quality-inspection dialog
-# offers QI for Stock Entry rows. On v5-dev the QI service was not yet extracted,
-# so this map lives in the controller (upstream/develop moved it to
-# erpnext/stock/services/quality_inspection_service.py — do NOT import from there
-# on this branch, that module does not exist here).
-INSPECTION_FIELDNAME_MAP = {
-	"Purchase Receipt": "inspection_required_before_purchase",
-	"Purchase Invoice": "inspection_required_before_purchase",
-	"Subcontracting Receipt": "inspection_required_before_purchase",
-	"Sales Invoice": "inspection_required_before_delivery",
-	"Delivery Note": "inspection_required_before_delivery",
-	"Stock Entry": "inspection_required_before_delivery",  # @dokos
-}
-
-
-class BatchExpiredError(frappe.ValidationError):
-	pass
-
-
 class StockController(AccountsController):
 	def validate(self):
 		super().validate()
