@@ -1548,10 +1548,10 @@ def resend_payment_email(docname: str):
 
 
 @frappe.whitelist()
-def make_payment_entry(docname: str):
-	doc: PaymentRequest = frappe.get_doc("Payment Request", docname)
+def make_payment_entry(docname):
+	doc = frappe.get_doc("Payment Request", docname)
 	doc.check_permission("read")
-	return doc.create_payment_entry(submit=False, reference_no=doc.transaction_reference).as_dict()  # @dokos
+	return doc.create_payment_entry(submit=False).as_dict()
 
 
 def update_payment_requests_as_per_pe_references(references=None, cancel=False):

@@ -91,17 +91,17 @@ class TestSalesOrder(ERPNextTestSuite):
 		mr.reload()
 		self.assertEqual(mr.items[0].qty, 4)
 		mr = make_material_request(so.name)
-		self.assertEqual(mr.items[0].qty, 10) # @dokos
+		self.assertEqual(mr.items[0].qty, 10)  # @dokos
 
 	# @dokos: Too restrictive: a material request should be initiated even if everything has already been ordered
 	# def test_sales_order_with_full_material_request(self):
-	#	so = make_sales_order(item_code="_Test Item", qty=5, do_not_submit=True)
-	#	so.submit()
-	#	mr = make_material_request(so.name)
-	#	mr.save()
-	#	mr.submit()
-	#	mr.reload()
-	#	self.assertRaises(frappe.ValidationError, make_material_request, so.name)
+	# so = make_sales_order(item_code="_Test Item", qty=5, do_not_submit=True)
+	# so.submit()
+	# mr = make_material_request(so.name)
+	# mr.save()
+	# mr.submit()
+	# mr.reload()
+	# self.assertRaises(frappe.ValidationError, make_material_request, so.name)
 
 	def test_sales_order_skip_delivery_note(self):
 		so = make_sales_order(do_not_submit=True)
@@ -1441,6 +1441,8 @@ class TestSalesOrder(ERPNextTestSuite):
 		so.items[0].price_list_rate = price_list_rate = 100
 		so.items[0].margin_type = "Percentage"
 		so.items[0].margin_rate_or_amount = 25
+		# set rate to zero, so that it is recalculated on save
+		so.items[0].rate = 0
 		so.save()
 
 		new_so = frappe.copy_doc(so)

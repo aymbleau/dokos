@@ -123,6 +123,14 @@
    "reqd": 1
   },
   {
+   "fieldname": "alias",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "label": "Alias",
+   "no_copy": 1,
+   "unique": 1
+  },
+  {
    "fieldname": "country",
    "fieldtype": "Link",
    "label": "Country",
