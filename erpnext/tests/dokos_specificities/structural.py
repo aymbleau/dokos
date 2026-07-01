@@ -44,6 +44,20 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		for field in ("activities_tab", "notes_tab", "pricing_tab"):
 			self.assertTrue(supplier_meta.has_field(field), f"Supplier.{field} missing")
 
+	def test_weekly_scheduler_keeps_cash_flow_snapshot_job(self):
+		# @dokos: the cash-flow-forecast weekly snapshot job lives in the "weekly"
+		# scheduler_events list. PR #56637 added its own weekly job by *replacing* this
+		# line instead of appending, silently dropping the snapshot cron. Guard the entry
+		# so any future weekly-job addition that clobbers it turns this test red.
+		from erpnext import hooks
+
+		weekly = hooks.scheduler_events.get("weekly", [])
+		self.assertIn(
+			"erpnext.accounts.cash_flow_forecast.snapshot.take_snapshots",
+			weekly,
+			"@dokos cash-flow snapshot weekly job dropped from scheduler_events['weekly']",
+		)
+
 	def test_make_reverse_gl_entries_binds_accounting_number(self):
 		# @dokos: reverse entries reuse the source voucher's accounting-entry number.
 		# The PR #56110 merge dropped the `accounting_number = get_accounting_number(...)`

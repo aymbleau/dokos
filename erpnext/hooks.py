@@ -553,6 +553,7 @@ scheduler_events = {
 	],
 	"weekly": [
 		"erpnext.accounts.utils.auto_create_exchange_rate_revaluation_weekly",
+		"erpnext.stock.doctype.stock_reposting_settings.stock_reposting_settings.repost_incorrect_valuation_entries",
 		"erpnext.accounts.cash_flow_forecast.snapshot.take_snapshots",  # @dokos
 	],
 	"monthly_long": [
