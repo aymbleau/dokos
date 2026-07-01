@@ -37,7 +37,13 @@ class POSOpeningEntry(StatusUpdater):
 			frappe.throw(_("User {} is disabled. Please select valid user/cashier").format(self.user))
 
 	def check_open_pos_exists(self):
-		if frappe.db.exists("POS Opening Entry", {"pos_profile": self.pos_profile, "status": "Open"}):
+		# @dokos — scope par utilisateur : plusieurs caissiers peuvent partager un même
+		# POS Profile simultanément (chacun sa propre session de caisse). On empêche
+		# seulement un même utilisateur de rouvrir le même profil déjà ouvert.
+		if frappe.db.exists(
+			"POS Opening Entry",
+			{"pos_profile": self.pos_profile, "status": "Open", "user": self.user},
+		):
 			frappe.throw(
 				title=_("POS Opening Entry Exists"),
 				msg=_(
