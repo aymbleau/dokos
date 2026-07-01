@@ -2477,7 +2477,7 @@ def get_outstanding_reference_documents(args: str | dict, validate: bool = False
 	if args.get("party_type") == "Member":
 		return
 
-	if args.get("party_type") and args.get("party"):
+	if args.get("party_type") and args.get("party") and not frappe.flags.ignore_permissions:
 		frappe.has_permission(args["party_type"], "read", args["party"], throw=True)
 
 	if not args.get("get_outstanding_invoices") and not args.get("get_orders_to_be_billed"):
