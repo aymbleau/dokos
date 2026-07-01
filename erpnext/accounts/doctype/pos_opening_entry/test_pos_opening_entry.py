@@ -58,14 +58,22 @@ class TestPOSOpeningEntry(ERPNextTestSuite):
 		self.assertEqual(opening_entry_2.user, cashier_user.name)
 
 	def test_multiple_pos_opening_entry_for_same_pos_profile_by_multiple_user(self):
+		# @dokos — plusieurs caissiers doivent pouvoir ouvrir le même POS Profile
+		# simultanément (chacun sa session/caisse). Garde de régression : ce test
+		# vérifiait auparavant que la 2e ouverture était bloquée ; c'est désormais
+		# le comportement inverse qui est attendu. Voir check_open_pos_exists().
 		test_user, pos_profile = self.init_user_and_profile()
-		cashier_user = create_user("test_cashier@example.com", "Accounts Manager", "Sales Manager")
+		cashier_user = create_user(
+			"test_cashier@example.com", "Accounts Manager", "Sales Manager", "Stock User", "System Manager"
+		)
 
 		opening_entry = create_opening_entry(pos_profile, test_user.name)
 		self.assertEqual(opening_entry.status, "Open")
 
-		with self.assertRaises(frappe.ValidationError):
-			create_opening_entry(pos_profile, cashier_user.name)
+		frappe.set_user(cashier_user.name)
+		opening_entry_2 = create_opening_entry(pos_profile, cashier_user.name)
+		self.assertEqual(opening_entry_2.status, "Open")
+		self.assertEqual(opening_entry_2.user, cashier_user.name)
 
 	def test_user_assignment_to_multiple_pos_profile(self):
 		test_user, pos_profile = self.init_user_and_profile()
