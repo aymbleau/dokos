@@ -732,7 +732,8 @@ erpnext.sales_common = {
 					return;
 				}
 
-				if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
+				// @dokos: Sales Invoice included for live-margin parity with SO/Quotation (#666)
+				if (["Sales Order", "Quotation", "Sales Invoice"].includes(this.frm.doc.doctype)) {
 					const item = locals[cdt][cdn];
 					if (
 						item.gross_profit_percentage &&
@@ -760,7 +761,8 @@ erpnext.sales_common = {
 					return;
 				}
 
-				if (["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
+				// @dokos: Sales Invoice included for live-margin parity with SO/Quotation (#666)
+				if (["Sales Order", "Quotation", "Sales Invoice"].includes(this.frm.doc.doctype)) {
 					const item = locals[cdt][cdn];
 					if (
 						item.unit_cost_price &&
@@ -820,8 +822,9 @@ erpnext.sales_common = {
 
 			set_gross_profit(item) {
 				// @dokos: base the line gross profit on the unit cost price (PRU) and refresh the
-				// line + header margins live, instead of only recomputing them on save (#666)
-				if (!["Sales Order", "Quotation"].includes(this.frm.doc.doctype)) {
+				// line + header margins live, instead of only recomputing them on save (#666).
+				// Sales Invoice included for parity with SO/Quotation and update_profit_margin_totals.
+				if (!["Sales Order", "Quotation", "Sales Invoice"].includes(this.frm.doc.doctype)) {
 					return;
 				}
 

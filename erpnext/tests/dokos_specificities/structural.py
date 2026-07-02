@@ -1,0 +1,126 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Dokos regression guards — structural guards.
+
+See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
+"""
+
+import inspect
+import os
+
+import frappe
+
+from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosStructuralGuards(ERPNextTestSuite):
+	"""Cheap, deterministic guards for the regression *classes* the refactor hit:
+	a lost module-level export (broke install), a partially-hardcoded constant, and
+	stripped DocType fields. Each of these would have caught the original drop instantly."""
+
+	def test_general_ledger_exports_accounting_journal_helpers(self):
+		# adjustment_entry imports these from general_ledger; the refactor moved the
+		# definitions out without re-exporting, so the app failed to install.
+		from erpnext.accounts import general_ledger
+
+		for name in ("get_accounting_journal", "get_accounting_journal_rules", "get_accounting_number"):
+			self.assertTrue(callable(getattr(general_ledger, name, None)), f"{name} missing")
+
+	def test_cross_party_field_no_map_includes_party_fields(self):
+		# the inter-company mappers spread *CROSS_PARTY_FIELD_NO_MAP; the refactor
+		# hardcoded a partial subset, leaking tax_category / language / payment_terms.
+		from erpnext.accounts.party import CROSS_PARTY_FIELD_NO_MAP
+
+		for field in ("tax_category", "tax_id", "payment_terms_template", "language", "taxes_and_charges"):
+			self.assertIn(field, CROSS_PARTY_FIELD_NO_MAP)
+
+	def test_customer_and_supplier_dokos_fields_present(self):
+		# the refactor merge stripped these @dokos fields/tabs (restored from develop);
+		# Customer.status missing broke subscription invoicing at runtime.
+		customer_meta = frappe.get_meta("Customer")
+		for field in ("status", "notes", "item_prices"):
+			self.assertTrue(customer_meta.has_field(field), f"Customer.{field} missing")
+
+		supplier_meta = frappe.get_meta("Supplier")
+		for field in ("activities_tab", "notes_tab", "pricing_tab"):
+			self.assertTrue(supplier_meta.has_field(field), f"Supplier.{field} missing")
+
+	def test_weekly_scheduler_keeps_cash_flow_snapshot_job(self):
+		# @dokos: the cash-flow-forecast weekly snapshot job lives in the "weekly"
+		# scheduler_events list. PR #56637 added its own weekly job by *replacing* this
+		# line instead of appending, silently dropping the snapshot cron. Guard the entry
+		# so any future weekly-job addition that clobbers it turns this test red.
+		from erpnext import hooks
+
+		weekly = hooks.scheduler_events.get("weekly", [])
+		self.assertIn(
+			"erpnext.accounts.cash_flow_forecast.snapshot.take_snapshots",
+			weekly,
+			"@dokos cash-flow snapshot weekly job dropped from scheduler_events['weekly']",
+		)
+
+	def test_make_reverse_gl_entries_binds_accounting_number(self):
+		# @dokos: reverse entries reuse the source voucher's accounting-entry number.
+		# The PR #56110 merge dropped the `accounting_number = get_accounting_number(...)`
+		# assignment but kept `new_gle["accounting_entry_number"] = accounting_number`,
+		# leaving a dangling reference -> NameError on every voucher cancellation.
+		from erpnext.accounts.general_ledger import make_reverse_gl_entries
+
+		source = inspect.getsource(make_reverse_gl_entries)
+		assign_at = source.find("accounting_number = get_accounting_number(")
+		use_at = source.find('["accounting_entry_number"] = accounting_number')
+		self.assertGreaterEqual(
+			assign_at, 0, "accounting_number assignment dropped from make_reverse_gl_entries"
+		)
+		self.assertGreater(use_at, assign_at, "accounting_number used before it is assigned")
+
+	def test_get_item_details_keeps_dokos_bundle_and_gross_profit(self):
+		# @dokos: get_item_details.py carries two fork customizations that upstream
+		# get_item_details refactors repeatedly clobber:
+		#  - set_valuation_rate values the bundle *version selected on the row*
+		#    (get_product_bundle_name), not just the active bundle;
+		#  - get_gross_profit honours the configurable gross_profit_calculation_rule
+		#    (unit_cost_price / base_unit_cost_price, #666), not only valuation_rate.
+		# The Python-3.14 ctx-annotation port (#56702) replaced both (and left an
+		# undefined bundle_name -> NameError). Guard the source so it cannot recur.
+		import inspect
+
+		from erpnext.stock import get_item_details as gid
+
+		svr = inspect.getsource(gid.set_valuation_rate)
+		self.assertIn(
+			"get_product_bundle_name",
+			svr,
+			"@dokos: set_valuation_rate must value the row-selected bundle version via "
+			"get_product_bundle_name (not get_active_product_bundle).",
+		)
+
+		ggp = inspect.getsource(gid.get_gross_profit)
+		for token in ("gross_profit_calculation_rule", "unit_cost_price"):
+			self.assertIn(
+				token,
+				ggp,
+				f"@dokos: get_gross_profit must keep the configurable {token} logic (#666).",
+			)
+
+	def test_profitability_handlers_include_sales_invoice(self):
+		# @dokos: the live profit-margin feature (#666) recomputes line gross profit / GP% /
+		# markup% client-side. The three SellingController handlers were gated to
+		# ["Sales Order", "Quotation"], excluding Sales Invoice, so margins never refreshed
+		# live on invoice lines (only server-side on save) — while update_profit_margin_totals
+		# and selling_controller already included "Sales Invoice". A prettier/upstream re-import
+		# is prone to re-restricting these guards; keep the invoice in each handler.
+		path = os.path.join(frappe.get_app_path("erpnext"), "public/js/utils/sales_common.js")
+		with open(path) as f:
+			source = f.read()
+
+		for handler in ("gross_profit_percentage", "markup_percentage", "set_gross_profit"):
+			start = source.find(f"{handler}(")
+			self.assertGreaterEqual(start, 0, f"{handler} missing from sales_common.js")
+			# scan the handler body up to the start of the next method definition
+			body = source[start : source.find("\n\t\t\t}", start)]
+			self.assertIn(
+				'"Sales Invoice"',
+				body,
+				f"@dokos profitability handler {handler} no longer includes Sales Invoice (#666)",
+			)
