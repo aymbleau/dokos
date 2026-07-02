@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+import unittest
 from typing import TYPE_CHECKING  # @dokos
 
 import frappe
@@ -10,7 +11,7 @@ from erpnext.accounts.doctype.finance_book.test_finance_book import create_finan
 from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.accounts.general_ledger import make_reverse_gl_entries
-from erpnext.accounts.utils import get_fiscal_year
+from erpnext.accounts.utils import get_fiscal_year, is_immutable_ledger_enabled  # @dokos
 from erpnext.tests.utils import ERPNextTestSuite
 
 if TYPE_CHECKING:  # @dokos
@@ -349,6 +350,11 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 	# 	"Accounts Settings",
 	# 	{"enable_immutable_ledger": 1},
 	# ) @dokos
+	@unittest.skipUnless(
+		is_immutable_ledger_enabled(),
+		"Immutable ledger is disabled in dokos (is_immutable_ledger_enabled is hardcoded False); "
+		"this upstream test only exercises the immutable-ledger code path.",
+	)  # @dokos: guard the immutable-ledger port so it re-runs iff dokos ever re-enables the feature
 	def test_immutable_ledger_reverse_entry_uses_passed_posting_date_after_pcv(self):
 		cost_center = create_cost_center("Test Cost Center 1")
 
