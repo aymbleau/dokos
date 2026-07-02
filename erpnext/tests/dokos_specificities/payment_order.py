@@ -80,3 +80,10 @@ class TestDokosPaymentOrderFromPurchaseInvoice(ERPNextTestSuite):
 			content,
 			"the comma-operator filter empties the Purchase Invoice selection dialog",
 		)
+		# The dialog must not pre-filter on status: the flow fetches *all* payable Purchase
+		# Invoices (docstatus=1, outstanding_amount>0), not only overdue ones.
+		self.assertNotIn(
+			'status: "Overdue"',
+			content,
+			"the Overdue status setter must stay removed so all Purchase Invoices are fetched",
+		)

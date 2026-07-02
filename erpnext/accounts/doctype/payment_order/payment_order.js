@@ -183,7 +183,6 @@ frappe.ui.form.on("Payment Order", {
 				posting_date: null,
 				due_date: null,
 				company: frm.doc.company,
-				status: "Overdue",
 				outstanding_amount: null,
 			},
 			get_query_filters: {
