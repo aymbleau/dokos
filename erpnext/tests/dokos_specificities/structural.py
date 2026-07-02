@@ -72,3 +72,32 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			assign_at, 0, "accounting_number assignment dropped from make_reverse_gl_entries"
 		)
 		self.assertGreater(use_at, assign_at, "accounting_number used before it is assigned")
+
+	def test_get_item_details_keeps_dokos_bundle_and_gross_profit(self):
+		# @dokos: get_item_details.py carries two fork customizations that upstream
+		# get_item_details refactors repeatedly clobber:
+		#  - set_valuation_rate values the bundle *version selected on the row*
+		#    (get_product_bundle_name), not just the active bundle;
+		#  - get_gross_profit honours the configurable gross_profit_calculation_rule
+		#    (unit_cost_price / base_unit_cost_price, #666), not only valuation_rate.
+		# The Python-3.14 ctx-annotation port (#56702) replaced both (and left an
+		# undefined bundle_name -> NameError). Guard the source so it cannot recur.
+		import inspect
+
+		from erpnext.stock import get_item_details as gid
+
+		svr = inspect.getsource(gid.set_valuation_rate)
+		self.assertIn(
+			"get_product_bundle_name",
+			svr,
+			"@dokos: set_valuation_rate must value the row-selected bundle version via "
+			"get_product_bundle_name (not get_active_product_bundle).",
+		)
+
+		ggp = inspect.getsource(gid.get_gross_profit)
+		for token in ("gross_profit_calculation_rule", "unit_cost_price"):
+			self.assertIn(
+				token,
+				ggp,
+				f"@dokos: get_gross_profit must keep the configurable {token} logic (#666).",
+			)
