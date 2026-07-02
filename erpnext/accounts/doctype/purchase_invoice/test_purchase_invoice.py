@@ -909,6 +909,27 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 			self.assertEqual(expected_gl_entries[gle.account][1], gle.debit)
 			self.assertEqual(expected_gl_entries[gle.account][2], gle.credit)
 
+	def test_duplicate_with_write_off_account_is_not_paid(self):
+		# @dokos: Duplicating an invoice that carried a write-off account used to
+		# post the copy as "Paid" with 0 outstanding: `write_off_account` was not
+		# no_copy (so it travelled) while `write_off_amount` was (so it did not),
+		# and a truthy account flipped `update_outstanding` to "No". Both the
+		# no_copy fix and the amount-based guard must keep the duplicate unpaid.
+		pi = make_purchase_invoice(do_not_submit=True)
+		pi.write_off_account = "_Test Write Off - _TC"
+		pi.write_off_cost_center = "_Test Cost Center - _TC"
+		pi.submit()
+
+		# Mimic the UI "Duplicate" (frm.copy_doc() without from_amend): the client
+		# strips no_copy fields, unlike the server default ignore_no_copy=True.
+		dup = frappe.copy_doc(pi, ignore_no_copy=False)
+		self.assertFalse(dup.write_off_account)
+		dup.insert()
+		dup.submit()
+
+		self.assertNotEqual(dup.status, "Paid")
+		self.assertEqual(flt(dup.outstanding_amount), flt(dup.grand_total))
+
 	def test_auto_batch(self):
 		item_code = frappe.db.get_value("Item", {"has_batch_no": 1, "create_new_batch": 1}, "name")
 
