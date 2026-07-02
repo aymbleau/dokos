@@ -51,6 +51,35 @@ class TestDokosQuickPayment(ERPNextTestSuite):
 		mop.save()
 		return mop.name
 
+	def test_quick_payment_rejects_empty_string_numeric_arg(self):
+		"""@dokos: guard the contract the quick payment panel's null-key stripping relies on.
+
+		The panel calls this whitelisted endpoint through ``frappe.xcall``. That request is
+		form-encoded, so a JS ``null`` reaches the server as the empty string ``""``. The
+		endpoint's ``bank_amount: float | None`` type hint (enforced by frappe in request/test
+		context) cannot parse ``""`` and raises ``FrappeTypeError`` — the panel therefore strips
+		null keys instead of sending them. Assert both sides: ``bank_amount=""`` is rejected, and
+		omitting the optional key (the fixed panel's payload) settles the invoice in full."""
+		from frappe.exceptions import FrappeTypeError
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		# Pre-fix panel: JS null -> form-encoded "" -> rejected by the endpoint's type validation.
+		si = create_sales_invoice(rate=500)
+		if si.docstatus == 0:
+			si.submit()
+		with self.assertRaises(FrappeTypeError):
+			make_quick_payment_entry(si.name, nowdate(), bank_amount="")
+
+		# Fixed panel: the null key is omitted, so the Python default (None) applies and the
+		# invoice is settled in full.
+		result = make_quick_payment_entry(si.name, nowdate())
+		self.assertTrue(result["name"])
+		si.reload()
+		self.assertEqual(flt(si.outstanding_amount), 0.0)
+
 	def test_make_quick_payment_entry_pays_sales_invoice(self):
 		"""@dokos: make_quick_payment_entry creates and submits a Payment Entry that
 		fully settles the Sales Invoice (quick payment panel)."""
