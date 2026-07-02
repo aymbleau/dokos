@@ -747,6 +747,24 @@
   },
   {
    "depends_on": "eval:!doc.__islocal",
+   "fieldname": "discount_allowed_account",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "label": "Discount Allowed Account",
+   "no_copy": 1,
+   "options": "Account"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "discount_received_account",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "label": "Discount Received Account",
+   "no_copy": 1,
+   "options": "Account"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
    "fieldname": "unrealized_profit_loss_account",
    "fieldtype": "Link",
    "ignore_user_permissions": 1,

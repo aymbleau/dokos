@@ -164,6 +164,7 @@ Structural guards (cheap signals that would have caught the original drops)
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional          -> HERE (TestDokosFranceRegional)
 - France VAT-on-payments templates in country_wise_tax.json  -> HERE (TestDokosFranceRegional)
+- Company keeps discount_allowed/received_account (PCG 709/609) -> HERE (TestDokosFranceRegional)
 - End-to-end France VAT-on-payments GL                       -> regional/france/tests/test_vat.py
 
 Postgres query-builder port (PR #56178) — drift caught & fixed during the port
