@@ -17,6 +17,9 @@ from frappe.utils import flt
 
 from erpnext.stock.get_item_details import get_item_details, get_price_list_rate
 
+if TYPE_CHECKING:
+	from erpnext.selling.doctype.product_bundle.product_bundle import ProductBundle
+
 
 class PackedItem(Document):
 	# begin: auto-generated types

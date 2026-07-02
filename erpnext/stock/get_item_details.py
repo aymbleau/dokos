@@ -205,10 +205,14 @@ def remove_standard_fields(out: frappe._dict):
 
 
 def set_valuation_rate(out: frappe._dict, ctx: frappe._dict):
-	from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
+	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
 
-	active_bundle = get_active_product_bundle(ctx.item_code)
-	if active_bundle:
+	# @dokos: value the version selected on the row, falling back to the active one
+	bundle_name = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.get("product_bundle") or "")
+	if bundle_name:
+		# @dokos: a bundle parent is not stocked, so its cost is the sum of its components
+		# valued with the same basis. Aggregate every cost basis (not only valuation rate)
+		# so the gross profit works whatever gross_profit_calculation_rule is chosen (#666).
 		valuation_rate = 0.0
 		last_purchase_rate = 0.0
 		product_bundle = frappe.get_cached_doc("Product Bundle", bundle_name)
@@ -1617,7 +1621,7 @@ def get_pos_profile(company: str, pos_profile: str | None = None, user: str | No
 			.where((pf.company == company) & (pf.disabled == 0))
 		).run(as_dict=True)
 
-	return pos_profile and pos_profile[0] or None
+	return (pos_profile and pos_profile[0]) or None
 
 
 @frappe.whitelist()
@@ -1871,8 +1875,21 @@ def get_valuation_rate(item_code: str, company: str, warehouse: str | None = Non
 
 
 def get_gross_profit(out: frappe._dict):
-	if out.valuation_rate:
-		out.update({"gross_profit": ((out.base_rate - out.valuation_rate) * out.stock_qty)})
+	gross_profit_calculation_rule = out.get("gross_profit_calculation_rule") or "Valuation Rate"  # @dokos
+	gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(
+		gross_profit_calculation_rule
+	)  # @dokos
+	if out.get(gross_profit_calculation_field):
+		unit_cost_price = out.get(gross_profit_calculation_field) + flt(
+			out.get("additional_costs_amount")
+		)  # @dokos
+		out.update(
+			{
+				"gross_profit": ((out.base_rate - unit_cost_price) * out.stock_qty),  # @dokos
+				"base_unit_cost_price": out.get(gross_profit_calculation_field),  # @dokos
+				"unit_cost_price": unit_cost_price,  # @dokos
+			}
+		)
 
 	return out
 
