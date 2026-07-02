@@ -101,7 +101,7 @@ class TestDunning(ERPNextTestSuite):
 			rate=300,
 		)
 
-		method = "erpnext.accounts.doctype.sales_invoice.mapper.create_dunning"
+		method = "erpnext.accounts.doctype.sales_invoice.sales_invoice.create_dunning"
 
 		# Passing an args dict (as the dialog does) must not raise and should map both invoices.
 		dunning = create_dunning_from_sales_invoice(si1.name)

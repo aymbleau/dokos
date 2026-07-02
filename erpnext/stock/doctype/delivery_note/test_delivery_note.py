@@ -2634,7 +2634,7 @@ class TestDeliveryNote(ERPNextTestSuite):
 		"""Given a fully billed Sales Order and a submitted Delivery Note that delivers it,
 		a credit note made from the return of that Delivery Note must reset per_billed to 0
 		while leaving the delivery quantities exactly as the return already set them."""
-		from erpnext.stock.doctype.delivery_note.mapper import make_sales_return
+		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_return
 
 		so.load_from_db()
 		self.assertEqual(so.per_delivered, 100)
@@ -2676,8 +2676,8 @@ class TestDeliveryNote(ERPNextTestSuite):
 	def test_sales_order_per_billed_after_credit_note_from_return_dn(self):
 		# Reported flow: SO -> SI (from SO) -> DN (from SI) -> return DN -> credit note.
 		# The DN carries si_detail in this path.
-		from erpnext.accounts.doctype.sales_invoice.mapper import make_delivery_note
-		from erpnext.selling.doctype.sales_order.mapper import make_sales_invoice as make_si_from_so
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_delivery_note
+		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice as make_si_from_so
 
 		make_stock_entry(item_code="_Test Item", target="_Test Warehouse - _TC", qty=10, basic_rate=100)
 
@@ -2696,10 +2696,10 @@ class TestDeliveryNote(ERPNextTestSuite):
 	def test_sales_order_per_billed_after_credit_note_from_so_derived_dn(self):
 		# SO billed and delivered separately (SO -> SI, SO -> DN), then return DN -> credit note.
 		# SO per_billed rolls back via the status_updater in update_prevdoc_status.
-		from erpnext.selling.doctype.sales_order.mapper import (
+		from erpnext.selling.doctype.sales_order.sales_order import (
 			make_delivery_note as make_dn_from_so,
 		)
-		from erpnext.selling.doctype.sales_order.mapper import (
+		from erpnext.selling.doctype.sales_order.sales_order import (
 			make_sales_invoice as make_si_from_so,
 		)
 
