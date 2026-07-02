@@ -126,3 +126,32 @@ def make_purchase_receipt(
 	)
 
 	return doc
+
+
+@frappe.whitelist()
+def make_payment_order(source_name: str, target_doc: str | None = None):  # @dokos
+	# @dokos: dokos-specific mapper (Purchase Invoice → Payment Order). Dropped by the
+	# upstream "move mapping functions to mapper.py" refactor (1dd3bdf5aa), which only
+	# re-added the upstream mappers and left no @dokos marker to flag this one; restored
+	# here so payment_order.js "Get Payments from → Purchase Invoice" works again.
+	def set_missing_values(source, target):
+		target.payment_order_type = "Purchase Invoice"
+		bank_account = frappe.db.get_value("Supplier", source.supplier, "default_bank_account")
+		target.append(
+			"references",
+			{
+				"reference_doctype": source.doctype,
+				"reference_name": source.name,
+				"amount": source.outstanding_amount,
+				"supplier": source.supplier,
+				"bank_account": bank_account,
+			},
+		)
+
+	return get_mapped_doc(
+		"Purchase Invoice",
+		source_name,
+		{"Purchase Invoice": {"doctype": "Payment Order"}},
+		target_doc,
+		set_missing_values,
+	)

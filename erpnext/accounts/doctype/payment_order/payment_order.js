@@ -168,10 +168,13 @@ frappe.ui.form.on("Payment Order", {
 		});
 	},
 
+	// @dokos: dokos-specific "Get Payments from → Purchase Invoice" flow. The mapper lives
+	// in purchase_invoice/mapper.py (moved there by the upstream mapper refactor); keep the
+	// `mapper` path in sync with the other purchase_invoice mappers.
 	get_from_purchase_invoice: function (frm) {
 		frm.trigger("remove_row_if_empty");
 		erpnext.utils.map_current_doc({
-			method: "erpnext.accounts.doctype.purchase_invoice.purchase_invoice.make_payment_order",
+			method: "erpnext.accounts.doctype.purchase_invoice.mapper.make_payment_order",
 			source_doctype: "Purchase Invoice",
 			target: frm,
 			date_field: "due_date",
@@ -180,12 +183,11 @@ frappe.ui.form.on("Payment Order", {
 				posting_date: null,
 				due_date: null,
 				company: frm.doc.company,
-				status: "Overdue",
 				outstanding_amount: null,
 			},
 			get_query_filters: {
 				docstatus: 1,
-				outstanding_amount: (">", 0.0),
+				outstanding_amount: [">", 0.0],
 			},
 		});
 	},

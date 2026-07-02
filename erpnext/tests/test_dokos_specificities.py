@@ -143,6 +143,9 @@ Projects query-builder port (PR #56142)
 
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
+- purchase_invoice.mapper.make_payment_order (Payment Order "Get Payments from →
+  Purchase Invoice"; dropped by the mapper-move refactor, no @dokos marker) -> HERE
+  (TestDokosPaymentOrderFromPurchaseInvoice)
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
 - POS get_items keeps the @dokos validate_email_address import -> HERE (TestDokosPOSCustomerEmailValidation)
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
@@ -240,6 +243,9 @@ from erpnext.tests.dokos_specificities.infra import TestDokosUnreconcileTestHelp
 from erpnext.tests.dokos_specificities.payment_entry import (
 	TestDokosPaymentEntryExtras,
 	TestDokosQuickPayment,
+)
+from erpnext.tests.dokos_specificities.payment_order import (
+	TestDokosPaymentOrderFromPurchaseInvoice,
 )
 from erpnext.tests.dokos_specificities.pos import TestDokosPOSCustomerEmailValidation
 from erpnext.tests.dokos_specificities.postgres_ports import (
