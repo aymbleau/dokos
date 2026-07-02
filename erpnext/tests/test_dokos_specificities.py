@@ -94,6 +94,7 @@ Accounts/payments Postgres port (PR #56057)
 
 Test infrastructure (@dokos test helpers ported away by upstream test refactors)
 - TestUnreconcilePayment.create_sales_invoice do_not_save passthrough -> HERE (TestDokosUnreconcileTestHelper)
+- test_company keeps clear_france_regional_settings import + tearDown call (PR #56070 SDBNB port) -> HERE (TestDokosCompanyFranceRegionalReset)
 
 Postgres query-builder port (PR #56051)
 - Share Ledger shareholder constraint stays conditional      -> HERE (TestDokosShareLedgerPort)
@@ -239,7 +240,10 @@ from erpnext.tests.dokos_specificities.down_payments import (
 	TestDokosDownPayment,
 	TestDokosPurchaseInvoiceExpenseAccount,
 )
-from erpnext.tests.dokos_specificities.infra import TestDokosUnreconcileTestHelper
+from erpnext.tests.dokos_specificities.infra import (
+	TestDokosCompanyFranceRegionalReset,
+	TestDokosUnreconcileTestHelper,
+)
 from erpnext.tests.dokos_specificities.payment_entry import (
 	TestDokosPaymentEntryExtras,
 	TestDokosQuickPayment,
@@ -296,6 +300,7 @@ __all__ = [
 	"TestDokosBankStatementUpload",
 	"TestDokosBankTransactionRewriteIntegrity",
 	"TestDokosBomStockAnalysis",
+	"TestDokosCompanyFranceRegionalReset",
 	"TestDokosCostCenterMerge",
 	"TestDokosDownPayment",
 	"TestDokosErpnextBundleImports",

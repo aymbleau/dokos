@@ -11,6 +11,7 @@ from erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts import
 	get_charts_for_country,
 )
 from erpnext.accounts.doctype.account.test_account import create_account
+from erpnext.regional.france.tests.utils import clear_france_regional_settings  # @dokos
 from erpnext.setup.doctype.company.company import get_default_company_address
 from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
 from erpnext.stock.doctype.item.test_item import make_item
