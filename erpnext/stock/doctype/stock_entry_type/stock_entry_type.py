@@ -105,6 +105,10 @@ class ManufactureEntry:
 				)
 
 	def add_raw_materials(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			set_previous_operation_serial_batch,
+		)
+
 		if self.job_card:
 			item_dict = {}
 			if not item_dict:
@@ -128,9 +132,7 @@ class ManufactureEntry:
 				_dict.t_warehouse = ""
 				_dict.item_code = item_code
 
-				if backflush_based_on != "BOM" and not frappe.db.get_value(
-					"Job Card", self.job_card, "skip_material_transfer"
-				):
+				if backflush_based_on != "BOM" and not self.skip_material_transfer:
 					calculated_qty = flt(_dict.transferred_qty) - flt(_dict.consumed_qty)
 					if calculated_qty < 0:
 						frappe.throw(
@@ -145,11 +147,14 @@ class ManufactureEntry:
 					if not _dict.qty:
 						continue
 
+					if self.skip_material_transfer:
+						set_previous_operation_serial_batch(self.stock_entry, _dict)
+
 				# @dokos: v5-dev builds the raw material rows itself, row by row. Upstream's
-				# StockEntry.add_to_stock_entry_detail() and the serial/batch pull-through helper
-				# set_previous_operation_serial_batch() (develop's stock_entry/services/
-				# manufacturing.py) do not exist on this branch -- calling either leaves the
-				# manufacture entry with no raw material at all.
+				# StockEntry.add_to_stock_entry_detail() does not exist on this branch -- calling it
+				# leaves the manufacture entry with no raw material at all. The serial/batch
+				# pull-through helper set_previous_operation_serial_batch() lives in
+				# stock_entry_handler/manufacturing.py here (develop: stock_entry/services/).
 				self.stock_entry.append("items", _dict)
 
 	def get_production_share(self):
