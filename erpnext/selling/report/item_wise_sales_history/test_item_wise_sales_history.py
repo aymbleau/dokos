@@ -112,10 +112,17 @@ class TestItemWiseSalesHistory(ERPNextTestSuite):
 		self.assertEqual(row["amount"], 80000)  # 10 * 100 USD * 80
 
 	def test_chart_aggregates_amount_per_item(self):
-		make_sales_order(item_code="_Test Item", qty=2, rate=100, transaction_date="2026-06-01")
-		make_sales_order(item_code="_Test Item", qty=3, rate=100, transaction_date="2026-06-01")
+		# Scope to a dedicated customer so the item's aggregated chart total reflects only these
+		# two orders, independent of any other _Test Item sales that may exist in the test database.
+		customer = "_Test Customer 2"
+		make_sales_order(
+			customer=customer, item_code="_Test Item", qty=2, rate=100, transaction_date="2026-06-01"
+		)
+		make_sales_order(
+			customer=customer, item_code="_Test Item", qty=3, rate=100, transaction_date="2026-06-01"
+		)
 
-		chart = self.run_report(item_code="_Test Item")[3]
+		chart = self.run_report(item_code="_Test Item", customer=customer)[3]
 		labels = chart["data"]["labels"]
 		values = chart["data"]["datasets"][0]["values"]
 		self.assertIn("_Test Item", labels)
