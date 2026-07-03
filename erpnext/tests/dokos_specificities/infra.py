@@ -29,3 +29,26 @@ class TestDokosUnreconcileTestHelper(ERPNextTestSuite):
 			params,
 			"create_sales_invoice lost its @dokos do_not_save passthrough (callers pass do_not_save=True)",
 		)
+
+
+class TestDokosCompanyFranceRegionalReset(ERPNextTestSuite):
+	"""@dokos: test_company imports clear_france_regional_settings and calls it in
+	TestCompany.tearDown so France's regional_overrides don't leak between company
+	tests. The SDBNB feature port (upstream PR #56070) rewrote the import block and
+	dropped the @dokos import while tearDown still calls clear_france_regional_settings()
+	-> NameError in every TestCompany test. This guards the import + the tearDown call."""
+
+	def test_test_company_keeps_france_regional_reset(self):
+		from erpnext.setup.doctype.company import test_company
+
+		self.assertTrue(
+			hasattr(test_company, "clear_france_regional_settings"),
+			"test_company dropped the @dokos clear_france_regional_settings import "
+			"(upstream SDBNB port PR #56070 rewrote the import block)",
+		)
+		self.assertIn(
+			"clear_france_regional_settings()",
+			inspect.getsource(test_company),
+			"TestCompany no longer calls clear_france_regional_settings() to reset "
+			"France regional overrides between tests",
+		)
