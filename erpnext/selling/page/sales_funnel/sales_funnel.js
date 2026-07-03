@@ -52,9 +52,13 @@ erpnext.SalesFunnel = class SalesFunnel {
 					{ value: "opp_by_utm_campaign", label: __("Opportunities by Campaign") },
 					{ value: "opp_by_utm_medium", label: __("Opportunities by Medium") },
 				]),
-				refresh_btn: wrapper.page.set_primary_action(__("Refresh"), function () {
-					me.get_data();
-				}),
+				refresh_btn: wrapper.page.set_primary_action(
+					__("Refresh"),
+					function () {
+						me.get_data();
+					},
+					"refresh-cw"
+				),
 			});
 
 		this.elements.no_data = $('<div class="alert alert-warning">' + __("No Data") + "</div>")
