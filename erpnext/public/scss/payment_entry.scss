@@ -298,10 +298,22 @@
 	font-variant-numeric: tabular-nums;
 }
 
+// Wraps a real Frappe Currency control; tame its embedded label/help and keep the input
+// a fixed, right-aligned column that lines up with the outstanding figure.
 .pe-ref-alloc {
-	width: 120px;
-	text-align: right;
-	font-variant-numeric: tabular-nums;
+	width: 140px;
+
+	.form-group {
+		margin-bottom: 0;
+	}
+	.clearfix,
+	.help-box {
+		display: none;
+	}
+	input {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
 }
 
 .pe-ref-rm {
@@ -341,8 +353,11 @@
 	flex-direction: column;
 	gap: 12px;
 	position: sticky;
-	top: 0;
-	z-index: 5;
+	// Tuck below the sticky doctype tab bar (.form-tabs-list sticks at var(--navbar-height)
+	// and is ~41px tall) instead of floating above it; lower z-index than the tabs (5) is
+	// the safety net so the header never covers them.
+	top: calc(var(--navbar-height) + 41px);
+	z-index: 4;
 }
 
 .pe-balance-head {

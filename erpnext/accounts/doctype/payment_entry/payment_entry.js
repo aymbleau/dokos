@@ -2098,17 +2098,29 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 		this._scheduled = null;
 		this._last_type = null;
 		this._refs_count = -1;
+		this._derive_amount = false;
 		this.controls = {};
+		this._ref_controls = [];
 	}
 
 	// Steps are dynamic: Internal Transfer has no party.
 	get steps() {
 		const internal = this.frm.doc.payment_type === "Internal Transfer";
+		// Internal Transfer has no party/invoices to pick — keep amount before the
+		// reference step. For Receive/Pay, invoices come before amount so the user can
+		// select invoices first and let the amount be derived from the selection.
+		if (internal) {
+			return [
+				{ key: "payment", label: () => __("Payment") },
+				{ key: "amount", label: () => __("Amount") },
+				{ key: "allocate", label: () => __("Reference") },
+			];
+		}
 		return [
 			{ key: "payment", label: () => __("Payment") },
-			...(internal ? [] : [{ key: "party", label: () => __("Party") }]),
-			{ key: "amount", label: () => __("Amount") },
-			{ key: "allocate", label: () => __("Allocate & review") },
+			{ key: "party", label: () => __("Party") },
+			{ key: "allocate", label: () => __("Invoices") },
+			{ key: "amount", label: () => __("Amount & review") },
 		];
 	}
 
@@ -2181,6 +2193,17 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 				if (ctrl.get_value() !== val) ctrl.set_input(val == null ? "" : val);
 			});
 			this.refresh_balance();
+			// The party-type cards are only rebuilt on a full render, but selecting a party
+			// type takes this light sync() path — re-toggle the highlight so the blue border
+			// follows the selected type instead of staying on the default.
+			if (this.steps[this.current_step].key === "party" && this.$content) {
+				this.$content.find(".pe-card[data-party-type]").each((i, el) => {
+					$(el).toggleClass(
+						"is-selected",
+						$(el).attr("data-party-type") === this.frm.doc.party_type
+					);
+				});
+			}
 			if (this.steps[this.current_step].key === "allocate") this.refresh_refs_if_changed();
 			this.update_nav_state();
 		} catch (e) {
@@ -2322,7 +2345,7 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 				const $card = $(
 					`<button type="button" class="pe-card ${
 						this.frm.doc.party_type === pt ? "is-selected" : ""
-					}"><span class="pe-card-name">${__(pt)}</span></button>`
+					}" data-party-type="${this.esc(pt)}"><span class="pe-card-name">${__(pt)}</span></button>`
 				);
 				$card.on("click", () => this.frm.set_value("party_type", pt));
 				$cards.append($card);
@@ -2385,6 +2408,25 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 		if (!this.$refs) return;
 		const rows = this.frm.doc.references || [];
 		this._refs_count = rows.length;
+
+		// After a "Get invoices/orders" fetch, derive the payment amount from the selection:
+		// allocate each reference to its full outstanding and set the paid/received amount to
+		// the total, so the user picks invoices first and the amount follows (adjustable on
+		// the Amount step). Only kicks in when the amount hasn't been set yet.
+		if (this._derive_amount && rows.length) {
+			this._derive_amount = false;
+			const field = this.frm.doc.payment_type === "Pay" ? "received_amount" : "paid_amount";
+			if (!flt(this.frm.doc[field])) {
+				rows.forEach((r) => {
+					if (!flt(r.allocated_amount)) r.allocated_amount = flt(r.outstanding_amount);
+				});
+				const total = rows.reduce((s, r) => s + flt(r.allocated_amount), 0);
+				this.frm.set_value(field, Math.abs(total));
+				this.frm.events.set_total_allocated_amount(this.frm);
+			}
+		}
+
+		this._ref_controls = [];
 		this.$refs.empty();
 		if (!rows.length) {
 			this.$refs.html(`<div class="pe-empty">${__("No invoices selected yet.")}</div>`);
@@ -2395,15 +2437,33 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 				<div class="pe-ref-item">
 					<span class="pe-ref-name">${this.esc(row.reference_name || row.reference_doctype)}</span>
 					<span class="pe-ref-out">${this.fmt(row.outstanding_amount)}</span>
-					<input type="number" class="pe-ref-alloc input-sm" value="${flt(row.allocated_amount)}" aria-label="${__(
-				"Allocated"
-			)}">
+					<div class="pe-ref-alloc"></div>
 					<button type="button" class="pe-ref-rm" title="${__("Remove")}">${frappe.utils.icon("close", "xs")}</button>
 				</div>
 			`);
-			$row.find(".pe-ref-alloc").on("change", (e) => {
-				frappe.model.set_value(row.doctype, row.name, "allocated_amount", flt(e.target.value));
+			// A real Frappe Currency control bound to the child row (conectt-style), matching
+			// the rest of the wizard's fields. Currency resolves via a transient prop so the
+			// input formats in the party currency like the outstanding figure beside it.
+			row.__pe_alloc_currency = this.party_currency();
+			const ctrl = frappe.ui.form.make_control({
+				df: {
+					fieldtype: "Currency",
+					fieldname: "allocated_amount",
+					label: "",
+					options: "__pe_alloc_currency",
+				},
+				parent: $row.find(".pe-ref-alloc").get(0),
+				doc: row,
+				render_input: true,
 			});
+			ctrl.set_input(flt(row.allocated_amount));
+			if (ctrl.$input) {
+				ctrl.$input.attr("aria-label", __("Allocated"));
+				ctrl.$input.on("change", () => {
+					frappe.model.set_value(row.doctype, row.name, "allocated_amount", flt(ctrl.get_value()));
+				});
+			}
+			this._ref_controls.push(ctrl);
 			$row.find(".pe-ref-rm").on("click", () => {
 				const refs = this.frm.doc.references || [];
 				const idx = refs.indexOf(row);
@@ -2702,10 +2762,18 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 			</div>
 		`);
 
-		$strip.find(".pe-get-invoices").on("click", () => frm.events.get_outstanding_invoices(frm));
-		$strip.find(".pe-get-orders").on("click", () => frm.events.get_outstanding_orders(frm));
+		$strip.find(".pe-get-invoices").on("click", () => this.get_invoices(false));
+		$strip.find(".pe-get-orders").on("click", () => this.get_invoices(true));
 
 		$host.append($strip);
+	}
+
+	// Fetch outstanding invoices/orders and flag the next refs refresh to derive the payment
+	// amount from the selection (see refresh_refs). Lets the user pick invoices first.
+	get_invoices(orders = false) {
+		this._derive_amount = true;
+		const ev = orders ? "get_outstanding_orders" : "get_outstanding_invoices";
+		this.frm.events[ev](this.frm);
 	}
 };
 
