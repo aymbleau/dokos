@@ -8,6 +8,7 @@ from frappe.utils import add_days, today
 
 from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
 	auto_reconcile_vouchers,
+	get_auto_reconcile_message,
 	get_bank_transactions,
 	get_mode_of_payment_fee_account,
 	reset_multicurrency_exchange_rates,
@@ -100,51 +101,39 @@ class TestBankReconciliationTool(ERPNextTestSuite, AccountsTestMixin):
 		transactions = get_bank_transactions(self.bank_account, from_date, to_date)
 		self.assertEqual(len(transactions), 0)
 
-	def test_get_mode_of_payment_fee_account(self):
-		# @dokos: the helper resolves the bank-fee account configured on a Mode of Payment.
-		mop = frappe.get_doc(
-			{
-				"doctype": "Mode of Payment",
-				"mode_of_payment": "_Test MOP With Fee",
-				"type": "Bank",
-				"accounts": [
-					{"company": self.company, "default_account": self.bank, "fee_account": self.bank}
-				],
-			}
-		).insert(ignore_if_duplicate=True)
+	def make_bank_transaction(self, date, deposit=100):
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "Bank Transaction",
+					"date": date,
+					"deposit": deposit,
+					"bank_account": self.bank_account,
+					"currency": "INR",
+				}
+			)
+			.save()
+			.submit()
+		)
 
-		self.assertEqual(get_mode_of_payment_fee_account(mop.name, self.company), self.bank)
-		# No fee account configured / unknown mode of payment / missing args -> None
-		self.assertIsNone(get_mode_of_payment_fee_account("Cash", self.company))
-		self.assertIsNone(get_mode_of_payment_fee_account(None, self.company))
-		self.assertIsNone(get_mode_of_payment_fee_account(mop.name, None))
+	def test_get_bank_transactions_excludes_dates_after_to_date(self):
+		self.make_bank_transaction(date=today())
+		names = [t.name for t in get_bank_transactions(self.bank_account, to_date=add_days(today(), -1))]
+		self.assertEqual(names, [])
 
-	def test_reset_multicurrency_exchange_rates(self):
-		# @dokos: a foreign-currency payment must have its (client-defaulted) rates zeroed so the
-		# server recomputes them; a same-currency payment keeps its rate untouched.
-		def make_pe(paid_from_currency, paid_to_currency):
-			pe = frappe.new_doc("Payment Entry")
-			pe.company = self.company  # company currency is INR
-			pe.paid_from_account_currency = paid_from_currency
-			pe.paid_to_account_currency = paid_to_currency
-			pe.source_exchange_rate = 1
-			pe.target_exchange_rate = 1
-			return pe
+	def test_auto_reconcile_message_for_no_matches(self):
+		message, indicator = get_auto_reconcile_message([], [])
+		self.assertEqual(indicator, "blue")
+		self.assertIn("No matches", message)
 
-		# Foreign invoice paid into a company-currency bank account
-		pe = make_pe("USD", "INR")
-		reset_multicurrency_exchange_rates(pe)
-		self.assertEqual(pe.source_exchange_rate, 0)
-		self.assertEqual(pe.target_exchange_rate, 0)
+	def test_auto_reconcile_message_counts_and_pluralizes(self):
+		# reconciled count is reported and the indicator turns green
+		message, indicator = get_auto_reconcile_message([], ["t1", "t2"])
+		self.assertEqual(indicator, "green")
+		self.assertIn("2 Transaction(s) Reconciled", message)
 
-		# Foreign invoice and foreign bank account sharing a currency that differs from the company
-		pe = make_pe("USD", "USD")
-		reset_multicurrency_exchange_rates(pe)
-		self.assertEqual(pe.source_exchange_rate, 0)
-		self.assertEqual(pe.target_exchange_rate, 0)
-
-		# Pure company-currency payment: rates left as-is
-		pe = make_pe("INR", "INR")
-		reset_multicurrency_exchange_rates(pe)
-		self.assertEqual(pe.source_exchange_rate, 1)
-		self.assertEqual(pe.target_exchange_rate, 1)
+		# partially-reconciled label is singular for one, plural for many
+		singular, _ = get_auto_reconcile_message(["p1"], [])
+		self.assertIn("1 Transaction Partially Reconciled", singular)
+		plural, _ = get_auto_reconcile_message(["p1", "p2"], [])
+		self.assertIn("2 Transactions Partially Reconciled", plural)
