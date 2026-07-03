@@ -74,7 +74,7 @@ erpnext.selling.InstallationNote = class InstallationNote extends frappe.ui.form
 						},
 					});
 				},
-				"fas fa-download",
+				null,
 				"btn-default"
 			);
 		}

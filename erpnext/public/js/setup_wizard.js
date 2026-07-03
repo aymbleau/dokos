@@ -23,7 +23,6 @@ erpnext.setup.slides_settings = [
 		// Brand
 		name: "organization",
 		title: __("Setup your organization"),
-		icon: "fa fa-building",
 		fields: [
 			{
 				fieldname: "company_name",

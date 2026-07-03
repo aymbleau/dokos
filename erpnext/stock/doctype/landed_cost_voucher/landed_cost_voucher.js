@@ -9,8 +9,8 @@ erpnext.stock.LandedCostVoucher = class LandedCostVoucher extends erpnext.stock.
 		var help_content = `<br><br>
 			<table class="table table-bordered" style="background-color: var(--scrollbar-track-color);">
 				<tr><td>
-					<h4 style="padding-inline-start: 20px;">
-						<i class="far fa-sticky-note"></i>
+					<h4>
+						<svg class="icon icon-sm"><use href="#icon-info"></use></svg>
 						${__("Notes")}:
 					</h4>
 					<ul>
