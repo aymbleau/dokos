@@ -858,9 +858,13 @@ $.extend(erpnext.item, {
 
 	render_item_prices: function (frm) {
 		if (frm.doc.__islocal) return;
-		// @dokos: the Dokos pricing dashboard (add_pricing_dashboard) is the visible UI; this
-		// upstream view is kept but its field is hidden, so skip the redundant fetch/render.
-		if (frm.fields_dict["prices_html"].df.hidden) return;
+
+		if (!frappe.model.can_read("Item Price")) {
+			frm.toggle_display("prices_html", false);
+			return;
+		}
+		frm.toggle_display("prices_html", true);
+
 		const requested_item = frm.doc.name;
 		const container = frm.fields_dict["prices_html"].$wrapper;
 
