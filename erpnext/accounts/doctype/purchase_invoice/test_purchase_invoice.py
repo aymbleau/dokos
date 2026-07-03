@@ -1015,8 +1015,13 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		pi.submit()
 
 		# Mimic the UI "Duplicate" (frm.copy_doc() without from_amend): the client
-		# strips no_copy fields, unlike the server default ignore_no_copy=True.
+		# strips no_copy fields, unlike the server default ignore_no_copy=True, and
+		# always opens a fresh draft. copy_doc() keeps the source docstatus under
+		# frappe.in_test (docstatus is only cleared when not in_test), so reset it
+		# to 0 to model the draft the UI creates; otherwise insert() would submit
+		# the copy and the explicit submit() below would raise TimestampMismatch.
 		dup = frappe.copy_doc(pi, ignore_no_copy=False)
+		dup.docstatus = 0
 		self.assertFalse(dup.write_off_account)
 		dup.insert()
 		dup.submit()
