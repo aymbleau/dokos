@@ -351,6 +351,13 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 				bank_charges_account: flt(vals.bank_charges_amount) ? vals.bank_charges_account : null,
 			};
 
+			// Drop null keys: form-encoded requests turn a JS `null` into the empty
+			// string "", which fails the backend's `float | None` type validation and
+			// leaks "" into `str | None` params. Omitting them lets the Python defaults apply.
+			for (const key of Object.keys(payload)) {
+				if (payload[key] === null) delete payload[key];
+			}
+
 			const result = await frappe.xcall(method, payload);
 
 			if (result?.name) {
