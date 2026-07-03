@@ -106,9 +106,19 @@ class TestShareLedger(ERPNextTestSuite):
 	def test_missing_date_throws(self):
 		self.assertRaises(frappe.ValidationError, execute, frappe._dict(shareholder=self.shareholder))
 
-	def test_missing_shareholder_returns_no_rows(self):
-		data = self.run_report(date="2026-06-30")
+	def test_shareholder_without_transfers_returns_no_rows(self):
+		# A shareholder that owns no shares has an empty ledger.
+		empty_holder = self.create_shareholder("_Test Share Ledger Empty Holder")
+		data = self.run_report(shareholder=empty_holder, date="2026-06-30")
 		self.assertEqual(data, [])
+
+	def test_no_shareholder_lists_all_transfers(self):
+		# The shareholder filter is optional by design: running the report with only a date
+		# must list *every* transfer up to that date, not an empty set. Guards against the
+		# filter being made mandatory or the or_filters being applied when it is unset.
+		names = {row[COL_SHARE_TRANSFER] for row in self.run_report(date="2026-06-30")}
+		self.assertIn(self.first, names)
+		self.assertIn(self.second, names)
 
 	def run_report(self, **extra):
 		filters = frappe._dict({"company": COMPANY, **extra})
