@@ -115,10 +115,12 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			source = f.read()
 
 		for handler in ("gross_profit_percentage", "markup_percentage", "set_gross_profit"):
-			start = source.find(f"{handler}(")
+			# anchor on the method *definition* (line-start + 3-tab indent), not a
+			# `this.set_gross_profit(...)` call site that appears earlier in the file.
+			start = source.find(f"\n\t\t\t{handler}(")
 			self.assertGreaterEqual(start, 0, f"{handler} missing from sales_common.js")
 			# scan the handler body up to the start of the next method definition
-			body = source[start : source.find("\n\t\t\t}", start)]
+			body = source[start + 1 : source.find("\n\t\t\t}", start)]
 			self.assertIn(
 				'"Sales Invoice"',
 				body,
