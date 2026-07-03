@@ -19,7 +19,7 @@ class TestModeofPayment(ERPNextTestSuite):
 	def make_mop(self, accounts=None, enabled=1):
 		doc = frappe.new_doc("Mode of Payment")
 		doc.mode_of_payment = f"_Test MoP {frappe.generate_hash(length=6)}"
-		doc.type = "General"
+		doc.type = "Bank"  # @dokos: dokos restricts MoP type to Cash/Bank/Phone (no "General")
 		doc.enabled = enabled
 		for company, account in accounts or []:
 			doc.append("accounts", {"company": company, "default_account": account})
