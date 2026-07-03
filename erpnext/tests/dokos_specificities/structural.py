@@ -6,6 +6,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import inspect
+import os
 
 import frappe
 
@@ -100,4 +101,28 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 				token,
 				ggp,
 				f"@dokos: get_gross_profit must keep the configurable {token} logic (#666).",
+			)
+
+	def test_profitability_handlers_include_sales_invoice(self):
+		# @dokos: the live profit-margin feature (#666) recomputes line gross profit / GP% /
+		# markup% client-side. The three SellingController handlers were gated to
+		# ["Sales Order", "Quotation"], excluding Sales Invoice, so margins never refreshed
+		# live on invoice lines (only server-side on save) — while update_profit_margin_totals
+		# and selling_controller already included "Sales Invoice". A prettier/upstream re-import
+		# is prone to re-restricting these guards; keep the invoice in each handler.
+		path = os.path.join(frappe.get_app_path("erpnext"), "public/js/utils/sales_common.js")
+		with open(path) as f:
+			source = f.read()
+
+		for handler in ("gross_profit_percentage", "markup_percentage", "set_gross_profit"):
+			# anchor on the method *definition* (line-start + 3-tab indent), not a
+			# `this.set_gross_profit(...)` call site that appears earlier in the file.
+			start = source.find(f"\n\t\t\t{handler}(")
+			self.assertGreaterEqual(start, 0, f"{handler} missing from sales_common.js")
+			# scan the handler body up to the start of the next method definition
+			body = source[start + 1 : source.find("\n\t\t\t}", start)]
+			self.assertIn(
+				'"Sales Invoice"',
+				body,
+				f"@dokos profitability handler {handler} no longer includes Sales Invoice (#666)",
 			)
