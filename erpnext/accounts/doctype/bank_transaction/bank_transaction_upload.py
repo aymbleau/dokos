@@ -98,16 +98,9 @@ def upload_csv_bank_statement() -> dict:
 	return {"columns": columns, "data": data}
 
 
-@frappe.whitelist()
-def create_bank_entries(columns: str, data: str | list, bank_account: str, upload_type: str | None = None):
-	# @dokos: dokos adds OFX import alongside CSV, dispatched via upload_type. Upstream has
-	# no upload_type/OFX path — do not drop this signature or the get_header_mapping dispatch.
-	if not upload_type:
-		frappe.throw(_("Please upload a file first"))
-
-	header_map = get_header_mapping(columns, bank_account, upload_type)  # @dokos
-	if not header_map:
-		return {"status": "Missing header map"}
+@frappe.whitelist(methods=["POST"])
+def create_bank_entries(columns: str, data: str | list, bank_account: str):
+	header_map = get_header_mapping(columns, bank_account)
 
 	success = 0
 	errors = 0

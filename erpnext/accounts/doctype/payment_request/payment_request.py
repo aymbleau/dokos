@@ -1088,8 +1088,8 @@ def get_or_make_payment_request(*args: Any, **kwargs: Any):
 	return make_payment_request(*args, **kwargs)
 
 
-@frappe.whitelist()
-def make_payment_request(**args: Any):
+@frappe.whitelist(methods=["POST"])
+def make_payment_request(**args):
 	"""Make payment request"""
 
 	args = frappe._dict(args)
