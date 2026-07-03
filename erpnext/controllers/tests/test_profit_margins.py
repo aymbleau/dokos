@@ -793,3 +793,34 @@ class TestProductBundleCost(ERPNextTestSuite):
 
 		# 2 x 100 + 2 x 30 = 260
 		self.assertEqual(flt(out.get("supplier_unit_cost_price")), 260)
+
+	def test_bundle_supplier_cost_breaks_reference_cycle(self):
+		"""A bundle referencing an ancestor bundle must not recurse forever (#666).
+
+		Bundle A contains parent B, and bundle B contains parent A. Pricing A used to
+		recurse get_supplier_cost <-> get_product_bundle_supplier_cost until Python's
+		stack overflowed (RecursionError); the _seen guard must break the cycle instead.
+		"""
+		parent_a = make_item("_Test GP Bundle Cycle A", {"is_stock_item": 0, "is_sales_item": 1}).name
+		parent_b = make_item("_Test GP Bundle Cycle B", {"is_stock_item": 0, "is_sales_item": 1}).name
+		leaf = make_item("_Test GP Bundle Cycle Leaf", {"is_stock_item": 1}).name
+		self._make_buying_price(leaf, 40)
+		make_product_bundle(parent_a, [parent_b, leaf])
+		make_product_bundle(parent_b, [parent_a, leaf])
+
+		out = frappe._dict(
+			{
+				"item_code": parent_a,
+				"uom": "Nos",
+				"stock_uom": "Nos",
+				"company": COMPANY,
+				"transaction_date": nowdate(),
+				"qty": 1,
+				"price_list": "Standard Selling",
+			}
+		)
+
+		# Must return (not raise RecursionError). The cycle is broken at the second visit
+		# of A, so A's cost = leaf (40) + B's cost, and B's cost = leaf (40) + (broken A -> 0).
+		out = get_supplier_cost(out)
+		self.assertEqual(flt(out.get("supplier_unit_cost_price")), 80)
