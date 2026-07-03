@@ -3004,7 +3004,7 @@ def make_inter_company_transaction(doctype, source_name, target_doc=None):
 				"doctype": target_doctype,
 				"postprocess": update_details,
 				"set_target_warehouse": "set_from_warehouse",
-				"field_no_map": [*CROSS_PARTY_FIELD_NO_MAP, "set_warehouse", "cost_center"],
+				"field_no_map": [*CROSS_PARTY_FIELD_NO_MAP, "set_warehouse", "cost_center"],  # @dokos: don't leak party/warehouse/cost_center across companies
 			},
 			doctype + " Item": item_field_map,
 		},
@@ -3326,9 +3326,16 @@ def get_mode_of_payment_info(mode_of_payment, company):
 
 @frappe.whitelist()
 def create_dunning(
-	source_name: str, target_doc: str | Document | None = None, ignore_permissions: bool = False
+	source_name: str, target_doc: str | Document | None = None, args: str | dict | None = None
 ):
 	from frappe.model.mapper import get_mapped_doc
+
+	# `map_docs` (the multi-select "Fetch Overdue Payments" dialog) passes its payload as the
+	# 3rd positional arg, so this slot must be `args`, not `ignore_permissions` — otherwise
+	# strict whitelist type-validation rejects the dict and raises FrappeTypeError.
+	# Backport of dokos!10516.
+	args = frappe.parse_json(args) if args else {}
+	filtered_children = args.get("filtered_children") or []
 
 	def postprocess_dunning(source, target):
 		from erpnext.accounts.doctype.dunning.dunning import get_dunning_letter_text
@@ -3371,11 +3378,12 @@ def create_dunning(
 			"Payment Schedule": {
 				"doctype": "Overdue Payment",
 				"field_map": {"name": "payment_schedule", "parent": "sales_invoice"},
-				"condition": lambda doc: doc.outstanding > 0 and getdate(doc.due_date) < getdate(),
+				"condition": lambda doc: doc.outstanding > 0
+				and getdate(doc.due_date) < getdate()
+				and (not filtered_children or doc.name in filtered_children),
 			},
 		},
 		postprocess=postprocess_dunning,
-		ignore_permissions=ignore_permissions,
 	)
 
 

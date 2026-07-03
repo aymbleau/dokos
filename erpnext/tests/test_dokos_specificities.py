@@ -92,6 +92,10 @@ Structural guards
 - PI whitelisted mappers (make_inter_company_sales_invoice / make_purchase_receipt
   / make_payment_order) kept on v5-dev; develop moved them, so a backport can drop
   them while JS button call sites remain                                      -> HERE (TestDokosStructuralGuards)
+- delivery_note.make_sales_invoice / sales_invoice.create_dunning entrypoints kept in the
+  live controller (dokos!10516 backport landed the fix in a dead develop-only mapper.py)   -> HERE (TestDokosStructuralGuards)
+- create_dunning 3rd param is `args` (map_docs dialog payload), not ignore_permissions     -> HERE (TestDokosStructuralGuards)
+- credit note from return DN sets update_billed_amount_in_sales_order (SO per_billed roll-back) -> HERE (TestDokosStructuralGuards) + delivery_note/test_delivery_note.py
 
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
@@ -497,6 +501,44 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			fn = getattr(purchase_invoice, name, None)
 			self.assertTrue(callable(fn), f"purchase_invoice.{name} missing")
 			self.assertIn(fn, frappe.whitelisted, f"purchase_invoice.{name} not @frappe.whitelist()")
+
+	def test_delivery_note_and_dunning_entrypoints_live_in_controller(self):
+		# dokos!10516 fixes belong on the whitelisted mappers the JS/Desk buttons actually call:
+		# delivery_note.make_sales_invoice (DN "Create > Sales Invoice") and
+		# sales_invoice.create_dunning (Dunning "Fetch Overdue Payments"). develop extracted
+		# these into per-doctype mapper.py service modules; a develop-based backport can add a
+		# *dead* mapper.py carrying the fix while the live controller — the module the buttons
+		# resolve to — keeps the old code (silent no-op fix). Guard the entrypoints stay here.
+		from erpnext.accounts.doctype.sales_invoice import sales_invoice as si_module
+		from erpnext.stock.doctype.delivery_note import delivery_note as dn_module
+
+		for module, name in ((dn_module, "make_sales_invoice"), (si_module, "create_dunning")):
+			fn = getattr(module, name, None)
+			self.assertTrue(callable(fn), f"{module.__name__}.{name} missing")
+			self.assertIn(fn, frappe.whitelisted, f"{module.__name__}.{name} not @frappe.whitelist()")
+
+	def test_create_dunning_accepts_args_dict(self):
+		# The Dunning "Fetch Overdue Payments" dialog routes through frappe.model.mapper.map_docs,
+		# which passes its payload dict as the 3rd positional arg. That slot must be `args` (parsed
+		# as JSON), not `ignore_permissions: bool`, or strict whitelist type-validation rejects the
+		# dict with FrappeTypeError. dokos!10516.
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import create_dunning
+
+		self.assertEqual(
+			list(inspect.signature(create_dunning).parameters)[2],
+			"args",
+			"create_dunning 3rd param must be `args` (the map_docs dialog payload)",
+		)
+
+	def test_make_sales_invoice_rolls_back_so_billing_for_returns(self):
+		# A credit note built from a return Delivery Note must set
+		# update_billed_amount_in_sales_order so Sales Invoice.update_billing_status* rolls the
+		# linked Sales Order's per_billed back to match per_delivered. dokos!10516 added this in
+		# the whitelisted mapper; guard the live controller keeps it (behaviour is exercised
+		# end-to-end in stock/doctype/delivery_note/test_delivery_note.py).
+		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_invoice
+
+		self.assertIn("update_billed_amount_in_sales_order", inspect.getsource(make_sales_invoice))
 
 
 class TestDokosPartyAliasFieldOrder(ERPNextTestSuite):

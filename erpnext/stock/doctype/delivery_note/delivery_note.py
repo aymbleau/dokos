@@ -1004,7 +1004,14 @@ def make_sales_invoice(
 		frappe.get_single_value("Accounts Settings", "automatically_fetch_payment_terms")
 	)
 
-	if not doc.is_return:
+	if doc.is_return:
+		# A credit note made from a return Delivery Note must roll back the billed amount on
+		# the linked Sales Order too, so per_billed stays consistent with per_delivered (which
+		# the return already reset). Consumed by Sales Invoice.update_billing_status* which
+		# guards on this flag. Backport of dokos!10516 — keep in this live controller path;
+		# the develop-era delivery_note/mapper.py service split does not exist on this branch.
+		doc.update_billed_amount_in_sales_order = True
+	else:
 		so, doctype, fieldname = doc.get_order_details()
 		if (
 			doc.linked_order_has_payment_terms(so, fieldname, doctype)
@@ -1396,7 +1403,7 @@ def make_inter_company_transaction(doctype, source_name, target_doc=None):
 			doctype: {
 				"doctype": target_doctype,
 				"postprocess": update_details,
-				"field_no_map": [*CROSS_PARTY_FIELD_NO_MAP, "set_warehouse"],
+				"field_no_map": [*CROSS_PARTY_FIELD_NO_MAP, "set_warehouse"],  # @dokos: don't leak party/warehouse across companies
 			},
 			doctype + " Item": {
 				"doctype": target_doctype + " Item",
