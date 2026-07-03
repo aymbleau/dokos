@@ -859,7 +859,10 @@ class PurchaseInvoice(BuyingController):
 			self.repost_accounting_entries()
 
 	def make_gl_entries(self, gl_entries=None, from_repost=False):
-		update_outstanding = "No" if (cint(self.is_paid) or self.write_off_account) else "Yes"
+		# @dokos: a write-off account without an amount must not suppress the
+		# outstanding update (mirrors the gl_composer guard `write_off_account and
+		# flt(write_off_amount)`); otherwise a duplicated invoice posts as Paid.
+		update_outstanding = "No" if (cint(self.is_paid) or flt(self.write_off_amount)) else "Yes"
 		if self.docstatus == 1:
 			if not gl_entries:
 				gl_entries = self.get_gl_entries()
