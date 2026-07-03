@@ -98,7 +98,7 @@ def upload_csv_bank_statement() -> dict:
 	return {"columns": columns, "data": data}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_bank_entries(columns: str, data: str | list, bank_account: str, upload_type: str | None = None):
 	# @dokos: dokos adds OFX import alongside CSV, dispatched via upload_type. Upstream has
 	# no upload_type/OFX path — do not drop this signature or the get_header_mapping dispatch.
