@@ -112,9 +112,18 @@ class TestItemWiseSalesHistory(ERPNextTestSuite):
 		self.assertEqual(row["amount"], 80000)  # 10 * 100 USD * 80
 
 	def test_chart_aggregates_amount_per_item(self):
-		# Scope to a dedicated customer so the item's aggregated chart total reflects only these
-		# two orders, independent of any other _Test Item sales that may exist in the test database.
+		# Measure the delta the two new orders add to the item's aggregated chart total, so the
+		# assertion is robust against any _Test Item sales already present in the test database
+		# (e.g. preloaded test records) instead of assuming an absolute total.
 		customer = "_Test Customer 2"
+
+		def item_chart_total():
+			chart = self.run_report(item_code="_Test Item", customer=customer)[3]
+			labels = chart["data"]["labels"]
+			values = chart["data"]["datasets"][0]["values"]
+			return values[labels.index("_Test Item")] if "_Test Item" in labels else 0
+
+		before = item_chart_total()
 		make_sales_order(
 			customer=customer, item_code="_Test Item", qty=2, rate=100, transaction_date="2026-06-01"
 		)
@@ -122,9 +131,6 @@ class TestItemWiseSalesHistory(ERPNextTestSuite):
 			customer=customer, item_code="_Test Item", qty=3, rate=100, transaction_date="2026-06-01"
 		)
 
-		chart = self.run_report(item_code="_Test Item", customer=customer)[3]
-		labels = chart["data"]["labels"]
-		values = chart["data"]["datasets"][0]["values"]
-		self.assertIn("_Test Item", labels)
-		# 2*100 + 3*100 aggregated for the item
-		self.assertEqual(values[labels.index("_Test Item")], 500)
+		after = item_chart_total()
+		# the two new orders add 2*100 + 3*100 to the item's aggregated chart total
+		self.assertEqual(after - before, 500)
