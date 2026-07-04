@@ -1370,6 +1370,36 @@ class TestItemPricesDokos(ERPNextTestSuite):
 		prices_html = next(df for df in schema["fields"] if df["fieldname"] == "prices_html")
 		self.assertTrue(prices_html.get("hidden"), "Upstream prices_html view should be hidden")
 
+	def test_render_item_prices_respects_hidden_guard(self):
+		# The JSON `hidden` flag above is defeated at runtime if render_item_prices force-shows
+		# prices_html. PR #56859's upstream permission fix dropped the @dokos hidden-guard and
+		# added `toggle_display("prices_html", true)`, resurrecting the double pricing UI that
+		# 57e60fbb4d reconciled away. Guard the JS: it must early-return while the field is hidden
+		# and must not unconditionally toggle it back on.
+		path = frappe.get_app_path("erpnext", "stock", "doctype", "item", "item.js")
+		with open(path) as f:
+			source = f.read()
+
+		start = source.index("render_item_prices: function")
+		# Slice up to the next top-level method so we only inspect render_item_prices.
+		body = source[start : source.index("\n\t},", start)]
+
+		self.assertIn(
+			'frm.fields_dict["prices_html"].df.hidden',
+			body,
+			"render_item_prices must keep the @dokos hidden-guard so the hidden upstream "
+			"prices view is not rendered alongside the Dokos pricing dashboard",
+		)
+		# The guard must precede any toggle that would reveal the field.
+		guard_pos = body.index("df.hidden")
+		toggle_on = body.find('toggle_display("prices_html", true)')
+		if toggle_on != -1:
+			self.assertLess(
+				guard_pos,
+				toggle_on,
+				"the hidden early-return must run before prices_html is toggled visible",
+			)
+
 	# --- get_item_prices backend --------------------------------------------------------------
 	def test_get_item_prices_returns_only_valid(self):
 		result = get_item_prices(item_code=self.item.name)

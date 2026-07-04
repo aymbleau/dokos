@@ -858,9 +858,19 @@ $.extend(erpnext.item, {
 
 	render_item_prices: function (frm) {
 		if (frm.doc.__islocal) return;
-		// @dokos: the Dokos pricing dashboard (add_pricing_dashboard) is the visible UI; this
-		// upstream view is kept but its field is hidden, so skip the redundant fetch/render.
+		// @dokos: the Dokos pricing dashboard (add_pricing_dashboard) is the visible pricing UI;
+		// this upstream view is kept but its field is hidden (item.json prices_html.hidden), so
+		// skip the redundant fetch/render. Do NOT toggle_display it back on — that resurrects the
+		// double pricing UI reconciled away in 57e60fbb4d. The upstream permission gating below
+		// only matters where the field is actually shown (non-Dokos layouts).
 		if (frm.fields_dict["prices_html"].df.hidden) return;
+
+		if (!frappe.model.can_read("Item Price")) {
+			frm.toggle_display("prices_html", false);
+			return;
+		}
+		frm.toggle_display("prices_html", true);
+
 		const requested_item = frm.doc.name;
 		const container = frm.fields_dict["prices_html"].$wrapper;
 
