@@ -818,6 +818,28 @@ class ShopFloor {
 			},
 		];
 
+		// @dokos: when the job card has sub-operations, let the operator pick which one this
+		// session completes. The backend (complete_job_card) routes the closed time log to it so
+		// per-sub-operation status/qty is tracked. Dokos feature ported from the old Workstation
+		// dashboard (commit d630a372cb) — the upstream shop floor page dropped it.
+		const pending_sub_ops = (jc.sub_operations || []).filter((d) => d.status === "Pending");
+		if (pending_sub_ops.length) {
+			fields.push({
+				fieldtype: "Link",
+				label: __("Sub Operation"),
+				fieldname: "sub_operation",
+				options: "Operation",
+				reqd: 1,
+				get_query() {
+					return {
+						filters: {
+							name: ["in", pending_sub_ops.map((d) => d.sub_operation)],
+						},
+					};
+				},
+			});
+		}
+
 		const get_payload = () => {
 			const data = me.session_dialog.get_values();
 			if (!data) return null;
@@ -831,6 +853,7 @@ class ShopFloor {
 				pending_qty: flt(data.pending_qty),
 				process_loss_qty: flt(data.process_loss_qty),
 				end_time: data.end_time,
+				sub_operation: data.sub_operation || "", // @dokos
 			};
 		};
 

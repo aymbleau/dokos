@@ -89,7 +89,7 @@ def submit_job_card(job_card: str):
 	return {"name": jc.name, "docstatus": jc.docstatus}
 
 
-def _record_session(job_card, qty, for_quantity, pending_qty, process_loss_qty, end_time):
+def _record_session(job_card, qty, for_quantity, pending_qty, process_loss_qty, end_time, sub_operation=None):
 	"""Record the session qty + close the active time log via Job Card's complete_job_card.
 
 	auto_submit=0 so the backend doesn't auto-create+submit a Manufacture Stock Entry — that's
@@ -105,6 +105,11 @@ def _record_session(job_card, qty, for_quantity, pending_qty, process_loss_qty, 
 		pending_qty=flt(pending_qty),
 		process_loss_qty=flt(process_loss_qty),
 		end_time=end_time,
+		# @dokos: route the closed time log to the sub-operation the operator completed, so
+		# update_sub_operation_status attributes the time/qty correctly. Dokos sub-operations
+		# feature (commit d630a372cb), ported from the old Workstation dashboard which the shop
+		# floor page replaced. Dropping this silently breaks per-sub-operation completion.
+		sub_operation=sub_operation,
 		auto_submit=0,
 	)
 	doc.reload()
@@ -119,11 +124,14 @@ def save_and_continue(
 	pending_qty: float,
 	process_loss_qty: float,
 	end_time: str,
+	sub_operation: str | None = None,  # @dokos: which sub-operation this session completes
 ):
 	"""Record the session qty + close the time log, then mark the JC as paused
 	so the MES keeps it in the active slot for the next session."""
 	frappe.has_permission("Job Card", "write", throw=True)
-	doc = _record_session(job_card, qty, for_quantity, pending_qty, process_loss_qty, end_time)
+	doc = _record_session(
+		job_card, qty, for_quantity, pending_qty, process_loss_qty, end_time, sub_operation=sub_operation
+	)
 	if doc.docstatus == 0:
 		doc.db_set("is_paused", 1)
 	return {"name": doc.name}
@@ -137,10 +145,13 @@ def complete_and_submit(
 	pending_qty: float,
 	process_loss_qty: float,
 	end_time: str,
+	sub_operation: str | None = None,  # @dokos: which sub-operation this session completes
 ):
 	"""Record the session qty + close the time log + submit the JC."""
 	frappe.has_permission("Job Card", "submit", throw=True)
-	doc = _record_session(job_card, qty, for_quantity, pending_qty, process_loss_qty, end_time)
+	doc = _record_session(
+		job_card, qty, for_quantity, pending_qty, process_loss_qty, end_time, sub_operation=sub_operation
+	)
 	if doc.docstatus == 0:
 		doc.submit()
 	return {"name": doc.name, "finished_good": doc.finished_good}
@@ -567,6 +578,21 @@ def _enrich_job_card_row(row, time_logs, allow_excess_transfer):
 	# Guided execution: per-operation work instructions + quality-check state for the card.
 	row.instructions = _get_operation_instructions(row.operation)
 	row.qc = _get_job_card_qc(row)
+	# @dokos: expose the job card's sub-operations so the End Session dialog can let an operator
+	# complete one specific sub-operation (dokos feature ported from the old Workstation dashboard,
+	# commit d630a372cb). Without this the shop floor cannot drive per-sub-operation completion.
+	row.sub_operations = _get_sub_operations(row.name)
+
+
+def _get_sub_operations(job_card: str) -> list[dict]:  # @dokos
+	"""Sub-operation rows (Operation + status) for a Job Card, ordered as on the card, so the
+	Shop Floor End Session dialog can offer a picker and compute the last-pending sub-operation."""
+	return frappe.get_all(
+		"Job Card Operation",
+		filters={"parent": job_card, "parenttype": "Job Card"},
+		fields=["sub_operation", "status"],
+		order_by="idx",
+	)
 
 
 def _get_operation_instructions(operation: str | None) -> dict | None:
