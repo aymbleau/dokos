@@ -135,6 +135,10 @@ patches.txt integrity (port clobber hotspot, PR #56032)
 - dokos remove_invalid_navbar_items patch stays listed         -> HERE (TestDokosPatchesTxtIntegrity)
 - dokos set_submit_invoice_on_subscriptions patch stays listed (PR #56261) -> HERE (TestDokosPatchesTxtIntegrity)
 
+Workspace / desktop-icon fixtures (marker-less clobber hotspot, icon-port PR #56864)
+- Selling/Buying workspaces keep their dokos number cards       -> HERE (TestDokosWorkspaceFixtureIntegrity)
+- CRM/Support desktop icons stay visible; Accounting icon_type stays Link -> HERE (TestDokosWorkspaceFixtureIntegrity)
+
 Item / pricing dashboard
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query -> HERE (TestDokosItemPricingDashboard)
 
@@ -237,6 +241,7 @@ from erpnext.tests.dokos_specificities.bank_statement import (
 from erpnext.tests.dokos_specificities.build_integrity import (
 	TestDokosErpnextBundleImports,
 	TestDokosPatchesTxtIntegrity,
+	TestDokosWorkspaceFixtureIntegrity,
 )
 from erpnext.tests.dokos_specificities.controllers import TestDokosPortalRoleMessageTranslation
 from erpnext.tests.dokos_specificities.crm import (
@@ -351,4 +356,5 @@ __all__ = [
 	"TestDokosUnreconcileTestHelper",
 	"TestDokosUtilitiesImportGuards",
 	"TestDokosUtilitiesProductPort",
+	"TestDokosWorkspaceFixtureIntegrity",
 ]

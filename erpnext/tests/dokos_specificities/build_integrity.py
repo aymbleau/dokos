@@ -134,3 +134,61 @@ class TestDokosErpnextBundleImports(ERPNextTestSuite):
 			content,
 			"naming_series.js import resurrected (it moved to frappe.ui.NamingSeriesController)",
 		)
+
+
+class TestDokosWorkspaceFixtureIntegrity(ERPNextTestSuite):
+	"""@dokos: workspace / desktop-icon JSON fixtures are a marker-less clobber hotspot.
+
+	These files carry no ``@dokos`` marker, yet they hold dokos-curated dashboard content
+	(number cards, desktop-icon visibility). A port that *regenerates* a workspace from a
+	stale standard-ERPNext base silently reverts that curation while only *intending* to
+	change something unrelated. The icon-migration port PR #56864 ("replace all old icons")
+	did exactly this: rebased onto develop it rewrote every workspace JSON and, in passing,
+	  - dropped 7 of the 10 Buying number cards (lost Outstanding Payables, Active Suppliers,
+	    Purchase Orders to Receive/Count, Invoiced This Month, Annual Purchase, ...),
+	  - dropped the Selling "Outstanding Receivables" number card,
+	  - flipped the CRM and Support desktop icons from visible to ``hidden``,
+	  - changed the Accounting desktop icon ``icon_type`` from Link to Folder.
+	None of these is an icon change, and none conflicted loudly -- the drift rides in on the
+	re-export. These tests assert the dokos-curated values directly so the next workspace
+	re-export cannot quietly shrink them. Same pattern as project_upstream_port_doctype_clobber
+	and PR #56656 (workspace export regenerating hooks.py)."""
+
+	def _load(self, relpath: str) -> dict:
+		import json
+		import os
+
+		with open(os.path.join(frappe.get_app_path("erpnext"), relpath)) as f:
+			return json.load(f)
+
+	def test_selling_workspace_keeps_dokos_number_cards(self):
+		labels = {c["label"] for c in self._load("selling/workspace/selling/selling.json")["number_cards"]}
+		self.assertIn(
+			"Outstanding Receivables",
+			labels,
+			"Selling workspace 'Outstanding Receivables' number card dropped by a workspace re-export",
+		)
+
+	def test_buying_workspace_keeps_dokos_number_cards(self):
+		labels = {c["label"] for c in self._load("buying/workspace/buying/buying.json")["number_cards"]}
+		expected = {"Outstanding Payables", "Active Suppliers", "Purchase Orders to Receive", "Annual Purchase"}
+		missing = expected - labels
+		self.assertEqual(
+			missing, set(), f"Buying workspace number cards dropped by a workspace re-export: {missing}"
+		)
+
+	def test_desktop_icons_keep_dokos_visibility(self):
+		# CRM and Support are visible in dokos; a stale-erpnext regen hides them.
+		for name in ("crm", "support"):
+			icon = self._load(f"desktop_icon/{name}.json")
+			self.assertEqual(
+				icon["hidden"], 0, f"{name} desktop icon flipped to hidden by a workspace re-export"
+			)
+
+	def test_accounting_desktop_icon_type_preserved(self):
+		icon = self._load("desktop_icon/accounting.json")
+		self.assertEqual(
+			icon["icon_type"],
+			"Link",
+			"Accounting desktop icon_type changed away from 'Link' by a workspace re-export",
+		)
