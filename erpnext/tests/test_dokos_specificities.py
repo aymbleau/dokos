@@ -71,6 +71,12 @@ Subscription
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
 
+Manufacturing / shop floor
+- Complete a specific sub-operation from the operator UI (PR #55551) -> HERE (TestDokosShopFloorSubOperations)
+  (shop_floor.py threads sub_operation into complete_job_card; shop_floor.js End Session picker)
+- should_show_start_button guard (open-time-log)             -> structurally subsumed by the new
+  page's paused/Resume model (a job with an open time log shows Resume, never Start); no re-port
+
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
 - DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
@@ -244,6 +250,9 @@ from erpnext.tests.dokos_specificities.infra import (
 	TestDokosCompanyFranceRegionalReset,
 	TestDokosUnreconcileTestHelper,
 )
+from erpnext.tests.dokos_specificities.manufacturing import (
+	TestDokosShopFloorSubOperations,
+)
 from erpnext.tests.dokos_specificities.payment_entry import (
 	TestDokosPaymentEntryExtras,
 	TestDokosQuickPayment,
@@ -328,6 +337,7 @@ __all__ = [
 	"TestDokosQuotationMapperFlagsArgs",
 	"TestDokosSalesOrderSubscription",
 	"TestDokosShareLedgerPort",
+	"TestDokosShopFloorSubOperations",
 	"TestDokosStockEntryQualityInspection",
 	"TestDokosStructuralGuards",
 	"TestDokosSubcontractingService",
