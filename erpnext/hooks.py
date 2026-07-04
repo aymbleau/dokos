@@ -4,8 +4,8 @@ app_publisher = "Dokos SAS"
 app_description = """ERP made simple"""
 app_email = "hello@dokos.io"
 app_license = "GNU General Public License (v3)"
-source_link = "https://github.com/frappe/erpnext"
-app_logo_url = "/assets/erpnext/images/erpnext-logo.svg"
+source_link = "https://gitlab.com/dokos/dokos"  # @dokos: dokos repo, not upstream frappe/erpnext (workspace exports run on a stock instance re-clobber this)
+app_logo_url = "/assets/erpnext/images/dokos_logo.svg"  # @dokos: dokos logo (erpnext-logo.svg does not exist in this fork)
 app_home = "/desk/home"
 
 develop_version = "6.x.x-develop"

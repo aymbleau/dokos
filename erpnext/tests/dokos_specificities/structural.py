@@ -59,6 +59,29 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"@dokos cash-flow snapshot weekly job dropped from scheduler_events['weekly']",
 		)
 
+	def test_hooks_keep_dokos_branding(self):
+		# @dokos: source_link + app_logo_url point at the dokos fork, not upstream
+		# frappe/erpnext. PR #56656 re-exported the workspaces from a *stock* ERPNext
+		# instance, which regenerated hooks.py and reverted both to upstream values —
+		# app_logo_url even pointed at erpnext-logo.svg, which does not exist in this
+		# fork (broken desk logo). Guard the branding so the next workspace export that
+		# runs on a non-dokos site turns this test red.
+		from erpnext import hooks
+
+		self.assertEqual(
+			hooks.source_link,
+			"https://gitlab.com/dokos/dokos",
+			"@dokos source_link reverted to upstream frappe/erpnext",
+		)
+		self.assertEqual(
+			hooks.app_logo_url,
+			"/assets/erpnext/images/dokos_logo.svg",
+			"@dokos app_logo_url reverted to upstream (erpnext-logo.svg does not exist)",
+		)
+		# the referenced logo asset must actually exist in the fork
+		logo_path = os.path.join(frappe.get_app_path("erpnext"), "public/images/dokos_logo.svg")
+		self.assertTrue(os.path.exists(logo_path), "dokos_logo.svg missing from erpnext/public/images")
+
 	def test_make_reverse_gl_entries_binds_accounting_number(self):
 		# @dokos: reverse entries reuse the source voucher's accounting-entry number.
 		# The PR #56110 merge dropped the `accounting_number = get_accounting_number(...)`
