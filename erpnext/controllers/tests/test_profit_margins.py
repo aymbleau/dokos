@@ -805,8 +805,19 @@ class TestProductBundleCost(ERPNextTestSuite):
 		parent_b = make_item("_Test GP Bundle Cycle B", {"is_stock_item": 0, "is_sales_item": 1}).name
 		leaf = make_item("_Test GP Bundle Cycle Leaf", {"is_stock_item": 1}).name
 		self._make_buying_price(leaf, 40)
-		make_product_bundle(parent_a, [parent_b, leaf])
+
+		# validate_child_items only forbids a child that is an *active* bundle at save time, so
+		# it can't stop a cycle forming after the fact. Reproduce that corrupt state: park bundle
+		# A, let bundle B reference it, then re-activate A to close the A<->B cycle. This is the
+		# real-world path (disable/re-enable a version) the runtime _seen guard has to survive.
+		bundle_a = make_product_bundle(parent_a, [parent_b, leaf])
+		bundle_a.reload()
+		bundle_a.disabled = 1
+		bundle_a.save()
 		make_product_bundle(parent_b, [parent_a, leaf])
+		bundle_a.reload()
+		bundle_a.disabled = 0
+		bundle_a.save()
 
 		out = frappe._dict(
 			{
