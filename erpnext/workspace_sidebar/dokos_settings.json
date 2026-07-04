@@ -166,6 +166,18 @@
    "collapsible": 1,
    "indent": 0,
    "keep_closed": 0,
+   "label": "Subscription Settings",
+   "link_to": "Subscription Settings",
+   "link_type": "DocType",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
    "label": "Item Variant Settings",
    "link_to": "Item Variant Settings",
    "link_type": "DocType",
@@ -222,7 +234,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-04-25 17:15:53.511751",
+ "modified": "2026-06-12 14:51:11.333051",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Dokos Settings",
