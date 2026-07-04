@@ -156,6 +156,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		process_individual_date(ppcv.name, row_name, today(), rpt_type, parentfield)
 		bal = frappe.parse_json(self.get_processing_date_closing_balance(row_name))
 		self.assertEqual(len(bal), 1)
+		sales = bal[0]
 		expected_pl = {
 			"debit": base_sales_pl["debit"],
 			"credit": base_sales_pl["credit"] + 120.0,
@@ -175,6 +176,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		process_individual_date(ppcv.name, row_name, today(), rpt_type, parentfield)
 		bal = frappe.parse_json(self.get_processing_date_closing_balance(row_name))
 		self.assertEqual(len(bal), 1)
+		debtors = bal[0]
 		expected_bs = {
 			"debit": base_debtors_bs["debit"] + 120.0,
 			"credit": base_debtors_bs["credit"],
