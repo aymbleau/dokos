@@ -1943,7 +1943,7 @@ def get_blanket_order_details(ctx: ItemDetailsCtx):
 	return blanket_order_details
 
 
-def get_product_bundle_supplier_cost(out: dict) -> dict | None:
+def get_product_bundle_supplier_cost(out: dict, _seen: set | None = None) -> dict | None:
 	# @dokos: sum the supplier cost of each bundle component (valued with the same supplier
 	# context) so the "Supplier Cost Price" basis works for product bundles too (#666)
 	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
@@ -1953,6 +1953,15 @@ def get_product_bundle_supplier_cost(out: dict) -> dict | None:
 	)
 	if not bundle_name:
 		return None
+
+	# @dokos: a bundle component may itself be a bundle (nested) or point back to an ancestor
+	# bundle (self-reference / A->B->A cycle). Track the bundles already being priced on this
+	# branch and refuse to re-enter one, otherwise the get_supplier_cost <-> this recursion
+	# blows the Python stack (RecursionError) (#666).
+	_seen = _seen or set()
+	if bundle_name in _seen:
+		return None
+	_seen = _seen | {bundle_name}
 
 	supplier_unit_cost_price = 0.0
 	additional_costs_amount = 0.0
@@ -1966,9 +1975,10 @@ def get_product_bundle_supplier_cost(out: dict) -> dict | None:
 			"company": out.get("company"),
 			"qty": bundle_item.qty,
 		}
-		# Components are stock items, not bundles, so this does not recurse. Use the return
-		# value: the @frappe.whitelist arg validation may hand the callee a copied dict.
-		component = get_supplier_cost(component)
+		# A component that is itself a bundle recurses (bounded by _seen); the return value
+		# carries the aggregated cost. Use the return value: the @frappe.whitelist arg
+		# validation may hand the callee a copied dict.
+		component = get_supplier_cost(component, _seen=_seen)
 		supplier_unit_cost_price += flt(component.get("supplier_unit_cost_price")) * flt(bundle_item.qty)
 		additional_costs_amount += flt(component.get("additional_costs_amount")) * flt(bundle_item.qty)
 
@@ -1983,13 +1993,14 @@ def get_product_bundle_supplier_cost(out: dict) -> dict | None:
 
 
 @frappe.whitelist()
-def get_supplier_cost(out: dict | str) -> dict:
+def get_supplier_cost(out: dict | str, _seen: set | None = None) -> dict:
 	if isinstance(out, str):
 		out = frappe.parse_json(out)
 
 	# @dokos: a product bundle parent has no buying price of its own, so aggregate the
-	# supplier cost of each component instead of looking up the bundle item code (#666)
-	if bundle_cost := get_product_bundle_supplier_cost(out):
+	# supplier cost of each component instead of looking up the bundle item code (#666).
+	# _seen guards against nested/cyclic bundles recursing without bound (see below).
+	if bundle_cost := get_product_bundle_supplier_cost(out, _seen=_seen):
 		out.update(bundle_cost)
 		return out
 
