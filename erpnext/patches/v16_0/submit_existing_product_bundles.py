@@ -27,8 +27,13 @@ by-item-code stamping then only fills the remaining blanks.
 """
 
 import frappe
+from frappe.utils import update_progress_bar
 
-from erpnext.selling.doctype.product_bundle.product_bundle import NAME_PREFIX, build_bundle_name
+from erpnext.selling.doctype.product_bundle.product_bundle import (
+	NAME_PREFIX,
+	build_bundle_name,
+	get_next_version_index,
+)
 
 # doctype -> column holding the bundle parent item code
 SELLING_ITEM_TABLES = {
@@ -42,6 +47,12 @@ SELLING_ITEM_TABLES = {
 
 BUYING_ITEM_TABLES = ["Purchase Order Item", "Purchase Invoice Item", "Purchase Receipt Item"]
 
+# @dokos: commit every N processed rows so the per-row write count stays well under
+# frappe's MAX_WRITES_PER_TRANSACTION (200k). Each bundle rename fans out ~20 cascade
+# writes, so an 11k-bundle catalogue blows the single-transaction limit otherwise. The
+# patch is idempotent, so committing partial progress is safe (and makes it resumable).
+COMMIT_EVERY = 500
+
 # @dokos: tables whose rows referenced a bundle by name pre-migration
 DOKOS_ROW_VERSION_TABLES = [
 	"Sales Order Item",
@@ -53,11 +64,39 @@ DOKOS_ROW_VERSION_TABLES = [
 
 
 def execute():
+	# @dokos: index the bundle Link columns up front (see helper) so the per-rename
+	# cascade in submit_existing_bundles is an index seek, not a full-table scan
+	_ensure_product_bundle_link_indexes()
 	# @dokos: copy first -- rename_doc only updates live Link fields (product_bundle),
 	# not the dropped legacy product_bundle_name column
 	copy_dokos_row_versions()
 	submit_existing_bundles()
 	stamp_versions_on_transactions()
+
+	# Renames ran with rebuild_search=False (see submit_existing_bundles); rebuild the
+	# Product Bundle global-search index once, after all renames, instead of per rename.
+	frappe.enqueue(
+		"frappe.utils.global_search.rebuild_for_doctype",
+		doctype="Product Bundle",
+		enqueue_after_commit=True,
+	)
+
+
+def _ensure_product_bundle_link_indexes():
+	"""@dokos: index every ``product_bundle`` Link column before the rename loop.
+
+	``frappe.rename_doc`` cascades an ``UPDATE tab<Doctype> SET product_bundle=<new>
+	WHERE product_bundle=<old>`` across each doctype that Links to Product Bundle. Those
+	columns are unindexed by default, so on a large catalogue every one of the (possibly
+	thousands of) renames full-scans every transaction table -- turning the migration
+	into hours of scans. A one-off index makes each cascade an index seek instead.
+
+	``add_index`` is idempotent (no-op if the index exists) and persists the index across
+	future migrations, so the column stays fast for ordinary bundle renames too.
+	"""
+	for doctype in set(SELLING_ITEM_TABLES) | set(BUYING_ITEM_TABLES):
+		if frappe.db.has_column(doctype, "product_bundle"):
+			frappe.db.add_index(doctype, ["product_bundle"])
 
 
 def submit_existing_bundles():
@@ -72,19 +111,43 @@ def submit_existing_bundles():
 	legacy_bundles.sort(key=lambda bundle: bundle.name != bundle.new_item_code)
 	primary_seen = set()
 
-	for bundle in legacy_bundles:
+	# Seed the next-version index per parent item from bundles already migrated (a
+	# resumed run may have PB-* names) so the index is computed in-memory instead of a
+	# per-bundle DB query. Appending on each rename mirrors the original DB-backed lookup.
+	names_by_item = {}
+	for migrated in frappe.get_all(
+		"Product Bundle",
+		filters={"name": ("like", f"{NAME_PREFIX}-%")},
+		fields=["name", "new_item_code"],
+	):
+		names_by_item.setdefault(migrated.new_item_code, []).append(migrated.name)
+
+	total = len(legacy_bundles)
+	for i, bundle in enumerate(legacy_bundles):
 		# Submitted bundles are already migrated and excluded by the docstatus filter.
 		# A draft that still carries its legacy name needs renaming; a draft already
 		# named PB-* is the leftover of an interrupted run and only needs submitting.
 		target_name = bundle.name
 
 		if not bundle.name.startswith(f"{NAME_PREFIX}-"):
-			new_name = build_bundle_name(bundle.new_item_code, _next_index(bundle.new_item_code))
+			names = names_by_item.setdefault(bundle.new_item_code, [])
+			new_name = build_bundle_name(bundle.new_item_code, get_next_version_index(names))
 			if not frappe.db.exists("Product Bundle", new_name):
+				# rebuild_search=False: rename_doc otherwise enqueues a full
+				# rebuild_for_doctype (delete + reindex every Product Bundle) per rename,
+				# which is O(n**2) over a large catalogue. Global search is rebuilt once
+				# after the patch. Mirrors frappe's own bulk_rename.
 				frappe.rename_doc(
-					"Product Bundle", bundle.name, new_name, force=True, merge=False, show_alert=False
+					"Product Bundle",
+					bundle.name,
+					new_name,
+					force=True,
+					merge=False,
+					show_alert=False,
+					rebuild_search=False,
 				)
 				target_name = new_name
+				names.append(new_name)
 
 		# @dokos: only the item's first migrated bundle may stay active; secondary
 		# bundles were never the default under the legacy resolution order
@@ -97,7 +160,12 @@ def submit_existing_bundles():
 			{"docstatus": 1, "is_active": is_active},
 			update_modified=False,
 		)
+		update_progress_bar("Submitting Product Bundles", i, total)
+		# @dokos: bound the open transaction's write count (see COMMIT_EVERY)
+		if (i + 1) % COMMIT_EVERY == 0:
+			frappe.db.commit()
 
+	frappe.db.commit()
 	_enforce_single_active_version()
 
 
@@ -141,12 +209,18 @@ def copy_dokos_row_versions():
 		if not stamp_packed_rows:
 			continue
 
+		# Carry the bundle onto each item row's packed rows. A set-based UPDATE...JOIN
+		# cannot be expressed here: Packed Item and the source table both carry a
+		# ``product_bundle`` column, and frappe.qb always renders the left-hand SET
+		# column without a table namespace, which MariaDB rejects as ambiguous. So we
+		# read the source rows and stamp their packed rows with a plain single-table
+		# update (literal value -> no ambiguity).
 		rows = frappe.get_all(
 			doctype,
 			filters={"product_bundle": ("is", "set")},
 			fields=["name", "parent", "product_bundle"],
 		)
-		for row in rows:
+		for idx, row in enumerate(rows):
 			(
 				frappe.qb.update(packed)
 				.set(packed.product_bundle, row.product_bundle)
@@ -156,6 +230,9 @@ def copy_dokos_row_versions():
 					& ((packed.product_bundle.isnull()) | (packed.product_bundle == ""))
 				)
 			).run()
+			# @dokos: bound the open transaction's write count (see COMMIT_EVERY)
+			if (idx + 1) % COMMIT_EVERY == 0:
+				frappe.db.commit()
 
 
 def stamp_versions_on_transactions():
@@ -181,50 +258,49 @@ def stamp_versions_on_transactions():
 	if not version_by_item:
 		return
 
+	# The preferred version names (one per parent item). Restricting the Product Bundle
+	# join to these reproduces the "is_active desc, creation asc" preference above while
+	# yielding exactly one bundle row per item, so each table is stamped in one statement.
+	preferred_names = list(version_by_item.values())
+	bundle_item_codes = list(version_by_item.keys())
+	pb = frappe.qb.DocType("Product Bundle")
+
 	for doctype, item_field in SELLING_ITEM_TABLES.items():
 		if not frappe.db.has_column(doctype, "product_bundle"):
 			continue
 		table = frappe.qb.DocType(doctype)
 		item_column = getattr(table, item_field)
-		flag_bundle_rows = frappe.db.has_column(doctype, "is_product_bundle")
-		for item_code, version in version_by_item.items():
+		(
+			frappe.qb.update(table)
+			.join(pb)
+			.on((pb.new_item_code == item_column) & (pb.name.isin(preferred_names)))
+			.set(table.product_bundle, pb.name)
+			.where((table.product_bundle.isnull()) | (table.product_bundle == ""))
+		).run()
+		if frappe.db.has_column(doctype, "is_product_bundle"):
+			# keep the version field visible on bundle rows even if its value is cleared;
+			# the isnull() branch is required because MariaDB evaluates `NULL != 1` as NULL
 			(
 				frappe.qb.update(table)
-				.set(table.product_bundle, version)
+				.set(table.is_product_bundle, 1)
 				.where(
-					(item_column == item_code)
-					& ((table.product_bundle.isnull()) | (table.product_bundle == ""))
+					item_column.isin(bundle_item_codes)
+					& ((table.is_product_bundle.isnull()) | (table.is_product_bundle != 1))
 				)
 			).run()
-			if flag_bundle_rows:
-				# keep the version field visible on bundle rows even if its value is cleared
-				(
-					frappe.qb.update(table).set(table.is_product_bundle, 1).where(item_column == item_code)
-				).run()
 
 	for doctype in BUYING_ITEM_TABLES:
 		if not frappe.db.has_column(doctype, "product_bundle"):
 			continue
 		table = frappe.qb.DocType(doctype)
-		for item_code, version in version_by_item.items():
-			# only legacy rows still holding the item code are matched
-			(
-				frappe.qb.update(table)
-				.set(table.product_bundle, version)
-				.where(table.product_bundle == item_code)
-			).run()
-
-
-def _next_index(item_code: str) -> int:
-	"""Next free version index for a parent item among already-migrated bundles."""
-	existing = frappe.get_all(
-		"Product Bundle",
-		filters={"new_item_code": item_code, "name": ("like", f"{NAME_PREFIX}-%")},
-		pluck="name",
-	)
-	from erpnext.selling.doctype.product_bundle.product_bundle import get_next_version_index
-
-	return get_next_version_index(existing)
+		# only legacy rows still holding the item code are matched (idempotent: a converted
+		# value is a bundle name and no longer equals a new_item_code)
+		(
+			frappe.qb.update(table)
+			.join(pb)
+			.on((pb.new_item_code == table.product_bundle) & (pb.name.isin(preferred_names)))
+			.set(table.product_bundle, pb.name)
+		).run()
 
 
 def _enforce_single_active_version():
@@ -241,9 +317,14 @@ def _enforce_single_active_version():
 	)
 
 	seen = set()
+	deactivated = 0
 	for bundle in active:
 		if bundle.new_item_code in seen:
 			# the primary version for this item was already kept; deactivate the rest
 			frappe.db.set_value("Product Bundle", bundle.name, "is_active", 0, update_modified=False)
+			deactivated += 1
+			# @dokos: bound the open transaction's write count (see COMMIT_EVERY)
+			if deactivated % COMMIT_EVERY == 0:
+				frappe.db.commit()
 		else:
 			seen.add(bundle.new_item_code)
