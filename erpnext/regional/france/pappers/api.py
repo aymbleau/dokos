@@ -44,7 +44,9 @@ def setup_custom_fields():
 			fieldname="public_information_tab",
 			label="Public Information",
 			fieldtype="Tab Break",
-			insert_after="connections_tab",
+			# @dokos: must stay a dedicated trailing tab; "append" anchors it to each
+			# doctype's actual last field (Customer/Supplier differ), never mid-order.
+			insert_after="append",
 		),
 		dict(
 			fieldname="general_info_section",
