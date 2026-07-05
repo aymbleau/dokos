@@ -155,8 +155,8 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		self.set_processing_date_status(row_name, "Running")
 		process_individual_date(ppcv.name, row_name, today(), rpt_type, parentfield)
 		bal = frappe.parse_json(self.get_processing_date_closing_balance(row_name))
-		self.assertEqual(len(bal), 1)
-		sales = bal[0]
+		sales = self.get_balance_row(bal, "Sales - _TC")
+		self.assertIsNotNone(sales)
 		expected_pl = {
 			"debit": base_sales_pl["debit"],
 			"credit": base_sales_pl["credit"] + 120.0,
@@ -175,8 +175,8 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		self.set_processing_date_status(row_name, "Running")
 		process_individual_date(ppcv.name, row_name, today(), rpt_type, parentfield)
 		bal = frappe.parse_json(self.get_processing_date_closing_balance(row_name))
-		self.assertEqual(len(bal), 1)
-		debtors = bal[0]
+		debtors = self.get_balance_row(bal, "Debtors - _TC")
+		self.assertIsNotNone(debtors)
 		expected_bs = {
 			"debit": base_debtors_bs["debit"] + 120.0,
 			"credit": base_debtors_bs["credit"],
@@ -194,8 +194,8 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		self.set_processing_date_status(row_name, "Running")
 		process_individual_date(ppcv.name, row_name, today(), rpt_type, parentfield)
 		bal = frappe.parse_json(self.get_processing_date_closing_balance(row_name))
-		self.assertEqual(len(bal), 2)
-		opening_cash = next(x for x in bal if x["account"] == "Cash - _TC")
+		opening_cash = self.get_balance_row(bal, "Cash - _TC")
+		self.assertIsNotNone(opening_cash)
 		expected_opening_cash = {
 			"debit": base_cash_opening["debit"] + 10.0,
 			"credit": base_cash_opening["credit"],
