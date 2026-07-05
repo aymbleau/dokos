@@ -808,16 +808,17 @@ class TestProductBundleCost(ERPNextTestSuite):
 
 		# validate_child_items only forbids a child that is an *active* bundle at save time, so
 		# it can't stop a cycle forming after the fact. Reproduce that corrupt state: park bundle
-		# A, let bundle B reference it, then re-activate A to close the A<->B cycle. This is the
-		# real-world path (disable/re-enable a version) the runtime _seen guard has to survive.
+		# A, let bundle B reference it, then re-activate A to close the A<->B cycle. Re-activating
+		# A via save() would re-run validate_child_items and reject parent_b (now an active bundle),
+		# so flip the disabled flag directly in the DB -- the exact state (both bundles active,
+		# A<->B) a disable/re-enable of a version leaves behind, and which the _seen guard must
+		# survive at pricing time.
 		bundle_a = make_product_bundle(parent_a, [parent_b, leaf])
 		bundle_a.reload()
 		bundle_a.disabled = 1
 		bundle_a.save()
 		make_product_bundle(parent_b, [parent_a, leaf])
-		bundle_a.reload()
-		bundle_a.disabled = 0
-		bundle_a.save()
+		frappe.db.set_value("Product Bundle", bundle_a.name, "disabled", 0)
 
 		out = frappe._dict(
 			{
