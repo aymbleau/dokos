@@ -201,7 +201,7 @@ frappe.ui.form.on("Payment Request", {
 		if (frm.doc.email_template) {
 			frappe
 				.xcall("erpnext.accounts.doctype.payment_request.payment_request.get_message", {
-					doc: frm.doc,
+					doc: JSON.stringify(frm.doc),
 					template: frm.doc.email_template,
 				})
 				.then((r) => {
