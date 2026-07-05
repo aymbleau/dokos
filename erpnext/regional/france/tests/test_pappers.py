@@ -101,6 +101,51 @@ class TestPappers(ERPNextTestSuite):
 		# SIREN 443061841 -> FR64443061841
 		self.assertEqual(calculated_vat_number("443061841"), "FR64443061841")
 
+	def test_public_information_is_dedicated_trailing_tab(self):
+		# @dokos: the Pappers "Public Information" tab must be a dedicated trailing tab on
+		# both Customer and Supplier, never merged into a standard tab. Regression guard for
+		# the dangling insert_after="connections_tab" anchor (absent on Supplier).
+		pappers_sections = [
+			"general_info_section",
+			"creation_info_section",
+			"rcs_info_section",
+			"forme_juridique_info_section",
+			"effectif_info_section",
+			"cloture_info_section",
+		]
+
+		for dt in ("Customer", "Supplier"):
+			meta = frappe.get_meta(dt, cached=False)
+			fieldnames = [df.fieldname for df in meta.fields]
+
+			tab_field = meta.get_field("public_information_tab")
+			self.assertIsNotNone(tab_field, f"{dt}: public_information_tab is missing")
+			self.assertEqual(
+				tab_field.fieldtype, "Tab Break", f"{dt}: public_information_tab is not a Tab Break"
+			)
+
+			tab_index = fieldnames.index("public_information_tab")
+
+			# It must be the last Tab Break, i.e. Public Information is the final tab.
+			trailing_tab_breaks = [
+				df.fieldname for df in meta.fields[tab_index + 1 :] if df.fieldtype == "Tab Break"
+			]
+			self.assertEqual(
+				trailing_tab_breaks,
+				[],
+				f"{dt}: standard tab(s) placed after Public Information: {trailing_tab_breaks}",
+			)
+
+			# Every Pappers section sits inside this tab, proving the section breaks are not
+			# merged into a standard tab.
+			for section in pappers_sections:
+				self.assertIn(section, fieldnames, f"{dt}: {section} is missing")
+				self.assertGreater(
+					fieldnames.index(section),
+					tab_index,
+					f"{dt}: {section} is placed before the Public Information tab (merged into a standard tab)",
+				)
+
 	@patch("erpnext.regional.france.pappers.entreprise.PappersEntreprise.get")
 	def test_update_public_data_supplier(self, mock_pappers_get):
 		mock_pappers_get.return_value = {
