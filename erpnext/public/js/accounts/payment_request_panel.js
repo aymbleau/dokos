@@ -84,14 +84,6 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 		this.overlay.mainSection.appendChild(this._schedulesWrap);
 
 		this._add_control({
-			fieldtype: "Link",
-			fieldname: "mode_of_payment",
-			label: __("Mode of Payment"),
-			options: "Mode of Payment",
-			get_query: () => ({ filters: { enabled: 1 } }),
-		});
-
-		this._add_control({
 			fieldtype: "Data",
 			fieldname: "email_to",
 			label: __("Send To"),
@@ -232,12 +224,12 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 		if (!template) return;
 
 		const r = await frappe.xcall("erpnext.accounts.doctype.payment_request.payment_request.get_message", {
-			doc: {
+			doc: JSON.stringify({
 				reference_doctype: this.context.reference_doctype,
 				reference_name: this.context.reference_name,
 				grand_total: this.amount,
 				currency: this.currency,
-			},
+			}),
 			template,
 		});
 
@@ -272,7 +264,7 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 
 	show() {
 		this.overlay.open();
-		this.controls.mode_of_payment?.$input?.focus();
+		this.controls.email_to?.$input?.focus();
 	}
 
 	hide() {
