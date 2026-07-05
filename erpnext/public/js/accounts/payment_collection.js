@@ -68,6 +68,7 @@ erpnext.accounts._render_payment_section = function (frm, context) {
 	if (!field || !field.$wrapper) return;
 
 	const $wrap = field.$wrapper.empty();
+	$wrap.css("margin-bottom", "1.5rem");
 	const requests = (context && context.payment_requests) || [];
 
 	if (!requests.length) {
