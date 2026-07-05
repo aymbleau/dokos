@@ -57,7 +57,7 @@ class Campaign(Document):
 
 	def autoname(self):
 		campaign_naming = frappe.defaults.get_global_default("campaign_naming_by")
-		if campaign_naming == "Campaign Name":
+		if not campaign_naming or campaign_naming == "Campaign Name":
 			self.name = self.campaign_name
 		elif campaign_naming == "Naming Series":
 			set_name_by_naming_series(self)
