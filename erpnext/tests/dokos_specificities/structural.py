@@ -82,6 +82,23 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		logo_path = os.path.join(frappe.get_app_path("erpnext"), "public/images/dokos_logo.svg")
 		self.assertTrue(os.path.exists(logo_path), "dokos_logo.svg missing from erpnext/public/images")
 
+	def test_payment_collection_fields_present(self):
+		# @dokos: the "Request Payment" UX adds a standard "Payment Collection" tab +
+		# section + HTML field to Sales Invoice / Sales Order / Subscription. These live
+		# in the upstream DocType JSON (no @dokos comment marker is possible there), so an
+		# upstream JSON re-import would silently drop them and break the lifecycle section.
+		fields = {
+			"dokos_payment_collection_tab": "Tab Break",
+			"dokos_payment_request_section": "Section Break",
+			"dokos_payment_request_status": "HTML",
+		}
+		for doctype in ("Sales Invoice", "Sales Order", "Subscription"):
+			meta = frappe.get_meta(doctype)
+			for fieldname, fieldtype in fields.items():
+				df = meta.get_field(fieldname)
+				self.assertIsNotNone(df, f"{doctype}.{fieldname} missing")
+				self.assertEqual(df.fieldtype, fieldtype, f"{doctype}.{fieldname} should be {fieldtype}")
+
 	def test_make_reverse_gl_entries_binds_accounting_number(self):
 		# @dokos: reverse entries reuse the source voucher's accounting-entry number.
 		# The PR #56110 merge dropped the `accounting_number = get_accounting_number(...)`

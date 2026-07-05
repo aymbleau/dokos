@@ -154,15 +154,8 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 			}
 
 			if (doc.outstanding_amount > 0) {
-				if (frappe.boot.user.in_create.includes("Payment Request")) {
-					this.frm.add_custom_button(
-						__("Payment Request"),
-						function () {
-							me.make_payment_request_with_schedule();
-						},
-						__("Create")
-					);
-				}
+				// @dokos: the technical "Payment Request" button is replaced by the
+				// functional "Request Payment" entry point wired in payment_collection.js.
 				this.frm.add_custom_button(
 					__("Invoice Discounting"),
 					this.make_invoice_discounting.bind(this),
