@@ -146,6 +146,32 @@ class TestPappers(ERPNextTestSuite):
 					f"{dt}: {section} is placed before the Public Information tab (merged into a standard tab)",
 				)
 
+	def test_is_public_information_tab_last(self):
+		from erpnext.regional.france.pappers.api import is_public_information_tab_last
+
+		# Present and trailing on the Pappers doctypes after setup.
+		self.assertTrue(is_public_information_tab_last("Customer"))
+		self.assertTrue(is_public_information_tab_last("Supplier"))
+
+		# Absent on unrelated doctypes.
+		self.assertFalse(is_public_information_tab_last("User"))
+
+	def test_after_migrate_restores_missing_tab(self):
+		from erpnext.regional.france.pappers.api import after_migrate, is_public_information_tab_last
+
+		# Simulate a legacy / broken install by dropping the tab.
+		for dt in ("Customer", "Supplier"):
+			name = frappe.db.get_value("Custom Field", {"dt": dt, "fieldname": "public_information_tab"})
+			frappe.delete_doc("Custom Field", name)
+			frappe.clear_cache(doctype=dt)
+			self.assertFalse(is_public_information_tab_last(dt))
+
+		# Pappers is enabled in setUp, so after_migrate rebuilds the fields in place.
+		after_migrate()
+
+		for dt in ("Customer", "Supplier"):
+			self.assertTrue(is_public_information_tab_last(dt))
+
 	@patch("erpnext.regional.france.pappers.entreprise.PappersEntreprise.get")
 	def test_update_public_data_supplier(self, mock_pappers_get):
 		mock_pappers_get.return_value = {

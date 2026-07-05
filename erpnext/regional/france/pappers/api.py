@@ -27,6 +27,38 @@ def setup_pappers(doc, method):
 		setup_custom_fields()
 
 
+def after_migrate():
+	# @dokos: keep the Pappers "Public Information" tab a dedicated trailing tab.
+	# Installs set up before the insert_after="append" fix anchored the tab to
+	# "connections_tab" (absent on Supplier), which merged the section into a
+	# standard tab. Re-run the field setup only when the position is actually wrong.
+	if not pappers_enabled():
+		return
+
+	if any(not is_public_information_tab_last(dt) for dt in ("Customer", "Supplier")):
+		setup_custom_fields()
+
+
+def pappers_enabled() -> bool:
+	global_settings = frappe.get_single("Global Defaults")
+	return bool(
+		global_settings.enable_pappers
+		and global_settings.get_password("pappers_api_key", raise_exception=False)
+	)
+
+
+def is_public_information_tab_last(doctype: str) -> bool:
+	# True when public_information_tab exists and no standard Tab Break follows it,
+	# i.e. Public Information is the final tab of the form.
+	meta = frappe.get_meta(doctype, cached=False)
+	fieldnames = [df.fieldname for df in meta.fields]
+	if "public_information_tab" not in fieldnames:
+		return False
+
+	tab_index = fieldnames.index("public_information_tab")
+	return not any(df.fieldtype == "Tab Break" for df in meta.fields[tab_index + 1 :])
+
+
 def setup_custom_fields():
 	# For translations
 	__ = _("The search tool uses Pappers API")
