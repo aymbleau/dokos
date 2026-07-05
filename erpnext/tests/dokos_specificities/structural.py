@@ -114,6 +114,31 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		)
 		self.assertGreater(use_at, assign_at, "accounting_number used before it is assigned")
 
+	def test_set_exchange_gain_loss_subtracts_non_fx_deductions(self):
+		# @dokos: set_exchange_gain_loss() was rewritten (7aa73251e2) so the auto exchange
+		# gain/loss row absorbs only the *residual* FX difference remaining after every other
+		# (non-FX) deduction row -- e.g. bank charges. Computing it from base_paid - base_received
+		# alone double-counts those charges and leaves difference_amount = -<bank charge>, which
+		# blocks submission of multi-currency payments carrying bank charges. The direct-path
+		# regression test (test_multicurrency_payment_with_bank_charges_nets_to_zero_difference)
+		# was silently dropped once by the PR #56301 test port; guard the source so a future
+		# refactor cannot simplify the row back to base_paid - base_received.
+		from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
+
+		source = inspect.getsource(PaymentEntry.set_exchange_gain_loss)
+		self.assertIn(
+			"non_exchange_deductions",
+			source,
+			"@dokos: set_exchange_gain_loss must subtract non-FX deductions (bank charges) so the "
+			"exchange row absorbs only the residual FX difference.",
+		)
+		self.assertIn(
+			"difference - non_exchange_deductions",
+			source,
+			"@dokos: exchange gain/loss must be computed as (party-amount difference) minus the "
+			"non-FX deductions, not base_paid - base_received alone.",
+		)
+
 	def test_get_item_details_keeps_dokos_bundle_and_gross_profit(self):
 		# @dokos: get_item_details.py carries two fork customizations that upstream
 		# get_item_details refactors repeatedly clobber:
