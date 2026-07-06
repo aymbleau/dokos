@@ -88,6 +88,15 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 		this.overlay.mainSection.appendChild(titleEl);
 
 		this._add_control({
+			fieldtype: "Link",
+			fieldname: "mode_of_payment",
+			label: __("Mode of Payment"),
+			options: "Mode of Payment",
+			get_query: () => ({ filters: { enabled: 1 } }),
+			onchange: () => this._on_mode_of_payment_change(),
+		});
+
+		this._add_control({
 			fieldtype: "Currency",
 			fieldname: "paid_amount",
 			label: __("Amount"),
@@ -111,15 +120,6 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 			label: __("Date"),
 			default: frappe.datetime.nowdate(),
 			reqd: 1,
-		});
-
-		this._add_control({
-			fieldtype: "Link",
-			fieldname: "mode_of_payment",
-			label: __("Mode of Payment"),
-			options: "Mode of Payment",
-			get_query: () => ({ filters: { enabled: 1 } }),
-			onchange: () => this._on_mode_of_payment_change(),
 		});
 
 		this._add_control({
