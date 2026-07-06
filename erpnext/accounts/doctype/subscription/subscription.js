@@ -7,8 +7,9 @@ frappe.ui.form.on("Subscription", {
 		frm.trigger("setup_formatters");
 		frm.trigger("setup_queries");
 
+		// @dokos: the technical "Payment Request" make-method is replaced by the
+		// functional "Request Payment" entry point wired in payment_collection.js.
 		frm.make_methods = {
-			"Payment Request": () => frm.events.create_payment_request(frm),
 			"Payment Entry": () => frm.events.create_payment(frm),
 		};
 	},

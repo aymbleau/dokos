@@ -187,6 +187,9 @@
   "subscription",
   "auto_repeat",
   "update_auto_repeat_reference",
+  "dokos_payment_collection_tab",
+  "dokos_payment_request_section",
+  "dokos_payment_request_status",
   "connections_tab"
  ],
  "fields": [
@@ -1526,6 +1529,20 @@
   {
    "fieldname": "column_break_49",
    "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "dokos_payment_collection_tab",
+   "fieldtype": "Tab Break",
+   "label": "Payment Collection"
+  },
+  {
+   "fieldname": "dokos_payment_request_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "dokos_payment_request_status",
+   "fieldtype": "HTML"
   },
   {
    "depends_on": "eval:doc.customer",
