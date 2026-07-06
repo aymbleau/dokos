@@ -211,6 +211,56 @@ class PaymentScheduleService:
 		if due_dates:
 			self.doc.due_date = max(due_dates)
 
+	def sync_default_due_date_on_date_change(self) -> None:
+		"""@dokos: Recompute the due date from the default payment terms when the posting
+		date — or the supplier invoice date, for Purchase Invoices — of an existing invoice
+		changes and the invoice uses the auto-generated default payment schedule.
+
+		``due_date`` is derived by ``set_due_date`` from the payment schedule. For an invoice
+		without a Payment Terms Template that schedule is a single row seeded from the default
+		payment days (Accounts Settings > Default Payment Days, or the party/company default
+		Payment Terms Template). That row is only built when the schedule is empty, so editing
+		the posting date on an existing invoice otherwise leaves the row — and therefore the
+		due date — on its old value (the client controller even resets the row to the raw
+		posting date). Refreshing the row here lets ``set_due_date`` propagate the new default
+		due date to ``due_date``.
+		"""
+		doc = self.doc
+		if doc.doctype not in ("Sales Invoice", "Purchase Invoice") or doc.get("payment_terms_template"):
+			return
+
+		schedule = doc.get("payment_schedule")
+		# Only the auto-generated default schedule (a single 100% row without an explicit
+		# Payment Term) is safe to recompute; hand-built schedules keep their dates.
+		if len(schedule) != 1 or schedule[0].get("payment_term"):
+			return
+
+		previous = doc.get_doc_before_save()
+		if not previous:
+			# New invoice: set_payment_schedule seeds the due date from the default terms.
+			return
+
+		# For Purchase Invoices the anchor is the supplier invoice date when set; a Sales
+		# Invoice has no bill_date field, so this falls back to the posting date there.
+		def anchor_date(source):
+			return getdate(source.get("bill_date") or source.get("posting_date"))
+
+		if anchor_date(doc) == anchor_date(previous):
+			# Posting/bill date unchanged: respect a manually edited due date.
+			return
+
+		party_type, party = doc.get_party()
+		if not party:
+			return
+
+		from erpnext.accounts.party import get_due_date as get_default_due_date
+
+		due_date = get_default_due_date(
+			doc.posting_date, party_type, party, doc.company, doc.get("bill_date")
+		)
+		if due_date:
+			schedule[0].due_date = getdate(due_date)
+
 	def validate_payment_schedule_dates(self) -> None:
 		dates = []
 		li = []

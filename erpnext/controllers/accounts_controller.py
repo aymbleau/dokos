@@ -573,6 +573,10 @@ class AccountsController(TransactionBase):
 
 		ps = PaymentScheduleService(self)
 		ps.validate_payment_schedule_dates()
+		# @dokos: keep the due date in sync with the default payment terms when the posting
+		# (or supplier invoice) date is changed on an existing invoice, before it is derived
+		# from the payment schedule below.
+		ps.sync_default_due_date_on_date_change()
 		ps.set_due_date()
 		ps.set_payment_schedule()
 		# @dokos: the basic "due date cannot be before posting date" check must run
