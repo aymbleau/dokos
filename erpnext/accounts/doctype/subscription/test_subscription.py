@@ -271,6 +271,52 @@ class TestSubscription(ERPNextTestSuite):
 		invoices = frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})
 		self.assertEqual(len(invoices), 0)
 
+	def test_upfront_invoice_generated_once_future_period_starts(self):
+		"""The upfront invoice skipped while the first period was in the future must be
+		generated when the period start date is reached, even though the
+		trigger_sales_invoice_generation flag only existed on the initial run
+		(e.g. booking contract validated ahead of contract_start_date — dokos/bookings#160)."""
+		future_start = add_days(today(), 30)
+		subscription = create_subscription(
+			**{
+				"start": future_start,
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+			}
+		)
+		subscription.flags.trigger_sales_invoice_generation = True
+		subscription.process()
+
+		self.assertEqual(subscription.status, "Payable")
+		invoices = frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})
+		self.assertEqual(len(invoices), 0)
+
+		# Reload as the scheduler does: a fresh document without the transient flag
+		frappe.flags.current_date = add_days(future_start, -1)
+		subscription = frappe.get_doc("Subscription", subscription.name)
+		subscription.process()
+		invoices = frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})
+		self.assertEqual(len(invoices), 0)
+
+		# On the period start date, the scheduler run generates the upfront invoice
+		frappe.flags.current_date = future_start
+		subscription = frappe.get_doc("Subscription", subscription.name)
+		subscription.process()
+		invoices = frappe.get_all(
+			"Sales Invoice",
+			filters={"subscription": subscription.name},
+			fields=["name", "from_date"],
+		)
+		self.assertEqual(len(invoices), 1)
+		self.assertEqual(getdate(invoices[0].from_date), getdate(future_start))
+
+		# Further runs must not create duplicates
+		subscription = frappe.get_doc("Subscription", subscription.name)
+		subscription.process()
+		invoices = frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})
+		self.assertEqual(len(invoices), 1)
+
 	def test_generate_subscription_from_sales_order(self):
 		sales_order = make_sales_order(do_not_save=True)
 		sales_order.recurrence_period = "Monthly"
