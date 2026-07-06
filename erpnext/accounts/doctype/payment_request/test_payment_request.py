@@ -1058,6 +1058,63 @@ class TestPaymentRequest(ERPNextTestSuite):
 		finally:
 			frappe.set_user("Administrator")
 
+	def test_gateway_confirmation_creates_payment_entry_as_unprivileged_user(self):
+		"""Regression for payments#29.
+
+		Payment gateway webhooks (e.g. Stripe ``payment_intent.succeeded``) confirm
+		payments as an unprivileged Guest / portal user. ``Payment Request.set_as_paid``
+		creates and submits a Payment Entry under ``frappe.flags.ignore_permissions``.
+		The whitelisted accounting helpers invoked during Payment Entry validation
+		(``get_outstanding_reference_documents``) must honour that flag instead of
+		raising ``PermissionError`` on the customer's read permission, otherwise the
+		webhook fails and the payment is only reconciled hours later by the nightly
+		``retry_failed_webhooks`` job.
+		"""
+		so = make_sales_order(currency="INR", do_not_save=True)
+		so.disable_rounded_total = 1
+		so.save()
+		so.submit()
+
+		# The Payment Request already exists when the gateway webhook arrives.
+		pr = make_payment_request(
+			dt="Sales Order",
+			dn=so.name,
+			order_type="Shopping Cart",
+			submit_doc=1,
+			return_doc=1,
+		)
+
+		frappe.set_user(self._get_portal_user())
+		try:
+			frappe.flags.ignore_permissions = False
+			payment_entry = pr.set_as_paid()
+			self.assertEqual(payment_entry.docstatus, 1)
+			self.assertEqual(payment_entry.party, so.customer)
+		finally:
+			frappe.flags.ignore_permissions = False
+			frappe.set_user("Administrator")
+
+	def test_get_balance_on_honours_ignore_permissions(self):
+		"""``get_balance_on`` must skip the party read-permission check when
+		``frappe.flags.ignore_permissions`` is set, while still enforcing it for
+		regular callers (payments#29)."""
+		from erpnext.accounts.utils import get_balance_on
+
+		si = create_sales_invoice()
+
+		frappe.set_user(self._get_portal_user())
+		try:
+			frappe.flags.ignore_permissions = False
+			with self.assertRaises(frappe.PermissionError):
+				get_balance_on(party_type="Customer", party=si.customer)
+
+			frappe.flags.ignore_permissions = True
+			# Must not raise now that the privileged flag is set.
+			get_balance_on(party_type="Customer", party=si.customer)
+		finally:
+			frappe.flags.ignore_permissions = False
+			frappe.set_user("Administrator")
+
 
 class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 	"""Tests for PaymentController v2 gateway integration."""
