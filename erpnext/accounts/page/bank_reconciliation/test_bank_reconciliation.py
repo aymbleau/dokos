@@ -337,3 +337,50 @@ class TestBankReconciliation(ERPNextTestSuite):
 		self.assertEqual(pe.paid_amount, 60)
 		self.assertEqual(pe.references[0].allocated_amount, -60)
 		self.assertEqual(pe.difference_amount, 0)
+
+	def test_check_matching_amounts_tolerates_float_noise(self):
+		# @dokos: the client computes the transaction amount as credit - total_debit - (...), which
+		# can carry binary float noise (314.41 - 260.29 = 54.120000000000005). The amount match must
+		# still find a document whose stored amount is 54.12 instead of silently dropping it from the
+		# "smart match" list.
+		from erpnext.accounts.page.bank_reconciliation.bank_transaction_match import BankTransactionMatch
+
+		noisy_amount = 314.41 - 260.29  # 54.120000000000005, not exactly 54.12
+		self.assertNotEqual(noisy_amount, 54.12)
+
+		matcher = BankTransactionMatch(
+			[
+				{
+					"name": "BT-NOISE",
+					"amount": noisy_amount,
+					"currency": "INR",
+					"bank_account": self.bank_account,
+				}
+			],
+			"Payment Entry",
+		)
+		documents = [
+			{"name": "PE-A", "paid_amount": 54.12},
+			{"name": "PE-B", "paid_amount": 99.99},
+		]
+		matches = matcher.check_matching_amounts(documents)
+		self.assertEqual([d["name"] for d in matches], ["PE-A"])
+
+	def test_match_flag_accepts_boolean_and_string(self):
+		# @dokos: get_linked_payments is annotated `match: bool`, so Frappe delivers a real boolean.
+		# "Show the full list" sends False and must disable smart-matching; a string "false" must
+		# behave the same. Previously `match == "false"` only handled the string form, so every real
+		# boolean forced smart-matching on and the button was dead.
+		from erpnext.accounts.page.bank_reconciliation.bank_transaction_match import BankTransactionMatch
+
+		def match_flag(match):
+			return BankTransactionMatch(
+				[{"name": "BT", "amount": 1, "currency": "INR", "bank_account": self.bank_account}],
+				"Payment Entry",
+				match=match,
+			).match
+
+		self.assertTrue(match_flag(True))
+		self.assertFalse(match_flag(False))
+		self.assertTrue(match_flag("true"))
+		self.assertFalse(match_flag("false"))
