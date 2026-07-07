@@ -187,8 +187,13 @@ class Subscription(Document):
 					self.generate_sales_invoice_upfront(sales_order)
 
 			if self.status in ["Unpaid", "Payable"]:
-				if self.flags.trigger_sales_invoice_generation and (
-					sales_order := self.get_state_value("sales_order")
+				# The trigger flag only lives for the run that submitted the order; if the upfront
+				# invoice was skipped because the period had not started yet, later runs must
+				# retry based on generate_invoice_before_payment instead of the flag.
+				if (
+					(self.flags.trigger_sales_invoice_generation or self.generate_invoice_before_payment)
+					and not self.get_state_value("sales_invoice")
+					and (sales_order := self.get_state_value("sales_order"))
 				):
 					sales_order_doc = frappe.get_doc("Sales Order", sales_order)
 					self.generate_sales_invoice_upfront(sales_order_doc)
