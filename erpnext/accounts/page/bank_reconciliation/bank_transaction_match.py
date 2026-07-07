@@ -6,7 +6,7 @@ import difflib
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, flt, getdate
+from frappe.utils import add_days, flt, getdate, sbool
 from frappe.utils.dateutils import parse_date
 
 from erpnext import get_default_company
@@ -43,7 +43,7 @@ class BankTransactionMatch:
 			else bank_transactions
 		)
 		self.document_type = document_type
-		self.match = False if match == "false" else True
+		self.match = sbool(match)
 		self.amount = sum([x.get("amount") for x in self.bank_transactions]) or 0
 		self.currency = self.bank_transactions[0]["currency"] if self.bank_transactions else None
 		self.bank_account = self.bank_transactions[0]["bank_account"] if self.bank_transactions else None
@@ -341,7 +341,11 @@ class BankTransactionMatch:
 
 	def check_matching_amounts(self, documents):
 		amount_field = self.get_amount_field("debit" if self.amount > 0 else "credit")
-		return [x for x in documents if flt(abs(self.amount)) == flt(x.get(amount_field))]
+		# Compare with a sub-cent tolerance rather than an exact float equality: the transaction
+		# amount is computed on the client (e.g. 314.41 - 260.29 = 54.120000000000005) and would
+		# otherwise never equal the stored document amount of 54.12.
+		target = abs(flt(self.amount))
+		return [x for x in documents if abs(flt(x.get(amount_field)) - target) < 0.005]
 
 	def check_matching_dates(self, output):
 		if not output:

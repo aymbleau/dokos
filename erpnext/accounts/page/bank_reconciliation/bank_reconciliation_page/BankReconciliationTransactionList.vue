@@ -172,10 +172,15 @@ function get_transaction_list() {
 			.then((r) => {
 				const mapped_transactions = r.map((transaction) => ({
 					...transaction,
-					amount:
+					// Round to the currency precision: the raw subtraction can produce binary
+					// float noise (e.g. 314.41 - 260.29 = 54.120000000000005) that breaks the
+					// server-side amount match against stored document amounts.
+					amount: flt(
 						transaction.credit -
-						transaction.total_debit -
-						(transaction.debit - transaction.total_credit),
+							transaction.total_debit -
+							(transaction.debit - transaction.total_credit),
+						2
+					),
 					link: frappe.utils.get_form_link("Bank Transaction", transaction.name),
 				}));
 
