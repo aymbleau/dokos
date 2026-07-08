@@ -238,6 +238,25 @@
 			color: var(--primary);
 		}
 	}
+
+	// Submitted/cancelled doc: cards are display-only — keep the selected highlight but
+	// drop the interactive affordances (hover, pointer).
+	&.is-disabled {
+		cursor: default;
+		opacity: 0.75;
+
+		&:hover {
+			border-color: var(--border-color);
+			background: var(--fg-color);
+			color: var(--text-muted);
+		}
+
+		&.is-selected:hover {
+			border-color: var(--primary);
+			background: var(--bg-blue, var(--control-bg));
+			color: var(--primary);
+		}
+	}
 }
 
 .pe-card-icon {
