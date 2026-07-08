@@ -444,6 +444,26 @@ def get_party_account(
 	Will first search in party (Customer / Supplier) record, if not found,
 	will search in group (Customer Group / Supplier Group),
 	finally will return default."""
+
+	def account_perm_check(account):
+		# @dokos: honour the privileged flags, mirroring get_balance_on /
+		# get_outstanding_reference_documents (see f8851af1f1). Trusted server-side flows —
+		# payment gateway webhooks confirming a payment as an unprivileged Guest/portal user
+		# (PaymentRequest.create_payment_entry sets both flags) and the Shopping Cart checkout —
+		# must not trip this Account read/select check. Upstream PR #56745 added this check
+		# without a flag escape hatch.
+		if frappe.flags.ignore_account_permission or frappe.flags.ignore_permissions:
+			return
+
+		ptype = "select" if frappe.only_has_select_perm("Account") else "read"
+		if frappe.has_permission("Account", ptype, account):
+			return
+
+		# Using custom message to prevent data leak in case of `apply_strict_permission` is enabled.
+		frappe.throw(
+			_("User don't have permissions to select/read this account."), exc=frappe.PermissionError
+		)
+
 	if not party_type:
 		frappe.throw(_("Party Type is mandatory"))
 	if not company:
@@ -454,55 +474,65 @@ def get_party_account(
 			"default_receivable_account" if party_type == "Customer" else "default_payable_account"
 		)
 
-		return frappe.get_cached_value("Company", company, default_account_name)
-
-	account = None  # @dokos
-	if tax_category:  # @dokos
-		account = get_party_account_from_tax_category(party_type, company, tax_category)
-
-	if party_type in ["Customer", "Supplier"]:  # @dokos
-		if party_tax_category := frappe.get_cached_value(party_type, party, "tax_category"):
-			account = get_party_account_from_tax_category(party_type, company, party_tax_category)
-
-	if not account:
-		account = frappe.db.get_value(
-			"Party Account", {"parenttype": party_type, "parent": party, "company": company}, "account"
-		)
-
-	if not account and party_type in ["Customer", "Supplier"]:
-		party_group_doctype = "Customer Group" if party_type == "Customer" else "Supplier Group"
-		group = frappe.get_cached_value(party_type, party, scrub(party_group_doctype))
-		account = frappe.db.get_value(
-			"Party Account",
-			{"parenttype": party_group_doctype, "parent": group, "company": company},
-			"account",
-		)
-
-	if not account and party_type in ["Customer", "Supplier"]:
-		default_account_name = (
-			"default_receivable_account" if party_type == "Customer" else "default_payable_account"
-		)
 		account = frappe.get_cached_value("Company", company, default_account_name)
+	else:
+		# @dokos: resolve the party account from the Tax Category first (explicit `tax_category`
+		# argument, then the party's own tax_category field). A Party Account can be mapped per
+		# Tax Category in dokos; upstream ERPNext has no such lookup, so a straight port drops it.
+		# Live caller: erpnext.accounts.doctype.payment_entry.payment_entry.set_party_account
+		# passes `tax_category=doc.get("tax_category")`.
+		account = None  # @dokos
+		if tax_category:  # @dokos
+			account = get_party_account_from_tax_category(party_type, company, tax_category)
 
-	existing_gle_currency = get_party_gle_currency(party_type, party, company)
-	if existing_gle_currency:
-		if account:
-			account_currency = frappe.get_cached_value("Account", account, "account_currency")
-		if (account and account_currency != existing_gle_currency) or not account:
-			account = get_party_gle_account(party_type, party, company)
+		if party_type in ["Customer", "Supplier"]:  # @dokos
+			if party_tax_category := frappe.get_cached_value(party_type, party, "tax_category"):
+				account = get_party_account_from_tax_category(party_type, company, party_tax_category)
 
-	# get default account on the basis of party type
-	if not account:
-		account_type = frappe.get_cached_value("Party Type", party_type, "account_type")
-		default_account_name = "default_" + account_type.lower() + "_account"
-		account = frappe.get_cached_value("Company", company, default_account_name)
+		if not account:  # @dokos
+			account = frappe.db.get_value(
+				"Party Account", {"parenttype": party_type, "parent": party, "company": company}, "account"
+			)
 
-	if include_advance and party_type in ["Customer", "Supplier", "Student"]:
+		if not account and party_type in ["Customer", "Supplier"]:
+			party_group_doctype = "Customer Group" if party_type == "Customer" else "Supplier Group"
+			group = frappe.get_cached_value(party_type, party, scrub(party_group_doctype))
+			account = frappe.db.get_value(
+				"Party Account",
+				{"parenttype": party_group_doctype, "parent": group, "company": company},
+				"account",
+			)
+
+		if not account and party_type in ["Customer", "Supplier"]:
+			default_account_name = (
+				"default_receivable_account" if party_type == "Customer" else "default_payable_account"
+			)
+			account = frappe.get_cached_value("Company", company, default_account_name)
+
+		existing_gle_currency = get_party_gle_currency(party_type, party, company)
+		if existing_gle_currency:
+			if account:
+				account_currency = frappe.get_cached_value("Account", account, "account_currency")
+			if (account and account_currency != existing_gle_currency) or not account:
+				account = get_party_gle_account(party_type, party, company)
+
+		# get default account on the basis of party type
+		if not account:
+			account_type = frappe.get_cached_value("Party Type", party_type, "account_type")
+			default_account_name = "default_" + account_type.lower() + "_account"
+			account = frappe.get_cached_value("Company", company, default_account_name)
+
+	if account:
+		account_perm_check(account)
+
+	if include_advance and party and party_type in ["Customer", "Supplier", "Student"]:
 		advance_account = get_party_advance_account(party_type, party, company)
+
 		if advance_account:
+			account_perm_check(advance_account)
 			return [account, advance_account]
-		else:
-			return [account]
+
+		return [account]
 
 	return account
 

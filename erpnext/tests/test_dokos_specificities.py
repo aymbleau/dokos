@@ -31,6 +31,8 @@ Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 - add_taxes_from_tax_template consumes the list + NOT_APPLICABLE -> HERE (TestDokosTaxModel)
 - add_taxes_from_item_template preserves per-row add_deduct_tax -> HERE (TestDokosTaxModel)
 - tax_category threaded into party/advance accounts         -> {sales,purchase}_invoice/test_down_payment.py
+- get_party_account resolves account from Tax Category first -> HERE (TestDokosStructuralGuards)
+- get_party_details forwards down_payment to include_advance -> HERE (TestDokosStructuralGuards)
 
 Down payments (acompte)
 - is_down_payment_return helper                             -> HERE (TestDokosDownPayment)

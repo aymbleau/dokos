@@ -191,3 +191,35 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 				body,
 				f"@dokos profitability handler {handler} no longer includes Sales Invoice (#666)",
 			)
+
+	def test_get_party_account_resolves_from_tax_category(self):
+		# @dokos: get_party_account resolves the party account from the Tax Category
+		# (explicit `tax_category` arg + the party's own tax_category field) *before*
+		# falling back to the Party Account lookup. A Party Account can be mapped per Tax
+		# Category in dokos; upstream ERPNext has no such lookup. PR #56745 (permission
+		# checks) rewrote the function from a standard-ERPNext base and dropped both
+		# get_party_account_from_tax_category calls, while the live caller
+		# set_party_account() still passes `tax_category=doc.get("tax_category")` — so the
+		# argument was silently ignored. Guard that the resolution stays in the body.
+		from erpnext.accounts.party import get_party_account
+
+		source = inspect.getsource(get_party_account)
+		self.assertIn(
+			"get_party_account_from_tax_category",
+			source,
+			"@dokos tax-category account resolution dropped from get_party_account (PR #56745)",
+		)
+
+	def test_get_party_details_threads_down_payment_to_include_advance(self):
+		# @dokos: the whitelisted payment_entry.get_party_details forwards its down_payment
+		# flag to get_party_account's include_advance so down-payment flows resolve the
+		# advance account. PR #56745 dropped `bool(down_payment)` from the call, leaving the
+		# @dokos down_payment param dead. Guard that it stays wired.
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_party_details
+
+		source = inspect.getsource(get_party_details)
+		self.assertIn(
+			"down_payment",
+			source.split("get_party_account(")[1].split(")")[0],
+			"@dokos down_payment flag no longer forwarded to get_party_account in get_party_details",
+		)
