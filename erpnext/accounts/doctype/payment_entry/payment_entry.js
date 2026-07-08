@@ -2123,6 +2123,13 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 		return this.steps.findIndex((s) => s.key === key);
 	}
 
+	// The wizard is a full editing UI only on a draft. Once the Payment Entry is submitted
+	// or cancelled (docstatus !== 0) every input, card and row action becomes read-only —
+	// the balance bar, reconcile pill and step navigation stay live for review.
+	is_readonly() {
+		return this.frm.doc.docstatus !== 0;
+	}
+
 	// ── lifecycle ────────────────────────────────────────────────────────────────
 	refresh() {
 		this.schedule_render();
@@ -2302,6 +2309,7 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 	step_payment() {
 		this.header(__("How are you paying?"), __("Pick the kind of payment, then the basics."));
 
+		const ro = this.is_readonly();
 		const $cards = $('<div class="pe-cards"></div>').appendTo(this.$content);
 		["Receive", "Pay", "Internal Transfer"].forEach((type) => {
 			const labels = {
@@ -2315,7 +2323,11 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 					<span class="pe-card-name">${labels[type]}</span>
 				</button>
 			`);
-			$card.on("click", () => this.frm.set_value("payment_type", type));
+			if (ro) {
+				$card.prop("disabled", true).addClass("is-disabled");
+			} else {
+				$card.on("click", () => this.frm.set_value("payment_type", type));
+			}
 			$cards.append($card);
 		});
 
@@ -2333,6 +2345,7 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 
 		// All party types the company supports (same source the native party_type query
 		// uses), not just Customer/Supplier.
+		const ro = this.is_readonly();
 		const party_types = Object.keys(frappe.boot.party_account_types || {});
 		if (party_types.length) {
 			const $cards = $('<div class="pe-cards pe-cards-sm"></div>').appendTo(this.$content);
@@ -2342,7 +2355,11 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 						this.frm.doc.party_type === pt ? "is-selected" : ""
 					}" data-party-type="${this.esc(pt)}"><span class="pe-card-name">${__(pt)}</span></button>`
 				);
-				$card.on("click", () => this.frm.set_value("party_type", pt));
+				if (ro) {
+					$card.prop("disabled", true).addClass("is-disabled");
+				} else {
+					$card.on("click", () => this.frm.set_value("party_type", pt));
+				}
 				$cards.append($card);
 			});
 		} else {
@@ -2421,6 +2438,7 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 			}
 		}
 
+		const ro = this.is_readonly();
 		this._ref_controls = [];
 		this.$refs.empty();
 		if (!rows.length) {
@@ -2433,7 +2451,13 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 					<span class="pe-ref-name">${this.esc(row.reference_name || row.reference_doctype)}</span>
 					<span class="pe-ref-out">${this.fmt(row.outstanding_amount)}</span>
 					<div class="pe-ref-alloc"></div>
-					<button type="button" class="pe-ref-rm" title="${__("Remove")}">${frappe.utils.icon("close", "xs")}</button>
+					${
+						ro
+							? ""
+							: `<button type="button" class="pe-ref-rm" title="${__(
+									"Remove"
+							  )}">${frappe.utils.icon("close", "xs")}</button>`
+					}
 				</div>
 			`);
 			// A real Frappe Currency control bound to the child row (conectt-style), matching
@@ -2446,6 +2470,7 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 					fieldname: "allocated_amount",
 					label: "",
 					options: "__pe_alloc_currency",
+					read_only: ro ? 1 : 0,
 				},
 				parent: $row.find(".pe-ref-alloc").get(0),
 				doc: row,
@@ -2454,19 +2479,28 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 			ctrl.set_input(flt(row.allocated_amount));
 			if (ctrl.$input) {
 				ctrl.$input.attr("aria-label", __("Allocated"));
-				ctrl.$input.on("change", () => {
-					frappe.model.set_value(row.doctype, row.name, "allocated_amount", flt(ctrl.get_value()));
-				});
+				if (!ro) {
+					ctrl.$input.on("change", () => {
+						frappe.model.set_value(
+							row.doctype,
+							row.name,
+							"allocated_amount",
+							flt(ctrl.get_value())
+						);
+					});
+				}
 			}
 			this._ref_controls.push(ctrl);
-			$row.find(".pe-ref-rm").on("click", () => {
-				const refs = this.frm.doc.references || [];
-				const idx = refs.indexOf(row);
-				if (idx > -1) refs.splice(idx, 1);
-				this.frm.refresh_field("references");
-				this.frm.events.set_total_allocated_amount(this.frm);
-				this.refresh_refs();
-			});
+			if (!ro) {
+				$row.find(".pe-ref-rm").on("click", () => {
+					const refs = this.frm.doc.references || [];
+					const idx = refs.indexOf(row);
+					if (idx > -1) refs.splice(idx, 1);
+					this.frm.refresh_field("references");
+					this.frm.events.set_total_allocated_amount(this.frm);
+					this.refresh_refs();
+				});
+			}
 			this.$refs.append($row);
 		});
 	}
@@ -2494,12 +2528,14 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 		).appendTo($row);
 		const $control = $(`<div class="pe-field-control ${opts.control_class || ""}"></div>`).appendTo($row);
 
+		const ro = this.is_readonly();
 		const df = {
 			fieldtype: ndf.fieldtype,
 			fieldname: fieldname,
 			options: ndf.options,
 			precision: ndf.precision,
 			label: "",
+			read_only: ro ? 1 : 0,
 		};
 		if (native.get_query) df.get_query = (...a) => native.get_query.apply(this.frm, a);
 		if (ndf.fieldtype === "Dynamic Link") df.get_options = (ctrl) => ctrl.doc[ndf.options];
@@ -2512,11 +2548,12 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 		});
 		ctrl.set_input(this.frm.doc[fieldname]);
 
-		const commit = () => {
-			const val = ctrl.get_value();
-			if (val !== this.frm.doc[fieldname]) this.frm.set_value(fieldname, val);
-		};
-		if (ctrl.$input) {
+		// On a submitted/cancelled doc the field is display-only — don't wire write-back.
+		if (!ro && ctrl.$input) {
+			const commit = () => {
+				const val = ctrl.get_value();
+				if (val !== this.frm.doc[fieldname]) this.frm.set_value(fieldname, val);
+			};
 			ctrl.$input.on("change", commit);
 			ctrl.$input.on("awesomplete-selectcomplete", commit);
 		}
