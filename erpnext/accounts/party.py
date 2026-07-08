@@ -446,6 +446,15 @@ def get_party_account(
 	finally will return default."""
 
 	def account_perm_check(account):
+		# @dokos: honour the privileged flags, mirroring get_balance_on /
+		# get_outstanding_reference_documents (see f8851af1f1). Trusted server-side flows —
+		# payment gateway webhooks confirming a payment as an unprivileged Guest/portal user
+		# (PaymentRequest.create_payment_entry sets both flags) and the Shopping Cart checkout —
+		# must not trip this Account read/select check. Upstream PR #56745 added this check
+		# without a flag escape hatch.
+		if frappe.flags.ignore_account_permission or frappe.flags.ignore_permissions:
+			return
+
 		ptype = "select" if frappe.only_has_select_perm("Account") else "read"
 		if frappe.has_permission("Account", ptype, account):
 			return

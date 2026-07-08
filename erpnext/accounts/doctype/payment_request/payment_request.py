@@ -1239,7 +1239,19 @@ def make_payment_request(**args: Any):
 		party_account_currency = ref_doc.get("party_account_currency")
 
 		if not party_account_currency:
-			party_account = get_party_account(party_type, ref_doc.get(party_type.lower()), ref_doc.company)
+			# @dokos: the Shopping Cart checkout resolves the party account on behalf of a portal
+			# user, whose Account read/select check (upstream PR #56745) would reject it. Scope the
+			# bypass to this single call and always restore it, so it never leaks to the rest of the
+			# request (pr.submit(), GL validation, etc.).
+			prev_ignore_account_permission = frappe.flags.get("ignore_account_permission")  # @dokos
+			if args.order_type == "Shopping Cart":  # @dokos
+				frappe.flags.ignore_account_permission = True
+			try:
+				party_account = get_party_account(
+					party_type, ref_doc.get(party_type.lower()), ref_doc.company
+				)
+			finally:
+				frappe.flags.ignore_account_permission = prev_ignore_account_permission  # @dokos
 			party_account_currency = get_account_currency(party_account)
 
 		pr.update(
