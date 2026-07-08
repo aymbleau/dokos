@@ -2548,7 +2548,9 @@ def get_party_details(
 	ptype = "select" if frappe.only_has_select_perm(party_type) else "read"
 	frappe.has_permission(party_type, ptype, party, throw=True)
 
-	party_account = get_party_account(party_type, party, company)
+	# @dokos: keep the down_payment flag wired to include_advance so the advance account is
+	# resolved for down-payment flows (parity with set_party_account); a straight port drops it.
+	party_account = get_party_account(party_type, party, company, bool(down_payment))
 	account_currency = get_account_currency(party_account)
 	_party_name = "title" if party_type == "Shareholder" else party_type.lower() + "_name"
 	party_name = frappe.db.get_value(party_type, party, _party_name)

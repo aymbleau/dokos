@@ -467,9 +467,23 @@ def get_party_account(
 
 		account = frappe.get_cached_value("Company", company, default_account_name)
 	else:
-		account = frappe.db.get_value(
-			"Party Account", {"parenttype": party_type, "parent": party, "company": company}, "account"
-		)
+		# @dokos: resolve the party account from the Tax Category first (explicit `tax_category`
+		# argument, then the party's own tax_category field). A Party Account can be mapped per
+		# Tax Category in dokos; upstream ERPNext has no such lookup, so a straight port drops it.
+		# Live caller: erpnext.accounts.doctype.payment_entry.payment_entry.set_party_account
+		# passes `tax_category=doc.get("tax_category")`.
+		account = None  # @dokos
+		if tax_category:  # @dokos
+			account = get_party_account_from_tax_category(party_type, company, tax_category)
+
+		if party_type in ["Customer", "Supplier"]:  # @dokos
+			if party_tax_category := frappe.get_cached_value(party_type, party, "tax_category"):
+				account = get_party_account_from_tax_category(party_type, company, party_tax_category)
+
+		if not account:  # @dokos
+			account = frappe.db.get_value(
+				"Party Account", {"parenttype": party_type, "parent": party, "company": company}, "account"
+			)
 
 		if not account and party_type in ["Customer", "Supplier"]:
 			party_group_doctype = "Customer Group" if party_type == "Customer" else "Supplier Group"
