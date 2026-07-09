@@ -1008,6 +1008,9 @@ def make_stock_entry(source_name: str, target_doc: str | Document | None = None)
 		if source.job_card:
 			target.purpose = "Material Transfer for Manufacture"
 
+		if source.work_order:
+			target.purpose = "Material Transfer for Manufacture"
+
 		if source.material_request_type == "Customer Provided":
 			target.purpose = "Material Receipt"
 
