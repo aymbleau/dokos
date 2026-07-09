@@ -80,6 +80,10 @@ Manufacturing / shop floor
   (shop_floor.py threads sub_operation into complete_job_card; shop_floor.js End Session picker)
 - should_show_start_button guard (open-time-log)             -> structurally subsumed by the new
   page's paused/Resume model (a job with an open time log shows Resume, never Start); no re-port
+- quick_transfer_raw_materials / quick_create_finished_goods / quick_transfer_job_card_materials
+  roll back to a savepoint on NegativeStockError instead of committing a submitted Stock Entry
+  with a half-written stock ledger                          -> HERE (TestDokosQuickStockEntryRollback)
+  + behavioural end-to-end in work_order/test_work_order.py
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
@@ -260,6 +264,7 @@ from erpnext.tests.dokos_specificities.infra import (
 	TestDokosUnreconcileTestHelper,
 )
 from erpnext.tests.dokos_specificities.manufacturing import (
+	TestDokosQuickStockEntryRollback,
 	TestDokosShopFloorSubOperations,
 )
 from erpnext.tests.dokos_specificities.payment_entry import (
@@ -343,6 +348,7 @@ __all__ = [
 	"TestDokosPurchaseInvoiceExpenseAccount",
 	"TestDokosQueryPaymentLedgerIsAdvance",
 	"TestDokosQuickPayment",
+	"TestDokosQuickStockEntryRollback",
 	"TestDokosQuotationMapperFlagsArgs",
 	"TestDokosSalesOrderSubscription",
 	"TestDokosShareLedgerPort",

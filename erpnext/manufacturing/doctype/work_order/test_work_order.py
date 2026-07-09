@@ -151,29 +151,59 @@ class TestWorkOrder(ERPNextTestSuite):
 		self.assertEqual(frappe.db.get_value("Work Order", wo_order.name, "produced_qty"), 2)
 
 	def test_quick_transfer_keeps_draft_on_insufficient_stock(self):  # @dokos
-		"""@dokos: when there is not enough stock to transfer, the stock entry is kept
-		as a draft for manual review instead of letting NegativeStockError propagate."""
-		from unittest.mock import patch
+		"""@dokos: when stock runs short part-way through a transfer, the whole submit is
+		rolled back — the stock entry stays a draft and writes no Stock Ledger Entry.
 
+		This must drive the *real* ``StockEntry.submit()``. ``Document._submit()`` writes
+		``docstatus = 1`` before ``on_submit()`` runs, and ``make_sl_entries()`` inserts one
+		SLE per row, so a mocked submit would hide the very ordering this guards: swallowing
+		NegativeStockError without a savepoint rollback used to commit a submitted entry whose
+		ledger stopped at the row that ran short.
+		"""
 		from erpnext.manufacturing.doctype.work_order.work_order import quick_transfer_raw_materials
-		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
-		from erpnext.stock.stock_ledger import NegativeStockError
 
-		wo_order = make_wo_order_test_record(
-			item="_Test FG Item", qty=2, source_warehouse="_Test Warehouse - _TC"
+		source = "_Test Warehouse - _TC"
+		frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 0)
+
+		# Stock only one of the BOM's two raw materials, so the transfer succeeds on one row
+		# and runs short on the other. The successful row's SLE must be rolled back too.
+		test_stock_entry.make_stock_entry(item_code="_Test Item", target=source, qty=100, basic_rate=100)
+		qty_before = frappe.db.get_value(
+			"Bin", {"item_code": "_Test Item", "warehouse": source}, "actual_qty"
 		)
 
-		def raise_negative_stock(self, *args, **kwargs):
-			# Mimic the framework: an error message is logged before the exception is raised.
-			frappe.msgprint("Negative stock error")
-			raise NegativeStockError
+		wo_order = make_wo_order_test_record(item="_Test FG Item", qty=2, source_warehouse=source)
 
-		with patch.object(StockEntry, "submit", raise_negative_stock):
-			# Must not raise: the dokos wrapper swallows NegativeStockError.
-			se_name = quick_transfer_raw_materials(wo_order.name)
+		# Must not raise: the dokos wrapper keeps the entry as a draft.
+		se_name = quick_transfer_raw_materials(wo_order.name)
 
-		se = frappe.get_doc("Stock Entry", se_name)
-		self.assertEqual(se.docstatus, 0)
+		self.assertEqual(frappe.db.get_value("Stock Entry", se_name, "docstatus"), 0)
+		self.assertEqual(frappe.db.count("Stock Ledger Entry", {"voucher_no": se_name}), 0)
+		self.assertEqual(
+			frappe.db.get_value("Bin", {"item_code": "_Test Item", "warehouse": source}, "actual_qty"),
+			qty_before,
+			"the row that did have stock must be rolled back as well",
+		)
+
+	def test_quick_create_finished_goods_keeps_draft_on_insufficient_stock(self):  # @dokos
+		"""@dokos: the Manufacture quick action rolls its submit back the same way."""
+		from erpnext.manufacturing.doctype.work_order.work_order import quick_create_finished_goods
+
+		source = "_Test Warehouse - _TC"
+		frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 0)
+
+		# skip_transfer so the Manufacture entry consumes straight from the source warehouse,
+		# which holds none of the raw materials.
+		wo_order = make_wo_order_test_record(
+			item="_Test FG Item", qty=2, source_warehouse=source, skip_transfer=1
+		)
+
+		# Must not raise: the dokos wrapper keeps the entry as a draft.
+		se_name = quick_create_finished_goods(wo_order.name)
+
+		self.assertEqual(frappe.db.get_value("Stock Entry", se_name, "docstatus"), 0)
+		self.assertEqual(frappe.db.count("Stock Ledger Entry", {"voucher_no": se_name}), 0)
+		self.assertEqual(frappe.db.get_value("Work Order", wo_order.name, "produced_qty"), 0)
 
 	def test_planned_operating_cost(self):
 		wo_order = make_wo_order_test_record(
