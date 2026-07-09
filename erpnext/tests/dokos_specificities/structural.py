@@ -59,6 +59,22 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"@dokos cash-flow snapshot weekly job dropped from scheduler_events['weekly']",
 		)
 
+	def test_hooks_keep_pappers_after_migrate(self):
+		# @dokos: `after_migrate` is a dokos-only hook -- upstream erpnext has no such line, so
+		# every port that adds a hook in the after_install region lands right on top of it.
+		# PR #56674 *replaced* it with after_app_install/after_app_uninstall. Nothing crashes:
+		# pappers.api.after_migrate stays defined (and unit-tested), it just never runs again,
+		# so the Public Information tab silently merges into a standard tab on migrate.
+		from erpnext import hooks
+
+		self.assertEqual(
+			getattr(hooks, "after_migrate", None),
+			"erpnext.regional.france.pappers.api.after_migrate",
+			"@dokos after_migrate hook (pappers tab re-anchoring) dropped from hooks.py",
+		)
+		# the hook target must resolve -- a renamed/moved function fails the same way
+		self.assertTrue(callable(frappe.get_attr(hooks.after_migrate)))
+
 	def test_hooks_keep_dokos_branding(self):
 		# @dokos: source_link + app_logo_url point at the dokos fork, not upstream
 		# frappe/erpnext. PR #56656 re-exported the workspaces from a *stock* ERPNext

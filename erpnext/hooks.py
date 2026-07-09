@@ -75,7 +75,14 @@ before_install = [  # @dokos
 
 after_install = "erpnext.setup.install.after_install"
 
+# @dokos: re-anchors the Pappers "Public Information" tab on Customer/Supplier after every
+# migrate. Upstream has no after_migrate hook, so ports that add hooks in this region tend to
+# overwrite this line instead of appending (PR #56674 replaced it with the two below). Dropping
+# it fails silently -- the tab merges into a standard tab on affected installs.
 after_migrate = "erpnext.regional.france.pappers.api.after_migrate"  # @dokos
+
+after_app_install = "erpnext.setup.install.after_app_install"
+after_app_uninstall = "erpnext.setup.install.after_app_uninstall"
 
 boot_session = "erpnext.startup.boot.boot_session"
 notification_config = "erpnext.startup.notifications.get_notification_config"
