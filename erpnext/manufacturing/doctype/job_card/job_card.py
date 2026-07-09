@@ -1921,16 +1921,12 @@ def get_job_card_items_for_operator_dashboard(work_order: str) -> list:
 @frappe.whitelist()  # @dokos
 def quick_transfer_job_card_materials(job_card: str) -> str:
 	"""Create and immediately submit a Material Transfer for Manufacture stock entry for a Job Card."""
-	from erpnext.stock.stock_ledger import NegativeStockError
+	from erpnext.manufacturing.utils import submit_or_keep_draft
 
 	se_dict = make_stock_entry(job_card)
 	se = frappe.get_doc(se_dict)
 	se.insert()
-	try:
-		se.submit()
-	except NegativeStockError:
-		frappe.message_log.pop()
-	return se.name
+	return submit_or_keep_draft(se)
 
 
 @frappe.whitelist()

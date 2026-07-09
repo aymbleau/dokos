@@ -61,7 +61,16 @@ Subscription
 - End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
-- generate_invoice gates submit() on submit_invoice (draft opt-out) -> HERE (TestDokosSubscriptionEngine)
+
+Manufacturing / shop floor
+- Complete a specific sub-operation from the operator UI (PR #55551) -> HERE (TestDokosShopFloorSubOperations)
+  (shop_floor.py threads sub_operation into complete_job_card; shop_floor.js End Session picker)
+- should_show_start_button guard (open-time-log)             -> structurally subsumed by the new
+  page's paused/Resume model (a job with an open time log shows Resume, never Start); no re-port
+- quick_transfer_raw_materials / quick_create_finished_goods / quick_transfer_job_card_materials
+  roll back to a savepoint on NegativeStockError instead of committing a submitted Stock Entry
+  with a half-written stock ledger                          -> HERE (TestDokosQuickStockEntryRollback)
+  + behavioural end-to-end in work_order/test_work_order.py
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
@@ -1869,29 +1878,139 @@ def _make_item_tax_template(title: str, rates: dict) -> str:
 	return doc.name
 
 
-def _make_sales_taxes_template(title: str, is_default: int = 0, tax_category: str | None = None) -> str:
-	name = f"{title} - _TC"
-	if frappe.db.exists("Sales Taxes and Charges Template", name):
-		doc = frappe.get_doc("Sales Taxes and Charges Template", name)
-		doc.is_default = is_default
-		doc.tax_category = tax_category
-		doc.save(ignore_permissions=True)
-		return name
-	doc = frappe.get_doc(
-		{
-			"doctype": "Sales Taxes and Charges Template",
-			"title": title,
-			"company": "_Test Company",
-			"is_default": is_default,
-			"tax_category": tax_category,
-			"taxes": [
-				{
-					"charge_type": "On Net Total",
-					"account_head": "_Test Account VAT - _TC",
-					"description": "VAT",
-					"rate": 10,
-				}
-			],
-		}
-	).insert(ignore_permissions=True)
-	return doc.name
+# Aggregate every per-domain guard so this module runs the full suite (once). The imports
+# are consumed by the unittest loader, not by code — hence the explicit __all__ below. The
+# per-domain modules live in erpnext/tests/dokos_specificities/ and are intentionally NOT
+# named test_*.py so app-wide discovery does not run them a second time.
+from erpnext.tests.dokos_specificities.accounting_journal import (
+	TestDokosAccountingJournal,
+	TestDokosCostCenterMerge,
+	TestDokosGeneralLedgerSyncedReport,
+	TestDokosJournalEntryServiceExtraction,
+)
+from erpnext.tests.dokos_specificities.bank_statement import (
+	TestDokosBankStatementUpload,
+	TestDokosBankTransactionRewriteIntegrity,
+)
+from erpnext.tests.dokos_specificities.build_integrity import (
+	TestDokosErpnextBundleImports,
+	TestDokosPatchesTxtIntegrity,
+	TestDokosWorkspaceFixtureIntegrity,
+)
+from erpnext.tests.dokos_specificities.controllers import TestDokosPortalRoleMessageTranslation
+from erpnext.tests.dokos_specificities.crm import (
+	TestDokosFrappeCRMCustomFieldTranslation,
+	TestDokosOpportunityItemDetails,
+)
+from erpnext.tests.dokos_specificities.down_payments import (
+	TestDokosDownPayment,
+	TestDokosPurchaseInvoiceExpenseAccount,
+)
+from erpnext.tests.dokos_specificities.infra import (
+	TestDokosCompanyFranceRegionalReset,
+	TestDokosUnreconcileTestHelper,
+)
+from erpnext.tests.dokos_specificities.manufacturing import (
+	TestDokosQuickStockEntryRollback,
+	TestDokosShopFloorSubOperations,
+)
+from erpnext.tests.dokos_specificities.payment_entry import (
+	TestDokosPaymentEntryExtras,
+	TestDokosQuickPayment,
+)
+from erpnext.tests.dokos_specificities.payment_order import (
+	TestDokosPaymentOrderFromPurchaseInvoice,
+)
+from erpnext.tests.dokos_specificities.pos import TestDokosPOSCustomerEmailValidation
+from erpnext.tests.dokos_specificities.postgres_ports import (
+	TestDokosAccountsPostgresPort,
+	TestDokosPaymentEntrySavepointPort,
+	TestDokosPostgresQueryParity,
+	TestDokosQueryPaymentLedgerIsAdvance,
+	TestDokosShareLedgerPort,
+)
+from erpnext.tests.dokos_specificities.pricing import (
+	TestDokosItemPricingDashboard,
+	TestDokosProductPriceImports,
+)
+from erpnext.tests.dokos_specificities.projects import (
+	TestDokosProjectPortalTemplates,
+	TestDokosProjectTasksFromSalesOrder,
+	TestDokosTimesheetTimeLogs,
+)
+from erpnext.tests.dokos_specificities.regional import TestDokosFranceRegional
+from erpnext.tests.dokos_specificities.sales_mapping import TestDokosQuotationMapperFlagsArgs
+from erpnext.tests.dokos_specificities.setup import TestDokosTransactionDeletionRecordRemoved
+from erpnext.tests.dokos_specificities.stock import (
+	TestDokosBomStockAnalysis,
+	TestDokosPostgresZeroDivisorGuards,
+	TestDokosProductBundle,
+	TestDokosStockEntryQualityInspection,
+)
+from erpnext.tests.dokos_specificities.structural import TestDokosStructuralGuards
+from erpnext.tests.dokos_specificities.subcontracting import TestDokosSubcontractingService
+from erpnext.tests.dokos_specificities.subscriptions import (
+	TestDokosSalesOrderSubscription,
+	TestDokosSubscriptionEngine,
+	TestDokosSubscriptionMapping,
+)
+from erpnext.tests.dokos_specificities.suppliers import TestDokosSupplierScorecardRefresh
+from erpnext.tests.dokos_specificities.tax_model import (
+	TestDokosIgnorePricingRuleFlag,
+	TestDokosTaxModel,
+)
+from erpnext.tests.dokos_specificities.utilities import (
+	TestDokosUtilitiesImportGuards,
+	TestDokosUtilitiesProductPort,
+)
+
+__all__ = [
+	"TestDokosAccountingJournal",
+	"TestDokosAccountsPostgresPort",
+	"TestDokosBankStatementUpload",
+	"TestDokosBankTransactionRewriteIntegrity",
+	"TestDokosBomStockAnalysis",
+	"TestDokosCompanyFranceRegionalReset",
+	"TestDokosCostCenterMerge",
+	"TestDokosDownPayment",
+	"TestDokosErpnextBundleImports",
+	"TestDokosFranceRegional",
+	"TestDokosFrappeCRMCustomFieldTranslation",
+	"TestDokosGeneralLedgerSyncedReport",
+	"TestDokosIgnorePricingRuleFlag",
+	"TestDokosItemPricingDashboard",
+	"TestDokosJournalEntryServiceExtraction",
+	"TestDokosOpportunityItemDetails",
+	"TestDokosPOSCustomerEmailValidation",
+	"TestDokosPatchesTxtIntegrity",
+	"TestDokosPaymentEntryExtras",
+	"TestDokosPaymentEntrySavepointPort",
+	"TestDokosPortalRoleMessageTranslation",
+	"TestDokosPostgresQueryParity",
+	"TestDokosPostgresZeroDivisorGuards",
+	"TestDokosProductBundle",
+	"TestDokosProductPriceImports",
+	"TestDokosProjectPortalTemplates",
+	"TestDokosProjectTasksFromSalesOrder",
+	"TestDokosPurchaseInvoiceExpenseAccount",
+	"TestDokosQueryPaymentLedgerIsAdvance",
+	"TestDokosQuickPayment",
+	"TestDokosQuickStockEntryRollback",
+	"TestDokosQuotationMapperFlagsArgs",
+	"TestDokosSalesOrderSubscription",
+	"TestDokosShareLedgerPort",
+	"TestDokosShopFloorSubOperations",
+	"TestDokosStockEntryQualityInspection",
+	"TestDokosStructuralGuards",
+	"TestDokosSubcontractingService",
+	"TestDokosSubscriptionEngine",
+	"TestDokosSubscriptionMapping",
+	"TestDokosSupplierScorecardRefresh",
+	"TestDokosTaxModel",
+	"TestDokosTimesheetTimeLogs",
+	"TestDokosTransactionDeletionRecordRemoved",
+	"TestDokosUnreconcileTestHelper",
+	"TestDokosUtilitiesImportGuards",
+	"TestDokosUtilitiesProductPort",
+	"TestDokosWorkspaceFixtureIntegrity",
+]

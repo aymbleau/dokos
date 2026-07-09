@@ -287,6 +287,51 @@ class TestJobCard(ERPNextTestSuite):
 		jc2.save()
 		self.assertTrue(jc2.name)
 
+	def test_quick_transfer_job_card_keeps_draft_on_insufficient_stock(self):  # @dokos
+		"""@dokos: when stock runs short part-way through, the Job Card quick transfer rolls the
+		whole submit back — the stock entry stays a draft and writes no Stock Ledger Entry.
+
+		Drives the real ``StockEntry.submit()``: ``_submit()`` writes ``docstatus = 1`` before
+		``on_submit()`` runs and ``make_sl_entries()`` inserts one SLE per row, so swallowing
+		NegativeStockError without a savepoint rollback used to commit a submitted entry whose
+		ledger stopped at the row that ran short.
+		"""
+		from erpnext.manufacturing.doctype.job_card.job_card import quick_transfer_job_card_materials
+
+		frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 0)
+		self.transfer_material_against = "Job Card"
+		self.source_warehouse = "Stores - _TC"
+
+		work_order = self.work_order
+
+		# Stock only the first RM, so the transfer succeeds on one row and runs short on the next.
+		first_rm = work_order.required_items[0]
+		make_stock_entry(
+			item_code=first_rm.item_code,
+			target=self.source_warehouse,
+			qty=first_rm.required_qty * 2,
+			basic_rate=100,
+		)
+		qty_before = frappe.db.get_value(
+			"Bin", {"item_code": first_rm.item_code, "warehouse": self.source_warehouse}, "actual_qty"
+		)
+
+		job_card_name = frappe.db.get_value("Job Card", {"work_order": work_order.name})
+
+		# Must not raise: the dokos wrapper keeps the entry as a draft.
+		se_name = quick_transfer_job_card_materials(job_card_name)
+
+		self.assertEqual(frappe.db.get_value("Stock Entry", se_name, "docstatus"), 0)
+		self.assertEqual(frappe.db.count("Stock Ledger Entry", {"voucher_no": se_name}), 0)
+		self.assertEqual(
+			frappe.db.get_value(
+				"Bin", {"item_code": first_rm.item_code, "warehouse": self.source_warehouse}, "actual_qty"
+			),
+			qty_before,
+			"the row that did have stock must be rolled back as well",
+		)
+		self.assertEqual(frappe.db.get_value("Job Card", job_card_name, "transferred_qty"), 0)
+
 	def test_job_card_multiple_materials_transfer(self):
 		"Test transferring RMs separately against Job Card with multiple RMs."
 		self.transfer_material_against = "Job Card"

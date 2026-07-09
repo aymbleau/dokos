@@ -2461,35 +2461,23 @@ def make_stock_entry(
 @frappe.whitelist()  # @dokos
 def quick_transfer_raw_materials(work_order_id: str, qty: float | None = None) -> str:
 	"""Create and immediately submit a Material Transfer for Manufacture stock entry."""
-	from erpnext.stock.stock_ledger import NegativeStockError
+	from erpnext.manufacturing.utils import submit_or_keep_draft
 
 	se_dict = make_stock_entry(work_order_id, "Material Transfer for Manufacture", qty)
 	se = frappe.get_doc(se_dict)
 	se.insert()
-	try:
-		se.submit()
-	except NegativeStockError:
-		# If insufficient stock, keep as draft for manual review
-		frappe.message_log.pop()  # Remove the error message from log
-		pass
-	return se.name
+	return submit_or_keep_draft(se)
 
 
 @frappe.whitelist()  # @dokos
 def quick_create_finished_goods(work_order_id: str, qty: float | None = None) -> str:
 	"""Create and immediately submit a Manufacture stock entry."""
-	from erpnext.stock.stock_ledger import NegativeStockError
+	from erpnext.manufacturing.utils import submit_or_keep_draft
 
 	se_dict = make_stock_entry(work_order_id, "Manufacture", qty)
 	se = frappe.get_doc(se_dict)
 	se.insert()
-	try:
-		se.submit()
-	except NegativeStockError:
-		# If insufficient stock, keep as draft for manual review
-		frappe.message_log.pop()  # Remove the error message from log
-		pass
-	return se.name
+	return submit_or_keep_draft(se)
 
 
 @frappe.whitelist()
