@@ -85,6 +85,8 @@ Payment Entry extras
 
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
+- quick payment endpoint rejects bank_amount="" (the panel must strip null keys, since
+  frappe.xcall form-encodes JS null to "")                -> HERE (TestDokosQuickPayment)
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
 - Regional override resolution (France)                     -> tests/test_regional.py
@@ -102,6 +104,14 @@ Structural guards
   live controller (dokos!10516 backport landed the fix in a dead develop-only mapper.py)   -> HERE (TestDokosStructuralGuards)
 - create_dunning 3rd param is `args` (map_docs dialog payload), not ignore_permissions     -> HERE (TestDokosStructuralGuards)
 - credit note from return DN sets update_billed_amount_in_sales_order (SO per_billed roll-back) -> HERE (TestDokosStructuralGuards) + delivery_note/test_delivery_note.py
+- cash-flow snapshot weekly job in hooks.scheduler_events["weekly"]           -> develop only;
+  erpnext/accounts/cash_flow_forecast/ does not exist on this branch, so there is nothing to
+  guard here. Do NOT port the develop guard: it fails on a feature v5-fix never had.
+- make_reverse_gl_entries assigns accounting_number before using it (PR #56110 left a
+  dangling ref -> NameError on every cancellation)                            -> HERE (TestDokosStructuralGuards)
+- get_item_details keeps the row-selected bundle version (get_product_bundle_name) and the
+  configurable gross_profit_calculation_rule (#666; clobbered by PR #56702)   -> HERE (TestDokosStructuralGuards)
+- sales_common.js profitability handlers include "Sales Invoice" (#666)       -> HERE (TestDokosStructuralGuards)
 
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
@@ -546,6 +556,74 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 
 		self.assertIn("update_billed_amount_in_sales_order", inspect.getsource(make_sales_invoice))
 
+	def test_make_reverse_gl_entries_binds_accounting_number(self):
+		# @dokos: reverse entries reuse the source voucher's accounting-entry number.
+		# The PR #56110 merge dropped the `accounting_number = get_accounting_number(...)`
+		# assignment but kept `new_gle["accounting_entry_number"] = accounting_number`,
+		# leaving a dangling reference -> NameError on every voucher cancellation.
+		from erpnext.accounts.general_ledger import make_reverse_gl_entries
+
+		source = inspect.getsource(make_reverse_gl_entries)
+		assign_at = source.find("accounting_number = get_accounting_number(")
+		use_at = source.find('["accounting_entry_number"] = accounting_number')
+		self.assertGreaterEqual(
+			assign_at, 0, "accounting_number assignment dropped from make_reverse_gl_entries"
+		)
+		self.assertGreater(use_at, assign_at, "accounting_number used before it is assigned")
+
+	def test_get_item_details_keeps_dokos_bundle_and_gross_profit(self):
+		# @dokos: get_item_details.py carries two fork customizations that upstream
+		# get_item_details refactors repeatedly clobber:
+		#  - set_valuation_rate values the bundle *version selected on the row*
+		#    (get_product_bundle_name), not just the active bundle;
+		#  - get_gross_profit honours the configurable gross_profit_calculation_rule
+		#    (unit_cost_price / base_unit_cost_price, #666), not only valuation_rate.
+		# The Python-3.14 ctx-annotation port (#56702) replaced both (and left an
+		# undefined bundle_name -> NameError). Guard the source so it cannot recur.
+		from erpnext.stock import get_item_details as gid
+
+		svr = inspect.getsource(gid.set_valuation_rate)
+		self.assertIn(
+			"get_product_bundle_name",
+			svr,
+			"@dokos: set_valuation_rate must value the row-selected bundle version via "
+			"get_product_bundle_name (not get_active_product_bundle).",
+		)
+
+		ggp = inspect.getsource(gid.get_gross_profit)
+		for token in ("gross_profit_calculation_rule", "unit_cost_price"):
+			self.assertIn(
+				token,
+				ggp,
+				f"@dokos: get_gross_profit must keep the configurable {token} logic (#666).",
+			)
+
+	def test_profitability_handlers_include_sales_invoice(self):
+		# @dokos: the live profit-margin feature (#666) recomputes line gross profit / GP% /
+		# markup% client-side. The three SellingController handlers were gated to
+		# ["Sales Order", "Quotation"], excluding Sales Invoice, so margins never refreshed
+		# live on invoice lines (only server-side on save) — while update_profit_margin_totals
+		# and selling_controller already included "Sales Invoice". A prettier/upstream re-import
+		# is prone to re-restricting these guards; keep the invoice in each handler.
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), "public/js/utils/sales_common.js")
+		with open(path) as f:
+			source = f.read()
+
+		for handler in ("gross_profit_percentage", "markup_percentage", "set_gross_profit"):
+			# anchor on the method *definition* (line-start + 3-tab indent), not a
+			# `this.set_gross_profit(...)` call site that appears earlier in the file.
+			start = source.find(f"\n\t\t\t{handler}(")
+			self.assertGreaterEqual(start, 0, f"{handler} missing from sales_common.js")
+			# scan the handler body up to the start of the next method definition
+			body = source[start + 1 : source.find("\n\t\t\t}", start)]
+			self.assertIn(
+				'"Sales Invoice"',
+				body,
+				f"@dokos profitability handler {handler} no longer includes Sales Invoice (#666)",
+			)
+
 
 class TestDokosPartyAliasFieldOrder(ERPNextTestSuite):
 	"""@dokos-port: the upstream "party aliases" PR adds an ``alias`` field to Customer and
@@ -812,6 +890,35 @@ class TestDokosQuickPayment(ERPNextTestSuite):
 		)
 		mop.save()
 		return mop.name
+
+	def test_quick_payment_rejects_empty_string_numeric_arg(self):
+		"""@dokos: guard the contract the quick payment panel's null-key stripping relies on.
+
+		The panel calls this whitelisted endpoint through ``frappe.xcall``. That request is
+		form-encoded, so a JS ``null`` reaches the server as the empty string ``""``. The
+		endpoint's ``bank_amount: float | None`` type hint (enforced by frappe in request/test
+		context) cannot parse ``""`` and raises ``FrappeTypeError`` — the panel therefore strips
+		null keys instead of sending them. Assert both sides: ``bank_amount=""`` is rejected, and
+		omitting the optional key (the fixed panel's payload) settles the invoice in full."""
+		from frappe.exceptions import FrappeTypeError
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		# Pre-fix panel: JS null -> form-encoded "" -> rejected by the endpoint's type validation.
+		si = create_sales_invoice(rate=500)
+		if si.docstatus == 0:
+			si.submit()
+		with self.assertRaises(FrappeTypeError):
+			make_quick_payment_entry(si.name, nowdate(), bank_amount="")
+
+		# Fixed panel: the null key is omitted, so the Python default (None) applies and the
+		# invoice is settled in full.
+		result = make_quick_payment_entry(si.name, nowdate())
+		self.assertTrue(result["name"])
+		si.reload()
+		self.assertEqual(flt(si.outstanding_amount), 0.0)
 
 	def test_make_quick_payment_entry_pays_sales_invoice(self):
 		"""@dokos: make_quick_payment_entry creates and submits a Payment Entry that
