@@ -19,6 +19,7 @@ Accounting / GL
 - Unique-journal-in-transaction validation                 -> accounting_journal/test_accounting_journal.py
 - "No deletion allowed" on submitted vouchers              -> controllers/tests/test_accounts_controller.py
 - hooks.py branding (source_link + dokos_logo.svg app_logo_url) -> HERE (TestDokosStructuralGuards)
+- hooks.py after_migrate (pappers Public Information tab)   -> HERE (TestDokosStructuralGuards)
 - update_cost_center skips number validation on merge       -> HERE (TestDokosCostCenterMerge)
 - validate_accounting_journals() wired into JE.validate()   -> HERE (TestDokosJournalEntryServiceExtraction)
 - JE reference validator keeps _() i18n wrappers (FR)       -> HERE (TestDokosJournalEntryServiceExtraction)
