@@ -65,6 +65,12 @@ tests:
     - bench generate-pot-file --app erpnext
     - bench update-po-files --app erpnext --locale fr
 
+  artifacts:
+    when: always
+    paths:
+      - bench_start.log
+    expire_in: 1 week
+
 docker:
   stage: Build
   rules:
@@ -87,8 +93,8 @@ docker:
     - echo "Building image $IMAGE_NAME"
     - git clone https://github.com/frappe/frappe_docker.git
     - cd frappe_docker
-    - |-
-      export APPS_JSON=$(cat <<-EOF
+    - |
+      cat > apps.json <<EOF
       [
         { "url": "https://gitlab.com/dokos/payments", "branch": "${PAYMENTS_BRANCH:-$APPS_BRANCH}" },
         { "url": "https://gitlab.com/dokos/hrms", "branch": "${HRMS_BRANCH:-$APPS_BRANCH}" },
@@ -96,18 +102,24 @@ docker:
         { "url": "https://gitlab.com/dokos/dokos", "branch": "${DOKOS_BRANCH:-$CI_COMMIT_REF_NAME}" }
       ]
       EOF
-      )
-    - echo "${APPS_JSON}"
-    - export APPS_JSON_BASE64=$(echo "${APPS_JSON}" | base64 -w 0)
-    - >
-      docker build \
+
+    - echo "apps.json created:"
+    - cat apps.json
+
+    - echo "Building Docker image..."
+    - |
+      docker buildx build \
         --build-arg=FRAPPE_PATH=https://gitlab.com/dokos/dodock \
         --build-arg=FRAPPE_BRANCH=${FRAPPE_BRANCH:-${DODOCK_BRANCH:-$APPS_BRANCH}} \
         --build-arg=PYTHON_VERSION=${PYTHON_VERSION} \
         --build-arg=NODE_VERSION=${NODE_VERSION} \
-        --build-arg=APPS_JSON_BASE64="$APPS_JSON_BASE64" \
+        --secret=id=apps_json,src=apps.json \
         --tag=$IMAGE_NAME \
-        --file=images/custom/Containerfile .
+        --file=images/custom/Containerfile . \
+        > /tmp/docker-build.log 2>&1
+    - head -n 100 /tmp/docker-build.log
+    - tail -n 100 /tmp/docker-build.log
+    - mv /tmp/docker-build.log $CI_PROJECT_DIR/docker-build.log
 
     - echo "Logging in to registry $CI_REGISTRY"
     - /tmp/build.sh login
@@ -115,11 +127,25 @@ docker:
     - echo "Pushing image $IMAGE_NAME"
     - docker push $IMAGE_NAME
 
+    # Push major version tag if the commit is tagged with a semver tag
+    - |
+      MAJOR_VERSION=$(echo "$CI_COMMIT_TAG" | sed -nE 's/^v([0-9]+)\.[0-9]+\.[0-9]+$/v\1/p')
+      if [ -n "$MAJOR_VERSION" ]; then
+        N=$(/tmp/build.sh get-image-name "$MAJOR_VERSION");
+        echo "Pushing image $N"; docker tag "$IMAGE_NAME" "$N"; docker push "$N";
+      fi
+
     # Push latest tag if the commit is tagged and is the latest release (across all major versions)
     - if /tmp/build.sh is-latest-release $CI_COMMIT_TAG; then
         N=$(/tmp/build.sh get-image-name latest);
-        echo "Pushing image $N"; docker tag $IMAGE_NAME $N; docker push $N;
+        echo "Pushing image $N"; docker tag "$IMAGE_NAME" "$N"; docker push "$N";
       fi
+
+  artifacts:
+    paths:
+      - docker-build.log
+    expire_in: 1 week
+  timeout: 2h
 
 
 semgrep:
@@ -129,6 +155,7 @@ semgrep:
   before_script:
     - git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
   script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
+  needs: []
 
   rules:
   - if: $CI_MERGE_REQUEST_IID
