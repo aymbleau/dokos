@@ -167,6 +167,14 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
+		# @dokos: the __setattr__ hook above only fires on real attribute assignment
+		# (`doc.purpose = ...`). BaseDocument.update() writes straight into self.__dict__
+		# ("logic in the set method is re-implemented here for perf"), so a doc built from a
+		# dict or loaded from the DB never triggers it. Configure it once here, after
+		# super().__init__() has loaded every field, or purpose_cls is missing entirely and
+		# before_validate/validate/on_submit/on_cancel raise AttributeError.
+		self._configure_purpose_class()
+
 		self.status_updater = [
 			{
 				"source_dt": "Stock Entry Detail",
