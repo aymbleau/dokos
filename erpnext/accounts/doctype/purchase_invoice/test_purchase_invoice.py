@@ -152,6 +152,53 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		self.assertTrue(pi.payment_schedule)
 		self.assertEqual(pi.payment_schedule[0].due_date, pi.due_date)
 
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"default_payment_days": 37})
+	def test_due_date_follows_default_payment_days_on_bill_date_change(self):
+		from erpnext.accounts.party import get_due_date
+
+		# Use a dedicated supplier and group with no payment terms, so the invoice relies on
+		# the default payment days and is unaffected by templates other tests leave on the
+		# shared fixtures (a shared template would set payment_terms_template and skip the
+		# recompute under test).
+		supplier_group = "_Test Supplier Group Without Terms"
+		if not frappe.db.exists("Supplier Group", supplier_group):
+			frappe.get_doc(
+				{
+					"doctype": "Supplier Group",
+					"supplier_group_name": supplier_group,
+					"parent_supplier_group": "All Supplier Groups",
+					"is_group": 0,
+				}
+			).insert()
+		supplier = "_Test Supplier Without Terms"
+		if not frappe.db.exists("Supplier", supplier):
+			frappe.get_doc(
+				{"doctype": "Supplier", "supplier_name": supplier, "supplier_group": supplier_group}
+			).insert()
+
+		pi = make_purchase_invoice(supplier=supplier, posting_date="2026-01-01", do_not_submit=True)
+
+		# default single-row schedule, no template (so the due-date recompute applies)
+		self.assertFalse(pi.payment_terms_template)
+		self.assertEqual(len(pi.payment_schedule), 1)
+		self.assertFalse(pi.payment_schedule[0].payment_term)
+
+		# Change the supplier invoice date and mimic the client controller resetting the
+		# schedule row to the raw posting date. make_purchase_invoice does not set
+		# set_posting_time, so pin the back-dated posting date as well, otherwise it is reset
+		# to today on save. The due date must then follow the default payment days anchored on
+		# bill_date instead of collapsing onto the posting date.
+		pi.set_posting_time = 1
+		pi.posting_date = "2026-01-01"
+		pi.bill_date = "2026-03-01"
+		pi.payment_schedule[0].due_date = "2026-01-01"
+		pi.save()
+		pi.reload()
+
+		expected = getdate(get_due_date("2026-01-01", "Supplier", pi.supplier, pi.company, "2026-03-01"))
+		self.assertEqual(getdate(pi.due_date), expected)
+		self.assertNotEqual(getdate(pi.due_date), getdate("2026-01-01"))
+
 	def test_payment_entry_unlink_against_purchase_invoice(self):
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 
