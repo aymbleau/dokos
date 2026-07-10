@@ -41,6 +41,18 @@ class TestQuotationTrends(ERPNextTestSuite):
 				return row[col_idx] or 0
 		return 0
 
+	def _chart_and_table_total(self, filters):
+		"""(chart total, Total row's Total(Amt)) for `filters`.
+
+		Both figures cover every submitted quotation in the company/fiscal-year window, which
+		other tests -- and, on a reused site, earlier runs -- also write to. Callers therefore
+		compare deltas around the quotations they create rather than absolute amounts.
+		"""
+		_columns, data, _message, chart = execute(filters)
+		total_row = next(row for row in data if row[0] == f"'{_('Total')}'")
+		chart_total = sum(chart["data"]["datasets"][0]["values"]) if chart else 0
+		return chart_total, total_row[-1] or 0  # Total(Amt) is the last column
+
 	def test_yearly_item_amount_and_total(self):
 		# Yearly period => a single "<FY> (Qty)"/"(Amt)" bucket plus Total(Qty)/Total(Amt).
 		labels, before = self.run_report()
@@ -92,7 +104,7 @@ class TestQuotationTrends(ERPNextTestSuite):
 		# _Test Item is quoted to two customers -> two detail rows under one header row.
 		# _Test Item 2 is quoted to only one customer -> exactly one detail row under its
 		# header row. A regression that double-counts header rows would inflate the chart
-		# above 800; a regression that zeroes single-group rows would report less than 800.
+		# above the table total; a regression that zeroes single-group rows would drop it below.
 		filters = frappe._dict(
 			{
 				"company": "_Test Company",
@@ -103,6 +115,7 @@ class TestQuotationTrends(ERPNextTestSuite):
 			}
 		)
 
+		before_chart, before_total = self._chart_and_table_total(filters)
 		make_quotation(
 			item="_Test Item", party_name="_Test Customer", qty=4, rate=100, transaction_date=TXN_DATE
 		)
@@ -112,18 +125,11 @@ class TestQuotationTrends(ERPNextTestSuite):
 		make_quotation(
 			item="_Test Item 2", party_name="_Test Customer", qty=3, rate=100, transaction_date=TXN_DATE
 		)
-
-		columns, data, _message, chart = execute(filters)
-		self.assertTrue(columns)
-		self.assertTrue(data)
-
-		total_row = next(row for row in data if row[0] == f"'{_('Total')}'")
-		expected_total = total_row[-1]
-		chart_total = sum(chart["data"]["datasets"][0]["values"])
+		after_chart, after_total = self._chart_and_table_total(filters)
 
 		# 400 (item/customer) + 100 (item/customer1) + 300 (item2/customer) = 800
-		self.assertEqual(expected_total, 800)
-		self.assertEqual(chart_total, expected_total)
+		self.assertEqual(after_total - before_total, 800)
+		self.assertEqual(after_chart, after_total)
 
 	def test_group_by_swapped_roles_based_on_customer_group_by_item(self):
 		# Same regression, opposite role assignment: based_on="Customer" with group_by="Item".
@@ -140,21 +146,18 @@ class TestQuotationTrends(ERPNextTestSuite):
 			}
 		)
 
+		before_chart, before_total = self._chart_and_table_total(filters)
 		make_quotation(
 			party_name="_Test Customer", item="_Test Item", qty=3, rate=100, transaction_date=TXN_DATE
 		)
 		make_quotation(
 			party_name="_Test Customer", item="_Test Item 2", qty=1, rate=100, transaction_date=TXN_DATE
 		)
-
-		columns, data, _message, chart = execute(filters)
-		total_row = next(row for row in data if row[0] == f"'{_('Total')}'")
-		expected_total = total_row[-1]
-		chart_total = sum(chart["data"]["datasets"][0]["values"])
+		after_chart, after_total = self._chart_and_table_total(filters)
 
 		# 300 + 100 = 400
-		self.assertEqual(expected_total, 400)
-		self.assertEqual(chart_total, expected_total)
+		self.assertEqual(after_total - before_total, 400)
+		self.assertEqual(after_chart, after_total)
 
 	def test_group_by_single_group_value_not_zeroed(self):
 		# Isolates the specific failure mode flagged in review: a based_on value with exactly
@@ -169,12 +172,13 @@ class TestQuotationTrends(ERPNextTestSuite):
 			}
 		)
 
+		before_chart, before_total = self._chart_and_table_total(filters)
 		make_quotation(
 			item="_Test Item", party_name="_Test Customer", qty=2, rate=150, transaction_date=TXN_DATE
 		)
+		after_chart, after_total = self._chart_and_table_total(filters)
 
-		columns, data, _message, chart = execute(filters)
-		chart_total = sum(chart["data"]["datasets"][0]["values"])
-
-		self.assertGreater(chart_total, 0)
-		self.assertEqual(chart_total, 300)
+		self.assertEqual(after_total - before_total, 300)
+		# zeroing the lone _Test Customer detail row would leave the chart short of the table
+		self.assertEqual(after_chart - before_chart, 300)
+		self.assertEqual(after_chart, after_total)
