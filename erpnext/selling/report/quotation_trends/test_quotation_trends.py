@@ -2,6 +2,7 @@
 # See license.txt
 
 import frappe
+from frappe import _
 
 from erpnext.selling.doctype.quotation.test_quotation import make_quotation
 from erpnext.selling.report.quotation_trends.quotation_trends import execute
@@ -39,6 +40,18 @@ class TestQuotationTrends(ERPNextTestSuite):
 			if row[key_idx] == key_value:
 				return row[col_idx] or 0
 		return 0
+
+	def _chart_and_table_total(self, filters):
+		"""(chart total, Total row's Total(Amt)) for `filters`.
+
+		Both figures cover every submitted quotation in the company/fiscal-year window, which
+		other tests -- and, on a reused site, earlier runs -- also write to. Callers therefore
+		compare deltas around the quotations they create rather than absolute amounts.
+		"""
+		_columns, data, _message, chart = execute(filters)
+		total_row = next(row for row in data if row[0] == f"'{_('Total')}'")
+		chart_total = sum(chart["data"]["datasets"][0]["values"]) if chart else 0
+		return chart_total, total_row[-1] or 0  # Total(Amt) is the last column
 
 	def test_yearly_item_amount_and_total(self):
 		# Yearly period => a single "<FY> (Qty)"/"(Amt)" bucket plus Total(Qty)/Total(Amt).
@@ -86,3 +99,86 @@ class TestQuotationTrends(ERPNextTestSuite):
 
 		labels, after = self.run_report(based_on="Customer")
 		self.assertEqual(self._cell(after, "Party", "_Test Customer", amt_col, labels) - before_amt, 300)
+
+	def test_group_by_chart_matches_table_total_with_mixed_group_sizes(self):
+		# _Test Item is quoted to two customers -> two detail rows under one header row.
+		# _Test Item 2 is quoted to only one customer -> exactly one detail row under its
+		# header row. A regression that double-counts header rows would inflate the chart
+		# above the table total; a regression that zeroes single-group rows would drop it below.
+		filters = frappe._dict(
+			{
+				"company": "_Test Company",
+				"fiscal_year": FISCAL_YEAR,
+				"period": "Yearly",
+				"based_on": "Item",
+				"group_by": "Customer",
+			}
+		)
+
+		before_chart, before_total = self._chart_and_table_total(filters)
+		make_quotation(
+			item="_Test Item", party_name="_Test Customer", qty=4, rate=100, transaction_date=TXN_DATE
+		)
+		make_quotation(
+			item="_Test Item", party_name="_Test Customer 1", qty=1, rate=100, transaction_date=TXN_DATE
+		)
+		make_quotation(
+			item="_Test Item 2", party_name="_Test Customer", qty=3, rate=100, transaction_date=TXN_DATE
+		)
+		after_chart, after_total = self._chart_and_table_total(filters)
+
+		# 400 (item/customer) + 100 (item/customer1) + 300 (item2/customer) = 800
+		self.assertEqual(after_total - before_total, 800)
+		self.assertEqual(after_chart, after_total)
+
+	def test_group_by_swapped_roles_based_on_customer_group_by_item(self):
+		# Same regression, opposite role assignment: based_on="Customer" with group_by="Item".
+		# Customer's based_on_cols for Quotation (Party, Party Name, Territory, Currency) put
+		# the group_by placeholder at a different column index than the Item-based_on case
+		# above, exercising the alternate `inc`/`ind` arithmetic.
+		filters = frappe._dict(
+			{
+				"company": "_Test Company",
+				"fiscal_year": FISCAL_YEAR,
+				"period": "Yearly",
+				"based_on": "Customer",
+				"group_by": "Item",
+			}
+		)
+
+		before_chart, before_total = self._chart_and_table_total(filters)
+		make_quotation(
+			party_name="_Test Customer", item="_Test Item", qty=3, rate=100, transaction_date=TXN_DATE
+		)
+		make_quotation(
+			party_name="_Test Customer", item="_Test Item 2", qty=1, rate=100, transaction_date=TXN_DATE
+		)
+		after_chart, after_total = self._chart_and_table_total(filters)
+
+		# 300 + 100 = 400
+		self.assertEqual(after_total - before_total, 400)
+		self.assertEqual(after_chart, after_total)
+
+	def test_group_by_single_group_value_not_zeroed(self):
+		# Isolates the specific failure mode flagged in review: a based_on value with exactly
+		# one associated group value must still contribute its real amount to the chart, not 0.
+		filters = frappe._dict(
+			{
+				"company": "_Test Company",
+				"fiscal_year": FISCAL_YEAR,
+				"period": "Yearly",
+				"based_on": "Item",
+				"group_by": "Customer",
+			}
+		)
+
+		before_chart, before_total = self._chart_and_table_total(filters)
+		make_quotation(
+			item="_Test Item", party_name="_Test Customer", qty=2, rate=150, transaction_date=TXN_DATE
+		)
+		after_chart, after_total = self._chart_and_table_total(filters)
+
+		self.assertEqual(after_total - before_total, 300)
+		# zeroing the lone _Test Customer detail row would leave the chart short of the table
+		self.assertEqual(after_chart - before_chart, 300)
+		self.assertEqual(after_chart, after_total)

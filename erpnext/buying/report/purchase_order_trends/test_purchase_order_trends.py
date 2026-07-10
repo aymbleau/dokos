@@ -2,11 +2,28 @@
 # License: GNU General Public License v3. See license.txt
 
 import frappe
+from frappe import _
+from frappe.utils import today
 
+from erpnext.accounts.utils import get_fiscal_year
 from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestPurchaseOrderTrends(ERPNextTestSuite):
+	def _chart_and_table_total(self, filters):
+		"""(chart total, Total row's Total(Amt)) for `filters`.
+
+		Both figures cover every submitted order in the company/fiscal-year window, which other
+		tests -- and, on a reused site, earlier runs -- also write to. Callers therefore compare
+		deltas around the orders they create rather than absolute amounts.
+		"""
+		from erpnext.buying.report.purchase_order_trends.purchase_order_trends import execute
+
+		_columns, data, _message, chart = execute(filters)
+		total_row = next(row for row in data if row[0] == f"'{_('Total')}'")
+		chart_total = sum(chart["data"]["datasets"][0]["values"]) if chart else 0
+		return chart_total, total_row[-1] or 0  # Total(Amt) is the last column
+
 	def test_supplier_with_divergent_stored_name_stays_one_row(self):
 		# supplier_name is a stored per-transaction field; historical purchase docs can hold a different
 		# value for the same supplier. trends groups by t1.supplier only and aggregates supplier_name with
@@ -30,3 +47,147 @@ class TestPurchaseOrderTrends(ERPNextTestSuite):
 		self.assertTrue(columns)
 		supplier_rows = [row for row in data if row[0] == "_Test Supplier"]
 		self.assertEqual(len(supplier_rows), 1)
+
+	def test_total_row_not_double_counted_in_chart(self):
+		# Regression test for the fix in trends.calculate_total_row that populates the
+		# Total row's Currency column. Before the fix in get_chart_data (skipping the
+		# Total row by label instead of `if not row[start]`), that populated Currency
+		# cell made the Total-row-skip guard falsy, so the already-summed Total row got
+		# added into the chart a second time (a PO of qty=3, rate=100 -> 300 read as 600).
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+
+		fiscal_year = get_fiscal_year(today())[0]
+
+		filters = frappe._dict(
+			{
+				"company": "_Test Company",
+				"fiscal_year": fiscal_year,
+				"period": "Monthly",
+				"based_on": "Item",
+			}
+		)
+
+		before_chart, before_total = self._chart_and_table_total(filters)
+		create_purchase_order(supplier="_Test Supplier", qty=3, rate=100, transaction_date=today())
+		after_chart, after_total = self._chart_and_table_total(filters)
+
+		self.assertEqual(after_total - before_total, 300)
+		# The Total row (present in `data`) must not be re-summed into the chart's datapoints;
+		# with it summed in twice, the chart reads double the table's total.
+		self.assertEqual(after_chart, after_total)
+
+	def test_chart_currency_matches_company_currency(self):
+		# Regression test: the chart's "currency" key should reflect the transacting
+		# company's currency (conditions["company_currency"]), not a stale global default.
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+		from erpnext.buying.report.purchase_order_trends.purchase_order_trends import execute
+
+		create_purchase_order(supplier="_Test Supplier", qty=1, rate=100, transaction_date=today())
+
+		fiscal_year = get_fiscal_year(today())[0]
+
+		filters = frappe._dict(
+			{
+				"company": "_Test Company",
+				"fiscal_year": fiscal_year,
+				"period": "Monthly",
+				"based_on": "Item",
+			}
+		)
+
+		_columns, _data, _message, chart = execute(filters)
+
+		expected_currency = frappe.get_cached_value("Company", "_Test Company", "default_currency")
+		self.assertEqual(chart["currency"], expected_currency)
+
+	def test_group_by_chart_matches_table_total_with_mixed_group_sizes(self):
+		# _Test Item is split across two suppliers -> two detail rows under one header row.
+		# _Test Item 2 has only one supplier -> exactly one detail row under its header row.
+		# A regression that double-counts header rows would inflate the chart above the table
+		# total; a regression that zeroes single-group rows would drop it below.
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+
+		fiscal_year = get_fiscal_year(today())[0]
+		filters = frappe._dict(
+			{
+				"company": "_Test Company",
+				"fiscal_year": fiscal_year,
+				"period": "Monthly",
+				"based_on": "Item",
+				"group_by": "Supplier",
+			}
+		)
+
+		before_chart, before_total = self._chart_and_table_total(filters)
+		create_purchase_order(
+			item_code="_Test Item", supplier="_Test Supplier", qty=3, rate=100, transaction_date=today()
+		)
+		create_purchase_order(
+			item_code="_Test Item", supplier="_Test Supplier 1", qty=2, rate=100, transaction_date=today()
+		)
+		create_purchase_order(
+			item_code="_Test Item 2", supplier="_Test Supplier", qty=1, rate=100, transaction_date=today()
+		)
+		after_chart, after_total = self._chart_and_table_total(filters)
+
+		# 300 (item/supplier) + 200 (item/supplier1) + 100 (item2/supplier) = 600
+		self.assertEqual(after_total - before_total, 600)
+		self.assertEqual(after_chart, after_total)
+
+	def test_group_by_swapped_roles_based_on_supplier_group_by_item(self):
+		# Same regression, opposite role assignment: based_on="Supplier" with group_by="Item".
+		# Supplier's based_on_cols (Supplier, Supplier Name, Supplier Group, Currency) put the
+		# group_by placeholder at a different column index than the Item-based_on case above,
+		# exercising the alternate `inc`/`ind` arithmetic.
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+
+		fiscal_year = get_fiscal_year(today())[0]
+		filters = frappe._dict(
+			{
+				"company": "_Test Company",
+				"fiscal_year": fiscal_year,
+				"period": "Monthly",
+				"based_on": "Supplier",
+				"group_by": "Item",
+			}
+		)
+
+		before_chart, before_total = self._chart_and_table_total(filters)
+		create_purchase_order(
+			item_code="_Test Item", supplier="_Test Supplier", qty=3, rate=100, transaction_date=today()
+		)
+		create_purchase_order(
+			item_code="_Test Item 2", supplier="_Test Supplier", qty=1, rate=100, transaction_date=today()
+		)
+		after_chart, after_total = self._chart_and_table_total(filters)
+
+		# 300 + 100 = 400
+		self.assertEqual(after_total - before_total, 400)
+		self.assertEqual(after_chart, after_total)
+
+	def test_group_by_single_group_value_not_zeroed(self):
+		# Isolates the specific failure mode flagged in review: a based_on value with exactly
+		# one associated group value must still contribute its real amount to the chart, not 0.
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+
+		fiscal_year = get_fiscal_year(today())[0]
+		filters = frappe._dict(
+			{
+				"company": "_Test Company",
+				"fiscal_year": fiscal_year,
+				"period": "Monthly",
+				"based_on": "Item",
+				"group_by": "Supplier",
+			}
+		)
+
+		before_chart, before_total = self._chart_and_table_total(filters)
+		create_purchase_order(
+			item_code="_Test Item", supplier="_Test Supplier", qty=2, rate=150, transaction_date=today()
+		)
+		after_chart, after_total = self._chart_and_table_total(filters)
+
+		self.assertEqual(after_total - before_total, 300)
+		# zeroing the lone _Test Supplier detail row would leave the chart short of the table
+		self.assertEqual(after_chart - before_chart, 300)
+		self.assertEqual(after_chart, after_total)
