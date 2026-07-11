@@ -25,6 +25,18 @@ Accounting / GL
 - JE reference validator keeps _() i18n wrappers (FR)       -> HERE (TestDokosJournalEntryServiceExtraction)
 - JE GL composer threads accounting_journal into the GL dict -> HERE (TestDokosJournalEntryServiceExtraction)
 
+Payment schedule / invoice due date (PR #56978 accounts-controller service extraction)
+- validate_invoice_documents_schedule calls sync_default_due_date_on_date_change()
+  (default due date re-syncs when the posting/bill date changes on an existing invoice) -> HERE
+  (TestDokosPaymentScheduleServiceExtraction)
+- sync_default_due_date_on_date_change() keeps a live caller (the extraction left it as
+  dead code)                                                                            -> HERE
+  (TestDokosPaymentScheduleServiceExtraction)
+- validate_due_date runs unconditionally and threads validate_template= (the basic
+  "due date >= posting date" check must not be gated behind
+  ignore_default_payment_terms_template)                                                -> HERE
+  (TestDokosPaymentScheduleServiceExtraction)
+
 Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 - get_item_tax_map returns list[dict] with "account"       -> HERE (TestDokosTaxModel)
 - get_default_taxes_and_charges prefers tax_category        -> HERE (TestDokosTaxModel)
@@ -250,7 +262,10 @@ from erpnext.tests.dokos_specificities.build_integrity import (
 	TestDokosPatchesTxtIntegrity,
 	TestDokosWorkspaceFixtureIntegrity,
 )
-from erpnext.tests.dokos_specificities.controllers import TestDokosPortalRoleMessageTranslation
+from erpnext.tests.dokos_specificities.controllers import (
+	TestDokosPaymentScheduleServiceExtraction,
+	TestDokosPortalRoleMessageTranslation,
+)
 from erpnext.tests.dokos_specificities.crm import (
 	TestDokosFrappeCRMCustomFieldTranslation,
 	TestDokosOpportunityItemDetails,
@@ -338,6 +353,7 @@ __all__ = [
 	"TestDokosPatchesTxtIntegrity",
 	"TestDokosPaymentEntryExtras",
 	"TestDokosPaymentEntrySavepointPort",
+	"TestDokosPaymentScheduleServiceExtraction",
 	"TestDokosPortalRoleMessageTranslation",
 	"TestDokosPostgresQueryParity",
 	"TestDokosPostgresZeroDivisorGuards",
