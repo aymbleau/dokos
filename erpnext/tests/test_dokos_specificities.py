@@ -63,6 +63,12 @@ Subscription
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
 - generate_invoice gates submit() on submit_invoice (draft opt-out) -> HERE (TestDokosSubscriptionEngine)
 
+Manufacturing
+- quick_transfer_raw_materials / quick_create_finished_goods / quick_transfer_job_card_materials
+  roll back to a savepoint on NegativeStockError instead of committing a submitted Stock Entry
+  with a half-written stock ledger                          -> HERE (TestDokosQuickStockEntryRollback)
+  + behavioural end-to-end in work_order/test_work_order.py and job_card/test_job_card.py
+
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
 - DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
@@ -81,6 +87,8 @@ Payment Entry extras
 
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
+- quick payment endpoint rejects bank_amount="" (the panel must strip null keys, since
+  frappe.xcall form-encodes JS null to "")                -> HERE (TestDokosQuickPayment)
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
 - Regional override resolution (France)                     -> tests/test_regional.py
@@ -104,6 +112,16 @@ Structural guards
   StockEntry.pro_doc (per-purpose handler classes, dokos!9526)                            -> HERE (TestDokosStructuralGuards)
 - Work Order min-fraction material_transferred_for_manufacturing (pick-list flow, fg_completed_qty=0)
   + _has_transferred_material -> "In Process"   -> manufacturing/doctype/work_order/test_work_order.py
+- cash-flow snapshot weekly job in hooks.scheduler_events["weekly"]           -> develop only;
+  erpnext/accounts/cash_flow_forecast/ does not exist on this branch, so there is nothing to
+  guard here. Do NOT port the develop guard: it fails on a feature v5-fix never had.
+- make_reverse_gl_entries assigns accounting_number before using it (PR #56110 left a
+  dangling ref -> NameError on every cancellation)                            -> HERE (TestDokosStructuralGuards)
+- get_item_details keeps the row-selected bundle version (get_product_bundle_name) and the
+  configurable gross_profit_calculation_rule (#666; clobbered by PR #56702)   -> HERE (TestDokosStructuralGuards)
+- sales_common.js profitability handlers include "Sales Invoice" (#666)       -> HERE (TestDokosStructuralGuards)
+- hooks source_link / app_logo_url stay on the dokos fork; dokos_logo.svg exists (#56656)   -> HERE (TestDokosStructuralGuards)
+- Request Payment "Payment Collection" tab/section/HTML fields on SI / SO / Subscription    -> HERE (TestDokosStructuralGuards)
 
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
@@ -613,6 +631,116 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		with self.assertRaises(frappe.ValidationError):
 			handler.validate_component_and_quantities()
 
+	def test_make_reverse_gl_entries_binds_accounting_number(self):
+		# @dokos: reverse entries reuse the source voucher's accounting-entry number.
+		# The PR #56110 merge dropped the `accounting_number = get_accounting_number(...)`
+		# assignment but kept `new_gle["accounting_entry_number"] = accounting_number`,
+		# leaving a dangling reference -> NameError on every voucher cancellation.
+		from erpnext.accounts.general_ledger import make_reverse_gl_entries
+
+		source = inspect.getsource(make_reverse_gl_entries)
+		assign_at = source.find("accounting_number = get_accounting_number(")
+		use_at = source.find('["accounting_entry_number"] = accounting_number')
+		self.assertGreaterEqual(
+			assign_at, 0, "accounting_number assignment dropped from make_reverse_gl_entries"
+		)
+		self.assertGreater(use_at, assign_at, "accounting_number used before it is assigned")
+
+	def test_get_item_details_keeps_dokos_bundle_and_gross_profit(self):
+		# @dokos: get_item_details.py carries two fork customizations that upstream
+		# get_item_details refactors repeatedly clobber:
+		#  - set_valuation_rate values the bundle *version selected on the row*
+		#    (get_product_bundle_name), not just the active bundle;
+		#  - get_gross_profit honours the configurable gross_profit_calculation_rule
+		#    (unit_cost_price / base_unit_cost_price, #666), not only valuation_rate.
+		# The Python-3.14 ctx-annotation port (#56702) replaced both (and left an
+		# undefined bundle_name -> NameError). Guard the source so it cannot recur.
+		from erpnext.stock import get_item_details as gid
+
+		svr = inspect.getsource(gid.set_valuation_rate)
+		self.assertIn(
+			"get_product_bundle_name",
+			svr,
+			"@dokos: set_valuation_rate must value the row-selected bundle version via "
+			"get_product_bundle_name (not get_active_product_bundle).",
+		)
+
+		ggp = inspect.getsource(gid.get_gross_profit)
+		for token in ("gross_profit_calculation_rule", "unit_cost_price"):
+			self.assertIn(
+				token,
+				ggp,
+				f"@dokos: get_gross_profit must keep the configurable {token} logic (#666).",
+			)
+
+	def test_profitability_handlers_include_sales_invoice(self):
+		# @dokos: the live profit-margin feature (#666) recomputes line gross profit / GP% /
+		# markup% client-side. The three SellingController handlers were gated to
+		# ["Sales Order", "Quotation"], excluding Sales Invoice, so margins never refreshed
+		# live on invoice lines (only server-side on save) — while update_profit_margin_totals
+		# and selling_controller already included "Sales Invoice". A prettier/upstream re-import
+		# is prone to re-restricting these guards; keep the invoice in each handler.
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), "public/js/utils/sales_common.js")
+		with open(path) as f:
+			source = f.read()
+
+		for handler in ("gross_profit_percentage", "markup_percentage", "set_gross_profit"):
+			# anchor on the method *definition* (line-start + 3-tab indent), not a
+			# `this.set_gross_profit(...)` call site that appears earlier in the file.
+			start = source.find(f"\n\t\t\t{handler}(")
+			self.assertGreaterEqual(start, 0, f"{handler} missing from sales_common.js")
+			# scan the handler body up to the start of the next method definition
+			body = source[start + 1 : source.find("\n\t\t\t}", start)]
+			self.assertIn(
+				'"Sales Invoice"',
+				body,
+				f"@dokos profitability handler {handler} no longer includes Sales Invoice (#666)",
+			)
+
+	def test_hooks_keep_dokos_branding(self):
+		# @dokos: source_link + app_logo_url point at the dokos fork, not upstream
+		# frappe/erpnext. PR #56656 re-exported the workspaces from a *stock* ERPNext
+		# instance, which regenerated hooks.py and reverted both to upstream values —
+		# app_logo_url even pointed at erpnext-logo.svg, which does not exist in this
+		# fork (broken desk logo). Guard the branding so the next workspace export that
+		# runs on a non-dokos site turns this test red.
+		import os
+
+		from erpnext import hooks
+
+		self.assertEqual(
+			hooks.source_link,
+			"https://gitlab.com/dokos/dokos",
+			"@dokos source_link reverted to upstream frappe/erpnext",
+		)
+		self.assertEqual(
+			hooks.app_logo_url,
+			"/assets/erpnext/images/dokos_logo.svg",
+			"@dokos app_logo_url reverted to upstream (erpnext-logo.svg does not exist)",
+		)
+		# the referenced logo asset must actually exist in the fork
+		logo_path = os.path.join(frappe.get_app_path("erpnext"), "public/images/dokos_logo.svg")
+		self.assertTrue(os.path.exists(logo_path), "dokos_logo.svg missing from erpnext/public/images")
+
+	def test_payment_collection_fields_present(self):
+		# @dokos: the "Request Payment" UX adds a standard "Payment Collection" tab +
+		# section + HTML field to Sales Invoice / Sales Order / Subscription. These live
+		# in the upstream DocType JSON (no @dokos comment marker is possible there), so an
+		# upstream JSON re-import would silently drop them and break the lifecycle section.
+		fields = {
+			"dokos_payment_collection_tab": "Tab Break",
+			"dokos_payment_request_section": "Section Break",
+			"dokos_payment_request_status": "HTML",
+		}
+		for doctype in ("Sales Invoice", "Sales Order", "Subscription"):
+			meta = frappe.get_meta(doctype)
+			for fieldname, fieldtype in fields.items():
+				df = meta.get_field(fieldname)
+				self.assertIsNotNone(df, f"{doctype}.{fieldname} missing")
+				self.assertEqual(df.fieldtype, fieldtype, f"{doctype}.{fieldname} should be {fieldtype}")
+
 
 class TestDokosPartyAliasFieldOrder(ERPNextTestSuite):
 	"""@dokos-port: the upstream "party aliases" PR adds an ``alias`` field to Customer and
@@ -879,6 +1007,35 @@ class TestDokosQuickPayment(ERPNextTestSuite):
 		)
 		mop.save()
 		return mop.name
+
+	def test_quick_payment_rejects_empty_string_numeric_arg(self):
+		"""@dokos: guard the contract the quick payment panel's null-key stripping relies on.
+
+		The panel calls this whitelisted endpoint through ``frappe.xcall``. That request is
+		form-encoded, so a JS ``null`` reaches the server as the empty string ``""``. The
+		endpoint's ``bank_amount: float | None`` type hint (enforced by frappe in request/test
+		context) cannot parse ``""`` and raises ``FrappeTypeError`` — the panel therefore strips
+		null keys instead of sending them. Assert both sides: ``bank_amount=""`` is rejected, and
+		omitting the optional key (the fixed panel's payload) settles the invoice in full."""
+		from frappe.exceptions import FrappeTypeError
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		# Pre-fix panel: JS null -> form-encoded "" -> rejected by the endpoint's type validation.
+		si = create_sales_invoice(rate=500)
+		if si.docstatus == 0:
+			si.submit()
+		with self.assertRaises(FrappeTypeError):
+			make_quick_payment_entry(si.name, nowdate(), bank_amount="")
+
+		# Fixed panel: the null key is omitted, so the Python default (None) applies and the
+		# invoice is settled in full.
+		result = make_quick_payment_entry(si.name, nowdate())
+		self.assertTrue(result["name"])
+		si.reload()
+		self.assertEqual(flt(si.outstanding_amount), 0.0)
 
 	def test_make_quick_payment_entry_pays_sales_invoice(self):
 		"""@dokos: make_quick_payment_entry creates and submits a Payment Entry that
@@ -1872,6 +2029,72 @@ class TestDokosStockEntryPurposeClass(ERPNextTestSuite):
 				hasattr(doc, "purpose_cls"),
 				f"purpose_cls missing for purpose={purpose!r}: lifecycle hooks raise AttributeError",
 			)
+
+
+class TestDokosQuickStockEntryRollback(ERPNextTestSuite):
+	"""Guard the savepoint rollback in the @dokos one-click stock entry endpoints.
+
+	The operator dashboards create *and submit* a Stock Entry in one call. They originally
+	did::
+
+	    se.insert()
+	    try:
+	        se.submit()
+	    except NegativeStockError:
+	        frappe.message_log.pop()
+
+	which silently corrupted stock: ``Document._submit()`` writes ``docstatus = 1`` before
+	``on_submit()`` runs, and ``make_sl_entries()`` inserts Stock Ledger Entries one row at a
+	time. Swallowing the exception without a rollback let the request commit a *submitted*
+	Stock Entry whose ledger stopped at the row that ran short — leaving an unprocessed SLE
+	and no target-warehouse entries at all.
+
+	The behavioural end-to-end lives in
+	``work_order/test_work_order.py::test_quick_transfer_keeps_draft_on_insufficient_stock``;
+	these are the cheap structural signals that a port cannot quietly undo.
+	"""
+
+	def test_endpoints_delegate_to_submit_or_keep_draft(self):
+		# Each endpoint must route its submit through the shared helper rather than
+		# re-inlining a bare try/except around se.submit().
+		from erpnext.manufacturing.doctype.job_card import job_card
+		from erpnext.manufacturing.doctype.work_order import work_order
+
+		endpoints = (
+			(work_order, "quick_transfer_raw_materials"),
+			(work_order, "quick_create_finished_goods"),
+			(job_card, "quick_transfer_job_card_materials"),
+		)
+		for module, fn_name in endpoints:
+			src = inspect.getsource(getattr(module, fn_name))
+			self.assertIn(
+				"submit_or_keep_draft",
+				src,
+				f"@dokos: {fn_name} must submit via submit_or_keep_draft()",
+			)
+			self.assertNotIn(
+				"message_log.pop",
+				src,
+				f"@dokos: {fn_name} must not silently discard the insufficient-stock message",
+			)
+
+	def test_helper_rolls_back_to_a_savepoint(self):
+		# Without the savepoint + rollback pair, a swallowed NegativeStockError commits a
+		# submitted Stock Entry with a partially written stock ledger.
+		from erpnext.manufacturing.utils import submit_or_keep_draft
+
+		src = inspect.getsource(submit_or_keep_draft)
+		self.assertIn("frappe.db.savepoint(", src, "@dokos: submit_or_keep_draft lost its savepoint")
+		self.assertIn(
+			"frappe.db.rollback(save_point=",
+			src,
+			"@dokos: submit_or_keep_draft must roll back to the savepoint on NegativeStockError",
+		)
+		self.assertIn(
+			"clear_document_cache",
+			src,
+			"@dokos: the rolled-back doc must be evicted from the document cache",
+		)
 
 
 # --------------------------------------------------------------------------------------
