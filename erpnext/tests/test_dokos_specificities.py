@@ -98,6 +98,12 @@ Structural guards
   live controller (dokos!10516 backport landed the fix in a dead develop-only mapper.py)   -> HERE (TestDokosStructuralGuards)
 - create_dunning 3rd param is `args` (map_docs dialog payload), not ignore_permissions     -> HERE (TestDokosStructuralGuards)
 - credit note from return DN sets update_billed_amount_in_sales_order (SO per_billed roll-back) -> HERE (TestDokosStructuralGuards) + delivery_note/test_delivery_note.py
+- work_order.js "Create > Pick List" xcalls work_order.work_order.create_pick_list; upstream/
+  develop moved it to a work_order/mapper.py absent on v5-dev (dead path = runtime 404)   -> HERE (TestDokosStructuralGuards)
+- pick-list excess-transfer guard reads the work order as handler.wo_doc, not upstream's
+  StockEntry.pro_doc (per-purpose handler classes, dokos!9526)                            -> HERE (TestDokosStructuralGuards)
+- Work Order min-fraction material_transferred_for_manufacturing (pick-list flow, fg_completed_qty=0)
+  + _has_transferred_material -> "In Process"   -> manufacturing/doctype/work_order/test_work_order.py
 
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
@@ -541,6 +547,71 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_invoice
 
 		self.assertIn("update_billed_amount_in_sales_order", inspect.getsource(make_sales_invoice))
+
+	def test_work_order_create_pick_list_xcall_target_resolves(self):
+		# work_order.js "Create > Pick List" xcalls a dotted server path. v5-dev keeps
+		# create_pick_list in work_order.py; upstream/develop moved it to a work_order/mapper.py
+		# that does not exist here. A port copying develop's JS points the button at a dead
+		# path — a runtime 404 on click, invisible to Python tests. Resolve it for real.
+		import pathlib
+		import re
+
+		js = pathlib.Path(
+			frappe.get_app_path("erpnext", "manufacturing", "doctype", "work_order", "work_order.js")
+		).read_text()
+
+		match = re.search(r'xcall\(\s*"([^"]*create_pick_list)"', js)
+		self.assertIsNotNone(match, "work_order.js no longer xcalls create_pick_list")
+
+		dotted_path = match.group(1)
+		self.assertNotIn(
+			".work_order.mapper.",
+			dotted_path,
+			"work_order.js points at the develop-only work_order/mapper.py, absent on v5-dev",
+		)
+
+		fn = frappe.get_attr(dotted_path)  # raises if the module/function does not exist
+		self.assertTrue(callable(fn), f"{dotted_path} is not callable")
+		self.assertIn(fn, frappe.whitelisted, f"{dotted_path} is not @frappe.whitelist()")
+
+	def test_material_transfer_excess_guard_uses_wo_doc(self):
+		# Pick-list-sourced transfers carry fg_completed_qty = 0, so the per-BOM component check
+		# is replaced by a pending-qty cap. Upstream reads the work order off the StockEntry
+		# controller as `self.pro_doc`; on dokos this validation lives in the per-purpose handler
+		# (dokos!9526), whose cached work order is `self.wo_doc`. A port restoring `pro_doc`
+		# raises AttributeError on every pick-list transfer.
+		from types import SimpleNamespace
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.material_transfer import (
+			MaterialTransferForManufactureStockEntry,
+		)
+
+		frappe.db.set_single_value("Manufacturing Settings", "backflush_raw_materials_based_on", "BOM")
+
+		doc = SimpleNamespace(
+			is_return=0,
+			work_order="_Test WO Guard",
+			fg_completed_qty=0,
+			items=[
+				SimpleNamespace(
+					idx=1,
+					item_code="_Test Item",
+					qty=5,
+					uom="Nos",
+					s_warehouse="_Test Warehouse - _TC",
+					original_item=None,
+				)
+			],
+		)
+		handler = MaterialTransferForManufactureStockEntry(doc)
+		# pre-seed the lazy `wo_doc` property so the guard runs without a real Work Order
+		handler._wo_doc = SimpleNamespace(
+			required_items=[SimpleNamespace(item_code="_Test Item", required_qty=2, transferred_qty=0)]
+		)
+
+		# transferring 5 against a pending qty of 2 must be rejected
+		with self.assertRaises(frappe.ValidationError):
+			handler.validate_component_and_quantities()
 
 
 class TestDokosPartyAliasFieldOrder(ERPNextTestSuite):
