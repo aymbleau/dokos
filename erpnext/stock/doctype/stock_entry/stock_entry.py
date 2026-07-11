@@ -167,9 +167,33 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
+		# @dokos: the __setattr__ hook above only fires on real attribute assignment
+		# (`doc.purpose = ...`). BaseDocument.update() writes straight into self.__dict__
+		# ("logic in the set method is re-implemented here for perf"), so a doc built from a
+		# dict or loaded from the DB never triggers it. Configure it once here, after
+		# super().__init__() has loaded every field, or purpose_cls is missing entirely and
+		# before_validate/validate/on_submit/on_cancel raise AttributeError.
 		self._configure_purpose_class()
 
-		if self.subcontracting_inward_order:
+		self.status_updater = [
+			{
+				"source_dt": "Stock Entry Detail",
+				"target_dt": "Pick List Item",
+				"join_field": "pick_list_item",
+				"target_field": "transferred_qty",
+				"source_field": "transfer_qty",
+			}
+		]
+		if self.purchase_order:
+			self.subcontract_data = frappe._dict(
+				{
+					"order_doctype": "Purchase Order",
+					"order_field": "purchase_order",
+					"rm_detail_field": "po_detail",
+					"order_supplied_items_field": "Purchase Order Item Supplied",
+				}
+			)
+		elif self.subcontracting_inward_order:
 			self.subcontract_data = frappe._dict(
 				{
 					"order_doctype": "Subcontracting Inward Order",
@@ -346,6 +370,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.delink_asset_repair_sabb()
 		self.validate_closed_subcontracting_order()
 		self.update_subcontracting_order_status()
+		self.update_pick_list_status()
 		self.cancel_stock_reserve_for_wip_and_fg()
 
 		if self.work_order and self.purpose == "Material Consumption for Manufacture":
@@ -1561,6 +1586,9 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 	def update_pick_list_status(self):
 		from erpnext.stock.doctype.pick_list.pick_list import update_pick_list_status
+
+		if self.pick_list:
+			self.update_qty()
 
 		update_pick_list_status(self.pick_list)
 

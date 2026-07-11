@@ -69,6 +69,8 @@ Stock / product bundle
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
+- StockEntry.__init__ calls _configure_purpose_class() (purpose_cls dispatch;
+  __setattr__ alone never fires for dict-built / DB-loaded docs)             -> HERE (TestDokosStockEntryPurposeClass)
 
 Subcontracting (Purchase Order)
 - set_service_items_for_finished_goods passes a *list*      -> HERE (TestDokosSubcontractingService)
@@ -1757,6 +1759,48 @@ class TestDokosFrappeCRMCustomFieldTranslation(ERPNextTestSuite):
 			'@dokos i18n hint _("Frappe CRM Deal") dropped — the custom-field label is no '
 			"longer extracted for translation (PR #56268 clobber of dokos commit 17d163f4e2)",
 		)
+
+
+class TestDokosStockEntryPurposeClass(ERPNextTestSuite):
+	"""@dokos: StockEntry dispatches its lifecycle hooks to a per-purpose handler class
+	(``purpose_cls``, from ``stock_entry_handler.*``), introduced by dokos!9526. It is wired
+	up in *two* places: a ``__setattr__`` hook (so a later ``doc.purpose = ...`` reassignment
+	re-resolves the class) **and** an explicit ``_configure_purpose_class()`` call at the top
+	of ``__init__``.
+
+	The ``__init__`` call is the load-bearing one. ``BaseDocument.update()`` assigns fields
+	straight into ``self.__dict__`` ("Developer Note: Logic in the set method is re-implemented
+	here for perf"), which bypasses ``__setattr__`` entirely -- so the hook never fires for a
+	document built from a dict (``frappe.get_doc({...})``, i.e. every Desk save) or loaded from
+	the DB (``frappe.get_doc(dt, dn)``, i.e. every submit/cancel). Without the ``__init__`` call
+	such a doc simply has no ``purpose_cls`` attribute, and ``before_validate`` / ``validate`` /
+	``on_submit`` / ``on_cancel`` / ``add_items`` all read it unguarded (``if self.purpose_cls``)
+	-> ``AttributeError`` on effectively every Stock Entry.
+
+	ft-pr-56915 (pick list partial transfer) rewrote ``__init__`` from upstream's body to add a
+	``status_updater`` config and dropped the dokos call along the way. Mode A: the definition
+	and all of its call sites survived, only the initialisation was lost."""
+
+	def test_purpose_cls_configured_on_doc_built_from_dict(self):
+		# discriminator: get_doc(dict) -> BaseDocument.update() -> __dict__, no __setattr__.
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import RepackStockEntry
+
+		doc = frappe.get_doc({"doctype": "Stock Entry", "purpose": "Repack"})
+		self.assertIs(
+			getattr(doc, "purpose_cls", None),
+			RepackStockEntry,
+			"@dokos _configure_purpose_class() call dropped from StockEntry.__init__ -- "
+			"purpose_cls is unset on every doc built from a dict or loaded from the DB",
+		)
+
+	def test_lifecycle_hooks_can_read_purpose_cls(self):
+		# before_validate/validate/on_submit/on_cancel/add_items all do `if self.purpose_cls`.
+		for purpose in ("Material Issue", "Material Receipt", "Manufacture", "Material Transfer"):
+			doc = frappe.get_doc({"doctype": "Stock Entry", "purpose": purpose})
+			self.assertTrue(
+				hasattr(doc, "purpose_cls"),
+				f"purpose_cls missing for purpose={purpose!r}: lifecycle hooks raise AttributeError",
+			)
 
 
 # --------------------------------------------------------------------------------------
