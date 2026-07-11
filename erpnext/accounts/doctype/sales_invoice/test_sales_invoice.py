@@ -151,6 +151,57 @@ class TestSalesInvoice(ERPNextTestSuite):
 		self.assertTrue(si.payment_schedule)
 		self.assertEqual(getdate(si.payment_schedule[0].due_date), getdate(si.due_date))
 
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"default_payment_days": 37})
+	def test_due_date_follows_default_payment_days_on_posting_date_change(self):
+		from erpnext.accounts.party import get_due_date
+
+		# Use a dedicated customer and group with no payment terms, so the invoice relies on
+		# the default payment days and is unaffected by templates other tests leave on the
+		# shared fixtures (a shared template would set payment_terms_template and skip the
+		# recompute under test).
+		customer_group = "_Test Customer Group Without Terms"
+		if not frappe.db.exists("Customer Group", customer_group):
+			frappe.get_doc(
+				{
+					"doctype": "Customer Group",
+					"customer_group_name": customer_group,
+					"parent_customer_group": "All Customer Groups",
+					"is_group": 0,
+				}
+			).insert()
+		customer = "_Test Customer Without Terms"
+		if not frappe.db.exists("Customer", customer):
+			frappe.get_doc(
+				{
+					"doctype": "Customer",
+					"customer_name": customer,
+					"customer_group": customer_group,
+					"territory": "_Test Territory",
+				}
+			).insert()
+
+		si = create_sales_invoice(customer=customer, posting_date="2026-01-01", do_not_save=True)
+		si.insert()  # draft: builds the default single-row payment schedule
+
+		# default single-row schedule, no template (so the due-date recompute applies)
+		self.assertFalse(si.payment_terms_template)
+		self.assertEqual(len(si.payment_schedule), 1)
+		self.assertFalse(si.payment_schedule[0].payment_term)
+
+		# Change the posting date and mimic the client controller resetting the schedule row
+		# to the raw posting date (recalculate_terms). The due date must keep following the
+		# default payment days instead of collapsing onto the posting date.
+		si.posting_date = "2026-03-01"
+		si.set_posting_time = 1
+		si.payment_schedule[0].due_date = "2026-03-01"
+		si.save()
+		si.reload()
+
+		expected = getdate(get_due_date("2026-03-01", "Customer", si.customer, si.company))
+		self.assertEqual(getdate(si.due_date), expected)
+		self.assertNotEqual(getdate(si.due_date), getdate("2026-03-01"))
+		self.assertEqual(getdate(si.payment_schedule[0].due_date), getdate(si.due_date))
+
 	def test_sales_invoice_calculation_base_currency(self):
 		si = frappe.copy_doc(self.globalTestRecords["Sales Invoice"][2])
 		si.insert()

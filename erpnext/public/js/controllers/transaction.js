@@ -1494,11 +1494,14 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				if (term.payment_term) {
 					me.payment_term(doc, term.doctype, term.name);
 				} else {
+					// @dokos: follow the recomputed due date (default payment days /
+					// default payment terms) rather than resetting the row to the raw
+					// posting date, which would drop the default credit period.
 					frappe.model.set_value(
 						term.doctype,
 						term.name,
 						"due_date",
-						doc.posting_date || doc.transaction_date
+						doc.due_date || doc.posting_date || doc.transaction_date
 					);
 				}
 			});
