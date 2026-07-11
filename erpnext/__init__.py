@@ -4,7 +4,7 @@ from typing import TypeVar
 
 import frappe
 
-__version__ = "5.13.4"
+__version__ = "5.13.5"
 
 
 def get_default_company(user=None):
