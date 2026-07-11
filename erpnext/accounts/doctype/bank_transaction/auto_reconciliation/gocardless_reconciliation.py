@@ -4,9 +4,10 @@
 import re
 
 import frappe
-from payments.payment_gateways.doctype.gocardless_settings.api import GoCardlessPayouts
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
+
+# `payments` is optional: its API wrapper is imported lazily, inside the method that needs it.
 
 
 def reconcile_gocardless_payouts(bank_transactions):
@@ -59,6 +60,8 @@ class GoCardlessReconciliation:
 			BankReconciliation([self.bank_transaction], self.documents).reconcile()
 
 	def get_payouts_and_transactions(self):
+		from payments.payment_gateways.doctype.gocardless_settings.api import GoCardlessPayouts
+
 		found_reference = re.search(r"GOCARDLESS SAS (.*?) C-", self.bank_transaction.get("description"))
 		if found_reference:
 			reference = found_reference.group(1) or found_reference.group(2)

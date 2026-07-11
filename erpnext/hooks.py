@@ -9,7 +9,9 @@ app_logo_url = "/assets/erpnext/images/dokos_logo.svg"  # @dokos: dokos logo (er
 app_home = "/desk/home"
 
 develop_version = "6.x.x-develop"
-required_apps = ["payments"]
+# `payments` is an *optional* integration, not a requirement: ERPNext installs and runs without it,
+# and wires itself up automatically when it is present. Every `payments` import in erpnext is
+# therefore lazy and guarded — see erpnext/tests/test_optional_payments.py.
 
 add_to_apps_screen = [
 	{

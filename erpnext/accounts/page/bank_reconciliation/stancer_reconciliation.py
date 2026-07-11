@@ -4,9 +4,10 @@
 import re
 
 import frappe
-from payments.payment_gateways.doctype.stancer_settings.api import StancerPaymentsAPI, StancerPayoutsAPI
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
+
+# `payments` is optional: its API wrappers are imported lazily, inside the method that needs them.
 
 
 def reconcile_stancer_payouts(bank_transactions):
@@ -83,6 +84,11 @@ class StancerReconciliation:
 		self.payment_references = {p.reference_no: p.name for p in filtered_payments}
 
 	def get_payouts_and_transactions(self):
+		from payments.payment_gateways.doctype.stancer_settings.api import (
+			StancerPaymentsAPI,
+			StancerPayoutsAPI,
+		)
+
 		payout_number = None
 		found_reference = re.search(
 			r"Ild78-Trans-(?:.*?)Stancer (?:.*?)No(.*?)of", self.bank_transaction.get("description")
