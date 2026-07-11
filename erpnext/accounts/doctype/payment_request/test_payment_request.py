@@ -1486,6 +1486,54 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 								# v2 flow should NOT be called
 								mock_process_v2.assert_not_called()
 
+	def test_v2_payment_entry_uses_clearing_account_and_skips_fees(self):
+		"""A v2 gateway books the Payment Entry gross into the clearing account and deducts no fees
+		(fees are settled later at payout). v1 behaviour is covered by the rest of this suite."""
+		from erpnext.accounts.doctype.account.test_account import create_account
+
+		clearing = create_account(
+			account_name="_Test PSP Clearing",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Bank",
+		)
+		mode = "_Test V2 Clearing Mode"
+		if not frappe.db.exists("Mode of Payment", mode):
+			frappe.get_doc(
+				{
+					"doctype": "Mode of Payment",
+					"mode_of_payment": mode,
+					"accounts": [
+						{
+							"company": "_Test Company",
+							"default_account": "_Test Bank - _TC",
+							"clearing_account": clearing,
+						}
+					],
+				}
+			).insert(ignore_permissions=True)
+
+		si = create_sales_invoice(currency="INR", qty=1, rate=1000)
+		pr = make_payment_request(
+			dt="Sales Invoice",
+			dn=si.name,
+			payment_gateway_account="_Test Gateway - INR - _TC",
+			submit_doc=False,
+			return_doc=True,
+			mute_email=True,
+		)
+		pr.mode_of_payment = mode
+		pr.payment_gateway = "_Test Gateway"
+		pr.outstanding_amount = pr.grand_total
+
+		with patch(
+			"erpnext.accounts.doctype.payment_request.payment_request._is_v2_gateway", return_value=True
+		):
+			pe = pr.create_payment_entry(submit=False, reference_no="pi_test_v2")
+
+		self.assertEqual(pe.paid_to, clearing)
+		self.assertFalse(pe.get("deductions"))
+
 	# ============================================================================
 	# Codecov Gap Tests
 	# ============================================================================
