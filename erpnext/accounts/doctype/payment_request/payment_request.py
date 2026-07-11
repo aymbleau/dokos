@@ -721,7 +721,13 @@ class PaymentRequest(Document):
 		# @dokos
 		mode_of_payment_defaults = self.get_mode_of_payment_defaults(ref_doc.company) or dict()
 
-		self.get_payment_gateway_fees(reference_no)
+		# @dokos: v2 gateways book gross into a clearing account and settle fees/VAT at payout
+		# (see payments.payouts). So we do NOT fetch gateway fees synchronously here (an unreliable
+		# blocking call made before the payout exists) nor deduct them from the paid amount; with
+		# fee_amount left unset, get_total_fees() returns 0 and the fee blocks below are no-ops.
+		is_v2_payment_gateway = _is_v2_gateway(self.payment_gateway)
+		if not is_v2_payment_gateway:
+			self.get_payment_gateway_fees(reference_no)
 		total_fees = self.get_total_fees(mode_of_payment_defaults)
 		# @dokos
 
@@ -736,7 +742,9 @@ class PaymentRequest(Document):
 			self.reference_doctype,
 			self.reference_name,
 			party_amount=party_amount,
-			bank_account=mode_of_payment_defaults.get("default_account") or self.get_payment_account(),  # type: ignore
+			bank_account=(mode_of_payment_defaults.get("clearing_account") if is_v2_payment_gateway else None)
+			or mode_of_payment_defaults.get("default_account")
+			or self.get_payment_account(),  # type: ignore  # @dokos: v2 books gross into the clearing account
 			bank_amount=bank_amount,
 			created_from_payment_request=True,
 		)
