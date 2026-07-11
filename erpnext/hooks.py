@@ -392,6 +392,12 @@ pre_submit_validation_doctypes = [
 	"Sales Order",
 ]
 
+# Documents a payment can be made *for* — implement the payments app's PaymentReferenceDocument
+# protocol (on_payment_paid / on_payment_failed / get_tx_data). Consumed by payments.controllers.
+payment_reference_doctypes = {
+	"Payment Request": "erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest"
+}
+
 doc_events = {
 	"*": {
 		"validate": "erpnext.support.doctype.service_level_agreement.service_level_agreement.apply",
