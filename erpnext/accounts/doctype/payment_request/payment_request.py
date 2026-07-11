@@ -1059,10 +1059,18 @@ class PaymentRequest(Document):
 			)
 
 	def get_mode_of_payment_defaults(self, company):
+		# clearing_account / fee_tax_rate are owned by the payments app (custom fields it adds when
+		# installed). Read them only when present so erpnext works without payments (selecting a
+		# missing column is a hard SQL error, not None).
+		fields = ["default_account", "fee_account", "tax_account", "cost_center"]
+		meta = frappe.get_meta("Mode of Payment Account")
+		for optional in ("clearing_account", "fee_tax_rate"):
+			if meta.has_field(optional):
+				fields.append(optional)
 		return frappe.db.get_value(
 			"Mode of Payment Account",
 			dict(parent=self.mode_of_payment, company=company),
-			["default_account", "fee_account", "tax_account", "cost_center"],
+			fields,
 			as_dict=True,
 		)
 
