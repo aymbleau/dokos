@@ -7,8 +7,10 @@
  "field_order": [
   "company",
   "default_account",
+  "clearing_account",
   "fee_account",
   "tax_account",
+  "fee_tax_rate",
   "cost_center",
   "payment_gateway"
  ],
@@ -29,6 +31,13 @@
    "options": "Account"
   },
   {
+   "description": "v2 payouts: Payment Entries book gross into this account; a payout Journal Entry later clears it to Bank + Fees + VAT.",
+   "fieldname": "clearing_account",
+   "fieldtype": "Link",
+   "label": "Clearing Account",
+   "options": "Account"
+  },
+  {
    "fieldname": "fee_account",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -41,6 +50,12 @@
    "in_list_view": 1,
    "label": "Tax Account",
    "options": "Account"
+  },
+  {
+   "description": "VAT rate applied to gateway fees (e.g. 20 for 20%). Splits the gross fee into fee + tax at payout.",
+   "fieldname": "fee_tax_rate",
+   "fieldtype": "Percent",
+   "label": "Fee Tax Rate (%)"
   },
   {
    "fieldname": "cost_center",
