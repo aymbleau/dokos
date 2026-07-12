@@ -722,7 +722,13 @@ class PaymentRequest(Document):
 		# @dokos
 		mode_of_payment_defaults = self.get_mode_of_payment_defaults(ref_doc.company) or dict()
 
-		self.get_payment_gateway_fees(reference_no)
+		# @dokos: v2 gateways book gross into a clearing account and settle fees/VAT at payout
+		# (see payments.payouts). So we do NOT fetch gateway fees synchronously here (an unreliable
+		# blocking call made before the payout exists) nor deduct them from the paid amount; with
+		# fee_amount left unset, get_total_fees() returns 0 and the fee blocks below are no-ops.
+		is_v2_payment_gateway = _is_v2_gateway(self.payment_gateway)
+		if not is_v2_payment_gateway:
+			self.get_payment_gateway_fees(reference_no)
 		total_fees = self.get_total_fees(mode_of_payment_defaults)
 		# @dokos
 
@@ -737,7 +743,9 @@ class PaymentRequest(Document):
 			self.reference_doctype,
 			self.reference_name,
 			party_amount=party_amount,
-			bank_account=mode_of_payment_defaults.get("default_account") or self.get_payment_account(),  # type: ignore
+			bank_account=(mode_of_payment_defaults.get("clearing_account") if is_v2_payment_gateway else None)
+			or mode_of_payment_defaults.get("default_account")
+			or self.get_payment_account(),  # type: ignore  # @dokos: v2 books gross into the clearing account
 			bank_amount=bank_amount,
 			created_from_payment_request=True,
 		)
@@ -876,6 +884,21 @@ class PaymentRequest(Document):
 
 	def set_failed(self):
 		self.db_set("status", "Failed")
+
+	# --- v2 PaymentReferenceDocument protocol (payments app) ---
+	# Explicit contract the v2 PaymentController calls, replacing the duck-typed
+	# on_payment_authorized bridge. Registered via the payment_reference_doctypes hook.
+	def on_payment_paid(self, psl):
+		"""Settle the payment and return the created Payment Entry name."""
+		self.set_as_paid(psl.get("gateway_reference") if psl else None)
+		return frappe.db.get_value("Payment Entry", {"payment_request": self.name, "docstatus": 1})
+
+	def on_payment_failed(self, psl):
+		self.set_failed()
+
+	def on_payment_refunded(self, psl, amount=None):
+		# Refund handling is booked from the gateway refund/payout; nothing to do on the request here.
+		pass
 
 	def set_as_cancelled(self):
 		self.db_set("status", "Cancelled")
@@ -1054,10 +1077,18 @@ class PaymentRequest(Document):
 			)
 
 	def get_mode_of_payment_defaults(self, company):
+		# clearing_account / fee_tax_rate are owned by the payments app (custom fields it adds when
+		# installed). Read them only when present so erpnext works without payments (selecting a
+		# missing column is a hard SQL error, not None).
+		fields = ["default_account", "fee_account", "tax_account", "cost_center"]
+		meta = frappe.get_meta("Mode of Payment Account")
+		for optional in ("clearing_account", "fee_tax_rate"):
+			if meta.has_field(optional):
+				fields.append(optional)
 		return frappe.db.get_value(
 			"Mode of Payment Account",
 			dict(parent=self.mode_of_payment, company=company),
-			["default_account", "fee_account", "tax_account", "cost_center"],
+			fields,
 			as_dict=True,
 		)
 
