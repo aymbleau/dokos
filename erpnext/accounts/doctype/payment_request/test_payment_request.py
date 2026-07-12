@@ -7,6 +7,7 @@ import sys
 from unittest.mock import MagicMock, patch
 
 import frappe
+from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.utils import add_days, nowdate
 
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
@@ -1486,10 +1487,40 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 								# v2 flow should NOT be called
 								mock_process_v2.assert_not_called()
 
+	@staticmethod
+	def _ensure_clearing_account_field():
+		"""`clearing_account` is a custom field the *payments* app owns and adds on install.
+
+		erpnext only reads it, defensively (`get_mode_of_payment_defaults`). So on a site whose
+		installed payments predates v2 the field is simply absent — the routing under test can never
+		fire, and the child row below would drop `clearing_account` silently. Create it here so this
+		test exercises erpnext's routing regardless of which payments version is installed.
+
+		Mirrors payments.utils.utils.get_custom_fields(). Idempotent.
+		"""
+		if frappe.get_meta("Mode of Payment Account").has_field("clearing_account"):
+			return
+		create_custom_fields(
+			{
+				"Mode of Payment Account": [
+					{
+						"fieldname": "clearing_account",
+						"fieldtype": "Link",
+						"label": "Clearing Account",
+						"options": "Account",
+						"insert_after": "default_account",
+					}
+				]
+			}
+		)
+		frappe.clear_cache(doctype="Mode of Payment Account")
+
 	def test_v2_payment_entry_uses_clearing_account_and_skips_fees(self):
 		"""A v2 gateway books the Payment Entry gross into the clearing account and deducts no fees
 		(fees are settled later at payout). v1 behaviour is covered by the rest of this suite."""
 		from erpnext.accounts.doctype.account.test_account import create_account
+
+		self._ensure_clearing_account_field()
 
 		clearing = create_account(
 			account_name="_Test PSP Clearing",
