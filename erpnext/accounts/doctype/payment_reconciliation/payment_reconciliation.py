@@ -75,6 +75,18 @@ class PaymentReconciliation(Document):
 		self.accounting_dimension_filter_conditions = []
 		self.ple_posting_date_filter = []
 		self.dimensions = get_dimensions(with_cost_center_and_project=True)[0]
+		# @dokos Resolve the strict user-permission flag once, here, and pass it down to the
+		# voucher queries (see get_user_permission_dimension_condition / advances.get_common_query).
+		# It is read with frappe.db.get_single_value rather than frappe.get_system_settings on
+		# purpose: the latter resolves through `client_cache`, whose in-process copy is invalidated
+		# only asynchronously, so a value just written via `set_single_value` can still read stale.
+		# db.get_single_value reflects the change synchronously (its value_cache is cleared by
+		# clear_document_cache), which keeps the dimension filtering deterministic.
+		# Origin: 051a4cb154. Do not fold this back into a get_system_settings() read at the
+		# call sites — that is the bug it fixes.
+		self.apply_strict_user_permissions = cint(
+			frappe.db.get_single_value("System Settings", "apply_strict_user_permissions")
+		)
 
 	@property
 	def user_permissions(self):

@@ -113,6 +113,15 @@ Payment Entry extras
 - get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
 - set_payment_entry_as_reconciled (write-permission gated)  -> hardening from commit security review
 
+Payment Reconciliation strict user permissions (PR #56782 clobber)
+- PaymentReconciliation.__init__ resolves apply_strict_user_permissions via
+  frappe.db.get_single_value (not the client_cache-backed get_system_settings, which
+  reads stale right after a toggle); the user_permissions->@property rewrite swallowed
+  the whole @dokos block while both call sites kept reading the attribute
+  -> HERE (TestDokosPaymentReconciliationStrictPermissions)
+- advances.get_common_query consumes the caller-resolved flag from the condition dict
+  -> HERE (TestDokosPaymentReconciliationStrictPermissions)
+
 Accounts/payments Postgres port (PR #56057)
 - check_if_immediate_payment_is_autorized whitelisted wrapper (JS xcall) -> HERE (TestDokosAccountsPostgresPort)
 - get_subscription_details stays disabled (@dokos: disabled)             -> HERE (TestDokosAccountsPostgresPort)
@@ -289,6 +298,9 @@ from erpnext.tests.dokos_specificities.payment_entry import (
 from erpnext.tests.dokos_specificities.payment_order import (
 	TestDokosPaymentOrderFromPurchaseInvoice,
 )
+from erpnext.tests.dokos_specificities.payment_reconciliation import (
+	TestDokosPaymentReconciliationStrictPermissions,
+)
 from erpnext.tests.dokos_specificities.pos import TestDokosPOSCustomerEmailValidation
 from erpnext.tests.dokos_specificities.postgres_ports import (
 	TestDokosAccountsPostgresPort,
@@ -353,6 +365,8 @@ __all__ = [
 	"TestDokosPatchesTxtIntegrity",
 	"TestDokosPaymentEntryExtras",
 	"TestDokosPaymentEntrySavepointPort",
+	"TestDokosPaymentOrderFromPurchaseInvoice",
+	"TestDokosPaymentReconciliationStrictPermissions",
 	"TestDokosPaymentScheduleServiceExtraction",
 	"TestDokosPortalRoleMessageTranslation",
 	"TestDokosPostgresQueryParity",
