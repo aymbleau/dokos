@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-07-11 01:44+0000\n"
+"POT-Creation-Date: 2026-07-12 01:44+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -2675,8 +2675,8 @@ msgstr "Numéro d'écriture comptable"
 msgid "Accounting Entry for Asset"
 msgstr "Ecriture comptable pour l'actif"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1175
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1195
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1200
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1220
 #, python-brace-format
 msgid "Accounting Entry for LCV in Stock Entry {0}"
 msgstr "Écriture comptable pour le bon de coût rendu dans le mouvement de stock {0}"
@@ -2696,8 +2696,8 @@ msgstr "Ecriture comptable liée à des services"
 #: erpnext/controllers/stock_controller.py:750
 #: erpnext/controllers/stock_controller.py:767
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:930
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1127
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1141
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1152
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1166
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:746
 msgid "Accounting Entry for Stock"
 msgstr "Écriture Comptable pour Stock"
@@ -4087,7 +4087,7 @@ msgid "Add details"
 msgstr "Détails"
 
 #: erpnext/stock/doctype/pick_list/pick_list.js:89
-#: erpnext/stock/doctype/pick_list/pick_list.py:950
+#: erpnext/stock/doctype/pick_list/pick_list.py:980
 msgid "Add items in the Item Locations table"
 msgstr "Ajoutez des articles dans la table de localisation d'articles"
 
@@ -4480,7 +4480,7 @@ msgstr "Temps supplémentaire (minutes)"
 msgid "Additional Transferred Qty"
 msgstr "Qté transférée supplémentaire"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:712
+#: erpnext/manufacturing/doctype/work_order/work_order.py:773
 #, python-brace-format
 msgid ""
 "Additional Transferred Qty {0}\n"
@@ -5487,11 +5487,11 @@ msgstr "Tous les articles ont déjà été demandés."
 msgid "All items have already been Invoiced/Returned"
 msgstr "Tous les articles ont déjà été facturés/rendus"
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:1289
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:1301
 msgid "All items have already been received"
 msgstr "Tous les articles ont déjà été reçus"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry_handler/material_transfer.py:221
+#: erpnext/stock/doctype/stock_entry/stock_entry_handler/material_transfer.py:281
 msgid "All items have already been transferred for this Work Order."
 msgstr "Tous les articles ont déjà été transférés pour cet ordre de travail."
 
@@ -5511,6 +5511,10 @@ msgstr "Toutes les commandes client liées doivent être sous-traitées."
 msgid "All missing SEPA payment entries have been generated"
 msgstr "Tous les paiement Sepa manquants ont été générés"
 
+#: erpnext/stock/doctype/pick_list/pick_list.py:1579
+msgid "All picked items have already been transferred against this Pick List"
+msgstr "Tous les articles prélevés ont déjà été transférés contre cette Liste de prélèvement"
+
 #. Description of the 'Carry Forward Communication and Comments' (Check) field
 #. in DocType 'CRM Settings'
 #: erpnext/crm/doctype/crm_settings/crm_settings.json
@@ -5521,11 +5525,11 @@ msgstr "Tous les commentaires et les emails seront copiés d'un document à docu
 msgid "All the items have been already returned."
 msgstr "Les éléments ont déjà été renvoyés"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1260
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1271
 msgid "All the required items (raw materials) will be fetched from BOM and populated in this table. Here you can also change the Source Warehouse for any item. And during the production, you can track transferred raw materials from this table."
 msgstr "Tous les articles requis (matières premières) seront extraits de la nomenclature et placés dans ce tableau. Ici, vous pouvez également changer l'entrepôt source pour tout article. Et pendant la production, vous pouvez suivre les matières premières transférées à partir de ce tableau."
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:918
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:930
 msgid "All these items have already been Invoiced/Returned"
 msgstr "Tous ces articles ont déjà été facturés/rendus"
 
@@ -5550,7 +5554,7 @@ msgstr "Tous les groupes d'articles {0} couvrent chaque catégorie de taxe activ
 msgid "Allocate"
 msgstr "Allouer"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2388
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2405
 msgid "Allocate & review"
 msgstr "Allouer et réviser"
 
@@ -5585,9 +5589,9 @@ msgstr "Allouer la demande de paiement"
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:816
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:853
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:986
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2461
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2665
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2745
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2486
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2702
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2782
 #: erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json
 #: erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json
 msgid "Allocated"
@@ -5642,7 +5646,7 @@ msgstr "Le montant alloué ne peut pas être négatif"
 msgid "Allocated amount {0} for payment {1} exceeds the remaining down payment balance of {2}."
 msgstr "Le montant alloué {0} pour le paiement {1} dépasse le solde restant de l'acompte de {2}."
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2648
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2685
 msgid "Allocated to invoices"
 msgstr "Alloué aux factures"
 
@@ -6160,7 +6164,7 @@ msgstr "Déjà couvert"
 msgid "Already Imported"
 msgstr "Déjà importé"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:1099
+#: erpnext/stock/doctype/pick_list/pick_list.py:1129
 msgid "Already Picked"
 msgstr "Déjà sélectionné"
 
@@ -6549,7 +6553,7 @@ msgstr "Amortissements - Dépréciations"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.js:698
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2115
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2374
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2391
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.json
 #: erpnext/accounts/doctype/payment_order_reference/payment_order_reference.json
@@ -8323,12 +8327,12 @@ msgstr "Conditions d'attribution"
 msgid "Associate"
 msgstr "Associé"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:139
+#: erpnext/stock/doctype/pick_list/pick_list.py:141
 #, python-brace-format
 msgid "At Row #{0}: The picked quantity {1} for the item {2} is greater than available stock {3} for the batch {4} in the warehouse {5}. Please restock the item."
 msgstr "À la ligne #{0} : la quantité prélevée {1} pour l'article {2} est supérieure au stock disponible {3} pour le lot {4} dans l'entrepôt {5}. Veuillez réapprovisionner l'article."
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:164
+#: erpnext/stock/doctype/pick_list/pick_list.py:166
 #, python-brace-format
 msgid "At Row #{0}: The picked quantity {1} for the item {2} is greater than available stock {3} in the warehouse {4}."
 msgstr "À la ligne #{0} : la quantité prélevée {1} pour l'article {2} est supérieure au stock disponible {3} dans l'entrepôt {4}."
@@ -8376,7 +8380,7 @@ msgstr "Au moins un article de matière première doit être présent dans le mo
 msgid "At least one row is required for a financial report template"
 msgstr "Au moins une ligne est requise pour un modèle de rapport financier"
 
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:164
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:165
 #, python-brace-format
 msgid "At row #{0}: the Difference Account must not be a Stock type account..."
 msgstr "À la ligne #{0} : le compte d'écart ne doit pas être un compte de type Stock..."
@@ -8386,7 +8390,7 @@ msgstr "À la ligne #{0} : le compte d'écart ne doit pas être un compte de typ
 msgid "At row #{0}: the sequence id {1} cannot be less than previous row sequence id {2}"
 msgstr "A la ligne #{0}: le numéro de séquence {1} ne peut pas être inférieur au numéro de séquence de la ligne précédente {2}"
 
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:175
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:176
 #, python-brace-format
 msgid "At row #{0}: you have selected the Difference Account {1}..."
 msgstr "À la ligne #{0} : vous avez sélectionné le compte d'écart {1}..."
@@ -9575,7 +9579,7 @@ msgstr "BUDGET-.########"
 
 #: banking/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:109
 #: banking/src/pages/ViewBankStatementImportLog.tsx:39
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2262
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2269
 msgid "Back"
 msgstr "Retour"
 
@@ -9756,7 +9760,7 @@ msgstr "Solde pour {0} au {1}"
 msgid "Balance must be"
 msgstr "Le solde doit être"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2681
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2718
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:10
 msgid "Balanced"
 msgstr "Équilibré"
@@ -10746,7 +10750,7 @@ msgstr "Unité de mesure du lot"
 msgid "Batch and Serial No"
 msgstr "N° de série et de lot"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:938
+#: erpnext/manufacturing/doctype/work_order/work_order.py:999
 #, python-brace-format
 msgid "Batch not created for item {} since it does not have a batch series."
 msgstr "Le lot n'a pas été créé pour l'article {} car il n'a pas de série de lots."
@@ -10772,13 +10776,13 @@ msgstr "Lot {0} et entrepôt"
 msgid "Batch {0} is not available in warehouse {1}"
 msgstr "Code d'article: {0} n'est pas disponible dans l'entrepôt {1}."
 
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:98
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:99
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:289
 #, python-brace-format
 msgid "Batch {0} of Item {1} has expired."
 msgstr "Lot {0} de l'Article {1} a expiré."
 
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:93
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:94
 #, python-brace-format
 msgid "Batch {0} of Item {1} is disabled."
 msgstr "Le lot {0} de l'élément {1} est désactivé."
@@ -12342,7 +12346,7 @@ msgstr "Peut être écrasé en définissant des termes de paiement par défaut d
 msgid "Can be used in transactions to filter journal codes."
 msgstr "Peut être utilisé dans les transactions pour filtrer les codes journaux"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2618
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2689
 #, python-brace-format
 msgid "Can not close Work Order. Since {0} Job Cards are in Work In Progress state."
 msgstr "Impossible de fermer l'ordre de travail. {0} cartes de travail sont en état de travail en cours."
@@ -12649,7 +12653,7 @@ msgstr "Impossible d'annuler l'écriture de réservation de stock {0}, car elle 
 msgid "Cannot cancel as processing of cancelled documents is pending."
 msgstr "Impossible d'annuler car le traitement des documents annulés est en attente."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1116
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1177
 #, python-brace-format
 msgid "Cannot cancel because submitted Stock Entry {0} exists"
 msgstr "Impossible d'annuler car l'Écriture de stock soumise {0} existe"
@@ -12672,7 +12676,7 @@ msgstr "Impossible d'annuler ce document car il est lié à l'ajustement de vale
 msgid "Cannot cancel this document as it is linked with the submitted asset {asset_link}. Please cancel the asset to continue."
 msgstr "Impossible de supprimer ce document car il est lié à un actif validé {asset_link}. Veuillez annuler l'actif pour continuer."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:411
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:436
 msgid "Cannot cancel transaction for Completed Work Order."
 msgstr "Impossible d'annuler la transaction lorsque l'ordre de travail est terminé."
 
@@ -12724,7 +12728,7 @@ msgid "Cannot create Stock Reservation Entries for future dated Purchase Receipt
 msgstr "Impossible de créer des écritures de réservation de stock pour les reçus d'achat datés dans le future."
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:2181
-#: erpnext/stock/doctype/pick_list/pick_list.py:259
+#: erpnext/stock/doctype/pick_list/pick_list.py:261
 #, python-brace-format
 msgid "Cannot create a pick list for Sales Order {0} because it has reserved stock. Please unreserve the stock in order to create a pick list."
 msgstr "Impossible de créer une liste de sélection pour la commande client {0} car il y a du stock réservé. Veuillez ré-réserver du stock pour créer une liste de sélection."
@@ -12779,7 +12783,7 @@ msgstr "Impossible de désactiver l'inventaire permanent, car il existe des écr
 msgid "Cannot disable {0} as it may lead to incorrect stock valuation."
 msgstr "Impossible de désactiver {0} car cela pourrait entraîner une valorisation de stock incorrecte."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:728
+#: erpnext/manufacturing/doctype/work_order/work_order.py:789
 msgid "Cannot disassemble more than produced quantity."
 msgstr "Impossible de désassembler plus que la quantité produite."
 
@@ -12830,12 +12834,12 @@ msgstr "Impossible de fusionner {0} '{1}' dans '{2}' car les deux ont des écrit
 msgid "Cannot produce more Item {0} than Sales Order quantity {1} {2}"
 msgstr "Impossible de produire plus d'articles {0} que la quantité de la commande client {1} {2}"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1473
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1534
 #, python-brace-format
 msgid "Cannot produce more item for {0}"
 msgstr "Impossible de produire plus d'articles pour {0}"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1477
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1538
 #, python-brace-format
 msgid "Cannot produce more than {0} items for {1}"
 msgstr "Impossible de produire plus de {0} articles pour {1}."
@@ -12945,7 +12949,7 @@ msgstr "Capacité (UdM du stock)"
 msgid "Capacity Planning"
 msgstr "Planification de capacité"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1102
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1163
 msgid "Capacity Planning Error, planned start time can not be same as end time"
 msgstr "Erreur de planification: L'heure de début ne peut pas être identique à l'heure de fin."
 
@@ -13737,7 +13741,7 @@ msgstr "Les noeuds enfants peuvent être créés uniquement dans les nœuds de t
 msgid "Child warehouse exists for this warehouse. You can not delete this warehouse."
 msgstr "Un entrepôt enfant existe pour cet entrepôt. Vous ne pouvez pas supprimer cet entrepôt."
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2336
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2348
 msgid "Choose the party type, then the party."
 msgstr "Choisissez le type de tiers, puis le tiers."
 
@@ -14053,7 +14057,7 @@ msgstr "Document fermé"
 msgid "Closed Documents"
 msgstr "Documents fermés"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2541
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2612
 msgid "Closed Work Order can not be stopped or Re-opened"
 msgstr "Un ordre de travail fermé ne peut pas être fermé ou réouvert."
 
@@ -14695,7 +14699,7 @@ msgstr "Sociétés"
 #: erpnext/accounts/doctype/mode_of_payment_account/mode_of_payment_account.json
 #: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.json
 #: erpnext/accounts/doctype/party_account/party_account.json
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2327
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2339
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.json
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.json
@@ -15526,11 +15530,11 @@ msgstr "Projets terminés"
 msgid "Completed Qty"
 msgstr "Qté complétée"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1391
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1452
 msgid "Completed Qty cannot be greater than 'Qty to Manufacture'"
 msgstr "La quantité produite ne peut pas être supérieure à la 'Qty à produire'"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1953
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1949
 msgid "Completed Qty must be greater than 0"
 msgstr "La quantité complétée doit être supérieure à 0"
 
@@ -16055,7 +16059,7 @@ msgstr "Coût des articles consommés"
 msgid "Consumed Qty"
 msgstr "Qté consommée"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1770
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1853
 #, python-brace-format
 msgid "Consumed Qty cannot be greater than Reserved Qty for item {0}"
 msgstr "La quantité consommée ne peut pas être supérieure à la quantité réservée pour l'article {0}"
@@ -17116,7 +17120,7 @@ msgstr "Impossible de supprimer les données de démonstration"
 msgid "Could not auto create Customer due to the following missing mandatory field(s):"
 msgstr "Le client n'a pas pu être créé automatique car les champs obligatoires suivants sont manquants:"
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:738
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:750
 msgid "Could not create Credit Note automatically, please uncheck 'Issue Credit Note' and submit again"
 msgstr "Impossible de créer une note de crédit automatiquement, décochez la case &quot;Emettre une note de crédit&quot; et soumettez à nouveau"
 
@@ -18367,7 +18371,7 @@ msgstr "Note de crédit Émise"
 msgid "Credit Note will update it's own outstanding amount, even if 'Return Against' is specified."
 msgstr "La note de crédit mettra à jour son propre encours, même si l'option 'Retour contre' est définie."
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:734
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:746
 #, python-brace-format
 msgid "Credit Note {0} has been created automatically"
 msgstr "La note de crédit {0} a été créée automatiquement"
@@ -19961,7 +19965,7 @@ msgstr "Méthode de récupération des données"
 #: erpnext/accounts/doctype/discounted_invoice/discounted_invoice.json
 #: erpnext/accounts/doctype/dunning/dunning.json
 #: erpnext/accounts/doctype/journal_entry/journal_entry.js:722
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2328
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2340
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/pos_invoice_reference/pos_invoice_reference.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:36
@@ -20535,7 +20539,7 @@ msgstr "Ajustements de TVA déductible"
 msgid "Deductible VAT"
 msgstr "TVA déductible"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2574
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2611
 msgid "Deduction"
 msgstr "Déduction"
 
@@ -20650,7 +20654,7 @@ msgstr "nomenclature par Défaut"
 msgid "Default BOM ({0}) must be active for this item or its template"
 msgstr "nomenclature par défaut ({0}) doit être actif pour ce produit ou son modèle"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2273
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2356
 #, python-brace-format
 msgid "Default BOM for {0} not found"
 msgstr "nomenclature par défaut {0} introuvable"
@@ -20660,7 +20664,7 @@ msgstr "nomenclature par défaut {0} introuvable"
 msgid "Default BOM not found for FG Item {0}"
 msgstr "Aucune nomenclature par défaut n'a été trouvée pour le produit fini {0}"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2270
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2353
 #, python-brace-format
 msgid "Default BOM not found for Item {0} and Project {1}"
 msgstr "La nomenclature par défaut n'a pas été trouvée pour l'Article {0} et le Projet {1}"
@@ -22676,11 +22680,11 @@ msgstr "Différence (D - C)"
 msgid "Difference Account"
 msgstr "Compte d'écart"
 
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:167
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:168
 msgid "Difference Account in Items Table"
 msgstr "Compte d'écart dans la table des articles"
 
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:156
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:157
 msgid "Difference Account must be a Asset/Liability type account (Temporary Opening), since this Stock Entry is an Opening Entry"
 msgstr "Le compte d'écart doit être un compte de type Actif/Passif (ouverture temporaire), car ce mouvement de stock est une écriture d'ouverture"
 
@@ -23924,8 +23928,8 @@ msgstr "Montant de l'acompte"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1477
 #: erpnext/patches/dokos/v4_0/add_down_payment_invoice_heading.py:8
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:321
-#: erpnext/tests/test_dokos_specificities.py:732
-#: erpnext/tests/test_dokos_specificities.py:735
+#: erpnext/tests/test_dokos_specificities.py:933
+#: erpnext/tests/test_dokos_specificities.py:936
 msgid "Down Payment Invoice"
 msgstr "Facture d'acompte"
 
@@ -24116,7 +24120,7 @@ msgstr "Dt/Ct"
 #: erpnext/accounts/doctype/dunning/dunning.json
 #: erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json
 #: erpnext/accounts/doctype/invoice_discounting/invoice_discounting_list.js:5
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2629
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2666
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/accounts/doctype/payment_request/payment_request.json
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json
@@ -25850,7 +25854,7 @@ msgstr "Entrez les unités de stock d'ouverture."
 msgid "Enter the quantity of the Item that will be manufactured from this Bill of Materials."
 msgstr "Entrez la quantité de l'article qui sera fabriqué à partir de cette nomenclature."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1222
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1233
 msgid "Enter the quantity to manufacture. Raw material Items will be fetched only when this is set."
 msgstr "Saisissez la quantité à fabriquer. Les articles de matières premières ne seront récupérés que si cette option est activée."
 
@@ -25893,7 +25897,7 @@ msgstr "Type d'entité"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.js:139
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:272
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2618
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2655
 msgid "Entry set as reconciled"
 msgstr "Ecriture considérée comme rapprochée"
 
@@ -26158,6 +26162,10 @@ msgstr "Rôle d'approbateur de budget exceptionnel"
 msgid "Excess Disassembly"
 msgstr "Désassemblage excédentaire"
 
+#: erpnext/stock/doctype/stock_entry/stock_entry_handler/material_transfer.py:250
+msgid "Excess Material Transfer"
+msgstr "Transfert de matière excédentaire"
+
 #: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.js:55
 msgid "Excess Materials Consumed"
 msgstr "Matériel excédentaire consommé"
@@ -26309,7 +26317,7 @@ msgstr "Le taux de change est obligatoire"
 msgid "Exchange Rate must be same as {0} {1} ({2})"
 msgstr "Taux de change doit être le même que {0} {1} ({2})"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2382
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2399
 msgid "Exchange rate"
 msgstr "Taux de change"
 
@@ -26711,7 +26719,7 @@ msgstr "Expérimental"
 msgid "Expired"
 msgstr "Expiré"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:310
+#: erpnext/stock/doctype/pick_list/pick_list.py:312
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:505
 msgid "Expired Batches"
 msgstr "Lots expirés"
@@ -26965,11 +26973,11 @@ msgstr "File d'attente FIFO (quantité, taux)"
 msgid "FIFO/LIFO Queue"
 msgstr "File d'attente FIFO/LIFO"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2654
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2691
 msgid "FX & deductions"
 msgstr "Devises & déductions"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2674
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2711
 msgid "FX / deductions"
 msgstr "Devises / déductions"
 
@@ -27827,7 +27835,7 @@ msgstr "Entrepôt de produits finis"
 msgid "Finished Goods based Operating Cost"
 msgstr "Coûts d'exploitation du produit fini"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:889
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:914
 #, python-brace-format
 msgid "Finished Item {0} does not match with Work Order {1}"
 msgstr "Les articles terminés {0} ne correspondent pas avec l'ordre de travail {1}"
@@ -28273,12 +28281,12 @@ msgstr "Entrepôt Source"
 msgid "For Work Order"
 msgstr "Pour l'ordre de travail"
 
-#: erpnext/controllers/status_updater.py:310
+#: erpnext/controllers/status_updater.py:311
 #, python-brace-format
 msgid "For an item {0}, quantity must be negative number"
 msgstr "Pour l'article {0}, la quantité doit être un nombre négatif"
 
-#: erpnext/controllers/status_updater.py:307
+#: erpnext/controllers/status_updater.py:308
 #, python-brace-format
 msgid "For an item {0}, quantity must be positive number"
 msgstr "Pour un article {0}, la quantité doit être un nombre positif"
@@ -28318,7 +28326,7 @@ msgstr "Pour chaque fournisseur"
 msgid "For item <b>{0}</b>, only <b>{1}</b> asset have been created or linked to <b>{2}</b>. Please create or link <b>{3}</b> more asset with the respective document."
 msgstr "Pour l'article <b>{0}</b>, seules <b>{1}</b> immobilisation(s) ont été créées ou liées à <b>{2}</b>. Veuillez créer ou lier <b>{3}</b> immobilisation(s) supplémentaire(s) au document correspondant."
 
-#: erpnext/controllers/status_updater.py:321
+#: erpnext/controllers/status_updater.py:322
 #, python-brace-format
 msgid "For item {0}, rate must be a positive number. To Allow negative rates, enable {1} in {2}"
 msgstr "Le prix de l'article {0} doit être un nombre positif. Pour permettre les prix négatifs, activez {1} dans les {2}"
@@ -28339,7 +28347,7 @@ msgstr "Pour les anciens numéros de série, ne pas récupérer le taux entrant 
 msgid "For operation {0} at row {1}, please add raw materials or set a BOM against it."
 msgstr "Pour l'opération {0} à la ligne {1}, veuillez ajouter des matières premières ou définir une nomenclature."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2688
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2759
 #, python-brace-format
 msgid "For operation {0}: Quantity ({1}) can not be greater than pending quantity({2})"
 msgstr "Pour l'opération {0} : La quantité ({1}) ne peut être supérieure à la quantité en attente ({2})."
@@ -28358,7 +28366,7 @@ msgstr "Pour le projet - {0}, mettez à jour votre statut"
 msgid "For projected and forecast quantities, the system will consider all child warehouses under the selected parent warehouse."
 msgstr "Pour les quantités projetées et prévues, le système considérera tous les entrepôts enfants sous l'entrepôt parent sélectionné."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:921
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:946
 #, python-brace-format
 msgid "For quantity {0} should not be greater than allowed quantity {1}"
 msgstr "La quantité {0} ne devrait pas être supérieure à la quantité autorisée {1}"
@@ -29852,7 +29860,7 @@ msgstr "Naviguez rapidement dans le système grâce aux raccourcis clavier"
 msgid "Get documents"
 msgstr "Obtenir les documents"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2736
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2773
 msgid "Get invoices"
 msgstr "Récupérer les factures"
 
@@ -29886,7 +29894,7 @@ msgstr "Récupérer les factures"
 msgid "Get items from"
 msgstr "Obtenir des articles de"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2756
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2793
 msgid "Get orders"
 msgstr "Récupérer les commandes"
 
@@ -29988,7 +29996,7 @@ msgstr "Bien en transit"
 msgid "Goods Transferred"
 msgstr "Bien transférés"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1406
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1431
 #, python-brace-format
 msgid "Goods are already received against the outward entry {0}"
 msgstr "Biens déjà reçus pour l'écriture sortante {0}"
@@ -31027,7 +31035,7 @@ msgstr "Heures passées"
 msgid "How Pricing Rule is applied?"
 msgstr "Comment la règle de tarification est-elle appliquée ?"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2308
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2315
 msgid "How are you paying?"
 msgstr "Comment souhaitez-vous payer ?"
 
@@ -31047,7 +31055,7 @@ msgstr "A quelle fréquence ?"
 msgid "How many units of the final product this BOM makes."
 msgstr "Nombre d'unités du produit final que cette nomenclature produit."
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2369
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2386
 msgid "How much?"
 msgstr "Combien ?"
 
@@ -31564,7 +31572,7 @@ msgstr "Si défini, le système n'utilise pas l'e-mail de l'utilisateur ou le co
 msgid "If specified, placing an order will only be possible if the shipping address is one of the pick-up locations."
 msgstr "Si non-vide, passer une commande ne sera possible que si l'adresse de livraison fait partie des points de retrait précisés."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1255
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1266
 msgid "If the BOM results in Scrap material, the Scrap Warehouse needs to be selected."
 msgstr "Si la nomenclature donne lieu à un rebut, l'entrepôt de rebut doit être sélectionné."
 
@@ -31592,7 +31600,7 @@ msgstr "Si ce journal est désactivé, il ne sera plus utilisé."
 msgid "If the reorder check is set at the Group warehouse level, the available quantity becomes the sum of the projected quantities of all its child warehouses."
 msgstr "Si la vérification de réapprovisionnement est définie au niveau de l'entrepôt de groupe, la quantité disponible devient la somme des quantités projetées de tous ses entrepôts enfants."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1274
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1285
 msgid "If the selected BOM has Operations mentioned in it, the system will fetch all Operations from BOM, these values can be changed."
 msgstr "Si la nomenclature sélectionnée contient des opérations, le système récupère toutes les opérations de la nomenclature, ces valeurs peuvent être modifiées."
 
@@ -32917,8 +32925,8 @@ msgstr "Rapport de valeur du stock incorrect"
 msgid "Incorrect Type of Transaction"
 msgstr "Type de transaction incorrect"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:190
-#: erpnext/stock/doctype/pick_list/pick_list.py:214
+#: erpnext/stock/doctype/pick_list/pick_list.py:192
+#: erpnext/stock/doctype/pick_list/pick_list.py:216
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:157
 msgid "Incorrect Warehouse"
 msgstr "Entrepôt incorrect"
@@ -33196,7 +33204,7 @@ msgstr "Note d'Installation"
 msgid "Installation Note Item"
 msgstr "Article Remarque d'Installation"
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:688
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:700
 #, python-brace-format
 msgid "Installation Note {0} has already been submitted"
 msgstr "Note d'Installation {0} à déjà été sousmise"
@@ -33262,9 +33270,10 @@ msgid "Insufficient Permissions"
 msgstr "Autorisations insuffisantes"
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:471
-#: erpnext/stock/doctype/pick_list/pick_list.py:148
-#: erpnext/stock/doctype/pick_list/pick_list.py:166
-#: erpnext/stock/doctype/pick_list/pick_list.py:1106
+#: erpnext/manufacturing/utils.py:37
+#: erpnext/stock/doctype/pick_list/pick_list.py:150
+#: erpnext/stock/doctype/pick_list/pick_list.py:168
+#: erpnext/stock/doctype/pick_list/pick_list.py:1136
 #: erpnext/stock/serial_batch_bundle.py:1242
 #: erpnext/stock/stock_ledger.py:1700
 #: erpnext/stock/stock_ledger.py:2178
@@ -33507,7 +33516,7 @@ msgstr "Transferts internes"
 msgid "Internal Work History"
 msgstr "Historique de Travail Interne"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2315
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2323
 msgid "Internal transfer"
 msgstr "Transfert interne"
 
@@ -33740,7 +33749,7 @@ msgstr "Programme non valide"
 msgid "Invalid Selling Price"
 msgstr "Prix de vente invalide"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:964
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:989
 msgid "Invalid Serial and Batch Bundle"
 msgstr "Lot série et lot invalide"
 
@@ -36317,7 +36326,7 @@ msgstr "Article et entrepôt"
 msgid "Item and Warranty Details"
 msgstr "Détails de l'Article et de la Garantie"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry_handler/material_transfer.py:380
+#: erpnext/stock/doctype/stock_entry/stock_entry_handler/material_transfer.py:440
 #, python-brace-format
 msgid "Item for row {0} does not match Material Request"
 msgstr "L'article à ligne {0} ne correspond pas à la demande de matériel"
@@ -36352,7 +36361,7 @@ msgstr "Opération de l'article"
 msgid "Item qty can not be updated as raw materials are already processed."
 msgstr "La qté de matériel ne peut pas être mise à jour car les matières premières ont déjà été utilisées."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:612
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:637
 #, python-brace-format
 msgid "Item rate has been updated to zero as Allow Zero Valuation Rate is checked for item {0}"
 msgstr "Le taux de valorisation de l'article a été mis à 0 car la case 'Autoriser un taux de valorisation égal à 0' est cochée pour l'article {0}"
@@ -36496,7 +36505,7 @@ msgstr "L'article {0} n'est pas un article de sous-traitance"
 msgid "Item {0} is not a template item."
 msgstr "L'article {0} n'est pas un article modèle."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1329
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1354
 #, python-brace-format
 msgid "Item {0} is not active or end of life has been reached"
 msgstr "L'article {0} n'est pas actif ou sa fin de vie a été atteinte"
@@ -36737,7 +36746,7 @@ msgstr "Les articles héritent des taxes de leur groupe d'articles sauf s'ils d�
 msgid "Items not found."
 msgstr "Articles non trouvés."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:608
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:633
 #, python-brace-format
 msgid "Items rate has been updated to zero as Allow Zero Valuation Rate is checked for the following items: {0}"
 msgstr "Le prix unitaire de l'article a été remis à zéro, car le champ 'Autoriser un taux de valorisation égal à zéro' est cochée pour les articles suivants: {0}"
@@ -36910,7 +36919,7 @@ msgstr "Carte de travail et planification de capacité"
 msgid "Job Card {0} has been completed"
 msgstr "Carte de travail {0} créée"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1946
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1942
 #, python-brace-format
 msgid "Job Card {0} is already submitted"
 msgstr "La fiche de travail {0} est déjà validée"
@@ -36989,7 +36998,7 @@ msgstr "Nom du sous-traitant"
 msgid "Job Worker Warehouse"
 msgstr "Entrepôt du sous-traitant"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2743
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2814
 #, python-brace-format
 msgid "Job card {0} created"
 msgstr "Carte de travail {0} créée"
@@ -38075,7 +38084,7 @@ msgstr "Clair"
 msgid "Likes"
 msgstr "Aime"
 
-#: erpnext/controllers/status_updater.py:519
+#: erpnext/controllers/status_updater.py:520
 msgid "Limit Crossed"
 msgstr "Limite Dépassée"
 
@@ -39232,8 +39241,8 @@ msgstr "Une écriture manuelle ne peut pas être créée! Désactivez les écrit
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:710
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:727
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:735
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:752
 #: erpnext/stock/doctype/stock_entry_type/stock_entry_type.json
 #: erpnext/subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
@@ -39580,7 +39589,7 @@ msgstr "État Civil"
 msgid "Mark As Closed"
 msgstr "Fermer"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2634
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2671
 msgid "Mark this payment as reconciled"
 msgstr "Marquer ce paiement comme rapproché"
 
@@ -39712,7 +39721,7 @@ msgstr "Rapprocher et lettrer"
 msgid "Match or Create"
 msgstr "Rapprocher ou créer"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2388
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2405
 msgid "Match this payment to invoices, then confirm."
 msgstr "Associez ce paiement aux factures, puis confirmez."
 
@@ -39760,7 +39769,7 @@ msgstr "Consommation de matériel"
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Entry Type'
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:114
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:711
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:736
 #: erpnext/stock/doctype/stock_entry_type/stock_entry_type.json
 msgid "Material Consumption for Manufacture"
 msgstr "Consommation de matériaux pour la production"
@@ -40827,7 +40836,7 @@ msgstr "Filtres manquants"
 msgid "Missing Finance Book"
 msgstr "Livre comptable manquant"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:899
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:924
 msgid "Missing Finished Good"
 msgstr "Produit fini manquant"
 
@@ -40860,7 +40869,7 @@ msgstr "Ensemble de n° de série manquant"
 msgid "Missing Values Required"
 msgstr "Valeurs requises manquantes"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:174
+#: erpnext/stock/doctype/pick_list/pick_list.py:176
 msgid "Missing Warehouse"
 msgstr "Entrepôt manquant"
 
@@ -40879,7 +40888,7 @@ msgid "Missing required filter: {0}"
 msgstr "Filtre requis manquant : {0}"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1253
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1499
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1560
 msgid "Missing value"
 msgstr "Valeur manquante"
 
@@ -41018,7 +41027,7 @@ msgid "Mode of Payments"
 msgstr "Mode de paiement"
 
 #. Label of the mode_of_payment (Link) field in DocType 'Sepa Direct Debit'
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2329
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2341
 #: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.json
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationMatchingBox.vue:68
 msgid "Mode of payment"
@@ -41458,7 +41467,7 @@ msgstr "Impossible d'utiliser des journaux comptables différents dans la même 
 msgid "Multiple fiscal years exist for the date {0}. Please set company in Fiscal Year"
 msgstr "Plusieurs Exercices existent pour la date {0}. Veuillez définir la société dans l'Exercice"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:906
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:931
 msgid "Multiple items cannot be marked as finished item"
 msgstr "Plusieurs articles ne peuvent pas être notés comme des articles finis."
 
@@ -41467,7 +41476,7 @@ msgid "Music"
 msgstr "Musique"
 
 #. Label of the must_be_whole_number (Check) field in DocType 'UOM'
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1446
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1507
 #: erpnext/setup/doctype/uom/uom.json
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:267
 #: erpnext/utilities/transaction_base.py:687
@@ -42335,7 +42344,7 @@ msgstr "Éditeurs de Journaux"
 msgid "Newton"
 msgstr "Newton"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2274
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2281
 #: erpnext/www/book_appointment/index.html:33
 msgid "Next"
 msgstr "Suivant"
@@ -42730,8 +42739,8 @@ msgstr "Aucune facture liée"
 msgid "No invoice or order is available to request payment for."
 msgstr "Aucune facture ni commande n'est disponible pour demander un paiement."
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2432
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2747
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2450
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2784
 msgid "No invoices selected yet."
 msgstr "Aucune facture sélectionnée pour l'instant."
 
@@ -43291,9 +43300,9 @@ msgid "Not in Stock"
 msgstr "En Rupture de Stock"
 
 #: erpnext/buying/doctype/purchase_order/purchase_order.py:759
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2305
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2536
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2605
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2388
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2607
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2676
 #: erpnext/selling/doctype/sales_order/sales_order.py:1073
 #: erpnext/selling/doctype/sales_order/sales_order.py:2106
 #: erpnext/stock/doctype/item/item.py:1642
@@ -43324,7 +43333,7 @@ msgstr "Non utilisé"
 #: erpnext/stock/doctype/item/item.js:914
 #: erpnext/stock/doctype/item/item.py:690
 #: erpnext/stock/doctype/item_price/item_price.json
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:907
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:932
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1002
 #: erpnext/templates/pages/timelog_info.html:43
 msgid "Note"
@@ -43988,7 +43997,7 @@ msgstr "Seul le dépôt ou le retrait doit être non nul lors de l'application d
 msgid "Only one operation can have 'Is Final Finished Good' checked when 'Track Semi Finished Goods' is enabled."
 msgstr "Seule une opération peut avoir l'option 'Est le produit fini final' cochée lorsque 'Suivre les produits semi-finis' est activé."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:726
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:751
 #, python-brace-format
 msgid "Only one {0} entry can be created against the Work Order {1}"
 msgstr "Une seule écriture {0} peut être créée au titre de l'ordre de fabrication {1}"
@@ -44625,7 +44634,7 @@ msgstr "Numéro de ligne de l'opération"
 msgid "Operation Time"
 msgstr "Durée de l'opération"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1508
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1569
 #, python-brace-format
 msgid "Operation Time must be greater than 0 for Operation {0}"
 msgstr "La durée de l'opération doit être supérieure à 0 pour l'opération {0}"
@@ -45249,7 +45258,7 @@ msgstr "Sur AMC"
 msgid "Out of Order"
 msgstr "Hors service"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:635
+#: erpnext/stock/doctype/pick_list/pick_list.py:665
 msgid "Out of Stock"
 msgstr "Rupture de stock"
 
@@ -45329,7 +45338,7 @@ msgstr "Hors UE / Export"
 #. Label of the outstanding (Currency) field in DocType 'Payment Schedule'
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:815
 #: erpnext/accounts/doctype/overdue_payment/overdue_payment.json
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2743
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2780
 #: erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json
 #: erpnext/accounts/doctype/payment_schedule/payment_schedule.json
 #: erpnext/accounts/doctype/subscription/subscription.js:415
@@ -45474,7 +45483,7 @@ msgstr "Tolérance de prélèvement excédentaire (%)"
 msgid "Over Receipt"
 msgstr "Su-réception"
 
-#: erpnext/controllers/status_updater.py:524
+#: erpnext/controllers/status_updater.py:525
 #, python-brace-format
 msgid "Over Receipt/Delivery of {0} {1} ignored for item {2} because you have {3} role."
 msgstr "La sur-réception/livraison de {0} {1} a été ignorée pour l'article {2} car vous avez le rôle {3}."
@@ -45496,7 +45505,7 @@ msgstr "Trop prélevé"
 msgid "Overall Status"
 msgstr "Statut général"
 
-#: erpnext/controllers/status_updater.py:526
+#: erpnext/controllers/status_updater.py:527
 #, python-brace-format
 msgid "Overbilling of {0} {1} ignored for item {2} because you have {3} role."
 msgstr "La sur-facturation de {0} {1} a été ignorée pour l'article {2} car vous avez le rôle {3}."
@@ -46109,7 +46118,7 @@ msgstr "Bordereau de Colis"
 msgid "Packing Slip Item"
 msgstr "Article Emballé"
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:704
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:716
 msgid "Packing Slip(s) cancelled"
 msgstr "Bordereau(x) de Colis annulé(s)"
 
@@ -46274,12 +46283,12 @@ msgstr "Payé au type de compte"
 msgid "Paid amount + Write Off Amount can not be greater than Grand Total"
 msgstr "Le Montant payé + Montant Repris ne peut pas être supérieur au Total Général"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2371
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2388
 msgid "Paid from"
 msgstr "Payé depuis"
 
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:414
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2372
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2389
 msgid "Paid to"
 msgstr "Payé à"
 
@@ -46652,7 +46661,9 @@ msgid "Partially Reserved"
 msgstr "Partiellement réservé"
 
 #. Option for the 'Status' (Select) field in DocType 'Job Card'
+#. Option for the 'Status' (Select) field in DocType 'Pick List'
 #: erpnext/manufacturing/doctype/job_card/job_card.json
+#: erpnext/stock/doctype/pick_list/pick_list.json
 msgid "Partially Transferred"
 msgstr "Partiellement transféré"
 
@@ -46784,7 +46795,7 @@ msgstr "Parties par million"
 #: erpnext/accounts/doctype/journal_entry_template_account/journal_entry_template_account.json
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2017
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2121
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2357
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2374
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.json
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json
@@ -47100,7 +47111,7 @@ msgid "Party is required create a payment entry."
 msgstr "Le tiers est requis pour créer une écriture de paiement."
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2012
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2354
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2371
 msgid "Party type"
 msgstr "Type de tiers"
 
@@ -47186,7 +47197,7 @@ msgid "Paused"
 msgstr "En pause"
 
 #. Option for the 'Payment Type' (Select) field in DocType 'Payment Entry'
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2314
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2322
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 msgid "Pay"
 msgstr "Payer"
@@ -47209,7 +47220,7 @@ msgstr "Payer immédiatement"
 msgid "Pay now"
 msgstr "Payer maintenant"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2641
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2678
 msgid "Pay to"
 msgstr "Payer à"
 
@@ -47950,7 +47961,7 @@ msgstr "Erreur de déliaison de paiement"
 msgid "Payment against {0} {1} cannot be greater than Outstanding Amount {2}"
 msgstr "Paiement pour {0} {1} ne peut pas être supérieur à Encours {2}"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2713
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2750
 msgid "Payment allocation"
 msgstr "Affectation du paiement"
 
@@ -48018,7 +48029,7 @@ msgstr "Erreur de création d'une communication de demande de paiement"
 msgid "Payment request failed"
 msgstr "La demande paiement a échoué"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2228
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2235
 msgid "Payment steps"
 msgstr "Étapes de paiement"
 
@@ -48756,14 +48767,16 @@ msgstr "Numéro de téléphone"
 msgid "Pick List"
 msgstr "Liste de sélection"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:270
+#: erpnext/stock/doctype/pick_list/pick_list.py:272
 msgid "Pick List Incomplete"
 msgstr "Liste de sélection incomplète"
 
 #. Label of the pick_list_item (Data) field in DocType 'Delivery Note Item'
 #. Name of a DocType
+#. Label of the pick_list_item (Link) field in DocType 'Stock Entry Detail'
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
 #: erpnext/stock/doctype/pick_list_item/pick_list_item.json
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
 msgid "Pick List Item"
 msgstr "Article de liste de sélection"
 
@@ -48802,7 +48815,7 @@ msgstr "Sélectionner un n° de série / lot"
 msgid "Pick the documents that match the selected transaction"
 msgstr "Sélectionnez les documents correspondant à la transaction sélectionnée"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2308
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2315
 msgid "Pick the kind of payment, then the basics."
 msgstr "Choisissez le type de paiement, puis les informations de base."
 
@@ -49145,7 +49158,7 @@ msgstr "Atelier"
 msgid "Plants and Machineries"
 msgstr "Usines et machines"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:633
+#: erpnext/stock/doctype/pick_list/pick_list.py:663
 msgid "Please Restock Items and Update the Pick List to continue. To discontinue, cancel the Pick List."
 msgstr "Pour continuer, veuillez réapprovisionner les articles et mettre à jour la liste de sélection. Pour arrêter, annulez la liste de sélection."
 
@@ -49465,7 +49478,7 @@ msgstr "Veuillez activer l'option : Applicable sur la base de l'enregistrement d
 msgid "Please enable Applicable on Purchase Order and Applicable on Booking Actual Expenses"
 msgstr "Veuillez activer les options : Applicable sur la base des bons de commande d'achat et Applicable sur la base des bons de commande d'achat"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:321
+#: erpnext/stock/doctype/pick_list/pick_list.py:323
 msgid "Please enable Use Old Serial / Batch Fields to make bundle"
 msgstr "Veuillez activer Utiliser les anciens champs Numéro de série / Numéro de lot pour faire un ensemble"
 
@@ -49508,7 +49521,7 @@ msgstr "Veuillez vous assurer que le compte {} est un compte de bilan."
 msgid "Please ensure {} account {} is a Receivable account."
 msgstr "Veuillez vous assurer que le compte {} {} est un compte débiteur."
 
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:141
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:142
 #, python-brace-format
 msgid "Please enter <b>Difference Account</b> or set default <b>Stock Adjustment Account</b> for company {0}"
 msgstr "Veuillez sélectionner un <b>compte d'écart</b> ou définir un <b>compte de variation du stock</b> par défaut pour la société {0}"
@@ -49942,7 +49955,7 @@ msgstr "Veuillez sélectionner la Date de Début et Date de Fin pour l'Article {
 msgid "Please select Stock Asset Account"
 msgstr "Veuillez sélectionner le compte d'actif de stock"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:825
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:850
 #, python-brace-format
 msgid "Please select Subcontracting Order instead of Purchase Order {0}"
 msgstr "Veuillez sélectionner un ordre de sous-traitance au lieu de la commande fournisseur {0}"
@@ -49957,7 +49970,7 @@ msgid "Please select a BOM"
 msgstr "Veuillez sélectionner une nomenclature"
 
 #: erpnext/accounts/party.py:450
-#: erpnext/stock/doctype/pick_list/pick_list.py:1732
+#: erpnext/stock/doctype/pick_list/pick_list.py:1779
 msgid "Please select a Company"
 msgstr "Veuillez sélectionner une Société"
 
@@ -54379,7 +54392,7 @@ msgstr "Qté par unité"
 msgid "Qty To Manufacture"
 msgstr "Quantité à produire"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1443
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1504
 #, python-brace-format
 msgid "Qty To Manufacture ({0}) cannot be a fraction for the UOM {2}. To allow this, disable '{1}' in the UOM {2}."
 msgstr "La qté réservée ({0}) ne peut pas être une fraction. Pour le permettre, désactivez '{1}' dans l'unité de mesure {2}"
@@ -54456,7 +54469,7 @@ msgstr "Quantité en unité de mesure de stock"
 msgid "Qty of Finished Goods Item"
 msgstr "Qté d'articles de produits finis"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:679
+#: erpnext/stock/doctype/pick_list/pick_list.py:709
 msgid "Qty of Finished Goods Item should be greater than 0."
 msgstr "La Qté de l'article des produits finis doit être supérieure à 0."
 
@@ -55101,12 +55114,12 @@ msgstr "Quantité doit être supérieure à 0"
 msgid "Quantity to Manufacture"
 msgstr "Quantité à produire"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2681
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2752
 #, python-brace-format
 msgid "Quantity to Manufacture can not be zero for the operation {0}"
 msgstr "La quantité à produire ne peut pas être zéro pour l'opération {0}"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1434
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1495
 msgid "Quantity to Manufacture must be greater than 0."
 msgstr "La quantité à produire doit être supérieur à 0."
 
@@ -56194,14 +56207,14 @@ msgid "Receivables"
 msgstr "Créances"
 
 #. Option for the 'Payment Type' (Select) field in DocType 'Payment Entry'
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2313
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2321
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js:153
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js:171
 msgid "Receive"
 msgstr "Recevoir"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2641
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2678
 msgid "Receive from"
 msgstr "Reçu de"
 
@@ -56317,7 +56330,7 @@ msgstr "Quantité reçue"
 msgid "Received Stock Entries"
 msgstr "Ecritures de stocks reçus"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2383
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2400
 msgid "Received amount"
 msgstr "Montant reçu"
 
@@ -57133,7 +57146,7 @@ msgstr "Ligne de Référence #"
 msgid "Reference Type"
 msgstr "Type de référence"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2397
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2414
 msgid "Reference date"
 msgstr "Date de référence"
 
@@ -57167,7 +57180,7 @@ msgstr "La référence correspond à la transaction sélectionnée"
 msgid "Reference matches the selected transaction partially"
 msgstr "La référence correspond partiellement à la transaction sélectionnée"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2396
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2413
 msgid "Reference number"
 msgstr "Numéro de référence"
 
@@ -57524,7 +57537,6 @@ msgstr "Remarques:"
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:872
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:1406
 #: banking/src/components/features/BankReconciliation/Rules/RuleForm.tsx:731
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2441
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:793
 msgid "Remove"
 msgstr "Supprimer"
@@ -59719,6 +59731,11 @@ msgstr "Ligne #{0} : Il n'est pas possible de définir le taux si le montant fac
 msgid "Row #{0}: Cannot transfer more than Required Qty {1} for Item {2} against Job Card {3}"
 msgstr "Ligne #{0} : Impossible de transférer plus que la quantité demandée {1} pour l'article {2} en contrepartie de la carte de travail {3}"
 
+#: erpnext/stock/doctype/stock_entry/stock_entry_handler/material_transfer.py:241
+#, python-brace-format
+msgid "Row #{0}: Cannot transfer {1} {2} of Item {3}. Maximum transferable quantity is {4} {2}."
+msgstr "Ligne #{0} : Impossible de transférer {1} {2} de l'article {3}. La quantité maximale transférable est de {4} {2}."
+
 #: erpnext/selling/doctype/product_bundle/product_bundle.py:93
 #, python-brace-format
 msgid "Row #{0}: Child Item should not be a Product Bundle. Please remove Item {1} and Save"
@@ -59870,7 +59887,7 @@ msgstr "Ligne #{0} : L'article produit fini {1} ne peut pas être ajouté dans l
 msgid "Row #{0}: Finished Good Item {1} must be a sub-contracted item"
 msgstr "Ligne #{0} : L'article produit fini {1} doit être un article de sous-traitance"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:388
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:413
 #, python-brace-format
 msgid "Row #{0}: Finished Good must be {1}"
 msgstr "Ligne #{0} : Le produit fini doit être {1}"
@@ -60271,7 +60288,7 @@ msgstr "Ligne #{0}: Le statut est obligatoire"
 msgid "Row #{0}: Status must be {1} for Invoice Discounting {2}"
 msgstr "Ligne #{0} : Le statut doit être {1} pour l'affacturage client {2}"
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:490
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:502
 #, python-brace-format
 msgid "Row #{0}: Stock Delivered But Not Billed account cannot be used for items linked to a Sales Invoice"
 msgstr "Ligne #{0} : Le compte Stock livré mais non facturé ne peut pas être utilisé pour les articles liés à une facture de vente"
@@ -60296,7 +60313,7 @@ msgstr "Ligne #{0}: Le stock ne peut pas être réservé dans le groupe d'entrep
 msgid "Row #{0}: Stock is already reserved for the Item {1}."
 msgstr "Ligne #{0}: Le stock est déjà réservé pour l'article {1}."
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:602
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:614
 #, python-brace-format
 msgid "Row #{0}: Stock is reserved for item {1} in warehouse {2}."
 msgstr "Ligne #{0}: Le stock est réservé pour l'article {1} dans l'entrepôt {2}"
@@ -60527,7 +60544,7 @@ msgstr "Ligne #{}: La facture originale {} lié à la facture d'avoir {} n'est p
 msgid "Row #{}: You cannot add positive quantities in a return invoice. Please remove item {} to complete the return."
 msgstr "Ligne #{}: vous ne pouvez pas ajouter de quantités positives dans un avoir. Veuillez supprimer l'article {} pour enregister l'avoir."
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:237
+#: erpnext/stock/doctype/pick_list/pick_list.py:239
 #, python-brace-format
 msgid "Row #{}: item {} has been picked already."
 msgstr "Ligne #{} : l'article {} a déjà été prélevé."
@@ -60567,7 +60584,7 @@ msgstr "Ligne {0}"
 msgid "Row {0} : Operation is required against the raw material item {1}"
 msgstr "Ligne {0}: l'opération est requise pour l'article de matière première {1}"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:268
+#: erpnext/stock/doctype/pick_list/pick_list.py:270
 #, python-brace-format
 msgid "Row {0} picked quantity is less than the required quantity, additional {1} {2} required."
 msgstr "La quantité prélevée à la ligne {0} est inférieure à la quantité requise, quantité supplémentaire {1} {2} supplémentaires sont nécessaires."
@@ -60612,7 +60629,7 @@ msgstr "Ligne {0} : Le montant alloué {1} doit être inférieur ou égal au mon
 msgid "Row {0}: Allocated amount {1} must be less than or equal to remaining payment amount {2}"
 msgstr "Ligne {0} : Le montant alloué {1} doit être inférieur ou égal au montant du paiement restant {2}."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:706
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:731
 #, python-brace-format
 msgid "Row {0}: As {1} is enabled, raw materials cannot be added to {2} entry. Use {3} entry to consume raw materials."
 msgstr "Ligne {0} : Comme {1} est activé, les matières premières ne peuvent pas être ajoutées à l'écriture {2}. Utilisez l'écriture {3} pour consommer les matières premières."
@@ -60789,7 +60806,7 @@ msgstr "Ligne {0} : La quantité de l'article {1} ne peut pas dépasser la quant
 msgid "Row {0}: Operation time should be greater than 0 for operation {1}"
 msgstr "Ligne {0} : Le temps d'opération doit être supérieur à 0 pour l'opération {1}"
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:659
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:671
 #, python-brace-format
 msgid "Row {0}: Packed Qty must be equal to {1} Qty."
 msgstr "Ligne {0}: La qté emballée doit être égale à la quantité de {1}"
@@ -60874,7 +60891,7 @@ msgstr "Ligne {0} : La facture d'achat {1} n'a pas d'impact sur le stock."
 msgid "Row {0}: Qty cannot be greater than {1} for the Item {2}."
 msgstr "Ligne {0}: La qté ne peut être supérieure à {1} pour l'article {2}."
 
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:190
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:191
 #, python-brace-format
 msgid "Row {0}: Qty in Stock UOM can not be zero."
 msgstr "Row {0} : La Qté en Stock UOM ne peut pas être zéro."
@@ -60924,7 +60941,7 @@ msgstr "Ligne {0} : La tâche {1} n'appartient pas au projet {2}."
 msgid "Row {0}: The entire expense amount for account {1} in {2} has already been allocated."
 msgstr "Ligne {0} : La totalité du montant des frais pour le compte {1} dans {2} a déjà été allouée."
 
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:103
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:104
 #, python-brace-format
 msgid "Row {0}: The item {1}, quantity must be positive number"
 msgstr "Ligne {0}: Pour l'article {1}, la quantité doit être un nombre positif"
@@ -60944,17 +60961,17 @@ msgstr "Rangée {0} : Pour définir la périodicité {1}, la différence entre l
 msgid "Row {0}: Transferred quantity cannot be greater than the requested quantity."
 msgstr "Ligne {0} : La quantité transférée ne peut pas être supérieure à la quantité demandée."
 
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:184
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:185
 #, python-brace-format
 msgid "Row {0}: UOM Conversion Factor is mandatory"
 msgstr "Ligne {0} : Facteur de Conversion nomenclature est obligatoire"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:173
+#: erpnext/stock/doctype/pick_list/pick_list.py:175
 #, python-brace-format
 msgid "Row {0}: Warehouse is required"
 msgstr "Ligne {0} : L'entrepôt est requis"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:183
+#: erpnext/stock/doctype/pick_list/pick_list.py:185
 #, python-brace-format
 msgid "Row {0}: Warehouse {1} is linked to company {2}. Please select a warehouse belonging to company {3}."
 msgstr "Ligne {0} : L'entrepôt {1} est lié à la société {2}. Veuillez sélectionner un entrepôt appartenant à la société {3}."
@@ -61605,7 +61622,7 @@ msgstr "Facture de vente n'a pas été créée par l'utilisateur {}."
 msgid "Sales Invoice mode is activated in POS. Please create Sales Invoice instead."
 msgstr "Mode de facture de vente activé dans le POS. Créez une facture de vente à la place."
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:679
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:691
 #, python-brace-format
 msgid "Sales Invoice {0} has already been submitted"
 msgstr "La Facture Vente {0} a déjà été transmise"
@@ -62500,7 +62517,7 @@ msgstr "Enregistrer les modifications et charger la nouvelle facture : Charger l
 msgid "Save Payment Entry"
 msgstr "Enregistrer l'écriture de paiement"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2283
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2290
 msgid "Save draft"
 msgstr "Enregistrer le brouillon"
 
@@ -63419,7 +63436,7 @@ msgstr "Sélectionnez le compte bancaire à réconcilier."
 msgid "Select the Default Workstation where the Operation will be performed. This will be fetched in BOMs and Work Orders."
 msgstr "Sélectionnez le poste de travail par défaut où l'opération sera effectuée. Ceci sera récupéré dans les nomenclatures et les bons de travail."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1210
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1221
 msgid "Select the Item to be manufactured."
 msgstr "Sélectionnez l'article à fabriquer."
 
@@ -64224,7 +64241,7 @@ msgstr "Série et Lot"
 #: erpnext/stock/doctype/pick_list_item/pick_list_item.json
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:963
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:988
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json
 #: erpnext/stock/doctype/stock_settings/stock_settings.js:156
@@ -64964,7 +64981,7 @@ msgstr "Mettre statut 'Fermé'"
 msgid "Set targets Item Group-wise for this Sales Person."
 msgstr "Définir des objectifs par Groupe d'articles pour ce Commercial"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1267
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1278
 msgid "Set the Planned Start Date (an Estimated Date at which you want the Production to begin)"
 msgstr "Définir la date de début planifiée (une date estimée à laquelle vous voulez que la production commence)"
 
@@ -65081,7 +65098,7 @@ msgid "Setting up company"
 msgstr "Paramétrage de la société"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1252
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1498
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1559
 #, python-brace-format
 msgid "Setting {0} is required"
 msgstr "Le paramètre {0} est requis"
@@ -65371,7 +65388,7 @@ msgstr "Type d'envoi"
 msgid "Shipment details"
 msgstr "Détails de l'envoi"
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:851
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:863
 msgid "Shipments"
 msgstr "Livraisons"
 
@@ -66047,7 +66064,7 @@ msgstr "Depuis"
 msgid "Since there are active depreciable assets under this category, the following accounts are required. <br><br>"
 msgstr "Puisqu'il existe des actifs amortissables actifs dans cette catégorie, les comptes suivants sont requis. <br><br>"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:501
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:526
 #, python-brace-format
 msgid "Since there is a process loss of {0} units for the finished good {1}, you should reduce the quantity by {0} units for the finished good {1} in the Items Table."
 msgstr "Puisqu'il y a une perte de processus de {0} unités pour l'article fini {1}, vous devez diminuer la quantité de {0} unités pour le produit fini {1} dans la table des articles."
@@ -66302,7 +66319,7 @@ msgstr "Nom de la Source"
 msgid "Source Stock Entry (Manufacture)"
 msgstr "Mouvement de stock source (fabrication)"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:521
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:546
 #, python-brace-format
 msgid "Source Stock Entry {0} belongs to Work Order {1}, not {2}. Please use a manufacture entry from the same Work Order."
 msgstr "Le mouvement de stock source {0} appartient à l'ordre de fabrication {1}, et non {2}. Veuillez utiliser une écriture de fabrication du même ordre de fabrication."
@@ -67443,10 +67460,6 @@ msgstr "Article de mouvement de stock"
 msgid "Stock Entry Type"
 msgstr "Type d'écriture de stock"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:1536
-msgid "Stock Entry has been already created against this Pick List"
-msgstr "Une écriture de stock a déjà été créée pour cette liste de sélection"
-
 #: erpnext/stock/doctype/batch/batch.js:138
 #, python-brace-format
 msgid "Stock Entry {0} created"
@@ -67736,7 +67749,7 @@ msgstr "Ecritures de réservation de stock annulées"
 
 #: erpnext/controllers/subcontracting_inward_controller.py:1042
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:2272
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2153
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2236
 #: erpnext/selling/doctype/sales_order/sales_order.py:911
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1773
 msgid "Stock Reservation Entries Created"
@@ -67765,7 +67778,7 @@ msgstr "L'écriture de réservation de stock ne peut pas être mise à jour car 
 msgid "Stock Reservation Entry created against a Pick List cannot be updated. If you need to make changes, we recommend canceling the existing entry and creating a new one."
 msgstr "Une écriture de réservation de stock créée au titre d'une liste de prélèvement ne peut pas être mise à jour. Si vous devez apporter des modifications, nous vous recommandons d'annuler l'écriture existante et d'en créer une nouvelle."
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:612
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:624
 msgid "Stock Reservation Warehouse Mismatch"
 msgstr "Incohérence d'entrepôt lié à la réservation de stock"
 
@@ -68190,7 +68203,7 @@ msgstr "Arrêter l'abonnement"
 msgid "Stopped"
 msgstr "Arrêté"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1106
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1167
 msgid "Stopped Work Order cannot be cancelled, Unstop it first to cancel"
 msgstr "Un ordre de travail arrêté ne peut être annulé, Re-démarrez le pour pouvoir l'annuler"
 
@@ -68722,7 +68735,7 @@ msgstr "Valider la facture automatiquement"
 msgid "Submit Journal entries"
 msgstr "Valider les écritures de journal"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2287
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2294
 msgid "Submit payment"
 msgstr "Valider le paiement"
 
@@ -68755,7 +68768,7 @@ msgstr "Validez votre devis"
 #. Option for the 'Status' (Select) field in DocType 'Material Request'
 #. Option for the 'Status' (Select) field in DocType 'Shipment'
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2629
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2666
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
@@ -70291,7 +70304,7 @@ msgstr "Erreur de réservation dans l'entrepôt cible"
 msgid "Target Warehouse for Finished Good must be same as Finished Good Warehouse {1} in Work Order {2} linked to the Subcontracting Inward Order."
 msgstr "L'entrepôt cible pour le produit fini doit être identique à l'entrepôt de produits finis {1} dans l'ordre de travail {2} lié à la commande de sous-traitance entrante."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:794
+#: erpnext/manufacturing/doctype/work_order/work_order.py:855
 msgid "Target Warehouse is required before Submit"
 msgstr "L'entrepôt cible doit être renseigné avant de valider"
 
@@ -71707,11 +71720,11 @@ msgstr "La demande de paiement {0} a déjà été réglée, il n'est pas possibl
 msgid "The Payment Term at row {0} is possibly a duplicate."
 msgstr "Le délai de paiement à la ligne {0} est probablement un doublon."
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:346
+#: erpnext/stock/doctype/pick_list/pick_list.py:348
 msgid "The Pick List having Stock Reservation Entries cannot be updated. If you need to make changes, we recommend canceling the existing Stock Reservation Entries before updating the Pick List."
 msgstr "La liste de prélèvement comportant des écritures de réservation de stock ne peut pas être mise à jour. Si vous devez apporter des modifications, nous vous recommandons d'annuler les écritures de réservation de stock existantes avant de mettre à jour la liste de prélèvement."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1455
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1480
 #: erpnext/stock/doctype/stock_entry/stock_entry_handler/manufacturing.py:127
 msgid "The Process Loss Qty has reset as per job cards Process Loss Qty"
 msgstr "La quantité de perte de process a été réinitialisée sur la base de la qté de perte de process des cartes de travail."
@@ -71721,7 +71734,7 @@ msgstr "La quantité de perte de process a été réinitialisée sur la base de 
 msgid "The Sales Person is linked with {0}"
 msgstr "Le commercial est lié à {0}"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:211
+#: erpnext/stock/doctype/pick_list/pick_list.py:213
 #, python-brace-format
 msgid "The Serial No at Row #{0}: {1} is not available in warehouse {2}."
 msgstr "Le numéro de série à la ligne #{0} : {1} n'est pas disponible dans l'entrepôt {2}."
@@ -71731,7 +71744,7 @@ msgstr "Le numéro de série à la ligne #{0} : {1} n'est pas disponible dans l'
 msgid "The Serial No {0} is reserved against the {1} {2} and cannot be used for any other transaction."
 msgstr "Le numéro de série {0} est réservé au titre de {1} {2} et ne peut être utilisé pour aucune autre transaction."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:962
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:987
 #, python-brace-format
 msgid "The Serial and Batch Bundle {0} is not valid for this transaction. The 'Type of Transaction' should be 'Outward' instead of 'Inward' in Serial and Batch Bundle {0}"
 msgstr "Le lot série et lot {0} n'est pas valide pour cette transaction. Le « Type de transaction » doit être « Sortie » au lieu de « Entrée » dans le lot série et lot {0}"
@@ -71751,7 +71764,7 @@ msgstr "Le numéro de TVA enregistré dans ce document ne correspond pas au num�
 msgid "The account head under Liability or Equity, in which Profit/Loss will be booked"
 msgstr "Le titre du compte de Passif ou de Capitaux propres, dans lequel les Bénéfices/Pertes seront comptabilisés"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2369
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2386
 msgid "The accounts are filled in for you — adjust if needed."
 msgstr "Les comptes sont pré-remplis pour vous — ajustez si nécessaire."
 
@@ -71824,7 +71837,7 @@ msgstr "Le format de date détecté dans le fichier de relevé. Il est utilisé 
 msgid "The date of the transaction"
 msgstr "La date de la transaction"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1215
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1226
 msgid "The default BOM for that item will be fetched by the system. You can also change the BOM."
 msgstr "La nomenclature par défaut pour cet élément sera récupérée par le système. Vous pouvez également modifier la nomenclature."
 
@@ -71900,7 +71913,7 @@ msgstr "Les factures d'achat suivantes ne sont pas validées :"
 msgid "The following assets have failed to automatically post depreciation entries: {0}"
 msgstr "La comptabilisation automatique des écritures d'amortissement des actifs suivants a échoué: {0}"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:309
+#: erpnext/stock/doctype/pick_list/pick_list.py:311
 #, python-brace-format
 msgid "The following batches are expired, please restock them: <br> {0}"
 msgstr "Les lots suivants sont expirés, veuillez les réapprovisionner : <br> {0}"
@@ -72306,15 +72319,15 @@ msgstr "La valeur de {0} diffère entre les articles {1} et {2}"
 msgid "The value {0} is already assigned to an existing Item {1}."
 msgstr "La valeur {0} est déjà attribuée à l'article existant {1}"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1243
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1254
 msgid "The warehouse where you store finished Items before they are shipped."
 msgstr "L'entrepôt où vous stockez les articles finis avant qu'ils ne soient expédiés."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1236
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1247
 msgid "The warehouse where you store your raw materials. Each required item can have a separate source warehouse. Group warehouse also can be selected as source warehouse. On submission of the Work Order, the raw materials will be reserved in these warehouses for production usage."
 msgstr "L'entrepôt où vous stockez vos matières premières. Chaque article requis peut avoir un entrepôt source distinct. L'entrepôt de groupe peut également être sélectionné comme entrepôt source. Lors de la soumission de l'ordre de travail, les matières premières seront réservées dans ces entrepôts pour la production."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1248
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1259
 msgid "The warehouse where your Items will be transferred when you begin production. Group Warehouse can also be selected as a Work in Progress warehouse."
 msgstr "L'entrepôt où vos articles seront transférés lorsque vous commencerez la production. L'entrepôt de groupe peut également être sélectionné comme entrepôt de travail en cours."
 
@@ -72448,7 +72461,7 @@ msgstr "Aucun lot n'a été trouvé pour {0}: {1}"
 msgid "There is one unreconciled transaction before {0}."
 msgstr "Il y a une transaction non rapprochée avant le {0}."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:898
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:923
 msgid "There must be atleast 1 Finished Good in this Stock Entry"
 msgstr "Il doit y avoir au moins 1 produit fini dans cette entrée."
 
@@ -72615,7 +72628,7 @@ msgstr "Cela couvre toutes les fiches d'Évaluation liées à cette Configuratio
 msgid "This description will be displayed if this mode of payment is not linked with a payment gateway"
 msgstr "La description sera affichée si ce mode de paiement n'est pas lié avec une passerelle de paiement."
 
-#: erpnext/controllers/status_updater.py:509
+#: erpnext/controllers/status_updater.py:510
 #, python-brace-format
 msgid "This document is over limit by a/an {0} of {1} for item {4}. Are you making another {3} against the same {2}?"
 msgstr "Ce document excède la limite de/d'un {0} de {1} pour l'article {4}. Faites-vous un·e autre {3} pour le même {2} ?"
@@ -72737,7 +72750,7 @@ msgstr "Ceci est considéré comme dangereux d'un point de vue comptable."
 msgid "This is done to handle accounting for cases when Purchase Receipt is created after Purchase Invoice"
 msgstr "Cela sert à gérer comptablement les cas de réceptions créées après la facture d'achat"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1229
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1240
 msgid "This is enabled by default. If you want to plan materials for sub-assemblies of the Item you're manufacturing leave this enabled. If you plan and manufacture the sub-assemblies separately, you can disable this checkbox."
 msgstr "Cette option est activée par défaut. Si vous voulez planifier les matériaux pour les sous-ensembles de l'article que vous fabriquez, laissez cette option activée. Si vous planifiez et fabriquez les sous-ensembles séparément, vous pouvez désactiver cette case à cocher."
 
@@ -73776,15 +73789,15 @@ msgstr "Pour ajouter des opérations, cochez la case \"Avec opérations\"."
 msgid "To add subcontracted Item's raw materials if include exploded items is disabled."
 msgstr "Pour ajouter les matières premières de l'élément sous-traité si l'option \"inclure les éléments éclatés\" est désactivée."
 
-#: erpnext/controllers/status_updater.py:502
+#: erpnext/controllers/status_updater.py:503
 msgid "To allow over billing, update \"Over Billing Allowance\" in Accounts Settings or the Item."
 msgstr "Pour autoriser la sur-facturation, mettez à jour la 'Tolérance à la facturation (&#37;)' dans les paramètres de comptabilité ou l'article"
 
-#: erpnext/controllers/status_updater.py:495
+#: erpnext/controllers/status_updater.py:496
 msgid "To allow over ordering, update \"Over Order Allowance\" in Buying Settings."
 msgstr "Pour autoriser le dépassement de commande, mettez à jour \"Tolérance de dépassement de commande\" dans les paramètres d'achat."
 
-#: erpnext/controllers/status_updater.py:498
+#: erpnext/controllers/status_updater.py:499
 msgid "To allow over receipt / delivery, update \"Over Receipt/Delivery Allowance\" in Stock Settings or the Item."
 msgstr "Pour autoriser la sur-réception/sur-livraison, mettez à jour  la 'Tolérance à la livraison/réception (&#37;)' dans les paramètres des stocks ou l'article"
 
@@ -75593,6 +75606,11 @@ msgstr "Transféré"
 msgid "Transferred Qty"
 msgstr "Quantité transférée"
 
+#. Label of the transferred_qty (Float) field in DocType 'Pick List Item'
+#: erpnext/stock/doctype/pick_list_item/pick_list_item.json
+msgid "Transferred Qty (in Stock UOM)"
+msgstr "Qté transférée (en UDM de stock)"
+
 #: erpnext/buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py:39
 msgid "Transferred Quantity"
 msgstr "Quantité transférée"
@@ -76136,7 +76154,7 @@ msgstr "Valeurs par défaut de l'UDM"
 msgid "UOM Name"
 msgstr "Nom Unité de mesure"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1738
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1766
 #, python-brace-format
 msgid "UOM conversion factor required for UOM: {0} in Item: {1}"
 msgstr "Un facteur de conversion est requis pour l'unité de mesure : {0} dans l'article : {1}"
@@ -76224,7 +76242,7 @@ msgstr "Impossible de trouver le taux de change de {0} à {1} pour la date clé 
 msgid "Unable to find score starting at {0}. You need to have standing scores covering 0 to 100"
 msgstr "Impossible de trouver un score démarrant à {0}. Vous devez avoir des scores couvrant 0 à 100"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1065
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1126
 #, python-brace-format
 msgid "Unable to find the time slot in the next {0} days for the operation {1}. Please increase the 'Capacity Planning For (Days)' in the {2}."
 msgstr "Impossible de trouver un créneau disponible dans les {0} prochains jours pour l'opération {1}. Veuillez augmenter la valeur de 'Planning de capacité pour (Jours)' dans le {2}."
@@ -76243,8 +76261,8 @@ msgstr "Impossible de définir les paramètres du pays"
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:376
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:996
 #: banking/src/components/features/BankReconciliation/SelectedTransactionDetails.tsx:58
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2660
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2669
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2697
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2706
 #: erpnext/accounts/summary_card/payment_entries/payment_entries.json
 #: erpnext/buying/doctype/supplier/supplier_dashboard.py:38
 #: erpnext/selling/doctype/customer/customer_dashboard.py:47
@@ -76267,7 +76285,7 @@ msgstr "Le montant non alloué ({0}) est inférieur au total du justificatif ({1
 msgid "Unassigned Qty"
 msgstr "Qté non assignée"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2684
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2721
 msgid "Unbalanced"
 msgstr "Déséquilibré"
 
@@ -76582,7 +76600,7 @@ msgstr "Paiements non réconciliés"
 msgid "Unreconciled Transactions"
 msgstr "Transactions non rapprochées"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2637
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2674
 #, python-brace-format
 msgid "Unreconciled {0} — reconcile"
 msgstr "Non rapproché {0} — rapprocher"
@@ -76974,7 +76992,7 @@ msgstr "Mise à jour des champs de coût et de facturation pour ce projet..."
 msgid "Updating Variants..."
 msgstr "Mise à jour des variantes"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1191
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1202
 msgid "Updating Work Order status"
 msgstr "Mise à jour du statut des bons de travail"
 
@@ -79265,7 +79283,7 @@ msgstr "Attention : Un autre {0} {1} # existe pour l'écriture de stock {2}"
 msgid "Warning: Material Requested Qty is less than Minimum Order Qty"
 msgstr "Attention : La Quantité de Matériel Commandé est inférieure à la Qté Minimum de Commande"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1484
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1545
 #, python-brace-format
 msgid "Warning: Quantity exceeds maximum producible quantity based on quantity of raw materials received through the Subcontracting Inward Order {0}."
 msgstr "Avertissement : La quantité dépasse la quantité maximale produisible en fonction de la quantité de matières premières reçues via la commande de sous-traitance entrante {0}."
@@ -79719,11 +79737,11 @@ msgstr "Lors de la création d'une facture d'achat depuis une commande fournisse
 msgid "White"
 msgstr "Blanc"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2335
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2347
 msgid "Who are you paying?"
 msgstr "À qui effectuez-vous le paiement ?"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2335
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2347
 msgid "Who are you receiving from?"
 msgstr "De qui recevez-vous ?"
 
@@ -79958,7 +79976,7 @@ msgstr "Ordre de travail - Matériaux consommés"
 msgid "Work Order Item"
 msgstr "Article d'ordre de travail"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:523
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:548
 msgid "Work Order Mismatch"
 msgstr "Incohérence d'ordre de fabrication"
 
@@ -80005,12 +80023,12 @@ msgstr "Rapport de résumé des ordres de fabrication"
 msgid "Work Order cannot be created for following reason: <br> {0}"
 msgstr "L'ordre de travail n'a pas pu être créé pour la raison suivante: <br> {0}"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:1427
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1488
 msgid "Work Order cannot be raised against a Item Template"
 msgstr "Un ordre de travail ne peut pas être créé pour un modèle d'article"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2545
-#: erpnext/manufacturing/doctype/work_order/work_order.py:2625
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2616
+#: erpnext/manufacturing/doctype/work_order/work_order.py:2696
 #, python-brace-format
 msgid "Work Order has been {0}"
 msgstr "L'ordre de travail a été {0}"
@@ -80065,7 +80083,7 @@ msgstr "Travaux en cours"
 msgid "Work-in-Progress Warehouse"
 msgstr "Entrepôt de travaux en cours"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:792
+#: erpnext/manufacturing/doctype/work_order/work_order.py:853
 msgid "Work-in-Progress Warehouse is required before Submit"
 msgstr "L'entrepôt de travaux en cours est nécessaire pour pouvoir valider"
 
@@ -80489,7 +80507,7 @@ msgstr "Vous n'êtes pas autorisé à créer/modifier des transactions de stocks
 msgid "You are not authorized to set Frozen value"
 msgstr "Vous n'êtes pas autorisé à définir des valeurs gelées"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:517
+#: erpnext/stock/doctype/pick_list/pick_list.py:547
 #, python-brace-format
 msgid "You are picking more than required quantity for the item {0}. Check if there is any other pick list created for the sales order {1}."
 msgstr "Vous sélectionnez plus que la quantité requise pour l'article {0}. Vérifiez qu'il n'y a pas d'autre liste de sélection créée pour la commande client {1}."
@@ -80865,7 +80883,7 @@ msgstr "Taux zéro"
 msgid "Zero balance for {0} on {1}"
 msgstr "Solde nul pour {0} le {1}"
 
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:190
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:191
 msgid "Zero quantity"
 msgstr "Quantité nulle"
 
@@ -80887,7 +80905,7 @@ msgstr "Fichier Zip"
 msgid "[Important] [Dokos] Auto Reorder Errors"
 msgstr "[Important] [Dokos] Erreurs de réapprovisionnement automatique"
 
-#: erpnext/controllers/status_updater.py:324
+#: erpnext/controllers/status_updater.py:325
 msgid "`Allow Negative rates for Items`"
 msgstr "`Autoriser les prix unitaires négatifs pour les articles`"
 
@@ -81082,7 +81100,7 @@ msgstr "heures"
 msgid "is"
 msgstr "ISSN"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2571
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2608
 msgid "kept as exchange gain/loss"
 msgstr "conservé en gain/perte de change"
 
@@ -81360,8 +81378,8 @@ msgstr "status"
 msgid "subcontracted"
 msgstr "sous-traitance"
 
-#: erpnext/controllers/status_updater.py:511
-#: erpnext/controllers/status_updater.py:530
+#: erpnext/controllers/status_updater.py:512
+#: erpnext/controllers/status_updater.py:531
 msgid "target_ref_field"
 msgstr "target_ref_field"
 
@@ -81464,7 +81482,7 @@ msgstr "{0} '{1}' est désactivé(e)"
 msgid "{0} '{1}' not in Fiscal Year {2}"
 msgstr "{0} '{1}' n'est pas dans l'exercice {2}"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.py:678
+#: erpnext/manufacturing/doctype/work_order/work_order.py:739
 #, python-brace-format
 msgid "{0} ({1}) cannot be greater than planned quantity ({2}) in Work Order {3}"
 msgstr "{0} ({1}) ne peut pas être supérieur à la quantité planifiée ({2}) dans l'ordre de travail {3}"
@@ -81589,7 +81607,7 @@ msgstr "{0} pour la Facture de vente {1}"
 msgid "{0} against Sales Order {1}"
 msgstr "{0} pour la Commande Client {1}"
 
-#: erpnext/stock/doctype/delivery_note/delivery_note.py:607
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:619
 #, python-brace-format
 msgid "{0} and {1}"
 msgstr "{0} et {1}"
@@ -81637,7 +81655,7 @@ msgstr "{0} ne peut pas être zéro"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:922
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:1039
-#: erpnext/stock/doctype/pick_list/pick_list.py:1355
+#: erpnext/stock/doctype/pick_list/pick_list.py:1385
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py:323
 #, python-brace-format
 msgid "{0} created"
@@ -81820,7 +81838,7 @@ msgstr "{0} n'est pas un compte bancaire de la société"
 msgid "{0} is not a group node. Please select a group node as parent cost center"
 msgstr "{0} n'est pas un noeud de groupe. Veuillez sélectionner un noeud de groupe en tant que centre de coûts parent."
 
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:109
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.py:110
 #, python-brace-format
 msgid "{0} is not a stock Item"
 msgstr "{0} n'est pas un Article de stock"
@@ -81978,7 +81996,7 @@ msgstr "{0} factures de vente et {1} factures d'achat ont des taxes sans modèle
 msgid "{0} sales and {1} purchase invoices in the analysis period have taxes without a taxes and charges template"
 msgstr "{0} factures de vente et {1} factures d'achat dans la période d'analyse ont des taxes sans modèle de taxes et charges"
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2741
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:2778
 #, python-brace-format
 msgid "{0} selected"
 msgstr "{0} sélectionné(s)"
@@ -81999,12 +82017,12 @@ msgstr "{0} au {1}"
 msgid "{0} transactions will be imported into the system. Please review the details below and click the 'Import' button to proceed."
 msgstr "{0} transactions seront importées dans le système. Veuillez vérifier les détails ci-dessous et cliquer sur le bouton 'Importer' pour continuer."
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:1103
+#: erpnext/stock/doctype/pick_list/pick_list.py:1133
 #, python-brace-format
 msgid "{0} units of Item {1} is not available in any of the warehouses."
 msgstr "{0} unités de l'article {1} ne sont disponibles dans aucun entrepôt."
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:1097
+#: erpnext/stock/doctype/pick_list/pick_list.py:1127
 #, python-brace-format
 msgid "{0} units of Item {1} is not available in any of the warehouses. Other Pick Lists exist for this item."
 msgstr "{0} unités de l'article {1} ne sont disponibles dans aucun entrepôt. D'autres listes de prélèvement existent pour cet article."
@@ -82351,6 +82369,11 @@ msgstr "{0} : {1} est un compte de groupe."
 #, python-brace-format
 msgid "{0}: {1} must be less than {2}"
 msgstr "{0} : {1} doit être inférieur à {2}"
+
+#: erpnext/manufacturing/utils.py:34
+#, python-brace-format
+msgid "{0}<br><br>Stock Entry {1} was kept as a draft for manual review."
+msgstr "{0}<br><br>L'Entrée de stock {1} a été conservée en brouillon pour révision manuelle."
 
 #: erpnext/controllers/buying_controller.py:1018
 #, python-brace-format
