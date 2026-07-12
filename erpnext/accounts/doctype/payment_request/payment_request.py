@@ -11,7 +11,6 @@ from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
 from frappe.utils import cint, flt, get_url, nowdate
 from frappe.utils.background_jobs import enqueue
-from payments.utils.utils import can_make_immediate_payment
 
 from erpnext import get_company_currency
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
@@ -494,6 +493,8 @@ class PaymentRequest(Document):
 
 	def check_immediate_payment_for_gateway(self) -> bool:
 		"""Returns a boolean"""
+		from payments.utils.utils import can_make_immediate_payment
+
 		try:
 			controller = _get_payment_gateway_controller(self.payment_gateway)
 			return can_make_immediate_payment(self, controller)
