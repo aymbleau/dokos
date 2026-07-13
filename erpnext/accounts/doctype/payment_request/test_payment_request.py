@@ -7,6 +7,7 @@ import sys
 from unittest.mock import MagicMock, patch
 
 import frappe
+from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.utils import add_days, nowdate
 
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
@@ -1485,6 +1486,84 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 								mock_set_url.assert_called_once()
 								# v2 flow should NOT be called
 								mock_process_v2.assert_not_called()
+
+	@staticmethod
+	def _ensure_clearing_account_field():
+		"""`clearing_account` is a custom field the *payments* app owns and adds on install.
+
+		erpnext only reads it, defensively (`get_mode_of_payment_defaults`). So on a site whose
+		installed payments predates v2 the field is simply absent — the routing under test can never
+		fire, and the child row below would drop `clearing_account` silently. Create it here so this
+		test exercises erpnext's routing regardless of which payments version is installed.
+
+		Mirrors payments.utils.utils.get_custom_fields(). Idempotent.
+		"""
+		if frappe.get_meta("Mode of Payment Account").has_field("clearing_account"):
+			return
+		create_custom_fields(
+			{
+				"Mode of Payment Account": [
+					{
+						"fieldname": "clearing_account",
+						"fieldtype": "Link",
+						"label": "Clearing Account",
+						"options": "Account",
+						"insert_after": "default_account",
+					}
+				]
+			}
+		)
+		frappe.clear_cache(doctype="Mode of Payment Account")
+
+	def test_v2_payment_entry_uses_clearing_account_and_skips_fees(self):
+		"""A v2 gateway books the Payment Entry gross into the clearing account and deducts no fees
+		(fees are settled later at payout). v1 behaviour is covered by the rest of this suite."""
+		from erpnext.accounts.doctype.account.test_account import create_account
+
+		self._ensure_clearing_account_field()
+
+		clearing = create_account(
+			account_name="_Test PSP Clearing",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Bank",
+		)
+		mode = "_Test V2 Clearing Mode"
+		if not frappe.db.exists("Mode of Payment", mode):
+			frappe.get_doc(
+				{
+					"doctype": "Mode of Payment",
+					"mode_of_payment": mode,
+					"accounts": [
+						{
+							"company": "_Test Company",
+							"default_account": "_Test Bank - _TC",
+							"clearing_account": clearing,
+						}
+					],
+				}
+			).insert(ignore_permissions=True)
+
+		si = create_sales_invoice(currency="INR", qty=1, rate=1000)
+		pr = make_payment_request(
+			dt="Sales Invoice",
+			dn=si.name,
+			payment_gateway_account="_Test Gateway - INR - _TC",
+			submit_doc=False,
+			return_doc=True,
+			mute_email=True,
+		)
+		pr.mode_of_payment = mode
+		pr.payment_gateway = "_Test Gateway"
+		pr.outstanding_amount = pr.grand_total
+
+		with patch(
+			"erpnext.accounts.doctype.payment_request.payment_request._is_v2_gateway", return_value=True
+		):
+			pe = pr.create_payment_entry(submit=False, reference_no="pi_test_v2")
+
+		self.assertEqual(pe.paid_to, clearing)
+		self.assertFalse(pe.get("deductions"))
 
 	# ============================================================================
 	# Codecov Gap Tests
