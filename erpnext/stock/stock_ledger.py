@@ -1375,18 +1375,7 @@ class update_entries_after:
 		):
 			self.wh_data.stock_queue = json.loads(stock_queue[0]) if stock_queue else []
 
-		amount = doc.total_amount
-		if self.is_inward_transfer_leg(sle):
-			outward_value = self.get_outward_leg_value(sle)
-			if outward_value is not None:
-				amount = outward_value
-
-		if self.is_produced_row(sle):
-			sle.incoming_rate = self.get_produced_row_rate(sle)
-			self.update_bundle_rate(doc, sle.incoming_rate)
-			amount = sle.incoming_rate * flt(sle.actual_qty)
-
-		self.wh_data.stock_value = round_off_if_near_zero(self.wh_data.stock_value + amount)
+		self.wh_data.stock_value = round_off_if_near_zero(self.wh_data.stock_value + doc.total_amount)
 		# Replay the immutable qty recorded on the SLE at submission, not the bundle's recomputed
 		# total_qty. A valuation repost must never rewrite physical quantities; if the bundle's child
 		# rows were edited after submission, doc.total_qty would silently corrupt qty_after_transaction

@@ -118,9 +118,7 @@ class ManufactureEntry:
 				)
 
 	def add_raw_materials(self):
-		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
-			set_previous_operation_serial_batch,
-		)
+		from erpnext.stock.doctype.stock_entry.stock_entry import set_previous_operation_serial_batch
 
 		if self.job_card:
 			item_dict = {}
@@ -154,31 +152,10 @@ class ManufactureEntry:
 
 					_dict.qty = calculated_qty
 					self.update_available_serial_batches(_dict, available_serial_batches)
-				else:
-					remaining_qty = max(flt(_dict.qty) - flt(_dict.consumed_qty), 0)
-					_dict.qty = min(flt(_dict.qty) * production_share, remaining_qty)
-					if not _dict.qty:
-						continue
+				elif self.skip_material_transfer:
+					set_previous_operation_serial_batch(self.stock_entry, _dict)
 
-					if self.skip_material_transfer:
-						set_previous_operation_serial_batch(self.stock_entry, _dict)
-
-				# @dokos: v5-dev builds the raw material rows itself, row by row. Upstream's
-				# StockEntry.add_to_stock_entry_detail() does not exist on this branch -- calling it
-				# leaves the manufacture entry with no raw material at all. The serial/batch
-				# pull-through helper set_previous_operation_serial_batch() lives in
-				# stock_entry_handler/manufacturing.py here (develop: stock_entry/services/).
-				self.stock_entry.append("items", _dict)
-
-	def get_production_share(self):
-		"""Fraction of the job card's for_quantity this entry accounts for; raw materials are
-		generated proportionally so several partial entries never consume more than required.
-		The job card's required qty covers its pending qty too, so the pending qty stays in the base."""
-		for_quantity = flt(frappe.db.get_value("Job Card", self.job_card, "for_quantity"))
-		if not for_quantity:
-			return 1
-
-		return min(flt(self.for_quantity) / for_quantity, 1)
+			self.stock_entry.add_to_stock_entry_detail(item_dict)
 
 	def parse_available_serial_batches(self, item_dict, available_serial_batches):
 		key = (item_dict.item_code, item_dict.from_warehouse)

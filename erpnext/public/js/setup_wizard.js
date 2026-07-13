@@ -32,6 +32,22 @@ erpnext.setup.slides_settings = [
 		help: __("A few quick questions so we can set things up the way you work."),
 		fields: [
 			{
+				fieldname: "persona_implementing_for",
+				label: __("Who are you setting this up for?"),
+				fieldtype: "Select",
+				options: ["", "My own business", "A company I work for", "A client I'm consulting for"].join(
+					"\n"
+				),
+				reqd: 1,
+			},
+			{
+				fieldname: "persona_company_size",
+				label: __("How big is the team?"),
+				fieldtype: "Select",
+				options: ["", "1–10", "11–50", "51–200", "201–1,000", "1,000+"].join("\n"),
+				reqd: 1,
+			},
+			{
 				fieldname: "persona_industry",
 				label: __("What kind of work do you do?"),
 				fieldtype: "Select",
@@ -54,20 +70,6 @@ erpnext.setup.slides_settings = [
 				reqd: 1,
 			},
 			{
-				fieldname: "persona_implementing_for",
-				label: __("Who are you setting this up for?"),
-				fieldtype: "Select",
-				options: ["", "My own business", "A company I work for", "A client I'm consulting for"].join(
-					"\n"
-				),
-			},
-			{
-				fieldname: "persona_company_size",
-				label: __("How big is the team?"),
-				fieldtype: "Select",
-				options: ["", "1–10", "11–50", "51–200", "201–1,000", "1,000+"].join("\n"),
-			},
-			{
 				fieldname: "persona_current_system",
 				label: __("What do you use today?"),
 				fieldtype: "Select",
@@ -80,12 +82,12 @@ erpnext.setup.slides_settings = [
 					"SAP",
 					"Microsoft Dynamics",
 					"Oracle NetSuite",
-					"Odoo",
 					"Xero",
 					"Excel / Spreadsheets",
 					"Nothing yet - starting fresh",
 					"Other",
 				].join("\n"),
+				reqd: 1,
 			},
 			{
 				fieldtype: "Section Break",

@@ -5,15 +5,13 @@
 import json
 
 import frappe
-from frappe.utils import add_days, flt, getdate, nowdate
+from frappe.utils import flt, nowdate
 
 from erpnext.accounts.party import get_due_date
 from erpnext.exceptions import PartyDisabled, PartyFrozen
 from erpnext.selling.doctype.customer.customer import (
 	get_credit_limit,
 	get_customer_outstanding,
-	get_customer_overdue_amount,
-	get_overdue_billing_threshold,
 	make_quotation,
 	parse_full_name,
 )

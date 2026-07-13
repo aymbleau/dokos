@@ -817,7 +817,11 @@ class WorkOrder(Document):
 		elif self.docstatus == 1:
 			if status not in ["Closed", "Stopped"]:
 				status = "Not Started"
-				if flt(self.material_transferred_for_manufacturing) > 0 or self._has_transferred_material():
+				if (
+					flt(self.material_transferred_for_manufacturing) > 0
+					or self.skip_transfer
+					or self._has_transferred_material()
+				):
 					status = "In Process"
 
 				precision = frappe.get_precision("Work Order", "produced_qty")
@@ -1991,18 +1995,14 @@ class WorkOrder(Document):
 		if self.skip_transfer:
 			return
 
-		transferred_by_key = self._material_transfer_qty_by_item_warehouse_and_operation()
-		transferred_items = frappe._dict()
-		for (item_code, _warehouse, _operation_row_id, _operation), qty in transferred_by_key.items():
-			transferred_items[item_code] = flt(transferred_items.get(item_code)) + qty
+		transferred_items = self._material_transfer_qty_by_item(is_return=0)
 
 		row_wise_serial_batch = frappe._dict({})
 		if self.reserve_stock:
 			row_wise_serial_batch = get_row_wise_serial_batch(self.name)
 
-		transferred_by_row = distribute_transfers_over_rows(self.required_items, transferred_by_key)
 		for row in self.required_items:
-			transferred_qty = transferred_by_row[row.name]
+			transferred_qty = transferred_items.get(row.item_code) or 0.0
 			row.db_set("transferred_qty", transferred_qty, update_modified=False)
 			if self.reserve_stock:
 				self.update_qty_in_stock_reservation(row, transferred_qty, row_wise_serial_batch)
@@ -2016,10 +2016,8 @@ class WorkOrder(Document):
 		"""
 		if self.skip_transfer:
 			return
-
-		self.recompute_material_transferred_for_manufacturing(
-			self._material_transfer_qty_by_item(is_return=0)
-		)
+		transferred_items = self._material_transfer_qty_by_item(is_return=0)
+		self.recompute_material_transferred_for_manufacturing(transferred_items)
 
 	def _material_transfer_qty_by_item(self, is_return):
 		ste = frappe.qb.DocType("Stock Entry")
@@ -2044,51 +2042,7 @@ class WorkOrder(Document):
 		)
 
 		data = query.run(as_dict=1) or []
-		# An item's own transfer and its substitutes both key to the original item, so sum them.
-		transferred_items = frappe._dict()
-		for d in data:
-			key = d.original_item or d.item_code
-			transferred_items[key] = flt(transferred_items.get(key)) + flt(d.qty)
-		return transferred_items
-
-	def _material_transfer_qty_by_item_warehouse_and_operation(self):
-		ste = frappe.qb.DocType("Stock Entry")
-		ste_child = frappe.qb.DocType("Stock Entry Detail")
-		job_card = frappe.qb.DocType("Job Card")
-		query = (
-			frappe.qb.from_(ste)
-			.inner_join(ste_child)
-			.on(ste_child.parent == ste.name)
-			.left_join(job_card)
-			.on(ste.job_card == job_card.name)
-			.select(
-				ste_child.item_code,
-				ste_child.original_item,
-				ste_child.s_warehouse,
-				job_card.operation_row_id,
-				job_card.operation,
-				fn.Sum(ste_child.transfer_qty).as_("qty"),
-			)
-			.where(
-				(ste.docstatus == 1)
-				& (ste.work_order == self.name)
-				& (ste.purpose == "Material Transfer for Manufacture")
-				& (ste.is_return == 0)
-			)
-			.groupby(
-				ste_child.item_code,
-				ste_child.original_item,
-				ste_child.s_warehouse,
-				job_card.operation_row_id,
-				job_card.operation,
-			)
-		)
-		qty_by_key = {}
-		for d in query.run(as_dict=1) or []:
-			key = (d.original_item or d.item_code, d.s_warehouse, d.operation_row_id, d.operation)
-			qty_by_key[key] = qty_by_key.get(key, 0.0) + flt(d.qty)
-
-		return qty_by_key
+		return frappe._dict({d.original_item or d.item_code: d.qty for d in data})
 
 	def recompute_material_transferred_for_manufacturing(self, transferred_items):
 		"""Set material_transferred_for_manufacturing based on actual item-level transfers, not fg_completed_qty."""
@@ -2174,9 +2128,8 @@ class WorkOrder(Document):
 				doc.update_reserved_qty_in_voucher()
 
 	def update_returned_qty(self):
-		returned_by_row = distribute_over_rows(
-			self.required_items, self._material_transfer_qty_by_item(is_return=1)
-		)
+		returned_dict = self._material_transfer_qty_by_item(is_return=1)
+
 		for row in self.required_items:
 			row.db_set("returned_qty", returned_by_row[row.name], update_modified=False)
 
@@ -3768,6 +3721,40 @@ def _earlier_operation_making_item(wo, wo_item):
 @frappe.whitelist()
 def make_material_request(source_name: str, target_doc: str | dict | None = None):
 	frappe.has_permission("Material Request", "create", throw=True)
+
+	doc = get_mapped_doc("Work Order", source_name, _material_request_mapping(), target_doc)
+	doc.material_request_type = "Material Transfer"
+	return doc
+
+
+def _material_request_mapping():
+	return {
+		"Work Order": {
+			"doctype": "Material Request",
+			"validation": {"docstatus": ["=", 1]},
+			"field_map": {"name": "work_order"},
+		},
+		"Work Order Item": {
+			"doctype": "Material Request Item",
+			"field_map": [
+				("stock_uom", "uom"),
+				("source_warehouse", "from_warehouse"),
+			],
+			"postprocess": _set_material_request_item,
+			"condition": lambda doc: abs(doc.transferred_qty) < abs(doc.required_qty),
+		},
+	}
+
+
+def _set_material_request_item(source, target, source_parent):
+	target.warehouse = source_parent.wip_warehouse
+	target.qty = flt(source.required_qty) - flt(source.transferred_qty)
+	target.schedule_date = nowdate()
+
+
+@frappe.whitelist()
+def make_stock_return_entry(work_order):
+	from erpnext.stock.doctype.stock_entry.stock_entry import get_available_materials
 
 	doc = get_mapped_doc("Work Order", source_name, _material_request_mapping(), target_doc)
 	doc.material_request_type = "Material Transfer"

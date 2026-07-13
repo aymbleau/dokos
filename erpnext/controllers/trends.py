@@ -437,18 +437,13 @@ def based_wise_columns_query(based_on, trans):
 
 	# based_on_cols, based_on_select, based_on_group_by, joins
 	if based_on == "Item":
-		item_master = frappe.qb.DocType("Item")
 		based_on_details["based_on_cols"] = [
 			{"label": _("Item"), "fieldtype": "Link", "options": "Item", "width": 120, "fieldname": "item"},
 			{"label": _("Item Name"), "fieldtype": "Data", "width": 120, "fieldname": "item_name"},
 		]
-		# item_name is stored per line and editable, so it is not functionally dependent on item_code
-		# and Max() over it is a sort -- which MariaDB and PostgreSQL resolve differently. Read it
-		# from the Item master instead: that IS functionally dependent on the grouped item_code, so
-		# it can be grouped without splitting rows and is identical on both engines by construction.
-		based_on_details["based_on_select"] = [t2.item_code, item_master.item_name.as_("item_name")]
-		based_on_details["based_on_group_by"] = [t2.item_code, item_master.item_name]
-		based_on_details["joins"] = [(item_master, t2.item_code == item_master.name)]
+		based_on_details["based_on_select"] = "t2.item_code, t2.item_name,"
+		based_on_details["based_on_group_by"] = "t2.item_code"
+		based_on_details["addl_tables"] = ""
 
 	elif based_on == "Item Group":
 		based_on_details["based_on_cols"] = [
@@ -460,8 +455,9 @@ def based_wise_columns_query(based_on, trans):
 				"fieldname": "item_group",
 			}
 		]
-		based_on_details["based_on_select"] = [t2.item_group]
-		based_on_details["based_on_group_by"] = [t2.item_group]
+		based_on_details["based_on_select"] = "t2.item_group,"
+		based_on_details["based_on_group_by"] = "t2.item_group"
+		based_on_details["addl_tables"] = ""
 
 	elif based_on == "Customer":
 		if trans == "Quotation":
@@ -481,16 +477,6 @@ def based_wise_columns_query(based_on, trans):
 					"width": 120,
 					"fieldname": "territory",
 				},
-			]
-			# a Quotation's party_name is a dynamic link, so no single master can be joined. Resolve
-			# it through the quotation_to discriminator, mirroring Quotation.set_customer_name, and
-			# group by it too: two parties of different types can share a name, and merging them
-			# under one row was never right. Correlated only on grouped columns, so the query stays
-			# valid under GROUP BY and free of any text sort.
-			based_on_details["based_on_select"] = [
-				t1.party_name,
-				quotation_party_name_expr(t1).as_("customer_name"),
-				quotation_territory_expr(t1).as_("territory"),
 			]
 			based_on_details["based_on_group_by"] = [t1.party_name, t1.quotation_to]
 		else:
@@ -534,26 +520,17 @@ def based_wise_columns_query(based_on, trans):
 			based_on_details["joins"] = [(customer_master, t1.customer == customer_master.name)]
 
 	elif based_on == "Customer Group":
-		customer_group = t1.customer_group
-		customer_group_col = {
-			"label": _("Customer Group"),
-			"fieldtype": "Link",
-			"options": "Customer Group",
-			"fieldname": "customer_group",
-		}
-		# A Quotation to a Lead/Prospect has no customer group (NULL or ''); fold both into one key so
-		# the group_by detail queries still match it (labelled for display in get_data). Render it as
-		# plain text since the bucket is not a real Customer Group record.
-		if trans == "Quotation":
-			customer_group = Coalesce(t1.customer_group, "")
-			customer_group_col = {
+		based_on_details["based_on_cols"] = [
+			{
 				"label": _("Customer Group"),
-				"fieldtype": "Data",
+				"fieldtype": "Link",
+				"options": "Customer Group",
 				"fieldname": "customer_group",
 			}
-		based_on_details["based_on_cols"] = [customer_group_col]
-		based_on_details["based_on_select"] = [customer_group]
-		based_on_details["based_on_group_by"] = [customer_group]
+		]
+		based_on_details["based_on_select"] = "t1.customer_group,"
+		based_on_details["based_on_group_by"] = "t1.customer_group"
+		based_on_details["addl_tables"] = ""
 
 	elif based_on == "Supplier":
 		supplier_master = frappe.qb.DocType("Supplier")
@@ -574,15 +551,6 @@ def based_wise_columns_query(based_on, trans):
 				"fieldname": "supplier_group",
 			},
 		]
-		# supplier_name is stored per transaction and editable, so Max() over it is a text sort that
-		# the engines resolve differently. The Supplier master is joined here anyway and its columns
-		# are functionally dependent on the grouped supplier, so both can simply be grouped: no row
-		# split, and identical on both engines by construction.
-		based_on_details["based_on_select"] = [
-			t1.supplier,
-			supplier_master.supplier_name,
-			supplier_master.supplier_group,
-		]
 		based_on_details["based_on_group_by"] = [
 			t1.supplier,
 			supplier_master.supplier_name,
@@ -591,7 +559,6 @@ def based_wise_columns_query(based_on, trans):
 		based_on_details["joins"] = [(supplier_master, t1.supplier == supplier_master.name)]
 
 	elif based_on == "Supplier Group":
-		supplier_master = frappe.qb.DocType("Supplier")
 		based_on_details["based_on_cols"] = [
 			{
 				"label": _("Supplier Group"),
@@ -601,9 +568,10 @@ def based_wise_columns_query(based_on, trans):
 				"fieldname": "supplier_group",
 			}
 		]
-		based_on_details["based_on_select"] = [supplier_master.supplier_group]
-		based_on_details["based_on_group_by"] = [supplier_master.supplier_group]
-		based_on_details["joins"] = [(supplier_master, t1.supplier == supplier_master.name)]
+		based_on_details["based_on_select"] = "t3.supplier_group,"
+		based_on_details["based_on_group_by"] = "t3.supplier_group"
+		based_on_details["addl_tables"] = ",`tabSupplier` t3"
+		based_on_details["addl_tables_relational_cond"] = " and t1.supplier = t3.name"
 
 	elif based_on == "Territory":
 		based_on_details["based_on_cols"] = [
@@ -615,32 +583,41 @@ def based_wise_columns_query(based_on, trans):
 				"fieldname": "territory",
 			}
 		]
-		based_on_details["based_on_select"] = [t1.territory]
-		based_on_details["based_on_group_by"] = [t1.territory]
+		based_on_details["based_on_select"] = "t1.territory,"
+		based_on_details["based_on_group_by"] = "t1.territory"
+		based_on_details["addl_tables"] = ""
 
 	elif based_on == "Project":
 		if trans in ["Sales Invoice", "Delivery Note", "Sales Order"]:
-			project = t1.project
+			based_on_details["based_on_cols"] = [
+				{
+					"label": _("Project"),
+					"fieldtype": "Link",
+					"options": "Project",
+					"width": 120,
+					"fieldname": "project",
+				}
+			]
+			based_on_details["based_on_select"] = "t1.project,"
+			based_on_details["based_on_group_by"] = "t1.project"
+			based_on_details["addl_tables"] = ""
 		elif trans in ["Purchase Order", "Purchase Invoice", "Purchase Receipt"]:
-			project = t2.project
+			based_on_details["based_on_cols"] = [
+				{
+					"label": _("Project"),
+					"fieldtype": "Link",
+					"options": "Project",
+					"width": 120,
+					"fieldname": "project",
+				}
+			]
+			based_on_details["based_on_select"] = "t2.project,"
+			based_on_details["based_on_group_by"] = "t2.project"
+			based_on_details["addl_tables"] = ""
 		else:
 			frappe.throw(_("Project-wise data is not available for Quotation"))
 
-		based_on_details["based_on_cols"] = [
-			{
-				"label": _("Project"),
-				"fieldtype": "Link",
-				"options": "Project",
-				"width": 120,
-				"fieldname": "project",
-			}
-		]
-		based_on_details["based_on_select"] = [project]
-		based_on_details["based_on_group_by"] = [project]
-
-	company = frappe.qb.DocType("Company")
-	based_on_details["based_on_select"].append(company.default_currency.as_("currency"))
-	based_on_details["based_on_group_by"].append(company.default_currency)
+	based_on_details["based_on_select"] += "t4.default_currency as currency,"
 	based_on_details["based_on_cols"].append(
 		{
 			"label": _("Currency"),
@@ -650,13 +627,27 @@ def based_wise_columns_query(based_on, trans):
 			"fieldname": "currency",
 		}
 	)
+	based_on_details["addl_tables"] += ", `tabCompany` t4"
+	based_on_details["addl_tables_relational_cond"] = (
+		based_on_details.get("addl_tables_relational_cond", "") + " and t1.company = t4.name"
+	)
 	based_on_details["joins"].append((company, t1.company == company.name))
 
 	return based_on_details
 
 
-def group_wise_column(group_by, trans=None):
-	if not group_by:
+def group_wise_column(group_by):
+	if group_by:
+		return [
+			{
+				"label": _(group_by),
+				"fieldtype": "Link",
+				"options": group_by,
+				"width": 120,
+				"fieldname": frappe.scrub(group_by),
+			}
+		]
+	else:
 		return []
 
 	# A Quotation's customer breakdown spans Customer/Lead/Prospect parties, so it can't link to a

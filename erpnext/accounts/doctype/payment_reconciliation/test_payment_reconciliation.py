@@ -3,6 +3,7 @@
 
 
 import frappe
+from frappe import qb
 from frappe.utils import add_days, add_years, cint, flt, getdate, nowdate, today
 from frappe.utils.data import getdate as convert_to_date
 

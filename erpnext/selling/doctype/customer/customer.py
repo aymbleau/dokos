@@ -529,6 +529,12 @@ class Customer(TransactionBase, CRMNote):
 		return None
 
 
+@frappe.whitelist()
+def make_quotation(source_name: str, target_doc: str | Document | None = None) -> Document:
+	def set_missing_values(source, target):
+		_set_missing_values(source, target)
+
+
 def make_customer_from_contact(contact_doc, ignore_permissions=False):  # @dokos
 	customer_name = " ".join(
 		str(contact_doc.get(k, ""))

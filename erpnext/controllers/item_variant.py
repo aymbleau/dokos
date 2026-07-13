@@ -222,20 +222,20 @@ def update_variant_attribute_values(item_attribute):
 
 
 def get_attribute_abbr_renames(item_attribute):
-	"""Return the (current) attribute values whose abbreviation was renamed, mapped to the old one."""
+	"""Return the set of (current) attribute values whose abbreviation was renamed."""
 	if item_attribute.numeric_values:
-		return {}
+		return set()
 
 	db_value = item_attribute.get_doc_before_save()
 	if not db_value:
-		return {}
+		return set()
 
 	old_abbrs = {d.name: d.abbr for d in db_value.item_attribute_values}
-	changed_values = {}
+	changed_values = set()
 
 	for row in item_attribute.item_attribute_values:
 		if row.name in old_abbrs and old_abbrs[row.name] != row.abbr:
-			changed_values[row.attribute_value] = old_abbrs[row.name]
+			changed_values.add(row.attribute_value)
 
 	return changed_values
 
@@ -256,12 +256,11 @@ def update_variant_item_codes_for_abbr_renames(item_attribute):
 		.run(pluck=True)
 	)
 
-	old_abbrs = {(item_attribute.name, value): abbr for value, abbr in changed_values.items()}
 	for variant_name in variant_names:
-		rename_variant_item_code(variant_name, old_abbrs)
+		rename_variant_item_code(variant_name)
 
 
-def rename_variant_item_code(variant_name, old_abbrs=None):
+def rename_variant_item_code(variant_name):
 	"""Recompute a variant's item_code/item_name from its template and current attribute abbreviations,
 	renaming the Item if it has changed."""
 	variant = frappe.get_doc("Item", variant_name)
@@ -269,8 +268,6 @@ def rename_variant_item_code(variant_name, old_abbrs=None):
 		return
 
 	template = frappe.get_cached_doc("Item", variant.variant_of)
-	if old_abbrs and variant.item_code != get_variant_code(template.item_code, variant.attributes, old_abbrs):
-		return
 
 	new_code = frappe._dict({"item_code": None, "item_name": None, "attributes": variant.attributes})
 	make_variant_item_code(template.item_code, template.item_name, new_code)

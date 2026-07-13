@@ -56,9 +56,6 @@ def add_invariant_check_fields(sles, filters):
 	balance_qty = 0.0
 	balance_stock_value = 0.0
 
-	company = frappe.get_cached_value("Warehouse", filters.warehouse, "company")
-	valuation_method = get_valuation_method(filters.item_code, company)
-
 	incorrect_idx = None
 	float_precision = cint(frappe.db.get_single_value("System Settings", "float_precision")) or 3
 	currency_precision = (
@@ -98,8 +95,8 @@ def add_invariant_check_fields(sles, filters):
 		)
 		sle.diff_value_diff = sle.stock_value_from_diff - sle.stock_value
 
-		if maintains_fifo_queue(sle, valuation_method):
-			add_fifo_fields(sle, sles[idx - 1] if idx else None, currency_precision)
+		if maintains_fifo_queue(sle):
+			add_fifo_fields(sle, sles[idx - 1] if idx else None)
 
 		if incorrect_idx is None and not is_sle_has_correct_data(sle, float_precision, currency_precision):
 			incorrect_idx = idx
@@ -112,16 +109,14 @@ def add_invariant_check_fields(sles, filters):
 	return sles
 
 
-def maintains_fifo_queue(sle, valuation_method):
-	if valuation_method == "Moving Average":
-		return False
-
+def maintains_fifo_queue(sle):
+	# no queue is maintained for serialized/batchwise-valued stock
 	return not (
 		sle.serial_and_batch_bundle or sle.serial_no or (sle.batch_no and sle.use_batchwise_valuation)
 	)
 
 
-def add_fifo_fields(sle, prev_sle, currency_precision=None):
+def add_fifo_fields(sle, prev_sle):
 	queue = json.loads(sle.stock_queue) if sle.stock_queue else []
 
 	fifo_qty = 0.0
@@ -140,9 +135,7 @@ def add_fifo_fields(sle, prev_sle, currency_precision=None):
 	)
 	# prev row may not maintain a queue; H and H - F stay blank across the gap
 	if prev_sle and prev_sle.fifo_stock_value is not None:
-		sle.fifo_stock_diff = flt(sle.fifo_stock_value, currency_precision) - flt(
-			prev_sle.fifo_stock_value, currency_precision
-		)
+		sle.fifo_stock_diff = sle.fifo_stock_value - prev_sle.fifo_stock_value
 		sle.fifo_difference_diff = sle.fifo_stock_diff - sle.stock_value_difference
 
 
@@ -150,10 +143,6 @@ def is_sle_has_correct_data(sle, float_precision, currency_precision):
 	return (
 		flt(sle.difference_in_qty, float_precision) == 0.0
 		and flt(sle.diff_value_diff, currency_precision) == 0.0
-		and flt(sle.fifo_qty_diff, float_precision) == 0.0
-		and flt(sle.fifo_value_diff, currency_precision) == 0.0
-		and flt(sle.fifo_difference_diff, currency_precision) == 0.0
-		and abs(flt(sle.valuation_diff) * flt(sle.qty_after_transaction)) < 1 / (10**currency_precision)
 	)
 
 

@@ -10,7 +10,7 @@ from frappe.permissions import get_allowed_docs_for_doctype, get_user_permission
 from frappe.query_builder import Case, Criterion
 from frappe.query_builder.custom import ConstantColumn
 from frappe.query_builder.functions import IfNull
-from frappe.utils import cint, flt, fmt_money, get_link_to_form, getdate, nowdate, today
+from frappe.utils import flt, fmt_money, get_link_to_form, getdate, nowdate, today
 
 import erpnext
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
@@ -87,6 +87,10 @@ class PaymentReconciliation(Document):
 		self.apply_strict_user_permissions = cint(
 			frappe.db.get_single_value("System Settings", "apply_strict_user_permissions")
 		)
+
+	@property
+	def user_permissions(self):
+		return get_user_permissions(frappe.session.user)
 
 	@property
 	def user_permissions(self):
@@ -183,7 +187,7 @@ class PaymentReconciliation(Document):
 
 	def get_user_permission_dimension_condition(self, field, allowed):
 		value_condition = field.isin(allowed)
-		if self.apply_strict_user_permissions:  # @dokos use the once-resolved flag, not a deep cached read
+		if frappe.get_system_settings("apply_strict_user_permissions"):
 			return value_condition
 		return (IfNull(field, "") == "") | value_condition
 

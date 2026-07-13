@@ -1132,8 +1132,6 @@ def make_supplier_quotation(source_name: str, target_doc: str | dict | Document 
 
 @frappe.whitelist()
 def make_stock_entry(source_name: str, target_doc: str | dict | None = None):
-	validate_request_not_stopped(source_name)
-
 	def update_item(obj, target, source_parent):
 		qty = (
 			flt(flt(obj.stock_qty) - flt(obj.ordered_qty)) / target.conversion_factor
@@ -1199,9 +1197,8 @@ def make_stock_entry(source_name: str, target_doc: str | dict | None = None):
 				target.bom_no = work_order_details.bom_no
 				target.use_multi_level_bom = work_order_details.use_multi_level_bom
 				target.from_bom = 1
-				if not source.job_card:
-					# not fg-qty-driven, mirrors the Pick List -> Stock Entry transfer for this Work Order
-					target.fg_completed_qty = 0
+				# not fg-qty-driven, mirrors the Pick List -> Stock Entry transfer for this Work Order
+				target.fg_completed_qty = 0
 
 	doclist = get_mapped_doc(
 		"Material Request",

@@ -896,17 +896,6 @@ class PaymentRequest(Document):
 		)
 		payment_entry.set_missing_ref_details(force=True)
 
-		# @dokos
-		if settlement_reference is None:
-			payment_entry.references = []
-		elif redirected_to_invoice:
-			self.limit_allocation_to_outstanding(payment_entry, ref_doc.outstanding_amount)
-		# @dokos
-
-		payment_entry.setup_party_account_field()
-		payment_entry.set_missing_values()
-		payment_entry.set_exchange_rate()
-
 		payment_entry.update(
 			{
 				"mode_of_payment": self.mode_of_payment,

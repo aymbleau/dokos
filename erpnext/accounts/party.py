@@ -480,15 +480,6 @@ def get_party_account(
 	finally will return default."""
 
 	def account_perm_check(account):
-		# @dokos: honour the privileged flags, mirroring get_balance_on /
-		# get_outstanding_reference_documents (see f8851af1f1). Trusted server-side flows —
-		# payment gateway webhooks confirming a payment as an unprivileged Guest/portal user
-		# (PaymentRequest.create_payment_entry sets both flags) and the Shopping Cart checkout —
-		# must not trip this Account read/select check. Upstream PR #56745 added this check
-		# without a flag escape hatch.
-		if frappe.flags.ignore_account_permission or frappe.flags.ignore_permissions:
-			return
-
 		ptype = "select" if frappe.only_has_select_perm("Account") else "read"
 		if frappe.has_permission("Account", ptype, account):
 			return
@@ -510,23 +501,9 @@ def get_party_account(
 
 		account = frappe.get_cached_value("Company", company, default_account_name)
 	else:
-		# @dokos: resolve the party account from the Tax Category first (explicit `tax_category`
-		# argument, then the party's own tax_category field). A Party Account can be mapped per
-		# Tax Category in dokos; upstream ERPNext has no such lookup, so a straight port drops it.
-		# Live caller: erpnext.accounts.doctype.payment_entry.payment_entry.set_party_account
-		# passes `tax_category=doc.get("tax_category")`.
-		account = None  # @dokos
-		if tax_category:  # @dokos
-			account = get_party_account_from_tax_category(party_type, company, tax_category)
-
-		if party_type in ["Customer", "Supplier"]:  # @dokos
-			if party_tax_category := frappe.get_cached_value(party_type, party, "tax_category"):
-				account = get_party_account_from_tax_category(party_type, company, party_tax_category)
-
-		if not account:  # @dokos
-			account = frappe.db.get_value(
-				"Party Account", {"parenttype": party_type, "parent": party, "company": company}, "account"
-			)
+		account = frappe.db.get_value(
+			"Party Account", {"parenttype": party_type, "parent": party, "company": company}, "account"
+		)
 
 		if not account and party_type in ["Customer", "Supplier"]:
 			party_group_doctype = "Customer Group" if party_type == "Customer" else "Supplier Group"
@@ -881,6 +858,7 @@ def set_taxes(
 	doctype: str | None = None,  # @dokos
 ):
 	from erpnext.accounts.doctype.tax_rule.tax_rule import get_tax_rule_party_details, get_tax_template
+
 	# @dokos: the private helper -- the webshop cart calls set_taxes as a website user, who has no
 	# select on the tax templates the whitelisted get_default_taxes_and_charges now checks
 	from erpnext.controllers.accounts_controller import _get_default_taxes_and_charges

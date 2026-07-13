@@ -43,6 +43,13 @@ def get_setup_stages(args=None):  # nosemgrep
 				}
 			],
 		},
+		{
+			"status": _("Personalizing your setup"),
+			"fail_msg": _("Failed to personalize your setup"),
+			"tasks": [
+				{"fn": capture_user_persona, "args": args, "fail_msg": _("Failed to personalize your setup")}
+			],
+		},
 	]
 
 	return stages
@@ -51,10 +58,6 @@ def get_setup_stages(args=None):  # nosemgrep
 def capture_user_persona(args):  # nosemgrep
 	"""Send the persona answers captured on the setup slide to telemetry."""
 	if not args:
-		return
-
-	if frappe.conf.sk_hrms:
-		# HR-only site, the HRMS app captures its own persona
 		return
 
 	capture(

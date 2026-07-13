@@ -1701,12 +1701,10 @@ def map_pl_locations(pick_list, item_mapper, target_doc, sales_order=None, selec
 		if flt(location.picked_qty) - flt(location.delivered_qty) <= 0:
 			continue
 
-		if selected_locations and location.name not in selected_locations:
-			continue
-
-		sales_order_item = sales_order_items.get(location.sales_order_item)
-		if sales_order_item and condition and not condition(sales_order_item):
-			continue
+		if location.sales_order_item:
+			sales_order_item = frappe.get_doc("Sales Order Item", location.sales_order_item)
+		else:
+			sales_order_item = None
 
 		source_doc = sales_order_item or location
 
@@ -1781,7 +1779,6 @@ def add_product_bundles_to_target(
 @frappe.whitelist()
 def create_stock_entry(pick_list: str | dict):
 	pick_list = frappe.get_doc(frappe.parse_json(pick_list))
-	pick_list.check_permission("read")
 	validate_item_locations(pick_list)
 
 	stock_entry = frappe.new_doc("Stock Entry")

@@ -223,64 +223,6 @@ erpnext.patches.v14_0.update_proprietorship_to_individual
 erpnext.patches.v15_0.rename_subcontracting_fields
 erpnext.patches.v15_0.unset_incorrect_additional_discount_percentage
 
-# @dokos
-erpnext.patches.dokos.v1_0.remove_hospitality_domain
-erpnext.patches.dokos.v1_0.remove_healthcare_domain
-erpnext.patches.dokos.v1_0.remove_education_domain #2020-05
-erpnext.patches.dokos.v1_0.remove_non_profit_domain
-erpnext.patches.dokos.v1_0.remove_hub
-erpnext.patches.dokos.v1_0.remove_agriculture_domain #2020-05
-execute:frappe.delete_doc_if_exists("Page", "pos")
-execute:frappe.delete_doc_if_exists("Page", "welcome-to-erpnext")
-execute:frappe.delete_doc_if_exists("DocType", "POS Settings")
-execute:frappe.delete_doc_if_exists("DocType", "Cashier Closing")
-execute:frappe.delete_doc_if_exists("DocType", "Cashier Closing Payments")
-execute:frappe.delete_doc_if_exists("DocType", "Bank Statement Settings")
-execute:frappe.delete_doc_if_exists("DocType", "Bank Statement Settings Item")
-execute:frappe.delete_doc_if_exists("DocType", "Bank Statement Transaction Entry")
-execute:frappe.delete_doc_if_exists("DocType", "Bank Statement Transaction Invoice Item")
-execute:frappe.delete_doc_if_exists("DocType", "Bank Statement Transaction Payment Item")
-execute:frappe.delete_doc_if_exists("DocType", "Bank Statement Transaction Settings")
-execute:frappe.delete_doc_if_exists("DocType", "Bank Statement Transaction Settings Item")
-execute:frappe.delete_doc_if_exists("DocType", "Subscription Invoice")
-execute:frappe.delete_doc_if_exists("DocType", "Subscription Settings")
-execute:frappe.delete_doc_if_exists("DocType", "Subscriber")
-erpnext.patches.dokos.v1_0.move_gocardless_mandate_to_sepa_mandate
-erpnext.patches.dokos.v1_3.bank_transaction_enhancements
-erpnext.patches.dokos.v1_3.reset_user_last_version
-execute:frappe.delete_doc_if_exists("DocType", "Bank Reconciliation")
-execute:frappe.delete_doc_if_exists("DocType", "Bank Reconciliation Detail")
-execute:frappe.delete_doc_if_exists("DocType", "Company Type")
-erpnext.patches.dokos.v2_0.split_unreconciled_amount
-erpnext.patches.dokos.v2_0.default_accounting_journals
-erpnext.patches.dokos.v2_0.update_document_status
-erpnext.patches.dokos.v2_0.update_custom_fields_for_france
-erpnext.patches.dokos.v2_0.correct_unreconciled_amount_for_internal_transfers
-erpnext.patches.dokos.v2_0.update_website_settings
-erpnext.patches.dokos.v2_0.delete_subscription_portal
-erpnext.patches.dokos.v3_0.rename_policy_title_field
-erpnext.patches.dokos.v2_0.relink_payment_requests_with_subscriptions
-erpnext.patches.dokos.v2_0.add_accounting_entry_number #2023-02-28
-execute:frappe.delete_doc_if_exists("Report", "Cadrage TVA base par taux")
-execute:frappe.db.set_value('Website Settings', 'Website Settings', 'app_name', 'Dokos')
-erpnext.patches.dokos.v3_0.merge_straight_line_depreciation_methods
-erpnext.patches.dokos.v3_0.delete_woocommerce_related_doctypes
-execute:frappe.delete_doc_if_exists("Report", "Eway Bill")
-erpnext.patches.dokos.v3_0.set_all_leads_as_draft
-erpnext.patches.dokos.v3_0.update_remarks
-erpnext.patches.dokos.v3_0.single_accounting_journal_for_bank_transactions
-execute:frappe.rename_doc("Report", "Fichier des Ecritures Comptables [FEC]", "Fichier des Ecritures Comptables", force=True)
-erpnext.patches.dokos.v4_0.remove_payment_gateway_custom_fields
-erpnext.patches.dokos.v4_0.migrate_integration_references_to_customer
-erpnext.patches.dokos.v4_0.reset_itemised_taxes_for_multi_vat
-erpnext.patches.dokos.v5_0.move_customer_supplier_to_party_in_pr
-erpnext.patches.dokos.v4_0.move_payment_gateway_to_mop_accounts
-erpnext.patches.dokos.v5_0.migrate_venue_module
-erpnext.patches.dokos.v4_0.migrate_shipping_tax_to_item_tax_template
-erpnext.patches.dokos.v4_0.update_pappers_fields #2025-06-10
-erpnext.patches.dokos.v5_0.remove_siren_number_custom_field
-
-
 [post_model_sync]
 erpnext.patches.v15_0.rename_gross_purchase_amount_to_net_purchase_amount
 erpnext.patches.v15_0.create_asset_depreciation_schedules_from_assets
@@ -538,88 +480,8 @@ erpnext.patches.v16_0.rename_secondary_item_type_field
 erpnext.patches.v16_0.remove_invalid_navbar_items
 erpnext.patches.v16_0.set_submit_invoice_on_subscriptions
 execute:frappe.db.set_single_value("Accounts Settings", "pcv_job_timeout", 3600)
-erpnext.patches.v16_0.backfill_pick_list_transferred_qty
-erpnext.patches.v16_0.create_accounting_dimensions_in_landed_cost_taxes_and_charges
-erpnext.patches.v16_0.rename_ar_ap_ageing_filter
-erpnext.patches.v16_0.fix_subcontracting_titles
-erpnext.patches.v16_0.merge_seeded_item_group_root
-erpnext.patches.v16_0.drop_orphan_banking_sidebar
-erpnext.patches.v16_0.rename_italy_customer_name_fields
-erpnext.patches.v16_0.set_stock_uom_in_job_card
-# @dokos
-# Keep dokos entries above the upstream tail: appending an upstream patch over the last
-# line has already clobbered this one twice (guarded by TestDokosPatchesTxtIntegrity).
-erpnext.patches.dokos.v5_0.cleanup_venue_leftovers
-# @dokos
-erpnext.patches.v16_0.recalculate_purchase_receipt_billing_status
-erpnext.patches.v16_0.remove_frappe_crm_custom_fields
-# @dokos
-erpnext.patches.dokos.v5_0.cleanup_legacy_workspace_sidebars
-erpnext.patches.v16_0.add_transaction_roles_to_sms_settings
-# @dokos
-erpnext.patches.dokos.v5_0.add_cash_flow_category_fields
-# @dokos
-erpnext.patches.dokos.v5_0.fix_vat_tax_type_scope
-# @dokos
-erpnext.patches.dokos.v5_0.create_france_tax_settings
-erpnext.patches.dokos.v5_0.rename_taxes_forecast_source_to_vat
-# @dokos
-erpnext.patches.dokos.v5_0.stamp_declared_vat_gl_entries
-erpnext.patches.dokos.v5_0.stamp_declared_untaxed_vat_operations
-# @dokos
-erpnext.patches.dokos.v5_0.split_tax_cash_flow_categories
-erpnext.patches.dokos.v5_0.refresh_default_cash_flow_mappings
-# @dokos
-erpnext.patches.dokos.v5_0.fix_income_accounts_typed_depreciation
-# @dokos
-erpnext.patches.dokos.v5_0.remap_replaced_french_charts
-# @dokos
-erpnext.patches.dokos.v5_0.refresh_payment_order_execution_status
-# @dokos
-erpnext.patches.dokos.v5_0.create_accounting_dimensions_in_subscription_plan_detail
-# @dokos
-erpnext.patches.dokos.v5_0.set_sales_order_collection_figures
-# @dokos
-erpnext.patches.dokos.v5_0.convert_vat_declared_until_to_opening_return
-# @dokos
-erpnext.patches.dokos.v5_0.restore_france_address_tax_category_fetch
-# Upstream entries go BELOW the dokos block above (see the note further up): every port
-# appends over the last line, and doing that on a dokos entry has already dropped it.
-erpnext.patches.v16_0.recalculate_holiday_list_totals
-erpnext.patches.v16_0.recalculate_subcontracting_order_service_cost
-erpnext.patches.v16_0.replace_legacy_print_formats_with_classic
-erpnext.patches.v16_0.mirror_warehouse_stock_manager_perms
-erpnext.patches.v16_0.set_stock_value_in_stock_closing_balance
-erpnext.patches.v16_0.reset_fifo_queue_in_stock_closing_balance
-erpnext.patches.v16_0.move_warehouse_defaults_to_company
-erpnext.patches.v16_0.set_secondary_item_valuation_type
-erpnext.patches.v16_0.append_fieldname_to_pos_search_fields
-erpnext.patches.v16_0.rename_component_cost_valuation_type
-erpnext.patches.v16_0.add_voucher_index_to_repost_item_valuation
-erpnext.patches.v16_0.access_control_for_project_users
+erpnext.patches.v16_0.remove_mandatory_from_inv_dimension_fields
 erpnext.patches.v15_0.backfill_sla_link_filters_on_custom_field
 erpnext.patches.v15_0.backfill_sla_link_filters_on_docfield
-erpnext.patches.v16_0.drop_redundant_serial_no_index_from_sabb
-erpnext.patches.v16_0.remove_invalid_fetch_from_italy_payment_schedule_swift_number
-erpnext.patches.v16_0.disable_add_total_row_in_trends_reports
-erpnext.patches.v16_0.set_user_on_timesheets
-erpnext.patches.v16_0.enable_serial_no_wise_valuation
-erpnext.patches.v16_0.enable_book_stock_expense_gl_entries
-erpnext.patches.v16_0.mirror_select_perms_to_custom_docperm
-erpnext.patches.v16_0.mirror_release_perms_to_custom_docperm #2026-10-05
-erpnext.patches.v16_0.remove_all_role_from_payment_terms_template
-execute:from erpnext.setup.install import grant_address_read_to_accounts_manager; grant_address_read_to_accounts_manager()
-execute:frappe.db.set_value("Report", "Negative Batch Report", "prepared_report", 1)
-# @dokos
-erpnext.patches.dokos.v5_0.create_france_intra_eu_item_fields
-# @dokos
-erpnext.patches.dokos.v5_0.create_france_vies_customer_fields
-erpnext.patches.v16_0.remove_invalid_fields_from_copy_fields_to_variants
-erpnext.patches.v16_0.unhide_item_barcode_fields
-erpnext.patches.v16_0.disable_add_to_transit_on_standard_stock_entry_types
-erpnext.patches.v16_0.set_default_mins_between_operations
-erpnext.patches.v16_0.add_currency_to_blanket_orders
-erpnext.patches.v16_0.rebuild_production_plan_requested_qty
-erpnext.patches.v16_0.set_subcontracted_qty_in_work_orders
-erpnext.patches.v16_0.credit_job_card_transfers_to_their_operation
-erpnext.patches.v16_0.recalculate_returned_delivery_note_billing_status
+erpnext.patches.v16_0.crm_settings_handle_allowed_users_for_frappe_crm
+erpnext.patches.v16_0.backfill_pick_list_transferred_qty
