@@ -89,3 +89,45 @@ class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
 		self.assertTrue(
 			method_calls, "on_update no longer calls self.make_all_scorecards() (the @dokos method)"
 		)
+
+	def test_period_overlap_check_is_inclusive_on_the_dokos_method(self):
+		"""The month-end duplicate fix must land on the @dokos method, not on a resurrected twin.
+
+		Upstream #57115 fixes a real bug: for `period = "Per Month"` a supplier created on a
+		month's LAST day gets `get_scorecard_date() -> get_last_day(start) == start`, i.e. a
+		degenerate single-day window (d, d). With exclusive bounds
+		(`start_date < d AND end_date > d`) the existing (d, d) period never matches itself, so a
+		duplicate period is created on every single run, unbounded.
+
+		The port applied that fix to the *module-level* make_all_scorecards it had just
+		reintroduced — a function dokos deleted (10e0493e15) and nothing calls — while leaving
+		the live @dokos Document method (which on_update and every save actually run) on the
+		buggy exclusive bounds. Marker intact, behaviour dead. Worse: with both twins present the
+		scheduler ran the inclusive one, then on_update re-ran the exclusive one, which did not
+		see the just-created (d, d) period and *manufactured the duplicate the PR set out to fix*.
+
+		So assert the overlap check on the Document method itself is inclusive.
+		"""
+		from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import SupplierScorecard
+
+		src = textwrap.dedent(inspect.getsource(SupplierScorecard.make_all_scorecards))
+		ops = {
+			key.value: node.elts[0].value
+			for node in ast.walk(ast.parse(src))
+			if isinstance(node, ast.Dict)
+			for key, node in zip(node.keys, node.values, strict=True)
+			if isinstance(key, ast.Constant)
+			and key.value in ("start_date", "end_date")
+			and isinstance(node, ast.List)
+			and node.elts
+			and isinstance(node.elts[0], ast.Constant)
+		}
+		self.assertEqual(
+			ops,
+			{"start_date": "<=", "end_date": ">="},
+			"@dokos: SupplierScorecard.make_all_scorecards() must use INCLUSIVE period-overlap "
+			"bounds (start_date <=, end_date >=) so a single-day month-end period matches itself "
+			"(upstream #57115). Exclusive bounds re-create the period on every save. If this is "
+			"red, the fix was most likely applied to a reintroduced module-level twin instead of "
+			"to this method — the live path.",
+		)

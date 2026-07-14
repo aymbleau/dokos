@@ -130,14 +130,18 @@ class SupplierScorecard(Document):
 
 		while (start_date < todays) and (end_date <= todays):
 			# check to make sure there is no scorecard period already created
+			# (inclusive bounds: a single-day period — supplier created on a month's last day,
+			# so get_scorecard_date returns that same day — must match its own window, else it
+			# is re-created on every run. Upstream #57115 fixed this; on dokos the fix belongs
+			# HERE, on the @dokos Document method, which is the path on_update/save actually run)
 			scorecards = frappe.get_all(
 				"Supplier Scorecard Period",
 				fields=["name"],
 				filters={
 					"scorecard": self.name,
 					"docstatus": 1,
-					"start_date": ["<", end_date],
-					"end_date": [">", start_date],
+					"start_date": ["<=", end_date],
+					"end_date": [">=", start_date],
 				},
 				order_by="end_date desc",
 			)
@@ -202,7 +206,9 @@ def refresh_scorecards():
 		# job timeout and starve the other daily_maintenance tasks. make_all_scorecards is a
 		# Document method (also @dokos) that persists the recomputed score via self.save().
 		# PR #55709 (upstream auth-checks port) reverted this to a synchronous module-level
-		# function; keep the backgrounded enqueue and do not reintroduce the duplicate.
+		# function; PR #57115 (month-end duplicate fix) then reintroduced that duplicate a
+		# second time, and landed its fix on the dead twin instead of the live method.
+		# Keep the backgrounded enqueue and do not reintroduce the duplicate.
 		frappe.enqueue_doc("Supplier Scorecard", sc_name, "make_all_scorecards", queue="long", timeout=3600)
 
 
