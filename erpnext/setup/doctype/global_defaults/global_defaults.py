@@ -18,6 +18,7 @@ keydict = {
 	"account_url": "account_url",
 	"disable_rounded_total": "disable_rounded_total",
 	"disable_in_words": "disable_in_words",
+	"enable_company_wise_masters": "enable_company_wise_masters",
 }
 
 ROUNDED_TOTAL_DOCTYPES = (
@@ -50,7 +51,7 @@ class GlobalDefaults(Document):
 		default_distance_unit: DF.Link | None
 		disable_in_words: DF.Check
 		disable_rounded_total: DF.Check
-		enable_pappers: DF.Check
+		enable_company_wise_masters: DF.Check
 		hide_currency_symbol: DF.Literal["", "No", "Yes"]
 		pappers_api_key: DF.Password | None
 		pappers_update_interval: DF.Int

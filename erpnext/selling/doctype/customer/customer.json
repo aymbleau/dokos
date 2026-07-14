@@ -75,6 +75,9 @@
   "tax_withholding_group",
   "tax_withholding_category",
   "settings_tab",
+  "company_restrictions_section",
+  "allowed_companies",
+  "section_break_ario",
   "so_required",
   "dn_required",
   "column_break_53",
@@ -573,6 +576,20 @@
    "label": "Settings"
   },
   {
+   "description": "If set, this Customer is only available for transactions in the listed companies. Leave empty for no restriction.",
+   "fieldname": "company_restrictions_section",
+   "fieldtype": "Section Break",
+   "label": "Company Restrictions",
+   "depends_on": "eval:cint(frappe.sys_defaults.enable_company_wise_masters)"
+  },
+  {
+   "fieldname": "allowed_companies",
+   "fieldtype": "Table MultiSelect",
+   "label": "Allowed Companies",
+   "options": "Company Restriction",
+   "depends_on": "eval:cint(frappe.sys_defaults.enable_company_wise_masters)"
+  },
+  {
    "collapsible": 1,
    "collapsible_depends_on": "default_sales_partner",
    "fieldname": "sales_team_tab",
@@ -827,17 +844,8 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "alias",
-   "fieldtype": "Data",
-   "in_global_search": 1,
-   "label": "Alias",
-   "no_copy": 1,
-   "unique": 1
-  },
-  {
-   "fieldname": "section_break_hwkr",
-   "fieldtype": "Section Break",
-   "label": "Defaults"
+   "fieldname": "section_break_ario",
+   "fieldtype": "Section Break"
   }
  ],
  "grid_page_length": 50,

@@ -34,6 +34,7 @@ from erpnext.controllers.item_variant import (
 	validate_item_variant_attributes,
 )
 from erpnext.setup.utils import get_exchange_rate
+from erpnext.stock.doctype.company_restriction.company_restriction import validate_allowed_companies
 from erpnext.stock.doctype.item_default.item_default import ItemDefault
 from erpnext.stock.serial_batch_bundle import SerialBatchCreation
 from erpnext.stock.utils import get_valuation_method
@@ -64,9 +65,7 @@ class Item(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
-		from erpnext.selling.doctype.item_recurrence_periods.item_recurrence_periods import (
-			ItemRecurrencePeriods,
-		)
+		from erpnext.stock.doctype.company_restriction.company_restriction import CompanyRestriction
 		from erpnext.stock.doctype.item_barcode.item_barcode import ItemBarcode
 		from erpnext.stock.doctype.item_customer_detail.item_customer_detail import ItemCustomerDetail
 		from erpnext.stock.doctype.item_default.item_default import ItemDefault
@@ -79,6 +78,7 @@ class Item(Document):
 		activity_type: DF.Link | None
 		allow_alternative_item: DF.Check
 		allow_negative_stock: DF.Check
+		allowed_companies: DF.TableMultiSelect[CompanyRestriction]
 		asset_category: DF.Link | None
 		asset_naming_series: DF.Literal[None]
 		attributes: DF.Table[ItemVariantAttribute]
@@ -265,6 +265,7 @@ class Item(Document):
 		self.validate_serial_no_wise_valuation()
 		self.set_valuation_method_for_serial_no_wise_valuation()
 		self.validate_item_tax_net_rate_range()
+		validate_allowed_companies(self)
 
 		# @dokos(start)
 		from erpnext.regional.france.taxes import warn_missing_item_tax_coverage
