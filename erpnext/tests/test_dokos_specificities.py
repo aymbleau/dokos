@@ -204,6 +204,18 @@ Structural guards (cheap signals that would have caught the original drops)
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields         -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier @dokos schema fields/tabs present        -> HERE (TestDokosStructuralGuards)
 
+Company-wise master restriction port (PR #57124) — marker-less clobbers on a 3-file port
+- Item.validate keeps the @dokos tax-coverage alert AND upstream's
+  validate_allow_to_set_serial_batch() call (the port appended by *overwriting* the tail) -> HERE
+  (TestDokosStructuralGuards)
+- global_defaults.json keeps the Pappers tab field *order* (enable_pappers above the
+  pappers_api_key / pappers_update_interval fields that depend_on it; the port re-imported
+  upstream's field_order, and prepare_for_import appends the leftovers at the end)         -> HERE
+  (TestDokosStructuralGuards)
+- the permission_query_conditions hook may return a pypika criterion (this port's
+  Company Restriction hook does) — the string-rendering fix lives in Dodock             -> dodock
+  frappe/tests/test_db_query.py
+
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional          -> HERE (TestDokosFranceRegional)
 - France VAT-on-payments templates in country_wise_tax.json  -> HERE (TestDokosFranceRegional)

@@ -11,14 +11,19 @@
   "column_break_8",
   "default_currency",
   "default_distance_unit",
-  "demo_company",
   "general_settings_section",
   "hide_currency_symbol",
   "disable_rounded_total",
   "disable_in_words",
   "column_break_hnew",
   "use_posting_datetime_for_naming_documents",
-  "enable_company_wise_masters"
+  "enable_company_wise_masters",
+  "pappers_tab",
+  "pappers_help",
+  "enable_pappers",
+  "section_break_cdgg",
+  "pappers_api_key",
+  "pappers_update_interval"
  ],
  "fields": [
   {
