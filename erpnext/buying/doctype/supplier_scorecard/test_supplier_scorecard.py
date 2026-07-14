@@ -2,7 +2,7 @@
 # See license.txt
 
 import frappe
-from frappe.utils import add_days, getdate, nowdate
+from frappe.utils import add_months, get_last_day, getdate, nowdate
 
 from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import get_scorecard_date
 from erpnext.tests.utils import ERPNextTestSuite
@@ -73,7 +73,13 @@ class TestSupplierScorecard(ERPNextTestSuite):
 
 	def test_make_all_scorecards_is_idempotent(self):
 		supplier = create_test_supplier("_Test Supplier SC Idempotent")
-		frappe.db.set_value("Supplier", supplier, "creation", add_days(nowdate(), -75))
+		# Pin the creation date to a month's LAST day: get_scorecard_date("Per Month") then returns
+		# that same day, so the first period spans a single day. That is the window the overlap
+		# filter has to match inclusively, otherwise it re-creates the period on every run.
+		# Offsetting from nowdate() by a fixed number of days instead only lands on a month end on
+		# a handful of calendar days a year, leaving the regression uncovered the rest of the time.
+		month_end = get_last_day(add_months(getdate(nowdate()), -3))
+		frappe.db.set_value("Supplier", supplier, "creation", month_end)
 
 		frappe.delete_doc_if_exists("Supplier Scorecard", supplier)
 		doc = make_supplier_scorecard()
@@ -83,6 +89,13 @@ class TestSupplierScorecard(ERPNextTestSuite):
 
 		created = frappe.db.count("Supplier Scorecard Period", {"scorecard": doc.name, "docstatus": 1})
 		self.assertGreater(created, 0)
+		self.assertTrue(
+			frappe.db.exists(
+				"Supplier Scorecard Period",
+				{"scorecard": doc.name, "docstatus": 1, "start_date": month_end, "end_date": month_end},
+			),
+			"the month-end supplier must get a single-day first period",
+		)
 		# @dokos: make_all_scorecards is a Document method, not a module-level function
 		# (see refresh_scorecards in supplier_scorecard.py). Re-running it is a no-op.
 		self.assertEqual(doc.make_all_scorecards(), 0)
