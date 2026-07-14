@@ -250,6 +250,23 @@ Utilities message rewrite (PR #53976, "chore: rewrite user-facing messages")
   → ImportError on module load)                                                   -> HERE (TestDokosUtilitiesImportGuards)
 - both import guards point users to the dokos GitLab forks, not frappe upstream
   (the port reverted payment_app_import_guard to frappecloud-marketplace/github)   -> HERE (TestDokosUtilitiesImportGuards)
+
+mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses dropped)
+- get_item_defaults & get_item_group_defaults take the dokos 3rd tax_category arg -> HERE
+  (TestDokosMapperSpecificities)
+- SO->SI maps delivered_qty (no_copy) and keeps the SO/Project cost-center precedence -> HERE
+  (TestDokosMapperSpecificities)
+- SO->PO takes the SO line's unit_cost_price               -> HERE (TestDokosMapperSpecificities)
+- SO->MR back-links sales_order_item; SO->Project uses the default Project Type -> HERE
+  (TestDokosMapperSpecificities)
+- Bundle lookups pass the row's pinned product_bundle version -> HERE
+  (TestDokosMapperSpecificities, TestDokosSalesOrderBundleRowChecks)
+- Customer mappers never copy Customer.status; get_timeline_data stays module-level -> HERE
+  (TestDokosMapperSpecificities)
+- RFQ honours allow_zero_qty_in_supplier_quotation         -> HERE (TestDokosMapperSpecificities)
+- Pick List groups Sales Orders by company AND currency    -> HERE (TestDokosMapperSpecificities)
+- Stock Entry over-transfer guard clamps the pending qty at 0 -> HERE
+  (TestDokosStockEntryOverTransferGuard)
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -290,6 +307,11 @@ from erpnext.tests.dokos_specificities.infra import (
 from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosQuickStockEntryRollback,
 	TestDokosShopFloorSubOperations,
+)
+from erpnext.tests.dokos_specificities.mapper_extraction import (
+	TestDokosMapperSpecificities,
+	TestDokosSalesOrderBundleRowChecks,
+	TestDokosStockEntryOverTransferGuard,
 )
 from erpnext.tests.dokos_specificities.payment_entry import (
 	TestDokosPaymentEntryExtras,
@@ -360,6 +382,7 @@ __all__ = [
 	"TestDokosIgnorePricingRuleFlag",
 	"TestDokosItemPricingDashboard",
 	"TestDokosJournalEntryServiceExtraction",
+	"TestDokosMapperSpecificities",
 	"TestDokosOpportunityItemDetails",
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPatchesTxtIntegrity",
@@ -380,9 +403,11 @@ __all__ = [
 	"TestDokosQuickPayment",
 	"TestDokosQuickStockEntryRollback",
 	"TestDokosQuotationMapperFlagsArgs",
+	"TestDokosSalesOrderBundleRowChecks",
 	"TestDokosSalesOrderSubscription",
 	"TestDokosShareLedgerPort",
 	"TestDokosShopFloorSubOperations",
+	"TestDokosStockEntryOverTransferGuard",
 	"TestDokosStockEntryQualityInspection",
 	"TestDokosStructuralGuards",
 	"TestDokosSubcontractingService",

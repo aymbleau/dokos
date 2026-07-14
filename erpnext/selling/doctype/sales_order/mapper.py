@@ -141,8 +141,16 @@ def make_material_request(source_name: str, target_doc: str | Document | None = 
 					"delivery_date": "schedule_date",
 					"bom_no": "bom_no",
 				},
-				"condition": lambda item: not is_product_bundle(item.item_code)
-				and get_remaining_qty(item) > 0,
+				# @dokos: skip item-less (free-text) rows, and resolve the bundle by the row's
+				# pinned bundle version so a superseded bundle parent isn't mapped alongside
+				# its own packed items.
+				"condition": lambda item: (
+					item.item_code  # @dokos
+					and not is_product_bundle(
+						item.item_code, product_bundle_name=item.get("product_bundle") or ""
+					)  # @dokos
+					and get_remaining_qty(item) > 0
+				),
 				"postprocess": update_item,
 			},
 		},
@@ -158,7 +166,8 @@ def make_material_request(source_name: str, target_doc: str | Document | None = 
 @frappe.whitelist()
 def make_project(source_name: str, target_doc: str | Document | None = None):
 	def postprocess(source, doc):
-		doc.project_type = "External"
+		# @dokos: use the configured default Project Type rather than hard-coding "External"
+		doc.project_type = frappe.db.get_value("Project Type", dict(is_default=1))  # @dokos
 		doc.project_name = source.name
 
 	doc = get_mapped_doc(
@@ -171,6 +180,8 @@ def make_project(source_name: str, target_doc: str | Document | None = None):
 				"field_map": {
 					"name": "sales_order",
 					"base_grand_total": "estimated_costing",
+					"transaction_date": "expected_start_date",  # @dokos
+					"delivery_date": "expected_end_date",  # @dokos
 					"net_total": "total_sales_amount",
 				},
 			},
@@ -317,15 +328,20 @@ def make_delivery_note(
 			flt(source.qty) if is_unit_price_row(source) else flt(source.qty) - flt(source.delivered_qty)
 		)
 
-		item = get_item_defaults(target.item_code, source_parent.company)
-		item_group = get_item_group_defaults(target.item_code, source_parent.company)
+		if target.item_code:  # @dokos: item-less (free-text) rows have no defaults to fetch
+			item = get_item_defaults(
+				target.item_code, source_parent.company, source_parent.get("tax_category")
+			)  # @dokos
+			item_group = get_item_group_defaults(
+				target.item_code, source_parent.company, source_parent.get("tax_category")
+			)  # @dokos
 
-		if item:
-			target.cost_center = (
-				frappe.db.get_value("Project", source_parent.project, "cost_center")
-				or item.get("buying_cost_center")
-				or item_group.get("buying_cost_center")
-			)
+			if item:
+				target.cost_center = (
+					frappe.db.get_value("Project", source_parent.project, "cost_center")
+					or item.get("buying_cost_center")
+					or item_group.get("buying_cost_center")
+				)
 
 	if not kwargs.skip_item_mapping:
 		mapper["Sales Order Item"] = {
@@ -587,15 +603,27 @@ def make_sales_invoice(
 			else (source.qty if is_unit_price_row(source) else source.qty - source.returned_qty)
 		)
 
-		if source_parent.project:
-			target.cost_center = frappe.db.get_value("Project", source_parent.project, "cost_center")
 		if target.item_code:
-			item = get_item_defaults(target.item_code, source_parent.company)
-			item_group = get_item_group_defaults(target.item_code, source_parent.company)
+			item = get_item_defaults(
+				target.item_code, source_parent.company, source_parent.get("tax_category")
+			)  # @dokos
+			item_group = get_item_group_defaults(
+				target.item_code, source_parent.company, source_parent.get("tax_category")
+			)  # @dokos
 			cost_center = item.get("selling_cost_center") or item_group.get("selling_cost_center")
 
 			if cost_center:
 				target.cost_center = cost_center
+
+		# @dokos: the Sales Order's own cost center, then the Project's, outrank the item
+		# defaults applied just above — not the other way round.
+		project_cost_center = None  # @dokos
+		if source_parent.project:
+			target.project = source_parent.project
+			project_cost_center = frappe.db.get_value("Project", target.project, "cost_center")
+
+		if source_parent.cost_center or project_cost_center:
+			target.cost_center = source_parent.cost_center or project_cost_center
 
 	def select_item(d):
 		filtered_items = args.get("filtered_children", [])
@@ -661,15 +689,22 @@ def make_sales_invoice(
 				"field_map": {
 					"name": "so_detail",
 					"parent": "sales_order",
+					# @dokos: Sales Order Item.delivered_qty is no_copy, so it must be mapped
+					# explicitly. Sales Invoice -> Delivery Note computes qty as
+					# (qty - delivered_qty); without it a DN made from this SI re-ships
+					# everything that was already delivered.
+					"delivered_qty": "delivered_qty",  # @dokos
 				},
 				"postprocess": update_item,
 				"condition": lambda doc: (
-					True
-					if is_unit_price_row(doc)
-					else (doc.qty and (doc.base_amount == 0 or abs(doc.billed_amt) < abs(doc.amount)))
-				)
-				and select_item(doc)
-				and not args.get("skip_item_mapping"),
+					(
+						True
+						if is_unit_price_row(doc)
+						else (doc.qty and (doc.base_amount == 0 or abs(doc.billed_amt) < abs(doc.amount)))
+					)
+					and select_item(doc)
+					and not args.get("skip_item_mapping")
+				),
 			},
 			"Sales Taxes and Charges": {
 				"doctype": "Sales Taxes and Charges",
@@ -820,6 +855,14 @@ def make_purchase_order(
 		target.qty = flt(source.qty) - (flt(source.ordered_qty) / flt(source.conversion_factor))
 		target.stock_qty = flt(source.stock_qty) - flt(source.ordered_qty)
 		target.project = source_parent.project
+		# @dokos: a unit cost price agreed on the Sales Order line is the buying price, so it
+		# overrides the buying price list and clears any selling margin/discount.
+		if source.unit_cost_price:  # @dokos
+			target.price_list_rate = source.unit_cost_price
+			target.rate = source.unit_cost_price
+			target.margin_rate_or_amount = 0.0
+			target.discount_percentage = 0.0
+			target.discount_amount = 0.0
 
 	def update_item_for_packed_item(source, target, _):
 		target.qty = flt(source.qty) - flt(source.ordered_qty)
@@ -827,7 +870,9 @@ def make_purchase_order(
 	def filter_items(item, supplier):
 		if (
 			item.ordered_qty < item.stock_qty
-			and not is_product_bundle(item.item_code)
+			and not is_product_bundle(
+				item.item_code, product_bundle_name=item.get("product_bundle") or ""
+			)  # @dokos
 			and items_to_map.get(item.item_code) == supplier
 		):
 			return True
@@ -898,8 +943,9 @@ def make_purchase_order(
 						"pricing_rules",
 					],
 					"postprocess": update_item_for_packed_item,
-					"condition": lambda doc: doc.parent_item in item_codes
-					and flt(doc.ordered_qty) < flt(doc.qty),
+					"condition": lambda doc: (
+						doc.parent_item in item_codes and flt(doc.ordered_qty) < flt(doc.qty)
+					),
 				},
 			},
 			target_doc,
@@ -1087,6 +1133,8 @@ def make_raw_material_request(
 				"warehouse": item_wh.get(item.get("main_bom_item")) or item.get("warehouse"),
 				"sales_order": sales_order,
 				"project": project,
+				# @dokos: back-link the Sales Order Item so SO <-> MR traceability survives
+				"sales_order_item": item.get("sales_order_item"),  # @dokos
 			},
 		)
 
@@ -1134,7 +1182,8 @@ def create_pick_list(source_name: str, target_doc: str | Document | None = None)
 	def update_packed_item_qty(source, target, source_parent) -> None:
 		qty = flt(source.qty)
 		for item in source_parent.items:
-			if source.parent_detail_docname == item.name:
+			# @dokos: item_code guard -- an item-less row has qty 0 and would divide by zero below
+			if item.item_code and source.parent_detail_docname == item.name:  # @dokos
 				picked_qty = flt(item.picked_qty) / (flt(item.conversion_factor) or 1)
 				pending_percent = (item.qty - max(picked_qty, item.delivered_qty)) / item.qty
 				target.qty = target.stock_qty = qty * pending_percent
@@ -1142,9 +1191,12 @@ def create_pick_list(source_name: str, target_doc: str | Document | None = None)
 
 	def should_pick_order_item(item) -> bool:
 		return (
-			abs(item.delivered_qty) < abs(item.qty)
+			item.item_code  # @dokos
+			and abs(item.delivered_qty) < abs(item.qty)
 			and item.delivered_by_supplier != 1
-			and not is_product_bundle(item.item_code)
+			and not is_product_bundle(
+				item.item_code, product_bundle_name=item.get("product_bundle") or ""
+			)  # @dokos
 		)
 
 	# Don't allow a Pick List to be created against a Sales Order that has reserved stock.

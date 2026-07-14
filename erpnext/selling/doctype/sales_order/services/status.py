@@ -72,9 +72,13 @@ class StatusService:
 		per_picked = 0.0
 
 		for so_item in doc.items:
-			if cint(
-				frappe.get_cached_value("Item", so_item.item_code, "is_stock_item")
-			) or doc.has_product_bundle(so_item.item_code):
+			# @dokos: so_item.product_bundle keeps rows pinned to a superseded bundle version in
+			# the picked/total tallies -- see SalesOrderReservationService.update_reserved_qty
+			if (
+				cint(frappe.get_cached_value("Item", so_item.item_code, "is_stock_item"))
+				or so_item.get("product_bundle")  # @dokos
+				or doc.has_product_bundle(so_item.item_code)
+			):
 				total_picked_qty += flt(so_item.picked_qty)
 				total_qty += flt(so_item.stock_qty)
 

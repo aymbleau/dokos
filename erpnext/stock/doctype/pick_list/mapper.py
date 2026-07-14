@@ -36,26 +36,33 @@ def create_delivery(source_name: str, target_doc: str | Document | None = None, 
 	sales_dict = dict()
 	sales_orders = []
 	documents = []
-	for location in pick_list.locations:
-		if location.sales_order:
-			sales_orders.append(
-				frappe.db.get_value(
-					"Sales Order",
-					location.sales_order,
-					[
-						"customer",
-						"name as sales_order",
-						"company_address",
-						"dispatch_address_name",
-						"shipping_address_name",
-						"customer_address",
-					],
-					as_dict=True,
-				)
-			)
+	sales_order_names = list(
+		{location.sales_order for location in pick_list.locations if location.sales_order}
+	)  # @dokos
+	if sales_order_names:  # @dokos
+		sales_orders = frappe.get_all(
+			"Sales Order",
+			filters={"name": ["in", sales_order_names]},
+			fields=[
+				"customer",
+				"name as sales_order",
+				"company",
+				"currency",
+				"company_address",
+				"dispatch_address_name",
+				"shipping_address_name",
+				"customer_address",
+			],
+		)
 
+	# @dokos: company and currency are part of the key. Each group is seeded from one arbitrary
+	# member, so grouping Sales Orders of different currencies together would emit a single
+	# document carrying one SO's currency/conversion_rate with the other SO's rates mapped in
+	# as if they were in that currency.
 	group_key = lambda so: (  # noqa
 		so["customer"],
+		so["company"],  # @dokos
+		so["currency"],  # @dokos
 		so["company_address"] or "",
 		so["dispatch_address_name"] or "",
 		so["shipping_address_name"] or "",
@@ -193,9 +200,9 @@ def create_delivery_from_so(pick_list, sales_order_list, target, target_doc=None
 			"name": "so_detail",
 			"parent": "against_sales_order" if target == "Delivery Note" else "sales_order",
 		},
-		"condition": lambda doc: abs(doc.delivered_qty) < abs(doc.qty)
-		and doc.delivered_by_supplier != 1
-		and select_item(doc),
+		"condition": lambda doc: (
+			abs(doc.delivered_qty) < abs(doc.qty) and doc.delivered_by_supplier != 1 and select_item(doc)
+		),
 	}
 
 	kwargs = {"skip_item_mapping": True, "ignore_pricing_rule": pick_list.ignore_pricing_rule}

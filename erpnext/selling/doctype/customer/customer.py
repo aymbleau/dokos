@@ -772,3 +772,20 @@ def get_customer_primary(doctype: str, txt: str, searchfield: str, start: int, p
 		query = query.select(type_doctype.email_id)
 
 	return query.run()
+
+
+def get_timeline_data(doctype, name):
+	# frappe.desk.notifications looks this up with hasattr() on the *controller module*, so it
+	# must stay a module-level function here or the Customer form's activity heatmap goes blank.
+	from erpnext.accounts.party import get_timeline_data
+
+	return get_timeline_data(
+		doctype,
+		name,
+		[
+			{"name": "Quotation", "datefield": "transaction_date"},
+			{"name": "Sales Order", "datefield": "transaction_date"},
+			{"name": "Delivery Note", "datefield": "posting_date"},
+			{"name": "Sales Invoice", "datefield": "posting_date"},
+		],
+	)
