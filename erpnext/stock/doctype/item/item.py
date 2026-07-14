@@ -63,6 +63,9 @@ class Item(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		from erpnext.selling.doctype.item_recurrence_periods.item_recurrence_periods import (
+			ItemRecurrencePeriods,
+		)
 		from erpnext.stock.doctype.company_restriction.company_restriction import CompanyRestriction
 		from erpnext.stock.doctype.item_barcode.item_barcode import ItemBarcode
 		from erpnext.stock.doctype.item_customer_detail.item_customer_detail import ItemCustomerDetail
@@ -252,7 +255,14 @@ class Item(Document):
 		self.validate_serialized_change_with_bundle()
 		self.validate_standard_cost_change()
 		self.validate_item_tax_net_rate_range()
+		self.validate_allow_to_set_serial_batch()
 		validate_allowed_companies(self)
+
+		# @dokos(start)
+		from erpnext.regional.france.taxes import warn_missing_item_tax_coverage
+
+		warn_missing_item_tax_coverage(self)
+		# @dokos(end)
 
 		if not self.is_new():
 			self.old_item_group = frappe.db.get_value(self.doctype, self.name, "item_group")

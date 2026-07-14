@@ -239,3 +239,23 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			source.split("get_party_account(")[1].split(")")[0],
 			"@dokos down_payment flag no longer forwarded to get_party_account in get_party_details",
 		)
+
+	def test_item_validate_keeps_tax_coverage_alert_and_serial_batch_check(self):
+		# @dokos: the France item-tax coverage alert is called from the tail of Item.validate.
+		# The company-restriction port (PR #57124) appended its own validate_allowed_companies
+		# call by *overwriting* the two lines that were already there, dropping both the @dokos
+		# block and upstream's validate_allow_to_set_serial_batch (whose method stayed defined
+		# but lost every caller). Guard both so the next port that lands on this tail goes red.
+		from erpnext.stock.doctype.item.item import Item
+
+		source = inspect.getsource(Item.validate)
+		self.assertIn(
+			"warn_missing_item_tax_coverage(self)",
+			source,
+			"@dokos item tax coverage alert dropped from Item.validate",
+		)
+		self.assertIn(
+			"self.validate_allow_to_set_serial_batch()",
+			source,
+			"upstream validate_allow_to_set_serial_batch call dropped from Item.validate",
+		)
