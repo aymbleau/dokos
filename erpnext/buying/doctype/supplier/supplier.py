@@ -18,6 +18,7 @@ from erpnext.accounts.party import (
 	validate_party_currency_before_merging,
 )
 from erpnext.controllers.website_list_for_contact import add_role_for_portal_user
+from erpnext.crm.utils import CRMNote
 from erpnext.stock.doctype.company_restriction.company_restriction import validate_allowed_companies
 from erpnext.utilities.transaction_base import TransactionBase
 
