@@ -56,6 +56,12 @@ def get_gl_dict(doc, args: dict, account_currency: str | None = None, item=None)
 			"post_net_value": args.get("post_net_value"),
 			"voucher_detail_no": args.get("voucher_detail_no"),
 			"voucher_subtype": get_voucher_subtype(doc),
+			# @dokos: carry the document's accounting journal onto every GL entry it produces.
+			# Without it, save_entries() falls back to the per-entry resolver, which can hand
+			# different lines of one voucher different journals and trip
+			# validate_unique_accounting_journal. Doctypes with no such field yield None, which
+			# leaves that fallback in place. Callers may override per row (Journal Entry does).
+			"accounting_journal": doc.get("accounting_journal"),  # @dokos
 		}
 	)
 

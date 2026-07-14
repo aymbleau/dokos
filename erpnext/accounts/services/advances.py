@@ -342,8 +342,14 @@ def create_advance_and_reconcile(doc, party_link) -> None:
 	secondary_party_type, secondary_party = doc.get_party()
 	primary_party_type, primary_party = party_link.primary_role, party_link.primary_party
 
-	primary_account = get_party_account(primary_party_type, primary_party, doc.company)
-	secondary_account = get_party_account(secondary_party_type, secondary_party, doc.company)
+	# @dokos: the party account is resolved per tax category, so the advance JE must book to the
+	# same account the invoice used.
+	primary_account = get_party_account(
+		primary_party_type, primary_party, doc.company, tax_category=doc.get("tax_category")
+	)  # @dokos
+	secondary_account = get_party_account(
+		secondary_party_type, secondary_party, doc.company, tax_category=doc.get("tax_category")
+	)  # @dokos
 	primary_account_currency = get_account_currency(primary_account)
 	secondary_account_currency = get_account_currency(secondary_account)
 	default_currency = erpnext.get_company_currency(doc.company)

@@ -207,6 +207,32 @@ class PaymentEntryGLComposer(BaseGLComposer):
 				)
 			)
 
+		if doc.payment_type == "Internal Transfer":
+			# @dokos: route the transfer through a transit account (French PCG 580) so that each
+			# bank ledger faces the transit account rather than the other bank. Both legs carry
+			# base_paid_amount, so the transit account nets to zero and any exchange difference
+			# stays on the deductions row (see set_difference_amount).
+			if inter_banks_transfer_account := frappe.get_cached_value(
+				"Company", doc.company, "inter_banks_transfer_account"
+			):
+				amount_in_transaction_currency = doc.base_paid_amount / doc.transaction_exchange_rate
+
+				for against, dr_or_cr in ((doc.paid_from, "debit"), (doc.paid_to, "credit")):
+					gl_entries.append(
+						self.get_gl_dict(
+							{
+								"account": inter_banks_transfer_account,
+								"account_currency": doc.company_currency,
+								"against": against,
+								f"{dr_or_cr}_in_account_currency": doc.base_paid_amount,
+								f"{dr_or_cr}_in_transaction_currency": amount_in_transaction_currency,
+								dr_or_cr: doc.base_paid_amount,
+								"cost_center": doc.cost_center,
+							},
+							item=doc,
+						)
+					)
+
 	def add_tax_gl_entries(self, gl_entries):
 		doc = self.doc
 		for d in doc.get("taxes"):

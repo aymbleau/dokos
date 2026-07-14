@@ -184,6 +184,7 @@ class PaymentEntry(AccountsController):
 		self.validate_party_details()
 		self.set_exchange_rate()
 		self.validate_mandatory()
+		self.validate_inter_banks_transfer_account()  # @dokos
 		self.validate_reference_documents()
 		self.set_amounts()
 		self.validate_amounts()
@@ -684,6 +685,28 @@ class PaymentEntry(AccountsController):
 		for field in ("paid_amount", "received_amount", "source_exchange_rate", "target_exchange_rate"):
 			if not self.get(field):
 				frappe.throw(_("{0} is mandatory").format(_(self.meta.get_label(field))))
+
+	def validate_inter_banks_transfer_account(self):  # @dokos
+		if self.payment_type != "Internal Transfer":
+			return
+
+		inter_banks_transfer_account = frappe.get_cached_value(
+			"Company", self.company, "inter_banks_transfer_account"
+		)
+		if not inter_banks_transfer_account:
+			return
+
+		account_currency = get_account_currency(inter_banks_transfer_account)
+		if account_currency != self.company_currency:
+			frappe.throw(
+				_(
+					"The inter-banks transfer account {0} is in {1}. It must be in the company currency {2}."
+				).format(
+					frappe.bold(inter_banks_transfer_account),
+					frappe.bold(account_currency),
+					frappe.bold(self.company_currency),
+				)
+			)
 
 	def validate_reference_documents(self):
 		valid_reference_doctypes = self.get_valid_reference_doctypes()
@@ -1359,7 +1382,13 @@ class PaymentEntry(AccountsController):
 	def make_gl_entries(self, cancel=0, adv_adj=0):
 		gl_entries = self.build_gl_map()
 
-		merge_entries = frappe.get_single_value("Accounts Settings", "merge_similar_account_heads")
+		# @dokos: an Internal Transfer books a debit and a credit of the same amount on the transit
+		# account. Merging keys on the account, not on `against`, so it would collapse both legs
+		# into a single row and hide the two movements the transit account exists to show.
+		merge_entries = (
+			bool(frappe.get_single_value("Accounts Settings", "merge_similar_account_heads"))
+			and self.payment_type != "Internal Transfer"
+		)
 
 		gl_entries = process_gl_map(gl_entries, merge_entries=merge_entries)
 		make_gl_entries(gl_entries, cancel=cancel, adv_adj=adv_adj, merge_entries=merge_entries)
