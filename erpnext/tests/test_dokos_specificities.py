@@ -283,6 +283,11 @@ accounts services/ extraction (the refactor dropped these wholesale)
 - Common-party advance JE uses the tax-category party account -> HERE (TestDokosAccountsServiceExtraction)
 - PI expense-account validation keeps context="Account Validation" (fr.po) -> HERE
   (TestDokosAccountsServiceExtraction)
+
+TaxService extraction
+- set_taxes resolves the Tax Category template first, calls apply_shipping_rule() and falls
+  back to append_taxes_from_item_tax_template() (the extraction kept only the is_default
+  lookup and left the helper as dead code)                 -> HERE (TestDokosTaxServiceTaxCategory)
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -381,6 +386,7 @@ from erpnext.tests.dokos_specificities.suppliers import TestDokosSupplierScoreca
 from erpnext.tests.dokos_specificities.tax_model import (
 	TestDokosIgnorePricingRuleFlag,
 	TestDokosTaxModel,
+	TestDokosTaxServiceTaxCategory,
 )
 from erpnext.tests.dokos_specificities.utilities import (
 	TestDokosUtilitiesImportGuards,
@@ -439,6 +445,7 @@ __all__ = [
 	"TestDokosSubscriptionMapping",
 	"TestDokosSupplierScorecardRefresh",
 	"TestDokosTaxModel",
+	"TestDokosTaxServiceTaxCategory",
 	"TestDokosTimesheetTimeLogs",
 	"TestDokosTransactionDeletionRecordRemoved",
 	"TestDokosUnreconcileTestHelper",
