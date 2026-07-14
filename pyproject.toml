@@ -44,7 +44,7 @@ build-backend = "flit_core.buildapi"
 [tool.frappe.testing.function_type_validation]
 max_module_depth = 1
 skip_namespaces = [
-    "erpnext.deprecation_dumpster",
+	"erpnext.deprecation_dumpster",
 ]
 
 [tool.bench.frappe-dependencies]
