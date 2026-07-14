@@ -15,7 +15,16 @@ def make_quotation(source_name: str, target_doc: str | Document | None = None):
 	target_doc = get_mapped_doc(
 		"Customer",
 		source_name,
-		{"Customer": {"doctype": "Quotation", "field_map": {"name": "party_name"}}},
+		{
+			"Customer": {
+				"doctype": "Quotation",
+				"field_map": {"name": "party_name"},
+				# @dokos: get_mapped_doc only honours no_copy on the SOURCE field, and
+				# Customer.status is copyable -- so "Enabled"/"Disabled" would land in the
+				# target's own status Select, which has no such option.
+				"field_no_map": ["status"],  # @dokos
+			}
+		},
 		target_doc,
 		set_missing_values,
 	)
@@ -52,6 +61,7 @@ def make_opportunity(source_name: str, target_doc: str | Document | None = None)
 					"name": "party_name",
 					"doctype": "opportunity_from",
 				},
+				"field_no_map": ["status"],  # @dokos: see make_quotation above
 			}
 		},
 		target_doc,
@@ -75,6 +85,7 @@ def make_payment_entry(source_name: str, target_doc: str | Document | None = Non
 				"field_map": {
 					"name": "party",
 				},
+				"field_no_map": ["status"],  # @dokos: see make_quotation above
 			}
 		},
 		target_doc,
@@ -168,7 +179,7 @@ def make_address(args, is_primary_address=1, is_shipping_address=1):
 	reqd_fields = []
 	for field in ["city", "country"]:
 		if not args.get(field):
-			reqd_fields.append("<li>" + field.title() + "</li>")
+			reqd_fields.append("<li>" + _(field.title()) + "</li>")  # @dokos
 
 	if reqd_fields:
 		msg = _("Following fields are mandatory to create address:")

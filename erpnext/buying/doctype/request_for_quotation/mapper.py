@@ -7,6 +7,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
+from frappe.utils import flt
 
 from erpnext.accounts.party import get_party_account_currency, get_party_details
 from erpnext.stock.doctype.material_request.mapper import set_missing_values
@@ -88,11 +89,18 @@ def create_supplier_quotation(doc: str | Document | dict):
 
 
 def add_items(sq_doc, supplier, items):
+	# @dokos: a zero-qty row is only allowed through when Buying Settings enables it. Otherwise
+	# validate_qty_is_not_zero throws on the Supplier Quotation, and create_supplier_quotation
+	# swallows the exception -- so the supplier portal would silently create nothing at all.
+	allow_zero_qty = frappe.db.get_single_value(
+		"Buying Settings", "allow_zero_qty_in_supplier_quotation"
+	)  # @dokos
 	for data in items:
-		if isinstance(data, dict):
-			data = frappe._dict(data)
+		if flt(data.get("qty")) > 0 or allow_zero_qty:  # @dokos
+			if isinstance(data, dict):
+				data = frappe._dict(data)
 
-		create_rfq_items(sq_doc, supplier, data)
+			create_rfq_items(sq_doc, supplier, data)
 
 
 def create_rfq_items(sq_doc, supplier, data):
