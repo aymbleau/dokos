@@ -129,6 +129,13 @@ Structural guards
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
 - France VAT-on-payments templates in country_wise_tax.json                   -> HERE (TestDokosFranceRegional)
+
+Default letter heads
+- letterheads are HTML in accounts/letterhead/, created by setup/install.py create_letter_head()
+  with letter_head_for="Report" (+ is_default=1 on Grey, + the @dokos "Standard" head); upstream
+  ships them as Letter Head JSON fixtures, which frappe re-imports on every migrate           -> HERE (TestDokosDefaultLetterheads)
+- the templates guard the Company lookups on doc.get("company") — rendering on a document with
+  no company field otherwise raises (PR #57071)                                               -> HERE (TestDokosDefaultLetterheads)
 """
 
 import contextlib
@@ -2355,3 +2362,61 @@ def _make_sales_taxes_template(title: str, is_default: int = 0, tax_category: st
 		}
 	).insert(ignore_permissions=True)
 	return doc.name
+
+
+class TestDokosDefaultLetterheads(ERPNextTestSuite):
+	"""@dokos: the two default letter heads live as HTML in ``erpnext/accounts/letterhead/``.
+
+	``setup/install.py::create_letter_head()`` reads those HTML files and inserts the records
+	with ``letter_head_for="Report"`` and ``is_default=1`` on "Company Letterhead - Grey"
+	(plus the ``@dokos`` "Standard" head). Upstream instead ships the letter heads as **Letter
+	Head JSON fixtures** under ``<module>/letter_head/<name>/<name>.json``.
+
+	Those two storage layouts are not interchangeable here: ``("printing", "letter_head")`` is
+	in frappe's ``IMPORTABLE_DOCTYPES``, so any such JSON in the erpnext tree is re-imported on
+	**every migrate** and overwrites the records install.py created — flipping
+	``letter_head_for`` "Report" -> "DocType" and clearing ``is_default`` on Grey. A port that
+	backports an upstream letterhead fix by copying in upstream's JSON fixtures (dokos!10823,
+	PR #57071) both misses the live HTML and silently clobbers the dokos records.
+	"""
+
+	def test_no_letter_head_json_fixtures(self):
+		"""@dokos: no Letter Head fixture may exist — it would override install.py on migrate."""
+		import glob
+		import os
+
+		found = glob.glob(
+			os.path.join(frappe.get_app_path("erpnext"), "*", "letter_head", "*", "*.json")
+		)
+		self.assertEqual(
+			found,
+			[],
+			"@dokos: erpnext creates its letter heads from HTML in accounts/letterhead/ via "
+			"setup/install.py (letter_head_for='Report', is_default=1 on Grey). A Letter Head "
+			"JSON fixture is re-imported on every migrate and would overwrite them: "
+			f"{found}",
+		)
+
+	def test_letterhead_templates_guard_the_company_lookup(self):
+		"""@dokos/#57071: rendering on a document with no `company` field must not raise.
+
+		The lookups are ``frappe.db.get_value("Company", doc.company, ...)``. On a real
+		Document without a ``company`` field, ``doc.company`` is undefined and jinja hands an
+		Undefined to ``get_value`` -> the whole print raises. The guard is ``if
+		doc.get("company") else None``; dropping it makes every company-less print blow up.
+		"""
+		import os
+
+		base_path = frappe.get_app_path("erpnext", "accounts", "letterhead")
+		# a real Document that genuinely has no `company` field
+		doc = frappe.new_doc("ToDo")
+
+		for filename in ("company_letterhead.html", "company_letterhead_grey.html"):
+			content = frappe.read_file(os.path.join(base_path, filename))
+			try:
+				frappe.render_template(content, {"doc": doc})
+			except Exception as e:
+				self.fail(
+					f"@dokos: {filename} must render on a document with no company field, "
+					f"but raised {type(e).__name__}: {e}"
+				)
