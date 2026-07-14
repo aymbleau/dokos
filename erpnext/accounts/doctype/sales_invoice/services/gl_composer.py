@@ -381,7 +381,12 @@ class SalesInvoiceGLComposer(BaseGLComposer):
 		doc = self.doc
 		income_account = (
 			item.income_account
-			if (not item.enable_deferred_revenue or doc.is_return)
+			if (
+				not item.enable_deferred_revenue
+				or doc.is_return
+				# @dokos: a down-payment invoice is recognised at once, never deferred
+				or doc.get("is_down_payment_invoice")  # @dokos
+			)
 			else item.deferred_revenue_account
 		)
 

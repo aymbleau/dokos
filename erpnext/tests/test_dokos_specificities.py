@@ -267,6 +267,22 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
 - Pick List groups Sales Orders by company AND currency    -> HERE (TestDokosMapperSpecificities)
 - Stock Entry over-transfer guard clamps the pending qty at 0 -> HERE
   (TestDokosStockEntryOverTransferGuard)
+
+accounts services/ extraction (the refactor dropped these wholesale)
+- Every GL entry carries the doc's accounting_journal (injected once in
+  base_gl_composer.get_gl_dict; the extraction dropped it from all 7 PE / 20 SI / 23 PI
+  get_gl_dict calls)                                       -> HERE (TestDokosGLComposerAccountingJournal)
+- Journal Entry GL row keeps is_advance (the Payment Ledger reads it) -> HERE
+  (TestDokosGLComposerAccountingJournal)
+- Internal Transfer routed through Company.inter_banks_transfer_account
+  (transit account, French PCG 580): one debit vs paid_from, one credit vs paid_to,
+  never merged into a single row                          -> HERE (TestDokosInterBankTransferAccount)
+- SI recomputes the sales-team contribution on_update_after_submit -> HERE
+  (TestDokosAccountsServiceExtraction)
+- A down-payment invoice is never deferred (income account) -> HERE (TestDokosAccountsServiceExtraction)
+- Common-party advance JE uses the tax-category party account -> HERE (TestDokosAccountsServiceExtraction)
+- PI expense-account validation keeps context="Account Validation" (fr.po) -> HERE
+  (TestDokosAccountsServiceExtraction)
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -278,6 +294,10 @@ from erpnext.tests.dokos_specificities.accounting_journal import (
 	TestDokosCostCenterMerge,
 	TestDokosGeneralLedgerSyncedReport,
 	TestDokosJournalEntryServiceExtraction,
+)
+from erpnext.tests.dokos_specificities.accounts_service_extraction import (
+	TestDokosAccountsServiceExtraction,
+	TestDokosGLComposerAccountingJournal,
 )
 from erpnext.tests.dokos_specificities.bank_statement import (
 	TestDokosBankStatementUpload,
@@ -314,6 +334,7 @@ from erpnext.tests.dokos_specificities.mapper_extraction import (
 	TestDokosStockEntryOverTransferGuard,
 )
 from erpnext.tests.dokos_specificities.payment_entry import (
+	TestDokosInterBankTransferAccount,
 	TestDokosPaymentEntryExtras,
 	TestDokosQuickPayment,
 )
@@ -369,6 +390,7 @@ from erpnext.tests.dokos_specificities.utilities import (
 __all__ = [
 	"TestDokosAccountingJournal",
 	"TestDokosAccountsPostgresPort",
+	"TestDokosAccountsServiceExtraction",
 	"TestDokosBankStatementUpload",
 	"TestDokosBankTransactionRewriteIntegrity",
 	"TestDokosBomStockAnalysis",
@@ -378,8 +400,10 @@ __all__ = [
 	"TestDokosErpnextBundleImports",
 	"TestDokosFranceRegional",
 	"TestDokosFrappeCRMCustomFieldTranslation",
+	"TestDokosGLComposerAccountingJournal",
 	"TestDokosGeneralLedgerSyncedReport",
 	"TestDokosIgnorePricingRuleFlag",
+	"TestDokosInterBankTransferAccount",
 	"TestDokosItemPricingDashboard",
 	"TestDokosJournalEntryServiceExtraction",
 	"TestDokosMapperSpecificities",

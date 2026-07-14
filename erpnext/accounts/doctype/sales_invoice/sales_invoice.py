@@ -872,7 +872,7 @@ class SalesInvoice(SellingController):
 				customer = self.customer
 				if self.customer_name != self.customer:
 					customer = f"{self.customer_name} ({self.customer})"
-				self.remarks = f'{_("Sales Invoice")}: {{{{ doc.name }}}} / {_("Customer")}: {customer}'
+				self.remarks = f"{_('Sales Invoice')}: {{{{ doc.name }}}} / {_('Customer')}: {customer}"
 
 	def validate_auto_set_posting_time(self):
 		if self.is_new() and self.amended_from:
@@ -1198,7 +1198,10 @@ class SalesInvoice(SellingController):
 				(table.name.isin(list(data.keys()))) & (table.docstatus == 1)
 			).run()
 
-	def on_update_after_submit(self):
+	def on_update_after_submit(self):  # nosemgrep
+		# nosemgrep is for frappe-modifying-but-not-comitting: needs_repost below is a transient
+		# in-memory flag, not a DocType field, so there is nothing to commit.
+		self.calculate_contribution()  # @dokos
 		fields_to_check = [
 			"additional_discount_account",
 			"cash_bank_account",

@@ -86,6 +86,10 @@ class JournalEntryGLComposer(BaseGLComposer):
 			"finance_book": doc.finance_book,
 			"advance_voucher_type": d.advance_voucher_type,
 			"advance_voucher_no": d.advance_voucher_no,
+			# @dokos: the Payment Ledger reads is_advance off the GL entry (accounts/utils.py
+			# set_payment_ledger_entry / update_voucher_outstanding); without it a JE-booked
+			# advance loses the flag and the invoice's outstanding_amount gets overwritten.
+			"is_advance": d.is_advance,  # @dokos
 		}
 
 		if d.reference_type in advance_doctypes:

@@ -26,6 +26,126 @@ class TestDokosPaymentEntryExtras(ERPNextTestSuite):
 		self.assertIsNone(get_party_mode_of_payment("Account", "_Test Account VAT - _TC"))
 
 
+class TestDokosInterBankTransferAccount(ERPNextTestSuite):
+	"""@dokos: an Internal Transfer is routed through the company's transit account
+	(French PCG 580 "Virements internes"), so each bank ledger faces the transit account
+	rather than the other bank.
+
+	Regression: the service extraction into ``payment_entry/services/gl_composer.py`` dropped
+	this block entirely (and the ``accounting_journal`` key on every GL row with it), while on
+	v5 both transit legs were booked as *debits* -- which unbalanced every Internal Transfer by
+	2x the amount. Every French company is affected, since regional/france/setup.py maps
+	`inter_banks_transfer_account` to account 580 automatically.
+	"""
+
+	TRANSIT = "_Test Inter Bank Transfer - _TC"
+
+	def setUp(self):
+		from erpnext.accounts.doctype.account.test_account import create_account
+
+		create_account(
+			account_name="_Test Inter Bank Transfer",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Bank",
+		)
+		self.second_bank = create_account(
+			account_name="_Test Bank Two",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Bank",
+		)
+
+		previous = frappe.db.get_value("Company", "_Test Company", "inter_banks_transfer_account")
+		frappe.db.set_value("Company", "_Test Company", "inter_banks_transfer_account", self.TRANSIT)
+		self.addCleanup(
+			frappe.db.set_value, "Company", "_Test Company", "inter_banks_transfer_account", previous
+		)
+
+	def _internal_transfer(self, paid_from, paid_to, paid_amount, received_amount, source_exchange_rate=None):
+		from frappe.utils import nowdate
+
+		pe = frappe.new_doc("Payment Entry")
+		pe.payment_type = "Internal Transfer"
+		pe.company = "_Test Company"
+		pe.posting_date = nowdate()
+		pe.paid_from = paid_from
+		pe.paid_to = paid_to
+		pe.paid_amount = paid_amount
+		pe.received_amount = received_amount
+		if source_exchange_rate:
+			pe.source_exchange_rate = source_exchange_rate
+		pe.reference_no = "_Test Internal Transfer"
+		pe.reference_date = nowdate()
+		return pe
+
+	def test_transit_account_legs_balance(self):
+		"""The transit account carries one debit against paid_from and one credit against
+		paid_to, so the GL map balances."""
+		pe = self._internal_transfer("_Test Bank - _TC", self.second_bank, 50000, 50000)
+		pe.insert()
+		pe.submit()
+
+		gle = frappe.get_all(
+			"GL Entry",
+			filters={"voucher_no": pe.name, "is_cancelled": 0},
+			fields=["account", "debit", "credit", "against", "accounting_journal"],
+		)
+
+		self.assertEqual(sum(d.debit for d in gle), sum(d.credit for d in gle))
+
+		transit = [d for d in gle if d.account == self.TRANSIT]
+		self.assertEqual(len(transit), 2, f"expected exactly two transit legs, got {transit}")
+
+		debit_leg = next(d for d in transit if d.debit)
+		credit_leg = next(d for d in transit if d.credit)
+		self.assertEqual(debit_leg.debit, 50000)
+		self.assertEqual(debit_leg.against, "_Test Bank - _TC")
+		self.assertEqual(credit_leg.credit, 50000)
+		self.assertEqual(credit_leg.against, self.second_bank)
+
+		# every GL row must carry the @dokos accounting journal, transit legs included
+		for row in gle:
+			self.assertEqual(row.accounting_journal, pe.accounting_journal)
+
+	def test_transit_account_balances_across_currencies(self):
+		"""Both transit legs carry base_paid_amount, so the transit account nets to zero and
+		the exchange difference stays on the deductions row rather than unbalancing the map."""
+		pe = self._internal_transfer(
+			"_Test Bank USD - _TC", "_Test Bank - _TC", 100, 4500, source_exchange_rate=50
+		)
+		pe.set_missing_values()
+		pe.set_exchange_rate()
+		pe.set_amounts()
+
+		self.assertEqual(pe.deductions[0].amount, 500)
+		pe.deductions[0].account = "_Test Exchange Gain/Loss - _TC"
+		pe.deductions[0].cost_center = "_Test Cost Center - _TC"
+
+		pe.insert()
+		pe.submit()
+
+		gle = frappe.get_all(
+			"GL Entry",
+			filters={"voucher_no": pe.name, "is_cancelled": 0},
+			fields=["account", "debit", "credit"],
+		)
+		self.assertEqual(sum(d.debit for d in gle), sum(d.credit for d in gle))
+
+		transit = [d for d in gle if d.account == self.TRANSIT]
+		self.assertEqual(len(transit), 2)
+		self.assertEqual(sum(d.debit for d in transit), sum(d.credit for d in transit))
+
+	def test_foreign_currency_transit_account_is_rejected(self):
+		"""The transit account holds company-currency amounts, so a foreign-currency one is
+		refused up front instead of failing with an opaque GL error on submit."""
+		frappe.db.set_value(
+			"Company", "_Test Company", "inter_banks_transfer_account", "_Test Bank USD - _TC"
+		)
+		pe = self._internal_transfer("_Test Bank - _TC", self.second_bank, 50000, 50000)
+		self.assertRaises(frappe.ValidationError, pe.insert)
+
+
 class TestDokosQuickPayment(ERPNextTestSuite):
 	def _bank_mode_of_payment(self, account="_Test Bank - _TC", fee_account=None):
 		"""@dokos: ensure a Bank-type Mode of Payment mapped to a company-currency bank
