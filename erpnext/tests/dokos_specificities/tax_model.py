@@ -171,8 +171,9 @@ class TestDokosIgnorePricingRuleFlag(ERPNextTestSuite):
 		import erpnext.controllers.taxes_and_totals as mod
 
 		calc, item = self._make_calculator(flag=True)
-		with patch.object(mod, "get_applied_pricing_rules") as gapr, patch.object(
-			mod, "get_rate_with_margin", return_value=100.0
+		with (
+			patch.object(mod, "get_applied_pricing_rules") as gapr,
+			patch.object(mod, "get_rate_with_margin", return_value=100.0),
 		):
 			calc.calculate_item_rate(item)
 		gapr.assert_not_called()  # flag set -> treated as having no applicable pricing rules
@@ -183,8 +184,71 @@ class TestDokosIgnorePricingRuleFlag(ERPNextTestSuite):
 		import erpnext.controllers.taxes_and_totals as mod
 
 		calc, item = self._make_calculator(flag=False)
-		with patch.object(mod, "get_applied_pricing_rules", return_value=[]) as gapr, patch.object(
-			mod, "get_rate_with_margin", return_value=100.0
+		with (
+			patch.object(mod, "get_applied_pricing_rules", return_value=[]) as gapr,
+			patch.object(mod, "get_rate_with_margin", return_value=100.0),
 		):
 			calc.calculate_item_rate(item)
 		gapr.assert_called_once()
+
+
+class TestDokosTaxServiceTaxCategory(ERPNextTestSuite):
+	"""@dokos: set_taxes resolves the taxes template from the document's Tax Category before
+	falling back to the company default, and falls back to the items' own tax templates when
+	there is no master at all.
+
+	Regression: the extraction into ``accounts/services/taxes.py`` kept only the ``is_default``
+	lookup, dropping five ``@dokos`` markers at once — the Tax-Category branch, the
+	``apply_shipping_rule()`` call and the ``append_taxes_from_item_tax_template()`` fallback
+	(whose helper survived, uncalled, as dead code).
+	"""
+
+	def test_set_taxes_prefers_the_tax_category_template(self):
+		"""A document carrying a Tax Category must pick that category's taxes template, not the
+		company default. TaxService is driven directly here: going through set_missing_values
+		would re-resolve tax_category from the party and mask what we're guarding."""
+		from erpnext.accounts.services.taxes import TaxService
+
+		category = _ensure("Tax Category", {"title": "_Test Dokos Tax Category"})
+
+		default_template = _make_sales_taxes_template("_Test Dokos Default Taxes", is_default=1)
+		category_template = _make_sales_taxes_template(
+			"_Test Dokos Category Taxes", is_default=0, tax_category=category
+		)
+		self.assertNotEqual(default_template, category_template)
+
+		quotation = frappe.new_doc("Quotation")
+		quotation.company = "_Test Company"
+		quotation.party_name = "_Test Customer"
+		quotation.transaction_date = frappe.utils.nowdate()
+		quotation.tax_category = category
+		quotation.append("items", {"item_code": "_Test Item", "qty": 1, "rate": 100})
+
+		TaxService(quotation).set_taxes()
+
+		self.assertEqual(quotation.taxes_and_charges, category_template)
+
+	def test_set_taxes_falls_back_to_the_company_default(self):
+		"""With no tax category, the company default still wins — the fix must not regress it."""
+		from erpnext.accounts.services.taxes import TaxService
+
+		default_template = _make_sales_taxes_template("_Test Dokos Default Taxes", is_default=1)
+
+		quotation = frappe.new_doc("Quotation")
+		quotation.company = "_Test Company"
+		quotation.party_name = "_Test Customer"
+		quotation.transaction_date = frappe.utils.nowdate()
+		quotation.append("items", {"item_code": "_Test Item", "qty": 1, "rate": 100})
+
+		TaxService(quotation).set_taxes()
+
+		self.assertEqual(quotation.taxes_and_charges, default_template)
+
+	def test_item_tax_template_fallback_and_shipping_rule_are_still_wired_up(self):
+		import inspect
+
+		from erpnext.accounts.services.taxes import TaxService
+
+		src = inspect.getsource(TaxService.set_taxes)
+		self.assertIn("append_taxes_from_item_tax_template", src)
+		self.assertIn("apply_shipping_rule", src)

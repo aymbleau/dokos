@@ -31,10 +31,23 @@ class TaxService:
 
 		if (doc.is_new() or self.is_pos_profile_changed()) and not doc.get("taxes"):
 			if doc.company and not doc.get("taxes_and_charges"):
-				doc.taxes_and_charges = frappe.db.get_value(
-					tax_master_doctype, {"is_default": 1, "company": doc.company}
-				)
+				# @dokos: a Tax Category template wins over the company default, so a party's
+				# tax category (e.g. export, intra-EU) selects its own taxes template.
+				if doc.tax_category:  # @dokos
+					doc.taxes_and_charges = frappe.db.get_value(
+						tax_master_doctype, {"tax_category": doc.tax_category, "company": doc.company}
+					)
+				# get the default tax master
+				if not doc.taxes_and_charges:  # @dokos
+					doc.taxes_and_charges = frappe.db.get_value(
+						tax_master_doctype, {"is_default": 1, "company": doc.company}
+					)
+
+			doc.apply_shipping_rule()  # @dokos
 			self.append_taxes_from_master(tax_master_doctype)
+			# @dokos: with no template at all, fall back to the items' own tax templates
+			if not doc.get("taxes_and_charges"):  # @dokos
+				self.append_taxes_from_item_tax_template()  # @dokos
 
 	def is_pos_profile_changed(self) -> bool:
 		doc = self.doc
