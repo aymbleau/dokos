@@ -115,14 +115,18 @@ class SupplierScorecard(Document):
 
 		while (start_date < todays) and (end_date <= todays):
 			# check to make sure there is no scorecard period already created
+			# (inclusive bounds: a single-day period — supplier created on a month's last day,
+			# so get_scorecard_date returns that same day — must match its own window, else it
+			# is re-created on every run. Upstream #57115 fixed this; on dokos the fix belongs
+			# HERE, on the @dokos Document method, which is the path on_update/save actually run)
 			scorecards = frappe.get_all(
 				"Supplier Scorecard Period",
 				fields=["name"],
 				filters={
 					"scorecard": self.name,
 					"docstatus": 1,
-					"start_date": ["<", end_date],
-					"end_date": [">", start_date],
+					"start_date": ["<=", end_date],
+					"end_date": [">=", start_date],
 				},
 				order_by="end_date desc",
 			)
