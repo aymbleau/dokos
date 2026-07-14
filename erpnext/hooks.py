@@ -20,9 +20,8 @@ add_to_apps_screen = [
 		"title": "Dokos",
 		"route": "/desk",
 		"has_permission": "erpnext.check_app_permission",
-		"modules": "erpnext.get_modules",
-		"workspaces": "erpnext.get_workspaces",
-	},
+		"sequence_id": 1,
+	}
 ]
 
 app_include_js = "erpnext.bundle.js"
