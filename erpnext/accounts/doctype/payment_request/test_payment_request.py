@@ -13,9 +13,7 @@ from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_ent
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_terms_template
 from erpnext.accounts.doctype.payment_request.payment_request import (
 	cancel_old_payment_requests,
-	create_and_submit_payment_request,
 	get_or_make_payment_request,
-	get_payment_request_context,
 	make_payment_request,
 )
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
