@@ -241,6 +241,7 @@ class Project(Document):
 	def after_insert(self):
 		self.copy_from_template("after_insert")
 		self.link_with_sales_order()
+		self.create_tasks_from_sales_order()  # @dokos
 		self.control_access_for_project_users()
 
 	def link_with_sales_order(self) -> None:
