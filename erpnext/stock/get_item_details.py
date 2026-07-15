@@ -500,7 +500,7 @@ def update_bin_details(ctx: ItemDetailsCtx, out: ItemDetails, doc):
 		out.update(_get_bin_details(ctx.item_code, ctx.from_warehouse))  # @dokos: see _get_bin_details
 
 	elif out.get("warehouse"):
-		bin_details = _get_bin_details(  # @dokos: see _get_bin_details
+		bin_details = get_bin_details(
 			ctx.item_code, out.warehouse, ctx.company, include_child_warehouses=True
 		)
 

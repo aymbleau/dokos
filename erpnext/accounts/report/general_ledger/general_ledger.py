@@ -921,7 +921,6 @@ def get_gl_entries_duckdb(filters, accounting_dimensions, conn):
 		"voucher_no",
 		"cost_center",
 		"project",
-		"vat_declaration",  # @dokos: mirror normal path so the VAT Declaration column is populated
 		"against_voucher_type",
 		"against_voucher",
 		"account_currency",
@@ -944,7 +943,6 @@ def get_gl_entries_duckdb(filters, accounting_dimensions, conn):
 		"voucher_no",
 		"cost_center",
 		"project",
-		"vat_declaration",  # @dokos: mirror normal path so the VAT Declaration column is populated
 		"against_voucher_type",
 		"against_voucher",
 		"account_currency",
@@ -1107,9 +1105,6 @@ def _build_gl_conditions_duckdb(filters):
 	if filters.get("project"):
 		conditions.append(f"project IN ({', '.join(['?'] * len(filters.project))})")
 		params.extend(filters.project)
-
-	if filters.get("vat_not_declared"):  # @dokos: mirror normal path's "VAT not yet declared" filter
-		conditions.append("vat_declaration IS NULL")
 
 	company_fb = filters.get("company_fb") or frappe.get_cached_value(
 		"Company", filters.company, "default_finance_book"

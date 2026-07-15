@@ -1477,8 +1477,7 @@ def get_account_balances_coa(company: str, include_default_fb_balances: bool = F
 
 	finance_books = [""]
 	if default_finance_book:
-		finance_books.append(default_finance_book)
-	conditions.append(GLEntry.finance_book.isnull() | GLEntry.finance_book.isin(finance_books))
+		conditions.append((GLEntry.finance_book == default_finance_book) | (GLEntry.finance_book.isnull()))
 
 	get_ledger_balances_query = get_ledger_balances_query.where(Criterion.all(conditions))
 

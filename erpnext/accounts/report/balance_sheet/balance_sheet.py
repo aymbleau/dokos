@@ -14,7 +14,6 @@ from erpnext.accounts.doctype.financial_report_template.financial_report_engine 
 from erpnext.accounts.report.financial_statements import (
 	accumulate_values_into_parents,
 	add_total_row,
-	build_period_list,
 	calculate_values,
 	compute_growth_view_data,
 	filter_accounts,
@@ -25,7 +24,7 @@ from erpnext.accounts.report.financial_statements import (
 	get_columns,
 	get_data,
 	get_filtered_list_for_consolidated_report,
-	get_period_keys_for_total,
+	get_period_list,
 	prepare_data,
 )
 
@@ -296,7 +295,15 @@ def execute_snapshot_report(filters):
 	if not (conn := get_latest_sync("GL Entry")):
 		frappe.throw(_("Balance Sheet requires {0} to be synced to DuckDB").format(frappe.bold("GL Entry")))
 
-	period_list = build_period_list(filters)
+	period_list = get_period_list(
+		filters.from_fiscal_year,
+		filters.to_fiscal_year,
+		filters.period_start_date,
+		filters.period_end_date,
+		filters.filter_based_on,
+		filters.periodicity,
+		company=filters.company,
+	)
 	filters.period_start_date = period_list[0]["year_start_date"]
 
 	currency = filters.presentation_currency or frappe.get_cached_value(

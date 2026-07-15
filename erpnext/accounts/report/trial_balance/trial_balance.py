@@ -574,7 +574,6 @@ def hide_group_accounts(data):
 	return non_group_accounts_data
 
 
-@erpnext.allow_regional  # @dokos: keep the DuckDB path in step with the regional override
 def execute_snapshot_report(filters):
 	from frappe.database.duckdb.database import get_latest_sync
 
