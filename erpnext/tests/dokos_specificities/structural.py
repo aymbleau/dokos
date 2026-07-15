@@ -239,3 +239,67 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			source.split("get_party_account(")[1].split(")")[0],
 			"@dokos down_payment flag no longer forwarded to get_party_account in get_party_details",
 		)
+
+	def test_item_validate_keeps_tax_coverage_alert_and_serial_batch_check(self):
+		# @dokos: the France item-tax coverage alert is called from the tail of Item.validate.
+		# The company-restriction port (PR #57124) appended its own validate_allowed_companies
+		# call by *overwriting* the two lines that were already there, dropping both the @dokos
+		# block and upstream's validate_allow_to_set_serial_batch (whose method stayed defined
+		# but lost every caller). Guard both so the next port that lands on this tail goes red.
+		from erpnext.stock.doctype.item.item import Item
+
+		source = inspect.getsource(Item.validate)
+		self.assertIn(
+			"warn_missing_item_tax_coverage(self)",
+			source,
+			"@dokos item tax coverage alert dropped from Item.validate",
+		)
+		self.assertIn(
+			"self.validate_allow_to_set_serial_batch()",
+			source,
+			"upstream validate_allow_to_set_serial_batch call dropped from Item.validate",
+		)
+
+	def test_global_defaults_keeps_pappers_field_order(self):
+		# @dokos: the Pappers tab fields live in the upstream global_defaults.json, so they carry
+		# no @dokos marker and a wholesale field_order re-import drops them silently. PR #57124
+		# did exactly that: the field *definitions* survived, so nothing looked lost, but
+		# DocType.prepare_for_import() appends fields missing from field_order at the *end*, in
+		# raw fields-array order. That pushed enable_pappers below pappers_api_key /
+		# pappers_update_interval -- the two fields whose depends_on it gates -- so the tab
+		# opened showing only a help block, with section_break_cdgg left dangling and empty.
+		# Assert the *rendered* order (not just presence), because presence never broke.
+		import json
+
+		path = frappe.get_app_path("erpnext", "setup", "doctype", "global_defaults", "global_defaults.json")
+		with open(path) as f:
+			schema = json.load(f)
+
+		fieldnames = [df["fieldname"] for df in schema["fields"]]
+		field_order = schema.get("field_order") or fieldnames
+
+		# every field_order entry must resolve to a real field -- the port also left a dead
+		# "demo_company" entry behind, which prepare_for_import silently skips
+		for fieldname in field_order:
+			self.assertIn(
+				fieldname, fieldnames, f"global_defaults.json field_order entry {fieldname} has no field"
+			)
+
+		# replicate DocType.prepare_for_import(): field_order first, then the leftovers appended
+		rendered = [fn for fn in field_order if fn in fieldnames]
+		rendered += [fn for fn in fieldnames if fn not in field_order]
+
+		expected = [
+			"pappers_tab",
+			"pappers_help",
+			"enable_pappers",
+			"section_break_cdgg",
+			"pappers_api_key",
+			"pappers_update_interval",
+		]
+		self.assertEqual(
+			[fn for fn in rendered if fn in expected],
+			expected,
+			"@dokos Pappers tab field order broken in global_defaults.json -- enable_pappers must "
+			"come before the pappers_api_key / pappers_update_interval fields that depend on it",
+		)
