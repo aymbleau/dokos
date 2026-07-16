@@ -443,6 +443,11 @@ class TestCustomer(ERPNextTestSuite):
 				"doctype": "Customer",
 				"customer_name": "Test Portal Contact Customer",
 				"customer_type": "Individual",
+				# @dokos: upstream's test omits customer_group, so _set_defaults fills it from
+				# the "customer_group" global default (the ROOT group on any site that ran
+				# set_defaults_for_tests / the setup wizard) and validate_customer_group then
+				# rejects the group node. Pin the leaf test group like get_customer_dict does.
+				"customer_group": "_Test Customer Group",
 			}
 		)
 		customer.append("portal_users", {"user": user.name})

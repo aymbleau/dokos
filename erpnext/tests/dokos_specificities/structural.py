@@ -260,6 +260,72 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"upstream validate_allow_to_set_serial_batch call dropped from Item.validate",
 		)
 
+	def test_party_module_class_bases_are_bound(self):
+		# @dokos: PR #57124 and PR #57179 both rewrote the website_list_for_contact import
+		# block in supplier.py / customer.py and swallowed the adjacent
+		# `from erpnext.crm.utils import CRMNote` while `class Supplier(TransactionBase,
+		# CRMNote)` kept referencing it -> NameError at class definition, module dead on
+		# import (every CI shard died at install-app). AST-check that each top-level class
+		# base identifier is bound at module level, WITHOUT importing the module -- an
+		# import crash here must produce a precise failure, not a collection error.
+		import ast
+		import builtins
+
+		for parts in (
+			("buying", "doctype", "supplier", "supplier.py"),
+			("selling", "doctype", "customer", "customer.py"),
+		):
+			path = frappe.get_app_path("erpnext", *parts)
+			with open(path) as f:
+				tree = ast.parse(f.read())
+
+			bound = set(dir(builtins))
+			for node in tree.body:
+				if isinstance(node, ast.Import):
+					bound.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+				elif isinstance(node, ast.ImportFrom):
+					bound.update(alias.asname or alias.name for alias in node.names)
+				elif isinstance(node, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef):
+					bound.add(node.name)
+				elif isinstance(node, ast.Assign):
+					bound.update(t.id for t in node.targets if isinstance(t, ast.Name))
+
+			for node in tree.body:
+				if isinstance(node, ast.ClassDef):
+					for base in node.bases:
+						if isinstance(base, ast.Name):
+							self.assertIn(
+								base.id,
+								bound,
+								f"{parts[-1]}: class {node.name} base `{base.id}` is not imported/"
+								"defined at module level -- an import-block rewrite dropped it "
+								"(CRMNote clobber pattern, PR #57124 / #57179)",
+							)
+
+	def test_party_on_update_keeps_dokos_user_role_sync(self):
+		# @dokos: TransactionBase.update_user_role() (role-profile sync for portal users,
+		# enqueued on Customer/Supplier save) must stay wired into BOTH party controllers'
+		# on_update. The portal-contact-link port (PR #57179) pasted upstream's
+		# Supplier.on_update body, *replacing* the @dokos call with
+		# link_portal_users_to_contacts(self) instead of appending after it.
+		from erpnext.buying.doctype.supplier.supplier import Supplier
+		from erpnext.selling.doctype.customer.customer import Customer
+
+		for controller in (Supplier, Customer):
+			source = inspect.getsource(controller.on_update)
+			self.assertIn(
+				"self.update_user_role()",
+				source,
+				f"@dokos update_user_role() call dropped from {controller.__name__}.on_update "
+				"-- portal-user role-profile sync stops running",
+			)
+			self.assertIn(
+				"link_portal_users_to_contacts(self)",
+				source,
+				f"upstream link_portal_users_to_contacts call missing from {controller.__name__}.on_update "
+				"(PR #57179 feature)",
+			)
+
 	def test_global_defaults_keeps_pappers_field_order(self):
 		# @dokos: the Pappers tab fields live in the upstream global_defaults.json, so they carry
 		# no @dokos marker and a wholesale field_order re-import drops them silently. PR #57124

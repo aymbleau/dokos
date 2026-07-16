@@ -216,6 +216,18 @@ Company-wise master restriction port (PR #57124) — marker-less clobbers on a 3
   Company Restriction hook does) — the string-rendering fix lives in Dodock             -> dodock
   frappe/tests/test_db_query.py
 
+Portal users → Contact link port (PR #57179) — 2nd hit of the CRMNote import clobber
+- supplier.py/customer.py top-level class bases stay bound at module level (the port
+  rewrote the website_list_for_contact import and swallowed the adjacent
+  `from erpnext.crm.utils import CRMNote` → NameError at class definition)          -> HERE
+  (TestDokosStructuralGuards)
+- Supplier/Customer.on_update keep @dokos self.update_user_role() (role-profile sync)
+  alongside upstream's link_portal_users_to_contacts (the port *replaced* the call
+  in Supplier.on_update instead of appending)                                       -> HERE
+  (TestDokosStructuralGuards)
+- add_role_for_portal_user keeps _(role) i18n — re-clobbered by this port           -> HERE
+  (TestDokosPortalRoleMessageTranslation, pre-existing)
+
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional          -> HERE (TestDokosFranceRegional)
 - France VAT-on-payments templates in country_wise_tax.json  -> HERE (TestDokosFranceRegional)
