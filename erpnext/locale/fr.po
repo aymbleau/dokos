@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-07-15 01:43+0000\n"
+"POT-Creation-Date: 2026-07-16 01:44+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -28217,7 +28217,7 @@ msgstr "Pour la société"
 msgid "For Item"
 msgstr "Pour l'article"
 
-#: erpnext/controllers/stock_controller.py:1624
+#: erpnext/controllers/stock_controller.py:1622
 #, python-brace-format
 msgid "For Item {0} cannot be received more than {1} qty against the {2} {3}"
 msgstr "Pour l'article {0}, il ne peut pas être reçu plus de {1} en quantité au titre du {2} {3}"
@@ -33159,14 +33159,14 @@ msgstr "Insérer de nouveaux enregistrements"
 msgid "Inspected By"
 msgstr "Inspecté Par"
 
-#: erpnext/controllers/stock_controller.py:1518
+#: erpnext/controllers/stock_controller.py:1516
 #: erpnext/manufacturing/doctype/job_card/job_card.py:840
 msgid "Inspection Rejected"
 msgstr "Inspection rejetée"
 
 #. Label of the inspection_required (Check) field in DocType 'Stock Entry'
+#: erpnext/controllers/stock_controller.py:1486
 #: erpnext/controllers/stock_controller.py:1488
-#: erpnext/controllers/stock_controller.py:1490
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
 msgid "Inspection Required"
 msgstr "Inspection obligatoire"
@@ -33183,7 +33183,7 @@ msgstr "Inspection Requise avant Livraison"
 msgid "Inspection Required before Purchase"
 msgstr "Inspection Requise avant Achat"
 
-#: erpnext/controllers/stock_controller.py:1503
+#: erpnext/controllers/stock_controller.py:1501
 #: erpnext/manufacturing/doctype/job_card/job_card.py:821
 msgid "Inspection Submission"
 msgstr "Soumission d'inspection"
@@ -33530,7 +33530,7 @@ msgstr "Historique de Travail Interne"
 msgid "Internal transfer"
 msgstr "Transfert interne"
 
-#: erpnext/controllers/stock_controller.py:1585
+#: erpnext/controllers/stock_controller.py:1583
 msgid "Internal transfers can only be done in company's default currency"
 msgstr "Les transferts internes ne peuvent être effectués que dans la devise par défaut de la société"
 
@@ -43873,6 +43873,12 @@ msgstr "A l'annulation de"
 msgid "On expanding a row in the Items to Manufacture table, you'll see an option to 'Include Exploded Items'. Ticking this includes raw materials of the sub-assembly items in the production process."
 msgstr "En développant une ligne dans le tableau des articles à fabriquer, vous verrez une option pour \"Inclure les articles éclatés\". En cochant cette option, vous incluez les matières premières des articles de sous-assemblage dans le processus de production."
 
+#. Option for the 'Status' (Select) field in DocType 'Project'
+#: erpnext/projects/doctype/project/project.json
+#: erpnext/projects/doctype/project/project_list.js:8
+msgid "On hold"
+msgstr "En attente"
+
 #. Description of the 'Excluded Fee' (Currency) field in DocType 'Bank
 #. Transaction'
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
@@ -45488,7 +45494,7 @@ msgstr "Tolérance de dépassement de commande (%)"
 msgid "Over Picking Allowance (%)"
 msgstr "Tolérance de prélèvement excédentaire (%)"
 
-#: erpnext/controllers/stock_controller.py:1755
+#: erpnext/controllers/stock_controller.py:1753
 msgid "Over Receipt"
 msgstr "Su-réception"
 
@@ -46090,7 +46096,7 @@ msgstr "Article Emballé"
 msgid "Packed Items"
 msgstr "Articles Emballés"
 
-#: erpnext/controllers/stock_controller.py:1589
+#: erpnext/controllers/stock_controller.py:1587
 msgid "Packed Items cannot be transferred internally"
 msgstr "Les articles colisés ne peuvent pas être transférés en interne"
 
@@ -49295,7 +49301,7 @@ msgstr "Veuillez ajouter le compte au niveau de la racine de la société - {}"
 msgid "Please add {1} role to user {0}."
 msgstr "Veuillez ajouter le rôle {1} à l'utilisateur {0}"
 
-#: erpnext/controllers/stock_controller.py:1766
+#: erpnext/controllers/stock_controller.py:1764
 #, python-brace-format
 msgid "Please adjust the qty or edit {0} to proceed."
 msgstr "Veuillez ajuster la qté ou modifier {0} pour continuer."
@@ -58414,7 +58420,7 @@ msgstr "Réserver pour un sous-assemblage"
 msgid "Reserved"
 msgstr "Réservé"
 
-#: erpnext/controllers/stock_controller.py:1347
+#: erpnext/controllers/stock_controller.py:1344
 msgid "Reserved Batch Conflict"
 msgstr "Conflit de lot réservé"
 
@@ -60132,17 +60138,17 @@ msgstr "Ligne #{0} : La quantité doit être un nombre positif"
 msgid "Row #{0}: Qty should be less than or equal to Available Qty to Reserve (Actual Qty - Reserved Qty) {1} for Iem {2} against Batch {3} in Warehouse {4}."
 msgstr "Ligne #{0}: La qté doit être inférieure ou égale à la qté disponible à réserver (Qté actuelle - Qté réservée) {1} pour l'article {2} et le lot {3} dans l'entrepôt {4}."
 
-#: erpnext/controllers/stock_controller.py:1484
+#: erpnext/controllers/stock_controller.py:1482
 #, python-brace-format
 msgid "Row #{0}: Quality Inspection is required for Item {1}"
 msgstr "Ligne #{0} : Un contrôle qualité est requis pour l'article {1}"
 
-#: erpnext/controllers/stock_controller.py:1499
+#: erpnext/controllers/stock_controller.py:1497
 #, python-brace-format
 msgid "Row #{0}: Quality Inspection {1} is not submitted for the item: {2}"
 msgstr "Ligne #{0} : Le contrôle qualité {1} n'est pas validé pour l'article : {2}"
 
-#: erpnext/controllers/stock_controller.py:1514
+#: erpnext/controllers/stock_controller.py:1512
 #, python-brace-format
 msgid "Row #{0}: Quality Inspection {1} was rejected for item {2}"
 msgstr "Ligne #{0} : Le contrôle qualité {1} a été rejeté pour l'article {2}"
@@ -60782,7 +60788,7 @@ msgstr "Ligne {0} : Heure de Début et Heure de Fin obligatoires."
 msgid "Row {0}: From Time and To Time of {1} is overlapping with {2}"
 msgstr "Ligne {0} : Heure de Début et Heure de Fin de {1} sont en conflit avec {2}"
 
-#: erpnext/controllers/stock_controller.py:1580
+#: erpnext/controllers/stock_controller.py:1578
 #, python-brace-format
 msgid "Row {0}: From Warehouse is mandatory for internal transfers"
 msgstr "Ligne {0}: L'entrepôt de départ est obligatoire pour les transferts internes"
@@ -60957,7 +60963,7 @@ msgstr "Ligne #{0} : Le transfert ne peut pas être modifié car l'amortissement
 msgid "Row {0}: Subcontracted Item is mandatory for the raw material {1}"
 msgstr "Ligne {0}: Un article sous-traité est obligatoire pour la matière première {1}"
 
-#: erpnext/controllers/stock_controller.py:1571
+#: erpnext/controllers/stock_controller.py:1569
 #, python-brace-format
 msgid "Row {0}: Target Warehouse is mandatory for internal transfers"
 msgstr "Ligne {0}: l'entrepôt cible est obligatoire pour les transferts internes"
@@ -71828,10 +71834,10 @@ msgstr "Le compte bancaire est désactivé. Veuillez l'activer"
 msgid "The bank account is not a company account. Please select a company account"
 msgstr "Le compte bancaire n'est pas un compte d'entreprise. Veuillez sélectionner un compte d'entreprise"
 
-#: erpnext/controllers/stock_controller.py:1337
+#: erpnext/controllers/stock_controller.py:1336
 #, python-brace-format
-msgid "The batch {0} is already reserved in {1} {2}. So, cannot proceed with the {3} {4}, which is created against the {5} {6}."
-msgstr "Le lot {0} est déjà réservé dans {1} {2}. Il est donc impossible de poursuivre avec {3} {4}, qui est créé au titre de {5} {6}."
+msgid "The batch {0} is reserved for {1} in the warehouse {2} and the remaining quantity is not enough to cover the reservations. So, cannot proceed with the {3} {4}."
+msgstr "Le lot {0} est réservé pour {1} dans l'entrepôt {2} et la quantité restante n'est pas suffisante pour couvrir les réservations. Par conséquent, il n'est pas possible de procéder à la {3} {4}."
 
 #: erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js:52
 msgid "The company this template should apply to."
@@ -82021,7 +82027,7 @@ msgstr "{0} écritures de paiement ne peuvent pas être filtrées par {1}"
 msgid "{0} payment requests — latest shown above."
 msgstr "{0} demandes de paiement — la plus récente est affichée ci-dessus."
 
-#: erpnext/controllers/stock_controller.py:1758
+#: erpnext/controllers/stock_controller.py:1756
 #, python-brace-format
 msgid "{0} qty of Item {1} is being received into Warehouse {2} with capacity {3}."
 msgstr "La qté {0} d'article {1} a été reçue dans l'entrepôt {2} ayant une capacité de {3}."
@@ -82448,7 +82454,7 @@ msgstr "{employee_name}"
 msgid "{field_label} is mandatory for sub-contracted {doctype}."
 msgstr "{field_label} est obligatoire pour le {doctype} sous-traité."
 
-#: erpnext/controllers/stock_controller.py:2222
+#: erpnext/controllers/stock_controller.py:2220
 #, python-brace-format
 msgid "{item_name}'s Sample Size ({sample_size}) cannot be greater than the Accepted Quantity ({accepted_quantity})"
 msgstr "La taille de l'échantillon de {item_name} ({sample_size}) ne peut être supérieure à la quantité acceptée ({accepted_quantity})."
@@ -82459,7 +82465,7 @@ msgstr "La taille de l'échantillon de {item_name} ({sample_size}) ne peut être
 msgid "{material_request_type}"
 msgstr "{material_request_type}"
 
-#: erpnext/controllers/stock_controller.py:1984
+#: erpnext/controllers/stock_controller.py:1982
 #, python-brace-format
 msgid "{ref_doctype} {ref_name} status is {status}."
 msgstr "{ref_doctype} {ref_name} a le statut {status}."
