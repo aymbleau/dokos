@@ -46,6 +46,23 @@ Down payments (acompte)
 
 CRM / i18n
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> HERE (TestDokosFrappeCRMCustomFieldTranslation)
+- Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
+
+Portal users → Contact link port (PR #57211) — marker-less clobbers
+- supplier.py/customer.py top-level class bases stay bound at module level (the port
+  rewrote the website_list_for_contact import and swallowed the adjacent
+  `from erpnext.crm.utils import CRMNote` → NameError at class definition)          -> HERE
+  (TestDokosStructuralGuards)
+- Supplier/Customer.on_update keep @dokos self.update_user_role() (role-profile sync)
+  alongside upstream's link_portal_users_to_contacts (the port *replaced* the call
+  in Supplier.on_update instead of appending)                                       -> HERE
+  (TestDokosStructuralGuards)
+- add_role_for_portal_user keeps _(role) i18n — clobbered by this port              -> HERE
+  (TestDokosPortalRoleMessageTranslation)
+- upstream test_portal_user_contact_link needs customer_group pinned (ROOT-group
+  default rejected by validate_customer_group) — inline @dokos in test_customer.py
+- upstream's test commit replaced test_get_notification_email instead of appending —
+  restored verbatim in test_customer.py
 
 Mapping / inter-company
 - Cross-party field no-map (don't leak party fields)        -> {sales_invoice,sales_order,purchase_receipt} tests
@@ -750,6 +767,72 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 				df = meta.get_field(fieldname)
 				self.assertIsNotNone(df, f"{doctype}.{fieldname} missing")
 				self.assertEqual(df.fieldtype, fieldtype, f"{doctype}.{fieldname} should be {fieldtype}")
+
+	def test_party_module_class_bases_are_bound(self):
+		# @dokos: the portal-contact-link port (PR #57211, and PR #57179 on develop) rewrote
+		# the website_list_for_contact import block in supplier.py / customer.py and swallowed
+		# the adjacent `from erpnext.crm.utils import CRMNote` while `class Supplier(
+		# TransactionBase, CRMNote)` kept referencing it -> NameError at class definition,
+		# module dead on import. AST-check that each top-level class base identifier is bound
+		# at module level, WITHOUT importing the module -- an import crash here must produce
+		# a precise failure, not a collection error.
+		import ast
+		import builtins
+
+		for parts in (
+			("buying", "doctype", "supplier", "supplier.py"),
+			("selling", "doctype", "customer", "customer.py"),
+		):
+			path = frappe.get_app_path("erpnext", *parts)
+			with open(path) as f:
+				tree = ast.parse(f.read())
+
+			bound = set(dir(builtins))
+			for node in tree.body:
+				if isinstance(node, ast.Import):
+					bound.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+				elif isinstance(node, ast.ImportFrom):
+					bound.update(alias.asname or alias.name for alias in node.names)
+				elif isinstance(node, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef):
+					bound.add(node.name)
+				elif isinstance(node, ast.Assign):
+					bound.update(t.id for t in node.targets if isinstance(t, ast.Name))
+
+			for node in tree.body:
+				if isinstance(node, ast.ClassDef):
+					for base in node.bases:
+						if isinstance(base, ast.Name):
+							self.assertIn(
+								base.id,
+								bound,
+								f"{parts[-1]}: class {node.name} base `{base.id}` is not imported/"
+								"defined at module level -- an import-block rewrite dropped it "
+								"(CRMNote clobber pattern, PR #57211)",
+							)
+
+	def test_party_on_update_keeps_dokos_user_role_sync(self):
+		# @dokos: TransactionBase.update_user_role() (role-profile sync for portal users,
+		# enqueued on Customer/Supplier save) must stay wired into BOTH party controllers'
+		# on_update. The portal-contact-link port (PR #57211) pasted upstream's
+		# Supplier.on_update body, *replacing* the @dokos call with
+		# link_portal_users_to_contacts(self) instead of appending after it.
+		from erpnext.buying.doctype.supplier.supplier import Supplier
+		from erpnext.selling.doctype.customer.customer import Customer
+
+		for controller in (Supplier, Customer):
+			source = inspect.getsource(controller.on_update)
+			self.assertIn(
+				"self.update_user_role()",
+				source,
+				f"@dokos update_user_role() call dropped from {controller.__name__}.on_update "
+				"-- portal-user role-profile sync stops running",
+			)
+			self.assertIn(
+				"link_portal_users_to_contacts(self)",
+				source,
+				f"upstream link_portal_users_to_contacts call missing from {controller.__name__}.on_update "
+				"(PR #57211 feature)",
+			)
 
 
 class TestDokosPartyAliasFieldOrder(ERPNextTestSuite):
@@ -2420,3 +2503,34 @@ class TestDokosDefaultLetterheads(ERPNextTestSuite):
 					f"@dokos: {filename} must render on a document with no company field, "
 					f"but raised {type(e).__name__}: {e}"
 				)
+
+
+class TestDokosPortalRoleMessageTranslation(ERPNextTestSuite):
+	"""@dokos: the portal-user role-add alerts in website_list_for_contact must keep the
+	role name wrapped in ``_()``. Role names are translatable labels, not runtime-built
+	strings, so they must stay translatable for the FR market. The portal-contact-link
+	port (PR #57211) dropped ``_(role)`` -> ``role`` in ``add_role_for_portal_user``
+	(Mode B -- silent i18n regression, re-clobber of the develop-side #53976 FR fix).
+	This guard pins the wrapper back on both messages."""
+
+	def test_add_role_for_portal_user_keeps_role_i18n_wrapper(self):
+		from erpnext.controllers import website_list_for_contact
+
+		src = inspect.getsource(website_list_for_contact.add_role_for_portal_user)
+		# Both the "Please add ..." and "Added ..." messages display the role name; both
+		# must translate it. Assert no bare `, role)` arg slips back in and the wrapper holds.
+		self.assertEqual(
+			src.count("_(role)"),
+			2,
+			"role name must stay wrapped in _() in both portal-user role-add messages (FR i18n)",
+		)
+		self.assertNotIn(
+			".format(portal_user.user, role)",
+			src,
+			"`role` passed unwrapped to the 'Please add ...' message -- FR i18n regression",
+		)
+		self.assertNotIn(
+			"frappe.bold(user_doc.name), role)",
+			src,
+			"`role` passed unwrapped to the 'Added ...' message -- FR i18n regression",
+		)

@@ -360,6 +360,38 @@ class TestCustomer(ERPNextTestSuite):
 		customer.account_manager = None
 		self.assertIsNone(customer.get_notification_email())
 
+	def test_portal_user_contact_link(self):
+		user_email = frappe.generate_hash() + "@example.com"
+		user = frappe.new_doc("User")
+		user.email = user_email
+		user.first_name = "Test Portal Customer User"
+		user.send_welcome_email = False
+		user.insert(ignore_permissions=True)
+
+		contact = frappe.new_doc("Contact")
+		contact.first_name = "Test Portal Customer User"
+		contact.add_email(user_email, is_primary=1)
+		contact.links = []
+		contact.insert(ignore_permissions=True)
+
+		customer = frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_name": "Test Portal Contact Customer",
+				"customer_type": "Individual",
+				# @dokos: upstream's test omits customer_group, so _set_defaults fills it from
+				# the "customer_group" global default (the ROOT group on any site that ran
+				# set_defaults_for_tests / the setup wizard) and validate_customer_group then
+				# rejects the group node. Pin the leaf test group like get_customer_dict does.
+				"customer_group": "_Test Customer Group",
+			}
+		)
+		customer.append("portal_users", {"user": user.name})
+		customer.insert()
+
+		contact.reload()
+		self.assertTrue(contact.has_link("Customer", customer.name))
+
 
 def get_customer_dict(customer_name):
 	return {
