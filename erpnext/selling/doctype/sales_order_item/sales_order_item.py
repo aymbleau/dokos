@@ -82,7 +82,7 @@ class SalesOrderItem(Document):
 		price_list_rate: DF.Currency
 		pricing_rules: DF.SmallText | None
 		produced_qty: DF.Float
-		product_bundle: DF.Link | None
+		proforma_qty: DF.Float
 		production_plan_qty: DF.Float
 		project: DF.Link | None
 		projected_qty: DF.Float
