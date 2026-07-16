@@ -314,13 +314,15 @@ def add_role_for_portal_user(portal_user, role):
 
 	if "System Manager" not in frappe.get_roles():
 		frappe.msgprint(
-			_("Please add {1} role to user {0}.").format(portal_user.user, role),
+			# @dokos: keep the role name translatable for the FR market (see dokos 94dd788a52)
+			_("Please add {1} role to user {0}.").format(portal_user.user, _(role)),
 			alert=True,
 		)
 		return
 
 	user_doc.add_roles(role)
-	frappe.msgprint(_("Added {1} Role to User {0}.").format(frappe.bold(user_doc.name), role), alert=True)
+	# @dokos: keep the role name translatable for the FR market (upstream #53976 dropped _())
+	frappe.msgprint(_("Added {1} Role to User {0}.").format(frappe.bold(user_doc.name), _(role)), alert=True)
 
 
 def link_portal_users_to_contacts(doc):
