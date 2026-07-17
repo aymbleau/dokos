@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.utils import nowdate
+from frappe.utils import add_days, getdate, nowdate
 
 GET_PAYMENT_ENTRY = "erpnext.accounts.doctype.payment_entry.payment_entry.get_payment_entry"
 
@@ -62,3 +62,50 @@ class TestSepaDirectDebit(unittest.TestCase):
 		self.assertEqual(result, "Error")
 		rollback.assert_called_once()
 		log_error.assert_called_once()
+
+	def test_validate_collection_date_rejects_a_past_date(self):
+		doc = self._doc()
+		doc.collection_date = add_days(nowdate(), -1)
+		with self.assertRaises(frappe.ValidationError):
+			doc.validate_collection_date()
+
+	def test_validate_collection_date_allows_a_future_date(self):
+		doc = self._doc()
+		doc.collection_date = add_days(nowdate(), 3)
+		doc.validate_collection_date()  # must not raise
+
+	def test_collection_date_feeds_the_file_not_the_reference_date(self):
+		# ReqdColltnDt must come from the document's collection_date, not from the
+		# payment entry's reference date (the creation day), which is the bug that
+		# made banks reject the file as a same-day collection.
+		doc = self._doc()
+		doc.direct_debit_type = "First"
+		doc.collection_date = add_days(nowdate(), 4)
+		doc.append(
+			"payment_entries",
+			{
+				"against_account": "Customer A",
+				"payment_document": "Payment Entry",
+				"payment_entry": "PE-1",
+				"reference_date": nowdate(),  # same day: the old, wrong source
+				"amount": 100,
+			},
+		)
+
+		mandate = frappe._dict(bank_account="BA-1", mandate="RUM-1", creation_date=nowdate())
+		payment_entry = frappe._dict(references=[frappe._dict(reference_name="INV-1")], reference_no="E2E-1")
+		sepa = MagicMock()
+
+		with patch.object(frappe.db, "exists", return_value=True), patch.object(
+			frappe, "get_all", return_value=[frappe._dict(name="M-1")]
+		), patch.object(
+			frappe.db, "get_value", return_value=("FR7600000000000000", "BICXXXXX")
+		), patch.object(frappe, "get_doc", side_effect=[mandate, payment_entry]), patch.object(
+			doc, "save_sepa_export"
+		):
+			doc.add_dd_payments(sepa, frappe._dict(reference_prefix="ACME"))
+
+		sepa.add_payment.assert_called_once()
+		payment = sepa.add_payment.call_args[0][0]
+		self.assertEqual(payment["collection_date"], getdate(doc.collection_date))
+		self.assertNotEqual(payment["collection_date"], getdate(nowdate()))
