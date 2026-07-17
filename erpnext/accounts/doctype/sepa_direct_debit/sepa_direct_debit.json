@@ -11,6 +11,7 @@
   "naming_series",
   "from_date",
   "to_date",
+  "collection_date",
   "payment_order",
   "column_break_4",
   "company",
@@ -55,6 +56,15 @@
    "in_list_view": 1,
    "label": "To Date",
    "mandatory_depends_on": "eval:!doc.payment_order"
+  },
+  {
+   "depends_on": "eval:doc.schema == \"pain.008.001.02\"",
+   "description": "Date the bank is requested to collect the direct debit (ReqdColltnDt). Choose a future bank business day (weekends and holidays excluded), typically at least one working day ahead, so the bank can process it.",
+   "fieldname": "collection_date",
+   "fieldtype": "Date",
+   "label": "Requested Collection Date",
+   "mandatory_depends_on": "eval:doc.schema == \"pain.008.001.02\"",
+   "no_copy": 1
   },
   {
    "fieldname": "column_break_4",
