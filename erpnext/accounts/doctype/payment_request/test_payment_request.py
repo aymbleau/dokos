@@ -233,6 +233,23 @@ class TestPaymentRequest(ERPNextTestSuite):
 		so.reload()
 		self.assertEqual(so.per_billed, 100)
 
+	def test_non_sales_order_reference_does_not_make_sales_invoice(self):
+		# Guard the tightened default: make_sales_invoice must default to True *only* for Sales
+		# Order. make_invoice() always builds a Sales Invoice from the reference via the Sales
+		# Order mapper, so any other reference (here a Sales Invoice) must leave the flag at 0.
+		si = create_sales_invoice(currency="INR")
+
+		pr = make_payment_request(
+			dt="Sales Invoice",
+			dn=si.name,
+			recipient_id="hello@dokos.io",
+			mute_email=1,
+			return_doc=1,
+		)
+
+		self.assertEqual(pr.reference_doctype, "Sales Invoice")
+		self.assertFalse(pr.make_sales_invoice)
+
 	def test_payment_channels(self):
 		so = make_sales_order(currency="USD")
 
