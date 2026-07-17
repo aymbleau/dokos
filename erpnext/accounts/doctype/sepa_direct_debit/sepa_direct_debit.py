@@ -26,6 +26,7 @@ class SepaDirectDebit(Document):
 
 		amended_from: DF.Link | None
 		batch_booking: DF.Check
+		collection_date: DF.Date | None
 		company: DF.Link
 		currency: DF.Link
 		direct_debit_type: DF.Literal["", "One-off", "First", "Recurrent", "Final"]
@@ -45,6 +46,16 @@ class SepaDirectDebit(Document):
 		self.total_amount = 0
 		for entry in self.payment_entries:
 			self.total_amount += flt(entry.amount)
+		self.validate_collection_date()
+
+	def validate_collection_date(self):
+		# A collection date in the past gets the whole file rejected by the bank.
+		if self.collection_date and getdate(self.collection_date) < getdate(nowdate()):
+			frappe.throw(
+				_(
+					"Requested Collection Date {0} is in the past. Set a date in the future so the bank can process the direct debit."
+				).format(frappe.format(self.collection_date, {"fieldtype": "Date"}))
+			)
 
 	def on_submit(self):
 		self.generate_xml_file()
@@ -194,7 +205,7 @@ class SepaDirectDebit(Document):
 				"BIC": customer_bic,
 				"amount": payment_amount,  # in cents
 				"type": payment_types.get(payment_type),  # FRST,RCUR,OOFF,FNAL
-				"collection_date": getdate(payment_entry.reference_date),
+				"collection_date": getdate(self.collection_date),
 				"mandate_id": mandate.mandate,
 				"mandate_date": mandate.creation_date,
 				"description": sepa_settings.reference_prefix + sales_invoices,

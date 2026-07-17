@@ -82297,4 +82297,30 @@ msgstr "{} {} n'affecte pas le compte bancaire {}"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:250
 msgid "← Back"
+msgstr "← Retour"
+
+#. Label of the collection_date (Date) field in DocType 'Sepa Direct Debit'
+#: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.json
+msgid "Requested Collection Date"
+msgstr "Date de prélèvement souhaitée"
+
+#. Description of the collection_date (Date) field in DocType 'Sepa Direct
+#. Debit'
+#: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.json
+msgid ""
+"Date the bank is requested to collect the direct debit (ReqdColltnDt). Choose"
+" a future bank business day (weekends and holidays excluded), typically at "
+"least one working day ahead, so the bank can process it."
 msgstr ""
+"Date à laquelle la banque doit procéder au prélèvement (ReqdColltnDt). "
+"Choisir un jour ouvré bancaire futur (week-ends et jours fériés exclus), en "
+"général au moins un jour ouvré à l'avance, afin que la banque puisse le "
+"traiter."
+
+#: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.py:55
+msgid ""
+"Requested Collection Date {0} is in the past. Set a date in the future so the "
+"bank can process the direct debit."
+msgstr ""
+"La date de prélèvement souhaitée {0} est déjà passée. Indiquez une date "
+"future afin que la banque puisse traiter le prélèvement."
