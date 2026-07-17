@@ -1093,12 +1093,18 @@ class PaymentRequest(Document):
 @frappe.whitelist(allow_guest=True)
 def get_or_make_payment_request(*args: Any, **kwargs: Any):
 	if kwargs.get("order_type") == "Shopping Cart":
+		# Reuse an existing request only while it can still be paid. A "Failed" request
+		# holds a consumed/expired gateway session (for v2 gateways its payment_url is a
+		# one-time Stripe Checkout URL created at submission), so reusing it would send the
+		# user back to a dead link. Skip it here and let make_payment_request() supersede it
+		# with a fresh request (and a fresh session) for the current outstanding amount.
 		if existing_payment_request := frappe.db.get_value(
 			"Payment Request",
 			{
 				"reference_doctype": kwargs.get("dt"),
 				"reference_name": kwargs.get("dn"),
 				"docstatus": ("!=", 2),
+				"status": ("!=", "Failed"),
 			},
 		):
 			pr = frappe.get_doc("Payment Request", existing_payment_request)
@@ -1471,7 +1477,9 @@ def cancel_old_payment_requests(ref_dt, ref_dn):
 		.where(PR.reference_doctype == ref_dt)
 		.where(PR.reference_name == ref_dn)
 		.where(PR.docstatus == 1)
-		.where(PR.status.isin(["Draft", "Requested"]))
+		# "Failed" included so a failed attempt is cancelled instead of lingering when a
+		# fresh request supersedes it, keeping get_existing_payment_request_amount() correct.
+		.where(PR.status.isin(["Draft", "Requested", "Failed"]))  # @dokos
 		.run(as_dict=True)
 	):
 		if get_irequest_status([x.name for x in res]):

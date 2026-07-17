@@ -13,7 +13,9 @@ from frappe.utils import add_days, nowdate
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_terms_template
 from erpnext.accounts.doctype.payment_request.payment_request import (
+	cancel_old_payment_requests,
 	create_and_submit_payment_request,
+	get_or_make_payment_request,
 	get_payment_request_context,
 	make_payment_request,
 )
@@ -2262,3 +2264,96 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 					call_kwargs = mock_log_error.call_args
 					self.assertIn("Payment Initialization Failed", str(call_kwargs))
 					self.assertIn("_Test Gateway", str(call_kwargs))
+
+	# ============================================================================
+	# Shopping Cart retry after a failed payment (dokos#675)
+	# ============================================================================
+
+	def _make_submitted_cart_order(self):
+		"""A submitted Sales Order usable for the portal (Shopping Cart) payment flow."""
+		so = make_sales_order(currency="INR", do_not_save=True)
+		so.disable_rounded_total = 1
+		so.save()
+		so.submit()
+		return so
+
+	def test_shopping_cart_does_not_reuse_failed_payment_request(self):
+		"""dokos#675: after a failed payment, the portal 'Pay' button must not send the
+		user back to the failed request's consumed gateway session. The failed request is
+		superseded by a fresh, payable one for the current outstanding amount."""
+		so = self._make_submitted_cart_order()
+
+		failed_pr = make_payment_request(
+			dt="Sales Order",
+			dn=so.name,
+			order_type="Shopping Cart",
+			submit_doc=1,
+			return_doc=1,
+		)
+		# Simulate a v2 gateway failure: the request is marked Failed while its payment_url
+		# still points at the one-time Stripe Checkout session created at submission.
+		stale_url = "https://checkout.stripe.com/c/pay/cs_test_consumed_675"
+		frappe.db.set_value("Payment Request", failed_pr.name, {"status": "Failed", "payment_url": stale_url})
+
+		get_or_make_payment_request(dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1)
+
+		# The failed request is cancelled, not reused...
+		self.assertEqual(frappe.db.get_value("Payment Request", failed_pr.name, "docstatus"), 2)
+
+		# ...and a single fresh, payable request supersedes it for the full amount.
+		fresh = frappe.get_all(
+			"Payment Request",
+			filters={"reference_name": so.name, "docstatus": 1},
+			fields=["name", "status", "grand_total"],
+		)
+		self.assertEqual(len(fresh), 1)
+		self.assertNotEqual(fresh[0].name, failed_pr.name)
+		self.assertEqual(fresh[0].status, "Requested")
+		self.assertEqual(fresh[0].grand_total, failed_pr.grand_total)
+
+		# The redirect targets the fresh request's own URL, not the consumed session.
+		fresh_url = frappe.db.get_value("Payment Request", fresh[0].name, "payment_url")
+		self.assertEqual(frappe.local.response.get("location"), fresh_url)
+		self.assertNotEqual(frappe.local.response.get("location"), stale_url)
+
+	def test_get_or_make_reuses_payable_payment_request(self):
+		"""Regression guard: a still-payable (Requested) request is reused as-is, so a
+		user who clicks 'Pay' twice is not issued a duplicate request."""
+		so = self._make_submitted_cart_order()
+
+		pr = make_payment_request(
+			dt="Sales Order",
+			dn=so.name,
+			order_type="Shopping Cart",
+			submit_doc=1,
+			return_doc=1,
+		)
+
+		get_or_make_payment_request(dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1)
+
+		all_prs = frappe.get_all("Payment Request", filters={"reference_name": so.name})
+		self.assertEqual(len(all_prs), 1)
+		self.assertEqual(all_prs[0].name, pr.name)
+		# The redirect targets the reused request's own (freshly set) payment URL.
+		self.assertEqual(
+			frappe.local.response.get("location"),
+			frappe.db.get_value("Payment Request", pr.name, "payment_url"),
+		)
+
+	def test_cancel_old_payment_requests_cancels_failed(self):
+		"""cancel_old_payment_requests() also cancels a Failed request so it does not linger
+		and inflate the outstanding Payment Request amount (dokos#675)."""
+		so = self._make_submitted_cart_order()
+
+		pr = make_payment_request(
+			dt="Sales Order",
+			dn=so.name,
+			order_type="Shopping Cart",
+			submit_doc=1,
+			return_doc=1,
+		)
+		frappe.db.set_value("Payment Request", pr.name, "status", "Failed")
+
+		cancel_old_payment_requests("Sales Order", so.name)
+
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 2)
