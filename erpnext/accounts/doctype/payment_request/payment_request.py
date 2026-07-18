@@ -1268,14 +1268,13 @@ def make_payment_request(**args: Any):
 				"Outward" if args.get("dt") in ["Purchase Order", "Purchase Invoice"] else "Inward"
 			)
 
-		make_sales_invoice = True
-		if ref_doc.doctype == "Sales Invoice":  # @dokos
-			make_sales_invoice = False  # @dokos
-		# @dokos: `args` is a frappe._dict, whose __getattr__ is dict.get, so hasattr() never
-		# raises and is always True. That defeated the `make_sales_invoice = True` default above,
-		# storing 0 whenever the caller omitted the key (the field is hidden+read_only, so it
-		# could not be corrected in the UI either) and leaving Sales Orders paid-but-uninvoiced.
-		elif "make_sales_invoice" in args:
+		# @dokos: `args` is a frappe._dict, whose __getattr__ is dict.get, so hasattr() never raises
+		# and is always True — the previous `elif hasattr(...)` defeated the intended default and
+		# stored 0. Default to True only for Sales Order (the field is default:1 + depends_on Sales
+		# Order, and make_invoice() always builds a *Sales* Invoice from the reference), and honour an
+		# explicit override via key presence.
+		make_sales_invoice = ref_doc.doctype == "Sales Order"  # @dokos
+		if "make_sales_invoice" in args:  # @dokos
 			make_sales_invoice = args.get("make_sales_invoice")
 
 		party_type = args.get("party_type") or "Customer"
