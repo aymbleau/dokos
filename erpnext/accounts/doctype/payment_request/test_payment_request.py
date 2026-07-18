@@ -200,6 +200,40 @@ class TestPaymentRequest(ERPNextTestSuite):
 		self.assertEqual(pr.reference_name, si_usd.name)
 		self.assertEqual(pr.currency, "USD")
 
+	def test_paid_sales_order_is_invoiced_and_marked_paid(self):
+		# Paying a Sales Order through a Payment Request must produce a submitted, fully paid
+		# Sales Invoice. Regression: `hasattr(args, "make_sales_invoice")` was always True on the
+		# frappe._dict args, so the flag was stored as 0, make_invoice() never ran, and the order
+		# stayed "To Bill" with the payment sitting as an advance.
+		so = make_sales_order(currency="INR")
+
+		pr = make_payment_request(
+			dt="Sales Order",
+			dn=so.name,
+			recipient_id="hello@dokos.io",
+			mute_email=1,
+			payment_gateway_account="_Test Gateway - INR - _TC",
+			submit_doc=1,
+			return_doc=1,
+			payment_gateway="_Test Gateway",
+		)
+		pr.set_as_paid()
+
+		invoices = frappe.get_all(
+			"Sales Invoice Item",
+			filters={"sales_order": so.name, "docstatus": 1},
+			pluck="parent",
+			distinct=True,
+		)
+		self.assertEqual(len(invoices), 1)
+
+		si = frappe.get_doc("Sales Invoice", invoices[0])
+		self.assertEqual(si.status, "Paid")
+		self.assertEqual(si.outstanding_amount, 0)
+
+		so.reload()
+		self.assertEqual(so.per_billed, 100)
+
 	def test_payment_channels(self):
 		so = make_sales_order(currency="USD")
 
