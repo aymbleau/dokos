@@ -16,7 +16,13 @@
   "disable_rounded_total",
   "disable_in_words",
   "column_break_hnew",
-  "use_posting_datetime_for_naming_documents"
+  "use_posting_datetime_for_naming_documents",
+  "pappers_tab",
+  "pappers_help",
+  "enable_pappers",
+  "section_break_cdgg",
+  "pappers_api_key",
+  "pappers_update_interval"
  ],
  "fields": [
   {
