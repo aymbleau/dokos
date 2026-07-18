@@ -143,6 +143,7 @@ class Item(Document):
 		recurrence_periods: DF.TableMultiSelect[ItemRecurrencePeriods]
 		reorder_levels: DF.Table[ItemReorder]
 		retain_sample: DF.Check
+		restrict_to_companies: DF.Check
 		safety_stock: DF.Float
 		sales_tax_withholding_category: DF.Link | None
 		sales_uom: DF.Link | None

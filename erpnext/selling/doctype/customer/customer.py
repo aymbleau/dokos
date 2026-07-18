@@ -115,6 +115,7 @@ class Customer(TransactionBase, CRMNote):
 		prospect_name: DF.Link | None
 		release_date: DF.Date | None
 		represents_company: DF.Link | None
+		restrict_to_companies: DF.Check
 		sales_team: DF.Table[SalesTeam]
 		so_required: DF.Check
 		status: DF.Literal["Subscriber", "Enabled", "Disabled"]
