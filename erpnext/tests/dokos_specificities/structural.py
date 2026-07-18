@@ -369,3 +369,38 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"@dokos Pappers tab field order broken in global_defaults.json -- enable_pappers must "
 			"come before the pappers_api_key / pappers_update_interval fields that depend on it",
 		)
+
+
+class TestDokosDoctypeDomainRestriction(ERPNextTestSuite):
+	"""Guard the @dokos "doctype restricted to domain" feature (commit 8821db8aa8,
+	Antoine Maas): manufacturing DocTypes carry ``"restrict_to_domain": "Manufacturing"``
+	in their .json. This lives *only* in the fork -- upstream erpnext has no such key -- so
+	any port that re-exports one of these DocTypes on a stock bench silently drops it.
+
+	PR #57249 (add fetch_from to Production Plan Material Request) did exactly that: the
+	re-exported .json added the intended fetch_from but also stripped restrict_to_domain
+	(and injected a stray naming_rule). Nothing crashes -- the child table just stops being
+	domain-gated -- so only a source guard catches it. Assert the key straight off disk,
+	independent of migrate/DB state.
+	"""
+
+	def test_manufacturing_doctypes_keep_restrict_to_domain(self):
+		import json
+
+		# doctype dir -> the @dokos restrict_to_domain value it must retain
+		guarded = {
+			("manufacturing", "production_plan_material_request"): "Manufacturing",
+			("manufacturing", "production_plan"): "Manufacturing",
+			("manufacturing", "work_order"): "Manufacturing",
+			("manufacturing", "bom"): "Manufacturing",
+		}
+		for (module, doctype), domain in guarded.items():
+			path = frappe.get_app_path("erpnext", module, "doctype", doctype, f"{doctype}.json")
+			with open(path) as f:
+				schema = json.load(f)
+			self.assertEqual(
+				schema.get("restrict_to_domain"),
+				domain,
+				f"@dokos: {doctype}.json lost restrict_to_domain={domain!r} "
+				"(doctype-restricted-to-domain feature, commit 8821db8aa8)",
+			)
