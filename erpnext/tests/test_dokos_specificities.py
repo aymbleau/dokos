@@ -44,6 +44,8 @@ Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 - append_taxes_from_item_tax_template consumes the list     -> HERE (TestDokosTaxModel)
 - add_taxes_from_tax_template consumes the list + NOT_APPLICABLE -> HERE (TestDokosTaxModel)
 - add_taxes_from_item_template preserves per-row add_deduct_tax -> HERE (TestDokosTaxModel)
+- set_print_templates_for_taxes sets show_inclusive_tax_in_print on BOTH
+  doc.flags and print_settings (pos_invoice/total.html read doc.flags)  -> HERE (TestDokosTaxModel)
 - tax_category threaded into party/advance accounts         -> {sales,purchase}_invoice/test_down_payment.py
 - get_party_account resolves account from Tax Category first -> HERE (TestDokosStructuralGuards)
 - get_party_details forwards down_payment to include_advance -> HERE (TestDokosStructuralGuards)

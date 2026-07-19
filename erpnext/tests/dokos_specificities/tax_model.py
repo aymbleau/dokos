@@ -135,6 +135,35 @@ class TestDokosTaxModel(ERPNextTestSuite):
 		self.assertEqual(row.add_deduct_tax, "Deduct")
 		self.assertEqual(row.included_in_print_rate, 1)
 
+	def test_inclusive_tax_flag_set_on_doc_flags_and_settings(self):
+		"""@dokos: set_print_templates_for_taxes must expose show_inclusive_tax_in_print
+		on BOTH doc.flags and print_settings.
+
+		Several print formats read it from doc.flags (accounts/print_format/pos_invoice,
+		sales_invoice_standard, templates/print_formats/includes/{total,taxes_and_charges}.html)
+		while taxes.html reads it from print_settings. Setting it only on ``settings`` (the
+		regression) leaves inclusive taxes hidden on the POS Invoice format even when
+		Accounts Settings > Show Inclusive Tax in Print is enabled."""
+		from erpnext.controllers.print_settings import set_print_templates_for_taxes
+
+		def fake_doc(is_inclusive):
+			return frappe._dict(
+				flags=frappe._dict(),
+				print_templates=frappe._dict(),
+				is_inclusive_tax=lambda: is_inclusive,
+				should_show_taxes_as_table_in_print=lambda: 1,
+			)
+
+		doc, settings = fake_doc(1), frappe._dict()
+		set_print_templates_for_taxes(doc, settings)
+		self.assertEqual(doc.flags.show_inclusive_tax_in_print, 1)
+		self.assertEqual(settings.show_inclusive_tax_in_print, 1)
+
+		doc, settings = fake_doc(0), frappe._dict()
+		set_print_templates_for_taxes(doc, settings)
+		self.assertEqual(doc.flags.show_inclusive_tax_in_print, 0)
+		self.assertEqual(settings.show_inclusive_tax_in_print, 0)
+
 
 class TestDokosIgnorePricingRuleFlag(ERPNextTestSuite):
 	"""@dokos: ``flags.ignore_pricing_rule`` (feat d9091b7dfd, "Additional flags to ignore
