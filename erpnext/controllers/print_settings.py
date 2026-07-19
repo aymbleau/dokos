@@ -90,6 +90,11 @@ def set_print_templates_for_quotation_with_alternatives(doc, settings):
 
 def set_print_templates_for_taxes(doc, settings):
 	settings.show_inclusive_tax_in_print = doc.is_inclusive_tax()
+	# @dokos: some print formats/templates read the flag from ``doc.flags`` (pos_invoice,
+	# sales_invoice_standard, taxes_and_charges.html, total.html) while others read it from
+	# ``print_settings`` (taxes.html, sales_invoice_return.html). Mirror it onto doc.flags so
+	# inclusive taxes render consistently regardless of which object the template looks at.
+	doc.flags.show_inclusive_tax_in_print = settings.show_inclusive_tax_in_print
 	doc.print_templates.update(
 		{
 			"total": "templates/print_formats/includes/total.html",
