@@ -25,6 +25,8 @@ Tax model (erpnext/controllers/taxes_and_totals.py)
   (frappe PR#52512 backport, built on the list[dict] tax map)                 -> HERE (TestDokosTaxModel)
 - JS mirror of the list[dict] tax map handling in
   public/js/controllers/taxes_and_totals.js                                   -> inline // @dokos in erpnext/public/js/controllers/taxes_and_totals.js
+- set_print_templates_for_taxes sets show_inclusive_tax_in_print on BOTH
+  doc.flags and print_settings (pos_invoice/total.html read doc.flags)        -> HERE (TestDokosTaxModel)
 
 Tax model (item_tax_rate list[dict] consumers)
 - get_item_tax_map returns list[dict] with "account"                          -> HERE (TestDokosItemTaxRateModel)
@@ -212,6 +214,35 @@ class TestDokosTaxModel(FrappeTestCase):
 		net, tax_amount = inst.get_current_tax_and_net_amount(item, tax, item_tax_map)
 
 		self.assertEqual(tax_amount, 20.0)
+
+	def test_inclusive_tax_flag_set_on_doc_flags_and_settings(self):
+		"""@dokos: set_print_templates_for_taxes must expose show_inclusive_tax_in_print
+		on BOTH doc.flags and print_settings.
+
+		Several print formats read it from doc.flags (accounts/print_format/pos_invoice,
+		sales_invoice_standard, templates/print_formats/includes/{total,taxes_and_charges}.html)
+		while taxes.html reads it from print_settings. Setting it only on ``settings`` (the
+		regression) leaves inclusive taxes hidden on the POS Invoice format even when
+		Accounts Settings > Show Inclusive Tax in Print is enabled."""
+		from erpnext.controllers.print_settings import set_print_templates_for_taxes
+
+		def fake_doc(is_inclusive):
+			return frappe._dict(
+				flags=frappe._dict(),
+				print_templates=frappe._dict(),
+				is_inclusive_tax=lambda: is_inclusive,
+				should_show_taxes_as_table_in_print=lambda: 1,
+			)
+
+		doc, settings = fake_doc(1), frappe._dict()
+		set_print_templates_for_taxes(doc, settings)
+		self.assertEqual(doc.flags.show_inclusive_tax_in_print, 1)
+		self.assertEqual(settings.show_inclusive_tax_in_print, 1)
+
+		doc, settings = fake_doc(0), frappe._dict()
+		set_print_templates_for_taxes(doc, settings)
+		self.assertEqual(doc.flags.show_inclusive_tax_in_print, 0)
+		self.assertEqual(settings.show_inclusive_tax_in_print, 0)
 
 
 class TestDokosItemTaxRateModel(ERPNextTestSuite):
