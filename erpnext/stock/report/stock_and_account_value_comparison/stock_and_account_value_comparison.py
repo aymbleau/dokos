@@ -209,7 +209,7 @@ def create_reposting_entries(rows: str | list, company: str):
 					"posting_date": sle.posting_date,
 					"posting_time": sle.posting_time,
 					"company": company,
-					"allow_nagative_stock": 1,
+					"allow_negative_stock": 1,
 				}
 			).submit()
 
@@ -240,19 +240,26 @@ def repost_based_on_transaction(rows, company=None, entries=None):
 				continue
 
 			duplicate_vouchers.add(voucher_key)
-			doc = frappe.get_doc(
-				{
-					"doctype": "Repost Item Valuation",
-					"based_on": "Transaction",
-					"status": "Queued",
-					"voucher_type": row.get("voucher_type"),
-					"voucher_no": row.get("voucher_no"),
-					"posting_date": row.get("posting_date"),
-					"posting_time": row.get("posting_time"),
-					"company": company,
-					"allow_nagative_stock": 1,
-					"recalculate_valuation_rate": 1,
-				}
-			).submit()
+			# Isolate each submit in a savepoint: an already-queued repost raises DuplicateEntryError, and on
+			# PostgreSQL a failed insert aborts the whole transaction, killing the rest of the loop (and the
+			# silent weekly job). Rolling back to the savepoint keeps prior/next reposts intact.
+			frappe.db.savepoint("repost_based_on_transaction")
+			try:
+				doc = frappe.get_doc(
+					{
+						"doctype": "Repost Item Valuation",
+						"based_on": "Transaction",
+						"status": "Queued",
+						"voucher_type": row.get("voucher_type"),
+						"voucher_no": row.get("voucher_no"),
+						"posting_date": row.get("posting_date"),
+						"posting_time": row.get("posting_time"),
+						"company": company,
+						"allow_negative_stock": 1,
+						"recalculate_valuation_rate": 1,
+					}
+				).submit()
 
-			entries.append(get_link_to_form("Repost Item Valuation", doc.name))
+				entries.append(get_link_to_form("Repost Item Valuation", doc.name))
+			except frappe.DuplicateEntryError:
+				frappe.db.rollback(save_point="repost_based_on_transaction")
