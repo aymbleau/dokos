@@ -324,6 +324,9 @@ class SalesInvoice(SellingController):
 		self.validate_posting_datetime_chronology()  # @dokos
 		super().validate()
 
+		if self.is_pos:
+			self.remove_unclaimed_vat_taxes()  # @dokos: keep only mappable VAT rows
+
 		self.is_subcontracted()
 
 		if not (self.is_pos or self.is_debit_note):
@@ -420,6 +423,52 @@ class SalesInvoice(SellingController):
 		self.reset_default_field_value("set_warehouse", "items", "warehouse")
 		self.validate_subcontracted_sales_order()
 		self.validate_scio_self_rm_qty()
+
+	def remove_unclaimed_vat_taxes(self):  # @dokos
+		"""For POS invoices, drop VAT rows that no article claims, so fiscal
+		certification can attach every VAT row to an article.
+
+		Mirrors the certification mapper's own "used" test: a VAT row is claimed when
+		some item has a tax detail with ``amount != 0`` and ``taxable_amount != 0``. A
+		VAT row that no item uses (e.g. a rate left over on the invoice after items
+		changed in the POS cart) is unattachable and is removed. Non-VAT charges, rows
+		referenced by another row's ``row_id`` (On Previous Row chains) and
+		``dont_recompute_tax`` rows are always kept.
+		"""
+		tax_details = self.get("_item_wise_tax_details")
+		if not self.get("taxes") or not tax_details:
+			return
+
+		claimed = {id(d.tax) for d in tax_details if flt(d.amount) and flt(d.taxable_amount)}
+		vat_accounts = {
+			d.name
+			for d in frappe.get_all(
+				"Account",
+				filters={
+					"name": ("in", list({t.account_head for t in self.taxes})),
+					"account_type": "Tax",
+					"tax_type": "VAT",
+				},
+				fields=["name"],
+			)
+		}
+		referenced_idx = {cint(t.row_id) for t in self.taxes if t.row_id}
+
+		kept = [
+			t
+			for t in self.taxes
+			if t.account_head not in vat_accounts
+			or id(t) in claimed
+			or t.idx in referenced_idx
+			or t.get("dont_recompute_tax")
+		]
+		if len(kept) == len(self.taxes):
+			return
+
+		self.set("taxes", kept)
+		# Unclaimed rows carry no tax so totals are unchanged; recompute to rebuild the
+		# item-wise tax detail buffer (persisted by process_item_wise_tax_details).
+		self.calculate_taxes_and_totals()
 
 	def validate_accounts(self):
 		self.validate_write_off_account()

@@ -35,6 +35,9 @@ Tax model (item_tax_rate list[dict] consumers)
 - add_taxes_from_tax_template consumes the list + NOT_APPLICABLE              -> HERE (TestDokosItemTaxRateModel)
 - add_taxes_from_item_template preserves per-row add_deduct_tax               -> HERE (TestDokosItemTaxRateModel)
 
+POS fiscal certification (tax rows)
+- POS invoices drop VAT rows no article claims (remove_unclaimed_vat_taxes)   -> HERE (TestDokosPOSUnclaimedVatTax)
+
 Down payments (acompte)
 - is_down_payment_return helper                             -> HERE (TestDokosDownPayment)
 - PaymentEntry.is_down_payment present (run_method callers)  -> HERE (TestDokosSubscriptionEngine)
@@ -379,6 +382,40 @@ class TestDokosItemTaxRateModel(ERPNextTestSuite):
 		# @dokos: per-row values preserved, not reset to the child-doctype defaults
 		self.assertEqual(row.add_deduct_tax, "Deduct")
 		self.assertEqual(row.included_in_print_rate, 1)
+
+
+class TestDokosPOSUnclaimedVatTax(ERPNextTestSuite):
+	"""@dokos: For POS invoices, ``SalesInvoice.remove_unclaimed_vat_taxes`` drops VAT
+	rows that no article claims (mirrors the fiscal-certification mapper's "used" test:
+	a VAT row is claimed when some item has an item-wise entry with amount != 0 and
+	taxable_amount != 0). An orphan VAT rate left on the invoice — e.g. after items
+	change in the POS cart — must be removed so it cannot block validation, while a VAT
+	row the items actually use is kept."""
+
+	def test_unclaimed_vat_row_removed_claimed_kept(self):
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		claimed = _ensure_vat_account("_Test Account VAT")  # -> _Test Account VAT - _TC
+		unclaimed = _ensure_vat_account("_Test Account VAT Unused")
+		itt = _make_item_tax_template("_Test Dokos POS Claimed VAT", {claimed: 10})
+
+		si = create_sales_invoice(qty=1, rate=100, do_not_save=True)
+		si.is_pos = 1
+		si.items[0].item_tax_template = itt
+		# rate-0 container rows (the real per-item rate comes from item_tax_rate): one the
+		# item maps (claimed) and one no item maps (unclaimed).
+		si.append("taxes", {"charge_type": "On Net Total", "account_head": claimed, "rate": 0, "description": "VAT"})
+		si.append(
+			"taxes",
+			{"charge_type": "On Net Total", "account_head": unclaimed, "rate": 0, "description": "Unused VAT"},
+		)
+		si.run_method("calculate_taxes_and_totals")
+
+		si.remove_unclaimed_vat_taxes()
+
+		heads = [t.account_head for t in si.get("taxes")]
+		self.assertIn(claimed, heads, "a VAT row the item maps must be kept")
+		self.assertNotIn(unclaimed, heads, "a VAT row no item maps must be dropped")
 
 
 class TestDokosProductBundle(ERPNextTestSuite):
@@ -2448,6 +2485,30 @@ def _make_item_tax_template(title: str, rates: dict) -> str:
 		}
 	).insert(ignore_permissions=True)
 	return doc.name
+
+
+def _ensure_vat_account(title: str) -> str:
+	"""Return a `_Test Company` account with account_type=Tax / tax_type=VAT, creating
+	it under the same parent as `_Test Account VAT - _TC` when missing."""
+	name = f"{title} - _TC"
+	if frappe.db.exists("Account", name):
+		acc = frappe.get_doc("Account", name)
+	else:
+		parent = frappe.db.get_value("Account", "_Test Account VAT - _TC", "parent_account")
+		acc = frappe.get_doc(
+			{
+				"doctype": "Account",
+				"account_name": title,
+				"company": "_Test Company",
+				"parent_account": parent,
+				"account_type": "Tax",
+				"is_group": 0,
+			}
+		).insert(ignore_permissions=True)
+	if acc.account_type != "Tax" or acc.tax_type != "VAT":
+		acc.account_type, acc.tax_type = "Tax", "VAT"
+		acc.save(ignore_permissions=True)
+	return acc.name
 
 
 def _make_sales_taxes_template(title: str, is_default: int = 0, tax_category: str | None = None) -> str:
