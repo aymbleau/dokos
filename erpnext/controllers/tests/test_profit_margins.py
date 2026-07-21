@@ -19,7 +19,7 @@ from frappe.utils import flt, nowdate
 from erpnext.selling.doctype.product_bundle.test_product_bundle import make_product_bundle
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
-from erpnext.stock.get_item_details import get_supplier_cost, set_valuation_rate
+from erpnext.stock.get_item_details import get_best_buying_price, get_supplier_cost, set_valuation_rate
 from erpnext.tests.utils import ERPNextTestSuite
 
 # ---------------------------------------------------------------------------
@@ -726,6 +726,104 @@ class TestSupplierCostLookup(ERPNextTestSuite):
 		# get_supplier_cost is whitelisted: its arg validation copies the dict, so use the return
 		out = get_supplier_cost(out)
 		self.assertEqual(flt(out.get("supplier_unit_cost_price")), 175)
+
+
+# ---------------------------------------------------------------------------
+# Internal supplier cost lookup in a multi-company group
+# ---------------------------------------------------------------------------
+
+
+class TestInternalSupplierCostLookup(ERPNextTestSuite):
+	"""Each company of a group buys the item at its own internal price.
+
+	Those prices are told apart by their supplier only, so the cost of a row with no supplier
+	must resolve through the internal supplier representing the transaction company. Otherwise
+	the lookup falls back to whichever buying price happens to match and values the line with
+	another company's price.
+	"""
+
+	ITEM = "_Test GP Internal Supplier Item"
+	SUPPLIER_A = "_Test GP Internal Supplier A"
+	SUPPLIER_B = "_Test GP Internal Supplier B"
+	COMPANY_A = COMPANY
+	COMPANY_B = "_Test Company 1"
+
+	def setUp(self):
+		make_item(self.ITEM, {"is_stock_item": 1})
+		self._make_internal_supplier(self.SUPPLIER_A, self.COMPANY_A)
+		self._make_internal_supplier(self.SUPPLIER_B, self.COMPANY_B)
+		# The cheaper price is also the older one: neither "cheapest" nor "most recent" may win
+		# over the price of the company's own internal supplier.
+		self._make_buying_price(self.SUPPLIER_A, 400, "2024-07-17")
+		self._make_buying_price(self.SUPPLIER_B, 376, "2024-01-01")
+
+	def _make_internal_supplier(self, supplier_name, company):
+		if not frappe.db.exists("Supplier", supplier_name):
+			frappe.get_doc(
+				{
+					"doctype": "Supplier",
+					"supplier_name": supplier_name,
+					"supplier_group": "_Test Supplier Group",
+					"is_internal_supplier": 1,
+					"represents_company": company,
+					"companies": [{"company": company}],
+				}
+			).insert()
+
+	def _make_buying_price(self, supplier, rate, valid_from):
+		if not frappe.db.exists("Item Price", {"item_code": self.ITEM, "supplier": supplier}):
+			frappe.get_doc(
+				{
+					"doctype": "Item Price",
+					"item_code": self.ITEM,
+					"price_list": "Standard Buying",
+					"buying": 1,
+					"supplier": supplier,
+					"valid_from": valid_from,
+					"price_list_rate": rate,
+				}
+			).insert()
+
+	def _out(self):
+		return frappe._dict(
+			{
+				"item_code": self.ITEM,
+				"uom": "Nos",
+				"stock_uom": "Nos",
+				"transaction_date": nowdate(),
+				"qty": 1,
+			}
+		)
+
+	def test_cost_resolves_through_the_company_internal_supplier(self):
+		for company, supplier, rate in (
+			(self.COMPANY_A, self.SUPPLIER_A, 400),
+			(self.COMPANY_B, self.SUPPLIER_B, 376),
+		):
+			with self.subTest(company=company):
+				out = get_supplier_cost(self._out(), company=company)
+				self.assertEqual(flt(out.get("supplier_unit_cost_price")), rate)
+				self.assertEqual(out.get("supplier"), supplier)
+
+	def test_company_inferred_from_the_row_income_account(self):
+		"""The item-details output carries no company, only the accounts resolved for the row."""
+		income_account = frappe.db.get_value("Company", self.COMPANY_B, "default_income_account")
+		if not income_account:
+			self.skipTest(f"{self.COMPANY_B} has no default income account")
+
+		out = get_supplier_cost(self._out().update({"income_account": income_account}))
+		self.assertEqual(flt(out.get("supplier_unit_cost_price")), 376)
+		self.assertEqual(out.get("supplier"), self.SUPPLIER_B)
+
+	def test_best_buying_price_row_is_consistent(self):
+		"""Rate, name and supplier must describe the same Item Price."""
+		best = get_best_buying_price({"uom": "Nos", "transaction_date": nowdate()}, self.ITEM)
+		self.assertTrue(best)
+		self.assertEqual(
+			flt(best[0].price_list_rate),
+			flt(frappe.db.get_value("Item Price", best[0].name, "price_list_rate")),
+		)
+		self.assertEqual(best[0].supplier, frappe.db.get_value("Item Price", best[0].name, "supplier"))
 
 
 # ---------------------------------------------------------------------------
