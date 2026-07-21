@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-07-20 01:42+0000\n"
+"POT-Creation-Date: 2026-07-21 01:41+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -120,6 +120,10 @@ msgstr "% facturé"
 #: erpnext/projects/doctype/project/project.json
 msgid "% Complete Method"
 msgstr "Méthode d'avancement"
+
+#: erpnext/projects/doctype/project/project.py:310
+msgid "% Complete must be between 0 and 100"
+msgstr "% Complété doit être compris entre 0 et 100"
 
 #. Label of the percent_complete (Percent) field in DocType 'Project'
 #: erpnext/projects/doctype/project/project.json
@@ -2129,7 +2133,7 @@ msgstr "Compte manquant"
 msgid "Account Name"
 msgstr "Nom du compte"
 
-#: erpnext/accounts/doctype/account/account.py:391
+#: erpnext/accounts/doctype/account/account.py:422
 msgid "Account Not Found"
 msgstr "Compte non trouvé"
 
@@ -2144,7 +2148,7 @@ msgstr "Compte non trouvé"
 msgid "Account Number"
 msgstr "Numéro de compte"
 
-#: erpnext/accounts/doctype/account/account.py:377
+#: erpnext/accounts/doctype/account/account.py:408
 #, python-brace-format
 msgid "Account Number {0} already used in account {1}"
 msgstr "Numéro de compte {0} déjà utilisé dans le compte {1}"
@@ -2184,7 +2188,7 @@ msgstr "Sous-type de compte"
 #. Label of the account_type (Select) field in DocType 'Payment Ledger Entry'
 #. Label of the account_type (Select) field in DocType 'Party Type'
 #: erpnext/accounts/doctype/account/account.json
-#: erpnext/accounts/doctype/account/account.py:217
+#: erpnext/accounts/doctype/account/account.py:218
 #: erpnext/accounts/doctype/account/account_tree.js:157
 #: erpnext/accounts/doctype/bank_account/bank_account.json
 #: erpnext/accounts/doctype/bank_account_type/bank_account_type.json
@@ -2200,11 +2204,11 @@ msgstr "Type de compte"
 msgid "Account Value"
 msgstr "Valeur du compte"
 
-#: erpnext/accounts/doctype/account/account.py:342
+#: erpnext/accounts/doctype/account/account.py:373
 msgid "Account balance already in Credit, you are not allowed to set 'Balance Must Be' as 'Debit'"
 msgstr "Le solde du compte est déjà Créditeur, vous n'êtes pas autorisé à mettre en 'Solde Doit Être' comme 'Débiteur'"
 
-#: erpnext/accounts/doctype/account/account.py:336
+#: erpnext/accounts/doctype/account/account.py:367
 msgid "Account balance already in Debit, you are not allowed to set 'Balance Must Be' as 'Credit'"
 msgstr "Le solde du compte est déjà débiteur, vous n'êtes pas autorisé à définir 'Solde Doit Être' comme 'Créditeur'"
 
@@ -2299,24 +2303,24 @@ msgstr "Compte sur lequel les revenus de la vente de cet article seront crédit�
 msgid "Account where the cost of this item will be debited on purchase"
 msgstr "Compte sur lequel le coût de cet article sera débité lors de l'achat"
 
-#: erpnext/accounts/doctype/account/account.py:445
+#: erpnext/accounts/doctype/account/account.py:476
 msgid "Account with child nodes cannot be converted to ledger"
 msgstr "Un compte avec des enfants ne peut pas être converti en grand livre"
 
-#: erpnext/accounts/doctype/account/account.py:292
+#: erpnext/accounts/doctype/account/account.py:323
 msgid "Account with child nodes cannot be set as ledger"
 msgstr "Les comptes avec des nœuds enfants ne peuvent pas être défini comme grand livre"
 
-#: erpnext/accounts/doctype/account/account.py:456
+#: erpnext/accounts/doctype/account/account.py:487
 msgid "Account with existing transaction can not be converted to group."
 msgstr "Un compte contenant une transaction ne peut pas être converti en groupe"
 
-#: erpnext/accounts/doctype/account/account.py:481
+#: erpnext/accounts/doctype/account/account.py:512
 msgid "Account with existing transaction can not be deleted"
 msgstr "Un compte contenant une transaction ne peut pas être supprimé"
 
-#: erpnext/accounts/doctype/account/account.py:286
-#: erpnext/accounts/doctype/account/account.py:447
+#: erpnext/accounts/doctype/account/account.py:317
+#: erpnext/accounts/doctype/account/account.py:478
 msgid "Account with existing transaction cannot be converted to ledger"
 msgstr "Un compte contenant une transaction ne peut pas être converti en grand livre"
 
@@ -2325,12 +2329,12 @@ msgstr "Un compte contenant une transaction ne peut pas être converti en grand 
 msgid "Account {0} added multiple times"
 msgstr "Le compte {0} a été ajouté plusieurs fois"
 
-#: erpnext/accounts/doctype/account/account.py:304
+#: erpnext/accounts/doctype/account/account.py:335
 #, python-brace-format
 msgid "Account {0} cannot be converted to Group as it is already set as {1} for {2}."
 msgstr "Le compte {0} ne peut pas être converti en groupe car il est déjà défini comme {1} pour {2}."
 
-#: erpnext/accounts/doctype/account/account.py:301
+#: erpnext/accounts/doctype/account/account.py:332
 #, python-brace-format
 msgid "Account {0} cannot be disabled as it is already set as {1} for {2}."
 msgstr "Le compte {0} ne peut pas être désactivé car il est déjà défini comme {1} pour {2}."
@@ -2340,7 +2344,7 @@ msgstr "Le compte {0} ne peut pas être désactivé car il est déjà défini co
 msgid "Account {0} does not belong to company {1}"
 msgstr "Le compte {0} n'appartient pas à la société {1}"
 
-#: erpnext/accounts/doctype/account/account.py:667
+#: erpnext/accounts/doctype/account/account.py:698
 #, python-brace-format
 msgid "Account {0} does not exist"
 msgstr "Compte {0} n'existe pas"
@@ -2360,12 +2364,12 @@ msgstr "Le Compte {0} ne correspond pas à la Société {1} dans le Mode de Comp
 msgid "Account {0} doesn't belong to Company {1}"
 msgstr "Le compte {0} n'appartient pas à la société {1}"
 
-#: erpnext/accounts/doctype/account/account.py:618
+#: erpnext/accounts/doctype/account/account.py:649
 #, python-brace-format
 msgid "Account {0} exists in parent company {1}."
 msgstr "Le compte {0} existe dans la société parente {1}"
 
-#: erpnext/accounts/doctype/account/account.py:429
+#: erpnext/accounts/doctype/account/account.py:460
 #, python-brace-format
 msgid "Account {0} is added in the child company {1}"
 msgstr "Le compte {0} est ajouté dans la société enfant {1}"
@@ -2390,22 +2394,22 @@ msgstr "Le compte {0} est invalide. La Devise du Compte doit être {1}"
 msgid "Account {0} should be of type Expense"
 msgstr "Compte {0} doit être de type Frais"
 
-#: erpnext/accounts/doctype/account/account.py:160
+#: erpnext/accounts/doctype/account/account.py:161
 #, python-brace-format
 msgid "Account {0}: Parent account {1} can not be a ledger"
 msgstr "Compte {0}: Le Compte parent {1} ne peut pas être un grand livre"
 
-#: erpnext/accounts/doctype/account/account.py:166
+#: erpnext/accounts/doctype/account/account.py:167
 #, python-brace-format
 msgid "Account {0}: Parent account {1} does not belong to company: {2}"
 msgstr "Compte {0}: Le Compte parent {1} n'appartient pas à l'entreprise: {2}"
 
-#: erpnext/accounts/doctype/account/account.py:154
+#: erpnext/accounts/doctype/account/account.py:155
 #, python-brace-format
 msgid "Account {0}: Parent account {1} does not exist"
 msgstr "Compte {0}: Le Compte parent {1} n'existe pas"
 
-#: erpnext/accounts/doctype/account/account.py:157
+#: erpnext/accounts/doctype/account/account.py:158
 #, python-brace-format
 msgid "Account {0}: You can not assign itself as parent account"
 msgstr "Compte {0}: Vous ne pouvez pas assigner un compte comme son propre parent"
@@ -3056,7 +3060,7 @@ msgstr "Comptes manquants dans le rapport"
 #. Entry'
 #. Name of a report
 #. Label of a Workspace Sidebar Item
-#: erpnext/accounts/doctype/account/account.py:221
+#: erpnext/accounts/doctype/account/account.py:222
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:165
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:273
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
@@ -3092,7 +3096,7 @@ msgstr "Récapitulatif des comptes fournisseurs"
 #. Label of a Card Break in the Invoicing Workspace
 #. Label of a Link in the Invoicing Workspace
 #. Label of a Workspace Sidebar Item
-#: erpnext/accounts/doctype/account/account.py:219
+#: erpnext/accounts/doctype/account/account.py:220
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:12
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:12
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
@@ -3792,8 +3796,9 @@ msgstr "Comptabilisation actuelle"
 #: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
 #: erpnext/stock/doctype/packed_item/packed_item.json
+#: erpnext/stock/page/stock_balance/stock_balance.js:63
 #: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:94
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:143
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:144
 msgid "Actual Qty"
 msgstr "Quantité Réelle"
 
@@ -3868,10 +3873,6 @@ msgstr "Durée et coût réels"
 #: erpnext/projects/doctype/task/task.json
 msgid "Actual Time in Hours (via Timesheet)"
 msgstr "Durée réelle en heures (via les feuilles de temps)"
-
-#: erpnext/stock/page/stock_balance/stock_balance.js:55
-msgid "Actual qty in stock"
-msgstr "Qté réelle en stock"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1593
 #: erpnext/public/js/controllers/accounts.js:214
@@ -5765,7 +5766,7 @@ msgstr "Autoriser"
 
 #. Label of the allow_account_creation_against_child_company (Check) field in
 #. DocType 'Company'
-#: erpnext/accounts/doctype/account/account.py:616
+#: erpnext/accounts/doctype/account/account.py:647
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:56
 #: erpnext/setup/doctype/company/company.json
 msgid "Allow Account Creation Against Child Company"
@@ -11299,8 +11300,8 @@ msgid "Bin"
 msgstr "Casier"
 
 #: erpnext/stock/doctype/bin/bin.js:16
-msgid "Bin Qty Recalculated"
-msgstr "Quantité du casier recalculée"
+msgid "Bin Values Recalculated"
+msgstr "Valeurs des bacs recalculées"
 
 #. Label of the bio (Text Editor) field in DocType 'Employee'
 #: erpnext/setup/doctype/employee/employee.json
@@ -11435,11 +11436,11 @@ msgstr "Bloquer la facture"
 msgid "Block Supplier"
 msgstr "Bloquer le fournisseur"
 
-#. Description of the 'Enable Overdue Billing Threshold' (Check) field in
-#. DocType 'Accounts Settings'
+#. Description of the 'Restrict Customer Over Billing' (Check) field in DocType
+#. 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
-msgid "Block submitting a new Sales Invoice when the customer's overdue amount exceeds the Overdue Billing Threshold set on the customer."
-msgstr "Le blocage de la création d'une nouvelle Facture de vente est activé lorsque le montant impayé du client dépasse le Seuil de facturation des impayés défini pour ce client."
+msgid "Block a new Sales Invoice when the customer's overdue amount exceeds the Overdue Limit set on the customer."
+msgstr "Bloquer une nouvelle Facture de Vente lorsque le montant en retard du client dépasse la Limite de Retard définie sur le client."
 
 #. Description of the 'Is Frozen' (Check) field in DocType 'Customer'
 #: erpnext/selling/doctype/customer/customer.json
@@ -11692,7 +11693,7 @@ msgstr "Code de la branche"
 #: erpnext/stock/report/stock_ledger/stock_ledger.js:91
 #: erpnext/stock/report/stock_ledger/stock_ledger.py:352
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.js:45
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:121
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:122
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:106
 #: erpnext/stock/workspace/stock/stock.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
@@ -12939,11 +12940,11 @@ msgstr "Conversion impossible du Centre de coûts en livre car il possède des n
 msgid "Cannot convert Task to non-group because the following child Tasks exist: {0}."
 msgstr "La tâche ne peut pas être convertie en un non-groupe car la tâche enfant {0} existe"
 
-#: erpnext/accounts/doctype/account/account.py:458
+#: erpnext/accounts/doctype/account/account.py:489
 msgid "Cannot convert to Group because Account Type is selected."
 msgstr "Impossible de convertir en groupe car le type de compte est sélectionné."
 
-#: erpnext/accounts/doctype/account/account.py:289
+#: erpnext/accounts/doctype/account/account.py:320
 msgid "Cannot covert to Group because Account Type is selected."
 msgstr "Conversion impossible en Groupe car le type de compte est sélectionné."
 
@@ -15627,7 +15628,7 @@ msgstr "Société que le fournisseur interne représente"
 msgid "Company {0} added multiple times"
 msgstr "Compagnie {0} ajoutée plusieurs fois"
 
-#: erpnext/accounts/doctype/account/account.py:536
+#: erpnext/accounts/doctype/account/account.py:567
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1308
 #, python-brace-format
 msgid "Company {0} does not exist"
@@ -19130,7 +19131,7 @@ msgstr "Le taux de change doit être applicable à l'achat ou la vente."
 msgid "Currency and Price List"
 msgstr "Devise et liste de prix"
 
-#: erpnext/accounts/doctype/account/account.py:359
+#: erpnext/accounts/doctype/account/account.py:390
 msgid "Currency can not be changed after making entries using some other currency"
 msgstr "Devise ne peut être modifiée après avoir fait des entrées en utilisant une autre devise"
 
@@ -20122,11 +20123,6 @@ msgstr "Client requis pour appliquer une 'Remise en fonction du Client'"
 msgid "Customer {0} does not belong to project {1}"
 msgstr "Le Client {0} ne fait pas parti du projet {1}"
 
-#: erpnext/selling/doctype/customer/customer.py:663
-#, python-brace-format
-msgid "Customer {0} has an overdue billing limit. Overdue amount {1} exceeds the allowed threshold {2}."
-msgstr "Le client {0} a une limite de facturation des impayés. Le montant impayé {1} dépasse le seuil autorisé {2}."
-
 #. Label of the customer_item_code (Data) field in DocType 'POS Invoice Item'
 #. Label of the customer_item_code (Data) field in DocType 'Sales Invoice Item'
 #. Label of the customer_item_code (Data) field in DocType 'Quotation Item'
@@ -20292,7 +20288,7 @@ msgstr "DUNN-.MM.-.YY.-"
 msgid "Daily"
 msgstr "Quotidien"
 
-#: erpnext/projects/doctype/project/project.py:809
+#: erpnext/projects/doctype/project/project.py:811
 #, python-brace-format
 msgid "Daily Project Summary for {0}"
 msgstr "Récapitulatif quotidien des projets au {0}"
@@ -22930,7 +22926,7 @@ msgstr "Élimination de l'amortissement réalisée par rétrocession"
 #: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:110
 #: erpnext/stock/report/stock_ageing/stock_ageing.py:185
 #: erpnext/stock/report/stock_ledger/stock_ledger.py:358
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:112
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:113
 #: erpnext/stock/report/total_stock_summary/total_stock_summary.py:22
 #: erpnext/subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
@@ -25866,12 +25862,6 @@ msgstr "Activer le programme de points de fidélité"
 #: erpnext/crm/doctype/crm_settings/crm_settings.json
 msgid "Enable Opportunity Creation from Contact Us"
 msgstr "Activer la création d'opportunités depuis « Contactez-nous »"
-
-#. Label of the enable_overdue_billing_threshold (Check) field in DocType
-#. 'Accounts Settings'
-#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
-msgid "Enable Overdue Billing Threshold"
-msgstr "Activer le seuil de facturation des impayés"
 
 #. Label of the enable_pappers (Check) field in DocType 'Global Defaults'
 #: erpnext/setup/doctype/global_defaults/global_defaults.json
@@ -34486,7 +34476,7 @@ msgstr "Ecriture d'ouverture invalide"
 msgid "Invalid POS Invoices"
 msgstr "Factures de point de vente invalides"
 
-#: erpnext/accounts/doctype/account/account.py:405
+#: erpnext/accounts/doctype/account/account.py:436
 msgid "Invalid Parent Account"
 msgstr "Compte parent invalide"
 
@@ -36231,7 +36221,7 @@ msgstr "Article du Panier"
 #: erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py:455
 #: erpnext/stock/report/serial_no_ledger/serial_no_ledger.js:7
 #: erpnext/stock/report/stock_ageing/stock_ageing.py:177
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:104
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:105
 #: erpnext/stock/report/stock_qty_vs_batch_qty/stock_qty_vs_batch_qty.py:25
 #: erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py:26
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_item/subcontracting_inward_order_item.json
@@ -36447,7 +36437,7 @@ msgstr "Détails de l'article"
 #: erpnext/stock/report/stock_ledger/stock_ledger.js:71
 #: erpnext/stock/report/stock_ledger/stock_ledger.py:345
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.js:39
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:114
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:115
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.js:33
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:105
 #: erpnext/stock/workspace/stock/stock.json
@@ -36731,7 +36721,7 @@ msgstr "Fabricant de l'article"
 #: erpnext/stock/report/stock_analytics/stock_analytics.py:45
 #: erpnext/stock/report/stock_balance/stock_balance.py:477
 #: erpnext/stock/report/stock_ledger/stock_ledger.py:293
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:111
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:112
 #: erpnext/stock/report/stock_qty_vs_batch_qty/stock_qty_vs_batch_qty.py:31
 #: erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py:32
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:104
@@ -38320,7 +38310,7 @@ msgstr "Dernière date d'achèvement"
 msgid "Last Fiscal Year"
 msgstr "Dernier exercice fiscal"
 
-#: erpnext/accounts/doctype/account/account.py:746
+#: erpnext/accounts/doctype/account/account.py:777
 #, python-brace-format
 msgid "Last GL Entry update was done {0}. This operation is not allowed while system is actively being used. Please wait for 5 minutes before retrying."
 msgstr "La dernière mise à jour de l'écriture de la comptabilité générale a été effectuée {0}. Cette opération n'est pas autorisée lorsque le système est en cours d'utilisation. Veuillez patienter 5 minutes avant de réessayer."
@@ -41338,7 +41328,7 @@ msgstr "Fusionner avec l'existant"
 msgid "Merged"
 msgstr "Fusionné"
 
-#: erpnext/accounts/doctype/account/account.py:682
+#: erpnext/accounts/doctype/account/account.py:713
 msgid "Merging is only possible if following properties are same in both records. Is Group, Root Type, Company and Account Currency"
 msgstr "La fusion n'est possible que si les propriétés suivantes sont identiques entre les deux documents: Est un groupe, Société et Devise du compte"
 
@@ -43206,11 +43196,11 @@ msgstr "Nouvelle règle"
 msgid "New Sales Invoice"
 msgstr "Nouvelle facture de vente"
 
-#. Description of the 'Overdue Billing Threshold' (Currency) field in DocType
-#. 'Customer Credit Limit'
+#. Description of the 'Overdue Limit' (Currency) field in DocType 'Customer
+#. Credit Limit'
 #: erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json
-msgid "New Sales Invoices are blocked when the customer's overdue amount exceeds this. Requires 'Enable Overdue Billing Threshold' in Accounts Settings."
-msgstr "Les nouvelles Factures de vente sont bloquées lorsque le montant impayé du client dépasse ce seuil. Nécessite l'activation de 'Activer le seuil de facturation des impayés' dans les Paramètres comptables."
+msgid "New Sales Invoices are blocked when the customer's overdue amount exceeds this. Requires 'Restrict Customer Over Billing' in Accounts Settings."
+msgstr "Les nouvelles Factures de Vente sont bloquées lorsque le montant en retard du client dépasse cette valeur. Nécessite 'Restreindre la facturation client en cas de dépassement' dans les Paramètres de Comptabilité."
 
 #. Label of the sales_order (Check) field in DocType 'Email Digest'
 #: erpnext/setup/doctype/email_digest/email_digest.json
@@ -46162,7 +46152,8 @@ msgstr "Commandé"
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
 #: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/packed_item/packed_item.json
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:164
+#: erpnext/stock/page/stock_balance/stock_balance.js:60
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:165
 msgid "Ordered Qty"
 msgstr "Qté Commandée"
 
@@ -46637,20 +46628,25 @@ msgstr "La sur-facturation de {0} {1} a été ignorée pour l'article {2} car vo
 msgid "Overdue"
 msgstr "En Retard"
 
-#: erpnext/selling/doctype/customer/customer.py:669
-msgid "Overdue Billing Limit Crossed"
-msgstr "Limite de facturation des impayés dépassée"
-
-#. Label of the overdue_billing_threshold (Currency) field in DocType 'Customer
-#. Credit Limit'
-#: erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json
-msgid "Overdue Billing Threshold"
-msgstr "Seuil de facturation des impayés"
-
 #. Label of the overdue_days (Data) field in DocType 'Overdue Payment'
 #: erpnext/accounts/doctype/overdue_payment/overdue_payment.json
 msgid "Overdue Days"
 msgstr "Jours de retard"
+
+#. Label of the overdue_billing_threshold (Currency) field in DocType 'Customer
+#. Credit Limit'
+#: erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json
+msgid "Overdue Limit"
+msgstr "Limite de Retard"
+
+#: erpnext/selling/doctype/customer/customer.py:667
+msgid "Overdue Limit Crossed"
+msgstr "Limite de Retard dépassée"
+
+#: erpnext/selling/doctype/customer/customer.py:662
+#, python-brace-format
+msgid "Overdue Limit crossed for customer {0}. Overdue amount {1} exceeds the allowed limit {2}."
+msgstr "La Limite de Retard {2} est dépassée pour le client {0}. Le montant en retard {1} excède la limite autorisée."
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/overdue_payment/overdue_payment.json
@@ -50216,7 +50212,8 @@ msgstr "Bon de commande planifié"
 #: erpnext/manufacturing/doctype/production_plan_item/production_plan_item.json
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1031
 #: erpnext/stock/doctype/bin/bin.json
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:150
+#: erpnext/stock/page/stock_balance/stock_balance.js:62
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:151
 msgid "Planned Qty"
 msgstr "Qté Planifiée"
 
@@ -50404,7 +50401,7 @@ msgstr "Veuillez ajouter des objectifs à ce but avant de créer une revue."
 msgid "Please add the Bank Account column"
 msgstr "Veuillez ajouter la colonne Compte bancaire"
 
-#: erpnext/accounts/doctype/account/account.py:248
+#: erpnext/accounts/doctype/account/account.py:279
 #: erpnext/accounts/doctype/account/account_tree.js:243
 #, python-brace-format
 msgid "Please add the account to root level Company - {0}"
@@ -50546,7 +50543,7 @@ msgstr "Veuillez contacter un des utilisateurs suivants pour étendre la limite 
 msgid "Please contact your administrator to extend the credit limits for {0}."
 msgstr "Veuillez contacter votre administrateur pour étendre les limites de crédit pour {0}"
 
-#: erpnext/accounts/doctype/account/account.py:403
+#: erpnext/accounts/doctype/account/account.py:434
 msgid "Please convert the parent account in corresponding child company to a group account."
 msgstr "Veuillez convertir le compte parent en groupe dans la filiale correspondante."
 
@@ -51606,7 +51603,7 @@ msgstr "Veuillez définir un compte d'ouverture temporaire pour l'entreprise {0}
 msgid "Please set a bank charges account or a Fee Account on the Mode of Payment {0}"
 msgstr "Veuillez définir un compte de frais bancaires ou un compte de frais sur le mode de paiement {0}"
 
-#: erpnext/projects/doctype/project/project.py:865
+#: erpnext/projects/doctype/project/project.py:867
 #: erpnext/setup/doctype/employee/employee.py:391
 #, python-brace-format
 msgid "Please set a default Holiday List for Company {0}"
@@ -54172,7 +54169,7 @@ msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100
 msgid "Project"
 msgstr "Projet"
 
-#: erpnext/projects/doctype/project/project.py:462
+#: erpnext/projects/doctype/project/project.py:464
 msgid "Project Collaboration Invitation"
 msgstr "Invitation de Collaboration à un Projet"
 
@@ -54225,7 +54222,7 @@ msgstr "Statut du Projet"
 msgid "Project Summary"
 msgstr "Récapitulatif des projets"
 
-#: erpnext/projects/doctype/project/project.py:803
+#: erpnext/projects/doctype/project/project.py:805
 #, python-brace-format
 msgid "Project Summary for {0}"
 msgstr "Récapitulatif des projets au {0}"
@@ -54327,8 +54324,9 @@ msgstr "Quantité disponible projetée"
 #: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
 #: erpnext/stock/doctype/packed_item/packed_item.json
+#: erpnext/stock/page/stock_balance/stock_balance.js:51
 #: erpnext/stock/report/item_shortage_report/item_shortage_report.py:73
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:206
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:214
 #: erpnext/templates/emails/reorder_item.html:12
 msgid "Projected Qty"
 msgstr "Qté projetée"
@@ -54351,10 +54349,6 @@ msgstr "Taxes projetées"
 msgid "Projected closing balance per period, as JSON"
 msgstr "solde de clôture projeté par période, au format JSON"
 
-#: erpnext/stock/page/stock_balance/stock_balance.js:51
-msgid "Projected qty"
-msgstr "Qté projetée"
-
 #. Label of the balances_section (Section Break) field in DocType 'Cash Flow
 #. Forecast Snapshot'
 #: erpnext/accounts/doctype/cash_flow_forecast_snapshot/cash_flow_forecast_snapshot.json
@@ -54366,7 +54360,7 @@ msgstr "Projection"
 #. Label of a Card Break in the Projects Workspace
 #. Title of a Workspace Sidebar
 #: erpnext/desktop_icon/projects.json
-#: erpnext/projects/doctype/project/project.py:570
+#: erpnext/projects/doctype/project/project.py:572
 #: erpnext/projects/workspace/projects/projects.json
 #: erpnext/selling/doctype/customer/customer_dashboard.py:56
 #: erpnext/selling/doctype/sales_order/sales_order_dashboard.py:28
@@ -57443,10 +57437,6 @@ msgstr "Reconstruction de l'arbre pour la période..."
 msgid "Recalculate Batch Qty"
 msgstr "Recalculer la quantité du lot"
 
-#: erpnext/stock/doctype/bin/bin.js:10
-msgid "Recalculate Bin Qty"
-msgstr "Recalculer la quantité de l'emplacement"
-
 #. Label of the recalculate_rate (Check) field in DocType 'Stock Ledger Entry'
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json
 msgid "Recalculate Incoming/Outgoing Rate"
@@ -57457,6 +57447,10 @@ msgstr "Recalculer le taux entrant/sortant"
 #: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json
 msgid "Recalculate Valuation Rate"
 msgstr "Recalculer le taux d'évaluation"
+
+#: erpnext/stock/doctype/bin/bin.js:10
+msgid "Recalculate Values"
+msgstr "Recalculer les valeurs"
 
 #. Option for the 'Status' (Select) field in DocType 'Asset'
 #. Option for the 'Purpose' (Select) field in DocType 'Asset Movement'
@@ -58956,7 +58950,7 @@ msgstr "Renommer la valeur d'attribut dans l'attribut d'article."
 msgid "Rename Log"
 msgstr "Journal de Renommage"
 
-#: erpnext/accounts/doctype/account/account.py:630
+#: erpnext/accounts/doctype/account/account.py:661
 msgid "Rename Not Allowed"
 msgstr "Le renommage n'est pas autorisé"
 
@@ -58975,7 +58969,7 @@ msgstr "Les tâches de renommage pour le type de document {0} ont été mises en
 msgid "Rename jobs for doctype {0} have not been enqueued."
 msgstr "Les tâches de renommage pour le type de document {0} n'ont pas été mises en file d'attente."
 
-#: erpnext/accounts/doctype/account/account.py:622
+#: erpnext/accounts/doctype/account/account.py:653
 #, python-brace-format
 msgid "Renaming it is only allowed via parent company {0}, to avoid mismatch."
 msgstr "Le renommage est seulement autorisé via la société mère {0}, pour éviter les non-concordances"
@@ -59005,13 +58999,13 @@ msgstr "Rouvrir"
 #. Label of the reorder_level (Float) field in DocType 'Material Request Item'
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
 #: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:66
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:213
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:221
 msgid "Reorder Level"
 msgstr "Seuil de Réapprovisionnement"
 
 #. Label of the reorder_qty (Float) field in DocType 'Material Request Item'
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:220
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:228
 msgid "Reorder Qty"
 msgstr "Quantité de Réapprovisionnement"
 
@@ -59186,7 +59180,7 @@ msgstr "Modèle de rapport"
 msgid "Report Type"
 msgstr "Type de rapport"
 
-#: erpnext/accounts/doctype/account/account.py:476
+#: erpnext/accounts/doctype/account/account.py:507
 msgid "Report Type is mandatory"
 msgstr "Le Type de Rapport est nécessaire"
 
@@ -59583,7 +59577,8 @@ msgstr "Articles demandés à commander et recevoir"
 #: erpnext/selling/report/pending_so_items_for_purchase_request/pending_so_items_for_purchase_request.py:45
 #: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/packed_item/packed_item.json
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:157
+#: erpnext/stock/page/stock_balance/stock_balance.js:61
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:158
 msgid "Requested Qty"
 msgstr "Qté Demandée"
 
@@ -59820,8 +59815,9 @@ msgstr "Stock réservé"
 #: erpnext/stock/dashboard/item_dashboard_list.html:20
 #: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
+#: erpnext/stock/page/stock_balance/stock_balance.js:52
 #: erpnext/stock/report/reserved_stock/reserved_stock.py:124
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:171
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:172
 #: erpnext/subcontracting/doctype/subcontracting_order_supplied_item/subcontracting_order_supplied_item.json
 msgid "Reserved Qty"
 msgstr "Qté Réservées"
@@ -59836,11 +59832,13 @@ msgstr "La quantité réservée ({0}) ne peut pas être une fraction. Pour autor
 #. Label of the reserved_qty_for_production (Float) field in DocType 'Bin'
 #: erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
 #: erpnext/stock/doctype/bin/bin.json
+#: erpnext/stock/page/stock_balance/stock_balance.js:53
 msgid "Reserved Qty for Production"
 msgstr "Qté Réservée pour la Production"
 
 #. Label of the reserved_qty_for_production_plan (Float) field in DocType 'Bin'
 #: erpnext/stock/doctype/bin/bin.json
+#: erpnext/stock/page/stock_balance/stock_balance.js:57
 msgid "Reserved Qty for Production Plan"
 msgstr "Quantité réservée pour le plan de production"
 
@@ -59850,6 +59848,7 @@ msgstr "Qté réservée pour la production: Quantité de matières premières n�
 
 #. Label of the reserved_qty_for_sub_contract (Float) field in DocType 'Bin'
 #: erpnext/stock/doctype/bin/bin.json
+#: erpnext/stock/page/stock_balance/stock_balance.js:54
 msgid "Reserved Qty for Subcontract"
 msgstr "Quantité réservée pour la sous-traitance"
 
@@ -59887,8 +59886,10 @@ msgstr "N° de série réservé"
 #: erpnext/stock/dashboard/item_dashboard_list.html:15
 #: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/doctype/pick_list/pick_list.js:178
+#: erpnext/stock/page/stock_balance/stock_balance.js:59
 #: erpnext/stock/report/reserved_stock/reserved_stock.json
 #: erpnext/stock/report/stock_balance/stock_balance.py:573
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:207
 #: erpnext/stock/stock_ledger.py:2486
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:204
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:332
@@ -59907,32 +59908,20 @@ msgstr "Stock réservé pour les matières premières"
 msgid "Reserved Stock for Sub-assembly"
 msgstr "Stock réservé pour l'assemblage en sous-ensembles"
 
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:199
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:200
 msgid "Reserved for POS Transactions"
 msgstr "Réservé pour les transactions de caisse"
 
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:178
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:179
 msgid "Reserved for Production"
 msgstr "Réservé pour la production"
 
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:185
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:186
 msgid "Reserved for Production Plan"
 msgstr "Réservé pour le plan de production"
 
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:192
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:193
 msgid "Reserved for Sub Contracting"
-msgstr "Réservé pour la sous-traitance"
-
-#: erpnext/stock/page/stock_balance/stock_balance.js:53
-msgid "Reserved for manufacturing"
-msgstr "Réservé pour la fabrication"
-
-#: erpnext/stock/page/stock_balance/stock_balance.js:52
-msgid "Reserved for sale"
-msgstr "Réservé à la vente"
-
-#: erpnext/stock/page/stock_balance/stock_balance.js:54
-msgid "Reserved for sub contracting"
 msgstr "Réservé pour la sous-traitance"
 
 #: erpnext/public/js/stock_reservation.js:203
@@ -60129,6 +60118,12 @@ msgstr "Restreindre"
 #: erpnext/public/js/utils/party_item_manager.js:122
 msgid "Restrict Based On"
 msgstr "Restreindre sur la base de"
+
+#. Label of the enable_overdue_billing_threshold (Check) field in DocType
+#. 'Accounts Settings'
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+msgid "Restrict Customer Over Billing"
+msgstr "Restreindre la facturation client en cas de dépassement"
 
 #. Label of the restrict_based_on (Select) field in DocType 'Party Specific
 #. Item'
@@ -60679,6 +60674,12 @@ msgstr "Risques HTML"
 msgid "Rod"
 msgstr "Tige"
 
+#. Label of the role_allowed_to_bypass_overdue_billing (Link) field in DocType
+#. 'Accounts Settings'
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+msgid "Role Allowed to Bypass Over Billing Restriction"
+msgstr "Rôle autorisé à contourner la restriction de facturation en cas de dépassement"
+
 #. Label of the role_allowed_to_over_deliver_receive (Link) field in DocType
 #. 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
@@ -60702,12 +60703,6 @@ msgstr "Profil de rôle"
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Role allowed to bypass credit limit"
 msgstr "Rôle autorisé à dépasser la limite de crédit"
-
-#. Label of the role_allowed_to_bypass_overdue_billing (Link) field in DocType
-#. 'Accounts Settings'
-#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
-msgid "Role allowed to bypass overdue billing limit"
-msgstr "Rôle autorisé à contourner la limite de facturation des impayés"
 
 #. Description of the 'Exempted Role' (Link) field in DocType 'Accounting
 #. Period'
@@ -60779,11 +60774,11 @@ msgstr "Type de racine"
 msgid "Root Type for {0} must be one of the Asset, Liability, Income, Expense and Equity"
 msgstr "Le type de racine pour {0} doit être un des éléments suivants : actif, passif, revenu, dépense et capitaux propres."
 
-#: erpnext/accounts/doctype/account/account.py:473
+#: erpnext/accounts/doctype/account/account.py:504
 msgid "Root Type is mandatory"
 msgstr "Le Type de racine est obligatoire"
 
-#: erpnext/accounts/doctype/account/account.py:230
+#: erpnext/accounts/doctype/account/account.py:261
 msgid "Root cannot be edited."
 msgstr "La Racine ne peut pas être modifiée."
 
@@ -67346,7 +67341,7 @@ msgstr "Placements à court terme"
 msgid "Short-term Provisions"
 msgstr "Provisions à court terme"
 
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:227
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:235
 msgid "Shortage Qty"
 msgstr "Quantité de pénurie"
 
@@ -69018,7 +69013,7 @@ msgstr "Représentation du statut"
 msgid "Status and Reference"
 msgstr "Statut et référence"
 
-#: erpnext/projects/doctype/project/project.py:846
+#: erpnext/projects/doctype/project/project.py:848
 msgid "Status must be Cancelled or Completed"
 msgstr "Le statut doit être 'Annulé' ou 'Terminé'"
 
@@ -69038,6 +69033,7 @@ msgstr "L'état est passé à 'Rejeté' car il existe une ou plusieurs lectures 
 #. Name of a Workspace
 #. Title of a Workspace Sidebar
 #: erpnext/accounts/doctype/account/account.json
+#: erpnext/accounts/doctype/account/account.py:239
 #: erpnext/accounts/doctype/item_tax_template/item_tax_template_dashboard.py:11
 #: erpnext/accounts/report/account_balance/account_balance.js:57
 #: erpnext/desktop_icon/stock.json
@@ -71661,7 +71657,7 @@ msgstr "Synchroniser ce compte"
 msgid "System"
 msgstr "Système"
 
-#: erpnext/accounts/doctype/account/account.py:748
+#: erpnext/accounts/doctype/account/account.py:779
 msgid "System In Use"
 msgstr "Système en cours d'utilisation"
 
@@ -73582,6 +73578,11 @@ msgstr "Le numéro de TVA enregistré dans ce document ne correspond pas au num�
 msgid "The account head under Liability or Equity, in which Profit will be booked (e.g. 120 — Bénéfice de l'exercice)"
 msgstr "Le compte de passif ou de capitaux propres sur lequel le bénéfice sera imputé (ex. 120 — Bénéfice de l'exercice)"
 
+#: erpnext/accounts/doctype/account/account.py:238
+#, python-brace-format
+msgid "The account type of {0} cannot be changed from {1} because stock ledger entries exist against it."
+msgstr "Le type de compte de {0} ne peut pas être modifié de {1} car des écritures de stock existent contre celui-ci."
+
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2381
 msgid "The accounts are filled in for you — adjust if needed."
 msgstr "Les comptes sont pré-remplis pour vous — ajustez si nécessaire."
@@ -73974,7 +73975,7 @@ msgstr "Le stock réservé est libéré lorsque vous mettre à jour les articles
 msgid "The reserved stock will be released. Are you certain you wish to proceed?"
 msgstr "Les stocks réservés seront libérés. Êtes-vous certain de vouloir continuer ?"
 
-#: erpnext/accounts/doctype/account/account.py:233
+#: erpnext/accounts/doctype/account/account.py:264
 #, python-brace-format
 msgid "The root account {0} must be a group"
 msgstr "Le compte racine {0} doit être un groupe"
@@ -74228,7 +74229,7 @@ msgstr "Il y a des opérations de maintenance ou de réparation en cours pour ce
 msgid "There are inconsistencies between the rate, no of shares and the amount calculated"
 msgstr "Il existe des incohérences entre le prix unitaire, le nombre d'actions et le montant calculé"
 
-#: erpnext/accounts/doctype/account/account.py:215
+#: erpnext/accounts/doctype/account/account.py:216
 #, python-brace-format
 msgid "There are ledger entries against this account. Changing {0} to non-{1} in live system will cause incorrect output in '{2}' report"
 msgstr "Il existe des écritures de journal sur ce compte. Changer le {0} {1} dans un système en production créera des incohérences dans le rapport '{2}'"
@@ -75735,7 +75736,7 @@ msgstr "Pour fusionner, les propriétés suivantes doivent être identiques pour
 msgid "To not apply Pricing Rule in a particular transaction, all applicable Pricing Rules should be disabled."
 msgstr "Pour ne pas appliquer de règle de tarification dans une transaction particulière, toutes les règles de tarification applicables doivent être désactivées."
 
-#: erpnext/accounts/doctype/account/account.py:626
+#: erpnext/accounts/doctype/account/account.py:657
 #, python-brace-format
 msgid "To overrule this, enable '{0}' in company {1}"
 msgstr "Pour contourner cela, activez '{0}' dans la société {1}"
@@ -77383,8 +77384,8 @@ msgstr "Des transactions existent déjà pour cette société ! Le plan comptabl
 #. Description of the 'Credit & Overdue Limits' (Table) field in DocType
 #. 'Customer'
 #: erpnext/selling/doctype/customer/customer.json
-msgid "Transactions are blocked when the outstanding balance exceeds the credit limit. When the overdue billing setting is enabled, new invoices are also blocked when the customer's overdue amount exceeds the overdue billing threshold."
-msgstr "Les transactions sont bloquées lorsque le solde restant dû dépasse la limite de crédit. Lorsque le paramètre de facturation des impayés est activé, les nouvelles factures sont également bloquées lorsque le montant impayé du client dépasse le seuil de facturation des impayés."
+msgid "Transactions are blocked when the outstanding balance exceeds the credit limit. When Restrict Customer Over Billing is enabled, new invoices are also blocked when the customer's overdue amount exceeds the Overdue Limit."
+msgstr "Les transactions sont bloquées lorsque le solde impayé dépasse la limite de crédit. Lorsque 'Restreindre la facturation client en cas de dépassement' est activé, les nouvelles factures sont également bloquées lorsque le montant en retard du client dépasse la Limite de Retard."
 
 #: banking/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:239
 msgid "Transactions to be imported into the system"
@@ -77982,7 +77983,7 @@ msgstr "Paramètres de TVA UAE"
 #: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:92
 #: erpnext/stock/report/stock_ageing/stock_ageing.py:225
 #: erpnext/stock/report/stock_analytics/stock_analytics.py:59
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:136
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:137
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_service_item/subcontracting_inward_order_service_item.json
 #: erpnext/templates/emails/reorder_item.html:11
 #: erpnext/templates/includes/rfq/rfq_items.html:17
@@ -79120,7 +79121,7 @@ msgstr "Utiliser la suggestion"
 msgid "Use Transaction Date Exchange Rate"
 msgstr "Utiliser le taux de change de la date de transaction"
 
-#: erpnext/projects/doctype/project/project.py:697
+#: erpnext/projects/doctype/project/project.py:699
 msgid "Use a name that is different from previous project name"
 msgstr "Utilisez un nom différent du nom du précédent projet"
 
@@ -79342,11 +79343,11 @@ msgstr "Les utilisateurs avec ce rôle sont autorisés à sur-facturer au delà 
 msgid "Users with this role are allowed to over deliver/receive against orders above the allowance percentage"
 msgstr "Les utilisateurs ayant ce rôle sont autorisés à livrer/recevoir en excès par rapport aux commandes au-delà du pourcentage de tolérance autorisé"
 
-#. Description of the 'Role allowed to bypass overdue billing limit' (Link)
+#. Description of the 'Role Allowed to Bypass Over Billing Restriction' (Link)
 #. field in DocType 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
-msgid "Users with this role can still submit invoices for customers over their overdue billing threshold."
-msgstr "Les utilisateurs disposant de ce rôle peuvent toujours soumettre des factures pour des clients dépassant leur seuil de facturation des impayés."
+msgid "Users with this role can still submit invoices for customers who have crossed their Overdue Limit."
+msgstr "Les utilisateurs avec ce rôle peuvent toujours soumettre des factures pour les clients ayant dépassé leur Limite de Retard."
 
 #. Description of the 'Role to Notify on Depreciation Failure' (Link) field in
 #. DocType 'Accounts Settings'
@@ -80913,7 +80914,7 @@ msgstr "Sans rendez-vous"
 #: erpnext/stock/report/stock_ledger_variance/stock_ledger_variance.js:38
 #: erpnext/stock/report/stock_ledger_variance/stock_ledger_variance.py:57
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.js:15
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:128
+#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:129
 #: erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.js:16
 #: erpnext/stock/report/total_stock_summary/total_stock_summary.py:27
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.js:47
@@ -81685,12 +81686,12 @@ msgstr "Lorsqu'elle est activée, les transactions avec ce fournisseur seront bl
 msgid "When there are multiple finished goods ({0}) in a Repack stock entry, the basic rate for all finished goods must be set manually. To set rate manually, enable the checkbox 'Set Basic Rate Manually' in the respective finished good row."
 msgstr "Lorsqu'il y a plusieurs produits finis ({0}) dans une entrée de reconditionnement, le taux de base pour tous les produits finis doit être défini manuellement. Pour définir le taux manuellement, activez la case à cocher 'Définir le taux de base manuellement' dans la ligne correspondante du produit fini."
 
-#: erpnext/accounts/doctype/account/account.py:399
+#: erpnext/accounts/doctype/account/account.py:430
 #, python-brace-format
 msgid "While creating account for Child Company {0}, parent account {1} found as a ledger account."
 msgstr "Erreur lors de la création d'un compte pour la filiale {0}: le compte parent {1} est un compte enfant."
 
-#: erpnext/accounts/doctype/account/account.py:389
+#: erpnext/accounts/doctype/account/account.py:420
 #, python-brace-format
 msgid "While creating account for Child Company {0}, parent account {1} not found. Please create the parent account in corresponding COA"
 msgstr "Erreur lors de la création d'un compte pour la filiale {0}: le compte parent {1} n'a pas pu être trouvé. Veuillez créer le compte parent dans le plan comptable correspondant."
@@ -82475,7 +82476,7 @@ msgstr "Vous n'êtes pas autorisé à ajouter ou faire une mise à jour des écr
 msgid "You are not authorized to make/edit Stock Transactions for Item {0} under warehouse {1} before this time."
 msgstr "Vous n'êtes pas autorisé à créer/modifier des transactions de stock pour l'article {0} dans l'entrepôt {1} avant cette date."
 
-#: erpnext/accounts/doctype/account/account.py:325
+#: erpnext/accounts/doctype/account/account.py:356
 msgid "You are not authorized to set Frozen value"
 msgstr "Vous n'êtes pas autorisé à définir des valeurs gelées"
 
@@ -82699,7 +82700,7 @@ msgstr "Vous avez rencontré {0} erreurs lors de la création des factures d'ouv
 msgid "You have already selected items from {0} {1}"
 msgstr "Vous avez déjà choisi des articles de {0} {1}"
 
-#: erpnext/projects/doctype/project/project.py:450
+#: erpnext/projects/doctype/project/project.py:452
 #, python-brace-format
 msgid "You have been invited to collaborate on the project {0}."
 msgstr "Vous avez été invité à collaborer sur le projet {0}."
@@ -84465,7 +84466,7 @@ msgstr "La {1} du document {0} ne peut pas être après la date de fin prévue d
 msgid "{0}, {1} or {2} are the only allowed options."
 msgstr "{0}, {1} ou {2} sont les seules options autorisées."
 
-#: erpnext/accounts/doctype/account/account.py:144
+#: erpnext/accounts/doctype/account/account.py:145
 #, python-brace-format
 msgid "{0}: Only Parent can be of type {1}"
 msgstr "{0}: Seul le Parent peut être de type {1}"
