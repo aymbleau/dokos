@@ -1489,7 +1489,11 @@ class StockEntry(StockController, SubcontractingInwardController):
 			self.process_loss_qty = flt(
 				(flt(self.fg_completed_qty) * flt(self.process_loss_percentage)) / 100
 			)
-		elif self.process_loss_qty and not self.process_loss_percentage:
+		elif self.process_loss_qty and self.fg_completed_qty:
+			# re-derive the percentage on every pass: when fg_completed_qty changes, a
+			# percentage computed against the previous quantity is stale. Guarding on
+			# fg_completed_qty (rather than on an empty percentage) also avoids a
+			# ZeroDivisionError when the quantity has not been entered yet.
 			self.process_loss_percentage = flt(
 				(flt(self.process_loss_qty) / flt(self.fg_completed_qty)) * 100
 			)

@@ -1115,11 +1115,14 @@ class TestStockEntry(ERPNextTestSuite):
 
 	@ERPNextTestSuite.change_settings("Stock Settings", {"action_if_quality_inspection_is_rejected": "Stop"})
 	def test_quality_inspection_across_stock_entry_purposes(self):
-		from erpnext.controllers.stock_controller import check_item_quality_inspection
+		from erpnext.controllers.stock_controller import (
+			QualityInspectionRejectedError,
+			QualityInspectionRequiredError,
+			check_item_quality_inspection,
+		)
 		from erpnext.stock.doctype.quality_inspection.test_quality_inspection import (
 			create_quality_inspection,
 		)
-		from erpnext.controllers.stock_controller import QualityInspectionRejectedError, QualityInspectionRequiredError
 
 		item_code = "_Test Item For QI Purposes"
 		if not frappe.db.exists("Item", item_code):
@@ -1207,14 +1210,17 @@ class TestStockEntry(ERPNextTestSuite):
 
 	@ERPNextTestSuite.change_settings("Stock Settings", {"action_if_quality_inspection_is_rejected": "Stop"})
 	def test_quality_inspection_required_for_manufacture(self):
+		from erpnext.controllers.stock_controller import (
+			QualityInspectionRejectedError,
+			QualityInspectionRequiredError,
+		)
+		from erpnext.manufacturing.doctype.work_order.test_work_order import make_wo_order_test_record
 		from erpnext.manufacturing.doctype.work_order.work_order import (
 			make_stock_entry as make_wo_stock_entry,
 		)
-		from erpnext.manufacturing.doctype.work_order.test_work_order import make_wo_order_test_record
 		from erpnext.stock.doctype.quality_inspection.test_quality_inspection import (
 			create_quality_inspection,
 		)
-		from erpnext.controllers.stock_controller import QualityInspectionRejectedError, QualityInspectionRequiredError
 
 		wo = make_wo_order_test_record(qty=1)
 		make_stock_entry(item_code="_Test Item", target="Stores - _TC", qty=10, basic_rate=100)
@@ -1254,14 +1260,17 @@ class TestStockEntry(ERPNextTestSuite):
 
 	@ERPNextTestSuite.change_settings("Stock Settings", {"action_if_quality_inspection_is_rejected": "Stop"})
 	def test_quality_inspection_required_for_material_transfer_for_manufacture(self):
+		from erpnext.controllers.stock_controller import (
+			QualityInspectionRejectedError,
+			QualityInspectionRequiredError,
+		)
+		from erpnext.manufacturing.doctype.work_order.test_work_order import make_wo_order_test_record
 		from erpnext.manufacturing.doctype.work_order.work_order import (
 			make_stock_entry as make_wo_stock_entry,
 		)
-		from erpnext.manufacturing.doctype.work_order.test_work_order import make_wo_order_test_record
 		from erpnext.stock.doctype.quality_inspection.test_quality_inspection import (
 			create_quality_inspection,
 		)
-		from erpnext.controllers.stock_controller import QualityInspectionRejectedError, QualityInspectionRequiredError
 
 		wo = make_wo_order_test_record(qty=1)
 		make_stock_entry(item_code="_Test Item", target="Stores - _TC", qty=10, basic_rate=100)
@@ -1300,6 +1309,7 @@ class TestStockEntry(ERPNextTestSuite):
 		self.assertEqual(transfer.docstatus, 1)
 
 	def test_quality_inspection_required_for_send_to_subcontractor(self):
+		from erpnext.controllers.stock_controller import QualityInspectionRequiredError
 		from erpnext.controllers.subcontracting_controller import make_rm_stock_entry
 		from erpnext.controllers.tests.test_subcontracting_controller import (
 			get_subcontracting_order,
@@ -1308,7 +1318,6 @@ class TestStockEntry(ERPNextTestSuite):
 		from erpnext.stock.doctype.quality_inspection.test_quality_inspection import (
 			create_quality_inspection,
 		)
-		from erpnext.controllers.stock_controller import QualityInspectionRequiredError
 
 		make_service_item("Subcontracted Service Item 1")
 		sco = get_subcontracting_order(
@@ -1350,16 +1359,19 @@ class TestStockEntry(ERPNextTestSuite):
 
 	@ERPNextTestSuite.change_settings("Stock Settings", {"action_if_quality_inspection_is_rejected": "Stop"})
 	def test_quality_inspection_required_for_disassemble(self):
+		from erpnext.controllers.stock_controller import (
+			QualityInspectionRejectedError,
+			QualityInspectionRequiredError,
+		)
 		from erpnext.manufacturing.doctype.production_plan.test_production_plan import make_bom
+		from erpnext.manufacturing.doctype.work_order.test_work_order import make_wo_order_test_record
 		from erpnext.manufacturing.doctype.work_order.work_order import (
 			make_stock_entry as make_wo_stock_entry,
 		)
-		from erpnext.manufacturing.doctype.work_order.test_work_order import make_wo_order_test_record
 		from erpnext.stock.doctype.item.test_item import make_item
 		from erpnext.stock.doctype.quality_inspection.test_quality_inspection import (
 			create_quality_inspection,
 		)
-		from erpnext.controllers.stock_controller import QualityInspectionRejectedError, QualityInspectionRequiredError
 
 		source_warehouse = "Stores - _TC"
 		fg_item = make_item("Test Disassemble FG QI", {"is_stock_item": 1}).name
@@ -2862,6 +2874,28 @@ class TestStockEntry(ERPNextTestSuite):
 		self.assertEqual(se.items[1].amount, 45)
 		self.assertEqual(se.items[2].qty, 4.5)
 		self.assertEqual(se.items[2].amount, 5)
+
+	def test_process_loss_percentage_resyncs_from_qty(self):
+		# changing fg qty recomputes process_loss_qty
+		se = frappe.new_doc("Stock Entry")
+		se.purpose = "Manufacture"
+		se.fg_completed_qty = 200
+		se.process_loss_qty = 100
+		se.process_loss_percentage = 80
+
+		se.set_process_loss_qty()
+
+		self.assertEqual(se.process_loss_percentage, 50)
+
+	def test_process_loss_qty_derived_from_percentage_when_qty_blank(self):
+		se = frappe.new_doc("Stock Entry")
+		se.purpose = "Manufacture"
+		se.fg_completed_qty = 200
+		se.process_loss_percentage = 25
+
+		se.set_process_loss_qty()
+
+		self.assertEqual(se.process_loss_qty, 50)
 
 
 class TestStockEntryCoverage(ERPNextTestSuite):

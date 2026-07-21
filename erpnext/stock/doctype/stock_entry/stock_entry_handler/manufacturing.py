@@ -136,7 +136,12 @@ class BaseManufactureStockEntry(BaseStockEntry):
 			self.doc.process_loss_qty = flt(
 				(flt(self.doc.fg_completed_qty) * flt(self.doc.process_loss_percentage)) / 100
 			)
-		elif self.doc.process_loss_qty and not self.doc.process_loss_percentage:
+		elif self.doc.process_loss_qty and self.doc.fg_completed_qty:
+			# @dokos: upstream keeps this logic inline in StockEntry; the fork also runs it
+			# from the purpose handler, so any upstream change here must be applied to BOTH
+			# StockEntry.set_process_loss_qty and this method (see get_items -> add_items).
+			# Re-derive the percentage on every pass: a percentage computed against a
+			# previous fg_completed_qty is stale once the quantity changes.
 			self.doc.process_loss_percentage = flt(
 				(flt(self.doc.process_loss_qty) / flt(self.doc.fg_completed_qty)) * 100
 			)
