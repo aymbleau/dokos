@@ -646,6 +646,10 @@ erpnext.sales_common = {
 								transaction_date: doc.transaction_date,
 								qty: item.qty,
 							},
+							// @dokos: without the company the cost cannot be resolved against the
+							// internal supplier of the transaction and falls back to any supplier's
+							// price
+							company: doc.company,
 						},
 					})
 					.then((r) => {
