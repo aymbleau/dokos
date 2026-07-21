@@ -71,6 +71,7 @@ Bank statement import (CSV + OFX)
 - get_bank_transaction_balance_on returns balance dict           -> HERE (TestDokosBankTransactionRewriteIntegrity)
 
 CRM / i18n
+- Appointment calendar-event participants use Dodock's Contact link -> HERE (TestDokosAppointmentEventParticipants)
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> HERE (TestDokosFrappeCRMCustomFieldTranslation)
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
 
@@ -345,6 +346,7 @@ from erpnext.tests.dokos_specificities.controllers import (
 	TestDokosPortalRoleMessageTranslation,
 )
 from erpnext.tests.dokos_specificities.crm import (
+	TestDokosAppointmentEventParticipants,
 	TestDokosFrappeCRMCustomFieldTranslation,
 	TestDokosOpportunityItemDetails,
 )
