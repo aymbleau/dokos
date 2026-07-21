@@ -624,6 +624,12 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 						reference_doctype: frm.doctype,
 						reference_name: frm.docname,
 						schedules: selected,
+						// @dokos: dokos only resolves a Payment Gateway Account when one of
+						// payment_gateway / payment_gateway_account / mode_of_payment is passed
+						// (make_payment_request, no is_default fallback). Without this the
+						// schedule-based flow creates a Payment Request with no gateway and
+						// silently falls back to the party's default mode of payment.
+						mode_of_payment: frm.doc?.mode_of_payment,
 					},
 				});
 				frappe.model.sync(pr_name);
