@@ -10,7 +10,7 @@ from frappe.model import child_table_fields, default_fields
 from frappe.model.document import Document
 from frappe.model.meta import get_field_precision
 from frappe.model.utils import get_fetch_values
-from frappe.query_builder.functions import IfNull, Min, Sum
+from frappe.query_builder.functions import IfNull, Sum
 from frappe.utils import (
 	add_days,
 	add_months,
@@ -190,8 +190,10 @@ def get_item_details(
 	out.product_bundle = row_bundle or None
 
 	# @dokos: merge the return value — get_supplier_cost is @frappe.whitelist, so its argument
-	# type-validation hands it a *copied* dict and in-place mutation would be lost here (#666)
-	out.update(get_supplier_cost(out))
+	# type-validation hands it a *copied* dict and in-place mutation would be lost here (#666).
+	# `out` carries no company of its own, so pass the transaction one explicitly: it selects
+	# the internal supplier the line must be valued with in a multi-company setup.
+	out.update(get_supplier_cost(out, company=ctx.company))
 	get_gross_profit(out)
 	if ctx.doctype == "Material Request":
 		out.rate = ctx.rate or out.price_list_rate
@@ -1946,7 +1948,35 @@ def get_blanket_order_details(ctx: ItemDetailsCtx):
 	return blanket_order_details
 
 
-def get_product_bundle_supplier_cost(out: dict, _seen: set | None = None) -> dict | None:
+def get_supplier_cost_company(out: dict, company: str | None = None) -> str | None:
+	"""Return the company the supplier cost of `out` must be valued for. @dokos
+
+	The dict handed to get_supplier_cost is the *output* of get_item_details, which carries no
+	company, and the client-side supplier trigger sends even less. Fall back to the accounts
+	already resolved on the row so the caller does not have to thread the company through.
+	"""
+	if company := (company or out.get("company")):
+		return company
+
+	if cost_center := out.get("cost_center"):
+		return frappe.get_cached_value("Cost Center", cost_center, "company")
+
+	if account := (out.get("income_account") or out.get("expense_account")):
+		return frappe.get_cached_value("Account", account, "company")
+
+	return None
+
+
+def get_internal_supplier(company: str) -> str | None:
+	"""Return the supplier representing `company` in inter-company transactions. @dokos"""
+	return frappe.db.get_value(
+		"Supplier", {"is_internal_supplier": 1, "disabled": 0, "represents_company": company}
+	)
+
+
+def get_product_bundle_supplier_cost(
+	out: dict, _seen: set | None = None, company: str | None = None
+) -> dict | None:
 	# @dokos: sum the supplier cost of each bundle component (valued with the same supplier
 	# context) so the "Supplier Cost Price" basis works for product bundles too (#666)
 	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
@@ -1975,13 +2005,13 @@ def get_product_bundle_supplier_cost(out: dict, _seen: set | None = None) -> dic
 			"uom": bundle_item.uom,
 			"supplier": out.get("supplier"),
 			"transaction_date": out.get("transaction_date"),
-			"company": out.get("company"),
+			"company": company or out.get("company"),
 			"qty": bundle_item.qty,
 		}
 		# A component that is itself a bundle recurses (bounded by _seen); the return value
 		# carries the aggregated cost. Use the return value: the @frappe.whitelist arg
 		# validation may hand the callee a copied dict.
-		component = get_supplier_cost(component, _seen=_seen)
+		component = get_supplier_cost(component, _seen=_seen, company=company)
 		supplier_unit_cost_price += flt(component.get("supplier_unit_cost_price")) * flt(bundle_item.qty)
 		additional_costs_amount += flt(component.get("additional_costs_amount")) * flt(bundle_item.qty)
 
@@ -1996,33 +2026,64 @@ def get_product_bundle_supplier_cost(out: dict, _seen: set | None = None) -> dic
 
 
 @frappe.whitelist()
-def get_supplier_cost(out: dict | str, _seen: set | None = None) -> dict:
+def get_supplier_cost(out: dict | str, _seen: set | None = None, company: str | None = None) -> dict:
 	if isinstance(out, str):
 		out = frappe.parse_json(out)
+
+	company = get_supplier_cost_company(out, company)
 
 	# @dokos: a product bundle parent has no buying price of its own, so aggregate the
 	# supplier cost of each component instead of looking up the bundle item code (#666).
 	# _seen guards against nested/cyclic bundles recursing without bound (see below).
-	if bundle_cost := get_product_bundle_supplier_cost(out, _seen=_seen):
+	if bundle_cost := get_product_bundle_supplier_cost(out, _seen=_seen, company=company):
 		out.update(bundle_cost)
 		return out
 
 	price_list_args = out.copy()
 	price_list_args["customer"] = None
+	if company:
+		# Prefer a company specific Item Price over a shared one (see get_item_price).
+		price_list_args["company"] = company
+
+	# @dokos: when the row carries no supplier of its own, value it with the internal supplier
+	# representing the transaction company. Several companies of the same group buy the same
+	# item at their own internal price, and those prices are told apart by their supplier only:
+	# without this the lookup below falls back to a price belonging to another company.
+	internal_supplier = None
+	if not out.get("supplier") and company:
+		internal_supplier = get_internal_supplier(company)
 
 	# @dokos: the cost must always be fetched from a *buying* price list. price_list_args
 	# inherits the selling price_list from the item-details context, so without overriding it
 	# here the standard buying price is never found unless a supplier is set on the row
 	# (issue #666). Fall back to the Buying Settings default, then to None so that
 	# get_best_buying_price() searches across all enabled buying price lists.
-	if out.get("supplier"):
+	if supplier := (out.get("supplier") or internal_supplier):
 		buying_price_list = frappe.get_cached_value(
-			"Supplier", out["supplier"], "default_price_list"
+			"Supplier", supplier, "default_price_list"
 		) or frappe.db.get_single_value("Buying Settings", "buying_price_list")
 	else:
 		buying_price_list = frappe.db.get_single_value("Buying Settings", "buying_price_list")
 
 	price_list_args["price_list"] = buying_price_list
+
+	# @dokos: the internal supplier is a default, not a choice made on the row: look it up
+	# strictly (a shared price must not win over the company's own one) and leave the row
+	# untouched when it has no price, so the generic lookups below still apply.
+	if internal_supplier and (
+		internal_price := get_best_buying_price(
+			price_list_args, price_list_args.get("item_code"), supplier=internal_supplier
+		)
+	):
+		out.update(
+			{
+				"supplier_unit_cost_price": internal_price[0].price_list_rate,
+				"additional_costs_percentage": internal_price[0].additional_costs_percentage,
+				"additional_costs_amount": internal_price[0].additional_costs_amount,
+				"supplier": internal_supplier,
+			}
+		)
+		return out
 
 	supplier_unit_cost_price = get_price_list_rate_for(price_list_args, price_list_args.get("item_code"))
 	if out.get("supplier") and not supplier_unit_cost_price:
@@ -2048,19 +2109,11 @@ def get_supplier_cost(out: dict | str, _seen: set | None = None) -> dict:
 			}
 		)
 
-	elif best_buying_price := get_best_buying_price(price_list_args, price_list_args.get("item_code")):
-		out.update(
-			{
-				"supplier_unit_cost_price": best_buying_price[0].price_list_rate,
-				"additional_costs_percentage": best_buying_price[0].additional_costs_percentage,
-				"additional_costs_amount": best_buying_price[0].additional_costs_amount,
-				"supplier": best_buying_price[0].supplier,
-			}
-		)
-
 	elif supplier_unit_cost_price:
 		# @dokos: get_price_list_rate_for returns a plain rate (not a tuple); without this the
-		# resolved buying price would be silently dropped, leaving the PRU blank (#666)
+		# resolved buying price would be silently dropped, leaving the PRU blank (#666).
+		# It must also be tested *before* get_best_buying_price below, which would otherwise
+		# override the price of the row's own supplier with an unrelated one.
 		out.update(
 			{
 				"supplier_unit_cost_price": supplier_unit_cost_price,
@@ -2069,22 +2122,38 @@ def get_supplier_cost(out: dict | str, _seen: set | None = None) -> dict:
 			}
 		)
 
+	elif best_buying_price := get_best_buying_price(price_list_args, price_list_args.get("item_code")):
+		# @dokos: last resort — the item has no price for this party. Report the rate of the most
+		# recent buying price, but never stamp its supplier on a row whose company has an internal
+		# supplier of its own, otherwise the line would be bought from another company of the group.
+		out.update(
+			{
+				"supplier_unit_cost_price": best_buying_price[0].price_list_rate,
+				"additional_costs_percentage": best_buying_price[0].additional_costs_percentage,
+				"additional_costs_amount": best_buying_price[0].additional_costs_amount,
+				"supplier": None if internal_supplier else best_buying_price[0].supplier,
+			}
+		)
+
 	return out
 
 
-def get_best_buying_price(args, item_code):
+def get_best_buying_price(args, item_code, supplier: str | None = None):
 	"""
-	Get name, price_list_rate from Item Price based on conditions
-	        Check if the desired qty is within the increment of the packing list.
+	Get the buying Item Price that applies to the item, most recent `valid_from` first.
 	:param args: dict (or frappe._dict) with mandatory fields price_list, uom
 	        optional fields transaction_date, customer, supplier
 	:param item_code: str, Item Doctype field item_code
+	:param supplier: str, restrict the search to that supplier's own prices
 	"""
 
 	ip = frappe.qb.DocType("Item Price")
+	# @dokos: selecting Min(price_list_rate) alongside plain columns returned the cheapest rate
+	# of the item with the name/supplier of an unrelated row (no GROUP BY). Return the row the
+	# ordering already selects instead, so rate, name and supplier describe the same price.
 	query = (
 		frappe.qb.from_(ip)
-		.select(Min(ip.price_list_rate).as_("price_list_rate"))
+		.select(ip.price_list_rate)
 		.select(ip.name, ip.uom, ip.supplier)
 		.select(ip.additional_costs_percentage, ip.additional_costs_amount)
 		.where(
@@ -2096,7 +2165,11 @@ def get_best_buying_price(args, item_code):
 		.orderby(ip.valid_from, order=frappe.qb.desc)
 		.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
 		.orderby(ip.uom, order=frappe.qb.desc)
+		.limit(1)
 	)
+
+	if supplier:
+		query = query.where(ip.supplier == supplier)
 
 	if args.get("price_list"):
 		query = query.where(ip.price_list == args.get("price_list"))
