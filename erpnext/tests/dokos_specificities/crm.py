@@ -73,3 +73,57 @@ class TestDokosFrappeCRMCustomFieldTranslation(ERPNextTestSuite):
 			'@dokos i18n hint _("Frappe CRM Deal") dropped — the custom-field label is no '
 			"longer extracted for translation (PR #56268 clobber of dokos commit 17d163f4e2)",
 		)
+
+
+class TestDokosAppointmentEventParticipants(ERPNextTestSuite):
+	"""@dokos: Dodock's ``Event Participants`` row is a mandatory Link to ``Contact``.
+	It has no ``reference_doctype``/``reference_docname`` pair — that is the *upstream
+	Frappe* schema, and Dodock replaced it (see
+	``frappe/desk/doctype/event_participants/event_participants.json``, and
+	``Event.add_participant``/``sync_communication`` which read ``participant.contact``).
+
+	Because of that, dokos' ``Appointment.create_calendar_event`` deliberately created the
+	Event with *no* participants at all. The omission carried no ``@dokos`` marker, so the
+	booking-lifecycle port (PR #57270) reinstated upstream's block verbatim::
+
+	    [dict(reference_doctype=self.appointment_with, reference_docname=self.party)]
+
+	Every row was therefore inserted with an empty mandatory ``contact`` →
+	``MandatoryError: [Event, ...]: contact`` on **every** appointment insert, desk and
+	portal alike (the whole ``TestAppointment`` suite died in ``setUp``). Mode: silent
+	schema-divergence revert.
+
+	Participants are now built the Dodock way — an already existing Contact resolved for
+	the party and for the assigned agent, never created — so the list is empty rather than
+	invalid when no Contact exists."""
+
+	def test_participants_use_dodock_contact_field(self):
+		from erpnext.crm.doctype.appointment.appointment import Appointment
+
+		src = inspect.getsource(Appointment.get_event_participants)
+		# the explanatory comment names the upstream fields - assert on the code only
+		code = "\n".join(line for line in src.splitlines() if not line.strip().startswith("#"))
+		self.assertNotIn(
+			"reference_docname",
+			code,
+			"@dokos: Appointment.get_event_participants must not use upstream's "
+			"reference_doctype/reference_docname pair — Dodock's Event Participants links a Contact",
+		)
+		self.assertIn(
+			'"contact"',
+			code,
+			'@dokos: Appointment.get_event_participants must emit {"contact": ...} rows '
+			"(Dodock Event Participants schema)",
+		)
+
+	def test_event_participants_schema_is_contact_based(self):
+		# the guard above is only meaningful while Dodock keeps its divergent schema
+		meta = frappe.get_meta("Event Participants")
+		self.assertTrue(
+			meta.get_field("contact").reqd,
+			"Dodock 'Event Participants'.contact is expected to stay a mandatory Contact link",
+		)
+		self.assertIsNone(
+			meta.get_field("reference_docname"),
+			"Dodock 'Event Participants' is not expected to carry upstream's reference_docname",
+		)

@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 
 import frappe
 from frappe import _
+from frappe.contacts.doctype.contact.contact import get_contact_name, get_default_contact  # @dokos
 from frappe.desk.form.assign_to import add as add_assignment
 from frappe.model.document import Document
 from frappe.share import add_docshare
@@ -306,6 +307,9 @@ class Appointment(Document):
 			add_docshare(self.doctype, self.name, agent, flags={"ignore_share_permission": True})
 
 		add_assignment({"doctype": self.doctype, "name": self.name, "assign_to": [agent]})
+		# the assignment is written through a separate document instance, so refresh
+		# the in-memory value the calendar event participants are built from
+		self._assign = frappe.db.get_value(self.doctype, self.name, "_assign")
 
 	def create_calendar_event(self):
 		if self.calendar_event:
@@ -327,12 +331,18 @@ class Appointment(Document):
 		self.save(ignore_permissions=True)
 
 	def get_event_participants(self):
-		participants = [dict(reference_doctype=self.appointment_with, reference_docname=self.party)]
+		# @dokos: Dodock's Event Participants row links a mandatory Contact - it has no
+		# reference_doctype/reference_docname pair like upstream Frappe. Only contacts that
+		# already exist are linked; the appointment never creates one, so the participant
+		# list is simply empty when neither the party nor the agent has a Contact.
+		contacts = [
+			get_default_contact(self.appointment_with, self.party) or get_contact_name(self.customer_email)
+		]
 
-		if employee := _get_employee_from_user(self._assign):
-			participants.append(dict(reference_doctype="Employee", reference_docname=employee.name))
+		if agent := next(iter(frappe.parse_json(self._assign or "[]")), None):
+			contacts.append(get_contact_name(agent))
 
-		return participants
+		return [{"contact": contact} for contact in contacts if contact]
 
 	def _get_verify_url(self):
 		key = self.generate_verification_key()
@@ -456,8 +466,3 @@ def get_booked_slot_times(from_time, to_time):
 
 def _get_appointment_duration():
 	return cint(get_booking_settings().appointment_duration)
-
-
-def _get_employee_from_user(user):
-	employee_docname = frappe.db.get_value("Employee", {"user_id": user})
-	return frappe.get_doc("Employee", employee_docname) if employee_docname else None
