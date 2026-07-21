@@ -49,6 +49,15 @@ Down payments (acompte)
 - Exclude down-payments from dashboard total                -> covered by down_payment outstanding tests
 - PI DP item expense routed to party payable account         -> HERE (TestDokosPurchaseInvoiceExpenseAccount)
 
+Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extracted services/)
+- purpose_cls resolved in __init__, not only via __setattr__            -> HERE (TestDokosStockEntryPurposeClass)
+- no upstream pre-refactor copy of get_items / set_serial_batch_from_reserved_entry
+  re-inserted below the fork's dispatching methods (a port's bad three-way merge
+  shadows them: Python binds the last definition)                       -> HERE (TestDokosStockEntryHandlerNotShadowed)
+- process-loss derivation kept in sync between StockEntry.set_process_loss_qty
+  (validate) and BaseManufactureStockEntry.set_process_loss_qty (Get Items) -> HERE
+  (TestDokosStockEntryProcessLoss)
+
 CRM / i18n
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> HERE (TestDokosFrappeCRMCustomFieldTranslation)
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
@@ -2309,6 +2318,172 @@ class TestDokosStockEntryPurposeClass(ERPNextTestSuite):
 				hasattr(doc, "purpose_cls"),
 				f"purpose_cls missing for purpose={purpose!r}: lifecycle hooks raise AttributeError",
 			)
+
+
+class TestDokosStockEntryHandlerNotShadowed(ERPNextTestSuite):
+	"""@dokos: the per-purpose handler package (``stock_entry_handler.*``) only exists on the
+	fork -- upstream (and develop, which extracted ``services/`` instead) still carries the
+	pre-refactor monolith, where ``get_items`` / ``set_serial_batch_from_reserved_entry`` /
+	``set_secondary_items`` / ``load_items_from_bom`` are big inline methods on ``StockEntry``.
+
+	Porting an upstream stock_entry patch therefore reliably produces a *bad three-way merge*:
+	the upstream pre-refactor method bodies get re-inserted into ``stock_entry.py`` as a second
+	copy. Python binds the **last** definition, so the re-added upstream copies silently win and
+	the whole ``purpose_cls`` / ``StockEntrySABB`` dispatch is bypassed -- while the fix the port
+	was actually about lands in a method nothing calls.
+
+	ft-pr-57321 (process loss percentage) did exactly this: it appended 533 lines to
+	``stock_entry.py``, redefining four methods and splicing a fragment of an upstream
+	disassembly helper into ``set_work_order_details`` (leaving ``source_row`` / ``scale_factor``
+	/ ``add_additional_cost`` / ``get_item_defaults`` undefined).
+
+	These are structural guards -- a duplicate method definition or an undefined name in
+	``stock_entry.py`` is never intentional, and both are invisible to every behavioural test
+	because the shadowed copy still imports and still parses."""
+
+	stock_entry_modules = (
+		"erpnext.stock.doctype.stock_entry.stock_entry",
+		"erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing",
+	)
+
+	def _source_of(self, module_name):
+		import importlib
+		import pathlib
+
+		return pathlib.Path(importlib.import_module(module_name).__file__).read_text()
+
+	def test_stock_entry_defines_no_method_twice(self):
+		# discriminator: a re-inserted upstream copy shadows the fork's dispatching method.
+		import ast
+		from collections import Counter
+
+		for module_name in self.stock_entry_modules:
+			tree = ast.parse(self._source_of(module_name))
+			for node in ast.walk(tree):
+				if not isinstance(node, ast.ClassDef):
+					continue
+				counts = Counter(
+					child.name
+					for child in node.body
+					if isinstance(child, ast.FunctionDef | ast.AsyncFunctionDef)
+				)
+				duplicates = sorted(name for name, n in counts.items() if n > 1)
+				self.assertEqual(
+					duplicates,
+					[],
+					f"{module_name}.{node.name} defines {duplicates} more than once: an upstream "
+					"pre-refactor copy was re-inserted and now shadows the @dokos handler dispatch",
+				)
+
+	def test_stock_entry_purpose_dispatch_is_the_live_get_items(self):
+		# discriminator: the shadowing copy is upstream's monolith, which never mentions purpose_cls.
+		import inspect
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		source = inspect.getsource(StockEntry.get_items)
+		self.assertIn(
+			"purpose_cls",
+			source,
+			"the bound StockEntry.get_items no longer delegates to purpose_cls -- an upstream "
+			"pre-refactor get_items was re-added below it and shadows the @dokos dispatch",
+		)
+		self.assertIn(
+			"StockEntrySABB",
+			inspect.getsource(StockEntry.set_serial_batch_from_reserved_entry),
+			"StockEntry.set_serial_batch_from_reserved_entry no longer delegates to StockEntrySABB",
+		)
+
+	def test_stock_entry_has_no_undefined_names(self):
+		# discriminator: a spliced-in fragment references locals of the function it came from
+		# (`source_row`, `scale_factor`), which then resolve as module globals and are missing.
+		# symtable does the scope resolution exactly -- no hand-rolled binding analysis.
+		import builtins
+		import importlib
+		import symtable
+
+		def scopes(table):
+			yield table
+			for child in table.get_children():
+				yield from scopes(child)
+
+		for module_name in self.stock_entry_modules:
+			module = importlib.import_module(module_name)
+			known = set(vars(module)) | set(dir(builtins))
+			table = symtable.symtable(self._source_of(module_name), module.__file__, "exec")
+			undefined = sorted(
+				{
+					f"{scope.get_name()}() -> {sym.get_name()}"
+					for scope in scopes(table)
+					if scope.get_type() == "function"
+					for sym in scope.get_symbols()
+					if sym.is_global() and not sym.is_assigned() and sym.get_name() not in known
+				}
+			)
+			self.assertEqual(
+				undefined,
+				[],
+				f"{module_name} references undefined global names {undefined} -- a fragment of "
+				"another function was spliced in by a bad three-way merge",
+			)
+
+
+class TestDokosStockEntryProcessLoss(ERPNextTestSuite):
+	"""@dokos: the process-loss derivation is duplicated between ``StockEntry`` (run from
+	``validate``) and ``BaseManufactureStockEntry`` (run from the handler's ``add_items``,
+	i.e. the "Get Items" button). Upstream only has the first, so a port fixes only the first
+	and the Desk path keeps the old behaviour.
+
+	Upstream PR 57321: the percentage must be re-derived from ``process_loss_qty`` whenever
+	``fg_completed_qty`` is set, not only when the percentage is empty -- otherwise changing
+	the finished-good quantity leaves a percentage computed against the previous quantity.
+	Guarding on ``fg_completed_qty`` also avoids a ZeroDivisionError before it is entered."""
+
+	def _doc(self, **kwargs):
+		doc = frappe.new_doc("Stock Entry")
+		doc.purpose = "Manufacture"
+		doc.update(kwargs)
+		return doc
+
+	def test_percentage_resyncs_when_fg_qty_changes(self):
+		# discriminator: `and not self.process_loss_percentage` leaves the stale 80 in place.
+		doc = self._doc(fg_completed_qty=200, process_loss_qty=100, process_loss_percentage=80)
+		doc.set_process_loss_qty()
+		self.assertEqual(doc.process_loss_percentage, 50)
+
+	def test_percentage_resyncs_in_the_purpose_handler_too(self):
+		# the Desk "Get Items" path runs the handler copy, not StockEntry's.
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			ManufactureStockEntry,
+		)
+
+		doc = self._doc(fg_completed_qty=200, process_loss_qty=100, process_loss_percentage=80)
+		ManufactureStockEntry(doc).set_process_loss_qty()
+		self.assertEqual(
+			doc.process_loss_percentage,
+			50,
+			"handler copy of set_process_loss_qty was not kept in sync with StockEntry's",
+		)
+
+	def test_zero_fg_qty_does_not_raise(self):
+		from frappe.utils import flt
+
+		for runner in ("doc", "handler"):
+			doc = self._doc(fg_completed_qty=0, process_loss_qty=10, process_loss_percentage=0)
+			if runner == "doc":
+				doc.set_process_loss_qty()
+			else:
+				from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+					ManufactureStockEntry,
+				)
+
+				ManufactureStockEntry(doc).set_process_loss_qty()
+			self.assertEqual(flt(doc.process_loss_percentage), 0)
+
+	def test_qty_still_derived_from_percentage(self):
+		doc = self._doc(fg_completed_qty=200, process_loss_percentage=25)
+		doc.set_process_loss_qty()
+		self.assertEqual(doc.process_loss_qty, 50)
 
 
 class TestDokosQuickStockEntryRollback(ERPNextTestSuite):
