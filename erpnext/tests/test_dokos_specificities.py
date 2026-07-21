@@ -117,6 +117,18 @@ Payment Entry extras
 - get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
 - set_payment_entry_as_reconciled (write-permission gated)  -> hardening from commit security review
 
+Payment Request from a transaction (PR #57050 / payment-schedule feature ae7f791fc6)
+- make_payment_request_with_schedule forwards frm.doc.mode_of_payment like the plain
+  make_payment_request button does: dokos resolves the Payment Gateway Account *only*
+  from payment_gateway / payment_gateway_account / mode_of_payment (no is_default
+  fallback), so the new schedule path was creating gateway-less Payment Requests while
+  the original // @dokos line survived untouched on the bypassed code path
+  -> HERE (TestDokosPaymentRequestModeOfPayment)
+- the @dokos gateway-account gate in make_payment_request keeps all three selectors
+  -> HERE (TestDokosPaymentRequestModeOfPayment)
+- Payment Reference rows carry the transaction currency (amount options="currency")
+  -> HERE (TestDokosPaymentRequestModeOfPayment)
+
 Payment Reconciliation strict user permissions (PR #56782 clobber)
 - PaymentReconciliation.__init__ resolves apply_strict_user_permissions via
   frappe.db.get_single_value (not the client_cache-backed get_system_settings, which
@@ -378,6 +390,9 @@ from erpnext.tests.dokos_specificities.payment_order import (
 from erpnext.tests.dokos_specificities.payment_reconciliation import (
 	TestDokosPaymentReconciliationStrictPermissions,
 )
+from erpnext.tests.dokos_specificities.payment_request import (
+	TestDokosPaymentRequestModeOfPayment,
+)
 from erpnext.tests.dokos_specificities.pos import TestDokosPOSCustomerEmailValidation
 from erpnext.tests.dokos_specificities.postgres_ports import (
 	TestDokosAccountsPostgresPort,
@@ -452,6 +467,7 @@ __all__ = [
 	"TestDokosPaymentEntrySavepointPort",
 	"TestDokosPaymentOrderFromPurchaseInvoice",
 	"TestDokosPaymentReconciliationStrictPermissions",
+	"TestDokosPaymentRequestModeOfPayment",
 	"TestDokosPaymentScheduleServiceExtraction",
 	"TestDokosPortalRoleMessageTranslation",
 	"TestDokosPostgresQueryParity",
