@@ -5,7 +5,6 @@ import frappe
 
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 from erpnext.buying.doctype.supplier.test_supplier import create_supplier
-from erpnext.selling.doctype.customer.test_customer import make_customer
 from erpnext.selling.doctype.quotation.test_quotation import make_quotation
 from erpnext.stock.doctype.company_restriction.company_restriction import CompanyRestrictionError
 from erpnext.stock.doctype.item.test_item import make_item
@@ -14,6 +13,21 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestCompanyRestriction(ERPNextTestSuite):
+	def make_restrictable_customer(self, customer_name):
+		# @dokos: test_customer.make_customer() leaves customer_group unset. On a Dokos site the
+		# global default fills it with the *root* group ("All Customer Groups"), which upstream's
+		# non-group validation then rejects -- so the bare helper cannot be used here. Pin a leaf
+		# group instead (same divergence as the other ported customer-creating tests).
+		if not frappe.db.exists("Customer", customer_name):
+			customer = frappe.new_doc("Customer")
+			customer.customer_name = customer_name
+			customer.customer_type = "Individual"
+			customer.customer_group = "_Test Customer Group"
+			customer.insert()
+			return customer.name
+
+		return customer_name
+
 	def restrict_to_companies(self, doctype, name, companies):
 		doc = frappe.get_doc(doctype, name)
 		doc.restrict_to_companies = 1
@@ -32,7 +46,7 @@ class TestCompanyRestriction(ERPNextTestSuite):
 		make_material_request(item_code=item.name)
 
 	def test_restricted_customer_blocks_transaction_in_other_company(self):
-		customer = make_customer("_Test Company Restricted Customer")
+		customer = self.make_restrictable_customer("_Test Company Restricted Customer")
 		self.restrict_to_companies("Customer", customer, ["_Test Company 1"])
 
 		self.assertRaises(CompanyRestrictionError, make_quotation, party_name=customer, do_not_submit=1)

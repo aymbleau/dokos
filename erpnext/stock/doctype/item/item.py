@@ -255,6 +255,7 @@ class Item(Document):
 		self.validate_serialized_change_with_bundle()
 		self.validate_standard_cost_change()
 		self.validate_item_tax_net_rate_range()
+		self.validate_allow_to_set_serial_batch()
 
 		# @dokos(start)
 		from erpnext.regional.france.taxes import warn_missing_item_tax_coverage

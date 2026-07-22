@@ -75,6 +75,31 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		# the hook target must resolve -- a renamed/moved function fails the same way
 		self.assertTrue(callable(frappe.get_attr(hooks.after_migrate)))
 
+	def test_hooks_keep_payment_reference_doctypes(self):
+		# @dokos: `payment_reference_doctypes` is a dokos-only hook — it registers Payment
+		# Request as an implementer of the payments app's PaymentReferenceDocument protocol
+		# (payments/reference_document.py reads it via frappe.get_hooks). Upstream has no such
+		# key, so it sits alone right above `doc_events` and any port that rewrites that region
+		# lands on it: PR #57352 deleted it wholesale while extending doc_events["*"]. Nothing
+		# raises — the payment callbacks (on_payment_paid / on_payment_failed / get_tx_data)
+		# simply stop being dispatched to Payment Request.
+		from erpnext import hooks
+
+		mapping = getattr(hooks, "payment_reference_doctypes", None)
+		self.assertIsInstance(
+			mapping,
+			dict,
+			"@dokos payment_reference_doctypes hook dropped from hooks.py — the payments app "
+			"can no longer route payment callbacks to Payment Request",
+		)
+		self.assertEqual(
+			mapping.get("Payment Request"),
+			"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest",
+			"@dokos payment_reference_doctypes no longer maps Payment Request",
+		)
+		# the referenced controller must resolve — a moved class fails the same way
+		self.assertTrue(callable(frappe.get_attr(mapping["Payment Request"])))
+
 	def test_hooks_keep_dokos_branding(self):
 		# @dokos: source_link + app_logo_url point at the dokos fork, not upstream
 		# frappe/erpnext. PR #56656 re-exported the workspaces from a *stock* ERPNext
