@@ -865,6 +865,108 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 				"(PR #57211 feature)",
 			)
 
+	def test_cash_flow_budget_passes_account_type_to_receivable_payable_report(self):
+		# @dokos: Cash Flow Budget is a dokos-only report that drives ReceivablePayableReport
+		# directly (set_defaults + get_data, not run()). Upstream PR #37400 changed the report to
+		# derive self.party_type from `account_type` instead of the `party_type` filter; this
+		# caller was never updated, so party_type resolved to [] -> `party_type IN ()` -> SQL 1064
+		# as soon as show_future_payments was on, and dr_or_cr silently fell back to "credit".
+		# AST-check the two args dicts still carry account_type.
+		import ast
+
+		path = frappe.get_app_path("erpnext", "accounts", "report", "cash_flow_budget", "cash_flow_budget.py")
+		with open(path) as f:
+			tree = ast.parse(f.read())
+
+		found = {}
+		for node in ast.walk(tree):
+			if not isinstance(node, ast.FunctionDef) or node.name not in (
+				"get_current_receivables",
+				"get_current_payables",
+			):
+				continue
+			for sub in ast.walk(node):
+				if isinstance(sub, ast.Dict):
+					keys = {k.value for k in sub.keys if isinstance(k, ast.Constant)}
+					if "naming_by" in keys:
+						found[node.name] = {
+							k.value: v.value
+							for k, v in zip(sub.keys, sub.values, strict=False)
+							if isinstance(k, ast.Constant) and isinstance(v, ast.Constant)
+						}
+
+		for method, account_type in (
+			("get_current_receivables", "Receivable"),
+			("get_current_payables", "Payable"),
+		):
+			args = found.get(method)
+			self.assertIsNotNone(args, f"cash_flow_budget.{method}: report args dict not found")
+			self.assertEqual(
+				args.get("account_type"),
+				account_type,
+				f"cash_flow_budget.{method} must pass account_type={account_type!r} to "
+				"ReceivablePayableReport -- without it party_type resolves to [] and the "
+				"future-payments query crashes with `IN ()`",
+			)
+			self.assertTrue(
+				args.get("keep_ple_entries"),
+				f"cash_flow_budget.{method} must pass keep_ple_entries -- get_data() otherwise "
+				"frees ple_entries and the caller raises AttributeError reading it back",
+			)
+
+	def test_receivable_payable_report_can_retain_ple_entries(self):
+		# @dokos: upstream's buffered/unbuffered cursor refactor (4c906ad5b1) frees the fetched
+		# rows at the end of get_data() to keep memory flat. Cash Flow Budget drives this report
+		# as a library and reads report.ple_entries back afterwards (voucher_dict +
+		# get_average_payment_age), so the discard has to stay opt-out.
+		from erpnext.accounts.report.accounts_receivable.accounts_receivable import (
+			ReceivablePayableReport,
+		)
+
+		retaining = ReceivablePayableReport({"keep_ple_entries": 1})
+		retaining.ple_entries = [{"voucher_no": "SINV-0001"}]
+		retaining.discard_ple_entries()
+		self.assertEqual(
+			retaining.ple_entries,
+			[{"voucher_no": "SINV-0001"}],
+			"keep_ple_entries=1 must preserve ple_entries for library callers",
+		)
+
+		discarding = ReceivablePayableReport({})
+		discarding.ple_entries = [{"voucher_no": "SINV-0001"}]
+		discarding.discard_ple_entries()
+		self.assertFalse(
+			hasattr(discarding, "ple_entries"),
+			"without the flag, upstream's memory optimisation must still apply",
+		)
+
+		# and both fetch paths must route through it -- a port that re-inlines
+		# `delattr(self, "ple_entries")` would silently break the opt-out again
+		for method in ("fetch_ple_in_buffered_cursor", "fetch_ple_in_unbuffered_cursor"):
+			source = inspect.getsource(getattr(ReceivablePayableReport, method))
+			self.assertIn(
+				"self.discard_ple_entries()",
+				source,
+				f"{method} must free ple_entries via discard_ple_entries(), not a bare delattr",
+			)
+
+	def test_future_payments_query_survives_empty_party_type(self):
+		# @dokos: guard the crash class itself -- get_future_payments_from_{payment_entry,
+		# journal_entry} filter on `party_type IN (self.party_type)`, and pypika renders an
+		# empty list as `IN ()`, which MariaDB rejects (1064). Any caller that omits
+		# account_type, or a site with no Party Type for that account_type, must return no
+		# future payments rather than blow up.
+		from erpnext.accounts.report.accounts_receivable.accounts_receivable import (
+			ReceivablePayableReport,
+		)
+
+		report = ReceivablePayableReport({"company": "_Test Company", "show_future_payments": 1})
+		report.set_defaults()
+		self.assertEqual(report.party_type, [], "no account_type should yield no party types")
+
+		report.get_future_payments()
+		self.assertEqual(report.future_payments, {})
+
 
 class TestDokosPartyAliasFieldOrder(ERPNextTestSuite):
 	"""@dokos-port: the upstream "party aliases" PR adds an ``alias`` field to Customer and
@@ -1006,9 +1108,7 @@ class TestDokosSubscriptionEngine(ERPNextTestSuite):
 		# truth, not the DB meta, so the guard does not depend on the site being migrated)
 		import json
 
-		path = frappe.get_app_path(
-			"erpnext", "accounts", "doctype", "subscription", "subscription.json"
-		)
+		path = frappe.get_app_path("erpnext", "accounts", "doctype", "subscription", "subscription.json")
 		with open(path) as f:
 			fieldnames = {df.get("fieldname") for df in json.load(f).get("fields", [])}
 		self.assertIn("submit_invoice", fieldnames, "Subscription.submit_invoice field dropped")
@@ -2499,9 +2599,7 @@ class TestDokosDefaultLetterheads(ERPNextTestSuite):
 		import glob
 		import os
 
-		found = glob.glob(
-			os.path.join(frappe.get_app_path("erpnext"), "*", "letter_head", "*", "*.json")
-		)
+		found = glob.glob(os.path.join(frappe.get_app_path("erpnext"), "*", "letter_head", "*", "*.json"))
 		self.assertEqual(
 			found,
 			[],
