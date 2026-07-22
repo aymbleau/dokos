@@ -2290,7 +2290,6 @@ def get_items_for_material_requests(
 				new_mr_items,
 				company,
 				consider_minimum_order_qty=doc.get("consider_minimum_order_qty"),
-				locations=locations_by_item[item.get("item_code")],
 			)
 
 		mr_items = new_mr_items
@@ -2316,15 +2315,10 @@ def get_items_for_material_requests(
 	return mr_items
 
 
-def _validate_group_warehouse_target(doc):
-	# the group only scopes availability; raw materials still need a concrete
-	# receiving warehouse, so for_warehouse is required once we generate items.
-	if doc.get("raw_material_group_warehouse") and not doc.get("for_warehouse"):
-		frappe.throw(
-			_("{0} is required to get raw materials when {1} is set.").format(
-				frappe.bold(_("For Warehouse")), frappe.bold(_("Raw Material Group Warehouse"))
-			)
-		)
+def get_materials_from_other_locations(
+	item, warehouses, new_mr_items, company, consider_minimum_order_qty=False
+):
+	from erpnext.stock.doctype.pick_list.pick_list import get_available_item_locations
 
 
 def _aggregate_bin_details(bin_list):
@@ -2416,7 +2410,20 @@ def _transfer_from_locations(item, locations, new_mr_items, required_qty):
 		)
 		transfers_by_warehouse[warehouse] = new_dict
 		new_mr_items.append(new_dict)
-	return required_qty
+
+	# raise purchase request for remaining qty
+
+	precision = frappe.get_precision("Material Request Plan Item", "quantity")
+	if flt(required_qty, precision) > 0:
+		if consider_minimum_order_qty:
+			required_qty = max(required_qty, flt(item.get("min_order_qty")))
+
+		if frappe.db.get_value("UOM", purchase_uom, "must_be_whole_number"):
+			required_qty = ceil(required_qty)
+
+		item["quantity"] = required_qty / item.get("conversion_factor")
+
+		new_mr_items.append(item)
 
 
 @frappe.whitelist()

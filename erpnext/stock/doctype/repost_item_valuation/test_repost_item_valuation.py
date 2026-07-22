@@ -20,7 +20,6 @@ from erpnext.stock.doctype.repost_item_valuation.repost_item_valuation import (
 	enqueue_reposting_entry,
 	execute_reposting_entry,
 	in_configured_timeslot,
-	repost,
 	run_parallel_reposting,
 )
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
@@ -1042,34 +1041,6 @@ class TestRepostItemValuation(ERPNextTestSuite, StockTestMixin):
 					)
 				)
 
-	def test_clear_attachment_skips_referenced_data_file(self):
-		riv = frappe.get_doc(
-			{
-				"doctype": "Repost Item Valuation",
-				"based_on": "Item and Warehouse",
-				"company": "_Test Company",
-				"item_code": "_Test Item",
-				"warehouse": "_Test Warehouse - _TC",
-				"posting_date": today(),
-			}
-		).insert(ignore_permissions=True)
-
-		attached = frappe.get_doc(
-			{
-				"doctype": "File",
-				"file_name": "repost_data.json.gz",
-				"content": "test",
-				"attached_to_doctype": riv.doctype,
-				"attached_to_name": riv.name,
-			}
-		).insert(ignore_permissions=True)
-		riv.db_set("reposting_data_file", attached.file_url)
-
-		riv.clear_attachment()
-
-		self.assertFalse(frappe.db.exists("File", attached.name))
-		self.assertIsNone(frappe.db.get_value("Repost Item Valuation", riv.name, "reposting_data_file"))
-
 	@ERPNextTestSuite.change_settings(
 		"Stock Reposting Settings",
 		{"item_based_reposting": 1, "enable_parallel_reposting": 1, "no_of_parallel_reposting": 2},
@@ -1146,20 +1117,3 @@ class TestRepostItemValuation(ERPNextTestSuite, StockTestMixin):
 		self.assertEqual(kwargs["job_id"], f"{REPOSTING_JOB_ID_PREFIX}RIV-X")
 		self.assertTrue(kwargs["deduplicate"])
 		self.assertTrue(kwargs["continue_reposting"])
-
-
-def get_text_decodable_gzip_payload():
-	import gzip
-	import json
-
-	for idx in range(10000):
-		data = {"repost_affected_transaction": [["Stock Entry", f"MAT-STE-{idx}"]]}
-		content = gzip.compress(json.dumps(data).encode(), mtime=0)
-		for encoding in ("windows-1250", "windows-1252"):
-			try:
-				content.decode(encoding)
-				return data, content
-			except UnicodeDecodeError:
-				continue
-
-	return None, None

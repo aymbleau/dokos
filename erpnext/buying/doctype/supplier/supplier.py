@@ -22,8 +22,6 @@ from erpnext.controllers.website_list_for_contact import (
 	add_role_for_portal_user,
 	link_portal_users_to_contacts,
 )
-from erpnext.crm.utils import CRMNote
-from erpnext.stock.doctype.price_list.price_list import validate_default_price_list_side
 from erpnext.utilities.transaction_base import TransactionBase
 
 
@@ -127,7 +125,6 @@ class Supplier(TransactionBase, CRMNote):
 	def on_update(self):
 		self.create_primary_contact()
 		self.create_primary_address()
-		self.update_user_role()  # @dokos: role-profile sync for portal users (TransactionBase)
 		link_portal_users_to_contacts(self)
 
 	def add_role_for_user(self):

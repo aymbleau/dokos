@@ -1580,9 +1580,8 @@ class StockController(AccountsController):
 			if outstanding > 0:
 				reservations[key].append(row)
 
-		precision = frappe.get_precision("Serial and Batch Entry", "qty")
 		for (batch_no, warehouse), reserved_qty in outstanding_qty.items():
-			if flt(reserved_qty, precision) <= 0:
+			if flt(reserved_qty, 6) <= 0:
 				continue
 
 			batch_qty = get_batch_qty(
@@ -1593,7 +1592,7 @@ class StockController(AccountsController):
 				consider_negative_batches=True,
 			)
 
-			if flt(batch_qty, precision) >= flt(reserved_qty, precision):
+			if flt(batch_qty, 6) >= flt(reserved_qty, 6):
 				continue
 
 			vouchers = ", ".join(
@@ -2338,7 +2337,7 @@ def show_accounting_ledger_preview(company: str, doctype: str, docname: str):
 
 @frappe.whitelist()
 def show_stock_ledger_preview(company: str, doctype: str, docname: str):
-	filters = frappe._dict(company=company, valuation_field_type="Currency")
+	filters = frappe._dict(company=company)
 	doc = frappe.get_lazy_doc(doctype, docname)
 	doc.check_permission("read")
 	doc.run_method("before_sl_preview")

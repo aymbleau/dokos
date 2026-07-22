@@ -116,6 +116,7 @@ class Project(Document):
 	def validate(self):
 		self.validate_project_template()
 		if not self.is_new():
+			self.copy_from_template()
 			self.control_access_for_project_users()
 		self.send_welcome_email()
 		self.update_costing()
@@ -282,34 +283,7 @@ class Project(Document):
 		self.copy_from_template("after_insert")
 		if self.sales_order:
 			frappe.db.set_value("Sales Order", self.sales_order, "project", self.name)
-			self.update_sales_amount()
-			self.db_set("total_sales_amount", self.total_sales_amount)
-			self.create_tasks_from_sales_order()
-
 		self.control_access_for_project_users()
-
-	def create_tasks_from_sales_order(self):
-		# @dokos: populate a project created from a Sales Order with one Task per SO item, when
-		# the Selling Setting is enabled. Kept as a dedicated, tagged method (not an inline
-		# after_insert block) because an upstream after_insert refactor has silently dropped this
-		# block before -- see restore commit 1eea396f12. The named method gives the regression
-		# guard a stable symbol and keeps the call site visible.
-		if not frappe.db.get_single_value("Selling Settings", "create_tasks_from_sales_order"):
-			return
-
-		so = frappe.get_doc("Sales Order", self.sales_order)
-		for item in so.items:
-			frappe.get_doc(
-				{
-					"doctype": "Task",
-					"project": self.name,
-					"priority": self.priority,
-					"subject": item.item_name,
-					"description": item.description,
-					"exp_start_date": self.expected_start_date,
-					"exp_end_date": item.delivery_date,
-				}
-			).insert()
 
 	def on_trash(self):
 		frappe.db.set_value("Sales Order", {"project": self.name}, "project", "")
@@ -346,6 +320,23 @@ class Project(Document):
 
 			if self.percent_complete_method in ("Task Progress", "Task Weight") and total > 0:
 				self.percent_complete = flt(self.get_task_progress(), 2)
+
+			if self.percent_complete_method == "Task Weight" and total > 0:
+				weight_sum = frappe.db.sql(
+					"""select sum(task_weight) from tabTask where
+					project=%s""",
+					self.name,
+				)[0][0]
+				weighted_progress = frappe.db.sql(
+					"""select progress, task_weight from tabTask where
+					project=%s""",
+					self.name,
+					as_dict=1,
+				)
+				pct_complete = 0
+				for row in weighted_progress:
+					pct_complete += row["progress"] * frappe.utils.safe_div(row["task_weight"], weight_sum)
+				self.percent_complete = flt(flt(pct_complete), 2)
 
 		# don't update status if it is manually set to cancelled or on hold
 		if self.status in ("Cancelled", "On hold"):

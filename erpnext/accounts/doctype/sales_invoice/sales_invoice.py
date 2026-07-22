@@ -3625,13 +3625,6 @@ def create_dunning(
 ):
 	from frappe.model.mapper import get_mapped_doc
 
-	# `map_docs` (the multi-select "Fetch Overdue Payments" dialog) passes its payload as the
-	# 3rd positional arg, so this slot must be `args`, not `ignore_permissions` — otherwise
-	# strict whitelist type-validation rejects the dict and raises FrappeTypeError.
-	# Backport of dokos!10516.
-	args = frappe.parse_json(args) if args else {}
-	filtered_children = args.get("filtered_children") or []
-
 	def postprocess_dunning(source, target):
 		dunning_type = frappe.db.exists("Dunning Type", {"is_default": 1, "company": source.company})
 		if dunning_type:

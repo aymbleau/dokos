@@ -101,12 +101,7 @@ def get_timesheets(project, start=0, search=None):
 
 @frappe.whitelist()
 def get_timesheet_html(project: str, start: int = 0):
-	project_user = validate_and_get_project_user(project=project)
-	if not project_user or project_user.hide_timesheets:
-		frappe.throw(
-			_("You are not permitted to view the timesheets of this project."), frappe.PermissionError
-		)
-
+	validate_and_get_project_user(project=project)
 	return frappe.render_template(
 		"erpnext/templates/includes/projects/project_timesheets.html",
 		{"doc": {"timesheets": get_timesheets(project, start)}},
@@ -124,8 +119,7 @@ def get_attachments(project):
 
 def validate_and_get_project_user(project: str):
 	project_doc = frappe.get_doc("Project", project)
-	if not (is_website_user() and frappe.has_website_permission(project_doc)):
-		project_doc.check_permission()
+	project_doc.check_permission()
 
 	project_user = next((d for d in project_doc.users if d.user == frappe.session.user), None)
 

@@ -127,7 +127,7 @@ def get_data(filters):
 def group_by(data, fieldname):
 	groups = {}
 	for row in data:
-		groups.setdefault(get_group_value(row, fieldname), []).append(row)
+		groups.setdefault(row.get(fieldname), []).append(row)
 
 	grouped_data = []
 	for group in sorted(groups, key=lambda g: (g is None, g)):

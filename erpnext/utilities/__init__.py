@@ -71,8 +71,11 @@ def get_site_info(site_info):
 
 @contextmanager
 def payment_app_import_guard():
-	gitlab_link = '<a href="https://gitlab.com/dokos/payments/">Gitlab</a>'
-	msg = _("payments app is not installed. Please install it from {}").format(gitlab_link)
+	marketplace_link = '<a href="https://frappecloud.com/marketplace/apps/payments">Marketplace</a>'
+	github_link = '<a href="https://github.com/frappe/payments/">GitHub</a>'
+	msg = _("payments app is not installed. Please install it from {} or {}").format(
+		marketplace_link, github_link
+	)
 
 	if "payments" not in frappe.get_installed_apps():
 		frappe.throw(msg, title=_("Missing Payments App"), exc=frappe.AppNotInstalledError)
@@ -81,13 +84,3 @@ def payment_app_import_guard():
 		yield
 	except ImportError:
 		frappe.throw(msg, title=_("Missing Payments App"), exc=frappe.AppNotInstalledError)
-
-
-@contextmanager
-def webshop_app_import_guard():
-	gitlab_link = '<a href="https://gitlab.com/dokos/webshop/">Gitlab</a>'
-	msg = _("Webshop app is not installed. Please install it from {}").format(gitlab_link)
-	try:
-		yield
-	except ImportError:
-		frappe.throw(msg, title=_("Missing Payments App"))
