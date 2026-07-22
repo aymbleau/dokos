@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-07-21 01:41+0000\n"
+"POT-Creation-Date: 2026-07-22 01:42+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -324,6 +324,10 @@ msgstr "'Mettre à jour le stock' ne peut pas être coché car les articles ne s
 #: erpnext/accounts/doctype/sales_invoice/services/fixed_assets.py:46
 msgid "'Update Stock' cannot be checked for fixed asset sale"
 msgstr "'Mettre à Jour Le Stock' ne peut pas être coché pour la vente d'actifs immobilisés"
+
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:112
+msgid "'Verification Link Expiry Duration' must be between 15 to 60 minutes."
+msgstr "'Verification Link Expiry Duration' doit être compris entre 15 et 60 minutes."
 
 #: erpnext/accounts/doctype/bank_account/bank_account.py:81
 #, python-brace-format
@@ -769,10 +773,13 @@ msgstr "3.00"
 msgid "3.50"
 msgstr "3.50"
 
+#. Default value of the verification_link_expiry_duration (Int) field in
+#. DocType 'Appointment Booking Settings'
 #. Default value of the capacity_planning_for_days (Int) field in DocType
 #. 'Manufacturing Settings'
 #. Default value of the default_advance_received_percentage (Percent) field in
 #. DocType 'Company'
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
 #: erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json
 #: erpnext/setup/doctype/company/company.json
 msgid "30"
@@ -1007,7 +1014,7 @@ msgstr "<0"
 msgid "<b>Cannot create asset.</b><br><br>You're trying to create <b>{0} asset(s)</b> from {2} {3}.<br>However, only <b>{1} item(s)</b> were purchased and <b>{4} asset(s)</b> already exist against {5}."
 msgstr "<b>Impossible de créer l'actif.</b><br><br>Vous tentez de créer <b>{0} actif(s)</b> à partir de {2} {3}.<br>Cependant, seulement <b>{1} article(s)</b> ont été achetés et <b>{4} actif(s)</b> existent déjà pour {5}."
 
-#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:58
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:69
 #, python-brace-format
 msgid "<b>From Time</b> cannot be later than <b>To Time</b> for {0}"
 msgstr "<b>La date de début</b> ne peut pas être après la <b>date de fin</b> pour {0}"
@@ -1377,12 +1384,12 @@ msgstr ""
 "\n"
 "</pre>\n"
 
-#: erpnext/accounts/doctype/payment_request/payment_request.py:2019
+#: erpnext/accounts/doctype/payment_request/payment_request.py:2020
 #, python-brace-format
 msgid "<strong>Grand Total:</strong> {0}"
 msgstr "<strong>Total TTC:</strong> {0}"
 
-#: erpnext/accounts/doctype/payment_request/payment_request.py:2020
+#: erpnext/accounts/doctype/payment_request/payment_request.py:2021
 #, python-brace-format
 msgid "<strong>Outstanding Amount:</strong> {0}"
 msgstr "<strong>Montant restant dû:</strong> {0}"
@@ -1609,6 +1616,10 @@ msgstr "Un modèle avec la catégorie de taxe {0} existe déjà. Vous ne pouvez 
 #: erpnext/setup/doctype/sales_partner/sales_partner.json
 msgid "A third party distributor / dealer / commission agent / affiliate / reseller who sells the companies products for a commission."
 msgstr "Un distributeur / revendeur / agent commercial / affilié / revendeur tiers qui vend les produits de l'entreprise contre une commission."
+
+#: erpnext/crm/doctype/appointment/appointment.py:70
+msgid "A verified appointment cannot be moved back to 'Unverified' status."
+msgstr "Un rendez-vous vérifié ne peut pas être rétrogradé au statut 'Non vérifié'."
 
 #. Option for the 'Blood Group' (Select) field in DocType 'Employee'
 #: erpnext/setup/doctype/employee/employee.json
@@ -1844,7 +1855,7 @@ msgid "Accepted Qty in Stock UOM"
 msgstr "Qté acceptée en unité de mesure de stock"
 
 #. Label of the qty (Float) field in DocType 'Purchase Receipt Item'
-#: erpnext/public/js/controllers/transaction.js:3024
+#: erpnext/public/js/controllers/transaction.js:3042
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "Accepted Quantity"
 msgstr "Quantité Acceptée"
@@ -3402,6 +3413,12 @@ msgstr "Action initialisée"
 msgid "Action Type"
 msgstr "Type d'action"
 
+#. Label of the action_for_expired_unverified_appointments (Select) field in
+#. DocType 'Appointment Booking Settings'
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
+msgid "Action for Expired Unverified Appointments"
+msgstr "Action pour les rendez-vous non vérifiés expirés"
+
 #. Label of the action_if_accumulated_monthly_budget_exceeded (Select) field in
 #. DocType 'Budget'
 #: erpnext/accounts/doctype/budget/budget.json
@@ -4914,6 +4931,10 @@ msgstr "Compte d'avance : {0} doit être dans la devise de facturation du client
 msgid "Advance Amount"
 msgstr "Montant de l'acompte"
 
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:93
+msgid "Advance Booking Days is mandatory for Appointment Scheduling."
+msgstr "Le nombre de jours de réservation anticipée est obligatoire pour la planification des rendez-vous."
+
 #. Label of the advance_paid (Currency) field in DocType 'Sales Order'
 #: erpnext/selling/doctype/sales_order/sales_order.json
 msgid "Advance Paid"
@@ -5290,12 +5311,6 @@ msgstr "Agent"
 msgid "Agent Busy Message"
 msgstr "Message agent occupé"
 
-#. Label of the agent_detail_section (Section Break) field in DocType
-#. 'Appointment Booking Settings'
-#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
-msgid "Agent Details"
-msgstr "Détails de l'agent"
-
 #. Label of the agent_group (Link) field in DocType 'Incoming Call Handling
 #. Schedule'
 #: erpnext/telephony/doctype/incoming_call_handling_schedule/incoming_call_handling_schedule.json
@@ -5576,7 +5591,7 @@ msgstr "Tous les articles ont déjà été reçus"
 msgid "All items have already been transferred for this Work Order."
 msgstr "Tous les articles ont déjà été transférés pour cet ordre de fabrication."
 
-#: erpnext/public/js/controllers/transaction.js:3136
+#: erpnext/public/js/controllers/transaction.js:3154
 msgid "All items in this document already have a linked Quality Inspection."
 msgstr "Tous les articles dans ce document sont déjà liés avec une inspection de la qualité."
 
@@ -6718,7 +6733,7 @@ msgstr "Amortissements - Dépréciations"
 #: erpnext/manufacturing/doctype/work_order_additional_item/work_order_additional_item.json
 #: erpnext/manufacturing/doctype/work_order_item/work_order_item.json
 #: erpnext/public/js/accounts/quick_payment_panel.js:102
-#: erpnext/public/js/controllers/transaction.js:575
+#: erpnext/public/js/controllers/transaction.js:586
 #: erpnext/selling/doctype/quotation/quotation.js:350
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
@@ -6976,6 +6991,10 @@ msgstr "Un modèle de taxe article par catégorie de taxe sera ajouté sur chaqu
 msgid "An accounting journal could not be found for this transaction. Please configure it and try to submit again."
 msgstr "Aucun journal comptable n'a pu être trouvé pour cette transaction. Veuillez en configurer un et essayer de valider à nouveau."
 
+#: erpnext/crm/doctype/appointment/appointment.py:74
+msgid "An appointment booked through the portal can only be opened via email verification."
+msgstr "Un rendez-vous réservé via le portail ne peut être ouvert qu'après vérification par e-mail."
+
 #. Description of the 'Notify by email on creation of automatic Material
 #. Request' (Check) field in DocType 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
@@ -7153,7 +7172,7 @@ msgstr "Un autre enregistrement de budget '{0}' existe déjà pour {1} '{2}' et 
 msgid "Another Cost Center Allocation record {0} applicable from {1}, hence this allocation will be applicable upto {2}"
 msgstr "Un autre enregistrement d'allocation de centre de coût {0} applicable à partir de {1}, donc cette allocation sera applicable jusqu'à {2}."
 
-#: erpnext/accounts/doctype/payment_request/payment_request.py:1504
+#: erpnext/accounts/doctype/payment_request/payment_request.py:1505
 msgid "Another Payment Request is already processed"
 msgstr "Une autre demande de paiement a déjà été traitée"
 
@@ -7537,6 +7556,12 @@ msgstr "L'application d'un montant de remise ? Lorsqu'une commande de vente est 
 msgid "Appointment"
 msgstr "Rendez-vous"
 
+#. Label of the success_details (Section Break) field in DocType 'Appointment
+#. Booking Settings'
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
+msgid "Appointment Booking Portal Settings"
+msgstr "Paramètres du portail de réservation de rendez-vous"
+
 #. Name of a DocType
 #. Label of a Workspace Sidebar Item
 #: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
@@ -7549,9 +7574,13 @@ msgstr "Paramètres de prise de rendez-vous"
 msgid "Appointment Booking Slots"
 msgstr "Créneaux de réservations de rendez-vous"
 
-#: erpnext/crm/doctype/appointment/appointment.py:74
+#: erpnext/crm/doctype/appointment/appointment.py:181
 msgid "Appointment Confirmation"
 msgstr "Confirmation de rendez-vous"
+
+#: erpnext/crm/doctype/appointment/appointment.py:189
+msgid "Appointment Confirmed"
+msgstr "Rendez-vous confirmé"
 
 #. Label of the appointment_details_section (Section Break) field in DocType
 #. 'Appointment Booking Settings'
@@ -7565,26 +7594,61 @@ msgstr "Détails du rendez-vous"
 msgid "Appointment Duration (In Minutes)"
 msgstr "Durée du rendez-vous (En minutes)"
 
-#: erpnext/www/book_appointment/index.py:23
+#. Label of the agent_detail_section (Section Break) field in DocType
+#. 'Appointment Booking Settings'
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
+msgid "Appointment Scheduling"
+msgstr "Planification de rendez-vous"
+
+#: erpnext/www/book_appointment/index.py:24
 msgid "Appointment Scheduling Disabled"
 msgstr "Prise de rendez-vous désactivée"
 
-#: erpnext/www/book_appointment/index.py:24
+#: erpnext/www/book_appointment/index.py:25
 msgid "Appointment Scheduling has been disabled for this site"
 msgstr "La prise de rendez-vous a été désactivée pour ce site"
+
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:101
+msgid "Appointment Scheduling needs to be enabled for Appointment Booking through portal."
+msgstr "La planification des rendez-vous doit être activée pour permettre la réservation via le portail."
 
 #. Label of the appointment_with (Link) field in DocType 'Appointment'
 #: erpnext/crm/doctype/appointment/appointment.json
 msgid "Appointment With"
 msgstr "Rendez-vous avez"
 
+#: erpnext/crm/doctype/appointment/appointment.py:86
+#, python-brace-format
+msgid "Appointment can only be scheduled up to {0} day(s) in advance."
+msgstr "Le rendez-vous ne peut être planifié que jusqu'à {0} jour(s) à l'avance."
+
+#: erpnext/crm/doctype/appointment/appointment.py:79
+msgid "Appointment cannot be scheduled for a past time."
+msgstr "Un rendez-vous ne peut pas être planifié pour une heure passée."
+
+#: erpnext/crm/doctype/appointment/appointment.py:98
+msgid "Appointment cannot be scheduled on a holiday."
+msgstr "Un rendez-vous ne peut pas être planifié un jour férié."
+
 #: erpnext/www/book_appointment/index.js:240
 msgid "Appointment created successfully"
 msgstr "Rendez-vous créé avec succès"
 
-#: erpnext/crm/doctype/appointment/appointment.py:80
-msgid "Appointment was created. But no lead was found. Please check the email to confirm"
-msgstr "Le rendez-vous a été créé. Mais aucune piste n'a été trouvée. Veuillez vérifier l'email pour confirmer"
+#: erpnext/www/book_appointment/verify/index.py:28
+msgid "Appointment has been closed. Please book the appointment again."
+msgstr "Le rendez-vous a été fermé. Veuillez en réserver un nouveau."
+
+#: erpnext/www/book_appointment/verify/index.py:33
+msgid "Appointment is already verified."
+msgstr "Le rendez-vous est déjà vérifié."
+
+#: erpnext/crm/doctype/appointment/appointment.py:116
+msgid "Appointment must be scheduled within the available slot timings."
+msgstr "Le rendez-vous doit être planifié dans les créneaux horaires disponibles."
+
+#: erpnext/crm/doctype/appointment/appointment.py:66
+msgid "Appointments created manually cannot have 'Unverified' status."
+msgstr "Les rendez-vous créés manuellement ne peuvent pas avoir le statut 'Non vérifié'."
 
 #. Label of the approving_role (Link) field in DocType 'Authorization Rule'
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.json
@@ -10798,7 +10862,7 @@ msgstr "Paramètres des articles par lot"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:89
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:115
-#: erpnext/public/js/controllers/transaction.js:3037
+#: erpnext/public/js/controllers/transaction.js:3055
 #: erpnext/public/js/utils/barcode_scanner.js:286
 #: erpnext/public/js/utils/serial_batch_inline_editor.js:929
 #: erpnext/public/js/utils/serial_no_batch_selector.js:450
@@ -13879,7 +13943,7 @@ msgstr "Vérifiez la ligne {0} pour le compte {1} : Le tiers n'est autorisé que
 msgid "Check the current tax configuration for ambiguities, coverage gaps and parties without a tax category. Safe to run anytime — it never changes your data."
 msgstr "Vérifiez la configuration fiscale actuelle pour détecter les ambiguïtés, les lacunes de couverture et les tiers sans catégorie de taxe. Sans danger à tout moment — ne modifie jamais vos données."
 
-#: erpnext/public/js/controllers/transaction.js:2996
+#: erpnext/public/js/controllers/transaction.js:3014
 msgid "Check the rows you want to inspect, then click Create."
 msgstr "Cochez les lignes que vous souhaitez inspecter, puis cliquez sur Créer."
 
@@ -13962,7 +14026,7 @@ msgstr "Largeur du chèque"
 
 #. Label of the reference_date (Date) field in DocType 'Payment Entry'
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
-#: erpnext/public/js/controllers/transaction.js:2958
+#: erpnext/public/js/controllers/transaction.js:2976
 msgid "Cheque/Reference Date"
 msgstr "Chèque/Date de Référence"
 
@@ -14013,7 +14077,7 @@ msgstr "Nom du document enfant"
 
 #. Label of the child_row_reference (Data) field in DocType 'Quality
 #. Inspection'
-#: erpnext/public/js/controllers/transaction.js:3041
+#: erpnext/public/js/controllers/transaction.js:3059
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Child Row Reference"
 msgstr "Référence de ligne enfant"
@@ -16755,7 +16819,7 @@ msgid "Context"
 msgstr "Contexte"
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:165
-#: erpnext/public/js/controllers/transaction.js:2972
+#: erpnext/public/js/controllers/transaction.js:2990
 #: erpnext/public/js/shop_floor/shop_floor.js:1463
 #: erpnext/selling/doctype/quotation/quotation.js:408
 msgid "Continue"
@@ -17776,8 +17840,8 @@ msgstr "Cr"
 #: erpnext/public/js/communication.js:31
 #: erpnext/public/js/communication.js:41
 #: erpnext/public/js/controllers/transaction.js:451
-#: erpnext/public/js/controllers/transaction.js:3077
-#: erpnext/public/js/controllers/transaction.js:3087
+#: erpnext/public/js/controllers/transaction.js:3095
+#: erpnext/public/js/controllers/transaction.js:3105
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:28
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:737
 #: erpnext/regional/doctype/vat_configuration_item_tax_template/vat_configuration_item_tax_template.json
@@ -18081,7 +18145,7 @@ msgstr "Créer une écriture de paiement"
 msgid "Create Payment Entry for Consolidated POS Invoices."
 msgstr "Créer une écriture de paiement pour les factures PDV consolidées."
 
-#: erpnext/public/js/controllers/transaction.js:582
+#: erpnext/public/js/controllers/transaction.js:594
 msgid "Create Payment Request"
 msgstr "Créer une demande de paiement"
 
@@ -18412,7 +18476,7 @@ msgstr "Créez votre première tâche"
 msgid "Create your first timesheet"
 msgstr "Créez votre première feuille de temps"
 
-#: erpnext/public/js/controllers/transaction.js:3087
+#: erpnext/public/js/controllers/transaction.js:3105
 #, python-brace-format
 msgid "Create {0} Inspection(s)"
 msgstr "Créer {0} inspection(s)"
@@ -18444,6 +18508,11 @@ msgstr "Créé par migration"
 #: erpnext/manufacturing/report/work_order_summary/work_order_summary.py:224
 msgid "Created On"
 msgstr "Créé le"
+
+#. Label of the created_through_portal (Check) field in DocType 'Appointment'
+#: erpnext/crm/doctype/appointment/appointment.json
+msgid "Created through Portal"
+msgstr "Créé via le portail"
 
 #: erpnext/accounts/bulk_payment.py:77
 #, python-brace-format
@@ -18957,6 +19026,7 @@ msgstr "Tasse"
 #. Invoice'
 #. Label of the currency (Link) field in DocType 'Payment Reconciliation
 #. Payment'
+#. Label of the currency (Link) field in DocType 'Payment Reference'
 #. Label of the source_currency (Link) field in DocType 'Pegged Currency
 #. Details'
 #. Label of the currency (Link) field in DocType 'POS Invoice'
@@ -19000,6 +19070,7 @@ msgstr "Tasse"
 #: erpnext/accounts/doctype/payment_reconciliation_allocation/payment_reconciliation_allocation.json
 #: erpnext/accounts/doctype/payment_reconciliation_invoice/payment_reconciliation_invoice.json
 #: erpnext/accounts/doctype/payment_reconciliation_payment/payment_reconciliation_payment.json
+#: erpnext/accounts/doctype/payment_reference/payment_reference.json
 #: erpnext/accounts/doctype/pegged_currency_details/pegged_currency_details.json
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
@@ -19050,6 +19121,7 @@ msgstr "Tasse"
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.js:84
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
 #: erpnext/projects/doctype/timesheet/timesheet.json
+#: erpnext/public/js/controllers/transaction.js:578
 #: erpnext/public/js/financial_statements.js:510
 #: erpnext/public/js/utils/item_pricing_dashboard.js:315
 #: erpnext/public/js/utils/unreconcile.js:95
@@ -20725,6 +20797,7 @@ msgstr "Responsable de l'opportunité"
 msgid "Dealer"
 msgstr "Revendeur"
 
+#: erpnext/templates/emails/appointment_confirmed.html:1
 #: erpnext/templates/emails/confirm_appointment.html:1
 msgid "Dear"
 msgstr "Cher"
@@ -21916,6 +21989,12 @@ msgstr "Supprimer tout"
 msgid "Delete Dimension"
 msgstr "Supprimer la dimension"
 
+#. Option for the 'Action for Expired Unverified Appointments' (Select) field
+#. in DocType 'Appointment Booking Settings'
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
+msgid "Delete Permanently"
+msgstr "Supprimer définitivement"
+
 #: erpnext/setup/doctype/company/company.js:251
 #, python-brace-format
 msgid "Delete all the Transactions for {0}"
@@ -22876,7 +22955,7 @@ msgstr "Élimination de l'amortissement réalisée par rétrocession"
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:179
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:424
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:55
-#: erpnext/public/js/controllers/transaction.js:3035
+#: erpnext/public/js/controllers/transaction.js:3053
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:190
 #: erpnext/public/js/utils.js:914
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:905
@@ -24785,7 +24864,7 @@ msgstr "Médicament"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1210
 #: erpnext/assets/doctype/asset_maintenance_log/asset_maintenance_log.json
-#: erpnext/public/js/controllers/transaction.js:568
+#: erpnext/public/js/controllers/transaction.js:571
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:42
 msgid "Due Date"
 msgstr "Date d'échéance de paiement"
@@ -25502,6 +25581,11 @@ msgstr "Paramètres e-mail"
 msgid "Email Template"
 msgstr "Modèle d'e-mail"
 
+#. Label of the email_verified (Check) field in DocType 'Appointment'
+#: erpnext/crm/doctype/appointment/appointment.json
+msgid "Email Verified"
+msgstr "E-mail vérifié"
+
 #: erpnext/setup/doctype/employee/employee.py:441
 msgid "Email is required to create a user"
 msgstr "L'e-mail est requis pour créer un utilisateur"
@@ -25536,10 +25620,6 @@ msgstr "E-mail envoyé à"
 #, python-brace-format
 msgid "Email sent to {0}"
 msgstr "E-mail envoyé à {0}"
-
-#: erpnext/crm/doctype/appointment/appointment.py:93
-msgid "Email verification failed."
-msgstr "La vérification de l'email a échoué."
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.js:20
 msgid "Emails queued"
@@ -25747,7 +25827,7 @@ msgstr "Vide"
 msgid "Ems(Pica)"
 msgstr "Ems (Pica)"
 
-#: erpnext/public/js/controllers/transaction.js:3108
+#: erpnext/public/js/controllers/transaction.js:3126
 #, python-brace-format
 msgid "Enable <b>{0}</b> on the Item master to proceed with {1} inspection."
 msgstr "Activez <b>{0}</b> sur la fiche article pour procéder à l'inspection {1}."
@@ -25761,6 +25841,12 @@ msgstr "Activer les dimensions analytiques"
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1751
 msgid "Enable Allow Partial Reservation in the Stock Settings to reserve partial stock."
 msgstr "Activez l'option « Autoriser la réservation partielle » dans les paramètres de stock pour réserver un stock partiel."
+
+#. Label of the enable_appointment_portal (Check) field in DocType 'Appointment
+#. Booking Settings'
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
+msgid "Enable Appointment Booking Through Portal"
+msgstr "Activer la réservation de rendez-vous via le portail"
 
 #. Label of the enable_scheduling (Check) field in DocType 'Appointment Booking
 #. Settings'
@@ -27941,7 +28027,7 @@ msgid "Fetching Sales Orders..."
 msgstr "Récupération des commandes client..."
 
 #: erpnext/accounts/doctype/dunning/dunning.js:135
-#: erpnext/public/js/controllers/transaction.js:1674
+#: erpnext/public/js/controllers/transaction.js:1692
 msgid "Fetching exchange rates ..."
 msgstr "Récupération des taux de change..."
 
@@ -29058,7 +29144,7 @@ msgstr "Pour l'article {0}, la quantité disponible {1} est inférieure à la qu
 msgid "For the item {0}, the consumed quantity should be {1} according to the BOM {2}."
 msgstr "Pour l'article {0}, la quantité consommée devrait être {1} selon la nomenclature {2}."
 
-#: erpnext/public/js/controllers/transaction.js:1471
+#: erpnext/public/js/controllers/transaction.js:1489
 #, python-brace-format
 msgctxt "Clear payment terms template and/or payment schedule when due date is changed"
 msgid "For the new {0} to take effect, would you like to clear the current {1}?"
@@ -31634,6 +31720,11 @@ msgstr "La date de congés {0} a été ajoutée plusieurs fois"
 msgid "Holiday List"
 msgstr "Liste de jours fériés"
 
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:89
+#, python-brace-format
+msgid "Holiday List - {0} is not valid for current date."
+msgstr "Liste des jours fériés - {0} n'est pas valide pour la date actuelle."
+
 #. Label of the holiday_list_name (Data) field in DocType 'Holiday List'
 #: erpnext/setup/doctype/holiday_list/holiday_list.json
 msgid "Holiday List Name"
@@ -33015,6 +33106,12 @@ msgstr "En mins"
 msgid "In Minutes"
 msgstr "En minutes"
 
+#. Description of the 'Verification Link Expiry Duration' (Int) field in
+#. DocType 'Appointment Booking Settings'
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
+msgid "In Minutes (min: 15 mins, max: 60 mins)"
+msgstr "En minutes (min : 15 min, max : 60 min)"
+
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:146
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:178
 msgid "In Party Currency"
@@ -34343,7 +34440,7 @@ msgid "Invalid Accounting Dimension"
 msgstr "Dimension comptable invalide"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:417
-#: erpnext/accounts/doctype/payment_request/payment_request.py:1657
+#: erpnext/accounts/doctype/payment_request/payment_request.py:1658
 msgid "Invalid Allocated Amount"
 msgstr "Montant alloué invalide"
 
@@ -34372,7 +34469,7 @@ msgstr "Compte bancaire invalide"
 msgid "Invalid Barcode. There is no Item attached to this barcode."
 msgstr "Code-barres invalide. Aucun article n'est associé à ce code-barres."
 
-#: erpnext/public/js/controllers/transaction.js:3329
+#: erpnext/public/js/controllers/transaction.js:3347
 msgid "Invalid Blanket Order for the selected Customer and Item"
 msgstr "Commande avec limites non valide pour le client et l'article sélectionnés"
 
@@ -36157,7 +36254,7 @@ msgstr "Article du Panier"
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:86
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:128
 #: erpnext/projects/doctype/timesheet/timesheet.js:223
-#: erpnext/public/js/controllers/transaction.js:3012
+#: erpnext/public/js/controllers/transaction.js:3030
 #: erpnext/public/js/stock_reservation.js:112
 #: erpnext/public/js/stock_reservation.js:318
 #: erpnext/public/js/utils.js:611
@@ -36677,7 +36774,7 @@ msgstr "Fabricant de l'article"
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:378
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:92
 #: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.py:138
-#: erpnext/public/js/controllers/transaction.js:3018
+#: erpnext/public/js/controllers/transaction.js:3036
 #: erpnext/public/js/utils.js:859
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order/sales_order.js:1349
@@ -40020,7 +40117,7 @@ msgstr "Mandat"
 #: erpnext/manufacturing/doctype/bom/bom.py:302
 #: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py:75
 #: erpnext/public/js/controllers/accounts.js:294
-#: erpnext/public/js/controllers/transaction.js:3485
+#: erpnext/public/js/controllers/transaction.js:3503
 #: erpnext/public/js/utils/party.js:344
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:162
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:204
@@ -40500,6 +40597,14 @@ msgstr "État Civil"
 #: erpnext/public/js/templates/crm_activities.html:151
 msgid "Mark As Closed"
 msgstr "Fermer"
+
+#. Option for the 'Action for Expired Unverified Appointments' (Select) field
+#. in DocType 'Appointment Booking Settings'
+#. Default value of the action_for_expired_unverified_appointments (Select)
+#. field in DocType 'Appointment Booking Settings'
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
+msgid "Mark as Closed"
+msgstr "Marquer comme fermé"
 
 #. Description of the 'Is Internal Customer' (Check) field in DocType
 #. 'Customer'
@@ -43595,6 +43700,10 @@ msgstr "Aucun champ supplémentaire disponible"
 msgid "No anomalies detected. The FEC appears compliant with DGFiP requirements."
 msgstr "Aucune anomalie détectée. Le FEC semble conforme aux exigences de la DGFiP."
 
+#: erpnext/crm/doctype/appointment/appointment.py:103
+msgid "No availability of slots are found. Please add on Appointment Booking Settings."
+msgstr "Aucun créneau disponible n'a été trouvé. Veuillez ajouter des créneaux dans les paramètres de réservation de rendez-vous."
+
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1387
 #, python-brace-format
 msgid "No available quantity to reserve for item {0} in warehouse {1}"
@@ -43717,7 +43826,7 @@ msgstr "Aucun excercice fiscal n'a pu être trouvé pour extourner cette écritu
 msgid "No invoice linked"
 msgstr "Aucune facture liée"
 
-#: erpnext/accounts/doctype/payment_request/payment_request.py:1845
+#: erpnext/accounts/doctype/payment_request/payment_request.py:1846
 msgid "No invoice or order is available to request payment for."
 msgstr "Aucune facture ni commande n'est disponible pour demander un paiement."
 
@@ -48318,7 +48427,7 @@ msgstr "Payé À / Reçu De"
 msgid "Pay immediately"
 msgstr "Payer immédiatement"
 
-#: erpnext/accounts/doctype/payment_request/payment_request.py:1816
+#: erpnext/accounts/doctype/payment_request/payment_request.py:1817
 msgid "Pay now"
 msgstr "Payer maintenant"
 
@@ -48921,7 +49030,7 @@ msgid "Payment Schedule based Payment Requests cannot be created because a Payme
 msgstr "Les demandes de paiement basées sur l'échéancier ne peuvent pas être créées car une écriture de paiement existe déjà pour ce document."
 
 #: erpnext/public/js/accounts/payment_request_panel.js:175
-#: erpnext/public/js/controllers/transaction.js:546
+#: erpnext/public/js/controllers/transaction.js:549
 msgid "Payment Schedules"
 msgstr "Échéanciers de paiement"
 
@@ -48945,7 +49054,7 @@ msgstr "Paramètres des comptes d'attente"
 #: erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1217
 #: erpnext/accounts/report/gross_profit/gross_profit.py:451
-#: erpnext/public/js/controllers/transaction.js:561
+#: erpnext/public/js/controllers/transaction.js:564
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:32
 msgid "Payment Term"
 msgstr "Terme de paiement"
@@ -50360,6 +50469,10 @@ msgstr "Veuillez ajouter un compte bancaire au fournisseur {0}"
 msgid "Please add a price for the following billing intervals:"
 msgstr "Veuillez ajouter un prix pour les intervalles de facturation suivants :"
 
+#: erpnext/crm/doctype/appointment/appointment.py:95
+msgid "Please add a valid Holiday List on Appointment Booking Settings."
+msgstr "Veuillez ajouter une liste de jours fériés valide dans les paramètres de réservation de rendez-vous."
+
 #: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.py:234
 #, python-brace-format
 msgid "Please add an IBAN to bank account {0}"
@@ -50479,10 +50592,13 @@ msgstr "Veuillez vérifier le message d'erreur et prendre les mesures nécessair
 msgid "Please check your Plaid client ID and secret values"
 msgstr "Veuillez vérifier votre ID client et vos valeurs secrètes Plaid"
 
-#: erpnext/crm/doctype/appointment/appointment.py:77
 #: erpnext/www/book_appointment/index.js:238
 msgid "Please check your email to confirm the appointment"
 msgstr "Veuillez vérifier votre e-mail pour confirmer le rendez-vous"
+
+#: erpnext/crm/doctype/appointment/appointment.py:184
+msgid "Please check your email to confirm the appointment."
+msgstr "Veuillez consulter votre e-mail pour confirmer le rendez-vous."
 
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:380
 msgid "Please click on 'Generate Schedule'"
@@ -50695,7 +50811,7 @@ msgstr "Veuillez saisir le compte de charges"
 msgid "Please enter Item Code to get Batch Number"
 msgstr "Veuillez entrer le Code d'Article pour obtenir le Numéro de Lot"
 
-#: erpnext/public/js/controllers/transaction.js:3186
+#: erpnext/public/js/controllers/transaction.js:3204
 msgid "Please enter Item Code to get batch no"
 msgstr "Veuillez entrer le Code d'Article pour obtenir n° de lot"
 
@@ -50842,7 +50958,11 @@ msgstr "Veuillez remplir le tableau de demande de matériaux"
 msgid "Please fill the Sales Orders table"
 msgstr "Veuillez remplir le tableau de commandes client"
 
-#: erpnext/accounts/doctype/payment_request/payment_request.py:1905
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:57
+msgid "Please fill up the Availability of Slots table to enable Appointment Scheduling."
+msgstr "Veuillez remplir le tableau de disponibilité des créneaux pour activer la planification des rendez-vous."
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py:1906
 #, python-brace-format
 msgid "Please find below the link to pay {0}."
 msgstr "Veuillez trouver ci-dessous le lien pour payer {0}."
@@ -51119,7 +51239,7 @@ msgstr "Veuillez sélectionner une Société"
 #: erpnext/manufacturing/doctype/bom/bom.js:734
 #: erpnext/manufacturing/doctype/bom/bom.py:302
 #: erpnext/public/js/controllers/accounts.js:294
-#: erpnext/public/js/controllers/transaction.js:3485
+#: erpnext/public/js/controllers/transaction.js:3503
 msgid "Please select a Company first."
 msgstr "Veuillez d'abord sélectionner une société."
 
@@ -51136,6 +51256,10 @@ msgstr "Veuillez sélectionner un bon de livraison"
 #: erpnext/regional/report/das2/das2.py:52
 msgid "Please select a Fiscal Year"
 msgstr "Veuillez sélectionner un exercice fiscal"
+
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:81
+msgid "Please select a Holiday List to enable Appointment Scheduling."
+msgstr "Veuillez sélectionner une liste de jours fériés pour activer la planification des rendez-vous."
 
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:152
 msgid "Please select a Subcontracting Purchase Order."
@@ -51314,7 +51438,7 @@ msgstr "Veuillez sélectionner au moins une ligne à corriger"
 msgid "Please select at least one row with difference value"
 msgstr "Veuillez sélectionner au moins une ligne avec une valeur de différence"
 
-#: erpnext/public/js/controllers/transaction.js:589
+#: erpnext/public/js/controllers/transaction.js:601
 msgid "Please select at least one schedule."
 msgstr "Veuillez sélectionner au moins un échéancier."
 
@@ -51706,7 +51830,7 @@ msgstr "Veuillez définir l'un des éléments suivants:"
 msgid "Please set opening number of booked depreciations"
 msgstr "Veuillez saisir le nombre de d'amortissement déjà comptabilisés à la création de l'actif"
 
-#: erpnext/public/js/controllers/transaction.js:2845
+#: erpnext/public/js/controllers/transaction.js:2863
 msgid "Please set recurring after saving"
 msgstr "Veuillez définir la récurrence après avoir sauvegardé"
 
@@ -51834,7 +51958,7 @@ msgstr "Veuillez spécifier la quantité ou le taux d'évaluation ou les deux"
 msgid "Please specify from/to range"
 msgstr "Veuillez spécifier une plage de dates"
 
-#: erpnext/public/js/controllers/transaction.js:2671
+#: erpnext/public/js/controllers/transaction.js:2689
 #, python-brace-format
 msgid "Please specify {0}. It is needed to fetch Item Details."
 msgstr "Veuillez spécifier {0}. Cela est nécessaire pour récupérer les détails de l'article."
@@ -52152,7 +52276,7 @@ msgstr "La date de comptabilisation ne peut pas être une date future"
 msgid "Posting Date inheritance for exchange gain / loss"
 msgstr "Héritage de la date de comptabilisation pour les gains / pertes de change"
 
-#: erpnext/public/js/controllers/transaction.js:1179
+#: erpnext/public/js/controllers/transaction.js:1197
 msgid "Posting Date will change to today's date as Edit Posting Date and Time is unchecked. Are you sure want to proceed?"
 msgstr "La date de publication changera à la date d'aujourd'hui car 'Modifier la date et l'heure de publication' est décochée. Êtes-vous sûr de vouloir continuer ?"
 
@@ -55994,7 +56118,7 @@ msgstr "Inspection de la Qualité"
 msgid "Quality Inspection Analysis"
 msgstr "Analyse des contrôles qualité"
 
-#: erpnext/public/js/controllers/transaction.js:3107
+#: erpnext/public/js/controllers/transaction.js:3125
 msgid "Quality Inspection Not Configured"
 msgstr "Contrôle qualité non configuré"
 
@@ -58261,7 +58385,7 @@ msgstr "Référence #{0} datée du {1}"
 msgid "Reference Date"
 msgstr "Date de référence"
 
-#: erpnext/public/js/controllers/transaction.js:2971
+#: erpnext/public/js/controllers/transaction.js:2989
 msgid "Reference Date for Early Payment Discount"
 msgstr "Date de référence pour les remises pour paiement anticipé"
 
@@ -63948,7 +64072,7 @@ msgstr "Entrepôt de rétention d'échantillons"
 
 #. Label of the sample_size (Float) field in DocType 'Quality Inspection'
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:93
-#: erpnext/public/js/controllers/transaction.js:3031
+#: erpnext/public/js/controllers/transaction.js:3049
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Sample Size"
 msgstr "Taille de l'échantillon"
@@ -64192,7 +64316,7 @@ msgstr "Date programmée"
 msgid "Schedule Details"
 msgstr "Détails de l'échéancier"
 
-#: erpnext/public/js/controllers/transaction.js:555
+#: erpnext/public/js/controllers/transaction.js:558
 msgid "Schedule Name"
 msgstr "Nom de l'échéancier"
 
@@ -64712,7 +64836,7 @@ msgstr "Sélectionner des articles"
 msgid "Select Items based on Delivery Date"
 msgstr "Sélectionnez les articles en fonction de la date de livraison"
 
-#: erpnext/public/js/controllers/transaction.js:3051
+#: erpnext/public/js/controllers/transaction.js:3069
 msgid "Select Items for Quality Inspection"
 msgstr "Sélectionnez des articles pour l'inspection de la qualité"
 
@@ -64742,7 +64866,7 @@ msgstr "Sélectionner l'adresse du sous-traitant"
 msgid "Select Loyalty Program"
 msgstr "Sélectionner un programme de fidélité"
 
-#: erpnext/public/js/controllers/transaction.js:541
+#: erpnext/public/js/controllers/transaction.js:544
 msgid "Select Payment Schedule"
 msgstr "Sélectionner l'échéancier de paiement"
 
@@ -65335,7 +65459,7 @@ msgid "Send Payment Link"
 msgstr "Envoyer le lien de paiement"
 
 #. Label of the send_sms (Button) field in DocType 'SMS Center'
-#: erpnext/public/js/controllers/transaction.js:767
+#: erpnext/public/js/controllers/transaction.js:785
 #: erpnext/selling/doctype/sms_center/sms_center.json
 msgid "Send SMS"
 msgstr "Envoyer un SMS"
@@ -65592,7 +65716,7 @@ msgstr "Paramètres de l'article à numéro de série"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:74
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:114
-#: erpnext/public/js/controllers/transaction.js:3036
+#: erpnext/public/js/controllers/transaction.js:3054
 #: erpnext/public/js/utils/serial_batch_inline_editor.js:928
 #: erpnext/public/js/utils/serial_no_batch_selector.js:433
 #: erpnext/selling/doctype/installation_note_item/installation_note_item.json
@@ -66315,12 +66439,12 @@ msgid "Service Stop Date"
 msgstr "Date d'arrêt du service"
 
 #: erpnext/accounts/deferred_revenue.py:45
-#: erpnext/public/js/controllers/transaction.js:1858
+#: erpnext/public/js/controllers/transaction.js:1876
 msgid "Service Stop Date cannot be after Service End Date"
 msgstr "La date d'arrêt du service ne peut pas être postérieure à la date de fin du service"
 
 #: erpnext/accounts/deferred_revenue.py:42
-#: erpnext/public/js/controllers/transaction.js:1855
+#: erpnext/public/js/controllers/transaction.js:1873
 msgid "Service Stop Date cannot be before Service Start Date"
 msgstr "La date d'arrêt du service ne peut pas être antérieure à la date de début du service"
 
@@ -70743,12 +70867,6 @@ msgstr "Succès"
 msgid "Success Redirect URL"
 msgstr "URL de redirection en cas de succès"
 
-#. Label of the success_details (Section Break) field in DocType 'Appointment
-#. Booking Settings'
-#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
-msgid "Success Settings"
-msgstr "Paramètre de succès"
-
 #. Option for the 'Depreciation Entry Posting Status' (Select) field in DocType
 #. 'Asset'
 #: erpnext/assets/doctype/asset/asset.json
@@ -73516,7 +73634,7 @@ msgstr "L'article {0} n'a pas de numéro de série ni de numéro de lot"
 msgid "The Loyalty Program isn't valid for the selected company"
 msgstr "Le programme de fidélité n'est pas valable pour la société sélectionnée"
 
-#: erpnext/accounts/doctype/payment_request/payment_request.py:1988
+#: erpnext/accounts/doctype/payment_request/payment_request.py:1989
 #, python-brace-format
 msgid "The Payment Request {0} is already paid, cannot process payment twice"
 msgstr "La demande de paiement {0} a déjà été réglée, il n'est pas possible de la payer une seconde fois"
@@ -73596,7 +73714,7 @@ msgstr "Les comptes de ces modèles n'apparaissent dans aucun modèle de déterm
 msgid "The allocated amount ({0}) is greater than the unreconciled amount ({1}) for {2} {3}."
 msgstr "Le montant alloué ({0} est supérieur au montant non rapproché ({1}) pour {2} {3}"
 
-#: erpnext/accounts/doctype/payment_request/payment_request.py:1655
+#: erpnext/accounts/doctype/payment_request/payment_request.py:1656
 #, python-brace-format
 msgid "The allocated amount is greater than the outstanding amount of Payment Request {0}"
 msgstr "Le montant alloué est supérieur au montant restant dû de la demande de paiement {0}"
@@ -73664,7 +73782,7 @@ msgstr "La nomenclature par défaut pour cet élément sera récupérée par le 
 msgid "The description of the transaction"
 msgstr "La description de la transaction"
 
-#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:66
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:77
 msgid "The difference between from time and To Time must be a multiple of Appointment"
 msgstr "La différence entre la date de début et la date fin doit être un multiple de la durée standard d'un rendez-vous"
 
@@ -74183,7 +74301,7 @@ msgstr "Les montants de retrait ou de dépôt — requis uniquement s'il n'y a p
 msgid "The {0} ({1}) must be equal to {2} ({3})"
 msgstr "Le {0} ({1}) doit être égal à {2} ({3})"
 
-#: erpnext/public/js/controllers/transaction.js:3543
+#: erpnext/public/js/controllers/transaction.js:3561
 #, python-brace-format
 msgid "The {0} contains Unit Price Items."
 msgstr "La {0} contient des articles à prix unitaire."
@@ -74486,6 +74604,11 @@ msgstr "La description sera affichée si ce mode de paiement n'est pas lié avec
 msgid "This document is over limit by a/an {0} of {1} for item {4}. Are you making another {3} against the same {2}?"
 msgstr "Ce document excède la limite de/d'un {0} de {1} pour l'article {4}. Faites-vous un·e autre {3} pour le même {2} ?"
 
+#: erpnext/templates/emails/appointment_confirmed.html:6
+#, python-brace-format
+msgid "This email was sent from {0}"
+msgstr "Cet e-mail a été envoyé depuis {0}"
+
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:497
 msgid "This field is used to set the 'Customer'."
 msgstr "Ce champ permet de définir le 'Client'."
@@ -74657,6 +74780,11 @@ msgstr "Ce filtre d'élément a déjà été appliqué pour le {0}."
 #: erpnext/setup/doctype/company/company.json
 msgid "This label will be added by default when creating a down payment invoice"
 msgstr "Ce libellé sera ajouté par défaut lors de la création d'une facture d'acompte"
+
+#: erpnext/templates/emails/confirm_appointment.html:4
+#, python-brace-format
+msgid "This link is valid for {0} minutes"
+msgstr "Ce lien est valide pendant {0} minutes"
 
 #: erpnext/public/js/shop_floor/shop_floor.js:699
 #, python-brace-format
@@ -74846,6 +74974,10 @@ msgstr "Cette transaction a été rapprochée avec le(s) document(s) suivant(s) 
 #: erpnext/edi/doctype/code_list/code_list.json
 msgid "This value shall be used when no matching Common Code for a record is found."
 msgstr "La valeur sera utilisée lorsque aucun code commun n'est trouvé pour enregistrer une entrée."
+
+#: erpnext/www/book_appointment/verify/index.py:18
+msgid "This verification link is invalid. Please book the appointment again."
+msgstr "Ce lien de vérification n'est pas valide. Veuillez réserver à nouveau le rendez-vous."
 
 #: banking/src/components/features/Settings/Preferences.tsx:86
 msgid "This will automatically run transaction matching rules on unreconciled transactions every hour."
@@ -75054,7 +75186,7 @@ msgstr "Temps en minutes."
 msgid "Time logs are required for {0} {1}"
 msgstr "Des feuilles de temps sont nécessaires pour {0} {1}"
 
-#: erpnext/crm/doctype/appointment/appointment.py:39
+#: erpnext/crm/doctype/appointment/appointment.py:133
 msgid "Time slot is not available"
 msgstr "Le créneau horaire n'est pas disponible"
 
@@ -80174,16 +80306,31 @@ msgstr "Capital-risque"
 msgid "Venue Manager"
 msgstr "Responsable de lieu"
 
+#. Label of the verification_link_expiry_duration (Int) field in DocType
+#. 'Appointment Booking Settings'
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.json
+msgid "Verification Link Expiry Duration"
+msgstr "Durée d'expiration du lien de vérification"
+
+#. Label of the verification_token (Data) field in DocType 'Appointment'
+#: erpnext/crm/doctype/appointment/appointment.json
+msgid "Verification Token"
+msgstr "Jeton de vérification"
+
 #: erpnext/www/book_appointment/verify/index.html:15
 msgid "Verification failed please check the link"
 msgstr "La vérification a échoué, veuillez vérifier le lien"
+
+#: erpnext/www/book_appointment/verify/index.py:38
+msgid "Verification link has expired."
+msgstr "Le lien de vérification a expiré."
 
 #. Label of the verified_by (Data) field in DocType 'Quality Inspection'
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Verified By"
 msgstr "Vérifié par"
 
-#: erpnext/templates/emails/confirm_appointment.html:6
+#: erpnext/templates/emails/confirm_appointment.html:7
 #: erpnext/www/book_appointment/verify/index.html:4
 msgid "Verify Email"
 msgstr "Vérifier l'email"
@@ -81338,6 +81485,10 @@ msgstr "Longueur d'onde en mégamètres"
 #, python-brace-format
 msgid "We can see {0} is made against {1}. If you want {1}'s outstanding to be updated, uncheck the '{2}' checkbox."
 msgstr "Nous pouvons voir que {0} est fait par rapport à {1}. Si vous souhaitez que le reste à payer de {1} soit mis à jour, décochez la case '{2}'."
+
+#: erpnext/templates/emails/appointment_confirmed.html:3
+msgid "We look forward to meeting you"
+msgstr "Nous nous réjouissons de vous rencontrer"
 
 #: banking/src/pages/BankStatementImporter.tsx:169
 msgid "We support uploading CSV, XLSX, XLS and PDF files. Please make sure the file contains the correct columns."
@@ -82499,7 +82650,7 @@ msgstr "Vous pouvez ajouter manuellement la facture originale {0} pour continuer
 msgid "You can also add credit or debit values to pre-fill - these support both static values (like 200) or formulas (like transaction_amount * 0.25)."
 msgstr "Vous pouvez également ajouter des valeurs de crédit ou de débit pour pré-remplir — celles-ci prennent en charge aussi bien les valeurs statiques (comme 200) que les formules (comme transaction_amount * 0.25)."
 
-#: erpnext/templates/emails/confirm_appointment.html:10
+#: erpnext/templates/emails/confirm_appointment.html:11
 msgid "You can also copy-paste this link in your browser"
 msgstr "Vous pouvez également copier-coller ce lien dans votre navigateur"
 
@@ -82823,6 +82974,11 @@ msgstr ""
 #: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.js:62
 msgid "Your XML has been generated and added to the toolbar"
 msgstr "Votre XML a été généré et ajouté à la barre latérale"
+
+#: erpnext/templates/emails/appointment_confirmed.html:2
+#, python-brace-format
+msgid "Your email has been verified and your appointment has been confirmed for {0}"
+msgstr "Votre e-mail a été vérifié et votre rendez-vous est confirmé pour le {0}"
 
 #: erpnext/www/book_appointment/verify/index.html:11
 msgid "Your email has been verified and your appointment has been scheduled"
