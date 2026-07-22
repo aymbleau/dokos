@@ -31,4 +31,12 @@ frappe.ui.document_timeline_settings["Sales Invoice"] = [
 		link_field: "against_sales_invoice",
 		link_field_doctype: "Delivery Note Item",
 	},
+	{
+		doctype: "Payment Entry",
+		fields: ["status", "payment_type"],
+		timeline_date: "posting_date",
+		timeline_amount: "paid_amount",
+		link_field: "reference_name",
+		link_field_doctype: "Payment Entry Reference",
+	},
 ];
