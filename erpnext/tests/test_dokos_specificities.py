@@ -290,6 +290,8 @@ Utilities message rewrite (PR #53976, "chore: rewrite user-facing messages")
   → ImportError on module load)                                                   -> HERE (TestDokosUtilitiesImportGuards)
 - both import guards point users to the dokos GitLab forks, not frappe upstream
   (the port reverted payment_app_import_guard to frappecloud-marketplace/github)   -> HERE (TestDokosUtilitiesImportGuards)
+- RECURRENCE (PR #57342): same clobber redone while adding an upstream installed-apps
+  precheck; the fork keeps BOTH the precheck (payments AND webshop) and the guards -> HERE (TestDokosUtilitiesImportGuards)
 
 mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses dropped)
 - get_item_defaults & get_item_group_defaults take the dokos 3rd tax_category arg -> HERE

@@ -73,11 +73,10 @@ def get_site_info(site_info):
 
 @contextmanager
 def payment_app_import_guard():
-	marketplace_link = '<a href="https://frappecloud.com/marketplace/apps/payments">Marketplace</a>'
-	github_link = '<a href="https://github.com/frappe/payments/">GitHub</a>'
-	msg = _("payments app is not installed. Please install it from {0} or {1}").format(
-		marketplace_link, github_link
-	)
+	# @dokos: point users to the dokos payments fork on GitLab, not the upstream
+	# frappe/payments (marketplace/github). Origin: dokos!601 / 20ae5ad9f4.
+	gitlab_link = '<a href="https://gitlab.com/dokos/payments/">Gitlab</a>'  # @dokos
+	msg = _("payments app is not installed. Please install it from {0}").format(gitlab_link)
 
 	if "payments" not in frappe.get_installed_apps():
 		frappe.throw(msg, title=_("Missing Payments App"), exc=frappe.AppNotInstalledError)
@@ -86,3 +85,20 @@ def payment_app_import_guard():
 		yield
 	except ImportError:
 		frappe.throw(msg, title=_("Missing Payments App"), exc=frappe.AppNotInstalledError)
+
+
+@contextmanager
+def webshop_app_import_guard():
+	# @dokos: import guard for the dokos webshop fork (used by payment_request.py and
+	# the subscription portal page). Origin: dokos!601 / 20ae5ad9f4. Upstream ERPNext
+	# has no webshop guard, so an upstream message-cleanup port deletes this whole block.
+	gitlab_link = '<a href="https://gitlab.com/dokos/webshop/">Gitlab</a>'  # @dokos
+	msg = _("Webshop app is not installed. Please install it from {0}").format(gitlab_link)
+
+	if "webshop" not in frappe.get_installed_apps():
+		frappe.throw(msg, title=_("Missing Webshop App"), exc=frappe.AppNotInstalledError)
+
+	try:
+		yield
+	except ImportError:
+		frappe.throw(msg, title=_("Missing Webshop App"), exc=frappe.AppNotInstalledError)
