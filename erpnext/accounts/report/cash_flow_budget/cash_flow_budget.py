@@ -92,9 +92,14 @@ class CashFlowBudget:
 	def get_current_receivables(self):
 		# get all the GL entries filtered by the given filters
 		args = {
+			# ReceivablePayableReport derives its party types from account_type,
+			# so it has to be set even though party_type is passed
+			"account_type": "Receivable",
 			"party_type": "Customer",
 			"naming_by": ["Selling Settings", "cust_master_name"],
 			"show_future_payments": 1,
+			# ple_entries is read back below and by get_average_payment_age
+			"keep_ple_entries": 1,
 		}
 
 		self.receivables_report = ReceivablePayableReport(dict(args, **self.filters))
@@ -131,9 +136,14 @@ class CashFlowBudget:
 	def get_current_payables(self):
 		# get all the GL entries filtered by the given filters
 		args = {
+			# ReceivablePayableReport derives its party types from account_type,
+			# so it has to be set even though party_type is passed
+			"account_type": "Payable",
 			"party_type": "Supplier",
 			"naming_by": ["Buying Settings", "supp_master_name"],
 			"show_future_payments": 1,
+			# ple_entries is read back below and by get_average_payment_age
+			"keep_ple_entries": 1,
 		}
 
 		self.payables_report = ReceivablePayableReport(dict(args, **self.filters))
