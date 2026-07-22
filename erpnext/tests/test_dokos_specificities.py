@@ -256,6 +256,15 @@ Company-restriction follow-up port (PR #57352) — 3rd/4th hit of the same impor
   (the port inlined a duplicate literal, orphaning the tagged const)   -> inline // @dokos in
   erpnext/public/js/controllers/buying.js, erpnext/public/js/utils/sales_common.js
 
+Company-restriction perf follow-up (PR #57356) — unported-prerequisite paste
+- company_restriction.py binds every global its functions read (the follow-up perf commit
+  was branched off develop instead of off the four upstream commits it sits on, and the
+  conflict was resolved by pasting upstream's post-state of the hunk region: the feature's
+  imports, constants, error class and doc_events wiring live outside the hunks and never
+  came over, leaving 6 NameErrors in code no marker drop and no dangling-reference scan
+  could see, because nothing called it either)                                      -> HERE
+  (TestDokosStructuralGuards)
+
 Portal users → Contact link port (PR #57179) — 2nd hit of the CRMNote import clobber
 - supplier.py/customer.py top-level class bases stay bound at module level (the port
   rewrote the website_list_for_contact import and swallowed the adjacent
