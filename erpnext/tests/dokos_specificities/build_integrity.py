@@ -5,6 +5,7 @@
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+from typing import ClassVar
 from unittest.mock import patch
 
 import frappe
@@ -171,7 +172,12 @@ class TestDokosWorkspaceFixtureIntegrity(ERPNextTestSuite):
 
 	def test_buying_workspace_keeps_dokos_number_cards(self):
 		labels = {c["label"] for c in self._load("buying/workspace/buying/buying.json")["number_cards"]}
-		expected = {"Outstanding Payables", "Active Suppliers", "Purchase Orders to Receive", "Annual Purchase"}
+		expected = {
+			"Outstanding Payables",
+			"Active Suppliers",
+			"Purchase Orders to Receive",
+			"Annual Purchase",
+		}
 		missing = expected - labels
 		self.assertEqual(
 			missing, set(), f"Buying workspace number cards dropped by a workspace re-export: {missing}"
@@ -191,4 +197,85 @@ class TestDokosWorkspaceFixtureIntegrity(ERPNextTestSuite):
 			icon["icon_type"],
 			"Link",
 			"Accounting desktop icon_type changed away from 'Link' by a workspace re-export",
+		)
+
+
+class TestDokosPyprojectDependencies(ERPNextTestSuite):
+	"""@dokos: pyproject.toml's dependency list is a marker-less clobber hotspot.
+
+	Dokos adds third-party runtime dependencies upstream ERPNext does not ship
+	(``ofxtools``, ``sepaxml``, ``schwifty``, ``pycountry``) and deliberately *removes*
+	one it does (``googlemaps`` — already provided by Dodock). A port that touches a
+	dependency version typically pastes upstream's whole ``# integration dependencies``
+	block over the dokos one: the dokos-only pins vanish and upstream's reappear, all
+	without a conflict. PR #57339 ("remove apiclient", which only meant to swap
+	google-api-python-client for python-youtube) did exactly that — it dropped
+	``"ofxtools==0.9.5", # @dokos`` while ``bank_transaction_upload.py`` still imports
+	``ofxtools`` at module level, so a fresh install / CI runner would ImportError on
+	every OFX bank-statement upload. The same paste re-added ``googlemaps`` and
+	duplicated ``plaid-python`` / ``python-youtube`` (with conflicting pins).
+
+	These tests assert the invariant rather than the single pin: every third-party
+	distribution imported by erpnext must stay declared, and the list must stay
+	duplicate-free. Same clobber pattern as TestDokosPatchesTxtIntegrity."""
+
+	# module imported at erpnext module level -> distribution name declared in pyproject
+	REQUIRED_DOKOS_DEPENDENCIES: ClassVar[dict[str, str]] = {
+		"ofxtools": "erpnext/accounts/doctype/bank_transaction/bank_transaction_upload.py",
+		"sepaxml": "erpnext/accounts/doctype/bank_payment_file/",
+		"schwifty": "IBAN validation",
+		"pycountry": "country/currency utilities",
+		"python-youtube": "erpnext/utilities/doctype/video/video.py (pyyoutube)",
+	}
+
+	def _dependencies(self) -> list[str]:
+		import os
+
+		import tomllib
+
+		path = os.path.join(os.path.dirname(frappe.get_app_path("erpnext")), "pyproject.toml")
+		with open(path, "rb") as f:
+			return tomllib.load(f)["project"]["dependencies"]
+
+	@staticmethod
+	def _distribution(requirement: str) -> str:
+		import re
+
+		return re.split(r"[<>=~!\[; ]", requirement.strip(), maxsplit=1)[0].lower().replace("_", "-")
+
+	def test_dokos_only_dependencies_still_declared(self):
+		# mode A: an upstream dependency-block paste silently drops the dokos-only pins.
+		declared = {self._distribution(d) for d in self._dependencies()}
+		missing = {
+			dist: why
+			for dist, why in self.REQUIRED_DOKOS_DEPENDENCIES.items()
+			if dist.lower() not in declared
+		}
+		self.assertEqual(
+			missing,
+			{},
+			f"@dokos dependencies dropped from pyproject.toml (ImportError on fresh install): {missing}",
+		)
+
+	def test_dependencies_are_not_duplicated(self):
+		# a pasted upstream block shows up as the same distribution declared twice,
+		# often with conflicting version specifiers.
+		from collections import Counter
+
+		counts = Counter(self._distribution(d) for d in self._dependencies())
+		duplicates = {dist: n for dist, n in counts.items() if n > 1}
+		self.assertEqual(
+			duplicates,
+			{},
+			f"pyproject.toml declares the same distribution more than once (pasted dependency block): {duplicates}",
+		)
+
+	def test_googlemaps_not_redeclared(self):
+		# @dokos: googlemaps is shipped by Dodock (frappe/pyproject.toml); erpnext keeps it
+		# commented out on purpose. An upstream paste un-comments it and pins a second copy.
+		declared = {self._distribution(d) for d in self._dependencies()}
+		self.assertNotIn(
+			"googlemaps",
+			declared,
+			"googlemaps re-declared in erpnext/pyproject.toml — it is already provided by Dodock",
 		)

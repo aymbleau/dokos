@@ -16,14 +16,12 @@ dependencies = [
 	"rapidfuzz~=3.14.3",
 	"holidays~=0.87",
 
-    # integration dependencies
-    "googlemaps~=4.10.0",
-    "plaid-python~=7.2.1",
-    "python-youtube~=0.9.9",
+	# integration dependencies
+	"ofxtools==0.9.5", # @dokos: OFX bank statement parsing, see bank_transaction_upload.py
 
 	# "googlemaps~=4.10.0", @dokos: already available in Dodock
 	"plaid-python~=7.2.1",
-	"python-youtube~=0.9.8",
+	"python-youtube~=0.9.9",
 	"sepaxml~=2.7.0", # @dokos
 	"schwifty==2025.9.0", # @dokos
 
