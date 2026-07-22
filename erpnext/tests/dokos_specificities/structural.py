@@ -395,6 +395,64 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"come before the pappers_api_key / pappers_update_interval fields that depend on it",
 		)
 
+	def test_company_restriction_module_has_no_unbound_globals(self):
+		# PR #57356 is a *follow-up* perf commit sitting on top of four upstream commits
+		# ("enforce company restrictions at transaction level" and friends) that Dokos had
+		# not ported yet. Resolving the conflict by pasting upstream's post-state of the
+		# hunk region dragged validate_transaction_company / get_master_references /
+		# get_blocked_masters into the fork *without* their prerequisites: the
+		# `from collections import defaultdict` and `from frappe.utils import comma_and`
+		# imports, the RESTRICTABLE_MASTER_DOCTYPES / COMPANY_RESTRICTION_EXEMPT_DOCTYPES
+		# constants, the CompanyRestrictionError class and the doc_events wiring all live
+		# *outside* the diff hunks, so none of them came over. The module still imported
+		# cleanly and no marker was dropped -- the six names only blow up as NameError when
+		# a function body actually runs, and nothing called them because the hook was
+		# missing too. Assert every global a function references is actually bound.
+		from erpnext.stock.doctype.company_restriction import company_restriction
+
+		self.assertEqual(
+			unbound_global_names(company_restriction),
+			[],
+			"company_restriction.py references names that are never imported or defined -- "
+			"a port pasted code whose prerequisites (imports/constants/classes) were left behind",
+		)
+
+
+def unbound_global_names(module):
+	"""Names a module *reads* but never binds, anywhere, at any scope.
+
+	A deliberately conservative F821: any name bound somewhere in the file (argument,
+	assignment, walrus, comprehension target, import alias, def/class) counts as bound
+	everywhere, so a local can mask a genuinely missing global. That keeps the guard
+	false-positive-free while still catching the case it exists for -- a name that appears
+	*only* as a read because the code defining it was never ported.
+	"""
+	import ast
+	import builtins
+
+	tree = ast.parse(inspect.getsource(module))
+
+	bound = set(vars(module)) | set(dir(builtins))
+	for node in ast.walk(tree):
+		if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+			bound.add(node.id)
+		elif isinstance(node, ast.arg):
+			bound.add(node.arg)
+		elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+			bound.add(node.name)
+		elif isinstance(node, ast.alias):
+			bound.add((node.asname or node.name).split(".")[0])
+		elif isinstance(node, ast.ExceptHandler) and node.name:
+			bound.add(node.name)
+
+	return sorted(
+		{
+			node.id
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id not in bound
+		}
+	)
+
 
 class TestDokosDoctypeDomainRestriction(ERPNextTestSuite):
 	"""Guard the @dokos "doctype restricted to domain" feature (commit 8821db8aa8,
