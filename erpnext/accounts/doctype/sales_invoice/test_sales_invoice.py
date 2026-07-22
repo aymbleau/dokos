@@ -276,6 +276,50 @@ class TestSalesInvoice(ERPNextTestSuite):
 		self.assertRaises(frappe.LinkExistsError, si.cancel)
 		unlink_payment_on_cancel_of_invoice()
 
+	def test_document_timeline_lists_payment_entry(self):
+		"""The Sales Invoice "Linked Transactions" timeline must surface the Payment
+		Entries that pay the invoice. The config is declared client-side in
+		sales_invoice_timeline.js and resolved by
+		frappe.utils.document_timeline.get_document_timeline through a reverse lookup
+		on the Payment Entry Reference child table."""
+		from frappe.utils.document_timeline import get_document_timeline
+
+		from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
+
+		# The shipped config must declare the reverse Payment Entry entry: the bug was
+		# that it did not, so no payment card ever appeared on the timeline.
+		config_js = frappe.read_file(
+			frappe.get_app_path(
+				"erpnext", "accounts", "doctype", "sales_invoice", "sales_invoice_timeline.js"
+			)
+		)
+		self.assertIn('doctype: "Payment Entry"', config_js)
+		self.assertIn('link_field: "reference_name"', config_js)
+		self.assertIn('link_field_doctype: "Payment Entry Reference"', config_js)
+		self.assertIn('timeline_amount: "paid_amount"', config_js)
+
+		# And that entry must actually resolve the invoice's Payment Entry.
+		si = create_sales_invoice(rate=1000)
+		pe = get_payment_entry("Sales Invoice", si.name, bank_account="_Test Bank - _TC")
+		pe.reference_no = "TEST-TIMELINE"
+		pe.reference_date = nowdate()
+		pe.insert()
+		pe.submit()
+
+		payment_entry_config = {
+			"doctype": "Payment Entry",
+			"fields": ["status", "payment_type"],
+			"timeline_date": "posting_date",
+			"timeline_amount": "paid_amount",
+			"link_field": "reference_name",
+			"link_field_doctype": "Payment Entry Reference",
+		}
+		timeline = get_document_timeline(
+			json.dumps(si.as_dict(), default=str), json.dumps([payment_entry_config])
+		)
+		linked_payment_entries = [e["docname"] for e in timeline if e["doctype"] == "Payment Entry"]
+		self.assertIn(pe.name, linked_payment_entries)
+
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"unlink_payment_on_cancellation_of_invoice": 1})
 	def test_payment_entry_unlink_against_standalone_credit_note(self):
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
