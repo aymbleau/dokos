@@ -208,7 +208,12 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 
 		// @dokos
 		if (me.frm.doc.docstatus === 1) {
-			if (doc.is_return && doc.status == "Return" && doc.return_against) {
+			if (
+				doc.is_return &&
+				doc.status == "Return" &&
+				doc.return_against &&
+				flt(doc.outstanding_amount) != 0
+			) {
 				frappe.db.get_value("Sales Invoice", doc.return_against, "status", (r) => {
 					if (r.status !== "Credit Note Issued") {
 						frappe.route_options = { party_type: "Customer", party: doc.customer };
