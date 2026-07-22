@@ -62,7 +62,12 @@ class TestDokosUtilitiesImportGuards(ERPNextTestSuite):
 	"chore: rewrite user-facing messages" ported the upstream shape of the block, which
 	(a) deleted webshop_app_import_guard wholesale -- it is still imported & used in
 	payment_request.py and templates/pages/subscription.py -> ImportError on load -- and
-	(b) reverted payment_app_import_guard's link to frappe upstream."""
+	(b) reverted payment_app_import_guard's link to frappe upstream.
+
+	Recurrence: PR #57342 ("ensure payments app installed in payment_app_import_guard")
+	re-did the exact same clobber while adding a legitimate upstream improvement -- an
+	installed-apps precheck raising frappe.AppNotInstalledError. The fork keeps BOTH:
+	the upstream precheck AND the two GitLab-pointing guards."""
 
 	def test_both_guards_importable_by_name(self):
 		# This is the exact import payment_request.py / subscription.py perform at module
@@ -91,3 +96,15 @@ class TestDokosUtilitiesImportGuards(ERPNextTestSuite):
 		self.assertIn("gitlab.com/dokos/webshop", web_src)
 		self.assertNotIn("github.com/frappe", pay_src)
 		self.assertNotIn("frappecloud.com/marketplace", pay_src)
+
+	def test_both_guards_keep_the_installed_apps_precheck(self):
+		# PR #57342's actual improvement: don't rely on ImportError alone (a stale
+		# module in sys.modules imports fine on an uninstalled app). Restoring the
+		# @dokos guards must not throw that away -- and webshop needs it too.
+		from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
+
+		for guard, app in ((payment_app_import_guard, "payments"), (webshop_app_import_guard, "webshop")):
+			src = inspect.getsource(guard)
+			self.assertIn("get_installed_apps()", src, f"{app} guard lost the installed-apps precheck")
+			self.assertIn(f'"{app}" not in', src)
+			self.assertIn("frappe.AppNotInstalledError", src)

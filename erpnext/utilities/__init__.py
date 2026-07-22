@@ -77,10 +77,14 @@ def payment_app_import_guard():
 	# frappe/payments (marketplace/github). Origin: dokos!601 / 20ae5ad9f4.
 	gitlab_link = '<a href="https://gitlab.com/dokos/payments/">Gitlab</a>'  # @dokos
 	msg = _("payments app is not installed. Please install it from {0}").format(gitlab_link)
+
+	if "payments" not in frappe.get_installed_apps():
+		frappe.throw(msg, title=_("Missing Payments App"), exc=frappe.AppNotInstalledError)
+
 	try:
 		yield
 	except ImportError:
-		frappe.throw(msg, title=_("Missing Payments App"))
+		frappe.throw(msg, title=_("Missing Payments App"), exc=frappe.AppNotInstalledError)
 
 
 @contextmanager
@@ -90,7 +94,11 @@ def webshop_app_import_guard():
 	# has no webshop guard, so an upstream message-cleanup port deletes this whole block.
 	gitlab_link = '<a href="https://gitlab.com/dokos/webshop/">Gitlab</a>'  # @dokos
 	msg = _("Webshop app is not installed. Please install it from {0}").format(gitlab_link)
+
+	if "webshop" not in frappe.get_installed_apps():
+		frappe.throw(msg, title=_("Missing Webshop App"), exc=frappe.AppNotInstalledError)
+
 	try:
 		yield
 	except ImportError:
-		frappe.throw(msg, title=_("Missing Payments App"))
+		frappe.throw(msg, title=_("Missing Webshop App"), exc=frappe.AppNotInstalledError)
