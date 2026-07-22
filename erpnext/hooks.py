@@ -413,13 +413,24 @@ payment_reference_doctypes = {
 
 doc_events = {
 	"*": {
-		"validate": "erpnext.support.doctype.service_level_agreement.service_level_agreement.apply",
+		"validate": [
+			"erpnext.support.doctype.service_level_agreement.service_level_agreement.apply",
+			# @dokos: upstream also hooks
+			# transaction_deletion_record.check_for_running_deletion_job here — the
+			# "Transaction Deletion Record" doctype is deliberately removed in Dokos
+			# (commit cdba81bb4d), so that handler must NOT be registered: doc_events["*"]
+			# resolves on *every* document validate and would raise ModuleNotFoundError.
+			"erpnext.stock.doctype.company_restriction.company_restriction.validate_transaction_company",
+		],
 	},
 	tuple(period_closing_doctypes): {
 		"validate": "erpnext.accounts.doctype.accounting_period.accounting_period.validate_accounting_period_on_doc_save",
 	},
 	tuple(pre_submit_validation_doctypes): {
 		"validate": "erpnext.accounts.utils.pre_submit_validation",
+	},
+	("Item", "Customer", "Supplier"): {
+		"validate": "erpnext.stock.doctype.company_restriction.company_restriction.validate_allowed_companies",
 	},
 	"Stock Entry": {
 		"on_submit": "erpnext.stock.doctype.material_request.material_request.update_completed_and_requested_qty",

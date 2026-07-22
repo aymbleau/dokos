@@ -12,6 +12,18 @@ import frappe
 from erpnext.tests.utils import ERPNextTestSuite
 
 
+def iter_hook_strings(value):
+	"""Yield every string reachable from a hooks.py value (str / list / tuple / dict)."""
+	if isinstance(value, str):
+		yield value
+	elif isinstance(value, dict):
+		for item in value.values():
+			yield from iter_hook_strings(item)
+	elif isinstance(value, list | tuple | set | frozenset):
+		for item in value:
+			yield from iter_hook_strings(item)
+
+
 class TestDokosTransactionDeletionRecordRemoved(ERPNextTestSuite):
 	"""@dokos: the "Transaction Deletion Record" doctype is *deliberately removed* from
 	Dokos (commit cdba81bb4d "remove transaction deletion record file from Dokos"; the
@@ -42,6 +54,52 @@ class TestDokosTransactionDeletionRecordRemoved(ERPNextTestSuite):
 			"doctype -- the table does not exist in Dokos and the delete raises on every company "
 			"deletion (see commit cdba81bb4d).",
 		)
+
+	def test_hooks_do_not_reference_transaction_deletion_record(self):
+		# mode A (reverse drop), 3rd hit — PR #57352 (upstream company-restriction follow-up)
+		# turned `doc_events["*"]["validate"]` from a string into a list and, copying the
+		# upstream list wholesale, added
+		# `transaction_deletion_record.check_for_running_deletion_job`. `doc_events["*"]`
+		# resolves on *every* document validate, so with the module removed from Dokos this
+		# raises ModuleNotFoundError on saving anything at all — the site is unusable and even
+		# test discovery dies. Nothing under `erpnext/hooks.py` may name the removed module.
+		from erpnext import hooks
+
+		offenders = [
+			f"{hook_name} -> {value}"
+			for hook_name, value in vars(hooks).items()
+			if not hook_name.startswith("__")
+			for value in iter_hook_strings(value)
+			if "transaction_deletion_record" in value
+		]
+		self.assertEqual(
+			offenders,
+			[],
+			"@dokos: hooks.py must not reference the removed 'Transaction Deletion Record' "
+			f"module (commit cdba81bb4d) — found {offenders}",
+		)
+
+	def test_doc_events_handlers_are_importable(self):
+		# generalisation of the above: any hook handler pointing at a module Dokos removed
+		# (or a function a refactor renamed) only fails at runtime. `doc_events` is the worst
+		# offender because the "*" bucket runs on every save, so resolve them all up front.
+		from erpnext import hooks
+
+		for doctype, events in hooks.doc_events.items():
+			for event, handlers in events.items():
+				for handler in iter_hook_strings(handlers):
+					with self.subTest(doctype=doctype, event=event, handler=handler):
+						try:
+							target = frappe.get_attr(handler)
+						except Exception as e:
+							target = None
+							reason = f"{type(e).__name__}: {e}"
+						else:
+							reason = "not callable"
+						self.assertTrue(
+							callable(target),
+							f"doc_events[{doctype!r}][{event!r}] -> {handler} does not resolve ({reason})",
+						)
 
 	def test_transaction_deletion_record_controller_stays_removed(self):
 		# re-introduction guard: the orphan controller file must not come back.

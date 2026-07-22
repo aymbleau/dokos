@@ -237,6 +237,25 @@ Company-wise master restriction port (PR #57124) — marker-less clobbers on a 3
   Company Restriction hook does) — the string-rendering fix lives in Dodock             -> dodock
   frappe/tests/test_db_query.py
 
+Company-restriction follow-up port (PR #57352) — 3rd/4th hit of the same import & tail clobbers
+- hooks.py registers no handler under the removed 'Transaction Deletion Record' module
+  (the port copied upstream's doc_events["*"]["validate"] list wholesale, and that bucket
+  runs on *every* save → ModuleNotFoundError on saving anything)                    -> HERE
+  (TestDokosTransactionDeletionRecordRemoved)
+- every doc_events handler in hooks.py resolves to a callable (generalisation)       -> HERE
+  (TestDokosTransactionDeletionRecordRemoved)
+- hooks.py keeps the @dokos payment_reference_doctypes hook (payments app routes the
+  PaymentReferenceDocument protocol to Payment Request through it; the port deleted it
+  while rewriting the adjacent doc_events block — silent, no traceback)             -> HERE
+  (TestDokosStructuralGuards)
+- supplier.py/customer.py `from erpnext.crm.utils import CRMNote` (3rd drop)         -> HERE
+  (TestDokosStructuralGuards)
+- Item.validate keeps validate_allow_to_set_serial_batch() (2nd drop)               -> HERE
+  (TestDokosStructuralGuards)
+- buying.js / sales_common.js item_query filter objects keep the @dokos const + marker
+  (the port inlined a duplicate literal, orphaning the tagged const)   -> inline // @dokos in
+  erpnext/public/js/controllers/buying.js, erpnext/public/js/utils/sales_common.js
+
 Portal users → Contact link port (PR #57179) — 2nd hit of the CRMNote import clobber
 - supplier.py/customer.py top-level class bases stay bound at module level (the port
   rewrote the website_list_for_contact import and swallowed the adjacent

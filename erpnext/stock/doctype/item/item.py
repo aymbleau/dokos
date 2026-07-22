@@ -32,7 +32,6 @@ from erpnext.controllers.item_variant import (
 	make_variant_item_code,
 	validate_item_variant_attributes,
 )
-from erpnext.stock.doctype.company_restriction.company_restriction import validate_allowed_companies
 from erpnext.stock.doctype.item_default.item_default import ItemDefault
 from erpnext.stock.serial_batch_bundle import SerialBatchCreation
 from erpnext.stock.utils import get_valuation_method
@@ -257,7 +256,6 @@ class Item(Document):
 		self.validate_standard_cost_change()
 		self.validate_item_tax_net_rate_range()
 		self.validate_allow_to_set_serial_batch()
-		validate_allowed_companies(self)
 
 		# @dokos(start)
 		from erpnext.regional.france.taxes import warn_missing_item_tax_coverage
