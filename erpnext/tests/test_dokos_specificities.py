@@ -179,6 +179,11 @@ patches.txt integrity (port clobber hotspot, PR #56032)
 - dokos remove_invalid_navbar_items patch stays listed         -> HERE (TestDokosPatchesTxtIntegrity)
 - dokos set_submit_invoice_on_subscriptions patch stays listed (PR #56261) -> HERE (TestDokosPatchesTxtIntegrity)
 
+pyproject.toml dependencies (marker-less clobber hotspot, PR #57339)
+- dokos-only runtime deps stay declared (ofxtools/sepaxml/schwifty/pycountry/python-youtube) -> HERE (TestDokosPyprojectDependencies)
+- no duplicated distribution (symptom of a pasted upstream dependency block) -> HERE (TestDokosPyprojectDependencies)
+- googlemaps stays un-declared (@dokos: provided by Dodock)     -> HERE (TestDokosPyprojectDependencies)
+
 Workspace / desktop-icon fixtures (marker-less clobber hotspot, icon-port PR #56864)
 - Selling/Buying workspaces keep their dokos number cards       -> HERE (TestDokosWorkspaceFixtureIntegrity)
 - CRM/Support desktop icons stay visible; Accounting icon_type stays Link -> HERE (TestDokosWorkspaceFixtureIntegrity)
@@ -351,6 +356,7 @@ from erpnext.tests.dokos_specificities.bank_statement import (
 from erpnext.tests.dokos_specificities.build_integrity import (
 	TestDokosErpnextBundleImports,
 	TestDokosPatchesTxtIntegrity,
+	TestDokosPyprojectDependencies,
 	TestDokosWorkspaceFixtureIntegrity,
 )
 from erpnext.tests.dokos_specificities.controllers import (
@@ -463,6 +469,7 @@ __all__ = [
 	"TestDokosOpportunityItemDetails",
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPatchesTxtIntegrity",
+	"TestDokosPyprojectDependencies",
 	"TestDokosPaymentEntryExtras",
 	"TestDokosPaymentEntrySavepointPort",
 	"TestDokosPaymentOrderFromPurchaseInvoice",
