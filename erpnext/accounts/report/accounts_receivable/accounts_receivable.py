@@ -146,7 +146,7 @@ class ReceivablePayableReport:
 		for ple in self.ple_entries:
 			self.update_voucher_balance(ple)
 
-		delattr(self, "ple_entries")
+		self.discard_ple_entries()
 
 	def fetch_ple_in_unbuffered_cursor(self):
 		self.ple_entries = []
@@ -158,6 +158,15 @@ class ReceivablePayableReport:
 		# This is unavoidable. Initialization and allocation cannot happen in same loop
 		for ple in self.ple_entries:
 			self.update_voucher_balance(ple)
+		self.discard_ple_entries()
+
+	def discard_ple_entries(self):
+		# Upstream frees the fetched rows here to keep the report's memory flat.
+		# @dokos: Cash Flow Budget drives this report as a library and needs the raw
+		# entries afterwards (payment-age averaging), so let a caller opt out.
+		if self.filters.get("keep_ple_entries"):
+			return
+
 		delattr(self, "ple_entries")
 
 	def build_voucher_dict(self, ple):
@@ -653,6 +662,11 @@ class ReceivablePayableReport:
 	def get_future_payments(self):
 		if self.filters.show_future_payments:
 			self.future_payments = frappe._dict()
+			# @dokos: both queries below filter on party_type IN (self.party_type).
+			# An empty list renders as "IN ()", which is a SQL syntax error, so bail
+			# out when no Party Type matches the report's account_type.
+			if not self.party_type:
+				return
 			future_payments = list(self.get_future_payments_from_payment_entry())
 			future_payments += list(self.get_future_payments_from_journal_entry())
 			if future_payments:
