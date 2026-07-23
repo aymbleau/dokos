@@ -31,9 +31,13 @@ def on_update(doc: Supplier, method: str | None = None) -> None:
 def update_public_data(doc: Supplier) -> None:
 	meta = frappe.get_meta(doc.doctype)
 	if meta.has_field("siren_number"):
-		if doc.tax_id and not doc.get("siren_number"):
+		if doc.tax_id and doc.tax_id.startswith("FR") and not doc.get("siren_number"):
 			# @dokos: the derived SIREN used to be computed and dropped on the floor.
-			doc.siren_number = get_siren_from_tax_id(doc.tax_id)
+			# Only a French VAT number embeds a SIREN: deriving from any tax_id would
+			# poison non-French parties with a value the validation then refuses.
+			derived = get_siren_from_tax_id(doc.tax_id)
+			if is_valid_siren(derived):
+				doc.siren_number = derived
 		get_info_from_pappers(doc)
 
 
