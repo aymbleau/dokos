@@ -653,6 +653,38 @@ class TestSubscription(ERPNextTestSuite):
 		)
 		self.assertEqual(len(invoices), 4)
 
+	def test_net_total(self):
+		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
+		# includes taxes, so neither gives the actual recurring revenue. `net_total` is the
+		# simulated invoice's net total: after discounts, before taxes.
+		subscription = create_subscription(
+			**{"generate_invoice_before_payment": 1, "generate_invoice_at_period_start": 1}
+		)
+		self.assertEqual(subscription.total, 150)
+		self.assertEqual(subscription.net_total, 150)
+		self.assertEqual(subscription.grand_total, 150)
+
+		# a discount lowers net_total but leaves the plans total untouched
+		subscription.apply_additional_discount = "Net Total"
+		subscription.additional_discount_amount = 50
+		subscription.save()
+
+		self.assertEqual(subscription.total, 150)
+		self.assertEqual(subscription.net_total, 100)
+		self.assertEqual(subscription.grand_total, 100)
+
+		# taxes raise grand_total only -- net_total is what recurring-revenue reporting needs
+		subscription.tax_template = "_Test Sales Taxes and Charges Template - _TC"
+		subscription.save()
+
+		self.assertEqual(subscription.net_total, 100)
+		self.assertGreater(subscription.grand_total, subscription.net_total)
+
+		# and it matches the invoice the subscription actually generates
+		subscription.process()
+		invoice = frappe.get_last_doc("Sales Invoice", filters={"subscription": subscription.name})
+		self.assertEqual(invoice.net_total, subscription.net_total)
+
 
 def create_subscription(*args, **kwargs):
 	subscription = frappe.new_doc("Subscription")

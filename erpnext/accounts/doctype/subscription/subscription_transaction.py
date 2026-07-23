@@ -278,7 +278,13 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 
 		return invoice
 
-	def get_simulation(self) -> float | None:
+	def get_simulation(self) -> frappe._dict | None:
+		"""Return the totals of a simulated invoice for the current period.
+
+		``net_total`` is the tax-exclusive amount *after* item and additional discounts --
+		i.e. the actual recurring revenue -- while ``total`` (on the Subscription) is the raw
+		plans total before any discount.
+		"""
 		try:
 			invoice = self.create_invoice()
 			# Hack to avoid mandatory sales orders and delivery notes
@@ -286,7 +292,7 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 			invoice.update_stock = True
 			invoice._action = "save"
 			invoice.run_method("validate")
-			return invoice.grand_total
+			return frappe._dict(net_total=invoice.net_total, grand_total=invoice.grand_total)
 		except PartyDisabled:
 			if not SubscriptionStateManager(self.subscription).is_cancelled():
 				self.subscription.reload()
