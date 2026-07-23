@@ -363,6 +363,13 @@ TaxService extraction
 - set_taxes resolves the Tax Category template first, calls apply_shipping_rule() and falls
   back to append_taxes_from_item_tax_template() (the extraction kept only the is_default
   lookup and left the helper as dead code)                 -> HERE (TestDokosTaxServiceTaxCategory)
+
+Setup defaults (issue #669)
+- New sites seed Stock Settings.stock_uom with "Unit" ("Unité"), not upstream's "Nos";
+  the literal lives in both install_fixtures.update_stock_settings and
+  defaults_setup.set_default_settings                      -> HERE (TestDokosSetupDefaults)
+- uom_data.json still ships the "Unit" UOM the default points at -> HERE
+  (TestDokosSetupDefaults)
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -448,7 +455,10 @@ from erpnext.tests.dokos_specificities.projects import (
 )
 from erpnext.tests.dokos_specificities.regional import TestDokosFranceRegional
 from erpnext.tests.dokos_specificities.sales_mapping import TestDokosQuotationMapperFlagsArgs
-from erpnext.tests.dokos_specificities.setup import TestDokosTransactionDeletionRecordRemoved
+from erpnext.tests.dokos_specificities.setup import (
+	TestDokosSetupDefaults,
+	TestDokosTransactionDeletionRecordRemoved,
+)
 from erpnext.tests.dokos_specificities.stock import (
 	TestDokosBomStockAnalysis,
 	TestDokosPostgresZeroDivisorGuards,
@@ -520,6 +530,7 @@ __all__ = [
 	"TestDokosQuotationMapperFlagsArgs",
 	"TestDokosSalesOrderBundleRowChecks",
 	"TestDokosSalesOrderSubscription",
+	"TestDokosSetupDefaults",
 	"TestDokosShareLedgerPort",
 	"TestDokosShopFloorSubOperations",
 	"TestDokosStockEntryOverTransferGuard",
