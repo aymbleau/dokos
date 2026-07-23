@@ -82,6 +82,22 @@ class TestSirenNumber(ERPNextTestSuite):
 			"saving a duplicate SIREN must report the party already using it",
 		)
 
+	def test_foreign_tax_id_does_not_derive_a_siren(self):
+		# a US EIN like "04-1234567" is not a French VAT number: no SIREN must be derived
+		# from it, and the party must save without tripping the SIREN validation.
+		customer = make_customer("_Test SIREN Foreign Tax ID")
+		customer.tax_id = "04-1234567"
+		customer.insert()
+		self.assertFalse(customer.get("siren_number"))
+
+	def test_french_vat_with_invalid_siren_part_is_not_stored(self):
+		# an FR-prefixed tax_id whose SIREN part fails the Luhn check must be left alone
+		# instead of being stored and then refused.
+		customer = make_customer("_Test SIREN Invalid VAT")
+		customer.tax_id = "FR64123456789"
+		customer.insert()
+		self.assertFalse(customer.get("siren_number"))
+
 	def test_no_op_without_the_custom_field(self):
 		# non-French sites do not have siren_number at all; the has_field() guard must keep
 		# the validation silent rather than reading a field that isn't there.
