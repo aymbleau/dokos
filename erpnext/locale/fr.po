@@ -84777,3 +84777,39 @@ msgstr "{} {} n'affecte pas le compte bancaire {}"
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:250
 msgid "← Back"
 msgstr "← Retour"
+
+#: erpnext/selling/report/theoretical_vs_actual_margin/theoretical_vs_actual_margin.json
+msgid "Theoretical vs Actual Margin"
+msgstr "Marge théorique vs réelle"
+
+#: erpnext/selling/report/theoretical_vs_actual_margin/theoretical_vs_actual_margin.py:249
+msgid "Theoretical Cost"
+msgstr "Coût théorique"
+
+#: erpnext/selling/report/theoretical_vs_actual_margin/theoretical_vs_actual_margin.py:256
+msgid "Theoretical Margin"
+msgstr "Marge théorique"
+
+#: erpnext/selling/report/theoretical_vs_actual_margin/theoretical_vs_actual_margin.py:263
+msgid "Theoretical Margin %"
+msgstr "% de marge théorique"
+
+#: erpnext/selling/report/theoretical_vs_actual_margin/theoretical_vs_actual_margin.py:276
+msgid "Actual Margin"
+msgstr "Marge réelle"
+
+#: erpnext/selling/report/theoretical_vs_actual_margin/theoretical_vs_actual_margin.py:283
+msgid "Actual Margin %"
+msgstr "% de marge réelle"
+
+#: erpnext/selling/report/theoretical_vs_actual_margin/theoretical_vs_actual_margin.py:294
+msgid "Variance %"
+msgstr "% de variance"
+
+#: erpnext/selling/report/theoretical_vs_actual_margin/theoretical_vs_actual_margin.js:57
+msgid "Invoice Line"
+msgstr "Ligne de facture"
+
+#: erpnext/selling/report/theoretical_vs_actual_margin/theoretical_vs_actual_margin.py:168
+msgid "Not Set"
+msgstr "Non défini"
