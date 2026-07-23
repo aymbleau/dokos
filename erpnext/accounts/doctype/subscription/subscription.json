@@ -58,6 +58,7 @@
   "outstanding_amount",
   "column_break_bvzk",
   "total",
+  "net_total",
   "column_break_czaq",
   "grand_total",
   "state_section",
@@ -444,6 +445,14 @@
    "fieldtype": "Currency",
    "hidden": 1,
    "label": "Plans Total",
+   "read_only": 1
+  },
+  {
+   "description": "Recurring revenue for one billing period: after discounts, before taxes",
+   "fieldname": "net_total",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Net Total",
    "read_only": 1
   },
   {
