@@ -107,7 +107,9 @@ class TestCompanyRestriction(ERPNextTestSuite):
 		return email
 
 	def test_restriction_fields_require_permlevel_access(self):
-		customer = make_customer("_Test Permlevel Restricted Customer")
+		# @dokos: must go through make_restrictable_customer (see its comment) -- upstream's bare
+		# make_customer() helper leaves customer_group unset and cannot create a Customer here.
+		customer = self.make_restrictable_customer("_Test Permlevel Restricted Customer")
 		self.restrict_to_companies("Customer", customer, ["_Test Company"])
 
 		sales_user = self.make_user_with_roles("test_company_restriction_sales@example.com", ["Sales User"])
