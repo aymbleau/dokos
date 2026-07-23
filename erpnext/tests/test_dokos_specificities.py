@@ -21,6 +21,9 @@ Accounting / GL
 - hooks.py branding (source_link + dokos_logo.svg app_logo_url) -> HERE (TestDokosStructuralGuards)
 - hooks.py after_migrate (pappers Public Information tab)   -> HERE (TestDokosStructuralGuards)
 - Manufacturing DocTypes keep restrict_to_domain in their .json (commit 8821db8aa8) -> HERE (TestDokosDoctypeDomainRestriction)
+- Company Restrictions block stays permlevel-1 on Item/Customer/Supplier, granted to the
+  master-manager role only (no legacy Sales User level-1 read row)  -> HERE
+  (TestDokosCompanyRestrictionPermlevel)
 - update_cost_center skips number validation on merge       -> HERE (TestDokosCostCenterMerge)
 - validate_accounting_journals() wired into JE.validate()   -> HERE (TestDokosJournalEntryServiceExtraction)
 - JE reference validator keeps _() i18n wrappers (FR)       -> HERE (TestDokosJournalEntryServiceExtraction)
@@ -466,6 +469,7 @@ from erpnext.tests.dokos_specificities.stock import (
 	TestDokosStockEntryQualityInspection,
 )
 from erpnext.tests.dokos_specificities.structural import (
+	TestDokosCompanyRestrictionPermlevel,
 	TestDokosDoctypeDomainRestriction,
 	TestDokosStructuralGuards,
 )
@@ -494,6 +498,7 @@ __all__ = [
 	"TestDokosBankTransactionRewriteIntegrity",
 	"TestDokosBomStockAnalysis",
 	"TestDokosCompanyFranceRegionalReset",
+	"TestDokosCompanyRestrictionPermlevel",
 	"TestDokosCostCenterMerge",
 	"TestDokosDownPayment",
 	"TestDokosErpnextBundleImports",
