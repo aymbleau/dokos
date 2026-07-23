@@ -1760,6 +1760,116 @@ def _get_payment_requests_for_reference(reference_doctype: str, reference_name: 
 	)
 
 
+# Fields surfaced from a Payment Session Log to power the payment-collection timeline. Kept to the
+# gateway-agnostic columns of the v2 controller contract, so one renderer covers every gateway.
+_SESSION_TIMELINE_FIELDS = (  # @dokos
+	"name",
+	"correlation_id",
+	"status",
+	"terminal",
+	"escalated",
+	"flow_type",
+	"payment_gateway",
+	"gateway_reference",
+	"gateway_charge_id",
+	"amount",
+	"currency",
+	"payment_entry",
+	"next_poll_at",
+	"poll_attempts",
+	"error",
+	"creation",
+	"reference_docname",
+)
+
+
+def _humanize_session_error(raw_error) -> str | None:  # @dokos
+	"""Best-effort human message from a Payment Session Log's ``error`` JSON.
+
+	Each v2 gateway stores its error in its own shape; we only read the keys they tend to share, so
+	the timeline can show something readable without a per-gateway translation layer. Returns None
+	when nothing usable is found (the timeline then falls back to the failing log line's message).
+	"""
+	if not raw_error:
+		return None
+	try:
+		data = frappe.parse_json(raw_error)
+	except Exception:
+		return raw_error[:200] if isinstance(raw_error, str) else None
+
+	if isinstance(data, str):
+		return data
+	if isinstance(data, dict):
+		for key in ("message", "error_message", "detail", "reason"):
+			value = data.get(key)
+			if isinstance(value, str) and value.strip():
+				return value
+		nested = data.get("error")
+		if isinstance(nested, str) and nested.strip():
+			return nested
+		if isinstance(nested, dict) and isinstance(nested.get("message"), str):
+			return nested["message"]
+	return None
+
+
+def _get_session_events(session_names: list[str]) -> dict[str, list]:  # @dokos
+	events = frappe.get_all(
+		"Payment Session Log Line",
+		filters={"parent": ["in", session_names]},
+		fields=["parent", "timestamp", "from_status", "to_status", "source", "message"],
+		order_by="timestamp asc, idx asc",
+	)
+	grouped: dict[str, list] = {}
+	for event in events:
+		grouped.setdefault(event.parent, []).append(event)
+	return grouped
+
+
+def _get_escalated_issues(session_names: list[str]) -> dict[str, str]:  # @dokos
+	if not session_names:
+		return {}
+	issues = frappe.get_all(
+		"Payment Reconciliation Issue",
+		filters={"payment_session_log": ["in", session_names]},
+		fields=["name", "payment_session_log"],
+	)
+	return {issue.payment_session_log: issue.name for issue in issues}
+
+
+def _get_payment_sessions_for_reference(payment_request_names: list[str]):  # @dokos
+	"""Every payment attempt (Payment Session Log) behind the given payment requests.
+
+	``frappe.get_all`` is deliberate: the payment-collection section is shown to anyone who can read
+	the invoice, whereas Payment Session Log is a System-Manager doctype. The invoice already gates
+	access to its own payment history, so the log is read on its behalf here.
+	"""
+	if not payment_request_names:
+		return []
+
+	sessions = frappe.get_all(
+		"Payment Session Log",
+		filters={
+			"reference_doctype": "Payment Request",
+			"reference_docname": ["in", payment_request_names],
+		},
+		fields=list(_SESSION_TIMELINE_FIELDS),
+		order_by="creation desc",
+	)
+	if not sessions:
+		return []
+
+	events_by_session = _get_session_events([s.name for s in sessions])
+	issues_by_session = _get_escalated_issues([s.name for s in sessions if s.escalated])
+
+	for session in sessions:
+		session["events"] = events_by_session.get(session.name, [])
+		session["error_message"] = _humanize_session_error(session.pop("error", None))
+		session["reconciliation_issue"] = issues_by_session.get(session.name)
+		session["reference"] = session.get("gateway_charge_id") or session.get("gateway_reference")
+
+	return sessions
+
+
 @frappe.whitelist()
 def get_payment_request_context(reference_doctype: str, reference_name: str):  # @dokos
 	"""Single round-trip powering the "Request Payment" drawer and lifecycle section.
@@ -1772,7 +1882,7 @@ def get_payment_request_context(reference_doctype: str, reference_name: str):  #
 	target_doctype, target_name = resolve_payment_reference(reference_doctype, reference_name)
 	if not target_doctype:
 		# Subscription with no invoice/order yet — nothing to request against.
-		return {"eligible": False, "payment_requests": []}
+		return {"eligible": False, "payment_requests": [], "payment_sessions": []}
 
 	ref_doc = frappe.get_doc(target_doctype, target_name)
 	amount_due = get_amount(ref_doc)
@@ -1787,6 +1897,8 @@ def get_payment_request_context(reference_doctype: str, reference_name: str):  #
 		"Accounts Settings", "fetch_payment_schedule_in_payment_request"
 	)
 
+	payment_requests = _get_payment_requests_for_reference(target_doctype, target_name)
+
 	return {
 		"eligible": True,
 		"reference_doctype": target_doctype,
@@ -1800,7 +1912,8 @@ def get_payment_request_context(reference_doctype: str, reference_name: str):  #
 		"has_schedules": bool(available_schedules) and bool(fetch_schedules),
 		"default_print_format": frappe.get_meta(target_doctype).default_print_format or "Standard",
 		"can_create": frappe.has_permission("Payment Request", "create"),
-		"payment_requests": _get_payment_requests_for_reference(target_doctype, target_name),
+		"payment_requests": payment_requests,
+		"payment_sessions": _get_payment_sessions_for_reference([pr.name for pr in payment_requests]),
 	}
 
 
