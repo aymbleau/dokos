@@ -128,21 +128,31 @@ erpnext.selling.QuotationController = class QuotationController extends erpnext.
 		}
 
 		if (doc.docstatus == 1 && !["Lost", "Ordered"].includes(doc.status)) {
-			if (
-				frappe.model.can_create("Sales Order") &&
-				(frappe.boot.sysdefaults.allow_sales_order_creation_for_expired_quotation ||
+			if (frappe.model.can_create("Sales Order")) {
+				// @dokos: an expired quotation used to render no "Sales Order" button at all,
+				// leaving no clue that a Selling Settings option lifts the restriction (#656).
+				// Show it either way and explain on click, instead of silently hiding it.
+				const can_order =
+					frappe.boot.sysdefaults.allow_sales_order_creation_for_expired_quotation ||
 					!doc.valid_till ||
-					frappe.datetime.get_diff(doc.valid_till, frappe.datetime.get_today()) >= 0)
-			) {
-				this.frm.add_custom_button(__("Sales Order"), () => this.make_sales_order(), __("Create"));
+					frappe.datetime.get_diff(doc.valid_till, frappe.datetime.get_today()) >= 0;
+
+				this.frm.add_custom_button(
+					__("Sales Order"),
+					() => (can_order ? this.make_sales_order() : this.show_expired_quotation_message()),
+					__("Create")
+				);
 				cur_frm.page.set_inner_btn_group_as_primary(__("Create"));
-				this.frm.add_custom_button(__("Update Items"), () => {
-					erpnext.utils.update_child_items({
-						frm: this.frm,
-						child_docname: "items",
-						cannot_add_row: false,
+
+				if (can_order) {
+					this.frm.add_custom_button(__("Update Items"), () => {
+						erpnext.utils.update_child_items({
+							frm: this.frm,
+							child_docname: "items",
+							cannot_add_row: false,
+						});
 					});
-				});
+				}
 			}
 
 			if (doc.status !== "Ordered" && this.frm.has_perm("write")) {
@@ -188,6 +198,22 @@ erpnext.selling.QuotationController = class QuotationController extends erpnext.
 		}
 
 		this.toggle_reqd_lead_customer();
+	}
+
+	// @dokos (#656): mirrors erpnext.selling.doctype.quotation.mapper.expired_quotation_message
+	// -- same msgids, so one translation covers both the server throw and this dialog.
+	show_expired_quotation_message() {
+		frappe.msgprint({
+			title: __("Quotation Expired"),
+			indicator: "orange",
+			message:
+				__("Validity period of this quotation has ended.") +
+				"<br><br>" +
+				__("To create a Sales Order from an expired quotation anyway, enable {0} in {1}.", [
+					`<b>${__("Allow Sales Order Creation For Expired Quotation")}</b>`,
+					`<a href="/app/selling-settings"><b>${__("Selling Settings")}</b></a>`,
+				]),
+		});
 	}
 
 	make_sales_order() {

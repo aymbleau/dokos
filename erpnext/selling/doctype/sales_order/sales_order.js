@@ -1253,6 +1253,16 @@ erpnext.selling.SalesOrderController = class SalesOrderController extends erpnex
 			this.frm.add_custom_button(
 				__("Quotation"),
 				function () {
+					// @dokos (#656): the mapper refuses expired quotations unless the Selling
+					// Settings option is on. Keep them out of the picker rather than letting the
+					// user select one and get a throw behind the "in progress" freeze dialog.
+					// (A quotation whose validity ended today is only flagged "Expired" by the
+					// daily scheduler; that one still gets the explanatory message server-side.)
+					const excluded_statuses = ["Lost", "Ordered"];
+					if (!frappe.boot.sysdefaults.allow_sales_order_creation_for_expired_quotation) {
+						excluded_statuses.push("Expired");
+					}
+
 					let d = erpnext.utils.map_current_doc({
 						method: "erpnext.selling.doctype.quotation.mapper.make_sales_order",
 						source_doctype: "Quotation",
@@ -1269,7 +1279,7 @@ erpnext.selling.SalesOrderController = class SalesOrderController extends erpnex
 						get_query_filters: {
 							company: me.frm.doc.company,
 							docstatus: 1,
-							status: ["not in", ["Lost", "Ordered"]],
+							status: ["not in", excluded_statuses],
 						},
 						allow_child_item_selection: true,
 						child_fieldname: "items",
