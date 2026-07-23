@@ -694,6 +694,11 @@ def make_sales_invoice(
 					# (qty - delivered_qty); without it a DN made from this SI re-ships
 					# everything that was already delivered.
 					"delivered_qty": "delivered_qty",  # @dokos
+					# @dokos: valuation_rate is no_copy on Sales Order Item (a duplicated SO
+					# refetches it), but the invoice must inherit the order's theoretical
+					# cost snapshot; set_gross_profit only overwrites it with the actual
+					# incoming_rate when a stock movement exists (#666)
+					"valuation_rate": "valuation_rate",  # @dokos
 				},
 				"postprocess": update_item,
 				"condition": lambda doc: (

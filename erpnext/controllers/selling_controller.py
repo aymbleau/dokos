@@ -808,7 +808,12 @@ class SellingController(StockController):
 	def set_gross_profit(self):
 		if self.doctype in ["Sales Order", "Quotation", "Sales Invoice"]:
 			for item in self.items:
-				if self.doctype == "Sales Invoice":  # @dokos: standardize fields between documents
+				if self.doctype == "Sales Invoice" and (
+					self.get("update_stock") or item.get("dn_detail") or flt(item.incoming_rate)
+				):
+					# @dokos: mirror the actual stock cost only when one exists (update_stock,
+					# DN-linked row, internal transfer); otherwise keep the theoretical
+					# valuation_rate inherited from the Sales Order (#666)
 					item.valuation_rate = item.incoming_rate
 
 				gross_profit_calculation_rule = (
