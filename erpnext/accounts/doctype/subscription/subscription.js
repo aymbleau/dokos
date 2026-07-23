@@ -444,6 +444,12 @@ function render_subscription_overview(frm) {
 				</div>
 
 				<div class="dk-overview-card">
+					<div class="dk-card-header">${__("Net Total")}</div>
+					<div class="dk-card-body dk-amount">${curr(frm.doc.net_total)}</div>
+					<div class="dk-card-sub">${__("After discounts, before taxes")}</div>
+				</div>
+
+				<div class="dk-overview-card">
 					<div class="dk-card-header">${__("Grand Total")}</div>
 					<div class="dk-card-body dk-amount dk-amount-grand">${curr(frm.doc.grand_total)}</div>
 					<div class="dk-card-sub">${__("Per billing period")}</div>

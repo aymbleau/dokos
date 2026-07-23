@@ -70,6 +70,7 @@ class Subscription(Document):
 		invoicing_day: DF.Int
 		mode_of_payment: DF.Link | None
 		naming_series: DF.Literal["ACC-SUB-.YYYY.-.#####"]
+		net_total: DF.Currency
 		no_automatic_payment: DF.Check
 		order_generation_days_before_period: DF.Int
 		outstanding_amount: DF.Currency
@@ -140,7 +141,14 @@ class Subscription(Document):
 		self.total = SubscriptionPlansManager(self).get_plans_total()
 
 	def calculate_grand_total(self) -> None:
-		self.grand_total = SubscriptionInvoiceGenerator(self).get_simulation() or 0.0
+		"""Set net_total (excl. tax, after discounts) and grand_total (incl. tax).
+
+		Both come from a single simulated invoice: the simulation validates a full Sales
+		Invoice, so it must not run twice per save.
+		"""
+		simulation = SubscriptionInvoiceGenerator(self).get_simulation() or frappe._dict()
+		self.net_total = flt(simulation.get("net_total"))
+		self.grand_total = flt(simulation.get("grand_total"))
 
 	def calculate_discounts(self) -> None:
 		if not self.apply_additional_discount:
@@ -204,7 +212,7 @@ class Subscription(Document):
 		except Exception:
 			frappe.log_error(_("Subscription update error for subscription {0}").format(self.name))
 
-	def generate_sales_invoice_upfront(self, sales_order: "SalesOrder") -> None:
+	def generate_sales_invoice_upfront(self, sales_order: SalesOrder) -> None:
 		if flt(sales_order.per_billed) >= 100.0:
 			return
 
@@ -218,13 +226,13 @@ class Subscription(Document):
 		self.generate_invoice(sales_order)
 		SubscriptionStateManager(self).set_status()
 
-	def generate_sales_order(self) -> "SalesOrder":
+	def generate_sales_order(self) -> SalesOrder:
 		if not (sales_order := self.get_state_value("sales_order")):
 			return SubscriptionSalesOrderGenerator(self).create_sales_order()
 
 		return frappe.get_doc("Sales Order", sales_order)  # type: ignore
 
-	def generate_invoice(self, sales_order: "SalesOrder") -> "SalesInvoice" | None:
+	def generate_invoice(self, sales_order: SalesOrder) -> SalesInvoice | None:
 		if sales_invoice := self.get_state_value("sales_invoice"):
 			return sales_invoice
 
@@ -378,12 +386,11 @@ def update_grand_total() -> None:
 	)
 	for subscription in subscriptions:
 		sub: Subscription = frappe.get_doc("Subscription", subscription.get("name"))  # type: ignore
-		previous_total = sub.total
-		previous_grand_total = sub.grand_total
+		previous_totals = (sub.total, sub.net_total, sub.grand_total)
 		sub.run_method("calculate_total")
 		sub.run_method("calculate_grand_total")
 		sub.run_method("calculate_discounts")
-		if previous_total != sub.total or previous_grand_total != sub.grand_total:
+		if previous_totals != (sub.total, sub.net_total, sub.grand_total):
 			sub.save()
 
 
@@ -583,7 +590,7 @@ def get_subscriptions_list(
 		return []
 
 
-def update_subscription_state(doc: "SalesInvoice", method: str | None = None) -> None:
+def update_subscription_state(doc: SalesInvoice, method: str | None = None) -> None:
 	if doc.subscription:
 		subscription: Subscription = frappe.get_doc("Subscription", doc.subscription)  # type: ignore
 		if (
