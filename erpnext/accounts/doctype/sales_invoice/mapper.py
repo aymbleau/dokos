@@ -568,10 +568,11 @@ def create_invoice_discounting(source_name: str, target_doc: str | dict | Docume
 
 @frappe.whitelist()
 def create_dunning(
-	source_name: str, target_doc: str | dict | Document | None = None, ignore_permissions: bool = False
+	source_name: str, target_doc: str | dict | Document | None = None, args: str | dict | None = None
 ):
-	# `map_docs` (multi-select "Fetch Overdue Payments" flow) passes the dialog payload as the
-	# 3rd positional arg, so this slot must be `args`, not `ignore_permissions`.
+	# @dokos: `map_docs` (multi-select "Fetch Overdue Payments" flow) passes the dialog payload as
+	# the 3rd positional arg, so this slot must be `args`, not upstream's `ignore_permissions`
+	# (see 8601496857) — a bool annotation makes strict whitelist validation reject the dict.
 	args = frappe.parse_json(args) if args else {}
 	filtered_children = args.get("filtered_children") or []
 
