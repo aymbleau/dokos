@@ -835,3 +835,126 @@ class TestProductBundleCost(ERPNextTestSuite):
 		# of A, so A's cost = leaf (40) + B's cost, and B's cost = leaf (40) + (broken A -> 0).
 		out = get_supplier_cost(out)
 		self.assertEqual(flt(out.get("supplier_unit_cost_price")), 80)
+
+
+# ---------------------------------------------------------------------------
+# Sales Invoice valuation_rate guard (theoretical vs actual cost)
+# ---------------------------------------------------------------------------
+
+
+class TestSalesInvoiceValuationRateGuard(ERPNextTestSuite):
+	"""valuation_rate on a Sales Invoice must only mirror incoming_rate when an
+	actual stock cost exists (update_stock, DN-linked row, internal transfer).
+
+	Otherwise the theoretical valuation_rate inherited from the Sales Order used
+	to be zeroed on validate (incoming_rate stays 0 without stock movement).
+	"""
+
+	def _stocked_item(self, item_name, cost, qty=10):
+		item = make_item(item_name, {"is_stock_item": 1})
+		make_stock_entry(item_code=item.name, qty=qty, rate=cost, target=WAREHOUSE)
+		return item
+
+	def _clear_stock(self, item_code):
+		"""Issue any leftover stock so reruns on the same site start from qty 0."""
+		actual_qty = frappe.db.get_value(
+			"Bin", {"item_code": item_code, "warehouse": WAREHOUSE}, "actual_qty"
+		)
+		if flt(actual_qty) > 0:
+			make_stock_entry(item_code=item_code, qty=actual_qty, source=WAREHOUSE)
+
+	def test_theoretical_valuation_rate_survives_si_from_so(self):
+		"""An SI made from an SO without update_stock keeps the SO's theoretical cost."""
+		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		item = self._stocked_item("_Test VR Guard SO Item", cost=100)
+
+		so = make_sales_order(item_code=item.name, qty=2, rate=300, warehouse=WAREHOUSE)
+		self.assertAlmostEqual(so.items[0].valuation_rate, 100, delta=0.01)
+
+		si = make_sales_invoice(so.name)
+		si.insert()
+
+		item_row = si.items[0]
+		self.assertFalse(si.update_stock)
+		self.assertFalse(flt(item_row.incoming_rate))
+		# The theoretical cost snapshot from the SO must survive validate
+		self.assertAlmostEqual(item_row.valuation_rate, 100, delta=0.01)
+		self.assertAlmostEqual(item_row.unit_cost_price, 100, delta=0.01)
+		self.assertAlmostEqual(item_row.gross_profit, (300 - 100) * 2, delta=0.1)
+
+	def test_actual_cost_still_mirrored_with_update_stock(self):
+		"""With update_stock, valuation_rate keeps mirroring the actual stock cost."""
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		item = self._stocked_item("_Test VR Guard Stock SI Item", cost=100)
+
+		si = create_sales_invoice(
+			item=item.name,
+			rate=300,
+			qty=1,
+			update_stock=1,
+			warehouse=WAREHOUSE,
+			do_not_submit=True,
+		)
+
+		item_row = si.items[0]
+		self.assertGreater(flt(item_row.incoming_rate), 0)
+		self.assertEqual(item_row.valuation_rate, item_row.incoming_rate)
+
+	def test_standalone_si_without_stock_keeps_manual_valuation_rate(self):
+		"""A non-update_stock SI keeps a manually set valuation_rate and uses it as cost."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 300,
+					"stock_uom_rate": 300,
+					"gross_profit_calculation_rule": "Valuation Rate",
+					"valuation_rate": 100,
+					"incoming_rate": 0,  # both keys set: bypass the helper's mirroring
+				}
+			]
+		)
+		si.set_gross_profit()
+
+		item_row = si.items[0]
+		self.assertEqual(item_row.valuation_rate, 100)  # not zeroed by incoming_rate
+		self.assertEqual(item_row.unit_cost_price, 100)
+		expected = flt((300 - 100) * 1, si.precision("amount", item_row))
+		self.assertEqual(item_row.gross_profit, expected)
+
+	def test_update_stock_actual_cost_diverges_from_theoretical(self):
+		"""Theoretical cost (SO snapshot) and actual cost (stock ledger) coexist on the SI.
+
+		The stock is replaced at a higher cost between order and invoice:
+		valuation_rate reflects the actual cost while unit_cost_price / gross_profit
+		keep the theoretical basis carried over from the Sales Order.
+		"""
+		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		item = make_item("_Test VR Guard Variance Item", {"is_stock_item": 1})
+		self._clear_stock(item.name)
+		make_stock_entry(item_code=item.name, qty=10, rate=100, target=WAREHOUSE)
+
+		so = make_sales_order(item_code=item.name, qty=1, rate=300, warehouse=WAREHOUSE)
+		self.assertAlmostEqual(so.items[0].valuation_rate, 100, delta=0.01)
+		self.assertAlmostEqual(so.items[0].unit_cost_price, 100, delta=0.01)
+
+		# Replace the whole stock at a higher cost after the order was taken
+		make_stock_entry(item_code=item.name, qty=10, source=WAREHOUSE)
+		make_stock_entry(item_code=item.name, qty=10, rate=150, target=WAREHOUSE)
+
+		si = make_sales_invoice(so.name)
+		si.update_stock = 1
+		si.insert()
+
+		item_row = si.items[0]
+		# Actual cost from the stock ledger
+		self.assertAlmostEqual(item_row.incoming_rate, 150, delta=0.01)
+		self.assertEqual(item_row.valuation_rate, item_row.incoming_rate)
+		# Theoretical basis from the SO is preserved and still drives the margin
+		self.assertAlmostEqual(item_row.unit_cost_price, 100, delta=0.01)
+		self.assertAlmostEqual(item_row.gross_profit, (300 - 100) * 1, delta=0.1)
