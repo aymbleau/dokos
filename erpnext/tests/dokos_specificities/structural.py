@@ -7,6 +7,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
 import inspect
 import os
+from typing import ClassVar
 
 import frappe
 
@@ -486,4 +487,63 @@ class TestDokosDoctypeDomainRestriction(ERPNextTestSuite):
 				domain,
 				f"@dokos: {doctype}.json lost restrict_to_domain={domain!r} "
 				"(doctype-restricted-to-domain feature, commit 8821db8aa8)",
+			)
+
+
+class TestDokosCompanyRestrictionPermlevel(ERPNextTestSuite):
+	"""The company-restriction fields (``restrict_to_companies`` / ``allowed_companies``
+	and their section) are gated behind **permlevel 1** on the three restrictable masters,
+	and the only level-1 grant is that master's manager role.
+
+	Two things this guards, neither of which can carry an inline ``@dokos`` marker because
+	they live in DocType JSON:
+
+	* the ``permlevel`` keys themselves -- a re-export of item/customer/supplier.json on a
+	  stock bench drops them silently and every Sales/Purchase/Stock user regains write
+	  access to the restriction (same clobber class as ``restrict_to_domain`` above);
+	* the *absence* of a level-1 row for any non-manager role. Customer historically
+	  carried ``{"permlevel": 1, "read": 1, "role": "Sales User"}`` -- a leftover from when
+	  other fields were level-1. It was dropped so visibility is uniform across the three
+	  masters; upstream still ships it, so any re-import brings it back and re-exposes the
+	  restriction to plain Sales Users.
+	"""
+
+	# doctype dir -> (module, the single role allowed at permlevel 1)
+	GUARDED: ClassVar[dict] = {
+		("stock", "item"): "Item Manager",
+		("selling", "customer"): "Sales Master Manager",
+		("buying", "supplier"): "Purchase Master Manager",
+	}
+	RESTRICTION_FIELDS = ("company_restrictions_section", "restrict_to_companies", "allowed_companies")
+
+	def _schema(self, module, doctype):
+		import json
+
+		path = frappe.get_app_path("erpnext", module, "doctype", doctype, f"{doctype}.json")
+		with open(path) as f:
+			return json.load(f)
+
+	def test_restriction_fields_are_permlevel_1(self):
+		for (module, doctype), _role in self.GUARDED.items():
+			schema = self._schema(module, doctype)
+			fields = {df["fieldname"]: df for df in schema["fields"]}
+			for fieldname in self.RESTRICTION_FIELDS:
+				self.assertIn(fieldname, fields, f"{doctype}.json lost the {fieldname} field")
+				self.assertEqual(
+					fields[fieldname].get("permlevel"),
+					1,
+					f"@dokos: {doctype}.json lost permlevel=1 on {fieldname} -- the company "
+					"restriction is writable by every level-0 role again",
+				)
+
+	def test_only_the_master_manager_role_has_permlevel_1(self):
+		for (module, doctype), role in self.GUARDED.items():
+			schema = self._schema(module, doctype)
+			level_1 = {perm["role"] for perm in schema["permissions"] if perm.get("permlevel") == 1}
+			self.assertEqual(
+				level_1,
+				{role},
+				f"@dokos: {doctype}.json must grant permlevel 1 to {role!r} and to no other "
+				f"role (found {sorted(level_1)}) -- an extra level-1 row re-exposes the "
+				"company restriction fields",
 			)
