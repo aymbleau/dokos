@@ -462,6 +462,15 @@ class TestQuotation(ERPNextTestSuite):
 
 		self.assertRaises(frappe.ValidationError, make_sales_order, quotation.name)
 
+		# @dokos (#656): the refusal must name the option that lifts it and link to where it
+		# lives, otherwise an expired quotation is a dead end with no way forward.
+		with self.assertRaises(frappe.ValidationError) as raised:
+			make_sales_order(quotation.name)
+
+		message = str(raised.exception)
+		self.assertIn("Allow Sales Order Creation For Expired Quotation", message)
+		self.assertIn("/app/selling-settings", message)
+
 		frappe.db.set_single_value("Selling Settings", "allow_sales_order_creation_for_expired_quotation", 1)
 
 		make_sales_order(quotation.name)
