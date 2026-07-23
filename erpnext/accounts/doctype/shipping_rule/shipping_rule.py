@@ -30,15 +30,23 @@ NOT_APPLICABLE = "not applicable"
 
 SALES_DOCTYPES = ["Quotation", "Sales Order", "Delivery Note", "Sales Invoice", "POS Invoice"]
 
+		from erpnext.accounts.doctype.shipping_rule_condition.shipping_rule_condition import (
+			ShippingRuleCondition,
+		)
+		from erpnext.accounts.doctype.shipping_rule_country.shipping_rule_country import ShippingRuleCountry
 
-class ShippingRule(Document):
-	label: str
-	shipping_rule_type: Literal["Selling", "Buying"]
-	calculate_based_on: Literal["Fixed", "Net Total", "Net Weight", "Custom Formula"]
-	shipping_amount: float
-	conditions: list
-	countries: list
-	custom_formula: str
+		account: DF.Link
+		calculate_based_on: DF.Literal["Fixed", "Net Total", "Net Weight"]
+		company: DF.Link
+		conditions: DF.Table[ShippingRuleCondition]
+		cost_center: DF.Link | None
+		countries: DF.Table[ShippingRuleCountry]
+		disabled: DF.Check
+		label: DF.Data
+		project: DF.Link | None
+		shipping_amount: DF.Currency
+		shipping_rule_type: DF.Literal["Selling", "Buying"]
+	# end: auto-generated types
 
 	def validate(self):
 		if self.shipping_rule_type != "Selling":
