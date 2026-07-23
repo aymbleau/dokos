@@ -194,6 +194,81 @@ class TestSetGrossProfit(ERPNextTestSuite):
 		expected = flt((500 - 200) * 1, si.precision("amount", item))
 		self.assertEqual(item.gross_profit, expected)  # 300
 
+	# --- base_unit_cost_price is authoritative --------------------------------
+
+	def test_explicit_zero_base_unit_cost_price_yields_full_margin(self):
+		"""A base_unit_cost_price explicitly set to 0 must NOT fall back to the rule field.
+
+		Regression: a falsy guard replaced a 0 cost with the valuation rate, so the
+		markup was not 100% (quotation DE-2607-474, row POSE16).
+		"""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 300,
+					"stock_uom_rate": 300,
+					"gross_profit_calculation_rule": "Valuation Rate",
+					"valuation_rate": 150,  # must NOT be used as fallback
+					"base_unit_cost_price": 0,
+				}
+			]
+		)
+		si.set_gross_profit()
+		item = si.items[0]
+
+		self.assertEqual(item.unit_cost_price, 0.0)
+		self.assertEqual(item.gross_profit, flt(300 * 1, si.precision("amount", item)))
+
+		si.set_profit_margins()
+		self.assertEqual(item.markup_percentage, 100.0)
+		self.assertEqual(item.gross_profit_percentage, 0.0)  # no cost basis → reset
+
+	def test_base_unit_cost_price_derives_unit_cost_price(self):
+		"""unit_cost_price is re-derived server-side as base + additional costs."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 500,
+					"stock_uom_rate": 500,
+					"base_unit_cost_price": 100,
+					"additional_costs_amount": 20,
+					"valuation_rate": 999,  # should be ignored
+				}
+			]
+		)
+		si.set_gross_profit()
+		item = si.items[0]
+
+		self.assertEqual(item.unit_cost_price, 120.0)
+		self.assertEqual(item.gross_profit, flt((500 - 120) * 1, si.precision("amount", item)))
+
+	def test_base_unit_cost_price_heals_stale_unit_cost_price(self):
+		"""A stale persisted unit_cost_price is overwritten from base_unit_cost_price.
+
+		Simulates a row saved while the falsy-fallback bug was live: base 0 but
+		unit_cost_price persisted as the valuation rate.
+		"""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 300,
+					"stock_uom_rate": 300,
+					"valuation_rate": 150,
+					"base_unit_cost_price": 0,
+					"unit_cost_price": 150,  # stale value from the buggy fallback
+				}
+			]
+		)
+		si.set_gross_profit()
+		si.set_profit_margins()
+		item = si.items[0]
+
+		self.assertEqual(item.unit_cost_price, 0.0)
+		self.assertEqual(item.markup_percentage, 100.0)
+
 	# --- Sales Invoice cost field invariant -----------------------------------
 
 	def test_si_incoming_rate_equals_valuation_rate(self):

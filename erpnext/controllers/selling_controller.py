@@ -805,7 +805,12 @@ class SellingController(StockController):
 				)  # @dokos
 
 				unit_cost_price = 0.0
-				if item.get("unit_cost_price"):
+				if item.get("base_unit_cost_price") is not None:
+					# @dokos: an explicitly set base cost (including 0) is authoritative — mirror
+					# JS calculate_cost_price (unit = base + additional costs)
+					unit_cost_price = flt(item.base_unit_cost_price) + flt(item.get("additional_costs_amount"))
+					item.unit_cost_price = unit_cost_price
+				elif item.get("unit_cost_price") is not None:
 					unit_cost_price = item.get("unit_cost_price")
 				elif item.get(gross_profit_calculation_field):
 					unit_cost_price = item.get(gross_profit_calculation_field)

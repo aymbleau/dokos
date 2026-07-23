@@ -830,7 +830,9 @@ erpnext.sales_common = {
 					return;
 				}
 
-				const cost = flt(item.unit_cost_price) || flt(item.valuation_rate);
+				// @dokos: an explicit 0 cost is a real cost — only fall back when the field was never set
+				const cost =
+					item.unit_cost_price == null ? flt(item.valuation_rate) : flt(item.unit_cost_price);
 				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
 				item.gross_profit = flt((rate - cost) * flt(item.stock_qty), precision("amount", item));
 				// @dokos: keep line percentages in sync with the PRU so a 0 supplier cost resets GP% (#666)
