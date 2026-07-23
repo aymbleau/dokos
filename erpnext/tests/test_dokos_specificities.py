@@ -29,6 +29,13 @@ Accounting / GL
 - JE reference validator keeps _() i18n wrappers (FR)       -> HERE (TestDokosJournalEntryServiceExtraction)
 - JE GL composer threads accounting_journal into the GL dict -> HERE (TestDokosJournalEntryServiceExtraction)
 
+Mapper signatures (PR #57388 target_doc annotation widening)
+- create_dunning's 3rd positional slot stays `args` (the map_docs dialog payload), never
+  upstream's `ignore_permissions` (commit 8601496857)      -> HERE (TestDokosMapperArgsSlot)
+- no function anywhere reads a name on the RHS of its own first assignment without that
+  name being a parameter (the UnboundLocalError class left behind when a port reverts a
+  parameter name but keeps the dokos body)                 -> HERE (TestDokosMapperArgsSlot)
+
 Payment schedule / invoice due date (PR #56978 accounts-controller service extraction)
 - validate_invoice_documents_schedule calls sync_default_due_date_on_date_change()
   (default due date re-syncs when the posting/bill date changes on an existing invoice) -> HERE
@@ -421,6 +428,7 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosShopFloorSubOperations,
 )
 from erpnext.tests.dokos_specificities.mapper_extraction import (
+	TestDokosMapperArgsSlot,
 	TestDokosMapperSpecificities,
 	TestDokosSalesOrderBundleRowChecks,
 	TestDokosStockEntryOverTransferGuard,
@@ -510,6 +518,7 @@ __all__ = [
 	"TestDokosInterBankTransferAccount",
 	"TestDokosItemPricingDashboard",
 	"TestDokosJournalEntryServiceExtraction",
+	"TestDokosMapperArgsSlot",
 	"TestDokosMapperSpecificities",
 	"TestDokosOpportunityItemDetails",
 	"TestDokosPOSCustomerEmailValidation",

@@ -163,3 +163,144 @@ class TestDokosStockEntryOverTransferGuard(ERPNextTestSuite):
 
 		src = inspect.getsource(MaterialTransferForManufactureStockEntry._validate_no_excess_transfer)
 		self.assertIn("max(0.0, pending_by_item[key])", src)
+
+
+class TestDokosMapperArgsSlot(ERPNextTestSuite):
+	"""@dokos: whitelisted mapper methods reached through ``frappe.model.mapper.map_docs``
+	must expose the 3rd positional slot as ``args``, not upstream's ``ignore_permissions``.
+
+	``map_docs`` forwards the multi-select dialog payload (setter values +
+	``filtered_children``) as the 3rd positional argument. A ``bool`` annotation there makes
+	strict whitelist type-validation reject the dict with a ``FrappeTypeError``
+	(commit 8601496857).
+
+	Ports that re-derive these signatures from upstream keep the dokos *body* — which reads
+	``args`` — while reverting the *parameter name*, turning ``args`` into an unbound local:
+	every call then dies with ``UnboundLocalError`` before it reaches any mapping logic.
+	"""
+
+	def test_create_dunning_third_slot_is_args(self):
+		from erpnext.accounts.doctype.sales_invoice.mapper import create_dunning
+
+		params = list(inspect.signature(create_dunning).parameters)
+		self.assertEqual(
+			params[2],
+			"args",
+			"create_dunning's 3rd positional slot carries the map_docs dialog payload; "
+			"renaming it (e.g. back to upstream's `ignore_permissions`) breaks "
+			'"Fetch Overdue Payments" and leaves `args` unbound in the body',
+		)
+
+	def test_create_dunning_args_accepts_a_dict(self):
+		from erpnext.accounts.doctype.sales_invoice.mapper import create_dunning
+
+		annotation = inspect.signature(create_dunning).parameters["args"].annotation
+		self.assertIn(
+			"dict",
+			str(annotation),
+			"`args` must be annotated to accept a dict, or strict whitelist type-validation "
+			"rejects the dialog payload with FrappeTypeError",
+		)
+
+	def test_parse_json_reassignment_targets_are_parameters(self):
+		"""Generic guard for the whole bug class.
+
+		Mapper methods normalise their incoming payload in place with the idiom
+		``args = frappe.parse_json(args) if args else {}``. That is only valid while ``args``
+		is a *parameter*: the assignment makes the name local, so dropping it from the
+		signature turns the read on the right-hand side into an ``UnboundLocalError``.
+
+		The file still compiles and every marker scan stays clean, so nothing short of
+		executing the endpoint — or this scan — catches it. Assert that every name normalised
+		through ``parse_json``/``json.loads`` in place is declared by its enclosing function.
+		"""
+		import ast
+		import pathlib
+
+		import erpnext
+
+		root = pathlib.Path(erpnext.__file__).parent
+		offenders: list[str] = []
+
+		def bindings(func):
+			"""name -> earliest line at which the function binds it (any binding form)."""
+			first: dict[str, int] = {}
+
+			def note(name, lineno):
+				if name and (name not in first or lineno < first[name]):
+					first[name] = lineno
+
+			for node in ast.walk(func):
+				if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+					note(node.id, node.lineno)
+				elif isinstance(node, ast.arg):
+					note(node.arg, node.lineno)
+				elif isinstance(node, ast.ExceptHandler):
+					note(node.name, node.lineno)
+				elif isinstance(node, ast.alias):
+					note((node.asname or node.name).split(".")[0], getattr(node, "lineno", 0))
+				elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+					if node is not func:
+						note(node.name, node.lineno)
+			return first
+
+		def parameters(func):
+			a = func.args
+			names = {p.arg for p in (*a.posonlyargs, *a.args, *a.kwonlyargs)}
+			names.update(p.arg for p in (a.vararg, a.kwarg) if p)
+			return names
+
+		def reads(node, name):
+			return any(
+				isinstance(n, ast.Name) and n.id == name and isinstance(n.ctx, ast.Load)
+				for n in ast.walk(node)
+			)
+
+		def normalises_in_place(value, name):
+			"""`<...>parse_json(name)<...>` / `json.loads(name)` somewhere in the RHS."""
+			for call in ast.walk(value):
+				if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Attribute):
+					continue
+				if call.func.attr not in ("parse_json", "loads"):
+					continue
+				if any(reads(arg, name) for arg in call.args):
+					return True
+			return False
+
+		for path in sorted(root.rglob("*.py")):
+			if "node_modules" in path.parts:
+				continue
+			try:
+				tree = ast.parse(path.read_text())
+			except SyntaxError:
+				continue
+
+			for func in ast.walk(tree):
+				if not isinstance(func, ast.FunctionDef | ast.AsyncFunctionDef):
+					continue
+				declared = parameters(func)
+				bound_at = bindings(func)
+
+				for stmt in ast.walk(func):
+					if not isinstance(stmt, ast.Assign) or stmt.value is None:
+						continue
+					for target in stmt.targets:
+						if not isinstance(target, ast.Name):
+							continue
+						name = target.id
+						if name in declared or not normalises_in_place(stmt.value, name):
+							continue
+						# A binding on an earlier line makes the read legitimate.
+						if bound_at.get(name, stmt.lineno) < stmt.lineno:
+							continue
+						offenders.append(
+							f"{path.relative_to(root.parent)}:{stmt.lineno} {func.name}() "
+							f"normalises `{name}` in place but does not declare it as a parameter"
+						)
+
+		self.assertEqual(
+			offenders,
+			[],
+			"UnboundLocalError at runtime — typically a port that reverted a parameter name "
+			"while keeping the dokos body that reads it:\n  " + "\n  ".join(offenders),
+		)
