@@ -32,13 +32,39 @@ SALES_DOCTYPES = ["Quotation", "Sales Order", "Delivery Note", "Sales Invoice", 
 
 
 class ShippingRule(Document):
-	label: str
-	shipping_rule_type: Literal["Selling", "Buying"]
-	calculate_based_on: Literal["Fixed", "Net Total", "Net Weight", "Custom Formula"]
-	shipping_amount: float
-	conditions: list
-	countries: list
-	custom_formula: str
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.accounts.doctype.shipping_rule_condition.shipping_rule_condition import (
+			ShippingRuleCondition,
+		)
+		from erpnext.accounts.doctype.shipping_rule_country.shipping_rule_country import ShippingRuleCountry
+		from erpnext.accounts.doctype.shipping_tax.shipping_tax import ShippingTax  # @dokos
+		from erpnext.selling.doctype.pick_up_location.pick_up_location import PickupLocation  # @dokos
+
+		account: DF.Link
+		# @dokos: "Custom Formula" and "Hook" are dokos-only calculation modes
+		calculate_based_on: DF.Literal["Fixed", "Net Total", "Net Weight", "Custom Formula", "Hook"]
+		company: DF.Link
+		conditions: DF.Table[ShippingRuleCondition]
+		cost_center: DF.Link | None
+		countries: DF.Table[ShippingRuleCountry]
+		custom_formula: DF.Code | None  # @dokos
+		description: DF.TextEditor | None  # @dokos
+		disabled: DF.Check
+		label: DF.Data
+		pickup_locations: DF.Table[PickupLocation]  # @dokos
+		project: DF.Link | None
+		shipping_amount: DF.Currency
+		shipping_rule_type: DF.Literal["Selling", "Buying"]
+		shipping_taxes: DF.Table[ShippingTax]  # @dokos
+		show_on_website: DF.Check  # @dokos
+	# end: auto-generated types
 
 	def validate(self):
 		if self.shipping_rule_type != "Selling":
@@ -188,11 +214,18 @@ class ShippingRule(Document):
 		if doc.get_shipping_address().get("name") not in [d.address_name for d in self.pickup_locations]:
 			frappe.throw(_("Please select an address from the list of Pick-up Locations"))
 
+	def get_cost_center(self):
+		# @dokos: Cost Center is optional on the rule (upstream PR #57355 dropped `reqd`), but
+		# upstream never shipped the fallback its own description promised. Without it the
+		# shipping tax row lands with an empty cost center on a P&L (income) account and the
+		# document fails on submit with "Cost Center is required for Profit and Loss account".
+		return self.cost_center or frappe.get_cached_value("Company", self.company, "cost_center")
+
 	def add_shipping_rule_to_tax_table(self, doc, shipping_amount):
 		shipping_charge = {
 			"charge_type": "Actual",
 			"account_head": self.account,
-			"cost_center": self.cost_center,
+			"cost_center": self.get_cost_center(),  # @dokos
 		}
 		if self.shipping_rule_type == "Selling":
 			# check if not applied on purchase
@@ -226,6 +259,13 @@ class ShippingRule(Document):
 				"description": self.label,
 			}
 		)
+
+		# @dokos: carry the rule's Project onto the tax row (the field existed on the rule but
+		# was never used). Only set when the rule has one, so a project entered by hand on the
+		# tax row is not wiped. Kept out of `shipping_charge` on purpose: that dict doubles as
+		# the row-matching filter above.
+		if self.project:
+			shipping_charge_row.project = self.project
 
 		# Add tax on shipping if applicable
 		if self.shipping_rule_type == "Selling" and self.shipping_taxes:

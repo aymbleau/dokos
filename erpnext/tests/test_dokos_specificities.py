@@ -380,6 +380,25 @@ Setup defaults (issue #669)
   defaults_setup.set_default_settings                      -> HERE (TestDokosSetupDefaults)
 - uom_data.json still ships the "Unit" UOM the default points at -> HERE
   (TestDokosSetupDefaults)
+
+Shipping Rule cost-center port (PR #57355) — auto-generated-types hunk landed on the class header
+- the module imports at all: upstream's types hunk starts *inside* the class body, so pasting
+  it onto the dokos file (whose class header sits at another offset) overwrote
+  `class ShippingRule(Document):` -> IndentationError for every importer      -> HERE
+  (TestDokosShippingRule)
+- the auto-generated types block covers every DocType field, so the @dokos ones
+  (custom_formula, description, show_on_website, shipping_taxes, pickup_locations) and the
+  @dokos "Custom Formula"/"Hook" calculation modes cannot be narrowed back to upstream's
+  three-mode Literal                                                          -> HERE
+  (TestDokosShippingRule)
+- the DocType keeps the @dokos pickup_locations table (webshop checkout pick-up points; the
+  re-export dropped the field definition and validate_pickup_location() then returns early
+  on a falsy attribute — silent, no traceback)                                -> HERE
+  (TestDokosShippingRule)
+- cost_center is optional (upstream) *and* falls back to the company default, which upstream
+  described but never implemented -> otherwise the shipping tax row hits an income account
+  with no cost center; the rule's Project is propagated to the tax row        -> HERE
+  (TestDokosShippingRule)
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -470,6 +489,8 @@ from erpnext.tests.dokos_specificities.setup import (
 	TestDokosSetupDefaults,
 	TestDokosTransactionDeletionRecordRemoved,
 )
+from erpnext.tests.dokos_specificities.setup import TestDokosTransactionDeletionRecordRemoved
+from erpnext.tests.dokos_specificities.shipping import TestDokosShippingRule
 from erpnext.tests.dokos_specificities.stock import (
 	TestDokosBomStockAnalysis,
 	TestDokosPostgresZeroDivisorGuards,
@@ -546,6 +567,7 @@ __all__ = [
 	"TestDokosSalesOrderSubscription",
 	"TestDokosSetupDefaults",
 	"TestDokosShareLedgerPort",
+	"TestDokosShippingRule",
 	"TestDokosShopFloorSubOperations",
 	"TestDokosStockEntryOverTransferGuard",
 	"TestDokosStockEntryQualityInspection",
