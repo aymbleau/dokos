@@ -167,6 +167,12 @@ Default letter heads
   ships them as Letter Head JSON fixtures, which frappe re-imports on every migrate           -> HERE (TestDokosDefaultLetterheads)
 - the templates guard the Company lookups on doc.get("company") — rendering on a document with
   no company field otherwise raises (PR #57071)                                               -> HERE (TestDokosDefaultLetterheads)
+
+Setup defaults (issue #669)
+- New sites seed Stock Settings.stock_uom with "Unit" ("Unité"), not upstream's "Nos";
+  the literal lives in both install_fixtures.update_stock_settings and
+  defaults_setup.set_default_settings                                        -> HERE (TestDokosSetupDefaults)
+- uom_data.json still ships the "Unit" UOM the default points at             -> HERE (TestDokosSetupDefaults)
 """
 
 import contextlib
@@ -2898,4 +2904,41 @@ class TestDokosPortalRoleMessageTranslation(ERPNextTestSuite):
 			"frappe.bold(user_doc.name), role)",
 			src,
 			"`role` passed unwrapped to the 'Added ...' message -- FR i18n regression",
+		)
+
+
+class TestDokosSetupDefaults(ERPNextTestSuite):
+	"""@dokos (issue #669): Dokos seeds "Unit" ("Unité" in French) as the default stock UOM
+	on new sites, where upstream ERPNext seeds "Nos" ("N°" in French). The value is a bare
+	string literal in two setup paths, with no marker of its own on the assignment target —
+	an upstream re-import of either file reverts it silently, and nothing at runtime would
+	notice until someone creates a site."""
+
+	def test_default_stock_uom_on_new_sites_is_unit(self):
+		from erpnext.setup.setup_wizard.operations import defaults_setup, install_fixtures
+
+		for func in (install_fixtures.update_stock_settings, defaults_setup.set_default_settings):
+			with self.subTest(setup_path=func.__qualname__):
+				code = "\n".join(line.split("#", 1)[0] for line in inspect.getsource(func).splitlines())
+				self.assertIn(
+					'stock_settings.stock_uom = "Unit"',
+					code,
+					f"@dokos: {func.__qualname__} must seed Stock Settings.stock_uom with "
+					'"Unit" (issue #669); upstream uses "Nos".',
+				)
+
+	def test_unit_uom_is_shipped_by_the_uom_fixture(self):
+		# the default above is only reachable if the fixture actually creates the UOM.
+		import json
+
+		with open(
+			frappe.get_app_path("erpnext", "setup", "setup_wizard", "data", "uom_data.json")
+		) as fixture:
+			uoms = json.load(fixture)
+
+		self.assertIn(
+			"Unit",
+			[uom.get("uom_name") for uom in uoms],
+			'@dokos: uom_data.json must ship the "Unit" UOM — it is the default stock UOM '
+			"seeded on new sites (issue #669).",
 		)

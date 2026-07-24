@@ -578,7 +578,7 @@ def update_stock_settings():
 	stock_settings.default_warehouse = frappe.db.get_value(
 		"Warehouse", {"warehouse_name": frappe._("Stores")}
 	)
-	stock_settings.stock_uom = "Nos"
+	stock_settings.stock_uom = "Unit"  # @dokos: "Unit" ("Unité" in French) rather than "Nos"
 	stock_settings.auto_indent = 1
 	stock_settings.auto_insert_price_list_rate_if_missing = 1
 	stock_settings.update_price_list_based_on = "Rate"
