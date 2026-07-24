@@ -399,6 +399,13 @@ Shipping Rule cost-center port (PR #57355) — auto-generated-types hunk landed 
   described but never implemented -> otherwise the shipping tax row hits an income account
   with no cost center; the rule's Project is propagated to the tax row        -> HERE
   (TestDokosShippingRule)
+
+Default warehouse lookup
+- install_fixtures.update_stock_settings resolves Stock Settings.default_warehouse by the
+  *translated* warehouse name (commit 6431aaf1ce); upstream #57392 made
+  Company.create_default_warehouses store the canonical English name and updated every
+  sibling lookup but not this one, leaving non-English sites with no default warehouse
+                                                           -> HERE (TestDokosDefaultWarehouseLookup)
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -486,6 +493,7 @@ from erpnext.tests.dokos_specificities.projects import (
 from erpnext.tests.dokos_specificities.regional import TestDokosFranceRegional
 from erpnext.tests.dokos_specificities.sales_mapping import TestDokosQuotationMapperFlagsArgs
 from erpnext.tests.dokos_specificities.setup import (
+	TestDokosDefaultWarehouseLookup,
 	TestDokosSetupDefaults,
 	TestDokosTransactionDeletionRecordRemoved,
 )
@@ -529,6 +537,7 @@ __all__ = [
 	"TestDokosCompanyFranceRegionalReset",
 	"TestDokosCompanyRestrictionPermlevel",
 	"TestDokosCostCenterMerge",
+	"TestDokosDefaultWarehouseLookup",
 	"TestDokosDownPayment",
 	"TestDokosErpnextBundleImports",
 	"TestDokosFranceRegional",

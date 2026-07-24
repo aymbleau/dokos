@@ -1,15 +1,41 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
-"""Dokos regression guards — setup (removed transaction deletion record, default UOM).
+"""Dokos regression guards — setup (removed transaction deletion record, default UOM,
+default-warehouse lookup).
 
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import ast
 import inspect
+import textwrap
 
 import frappe
 
 from erpnext.tests.utils import ERPNextTestSuite
+
+
+def is_translation_call(func) -> bool:
+	"""True for ``_(...)`` / ``frappe._(...)`` call targets."""
+	return (isinstance(func, ast.Name) and func.id == "_") or (
+		isinstance(func, ast.Attribute) and func.attr == "_"
+	)
+
+
+def untranslated_string_literals(node) -> set[str]:
+	"""Return every string literal under `node` that is *not* an argument of a translation call."""
+	translated = {
+		id(arg)
+		for child in ast.walk(node)
+		if isinstance(child, ast.Call) and is_translation_call(child.func)
+		for arg in child.args
+		if isinstance(arg, ast.Constant) and isinstance(arg.value, str)
+	}
+	return {
+		child.value
+		for child in ast.walk(node)
+		if isinstance(child, ast.Constant) and isinstance(child.value, str) and id(child) not in translated
+	}
 
 
 def iter_hook_strings(value):
@@ -149,4 +175,47 @@ class TestDokosSetupDefaults(ERPNextTestSuite):
 			[uom.get("uom_name") for uom in uoms],
 			'@dokos: uom_data.json must ship the "Unit" UOM — it is the default stock UOM '
 			"seeded on new sites (issue #669).",
+		)
+
+
+class TestDokosDefaultWarehouseLookup(ERPNextTestSuite):
+	"""@dokos: ``install_fixtures.update_stock_settings`` resolves Stock Settings.default_warehouse
+	by the *translated* warehouse name (commit 6431aaf1ce, "translate non-translated fixtures"),
+	where upstream uses the module-level identity ``_``.
+
+	Upstream PR #57392 made ``Company.create_default_warehouses`` store the canonical English
+	``warehouse_name`` and updated every sibling lookup (``defaults_setup``, ``item.py``,
+	``tests/utils``) — but not this one, because in Dokos it does not look like the others
+	(mode B, silent): on a fresh non-English site the lookup misses the freshly created English
+	"Stores" warehouse and Stock Settings is left with no default warehouse at all.
+
+	The lookup must therefore match the canonical name, keeping the session translation as a
+	fallback for sites whose warehouses predate #57392."""
+
+	def test_stock_settings_default_warehouse_lookup_matches_the_canonical_name(self):
+		from erpnext.setup.setup_wizard.operations import install_fixtures
+
+		tree = ast.parse(textwrap.dedent(inspect.getsource(install_fixtures.update_stock_settings)))
+		assignments = [
+			node
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Assign)
+			and any(
+				isinstance(target, ast.Attribute) and target.attr == "default_warehouse"
+				for target in node.targets
+			)
+		]
+
+		self.assertEqual(
+			len(assignments),
+			1,
+			"update_stock_settings must assign Stock Settings.default_warehouse exactly once "
+			f"— found {len(assignments)} assignment(s).",
+		)
+		self.assertIn(
+			"Stores",
+			untranslated_string_literals(assignments[0].value),
+			'@dokos: update_stock_settings must look the default warehouse up by the canonical "Stores" '
+			"name — Company.create_default_warehouses stores it untranslated (upstream #57392), so a "
+			"translation-only lookup silently resolves to nothing on every non-English site.",
 		)
