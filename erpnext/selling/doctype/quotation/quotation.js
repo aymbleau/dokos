@@ -200,7 +200,7 @@ erpnext.selling.QuotationController = class QuotationController extends erpnext.
 		this.toggle_reqd_lead_customer();
 	}
 
-	// @dokos (#656): mirrors erpnext.selling.doctype.quotation.mapper.expired_quotation_message
+	// @dokos (#656): mirrors erpnext.selling.doctype.quotation.quotation.expired_quotation_message
 	// -- same msgids, so one translation covers both the server throw and this dialog.
 	show_expired_quotation_message() {
 		frappe.msgprint({
