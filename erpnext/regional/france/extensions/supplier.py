@@ -7,6 +7,11 @@ from frappe import _
 from frappe.contacts.doctype.address.address import get_default_address
 from frappe.utils import cint, date_diff, nowdate
 
+from erpnext.regional.france.extensions.siren import (  # @dokos
+	is_valid_siren,
+	normalize_siren,
+	validate_siren_number,
+)
 from erpnext.regional.france.pappers.entreprise import PappersEntreprise
 from erpnext.regional.france.pappers.recherche import PappersRecherche
 
@@ -16,6 +21,7 @@ if TYPE_CHECKING:
 
 def validate(doc: "Supplier", method: str | None = None) -> None:
 	update_public_data(doc)
+	validate_siren_number(doc)  # @dokos
 
 
 def on_update(doc: "Supplier", method: str | None = None) -> None:
@@ -25,8 +31,13 @@ def on_update(doc: "Supplier", method: str | None = None) -> None:
 def update_public_data(doc: "Supplier") -> None:
 	meta = frappe.get_meta(doc.doctype)
 	if meta.has_field("siren_number"):
-		if doc.tax_id and not doc.get("siren_number"):
-			get_siren_from_tax_id(doc.tax_id)
+		if doc.tax_id and doc.tax_id.startswith("FR") and not doc.get("siren_number"):
+			# @dokos: the derived SIREN used to be computed and dropped on the floor.
+			# Only a French VAT number embeds a SIREN: deriving from any tax_id would
+			# poison non-French parties with a value the validation then refuses.
+			derived = get_siren_from_tax_id(doc.tax_id)
+			if is_valid_siren(derived):
+				doc.siren_number = derived
 		get_info_from_pappers(doc)
 
 
@@ -118,8 +129,10 @@ def company_query(txt: str) -> list[dict[str, str]]:
 		if txt.startswith("FR") and len(txt) == 13 and txt[4:].isdigit():
 			if res := get_company_by_siren(get_siren_from_tax_id(txt)):
 				return res
-		if len(txt.replace(" ", "")) == 9 and txt.replace(" ", "").isdigit():
-			if res := get_company_by_siren(txt.replace(" ", "")):
+		# @dokos: was an open-coded "9 digits" check; the shared helper also tolerates the
+		# separators users paste (552 100 554) and rejects a wrong check digit.
+		if is_valid_siren(txt):
+			if res := get_company_by_siren(normalize_siren(txt)):
 				return res
 
 		res = PappersRecherche().get(

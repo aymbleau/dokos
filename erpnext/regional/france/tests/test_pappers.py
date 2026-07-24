@@ -207,10 +207,15 @@ class TestPappers(ERPNextTestSuite):
 
 		customer = frappe.new_doc("Customer")
 		customer.customer_name = "Test Google Customer"
+		# @dokos: a bare Customer picks up the *root* group from the global default, which
+		# Customer.validate() then rejects as a group node. Pin a leaf group.
+		customer.customer_group = "_Test Customer Group"
 		customer.tax_id = "FR64443061841"
 		customer.insert()
 
 		self.assertEqual(customer.code_naf, "70.10Z")
+		# the SIREN derived from the VAT number must be stored, not just computed
+		self.assertEqual(customer.siren_number, "443061841")
 
 	def test_get_company_label(self):
 		from erpnext.regional.france.extensions.supplier import get_company_label
