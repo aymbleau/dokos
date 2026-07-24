@@ -53,6 +53,11 @@ GROSS_PROFIT_CALCULATION_RULES = {
 	"Supplier Cost Price": "supplier_unit_cost_price",
 }
 
+# @dokos: no source field — the row's base_unit_cost_price is the cost, 0 included. This is the
+# only way to record "the user typed this cost": base_unit_cost_price is a Currency column, i.e.
+# NOT NULL DEFAULT 0, so an explicit 0 is otherwise indistinguishable from a cost never set.
+MANUAL_COST_PRICE_RULE = "Manual"
+
 NOT_APPLICABLE_TAX = "N/A"
 
 
@@ -1881,6 +1886,10 @@ def get_valuation_rate(item_code: str, company: str, warehouse: str | None = Non
 
 def get_gross_profit(out: frappe._dict):
 	gross_profit_calculation_rule = out.get("gross_profit_calculation_rule") or "Valuation Rate"  # @dokos
+	if gross_profit_calculation_rule == MANUAL_COST_PRICE_RULE:
+		# @dokos: the row owns its cost — never overwrite it from an item details refetch
+		return out
+
 	gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(
 		gross_profit_calculation_rule
 	)  # @dokos
