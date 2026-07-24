@@ -57,9 +57,19 @@ def set_booking_setting(field, value):
 	frappe.db.set_single_value("Appointment Booking Settings", field, value)
 
 
+def day_from_now(days_from_now):
+	"""Date `days_from_now` days ahead, in the *site* timezone.
+
+	The validations under test compare against ``now_datetime()``/``getdate()``,
+	so the tests must not use ``datetime.date.today()``: on a runner whose system
+	timezone differs from the site one, the two dates drift apart for part of the
+	day and the assertions become flaky.
+	"""
+	return getdate() + datetime.timedelta(days=days_from_now)
+
+
 def slot_on(days_from_now, hour, minute=0):
-	day = datetime.date.today() + datetime.timedelta(days=days_from_now)
-	return datetime.datetime.combine(day, datetime.time(hour, minute))
+	return datetime.datetime.combine(day_from_now(days_from_now), datetime.time(hour, minute))
 
 
 def backdate_creation(appointment_name, minutes):
@@ -133,7 +143,7 @@ class TestAppointment(ERPNextTestSuite):
 
 		with self.set_user("Guest"), patch.object(Appointment, "send_confirmation_email") as mock_send:
 			appointment = create_appointment(
-				date=str(datetime.date.today() + datetime.timedelta(days=days_from_now)),
+				date=str(day_from_now(days_from_now)),
 				time=time,
 				tz="UTC",
 				contact={"name": "Portal Visitor", "email": email, "number": "123", "skype": "", "notes": ""},
@@ -306,7 +316,7 @@ class TestAppointment(ERPNextTestSuite):
 
 		with self.set_user("Guest"), self.assertRaises(frappe.Redirect):
 			create_appointment(
-				date=str(datetime.date.today() + datetime.timedelta(days=3)),
+				date=str(day_from_now(3)),
 				time="10:00:00",
 				tz="UTC",
 				contact={
@@ -323,7 +333,7 @@ class TestAppointment(ERPNextTestSuite):
 
 		self._configure_booking_settings()
 		tz = get_system_timezone()
-		day = datetime.date.today() + datetime.timedelta(days=2)
+		day = day_from_now(2)
 
 		def get_availability():
 			with self.set_user("Guest"):
