@@ -121,6 +121,42 @@ docker:
     - tail -n 100 /tmp/docker-build.log
     - mv /tmp/docker-build.log $CI_PROJECT_DIR/docker-build.log
 
+    - echo "Checking apps in $IMAGE_NAME"
+    - |
+      docker run --rm "$IMAGE_NAME" -- sh -c '
+        EXPECTED_APPS="frappe payments hrms webshop erpnext"
+        has_error=0
+
+        for app in $EXPECTED_APPS; do
+          test -d "/home/frappe/frappe-bench/apps/$app" || {
+            echo "Missing app: $app" >&2
+            has_error=1
+          }
+        done
+
+        for package in $EXPECTED_APPS; do
+          env/bin/python -m pip show "$package" >/dev/null || {
+            echo "Missing Python package: $package" >&2
+            has_error=1
+          }
+        done
+
+        test -f /home/frappe/frappe-bench/assets/assets.json || {
+          echo "Missing asset manifest: assets.json" >&2
+          has_error=1
+        }
+        for app in $EXPECTED_APPS; do
+          test -d "/home/frappe/frappe-bench/assets/$app" || {
+            echo "Missing assets: $app" >&2
+            has_error=1
+          }
+        done
+
+        if [ "$has_error" -ne 0 ]; then
+          exit 1
+        fi
+      '
+
     - echo "Logging in to registry $CI_REGISTRY"
     - /tmp/build.sh login
 
@@ -146,6 +182,21 @@ docker:
       - docker-build.log
     expire_in: 1 week
   timeout: 2h
+
+
+docker:fail-notification:
+  stage: Build
+  image: curlimages/curl:latest
+  needs:
+    - docker
+  rules:
+    - if: '($CI_COMMIT_TAG != null || $DO_BUILD_DOCKER == "true") && $ON_BUILD_FAILURE_WEBHOOK != null'
+      when: on_failure
+  script:
+    - |
+      # Discord-type Webhook
+      echo "{\"content\": \"Docker build failed for $CI_PROJECT_PATH@$CI_COMMIT_REF_NAME ($CI_COMMIT_SHORT_SHA). See the job logs for details: $CI_JOB_URL\"}" > payload.json
+      curl -X POST "$ON_BUILD_FAILURE_WEBHOOK" -H 'Content-type: application/json' --data @payload.json
 
 
 semgrep:
