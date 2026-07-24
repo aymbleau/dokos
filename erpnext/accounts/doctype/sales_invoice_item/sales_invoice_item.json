@@ -923,7 +923,7 @@
    "fieldname": "gross_profit_calculation_rule",
    "fieldtype": "Select",
    "label": "Cost Price Based On",
-   "options": "\nValuation Rate\nLast Purchase Rate\nSupplier Cost Price",
+   "options": "\nValuation Rate\nLast Purchase Rate\nSupplier Cost Price\nManual",
    "print_hide": 1
   },
   {
