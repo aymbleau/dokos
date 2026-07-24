@@ -395,6 +395,63 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"come before the pappers_api_key / pappers_update_interval fields that depend on it",
 		)
 
+	def test_sales_order_keeps_dokos_field_order(self):
+		# @dokos: Sales Order carries three blocks of fork-only fields that live in the
+		# upstream sales_order.json and therefore carry no @dokos marker: the margin /
+		# markup section, the Subscription & Auto Repeat tab, and the Payment Collection
+		# tab whose dokos_payment_request_status HTML field is what
+		# public/js/accounts/payment_collection.js renders into.
+		#
+		# The Proforma Invoice branch (ft-pr-57263) saved this DocType from the form
+		# builder on a site that did not have them: the regenerated field_order dropped
+		# all fifteen entries and the Payment Collection field *definitions* were replaced
+		# outright by proforma_tab / proforma_html. Nothing crashed -- the payment section
+		# renderer bails out silently on a missing field, and DocType.prepare_for_import()
+		# appends field_order orphans at the *end* of the form, so the margin section and
+		# the subscription tab merely drifted past "Connections". Assert both presence and
+		# rendered position; presence alone never broke for the twelve orphaned fields.
+		import json
+
+		path = frappe.get_app_path("erpnext", "selling", "doctype", "sales_order", "sales_order.json")
+		with open(path) as f:
+			schema = json.load(f)
+
+		fieldnames = [df["fieldname"] for df in schema["fields"]]
+		field_order = schema.get("field_order") or fieldnames
+
+		dokos_fields = [
+			"margin_section",
+			"markup_percentage",
+			"column_break_zpzm",
+			"gross_profit_percentage",
+			"subscription__auto_repeat_tab",
+			"auto_repeat_section",
+			"from_date",
+			"to_date",
+			"column_break_108",
+			"subscription",
+			"auto_repeat",
+			"update_auto_repeat_reference",
+			"dokos_payment_collection_tab",
+			"dokos_payment_request_section",
+			"dokos_payment_request_status",
+		]
+		for fieldname in dokos_fields:
+			self.assertIn(fieldname, fieldnames, f"@dokos Sales Order field {fieldname} dropped")
+
+		# replicate DocType.prepare_for_import(): field_order first, then the leftovers appended
+		rendered = [fn for fn in field_order if fn in fieldnames]
+		rendered += [fn for fn in fieldnames if fn not in field_order]
+
+		connections_at = rendered.index("connections_tab")
+		for fieldname in dokos_fields:
+			self.assertLess(
+				rendered.index(fieldname),
+				connections_at,
+				f"@dokos Sales Order field {fieldname} dropped from field_order -- "
+				"prepare_for_import appends it after the Connections tab",
+			)
+
 	def test_company_restriction_module_has_no_unbound_globals(self):
 		# PR #57356 is a *follow-up* perf commit sitting on top of four upstream commits
 		# ("enforce company restrictions at transaction level" and friends) that Dokos had

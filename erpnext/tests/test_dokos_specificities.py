@@ -233,6 +233,14 @@ Company-wise master restriction port (PR #57124) — marker-less clobbers on a 3
   pappers_api_key / pappers_update_interval fields that depend_on it; the port re-imported
   upstream's field_order, and prepare_for_import appends the leftovers at the end)         -> HERE
   (TestDokosStructuralGuards)
+Proforma Invoice feature branch (ft-pr-57263) — form-builder save clobbered sales_order.json
+- sales_order.json keeps the @dokos margin section, Subscription & Auto Repeat tab and
+  Payment Collection tab (dokos_payment_request_status is what payment_collection.js renders
+  into) *and* their position ahead of connections_tab; the form-builder save regenerated
+  field_order without the 15 fork entries and replaced the 3 payment-collection field
+  definitions with proforma_tab / proforma_html                                          -> HERE
+  (TestDokosStructuralGuards)
+
 - the permission_query_conditions hook may return a pypika criterion (this port's
   Company Restriction hook does) — the string-rendering fix lives in Dodock             -> dodock
   frappe/tests/test_db_query.py
