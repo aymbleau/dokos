@@ -739,6 +739,7 @@ erpnext.sales_common = {
 					const item = locals[cdt][cdn];
 					if (
 						item.gross_profit_percentage &&
+						item.unit_cost_price && // @dokos: a 0 cost would drive the rate to 0
 						item.gross_profit_calculation_rule &&
 						!erpnext.selling.do_not_update_rate
 					) {
@@ -795,6 +796,11 @@ erpnext.sales_common = {
 			set_base_unit_cost_price(doc, cdt, cdn) {
 				// @dokos
 				const item = frappe.get_doc(cdt, cdn);
+				// @dokos: a manual cost belongs to the user — no rule field to derive it from
+				if (item.gross_profit_calculation_rule === "Manual") {
+					return;
+				}
+
 				const base_amount_field_for_cost_price = {
 					"Valuation Rate": "valuation_rate",
 					"Last Purchase Rate": "last_purchase_rate",
@@ -830,7 +836,12 @@ erpnext.sales_common = {
 					return;
 				}
 
-				const cost = flt(item.unit_cost_price) || flt(item.valuation_rate);
+				// @dokos: a manual cost is authoritative, 0 included — only the rule-derived costs
+				// fall back to the valuation rate when they are not set
+				const cost =
+					item.gross_profit_calculation_rule === "Manual"
+						? flt(item.unit_cost_price)
+						: flt(item.unit_cost_price) || flt(item.valuation_rate);
 				const rate = flt(item.rate) * flt(this.frm.doc.conversion_rate || 1);
 				item.gross_profit = flt((rate - cost) * flt(item.stock_qty), precision("amount", item));
 				// @dokos: keep line percentages in sync with the PRU so a 0 supplier cost resets GP% (#666)

@@ -194,6 +194,110 @@ class TestSetGrossProfit(ERPNextTestSuite):
 		expected = flt((500 - 200) * 1, si.precision("amount", item))
 		self.assertEqual(item.gross_profit, expected)  # 300
 
+	# --- "Manual" rule: the row owns its cost ---------------------------------
+
+	def test_manual_rule_keeps_an_explicit_zero_cost(self):
+		"""Under the Manual rule a 0 cost is a real cost, not a missing one.
+
+		Regression: the falsy guard replaced it with the rule field, so the markup was not
+		100 % (quotation DE-2607-474, row POSE16).
+		"""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 300,
+					"stock_uom_rate": 300,
+					"gross_profit_calculation_rule": "Manual",
+					"valuation_rate": 150,  # must NOT be used as a fallback
+					"base_unit_cost_price": 0,
+				}
+			]
+		)
+		si.set_gross_profit()
+		item = si.items[0]
+
+		self.assertEqual(item.unit_cost_price, 0.0)
+		self.assertEqual(item.gross_profit, flt(300 * 1, si.precision("amount", item)))
+
+		si.set_profit_margins()
+		self.assertEqual(item.markup_percentage, 100.0)
+		self.assertEqual(item.gross_profit_percentage, 0.0)  # no cost basis → reset
+
+	def test_manual_rule_adds_the_additional_costs(self):
+		"""Under the Manual rule, unit_cost_price is base + additional costs."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 500,
+					"stock_uom_rate": 500,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 100,
+					"additional_costs_amount": 20,
+					"valuation_rate": 999,  # should be ignored
+				}
+			]
+		)
+		si.set_gross_profit()
+		item = si.items[0]
+
+		self.assertEqual(item.unit_cost_price, 120.0)
+		self.assertEqual(item.gross_profit, flt((500 - 120) * 1, si.precision("amount", item)))
+
+	def test_manual_rule_overrides_a_stale_unit_cost_price(self):
+		"""A cost persisted by the rule fallback is re-derived from the manual base cost."""
+		si = _si_in_memory(
+			[
+				{
+					"item_code": "_Test Item",
+					"rate": 300,
+					"stock_uom_rate": 300,
+					"gross_profit_calculation_rule": "Manual",
+					"valuation_rate": 150,
+					"base_unit_cost_price": 0,
+					"unit_cost_price": 150,  # written before the row was switched to Manual
+				}
+			]
+		)
+		si.set_gross_profit()
+		si.set_profit_margins()
+		item = si.items[0]
+
+		self.assertEqual(item.unit_cost_price, 0.0)
+		self.assertEqual(item.markup_percentage, 100.0)
+
+	def test_rule_based_rows_keep_their_fallback(self):
+		"""Only the Manual rule opts out: the other rules still fall back to their field.
+
+		Guards the difference between "the user set 0" and "no cost was ever set" —
+		base_unit_cost_price is NOT NULL DEFAULT 0, so the two are identical in the database
+		and only the rule can tell them apart.
+		"""
+		for rule, field, value in (
+			("Valuation Rate", "valuation_rate", 150),
+			("Last Purchase Rate", "last_purchase_rate", 80),
+			("Supplier Cost Price", "supplier_unit_cost_price", 60),
+		):
+			with self.subTest(rule=rule):
+				si = _si_in_memory(
+					[
+						{
+							"item_code": "_Test Item",
+							"rate": 300,
+							"stock_uom_rate": 300,
+							"gross_profit_calculation_rule": rule,
+							"base_unit_cost_price": 0,
+							field: value,
+						}
+					]
+				)
+				si.set_gross_profit()
+				item = si.items[0]
+
+				self.assertEqual(item.unit_cost_price, value)
+				self.assertEqual(item.gross_profit, flt((300 - value) * 1, si.precision("amount", item)))
+
 	# --- Sales Invoice cost field invariant -----------------------------------
 
 	def test_si_incoming_rate_equals_valuation_rate(self):
@@ -678,6 +782,52 @@ class TestProfitMarginsIntegration(ERPNextTestSuite):
 			places=2,
 			msg="Quotation and Sales Invoice should produce the same markup_percentage",
 		)
+
+	def test_manual_zero_cost_survives_a_full_save(self):
+		"""A saved row keeps its manual 0 cost — the case an in-memory document cannot cover.
+
+		base_unit_cost_price is NOT NULL DEFAULT 0, so on a stored row "explicitly 0" and
+		"never set" hold the same value; only the Manual rule separates them.
+		"""
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		item = self._make_stocked_item("_Test SI Manual Zero Cost Item", cost=100)
+
+		si = create_sales_invoice(
+			item=item.name,
+			rate=300,
+			qty=1,
+			update_stock=1,
+			warehouse=WAREHOUSE,
+			do_not_save=True,
+		)
+		si.items[0].gross_profit_calculation_rule = "Manual"
+		si.items[0].base_unit_cost_price = 0
+		si.save()
+
+		row = frappe.get_doc("Sales Invoice", si.name).items[0]
+		self.assertEqual(row.unit_cost_price, 0.0)
+		self.assertEqual(row.gross_profit, 300.0)
+		self.assertEqual(row.markup_percentage, 100.0)
+
+	def test_rule_based_zero_cost_still_falls_back_on_a_full_save(self):
+		"""The same saved shape, without the Manual rule, keeps erpnext's fallback."""
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		item = self._make_stocked_item("_Test SI Fallback Cost Item", cost=100)
+
+		si = create_sales_invoice(
+			item=item.name,
+			rate=300,
+			qty=1,
+			update_stock=1,
+			warehouse=WAREHOUSE,
+			do_not_submit=True,
+		)
+
+		row = si.items[0]
+		self.assertEqual(row.base_unit_cost_price, 0.0)  # the stored value is identical…
+		self.assertGreater(row.unit_cost_price, 0.0)  # …yet the cost still resolves
 
 
 # ---------------------------------------------------------------------------
