@@ -2,12 +2,16 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.utils import nowdate
+from frappe.utils import flt, nowdate
 
 from erpnext.tests.utils import ERPNextTestSuite
 
 COMPANY = "_Test Company VATMIG"
 ABBR = "_TVM"
+
+# A second company with VAT accounts but no taxes and charges template at all.
+ZERO_COMPANY = "_Test Company VATZERO"
+ZERO_ABBR = "_TVZ"
 
 
 class TestVATConfigurationTool(ERPNextTestSuite):
@@ -260,6 +264,72 @@ class TestVATConfigurationTool(ERPNextTestSuite):
 		self.assertIn("_Test VATMIG Produits", overview)
 		self.assertIn("Germany", overview)
 
+	def test_zero_rate_template_without_any_taxes_template(self):
+		"""A company with VAT accounts but no taxes and charges template yet.
+
+		The analysis only sees accounts already used on a taxes and charges
+		template, so it reports none. The 0% row must still be proposed with an
+		account and must create a usable template — Item Tax Template rejects a
+		template with no tax row, which used to abort the whole step.
+		"""
+		self._make_company(ZERO_COMPANY, ZERO_ABBR)
+		self._make_vat_accounts(ZERO_COMPANY, ZERO_ABBR)
+
+		tool = frappe.get_doc("VAT Configuration Tool")
+		tool.company = ZERO_COMPANY
+		tool.analysis_period_months = 12
+		tool.set("item_tax_templates", [])
+		tool.run_analysis()
+
+		analysis = frappe.parse_json(tool.analysis_results)
+		self.assertFalse(analysis["vat_accounts"]["Sales"])
+		self.assertFalse(analysis["vat_accounts"]["Purchase"])
+
+		tool.propose_item_taxes()
+		zero_rows = [row for row in tool.item_tax_templates if flt(row.tax_rate) == 0]
+		self.assertEqual(len(zero_rows), 1)
+		self.assertTrue(zero_rows[0].sales_account, "the 0% row was proposed with no sales account")
+		self.assertTrue(zero_rows[0].purchase_account, "the 0% row was proposed with no purchase account")
+
+		tool.apply_item_tax_templates()
+		zero_row = next(row for row in tool.item_tax_templates if flt(row.tax_rate) == 0)
+		self.assertEqual(zero_row.status, "Created")
+
+		template = frappe.get_doc("Item Tax Template", zero_row.existing_template)
+		self.assertTrue(template.taxes)
+		self.assertTrue(all(flt(row.tax_rate) == 0 for row in template.taxes))
+
+	def test_item_tax_template_without_account_is_skipped_not_fatal(self):
+		"""A row we cannot resolve an account for must not abort the batch."""
+		self._make_company(ZERO_COMPANY, ZERO_ABBR)
+		self._make_vat_accounts(ZERO_COMPANY, ZERO_ABBR)
+
+		tool = frappe.get_doc("VAT Configuration Tool")
+		tool.company = ZERO_COMPANY
+		tool.analysis_period_months = 12
+		tool.run_analysis()
+		tool.set("item_tax_templates", [])
+		tool.append(
+			"item_tax_templates",
+			{
+				"template_name": "_Test VATZERO Orphan 8.5%",
+				"tax_rate": 8.5,
+				"company": ZERO_COMPANY,
+				"create": 1,
+				"status": "Proposed",
+			},
+		)
+		tool.save()
+
+		tool.apply_item_tax_templates()
+
+		self.assertEqual(tool.item_tax_templates[0].status, "Skipped")
+		self.assertFalse(
+			frappe.db.exists(
+				"Item Tax Template", {"title": "_Test VATZERO Orphan 8.5%", "company": ZERO_COMPANY}
+			)
+		)
+
 	def test_item_save_alert_and_optout(self):
 		category = self._make_tax_category("_Test VATMIG Alert Category")
 		self._make_minimal_tax_rule(category)
@@ -291,24 +361,31 @@ class TestVATConfigurationTool(ERPNextTestSuite):
 		self._make_items()
 		self._make_invoices()
 
-	def _make_company(self):
-		if frappe.db.exists("Company", COMPANY):
+	def _make_company(self, company: str = COMPANY, abbr: str = ABBR):
+		if frappe.db.exists("Company", company):
 			return
-		company = frappe.new_doc("Company")
-		company.company_name = COMPANY
-		company.abbr = ABBR
-		company.country = "France"
-		company.default_currency = "EUR"
-		company.chart_of_accounts = "Standard"
-		company.insert(ignore_permissions=True)
+		doc = frappe.new_doc("Company")
+		doc.company_name = company
+		doc.abbr = abbr
+		doc.country = "France"
+		doc.default_currency = "EUR"
+		doc.chart_of_accounts = "Standard"
+		doc.insert(ignore_permissions=True)
 
-	def _make_vat_accounts(self):
-		self.vat_20_account = self._make_account("TVA collectée 20%", "44571", 20)
-		self.vat_55_account = self._make_account("TVA collectée 5.5%", "44572", 5.5)
-		self.vat_purchase_account = self._make_account("TVA déductible 20%", "44566", 20)
+	def _make_vat_accounts(self, company: str = COMPANY, abbr: str = ABBR):
+		self.vat_20_account = self._make_account("TVA collectée 20%", "44571", 20, company, abbr)
+		self.vat_55_account = self._make_account("TVA collectée 5.5%", "44572", 5.5, company, abbr)
+		self.vat_purchase_account = self._make_account("TVA déductible 20%", "44566", 20, company, abbr)
 
-	def _make_account(self, account_name: str, account_number: str, tax_rate: float) -> str:
-		existing = frappe.db.exists("Account", {"account_name": account_name, "company": COMPANY})
+	def _make_account(
+		self,
+		account_name: str,
+		account_number: str,
+		tax_rate: float,
+		company: str = COMPANY,
+		abbr: str = ABBR,
+	) -> str:
+		existing = frappe.db.exists("Account", {"account_name": account_name, "company": company})
 		if existing:
 			return existing
 		account = frappe.new_doc("Account")
@@ -316,8 +393,8 @@ class TestVATConfigurationTool(ERPNextTestSuite):
 		account.account_number = account_number
 		account.account_type = "Tax"
 		account.tax_rate = tax_rate
-		account.parent_account = f"Duties and Taxes - {ABBR}"
-		account.company = COMPANY
+		account.parent_account = f"Duties and Taxes - {abbr}"
+		account.company = company
 		account.insert()
 		return account.name
 
