@@ -405,9 +405,27 @@ def make_sales_order(
 		if quotation.valid_till and (
 			quotation.valid_till < quotation.transaction_date or quotation.valid_till < getdate(nowdate())
 		):
-			frappe.throw(_("Validity period of this quotation has ended."))
+			frappe.throw(expired_quotation_message(), title=_("Quotation Expired"))  # @dokos
 
 	return _make_sales_order(source_name, target_doc, args=args)
+
+
+# @dokos: the bare "Validity period of this quotation has ended." told users what went wrong
+# but not what to do about it -- the option that lifts the restriction lives in Selling
+# Settings and is not discoverable from a Quotation. quotation.js renders the same two
+# strings client-side (same msgids, so a single translation covers both).
+def expired_quotation_message() -> str:
+	"""Return the message shown when a Sales Order is refused on an expired Quotation."""
+	settings_label = frappe.bold(_("Allow Sales Order Creation For Expired Quotation"))
+	settings_link = f"<a href='/app/selling-settings'>{frappe.bold(_('Selling Settings'))}</a>"
+
+	return (
+		_("Validity period of this quotation has ended.")
+		+ "<br><br>"
+		+ _("To create a Sales Order from an expired quotation anyway, enable {0} in {1}.").format(
+			settings_label, settings_link
+		)
+	)
 
 
 def _make_sales_order(source_name, target_doc=None, ignore_permissions=False, args=None):

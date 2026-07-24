@@ -138,6 +138,18 @@ Structural guards
   them while JS button call sites remain                                      -> HERE (TestDokosStructuralGuards)
 - delivery_note.make_sales_invoice / sales_invoice.create_dunning entrypoints kept in the
   live controller (dokos!10516 backport landed the fix in a dead develop-only mapper.py)   -> HERE (TestDokosStructuralGuards)
+- quotation.make_sales_order / make_sales_invoice kept in the live controller, and no
+  develop-only quotation/mapper.py (dead + unimportable: pulls lead.mapper and
+  accounts.services.payment_schedule, absent on v5-dev)                                    -> HERE (TestDokosStructuralGuards)
+
+Expired quotation guidance (#656)
+- make_sales_order refusal names the Selling Settings option that lifts it and links to it
+  (expired_quotation_message), instead of a bare "validity period has ended"               -> HERE (TestDokosStructuralGuards)
+  + selling/doctype/quotation/test_quotation.py::test_so_from_expired_quotation
+- quotation.js keeps the "Sales Order" button on expired quotations and explains on click
+  (show_expired_quotation_message), reusing the server msgids verbatim                     -> HERE (TestDokosStructuralGuards)
+- sales_order.js "Get Items From > Quotation" picker excludes Expired quotations unless the
+  setting is on (the mapper would throw behind the freeze dialog)  -> inline // @dokos in erpnext/selling/doctype/sales_order/sales_order.js
 - create_dunning 3rd param is `args` (map_docs dialog payload), not ignore_permissions     -> HERE (TestDokosStructuralGuards)
 - credit note from return DN sets update_billed_amount_in_sales_order (SO per_billed roll-back) -> HERE (TestDokosStructuralGuards) + delivery_note/test_delivery_note.py
 - work_order.js "Create > Pick List" xcalls work_order.work_order.create_pick_list; upstream/
@@ -652,6 +664,67 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			fn = getattr(module, name, None)
 			self.assertTrue(callable(fn), f"{module.__name__}.{name} missing")
 			self.assertIn(fn, frappe.whitelisted, f"{module.__name__}.{name} not @frappe.whitelist()")
+
+	def test_quotation_mappers_live_in_controller(self):
+		# Same dead-mapper trap as above, for Quotation. quotation.js and sales_order.js both
+		# resolve "...quotation.quotation.make_sales_order"; develop extracted these mappers into
+		# quotation/mapper.py. A develop-based backport can add that dead module (carrying the
+		# fix) while the live controller keeps the old code — and develop's copy would not even
+		# import here: it pulls erpnext.crm.doctype.lead.mapper and
+		# erpnext.accounts.services.payment_schedule, neither of which exists on v5-dev.
+		import pathlib
+
+		from erpnext.selling.doctype.quotation import quotation as quotation_module
+
+		for name in ("make_sales_order", "make_sales_invoice"):
+			fn = getattr(quotation_module, name, None)
+			self.assertTrue(callable(fn), f"quotation.{name} missing")
+			self.assertIn(fn, frappe.whitelisted, f"quotation.{name} not @frappe.whitelist()")
+
+		self.assertFalse(
+			pathlib.Path(frappe.get_app_path("erpnext", "selling", "doctype", "quotation")).joinpath(
+				"mapper.py"
+			).exists(),
+			"quotation/mapper.py is a develop-only module: dead on v5-dev (nothing imports it) and "
+			"unimportable (lead.mapper / accounts.services.payment_schedule are absent). Fixes belong "
+			"in quotation.py, the module the Desk buttons resolve to.",
+		)
+
+	def test_expired_quotation_refusal_names_the_setting(self):
+		# @dokos (#656): refusing a Sales Order on an expired Quotation must say which option
+		# lifts the restriction and link to where it lives, or the quotation is a dead end.
+		# Guard the message *and* that make_sales_order actually raises it (the fix is a no-op
+		# if it lands in a module the Desk never calls).
+		from erpnext.selling.doctype.quotation.quotation import (
+			expired_quotation_message,
+			make_sales_order,
+		)
+
+		message = expired_quotation_message()
+		self.assertIn("Validity period of this quotation has ended.", message)
+		self.assertIn("Allow Sales Order Creation For Expired Quotation", message)
+		self.assertIn("/app/selling-settings", message)
+
+		self.assertIn("expired_quotation_message()", inspect.getsource(make_sales_order))
+
+	def test_expired_quotation_message_mirrored_in_js(self):
+		# quotation.js shows the same explanation client-side (the "Sales Order" button now
+		# renders on expired quotations and explains on click, instead of vanishing with no
+		# clue). The msgids must stay byte-identical to the server ones so a single translation
+		# covers both; a refactor rewording one side silently halves the FR coverage.
+		import pathlib
+
+		js = pathlib.Path(
+			frappe.get_app_path("erpnext", "selling", "doctype", "quotation", "quotation.js")
+		).read_text()
+
+		self.assertIn("show_expired_quotation_message", js)
+		for msgid in (
+			"Validity period of this quotation has ended.",
+			"To create a Sales Order from an expired quotation anyway, enable {0} in {1}.",
+			"Allow Sales Order Creation For Expired Quotation",
+		):
+			self.assertIn(f'__("{msgid}"', js, f"quotation.js no longer renders msgid: {msgid}")
 
 	def test_create_dunning_accepts_args_dict(self):
 		# The Dunning "Fetch Overdue Payments" dialog routes through frappe.model.mapper.map_docs,
