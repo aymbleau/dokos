@@ -1,5 +1,7 @@
-# Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and Contributors
+# Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
+
+"""Proforma Invoice — @dokos fork-only DocType (no upstream ERPNext counterpart)."""
 
 import frappe
 from frappe import _
