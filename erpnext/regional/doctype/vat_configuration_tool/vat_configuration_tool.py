@@ -795,7 +795,14 @@ class VATConfigurationTool(Document):
 		analysis = self._get_analysis()
 		rates = list(analysis.get("vat_rates", []))
 		if not any(flt(rate["rate"]) == 0 for rate in rates):
-			vat_accounts = analysis.get("vat_accounts", {})
+			# No 0% rate was used in past invoices, but exempt items still need a
+			# template. The analysis can only see accounts already used on a taxes
+			# and charges template, so fall back to the chart of accounts — without
+			# it a company with no such template yet gets a row with no account,
+			# and Item Tax Template rejects a template with no tax row at all.
+			vat_accounts = analysis.get("vat_accounts") or {}
+			if not (vat_accounts.get("Sales") or vat_accounts.get("Purchase")):
+				vat_accounts = self._get_chart_vat_accounts()
 			rates.append(
 				{
 					"rate": 0.0,
@@ -832,6 +839,7 @@ class VATConfigurationTool(Document):
 	def apply_item_tax_templates(self) -> None:
 		analysis = self._get_analysis()
 		vat_accounts = analysis.get("vat_accounts", {"Sales": [], "Purchase": []})
+		skipped_without_account: list[str] = []
 
 		for row in self.item_tax_templates:
 			if row.status in ("Already exists", "Created"):
@@ -848,27 +856,73 @@ class VATConfigurationTool(Document):
 				row.status = "Already exists"
 				continue
 
+			accounts = self._get_template_accounts(row, vat_accounts)
+			if not accounts:
+				# Item Tax Template requires at least one tax row, so a row with no
+				# resolvable VAT account would abort the whole batch with an opaque
+				# mandatory error. Skip it and say what to fix instead.
+				row.status = "Skipped"
+				skipped_without_account.append(row.template_name)
+				continue
+
 			template = frappe.new_doc("Item Tax Template")
 			template.title = row.template_name
 			template.company = self.company
-			for account in self._get_template_accounts(row, vat_accounts):
+			for account in accounts:
 				template.append("taxes", {"tax_type": account, "tax_rate": row.tax_rate})
 			template.insert()
 			row.existing_template = template.name
 			row.status = "Created"
 		self.save()
 
+		if skipped_without_account:
+			frappe.msgprint(
+				_(
+					"No VAT account could be found for {0}, so {1} was skipped. Set the"
+					" tax accounts on the row, or create the Sales and Purchase VAT"
+					" accounts (account type <b>Tax</b>) for {2} first."
+				).format(
+					frappe.bold(", ".join(skipped_without_account)),
+					_("these templates") if len(skipped_without_account) > 1 else _("it"),
+					frappe.bold(self.company),
+				),
+				title=_("Item Tax Templates skipped"),
+				indicator="orange",
+			)
+
 	def _get_template_accounts(self, row, vat_accounts: dict) -> list[str]:
 		"""Return the tax accounts for an item tax template row.
 
 		The 0% template covers every VAT account found in the analysis so that
-		any taxes and charges template gets its rates zeroed for exempt items.
+		any taxes and charges template gets its rates zeroed for exempt items. When
+		the analysis found none — no taxes and charges template exists yet — it
+		falls back to the VAT accounts of the chart of accounts.
 		"""
 		if flt(row.tax_rate) == 0:
 			accounts = set(vat_accounts.get("Sales", [])) | set(vat_accounts.get("Purchase", []))
+			if not accounts:
+				chart = self._get_chart_vat_accounts()
+				accounts = set(chart["Sales"]) | set(chart["Purchase"])
 			accounts.update(account for account in (row.sales_account, row.purchase_account) if account)
 			return sorted(accounts)
 		return [account for account in (row.sales_account, row.purchase_account) if account]
+
+	def _get_chart_vat_accounts(self) -> dict[str, list[str]]:
+		"""Sales and purchase VAT accounts read from the chart of accounts.
+
+		:meth:`_get_all_vat_accounts` can only see accounts already used on a taxes
+		and charges template. This is the fallback for a company that has none yet:
+		the Plan Comptable Général puts collected VAT under 4457 and deductible VAT
+		under 4456.
+		"""
+		accounts: dict[str, list[str]] = {"Sales": [], "Purchase": []}
+		for account in self._get_tax_account_rates().values():
+			number = account.account_number or ""
+			if number.startswith("4457"):
+				accounts["Sales"].append(account.name)
+			elif number.startswith("4456"):
+				accounts["Purchase"].append(account.name)
+		return {key: sorted(values) for key, values in accounts.items()}
 
 	@frappe.whitelist()
 	def propose_item_group_taxes(self) -> None:
