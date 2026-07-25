@@ -189,8 +189,9 @@ class TestDokosDefaultWarehouseLookup(ERPNextTestSuite):
 	(mode B, silent): on a fresh non-English site the lookup misses the freshly created English
 	"Stores" warehouse and Stock Settings is left with no default warehouse at all.
 
-	The lookup must therefore match the canonical name, keeping the session translation as a
-	fallback for sites whose warehouses predate #57392."""
+	Upstream then reverted #57392 (PR #57410), so warehouses are created translated again. Since
+	upstream flip-flops on the convention, the lookup must match *either* name — the canonical one
+	and the session translation — and resolve whichever created the site's warehouses."""
 
 	def test_stock_settings_default_warehouse_lookup_matches_the_canonical_name(self):
 		from erpnext.setup.setup_wizard.operations import install_fixtures
@@ -216,6 +217,55 @@ class TestDokosDefaultWarehouseLookup(ERPNextTestSuite):
 			"Stores",
 			untranslated_string_literals(assignments[0].value),
 			'@dokos: update_stock_settings must look the default warehouse up by the canonical "Stores" '
-			"name — Company.create_default_warehouses stores it untranslated (upstream #57392), so a "
-			"translation-only lookup silently resolves to nothing on every non-English site.",
+			"name as well as the session translation — upstream keeps changing which one "
+			"Company.create_default_warehouses stores (#57392 canonical, #57410 translated again), so a "
+			"translation-only lookup silently resolves to nothing on every site created the other way.",
 		)
+
+
+class TestDokosStoresWarehouseHelper(ERPNextTestSuite):
+	"""@dokos: ``item.get_stores_warehouse`` matches the canonical "Stores" name first and the
+	session translation second.
+
+	It came from upstream #57392 and was dropped by that PR's revert (#57410), which restored
+	translated ``warehouse_name``s in ``Company.create_default_warehouses``. Dokos keeps it: the
+	``{"warehouse_name": _("Stores")}`` lookup it replaces only resolves when the *reading* session
+	speaks the language the warehouse was *created* in, so on a French site every English-session
+	caller (background job, API, Administrator with another language) silently finds no warehouse
+	and opening stock lands nowhere.
+
+	A future upstream sync of item.py must keep the helper and both of its call sites."""
+
+	def test_opening_stock_lookups_go_through_get_stores_warehouse(self):
+		from erpnext.stock.doctype.item import item
+
+		self.assertTrue(
+			callable(getattr(item, "get_stores_warehouse", None)),
+			"@dokos: item.get_stores_warehouse must exist — it resolves the Stores warehouse whatever "
+			"the language it was created in (upstream dropped it with the #57392 revert).",
+		)
+
+		literals = untranslated_string_literals(
+			ast.parse(textwrap.dedent(inspect.getsource(item.get_stores_warehouse)))
+		)
+		self.assertIn(
+			"Stores",
+			literals,
+			'@dokos: get_stores_warehouse must try the canonical "Stores" name, not only the session '
+			"translation.",
+		)
+
+		for func in (item.Item.set_opening_stock, item.get_default_warehouse_for_opening_stock):
+			tree = ast.parse(textwrap.dedent(inspect.getsource(func)))
+			called = {
+				node.func.id
+				for node in ast.walk(tree)
+				if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+			}
+			self.assertIn(
+				"get_stores_warehouse",
+				called,
+				f"@dokos: {func.__qualname__} must resolve the Stores warehouse through "
+				"get_stores_warehouse — a bare translated lookup misses the warehouse whenever the "
+				"reading session's language differs from the one that created it.",
+			)

@@ -576,9 +576,9 @@ def update_stock_settings():
 	stock_settings.item_naming_by = "Item Code"
 	stock_settings.valuation_method = "FIFO"
 	# @dokos: Dokos looks the default warehouse up by its *translated* name (commit 6431aaf1ce,
-	# "translate non-translated fixtures"), but Company.create_default_warehouses now stores the
-	# canonical English name. Match either, so the lookup resolves on fresh sites (English) and on
-	# legacy sites whose warehouses were created translated.
+	# "translate non-translated fixtures"). Upstream has flip-flopped on how create_default_warehouses
+	# stores warehouse_name — canonical English in #57392, translated again in its revert #57410 — so
+	# match either name and the lookup resolves whichever convention created the warehouse.
 	stock_settings.default_warehouse = frappe.db.get_value(
 		"Warehouse", {"warehouse_name": ("in", ("Stores", frappe._("Stores")))}
 	)

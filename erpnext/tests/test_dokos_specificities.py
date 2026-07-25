@@ -411,9 +411,13 @@ Shipping Rule cost-center port (PR #57355) — auto-generated-types hunk landed 
 Default warehouse lookup
 - install_fixtures.update_stock_settings resolves Stock Settings.default_warehouse by the
   *translated* warehouse name (commit 6431aaf1ce); upstream #57392 made
-  Company.create_default_warehouses store the canonical English name and updated every
-  sibling lookup but not this one, leaving non-English sites with no default warehouse
+  Company.create_default_warehouses store the canonical English name and #57410 reverted it
+  to the translated one, so the lookup must match either name
                                                            -> HERE (TestDokosDefaultWarehouseLookup)
+- item.get_stores_warehouse (canonical name first, session translation second) came with
+  upstream #57392 and was dropped by its revert #57410; Dokos keeps it so opening-stock
+  lookups resolve from a session whose language differs from the creating one
+                                                           -> HERE (TestDokosStoresWarehouseHelper)
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -503,9 +507,9 @@ from erpnext.tests.dokos_specificities.sales_mapping import TestDokosQuotationMa
 from erpnext.tests.dokos_specificities.setup import (
 	TestDokosDefaultWarehouseLookup,
 	TestDokosSetupDefaults,
+	TestDokosStoresWarehouseHelper,
 	TestDokosTransactionDeletionRecordRemoved,
 )
-from erpnext.tests.dokos_specificities.setup import TestDokosTransactionDeletionRecordRemoved
 from erpnext.tests.dokos_specificities.shipping import TestDokosShippingRule
 from erpnext.tests.dokos_specificities.stock import (
 	TestDokosBomStockAnalysis,
@@ -588,6 +592,7 @@ __all__ = [
 	"TestDokosShopFloorSubOperations",
 	"TestDokosStockEntryOverTransferGuard",
 	"TestDokosStockEntryQualityInspection",
+	"TestDokosStoresWarehouseHelper",
 	"TestDokosStructuralGuards",
 	"TestDokosSubcontractingService",
 	"TestDokosSubscriptionEngine",

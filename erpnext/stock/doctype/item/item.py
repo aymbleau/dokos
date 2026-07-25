@@ -1894,6 +1894,15 @@ def get_default_warehouse_for_opening_stock(item, company: str, warehouse: str |
 
 
 def get_stores_warehouse(company: str) -> str | None:
+	"""Resolve a company's "Stores" warehouse whatever the language it was created in.
+
+	@dokos: introduced upstream by #57392 and dropped again by its revert (#57410), which restored
+	translated ``warehouse_name``s in ``Company.create_default_warehouses``. Dokos keeps the helper:
+	the plain ``_("Stores")`` lookup it replaces only resolves when the *reading* session speaks the
+	language the warehouse was *created* in, so on a French site any English-session caller (a
+	background job, the API, an Administrator with another language) silently finds no warehouse.
+	Matching the canonical name first and the session translation second resolves both.
+	"""
 	stores_warehouse = frappe.db.get_value("Warehouse", {"warehouse_name": "Stores", "company": company})
 
 	if not stores_warehouse and _("Stores") != "Stores":
