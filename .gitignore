@@ -29,3 +29,11 @@ erpnext/public/node_modules
 # Banking SPA
 erpnext/public/banking
 erpnext/www/banking.html
+
+# cypress
+cypress/screenshots
+cypress/videos
+cypress/downloads
+.cypress-coverage
+.nyc_output
+coverage
