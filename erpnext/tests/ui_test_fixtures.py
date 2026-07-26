@@ -175,11 +175,18 @@ def item_group() -> str:
 
 
 def stores_warehouse() -> str | None:
-	from erpnext.stock.doctype.item.item import get_stores_warehouse
+	"""The company's default stock location.
 
-	return get_stores_warehouse(COMPANY) or frappe.db.get_value(
-		"Warehouse", {"company": COMPANY, "is_group": 0}, "name"
-	)
+	Company.create_default_warehouses stores warehouse_name through the session `_()`, so
+	the record carries either the canonical English name or its translation depending on
+	which session ran the wizard; try both before falling back to any leaf warehouse.
+	"""
+	for warehouse_name in dict.fromkeys(("Stores", frappe._("Stores"))):
+		warehouse = frappe.db.get_value("Warehouse", {"warehouse_name": warehouse_name, "company": COMPANY})
+		if warehouse:
+			return warehouse
+
+	return frappe.db.get_value("Warehouse", {"company": COMPANY, "is_group": 0}, "name")
 
 
 def account_for(**filters) -> str | None:
