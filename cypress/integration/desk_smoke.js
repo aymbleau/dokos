@@ -4,7 +4,7 @@ context("Desk smoke", () => {
 	});
 
 	it("boots the desk on a set-up site", () => {
-		cy.visit("/desk/home");
+		cy.visit("/desk");
 
 		// A site whose setup is incomplete redirects every route to the setup wizard,
 		// which would make every other spec fail in a confusing way.
@@ -22,14 +22,17 @@ context("Desk smoke", () => {
 	});
 
 	it("renders an erpnext workspace", () => {
-		cy.visit("/desk/home");
+		// Not /desk/home: neither dodock nor erpnext ships a "Home" workspace on this
+		// branch, so that route falls through to the "not found" page — which has no
+		// page layout at all. Open a workspace erpnext actually installs.
+		cy.visit("/desk/selling");
 		cy.get(".layout-main-section").should("be.visible");
 		cy.get(".sidebar-item-container").should("exist");
 	});
 
 	it("navigates from the global search", () => {
-		cy.visit("/desk/home");
-		cy.desk_search("item");
+		cy.visit("/desk/selling");
+		cy.desk_search("item", /^Item List/);
 		cy.location("pathname").should("eq", "/desk/item");
 		cy.get(".list-row-container").should("exist");
 	});

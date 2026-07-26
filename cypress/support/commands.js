@@ -138,18 +138,27 @@ Cypress.Commands.add("create_from", (target_doctype, label, group = "Create") =>
 });
 
 /**
- * Search from the desk's global search.
+ * Search from the desk's global search and open the suggestion matching `option`
+ * (a string or RegExp matched against the suggestion's text).
  *
- * Not frappe's cy.awesomebar: in Dodock the awesomebar lives in a modal opened from the
- * workspace dock, so `#navbar-search` doesn't exist until that modal is up.
+ * Not frappe's cy.awesomebar: in Dodock the awesomebar lives in a modal, so
+ * `#navbar-search` doesn't exist until the sidebar's search button opens it —
+ * Ctrl+K is only a shortcut for clicking that same button.
+ *
+ * The suggestion is clicked rather than accepted with {enter}: the dropdown is sorted by
+ * score and the catch-all "Search for ..." entry outranks every real result here, so
+ * Awesomplete's autoFirst has it selected and Enter opens the global-search dialog
+ * instead of navigating.
  */
-Cypress.Commands.add("desk_search", (text) => {
+Cypress.Commands.add("desk_search", (text, option) => {
 	cy.get("body").type("{esc}");
-	cy.get(".workspace-dock .navbar-modal-search-mobile").click();
+	// force: the search button renders with its own class attribute (it does not keep
+	// .sidebar-item-container) and can sit in a collapsed sidebar; the click handler is
+	// bound to the element itself, so visibility is irrelevant here.
+	cy.get("#navbar-modal-search").click({ force: true });
 	cy.get("#navbar-search").should("be.visible").type(text);
-	// Accept the first suggestion; an arrow key would land on whatever ranks second.
 	cy.get(".awesomplete").findByRole("listbox").should("be.visible");
-	cy.get("#navbar-search").type("{enter}");
+	cy.contains(".awesomplete li", option).click();
 });
 
 /**

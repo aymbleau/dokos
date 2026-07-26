@@ -3,7 +3,7 @@ context("Point of Sale", () => {
 		cy.login();
 		// A desk page must be loaded before cy.call / cy.get_list / cy.insert_submitted_doc,
 		// which read window.frappe.csrf_token.
-		cy.visit("/desk/home");
+		cy.visit("/desk");
 
 		// Pre-create the open POS session for the logged-in user so the app loads
 		// straight into the selling screen instead of the "Create POS Opening Entry"

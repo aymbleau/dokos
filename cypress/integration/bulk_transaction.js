@@ -14,7 +14,7 @@ context("Bulk transaction processing", () => {
 		cy.login();
 		// A desk page must be loaded before cy.insert_submitted_doc / cy.get_doc, which
 		// read window.frappe.csrf_token.
-		cy.visit("/desk/home");
+		cy.visit("/desk");
 
 		// Two fresh submitted Sales Orders, not yet billed, for the bulk action to act on.
 		for (let i = 0; i < 2; i++) {
