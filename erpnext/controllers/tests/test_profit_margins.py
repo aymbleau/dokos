@@ -1108,3 +1108,100 @@ class TestSalesInvoiceValuationRateGuard(ERPNextTestSuite):
 		# Theoretical basis from the SO is preserved and still drives the margin
 		self.assertAlmostEqual(item_row.unit_cost_price, 100, delta=0.01)
 		self.assertAlmostEqual(item_row.gross_profit, (300 - 100) * 1, delta=0.1)
+
+
+# ---------------------------------------------------------------------------
+# Margins right after picking an item (no save yet)
+# ---------------------------------------------------------------------------
+
+
+class TestProfitMarginsOnItemSelection(ERPNextTestSuite):
+	"""process_item_selection() must leave the row with usable margins, before any save.
+
+	With "Use Legacy JS Reactivity" off (the default), the desk fetches item details through this
+	method and then only refreshes the fields. The item details carry the cost basis
+	(base_unit_cost_price / unit_cost_price / gross_profit) but not the percentages derived from
+	it, so without an explicit recompute the markup shown right after picking an item stays at 0
+	until the document is saved.
+	"""
+
+	COST = 100.0
+	SELLING = 300.0
+	EXPECTED_MARKUP = flt((SELLING - COST) / SELLING * 100.0, 2)  # 66.67 %
+	EXPECTED_GP_PERCENTAGE = 200.0  # (300 - 100) / 100 * 100
+
+	def _make_item_with_a_known_cost(self):
+		"""A non-stock item priced at SELLING whose own cost rule resolves to COST."""
+		properties = {
+			"is_stock_item": 0,
+			"last_purchase_rate": self.COST,
+			"gross_profit_calculation_rule": "Last Purchase Rate",
+		}
+		item = make_item("_Test Item Selection Margin", properties)
+		# make_item returns the existing doc untouched when it was already created.
+		frappe.db.set_value("Item", item.name, properties)
+
+		if not frappe.db.exists("Item Price", {"item_code": item.name, "price_list": "Standard Selling"}):
+			frappe.get_doc(
+				{
+					"doctype": "Item Price",
+					"item_code": item.name,
+					"price_list": "Standard Selling",
+					"price_list_rate": self.SELLING,
+					"selling": 1,
+					"valid_from": nowdate(),
+				}
+			).insert()
+
+		return item
+
+	def _quotation_with_a_selected_item(self):
+		"""An unsaved Quotation on which process_item_selection() has run for a single row."""
+		item = self._make_item_with_a_known_cost()
+
+		# Bill in the company currency, which is also the currency of Standard Selling: the point
+		# of the test is the margin arithmetic, not the exchange rates.
+		currency = frappe.get_cached_value("Company", COMPANY, "default_currency")
+
+		quotation = frappe.new_doc("Quotation")
+		quotation.company = COMPANY
+		quotation.quotation_to = "Customer"
+		quotation.party_name = CUSTOMER
+		quotation.currency = currency
+		quotation.conversion_rate = 1.0
+		quotation.selling_price_list = "Standard Selling"
+		quotation.price_list_currency = currency
+		quotation.plc_conversion_rate = 1.0
+		quotation.transaction_date = nowdate()
+
+		row = quotation.append("items")
+		row.item_code = item.name
+		row.qty = 1
+		quotation.process_item_selection(row.idx)
+
+		return quotation, row
+
+	def test_item_selection_resolves_the_cost_basis(self):
+		"""Sanity check: the item details apply the item's own cost rule to the row."""
+		_quotation, row = self._quotation_with_a_selected_item()
+
+		self.assertEqual(row.gross_profit_calculation_rule, "Last Purchase Rate")
+		self.assertAlmostEqual(flt(row.rate), self.SELLING, delta=0.01)
+		self.assertAlmostEqual(flt(row.unit_cost_price), self.COST, delta=0.01)
+
+	def test_item_selection_computes_the_row_margins(self):
+		"""The row percentages are usable before the first save, not left at 0."""
+		_quotation, row = self._quotation_with_a_selected_item()
+
+		self.assertAlmostEqual(flt(row.gross_profit), 200.0, delta=0.01)
+		self.assertAlmostEqual(flt(row.gross_profit_percentage), self.EXPECTED_GP_PERCENTAGE, delta=0.01)
+		self.assertAlmostEqual(flt(row.markup_percentage), self.EXPECTED_MARKUP, delta=0.01)
+
+	def test_item_selection_computes_the_header_margins(self):
+		"""The header KPIs follow the rows, so the profitability cards are not stuck at 0."""
+		quotation, _row = self._quotation_with_a_selected_item()
+
+		self.assertAlmostEqual(
+			flt(quotation.gross_profit_percentage), self.EXPECTED_GP_PERCENTAGE, delta=0.01
+		)
+		self.assertAlmostEqual(flt(quotation.markup_percentage), self.EXPECTED_MARKUP, delta=0.01)
