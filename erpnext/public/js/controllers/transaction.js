@@ -930,6 +930,11 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 										me.apply_rule_on_other_items({ key: item });
 									}
 								},
+								// @dokos: the item details are copied onto the row by frm.call({child}),
+								// which fires no field handler, and price_list_rate() assigns item.rate
+								// directly — so nothing recomputes the margins. Mirrors the server side
+								// of process_item_selection().
+								() => me.set_gross_profit(item),
 							]);
 						}
 					},
