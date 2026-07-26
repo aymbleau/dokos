@@ -14,6 +14,7 @@ from erpnext.stock.doctype.item.item import set_item_default
 from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle
 from erpnext.stock.get_item_details import (
 	GROSS_PROFIT_CALCULATION_RULES,
+	MANUAL_COST_PRICE_RULE,
 	get_bin_details,
 	get_conversion_factor,
 )
@@ -805,7 +806,14 @@ class SellingController(StockController):
 				)  # @dokos
 
 				unit_cost_price = 0.0
-				if item.get("unit_cost_price"):
+				if gross_profit_calculation_rule == MANUAL_COST_PRICE_RULE:
+					# @dokos: the user typed this cost, so an explicit 0 is a real cost and there is
+					# nothing to fall back to. Mirrors the JS calculate_cost_price.
+					unit_cost_price = flt(item.base_unit_cost_price) + flt(
+						item.get("additional_costs_amount")
+					)
+					item.unit_cost_price = unit_cost_price
+				elif item.get("unit_cost_price"):
 					unit_cost_price = item.get("unit_cost_price")
 				elif item.get(gross_profit_calculation_field):
 					unit_cost_price = item.get(gross_profit_calculation_field)
