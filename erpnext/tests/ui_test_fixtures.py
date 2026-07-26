@@ -7,6 +7,10 @@ Invoked once per CI job (and once per local site) with::
 
     bench --site <site> execute erpnext.tests.ui_test_fixtures.make_fixtures
 
+and then, once frappe.tests.ui_test_helpers.create_test_user has created the Cypress user::
+
+    bench --site <site> execute erpnext.tests.ui_test_fixtures.align_test_user_timezone
+
 Everything here is idempotent: re-running on a warm site must be a no-op.
 """
 
@@ -18,6 +22,8 @@ COMPANY = "UI Test Co"
 COMPANY_ABBR = "UIT"
 CURRENCY = "EUR"
 COUNTRY = "France"
+
+UI_TEST_USER = "frappe@example.com"  # frappe.tests.ui_test_helpers.UI_TEST_USER
 
 ITEM = "ui_test_item"
 SERVICE_ITEM = "ui_test_service_item"
@@ -130,6 +136,36 @@ def relax_defaults():
 	# The specs all draw stock from a single shared item; allow it to go negative so a
 	# late-running spec never fails on stock availability or zero-valuation warnings.
 	frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 1)
+
+	# transaction.js::confirm_posting_date_change pops a blocking frappe.confirm whenever
+	# the desk's today (frappe.datetime.get_today(), the *user's* time zone) differs from
+	# the posting_date the server stamped (the *system* time zone). align_test_user_timezone
+	# removes that gap, but a run straddling midnight would reopen it and the dialog would
+	# hang every submit; nothing here asserts on that confirmation.
+	frappe.db.set_single_value("Accounts Settings", "confirm_before_resetting_posting_date", 0)
+
+
+def align_test_user_timezone():
+	"""Put the Cypress user on the site's time zone.
+
+	Separate entry point: it has to run *after*
+	frappe.tests.ui_test_helpers.create_test_user, which hard-codes the user's time zone to
+	Asia/Kolkata. frappe.datetime.get_today() resolves against boot.time_zone.user, so with
+	the site on Europe/Paris the desk's "today" runs a day ahead of the server's from 18:30
+	UTC onwards — enough to make every submitted transaction trip the posting-date
+	confirmation and the POS declare its opening entry outdated. The suite would then be
+	green in the morning and red in the evening.
+	"""
+	system_time_zone = frappe.db.get_single_value("System Settings", "time_zone")
+	if not system_time_zone:
+		return
+
+	for user in (UI_TEST_USER, "Administrator"):
+		if frappe.db.exists("User", user):
+			frappe.db.set_value("User", user, "time_zone", system_time_zone)
+
+	frappe.db.commit()  # nosemgrep
+	frappe.clear_cache()
 
 
 def normalize_preset_names():

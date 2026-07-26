@@ -144,6 +144,9 @@ ui_tests:
     - bench --site test_site execute erpnext.tests.ui_test_fixtures.make_fixtures
     # After the fixtures, so the test user picks up every role.
     - bench --site test_site execute frappe.tests.ui_test_helpers.create_test_user
+    # After the user exists: create_test_user pins it to Asia/Kolkata, which puts the
+    # desk's "today" a day ahead of the server's for part of the day.
+    - bench --site test_site execute erpnext.tests.ui_test_fixtures.align_test_user_timezone
 
   script:
     # cypress-split shard selection: CI_NODE_INDEX is 1-based, SPLIT_INDEX is 0-based
