@@ -138,8 +138,7 @@ Cypress.Commands.add("create_from", (target_doctype, label, group = "Create") =>
 });
 
 /**
- * Search from the desk's global search and open the suggestion matching `option`
- * (a string or RegExp matched against the suggestion's text).
+ * Search from the desk's global search and open the suggestion that routes to `route`.
  *
  * Not frappe's cy.awesomebar: in Dodock the awesomebar lives in a modal, so
  * `#navbar-search` doesn't exist until the sidebar's search button opens it —
@@ -149,8 +148,12 @@ Cypress.Commands.add("create_from", (target_doctype, label, group = "Create") =>
  * score and the catch-all "Search for ..." entry outranks every real result here, so
  * Awesomplete's autoFirst has it selected and Enter opens the global-search dialog
  * instead of navigating.
+ *
+ * It is matched on its own href rather than on its label, which is neither clean text
+ * (each label is prefixed with an inline <svg> whose whitespace lands in the element's
+ * text) nor unambiguous ("Website Item List" contains "Item List").
  */
-Cypress.Commands.add("desk_search", (text, option) => {
+Cypress.Commands.add("desk_search", (text, route) => {
 	cy.get("body").type("{esc}");
 	// force: the search button renders with its own class attribute (it does not keep
 	// .sidebar-item-container) and can sit in a collapsed sidebar; the click handler is
@@ -158,7 +161,7 @@ Cypress.Commands.add("desk_search", (text, option) => {
 	cy.get("#navbar-modal-search").click({ force: true });
 	cy.get("#navbar-search").should("be.visible").type(text);
 	cy.get(".awesomplete").findByRole("listbox").should("be.visible");
-	cy.contains(".awesomplete li", option).click();
+	cy.get(`.awesomplete li a[href="${route}"]`).first().click();
 });
 
 /**

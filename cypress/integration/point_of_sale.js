@@ -20,13 +20,21 @@ context("Point of Sale", () => {
 				]
 			).then((list) => {
 				if (list.data.length) return;
-				cy.insert_submitted_doc("POS Opening Entry", {
-					period_start_date: new Date().toISOString().slice(0, 19).replace("T", " "),
-					posting_date: new Date().toISOString().slice(0, 10),
-					company: "UI Test Co",
-					pos_profile: "ui_test_pos_profile",
-					user,
-					balance_details: [{ mode_of_payment: "Cash", opening_amount: 0 }],
+				// Stamp the entry with the desk's clock, not the browser's:
+				// pos_controller compares period_start_date against
+				// frappe.datetime.get_today(), which resolves in the session's time zone.
+				// A UTC `new Date()` puts the two on different days for part of the day,
+				// and the POS then opens on an "Outdated POS Opening Entry" dialog that
+				// covers the item search.
+				cy.window().then((win) => {
+					cy.insert_submitted_doc("POS Opening Entry", {
+						period_start_date: win.frappe.datetime.now_datetime(),
+						posting_date: win.frappe.datetime.get_today(),
+						company: "UI Test Co",
+						pos_profile: "ui_test_pos_profile",
+						user,
+						balance_details: [{ mode_of_payment: "Cash", opening_amount: 0 }],
+					});
 				});
 			});
 		});
