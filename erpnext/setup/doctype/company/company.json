@@ -129,6 +129,10 @@
   "service_expense_account",
   "column_break_ereg",
   "purchase_expense_contra_account",
+  "stock_expense_section",
+  "expenses_added_to_stock_account",
+  "column_break_gthb",
+  "expenses_added_to_stock_contra_account",
   "stock_tab",
   "auto_accounting_for_stock_settings",
   "enable_perpetual_inventory",
@@ -263,6 +267,7 @@
    "ignore_user_permissions": 1,
    "in_list_view": 1,
    "label": "Default Currency",
+   "length": 64,
    "options": "Currency",
    "reqd": 1
   },
@@ -290,6 +295,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Country",
+   "length": 64,
    "options": "Country",
    "reqd": 1
   },
@@ -297,6 +303,7 @@
    "fieldname": "create_chart_of_accounts_based_on",
    "fieldtype": "Select",
    "label": "Create Chart of Accounts Based on",
+   "length": 64,
    "options": "\nStandard Template\nExisting Company"
   },
   {
@@ -817,6 +824,7 @@
    "fieldname": "auto_err_frequency",
    "fieldtype": "Select",
    "label": "Frequency",
+   "length": 64,
    "options": "Daily\nWeekly\nMonthly"
   },
   {
@@ -835,6 +843,27 @@
    "fieldname": "buying_and_selling_tab",
    "fieldtype": "Tab Break",
    "label": "Buying and Selling"
+  },
+  {
+   "fieldname": "stock_expense_section",
+   "fieldtype": "Section Break",
+   "label": "Stock Expense"
+  },
+  {
+   "fieldname": "expenses_added_to_stock_account",
+   "fieldtype": "Link",
+   "label": "Expenses Added To Stock Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "column_break_gthb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "expenses_added_to_stock_contra_account",
+   "fieldtype": "Link",
+   "label": "Expenses Added To Stock Contra Account",
+   "options": "Account"
   },
   {
    "fieldname": "stock_tab",
@@ -941,12 +970,14 @@
    "fieldname": "reconciliation_takes_effect_on",
    "fieldtype": "Select",
    "label": "Reconciliation Takes Effect On",
+   "length": 64,
    "options": "Advance Payment Date\nOldest Of Invoice Or Advance\nReconciliation Date"
   },
   {
    "fieldname": "reporting_currency",
    "fieldtype": "Link",
    "label": "Reporting Currency",
+   "length": 64,
    "options": "Currency",
    "print_hide": 1,
    "read_only": 1
@@ -977,6 +1008,7 @@
    "fieldname": "siren_number",
    "fieldtype": "Data",
    "label": "SIREN Number",
+   "length": 64,
    "mandatory_depends_on": "eval:doc.country==\"France\""
   },
   {
@@ -998,6 +1030,7 @@
    "fieldname": "valuation_method",
    "fieldtype": "Select",
    "label": "Default Stock Valuation Method",
+   "length": 64,
    "options": "FIFO\nMoving Average\nLIFO",
    "reqd": 1
   },
@@ -1108,7 +1141,7 @@
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2026-05-14 16:50:34.132345",
+ "modified": "2026-10-13 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",
