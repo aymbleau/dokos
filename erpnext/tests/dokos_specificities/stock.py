@@ -233,3 +233,105 @@ class TestDokosPostgresZeroDivisorGuards(ERPNextTestSuite):
 			source,
 			"batch valuation-rate divisor not NullIf-guarded (Postgres div-by-zero on a fully-consumed batch)",
 		)
+
+
+class TestDokosGetItemDetailsPermission(ERPNextTestSuite):
+	"""Upstream PR #57515 added an unconditional ``item.check_permission()`` to the
+	whitelisted ``get_item_details``.
+
+	``get_item_details`` is not only an HTTP endpoint: every controller reaches it
+	through ``set_missing_item_details()``. Some of those server-side flows run under a
+	low-privilege session on purpose -- a payment gateway webhook confirms a Payment
+	Request as the portal user and ``PaymentRequest.make_invoice`` builds the Sales
+	Invoice with ``ignore_permissions=True``, the webshop cart saves the Quotation the
+	same way. An unconditional check turns every one of those into a ``PermissionError``.
+
+	The guard is two-sided on purpose: privileged internal callers must pass, and the
+	whitelisted surface upstream was hardening must still refuse a portal user."""
+
+	PORTAL_USER = "test_portal_item_details@example.com"
+
+	def _portal_user(self):
+		if not frappe.db.exists("User", self.PORTAL_USER):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": self.PORTAL_USER,
+					"first_name": "Test Portal Item Details",
+					"user_type": "Website User",
+				}
+			).insert(ignore_permissions=True)
+		return self.PORTAL_USER
+
+	@staticmethod
+	def _ctx():
+		return frappe._dict(
+			{
+				"item_code": "_Test Item",
+				"company": "_Test Company",
+				"customer": "_Test Customer",
+				"currency": "INR",
+				"conversion_rate": 1.0,
+				"price_list_currency": "INR",
+				"plc_conversion_rate": 1.0,
+				"doctype": "Sales Invoice",
+				"name": None,
+				"transaction_date": None,
+				"price_list": "_Test Price List",
+				"ignore_pricing_rule": 1,
+				"qty": 1,
+			}
+		)
+
+	def test_privileged_document_caller_skips_item_permission_check(self):
+		"""A controller whose document carries ``flags.ignore_permissions`` (set by
+		``insert(ignore_permissions=True)`` or by the SO->SI mapper) must get its item
+		details even when the session user cannot read Item."""
+		from erpnext.stock.get_item_details import get_item_details
+
+		doc = frappe.new_doc("Sales Invoice")
+		doc.company = "_Test Company"
+		doc.customer = "_Test Customer"
+		doc.flags.ignore_permissions = True
+
+		frappe.set_user(self._portal_user())
+		try:
+			details = get_item_details(self._ctx(), doc)
+			self.assertEqual(details.get("item_code"), "_Test Item")
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_global_ignore_permissions_flag_skips_item_permission_check(self):
+		"""``frappe.flags.ignore_permissions`` is the other privileged-call signal used
+		across erpnext (``get_balance_on``, ``get_outstanding_reference_documents``)."""
+		from erpnext.stock.get_item_details import get_item_details
+
+		frappe.set_user(self._portal_user())
+		try:
+			frappe.flags.ignore_permissions = True
+			details = get_item_details(self._ctx())
+			self.assertEqual(details.get("item_code"), "_Test Item")
+		finally:
+			frappe.flags.ignore_permissions = False
+			frappe.set_user("Administrator")
+
+	def test_unprivileged_call_still_raises_permission_error(self):
+		"""The upstream hardening must survive: no privileged signal -> no item details.
+
+		A client-supplied ``doc`` arrives as JSON and is parsed into a plain ``_dict``,
+		so ``flags`` smuggled into the payload must not be honoured."""
+		from erpnext.stock.get_item_details import get_item_details
+
+		frappe.set_user(self._portal_user())
+		try:
+			frappe.flags.ignore_permissions = False
+			with self.assertRaises(frappe.PermissionError):
+				get_item_details(self._ctx())
+
+			with self.assertRaises(frappe.PermissionError):
+				get_item_details(
+					self._ctx(),
+					frappe.as_json({"doctype": "Sales Invoice", "flags": {"ignore_permissions": True}}),
+				)
+		finally:
+			frappe.set_user("Administrator")
