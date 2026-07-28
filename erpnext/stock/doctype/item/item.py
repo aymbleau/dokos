@@ -139,10 +139,6 @@ class Item(Document):
 		quality_inspection_template: DF.Link | None
 		recurrence_periods: DF.TableMultiSelect[ItemRecurrencePeriods]
 		reorder_levels: DF.Table[ItemReorder]
-<<<<<<< HEAD
-=======
-		restrict_to_companies: DF.Check
->>>>>>> fa75aa08ab (fix(item): correct description on deferred revenue/expense)
 		retain_sample: DF.Check
 		safety_stock: DF.Float
 		sales_tax_withholding_category: DF.Link | None
