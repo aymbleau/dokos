@@ -166,8 +166,8 @@ def get_transaction_reference(txn_data: dict) -> str:
 	).strip()
 
 
-@frappe.whitelist(methods=["POST"])
-def convert_mt940_to_csv(data_import: str, mt940_file_path: str):
+@frappe.whitelist()
+def convert_mt940_to_csv(data_import, mt940_file_path):
 	doc = frappe.get_doc("Bank Statement Import", data_import)
 	doc.check_permission("write")
 

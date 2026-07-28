@@ -8,6 +8,8 @@ from frappe.utils import flt
 
 import erpnext
 
+import erpnext
+
 
 def execute(filters: dict | None = None):
 	columns = get_columns()
@@ -77,12 +79,17 @@ def get_data(filters) -> list[list]:
 		}
 
 		for i, d in enumerate(vouchers):
-			if i:
-				res = {}
-
-			res.update(
-				{
-					"landed_cost": d.landed_cost,
+			if i == 0:
+				res.update(
+					{
+						"landed_cost": d.landed_cost,
+						"voucher_type": d.voucher_type,
+						"voucher_no": d.voucher_no,
+						"currency": company_currency,
+					}
+				)
+			else:
+				res = {
 					"voucher_type": d.voucher_type,
 					"voucher_no": d.voucher_no,
 					"currency": company_currency,
@@ -91,8 +98,9 @@ def get_data(filters) -> list[list]:
 
 			data.append(res)
 
-		for vendor_invoice in vendor_invoices.get(name, []):
-			data.append({"vendor_invoice": vendor_invoice})
+		if vendor_invoice_list and len(vendor_invoice_list) > len(vouchers):
+			for row in vendor_invoice_list[last_index + 1 :]:
+				data.append({"vendor_invoice": row})
 
 	return data
 

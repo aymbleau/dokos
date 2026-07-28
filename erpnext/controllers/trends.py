@@ -221,10 +221,6 @@ def get_data(filters, conditions):
 
 				data.append(des)
 
-			# relabel only after the detail queries have matched on the raw key
-			if empty_group_label and not dt[0]:
-				dt[0] = empty_group_label
-
 		total_row = calculate_total_row(data1, conditions["columns"], conditions.get("company_currency"))
 		data.append(total_row)
 	else:
@@ -234,22 +230,10 @@ def get_data(filters, conditions):
 			.run(as_list=1)
 		)
 
-		if empty_group_label:
-			for row in data:
-				if not row[0]:
-					row[0] = empty_group_label
-
 		total_row = calculate_total_row(data, conditions["columns"], conditions.get("company_currency"))
 		data.append(total_row)
 
 	return data
-
-
-def get_permission_condition(doctype):
-	if match_conditions := build_match_conditions(doctype):
-		table = frappe.qb.DocType(doctype)
-		permitted_documents = frappe.qb.from_(table).select(table.name).where(RawCriterion(match_conditions))
-		return table.name.isin(permitted_documents)
 
 
 def calculate_total_row(data, columns, company_currency=None):

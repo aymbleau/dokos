@@ -188,11 +188,6 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 	book_expenses_added_to_stock = True
 
-	def __setattr__(self, name, value):
-		super().__setattr__(name, value)
-		if name == "purpose":
-			self._configure_purpose_class()
-
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
 		self.status_updater = [

@@ -156,29 +156,58 @@ class Bin(Document):
 			else "Subcontracting Order Supplied Item"
 		)
 
-		pending_qty_per_order = (
+		conditions = (
+			(supplied_item.rm_item_code == self.item_code)
+			& (subcontract_order.name == supplied_item.parent)
+			& (subcontract_order.per_received < 100)
+			& (supplied_item.reserve_warehouse == self.warehouse)
+			& (
+				(
+					(subcontract_order.is_old_subcontracting_flow == 1)
+					& (subcontract_order.status != "Closed")
+					& (subcontract_order.docstatus == 1)
+				)
+				if subcontract_doctype == "Purchase Order"
+				else ((subcontract_order.status != "Closed") & (subcontract_order.docstatus == 1))
+			)
+		)
+
+		reserved_qty_for_sub_contract = (
 			frappe.qb.from_(subcontract_order)
 			.from_(supplied_item)
-			.select(
-				Sum(Coalesce(supplied_item.required_qty, 0))
-				- Sum(Coalesce(supplied_item.total_supplied_qty, 0))
-			)
-			.where(
-				(supplied_item.rm_item_code == self.item_code)
-				& (subcontract_order.name == supplied_item.parent)
-				& (subcontract_order.per_received < 100)
-				& (supplied_item.reserve_warehouse == self.warehouse)
-				& (
-					(
-						(subcontract_order.is_old_subcontracting_flow == 1)
-						& (subcontract_order.status != "Closed")
-						& (subcontract_order.docstatus == 1)
-					)
-					if subcontract_doctype == "Purchase Order"
-					else ((subcontract_order.status != "Closed") & (subcontract_order.docstatus == 1))
+			.select(Sum(Coalesce(supplied_item.required_qty, 0)))
+			.where(conditions)
+		).run()[0][0] or 0.0
+
+		se = frappe.qb.DocType("Stock Entry")
+		se_item = frappe.qb.DocType("Stock Entry Detail")
+
+		if frappe.db.field_exists("Stock Entry", "is_return"):
+			qty_field = Case().when(se.is_return == 1, se_item.transfer_qty * -1).else_(se_item.transfer_qty)
+		else:
+			qty_field = se_item.transfer_qty
+
+		conditions = (
+			(se.docstatus == 1)
+			& (se.purpose == "Send to Subcontractor")
+			& ((se_item.item_code == self.item_code) | (se_item.original_item == self.item_code))
+			& (se.name == se_item.parent)
+			& (subcontract_order.docstatus == 1)
+			& (subcontract_order.per_received < 100)
+			& (
+				(
+					(Coalesce(se.purchase_order, "") != "")
+					& (subcontract_order.name == se.purchase_order)
+					& (subcontract_order.is_old_subcontracting_flow == 1)
+					& (subcontract_order.status != "Closed")
 				)
-			)
-			.groupby(subcontract_order.name)
+				if subcontract_doctype == "Purchase Order"
+				else (
+					(Coalesce(se.subcontracting_order, "") != "")
+					& (subcontract_order.name == se.subcontracting_order)
+					& (subcontract_order.status != "Closed")
+				)
+			).groupby(subcontract_order.name)
 		).run(pluck=True)
 
 		reserved_qty_for_sub_contract = sum(max(flt(qty), 0) for qty in pending_qty_per_order)

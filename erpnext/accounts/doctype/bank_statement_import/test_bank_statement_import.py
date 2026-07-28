@@ -1,11 +1,7 @@
 # Copyright (c) 2020, Frappe Technologies and Contributors
 # See license.txt
 
-import json
-
-import frappe
 import mt940
-from frappe.utils import random_string
 
 from erpnext.accounts.doctype.bank_statement_import.bank_statement_import import (
 	get_transaction_reference,

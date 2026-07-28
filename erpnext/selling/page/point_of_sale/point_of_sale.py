@@ -4,7 +4,7 @@
 
 import frappe
 from frappe.query_builder import Criterion, DocType, Order
-from frappe.utils import cint, get_datetime, validate_email_address  # @dokos
+from frappe.utils import cint, get_datetime
 from frappe.utils.nestedset import get_root_of
 
 from erpnext.accounts.doctype.pos_invoice.pos_invoice import get_item_group, get_stock_availability
@@ -170,9 +170,9 @@ def get_items(
 ):
 	check_pos_profile_access(pos_profile)
 
-	warehouse, hide_unavailable_items, company = frappe.db.get_value( # @dokos
+	warehouse, hide_unavailable_items, company = frappe.db.get_value(  # @dokos
 		"POS Profile", pos_profile, ["warehouse", "hide_unavailable_items", "company"]
-	) # @dokos
+	)  # @dokos
 
 	result = []
 
@@ -349,7 +349,7 @@ def get_item_group_condition(pos_profile, item=None):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def item_group_query(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
+def item_group_query(doctype, txt, searchfield, start, page_len, filters):
 	pos_profile = filters.get("pos_profile")
 	check_pos_profile_access(pos_profile)
 
@@ -359,8 +359,7 @@ def item_group_query(doctype: str, txt: str, searchfield: str, start: int, page_
 		if item_groups:
 			item_filters.append(["name", "in", item_groups])
 
-	# get_list, not get_all: it adds the caller's Item Group User Permissions; a Desk User select row keeps everyone in
-	return frappe.get_list(
+	return frappe.get_all(
 		"Item Group",
 		filters=item_filters,
 		fields=["name"],

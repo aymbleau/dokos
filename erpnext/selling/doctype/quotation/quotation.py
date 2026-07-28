@@ -311,6 +311,7 @@ class Quotation(SellingController):
 		# update enquiry status
 		self.update_opportunity("Quotation")
 		self.update_lead()
+		self.carry_forward_communication()
 
 	def on_cancel(self):
 		if self.lost_reasons:
@@ -331,8 +332,8 @@ class Quotation(SellingController):
 		):
 			return
 
-		copy_comments("Opportunity", self.opportunity, self, self.flags.ignore_permissions)
-		link_communications("Opportunity", self.opportunity, self, self.flags.ignore_permissions)
+		copy_comments("Opportunity", self.opportunity, self)
+		link_communications("Opportunity", self.opportunity, self)
 
 	def print_other_charges(self, docname):
 		print_lst = []

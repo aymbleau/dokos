@@ -1580,8 +1580,9 @@ class StockController(AccountsController):
 			if outstanding > 0:
 				reservations[key].append(row)
 
+		precision = frappe.get_precision("Serial and Batch Entry", "qty")
 		for (batch_no, warehouse), reserved_qty in outstanding_qty.items():
-			if flt(reserved_qty, 6) <= 0:
+			if flt(reserved_qty, precision) <= 0:
 				continue
 
 			batch_qty = get_batch_qty(
@@ -1592,7 +1593,7 @@ class StockController(AccountsController):
 				consider_negative_batches=True,
 			)
 
-			if flt(batch_qty, 6) >= flt(reserved_qty, 6):
+			if flt(batch_qty, precision) >= flt(reserved_qty, precision):
 				continue
 
 			vouchers = ", ".join(
@@ -2921,31 +2922,3 @@ def get_expenses_added_to_stock_accounts(item_code, company):
 			details[field] = frappe.get_cached_value("Company", company, field)
 
 	return details
-
-
-def get_unusable_outward_bundle_batches(bundles, posting_date):
-	bundle = frappe.qb.DocType("Serial and Batch Bundle")
-	entry = frappe.qb.DocType("Serial and Batch Entry")
-	batch = frappe.qb.DocType("Batch")
-
-	return (
-		frappe.qb.from_(entry)
-		.join(bundle)
-		.on(entry.parent == bundle.name)
-		.join(batch)
-		.on(entry.batch_no == batch.name)
-		.select(bundle.name.as_("bundle"), entry.batch_no, batch.expiry_date, batch.disabled)
-		.where(
-			bundle.name.isin(bundles)
-			& (bundle.type_of_transaction == "Outward")
-			& (unusable_batch_condition(batch, posting_date))
-		)
-		.run(as_dict=True)
-	)
-
-
-def unusable_batch_condition(batch, posting_date):
-	if not posting_date:
-		return batch.disabled == 1
-
-	return (batch.expiry_date < getdate(posting_date)) | (batch.disabled == 1)

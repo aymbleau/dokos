@@ -45,10 +45,6 @@ erpnext.financial_statements = {
 
 		if (!["Growth", "Margin"].includes(view)) return false;
 
-		// First period of each dim has no prior in Growth → show raw currency, not %.
-		// Margin always shows % for all period columns (income row = 100%).
-		if (view === "Growth" && column.is_first_in_dimension) return false;
-
 		if (get_filter_value("report_template")) {
 			const columnInfo = erpnext.financial_statements._parse_column_info(column.fieldname, data);
 			// Account column

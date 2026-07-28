@@ -96,7 +96,31 @@ class DeprecatedSerialNoValuation:
 				incoming_values += self.serial_no_incoming_rate[serial_no]
 				continue
 
-			for sle in self.get_last_inward_sle_for_serial_no(serial_no, posting_datetime):
+			table = frappe.qb.DocType("Stock Ledger Entry")
+			stock_ledgers = (
+				frappe.qb.from_(table)
+				.select(table.incoming_rate, table.actual_qty, table.stock_value_difference)
+				.where(
+					(
+						(table.serial_no == serial_no)
+						| (table.serial_no.like(serial_no + "\n%"))
+						| (table.serial_no.like("%\n" + serial_no))
+						| (table.serial_no.like("%\n" + serial_no + "\n%"))
+					)
+					& (table.item_code == self.sle.item_code)
+					& (table.company == self.sle.company)
+					& (table.warehouse == self.sle.warehouse)
+					& (table.serial_and_batch_bundle.isnull())
+					& (table.actual_qty > 0)
+					& (table.is_cancelled == 0)
+					& table.posting_datetime
+					<= posting_datetime
+				)
+				.orderby(table.posting_datetime, order=Order.desc)
+				.limit(1)
+			).run(as_dict=1)
+
+			for sle in stock_ledgers:
 				self.serial_no_incoming_rate[serial_no] += flt(sle.incoming_rate)
 				incoming_values += self.serial_no_incoming_rate[serial_no]
 

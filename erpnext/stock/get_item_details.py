@@ -173,8 +173,7 @@ def _get_item_details(
 	for_validate = parse_json(for_validate)
 	overwrite_warehouse = parse_json(overwrite_warehouse)
 	item = frappe.get_cached_doc("Item", ctx.item_code)
-	if not is_privileged_item_details_call(doc):  # @dokos
-		item.check_permission()
+	item.check_permission()
 	validate_item_details(ctx, item)
 
 	if isinstance(doc, str):
