@@ -73,6 +73,26 @@ def _preprocess_ctx(ctx):
 	set_transaction_type(ctx)
 
 
+def is_privileged_item_details_call(doc) -> bool:  # @dokos
+	"""Is this ``get_item_details`` call an internal, already-privileged one?
+
+	``get_item_details`` is not only a whitelisted endpoint: every controller funnels
+	through it via ``set_missing_item_details()``. Some of those server-side flows run
+	under a low-privilege session on purpose — a payment gateway webhook confirms a
+	Payment Request as the portal user and creates the Sales Invoice with
+	``ignore_permissions=True``, the webshop cart saves the Quotation the same way — so
+	the Item read check upstream added in #57515 must not fire for them.
+
+	Only an actual ``Document`` is trusted: a whitelisted HTTP call passes ``doc`` as a
+	JSON string, which ``frappe.parse_json`` turns into a plain ``_dict``, so a client
+	can never smuggle ``flags.ignore_permissions`` in and skip the check.
+	"""
+	if frappe.flags.ignore_permissions:
+		return True
+
+	return isinstance(doc, Document) and bool(doc.flags.ignore_permissions)
+
+
 @frappe.whitelist()
 @erpnext.normalize_ctx_input(ItemDetailsCtx)
 def get_item_details(
@@ -105,11 +125,13 @@ def get_item_details(
 	_preprocess_ctx(ctx)
 	for_validate = parse_json(for_validate)
 	overwrite_warehouse = parse_json(overwrite_warehouse)
-	item = frappe.get_cached_doc("Item", ctx.item_code)
-	item.check_permission()
-	validate_item_details(ctx, item)
 
 	doc = frappe.parse_json(doc)
+
+	item = frappe.get_cached_doc("Item", ctx.item_code)
+	if not is_privileged_item_details_call(doc):  # @dokos
+		item.check_permission()
+	validate_item_details(ctx, item)
 
 	if doc:
 		ctx.transaction_date = doc.get("transaction_date") or doc.get("posting_date")

@@ -121,6 +121,9 @@ Stock / product bundle
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
 - Item-level inspection_required_before_delivery forces QI on excluded SE purpose -> HERE (TestDokosStockEntryQualityInspection)
 - BOM Stock Analysis pre-aggregates Bin into a 1:1 subquery  -> HERE (TestDokosBomStockAnalysis)
+- get_item_details' Item read check (upstream #57515) exempts privileged internal callers
+  (gateway webhook -> PaymentRequest.make_invoice, webshop cart) while still refusing an
+  unprivileged whitelisted call                              -> HERE (TestDokosGetItemDetailsPermission)
 
 Subcontracting (Purchase Order)
 - set_service_items_for_finished_goods passes a *list*      -> HERE (TestDokosSubcontractingService)
@@ -516,6 +519,7 @@ from erpnext.tests.dokos_specificities.setup import (
 from erpnext.tests.dokos_specificities.shipping import TestDokosShippingRule
 from erpnext.tests.dokos_specificities.stock import (
 	TestDokosBomStockAnalysis,
+	TestDokosGetItemDetailsPermission,
 	TestDokosPostgresZeroDivisorGuards,
 	TestDokosProductBundle,
 	TestDokosStockEntryQualityInspection,
@@ -560,6 +564,7 @@ __all__ = [
 	"TestDokosFrappeCRMCustomFieldTranslation",
 	"TestDokosGLComposerAccountingJournal",
 	"TestDokosGeneralLedgerSyncedReport",
+	"TestDokosGetItemDetailsPermission",
 	"TestDokosIgnorePricingRuleFlag",
 	"TestDokosInterBankTransferAccount",
 	"TestDokosItemPricingDashboard",
