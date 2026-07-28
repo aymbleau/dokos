@@ -70,6 +70,27 @@ frappe.ui.form.on("Company", {
 			};
 		});
 
+		// @dokos: dokos splits the company default letter head in two (DocType vs Report) and
+		// Letter Head carries a `letter_head_for` selector. Each link field must only list the
+		// letter heads of its own kind, otherwise a Report letter head can be set as the
+		// document default (and vice versa). Do not "simplify" these away on the next port.
+		frm.set_query("default_letter_head", function () {
+			return {
+				filters: {
+					letter_head_for: "DocType",
+				},
+			};
+		});
+
+		// @dokos: see above — dokos-only field, mirrors `default_letter_head`.
+		frm.set_query("default_letter_head_report", function () {
+			return {
+				filters: {
+					letter_head_for: "Report",
+				},
+			};
+		});
+
 		["default_wip_warehouse", "default_fg_warehouse", "default_scrap_warehouse"].forEach((fieldname) => {
 			frm.set_query(fieldname, function (doc) {
 				return {
