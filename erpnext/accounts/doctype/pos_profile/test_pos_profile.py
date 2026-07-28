@@ -109,10 +109,10 @@ class TestPOSProfile(ERPNextTestSuite):
 		rows = item_group_query("Item Group", "", "name", 0, 20, {"pos_profile": pos_profile.name})
 		self.assertEqual([row[0] for row in rows], [group_name])
 
-		self.assertEqual(
-			get_item_group_condition(pos_profile.name),
-			f"and item.item_group in ({frappe.db.escape(group_name)})",
-		)
+		# @dokos: the condition is a query builder criterion since PR #57527; the name is a bound
+		# value, so its quote comes out doubled instead of closing the literal
+		condition = get_item_group_condition(pos_profile.name)
+		self.assertIn(group_name.replace("'", "''"), condition.get_sql())
 
 		# the restriction holds: no item is in that group, so the selector is empty
 		items = get_items(0, 20, "_Test Price List", "All Item Groups", pos_profile.name)
