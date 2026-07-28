@@ -1050,6 +1050,7 @@ class JobCard(Document):
 				"work_order": self.work_order,
 				"operation_id": self.operation_id,
 				"docstatus": 1,
+				"is_corrective_job_card": 0,
 			},
 			fields=["manufactured_qty", "total_completed_qty"],
 		)
