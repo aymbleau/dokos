@@ -110,6 +110,8 @@ Manufacturing / shop floor
   roll back to a savepoint on NegativeStockError instead of committing a submitted Stock Entry
   with a half-written stock ledger                          -> HERE (TestDokosQuickStockEntryRollback)
   + behavioural end-to-end in work_order/test_work_order.py
+- BOM calculate_rm_cost persists a row whose derived base_rate changed, not only its rate
+  (48d439e5df; assignment dropped by PR #57532)             -> HERE (TestDokosBomRmCostBaseRatePersist)
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
@@ -462,6 +464,7 @@ from erpnext.tests.dokos_specificities.infra import (
 	TestDokosUnreconcileTestHelper,
 )
 from erpnext.tests.dokos_specificities.manufacturing import (
+	TestDokosBomRmCostBaseRatePersist,
 	TestDokosQuickStockEntryRollback,
 	TestDokosShopFloorSubOperations,
 )
@@ -545,6 +548,7 @@ __all__ = [
 	"TestDokosAccountsServiceExtraction",
 	"TestDokosBankStatementUpload",
 	"TestDokosBankTransactionRewriteIntegrity",
+	"TestDokosBomRmCostBaseRatePersist",
 	"TestDokosBomStockAnalysis",
 	"TestDokosCompanyFranceRegionalReset",
 	"TestDokosCompanyRestrictionPermlevel",

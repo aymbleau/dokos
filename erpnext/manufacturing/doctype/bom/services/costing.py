@@ -225,6 +225,7 @@ class BOMCostingService:
 
 		for d in self.doc.get("items"):
 			old_rate = d.rate
+			old_base_rate = d.base_rate  # @dokos read by the db_update condition below
 			if d.is_stock_item or d.is_phantom_item:
 				d.rate = self.get_rm_rate(self._rm_rate_args(d), notify=False)
 

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import frappe
 
+from erpnext.manufacturing.doctype.bom.services.costing import BOMCostingService
 from erpnext.manufacturing.doctype.job_card import job_card
 from erpnext.manufacturing.doctype.work_order import work_order
 from erpnext.manufacturing.page.shop_floor import shop_floor
@@ -145,4 +146,89 @@ class TestDokosQuickStockEntryRollback(ERPNextTestSuite):
 			"clear_document_cache",
 			src,
 			"@dokos: the rolled-back doc must be evicted from the document cache",
+		)
+
+
+class _FakeBOMRow(frappe._dict):
+	"""Minimal stand-in for a BOM Item row: enough for BOMCostingService arithmetic."""
+
+	def precision(self, fieldname):
+		return 6
+
+	def db_update(self):
+		self.db_updated = True
+
+
+class _FakeBOM(frappe._dict):
+	def precision(self, fieldname):
+		return 6
+
+
+class TestDokosBomRmCostBaseRatePersist(ERPNextTestSuite):
+	"""@dokos: calculate_rm_cost must persist a row whose *derived* base_rate changed.
+
+	Upstream keys the ``d.db_update()`` on ``old_rate != d.rate`` alone. Dokos also
+	compares ``old_base_rate`` (commit 48d439e5df) because a row can sit in the DB with
+	a correct ``rate`` but a stale ``base_rate`` (``update_parent_cost`` writes
+	rate/amount but not base_rate); ``_set_item_amounts`` fixes it in memory and the
+	upstream condition then throws that correction away.
+
+	Porting an upstream change to the two lines above the condition has already dropped
+	the ``old_base_rate = d.base_rate`` assignment once (PR #57532) while leaving both
+	the ``@dokos`` comment and the read in place -- marker counts stay clean and the
+	only symptom is a NameError the moment Update Cost runs.
+	"""
+
+	def _run(self, *, rate, stored_base_rate, conversion_rate=2.0):
+		row = _FakeBOMRow(
+			rate=rate,
+			base_rate=stored_base_rate,
+			qty=3.0,
+			stock_qty=3.0,
+			is_stock_item=0,
+			is_phantom_item=0,
+			db_updated=False,
+		)
+		doc = _FakeBOM(items=[row], conversion_rate=conversion_rate, quantity=1.0)
+		BOMCostingService(doc).calculate_rm_cost(save=True)
+		return row, doc
+
+	def test_row_with_stale_base_rate_is_written_back(self):
+		# rate is already up to date (no refetch: not a stock/phantom item), but the
+		# stored base_rate is stale -> the in-memory correction must reach the DB.
+		row, _doc = self._run(rate=10.0, stored_base_rate=0.0)
+
+		self.assertEqual(row.base_rate, 20.0)
+		self.assertTrue(
+			row.db_updated,
+			"@dokos: a row whose derived base_rate changed must be persisted, "
+			"not just one whose rate changed (old_base_rate comparison dropped?)",
+		)
+
+	def test_unchanged_row_is_not_written_back(self):
+		# Guards the other direction: restoring the comparison must not make every row dirty.
+		row, doc = self._run(rate=10.0, stored_base_rate=20.0)
+
+		self.assertFalse(row.db_updated, "@dokos: an already-consistent row must not be re-written")
+		self.assertEqual(doc.raw_material_cost, 30.0)
+		self.assertEqual(doc.base_raw_material_cost, 60.0)
+
+	def test_bom_creator_boms_are_recosted(self):
+		# Upstream PR #57532 intentionally removed the `not self.doc.bom_creator` guard so
+		# BOM Creator BOMs get their rates refreshed too. Keep that: a rate refetch must be
+		# attempted for a stock item even when the BOM came from a BOM Creator.
+		import inspect as _inspect
+
+		src = _inspect.getsource(BOMCostingService.calculate_rm_cost)
+		self.assertNotIn(
+			"self.doc.bom_creator",
+			src,
+			"BOM Creator BOMs must be recosted (upstream #57532); the guard is back",
+		)
+		# Assert the *assignment*, not just the name: PR #57532 dropped the assignment while
+		# leaving the read in the condition, so a bare `"old_base_rate" in src` stays green.
+		self.assertIn(
+			"old_base_rate = d.base_rate",
+			src,
+			"@dokos: the base_rate snapshot (48d439e5df) was dropped from calculate_rm_cost",
 		)
