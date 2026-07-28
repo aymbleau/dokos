@@ -179,6 +179,9 @@ Default letter heads
   ships them as Letter Head JSON fixtures, which frappe re-imports on every migrate           -> HERE (TestDokosDefaultLetterheads)
 - the templates guard the Company lookups on doc.get("company") — rendering on a document with
   no company field otherwise raises (PR #57071)                                               -> HERE (TestDokosDefaultLetterheads)
+- Company.default_letter_head / .default_letter_head_report link fields are filtered by
+  letter_head_for ("DocType" / "Report") in company.js setup()                                -> HERE (TestDokosDefaultLetterheads)
+                                                                                              + inline // @dokos in erpnext/setup/doctype/company/company.js
 
 Setup defaults (issue #669)
 - New sites seed Stock Settings.stock_uom with "Unit" ("Unité"), not upstream's "Nos";
@@ -2947,6 +2950,43 @@ class TestDokosDefaultLetterheads(ERPNextTestSuite):
 					f"@dokos: {filename} must render on a document with no company field, "
 					f"but raised {type(e).__name__}: {e}"
 				)
+
+	def test_company_letter_head_queries_are_filtered_by_letter_head_for(self):
+		"""@dokos: company.js must filter both letter-head link fields on ``letter_head_for``.
+
+		dokos splits the upstream single "Default Letter Head" into ``default_letter_head``
+		(DocType) and the fork-only ``default_letter_head_report`` (Report), and Letter Head
+		carries a ``letter_head_for`` Select. Without the two ``set_query`` filters both link
+		fields list *every* letter head, so a Report letter head can be picked as the document
+		default (and vice versa) — which then feeds the wrong header into every print.
+
+		Neither field carried an ``@dokos`` marker, so the upstream warehouse-filter port
+		(PR #57542) resolved the ``setup()`` conflict by *replacing* both blocks instead of
+		appending to them (Mode A). This pins them back; the durable guard is the inline
+		``// @dokos`` comment plus this source check.
+		"""
+		company_js = frappe.read_file(
+			frappe.get_app_path("erpnext", "setup", "doctype", "company", "company.js")
+		)
+
+		for fieldname, letter_head_for in (
+			("default_letter_head", "DocType"),
+			("default_letter_head_report", "Report"),
+		):
+			self.assertRegex(
+				company_js,
+				rf'(?s)set_query\(\s*"{fieldname}".*?letter_head_for:\s*"{letter_head_for}"',
+				f'@dokos: company.js must keep the set_query filtering "{fieldname}" on '
+				f'letter_head_for == "{letter_head_for}" — without it the field lists letter '
+				"heads of the wrong kind.",
+			)
+
+		# the field itself must still exist, otherwise the query above is dead code
+		self.assertTrue(
+			frappe.get_meta("Company").get_field("default_letter_head_report"),
+			"@dokos: Company.default_letter_head_report is a fork-only field; a DocType JSON "
+			"re-import from upstream would drop it.",
+		)
 
 
 class TestDokosPortalRoleMessageTranslation(ERPNextTestSuite):
