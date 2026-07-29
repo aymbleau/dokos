@@ -515,6 +515,7 @@ class PaymentRequest(Document):
 	def get_immediate_payment_for_gateway(self, gateway):
 		controller = _get_payment_gateway_controller(gateway)
 		if hasattr(controller, "immediate_payment_processing"):
+			status_before_payment = self.status
 			result = controller.immediate_payment_processing(
 				reference=self.name,
 				customer=self.get_customer(),
@@ -529,7 +530,11 @@ class PaymentRequest(Document):
 			)
 			if result:
 				self.db_set("transaction_reference", result, commit=True)
-				self.db_set("status", "Pending", commit=True)
+				# Only claim Pending if nothing moved the status during the call: a gateway that settles
+				# server-to-server has already written the outcome, and Pending would walk it back.
+				self.reload()
+				if self.status == status_before_payment:
+					self.db_set("status", "Pending", commit=True)
 				return result
 			else:
 				frappe.throw(_("Payment cannot be processed immediately for this payment request."))
