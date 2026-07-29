@@ -355,9 +355,10 @@ class Item(Document):
 				default_warehouse = frappe.get_cached_value("Company", default.company, "default_warehouse")
 
 			if not default_warehouse:
-				default_warehouse = frappe.db.get_value(
-					"Warehouse", {"warehouse_name": _("Stores"), "company": default.company}
-				)
+				# @dokos: resolve through get_stores_warehouse, not a bare `_("Stores")` lookup —
+				# it matches the canonical name first and the session translation second, so it
+				# finds the warehouse whatever the language it was created in.
+				default_warehouse = get_stores_warehouse(default.company)
 
 			if default_warehouse:
 				opening_account = frappe.db.get_value(
