@@ -24,13 +24,15 @@ frappe.ui.form.on("Repost Accounting Ledger", {
 	refresh: function (frm) {
 		// the server refuses only while the job is alive, so a dead one can be restarted here
 		if (frm.doc.docstatus == 1 && !["Completed", "Cancelled"].includes(frm.doc.status)) {
-			frm.add_custom_button(__("Start Reposting"), () => {
+			// @dokos: translation context, see commit d13e90ac16
+			frm.add_custom_button(__("Start Reposting", null, "Repost Accounting Ledger"), () => {
 				frm.events.start_repost(frm);
 			});
 		}
 
 		if (frm.doc.docstatus != 2) {
-			frm.add_custom_button(__("Show Preview"), () => {
+			// @dokos: translation context, see commit d13e90ac16
+			frm.add_custom_button(__("Show Preview", null, "Repost Accounting Ledger"), () => {
 				frm.events.generate_preview(frm);
 			});
 		}
@@ -41,7 +43,8 @@ frappe.ui.form.on("Repost Accounting Ledger", {
 			method: "generate_preview",
 			doc: frm.doc,
 			freeze: true,
-			freeze_message: __("Generating Preview"),
+			// @dokos: translation context, see commit d13e90ac16
+			freeze_message: __("Generating Preview", null, "Repost Accounting Ledger"),
 			callback: function (r) {
 				if (r && r.message) {
 					let content = r.message;

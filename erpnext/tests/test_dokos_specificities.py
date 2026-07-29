@@ -28,6 +28,11 @@ Accounting / GL
 - validate_accounting_journals() wired into JE.validate()   -> HERE (TestDokosJournalEntryServiceExtraction)
 - JE reference validator keeps _() i18n wrappers (FR)       -> HERE (TestDokosJournalEntryServiceExtraction)
 - JE GL composer threads accounting_journal into the GL dict -> HERE (TestDokosJournalEntryServiceExtraction)
+- Repost Accounting Ledger has no "Delete Cancelled Ledger Entries" checkbox, and every
+  repost path reverses unconditionally (commits aa9f6b6dce / 43311a7811 / 2f857acb98)
+                                                            -> HERE (TestDokosRepostAccountingLedger)
+- Repost Accounting Ledger buttons keep their translation context (commit d13e90ac16)
+                                                            -> inline // @dokos in accounts/.../repost_accounting_ledger/repost_accounting_ledger.js
 
 Mapper signatures (PR #57388 target_doc annotation widening)
 - create_dunning's 3rd positional slot stays `args` (the map_docs dialog payload), never
@@ -515,6 +520,9 @@ from erpnext.tests.dokos_specificities.projects import (
 	TestDokosTimesheetTimeLogs,
 )
 from erpnext.tests.dokos_specificities.regional import TestDokosFranceRegional
+from erpnext.tests.dokos_specificities.repost_accounting_ledger import (
+	TestDokosRepostAccountingLedger,
+)
 from erpnext.tests.dokos_specificities.sales_mapping import TestDokosQuotationMapperFlagsArgs
 from erpnext.tests.dokos_specificities.setup import (
 	TestDokosCompanyRegionalValidation,
@@ -601,6 +609,7 @@ __all__ = [
 	"TestDokosQuickPayment",
 	"TestDokosQuickStockEntryRollback",
 	"TestDokosQuotationMapperFlagsArgs",
+	"TestDokosRepostAccountingLedger",
 	"TestDokosSalesOrderBundleRowChecks",
 	"TestDokosSalesOrderSubscription",
 	"TestDokosSetupDefaults",

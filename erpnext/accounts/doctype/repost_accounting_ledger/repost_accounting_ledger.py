@@ -16,6 +16,19 @@ MAX_VOUCHERS_PER_REPOST = 50
 
 HANDLED_VOUCHER_STATUSES = ("Reposted", "Skipped")
 
+# @dokos: reposting NEVER deletes ledger entries, it always posts the reversal.
+#
+# Upstream lets the user tick "Delete Cancelled Ledger Entries", which wipes the GL / Payment
+# Ledger / Advance Payment Ledger rows of a voucher and then skips `make_gl_entries_on_cancel`.
+# French accounting forbids removing a posted entry: a correction is a reversal, and the audit
+# trail has to show both. So dokos removed the checkbox from the DocType (commit aa9f6b6dce
+# "fix: Don't allow GL entry deletion") and de-conditionalised every reversal
+# (commits 43311a7811 "fix: Always cancel GL entries" and 2f857acb98).
+#
+# The `delete_cancelled_entries` plumbing below is kept in upstream's shape so ports stay
+# readable, but it is dead: the field does not exist, so the flag is always None.
+# Guarded by TestDokosRepostAccountingLedger in erpnext/tests/dokos_specificities/.
+
 
 class RepostAccountingLedger(Document):
 	# begin: auto-generated types
@@ -32,7 +45,8 @@ class RepostAccountingLedger(Document):
 
 		amended_from: DF.Link | None
 		company: DF.Link | None
-		delete_cancelled_entries: DF.Check
+		# @dokos: no `delete_cancelled_entries` -- the field is deliberately absent from the
+		# DocType (commit aa9f6b6dce "fix: Don't allow GL entry deletion")
 		error_log: DF.Code | None
 		scheduled_job: DF.Link | None
 		status: DF.Literal[
@@ -324,11 +338,14 @@ def repost(repost_doc_name: str, commit: bool = True):
 					x.db_set({"status": "Skipped", "traceback": ""})
 					continue
 
-				if repost_doc.delete_cancelled_entries:
+				# @dokos: `.get()`, not attribute access -- the checkbox does not exist on the
+				# dokos DocType, so this branch is unreachable and no ledger entry is ever
+				# deleted. Kept in upstream's shape to keep the port diff small.
+				if repost_doc.get("delete_cancelled_entries"):
 					_delete_accounting_ledger_entries(doc.doctype, doc.name)
 					_delete_adv_pl_entries(doc.doctype, doc.name)
 
-				_repost_vouchers(doc, repost_doc.delete_cancelled_entries)
+				_repost_vouchers(doc, repost_doc.get("delete_cancelled_entries"))
 			except Exception:
 				frappe.db.rollback(save_point=save_point)
 
@@ -400,9 +417,9 @@ def _repost_vouchers(doc, delete_cancelled_entries: bool | int | None):
 
 
 def _repost_invoices(invoice_doc, delete_cancelled_entries):
-	if not delete_cancelled_entries:
-		invoice_doc.docstatus = 2
-		invoice_doc.make_gl_entries_on_cancel(from_repost=True)
+	# if not delete_cancelled_entries: @dokos: not allowed -- see the module header
+	invoice_doc.docstatus = 2
+	invoice_doc.make_gl_entries_on_cancel(from_repost=True)
 
 	invoice_doc.docstatus = 1
 	if invoice_doc.doctype == "Sales Invoice":
@@ -413,17 +430,17 @@ def _repost_invoices(invoice_doc, delete_cancelled_entries):
 
 
 def _repost_purchase_receipt(receipt_doc, delete_cancelled_entries):
-	if not delete_cancelled_entries:
-		receipt_doc.docstatus = 2
-		receipt_doc.make_gl_entries_on_cancel(from_repost=True)
+	# if not delete_cancelled_entries: @dokos: not allowed -- see the module header
+	receipt_doc.docstatus = 2
+	receipt_doc.make_gl_entries_on_cancel(from_repost=True)
 
 	receipt_doc.docstatus = 1
 	receipt_doc.make_gl_entries(from_repost=True)
 
 
 def _repost_pe_je(entry_doc, delete_cancelled_entries):
-	if not delete_cancelled_entries:
-		entry_doc.make_gl_entries(cancel=1)
+	# if not delete_cancelled_entries: @dokos: not allowed -- see the module header
+	entry_doc.make_gl_entries(cancel=1)
 	entry_doc.make_gl_entries()
 
 
@@ -431,11 +448,11 @@ def _repost_allowed_hook_doctypes(repost_doc, delete_cancelled_entries: bool | i
 	from erpnext.accounts.general_ledger import make_reverse_gl_entries
 
 	if hasattr(repost_doc, "make_gl_entries") and callable(repost_doc.make_gl_entries):
-		if not delete_cancelled_entries:
-			if "cancel" in inspect.getfullargspec(repost_doc.make_gl_entries).args:
-				repost_doc.make_gl_entries(cancel=1)
-			else:
-				make_reverse_gl_entries(voucher_type=repost_doc.doctype, voucher_no=repost_doc.name)
+		# if not delete_cancelled_entries: @dokos: not allowed -- see the module header
+		if "cancel" in inspect.getfullargspec(repost_doc.make_gl_entries).args:
+			repost_doc.make_gl_entries(cancel=1)
+		else:
+			make_reverse_gl_entries(voucher_type=repost_doc.doctype, voucher_no=repost_doc.name)
 		repost_doc.make_gl_entries()
 
 

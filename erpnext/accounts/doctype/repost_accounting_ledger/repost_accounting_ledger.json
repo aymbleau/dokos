@@ -8,7 +8,6 @@
  "engine": "InnoDB",
  "field_order": [
   "company",
-  "delete_cancelled_entries",
   "column_break_vpup",
   "status",
   "section_break_metl",
@@ -51,12 +50,6 @@
   {
    "fieldname": "section_break_metl",
    "fieldtype": "Section Break"
-  },
-  {
-   "default": "0",
-   "fieldname": "delete_cancelled_entries",
-   "fieldtype": "Check",
-   "label": "Delete Cancelled Ledger Entries"
   },
   {
    "fieldname": "error_section",

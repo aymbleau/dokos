@@ -2,6 +2,7 @@
 # See license.txt
 
 from contextlib import contextmanager
+from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import frappe
@@ -25,6 +26,9 @@ from erpnext.accounts.utils import get_fiscal_year
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import get_gl_entries, make_purchase_receipt
 from erpnext.tests.utils import ERPNextTestSuite
+
+if TYPE_CHECKING:  # @dokos
+	from erpnext.accounts.doctype.accounting_journal.accounting_journal import AccountingJournal
 
 REPOST_MODULE = "erpnext.accounts.doctype.repost_accounting_ledger.repost_accounting_ledger"
 SIMULATED_FAILURE = "Simulated repost failure"
@@ -54,10 +58,11 @@ class TestRepostAccountingLedger(ERPNextTestSuite):
 		pe.save().submit()
 		return si, pe
 
-	def create_repost_doc(self, vouchers, delete_cancelled_entries=False, submit=False):
+	def create_repost_doc(self, vouchers, submit=False):
+		# @dokos: no `delete_cancelled_entries` -- the field does not exist on the dokos
+		# DocType, reposting always reverses instead of deleting. See the controller header.
 		ral = frappe.new_doc("Repost Accounting Ledger")
 		ral.company = "_Test Company"
-		ral.delete_cancelled_entries = delete_cancelled_entries
 		for voucher in vouchers:
 			ral.append("vouchers", {"voucher_type": voucher.doctype, "voucher_no": voucher.name})
 
@@ -94,6 +99,7 @@ class TestRepostAccountingLedger(ERPNextTestSuite):
 				"cost_center": "Main - _TC",
 				"closing_account_head": "Retained Earnings - _TC",
 				"remarks": "test",
+				"accounting_journal_for_closing_voucher": self.accounting_journal,  # @dokos
 			}
 		)
 		return pcv.save().submit()
@@ -125,7 +131,6 @@ class TestRepostAccountingLedger(ERPNextTestSuite):
 		# Test Validation Error
 		ral = frappe.new_doc("Repost Accounting Ledger")
 		ral.company = "_Test Company"
-		ral.delete_cancelled_entries = True
 		ral.append("vouchers", {"voucher_type": si.doctype, "voucher_no": si.name})
 		ral.append(
 			"vouchers", {"voucher_type": preq.doctype, "voucher_no": preq.name}
@@ -177,19 +182,11 @@ class TestRepostAccountingLedger(ERPNextTestSuite):
 		pcv.reload()
 		pcv.cancel()
 
-	def test_03_deletion_flag_and_preview_function(self):
+	def test_05_reposting_always_cancels_instead_of_deleting(self):
+		# @dokos: upstream offers a "delete cancelled entries" mode that wipes the ledger rows
+		# instead of reversing them. Dokos has no such mode -- see the controller header.
 		si, pe = self.make_invoice_and_payment()
 
-		# with deletion flag set
-		self.create_repost_doc([si, pe], delete_cancelled_entries=True, submit=True)
-
-		self.assertIsNotNone(frappe.db.exists("GL Entry", {"voucher_no": si.name, "is_cancelled": 1}))
-		self.assertIsNotNone(frappe.db.exists("GL Entry", {"voucher_no": pe.name, "is_cancelled": 1}))
-
-	def test_05_without_deletion_flag(self):
-		si, pe = self.make_invoice_and_payment()
-
-		# without deletion flag set
 		self.create_repost_doc([si, pe], submit=True)
 
 		self.assertIsNotNone(frappe.db.exists("GL Entry", {"voucher_no": si.name, "is_cancelled": 1}))
@@ -241,7 +238,7 @@ class TestRepostAccountingLedger(ERPNextTestSuite):
 			another_provisional_account,
 		)
 
-		repost_doc = self.create_repost_doc([pr], delete_cancelled_entries=True, submit=True)
+		repost_doc = self.create_repost_doc([pr], submit=True)
 
 		pr_gles_after_repost = get_gl_entries(pr.doctype, pr.name, skip_cancelled=True)
 		expected_pr_gles_after_repost = [
@@ -366,8 +363,7 @@ class TestRepostAccountingLedger(ERPNextTestSuite):
 		si, pe = self.make_invoice_and_payment()
 		pe_gl_entries = frappe.db.count("GL Entry", {"voucher_no": pe.name})
 
-		# the deletion flag drops the existing entries before reposting them
-		ral = self.create_repost_doc([si, pe], delete_cancelled_entries=True)
+		ral = self.create_repost_doc([si, pe])
 		with self.patched_repost(fail_for=["Payment Entry"]):
 			ral.submit()
 
@@ -489,20 +485,13 @@ class TestRepostAccountingLedger(ERPNextTestSuite):
 
 		self.assertEqual(self.get_gl_totals(je.name), (500.0, 500.0))
 
-		# without the deletion flag the 2 original entries are marked as cancelled,
-		# along with the 2 reverse entries booked against them
-		for delete_cancelled_entries, cancelled_entries in ((False, 4), (True, 0)):
-			with self.subTest(delete_cancelled_entries=delete_cancelled_entries):
-				ral = self.create_repost_doc(
-					[je], delete_cancelled_entries=delete_cancelled_entries, submit=True
-				)
+		# @dokos: the 2 original entries are always marked as cancelled, along with the 2
+		# reverse entries booked against them -- there is no deletion mode to opt into.
+		ral = self.create_repost_doc([je], submit=True)
 
-				self.assertEqual(ral.status, "Completed")
-				self.assertEqual(self.get_gl_totals(je.name), (500.0, 500.0))
-				self.assertEqual(
-					frappe.db.count("GL Entry", {"voucher_no": je.name, "is_cancelled": 1}),
-					cancelled_entries,
-				)
+		self.assertEqual(ral.status, "Completed")
+		self.assertEqual(self.get_gl_totals(je.name), (500.0, 500.0))
+		self.assertEqual(frappe.db.count("GL Entry", {"voucher_no": je.name, "is_cancelled": 1}), 4)
 
 	def test_18_hook_allowed_doctype_repost(self):
 		class VoucherWithCancelArg:
@@ -524,10 +513,10 @@ class TestRepostAccountingLedger(ERPNextTestSuite):
 		_repost_allowed_hook_doctypes(doc, delete_cancelled_entries=False)
 		self.assertEqual(doc.calls, [1, 0])
 
-		# nothing to reverse when the old entries are deleted
+		# @dokos: the reversal is unconditional -- the flag does not switch it off
 		doc = VoucherWithCancelArg()
 		_repost_allowed_hook_doctypes(doc, delete_cancelled_entries=True)
-		self.assertEqual(doc.calls, [0])
+		self.assertEqual(doc.calls, [1, 0])
 
 		# the rest fall back to the generic reversal
 		doc = VoucherWithoutCancelArg()
