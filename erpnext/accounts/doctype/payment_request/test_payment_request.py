@@ -163,6 +163,94 @@ class TestPaymentRequest(ERPNextTestSuite):
 		self.assertGreaterEqual(len(ctx["payment_requests"]), 1)
 		self.assertEqual(ctx["payment_requests"][0]["status"], "Requested")
 
+	def _seed_payment_session(self, payment_request, states, **fields):  # @dokos
+		"""Build a Payment Session Log against a Payment Request, walked through ``states``.
+
+		Transitions are driven through the real state machine so the log lines the timeline
+		reads back are exactly the ones production would produce.
+		"""
+		session = frappe.new_doc("Payment Session Log")
+		session.reference_doctype = "Payment Request"
+		session.reference_docname = payment_request
+		session.flow_type = "Checkout"
+		session.payment_gateway = fields.pop("payment_gateway", "_Test Gateway")
+		session.amount = fields.pop("amount", 1000)
+		session.currency = fields.pop("currency", "INR")
+		for fieldname, value in fields.items():
+			setattr(session, fieldname, value)
+		session.insert(ignore_permissions=True)
+		for state in states:
+			session.transition(state)
+		return session
+
+	def test_get_payment_request_context_surfaces_paid_session(self):  # @dokos
+		# The payment-collection timeline is rendered entirely from this payload; assert the
+		# gateway-agnostic shape the frontend depends on for a settled attempt.
+		si = create_sales_invoice()
+		pr = create_and_submit_payment_request(
+			reference_doctype="Sales Invoice",
+			reference_name=si.name,
+			recipient_id="hello@dokos.io",
+			send_email=0,
+		)
+		session = self._seed_payment_session(
+			pr["name"],
+			["Initiated", "Processing", "Paid"],
+			gateway_charge_id="ch_test_123",
+			gateway_reference="cs_test_should_be_ignored",
+		)
+
+		ctx = get_payment_request_context("Sales Invoice", si.name)
+		self.assertIsInstance(ctx["payment_sessions"], list)
+
+		surfaced = next(s for s in ctx["payment_sessions"] if s["name"] == session.name)
+		self.assertEqual(surfaced["status"], "Paid")
+		self.assertTrue(surfaced["terminal"])
+		self.assertIsNone(surfaced["error_message"])
+		self.assertIsNone(surfaced["reconciliation_issue"])
+		# gateway_charge_id wins over gateway_reference for the copyable charge reference.
+		self.assertEqual(surfaced["reference"], "ch_test_123")
+		self.assertIn("payment_entry", surfaced)
+
+		self.assertEqual(
+			[event["to_status"] for event in surfaced["events"]],
+			["Initiated", "Processing", "Paid"],
+		)
+
+	def test_get_payment_request_context_humanizes_error_and_escalation(self):  # @dokos
+		# A failed attempt must surface a readable message (pulled from the gateway's own error
+		# JSON) and its linked reconciliation issue, so the user can act without opening the log.
+		si = create_sales_invoice()
+		pr = create_and_submit_payment_request(
+			reference_doctype="Sales Invoice",
+			reference_name=si.name,
+			recipient_id="hello@dokos.io",
+			send_email=0,
+		)
+		session = self._seed_payment_session(
+			pr["name"],
+			["Initiated", "Error"],
+			escalated=1,
+			gateway_reference="cs_test_456",
+			error=json.dumps({"message": "Your card was declined."}),
+		)
+		issue = frappe.get_doc(
+			{
+				"doctype": "Payment Reconciliation Issue",
+				"payment_session_log": session.name,
+				"issue_type": "Unconfirmed Payment",
+				"status": "Open",
+			}
+		).insert(ignore_permissions=True)
+
+		ctx = get_payment_request_context("Sales Invoice", si.name)
+		surfaced = next(s for s in ctx["payment_sessions"] if s["name"] == session.name)
+		self.assertEqual(surfaced["status"], "Error")
+		self.assertEqual(surfaced["error_message"], "Your card was declined.")
+		self.assertEqual(surfaced["reconciliation_issue"], issue.name)
+		# With no charge id, the reference falls back to the gateway session reference.
+		self.assertEqual(surfaced["reference"], "cs_test_456")
+
 	def test_payment_request_linkings(self):
 		so_inr = make_sales_order(currency="INR", do_not_save=True)
 		so_inr.disable_rounded_total = 1
