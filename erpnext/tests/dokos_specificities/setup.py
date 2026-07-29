@@ -1,7 +1,7 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
 """Dokos regression guards — setup (removed transaction deletion record, default UOM,
-default-warehouse lookup).
+default-warehouse lookup, Company regional validation).
 
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
@@ -179,47 +179,122 @@ class TestDokosSetupDefaults(ERPNextTestSuite):
 
 
 class TestDokosDefaultWarehouseLookup(ERPNextTestSuite):
-	"""@dokos: ``install_fixtures.update_stock_settings`` resolves Stock Settings.default_warehouse
-	by the *translated* warehouse name (commit 6431aaf1ce, "translate non-translated fixtures"),
+	"""@dokos: whoever seeds the *default warehouse* must resolve it by the canonical "Stores" name
+	as well as the session translation (commit 6431aaf1ce, "translate non-translated fixtures"),
 	where upstream uses the module-level identity ``_``.
 
 	Upstream PR #57392 made ``Company.create_default_warehouses`` store the canonical English
 	``warehouse_name`` and updated every sibling lookup (``defaults_setup``, ``item.py``,
-	``tests/utils``) — but not this one, because in Dokos it does not look like the others
+	``tests/utils``) — but not the Dokos one, because in Dokos it does not look like the others
 	(mode B, silent): on a fresh non-English site the lookup misses the freshly created English
-	"Stores" warehouse and Stock Settings is left with no default warehouse at all.
+	"Stores" warehouse and the site is left with no default warehouse at all.
 
 	Upstream then reverted #57392 (PR #57410), so warehouses are created translated again. Since
 	upstream flip-flops on the convention, the lookup must match *either* name — the canonical one
-	and the session translation — and resolve whichever created the site's warehouses."""
+	and the session translation — and resolve whichever created the site's warehouses.
 
-	def test_stock_settings_default_warehouse_lookup_matches_the_canonical_name(self):
-		from erpnext.setup.setup_wizard.operations import install_fixtures
+	Upstream #57571 moved the field itself off Stock Settings onto Company, so the seeding — and
+	this guard with it — now lives in ``Company.create_default_warehouses``. The port re-introduced
+	the bare ``_("Stores")`` lookup there; it must go through ``item.get_stores_warehouse`` (see
+	:class:`TestDokosStoresWarehouseHelper`)."""
 
-		tree = ast.parse(textwrap.dedent(inspect.getsource(install_fixtures.update_stock_settings)))
-		assignments = [
+	def test_company_default_warehouse_lookup_matches_the_canonical_name(self):
+		from erpnext.setup.doctype.company import company
+
+		tree = ast.parse(textwrap.dedent(inspect.getsource(company.Company.create_default_warehouses)))
+		called = {
+			node.func.id
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+		}
+
+		self.assertIn(
+			"get_stores_warehouse",
+			called,
+			"@dokos: Company.create_default_warehouses must seed default_warehouse through "
+			'item.get_stores_warehouse, which matches the canonical "Stores" name as well as the '
+			"session translation — upstream keeps changing which one it stores (#57392 canonical, "
+			"#57410 translated again), so a translation-only lookup silently resolves to nothing on "
+			"every company whose warehouses were created in another language.",
+		)
+
+	def test_stock_settings_no_longer_carries_the_warehouse_defaults(self):
+		# The specificity moved to Company with upstream #57571; if the field ever comes back to
+		# Stock Settings, its lookup needs the same canonical-name treatment as the Company one.
+		# Read the source JSON, not the meta: on a site that has not migrated yet the cached meta
+		# still carries the removed field and would fail this for the wrong reason.
+		import json
+
+		with open(
+			frappe.get_app_path("erpnext", "stock", "doctype", "stock_settings", "stock_settings.json")
+		) as definition:
+			fieldnames = {field.get("fieldname") for field in json.load(definition).get("fields", [])}
+
+		self.assertNotIn(
+			"default_warehouse",
+			fieldnames,
+			"Stock Settings.default_warehouse is back — restore the canonical-name lookup guard on "
+			"install_fixtures.update_stock_settings alongside the Company one.",
+		)
+
+
+class TestDokosCompanyRegionalValidation(ERPNextTestSuite):
+	"""@dokos: ``Company.validate_inventory_account_settings`` ends by setting ``frappe.flags.company``
+	and calling the regionally-overridable ``regional_validation`` hook (commits c3973fe88f0 /
+	0a3bd0962d6). Upstream has no regional Company validation at all, so the two lines sit —
+	untagged, historically — at the *tail* of an upstream method.
+
+	Upstream #57571 appended ``validate_warehouses`` right after them and swallowed both (mode A,
+	tail clobber): ``regional_validation`` stayed defined but lost its only caller, so every
+	country-specific Company check silently stopped running. No ``@dokos`` marker was dropped, so
+	the marker-count diff was clean — hence this structural guard.
+
+	``frappe.flags.company`` matters as much as the call: ``erpnext.allow_regional`` resolves the
+	region from it, and without it ``get_region`` falls back to the session country."""
+
+	def test_validate_inventory_account_settings_dispatches_to_regional_validation(self):
+		from erpnext.setup.doctype.company import company
+
+		self.assertTrue(
+			callable(getattr(company, "regional_validation", None)),
+			"@dokos: company.regional_validation must exist — it is the extension point for "
+			"country-specific Company validation.",
+		)
+
+		tree = ast.parse(
+			textwrap.dedent(inspect.getsource(company.Company.validate_inventory_account_settings))
+		)
+
+		called = {
+			node.func.id
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+		}
+		self.assertIn(
+			"regional_validation",
+			called,
+			"@dokos: Company.validate_inventory_account_settings must call regional_validation — "
+			"without it the hook keeps its definition but loses its only caller and every "
+			"country-specific Company check silently stops running.",
+		)
+
+		flag_assignments = [
 			node
 			for node in ast.walk(tree)
 			if isinstance(node, ast.Assign)
 			and any(
-				isinstance(target, ast.Attribute) and target.attr == "default_warehouse"
+				isinstance(target, ast.Attribute)
+				and target.attr == "company"
+				and isinstance(target.value, ast.Attribute)
+				and target.value.attr == "flags"
 				for target in node.targets
 			)
 		]
-
-		self.assertEqual(
-			len(assignments),
-			1,
-			"update_stock_settings must assign Stock Settings.default_warehouse exactly once "
-			f"— found {len(assignments)} assignment(s).",
-		)
-		self.assertIn(
-			"Stores",
-			untranslated_string_literals(assignments[0].value),
-			'@dokos: update_stock_settings must look the default warehouse up by the canonical "Stores" '
-			"name as well as the session translation — upstream keeps changing which one "
-			"Company.create_default_warehouses stores (#57392 canonical, #57410 translated again), so a "
-			"translation-only lookup silently resolves to nothing on every site created the other way.",
+		self.assertTrue(
+			flag_assignments,
+			"@dokos: Company.validate_inventory_account_settings must set frappe.flags.company "
+			"before dispatching — erpnext.allow_regional resolves the region from that flag, so "
+			"without it get_region falls back to the session country and the wrong override runs.",
 		)
 
 

@@ -414,15 +414,21 @@ Shipping Rule cost-center port (PR #57355) — auto-generated-types hunk landed 
   (TestDokosShippingRule)
 
 Default warehouse lookup
-- install_fixtures.update_stock_settings resolves Stock Settings.default_warehouse by the
-  *translated* warehouse name (commit 6431aaf1ce); upstream #57392 made
-  Company.create_default_warehouses store the canonical English name and #57410 reverted it
-  to the translated one, so the lookup must match either name
-                                                           -> HERE (TestDokosDefaultWarehouseLookup)
+- the default-warehouse seeding resolves the warehouse by the *translated* name (commit
+  6431aaf1ce); upstream #57392 made Company.create_default_warehouses store the canonical
+  English name and #57410 reverted it to the translated one, so the lookup must match either.
+  #57571 moved the field off Stock Settings onto Company, so the guard now watches
+  Company.create_default_warehouses  -> HERE (TestDokosDefaultWarehouseLookup)
 - item.get_stores_warehouse (canonical name first, session translation second) came with
   upstream #57392 and was dropped by its revert #57410; Dokos keeps it so opening-stock
   lookups resolve from a session whose language differs from the creating one
                                                            -> HERE (TestDokosStoresWarehouseHelper)
+
+Company regional validation (PR #57571) — tail clobber, untagged
+- Company.validate_inventory_account_settings sets frappe.flags.company and calls the
+  regionally-overridable regional_validation hook; the port appended validate_warehouses over
+  the tail, leaving regional_validation defined but callerless (marker diff stayed clean)
+                                                           -> HERE (TestDokosCompanyRegionalValidation)
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -511,6 +517,7 @@ from erpnext.tests.dokos_specificities.projects import (
 from erpnext.tests.dokos_specificities.regional import TestDokosFranceRegional
 from erpnext.tests.dokos_specificities.sales_mapping import TestDokosQuotationMapperFlagsArgs
 from erpnext.tests.dokos_specificities.setup import (
+	TestDokosCompanyRegionalValidation,
 	TestDokosDefaultWarehouseLookup,
 	TestDokosSetupDefaults,
 	TestDokosStoresWarehouseHelper,
@@ -555,6 +562,7 @@ __all__ = [
 	"TestDokosBomRmCostBaseRatePersist",
 	"TestDokosBomStockAnalysis",
 	"TestDokosCompanyFranceRegionalReset",
+	"TestDokosCompanyRegionalValidation",
 	"TestDokosCompanyRestrictionPermlevel",
 	"TestDokosCostCenterMerge",
 	"TestDokosDefaultWarehouseLookup",
@@ -574,7 +582,6 @@ __all__ = [
 	"TestDokosOpportunityItemDetails",
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPatchesTxtIntegrity",
-	"TestDokosPyprojectDependencies",
 	"TestDokosPaymentEntryExtras",
 	"TestDokosPaymentEntrySavepointPort",
 	"TestDokosPaymentOrderFromPurchaseInvoice",
@@ -589,6 +596,7 @@ __all__ = [
 	"TestDokosProjectPortalTemplates",
 	"TestDokosProjectTasksFromSalesOrder",
 	"TestDokosPurchaseInvoiceExpenseAccount",
+	"TestDokosPyprojectDependencies",
 	"TestDokosQueryPaymentLedgerIsAdvance",
 	"TestDokosQuickPayment",
 	"TestDokosQuickStockEntryRollback",
