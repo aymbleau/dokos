@@ -75,7 +75,9 @@
   "column_break_11",
   "dokos_payment_collection_tab",
   "dokos_payment_request_section",
-  "dokos_payment_request_status"
+  "dokos_payment_request_status",
+  "dokos_payment_details_section",
+  "dokos_payment_timeline"
  ],
  "fields": [
   {
@@ -391,6 +393,16 @@
   },
   {
    "fieldname": "dokos_payment_request_status",
+   "fieldtype": "HTML"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "dokos_payment_details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "dokos_payment_timeline",
    "fieldtype": "HTML"
   },
   {
