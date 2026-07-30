@@ -77,6 +77,9 @@ Down payments (acompte)
 - VAT-rate grouping / fallback in SO->SI mapping            -> sales_invoice/test_down_payment.py
 - Exclude down-payments from dashboard total                -> covered by down_payment outstanding tests
 - PI DP item expense routed to party payable account         -> HERE (TestDokosPurchaseInvoiceExpenseAccount)
+- Invoice creation assistant (SI/PI onload -> display_setup_options) survives the empty
+  row auto-created for the mandatory `items` table, and only offers Down Payment Invoice
+  when a filled order-bound line exists      -> HERE (TestDokosInvoiceCreationAssistant)
 
 Bank statement import (CSV + OFX)
 - create_bank_entries keeps upload_type param (CSV/OFX dispatch) -> HERE (TestDokosBankStatementUpload)
@@ -471,6 +474,7 @@ from erpnext.tests.dokos_specificities.crm import (
 )
 from erpnext.tests.dokos_specificities.down_payments import (
 	TestDokosDownPayment,
+	TestDokosInvoiceCreationAssistant,
 	TestDokosPurchaseInvoiceExpenseAccount,
 )
 from erpnext.tests.dokos_specificities.infra import (
