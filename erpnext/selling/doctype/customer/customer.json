@@ -619,6 +619,7 @@
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "Subscriber\nEnabled\nDisabled"
   },
   {
