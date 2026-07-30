@@ -108,6 +108,9 @@ Subscription
 - End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
+- Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
+  the repair patch stays registered and the list indicator never trusts a raw status
+                                                            -> HERE (TestDokosCustomerStatus)
 
 Manufacturing / shop floor
 - Complete a specific sub-operation from the operator UI (PR #55551) -> HERE (TestDokosShopFloorSubOperations)
@@ -550,6 +553,7 @@ from erpnext.tests.dokos_specificities.structural import (
 )
 from erpnext.tests.dokos_specificities.subcontracting import TestDokosSubcontractingService
 from erpnext.tests.dokos_specificities.subscriptions import (
+	TestDokosCustomerStatus,
 	TestDokosSalesOrderSubscription,
 	TestDokosSubscriptionEngine,
 	TestDokosSubscriptionMapping,
@@ -577,6 +581,7 @@ __all__ = [
 	"TestDokosCompanyRegionalValidation",
 	"TestDokosCompanyRestrictionPermlevel",
 	"TestDokosCostCenterMerge",
+	"TestDokosCustomerStatus",
 	"TestDokosDefaultWarehouseLookup",
 	"TestDokosDownPayment",
 	"TestDokosErpnextBundleImports",
