@@ -45,6 +45,9 @@ Down payments (acompte)
 - VAT-rate grouping / fallback in SO->SI mapping            -> sales_invoice/test_down_payment.py
 - Exclude down-payments from dashboard total                -> covered by down_payment outstanding tests
 - PI DP item expense routed to party payable account         -> HERE (TestDokosPurchaseInvoiceExpenseAccount)
+- Invoice creation assistant (SI/PI onload -> display_setup_options) survives the empty
+  row auto-created for the mandatory `items` table, and only offers Down Payment Invoice
+  when a filled order-bound line exists      -> HERE (TestDokosInvoiceCreationAssistant)
 
 CRM / i18n
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> HERE (TestDokosFrappeCRMCustomFieldTranslation)
@@ -1205,6 +1208,97 @@ class TestDokosPurchaseInvoiceExpenseAccount(ERPNextTestSuite):
 			PurchaseInvoice.set_expense_account(doc, for_validate=True)
 
 		self.assertEqual(doc.items[0].expense_account, "_Test Payable - _TC")
+
+
+class TestDokosInvoiceCreationAssistant(ERPNextTestSuite):
+	"""@dokos: the invoice creation assistant must survive the auto-created empty item row.
+
+	``display_setup_options`` opens the multi-step dialog that asks whether a new
+	invoice is a standard invoice, a credit note / debit note, or a down payment
+	invoice. It is triggered from ``onload`` behind a guard that must let through
+	(a) a genuinely blank new invoice and (b) an invoice mapped from an order
+	(every line carries ``so_detail`` / ``po_detail``), while keeping it shut for
+	duplicates (#619), returns (#661), amendments and POS invoices.
+
+	The trap: ``items`` is a *mandatory* child table on both invoices, so
+	``frappe.model.create_mandatory_children()`` gives every brand-new invoice one
+	empty row before ``onload`` runs — via both entry points (``formview``'s
+	``render_new_doc`` and ``quick_entry``'s ``check_quick_entry_doc``, which each
+	pass ``with_mandatory_children=True``). A guard written as
+	``!(frm.doc.items && frm.doc.items.length) || frm.doc.items.every(...)``
+	therefore evaluates to *false* on a blank invoice — the empty row makes it look
+	filled, and the empty row has no ``so_detail`` — and the dialog silently never
+	opens. That is exactly how the assistant broke twice (commits f7f89a17cc then
+	1fb9f42115, which only restored the order-mapped half).
+
+	The mirror trap: ``[].every(...)`` is ``true``, so a naive "ignore empty rows"
+	fix would offer *Down Payment Invoice* on a blank invoice, where
+	``set_down_payment_lines`` resolves no order and crashes on
+	``frappe.db.get_doc(reference_dt, undefined)``. Both guards must therefore
+	require at least one *filled* row.
+	"""
+
+	INVOICE_SCRIPTS = (
+		("accounts/doctype/sales_invoice/sales_invoice.js", "so_detail"),
+		("accounts/doctype/purchase_invoice/purchase_invoice.js", "po_detail"),
+	)
+
+	EMPTY_ROW_CHECK = "erpnext.utils.first_row_is_empty(frm.doc.items)"
+
+	def _read(self, relative_path: str) -> str:
+		import os
+
+		with open(os.path.join(frappe.get_app_path("erpnext"), relative_path)) as f:
+			return f.read()
+
+	def test_assistant_guard_ignores_the_auto_created_empty_row(self):
+		for relative_path, _detail_field in self.INVOICE_SCRIPTS:
+			content = self._read(relative_path)
+
+			self.assertIn(
+				'frm.trigger("display_setup_options")',
+				content,
+				f"{relative_path}: the invoice creation assistant is no longer triggered from onload",
+			)
+
+			# both the onload guard and can_be_down_payment must discount the
+			# empty row the framework auto-creates for the mandatory items table
+			self.assertGreaterEqual(
+				content.count(self.EMPTY_ROW_CHECK),
+				2,
+				f"{relative_path}: the invoice creation assistant must discount the empty row "
+				f"auto-created for the mandatory `items` table, in BOTH the onload guard and "
+				f"can_be_down_payment (expected two `{self.EMPTY_ROW_CHECK}` checks)",
+			)
+
+			self.assertNotIn(
+				"!(frm.doc.items && frm.doc.items.length)",
+				content,
+				f"{relative_path}: a bare item-count emptiness test is always false on a new "
+				f"invoice (the mandatory `items` table is pre-filled with one empty row), so it "
+				f"silently suppresses the assistant — use {self.EMPTY_ROW_CHECK} instead",
+			)
+
+	def test_down_payment_option_needs_a_filled_order_bound_line(self):
+		for relative_path, detail_field in self.INVOICE_SCRIPTS:
+			content = self._read(relative_path)
+
+			marker = "const can_be_down_payment ="
+			self.assertIn(marker, content, f"{relative_path}: can_be_down_payment is gone")
+
+			expression = content.split(marker, 1)[1].split(";", 1)[0]
+			self.assertIn(
+				f"item.{detail_field}",
+				expression,
+				f"{relative_path}: the down payment option must stay gated on {detail_field}",
+			)
+			self.assertIn(
+				self.EMPTY_ROW_CHECK,
+				expression,
+				f"{relative_path}: `[].every()` is true, so can_be_down_payment must require a "
+				f"filled line — otherwise a blank invoice offers a down payment and "
+				f"set_down_payment_lines crashes resolving an undefined order",
+			)
 
 
 class TestDokosQuickPayment(ERPNextTestSuite):
