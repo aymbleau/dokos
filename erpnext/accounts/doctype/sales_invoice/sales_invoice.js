@@ -974,6 +974,11 @@ frappe.ui.form.on("Sales Invoice", {
 	onload: function (frm) {
 		frm.redemption_conversion_factor = null;
 
+		// @dokos: a new invoice always carries the empty row the framework
+		// auto-creates for the mandatory `items` table, so an item count alone
+		// never tells a blank invoice from a filled one
+		const has_items = !!frm.doc.items?.length && !erpnext.utils.first_row_is_empty(frm.doc.items);
+
 		if (
 			frm.is_new() &&
 			frm.doc.__run_link_triggers !== false &&
@@ -981,7 +986,7 @@ frappe.ui.form.on("Sales Invoice", {
 			!frm.doc.is_return &&
 			!frm.doc.return_against &&
 			!frm.doc.amended_from &&
-			(!(frm.doc.items && frm.doc.items.length) || frm.doc.items.every((item) => item.so_detail))
+			(!has_items || frm.doc.items.every((item) => item.so_detail))
 		) {
 			// @dokos: assist a genuinely blank new invoice, or one mapped from a
 			// Sales Order (every item carries so_detail) so the down payment
@@ -1250,7 +1255,12 @@ frappe.ui.form.on("Sales Invoice", {
 			},
 		];
 
-		const can_be_down_payment = frm.doc.items.every((item) => item.so_detail);
+		// a down payment is computed from the linked order, so it needs at least
+		// one real order-bound line — never the auto-created empty row
+		const can_be_down_payment =
+			!!frm.doc.items?.length &&
+			!erpnext.utils.first_row_is_empty(frm.doc.items) &&
+			frm.doc.items.every((item) => item.so_detail);
 
 		if (can_be_down_payment) {
 			invoice_type_options.push({

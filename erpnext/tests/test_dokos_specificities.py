@@ -48,6 +48,9 @@ Down payments (acompte)
 - VAT-rate grouping / fallback in SO->SI mapping            -> sales_invoice/test_down_payment.py
 - Exclude down-payments from dashboard total                -> covered by down_payment outstanding tests
 - PI DP item expense routed to party payable account         -> HERE (TestDokosPurchaseInvoiceExpenseAccount)
+- Invoice creation assistant (SI/PI onload -> display_setup_options) survives the empty
+  row auto-created for the mandatory `items` table, and only offers Down Payment Invoice
+  when a filled order-bound line exists      -> HERE (TestDokosInvoiceCreationAssistant)
 
 Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extracted services/)
 - purpose_cls resolved in __init__, not only via __setattr__            -> HERE (TestDokosStockEntryPurposeClass)
@@ -93,6 +96,9 @@ Subscription
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
 - generate_invoice gates submit() on submit_invoice (draft opt-out) -> HERE (TestDokosSubscriptionEngine)
+- Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
+  the repair patch stays registered and the list indicator never trusts a raw status
+                                                            -> HERE (TestDokosCustomerStatus)
 
 Manufacturing
 - quick_transfer_raw_materials / quick_create_finished_goods / quick_transfer_job_card_materials
@@ -1333,6 +1339,97 @@ class TestDokosPurchaseInvoiceExpenseAccount(ERPNextTestSuite):
 			PurchaseInvoice.set_expense_account(doc, for_validate=True)
 
 		self.assertEqual(doc.items[0].expense_account, "_Test Payable - _TC")
+
+
+class TestDokosInvoiceCreationAssistant(ERPNextTestSuite):
+	"""@dokos: the invoice creation assistant must survive the auto-created empty item row.
+
+	``display_setup_options`` opens the multi-step dialog that asks whether a new
+	invoice is a standard invoice, a credit note / debit note, or a down payment
+	invoice. It is triggered from ``onload`` behind a guard that must let through
+	(a) a genuinely blank new invoice and (b) an invoice mapped from an order
+	(every line carries ``so_detail`` / ``po_detail``), while keeping it shut for
+	duplicates (#619), returns (#661), amendments and POS invoices.
+
+	The trap: ``items`` is a *mandatory* child table on both invoices, so
+	``frappe.model.create_mandatory_children()`` gives every brand-new invoice one
+	empty row before ``onload`` runs — via both entry points (``formview``'s
+	``render_new_doc`` and ``quick_entry``'s ``check_quick_entry_doc``, which each
+	pass ``with_mandatory_children=True``). A guard written as
+	``!(frm.doc.items && frm.doc.items.length) || frm.doc.items.every(...)``
+	therefore evaluates to *false* on a blank invoice — the empty row makes it look
+	filled, and the empty row has no ``so_detail`` — and the dialog silently never
+	opens. That is exactly how the assistant broke twice (commits f7f89a17cc then
+	1fb9f42115, which only restored the order-mapped half).
+
+	The mirror trap: ``[].every(...)`` is ``true``, so a naive "ignore empty rows"
+	fix would offer *Down Payment Invoice* on a blank invoice, where
+	``set_down_payment_lines`` resolves no order and crashes on
+	``frappe.db.get_doc(reference_dt, undefined)``. Both guards must therefore
+	require at least one *filled* row.
+	"""
+
+	INVOICE_SCRIPTS = (
+		("accounts/doctype/sales_invoice/sales_invoice.js", "so_detail"),
+		("accounts/doctype/purchase_invoice/purchase_invoice.js", "po_detail"),
+	)
+
+	EMPTY_ROW_CHECK = "erpnext.utils.first_row_is_empty(frm.doc.items)"
+
+	def _read(self, relative_path: str) -> str:
+		import os
+
+		with open(os.path.join(frappe.get_app_path("erpnext"), relative_path)) as f:
+			return f.read()
+
+	def test_assistant_guard_ignores_the_auto_created_empty_row(self):
+		for relative_path, _detail_field in self.INVOICE_SCRIPTS:
+			content = self._read(relative_path)
+
+			self.assertIn(
+				'frm.trigger("display_setup_options")',
+				content,
+				f"{relative_path}: the invoice creation assistant is no longer triggered from onload",
+			)
+
+			# both the onload guard and can_be_down_payment must discount the
+			# empty row the framework auto-creates for the mandatory items table
+			self.assertGreaterEqual(
+				content.count(self.EMPTY_ROW_CHECK),
+				2,
+				f"{relative_path}: the invoice creation assistant must discount the empty row "
+				f"auto-created for the mandatory `items` table, in BOTH the onload guard and "
+				f"can_be_down_payment (expected two `{self.EMPTY_ROW_CHECK}` checks)",
+			)
+
+			self.assertNotIn(
+				"!(frm.doc.items && frm.doc.items.length)",
+				content,
+				f"{relative_path}: a bare item-count emptiness test is always false on a new "
+				f"invoice (the mandatory `items` table is pre-filled with one empty row), so it "
+				f"silently suppresses the assistant — use {self.EMPTY_ROW_CHECK} instead",
+			)
+
+	def test_down_payment_option_needs_a_filled_order_bound_line(self):
+		for relative_path, detail_field in self.INVOICE_SCRIPTS:
+			content = self._read(relative_path)
+
+			marker = "const can_be_down_payment ="
+			self.assertIn(marker, content, f"{relative_path}: can_be_down_payment is gone")
+
+			expression = content.split(marker, 1)[1].split(";", 1)[0]
+			self.assertIn(
+				f"item.{detail_field}",
+				expression,
+				f"{relative_path}: the down payment option must stay gated on {detail_field}",
+			)
+			self.assertIn(
+				self.EMPTY_ROW_CHECK,
+				expression,
+				f"{relative_path}: `[].every()` is true, so can_be_down_payment must require a "
+				f"filled line — otherwise a blank invoice offers a down payment and "
+				f"set_down_payment_lines crashes resolving an undefined order",
+			)
 
 
 class TestDokosQuickPayment(ERPNextTestSuite):
@@ -3054,4 +3151,106 @@ class TestDokosSetupDefaults(ERPNextTestSuite):
 			[uom.get("uom_name") for uom in uoms],
 			'@dokos: uom_data.json must ship the "Unit" UOM — it is the default stock UOM '
 			"seeded on new sites (issue #669).",
+		)
+
+
+class TestDokosCustomerStatus(ERPNextTestSuite):
+	"""@dokos: ``Customer.status`` is a hidden, denormalized Select
+	(Subscriber/Enabled/Disabled) added in v3, fed by ``status_map["Customer"]`` in
+	status_updater.py and recomputed by ``self.set_status()`` in ``Customer.validate()``.
+
+	Upstream commit eed1c97490 ("refactor: validation to force accounts to be on same
+	currency", 2024-05) replaced that single line with its own validation call. The method
+	still existed, no marker count changed, and nothing crashed -- the field simply stopped
+	being maintained. Ticking "Disabled" left a green "Enabled" pill in the list, and the
+	legacy values some sites carry in the column (frappe never drops a column, so a
+	pre-existing ``tabCustomer.status`` was adopted as-is by the v3 migration, skipping the
+	``DEFAULT 'Enabled'`` backfill) could never heal -- "Active" is still visible on
+	production sites two years later.
+
+	Guard the *call site*, not the method: the failure mode is a deleted line in validate().
+	"""
+
+	@staticmethod
+	def _customer_schema():
+		import json
+
+		path = frappe.get_app_path("erpnext", "selling", "doctype", "customer", "customer.json")
+		with open(path) as f:
+			return json.load(f)
+
+	def _make_customer(self, name: str):
+		return _ensure(
+			"Customer",
+			{"customer_name": name},
+			{
+				"customer_type": "Individual",
+				# pinned: the root Customer Group is filled in by the global default on dokos
+				# sites and upstream rejects a group node here
+				"customer_group": "_Test Customer Group",
+				"territory": "_Test Territory",
+			},
+		)
+
+	def test_customer_validate_calls_set_status(self):
+		from erpnext.selling.doctype.customer.customer import Customer
+
+		self.assertIn(
+			"self.set_status()",
+			inspect.getsource(Customer.validate),
+			"Customer.validate() must call set_status(); without it the status field is never "
+			"recomputed and stale values (e.g. the legacy 'Active') survive forever",
+		)
+
+	def test_disabled_toggle_updates_status(self):
+		name = self._make_customer("_Test Dokos Customer Status")
+		customer = frappe.get_doc("Customer", name)
+
+		customer.disabled = 1
+		customer.save()
+		self.assertEqual(customer.status, "Disabled")
+
+		customer.disabled = 0
+		customer.save()
+		self.assertEqual(customer.status, "Enabled")
+
+	def test_legacy_status_value_is_normalized_on_save(self):
+		name = self._make_customer("_Test Dokos Customer Legacy Status")
+		# The exact shape of the production defect: a value outside the field's options,
+		# written straight to the column so no validation ever saw it.
+		frappe.db.set_value("Customer", name, "status", "Active")
+
+		customer = frappe.get_doc("Customer", name)
+		self.assertEqual(customer.status, "Active")
+		customer.save()
+		self.assertEqual(customer.status, "Enabled")
+
+	def test_status_field_is_no_copy(self):
+		# get_mapped_doc only honours no_copy on the *source* field, so without this the
+		# hidden status leaks into every doctype mapped from a Customer (patched ad hoc in
+		# selling/doctype/customer/mapper.py, webshop's venue_registration_form and tribu).
+		# Assert the JSON source, not the meta: a meta assert stays green until migrate runs.
+		field = next((f for f in self._customer_schema()["fields"] if f.get("fieldname") == "status"), None)
+		self.assertIsNotNone(field, "Customer.status field is missing")
+		self.assertEqual(field.get("no_copy"), 1, "Customer.status must stay no_copy")
+
+	def test_normalize_customer_status_patch_is_registered(self):
+		# The repair patch is what fixes rows already in the wild; an orphaned patch module
+		# (or a dropped patches.txt line) makes the code fix invisible on existing sites.
+		import os
+
+		patch_name = "erpnext.patches.dokos.v5_0.normalize_customer_status"
+		with open(os.path.join(frappe.get_app_path("erpnext"), "patches.txt")) as f:
+			self.assertIn(patch_name, f.read().split(), f"{patch_name} missing from patches.txt")
+
+	def test_customer_list_indicator_does_not_trust_status_blindly(self):
+		# The list used to render __(doc.status) verbatim against a 3-key colour map, so a
+		# legacy value showed uncoloured and an empty one rendered a blank pill.
+		path = frappe.get_app_path("erpnext", "selling", "doctype", "customer", "customer_list.js")
+		with open(path) as f:
+			source = f.read()
+
+		self.assertIn("doc.disabled", source, "customer_list.js must derive the indicator from disabled")
+		self.assertNotIn(
+			"__(doc.status)", source, "customer_list.js must not render an arbitrary status value"
 		)
