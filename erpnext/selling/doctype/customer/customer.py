@@ -186,6 +186,10 @@ class Customer(TransactionBase, CRMNote):
 		self.validate_internal_customer()
 		self.add_role_for_user()
 		self.validate_currency_for_receivable_payable_and_advance_account()
+		# @dokos: keep the denormalized status in sync with `disabled` and the customer's
+		# subscriptions. Without this call the hidden Select keeps whatever value it holds
+		# forever (dropped once already by upstream commit eed1c97490).
+		self.set_status()
 
 		# set loyalty program tier
 		if not self.is_new() and (customer := self.get_doc_before_save()):

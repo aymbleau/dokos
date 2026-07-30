@@ -406,6 +406,7 @@ erpnext.patches.dokos.v5_0.add_quotation_print_settings_custom_fields
 erpnext.patches.dokos.v5_0.delete_old_module_onboarding
 erpnext.patches.dokos.v5_0.setup_france_einvoicing_vat_fields
 erpnext.patches.dokos.v5_0.repair_quick_transfer_corrupted_sles
+erpnext.patches.dokos.v5_0.normalize_customer_status
 # @dokos
 
 

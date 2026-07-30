@@ -84,6 +84,9 @@ Subscription
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
 - generate_invoice gates submit() on submit_invoice (draft opt-out) -> HERE (TestDokosSubscriptionEngine)
+- Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
+  the repair patch stays registered and the list indicator never trusts a raw status
+                                                            -> HERE (TestDokosCustomerStatus)
 
 Manufacturing
 - quick_transfer_raw_materials / quick_create_finished_goods / quick_transfer_job_card_materials
@@ -2756,4 +2759,106 @@ class TestDokosPortalRoleMessageTranslation(ERPNextTestSuite):
 			"frappe.bold(user_doc.name), role)",
 			src,
 			"`role` passed unwrapped to the 'Added ...' message -- FR i18n regression",
+		)
+
+
+class TestDokosCustomerStatus(ERPNextTestSuite):
+	"""@dokos: ``Customer.status`` is a hidden, denormalized Select
+	(Subscriber/Enabled/Disabled) added in v3, fed by ``status_map["Customer"]`` in
+	status_updater.py and recomputed by ``self.set_status()`` in ``Customer.validate()``.
+
+	Upstream commit eed1c97490 ("refactor: validation to force accounts to be on same
+	currency", 2024-05) replaced that single line with its own validation call. The method
+	still existed, no marker count changed, and nothing crashed -- the field simply stopped
+	being maintained. Ticking "Disabled" left a green "Enabled" pill in the list, and the
+	legacy values some sites carry in the column (frappe never drops a column, so a
+	pre-existing ``tabCustomer.status`` was adopted as-is by the v3 migration, skipping the
+	``DEFAULT 'Enabled'`` backfill) could never heal -- "Active" is still visible on
+	production sites two years later.
+
+	Guard the *call site*, not the method: the failure mode is a deleted line in validate().
+	"""
+
+	@staticmethod
+	def _customer_schema():
+		import json
+
+		path = frappe.get_app_path("erpnext", "selling", "doctype", "customer", "customer.json")
+		with open(path) as f:
+			return json.load(f)
+
+	def _make_customer(self, name: str):
+		return _ensure(
+			"Customer",
+			{"customer_name": name},
+			{
+				"customer_type": "Individual",
+				# pinned: the root Customer Group is filled in by the global default on dokos
+				# sites and upstream rejects a group node here
+				"customer_group": "_Test Customer Group",
+				"territory": "_Test Territory",
+			},
+		)
+
+	def test_customer_validate_calls_set_status(self):
+		from erpnext.selling.doctype.customer.customer import Customer
+
+		self.assertIn(
+			"self.set_status()",
+			inspect.getsource(Customer.validate),
+			"Customer.validate() must call set_status(); without it the status field is never "
+			"recomputed and stale values (e.g. the legacy 'Active') survive forever",
+		)
+
+	def test_disabled_toggle_updates_status(self):
+		name = self._make_customer("_Test Dokos Customer Status")
+		customer = frappe.get_doc("Customer", name)
+
+		customer.disabled = 1
+		customer.save()
+		self.assertEqual(customer.status, "Disabled")
+
+		customer.disabled = 0
+		customer.save()
+		self.assertEqual(customer.status, "Enabled")
+
+	def test_legacy_status_value_is_normalized_on_save(self):
+		name = self._make_customer("_Test Dokos Customer Legacy Status")
+		# The exact shape of the production defect: a value outside the field's options,
+		# written straight to the column so no validation ever saw it.
+		frappe.db.set_value("Customer", name, "status", "Active")
+
+		customer = frappe.get_doc("Customer", name)
+		self.assertEqual(customer.status, "Active")
+		customer.save()
+		self.assertEqual(customer.status, "Enabled")
+
+	def test_status_field_is_no_copy(self):
+		# get_mapped_doc only honours no_copy on the *source* field, so without this the
+		# hidden status leaks into every doctype mapped from a Customer (patched ad hoc in
+		# selling/doctype/customer/mapper.py, webshop's venue_registration_form and tribu).
+		# Assert the JSON source, not the meta: a meta assert stays green until migrate runs.
+		field = next((f for f in self._customer_schema()["fields"] if f.get("fieldname") == "status"), None)
+		self.assertIsNotNone(field, "Customer.status field is missing")
+		self.assertEqual(field.get("no_copy"), 1, "Customer.status must stay no_copy")
+
+	def test_normalize_customer_status_patch_is_registered(self):
+		# The repair patch is what fixes rows already in the wild; an orphaned patch module
+		# (or a dropped patches.txt line) makes the code fix invisible on existing sites.
+		import os
+
+		patch_name = "erpnext.patches.dokos.v5_0.normalize_customer_status"
+		with open(os.path.join(frappe.get_app_path("erpnext"), "patches.txt")) as f:
+			self.assertIn(patch_name, f.read().split(), f"{patch_name} missing from patches.txt")
+
+	def test_customer_list_indicator_does_not_trust_status_blindly(self):
+		# The list used to render __(doc.status) verbatim against a 3-key colour map, so a
+		# legacy value showed uncoloured and an empty one rendered a blank pill.
+		path = frappe.get_app_path("erpnext", "selling", "doctype", "customer", "customer_list.js")
+		with open(path) as f:
+			source = f.read()
+
+		self.assertIn("doc.disabled", source, "customer_list.js must derive the indicator from disabled")
+		self.assertNotIn(
+			"__(doc.status)", source, "customer_list.js must not render an arbitrary status value"
 		)
