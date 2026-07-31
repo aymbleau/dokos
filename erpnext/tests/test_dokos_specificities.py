@@ -162,6 +162,8 @@ Expired quotation guidance (#656)
   develop moved it to a work_order/mapper.py absent on v5-dev (dead path = runtime 404)   -> HERE (TestDokosStructuralGuards)
 - pick-list excess-transfer guard reads the work order as handler.wo_doc, not upstream's
   StockEntry.pro_doc (per-purpose handler classes, dokos!9526)                            -> HERE (TestDokosStructuralGuards)
+- the same excess-transfer guard rounds both sides to the qty precision (upstream #57658);
+  the fix must live on the handler, not on a re-inserted StockEntry monolith copy         -> HERE (TestDokosStructuralGuards)
 - Work Order min-fraction material_transferred_for_manufacturing (pick-list flow, fg_completed_qty=0)
   + _has_transferred_material -> "In Process"   -> manufacturing/doctype/work_order/test_work_order.py
 - cash-flow snapshot weekly job in hooks.scheduler_events["weekly"]           -> develop only;
@@ -810,6 +812,7 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 					uom="Nos",
 					s_warehouse="_Test Warehouse - _TC",
 					original_item=None,
+					precision=lambda fieldname: 3,
 				)
 			],
 		)
@@ -822,6 +825,53 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		# transferring 5 against a pending qty of 2 must be rejected
 		with self.assertRaises(frappe.ValidationError):
 			handler.validate_component_and_quantities()
+
+	def test_material_transfer_excess_guard_rounds_to_qty_precision(self):
+		# Upstream #57658 (round both sides of the excess-transfer comparison to the qty field
+		# precision) must land on the *handler*, not on a re-inserted StockEntry monolith copy:
+		# ft-pr-57658 spliced the upstream pre-refactor method back into stock_entry.py and put
+		# the fix there, where nothing calls it, leaving the live handler unfixed.
+		from types import SimpleNamespace
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.material_transfer import (
+			MaterialTransferForManufactureStockEntry,
+		)
+
+		frappe.db.set_single_value("Manufacturing Settings", "backflush_raw_materials_based_on", "BOM")
+
+		def make_handler(qty):
+			doc = SimpleNamespace(
+				is_return=0,
+				work_order="_Test WO Guard",
+				fg_completed_qty=0,
+				items=[
+					SimpleNamespace(
+						idx=1,
+						item_code="_Test Item",
+						qty=qty,
+						uom="Nos",
+						s_warehouse="_Test Warehouse - _TC",
+						original_item=None,
+						precision=lambda fieldname: 3,
+					)
+				],
+			)
+			handler = MaterialTransferForManufactureStockEntry(doc)
+			# 33.876 - 33.875 == 0.0009999999999976694 in binary float: the residue is what makes
+			# an exactly-pending transfer of 0.001 look like an excess one.
+			handler._wo_doc = SimpleNamespace(
+				required_items=[
+					SimpleNamespace(item_code="_Test Item", required_qty=33.876, transferred_qty=33.875)
+				]
+			)
+			return handler
+
+		# transferring exactly the pending qty must pass despite the sub-precision residue
+		make_handler(0.001)._validate_no_excess_transfer()
+
+		# a genuine excess above the precision is still rejected
+		with self.assertRaises(frappe.ValidationError):
+			make_handler(0.002)._validate_no_excess_transfer()
 
 	def test_make_reverse_gl_entries_binds_accounting_number(self):
 		# @dokos: reverse entries reuse the source voucher's accounting-entry number.
