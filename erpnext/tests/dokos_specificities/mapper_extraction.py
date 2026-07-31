@@ -18,6 +18,8 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
 import inspect
 
+import frappe
+
 from erpnext.tests.utils import ERPNextTestSuite
 
 
@@ -154,15 +156,55 @@ class TestDokosStockEntryOverTransferGuard(ERPNextTestSuite):
 	``required_qty - transferred_qty`` goes negative once an item is already over-transferred,
 	which made the guard report a negative "maximum transferable quantity" and spuriously throw
 	on a zero-qty row (``0 > -5``).
+
+	Behavioural on purpose: the clamp has already been rewritten once by a follow-up port
+	(the ``flt(..., precision)`` rounding of PR #57650), so a source assertion on the exact
+	``max(0.0, ...)`` expression goes red on a *faithful* refactor and blind to a real drop
+	the moment someone relaxes the string.
 	"""
 
-	def test_pending_qty_is_clamped(self):
+	def _service(self, required_qty, transferred_qty, transfer_qty):
 		from erpnext.stock.doctype.stock_entry.services.material_transfer import (
 			MaterialTransferForManufactureStockEntry,
 		)
 
-		src = inspect.getsource(MaterialTransferForManufactureStockEntry._validate_no_excess_transfer)
-		self.assertIn("max(0.0, pending_by_item[key])", src)
+		work_order = frappe.new_doc("Work Order")
+		work_order.append(
+			"required_items",
+			{
+				"item_code": "_Test Item",
+				"required_qty": required_qty,
+				"transferred_qty": transferred_qty,
+			},
+		)
+
+		stock_entry = frappe.new_doc("Stock Entry")
+		stock_entry.purpose = "Material Transfer for Manufacture"
+		stock_entry.work_order = "_Test Work Order"
+		stock_entry.append(
+			"items",
+			{
+				"item_code": "_Test Item",
+				"s_warehouse": "_Test Warehouse - _TC",
+				"qty": transfer_qty,
+				"uom": "Nos",
+			},
+		)
+
+		service = MaterialTransferForManufactureStockEntry(stock_entry)
+		service._wo_doc = work_order
+		return service
+
+	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"backflush_raw_materials_based_on": "BOM"})
+	def test_zero_qty_row_does_not_trip_an_already_over_transferred_item(self):
+		"""Pending is -5 here. Without the clamp the row is compared against a negative
+		maximum (``0 > -5``) and the whole Stock Entry is rejected."""
+		self._service(required_qty=5, transferred_qty=10, transfer_qty=0)._validate_no_excess_transfer()
+
+	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"backflush_raw_materials_based_on": "BOM"})
+	def test_over_transfer_is_still_rejected(self):
+		with self.assertRaises(frappe.ValidationError):
+			self._service(required_qty=10, transferred_qty=4, transfer_qty=7)._validate_no_excess_transfer()
 
 
 class TestDokosMapperArgsSlot(ERPNextTestSuite):
