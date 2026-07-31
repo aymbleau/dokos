@@ -226,12 +226,11 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 			first_row_by_item.setdefault(key, item)
 
 		for key, transfer_qty in transfer_by_item.items():
-			# @dokos: required_qty - transferred_qty goes negative once an item is already
-			# over-transferred; clamp it so the guard reports a sane maximum and a zero-qty row
-			# doesn't trip it.
-			pending_qty = max(0.0, pending_by_item[key])  # @dokos
+			item = first_row_by_item[key]
+			precision = item.precision("qty")
+			transfer_qty = flt(transfer_qty, precision)
+			pending_qty = flt(pending_by_item[key], precision)
 			if transfer_qty > pending_qty:
-				item = first_row_by_item[key]
 				frappe.throw(
 					_(
 						"Row #{0}: Cannot transfer {1} {2} of Item {3}. "
