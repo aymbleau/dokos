@@ -159,6 +159,82 @@ class TestDokosStockEntryQualityInspection(ERPNextTestSuite):
 		QualityInspectionService(_doc(plain)).validate_inspection()
 
 
+class TestDokosStockExceptionsModule(ERPNextTestSuite):
+	"""@dokos: the stock exceptions live in their own module, ``erpnext.stock.exceptions``.
+
+	    The stock service extraction (980205dfd5) moved ``QualityInspectionRequiredError`` &
+	    co. out of the app-wide ``erpnext.exceptions`` so the extracted services need not
+	    import back from the controller they came out of. Upstream still keeps them in
+	    ``erpnext/exceptions.py`` under a ``# stock`` comment, so every upstream file that
+	    touches them carries ``from erpnext.exceptions import QualityInspection...`` -- and
+	    every port of such a file lands an import that does not resolve here. PR #57737 did
+	    exactly that in ``test_stock_entry.py``: ``ImportError`` at module import, which took
+	    down all four test shards.
+
+	    Two failure shapes are guarded:
+
+	* the import simply not resolving (an ``ImportError`` at collection time);
+	* the reverse -- a port re-adding the classes to ``erpnext.exceptions`` alongside the
+	  stock ones. That resolves, but yields *two distinct* classes with the same name, so
+	  an ``assertRaises``/``except`` against one silently misses the other.
+	"""
+
+	NAMES = (
+		"QualityInspectionRequiredError",
+		"QualityInspectionRejectedError",
+		"QualityInspectionNotSubmittedError",
+		"BatchExpiredError",
+	)
+
+	def test_stock_exceptions_are_defined_in_stock_module(self):
+		from erpnext.stock import exceptions as stock_exceptions
+
+		for name in self.NAMES:
+			self.assertTrue(
+				hasattr(stock_exceptions, name),
+				f"{name} must stay in erpnext.stock.exceptions (@dokos service extraction)",
+			)
+
+	def test_app_wide_exceptions_module_does_not_redefine_them(self):
+		from erpnext import exceptions as app_exceptions
+
+		for name in self.NAMES:
+			self.assertFalse(
+				hasattr(app_exceptions, name),
+				f"erpnext.exceptions.{name} is upstream's home for this exception; re-adding it "
+				"here creates a second class with the same name that no except/assertRaises "
+				"against erpnext.stock.exceptions will catch",
+			)
+
+	def test_no_module_imports_stock_exceptions_from_erpnext_exceptions(self):
+		# Source-level guard: a ported `from erpnext.exceptions import QualityInspection...`
+		# only fails when that module is imported, which on a test file means a whole shard
+		# dies at collection. Catch it statically instead.
+		import ast
+		from pathlib import Path
+
+		import erpnext
+
+		offenders = []
+		for path in Path(erpnext.__path__[0]).rglob("*.py"):
+			try:
+				tree = ast.parse(path.read_text(encoding="utf-8"))
+			except (SyntaxError, UnicodeDecodeError):
+				continue
+			for node in ast.walk(tree):
+				if isinstance(node, ast.ImportFrom) and node.module == "erpnext.exceptions":
+					bad = sorted({alias.name for alias in node.names} & set(self.NAMES))
+					if bad:
+						offenders.append(f"{path}:{node.lineno} imports {', '.join(bad)}")
+
+		self.assertEqual(
+			offenders,
+			[],
+			"stock exceptions must be imported from erpnext.stock.exceptions (@dokos):\n"
+			+ "\n".join(offenders),
+		)
+
+
 class TestDokosBomStockAnalysis(ERPNextTestSuite):
 	"""@dokos: BOM Stock Analysis pre-aggregates Bin stock into a per-item grouped subquery
 	before joining it 1:1 to the BOM line. Joining the raw Bin table directly duplicates each
