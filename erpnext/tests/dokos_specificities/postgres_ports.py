@@ -114,7 +114,15 @@ class TestDokosQueryPaymentLedgerIsAdvance(ERPNextTestSuite):
 	the ``ple.is_advance`` column entirely -- while the combining CTE still selected
 	``Table("vouchers").is_advance``. The "vouchers" CTE no longer projected that column, so the
 	query failed at runtime ("Unknown column 'vouchers.is_advance'") for every payment /
-	cancellation touching an OUTSTANDING_DOCTYPE (mode A: dropped tagged block, live call site)."""
+	cancellation touching an OUTSTANDING_DOCTYPE (mode A: dropped tagged block, live call site).
+
+	PR #57720 ("key the payment ledger CTEs on account, not Max(account)") re-did exactly the
+	same drop: it rewrote ``query_voucher_amount`` from upstream's post-state as a two-level
+	query (a ``grouped`` aggregate sub-select joined back to a representative PLE row for the
+	free-text columns) and the ``# @dokos`` ``Max(ple.is_advance)`` line went with the old
+	projection, while ``Table("vouchers").is_advance`` stayed. Because the projection now has
+	two hops, the guard pins both: the aggregate in the inner select *and* its pass-through in
+	the outer one."""
 
 	def test_voucher_outstandings_query_runs(self):
 		# Execution guard: even with no matching ledger entries the CTE SQL is still built and
@@ -137,6 +145,9 @@ class TestDokosQueryPaymentLedgerIsAdvance(ERPNextTestSuite):
 
 		src = inspect.getsource(utils.QueryPaymentLedger.query_for_outstanding)
 		self.assertIn("Max(ple.is_advance)", src)
+		# the aggregate lives in the inner `grouped` select; it has to be carried through the
+		# outer select too, otherwise the "vouchers" CTE still doesn't project it
+		self.assertIn("grouped_voucher_amount.is_advance", src)
 		self.assertIn('Table("vouchers").is_advance', src)
 
 

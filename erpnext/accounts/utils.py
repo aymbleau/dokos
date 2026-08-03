@@ -2422,6 +2422,12 @@ class QueryPaymentLedger:
 				Max(ple.account_currency).as_("currency"),
 				Sum(ple.amount).as_("amount"),
 				Sum(ple.amount_in_account_currency).as_("amount_in_account_currency"),
+				# @dokos: keep is_advance on the "vouchers" CTE — update_voucher_outstanding reads it
+				# (Table("vouchers").is_advance further down) to skip the outstanding-amount update for
+				# advance vouchers. Aggregated with Max() rather than read off the representative row so
+				# a single advance entry in the group still flags the voucher, which is the pre-existing
+				# dokos behaviour.
+				Max(ple.is_advance).as_("is_advance"),  # @dokos
 				Min(ple.name).as_("representative"),
 			)
 			.where(ple.delinked == 0)
@@ -2450,6 +2456,7 @@ class QueryPaymentLedger:
 				grouped_voucher_amount.currency,
 				grouped_voucher_amount.amount,
 				grouped_voucher_amount.amount_in_account_currency,
+				grouped_voucher_amount.is_advance,  # @dokos
 				representative_ple.cost_center.as_("cost_center"),
 				representative_ple.remarks.as_("remarks"),
 			)
