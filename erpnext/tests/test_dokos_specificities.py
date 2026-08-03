@@ -161,6 +161,14 @@ Default letter heads
   ships them as Letter Head JSON fixtures, which frappe re-imports on every migrate           -> HERE (TestDokosDefaultLetterheads)
 - the templates guard the Company lookups on doc.get("company") — rendering on a document with
   no company field otherwise raises (PR #57071)                                               -> HERE (TestDokosDefaultLetterheads)
+
+Status updater row filtering (erpnext/controllers/status_updater.py)
+- status_updater entries may carry a `target_dt_condition` so apps that add non-article rows
+  (row_type: comment / section title) keep them out of the updater; it must be honoured by
+  validate_qty (fetch_items_with_pending_qty), not only by the percentage computation  -> HERE (TestDokosStatusUpdaterRowCondition)
+- get_allowance_for falls back to the global allowance when item_code is empty or points at a
+  deleted item (v5 swapped frappe.db.get_value for frappe.get_cached_value, which returns
+  None instead of a tuple -> TypeError on submit)                                      -> HERE (TestDokosStatusUpdaterRowCondition)
 """
 
 import contextlib
@@ -2862,3 +2870,64 @@ class TestDokosCustomerStatus(ERPNextTestSuite):
 		self.assertNotIn(
 			"__(doc.status)", source, "customer_list.js must not render an arbitrary status value"
 		)
+
+
+class TestDokosStatusUpdaterRowCondition(ERPNextTestSuite):
+	"""@dokos: ``status_updater`` entries may carry a ``target_dt_condition`` filter so that
+	non-article child rows (apps adding a ``row_type``: comments, section titles...) are
+	ignored by the status updater. It was honoured by the percentage computation only, so
+	such rows still reached over-delivery validation and blew up on the item-less allowance
+	lookup (``TypeError: cannot unpack non-iterable NoneType object``)."""
+
+	def test_fetch_items_with_pending_qty_honours_target_dt_condition(self):
+		# @dokos: without the condition, rows an app marked as non-article are validated for
+		# over-delivery and (having no item_code) crash get_allowance_for.
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		item_a = _ensure_item("_Test Dokos Status Updater Item A")
+		item_b = _ensure_item("_Test Dokos Status Updater Item B")
+		sales_order = make_sales_order(
+			do_not_submit=True,
+			item_list=[
+				{"item_code": item_a, "warehouse": "_Test Warehouse - _TC", "qty": 1, "rate": 100},
+				{"item_code": item_b, "warehouse": "_Test Warehouse - _TC", "qty": 2, "rate": 100},
+			],
+		)
+		names = [row.name for row in sales_order.items]
+		# the query only looks at submitted rows; flip the child rows directly so the guard
+		# does not depend on the submit hooks of the site it runs on
+		for name in names:
+			frappe.db.set_value("Sales Order Item", name, "docstatus", 1, update_modified=False)
+
+		# delivered_qty (0) < qty -> both rows look like an overflow, so both are fetched
+		args = {
+			"target_dt": "Sales Order Item",
+			"target_ref_field": "delivered_qty",
+			"target_field": "qty",
+		}
+		fetched = sales_order.fetch_items_with_pending_qty(args, "item_code", names)
+		self.assertEqual({row.name for row in fetched}, set(names))
+
+		# the condition must narrow the validated rows, exactly as it already narrows
+		# _calculate_target_parent_percentage
+		args["target_dt_condition"] = {"idx": 1}
+		fetched = sales_order.fetch_items_with_pending_qty(args, "item_code", names)
+		self.assertEqual([row.name for row in fetched], [sales_order.items[0].name])
+
+	def test_get_allowance_for_falls_back_to_global_without_item(self):
+		# @dokos-adjacent robustness: a row with no item_code (or pointing at a deleted item)
+		# must fall back to the global allowance. v5 replaced frappe.db.get_value with
+		# frappe.get_cached_value, which returns None instead of a tuple -> TypeError.
+		from erpnext.controllers.status_updater import get_allowance_for
+
+		frappe.db.set_single_value("Stock Settings", "over_delivery_receipt_allowance", 15)
+		frappe.clear_document_cache("Stock Settings", "Stock Settings")
+		self.addCleanup(frappe.clear_document_cache, "Stock Settings", "Stock Settings")
+
+		for item_code in (None, "", "_Test Dokos Deleted Item"):
+			with self.subTest(item_code=item_code):
+				allowance, _item_allowance, global_qty_allowance, _global_amount_allowance = (
+					get_allowance_for(item_code)
+				)
+				self.assertEqual(allowance, 15)
+				self.assertEqual(global_qty_allowance, 15)

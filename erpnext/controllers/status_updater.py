@@ -402,6 +402,18 @@ class StatusUpdater(Document):
 							self.check_overflow_with_allowance(item, args)
 
 	def fetch_items_with_pending_qty(self, args, item_field, items):
+		# @dokos: rows excluded by target_dt_condition (non-item rows added by apps, e.g. a
+		# comment or a section title) are not validated, consistently with
+		# _calculate_target_parent_percentage. Such rows have no item_code.
+		if target_dt_condition := args.get("target_dt_condition"):  # @dokos
+			items = frappe.get_all(  # @dokos
+				args["target_dt"],  # @dokos
+				filters={**target_dt_condition, "name": ("in", items)},  # @dokos
+				pluck="name",  # @dokos
+			)  # @dokos
+			if not items:  # @dokos
+				return []  # @dokos
+
 		doctype = frappe.qb.DocType(args["target_dt"])
 		item_field = doctype[item_field]
 		target_ref_field = doctype[args["target_ref_field"]]
@@ -805,9 +817,14 @@ def get_allowance_for(
 				global_amount_allowance,
 			)
 
-	qty_allowance, over_billing_allowance = frappe.get_cached_value(
-		"Item", item_code, [item_qty_allowance_field, "over_billing_allowance"]
+	# item_code can be empty (non-item rows) or point to a deleted item: fall back to
+	# the global allowance instead of failing to unpack a missing document.
+	item_values = (
+		frappe.get_cached_value("Item", item_code, [item_qty_allowance_field, "over_billing_allowance"])
+		if item_code
+		else None
 	)
+	qty_allowance, over_billing_allowance = item_values or (None, None)
 
 	if qty_or_amount == "qty" and not qty_allowance:
 		if global_qty_allowance is None:
