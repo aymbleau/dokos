@@ -212,10 +212,17 @@ class ShippingRule(Document):
 			)
 			shipping_charge["add_deduct_tax"] = "Add"
 
-		# Find existing shipping charge row
-		if matches := doc.get("taxes", filters=shipping_charge):
+		shipping_charge_filters = shipping_charge.copy()
+		if not self.cost_center:
+			shipping_charge_filters["cost_center"] = (
+				"in",
+				(None, "", erpnext.get_default_cost_center(doc.company)),
+			)
+
+		existing_shipping_charge = doc.get("taxes", filters=shipping_charge_filters)
+		if existing_shipping_charge:
 			# take the last record found
-			shipping_charge_row = matches[-1]
+			shipping_charge_row = existing_shipping_charge[-1]
 		else:
 			shipping_charge_row = doc.append("taxes", shipping_charge)
 
