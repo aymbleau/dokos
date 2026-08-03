@@ -342,6 +342,7 @@ def create_variant(item: str, args: dict | str, use_template_image: bool = False
 
 @frappe.whitelist()
 def enqueue_multiple_variant_creation(item: str, args: dict | str, use_template_image: bool = False):
+	frappe.has_permission("Item", ptype="create", throw=True)
 	use_template_image = frappe.parse_json(use_template_image)
 	# There can be innumerable attribute combinations, enqueue
 	if isinstance(args, str):

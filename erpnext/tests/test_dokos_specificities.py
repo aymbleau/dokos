@@ -442,10 +442,17 @@ class TestDokosPOSUnclaimedVatTax(ERPNextTestSuite):
 		si.items[0].item_tax_template = itt
 		# rate-0 container rows (the real per-item rate comes from item_tax_rate): one the
 		# item maps (claimed) and one no item maps (unclaimed).
-		si.append("taxes", {"charge_type": "On Net Total", "account_head": claimed, "rate": 0, "description": "VAT"})
+		si.append(
+			"taxes", {"charge_type": "On Net Total", "account_head": claimed, "rate": 0, "description": "VAT"}
+		)
 		si.append(
 			"taxes",
-			{"charge_type": "On Net Total", "account_head": unclaimed, "rate": 0, "description": "Unused VAT"},
+			{
+				"charge_type": "On Net Total",
+				"account_head": unclaimed,
+				"rate": 0,
+				"description": "Unused VAT",
+			},
 		)
 		si.run_method("calculate_taxes_and_totals")
 
@@ -693,9 +700,9 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			self.assertIn(fn, frappe.whitelisted, f"quotation.{name} not @frappe.whitelist()")
 
 		self.assertFalse(
-			pathlib.Path(frappe.get_app_path("erpnext", "selling", "doctype", "quotation")).joinpath(
-				"mapper.py"
-			).exists(),
+			pathlib.Path(frappe.get_app_path("erpnext", "selling", "doctype", "quotation"))
+			.joinpath("mapper.py")
+			.exists(),
 			"quotation/mapper.py is a develop-only module: dead on v5-dev (nothing imports it) and "
 			"unimportable (lead.mapper / accounts.services.payment_schedule are absent). Fixes belong "
 			"in quotation.py, the module the Desk buttons resolve to.",
@@ -3304,3 +3311,140 @@ class TestDokosCustomerStatus(ERPNextTestSuite):
 		self.assertNotIn(
 			"__(doc.status)", source, "customer_list.js must not render an arbitrary status value"
 		)
+
+
+class TestDokosPaymentRequestPermissionPort(ERPNextTestSuite):
+	"""@dokos: the backport of upstream erpnext PR #57692 (permission checks on whitelisted
+	methods) was cherry-picked from a much older upstream base and clobbered v5-dev:
+
+	- Mode A (silent drop): ``PaymentRequest.get_total_fees`` and
+	  ``get_payment_gateway_fees`` — dokos-only gateway-fee handling still called from
+	  ``create_payment_entry`` — were deleted along with the hunk that added the new
+	  ``resend_payment_email`` doc method.
+	- Mode A (signature narrowing): ``send_email(self, communication=None)`` lost its
+	  parameter while the body still referenced ``communication`` (ruff F821), and the
+	  dokos caller ``make_payment_request(..., send_email=True)`` still passes one.
+	- Mode A (endpoint drop): the module-level whitelisted ``resend_payment_email(docname)``
+	  was removed, but ``public/js/accounts/payment_collection.js`` still xcalls it by
+	  dotted path -> runtime "method not found".
+	- Guard-only: the upstream state guard additionally required
+	  ``payment_request_type == "Inward"`` and rejected the "Initiated" status, which would
+	  have disabled the resend action on the outward/initiated requests dokos exposes."""
+
+	def test_gateway_fee_helpers_present(self):
+		# create_payment_entry calls both unconditionally; deleting them is invisible until
+		# a payment entry is actually created from a Payment Request.
+		from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
+
+		for name in ("get_total_fees", "get_payment_gateway_fees"):
+			self.assertTrue(
+				callable(getattr(PaymentRequest, name, None)),
+				f"@dokos PaymentRequest.{name} dropped (still called from create_payment_entry)",
+			)
+
+	def test_send_email_still_accepts_a_communication(self):
+		# make_payment_request() links the sent email to a Communication; narrowing the
+		# signature breaks that call and leaves `communication` undefined in the body.
+		from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
+
+		params = inspect.signature(PaymentRequest.send_email).parameters
+		self.assertIn(
+			"communication",
+			params,
+			"@dokos send_email(communication=None) narrowed to send_email()",
+		)
+		self.assertIsNone(params["communication"].default)
+
+	def test_module_level_resend_wrapper_present_and_permission_checked(self):
+		# payment_collection.js xcalls the *module-level* function by dotted path. Upstream
+		# deleted it; dokos keeps it, but it must carry the permission check that is the
+		# entire point of the backported fix.
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		fn = getattr(payment_request, "resend_payment_email", None)
+		self.assertTrue(
+			callable(fn),
+			"@dokos module-level resend_payment_email wrapper dropped "
+			"(public/js/accounts/payment_collection.js still xcalls it)",
+		)
+		self.assertIn("docname", inspect.signature(fn).parameters)
+		self.assertIn(
+			"check_permission",
+			inspect.getsource(fn),
+			"resend_payment_email must check permissions (upstream PR #57692)",
+		)
+
+	def test_resend_payment_email_doc_method_is_permission_checked(self):
+		# The doc method is reached through run_doc_method, which enforces the doctype
+		# permission only because the method is whitelisted for POST.
+		from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
+
+		method = PaymentRequest.resend_payment_email
+		self.assertIn(method, frappe.whitelisted, "resend_payment_email must stay whitelisted")
+		self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func.get(method), ["POST"])
+
+	def test_resend_guard_allows_outward_and_initiated_requests(self):
+		# Upstream's guard rejects both; dokos surfaces the resend action for them, so
+		# adopting the upstream condition verbatim would make the button always throw.
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
+
+		def _doc(**kw):
+			doc = frappe.new_doc("Payment Request")
+			doc.update(
+				{
+					"payment_request_type": "Inward",
+					"payment_channel": "Email",
+					"status": "Requested",
+					"email_to": "test@example.com",
+					"mute_email": 0,
+				}
+			)
+			doc.update(kw)
+			doc.docstatus = kw.get("docstatus", 1)
+			return doc
+
+		allowed = [{}, {"payment_request_type": "Outward"}, {"status": "Initiated"}]
+		blocked = [
+			{"docstatus": 0},
+			{"payment_channel": "Phone"},
+			{"status": "Paid"},
+			{"status": "Completed"},
+			{"email_to": None},
+			{"mute_email": 1},
+		]
+
+		for kw in allowed:
+			with patch.object(PaymentRequest, "send_email") as send_email, patch.object(
+				PaymentRequest, "make_communication_entry"
+			):
+				_doc(**kw).resend_payment_email()
+				self.assertTrue(send_email.called, f"resend_payment_email must send for {kw or 'default'}")
+
+		for kw in blocked:
+			with patch.object(PaymentRequest, "send_email"), patch.object(
+				PaymentRequest, "make_communication_entry"
+			):
+				with self.assertRaises(frappe.ValidationError, msg=f"must refuse to send for {kw}"):
+					_doc(**kw).resend_payment_email()
+
+	def test_ctx_typed_whitelisted_helpers_kept_their_signature(self):
+		# The same backport reverted two v5-dev signatures to their much older upstream
+		# form (untyped `args` / json.loads), silently disabling the ctx normalisation and
+		# frappe's type validation on whitelisted input.
+		import erpnext
+		from erpnext.assets.doctype.asset_capitalization import asset_capitalization
+		from erpnext.controllers import item_variant
+
+		gwd = asset_capitalization.get_warehouse_details
+		self.assertIn(
+			"ctx",
+			inspect.signature(gwd).parameters,
+			"@erpnext.normalize_ctx_input(ItemDetailsCtx) reverted on get_warehouse_details",
+		)
+
+		evc = inspect.signature(item_variant.enqueue_multiple_variant_creation).parameters
+		self.assertIs(evc["item"].annotation, str)
+		self.assertIs(evc["use_template_image"].annotation, bool)
+		self.assertTrue(hasattr(erpnext, "normalize_ctx_input"))

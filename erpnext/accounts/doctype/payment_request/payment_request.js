@@ -72,16 +72,15 @@ frappe.ui.form.on("Payment Request", {
 			frm.add_custom_button(
 				__("Resend Payment Email"),
 				function () {
-					frappe.call({
-						method: "erpnext.accounts.doctype.payment_request.payment_request.resend_payment_email",
-						args: { docname: frm.doc.name },
+					frm.call({
+						method: "resend_payment_email",
+						doc: frm.doc,
 						freeze: true,
 						freeze_message: __("Sending"),
-						callback: function (r) {
-							if (!r.exc) {
-								frappe.msgprint(__("Message Sent"));
-							}
-						},
+					}).then((r) => {
+						if (!r.exc) {
+							frappe.msgprint(__("Message Sent"));
+						}
 					});
 				},
 				__("Actions")
