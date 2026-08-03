@@ -714,21 +714,19 @@ def get_consumed_stock_item_details(ctx: ItemDetailsCtx):
 
 
 @frappe.whitelist()
-def get_warehouse_details(args):
-	if isinstance(args, str):
-		args = json.loads(args)
-
-	args = frappe._dict(args)
-
-	out = {}
-	if args.warehouse and args.item_code:
-		frappe.has_permission("Item", doc=args.item_code, throw=True)
-		frappe.has_permission("Warehouse", doc=args.warehouse, throw=True)
+@erpnext.normalize_ctx_input(ItemDetailsCtx)
+def get_warehouse_details(ctx: ItemDetailsCtx) -> frappe._dict:
+	out = frappe._dict()
+	if ctx.warehouse and ctx.item_code:
+		frappe.has_permission("Item", doc=ctx.item_code, throw=True)
+		frappe.has_permission("Warehouse", doc=ctx.warehouse, throw=True)
 		frappe.has_permission("Stock Ledger Entry", throw=True)
-		out = {
-			"actual_qty": get_previous_sle(args).get("qty_after_transaction") or 0,
-			"valuation_rate": get_incoming_rate(args, raise_error_if_no_rate=False),
-		}
+		out = frappe._dict(
+			{
+				"actual_qty": get_previous_sle(ctx).get("qty_after_transaction") or 0,
+				"valuation_rate": get_incoming_rate(ctx, raise_error_if_no_rate=False),
+			}
+		)
 	return out
 
 
