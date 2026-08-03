@@ -255,7 +255,7 @@ class ShippingRule(Document):
 		existing_shipping_charge = doc.get("taxes", filters=shipping_charge_filters)
 		if existing_shipping_charge:
 			# take the last record found
-			shipping_charge_row = matches[-1]
+			shipping_charge_row = existing_shipping_charge[-1]
 		else:
 			shipping_charge_row = doc.append("taxes", shipping_charge)
 

@@ -2103,7 +2103,9 @@ class TestSalesOrder(ERPNextTestSuite):
 
 		shipping_rule.apply(sales_order)
 		self.assertEqual(len(sales_order.taxes), 1)
-		self.assertIsNone(sales_order.taxes[0].cost_center)
+		# @dokos: a rule without a cost center falls back to the company default
+		# (ShippingRule.get_cost_center), where upstream leaves the row blank.
+		self.assertEqual(sales_order.taxes[0].cost_center, company_cost_center)
 
 		for cost_center in (None, "", company_cost_center):
 			sales_order.taxes[0].cost_center = cost_center
