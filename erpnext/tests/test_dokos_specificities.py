@@ -453,6 +453,15 @@ Company regional validation (PR #57571) — tail clobber, untagged
   regionally-overridable regional_validation hook; the port appended validate_warehouses over
   the tail, leaving regional_validation defined but callerless (marker diff stayed clean)
                                                            -> HERE (TestDokosCompanyRegionalValidation)
+
+Status updater row filtering (erpnext/controllers/status_updater.py)
+- status_updater entries may carry a `target_dt_condition` so apps that add non-article rows
+  (row_type: comment / section title) keep them out of the updater; it must be honoured by
+  validate_qty (fetch_items_with_pending_qty), not only by the percentage computation
+                                                           -> HERE (TestDokosStatusUpdaterRowCondition)
+- get_allowance_for falls back to the global allowance when item_code is empty or points at a
+  deleted item (v5 swapped frappe.db.get_value for frappe.get_cached_value, which returns
+  None instead of a tuple -> TypeError on submit)          -> HERE (TestDokosStatusUpdaterRowCondition)
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -482,6 +491,7 @@ from erpnext.tests.dokos_specificities.build_integrity import (
 from erpnext.tests.dokos_specificities.controllers import (
 	TestDokosPaymentScheduleServiceExtraction,
 	TestDokosPortalRoleMessageTranslation,
+	TestDokosStatusUpdaterRowCondition,
 )
 from erpnext.tests.dokos_specificities.crm import (
 	TestDokosAppointmentEventParticipants,
@@ -640,6 +650,7 @@ __all__ = [
 	"TestDokosShareLedgerPort",
 	"TestDokosShippingRule",
 	"TestDokosShopFloorSubOperations",
+	"TestDokosStatusUpdaterRowCondition",
 	"TestDokosStockEntryOverTransferGuard",
 	"TestDokosStockEntryQualityInspection",
 	"TestDokosStoresWarehouseHelper",

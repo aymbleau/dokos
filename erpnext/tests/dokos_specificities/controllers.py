@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
-"""Dokos regression guards — controllers (portal i18n).
+"""Dokos regression guards — controllers (portal i18n, status updater).
 
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
@@ -9,6 +9,7 @@ import inspect
 
 import frappe
 
+from erpnext.tests.dokos_specificities._helpers import _ensure_item
 from erpnext.tests.utils import ERPNextTestSuite
 
 
@@ -102,3 +103,65 @@ class TestDokosPaymentScheduleServiceExtraction(ERPNextTestSuite):
 			"thread validate_template; it must not be gated behind "
 			"ignore_default_payment_terms_template",
 		)
+
+
+class TestDokosStatusUpdaterRowCondition(ERPNextTestSuite):
+	"""@dokos: ``status_updater`` entries may carry a ``target_dt_condition`` filter so that
+	non-article child rows (apps adding a ``row_type``: comments, section titles...) are
+	ignored by the status updater. It was honoured by the percentage computation only, so
+	such rows still reached over-delivery validation and blew up on the item-less allowance
+	lookup (``TypeError: cannot unpack non-iterable NoneType object``)."""
+
+	def test_fetch_items_with_pending_qty_honours_target_dt_condition(self):
+		# @dokos: without the condition, rows an app marked as non-article are validated for
+		# over-delivery and (having no item_code) crash get_allowance_for. The Item join the
+		# qty branch adds only covers qty checks -- the amount (over-billing) path has none.
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		item_a = _ensure_item("_Test Dokos Status Updater Item A")
+		item_b = _ensure_item("_Test Dokos Status Updater Item B")
+		sales_order = make_sales_order(
+			do_not_submit=True,
+			item_list=[
+				{"item_code": item_a, "warehouse": "_Test Warehouse - _TC", "qty": 1, "rate": 100},
+				{"item_code": item_b, "warehouse": "_Test Warehouse - _TC", "qty": 2, "rate": 100},
+			],
+		)
+		names = [row.name for row in sales_order.items]
+		# the query only looks at submitted rows; flip the child rows directly so the guard
+		# does not depend on the submit hooks of the site it runs on
+		for name in names:
+			frappe.db.set_value("Sales Order Item", name, "docstatus", 1, update_modified=False)
+
+		# billed_amt (0) < amount -> both rows look like an overflow, so both are fetched
+		args = {
+			"target_dt": "Sales Order Item",
+			"target_ref_field": "billed_amt",
+			"target_field": "amount",
+		}
+		fetched = sales_order.fetch_items_with_pending_qty(args, "item_code", names)
+		self.assertEqual({row.name for row in fetched}, set(names))
+
+		# the condition must narrow the validated rows, exactly as it already narrows
+		# _calculate_target_parent_percentage
+		args["target_dt_condition"] = {"idx": 1}
+		fetched = sales_order.fetch_items_with_pending_qty(args, "item_code", names)
+		self.assertEqual([row.name for row in fetched], [sales_order.items[0].name])
+
+	def test_get_allowance_for_falls_back_to_global_without_item(self):
+		# @dokos-adjacent robustness: a row with no item_code (or pointing at a deleted item)
+		# must fall back to the global allowance. v5 replaced frappe.db.get_value with
+		# frappe.get_cached_value, which returns None instead of a tuple -> TypeError.
+		from erpnext.controllers.status_updater import get_allowance_for
+
+		frappe.db.set_single_value("Stock Settings", "over_delivery_receipt_allowance", 15)
+		frappe.clear_document_cache("Stock Settings", "Stock Settings")
+		self.addCleanup(frappe.clear_document_cache, "Stock Settings", "Stock Settings")
+
+		for item_code in (None, "", "_Test Dokos Deleted Item"):
+			with self.subTest(item_code=item_code):
+				allowance, _item_allowance, global_qty_allowance, _global_amount_allowance = (
+					get_allowance_for(item_code)
+				)
+				self.assertEqual(allowance, 15)
+				self.assertEqual(global_qty_allowance, 15)
