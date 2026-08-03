@@ -155,6 +155,19 @@ Payment Request from a transaction (PR #57050 / payment-schedule feature ae7f791
 - Payment Reference rows carry the transaction currency (amount options="currency")
   -> HERE (TestDokosPaymentRequestModeOfPayment)
 
+Payment Request resend email (PR #57201 clobber — mis-offset paste, 4 breakages, 1 marker)
+- the @dokos gateway-fee helpers get_total_fees / get_payment_gateway_fees survive and keep
+  their create_payment_entry callers (deleted wholesale, untagged, AttributeError at runtime)
+  -> HERE (TestDokosPaymentRequestResendEmail)
+- send_email() keeps its @dokos communication argument and the resend threads a Communication
+  entry into it (signature narrowed while the body still read the name -> NameError)
+  -> HERE (TestDokosPaymentRequestResendEmail)
+- payment_request.js stays a single frappe.ui.form.on object (the paste split it mid-object)
+  -> HERE (TestDokosPaymentRequestResendEmail)
+- no JS caller targets the module-level resend_payment_email() upstream deleted; the dokos
+  Payment Collection card reaches the document method through run_doc_method
+  -> HERE (TestDokosPaymentRequestResendEmail)
+
 Payment Reconciliation strict user permissions (PR #56782 clobber)
 - PaymentReconciliation.__init__ resolves apply_strict_user_permissions via
   frappe.db.get_single_value (not the client_cache-backed get_system_settings, which
@@ -508,6 +521,7 @@ from erpnext.tests.dokos_specificities.payment_reconciliation import (
 )
 from erpnext.tests.dokos_specificities.payment_request import (
 	TestDokosPaymentRequestModeOfPayment,
+	TestDokosPaymentRequestResendEmail,
 )
 from erpnext.tests.dokos_specificities.pos import TestDokosPOSCustomerEmailValidation
 from erpnext.tests.dokos_specificities.postgres_ports import (
@@ -604,6 +618,7 @@ __all__ = [
 	"TestDokosPaymentOrderFromPurchaseInvoice",
 	"TestDokosPaymentReconciliationStrictPermissions",
 	"TestDokosPaymentRequestModeOfPayment",
+	"TestDokosPaymentRequestResendEmail",
 	"TestDokosPaymentScheduleServiceExtraction",
 	"TestDokosPortalRoleMessageTranslation",
 	"TestDokosPostgresQueryParity",

@@ -831,6 +831,34 @@ class PaymentRequest(Document):
 
 		return payment_entry
 
+	def get_total_fees(self, mode_of_payment_defaults):  # @dokos
+		total_fee_amount = 0.0
+		for value in ["fee", "tax"]:
+			if (
+				self.get(f"{value}_amount")
+				and mode_of_payment_defaults.get(f"{value}_account")
+				and mode_of_payment_defaults.get("cost_center")
+			):
+				total_fee_amount += flt(self.get(f"{value}_amount")) * flt(
+					self.get("target_exchange_rate", 1)
+				)
+
+		return total_fee_amount
+
+	def get_payment_gateway_fees(self, reference_no=None):  # @dokos
+		if self.payment_gateway and reference_no:
+			controller = _get_payment_gateway_controller(self.payment_gateway)
+			if hasattr(controller, "get_transaction_fees"):
+				transaction_fees = controller.get_transaction_fees(reference_no)
+				if not self.fee_amount:
+					self.fee_amount = 0.0
+
+				self.fee_amount += transaction_fees.fee_amount
+				self.base_amount = transaction_fees.base_amount or self.base_amount
+				self.tax_amount = transaction_fees.get("tax_amount")
+				if transaction_fees.target_exchange_rate:
+					self.target_exchange_rate = transaction_fees.target_exchange_rate
+
 	@frappe.whitelist(methods=["POST"])
 	def resend_payment_email(self):
 		if not (
@@ -841,9 +869,12 @@ class PaymentRequest(Document):
 		):
 			frappe.throw(_("Payment Link couldn't be sent."))
 
-		self.send_email()
+		# @dokos: dokos links the resent email to a Communication entry so the resend shows up
+		# in the reference document's timeline; upstream's send_email() takes no communication.
+		communication = self.make_communication_entry()
+		self.send_email(communication)
 
-	def send_email(self):
+	def send_email(self, communication=None):  # @dokos: communication
 		"""send email with payment link"""
 		email_args = {
 			"recipients": self.email_to,

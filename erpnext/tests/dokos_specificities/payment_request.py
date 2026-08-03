@@ -128,3 +128,124 @@ class TestDokosPaymentRequestModeOfPayment(ERPNextTestSuite):
 			"currency",
 			"the Amount column must render with the row's currency symbol, not the system default",
 		)
+
+
+def _payment_request_js(name: str) -> str:
+	path = os.path.join(
+		frappe.get_app_path("erpnext"),
+		name,
+	)
+	with open(path) as f:
+		return f.read()
+
+
+class TestDokosPaymentRequestResendEmail(ERPNextTestSuite):
+	"""@dokos: upstream PR #57201 moved ``resend_payment_email`` onto the document.
+
+	Upstream replaced the module-level whitelisted ``resend_payment_email(docname)`` with a
+	permission-checked ``PaymentRequest.resend_payment_email()`` method. Ported onto dokos the
+	hunk landed at the wrong offset and did four things at once, none of which a marker diff
+	catches (only one ``# @dokos`` line disappeared, on the deleted function):
+
+	1. it deleted the two dokos gateway-fee helpers ``get_total_fees`` /
+	   ``get_payment_gateway_fees`` (introduced by 0a55fbe2ff / MR !601, never tagged) while
+	   ``create_payment_entry`` kept calling both -> ``AttributeError`` on every Payment Entry
+	   created from a Payment Request;
+	2. it narrowed ``send_email(self, communication=None)`` to ``send_email(self)`` while the
+	   body still read ``communication`` -> ``NameError`` on every payment email, and the
+	   resend stopped being linked to a Communication entry;
+	3. it split the single ``frappe.ui.form.on("Payment Request", {...})`` object mid-object,
+	   leaving the client script unparseable;
+	4. it left the dokos Payment Collection card calling the deleted module-level endpoint.
+	"""
+
+	def test_gateway_fee_helpers_survive_and_keep_their_callers(self):
+		"""Mode A with no marker: the helpers are dokos-only but were never tagged."""
+		from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
+
+		for method in ("get_total_fees", "get_payment_gateway_fees"):
+			self.assertTrue(
+				callable(getattr(PaymentRequest, method, None)),
+				f"the @dokos gateway-fee helper {method}() must stay on PaymentRequest",
+			)
+
+		source = inspect.getsource(PaymentRequest.create_payment_entry)
+		for method in ("get_total_fees", "get_payment_gateway_fees"):
+			self.assertIn(
+				f"self.{method}(",
+				source,
+				f"create_payment_entry must still call {method}() — dokos deducts gateway fees "
+				"from the amount booked on the Payment Entry",
+			)
+
+	def test_get_total_fees_sums_fee_and_tax_at_the_target_rate(self):
+		"""Behaviour, not just presence: both components, converted, only when fully configured."""
+		pr = frappe.new_doc("Payment Request")
+		pr.fee_amount = 10.0
+		pr.tax_amount = 2.0
+		pr.target_exchange_rate = 2.0
+
+		configured = {"fee_account": "_Fee", "tax_account": "_Tax", "cost_center": "_CC"}
+		self.assertEqual(pr.get_total_fees(configured), 24.0)
+
+		# No mode-of-payment defaults => nothing to book the fee against => no deduction.
+		self.assertEqual(pr.get_total_fees({}), 0.0)
+
+	def test_resend_links_the_email_to_a_communication_entry(self):
+		"""``send_email`` keeps its dokos ``communication`` argument and the resend passes one."""
+		from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
+
+		self.assertIn(
+			"communication",
+			inspect.signature(PaymentRequest.send_email).parameters,
+			"send_email() must keep the @dokos communication argument — its body reads it",
+		)
+
+		source = inspect.getsource(PaymentRequest.resend_payment_email)
+		self.assertIn(
+			"self.make_communication_entry()",
+			source,
+			"resend_payment_email must create the Communication entry dokos threads into the email",
+		)
+		self.assertIn(
+			"self.send_email(communication)",
+			source,
+			"the Communication entry must be handed to send_email(), not dropped",
+		)
+
+	def test_client_script_stays_a_single_form_on_object(self):
+		"""The mis-offset paste split the object in two and left it unparseable."""
+		content = _payment_request_js("accounts/doctype/payment_request/payment_request.js")
+
+		self.assertIn(
+			"\tonload(frm) {",
+			content,
+			"onload must stay a method of the main frappe.ui.form.on object — pulling it out to a "
+			'frappe.ui.form.on("Payment Request", "onload", ...) handler is what broke the object',
+		)
+		self.assertNotIn(
+			'frappe.ui.form.on("Payment Request", "refresh"',
+			content,
+			"refresh must stay a method of the main form-on object",
+		)
+
+	def test_no_caller_targets_the_deleted_module_level_endpoint(self):
+		"""The dokos Payment Collection card called the whitelisted function upstream removed."""
+		dangling = "payment_request.payment_request.resend_payment_email"
+		for name in (
+			"accounts/doctype/payment_request/payment_request.js",
+			"public/js/accounts/payment_collection.js",
+		):
+			self.assertNotIn(
+				dangling,
+				_payment_request_js(name),
+				f"{name} still calls the module-level resend_payment_email() that PR #57201 deleted; "
+				"reach the document method instead (frm.call / run_doc_method)",
+			)
+
+		self.assertIn(
+			"run_doc_method",
+			_payment_request_js("public/js/accounts/payment_collection.js"),
+			"the Payment Collection card renders from a plain object, so it must reach the "
+			"permission-checked document method through run_doc_method",
+		)

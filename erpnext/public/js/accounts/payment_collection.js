@@ -16,8 +16,10 @@ frappe.provide("erpnext.accounts"); // @dokos
 
 const PR_CONTEXT_METHOD =
 	"erpnext.accounts.doctype.payment_request.payment_request.get_payment_request_context";
-const RESEND_EMAIL_METHOD =
-	"erpnext.accounts.doctype.payment_request.payment_request.resend_payment_email";
+// @dokos: `resend_payment_email` is a permission-checked *document* method (upstream #57201
+// removed the module-level whitelisted wrapper this used to call), so it has to be reached
+// through `run_doc_method` — this card renders from a plain object, not a loaded form.
+const RESEND_EMAIL_METHOD = "resend_payment_email";
 
 // Payment Request status → Espresso badge theme (fallback when a request has no gateway session).
 const REQUEST_BADGE_THEME = {
@@ -122,9 +124,7 @@ erpnext.accounts._render_payment_section = function (frm, context) {
 
 erpnext.accounts._render_empty = function (frm, context, $wrap) {
 	const eligible = context && context.eligible && flt(context.amount_due) > 0;
-	$wrap.append(
-		$('<div class="pc-empty">').text(__("No payment has been requested yet."))
-	);
+	$wrap.append($('<div class="pc-empty">').text(__("No payment has been requested yet.")));
 	if (eligible && context.can_create) {
 		$wrap.append(
 			frappe.ui.button({
@@ -214,7 +214,11 @@ erpnext.accounts._summary_actions = function (frm, context, request, session, st
 					variant: "solid",
 					icon: "alert-triangle",
 					onclick: () =>
-						frappe.set_route("Form", "Payment Reconciliation Issue", session.reconciliation_issue),
+						frappe.set_route(
+							"Form",
+							"Payment Reconciliation Issue",
+							session.reconciliation_issue
+						),
 				})
 			);
 		}
@@ -251,7 +255,11 @@ erpnext.accounts._summary_actions = function (frm, context, request, session, st
 					icon: "mail",
 					onclick: () =>
 						frappe
-							.xcall(RESEND_EMAIL_METHOD, { docname: request.name })
+							.xcall("run_doc_method", {
+								dt: "Payment Request",
+								dn: request.name,
+								method: RESEND_EMAIL_METHOD,
+							})
 							.then(() => frappe.show_alert({ message: __("Email sent"), indicator: "green" })),
 				})
 			);
@@ -443,7 +451,10 @@ erpnext.accounts._render_event = function (event) {
 	if (event.link && event.link.name) {
 		$('<a class="pc-event-link">')
 			.text(event.link.name)
-			.attr("href", `/app/${frappe.router.slug(event.link.doctype)}/${encodeURIComponent(event.link.name)}`)
+			.attr(
+				"href",
+				`/app/${frappe.router.slug(event.link.doctype)}/${encodeURIComponent(event.link.name)}`
+			)
 			.on("click", (clickEvent) => {
 				clickEvent.preventDefault();
 				frappe.set_route("Form", event.link.doctype, event.link.name);

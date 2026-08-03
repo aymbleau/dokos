@@ -22,45 +22,14 @@ frappe.ui.form.on("Payment Request", {
 			};
 		});
 	},
-});
-
-frappe.ui.form.on("Payment Request", "onload", function (frm, dt, dn) {
-	if (frm.doc.reference_doctype) {
-		frappe.call({
-			method: "erpnext.accounts.doctype.payment_request.payment_request.get_print_format_list",
-			args: { ref_doctype: frm.doc.reference_doctype },
-			callback: function (r) {
-				set_field_options("print_format", r.message["print_format"]);
-			},
-		});
-	}
-});
-
-frappe.ui.form.on("Payment Request", "refresh", function (frm) {
-	if (frm.doc.status == "Failed") {
-		frm.set_intro(__("Failure: {0}", [frm.doc.failed_reason]), "red");
-	}
-
-	let sending_email = false;
-
-	if (
-		frm.doc.payment_request_type == "Inward" &&
-		frm.doc.payment_channel !== "Phone" &&
-		!["Initiated", "Paid"].includes(frm.doc.status) &&
-		!frm.doc.__islocal &&
-		frm.doc.docstatus == 1
-	) {
-		frm.add_custom_button(__("Resend Payment Email"), function () {
-			if (sending_email) {
-				frappe.show_alert({ message: __("Sending Email"), indicator: "blue" });
-				return;
-			}
-			sending_email = true;
-			frappe.show_alert({ message: __("Sending Email"), indicator: "blue" });
-			frm.call("resend_payment_email").then((r) => {
-				const msg = !r.exc ? __("Email Sent") : __("Email couldn't be sent.");
-				frappe.show_alert({ message: msg, indicator: !r.exc ? "green" : "red" });
-				sending_email = false;
+	onload(frm) {
+		if (frm.doc.reference_doctype) {
+			frappe.call({
+				method: "erpnext.accounts.doctype.payment_request.payment_request.get_print_format_list",
+				args: { ref_doctype: frm.doc.reference_doctype },
+				callback: function (r) {
+					set_field_options("print_format", r.message["print_format"]);
+				},
 			});
 		}
 	},
@@ -93,8 +62,14 @@ frappe.ui.form.on("Payment Request", "refresh", function (frm) {
 			}).addClass("btn-primary");
 		}
 
+		// @dokos: keep the dokos email preconditions (a rendered message and a recipient) on top
+		// of the conditions `PaymentRequest.resend_payment_email` now enforces server-side, so
+		// the button only shows when the call can actually succeed.
 		if (
-			frm.doc.status !== "Paid" &&
+			frm.doc.payment_request_type == "Inward" &&
+			frm.doc.payment_channel !== "Phone" &&
+			!["Initiated", "Paid"].includes(frm.doc.status) &&
+			!frm.doc.__islocal &&
 			frm.doc.docstatus == 1 &&
 			frm.doc.message &&
 			!frm.doc.mute_email &&
@@ -103,9 +78,9 @@ frappe.ui.form.on("Payment Request", "refresh", function (frm) {
 			frm.add_custom_button(
 				__("Resend Payment Email"),
 				function () {
-					frappe.call({
-						method: "erpnext.accounts.doctype.payment_request.payment_request.resend_payment_email",
-						args: { docname: frm.doc.name },
+					frm.call({
+						method: "resend_payment_email",
+						doc: frm.doc,
 						freeze: true,
 						freeze_message: __("Sending"),
 						callback: function (r) {
