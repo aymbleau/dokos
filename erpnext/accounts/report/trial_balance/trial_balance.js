@@ -128,3 +128,38 @@ frappe.query_reports["Trial Balance"] = {
 };
 
 erpnext.utils.add_dimensions("Trial Balance", 6);
+
+// @dokos: France — balance générale. A French balance is a flat list ordered by account
+// number (PCG classes 1 to 7), so the regional override in
+// erpnext/regional/france/report/trial_balance/ forces show_group_accounts = 0 server
+// side and re-sorts the rows. These three checkboxes drive the optional blocks it adds.
+// Guarded on the *site* country, matching erpnext.get_region(): frappe.local.flags.company
+// is not set while a report runs, so the regional dispatch reads System Settings.
+if (frappe.boot.sysdefaults.country === "France") {
+	const tb_filters = frappe.query_reports["Trial Balance"].filters;
+
+	// the flat presentation is imposed server side, so the toggle would be misleading
+	const group_filter = tb_filters.find((f) => f.fieldname === "show_group_accounts");
+	if (group_filter) group_filter.hidden = 1;
+
+	tb_filters.push(
+		{
+			fieldname: "show_class_subtotals",
+			label: __("Subtotals by Account Class"),
+			fieldtype: "Check",
+			default: 1,
+		},
+		{
+			fieldname: "show_statement_recap",
+			label: __("Statement Recap"),
+			fieldtype: "Check",
+			default: 0,
+		},
+		{
+			fieldname: "show_balance_sheet_mapping",
+			label: __("Show Balance Sheet Mapping"),
+			fieldtype: "Check",
+			default: 0,
+		}
+	);
+}

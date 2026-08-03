@@ -19,6 +19,7 @@ from frappe.utils import cstr, date_diff, flt, getdate
 from frappe.utils.xlsxutils import XLSXMetadata, XLSXStyleBuilder
 from pypika.terms import Bracket, LiteralValue
 
+import erpnext  # @dokos: regional extension point below
 from erpnext import get_company_currency
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
@@ -363,6 +364,20 @@ class FinancialReportEngine:
 # ============================================================================
 
 
+@erpnext.allow_regional  # @dokos
+def include_account_in_row(request, account, account_obj, period_keys) -> bool:
+	"""Whether one account contributes to one template row.
+
+	Default: always. A region may narrow it — the French PCG presents a class 4 or 5
+	account on the actif or the passif depending on the sign of its balance, so a bilan
+	rubric must reject the accounts whose sign puts them on the other side.
+
+	``account_obj`` still carries raw debit-minus-credit values at this point: the row's
+	``reverse_sign`` has not been applied yet.
+	"""
+	return True
+
+
 class DataCollector:
 	"""Data collector that fetches all data in optimized queries"""
 
@@ -378,6 +393,7 @@ class DataCollector:
 		self.account_requests.append(
 			{
 				"row": row,
+				"company": self.company,  # @dokos: needed by include_account_in_row
 				"accounts": self._parse_account_filter(self.company, row),
 				"balance_type": row.balance_type,
 				"reference_code": row.reference_code,
@@ -424,6 +440,14 @@ class DataCollector:
 					continue
 
 				account_obj: AccountData = account_data[account_name].copy()
+
+				# @dokos: called before reverse_values() so a regional rule sees the raw
+				# debit-minus-credit sign. A template row IS a statement rubric, so this
+				# is where the French PCG mirror rule belongs: exclude from this rubric
+				# the accounts whose closing balance has the wrong sign for it.
+				if not include_account_in_row(request, account, account_obj, period_keys):
+					continue
+
 				if request["reverse_sign"]:
 					account_obj.reverse_values()
 

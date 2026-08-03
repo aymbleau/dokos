@@ -14,6 +14,7 @@ from frappe.query_builder.functions import Max, Min, Sum
 from frappe.utils import add_days, add_months, cint, cstr, flt, formatdate, get_first_day, getdate
 from pypika.terms import Bracket, ExistsCriterion, LiteralValue
 
+import erpnext  # @dokos: regional extension points below
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
 	get_dimension_fieldname,
@@ -155,6 +156,26 @@ def build_period_list(filters: frappe._dict) -> list[dict]:
 	)
 
 
+def period_accepts_account(period: dict, account) -> bool:
+	"""@dokos: honour a period's optional ``account_type_filter``.
+
+	Some regional layouts split one period into several columns, each restricted to a
+	subset of account types — the French bilan's *Brut / Amortissements / Net* triplet,
+	for instance. The filter is ``{"include": [...]}`` or ``{"exclude": [...]}``; a period
+	without one accepts every account, so the default path is untouched.
+	"""
+	rule = period.get("account_type_filter")
+	if not rule:
+		return True
+
+	account_type = account.get("account_type")
+	if "include" in rule:
+		return account_type in rule["include"]
+	if "exclude" in rule:
+		return account_type not in rule["exclude"]
+	return True
+
+
 def is_dimension_grouped(period_list: list[dict]) -> bool:
 	"""
 	Return True if period_list contains dimension-grouped periods.
@@ -185,6 +206,12 @@ def get_period_keys_for_total(
 
 	if consolidated:
 		return list(period_list)
+
+	# @dokos: supplementary columns (e.g. the French bilan's Brut / Amortissements split)
+	# restate a period they sit beside; summing them would double-count it.
+	period_list = [period for period in period_list if not period.get("is_supplementary")]
+	if not period_list:
+		return []
 
 	if is_dimension_grouped(period_list) and accumulated_values:
 		return list({period.dimension_value: period.key for period in period_list}.values())
@@ -335,6 +362,36 @@ def get_label(periodicity, from_date, to_date):
 	return label
 
 
+@erpnext.allow_regional  # @dokos
+def load_accounts(company, root_type):
+	"""Fetch and tree-order the accounts one statement section is built from.
+
+	Returns ``(accounts, accounts_by_name, parent_children_map, root_types)``. A region
+	may widen ``root_types`` — the French balance sheet loads Asset and Liability together
+	because an account's side depends on the sign of its balance — and add its own Account
+	fields to the select. ``root_types`` drives the GL-entry scan, so widening it here is
+	enough for the whole section.
+	"""
+	accounts = get_accounts(company, root_type)
+	if not accounts:
+		return None, None, None, [root_type]
+
+	return (*filter_accounts(accounts), [root_type])
+
+
+@erpnext.allow_regional  # @dokos
+def apply_regional_reclassification(
+	accounts, accounts_by_name, parent_children_map, root_type, balance_must_be, period_list
+):
+	"""Hook for a regional presentation rule, applied after the values are computed.
+
+	The default is a no-op returning the accounts untouched — and it must NOT sort, since
+	``filter_accounts`` already returns them in tree order and a region may have rewritten
+	``lft`` while re-parenting.
+	"""
+	return accounts
+
+
 def get_data(
 	company,
 	root_type,
@@ -347,19 +404,17 @@ def get_data(
 	ignore_accumulated_values_for_fy=False,
 	total=True,
 ):
-	accounts = get_accounts(company, root_type)
+	accounts, accounts_by_name, parent_children_map, root_types = load_accounts(company, root_type)  # @dokos
 	if not accounts:
 		return None
-
-	accounts, accounts_by_name, parent_children_map = filter_accounts(accounts)
 
 	company_currency = get_appropriate_currency(company, filters)
 
 	gl_entries_by_account = {}
 	for root in frappe.get_all(
 		"Account",
-		filters={"root_type": root_type, "parent_account": ["is", "not set"]},
-		fields=["lft", "rgt"],
+		filters={"root_type": ["in", root_types], "parent_account": ["is", "not set"]},
+		fields=["lft", "rgt", "root_type"],
 	):
 		set_gl_entries_by_account(
 			company,
@@ -369,7 +424,7 @@ def get_data(
 			gl_entries_by_account,
 			root.lft,
 			root.rgt,
-			root_type=root_type,
+			root_type=root.root_type,
 			ignore_closing_entries=ignore_closing_entries,
 		)
 
@@ -379,6 +434,9 @@ def get_data(
 		period_list,
 		accumulated_values,
 		ignore_accumulated_values_for_fy,
+	)
+	accounts = apply_regional_reclassification(  # @dokos
+		accounts, accounts_by_name, parent_children_map, root_type, balance_must_be, period_list
 	)
 	accumulate_values_into_parents(accounts, accounts_by_name, period_list)
 	out = prepare_data(
@@ -423,6 +481,9 @@ def calculate_values(
 				)
 			for period in period_list:
 				if grouped_by_dimension and entry.get(period.dimension_field) != period.dimension_value:
+					continue
+
+				if not period_accepts_account(period, d):  # @dokos
 					continue
 
 				if entry.posting_date <= period.to_date:
@@ -482,7 +543,9 @@ def prepare_data(accounts, balance_must_be, period_list, company_currency, accum
 			}
 		)
 		for period in period_list:
-			if d.get(period.key) and balance_must_be == "Credit":
+			# @dokos: `invert_sign` lets a single column flip independently of the section —
+			# the French bilan shows amortissements positive on the asset side.
+			if d.get(period.key) and (balance_must_be == "Credit" or period.get("invert_sign")):
 				# change sign based on Debit or Credit, since calculation is done using (debit - credit)
 				d[period.key] *= -1
 
@@ -547,10 +610,17 @@ def add_total_row(out, root_type, balance_must_be, period_list, company_currency
 		out.append({})
 
 
-def get_accounts(company, root_type):
+def get_accounts(company, root_type, extra_fields=None):
+	"""Fetch the accounts of one or more root types, in tree order.
+
+	``root_type`` accepts a string or a list. ``extra_fields`` lets a region add its own
+	Account fields to the select without forking this function.
+	"""
+	root_types = root_type if isinstance(root_type, list | tuple) else [root_type]
+
 	return frappe.get_all(
 		"Account",
-		filters={"company": company, "root_type": root_type},
+		filters={"company": company, "root_type": ["in", list(root_types)]},
 		fields=[
 			"name",
 			"account_number",
@@ -563,6 +633,9 @@ def get_accounts(company, root_type):
 			"include_in_gross",
 			"account_type",
 			"is_group",
+			# read by prepare_data but never selected until now
+			"do_not_show_account_number",  # @dokos
+			*(extra_fields or []),
 		],
 		order_by="lft",
 	)
@@ -918,7 +991,10 @@ def get_columns(
 		)
 
 	seen_dim_values = set()
-	for period in period_list:
+	# @dokos: `column_order` lets a region lay the columns out in a different order from
+	# the one the data pipeline needs (which must stay chronological). The sort is stable,
+	# so a period_list without the key keeps its original order.
+	for period in sorted(period_list, key=lambda period: period.get("column_order", 0)):
 		col = {
 			"fieldname": period.key,
 			"label": period.label,
@@ -926,6 +1002,9 @@ def get_columns(
 			"options": "currency",
 			"width": 150,
 		}
+
+		# @dokos: extra column keys a region needs downstream (chart, print format...)
+		col.update(period.get("column_meta") or {})
 
 		if dim_value := period.get("dimension_value"):
 			# used to identify cross-dimension boundaries
