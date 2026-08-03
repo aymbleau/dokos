@@ -831,7 +831,7 @@ class PaymentRequest(Document):
 
 		return payment_entry
 
-	def get_total_fees(self, mode_of_payment_defaults):
+	def get_total_fees(self, mode_of_payment_defaults):  # @dokos
 		total_fee_amount = 0.0
 		for value in ["fee", "tax"]:
 			if (
@@ -845,7 +845,7 @@ class PaymentRequest(Document):
 
 		return total_fee_amount
 
-	def get_payment_gateway_fees(self, reference_no=None):
+	def get_payment_gateway_fees(self, reference_no=None):  # @dokos
 		if self.payment_gateway and reference_no:
 			controller = _get_payment_gateway_controller(self.payment_gateway)
 			if hasattr(controller, "get_transaction_fees"):
@@ -859,7 +859,22 @@ class PaymentRequest(Document):
 				if transaction_fees.target_exchange_rate:
 					self.target_exchange_rate = transaction_fees.target_exchange_rate
 
-	def send_email(self, communication=None):
+	@frappe.whitelist(methods=["POST"])
+	def resend_payment_email(self):
+		if not (
+			self.docstatus == 1
+			and self.payment_request_type == "Inward"
+			and self.payment_channel != "Phone"
+			and self.status not in ["Initiated", "Paid"]
+		):
+			frappe.throw(_("Payment Link couldn't be sent."))
+
+		# @dokos: dokos links the resent email to a Communication entry so the resend shows up
+		# in the reference document's timeline; upstream's send_email() takes no communication.
+		communication = self.make_communication_entry()
+		self.send_email(communication)
+
+	def send_email(self, communication=None):  # @dokos: communication
 		"""send email with payment link"""
 		email_args = {
 			"recipients": self.email_to,
@@ -879,11 +894,14 @@ class PaymentRequest(Document):
 			if self.print_format
 			else [],  # @dokos
 		}
+		job_id = f"send_payment_email::{self.name}"
 		enqueue(
 			method=frappe.sendmail,
 			queue="short",
 			timeout=300,
 			is_async=True,
+			job_id=job_id,
+			deduplicate=True,
 			enqueue_after_commit=True,
 			**email_args,
 		)
@@ -1606,13 +1624,6 @@ def get_print_format_list(ref_doctype: str):
 	)
 
 	return {"print_format": print_format_list}
-
-
-@frappe.whitelist()
-def resend_payment_email(docname: str):
-	doc: PaymentRequest = frappe.get_doc("Payment Request", docname)  # @dokos
-	communication = doc.make_communication_entry()
-	return doc.send_email(communication)
 
 
 @frappe.whitelist()

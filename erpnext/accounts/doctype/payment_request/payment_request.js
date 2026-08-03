@@ -62,8 +62,14 @@ frappe.ui.form.on("Payment Request", {
 			}).addClass("btn-primary");
 		}
 
+		// @dokos: keep the dokos email preconditions (a rendered message and a recipient) on top
+		// of the conditions `PaymentRequest.resend_payment_email` now enforces server-side, so
+		// the button only shows when the call can actually succeed.
 		if (
-			frm.doc.status !== "Paid" &&
+			frm.doc.payment_request_type == "Inward" &&
+			frm.doc.payment_channel !== "Phone" &&
+			!["Initiated", "Paid"].includes(frm.doc.status) &&
+			!frm.doc.__islocal &&
 			frm.doc.docstatus == 1 &&
 			frm.doc.message &&
 			!frm.doc.mute_email &&
@@ -72,9 +78,9 @@ frappe.ui.form.on("Payment Request", {
 			frm.add_custom_button(
 				__("Resend Payment Email"),
 				function () {
-					frappe.call({
-						method: "erpnext.accounts.doctype.payment_request.payment_request.resend_payment_email",
-						args: { docname: frm.doc.name },
+					frm.call({
+						method: "resend_payment_email",
+						doc: frm.doc,
 						freeze: true,
 						freeze_message: __("Sending"),
 						callback: function (r) {
