@@ -15,8 +15,10 @@ from erpnext.accounts.report.financial_statements import (
 	set_gl_entries_by_account,
 	sort_accounts,
 )
-
-DEPRECIATION_ACCOUNT_TYPES = ["Accumulated Depreciation", "Depreciation"]
+from erpnext.regional.france.balance_sheet_presentation import (  # @dokos
+	DEPRECIATION_ACCOUNT_TYPES,
+	apply_reclassification,
+)
 
 
 def execute(filters=None):
@@ -198,48 +200,15 @@ def get_data(
 def filter_accounts_by_root_type(
 	accounts, accounts_by_name, parent_children_map, root_type, balance_must_be, period_list
 ):
-	for account in accounts:
-		for period in period_list:
-			if account.account_type in DEPRECIATION_ACCOUNT_TYPES or account.negative_in_balance_sheet:
-				continue
+	"""@dokos: delegate to the shared French presentation rule.
 
-			if (
-				account.root_type == root_type
-				and account.get(period.key)
-				and account.balance_sheet_alternative_category
-			):
-				if (
-					flt(account.get(period.key, 0)) > 0
-					if balance_must_be == "Credit"
-					else flt(account.get(period.key, 0)) < 0
-				):
-					account[period.key] = 0
-					account["opening_balance"] = 0
-			elif (
-				account.root_type != root_type
-				and account.get(period.key)
-				and account.balance_sheet_alternative_category
-			):
-				if (
-					flt(account.get(period.key, 0)) < 0
-					if balance_must_be == "Credit"
-					else flt(account.get(period.key, 0)) > 0
-				):
-					parent_children_map[account.balance_sheet_alternative_category].append(account)
-					account["root_type"] = root_type
-					account["parent_account"] = account.balance_sheet_alternative_category
-					account["lft"] = (
-						flt(accounts_by_name.get(account.balance_sheet_alternative_category).get("lft")) + 1.0
-					)
-					account["indent"] = (
-						flt(accounts_by_name.get(account.balance_sheet_alternative_category).get("indent"))
-						+ 1.0
-					)
-				else:
-					account[period.key] = 0
-					account["opening_balance"] = 0
-
-	return accounts
+	The sign test used to live here; it now has a single reader
+	(``erpnext.regional.france.balance_sheet_presentation``) so the balance générale
+	applies exactly the same rule.
+	"""
+	return apply_reclassification(
+		accounts, accounts_by_name, parent_children_map, root_type, balance_must_be, period_list
+	)
 
 
 def get_accounts(company, root_type):

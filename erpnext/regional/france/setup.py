@@ -81,11 +81,18 @@ def make_custom_fields(update=True):
 		"Account": [
 			dict(
 				fieldname="negative_in_balance_sheet",
-				label="Negative in Balance Sheet",
+				label="Keep Negative Balance on Own Side",
 				fieldtype="Check",
 				insert_after="include_in_gross",
 				depends_on='eval:doc.report_type=="Balance Sheet" && !doc.is_group',
-				description="Balance is debit for asset or credit for liability accounts",
+				# The check reads the other way round from what the name suggests: set (the
+				# default) disables the French mirror rule entirely. See
+				# erpnext/regional/france/balance_sheet_presentation.py.
+				description=(
+					"Checked (default): the account stays on its own side of the balance sheet even "
+					"when its balance reverses. Clear it to present the account under its mirror "
+					"category instead, as required by the PCG for class 4 and 5 accounts."
+				),
 				default="1",
 			),
 			dict(
