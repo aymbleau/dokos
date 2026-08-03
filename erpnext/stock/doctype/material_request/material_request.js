@@ -532,7 +532,14 @@ frappe.ui.form.on("Material Request", {
 				},
 			],
 			primary_action_label: __("Create"),
-			primary_action: async function (values) {
+			// @dokos: no draft-link guard call here. Upstream/develop wraps this action in
+			// `await erpnext.utils.confirm_if_drafts_exist(...)`, which lives in the
+			// develop-only erpnext/public/js/utils/draft_link_guard.js (+ controllers/draft_links.py).
+			// Neither exists on v5-dev, so calling it is a TypeError that swallows the whole
+			// "Create" action. No v5-dev Create flow warns about existing drafts, so dropping the
+			// call keeps this dialog consistent with the rest of the branch. If draft_link_guard
+			// is ever backported, restore the `await` guard here (and make this action `async`).
+			primary_action: function (values) {
 				const item_suppliers = (values.items || []).filter((row) => row.__checked);
 				if (!item_suppliers.length) {
 					frappe.throw(__("Select at least one Item"));
@@ -564,10 +571,6 @@ frappe.ui.form.on("Material Request", {
 							`<b>${pending_qty}</b>`,
 						])
 					);
-				}
-
-				if (!(await erpnext.utils.confirm_if_drafts_exist(frm.doc, "Purchase Order"))) {
-					return;
 				}
 
 				frappe.call({

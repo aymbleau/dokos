@@ -160,6 +160,11 @@ Expired quotation guidance (#656)
 - credit note from return DN sets update_billed_amount_in_sales_order (SO per_billed roll-back) -> HERE (TestDokosStructuralGuards) + delivery_note/test_delivery_note.py
 - work_order.js "Create > Pick List" xcalls work_order.work_order.create_pick_list; upstream/
   develop moved it to a work_order/mapper.py absent on v5-dev (dead path = runtime 404)   -> HERE (TestDokosStructuralGuards)
+- material_request.js supplier dialog calls material_request.material_request.* (v5-dev keeps
+  the mappers in the controller; develop's material_request/mapper.py is absent here)      -> HERE (TestDokosStructuralGuards)
+- no JS calls erpnext.utils.confirm_if_drafts_exist while develop's draft_link_guard.js /
+  controllers/draft_links.py are absent from v5-dev (TypeError swallows the action)        -> HERE (TestDokosStructuralGuards)
+  + inline // @dokos in erpnext/stock/doctype/material_request/material_request.js
 - pick-list excess-transfer guard reads the work order as handler.wo_doc, not upstream's
   StockEntry.pro_doc (per-purpose handler classes, dokos!9526)                            -> HERE (TestDokosStructuralGuards)
 - the same excess-transfer guard rounds both sides to the qty precision (upstream #57658);
@@ -785,6 +790,77 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		fn = frappe.get_attr(dotted_path)  # raises if the module/function does not exist
 		self.assertTrue(callable(fn), f"{dotted_path} is not callable")
 		self.assertIn(fn, frappe.whitelisted, f"{dotted_path} is not @frappe.whitelist()")
+
+	def test_material_request_js_server_targets_resolve(self):
+		# material_request.js "Create > Purchase Order" now opens a per-item supplier dialog that
+		# calls the server directly instead of going through open_mapped_doc. develop keeps those
+		# mappers in a material_request/mapper.py that does not exist on v5-dev, so a
+		# develop-based backport points the dialog at a dead module: a runtime 404 behind the
+		# freeze overlay, invisible to Python tests. Resolve every dotted target for real.
+		import pathlib
+		import re
+
+		js = pathlib.Path(
+			frappe.get_app_path("erpnext", "stock", "doctype", "material_request", "material_request.js")
+		).read_text()
+
+		targets = set(re.findall(r'"(erpnext\.stock\.doctype\.material_request\.[\w.]+)"', js))
+		self.assertIn(
+			"erpnext.stock.doctype.material_request.material_request.make_purchase_orders_by_supplier",
+			targets,
+			"material_request.js no longer calls the per-supplier Purchase Order endpoint",
+		)
+
+		for dotted_path in sorted(targets):
+			self.assertNotIn(
+				".material_request.mapper.",
+				dotted_path,
+				"material_request.js points at the develop-only material_request/mapper.py, "
+				"absent on v5-dev; the mappers live in material_request.py here",
+			)
+			fn = frappe.get_attr(dotted_path)  # raises if the module/function does not exist
+			self.assertTrue(callable(fn), f"{dotted_path} is not callable")
+			self.assertIn(fn, frappe.whitelisted, f"{dotted_path} is not @frappe.whitelist()")
+
+	def test_js_does_not_call_the_develop_only_draft_link_guard(self):
+		# erpnext.utils.confirm_if_drafts_exist ("a draft <target> already exists, create anyway?")
+		# ships with develop's public/js/utils/draft_link_guard.js + controllers/draft_links.py.
+		# v5-dev has neither, so a backport that keeps the call (material_request.js's supplier
+		# dialog bypasses open_mapped_doc, so develop guards it explicitly) raises
+		# "TypeError: ... is not a function" and silently swallows the whole primary action.
+		# The check is self-relaxing: it only fires while the helper is genuinely undefined here.
+		import pathlib
+
+		app_path = pathlib.Path(frappe.get_app_path("erpnext"))
+		helper = "confirm_if_drafts_exist"
+
+		def code_lines(path):
+			# drop comment lines so a "why we don't call it" note does not trip the guard
+			for line in path.read_text().splitlines():
+				stripped = line.lstrip()
+				if not stripped.startswith(("//", "*", "/*")):
+					yield line
+
+		defined = any(
+			f"erpnext.utils.{helper} =" in line
+			for path in (app_path / "public" / "js").rglob("*.js")
+			for line in code_lines(path)
+		)
+		if defined:
+			return  # draft_link_guard.js was backported: calling it is fine again
+
+		callers = sorted(
+			str(path.relative_to(app_path))
+			for path in app_path.rglob("*.js")
+			if "node_modules" not in path.parts
+			and any(f"erpnext.utils.{helper}" in line for line in code_lines(path))
+		)
+		self.assertEqual(
+			callers,
+			[],
+			f"erpnext.utils.{helper} is undefined on v5-dev (develop-only draft_link_guard.js) "
+			f"but still called from: {', '.join(callers)} — TypeError on click",
+		)
 
 	def test_material_transfer_excess_guard_uses_wo_doc(self):
 		# Pick-list-sourced transfers carry fg_completed_qty = 0, so the per-BOM component check
