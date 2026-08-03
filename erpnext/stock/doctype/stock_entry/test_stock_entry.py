@@ -8,7 +8,6 @@ from frappe.utils import add_days, cstr, flt, get_time, getdate, nowtime, today
 
 from erpnext.accounts.doctype.account.test_account import get_inventory_account
 from erpnext.controllers.accounts_controller import InvalidQtyError
-from erpnext.exceptions import QualityInspectionRequiredError
 from erpnext.stock.doctype.item.test_item import (
 	create_item,
 	make_item,
@@ -2733,6 +2732,11 @@ class TestStockEntry(ERPNextTestSuite):
 
 	def test_secondary_item_type_does_not_waive_inspection_outside_manufacturing(self):
 		"""A stray secondary item type must not let a QI-required item through a receipt."""
+		# @dokos: the stock exceptions live in erpnext.stock.exceptions here, not in the
+		# app-wide erpnext.exceptions upstream imports -- the service extraction gave stock its
+		# own exception module (980205dfd5). Same local-import style as the other QI tests below.
+		from erpnext.stock.exceptions import QualityInspectionRequiredError
+
 		item = make_item(
 			properties={
 				"is_stock_item": 1,

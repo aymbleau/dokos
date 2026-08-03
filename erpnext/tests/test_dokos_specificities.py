@@ -131,6 +131,9 @@ Stock / product bundle
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
 - Item-level inspection_required_before_delivery forces QI on excluded SE purpose -> HERE (TestDokosStockEntryQualityInspection)
+- Stock exceptions live in erpnext.stock.exceptions, not the app-wide erpnext.exceptions
+  upstream keeps them in (service extraction 980205dfd5) -- every port of an upstream file
+  that raises/catches them lands an unresolvable import  -> HERE (TestDokosStockExceptionsModule)
 - BOM Stock Analysis pre-aggregates Bin into a 1:1 subquery  -> HERE (TestDokosBomStockAnalysis)
 - get_item_details' Item read check (upstream #57515) exempts privileged internal callers
   (gateway webhook -> PaymentRequest.make_invoice, webshop cart) while still refusing an
@@ -559,6 +562,7 @@ from erpnext.tests.dokos_specificities.stock import (
 	TestDokosPostgresZeroDivisorGuards,
 	TestDokosProductBundle,
 	TestDokosStockEntryQualityInspection,
+	TestDokosStockExceptionsModule,
 )
 from erpnext.tests.dokos_specificities.structural import (
 	TestDokosCompanyRestrictionPermlevel,
@@ -642,6 +646,7 @@ __all__ = [
 	"TestDokosShopFloorSubOperations",
 	"TestDokosStockEntryOverTransferGuard",
 	"TestDokosStockEntryQualityInspection",
+	"TestDokosStockExceptionsModule",
 	"TestDokosStoresWarehouseHelper",
 	"TestDokosStructuralGuards",
 	"TestDokosSubcontractingService",
