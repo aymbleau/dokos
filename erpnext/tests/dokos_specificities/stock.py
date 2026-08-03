@@ -160,20 +160,41 @@ class TestDokosStockEntryQualityInspection(ERPNextTestSuite):
 
 
 class TestDokosBomStockAnalysis(ERPNextTestSuite):
-	"""@dokos: BOM Stock Analysis pre-aggregates Bin stock into a grouped subquery
-	(``bin_subquery``) before left-joining it 1:1 to the BOM line. Joining the raw Bin
-	table directly duplicates each BOM line once per warehouse and multiplies
-	``Sum(qty_consumed_per_unit)`` by the number of bins (dokos fix, marked ``# @dokos``).
+	"""@dokos: BOM Stock Analysis pre-aggregates Bin stock into a per-item grouped subquery
+	before joining it 1:1 to the BOM line. Joining the raw Bin table directly duplicates each
+	BOM line once per warehouse and multiplies ``Sum(qty_consumed_per_unit)`` by the number of
+	bins (dokos fix c2d3492131, marked ``# @dokos``).
 
-	The postgres strict-GROUP-BY port (PR #56036) botched the merge: it inserted a new
-	first ``query =`` block that left-joined the raw Bin directly *over* the ``bin_subquery``
-	definition, deleting it while the rest of the function still referenced ``bin_subquery``.
-	That orphaned reference raised ``NameError`` on every BOM Stock Analysis run (mode A),
-	and the inserted block also reintroduced the bin-multiplication bug (mode B)."""
+	Two ports have landed on top of that fix and each left debris behind:
+
+	* PR #56036 (postgres strict GROUP BY) inserted a first ``query =`` block that left-joined
+	  the raw Bin *over* the ``bin_subquery`` definition, deleting it while the rest of the
+	  function still referenced ``bin_subquery`` -- ``NameError`` on every run (mode A) plus the
+	  bin-multiplication bug back (mode B).
+	* PR #57709 (upstream fixing the same bug its own way) pasted upstream's post-state into the
+	  dokos function and relocated the stock query to ``get_stock_qty_by_item``: the ``# @dokos``
+	  pre-aggregation survived but became dead code, and the query actually returned was
+	  upstream's, whose warehouse filter uses ``ExistsCriterion`` -- a name the dokos fix had
+	  removed from the module imports. Only the *warehouse-filtered* path evaluated it, so it
+	  raised ``NameError`` there while the unfiltered path stayed green (mode C).
+
+	The assertions below deliberately read the source of both functions, so the pre-aggregation
+	may keep moving between them without going stale."""
+
+	@staticmethod
+	def _stock_analysis_source():
+		import inspect
+
+		from erpnext.manufacturing.report.bom_stock_analysis import bom_stock_analysis
+
+		return "\n".join(
+			inspect.getsource(fn)
+			for fn in (bom_stock_analysis.get_stock_qty_by_item, bom_stock_analysis.get_bom_data)
+		)
 
 	def test_get_bom_data_does_not_namerror_and_returns_list(self):
-		# mode A: bin_subquery must be defined before use -- calling with a non-existent
-		# BOM builds & runs the query (returns []) without raising NameError.
+		# mode A: the pre-aggregated subquery must be defined before use -- calling with a
+		# non-existent BOM builds & runs the query (returns []) without raising NameError.
 		from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import get_bom_data
 
 		result = get_bom_data(frappe._dict(bom="__nonexistent_dokos_bom__"))
@@ -182,17 +203,33 @@ class TestDokosBomStockAnalysis(ERPNextTestSuite):
 	def test_get_bom_data_preaggregates_bin(self):
 		# mode B: the Bin must be pre-aggregated into a grouped subquery, not joined raw,
 		# so Sum(qty_consumed_per_unit) is not multiplied by the bin count.
-		import inspect
-
-		from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import get_bom_data
-
-		src = inspect.getsource(get_bom_data)
-		self.assertIn("bin_subquery", src)
+		src = self._stock_analysis_source()
 		self.assertIn("Sum(bin.actual_qty)", src)
 		self.assertIn(".groupby(bin.item_code)", src)
-		# the main aggregate query must join the pre-aggregated subquery, never the raw Bin
-		self.assertIn(".left_join(bin_subquery)", src)
+		# the BOM-line aggregate must join that pre-aggregated subquery, never the raw Bin
+		self.assertIn("get_stock_qty_by_item(filters)", src)
 		self.assertNotIn(".left_join(bin)", src)
+		self.assertNotIn(".join(bin)", src)
+
+	def test_get_bom_data_runs_with_a_warehouse_filter(self):
+		# mode C: the warehouse-filtered branch is a separate code path and is the one a port is
+		# most likely to paste over -- exercise it so an undefined name there cannot stay hidden.
+		from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import get_bom_data
+
+		# unknown warehouse -> the plain `bin.warehouse = ...` branch
+		self.assertIsInstance(
+			get_bom_data(
+				frappe._dict(bom="__nonexistent_dokos_bom__", warehouse="__nonexistent_dokos_warehouse__")
+			),
+			list,
+		)
+
+		# real warehouse -> the lft/rgt descendant branch (the one PR #57709 broke)
+		warehouse = frappe.db.get_value("Warehouse", {}, "name")
+		self.assertTrue(warehouse, "a Warehouse is required to cover the lft/rgt branch")
+		self.assertIsInstance(
+			get_bom_data(frappe._dict(bom="__nonexistent_dokos_bom__", warehouse=warehouse)), list
+		)
 
 
 class TestDokosPostgresZeroDivisorGuards(ERPNextTestSuite):

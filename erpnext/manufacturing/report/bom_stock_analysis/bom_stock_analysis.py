@@ -213,35 +213,7 @@ def get_stock_qty_by_item(filters):
 		else:
 			bin_subquery = bin_subquery.where(bin.warehouse == filters.get("warehouse"))
 
-	bin_subquery = bin_subquery.groupby(bin.item_code)
-
-	query = (
-		frappe.qb.from_(bin)
-		.select(bin.item_code, Sum(bin.actual_qty).as_("actual_qty"))
-		.groupby(bin.item_code)
-	)
-
-	if filters.get("warehouse"):
-		warehouse_details = frappe.db.get_value(
-			"Warehouse", filters.get("warehouse"), ["lft", "rgt"], as_dict=1
-		)
-		if warehouse_details:
-			wh = frappe.qb.DocType("Warehouse")
-			query = query.where(
-				ExistsCriterion(
-					frappe.qb.from_(wh)
-					.select(wh.name)
-					.where(
-						(wh.lft >= warehouse_details.lft)
-						& (wh.rgt <= warehouse_details.rgt)
-						& (bin.warehouse == wh.name)
-					)
-				)
-			)
-		else:
-			query = query.where(bin.warehouse == filters.get("warehouse"))
-
-	return query
+	return bin_subquery.groupby(bin.item_code)
 
 
 def get_bom_data(filters):
