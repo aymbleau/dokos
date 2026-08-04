@@ -54,8 +54,12 @@ def compare(company: str) -> dict:
 	built = build_account_number_map(company, connection=connection)
 	mapping, problems, consolidations = built["mapping"], built["problems"], built["consolidations"]
 
+	# Key the remote side through the same canonicalisation as the local one. MyUnisoft
+	# pads a newly created account to the folder's own width — send "411PROBE" and it
+	# stores "411PROBE00" — so comparing raw strings would report the account missing on
+	# every run and create a fresh duplicate each time.
 	remote_by_number = {
-		str(account.get("account_number") or "").strip(): account
+		canonical_account_number(account.get("account_number")): account
 		for account in remote
 		if account.get("account_number")
 	}

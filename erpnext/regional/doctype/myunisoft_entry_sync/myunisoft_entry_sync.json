@@ -1,0 +1,233 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "beta": 1,
+ "creation": "2026-08-03 16:00:00.000000",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "connection",
+  "accounting_entry_number",
+  "status",
+  "column_break_main",
+  "posting_date",
+  "fiscal_year",
+  "accounting_journal",
+  "voucher_section",
+  "voucher_type",
+  "voucher_no",
+  "column_break_voucher",
+  "entry_origin_partner_id",
+  "myunisoft_entry_id",
+  "attachments_pushed",
+  "attempt_section",
+  "attempts",
+  "last_attempt",
+  "column_break_attempt",
+  "error_code",
+  "error_message",
+  "request_id",
+  "payload_section",
+  "payload"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "connection",
+   "fieldtype": "Link",
+   "label": "Connection",
+   "options": "MyUnisoft Connection",
+   "read_only": 1
+  },
+  {
+   "description": "The Dokos accounting entry this row tracks. Unique per company.",
+   "fieldname": "accounting_entry_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Accounting Entry Number",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Pending\nSent\nFailed\nSkipped",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Posting Date",
+   "search_index": 1
+  },
+  {
+   "fieldname": "fiscal_year",
+   "fieldtype": "Link",
+   "label": "Fiscal Year",
+   "options": "Fiscal Year"
+  },
+  {
+   "fieldname": "accounting_journal",
+   "fieldtype": "Link",
+   "label": "Accounting Journal",
+   "options": "Accounting Journal"
+  },
+  {
+   "fieldname": "voucher_section",
+   "fieldtype": "Section Break",
+   "label": "Voucher"
+  },
+  {
+   "fieldname": "voucher_type",
+   "fieldtype": "Link",
+   "label": "Voucher Type",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "voucher_no",
+   "fieldtype": "Dynamic Link",
+   "label": "Voucher No",
+   "options": "voucher_type"
+  },
+  {
+   "fieldname": "column_break_voucher",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Stable id sent to MyUnisoft. Survives the entry being re-identified on validation, which is why it is the key we look entries up by.",
+   "fieldname": "entry_origin_partner_id",
+   "fieldtype": "Data",
+   "label": "Origin Partner ID",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "myunisoft_entry_id",
+   "fieldtype": "Int",
+   "label": "MyUnisoft Entry ID",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "attachments_pushed",
+   "fieldtype": "Check",
+   "label": "Attachments Pushed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "attempt_section",
+   "fieldtype": "Section Break",
+   "label": "Last Attempt"
+  },
+  {
+   "default": "0",
+   "fieldname": "attempts",
+   "fieldtype": "Int",
+   "label": "Attempts",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_attempt",
+   "fieldtype": "Datetime",
+   "label": "Last Attempt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_attempt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "error_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Error Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Small Text",
+   "label": "Error Message",
+   "read_only": 1
+  },
+  {
+   "description": "MyUnisoft request id, quoted when contacting their support.",
+   "fieldname": "request_id",
+   "fieldtype": "Data",
+   "label": "Request ID",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "payload_section",
+   "fieldtype": "Section Break",
+   "label": "Payload"
+  },
+  {
+   "fieldname": "payload",
+   "fieldtype": "Code",
+   "label": "Payload",
+   "options": "JSON",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-08-03 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Regional",
+ "name": "MyUnisoft Entry Sync",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "sort_field": "posting_date",
+ "sort_order": "DESC",
+ "states": []
+}
