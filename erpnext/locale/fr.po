@@ -41781,8 +41781,8 @@ msgid "Negative Valuation Rate is not allowed"
 msgstr "Taux de valorisation Négatif n'est pas autorisé"
 
 #: erpnext/regional/france/setup.py:44
-msgid "Negative in Balance Sheet"
-msgstr "En négatif dans le bilan"
+msgid "Keep Negative Balance on Own Side"
+msgstr "Conserver le solde négatif de son côté"
 
 #: erpnext/setup/setup_wizard/data/sales_stage.txt:8
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:484

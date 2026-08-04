@@ -211,9 +211,11 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
   None instead of a tuple -> TypeError on submit)                                      -> HERE (TestDokosStatusUpdaterRowCondition)
 """
 
+import ast
 import contextlib
 import inspect
 import types
+from pathlib import Path
 from unittest.mock import patch
 
 import frappe
@@ -3593,3 +3595,262 @@ class TestDokosStatusUpdaterRowCondition(ERPNextTestSuite):
 				)
 				self.assertEqual(allowance, 15)
 				self.assertEqual(global_qty_allowance, 15)
+
+
+# ---------------------------------------------------------------------------
+# French financial statements (bilan / balance générale)
+#
+# The PCG sign rule (a class 4 or 5 account is presented on the actif or the passif
+# depending on the sign of its balance) must keep a single reader,
+# erpnext.regional.france.balance_sheet_presentation. The balance générale is a
+# regional override of Trial Balance, which only works while the two upstream entry
+# points keep @erpnext.allow_regional.
+# ---------------------------------------------------------------------------
+
+MIRROR_FIELDS = ("negative_in_balance_sheet", "balance_sheet_alternative_category")
+
+#: Modules allowed to name the two mirror custom fields.
+MIRROR_FIELD_READERS = {
+	# the rule itself
+	"erpnext/regional/france/balance_sheet_presentation.py",
+	# the custom field definitions
+	"erpnext/regional/france/setup.py",
+	# the fork's raw SELECT list; the rule itself is delegated
+	"erpnext/regional/france/report/balance_sheet/balance_sheet.py",
+}
+
+#: Signatures ``consolidated_trial_balance`` and ``trial_balance_for_party`` import.
+#: Changing one of them breaks a sibling report that has no test of its own here.
+FROZEN_TRIAL_BALANCE_SIGNATURES = {
+	"validate_filters": "(filters)",
+	"prepare_opening_closing": "(row)",
+	"hide_group_accounts": "(data)",
+	"accumulate_values_into_parents": "(accounts, accounts_by_name)",
+	"calculate_total_row": "(data, company_currency, show_group_accounts=True)",
+	"get_opening_balances": (
+		"(filters, ignore_is_opening, exchange_rate=None, ignore_reporting_currency=True)"
+	),
+	"calculate_values": (
+		"(accounts, gl_entries_by_account, opening_balances, show_net_values, "
+		"ignore_is_opening=0, exchange_rate=None, ignore_reporting_currency=True)"
+	),
+}
+
+
+def _erpnext_python_files():
+	root = Path(frappe.get_app_path("erpnext"))
+	for path in root.rglob("*.py"):
+		relative = path.relative_to(root.parent)
+		if "/tests/" in str(relative) or path.name.startswith("test_"):
+			continue
+		yield relative, path
+
+
+class TestDokosFrenchStatementRule(ERPNextTestSuite):
+	"""The PCG sign rule must stay in exactly one place."""
+
+	def test_mirror_fields_have_a_single_reader(self):
+		"""@dokos: only balance_sheet_presentation may read the two mirror custom fields.
+
+		The rule was extracted precisely so the balance sheet, the balance générale and
+		the report template engine share one implementation. A second reader means
+		someone re-inlined the sign test and it will drift."""
+		offenders = set()
+		for relative, path in _erpnext_python_files():
+			if str(relative) in MIRROR_FIELD_READERS:
+				continue
+			text = path.read_text(encoding="utf-8")
+			if any(field in text for field in MIRROR_FIELDS):
+				offenders.add(str(relative))
+
+		self.assertEqual(
+			offenders,
+			set(),
+			"@dokos: these modules read the France mirror custom fields directly. Route them "
+			"through erpnext.regional.france.balance_sheet_presentation."
+			f"get_balance_sheet_presentation instead: {sorted(offenders)}",
+		)
+
+	def test_balance_sheet_delegates_the_rule(self):
+		"""@dokos: the French balance sheet must call the shared rule, not its own copy."""
+		from erpnext.regional.france.balance_sheet_presentation import apply_reclassification
+		from erpnext.regional.france.report.balance_sheet import balance_sheet
+
+		source = inspect.getsource(balance_sheet.filter_accounts_by_root_type)
+		self.assertIn(
+			"apply_reclassification",
+			source,
+			"filter_accounts_by_root_type stopped delegating to the shared rule",
+		)
+		self.assertIs(balance_sheet.apply_reclassification, apply_reclassification)
+
+	def test_rule_is_inert_without_the_custom_fields(self):
+		"""@dokos: a site that never ran the France setup must not get French behaviour."""
+		from unittest.mock import patch
+
+		from erpnext.regional.france import balance_sheet_presentation as bsp
+
+		with patch.object(bsp, "mirror_fields_available", return_value=()):
+			self.assertFalse(bsp.is_enabled())
+			self.assertEqual(bsp.presentation_fields(), [])
+			account = frappe._dict(
+				root_type="Asset",
+				parent_account="Current Assets",
+				balance_sheet_alternative_category="Overdrafts",
+				negative_in_balance_sheet=0,
+			)
+			self.assertFalse(bsp.get_balance_sheet_presentation(account, -1000.0).applies)
+
+
+class TestDokosFrenchTrialBalance(ERPNextTestSuite):
+	"""The balance générale override and the upstream surface it depends on."""
+
+	def test_trial_balance_entry_points_are_regionally_overridable(self):
+		"""@dokos: both Trial Balance entry points keep @erpnext.allow_regional.
+
+		Dropping either decorator silently reverts French sites to the anglo-saxon tree
+		presentation with no error anywhere."""
+		from erpnext.accounts.report.trial_balance import trial_balance
+
+		france = frappe.get_hooks("regional_overrides", {}).get("France", {})
+		for name in ("execute", "execute_snapshot_report"):
+			with self.subTest(name):
+				fn = getattr(trial_balance, name)
+				self.assertTrue(
+					hasattr(fn, "__wrapped__"),
+					f"trial_balance.{name} lost its @erpnext.allow_regional decorator",
+				)
+				path = f"erpnext.accounts.report.trial_balance.trial_balance.{name}"
+				self.assertIn(path, france, f"the France override for {name} is not registered")
+				# hook values are lists; allow_regional resolves the last installed app
+				target = france[path]
+				target = target[-1] if isinstance(target, list) else target
+				self.assertTrue(
+					callable(frappe.get_attr(target)),
+					f"the France override for {name} does not resolve to a callable",
+				)
+
+	def test_france_override_calls_the_unwrapped_function(self):
+		"""@dokos: calling the decorated execute() would recurse until the stack blows.
+
+		AST-checked rather than executed, because the recursion only triggers on a French
+		site and would take the whole worker down with it."""
+		from erpnext.regional.france.report.trial_balance import trial_balance as fr
+
+		tree = ast.parse(Path(inspect.getfile(fr)).read_text(encoding="utf-8"))
+		imported = set()
+		for node in ast.walk(tree):
+			if isinstance(node, ast.ImportFrom) and node.module and "trial_balance" in node.module:
+				imported.update(alias.asname or alias.name for alias in node.names)
+
+		self.assertTrue(imported, "the override no longer imports the upstream report")
+
+		bare_calls = [
+			node.func.id
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in imported
+		]
+		self.assertEqual(
+			bare_calls,
+			[],
+			"@dokos: the France trial balance must call execute.__wrapped__(...), never "
+			f"execute(...) — the decorated function dispatches straight back here: {bare_calls}",
+		)
+
+	def test_override_forces_the_flat_presentation(self):
+		"""@dokos: a French balance générale is flat, whatever the caller asks for."""
+		from erpnext.regional.france.report.trial_balance import trial_balance as fr
+
+		filters = fr._french_filters(frappe._dict(company="_Test Company", show_group_accounts=1))
+		self.assertEqual(
+			filters.show_group_accounts,
+			0,
+			"the French balance must stay flat: group rows reintroduce a categorisation the "
+			"PCG does not have, and their subtotals are compensated upstream",
+		)
+
+	def test_shared_trial_balance_signatures_are_frozen(self):
+		"""@dokos: consolidated_trial_balance imports these straight out of trial_balance."""
+		from erpnext.accounts.report.trial_balance import trial_balance
+
+		for name, expected in FROZEN_TRIAL_BALANCE_SIGNATURES.items():
+			with self.subTest(name):
+				actual = str(inspect.signature(getattr(trial_balance, name)))
+				self.assertEqual(
+					actual,
+					expected,
+					f"trial_balance.{name} changed signature; consolidated_trial_balance and "
+					"trial_balance_for_party import it directly and will break",
+				)
+
+	def test_regional_print_format_is_shipped(self):
+		"""@dokos: the extra columns overflow the 8-column limit of the standard template.
+
+		The French balance ships its own print format instead of patching
+		erpnext/accounts/report/trial_balance/trial_balance.html."""
+		path = Path(
+			frappe.get_app_path(
+				"erpnext", "regional", "print_format", "trial_balance_france", "trial_balance_france.json"
+			)
+		)
+		self.assertTrue(path.exists(), "the France trial balance print format is missing")
+
+		doc = frappe.parse_json(path.read_text(encoding="utf-8"))
+		self.assertEqual(doc["report"], "Trial Balance")
+		self.assertEqual(doc["print_format_for"], "Report")
+		self.assertEqual(doc["print_format_type"], "JS")
+		self.assertEqual(doc["module"], "Regional")
+		self.assertIn("report_columns.length > 10", doc["html"], "the column guard was not raised")
+
+	def test_upstream_group_netting_semantics(self):
+		"""@dokos: pin what upstream prepare_data actually does to group rows.
+
+		``parent_children_map.get(d.account)`` is always truthy — ``d.account`` is None on
+		a get_all row and filter_accounts creates a None key holding the roots — so
+		prepare_opening_closing runs on every row, group rows included, *after*
+		accumulation. Group subtotals are therefore compensated, and the grand total
+		changes meaning with show_group_accounts.
+
+		France is not exposed (its balance is flat), but this pins the behaviour so a
+		future upstream fix is a visible, deliberate change rather than a silent one."""
+		from erpnext.accounts.report.trial_balance.trial_balance import prepare_data
+
+		def account(name, parent, is_group, debit, credit):
+			return frappe._dict(
+				name=name,
+				parent_account=parent,
+				indent=0 if is_group else 1,
+				is_group=is_group,
+				root_type="Asset",
+				account_name=name,
+				account_number=None,
+				opening_debit=0.0,
+				opening_credit=0.0,
+				debit=debit,
+				credit=credit,
+				closing_debit=debit,
+				closing_credit=credit,
+			)
+
+		# the parent already carries the accumulated children, as after
+		# accumulate_values_into_parents
+		parent = account("Receivables", None, 1, 10000.0, 2000.0)
+		children = [
+			account("Customers", "Receivables", 0, 10000.0, 0.0),
+			account("Customer credit notes", "Receivables", 0, 0.0, 2000.0),
+		]
+		parent_children_map = {None: [parent], "Receivables": children}
+		filters = frappe._dict(
+			from_date="2026-01-01", to_date="2026-12-31", show_net_values=1, show_group_accounts=1
+		)
+
+		rows = prepare_data([parent, *children], filters, parent_children_map, "EUR")
+		group_row = next(r for r in rows if r.get("account") == "Receivables")
+
+		self.assertEqual(
+			(group_row["closing_debit"], group_row["closing_credit"]),
+			(8000.0, 0.0),
+			"@dokos: upstream group subtotals are compensated (8000/0, not 10000/2000). If "
+			"this now returns 10000/2000 the upstream bug was fixed — good, but check the "
+			"French balance and consolidated_trial_balance before updating this guard.",
+		)
