@@ -1,0 +1,36 @@
+// Copyright (c) 2026, Dokos SAS and Contributors
+// License: GNU General Public License v3. See license.txt
+
+frappe.provide("erpnext.dokos");
+
+// @dokos: the visual primitives the Journal Entry ledger overlay draws with.
+//
+// This file exists so `journal_entry_ledger.js` can stay BYTE-IDENTICAL across branches. The
+// overlay never touches `frappe.ui.*` for presentation: it calls `erpnext.dokos.je_ui.*`, and
+// only this file changes when the host framework does.
+//
+// On Dodock `develop` every primitive is provided by the framework's Espresso component library
+// (`frappe/public/js/frappe/ui/components/*`, all imported by desk.bundle.js), so this is a
+// straight delegation. On `v5-dev` that library does not exist — zero files under
+// `frappe/public/js/frappe/ui/components/` — and the same nine entry points are implemented by
+// hand there against the Espresso SCSS tokens and the Lucide sprite, which v5-dev does ship.
+//
+// Contract every implementation must honour:
+//   - each builder returns a jQuery object ready to `.append()`;
+//   - `tab_buttons` additionally exposes the instance through `$el.data("es-tab-buttons")`
+//     with `get_value()` / `set_value(value, { silent })`, which the overlay's `sync_pickers()`
+//     reads to push the doc value back into the picker;
+//   - `popover` / `hover_card` return an object; the overlay only constructs them.
+//
+// Loaded before the overlay via the `doctype_js` list in hooks.py.
+erpnext.dokos.je_ui = {
+	button: (opts) => frappe.ui.button(opts),
+	badge: (opts) => frappe.ui.badge(opts),
+	alert: (opts) => frappe.ui.alert(opts),
+	empty_state: (opts) => frappe.ui.empty_state(opts),
+	skeleton: (opts) => frappe.ui.skeleton(opts),
+	tab_buttons: (opts) => frappe.ui.tab_buttons(opts),
+	popover: (opts) => new frappe.ui.Popover(opts),
+	hover_card: (trigger, opts) => new frappe.ui.HoverCard(trigger, opts),
+	toast: (opts) => frappe.ui.toast(opts),
+};
