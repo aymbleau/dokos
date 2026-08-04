@@ -369,13 +369,19 @@ class MyUnisoftClient:
 	def find_entry(self, id_origin: str) -> dict | None:
 		"""Look an entry up by our own partner id, or ``None`` when MyUnisoft has none.
 
-		Used before every push so an entry that was created just before a crash is not
-		duplicated on the next run.
+		Used before every push so an entry created just before a crash is not duplicated on
+		the next run.
+
+		An unknown id comes back as ``400 GBL10`` ("le paramètre id_origin est manquant ou
+		invalide") rather than a 404, so on this route that code means *not found* — verified
+		against the API by probing a known id and an unknown one. A genuinely malformed id
+		is indistinguishable, which is acceptable here: the caller's next move either way is
+		to create the entry, and creating it is what proves the id was usable.
 		"""
 		try:
 			return self._request("GET", "/entry/id", params={"id_origin": id_origin}) or None
 		except MyUnisoftAPIError as exc:
-			if exc.status_code == 404:
+			if exc.status_code == 404 or exc.code == "GBL10":
 				return None
 			raise
 

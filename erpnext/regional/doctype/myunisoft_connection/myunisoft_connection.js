@@ -20,6 +20,13 @@ frappe.ui.form.on("MyUnisoft Connection", {
 		);
 
 		frm.add_custom_button(__("Preview export"), () => preview_export(frm), __("Export"));
+		frm.add_custom_button(__("Push now"), () => push_now(frm), __("Export"));
+		frm.add_custom_button(__("Retry failed"), () => retry_failed(frm), __("Export"));
+		frm.add_custom_button(
+			__("Tracked entries"),
+			() => frappe.set_route("List", "MyUnisoft Entry Sync", { company: frm.doc.company }),
+			__("Export")
+		);
 
 		frm.trigger("show_health_indicator");
 	},
@@ -204,6 +211,58 @@ function show_preview(preview) {
 			`<hr><small>${__("Accounts referenced")}: ${
 				(preview.referenced_account_numbers || []).length
 			}</small>`,
+	});
+}
+
+function push_now(frm) {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Push to MyUnisoft"),
+		fields: [
+			{
+				fieldname: "from_date",
+				label: __("From date"),
+				fieldtype: "Date",
+				reqd: 1,
+				default: frappe.datetime.month_start(),
+			},
+			{
+				fieldname: "to_date",
+				label: __("To date"),
+				fieldtype: "Date",
+				reqd: 1,
+				default: frappe.datetime.month_end(),
+			},
+			{
+				fieldtype: "HTML",
+				options: `<p class="text-muted small">${__(
+					"Entries already sent are skipped, so a push can be repeated safely."
+				)}</p>`,
+			},
+		],
+		primary_action_label: __("Push"),
+		primary_action(values) {
+			dialog.hide();
+			frappe.call({
+				method: "erpnext.regional.france.integrations.myunisoft.sync.enqueue_push",
+				args: { company: frm.doc.company, ...values },
+				freeze: true,
+				callback(r) {
+					frappe.msgprint({ title: __("Queued"), indicator: "blue", message: r.message });
+				},
+			});
+		},
+	});
+	dialog.show();
+}
+
+function retry_failed(frm) {
+	frappe.call({
+		method: "erpnext.regional.france.integrations.myunisoft.sync.enqueue_retry",
+		args: { company: frm.doc.company },
+		freeze: true,
+		callback(r) {
+			frappe.msgprint({ title: __("Retry"), indicator: "blue", message: r.message });
+		},
 	});
 }
 
