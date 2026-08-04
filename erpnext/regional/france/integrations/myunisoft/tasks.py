@@ -1,0 +1,156 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+
+"""Scheduler entry points.
+
+Each company is isolated: one broken connection — a revoked token, a closed exercice, an
+unreachable API — must never stop the others from syncing.
+"""
+
+import frappe
+from frappe import _
+from frappe.utils import add_days, getdate, now_datetime, today
+
+from erpnext.regional.france.integrations.myunisoft.connection import get_active_connections
+
+#: Reconciliation frequency -> how many days must pass before running again.
+FREQUENCY_DAYS = {"Daily": 1, "Weekly": 7, "Monthly": 30}
+
+
+def sync_entries() -> None:
+	"""Daily push. Enqueued per company so a long run cannot block the scheduler."""
+	for company in get_active_connections():
+		if not frappe.db.get_value("MyUnisoft Connection", company, "enable_sync"):
+			continue
+		frappe.enqueue(
+			"erpnext.regional.france.integrations.myunisoft.sync.scheduled_push",
+			queue="long",
+			timeout=3600,
+			job_id=f"myunisoft-push-{company}",
+			deduplicate=True,
+			company=company,
+		)
+
+
+def push_attachments() -> None:
+	"""Daily attachment upload, after the entries they belong to exist."""
+	for company in get_active_connections():
+		if not frappe.db.get_value("MyUnisoft Connection", company, "push_attachments"):
+			continue
+		frappe.enqueue(
+			"erpnext.regional.france.integrations.myunisoft.attachments.push_attachments",
+			queue="long",
+			timeout=3600,
+			job_id=f"myunisoft-attachments-{company}",
+			deduplicate=True,
+			company=company,
+		)
+
+
+def is_due(connection) -> bool:
+	"""Whether a connection's reconciliation frequency has elapsed."""
+	if not connection.last_reconciliation_at:
+		return True
+	interval = FREQUENCY_DAYS.get(connection.reconciliation_frequency or "Monthly", 30)
+	return getdate(connection.last_reconciliation_at) <= getdate(add_days(today(), -interval))
+
+
+def reconcile() -> None:
+	"""Daily reconciliation, honouring each connection's own frequency."""
+	for company in get_active_connections():
+		connection = frappe.get_doc("MyUnisoft Connection", company)
+		if not connection.enable_reconciliation or not is_due(connection):
+			continue
+		frappe.enqueue(
+			"erpnext.regional.france.integrations.myunisoft.tasks.run_reconciliation_for",
+			queue="long",
+			timeout=1800,
+			job_id=f"myunisoft-reconcile-{company}",
+			deduplicate=True,
+			company=company,
+		)
+
+
+def run_reconciliation_for(company: str) -> dict:
+	"""Reconcile one company, store the verdict, and speak up only when it is bad."""
+	from erpnext.regional.france.integrations.myunisoft.reconciliation import reconcile as run
+
+	connection = frappe.get_doc("MyUnisoft Connection", company)
+	try:
+		result = run(company)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), f"MyUnisoft reconciliation: {company}")
+		connection.db_set(
+			{"last_reconciliation_at": now_datetime(), "last_reconciliation_status": "Error"},
+			update_modified=False,
+		)
+		return {"status": "Error"}
+
+	difference = sum(
+		abs(row["difference"])
+		for row in result["rows"]
+		if row["diagnosis"] not in ("balanced", "rounding", "accountant_entry")
+	)
+	connection.db_set(
+		{
+			"last_reconciliation_at": now_datetime(),
+			"last_reconciliation_status": result["status"],
+			"last_reconciliation_difference": difference,
+		},
+		update_modified=False,
+	)
+
+	# Silence when the books agree: a daily "all good" email trains people to ignore it.
+	if result["status"] != "Balanced":
+		notify_discrepancy(connection, result, difference)
+
+	frappe.db.commit()
+	return {"status": result["status"], "difference": difference}
+
+
+def notify_discrepancy(connection, result: dict, difference: float) -> None:
+	recipients = [
+		address.strip() for address in (connection.notify_on_discrepancy or "").split(",") if address.strip()
+	]
+	if not recipients:
+		return
+
+	actionable = [
+		row for row in result["rows"] if row["diagnosis"] not in ("balanced", "rounding", "accountant_entry")
+	]
+	rows = "".join(
+		f"<tr><td>{frappe.utils.escape_html(row['myunisoft_account_number'])}</td>"
+		f"<td>{row['dokos_balance']}</td><td>{row['myunisoft_balance']}</td>"
+		f"<td>{row['difference']}</td>"
+		f"<td>{frappe.utils.escape_html(row['message'])}</td></tr>"
+		for row in actionable[:25]
+	)
+
+	frappe.sendmail(
+		recipients=recipients,
+		subject=_("MyUnisoft reconciliation: {0} differs by {1}").format(connection.company, difference),
+		message=_(
+			"<p>The MyUnisoft reconciliation for <b>{0}</b> found differences as at {1}.</p>"
+			"<p>{2}</p>"
+			"<table border='1' cellpadding='4' style='border-collapse:collapse'>"
+			"<tr><th>{3}</th><th>Dokos</th><th>MyUnisoft</th><th>{4}</th><th>{5}</th></tr>{6}</table>"
+		).format(
+			frappe.utils.escape_html(connection.company),
+			result["period"]["to_date"],
+			frappe.utils.escape_html(result["opening"]["message"]),
+			_("Account"),
+			_("Difference"),
+			_("Details"),
+			rows,
+		),
+		reference_doctype="MyUnisoft Connection",
+		reference_name=connection.name,
+	)
+
+
+def run_all_health_checks() -> None:
+	from erpnext.regional.france.integrations.myunisoft.connection import (
+		run_all_health_checks as check,
+	)
+
+	check()

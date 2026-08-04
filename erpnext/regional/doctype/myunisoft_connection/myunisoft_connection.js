@@ -31,6 +31,26 @@ frappe.ui.form.on("MyUnisoft Connection", {
 		if (frm.doc.push_opening_entries !== "Never") {
 			frm.add_custom_button(__("Opening entry"), () => opening_entry(frm), __("Export"));
 		}
+		if (frm.doc.push_attachments) {
+			frm.add_custom_button(
+				__("Push attachments"),
+				() =>
+					frappe.call({
+						method: "erpnext.regional.france.integrations.myunisoft.attachments.enqueue_attachments",
+						args: { company: frm.doc.company },
+						freeze: true,
+						callback: (r) =>
+							frappe.msgprint({ title: __("Queued"), indicator: "blue", message: r.message }),
+					}),
+				__("Export")
+			);
+		}
+
+		frm.add_custom_button(
+			__("Reconcile balances"),
+			() => frappe.set_route("query-report", "MyUnisoft Reconciliation", { company: frm.doc.company }),
+			__("Reconciliation")
+		);
 
 		frm.trigger("show_health_indicator");
 	},
