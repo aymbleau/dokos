@@ -23,20 +23,28 @@ class MyUnisoftConnection(Document):
 			)
 
 	def validate_journal_mappings(self):
-		"""Reject blocked journals and duplicates.
+		"""Warn about blocked journals, and reject a journal mapped twice.
 
-		A blocked MyUnisoft journal silently refuses entries, and it is common: in a
-		default folder the standard purchase and sales journals ship blocked.
+		A blocked MyUnisoft journal is only blocked for manual entry: the partner API still
+		accepts postings into one, verified against the live API. Since a default folder
+		ships its standard purchase and sales journals blocked, refusing them outright would
+		force every customer to create new journals — so this warns and lets the operator
+		decide, while the automatic matcher still steers clear of them.
 		"""
 		blocked = [row for row in self.journal_mappings if row.blocked]
 		if blocked:
-			frappe.throw(
-				_("These MyUnisoft journals are blocked and cannot receive entries: {0}.").format(
+			frappe.msgprint(
+				_(
+					"These MyUnisoft journals are marked blocked. The API still accepts entries, "
+					"but check with the accountant that posting there is intended: {0}"
+				).format(
 					", ".join(
 						frappe.utils.escape_html(row.myunisoft_diary_code or str(row.myunisoft_diary_id))
 						for row in blocked
 					)
-				)
+				),
+				title=_("Blocked journals"),
+				indicator="orange",
 			)
 
 		self._reject_duplicates(
