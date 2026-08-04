@@ -31,11 +31,32 @@ from erpnext.accounts.report.financial_statements import (
 
 
 @erpnext.allow_regional  # @dokos
+def build_balance_sheet_period_list(filters):
+	"""Period list for the balance sheet only.
+
+	Deliberately distinct from ``financial_statements.build_period_list``, which the
+	profit and loss statement and the cash flow report also call: a regional override
+	here must not leak balance-sheet-specific columns into those two.
+	"""
+	return build_period_list(filters)
+
+
+@erpnext.allow_regional  # @dokos
+def get_section_order():
+	"""Order of the three balance-sheet sections.
+
+	The French PCG presents capitaux propres before the dettes, i.e. asset, equity,
+	liability.
+	"""
+	return ("asset", "liability", "equity")
+
+
+@erpnext.allow_regional  # @dokos
 def execute(filters=None):
 	if filters and filters.report_template:
 		return FinancialReportEngine().execute(filters)
 
-	period_list = build_period_list(filters)
+	period_list = build_balance_sheet_period_list(filters)  # @dokos
 
 	if not period_list:
 		return
@@ -88,10 +109,10 @@ def execute(filters=None):
 
 	message, opening_balance = check_opening_balance(asset, liability, equity)
 
+	sections = {"asset": asset, "liability": liability, "equity": equity}
 	data = []
-	data.extend(asset or [])
-	data.extend(liability or [])
-	data.extend(equity or [])
+	for section in get_section_order():  # @dokos
+		data.extend(sections[section] or [])
 	if opening_balance and round(opening_balance, 2) != 0:
 		unclosed = {
 			"account_name": "'" + _("Unclosed Fiscal Years Profit / Loss (Credit)") + "'",
@@ -166,6 +187,14 @@ def get_provisional_profit_loss(
 
 			provisional_profit_loss[key] = total_assets - effective_liability
 			total_row[key] = provisional_profit_loss[key] + effective_liability
+
+			# @dokos: a supplementary column restates a period it sits beside (the French
+			# PCG Brut / Amortissements pair) — a provisional result there is meaningless,
+			# and a column flagged `suppress_total_row` carries no credit total either.
+			if not consolidated and period.get("is_supplementary"):
+				provisional_profit_loss[key] = 0.0
+				if period.get("suppress_total_row"):
+					total_row[key] = 0.0
 
 			if provisional_profit_loss[key]:
 				has_value = True
@@ -255,6 +284,9 @@ def get_report_summary(
 
 
 def get_chart_data(filters, chart_columns, asset, liability, equity, currency):
+	# @dokos: a supplementary column restates the period it sits beside (the French PCG
+	# Brut / Amortissements pair); charting it would plot the same period several times.
+	chart_columns = [col for col in chart_columns if not col.get("is_supplementary")]
 	labels = [col.get("label") for col in chart_columns]
 
 	asset_data, liability_data, equity_data = [], [], []
@@ -312,10 +344,10 @@ def execute_snapshot_report(filters):
 	)
 	message, opening_balance = check_opening_balance(asset, liability, equity)
 
+	sections = {"asset": asset, "liability": liability, "equity": equity}
 	data = []
-	data.extend(asset or [])
-	data.extend(liability or [])
-	data.extend(equity or [])
+	for section in get_section_order():  # @dokos
+		data.extend(sections[section] or [])
 	if opening_balance and round(opening_balance, 2) != 0:
 		unclosed = {
 			"account_name": "'" + _("Unclosed Fiscal Years Profit / Loss (Credit)") + "'",

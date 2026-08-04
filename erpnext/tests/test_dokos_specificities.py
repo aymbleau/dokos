@@ -333,6 +333,22 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - Company keeps discount_allowed/received_account (PCG 709/609) -> HERE (TestDokosFranceRegional)
 - End-to-end France VAT-on-payments GL                       -> regional/france/tests/test_vat.py
 
+Regional / France (PCG statements — bilan & balance générale)
+- The class 4/5 sign rule keeps a single reader
+  (regional/france/balance_sheet_presentation)               -> HERE (TestDokosFrenchStatementRule)
+- The French balance sheet delegates instead of re-inlining the rule
+                                                             -> HERE (TestDokosFrenchStatementRule)
+- Trial Balance keeps @erpnext.allow_regional on both entry points, and the France
+  override calls __wrapped__ (calling execute() would recurse)
+                                                             -> HERE (TestDokosFrenchTrialBalance)
+- The balance générale stays flat, ordered by account number -> HERE (TestDokosFrenchTrialBalance)
+- Signatures consolidated_trial_balance imports are frozen   -> HERE (TestDokosFrenchTrialBalance)
+- Upstream group subtotals are compensated (pinned, not fixed; France is flat so it is
+  not exposed)                                               -> HERE (TestDokosFrenchTrialBalance)
+- Presentation rule truth table + legacy characterization
+                                             -> regional/france/tests/test_balance_sheet_presentation.py
+- Balance générale end to end               -> regional/france/tests/test_trial_balance.py
+
 Postgres query-builder port (PR #56178) — drift caught & fixed during the port
 - delete_events joins the Event `links` Dynamic Link child, NOT a phantom
   "Event Participants.reference_doctype/docname" (nonexistent columns -> crash) -> utilities/test_transaction_base.py
@@ -506,6 +522,10 @@ from erpnext.tests.dokos_specificities.down_payments import (
 	TestDokosInvoiceCreationAssistant,
 	TestDokosPurchaseInvoiceExpenseAccount,
 )
+from erpnext.tests.dokos_specificities.financial_reports import (
+	TestDokosFrenchStatementRule,
+	TestDokosFrenchTrialBalance,
+)
 from erpnext.tests.dokos_specificities.infra import (
 	TestDokosCompanyFranceRegionalReset,
 	TestDokosUnreconcileTestHelper,
@@ -615,6 +635,8 @@ __all__ = [
 	"TestDokosErpnextBundleImports",
 	"TestDokosFranceRegional",
 	"TestDokosFrappeCRMCustomFieldTranslation",
+	"TestDokosFrenchStatementRule",
+	"TestDokosFrenchTrialBalance",
 	"TestDokosGLComposerAccountingJournal",
 	"TestDokosGeneralLedgerSyncedReport",
 	"TestDokosGetItemDetailsPermission",
