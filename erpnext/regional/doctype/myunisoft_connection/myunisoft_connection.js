@@ -28,6 +28,10 @@ frappe.ui.form.on("MyUnisoft Connection", {
 			__("Export")
 		);
 
+		if (frm.doc.push_opening_entries !== "Never") {
+			frm.add_custom_button(__("Opening entry"), () => opening_entry(frm), __("Export"));
+		}
+
 		frm.trigger("show_health_indicator");
 	},
 
@@ -253,6 +257,105 @@ function push_now(frm) {
 		},
 	});
 	dialog.show();
+}
+
+function opening_entry(frm) {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Opening entry (à-nouveaux)"),
+		fields: [
+			{
+				fieldname: "fiscal_year",
+				label: __("Fiscal Year"),
+				fieldtype: "Link",
+				options: "Fiscal Year",
+				reqd: 1,
+				default: frappe.defaults.get_user_default("fiscal_year"),
+			},
+			{
+				fieldtype: "HTML",
+				options: `<p class="text-muted small">${__(
+					"MyUnisoft opening entries cannot be modified or deleted once created. Preview first."
+				)}</p>`,
+			},
+			{ fieldname: "preview", fieldtype: "HTML" },
+		],
+		primary_action_label: __("Preview"),
+		primary_action(values) {
+			frappe.call({
+				method: "erpnext.regional.france.integrations.myunisoft.opening.preview_opening_entry",
+				args: { company: frm.doc.company, fiscal_year: values.fiscal_year },
+				freeze: true,
+				callback(r) {
+					if (!r.message) return;
+					dialog.fields_dict.preview.$wrapper.html(render_opening_preview(r.message));
+					// Pushing is only offered once the operator has seen what would be sent.
+					dialog.set_primary_action(__("Push"), () => {
+						dialog.hide();
+						confirm_push_opening(frm, values.fiscal_year);
+					});
+					if (!r.message.can_push) dialog.disable_primary_action();
+				},
+			});
+		},
+	});
+	dialog.show();
+}
+
+function render_opening_preview(preview) {
+	const sources = {
+		closing_voucher: __("Period Closing Voucher {0}", [preview.voucher]),
+		ledger: __("Ledger balances (provisional)"),
+		awaiting_closing_voucher: __("Waiting for a Period Closing Voucher"),
+		disabled: __("Disabled on this connection"),
+	};
+	const problems = (preview.problems || [])
+		.map((p) => `<li>${p.severity === "error" ? "⛔" : "⚠️"} ${frappe.utils.escape_html(p.message)}</li>`)
+		.join("");
+
+	return (
+		`<ul><li>${__("Source")}: <b>${sources[preview.source] || preview.source}</b></li>` +
+		`<li>${__("Lines")}: <b>${preview.line_count}</b></li>` +
+		`<li>${__("Total debit")}: <b>${format_currency(preview.total_debit)}</b></li></ul>` +
+		(problems ? `<ul>${problems}</ul>` : "")
+	);
+}
+
+function confirm_push_opening(frm, fiscal_year) {
+	frappe.confirm(
+		__(
+			"Push the opening entry for {0}? This cannot be undone through the API — a mistake has to be corrected in MyUnisoft.",
+			[fiscal_year]
+		),
+		() => {
+			frappe.call({
+				method: "erpnext.regional.france.integrations.myunisoft.opening.push_opening_entry",
+				args: { company: frm.doc.company, fiscal_year },
+				freeze: true,
+				freeze_message: __("Pushing the opening entry…"),
+				callback(r) {
+					const res = r.message || {};
+					let message;
+					if (res.pushed) {
+						message = __("Created entry {0} with {1} lines.", [
+							res.myunisoft_entry_id,
+							res.line_count,
+						]);
+					} else if (res.already_present) {
+						message = __("Already present in MyUnisoft as entry {0}.", [res.myunisoft_entry_id]);
+					} else {
+						message = frappe.utils.escape_html(
+							res.error || JSON.stringify(res.reason || res, null, 2)
+						);
+					}
+					frappe.msgprint({
+						title: __("Opening entry"),
+						indicator: res.pushed || res.already_present ? "green" : "red",
+						message,
+					});
+				},
+			});
+		}
+	);
 }
 
 function retry_failed(frm) {
