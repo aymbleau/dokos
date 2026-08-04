@@ -354,120 +354,28 @@ frappe.ui.form.on("Subscription Plan Detail", {
 	},
 });
 
-// @dokos: Espresso stat tiles, alerts and progress bar (was hand-built cards, FontAwesome icons and
-// hex-fallback alert boxes)
-function render_subscription_overview(frm) {
-	const wrapper = frm.fields_dict.subscription_overview_html?.wrapper;
-	if (!wrapper) return;
-	wrapper.innerHTML = "";
+frappe.ui.form.on("Subscription Plan Detail", {
+	plan: function (frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		if (!row.plan) return;
+		const requested_plan = row.plan;
 
-	const d = (date) => (date ? frappe.datetime.str_to_user(date) : "—");
-	const curr = (v) => format_currency(v || 0, frm.doc.currency);
-
-	let progress = 0;
-	let daysLeft = null;
-
-	if (frm.doc.current_invoice_start && frm.doc.current_invoice_end) {
-		const start = new Date(frm.doc.current_invoice_start);
-		const end = new Date(frm.doc.current_invoice_end);
-		const now = new Date();
-		const total = end - start;
-		const elapsed = now - start;
-		progress = Math.min(Math.max((elapsed / total) * 100, 0), 100);
-
-		const msLeft = end - now;
-		if (msLeft > 0) {
-			daysLeft = Math.ceil(msLeft / (1000 * 60 * 60 * 24));
-		}
-	}
-
-	if (frm.is_new()) {
-		wrapper.innerHTML = `<div class="dk-muted sub-new-hint">${__(
-			"Save the subscription to see its overview."
-		)}</div>`;
-		return;
-	}
-
-	const ui = erpnext.dokos.ui;
-	const $root = $(`<div class="sub-overview"></div>`).appendTo(wrapper);
-
-	if (frm.doc.cancellation_date) {
-		$root.append(
-			ui.alert({
-				theme: "amber",
-				icon: "calendar-x",
-				title: `${__("Scheduled to cancel on")} ${d(frm.doc.cancellation_date)}`,
-			})
-		);
-	}
-
-	if (frm.doc.status === "Trial" && frm.doc.trial_period_end) {
-		$root.append(
-			ui.alert({
-				theme: "blue",
-				icon: "hourglass",
-				title: `${__("Trial period ends on")} ${d(frm.doc.trial_period_end)}`,
-			})
-		);
-	}
-
-	const outstanding_pill =
-		frm.doc.outstanding_amount > 0
-			? ui.pill.html({
-					label: `${__("Outstanding")}: ${curr(frm.doc.outstanding_amount)}`,
-					theme: "amber",
-			  })
-			: "";
-
-	const elapsed_label = `${Math.round(progress)}% ${__("elapsed")}`;
-	const cycle_meta = [elapsed_label, daysLeft !== null ? `${daysLeft} ${__("days left")}` : ""]
-		.filter(Boolean)
-		.join(" · ");
-	const adjust_btn =
-		frm.doc.current_invoice_end && frm.doc.status !== "Cancelled"
-			? ui.button.html({
-					label: __("Adjust Cycle End"),
-					icon: "pencil",
-					variant: "ghost",
-					size: "xs",
-					title: __("Adjust the current billing cycle end date"),
-					css_class: "sub-cycle-adjust-btn",
-			  })
-			: "";
-
-	$root.append(
-		ui.stat_grid([
-			{
-				label: __("Status"),
-				value: `<span class="dk-row">${ui.pill.html({
-					status: frm.doc.status,
-				})}${outstanding_pill}</span>`,
-				delta: `${__("Since")} ${d(frm.doc.start)}`,
+		frappe.call({
+			method: "erpnext.accounts.doctype.subscription.subscription.get_plan_dimensions",
+			args: {
+				plan: requested_plan,
+				company: frm.doc.company,
+				party_type: frm.doc.party_type,
 			},
-			{
-				label: __("Current Billing Cycle"),
-				value: `${d(frm.doc.current_invoice_start)} → ${d(frm.doc.current_invoice_end)}`,
-				delta: `<span class="sub-cycle">
-					${ui.progress.html({
-						value: progress,
-						theme: progress >= 90 ? "red" : progress >= 70 ? "amber" : "blue",
-						label: elapsed_label,
-					})}
-					<span class="dk-row">${frappe.utils.escape_html(cycle_meta)}${adjust_btn}</span>
-				</span>`,
+			callback: function (r) {
+				if (!r.message || locals[cdt]?.[cdn]?.plan !== requested_plan) return;
+				// Only fill dimensions left empty, so a manual entry or an earlier plan is never overwritten.
+				for (const [dimension, value] of Object.entries(r.message)) {
+					if (frm.fields_dict[dimension] && !frm.doc[dimension]) {
+						frm.set_value(dimension, value);
+					}
+				}
 			},
-			{
-				label: __("Net Total"),
-				value: curr(frm.doc.net_total),
-				delta: __("After discounts, before taxes"),
-			},
-			{
-				label: __("Grand Total"),
-				value: curr(frm.doc.grand_total),
-				delta: __("Per billing period"),
-			},
-		])
-	);
-
-	$root.find(".sub-cycle-adjust-btn").on("click", () => frm.trigger("modify_current_invoicing_end_date"));
-}
+		});
+	},
+});

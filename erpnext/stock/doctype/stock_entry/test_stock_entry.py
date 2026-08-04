@@ -8,7 +8,7 @@ from frappe.utils import add_days, cint, cstr, flt, get_time, getdate, nowdate, 
 
 from erpnext.accounts.doctype.account.test_account import get_inventory_account
 from erpnext.controllers.accounts_controller import InvalidQtyError
-from erpnext.controllers.stock_controller import QualityInspectionRequiredError
+from erpnext.exceptions import QualityInspectionRequiredError
 from erpnext.stock.doctype.item.test_item import (
 	create_item,
 	make_item,
@@ -1399,12 +1399,6 @@ class TestStockEntry(ERPNextTestSuite):
 	@ERPNextTestSuite.change_settings("System Settings", {"float_precision": 3})
 	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"backflush_raw_materials_based_on": "BOM"})
 	def test_material_transfer_for_manufacture_qty_precision(self):
-		# @dokos: this validation lives in the per-purpose handler (stock_entry_handler.*),
-		# not on StockEntry -- upstream's test calls it on the controller.
-		from erpnext.stock.doctype.stock_entry.stock_entry_handler.material_transfer import (
-			MaterialTransferForManufactureStockEntry,
-		)
-
 		work_order = frappe.new_doc("Work Order")
 		work_order.append(
 			"required_items",
@@ -1427,13 +1421,12 @@ class TestStockEntry(ERPNextTestSuite):
 			},
 		)
 
-		handler = MaterialTransferForManufactureStockEntry(stock_entry)
-		handler._wo_doc = work_order
-		handler._validate_no_excess_transfer()
+		stock_entry.pro_doc = work_order
+		stock_entry._validate_no_excess_transfer()
 
 		stock_entry.items[0].qty = 0.002
 		with self.assertRaises(frappe.ValidationError):
-			handler._validate_no_excess_transfer()
+			stock_entry._validate_no_excess_transfer()
 
 	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"material_consumption": 1})
 	def test_work_order_manufacture_with_material_consumption(self):
@@ -4124,7 +4117,7 @@ class TestStockEntry(ERPNextTestSuite):
 				"item_code": scrap_item,
 				"t_warehouse": warehouse,
 				"qty": 5,
-				"secondary_item_type": "Scrap",
+				"type": "Scrap",
 				"conversion_factor": 1,
 			},
 		)
@@ -4162,13 +4155,12 @@ class TestStockEntry(ERPNextTestSuite):
 		bom.append(
 			"secondary_items",
 			{
-				"secondary_item_type": "Scrap",
+				"type": "Scrap",
 				"item_code": scrap_item,
 				"item_name": scrap_item,
 				"qty": 5,
 				"cost_allocation_per": 25,
 				"process_loss_per": 0,
-				"valuation_type": "% of Component Cost",
 			},
 		)
 		bom.insert()
@@ -4189,7 +4181,7 @@ class TestStockEntry(ERPNextTestSuite):
 		se.save()
 
 		fg_row = next(d for d in se.items if d.is_finished_item)
-		scrap_row = next(d for d in se.items if d.secondary_item_type)
+		scrap_row = next(d for d in se.items if d.type)
 
 		self.assertFalse(scrap_row.is_finished_item)
 		self.assertEqual(flt(scrap_row.basic_amount), 250.0)
@@ -4224,13 +4216,12 @@ class TestStockEntry(ERPNextTestSuite):
 		bom.append(
 			"secondary_items",
 			{
-				"secondary_item_type": "Scrap",
+				"type": "Scrap",
 				"item_code": scrap_item,
 				"item_name": scrap_item,
 				"qty": 5,
 				"cost_allocation_per": 0,
 				"process_loss_per": 0,
-				"valuation_type": "% of Component Cost",
 			},
 		)
 		bom.insert()
@@ -4245,7 +4236,7 @@ class TestStockEntry(ERPNextTestSuite):
 		se = frappe.get_doc(make_stock_entry_from_wo(wo.name, "Manufacture", 10))
 		se.save()
 
-		scrap_row = next(d for d in se.items if d.secondary_item_type)
+		scrap_row = next(d for d in se.items if d.type)
 		fg_row = next(d for d in se.items if d.is_finished_item)
 
 		self.assertEqual(flt(scrap_row.basic_rate), 0.0)
@@ -4275,7 +4266,7 @@ class TestStockEntry(ERPNextTestSuite):
 					"t_warehouse": "_Test Warehouse - _TC",
 					"qty": 10,
 					"conversion_factor": 1,
-					"secondary_item_type": secondary_item_type,
+					"type": secondary_item_type,
 				},
 			)
 			return se
@@ -4311,13 +4302,12 @@ class TestStockEntry(ERPNextTestSuite):
 		bom.append(
 			"secondary_items",
 			{
-				"secondary_item_type": "Scrap",
+				"type": "Scrap",
 				"item_code": scrap_item,
 				"item_name": scrap_item,
 				"qty": 5,
 				"cost_allocation_per": 25,
 				"process_loss_per": 0,
-				"valuation_type": "% of Component Cost",
 			},
 		)
 		bom.insert()
@@ -4337,7 +4327,7 @@ class TestStockEntry(ERPNextTestSuite):
 		se = frappe.get_doc(make_stock_entry_from_wo(wo.name, "Manufacture", 10))
 		se.save()
 
-		scrap_row = next(d for d in se.items if d.secondary_item_type)
+		scrap_row = next(d for d in se.items if d.type)
 		fg_row = next(d for d in se.items if d.is_finished_item)
 
 		self.assertEqual(flt(fg_row.basic_amount), 750.0)
@@ -4435,33 +4425,6 @@ class TestStockEntry(ERPNextTestSuite):
 		fg_row = next(d for d in manufacture.items if d.is_finished_item)
 		self.assertEqual(fg_row.basic_rate, 0)
 		self.assertEqual(fg_row.basic_amount, 0)
-
-	@ERPNextTestSuite.change_settings(
-		"Manufacturing Settings", {"material_consumption": 1, "get_rm_cost_from_consumption_entry": 1}
-	)
-	def test_manufacture_after_partial_consumption_entry(self):
-		from erpnext.manufacturing.doctype.production_plan.test_production_plan import make_bom
-		from erpnext.manufacturing.doctype.work_order.test_work_order import make_wo_order_test_record
-		from erpnext.manufacturing.doctype.work_order.work_order import (
-			make_stock_entry as make_stock_entry_from_wo,
-		)
-
-		rm_item = make_item(properties={"is_stock_item": 1}).name
-		fg_item = make_item(properties={"is_stock_item": 1}).name
-		make_stock_entry(item_code=rm_item, target="Stores - _TC", qty=10, basic_rate=100)
-		bom = make_bom(item=fg_item, raw_materials=[rm_item], rm_qty=1).name
-
-		wo = make_wo_order_test_record(
-			production_item=fg_item, bom_no=bom, qty=10, source_warehouse="Stores - _TC"
-		)
-		frappe.get_doc(make_stock_entry_from_wo(wo.name, "Material Transfer for Manufacture", 10)).submit()
-		frappe.get_doc(make_stock_entry_from_wo(wo.name, "Material Consumption for Manufacture", 6)).submit()
-
-		manufacture = frappe.get_doc(make_stock_entry_from_wo(wo.name, "Manufacture", 10))
-		manufacture.submit()
-
-		self.assertEqual([(d.item_code, d.basic_amount) for d in manufacture.items], [(fg_item, 600)])
-		self.assertEqual(frappe.db.get_value("Work Order", wo.name, "status"), "Completed")
 
 	def test_disassemble_entry_without_wo(self):
 		from erpnext.manufacturing.doctype.production_plan.test_production_plan import make_bom

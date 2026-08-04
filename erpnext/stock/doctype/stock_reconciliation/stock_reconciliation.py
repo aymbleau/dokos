@@ -1671,7 +1671,7 @@ def get_stock_balance_for(
 		)
 
 		if row and row.use_serial_batch_fields and row.batch_no and (qty or row.current_qty):
-			rate = _get_incoming_rate(
+			rate = get_incoming_rate(
 				frappe._dict(
 					{
 						"item_code": row.item_code,

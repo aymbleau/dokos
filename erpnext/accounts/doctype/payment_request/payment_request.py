@@ -962,58 +962,19 @@ class PaymentRequest(Document):
 
 		return payment_entry
 
-	def get_total_fees(self, mode_of_payment_defaults):
-		total_fee_amount = 0.0
-		for value in ["fee", "tax"]:
-			if (
-				self.get(f"{value}_amount")
-				and mode_of_payment_defaults.get(f"{value}_account")
-				and mode_of_payment_defaults.get("cost_center")
-			):
-				total_fee_amount += flt(self.get(f"{value}_amount")) * flt(
-					self.get("target_exchange_rate", 1)
-				)
-
-		return total_fee_amount
-
-	def get_payment_gateway_fees(self, reference_no=None):
-		if self.payment_gateway and reference_no:
-			controller = _get_payment_gateway_controller(self.payment_gateway)
-			if hasattr(controller, "get_transaction_fees"):
-				transaction_fees = controller.get_transaction_fees(reference_no)
-				if not self.fee_amount:
-					self.fee_amount = 0.0
-
-				self.fee_amount += transaction_fees.fee_amount
-				self.base_amount = transaction_fees.base_amount or self.base_amount
-				self.tax_amount = transaction_fees.get("tax_amount")
-				if transaction_fees.target_exchange_rate:
-					self.target_exchange_rate = transaction_fees.target_exchange_rate
-
 	@frappe.whitelist(methods=["POST"])
 	def resend_payment_email(self):
-		# the caller can supply this document's values, so only the saved ones are trusted
-		self.reload()
-		self.check_permission("email")
-		frappe.has_permission(self.reference_doctype, "read", self.reference_name, throw=True)
-
-		# @dokos: the upstream guard also required `payment_request_type == "Inward"` and
-		# rejected the "Initiated" status. Dokos exposes the resend action on outward requests
-		# and on initiated ones (see payment_request.js and public/js/accounts/payment_collection.js),
-		# so the guard mirrors those call sites instead.
 		if not (
 			self.docstatus == 1
+			and self.payment_request_type == "Inward"
 			and self.payment_channel != "Phone"
-			and self.status not in ("Paid", "Completed")
-			and self.email_to
-			and not self.mute_email
+			and self.status not in ["Initiated", "Paid"]
 		):
 			frappe.throw(_("Payment Link couldn't be sent."))
 
-		communication = self.make_communication_entry()  # @dokos
-		return self.send_email(communication)  # @dokos
+		self.send_email()
 
-	def send_email(self, communication=None):
+	def send_email(self):
 		"""send email with payment link"""
 		email_args = {
 			"recipients": self.email_to,
@@ -1870,19 +1831,9 @@ def get_print_format_list(ref_doctype: str):
 	return {"print_format": print_format_list}
 
 
-@frappe.whitelist(methods=["POST"])
-def resend_payment_email(docname: str):
-	# @dokos: kept as a module-level endpoint for call sites that have no form controller
-	# (public/js/accounts/payment_collection.js). Upstream dropped it; the permission check
-	# is what the backported fix is about.
-	doc: PaymentRequest = frappe.get_doc("Payment Request", docname)  # @dokos
-	doc.check_permission("write")
-	return doc.resend_payment_email()
-
-
 @frappe.whitelist()
-def make_payment_entry(docname: str):
-	doc: PaymentRequest = frappe.get_doc("Payment Request", docname)
+def make_payment_entry(docname):
+	doc = frappe.get_doc("Payment Request", docname)
 	doc.check_permission("read")
 	return doc.create_payment_entry(submit=False, reference_no=doc.transaction_reference).as_dict()  # @dokos
 

@@ -1369,19 +1369,7 @@ def has_active_capitalization(asset: str):
 
 @frappe.whitelist()
 def get_values_from_purchase_doc(purchase_doc_name: str, item_code: str, doctype: str):
-	# `doctype` is caller-supplied and reaches frappe.get_doc(), so without this list any document with
-	# an `items` table could be read for its valuation rates.
-	if doctype not in ("Purchase Receipt", "Purchase Invoice"):
-		frappe.throw(_("Invalid document type"), frappe.PermissionError)
-
-	# The Asset form is the boundary: Quality Manager writes Assets but reads neither Purchase Receipt
-	# nor Purchase Invoice, so the purchase document cannot be it.
-	frappe.has_permission("Asset", "write", throw=True)
-
-	# and the purchase document itself, whose company, posting date and amount are returned below.
-	# Asset write is not authority to read a Purchase Receipt or Invoice.
-	purchase_doc = frappe.get_doc(doctype, purchase_doc_name, check_permission="read")
-
+	purchase_doc = frappe.get_doc(doctype, purchase_doc_name)
 	matching_items = [item for item in purchase_doc.items if item.item_code == item_code]
 
 	if not matching_items:

@@ -232,7 +232,6 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 			const fields_to_round = this.get_item_fields_to_round();
 			for (const item of this.frm.doc.items || []) {
 				frappe.model.round_floats_in(item, fields_to_round);
-				item._mapped_discount_inclusive_amount = 0;
 				item.net_rate = item.rate;
 				item.qty = item.qty === undefined ? (me.frm.doc.is_return ? -1 : 1) : item.qty;
 

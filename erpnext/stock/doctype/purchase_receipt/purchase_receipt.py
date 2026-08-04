@@ -460,18 +460,10 @@ class PurchaseReceipt(BuyingController):
 						row.received_qty,
 					)
 
-				for production_plan_name in production_plan_names:
-					frappe.db.set_value(
-						"Production Plan",
-						production_plan_name,
-						{"modified": now(), "modified_by": frappe.session.user},
-						update_modified=False,
-					)
-
 	def on_cancel(self):
 		super().on_cancel()
 
-		self.check_purchase_order_on_hold_or_close("purchase_order")
+		self.check_for_on_hold_or_closed_status("Purchase Order", "purchase_order")
 
 		self.update_prevdoc_status()
 		self.update_billing_status()

@@ -87,9 +87,7 @@ class PlantFloor(Document):
 
 
 @frappe.whitelist()
-def get_stock_summary(
-	warehouse: str, start: int = 0, item_code: str | None = None, item_group: str | None = None
-):
+def get_stock_summary(warehouse, start=0, item_code=None, item_group=None):
 	frappe.has_permission("Warehouse", doc=warehouse, throw=True)
 
 	if item_code:

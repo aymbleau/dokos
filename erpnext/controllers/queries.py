@@ -365,7 +365,15 @@ def get_project_name(
 			list_filters.append(["customer", "in", [filters.get("customer"), ""]])
 
 		if filters.get("company"):
-			list_filters.append(["company", "=", filters.get("company")])
+			qb_filter_and_conditions.append(proj.company == filters.get("company"))
+
+	qb_filter_and_conditions.append(proj.status.notin(["Completed", "Cancelled", "On hold"]))
+
+	q = qb.from_(proj)
+
+	fields = get_fields(doctype, ["name", "project_name"])
+	for x in fields:
+		q = q.select(proj[x])
 
 	# don't consider 'customer' and 'status' fields for pattern search, as they must be exactly matched
 	# permlevel fields go too: get_list refuses to filter on one, failing the whole call.

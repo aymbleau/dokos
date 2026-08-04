@@ -93,7 +93,15 @@ class StockSettings(Document):
 			make_mandatory=0,
 		)
 
-		self.update_barcode_field_visibility()
+		# show/hide barcode field
+		for name in ["barcode", "barcodes", "scan_barcode"]:
+			frappe.make_property_setter(
+				{"fieldname": name, "property": "hidden", "value": 0 if self.show_barcode_field else 1},
+				validate_fields_for_doctype=False,
+			)
+
+		self.validate_warehouses()
+		self.validate_over_delivery_receipt_allowance()
 		self.validate_serial_and_batch_no_settings()
 		self.cant_change_valuation_method()
 		self.validate_clean_description_html()
@@ -105,20 +113,9 @@ class StockSettings(Document):
 		self.change_precision_for_stock_entry()
 		self.validate_do_not_use_batchwise_valuation()
 
-	def update_barcode_field_visibility(self):
-		if not self.has_value_changed("show_barcode_field"):
-			return
-
-		for doctype, fieldname in get_transaction_barcode_fields():
-			frappe.make_property_setter(
-				{
-					"doctype": doctype,
-					"fieldname": fieldname,
-					"property": "hidden",
-					"value": 0 if self.show_barcode_field else 1,
-				},
-				validate_fields_for_doctype=False,
-			)
+	def validate_over_delivery_receipt_allowance(self):
+		if not self.over_delivery_receipt_allowance:
+			self.role_allowed_to_over_deliver_receive = None
 
 	def validate_do_not_use_batchwise_valuation(self):
 		doc_before_save = self.get_doc_before_save()

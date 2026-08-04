@@ -2,7 +2,6 @@
 # See license.txt
 
 from contextlib import contextmanager
-from unittest.mock import patch
 
 import frappe
 from frappe.utils import nowdate

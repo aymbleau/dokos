@@ -15,18 +15,13 @@ from frappe.utils.data import add_days, flt, getdate, global_date_format, nowdat
 from erpnext.accounts.doctype.subscription.subscription_plans_manager import (
 	SubscriptionPlansManager,
 )
-from erpnext.accounts.doctype.subscription.subscription_state_manager import (
-	SubscriptionPeriod,
-	SubscriptionStateManager,
-)
-from erpnext.accounts.doctype.subscription.subscription_transaction import (
-	SubscriptionInvoiceGenerator,
-	SubscriptionPaymentEntryGenerator,
-	SubscriptionPaymentRequestGenerator,
-	SubscriptionSalesOrderGenerator,
-	get_dimension_fields,
-)
-from erpnext.accounts.party import get_default_contact
+from erpnext.accounts.doctype.subscription_plan.subscription_plan import get_plan_rate
+from erpnext.stock.doctype.item.item import get_item_defaults
+
+
+class InvoiceCancelled(frappe.ValidationError):
+	pass
+
 
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
@@ -753,10 +748,43 @@ def get_credited_orders_of_future_periods(doc: SalesInvoice) -> list[str]:
 	if not credited_orders:
 		return []
 
-	period_starts = frappe.get_all(
-		"Sales Order", filters={"name": ("in", credited_orders)}, pluck="from_date"
-	)
-	if not all(start and getdate(start) > getdate(nowdate()) for start in period_starts):
-		return []
+
+@frappe.whitelist()
+def get_plan_dimensions(
+	plan: str, company: str | None = None, party_type: str | None = None
+) -> dict[str, str]:
+	"""Resolve a plan's accounting dimensions, falling back to the plan item's company defaults."""
+	plan_doc = frappe.get_cached_doc("Subscription Plan", plan)
+
+	dimensions = {}
+	for dimension in ["cost_center", *get_accounting_dimensions()]:
+		value = plan_doc.get(dimension) or get_item_dimension(plan_doc.item, dimension, company, party_type)
+		if value:
+			dimensions[dimension] = value
+
+	return dimensions
+
+
+def get_item_dimension(
+	item_code: str, dimension: str, company: str | None, party_type: str | None
+) -> str | None:
+	if not company:
+		return None
+
+	item_defaults = get_item_defaults(item_code, company)
+	if dimension != "cost_center":
+		return item_defaults.get(dimension)
+
+	selling = item_defaults.get("selling_cost_center")
+	buying = item_defaults.get("buying_cost_center")
+	if party_type == "Supplier":
+		return buying or selling
+	return selling or buying
+
+
+def process_all(subscription: list, posting_date: DateTimeLikeObject | None = None) -> None:
+	"""
+	Task to updates the status of all `Subscription` apart from those that are cancelled
+	"""
 
 	return credited_orders

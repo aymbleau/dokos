@@ -90,13 +90,14 @@ def get_warehouse_account(warehouse, warehouse_account=None, *, raise_error=True
 		account = get_company_default_inventory_account(warehouse.company)
 
 	if not account and warehouse.company:
-		if stock_accounts is None:
-			stock_accounts = get_company_stock_accounts(warehouse.company)
+		inventory_accounts = frappe.get_all(
+			"Account", {"account_type": "Stock", "is_group": 0, "company": warehouse.company}, pluck="name"
+		)
 
-		if len(stock_accounts) == 1:
-			account = stock_accounts[0]
+		if len(inventory_accounts) == 1:
+			account = inventory_accounts[0]
 
-	if raise_error and not account and warehouse.company and not warehouse.is_group:
+	if not account and warehouse.company and not warehouse.is_group:
 		frappe.throw(
 			_("Please set Account in Warehouse {0} or Default Inventory Account in Company {1}").format(
 				warehouse.name, warehouse.company
