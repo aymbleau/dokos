@@ -306,20 +306,49 @@ frappe.ui.form.on("Journal Entry", {
 	},
 
 	from_template: function (frm) {
-		if (frm.doc.from_template) {
-			frappe.db.get_doc("Journal Entry Template", frm.doc.from_template).then((doc) => {
-				frappe.model.clear_table(frm.doc, "accounts");
-				frm.set_value({
-					company: doc.company,
-					voucher_type: doc.voucher_type,
-					naming_series: doc.naming_series,
-					is_opening: doc.is_opening,
-					multi_currency: doc.multi_currency,
-					accounting_journal: doc.accounting_journal,
-				});
-				update_jv_details(frm.doc, doc.accounts);
+		if (!frm.doc.from_template) return;
+
+		return frappe.db.get_doc("Journal Entry Template", frm.doc.from_template).then((template) => {
+			frappe.model.clear_table(frm.doc, "accounts");
+
+			const values = {
+				voucher_type: template.voucher_type,
+				naming_series: template.naming_series,
+				is_opening: template.is_opening,
+				multi_currency: template.multi_currency,
+			};
+			// @dokos: only touch company when it actually changes — its handler kicks off an
+			// asynchronous set_accounting_journal that would overwrite the template's journal.
+			if (template.company !== frm.doc.company) {
+				values.company = template.company;
+			}
+
+			return frm.set_value(values).then(() => {
+				// @dokos: map the template's default amounts onto the entry's own fields
+				update_jv_details(
+					frm.doc,
+					(template.accounts || []).map((row) => {
+						const { default_debit, default_credit, ...rest } = row;
+						return {
+							...rest,
+							debit_in_account_currency: default_debit,
+							credit_in_account_currency: default_credit,
+						};
+					})
+				);
+
+				// @dokos: set the journal LAST, then fan it out to the rows created above —
+				// accounts_add does not copy accounting_journal by itself on an existing row,
+				// and the header handler only fires on a change, which has already happened by
+				// the time the rows are added.
+				if (template.accounting_journal) {
+					frm.set_value("accounting_journal", template.accounting_journal);
+					frm.trigger("accounting_journal");
+				}
+
+				frm.cscript.update_totals(frm.doc);
 			});
-		}
+		});
 	},
 
 	accounting_journal: function (frm) {
@@ -507,6 +536,14 @@ erpnext.accounts.JournalEntry = class JournalEntry extends frappe.ui.form.Contro
 					row.exchange_rate = d.exchange_rate;
 				}
 			});
+		}
+
+		// @dokos: inherit the header accounting journal. The `accounting_journal` handler only
+		// fans out on a CHANGE, so any row added afterwards was left journal-less — and
+		// validate_accounting_journals() then sees {journal, undefined}, which throws when
+		// Accounts Settings.force_unique_journal_in_transaction is on.
+		if (!row.accounting_journal && doc.accounting_journal) {
+			row.accounting_journal = doc.accounting_journal;
 		}
 
 		// set difference

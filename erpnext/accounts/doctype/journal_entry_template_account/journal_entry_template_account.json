@@ -8,6 +8,9 @@
   "account",
   "party_type",
   "party",
+  "default_debit",
+  "default_credit",
+  "user_remark",
   "accounting_dimensions_section",
   "cost_center",
   "dimension_col_break",
@@ -57,6 +60,25 @@
   {
    "fieldname": "dimension_col_break",
    "fieldtype": "Column Break"
+  },
+  {
+   "description": "Pre-filled as the debit amount when the template is applied.",
+   "fieldname": "default_debit",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Default Debit"
+  },
+  {
+   "description": "Pre-filled as the credit amount when the template is applied.",
+   "fieldname": "default_credit",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Default Credit"
+  },
+  {
+   "fieldname": "user_remark",
+   "fieldtype": "Small Text",
+   "label": "User Remark"
   }
  ],
  "istable": 1,
