@@ -275,20 +275,7 @@ class FECImport(Document):
 		)  # type: ignore
 
 	def get_account_type(self, account_number) -> str | None:
-		if cint(account_number[:3]) in range(400, 409):
-			return "Payable"
-
-		elif cint(account_number[:3]) in range(410, 419):
-			return "Receivable"
-
-		elif cint(account_number[:3]) == 512:
-			return "Bank"
-
-		elif cint(account_number[:2]) == 53:
-			return "Cash"
-
-		elif cint(account_number[:2]) == 10:
-			return "Equity"
+		return get_account_type_from_number(account_number)
 
 	@frappe.whitelist()
 	def auto_reconcile_entries(self):
@@ -536,3 +523,25 @@ def hash_line(data):
 	sha = hashlib.sha256()
 	sha.update(frappe.safe_encode(str(data)))
 	return sha.hexdigest()
+
+
+def get_account_type_from_number(account_number) -> str | None:
+	"""Infer an Account type from a French chart-of-accounts number.
+
+	Module-level so other importers of French accounting data — the MyUnisoft chart
+	reconciliation, for instance — classify accounts exactly the way the FEC import does.
+	"""
+	if cint(account_number[:3]) in range(400, 409):
+		return "Payable"
+
+	elif cint(account_number[:3]) in range(410, 419):
+		return "Receivable"
+
+	elif cint(account_number[:3]) == 512:
+		return "Bank"
+
+	elif cint(account_number[:2]) == 53:
+		return "Cash"
+
+	elif cint(account_number[:2]) == 10:
+		return "Equity"

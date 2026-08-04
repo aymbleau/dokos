@@ -1,0 +1,164 @@
+// Copyright (c) 2026, Dokos SAS and Contributors
+// License: GNU General Public License v3. See license.txt
+
+frappe.ui.form.on("MyUnisoft Connection", {
+	refresh(frm) {
+		if (frm.is_new()) return;
+
+		frm.add_custom_button(__("Test connection"), () => test_connection(frm), __("Connection"));
+		frm.add_custom_button(__("Fetch society"), () => fetch_society(frm), __("Connection"));
+
+		frm.add_custom_button(__("Sync journals"), () => sync_journals(frm), __("Setup"));
+		frm.add_custom_button(__("Create exercices"), () => create_exercices(frm), __("Setup"));
+		frm.add_custom_button(
+			__("Reconcile chart of accounts"),
+			() =>
+				frappe.set_route("query-report", "MyUnisoft Chart of Accounts Reconciliation", {
+					company: frm.doc.company,
+				}),
+			__("Setup")
+		);
+
+		frm.trigger("show_health_indicator");
+	},
+
+	show_health_indicator(frm) {
+		const status = frm.doc.last_health_status;
+		if (!status || status === "unknown") return;
+
+		frm.dashboard.set_headline_safe(
+			`<span class="indicator ${status === "ok" ? "green" : "red"}">${frappe.utils.escape_html(
+				frm.doc.last_health_message || status
+			)}</span>`
+		);
+	},
+});
+
+function test_connection(frm) {
+	frappe.call({
+		method: "erpnext.regional.france.integrations.myunisoft.connection.test_connection",
+		args: { company: frm.doc.company },
+		freeze: true,
+		freeze_message: __("Contacting MyUnisoft…"),
+		callback(r) {
+			if (!r.message) return;
+			const ok = r.message.status === "ok";
+			frappe.msgprint({
+				title: ok ? __("Connection successful") : __("Connection failed"),
+				indicator: ok ? "green" : "red",
+				message: frappe.utils.escape_html(r.message.message || ""),
+			});
+			frm.reload_doc();
+		},
+	});
+}
+
+function fetch_society(frm) {
+	frappe.call({
+		method: "erpnext.regional.france.integrations.myunisoft.connection.fetch_society",
+		args: { company: frm.doc.company },
+		freeze: true,
+		freeze_message: __("Fetching the MyUnisoft folder…"),
+		callback(r) {
+			if (!r.message) return;
+			const society = r.message;
+			const rows = [
+				[__("Name"), society.name],
+				[__("SIRET"), society.siret],
+				[__("Society ID"), society.society_id],
+				[__("Establishment ID"), society.etablissement_id],
+			];
+			// Only worth mentioning secondary establishments when there are any: a
+			// single-establishment folder simply books against the main one.
+			if (society.secondary_establishments && society.secondary_establishments.length) {
+				rows.push([
+					__("Secondary establishments"),
+					society.secondary_establishments.map((e) => `${e.id} — ${e.name}`).join("<br>"),
+				]);
+			}
+			frappe.msgprint({
+				title: __("MyUnisoft folder"),
+				indicator: "blue",
+				message: rows
+					.map(
+						([label, value]) =>
+							`<b>${label}</b>: ${frappe.utils.escape_html(String(value ?? "—"))}`
+					)
+					.join("<br>"),
+			});
+			frm.reload_doc();
+		},
+	});
+}
+
+function sync_journals(frm) {
+	frappe.call({
+		method: "erpnext.regional.france.integrations.myunisoft.mapping.sync_journals",
+		args: { company: frm.doc.company },
+		freeze: true,
+		freeze_message: __("Reading the MyUnisoft journals…"),
+		callback(r) {
+			if (!r.message) return;
+			const { added, skipped } = r.message;
+			let message = `${__("Mapped")}: ${added.length}`;
+
+			// Unmapped journals are the normal case, not a failure: MyUnisoft journal codes
+			// are free-form and the standard purchase/sales journals often ship blocked.
+			if (skipped.length) {
+				const lines = skipped.map((s) => {
+					const reason =
+						s.reason === "blocked"
+							? __("the matching MyUnisoft journal is blocked")
+							: __("no unambiguous match");
+					const options = (s.candidates || [])
+						.map(
+							(c) => `${c.code} (${c.diary_type_code})${c.blocked ? " — " + __("blocked") : ""}`
+						)
+						.join(", ");
+					return `<li><b>${frappe.utils.escape_html(s.accounting_journal)}</b>: ${reason}${
+						options
+							? `<br><small>${__("Candidates")}: ${frappe.utils.escape_html(options)}</small>`
+							: ""
+					}</li>`;
+				});
+				message += `<br><br>${__("Map these by hand:")}<ul>${lines.join("")}</ul>`;
+			}
+
+			frappe.msgprint({
+				title: __("Journals"),
+				indicator: skipped.length ? "orange" : "green",
+				message,
+			});
+			frm.reload_doc();
+		},
+	});
+}
+
+function create_exercices(frm) {
+	frappe.confirm(
+		__("Create a MyUnisoft exercice for each fiscal year that has postings but no exercice?"),
+		() => {
+			frappe.call({
+				method: "erpnext.regional.france.integrations.myunisoft.mapping.create_missing_exercices",
+				args: { company: frm.doc.company },
+				freeze: true,
+				freeze_message: __("Creating exercices…"),
+				callback(r) {
+					if (!r.message) return;
+					const { created, failed } = r.message;
+					frappe.msgprint({
+						title: __("Exercices"),
+						indicator: failed.length ? "orange" : "green",
+						message:
+							`${__("Created")}: ${created.length ? created.join(", ") : __("none")}` +
+							(failed.length
+								? `<br>${__("Failed")}: <pre>${frappe.utils.escape_html(
+										JSON.stringify(failed, null, 2)
+								  )}</pre>`
+								: ""),
+					});
+				},
+			});
+		}
+	);
+}
