@@ -791,6 +791,9 @@ def make_reverse_gl_entries(
 
 	immutable_ledger_enabled = is_immutable_ledger_enabled()
 
+	# @dokos: stored GL rows always carry a name; a map the caller just built never does.
+	caller_built_map = bool(gl_entries) and any(not entry.get("name") for entry in gl_entries)
+
 	if not gl_entries:
 		gl_entry = frappe.qb.DocType("GL Entry")
 		gl_entries = (
@@ -803,6 +806,16 @@ def make_reverse_gl_entries(
 		).run(as_dict=1)
 
 	if gl_entries:
+		# @dokos: entries read from the ledger mirror a voucher already validated on submission,
+		# but a map the caller built has never been checked -- this path skips
+		# process_gl_map/save_entries entirely. Without this guard an unbalanced map is written
+		# straight to the ledger, one line at a time, and only surfaces much later in the FEC.
+		# Deliberately not applied to stored rows: a legacy voucher that is already unbalanced
+		# must still be cancellable, and appending a round-off line to stored rows would strip
+		# the names the is_cancelled update below relies on.
+		if caller_built_map:
+			process_debit_credit_difference(gl_entries)
+
 		if cancel_payment_ledger_entries:  # @dokos
 			create_payment_ledger_entry(
 				gl_entries,
