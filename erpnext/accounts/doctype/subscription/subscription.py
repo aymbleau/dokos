@@ -121,11 +121,22 @@ class Subscription(Document):
 	def on_update(self) -> None:
 		self.set_customer_status()
 
-	def validate_trial_period(self) -> None:
-		if (
-			self.trial_period_end
-			and self.current_invoice_start
-			and getdate(self.trial_period_end) >= getdate(self.current_invoice_start)  # type: ignore
+	def set_subscription_status(self, posting_date: DateTimeLikeObject | None = None) -> None:
+		"""
+		Sets the status of the `Subscription`
+		"""
+		if self.status == STATUS_CANCELLED:
+			return
+
+		self._set_current_invoice_dates()
+		if self.is_trialling():
+			self.status = STATUS_TRIALING
+		elif self.is_fully_refunded() and self.has_outstanding_invoice():
+			self.status = STATUS_REFUNDED
+		elif (
+			not self.has_outstanding_invoice()
+			and self.end_date
+			and getdate(posting_date) > getdate(self.end_date)
 		):
 			frappe.throw(_("Trial end date cannot be after the current invoice start date."))
 
@@ -399,6 +410,39 @@ def process_all() -> None:
 		subscription.process()
 		if not frappe.in_test:
 			frappe.db.commit()
+
+	@frappe.whitelist()
+	def process(self, posting_date: DateTimeLikeObject | None = None) -> bool:
+		"""
+		To be called by task periodically. It checks the subscription and takes appropriate action
+		as need be. It calls either of these methods depending the `Subscription` status:
+		1. `process_for_active`
+		2. `process_for_past_due`
+		"""
+		if not self.is_current_invoice_generated(
+			self.next_billing_period_start, self.next_billing_period_end
+		) and self.can_generate_new_invoice(posting_date):
+			self.generate_invoice(posting_date=posting_date)
+			if self.end_date:
+				next_start = add_days(self.next_billing_period_end, 1)
+
+				if getdate(next_start) > getdate(self.end_date):
+					if self.cancel_at_period_end:
+						self.cancel_subscription()
+					else:
+						self.set_subscription_status(posting_date=posting_date)
+
+					self.save()
+					return
+			self.update_subscription_period(add_days(self.next_billing_period_end, 1))
+		elif posting_date and getdate(posting_date) > getdate(self.next_billing_period_end):
+			self.update_subscription_period()
+
+		if self.cancel_at_period_end and (
+			getdate(posting_date) >= getdate(self.next_billing_period_end)
+			or (self.end_date and getdate(posting_date) >= getdate(self.end_date))
+		):
+			self.cancel_subscription()
 
 
 @frappe.whitelist()
