@@ -1,0 +1,337 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:company",
+ "beta": 1,
+ "creation": "2026-08-03 16:00:00.000000",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "connection_tab",
+  "company",
+  "enabled",
+  "column_break_conn",
+  "base_url",
+  "access_type",
+  "credentials_section",
+  "api_token",
+  "third_party_secret",
+  "column_break_cred",
+  "myunisoft_society_id",
+  "etablissement_id",
+  "health_section",
+  "last_health_status",
+  "last_health_check",
+  "last_health_message",
+  "push_tab",
+  "enable_sync",
+  "sync_from_date",
+  "push_attachments",
+  "column_break_push",
+  "push_opening_entries",
+  "use_auxiliary_accounts_for_parties",
+  "last_sync_section",
+  "last_sync_at",
+  "last_sync_summary",
+  "reconciliation_tab",
+  "enable_reconciliation",
+  "reconciliation_frequency",
+  "reconciliation_tolerance",
+  "column_break_reco",
+  "notify_on_discrepancy",
+  "last_reconciliation_section",
+  "last_reconciliation_at",
+  "last_reconciliation_status",
+  "last_reconciliation_difference",
+  "mappings_tab",
+  "journal_mappings",
+  "account_mapping_section",
+  "account_mappings"
+ ],
+ "fields": [
+  {
+   "fieldname": "connection_tab",
+   "fieldtype": "Tab Break",
+   "label": "Connection"
+  },
+  {
+   "description": "One MyUnisoft production folder (dossier) per company.",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "column_break_conn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "https://api.myunisoft.fr/api/v1",
+   "fieldname": "base_url",
+   "fieldtype": "Data",
+   "label": "Base URL",
+   "reqd": 1
+  },
+  {
+   "default": "Société",
+   "description": "A Société key is restricted to one folder. A Cabinet key covers a whole schema and requires the society id to be sent with every request.",
+   "fieldname": "access_type",
+   "fieldtype": "Select",
+   "label": "Access Type",
+   "options": "Société\nCabinet",
+   "reqd": 1
+  },
+  {
+   "fieldname": "credentials_section",
+   "fieldtype": "Section Break",
+   "label": "Credentials"
+  },
+  {
+   "description": "JWT generated from Paramètres > Connecteurs in MyUnisoft. Sent as a Bearer token.",
+   "fieldname": "api_token",
+   "fieldtype": "Password",
+   "label": "API Token",
+   "reqd": 1
+  },
+  {
+   "description": "Partner secret issued by MyUnisoft, sent as the X-Third-Party-Secret header. Shared by every connection of a given partner.",
+   "fieldname": "third_party_secret",
+   "fieldtype": "Password",
+   "label": "Third Party Secret",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_cred",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Filled by \"Fetch Society\".",
+   "fieldname": "myunisoft_society_id",
+   "fieldtype": "Int",
+   "label": "MyUnisoft Society ID",
+   "read_only": 1
+  },
+  {
+   "description": "Establishment the entries are booked against. Defaults to the society id when the folder has no secondary establishment.",
+   "fieldname": "etablissement_id",
+   "fieldtype": "Int",
+   "label": "Establishment ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "health_section",
+   "fieldtype": "Section Break",
+   "label": "Health"
+  },
+  {
+   "default": "unknown",
+   "fieldname": "last_health_status",
+   "fieldtype": "Select",
+   "label": "Last Health Status",
+   "options": "unknown\nok\nerror",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_health_check",
+   "fieldtype": "Datetime",
+   "label": "Last Health Check",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_health_message",
+   "fieldtype": "Small Text",
+   "label": "Last Health Message",
+   "read_only": 1
+  },
+  {
+   "fieldname": "push_tab",
+   "fieldtype": "Tab Break",
+   "label": "Push"
+  },
+  {
+   "default": "0",
+   "description": "Push validated entries to MyUnisoft on the daily scheduler.",
+   "fieldname": "enable_sync",
+   "fieldtype": "Check",
+   "label": "Enable Scheduled Push"
+  },
+  {
+   "description": "Hard floor: entries posted before this date are never exported.",
+   "fieldname": "sync_from_date",
+   "fieldtype": "Date",
+   "label": "Sync From Date",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "description": "Attach the source documents (supplier invoice scans, sales invoice PDFs) to the MyUnisoft entry.",
+   "fieldname": "push_attachments",
+   "fieldtype": "Check",
+   "label": "Push Attachments"
+  },
+  {
+   "fieldname": "column_break_push",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "When previous exercice is closed",
+   "description": "MyUnisoft opening entries cannot be modified or deleted once created (ECR26/ECR31), so only push figures that are final.",
+   "fieldname": "push_opening_entries",
+   "fieldtype": "Select",
+   "label": "Push Opening Entries",
+   "options": "Never\nWhen previous exercice is closed\nAlways (provisional)"
+  },
+  {
+   "default": "1",
+   "description": "Book party lines on a third-party sub-account derived from the party name instead of the collective account.",
+   "fieldname": "use_auxiliary_accounts_for_parties",
+   "fieldtype": "Check",
+   "label": "Use Auxiliary Accounts For Parties"
+  },
+  {
+   "fieldname": "last_sync_section",
+   "fieldtype": "Section Break",
+   "label": "Last Push"
+  },
+  {
+   "fieldname": "last_sync_at",
+   "fieldtype": "Datetime",
+   "label": "Last Push At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_sync_summary",
+   "fieldtype": "Small Text",
+   "label": "Last Push Summary",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reconciliation_tab",
+   "fieldtype": "Tab Break",
+   "label": "Reconciliation"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_reconciliation",
+   "fieldtype": "Check",
+   "label": "Enable Scheduled Reconciliation"
+  },
+  {
+   "default": "Monthly",
+   "fieldname": "reconciliation_frequency",
+   "fieldtype": "Select",
+   "label": "Frequency",
+   "options": "Daily\nWeekly\nMonthly"
+  },
+  {
+   "default": "0.01",
+   "description": "Absolute difference below which an account is considered reconciled.",
+   "fieldname": "reconciliation_tolerance",
+   "fieldtype": "Currency",
+   "label": "Tolerance"
+  },
+  {
+   "fieldname": "column_break_reco",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Comma-separated recipients. Notified only when the reconciliation is not balanced.",
+   "fieldname": "notify_on_discrepancy",
+   "fieldtype": "Small Text",
+   "label": "Notify On Discrepancy"
+  },
+  {
+   "fieldname": "last_reconciliation_section",
+   "fieldtype": "Section Break",
+   "label": "Last Reconciliation"
+  },
+  {
+   "fieldname": "last_reconciliation_at",
+   "fieldtype": "Datetime",
+   "label": "Last Reconciliation At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_reconciliation_status",
+   "fieldtype": "Select",
+   "label": "Last Reconciliation Status",
+   "options": "\nBalanced\nDiscrepancies\nError",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_reconciliation_difference",
+   "fieldtype": "Currency",
+   "label": "Last Total Difference",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mappings_tab",
+   "fieldtype": "Tab Break",
+   "label": "Mappings"
+  },
+  {
+   "description": "Filled by \"Sync Journals\". A blocked MyUnisoft journal cannot receive entries and is rejected on save.",
+   "fieldname": "journal_mappings",
+   "fieldtype": "Table",
+   "label": "Journal Mappings",
+   "options": "MyUnisoft Journal Mapping"
+  },
+  {
+   "fieldname": "account_mapping_section",
+   "fieldtype": "Section Break",
+   "label": "Account Mappings"
+  },
+  {
+   "description": "Overrides the account number derived from the Dokos account number, and caches the MyUnisoft account id. Filled by \"Sync Chart of Accounts\".",
+   "fieldname": "account_mappings",
+   "fieldtype": "Table",
+   "label": "Account Mappings",
+   "options": "MyUnisoft Account Mapping"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-08-03 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Regional",
+ "name": "MyUnisoft Connection",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
