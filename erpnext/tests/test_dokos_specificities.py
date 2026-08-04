@@ -364,6 +364,20 @@ Journal Entry client refactor (PR #56141) — JS-only @dokos accounting-journal 
 - accounting_journal link queries scoped to company (header + rows)            -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
 - from_template copies the template's accounting_journal                       -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
 
+Journal Entry ledger UX layer — a PARALLEL entry screen on a leading "Data Entry" tab.
+None of this leaves a marker inside a .json, so a form-builder save or a doctype re-import
+drops it silently; the guards read the JSON from disk and assert field ORDER, not presence.
+- journal_entry.json opens with je_ux_tab / je_ux_html / details_tab (dropping
+  details_tab alone would pull every native field into the overlay tab)       -> HERE (TestDokosJournalEntryLedgerUX)
+- journal_entry_account.json keeps `project` inside the dimensions section     -> HERE (TestDokosJournalEntryLedgerUX)
+- Journal Entry Template keeps description / icon / color (gallery cards)      -> HERE (TestDokosJournalEntryLedgerUX)
+- Journal Entry Template Account keeps default_debit / default_credit / user_remark -> HERE (TestDokosJournalEntryLedgerUX)
+- from_template sets company only when it changes, maps the default amounts and
+  re-fans the journal onto the rows it just added                              -> HERE (TestDokosJournalEntryLedgerUX)
+- the overlay stays hooked via doctype_js + its SCSS import, and declares no
+  module-scope binding (a doctype_js file is a classic script: a top-level
+  `const` leaks into global scope and a duplicate kills both scripts)          -> HERE (TestDokosJournalEntryLedgerUX)
+
 Postgres portability fixes (PR #56251)
 - item heatmap test keeps a day of upper-bound slack (deviates from upstream's
   bare `<= now`; timezone-stable on Postgres)                                  -> inline # @dokos in stock/doctype/item/test_item.py
@@ -531,6 +545,7 @@ from erpnext.tests.dokos_specificities.infra import (
 	TestDokosCompanyFranceRegionalReset,
 	TestDokosUnreconcileTestHelper,
 )
+from erpnext.tests.dokos_specificities.journal_entry_ux import TestDokosJournalEntryLedgerUX
 from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosBomRmCostBaseRatePersist,
 	TestDokosQuickStockEntryRollback,
@@ -644,6 +659,7 @@ __all__ = [
 	"TestDokosIgnorePricingRuleFlag",
 	"TestDokosInterBankTransferAccount",
 	"TestDokosItemPricingDashboard",
+	"TestDokosJournalEntryLedgerUX",
 	"TestDokosJournalEntryServiceExtraction",
 	"TestDokosMapperArgsSlot",
 	"TestDokosMapperSpecificities",
