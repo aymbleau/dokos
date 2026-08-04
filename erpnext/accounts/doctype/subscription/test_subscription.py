@@ -95,7 +95,10 @@ class TestSubscription(ERPNextTestSuite):
 		item.save()
 
 	def tearDown(self) -> None:
-		frappe.flags.current_date = today()
+		# Clear the override rather than pinning it to today(): a pinned value freezes nowdate() for
+		# every later test in the same worker, so a run crossing midnight sees documents dated with
+		# today() rejected as "future" against the stale nowdate().
+		frappe.flags.current_date = None
 		super().tearDown()
 
 	def test_period_update_with_trial(self):
