@@ -19,6 +19,8 @@ frappe.ui.form.on("MyUnisoft Connection", {
 			__("Setup")
 		);
 
+		frm.add_custom_button(__("Preview export"), () => preview_export(frm), __("Export"));
+
 		frm.trigger("show_health_indicator");
 	},
 
@@ -131,6 +133,77 @@ function sync_journals(frm) {
 			});
 			frm.reload_doc();
 		},
+	});
+}
+
+function preview_export(frm) {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Preview export"),
+		fields: [
+			{
+				fieldname: "from_date",
+				label: __("From date"),
+				fieldtype: "Date",
+				reqd: 1,
+				default: frappe.datetime.month_start(),
+			},
+			{
+				fieldname: "to_date",
+				label: __("To date"),
+				fieldtype: "Date",
+				reqd: 1,
+				default: frappe.datetime.month_end(),
+			},
+		],
+		primary_action_label: __("Preview"),
+		primary_action(values) {
+			dialog.hide();
+			frappe.call({
+				method: "erpnext.regional.france.integrations.myunisoft.exporter.preview_export",
+				args: { company: frm.doc.company, ...values },
+				freeze: true,
+				freeze_message: __("Building the export…"),
+				callback(r) {
+					if (r.message) show_preview(r.message);
+				},
+			});
+		},
+	});
+	dialog.show();
+}
+
+function show_preview(preview) {
+	const counters = [
+		[__("Ready to push"), preview.ready, "green"],
+		[__("Blocked"), preview.blocked, "red"],
+		[__("Skipped"), preview.skipped, "orange"],
+		[__("Total entries"), preview.total, "blue"],
+	]
+		.map(
+			([label, value, colour]) =>
+				`<li><span class="indicator ${colour}">${label}: <b>${value}</b></span></li>`
+		)
+		.join("");
+
+	// Problems are grouped by cause rather than listed per entry: a misconfiguration
+	// usually hits hundreds of entries with the same message.
+	const problems = (preview.problems || [])
+		.map(
+			(p) =>
+				`<li><b>${frappe.utils.escape_html(p.code)}</b> (${p.severity}) — ${p.count}<br>` +
+				`<small>${p.examples.map(frappe.utils.escape_html).join("<br>")}</small></li>`
+		)
+		.join("");
+
+	frappe.msgprint({
+		title: __("Preview export"),
+		indicator: preview.blocked ? "red" : "green",
+		message:
+			`<ul>${counters}</ul>` +
+			(problems ? `<hr><b>${__("Problems")}</b><ul>${problems}</ul>` : "") +
+			`<hr><small>${__("Accounts referenced")}: ${
+				(preview.referenced_account_numbers || []).length
+			}</small>`,
 	});
 }
 
