@@ -434,20 +434,29 @@ class MyUnisoftClient:
 
 	def balance(
 		self,
-		start_date: str,
-		end_date: str,
+		start_date: str | None = None,
+		end_date: str | None = None,
 		exercice_id: int | None = None,
 		class_accounts: tuple[str, ...] = ALL_ACCOUNT_CLASSES,
 	) -> list[dict]:
 		"""Account balances as ``SUM(debit - credit)`` over a window of at most 12 months.
 
+		The window is given **either** as a date range **or** as an exercice id, never both:
+		sending both is rejected with ``querystring/startDate must NOT be valid``. Dates win
+		when both are supplied, since a reconciliation needs an arbitrary cut-off rather
+		than a whole exercice.
+
 		``classAccount`` is mandatory and repeatable, so it is encoded by hand rather than
 		through the ``params`` dict. MyUnisoft excludes ``OD_EXC`` (extra-accounting)
 		journals from these figures.
 		"""
-		query = [("version", MAD_VERSION), ("startDate", start_date), ("endDate", end_date)]
-		if exercice_id:
+		query = [("version", MAD_VERSION)]
+		if start_date and end_date:
+			query.extend([("startDate", start_date), ("endDate", end_date)])
+		elif exercice_id:
 			query.append(("idExercice", str(exercice_id)))
+		else:
+			frappe.throw(_("A date range or an exercice id is required to read MyUnisoft balances."))
 		query.extend(("classAccount", value) for value in class_accounts)
 		return self._request("GET", f"/mad/balance?{urlencode(query)}") or []
 
