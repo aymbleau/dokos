@@ -263,6 +263,7 @@ Projects
 Structural guards (cheap signals that would have caught the original drops)
 - general_ledger re-exports the accounting-journal fallback  -> HERE (TestDokosStructuralGuards)
 - make_reverse_gl_entries binds accounting_number before use  -> HERE (TestDokosStructuralGuards)
+- make_reverse_gl_entries balance-checks a supplied gl_map    -> HERE (TestDokosStructuralGuards)
 - weekly scheduler keeps cash-flow snapshot job (PR #56637)   -> HERE (TestDokosStructuralGuards)
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields         -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier @dokos schema fields/tabs present        -> HERE (TestDokosStructuralGuards)

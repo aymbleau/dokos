@@ -156,6 +156,23 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		)
 		self.assertGreater(use_at, assign_at, "accounting_number used before it is assigned")
 
+	def test_make_reverse_gl_entries_validates_caller_supplied_map(self):
+		# @dokos: make_gl_entries(cancel=True) hands straight over to make_reverse_gl_entries,
+		# skipping process_gl_map/save_entries -- so process_debit_credit_difference never runs
+		# on that path. A caller that builds its own gl_map (Expense Claim does) can therefore
+		# write an unbalanced voucher one line at a time, with no error. That happened: the
+		# cancellation of an expense claim carrying included VAT went out 8.16 EUR, invisible in
+		# every report (is_cancelled=1) and only surfacing as an unbalanced FEC months later.
+		from erpnext.accounts.general_ledger import make_reverse_gl_entries
+
+		source = inspect.getsource(make_reverse_gl_entries)
+		self.assertIn(
+			"process_debit_credit_difference",
+			source,
+			"@dokos: make_reverse_gl_entries must balance-check a caller-supplied gl_map; "
+			"nothing else validates the cancel path.",
+		)
+
 	def test_set_exchange_gain_loss_subtracts_non_fx_deductions(self):
 		# @dokos: set_exchange_gain_loss() was rewritten (7aa73251e2) so the auto exchange
 		# gain/loss row absorbs only the *residual* FX difference remaining after every other
