@@ -85121,3 +85121,167 @@ msgstr "{} {} n'affecte pas le compte bancaire {}"
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:250
 msgid "← Back"
 msgstr "← Retour"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Accent colour of the template card in the gallery."
+msgstr "Couleur d'accent de la carte du modèle dans la galerie."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Accounting journal"
+msgstr "Journal comptable"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Add a first line to start recording this entry."
+msgstr "Ajoutez une première ligne pour commencer la saisie."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Add a line"
+msgstr "Ajouter une ligne"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Add to favourites"
+msgstr "Ajouter aux favoris"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Balance the difference"
+msgstr "Équilibrer l'écart"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Cost center"
+msgstr "Centre de coûts"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Create a template"
+msgstr "Créer un modèle"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Data Entry"
+msgstr "Saisie"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Default Credit"
+msgstr "Crédit par défaut"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Default Debit"
+msgstr "Débit par défaut"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Enter, from an amount field"
+msgstr "Entrée, depuis un champ de montant"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Entry type"
+msgstr "Type d'écriture"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Free entry"
+msgstr "Saisie libre"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Invoice or entry being settled"
+msgstr "Facture ou écriture à lettrer"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Journals: {0} — rows {1}."
+msgstr "Journaux : {0} — lignes {1}."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "More types…"
+msgstr "Plus de types…"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "No accounting journal"
+msgstr "Aucun journal comptable"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "No entry lines yet"
+msgstr "Aucune ligne d'écriture"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "No journal entry template yet"
+msgstr "Aucun modèle d'écriture"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "No line defined."
+msgstr "Aucune ligne définie."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "No template matches your search"
+msgstr "Aucun modèle ne correspond à votre recherche"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Out of balance by {0}"
+msgstr "Déséquilibré de {0}"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Outstanding: {0}"
+msgstr "Restant dû : {0}"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Party type and party"
+msgstr "Type de tiers et tiers"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Pick a journal"
+msgstr "Choisir un journal"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Pick a template to pre-fill the accounts, or go straight to free entry."
+msgstr "Choisissez un modèle pour pré-remplir les comptes, ou passez directement à la saisie libre."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Pre-filled as the credit amount when the template is applied."
+msgstr "Pré-rempli comme montant au crédit à l'application du modèle."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Pre-filled as the debit amount when the template is applied."
+msgstr "Pré-rempli comme montant au débit à l'application du modèle."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Reference type"
+msgstr "Type de référence"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Remove from favourites"
+msgstr "Retirer des favoris"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Remove this line"
+msgstr "Supprimer cette ligne"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Rows point at different accounting journals"
+msgstr "Les lignes pointent vers des journaux comptables différents"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Search a template…"
+msgstr "Rechercher un modèle…"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Shown under the title in the template gallery."
+msgstr "Affiché sous le titre dans la galerie de modèles."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Start from a template?"
+msgstr "Partir d'un modèle ?"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Submit entry"
+msgstr "Valider l'écriture"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Template “{0}” applied"
+msgstr "Modèle « {0} » appliqué"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "Templates pre-fill the accounts, the journal and the default amounts."
+msgstr "Les modèles pré-remplissent les comptes, le journal et les montants par défaut."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "This entry will be rejected on submission."
+msgstr "L'écriture sera refusée à la validation."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js
+msgid "{0} lines"
+msgstr "{0} lignes"

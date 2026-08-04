@@ -9,11 +9,14 @@
  "field_order": [
   "section_break_1",
   "template_title",
+  "description",
   "voucher_type",
   "accounting_journal",
   "naming_series",
   "column_break_3",
   "company",
+  "icon",
+  "color",
   "is_opening",
   "multi_currency",
   "section_break_3",
@@ -90,6 +93,23 @@
    "fieldtype": "Link",
    "label": "Accounting Journal",
    "options": "Accounting Journal"
+  },
+  {
+   "description": "Shown under the title in the template gallery.",
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "icon",
+   "fieldtype": "Icon",
+   "label": "Icon"
+  },
+  {
+   "description": "Accent colour of the template card in the gallery.",
+   "fieldname": "color",
+   "fieldtype": "Color",
+   "label": "Color"
   }
  ],
  "links": [

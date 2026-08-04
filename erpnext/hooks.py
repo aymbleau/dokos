@@ -40,6 +40,7 @@ web_include_icons = [
 doctype_js = {
 	"Address": "public/js/address.js",
 	"Sales Order": "public/js/sales_order_proforma.js",  # @dokos
+	"Journal Entry": "public/js/accounts/journal_entry_ledger.js",  # @dokos
 	"Communication": "public/js/communication.js",
 	"Newsletter": "public/js/newsletter.js",
 	"Payment Gateway": "public/js/payment_gateway.js",

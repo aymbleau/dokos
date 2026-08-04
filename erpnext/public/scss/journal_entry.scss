@@ -1,0 +1,412 @@
+// @dokos
+// Journal Entry ledger — layout for the dense entry screen rendered in the "Data Entry" tab.
+//
+// Deliberately short: pills, badges, alerts, buttons, popovers, skeletons and empty states
+// all come from the framework's Espresso components, already themed for light and dark. Only
+// the things no component covers live here — the line grid, the debit/credit balance bar and
+// the gallery layout. Every colour resolves to a desk CSS variable, so the screen tracks the
+// active theme with no hard-coded hex. Monetary figures use tabular-lining numerals so the
+// columns stay aligned as values recompute live.
+//
+// Do NOT override .es-* component internals here: drive them through their options
+// (variant / theme / size / css_class), or the next Dodock port breaks the rendering.
+
+.je-ledger {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 12px 0;
+
+	.je-alerts:empty {
+		display: none;
+	}
+
+	.je-alerts > * + * {
+		margin-top: 8px;
+	}
+}
+
+// ── context header ───────────────────────────────────────────────────────────
+.je-context {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px;
+	background: var(--fg-color);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+}
+
+.je-picker {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.je-picker-label {
+	min-width: 120px;
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+}
+
+.je-journal-code {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.je-context-fields {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+// Context-header fields size themselves; row fields must NOT — they live in fixed grid
+// columns and a min-width would push the input out over its neighbour.
+.je-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 160px;
+}
+
+.je-row-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.je-field-label {
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+}
+
+// ── balance bar ──────────────────────────────────────────────────────────────
+.je-balance {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 14px 16px;
+	background: var(--fg-color);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+
+	&.is-unbalanced {
+		border-color: var(--yellow-300, var(--border-color));
+	}
+}
+
+.je-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 600;
+	font-size: var(--text-sm);
+
+	&.je-status-ok {
+		color: var(--text-on-green, var(--green-600));
+	}
+
+	&.je-status-warn {
+		color: var(--text-on-yellow, var(--yellow-600));
+	}
+}
+
+.je-bar-row {
+	display: grid;
+	grid-template-columns: 72px 1fr auto;
+	align-items: center;
+	gap: 10px;
+}
+
+.je-bar-label {
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+}
+
+.je-bar-track {
+	height: 8px;
+	background: var(--control-bg);
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+.je-bar-fill {
+	height: 100%;
+	border-radius: 999px;
+	transition: width 150ms ease-out;
+
+	&.je-bar-debit {
+		background: var(--blue-500, var(--primary));
+	}
+
+	&.je-bar-credit {
+		background: var(--purple-500, var(--primary));
+	}
+}
+
+.je-bar-value {
+	min-width: 110px;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
+// ── lines ────────────────────────────────────────────────────────────────────
+.je-lines {
+	background: var(--fg-color);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+	// Deliberately NOT `overflow: hidden`. The account field's awesomplete dropdown is
+	// rendered inside its line and is far taller than the container, so clipping here
+	// swallows most of the suggestion list. Round the end rows instead — same look, and the
+	// dropdown stays free to overflow.
+}
+
+.je-line:first-child {
+	border-top-left-radius: var(--border-radius-md, 8px);
+	border-top-right-radius: var(--border-radius-md, 8px);
+}
+
+.je-line:last-child {
+	border-bottom-left-radius: var(--border-radius-md, 8px);
+	border-bottom-right-radius: var(--border-radius-md, 8px);
+}
+
+.je-line {
+	display: grid;
+	grid-template-columns: minmax(200px, 1.4fr) minmax(160px, 1.6fr) 130px 130px 40px;
+	align-items: start;
+	gap: 10px;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--border-color);
+
+	&:last-child {
+		border-bottom: 0;
+	}
+
+	&.je-line-head {
+		padding-top: 10px;
+		padding-bottom: 10px;
+		background: var(--subtle-fg, var(--control-bg));
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+}
+
+// A grid item defaults to `min-width: auto`, so it refuses to shrink below its content and
+// the control spills over the next column. Pin every cell to 0 and let the control fill it.
+.je-line > * {
+	min-width: 0;
+}
+
+.je-col-amount {
+	.frappe-control,
+	.control-input-wrapper,
+	.control-input,
+	input {
+		width: 100%;
+		min-width: 0;
+	}
+
+	input {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.je-col-account {
+	.frappe-control,
+	.control-input-wrapper,
+	.control-input,
+	input {
+		width: 100%;
+		min-width: 0;
+	}
+}
+
+.je-line-head .je-col-amount {
+	text-align: right;
+}
+
+.je-col-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+.je-chip {
+	cursor: pointer;
+}
+
+.je-account-hint {
+	margin-top: 2px;
+	font-size: var(--text-xs);
+	color: var(--text-muted);
+}
+
+.je-col-actions {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.je-chip-editor,
+.je-type-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 220px;
+}
+
+// ── footer ───────────────────────────────────────────────────────────────────
+.je-footer {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.je-footer-spacer {
+	flex: 1;
+}
+
+// ── template gallery ─────────────────────────────────────────────────────────
+.je-gallery {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	max-width: 860px;
+	margin: 0 auto;
+}
+
+.je-gallery-title {
+	margin: 0 0 4px;
+}
+
+.je-gallery-sub {
+	margin: 0;
+	color: var(--text-muted);
+}
+
+.je-gallery-toolbar {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.je-gallery-search {
+	flex: 1;
+	max-width: 320px;
+}
+
+.je-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 12px;
+}
+
+.je-card {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 12px 14px;
+	background: var(--fg-color);
+	border: 1px solid var(--border-color);
+	border-left: 3px solid var(--je-card-accent, var(--border-color));
+	border-radius: var(--border-radius-md, 8px);
+	cursor: pointer;
+	transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
+
+	&:hover,
+	&:focus-within {
+		border-color: var(--primary);
+		box-shadow: var(--shadow-sm);
+	}
+}
+
+.je-card-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.je-card-title {
+	font-weight: 600;
+}
+
+.je-card-desc {
+	margin-top: 2px;
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+
+	&:empty {
+		display: none;
+	}
+}
+
+.je-card-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-top: 8px;
+}
+
+.je-liked svg {
+	fill: currentColor;
+	color: var(--red-500, var(--primary));
+}
+
+.je-card-skeleton {
+	border-radius: var(--border-radius-md, 8px);
+}
+
+// ── template hover preview ───────────────────────────────────────────────────
+.je-preview {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 260px;
+}
+
+.je-preview-line {
+	display: grid;
+	grid-template-columns: 1fr 90px 90px;
+	gap: 8px;
+	font-size: var(--text-sm);
+}
+
+.je-preview-account {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.je-preview-amount {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.je-preview-empty {
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+}
+
+// ── narrow screens ───────────────────────────────────────────────────────────
+@media (max-width: 768px) {
+	.je-line {
+		grid-template-columns: 1fr 1fr;
+		gap: 6px;
+
+		.je-col-account,
+		.je-col-chips {
+			grid-column: 1 / -1;
+		}
+	}
+
+	.je-picker-label {
+		min-width: 100%;
+	}
+}

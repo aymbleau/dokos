@@ -8,6 +8,9 @@
  "document_type": "Document",
  "engine": "InnoDB",
  "field_order": [
+  "je_ux_tab",
+  "je_ux_html",
+  "details_tab",
   "entry_type_and_date",
   "company",
   "voucher_type",
@@ -90,6 +93,20 @@
    "fieldname": "entry_type_and_date",
    "fieldtype": "Section Break",
    "options": "fa fa-flag"
+  },
+  {
+   "fieldname": "je_ux_tab",
+   "fieldtype": "Tab Break",
+   "label": "Data Entry"
+  },
+  {
+   "fieldname": "je_ux_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
   },
   {
    "allow_on_submit": 1,
