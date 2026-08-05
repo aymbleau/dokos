@@ -187,6 +187,8 @@ Expired quotation guidance (#656)
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
 - France VAT-on-payments templates in country_wise_tax.json                   -> HERE (TestDokosFranceRegional)
+- FEC à-nouveaux derived from the ledger, not posted or snapshotted           -> HERE (TestDokosFranceRegional)
+- Period Closing Voucher keeps no accounting_journal_for_opening_entry        -> HERE (TestDokosFranceRegional)
 
 Default letter heads
 - letterheads are HTML in accounts/letterhead/, created by setup/install.py create_letter_head()
@@ -602,8 +604,7 @@ class TestDokosSubcontractingService(ERPNextTestSuite):
 			return frappe._dict({})
 
 		with patch(
-			"erpnext.buying.doctype.purchase_order.purchase_order"
-			".get_subcontracting_boms_for_finished_goods",
+			"erpnext.buying.doctype.purchase_order.purchase_order.get_subcontracting_boms_for_finished_goods",
 			fake_get,
 		):
 			PurchaseOrder.set_service_items_for_finished_goods(doc)
@@ -1519,9 +1520,12 @@ class TestDokosPurchaseInvoiceExpenseAccount(ERPNextTestSuite):
 		)
 		doc.get = lambda key, default=None: getattr(doc, key, default)
 
-		with patch("erpnext.is_perpetual_inventory_enabled", return_value=False), patch(
-			"erpnext.accounts.doctype.purchase_invoice.purchase_invoice.get_party_account",
-			return_value="_Test Payable - _TC",
+		with (
+			patch("erpnext.is_perpetual_inventory_enabled", return_value=False),
+			patch(
+				"erpnext.accounts.doctype.purchase_invoice.purchase_invoice.get_party_account",
+				return_value="_Test Payable - _TC",
+			),
 		):
 			PurchaseInvoice.set_expense_account(doc, for_validate=True)
 
@@ -2080,6 +2084,99 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 		self.assertIn("TVA collectée sur encaissements - 20%", sales_titles)
 		self.assertIn("TVA déductible sur encaissements - 20%", purchase_titles)
 
+	def test_fec_opening_entries_come_from_the_shared_service(self):
+		"""@dokos: the FEC à-nouveau block must stay derived from the ledger.
+
+		Two earlier mechanisms failed here and both would pass a "the feature exists" check:
+		this branch used to post real carry-forward GL entries, which doubled the balance
+		sheet in the General Ledger report and never reached the FEC because it filters
+		voucher_type = 'Period Closing Voucher'; the first fix read the previous Period
+		Closing Voucher's Account Closing Balance, which has no party field and produced
+		nothing at all for a company that never closes a period.
+
+		An upstream re-import of the report, or a well-meaning "restore the closing-balance
+		lookup" port, would silently reinstate either. Assert the wiring, not the output."""
+		import inspect
+
+		from erpnext.regional.report.fichier_des_ecritures_comptables import (
+			fichier_des_ecritures_comptables as fec,
+		)
+
+		source = inspect.getsource(fec.get_opening_entries_for_fec)
+		self.assertIn(
+			"get_opening_block",
+			source,
+			"@dokos: the FEC opening rows no longer come from "
+			"erpnext.regional.france.opening_balances.get_opening_block.",
+		)
+		self.assertNotIn(
+			"Account Closing Balance",
+			source,
+			"@dokos: the FEC opening rows are reading Account Closing Balance again — it has "
+			"no party field, so CompAuxNum is empty on 40x/41x, and it yields nothing without "
+			"a Period Closing Voucher.",
+		)
+
+		block_source = inspect.getsource(
+			frappe.get_module("erpnext.regional.france.opening_balances")._aggregate_ledger
+		)
+		self.assertIn(
+			"is_cancelled",
+			block_source,
+			"@dokos: the à-nouveau aggregation stopped excluding cancelled GL entries.",
+		)
+		self.assertIn(
+			'is_opening == "Yes"',
+			block_source,
+			"@dokos: the à-nouveau aggregation stopped excluding the legacy carry-forward rows "
+			"(Period Closing Voucher + is_opening='Yes'); they double the balance sheet.",
+		)
+
+	def test_period_closing_voucher_has_no_opening_journal_field(self):
+		"""@dokos: Period Closing Voucher.accounting_journal_for_opening_entry stays removed.
+
+		Its only reader was generate_carry_forward_entry. The à-nouveau block must exist for
+		a company that never closes a period, so the journal is pinned on Company
+		(fec_opening_journal) instead. A doctype re-import that brings the field back would
+		invite the carry-forward mechanism back with it.
+
+		Asserted against the doctype JSON rather than the meta: a form-builder save or an
+		upstream re-import lands in the source file, and a meta check only turns red after
+		the next migrate — too late to catch it in review."""
+		import json
+
+		path = frappe.get_app_path(
+			"erpnext", "accounts", "doctype", "period_closing_voucher", "period_closing_voucher.json"
+		)
+		with open(path) as f:
+			doctype = json.load(f)
+
+		fieldnames = {field["fieldname"] for field in doctype["fields"]}
+		self.assertNotIn(
+			"accounting_journal_for_opening_entry",
+			fieldnames,
+			"@dokos: accounting_journal_for_opening_entry is back on Period Closing Voucher — the "
+			"à-nouveau journal belongs on Company.fec_opening_journal.",
+		)
+		self.assertNotIn("accounting_journal_for_opening_entry", doctype["field_order"])
+
+	def test_france_closing_hook_does_not_post_carry_forward_entries(self):
+		"""@dokos: closing a period must never post à-nouveau GL entries again."""
+		import inspect
+
+		from erpnext.regional.france import utils as france_utils
+
+		self.assertFalse(
+			hasattr(france_utils, "generate_carry_forward_entry"),
+			"@dokos: generate_carry_forward_entry is back. It posts a second copy of every "
+			"balance-sheet balance; the à-nouveaux are derived at export time instead.",
+		)
+		self.assertNotIn(
+			"make_gl_entries",
+			inspect.getsource(france_utils),
+			"@dokos: the France closing hook is posting GL entries again.",
+		)
+
 
 class TestDokosCostCenterMerge(ERPNextTestSuite):
 	"""@dokos: accounts.utils.update_cost_center must skip validate_field_number
@@ -2090,9 +2187,12 @@ class TestDokosCostCenterMerge(ERPNextTestSuite):
 	def test_merge_skips_duplicate_number_validation(self):
 		from erpnext.accounts import utils
 
-		with patch.object(utils, "validate_field_number") as vfn, patch.object(
-			utils, "get_autoname_with_number", return_value="_Dokos CC"
-		), patch.object(utils.frappe.db, "set_value"), patch.object(utils.frappe, "rename_doc"):
+		with (
+			patch.object(utils, "validate_field_number") as vfn,
+			patch.object(utils, "get_autoname_with_number", return_value="_Dokos CC"),
+			patch.object(utils.frappe.db, "set_value"),
+			patch.object(utils.frappe, "rename_doc"),
+		):
 			# merge=True -> validation skipped so the merge target's shared number passes
 			utils.update_cost_center("_Dokos CC", "CC", "1", "_Test Company", merge=True)
 			vfn.assert_not_called()
@@ -2112,9 +2212,11 @@ class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
 	def test_refresh_scorecards_enqueues_the_method_on_the_long_queue(self):
 		from erpnext.buying.doctype.supplier_scorecard import supplier_scorecard as scmod
 
-		with patch.object(scmod.frappe, "get_list", return_value=["_Test Scorecard"]), patch.object(
-			scmod.frappe, "enqueue_doc"
-		) as enqueue_doc, patch.object(scmod.frappe, "get_doc") as get_doc:
+		with (
+			patch.object(scmod.frappe, "get_list", return_value=["_Test Scorecard"]),
+			patch.object(scmod.frappe, "enqueue_doc") as enqueue_doc,
+			patch.object(scmod.frappe, "get_doc") as get_doc,
+		):
 			scmod.refresh_scorecards()
 
 			# work is backgrounded on the long queue, not run inline in the scheduler tick
@@ -2560,8 +2662,9 @@ class TestDokosProjectTasksFromSalesOrder(ERPNextTestSuite):
 		def fake_get_doc(arg, *args, **kwargs):
 			return so if arg == "Sales Order" else _FakeTask(arg)
 
-		with patch.object(prjmod.frappe.db, "get_single_value", return_value=1), patch.object(
-			prjmod.frappe, "get_doc", side_effect=fake_get_doc
+		with (
+			patch.object(prjmod.frappe.db, "get_single_value", return_value=1),
+			patch.object(prjmod.frappe, "get_doc", side_effect=fake_get_doc),
 		):
 			prjmod.Project.create_tasks_from_sales_order(self._project())
 
@@ -2573,9 +2676,10 @@ class TestDokosProjectTasksFromSalesOrder(ERPNextTestSuite):
 	def test_no_tasks_when_setting_disabled(self):
 		from erpnext.projects.doctype.project import project as prjmod
 
-		with patch.object(prjmod.frappe.db, "get_single_value", return_value=0), patch.object(
-			prjmod.frappe, "get_doc"
-		) as get_doc:
+		with (
+			patch.object(prjmod.frappe.db, "get_single_value", return_value=0),
+			patch.object(prjmod.frappe, "get_doc") as get_doc,
+		):
 			prjmod.Project.create_tasks_from_sales_order(self._project())
 			get_doc.assert_not_called()
 
@@ -3546,15 +3650,17 @@ class TestDokosPaymentRequestPermissionPort(ERPNextTestSuite):
 		]
 
 		for kw in allowed:
-			with patch.object(PaymentRequest, "send_email") as send_email, patch.object(
-				PaymentRequest, "make_communication_entry"
+			with (
+				patch.object(PaymentRequest, "send_email") as send_email,
+				patch.object(PaymentRequest, "make_communication_entry"),
 			):
 				_doc(**kw).resend_payment_email()
 				self.assertTrue(send_email.called, f"resend_payment_email must send for {kw or 'default'}")
 
 		for kw in blocked:
-			with patch.object(PaymentRequest, "send_email"), patch.object(
-				PaymentRequest, "make_communication_entry"
+			with (
+				patch.object(PaymentRequest, "send_email"),
+				patch.object(PaymentRequest, "make_communication_entry"),
 			):
 				with self.assertRaises(frappe.ValidationError, msg=f"must refuse to send for {kw}"):
 					_doc(**kw).resend_payment_email()

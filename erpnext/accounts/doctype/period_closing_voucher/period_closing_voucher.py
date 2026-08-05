@@ -29,9 +29,9 @@ class PeriodClosingVoucher(AccountsController):
 		from frappe.types import DF
 
 		accounting_journal_for_closing_voucher: DF.Link
-		accounting_journal_for_opening_entry: DF.Link | None
 		amended_from: DF.Link | None
 		closing_account_head: DF.Link
+		closing_account_head_loss: DF.Link | None
 		company: DF.Link
 		error_message: DF.Text | None
 		fiscal_year: DF.Link
@@ -134,11 +134,28 @@ class PeriodClosingVoucher(AccountsController):
 				_("Closing Account {0} must be of type Liability / Equity").format(self.closing_account_head)
 			)
 
+		if self.closing_account_head_loss:
+			loss_account_type = frappe.get_cached_value(
+				"Account", self.closing_account_head_loss, "root_type"
+			)
+			if loss_account_type not in ["Liability", "Equity"]:
+				frappe.throw(
+					_("Closing Account (Loss) {0} must be of type Liability / Equity").format(
+						self.closing_account_head_loss
+					)
+				)
+
 	def check_closing_account_currency(self):
-		account_currency = get_account_currency(self.closing_account_head)
 		company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
+
+		account_currency = get_account_currency(self.closing_account_head)
 		if account_currency != company_currency:
 			frappe.throw(_("Currency of the Closing Account must be {0}").format(company_currency))
+
+		if self.closing_account_head_loss:
+			loss_account_currency = get_account_currency(self.closing_account_head_loss)
+			if loss_account_currency != company_currency:
+				frappe.throw(_("Currency of the Closing Account (Loss) must be {0}").format(company_currency))
 
 	def on_submit(self):
 		self.db_set("gle_processing_status", "In Progress")
@@ -250,14 +267,26 @@ class PeriodClosingVoucher(AccountsController):
 		debit = balance_in_company_currency if balance_in_company_currency > 0 else 0
 		credit = abs(balance_in_company_currency) if balance_in_company_currency < 0 else 0
 
+		# Route to loss account (e.g. 129 — Perte) when net result is negative; profit account (e.g. 120 — Bénéfice) otherwise.
+		is_loss = balance_in_company_currency > 0
+		if is_loss and self.get("closing_account_head_loss"):
+			closing_account = self.closing_account_head_loss
+		else:
+			if is_loss:
+				frappe.msgprint(
+					_("Closing Account Head (Loss) is not configured. Using {0} for net loss.").format(
+						self.closing_account_head
+					),
+					alert=True,
+				)
+			closing_account = self.closing_account_head
+
 		gl_entry = frappe._dict(
 			{
 				"company": self.company,
 				"posting_date": self.period_end_date,
-				"account": self.closing_account_head,
-				"account_currency": frappe.db.get_value(
-					"Account", self.closing_account_head, "account_currency"
-				),
+				"account": closing_account,
+				"account_currency": frappe.db.get_value("Account", closing_account, "account_currency"),
 				"debit_in_account_currency": debit,
 				"debit": debit,
 				"credit_in_account_currency": credit,

@@ -13,13 +13,13 @@
   "amended_from",
   "column_break1",
   "closing_account_head",
+  "closing_account_head_loss",
   "gle_processing_status",
   "remarks",
   "error_message",
   "accounting_journals_section",
   "accounting_journal_for_closing_voucher",
-  "column_break_cxmo",
-  "accounting_journal_for_opening_entry"
+  "column_break_cxmo"
  ],
  "fields": [
   {
@@ -67,7 +67,7 @@
    "oldfieldtype": "Column Break"
   },
   {
-   "description": "The account head under Liability or Equity, in which Profit/Loss will be booked",
+   "description": "The account head under Liability or Equity, in which Profit will be booked (e.g. 120 — Bénéfice de l'exercice)",
    "fieldname": "closing_account_head",
    "fieldtype": "Link",
    "label": "Closing Account Head",
@@ -75,6 +75,13 @@
    "oldfieldtype": "Link",
    "options": "Account",
    "reqd": 1
+  },
+  {
+   "description": "Optional — account for net loss (e.g. 129 — Perte de l'exercice). If not set, Closing Account Head is used with a warning.",
+   "fieldname": "closing_account_head_loss",
+   "fieldtype": "Link",
+   "label": "Closing Account Head (Loss)",
+   "options": "Account"
   },
   {
    "fieldname": "remarks",
@@ -128,13 +135,6 @@
   {
    "fieldname": "column_break_cxmo",
    "fieldtype": "Column Break"
-  },
-  {
-   "description": "Only applicable for implemented countries",
-   "fieldname": "accounting_journal_for_opening_entry",
-   "fieldtype": "Link",
-   "label": "Accounting Journal for opening entry",
-   "options": "Accounting Journal"
   }
  ],
  "icon": "calendar-range",
