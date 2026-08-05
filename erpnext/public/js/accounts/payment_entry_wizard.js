@@ -909,7 +909,8 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 			{
 				fieldtype: "Data",
 				fieldname: "payment_term",
-				label: __("Payment term"),
+				// same msgid as the Payment Term docfield label, so it inherits its translation
+				label: __("Payment Term"),
 				read_only: 1,
 				in_list_view: 1,
 				columns: 2,
@@ -1254,7 +1255,8 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 		if (!f.envelope && !f.headline) return;
 
 		const EPS = PaymentEntryWizard.EPS;
-		const status = frm.doc.status || (frm.doc.docstatus === 1 ? __("Submitted") : __("Draft"));
+		// doc.status is a raw Select value, so it needs translating like any other status label
+		const status = __(frm.doc.status || (frm.doc.docstatus === 1 ? "Submitted" : "Draft"));
 		const party_label = frm.doc.payment_type === "Receive" ? __("Receive from") : __("Pay to");
 
 		const segments = [
