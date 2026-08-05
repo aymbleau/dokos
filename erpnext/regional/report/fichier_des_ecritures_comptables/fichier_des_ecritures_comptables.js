@@ -49,14 +49,12 @@ frappe.query_reports["Fichier des Ecritures Comptables"] = {
 			fec_export(query_report, true);
 		});
 
-		query_report.page.add_inner_button(__("Validate FEC"), function () {
-			fec_validate(query_report);
-		});
-
-		// @dokos: the à-nouveaux are computed, not stored, so this is the only place an
-		// accountant can inspect the opening position the export will actually emit.
-		query_report.page.add_inner_button(__("Opening Entries"), function () {
-			fec_opening_entries(query_report);
+		// @dokos: one dialog for the whole state of the file — totals, per-journal
+		// breakdown, the à-nouveaux and every DGFiP anomaly. The à-nouveaux are computed
+		// rather than stored, so this is also the only place an accountant can see the
+		// opening position the export will actually emit, or learn that it emits none.
+		query_report.page.add_inner_button(__("Analyse"), function () {
+			fec_analyse(query_report);
 		});
 
 		query_report.page.add_inner_button(__("Export descriptif"), function () {
@@ -77,100 +75,200 @@ frappe.query_reports["Fichier des Ecritures Comptables"] = {
 	},
 };
 
-const fec_validate = function (query_report) {
-	frappe.show_alert({ message: __("Validating FEC…"), indicator: "blue" });
+// @dokos: how each severity reads. `error` is not merely the loudest colour — it is the
+// severity that interrupts an export and refuses a Period Closing Voucher submit.
+const FEC_SEVERITIES = [
+	{ key: "error", icon: "✖", color: "var(--red-600)", title: __("Errors") },
+	{ key: "warning", icon: "⚠", color: "var(--orange-600)", title: __("Warnings") },
+	{ key: "info", icon: "ℹ", color: "var(--blue-600)", title: __("Information") },
+];
+
+const fec_esc = (value) => frappe.utils.escape_html(String(value == null ? "" : value));
+
+// @dokos
+const fec_analytics = function (query_report, callback) {
 	frappe.call({
-		method: "erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables.get_fec_validation_report",
+		method: "erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables.get_fec_analytics",
 		args: { filters: query_report.get_values() },
+		freeze: true,
+		freeze_message: __("Analysing the FEC…"),
 		callback: function (r) {
-			const anomalies = r.message || [];
-			if (!anomalies.length) {
-				frappe.msgprint({
-					title: __("FEC Validation"),
-					message: __("No anomalies detected. The FEC appears compliant with DGFiP requirements."),
-					indicator: "green",
-				});
-				return;
-			}
-			const rows = anomalies.map((a) => {
-				const color = a.type === "error" ? "#e74c3c" : "#e67e22";
-				const icon = a.type === "error" ? "✖" : "⚠";
-				return `<li style="margin-bottom:6px"><span style="color:${color};font-weight:bold">${icon} ${__(
-					a.field
-				)}</span> — ${a.message}</li>`;
-			});
-			frappe.msgprint({
-				title: __("FEC Anomalies Detected"),
-				message: `<ul style="padding-left:1.2em">${rows.join("")}</ul>`,
-				indicator: "orange",
-			});
+			if (r.message) callback(r.message);
 		},
 	});
 };
 
 // @dokos
-const fec_opening_entries = function (query_report) {
-	const filters = query_report.get_values();
-	frappe.call({
-		method: "erpnext.regional.france.opening_balances.preview_opening_block",
-		args: { company: filters.company, fiscal_year: filters.fiscal_year },
-		callback: function (r) {
-			const block = r.message;
-			if (!block || !block.lines.length) {
-				frappe.msgprint({
-					title: __("Opening Entries"),
-					message: __("No opening position precedes fiscal year {0}.", [filters.fiscal_year]),
-					indicator: "blue",
-				});
-				return;
-			}
+const fec_analyse = function (query_report) {
+	fec_analytics(query_report, (analytics) => fec_show_analytics(query_report, analytics));
+};
 
-			const fmt = (v) => format_currency(v);
-			const rows = block.lines
-				.map(
-					(l) => `<tr>
-						<td>${l.account_number}</td>
-						<td>${frappe.utils.escape_html(l.account_name || "")}</td>
-						<td>${frappe.utils.escape_html(l.party_name || "")}</td>
-						<td class="text-right">${l.debit ? fmt(l.debit) : ""}</td>
-						<td class="text-right">${l.credit ? fmt(l.credit) : ""}</td>
-					</tr>`
-				)
-				.join("");
+// @dokos: the summary band. The écart is the number the customer issue was about, so it
+// gets its own line and its own colour rather than being left for the reader to subtract.
+const fec_summary_html = function (analytics) {
+	const totals = analytics.totals || {};
+	const balanced = totals.is_balanced;
 
-			const source =
-				block.source === "closing_voucher"
-					? __("Ledger, previous exercice closed by {0}", [block.previous_closing_voucher])
-					: __("Ledger, previous exercice not closed");
+	const tile = (label, value) => `
+		<div style="flex:1 1 120px;min-width:120px">
+			<div class="text-muted small">${label}</div>
+			<div style="font-size:var(--text-lg);font-weight:600">${value}</div>
+		</div>`;
 
-			frappe.msgprint({
-				title: __("Opening Entries ({0})", [block.journal_code || __("no journal")]),
-				message: `
-					<p>${source} — ${__("posted on")} ${frappe.datetime.str_to_user(block.opening_date)}</p>
-					<table class="table table-bordered table-condensed">
-						<thead><tr>
-							<th>${__("Account")}</th><th>${__("Name")}</th><th>${__("Third Party")}</th>
-							<th class="text-right">${__("Debit")}</th><th class="text-right">${__("Credit")}</th>
-						</tr></thead>
-						<tbody>${rows}</tbody>
-						<tfoot><tr>
-							<th colspan="3">${__("Total")}</th>
-							<th class="text-right">${fmt(block.total_debit)}</th>
-							<th class="text-right">${fmt(block.total_credit)}</th>
-						</tr></tfoot>
-					</table>
-					${
-						block.is_balanced
-							? ""
-							: `<p style="color:#e74c3c"><b>${__(
-									"The opening entries are unbalanced."
-							  )}</b></p>`
-					}`,
-				indicator: block.is_balanced ? "green" : "red",
-				wide: true,
-			});
-		},
+	return `
+		<div style="display:flex;flex-wrap:wrap;gap:var(--margin-md);margin-bottom:var(--margin-md)">
+			${tile(__("Rows"), totals.rows || 0)}
+			${tile(__("Entries"), totals.ecritures || 0)}
+			${tile(__("Journals"), totals.journals || 0)}
+			${tile(__("Third Parties"), totals.parties || 0)}
+		</div>
+		<div style="display:flex;flex-wrap:wrap;gap:var(--margin-md);padding:var(--padding-sm) var(--padding-md);
+					border:1px solid var(--border-color);border-radius:var(--border-radius-md);
+					background-color:${balanced ? "var(--bg-green)" : "var(--bg-red)"}">
+			${tile(__("Total Debit"), format_currency(totals.total_debit || 0))}
+			${tile(__("Total Credit"), format_currency(totals.total_credit || 0))}
+			${tile(
+				__("Difference"),
+				`<span style="color:${balanced ? "var(--green-600)" : "var(--red-600)"}">${format_currency(
+					totals.difference || 0
+				)}</span>`
+			)}
+		</div>`;
+};
+
+// @dokos: what the file carries as à-nouveaux — including, deliberately, nothing at all.
+const fec_opening_html = function (analytics) {
+	const opening = analytics.opening || {};
+
+	let detail;
+	if (!opening.is_full_year) {
+		detail = __("Partial period — the file carries no opening entries.");
+	} else if (opening.included) {
+		detail = __("Included, {0} line(s), previous exercice closed by {1}.", [
+			opening.lines || 0,
+			fec_esc(opening.previous_closing_voucher),
+		]);
+	} else if (opening.lines) {
+		detail = __("Omitted — the previous exercice is not closed. {0} line(s) are waiting.", [
+			opening.lines,
+		]);
+	} else {
+		detail = __("None — no position precedes this fiscal year.");
+	}
+
+	return `
+		<h5 style="margin-top:var(--margin-lg)">${__("Opening Entries")}</h5>
+		<p class="text-muted" style="margin-bottom:0">${detail}</p>`;
+};
+
+// @dokos: a per-journal breakdown, so an imbalance points at a journal rather than at a
+// number. Journals are few — a plain table beats a DataTable and its render timing here.
+const fec_journals_html = function (analytics) {
+	const journals = analytics.journals || [];
+	if (!journals.length) return "";
+
+	const rows = journals
+		.map(
+			(j) => `<tr>
+				<td>${fec_esc(j.code) || `<span class="text-muted">${__("None")}</span>`}</td>
+				<td>${fec_esc(j.label)}</td>
+				<td class="text-right">${j.ecritures}</td>
+				<td class="text-right">${format_currency(j.debit)}</td>
+				<td class="text-right">${format_currency(j.credit)}</td>
+				<td class="text-right" ${j.difference ? 'style="color:var(--red-600);font-weight:600"' : ""}>
+					${format_currency(j.difference)}
+				</td>
+			</tr>`
+		)
+		.join("");
+
+	return `
+		<h5 style="margin-top:var(--margin-lg)">${__("Journals")}</h5>
+		<div style="overflow-x:auto">
+			<table class="table table-bordered table-condensed" style="margin-bottom:0">
+				<thead><tr>
+					<th>${__("Code")}</th><th>${__("Label")}</th>
+					<th class="text-right">${__("Entries")}</th>
+					<th class="text-right">${__("Debit")}</th>
+					<th class="text-right">${__("Credit")}</th>
+					<th class="text-right">${__("Difference")}</th>
+				</tr></thead>
+				<tbody>${rows}</tbody>
+			</table>
+		</div>`;
+};
+
+// @dokos: every anomaly is reported, information included. Only `error` carries a
+// consequence; the rest are here to be read.
+const fec_anomalies_html = function (analytics) {
+	const anomalies = analytics.anomalies || [];
+	if (!anomalies.length) {
+		return `
+			<h5 style="margin-top:var(--margin-lg)">${__("Anomalies")}</h5>
+			<p style="color:var(--green-600)">${__(
+				"No anomalies detected. The FEC appears compliant with DGFiP requirements."
+			)}</p>`;
+	}
+
+	const sections = FEC_SEVERITIES.map((severity) => {
+		const matching = anomalies.filter((a) => a.type === severity.key);
+		if (!matching.length) return "";
+
+		const items = matching
+			.map((a) => {
+				const samples =
+					a.samples && a.samples.length
+						? `<div class="text-muted small" style="margin-top:2px">${fec_esc(
+								a.samples.join(", ")
+						  )}</div>`
+						: "";
+				return `<li style="margin-bottom:8px">
+					<span style="color:${severity.color};font-weight:600">${severity.icon} ${fec_esc(__(a.field))}</span>
+					— ${fec_esc(a.message)}${samples}
+				</li>`;
+			})
+			.join("");
+
+		return `
+			<div style="margin-top:var(--margin-sm)">
+				<div style="font-weight:600;color:${severity.color}">${severity.title} (${matching.length})</div>
+				<ul style="padding-left:1.2em;margin-top:4px">${items}</ul>
+			</div>`;
+	}).join("");
+
+	return `<h5 style="margin-top:var(--margin-lg)">${__("Anomalies")}</h5>${sections}`;
+};
+
+// @dokos
+const fec_show_analytics = function (query_report, analytics, options) {
+	options = options || {};
+	const blocking = (analytics.counts || {}).error || 0;
+
+	const dialog = new frappe.ui.Dialog({
+		title: options.title || __("FEC Analysis"),
+		size: "extra-large",
+		fields: [{ fieldtype: "HTML", fieldname: "analytics" }],
 	});
+
+	dialog.get_field("analytics").$wrapper.html(`
+		${options.intro || ""}
+		${fec_summary_html(analytics)}
+		${fec_opening_html(analytics)}
+		${fec_journals_html(analytics)}
+		${fec_anomalies_html(analytics)}`);
+
+	// The escape hatch is deliberate: a file is sometimes needed precisely in order to
+	// diagnose it. It is a secondary action, and only offered when something blocks.
+	if (options.on_export && blocking) {
+		dialog.set_secondary_action_label(__("Export anyway"));
+		dialog.set_secondary_action(() => {
+			dialog.hide();
+			options.on_export();
+		});
+	}
+
+	dialog.show();
+	return dialog;
 };
 
 // @dokos
@@ -181,7 +279,29 @@ const fec_export_descriptif = function (query_report) {
 	});
 };
 
+// @dokos: the download itself is a form POST, whose response is a file rather than
+// something this code can inspect. So the anomalies are read first, and the accountant
+// sees them before a non-compliant file exists — not after. The server repeats the check
+// on `confirmed`, so bypassing this path gains nothing.
 const fec_export = function (query_report, with_files = false) {
+	fec_analytics(query_report, (analytics) => {
+		if (!(analytics.counts || {}).error) {
+			fec_download(query_report, with_files, false);
+			return;
+		}
+
+		fec_show_analytics(query_report, analytics, {
+			title: __("FEC Anomalies Detected"),
+			intro: `<p style="color:var(--red-600);font-weight:600">${__(
+				"The file does not satisfy every DGFiP check. Review the anomalies below before exporting."
+			)}</p>`,
+			on_export: () => fec_download(query_report, with_files, true),
+		});
+	});
+};
+
+// @dokos
+const fec_download = function (query_report, with_files, confirmed) {
 	frappe.show_alert({
 		message: __("Your FEC is being prepared"),
 		indicator: "green",
@@ -194,6 +314,7 @@ const fec_export = function (query_report, with_files = false) {
 				args: {
 					filters: query_report.get_values(),
 					with_files: with_files,
+					confirmed: confirmed ? 1 : 0,
 				},
 			})
 			.then((r) => {
@@ -210,6 +331,7 @@ const fec_export = function (query_report, with_files = false) {
 		open_url_post(frappe.request.url, {
 			cmd: "erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables.export_report",
 			filters: query_report.get_values(),
+			confirmed: confirmed ? 1 : 0,
 		});
 	}
 };

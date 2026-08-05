@@ -14,8 +14,19 @@ from erpnext.accounts.utils import get_fiscal_year
 # @dokos: the à-nouveaux are derived from the ledger by a shared service, so that the FEC
 # and the MyUnisoft push cannot disagree about a fiscal year's opening position.
 from erpnext.regional.france.fec_descriptif import get_descriptif
+
+# @dokos: the DGFiP controls live in their own module — see the failure they exist for in
+# erpnext/regional/france/fec_validation.py.
+from erpnext.regional.france.fec_validation import (
+	analyse_fec,
+	blocking_anomalies,
+)
+from erpnext.regional.france.fec_validation import (
+	get_fec_anomalies as _get_fec_anomalies,
+)
 from erpnext.regional.france.opening_balances import (
 	get_opening_block,
+	opening_block_is_emitted,
 	resolve_opening_journal,
 )
 
@@ -341,9 +352,14 @@ def get_opening_entries_for_fec(company, fiscal_year, company_currency):
 	The conventional values used here - journal code, ``EcritureNum`` and ``PieceRef`` of
 	``AN-<exercice>``, ``PieceDate`` on the first day of the year - are those the descriptif
 	produced by :mod:`erpnext.regional.france.fec_descriptif` declares.
+
+	Nothing is emitted while the previous exercice is still open: the block would state a
+	closing position that can still change. ``opening_block_is_emitted`` carries the rule and
+	the block reports the omission as an anomaly, so the file is never silently short of its
+	à-nouveaux.
 	"""
 	block = get_opening_block(company, fiscal_year)
-	if not block.lines:
+	if not opening_block_is_emitted(block):
 		return []
 
 	journal = resolve_opening_journal(company)
@@ -384,127 +400,78 @@ def get_opening_entries_for_fec(company, fiscal_year, company_currency):
 	return rows
 
 
-def _get_party_bearing_account_numbers(company) -> set:
-	"""Account numbers of the company on which a third party is expected in the FEC."""
+#: The controls themselves live in :mod:`erpnext.regional.france.fec_validation`. Re-exported
+#: here because this is where callers have always found them.
+get_fec_anomalies = _get_fec_anomalies
+
+
+def _get_opening_section(filters) -> dict:
+	"""The à-nouveau block as the analysis should read it, for these filters.
+
+	The block diagnoses itself — an opening position that is unbalanced, missing its result
+	account, or held back because the previous exercice is still open is invisible in the
+	formatted rows but decides whether the file is compliant.
+	"""
+	fiscal_year_start = frappe.db.get_value("Fiscal Year", filters.get("fiscal_year"), "year_start_date")
+	if getdate(filters.get("from_date")) != getdate(fiscal_year_start):
+		return {
+			"included": False,
+			"is_full_year": False,
+			"anomalies": [
+				{
+					"type": "info",
+					"field": "opening_entries",
+					"count": 1,
+					"message": _(
+						"The export covers a fraction of the exercice, so it carries no à-nouveaux. "
+						"The file balances on its own but does not restate the opening position."
+					),
+				}
+			],
+		}
+
+	block = get_opening_block(filters.get("company"), filters.get("fiscal_year"))
+	emitted = opening_block_is_emitted(block)
+
 	return {
-		account.account_number
-		for account in frappe.get_all(
-			"Account",
-			filters={"company": company, "account_type": ("in", ("Receivable", "Payable"))},
-			fields=["account_number"],
-		)
-		if account.account_number
+		"included": emitted,
+		"is_full_year": True,
+		"source": block.source,
+		"previous_closing_voucher": block.previous_closing_voucher,
+		"result_account": block.result_account,
+		"total_debit": block.total_debit,
+		"total_credit": block.total_credit,
+		"is_balanced": block.is_balanced(),
+		"lines": len(block.lines),
+		"anomalies": block.anomalies,
 	}
 
 
-def get_fec_anomalies(rows, company=None):
-	"""Return a list of DGFiP compliance anomalies found in prepared FEC rows.
+@frappe.whitelist()
+def get_fec_analytics(filters: str | dict) -> dict:
+	"""Totals, per-journal breakdown and DGFiP anomalies for the given FEC filters.
 
-	Each entry: {"type": "error"|"warning", "field": str, "count": int, "message": str}.
-	Does not block export — caller decides how to surface the results.
+	One round trip for the whole Analyse dialog: the report is expensive enough that the
+	summary and the controls must not each rebuild it.
 	"""
+	frappe.has_permission("GL Entry", throw=True)
 
-	def _amt(s):
-		try:
-			return float(str(s or "0").replace(",", "."))
-		except (ValueError, TypeError):
-			return 0.0
+	filters = frappe._dict(frappe.parse_json(filters))
+	report = execute(filters=filters)
+	rows = report[1] if report else []
 
-	anomalies = []
-
-	no_journal = [r for r in rows if not r.get("JournalCode")]
-	if no_journal:
-		anomalies.append(
-			{
-				"type": "error",
-				"field": "JournalCode",
-				"count": len(no_journal),
-				"message": _(
-					"{0} row(s) have no JournalCode — accounting journal is missing on the GL entry"
-				).format(len(no_journal)),
-			}
-		)
-
-	no_enum = [r for r in rows if not r.get("EcritureNum")]
-	if no_enum:
-		anomalies.append(
-			{
-				"type": "error",
-				"field": "EcritureNum",
-				"count": len(no_enum),
-				"message": _("{0} row(s) have no EcritureNum").format(len(no_enum)),
-			}
-		)
-
-	# @dokos: 40x/41x/42x is only a proxy for "the DGFiP expects a third party here". Where
-	# the company is known, narrow it to the accounts on which ERPNext actually carries one —
-	# Receivable and Payable. Otherwise the 42x personnel accounts, which never take a party,
-	# are reported on every export and drown the rows that genuinely miss theirs.
-	party_bearing_numbers = _get_party_bearing_account_numbers(company) if company else None
-
-	def _is_collective(compte_num):
-		if not compte_num:
-			return False
-		if party_bearing_numbers is not None:
-			return compte_num in party_bearing_numbers
-		return compte_num.startswith("40") or compte_num.startswith("41") or compte_num.startswith("42")
-
-	missing_aux = [r for r in rows if _is_collective(r.get("CompteNum")) and not r.get("CompAuxNum")]
-	if missing_aux:
-		anomalies.append(
-			{
-				"type": "warning",
-				"field": "CompAuxNum",
-				"count": len(missing_aux),
-				"message": _(
-					"{0} row(s) on collective accounts (40x/41x/42x) have no CompAuxNum — the counterparty identifier is required by the DGFiP spec"
-				).format(len(missing_aux)),
-			}
-		)
-
-	voucher_totals = {}
-	for r in rows:
-		ref = r.get("PieceRef") or ""
-		if ref in ("Sans Reference", ""):
-			continue
-		voucher_totals.setdefault(ref, 0.0)
-		voucher_totals[ref] += _amt(r.get("Debit")) - _amt(r.get("Credit"))
-
-	unbalanced = [k for k, v in voucher_totals.items() if abs(v) > 0.01]
-	if unbalanced:
-		anomalies.append(
-			{
-				"type": "error",
-				"field": "balance",
-				"count": len(unbalanced),
-				"message": _("{0} voucher(s) have unbalanced debit/credit: {1}").format(
-					len(unbalanced), ", ".join(unbalanced[:5])
-				),
-			}
-		)
-
-	return anomalies
+	return analyse_fec(
+		rows,
+		company=filters.get("company"),
+		filters=filters,
+		opening=_get_opening_section(filters),
+	)
 
 
 @frappe.whitelist()
 def get_fec_validation_report(filters: str | dict) -> list:
 	"""Return DGFiP compliance anomalies for the given FEC filters (called from the UI)."""
-	filters = frappe._dict(frappe.parse_json(filters))
-	report = execute(filters=filters)
-	if not report or not report[1]:
-		return []
-
-	anomalies = get_fec_anomalies(report[1], company=filters.get("company"))
-
-	# @dokos: the à-nouveau block diagnoses itself — an unbalanced opening position or a
-	# missing result account is invisible in the formatted rows but fatal to the export.
-	if getdate(filters.get("from_date")) == getdate(
-		frappe.db.get_value("Fiscal Year", filters.get("fiscal_year"), "year_start_date")
-	):
-		block = get_opening_block(filters.get("company"), filters.get("fiscal_year"))
-		anomalies = block.anomalies + anomalies
-
-	return anomalies
+	return get_fec_analytics(filters)["anomalies"]
 
 
 def get_date_let(d, data):
@@ -567,8 +534,45 @@ def order_data(data, company=None):
 	return ano_data + other_data
 
 
+def validate_before_export(rows, filters, confirmed: bool = False) -> list:
+	"""Refuse to emit a file the DGFiP would reject, unless the caller insists.
+
+	The defect this exists for is an imbalanced file: nothing downstream of here can detect
+	one, and nothing upstream did — the anomalies were reachable only through a button the
+	accountant had to remember to press before exporting.
+
+	``confirmed`` is the interactive escape hatch. The Analyse dialog sets it once the
+	accountant has read the anomalies and chosen to export anyway; a file is sometimes
+	needed precisely in order to diagnose it. The Period Closing Voucher path never sets it,
+	so a closing cannot archive a non-compliant file.
+	"""
+	anomalies = analyse_fec(
+		rows,
+		company=filters.get("company"),
+		filters=filters,
+		opening=_get_opening_section(filters),
+	)["anomalies"]
+
+	blocking = blocking_anomalies(anomalies)
+	if blocking and not confirmed:
+		frappe.throw(
+			_("The FEC does not satisfy {0} DGFiP compliance check(s):").format(len(blocking))
+			+ "<ul>"
+			+ "".join(f"<li>{frappe.utils.escape_html(item['message'])}</li>" for item in blocking)
+			+ "</ul>",
+			title=_("FEC Anomalies Detected"),
+		)
+
+	return anomalies
+
+
 @frappe.whitelist()
-def export_report(filters: str | dict, with_files: bool = False, return_file: bool = False) -> None:
+def export_report(
+	filters: str | dict,
+	with_files: bool = False,
+	return_file: bool = False,
+	confirmed: bool = False,
+) -> None:
 	from frappe.utils.csvutils import to_csv
 
 	filters = frappe._dict(frappe.parse_json(filters))
@@ -583,6 +587,10 @@ def export_report(filters: str | dict, with_files: bool = False, return_file: bo
 	report = execute(filters=filters)
 	if not report:
 		return
+
+	# @dokos: the gate sits here rather than in the UI so that the whitelisted endpoint, the
+	# Period Closing Voucher and any server-side caller are all held to it.
+	validate_before_export(report[1], filters, confirmed=sbool(confirmed))
 
 	prepared_values = []
 	header_row = []
