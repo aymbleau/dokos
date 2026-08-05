@@ -20,6 +20,7 @@ layout entirely) while a presence-only check stays green.
 """
 
 import json
+import re
 
 import frappe
 
@@ -118,10 +119,17 @@ class TestDokosJournalEntryLedgerUX(ERPNextTestSuite):
 		# journal_entry.js untouched — but only while the hook and the bundle import stay.
 		from erpnext import hooks
 
+		# Order matters: the façade defines erpnext.dokos.je_ui, which the overlay calls while
+		# rendering. Loading it second would leave the screen blank — and silently, since
+		# render() is wrapped in a try/catch.
 		self.assertEqual(
 			hooks.doctype_js.get("Journal Entry"),
-			"public/js/accounts/journal_entry_ledger.js",
-			"the @dokos Journal Entry ledger overlay was unhooked from doctype_js",
+			[
+				"public/js/accounts/journal_entry_ledger_ui.js",
+				"public/js/accounts/journal_entry_ledger.js",
+			],
+			"the @dokos Journal Entry ledger overlay was unhooked from doctype_js, or the façade "
+			"no longer loads before it",
 		)
 
 		overlay = frappe.read_file(

@@ -11,6 +11,14 @@ from frappe.utils.data import get_url
 
 from erpnext.accounts.utils import get_fiscal_year
 
+# @dokos: the à-nouveaux are derived from the ledger by a shared service, so that the FEC
+# and the MyUnisoft push cannot disagree about a fiscal year's opening position.
+from erpnext.regional.france.fec_descriptif import get_descriptif
+from erpnext.regional.france.opening_balances import (
+	get_opening_block,
+	resolve_opening_journal,
+)
+
 
 def execute(filters=None):
 	validate_filters(filters)
@@ -151,20 +159,28 @@ def get_gl_entries(company, fiscal_year, from_date, to_date):
 			employee.employee_name,
 			employee.name.as_("empName"),
 		)
+		# @dokos: filter on the posting date alone, never on the stored fiscal_year. The
+		# à-nouveau block covers everything before the year starts and the body everything
+		# from the start on, so the two must partition the ledger by date; an entry whose
+		# fiscal_year is stale or empty would otherwise fall in neither.
+		# @dokos: is_cancelled — without it the file carries both a cancelled entry and its
+		# reversal. Under the immutable ledger nothing is ever marked cancelled and the
+		# contre-passation is posted at its own date, which is the correct French treatment,
+		# so the same filter is right in both modes.
 		.where(
 			(gle.company == company)
-			& (gle.fiscal_year == fiscal_year)
+			& (gle.is_cancelled == 0)
 			& (gle.voucher_type != "Period Closing Voucher")
 		)
 		.groupby(gle.voucher_type, gle.voucher_no, gle.account, gle.name, gle.ecriturenum)
 		.orderby(gle.accounting_journal, gle.ecriturenum, gle.posting_date)
 	)
 
-	if from_date:
-		query = query.where(gle.posting_date >= from_date)
-
-	if to_date:
-		query = query.where(gle.posting_date <= to_date)
+	# @dokos: the date range is what bounds the export now that fiscal_year no longer does,
+	# so fall back to the year's own bounds rather than leaving either end open.
+	fy = get_fiscal_year(fiscal_year=fiscal_year)
+	query = query.where(gle.posting_date >= (from_date or fy[1]))
+	query = query.where(gle.posting_date <= (to_date or fy[2]))
 
 	return query.run(as_dict=True)
 
@@ -175,7 +191,7 @@ def get_result(company, fiscal_year, from_date, to_date):
 	)
 
 	data = get_gl_entries(company, fiscal_year, from_date, to_date)
-	data = order_data(data)
+	data = order_data(data, company)
 
 	company_currency = frappe.get_cached_value("Company", company, "default_currency")
 	accounts = frappe.get_all(
@@ -183,20 +199,19 @@ def get_result(company, fiscal_year, from_date, to_date):
 		filters={"Company": company},
 		fields=["name", "account_number", "account_name"],
 	)
-	journal_codes = {
-		j.name: j.journal_code for j in frappe.get_all("Accounting Journal", fields=["journal_code", "name"])
-	}
-
-	journals = {
-		j.journal_code: j.journal_name
-		for j in frappe.get_all("Accounting Journal", fields=["journal_code", "journal_name"])
-	}
+	# @dokos: company-scoped — journal codes are unique per company only, so an unscoped
+	# lookup hands one company's journal label to another's entries.
+	company_journals = frappe.get_all(
+		"Accounting Journal",
+		filters={"company": company},
+		fields=["name", "journal_code", "journal_name"],
+	)
+	journal_codes = {j.name: j.journal_code for j in company_journals}
+	journals = {j.journal_code: j.journal_name for j in company_journals}
 
 	fiscal_year_start_date = frappe.db.get_value("Fiscal Year", fiscal_year, "year_start_date")
 	if getdate(from_date) == getdate(fiscal_year_start_date):
-		result = get_opening_entries_for_fec(
-			company, fiscal_year, fiscal_year_start_date, accounts, journal_codes, journals, company_currency
-		)
+		result = get_opening_entries_for_fec(company, fiscal_year, company_currency)
 	else:
 		result = []
 
@@ -337,86 +352,71 @@ def get_result(company, fiscal_year, from_date, to_date):
 	return result
 
 
-def get_opening_entries_for_fec(
-	company, fiscal_year, fiscal_year_start_date, accounts, journal_codes, journals, company_currency
-):
+def get_opening_entries_for_fec(company, fiscal_year, company_currency):
+	"""Format the fiscal year's a-nouveau block as FEC rows.
+
+	The figures come from :func:`erpnext.regional.france.opening_balances.get_opening_block`,
+	which derives them from the ledger itself; this only dresses them in the 18 DGFiP fields.
+	The conventional values used here - journal code, ``EcritureNum`` and ``PieceRef`` of
+	``AN-<exercice>``, ``PieceDate`` on the first day of the year - are those the descriptif
+	produced by :mod:`erpnext.regional.france.fec_descriptif` declares.
 	"""
-	Dynamically compute à-nouveaux from Account Closing Balance of the previous Period Closing Voucher.
-	Physical carry-forward GL entries (voucher_type='Period Closing Voucher') are excluded from the FEC
-	query, so opening balances must be reconstructed here to stay DGFiP-compliant.
-	"""
-	previous_pcv = frappe.db.get_value(
-		"Period Closing Voucher",
-		{"company": company, "period_end_date": ("<", fiscal_year_start_date), "docstatus": 1},
-		"name",
-		order_by="period_end_date desc",
-	)
-	if not previous_pcv:
+	block = get_opening_block(company, fiscal_year)
+	if not block.lines:
 		return []
 
-	closing_balances = frappe.get_all(
-		"Account Closing Balance",
-		filters={"period_closing_voucher": previous_pcv, "company": company},
-		fields=["account", "debit", "credit", "account_currency"],
-	)
-
-	# Aggregate across analytical dimensions — FEC is account-level only
-	balances_by_account = {}
-	for b in closing_balances:
-		entry = balances_by_account.setdefault(
-			b.account, {"debit": 0.0, "credit": 0.0, "account_currency": b.account_currency}
-		)
-		entry["debit"] += flt(b.debit)
-		entry["credit"] += flt(b.credit)
-
-	opening_journal = frappe.db.get_value("Accounting Journal", {"type": "Opening"}, "name")
-	opening_journal_code = journal_codes.get(opening_journal) if opening_journal else None
-	opening_journal_lib = journals.get(opening_journal_code) if opening_journal_code else None
-	date_str = format_datetime(getdate(fiscal_year_start_date), "yyyyMMdd")
-	accounts_map = {a.name: a for a in accounts if a.account_number}
+	journal = resolve_opening_journal(company)
+	date_str = format_datetime(block.opening_date, "yyyyMMdd")
+	reference = f"AN-{fiscal_year}"
 
 	rows = []
-	for account, bal in balances_by_account.items():
-		net = flt(bal["debit"]) - flt(bal["credit"])
-		if not net:
-			continue
-
-		account_info = accounts_map.get(account)
-		if not account_info:
-			continue
-
-		debit_val = max(net, 0)
-		credit_val = max(-net, 0)
-		Idevise = bal["account_currency"]
+	for line in block.lines:
+		# Montantdevise is only meaningful once Idevise is set, and the DGFiP expects both
+		# together or neither.
+		foreign = line.account_currency and line.account_currency != company_currency
+		amount_in_currency = flt(line.debit_in_account_currency) - flt(line.credit_in_account_currency)
 
 		rows.append(
 			{
-				"JournalCode": opening_journal_code,
-				"JournalLib": opening_journal_lib,
-				"EcritureNum": f"AN-{fiscal_year}",
+				"JournalCode": journal["code"] if journal else None,
+				"JournalLib": journal["label"] if journal else None,
+				"EcritureNum": reference,
 				"EcritureDate": date_str,
-				"CompteNum": account_info.account_number,
-				"CompteLib": account_info.account_name.strip(),
-				"CompAuxNum": "",
-				"CompAuxLib": "",
+				"CompteNum": line.account_number,
+				"CompteLib": line.account_name,
+				"CompAuxNum": line.party or "",
+				"CompAuxLib": line.party_name or "",
 				"PieceRefType": "Opening Entry",
-				"PieceRef": f"AN-{fiscal_year}",
+				"PieceRef": reference,
 				"PieceDate": date_str,
 				"EcritureLib": _("Opening Entry"),
-				"Debit": f"{debit_val:.2f}".replace(".", ","),
-				"Credit": f"{credit_val:.2f}".replace(".", ","),
+				"Debit": f"{line.debit:.2f}".replace(".", ","),
+				"Credit": f"{line.credit:.2f}".replace(".", ","),
 				"EcritureLet": "",
 				"DateLet": "",
 				"ValidDate": date_str,
-				"Montantdevise": None,
-				"Idevise": Idevise if Idevise != company_currency else None,
+				"Montantdevise": f"{amount_in_currency:.2f}".replace(".", ",") if foreign else None,
+				"Idevise": line.account_currency if foreign else None,
 			}
 		)
 
 	return rows
 
 
-def get_fec_anomalies(rows):
+def _get_party_bearing_account_numbers(company) -> set:
+	"""Account numbers of the company on which a third party is expected in the FEC."""
+	return {
+		account.account_number
+		for account in frappe.get_all(
+			"Account",
+			filters={"company": company, "account_type": ("in", ("Receivable", "Payable"))},
+			fields=["account_number"],
+		)
+		if account.account_number
+	}
+
+
+def get_fec_anomalies(rows, company=None):
 	"""Return a list of DGFiP compliance anomalies found in prepared FEC rows.
 
 	Each entry: {"type": "error"|"warning", "field": str, "count": int, "message": str}.
@@ -455,10 +455,18 @@ def get_fec_anomalies(rows):
 			}
 		)
 
+	# @dokos: 40x/41x/42x is only a proxy for "the DGFiP expects a third party here". Where
+	# the company is known, narrow it to the accounts on which ERPNext actually carries one —
+	# Receivable and Payable. Otherwise the 42x personnel accounts, which never take a party,
+	# are reported on every export and drown the rows that genuinely miss theirs.
+	party_bearing_numbers = _get_party_bearing_account_numbers(company) if company else None
+
 	def _is_collective(compte_num):
-		return bool(compte_num) and (
-			compte_num.startswith("40") or compte_num.startswith("41") or compte_num.startswith("42")
-		)
+		if not compte_num:
+			return False
+		if party_bearing_numbers is not None:
+			return compte_num in party_bearing_numbers
+		return compte_num.startswith("40") or compte_num.startswith("41") or compte_num.startswith("42")
 
 	missing_aux = [r for r in rows if _is_collective(r.get("CompteNum")) and not r.get("CompAuxNum")]
 	if missing_aux:
@@ -504,7 +512,18 @@ def get_fec_validation_report(filters: str | dict) -> list:
 	report = execute(filters=filters)
 	if not report or not report[1]:
 		return []
-	return get_fec_anomalies(report[1])
+
+	anomalies = get_fec_anomalies(report[1], company=filters.get("company"))
+
+	# @dokos: the à-nouveau block diagnoses itself — an unbalanced opening position or a
+	# missing result account is invisible in the formatted rows but fatal to the export.
+	if getdate(filters.get("from_date")) == getdate(
+		frappe.db.get_value("Fiscal Year", filters.get("fiscal_year"), "year_start_date")
+	):
+		block = get_opening_block(filters.get("company"), filters.get("fiscal_year"))
+		anomalies = block.anomalies + anomalies
+
+	return anomalies
 
 
 def get_date_let(d, data):
@@ -535,11 +554,22 @@ def get_date_let(d, data):
 	return format_datetime(max(let_dates), "yyyyMMdd") if len(let_dates) > 1 else None
 
 
-def order_data(data):
+def order_data(data, company=None):
+	"""Hoist real opening entries to the top of the body.
+
+	Distinct from the à-nouveau block: this sorts the genuine ``is_opening='Yes'`` GL entries
+	a company posts itself — those the Opening Invoice Creation Tool creates, or a manual
+	reprise from a previous accounting system. BOI-CF-IOR-60-40-20 §100 wants both first.
+	"""
 	ano_data = []
 	other_data = []
 
-	ano_journal = frappe.db.get_value("Accounting Journal", filters={"type": "Opening"})
+	# @dokos: company-scoped, otherwise another company's Opening journal decides which of
+	# this company's entries count as à-nouveaux.
+	journal_filters = {"type": "Opening"}
+	if company:
+		journal_filters["company"] = company
+	ano_journal = frappe.db.get_value("Accounting Journal", filters=journal_filters)
 
 	for d in data:
 		if ano_journal:
@@ -602,15 +632,22 @@ def export_report(filters: str | dict, with_files: bool = False, return_file: bo
 			fec_csv_file=fec_csv_file,
 			report=report,
 			user=frappe.session.user,
+			# @dokos: the descriptif travels with the file it describes — the conventions the
+			# à-nouveau block relies on are only defensible when the vérificateur has both.
+			descriptif=get_descriptif(
+				filters.company, filters.fiscal_year, filters.get("from_date"), filters.get("to_date")
+			),
 			queue="long",
 			timeout=3000,
 		)
 
 
-def schedule_fec_export(title, fec_csv_file, report, user):
+def schedule_fec_export(title, fec_csv_file, report, user, descriptif=None):
 	from pypdf import PdfReader, PdfWriter
 
 	files = [{"file_name": f"{title}.txt", "content": fec_csv_file}]
+	if descriptif:
+		files.append({"file_name": f"{title}-descriptif.txt", "content": descriptif})
 
 	sales_invoice_default_print_format = frappe.get_meta("Sales Invoice").default_print_format
 	purchase_invoice_meta = frappe.get_meta("Purchase Invoice")
@@ -675,11 +712,11 @@ def schedule_fec_export(title, fec_csv_file, report, user):
 				merger.close()
 				merged_pdf.seek(0)
 
-				files.append({"file_name": f'{line.get("PieceRef")}.pdf', "content": merged_pdf.read()})
+				files.append({"file_name": f"{line.get('PieceRef')}.pdf", "content": merged_pdf.read()})
 
 			references_added.append(line.get("PieceRef"))
 
-	filename = f'FEC+Pieces_{get_datetime().strftime("%Y%m%d_%H%M%S")}.zip'
+	filename = f"FEC+Pieces_{get_datetime().strftime('%Y%m%d_%H%M%S')}.zip"
 	zip_file = zip_files(files)
 	file = save_fec_file(filename, zip_file)
 	send_email(file, user)

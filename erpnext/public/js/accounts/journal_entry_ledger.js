@@ -12,12 +12,17 @@ frappe.provide("erpnext.dokos");
 // (`set_account_details`, `set_exchange_rate`, `update_totals`, `accounts_add`…). The
 // underlying behaviour is therefore strictly unchanged — only the surface is new.
 //
-// Visual primitives come from the framework's Espresso component library
-// (`frappe/public/js/frappe/ui/components/*`, all imported by Dodock's desk.bundle.js), not
-// from bespoke CSS: tab_buttons for the journal/voucher pickers, alert for the live banners,
-// badge + Popover for the per-row chips, empty_state / skeleton / HoverCard for the gallery.
+// Visual primitives are drawn through `erpnext.dokos.je_ui` (journal_entry_ledger_ui.js), never
+// through `frappe.ui.*` directly: tab_buttons for the journal/voucher pickers, alert for the live
+// banners, badge + popover for the per-row chips, empty_state / skeleton / hover_card for the
+// gallery. That indirection is what keeps THIS file byte-identical across branches — Dodock
+// `develop` provides those primitives as Espresso components, `v5-dev` ships none of them and the
+// façade hand-rolls the same nine entry points. Add a primitive to the façade before using it here.
 //
-// Wired through `doctype_js` in hooks.py, so this file adds nothing to the upstream
+// `frappe.ui.form.make_control`, `frappe.ui.is_liked` and `frappe.ui.toggle_like` are called
+// directly on purpose: they exist on every branch.
+//
+// Wired through `doctype_js` in hooks.py (façade first), so this file adds nothing to the upstream
 // journal_entry.js. The handlers at the bottom MERGE with the native ones.
 
 erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
@@ -268,7 +273,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 				prefix: () => $('<span class="je-journal-code"></span>').text(journal.journal_code || ""),
 				suffix: counts[journal.name]
 					? () =>
-							frappe.ui.badge({
+							erpnext.dokos.je_ui.badge({
 								label: String(counts[journal.name]),
 								theme: "blue",
 								size: "sm",
@@ -276,7 +281,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 					: null,
 			}));
 
-			this.$journal_pills = frappe.ui
+			this.$journal_pills = erpnext.dokos.je_ui
 				.tab_buttons({
 					label: __("Accounting journal"),
 					options,
@@ -335,7 +340,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			disabled: this.is_readonly(),
 		}));
 
-		this.$voucher_pills = frappe.ui
+		this.$voucher_pills = erpnext.dokos.je_ui
 			.tab_buttons({
 				label: __("Entry type"),
 				options,
@@ -351,7 +356,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		const rest = all.filter((t) => !primary.includes(t));
 		if (!rest.length || this.is_readonly()) return;
 
-		const $more = frappe.ui
+		const $more = erpnext.dokos.je_ui
 			.button({
 				label: __("More types…"),
 				variant: "ghost",
@@ -360,14 +365,14 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			})
 			.appendTo($host);
 
-		new frappe.ui.Popover({
+		erpnext.dokos.je_ui.popover({
 			trigger: $more,
 			side: "bottom",
 			align: "end",
 			content: () => {
 				const $list = $('<div class="je-type-list"></div>');
 				rest.forEach((type) => {
-					frappe.ui
+					erpnext.dokos.je_ui
 						.button({
 							label: __(type),
 							variant: "ghost",
@@ -405,12 +410,12 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			// when Accounts Settings.mandatory_accounting_journal is on.
 			if (this._mandatory_journal && !this.frm.doc.accounting_journal) {
 				this.$alerts.append(
-					frappe.ui.alert({
+					erpnext.dokos.je_ui.alert({
 						theme: "amber",
 						title: __("No accounting journal"),
 						description: __("This entry will be rejected on submission."),
 						footer: () =>
-							frappe.ui.button({
+							erpnext.dokos.je_ui.button({
 								label: __("Pick a journal"),
 								variant: "subtle",
 								size: "sm",
@@ -430,7 +435,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 					.map((r) => "#" + r.idx)
 					.join(", ");
 				this.$alerts.append(
-					frappe.ui.alert({
+					erpnext.dokos.je_ui.alert({
 						theme: this._force_unique_journal ? "red" : "amber",
 						title: __("Rows point at different accounting journals"),
 						description: __("Journals: {0} — rows {1}.", [journals.join(", "), idx]),
@@ -511,7 +516,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		const rows = this.frm.doc.accounts || [];
 
 		if (!rows.length) {
-			frappe.ui
+			erpnext.dokos.je_ui
 				.empty_state({
 					icon: "list",
 					title: __("No entry lines yet"),
@@ -560,7 +565,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			parent: $account,
 			fieldtype: "Link",
 			options: "Account",
-			get_query: () => erpnext.journal_entry.account_query(this.frm),
+			get_query: this.row_query("account", row),
 		});
 		if (row.account_type) {
 			$('<div class="je-account-hint"></div>').text(__(row.account_type)).appendTo($account);
@@ -597,7 +602,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		// anything else — standard fields it does not show, and above all CUSTOM fields added
 		// on Journal Entry Account — must stay reachable. Available on submitted docs too, as
 		// a read-only detail view.
-		frappe.ui
+		erpnext.dokos.je_ui
 			.button({
 				icon: "pencil",
 				variant: "ghost",
@@ -608,7 +613,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			.appendTo($actions);
 
 		if (!ro) {
-			frappe.ui
+			erpnext.dokos.je_ui
 				.button({
 					icon: "trash-2",
 					variant: "ghost",
@@ -640,7 +645,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		const ro = this.is_readonly();
 
 		const chip = (opts) => {
-			const $badge = frappe.ui
+			const $badge = erpnext.dokos.je_ui
 				.badge({
 					label: opts.label,
 					theme: opts.value ? opts.theme || "blue" : "gray",
@@ -658,7 +663,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 				});
 			}
 			if (!ro) {
-				new frappe.ui.Popover({
+				erpnext.dokos.je_ui.popover({
 					trigger: $badge,
 					side: "bottom",
 					align: "start",
@@ -731,7 +736,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 					options: "reference_type",
 					label: __("Reference"),
 					transient: true,
-					get_query: () => erpnext.journal_entry.reference_name_query(row),
+					get_query: this.row_query("reference_name", row),
 				});
 				return $panel;
 			},
@@ -829,7 +834,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		const $footer = $('<div class="je-footer"></div>').appendTo(this.$shell);
 		if (this.is_readonly()) return;
 
-		frappe.ui
+		erpnext.dokos.je_ui
 			.button({
 				label: __("Add a line"),
 				variant: "subtle",
@@ -841,7 +846,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			.appendTo($footer);
 
 		if (Math.abs(flt(this.frm.doc.difference)) > JournalEntryLedger.EPS) {
-			frappe.ui
+			erpnext.dokos.je_ui
 				.button({
 					label: __("Balance the difference"),
 					variant: "subtle",
@@ -854,7 +859,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 
 		$('<div class="je-footer-spacer"></div>').appendTo($footer);
 
-		frappe.ui
+		erpnext.dokos.je_ui
 			.button({
 				label: __("Save draft"),
 				variant: "subtle",
@@ -864,7 +869,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			.appendTo($footer);
 
 		if (!this.frm.is_new()) {
-			frappe.ui
+			erpnext.dokos.je_ui
 				.button({
 					label: __("Submit entry"),
 					variant: "solid",
@@ -902,7 +907,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			this.render_cards();
 		});
 
-		frappe.ui
+		erpnext.dokos.je_ui
 			.button({
 				label: __("Free entry"),
 				variant: "ghost",
@@ -917,7 +922,9 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 
 		this.$cards = $('<div class="je-cards"></div>').appendTo($gallery);
 		for (let i = 0; i < 3; i++) {
-			this.$cards.append(frappe.ui.skeleton({ height: "84px", css_class: "je-card-skeleton" }));
+			this.$cards.append(
+				erpnext.dokos.je_ui.skeleton({ height: "84px", css_class: "je-card-skeleton" })
+			);
 		}
 
 		this.load_templates().then(() => this.render_cards());
@@ -930,7 +937,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		const templates = this.filtered_templates();
 		if (!templates.length) {
 			this.$cards.append(
-				frappe.ui
+				erpnext.dokos.je_ui
 					.empty_state({
 						icon: "layout-template",
 						title: this.search
@@ -985,7 +992,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 
 		const $meta = $card.find(".je-card-meta");
 		$meta.append(
-			frappe.ui.badge({
+			erpnext.dokos.je_ui.badge({
 				label: __(template.voucher_type),
 				theme: "gray",
 				size: "sm",
@@ -993,15 +1000,19 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			})
 		);
 		if (template.accounting_journal) {
-			$meta.append(frappe.ui.badge({ label: template.accounting_journal, theme: "blue", size: "sm" }));
+			$meta.append(
+				erpnext.dokos.je_ui.badge({ label: template.accounting_journal, theme: "blue", size: "sm" })
+			);
 		}
 		const lines = (this.template_lines[template.name] || []).length;
 		if (lines) {
-			$meta.append(frappe.ui.badge({ label: __("{0} lines", [lines]), theme: "gray", size: "sm" }));
+			$meta.append(
+				erpnext.dokos.je_ui.badge({ label: __("{0} lines", [lines]), theme: "gray", size: "sm" })
+			);
 		}
 
 		const $side = $card.find(".je-card-side");
-		const $like = frappe.ui
+		const $like = erpnext.dokos.je_ui
 			.button({
 				icon: "heart",
 				variant: "ghost",
@@ -1021,7 +1032,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		$card.on("click", () => this.apply_template(template));
 
 		// Hover preview of the account skeleton — see what you are about to apply.
-		new frappe.ui.HoverCard($card, {
+		erpnext.dokos.je_ui.hover_card($card, {
 			side: "right",
 			align: "start",
 			content: () => this.template_preview(template),
@@ -1127,7 +1138,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		this.push_mru(template.name);
 		this._skip_gallery = true;
 		this.frm.set_value("from_template", template.name);
-		frappe.ui.toast({
+		erpnext.dokos.je_ui.toast({
 			message: __("Template “{0}” applied", [template.template_title || template.name]),
 			type: "success",
 			action: {
@@ -1166,6 +1177,19 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 	}
 
 	// ── small builders ───────────────────────────────────────────────────────────
+	// Reuse the query the FORM registered for a child field, whatever helper it happens to be
+	// built from. `frm.set_query(field, "accounts", fn)` always stores it in the same place
+	// (form.js: fields_dict[parent].grid.get_field(field).get_query), so reading it there keeps
+	// the overlay's filters identical to the native grid by construction — and keeps this file
+	// portable, since the helpers behind those queries differ between branches (v5-dev has no
+	// `reference_name_query` at all; it registers the query inline).
+	row_query(fieldname, row) {
+		const field = this.frm.fields_dict.accounts.grid.get_field(fieldname);
+		if (!field || !field.get_query) return undefined;
+		// The child-table signature is (doc, cdt, cdn).
+		return () => field.get_query(this.frm.doc, row.doctype, row.name);
+	}
+
 	// Build a control bound to a real parent field, reusing the native df + registered
 	// get_query so filters/options stay identical to the standard form.
 	make_field(fieldname, opts = {}) {
