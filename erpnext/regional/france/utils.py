@@ -4,8 +4,10 @@
 from itertools import groupby
 
 import frappe
+from frappe.utils import getdate
 
 from erpnext.accounts.utils import get_fiscal_year
+from erpnext.regional.france.fec_descriptif import get_descriptif
 from erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables import (
 	export_report,
 )
@@ -30,8 +32,16 @@ def generate_ecriturenum(doc, fiscal_year):
 	gl_entries = frappe.get_all(
 		"GL Entry",
 		filters={
+			# @dokos: company — without it, closing one company's period renumbers every
+			# other company's ecriturenum for the same fiscal year.
+			"company": doc.company,
+			"is_cancelled": 0,
 			"fiscal_year": doc.fiscal_year,
-			"posting_date": ("between", [fiscal_year.year_start_date, doc.transaction_date]),
+			# @dokos: the whole exercice, not up to the closing's transaction_date. The
+			# DGFiP wants the numbering continuous over the year; stopping at the
+			# transaction date left the tail of a mid-year closing unnumbered, and left
+			# the range dependent on when the accountant happened to run the closing.
+			"posting_date": ("between", [fiscal_year.year_start_date, fiscal_year.year_end_date]),
 		},
 		fields=["name", "accounting_entry_number", "posting_date", "accounting_journal"],
 		order_by="accounting_journal, posting_date ASC",
@@ -55,7 +65,11 @@ def generate_fec_report(doc, fiscal_year):
 			"company": doc.company,
 			"fiscal_year": doc.fiscal_year,
 			"from_date": fiscal_year.year_start_date,
-			"to_date": doc.transaction_date,
+			# @dokos: clamp to the exercice. validate_filters rejects a to_date outside the
+			# fiscal year, and accounts are normally finalised — and the voucher submitted —
+			# months after the year ends, so the unclamped transaction_date made every
+			# realistic closing throw on submit.
+			"to_date": min(getdate(doc.transaction_date), getdate(fiscal_year.year_end_date)),
 		}
 		fec_file, title = export_report(filters, return_file=True)  # type: ignore
 
@@ -69,4 +83,22 @@ def generate_fec_report(doc, fiscal_year):
 				"attached_to_doctype": doc.doctype,
 			}
 		)
-		return _file.insert(ignore_if_duplicate=True)
+		_file.insert(ignore_if_duplicate=True)
+
+		# @dokos: the descriptif is archived with the file it describes. The à-nouveaux are
+		# derived rather than stored, so this is the record of the conventions that were in
+		# force when the exercice was closed.
+		frappe.get_doc(
+			{
+				"doctype": "File",
+				"file_name": f"{title}-descriptif.txt",
+				"is_private": True,
+				"content": get_descriptif(
+					doc.company, doc.fiscal_year, filters["from_date"], filters["to_date"]
+				),
+				"attached_to_name": doc.name,
+				"attached_to_doctype": doc.doctype,
+			}
+		).insert(ignore_if_duplicate=True)
+
+		return _file

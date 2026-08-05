@@ -53,6 +53,16 @@ frappe.query_reports["Fichier des Ecritures Comptables"] = {
 			fec_validate(query_report);
 		});
 
+		// @dokos: the à-nouveaux are computed, not stored, so this is the only place an
+		// accountant can inspect the opening position the export will actually emit.
+		query_report.page.add_inner_button(__("Opening Entries"), function () {
+			fec_opening_entries(query_report);
+		});
+
+		query_report.page.add_inner_button(__("Export descriptif"), function () {
+			fec_export_descriptif(query_report);
+		});
+
 		query_report.add_chart_buttons_to_toolbar = function () {
 			//
 		};
@@ -95,6 +105,79 @@ const fec_validate = function (query_report) {
 				indicator: "orange",
 			});
 		},
+	});
+};
+
+// @dokos
+const fec_opening_entries = function (query_report) {
+	const filters = query_report.get_values();
+	frappe.call({
+		method: "erpnext.regional.france.opening_balances.preview_opening_block",
+		args: { company: filters.company, fiscal_year: filters.fiscal_year },
+		callback: function (r) {
+			const block = r.message;
+			if (!block || !block.lines.length) {
+				frappe.msgprint({
+					title: __("Opening Entries"),
+					message: __("No opening position precedes fiscal year {0}.", [filters.fiscal_year]),
+					indicator: "blue",
+				});
+				return;
+			}
+
+			const fmt = (v) => format_currency(v);
+			const rows = block.lines
+				.map(
+					(l) => `<tr>
+						<td>${l.account_number}</td>
+						<td>${frappe.utils.escape_html(l.account_name || "")}</td>
+						<td>${frappe.utils.escape_html(l.party_name || "")}</td>
+						<td class="text-right">${l.debit ? fmt(l.debit) : ""}</td>
+						<td class="text-right">${l.credit ? fmt(l.credit) : ""}</td>
+					</tr>`
+				)
+				.join("");
+
+			const source =
+				block.source === "closing_voucher"
+					? __("Ledger, previous exercice closed by {0}", [block.previous_closing_voucher])
+					: __("Ledger, previous exercice not closed");
+
+			frappe.msgprint({
+				title: __("Opening Entries ({0})", [block.journal_code || __("no journal")]),
+				message: `
+					<p>${source} — ${__("posted on")} ${frappe.datetime.str_to_user(block.opening_date)}</p>
+					<table class="table table-bordered table-condensed">
+						<thead><tr>
+							<th>${__("Account")}</th><th>${__("Name")}</th><th>${__("Third Party")}</th>
+							<th class="text-right">${__("Debit")}</th><th class="text-right">${__("Credit")}</th>
+						</tr></thead>
+						<tbody>${rows}</tbody>
+						<tfoot><tr>
+							<th colspan="3">${__("Total")}</th>
+							<th class="text-right">${fmt(block.total_debit)}</th>
+							<th class="text-right">${fmt(block.total_credit)}</th>
+						</tr></tfoot>
+					</table>
+					${
+						block.is_balanced
+							? ""
+							: `<p style="color:#e74c3c"><b>${__(
+									"The opening entries are unbalanced."
+							  )}</b></p>`
+					}`,
+				indicator: block.is_balanced ? "green" : "red",
+				wide: true,
+			});
+		},
+	});
+};
+
+// @dokos
+const fec_export_descriptif = function (query_report) {
+	open_url_post(frappe.request.url, {
+		cmd: "erpnext.regional.france.fec_descriptif.export_descriptif",
+		filters: query_report.get_values(),
 	});
 };
 

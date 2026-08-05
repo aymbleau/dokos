@@ -19,8 +19,7 @@
   "error_message",
   "accounting_journals_section",
   "accounting_journal_for_closing_voucher",
-  "column_break_cxmo",
-  "accounting_journal_for_opening_entry"
+  "column_break_cxmo"
  ],
  "fields": [
   {
@@ -136,13 +135,6 @@
   {
    "fieldname": "column_break_cxmo",
    "fieldtype": "Column Break"
-  },
-  {
-   "description": "Only applicable for implemented countries",
-   "fieldname": "accounting_journal_for_opening_entry",
-   "fieldtype": "Link",
-   "label": "Accounting Journal for opening entry",
-   "options": "Accounting Journal"
   }
  ],
  "icon": "calendar-range",

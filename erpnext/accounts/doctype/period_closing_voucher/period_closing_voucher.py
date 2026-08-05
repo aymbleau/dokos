@@ -29,7 +29,6 @@ class PeriodClosingVoucher(AccountsController):
 		from frappe.types import DF
 
 		accounting_journal_for_closing_voucher: DF.Link
-		accounting_journal_for_opening_entry: DF.Link | None
 		amended_from: DF.Link | None
 		closing_account_head: DF.Link
 		closing_account_head_loss: DF.Link | None
