@@ -31,6 +31,11 @@ and per third party:
   ``make_reverse_gl_entries`` can post a contre-passation at its own date, and a
   contrived ledger could split a balanced voucher across the cutoff.
 
+Deriving the block is not the same as exporting it. It is always computed — the accountant
+must be able to see what a closing would carry forward — but it only reaches the FEC once
+the previous exercice actually has a Period Closing Voucher; see
+:func:`opening_block_is_emitted`.
+
 Because the block is synthetic it carries conventional values — journal code, ``EcritureNum``
 and ``PieceRef`` of ``AN-<exercice>``, ``PieceDate`` on the first day of the year. Those are
 sanctioned by BOI-CF-IOR-60-40-20 §110, §180 and §190 **on condition that the conventions are
@@ -183,11 +188,17 @@ def get_opening_block(company: str, fiscal_year: str, *, by_party: bool = True) 
 		anomalies=[],
 	)
 
+	# @dokos: a block that never reaches the file cannot make the file wrong. Its defects are
+	# still worth reading — they say what the à-nouveaux *would* be — but at "error" they
+	# would refuse an export, and a Period Closing Voucher submit, over rows nobody exported.
+	emitted = opening_block_is_emitted(block)
+	severity = "error" if emitted else "info"
+
 	# The invariant holds by construction; assert it rather than trust it.
 	if lines and not block.is_balanced():
 		block.anomalies.append(
 			{
-				"type": "error",
+				"type": severity,
 				"field": "balance",
 				"count": 1,
 				"message": _(
@@ -200,7 +211,7 @@ def get_opening_block(company: str, fiscal_year: str, *, by_party: bool = True) 
 	if flt(pl_residual, 2) and not result_account:
 		block.anomalies.append(
 			{
-				"type": "error",
+				"type": severity,
 				"field": "result_account",
 				"count": 1,
 				"message": _(
@@ -210,15 +221,64 @@ def get_opening_block(company: str, fiscal_year: str, *, by_party: bool = True) 
 			}
 		)
 
+	block.anomalies.extend(_emission_anomalies(block))
+
 	return block
+
+
+def opening_block_is_emitted(block: "OpeningBlock") -> bool:
+	"""Whether ``block`` belongs in the exported file.
+
+	The à-nouveaux state the closing position of the previous exercice. Derived from an
+	exercice still open they state it provisionally — the previous year can still move, and
+	the next export would contradict this one — so the file would assert a closing that
+	never happened. Until the Period Closing Voucher exists the exercice opens without
+	them, and :func:`_emission_anomalies` says so.
+
+	Omitting the block cannot unbalance the file: every voucher in the body balances on its
+	own, and the block is balanced in its own right.
+	"""
+	return bool(block.lines and block.previous_closing_voucher)
+
+
+def _emission_anomalies(block: "OpeningBlock") -> list[dict]:
+	"""Report what the file carries — or does not — in place of à-nouveaux."""
+	if opening_block_is_emitted(block):
+		return []
+
+	if not block.lines:
+		# Nothing precedes the exercice, so no closing is owed and none is missing.
+		return [
+			{
+				"type": "info",
+				"field": "opening_entries",
+				"count": 1,
+				"message": _(
+					"No position precedes fiscal year {0}, so the file opens without à-nouveaux."
+				).format(block.fiscal_year),
+			}
+		]
+
+	return [
+		{
+			"type": "warning",
+			"field": "opening_entries",
+			"count": len(block.lines),
+			"message": _(
+				"Balances of {0} predate fiscal year {1} but the previous exercice has no Period "
+				"Closing Voucher, so the à-nouveaux are left out of the file. Close the previous "
+				"exercice to carry them forward."
+			).format(flt(block.total_debit, 2), block.fiscal_year),
+		}
+	]
 
 
 def previous_closing_voucher(company: str, before_date) -> str | None:
 	"""The last submitted Period Closing Voucher whose period ends before ``before_date``.
 
 	No longer a source of figures — the ledger is. It still decides *whether* an opening
-	position is final, which is what the MyUnisoft push gates on, and it names the result
-	accounts the closing used.
+	position is final, which is what the MyUnisoft push and :func:`opening_block_is_emitted`
+	both gate on, and it names the result accounts the closing used.
 	"""
 	return frappe.db.get_value(
 		"Period Closing Voucher",
@@ -297,6 +357,10 @@ def preview_opening_block(company: str, fiscal_year: str) -> dict:
 		"journal_code": journal["code"] if journal else None,
 		"journal_label": journal["label"] if journal else None,
 		"source": block.source,
+		# @dokos: derived is not the same as exported. The block is always computed, so the
+		# accountant can see what a closing would carry forward, but it only reaches the file
+		# once the previous exercice is closed.
+		"emitted": opening_block_is_emitted(block),
 		"previous_closing_voucher": block.previous_closing_voucher,
 		"result_account": block.result_account,
 		"result_amount": block.result_amount,

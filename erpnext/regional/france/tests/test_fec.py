@@ -1,14 +1,19 @@
 # @dokos
+from unittest.mock import patch
+
 import frappe
 from frappe.utils import add_days, getdate, today
 
 from erpnext.accounts.utils import get_fiscal_year
+from erpnext.regional.france.opening_balances import get_opening_block
 from erpnext.regional.france.tests.test_assets import create_company
 from erpnext.regional.france.tests.utils import clear_france_regional_settings, post_gl_entries
 from erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables import (
+	get_fec_analytics,
 	get_fec_anomalies,
 	get_opening_entries_for_fec,
 	get_result,
+	validate_before_export,
 )
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -31,6 +36,10 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 		self.fiscal_year, self.fy_start, self.fy_end = get_fiscal_year(today(), company=COMPANY)
 		self.closing_journal = self._ensure_accounting_journal("OD", "Opérations Diverses", "Miscellaneous")
 		self.opening_journal = self._ensure_accounting_journal("AN", "À-nouveaux", "Opening")
+		# The à-nouveaux only reach the file once the previous exercice is closed, so a
+		# company exporting a compliant full-year FEC has closed it. Tests about the
+		# withholding itself call _reopen_previous_exercice.
+		self.previous_closing = self._close_previous_exercice()
 
 	def tearDown(self):
 		super().tearDown()
@@ -73,6 +82,34 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 		"""A posting date inside the previous exercice."""
 		return add_days(getdate(self.fy_start), -days)
 
+	def _close_previous_exercice(self):
+		"""Register a submitted Period Closing Voucher ending before the exercice.
+
+		Written straight to the table. The emission gate reads only company, period_end_date
+		and docstatus, whereas submitting a real voucher would run the whole France closing
+		hook — including the FEC generation these tests are the subject of.
+		"""
+		voucher = frappe.get_doc(
+			{
+				"doctype": "Period Closing Voucher",
+				"company": COMPANY,
+				"fiscal_year": self.fiscal_year,
+				"period_start_date": add_days(getdate(self.fy_start), -365),
+				"period_end_date": add_days(getdate(self.fy_start), -1),
+				"closing_account_head": self._numbered_account("120") or self._numbered_account("129"),
+				"accounting_journal_for_closing_voucher": self.closing_journal,
+				"remarks": "Closing of the previous exercice",
+				"docstatus": 1,
+			}
+		)
+		voucher.name = f"_TEST-PCV-{self.fiscal_year}"
+		voucher.db_insert()
+		return voucher.name
+
+	def _reopen_previous_exercice(self):
+		"""Undo :meth:`_close_previous_exercice` — the previous exercice is open again."""
+		frappe.db.delete("Period Closing Voucher", {"name": self.previous_closing})
+
 	def _opening_rows(self):
 		return get_opening_entries_for_fec(COMPANY, self.fiscal_year, "EUR")
 
@@ -87,12 +124,8 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 	# Tests — get_opening_entries_for_fec
 	# -------------------------------------------------------------------------
 
-	def test_opening_entries_produced_without_a_previous_closing_voucher(self):
-		"""A company that never closes a period still gets a balanced à-nouveau block.
-
-		Returning nothing here — as this report did while it read Account Closing Balance —
-		leaves the exported file unbalanced and non-compliant.
-		"""
+	def test_opening_entries_are_balanced(self):
+		"""The block the file opens with satisfies the DGFiP equality check on its own."""
 		self._post(
 			[
 				{"account": self._numbered_account("512"), "debit": 1000},
@@ -102,11 +135,66 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 		)
 
 		rows = self._opening_rows()
-		self.assertTrue(rows, "The block must exist without a Period Closing Voucher")
+		self.assertTrue(rows, "A closed previous exercice must produce the block")
 
 		total_debit = sum(self._amount(r["Debit"]) for r in rows)
 		total_credit = sum(self._amount(r["Credit"]) for r in rows)
 		self.assertAlmostEqual(total_debit, total_credit, places=2)
+
+	def test_opening_block_is_derived_without_a_previous_closing_voucher(self):
+		"""The derivation never depends on a closing — only the emission does.
+
+		The accountant must be able to see what a closing would carry forward before
+		performing it, so the block is computed either way.
+		"""
+		self._reopen_previous_exercice()
+		self._post(
+			[
+				{"account": self._numbered_account("512"), "debit": 1000},
+				{"account": self._numbered_account("101"), "credit": 1000},
+			],
+			self._before_fy(),
+		)
+
+		block = get_opening_block(COMPANY, self.fiscal_year)
+
+		self.assertTrue(block.lines, "The block must still be derived")
+		self.assertTrue(block.is_balanced())
+		self.assertIsNone(block.previous_closing_voucher)
+
+	def test_opening_entries_are_withheld_until_the_previous_exercice_is_closed(self):
+		"""Derived is not exported.
+
+		À-nouveaux taken from an exercice still open state a closing position that can
+		still change, so the file would assert a closing that never happened. The omission
+		is reported rather than silent.
+		"""
+		self._reopen_previous_exercice()
+		self._post(
+			[
+				{"account": self._numbered_account("512"), "debit": 1000},
+				{"account": self._numbered_account("101"), "credit": 1000},
+			],
+			self._before_fy(),
+		)
+
+		self.assertEqual(self._opening_rows(), [], "An open previous exercice emits nothing")
+
+		anomaly = self._opening_anomaly()
+		self.assertEqual(anomaly["type"], "warning", "A withheld block must not block a closing")
+
+	def test_first_exercice_reports_the_absence_of_opening_entries_as_information(self):
+		"""Nothing precedes the exercice, so no closing is owed and none is missing."""
+		self._reopen_previous_exercice()
+
+		self.assertEqual(self._opening_rows(), [])
+
+		anomaly = self._opening_anomaly()
+		self.assertEqual(anomaly["type"], "info")
+
+	def _opening_anomaly(self):
+		block = get_opening_block(COMPANY, self.fiscal_year)
+		return next(a for a in block.anomalies if a["field"] == "opening_entries")
 
 	def test_opening_entries_aggregate_across_dimensions(self):
 		"""Several movements on one account collapse into a single FEC row."""
@@ -356,6 +444,7 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 				PieceRef="SINV-0001",
 				CompteNum="411000",
 				CompAuxNum="CUST-0001",
+				CompAuxLib="Test Customer",
 				Debit="0,00",
 				Credit="1000,00",
 			),
@@ -395,17 +484,18 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 		self.assertNotIn("CompAuxNum", [a["field"] for a in anomalies])
 
 	def test_get_fec_anomalies_unbalanced_voucher(self):
-		"""A voucher where debit != credit produces a balance error."""
+		"""An écriture where debit != credit produces an error, naming the écriture."""
 		rows = [
-			self._make_row(PieceRef="SINV-UNBAL", Debit="1000,00", Credit="0,00"),
-			self._make_row(PieceRef="SINV-UNBAL", Debit="0,00", Credit="900,00"),
+			self._make_row(EcritureNum="OD-UNBAL", PieceRef="SINV-UNBAL", Debit="1000,00", Credit="0,00"),
+			self._make_row(EcritureNum="OD-UNBAL", PieceRef="SINV-UNBAL", Debit="0,00", Credit="900,00"),
 		]
 		anomalies = get_fec_anomalies(rows)
 		fields = [a["field"] for a in anomalies]
-		self.assertIn("balance", fields)
-		bal = next(a for a in anomalies if a["field"] == "balance")
-		self.assertEqual(bal["type"], "error")
-		self.assertIn("SINV-UNBAL", bal["message"])
+
+		self.assertIn("ecriture_balance", fields)
+		entry = next(a for a in anomalies if a["field"] == "ecriture_balance")
+		self.assertEqual(entry["type"], "error")
+		self.assertIn("OD-UNBAL", entry["message"])
 
 	def test_get_fec_anomalies_balanced_voucher_is_clean(self):
 		"""A perfectly balanced voucher (debit == credit) triggers no balance anomaly."""
@@ -413,5 +503,204 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 			self._make_row(PieceRef="SINV-BAL", Debit="500,00", Credit="0,00"),
 			self._make_row(PieceRef="SINV-BAL", Debit="0,00", Credit="500,00"),
 		]
+		fields = [a["field"] for a in get_fec_anomalies(rows)]
+		self.assertNotIn("balance", fields)
+		self.assertNotIn("ecriture_balance", fields)
+
+	# -------------------------------------------------------------------------
+	# Tests — the balance controls the customer issue exposed
+	# -------------------------------------------------------------------------
+
+	def test_file_level_imbalance_is_reported(self):
+		"""Σ Debit against Σ Credit over the whole file.
+
+		The control that was missing. Every écriture here balances, so no per-écriture check
+		can see the file is short — exactly how an à-nouveau residual that found no result
+		account leaves the file.
+		"""
+		rows = [
+			self._make_row(EcritureNum="1", PieceRef="A", Debit="1000,00", Credit="0,00"),
+			self._make_row(EcritureNum="1", PieceRef="A", Debit="0,00", Credit="1000,00"),
+			self._make_row(EcritureNum="2", PieceRef="B", Debit="250,00", Credit="0,00"),
+		]
 		anomalies = get_fec_anomalies(rows)
-		self.assertNotIn("balance", [a["field"] for a in anomalies])
+
+		balance = next(a for a in anomalies if a["field"] == "balance")
+		self.assertEqual(balance["type"], "error")
+
+	def test_imbalance_hidden_by_a_shared_piece_reference_is_reported(self):
+		"""Two vouchers sharing a PieceRef cannot cancel each other out.
+
+		With use_supplier_invoice_number_in_fec, PieceRef carries the supplier's own invoice
+		number, so unrelated vouchers can share one. Grouping on it let two opposite
+		imbalances net to zero; the écriture is what the DGFiP balances.
+		"""
+		rows = [
+			self._make_row(EcritureNum="10", PieceRef="FA-42", Debit="1000,00", Credit="0,00"),
+			self._make_row(EcritureNum="10", PieceRef="FA-42", Debit="0,00", Credit="900,00"),
+			self._make_row(EcritureNum="11", PieceRef="FA-42", Debit="0,00", Credit="1000,00"),
+			self._make_row(EcritureNum="11", PieceRef="FA-42", Debit="900,00", Credit="0,00"),
+		]
+		anomalies = get_fec_anomalies(rows)
+
+		entry = next(a for a in anomalies if a["field"] == "ecriture_balance")
+		self.assertEqual(entry["count"], 2)
+		self.assertNotIn("balance", [a["field"] for a in anomalies], "The file itself balances")
+
+	def test_rows_without_a_piece_reference_are_still_balanced(self):
+		"""'Sans Reference' rows used to be skipped outright, exempting a whole class."""
+		rows = [
+			self._make_row(EcritureNum="20", PieceRef="Sans Reference", Debit="500,00", Credit="0,00"),
+			self._make_row(EcritureNum="20", PieceRef="Sans Reference", Debit="0,00", Credit="400,00"),
+		]
+		fields = [a["field"] for a in get_fec_anomalies(rows)]
+		self.assertIn("ecriture_balance", fields)
+
+	def test_tab_inside_a_field_is_reported(self):
+		"""The file is tab-delimited and unquoted, so a tab shifts every later column."""
+		rows = [self._make_row(CompteLib="Banque\tPrincipale")]
+		separator = next(a for a in get_fec_anomalies(rows) if a["field"] == "separator")
+		self.assertEqual(separator["type"], "error")
+
+	def test_negative_amount_is_reported(self):
+		rows = [self._make_row(Debit="-100,00", Credit="0,00")]
+		fields = [a["field"] for a in get_fec_anomalies(rows)]
+		self.assertIn("negative_amount", fields)
+
+	def test_malformed_date_is_reported(self):
+		rows = [self._make_row(EcritureDate="15/01/2024")]
+		date_format = next(a for a in get_fec_anomalies(rows) if a["field"] == "date_format")
+		self.assertEqual(date_format["type"], "error")
+
+	def test_unpaired_lettering_is_reported(self):
+		rows = [self._make_row(EcritureLet="AB", DateLet="")]
+		fields = [a["field"] for a in get_fec_anomalies(rows)]
+		self.assertIn("lettrage_pairing", fields)
+
+	def test_unpaired_currency_is_reported(self):
+		rows = [self._make_row(Montantdevise="120,00", Idevise=None)]
+		fields = [a["field"] for a in get_fec_anomalies(rows)]
+		self.assertIn("currency_pairing", fields)
+
+	def test_journal_carrying_two_labels_is_reported(self):
+		rows = [
+			self._make_row(JournalCode="VTE", JournalLib="Ventes"),
+			self._make_row(JournalCode="VTE", JournalLib="Sales"),
+		]
+		fields = [a["field"] for a in get_fec_anomalies(rows)]
+		self.assertIn("journal_lib_consistency", fields)
+
+	def test_entries_dated_outside_the_period_are_reported(self):
+		rows = [self._make_row(EcritureDate="20240115")]
+		filters = {"from_date": "2024-02-01", "to_date": "2024-12-31"}
+		fields = [a["field"] for a in get_fec_anomalies(rows, filters=filters)]
+		self.assertIn("date_in_period", fields)
+
+	# -------------------------------------------------------------------------
+	# Tests — the export gate
+	# -------------------------------------------------------------------------
+
+	def _unbalanced_rows(self):
+		return [self._make_row(EcritureNum="99", PieceRef="X", Debit="100,00", Credit="0,00")]
+
+	def test_export_refuses_an_unbalanced_file(self):
+		"""The gate, not the dialog, is what stands between a defect and a file."""
+		filters = frappe._dict(
+			company=COMPANY, fiscal_year=self.fiscal_year, from_date=self.fy_start, to_date=self.fy_end
+		)
+		self.assertRaises(frappe.ValidationError, validate_before_export, self._unbalanced_rows(), filters)
+
+	def test_dropped_result_residual_is_reported_as_an_imbalance(self):
+		"""The customer defect, pinned from cause to consequence.
+
+		When no result account can be resolved, `_fold_result` drops the profit-and-loss
+		residual instead of folding it, so the à-nouveau block — and with it the file — is
+		short by exactly that amount. Nothing downstream could see it: every voucher in the
+		body still balanced, and the block reported its own defect only to a button nobody
+		had to press. Both the cause and the resulting imbalance must now surface, and the
+		export must refuse.
+		"""
+		income = self._numbered_account("701")
+		bank = self._numbered_account("512")
+		if not income:
+			self.skipTest("A 701 account is needed")
+
+		self._post([{"account": bank, "debit": 800}, {"account": income, "credit": 800}], self._before_fy())
+
+		with patch(
+			"erpnext.regional.france.opening_balances.resolve_result_accounts",
+			return_value=(None, None),
+		):
+			block = get_opening_block(COMPANY, self.fiscal_year)
+			self.assertIn("result_account", [a["field"] for a in block.anomalies])
+			self.assertFalse(block.is_balanced(), "The dropped residual leaves the block short")
+
+			rows = get_result(COMPANY, self.fiscal_year, self.fy_start, self.fy_end)
+			filters = frappe._dict(
+				company=COMPANY,
+				fiscal_year=self.fiscal_year,
+				from_date=self.fy_start,
+				to_date=self.fy_end,
+			)
+			self.assertIn("balance", [a["field"] for a in get_fec_anomalies(rows, company=COMPANY)])
+			self.assertRaises(frappe.ValidationError, validate_before_export, rows, filters)
+
+	def test_export_proceeds_once_confirmed(self):
+		"""A file is sometimes needed precisely in order to diagnose it."""
+		filters = frappe._dict(
+			company=COMPANY, fiscal_year=self.fiscal_year, from_date=self.fy_start, to_date=self.fy_end
+		)
+		anomalies = validate_before_export(self._unbalanced_rows(), filters, confirmed=True)
+		self.assertIn("balance", [a["field"] for a in anomalies])
+
+	def test_a_withheld_opening_block_does_not_block_the_export(self):
+		"""The omission is a warning: it leaves the file valid, only incomplete.
+
+		At error severity it would refuse a Period Closing Voucher submit, wedging any
+		company whose earlier balances predate its first closing.
+		"""
+		self._reopen_previous_exercice()
+		self._post(
+			[
+				{"account": self._numbered_account("512"), "debit": 1000},
+				{"account": self._numbered_account("101"), "credit": 1000},
+			],
+			self._before_fy(),
+		)
+		filters = frappe._dict(
+			company=COMPANY, fiscal_year=self.fiscal_year, from_date=self.fy_start, to_date=self.fy_end
+		)
+
+		anomalies = validate_before_export(
+			get_result(COMPANY, self.fiscal_year, self.fy_start, self.fy_end), filters
+		)
+
+		self.assertIn("opening_entries", [a["field"] for a in anomalies])
+
+	# -------------------------------------------------------------------------
+	# Tests — get_fec_analytics
+	# -------------------------------------------------------------------------
+
+	def test_analytics_totals_and_journal_breakdown(self):
+		"""The dialog's payload: totals, an écart, and where it sits."""
+		self._post(
+			[
+				{"account": self._numbered_account("512"), "debit": 300},
+				{"account": self._numbered_account("706") or self._numbered_account("701"), "credit": 300},
+			],
+			self.fy_start,
+		)
+		analytics = get_fec_analytics(
+			{
+				"company": COMPANY,
+				"fiscal_year": self.fiscal_year,
+				"from_date": self.fy_start,
+				"to_date": self.fy_end,
+			}
+		)
+
+		totals = analytics["totals"]
+		self.assertEqual(totals["total_debit"], totals["total_credit"])
+		self.assertTrue(totals["is_balanced"])
+		self.assertTrue(analytics["journals"], "Every file has at least one journal")
+		self.assertIn("included", analytics["opening"])

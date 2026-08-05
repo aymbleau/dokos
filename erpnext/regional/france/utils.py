@@ -60,6 +60,14 @@ def generate_ecriturenum(doc, fiscal_year):
 
 
 def generate_fec_report(doc, fiscal_year):
+	"""Attach the exercice's FEC and its descriptif to the closing voucher.
+
+	``export_report`` is called without ``confirmed``, so its DGFiP gate throws and the
+	submit rolls back when the file would not be compliant — an imbalanced file above all.
+	A closing is the moment the exercice becomes the archive, and archiving a file the
+	vérificateur would reject is worse than refusing to close: the anomalies are listed in
+	the thrown message so the ledger can be repaired and the closing retried.
+	"""
 	if frappe.db.get_value("Company", doc.company, "country") == "France":
 		filters = {
 			"company": doc.company,

@@ -188,6 +188,8 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
 - France VAT-on-payments templates in country_wise_tax.json                   -> HERE (TestDokosFranceRegional)
 - FEC à-nouveaux derived from the ledger, not posted or snapshotted           -> HERE (TestDokosFranceRegional)
+- FEC à-nouveaux withheld until the previous exercice is closed               -> HERE (TestDokosFranceRegional)
+- FEC export gated on the DGFiP controls, with a `confirmed` escape hatch     -> HERE (TestDokosFranceRegional)
 - Period Closing Voucher keeps no accounting_journal_for_opening_entry        -> HERE (TestDokosFranceRegional)
 
 Default letter heads
@@ -2115,6 +2117,54 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			"@dokos: the FEC opening rows are reading Account Closing Balance again — it has "
 			"no party field, so CompAuxNum is empty on 40x/41x, and it yields nothing without "
 			"a Period Closing Voucher.",
+		)
+		self.assertIn(
+			"opening_block_is_emitted",
+			source,
+			"@dokos: the à-nouveaux are emitted again without checking that the previous "
+			"exercice is closed. Derived from an open exercice they state a closing position "
+			"that can still change, so the file asserts a closing that never happened.",
+		)
+
+	def test_fec_export_is_gated_on_the_dgfip_controls(self):
+		"""@dokos: no FEC leaves this fork without being checked first.
+
+		A customer received a file whose debit and credit totals did not match. Nothing could
+		have caught it: the controls existed but only ran behind a button the accountant had
+		to remember to press, and the export path never consulted them. An upstream re-import
+		of the report, or a refactor of export_report's signature, would restore exactly that
+		state — the anomalies would still be reachable, and still never consulted.
+
+		`confirmed` is the deliberate escape hatch and must survive too: without it an
+		accountant cannot produce the very file needed to diagnose the ledger."""
+		import inspect
+
+		from erpnext.regional.report.fichier_des_ecritures_comptables import (
+			fichier_des_ecritures_comptables as fec,
+		)
+
+		source = inspect.getsource(fec.export_report)
+		self.assertIn(
+			"validate_before_export",
+			source,
+			"@dokos: export_report no longer runs the DGFiP controls before emitting the file.",
+		)
+		self.assertIn(
+			"confirmed",
+			inspect.signature(fec.export_report).parameters,
+			"@dokos: export_report lost its `confirmed` parameter, so a blocking anomaly can "
+			"no longer be acknowledged and no file can be produced for diagnosis.",
+		)
+
+		# The Period Closing Voucher path must never pass it: a closing archives the exercice,
+		# and archiving a file the vérificateur would reject is worse than refusing to close.
+		# Matching on the keyword rather than the bare word — the docstring names it too.
+		from erpnext.regional.france import utils as france_utils
+
+		self.assertNotIn(
+			"confirmed=",
+			inspect.getsource(france_utils.generate_fec_report),
+			"@dokos: the Period Closing Voucher now bypasses the FEC compliance gate.",
 		)
 
 		block_source = inspect.getsource(

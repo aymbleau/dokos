@@ -23,7 +23,11 @@ from frappe import _
 from frappe.utils import cstr, format_date, get_datetime, getdate
 
 from erpnext.accounts.utils import get_fiscal_year, is_immutable_ledger_enabled
-from erpnext.regional.france.opening_balances import get_opening_block, resolve_opening_journal
+from erpnext.regional.france.opening_balances import (
+	get_opening_block,
+	opening_block_is_emitted,
+	resolve_opening_journal,
+)
 
 SEPARATOR = "=" * 78
 
@@ -154,6 +158,13 @@ def _opening_entries_section(company: str, fiscal_year: str, from_date, fy) -> s
 
 	block = get_opening_block(company, fiscal_year)
 
+	# @dokos: never describe a convention the file does not follow. When the previous
+	# exercice is still open the à-nouveaux are left out, and the vérificateur must be told
+	# that — and why — rather than handed the §180/§190 conventions of a block that is absent.
+	if not opening_block_is_emitted(block):
+		lines += _opening_entries_omitted(block, fiscal_year)
+		return "\n".join(lines)
+
 	if journal:
 		placement = _(
 			"Les écritures d'à-nouveau sont placées en tête du fichier, conformément au §100 du "
@@ -207,20 +218,51 @@ def _opening_entries_section(company: str, fiscal_year: str, from_date, fy) -> s
 		f"  {_('Total crédit'):.<32}{block.total_credit:.2f}",
 	]
 
-	if block.previous_closing_voucher:
-		lines.append(f"  {_('Exercice précédent clôturé par'):.<32}{block.previous_closing_voucher}")
-	else:
-		no_closing = _(
-			"L'exercice précédent n'a pas fait l'objet d'une écriture de clôture ; le résultat "
-			"antérieur est porté au compte de résultat lors de la reprise."
-		)
-		lines.append(f"  {no_closing}")
+	# Reaching here means the block is emitted, which requires a closing voucher.
+	lines.append(f"  {_('Exercice précédent clôturé par'):.<32}{block.previous_closing_voucher}")
 
 	if not block.is_balanced():
 		lines += ["", _("ATTENTION : la reprise des soldes n'est pas équilibrée.")]
 
 	lines.append("")
 	return "\n".join(lines)
+
+
+def _opening_entries_omitted(block, fiscal_year: str) -> list:
+	"""Declare that the exercice opens without à-nouveaux, and say why."""
+	if not block.lines:
+		first_exercice = _(
+			"Aucune position comptable n'est antérieure au premier jour de l'exercice. "
+			"L'exercice s'ouvre sans écriture d'à-nouveau."
+		)
+		return [first_exercice, ""]
+
+	no_closing = _(
+		"L'exercice précédent n'a pas fait l'objet d'une écriture de clôture (Period Closing "
+		"Voucher). Les écritures d'à-nouveau ne sont donc pas produites : les reprendre "
+		"reviendrait à arrêter des soldes qui peuvent encore être modifiés."
+	)
+	position_intro = _(
+		"La position antérieure au premier jour de l'exercice, telle qu'elle ressort du grand "
+		"livre à la date d'établissement du présent fichier, est la suivante :"
+	)
+	once_closed = _(
+		"Elle sera reprise en tête du fichier dès la clôture de l'exercice précédent, "
+		"conformément au §100 du BOI-CF-IOR-60-40-20."
+	)
+
+	return [
+		no_closing,
+		"",
+		position_intro,
+		"",
+		f"  {_('Nombre de lignes'):.<32}{len(block.lines)}",
+		f"  {_('Total débit'):.<32}{block.total_debit:.2f}",
+		f"  {_('Total crédit'):.<32}{block.total_credit:.2f}",
+		"",
+		once_closed,
+		"",
+	]
 
 
 def _conventions_section(company: str) -> str:
