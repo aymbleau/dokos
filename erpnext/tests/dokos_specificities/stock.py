@@ -335,18 +335,6 @@ class TestDokosPostgresZeroDivisorGuards(ERPNextTestSuite):
 				f"get_item_details.{name} import dropped by the NullIf reformat (F821 at runtime)",
 			)
 
-	def test_stock_ledger_batch_valuation_guards_zero_divisor(self):
-		import inspect
-
-		from erpnext.stock import stock_ledger
-
-		source = inspect.getsource(stock_ledger.get_valuation_rate)
-		self.assertIn(
-			"NullIf(Sum(table.actual_qty), 0)",
-			source,
-			"batch valuation-rate divisor not NullIf-guarded (Postgres div-by-zero on a fully-consumed batch)",
-		)
-
 
 class TestDokosGetItemDetailsPermission(ERPNextTestSuite):
 	"""Upstream PR #57515 added an unconditional ``item.check_permission()`` to the

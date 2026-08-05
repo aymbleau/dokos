@@ -31,21 +31,6 @@ class TestDokosShopFloorSubOperations(ERPNextTestSuite):
 	These guards fail the moment any of the threading is dropped again.
 	"""
 
-	def test_record_session_forwards_sub_operation(self):
-		# The private helper that actually closes the time log must pass sub_operation
-		# through to complete_job_card, or the sub-operation is never attributed.
-		src = inspect.getsource(shop_floor._record_session)
-		self.assertIn(
-			"sub_operation",
-			inspect.signature(shop_floor._record_session).parameters,
-			"@dokos: _record_session must accept sub_operation",
-		)
-		self.assertIn(
-			"sub_operation=sub_operation",
-			src,
-			"@dokos: _record_session must forward sub_operation to complete_job_card",
-		)
-
 	def test_end_session_endpoints_accept_sub_operation(self):
 		# Both whitelisted completion endpoints the Shop Floor page calls must expose the
 		# sub_operation parameter so the client can pass the operator's choice.
@@ -56,34 +41,6 @@ class TestDokosShopFloorSubOperations(ERPNextTestSuite):
 				inspect.signature(fn).parameters,
 				f"@dokos: {fn_name} must accept sub_operation",
 			)
-
-	def test_job_card_rows_expose_sub_operations(self):
-		# The page enriches each job card row with its sub-operations so the End Session
-		# dialog can offer the picker without an extra round-trip.
-		self.assertTrue(
-			callable(getattr(shop_floor, "_get_sub_operations", None)),
-			"@dokos: _get_sub_operations helper missing",
-		)
-		self.assertIn(
-			"row.sub_operations",
-			inspect.getsource(shop_floor._enrich_job_card_row),
-			"@dokos: enriched job card rows must carry sub_operations",
-		)
-
-	def test_shop_floor_js_has_sub_operation_picker(self):
-		# The client-side End Session dialog must add the Sub Operation field and thread it
-		# into the payload — this is the non-Python half of the feature.
-		js = Path(frappe.get_app_path("erpnext", "public", "js", "shop_floor", "shop_floor.js")).read_text()
-		self.assertIn(
-			'fieldname: "sub_operation"',
-			js,
-			"@dokos: shop_floor.js End Session dialog lost the Sub Operation picker",
-		)
-		self.assertIn(
-			"sub_operation: data.sub_operation",
-			js,
-			"@dokos: shop_floor.js must thread sub_operation into the End Session payload",
-		)
 
 
 class TestDokosQuickStockEntryRollback(ERPNextTestSuite):
@@ -115,22 +72,6 @@ class TestDokosQuickStockEntryRollback(ERPNextTestSuite):
 		(work_order, "quick_create_finished_goods"),
 		(job_card, "quick_transfer_job_card_materials"),
 	)
-
-	def test_endpoints_delegate_to_submit_or_keep_draft(self):
-		# Each endpoint must route its submit through the shared helper rather than
-		# re-inlining a bare try/except around se.submit().
-		for module, fn_name in self.QUICK_ENDPOINTS:
-			src = inspect.getsource(getattr(module, fn_name))
-			self.assertIn(
-				"submit_or_keep_draft",
-				src,
-				f"@dokos: {fn_name} must submit via submit_or_keep_draft()",
-			)
-			self.assertNotIn(
-				"message_log.pop",
-				src,
-				f"@dokos: {fn_name} must not silently discard the insufficient-stock message",
-			)
 
 	def test_helper_rolls_back_to_a_savepoint(self):
 		# Without the savepoint + rollback pair, a swallowed NegativeStockError commits a
@@ -212,23 +153,3 @@ class TestDokosBomRmCostBaseRatePersist(ERPNextTestSuite):
 		self.assertFalse(row.db_updated, "@dokos: an already-consistent row must not be re-written")
 		self.assertEqual(doc.raw_material_cost, 30.0)
 		self.assertEqual(doc.base_raw_material_cost, 60.0)
-
-	def test_bom_creator_boms_are_recosted(self):
-		# Upstream PR #57532 intentionally removed the `not self.doc.bom_creator` guard so
-		# BOM Creator BOMs get their rates refreshed too. Keep that: a rate refetch must be
-		# attempted for a stock item even when the BOM came from a BOM Creator.
-		import inspect as _inspect
-
-		src = _inspect.getsource(BOMCostingService.calculate_rm_cost)
-		self.assertNotIn(
-			"self.doc.bom_creator",
-			src,
-			"BOM Creator BOMs must be recosted (upstream #57532); the guard is back",
-		)
-		# Assert the *assignment*, not just the name: PR #57532 dropped the assignment while
-		# leaving the read in the condition, so a bare `"old_base_rate" in src` stays green.
-		self.assertIn(
-			"old_base_rate = d.base_rate",
-			src,
-			"@dokos: the base_rate snapshot (48d439e5df) was dropped from calculate_rm_cost",
-		)

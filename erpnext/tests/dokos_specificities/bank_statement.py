@@ -56,14 +56,6 @@ class TestDokosBankStatementUpload(ERPNextTestSuite):
 		with self.assertRaises(frappe.ValidationError):
 			bank_transaction_upload.create_bank_entries("[]", "[]", "_Test Bank Account")
 
-	def test_create_bank_entries_initializes_duplicates_counter(self):
-		# `duplicates` is referenced in the except branches and the return dict; the broken
-		# port dropped its `= 0` init -> UnboundLocalError on the first duplicate row.
-		from erpnext.accounts.doctype.bank_transaction import bank_transaction_upload
-
-		source = inspect.getsource(bank_transaction_upload.create_bank_entries)
-		self.assertIn("duplicates = 0", source, "duplicates counter no longer initialized")
-
 
 class TestDokosBankTransactionRewriteIntegrity(ERPNextTestSuite):
 	"""Guard against the message-rewrite of the Accounts module (branch ft-pr-56464)
@@ -98,13 +90,3 @@ class TestDokosBankTransactionRewriteIntegrity(ERPNextTestSuite):
 		)
 		pe = bank_transaction.make_new_document("Payment Entry", None)
 		self.assertEqual(pe.doctype, "Payment Entry")
-
-	def test_get_bank_transaction_balance_on_returns_balance_dict(self):
-		# The clobber overwrote this helper's `return {...}` with garbage referencing
-		# undefined names. Its source must still build the balance/currency/formatted_balance
-		# dict the bank-account dashboard depends on.
-		from erpnext.accounts.doctype.bank_transaction import bank_transaction
-
-		source = inspect.getsource(bank_transaction.get_bank_transaction_balance_on)
-		self.assertIn('"formatted_balance"', source)
-		self.assertNotIn("bt_bank_account", source, "garbage from the misfired rewrite is still pasted in")

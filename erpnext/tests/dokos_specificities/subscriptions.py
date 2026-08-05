@@ -175,18 +175,6 @@ class TestDokosCustomerStatus(ERPNextTestSuite):
 			},
 		)
 
-	def test_customer_validate_calls_set_status(self):
-		import inspect
-
-		from erpnext.selling.doctype.customer.customer import Customer
-
-		self.assertIn(
-			"self.set_status()",
-			inspect.getsource(Customer.validate),
-			"Customer.validate() must call set_status(); without it the status field is never "
-			"recomputed and stale values (e.g. the legacy 'Active') survive forever",
-		)
-
 	def test_disabled_toggle_updates_status(self):
 		name = self._make_customer("_Test Dokos Customer Status")
 		customer = frappe.get_doc("Customer", name)
@@ -227,15 +215,3 @@ class TestDokosCustomerStatus(ERPNextTestSuite):
 		patch = "erpnext.patches.dokos.v5_0.normalize_customer_status"
 		with open(os.path.join(frappe.get_app_path("erpnext"), "patches.txt")) as f:
 			self.assertIn(patch, f.read().split(), f"{patch} missing from patches.txt")
-
-	def test_customer_list_indicator_does_not_trust_status_blindly(self):
-		# The list used to render __(doc.status) verbatim against a 3-key colour map, so a
-		# legacy value showed uncoloured and an empty one rendered a blank pill.
-		path = frappe.get_app_path("erpnext", "selling", "doctype", "customer", "customer_list.js")
-		with open(path) as f:
-			source = f.read()
-
-		self.assertIn("doc.disabled", source, "customer_list.js must derive the indicator from disabled")
-		self.assertNotIn(
-			"__(doc.status)", source, "customer_list.js must not render an arbitrary status value"
-		)

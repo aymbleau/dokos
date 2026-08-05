@@ -272,12 +272,3 @@ class TestDokosTaxServiceTaxCategory(ERPNextTestSuite):
 		TaxService(quotation).set_taxes()
 
 		self.assertEqual(quotation.taxes_and_charges, default_template)
-
-	def test_item_tax_template_fallback_and_shipping_rule_are_still_wired_up(self):
-		import inspect
-
-		from erpnext.accounts.services.taxes import TaxService
-
-		src = inspect.getsource(TaxService.set_taxes)
-		self.assertIn("append_taxes_from_item_tax_template", src)
-		self.assertIn("apply_shipping_rule", src)

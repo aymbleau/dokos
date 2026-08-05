@@ -72,16 +72,6 @@ class TestDokosProjectTasksFromSalesOrder(ERPNextTestSuite):
 			prjmod.Project.create_tasks_from_sales_order(self._project())
 			get_doc.assert_not_called()
 
-	def test_after_insert_still_invokes_task_creation(self):
-		# the call site must stay wired in after_insert (mode-A guard: dropping the call
-		# while keeping the method is just as silent a regression)
-		import inspect
-
-		from erpnext.projects.doctype.project import project as prjmod
-
-		src = inspect.getsource(prjmod.Project.after_insert)
-		self.assertIn("create_tasks_from_sales_order", src)
-
 
 class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
 	"""@dokos: timesheet.get_time_logs / get_timesheet_details are the whitelisted backends

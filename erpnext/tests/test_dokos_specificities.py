@@ -7,6 +7,22 @@ when it rewrote the GL/mapper/service layer from a standard-ERPNext base. This m
 asserts the *behaviour* of those customizations directly, so a future refactor cannot
 drop them again without a red test.
 
+Source-text guards have moved to forktool
+-----------------------------------------
+The assertions that only ever read a file — "this literal is still in this
+source" — now live in forktool's ``config/hotspots.yaml`` as ``assert:`` blocks
+and are evaluated by ``ft do guard-lint`` and by ``ft do maintain-mrs`` against
+an MR's diff. They needed a bench and a site here to do something a checkout can
+answer, and a pointer from that file back to a class here had already rotted
+once (three entries named a class that never existed).
+
+What stays here is what a substring predicate cannot express: statement
+ordering, AST binding, rendered JSON ``field_order``, directory walks,
+properties of a *set* of matches, and guards that must tell a live line from a
+commented one. Rows below that were migrated are marked "-> forktool hotspots".
+Where a class is still named, it still exists but may now guard less than the
+row implies — check the class before relying on the row.
+
 Coverage catalog — every identified @dokos specificity and where it is guarded.
 "HERE" = a test in this module; otherwise the existing test file that exercises it
 (these are the tests used to validate the migration).
@@ -25,9 +41,9 @@ Accounting / GL
   master-manager role only (no legacy Sales User level-1 read row)  -> HERE
   (TestDokosCompanyRestrictionPermlevel)
 - update_cost_center skips number validation on merge       -> HERE (TestDokosCostCenterMerge)
-- validate_accounting_journals() wired into JE.validate()   -> HERE (TestDokosJournalEntryServiceExtraction)
-- JE reference validator keeps _() i18n wrappers (FR)       -> HERE (TestDokosJournalEntryServiceExtraction)
-- JE GL composer threads accounting_journal into the GL dict -> HERE (TestDokosJournalEntryServiceExtraction)
+- validate_accounting_journals() wired into JE.validate()   -> forktool hotspots: erpnext/journal-entry-accounting-journals
+- JE reference validator keeps _() i18n wrappers (FR)       -> forktool hotspots: erpnext/journal-entry-accounting-journals
+- JE GL composer threads accounting_journal into the GL dict -> forktool hotspots: erpnext/journal-entry-accounting-journals
 - Repost Accounting Ledger has no "Delete Cancelled Ledger Entries" checkbox, and every
   repost path reverses unconditionally (commits aa9f6b6dce / 43311a7811 / 2f857acb98)
                                                             -> HERE (TestDokosRepostAccountingLedger)
@@ -90,7 +106,7 @@ Bank statement import (CSV + OFX)
 
 CRM / i18n
 - Appointment calendar-event participants use Dodock's Contact link -> HERE (TestDokosAppointmentEventParticipants)
-- Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> HERE (TestDokosFrappeCRMCustomFieldTranslation)
+- Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> forktool hotspots: erpnext/crm-deal-label-i18n
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
 
 Mapping / inter-company
@@ -395,8 +411,8 @@ Postgres zero-divisor guards (PR #56368)
   → Sum == 0 → Postgres div-by-zero where MySQL/caller expect NULL)               -> HERE (TestDokosPostgresZeroDivisorGuards)
 
 General Ledger synced/DuckDB report (PR #56304) — new parallel path must match @dokos normal path
-- duckdb SELECT fetches accounting_journal so the @dokos column populates       -> HERE (TestDokosGeneralLedgerSyncedReport)
-- duckdb WHERE builder applies the @dokos accounting_journal filter             -> HERE (TestDokosGeneralLedgerSyncedReport)
+- duckdb SELECT fetches accounting_journal so the @dokos column populates       -> forktool hotspots: erpnext/journal-entry-accounting-journals
+- duckdb WHERE builder applies the @dokos accounting_journal filter             -> forktool hotspots: erpnext/journal-entry-accounting-journals
 
 Utilities message rewrite (PR #53976, "chore: rewrite user-facing messages")
 - webshop_app_import_guard stays defined (upstream has no webshop guard; the port
@@ -416,7 +432,7 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
 - SO->MR back-links sales_order_item; SO->Project uses the default Project Type -> HERE
   (TestDokosMapperSpecificities)
 - Bundle lookups pass the row's pinned product_bundle version -> HERE
-  (TestDokosMapperSpecificities, TestDokosSalesOrderBundleRowChecks)
+  (TestDokosMapperSpecificities; row-bundle checks -> forktool hotspots)
 - Customer mappers never copy Customer.status; get_timeline_data stays module-level -> HERE
   (TestDokosMapperSpecificities)
 - RFQ honours allow_zero_qty_in_supplier_quotation         -> HERE (TestDokosMapperSpecificities)
@@ -505,8 +521,6 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
 from erpnext.tests.dokos_specificities.accounting_journal import (
 	TestDokosAccountingJournal,
 	TestDokosCostCenterMerge,
-	TestDokosGeneralLedgerSyncedReport,
-	TestDokosJournalEntryServiceExtraction,
 )
 from erpnext.tests.dokos_specificities.accounts_service_extraction import (
 	TestDokosAccountsServiceExtraction,
@@ -529,7 +543,6 @@ from erpnext.tests.dokos_specificities.controllers import (
 )
 from erpnext.tests.dokos_specificities.crm import (
 	TestDokosAppointmentEventParticipants,
-	TestDokosFrappeCRMCustomFieldTranslation,
 	TestDokosOpportunityItemDetails,
 )
 from erpnext.tests.dokos_specificities.down_payments import (
@@ -554,7 +567,6 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 from erpnext.tests.dokos_specificities.mapper_extraction import (
 	TestDokosMapperArgsSlot,
 	TestDokosMapperSpecificities,
-	TestDokosSalesOrderBundleRowChecks,
 	TestDokosStockEntryOverTransferGuard,
 )
 from erpnext.tests.dokos_specificities.payment_entry import (
@@ -650,17 +662,14 @@ __all__ = [
 	"TestDokosDownPayment",
 	"TestDokosErpnextBundleImports",
 	"TestDokosFranceRegional",
-	"TestDokosFrappeCRMCustomFieldTranslation",
 	"TestDokosFrenchStatementRule",
 	"TestDokosFrenchTrialBalance",
 	"TestDokosGLComposerAccountingJournal",
-	"TestDokosGeneralLedgerSyncedReport",
 	"TestDokosGetItemDetailsPermission",
 	"TestDokosIgnorePricingRuleFlag",
 	"TestDokosInterBankTransferAccount",
 	"TestDokosItemPricingDashboard",
 	"TestDokosJournalEntryLedgerUX",
-	"TestDokosJournalEntryServiceExtraction",
 	"TestDokosMapperArgsSlot",
 	"TestDokosMapperSpecificities",
 	"TestDokosOpportunityItemDetails",
@@ -687,7 +696,6 @@ __all__ = [
 	"TestDokosQuickStockEntryRollback",
 	"TestDokosQuotationMapperFlagsArgs",
 	"TestDokosRepostAccountingLedger",
-	"TestDokosSalesOrderBundleRowChecks",
 	"TestDokosSalesOrderSubscription",
 	"TestDokosSetupDefaults",
 	"TestDokosShareLedgerPort",
