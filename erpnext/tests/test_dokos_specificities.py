@@ -355,6 +355,11 @@ Regional / France (VAT on payments — TVA sur encaissements)
   commit 6100f9107f); PR #57811 pasted before_submit over the tail of
   check_closing_account_currency and ate it, untagged   -> HERE (TestDokosFranceRegional)
 - End-to-end France VAT-on-payments GL                       -> regional/france/tests/test_vat.py
+- france/setup.py keeps the enqueue seeding the 20 default Journal Entry Templates
+  (the generator module is pure-dokos; only the CALL SITE can be clobbered, and
+  enqueue_after_commit is load-bearing for the VAT-account ordering)  -> HERE (TestDokosFranceRegional)
+- the 20 templates themselves (accounts, sides, journals, icons, idempotency)
+                                                    -> regional/france/tests/test_journal_entry_templates.py
 
 Regional / France (PCG statements — bilan & balance générale)
 - The class 4/5 sign rule keeps a single reader
