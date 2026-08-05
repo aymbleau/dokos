@@ -8,6 +8,13 @@ so a fiscal year's opening position has to be reconstructed and sent as its own 
 Without it the balance-sheet accounts start from zero on the MyUnisoft side and no
 reconciliation of classes 1 to 5 can ever agree.
 
+The figures are **not** computed here. :mod:`erpnext.regional.france.opening_balances`
+derives them from the ledger for the FEC, and this module consumes the same block at
+account level. Two derivations would diverge — and did: the previous ledger fallback
+excluded closing-voucher entries, so it left the previous exercice's result on classes 6
+and 7 instead of on 120/129, and disagreed with the FEC by exactly that amount on every
+company whose exercice was not closed.
+
 **MyUnisoft opening entries cannot be corrected through the API**: modifying one is ECR26
 and deleting one is ECR31. Pushing an opening entry is therefore a one-way action, kept
 deliberately manual, and by default it waits until Dokos has closed the previous exercice
@@ -24,12 +31,13 @@ would be invisible to the reconciliation it exists to serve.
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, flt, getdate
+from frappe.utils import flt, getdate
 
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError
 from erpnext.regional.france.integrations.myunisoft.connection import get_client, get_connection
 from erpnext.regional.france.integrations.myunisoft.exporter import EntryBuilder, truncate_label
 from erpnext.regional.france.integrations.myunisoft.mapping import get_exercice_for_date
+from erpnext.regional.france.opening_balances import get_opening_block
 
 #: MyUnisoft journal types that accept an opening entry from the API, best first.
 #: "AN" is absent on purpose — it is reserved for MyUnisoft's own closing routine and
@@ -45,57 +53,14 @@ PUSH_WHEN_CLOSED = "When previous exercice is closed"
 PUSH_ALWAYS = "Always (provisional)"
 
 
-def get_previous_closing_voucher(company: str, year_start_date) -> str | None:
-	"""The last submitted Period Closing Voucher before a fiscal year starts."""
-	return frappe.db.get_value(
-		"Period Closing Voucher",
-		{"company": company, "period_end_date": ("<", year_start_date), "docstatus": 1},
-		"name",
-		order_by="period_end_date desc",
-	)
-
-
-def balances_from_closing_voucher(company: str, voucher: str) -> dict[str, float]:
-	"""Net position per account from a closing voucher, in the same way the FEC export does.
-
-	``Account Closing Balance`` is stored per analytical dimension; the opening entry is
-	account-level only, so the rows are aggregated.
-	"""
-	balances: dict[str, float] = {}
-	for row in frappe.get_all(
-		"Account Closing Balance",
-		filters={"period_closing_voucher": voucher, "company": company},
-		fields=["account", "debit", "credit"],
-	):
-		balances[row.account] = balances.get(row.account, 0.0) + flt(row.debit) - flt(row.credit)
-	return balances
-
-
-def balances_from_ledger(company: str, year_start_date) -> dict[str, float]:
-	"""Net position per account from the ledger itself, up to the day before a year starts.
-
-	The provisional source, for a company that has not run a closing voucher. Closing
-	vouchers are excluded so their carry-forward postings are not counted on top of the
-	movements that produced them.
-	"""
-	rows = frappe.db.sql(
-		"""
-		select account, sum(debit) - sum(credit) as balance
-		from `tabGL Entry`
-		where company = %(company)s
-			and is_cancelled = 0
-			and voucher_type != 'Period Closing Voucher'
-			and posting_date <= %(cutoff)s
-		group by account
-		""",
-		{"company": company, "cutoff": add_days(getdate(year_start_date), -1)},
-		as_dict=True,
-	)
-	return {row.account: flt(row.balance) for row in rows}
-
-
 def get_opening_balances(company: str, fiscal_year: str, mode: str) -> dict:
 	"""Opening position for a fiscal year, plus where it came from.
+
+	The figures come from :func:`erpnext.regional.france.opening_balances.get_opening_block`,
+	the same derivation the FEC export uses — so the two can no longer disagree about a
+	year's opening position, which is exactly what the balance reconciliation exists to
+	detect. This function decides only *whether* to push, never *how* to compute: a closing
+	voucher marks the figures final, it is not a source.
 
 	Returns ``{"balances", "source", "voucher"}``; ``balances`` is empty when the configured
 	mode does not allow one to be produced.
@@ -107,20 +72,18 @@ def get_opening_balances(company: str, fiscal_year: str, mode: str) -> dict:
 	if mode == PUSH_NEVER:
 		return {"balances": {}, "source": "disabled", "voucher": None}
 
-	voucher = get_previous_closing_voucher(company, year_start_date)
-	if voucher:
+	# Third-party detail is dropped: MyUnisoft carries the opening balance at account level.
+	block = get_opening_block(company, fiscal_year, by_party=False)
+
+	if block.previous_closing_voucher:
 		return {
-			"balances": balances_from_closing_voucher(company, voucher),
+			"balances": block.as_account_map(),
 			"source": "closing_voucher",
-			"voucher": voucher,
+			"voucher": block.previous_closing_voucher,
 		}
 
 	if mode == PUSH_ALWAYS:
-		return {
-			"balances": balances_from_ledger(company, year_start_date),
-			"source": "ledger",
-			"voucher": None,
-		}
+		return {"balances": block.as_account_map(), "source": "ledger", "voucher": None}
 
 	return {"balances": {}, "source": "awaiting_closing_voucher", "voucher": None}
 

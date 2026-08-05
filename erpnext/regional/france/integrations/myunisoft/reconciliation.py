@@ -21,6 +21,7 @@ Four layers, cheapest first, each gating the next:
 
 import frappe
 from frappe import _
+from frappe.query_builder.functions import Sum
 from frappe.utils import add_days, flt, getdate
 
 from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError
@@ -74,20 +75,17 @@ def collective_key(number: str, fold: bool) -> str:
 
 def dokos_balances(company: str, from_date, to_date, account_numbers: dict[str, str], fold: bool) -> dict:
 	"""Dokos net movement per MyUnisoft account number over a window."""
-	rows = frappe.db.sql(
-		"""
-		select account, sum(debit) as debit, sum(credit) as credit
-		from `tabGL Entry`
-		where company = %(company)s
-			and is_cancelled = 0
-			and voucher_type != 'Period Closing Voucher'
-			and posting_date >= %(from_date)s
-			and posting_date <= %(to_date)s
-		group by account
-		""",
-		{"company": company, "from_date": getdate(from_date), "to_date": getdate(to_date)},
-		as_dict=True,
-	)
+	gle = frappe.qb.DocType("GL Entry")
+	rows = (
+		frappe.qb.from_(gle)
+		.select(gle.account, Sum(gle.debit).as_("debit"), Sum(gle.credit).as_("credit"))
+		.where(gle.company == company)
+		.where(gle.is_cancelled == 0)
+		.where(gle.voucher_type != "Period Closing Voucher")
+		.where(gle.posting_date >= getdate(from_date))
+		.where(gle.posting_date <= getdate(to_date))
+		.groupby(gle.account)
+	).run(as_dict=True)
 
 	balances: dict[str, float] = {}
 	for row in rows:
