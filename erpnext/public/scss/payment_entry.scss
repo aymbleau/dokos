@@ -1,10 +1,16 @@
 // @dokos
-// Payment Entry simplified guided wizard — styles for the bespoke step form rendered in
-// the Overview tab (step nav, field rows, selectable type cards, inline allocation list,
-// footer) plus the shared balance bar, status pills and FX chips. Every colour resolves to
-// a desk CSS variable (the same tokens frappe-ui exposes), so it tracks the active theme
-// and dark mode with no hard-coded hex. The distinctiveness is in layout & interaction —
-// the live balance bar and the tactile type cards — not colour. Monetary figures use
+// Payment Entry simplified guided wizard — styles for the step form rendered in the Overview
+// tab, plus the shared balance bar.
+//
+// Interactive atoms (step nav, type/party selectors, buttons, status and FX pills, empty
+// states, alerts) are real Espresso components reached through `erpnext.dokos.pe_ui` and carry
+// their own styles; the fields are a real frappe.ui.FieldGroup and the allocation list is the
+// real `references` grid. What lives here is only the layout, the two widgets Espresso has no
+// component for — the stacked balance meter and the references strip — and the handful of
+// resets that let framework markup sit inside our cards.
+//
+// Every colour resolves to a desk CSS variable (the same tokens frappe-ui exposes), so it
+// tracks the active theme and dark mode with no hard-coded hex. Monetary figures use
 // tabular-lining numerals so columns stay aligned as values recompute live.
 
 // ── wizard shell ─────────────────────────────────────────────────────────────
@@ -23,90 +29,14 @@
 	}
 }
 
-// Step nav — circles connected by hairlines (a real sequence), in a card.
+// Step nav — a card holding the Espresso tab-buttons group.
 .pe-wiz-nav {
 	display: flex;
-	align-items: center;
-	gap: 0;
-	padding: 16px 20px;
+	justify-content: center;
+	padding: 8px 20px;
 	background: var(--fg-color);
 	border: 1px solid var(--border-color);
 	border-radius: var(--border-radius-md, 8px);
-}
-
-.pe-wiz-step {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 6px;
-	min-width: 72px;
-	padding: 0;
-	border: none;
-	background: none;
-	cursor: pointer;
-
-	&:hover .pe-wiz-circle {
-		border-color: var(--primary);
-	}
-}
-
-.pe-wiz-circle {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 32px;
-	height: 32px;
-	border-radius: 999px;
-	border: 2px solid var(--border-color);
-	background: var(--fg-color);
-	color: var(--text-muted);
-	font-size: 13px;
-	font-weight: 600;
-	line-height: 1;
-	transition: border-color 0.15s, background 0.15s, color 0.15s;
-
-	svg.icon use {
-		stroke: currentColor;
-	}
-}
-
-.pe-wiz-step-label {
-	font-size: 11px;
-	font-weight: 500;
-	color: var(--text-muted);
-	white-space: nowrap;
-}
-
-.pe-wiz-step.is-active {
-	.pe-wiz-circle {
-		border-color: var(--primary);
-		background: var(--primary);
-		color: white;
-	}
-	.pe-wiz-step-label {
-		color: var(--primary);
-		font-weight: 600;
-	}
-}
-
-.pe-wiz-step.is-done {
-	.pe-wiz-circle {
-		border-color: var(--green-500);
-		background: var(--green-500);
-		color: white;
-	}
-	.pe-wiz-step-label {
-		color: var(--green-600, var(--green-500));
-	}
-}
-
-.pe-wiz-sep {
-	flex: 1;
-	height: 1px;
-	background: var(--border-color);
-	margin: 0 8px;
-	// align the connector to the circle centre, not the label
-	margin-bottom: 17px;
 }
 
 // Step content — a bordered card.
@@ -156,209 +86,114 @@
 	flex: 1;
 }
 
-// ── field rows ───────────────────────────────────────────────────────────────
-.pe-field {
+// ── embedded FieldGroup ──────────────────────────────────────────────────────
+// A real form Layout mounted inside our card. It ships the desk's own gutters
+// (.form-section carries `padding: 0 var(--padding-md)`), which would double up against the
+// card's padding — drop the horizontal ones and tighten the section heads.
+.pe-wiz-fields {
+	.form-layout,
+	.form-page {
+		padding: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	.form-section {
+		padding-left: 0;
+		padding-right: 0;
+		border-bottom: none;
+	}
+
+	.section-head {
+		padding: 0 0 8px;
+		font-size: var(--text-sm);
+		color: var(--text-muted);
+	}
+
+	.form-section > .section-body:first-child {
+		padding-top: 0;
+	}
+}
+
+// Type / party-type selectors sit full width above the fields.
+.pe-selector {
 	display: flex;
-	flex-direction: column;
-	gap: 5px;
-
-	// Tame the embedded native control: hide its (blanked) label, keep the input.
-	.form-group {
-		margin-bottom: 0;
-	}
-	.clearfix,
-	.help-box {
-		display: none;
-	}
-}
-
-.pe-field-label {
-	margin: 0;
-	font-size: var(--text-sm);
-	font-weight: 600;
-	color: var(--text-color);
-}
-
-.pe-field-help {
-	margin: 0;
-	font-size: var(--text-xs, 11px);
-	color: var(--text-muted);
-}
-
-// The headline amount input gets extra weight.
-.pe-field-control.pe-amount input {
-	font-size: var(--text-lg);
-	font-weight: 700;
-	height: auto;
-	padding: 8px 12px;
+	flex-wrap: wrap;
+	gap: 8px;
 }
 
 .pe-hint {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	font-size: var(--text-sm);
-	color: var(--text-muted);
 }
 
-// ── selectable type cards ──────────────────────────────────────────────────────
-.pe-cards {
-	display: flex;
-	gap: 10px;
-	flex-wrap: wrap;
-}
-
-.pe-card {
-	flex: 1 1 0;
-	min-width: 120px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 8px;
-	padding: 16px 12px;
-	border: 2px solid var(--border-color);
-	border-radius: var(--border-radius-md, 8px);
-	background: var(--fg-color);
-	color: var(--text-muted);
-	cursor: pointer;
-	transition: border-color 0.15s, color 0.15s, background 0.15s;
-
-	&:hover {
-		border-color: var(--primary);
-		background: var(--bg-blue, var(--control-bg));
-		color: var(--text-color);
-	}
-
-	&.is-selected {
-		border-color: var(--primary);
-		background: var(--bg-blue, var(--control-bg));
-		color: var(--primary);
-
-		.pe-card-icon {
-			color: var(--primary);
-		}
-	}
-
-	// Submitted/cancelled doc: cards are display-only — keep the selected highlight but
-	// drop the interactive affordances (hover, pointer).
-	&.is-disabled {
-		cursor: default;
-		opacity: 0.75;
-
-		&:hover {
-			border-color: var(--border-color);
-			background: var(--fg-color);
-			color: var(--text-muted);
-		}
-
-		&.is-selected:hover {
-			border-color: var(--primary);
-			background: var(--bg-blue, var(--control-bg));
-			color: var(--primary);
-		}
-	}
-}
-
-.pe-card-icon {
-	color: var(--text-muted);
-}
-
-// Party-type cards: many possible types — wrap them in a responsive grid.
-.pe-cards-sm {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-	gap: 10px;
-
-	.pe-card {
-		flex-direction: row;
-		justify-content: center;
-		padding: 11px 12px;
-		min-width: 0;
-	}
-}
-
-.pe-card-icon svg {
-	width: 22px;
-	height: 22px;
-	display: block;
-}
-
-.pe-card-name {
-	font-size: var(--text-sm);
-	font-weight: 600;
-}
-
-// ── inline allocation list ─────────────────────────────────────────────────────
+// ── references ───────────────────────────────────────────────────────────────
 .pe-refs {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-}
-
-.pe-ref-item {
-	display: flex;
-	align-items: center;
 	gap: 10px;
-	padding: 7px 10px;
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md, 8px);
-	background: var(--fg-color);
 }
 
-.pe-ref-name {
-	flex: 1;
-	font-weight: 600;
-	color: var(--text-color);
-}
-
-.pe-ref-out {
-	font-size: var(--text-sm);
-	color: var(--text-muted);
-	font-variant-numeric: tabular-nums;
-}
-
-// Wraps a real Frappe Currency control; tame its embedded label/help and keep the input
-// a fixed, right-aligned column that lines up with the outstanding figure.
-.pe-ref-alloc {
-	width: 140px;
+// The real `references` grid, mounted a second time. Strip the outer form-control chrome so
+// it reads as part of the card rather than as a form field.
+.pe-refs-grid {
+	.frappe-control[data-fieldtype="Table"] {
+		margin-bottom: 0;
+	}
 
 	.form-group {
 		margin-bottom: 0;
 	}
-	.clearfix,
-	.help-box {
-		display: none;
-	}
-	input {
-		text-align: right;
-		font-variant-numeric: tabular-nums;
-	}
 }
 
-.pe-ref-rm {
-	border: none;
-	background: none;
-	padding: 2px;
-	color: var(--text-muted);
-	cursor: pointer;
-
-	&:hover {
-		color: var(--red-500);
-	}
+.pe-ref-strip {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding: 10px 12px;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md, 8px);
+	background: var(--subtle-fg, var(--fg-color));
 }
 
-.pe-empty {
+.pe-ref-summary,
+.pe-pick-summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
 	font-size: var(--text-sm);
 	color: var(--text-muted);
-	padding: 6px 2px;
+}
+
+.pe-pick-summary {
+	padding-top: 10px;
+}
+
+.pe-ref-dot {
+	color: var(--gray-400);
+}
+
+.pe-ref-actions {
+	display: flex;
+	gap: 8px;
+}
+
+// In-flight fetch in the voucher picker.
+.pe-pick-loading {
+	opacity: 0.5;
+	pointer-events: none;
+	transition: opacity 0.15s;
 }
 
 // Money figures align in columns and don't jitter as they update.
 .pe-paid,
 .pe-balance b,
 .pe-ref-summary b,
-.pe-chip,
-.pe-pill b {
+.pe-pick-summary b {
 	font-variant-numeric: tabular-nums;
 }
 
@@ -418,29 +253,6 @@
 	align-items: center;
 	gap: 8px;
 	flex-wrap: wrap;
-}
-
-.pe-status {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	font-size: var(--text-sm);
-	font-weight: 600;
-
-	&.pe-status-ok {
-		color: var(--green-600, var(--green-500));
-	}
-	&.pe-status-warn {
-		color: var(--yellow-700, var(--yellow-600));
-	}
-
-	.pe-status-dot {
-		display: inline-block;
-		width: 8px;
-		height: 8px;
-		border-radius: 999px;
-		background: currentColor;
-	}
 }
 
 // the stacked allocation meter
@@ -511,104 +323,12 @@
 	}
 }
 
-// ── chips (FX / deductions explainer) ────────────────────────────────────────
+// FX / deductions explainer — a row of Espresso badges.
 .pe-chips {
 	display: flex;
 	gap: 6px;
 	flex-wrap: wrap;
-}
-
-.pe-chip {
-	display: inline-flex;
-	align-items: center;
-	font-size: 12px;
-	padding: 2px 9px;
-	border-radius: 999px;
-	background: var(--yellow-100, var(--control-bg));
-	color: var(--yellow-800, var(--text-color));
-	border: 1px solid var(--yellow-300, var(--border-color));
-}
-
-// ── pills (status / reconcile) ───────────────────────────────────────────────
-.pe-pill {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	font-size: 12px;
-	font-weight: 600;
-	padding: 3px 10px;
-	border-radius: 999px;
-	border: 1px solid transparent;
-	line-height: 1.4;
-
-	&.pe-pill-green {
-		background: var(--green-100);
-		color: var(--green-700, var(--green-600));
-	}
-	&.pe-pill-amber {
-		background: var(--yellow-100);
-		color: var(--yellow-800, var(--yellow-700));
-	}
-	&.pe-pill-blue {
-		background: var(--blue-100);
-		color: var(--blue-600);
-	}
-	&.pe-pill-red {
-		background: var(--red-100);
-		color: var(--red-600);
-	}
-	&.pe-pill-gray {
-		background: var(--gray-200, var(--control-bg));
-		color: var(--text-muted);
-	}
-}
-
-button.pe-pill {
-	cursor: pointer;
-}
-button.pe-reconcile:hover {
-	filter: brightness(0.97);
-}
-
-// ── references command-strip ─────────────────────────────────────────────────
-.pe-ref-strip {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	flex-wrap: wrap;
-	padding: 10px 12px;
-	margin-bottom: 10px;
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md, 8px);
-	background: var(--subtle-fg, var(--fg-color));
-
-	&.is-empty {
-		border-style: dashed;
-	}
-}
-
-.pe-ref-summary {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-	font-size: var(--text-sm);
-	color: var(--text-muted);
-}
-
-.pe-ref-empty {
-	font-size: var(--text-sm);
-	color: var(--text-muted);
-}
-
-.pe-ref-dot {
-	color: var(--gray-400);
-}
-
-.pe-ref-actions {
-	display: flex;
-	gap: 8px;
+	font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 768px) {
@@ -623,8 +343,7 @@ button.pe-reconcile:hover {
 
 @media (prefers-reduced-motion: reduce) {
 	.pe-seg,
-	.pe-card,
-	.pe-wiz-circle {
+	.pe-pick-loading {
 		transition: none;
 		animation: none;
 	}

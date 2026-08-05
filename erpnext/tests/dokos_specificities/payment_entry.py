@@ -5,6 +5,9 @@
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import json
+import re
+
 import frappe
 
 from erpnext.tests.dokos_specificities._helpers import _ensure
@@ -406,3 +409,178 @@ class TestDokosQuickPayment(ERPNextTestSuite):
 		self.assertEqual(len(fx_rows), 1)
 		self.assertEqual(flt(fx_rows[0].amount, 2), 100.0)
 		self.assertEqual(flt(pe.difference_amount, 2), 0.0)
+
+
+def _doctype_schema(module: str, doctype: str) -> dict:
+	path = frappe.get_app_path("erpnext", module, "doctype", doctype, f"{doctype}.json")
+	with open(path) as f:
+		return json.load(f)
+
+
+def _fields_by_name(schema: dict) -> dict:
+	return {f["fieldname"]: f for f in schema.get("fields", [])}
+
+
+class TestDokosPaymentEntryOverviewUX(ERPNextTestSuite):
+	"""@dokos: the Payment Entry guided wizard — its mount point, its wiring, and the upstream
+	contract it leans on. None of it leaves a marker inside a ``.json``, so a form-builder save
+	or an upstream doctype re-import drops it silently
+	(``project_upstream_port_doctype_clobber``, ``project_pr57263_proforma_formbuilder_clobber``).
+
+	Every schema assertion reads the JSON **from disk**, not through ``frappe.get_meta``: a
+	meta-based guard stays green on a site that has not migrated yet.
+	"""
+
+	def test_payment_entry_mounts_the_overview_tab_first(self):
+		# The wizard renders into `pe_ux_html`. `details_tab` is NOT optional: without it every
+		# native field up to the next Tab Break would fall into the "Overview" tab.
+		schema = _doctype_schema("accounts", "payment_entry")
+		self.assertEqual(
+			schema["field_order"][:3],
+			["pe_ux_tab", "pe_ux_html", "details_tab"],
+			"the @dokos Payment Entry wizard mount point was dropped or reordered in field_order",
+		)
+
+		fields = _fields_by_name(schema)
+		for fieldname, fieldtype in (
+			("pe_ux_tab", "Tab Break"),
+			("pe_ux_html", "HTML"),
+			("details_tab", "Tab Break"),
+		):
+			self.assertIn(fieldname, fields, f"@dokos field {fieldname} dropped from payment_entry.json")
+			self.assertEqual(
+				fields[fieldname]["fieldtype"], fieldtype, f"@dokos field {fieldname} changed fieldtype"
+			)
+
+		# ControlHTML.refresh_input() is a no-op only while df.options is empty. Give pe_ux_html
+		# an options string and every frm.refresh() would re-render the field, wiping the wizard.
+		self.assertFalse(
+			fields["pe_ux_html"].get("options"),
+			"pe_ux_html gained an `options` value — frm.refresh() would now wipe the wizard mount",
+		)
+
+	def test_reference_grid_columns_survive(self):
+		# The wizard renders the real `references` grid with an explicit column set
+		# (PaymentEntryWizard.REF_COLUMNS). A dropped field would silently vanish from it.
+		schema = _doctype_schema("accounts", "payment_entry_reference")
+		fields = _fields_by_name(schema)
+		for fieldname in (
+			"reference_doctype",
+			"reference_name",
+			"due_date",
+			"total_amount",
+			"outstanding_amount",
+			"allocated_amount",
+		):
+			self.assertIn(fieldname, fields, f"{fieldname} dropped — the wizard grid renders it as a column")
+
+		# allocated_amount is the ONLY cell the wizard grid edits; read_only would make the
+		# allocation step display-only while every other check stayed green.
+		self.assertFalse(
+			fields["allocated_amount"].get("read_only"),
+			"allocated_amount became read_only — the wizard's allocation grid can no longer be edited",
+		)
+
+	def test_wizard_overlay_is_wired(self):
+		# The wizard is a NEW file wired through doctype_js, so it survives upstream ports of
+		# payment_entry.js untouched — but only while the hook and the bundle import stay.
+		from erpnext import hooks
+
+		# Order matters: the façade defines erpnext.dokos.pe_ui, which the wizard calls while
+		# rendering. Loading it second would leave the screen blank — and silently, since
+		# render() is wrapped in a try/catch.
+		self.assertEqual(
+			hooks.doctype_js.get("Payment Entry"),
+			[
+				"public/js/accounts/payment_entry_wizard_ui.js",
+				"public/js/accounts/payment_entry_wizard.js",
+			],
+			"the @dokos Payment Entry wizard was unhooked from doctype_js, or the façade no longer "
+			"loads before it",
+		)
+
+		wizard = frappe.read_file(
+			frappe.get_app_path("erpnext", "public", "js", "accounts", "payment_entry_wizard.js")
+		)
+		self.assertIn(
+			"erpnext.dokos.PaymentEntryWizard = class",
+			wizard,
+			"payment_entry_wizard.js no longer defines erpnext.dokos.PaymentEntryWizard",
+		)
+		# A doctype_js file is a classic script: a top-level `const` lands in the global lexical
+		# scope and a duplicate declaration anywhere on the page kills both scripts.
+		for line in wizard.splitlines():
+			self.assertFalse(
+				line.startswith(("const ", "let ", "var ")),
+				f"module-scope binding in a doctype_js file leaks into global scope: {line!r}",
+			)
+
+		# Presentation goes through the façade so the wizard file stays byte-identical on
+		# branches whose framework ships no Espresso components (v5-dev).
+		self.assertIsNone(
+			re.search(r"frappe\.ui\.(button|badge|alert|empty_state|tab_buttons|TabButtons)\b", wizard),
+			"the wizard calls frappe.ui.* directly instead of erpnext.dokos.pe_ui — it would break "
+			"on a branch without the Espresso component library",
+		)
+
+		bundle = frappe.read_file(frappe.get_app_path("erpnext", "public", "scss", "erpnext.bundle.scss"))
+		self.assertIn(
+			'@import "./payment_entry"',
+			bundle,
+			"the @dokos payment_entry.scss import was dropped from erpnext.bundle.scss",
+		)
+
+	def test_wizard_respects_the_allocation_contract(self):
+		"""The three server-side landmines the voucher picker has to keep defusing."""
+		wizard = frappe.read_file(
+			frappe.get_app_path("erpnext", "public", "js", "accounts", "payment_entry_wizard.js")
+		)
+
+		# allocate_amount_to_references ZEROES every allocated_amount when this flag is falsy,
+		# and allocate_party_amount_against_ref_docs reads it as `?? false`. The native flow armed
+		# it inside the frappe.prompt the picker replaced.
+		self.assertIn(
+			"frappe.flags.allocate_payment_amount =",
+			wizard,
+			"the picker no longer arms frappe.flags.allocate_payment_amount — every allocation "
+			"would be zeroed server-side",
+		)
+
+		# FieldGroup.make() writes every field's `default` into the doc. posting_date carries
+		# "Today", so copying defaults would silently re-date a loaded draft on every render.
+		copied = re.search(r"COPIED_DF_PROPS\(\)\s*\{\s*return\s*\[(.*?)\]", wizard, re.S)
+		self.assertIsNotNone(copied, "COPIED_DF_PROPS disappeared from the wizard")
+		self.assertNotIn(
+			'"default"',
+			copied.group(1),
+			"the wizard copies `default` onto its docfields — FieldGroup.make() would write "
+			'posting_date\'s "Today" into every draft it renders',
+		)
+
+		# Reference rows must go through frappe.model.clear_doc: a splice leaves the row in
+		# locals, skips idx renumbering and never fires references_remove, so
+		# set_total_allocated_amount never runs and the balance bar goes stale.
+		self.assertIn("frappe.model.clear_doc", wizard)
+		self.assertNotIn(
+			"references.splice",
+			wizard,
+			"reference rows are being spliced out instead of removed via frappe.model.clear_doc",
+		)
+
+	def test_upstream_allocation_entry_points_still_exist(self):
+		"""The wizard calls these by name through frm.events — a rename breaks it silently."""
+		source = frappe.read_file(
+			frappe.get_app_path("erpnext", "accounts", "doctype", "payment_entry", "payment_entry.js")
+		)
+		for fn in (
+			"allocate_party_amount_against_ref_docs",  # async function
+			"set_total_allocated_amount",
+			"get_order_doctypes",
+			"check_mandatory_to_fetch",
+			"validate_filters_data",
+		):
+			self.assertRegex(
+				source,
+				rf"\b{fn}:\s*(async\s+)?function",
+				f"frm.events.{fn} is gone from payment_entry.js — the @dokos wizard calls it",
+			)

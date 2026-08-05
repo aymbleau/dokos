@@ -400,6 +400,21 @@ drops it silently; the guards read the JSON from disk and assert field ORDER, no
   module-scope binding (a doctype_js file is a classic script: a top-level
   `const` leaks into global scope and a duplicate kills both scripts)          -> HERE (TestDokosJournalEntryLedgerUX)
 
+Payment Entry guided wizard (marker-less overlay, same shape as the JE one)
+- payment_entry.json opens with pe_ux_tab / pe_ux_html / details_tab, and pe_ux_html
+  keeps an EMPTY options (ControlHTML.refresh_input is a no-op only while options is
+  empty — otherwise every frm.refresh() wipes the wizard mount)                -> HERE (TestDokosPaymentEntryOverviewUX)
+- Payment Entry Reference keeps the six columns the wizard grid renders, and
+  allocated_amount stays writable (it is the only cell that grid edits)        -> HERE (TestDokosPaymentEntryOverviewUX)
+- the wizard stays hooked via doctype_js (façade FIRST) + its SCSS import, declares no
+  module-scope binding, and reaches presentation only through erpnext.dokos.pe_ui
+  (branches without the Espresso component library have no frappe.ui.button)   -> HERE (TestDokosPaymentEntryOverviewUX)
+- the voucher picker arms frappe.flags.allocate_payment_amount (falsy => the server
+  zeroes every allocation), never copies `default` onto its docfields (FieldGroup.make
+  would re-date drafts from posting_date's "Today"), and removes reference rows via
+  frappe.model.clear_doc so references_remove fires                            -> HERE (TestDokosPaymentEntryOverviewUX)
+- the frm.events entry points the wizard calls by name still exist upstream    -> HERE (TestDokosPaymentEntryOverviewUX)
+
 Postgres portability fixes (PR #56251)
 - item heatmap test keeps a day of upper-bound slack (deviates from upstream's
   bare `<= now`; timezone-stable on Postgres)                                  -> inline # @dokos in stock/doctype/item/test_item.py
@@ -578,6 +593,7 @@ from erpnext.tests.dokos_specificities.mapper_extraction import (
 from erpnext.tests.dokos_specificities.payment_entry import (
 	TestDokosInterBankTransferAccount,
 	TestDokosPaymentEntryExtras,
+	TestDokosPaymentEntryOverviewUX,
 	TestDokosQuickPayment,
 )
 from erpnext.tests.dokos_specificities.payment_order import (
@@ -683,6 +699,7 @@ __all__ = [
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPatchesTxtIntegrity",
 	"TestDokosPaymentEntryExtras",
+	"TestDokosPaymentEntryOverviewUX",
 	"TestDokosPaymentEntrySavepointPort",
 	"TestDokosPaymentOrderFromPurchaseInvoice",
 	"TestDokosPaymentReconciliationStrictPermissions",
