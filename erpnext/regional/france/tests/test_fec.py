@@ -4,7 +4,7 @@ from frappe.utils import add_days, getdate, today
 
 from erpnext.accounts.utils import get_fiscal_year
 from erpnext.regional.france.tests.test_assets import create_company
-from erpnext.regional.france.tests.utils import clear_france_regional_settings
+from erpnext.regional.france.tests.utils import clear_france_regional_settings, post_gl_entries
 from erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables import (
 	get_fec_anomalies,
 	get_opening_entries_for_fec,
@@ -60,141 +60,94 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 			{"company": COMPANY, "account_number": ("like", f"{prefix}%"), "is_group": 0},
 		)
 
-	def _insert_fake_pcv(self, period_end_date: str) -> str:
-		"""Insert a minimal submitted PCV row directly for use as a test fixture.
-
-		Bypasses Python validation so we can create a PCV without a matching fiscal year.
-		The row is rolled back with the test transaction.
-		"""
-		pcv_name = f"_TEST-PCV-{period_end_date}"
-		closing_account = self._numbered_account("10")
-		# nosemgrep
-		frappe.db.sql(
-			"""
-			INSERT IGNORE INTO `tabPeriod Closing Voucher`
-			(name, company, period_end_date, period_start_date, transaction_date,
-			 closing_account_head, remarks, docstatus, creation, modified, owner, modified_by,
-			 accounting_journal_for_closing_voucher, gle_processing_status)
-			VALUES (%(name)s, %(company)s, %(end)s, %(start)s, %(end)s,
-			        %(account)s, 'test fixture', 1, NOW(), NOW(),
-			        'Administrator', 'Administrator', %(journal)s, 'Completed')
-			""",
-			{
-				"name": pcv_name,
-				"company": COMPANY,
-				"end": period_end_date,
-				"start": str(add_days(getdate(period_end_date), -364)),
-				"account": closing_account,
-				"journal": self.closing_journal,
-			},
+	def _post(self, lines, posting_date, is_opening="No"):
+		return post_gl_entries(
+			COMPANY,
+			lines,
+			posting_date,
+			accounting_journal=self.closing_journal,
+			is_opening=is_opening,
 		)
-		return pcv_name
 
-	def _insert_closing_balance(self, pcv_name, account, debit, credit=0.0):
-		period_end_date = frappe.db.get_value("Period Closing Voucher", pcv_name, "period_end_date")
-		frappe.get_doc(
-			{
-				"doctype": "Account Closing Balance",
-				"closing_date": period_end_date,
-				"period_closing_voucher": pcv_name,
-				"company": COMPANY,
-				"account": account,
-				"account_currency": "EUR",
-				"debit": debit,
-				"credit": credit,
-				"is_period_closing_voucher_entry": 0,
-			}
-		).insert(ignore_permissions=True)
+	def _before_fy(self, days=30):
+		"""A posting date inside the previous exercice."""
+		return add_days(getdate(self.fy_start), -days)
 
-	def _fec_params(self):
-		"""Return (accounts, journal_codes, journals) needed by get_opening_entries_for_fec."""
-		accounts = frappe.get_all(
-			"Account",
-			filters={"company": COMPANY},
-			fields=["name", "account_number", "account_name"],
-		)
-		journal_codes = {
-			j.name: j.journal_code
-			for j in frappe.get_all("Accounting Journal", fields=["name", "journal_code"])
-		}
-		journals = {
-			j.journal_code: j.journal_name
-			for j in frappe.get_all("Accounting Journal", fields=["journal_code", "journal_name"])
-		}
-		return accounts, journal_codes, journals
+	def _opening_rows(self):
+		return get_opening_entries_for_fec(COMPANY, self.fiscal_year, "EUR")
 
-	def _prev_period_end(self):
-		"""One day before the current fiscal year starts — used as the fake PCV's period_end_date."""
-		return str(add_days(getdate(self.fy_start), -1))
+	def _row_for(self, rows, account):
+		account_number = frappe.db.get_value("Account", account, "account_number")
+		return [r for r in rows if r["CompteNum"] == account_number]
+
+	def _amount(self, value):
+		return float(str(value or "0").replace(",", "."))
 
 	# -------------------------------------------------------------------------
 	# Tests — get_opening_entries_for_fec
 	# -------------------------------------------------------------------------
 
-	def test_opening_entries_empty_when_no_previous_pcv(self):
-		"""Returns [] when no previous Period Closing Voucher exists for the company."""
-		accounts, journal_codes, journals = self._fec_params()
-		result = get_opening_entries_for_fec(
-			COMPANY, self.fiscal_year, self.fy_start, accounts, journal_codes, journals, "EUR"
+	def test_opening_entries_produced_without_a_previous_closing_voucher(self):
+		"""A company that never closes a period still gets a balanced à-nouveau block.
+
+		Returning nothing here — as this report did while it read Account Closing Balance —
+		leaves the exported file unbalanced and non-compliant.
+		"""
+		self._post(
+			[
+				{"account": self._numbered_account("512"), "debit": 1000},
+				{"account": self._numbered_account("101"), "credit": 1000},
+			],
+			self._before_fy(),
 		)
-		self.assertEqual(result, [])
+
+		rows = self._opening_rows()
+		self.assertTrue(rows, "The block must exist without a Period Closing Voucher")
+
+		total_debit = sum(self._amount(r["Debit"]) for r in rows)
+		total_credit = sum(self._amount(r["Credit"]) for r in rows)
+		self.assertAlmostEqual(total_debit, total_credit, places=2)
 
 	def test_opening_entries_aggregate_across_dimensions(self):
-		"""Two closing-balance rows for the same account (different dims) collapse into one FEC row."""
-		pcv_name = self._insert_fake_pcv(self._prev_period_end())
-		account = self._numbered_account("512")
+		"""Several movements on one account collapse into a single FEC row."""
+		bank = self._numbered_account("512")
+		equity = self._numbered_account("101")
+		self._post([{"account": bank, "debit": 1000}, {"account": equity, "credit": 1000}], self._before_fy())
+		self._post([{"account": bank, "debit": 500}, {"account": equity, "credit": 500}], self._before_fy(20))
 
-		self._insert_closing_balance(pcv_name, account, debit=1000.0)
-		self._insert_closing_balance(pcv_name, account, debit=500.0)
+		rows = self._row_for(self._opening_rows(), bank)
 
-		accounts, journal_codes, journals = self._fec_params()
-		result = get_opening_entries_for_fec(
-			COMPANY, self.fiscal_year, self.fy_start, accounts, journal_codes, journals, "EUR"
-		)
-
-		account_number = frappe.db.get_value("Account", account, "account_number")
-		rows = [r for r in result if r["CompteNum"] == account_number]
-
-		self.assertEqual(len(rows), 1, "Multiple dimension entries must collapse into one FEC row")
+		self.assertEqual(len(rows), 1, "One account without a third party gives one FEC row")
 		self.assertEqual(rows[0]["Debit"], "1500,00")
 		self.assertEqual(rows[0]["Credit"], "0,00")
 
-	def test_opening_entries_exclude_zero_net_accounts(self):
-		"""Accounts where debit == credit (zeroed-out P&L reversals) are excluded from opening rows."""
-		pcv_name = self._insert_fake_pcv(self._prev_period_end())
-		account = self._numbered_account("701")
-		if not account:
+	def test_opening_entries_exclude_profit_and_loss_accounts(self):
+		"""Classes 6 and 7 never appear: their balance is carried by the result account."""
+		income = self._numbered_account("701")
+		if not income:
 			self.skipTest("701 account not found in chart")
 
-		self._insert_closing_balance(pcv_name, account, debit=1000.0, credit=1000.0)
-
-		accounts, journal_codes, journals = self._fec_params()
-		result = get_opening_entries_for_fec(
-			COMPANY, self.fiscal_year, self.fy_start, accounts, journal_codes, journals, "EUR"
+		self._post(
+			[{"account": self._numbered_account("512"), "debit": 900}, {"account": income, "credit": 900}],
+			self._before_fy(),
 		)
 
-		account_number = frappe.db.get_value("Account", account, "account_number")
 		self.assertEqual(
-			[r for r in result if r["CompteNum"] == account_number],
+			self._row_for(self._opening_rows(), income),
 			[],
-			"Zero-net account must not appear in FEC opening entries",
+			"A profit and loss account must not appear in the opening entries",
 		)
 
 	def test_opening_entry_row_contains_required_fec_fields(self):
-		"""Each opening entry row contains all 18 required FEC fields with correct values."""
-		pcv_name = self._insert_fake_pcv(self._prev_period_end())
-		account = self._numbered_account("512")
-
-		self._insert_closing_balance(pcv_name, account, debit=2500.0)
-
-		accounts, journal_codes, journals = self._fec_params()
-		result = get_opening_entries_for_fec(
-			COMPANY, self.fiscal_year, self.fy_start, accounts, journal_codes, journals, "EUR"
+		"""Each opening row carries the DGFiP fields, with the declared conventions."""
+		bank = self._numbered_account("512")
+		self._post(
+			[{"account": bank, "debit": 2500}, {"account": self._numbered_account("101"), "credit": 2500}],
+			self._before_fy(),
 		)
 
-		account_number = frappe.db.get_value("Account", account, "account_number")
-		row = next((r for r in result if r["CompteNum"] == account_number), None)
-		self.assertIsNotNone(row, f"No opening row found for account {account_number}")
+		row = next(iter(self._row_for(self._opening_rows(), bank)), None)
+		self.assertIsNotNone(row, "No opening row found for the bank account")
 
 		required_fields = [
 			"JournalCode",
@@ -217,32 +170,58 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 		for field in required_fields:
 			self.assertIn(field, row, f"Required FEC field '{field}' is missing from opening row")
 
+		self.assertEqual(row["JournalCode"], "AN")
 		self.assertEqual(row["EcritureNum"], f"AN-{self.fiscal_year}")
 		self.assertEqual(row["PieceRef"], f"AN-{self.fiscal_year}")
+		self.assertEqual(row["EcritureDate"], getdate(self.fy_start).strftime("%Y%m%d"))
+		self.assertEqual(row["PieceDate"], row["EcritureDate"])
+		self.assertEqual(row["ValidDate"], row["EcritureDate"])
+		self.assertTrue(row["EcritureLib"], "EcritureLib may never be empty")
 		self.assertEqual(row["EcritureLet"], "")
 		self.assertEqual(row["DateLet"], "")
 		self.assertEqual(row["Debit"], "2500,00")
 		self.assertEqual(row["Credit"], "0,00")
 
 	def test_credit_balance_account_has_inverted_debit_credit(self):
-		"""An account with credit > debit (e.g. payable) produces Credit > 0, Debit = 0,00 in the FEC."""
-		pcv_name = self._insert_fake_pcv(self._prev_period_end())
-		account = self._numbered_account("401")
-		if not account:
-			self.skipTest("401 account not found in chart")
+		"""An account with credit > debit produces Credit > 0 and Debit = 0,00."""
+		payable = self._numbered_account("401")
+		supplier = frappe.db.get_value("Supplier", {}, "name")
+		if not (payable and supplier):
+			self.skipTest("A 401 account and a supplier are needed")
 
-		self._insert_closing_balance(pcv_name, account, debit=0.0, credit=3000.0)
-
-		accounts, journal_codes, journals = self._fec_params()
-		result = get_opening_entries_for_fec(
-			COMPANY, self.fiscal_year, self.fy_start, accounts, journal_codes, journals, "EUR"
+		self._post(
+			[
+				{"account": self._numbered_account("512"), "debit": 3000},
+				{"account": payable, "credit": 3000, "party_type": "Supplier", "party": supplier},
+			],
+			self._before_fy(),
 		)
 
-		account_number = frappe.db.get_value("Account", account, "account_number")
-		row = next((r for r in result if r["CompteNum"] == account_number), None)
+		row = next(
+			(r for r in self._row_for(self._opening_rows(), payable) if r["CompAuxNum"] == supplier), None
+		)
 		self.assertIsNotNone(row)
 		self.assertEqual(row["Debit"], "0,00")
 		self.assertEqual(row["Credit"], "3000,00")
+
+	def test_collective_account_opening_rows_carry_the_third_party(self):
+		"""CompAuxNum on 41x is what the DGFiP asks for, and what the old block never filled."""
+		receivable = self._numbered_account("411")
+		customer = frappe.db.get_value("Customer", {}, "name")
+		if not (receivable and customer):
+			self.skipTest("A 411 account and a customer are needed")
+
+		self._post(
+			[
+				{"account": receivable, "debit": 1400, "party_type": "Customer", "party": customer},
+				{"account": self._numbered_account("701"), "credit": 1400},
+			],
+			self._before_fy(),
+		)
+
+		rows = [r for r in self._row_for(self._opening_rows(), receivable) if r["CompAuxNum"] == customer]
+		self.assertEqual(len(rows), 1, "The customer must get its own opening row")
+		self.assertTrue(rows[0]["CompAuxLib"], "CompAuxLib must carry the customer name")
 
 	# -------------------------------------------------------------------------
 	# Tests — get_result (full FEC pipeline)
@@ -250,9 +229,13 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 
 	def test_full_year_export_prepends_opening_rows(self):
 		"""Full-year FEC (from_date == fy_start) prepends AN- opening rows before regular entries."""
-		pcv_name = self._insert_fake_pcv(self._prev_period_end())
-		account = self._numbered_account("512")
-		self._insert_closing_balance(pcv_name, account, debit=5000.0)
+		self._post(
+			[
+				{"account": self._numbered_account("512"), "debit": 5000},
+				{"account": self._numbered_account("101"), "credit": 5000},
+			],
+			self._before_fy(),
+		)
 
 		result = get_result(COMPANY, self.fiscal_year, self.fy_start, self.fy_end)
 
@@ -280,6 +263,51 @@ class TestFichierDesEcrituresComptables(ERPNextTestSuite):
 		result = get_result(COMPANY, self.fiscal_year, partial_from, self.fy_end)
 		opening_rows = [r for r in result if (r.get("EcritureNum") or "").startswith("AN-")]
 		self.assertEqual(opening_rows, [], "Partial-period export must not include opening entries")
+
+	def test_cancelled_entries_are_excluded_from_the_body(self):
+		"""A cancelled entry and its reversal must not both land in the file."""
+		bank = self._numbered_account("512")
+		voucher_no = self._post(
+			[{"account": bank, "debit": 640}, {"account": self._numbered_account("101"), "credit": 640}],
+			self.fy_start,
+		)
+
+		gle = frappe.qb.DocType("GL Entry")
+		frappe.qb.update(gle).set(gle.is_cancelled, 1).where(gle.voucher_no == voucher_no).run()
+
+		result = get_result(COMPANY, self.fiscal_year, self.fy_start, self.fy_end)
+		self.assertEqual([r for r in result if r.get("PieceRef") == voucher_no], [])
+
+	def test_full_year_export_reports_no_anomaly_on_its_own_opening_rows(self):
+		"""The export must stop flagging the block it produces itself."""
+		receivable = self._numbered_account("411")
+		customer = frappe.db.get_value("Customer", {}, "name")
+		if not (receivable and customer):
+			self.skipTest("A 411 account and a customer are needed")
+
+		self._post(
+			[
+				{"account": receivable, "debit": 2200, "party_type": "Customer", "party": customer},
+				{"account": self._numbered_account("701"), "credit": 2200},
+			],
+			self._before_fy(),
+		)
+
+		opening_rows = self._opening_rows()
+		anomalies = get_fec_anomalies(opening_rows, company=COMPANY)
+
+		self.assertNotIn(
+			"CompAuxNum",
+			[a["field"] for a in anomalies],
+			"Opening rows on collective accounts now carry their third party",
+		)
+		self.assertNotIn(
+			"balance",
+			[a["field"] for a in anomalies],
+			"The opening block balances by construction",
+		)
+		self.assertNotIn("JournalCode", [a["field"] for a in anomalies])
+		self.assertNotIn("EcritureNum", [a["field"] for a in anomalies])
 
 	def test_period_closing_voucher_gl_entries_excluded_from_fec(self):
 		"""GL entries with voucher_type='Period Closing Voucher' must never appear in the FEC body."""
