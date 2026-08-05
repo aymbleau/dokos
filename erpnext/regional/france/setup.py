@@ -44,6 +44,10 @@ def make_custom_fields(update=True):
 	__ = _("Negative in Balance Sheet")
 	__ = _("Balance Sheet Mirror Category")
 	__ = _("Default Tax Category")
+	__ = _("Fichier des Écritures Comptables")
+	__ = _("Opening Entries Journal")
+	__ = _("Result Account (Profit)")
+	__ = _("Result Account (Loss)")
 
 	invoice_item_fields = [
 		dict(
@@ -102,6 +106,60 @@ def make_custom_fields(update=True):
 				options="Account",
 				insert_after="negative_in_balance_sheet",
 				depends_on='eval:doc.report_type=="Balance Sheet" && !doc.is_group && !doc.negative_in_balance_sheet',
+				translatable=0,
+			),
+		],
+		# Configuration of the à-nouveau block the FEC export opens with.
+		# It lives on Company rather than on Period Closing Voucher because the block has to
+		# exist for a company that never closes a period — see
+		# erpnext.regional.france.opening_balances.
+		"Company": [
+			dict(
+				fieldname="fec_section",
+				label="Fichier des Écritures Comptables",
+				fieldtype="Section Break",
+				insert_after="default_finance_book",
+				collapsible=1,
+			),
+			dict(
+				fieldname="fec_opening_journal",
+				label="Opening Entries Journal",
+				fieldtype="Link",
+				options="Accounting Journal",
+				insert_after="fec_section",
+				description=(
+					"Journal the à-nouveaux are filed under in the FEC. Defaults to this company's "
+					"journal of type Opening."
+				),
+				translatable=0,
+			),
+			dict(
+				fieldname="fec_column_break",
+				fieldtype="Column Break",
+				insert_after="fec_opening_journal",
+			),
+			dict(
+				fieldname="fec_result_account",
+				label="Result Account (Profit)",
+				fieldtype="Link",
+				options="Account",
+				insert_after="fec_column_break",
+				description=(
+					"Carries a profit that predates the exercice when it was not closed by a Period "
+					"Closing Voucher. Defaults to the last closing's account, then to PCG 120."
+				),
+				translatable=0,
+			),
+			dict(
+				fieldname="fec_result_loss_account",
+				label="Result Account (Loss)",
+				fieldtype="Link",
+				options="Account",
+				insert_after="fec_result_account",
+				description=(
+					"The loss counterpart of Result Account (Profit). Defaults to the last closing's "
+					"loss account, then to PCG 129."
+				),
 				translatable=0,
 			),
 		],
