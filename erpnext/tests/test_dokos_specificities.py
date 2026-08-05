@@ -151,6 +151,9 @@ Stock / product bundle
   upstream keeps them in (service extraction 980205dfd5) -- every port of an upstream file
   that raises/catches them lands an unresolvable import  -> HERE (TestDokosStockExceptionsModule)
 - BOM Stock Analysis pre-aggregates Bin into a 1:1 subquery  -> HERE (TestDokosBomStockAnalysis)
+- Company.enable_perpetual_inventory defaults to "0" (upstream ships "1", port ft-pr-37400);
+  every is_perpetual_inventory_enabled()-gated feature is dormant by default, so ported
+  upstream tests for them assert nothing unless they opt in -> HERE (TestDokosPerpetualInventoryDefault)
 - get_item_details' Item read check (upstream #57515) exempts privileged internal callers
   (gateway webhook -> PaymentRequest.make_invoice, webshop cart) while still refusing an
   unprivileged whitelisted call                              -> HERE (TestDokosGetItemDetailsPermission)
@@ -348,6 +351,9 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional          -> HERE (TestDokosFranceRegional)
 - France VAT-on-payments templates in country_wise_tax.json  -> HERE (TestDokosFranceRegional)
 - Company keeps discount_allowed/received_account (PCG 709/609) -> HERE (TestDokosFranceRegional)
+- PCV validates the currency of closing_account_head_loss too (FEC 120/129 routing,
+  commit 6100f9107f); PR #57811 pasted before_submit over the tail of
+  check_closing_account_currency and ate it, untagged   -> HERE (TestDokosFranceRegional)
 - End-to-end France VAT-on-payments GL                       -> regional/france/tests/test_vat.py
 
 Regional / France (PCG statements — bilan & balance générale)
@@ -617,6 +623,7 @@ from erpnext.tests.dokos_specificities.shipping import TestDokosShippingRule
 from erpnext.tests.dokos_specificities.stock import (
 	TestDokosBomStockAnalysis,
 	TestDokosGetItemDetailsPermission,
+	TestDokosPerpetualInventoryDefault,
 	TestDokosPostgresZeroDivisorGuards,
 	TestDokosProductBundle,
 	TestDokosStockEntryQualityInspection,
@@ -682,6 +689,7 @@ __all__ = [
 	"TestDokosPaymentRequestModeOfPayment",
 	"TestDokosPaymentRequestResendEmail",
 	"TestDokosPaymentScheduleServiceExtraction",
+	"TestDokosPerpetualInventoryDefault",
 	"TestDokosPortalRoleMessageTranslation",
 	"TestDokosPostgresQueryParity",
 	"TestDokosPostgresZeroDivisorGuards",

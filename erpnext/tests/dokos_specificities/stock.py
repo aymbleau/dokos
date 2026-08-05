@@ -436,3 +436,38 @@ class TestDokosGetItemDetailsPermission(ERPNextTestSuite):
 				)
 		finally:
 			frappe.set_user("Administrator")
+
+
+class TestDokosPerpetualInventoryDefault(ERPNextTestSuite):
+	"""Company.enable_perpetual_inventory ships off on dokos (upstream ships it on)."""
+
+	def test_perpetual_inventory_defaults_to_off(self):
+		"""@dokos: Company.enable_perpetual_inventory keeps default "0" (port ft-pr-37400).
+
+		Upstream ERPNext ships this Check with default "1". Dokos flipped it off, so a dokos
+		company posts no stock GL entries unless the user opts in.
+
+		Anything gated on is_perpetual_inventory_enabled() is therefore dormant by default —
+		including PeriodClosingVoucher.has_stock_transactions(), the entry point of the whole
+		stock-value / Stock Closing Entry validation added by PR #57811. Upstream tests for
+		such features silently assert nothing on dokos unless they turn the flag on first
+		(see test_period_closing_voucher.enable_perpetual_inventory).
+
+		Asserted against the doctype JSON, not the meta: a form-builder save or an upstream
+		re-import lands in the source file, and a meta check only turns red after the next
+		migrate — too late to catch it in review."""
+		import json
+
+		path = frappe.get_app_path("erpnext", "setup", "doctype", "company", "company.json")
+		with open(path) as f:
+			doctype = json.load(f)
+
+		field = next((f for f in doctype["fields"] if f["fieldname"] == "enable_perpetual_inventory"), None)
+		self.assertIsNotNone(field, "@dokos: Company.enable_perpetual_inventory was dropped.")
+		self.assertEqual(
+			str(field.get("default", "")),
+			"0",
+			"@dokos: Company.enable_perpetual_inventory no longer defaults to off — a company "
+			"re-import brought upstream's default back on, silently enabling stock GL posting "
+			"and the period-closing stock validations for every new dokos company.",
+		)
