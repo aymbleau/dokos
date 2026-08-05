@@ -176,6 +176,8 @@ Expired quotation guidance (#656)
   guard here. Do NOT port the develop guard: it fails on a feature v5-fix never had.
 - make_reverse_gl_entries assigns accounting_number before using it (PR #56110 left a
   dangling ref -> NameError on every cancellation)                            -> HERE (TestDokosStructuralGuards)
+- make_reverse_gl_entries balance-checks a caller-supplied gl_map (the cancel path skips
+  process_gl_map/save_entries, so nothing else does)                          -> HERE (TestDokosStructuralGuards)
 - get_item_details keeps the row-selected bundle version (get_product_bundle_name) and the
   configurable gross_profit_calculation_rule (#666; clobbered by PR #56702)   -> HERE (TestDokosStructuralGuards)
 - sales_common.js profitability handlers include "Sales Invoice" (#666)       -> HERE (TestDokosStructuralGuards)
@@ -980,6 +982,23 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			assign_at, 0, "accounting_number assignment dropped from make_reverse_gl_entries"
 		)
 		self.assertGreater(use_at, assign_at, "accounting_number used before it is assigned")
+
+	def test_make_reverse_gl_entries_validates_caller_supplied_map(self):
+		# @dokos: make_gl_entries(cancel=True) hands straight over to make_reverse_gl_entries,
+		# skipping process_gl_map/save_entries -- so process_debit_credit_difference never runs
+		# on that path. A caller that builds its own gl_map (Expense Claim does) can therefore
+		# write an unbalanced voucher one line at a time, with no error. That happened: the
+		# cancellation of an expense claim carrying included VAT went out 8.16 EUR, invisible in
+		# every report (is_cancelled=1) and only surfacing as an unbalanced FEC months later.
+		from erpnext.accounts.general_ledger import make_reverse_gl_entries
+
+		source = inspect.getsource(make_reverse_gl_entries)
+		self.assertIn(
+			"process_debit_credit_difference",
+			source,
+			"@dokos: make_reverse_gl_entries must balance-check a caller-supplied gl_map; "
+			"nothing else validates the cancel path.",
+		)
 
 	def test_get_item_details_keeps_dokos_bundle_and_gross_profit(self):
 		# @dokos: get_item_details.py carries two fork customizations that upstream
@@ -3590,9 +3609,12 @@ class TestDokosStatusUpdaterRowCondition(ERPNextTestSuite):
 
 		for item_code in (None, "", "_Test Dokos Deleted Item"):
 			with self.subTest(item_code=item_code):
-				allowance, _item_allowance, global_qty_allowance, _global_amount_allowance = (
-					get_allowance_for(item_code)
-				)
+				(
+					allowance,
+					_item_allowance,
+					global_qty_allowance,
+					_global_amount_allowance,
+				) = get_allowance_for(item_code)
 				self.assertEqual(allowance, 15)
 				self.assertEqual(global_qty_allowance, 15)
 
