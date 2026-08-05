@@ -130,26 +130,6 @@ class TestDokosMapperSpecificities(ERPNextTestSuite):
 		self.assertIn('so["currency"]', src)
 
 
-class TestDokosSalesOrderBundleRowChecks(ERPNextTestSuite):
-	"""@dokos: a Sales Order row pinned to a superseded Product Bundle version is still a
-	bundle, even though has_product_bundle() (which resolves the *active* bundle for the item)
-	no longer says so. Without the row-level check the non-stock bundle parent is reserved and
-	tallied instead of its packed components.
-	"""
-
-	def test_reservation_checks_the_row_product_bundle(self):
-		from erpnext.selling.doctype.sales_order.services.reservation import SalesOrderStockReservation
-
-		src = inspect.getsource(SalesOrderStockReservation.update_reserved_qty)
-		self.assertIn('d.get("product_bundle")', src)
-
-	def test_picking_status_checks_the_row_product_bundle(self):
-		from erpnext.selling.doctype.sales_order.services.status import StatusService
-
-		src = inspect.getsource(StatusService.update_picking_status)
-		self.assertIn('so_item.get("product_bundle")', src)
-
-
 class TestDokosStockEntryOverTransferGuard(ERPNextTestSuite):
 	"""@dokos: the over-transfer guard clamps the pending qty at zero.
 

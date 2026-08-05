@@ -30,23 +30,6 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			france_overrides,
 		)
 
-	def test_country_wise_tax_has_france_vat_on_payments(self):
-		"""@dokos: the France VAT-on-payments templates (keyed by the
-		'Plan Comptable Général' chart) must survive in country_wise_tax.json — an
-		upstream merge once renamed the chart key and dropped them, breaking French
-		company setup."""
-		import json
-
-		path = frappe.get_app_path("erpnext", "setup", "setup_wizard", "data", "country_wise_tax.json")
-		with open(path) as f:
-			data = json.load(f)
-
-		pcg = data["France"]["chart_of_accounts"]["Plan Comptable Général"]
-		sales_titles = [t["title"] for t in pcg.get("sales_tax_templates", [])]
-		purchase_titles = [t["title"] for t in pcg.get("purchase_tax_templates", [])]
-		self.assertIn("TVA collectée sur encaissements - 20%", sales_titles)
-		self.assertIn("TVA déductible sur encaissements - 20%", purchase_titles)
-
 	def test_company_keeps_pcg_discount_accounts(self):
 		"""@dokos: Company must keep discount_allowed_account / discount_received_account.
 

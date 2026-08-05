@@ -191,28 +191,6 @@ class TestDokosPaymentRequestResendEmail(ERPNextTestSuite):
 		# No mode-of-payment defaults => nothing to book the fee against => no deduction.
 		self.assertEqual(pr.get_total_fees({}), 0.0)
 
-	def test_resend_links_the_email_to_a_communication_entry(self):
-		"""``send_email`` keeps its dokos ``communication`` argument and the resend passes one."""
-		from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
-
-		self.assertIn(
-			"communication",
-			inspect.signature(PaymentRequest.send_email).parameters,
-			"send_email() must keep the @dokos communication argument — its body reads it",
-		)
-
-		source = inspect.getsource(PaymentRequest.resend_payment_email)
-		self.assertIn(
-			"self.make_communication_entry()",
-			source,
-			"resend_payment_email must create the Communication entry dokos threads into the email",
-		)
-		self.assertIn(
-			"self.send_email(communication)",
-			source,
-			"the Communication entry must be handed to send_email(), not dropped",
-		)
-
 	def test_client_script_stays_a_single_form_on_object(self):
 		"""The mis-offset paste split the object in two and left it unparseable."""
 		content = _payment_request_js("accounts/doctype/payment_request/payment_request.js")

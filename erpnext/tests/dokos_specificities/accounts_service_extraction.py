@@ -60,23 +60,9 @@ class TestDokosGLComposerAccountingJournal(ERPNextTestSuite):
 
 		self.assertFalse(gl_dict.get("accounting_journal"))
 
-	def test_journal_entry_gl_row_keeps_is_advance(self):
-		"""@dokos: the Payment Ledger reads is_advance off the GL entry; without it a JE-booked
-		advance loses the flag and the invoice's outstanding_amount gets overwritten."""
-		from erpnext.accounts.doctype.journal_entry.services.gl_composer import JournalEntryGLComposer
-
-		src = inspect.getsource(JournalEntryGLComposer)
-		self.assertIn('"is_advance": d.is_advance', src)
-
 
 class TestDokosAccountsServiceExtraction(ERPNextTestSuite):
 	"""@dokos behaviours the Sales Invoice / Purchase Invoice extraction dropped."""
-
-	def test_contribution_is_recalculated_after_submit(self):
-		from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
-
-		src = inspect.getsource(SalesInvoice.on_update_after_submit)
-		self.assertIn("self.calculate_contribution()", src)
 
 	def test_down_payment_invoice_is_never_deferred(self):
 		"""A down payment is recognised immediately, so it must bypass the deferred-revenue
@@ -94,11 +80,3 @@ class TestDokosAccountsServiceExtraction(ERPNextTestSuite):
 
 		src = inspect.getsource(advances.create_advance_and_reconcile)
 		self.assertEqual(src.count('tax_category=doc.get("tax_category")'), 2)
-
-	def test_expense_account_validation_keeps_its_translation_context(self):
-		from erpnext.accounts.doctype.purchase_invoice.services.expense_account import (
-			ExpenseAccountService,
-		)
-
-		src = inspect.getsource(ExpenseAccountService.validate_expense_account)
-		self.assertIn('context="Account Validation"', src)

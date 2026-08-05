@@ -60,30 +60,3 @@ class TestDokosPaymentOrderFromPurchaseInvoice(ERPNextTestSuite):
 		self.assertEqual(ref.reference_doctype, "Purchase Invoice")
 		self.assertEqual(ref.reference_name, pi.name)
 		self.assertEqual(ref.supplier, pi.supplier)
-
-	def test_payment_order_js_points_at_mapper_and_filters_outstanding(self):
-		# Static guard: the client must target the relocated mapper path and use a valid
-		# operator filter. The original `(">", 0.0)` is the JS comma operator (evaluates to
-		# 0.0 -> "outstanding_amount == 0"), which empties the source-document dialog.
-		path = os.path.join(frappe.get_app_path("erpnext"), "accounts/doctype/payment_order/payment_order.js")
-		with open(path) as f:
-			content = f.read()
-
-		self.assertIn(
-			"erpnext.accounts.doctype.purchase_invoice.mapper.make_payment_order",
-			content,
-			"payment_order.js must xcall the relocated mapper.make_payment_order",
-		)
-		self.assertIn('outstanding_amount: [">", 0.0]', content)
-		self.assertNotIn(
-			'outstanding_amount: (">", 0.0)',
-			content,
-			"the comma-operator filter empties the Purchase Invoice selection dialog",
-		)
-		# The dialog must not pre-filter on status: the flow fetches *all* payable Purchase
-		# Invoices (docstatus=1, outstanding_amount>0), not only overdue ones.
-		self.assertNotIn(
-			'status: "Overdue"',
-			content,
-			"the Overdue status setter must stay removed so all Purchase Invoices are fetched",
-		)

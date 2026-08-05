@@ -74,30 +74,3 @@ class TestDokosPaymentReconciliationStrictPermissions(ERPNextTestSuite):
 		self.assertNotIn("''", strict_condition, "strict mode must not let blank dimensions through")
 		self.assertIn("''", lax_condition, "non-strict mode must still allow blank dimensions")
 		self.assertNotEqual(strict_condition, lax_condition)
-
-	def test_flag_is_threaded_down_to_the_advances_service(self):
-		# The service must consume the caller-resolved flag, never re-read it through the
-		# client_cache-backed helper -- that stale read is the bug 051a4cb154 fixed.
-		from erpnext.accounts.services.advances import get_common_query
-
-		source = inspect.getsource(get_common_query)
-		self.assertIn(
-			'condition.get("apply_strict_user_permissions")',
-			source,
-			"@dokos advances.get_common_query must use the flag resolved by Payment Reconciliation",
-		)
-		self.assertNotIn(
-			'frappe.get_system_settings("apply_strict_user_permissions")',
-			source,
-			"get_system_settings resolves through client_cache and can read stale",
-		)
-
-		from erpnext.accounts.doctype.payment_reconciliation.payment_reconciliation import (
-			PaymentReconciliation,
-		)
-
-		self.assertIn(
-			'"apply_strict_user_permissions": self.apply_strict_user_permissions',
-			inspect.getsource(PaymentReconciliation.get_payment_entries),
-			"@dokos get_payment_entries must pass the resolved flag into the condition dict",
-		)

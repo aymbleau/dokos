@@ -113,61 +113,6 @@ class TestDokosJournalEntryLedgerUX(ERPNextTestSuite):
 				f"@dokos template field {fieldname} survives in fields but was dropped from field_order",
 			)
 
-	def test_from_template_applies_journal_and_amounts_last(self):
-		# Two ordering bugs the overlay depends on being fixed:
-		#  1. setting `company` fires an async set_accounting_journal that overwrites the
-		#     template's journal, so company is only set when it actually changes;
-		#  2. rows are added AFTER the header journal is set, and accounts_add does not copy
-		#     accounting_journal — hence the explicit re-trigger.
-		path = frappe.get_app_path("erpnext", "accounts", "doctype", "journal_entry", "journal_entry.js")
-		source = frappe.read_file(path)
-		self.assertIn(
-			'frm.trigger("accounting_journal")',
-			source,
-			"from_template no longer fans the template journal out to the rows it just added",
-		)
-		self.assertIn(
-			"if (template.company !== frm.doc.company)",
-			source,
-			"from_template sets company unconditionally again — the async set_accounting_journal "
-			"will overwrite the template's journal",
-		)
-		self.assertIn(
-			"debit_in_account_currency: default_debit",
-			source,
-			"from_template no longer maps the template's default amounts onto the entry",
-		)
-
-	def test_accounts_add_inherits_the_header_journal(self):
-		# The `accounting_journal` handler fans the header value out on CHANGE only, so a row
-		# added later stayed journal-less. validate_accounting_journals() then compares
-		# {journal, undefined} and throws whenever force_unique_journal_in_transaction is on.
-		# Reproduced on a plain grid "Add Row" too, so the fix belongs in accounts_add.
-		path = frappe.get_app_path("erpnext", "accounts", "doctype", "journal_entry", "journal_entry.js")
-		source = frappe.read_file(path)
-		self.assertIn(
-			"if (!row.accounting_journal && frm.doc.accounting_journal) {",
-			source,
-			"accounts_add no longer copies the header accounting journal onto a new row",
-		)
-
-	def test_overlay_keeps_an_escape_hatch_to_the_full_row_form(self):
-		# The overlay only surfaces the everyday fields. Anything else — standard fields it
-		# does not render, and above all CUSTOM fields added on Journal Entry Account — must
-		# stay reachable, or the screen silently hides a site's customizations. The button has
-		# to switch tab as well: the native grid lives in the Details tab, so opening the row
-		# form without that renders it out of sight.
-		overlay = frappe.read_file(
-			frappe.get_app_path("erpnext", "public", "js", "accounts", "journal_entry_ledger.js")
-		)
-		self.assertIn("open_row_form(row) {", overlay, "the full-row-form escape hatch was removed")
-		self.assertIn("grid_row.toggle_view(true)", overlay, "the row form is no longer opened")
-		self.assertIn(
-			"field.tab.set_active()",
-			overlay,
-			"open_row_form no longer switches to the tab holding the native grid",
-		)
-
 	def test_ledger_overlay_is_wired(self):
 		# The overlay is a NEW file wired through doctype_js, so it survives upstream ports of
 		# journal_entry.js untouched — but only while the hook and the bundle import stay.

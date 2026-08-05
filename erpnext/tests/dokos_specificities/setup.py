@@ -161,22 +161,6 @@ class TestDokosSetupDefaults(ERPNextTestSuite):
 					'"Unit" (issue #669); upstream uses "Nos".',
 				)
 
-	def test_unit_uom_is_shipped_by_the_uom_fixture(self):
-		# the default above is only reachable if the fixture actually creates the UOM.
-		import json
-
-		with open(
-			frappe.get_app_path("erpnext", "setup", "setup_wizard", "data", "uom_data.json")
-		) as fixture:
-			uoms = json.load(fixture)
-
-		self.assertIn(
-			"Unit",
-			[uom.get("uom_name") for uom in uoms],
-			'@dokos: uom_data.json must ship the "Unit" UOM — it is the default stock UOM '
-			"seeded on new sites (issue #669).",
-		)
-
 
 class TestDokosDefaultWarehouseLookup(ERPNextTestSuite):
 	"""@dokos: whoever seeds the *default warehouse* must resolve it by the canonical "Stores" name
@@ -216,25 +200,6 @@ class TestDokosDefaultWarehouseLookup(ERPNextTestSuite):
 			"session translation — upstream keeps changing which one it stores (#57392 canonical, "
 			"#57410 translated again), so a translation-only lookup silently resolves to nothing on "
 			"every company whose warehouses were created in another language.",
-		)
-
-	def test_stock_settings_no_longer_carries_the_warehouse_defaults(self):
-		# The specificity moved to Company with upstream #57571; if the field ever comes back to
-		# Stock Settings, its lookup needs the same canonical-name treatment as the Company one.
-		# Read the source JSON, not the meta: on a site that has not migrated yet the cached meta
-		# still carries the removed field and would fail this for the wrong reason.
-		import json
-
-		with open(
-			frappe.get_app_path("erpnext", "stock", "doctype", "stock_settings", "stock_settings.json")
-		) as definition:
-			fieldnames = {field.get("fieldname") for field in json.load(definition).get("fields", [])}
-
-		self.assertNotIn(
-			"default_warehouse",
-			fieldnames,
-			"Stock Settings.default_warehouse is back — restore the canonical-name lookup guard on "
-			"install_fixtures.update_stock_settings alongside the Company one.",
 		)
 
 

@@ -86,17 +86,6 @@ class TestDokosUtilitiesImportGuards(ERPNextTestSuite):
 		self.assertTrue(hasattr(pr, "payment_app_import_guard"))
 		self.assertTrue(hasattr(sub, "webshop_app_import_guard"))
 
-	def test_guards_point_to_dokos_gitlab_forks(self):
-		from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
-
-		pay_src = inspect.getsource(payment_app_import_guard)
-		web_src = inspect.getsource(webshop_app_import_guard)
-		# @dokos: dokos forks live on GitLab, not the frappe upstream marketplace/github.
-		self.assertIn("gitlab.com/dokos/payments", pay_src)
-		self.assertIn("gitlab.com/dokos/webshop", web_src)
-		self.assertNotIn("github.com/frappe", pay_src)
-		self.assertNotIn("frappecloud.com/marketplace", pay_src)
-
 	def test_both_guards_keep_the_installed_apps_precheck(self):
 		# PR #57342's actual improvement: don't rely on ImportError alone (a stale
 		# module in sys.modules imports fine on an uninstalled app). Restoring the

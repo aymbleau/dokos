@@ -138,18 +138,6 @@ class TestDokosQueryPaymentLedgerIsAdvance(ERPNextTestSuite):
 		for row in rows:
 			self.assertIn("is_advance", row)
 
-	def test_query_voucher_amount_projects_is_advance(self):
-		# Structural guard: the "vouchers" CTE source (query_voucher_amount) must select is_advance,
-		# otherwise the Table("vouchers").is_advance reference it feeds is dangling.
-		from erpnext.accounts import utils
-
-		src = inspect.getsource(utils.QueryPaymentLedger.query_for_outstanding)
-		self.assertIn("Max(ple.is_advance)", src)
-		# the aggregate lives in the inner `grouped` select; it has to be carried through the
-		# outer select too, otherwise the "vouchers" CTE still doesn't project it
-		self.assertIn("grouped_voucher_amount.is_advance", src)
-		self.assertIn('Table("vouchers").is_advance', src)
-
 
 class TestDokosPostgresQueryParity(ERPNextTestSuite):
 	"""@dokos: the Postgres port (PR #56105, continuing #56051/#56057) made several

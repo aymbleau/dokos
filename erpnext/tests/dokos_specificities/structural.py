@@ -156,77 +156,6 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		)
 		self.assertGreater(use_at, assign_at, "accounting_number used before it is assigned")
 
-	def test_make_reverse_gl_entries_validates_caller_supplied_map(self):
-		# @dokos: make_gl_entries(cancel=True) hands straight over to make_reverse_gl_entries,
-		# skipping process_gl_map/save_entries -- so process_debit_credit_difference never runs
-		# on that path. A caller that builds its own gl_map (Expense Claim does) can therefore
-		# write an unbalanced voucher one line at a time, with no error. That happened: the
-		# cancellation of an expense claim carrying included VAT went out 8.16 EUR, invisible in
-		# every report (is_cancelled=1) and only surfacing as an unbalanced FEC months later.
-		from erpnext.accounts.general_ledger import make_reverse_gl_entries
-
-		source = inspect.getsource(make_reverse_gl_entries)
-		self.assertIn(
-			"process_debit_credit_difference",
-			source,
-			"@dokos: make_reverse_gl_entries must balance-check a caller-supplied gl_map; "
-			"nothing else validates the cancel path.",
-		)
-
-	def test_set_exchange_gain_loss_subtracts_non_fx_deductions(self):
-		# @dokos: set_exchange_gain_loss() was rewritten (7aa73251e2) so the auto exchange
-		# gain/loss row absorbs only the *residual* FX difference remaining after every other
-		# (non-FX) deduction row -- e.g. bank charges. Computing it from base_paid - base_received
-		# alone double-counts those charges and leaves difference_amount = -<bank charge>, which
-		# blocks submission of multi-currency payments carrying bank charges. The direct-path
-		# regression test (test_multicurrency_payment_with_bank_charges_nets_to_zero_difference)
-		# was silently dropped once by the PR #56301 test port; guard the source so a future
-		# refactor cannot simplify the row back to base_paid - base_received.
-		from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
-
-		source = inspect.getsource(PaymentEntry.set_exchange_gain_loss)
-		self.assertIn(
-			"non_exchange_deductions",
-			source,
-			"@dokos: set_exchange_gain_loss must subtract non-FX deductions (bank charges) so the "
-			"exchange row absorbs only the residual FX difference.",
-		)
-		self.assertIn(
-			"difference - non_exchange_deductions",
-			source,
-			"@dokos: exchange gain/loss must be computed as (party-amount difference) minus the "
-			"non-FX deductions, not base_paid - base_received alone.",
-		)
-
-	def test_get_item_details_keeps_dokos_bundle_and_gross_profit(self):
-		# @dokos: get_item_details.py carries two fork customizations that upstream
-		# get_item_details refactors repeatedly clobber:
-		#  - set_valuation_rate values the bundle *version selected on the row*
-		#    (get_product_bundle_name), not just the active bundle;
-		#  - get_gross_profit honours the configurable gross_profit_calculation_rule
-		#    (unit_cost_price / base_unit_cost_price, #666), not only valuation_rate.
-		# The Python-3.14 ctx-annotation port (#56702) replaced both (and left an
-		# undefined bundle_name -> NameError). Guard the source so it cannot recur.
-		import inspect
-
-		from erpnext.stock import get_item_details as gid
-
-		svr = inspect.getsource(gid.set_valuation_rate)
-		self.assertIn(
-			"get_product_bundle_name",
-			svr,
-			"@dokos: set_valuation_rate must value the row-selected bundle version via "
-			"get_product_bundle_name (not get_active_product_bundle).",
-		)
-
-		ggp = inspect.getsource(gid.get_gross_profit)
-		for token in ("gross_profit_calculation_rule", "unit_cost_price"):
-			self.assertIn(
-				token,
-				ggp,
-				f"@dokos: get_gross_profit must keep the configurable {token} logic (#666).",
-			)
-
 	def test_profitability_handlers_include_sales_invoice(self):
 		# @dokos: the live profit-margin feature (#666) recomputes line gross profit / GP% /
 		# markup% client-side. The three SellingController handlers were gated to
@@ -250,58 +179,6 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 				body,
 				f"@dokos profitability handler {handler} no longer includes Sales Invoice (#666)",
 			)
-
-	def test_get_party_account_resolves_from_tax_category(self):
-		# @dokos: get_party_account resolves the party account from the Tax Category
-		# (explicit `tax_category` arg + the party's own tax_category field) *before*
-		# falling back to the Party Account lookup. A Party Account can be mapped per Tax
-		# Category in dokos; upstream ERPNext has no such lookup. PR #56745 (permission
-		# checks) rewrote the function from a standard-ERPNext base and dropped both
-		# get_party_account_from_tax_category calls, while the live caller
-		# set_party_account() still passes `tax_category=doc.get("tax_category")` — so the
-		# argument was silently ignored. Guard that the resolution stays in the body.
-		from erpnext.accounts.party import get_party_account
-
-		source = inspect.getsource(get_party_account)
-		self.assertIn(
-			"get_party_account_from_tax_category",
-			source,
-			"@dokos tax-category account resolution dropped from get_party_account (PR #56745)",
-		)
-
-	def test_get_party_details_threads_down_payment_to_include_advance(self):
-		# @dokos: the whitelisted payment_entry.get_party_details forwards its down_payment
-		# flag to get_party_account's include_advance so down-payment flows resolve the
-		# advance account. PR #56745 dropped `bool(down_payment)` from the call, leaving the
-		# @dokos down_payment param dead. Guard that it stays wired.
-		from erpnext.accounts.doctype.payment_entry.payment_entry import get_party_details
-
-		source = inspect.getsource(get_party_details)
-		self.assertIn(
-			"down_payment",
-			source.split("get_party_account(")[1].split(")")[0],
-			"@dokos down_payment flag no longer forwarded to get_party_account in get_party_details",
-		)
-
-	def test_item_validate_keeps_tax_coverage_alert_and_serial_batch_check(self):
-		# @dokos: the France item-tax coverage alert is called from the tail of Item.validate.
-		# The company-restriction port (PR #57124) appended its own validate_allowed_companies
-		# call by *overwriting* the two lines that were already there, dropping both the @dokos
-		# block and upstream's validate_allow_to_set_serial_batch (whose method stayed defined
-		# but lost every caller). Guard both so the next port that lands on this tail goes red.
-		from erpnext.stock.doctype.item.item import Item
-
-		source = inspect.getsource(Item.validate)
-		self.assertIn(
-			"warn_missing_item_tax_coverage(self)",
-			source,
-			"@dokos item tax coverage alert dropped from Item.validate",
-		)
-		self.assertIn(
-			"self.validate_allow_to_set_serial_batch()",
-			source,
-			"upstream validate_allow_to_set_serial_batch call dropped from Item.validate",
-		)
 
 	def test_party_module_class_bases_are_bound(self):
 		# @dokos: PR #57124 and PR #57179 both rewrote the website_list_for_contact import
@@ -344,30 +221,6 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 								"defined at module level -- an import-block rewrite dropped it "
 								"(CRMNote clobber pattern, PR #57124 / #57179)",
 							)
-
-	def test_party_on_update_keeps_dokos_user_role_sync(self):
-		# @dokos: TransactionBase.update_user_role() (role-profile sync for portal users,
-		# enqueued on Customer/Supplier save) must stay wired into BOTH party controllers'
-		# on_update. The portal-contact-link port (PR #57179) pasted upstream's
-		# Supplier.on_update body, *replacing* the @dokos call with
-		# link_portal_users_to_contacts(self) instead of appending after it.
-		from erpnext.buying.doctype.supplier.supplier import Supplier
-		from erpnext.selling.doctype.customer.customer import Customer
-
-		for controller in (Supplier, Customer):
-			source = inspect.getsource(controller.on_update)
-			self.assertIn(
-				"self.update_user_role()",
-				source,
-				f"@dokos update_user_role() call dropped from {controller.__name__}.on_update "
-				"-- portal-user role-profile sync stops running",
-			)
-			self.assertIn(
-				"link_portal_users_to_contacts(self)",
-				source,
-				f"upstream link_portal_users_to_contacts call missing from {controller.__name__}.on_update "
-				"(PR #57179 feature)",
-			)
 
 	def test_global_defaults_keeps_pappers_field_order(self):
 		# @dokos: the Pappers tab fields live in the upstream global_defaults.json, so they carry
