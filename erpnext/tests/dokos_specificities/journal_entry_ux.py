@@ -20,6 +20,7 @@ layout entirely) while a presence-only check stays green.
 """
 
 import json
+import re
 
 import frappe
 
@@ -151,6 +152,42 @@ class TestDokosJournalEntryLedgerUX(ERPNextTestSuite):
 			"accounts_add no longer copies the header accounting journal onto a new row",
 		)
 
+	def test_facade_covers_every_primitive_the_overlay_calls(self):
+		# The overlay is meant to stay byte-identical across branches; only the façade differs
+		# (v5-dev ships no Espresso components, so there it is hand-rolled). If the two drift,
+		# the overlay calls an undefined function and render() — wrapped in try/catch — leaves
+		# a blank tab with only a console error. Derive the requirement from the overlay itself
+		# rather than hard-coding a list, so a newly used primitive fails here immediately.
+		base = ("erpnext", "public", "js", "accounts")
+		overlay = frappe.read_file(frappe.get_app_path(*base, "journal_entry_ledger.js"))
+		facade = frappe.read_file(frappe.get_app_path(*base, "journal_entry_ledger_ui.js"))
+
+		used = set(re.findall(r"erpnext\.dokos\.je_ui\s*\.\s*([A-Za-z_]+)", overlay))
+		self.assertTrue(used, "the overlay no longer goes through the je_ui façade")
+
+		# Parse the exported object rather than a line pattern: the develop façade is a flat
+		# literal of `name: fn` pairs, the v5-dev one exports shorthand `name,` entries from
+		# inside an IIFE. Both must satisfy the same contract.
+		block = re.search(r"erpnext\.dokos\.je_ui\s*=\s*\{(.*?)\n\t*\};", facade, re.S)
+		self.assertIsNotNone(block, "journal_entry_ledger_ui.js no longer exports erpnext.dokos.je_ui")
+		provided = set(re.findall(r"^\s*([A-Za-z_]+)\s*[:,]", block.group(1), re.M))
+		missing = used - provided
+		self.assertFalse(missing, f"je_ui façade is missing primitives the overlay calls: {sorted(missing)}")
+
+		# Presentation must not bypass the façade, or the overlay stops being portable.
+		# frappe.ui.form / is_liked / toggle_like exist on every branch and are allowed.
+		allowed = {"form", "is_liked", "get_liked_by", "toggle_like"}
+		direct = {
+			name
+			for line in overlay.splitlines()
+			if not line.lstrip().startswith("//")
+			for name in re.findall(r"frappe\.ui\s*\.\s*([A-Za-z_]+)", line)
+		}
+		self.assertFalse(
+			direct - allowed,
+			f"overlay bypasses the je_ui façade for: {sorted(direct - allowed)}",
+		)
+
 	def test_overlay_keeps_an_escape_hatch_to_the_full_row_form(self):
 		# The overlay only surfaces the everyday fields. Anything else — standard fields it
 		# does not render, and above all CUSTOM fields added on Journal Entry Account — must
@@ -173,10 +210,17 @@ class TestDokosJournalEntryLedgerUX(ERPNextTestSuite):
 		# journal_entry.js untouched — but only while the hook and the bundle import stay.
 		from erpnext import hooks
 
+		# Order matters: the façade defines erpnext.dokos.je_ui, which the overlay calls while
+		# rendering. Loading it second would leave the screen blank — and silently, since
+		# render() is wrapped in a try/catch.
 		self.assertEqual(
 			hooks.doctype_js.get("Journal Entry"),
-			"public/js/accounts/journal_entry_ledger.js",
-			"the @dokos Journal Entry ledger overlay was unhooked from doctype_js",
+			[
+				"public/js/accounts/journal_entry_ledger_ui.js",
+				"public/js/accounts/journal_entry_ledger.js",
+			],
+			"the @dokos Journal Entry ledger overlay was unhooked from doctype_js, or the façade "
+			"no longer loads before it",
 		)
 
 		overlay = frappe.read_file(
