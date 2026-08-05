@@ -400,6 +400,8 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 		from erpnext.stock.doctype.item.test_item import make_item
 		from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 
+		self.enable_perpetual_inventory()  # @dokos
+
 		create_custom_fields(
 			{
 				"Stock Closing Entry": [
@@ -484,6 +486,8 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 		)
 		from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 
+		self.enable_perpetual_inventory()  # @dokos
+
 		item = make_item(
 			"Test PCV Batch Item",
 			{
@@ -550,6 +554,8 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 		from erpnext.stock.doctype.item.test_item import make_item
 		from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 
+		self.enable_perpetual_inventory()  # @dokos
+
 		item = make_item("Test PCV Stock Item", {"is_stock_item": 1})
 		make_stock_entry(
 			item_code=item.name,
@@ -579,6 +585,18 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 		pcv.reload()
 		pcv.submit()
 		self.assertEqual(pcv.docstatus, 1)
+
+	def enable_perpetual_inventory(self):
+		"""@dokos: Company.enable_perpetual_inventory defaults to 0 on dokos (upstream ships 1,
+		changed by the ft-pr-37400 port). PeriodClosingVoucher.has_stock_transactions() short-
+		circuits when it is off, so the upstream stock-closing tests below silently assert
+		nothing unless the flag is turned on explicitly — and it must be on *before* the stock
+		entries are made, so they post the stock GL entries the balance check reconciles."""
+		frappe.db.set_value("Company", "Test PCV Company", "enable_perpetual_inventory", 1)
+		frappe.local.enable_perpetual_inventory = {}
+		# the flag is memoized on frappe.local for the whole request, so drop the cache again
+		# on teardown — the DB write itself is rolled back with the test transaction.
+		self.addCleanup(setattr, frappe.local, "enable_perpetual_inventory", {})
 
 	def make_completed_stock_closing_entry(self, from_date, to_date):
 		from unittest.mock import patch

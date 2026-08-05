@@ -159,6 +159,14 @@ class PeriodClosingVoucher(AccountsController):
 		if account_currency != company_currency:
 			frappe.throw(_("Currency of the Closing Account must be {0}").format(company_currency))
 
+		# @dokos: the FEC 120/129 routing lets a loss be closed onto a separate account
+		# (compte 129) via closing_account_head_loss, so that account needs the same
+		# company-currency check as closing_account_head. Introduced by 6100f9107f.
+		if self.closing_account_head_loss:  # @dokos
+			loss_account_currency = get_account_currency(self.closing_account_head_loss)
+			if loss_account_currency != company_currency:
+				frappe.throw(_("Currency of the Closing Account (Loss) must be {0}").format(company_currency))
+
 	def before_submit(self):
 		if not self.has_stock_transactions():
 			return
