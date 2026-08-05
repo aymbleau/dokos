@@ -20,7 +20,7 @@ def update_itemised_tax_data(doc):
 		fields=["name", "account_number"],
 	)
 	valid_tax_accounts = [t.name for t in tax_accounts]
-	account_numbers = {t.name: t.accounr_number for t in tax_accounts}
+	account_numbers = {t.name: t.account_number for t in tax_accounts}
 
 	valid_itemised_tax = {}
 	for item in itemised_tax:
@@ -86,9 +86,6 @@ def get_itemised_tax(taxes, with_tax_account=False):
 	itemised_tax = {}
 	for tax in taxes:
 		if getattr(tax, "category", None) and tax.category == "Valuation":
-			continue
-
-		if tax.charge_type == "Actual":
 			continue
 
 		item_tax_map = json.loads(tax.item_wise_tax_detail) if tax.item_wise_tax_detail else {}
