@@ -72,6 +72,102 @@ msgstr " Sous-ensemble"
 msgid " Summary"
 msgstr " Récapitulatif"
 
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Accounts & amount"
+msgstr "Comptes & montant"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Bank reference"
+msgstr "Référence bancaire"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Both accounts belong to the company."
+msgstr "Les deux comptes appartiennent à la société."
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Choose a party first to pick the documents to settle."
+msgstr "Choisissez d'abord un tiers pour sélectionner les documents à régler."
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Choose the party type, then the party — the accounts fill themselves in."
+msgstr "Choisissez le type de tiers, puis le tiers — les comptes se remplissent automatiquement."
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Due date"
+msgstr "Date d'échéance"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "From due date"
+msgstr "Échéance du"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "From posting date"
+msgstr "Comptabilisation du"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "From which account, to which, and how much?"
+msgstr "De quel compte, vers quel compte, et pour quel montant ?"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Greater than amount"
+msgstr "Montant supérieur à"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Invoices & amount"
+msgstr "Factures & montant"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Less than amount"
+msgstr "Montant inférieur à"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "No documents selected yet"
+msgstr "Aucun document sélectionné"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "No documents were allocated to this payment."
+msgstr "Aucun document n'a été alloué à ce paiement."
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Party & accounts"
+msgstr "Tiers & comptes"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Payment type"
+msgstr "Type de paiement"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Pick the invoices or orders this payment settles — the amount is filled in from your selection."
+msgstr "Choisissez les factures ou commandes que ce paiement règle — le montant est repris de votre sélection."
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Pick what this payment settles — the amount follows your selection, and stays adjustable."
+msgstr "Choisissez ce que ce paiement règle — le montant découle de votre sélection, et reste ajustable."
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Select invoices"
+msgstr "Sélectionner les factures"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Select the documents to settle"
+msgstr "Sélectionner les documents à régler"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "To due date"
+msgstr "Échéance au"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "To posting date"
+msgstr "Comptabilisation au"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Use selection"
+msgstr "Utiliser la sélection"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgid "Which documents, and how much?"
+msgstr "Quels documents, et pour quel montant ?"
+
 #: erpnext/stock/doctype/item/item.py:313
 msgid "\"Customer Provided Item\" cannot be Purchase Item also"
 msgstr "Un \"Article fourni par le client\" ne peut pas être également un article d'achat"

@@ -47,6 +47,12 @@ doctype_js = {
 		"public/js/accounts/journal_entry_ledger_ui.js",
 		"public/js/accounts/journal_entry_ledger.js",
 	],
+	# @dokos: same façade-first ordering as Journal Entry — the wizard calls erpnext.dokos.pe_ui
+	# at render time, so the primitives must be defined before it loads.
+	"Payment Entry": [
+		"public/js/accounts/payment_entry_wizard_ui.js",
+		"public/js/accounts/payment_entry_wizard.js",
+	],
 	"Communication": "public/js/communication.js",
 	"Newsletter": "public/js/newsletter.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
