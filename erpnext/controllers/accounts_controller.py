@@ -1068,6 +1068,15 @@ class AccountsController(TransactionBase):
 		lst = []
 		for d in self.get("advances"):
 			if flt(d.allocated_amount) > 0:
+				# @dokos: a down-payment (acompte) advance is NOT reconciled through
+				# reconcile_against_document — DownPaymentService.make_final_invoice_entries()
+				# knocks off the allocated portion on the final invoice instead. Reconciling it
+				# here would double-book the advance. See commit f5187c9eaf.
+				down_payment = (
+					bool(frappe.get_doc(d.reference_type, d.reference_name).run_method("is_down_payment"))
+					if d.reference_type == "Payment Entry"
+					else 0
+				)
 				is_gain = (
 					flt(d.get("exchange_gain_loss")) > 0
 					if party_type == "Customer"
