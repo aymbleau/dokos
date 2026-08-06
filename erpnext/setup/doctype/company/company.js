@@ -312,6 +312,8 @@ erpnext.company.setup_queries = function (frm) {
 			["discount_allowed_account", { root_type: ["in", ["Expense", "Income"]] }],
 			["discount_received_account", { root_type: ["in", ["Expense", "Income"]] }],
 			["exchange_gain_loss_account", { root_type: ["in", ["Expense", "Income"]] }],
+			["exchange_gain_account", { root_type: ["in", ["Expense", "Income"]] }],
+			["exchange_loss_account", { root_type: ["in", ["Expense", "Income"]] }],
 			[
 				"unrealized_exchange_gain_loss_account",
 				{ root_type: ["in", ["Expense", "Income", "Equity", "Liability"]] },

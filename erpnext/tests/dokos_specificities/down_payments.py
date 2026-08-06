@@ -196,6 +196,79 @@ class TestDokosDownPayment(ERPNextTestSuite):
 		self.assertIsNone(regular[0].get("party"))
 
 
+class TestDokosAdvanceReconciliationSkipsDownPayments(ERPNextTestSuite):
+	"""@dokos: AccountsController.update_against_document_in_jv must NOT hand a
+	down-payment (acompte) advance to reconcile_against_document.
+
+	A down-payment Payment Entry is knocked off on the final invoice by
+	``DownPaymentService.make_final_invoice_entries()``; reconciling it here as well
+	double-books the advance. The skip (commit f5187c9eaf, "Dynamically evaluate down
+	payment") carried no ``@dokos`` marker, so PR #57839 — which only meant to compute a
+	split exchange gain/loss account — overwrote the ``down_payment = ...`` assignment
+	while leaving its ``if not down_payment:`` call site in place. That is an F821: every
+	Sales/Purchase Invoice submitted with *any* allocated advance raised ``NameError``.
+	"""
+
+	def _submit_advance(self, is_down_payment: bool):
+		"""Run update_against_document_in_jv over one allocated advance row and return the
+		rows it handed to reconcile_against_document."""
+		from erpnext.controllers.accounts_controller import AccountsController
+
+		advance = frappe._dict(
+			allocated_amount=100.0,
+			advance_amount=100.0,
+			reference_type="Payment Entry",
+			reference_name="_Test Dokos Advance PE",
+			reference_row="row-1",
+			exchange_gain_loss=0.0,
+			difference_posting_date=None,
+			precision=lambda _fieldname: 2,
+		)
+		doc = frappe._dict(
+			doctype="Sales Invoice",
+			name="_Test Dokos Advance SI",
+			company="_Test Company",
+			customer="_Test Customer",
+			debit_to="Debtors - _TC",
+			conversion_rate=1,
+			party_account_currency="INR",
+			company_currency="INR",
+			base_grand_total=100.0,
+			grand_total=100.0,
+			outstanding_amount=100.0,
+			advances=[advance],
+		)
+
+		payment_entry = types.SimpleNamespace(run_method=lambda _method: is_down_payment)
+		reconciled = []
+
+		with (
+			patch("frappe.get_doc", return_value=payment_entry),
+			patch(
+				"erpnext.accounts.utils.reconcile_against_document",
+				side_effect=lambda lst, **kwargs: reconciled.extend(lst),
+			),
+		):
+			AccountsController.update_against_document_in_jv(doc)
+
+		return reconciled
+
+	def test_down_payment_advance_is_not_reconciled(self):
+		self.assertEqual(
+			self._submit_advance(is_down_payment=True),
+			[],
+			"a down-payment advance must be skipped — it is knocked off by "
+			"DownPaymentService.make_final_invoice_entries() on the final invoice",
+		)
+
+	def test_regular_advance_is_still_reconciled(self):
+		"""Control: the skip must not swallow ordinary advances."""
+		reconciled = self._submit_advance(is_down_payment=False)
+		self.assertEqual(len(reconciled), 1)
+		self.assertEqual(reconciled[0].voucher_no, "_Test Dokos Advance PE")
+		self.assertEqual(reconciled[0].allocated_amount, 100.0)
+
+
 class TestDokosPurchaseInvoiceExpenseAccount(ERPNextTestSuite):
 	def test_down_payment_item_routes_expense_to_party_account(self):
 		"""@dokos: ExpenseAccountService.set_expense_account must route a down-payment

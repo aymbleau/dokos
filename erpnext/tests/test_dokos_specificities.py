@@ -96,6 +96,11 @@ Down payments (acompte)
 - Invoice creation assistant (SI/PI onload -> display_setup_options) survives the empty
   row auto-created for the mandatory `items` table, and only offers Down Payment Invoice
   when a filled order-bound line exists      -> HERE (TestDokosInvoiceCreationAssistant)
+- update_against_document_in_jv skips down-payment advances (they are knocked off by
+  DownPaymentService on the final invoice; reconciling them too double-books the advance).
+  The skip carries no marker, and PR #57839 overwrote its `down_payment = ...` assignment
+  while keeping the `if not down_payment:` call site -> F821 on every invoice submitted
+  with an allocated advance                  -> HERE (TestDokosAdvanceReconciliationSkipsDownPayments)
 
 Bank statement import (CSV + OFX)
 - create_bank_entries keeps upload_type param (CSV/OFX dispatch) -> HERE (TestDokosBankStatementUpload)
@@ -584,6 +589,7 @@ from erpnext.tests.dokos_specificities.crm import (
 	TestDokosOpportunityItemDetails,
 )
 from erpnext.tests.dokos_specificities.down_payments import (
+	TestDokosAdvanceReconciliationSkipsDownPayments,
 	TestDokosDownPayment,
 	TestDokosInvoiceCreationAssistant,
 	TestDokosPurchaseInvoiceExpenseAccount,
