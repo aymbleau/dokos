@@ -411,6 +411,7 @@ erpnext.patches.dokos.v5_0.setup_france_einvoicing_vat_fields
 erpnext.patches.dokos.v5_0.repair_quick_transfer_corrupted_sles
 erpnext.patches.dokos.v5_0.normalize_customer_status
 erpnext.patches.dokos.v5_0.neutralise_carry_forward_opening_entries
+erpnext.patches.dokos.v5_0.create_french_journal_entry_templates
 # @dokos
 
 

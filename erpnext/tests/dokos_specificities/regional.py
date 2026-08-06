@@ -85,3 +85,32 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			# and it must stay silent when both accounts are in the company currency
 			currencies["129 - Loss"] = "EUR"
 			pcv_module.PeriodClosingVoucher.check_closing_account_currency(doc)
+
+	def test_france_setup_enqueues_journal_entry_templates(self):
+		"""@dokos: regional/france/setup.py must keep seeding the default JE templates.
+
+		The generator module (regional/france/journal_entry_templates.py) is pure-dokos and
+		nothing upstream can touch it. What an upstream merge of setup.py silently drops is
+		the CALL SITE — and with it the whole feature, with no marker left behind.
+
+		``enqueue_after_commit=True`` is load-bearing, not styling: Company.on_update runs
+		install_country_fixtures() BEFORE create_default_tax_template(), so the rate-specific
+		VAT accounts (445720, 445620) do not exist yet while setup() runs. Turning this into
+		a direct call would seed every VAT template against accounts created on the fly under
+		the wrong parents."""
+		import inspect
+
+		from erpnext.regional.france import setup as france_setup
+
+		source = inspect.getsource(france_setup.setup)
+		self.assertIn(
+			"create_default_journal_entry_templates",
+			source,
+			"@dokos: regional/france/setup.py no longer seeds the default Journal Entry Templates",
+		)
+		self.assertIn(
+			"enqueue_after_commit=True",
+			source,
+			"@dokos: the JE template seeding must stay enqueued after commit — the VAT "
+			"accounts it needs are created after install_country_fixtures()",
+		)
