@@ -5,6 +5,10 @@
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import json
+import re
+from pathlib import Path
+
 import frappe
 
 from erpnext.tests.dokos_specificities._helpers import _ensure_item
@@ -211,7 +215,6 @@ class TestDokosStockExceptionsModule(ERPNextTestSuite):
 		# only fails when that module is imported, which on a test file means a whole shard
 		# dies at collection. Catch it statically instead.
 		import ast
-		from pathlib import Path
 
 		import erpnext
 
@@ -456,8 +459,6 @@ class TestDokosPerpetualInventoryDefault(ERPNextTestSuite):
 		Asserted against the doctype JSON, not the meta: a form-builder save or an upstream
 		re-import lands in the source file, and a meta check only turns red after the next
 		migrate — too late to catch it in review."""
-		import json
-
 		path = frappe.get_app_path("erpnext", "setup", "doctype", "company", "company.json")
 		with open(path) as f:
 			doctype = json.load(f)
@@ -471,3 +472,115 @@ class TestDokosPerpetualInventoryDefault(ERPNextTestSuite):
 			"re-import brought upstream's default back on, silently enabling stock GL posting "
 			"and the period-closing stock validations for every new dokos company.",
 		)
+
+
+# Fieldtypes that carry no column: they are layout or presentation only, so they never reach
+# the list-view filter selector and their labels are free to repeat.
+_NO_VALUE_FIELDTYPES = frozenset(
+	(
+		"Section Break",
+		"Column Break",
+		"Tab Break",
+		"HTML",
+		"Table",
+		"Table MultiSelect",
+		"Button",
+		"Image",
+		"Fold",
+		"Heading",
+	)
+)
+
+
+def _item_schema() -> dict:
+	path = frappe.get_app_path("erpnext", "stock", "doctype", "item", "item.json")
+	with open(path) as f:
+		return json.load(f)
+
+
+def _child_doctype_schema(doctype: str) -> dict:
+	"""Load a child DocType JSON without guessing its module directory."""
+	scrubbed = frappe.scrub(doctype)
+	matches = sorted(Path(frappe.get_app_path("erpnext")).glob(f"*/doctype/{scrubbed}/{scrubbed}.json"))
+	if not matches:
+		raise AssertionError(f"no shipped JSON found for child doctype {doctype!r}")
+	with matches[0].open() as f:
+		return json.load(f)
+
+
+def _tab_members(schema: dict) -> dict:
+	"""Map each Tab Break fieldname to the fieldnames rendered inside that tab."""
+	fields = {f["fieldname"]: f for f in schema.get("fields", [])}
+	groups: dict[str, list[str]] = {}
+	current = None
+	for fieldname in schema["field_order"]:
+		df = fields.get(fieldname)
+		if not df:
+			continue
+		if df.get("fieldtype") == "Tab Break":
+			current = fieldname
+			groups[current] = []
+		elif current:
+			groups[current].append(fieldname)
+	return groups
+
+
+class TestDokosItemFormLayout(ERPNextTestSuite):
+	"""@dokos: on the Item form, ``is_sales_item`` / ``is_purchase_item`` live in the first
+	tab, NOT inside the Sales / Purchasing tabs they gate (upstream ERPNext keeps them inside).
+	A tab whose ``depends_on`` reads a checkbox rendered inside that same tab is a trap: once
+	the box is unchecked the tab vanishes, taking the only way to check it back with it.
+
+	Read from disk rather than through ``frappe.get_meta``, like the rest of the JSON guards:
+	a meta-based check stays green until the site migrates, long after the port landed."""
+
+	def test_item_tabs_never_gate_on_a_field_they_contain(self):
+		schema = _item_schema()
+		fields = {f["fieldname"]: f for f in schema["fields"]}
+		for tab, members in _tab_members(schema).items():
+			condition = fields[tab].get("depends_on") or ""
+			if not condition:
+				continue
+			for fieldname in members:
+				self.assertIsNone(
+					re.search(rf"\b{re.escape(fieldname)}\b", condition),
+					f"Item tab {tab!r} is hidden by {condition!r} but renders {fieldname!r} inside "
+					"itself — hiding the tab makes the field unreachable",
+				)
+
+	def test_item_sales_and_purchase_flags_stay_in_the_first_tab(self):
+		members = _tab_members(_item_schema())
+		for fieldname in ("is_sales_item", "is_purchase_item"):
+			self.assertIn(
+				fieldname,
+				members["general_settings"],
+				f"{fieldname} moved out of the General Settings tab; it gates the "
+				"Sales / Purchasing tabs and must stay reachable at all times",
+			)
+
+	def test_item_child_table_labels_are_unique(self):
+		# The list-view filter selector labels a child field "<label> (<table label>)", so two
+		# fields of the same child table sharing a label produce indistinguishable filter
+		# entries (frappe/public/js/frappe/ui/filters/field_select.js:add_field_option).
+		schema = _item_schema()
+		fields = {f["fieldname"]: f for f in schema["fields"]}
+		for fieldname in schema["field_order"]:
+			df = fields.get(fieldname) or {}
+			if df.get("fieldtype") not in ("Table", "Table MultiSelect"):
+				continue
+			seen: dict[str, str] = {}
+			for child_df in _child_doctype_schema(df["options"])["fields"]:
+				label = child_df.get("label")
+				if (
+					not label
+					or child_df.get("is_virtual")
+					or child_df.get("fieldtype") in _NO_VALUE_FIELDTYPES
+				):
+					continue
+				self.assertNotIn(
+					label,
+					seen,
+					f"{df['options']}.{child_df['fieldname']} reuses the label {label!r} of "
+					f"{seen.get(label)!r}; both show up identically in the Item filter selector",
+				)
+				seen[label] = child_df["fieldname"]
